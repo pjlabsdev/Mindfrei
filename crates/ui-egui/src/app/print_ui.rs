@@ -2,6 +2,7 @@
 //! Senden laufen im Hintergrund (`crate::printer`), die Oberfläche bleibt bedienbar.
 
 use super::*;
+use crate::devlog::{self, Kind, Level};
 use crate::i18n::{tr, tr_dyn, trf};
 use crate::printer::{self, Fit, Job, Printer, Sides, MAX_COPIES};
 use std::sync::{Arc, Mutex};
@@ -240,9 +241,10 @@ impl Mindfrei {
             ui.colored_label(ui.visuals().error_fg_color, tr_dyn(e));
         }
         let Some(to) = to else { return sent };
-        if ui.link(tr("Druckereigenschaften")).tip(tr("Einstellungen des Druckers im System öffnen")).clicked() && !cfg!(test) {
-            if let Err(e) = printer::properties(&to.name) {
-                self.failed(&e);
+        if ui.link(tr("Druckereigenschaften")).tip(tr("Einstellungen des Druckers im System öffnen")).clicked() {
+            match if cfg!(test) { Ok(()) } else { printer::properties(&to.name) } {
+                Ok(()) => devlog::add(Level::Info, Kind::Effect, tr("Einstellungen des Druckers im System geöffnet")),
+                Err(e) => self.failed(&e),
             }
         }
         ui.add_space(14.0);

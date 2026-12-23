@@ -117,6 +117,22 @@ fn log_texts_are_translated() {
         let named = text.match_indices('"').filter_map(|(i, _)| literal(&text[i..])).filter(|t| word(t));
         all.extend(given.chain(named).map(|t| (t, place.clone())));
     }
+    // so nennen sich Balken, Karten und Zeilen, die zu einem Punkt gehören
+    let mut app = Vec::new();
+    sources(src.join("app"), &mut app);
+    for (place, text) in app {
+        for (i, m) in text.match_indices(".means(|") {
+            let (rest, mut open) = (&text[i + m.len()..], 1);
+            let end = rest.find(|c| {
+                open += i32::from(c == '(') - i32::from(c == ')');
+                open == 0
+            });
+            let name = &rest[..end.expect("Klammer zu")];
+            let texts = name.match_indices('"').filter_map(|(i, _)| literal(&name[i..])).filter(|t| word(t));
+            all.extend(texts.map(|t| (t, place.clone())));
+        }
+    }
+    assert!(all.contains_key("Balken von Punkt {}"));
     assert!(all.len() > 120, "nur {} Texte gefunden", all.len());
     assert_translated(&all);
 }

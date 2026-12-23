@@ -240,7 +240,7 @@ impl Mindfrei {
             for (i, r) in rows.iter().enumerate() {
                 let y = top + i as f32 * ROW_H;
                 let row = Rect::from_min_size(pos2(seen.left(), y), vec2(seen.width(), ROW_H));
-                let resp = ui.interact(row.intersect(names.clip_rect()), ui.scope_id().with(("gantt", r.id)), Sense::click());
+                let resp = ui.interact(row.intersect(names.clip_rect()), ui.scope_id().with(("gantt", r.id)), Sense::click()).means(|| crate::i18n::trf("Punkt {}", &[&r.id]));
                 if self.s.sel == r.id && paper.is_none() {
                     names.rect_filled(row, 4.0, k.accent_soft);
                 } else if resp.contains_pointer() {
@@ -340,12 +340,12 @@ impl Mindfrei {
         if r.parent && self.paper.is_none() {
             let c = pos2(x - 8.0, y);
             let hit = Rect::from_center_size(c, Vec2::splat(16.0)).intersect(p.clip_rect());
-            let resp = ui.interact(hit, ui.scope_id().with(("gantt-fold", r.id)), Sense::click());
+            let resp = ui.interact(hit, ui.scope_id().with(("gantt-fold", r.id)), Sense::click()).means(|| crate::i18n::trf("Klappzeichen an Punkt {}", &[&r.id]));
             let closed = self.gantt_view.closed.contains(&r.id);
             let col = if resp.hovered() { k.accent } else { k.dim };
             let pts = if closed { vec![c + vec2(-2.5, -4.0), c + vec2(3.0, 0.0), c + vec2(-2.5, 4.0)] } else { vec![c + vec2(-4.0, -2.5), c + vec2(4.0, -2.5), c + vec2(0.0, 3.0)] };
             p.add(egui::Shape::convex_polygon(pts, col, Stroke::NONE));
-            if resp.on_hover_text(crate::i18n::tr(if closed { "Aufgaben darunter zeigen" } else { "Aufgaben darunter ausblenden" })).clicked() {
+            if resp.tip_icon(crate::i18n::tr(if closed { "Aufgaben darunter zeigen" } else { "Aufgaben darunter ausblenden" })).clicked() {
                 self.gantt_toggle(r.id);
             }
         }

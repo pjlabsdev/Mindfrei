@@ -235,7 +235,7 @@ impl Mindfrei {
         let w1 = (area.max - origin) / z;
         let vr = Rect::from_min_max(off + w0 * s, off + w1 * s).intersect(mm);
         p.rect_stroke(vr, 2.0, Stroke::new(1.5, k.accent), StrokeKind::Outside);
-        let resp = ui.interact(mm, ui.scope_id().with("pj_minimap"), Sense::click_and_drag());
+        let resp = ui.interact(mm, ui.scope_id().with("pj_minimap"), Sense::click_and_drag()).means(|| crate::i18n::tr("Übersichtskarte").into());
         if let Some(pos) = resp.interact_pointer_pos().filter(|_| resp.clicked() || resp.dragged()) {
             let world = (pos - off) / s;
             self.pan = -world * z;

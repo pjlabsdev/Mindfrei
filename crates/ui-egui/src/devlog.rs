@@ -16,6 +16,8 @@ mod bridge;
 mod entry;
 mod file;
 mod mask;
+#[cfg(not(target_arch = "wasm32"))]
+mod pulse;
 #[cfg(test)]
 mod tests;
 
@@ -25,6 +27,8 @@ pub(crate) use bridge::install;
 pub(crate) use entry::{Entry, Kind, Level, Tally};
 pub(crate) use file::{clear_old, folder_size};
 pub(crate) use mask::{hidden, params, scrub};
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) use pulse::busy;
 
 /// Zeilen, die das Fenster „Protokoll“ zeigt; ältere stehen nur noch in der Datei.
 const KEEP: usize = 5000;
@@ -99,6 +103,11 @@ pub(crate) fn start(dir: Option<&Path>, level: Level) {
         *l = Some(log);
     });
     set_level(level);
+    // in Tests gehört jedes Protokoll nur seinem Thread
+    #[cfg(not(target_arch = "wasm32"))]
+    if !cfg!(test) {
+        pulse::watch();
+    }
     let system = format!("{} {}", std::env::consts::OS, std::env::consts::ARCH);
     write(Level::Info, Kind::Program, trf("Protokoll beginnt: Mindfrei {}, {}, Sprache {}, Prozess {}", &[&mindfrei_core::build::full(), &system, &crate::i18n::current().code, &std::process::id()]));
 }
@@ -188,6 +197,7 @@ pub(crate) fn add_state(text: &str) {
             Some(w) => w.1.push(e),
             None => l.offer(e),
         }
+        l.draft();
     });
 }
 
@@ -275,9 +285,20 @@ impl Log {
     fn push(&mut self, level: Level, kind: Kind, text: String) {
         let e = self.entry(level, kind, text);
         match &mut self.waiting {
-            Some(w) => w.1.push(e),
+            Some(w) => {
+                w.1.push(e);
+                self.draft();
+            }
             None => self.commit(e),
         }
+    }
+
+    /// Was noch wartet, steht vorläufig schon in der Datei: Friert Mindfrei jetzt ein oder wird es
+    /// abgeschossen, ist sonst nicht zu sehen, was zuletzt gedrückt wurde.
+    fn draft(&mut self) {
+        let named = self.waiting.iter().flat_map(|(first, rest)| std::iter::once(first).chain(rest));
+        let lines: Vec<String> = self.before.iter().chain(named).map(Entry::line).collect();
+        self.out.draft(&lines);
     }
 
     /// Schreibt die Zeile oder hebt sie auf, bis in derselben Handlung etwas schiefgeht.
@@ -321,6 +342,7 @@ impl Log {
             for e in rest {
                 self.offer(e);
             }
+            self.draft();
         }
     }
 }
@@ -342,6 +364,7 @@ pub(crate) fn begin_action(kind: Kind, text: &str) {
         l.before.clear();
         let first = l.entry(Level::Info, kind, scrub(text));
         l.waiting = Some((first, Vec::new()));
+        l.draft();
     });
 }
 
@@ -368,6 +391,7 @@ pub(crate) fn end_action() {
             l.flush_repeat();
             l.open = false;
             l.before.clear();
+            l.draft();
         }
     });
 }

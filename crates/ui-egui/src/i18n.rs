@@ -186,6 +186,18 @@ pub fn ours(s: &str) -> bool {
     l.values().contains(s) || en.is_some_and(|e| e.values().contains(s))
 }
 
+/// Wie [`ours`], nur mit eingesetzten Werten: „Markierung Rot“ aus „Markierung {}“. `fine` sagt, ob
+/// ein eingesetzter Teil in Ordnung ist.
+pub fn ours_filled(s: &str, fine: impl Fn(&str) -> bool) -> bool {
+    let (l, en) = (current(), english());
+    let fits = |pieces: &[String]| match_pattern(pieces, s).is_some_and(|v| v.iter().all(|c| fine(c)));
+    if l.code == "de" {
+        return en.is_some_and(|e| e.patterns.iter().any(|(p, _)| fits(p)));
+    }
+    let given = |t: &str| fits(&t.split("{}").map(str::to_string).collect::<Vec<_>>());
+    [Some(l), en].into_iter().flatten().any(|l| l.patterns.iter().any(|(_, t)| given(t)))
+}
+
 /// Beginnt ein Text der Oberfläche so? Für den Anfang eines Infotexts, in dem Tasten eingesetzt sind.
 pub fn ours_begins(s: &str) -> bool {
     let (l, en) = (current(), english());

@@ -58,6 +58,7 @@ impl Mindfrei {
             for (i, w) in pts.windows(2).enumerate() {
                 let hit = Rect::from_two_pos(w[0], w[1]).expand(4.0);
                 let r = ui.interact(hit.intersect(p.clip_rect()), ui.scope_id().with(("gantt-link", key, i)), Sense::click());
+                let r = r.means(|| crate::i18n::trf("Verknüpfung von Punkt {} zu Punkt {}", &[&l.from, &l.to]));
                 hovered |= r.hovered();
                 if r.clicked() || r.secondary_clicked() {
                     self.gantt_links.sel = Some(key);

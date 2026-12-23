@@ -14,6 +14,8 @@ pub(crate) fn install() {
 
 fn event(e: &Event) {
     match e {
+        // sieht jede Minute von selbst nach; was fällig ist, meldet sich mit einem Fenster
+        Event::Command(r) if r.id == "reminders.due" && r.error.is_none() => {}
         Event::Direct(label) => add_repeating(Level::Info, Kind::Command, &format!("direkt {label}"), || trf("Map direkt geändert: {}", &[&tr(label)])),
         Event::Command(r) => command(r),
     }
@@ -48,7 +50,7 @@ fn command(r: &Ran) {
         }
         None => {
             // Abfragen und Teilschritte nur im ausführlichen Protokoll
-            let query = r.id.starts_with("inspect.") || r.id == "reminders.due";
+            let query = r.id.starts_with("inspect.");
             let result = match r.why {
                 Some(why) => format!("{}: {}", tr("ausgeführt, Map unverändert"), crate::i18n::tr_dyn(why)),
                 None if r.idle => tr("ausgeführt, Map unverändert").into(),

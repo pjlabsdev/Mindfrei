@@ -348,6 +348,7 @@ fn macro_row(ui: &mut egui::Ui, k: &Tok, w: f32, name: &str, on: bool) -> egui::
     let g = ui.painter().layout_job(job);
     let cut = g.elided;
     ui.painter().galley(pos2(r.left() + 8.0, r.center().y - g.size().y / 2.0), g, k.text);
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::ListBoxOption, true, on, name));
     if cut { resp.on_hover_text(name) } else { resp }
 }
 

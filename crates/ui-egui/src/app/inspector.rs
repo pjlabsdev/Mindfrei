@@ -102,7 +102,9 @@ pub(super) fn swatch(ui: &mut egui::Ui, c: Color32, selected: bool, tip: &str) -
     if selected {
         p.circle_stroke(rect.center(), 10.0, Stroke::new(2.0, ui.visuals().selection.stroke.color));
     }
-    resp.tip_icon(crate::i18n::tr(tip))
+    let name = crate::i18n::tr(tip);
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::RadioButton, true, selected, name));
+    resp.tip_icon(name)
 }
 
 /// Feld „Keine Farbe“: weißer Kreis mit roter Diagonale.
@@ -116,7 +118,9 @@ pub(super) fn swatch_none(ui: &mut egui::Ui, selected: bool) -> egui::Response {
     if selected {
         p.circle_stroke(rect.center(), 10.0, Stroke::new(2.0, ui.visuals().selection.stroke.color));
     }
-    resp.tip_icon(crate::i18n::tr("Keine Farbe"))
+    let name = crate::i18n::tr("Keine Farbe");
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::RadioButton, true, selected, name));
+    resp.tip_icon(name)
 }
 
 /// Farbfeld zu einem gespeicherten Wert: `None` automatisch, „none“ keine Farbe, sonst die Farbe.

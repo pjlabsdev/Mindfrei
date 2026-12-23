@@ -3,6 +3,7 @@
 //! schon das Drücken: Eingabefelder und Regler reagieren sofort.
 
 use super::*;
+use names::Expect;
 use egui::output::OutputEvent;
 use egui::PointerButton;
 
@@ -35,12 +36,17 @@ pub(super) struct Press {
     pub(super) grey: bool,
     pub(super) title: bool,
     pub(super) on_map: bool,
+    pub(super) in_menu: bool,
+    /// Titel des Fensters, das alles hinter sich sperrt
+    pub(super) barred: Option<String>,
     place: String,
     /// Texte darauf und Beschriftung daneben, bevor der Druck etwas geändert hat
     pub(super) painted: Vec<String>,
     pub(super) label: Option<String>,
     /// was auf der Arbeitsfläche unter dem Zeiger lag
     pub(super) under: Option<String>,
+    /// wie es sich selbst nennt: „Balken von Punkt 3“
+    pub(super) own: Option<String>,
     /// Angaben des Bedienelements für Vorleseprogramme, Infotext
     pub(super) info: Option<egui::WidgetInfo>,
     pub(super) tip: Option<String>,
@@ -49,8 +55,7 @@ pub(super) struct Press {
     /// schon ein Bild alt
     seen: bool,
     named: bool,
-    /// müsste etwas auslösen
-    control: bool,
+    expect: Expect,
 }
 
 impl Press {
@@ -58,7 +63,8 @@ impl Press {
         // egui kennt nur, was am Ende des Bilds unter dem Zeiger liegt
         let gone = ctx.input(|i| i.pointer.interact_pos()).is_some_and(|q| q.distance(at) > STILL);
         let under = names::control_at(app, ctx, at);
-        let (click, drag) = if gone { (under.filter(|w| w.enabled), None) } else { ctx.viewport(|v| (v.hits.click, v.hits.drag)) };
+        let barred = ctx.layer_id_at(at).and_then(|l| state::barred_by(ctx, l));
+        let (click, drag) = if gone { (under.filter(|w| w.enabled && barred.is_none()), None) } else { ctx.viewport(|v| (v.hits.click, v.hits.drag)) };
         let widget = click.filter(|w| names::is_control(app, ctx, w));
         // auch Ausgegrautes hat einen Namen
         let there = widget.or(under);
@@ -72,17 +78,20 @@ impl Press {
             widget,
             drag,
             on_map: names::on_map(app, ctx, at),
+            in_menu: names::in_menu(ctx, at),
+            barred,
             place: names::place(app, ctx, at),
             painted: there.map(|w| app.dev.painted.on(&w)).unwrap_or_default(),
             label: there.and_then(|w| app.dev.painted.label(ctx, &w)),
             under: None,
+            own: None,
             info: None,
             tip: None,
             turn: Turn::Open,
             down: true,
             seen: false,
             named: false,
-            control: false,
+            expect: Expect::Shown,
         }
     }
 
@@ -112,7 +121,8 @@ impl Press {
         self.widget = self.drag.filter(|w| names::is_control(app, ctx, w));
         self.painted = self.widget.map(|w| app.dev.painted.on(&w)).unwrap_or_default();
         self.label = self.widget.and_then(|w| app.dev.painted.label(ctx, &w));
-        (self.tip, self.info) = (None, None);
+        let by = self.drag.map(|w| w.id);
+        (self.tip, self.own, self.info) = (syslook::pressed_tip(ctx, by), syslook::pressed_name(ctx, by), None);
     }
 }
 
@@ -182,7 +192,7 @@ impl Mindfrei {
         let p = Press::new(self, ctx, at, button);
         // der erste Klick eines Doppelklicks muss nichts auslösen
         if let Some(was) = self.dev.press().filter(|p| p.button == button && p.follows(at, ctx)) {
-            was.control = false;
+            was.expect = Expect::Shown;
         }
         let (kind, text) = p.line(&names::draft(self, &p));
         self.begin(ctx, kind, &text, Some(p));
@@ -217,18 +227,22 @@ impl Mindfrei {
             p.under = under;
         }
         if !p.named {
-            p.tip = syslook::pressed_tip(ctx).or(p.tip);
-            p.info = spoken(ctx, p.widget.map(|w| w.id)).or(p.info);
+            let by = p.widget.map(|w| w.id);
+            // was der Klick erst geändert hat, war nicht gemeint
+            p.own = p.own.or_else(|| syslook::pressed_name(ctx, by));
+            // der Infotext kann an einem Rahmen um das Gedrückte hängen
+            p.tip = syslook::pressed_tip(ctx, by).or_else(|| syslook::pressed_tip(ctx, None)).or(p.tip);
+            p.info = spoken(ctx, by).or(p.info);
             if p.turn == Turn::Drag {
                 p.dragged(self, ctx);
             }
             if p.turn != Turn::Open {
                 p.named = true;
-                let (name, control) = match grey.filter(|_| p.turn == Turn::Click("Klick")) {
-                    Some(g) => (names::greyed(&g), false),
+                let (name, expect) = match grey.filter(|_| p.turn == Turn::Click("Klick")) {
+                    Some(g) => (names::greyed(&g), Expect::Maybe),
                     None => names::name(self, &p),
                 };
-                p.control = control;
+                p.expect = expect;
                 let (kind, text) = p.line(&name);
                 devlog::name_action(kind, &text);
             }
@@ -261,13 +275,17 @@ impl Press {
         self.at.distance(at) <= STILL && ctx.input(|i| i.time) - self.time < DOUBLE
     }
 
-    /// Nichts hat sich geändert, niemand hat etwas gemeldet: Ist das auffällig?
-    pub(super) fn verdict(&self) -> Option<(Level, String)> {
-        match self.turn {
-            Turn::Drag if !self.title => Some((Level::Info, tr("Das Ziehen hat nichts Messbares ausgelöst").into())),
-            Turn::Held if self.control => Some((Level::Warn, trf("Zu lange gedrückt ({} s): Das zählt nicht als Klick", &[&crate::i18n::number(self.held, 1)]))),
-            Turn::Click(_) if self.control => Some((Level::Warn, tr("Der Klick hat nichts Messbares ausgelöst").into())),
-            _ => None,
-        }
+    /// Nichts hat sich geändert, niemand hat etwas gemeldet: Was heißt das, und ist es auffällig?
+    pub(super) fn verdict(&self) -> Option<(Level, Kind, String)> {
+        let level = if self.expect == Expect::Effect { Level::Warn } else { Level::Debug };
+        Some(match self.turn {
+            Turn::Open => return None,
+            _ if self.barred.is_some() => (Level::Info, Kind::Blocked, trf("Gesperrt, solange das Fenster „{}“ offen ist", &[self.barred.as_ref()?])),
+            Turn::Drag if self.title => return None,
+            Turn::Drag => (Level::Info, Kind::Blocked, tr("Das Ziehen hat nichts Messbares ausgelöst").into()),
+            Turn::Held => (level, Kind::Blocked, trf("Zu lange gedrückt ({} s): Das zählt nicht als Klick", &[&crate::i18n::number(self.held, 1)])),
+            Turn::Click(_) if self.expect == Expect::Shown => (level, Kind::Effect, tr("Nur am Bedienelement selbst zu sehen").into()),
+            Turn::Click(_) => (level, Kind::Blocked, tr("Der Klick hat nichts Messbares ausgelöst").into()),
+        })
     }
 }

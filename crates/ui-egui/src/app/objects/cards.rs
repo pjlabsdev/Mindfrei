@@ -34,7 +34,7 @@ impl Mindfrei {
         }
         // Kennung am Punkt statt an der Reihenfolge: beim Ziehen rücken die Karten nach
         let (_, r) = ui.allocate_space(vec2(w, h));
-        let resp = ui.interact(r, egui::Id::unique(("pj_card", id)), Sense::click_and_drag());
+        let resp = ui.interact(r, egui::Id::unique(("pj_card", id)), Sense::click_and_drag()).means(|| crate::i18n::trf("Punkt {}", &[&id]));
         let home = r;
         let mut painter = ui.painter().clone();
         let p = &mut painter;

@@ -159,7 +159,13 @@ pub(super) fn nav_item(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, selected: 
         ui.painter().rect_filled(r.shrink2(vec2(8.0, 2.0)), 6.0, fill);
     }
     icons::paint(ui.painter(), Rect::from_center_size(pos2(r.left() + 30.0, r.center().y), vec2(20.0, 20.0)), icon, k.text, k.accent);
-    ui.painter().text(pos2(r.left() + 52.0, r.center().y), Align2::LEFT_CENTER, crate::i18n::tr(label), FontId::proportional(14.0), k.text);
+    let name = crate::i18n::tr(label);
+    ui.painter().text(pos2(r.left() + 52.0, r.center().y), Align2::LEFT_CENTER, name, FontId::proportional(14.0), k.text);
+    resp.widget_info(|| match selected {
+        true => egui::WidgetInfo::selected(egui::Role::Tab, true, true, name),
+        // „Speichern“ und „Zurück“ lassen sich nicht wählen
+        false => egui::WidgetInfo::labeled(egui::Role::Button, true, name),
+    });
     resp
 }
 

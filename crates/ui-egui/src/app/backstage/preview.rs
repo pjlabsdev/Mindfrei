@@ -19,6 +19,16 @@ impl Preview {
         #[cfg(target_arch = "wasm32")]
         None
     }
+
+    /// Welches Blatt in welcher Größe zu sehen ist; steht so im Protokoll.
+    pub(in crate::app) fn view(&self) -> String {
+        #[cfg(not(target_arch = "wasm32"))]
+        if !self.inner.pages.is_empty() {
+            let zoom = self.inner.zoom.map_or_else(|| tr("An das Fenster anpassen").into(), |z| format!("×{}", crate::i18n::number(z.into(), 2)));
+            return format!("{}, {zoom}", crate::i18n::trf("{} von {}", &[&(self.inner.at + 1), &self.inner.pages.len()]));
+        }
+        "–".into()
+    }
 }
 
 /// Was gezeichnet ist oder wird: Blatt und Bildpunkte.

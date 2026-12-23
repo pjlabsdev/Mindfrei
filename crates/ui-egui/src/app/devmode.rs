@@ -164,9 +164,12 @@ impl Mindfrei {
         self.dev.title = None;
         #[cfg(not(target_arch = "wasm32"))]
         let start = std::time::Instant::now();
+        #[cfg(not(target_arch = "wasm32"))]
+        devlog::busy(true);
         self.frame_ui(root);
         #[cfg(not(target_arch = "wasm32"))]
         {
+            devlog::busy(false);
             // ein Dateifenster des Systems hält das Bild an, solange es offen ist
             let asked = native::take_asked();
             let ms = start.elapsed().as_millis();
@@ -233,9 +236,9 @@ impl Mindfrei {
         let changes = a.before.changes(&state::State::of(self, ctx));
         if !changes.is_empty() {
             devlog::add(Level::Info, Kind::Effect, changes.join("; "));
-        } else if let Some((level, text)) = a.press.as_ref().filter(|_| a.age > 1 && devlog::tally() == devlog::Tally::default()).and_then(Press::verdict) {
+        } else if let Some((level, kind, text)) = a.press.as_ref().filter(|_| a.age > 1 && devlog::tally() == devlog::Tally::default()).and_then(Press::verdict) {
             if a.texts == self.dev.painted.hash() {
-                devlog::add(level, Kind::Blocked, text);
+                devlog::add(level, kind, text);
             } else {
                 devlog::add(Level::Info, Kind::Effect, tr("Die Anzeige hat sich geändert"));
             }

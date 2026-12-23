@@ -120,7 +120,7 @@ impl Dialog {
         let screen = ctx.content_rect();
         if self.modal {
             // Sperrt die App dahinter (Klicks gehen ins Leere), ohne sie abzudunkeln – wie in Office.
-            egui::Area::new(self.id.with("sperre")).order(Order::Middle).fixed_pos(screen.min).interactable(true).show(ctx, |ui| {
+            egui::Area::new(barrier(self.id)).order(Order::Middle).fixed_pos(screen.min).interactable(true).show(ctx, |ui| {
                 ui.allocate_rect(screen, Sense::click_and_drag());
             });
         }
@@ -199,6 +199,11 @@ impl Dialog {
         let cancel = close || pressed.is_some_and(|p| self.buttons.iter().any(|b| b.key == p && b.role == Role::Cancel));
         Reply { pressed, cancel }
     }
+}
+
+/// Kennung der unsichtbaren Fläche, mit der das Fenster `id` alles hinter sich sperrt.
+pub fn barrier(id: Id) -> Id {
+    id.with("sperre")
 }
 
 /// Fortschritt (0 bis 1), seit etwas zu sehen ist: `id` meldet sich hier in jedem Bild, in dem es das ist.

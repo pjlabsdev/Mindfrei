@@ -82,6 +82,7 @@ fn tile(ui: &mut Ui, k: &Tok, s: &TopicStyle, on: bool, gate: &Gate) -> egui::Re
     let g = p.layout_job(job);
     p.galley(pos2(r.center().x - g.size().x / 2.0, r.bottom() - 4.0 - g.size().y), g, k.text);
     let name = crate::i18n::trc("Formatvorlage", s.name);
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, enabled, name));
     syslook::explain(resp, gate, Some(name.to_string()), name, false)
 }
 

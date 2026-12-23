@@ -122,7 +122,7 @@ impl Mindfrei {
                                 self.slides.rename = Some((i, sl.title.clone()));
                                 self.slides.focus_rename = true;
                             }
-                            r.tip(crate::i18n::tr("Klick zeigt das Thema, Doppelklick benennt um"));
+                            r.tip(crate::i18n::tr("Klick zeigt das Thema, Doppelklick benennt um")).means(|| crate::i18n::trf("Folie {}", &[&(i + 1)]));
                         }
                     });
                     ui.horizontal(|ui| {

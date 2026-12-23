@@ -1,6 +1,6 @@
 //! Logdateien: je Start eine, bei 10 MB geht es in der nächsten weiter; die ältesten fallen weg.
 
-use std::io::Write as _;
+use std::io::{Seek as _, SeekFrom, Write as _};
 use mindfrei_core::logs::{list as logs, PREFIX};
 use std::path::{Path, PathBuf};
 
@@ -19,6 +19,8 @@ pub(super) struct Out {
     part: usize,
     bytes: u64,
     limit: u64,
+    /// ab hier ist die Datei vorläufig
+    draft: Option<u64>,
     /// erste Zeile: Version und System stehen in jeder Datei, auch in einer Fortsetzung
     head: Option<String>,
 }
@@ -45,7 +47,7 @@ impl Out {
             let name = if self.part == 1 { format!("{}.log", self.base) } else { format!("{}_{}.log", self.base, self.part) };
             let path = self.dir.join(name);
             // nie in die Datei eines zweiten Fensters schreiben
-            match std::fs::OpenOptions::new().append(true).create_new(true).open(&path) {
+            match std::fs::OpenOptions::new().write(true).create_new(true).open(&path) {
                 Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists && self.part < 1000 => {}
                 r => break r.map(|f| (f, path)),
             }
@@ -66,6 +68,7 @@ impl Out {
 
     /// Ungepuffert: Nach einem Absturz steht auch die letzte Zeile in der Datei.
     pub(super) fn line(&mut self, line: &str) {
+        self.undo_draft();
         if self.bytes > 0 && self.bytes + line.len() as u64 > self.limit {
             self.next();
             if let Some(h) = self.head.clone() {
@@ -74,6 +77,24 @@ impl Out {
         }
         self.head.get_or_insert_with(|| line.to_string());
         self.write(line);
+    }
+
+    /// Zeilen, die sich noch ändern können. Sie bleiben nur stehen, wenn Mindfrei jetzt einfriert
+    /// oder beendet wird; die nächste Zeile ersetzt sie.
+    pub(super) fn draft(&mut self, lines: &[String]) {
+        self.undo_draft();
+        self.draft = Some(self.bytes);
+        for l in lines {
+            self.write(l);
+        }
+    }
+
+    fn undo_draft(&mut self) {
+        let Some(at) = self.draft.take().filter(|at| *at != self.bytes) else { return };
+        let Some(f) = &mut self.file else { return };
+        if f.set_len(at).and_then(|()| f.seek(SeekFrom::Start(at))).is_ok() {
+            self.bytes = at;
+        }
     }
 
     fn write(&mut self, line: &str) {

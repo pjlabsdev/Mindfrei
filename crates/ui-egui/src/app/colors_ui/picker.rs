@@ -95,10 +95,12 @@ impl ColorDlg {
     fn field(&mut self, ui: &mut Ui) {
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 10.0;
-            let (r, resp) = ui.allocate_exact_size(FIELD, Sense::click_and_drag());
+            let (r, mut resp) = ui.allocate_exact_size(FIELD, Sense::click_and_drag());
             if let Some(p) = resp.interact_pointer_pos().filter(|_| resp.is_pointer_button_down_on() || resp.clicked()) {
                 self.set_hsv([self.hsv[0], (p.x - r.left()) / r.width(), 1.0 - (p.y - r.top()) / r.height()]);
+                resp.mark_changed();
             }
+            resp.widget_info(|| egui::WidgetInfo::slider(true, f64::from(self.hsv[1] * 100.0), tr("Sättigung und Helligkeit")));
             let h = self.hsv[0];
             const N: u32 = 24;
             let mut m = egui::Mesh::default();
@@ -119,12 +121,14 @@ impl ColorDlg {
             p.circle_stroke(at, 6.0, Stroke::new(3.0, Color32::from_black_alpha(160)));
             p.circle_stroke(at, 6.0, Stroke::new(1.5, Color32::WHITE));
 
-            let (r, resp) = ui.allocate_exact_size(vec2(20.0, FIELD.y), Sense::click_and_drag());
+            let (r, mut resp) = ui.allocate_exact_size(vec2(20.0, FIELD.y), Sense::click_and_drag());
             if let Some(p) = resp.interact_pointer_pos().filter(|_| resp.is_pointer_button_down_on() || resp.clicked()) {
                 // unten endet die Leiste knapp vor 360° (= 0°), damit der Griff nicht nach oben springt
                 let h = ((p.y - r.top()) / r.height()).clamp(0.0, 0.9999);
                 self.set_hsv([h, self.hsv[1], self.hsv[2]]);
+                resp.mark_changed();
             }
+            resp.widget_info(|| egui::WidgetInfo::slider(true, f64::from(self.hsv[0] * 360.0), tr("Farbton")));
             let mut m = egui::Mesh::default();
             for i in 0..=36u32 {
                 let f = i as f32 / 36.0;
@@ -300,6 +304,7 @@ fn chip(ui: &mut Ui, c: &SavedColor, on: bool) -> egui::Response {
     job.wrap = egui::text::TextWrapping::truncate_at_width(rect.width() - 32.0);
     let g = p.layout_job(job);
     p.galley(pos2(rect.left() + 26.0, rect.center().y - g.size().y / 2.0), g, k.text);
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::RadioButton, true, on, &c.name));
     resp.tip_icon(format!("{} ({})", c.name, c.color))
 }
 

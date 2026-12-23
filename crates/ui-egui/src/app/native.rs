@@ -60,6 +60,15 @@ pub(crate) fn take_asked() -> bool {
     ASKED.replace(false)
 }
 
+/// Solange ein Fenster des Systems offen ist, wartet Mindfrei und ist nicht eingefroren.
+#[cfg(not(test))]
+fn wait<R>(show: impl FnOnce() -> R) -> R {
+    crate::devlog::busy(false);
+    let answer = show();
+    crate::devlog::busy(true);
+    answer
+}
+
 /// Schreibt ins Protokoll, was im Fenster gewählt wurde.
 fn note(what: &str, answer: Option<String>) {
     use crate::devlog::{add, Kind, Level};
@@ -134,7 +143,7 @@ impl FileDlg {
         #[cfg(test)]
         let r = self.ask(Kind::PickFile).and_then(|v| v.into_iter().next());
         #[cfg(not(test))]
-        let r = self.inner.pick_file();
+        let r = wait(|| self.inner.pick_file());
         note("Datei öffnen", r.as_ref().map(|p| p.display().to_string()));
         r
     }
@@ -143,7 +152,7 @@ impl FileDlg {
         #[cfg(test)]
         let r = self.ask(Kind::PickFiles);
         #[cfg(not(test))]
-        let r = self.inner.pick_files();
+        let r = wait(|| self.inner.pick_files());
         note("Dateien öffnen", r.as_ref().map(|v| v.iter().map(|p| p.display().to_string()).collect::<Vec<_>>().join(", ")));
         r
     }
@@ -152,7 +161,7 @@ impl FileDlg {
         #[cfg(test)]
         let r = self.ask(Kind::PickFolder).and_then(|v| v.into_iter().next());
         #[cfg(not(test))]
-        let r = self.inner.pick_folder();
+        let r = wait(|| self.inner.pick_folder());
         note("Ordner wählen", r.as_ref().map(|p| p.display().to_string()));
         r
     }
@@ -161,7 +170,7 @@ impl FileDlg {
         #[cfg(test)]
         let r = self.ask(Kind::SaveFile).and_then(|v| v.into_iter().next());
         #[cfg(not(test))]
-        let r = self.inner.save_file();
+        let r = wait(|| self.inner.save_file());
         note("Datei speichern", r.as_ref().map(|p| p.display().to_string()));
         r
     }
@@ -187,7 +196,8 @@ pub(crate) fn confirm(title: &str, text: &str) -> bool {
     };
     #[cfg(not(test))]
     let yes = {
-        rfd::MessageDialog::new().set_level(rfd::MessageLevel::Warning).set_title(title).set_description(text).set_buttons(rfd::MessageButtons::YesNo).show() == rfd::MessageDialogResult::Yes
+        let ask = rfd::MessageDialog::new().set_level(rfd::MessageLevel::Warning).set_title(title).set_description(text).set_buttons(rfd::MessageButtons::YesNo);
+        wait(|| ask.show()) == rfd::MessageDialogResult::Yes
     };
     note(title, Some(crate::i18n::tr(if yes { "ja" } else { "nein" }).into()));
     yes

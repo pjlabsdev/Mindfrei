@@ -1,12 +1,13 @@
 //! Zustand der App vor und nach einem Klick. Der Unterschied ist das, was er ausgelöst hat.
 
 use super::*;
-use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 
-thread_local! {
-    /// Titel der Fenster, die gerade zu sehen sind, und das Bild, in dem sie sich meldeten
-    static WINDOWS: RefCell<(u64, BTreeMap<String, egui::Id>)> = const { RefCell::new((0, BTreeMap::new())) };
+/// Titel der Fenster, die gerade zu sehen sind, und das Bild, in dem sie sich meldeten.
+type Windows = (u64, BTreeMap<String, egui::Id>);
+
+fn windows_key() -> egui::Id {
+    egui::Id::unique("pj_fenster")
 }
 
 /// Ein Dialog meldet, dass er in diesem Bild zu sehen ist.
@@ -15,7 +16,8 @@ pub(in crate::app) fn window_shown(ctx: &egui::Context, id: egui::Id, title: &st
         return;
     }
     let frame = ctx.cumulative_frame_nr();
-    WINDOWS.with_borrow_mut(|w| {
+    ctx.data_mut(|d| {
+        let w = d.get_temp_mut_or_default::<Windows>(windows_key());
         if w.0 != frame {
             *w = (frame, BTreeMap::new());
         }
@@ -23,10 +25,19 @@ pub(in crate::app) fn window_shown(ctx: &egui::Context, id: egui::Id, title: &st
     });
 }
 
+fn windows(ctx: &egui::Context) -> BTreeMap<String, egui::Id> {
+    let frame = ctx.cumulative_frame_nr();
+    ctx.data(|d| d.get_temp::<Windows>(windows_key())).filter(|w| frame.saturating_sub(w.0) <= 1).map(|w| w.1).unwrap_or_default()
+}
+
 /// Titel des Fensters mit dieser Ebene; `None` bei Menüs.
 pub(super) fn window_title(ctx: &egui::Context, layer: egui::LayerId) -> Option<String> {
-    let frame = ctx.cumulative_frame_nr();
-    WINDOWS.with_borrow(|w| (frame.saturating_sub(w.0) <= 1).then(|| w.1.iter().find(|(_, id)| **id == layer.id).map(|(t, _)| t.clone())).flatten())
+    windows(ctx).into_iter().find(|(_, id)| *id == layer.id).map(|w| w.0)
+}
+
+/// Titel des Fensters, das mit dieser Ebene alles hinter sich sperrt.
+pub(super) fn barred_by(ctx: &egui::Context, layer: egui::LayerId) -> Option<String> {
+    windows(ctx).into_iter().find(|(_, id)| dialog::barrier(*id) == layer.id).map(|w| w.0)
 }
 
 pub(super) fn view_name(v: View) -> &'static str {
@@ -109,7 +120,10 @@ pub(super) fn describe(app: &Mindfrei, ctx: &egui::Context) -> String {
         (None, false, Some(n)) => {
             let mut t = trf("Punkt {} (Ebene {}, {} Unterpunkte)", &[&app.s.sel, &m.depth(app.s.sel), &n.children.len()]);
             if !app.multi.is_empty() {
-                t.push_str(&format!(" + {}", app.multi.len()));
+                t = several(app);
+            }
+            if let Some(c) = cells(app) {
+                t.push_str(&format!(", {} {c}", tr("Zelle")));
             }
             t
         }
@@ -134,6 +148,63 @@ pub(super) fn describe(app: &Mindfrei, ctx: &egui::Context) -> String {
     out.join(" · ")
 }
 
+/// Das Feld mit der Schreibmarke: seine Beschriftung, ohne eine nur „ja“.
+fn field(app: &Mindfrei, ctx: &egui::Context) -> String {
+    if !ctx.text_edit_focused() {
+        return yes_no(false);
+    }
+    let id = ctx.memory(|m| m.focused());
+    let w = id.and_then(|id| ctx.viewport(|v| v.prev_pass.widgets.get(id).copied()));
+    w.and_then(|w| app.dev.painted.label(ctx, &w)).map_or_else(|| yes_no(true), |l| format!("„{l}“"))
+}
+
+/// Einfügemarke oder Markierung in einer Tabelle: „B2“, „A1:B3“.
+fn cells(app: &Mindfrei) -> Option<String> {
+    let c = app.tbl.cur.as_ref()?;
+    let name = |(row, col): (usize, usize)| mindfrei_core::table::cell_name(row, col);
+    Some(if c.anchor == c.head { name(c.anchor) } else { format!("{}:{}", name(c.anchor), name(c.head)) })
+}
+
+/// Mehrere ausgewählte Punkte: „3 Punkte (2, 5, 7)“.
+fn several(app: &Mindfrei) -> String {
+    let all: BTreeSet<NodeId> = app.multi.iter().copied().chain([app.s.sel]).collect();
+    let mut ids: Vec<String> = all.iter().take(8).map(ToString::to_string).collect();
+    if all.len() > ids.len() {
+        ids.push("…".into());
+    }
+    format!("{} ({})", trf("{} Punkte", &[&all.len()]), ids.join(", "))
+}
+
+/// Stifte und Schalter, die nur am Bild etwas ändern.
+fn tools(app: &Mindfrei) -> Vec<(&'static str, String)> {
+    use table_ui::DrawTool;
+    use views::InkTool;
+    let ink = match app.ink.tool {
+        InkTool::None => "Zeiger",
+        InkTool::Laser => "Laserpointer",
+        InkTool::Pen => "Stift",
+        InkTool::Marker => "Marker",
+        InkTool::Eraser => "Radierer",
+    };
+    let pen = match app.tbl.tool {
+        DrawTool::Off => "nein",
+        DrawTool::Pen => "Stift",
+        DrawTool::Eraser => "Radierer",
+    };
+    let line = &app.tbl.line;
+    vec![
+        ("Zelle", cells(app).unwrap_or_else(|| tr("nein").into())),
+        ("Gitternetz", yes_no(app.tbl.gridlines)),
+        ("Tabelle zeichnen", tr(pen).into()),
+        ("Linie", format!("{} {} pt {}", line.kind.id(), line.width, line.color)),
+        ("Schattierung", app.tbl.shade.clone().unwrap_or_else(|| "–".into())),
+        ("Werkzeug", tr(ink).into()),
+        ("Verknüpfen", yes_no(app.gantt_links.by_click)),
+        ("Verknüpfung", app.gantt_links.sel.map_or_else(|| "–".into(), |(from, to)| format!("{from} › {to}"))),
+        ("Bild zuschneiden", yes_no(app.img_crop.is_some())),
+    ]
+}
+
 impl State {
     pub(super) fn of(app: &Mindfrei, ctx: &egui::Context) -> State {
         let content = app.beh.dev.content;
@@ -142,7 +213,7 @@ impl State {
             (Some(i), _) => trf("Beziehung {}", &[&i]),
             (None, true) => tr("nichts").into(),
             (None, false) if app.multi.is_empty() => trf("Punkt {}", &[&app.s.sel]),
-            _ => trf("{} Punkte", &[&(app.multi.len() + 1)]),
+            _ => several(app),
         };
         let mut values = vec![
             ("Ansicht", tr(view_name(app.view)).to_string()),
@@ -166,19 +237,21 @@ impl State {
             ("Format übertragen", yes_no(app.painter_from.is_some())),
             ("Beziehung zeichnen", yes_no(app.link_from.is_some())),
             ("Text wird bearbeitet", yes_no(app.edit.is_some() || app.label_edit.is_some() || app.tb_edit.is_some())),
-            ("Eingabefeld aktiv", yes_no(ctx.text_edit_focused())),
+            ("Eingabefeld aktiv", field(app, ctx)),
             ("Menü offen", yes_no(app.dev.menu)),
             ("Suche", typed(&app.search)),
             ("Export", format!("{} {}", app.export_image, app.export_doc)),
             ("Makro-Aufnahme", yes_no(app.s.recorder.is_some())),
+            ("Vorschau", app.export_preview.view()),
             ("Programmfenster", tr(shape(ctx)).into()),
         ];
+        values.extend(tools(app));
         // Werte in Einstellungen, die Texte sind, gehören dem Benutzer
         values.push(("Autor", typed(&app.author)));
         let mut settings = BTreeMap::new();
         flatten("", &serde_json::to_value(app.current_settings()).unwrap_or_default(), &mut settings);
         settings.remove("author");
-        let windows = WINDOWS.with_borrow(|w| if ctx.cumulative_frame_nr().saturating_sub(w.0) <= 1 { w.1.keys().cloned().collect() } else { BTreeSet::new() });
+        let windows = windows(ctx).into_keys().collect();
         State { values, settings, windows }
     }
 

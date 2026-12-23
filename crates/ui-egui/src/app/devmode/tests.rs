@@ -119,6 +119,11 @@ fn has(l: &[(Kind, String)], kind: Kind, part: &str) -> bool {
     l.iter().any(|(k, t)| *k == kind && t.contains(part))
 }
 
+/// Steht seit `after` etwas Auffälliges im Protokoll?
+fn problems(after: u64) -> bool {
+    devlog::entries(after).iter().any(|e| e.level <= Level::Warn && e.kind != Kind::System)
+}
+
 /// Die Nummern der Handlungen seit `after`.
 fn actions(after: u64) -> std::collections::BTreeSet<Option<u64>> {
     devlog::entries(after).iter().map(|e| e.action).collect()
@@ -288,7 +293,7 @@ fn a_tap_within_one_frame_has_its_name() {
     b.frame(vec![egui::Event::PointerMoved(at), Bench::button(at, true), Bench::button(at, false)]);
     b.tap(at);
     let l = since(from);
-    assert!(has(&l, Kind::Click, "Doppelklick · Titelleiste") && has(&l, Kind::Effect, "Programmfenster maximieren") && !l.iter().any(|e| e.0 == Kind::Blocked), "{l:?}");
+    assert!(has(&l, Kind::Click, "Doppelklick · Titelleiste") && has(&l, Kind::Effect, "Programmfenster maximieren") && !problems(from), "{l:?}");
 }
 
 /// War Mindfrei beschäftigt, kommen zwei Klicks in einem Bild an, und egui sieht nur den letzten.
@@ -316,7 +321,7 @@ fn input_fields_are_named_by_their_label() {
     b.click(pos2(label.left() + 330.0, label.center().y));
     let l = since(from);
     assert!(l[0].1.starts_with("Eingabefeld „Name für Kommentare“ · Datei › Einstellungen › Allgemein"), "{l:?}");
-    assert!(has(&l, Kind::Effect, "Eingabefeld aktiv: nein → ja") && !l.iter().any(|e| e.0 == Kind::Blocked), "{l:?}");
+    assert!(has(&l, Kind::Effect, "Eingabefeld aktiv: nein → „Name für Kommentare“") && !l.iter().any(|e| e.0 == Kind::Blocked), "{l:?}");
 }
 
 #[test]
@@ -375,7 +380,7 @@ fn the_title_bar_moves_the_window() {
     let at = b.app.dev.title.unwrap().1.center();
     let from = devlog::last_seq();
     b.click(at);
-    assert!(!since(from).iter().any(|e| e.0 == Kind::Blocked));
+    assert!(!problems(from));
     b.frame(vec![]);
     b.idle(4);
     let from = devlog::last_seq();

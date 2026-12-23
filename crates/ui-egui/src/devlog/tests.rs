@@ -159,6 +159,41 @@ fn crash_is_logged_with_what_came_before() {
     assert_eq!(entries(0).last().unwrap().level, Level::Error);
 }
 
+/// Stürzt Mindfrei hart ab oder wird abgeschossen, läuft nichts mehr, was den Klick nachtragen
+/// könnte: Er steht schon vorher in der Datei.
+#[test]
+fn the_file_has_the_click_before_anything_happens() {
+    for level in [Level::Debug, Level::Warn] {
+        let d = dir(&format!("hart-{}", level.name()));
+        start(Some(&d), level);
+        let file = || std::fs::read_to_string(path().unwrap()).unwrap();
+        begin_action(Kind::Click, "vorläufig");
+        add_state("Ansicht: Mindmap");
+        assert!(file().contains("vorläufig") && file().trim_end().ends_with("Ansicht: Mindmap"), "{}", file());
+        name_action(Kind::Click, "„Sortieren“");
+        assert!(!file().contains("vorläufig") && file().contains("„Sortieren“"), "{}", file());
+        add(Level::Warn, Kind::Blocked, "gesperrt");
+        end_action();
+        assert_eq!(file().lines().collect::<Vec<_>>(), lines(), "am Ende steht jede Zeile einmal da");
+        // „Nur Probleme“: Ist alles gut gegangen, verschwindet der Klick wieder
+        begin_action(Kind::Click, "„Fett“");
+        name_action(Kind::Click, "„Fett“");
+        assert!(file().contains("„Fett“"));
+        end_action();
+        assert_eq!((file().contains("„Fett“"), file().lines().count()), (level == Level::Debug, lines().len()));
+        stop();
+        let _ = std::fs::remove_dir_all(d);
+    }
+}
+
+#[test]
+fn a_frozen_app_is_noticed_once() {
+    let mut told = 0;
+    let mut at = |since, now| pulse::frozen(since, now, &mut told);
+    assert_eq!((at(0, 99_000), at(1000, 5000)), (None, None), "wartet oder ist nur langsam");
+    assert_eq!((at(1000, 6500), at(1000, 60_000), at(70_000, 76_000)), (Some(5), None, Some(6)));
+}
+
 #[test]
 fn commands_report_what_became_of_them() {
     install();

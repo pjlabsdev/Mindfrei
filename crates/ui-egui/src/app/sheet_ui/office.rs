@@ -130,6 +130,7 @@ pub fn nav_item(ui: &mut Ui, k: &Tok, icon: Icon, text: &str, count: usize, sele
     let font = FontId::proportional(13.0);
     p.text(pos2(r.left() + 36.0, r.center().y), Align2::LEFT_CENTER, text, font.clone(), k.text);
     p.text(pos2(r.right() - 8.0, r.center().y), Align2::RIGHT_CENTER, count.to_string(), FontId::proportional(12.0), k.dim);
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Tab, true, selected, text));
     resp
 }
 

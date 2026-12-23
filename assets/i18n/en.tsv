@@ -1597,6 +1597,20 @@ Zwischenablage angefordert	Clipboard requested
 Zeigen im Dateimanager: {}	Show in file manager: {}
 Öffnen im zugeordneten Programm: {}	Open in the associated program: {}
 Scrollen	Scroll
+Mindfrei reagiert seit {} s nicht	Mindfrei has not responded for {} s
+Einstellungen des Druckers im System geöffnet	Printer settings opened in the system
+gewählt	selected
+Nur am Bedienelement selbst zu sehen	Only visible on the control itself
+Balken von Punkt {}	Bar of topic {}
+Anfang des Balkens von Punkt {}	Start of the bar of topic {}
+Ende des Balkens von Punkt {}	End of the bar of topic {}
+Verknüpfung von Punkt {} zu Punkt {}	Link from topic {} to topic {}
+Spaltenkopf von Punkt {}	Column header of topic {}
+Folie {}	Slide {}
+Sättigung und Helligkeit	Saturation and brightness
+Gesperrt, solange das Fenster „{}“ offen ist	Blocked while the “{}” window is open
+Verknüpfung	Link
+Werkzeug	Tool
 Kennwort	Password
 Kennwort bestätigen	Confirm password
 Die Kennwörter stimmen nicht überein.	The passwords do not match.

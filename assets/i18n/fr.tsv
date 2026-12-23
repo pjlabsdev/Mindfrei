@@ -1597,6 +1597,20 @@ Zwischenablage angefordert	Presse-papiers demandé
 Zeigen im Dateimanager: {}	Afficher dans le gestionnaire de fichiers : {}
 Öffnen im zugeordneten Programm: {}	Ouvrir dans le programme associé : {}
 Scrollen	Défilement
+Mindfrei reagiert seit {} s nicht	Mindfrei ne répond plus depuis {} s
+Einstellungen des Druckers im System geöffnet	Paramètres de l’imprimante ouverts dans le système
+gewählt	sélectionné
+Nur am Bedienelement selbst zu sehen	Visible uniquement sur l’élément lui-même
+Balken von Punkt {}	Barre du sujet {}
+Anfang des Balkens von Punkt {}	Début de la barre du sujet {}
+Ende des Balkens von Punkt {}	Fin de la barre du sujet {}
+Verknüpfung von Punkt {} zu Punkt {}	Liaison du sujet {} au sujet {}
+Spaltenkopf von Punkt {}	En-tête de colonne du sujet {}
+Folie {}	Diapositive {}
+Sättigung und Helligkeit	Saturation et luminosité
+Gesperrt, solange das Fenster „{}“ offen ist	Bloqué tant que la fenêtre « {} » est ouverte
+Verknüpfung	Liaison
+Werkzeug	Outil
 Kennwort	Mot de passe
 Kennwort bestätigen	Confirmer le mot de passe
 Die Kennwörter stimmen nicht überein.	Les mots de passe ne correspondent pas.
