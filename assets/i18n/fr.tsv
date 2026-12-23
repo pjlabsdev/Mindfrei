@@ -1541,6 +1541,8 @@ Protokoll lesen	Lire le journal
 es gibt noch kein Protokoll (Datei › Einstellungen › Entwickler)	il n’y a pas encore de journal (Fichier › Paramètres › Développeur)
 kein Datenordner	aucun dossier de données
 keine Logdatei „{}“	aucun fichier journal « {} »
+Buildnummer:	Numéro de build :
+Unterscheidet Programme mit derselben Version: Zeitpunkt des Quelltexts (Jahr, Monat, Tag, Uhrzeit in UTC) und sein Commit.	Distingue les programmes de même version : date du code source (année, mois, jour, heure en UTC) et son commit.
 Kennwort	Mot de passe
 Kennwort bestätigen	Confirmer le mot de passe
 Die Kennwörter stimmen nicht überein.	Les mots de passe ne correspondent pas.

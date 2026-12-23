@@ -25,11 +25,13 @@ pub fn list(dir: &Path) -> Vec<(std::time::SystemTime, PathBuf, u64)> {
             n.starts_with(PREFIX) && n.ends_with(".log")
         })
         .filter_map(|e| {
-            let m = e.metadata().ok().filter(|m| m.is_file())?;
+            // Windows trägt Größe und Zeit einer offenen Datei erst spät in den Ordner ein: die Datei fragen
+            let m = std::fs::metadata(e.path()).ok().filter(|m| m.is_file())?;
             Some((m.modified().ok()?, e.path(), m.len()))
         })
         .collect();
-    list.sort();
+    // in derselben Sekunde: „…_2“ vor „…_10“
+    list.sort_by_cached_key(|(time, path, _)| (*time, path.as_os_str().len(), path.clone()));
     list
 }
 

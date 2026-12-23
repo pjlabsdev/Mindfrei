@@ -1541,6 +1541,8 @@ Protokoll lesen	Read log
 es gibt noch kein Protokoll (Datei › Einstellungen › Entwickler)	there is no log yet (File › Settings › Developer)
 kein Datenordner	no data folder
 keine Logdatei „{}“	no log file “{}”
+Buildnummer:	Build number:
+Unterscheidet Programme mit derselben Version: Zeitpunkt des Quelltexts (Jahr, Monat, Tag, Uhrzeit in UTC) und sein Commit.	Tells apart programs with the same version: time of the source code (year, month, day, time in UTC) and its commit.
 Kennwort	Password
 Kennwort bestätigen	Confirm password
 Die Kennwörter stimmen nicht überein.	The passwords do not match.

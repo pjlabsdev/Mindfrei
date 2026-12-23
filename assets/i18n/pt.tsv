@@ -1541,6 +1541,8 @@ Protokoll lesen	Ler registro
 es gibt noch kein Protokoll (Datei › Einstellungen › Entwickler)	ainda não há nenhum registro (Arquivo › Configurações › Desenvolvedor)
 kein Datenordner	nenhuma pasta de dados
 keine Logdatei „{}“	nenhum arquivo de log “{}”
+Buildnummer:	Número do build:
+Unterscheidet Programme mit derselben Version: Zeitpunkt des Quelltexts (Jahr, Monat, Tag, Uhrzeit in UTC) und sein Commit.	Distingue programas com a mesma versão: data do código-fonte (ano, mês, dia, hora em UTC) e seu commit.
 Kennwort	Senha
 Kennwort bestätigen	Confirmar senha
 Die Kennwörter stimmen nicht überein.	As senhas não coincidem.

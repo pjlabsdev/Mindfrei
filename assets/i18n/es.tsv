@@ -1541,6 +1541,8 @@ Protokoll lesen	Leer registro
 es gibt noch kein Protokoll (Datei › Einstellungen › Entwickler)	todavía no hay ningún registro (Archivo › Configuración › Desarrollador)
 kein Datenordner	no hay carpeta de datos
 keine Logdatei „{}“	no existe el archivo de registro «{}»
+Buildnummer:	Número de compilación:
+Unterscheidet Programme mit derselben Version: Zeitpunkt des Quelltexts (Jahr, Monat, Tag, Uhrzeit in UTC) und sein Commit.	Distingue programas con la misma versión: fecha del código fuente (año, mes, día, hora en UTC) y su commit.
 Kennwort	Contraseña
 Kennwort bestätigen	Confirmar contraseña
 Die Kennwörter stimmen nicht überein.	Las contraseñas no coinciden.
