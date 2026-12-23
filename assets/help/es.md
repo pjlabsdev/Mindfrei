@@ -42,7 +42,7 @@ Mindfrei está organizado como un programa de oficina: barra de título y cinta 
 
 - **Autoguardado:** con el interruptor activado, Mindfrei escribe cada cambio de inmediato en el archivo abierto. Solo funciona en mapas que ya tienen archivo.
 - **Acceso rápido:** los comandos que más necesita, siempre a un clic. La pequeña flecha junto a Deshacer muestra el historial; un clic en una entrada deshace todos los pasos hasta ella.
-- **Personalizar el acceso rápido:** el menú **⋯** activa y desactiva los comandos habituales. **Más comandos …** muestra todos los comandos por grupos: agregar, quitar, ordenar, insertar separadores, restablecer, importar y exportar como archivo. Allí también se elige si la barra está encima o debajo de la cinta. Más rápido: clic derecho en un botón de la cinta y **Agregar a la barra de acceso rápido**.
+- **Personalizar el acceso rápido:** el menú **⋯** activa y desactiva los comandos habituales. **Más comandos …** muestra todas las funciones con su icono por grupos, también diseños, colores, formas, símbolos y márgenes sueltos y los menús de la cinta: agregar, quitar, ordenar, insertar separadores, restablecer, importar y exportar como archivo. Allí también se elige si la barra está encima o debajo de la cinta. Más rápido: clic derecho en un botón, cuadro o muestra de la cinta y **Agregar a la barra de acceso rápido**.
 - **Título:** el nombre del archivo. Un punto detrás del nombre indica cambios sin guardar. En mapas sin archivo aparece aquí el tema central.
 - **Compartir:** exportar o guardar una copia.
 

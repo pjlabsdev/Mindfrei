@@ -5,7 +5,7 @@ use super::*;
 impl Mindfrei {
     /// Führt einen Befehl über seinen Namen aus (Befehlssuche, Menüs).
     pub(super) fn run(&mut self, id: &str) {
-        if self.table_run(id) {
+        if self.run_option(id) || self.table_run(id) {
             return;
         }
         // Gliederung, Kanban und Brainstorming haben keinen Zoom: den der Map in Ruhe lassen

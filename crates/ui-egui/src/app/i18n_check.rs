@@ -353,6 +353,8 @@ fn neutral(t: &str) -> bool {
         // Dateitypen mit Endung und ihre Kacheln wie „PNG“
         || t.strip_suffix(')').and_then(|t| t.rsplit_once(" (.")).is_some_and(|(n, _)| en_values.contains(n) || ["JSON", "EPS", "Evernote", "PostScript", "KityMinder"].contains(&n))
         || t.len() <= 5 && t.chars().all(|c| c.is_ascii_uppercase())
+        // Endungen in den Symbolen der Exportbefehle
+        || ["html", "jpg", "md", "mmap", "pdf", "png", "pptx", "xlsx"].contains(&t)
         || t == "https://…"
         // Ordner und Cloud-Dienste dieses Rechners
         || std::path::Path::new(t).is_absolute()
@@ -389,4 +391,15 @@ fn commands_are_translated() {
         }
     }
     assert!(missing.is_empty(), "{} Befehlstexte fehlen in en.tsv:\n{}", missing.len(), missing.into_iter().collect::<Vec<_>>().join("\n"));
+}
+
+/// Jeder Name im Schnellzugriff und in der Befehlssuche hat eine Übersetzung in jeder Sprache.
+#[test]
+fn quick_access_names_are_translated() {
+    let labels: Vec<&str> = crate::app::chrome::COMMANDS.iter().map(|c| c.0).chain(crate::app::quick::MENUS.iter().map(|m| m.0)).collect();
+    let mut missing = std::collections::BTreeSet::new();
+    for l in crate::i18n::languages().iter().filter(|l| l.code != "de") {
+        missing.extend(labels.iter().filter(|x| !x.starts_with("Papierformat: ") && !l.covers(x)).map(|x| format!("{}: {x}", l.code)));
+    }
+    assert!(missing.is_empty(), "{} Namen ohne Übersetzung:\n{}", missing.len(), missing.into_iter().collect::<Vec<_>>().join("\n"));
 }

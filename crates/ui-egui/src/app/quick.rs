@@ -8,13 +8,27 @@ use super::*;
 use egui::{RichText, Ui};
 
 mod bar;
+mod buttons;
 mod catalog;
+mod glyphs;
+mod look;
+mod marks;
+mod menus;
 mod dialog;
 mod menu;
+mod symbols;
+#[cfg(test)]
+mod pictures;
 #[cfg(test)]
 mod tests;
 pub use bar::*;
+pub use buttons::*;
 pub use catalog::*;
+pub use symbols::*;
+pub use glyphs::Glyph;
+pub use look::*;
+pub use marks::*;
+pub use menus::*;
 pub use dialog::*;
 pub use menu::*;
 
@@ -86,7 +100,7 @@ pub fn import_text(text: &str) -> Option<(QuickAccess, Vec<(String, String)>)> {
     if c.mindfrei_customization != CUSTOMIZATION {
         return None;
     }
-    let keys = c.keys.into_iter().filter(|(k, id)| tools::parse_combo(k).is_some() && label_of(id).is_some()).collect();
+    let keys = c.keys.into_iter().filter(|(k, id)| tools::parse_combo(k).is_some() && crate::app::chrome::label_of(id).is_some()).collect();
     Some((c.quick.cleaned(), keys))
 }
 
@@ -137,7 +151,7 @@ impl Mindfrei {
             "view.gantt" => self.view == View::Gantt,
             "view.brainstorm" => self.view == View::Brainstorm,
             "view.kanban" => self.view == View::Kanban,
-            _ => false,
+            _ => self.option_on(id),
         }
     }
 
@@ -151,6 +165,7 @@ impl Mindfrei {
             "edit.cut" | "edit.duplicate" | "node.delete" | "node.before" | "node.parent" => self.s.sel != self.s.map.root,
             "file.recent" => self.beh.recent_on,
             "format.paste" => self.format_clip.is_some(),
+            _ if id.starts_with("menu.") => self.menu_enabled(id),
             _ => true,
         }
     }

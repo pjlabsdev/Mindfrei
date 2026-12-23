@@ -24,7 +24,9 @@ pub(super) fn style_group(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                     shown[SHOWN - 1] = s;
                 }
                 for s in shown {
-                    if tile(ui, k, s, now == Some(s), on).clicked() {
+                    let r = tile(ui, k, s, now == Some(s), on);
+                    quick::named(ui, &format!("format.style.{}", s.id), r.rect);
+                    if r.clicked() {
                         pick = Some(s.id);
                     }
                 }
@@ -32,22 +34,8 @@ pub(super) fn style_group(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 paint_fill(ui, r, 4.0, &more, k, false, on);
                 syslook::chevron(ui.painter(), r.center(), if on { k.text } else { k.disabled });
                 let more = more.tip(crate::i18n::tr("Alle Formatvorlagen: Schrift, Größe, Farben und Rahmen mit einem Klick"));
-                crate::app::syslook::popup(&more).show(|ui| {
-                    ui.spacing_mut().item_spacing = vec2(4.0, 4.0);
-                    for row in STYLES.chunks(5) {
-                        ui.horizontal(|ui| {
-                            for s in row {
-                                if tile(ui, k, s, now == Some(s), on).clicked() {
-                                    pick = Some(s.id);
-                                }
-                            }
-                        });
-                    }
-                    ui.separator();
-                    if syslook::icon_item(ui, Icon::ClearFormat, "Alle Formatierungen löschen", true).clicked() {
-                        app.exec_sel("format.clear", serde_json::json!({}));
-                    }
-                });
+                quick::named(ui, "menu.topicStyles", r);
+                crate::app::syslook::popup(&more).show(|ui| all_styles(app, ui, k, now));
             });
         });
         if let Some(id) = pick {
@@ -91,4 +79,30 @@ fn tile(ui: &mut Ui, k: &Tok, s: &TopicStyle, on: bool, enabled: bool) -> egui::
     let g = p.layout_job(job);
     p.galley(pos2(r.center().x - g.size().x / 2.0, r.bottom() - 4.0 - g.size().y), g, k.text);
     resp.tip(crate::i18n::trc("Formatvorlage", s.name))
+}
+
+/// Alle Formatvorlagen als Menü.
+fn all_styles(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, now: Option<&TopicStyle>) {
+    ui.spacing_mut().item_spacing = vec2(4.0, 4.0);
+    for row in STYLES.chunks(5) {
+        ui.horizontal(|ui| {
+            for s in row {
+                if tile(ui, k, s, now == Some(s), true).clicked() {
+                    app.exec_sel("format.style", serde_json::json!({"style": s.id}));
+                    ui.close();
+                }
+            }
+        });
+    }
+    ui.separator();
+    if syslook::icon_item(ui, Icon::ClearFormat, "Alle Formatierungen löschen", true).clicked() {
+        app.exec_sel("format.clear", serde_json::json!({}));
+    }
+}
+
+pub(in crate::app) fn styles_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    let on = app.cell_cursor().is_none();
+    let b = small_menu(ui, k, Icon::TextColor, "Formatvorlagen", "Alle Formatvorlagen: Schrift, Größe, Farben und Rahmen mit einem Klick", false, on);
+    let now = topic_styles::current(&app.s.map.nodes[app.s.sel]);
+    crate::app::syslook::popup(&b).show(|ui| all_styles(app, ui, k, now));
 }

@@ -6,72 +6,20 @@ use super::*;
 /// Gruppe „Themenform“ im Kontext-Register Punktformat: Form, Rahmen, Füllung, Schatten, Größe, Astlinie.
 pub(super) fn topic_group(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let n = app.s.map.nodes[app.s.sel].clone();
-    let is_root = app.s.sel == app.s.map.root;
     // Sperren steht unter Start › Bearbeiten, Hochgestellt unter Start › Schriftart
     let open = group_launch(ui, k, "Themenform", "Thema formatieren: Form, Füllung, Rahmen, Schatten, Größe und Astlinie", |ui| {
         column(ui, |ui| {
-            let sh = small_menu(ui, k, Icon::ShapeRounded, "Form", "Eigene Form dieses Themas: Ellipse, Raute, Sechseck, Wolke, Zettel …", n.prop(crate::model::P_SHAPE).is_some(), true);
-            crate::app::syslook::popup(&sh).show(|ui| {
-                let shapes = [
-                    ("Wie das Design", "auto"),
-                    ("Abgerundet", "rounded"),
-                    ("Rechteck", "rect"),
-                    ("Kapsel", "capsule"),
-                    ("Ellipse", "ellipse"),
-                    ("Kreis", "circle"),
-                    ("Raute", "diamond"),
-                    ("Sechseck", "hexagon"),
-                    ("Wolke", "cloud"),
-                    ("Blume", "flower"),
-                    ("Explosion", "burst"),
-                    ("Herz", "heart"),
-                    ("Stern", "star"),
-                    ("Dreieck", "triangle"),
-                    ("Etikett", "tag"),
-                    ("Laubblatt", "leaf"),
-                    ("Zettel", "sticky"),
-                    ("Parallelogramm", "parallelogram"),
-                    ("Achteck", "octagon"),
-                    ("Pfeil", "arrow"),
-                    ("Sprechblase", "speech"),
-                    ("Zylinder", "cylinder"),
-                    ("Welle", "wave"),
-                    ("Unterstrichen", "underline"),
-                    ("Nur Text", "plain"),
-                ];
-                // dreispaltig, damit die Liste ohne Rollen auf den Bildschirm passt
-                ui.set_width(420.0);
-                ui.columns(3, |cols| {
-                    for (ui, part) in cols.iter_mut().zip(shapes.chunks(shapes.len().div_ceil(3))) {
-                        ui.with_layout(Layout::top_down_justified(Align::Min), |ui| {
-                            for (label, id) in part {
-                                if ui.button(crate::i18n::tr(label)).clicked() {
-                                    app.run(&format!("node.shape.{id}"));
-                                    ui.close();
-                                }
-                            }
-                        });
-                    }
-                });
-            });
-            let border = crate::more::kv(n.prop(crate::model::P_BORDER));
-            let b = small_menu(ui, k, Icon::ShapeRect, "Rahmen", "Farbe, Stärke und Strichart des Rahmens", !border.is_empty(), true);
-            crate::app::syslook::popup(&b).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| stroke_menu(app, ui, "node.border", &border, true));
-            let fill = crate::more::kv(n.prop(crate::model::P_FILL));
-            let f = small_menu(ui, k, Icon::Shading, "Füllung", "Farbverlauf und Muster", !fill.is_empty(), true);
-            crate::app::syslook::popup(&f).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| fill_menu(app, ui, &fill));
+            shape_button(app, ui, k);
+            border_button(app, ui, k);
+            fill_button(app, ui, k);
         });
         column(ui, |ui| {
             let shadow = n.prop(crate::model::P_SHADOW) == Some("true");
             if small(ui, k, Icon::Shadow, "Schatten", "Schatten unter dem Thema", shadow, true).clicked() {
                 app.run("node.shadow");
             }
-            let sized = n.prop(crate::model::P_WIDTH).is_some() || n.prop(crate::model::P_HEIGHT).is_some() || n.prop(crate::model::P_PADDING).is_some();
-            let sz = small_menu(ui, k, Icon::TopicSize, "Größe", "Feste Textbreite, Mindesthöhe und Innenrand", sized, true);
-            crate::app::syslook::popup(&sz).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| size_menu(app, ui, &n));
-            let line = crate::more::kv(n.prop(crate::model::P_LINE));
-            let l = small_menu(ui, k, Icon::LineCurve, "Astlinie", "Stärke, Strichart und Pfeil der Linie zu diesem Thema", !line.is_empty(), !is_root);
-            crate::app::syslook::popup(&l).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| stroke_menu(app, ui, "node.line", &line, false));
+            topic_size_button(app, ui, k);
+            branch_line_button(app, ui, k);
         });
     });
     if open {

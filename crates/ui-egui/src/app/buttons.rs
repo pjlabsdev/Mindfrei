@@ -512,14 +512,16 @@ fn every_button_does_something() {
 fn every_palette_command_is_known() {
     let skip = ["file.open", "file.save", "file.saveAs", "file.import", "file.print", "help.update", "node.imagePick", "image.saveAs", "node.attach", "file.embedImages", "file.merge", "file.mergePages", "file.importFolder", "style.bgImage"];
     let mut unknown = Vec::new();
-    for (_, id) in chrome::COMMANDS {
+    for (_, id) in chrome::COMMANDS.iter() {
         if skip.contains(id) || id.starts_with("file.export") || id.starts_with("file.batch") {
             continue;
         }
-        let mut p = Probe::new(0);
-        p.app.status.clear();
-        p.app.run(id);
-        if p.app.status.contains(crate::i18n::tr("Unbekannter Befehl")) || p.app.status.starts_with("unbekannter Befehl") {
+        // ohne gezeichnetes Bild: es zählt nur die Meldung
+        let mut app = headless::app(sample());
+        app.s.sel = 3;
+        app.status.clear();
+        app.run(id);
+        if app.status.contains(crate::i18n::tr("Unbekannter Befehl")) || app.status.starts_with("unbekannter Befehl") {
             unknown.push(*id);
         }
     }

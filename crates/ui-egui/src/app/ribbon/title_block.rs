@@ -2,11 +2,10 @@
 
 use super::*;
 use crate::app::sheet_ui::office::{self, Lead};
-use crate::app::sheet_ui::SPANS;
 
 /// Kontext-Register „Schriftkopf“: Vorlagen, Lage, Felder.
 pub(super) fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    use crate::page::{Corner, FrameKind, PageSetup, TbPages, HEADER_FIELDS, TITLE_BLOCK_MAX};
+    use crate::page::{Corner, FrameKind, PageSetup, TITLE_BLOCK_MAX};
     let ps = app.s.map.style.page.as_deref().map(PageSetup::decode).unwrap_or_default();
     let tb = ps.title_block.clone();
     let n = tb.fields.len();
@@ -16,15 +15,16 @@ pub(super) fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         for id in GALLERY {
             let Some(p) = crate::page::TbPreset::find(id) else { continue };
             let t = mindfrei_core::sheet::SheetTemplate::from_preset(p);
-            if preset_tile(ui, k, &t, t.matches(&ps)).clicked() {
+            let r = preset_tile(ui, k, &t, t.matches(&ps));
+            quick::named(ui, &format!("paper.tb.{}", p.id), r.rect);
+            if r.clicked() {
                 app.commit_tb_edit();
                 app.tb_sel = None;
                 app.exec_sheet("sheet.apply", serde_json::json!({"id": p.id}));
             }
         }
         column(ui, |ui| {
-            let all = small_menu(ui, k, Icon::Paper, "Alle Vorlagen", "Alle mitgelieferten und eigenen Normblätter", false, true);
-            all_templates_menu(app, k, &all, &ps);
+            sheet_templates_button(app, ui, k);
             if small(ui, k, Icon::Save, "Speichern …", "Schriftkopf und Rahmen als eigene Vorlage speichern", false, !tb.fields.is_empty()).clicked() {
                 app.commit_tb_edit();
                 app.open_sheet_save();
@@ -56,7 +56,9 @@ pub(super) fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                     ui.spacing_mut().item_spacing.x = 2.0;
                     for c in row {
                         let (_, id, name) = Corner::ALL.iter().find(|x| x.0 == c).copied().unwrap_or(Corner::ALL[0]);
-                        if corner_button(ui, k, c, tb.corner == c, name).clicked() && tb.corner != c {
+                        let r = corner_button(ui, k, c, tb.corner == c, name);
+                        quick::named(ui, &format!("titleBlock.corner.{id}"), r.rect);
+                        if r.clicked() && tb.corner != c {
                             app.exec("style.paper", serde_json::json!({"titleBlock": {"corner": id}}));
                         }
                     }
@@ -68,43 +70,20 @@ pub(super) fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 app.commit_tb_edit();
                 app.exec_sheet("style.paper", serde_json::json!({"titleBlock": {"on": !tb.on}}));
             }
-            let (label, tip) = match tb.pages {
-                TbPages::All => ("Jedes Blatt", "Auf jedem Blatt"),
-                TbPages::First => ("Erstes Blatt", "Nur auf dem ersten Blatt"),
-                TbPages::Last => ("Letztes Blatt", "Nur auf dem letzten Blatt"),
-            };
-            let b = small_menu(ui, k, Icon::Paper, label, tip, false, true);
-            crate::app::syslook::popup(&b).show(|ui| {
-                ui.set_min_width(220.0);
-                for (pg, id, name) in TbPages::ALL {
-                    if office::menu_row(ui, k, Lead::None, crate::i18n::tr(name), "", tb.pages == pg, true).clicked() && tb.pages != pg {
-                        app.exec("style.paper", serde_json::json!({"titleBlock": {"pages": id}}));
-                    }
-                }
-            });
+            sheet_pages_button(app, ui, k);
         });
     });
 
     let open = group_launch(ui, k, "Felder", "Alle Felder als Tabelle bearbeiten: Bezeichnung, Inhalt, Breite, Größe, Reihenfolge", |ui| {
         if big(ui, k, Icon::Plus, "Feld\nhinzufügen", "Neues Feld hinter dem gewählten Feld (oder am Ende) und gleich beschriften", false, n < TITLE_BLOCK_MAX).clicked() {
-            app.commit_tb_edit();
-            let at = sel.map_or(n, |i| i + 1);
-            if app.exec("style.paper", serde_json::json!({"titleBlock": {"add": [crate::i18n::tr("Feld").to_string(), ""], "at": at}})).is_some() {
-                app.start_tb_edit(at);
-            }
+            app.field_step("Add");
         }
         column(ui, |ui| {
             if small(ui, k, Icon::Edit, "Bearbeiten", "Gewähltes Feld auf dem Blatt bearbeiten (oder Feld doppelklicken)", app.tb_edit.is_some(), sel.is_some()).clicked() {
-                if let Some(i) = sel {
-                    app.start_tb_edit(i);
-                }
+                app.field_step("Edit");
             }
             if small(ui, k, Icon::Delete, "Entfernen", "Gewähltes Feld aus dem Schriftkopf entfernen", false, sel.is_some() && n > 1).clicked() {
-                if let Some(i) = sel {
-                    app.tb_edit = None;
-                    app.exec("style.paper", serde_json::json!({"titleBlock": {"remove": i}}));
-                    app.tb_sel = if n > 1 { Some(i.min(n - 2)) } else { None };
-                }
+                app.field_step("Remove");
             }
             if small(ui, k, Icon::Fields, "Alle Felder …", "Alle Felder als Tabelle bearbeiten: Bezeichnung, Inhalt, Breite, Größe, Reihenfolge", false, true).clicked() {
                 app.open_fields_dialog();
@@ -112,54 +91,19 @@ pub(super) fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         });
         column(ui, |ui| {
             if small(ui, k, Icon::Up, "Nach vorne", "Gewähltes Feld eine Stelle nach vorne (das erste Feld ist der Titel)", false, sel.is_some_and(|i| i > 0)).clicked() {
-                if let Some(i) = sel {
-                    app.commit_tb_edit();
-                    app.exec("style.paper", serde_json::json!({"titleBlock": {"move": {"from": i, "to": i - 1}}}));
-                    app.tb_sel = Some(i - 1);
-                }
+                app.field_step("Forward");
             }
             if small(ui, k, Icon::Down, "Nach hinten", "Gewähltes Feld eine Stelle nach hinten", false, sel.is_some_and(|i| i + 1 < n)).clicked() {
-                if let Some(i) = sel {
-                    app.commit_tb_edit();
-                    app.exec("style.paper", serde_json::json!({"titleBlock": {"move": {"from": i, "to": i + 1}}}));
-                    app.tb_sel = Some(i + 1);
-                }
+                app.field_step("Back");
             }
-            let ph = small_menu(ui, k, Icon::Placeholder, "Platzhalter", "Automatischen Inhalt in das gewählte Feld einfügen: Titel, Datum, Seite …", false, sel.is_some() || app.tb_edit.is_some());
-            crate::app::syslook::popup(&ph).show(|ui| {
-                ui.set_min_width(300.0);
-                for (f, tip) in HEADER_FIELDS {
-                    if office::menu_row(ui, k, Lead::None, crate::i18n::tr(tip), f, false, true).clicked() {
-                        if let Some(e) = app.tb_edit.as_mut() {
-                            e.value.push_str(f);
-                        } else if let Some(i) = sel {
-                            let v = format!("{}{}", tb.fields[i].1, f);
-                            app.exec("style.paper", serde_json::json!({"titleBlock": {"set": {"index": i, "value": v}}}));
-                        }
-                    }
-                }
-            });
+            placeholder_button(app, ui, k);
         });
         column(ui, |ui| {
             let cur = sel.and_then(|i| tb.spans().get(i).copied());
-            let b = small_menu(ui, k, Icon::TopicSize, "Breite", "Breite des gewählten Felds im Schriftkopf", false, sel.is_some());
-            crate::app::syslook::popup(&b).show(|ui| {
-                ui.set_min_width(200.0);
-                for (span, name) in SPANS {
-                    if office::menu_row(ui, k, Lead::Span(span), crate::i18n::tr(name), &format!("{span}/12"), cur.is_some_and(|c| c.span == span), true).clicked() {
-                        if let Some(i) = sel {
-                            app.commit_tb_edit();
-                            app.exec("style.paper", serde_json::json!({"titleBlock": {"set": {"index": i, "span": span}}}));
-                        }
-                    }
-                }
-            });
+            field_width_button(app, ui, k);
             let is_big = cur.is_some_and(|c| c.big);
             if small(ui, k, Icon::FontBigger, "Groß", "Gewähltes Feld groß setzen (z. B. Titel, Zeichnungsnummer); die Zeile wird höher", is_big, sel.is_some()).clicked() {
-                if let Some(i) = sel {
-                    app.commit_tb_edit();
-                    app.exec("style.paper", serde_json::json!({"titleBlock": {"set": {"index": i, "big": !is_big}}}));
-                }
+                app.field_step("Big");
             }
             if small(ui, k, Icon::Fit, "Automatisch", "Felder automatisch anordnen: Titel über die ganze Breite, dann gleich breite Spalten", false, tb.custom_layout()).clicked() {
                 app.exec("style.paper", serde_json::json!({"titleBlock": {"autoLayout": true}}));
@@ -178,7 +122,7 @@ pub(super) fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 }
 
 /// Art des Zeichnungsrahmens, auch im Register Papierformat.
-pub(super) fn frame_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate::page::PageSetup, large: bool) {
+pub(in crate::app) fn frame_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate::page::PageSetup, large: bool) {
     // ohne Blatt auf der Arbeitsfläche ist auch kein Rahmen zu sehen
     let kind = if ps.canvas { ps.frame.kind } else { crate::page::FrameKind::None };
     let on = kind != crate::page::FrameKind::None;

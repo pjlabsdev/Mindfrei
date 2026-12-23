@@ -2544,7 +2544,7 @@ Gantt: Kalenderwochen ein/aus	Gantt: semanas do calendário liga/desliga
 Gantt: „KW“ vor der Wochenzahl ein/aus	Gantt: “S” antes do número da semana liga/desliga
 Beschriftung der Kalenderwochen	Rótulo das semanas do calendário
 Zoom beim Öffnen:	Zoom ao abrir:
-Auf ein Feld im Schriftkopf klicken, um es hier zu bearbeiten.	Clique em um campo da legenda para editá-lo aqui.
+Auf ein Feld im Schriftkopf klicken, um es hier zu bearbeiten.	Clique em um campo do carimbo para editá-lo aqui.
 Blätter	Folhas
 Gewähltes Feld	Campo selecionado
 Schriftkopf schließen	Fechar legenda
@@ -3734,3 +3734,80 @@ Datei und Programm	Arquivo e programa
 AutoSpeichern einschalten	Ativar o salvamento automático
 Mindfrei schreibt jede Änderung sofort in die geöffnete Datei.	O Mindfrei grava cada alteração imediatamente no arquivo aberto.
 Ordner:	Pasta:
+Alle Anordnungen	Todos os layouts
+Alle Vorlagen des Schriftkopfs	Todos os modelos de carimbo
+Ausrichtung der Äste	Direção dos ramos
+Bild (Menü)	Imagem (menu)
+Bild in Standardgröße	Imagem no tamanho padrão
+Bild spiegeln	Inverter imagem
+Bildeffekt	Efeito da imagem
+Bildeffekte	Efeitos da imagem
+Bildfarbe	Cor da imagem
+Bildkorrekturen	Correções da imagem
+Bildqualität	Qualidade da imagem
+Bildtransparenz	Transparência da imagem
+blau	azul
+Blätter mit Schriftkopf	Folhas com carimbo
+Dafür zuerst ein Feld des Schriftkopfs auswählen	Selecione primeiro um campo do carimbo
+Druckmaßstab {}	Escala de impressão {}
+Einfügeoptionen	Opções de colagem
+Eingerahmt	Com moldura
+Farbe des Hauptasts mit allen Unterpunkten	Cor do ramo principal com todos os subtópicos
+Farben der Map	Cores do mapa
+Farbige Linien ein/aus	Linhas coloridas sim/não
+Feld bearbeiten	Editar campo
+Feld groß	Campo grande
+Feld nach hinten	Mover campo para trás
+Feld nach vorne	Mover campo para a frente
+Feldbreite	Largura do campo
+Felder automatisch anordnen	Organizar campos automaticamente
+Form der Map	Forma do mapa
+Fußzeile bearbeiten	Editar rodapé
+Füllung des Themas	Preenchimento do tópico
+gelb	amarelo
+grün	verde
+Handgezeichnet ein/aus	Desenhado à mão sim/não
+Hervorhebungsfarbe	Cor de realce
+Hilfslinie	Guia
+Hintergrundmuster	Padrão de fundo
+Höhe und Breite des Bilds in Zentimetern	Altura e largura da imagem em centímetros
+In der Tabelle auswählen	Selecionar na tabela
+In der Tabelle löschen	Excluir na tabela
+Kommentare löschen	Excluir comentários
+Kopfzeile bearbeiten	Editar cabeçalho
+lila	roxo
+Markiert	Destaque
+Mittel	Moderada
+Ohne Rand	Sem margem
+Papierformat schließen	Fechar formato do papel
+Papiergröße	Tamanho do papel
+Rahmen der Zellen	Bordas das células
+Rahmen des Themas	Borda do tópico
+Regenbogenfarben ein/aus	Cores do arco-íris sim/não
+rosa	rosa claro
+Schattierung der Zellen	Sombreamento das células
+Schriftart (Feld)	Fonte (caixa)
+Schriftgröße (Feld)	Tamanho da fonte (caixa)
+Schriftkopf ein/aus	Carimbo sim/não
+Seitenzahl (Menü)	Número da página (menu)
+Seitenzahl oben in der Mitte	Número da página no centro superior
+Seitenzahl oben links	Número da página no canto superior esquerdo
+Seitenzahl oben rechts	Número da página no canto superior direito
+Seitenzahl unten links	Número da página no canto inferior esquerdo
+Seitenzahl unten rechts	Número da página no canto inferior direito
+Sortieren und anordnen	Classificar e organizar
+Spaltenbreite anpassen	Ajustar largura da coluna
+Sprache der Rechtschreibung	Idioma da ortografia
+Stiftart	Estilo da caneta
+Stiftstärke	Espessura da caneta
+Tabelle (Menü)	Tabela (menu)
+Textrichtung in der Zelle	Direção do texto na célula
+Verknüpftes Bild einbetten	Incorporar imagem vinculada
+Wasserzeichen entfernen	Remover marca-d’água
+Weitere Inhalte	Mais conteúdos
+Weitere Themen	Mais tópicos
+Zeilenhöhe und Spaltenbreite der markierten Zellen	Altura da linha e largura da coluna das células selecionadas
+Zellenabstände	Margens da célula
+Zellinhalt löschen	Limpar conteúdo das células
+Zitat	Citação
+Änderungen aufzeichnen und an anderen Themen wiederholen	Gravar alterações e repeti-las em outros tópicos

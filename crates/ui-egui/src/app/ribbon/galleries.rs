@@ -6,9 +6,13 @@ use super::*;
 /// Vorschau einer Designvorlage: Farben, Form und Linie.
 /// Große Schaltfläche mit Vorschau der aktuellen Anordnung; öffnet alle Anordnungen.
 pub(super) fn layout_button(ui: &mut Ui, k: &Tok, cur: LayoutKind) -> egui::Response {
+    if let Some(r) = quick::solo(ui, k, "Alle 31 Anordnungen zeigen", false, true) {
+        return r;
+    }
     let label = crate::i18n::tr("Weitere");
     let (rect, resp) = ui.allocate_exact_size(vec2(74.0, BIG_H), Sense::click());
     keytips::register(ui.ctx(), label, rect);
+    quick::named(ui, "menu.layouts", rect);
     paint_fill(ui, rect, 5.0, &resp, k, false, true);
     let p = ui.painter();
     layout_thumb(p, Rect::from_center_size(pos2(rect.center().x - 6.0, rect.top() + 20.0), vec2(46.0, 30.0)), cur, k.accent, k.text);

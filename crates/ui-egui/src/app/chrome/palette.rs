@@ -4,8 +4,9 @@ use super::*;
 
 // ---------- Befehlssuche ----------
 
-/// Alle Befehle mit Namen, für die Befehlssuche (Alt+Q).
-pub const COMMANDS: &[(&str, &str)] = &[
+/// Befehle mit eigenem Namen; Farben, Formen, Symbole und andere Auswahlen kommen in
+/// [`COMMANDS`](super::COMMANDS) dazu.
+pub(super) const BASE: &[(&str, &str)] = &[
     ("Unterpunkt anlegen", "node.child"),
     ("Nachbarpunkt anlegen", "node.sibling"),
     ("Hauptast anlegen", "node.main"),
@@ -386,7 +387,7 @@ pub fn palette(app: &mut Mindfrei, ctx: &egui::Context) {
                 let hits: Vec<&(&str, &str)> = COMMANDS
                     .iter()
                     .filter(|(l, _)| {
-                        let (de, local) = (l.to_lowercase(), crate::i18n::tr(l).to_lowercase());
+                        let (de, local) = (l.to_lowercase(), command_name(l).to_lowercase());
                         q.split_whitespace().all(|w| local.contains(w) || de.contains(w))
                     })
                     .take(12)
@@ -404,8 +405,8 @@ pub fn palette(app: &mut Mindfrei, ctx: &egui::Context) {
                         ui.painter().rect_filled(rr, 4.0, if i == sel { k.accent_soft } else { k.hover });
                     }
                     let icon = Rect::from_center_size(pos2(rr.left() + 18.0, rr.center().y), vec2(16.0, 16.0));
-                    icons::paint(ui.painter(), icon, crate::app::quick::icon_of(id), k.text, k.accent);
-                    ui.painter().text(pos2(rr.left() + 36.0, rr.center().y), Align2::LEFT_CENTER, crate::i18n::tr(label), FontId::proportional(13.5), k.text);
+                    crate::app::quick::paint_command(ui.painter(), icon, id, k.text, k.accent);
+                    ui.painter().text(pos2(rr.left() + 36.0, rr.center().y), Align2::LEFT_CENTER, command_name(label), FontId::proportional(13.5), k.text);
                     if resp.clicked() {
                         run = Some(id);
                     }
