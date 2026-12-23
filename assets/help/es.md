@@ -338,11 +338,11 @@ Al cambiar a otra disposición se anulan las posiciones libres y las ramas curva
 
 ## Diseños
 
-La pestaña **Formato** ofrece 82 temas de diseño, 27 de ellos en los grupos **Creativos** y **Negocios**: cada uno desarrolla una idea visual completa, como un plano de metro, una constelación, una placa de circuito, una vidriera o un tablón de corcho, o, para los negocios, un informe anual, indicadores, un organigrama o hitos, con fondo y líneas propios y una fuente a juego. En **Fondo** puede elegir otro patrón o ninguno; **Del diseño** recupera el original. Un diseño define las formas, líneas, colores y fuentes de todo el mapa. Pase el ratón sobre un diseño para verlo en vista previa; un clic lo aplica. **Todos los diseños** muestra la galería completa.
+La pestaña **Formato** ofrece 92 temas de diseño, 27 de ellos en los grupos **Creativos** y **Negocios**: cada uno desarrolla una idea visual completa, como un plano de metro, una constelación, una placa de circuito, una vidriera o un tablón de corcho, o, para los negocios, un informe anual, indicadores, un organigrama o hitos, con fondo y líneas propios y una fuente a juego. Otros diez, en el grupo **Gestión de proyectos**, son deliberadamente sobrios, con pocos colores, líneas finas y casi siempre un fondo vacío, como desglose del trabajo, plan de fases, ingeniería de plantas o ingeniería mecánica. En **Fondo** puede elegir otro patrón o ninguno; **Del diseño** recupera el original. Un diseño define las formas, líneas, colores y fuentes de todo el mapa. Pase el ratón sobre un diseño para verlo en vista previa; un clic lo aplica. **Todos los diseños** muestra la galería completa.
 
 ## Colores
 
-**Colores** cambia solo la combinación de colores (78 para elegir); formas y líneas se mantienen.
+**Colores** cambia solo la combinación de colores (88 para elegir); formas y líneas se mantienen.
 
 ## Texto de todo el mapa
 

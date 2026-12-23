@@ -5,7 +5,9 @@
 use super::{B, D, E, L, P, Pal};
 
 mod business;
+mod project;
 pub use business::Office;
+pub use project::Plan;
 
 /// Bildidee eines eigenen Designs.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -42,6 +44,8 @@ pub enum Motif {
     Pixel,
     /// eines der Business-Designs
     Office(Office),
+    /// eines der Projektmanagement-Designs
+    Plan(Plan),
 }
 
 /// Erste Nummer der eigenen Designs; darunter liegen die übrigen Vorlagen.
@@ -66,7 +70,7 @@ const NAMED: [(Motif, &str); 15] = [
 ];
 
 fn entry(id: u16) -> Option<&'static (Motif, &'static str)> {
-    NAMED.iter().chain(&business::NAMED).nth(id.checked_sub(FIRST)? as usize)
+    NAMED.iter().chain(&business::NAMED).chain(&project::NAMED).nth(id.checked_sub(FIRST)? as usize)
 }
 
 /// Bildidee eines Designs; None bei den übrigen Vorlagen.
@@ -76,16 +80,25 @@ pub fn motif(id: u16) -> Option<Motif> {
 
 /// Gruppe eines eigenen Designs in der Galerie.
 pub fn group(id: u16) -> Option<&'static str> {
-    motif(id).map(|m| if matches!(m, Motif::Office(_)) { "Business" } else { "Kreativ" })
+    motif(id).map(|m| match m {
+        Motif::Office(_) => "Business",
+        Motif::Plan(_) => "Projektmanagement",
+        _ => "Kreativ",
+    })
 }
 
-/// Alle eigenen Designs: erst die kreativen, dann die für Geschäftliches.
+/// Bringt das Design einen eigenen Hintergrund mit? Die meisten sachlichen lassen die Fläche leer.
+pub fn backdrop(id: u16) -> bool {
+    motif(id).is_some_and(|m| !matches!(m, Motif::Plan(o) if !o.grid()))
+}
+
+/// Alle eigenen Designs: erst die kreativen, dann die für Geschäftliches und Projekte.
 pub(super) fn designs() -> impl Iterator<Item = &'static D> {
-    DESIGNS.iter().chain(&business::DESIGNS)
+    DESIGNS.iter().chain(&business::DESIGNS).chain(&project::DESIGNS)
 }
 
 pub(super) fn palettes() -> impl Iterator<Item = &'static Pal> {
-    PALETTES.iter().chain(&business::PALETTES)
+    PALETTES.iter().chain(&business::PALETTES).chain(&project::PALETTES)
 }
 
 /// Schrift, die ein eigenes Design mitbringt.

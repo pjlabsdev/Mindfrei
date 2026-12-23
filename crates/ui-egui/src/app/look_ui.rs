@@ -37,7 +37,7 @@ impl Mindfrei {
         ui.horizontal_wrapped(|ui| {
             for (id, label) in [("none", "Keines"), ("design", "Vom Design"), ("dots", "Punkte"), ("lines", "Linien"), ("grid", "Kästchen"), ("paper", "Papier"), ("linen", "Leinen"), ("diagonal", "Schräg"), ("waves", "Wellen"), ("herringbone", "Fischgrät"), ("triangles", "Dreiecke"), ("crosses", "Kreuze")] {
                 // „Vom Design“ gibt es nur, wenn das Design einen eigenen Hintergrund hat
-                if id == "design" && st.design.and_then(mindfrei_core::edraw::own::motif).is_none() {
+                if id == "design" && !st.design.is_some_and(mindfrei_core::edraw::own::backdrop) {
                     continue;
                 }
                 let on = st.texture.as_deref().unwrap_or("none") == id;
