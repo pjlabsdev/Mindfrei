@@ -23,14 +23,17 @@ fn layout(p: &Probe) -> Rc<Layout> {
 
 /// Biegepunkt in der Mitte der ausgewählten Linie, wie er gezeichnet ist.
 fn grip(p: &mut Probe) -> Pos2 {
-    fn find(s: &egui::Shape) -> Option<Pos2> {
+    // nur auf der Arbeitsfläche: der Knopf des Zoomreglers ist unter Windows gleich groß
+    fn find(s: &egui::Shape, canvas: Rect) -> Option<Pos2> {
         match s {
-            egui::Shape::Vec(v) => v.iter().find_map(find),
-            egui::Shape::Circle(c) if c.radius == 5.5 => Some(c.center),
+            egui::Shape::Vec(v) => v.iter().find_map(|s| find(s, canvas)),
+            egui::Shape::Circle(c) if c.radius == 5.5 && canvas.contains(c.center) => Some(c.center),
             _ => None,
         }
     }
-    p.frame(vec![egui::Event::PointerGone]).2.iter().find_map(find).expect("kein Biegepunkt")
+    let shapes = p.frame(vec![egui::Event::PointerGone]).2;
+    let canvas = p.app.canvas_rect.unwrap();
+    shapes.iter().find_map(|s| find(s, canvas)).expect("kein Biegepunkt")
 }
 
 fn button(at: Pos2, pressed: bool, button: egui::PointerButton) -> egui::Event {
