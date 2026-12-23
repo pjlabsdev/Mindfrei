@@ -237,6 +237,29 @@ fn fixed_sheet_stays_when_branches_move() {
     assert!(PageSetup::decode("A3|500x300|auto|10|true|true").fixed);
 }
 
+/// Nahe am Rahmen kommt kein Blatt dazu, erst wenn die Map über die Papierkante ragt.
+#[test]
+fn fixed_sheet_grows_only_past_the_paper_edge() {
+    let mut p = PageSetup { canvas: true, orientation: Orientation::Landscape, ..Default::default() };
+    p.frame.kind = FrameKind::Norm;
+    let pin = p.pin_needed((0.0, 0.0, 400.0, 200.0)).unwrap();
+    p.pin = Some(pin);
+    let ((x, y), (w, h)) = (pin.origin, pin.world_size());
+    for overflow in [Overflow::Add, Overflow::Follow] {
+        p.overflow = overflow;
+        // bis an die Papierkante, also über Rand und Rahmenlinie hinweg
+        let full = (x, y, w, h);
+        assert_eq!(p.sheets(full), pin);
+        assert!(p.pin_needed(full).is_none());
+    }
+    p.overflow = Overflow::Add;
+    // jede Seite für sich: 2 pt über die Kante bringen genau ein Blatt
+    for (c, cols, rows) in [((x - 2.0, y, w, h), 1, 0), ((x, y - 2.0, w, h), 0, 1), ((x + 2.0, y, w, h), 1, 0), ((x, y + 2.0, w, h), 0, 1)] {
+        let s = p.sheets(c);
+        assert_eq!((s.cols, s.rows), (pin.cols + cols, pin.rows + rows), "{c:?}");
+    }
+}
+
 /// Einstellbares Verhalten des fixierten Blatts: hinausragen, neu mittig, Mitte behalten.
 #[test]
 fn fixed_sheet_behaviour_is_adjustable() {
