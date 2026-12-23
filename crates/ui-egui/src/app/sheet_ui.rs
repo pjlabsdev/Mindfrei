@@ -16,6 +16,9 @@ pub(super) use manage::Manager;
 #[cfg(test)]
 pub(super) use manage::Sub;
 
+/// Infotext zur Größe des Schriftkopfs (Menüband und Eigenschaftsfenster).
+pub(super) const TB_SIZE_TIP: &str = "Größe des ganzen Schriftkopfs samt Schrift; 100 % ist die Normgröße nach ISO 7200 (180 mm breit)";
+
 /// Offener Dialog der Normblätter.
 pub(super) enum SheetDlg {
     /// Vorlagen verwalten (wie „Vorlagen verwalten“ in Office)
@@ -153,12 +156,46 @@ pub(super) fn paint_sheet_preview(p: &egui::Painter, rect: Rect, ps: &crate::pag
     p.rect_filled(paper, 1.0, Color32::WHITE);
     p.rect_stroke(paper, 1.0, Stroke::new(1.0, k.border), StrokeKind::Outside);
     let ink = Color32::from_gray(40);
-    super::draw::paint_frame(p, &o, sheet, top, s, ink);
+    paint_sheet_parts(p, &o, sheet, top, s, ink);
+}
+
+/// Aufteilung des Schriftkopfs als Skizze: für Kacheln, auf denen das ganze Blatt zu klein wäre, um
+/// die Vorlagen zu unterscheiden. Sehr flache Kästen sind dafür höher gezeichnet.
+pub(super) fn paint_title_preview(p: &egui::Painter, rect: Rect, ps: &crate::page::PageSetup, k: &ribbon::Tok) {
+    let mut o = ps.clone();
+    o.orientation = crate::page::Orientation::Landscape;
+    let ((x, y, w, h), cells) = o.title_cells(o.page_pt(2.0, 1.0));
+    if w <= 0.0 {
+        return paint_sheet_preview(p, rect, ps, k);
+    }
+    p.rect_filled(rect, 2.0, Color32::WHITE);
+    p.rect_stroke(rect, 2.0, Stroke::new(1.0, k.border), StrokeKind::Inside);
+    let usual = crate::page::TB_WIDTH_MM * o.title_block.size_pct / 100.0 * crate::page::MM_TO_PT;
+    let sx = rect.width() * 0.88 * (w / usual).clamp(0.55, 1.0) / w;
+    let row = o.title_block.row_pt(false);
+    let sy = (sx * 1.7).max(9.0 / row).min(rect.height() * 0.84 / h);
+    let area = Rect::from_center_size(rect.center(), vec2(w * sx, h * sy));
+    let ink = Color32::from_gray(60);
+    let thin = Stroke::new(0.8, Color32::from_gray(165));
+    for c in &cells {
+        let r = Rect::from_min_size(area.min + vec2((c.x - x) * sx, (c.y - y) * sy), vec2(c.w * sx, c.h * sy));
+        p.rect_stroke(r, 0.0, thin, StrokeKind::Middle);
+        // Titelfelder mit kräftigem Strich in der Akzentfarbe, die übrigen dünn auf Höhe ihres Inhalts
+        let (at, len, st) = if c.big { (0.5 * r.height(), 0.62, Stroke::new(2.4, k.accent)) } else { (0.6 * row * sy, 0.5, Stroke::new(1.0, ink.gamma_multiply(0.65))) };
+        let a = r.left_top() + vec2(3.0, at);
+        p.line_segment([a, a + vec2((r.width() * len).min(r.width() - 6.0).max(2.0), 0.0)], st);
+    }
+    p.rect_stroke(area, 0.0, Stroke::new(if o.frame.on() { 1.8 } else { 1.2 }, ink), StrokeKind::Middle);
+}
+
+/// Rahmen und Schriftkopf eines Blatts; ohne lesbare Schrift stehen Striche für die Inhalte.
+fn paint_sheet_parts(p: &egui::Painter, o: &crate::page::PageSetup, sheet: (f32, f32), top: Pos2, s: f32, ink: Color32) {
+    super::draw::paint_frame(p, o, sheet, top, s, ink);
     if o.title_block.visible() {
         let vars = crate::page::PageVars { title: tr("Titel").to_string(), date: chrono::Local::now().format("%d.%m.%Y").to_string(), page: 1, pages: 1, scale: "1:1".into(), format: tr_dyn(&o.short_label_for(sheet)), ..Default::default() };
-        super::draw::paint_title_block(p, &o, sheet, top, s, &vars, Color32::WHITE, ink);
+        super::draw::paint_title_block(p, o, sheet, top, s, &vars, Color32::WHITE, ink);
         // Felder ohne lesbare Schrift: Bezeichnungen als feine Striche andeuten
-        if crate::page::TB_LABEL_PT * s < 3.0 {
+        if o.title_block.fonts().0 * s < 3.0 {
             let (_, cells) = o.title_cells(sheet);
             for c in cells {
                 let a = top + vec2(c.x + 1.5 * crate::page::MM_TO_PT, c.y + c.h * 0.62) * s;

@@ -281,6 +281,7 @@ pub fn marked(id: &'static str) -> (Icon, Badge) {
         "menu.scale" => (Icon::Paper, Mini(Icon::Zoom)),
         "menu.sheetTemplates" => (Icon::Frame, Mini(Icon::Design)),
         "menu.sheetPages" => (Icon::Frame, Mini(Icon::Paper)),
+        "menu.sheetSize" => (Icon::Frame, Mini(Icon::Zoom)),
         "menu.fieldWidth" => (Icon::Fields, Horizontal),
         "menu.pictureShape" => (Icon::Image, TOPIC),
         "menu.pictureFrame" => (Icon::Image, Mini(Icon::ShapeRect)),

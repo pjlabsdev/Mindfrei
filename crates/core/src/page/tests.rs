@@ -87,14 +87,14 @@ fn title_block_roundtrip_layout_and_reserve() {
     let mut p = PageSetup { canvas: true, ..Default::default() };
     // ältere Dateien ohne Schriftkopf
     assert_eq!(PageSetup::decode(&p.encode()).title_block, TitleBlock::default());
-    p.title_block = TitleBlock { on: true, corner: Corner::TopLeft, pages: TbPages::Last, fields: TITLE_BLOCK_DEFAULT.iter().map(|(l, v)| (l.to_string(), v.to_string())).collect(), ..Default::default() };
+    p.title_block = TitleBlock { on: true, corner: Corner::TopLeft, pages: TbPages::Last, fields: TITLE_BLOCK_PRESETS[0].fields_owned(), ..Default::default() };
     p.title_block.fields[1].1 = "A=B; C|D 5%".into();
     assert_eq!(PageSetup::decode(&p.encode()), p);
     // Felder: Titel über die ganze Breite, dann 3 Spalten, das letzte füllt die Zeile
     let page = p.page_pt(100.0, 100.0);
     let m = p.margin_mm * MM_TO_PT;
     let ((x, y, w, h), cells) = p.title_block.cells(page, m);
-    assert_eq!(cells.len(), TITLE_BLOCK_DEFAULT.len());
+    assert_eq!(cells.len(), TITLE_BLOCK_PRESETS[0].fields.len());
     assert!((x - m).abs() < 0.01 && (y - m).abs() < 0.01);
     assert!((cells[0].w - w).abs() < 0.01 && cells[0].big);
     let last = cells.last().unwrap();
@@ -122,12 +122,12 @@ fn title_block_custom_layout() {
     assert_eq!(PageSetup::decode(&p.encode()), p);
     let page = (420.0 * MM_TO_PT, 297.0 * MM_TO_PT);
     let ((x, y, w, h), cells) = p.title_cells(page);
-    assert!((w - 180.0 * MM_TO_PT).abs() < 0.1);
+    assert!((w - 144.0 * MM_TO_PT).abs() < 0.1);
     assert_eq!(cells.len(), pr.fields.len());
-    // erste Zeile: Titel 8/12 groß, Sachnummer 4/12
-    assert!((cells[0].w - w * 8.0 / 12.0).abs() < 0.1 && cells[0].big);
-    assert!((cells[1].x - (x + w * 8.0 / 12.0)).abs() < 0.1 && (cells[1].y - y).abs() < 0.1);
-    assert!((cells[0].h - 14.0 * MM_TO_PT).abs() < 0.1);
+    // Titel 6/12 über zwei Zeilen, daneben zwei Felder übereinander
+    assert!((cells[0].w - w / 2.0).abs() < 0.1 && cells[0].big);
+    assert!((cells[1].x - (x + w / 2.0)).abs() < 0.1 && (cells[1].y - y).abs() < 0.1);
+    assert!((cells[0].h - 2.0 * cells[1].h).abs() < 0.1 && (cells[3].y - (y + cells[1].h)).abs() < 0.1 && (cells[3].x - cells[1].x).abs() < 0.1);
     // jede Zeile endet am rechten Rand, die letzte unten
     for c in &cells {
         assert!(c.x + c.w <= x + w + 0.01 && c.y + c.h <= y + h + 0.01, "{c:?}");
@@ -149,7 +149,7 @@ fn title_block_custom_layout() {
     tb.remove_field(5);
     assert!(tb.custom_layout() && tb.layout == pr.layout_owned());
     // automatische Aufteilung ausgeschrieben ergibt dieselben Zellen
-    let mut auto = TitleBlock { on: true, fields: TITLE_BLOCK_DEFAULT.iter().map(|(l, v)| (l.to_string(), v.to_string())).collect(), ..Default::default() };
+    let mut auto = TitleBlock { on: true, fields: TITLE_BLOCK_PRESETS[0].fields_owned(), ..Default::default() };
     let before = auto.cells_in((0.0, 0.0, 600.0, 800.0));
     auto.make_layout_explicit(auto.width_mm * MM_TO_PT);
     assert!(auto.custom_layout());
@@ -176,7 +176,7 @@ fn norm_frame() {
     let i4 = p.frame.parts(a4).inner;
     assert_eq!((zone_count(i4.2), zone_count(i4.3)), (4, 6));
     // Schriftkopf rechts unten bündig an der Rahmenlinie
-    p.title_block = TitleBlock { on: true, fields: TITLE_BLOCK_DEFAULT.iter().map(|(l, v)| (l.to_string(), v.to_string())).collect(), ..Default::default() };
+    p.title_block = TitleBlock { on: true, fields: TITLE_BLOCK_PRESETS[0].fields_owned(), ..Default::default() };
     let ((x, y, w, h), _) = p.title_cells(page);
     assert!((x + w - (ix + iw)).abs() < 0.01 && (y + h - (iy + ih)).abs() < 0.01);
     // die Map bleibt innerhalb des Rahmens und über dem Schriftkopf
@@ -322,4 +322,75 @@ fn template_with_side_margins_only() {
     let mut ps = PageSetup::default();
     t.apply(&mut ps);
     assert_eq!(ps.margins(), [20.0, 10.0, 10.0, 15.0]);
+}
+
+/// Schriftköpfe sind kleiner als die Norm, auch in älteren Dateien; die Größe ändert Breite,
+/// Zeilen und Schrift gemeinsam.
+#[test]
+fn title_block_size() {
+    let page = (420.0 * MM_TO_PT, 297.0 * MM_TO_PT);
+    let old = |w: &str| PageSetup::decode(&format!("A3|500x300|landscape|10|true|true|false|100||||on:br:all{w}|Titel:{{titel}},Datum:{{datum}}"));
+    let width = |p: &PageSetup| p.title_cells(page).0 .2 / MM_TO_PT;
+    assert_eq!(old("").title_block.size_pct, TB_SIZE_NEW);
+    assert!((width(&old("")) - 144.0).abs() < 0.1);
+    // eine von Hand gewählte Breite bleibt, auch nach dem Speichern
+    let kept = old(":220");
+    assert!((width(&kept) - 220.0).abs() < 0.1 && kept.title_block.size_pct == TB_SIZE_NEW);
+    assert_eq!(PageSetup::decode(&kept.encode()), kept);
+    for pr in TITLE_BLOCK_PRESETS {
+        let mut p = PageSetup { canvas: true, ..Default::default() };
+        crate::sheet::SheetTemplate::from_preset(pr).apply(&mut p);
+        assert_eq!(p.title_block.size_pct, TB_SIZE_NEW, "{}", pr.id);
+        assert_eq!(PageSetup::decode(&p.encode()), p, "{}", pr.id);
+        let small = p.title_cells(page);
+        p.title_block.resize(100.0);
+        let norm = p.title_cells(page);
+        assert!((small.0 .3 / norm.0 .3 - 0.8).abs() < 0.001, "{}", pr.id);
+        // jede Größe: Bezeichnung und Inhalt passen übereinander in ihr Feld
+        for (pct, _) in TB_SIZES {
+            p.title_block.resize(pct);
+            let (label, value, title) = p.title_block.fonts();
+            let (_, over, under) = p.title_block.padding();
+            for c in p.title_cells(page).1 {
+                let need = if c.big { title * 0.72 } else { value * 0.72 + under };
+                assert!(over + label + need <= c.h, "{} {pct}", pr.id);
+            }
+        }
+    }
+    // Breite allein: Zeilenhöhe bleibt; Grenzen gelten
+    let mut p = old("");
+    let h = p.title_cells(page).0 .3;
+    p.title_block.set_box_mm(120.0);
+    let b = p.title_cells(page).0;
+    assert!((b.2 - 120.0 * MM_TO_PT).abs() < 0.1 && (b.3 - h).abs() < 0.1);
+    p.title_block.resize(5.0);
+    assert_eq!(p.title_block.size_pct, TB_SIZE_MIN);
+    p.title_block.resize(f32::NAN);
+    assert_eq!(p.title_block.size_pct, TB_SIZE_MIN);
+}
+
+/// Die Felder jeder Vorlage füllen den Kasten lückenlos, auch wenn eins davon entfernt wird,
+/// solange sich die Lücke mit den Nachbarn schließen lässt.
+#[test]
+fn title_block_grid_has_no_gaps() {
+    let page = (420.0 * MM_TO_PT, 297.0 * MM_TO_PT);
+    let area = |cells: &[TbCell]| cells.iter().map(|c| c.w * c.h).sum::<f32>();
+    for pr in TITLE_BLOCK_PRESETS {
+        let mut p = PageSetup { canvas: true, ..Default::default() };
+        crate::sheet::SheetTemplate::from_preset(pr).apply(&mut p);
+        let (b, cells) = p.title_cells(page);
+        assert!((area(&cells) / (b.2 * b.3) - 1.0).abs() < 0.001, "{}: Lücke", pr.id);
+        for i in 0..pr.fields.len() {
+            let mut q = p.clone();
+            q.title_block.remove_field(i);
+            let (b, cells) = q.title_cells(page);
+            assert!(area(&cells) <= b.2 * b.3 * 1.001, "{}: Felder überlappen", pr.id);
+        }
+    }
+    // hohes Feld: die folgenden stehen daneben, die Zeile darunter beginnt am Rand
+    let f = |n: usize| (0..n).map(|i| (format!("F{i}"), String::new())).collect::<Vec<_>>();
+    let tb = TitleBlock { on: true, fields: f(4), layout: vec![TbSpan::new(8, true).tall(2), TbSpan::new(4, false), TbSpan::new(4, false), TbSpan::new(3, false)], ..Default::default() };
+    let ((x, y, w, h), c) = tb.cells_in((0.0, 0.0, 600.0, 800.0));
+    assert!((c[0].h - h * 2.0 / 3.0).abs() < 0.01 && (c[2].y - (y + h / 3.0)).abs() < 0.01 && c[1].x == c[2].x);
+    assert!(c[3].x == x && (c[3].w - w).abs() < 0.01 && (c[3].y - (y + h * 2.0 / 3.0)).abs() < 0.01);
 }

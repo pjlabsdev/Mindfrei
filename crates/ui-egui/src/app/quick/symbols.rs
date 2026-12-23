@@ -44,6 +44,7 @@ fn menu_icon(id: &str) -> Option<Icon> {
         "protect" => Icon::Protect,
         "macros" => Icon::Macro,
         "paperSize" | "sheetTemplates" | "sheetPages" => Icon::Paper,
+        "sheetSize" => Icon::Zoom,
         "margins" => Icon::Margins,
         "sheetBehaviour" => Icon::Lock,
         "alignGrid" => Icon::SnapGrid,

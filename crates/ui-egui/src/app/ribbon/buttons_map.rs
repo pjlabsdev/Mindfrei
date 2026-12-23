@@ -203,6 +203,22 @@ pub(in crate::app) fn sheet_pages_button(app: &mut Mindfrei, ui: &mut Ui, k: &To
     });
 }
 
+/// Größe des ganzen Schriftkopfs samt Schrift.
+pub(in crate::app) fn sheet_size_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    let now = app.page_setup().title_block.size_pct;
+    let b = small_menu(ui, k, Icon::Zoom, "Größe", crate::app::sheet_ui::TB_SIZE_TIP, false, true);
+    crate::app::syslook::popup(&b).show(|ui| {
+        ui.set_min_width(200.0);
+        for (pct, name) in crate::page::TB_SIZES {
+            let on = (now - pct).abs() < 0.5;
+            if office::menu_row(ui, k, Lead::None, crate::i18n::tr(name), &format!("{pct:.0} %"), on, true).clicked() && !on {
+                app.commit_tb_edit();
+                app.exec("style.paper", serde_json::json!({"titleBlock": {"size": pct}}));
+            }
+        }
+    });
+}
+
 pub(in crate::app) fn placeholder_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     use crate::page::HEADER_FIELDS;
     let tb = app.page_setup().title_block;

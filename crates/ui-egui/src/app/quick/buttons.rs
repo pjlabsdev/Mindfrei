@@ -114,6 +114,7 @@ fn menu_button(tab: usize, plain: &str, icon: Icon) -> Option<&'static str> {
         (ribbon::PP_TAB, _) if icon == Zoom100 => "menu.scale",
         (ribbon::TB_TAB, _) if icon == Frame => "menu.frame",
         (ribbon::TB_TAB, _) if icon == Paper && plain != "Alle Vorlagen" => "menu.sheetPages",
+        (ribbon::TB_TAB, "Größe") => "menu.sheetSize",
         (ribbon::PT_TAB, "Form") => "menu.shape",
         (ribbon::PT_TAB, "Rahmen") => "menu.border",
         (ribbon::PT_TAB, "Füllung") => "menu.fill",

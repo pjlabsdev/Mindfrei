@@ -71,6 +71,7 @@ pub(super) fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 app.exec_sheet("style.paper", serde_json::json!({"titleBlock": {"on": !tb.on}}));
             }
             sheet_pages_button(app, ui, k);
+            sheet_size_button(app, ui, k);
         });
     });
 
@@ -154,7 +155,9 @@ pub(in crate::app) fn all_templates_menu(app: &mut Mindfrei, k: &Tok, b: &egui::
         let default = dir.as_deref().and_then(mindfrei_core::sheet::default_template);
         let mut pick = None;
         ui.set_width(5.0 * 104.0 + 4.0 * 4.0 + 8.0);
-        egui::ScrollArea::vertical().max_height(470.0).show(ui, |ui| {
+        // in niedrigen Fenstern rollen die Vorlagen, die Befehle darunter bleiben zu sehen
+        let room = (ui.ctx().content_rect().height() - 290.0).clamp(110.0, 470.0);
+        egui::ScrollArea::vertical().max_height(room).show(ui, |ui| {
             for (head, builtin) in [("Mitgeliefert", true), ("Eigene Vorlagen", false)] {
                 let list: Vec<_> = all.iter().filter(|t| t.builtin == builtin).collect();
                 if list.is_empty() {
@@ -171,7 +174,7 @@ pub(in crate::app) fn all_templates_menu(app: &mut Mindfrei, k: &Tok, b: &egui::
                             t.apply(&mut preview);
                             let name = crate::app::sheet_ui::template_name(t);
                             let is_def = default.as_deref() == Some(t.id.as_str());
-                            let r = office::sheet_tile(ui, k, vec2(104.0, 92.0), &name, false, (is_def, t.matches(ps)), |p, r| crate::app::sheet_ui::paint_sheet_preview(p, r, &preview, k));
+                            let r = office::sheet_tile(ui, k, vec2(104.0, 92.0), &name, false, (is_def, t.matches(ps)), |p, r| crate::app::sheet_ui::paint_title_preview(p, r, &preview, k));
                             if r.tip(crate::i18n::tr_dyn(&t.description)).clicked() {
                                 pick = Some(t.id.clone());
                             }
@@ -218,7 +221,7 @@ pub(super) fn preset_tile(ui: &mut Ui, k: &Tok, t: &mindfrei_core::sheet::SheetT
     }
     let tb = &t.title_block;
     let (_, h) = tb.size_in(f32::MAX);
-    let wpt = tb.width_mm * crate::page::MM_TO_PT;
+    let wpt = tb.box_mm() * crate::page::MM_TO_PT;
     let box_w = 50.0;
     let s = box_w / wpt;
     let bh = (h * s).min(34.0);

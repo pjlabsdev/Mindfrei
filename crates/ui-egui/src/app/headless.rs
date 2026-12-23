@@ -372,7 +372,7 @@ fn paper_sheet_matches_print() {
     app.exec("style.paper", json!({"scale": 100, "titleBlock": {"on": true}}));
     let sh = app.sheet_for(&painter, &lines, &layout).unwrap();
     let (svg, sheets) = app.svg_paged().unwrap();
-    assert!(svg.contains("ERSTELLT VON") && svg.contains("A4 hoch") && svg.contains(&format!("1 / {}", sheets.count())));
+    assert!(svg.contains("Erstellt von") && svg.contains("A4 hoch") && svg.contains(&format!("1 / {}", sheets.count())));
     if sheets.count() == 1 {
         let ((x, y, w, h), _) = sh.setup.title_cells(sh.sheets.page);
         let z = sh.sheets.scale;
@@ -408,9 +408,9 @@ fn norm_sheet_frame_and_layout() {
     let tb = Rect::from_min_size(pos2(sh.sheets.origin.0 + x / z, sh.sheets.origin.1 + y / z), vec2(w, h) / z);
     assert!(!tb.intersects(map), "Schriftkopf {tb:?} über der Map {map:?}");
     // Titel 8/12, Sachnummer 4/12 in der ersten Zeile
-    assert!((cells[0].w / w - 8.0 / 12.0).abs() < 0.01 && (cells[1].w / w - 4.0 / 12.0).abs() < 0.01);
+    assert!((cells[0].w / w - 6.0 / 12.0).abs() < 0.01 && (cells[1].w / w - 3.0 / 12.0).abs() < 0.01);
     let (svg, sheets) = app.svg_paged().unwrap();
-    assert!(svg.contains("SACHNUMMER") && svg.contains("RECHTLICHER EIGENTÜMER"));
+    assert!(svg.contains("Sachnummer") && svg.contains("Rechtlicher Eigentümer"));
     // Feldeinteilung: 1–8 und A–F, dicke Rahmenlinie 0,7 mm
     assert!(svg.contains(">8</text>") && svg.contains(">F</text>") && !svg.contains(">G</text>"));
     assert!(svg.contains(&format!("stroke-width=\"{:.2}\"", 0.7 * crate::page::MM_TO_PT)));

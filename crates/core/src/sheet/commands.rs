@@ -194,8 +194,8 @@ pub fn paper_params(ps: &mut PageSetup, p: &Json) -> Result<()> {
     if let Some(f) = tb.get("fields").and_then(Json::as_array) {
         let n_before = t.fields.len();
         t.fields = f.iter().take(TITLE_BLOCK_MAX).map(|row| (clean_v(row.get(0)), clean_v(row.get(1)))).collect();
-        // Breiten: als drittes Element je Feld, sonst bleibt die Aufteilung bei gleicher Anzahl
-        let spans: Vec<TbSpan> = f.iter().take(TITLE_BLOCK_MAX).filter_map(|row| row.get(2).and_then(Json::as_u64).map(|s| TbSpan::new(s.min(255) as u8, row.get(3).and_then(Json::as_bool).unwrap_or(false)).clamp())).collect();
+        // Breite, groß und Zeilen: als drittes bis fünftes Element je Feld, sonst bleibt die Aufteilung bei gleicher Anzahl
+        let spans: Vec<TbSpan> = f.iter().take(TITLE_BLOCK_MAX).filter_map(|row| row.get(2).and_then(Json::as_u64).map(|s| TbSpan::new(s.min(255) as u8, row.get(3).and_then(Json::as_bool).unwrap_or(false)).tall(row.get(4).and_then(Json::as_u64).unwrap_or(1).min(255) as u8).clamp())).collect();
         if spans.len() == t.fields.len() {
             t.layout = spans;
         } else if t.fields.len() != n_before {
@@ -203,8 +203,7 @@ pub fn paper_params(ps: &mut PageSetup, p: &Json) -> Result<()> {
         }
     }
     if tb.get("reset").and_then(Json::as_bool) == Some(true) {
-        t.fields = crate::page::TITLE_BLOCK_DEFAULT.iter().map(|(l, v)| (l.to_string(), v.to_string())).collect();
-        t.layout.clear();
+        t.default_fields();
     }
     if let Some(id) = tb.get("preset").and_then(Json::as_str) {
         let pr = TbPreset::find(id).ok_or_else(|| format!("unbekannte Vorlage „{id}“ ({})", TITLE_BLOCK_PRESETS.iter().map(|p| p.id).collect::<Vec<_>>().join(", ")))?;
@@ -229,18 +228,22 @@ pub fn paper_params(ps: &mut PageSetup, p: &Json) -> Result<()> {
         }
         let span = set.get("span").and_then(Json::as_u64);
         let big = set.get("big").and_then(Json::as_bool);
-        if span.is_some() || big.is_some() {
-            let w = t.width_mm * crate::page::MM_TO_PT;
+        let rows = set.get("rows").and_then(Json::as_u64);
+        if span.is_some() || big.is_some() || rows.is_some() {
+            let w = t.box_mm() * crate::page::MM_TO_PT;
             t.make_layout_explicit(w);
             let cur = t.layout[i];
-            t.layout[i] = TbSpan::new(span.map_or(cur.span, |s| s.min(255) as u8), big.unwrap_or(cur.big)).clamp();
+            t.layout[i] = TbSpan::new(span.map_or(cur.span, |s| s.min(255) as u8), big.unwrap_or(cur.big)).tall(rows.map_or(cur.rows, |r| r.min(255) as u8)).clamp();
         }
     }
     if tb.get("autoLayout").and_then(Json::as_bool) == Some(true) {
         t.layout.clear();
     }
+    if let Some(z) = tb.get("size").and_then(Json::as_f64) {
+        t.resize(z as f32);
+    }
     if let Some(w) = tb.get("width").and_then(Json::as_f64).filter(|w| w.is_finite()) {
-        t.width_mm = (w as f32).clamp(60.0, 400.0);
+        t.set_box_mm(w as f32);
     }
     if let Some(i) = tb.get("remove") {
         let i = index(i, t.fields.len())?;
@@ -269,8 +272,7 @@ pub fn paper_params(ps: &mut PageSetup, p: &Json) -> Result<()> {
         // ein Schriftkopf braucht ein Blatt
         ps.canvas |= on;
         if on && t.fields.is_empty() {
-            t.fields = crate::page::TITLE_BLOCK_DEFAULT.iter().map(|(l, v)| (l.to_string(), v.to_string())).collect();
-            t.layout.clear();
+            t.default_fields();
         }
     }
     let t = &mut ps.title_block;

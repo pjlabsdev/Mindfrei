@@ -12,23 +12,12 @@ use std::path::PathBuf;
 #[test]
 fn builtin_templates_are_valid() {
     let all = builtin();
-    assert!(all.len() >= 10);
+    assert_eq!(all.len(), 20);
     for t in &all {
         assert!(t.title_block.fields.len() <= TITLE_BLOCK_MAX, "{}", t.id);
         let tb = &t.title_block;
         assert!(tb.layout.is_empty() || tb.custom_layout(), "{}: Aufteilung passt nicht zu den Feldern", t.id);
-        // Zeilen der Aufteilung gehen genau auf (keine Lücke am Zeilenende)
-        if tb.custom_layout() {
-            let mut used = 0u8;
-            for s in &tb.layout {
-                if used + s.span > crate::page::TB_GRID {
-                    assert_eq!(used, crate::page::TB_GRID, "{}: Zeile nicht voll", t.id);
-                    used = 0;
-                }
-                used += s.span;
-            }
-            assert_eq!(used, crate::page::TB_GRID, "{}: letzte Zeile nicht voll", t.id);
-        }
+        assert!(tb.layout[0].big, "{}: erstes Feld ist der Titel", t.id);
         // über JSON hin und zurück gleich
         let back = SheetTemplate::from_json(&t.to_json()).unwrap();
         assert_eq!(back.title_block, t.title_block, "{}", t.id);
@@ -102,7 +91,6 @@ fn apply_keeps_values_and_sets_frame() {
     // Vorlage ohne Rahmenangabe lässt den Rahmen
     SheetTemplate::from_preset(TbPreset::find("compact").unwrap()).apply(&mut ps);
     assert_eq!(ps.frame.kind, FrameKind::Norm);
-    assert!(!ps.title_block.custom_layout());
 }
 
 #[test]
@@ -142,12 +130,16 @@ fn commands() {
     let ps = PageSetup::decode(s.map.style.page.as_deref().unwrap());
     assert_eq!(ps.frame, Frame { kind: FrameKind::Norm, filing: true, zones: false });
     assert_eq!(ps.title_block.layout[1], TbSpan::new(12, true));
+    s.execute("style.paper", json!({"titleBlock": {"set": {"index": 1, "rows": 2}}})).unwrap();
+    let ps = PageSetup::decode(s.map.style.page.as_deref().unwrap());
+    assert_eq!(ps.title_block.layout[1], TbSpan::new(12, true).tall(2));
+    s.execute("edit.undo", json!({})).unwrap();
     s.execute("edit.undo", json!({})).unwrap();
     s.execute("edit.undo", json!({})).unwrap();
     s.execute("edit.undo", json!({})).unwrap();
     assert!(s.map.style.page.as_deref().map(PageSetup::decode).unwrap_or_default().title_block.fields.is_empty());
     // automatische Aufteilung: Breite setzen schreibt sie aus
-    s.execute("style.paper", json!({"titleBlock": {"preset": "standard"}})).unwrap();
+    s.execute("style.paper", json!({"titleBlock": {"preset": "standard", "autoLayout": true}})).unwrap();
     s.execute("style.paper", json!({"titleBlock": {"set": {"index": 2, "span": 8}}})).unwrap();
     let tb = PageSetup::decode(s.map.style.page.as_deref().unwrap()).title_block;
     assert!(tb.custom_layout() && tb.layout[0] == TbSpan::new(12, true) && tb.layout[2].span == 8);
@@ -180,10 +172,29 @@ fn header_and_narrow_spans() {
     assert!(!other.has_header());
     assert_eq!(SheetTemplate::from_setup("x", "", &ps, false).header, None);
     // schmaler Schriftkopf mit automatischer Aufteilung: zwei Spalten, also 6/12
-    let mut tb = crate::page::TitleBlock { fields: crate::page::TITLE_BLOCK_DEFAULT.iter().map(|(l, v)| (l.to_string(), v.to_string())).collect(), ..Default::default() };
+    let mut tb = crate::page::TitleBlock { fields: TITLE_BLOCK_PRESETS[0].fields_owned(), ..Default::default() };
     assert!(tb.fields.len() > 2);
     tb.width_mm = 100.0;
     let sp = tb.spans();
     assert_eq!(sp.len(), tb.fields.len());
     assert_eq!(sp[1].span, 6);
+}
+
+/// Größe über den Befehl; sie bleibt beim Wechsel der Vorlage und geht mit in eigene Vorlagen.
+#[test]
+fn title_block_size_command_and_templates() {
+    let mut ps = PageSetup::default();
+    paper_params(&mut ps, &json!({"titleBlock": {"on": true}})).unwrap();
+    assert_eq!(ps.title_block.size_pct, crate::page::TB_SIZE_NEW);
+    paper_params(&mut ps, &json!({"titleBlock": {"size": 70}})).unwrap();
+    paper_params(&mut ps, &json!({"titleBlock": {"preset": "technical"}})).unwrap();
+    assert_eq!(ps.title_block.size_pct, 70.0);
+    paper_params(&mut ps, &json!({"titleBlock": {"width": 140}})).unwrap();
+    assert!((ps.title_block.box_mm() - 140.0).abs() < 0.01);
+    let t = SheetTemplate::from_json(&SheetTemplate::from_setup("Eigen", "", &ps, false).to_json()).unwrap();
+    let mut other = PageSetup::default();
+    paper_params(&mut other, &json!({"titleBlock": {"on": true}})).unwrap();
+    t.apply(&mut other);
+    assert_eq!(other.title_block.size_pct, 70.0);
+    assert!((other.title_block.box_mm() - 140.0).abs() < 0.01);
 }

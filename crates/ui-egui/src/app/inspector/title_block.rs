@@ -1,9 +1,9 @@
 //! Eigenschaftsfenster, solange die Schriftkopf-Werkzeuge offen sind: gewähltes Feld,
 //! alle Felder, Vorlage, Lage und Zeichnungsrahmen – wie die Formatieren-Leiste in Office.
 
-use crate::app::sheet_ui::SPANS;
+use crate::app::sheet_ui::{SPANS, TB_SIZE_TIP};
 use crate::i18n::{tr, tr_dyn};
-use crate::page::{Corner, FrameKind, PageSetup, TbPages, HEADER_FIELDS, TITLE_BLOCK_MAX};
+use crate::page::{Corner, FrameKind, PageSetup, TbPages, TitleBlock, HEADER_FIELDS, TB_ROWS_MAX, TB_SIZE_MAX, TB_SIZE_MIN, TB_WIDTH_MAX, TB_WIDTH_MIN, TITLE_BLOCK_MAX};
 use crate::app::syslook::{pane_button, pane_button_if, pane_menu, popup, SysUi as _};
 use super::*;
 use egui::RichText;
@@ -28,6 +28,17 @@ fn set_field(app: &mut Mindfrei, i: usize, label: Option<String>, value: Option<
 }
 
 impl Mindfrei {
+    /// Größe oder Breite live übernehmen, ein Rückgängig-Schritt je Ziehen oder Eingabe.
+    fn live_title_block(&mut self, r: &egui::Response, differs: bool, ps: &PageSetup, step: serde_json::Value, change: impl FnOnce(&mut TitleBlock)) {
+        self.panel_snap(r);
+        if r.changed() && differs {
+            let mut p = ps.clone();
+            change(&mut p.title_block);
+            self.s.rec_typed("style.paper", self.s.sel, json!({ "titleBlock": step }));
+            self.s.map.style.page = Some(p.encode());
+        }
+    }
+
     pub(super) fn title_block_inspector(&mut self, ui: &mut egui::Ui) {
         let k = ribbon::Tok::of(self.theme());
         let ps = self.s.map.style.page.as_deref().map(PageSetup::decode).unwrap_or_default();
@@ -107,6 +118,15 @@ impl Mindfrei {
                             self.exec("style.paper", json!({"titleBlock": {"set": {"index": i, "big": big}}}));
                         }
                     });
+                    row(ui, tr("Zeilen"), |ui| {
+                        crate::app::syslook::combo("pj_tb_insp_rows").selected_text(cur.rows.to_string()).show_ui(ui, |ui| {
+                            for r in 1..=TB_ROWS_MAX {
+                                if ui.selectable_label(cur.rows == r, r.to_string()).clicked() && cur.rows != r {
+                                    self.exec("style.paper", json!({"titleBlock": {"set": {"index": i, "rows": r}}}));
+                                }
+                            }
+                        });
+                    });
                     ui.horizontal_wrapped(|ui| {
                         if pane_button_if(ui, i > 0, Icon::Up, "").tip_icon(tr("Gewähltes Feld eine Stelle nach vorne (das erste Feld ist der Titel)")).clicked() {
                             self.exec("style.paper", json!({"titleBlock": {"move": {"from": i, "to": i - 1}}}));
@@ -172,17 +192,16 @@ impl Mindfrei {
                     }
                 });
             });
+            row(ui, tr("Größe"), |ui| {
+                let mut z = tb.size_pct;
+                let r = crate::app::syslook::spin(ui, &mut z, TB_SIZE_MIN..=TB_SIZE_MAX, 5.0, 84.0, |d| d.max_decimals(0).suffix(" %")).tip(tr(TB_SIZE_TIP));
+                self.live_title_block(&r, (z - tb.size_pct).abs() > 0.01, ps, json!({"size": z}), |t| t.resize(z));
+            });
             row(ui, tr("Breite"), |ui| {
-                let mut w = tb.width_mm;
-                let r = crate::app::syslook::spin(ui, &mut w, 60.0..=400.0, 5.0, 84.0, |d| d.max_decimals(1).suffix(" mm"));
-                // live übernehmen, ein Rückgängig-Schritt je Ziehen oder Eingabe
-                self.panel_snap(&r);
-                if r.changed() && (w - tb.width_mm).abs() > 0.01 {
-                    let mut p = ps.clone();
-                    p.title_block.width_mm = w.clamp(60.0, 400.0);
-                    self.s.rec_typed("style.paper", self.s.sel, json!({"titleBlock": {"width": p.title_block.width_mm}}));
-                    self.s.map.style.page = Some(p.encode());
-                }
+                let mut w = tb.box_mm();
+                let f = tb.size_pct / 100.0;
+                let r = crate::app::syslook::spin(ui, &mut w, TB_WIDTH_MIN * f..=TB_WIDTH_MAX * f, 5.0, 84.0, |d| d.max_decimals(1).suffix(" mm")).tip(tr("Nur die Breite des Schriftkopfs; Schrift und Zeilenhöhe bleiben"));
+                self.live_title_block(&r, (w - tb.box_mm()).abs() > 0.01, ps, json!({"width": w}), |t| t.set_box_mm(w));
             });
         });
 

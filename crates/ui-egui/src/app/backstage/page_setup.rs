@@ -223,7 +223,7 @@ fn title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &mut PageSetup, now
     let tb = &mut ps.title_block;
     ui.label(tr("Schriftkopf"));
     if ui.sys_checkbox(&mut tb.on, tr("Schriftkopf zeigen")).changed() && tb.on && tb.fields.is_empty() {
-        tb.fields = crate::page::TITLE_BLOCK_DEFAULT.iter().map(|(l, v)| (l.to_string(), v.to_string())).collect();
+        tb.default_fields();
     }
     ui.end_row();
     if !tb.on {
