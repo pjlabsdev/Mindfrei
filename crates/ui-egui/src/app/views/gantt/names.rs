@@ -44,6 +44,10 @@ impl Mindfrei {
     pub(super) fn gantt_owners(&self, ui: &Ui, rows: &[rows::Row], color: Color32, (min, max): (i64, i64)) -> HashMap<NodeId, Owner> {
         let gap = left(Rect::ZERO, self.paper.is_some());
         let owner = |r: &rows::Row| {
+            // ohne Sammelbalken stünde sein Name frei im Diagramm
+            if r.summary && !self.gantt.summary.show {
+                return None;
+            }
             let node = &self.s.map.nodes[r.id];
             let name = node.attr(crate::model::TASK_OWNER).filter(|n| !n.trim().is_empty())?;
             let text = ui.painter().layout_no_wrap(name.replace('\n', " "), FontId::proportional(11.5), color);

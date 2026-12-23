@@ -20,6 +20,8 @@ mod pages;
 mod recent_list;
 mod options;
 mod options_behaviour;
+mod options_gantt;
+pub(in crate::app) use options_gantt::{axis_fields, summary_fields};
 pub use print_export::*;
 use pages::*;
 use recent_list::recent;

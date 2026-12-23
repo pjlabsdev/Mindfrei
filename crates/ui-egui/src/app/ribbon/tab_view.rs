@@ -144,6 +144,10 @@ fn week_menu(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         if office::menu_row(ui, k, Lead::None, tr("„KW“ vor der Wochenzahl"), "", app.gantt.week_label, app.gantt.weeks).clicked() {
             app.run("view.ganttWeekLabel");
         }
+        ui.separator();
+        if office::menu_row(ui, k, Lead::None, tr("Zeitachse und Sammelbalken …"), "", false, true).clicked() {
+            app.run("dialog.gantt");
+        }
     });
 }
 

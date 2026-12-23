@@ -301,6 +301,7 @@ impl Mindfrei {
             gantt_critical: self.gantt.critical,
             gantt_baseline: self.gantt.baseline,
             gantt_overdue: self.gantt.overdue,
+            gantt_summary: self.gantt.summary,
             gantt_day_w: self.gantt.day_w,
             spell_check: self.spell_check,
             spell_lang: self.spell_lang.clone(),

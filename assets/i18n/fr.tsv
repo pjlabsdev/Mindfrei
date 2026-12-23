@@ -3598,3 +3598,21 @@ Ausgeschaltet verschwindet die Liste überall und neue Dateien kommen nicht dazu
 Zuletzt geöffnet	Dernière ouverture
 Heute, {}	Aujourd’hui, {}
 Gestern, {}	Hier, {}
+Jahr über den Monaten zeigen	Afficher l’année au-dessus des mois
+Kalenderwochen zeigen	Afficher les semaines calendaires
+Beschriftung:	Libellé :
+Linie beim heutigen Tag zeigen	Afficher une ligne à la date du jour
+Sammelbalken	Barres récapitulatives
+Sammelbalken über zusammengehörigen Aufgaben zeigen	Afficher des barres récapitulatives au-dessus des tâches liées
+Feine Linie	Ligne fine
+Schmaler Balken	Barre étroite
+Kräftig mit Spitzen	Épaisse avec pointes
+Wie der Ast	Comme la branche
+Fortschritt im Sammelbalken zeigen	Afficher l’avancement dans la barre récapitulative
+Ein Sammelbalken reicht vom ersten Start bis zum letzten Ende aller Aufgaben unter einem Thema.	Une barre récapitulative va du premier début à la dernière fin de toutes les tâches d’un sujet.
+Gilt auch für Druck und Export. Ein Doppelklick auf die Zeitachse der Gantt-Ansicht öffnet dieselben Einstellungen.	S’applique aussi à l’impression et à l’export. Un double-clic sur la frise chronologique de la vue Gantt ouvre les mêmes paramètres.
+Doppelklicken, um Zeitachse und Sammelbalken einzustellen	Double-cliquez pour régler la frise chronologique et les barres récapitulatives
+Zeitachse und Sammelbalken	Frise chronologique et barres récapitulatives
+Zeitachse und Sammelbalken …	Frise chronologique et barres récapitulatives …
+Gantt: Sammelbalken ein/aus	Gantt : barres récapitulatives oui/non
+Gantt: Zeitachse und Sammelbalken einstellen	Gantt : régler la frise chronologique et les barres récapitulatives

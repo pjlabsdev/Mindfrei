@@ -195,6 +195,7 @@ impl Mindfrei {
             "view.ganttCritical" => self.gantt.critical = !self.gantt.critical,
             "view.ganttBaseline" => self.gantt.baseline = !self.gantt.baseline,
             "view.ganttOverdue" => self.gantt.overdue = !self.gantt.overdue,
+            "view.ganttSummary" => self.gantt.summary.show = !self.gantt.summary.show,
             "task.keepPlan" | "task.dropPlan" => {
                 if self.exec(id, json!({})).is_some() && id == "task.keepPlan" {
                     self.gantt.baseline = true;
