@@ -1,29 +1,49 @@
 //! Äste, Klammern und Zusammenfassungen.
 
 use super::*;
+use crate::app::views::contrast;
 use mindfrei_core::textfmt;
+
+/// Geschweifte Klammer von `a` bis `b` mit der Spitze bei `mid`: Punkte (Lage entlang der
+/// Klammer, Ausschlag −1 an den Enden bis 1 an der Spitze). `r` ist die Länge der Rundungen.
+pub(crate) fn brace(a: f32, b: f32, mid: f32, r: f32) -> impl Iterator<Item = (f32, f32)> {
+    let r = r.min((mid - a).max(0.0) / 2.0).min((b - mid).max(0.0) / 2.0);
+    // Viertelbögen: an den Enden und an der Spitze quer zur Klammer, dazwischen entlang
+    let bow = move |from: f32, dir: f32, base: f32| {
+        (0..=6).map(move |i| {
+            let t = i as f32 / 6.0 * std::f32::consts::FRAC_PI_2;
+            (from + dir * r * (1.0 - t.cos()), base * (1.0 - t.sin()))
+        })
+    };
+    let back = move |to: f32, dir: f32, base: f32| {
+        (0..=6).rev().map(move |i| {
+            let t = i as f32 / 6.0 * std::f32::consts::FRAC_PI_2;
+            (to + dir * r * (1.0 - t.cos()), base * (1.0 - t.sin()))
+        })
+    };
+    bow(a, 1.0, -1.0).chain(back(mid, -1.0, 1.0)).chain(bow(mid, 1.0, 1.0)).chain(back(b, -1.0, -1.0))
+}
 
 impl Scene<'_> {
     pub(super) fn edges(&self, pen: &mut dyn Pen) {
         let z = self.z;
         let style = self.map.style.line;
         let kind = self.layout.kind;
-        // Achsen der Anordnung (Zeitachse in Zeilen, senkrechte Zeitachse, Zeilen)
+        // Zeilen: eine Achse je Hauptast mit sichtbaren Unterpunkten
+        let shown = |id: &NodeId| self.layout.get(*id).is_some() && self.map.nodes[*id].children.iter().any(|&c| self.layout.get(c).is_some());
+        let lines: Vec<NodeId> = if kind == LayoutKind::Rows { self.map.nodes[self.layout.root].children.iter().copied().filter(|c| self.map.nodes[*c].free.is_none()).filter(shown).collect() } else { Vec::new() };
+        // Achsen der Anordnung (Zeitachsen, Zeilen, Rückgrat der Fischgräte)
         for (i, axis) in self.layout.axes.iter().enumerate() {
             let pts: Vec<Pos2> = axis.iter().map(|&(x, y)| self.s(x, y)).collect();
-            if kind.plain_axes() {
-                // Gitter und Ringe: feine Linien ohne Pfeil
-                pen.polyline(&pts, 1.2 * z.sqrt(), self.theme.root_fill.gamma_multiply(0.45), false);
-                continue;
-            }
             if kind.fishbone() {
                 self.fish_spine(pen, &pts);
                 continue;
             }
             let main = !matches!(kind, LayoutKind::Rows);
-            let col = if main { self.theme.root_fill } else { self.line_color(self.map.nodes[self.layout.root].children.get(i).copied().unwrap_or(self.layout.root)) };
-            pen.polyline(&pts, if main { 3.0 } else { 2.0 } * z.sqrt(), col, false);
-            if main && kind != LayoutKind::Rows {
+            let col = if main { self.trunk() } else { self.line_color(lines.get(i).copied().unwrap_or(self.layout.root)) };
+            // Kehren der Zeitachse in Zeilen laufen im Bogen
+            pen.polyline(&round_corners(&pts, 22.0 * z), if main { 3.0 } else { 2.0 } * z.sqrt(), col, false);
+            if main {
                 if let [.., a, b] = pts.as_slice() {
                     // Pfeilspitze am Ende der Achse
                     let d = (*b - *a).normalized() * 11.0 * z;
@@ -80,7 +100,7 @@ impl Scene<'_> {
                     }
                     continue;
                 }
-                pen.polyline(&pts, w.min(3.0 * z.sqrt()), col, dashed);
+                self.stem(pen, p, &pts, if kind.fishbone() { 6.0 } else { 12.0 }, w.min(3.0 * z.sqrt()), col, dashed);
                 if let [.., a, b] = pts.as_slice() {
                     head(pen, *a, *b);
                 }
@@ -90,23 +110,7 @@ impl Scene<'_> {
                 continue;
             }
             if p.dir == Dir::Spine {
-                match kind {
-                    LayoutKind::Timeline | LayoutKind::TimelineBelow => {
-                        // Zeitachse: waagrechte Linie; Pfeil am Ende
-                        let a = (pp.rect.right(), pp.rect.center().1);
-                        let b = (p.rect.x, p.rect.center().1);
-                        let prev = self.layout.placed.iter().filter(|q| q.dir == Dir::Spine && q.rect.x < p.rect.x).map(|q| q.rect.right()).fold(a.0, f32::max);
-                        pen.polyline(&[self.s(prev, a.1), self.s(b.0, b.1)], 3.0 * z.sqrt(), self.theme.root_fill, false);
-                    }
-                    LayoutKind::TimelineLeft => {
-                        // Zeitachse nach links: Linie vom nächsten Punkt rechts davon
-                        let a = (pp.rect.x, pp.rect.center().1);
-                        let next = self.layout.placed.iter().filter(|q| q.dir == Dir::Spine && q.rect.x > p.rect.x).map(|q| q.rect.x).fold(a.0, f32::min);
-                        pen.polyline(&[self.s(next, a.1), self.s(p.rect.right(), p.rect.center().1)], 3.0 * z.sqrt(), self.theme.root_fill, false);
-                    }
-                    // sonst trägt eine Achse den Punkt
-                    _ => {}
-                }
+                // trägt eine Achse, eine Zelle oder ein Ringabschnitt
                 continue;
             }
             let bent = self.map.nodes[p.id].bend.is_some();
@@ -123,7 +127,7 @@ impl Scene<'_> {
                     head(pen, pos2(a.x, b.y), b);
                 }
                 Dir::List | Dir::ListUp => {
-                    pen.polyline(&[a, pos2(a.x, b.y), b], w.min(2.0 * z.sqrt()), col, dashed);
+                    self.stem(pen, p, &[a, pos2(a.x, b.y), b], 7.0, w.min(2.0 * z.sqrt()), col, dashed);
                     head(pen, pos2(a.x, b.y), b);
                 }
                 _ => {
@@ -231,6 +235,30 @@ impl Scene<'_> {
         }
     }
 
+    /// Farbe für Stamm, Achse und Rückgrat: die der Mitte. Hebt sie sich kaum vom Grund ab
+    /// (dunkle Mitte auf dunklem Design), die Schriftfarbe.
+    fn trunk(&self) -> Color32 {
+        let t = self.theme;
+        if contrast(t.root_fill, t.background) < 1.8 { t.text } else { t.root_fill }
+    }
+
+    /// Winkel mit runden Ecken vom Elternpunkt zu `p`. Den Stamm teilen sich alle Hauptäste:
+    /// er trägt die Farbe der Mitte, erst das letzte Stück die des Asts.
+    #[allow(clippy::too_many_arguments)]
+    fn stem(&self, pen: &mut dyn Pen, p: &Placed, pts: &[Pos2], radius: f32, w: f32, col: Color32, dashed: bool) {
+        let round = round_corners(pts, radius * self.z);
+        let shared = self.map.nodes[p.id].parent == Some(self.layout.root) && pts.len() > 2 && !self.layout.kind.fishbone();
+        if !shared || dashed {
+            pen.polyline(&round, w, col, dashed);
+            return;
+        }
+        pen.polyline(&round, w, self.trunk(), false);
+        if let [.., a, b] = pts {
+            let l = (*b - *a).length().max(1.0);
+            pen.polyline(&[*a + (*b - *a) * (radius * self.z / l).min(0.5), *b], w, col, false);
+        }
+    }
+
     /// Rückgrat der Fischgräte: wird zum Kopf hin kräftiger, mit Spitze am Kopf und Flosse am Schwanz.
     fn fish_spine(&self, pen: &mut dyn Pen, pts: &[Pos2]) {
         let (Some(&tail), Some(&head)) = (pts.first(), pts.last()) else { return };
@@ -238,7 +266,7 @@ impl Scene<'_> {
             return;
         }
         let z = self.z;
-        let col = self.theme.root_fill;
+        let col = self.trunk();
         let d = (head - tail).normalized();
         let n = egui::vec2(-d.y, d.x);
         let neck = head - d * 14.0 * z;
@@ -261,7 +289,8 @@ impl Scene<'_> {
             for side in [Dir::Right, Dir::Left] {
                 let kids: Vec<&Placed> = n.children.iter().filter_map(|&c| self.layout.get(c)).filter(|c| c.dir == side && self.layout.link(c.id).is_none()).collect();
                 let Some(first) = kids.first() else { continue };
-                let col = self.line_color(first.id);
+                // die Klammer der Mitte gehört allen Hauptästen
+                let col = if pp.depth == 0 && kids.len() > 1 { self.trunk() } else { self.line_color(first.id) };
                 let w = if pp.depth == 0 { 2.6 } else { 1.6 } * z.sqrt();
                 let k = if side == Dir::Right { 1.0 } else { -1.0 };
                 let px = if side == Dir::Right { pp.rect.right() } else { pp.rect.x };
@@ -277,17 +306,8 @@ impl Scene<'_> {
                     continue;
                 }
                 let mid = py.clamp(y0 + 8.0, y1 - 8.0);
-                let r = 6.0 * k;
-                let pts = [
-                    self.s(at + r, y0),
-                    self.s(at, y0 + 6.0),
-                    self.s(at, mid - 6.0),
-                    self.s(at - r, mid),
-                    self.s(at, mid + 6.0),
-                    self.s(at, y1 - 6.0),
-                    self.s(at + r, y1),
-                ];
-                pen.polyline(&pts, w, col, false);
+                let r = 8.0 * k;
+                pen.polyline(&brace(y0, y1, mid, 8.0).map(|(y, x)| self.s(at - x * r, y)).collect::<Vec<_>>(), w, col, false);
                 pen.polyline(&[self.s(px, py), self.s(at - r, mid)], w, col, false);
             }
         }
@@ -304,27 +324,10 @@ impl Scene<'_> {
             let horizontal = matches!(sm.dir, Dir::Right | Dir::Left);
             let k = if matches!(sm.dir, Dir::Left | Dir::Up) { -1.0 } else { 1.0 };
             let at = sm.at;
-            let pts: Vec<Pos2> = if horizontal {
-                vec![
-                    self.s(at, s0),
-                    self.s(at + 6.0 * k, s0 + 4.0),
-                    self.s(at + 6.0 * k, mid - 6.0),
-                    self.s(at + 12.0 * k, mid),
-                    self.s(at + 6.0 * k, mid + 6.0),
-                    self.s(at + 6.0 * k, s1 - 4.0),
-                    self.s(at, s1),
-                ]
-            } else {
-                vec![
-                    self.s(s0, at),
-                    self.s(s0 + 4.0, at + 6.0 * k),
-                    self.s(mid - 6.0, at + 6.0 * k),
-                    self.s(mid, at + 12.0 * k),
-                    self.s(mid + 6.0, at + 6.0 * k),
-                    self.s(s1 - 4.0, at + 6.0 * k),
-                    self.s(s1, at),
-                ]
-            };
+            let pts: Vec<Pos2> = brace(s0, s1, mid, 6.0)
+                .map(|(along, out)| (along, at + (6.0 + 6.0 * out) * k))
+                .map(|(along, out)| if horizontal { self.s(out, along) } else { self.s(along, out) })
+                .collect();
             pen.polyline(&pts, w, col, false);
             let r = self.r(&sm.label);
             // Thema der Zusammenfassung nach dem Design
