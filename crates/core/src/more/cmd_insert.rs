@@ -30,6 +30,9 @@ pub(super) fn specs() -> Vec<CommandSpec> {
         |s, p| {
             let target = s.target(p)?;
             let text = crate::model::clean_text(str_param(p, "text").ok_or("`text` fehlt")?);
+            if text.trim().is_empty() {
+                return Err("nichts zum Einfügen".into());
+            }
             let mode = str_param(p, "as").unwrap_or("outline");
             let ids: Vec<NodeId> = match mode {
                 "outline" => parse_outline(&text).iter().map(|m| graft(&mut s.map, target, m, None)).collect(),

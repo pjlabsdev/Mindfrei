@@ -8,7 +8,7 @@
 //! ohne sie abzudunkeln, und lassen sich an jeder freien Stelle verschieben.
 
 use super::ribbon::Tok;
-use super::syslook::{Look, Tips as _};
+use super::syslook::{refuse_key, Gate, Gated as _, Look, Tips as _};
 use egui::{vec2, Align, Align2, Color32, CornerRadius, FontId, Id, Key, Layout, Margin, Modifiers, Order, Pos2, Rect, RichText, Sense, Stroke, Ui, Vec2};
 
 // Aussehen nach System: siehe syslook::Look (MINDFREI_DIALOGS=mac|win|gnome|kde).
@@ -29,7 +29,7 @@ pub enum Role {
 struct Btn {
     key: &'static str,
     role: Role,
-    enabled: bool,
+    gate: Gate,
 }
 
 /// Ergebnis eines Dialogs in diesem Bild.
@@ -108,8 +108,9 @@ impl Dialog {
     pub fn button(self, key: &'static str, role: Role) -> Self {
         self.button_if(key, role, true)
     }
-    pub fn button_if(mut self, key: &'static str, role: Role, enabled: bool) -> Self {
-        self.buttons.push(Btn { key, role, enabled });
+    /// Wie `button`, ausgegraut, solange es nicht geht.
+    pub fn button_if(mut self, key: &'static str, role: Role, gate: impl Into<Gate>) -> Self {
+        self.buttons.push(Btn { key, role, gate: gate.into() });
         self
     }
 
@@ -185,9 +186,13 @@ impl Dialog {
             close = true;
         }
         if on_top && self.enter && pressed.is_none() && ctx.input(|i| i.key_pressed(Key::Enter) && i.modifiers.is_none()) {
-            if let Some(b) = self.buttons.iter().find(|b| b.role == Role::Default && b.enabled) {
-                ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Enter));
-                pressed = Some(b.key);
+            match self.buttons.iter().find(|b| b.role == Role::Default) {
+                Some(b) if b.gate.open() => {
+                    ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Enter));
+                    pressed = Some(b.key);
+                }
+                Some(b) => refuse_key(ctx, b.key, &b.gate),
+                None => {}
             }
         }
         let cancel = close || pressed.is_some_and(|p| self.buttons.iter().any(|b| b.key == p && b.role == Role::Cancel));
@@ -419,15 +424,16 @@ fn button_width(ui: &Ui, b: &Btn) -> f32 {
 fn button(ui: &mut Ui, k: &Tok, b: &Btn, look: Look) -> bool {
     let primary = b.role == Role::Default;
     let text = crate::i18n::tr(b.key);
-    let (fill, fg, stroke) = if primary && b.enabled {
+    let enabled = b.gate.open();
+    let (fill, fg, stroke) = if primary && enabled {
         (k.accent, k.on_accent, Stroke::NONE)
     } else {
-        (k.card, if b.enabled { k.text } else { k.disabled }, Stroke::new(1.0, k.input_border))
+        (k.card, if enabled { k.text } else { k.disabled }, Stroke::new(1.0, k.input_border))
     };
     let h = if look == Look::Gnome { 32.0 } else { BTN_H };
     let radius = look.button_radius(h);
     let btn = egui::Button::new(RichText::new(text).size(13.0).color(fg)).fill(fill).stroke(stroke).corner_radius(radius).min_size(vec2(button_width(ui, b), h));
-    ui.add_enabled(b.enabled, btn).clicked()
+    ui.add_gated(b.gate.clone(), b.key, btn).clicked()
 }
 
 /// Hinweistext in Dialogen (grau, klein) wie die Erklärzeilen in Office-Dialogen.

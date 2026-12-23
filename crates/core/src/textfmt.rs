@@ -115,7 +115,7 @@ pub fn specs() -> Vec<CommandSpec> {
                     let id = s.target(p)?;
                     let n = &mut s.map.nodes[id];
                     if n.locked() {
-                        return Err("text.format: der Punkt ist gesperrt".into());
+                        return Err(crate::engine::LOCKED.into());
                     }
                     let (key, default, mut f) = if part == "summary" { (P_SUMMARY_FMT, BOLD, summary(n)) } else { (P_CALLOUT_FMT, PLAIN, callout(n)) };
                     f.apply(p, default_pt(part))?;

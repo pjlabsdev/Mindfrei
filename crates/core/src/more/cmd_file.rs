@@ -104,8 +104,11 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             // Sicherungen geschützter Maps sind verschlüsselt wie die Datei selbst
             let data = std::fs::read(&file).map_err(|e| format!("{}: {e}", file.display()))?;
             let m = Session::from_bytes(&data, s.password.as_deref())?.map;
-            s.map = m;
-            s.sel = s.map.root;
+            // steht in beiden dasselbe, gibt es nichts wiederherzustellen
+            if crate::mm::write(&m) != crate::mm::write(&s.map) {
+                s.map = m;
+                s.sel = s.map.root;
+            }
             Ok(json!({"restored": name}))
         }
         #[cfg(target_arch = "wasm32")]

@@ -52,7 +52,7 @@ impl Mindfrei {
                 ui.close();
                 self.run("style.bgImage");
             }
-            if ui.add_enabled(has_img, egui::Button::new(tr("Bild entfernen"))).clicked() {
+            if ui.button_if(gate(has_img, "Die Map hat kein Hintergrundbild"), "Bild entfernen").clicked() {
                 self.exec("style.canvas", json!({"image": null}));
             }
         });

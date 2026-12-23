@@ -60,7 +60,7 @@ impl Mindfrei {
                 }
             });
             if (n.has_task() || milestone) && pane_button(ui, Icon::Delete, tr("Aufgabe entfernen")).tip(tr("Start, Ende, Verantwortlich und Fortschritt löschen; der Punkt bleibt")).clicked() {
-                self.exec("node.task", json!({"start": null, "end": null, "owner": null, "progress": null}));
+                self.exec_sel("node.task", json!({"start": null, "end": null, "owner": null, "progress": null}));
             }
         });
     }
@@ -75,7 +75,7 @@ impl Mindfrei {
             if pane_toggle(ui, milestone == on, tr(label)).tip(tr(tip)).clicked() && milestone != on {
                 // ein angefangenes Datum gehört noch zur alten Art
                 self.flush_date();
-                self.exec("task.milestone", json!({"id": id, "on": on}));
+                self.exec_sel("task.milestone", json!({"on": on}));
                 let n = &self.s.map.nodes[id];
                 // ohne Datum steht er nicht im Zeitplan: gleich danach fragen
                 self.focus_task = on && n.attr(crate::model::TASK_START).or(n.attr(crate::model::TASK_END)).is_none();
@@ -89,9 +89,7 @@ impl Mindfrei {
         section(ui, "Tags", Sec { reveal: focus, hint: have.join(", "), ..Sec::open() }, |ui| {
             let mut tags = self.s.map.nodes[id].attr(crate::model::TAGS).unwrap_or("").to_string();
             let r = ui.add(TextEdit::singleline(&mut tags).hint_text(tr("mit Komma trennen")).desired_width(f32::INFINITY));
-            if focus {
-                r.request_focus();
-            }
+            land(ui, &r, focus, 0.0);
             self.panel_snap(&r);
             if r.changed() {
                 self.s.map.nodes[id].set_attr(crate::model::TAGS, Some(&tags));

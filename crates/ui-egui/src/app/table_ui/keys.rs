@@ -139,7 +139,8 @@ impl Mindfrei {
         }
         let Some((id, a)) = self.cell_range() else { return };
         if consume(Modifiers::NONE, Key::F2) || consume(Modifiers::NONE, Key::Enter) {
-            return self.enter_cell(id, (a.0, a.1), Caret::End);
+            self.enter_cell(id, (a.0, a.1), Caret::End);
+            return self.explain_locked(id);
         }
         let mut clip = None;
         ctx.input_mut(|i| {
@@ -162,6 +163,7 @@ impl Mindfrei {
                     e.text = t;
                 }
                 self.show_live();
+                self.explain_locked(id);
             }
             _ => {}
         }

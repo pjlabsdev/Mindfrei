@@ -157,13 +157,14 @@ impl Mindfrei {
         let Some(found) = self.spell.found.clone() else { return };
         let cur = found.first().cloned();
         let has = cur.is_some();
-        let can_change = cur.as_ref().is_some_and(|f| !f.sugg.is_empty());
+        let found_one = || gate(has, "Keine Rechtschreibfehler gefunden.");
+        let can_change = found_one().and(cur.as_ref().is_some_and(|f| !f.sugg.is_empty()), "Für dieses Wort gibt es keinen Vorschlag");
         let mut pick = self.spell.pick;
         let r = Dialog::new(tr("Rechtschreibung"))
             .width(380.0)
             .button_if("Ändern", Role::Default, can_change)
-            .button_if("Ignorieren", Role::Plain, has)
-            .button_if("Hinzufügen", Role::Plain, has)
+            .button_if("Ignorieren", Role::Plain, found_one())
+            .button_if("Hinzufügen", Role::Plain, found_one())
             .button("Schließen", Role::Cancel)
             .show(ctx, |ui| {
                 ui.label(egui::RichText::new(crate::i18n::trf("Wörterbuch: {}", &[&self.spell.lang])).small().weak());

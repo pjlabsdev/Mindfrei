@@ -47,7 +47,8 @@ impl Mindfrei {
         crate::app::syslook::field_row(ui, |ui| {
             caption(ui, "Notiz");
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                let list = pane_menu(ui, tr("Aufzählung")).tip(tr("Zeilen der Notiz als Liste: Punkte, Zahlen, Buchstaben …"));
+                let some = gate(self.targets().iter().any(|&i| !self.s.map.nodes[i].note.trim().is_empty()), "Die Notiz ist noch leer. Zuerst etwas hineinschreiben, dann werden ihre Zeilen zur Liste.");
+                let list = ui.gated(some, "Aufzählung", |ui| pane_menu(ui, tr("Aufzählung"))).inner.tip(tr("Zeilen der Notiz als Liste: Punkte, Zahlen, Buchstaben …"));
                 popup(&list).show(|ui| {
                     for (style, label) in LISTS {
                         if ui.button(tr(label)).clicked() {
@@ -60,9 +61,7 @@ impl Mindfrei {
         });
         let mut note = self.s.map.nodes[id].note.clone();
         let r = ui.add(TextEdit::multiline(&mut note).desired_rows(4).desired_width(f32::INFINITY).hint_text(tr("Details, Quellen, Gedanken …")));
-        if std::mem::take(&mut self.focus_note) {
-            r.request_focus();
-        }
+        land(ui, &r, std::mem::take(&mut self.focus_note), 0.0);
         self.panel_snap(&r);
         if r.changed() {
             self.s.map.nodes[id].note.clone_from(&note);
@@ -78,9 +77,7 @@ impl Mindfrei {
             ui.spacing_mut().item_spacing.x = 4.0;
             let buttons = if has { 64.0 } else { 32.0 };
             let r = ui.add(TextEdit::singleline(&mut link).hint_text(tr("https://…")).desired_width(ui.available_width() - buttons));
-            if std::mem::take(&mut self.focus_link) {
-                r.request_focus();
-            }
+            land(ui, &r, std::mem::take(&mut self.focus_link), 0.0);
             self.panel_snap(&r);
             if r.changed() {
                 self.s.map.nodes[id].link = (!link.trim().is_empty()).then(|| link.clone());
@@ -123,18 +120,14 @@ impl Mindfrei {
             if let Some(pt) = crate::app::syslook::size_box(ui, id, pt, crate::app::syslook::Take::Leave) {
                 self.exec_sel("node.font", json!({"size": pt}));
             }
-            for (icon, tip, cmd, on) in [
-                (Icon::Bold, "Fett", "node.bold", self.s.map.is_bold(id, depth)),
-                (Icon::Italic, "Kursiv", "node.italic", n.italic),
-                (Icon::Underline, "Unterstrichen", "node.underline", n.underline),
-            ] {
-                if pane_toggle_icon(ui, on, icon).tip_icon(tr(tip)).clicked() {
+            for (icon, tip, cmd) in [(Icon::Bold, "Fett", "node.bold"), (Icon::Italic, "Kursiv", "node.italic"), (Icon::Underline, "Unterstrichen", "node.underline")] {
+                if pane_toggle_icon(ui, self.is_on(cmd), icon).tip_icon(tr(tip)).clicked() {
                     self.run(cmd);
                 }
             }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if pane_toggle_icon(ui, false, Icon::ClearFormat).tip_icon(tr("Größe, Farbe, kursiv und unterstrichen wieder wie im Design")).clicked() {
-                    self.exec_sel("node.font", json!({"color": null, "scale": null, "italic": false, "underline": false}));
+                    self.exec_sel_or("format.clearChar", "node.font", json!({"color": null, "scale": null, "italic": false, "underline": false}), gates::PLAIN);
                 }
             });
         });
@@ -158,12 +151,12 @@ impl Mindfrei {
             for (name, col) in MARKERS {
                 let current = self.s.map.nodes[id].background.as_deref() == col;
                 if swatch_value(ui, col, current, name).clicked() {
-                    self.exec("format.marker", json!({"id": id, "color": col}));
+                    self.exec_sel("format.marker", json!({"color": col}));
                 }
             }
             let cur = self.s.map.nodes[id].background.clone();
             let quick: Vec<&str> = MARKERS.iter().filter_map(|m| m.1).collect();
-            self.color_wheel(ui, colors_ui::ColorTarget::Exec("format.marker", "color", json!({"id": id})), cur.as_deref(), &quick, colors_ui::MenuOpts { auto: Some("Wie das Design"), none: true });
+            self.color_wheel(ui, colors_ui::ColorTarget::Sel("format.marker", "color"), cur.as_deref(), &quick, colors_ui::MenuOpts { auto: Some("Wie das Design"), none: true });
         });
         if depth == 0 {
             return;
@@ -187,7 +180,7 @@ impl Mindfrei {
                 }
             }
             if let Some(color) = pick {
-                self.exec("format.branchColor", json!({"id": branch, "color": color}));
+                self.exec_sel("format.branchColor", json!({"color": color}));
             }
             self.branch_wheel(ui, branch);
         });
@@ -197,8 +190,10 @@ impl Mindfrei {
         row(ui, trc("Ast", "Seite"), |ui| {
             let side = self.s.map.nodes[id].side;
             for (s, key, name, tip) in [(Side::Left, "left", "links", "Hauptast links vom zentralen Thema"), (Side::Right, "right", "rechts", "Hauptast rechts vom zentralen Thema")] {
-                if pane_toggle(ui, side == s, tr(name)).tip(tr(tip)).clicked() && side != s {
-                    self.exec("node.set", json!({"id": id, "side": key}));
+                if pane_toggle(ui, side == s, tr(name)).tip(tr(tip)).clicked() {
+                    // eine Seite haben nur Hauptäste
+                    let main: Vec<NodeId> = self.targets().into_iter().filter(|&i| self.s.map.depth(i) == 1).collect();
+                    self.exec_for(&main, "node.set", json!({"side": key}));
                 }
             }
         });

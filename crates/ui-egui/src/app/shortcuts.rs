@@ -51,14 +51,13 @@ impl Mindfrei {
                             self.remember(&p);
                             self.status = format!("Importiert: {} ({} Punkte)", p.display(), self.s.map.count());
                         }
-                        Err(e) => self.status = e,
+                        Err(e) => self.failed(&e),
                     }
                 }
             }
             Pending::Template(i) => {
                 if let Err(e) = self.s.execute("file.new", json!({"template": i})) {
-                    self.status = e;
-                    return;
+                    return self.failed(&e);
                 }
                 self.clear_saved_backups();
                 // Texte der Vorlage in der Sprache der Oberfläche
@@ -195,7 +194,7 @@ impl Mindfrei {
             }
         }
         if consume(cmd, Key::F) {
-            self.open_search();
+            self.run("find");
         }
         if consume(cmd, Key::H) {
             self.run("find.replace");
@@ -288,11 +287,11 @@ impl Mindfrei {
         // denn egui übersieht beim Vergleich zusätzliche Alt-Tasten
         for (k, dx, dy) in [(Key::ArrowUp, 0.0, -10.0), (Key::ArrowDown, 0.0, 10.0), (Key::ArrowLeft, -10.0, 0.0), (Key::ArrowRight, 10.0, 0.0)] {
             if ctx.input(|i| i.modifiers.alt) && consume(Modifiers::COMMAND | Modifiers::ALT, k) {
-                self.exec("node.move", json!({"dx": dx, "dy": dy}));
+                self.nudge(dx, dy);
             }
         }
         if consume(cmd, Key::ArrowUp) {
-            self.exec("node.moveUp", json!({}));
+            self.run("node.up");
         }
         // Gliedern wie in einer Textgliederung: eine Ebene tiefer / höher
         if consume(cmd, Key::ArrowRight) {
@@ -307,7 +306,7 @@ impl Mindfrei {
             self.run("node.home");
         }
         if consume(cmd, Key::ArrowDown) {
-            self.exec("node.moveDown", json!({}));
+            self.run("node.down");
         }
         for k in [Key::ArrowUp, Key::ArrowDown, Key::ArrowLeft, Key::ArrowRight] {
             if plain(k) {
@@ -316,8 +315,8 @@ impl Mindfrei {
         }
         if !can_edit {
             // Gantt/Präsentation: keine Bearbeitung per Tastatur
-        } else if self.nothing_selected() && !ctx.input(|i| i.key_pressed(Key::Escape)) {
-            // nichts ausgewählt: Tab, Enter, Entf und Lostippen treffen keinen unsichtbaren Punkt
+        } else if self.no_topic() && !ctx.input(|i| i.key_pressed(Key::Escape)) {
+            self.keys_without_topic(ctx);
         } else if plain(Key::Tab) || plain(Key::Insert) {
             self.add_child();
         } else if plain(Key::Enter) {
@@ -327,15 +326,11 @@ impl Mindfrei {
         } else if consume(cmd, Key::Enter) {
             self.run("node.parent");
         } else if plain(Key::F2) {
-            self.start_edit(self.s.sel, false, None);
+            self.run("node.edit");
         } else if plain(Key::Delete) || plain(Key::Backspace) {
-            if let Some(i) = self.sel_arrow.take() {
-                self.exec("arrow.remove", json!({"index": i}));
-            } else {
-                self.delete_selected();
-            }
+            self.run("node.delete");
         } else if plain(Key::Space) {
-            self.toggle_fold(self.s.sel);
+            self.run("node.fold");
         } else if plain(Key::Escape) {
             if egui::Popup::is_any_open(ctx) {
                 // Esc schließt erst das offene Menü, nicht gleich das Register dahinter. Die Taste ist

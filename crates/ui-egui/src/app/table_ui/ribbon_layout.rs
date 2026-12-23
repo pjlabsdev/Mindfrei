@@ -10,10 +10,10 @@ use crate::i18n::tr;
 use egui::Ui;
 use mindfrei_core::table::{HAlign, VAlign, HEIGHT_RANGE, WIDTH_RANGE};
 
-fn menu(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, width: f32, items: &[(Icon, &str, &str, bool)]) {
+fn menu(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, width: f32, items: &[(Icon, &str, &str)]) {
     ui.set_min_width(width);
-    for (icon, label, id, ok) in items {
-        if item(ui, k, *icon, label, *ok).clicked() {
+    for (icon, label, id) in items {
+        if item(ui, k, *icon, label, app.gate(id)).clicked() {
             app.run(id);
             ui.close();
         }
@@ -67,15 +67,14 @@ pub(in crate::app) fn tab_table_layout(app: &mut Mindfrei, ui: &mut Ui, k: &Tok)
         });
     });
     group(ui, k, "Zusammenführen", |ui| {
-        let one = t.fmt.span(a.0, a.1) == Some((a.2 - a.0 + 1, a.3 - a.1 + 1));
         column(ui, |ui| {
-            if small(ui, k, Icon::CellMerge, "Zellen verbinden", "Markierte Zellen zu einer verbinden", false, !one && app.cell_cursor().is_some()).clicked() {
+            if small(ui, k, Icon::CellMerge, "Zellen verbinden", "Markierte Zellen zu einer verbinden", false, app.gate("table.mergeCells")).clicked() {
                 app.run("table.mergeCells");
             }
-            if small(ui, k, Icon::CellSplit, "Zellen teilen", "Markierte Zellen in mehrere teilen", false, app.cell_cursor().is_some()).clicked() {
+            if small(ui, k, Icon::CellSplit, "Zellen teilen", "Markierte Zellen in mehrere teilen", false, app.gate("table.splitDialog")).clicked() {
                 app.run("table.splitDialog");
             }
-            if small(ui, k, Icon::TableSplit, "Tabelle teilen", "Ab dieser Zeile eine eigene Tabelle in einem neuen Thema", false, app.cell_cursor().is_some() && a.0 > 0).clicked() {
+            if small(ui, k, Icon::TableSplit, "Tabelle teilen", "Ab dieser Zeile eine eigene Tabelle in einem neuen Thema", false, app.gate("table.splitHere")).clicked() {
                 app.run("table.splitHere");
             }
         });
@@ -86,10 +85,10 @@ pub(in crate::app) fn tab_table_layout(app: &mut Mindfrei, ui: &mut Ui, k: &Tok)
             cell_size_fields(app, ui, k);
         });
         column(ui, |ui| {
-            if small(ui, k, Icon::RowsEven, "Zeilen", "Zeilen gleichmäßig verteilen", false, rows > 1).clicked() {
+            if small(ui, k, Icon::RowsEven, "Zeilen", "Zeilen gleichmäßig verteilen", false, app.gate("table.distributeRows")).clicked() {
                 app.run("table.distributeRows");
             }
-            if small(ui, k, Icon::ColsEven, "Spalten", "Spalten gleichmäßig verteilen", false, cols > 1).clicked() {
+            if small(ui, k, Icon::ColsEven, "Spalten", "Spalten gleichmäßig verteilen", false, app.gate("table.distributeCols")).clicked() {
                 app.run("table.distributeCols");
             }
         });
@@ -124,7 +123,7 @@ pub(in crate::app) fn tab_table_layout(app: &mut Mindfrei, ui: &mut Ui, k: &Tok)
         }
     });
     group(ui, k, "Daten", |ui| {
-        if big(ui, k, Icon::Sort, "Sortieren", "Zeilen nach bis zu drei Spalten sortieren", false, rows > 1).clicked() {
+        if big(ui, k, Icon::Sort, "Sortieren", "Zeilen nach bis zu drei Spalten sortieren", false, app.gate("table.sortDialog")).clicked() {
             app.run("table.sortDialog");
         }
         column(ui, |ui| {
@@ -193,20 +192,20 @@ fn size_field(ui: &mut Ui, k: &Tok, icon: Icon, tip: &str, now: Option<f32>, ran
 pub(in crate::app) fn table_select_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let s = small_menu(ui, k, Icon::Selection, "Auswählen", "Zelle, Spalte, Zeile oder die ganze Tabelle auswählen", false, true);
     crate::app::syslook::popup(&s).show(|ui| {
-        menu(app, ui, k, 180.0, &[(Icon::Selection, "Zelle auswählen", "table.selectCell", true), (Icon::Selection, "Spalte auswählen", "table.selectCol", true), (Icon::Selection, "Zeile auswählen", "table.selectRow", true), (Icon::Selection, "Tabelle auswählen", "table.selectTable", true)])
+        menu(app, ui, k, 180.0, &[(Icon::Selection, "Zelle auswählen", "table.selectCell"), (Icon::Selection, "Spalte auswählen", "table.selectCol"), (Icon::Selection, "Zeile auswählen", "table.selectRow"), (Icon::Selection, "Tabelle auswählen", "table.selectTable")])
     });
 }
 
 pub(in crate::app) fn table_delete_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let d = small_menu(ui, k, Icon::TableDelete, "Löschen", "Zellen, Spalten, Zeilen oder die Tabelle löschen", false, true);
     crate::app::syslook::popup(&d).show(|ui| {
-        menu(app, ui, k, 180.0, &[(Icon::CellsDelete, "Zellen löschen …", "table.deleteCellsDialog", true), (Icon::ColsDelete, "Spalten löschen", "table.deleteCols", true), (Icon::RowsDelete, "Zeilen löschen", "table.deleteRows", true), (Icon::TableDelete, "Tabelle löschen", "table.deleteTable", true)])
+        menu(app, ui, k, 180.0, &[(Icon::CellsDelete, "Zellen löschen …", "table.deleteCellsDialog"), (Icon::ColsDelete, "Spalten löschen", "table.deleteCols"), (Icon::RowsDelete, "Zeilen löschen", "table.deleteRows"), (Icon::TableDelete, "Tabelle löschen", "table.deleteTable")])
     });
 }
 
 pub(in crate::app) fn table_fit_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let f = big_menu(ui, k, Icon::TableFit, "Auto-\nAnpassen", "Spaltenbreiten an Inhalt oder Fenster anpassen oder festhalten", false, true);
     crate::app::syslook::popup(&f).show(|ui| {
-        menu(app, ui, k, 230.0, &[(Icon::TableFit, "Inhalt automatisch anpassen", "table.fit.content", true), (Icon::Fit, "Fenster automatisch anpassen", "table.fit.window", true), (Icon::Lock, "Feste Spaltenbreite", "table.fit.fixed", true)])
+        menu(app, ui, k, 230.0, &[(Icon::TableFit, "Inhalt automatisch anpassen", "table.fit.content"), (Icon::Fit, "Fenster automatisch anpassen", "table.fit.window"), (Icon::Lock, "Feste Spaltenbreite", "table.fit.fixed")])
     });
 }

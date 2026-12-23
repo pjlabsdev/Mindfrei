@@ -29,7 +29,7 @@ pub(super) fn area(p: &Json) -> Result<Merge> {
 pub(super) fn with_table(s: &mut Session, p: &Json, f: impl FnOnce(&mut Table) -> Result<Json>) -> Result<Json> {
     let id: NodeId = s.target(p)?;
     if s.map.nodes[id].locked() {
-        return Err("der Punkt ist gesperrt".into());
+        return Err(crate::engine::LOCKED.into());
     }
     let mut t = Table::of(&s.map.nodes[id]).ok_or("der Punkt hat keine Tabelle")?;
     let out = f(&mut t)?;

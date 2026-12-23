@@ -70,7 +70,7 @@ impl Mindfrei {
         syslook::menu_head(ui, crate::i18n::tr("Zuletzt geöffnete Mindmaps"));
         let names = labels(self.recent_files());
         if names.is_empty() {
-            ui.add_enabled(false, egui::Button::new(crate::i18n::tr("Noch keine Dateien geöffnet.")));
+            ui.weak(crate::i18n::tr("Noch keine Dateien geöffnet."));
             return;
         }
         let mut open = None;

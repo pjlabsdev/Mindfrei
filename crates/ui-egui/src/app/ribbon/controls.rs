@@ -5,7 +5,6 @@ use super::*;
 
 /// Gruppe „Themenform“ im Kontext-Register Punktformat: Form, Rahmen, Füllung, Schatten, Größe, Astlinie.
 pub(super) fn topic_group(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let n = app.s.map.nodes[app.s.sel].clone();
     // Sperren steht unter Start › Bearbeiten, Hochgestellt unter Start › Schriftart
     let open = group_launch(ui, k, "Themenform", "Thema formatieren: Form, Füllung, Rahmen, Schatten, Größe und Astlinie", |ui| {
         column(ui, |ui| {
@@ -14,8 +13,7 @@ pub(super) fn topic_group(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             fill_button(app, ui, k);
         });
         column(ui, |ui| {
-            let shadow = n.prop(crate::model::P_SHADOW) == Some("true");
-            if small(ui, k, Icon::Shadow, "Schatten", "Schatten unter dem Thema", shadow, true).clicked() {
+            if small(ui, k, Icon::Shadow, "Schatten", "Schatten unter dem Thema", app.is_on("node.shadow"), app.gate("node.shadow")).clicked() {
                 app.run("node.shadow");
             }
             topic_size_button(app, ui, k);

@@ -29,8 +29,7 @@ impl Mindfrei {
         self.commit_edit();
         let Some(n) = self.s.map.nodes.get(id).filter(|n| n.alive) else { return };
         if n.locked() {
-            self.status = crate::i18n::tr("Das Thema ist gesperrt (Start › Sperren hebt es auf)").to_string();
-            return;
+            return self.refuse(Some("Text ändern"), gates::LOCKED);
         }
         let text = match kind {
             LabelKind::Summary => n.summary.clone(),

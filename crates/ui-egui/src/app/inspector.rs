@@ -13,6 +13,7 @@ mod topic;
 
 #[cfg(test)]
 pub(super) use parts::open_all;
+pub(super) use parts::land;
 use parts::{caption, colors, number, pane_head, row, scroll, section, Sec};
 
 impl Mindfrei {
@@ -23,11 +24,23 @@ impl Mindfrei {
             return;
         }
         let id = self.s.sel;
-        if pane_head(ui, "Eigenschaften", |ui| self.topic_card(ui, id)) {
+        let none = self.no_topic();
+        let card = |app: &Self, ui: &mut egui::Ui| {
+            if !none {
+                app.topic_card(ui, id);
+            }
+        };
+        if pane_head(ui, "Eigenschaften", |ui| card(self, ui)) {
             self.show_panel = false;
         }
         scroll(ui, |ui| {
             self.arrow_section(ui);
+            if none {
+                if self.picked_arrow().is_none() {
+                    parts::empty(ui, "Nichts ausgewählt", "Einen Punkt oder eine Beziehung in der Map anklicken, um den Inhalt und das Aussehen hier zu ändern.");
+                }
+                return;
+            }
             self.content_section(ui, id);
             self.task_section(ui, id);
             self.format_section(ui, id);
@@ -133,3 +146,5 @@ pub(super) fn sanitize(s: &str) -> String {
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod reach_tests;

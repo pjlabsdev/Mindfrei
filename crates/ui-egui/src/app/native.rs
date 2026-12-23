@@ -13,6 +13,10 @@ pub(crate) enum Kind {
     PickFolder,
     SaveFile,
     Confirm,
+    /// mit dem zugeordneten Programm öffnen (siehe `outside`)
+    Open,
+    /// im Dateimanager zeigen
+    Folder,
 }
 
 /// Eine aufgezeichnete Anfrage (nur in Tests gelesen).
@@ -135,6 +139,15 @@ impl FileDlg {
         #[cfg(not(test))]
         self.inner.save_file()
     }
+}
+
+/// Test: hält fest, dass `path` außerhalb der App geöffnet würde, und sagt `true`; sonst `false`.
+pub(crate) fn record(kind: Kind, path: &std::path::Path) -> bool {
+    #[cfg(test)]
+    LOG.with(|l| l.borrow_mut().push(Request { kind: Some(kind), file_name: path.display().to_string(), ..Default::default() }));
+    #[cfg(not(test))]
+    let _ = (kind, path);
+    cfg!(test)
 }
 
 /// Warnende Ja/Nein-Rückfrage; `true` bei Ja.

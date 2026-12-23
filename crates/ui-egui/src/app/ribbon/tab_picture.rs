@@ -2,8 +2,8 @@
 
 use super::*;
 use crate::app::sheet_ui::office::{self, Lead};
-use crate::app::syslook::Slider;
-use mindfrei_core::imaging::{self, Frame, Fx};
+use crate::app::syslook::{explain, Slider};
+use mindfrei_core::imaging::{self, Frame};
 use serde_json::json;
 
 /// Ein Weltpunkt ist bei 100 % ein Punkt (1/72 Zoll).
@@ -11,27 +11,20 @@ use crate::app::syslook::CM;
 
 pub(super) fn tab_picture(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let n = &app.s.map.nodes[app.s.sel];
-    let key = n.image.as_deref().unwrap_or("");
-    // Cliparts sind Zeichnungen: nur Lage, Größe und Text; Zuschneiden und Drehen braucht die Bilddaten
-    let pic = !key.starts_with("clip:");
-    let embedded = mindfrei_core::media::is_embedded(key);
-    let linked = pic && !embedded && !key.contains("://");
-    let (fx, fr) = (Fx::of(n), Frame::of(n));
     let style = imaging::style_of(n);
-    let changed = fx != Fx::default() || fr != Frame::default() || imaging::scale(n) != 1.0;
 
     group(ui, k, "Bild", |ui| {
         if big(ui, k, Icon::Image, "Bild\nändern …", "Anderes Bild einsetzen; Größe, Vorlage und Korrekturen bleiben", false, true).clicked() {
             app.run("node.imagePick");
         }
         column(ui, |ui| {
-            if small(ui, k, Icon::Save, "Speichern unter …", "Bild mit Korrekturen und Form als PNG- oder JPEG-Datei speichern", false, pic).clicked() {
+            if small(ui, k, Icon::Save, "Speichern unter …", "Bild mit Korrekturen und Form als PNG- oder JPEG-Datei speichern", false, app.gate("image.saveAs")).clicked() {
                 app.run("image.saveAs");
             }
-            if small(ui, k, Icon::Copy, "Kopieren", "Bild in die Zwischenablage kopieren, zum Einfügen in andere Programme", false, pic).clicked() {
+            if small(ui, k, Icon::Copy, "Kopieren", "Bild in die Zwischenablage kopieren, zum Einfügen in andere Programme", false, app.gate("image.copy")).clicked() {
                 app.run("image.copy");
             }
-            if linked {
+            if app.gate("image.embed").open() {
                 if small(ui, k, Icon::Embed, "Einbetten", "Verknüpfte Bilddatei in die Map übernehmen; danach lässt sich das Bild drehen und zuschneiden", false, true).clicked() {
                     app.run("image.embed");
                 }
@@ -49,7 +42,7 @@ pub(super) fn tab_picture(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         });
         column(ui, |ui| {
             picture_compress_button(app, ui, k);
-            if small(ui, k, Icon::ClearFormat, "Zurücksetzen", "Korrekturen, Farbe, Effekte, Form, Rahmen, Schatten und Größe zurücksetzen", false, changed).clicked() {
+            if small(ui, k, Icon::ClearFormat, "Zurücksetzen", "Korrekturen, Farbe, Effekte, Form, Rahmen, Schatten und Größe zurücksetzen", false, app.gate("image.reset")).clicked() {
                 app.run("image.reset");
             }
             picture_alt_button(app, ui, k);
@@ -61,7 +54,7 @@ pub(super) fn tab_picture(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             for row in imaging::STYLES.chunks(4) {
                 ui.horizontal(|ui| {
                     for s in row {
-                        let r = style_tile(ui, k, s, style == Some(s.id), pic);
+                        let r = style_tile(ui, k, s, style == Some(s.id), app.gate("image.style"));
                         quick::named(ui, &format!("image.style.{}", s.id), r.rect);
                         if r.clicked() {
                             app.exec_sel("image.style", json!({"name": s.id}));
@@ -73,7 +66,7 @@ pub(super) fn tab_picture(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         column(ui, |ui| {
             picture_shape_button(app, ui, k);
             picture_frame_button(app, ui, k);
-            if small(ui, k, Icon::Floating, "Schatten", "Weicher Schatten unter dem Bild", fr.shadow, pic).clicked() {
+            if small(ui, k, Icon::Floating, "Schatten", "Weicher Schatten unter dem Bild", app.is_on("image.shadow"), app.gate("image.shadow")).clicked() {
                 app.run("image.shadow");
             }
         });
@@ -81,34 +74,30 @@ pub(super) fn tab_picture(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     group(ui, k, "Anordnen", |ui| {
         picture_position_button(app, ui, k);
         column(ui, |ui| {
-            if small(ui, k, Icon::RotateRight, "Rechts drehen", "Bild um 90° nach rechts drehen", false, embedded).clicked() {
+            if small(ui, k, Icon::RotateRight, "Rechts drehen", "Bild um 90° nach rechts drehen", false, app.gate("image.rotateRight")).clicked() {
                 app.run("image.rotateRight");
             }
-            if small(ui, k, Icon::RotateLeft, "Links drehen", "Bild um 90° nach links drehen", false, embedded).clicked() {
+            if small(ui, k, Icon::RotateLeft, "Links drehen", "Bild um 90° nach links drehen", false, app.gate("image.rotateLeft")).clicked() {
                 app.run("image.rotateLeft");
             }
             picture_flip_button(app, ui, k);
         });
     });
     group(ui, k, "Größe", |ui| {
-        if big(ui, k, Icon::Crop, "Zuschneiden", "Ränder abschneiden, frei oder mit festem Seitenverhältnis", app.img_crop.is_some(), embedded).clicked() {
+        if big(ui, k, Icon::Crop, "Zuschneiden", "Ränder abschneiden, frei oder mit festem Seitenverhältnis", app.img_crop.is_some(), app.gate("image.cropEdit")).clicked() {
             app.run("image.cropEdit");
         }
         column(ui, |ui| {
             size_fields(app, ui);
-            let std = imaging::scale(&app.s.map.nodes[app.s.sel]) == 1.0;
-            if small(ui, k, Icon::Zoom100, "Standardgröße", "Bild wieder in der Größe wie nach dem Einfügen zeigen", false, !std).clicked() {
-                app.exec_sel("image.scale", json!({"value": null}));
+            if small(ui, k, Icon::Zoom100, "Standardgröße", "Bild wieder in der Größe wie nach dem Einfügen zeigen", false, app.gate("image.size100")).clicked() {
+                app.run("image.size100");
             }
         });
     });
 }
 
 /// Menü unter einem Knopf, das bei Klicks darin offen bleibt (Regler, mehrere Einstellungen).
-pub(super) fn popup(b: &egui::Response, enabled: bool, add: impl FnOnce(&mut Ui)) {
-    if !enabled {
-        return;
-    }
+pub(super) fn popup(b: &egui::Response, add: impl FnOnce(&mut Ui)) {
     crate::app::syslook::popup(b).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
         // Menüzeilen füllen die ganze Breite: ohne feste Breite würde das Menü so breit wie das Fenster
         ui.set_width(240.0);
@@ -117,8 +106,8 @@ pub(super) fn popup(b: &egui::Response, enabled: bool, add: impl FnOnce(&mut Ui)
 }
 
 /// Menü mit einer Auswahl; `cmd` = Befehl und Parameter.
-pub(super) fn choices(app: &mut Mindfrei, k: &Tok, b: &egui::Response, enabled: bool, cmd: (&str, &str), cur: &str, items: &[(&str, &str)]) {
-    popup(b, enabled, |ui| {
+pub(super) fn choices(app: &mut Mindfrei, k: &Tok, b: &egui::Response, cmd: (&str, &str), cur: &str, items: &[(&str, &str)]) {
+    popup(b, |ui| {
         for (id, label) in items {
             if office::menu_row(ui, k, Lead::None, crate::i18n::tr(label), "", cur == *id, true).clicked() {
                 app.exec_sel(cmd.0, json!({ cmd.1: id }));
@@ -162,7 +151,7 @@ fn size_field(app: &mut Mindfrei, ui: &mut Ui, label: &str, pt: f32) {
         let full = cm / imaging::scale(&app.s.map.nodes[app.s.sel]);
         let range = full * imaging::SCALE.start()..=full * imaging::SCALE.end();
         let field = |ui: &mut Ui| crate::app::syslook::spin(ui, &mut cm, range, 0.1, 72.0, |d| d.max_decimals(2).suffix(" cm").update_while_editing(false));
-        let r = ui.add_enabled_ui(pt > 0.0, field).inner.tip(crate::i18n::tr("Größe eintippen oder mit der Maus ziehen; das Seitenverhältnis bleibt"));
+        let r = ui.gated(gate(pt > 0.0, "Das Bild fehlt oder lässt sich nicht laden"), label, field).inner.tip(crate::i18n::tr("Größe eintippen oder mit der Maus ziehen; das Seitenverhältnis bleibt"));
         if r.changed() && pt > 0.0 && (cm - pt * CM).abs() > 0.004 {
             app.exec_picture(ui, "image.scale", json!({"by": cm / (pt * CM)}));
         }
@@ -183,7 +172,7 @@ pub(super) fn frame_menu(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, fr: &Frame) {
     slider_width(app, ui, fr.width);
     ui.label(RichText::new(crate::i18n::tr("Strichart")).weak());
     for (id, label) in [("solid", "Durchgezogen"), ("dashed", "Gestrichelt")] {
-        if office::menu_row(ui, k, Lead::None, crate::i18n::tr(label), "", on && fr.dash == id, on).clicked() {
+        if office::menu_row(ui, k, Lead::None, crate::i18n::tr(label), "", on && fr.dash == id, gate(on, "Zuerst eine Stärke einstellen, noch hat das Bild keinen Rahmen")).clicked() {
             app.exec_sel("image.frame", json!({"dash": id}));
         }
     }
@@ -198,14 +187,16 @@ fn slider_width(app: &mut Mindfrei, ui: &mut Ui, width: f32) {
 }
 
 /// Kachel einer Bildvorlage: kleine Landschaft mit Form, Rahmen und Schatten der Vorlage.
-fn style_tile(ui: &mut Ui, k: &Tok, s: &imaging::Style, on: bool, enabled: bool) -> egui::Response {
+fn style_tile(ui: &mut Ui, k: &Tok, s: &imaging::Style, on: bool, gate: Gate) -> egui::Response {
+    let enabled = gate.open();
     let (r, resp) = ui.allocate_exact_size(vec2(42.0, 34.0), if enabled { Sense::click() } else { Sense::hover() });
     paint_fill(ui, r, 4.0, &resp, k, on, enabled);
     if on {
         ui.painter().rect_stroke(r, 4.0, Stroke::new(1.0, k.accent), StrokeKind::Inside);
     }
     style_picture(ui.painter(), Rect::from_center_size(r.center(), vec2(32.0, 22.0)), s, enabled, k.input_border);
-    resp.tip(crate::i18n::trc("Bildvorlage", s.name))
+    let name = crate::i18n::trc("Bildvorlage", s.name);
+    explain(resp, &gate, Some(name.to_string()), name, false)
 }
 
 /// Landschaft in Form, Rahmen und Schatten einer Bildvorlage.

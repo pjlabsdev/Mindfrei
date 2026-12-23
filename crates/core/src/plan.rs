@@ -94,7 +94,7 @@ pub(crate) fn nth_workday(mut day: i64, n: i64, step: i64) -> i64 {
 }
 
 /// Einträge der Eigenschaft: Kennung des Vorgängers, wahlweise mit `@Abstand`.
-fn entries(n: &Node) -> Vec<(&str, u32)> {
+pub fn entries(n: &Node) -> Vec<(&str, u32)> {
     let Some(v) = n.prop(P_AFTER) else { return Vec::new() };
     v.split_whitespace()
         .map(|t| match t.rsplit_once('@') {

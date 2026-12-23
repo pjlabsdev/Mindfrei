@@ -1,0 +1,225 @@
+//! Befehle an mehreren ausgewählten Punkten: Schalter bei gemischter Auswahl wie in Word,
+//! Verschieben in der richtigen Reihenfolge, alles als ein Schritt im Verlauf.
+
+use super::*;
+use crate::model::Node;
+use serde_json::Value;
+use std::collections::HashSet;
+
+mod moves;
+
+/// Eigenschaften der Schrift, die `node.font` als Schalter kennt
+const FONT_FLAGS: [(&str, &str); 4] = [("node.bold", "bold"), ("node.italic", "italic"), ("node.underline", "underline"), ("node.strike", "strike")];
+
+impl Mindfrei {
+    /// Befehle, die alle ausgewählten Punkte gemeinsam betreffen; `false`: nicht zuständig.
+    pub(super) fn run_group(&mut self, id: &str) -> bool {
+        if let Some((_, key)) = FONT_FLAGS.iter().find(|f| f.0 == id) {
+            let on = !self.is_on(id);
+            self.exec_sel("node.font", json!({ *key: on }));
+            return true;
+        }
+        match id {
+            "align.left" | "align.center" | "align.right" => {
+                // wie in Word: noch einmal drücken stellt die übliche Ausrichtung wieder her
+                let v = if self.is_on(id) { Value::Null } else { json!(&id["align.".len()..]) };
+                self.exec_sel("node.font", json!({"align": v}));
+            }
+            "node.lock" | "node.shadow" => {
+                let on = !self.is_on(id);
+                self.exec_sel(id, json!({ if id == "node.lock" { "locked" } else { "shadow" }: on }));
+            }
+            "node.callout" => self.toggle_group(id, json!({}), |n| n.callout.is_some()),
+            "node.boundary" => self.toggle_group(id, json!({}), |n| n.boundary.is_some()),
+            "node.summary" => self.toggle_group(id, json!({}), |n| n.summary.is_some()),
+            "node.up" | "node.down" => self.move_group(id),
+            "node.moveTop" | "node.moveBottom" => self.move_group_to_end(id),
+            "node.indent" | "node.outdent" => self.shift_group(id),
+            "node.fold" => self.fold_group(id),
+            "node.sortChildren" => {
+                let steps = self.meant(id).into_iter().map(|i| (id, json!({"id": i}))).collect();
+                if self.run_steps(id, steps) == Some(false) {
+                    self.no_change(gates::name_of(id), "Die Unterpunkte stehen schon in alphabetischer Reihenfolge");
+                }
+            }
+            "edit.duplicate" => self.duplicate_group(),
+            "node.attach" => {
+                let steps = self.meant(id).into_iter().map(|i| (id, json!({"id": i}))).collect();
+                self.run_steps(id, steps);
+            }
+            "node.detach" => {
+                // mehrere stehen gestaffelt, sonst lägen sie übereinander
+                let free = |i: &NodeId| self.s.map.nodes[*i].free.is_none();
+                let ids: Vec<NodeId> = self.top_targets().into_iter().filter(free).collect();
+                let at = |i: usize| (280.0 + 40.0 * i as f64, -240.0 - 60.0 * i as f64);
+                let steps = ids.into_iter().enumerate().map(|(i, n)| ("node.float", json!({"id": n, "x": at(i).0, "y": at(i).1}))).collect();
+                self.run_steps(id, steps);
+            }
+            "task.milestone" => {
+                let on = !self.is_on(id);
+                self.exec_sel(id, json!({"on": on}));
+            }
+            "task.unlink" => {
+                let linked = |i: &NodeId| self.s.map.nodes[*i].prop(crate::model::P_AFTER).is_some_and(|v| !v.trim().is_empty());
+                let steps = self.targets().into_iter().filter(linked).map(|i| (id, json!({"to": i}))).collect();
+                self.run_steps(id, steps);
+            }
+            "node.resetPosition" => self.reset_place(false),
+            "line.reset" => self.reset_lines(false),
+            _ => match id.strip_prefix("node.icon.") {
+                Some(name) => self.toggle_group("node.icon", json!({"icon": name}), |n| n.icons.iter().any(|i| i == name)),
+                None => return false,
+            },
+        }
+        true
+    }
+
+    /// Eingerastet? Bei mehreren Punkten nur, wenn es für alle gilt (wie in Word); steht die
+    /// Einfügemarke in einer Tabelle, zählt die Zelle.
+    pub(super) fn is_on(&self, id: &str) -> bool {
+        if self.no_topic() {
+            return false;
+        }
+        let align = id.strip_prefix("align.");
+        if let Some(l) = self.cell_cursor().and_then(|_| self.cell_look()) {
+            match id {
+                "node.bold" => return l.bold,
+                "node.italic" => return l.italic,
+                "node.underline" => return l.underline,
+                "node.strike" => return l.strike,
+                _ if align.is_some() => return align == Some(l.h.id()),
+                _ => {}
+            }
+        }
+        let m = &self.s.map;
+        let all = |f: &dyn Fn(NodeId, &Node) -> bool| self.targets().into_iter().all(|i| f(i, &m.nodes[i]));
+        match id {
+            "node.bold" => all(&|i, _| m.is_bold(i, m.depth(i))),
+            "node.italic" => all(&|_, n| n.italic),
+            "node.underline" => all(&|_, n| n.underline),
+            "node.strike" => all(&|_, n| n.strike),
+            "node.lock" => all(&|_, n| n.locked()),
+            "node.shadow" => all(&|_, n| n.prop(crate::model::P_SHADOW) == Some("true")),
+            "node.boundary" => all(&|_, n| n.boundary.is_some()),
+            "node.summary" => all(&|_, n| n.summary.is_some()),
+            "node.callout" => all(&|_, n| n.callout.is_some()),
+            "task.milestone" => all(&|_, n| crate::more::is_milestone(n)),
+            "image.shadow" => self.meant(id).into_iter().all(|i| mindfrei_core::imaging::Frame::of(&m.nodes[i]).shadow),
+            _ => match (align, id.strip_prefix("node.icon.")) {
+                (Some(a), _) => all(&|_, n| n.align.as_deref() == Some(a)),
+                (_, Some(name)) => all(&|_, n| n.icons.iter().any(|i| i == name)),
+                _ => false,
+            },
+        }
+    }
+
+    /// Ausgewählte Punkte in der Reihenfolge der Map
+    pub(super) fn targets_in_order(&self) -> Vec<NodeId> {
+        let chosen: HashSet<NodeId> = self.targets().into_iter().collect();
+        self.s.map.preorder().into_iter().filter(|i| chosen.contains(i)).collect()
+    }
+
+    /// Ausgewählte Punkte in der Reihenfolge der Map, ohne das zentrale Thema und ohne Punkte, die
+    /// mit einem anderen ausgewählten ohnehin mitgehen.
+    fn top_targets(&self) -> Vec<NodeId> {
+        let m = &self.s.map;
+        let chosen: HashSet<NodeId> = self.targets().into_iter().collect();
+        let mut out = Vec::new();
+        let mut stack = vec![m.root];
+        while let Some(n) = stack.pop() {
+            if n != m.root && chosen.contains(&n) {
+                out.push(n);
+            } else {
+                stack.extend(m.nodes[n].children.iter().rev());
+            }
+        }
+        out
+    }
+
+    /// Ausgewählte Punkte, mit denen der Befehl etwas anfangen kann: Sind auch andere dabei
+    /// (Punkte ohne Bild, das zentrale Thema beim Löschen), lässt er die einfach aus.
+    pub(super) fn meant(&self, cmd: &str) -> Vec<NodeId> {
+        let mut ids = self.targets();
+        if ids.len() < 2 {
+            return ids;
+        }
+        if cmd == "node.delete" {
+            // nur die obersten löschen – Unterpunkte gehen mit
+            let top = self.top_targets();
+            return if top.is_empty() { ids } else { top };
+        }
+        let spec = mindfrei_core::engine::find_command(cmd);
+        let fits = |i: NodeId| {
+            let n = &self.s.map.nodes[i];
+            match cmd {
+                "node.split" => i != self.s.map.root && n.text.lines().filter(|l| !l.trim().is_empty()).count() > 1,
+                "node.sortChildren" => n.children.len() > 1,
+                "node.summary" => !n.children.is_empty(),
+                "node.attach" => n.free.is_some(),
+                "node.clearIcons" => !n.icons.is_empty(),
+                _ if cmd.starts_with("image.") => n.image.is_some(),
+                _ => spec.is_none_or(|c| (c.enabled)(&self.s, i).is_ok()),
+            }
+        };
+        if ids.iter().any(|&i| fits(i)) {
+            ids.retain(|&i| fits(i));
+        }
+        ids
+    }
+
+    /// Schalter: Haben ihn erst einige Punkte, bekommen ihn alle; sonst wechseln alle.
+    fn toggle_group(&mut self, cmd: &str, params: Value, on: impl Fn(&Node) -> bool) {
+        self.commit_edit();
+        let ids = self.meant(cmd);
+        let off: Vec<NodeId> = ids.iter().copied().filter(|&i| !on(&self.s.map.nodes[i])).collect();
+        self.exec_for(if off.is_empty() { &ids } else { &off }, cmd, params);
+    }
+
+    /// Die Schritte des Befehls `id` als einer im Verlauf; die Auswahl bleibt, wie sie war.
+    /// Gesperrte Punkte bleiben, wie sie sind, das sagt dann ein Hinweis. Ergebnis: ob sich etwas
+    /// geändert hat, `None`, wenn es nicht ging.
+    pub(super) fn run_steps(&mut self, id: &str, steps: Vec<(&str, Value)>) -> Option<bool> {
+        self.commit_edit();
+        let (sel, multi) = (self.s.sel, self.multi.clone());
+        let out = self.steps_out(id, steps)?;
+        (self.s.sel, self.multi) = (sel, multi);
+        self.sanitize_ids();
+        Some(out.1)
+    }
+
+    /// Wie `run_steps`, ohne die Auswahl wiederherzustellen; dazu die Ergebnisse der Befehle.
+    fn steps_out(&mut self, id: &str, steps: Vec<(&str, Value)>) -> Option<(Vec<Value>, bool)> {
+        let label = gates::name_of(id).unwrap_or(id);
+        let all = steps.len();
+        let locked = |s: &(&str, Value)| {
+            let i = s.1["id"].as_u64().map_or(self.s.sel, |i| i as usize);
+            crate::more::LOCK_GUARDED.contains(&s.0) && crate::more::locked_in(&self.s.map, i, false)
+        };
+        let (held, steps): (Vec<_>, Vec<_>) = steps.into_iter().partition(locked);
+        // ein einzelner Befehl meldet sich selbst, auch den Grund, wenn es nicht geht
+        let before = self.s.revision();
+        let own = steps.iter().any(|s| self.names_selected(&s.1));
+        let out = match (<[_; 1]>::try_from(steps), held.first()) {
+            (Ok([(cmd, p)]), _) => vec![self.exec(cmd, p)?],
+            (Err(s), Some((cmd, p))) if s.is_empty() => {
+                self.exec(cmd, p.clone());
+                return None;
+            }
+            (Err(s), _) => {
+                let out = self.exec_steps(label, s)?;
+                self.sel_arrow = None;
+                if own {
+                    self.deselected = None;
+                }
+                out
+            }
+        };
+        if !held.is_empty() {
+            self.left_out(label, held.len(), all, gates::LOCKED);
+        }
+        Some((out, self.s.revision() != before))
+    }
+}
+
+#[cfg(test)]
+mod tests;

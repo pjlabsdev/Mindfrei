@@ -67,15 +67,7 @@ impl Mindfrei {
             "comment.next" => self.step_comment(true),
             "comment.prev" => self.step_comment(false),
             "comment.delete" => self.delete_comment(),
-            "comment.deleteTopic" => {
-                self.review.comment = None;
-                let sel = self.s.sel;
-                self.exec("comment.clear", json!({"id": sel}));
-            }
-            "comment.deleteAll" => {
-                self.review.comment = None;
-                self.exec("comment.clear", json!({}));
-            }
+            "comment.deleteTopic" | "comment.deleteAll" => self.clear_comments(id),
             "words.count" => {
                 self.commit_edit();
                 self.review.count = true;
@@ -95,8 +87,7 @@ impl Mindfrei {
     fn step_comment(&mut self, forward: bool) {
         let list: Vec<(NodeId, usize)> = self.s.map.all_comments().iter().map(|c| (c.id, c.index)).collect();
         if list.is_empty() {
-            self.status = crate::i18n::tr("Die Map hat keine Kommentare.").into();
-            return;
+            return self.refuse(gates::name_of(if forward { "comment.next" } else { "comment.prev" }), gates::NO_COMMENT);
         }
         let n = list.len();
         let at = match self.current_comment().and_then(|c| list.iter().position(|x| *x == c)) {
@@ -131,6 +122,27 @@ impl Mindfrei {
         let Some((id, index)) = self.current_comment().or_else(last) else { return };
         self.exec("node.commentRemove", json!({"id": id, "index": index}));
         self.review.comment = None;
+    }
+
+    /// Alle Kommentare der ausgewählten Punkte (`comment.deleteTopic`) oder der Map löschen. Auf
+    /// gesperrten Punkten bleiben sie stehen, das sagt ein Hinweis.
+    fn clear_comments(&mut self, id: &str) {
+        self.review.comment = None;
+        let whole = id == "comment.deleteAll";
+        let ids = if whole { self.s.map.preorder() } else { self.targets() };
+        let ids: Vec<NodeId> = ids.into_iter().filter(|&i| !self.s.map.nodes[i].comments().is_empty()).collect();
+        let free: Vec<NodeId> = ids.iter().copied().filter(|&i| !self.s.map.nodes[i].locked()).collect();
+        let held = ids.len() - free.len();
+        if free.is_empty() {
+            if held > 0 {
+                self.refuse(gates::name_of(id), gates::LOCKED);
+            }
+            return;
+        }
+        let done = if whole { self.exec("comment.clear", json!({})).is_some() } else { self.exec_for(&free, "comment.clear", json!({})) };
+        if done && held > 0 {
+            self.left_out(gates::name_of(id).unwrap_or(id), held, ids.len(), gates::LOCKED);
+        }
     }
 
     /// Punkt zeigen, auswählen und in die Mitte holen.

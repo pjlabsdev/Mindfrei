@@ -66,6 +66,12 @@ The ribbon groups all commands into tabs. Each tab has groups, for example “Cl
 
 Double-click a tab or press `⌘F1` to hide and show the ribbon. When the mouse rests on a button, a tip explains what it does and names its shortcut.
 
+## When a function is not available
+
+Gray buttons are not available at the moment. Their tooltip names the reason, and a click on one shows a notice at the top of the canvas, for example “Nothing is selected. Click a topic first.” Mindfrei also tells you when a topic is locked, when a command changes nothing here or when it worked for only some of the selected topics. The same goes for keyboard shortcuts and context menus.
+
+The notice disappears by itself; the cross closes it at once, the gear opens the settings. Under **General › Notices** you turn the notices off or choose how long they stay. The status bar shows the reason in any case.
+
 ## KeyTips: everything from the keyboard
 
 Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter opens its tab, and then every button shows its own letter. `Esc` goes back one level.
@@ -610,7 +616,7 @@ Below the preview you can zoom in and out, show the page width or choose **Fit t
 
 **File › Settings** (or **Help › Settings**) is divided into sections. Changes apply right away.
 
-- **General:** your name for comments; light, dark or system appearance; canvas; accent color; what appears at startup (the last opened file, the start page or a blank map); small format bar, animations and tooltips, separately for buttons with a label and for icons, plus the delay in seconds.
+- **General:** your name for comments; light, dark or system appearance; canvas; accent color; what appears at startup (the last opened file, the start page or a blank map); small format bar, animations and tooltips, separately for buttons with a label and for icons, plus the delay in seconds. Under **Notices** you choose whether Mindfrei shows the reason when a function is not available, and how long the notice stays.
 - **Display:** zoom when opening (fit to window or 100 %), side panel and overview map. Under **Recent mind maps** you turn the list on or off, set its length (1 to 50) and clear it.
 - **Edit:** what dragging and double-clicking an empty area do, what dragging a topic and the central topic moves, what copying includes and how topics, text from other programs and images are pasted. Also whether large images are shrunk when inserted (1600 pixels by default), whether clicking the link mark opens the link, and the undo steps (10 to 1000).
 - **Spelling:** checking as you type and the dictionary.
@@ -668,7 +674,7 @@ Topics are addressed by `id`, `path` (`"2/0"` is the first subtopic of the third
 
 `mindfrei-cli mcp plan.mm` starts an MCP server over standard input and output. AI assistants that support the Model Context Protocol can then read and edit maps.
 
-The assistant sees all properties of the topics, the relationships and the design. The ready-made setup to copy is under **File › Settings › Advanced**.
+The assistant sees all properties of the topics, the relationships and the design. If a command is not possible or changes nothing, the assistant is told why. The ready-made setup to copy is under **File › Settings › Advanced**.
 
 The assistant works on the saved file, not in the open window. If it or another program has changed the file while it is open here, Mindfrei asks when saving: **Save under another name** keeps both versions, **Overwrite** replaces the other one. Likewise, the assistant does not simply overwrite your changes.
 
@@ -676,6 +682,7 @@ The assistant works on the saved file, not in the open window. If it or another 
 
 ## Frequently asked questions
 
+- **A button is gray or does nothing.** Click it: a notice names the reason. If none appears, turn notices on under **File › Settings › General**.
 - **A topic cannot be edited or moved.** It is probably locked: click **Home › Lock** again.
 - **Dragging moves the topic instead of re-attaching it.** “Free position” is on. Hold `Alt` when you release, or turn off **Layout › Free position**.
 - **The map has disappeared.** `⌘0` fits it back into the window. If **Focus** is on, another click on it shows everything again.

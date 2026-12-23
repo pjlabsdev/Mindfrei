@@ -35,7 +35,7 @@ pub(super) fn saving(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                     app.beh.save_dir = Some(d);
                 }
             }
-            if ui.add_enabled(app.beh.save_dir.is_some(), egui::Button::new(tr("Zurücksetzen"))).clicked() {
+            if ui.button_if(gate(app.beh.save_dir.is_some(), "Es gilt schon der übliche Ordner"), "Zurücksetzen").clicked() {
                 app.beh.save_dir = None;
             }
         });
