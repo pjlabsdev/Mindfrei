@@ -27,8 +27,7 @@ impl Pen for EguiPen<'_> {
     }
     fn polyline(&mut self, pts: &[Pos2], w: f32, c: Color32, dashed: bool) {
         if dashed {
-            let clip = self.painter.clip_rect().expand(w);
-            self.painter.extend(visible_dashes(pts, egui::Stroke::new(w, c), 6.0 * w.max(1.0), 4.0 * w.max(1.0), clip));
+            dash_line(self.painter, pts, egui::Stroke::new(w, c), 6.0 * w.max(1.0), 4.0 * w.max(1.0));
         } else {
             self.painter.add(egui::Shape::line(pts.to_vec(), egui::Stroke::new(w, c)));
         }
@@ -311,6 +310,11 @@ impl Pen for SvgPen<'_> {
     fn alt_end(&mut self) {
         self.out.push_str("</g>\n");
     }
+}
+
+/// Gestrichelte Linie mit den Strichen, die in den Ausschnitt von `painter` fallen.
+pub fn dash_line(painter: &egui::Painter, pts: &[Pos2], stroke: egui::Stroke, dash: f32, gap: f32) {
+    painter.extend(visible_dashes(pts, stroke, dash, gap, painter.clip_rect().expand(stroke.width)));
 }
 
 /// Gestrichelte Linie wie `Shape::dashed_line`, aber nur mit den Strichen im sichtbaren Bereich:

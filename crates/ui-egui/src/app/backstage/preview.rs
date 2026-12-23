@@ -2,6 +2,8 @@
 //! Papier kommt. Gezeichnet wird im Hintergrund, damit die Auswahl flüssig bleibt.
 
 use super::*;
+#[cfg(not(target_arch = "wasm32"))]
+use crate::app::output::{cuts, Cut};
 use crate::i18n::tr;
 #[cfg(not(target_arch = "wasm32"))]
 use std::sync::mpsc::{channel, Receiver};
@@ -21,8 +23,8 @@ type Shot = (usize, (u32, u32));
 struct Inner {
     /// wovon die Seiten abhängen; ändert es sich, wird neu gezeichnet
     key: Option<(u64, bool)>,
-    /// SVG je Blatt bzw. Bild
-    pages: Vec<String>,
+    /// die Blätter bzw. Bilder
+    pages: Vec<Cut>,
     error: Option<String>,
     at: usize,
     /// Punkte des Bildschirms je Einheit des Blatts; `None` = an das Fenster angepasst
@@ -55,13 +57,6 @@ fn raster(svg: &str, room: (u32, u32)) -> Option<egui::ColorImage> {
     Some(egui::ColorImage::from_rgba_premultiplied([pm.width() as usize, pm.height() as usize], pm.data()))
 }
 
-/// Breite und Höhe aus dem Kopf eines selbst erzeugten SVG.
-#[cfg(not(target_arch = "wasm32"))]
-fn size_of(svg: &str) -> Vec2 {
-    let num = |k: &str| svg.split(k).nth(1).and_then(|t| t.split('"').next()).and_then(|t| t.parse::<f32>().ok()).filter(|v| *v > 0.0);
-    vec2(num("width=\"").unwrap_or(595.0), num("height=\"").unwrap_or(842.0))
-}
-
 /// Kleinster und größter Zoom der Vorschau (1 = Originalgröße)
 #[cfg(not(target_arch = "wasm32"))]
 const ZOOM: std::ops::RangeInclusive<f32> = 0.1..=5.0;
@@ -79,7 +74,7 @@ pub(super) fn preview(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, size: Vec2, page
     let key = sel.as_ref().ok().map(|s| (key_of(app, s), paged));
     if key.is_none() || app.export_preview.inner.key != key {
         let (pages, error) = match sel.and_then(|s| app.drawn(&s, paged)) {
-            Ok(v) => (v.into_iter().flat_map(|(s, sh)| crate::app::output::split(s, sh)).map(|d| d.0).collect(), None),
+            Ok(v) => (v.into_iter().flat_map(cuts).collect(), None),
             Err(e) => (Vec::new(), Some(e)),
         };
         let p = &mut app.export_preview.inner;
@@ -91,7 +86,7 @@ pub(super) fn preview(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, size: Vec2, page
     let room = size - vec2(0.0, 32.0);
     // Originalgröße: Blätter rechnen in 1/72 Zoll, der Bildschirm in 1/96
     let full = if paged { 96.0 / 72.0 } else { 1.0 };
-    let page = p.pages.get(p.at).map_or(vec2(595.0, 842.0), |s| size_of(s));
+    let page = p.pages.get(p.at).and_then(Cut::size).map_or(vec2(595.0, 842.0), Vec2::from);
     let fit = ((room.x - AIR) / page.x).min((room.y - AIR) / page.y).max(0.001);
     let z = p.zoom.unwrap_or(fit);
     if let Some((shot, rx)) = &p.job {
@@ -115,11 +110,11 @@ pub(super) fn preview(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, size: Vec2, page
     let dots = dots * (side / dots.max_elem().max(1.0)).min(1.0);
     let want: Shot = (p.at, (dots.x.max(50.0) as u32, dots.y.max(50.0) as u32));
     // ein Bild nach dem anderen: Beim Zoomen sollen sich keine Aufträge stauen
-    if let (Some(svg), None, true, true) = (p.pages.get(p.at), &p.error, p.job.is_none(), p.shown.as_ref().and_then(|s| s.0) != Some(want)) {
+    if let (Some(cut), None, true, true) = (p.pages.get(p.at), &p.error, p.job.is_none(), p.shown.as_ref().and_then(|s| s.0) != Some(want)) {
         let (tx, rx) = channel();
-        let (svg, ctx) = (svg.clone(), ui.ctx().clone());
+        let (cut, ctx) = (cut.clone(), ui.ctx().clone());
         let _work = std::thread::spawn(move || {
-            let _ = tx.send(raster(&svg, want.1));
+            let _ = tx.send(raster(&cut.svg(), want.1));
             ctx.request_repaint();
         });
         // Bilder und Klicktests sollen nicht vom Tempo des Rechners abhängen
