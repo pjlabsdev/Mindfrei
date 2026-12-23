@@ -14,7 +14,7 @@ impl Mindfrei {
                     self.remember(&path);
                     self.status = format!("Importiert: {} – beim Speichern als .mm", path.display());
                 }
-                Err(e) => self.status = e,
+                Err(e) => self.failed(&e),
             }
             return;
         }
@@ -22,7 +22,7 @@ impl Mindfrei {
             Ok(sess) => self.opened(sess, &path),
             // geschützte Datei: nach dem Kennwort fragen
             Err(e) if e == crate::crypt::NEEDS_PASSWORD => self.password_dlg = Some(protect::PasswordDlg::new(protect::PwKind::Open(path))),
-            Err(e) => self.status = format!("Konnte die Datei nicht öffnen: {e}"),
+            Err(e) => self.failed(&format!("Konnte die Datei nicht öffnen: {e}")),
         }
     }
 
@@ -116,7 +116,7 @@ impl Mindfrei {
         }
     }
 
-    /// Führt einen Engine-Befehl aus und zeigt Fehler in der Statusleiste.
+    /// Führt einen Engine-Befehl aus; geht er nicht, sagt ein Hinweis, warum.
     pub(super) fn exec(&mut self, id: &str, params: serde_json::Value) -> Option<serde_json::Value> {
         // jeder andere Befehl beendet das Zusammenfassen der Reglerschritte
         self.img_live = None;
@@ -128,13 +128,31 @@ impl Mindfrei {
         out
     }
 
+    /// Wie `exec`; bleibt dabei alles, wie es ist, sagt ein Hinweis, warum. `name`: Befehl, der in
+    /// den Hinweis soll.
+    pub(super) fn exec_or(&mut self, name: &str, id: &str, params: serde_json::Value, why: &str) {
+        let before = self.s.revision();
+        if self.exec(id, params).is_some() && self.s.revision() == before {
+            self.no_change(gates::name_of(name), why);
+        }
+    }
+
     fn exec_now(&mut self, id: &str, params: serde_json::Value) -> Option<serde_json::Value> {
         // betroffener Punkt für die Meldung über nachgerückte Aufgaben
         let node = params.get("id").and_then(serde_json::Value::as_u64).map_or(self.s.sel, |i| i as usize);
-        let undo_before = self.s.undo.len();
+        let before = self.s.revision();
         let page_before = (self.s.map.page_index, self.s.map.page_count());
+        let sel = self.s.sel;
+        let own = self.names_selected(&params);
+        let ends = |app: &Self| app.sel_arrow.and_then(|i| app.s.map.arrows.get(i)).map(|a| (a.from, a.to, app.s.map.arrows.len()));
+        let arrow = ends(self);
         match self.s.execute(id, params) {
             Ok(v) => {
+                // ein anderer Punkt ist ausgewählt (etwa ein neuer): alles Übrige ist es nicht mehr
+                if self.s.sel != sel {
+                    self.multi.clear();
+                    self.sel_arrow = None;
+                }
                 if matches!(id, "node.task" | "task.link") {
                     let own = v.get("to").and_then(serde_json::Value::as_u64).unwrap_or(node as u64);
                     let n = v["moved"].as_array().map_or(0, |a| a.iter().filter(|m| m.as_u64() != Some(own)).count());
@@ -143,11 +161,12 @@ impl Mindfrei {
                     }
                 }
                 // Pfeil-Indizes verschieben sich, wenn Punkte oder Pfeile wegfallen
-                if !id.starts_with("arrow.") && !id.starts_with("inspect.") && self.s.undo.len() != undo_before {
+                if !id.starts_with("arrow.") && ends(self) != arrow {
                     self.sel_arrow = None;
                 }
-                // ein Befehl hat die Map geändert: den betroffenen Punkt wieder als ausgewählt zeigen
-                if self.s.undo.len() != undo_before {
+                // der Befehl galt dem ausgewählten Punkt oder hat einen anderen gewählt: zeigen, welcher
+                // es ist. Befehle für die ganze Map lassen eine leere Auswahl leer.
+                if self.s.sel != sel || own && self.s.revision() != before {
                     self.deselected = None;
                 }
                 // Rückgängig über einen Seitenwechsel: Auswahl und Fenster gehören zur alten Seite
@@ -163,10 +182,16 @@ impl Mindfrei {
                 Some(v)
             }
             Err(e) => {
-                self.status = e;
+                self.failed(&e);
                 None
             }
         }
+    }
+
+    /// Meint der Befehl ausdrücklich den ausgewählten Punkt?
+    pub(super) fn names_selected(&self, params: &serde_json::Value) -> bool {
+        let sel = Some(self.s.sel as u64);
+        params["id"].as_u64() == sel || params["ids"].as_array().is_some_and(|a| a.iter().any(|v| v.as_u64() == sel))
     }
 
     pub(super) fn handle_requests(&mut self) {
@@ -182,15 +207,31 @@ impl Mindfrei {
         }
     }
 
+    /// Ist ein Fenster offen, dessen Eingaben erst „OK“ übernimmt?
+    fn window_edits(&self) -> bool {
+        self.formula_edit.is_some() || self.tbl.dlg.is_some() || matches!(&self.sheet_dlg, Some(sheet_ui::SheetDlg::Fields(f)) if f.changed())
+    }
+
+    /// Speichern, Öffnen oder Schließen ging nicht: In einer offenen Rückfrage steht der Grund dort,
+    /// sonst als Hinweis.
+    fn not_saved(&mut self, why: String) {
+        if self.confirm {
+            self.dialog_error = Some(crate::i18n::tr_dyn(&why).to_string());
+            self.status = why;
+        } else {
+            self.failed(&why);
+        }
+    }
+
     /// Offene Eingaben (Punkttext, Schriftkopf, Kopfzeile, Kanban-Karte, Seitenname) gehören zu dem
     /// Dokument, das gleich gespeichert, geschlossen oder ersetzt wird.
     pub(super) fn commit_document_edits(&mut self) -> bool {
-        let fields = matches!(&self.sheet_dlg, Some(sheet_ui::SheetDlg::Fields(f)) if f.changed());
-        if self.formula_edit.is_some() || self.tbl.dlg.is_some() || fields {
-            let msg = crate::i18n::tr("Bitte zuerst die Bearbeitung übernehmen oder abbrechen.").to_string();
-            self.status = msg.clone();
+        if self.window_edits() {
+            const WHY: &str = "Bitte zuerst die Bearbeitung übernehmen oder abbrechen.";
             if self.confirm {
-                self.dialog_error = Some(msg);
+                self.not_saved(WHY.into());
+            } else {
+                self.refuse(None, WHY);
             }
             return false;
         }
@@ -225,7 +266,16 @@ impl Mindfrei {
     /// AutoSpeichern: höchstens alle zehn Minuten eine Fassung im Versionsverlauf, sonst
     /// verdrängen wenige Minuten Arbeit alle älteren Fassungen.
     pub(super) fn save_auto(&mut self) -> bool {
-        self.save_with(false, 600)
+        if self.window_edits() {
+            return false;
+        }
+        let (told, notice) = (self.status.clone(), self.notice.clone());
+        let saved = self.save_with(false, 600);
+        if !saved && self.status == told {
+            // derselbe Fehler wie beim letzten Versuch: nicht alle halbe Minute neu einblenden
+            self.notice = notice;
+        }
+        saved
     }
 
     fn save_with(&mut self, as_new: bool, version_every: u64) -> bool {
@@ -274,7 +324,7 @@ impl Mindfrei {
                         let _ = crate::more::VERSIONS_BASE.set(dir.join("Versionen"));
                         if !crate::more::version_within(&path, version_every) {
                             if let Err(e) = crate::more::backup(&path, 50) {
-                                self.status = format!("{} – {} {e}", self.status, crate::i18n::tr("Sicherung fehlgeschlagen:"));
+                                self.failed(&format!("Die Datei ist gespeichert, im Versionsverlauf fehlt diese Fassung aber: {e}"));
                             }
                         }
                     }
@@ -287,10 +337,7 @@ impl Mindfrei {
                 false
             }
             Err(e) => {
-                self.status = format!("Speichern fehlgeschlagen: {e}");
-                if self.confirm {
-                    self.dialog_error = Some(self.status.clone());
-                }
+                self.not_saved(format!("Speichern fehlgeschlagen: {e}"));
                 false
             }
         }

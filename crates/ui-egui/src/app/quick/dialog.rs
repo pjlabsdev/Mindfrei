@@ -8,6 +8,7 @@ use crate::app::syslook::SysUi as _;
 const LIST_W: f32 = 270.0;
 const LIST_H: f32 = 330.0;
 const ROW: f32 = 24.0;
+const NO_ROW: &str = "Zuerst rechts einen Befehl auswählen";
 
 /// Zustand der Auswahl: Entwurf der Leiste und die markierten Zeilen.
 pub struct Editor {
@@ -101,11 +102,12 @@ impl Editor {
             ui.vertical(|ui| {
                 ui.add_space(h * 0.5);
                 let size = vec2(112.0, 26.0);
-                if ui.add_enabled(self.can_add(), egui::Button::new(tr("Hinzufügen »")).min_size(size)).clicked() {
+                let add = gate(self.left.is_some(), "Zuerst links einen Befehl auswählen").and(self.can_add(), "Der Befehl steht schon in der Symbolleiste");
+                if ui.add_gated(add, "Hinzufügen", egui::Button::new(tr("Hinzufügen »")).min_size(size)).clicked() {
                     self.add();
                 }
                 ui.add_space(4.0);
-                if ui.add_enabled(self.right.is_some(), egui::Button::new(tr("« Entfernen")).min_size(size)).clicked() {
+                if ui.add_gated(gate(self.right.is_some(), NO_ROW), "Entfernen", egui::Button::new(tr("« Entfernen")).min_size(size)).clicked() {
                     self.remove();
                 }
             });
@@ -131,9 +133,9 @@ impl Editor {
             ui.vertical(|ui| {
                 ui.add_space(h * 0.5);
                 let n = self.draft.items.len();
-                for (down, icon, tip) in [(false, Icon::Up, "Nach oben"), (true, Icon::Down, "Nach unten")] {
+                for (down, icon, tip, why) in [(false, Icon::Up, "Nach oben", "Der Befehl steht schon ganz oben"), (true, Icon::Down, "Nach unten", "Der Befehl steht schon ganz unten")] {
                     let ok = self.right.is_some_and(|i| if down { i + 1 < n } else { i > 0 });
-                    if arrow(ui, &k, icon, tip, ok) {
+                    if arrow(ui, &k, icon, tip, gate(self.right.is_some(), NO_ROW).and(ok, why)) {
                         self.shift(down);
                     }
                 }
@@ -155,7 +157,8 @@ impl Editor {
         ui.horizontal_wrapped(|ui| {
             ui.label(tr("Symbolleistenposition:"));
             let name = |below: bool| tr(if below { "Unter dem Menüband" } else { "Über dem Menüband" });
-            ui.add_enabled_ui(shown, |ui| {
+            let on = gate(shown, "Zuerst die Symbolleiste einblenden (Kästchen darüber)");
+            ui.gated(on.clone(), "Symbolleistenposition", |ui| {
                 syslook::combo("quick_place").width(170.0).selected_text(name(self.draft.below)).show_ui(ui, |ui| {
                     for b in [false, true] {
                         ui.selectable_value(&mut self.draft.below, b, name(b));
@@ -163,12 +166,14 @@ impl Editor {
                 });
             });
             ui.add_space(8.0);
-            ui.add_enabled_ui(shown && self.draft.below, |ui| ui.sys_checkbox(&mut self.draft.labels, tr("Befehlsbezeichnungen immer anzeigen")));
+            let below = on.and(self.draft.below, "Beschriftungen gibt es nur unter dem Menüband");
+            ui.gated(below, "Befehlsbezeichnungen immer anzeigen", |ui| ui.sys_checkbox(&mut self.draft.labels, tr("Befehlsbezeichnungen immer anzeigen")));
         });
         ui.add_space(4.0);
         ui.horizontal(|ui| {
             ui.label(tr("Anpassungen:"));
-            if ui.button(tr("Zurücksetzen")).tip(tr("Nur Symbolleiste für den Schnellzugriff zurücksetzen")).clicked() {
+            let own = gate(self.draft != QuickAccess::default(), "Die Symbolleiste ist schon im Auslieferungszustand");
+            if ui.button_if(own, "Zurücksetzen").tip(tr("Nur Symbolleiste für den Schnellzugriff zurücksetzen")).clicked() {
                 self.draft = QuickAccess::default();
                 self.right = None;
                 self.msg.clear();
@@ -218,13 +223,15 @@ impl Editor {
     }
 }
 
-fn arrow(ui: &mut Ui, k: &Tok, icon: Icon, tip: &str, enabled: bool) -> bool {
+fn arrow(ui: &mut Ui, k: &Tok, icon: Icon, tip: &str, gate: Gate) -> bool {
+    let enabled = gate.open();
     let (r, resp) = ui.allocate_exact_size(vec2(28.0, 28.0), if enabled { Sense::click() } else { Sense::hover() });
     ui.painter().rect(r, 4.0, k.card, Stroke::new(1.0, k.input_border), StrokeKind::Inside);
     ribbon::paint_fill(ui, r, 4.0, &resp, k, false, enabled);
     let c = if enabled { k.text } else { k.disabled };
     icons::paint(ui.painter(), r.shrink(6.0), icon, c, c);
-    resp.tip_icon(crate::i18n::tr(tip)).clicked()
+    let tip = crate::i18n::tr(tip);
+    syslook::explain(resp, &gate, syslook::button_name(tip, ""), tip, true).clicked()
 }
 
 /// Umrandete Liste mit Rollbalken; `add(ui, zeile, breite)` zeichnet eine Zeile.

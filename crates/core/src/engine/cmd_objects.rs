@@ -150,7 +150,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             // Wechsel und Kopie gehören in denselben rückgängig machbaren Befehl.
             if copy {
                 if let Some(source) = p.get("source") {
-                    let index = source.as_u64().and_then(|i| usize::try_from(i).ok()).ok_or("index fehlt")?;
+                    let index = source.as_u64().and_then(|i| usize::try_from(i).ok()).ok_or("`source`: Nummer einer Seite ab 0")?;
                     s.map.switch_page(index)?;
                 }
             }

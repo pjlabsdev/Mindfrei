@@ -21,7 +21,8 @@ inspect.style, inspect.templates, inspect.icons. Weitere Bereiche über execute_
 task.*, inspect.tasks), Tabellen (table.*), Bilder (image.*), Seiten (page.*), Folien (slide.*), Papier, Rahmen und Schriftkopf \
 (style.paper, sheet.*, inspect.page), Raster (grid.*), Kommentare, Fundstellen und Wortzahl (inspect.comments, inspect.matches, inspect.words), \
 Rechtschreibung (spell.*), Makros für wiederkehrende Schritte (macro.*). Änderungen \
-landen erst mit save_map in der Datei.";
+landen erst mit save_map in der Datei. Beginnt der zweite Teil einer Antwort mit „Nichts geändert“, lief der Befehl \
+ohne Wirkung; dahinter steht, warum.";
 
 pub struct Server {
     pub session: Session,
@@ -132,11 +133,11 @@ pub fn tool_definitions() -> Vec<Value> {
     v.push(tool("export_map", "Exportieren", "Exportiert als Text, Office-Datei, Bild, SVG oder PDF (Bilder und PDF nur, wenn der Server aus mindfrei-cli läuft).", p, &["format"], true));
     v.push(tool("undo", "Rückgängig", "Macht den letzten Schritt rückgängig.", serde_json::Map::new(), &[], false));
     v.push(tool("redo", "Wiederholen", "Wiederholt einen rückgängig gemachten Schritt.", serde_json::Map::new(), &[], false));
-    v.push(tool("list_commands", "Befehle", "Alle Engine-Befehle mit id, Bezeichnung, Menüplatz, Tastenkürzel, Parametern und ob sie gerade gehen.", serde_json::Map::new(), &[], true));
+    v.push(tool("list_commands", "Befehle", "Alle Engine-Befehle mit id, Bezeichnung, Menüplatz, Tastenkürzel und Parametern. `enabled`: ob ein Befehl für den angegebenen Punkt gerade geht (ohne Angabe: für den zuletzt bearbeiteten), `disabled_reason`: warum nicht.", target_props(), &[], true));
     let mut p = serde_json::Map::new();
     p.insert("command".into(), s("Befehls-id, z. B. node.addChild"));
     p.insert("params".into(), json!({"type": "object", "description": "Parameter des Befehls"}));
-    v.push(tool("execute_command", "Befehl ausführen", "Führt einen beliebigen Engine-Befehl aus.", p, &["command"], false));
+    v.push(tool("execute_command", "Befehl ausführen", "Führt einen beliebigen Engine-Befehl aus. Geht er nicht, nennt der Fehler den Grund.", p, &["command"], false));
     v
 }
 
@@ -195,7 +196,10 @@ impl Server {
                         Some("down") => "node.moveDown",
                         _ => return Err("`direction` (\"up\"/\"down\") oder `parent` fehlt".into()),
                     };
-                    self.exec(cmd, pick(a, &T))
+                    // wie in `read_map`: die Reihenfolge der Gliederung, nicht die der Zeichnung
+                    let mut p = pick(a, &T);
+                    p["list"] = json!(true);
+                    self.exec(cmd, p)
                 }
             }
             "paste_outline" => {
@@ -213,7 +217,7 @@ impl Server {
             }
             "undo" => self.exec("edit.undo", json!({})),
             "redo" => self.exec("edit.redo", json!({})),
-            "list_commands" => self.exec("inspect.commands", json!({})),
+            "list_commands" => self.exec("inspect.commands", pick(a, &T)),
             "execute_command" => {
                 let cmd = a.get("command").and_then(Value::as_str).ok_or("`command` fehlt")?;
                 self.exec(cmd, a.get("params").cloned().unwrap_or(json!({})))
@@ -264,7 +268,12 @@ impl Server {
                     Ok(Err(e)) => (e, true),
                     Err(_) => return err(-32603, "interner Fehler im Befehl".into()),
                 };
-                ok(json!({"content": [{"type": "text", "text": text}], "isError": is_error}))
+                let mut content = vec![json!({"type": "text", "text": text})];
+                // sonst hielte der Assistent einen Befehl ohne Wirkung für gelungen
+                if let Some(why) = self.session.why_unchanged().filter(|_| !is_error) {
+                    content.push(json!({"type": "text", "text": format!("Nichts geändert: {why}")}));
+                }
+                ok(json!({"content": content, "isError": is_error}))
             }
             "resources/list" => ok(json!({"resources": [
                 {"uri": MAP_URI, "name": "map", "title": "Geöffnete Mindmap", "description": "Ganzer Baum als JSON (inspect.map)", "mimeType": "application/json"},
@@ -364,5 +373,32 @@ mod tests {
             n += 1;
         }
         assert!(n > 15);
+    }
+
+    #[test]
+    fn an_answer_says_why_nothing_happened() {
+        let mut srv = Server::new(Session::default());
+        let mut call = |name: &str, args: Value| {
+            let r = srv.handle(json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": name, "arguments": args}})).unwrap()["result"].take();
+            let parts: Vec<String> = r["content"].as_array().unwrap().iter().map(|c| c["text"].as_str().unwrap().to_string()).collect();
+            (r["isError"] == true, parts)
+        };
+        for t in ["A", "B"] {
+            assert_eq!(call("add_node", json!({"text": t})).1.len(), 1);
+        }
+        // Reihenfolge wie in read_map, auch wenn die Äste auf verschiedenen Seiten liegen
+        assert_eq!(call("move_node", json!({"find": "A", "direction": "down"})).1.len(), 1);
+        let (error, parts) = call("move_node", json!({"find": "A", "direction": "down"}));
+        assert!(!error);
+        assert_eq!(parts[1], "Nichts geändert: der Punkt steht schon an letzter Stelle");
+        let (_, parts) = call("execute_command", json!({"command": "node.shape", "params": {"find": "A", "form": "oval"}}));
+        assert!(parts[1].contains("Parameter: {"), "{parts:?}");
+        // ein Fehler nennt seinen Grund selbst, Lesen ändert nie etwas
+        let (error, parts) = call("delete_node", json!({"path": ""}));
+        assert!(error && parts.len() == 1);
+        assert_eq!(call("read_map", json!({})).1.len(), 1);
+        let list: Value = serde_json::from_str(&call("list_commands", json!({"path": ""})).1[0]).unwrap();
+        let delete = list.as_array().unwrap().iter().find(|c| c["id"] == "node.delete").unwrap();
+        assert!(delete["enabled"] == false && delete["disabled_reason"].is_string(), "{delete}");
     }
 }

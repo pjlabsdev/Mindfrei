@@ -195,7 +195,10 @@ pub fn status_bar(app: &mut Mindfrei, root: &mut Ui) {
                     let d = app.s.map.depth(id);
                     let n = &app.s.map.nodes[id];
                     use crate::i18n::trf;
-                    let mut parts = vec![trf("Ebene: {}", &[&d]), trf("Unterpunkte: {}", &[&n.children.len()]), trf("Punkte: {}", &[&app.s.map.count()])];
+                    let mut parts = vec![trf("Punkte: {}", &[&app.s.map.count()])];
+                    if !app.no_topic() {
+                        parts.splice(0..0, [trf("Ebene: {}", &[&d]), trf("Unterpunkte: {}", &[&n.children.len()])]);
+                    }
                     if !app.review.found.is_empty() {
                         parts.insert(0, trf("Treffer: {}", &[&app.review.found.len()]));
                     }
@@ -231,7 +234,7 @@ fn status_button(ui: &mut Ui, k: &Tok, icon: Icon, label: Option<&str>, on: bool
 /// Ohne Zoom in der gezeigten Ansicht grau, wie in Word.
 fn zoom_tools(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let now = app.view_zoom();
-    ui.add_enabled_ui(now.is_some(), |ui| {
+    ui.gated(app.gate("view.zoomIn"), "Zoom", |ui| {
         let zoom = (now.unwrap_or(1.0) * 100.0).round();
         let zl = ui.add(egui::Label::new(RichText::new(format!("{zoom:.0}%")).size(12.5).color(k.dim)).sense(Sense::click()));
         if zl.tip(crate::i18n::tr("Zoom: feste Stufen, ganze Map, Auswahl oder eigener Wert")).clicked() {

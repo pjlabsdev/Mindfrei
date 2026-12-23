@@ -18,16 +18,15 @@ pub(super) fn tab_review(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         });
     });
     group(ui, k, "Kommentare", |ui| {
-        let any = !app.s.map.all_comments().is_empty();
-        if big(ui, k, Icon::Comment, "Neuer\nKommentar", "Kommentar mit Name und Datum an den ausgewählten Punkt hängen", false, true).clicked() {
+        if big(ui, k, Icon::Comment, "Neuer\nKommentar", "Kommentar mit Name und Datum an den ausgewählten Punkt hängen", false, app.gate("node.commentEdit")).clicked() {
             app.run("node.commentEdit");
         }
         column(ui, |ui| {
             comment_delete_button(app, ui, k);
-            if small(ui, k, Icon::CommentPrev, "Vorheriger", "Zum vorigen Kommentar", false, any).clicked() {
+            if small(ui, k, Icon::CommentPrev, "Vorheriger", "Zum vorigen Kommentar", false, app.gate("comment.prev")).clicked() {
                 app.run("comment.prev");
             }
-            if small(ui, k, Icon::CommentNext, "Nächster", "Zum nächsten Kommentar", false, any).clicked() {
+            if small(ui, k, Icon::CommentNext, "Nächster", "Zum nächsten Kommentar", false, app.gate("comment.next")).clicked() {
                 app.run("comment.next");
             }
         });
@@ -38,10 +37,10 @@ pub(super) fn tab_review(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     });
     #[cfg(not(target_arch = "wasm32"))]
     group(ui, k, "Versionen", |ui| {
-        if big(ui, k, Icon::Compare, "Versionen", "Frühere Stände der Datei ansehen und wiederherstellen", false, true).clicked() {
+        if big(ui, k, Icon::Compare, "Versionen", "Frühere Stände der Datei ansehen und wiederherstellen", false, app.gate("file.versions")).clicked() {
             app.run("file.versions");
         }
-        if big(ui, k, Icon::Save, "Version\nsichern", "Jetzigen Stand der Datei als Version behalten", false, true).clicked() {
+        if big(ui, k, Icon::Save, "Version\nsichern", "Jetzigen Stand der Datei als Version behalten", false, app.gate("file.backup")).clicked() {
             app.run("file.backup");
         }
     });

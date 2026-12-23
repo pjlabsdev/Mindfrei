@@ -307,7 +307,7 @@ fn relation_commands_change_the_picked_line() {
     let mut p = Probe::new();
     let root = p.app.s.map.root;
     p.app.run("arrow.width.3.0");
-    assert_eq!(p.app.status, "Zuerst eine Beziehung auswählen");
+    assert_eq!(p.app.status, "Stärke der Beziehung: 3.0: Zuerst eine Beziehung auswählen");
     assert!(!p.app.command_enabled("arrow.delete") && !p.app.command_enabled("menu.relationColor") && p.app.command_enabled("arrow.start"));
     relation(&mut p);
     let look = |p: &Probe| mindfrei_core::look::ArrowLook::of(&p.app.s.map.arrows[0]);

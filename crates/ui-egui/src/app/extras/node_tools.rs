@@ -30,29 +30,29 @@ impl Mindfrei {
                     ui.horizontal(|ui| {
                         ui.spacing_mut().item_spacing.x = 2.0;
                         use super::super::icons::Icon;
-                        let b = |ui: &mut Ui, icon: Icon, tip: &str, on: bool, enabled: bool| super::super::ribbon::small(ui, &k, icon, "", tip, on, enabled);
-                        if b(ui, Icon::Child, "Unterpunkt (Tab)", false, true).clicked() {
+                        let b = |ui: &mut Ui, icon: Icon, tip: &str, on: bool| super::super::ribbon::small(ui, &k, icon, "", tip, on, true);
+                        if b(ui, Icon::Child, "Unterpunkt (Tab)", false).clicked() {
                             run = Some("node.child");
                         }
-                        if b(ui, Icon::Sibling, "Nachbarpunkt (Enter)", false, depth >= 1).clicked() {
+                        if super::super::ribbon::small(ui, &k, Icon::Sibling, "", "Nachbarpunkt (Enter)", false, self.gate("node.sibling")).clicked() {
                             run = Some("node.sibling");
                         }
                         ui.separator();
-                        if b(ui, Icon::Bold, "Fett", self.s.map.is_bold(id, depth), true).clicked() {
+                        if b(ui, Icon::Bold, "Fett", self.is_on("node.bold")).clicked() {
                             run = Some("node.bold");
                         }
-                        if b(ui, Icon::Italic, "Kursiv", n.italic, true).clicked() {
+                        if b(ui, Icon::Italic, "Kursiv", self.is_on("node.italic")).clicked() {
                             run = Some("node.italic");
                         }
-                        if b(ui, Icon::Underline, "Unterstrichen", n.underline, true).clicked() {
+                        if b(ui, Icon::Underline, "Unterstrichen", self.is_on("node.underline")).clicked() {
                             run = Some("node.underline");
                         }
                         let pt = crate::model::base_font_size(depth) * n.font_scale.unwrap_or(1.0);
                         size = super::super::syslook::size_box(ui, id, pt, super::super::syslook::Take::Leave);
-                        if b(ui, Icon::FontBigger, "Schrift größer", false, true).clicked() {
+                        if b(ui, Icon::FontBigger, "Schrift größer", false).clicked() {
                             run = Some("font.bigger");
                         }
-                        if b(ui, Icon::FontSmaller, "Schrift kleiner", false, true).clicked() {
+                        if b(ui, Icon::FontSmaller, "Schrift kleiner", false).clicked() {
                             run = Some("font.smaller");
                         }
                         ui.separator();
@@ -65,10 +65,10 @@ impl Mindfrei {
                         let quick: Vec<&str> = super::super::ribbon::MARKERS.iter().filter_map(|m| m.1).collect();
                         self.color_wheel_window(ui, colors_ui::ColorTarget::Sel("format.marker", "color"), n.background.as_deref(), &quick);
                         ui.separator();
-                        if b(ui, Icon::Note, "Notiz", !n.note.is_empty(), true).clicked() {
+                        if b(ui, Icon::Note, "Notiz", !n.note.is_empty()).clicked() {
                             run = Some("node.note");
                         }
-                        if b(ui, Icon::Link, "Link", n.link.is_some(), true).clicked() {
+                        if b(ui, Icon::Link, "Link", n.link.is_some()).clicked() {
                             run = Some("node.link");
                         }
                     });

@@ -83,10 +83,10 @@ impl Mindfrei {
     /// Ergebnisse aus dem Hintergrund übernehmen (jedes Bild, auch wenn die Druckseite zu ist).
     pub(super) fn print_tick(&mut self) {
         if let Some(r) = PrintUi::poll(&mut self.printing.sending) {
-            self.status = match r {
-                Ok(name) => format!("An „{name}“ gesendet"),
-                Err(e) => format!("Drucken fehlgeschlagen: {}", tr_dyn(&e)),
-            };
+            match r {
+                Ok(name) => self.status = format!("An „{name}“ gesendet"),
+                Err(e) => self.failed(&format!("Drucken fehlgeschlagen: {}", tr_dyn(&e))),
+            }
         }
         if let Some(r) = PrintUi::poll(&mut self.printing.search) {
             (self.printing.list, self.printing.error) = match r {
@@ -134,18 +134,14 @@ impl Mindfrei {
     /// Die Auswahl an den gewählten Drucker senden.
     fn print_now(&mut self, copies: u16) {
         let Some(to) = self.printing.current().cloned() else {
-            self.status = "Kein Drucker gefunden".into();
-            return;
+            return self.refuse(Some("Drucken"), "Kein Drucker gefunden");
         };
         if self.printing.sending.is_some() {
-            return;
+            return self.refuse(Some("Drucken"), "Der letzte Druckauftrag wird noch gesendet");
         }
         let pdf = match self.print_pdf() {
             Ok(p) => p,
-            Err(e) => {
-                self.status = format!("Drucken fehlgeschlagen: {}", tr_dyn(&e));
-                return;
-            }
+            Err(e) => return self.failed(&format!("Drucken fehlgeschlagen: {}", tr_dyn(&e))),
         };
         let job = Job {
             printer: to.name,
@@ -173,7 +169,8 @@ impl Mindfrei {
         let to = self.printing.current().filter(|_| pdf.is_none()).cloned();
         let mut sent = false;
         ui.horizontal(|ui| {
-            ui.add_enabled_ui((to.is_some() || pdf.is_some()) && !busy, |ui| {
+            let ready = gate(!busy, "Der vorige Druckauftrag wird noch gesendet").and(to.is_some() || pdf.is_some(), "Die Drucker werden noch gesucht");
+            ui.gated(ready, "Drucken", |ui| {
                 if backstage::square_button(ui, k, Icon::Print, "Drucken", false).clicked() {
                     match pdf {
                         Some(PdfTo::Save) => self.export("pdf"),
@@ -191,7 +188,7 @@ impl Mindfrei {
                 }
             });
             ui.add_space(12.0);
-            ui.add_enabled_ui(to.is_some(), |ui| {
+            ui.gated(gate(to.is_some(), "Kopien gibt es nur auf einem Drucker, nicht als PDF"), "Kopien", |ui| {
                 ui.label(tr("Kopien"));
                 syslook::spin(ui, &mut self.printing.copies, 1..=MAX_COPIES, 1.0, 64.0, |d| d);
             });
@@ -240,7 +237,7 @@ impl Mindfrei {
         let Some(to) = to else { return sent };
         if ui.link(tr("Druckereigenschaften")).tip(tr("Einstellungen des Druckers im System öffnen")).clicked() && !cfg!(test) {
             if let Err(e) = printer::properties(&to.name) {
-                self.status = e;
+                self.failed(&e);
             }
         }
         ui.add_space(14.0);
@@ -262,7 +259,7 @@ impl Mindfrei {
             ui.end_row();
             ui.label(tr("Reihenfolge"));
             let order = |c: bool| tr(if c { "Sortiert (1,2,3  1,2,3)" } else { "Getrennt (1,1  2,2  3,3)" });
-            ui.add_enabled_ui(p.copies > 1, |ui| {
+            ui.gated(gate(p.copies > 1, "Die Reihenfolge zählt erst ab zwei Kopien"), "Reihenfolge", |ui| {
                 syslook::combo("pj_printer_collate").width(230.0).selected_text(order(p.collate)).show_ui(ui, |ui| {
                     for c in [true, false] {
                         ui.selectable_value(&mut p.collate, c, order(c));
@@ -329,7 +326,8 @@ mod tests {
     fn without_a_printer_nothing_is_sent() {
         let mut a = headless::app(Map::new("Plan"));
         a.run("file.quickPrint");
-        assert!(a.printing.sending.is_none() && a.status == "Kein Drucker gefunden");
+        assert!(a.printing.sending.is_none() && a.status == "Drucken: Kein Drucker gefunden", "{}", a.status);
+        assert!(a.notice.is_some());
     }
 
     /// Die Suche endet, während die Druckseite offen ist: Der Drucker steht im nächsten Bild da.
@@ -376,7 +374,7 @@ mod tests {
         assert!(a.printing.queued && a.printing.sending.is_none());
         a.printing.search = Some(Arc::new(Mutex::new(Some(Err("Das Drucksystem antwortet nicht.".into())))));
         a.print_tick();
-        assert!(!a.printing.queued && a.printing.search.is_none() && a.status == "Kein Drucker gefunden", "{}", a.status);
+        assert!(!a.printing.queued && a.printing.search.is_none() && a.status == "Drucken: Kein Drucker gefunden", "{}", a.status);
         assert_eq!(a.printing.error.as_deref(), Some("Das Drucksystem antwortet nicht."));
     }
 }

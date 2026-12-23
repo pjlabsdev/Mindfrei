@@ -46,7 +46,7 @@ pub(super) fn title_right(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, rect: Rect, 
     let right = ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
         ui.add_space(ins.right);
         if round_button(ui, k, Icon::Search, "Befehle suchen (Alt+Q)").clicked() {
-            app.palette = Some(String::new());
+            app.run("help.palette");
         }
         let share = share_button(ui, k, Icon::Share, if density == Density::Full { crate::i18n::tr("Freigeben") } else { "" }, crate::i18n::tr("Freigeben: exportieren oder eine Kopie speichern"));
         crate::app::syslook::popup(&share).show(|ui| {

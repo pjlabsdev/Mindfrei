@@ -7,6 +7,7 @@ use egui::CornerRadius;
 
 mod controls;
 mod dropdown;
+mod gate;
 mod menus;
 mod pane;
 mod size_box;
@@ -15,6 +16,7 @@ mod spinner;
 mod tips;
 pub use controls::*;
 pub use dropdown::*;
+pub use gate::*;
 pub use menus::*;
 pub use pane::*;
 pub use size_box::*;

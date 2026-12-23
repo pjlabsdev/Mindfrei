@@ -182,7 +182,7 @@ pub fn specs() -> Vec<CommandSpec> {
                 let v = p.get("value").and_then(Json::as_f64).map(|w| (w as f32).clamp(0.8, 3.0)).filter(|w| (w - 1.0).abs() > 0.001);
                 for id in ids_param(s, p)? {
                     if s.map.nodes[id].locked() {
-                        return Err("node.lineSpacing: der Punkt ist gesperrt".into());
+                        return Err(crate::engine::LOCKED.into());
                     }
                     s.map.nodes[id].set_prop(P_LINE_SPACING, v.map(|w| format!("{w}")).as_deref());
                 }
@@ -194,7 +194,7 @@ pub fn specs() -> Vec<CommandSpec> {
             label: "Beziehung gestalten",
             menu: &["Format", "Beziehung"],
             shortcut: None,
-            params: "{index?: number, indices?: [number] (sonst alle), shape?: curve|straight|elbow, dash?: solid|dash|dot, start?: bool (Pfeil am Anfang), end?: bool (Pfeil am Ende), width?: 0.5–8, labelAt?: 0–1 (Lage der Beschriftung entlang der Linie), mid?: number (Versatz des Mittelstücks einer gewinkelten Linie), back?: bool (hinter Themen und Text statt davor), reset?: bool (Aussehen wie im Design; die Ebene bleibt)}",
+            params: "{index?: number, indices?: [number] (sonst alle), shape?: curve|straight|elbow, dash?: solid|dash|dot, start?: bool (Pfeil am Anfang), end?: bool (Pfeil am Ende), width?: 0.5–8, labelAt?: 0–1 (Lage der Beschriftung entlang der Linie), mid?: number (Versatz des Mittelstücks einer gewinkelten Linie), back?: bool (hinter Themen und Text statt davor), reset?: bool (Aussehen und Farbe wie im Design; Ebene und Verlauf bleiben)}",
             enabled: always,
             undoable: true,
             run: |s, p| {
@@ -219,6 +219,7 @@ pub fn specs() -> Vec<CommandSpec> {
                     let a = &mut s.map.arrows[i];
                     if p.get("reset").and_then(Json::as_bool) == Some(true) {
                         a.look = ArrowLook::of(a).back.then(|| ArrowLook { back: true, ..Default::default() }.encode());
+                        a.color = None;
                         continue;
                     }
                     let mut l = ArrowLook::of(a);
@@ -314,8 +315,10 @@ mod tests {
         let file = crate::mm::parse(&crate::mm::write(&s.map)).unwrap();
         assert!(ArrowLook::of(&file.arrows[0]).back);
         assert_eq!(s.execute("inspect.arrows", json!({})).unwrap()[0]["back"], true);
+        s.execute("arrow.set", json!({"index": 0, "color": "#aa3344"})).unwrap();
         s.execute("arrow.style", json!({"index": 0, "reset": true})).unwrap();
         assert_eq!(ArrowLook::of(&s.map.arrows[0]), ArrowLook { back: true, ..Default::default() });
+        assert_eq!(s.map.arrows[0].color, None, "wie im Design, auch die Farbe");
         s.execute("arrow.style", json!({"index": 0, "back": false})).unwrap();
         assert_eq!(ArrowLook::of(&s.map.arrows[0]), ArrowLook::default());
     }

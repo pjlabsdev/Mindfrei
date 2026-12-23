@@ -886,7 +886,6 @@ Idee festhalten	Registrar ideia
 Brainstorming	Brainstorming
 text fehlt	text ausente
 Karte verschieben	Mover cartão
-nur Karten (Unterpunkte der Spalten) lassen sich verschieben	somente cartões (subtópicos das colunas) podem ser movidos
 dorthin kann die Karte nicht	o cartão não pode ir para lá
 `size` muss eine Zahl sein	`size` deve ser um número
 Schriftgröße von 1 bis 400	tamanho da fonte de 1 a 400
@@ -929,7 +928,7 @@ unerwartetes Ende	fim inesperado
 „{“ ohne „}“	“{” sem “}”
 Formel zu lang (höchstens 2000 Zeichen)	fórmula longa demais (no máximo 2000 caracteres)
 Formel: {}	Fórmula: {}
-Dateityp „.{}“ wird nicht unterstützt (mm, emmx, xmind, mmap, itmz, smmx, mindnode, mup, opml, md, txt)	o tipo de arquivo “.{}” não é suportado (mm, emmx, xmind, mmap, itmz, smmx, mindnode, mup, opml, md, txt)
+Dateityp „.{}“ wird nicht unterstützt (mm, emmx, xmind, mmap, itmz, smmx, mindnode, mup, km, json, opml, md, txt, html, docx, pdf)	o tipo de arquivo “.{}” não é suportado (mm, emmx, xmind, mmap, itmz, smmx, mindnode, mup, km, json, opml, md, txt, html, docx, pdf)
 Die Gliederung ist zu tief verschachtelt – Mindfrei verarbeitet höchstens {} Ebenen.	O esquema está aninhado demais – o Mindfrei suporta no máximo {} níveis.
 keine Gliederung gefunden	nenhum esquema encontrado
 kein gültiges Archiv: {}	arquivo compactado inválido: {}
@@ -2446,7 +2445,7 @@ ISO 7200	ISO 7200
 Vorlage „{}“ endgültig löschen?	Excluir definitivamente o modelo “{}”?
 Diese Dateien gibt es schon. Ersetzen?	Estes arquivos já existem. Substituí-los?
 Sicherung fehlgeschlagen:	Falha no backup:
-Das Thema ist gesperrt (Start › Sperren hebt es auf)	O tópico está bloqueado (Início › Bloquear o desbloqueia)
+Das Thema ist gesperrt (Start › Sperren hebt es auf)	O tópico está bloqueado (Página Inicial › Bloquear o desbloqueia)
 {} ersetzt, {} gesperrte Themen ausgelassen	{} substituídos, {} tópicos bloqueados ignorados
 Alle Felder …	Todos os campos …
 Alle Felder als Tabelle bearbeiten: Bezeichnung, Inhalt, Breite, Größe, Reihenfolge	Editar todos os campos como tabela: rótulo, conteúdo, largura, tamanho, ordem
@@ -2987,7 +2986,6 @@ Zellen einfügen und füllen	Colar células
 Zellen formatieren	Formatar células
 Zellen in mehrere teilen	Dividir células em várias
 Zellinhalte löschen	Limpar conteúdo das células
-der Punkt ist gesperrt	o tópico está bloqueado
 der Punkt hat keine Tabelle	o tópico não tem tabela
 der Punkt hat schon eine Tabelle	o tópico já tem uma tabela
 höchstens {} Zeilen	no máximo {} linhas
@@ -3883,3 +3881,344 @@ Stärke der Beziehung	Espessura da relação
 Strichart der Beziehung	Tipo de traço da relação
 Pfeilspitze am Anfang	Ponta de seta no início
 Pfeilspitze am Ende	Ponta de seta no fim
+# Hinweise, warum eine Funktion gerade nicht geht
+Alle Äste sind schon ausgeklappt	Todos os ramos já estão expandidos
+Alle Äste sind schon eingeklappt	Todos os ramos já estão recolhidos
+Am Bild ist nichts geändert	Nada foi alterado na imagem
+Ausgewählt ist eine Beziehung. Zuerst einen Punkt anklicken.	Uma relação está selecionada. Clique primeiro em um tópico.
+Bei {} von {} Punkten ging es nicht: {}	Não foi possível em {} de {} tópicos: {}
+Beim eigenen Format bestimmen Breite und Höhe die Ausrichtung	No tamanho personalizado, a largura e a altura determinam a orientação
+Beschriftungen gibt es nur unter dem Menüband	Os rótulos só estão disponíveis abaixo da faixa de opções
+Cliparts sind Zeichnungen: Das geht nur mit Bildern	Cliparts são desenhos: isso só funciona com imagens
+Dafür fehlt gerade die Voraussetzung	Falta algo necessário para isso no momento
+Dafür mehrere Zellen markieren	Selecione várias células para isso
+Dafür mindestens zwei freie Themen auswählen	Selecione pelo menos dois tópicos flutuantes para isso
+Dafür zuerst eine Papiergröße wählen (Papierformat › Papier)	Escolha primeiro um tamanho de papel (Tamanho do papel › Papel)
+Dafür zuerst eine Zelle der Tabelle anklicken	Clique primeiro em uma célula da tabela
+Dafür zuerst mehrere Zellen markieren (mit der Maus ziehen)	Selecione primeiro várias células (arraste com o mouse)
+Darüber liegt kein weiterer Ordner	Não há nenhuma pasta acima desta
+Darüber steht kein Nachbarpunkt, unter den der Punkt rücken könnte	Não há nenhum tópico irmão acima sob o qual este tópico possa ficar
+Das Bild fehlt oder lässt sich nicht laden	A imagem está ausente ou não pode ser carregada
+Das Bild hat keine Korrekturen	A imagem não tem correções
+Das Bild hat schon seine Standardgröße	A imagem já está no tamanho padrão
+Das Bild ist nur verknüpft. „Einbetten“ übernimmt es in die Map, dann geht es.	A imagem está apenas vinculada. “Incorporar” a guarda no mapa e então funciona.
+Das Bild ist schon eingebettet	A imagem já está incorporada
+Das Feld steht schon an erster Stelle	O campo já está na primeira posição
+Das Feld steht schon an letzter Stelle	O campo já está na última posição
+Das geht nur in der Ansicht Mindmap	Isso só funciona na exibição Mapa mental
+Das geht nur mit einem einzelnen Punkt, gerade sind mehrere ausgewählt	Isso só funciona com um único tópico e agora há vários selecionados
+Das geht nur, wenn die Äste auf beiden Seiten der Mitte liegen	Isso só funciona quando os ramos estão nos dois lados do centro
+Das gilt für den ganzen Punkt, nicht für einzelne Zellen. Esc wählt den Punkt aus.	Isso vale para o tópico inteiro, não para células isoladas. Esc seleciona o tópico.
+Das ist die erste Seite	Esta é a primeira página
+Das ist die letzte Seite	Esta é a última página
+Das ist schon die Startseite	Esta já é a página inicial
+Das zentrale Thema bestimmt das Raster, ausrichten lassen sich nur die übrigen Punkte	O tópico central determina a grade, só os outros tópicos podem ser alinhados
+Das zentrale Thema hat keine Astlinie	O tópico central não tem linha do ramo
+Das zentrale Thema hat keine Nachbarpunkte. „Unterpunkt“ legt einen neuen Hauptast an.	O tópico central não tem tópicos irmãos. “Subtópico” cria um novo tópico principal.
+Das zentrale Thema kann kein Hauptast werden	O tópico central não pode se tornar um tópico principal
+Das zentrale Thema kann kein Meilenstein sein	O tópico central não pode ser um marco
+Das zentrale Thema lässt sich nicht ausschneiden	O tópico central não pode ser recortado
+Das zentrale Thema lässt sich nicht duplizieren	O tópico central não pode ser duplicado
+Das zentrale Thema lässt sich nicht einklappen	O tópico central não pode ser recolhido
+Das zentrale Thema lässt sich nicht löschen	O tópico central não pode ser excluído
+Das zentrale Thema lässt sich nicht lösen	O tópico central não pode ser separado
+Das zentrale Thema lässt sich nicht teilen	O tópico central não pode ser dividido
+Das zentrale Thema steht immer in der Mitte und hat keine Reihenfolge	O tópico central fica sempre no meio e não tem ordem
+Das zentrale Thema steht schon ganz oben	O tópico central já está no topo
+Das zentrale Thema zeigt schon die ganze Map	O tópico central já mostra o mapa inteiro
+Das zentrale Thema zeigt schon die ganze Map. Für den Fokus einen anderen Punkt auswählen.	O tópico central já mostra o mapa inteiro. Selecione outro tópico para o foco.
+Davor war keine andere Seite offen	Nenhuma outra página estava aberta antes desta
+Der Befehl steht schon in der Symbolleiste	O comando já está na barra
+Der Befehl steht schon ganz oben	O comando já está no topo
+Der Befehl steht schon ganz unten	O comando já está no final
+Der Heftrand gehört zum Rahmen. Zuerst einen Rahmen wählen.	A margem de arquivamento faz parte da moldura. Escolha primeiro uma moldura.
+Der Punkt hat keine Symbole	O tópico não tem ícones
+Der Punkt hat keine Unterpunkte	O tópico não tem subtópicos
+Der Punkt hat keine Unterpunkte, die sich sortieren lassen	O tópico não tem subtópicos que possam ser classificados
+Der Punkt hat keine Unterpunkte, die sich zusammenfassen lassen	O tópico não tem subtópicos que possam ser resumidos
+Der Punkt hat keine Verknüpfung zu einem Vorgänger	O tópico não tem vínculo com uma antecessora
+Der Punkt hat keinen Kommentar	O tópico não tem nenhum comentário
+Der Punkt hat keinen Text	O tópico não tem texto
+Der Punkt hat noch keine Formel	O tópico ainda não tem fórmula
+Der Punkt hat schon eine Tabelle	O tópico já tem uma tabela
+Der Punkt hängt schon direkt am zentralen Thema	O tópico já está ligado diretamente ao tópico central
+Der Punkt ist kein freies Thema	O tópico não é um tópico flutuante
+Der Punkt ist schon ein Hauptast	O tópico já é um tópico principal
+Der Punkt ist schon ein freies Thema	O tópico já é um tópico flutuante
+Der Punkt liegt schon an seiner üblichen Stelle	O tópico já está no lugar habitual
+Der Punkt steht schon an erster Stelle	O tópico já está na primeira posição
+Der Punkt steht schon an letzter Stelle	O tópico já está na última posição
+Der Schriftkopf hat noch keine Felder	O carimbo ainda não tem campos
+Der Schriftkopf hat schon so viele Felder, wie er haben kann	O carimbo já tem o número máximo de campos
+Der Text hat keine eigene Formatierung	O texto não tem formatação própria
+Der Text hat nur eine Zeile. Zum Teilen mehrere Zeilen schreiben (Umschalt+Enter).	O texto tem só uma linha. Para dividir, escreva várias linhas (Shift+Enter).
+Der gesuchte Text kommt in der Map nicht vor	O texto procurado não aparece no mapa
+der gesuchte Text kommt in der Map nicht vor	o texto procurado não aparece no mapa
+der gesuchte Text steht nicht im ausgewählten Punkt	o texto procurado não está no tópico selecionado
+Der heutige Tag passt nicht zum anderen Datum	A data de hoje não combina com a outra data
+Der letzte Druckauftrag wird noch gesendet	O último trabalho de impressão ainda está sendo enviado
+Der vorige Druckauftrag wird noch gesendet	O trabalho de impressão anterior ainda está sendo enviado
+Die Datei hat kein Kennwort	O arquivo não tem senha
+Die Datei hat nur diese eine Seite	O arquivo só tem esta página
+Die Datei ist gespeichert, im Versionsverlauf fehlt diese Fassung aber: {}	O arquivo está salvo, mas esta versão falta no histórico de versões: {}
+Die Datei liegt nicht mehr an dieser Stelle	O arquivo não está mais neste local
+Die Drucker werden noch gesucht	As impressoras ainda estão sendo procuradas
+Die Feldeinteilung gibt es nur beim Normrahmen (ISO 5457)	A malha só existe com a moldura normalizada (ISO 5457)
+Die Felder sind schon automatisch angeordnet	Os campos já estão organizados automaticamente
+Die Folie steht schon an erster Stelle	O slide já está na primeira posição
+Die Folie steht schon an letzter Stelle	O slide já está na última posição
+Die Formel hat einen Fehler, die Vorschau zeigt ihn	A fórmula tem um erro, a pré-visualização o mostra
+Die Hauptäste sind schon gleichmäßig verteilt	Os tópicos principais já estão distribuídos por igual
+Die Linie ist nicht von Hand gebogen	A linha não foi curvada à mão
+Die Linie liegt schon im Hintergrund	A linha já está atrás
+Die Linie liegt schon im Vordergrund	A linha já está na frente
+Die Liste ist ausgeschaltet (Datei › Einstellungen › Anzeige)	A lista está desativada (Arquivo › Configurações › Exibição)
+Die Liste ist schon leer	A lista já está vazia
+Die Map hat kein Hintergrundbild	O mapa não tem imagem de fundo
+Die Map hat kein Wasserzeichen	O mapa não tem marca d’água
+Die Map hat keine verknüpften Bilder, alle sind schon eingebettet	O mapa não tem imagens vinculadas, todas já estão incorporadas
+Die Map hat keine Äste zum Einklappen	O mapa não tem ramos para recolher
+Die Map zeigt schon genau diese Ebenen	O mapa já mostra exatamente estes níveis
+Die Reihenfolge zählt erst ab zwei Kopien	A ordem só importa a partir de duas cópias
+Die Schrift hat schon die größte Stufe	A letra já está no maior tamanho
+Die Schrift hat schon die kleinste Stufe	A letra já está no menor tamanho
+Die Seite steht schon ganz links	A página já está totalmente à esquerda
+Die Seite steht schon ganz rechts	A página já está totalmente à direita
+Die Tabelle hat nur eine Spalte	A tabela só tem uma coluna
+Die Tabelle hat nur eine Zeile	A tabela só tem uma linha
+Die Unterpunkte stehen schon in alphabetischer Reihenfolge	Os subtópicos já estão em ordem alfabética
+Die Zelle hat noch keine Formel	A célula ainda não tem fórmula
+Die ausgewählten Punkte stehen schon ganz oben	Os tópicos selecionados já estão no topo
+Die ausgewählten Punkte stehen schon ganz unten	Os tópicos selecionados já estão no final
+Die ausgewählten Äste stehen alle auf der gezeigten Seite. Für andere Seiten „Alles“ wählen.	Os ramos selecionados estão todos na página mostrada. Escolha “Tudo” para outras páginas.
+Diese Ansicht hat keinen Zoom. Er wirkt in den Ansichten Mindmap und Gantt.	Esta exibição não tem zoom. Ele funciona nas exibições Mapa mental e Gantt.
+Diese Farbe ist unter dem Namen schon gespeichert	Esta cor já está salva com este nome
+Dieses Dateiformat enthält immer alle Punkte	Este formato de arquivo sempre contém todos os tópicos
+Ein Feld muss bleiben. „Anzeigen“ blendet den ganzen Schriftkopf aus.	Um campo precisa ficar. “Mostrar” oculta o carimbo inteiro.
+Ein Punkt kann nicht auf sich selbst zeigen. Einen anderen Punkt anklicken.	Um tópico não pode apontar para si mesmo. Clique em outro tópico.
+Eingepasst folgt das Blatt immer der Map. Zuerst einen festen Maßstab wählen.	Ajustada, a folha sempre acompanha o mapa. Escolha primeiro uma escala fixa.
+Es gibt keine Fußzeile	Não há rodapé
+Es gibt keine Kopfzeile	Não há cabeçalho
+Es gibt keine Seitenzahlen	Não há números de página
+Es gibt keine eigenen Folien. Die Präsentation folgt gerade der Map.	Não há slides próprios. A apresentação segue o mapa no momento.
+Es gibt nichts rückgängig zu machen	Não há nada para desfazer
+Es gibt nichts zu wiederholen	Não há nada para refazer
+Es gilt schon der übliche Ordner	A pasta habitual já está em uso
+Es ist kein Plan festgehalten	Nenhum plano foi guardado
+Es ist nichts ausgewählt. Zuerst einen Punkt anklicken.	Nada está selecionado. Clique primeiro em um tópico.
+Es ist noch kein Datum eingetragen	Nenhuma data foi informada ainda
+Es ist noch kein Schritt aufgezeichnet	Nenhum passo foi gravado ainda
+Freie Themen haben keine Reihenfolge, sie lassen sich mit der Maus verschieben	Tópicos flutuantes não têm ordem, mova-os com o mouse
+Für dieses Wort gibt es keinen Vorschlag	Não há sugestão para esta palavra
+Gerade läuft eine Aufnahme. Zuerst die Aufnahme beenden.	Há uma gravação em andamento. Pare primeiro a gravação.
+Geteilt wird über der Zeile mit der Einfügemarke. Dafür eine Zelle ab der zweiten Zeile anklicken.	A tabela é dividida acima da linha do cursor. Clique em uma célula a partir da segunda linha.
+Größer geht es nicht	Não é possível aumentar mais
+Hier gibt es gerade nichts zu ändern	Não há nada para alterar aqui no momento
+Im Browser läuft immer die neueste Version	No navegador, a versão mais recente é sempre executada
+Im Text steht nichts, was sich hoch- oder tiefstellen lässt. Das geht mit Ziffern und + − = ( ).	Não há nada no texto que possa ficar sobrescrito ou subscrito. Isso funciona com dígitos e + − = ( ).
+In Tabellenzellen gibt es kein Hoch- und Tiefstellen	Sobrescrito e subscrito não estão disponíveis em células de tabela
+In der Map ist keine Linie von Hand gebogen	Nenhuma linha do mapa foi curvada à mão
+In der Map ist nichts von Hand verschoben	Nada foi movido à mão no mapa
+Kein Punkt trägt diesen Tag	Nenhum tópico tem esta etiqueta
+Kleiner geht es nicht	Não é possível diminuir mais
+Kopien gibt es nur auf einem Drucker, nicht als PDF	Cópias só existem em uma impressora, não em PDF
+Neustart fehlgeschlagen: {}	Falha ao reiniciar: {}
+Solche Punkte gibt es in der Map nicht	Não há tópicos desse tipo no mapa
+Unbekannter Befehl: {}	Comando desconhecido: {}
+Verschieben	Mover
+Vom Bild muss etwas übrig bleiben	Alguma parte da imagem precisa ficar
+Von diesem Punkt stammt das Format. Einen anderen Punkt nehmen.	A formatação vem deste tópico. Escolha outro tópico.
+Zuerst ankreuzen, was übernommen werden soll	Marque primeiro o que deseja importar
+Zuerst auf „Tasten aufnehmen“ klicken und die Tasten drücken	Clique primeiro em “Gravar teclas” e pressione as teclas
+Zuerst darüber eine Spalte wählen	Escolha primeiro uma coluna acima
+Zuerst das Fenster darüber schließen	Feche primeiro a janela que está por cima
+Zuerst das Kästchen darüber einschalten	Marque primeiro a caixa acima
+Zuerst das Kästchen davor einschalten	Marque primeiro a caixa à frente
+Zuerst den Kommentar schreiben	Escreva primeiro o comentário
+Zuerst die Symbolleiste einblenden (Kästchen darüber)	Mostre primeiro a barra (caixa acima)
+Zuerst ein Kennwort eingeben	Digite primeiro uma senha
+Zuerst ein Trennzeichen eingeben	Digite primeiro um separador
+Zuerst eine Aufgabe im Diagramm anklicken	Clique primeiro em uma tarefa do diagrama
+Zuerst eine Spalte wählen	Escolha primeiro uma coluna
+Zuerst eine Stärke einstellen, noch hat das Bild keinen Rahmen	Defina primeiro uma espessura, a imagem ainda não tem borda
+Zuerst eine Vorlage anklicken	Clique primeiro em um modelo
+Zuerst einen Befehl wählen	Escolha primeiro um comando
+Zuerst einen Dateinamen eingeben	Digite primeiro um nome de arquivo
+Zuerst einen Namen eingeben	Digite primeiro um nome
+Zuerst einen Ordner aus der Liste wählen	Escolha primeiro uma pasta da lista
+Zuerst einen neuen Namen eingeben	Digite primeiro um novo nome
+Zuerst eingeben, wonach gesucht werden soll	Digite primeiro o que deseja procurar
+Zuerst links einen Befehl auswählen	Selecione primeiro um comando à esquerda
+Zuerst mit „Suchen“ einen Text eingeben	Digite primeiro um texto com “Localizar”
+Zuerst rechts einen Befehl auswählen	Selecione primeiro um comando à direita
+Zuerst „Blatt auf der Arbeitsfläche zeigen“ einschalten	Ative primeiro “Mostrar a folha na área de trabalho”
+Zuerst „Blatt fixieren“ einschalten	Ative primeiro “Fixar a folha”
+Zuerst „Feste Spaltenbreite“ wählen	Escolha primeiro “Largura de coluna fixa”
+Zuerst „Wochen“ einschalten	Ative primeiro “Semanas”
+nichts zu exportieren	nada para exportar
+{} Bilder ließen sich nicht einbetten: {}	{} imagens não puderam ser incorporadas: {}
+Über dem zentralen Thema gibt es keine weitere Ebene	Não há nenhum nível acima do tópico central
+1 Punkt ausgewählt	1 tópico selecionado
+1 Punkt geändert	1 tópico alterado
+12 Sekunden	12 segundos
+3 Sekunden	3 segundos
+6 Sekunden	6 segundos
+Bis zum Schließen	Até ser fechado
+Das geht gerade nicht	Isso não é possível agora
+Das ging nicht überall	Não funcionou em todos os casos
+Das hat nicht geklappt	Isso não funcionou
+Der Hinweis erscheint oben über der Arbeitsfläche und nennt den Grund, etwa einen gesperrten Punkt oder eine fehlende Auswahl. Ausgeschaltet steht der Grund nur in der Statusleiste und im Infotext der Schaltfläche. Fehler erscheinen auch dann, wo keine Statusleiste zu sehen ist.	O aviso aparece no alto da área de trabalho e informa o motivo, como um tópico bloqueado ou a falta de seleção. Quando desativado, o motivo aparece só na barra de status e na dica do botão. Os erros continuam aparecendo onde não há barra de status.
+Einen Punkt oder eine Beziehung in der Map anklicken, um den Inhalt und das Aussehen hier zu ändern.	Clique em um tópico ou em uma relação do mapa para alterar aqui o conteúdo e a aparência.
+Geht gerade nicht: {}	Não é possível agora: {}
+Hier ändert sich nichts	Nada muda aqui
+Hinweis bleibt stehen:	O aviso permanece:
+Hinweis einblenden, wenn eine Funktion gerade nicht geht	Mostrar um aviso quando uma função não está disponível
+Hinweis schließen	Fechar aviso
+Hinweise einstellen	Configurar os avisos
+Hinweise	Avisos
+Nichts ausgewählt	Nada selecionado
+Symbol: {}	Ícone: {}
+das Thema ist gesperrt (Start › Sperren hebt es auf)	o tópico está bloqueado (Página Inicial › Bloquear o desbloqueia)
+„{}“ geht gerade nicht	“{}” não é possível agora
+„{}“ ging nicht überall	“{}” não funcionou em todos os casos
+„{}“ hat nicht geklappt	“{}” não funcionou
+„{}“ ändert hier nichts	“{}” não muda nada aqui
+# Meldungen des Kerns
+Die Beziehung sieht schon aus wie im Design	A relação já está como no design
+Die Notiz ist noch leer. Zuerst etwas hineinschreiben, dann werden ihre Zeilen zur Liste.	A nota ainda está vazia. Escreva algo primeiro e suas linhas virarão uma lista.
+Der Text ist schon so geschrieben	O texto já está escrito assim
+Die Karten stehen schon in dieser Reihenfolge	Os cartões já estão nesta ordem
+Das Register „Papierformat“ ist gerade nicht offen	A guia “Tamanho do papel” não está aberta no momento
+Das Register „Schriftkopf“ ist gerade nicht offen	A guia “Carimbo” não está aberta no momento
+Tabelle zeichnen: Rechteck aufziehen oder Linien in eine Tabelle ziehen – Esc beendet	Desenhar tabela: arraste um retângulo ou trace linhas em uma tabela – Esc termina
+Radierer: über eine Linie der Tabelle ziehen – Esc beendet	Borracha: arraste sobre uma linha da tabela – Esc termina
+ein Thema ist gesperrt (Start › Sperren hebt es auf)	um tópico está bloqueado (Página Inicial › Bloquear o desbloqueia)
+.km-Dateien haben nur eine Seite – bitte nur die aktuelle Seite exportieren	Arquivos .km têm só uma página – exporte apenas a página atual
+1 bis {} Felder erwartet	esperados de 1 a {} campos
+1–{} Zeilen und 1–{} Spalten	1–{} linhas e 1–{} colunas
+Anfang und Ende einer Beziehung müssen verschiedene Punkte sein	Uma relação deve começar e terminar em tópicos diferentes
+Anhang beschädigt	Anexo danificado
+Anhänge bis {} MB	Anexos de até {} MB
+Anhänge eines Themas zusammen bis {} MB	Todos os anexos de um tópico juntos até {} MB
+Ausschnitt zu klein	Recorte pequeno demais
+Bild nicht lesbar	Imagem ilegível
+Bild nicht speicherbar	Não é possível salvar a imagem
+Bilder, SVG und PDF zeichnet nur die App bzw. mindfrei-cli	Só o aplicativo ou o mindfrei-cli desenha imagens, SVG e PDF
+Dateiendung .png oder .jpg angeben	Informe um nome de arquivo terminado em .png ou .jpg
+Die Datei ist kein gültiges UTF-8	O arquivo não é UTF-8 válido
+Die PDF-Datei hat keine Lesezeichen	O arquivo PDF não tem marcadores
+Diese Dateien gibt es schon: {}	Estes arquivos já existem: {}
+Farbe als #rrggbb	Cor como #rrggbb
+Farbe als #rrggbb oder none, nicht „{}“	Cor como #rrggbb ou none, não “{}”
+Feld {} gibt es nicht (0–{})	O campo {} não existe (0–{})
+Felder des Schriftkopfs fehlen	Faltam os campos do carimbo
+Feldnummer fehlt	Falta o número do campo
+Folie {} gibt es nicht ({} Folien)	O slide {} não existe ({} slides)
+Gruppe ohne Namen	Grupo sem nome
+Keine freie Zwischendatei zum Speichern gefunden	Nenhum arquivo temporário livre encontrado para salvar
+Maßstab „{}“ nicht lesbar (z. B. 1:2 oder 2:1)	Escala “{}” ilegível (p. ex. 1:2 ou 2:1)
+Name der Vorlage fehlt	Falta o nome do modelo
+Quelle und Ziel sind gleich	A origem e o destino são iguais
+SVG-Bilder lassen sich nicht bearbeiten	Imagens SVG não podem ser editadas
+Schriftkopf fehlt	Falta o carimbo
+Seite {} gibt es nicht (1–{})	A página {} não existe (1–{})
+Spalte „{}“ gibt es nicht	A coluna “{}” não existe
+Verschlüsseln fehlgeschlagen	Falha ao criptografar
+Vorlage aus einer neueren Mindfrei-Version	Modelo de uma versão mais recente do Mindfrei
+Vorlage ohne Namen	Modelo sem nome
+Vorlage „{}“ nicht gefunden	Modelo “{}” não encontrado
+Vorlage „{}“ gibt es schon	O modelo “{}” já existe
+Zeit „{}“: JJJJ-MM-TT HH:MM erwartet	Hora “{}”: esperado AAAA-MM-DD HH:MM
+Zu viele Punkte für ein Excel-Blatt	Tópicos demais para uma planilha do Excel
+Zu viele Spalten für ein Excel-Blatt	Colunas demais para uma planilha do Excel
+das Thema hat diesen Inhalt nicht	o tópico não tem este conteúdo
+das Wort steht dort nicht mehr	a palavra não está mais ali
+das zentrale Thema bzw. ein Elternpunkt des ersten lässt sich nicht hineinführen	o tópico central ou um tópico pai do primeiro não pode ser mesclado nele
+das zentrale Thema kann kein Hauptast werden	o tópico central não pode se tornar um tópico principal
+der Link ist leer	o link está vazio
+der Punkt hat keinen Link	o tópico não tem link
+der verlinkte Punkt ist nicht mehr in der Map	o tópico vinculado não está mais no mapa
+die Map hat noch keinen Schriftkopf	o mapa ainda não tem carimbo
+die Map ist noch nicht gespeichert	o mapa ainda não foi salvo
+drehen nur um 90, 180 oder 270 Grad, nicht {}	girar somente 90, 180 ou 270 graus, não {}
+eigenes Wörterbuch: {}	dicionário próprio: {}
+ein einzelnes Wort angeben	informe uma única palavra
+geht hier nicht	não é possível aqui
+höchstens {} Folien	no máximo {} slides
+höchstens {} Felder	no máximo {} campos
+höchstens {}	no máximo {}
+im Browser nicht verfügbar	indisponível no navegador
+ist schon ein Hauptast	já é um tópico principal
+kein Anhang „{}“	nenhum anexo “{}”
+kein Hauptast darüber	nenhum tópico principal acima
+kein Ordner für eigene Farben (MINDFREI_FARBEN setzen)	nenhuma pasta para cores próprias (defina MINDFREI_FARBEN)
+kein Ordner für eigene Vorlagen (MINDFREI_NORMBLATT_DIR setzen)	nenhuma pasta para modelos próprios (defina MINDFREI_NORMBLATT_DIR)
+kein Punkt mit Bild ausgewählt	nenhum tópico com imagem selecionado
+kein Punkt mit dem Tag „{}“	nenhum tópico com a etiqueta “{}”
+kein Tabellentext (Spalten durch Tabulator, Semikolon oder Komma)	não é texto de tabela (colunas separadas por tabulação, ponto e vírgula ou vírgula)
+kein Word-Dokument (word/document.xml fehlt)	não é um documento do Word (falta word/document.xml)
+kein Wörterbuch für „{}“ gefunden – Hunspell-Wörterbuch installieren oder MINDFREI_DICT_PATH setzen	nenhum dicionário encontrado para “{}” – instale um dicionário Hunspell ou defina MINDFREI_DICT_PATH
+kein passender Punkt	nenhum tópico correspondente
+keine Normblatt-Vorlage (Kennung „mindfrei-normblatt“ fehlt)	não é um modelo de folha normalizada (falta o identificador “mindfrei-normblatt”)
+keine Seite gewählt	nenhuma página selecionada
+keine Zeilen	nenhuma linha
+keine geschützte Mindfrei-Datei	não é um arquivo protegido do Mindfrei
+keinen solchen Punkt	tópico inexistente
+leeres Tag	etiqueta vazia
+mindestens zwei Punkte	pelo menos dois tópicos
+mindestens zwei freie Themen	pelo menos dois tópicos flutuantes
+nichts zu teilen (eine Zeile)	nada a dividir (uma linha)
+nur Karten (direkte Unterpunkte der Spalten) lassen sich verschieben	somente cartões (subtópicos diretos das colunas) podem ser movidos
+nur eingebettete Bilder lassen sich bearbeiten (Einfügen › Bilder einbetten)	somente imagens incorporadas podem ser editadas (Inserir › Incorporar imagens)
+nur eingebettete Bilder lassen sich komprimieren (Einfügen › Bilder einbetten)	somente imagens incorporadas podem ser compactadas (Inserir › Incorporar imagens)
+ungültige Farbe „{}“	cor inválida “{}”
+ungültige Kennung „{}“	identificador inválido “{}”
+ungültiger Name	nome inválido
+{}: Datei zu groß für eine Vorlage	{}: arquivo grande demais para um modelo
+{}: kein freier Name	{}: nenhum nome livre
+„Speichern unter“ schreibt .mm-Dateien – für andere Formate bitte „Exportieren“ verwenden	“Salvar como” grava arquivos .mm – para outros formatos use “Exportar”
+„{}“ ist eine mitgelieferte Vorlage und lässt sich nicht ändern	“{}” é um modelo incluído e não pode ser alterado
+„{}“ wird gezeichnet und braucht die Oberfläche bzw. mindfrei-cli	“{}” é desenhado e precisa do aplicativo ou do mindfrei-cli
+„{}“ heißt schon eine mitgelieferte Vorlage	Um modelo incluído já se chama “{}”
+unbekannter Befehl \{}	comando desconhecido \{}
+Datei endet zu früh	O arquivo termina cedo demais
+Liste zu lang	Lista longa demais
+Nachricht zu groß	Mensagem grande demais
+Schema zu groß	Esquema grande demais
+Schema: unbekannter Typ in „{}.{}“	Esquema: tipo desconhecido em “{}.{}”
+Schema: ungültige Definition „{}“	Esquema: definição inválida “{}”
+Text ohne Ende	Texto sem fim
+unbekannter Typ	tipo desconhecido
+{}: unbekanntes Feld {}	{}: campo desconhecido {}
+ungültige Zahl	número inválido
+zu tief verschachtelt	aninhamento profundo demais
+{}: kein Ordner	{}: não é uma pasta
+Die Zellen haben schon diese Linien	As células já têm estas linhas
+Innere Linien liegen zwischen den Zellen. Dafür zuerst mehrere Zellen markieren.	As bordas internas ficam entre as células. Selecione primeiro várias células.
+Diese Linie liegt zwischen zwei Zeilen. Dafür zuerst Zellen untereinander markieren.	Esta linha fica entre duas linhas da tabela. Selecione primeiro células uma abaixo da outra.
+Diese Linie liegt zwischen zwei Spalten. Dafür zuerst Zellen nebeneinander markieren.	Esta linha fica entre duas colunas. Selecione primeiro células lado a lado.
+In der Tabelle steht noch keine Formel	A tabela ainda não tem nenhuma fórmula
+Zuerst links eine Idee eintippen	Digite primeiro uma ideia à esquerda
+„{}“ ließ sich nicht öffnen. Vielleicht ist auf diesem Gerät kein Programm dafür eingerichtet.	Não foi possível abrir “{}”. Talvez não haja um programa configurado para isso neste dispositivo.
+Der Dateimanager ließ sich nicht öffnen.	Não foi possível abrir o gerenciador de arquivos.
+Es sind schon die Standardwerte eingestellt	Os valores padrão já estão definidos
+Die Symbolleiste ist schon im Auslieferungszustand	A barra já está no estado original
+Es sind schon genau diese Folien	Já são exatamente estes slides
+Die Zeilen stehen schon in dieser Reihenfolge	As linhas já estão nesta ordem
+Das ist schon markiert	Isto já está selecionado
+Die Spalten richten sich schon nach ihrem Inhalt	As colunas já se ajustam ao conteúdo
+Die Zeilen sind schon gleich hoch	As linhas já têm a mesma altura
+Die Spalten sind schon gleich breit	As colunas já têm a mesma largura
+Die Zellen sind schon leer	As células já estão vazias
+Alle Ergebnisse stimmen schon	Todos os resultados já estão corretos
+Eine Formel lässt sich nicht ausrechnen	Uma fórmula não pode ser calculada
+{} Formeln lassen sich nicht ausrechnen	{} fórmulas não podem ser calculadas
+Vertauscht sieht die Tabelle genauso aus	Transposta, a tabela fica igual
+Die Linien sind schon wie in der Formatvorlage	As linhas já são como no estilo
+Die Spalten haben schon feste Breiten	As colunas já têm larguras fixas
+Die Tabelle füllt das Fenster schon aus	A tabela já preenche a janela
+Der ganze Plan liegt nach dem heutigen Tag	Todo o plano fica depois de hoje
+Der ganze Plan liegt vor dem heutigen Tag	Todo o plano fica antes de hoje
+Zuerst mindestens eine Zeile eingeben	Digite primeiro pelo menos uma linha
+Zuerst einen Text einfügen oder eingeben	Cole ou digite primeiro um texto
+Die Map ist schon auf diesem Stand	O mapa já corresponde a esta versão

@@ -145,7 +145,7 @@ impl Mindfrei {
     pub(in crate::app) fn table_topic(&self) -> Option<NodeId> {
         let id = self.s.sel;
         let has = self.s.map.nodes.get(id).is_some_and(|n| n.alive && n.table.is_some());
-        (has && self.view == View::Map && self.multi.is_empty() && self.sel_arrow.is_none() && !self.nothing_selected()).then_some(id)
+        (has && self.view == View::Map && self.multi.is_empty() && self.sel_arrow.is_none() && !self.no_topic()).then_some(id)
     }
 
     /// Kontext-Register für Tabellen: wie in Word nur, solange eine Tabelle ausgewählt ist.
@@ -212,22 +212,16 @@ impl Mindfrei {
     }
 
     /// Mehrere Befehle als ein Schritt im Verlauf; schlägt einer fehl, gilt keiner.
-    pub(in crate::app) fn exec_steps(&mut self, label: &str, steps: Vec<(&str, Json)>) -> bool {
+    pub(in crate::app) fn exec_steps(&mut self, label: &str, steps: Vec<(&str, Json)>) -> Option<Vec<Json>> {
         if steps.is_empty() {
-            return true;
+            return Some(Vec::new());
         }
         self.flush_cell();
         let r = self.s.execute_steps(label, steps);
         self.sync_cell();
         self.sanitize_ids();
         self.run_search();
-        match r {
-            Ok(_) => true,
-            Err(e) => {
-                self.status = e;
-                false
-            }
-        }
+        r.map_err(|e| self.failed(&e)).ok()
     }
 
     /// Aussehen der Zelle, von der Schaltflächen ihren Zustand nehmen.

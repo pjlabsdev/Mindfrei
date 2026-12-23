@@ -79,8 +79,7 @@ impl Mindfrei {
                 out = Some("task.keepPlan");
                 ui.close();
             }
-            let kept = self.s.map.nodes.iter().any(|n| n.alive && crate::plan::baseline(n).is_some());
-            if ui.add_enabled(kept, egui::Button::new(crate::i18n::tr("Festgehaltenen Plan löschen"))).clicked() {
+            if ui.button_if(self.gate("task.dropPlan"), "Festgehaltenen Plan löschen").clicked() {
                 out = Some("task.dropPlan");
                 ui.close();
             }

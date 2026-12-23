@@ -194,6 +194,7 @@ impl Mindfrei {
             drag_pos: None,
             show_panel: settings.show_panel,
             status: "Willkommen bei Mindfrei".into(),
+            notice: None,
             recent_times: settings.recent_times,
             favorites: settings.favorites,
             show_favorites: false,

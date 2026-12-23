@@ -15,8 +15,8 @@ pub(super) fn tab_design(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         }
         layouts_button(app, ui, k);
         column(ui, |ui| {
-            if small(ui, k, Icon::Balance, "Ausgleichen", "Hauptäste gleichmäßig auf beide Seiten verteilen", false, cur.two_sided()).clicked() {
-                app.exec("layout.balance", serde_json::json!({}));
+            if small(ui, k, Icon::Balance, "Ausgleichen", "Hauptäste gleichmäßig auf beide Seiten verteilen", false, app.gate("layout.balance")).clicked() {
+                app.run("layout.balance");
             }
             direction_button(app, ui, k);
             if small(ui, k, Icon::Floating, "Freie Lage", "Ziehen verschiebt Punkte frei, statt sie umzuhängen (sonst: Umschalt + Ziehen). Alt beim Loslassen hängt um.", app.free_move, true).clicked() {
@@ -25,15 +25,15 @@ pub(super) fn tab_design(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         });
         // höchstens drei kleine Schaltflächen je Spalte, sonst liegt die vierte auf dem Gruppennamen
         column(ui, |ui| {
-            let any = app.s.map.shift() != (0.0, 0.0) || app.s.map.nodes.iter().any(|n| n.alive && n.offset.is_some());
-            if small(ui, k, Icon::ResetPos, "Lage zurücksetzen", "Freie Verschiebung des Punkts samt Unterpunkten aufheben (Umschalt: ganze Map)", false, any).clicked() {
-                let all = ui.input(|i| i.modifiers.shift);
-                app.exec("node.resetPosition", serde_json::json!({"all": all}));
+            // mit Umschalt gelten beide der ganzen Map
+            let all = ui.input(|i| i.modifiers.shift);
+            let g = if all { gate(app.moved(true), "In der Map ist nichts von Hand verschoben") } else { app.gate("node.resetPosition") };
+            if small(ui, k, Icon::ResetPos, "Lage zurücksetzen", "Freie Verschiebung des Punkts samt Unterpunkten aufheben (Umschalt: ganze Map)", false, g).clicked() {
+                app.reset_place(all);
             }
-            let bent = app.s.map.nodes.iter().any(|n| n.alive && n.bend.is_some()) || app.s.map.arrows.iter().any(|a| a.bend.is_some());
-            if small(ui, k, Icon::ResetLine, "Linienform zurücksetzen", "Von Hand gebogene Linien wieder automatisch führen (Umschalt: ganze Map). Biegen: Punkt oder Beziehung wählen und die runden Ziehpunkte ziehen.", false, bent).clicked() {
-                let all = ui.input(|i| i.modifiers.shift);
-                app.exec("line.reset", serde_json::json!({"all": all}));
+            let g = if all { gate(app.bent(true), "In der Map ist keine Linie von Hand gebogen") } else { app.gate("line.reset") };
+            if small(ui, k, Icon::ResetLine, "Linienform zurücksetzen", "Von Hand gebogene Linien wieder automatisch führen (Umschalt: ganze Map). Biegen: Punkt oder Beziehung wählen und die runden Ziehpunkte ziehen.", false, g).clicked() {
+                app.reset_lines(all);
             }
         });
     });

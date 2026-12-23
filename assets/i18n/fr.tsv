@@ -886,7 +886,6 @@ Idee festhalten	Noter une idée
 Brainstorming	Brainstorming
 text fehlt	text manquant
 Karte verschieben	Déplacer la carte
-nur Karten (Unterpunkte der Spalten) lassen sich verschieben	seules les cartes (sous-sujets des colonnes) peuvent être déplacées
 dorthin kann die Karte nicht	la carte ne peut pas aller là
 `size` muss eine Zahl sein	`size` doit être un nombre
 Schriftgröße von 1 bis 400	taille de police de 1 à 400
@@ -929,7 +928,7 @@ unerwartetes Ende	fin inattendue
 „{“ ohne „}“	« { » sans « } »
 Formel zu lang (höchstens 2000 Zeichen)	formule trop longue (2000 caractères au maximum)
 Formel: {}	Formule : {}
-Dateityp „.{}“ wird nicht unterstützt (mm, emmx, xmind, mmap, itmz, smmx, mindnode, mup, opml, md, txt)	le type de fichier « .{} » n’est pas pris en charge (mm, emmx, xmind, mmap, itmz, smmx, mindnode, mup, opml, md, txt)
+Dateityp „.{}“ wird nicht unterstützt (mm, emmx, xmind, mmap, itmz, smmx, mindnode, mup, km, json, opml, md, txt, html, docx, pdf)	le type de fichier « .{} » n’est pas pris en charge (mm, emmx, xmind, mmap, itmz, smmx, mindnode, mup, km, json, opml, md, txt, html, docx, pdf)
 Die Gliederung ist zu tief verschachtelt – Mindfrei verarbeitet höchstens {} Ebenen.	Le plan est trop imbriqué – Mindfrei gère au maximum {} niveaux.
 keine Gliederung gefunden	aucun plan trouvé
 kein gültiges Archiv: {}	archive non valide : {}
@@ -2987,7 +2986,6 @@ Zellen einfügen und füllen	Coller des cellules
 Zellen formatieren	Mettre en forme les cellules
 Zellen in mehrere teilen	Fractionner des cellules en plusieurs
 Zellinhalte löschen	Effacer le contenu des cellules
-der Punkt ist gesperrt	le sujet est verrouillé
 der Punkt hat keine Tabelle	le sujet n’a pas de tableau
 der Punkt hat schon eine Tabelle	le sujet a déjà un tableau
 höchstens {} Zeilen	{} lignes au maximum
@@ -3883,3 +3881,344 @@ Stärke der Beziehung	Épaisseur de la relation
 Strichart der Beziehung	Type de trait de la relation
 Pfeilspitze am Anfang	Pointe de flèche au début
 Pfeilspitze am Ende	Pointe de flèche à la fin
+# Hinweise, warum eine Funktion gerade nicht geht
+Alle Äste sind schon ausgeklappt	Toutes les branches sont déjà dépliées
+Alle Äste sind schon eingeklappt	Toutes les branches sont déjà repliées
+Am Bild ist nichts geändert	L’image n’a subi aucune modification
+Ausgewählt ist eine Beziehung. Zuerst einen Punkt anklicken.	Une relation est sélectionnée. Cliquez d’abord sur un sujet.
+Bei {} von {} Punkten ging es nicht: {}	Impossible pour {} sujets sur {} : {}
+Beim eigenen Format bestimmen Breite und Höhe die Ausrichtung	Avec un format personnalisé, la largeur et la hauteur déterminent l’orientation
+Beschriftungen gibt es nur unter dem Menüband	Les libellés ne sont disponibles que sous le ruban
+Cliparts sind Zeichnungen: Das geht nur mit Bildern	Les cliparts sont des dessins : cela ne fonctionne qu’avec des images
+Dafür fehlt gerade die Voraussetzung	Une condition nécessaire n’est pas remplie pour l’instant
+Dafür mehrere Zellen markieren	Sélectionnez plusieurs cellules pour cela
+Dafür mindestens zwei freie Themen auswählen	Sélectionnez au moins deux sujets flottants pour cela
+Dafür zuerst eine Papiergröße wählen (Papierformat › Papier)	Choisissez d’abord un format de papier (Format du papier › Papier)
+Dafür zuerst eine Zelle der Tabelle anklicken	Cliquez d’abord sur une cellule du tableau
+Dafür zuerst mehrere Zellen markieren (mit der Maus ziehen)	Sélectionnez d’abord plusieurs cellules (glissez avec la souris)
+Darüber liegt kein weiterer Ordner	Il n’y a pas de dossier au-dessus de celui-ci
+Darüber steht kein Nachbarpunkt, unter den der Punkt rücken könnte	Aucun sujet frère au-dessus sous lequel placer ce sujet
+Das Bild fehlt oder lässt sich nicht laden	L’image est absente ou ne peut pas être chargée
+Das Bild hat keine Korrekturen	L’image n’a aucune correction
+Das Bild hat schon seine Standardgröße	L’image a déjà sa taille par défaut
+Das Bild ist nur verknüpft. „Einbetten“ übernimmt es in die Map, dann geht es.	L’image est seulement liée. « Incorporer » l’enregistre dans la carte, ensuite cela fonctionne.
+Das Bild ist schon eingebettet	L’image est déjà incorporée
+Das Feld steht schon an erster Stelle	Le champ est déjà en première position
+Das Feld steht schon an letzter Stelle	Le champ est déjà en dernière position
+Das geht nur in der Ansicht Mindmap	Cela ne fonctionne que dans l’affichage Carte mentale
+Das geht nur mit einem einzelnen Punkt, gerade sind mehrere ausgewählt	Cela ne fonctionne qu’avec un seul sujet, or plusieurs sont sélectionnés
+Das geht nur, wenn die Äste auf beiden Seiten der Mitte liegen	Cela ne fonctionne que si les branches sont des deux côtés du centre
+Das gilt für den ganzen Punkt, nicht für einzelne Zellen. Esc wählt den Punkt aus.	Cela s’applique au sujet entier, pas à des cellules isolées. Échap sélectionne le sujet.
+Das ist die erste Seite	C’est la première page
+Das ist die letzte Seite	C’est la dernière page
+Das ist schon die Startseite	C’est déjà la page d’accueil
+Das zentrale Thema bestimmt das Raster, ausrichten lassen sich nur die übrigen Punkte	Le sujet central détermine la grille, seuls les autres sujets peuvent être alignés
+Das zentrale Thema hat keine Astlinie	Le sujet central n’a pas de ligne de branche
+Das zentrale Thema hat keine Nachbarpunkte. „Unterpunkt“ legt einen neuen Hauptast an.	Le sujet central n’a pas de sujets frères. « Sous-sujet » crée un nouveau sujet principal.
+Das zentrale Thema kann kein Hauptast werden	Le sujet central ne peut pas devenir un sujet principal
+Das zentrale Thema kann kein Meilenstein sein	Le sujet central ne peut pas être un jalon
+Das zentrale Thema lässt sich nicht ausschneiden	Le sujet central ne peut pas être coupé
+Das zentrale Thema lässt sich nicht duplizieren	Le sujet central ne peut pas être dupliqué
+Das zentrale Thema lässt sich nicht einklappen	Le sujet central ne peut pas être replié
+Das zentrale Thema lässt sich nicht löschen	Le sujet central ne peut pas être supprimé
+Das zentrale Thema lässt sich nicht lösen	Le sujet central ne peut pas être détaché
+Das zentrale Thema lässt sich nicht teilen	Le sujet central ne peut pas être divisé
+Das zentrale Thema steht immer in der Mitte und hat keine Reihenfolge	Le sujet central est toujours au milieu et n’a pas d’ordre
+Das zentrale Thema steht schon ganz oben	Le sujet central est déjà tout en haut
+Das zentrale Thema zeigt schon die ganze Map	Le sujet central affiche déjà toute la carte
+Das zentrale Thema zeigt schon die ganze Map. Für den Fokus einen anderen Punkt auswählen.	Le sujet central affiche déjà toute la carte. Sélectionnez un autre sujet pour le focus.
+Davor war keine andere Seite offen	Aucune autre page n’était ouverte avant celle-ci
+Der Befehl steht schon in der Symbolleiste	La commande est déjà dans la barre d’outils
+Der Befehl steht schon ganz oben	La commande est déjà tout en haut
+Der Befehl steht schon ganz unten	La commande est déjà tout en bas
+Der Heftrand gehört zum Rahmen. Zuerst einen Rahmen wählen.	La marge de reliure fait partie du cadre. Choisissez d’abord un cadre.
+Der Punkt hat keine Symbole	Le sujet n’a aucune icône
+Der Punkt hat keine Unterpunkte	Le sujet n’a pas de sous-sujets
+Der Punkt hat keine Unterpunkte, die sich sortieren lassen	Le sujet n’a pas de sous-sujets à trier
+Der Punkt hat keine Unterpunkte, die sich zusammenfassen lassen	Le sujet n’a pas de sous-sujets à résumer
+Der Punkt hat keine Verknüpfung zu einem Vorgänger	Le sujet n’a pas de liaison vers un prédécesseur
+Der Punkt hat keinen Kommentar	Le sujet n’a pas de commentaire
+Der Punkt hat keinen Text	Le sujet n’a pas de texte
+Der Punkt hat noch keine Formel	Le sujet n’a pas encore de formule
+Der Punkt hat schon eine Tabelle	Le sujet a déjà un tableau
+Der Punkt hängt schon direkt am zentralen Thema	Le sujet est déjà rattaché directement au sujet central
+Der Punkt ist kein freies Thema	Le sujet n’est pas un sujet flottant
+Der Punkt ist schon ein Hauptast	Le sujet est déjà un sujet principal
+Der Punkt ist schon ein freies Thema	Le sujet est déjà un sujet flottant
+Der Punkt liegt schon an seiner üblichen Stelle	Le sujet est déjà à sa place habituelle
+Der Punkt steht schon an erster Stelle	Le sujet est déjà en première position
+Der Punkt steht schon an letzter Stelle	Le sujet est déjà en dernière position
+Der Schriftkopf hat noch keine Felder	Le cartouche n’a pas encore de champs
+Der Schriftkopf hat schon so viele Felder, wie er haben kann	Le cartouche a déjà le nombre maximal de champs
+Der Text hat keine eigene Formatierung	Le texte n’a pas de mise en forme propre
+Der Text hat nur eine Zeile. Zum Teilen mehrere Zeilen schreiben (Umschalt+Enter).	Le texte n’a qu’une ligne. Pour le diviser, écrivez plusieurs lignes (Maj+Entrée).
+Der gesuchte Text kommt in der Map nicht vor	Le texte recherché n’apparaît pas dans la carte
+der gesuchte Text kommt in der Map nicht vor	le texte recherché n’apparaît pas dans la carte
+der gesuchte Text steht nicht im ausgewählten Punkt	le texte recherché n’est pas dans le sujet sélectionné
+Der heutige Tag passt nicht zum anderen Datum	La date d’aujourd’hui ne convient pas à l’autre date
+Der letzte Druckauftrag wird noch gesendet	La dernière tâche d’impression est encore en cours d’envoi
+Der vorige Druckauftrag wird noch gesendet	La tâche d’impression précédente est encore en cours d’envoi
+Die Datei hat kein Kennwort	Le fichier n’a pas de mot de passe
+Die Datei hat nur diese eine Seite	Le fichier n’a que cette page
+Die Datei ist gespeichert, im Versionsverlauf fehlt diese Fassung aber: {}	Le fichier est enregistré, mais cette version manque dans l’historique des versions : {}
+Die Datei liegt nicht mehr an dieser Stelle	Le fichier n’est plus à cet emplacement
+Die Drucker werden noch gesucht	La recherche des imprimantes est encore en cours
+Die Feldeinteilung gibt es nur beim Normrahmen (ISO 5457)	Le repérage n’existe qu’avec le cadre normalisé (ISO 5457)
+Die Felder sind schon automatisch angeordnet	Les champs sont déjà disposés automatiquement
+Die Folie steht schon an erster Stelle	La diapositive est déjà en première position
+Die Folie steht schon an letzter Stelle	La diapositive est déjà en dernière position
+Die Formel hat einen Fehler, die Vorschau zeigt ihn	La formule contient une erreur, l’aperçu la montre
+Die Hauptäste sind schon gleichmäßig verteilt	Les sujets principaux sont déjà répartis de façon égale
+Die Linie ist nicht von Hand gebogen	La ligne n’est pas courbée à la main
+Die Linie liegt schon im Hintergrund	La ligne est déjà à l’arrière-plan
+Die Linie liegt schon im Vordergrund	La ligne est déjà au premier plan
+Die Liste ist ausgeschaltet (Datei › Einstellungen › Anzeige)	La liste est désactivée (Fichier › Paramètres › Affichage)
+Die Liste ist schon leer	La liste est déjà vide
+Die Map hat kein Hintergrundbild	La carte n’a pas d’image d’arrière-plan
+Die Map hat kein Wasserzeichen	La carte n’a pas de filigrane
+Die Map hat keine verknüpften Bilder, alle sind schon eingebettet	La carte n’a pas d’images liées, toutes sont déjà incorporées
+Die Map hat keine Äste zum Einklappen	La carte n’a pas de branches à replier
+Die Map zeigt schon genau diese Ebenen	La carte affiche déjà exactement ces niveaux
+Die Reihenfolge zählt erst ab zwei Kopien	L’ordre ne compte qu’à partir de deux copies
+Die Schrift hat schon die größte Stufe	Le texte a déjà la plus grande taille
+Die Schrift hat schon die kleinste Stufe	Le texte a déjà la plus petite taille
+Die Seite steht schon ganz links	La page est déjà tout à gauche
+Die Seite steht schon ganz rechts	La page est déjà tout à droite
+Die Tabelle hat nur eine Spalte	Le tableau n’a qu’une colonne
+Die Tabelle hat nur eine Zeile	Le tableau n’a qu’une ligne
+Die Unterpunkte stehen schon in alphabetischer Reihenfolge	Les sous-sujets sont déjà dans l’ordre alphabétique
+Die Zelle hat noch keine Formel	La cellule n’a pas encore de formule
+Die ausgewählten Punkte stehen schon ganz oben	Les sujets sélectionnés sont déjà tout en haut
+Die ausgewählten Punkte stehen schon ganz unten	Les sujets sélectionnés sont déjà tout en bas
+Die ausgewählten Äste stehen alle auf der gezeigten Seite. Für andere Seiten „Alles“ wählen.	Les branches sélectionnées sont toutes sur la page affichée. Choisissez « Tout » pour les autres pages.
+Diese Ansicht hat keinen Zoom. Er wirkt in den Ansichten Mindmap und Gantt.	Cet affichage n’a pas de zoom. Il fonctionne dans les affichages Carte mentale et Gantt.
+Diese Farbe ist unter dem Namen schon gespeichert	Cette couleur est déjà enregistrée sous ce nom
+Dieses Dateiformat enthält immer alle Punkte	Ce format de fichier contient toujours tous les sujets
+Ein Feld muss bleiben. „Anzeigen“ blendet den ganzen Schriftkopf aus.	Un champ doit rester. « Afficher » masque tout le cartouche.
+Ein Punkt kann nicht auf sich selbst zeigen. Einen anderen Punkt anklicken.	Un sujet ne peut pas pointer vers lui-même. Cliquez sur un autre sujet.
+Eingepasst folgt das Blatt immer der Map. Zuerst einen festen Maßstab wählen.	Ajustée, la feuille suit toujours la carte. Choisissez d’abord une échelle fixe.
+Es gibt keine Fußzeile	Il n’y a pas de pied de page
+Es gibt keine Kopfzeile	Il n’y a pas d’en-tête
+Es gibt keine Seitenzahlen	Il n’y a pas de numéros de page
+Es gibt keine eigenen Folien. Die Präsentation folgt gerade der Map.	Il n’y a pas de diapositives personnelles. La présentation suit actuellement la carte.
+Es gibt nichts rückgängig zu machen	Il n’y a rien à annuler
+Es gibt nichts zu wiederholen	Il n’y a rien à rétablir
+Es gilt schon der übliche Ordner	Le dossier habituel est déjà utilisé
+Es ist kein Plan festgehalten	Aucun plan n’est mémorisé
+Es ist nichts ausgewählt. Zuerst einen Punkt anklicken.	Rien n’est sélectionné. Cliquez d’abord sur un sujet.
+Es ist noch kein Datum eingetragen	Aucune date n’est encore saisie
+Es ist noch kein Schritt aufgezeichnet	Aucune étape n’est encore enregistrée
+Freie Themen haben keine Reihenfolge, sie lassen sich mit der Maus verschieben	Les sujets flottants n’ont pas d’ordre, déplacez-les avec la souris
+Für dieses Wort gibt es keinen Vorschlag	Il n’y a pas de suggestion pour ce mot
+Gerade läuft eine Aufnahme. Zuerst die Aufnahme beenden.	Un enregistrement est en cours. Arrêtez d’abord l’enregistrement.
+Geteilt wird über der Zeile mit der Einfügemarke. Dafür eine Zelle ab der zweiten Zeile anklicken.	Le tableau est fractionné au-dessus de la ligne du curseur. Cliquez sur une cellule à partir de la deuxième ligne.
+Größer geht es nicht	Impossible d’agrandir davantage
+Hier gibt es gerade nichts zu ändern	Il n’y a rien à modifier ici pour l’instant
+Im Browser läuft immer die neueste Version	Dans le navigateur, c’est toujours la dernière version qui s’exécute
+Im Text steht nichts, was sich hoch- oder tiefstellen lässt. Das geht mit Ziffern und + − = ( ).	Rien dans le texte ne peut être mis en exposant ou en indice. Cela fonctionne avec les chiffres et + − = ( ).
+In Tabellenzellen gibt es kein Hoch- und Tiefstellen	L’exposant et l’indice ne sont pas disponibles dans les cellules d’un tableau
+In der Map ist keine Linie von Hand gebogen	Aucune ligne de la carte n’est courbée à la main
+In der Map ist nichts von Hand verschoben	Rien n’a été déplacé à la main dans la carte
+Kein Punkt trägt diesen Tag	Aucun sujet ne porte cette étiquette
+Kleiner geht es nicht	Impossible de réduire davantage
+Kopien gibt es nur auf einem Drucker, nicht als PDF	Les copies ne sont possibles que sur une imprimante, pas en PDF
+Neustart fehlgeschlagen: {}	Échec du redémarrage : {}
+Solche Punkte gibt es in der Map nicht	Il n’y a pas de sujets de ce type dans la carte
+Unbekannter Befehl: {}	Commande inconnue : {}
+Verschieben	Déplacer
+Vom Bild muss etwas übrig bleiben	Il doit rester une partie de l’image
+Von diesem Punkt stammt das Format. Einen anderen Punkt nehmen.	La mise en forme provient de ce sujet. Choisissez un autre sujet.
+Zuerst ankreuzen, was übernommen werden soll	Cochez d’abord ce qui doit être importé
+Zuerst auf „Tasten aufnehmen“ klicken und die Tasten drücken	Cliquez d’abord sur « Enregistrer les touches » et appuyez sur les touches
+Zuerst darüber eine Spalte wählen	Choisissez d’abord une colonne au-dessus
+Zuerst das Fenster darüber schließen	Fermez d’abord la fenêtre au-dessus
+Zuerst das Kästchen darüber einschalten	Cochez d’abord la case au-dessus
+Zuerst das Kästchen davor einschalten	Cochez d’abord la case devant
+Zuerst den Kommentar schreiben	Écrivez d’abord le commentaire
+Zuerst die Symbolleiste einblenden (Kästchen darüber)	Affichez d’abord la barre d’outils (case au-dessus)
+Zuerst ein Kennwort eingeben	Saisissez d’abord un mot de passe
+Zuerst ein Trennzeichen eingeben	Saisissez d’abord un séparateur
+Zuerst eine Aufgabe im Diagramm anklicken	Cliquez d’abord sur une tâche du diagramme
+Zuerst eine Spalte wählen	Choisissez d’abord une colonne
+Zuerst eine Stärke einstellen, noch hat das Bild keinen Rahmen	Réglez d’abord une épaisseur, l’image n’a pas encore de bordure
+Zuerst eine Vorlage anklicken	Cliquez d’abord sur un modèle
+Zuerst einen Befehl wählen	Choisissez d’abord une commande
+Zuerst einen Dateinamen eingeben	Saisissez d’abord un nom de fichier
+Zuerst einen Namen eingeben	Saisissez d’abord un nom
+Zuerst einen Ordner aus der Liste wählen	Choisissez d’abord un dossier dans la liste
+Zuerst einen neuen Namen eingeben	Saisissez d’abord un nouveau nom
+Zuerst eingeben, wonach gesucht werden soll	Saisissez d’abord ce que vous cherchez
+Zuerst links einen Befehl auswählen	Sélectionnez d’abord une commande à gauche
+Zuerst mit „Suchen“ einen Text eingeben	Saisissez d’abord un texte avec « Rechercher »
+Zuerst rechts einen Befehl auswählen	Sélectionnez d’abord une commande à droite
+Zuerst „Blatt auf der Arbeitsfläche zeigen“ einschalten	Activez d’abord « Afficher la feuille sur le canevas »
+Zuerst „Blatt fixieren“ einschalten	Activez d’abord « Fixer la feuille »
+Zuerst „Feste Spaltenbreite“ wählen	Choisissez d’abord « Largeur de colonne fixe »
+Zuerst „Wochen“ einschalten	Activez d’abord « Semaines »
+nichts zu exportieren	rien à exporter
+{} Bilder ließen sich nicht einbetten: {}	{} images n’ont pas pu être incorporées : {}
+Über dem zentralen Thema gibt es keine weitere Ebene	Il n’y a pas de niveau au-dessus du sujet central
+1 Punkt ausgewählt	1 sujet sélectionné
+1 Punkt geändert	1 sujet modifié
+12 Sekunden	12 secondes
+3 Sekunden	3 secondes
+6 Sekunden	6 secondes
+Bis zum Schließen	Jusqu’à la fermeture
+Das geht gerade nicht	Impossible pour l’instant
+Das ging nicht überall	Cela n’a pas fonctionné partout
+Das hat nicht geklappt	Cela n’a pas fonctionné
+Der Hinweis erscheint oben über der Arbeitsfläche und nennt den Grund, etwa einen gesperrten Punkt oder eine fehlende Auswahl. Ausgeschaltet steht der Grund nur in der Statusleiste und im Infotext der Schaltfläche. Fehler erscheinen auch dann, wo keine Statusleiste zu sehen ist.	Le message apparaît en haut du canevas et indique la raison, par exemple un sujet verrouillé ou une sélection manquante. S’il est désactivé, la raison ne figure que dans la barre d’état et dans l’info-bulle du bouton. Les erreurs s’affichent toujours là où il n’y a pas de barre d’état.
+Einen Punkt oder eine Beziehung in der Map anklicken, um den Inhalt und das Aussehen hier zu ändern.	Cliquez sur un sujet ou une relation de la carte pour modifier ici son contenu et son apparence.
+Geht gerade nicht: {}	Impossible pour l’instant : {}
+Hier ändert sich nichts	Rien ne change ici
+Hinweis bleibt stehen:	Le message reste affiché :
+Hinweis einblenden, wenn eine Funktion gerade nicht geht	Afficher un message lorsqu’une fonction n’est pas disponible
+Hinweis schließen	Fermer le message
+Hinweise einstellen	Régler les messages
+Hinweise	Messages
+Nichts ausgewählt	Aucune sélection
+Symbol: {}	Icône : {}
+das Thema ist gesperrt (Start › Sperren hebt es auf)	le sujet est verrouillé (Accueil › Verrouiller le déverrouille)
+„{}“ geht gerade nicht	« {} » : impossible pour l’instant
+„{}“ ging nicht überall	« {} » n’a pas fonctionné partout
+„{}“ hat nicht geklappt	« {} » n’a pas fonctionné
+„{}“ ändert hier nichts	« {} » ne change rien ici
+# Meldungen des Kerns
+Die Beziehung sieht schon aus wie im Design	La relation a déjà l’aspect du thème
+Die Notiz ist noch leer. Zuerst etwas hineinschreiben, dann werden ihre Zeilen zur Liste.	La note est encore vide. Écrivez d’abord quelque chose, puis ses lignes deviennent une liste.
+Der Text ist schon so geschrieben	Le texte est déjà écrit ainsi
+Die Karten stehen schon in dieser Reihenfolge	Les cartes sont déjà dans cet ordre
+Das Register „Papierformat“ ist gerade nicht offen	L’onglet « Format du papier » n’est pas ouvert pour le moment
+Das Register „Schriftkopf“ ist gerade nicht offen	L’onglet « Cartouche » n’est pas ouvert pour le moment
+Tabelle zeichnen: Rechteck aufziehen oder Linien in eine Tabelle ziehen – Esc beendet	Dessiner un tableau : tracez un rectangle ou des lignes dans un tableau – Échap pour terminer
+Radierer: über eine Linie der Tabelle ziehen – Esc beendet	Gomme : glissez sur une ligne du tableau – Échap pour terminer
+ein Thema ist gesperrt (Start › Sperren hebt es auf)	un sujet est verrouillé (Accueil › Verrouiller le déverrouille)
+.km-Dateien haben nur eine Seite – bitte nur die aktuelle Seite exportieren	Les fichiers .km n’ont qu’une page – n’exportez que la page actuelle
+1 bis {} Felder erwartet	1 à {} champs attendus
+1–{} Zeilen und 1–{} Spalten	1–{} lignes et 1–{} colonnes
+Anfang und Ende einer Beziehung müssen verschiedene Punkte sein	Une relation doit relier deux sujets différents
+Anhang beschädigt	Pièce jointe endommagée
+Anhänge bis {} MB	Pièces jointes jusqu’à {} Mo
+Anhänge eines Themas zusammen bis {} MB	Toutes les pièces jointes d’un sujet ensemble jusqu’à {} Mo
+Ausschnitt zu klein	Zone de rognage trop petite
+Bild nicht lesbar	Image illisible
+Bild nicht speicherbar	Impossible d’enregistrer l’image
+Bilder, SVG und PDF zeichnet nur die App bzw. mindfrei-cli	Seule l’application ou mindfrei-cli dessine les images, SVG et PDF
+Dateiendung .png oder .jpg angeben	Indiquez un nom de fichier se terminant par .png ou .jpg
+Die Datei ist kein gültiges UTF-8	Le fichier n’est pas en UTF-8 valide
+Die PDF-Datei hat keine Lesezeichen	Le fichier PDF n’a pas de signets
+Diese Dateien gibt es schon: {}	Ces fichiers existent déjà : {}
+Farbe als #rrggbb	Couleur sous la forme #rrggbb
+Farbe als #rrggbb oder none, nicht „{}“	Couleur sous la forme #rrggbb ou none, pas « {} »
+Feld {} gibt es nicht (0–{})	Le champ {} n’existe pas (0–{})
+Felder des Schriftkopfs fehlen	Les champs du cartouche manquent
+Feldnummer fehlt	Numéro de champ manquant
+Folie {} gibt es nicht ({} Folien)	La diapositive {} n’existe pas ({} diapositives)
+Gruppe ohne Namen	Groupe sans nom
+Keine freie Zwischendatei zum Speichern gefunden	Aucun fichier temporaire libre pour l’enregistrement
+Maßstab „{}“ nicht lesbar (z. B. 1:2 oder 2:1)	Échelle « {} » illisible (p. ex. 1:2 ou 2:1)
+Name der Vorlage fehlt	Le nom du modèle manque
+Quelle und Ziel sind gleich	La source et la destination sont identiques
+SVG-Bilder lassen sich nicht bearbeiten	Les images SVG ne peuvent pas être modifiées
+Schriftkopf fehlt	Cartouche manquant
+Seite {} gibt es nicht (1–{})	La page {} n’existe pas (1–{})
+Spalte „{}“ gibt es nicht	La colonne « {} » n’existe pas
+Verschlüsseln fehlgeschlagen	Échec du chiffrement
+Vorlage aus einer neueren Mindfrei-Version	Modèle d’une version plus récente de Mindfrei
+Vorlage ohne Namen	Modèle sans nom
+Vorlage „{}“ nicht gefunden	Modèle « {} » introuvable
+Vorlage „{}“ gibt es schon	Le modèle « {} » existe déjà
+Zeit „{}“: JJJJ-MM-TT HH:MM erwartet	Heure « {} » : AAAA-MM-JJ HH:MM attendu
+Zu viele Punkte für ein Excel-Blatt	Trop de sujets pour une feuille Excel
+Zu viele Spalten für ein Excel-Blatt	Trop de colonnes pour une feuille Excel
+das Thema hat diesen Inhalt nicht	le sujet n’a pas ce contenu
+das Wort steht dort nicht mehr	le mot ne s’y trouve plus
+das zentrale Thema bzw. ein Elternpunkt des ersten lässt sich nicht hineinführen	le sujet central ou un parent du premier ne peut pas y être fusionné
+das zentrale Thema kann kein Hauptast werden	le sujet central ne peut pas devenir un sujet principal
+der Link ist leer	le lien est vide
+der Punkt hat keinen Link	le sujet n’a pas de lien
+der verlinkte Punkt ist nicht mehr in der Map	le sujet lié n’est plus dans la carte
+die Map hat noch keinen Schriftkopf	la carte n’a pas encore de cartouche
+die Map ist noch nicht gespeichert	la carte n’est pas encore enregistrée
+drehen nur um 90, 180 oder 270 Grad, nicht {}	rotation de 90, 180 ou 270 degrés seulement, pas {}
+eigenes Wörterbuch: {}	dictionnaire personnel : {}
+ein einzelnes Wort angeben	saisissez un seul mot
+geht hier nicht	impossible ici
+höchstens {} Folien	{} diapositives au maximum
+höchstens {} Felder	{} champs au maximum
+höchstens {}	{} au maximum
+im Browser nicht verfügbar	non disponible dans le navigateur
+ist schon ein Hauptast	est déjà un sujet principal
+kein Anhang „{}“	aucune pièce jointe « {} »
+kein Hauptast darüber	aucun sujet principal au-dessus
+kein Ordner für eigene Farben (MINDFREI_FARBEN setzen)	aucun dossier pour les couleurs personnelles (définir MINDFREI_FARBEN)
+kein Ordner für eigene Vorlagen (MINDFREI_NORMBLATT_DIR setzen)	aucun dossier pour les modèles personnels (définir MINDFREI_NORMBLATT_DIR)
+kein Punkt mit Bild ausgewählt	aucun sujet avec image sélectionné
+kein Punkt mit dem Tag „{}“	aucun sujet avec l’étiquette « {} »
+kein Tabellentext (Spalten durch Tabulator, Semikolon oder Komma)	pas de texte de tableau (colonnes séparées par tabulation, point-virgule ou virgule)
+kein Word-Dokument (word/document.xml fehlt)	pas un document Word (word/document.xml manque)
+kein Wörterbuch für „{}“ gefunden – Hunspell-Wörterbuch installieren oder MINDFREI_DICT_PATH setzen	aucun dictionnaire trouvé pour « {} » – installez un dictionnaire Hunspell ou définissez MINDFREI_DICT_PATH
+kein passender Punkt	aucun sujet correspondant
+keine Normblatt-Vorlage (Kennung „mindfrei-normblatt“ fehlt)	pas un modèle de feuille normalisée (identifiant « mindfrei-normblatt » manquant)
+keine Seite gewählt	aucune page sélectionnée
+keine Zeilen	aucune ligne
+keine geschützte Mindfrei-Datei	pas un fichier Mindfrei protégé
+keinen solchen Punkt	sujet introuvable
+leeres Tag	étiquette vide
+mindestens zwei Punkte	au moins deux sujets
+mindestens zwei freie Themen	au moins deux sujets flottants
+nichts zu teilen (eine Zeile)	rien à diviser (une ligne)
+nur Karten (direkte Unterpunkte der Spalten) lassen sich verschieben	seules les cartes (sous-sujets directs des colonnes) peuvent être déplacées
+nur eingebettete Bilder lassen sich bearbeiten (Einfügen › Bilder einbetten)	seules les images incorporées peuvent être modifiées (Insertion › Incorporer les images)
+nur eingebettete Bilder lassen sich komprimieren (Einfügen › Bilder einbetten)	seules les images incorporées peuvent être compressées (Insertion › Incorporer les images)
+ungültige Farbe „{}“	couleur non valide « {} »
+ungültige Kennung „{}“	identifiant non valide « {} »
+ungültiger Name	nom non valide
+{}: Datei zu groß für eine Vorlage	{} : fichier trop volumineux pour un modèle
+{}: kein freier Name	{} : aucun nom libre
+„Speichern unter“ schreibt .mm-Dateien – für andere Formate bitte „Exportieren“ verwenden	« Enregistrer sous » écrit des fichiers .mm – pour d’autres formats, utilisez « Exporter »
+„{}“ ist eine mitgelieferte Vorlage und lässt sich nicht ändern	« {} » est un modèle fourni et ne peut pas être modifié
+„{}“ wird gezeichnet und braucht die Oberfläche bzw. mindfrei-cli	« {} » est dessiné et nécessite l’application ou mindfrei-cli
+„{}“ heißt schon eine mitgelieferte Vorlage	Un modèle fourni s’appelle déjà « {} »
+unbekannter Befehl \{}	commande inconnue \{}
+Datei endet zu früh	Le fichier s’arrête trop tôt
+Liste zu lang	Liste trop longue
+Nachricht zu groß	Message trop volumineux
+Schema zu groß	Schéma trop volumineux
+Schema: unbekannter Typ in „{}.{}“	Schéma : type inconnu dans « {}.{} »
+Schema: ungültige Definition „{}“	Schéma : définition non valide « {} »
+Text ohne Ende	Texte sans fin
+unbekannter Typ	type inconnu
+{}: unbekanntes Feld {}	{} : champ inconnu {}
+ungültige Zahl	nombre non valide
+zu tief verschachtelt	imbrication trop profonde
+{}: kein Ordner	{} : pas un dossier
+Die Zellen haben schon diese Linien	Les cellules ont déjà ces bordures
+Innere Linien liegen zwischen den Zellen. Dafür zuerst mehrere Zellen markieren.	Les bordures intérieures se trouvent entre les cellules. Sélectionnez d’abord plusieurs cellules.
+Diese Linie liegt zwischen zwei Zeilen. Dafür zuerst Zellen untereinander markieren.	Cette bordure se trouve entre deux lignes. Sélectionnez d’abord des cellules l’une sous l’autre.
+Diese Linie liegt zwischen zwei Spalten. Dafür zuerst Zellen nebeneinander markieren.	Cette bordure se trouve entre deux colonnes. Sélectionnez d’abord des cellules côte à côte.
+In der Tabelle steht noch keine Formel	Le tableau ne contient encore aucune formule
+Zuerst links eine Idee eintippen	Saisissez d’abord une idée à gauche
+„{}“ ließ sich nicht öffnen. Vielleicht ist auf diesem Gerät kein Programm dafür eingerichtet.	Impossible d’ouvrir « {} ». Aucun programme n’est peut-être configuré pour cela sur cet appareil.
+Der Dateimanager ließ sich nicht öffnen.	Impossible d’ouvrir le gestionnaire de fichiers.
+Es sind schon die Standardwerte eingestellt	Les valeurs par défaut sont déjà définies
+Die Symbolleiste ist schon im Auslieferungszustand	La barre d’outils est déjà dans son état d’origine
+Es sind schon genau diese Folien	Ce sont déjà exactement ces diapositives
+Die Zeilen stehen schon in dieser Reihenfolge	Les lignes sont déjà dans cet ordre
+Das ist schon markiert	C’est déjà sélectionné
+Die Spalten richten sich schon nach ihrem Inhalt	Les colonnes sont déjà ajustées à leur contenu
+Die Zeilen sind schon gleich hoch	Les lignes ont déjà la même hauteur
+Die Spalten sind schon gleich breit	Les colonnes ont déjà la même largeur
+Die Zellen sind schon leer	Les cellules sont déjà vides
+Alle Ergebnisse stimmen schon	Tous les résultats sont déjà exacts
+Eine Formel lässt sich nicht ausrechnen	Une formule ne peut pas être calculée
+{} Formeln lassen sich nicht ausrechnen	{} formules ne peuvent pas être calculées
+Vertauscht sieht die Tabelle genauso aus	Transposé, le tableau est identique
+Die Linien sind schon wie in der Formatvorlage	Les bordures sont déjà celles du style
+Die Spalten haben schon feste Breiten	Les colonnes ont déjà des largeurs fixes
+Die Tabelle füllt das Fenster schon aus	Le tableau remplit déjà la fenêtre
+Der ganze Plan liegt nach dem heutigen Tag	Tout le plan se situe après aujourd’hui
+Der ganze Plan liegt vor dem heutigen Tag	Tout le plan se situe avant aujourd’hui
+Zuerst mindestens eine Zeile eingeben	Saisissez d’abord au moins une ligne
+Zuerst einen Text einfügen oder eingeben	Collez ou saisissez d’abord un texte
+Die Map ist schon auf diesem Stand	La carte correspond déjà à cette version

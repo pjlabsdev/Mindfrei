@@ -5,9 +5,9 @@ use super::*;
 pub(super) fn specs() -> Vec<CommandSpec> {
     vec![
     cmd!("style.apply", "Eigenes Design übernehmen", ["Design", "Design"], None, "{style: Gestaltung wie in der Datei (layout=…;shape=…;line=…;theme=…)} – ein gespeichertes eigenes Design auf die Map anwenden", always, |s, p| {
-        let st = str_param(p, "style").ok_or("style fehlt")?;
+        let st = str_param(p, "style").ok_or("`style` fehlt")?;
         if !st.contains('=') {
-            return Err("style: Einträge wie layout=mindmap;shape=rounded".into());
+            return Err("`style`: Einträge wie layout=mindmap;shape=rounded".into());
         }
         s.map.style = crate::model::MapStyle::decode(st);
         Ok(json!({"style": s.map.style.encode()}))

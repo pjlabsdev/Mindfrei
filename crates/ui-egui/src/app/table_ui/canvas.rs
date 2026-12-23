@@ -179,7 +179,7 @@ impl Mindfrei {
                         self.exec("table.height", json!({"id": h.id, "row": i - 1, "height": null}));
                     }
                     Zone::Edge(r, _) => self.select_cells(h.id, (r, 0), (r, h.grid.cols() - 1)),
-                    Zone::Cell(..) => {}
+                    Zone::Cell(..) => self.explain_locked(h.id),
                 }
             }
         }

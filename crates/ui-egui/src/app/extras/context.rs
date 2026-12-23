@@ -2,13 +2,20 @@
 //! Zwischenablage, dann der Inhalt, das Format und zuletzt Löschen.
 
 use super::*;
+use crate::app::gates::ONE_ONLY;
 use crate::app::icons::Icon;
 use crate::app::syslook::{color_item, icon_item, icon_sub, SysUi as _};
 
 impl Mindfrei {
-    /// Eintrag, der einen Befehl ausführt.
-    fn context_run(&mut self, ui: &mut Ui, icon: Icon, label: &str, id: &str, enabled: bool) {
-        if icon_item(ui, icon, label, enabled).clicked() {
+    /// Eintrag, der einen Befehl ausführt; geht er gerade nicht, steht der Grund im Infotext.
+    fn context_run(&mut self, ui: &mut Ui, icon: Icon, label: &str, id: &str) {
+        self.context_run_if(ui, icon, label, id, Gate::OPEN);
+    }
+
+    /// Wie `context_run`, mit einer Bedingung mehr.
+    fn context_run_if(&mut self, ui: &mut Ui, icon: Icon, label: &str, id: &str, also: Gate) {
+        let g = self.gate(id);
+        if icon_item(ui, icon, label, if g.open() { also } else { g }).clicked() {
             self.run(id);
             ui.close();
         }
@@ -21,23 +28,23 @@ impl Mindfrei {
     }
 
     fn node_entries(&mut self, ui: &mut Ui) {
-        let one = self.multi.is_empty();
-        self.context_run(ui, Icon::Cut, "Ausschneiden", "edit.cut", true);
-        self.context_run(ui, Icon::Copy, "Kopieren", "edit.copy", true);
-        self.context_run(ui, Icon::Paste, "Einfügen", "edit.paste", true);
+        let one = gate(self.multi.is_empty(), ONE_ONLY);
+        self.context_run(ui, Icon::Cut, "Ausschneiden", "edit.cut");
+        self.context_run(ui, Icon::Copy, "Kopieren", "edit.copy");
+        self.context_run(ui, Icon::Paste, "Einfügen", "edit.paste");
         icon_sub(ui, Some(Icon::Copy), "Kopieren als", |ui| self.copy_menu(ui));
         icon_sub(ui, Some(Icon::Paste), "Einfügen als", |ui| self.paste_menu(ui));
         ui.separator();
-        if one && self.s.map.nodes[self.s.sel].image.is_some() {
-            self.context_run(ui, Icon::Image, "Bild ändern …", "node.imagePick", true);
+        if one.open() && self.s.map.nodes[self.s.sel].image.is_some() {
+            self.context_run(ui, Icon::Image, "Bild ändern …", "node.imagePick");
             #[cfg(not(target_arch = "wasm32"))]
-            self.context_run(ui, Icon::Save, "Bild speichern …", "image.saveAs", true);
+            self.context_run(ui, Icon::Save, "Bild speichern …", "image.saveAs");
             ui.separator();
         }
-        self.context_run(ui, Icon::Edit, "Text bearbeiten", "node.edit", one);
-        self.context_run(ui, Icon::Child, "Unterpunkt einfügen", "node.child", true);
-        self.context_run(ui, Icon::Sibling, "Nachbarpunkt einfügen", "node.sibling", one);
-        self.context_run(ui, Icon::Duplicate, "Duplizieren", "edit.duplicate", one);
+        self.context_run_if(ui, Icon::Edit, "Text bearbeiten", "node.edit", one.clone());
+        self.context_run(ui, Icon::Child, "Unterpunkt einfügen", "node.child");
+        self.context_run_if(ui, Icon::Sibling, "Nachbarpunkt einfügen", "node.sibling", one.clone());
+        self.context_run(ui, Icon::Duplicate, "Duplizieren", "edit.duplicate");
         icon_sub(ui, Some(Icon::Plus), "Hinzufügen", |ui| {
             for (icon, label, id) in [
                 (Icon::Link, "Link", "node.link"),
@@ -52,47 +59,50 @@ impl Mindfrei {
                 (Icon::Boundary, "Umrandung", "node.boundary"),
                 (Icon::Summary, "Zusammenfassung", "node.summary"),
             ] {
-                self.context_run(ui, icon, label, id, true);
+                self.context_run(ui, icon, label, id);
             }
         });
         if self.s.map.nodes[self.s.sel].link.is_some() {
-            self.context_run(ui, Icon::Link, "Link öffnen", "node.openLink", one);
+            self.context_run_if(ui, Icon::Link, "Link öffnen", "node.openLink", one);
         }
         ui.separator();
-        self.context_run(ui, Icon::TextColor, "Schriftart …", "dialog.font", true);
-        self.context_run(ui, Icon::LineSpacing, "Absatz …", "dialog.paragraph", true);
+        self.context_run(ui, Icon::TextColor, "Schriftart …", "dialog.font");
+        self.context_run(ui, Icon::LineSpacing, "Absatz …", "dialog.paragraph");
         icon_sub(ui, Some(Icon::Smiley), "Symbol", |ui| self.context_symbols(ui));
         icon_sub(ui, Some(Icon::Highlight), "Markierung", |ui| self.context_markers(ui));
-        self.context_run(ui, Icon::Brush, "Format übertragen", "format.painter", true);
+        self.context_run(ui, Icon::Brush, "Format übertragen", "format.painter");
         ui.separator();
-        self.context_place(ui, one);
+        self.context_place(ui);
         ui.separator();
         let n = self.targets().len();
         let label = if n > 1 { crate::i18n::trf("{} Punkte löschen", &[&n]) } else { crate::i18n::tr("Löschen").into() };
-        if icon_item(ui, Icon::Delete, &label, self.s.sel != self.s.map.root || n > 1).clicked() {
-            self.delete_selected();
+        if icon_item(ui, Icon::Delete, &label, self.gate("node.delete")).clicked() {
+            self.run("node.delete");
             ui.close();
         }
     }
 
     /// Fokus, Lage und Linienform des Punkts.
-    fn context_place(&mut self, ui: &mut Ui, one: bool) {
+    fn context_place(&mut self, ui: &mut Ui) {
         let is_root = self.s.sel == self.s.map.root;
+        let one = gate(self.multi.is_empty(), ONE_ONLY).and(!is_root, "Das zentrale Thema zeigt schon die ganze Map");
         if icon_item(ui, Icon::Focus, "Fokus auf diesen Teilbaum", one).clicked() {
             self.view_root = Some(self.s.sel);
             self.fit_next = true;
             ui.close();
         }
-        self.context_run(ui, Icon::MainBranch, "Zum Hauptast machen", "node.makeMain", one && self.s.can("node.makeMain"));
-        self.context_run(ui, Icon::Floating, "Als freies Thema lösen", "node.detach", one && !is_root);
-        let moved = self.s.map.nodes[self.s.sel].offset.is_some() || (is_root && self.s.map.shift() != (0.0, 0.0));
+        self.context_run(ui, Icon::MainBranch, "Zum Hauptast machen", "node.makeMain");
+        self.context_run(ui, Icon::Floating, "Als freies Thema lösen", "node.detach");
+        let any = |f: fn(&crate::model::Node) -> bool| self.targets().iter().any(|&i| f(&self.s.map.nodes[i]));
+        let moved = any(|n| n.offset.is_some()) || (is_root && self.s.map.shift() != (0.0, 0.0));
+        let bent = any(|n| n.bend.is_some());
         if moved && icon_item(ui, Icon::ResetPos, "Lage zurücksetzen", true).clicked() {
             // am zentralen Thema nur dessen eigene Lage, nicht die aller Äste
-            self.exec("node.resetPosition", serde_json::json!({"only": is_root}));
+            self.exec_sel("node.resetPosition", serde_json::json!({"only": is_root}));
             ui.close();
         }
-        if self.s.map.nodes[self.s.sel].bend.is_some() && icon_item(ui, Icon::LineCurve, "Linienform zurücksetzen", true).clicked() {
-            self.exec("line.reset", serde_json::json!({}));
+        if bent && icon_item(ui, Icon::LineCurve, "Linienform zurücksetzen", true).clicked() {
+            self.exec_sel("line.reset", serde_json::json!({}));
             ui.close();
         }
     }
@@ -109,7 +119,7 @@ impl Mindfrei {
                         ribbon::paint_fill(ui, r, 4.0, &resp, &k, false, true);
                         draw::paint_icon(&mut draw::EguiPen { painter: ui.painter() }, name, r.center(), 15.0);
                         if resp.tip_icon(ribbon::icon_label(name)).clicked() {
-                            self.exec_sel("node.icon", json!({"icon": name}));
+                            self.run(&format!("node.icon.{name}"));
                         }
                     }
                 });
@@ -136,13 +146,10 @@ impl Mindfrei {
     pub(in crate::app) fn context_menu_arrow(&mut self, ui: &mut Ui) {
         let Some(i) = self.picked_arrow() else { return ui.close() };
         for (icon, label, id) in [(Icon::LineFront, "In den Vordergrund", "arrow.front"), (Icon::LineBack, "In den Hintergrund", "arrow.back")] {
-            self.context_run(ui, icon, label, id, self.command_enabled(id));
+            self.context_run(ui, icon, label, id);
         }
         ui.separator();
-        if icon_item(ui, Icon::ResetLine, "Linienform zurücksetzen", self.s.map.arrows[i].bend.is_some()).clicked() {
-            self.exec("arrow.set", json!({"index": i, "bend": null}));
-            ui.close();
-        }
+        self.context_run(ui, Icon::ResetLine, "Linienform zurücksetzen", "arrow.resetBend");
         if icon_item(ui, Icon::LineSwap, "Beziehung umkehren", true).clicked() {
             self.reverse_arrow(i);
             ui.close();
@@ -155,7 +162,7 @@ impl Mindfrei {
     }
 
     pub(in crate::app) fn context_menu_canvas(&mut self, ui: &mut Ui, world: (f32, f32)) {
-        self.context_run(ui, Icon::Paste, "Einfügen", "edit.paste", true);
+        self.context_run(ui, Icon::Paste, "Einfügen", "edit.paste");
         ui.separator();
         if icon_item(ui, Icon::Floating, "Freies Thema hier", true).clicked() {
             let rp = self.last_layout.as_ref().map_or((0.0, 0.0), |l| l.anchor);
@@ -173,7 +180,7 @@ impl Mindfrei {
             (Icon::Minimap, "Übersichtskarte ein/aus", "view.minimap"),
             (Icon::Zen, "Zen-Modus", "view.zen"),
         ] {
-            self.context_run(ui, icon, label, id, true);
+            self.context_run(ui, icon, label, id);
         }
         ui.separator();
         icon_sub(ui, Some(Icon::LayoutMind), "Anordnung", |ui| {

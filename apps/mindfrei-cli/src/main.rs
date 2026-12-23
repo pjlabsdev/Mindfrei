@@ -128,6 +128,9 @@ fn run(args: &[String]) -> Result<(), String> {
             let id = args.get(2).ok_or("Befehl fehlt")?;
             let r = s.execute_headless(id, params(args.get(3))?)?;
             print(&r);
+            if let Some(why) = s.why_unchanged() {
+                eprintln!("Nichts geändert: {why}");
+            }
             let f = need_file()?;
             if s.dirty || replaces_session(id) {
                 save_if_changed(&mut s, f, replaces_session(id))?;
@@ -146,6 +149,9 @@ fn run(args: &[String]) -> Result<(), String> {
                 let (id, rest) = line.split_once(char::is_whitespace).unwrap_or((line, ""));
                 let p = if rest.trim().is_empty() { json!({}) } else { serde_json::from_str(rest).map_err(|e| format!("Zeile {}: {e}", n + 1))? };
                 s.execute_headless(id, p).map_err(|e| format!("Zeile {}: {e}", n + 1))?;
+                if let Some(why) = s.why_unchanged() {
+                    eprintln!("Zeile {}: {id} hat nichts geändert: {why}", n + 1);
+                }
                 replaced |= replaces_session(id);
             }
             if s.dirty || replaced {

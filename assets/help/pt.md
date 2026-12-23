@@ -66,6 +66,12 @@ A faixa de opções reúne todos os comandos em guias. Cada guia tem grupos, por
 
 Um clique duplo em uma guia ou `⌘F1` oculta e mostra a faixa de opções. Quando o mouse para sobre um botão, uma dica explica o que ele faz e mostra o atalho.
 
+## Quando uma função não está disponível
+
+Botões cinza não estão disponíveis no momento. A dica deles informa o motivo e, ao clicar em um, aparece um aviso no alto da área de trabalho, por exemplo “Nada está selecionado. Clique primeiro em um tópico.” O Mindfrei também avisa quando um tópico está bloqueado, quando um comando não muda nada ou quando só funcionou em parte dos tópicos selecionados. Isso vale também para atalhos de teclado e menus de contexto.
+
+O aviso some sozinho; a cruz o fecha na hora e a engrenagem abre as configurações. Em **Geral › Avisos** você desativa os avisos ou escolhe quanto tempo eles ficam na tela. A barra de status mostra o motivo em qualquer caso.
+
 ## KeyTips: tudo pelo teclado
 
 Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra abre a guia e, em seguida, cada botão mostra sua própria letra. `Esc` volta um nível.
@@ -610,7 +616,7 @@ Abaixo da pré-visualização você amplia e reduz a folha, mostra a largura da 
 
 **Arquivo › Configurações** (ou **Ajuda › Configurações**) é dividido em seções. As alterações valem na hora.
 
-- **Geral:** seu nome para comentários; aparência clara, escura ou do sistema; área de trabalho; cor de destaque; o que aparece ao iniciar (o último arquivo aberto, a página inicial ou um mapa vazio); pequena barra de formatação, animações e dicas de tela, separadamente para botões com texto e para ícones, além do tempo de espera em segundos.
+- **Geral:** seu nome para comentários; aparência clara, escura ou do sistema; área de trabalho; cor de destaque; o que aparece ao iniciar (o último arquivo aberto, a página inicial ou um mapa vazio); pequena barra de formatação, animações e dicas de tela, separadamente para botões com texto e para ícones, além do tempo de espera em segundos. Em **Avisos** você escolhe se o Mindfrei mostra o motivo quando uma função não está disponível e por quanto tempo o aviso fica na tela.
 - **Exibição:** zoom ao abrir (ajustar à janela ou 100 %), painel lateral e mapa geral. Em **Mapas mentais recentes** você ativa ou desativa a lista, define o tamanho (1 a 50) e a limpa.
 - **Editar:** o que arrastar e clicar duas vezes em uma área vazia fazem, o que arrastar um tópico e o tópico central move, o que copiar inclui e como tópicos, texto de outros programas e imagens são colados. Além disso, se imagens grandes são reduzidas ao inserir (1600 pixels por padrão), se clicar no sinal de link abre o link e as etapas para desfazer (10 a 1000).
 - **Ortografia:** verificação ao digitar e dicionário.
@@ -668,7 +674,7 @@ Os tópicos são indicados por `id`, `path` (`"2/0"` é o primeiro subtópico do
 
 `mindfrei-cli mcp plan.mm` inicia um servidor MCP pela entrada e saída padrão. Assim, assistentes de IA compatíveis com o Model Context Protocol podem ler e editar mapas.
 
-O assistente vê todas as propriedades dos tópicos, as relações e o design. A configuração pronta para copiar está na página **Avançado** das configurações. Os recursos mais recentes também estão disponíveis, por exemplo o cronograma, a moldura e o carimbo, as tabelas, a ortografia e as macros. Ao exportar o diagrama de Gantt, ele pode escolher a escala de tempo, o caminho crítico e as barras de resumo.
+O assistente vê todas as propriedades dos tópicos, as relações e o design. Se um comando não for possível ou não mudar nada, o assistente recebe o motivo. A configuração pronta para copiar está na página **Avançado** das configurações. Os recursos mais recentes também estão disponíveis, por exemplo o cronograma, a moldura e o carimbo, as tabelas, a ortografia e as macros. Ao exportar o diagrama de Gantt, ele pode escolher a escala de tempo, o caminho crítico e as barras de resumo.
 
 O assistente trabalha no arquivo salvo, não na janela aberta. Se ele ou outro programa alterou o arquivo enquanto ele está aberto aqui, o Mindfrei pergunta ao salvar: **Salvar com outro nome** mantém as duas versões, **Substituir** troca a outra. Da mesma forma, o assistente não substitui suas alterações sem avisar.
 
@@ -676,6 +682,7 @@ O assistente trabalha no arquivo salvo, não na janela aberta. Se ele ou outro p
 
 ## Perguntas frequentes
 
+- **Um botão está cinza ou não faz nada.** Clique nele: um aviso informa o motivo. Se não aparecer nenhum, ative os avisos em **Arquivo › Configurações › Geral**.
 - **Um tópico não pode ser editado nem movido.** Provavelmente está bloqueado: clique de novo em **Página Inicial › Bloquear**.
 - **Arrastar move o tópico em vez de pendurá-lo em outro lugar.** “Posição livre” está ligada. Segure `Alt` ao soltar ou desligue **Layout › Posição livre**.
 - **O mapa sumiu.** `⌘0` o ajusta de novo à janela. Se o **Foco** estiver ligado, outro clique nele mostra tudo novamente.

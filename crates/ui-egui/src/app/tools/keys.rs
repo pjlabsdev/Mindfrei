@@ -110,8 +110,8 @@ impl Mindfrei {
                     }
                 }
             });
-            let ok = parse_combo(&self.key_rec.combo).is_some() && self.key_rec.cmd.is_some();
-            if ui.add_enabled(ok, egui::Button::new(crate::i18n::tr("Hinzufügen"))).clicked() {
+            let ok = gate(parse_combo(&self.key_rec.combo).is_some(), "Zuerst auf „Tasten aufnehmen“ klicken und die Tasten drücken").and(self.key_rec.cmd.is_some(), "Zuerst einen Befehl wählen");
+            if ui.button_if(ok, "Hinzufügen").clicked() {
                 if let Some(c) = self.key_rec.cmd.and_then(|i| super::super::chrome::COMMANDS.get(i)) {
                     let combo = std::mem::take(&mut self.key_rec.combo);
                     self.custom_keys.retain(|k| k.0 != combo);

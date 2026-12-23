@@ -35,8 +35,8 @@ pub(in crate::app) struct TopicFormat {
     pub color: Option<String>,
     /// `super`, `sub` oder `normal`
     pub script: &'static str,
-    /// Hoch- und Tiefgestellt gelten für den Text des Themas, nicht für Tabellenzellen
-    pub can_script: bool,
+    /// Warum sich nichts hoch- oder tiefstellen lässt; `None`, wenn es geht
+    pub no_script: Option<&'static str>,
     // Absatz
     pub align: Option<String>,
     pub spacing: f32,
@@ -75,7 +75,7 @@ impl TopicFormat {
             strike: n.strike,
             color: n.text_color.clone(),
             script: crate::more::script_mode(&n.text),
-            can_script: true,
+            no_script: (!crate::more::scriptable(&n.text)).then_some(gates::NOTHING_TO_SCRIPT),
             align: n.align.clone(),
             spacing: mindfrei_core::look::line_spacing(n),
             width: n.prop_f32(P_WIDTH),
@@ -98,7 +98,7 @@ impl TopicFormat {
     /// Schrift einer Tabellenzelle statt der des Themas; `n` = `format_node()`.
     pub fn use_cell(&mut self, n: &crate::model::Node, depth: usize) {
         self.size = (crate::model::base_font_size(depth) * n.font_scale.unwrap_or(1.0) * 10.0).round() / 10.0;
-        (self.bold, self.always_bold, self.can_script) = (n.bold, false, false);
+        (self.bold, self.always_bold, self.no_script) = (n.bold, false, Some(gates::NO_SCRIPT));
         (self.italic, self.underline, self.strike) = (n.italic, n.underline, n.strike);
         self.color = n.text_color.clone();
     }
