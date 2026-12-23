@@ -13,7 +13,7 @@ pub(super) fn paper_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let (bw, bh) = app.last_layout.as_ref().map_or((400.0, 250.0), |l| (l.bounds.w, l.bounds.h));
     let short = ps.short_label(bw, bh);
     let label = format!("{}\n{}", crate::i18n::tr("Papier"), crate::i18n::tr_dyn(&short));
-    if big(ui, k, Icon::Paper, &label, "Alle Einstellungen des Papiers im eigenen Register: Größe, Ausrichtung, Ränder, Farbe, Maßstab, Hilfslinien und Raster", app.page_tools, true).clicked() {
+    if big(ui, k, Icon::Paper, &label, "Alle Einstellungen des Papiers im eigenen Register: Größe, Ausrichtung, Ränder, Farbe, Maßstab und Hilfslinien", app.page_tools, true).clicked() {
         app.open_page_tools();
     }
 }

@@ -74,8 +74,8 @@ fn align_cmd(s: &mut Session, p: &Json) -> Result<Json> {
 
 pub fn specs() -> Vec<CommandSpec> {
     vec![
-        cmd!("grid.set", "Raster einstellen", ["Papierformat", "Raster"], None, "{show?: bool, preset?: dots|dots5|squared|millimeter|drawing, kind?: dots|lines|crosses, step?: Abstand in mm (1–100, bei Maßstab 1:1), major?: jede soundsovielte Linie kräftiger (0 = keine, höchstens 20), color?: \"#rrggbb\"|null (null = passend zum Papier), strength?: Deckkraft 10–100, snap?: bool (Punkte rasten beim Ziehen ein), anchor?: corner|center (welche Stelle eines Punkts am Raster liegt), print?: bool (auch in Druck, PDF und Bildern), reset?: bool}", always, set),
-        cmd!("grid.align", "Am Raster ausrichten", ["Papierformat", "Raster"], None, "{id|path|find?, ids?: [id, …], all?: bool} – legt Punkte mit ihrem Zweig (all: jeden sichtbaren Punkt der Map einzeln) auf die nächste freie Stelle des Rasters; eingeklappte Unterpunkte wandern mit", always, align_cmd),
+        cmd!("grid.set", "Raster einstellen", ["Raster", "Darstellung"], None, "{show?: bool, preset?: dots|dots5|squared|millimeter|drawing, kind?: dots|lines|crosses, step?: Abstand in mm (1–100, bei Maßstab 1:1), major?: jede soundsovielte Linie kräftiger (0 = keine, höchstens 20), color?: \"#rrggbb\"|null (null = passend zum Papier), strength?: Deckkraft 10–100, snap?: bool (Punkte rasten beim Ziehen ein), anchor?: corner|center (welche Stelle eines Punkts am Raster liegt), print?: bool (auch in Druck, PDF und Bildern), reset?: bool}", always, set),
+        cmd!("grid.align", "Am Raster ausrichten", ["Raster", "Ausrichten"], None, "{id|path|find?, ids?: [id, …], all?: bool} – legt Punkte mit ihrem Zweig (all: jeden sichtbaren Punkt der Map einzeln) auf die nächste freie Stelle des Rasters; eingeklappte Unterpunkte wandern mit", always, align_cmd),
         cmd!(query "inspect.grid", "Raster lesen", [], None, "{} – Einstellungen des Rasters", always, |s, _| Ok(describe(s))),
     ]
 }

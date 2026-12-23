@@ -52,6 +52,7 @@ pub fn command_of(tab: usize, label: &str, icon: Icon) -> Option<&'static str> {
     let own = match tab {
         ribbon::IM_TAB => Some(PICTURE_BUTTONS),
         ribbon::PP_TAB => Some(PAGE_BUTTONS),
+        ribbon::GR_TAB => Some(GRID_BUTTONS),
         ribbon::LN_TAB => Some(LINE_BUTTONS),
         ribbon::TB_TAB => Some(SHEET_BUTTONS),
         ribbon::TD_TAB | ribbon::TL_TAB => Some(TABLE_BUTTONS),
@@ -137,6 +138,7 @@ pub fn launched(group: &str) -> Option<&'static str> {
         "Themenform" => "dialog.topic",
         "Linie" => "dialog.mapLook",
         "Zoom" => "dialog.zoom",
+        "Anzeigen" => "view.gridSettings",
         "Felder" => "view.sheetFields",
         "Zellengröße" => "table.props",
         _ => return None,
@@ -196,14 +198,26 @@ pub(super) const PAGE_BUTTONS: &[(&str, &str)] = &[
     ("Seitenrand", "page.guide.margin"),
     ("Umbrüche", "page.guide.breaks"),
     ("Blattangabe", "page.guide.info"),
-    ("Am Raster ausrichten", "style.gridSnap"),
-    ("Jetzt ausrichten", "menu.alignGrid"),
     ("Papierformat schließen", "page.close"),
     ("Hochformat", "paper.portrait"),
     ("Querformat", "paper.landscape"),
     ("Automatisch", "paper.auto"),
-    ("Raster einstellen", "view.gridSettings"),
-    ("Raster", "style.grid"),
+];
+
+/// Knöpfe im Register Raster
+pub(super) const GRID_BUTTONS: &[(&str, &str)] = &[
+    ("Punktraster", "grid.kind.dots"),
+    ("Linienraster", "grid.kind.lines"),
+    ("Kreuzraster", "grid.kind.crosses"),
+    ("Hauptlinien", "menu.gridMajor"),
+    ("Rasterfarbe", "menu.gridColor"),
+    ("Raster anzeigen", "style.grid"),
+    ("Raster drucken", "grid.print"),
+    ("Am Raster ausrichten", "style.gridSnap"),
+    ("Jetzt ausrichten", "menu.alignGrid"),
+    ("Als Standard", "grid.default"),
+    ("Zurücksetzen", "grid.reset"),
+    ("Raster schließen", "grid.close"),
 ];
 
 /// Knöpfe in den Registern Tabellenentwurf und Tabellenlayout

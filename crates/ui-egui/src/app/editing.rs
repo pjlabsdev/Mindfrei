@@ -57,6 +57,7 @@ impl Mindfrei {
             self.exec_sheet("style.paper", json!({"titleBlock": {"on": true}}));
         }
         self.page_tools = false;
+        self.grid_tools = false;
         self.tb_tools = true;
         self.ribbon_tab = ribbon::TB_TAB;
         self.ribbon_collapsed = false;

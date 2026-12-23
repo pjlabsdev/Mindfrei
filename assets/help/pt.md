@@ -179,7 +179,7 @@ A interface e a área de trabalho são ajustadas separadamente:
 
 ## Mostrar
 
-- **Grade:** grade no fundo. A seta ao lado ativa o encaixe e abre as configurações da grade (capítulo sobre design, cores e página).
+- **Grade:** grade no fundo. Ao ativá-la, abre-se a guia **Grade** com todas as configurações; se a grade já estiver ativa, a seta pequena no canto inferior direito do grupo abre a guia (capítulo sobre design, cores e página).
 - **Mapa geral:** pequena visão geral no canto inferior direito.
 - **Propriedades:** painel lateral com todos os dados do tópico selecionado.
 
@@ -379,12 +379,12 @@ Um clique em **Papel** (Formatar › Página) abre a guia **Tamanho do papel** c
 
 ## Grade
 
-**Ajustes da grade** abre a janela com visualização. Há pontos, linhas e cruzes, por exemplo como papel milimetrado.
+A seta pequena no canto inferior direito do grupo **Mostrar** (guia **Exibir**) abre a guia **Grade**. Ela também aparece assim que você ativa a grade e fica aberta até você pressionar Esc ou escolher **Fechar grade**. Os **modelos**, como papel quadriculado ou milimetrado, definem de uma vez o tipo, o espaçamento e as linhas principais.
 
 - **Espaçamento** e **Linhas principais:** largura da grade em milímetros e quais linhas são mais fortes.
 - **Cor** e **Opacidade:** conforme o papel ou cor própria. Se quiser, a grade também aparece na impressão, no PDF e em imagens.
 - **Alinhar à grade:** tópicos movidos livremente encaixam ao arrastar. Ctrl ou ⌘ ao arrastar suspende.
-- **Alinhar agora:** coloca os tópicos selecionados ou o mapa inteiro na grade.
+- **Alinhar agora:** coloca os tópicos selecionados ou o mapa inteiro na grade. O botão de padrão usa esta grade em todos os novos mapas; o de redefinir restaura os valores originais.
 
 # Modos de exibição: esquema, Gantt, brainstorming, Kanban {#ansichten}
 

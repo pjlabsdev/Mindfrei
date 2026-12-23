@@ -2498,7 +2498,6 @@ Hilfe schließen	Fechar a ajuda
 {} MB	{} MB
 Akzentfarbe:	Cor de destaque:
 Türkis (Mindfrei)	Turquesa (Mindfrei)
-Eigene:	Personalizada:
 Blau	Azul
 Lila	Roxo
 Rosa	Rosa
@@ -3082,12 +3081,10 @@ Bild aus der Zwischenablage	Imagem da área de transferência
 Map verschieben	Mover mapa
 Eigene Farben ({})	Cores próprias ({})
 Abstand	Espaçamento
-Alle Einstellungen des Papiers im eigenen Register: Größe, Ausrichtung, Ränder, Farbe, Maßstab, Hilfslinien und Raster	Todas as configurações do papel em uma guia própria: tamanho, orientação, margens, cor, escala, guias e grade
+Alle Einstellungen des Papiers im eigenen Register: Größe, Ausrichtung, Ränder, Farbe, Maßstab und Hilfslinien	Todas as configurações do papel em uma guia própria: tamanho, orientação, margens, cor, escala e guias
 Alle Punkte der Map	Todos os tópicos do mapa
 Am Raster ausgerichtet: {}	Alinhados à grade: {}
 Am Raster ausrichten	Alinhar à grade
-Am Raster liegt:	Na grade:
-Auch als Standard für neue Maps verwenden	Usar também como padrão para novos mapas
 Auf dem Blatt	Na folha
 Ausgewählte Punkte mit ihrem Zweig	Tópicos selecionados com seu ramo
 Ausrichten	Alinhar
@@ -3101,21 +3098,17 @@ Blattangabe	Dados da folha
 Blattlage	Posição da folha
 Breite und Höhe frei wählen	Escolher largura e altura livremente
 Creme	Creme
-Darstellung, Abstand, Hauptlinien, Farbe, Drucken und Einrasten	Exibição, espaçamento, linhas principais, cor, impressão e encaixe
 Deckkraft	Opacidade
 Eigenes	Próprio
 Eigenes Format	Tamanho próprio
-Eigenes Raster	Grade própria
 Farbe des Papiers bzw. der unbegrenzten Arbeitsfläche	Cor do papel ou da área de trabalho ilimitada
 Farbe drucken	Imprimir cor
 Format, Größe und Maßstab unter dem Blatt; wird nicht gedruckt	Formato, dimensões e escala abaixo da folha; não é impresso
 Frei verschobene Punkte rasten beim Ziehen am Raster ein (⌘ + Ziehen setzt es aus)	Tópicos movidos livremente encaixam na grade ao arrastar (⌘ + arrastar suspende)
 Freier Rand um die Map: Vorlagen oder eigene Werte je Seite	Espaço livre em torno do mapa: predefinições ou valores próprios por lado
 Ganze Map am Raster ausrichten	Alinhar o mapa inteiro à grade
-Gemessen bei Maßstab 1:1	Medido na escala 1:1
 Gestrichelte Linie am Seitenrand; wird nicht gedruckt	Linha tracejada na margem; não é impressa
 Gestrichelte Linien zwischen den Blättern; werden nicht gedruckt	Linhas tracejadas entre as folhas; não são impressas
-Gilt beim freien Verschieben. ⌘ + Ziehen setzt es aus.	Vale ao mover livremente. ⌘ + arrastar suspende.
 Hauptlinien	Linhas principais
 Hellblau	Azul-claro
 Hellgelb	Amarelo-claro
@@ -3139,19 +3132,16 @@ Papierformat lesen	Ler configurações do papel
 Papierformat: alle Einstellungen	Tamanho do papel: todas as configurações
 Papierformat\nschließen	Fechar\npapel
 Papiergröße der Arbeitsfläche, gilt auch für Drucken und PDF	Tamanho do papel da área de trabalho, também para impressão e PDF
-Papiergröße, Ränder, Papierfarbe, Hilfslinien und Raster	Tamanho, margens, cor do papel, guias e grade
+Papiergröße, Ränder, Papierfarbe und Hilfslinien	Tamanho, margens, cor do papel e guias
 Passend zum Papier	Conforme o papel
 Punkte 10 mm	Pontos 10 mm
 Punkte 5 mm	Pontos 5 mm
 Punkte auf die nächste freie Stelle des Rasters legen	Colocar os tópicos na posição livre mais próxima da grade
-Punkte beim Ziehen am Raster ausrichten	Alinhar os tópicos à grade ao arrastar
-Raster|Punkte	Pontos
 Raster anzeigen	Mostrar grade
 Raster einstellen	Configurar grade
 Raster einstellen …	Configurar grade …
 Raster im Hintergrund	Grade no fundo
 Raster lesen	Ler grade
-Raster\neinstellen	Ajustes\nda grade
 Schwarz	Preto
 Seiten-\nränder	Margens\nda página
 Seitenrand	Margem da página
@@ -3166,7 +3156,6 @@ Seitenrand|Mittel	Moderada
 Seitenrand|Breit	Larga
 Seitenrand|Ohne Rand	Sem margem
 Umbrüche	Quebras
-Standardwerte	Padrões
 Weiß	Branco
 Zeichenraster 5 mm mit Hauptlinien	Grade de desenho 5 mm com linhas principais
 Zurück zur Map (Esc oder Klick auf einen Punkt)	Voltar ao mapa (Esc ou clique em um tópico)
@@ -3883,3 +3872,28 @@ Stärke der Beziehung	Espessura da relação
 Strichart der Beziehung	Tipo de traço da relação
 Pfeilspitze am Anfang	Ponta de seta no início
 Pfeilspitze am Ende	Ponta de seta no fim
+Punktraster	Grade de pontos
+Linienraster	Grade de linhas
+Kreuzraster	Grade de cruzes
+Ein Punkt an jeder Rasterstelle	Um ponto em cada posição da grade
+Durchgehende Linien wie auf kariertem Papier	Linhas contínuas como em papel quadriculado
+Ein kleines Kreuz an jeder Rasterstelle	Uma pequena cruz em cada posição da grade
+Zeichenraster	Grade de desenho
+Raster drucken	Imprimir grade
+Dieses Raster für alle neuen Maps verwenden	Usar esta grade em todos os novos mapas
+Raster dieser Map auf die Werte ab Werk setzen: Punkte, 10 mm, ohne Einrasten	Restaurar a grade deste mapa aos valores originais: pontos, 10 mm, sem encaixe
+Raster\nschließen	Fechar\ngrade
+Raster schließen	Fechar a guia Grade
+Zurück zur Map (Esc); das Raster bleibt	Voltar ao mapa (Esc); a grade permanece
+Alle Einstellungen des Rasters im eigenen Register: Vorlagen, Abstand, Farbe, Ausrichten und Drucken	Todas as configurações da grade em uma guia própria: modelos, espaçamento, cor, alinhamento e impressão
+Jede wievielte Linie des Rasters kräftiger ist	A cada quantas linhas da grade há uma mais forte
+Rasterfarbe	Cor da grade
+Farbe der Punkte und Linien des Rasters	Cor dos pontos e linhas da grade
+Welche Stelle eines Punkts am Raster liegt	Qual parte de um tópico fica na grade
+Hauptlinien des Rasters	Linhas principais da grade
+Stelle am Raster	Posição na grade
+Raster als Standard für neue Maps	Grade como padrão para novos mapas
+Raster zurücksetzen	Redefinir grade
+Neue Maps bekommen dieses Raster	Novos mapas usarão esta grade
+Aussehen des Rasters und Ausrichten daran	Aparência da grade e alinhamento a ela
+Millimeter	Milimétrico

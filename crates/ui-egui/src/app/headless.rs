@@ -566,12 +566,13 @@ fn ribbon_fits_without_scrolling() {
     let name = ribbon::tab_label;
     let mut wide = Vec::new();
     // Register Ansicht auch in der Gantt-Ansicht (dort mit den Kontrollkästchen der Zeitachse)
-    for (tab, view) in (0..=ribbon::LN_TAB).map(|t| (t, View::Map)).chain([(5, View::Gantt)]) {
+    for (tab, view) in (0..=ribbon::GR_TAB).map(|t| (t, View::Map)).chain([(5, View::Gantt)]) {
         app.ribbon_tab = tab;
         app.view = view;
         // Punktformat steht nur, solange der Schriftkopf nicht gewählt ist
         app.tb_tools = tab < ribbon::PT_TAB;
         app.page_tools = tab == ribbon::PP_TAB;
+        app.grid_tools = tab == ribbon::GR_TAB;
         app.sel_arrow = (tab == ribbon::LN_TAB).then_some(0);
         ribbon::take_too_tall();
         ribbon_at(&mut app, &ctx, 4000.0);

@@ -179,7 +179,7 @@ La interfaz y el lienzo se ajustan por separado:
 
 ## Mostrar
 
-- **Cuadrícula:** cuadrícula en el fondo. La flecha de al lado activa el ajuste y abre las opciones de la cuadrícula (capítulo sobre diseño, colores y página).
+- **Cuadrícula:** cuadrícula en el fondo. Al activarla se abre la pestaña **Cuadrícula** con todos los ajustes; si ya está activa, la abre la flecha pequeña de la parte inferior derecha del grupo (capítulo sobre diseño, colores y página).
 - **Mapa general:** pequeña vista de conjunto abajo a la derecha.
 - **Propiedades:** panel lateral con todos los datos del tema seleccionado.
 
@@ -379,12 +379,12 @@ Un clic en **Papel** (Formato › Página) abre la pestaña **Tamaño de papel**
 
 ## Cuadrícula
 
-**Ajustes de cuadrícula** abre la ventana con vista previa. Hay puntos, líneas y cruces, por ejemplo como papel milimetrado.
+La flecha pequeña de la parte inferior derecha del grupo **Mostrar** (pestaña **Vista**) abre la pestaña **Cuadrícula**. También aparece al activar la cuadrícula y permanece abierta hasta que pulse Esc o elija **Cerrar cuadrícula**. Las **plantillas**, como papel cuadriculado o milimetrado, fijan a la vez el tipo, la separación y las líneas principales.
 
 - **Separación** y **Líneas principales:** ancho de la cuadrícula en milímetros y qué líneas se destacan.
 - **Color** y **Opacidad:** según el papel o color propio. Si lo desea, la cuadrícula aparece también al imprimir, en PDF e imágenes.
 - **Ajustar a la cuadrícula:** los temas movidos libremente se ajustan al arrastrar. Ctrl o ⌘ al arrastrar lo suspende.
-- **Alinear ahora:** coloca los temas seleccionados o todo el mapa en la cuadrícula.
+- **Alinear ahora:** coloca los temas seleccionados o todo el mapa en la cuadrícula. El botón de valor predeterminado usa esta cuadrícula en todos los mapas nuevos; el de restablecer recupera los valores originales.
 
 # Vistas: esquema, Gantt, lluvia de ideas, Kanban {#ansichten}
 

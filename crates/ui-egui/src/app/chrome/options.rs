@@ -46,6 +46,7 @@ static ALL: LazyLock<List> = LazyLock::new(|| {
     topic_options(&mut l);
     relation_options(&mut l);
     page_options(&mut l);
+    grid_options(&mut l);
     picture_options(&mut l);
     table_options(&mut l);
     for g in mindfrei_core::model::ICON_GROUPS {
@@ -98,6 +99,10 @@ fn switches(l: &mut List) {
         ("Hilfslinie: Umbrüche", "page.guide.breaks"),
         ("Hilfslinie: Blattangabe", "page.guide.info"),
         ("Papierformat schließen", "page.close"),
+        ("Raster drucken", "grid.print"),
+        ("Raster als Standard für neue Maps", "grid.default"),
+        ("Raster zurücksetzen", "grid.reset"),
+        ("Raster schließen", "grid.close"),
         ("Heftrand", "titleBlock.filing"),
         ("Feldeinteilung", "titleBlock.zones"),
         ("Schriftkopf ein/aus", "titleBlock.toggle"),
@@ -229,6 +234,23 @@ fn page_options(l: &mut List) {
     }
     for (_, id, name) in TbPages::ALL {
         l.add(format!("Schriftkopf: {name}"), format!("titleBlock.pages.{id}"), Do::Map("style.paper", json!({"titleBlock": {"pages": id}})));
+    }
+}
+
+fn grid_options(l: &mut List) {
+    use mindfrei_core::grid::{Anchor, PRESETS};
+    for (id, name, ..) in PRESETS {
+        l.add(format!("Raster: {name}"), format!("grid.preset.{id}"), Do::Map("grid.set", json!({"preset": id})));
+    }
+    for (label, id) in [("Punktraster", "dots"), ("Linienraster", "lines"), ("Kreuzraster", "crosses")] {
+        l.add(label, format!("grid.kind.{id}"), Do::Map("grid.set", json!({"kind": id})));
+    }
+    for n in ribbon::MAJORS {
+        let name = if n == 0 { "Keine".to_string() } else { format!("Jede {n}. Linie") };
+        l.add(format!("Hauptlinien: {name}"), format!("grid.major.{n}"), Do::Map("grid.set", json!({"major": n})));
+    }
+    for (_, id, name) in Anchor::ALL {
+        l.add(format!("Ausrichten: {name}"), format!("grid.anchor.{id}"), Do::Map("grid.set", json!({"anchor": id})));
     }
 }
 

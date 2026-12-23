@@ -1,18 +1,8 @@
-//! Kontext-Register „Papierformat“ öffnen und schließen, Einrasten am Raster, Dialog „Raster“.
+//! Kontext-Register „Papierformat“ und „Raster“ öffnen und schließen, Einrasten am Raster.
 
-use super::dialog::{Dialog, Role};
-use super::syslook::{SysUi as _, Tips as _};
 use super::*;
 use crate::i18n::tr;
-use mindfrei_core::grid::{Anchor, GridKind, GridSetup, MAJOR_MAX, PRESETS, STEP_MM};
-
-/// Offener Dialog „Raster“: Änderungen gelten erst mit OK.
-pub(super) struct GridDlg {
-    setup: GridSetup,
-    show: bool,
-    /// als Raster neuer Maps merken
-    default: bool,
-}
+use mindfrei_core::grid::GridSetup;
 
 impl Mindfrei {
     /// Register „Papierformat“ zeigen (wie „Schriftkopf“ nur, solange man damit arbeitet).
@@ -21,6 +11,7 @@ impl Mindfrei {
         if self.tb_tools {
             self.close_title_block();
         }
+        self.grid_tools = false;
         self.page_tools = true;
         self.ribbon_tab = ribbon::PP_TAB;
         self.ribbon_collapsed = false;
@@ -33,11 +24,66 @@ impl Mindfrei {
         }
     }
 
+    /// Register „Raster“ zeigen: beim Einschalten des Rasters und über „Raster einstellen“. Es bleibt,
+    /// bis man es schließt – Punkte lassen sich dabei auswählen, ziehen und ausrichten.
+    pub(super) fn open_grid_tools(&mut self) {
+        self.commit_edit();
+        if self.tb_tools {
+            self.close_title_block();
+        }
+        self.page_tools = false;
+        self.grid_tools = true;
+        self.ribbon_tab = ribbon::GR_TAB;
+        self.ribbon_collapsed = false;
+    }
+
+    pub(super) fn close_grid_tools(&mut self) {
+        self.grid_tools = false;
+        if self.ribbon_tab == ribbon::GR_TAB {
+            self.ribbon_tab = ribbon::VIEW_TAB;
+        }
+    }
+
+    /// Raster ein- oder ausblenden. Einschalten öffnet das Register, Ausschalten räumt es weg,
+    /// außer man arbeitet gerade darin.
+    pub(super) fn toggle_grid(&mut self) {
+        let on = !self.s.map.style.grid;
+        self.exec("style.set", json!({"grid": on}));
+        if on {
+            self.open_grid_tools();
+        } else if self.ribbon_tab != ribbon::GR_TAB {
+            self.grid_tools = false;
+        }
+    }
+
+    /// Raster dieser Map, so wie es in den Einstellungen als Standard steht (`None` = ab Werk)
+    fn grid_as_default(&self) -> Option<String> {
+        let st = &self.s.map.style;
+        (st.grid_setup != GridSetup::default() || !st.grid).then(|| format!("{}|{}", st.grid, st.grid_setup.encode()))
+    }
+
+    /// Bekommen neue Maps schon dieses Raster?
+    pub(super) fn grid_is_default(&self) -> bool {
+        self.beh.grid == self.grid_as_default()
+    }
+
     /// Befehle der Oberfläche zu Papier und Raster; `true`, wenn `id` dazugehört.
     pub(super) fn run_page_tools(&mut self, id: &str) -> bool {
         match id {
             "view.pageTools" => self.open_page_tools(),
-            "view.gridSettings" => self.open_grid_dialog(),
+            "view.gridSettings" => self.open_grid_tools(),
+            "grid.close" => self.close_grid_tools(),
+            "grid.print" => {
+                let on = !self.s.map.style.grid_setup.print;
+                self.exec("grid.set", json!({"print": on}));
+            }
+            "grid.reset" => {
+                self.exec("grid.set", json!({"reset": true, "show": true}));
+            }
+            "grid.default" => {
+                self.beh.grid = self.grid_as_default();
+                self.status = tr("Neue Maps bekommen dieses Raster").into();
+            }
             "style.gridSnap" => {
                 let on = !self.s.map.style.grid_setup.snap;
                 self.exec("grid.set", json!({"snap": on}));
@@ -81,143 +127,6 @@ impl Mindfrei {
         let (show, setup) = d.split_once('|').unwrap_or(("true", d));
         self.s.map.style.grid = show != "false";
         self.s.map.style.grid_setup = GridSetup::decode(setup);
-    }
-
-    pub(super) fn open_grid_dialog(&mut self) {
-        self.commit_edit();
-        let st = &self.s.map.style;
-        self.grid_dlg = Some(GridDlg { setup: st.grid_setup.clone(), show: st.grid, default: false });
-    }
-
-    pub(super) fn grid_window(&mut self, ctx: &egui::Context) {
-        let Some(mut dlg) = self.grid_dlg.take() else { return };
-        let k = ribbon::Tok::of(self.theme());
-        let paper = self.view_theme();
-        let mut pick = None;
-        let below = self.color_dlg.is_some();
-        let r = Dialog::new(tr("Raster")).passive(below).width(560.0).button("Standardwerte", Role::Aside).button("OK", Role::Default).button("Abbrechen", Role::Cancel).show(ctx, |ui| {
-            ui.set_max_width(560.0);
-            ui.horizontal_top(|ui| {
-                ui.vertical(|ui| {
-                    ui.set_width(340.0);
-                    pick = dlg.fields(self, ui, &k, &paper);
-                });
-                ui.add_space(16.0);
-                ui.vertical(|ui| {
-                    ui.label(tr("Vorschau"));
-                    let (rect, _) = ui.allocate_exact_size(vec2(200.0, 200.0), Sense::hover());
-                    let p = ui.painter().with_clip_rect(rect);
-                    p.rect_filled(rect, 2.0, paper.background);
-                    if dlg.show {
-                        draw::paint_grid(&p, rect, rect.center(), 1.0, &dlg.setup, &paper);
-                    }
-                    ui.painter().rect_stroke(rect, 2.0, Stroke::new(1.0, k.border), StrokeKind::Inside);
-                });
-            });
-        });
-        if r.is("Standardwerte") {
-            (dlg.setup, dlg.show) = (GridSetup::default(), true);
-        }
-        if r.is("OK") {
-            let g = &dlg.setup;
-            if *g != self.s.map.style.grid_setup || dlg.show != self.s.map.style.grid {
-                self.exec("grid.set", json!({"show": dlg.show, "kind": g.kind.id(), "step": g.step_mm, "major": g.major, "color": g.color, "strength": g.strength, "snap": g.snap, "anchor": g.anchor.id(), "print": g.print}));
-            }
-            if dlg.default {
-                self.beh.grid = (*g != GridSetup::default() || !dlg.show).then(|| format!("{}|{}", dlg.show, g.encode()));
-            }
-        } else if !r.cancel {
-            self.grid_dlg = Some(dlg);
-            if let Some(p) = pick {
-                let cur = self.grid_dlg.as_ref().and_then(|d| d.setup.color.clone());
-                self.apply_pick(colors_ui::ColorTarget::Grid, cur.as_deref(), p);
-            }
-        }
-    }
-}
-
-impl GridDlg {
-    /// Farbe aus dem Farbmenü oder dem Fenster „Farben“; `None` = passend zum Papier.
-    pub(super) fn set_color(&mut self, color: Option<&str>) {
-        self.setup.color = color.filter(|c| !theme::is_no_color(Some(c))).map(str::to_string);
-    }
-
-    /// Felder des Dialogs; gibt die Wahl im Farbmenü zurück.
-    fn fields(&mut self, app: &mut Mindfrei, ui: &mut egui::Ui, k: &ribbon::Tok, paper: &Theme) -> Option<colors_ui::Pick> {
-        let mut pick = None;
-        let g = &mut self.setup;
-        let head = |ui: &mut egui::Ui, t: &str| {
-            ui.add_space(6.0);
-            ui.label(egui::RichText::new(tr(t)).strong());
-            ui.add_space(2.0);
-        };
-        ui.sys_checkbox(&mut self.show, tr("Raster anzeigen"));
-        head(ui, "Aussehen");
-        egui::Grid::new("pj_grid_look").num_columns(2).spacing(vec2(12.0, 8.0)).show(ui, |ui| {
-            ui.label(tr("Vorlage"));
-            let name = PRESETS.iter().find(|p| g.is_preset(p.0)).map_or("Eigenes Raster", |p| p.1);
-            syslook::combo("pj_grid_preset").width(220.0).selected_text(tr(name)).show_ui(ui, |ui| {
-                for (id, name, kind, step, major) in PRESETS {
-                    if ui.selectable_label(g.is_preset(id), tr(name)).clicked() {
-                        (g.kind, g.step_mm, g.major) = (kind, step, major);
-                        self.show = true;
-                    }
-                }
-            });
-            ui.end_row();
-            ui.label(tr("Darstellung"));
-            ui.horizontal(|ui| {
-                for (kind, _, name) in GridKind::ALL {
-                    ui.sys_radio_value(&mut g.kind, kind, crate::i18n::trc("Raster", name));
-                }
-            });
-            ui.end_row();
-            ui.label(tr("Abstand"));
-            syslook::spin(ui, &mut g.step_mm, STEP_MM.0..=STEP_MM.1, 0.5, 80.0, |d| d.max_decimals(1).suffix(" mm")).tip(tr("Gemessen bei Maßstab 1:1"));
-            ui.end_row();
-            ui.label(tr("Hauptlinien"));
-            let major = |n: u32| if n == 0 { tr("Keine").to_string() } else { crate::i18n::trf("Jede {}. Linie", &[&n]) };
-            syslook::combo("pj_grid_major").width(130.0).selected_text(major(g.major)).show_ui(ui, |ui| {
-                for n in [0, 2, 4, 5, 8, 10, MAJOR_MAX] {
-                    ui.selectable_value(&mut g.major, n, major(n));
-                }
-            });
-            ui.end_row();
-            ui.label(tr("Farbe"));
-            ui.horizontal(|ui| {
-                if ui.sys_radio(g.color.is_none(), tr("Passend zum Papier")).clicked() {
-                    g.color = None;
-                }
-                let own = g.color.as_deref().and_then(parse_hex);
-                if ui.sys_radio(own.is_some(), tr("Eigene:")).clicked() && own.is_none() {
-                    g.color = Some(to_hex(paper.link));
-                }
-                let b = colors_ui::wheel(ui, own);
-                syslook::popup(&b).show(|ui| {
-                    pick = pick.take().or_else(|| app.color_grid(ui, g.color.as_deref(), colors_ui::MenuOpts::default()));
-                    if pick.is_some() {
-                        ui.close();
-                    }
-                });
-            });
-            ui.end_row();
-            ui.label(tr("Deckkraft"));
-            ui.add(syslook::Slider::new(&mut g.strength, 10..=100).integer().suffix(" %"));
-            ui.end_row();
-        });
-        ui.sys_checkbox(&mut g.print, tr("In Druck, PDF und Bildern zeigen"));
-        head(ui, "Ausrichten");
-        ui.sys_checkbox(&mut g.snap, tr("Punkte beim Ziehen am Raster ausrichten"));
-        ui.horizontal(|ui| {
-            ui.label(tr("Am Raster liegt:"));
-            for (a, _, name) in Anchor::ALL {
-                ui.sys_radio_value(&mut g.anchor, a, tr(name));
-            }
-        });
-        ui.label(egui::RichText::new(keys("Gilt beim freien Verschieben. ⌘ + Ziehen setzt es aus.")).small().color(k.dim));
-        ui.add_space(6.0);
-        ui.sys_checkbox(&mut self.default, tr("Auch als Standard für neue Maps verwenden"));
-        pick
     }
 }
 

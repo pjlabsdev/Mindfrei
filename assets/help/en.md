@@ -179,7 +179,7 @@ The interface and the canvas can be set separately:
 
 ## Show
 
-- **Grid:** grid in the background. The arrow next to it turns snapping on and opens the grid settings (chapter “Design, colors and page”).
+- **Grid:** grid in the background. Switching it on opens the **Grid** tab with all settings; if the grid is already on, the small arrow at the bottom right of the group opens it (chapter “Design, colors and page”).
 - **Overview map:** small overview at the bottom right.
 - **Properties:** side panel with all details of the selected topic.
 
@@ -379,12 +379,12 @@ Clicking **Paper** (Format › Page) opens the **Paper size** tab with all setti
 
 ## Grid
 
-**Grid settings** opens the window with a preview. There are dots, lines and crosses, for example as graph paper.
+The small arrow at the bottom right of the **Show** group (**View** tab) opens the **Grid** tab. It also appears as soon as you switch the grid on and stays open until you press Esc or choose **Close grid**. **Templates** such as squared or graph paper set type, spacing and major lines in one go.
 
 - **Spacing** and **Major lines:** grid width in millimeters and which lines are stronger.
 - **Color** and **Opacity:** match the paper or use a custom color. If you like, the grid also appears in print, PDF and images.
 - **Snap to grid:** topics you move freely snap to the grid while dragging. Ctrl or ⌘ while dragging suspends it.
-- **Align now:** places the selected topics or the whole map on the grid.
+- **Align now:** places the selected topics or the whole map on the grid. **Set as default** uses this grid for all new maps, **Reset** restores the original values.
 
 # Views: outline, Gantt, brainstorming, Kanban {#ansichten}
 

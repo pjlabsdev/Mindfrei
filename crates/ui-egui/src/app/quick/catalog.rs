@@ -56,7 +56,7 @@ impl Source {
         let mut v = vec![Source::Popular, Source::NotInRibbon, Source::All, Source::Tab("Datei")];
         v.extend(ribbon::TABS.iter().map(|t| Source::Tab(t)));
         v.extend(["Punktformat", "Linienformat"].map(Source::Tab));
-        v.extend(["Schriftkopf", "Papierformat", "Bildformat", "Tabellenentwurf", "Tabellenlayout"].map(Source::Tab));
+        v.extend(["Schriftkopf", "Papierformat", "Raster", "Bildformat", "Tabellenentwurf", "Tabellenlayout"].map(Source::Tab));
         v
     }
 
@@ -123,12 +123,14 @@ pub fn tab_of(id: &str) -> Option<&'static str> {
         _ if any(&["table.option.", "table.border."]) => "Tabellenentwurf",
         _ if any(&["table.quick."]) => "Einfügen",
         "help.manual" | "help.keys" | "help.about" | "help.update" => "Hilfe",
-        "view.pageTools" | "view.gridSettings" | "style.gridSnap" => "Papierformat",
+        "view.pageTools" => "Papierformat",
+        "view.gridSettings" => "Ansicht",
+        "style.gridSnap" => "Raster",
         "table.draw" => "Tabellenentwurf",
         _ if any(&["slide."]) => "Folien",
         _ if any(&["macro."]) => "Ansicht",
         _ if any(&["table."]) => "Tabellenlayout",
-        _ if any(&["grid."]) => "Papierformat",
+        _ if any(&["grid."]) => "Raster",
         _ if any(&["image."]) => "Bildformat",
         _ if any(&["paper.tb.", "paper.frame."]) => "Schriftkopf",
         _ if any(&["paper.", "design.", "style.spacing."]) => "Format",

@@ -40,6 +40,9 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
                     // gewählte Beziehung statt eines Punkts: weiter bei ihrem Aussehen
                     app.ribbon_tab = if app.ribbon_tab == PT_TAB && app.line_tab_shown() { LN_TAB } else { 2 };
                 }
+                if app.ribbon_tab == GR_TAB && !app.grid_tools {
+                    app.ribbon_tab = VIEW_TAB;
+                }
                 if app.ribbon_tab == LN_TAB && !app.line_tab_shown() {
                     app.ribbon_tab = if app.pt_tab_shown() { PT_TAB } else { 2 };
                 }
@@ -182,6 +185,7 @@ pub(super) fn draw_tab(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, tab: usize) {
         TL_TAB => crate::app::table_ui::tab_table_layout(app, ui, k),
         PP_TAB => tab_page(app, ui, k),
         LN_TAB => tab_line(app, ui, k),
+        GR_TAB => tab_grid(app, ui, k),
         _ => tab_title_block(app, ui, k),
     }
 }

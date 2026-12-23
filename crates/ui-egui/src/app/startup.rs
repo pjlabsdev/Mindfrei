@@ -208,7 +208,7 @@ impl Mindfrei {
             ribbon_collapsed: settings.ribbon_collapsed,
             tb_tools: false,
             page_tools: false,
-            grid_dlg: None,
+            grid_tools: false,
             tb_sel: None,
             tb_edit: None,
             band_draft: None,
