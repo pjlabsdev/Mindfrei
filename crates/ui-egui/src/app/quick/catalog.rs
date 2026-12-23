@@ -23,13 +23,13 @@ pub fn name_of(id: &str) -> &str {
 }
 
 /// Einträge des Menüs „⋯“ (in Word: Automatisch speichern, Neu, Öffnen, Speichern … Wiederholen).
-pub const MENU: [&str; 14] = [
-    "file.autosave", "file.backstage", "file.new", "file.open", "file.recent", "file.save", "file.print", "file.printPage", "spell.dialog", "edit.undo", "edit.redo", "table.insertDialog", "view.fit", "view.present",
+pub const MENU: [&str; 15] = [
+    "file.autosave", "file.backstage", "file.new", "file.open", "file.recent", "file.save", "file.quickPrint", "file.print", "file.printPage", "spell.dialog", "edit.undo", "edit.redo", "table.insertDialog", "view.fit", "view.present",
 ];
 
 /// „Häufig verwendete Befehle“
 const POPULAR: &[&str] = &[
-    "file.autosave", "file.backstage", "file.new", "file.open", "file.recent", "file.save", "file.saveAs", "file.print", "file.printPage", "file.exportPage", "file.export.pdf", "edit.undo", "edit.redo", "edit.cut", "edit.copy",
+    "file.autosave", "file.backstage", "file.new", "file.open", "file.recent", "file.save", "file.saveAs", "file.quickPrint", "file.print", "file.printPage", "file.exportPage", "file.export.pdf", "edit.undo", "edit.redo", "edit.cut", "edit.copy",
     "edit.paste", "edit.pasteSpecial", "format.painter", "node.child", "node.sibling", "node.main", "node.floating", "arrow.start", "node.boundary", "node.summary", "node.note", "node.link", "node.imagePick",
     "table.insertDialog", "node.taskEdit", "node.bold", "node.italic", "node.underline", "font.bigger", "font.smaller", "align.left", "align.center", "align.right", "dialog.font", "dialog.paragraph", "find",
     "find.replace", "spell.dialog", "view.fit", "view.zoom100", "view.collapseAll", "view.expandAll", "view.present", "file.options",
@@ -102,6 +102,7 @@ pub fn tab_of(id: &str) -> Option<&'static str> {
         "view.pageTools" | "view.gridSettings" | "style.gridSnap" => "Papierformat",
         "table.draw" => "Tabellenentwurf",
         _ if any(&["slide."]) => "Folien",
+        _ if any(&["macro."]) => "Ansicht",
         _ if any(&["table."]) => "Tabellenlayout",
         _ if any(&["grid."]) => "Papierformat",
         _ if any(&["image."]) => "Bildformat",
@@ -127,6 +128,7 @@ pub fn icon_of(id: &str) -> Icon {
         "file.open" => Icon::Open,
         "file.recent" => Icon::Recent,
         "file.print" | "file.printPage" => Icon::Print,
+        "file.quickPrint" => Icon::QuickPrint,
         "view.paperLight" => Icon::PaperLight,
         "file.options" => Icon::Settings,
         "file.import" | "file.importFolder" | "file.merge" | "file.mergePages" | "view.sheetImport" => Icon::Import,
@@ -260,6 +262,8 @@ pub fn icon_of(id: &str) -> Icon {
         "slide.add" => Icon::Plus,
         "help.keys" => Icon::Keyboard,
         "help.manual" => Icon::Manual,
+        "macro.manage" => Icon::Macro,
+        "macro.record" => Icon::MacroRecord,
         "help.about" => Icon::Info,
         "help.update" => Icon::Update,
         "page.next" => Icon::Next,

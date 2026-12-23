@@ -147,6 +147,7 @@ pub fn status_bar(app: &mut Mindfrei, root: &mut Ui) {
                     ui.add_space(14.0);
                     text(ui, crate::app::keys(&crate::i18n::tr_dyn(&app.status)));
                 }
+                app.macro_status(ui, &k);
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     let zoom = (app.zoom * 100.0).round();
                     let zl = ui.add(egui::Label::new(RichText::new(format!("{zoom:.0}%")).size(12.5).color(k.dim)).sense(Sense::click()));

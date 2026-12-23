@@ -1143,7 +1143,6 @@ Keine Verbindung zu GitHub: {}	Sem conexão com o GitHub: {}
 unerwartete Antwort von GitHub	resposta inesperada do GitHub
 Download fehlgeschlagen: {}	Falha no download: {}
 Download unvollständig ({} von {} Bytes)	Download incompleto ({} de {} bytes)
-Download ist kein ZIP-Paket	o download não é um pacote ZIP
 unsicherer Pfad im Paket: {}	caminho inseguro no pacote: {}
 unsicherer Link im Paket: {}	link inseguro no pacote: {}
 Installationsort nicht gefunden	pasta de instalação não encontrada
@@ -3332,6 +3331,96 @@ Symbole auflisten	Listar ícones
 Bild speichern …	Salvar imagem …
 Schriftart …	Fonte …
 Absatz …	Parágrafo …
+Makros	Macros
+Makros auflisten	Listar macros
+Makro aufzeichnen	Gravar macro
+Makro aufzeichnen / Aufnahme beenden	Gravar macro / parar a gravação
+Aufzeichnen	Gravar
+Aufnahme beenden	Parar a gravação
+Aufnahme beenden …	Parar a gravação …
+Makro-Aufnahme beenden	Parar a gravação da macro
+Aufnahme verwerfen	Descartar a gravação
+Aufnahme verworfen	Gravação descartada
+Weiter aufnehmen	Continuar gravando
+Makro speichern	Salvar macro
+Makro umbenennen	Renomear macro
+Makro löschen	Excluir macro
+Makro ausführen	Executar macro
+Ausführen	Executar
+Makros anzeigen …	Exibir macros …
+Makro{}	Macro{}
+Name:	Nome:
+Die Aufnahme läuft: Jede Änderung wird aufgezeichnet.	Gravando: cada alteração é registrada.
+● Aufnahme: 1 Schritt	● Gravando: 1 passo
+● Aufnahme: {} Schritte	● Gravando: {} passos
+Noch kein Schritt aufgezeichnet.	Nenhum passo gravado ainda.
+1 Schritt aufgezeichnet.	1 passo gravado.
+{} Schritte aufgezeichnet.	{} passos gravados.
+Änderungen, die sich nicht aufzeichnen ließen: {}	Alterações que não puderam ser gravadas: {}
+1 Schritt: {}	1 passo: {}
+{} Schritte: {}	{} passos: {}
+Ein Makro mit diesem Namen gibt es schon.	Já existe uma macro com este nome.
+Ein Makro wiederholt aufgezeichnete Änderungen an jedem ausgewählten Thema.	Uma macro repete as alterações gravadas em cada tópico selecionado.
+Noch keine Makros gespeichert.	Nenhuma macro salva ainda.
+Makro „{}“ löschen? Das lässt sich nicht rückgängig machen.	Excluir a macro “{}”? Isso não pode ser desfeito.
+Makro „{}“ ausgeführt	Macro “{}” executada
+Makro „{}“ ausgeführt ({} Themen)	Macro “{}” executada ({} tópicos)
+Makro „{}“ gespeichert	Macro “{}” salva
+Makro „{}“ nicht gefunden	Macro “{}” não encontrada
+Makro „{}“ gibt es schon	A macro “{}” já existe
+kein Ordner für Makros (MINDFREI_MAKROS setzen)	nenhuma pasta para as macros (defina MINDFREI_MAKROS)
+Es wird schon ein Makro aufgezeichnet	Uma macro já está sendo gravada
+Es wird gerade kein Makro aufgezeichnet	Nenhuma macro está sendo gravada
+Während der Aufnahme lässt sich kein Makro abspielen	Não é possível executar macros durante a gravação
+Kein Thema ausgewählt	Nenhum tópico selecionado
+Das Makro ist zu lang für so viele Themen (höchstens {} Schritte)	A macro é longa demais para tantos tópicos (no máximo {} passos)
+Schritt {} ({}) geht hier nicht: {}	O passo {} ({}) não é possível aqui: {}
+in einem Makro nicht erlaubt	não permitido em uma macro
+das Thema dafür fehlt	falta o tópico correspondente
+ein anderes Thema dafür fehlt	falta outro tópico necessário
+Das Makro wechselt die Seite und geht deshalb nur für ein Thema auf einmal	A macro muda de página, por isso só funciona com um tópico de cada vez
+die Beziehung dafür fehlt	falta a relação correspondente
+ungültige Parameter	parâmetros inválidos
+Name des Makros fehlt	falta o nome da macro
+Das Makro hat keine Schritte	A macro não tem passos
+höchstens {} Schritte je Makro	no máximo {} passos por macro
+höchstens {} Makros	no máximo {} macros
+Schritt {}: „{}“ ist in einem Makro nicht erlaubt	Passo {}: “{}” não é permitido em uma macro
+Schritt {}: `params` muss ein Objekt sein	Passo {}: `params` deve ser um objeto
+Die Makros werden zu groß (höchstens 4 MB)	As macros estão grandes demais (no máximo 4 MB)
+{}: Datei zu groß	{}: arquivo grande demais
+{}: kein gültiges JSON ({})	{}: JSON inválido ({})
+Schnelldruck	Impressão rápida
+An „{}“ gesendet	Enviado para “{}”
+Kein Drucker gefunden	Nenhuma impressora encontrada
+Druckauftrag wird gesendet …	Enviando o trabalho de impressão …
+Sendet an „{}“	Envia para “{}”
+Suche nach Druckern …	Procurando impressoras …
+{} (Standard)	{} (padrão)
+Kopien	Cópias
+Beidseitig drucken	Imprimir frente e verso
+An langer Kante spiegeln	Virar na borda longa
+An kurzer Kante spiegeln	Virar na borda curta
+Papier im Drucker	Papel na impressora
+Wie die Seiten	Igual às páginas
+Größere Seiten werden auf das Papier im Drucker verkleinert.	Páginas maiores são reduzidas ao papel da impressora.
+Im PDF-Programm öffnen …	Abrir no leitor de PDF …
+Ansehen und mit allen Einstellungen drucken	Ver e imprimir com todas as configurações
+„{}“ fehlt: Das Drucksystem CUPS ist nicht installiert.	Falta “{}”: o sistema de impressão CUPS não está instalado.
+Das Drucksystem antwortet nicht.	O sistema de impressão não responde.
+PDF nicht lesbar: {}	PDF ilegível: {}
+PDF-Seite ohne Größe	página PDF sem tamanho
+nichts zu drucken	nada para imprimir
+Dieses Papier bietet der Drucker nicht an. Bitte unter „Papier im Drucker“ ein anderes wählen.	A impressora não oferece este papel. Escolha outro em “Papel na impressora”.
+Dieser Drucker kann nicht beidseitig drucken.	Esta impressora não imprime frente e verso.
+So viele Kopien nimmt der Drucker nicht auf einmal.	A impressora não aceita tantas cópias de uma vez.
+Der Auftrag wurde abgebrochen.	O trabalho de impressão foi cancelado.
+Mindfrei wurde als Systempaket installiert. Bitte das neue Paket von der Release-Seite laden und wie beim ersten Mal installieren.	O Mindfrei foi instalado como pacote do sistema. Baixe o novo pacote na página de versões e instale-o como da primeira vez.
+Der Installer wurde nicht fertig (Code {}). Protokoll: {}	O instalador não terminou (código {}). Registro: {}
+Zu diesem Paket gibt es keine Prüfsumme. Es wurde nichts installiert.	Não há soma de verificação para este pacote. Nada foi instalado.
+Die Prüfsumme des Pakets stimmt nicht. Es wurde nichts installiert.	A soma de verificação do pacote não confere. Nada foi instalado.
+Der Download ist kein gültiges Paket.	O download não é um pacote válido.
+Menüband	Faixa de opções
 Neuer Onlineshop	Nova loja virtual
 Beispielprojekt: Ansicht › Gantt zeigt denselben Plan als Zeitplan mit Abhängigkeiten und Meilensteinen. Alles lässt sich ändern oder löschen.	Projeto de exemplo: Exibir › Gantt mostra o mesmo plano como cronograma com dependências e marcos. Tudo pode ser alterado ou excluído.
 Ansicht › Gantt zeigt den Zeitplan der Seite „Projekt“	Exibir › Gantt mostra o cronograma da página “Projeto”

@@ -160,6 +160,15 @@ fn commands() {
     assert_eq!(SheetTemplate::from_json(&j).unwrap().name, "Mein Blatt");
 }
 
+/// Ein Umbruch im Feld wird zum Leerzeichen, die Wörter kleben nicht zusammen.
+#[test]
+fn fields_are_one_line() {
+    let mut s = Session::new(Map::new("Plan"));
+    s.execute("style.paper", json!({"titleBlock": {"preset": "standard", "set": {"index": 1, "value": "PJ Labs\nWien\u{7}"}}})).unwrap();
+    let ps = PageSetup::decode(s.map.style.page.as_deref().unwrap());
+    assert_eq!(ps.title_block.fields[1].1, "PJ Labs Wien");
+}
+
 #[test]
 fn header_and_narrow_spans() {
     // leere Kopfzeile wird mit dem Papier gespeichert und überschreibt beim Anwenden
