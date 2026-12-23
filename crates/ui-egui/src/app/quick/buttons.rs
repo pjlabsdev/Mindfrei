@@ -52,6 +52,7 @@ pub fn command_of(tab: usize, label: &str, icon: Icon) -> Option<&'static str> {
     let own = match tab {
         ribbon::IM_TAB => Some(PICTURE_BUTTONS),
         ribbon::PP_TAB => Some(PAGE_BUTTONS),
+        ribbon::LN_TAB => Some(LINE_BUTTONS),
         ribbon::TB_TAB => Some(SHEET_BUTTONS),
         ribbon::TD_TAB | ribbon::TL_TAB => Some(TABLE_BUTTONS),
         _ => None,
@@ -164,6 +165,9 @@ pub(super) const PICTURE_BUTTONS: &[(&str, &str)] = &[
     ("Links drehen", "image.rotateLeft"),
     ("Zuschneiden", "image.cropEdit"),
 ];
+
+/// Knöpfe im Register Linienformat; „Löschen“ meint dort die Beziehung, nicht den Punkt
+pub(super) const LINE_BUTTONS: &[(&str, &str)] = &[("In den Vordergrund", "arrow.front"), ("In den Hintergrund", "arrow.back")];
 
 /// Knöpfe im Register Papierformat
 pub(super) const PAGE_BUTTONS: &[(&str, &str)] = &[

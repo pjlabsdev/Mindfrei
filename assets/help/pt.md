@@ -60,6 +60,7 @@ A faixa de opções reúne todos os comandos em guias. Cada guia tem grupos, por
 - **Slides:** criar, ordenar e apresentar slides.
 - **Ajuda:** este guia de uso, atalhos de teclado, configurações, atualizações e informações sobre o programa.
 - **Formato do tópico:** forma, borda, preenchimento, sombra, tamanho e linha dos tópicos selecionados, cor do ramo, marcador e ícones. A guia aparece na cor de destaque depois das outras enquanto houver tópicos selecionados; ela some após um clique em área vazia ou quando uma relação está selecionada.
+- **Formato da linha:** forma, cor, espessura e setas da relação selecionada, além de frente e fundo. A guia aparece depois das outras enquanto houver uma relação selecionada.
 - **Formato de Imagem:** edição da imagem do tópico selecionado: correções, cor, efeitos, estilos, borda, posição, rotação, recorte e tamanho. A guia aparece no final enquanto houver um tópico com imagem selecionado.
 - **Carimbo:** só aparece enquanto você edita um carimbo.
 
@@ -255,11 +256,11 @@ Um **balão** é um balão de fala junto ao tópico para observações curtas. B
 
 ## Relação
 
-**Inserir › Relação** desenha uma seta do tópico selecionado para outro: depois clique no tópico de destino. Relações ligam tópicos através dos ramos. Uma relação pode ter um rótulo que você pode mover. Um clique na linha a seleciona; então você muda a cor, o tipo de traço e as pontas de seta ou a exclui com `Delete`.
+**Inserir › Relação** desenha uma seta do tópico selecionado para outro: depois clique no tópico de destino. Relações ligam tópicos através dos ramos. Uma relação pode ter um rótulo que você pode mover. Um clique na linha a seleciona; então você muda a cor, o tipo de traço e as pontas de seta ou a exclui com `Delete`. Se uma linha cobrir texto, coloque-a atrás dos tópicos com **Formato da linha › Enviar para trás** ou com um clique direito na linha; **Trazer para a frente** a traz de volta.
 
 ## Curvar linhas
 
-Selecione um tópico ou uma relação. Aparecem alças redondas na linha; arraste-as para curvar a linha. Caso contrário, o Mindfrei conduz as linhas automaticamente em volta de outros tópicos. **Layout › Redefinir forma da linha** torna as linhas curvadas automáticas de novo (com `Shift`: no mapa inteiro).
+Selecione um tópico ou uma relação. Aparecem alças redondas na linha; arraste-as para curvar a linha. O ponto preenchido no meio puxa a curva inteira; os dois pontos nas pontas mudam como ela começa ali. Um clique duplo em uma alça volta a conduzir a linha automaticamente. Caso contrário, o Mindfrei conduz as linhas automaticamente em volta de outros tópicos. **Layout › Redefinir forma da linha** torna as linhas curvadas automáticas de novo (com `Shift`: no mapa inteiro).
 
 ## Contorno
 

@@ -60,6 +60,7 @@ The ribbon groups all commands into tabs. Each tab has groups, for example “Cl
 - **Slides:** create, arrange and present slides.
 - **Help:** this user guide, keyboard shortcuts, settings, updates and information about the program.
 - **Topic Format:** shape, border, fill, shadow, size and line of the selected topics, branch color, highlight and symbols. The tab appears in the accent color after the others while topics are selected; it disappears after a click on empty space or when a relationship is selected.
+- **Line Format:** shape, color, weight and arrows of the selected relationship, plus front and back. The tab appears after the others while a relationship is selected.
 - **Picture Format:** picture editing for the picture on the selected topic: corrections, color, effects, styles, border, position, rotation, cropping and size. The tab appears at the very end while a topic with a picture is selected.
 - **Title block:** appears only while you edit a title block.
 
@@ -255,11 +256,11 @@ A **callout** is a speech bubble on the topic for short remarks. Callouts get th
 
 ## Relationship
 
-**Insert › Relationship** draws an arrow from the selected topic to another one: then click the target topic. Relationships connect topics across branches. A relationship can carry a label that you can move. A click on the line selects it; then you change its color, dash style and arrowheads or delete it with `Delete`.
+**Insert › Relationship** draws an arrow from the selected topic to another one: then click the target topic. Relationships connect topics across branches. A relationship can carry a label that you can move. A click on the line selects it; then you change its color, dash style and arrowheads or delete it with `Delete`. If a line covers text, place it behind the topics with **Line Format › Send to back** or by right-clicking the line; **Bring to front** brings it back.
 
 ## Bending lines
 
-Select a topic or a relationship. Round handles appear on the line; drag them to bend the line. Otherwise Mindfrei routes lines automatically around other topics. **Layout › Reset line shape** makes bent lines automatic again (with `Shift`: for the whole map).
+Select a topic or a relationship. Round handles appear on the line; drag them to bend the line. The filled point in the middle pulls the whole curve; the two points at the ends change how it starts there. Double-click a handle to route the line automatically again. Otherwise Mindfrei routes lines automatically around other topics. **Layout › Reset line shape** makes bent lines automatic again (with `Shift`: for the whole map).
 
 ## Boundary
 

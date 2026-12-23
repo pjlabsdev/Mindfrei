@@ -3811,3 +3811,16 @@ Zellenabstände	Cell margins
 Zellinhalt löschen	Clear cell contents
 Zitat	Quote
 Änderungen aufzeichnen und an anderen Themen wiederholen	Record changes and repeat them on other topics
+Linienformat	Line Format
+Register|Linienformat	Line Format
+Aussehen der ausgewählten Beziehung: Form, Farbe, Pfeile, Vorder- und Hintergrund	Look of the selected relationship: shape, color, arrows, front and back
+In den Vordergrund	Bring to front
+In den Hintergrund	Send to back
+Beziehung in den Vordergrund	Bring relationship to front
+Beziehung in den Hintergrund	Send relationship to back
+Linie und Beschriftung über Themen und Text legen	Place the line and its label above topics and text
+Linie hinter Themen und Text legen, damit sie nichts verdeckt	Place the line behind topics and text so that it covers nothing
+Diese Linie wieder automatisch führen	Route this line automatically again
+Farbe der Beziehungslinie	Color of the relationship line
+Stärke und Strichart der Beziehungslinie	Weight and dash style of the relationship line
+Zuerst eine Beziehung auswählen	Select a relationship first

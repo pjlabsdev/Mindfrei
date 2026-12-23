@@ -81,6 +81,7 @@ mod editing;
 mod shortcuts;
 mod inspector;
 mod measure;
+mod bend_drag;
 mod drags;
 mod canvas;
 mod confirm;
@@ -217,6 +218,8 @@ pub struct Mindfrei {
     author: String,
     ctx_world: (f32, f32),
     ctx_on_node: bool,
+    /// Rechtsklick traf eine Beziehung (sie ist dann ausgewählt)
+    ctx_on_arrow: bool,
     multi: std::collections::HashSet<NodeId>,
     tools: tools::Tools,
     content: content_ui::Content,
@@ -279,8 +282,8 @@ pub struct Mindfrei {
     /// Ganze Map wird gezogen: bisheriger Versatz in Weltkoordinaten
     drag_map: Option<Vec2>,
     drag_snap_rest: Vec2,
-    /// gezogener Ziehpunkt einer Linie: Ziel, welcher der beiden, gespeicherte Form vorher
-    drag_bend: Option<(draw::BendTarget, usize, Option<route::Bend>)>,
+    /// gezogener Ziehpunkt einer Linie
+    drag_bend: Option<bend_drag::BendDrag>,
     /// Griff einer Beziehung wird gezogen: Beziehung, Griff, Aussehen vorher, Zeiger
     drag_part: Option<(usize, draw::ArrowPart, Option<String>, Pos2)>,
     /// Zeiger beim Umhängen einer Beziehung (für die Vorschau)
@@ -489,6 +492,8 @@ mod smoke;
 
 #[cfg(test)]
 mod buttons;
+#[cfg(test)]
+mod line_tests;
 #[cfg(test)]
 mod shots;
 #[cfg(test)]

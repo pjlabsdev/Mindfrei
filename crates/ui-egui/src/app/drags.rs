@@ -1,4 +1,4 @@
-//! Ziehen von Pfeilteilen und Biegepunkten, Schriftkopf-Editor.
+//! Ziehen von Pfeilteilen, Schriftkopf-Editor.
 
 use super::*;
 
@@ -57,65 +57,6 @@ impl Mindfrei {
                         _ => {}
                     }
                 }
-            }
-        }
-    }
-
-    /// Ziehpunkt einer Linie ziehen: Form live zeigen, beim Loslassen als ein Schritt
-    /// über `node.bend` bzw. `arrow.set` speichern.
-    pub(super) fn bend_drag(&mut self, resp: &egui::Response, layout: &Layout, over: Option<(draw::BendTarget, usize)>, world: (f32, f32)) {
-        let primary = resp.ctx.input(|i| i.pointer.button_down(egui::PointerButton::Primary) || i.pointer.button_released(egui::PointerButton::Primary));
-        if resp.drag_started() && primary && self.link_from.is_none() {
-            if let Some((tg, k)) = over {
-                let start = match tg {
-                    draw::BendTarget::Node(id) => self.s.map.nodes.get(id).map(|n| n.bend),
-                    draw::BendTarget::Arrow(i) => self.s.map.arrows.get(i).map(|a| a.bend),
-                };
-                if let Some(start) = start {
-                    self.commit_edit();
-                    self.drag_bend = Some((tg, k, start));
-                }
-            }
-        }
-        let Some((tg, k, start)) = self.drag_bend else { return };
-        if resp.dragged() {
-            // aktuelle Form (auch die automatische) als Ausgang nehmen und einen Ziehpunkt versetzen
-            match tg {
-                draw::BendTarget::Node(id) => {
-                    if let Some(c) = layout.curve(id) {
-                        let mut b = route::bend_of(&c);
-                        let end = if k == 0 { c[0] } else { c[3] };
-                        b[k] = (world.0 - end.0, world.1 - end.1);
-                        self.s.map.nodes[id].bend = Some(b);
-                    }
-                }
-                draw::BendTarget::Arrow(i) => {
-                    if let Some(c) = route::arrow_curve(layout, &self.s.map, i) {
-                        if let Some(mut b) = route::arrow_bend_of(layout, &self.s.map, i, &c) {
-                            let a = &self.s.map.arrows[i];
-                            let anchor = layout.get(if k == 0 { a.from } else { a.to }).map(|p| p.rect.center());
-                            if let Some(m) = anchor {
-                                b[k] = (world.0 - m.0, world.1 - m.1);
-                                self.s.map.arrows[i].bend = Some(b);
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        if resp.drag_stopped() || !resp.ctx.input(|i| i.pointer.any_down()) {
-            self.drag_bend = None;
-            let now = match tg {
-                draw::BendTarget::Node(id) => self.s.map.nodes.get_mut(id).map(|n| std::mem::replace(&mut n.bend, start)),
-                draw::BendTarget::Arrow(i) => self.s.map.arrows.get_mut(i).map(|a| std::mem::replace(&mut a.bend, start)),
-            };
-            if let Some(now) = now.filter(|&n| n != start) {
-                let v = now.map(|b| json!([[b[0].0, b[0].1], [b[1].0, b[1].1]])).unwrap_or(serde_json::Value::Null);
-                match tg {
-                    draw::BendTarget::Node(id) => self.exec("node.bend", json!({"id": id, "bend": v})),
-                    draw::BendTarget::Arrow(i) => self.exec("arrow.set", json!({"index": i, "bend": v})),
-                };
-                self.status = "Linie gebogen – Doppelklick auf einen Ziehpunkt führt sie wieder automatisch".into();
             }
         }
     }

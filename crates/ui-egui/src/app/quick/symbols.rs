@@ -221,6 +221,8 @@ pub fn icon_of(id: &str) -> Icon {
         "table.toTextDialog" => Icon::TableText,
         "table.props" => Icon::TableProps,
         "arrow.start" => Icon::Relation,
+        "arrow.front" => Icon::LineFront,
+        "arrow.back" => Icon::LineBack,
         "edit.cut" => Icon::Cut,
         "edit.paste" | "edit.pasteSpecial" | "format.paste" => Icon::Paste,
         "edit.duplicate" => Icon::Duplicate,

@@ -60,6 +60,7 @@ La cinta agrupa todos los comandos en pestañas. Cada pestaña tiene grupos, por
 - **Diapositivas:** crear, ordenar y presentar diapositivas.
 - **Ayuda:** esta guía de uso, atajos de teclado, configuración, actualizaciones e información del programa.
 - **Formato de tema:** forma, borde, relleno, sombra, tamaño y línea de los temas seleccionados, color de la rama, marcador e iconos. La pestaña aparece en el color de énfasis detrás de las demás mientras haya temas seleccionados; desaparece al hacer clic en un espacio vacío o al seleccionar una relación.
+- **Formato de línea:** forma, color, grosor y flechas de la relación seleccionada, además de delante y detrás. La pestaña aparece detrás de las demás mientras haya una relación seleccionada.
 - **Formato de imagen:** edición de la imagen del tema seleccionado: correcciones, color, efectos, estilos, borde, posición, giro, recorte y tamaño. La pestaña aparece al final mientras haya seleccionado un tema con imagen.
 - **Cajetín:** solo aparece mientras edita un cajetín.
 
@@ -255,11 +256,11 @@ Un **globo** es un bocadillo junto al tema para notas breves. Los globos reciben
 
 ## Relación
 
-**Insertar › Relación** dibuja una flecha del tema seleccionado a otro: después haga clic en el tema de destino. Las relaciones conectan temas a través de las ramas. Una relación puede llevar una etiqueta que puede mover. Un clic en la línea la selecciona; luego cambia su color, tipo de trazo y puntas de flecha o la elimina con `Supr`.
+**Insertar › Relación** dibuja una flecha del tema seleccionado a otro: después haga clic en el tema de destino. Las relaciones conectan temas a través de las ramas. Una relación puede llevar una etiqueta que puede mover. Un clic en la línea la selecciona; luego cambia su color, tipo de trazo y puntas de flecha o la elimina con `Supr`. Si una línea tapa texto, colóquela detrás de los temas con **Formato de línea › Enviar al fondo** o con un clic derecho en la línea; **Traer al frente** la recupera.
 
 ## Curvar líneas
 
-Seleccione un tema o una relación. En la línea aparecen tiradores redondos; arrástrelos para curvar la línea. Si no, Mindfrei guía las líneas automáticamente alrededor de otros temas. **Disposición › Restablecer forma de línea** vuelve a hacer automáticas las líneas curvadas (con `Mayús`: en todo el mapa).
+Seleccione un tema o una relación. En la línea aparecen tiradores redondos; arrástrelos para curvar la línea. El punto relleno del centro mueve toda la curva; los dos puntos de los extremos cambian cómo empieza allí. Un doble clic en un tirador vuelve a guiar la línea automáticamente. Si no, Mindfrei guía las líneas automáticamente alrededor de otros temas. **Disposición › Restablecer forma de línea** vuelve a hacer automáticas las líneas curvadas (con `Mayús`: en todo el mapa).
 
 ## Contorno
 

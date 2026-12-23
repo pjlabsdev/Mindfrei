@@ -137,6 +137,13 @@ impl Check {
         c.frames("Register Punktformat");
         let sel = c.app.s.sel;
         let old = c.app.s.map.nodes[sel].image.replace(super::headless::sample_picture());
+        // Beziehung vom ausgewählten Punkt zum zentralen Thema
+        c.app.s.map.arrows.push(crate::model::Arrow { from: sel, to: c.app.s.map.root, label: String::new(), color: None, bend: None, look: None });
+        c.app.sel_arrow = Some(c.app.s.map.arrows.len() - 1);
+        c.app.ribbon_tab = ribbon::LN_TAB;
+        c.frames("Register Linienformat");
+        c.app.s.map.arrows.pop();
+        c.app.sel_arrow = None;
         c.app.ribbon_tab = ribbon::IM_TAB;
         c.frames("Register Bildformat");
         c.app.run("image.cropEdit");
@@ -332,7 +339,7 @@ fn neutral(t: &str) -> bool {
     // Tastenkürzel wie „Ctrl+Shift+S“ oder „Alt+Q“.
     let keys = t.contains('+') && t.split('+').all(|p| p.chars().count() <= 1 || en_values.contains(p) || ["Alt", "Ctrl", "Cmd", "Shift", "Tab", "Enter", "Esc", "F1", "F2", "F3", "F5", "F6", "F9", "F11"].contains(&p) || p.chars().all(|c| !c.is_lowercase()));
     letters < 2
-        || ["Plan", "Plan.mm", "Alpha", "Beta", "Gamma", "note", "https://example.com", "Mindfrei", "x^2", "mm", "cm", "pt", "min", "in"].contains(&t)
+        || ["Plan", "Plan.mm", "Alpha", "Alpha  →  Plan", "Beta", "Gamma", "note", "https://example.com", "Mindfrei", "x^2", "mm", "cm", "pt", "min", "in"].contains(&t)
         || crate::fonts::FONTS.iter().any(|f| t.contains(f.0))
         || t.starts_with("Mindfrei ")
         || t.contains("github.com/")

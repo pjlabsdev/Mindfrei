@@ -49,8 +49,7 @@ impl Mindfrei {
                     self.reverse_arrow(i);
                 }
                 if pane_button(ui, Icon::Delete, tr("Löschen")).tip(tr("Diese Beziehung löschen; die Punkte bleiben")).clicked() {
-                    self.exec("arrow.remove", json!({"index": i}));
-                    self.sel_arrow = None;
+                    self.remove_arrow(i);
                 }
             });
         });
