@@ -21,8 +21,50 @@ pub(super) fn cat_item(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, selected: 
     resp
 }
 
-/// Dateitypen in zwei Spalten; der gewählte ist hinterlegt.
-pub(super) fn type_grid(ui: &mut Ui, k: &Tok, types: &[(&'static str, &str, &str)], sel: &mut &'static str) {
+/// Dateitypen mit Überschrift je Gruppe. Nach der Wahl (`folded`) bleibt nur der gewählte Typ stehen,
+/// damit die Einstellungen darunter ohne Rollen zu sehen sind; ein Klick darauf zeigt wieder alle.
+pub(super) fn type_choice(ui: &mut Ui, k: &Tok, groups: &[(&str, &[FileType])], sel: &mut &'static str, folded: &mut bool) {
+    let chosen = groups.iter().find_map(|(group, types)| types.iter().find(|t| t.0 == *sel).map(|t| (*group, *t)));
+    if let (true, Some((group, t))) = (*folded, chosen) {
+        section(ui, k, group);
+        if chosen_type(ui, k, t).clicked() {
+            *folded = false;
+        }
+        ui.add_space(12.0);
+        return;
+    }
+    for (group, types) in groups {
+        section(ui, k, group);
+        *folded |= type_grid(ui, k, types, sel);
+        ui.add_space(12.0);
+    }
+}
+
+/// Der gewählte Dateityp als eine Zeile, rechts „Ändern“ mit Pfeil.
+fn chosen_type(ui: &mut Ui, k: &Tok, (ext, name, desc): FileType) -> egui::Response {
+    let (r, resp) = ui.allocate_exact_size(vec2(500.0_f32.min(ui.available_width()), 58.0), Sense::click());
+    let change = ui.painter().layout_no_wrap(crate::i18n::tr("Ändern").into(), FontId::proportional(13.0), k.text);
+    let left = r.right() - 32.0 - change.size().x;
+    ui.painter().rect_filled(r, 4.0, if resp.hovered() { k.hover } else { k.pressed });
+    type_text(ui, k, r, (ext, name, desc), left - r.left() - 56.0);
+    let p = ui.painter();
+    p.galley(pos2(left, r.center().y - change.size().y / 2.0), change, k.text);
+    icons::paint(p, Rect::from_center_size(pos2(r.right() - 16.0, r.center().y), vec2(12.0, 12.0)), Icon::Chevron, k.text, k.text);
+    resp
+}
+
+/// Symbol, Name und Beschreibung eines Dateityps in `r`; die Beschreibung bricht bei `width` um.
+fn type_text(ui: &Ui, k: &Tok, r: Rect, (ext, name, desc): FileType, width: f32) {
+    let p = ui.painter();
+    file_icon(p, Rect::from_center_size(pos2(r.left() + 22.0, r.top() + 26.0), vec2(24.0, 30.0)), ext, k);
+    p.text(pos2(r.left() + 44.0, r.top() + 12.0), Align2::LEFT_TOP, with_ext(ext, name), FontId::new(13.5, draw::ui_bold()), k.text);
+    let wrapped = p.layout(crate::i18n::tr(desc).to_string(), FontId::proportional(12.0), k.dim, width);
+    p.galley(pos2(r.left() + 44.0, r.top() + 29.0), wrapped, k.dim);
+}
+
+/// Dateitypen in zwei Spalten; der gewählte ist hinterlegt. Meldet, ob einer angeklickt wurde.
+fn type_grid(ui: &mut Ui, k: &Tok, types: &[FileType], sel: &mut &'static str) -> bool {
+    let mut picked = false;
     for row in types.chunks(2) {
         ui.horizontal(|ui| {
             for &(ext, name, desc) in row {
@@ -34,17 +76,16 @@ pub(super) fn type_grid(ui: &mut Ui, k: &Tok, types: &[(&'static str, &str, &str
                 } else if resp.hovered() {
                     p.rect_filled(r, 4.0, k.hover);
                 }
-                file_icon(p, Rect::from_center_size(pos2(r.left() + 22.0, r.top() + 26.0), vec2(24.0, 30.0)), ext, k);
-                p.text(pos2(r.left() + 44.0, r.top() + 12.0), Align2::LEFT_TOP, with_ext(ext, name), FontId::new(13.5, draw::ui_bold()), k.text);
-                let wrapped = ui.fonts_mut(|f| f.layout(crate::i18n::tr(desc).to_string(), FontId::proportional(12.0), k.dim, 196.0));
-                ui.painter().galley(pos2(r.left() + 44.0, r.top() + 29.0), wrapped, k.dim);
+                type_text(ui, k, r, (ext, name, desc), 196.0);
                 if resp.clicked() {
                     *sel = ext;
+                    picked = true;
                 }
             }
         });
         ui.add_space(4.0);
     }
+    picked
 }
 
 /// Dateisymbol: Blatt mit Eselsohr und farbigem Schild mit der Endung.

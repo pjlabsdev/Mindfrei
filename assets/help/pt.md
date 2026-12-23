@@ -541,6 +541,7 @@ Sempre que você salva, o Mindfrei guarda a versão anterior (até 50 por arquiv
 - **Mais:** página web (HTML, expansível), Markdown, OPML, texto, JSON, calendário (.ics), tarefas (.csv), Evernote (.enex).
 - **Exportar ramo:** apenas os tópicos selecionados com seus subtópicos (abrangência **Ramo selecionado**).
 - **Exportação em lote:** vários arquivos de mapa de uma vez, com formato e conteúdo à escolha.
+- Em **Criar imagem** e **Alterar tipo de arquivo**, só o formato escolhido fica visível depois da escolha; um clique nele (**Alterar**) mostra todos novamente.
 
 O Mindfrei nunca sobrescreve o mapa aberto ao exportar. Se o arquivo de destino já existir, ele pergunta antes.
 

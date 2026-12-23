@@ -541,6 +541,7 @@ Bei jedem Speichern hebt Mindfrei die vorige Fassung auf (bis zu 50 je Datei). *
 - **Weitere:** Webseite (HTML, aufklappbar), Markdown, OPML, Text, JSON, Kalender (.ics), Aufgaben (.csv), Evernote (.enex).
 - **Ast exportieren:** nur die ausgewählten Punkte mit ihren Unterpunkten (Umfang **Ausgewählter Ast**).
 - **Stapelexport:** mehrere Map-Dateien auf einmal, Format und Inhalt wählbar.
+- Unter **Bild erstellen** und **Dateityp ändern** bleibt nach der Wahl nur das gewählte Format stehen; ein Klick darauf (**Ändern**) zeigt wieder alle.
 
 Mindfrei überschreibt beim Export nie die geöffnete Map. Gibt es die Zieldatei schon, fragt es nach.
 
