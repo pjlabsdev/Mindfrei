@@ -16,6 +16,7 @@ fn menu_icon(id: &str) -> Option<Icon> {
         "highlight" => Icon::Highlight,
         "lineSpacing" => Icon::LineSpacing,
         "arrange" => Icon::Sort,
+        "alignFree" => Icon::AlignFree,
         "select" | "tableSelect" => Icon::Selection,
         "topics" => Icon::Child,
         "picture" => Icon::Image,

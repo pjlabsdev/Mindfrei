@@ -67,24 +67,22 @@ pub(super) fn tab_insert(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         });
         let n = app.s.map.nodes[app.s.sel].clone();
         column(ui, |ui| {
-            picture_button(app, ui, k);
             if small(ui, k, Icon::Comment, "Kommentar", "Kommentar mit Name und Datum", !n.comments().is_empty(), app.gate("node.commentEdit")).clicked() {
                 app.run("node.commentEdit");
+            }
+            if small(ui, k, Icon::Formula, "Formel", "Formel in TeX-Schreibweise mit Vorschau, z. B. \\frac{a}{b}", n.formula.is_some(), app.gate("node.formulaEdit")).clicked() {
+                app.run("node.formulaEdit");
             }
             content_more_button(app, ui, k);
         });
     });
-    group(ui, k, "Objekte", |ui| {
-        let n = app.s.map.nodes[app.s.sel].clone();
-        table_button(app, ui, k);
+    group(ui, k, "Tabelle", |ui| table_button(app, ui, k));
+    // wie „Illustrationen“ in Word; Bilder einbetten steht unter Datei › Informationen
+    group(ui, k, "Illustrationen", |ui| {
         column(ui, |ui| {
-        if small(ui, k, Icon::Formula, "Formel", "Formel in TeX-Schreibweise mit Vorschau, z. B. \\frac{a}{b}", n.formula.is_some(), app.gate("node.formulaEdit")).clicked() {
-            app.run("node.formulaEdit");
-        }
-        clipart_button(app, ui, k);
-        if small(ui, k, Icon::Embed, "Bilder einbetten", "Verknüpfte Bilddateien in die Datei übernehmen, damit sie überall mitkommen", false, app.gate("file.embedImages")).clicked() {
-            app.run("file.embedImages");
-        }
+            picture_button(app, ui, k);
+            clipart_button(app, ui, k);
+            icons_button(app, ui, k, "Symbole");
         });
     });
     // wie „Kopf- und Fußzeile“ im Register Einfügen von Word
@@ -161,7 +159,7 @@ pub(super) fn tab_format(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         });
         column(ui, |ui| {
-            icons_button(app, ui, k);
+            icons_button(app, ui, k, "Weitere");
             if small(ui, k, Icon::Delete, "Entfernen", "Alle Symbole des Punkts entfernen", false, app.gate("node.clearIcons")).clicked() {
                 app.run("node.clearIcons");
             }

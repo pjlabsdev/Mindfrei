@@ -31,7 +31,7 @@ pub(super) const NO_NAME: &str = "Zuerst einen Namen eingeben";
 pub(super) const UNDER: &str = "Zuerst das Kästchen darüber einschalten";
 pub(super) const NO_KIDS: &str = "Der Punkt hat keine Unterpunkte";
 pub(super) const ONE_ONLY: &str = "Das geht nur mit einem einzelnen Punkt, gerade sind mehrere ausgewählt";
-pub(super) const LOCKED: &str = "Das Thema ist gesperrt (Start › Sperren hebt es auf)";
+pub(super) const LOCKED: &str = "Das Thema ist gesperrt (Überprüfen › Schützen hebt es auf)";
 pub(super) const NO_PREV: &str = "Darüber steht kein Nachbarpunkt, unter den der Punkt rücken könnte";
 pub(super) const BIGGEST: &str = "Die Schrift hat schon die größte Stufe";
 pub(super) const SMALLEST: &str = "Die Schrift hat schon die kleinste Stufe";
@@ -134,7 +134,7 @@ impl Mindfrei {
             "view.expandAll" => gate(m.nodes.iter().any(|n| n.alive && n.folded), "Alle Äste sind schon ausgeklappt"),
             _ if id.starts_with("view.level.") => gate(self.branches().next().is_some(), "Die Map hat keine Äste zum Einklappen")
                 .and(!id["view.level.".len()..].parse().is_ok_and(|l| self.level_shown(l)), "Die Map zeigt schon genau diese Ebenen"),
-            _ if id.starts_with("node.alignFree.") => gate(self.targets().iter().filter(|&&i| m.nodes[i].free.is_some()).count() >= 2, "Dafür mindestens zwei freie Themen auswählen"),
+            _ if id == "menu.alignFree" || id.starts_with("node.alignFree.") => gate(self.targets().iter().filter(|&&i| m.nodes[i].free.is_some()).count() >= 2, "Dafür mindestens zwei freie Themen auswählen"),
             "view.selection" => gate(self.view == View::Map, "Das geht nur in der Ansicht Mindmap"),
             _ if zoom::ZOOM.contains(&id) => gate(self.view_zoom().is_some(), "Diese Ansicht hat keinen Zoom. Er wirkt in den Ansichten Mindmap und Gantt."),
             "view.focus" => gate(self.view_root.is_some() || sel != m.root, "Das zentrale Thema zeigt schon die ganze Map. Für den Fokus einen anderen Punkt auswählen."),

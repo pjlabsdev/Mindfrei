@@ -14,7 +14,7 @@ impl Mindfrei {
                 if n.image.as_deref().is_some_and(|k| k.starts_with("data:")) {
                     self.img_crop = Some((self.s.sel, [0.0, 0.0, 0.0, 0.0]));
                 } else {
-                    self.refuse(gates::name_of(id), "Nur eingebettete Bilder lassen sich zuschneiden (Einfügen › Bilder einbetten)");
+                    self.refuse(gates::name_of(id), "Nur eingebettete Bilder lassen sich zuschneiden (Datei › Informationen › Bilder einbetten)");
                 }
             }
             "image.rotateRight" => self.exec_sel("image.transform", json!({"rotate": 90})),

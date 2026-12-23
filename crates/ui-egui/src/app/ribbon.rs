@@ -63,7 +63,7 @@ pub use font_picker::*;
 /// Ob die Oberfläche gerade dunkel ist (pro Bild gesetzt).
 pub static UI_DARK: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
-/// Format enthält das Aussehen der ganzen Map (Design, Text, Fläche, Arbeitsfläche); das Aussehen
+/// Format enthält das Aussehen der ganzen Map (Design, Text, Seite, Seitenhintergrund); das Aussehen
 /// der ausgewählten Punkte steht im Kontext-Register Punktformat.
 pub const TABS: [&str; 8] = ["Start", "Einfügen", "Format", "Gestalten", "Überprüfen", "Ansicht", "Folien", "Hilfe"];
 

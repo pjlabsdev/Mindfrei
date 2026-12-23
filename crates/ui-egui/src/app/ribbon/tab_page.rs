@@ -40,20 +40,11 @@ pub(super) fn tab_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         margins_button(app, ui, k, &ps);
         column(ui, |ui| {
             color_button(app, ui, k);
-            if check(ui, "Farbe drucken", "Papierfarbe auch in Druck und PDF; sonst weißes Papier", ps.background) {
+            if check(ui, "Farbe drucken", "Seitenfarbe auch in Druck und PDF; sonst weißes Papier", ps.background) {
                 app.exec("style.paper", json!({"printColor": !ps.background}));
             }
             behaviour_button(app, ui, k, &ps);
         });
-    });
-    group(ui, k, "Auf dem Blatt", |ui| {
-        column(ui, |ui| {
-            band_button(app, ui, k, &ps, false);
-            band_button(app, ui, k, &ps, true);
-            page_number_button(app, ui, k, &ps);
-        });
-        title_block_button(app, ui, k, &ps);
-        frame_button(app, ui, k, &ps, true);
     });
     group(ui, k, "Hilfslinien", |ui| {
         let g = ps.guides;
@@ -195,10 +186,10 @@ pub(in crate::app) fn margins_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, p
     });
 }
 
-/// Papierfarbe: helle Papiertöne, freie Farbe, wie das Design, keine.
+/// Seitenfarbe: helle Papiertöne, freie Farbe, wie das Design, keine.
 pub(in crate::app) fn color_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let cur = app.s.map.style.background.clone();
-    let b = small_menu(ui, k, Icon::Marker, "Papierfarbe", "Farbe des Papiers bzw. der unbegrenzten Arbeitsfläche", cur.is_some(), true);
+    let b = small_menu(ui, k, Icon::Marker, "Seitenfarbe", "Farbe des Papiers bzw. der unbegrenzten Arbeitsfläche", cur.is_some(), true);
     crate::app::syslook::popup(&b).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
         ui.set_width(230.0);
         crate::app::syslook::menu_head(ui, tr("Papiertöne"));

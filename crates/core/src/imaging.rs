@@ -34,7 +34,7 @@ pub fn position(n: &crate::model::Node) -> &'static str {
 /// Wendet Drehen, Spiegeln und Zuschneiden auf eine data:-Adresse an.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn transform(uri: &str, rotate: u32, flip_h: bool, flip_v: bool, crop: Option<[f32; 4]>) -> Result<String, String> {
-    let (bytes, mime) = crate::media::data_uri_bytes(uri).ok_or("nur eingebettete Bilder lassen sich bearbeiten (Einfügen › Bilder einbetten)")?;
+    let (bytes, mime) = crate::media::data_uri_bytes(uri).ok_or("nur eingebettete Bilder lassen sich bearbeiten (Datei › Informationen › Bilder einbetten)")?;
     if mime == "image/svg+xml" {
         return Err("SVG-Bilder lassen sich nicht bearbeiten".into());
     }
@@ -83,7 +83,7 @@ fn parse_aspect(s: &str) -> Option<f32> {
 /// Größter mittiger Ausschnitt mit dem Seitenverhältnis `a` (Breite : Höhe).
 #[cfg(not(target_arch = "wasm32"))]
 fn aspect_crop(uri: &str, a: f32) -> Result<[f32; 4], String> {
-    let (bytes, _) = crate::media::data_uri_bytes(uri).ok_or("nur eingebettete Bilder lassen sich bearbeiten (Einfügen › Bilder einbetten)")?;
+    let (bytes, _) = crate::media::data_uri_bytes(uri).ok_or("nur eingebettete Bilder lassen sich bearbeiten (Datei › Informationen › Bilder einbetten)")?;
     let img = image::load_from_memory(&bytes).map_err(|e| format!("Bild nicht lesbar: {e}"))?;
     let cur = img.width() as f32 / img.height().max(1) as f32;
     let (w, h) = if cur > a { (a / cur, 1.0) } else { (1.0, cur / a) };

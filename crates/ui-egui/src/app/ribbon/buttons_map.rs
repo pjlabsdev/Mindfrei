@@ -72,7 +72,7 @@ pub(in crate::app) fn colors_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 
 pub(in crate::app) fn background_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let st = app.s.map.style.clone();
-    let bgb = small_menu(ui, k, Icon::Marker, "Hintergrund", "Hintergrundfarbe, Muster, Bild und handgezeichneter Stil", st.background.is_some() || st.texture.is_some() || st.hand_drawn, true);
+    let bgb = big_menu(ui, k, Icon::Marker, "Seiten-\nfarbe", "Seitenfarbe, Muster, Bild und handgezeichneter Stil", st.background.is_some() || st.texture.is_some() || st.hand_drawn, true);
     crate::app::syslook::popup(&bgb).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
         ui.horizontal(|ui| {
             for c in PAPERS {
@@ -99,7 +99,7 @@ pub(in crate::app) fn background_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok
 
 pub(in crate::app) fn watermark_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let st = app.s.map.style.clone();
-    let wmb = small_menu(ui, k, Icon::Watermark, "Wasserzeichen", "Text schwach über die ganze Map, auch in Export und Druck", st.watermark.is_some(), true);
+    let wmb = big_menu(ui, k, Icon::Watermark, "Wasser-\nzeichen", "Text schwach über die ganze Map, auch in Export und Druck", st.watermark.is_some(), true);
     crate::app::syslook::popup(&wmb).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
         ui.set_min_width(220.0);
         for w in ["Entwurf", "Vertraulich", "Intern", "Muster"] {

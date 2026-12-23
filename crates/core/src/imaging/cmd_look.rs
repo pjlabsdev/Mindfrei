@@ -66,7 +66,7 @@ pub(crate) fn clear(n: &mut crate::model::Node) {
 /// Bilddaten verkleinern und neu packen; `None`, wenn das Ergebnis nicht kleiner wäre.
 #[cfg(not(target_arch = "wasm32"))]
 fn compress(uri: &str, edge: u32, quality: u8) -> Result<Option<String>, String> {
-    let (bytes, _) = crate::media::data_uri_bytes(uri).ok_or("nur eingebettete Bilder lassen sich komprimieren (Einfügen › Bilder einbetten)")?;
+    let (bytes, _) = crate::media::data_uri_bytes(uri).ok_or("nur eingebettete Bilder lassen sich komprimieren (Datei › Informationen › Bilder einbetten)")?;
     let img = image::load_from_memory(&bytes).map_err(|e| format!("Bild nicht lesbar: {e}"))?;
     let img = if img.width().max(img.height()) > edge { img.resize(edge, edge, image::imageops::FilterType::Lanczos3) } else { img };
     let rgba = img.to_rgba8();
