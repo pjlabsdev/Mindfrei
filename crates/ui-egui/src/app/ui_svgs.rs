@@ -154,6 +154,7 @@ pub static SVGS: &[(&str, &str)] = &[
     ("gridMajor", include_str!("../../../../assets/ui-icons/gridMajor.svg")),
     ("gridCrosses", include_str!("../../../../assets/ui-icons/gridCrosses.svg")),
     ("gridDots", include_str!("../../../../assets/ui-icons/gridDots.svg")),
+    ("alignFree", include_str!("../../../../assets/ui-icons/alignFree.svg")),
     ("snapGrid", include_str!("../../../../assets/ui-icons/snapGrid.svg")),
     ("sort", include_str!("../../../../assets/ui-icons/sort.svg")),
     ("spelling", include_str!("../../../../assets/ui-icons/spelling.svg")),

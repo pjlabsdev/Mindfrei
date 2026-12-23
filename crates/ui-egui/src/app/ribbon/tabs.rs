@@ -9,7 +9,7 @@ const CONTEXT: [(usize, &str, &str); 8] = [
     (LN_TAB, "Linienformat", "Aussehen der ausgewählten Beziehung: Form, Farbe, Pfeile, Vorder- und Hintergrund"),
     (TD_TAB, "Tabellenentwurf", "Formatvorlagen, Schattierung und Rahmen der Tabelle"),
     (TL_TAB, "Tabellenlayout", "Zeilen, Spalten, Größe, Ausrichtung und Daten der Tabelle"),
-    (PP_TAB, "Papierformat", "Papiergröße, Ränder, Papierfarbe und Hilfslinien"),
+    (PP_TAB, "Papierformat", "Papiergröße, Ränder, Seitenfarbe und Hilfslinien"),
     (GR_TAB, "Raster", "Aussehen des Rasters und Ausrichten daran"),
     (TB_TAB, "Schriftkopf", "Werkzeuge für den Schriftkopf: Vorlage, Lage und Felder"),
     (IM_TAB, "Bildformat", "Bild des ausgewählten Punkts bearbeiten: Korrekturen, Farbe, Vorlagen, Lage und Größe"),

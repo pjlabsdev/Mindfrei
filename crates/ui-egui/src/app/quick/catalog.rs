@@ -94,28 +94,29 @@ pub fn tab_of(id: &str) -> Option<&'static str> {
         "view.presentFrom" | "view.present" | "view.presentTraverse" | "view.slides" | "file.export.pptx" => "Folien",
         "view.titleBlock" | "node.tagsEdit" | "node.taskEdit" | "node.before" | "node.parent" | "node.child" | "node.sibling" | "node.main" | "node.makeMain" | "node.floating" | "node.sticky" | "node.boundary" | "node.summary"
         | "node.callout" | "node.note" | "node.link" | "node.linkPick" | "node.linkBoth" | "node.imagePick" | "node.commentEdit" | "node.attachment" | "node.remindEdit" | "node.formulaEdit"
-        | "table.insertDialog" | "table.fromTextDialog" | "file.embedImages" | "edit.addMultiple" | "arrow.start" | "paper.headerDefault" | "paper.headerNone" | "paper.footerDefault" | "paper.footerNone" | "paper.pageNumber" | "paper.pageNumberNone" => "Einfügen",
-        "words.count" | "view.comments" | "file.versions" | "file.backup" | "file.protect" => "Überprüfen",
+        | "table.insertDialog" | "table.fromTextDialog" | "edit.addMultiple" | "arrow.start" | "paper.headerDefault" | "paper.headerNone" | "paper.footerDefault" | "paper.footerNone" | "paper.pageNumber" | "paper.pageNumberNone" => "Einfügen",
+        "words.count" | "node.lock" | "view.comments" | "file.versions" | "file.backup" | "file.protect" => "Überprüfen",
         _ if id.starts_with("arrow.") && id != "arrow.start" => "Linienformat",
         "node.clearIcons" | "node.shadow" | "dialog.topic" => "Punktformat",
         "layout.balance" | "layout.freeMove" | "node.resetPosition" | "line.reset" | "dialog.mapLook" => "Gestalten",
-        "view.paperLight" | "view.paperDark" | "view.paperUi" | "style.bgImage" | "font.allBigger" | "font.allSmaller" | "style.numbering" | "style.grid" => "Format",
-        "view.collapseAll" | "view.expandAll" | "node.fold" | "node.up" | "node.down" | "node.indent" | "node.outdent" | "node.bold" | "node.italic" | "node.underline" | "node.strike" | "node.lock" | "node.delete" | "node.moveTop"
+        "style.bgImage" | "font.allBigger" | "font.allSmaller" | "style.numbering" => "Format",
+        "node.up" | "node.down" | "node.indent" | "node.outdent" | "node.bold" | "node.italic" | "node.underline" | "node.strike" | "node.delete" | "node.moveTop"
         | "node.moveBottom" | "node.copyInto" | "node.split" | "node.merge" | "font.bigger" | "font.smaller" | "format.painter" | "format.painterMulti" | "format.clearChar" | "dialog.font" | "dialog.paragraph"
         | "find" | "find.replace" => "Start",
         "view.sheetManager" | "view.sheetFields" | "view.sheetSave" | "view.sheetImport" | "view.sheetExport" => "Schriftkopf",
-        "view.map" | "view.outline" | "view.gantt" | "view.brainstorm" | "view.kanban" | "view.focus" | "view.zen" | "view.ribbon" | "view.darkMode" | "view.minimap" | "view.panel" | "view.ganttToday"
+        "view.collapseAll" | "view.expandAll" | "node.fold" | "view.paperLight" | "view.paperDark" | "view.paperUi" | "style.grid" | "view.map" | "view.outline" | "view.gantt" | "view.brainstorm" | "view.kanban" | "view.focus" | "view.zen" | "view.ribbon" | "view.darkMode" | "view.minimap" | "view.panel" | "view.ganttToday"
         | "view.ganttYear" | "view.ganttWeeks" | "view.ganttWeekLabel" | "view.ganttSummary" | "dialog.gantt" | "view.zoom100" | "view.fit" | "view.selection" | "view.zoomIn" | "view.zoomOut" | "dialog.zoom" => "Ansicht",
         "edit.duplicate" | "edit.cut" | "edit.copy" | "edit.paste" | "edit.pasteSpecial" | "edit.undo" | "edit.redo" | "edit.selectAll" => "Start",
-        "file.autosave" => return None,
-        "help.palette" | "node.sortChildren" => "Start",
+        // steht in der Titelleiste
+        "file.autosave" | "help.palette" => return None,
+        "node.sortChildren" => "Start",
         "node.attach" | "node.detach" => "Einfügen",
         "style.coloredLines" | "style.rainbow" => "Gestalten",
         "style.handDrawn" => "Format",
-        _ if any(&["node.alignFree.", "format.lineSpacing.", "node.case.", "format.style."]) => "Start",
+        _ if any(&["format.lineSpacing.", "node.case.", "format.style."]) => "Start",
         _ if any(&["format.marker.", "node.icon."]) => "Punktformat",
         _ if any(&["node.clipart."]) => "Einfügen",
-        _ if any(&["style.shape.", "style.line."]) => "Gestalten",
+        _ if any(&["style.shape.", "style.line.", "style.spacing.", "node.alignFree."]) => "Gestalten",
         _ if any(&["palette.", "style.texture.", "style.watermark."]) => "Format",
         _ if any(&["page.fitOne", "page.fitWidth", "page.printColor", "page.guide.", "page.close", "page.scale.", "page.margins.", "page.number."]) => "Papierformat",
         _ if any(&["titleBlock."]) => "Schriftkopf",
@@ -133,7 +134,7 @@ pub fn tab_of(id: &str) -> Option<&'static str> {
         _ if any(&["grid."]) => "Raster",
         _ if any(&["image."]) => "Bildformat",
         _ if any(&["paper.tb.", "paper.frame."]) => "Schriftkopf",
-        _ if any(&["paper.", "design.", "style.spacing."]) => "Format",
+        _ if any(&["paper.", "design."]) => "Format",
         _ if any(&["layout.", "direction."]) => "Gestalten",
         _ if any(&["node.shape."]) => "Punktformat",
         _ if any(&["spell.", "comment."]) => "Überprüfen",

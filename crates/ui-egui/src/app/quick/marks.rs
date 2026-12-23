@@ -300,6 +300,7 @@ pub fn marked(id: &'static str) -> (Icon, Badge) {
         "menu.topicStyles" => (Icon::TextColor, Mini(Icon::Design)),
         "menu.branchColor" => (Icon::Marker, Mini(Icon::LineCurve)),
         "menu.branchLine" => (Icon::LineCurve, TOPIC),
+        "menu.paperMode" => (Icon::PaperLight, Mini(Icon::Moon)),
         "menu.paperColor" => (Icon::Paper, Mini(Icon::Marker)),
         "menu.sheetBehaviour" => (Icon::Lock, Mini(Icon::Paper)),
         "menu.scale" => (Icon::Paper, Mini(Icon::Zoom)),
