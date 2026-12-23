@@ -10,6 +10,9 @@ pub(super) struct Look {
     pub fill: Option<Color32>,
     /// senkrechter Strich links
     pub left: Option<Color32>,
+    /// Strich oben, Strich unten
+    pub top: Option<Color32>,
+    pub bottom: Option<Color32>,
 }
 
 #[derive(Default)]
@@ -54,14 +57,30 @@ pub(super) fn sheet_name(title: &str, used: &[String]) -> String {
     name
 }
 
+/// Blattname für Bezüge.
+pub(super) fn quoted(name: &str) -> String {
+    format!("'{}'", name.replace('\'', "''"))
+}
+
 impl Book {
+    pub fn len(&self) -> usize {
+        self.sheets.len()
+    }
+
     pub fn is_empty(&self) -> bool {
         self.sheets.is_empty()
     }
 
-    pub fn add(&mut self, title: &str, sheet: Sheet) {
-        self.names.push(sheet_name(title, &self.names));
-        self.sheets.push(sheet);
+    /// Blatt anhängen; gibt seinen Namen zurück.
+    pub fn add(&mut self, title: &str, sheet: Sheet) -> String {
+        self.insert(self.sheets.len(), title, sheet)
+    }
+
+    pub fn insert(&mut self, at: usize, title: &str, sheet: Sheet) -> String {
+        let name = sheet_name(title, &self.names);
+        self.names.insert(at, name.clone());
+        self.sheets.insert(at, sheet);
+        name
     }
 
     /// Nummer des Zellformats; 0 ist das Standardformat.
@@ -118,8 +137,10 @@ impl Book {
             if let Some(c) = l.fill {
                 out.push_str(&format!("<fill><patternFill patternType=\"solid\"><fgColor rgb=\"{0}\"/><bgColor rgb=\"{0}\"/></patternFill></fill>", argb(c)));
             }
-            if let Some(c) = l.left {
-                out.push_str(&format!("<border><left style=\"thin\"><color rgb=\"{}\"/></left></border>", argb(c)));
+            // Excel verlangt die Seiten in dieser Reihenfolge
+            let sides: String = [("left", l.left), ("top", l.top), ("bottom", l.bottom)].into_iter().filter_map(|(k, c)| Some(format!("<{k} style=\"thin\"><color rgb=\"{}\"/></{k}>", argb(c?)))).collect();
+            if !sides.is_empty() {
+                out.push_str(&format!("<border>{sides}</border>"));
             }
             out.push_str("</dxf>");
         }
@@ -141,7 +162,7 @@ impl Book {
             ct.push_str(&format!("<Override PartName=\"/xl/worksheets/sheet{n}.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/>"));
             wb.push_str(&format!("<sheet name=\"{}\" sheetId=\"{n}\" r:id=\"rId{}\"/>", xa(name), n + 1));
             rels.push_str(&format!("<Relationship Id=\"rId{}\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet\" Target=\"worksheets/sheet{n}.xml\"/>", n + 1));
-            let quoted = x(&format!("'{}'", name.replace('\'', "''")));
+            let quoted = x(&quoted(name));
             if let Some((r, c)) = s.filter {
                 filters.push_str(&format!("<definedName name=\"_xlnm._FilterDatabase\" localSheetId=\"{i}\" hidden=\"1\">{quoted}!$A$1:${}${r}</definedName>", col_name(c)));
             }
@@ -154,7 +175,8 @@ impl Book {
         if !filters.is_empty() || !titles.is_empty() {
             wb.push_str(&format!("<definedNames>{filters}{titles}</definedNames>"));
         }
-        wb.push_str("</workbook>");
+        // beim Öffnen alles neu rechnen: der heutige Tag kann ein anderer sein als beim Speichern
+        wb.push_str("<calcPr calcId=\"191029\" fullCalcOnLoad=\"1\"/></workbook>");
         rels.push_str("</Relationships>");
         let mut z = Zip::new();
         z.add("[Content_Types].xml", ct.as_bytes())?;
@@ -163,7 +185,7 @@ impl Book {
         z.add("xl/_rels/workbook.xml.rels", rels.as_bytes())?;
         z.add("xl/styles.xml", self.styles_xml().as_bytes())?;
         for (i, s) in self.sheets.iter().enumerate() {
-            z.add(&format!("xl/worksheets/sheet{}.xml", i + 1), s.xml(i == 0).as_bytes())?;
+            z.add(&format!("xl/worksheets/sheet{}.xml", i + 1), s.xml(i == 0, &quoted(&self.names[i])).as_bytes())?;
             if let Some(r) = s.rels() {
                 z.add(&format!("xl/worksheets/_rels/sheet{}.xml.rels", i + 1), r.as_bytes())?;
             }

@@ -44,6 +44,7 @@ impl Scene<'_> {
                 Motif::Metro | Motif::Circuit => return chamfer(a, b, vertical),
                 Motif::Drafting | Motif::Pixel | Motif::Glass => return elbow(a, b, vertical),
                 Motif::Office(o) if office::angular(o) => return elbow(a, b, vertical),
+                Motif::Plan(o) if plan::corner(o).is_some() => return elbow(a, b, vertical),
                 Motif::Stars | Motif::Folded => return vec![a, b],
                 Motif::Pinboard => {
                     // Schnur hängt durch
@@ -71,6 +72,7 @@ impl Scene<'_> {
             Motif::Stars => w * 3.0,
             Motif::Circuit | Motif::DeepSea | Motif::Contours => w * 1.6,
             Motif::Office(o) => office::mark(o, w),
+            Motif::Plan(o) => plan::mark(o, z),
             _ => 0.0,
         };
         let cut;
@@ -205,6 +207,7 @@ impl Scene<'_> {
                 pen.polyline(pts, w * 0.35, mix(col, Color32::WHITE, 0.35), false);
             }
             Motif::Office(o) => self.office_edge(pen, o, pts, w, col, small),
+            Motif::Plan(o) => self.plan_edge(pen, o, pts, w, col, small),
             Motif::Pixel => {
                 let s = w.max(1.5);
                 for (p, _) in along(pts, s * 1.9) {

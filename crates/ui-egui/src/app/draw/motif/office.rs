@@ -41,7 +41,7 @@ fn bottom_strip(r: Rect, h: f32) -> Rect {
 
 impl Scene<'_> {
     /// Akzent Nr. `k` des Farbschemas selbst, unabhängig von der Farbfolge der Äste.
-    fn hue(&self, k: usize) -> Color32 {
+    pub(super) fn hue(&self, k: usize) -> Color32 {
         design_of(self.map).and_then(|(_, pal)| mindfrei_core::edraw::P::t(3 + (k % 10) as u8, 0, 0).resolve(pal, None, 1)).unwrap_or(self.theme.text)
     }
 

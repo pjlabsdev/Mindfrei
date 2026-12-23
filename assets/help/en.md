@@ -338,11 +338,11 @@ Switching to another arrangement removes free positions and bent branches so tha
 
 ## Designs
 
-The **Format** tab offers 82 design themes, 27 of them in the **Creative** and **Business** groups: each carries a complete visual idea, such as a transit map, a constellation, a circuit board, stained glass or a pinboard, or for business an annual report, key figures, an org chart or milestones, with its own background, lines and a matching font. Choose another pattern or none under **Background**; **From the design** brings the original back. A design sets the shapes, lines, colors and fonts of the whole map. Move the mouse over a design to preview it; a click applies it. **All designs** shows the whole gallery.
+The **Format** tab offers 92 design themes, 27 of them in the **Creative** and **Business** groups: each carries a complete visual idea, such as a transit map, a constellation, a circuit board, stained glass or a pinboard, or for business an annual report, key figures, an org chart or milestones, with its own background, lines and a matching font. Ten more in the **Project management** group are deliberately plain, with few colors, fine lines and mostly an empty background, such as work breakdown, phase plan, plant engineering or mechanical engineering. Choose another pattern or none under **Background**; **From the design** brings the original back. A design sets the shapes, lines, colors and fonts of the whole map. Move the mouse over a design to preview it; a click applies it. **All designs** shows the whole gallery.
 
 ## Colors
 
-**Colors** changes only the color scheme (78 to choose from); shapes and lines stay.
+**Colors** changes only the color scheme (88 to choose from); shapes and lines stay.
 
 ## Text of the whole map
 
@@ -414,7 +414,7 @@ All topics with a start and end as bars on a timeline, with owner and progress.
 - **Plan vs. actual › Keep current plan** remembers all dates. A thin grey bar then shows the original plan, and the hint on the bar states the difference in working days.
 - Tasks whose end has passed and that are not yet at 100 % appear in red (can be turned off in the same menu).
 - “WD” stands for working days (Monday to Friday).
-- **Export as table** saves the tasks with a timeline as an Excel workbook. In Excel the bars follow when you change dates. CSV for other spreadsheet programs is also available.
+- **Export as table** saves the tasks with a timeline as an Excel workbook. In Excel the bars follow when you change dates. Linked tasks move back when a predecessor ends later; to move them there, change **Frühestens ab** (earliest start) or **Dauer** (duration). The line for today and the timeline keep up as well. CSV for other spreadsheet programs is also available.
 - **Export chart …** opens **File › Export** with the Gantt chart as PDF or image. Long plans run over several sheets, with the timeline on each of them.
 - In the **View** tab, the checkboxes in the **Show** group (in the Gantt view) turn the **Today line** (red, at today’s date), the **Year** row and the **Weeks** row (calendar weeks, ISO 8601) on and off. The arrow next to it sets whether “W” stands before the week number (“W52” or just “52”); export and print follow this.
 

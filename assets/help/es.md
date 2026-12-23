@@ -338,11 +338,11 @@ Al cambiar a otra disposición se anulan las posiciones libres y las ramas curva
 
 ## Diseños
 
-La pestaña **Formato** ofrece 82 temas de diseño, 27 de ellos en los grupos **Creativos** y **Negocios**: cada uno desarrolla una idea visual completa, como un plano de metro, una constelación, una placa de circuito, una vidriera o un tablón de corcho, o, para los negocios, un informe anual, indicadores, un organigrama o hitos, con fondo y líneas propios y una fuente a juego. En **Fondo** puede elegir otro patrón o ninguno; **Del diseño** recupera el original. Un diseño define las formas, líneas, colores y fuentes de todo el mapa. Pase el ratón sobre un diseño para verlo en vista previa; un clic lo aplica. **Todos los diseños** muestra la galería completa.
+La pestaña **Formato** ofrece 92 temas de diseño, 27 de ellos en los grupos **Creativos** y **Negocios**: cada uno desarrolla una idea visual completa, como un plano de metro, una constelación, una placa de circuito, una vidriera o un tablón de corcho, o, para los negocios, un informe anual, indicadores, un organigrama o hitos, con fondo y líneas propios y una fuente a juego. Otros diez, en el grupo **Gestión de proyectos**, son deliberadamente sobrios, con pocos colores, líneas finas y casi siempre un fondo vacío, como desglose del trabajo, plan de fases, ingeniería de plantas o ingeniería mecánica. En **Fondo** puede elegir otro patrón o ninguno; **Del diseño** recupera el original. Un diseño define las formas, líneas, colores y fuentes de todo el mapa. Pase el ratón sobre un diseño para verlo en vista previa; un clic lo aplica. **Todos los diseños** muestra la galería completa.
 
 ## Colores
 
-**Colores** cambia solo la combinación de colores (78 para elegir); formas y líneas se mantienen.
+**Colores** cambia solo la combinación de colores (88 para elegir); formas y líneas se mantienen.
 
 ## Texto de todo el mapa
 
@@ -414,7 +414,7 @@ Todos los temas con inicio y fin como barras en una línea de tiempo, con respon
 - **Plan y real › Guardar el plan actual** recuerda todas las fechas. Una fina barra gris muestra después el plan original, y la indicación de la barra dice la diferencia en días laborables.
 - Las tareas cuyo fin ha pasado y que aún no están al 100 % aparecen en rojo (se desactiva en el mismo menú).
 - «DL» significa días laborables (de lunes a viernes).
-- **Exportar como tabla** guarda las tareas con línea de tiempo como libro de Excel. En Excel, las barras se mueven al cambiar las fechas. También se puede elegir CSV para otras hojas de cálculo.
+- **Exportar como tabla** guarda las tareas con línea de tiempo como libro de Excel. En Excel, las barras se mueven al cambiar las fechas. Las tareas vinculadas se retrasan si una predecesora termina más tarde; para moverlas allí, cambie **Frühestens ab** (inicio más temprano) o **Dauer** (duración). La línea de hoy y la línea de tiempo también se actualizan. También se puede elegir CSV para otras hojas de cálculo.
 - **Exportar diagrama …** abre **Archivo › Exportar** con el diagrama de Gantt como PDF o imagen. Los planes largos ocupan varias hojas, con la línea de tiempo en cada una.
 - En la pestaña **Vista**, las casillas del grupo **Mostrar** (en la vista Gantt) activan y desactivan la **Línea de hoy** (roja, en la fecha de hoy), la fila **Año** y la fila **Semanas** (semanas del calendario, ISO 8601). La flecha de al lado define si aparece «S» delante del número de semana («S52» o solo «52»); la exportación y la impresión lo siguen.
 
