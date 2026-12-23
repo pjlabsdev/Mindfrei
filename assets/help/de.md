@@ -338,11 +338,11 @@ Beim Wechsel auf eine andere Anordnung werden freie Lagen und gebogene Äste auf
 
 ## Designs
 
-Das Register **Format** bietet 82 Designvorlagen. 27 davon bilden die Gruppen **Kreativ** und **Business**: Sie bringen eine ganze Bildidee mit, etwa Liniennetz, Sternbild, Platine, Buntglas oder Pinnwand, für Geschäftliches etwa Geschäftsbericht, Kennzahlen, Organigramm oder Meilensteine, mit eigenem Hintergrund, eigenen Linien und passender Schrift. Ein anderes Muster oder gar keines wählen Sie unter **Hintergrund**; **Vom Design** holt das ursprüngliche zurück. Ein Design legt Formen, Linien, Farben und Schriften der ganzen Map fest. Fahren Sie mit der Maus über ein Design, um die Vorschau zu sehen; ein Klick wendet es an. **Alle Designs** zeigt die ganze Galerie.
+Das Register **Format** bietet 92 Designvorlagen. 27 davon bilden die Gruppen **Kreativ** und **Business**: Sie bringen eine ganze Bildidee mit, etwa Liniennetz, Sternbild, Platine, Buntglas oder Pinnwand, für Geschäftliches etwa Geschäftsbericht, Kennzahlen, Organigramm oder Meilensteine, mit eigenem Hintergrund, eigenen Linien und passender Schrift. Zehn weitere in der Gruppe **Projektmanagement** sind bewusst sachlich gehalten, mit wenigen Farben, feinen Linien und meist leerem Hintergrund, etwa Projektstrukturplan, Phasenplan, Anlagenbau oder Maschinenbau. Ein anderes Muster oder gar keines wählen Sie unter **Hintergrund**; **Vom Design** holt das ursprüngliche zurück. Ein Design legt Formen, Linien, Farben und Schriften der ganzen Map fest. Fahren Sie mit der Maus über ein Design, um die Vorschau zu sehen; ein Klick wendet es an. **Alle Designs** zeigt die ganze Galerie.
 
 ## Farben
 
-**Farben** wechselt nur das Farbschema (78 zur Auswahl), Formen und Linien bleiben.
+**Farben** wechselt nur das Farbschema (88 zur Auswahl), Formen und Linien bleiben.
 
 ## Text der ganzen Map
 
@@ -414,7 +414,7 @@ Alle Punkte mit Start und Ende als Balken auf einer Zeitleiste, mit Verantwortli
 - **Soll-Ist › Jetzigen Plan festhalten** merkt sich alle Termine. Danach zeigt ein dünner grauer Balken den ursprünglichen Plan, und der Hinweis am Balken nennt die Abweichung in Arbeitstagen.
 - Aufgaben, deren Ende vorbei ist und die noch nicht bei 100 % stehen, erscheinen rot (im selben Menü abschaltbar).
 - „AT“ steht für Arbeitstage (Montag bis Freitag).
-- **Als Tabelle exportieren** speichert die Aufgaben mit Zeitachse als Excel-Arbeitsmappe. In Excel wandern die Balken mit, wenn Sie Termine ändern. Wahlweise gibt es CSV für andere Tabellenprogramme.
+- **Als Tabelle exportieren** speichert die Aufgaben mit Zeitachse als Excel-Arbeitsmappe. In Excel wandern die Balken mit, wenn Sie Termine ändern. Verknüpfte Aufgaben rücken nach, wenn ein Vorgänger später endet; verschieben lassen sie sich dort über **Frühestens ab** und **Dauer**. Die Linie für heute und die Zeitachse laufen mit. Wahlweise gibt es CSV für andere Tabellenprogramme.
 - **Diagramm exportieren …** öffnet **Datei › Exportieren** mit dem Gantt-Diagramm als PDF oder Bild. Lange Pläne laufen über mehrere Blätter, die Zeitachse steht auf jedem.
 - Im Register **Ansicht** schalten Sie in der Gantt-Ansicht in der Gruppe **Anzeigen** per Kontrollkästchen die **Heute-Linie** (rot, beim heutigen Datum), die Zeile **Jahr** und die Zeile **Wochen** (Kalenderwochen nach ISO 8601) ein und aus. Der Pfeil daneben legt fest, ob „KW“ vor der Wochenzahl steht („KW 52“ oder nur „52“); Export und Druck übernehmen das.
 
@@ -468,6 +468,8 @@ Für technische Unterlagen kann jedes Blatt einen **Schriftkopf** (Zeichnungssch
 ## Schriftkopf einschalten
 
 **Einfügen › Kopf- und Fußzeile › Schriftkopf** blendet ihn ein. Zum Bearbeiten doppelklicken Sie auf den Schriftkopf; dann erscheint das Register **Schriftkopf**. `Esc` oder ein Klick neben den Schriftkopf führt zurück zur Map.
+
+Hat die Arbeitsfläche noch kein Blatt und passt die Map nicht auf eines, wird sie auf ein Blatt verkleinert. Mehrere Blätter in Originalgröße bekommen Sie unter **Format › Papier › Maßstab**, wenn Sie **Auf ein Blatt verkleinern** ausschalten. Bei der Arbeit zeigt nur die Mindmap das Blatt, nicht Gantt, Gliederung oder Kanban.
 
 ## Felder
 

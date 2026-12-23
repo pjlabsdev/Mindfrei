@@ -52,8 +52,9 @@ impl Mindfrei {
     /// Schriftkopf einschalten und sein Kontext-Register zeigen; `field` gleich bearbeiten.
     pub(super) fn open_title_block(&mut self, field: Option<usize>) {
         let ps = self.s.map.style.page.as_deref().map(crate::page::PageSetup::decode).unwrap_or_default();
-        if !ps.title_block.visible() {
-            self.exec("style.paper", json!({"titleBlock": {"on": true}}));
+        // auch ein eingeschalteter Schriftkopf fehlt, solange die Arbeitsfläche kein Blatt hat
+        if !ps.canvas || !ps.title_block.visible() {
+            self.exec_sheet("style.paper", json!({"titleBlock": {"on": true}}));
         }
         self.page_tools = false;
         self.tb_tools = true;

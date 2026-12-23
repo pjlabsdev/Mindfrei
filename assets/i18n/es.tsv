@@ -1874,6 +1874,18 @@ Marmor	Mármol
 Nadelstreifen	Raya diplomática
 Welthandel	Comercio mundial
 Plakatraster	Retícula de cartel
+# Eigene Designvorlagen für Projektmanagement
+Projektmanagement	Gestión de proyectos
+Projektstrukturplan	Desglose del trabajo
+Phasenplan	Plan de fases
+Konzern	Grupo empresarial
+Lenkungsausschuss	Comité de dirección
+Anlagenbau	Ingeniería de plantas
+Maschinenbau	Ingeniería mecánica
+Fertigung	Fabricación
+Bauprojekt	Proyecto de construcción
+Energie und Umwelt	Energía y medioambiente
+Leitstand	Sala de control
 # Dialogfenster wie in Office
 OK	Aceptar
 Nicht speichern	No guardar
@@ -2483,6 +2495,7 @@ Keine passende Vorlage.	Ninguna plantilla coincide.
 Vorlagendatei (.normblatt) in die eigenen Vorlagen aufnehmen	Añadir un archivo de plantilla (.normblatt) a sus plantillas
 Nur eigene Vorlagen lassen sich umbenennen	Solo se pueden renombrar plantillas propias
 Nur eigene Vorlagen lassen sich löschen	Solo se pueden eliminar plantillas propias
+Eingefügt. Das Blatt erscheint in Vorschau, Druck und Export jeder Ansicht, beim Arbeiten nur in der Mindmap.	Insertado. La hoja aparece en la vista previa, la impresión y la exportación de todas las vistas; mientras trabaja, solo en el mapa mental.
 Vorlage angewendet: {}	Plantilla aplicada: {}
 Vorlagen verwalten …	Administrar plantillas …
 Aktuelles Normblatt als Vorlage speichern …	Guardar la hoja actual como plantilla …

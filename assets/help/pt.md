@@ -338,11 +338,11 @@ Ao mudar para outro layout, as posições livres e os ramos curvados são desfei
 
 ## Designs
 
-A guia **Formatar** oferece 82 temas de design, 27 deles nos grupos **Criativos** e **Negócios**: cada um traz uma ideia visual completa, como um mapa do metrô, uma constelação, uma placa de circuito, um vitral ou um quadro de cortiça, ou, para negócios, um relatório anual, indicadores, um organograma ou marcos, com fundo e linhas próprios e uma fonte combinando. Escolha outro padrão ou nenhum em **Fundo**; **Do design** traz o original de volta. Um design define formas, linhas, cores e fontes do mapa inteiro. Passe o mouse sobre um design para ver a prévia; um clique o aplica. **Todos os designs** mostra a galeria completa.
+A guia **Formatar** oferece 92 temas de design, 27 deles nos grupos **Criativos** e **Negócios**: cada um traz uma ideia visual completa, como um mapa do metrô, uma constelação, uma placa de circuito, um vitral ou um quadro de cortiça, ou, para negócios, um relatório anual, indicadores, um organograma ou marcos, com fundo e linhas próprios e uma fonte combinando. Outros dez, no grupo **Gestão de projetos**, são propositalmente sóbrios, com poucas cores, linhas finas e quase sempre fundo vazio, como estrutura analítica, plano de fases, engenharia de plantas ou engenharia mecânica. Escolha outro padrão ou nenhum em **Fundo**; **Do design** traz o original de volta. Um design define formas, linhas, cores e fontes do mapa inteiro. Passe o mouse sobre um design para ver a prévia; um clique o aplica. **Todos os designs** mostra a galeria completa.
 
 ## Cores
 
-**Cores** troca apenas o esquema de cores (78 à escolha); formas e linhas permanecem.
+**Cores** troca apenas o esquema de cores (88 à escolha); formas e linhas permanecem.
 
 ## Texto do mapa inteiro
 
@@ -414,7 +414,7 @@ Todos os tópicos com início e fim como barras em uma linha do tempo, com respo
 - **Previsto/real › Guardar o plano atual** guarda todas as datas. Uma fina barra cinza mostra depois o plano original, e a dica da barra informa a diferença em dias úteis.
 - Tarefas cujo término passou e que ainda não estão em 100 % aparecem em vermelho (pode ser desligado no mesmo menu).
 - “DU” significa dias úteis (de segunda a sexta).
-- **Exportar como tabela** salva as tarefas com linha do tempo como pasta de trabalho do Excel. No Excel, as barras acompanham as datas alteradas. CSV para outras planilhas também está disponível.
+- **Exportar como tabela** salva as tarefas com linha do tempo como pasta de trabalho do Excel. No Excel, as barras acompanham as datas alteradas. As tarefas vinculadas são adiadas quando uma predecessora termina mais tarde; para movê-las, altere **Frühestens ab** (início mais cedo) ou **Dauer** (duração). A linha de hoje e a linha do tempo também acompanham. CSV para outras planilhas também está disponível.
 - **Exportar diagrama …** abre **Arquivo › Exportar** com o diagrama de Gantt como PDF ou imagem. Planos longos ocupam várias folhas, com a linha do tempo em cada uma.
 - Na guia **Exibir**, as caixas do grupo **Mostrar** (no modo Gantt) ligam e desligam a **Linha de hoje** (vermelha, na data de hoje), a linha **Ano** e a linha **Semanas** (semanas do calendário, ISO 8601). A seta ao lado define se “S” aparece antes do número da semana (“S52” ou só “52”); a exportação e a impressão seguem essa escolha.
 
@@ -468,6 +468,8 @@ Para documentação técnica, cada folha pode ter um **carimbo** e uma **moldura
 ## Ativar o carimbo
 
 **Inserir › Cabeçalho e rodapé › Carimbo** o exibe. Para editá-lo, clique duas vezes no carimbo; aparece a guia **Carimbo**. `Esc` ou um clique ao lado do carimbo volta ao mapa.
+
+Se a área de trabalho ainda não tem folha e o mapa não cabe em uma, ele é reduzido para uma única folha. Para várias folhas em tamanho original, desative **Reduzir a uma folha** no menu de escala da guia do papel. Durante o trabalho, só o mapa mental mostra a folha, não Gantt, a estrutura nem Kanban.
 
 ## Campos
 

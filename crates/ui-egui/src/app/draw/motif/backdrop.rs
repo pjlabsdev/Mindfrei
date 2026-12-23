@@ -21,6 +21,7 @@ impl Scene<'_> {
             Motif::Pinboard => self.bg_cork(pen, area),
             Motif::Pixel => self.bg_pixel(pen, area),
             Motif::Office(o) => self.office_backdrop(pen, o, area),
+            Motif::Plan(o) => self.plan_backdrop(pen, o, area),
         }
     }
 

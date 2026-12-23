@@ -26,7 +26,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 if p.get("sheet").and_then(Json::as_bool).unwrap_or(true) {
                     let dir = crate::sheet::library_dir();
                     if let Some(t) = dir.as_deref().and_then(crate::sheet::default_template).and_then(|id| crate::sheet::find_template(dir.as_deref(), &id)) {
-                        crate::sheet::apply_template(s, &t);
+                        crate::sheet::apply_template(s, &t, &Json::Null);
                         return Ok(json!({"sheet": t.id}));
                     }
                 }

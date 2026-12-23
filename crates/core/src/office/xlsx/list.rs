@@ -8,7 +8,7 @@ const MAX_LEVELS: usize = 100;
 
 pub(super) const HEAD: Style = Style { bold: true, size: 0, color: None, fill: Some(Color32::from_rgb(0xE8, 0xEE, 0xF2)), border: Border::Thin, num: "", align: "", wrap: false, indent: 0, link: false };
 
-pub(super) fn sheet(book: &mut Book, map: &Map) -> R<Sheet> {
+pub(super) fn sheet(book: &mut Book, map: &Map, plan: Option<&Plan>) -> R<Sheet> {
     let mut s = Sheet { grid: true, freeze: (0, 1), titles: Some((1, 1)), ..Default::default() };
     let ids = map.preorder();
     let depths: Vec<usize> = ids.iter().map(|&i| map.depth(i)).collect();
@@ -17,6 +17,7 @@ pub(super) fn sheet(book: &mut Book, map: &Map) -> R<Sheet> {
     head.extend((0..=levels).map(|d| if d == 0 { "Zentrales Thema".into() } else { format!("Ebene {d}") }));
     let base = head.len();
     head.extend(["Notiz", "Link", TASK_START, TASK_END, TASK_OWNER, TASK_PROGRESS, "Tags", "Weiteres"].map(String::from));
+    let relations = Relations::new(map, ids.iter().enumerate().map(|(i, &id)| (id, i + 2)).collect());
     for (c, h) in head.iter().enumerate() {
         s.text(book, 1, c, h, &HEAD);
     }
@@ -25,6 +26,7 @@ pub(super) fn sheet(book: &mut Book, map: &Map) -> R<Sheet> {
     for (k, w) in [44.0, 30.0, 12.0, 12.0, 20.0, 12.0, 20.0, 36.0].into_iter().enumerate() {
         s.width(base + k, base + k, w);
     }
+    relations.head(&mut s, book, head.len());
     let top = Style { wrap: true, ..Default::default() };
     let date = Style { num: DATE, align: "left", ..top };
     for (i, &id) in ids.iter().enumerate() {
@@ -36,14 +38,14 @@ pub(super) fn sheet(book: &mut Book, map: &Map) -> R<Sheet> {
         s.text(book, r, 2 + d.min(levels), &one_line(&n.text), &Style { bold: d <= 1, ..top });
         s.text(book, r, base, &n.note, &top);
         put_link(&mut s, book, r, base + 1, n, &top);
-        put_date(&mut s, book, r, base + 2, n.attr(TASK_START), &date);
-        put_date(&mut s, book, r, base + 3, n.attr(TASK_END), &date);
+        let percent = Style { num: PERCENT, align: "left", ..top };
+        put_task(&mut s, book, (r, [base + 2, base + 3, base + 5]), n, plan.and_then(|p| p.row(map, id)), (&date, &percent));
         s.text(book, r, base + 4, n.attr(TASK_OWNER).unwrap_or(""), &top);
-        put_progress(&mut s, book, r, base + 5, n, &Style { num: PERCENT, align: "left", ..top });
         s.text(book, r, base + 6, &n.tags().join(", "), &top);
         s.text(book, r, base + 7, &rest(n), &top);
+        relations.put(&mut s, book, (r, head.len()), id, &top);
     }
-    s.filter = Some((ids.len() + 1, head.len() - 1));
+    s.filter = Some((ids.len() + 1, head.len() + relations.columns() - 1));
     Ok(s)
 }
 

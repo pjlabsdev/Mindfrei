@@ -169,8 +169,8 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             st.hand_drawn = d.hand_drawn();
             st.texture = d.paper.then(|| "paper".to_string());
             if crate::edraw::own::motif(d.id).is_some() {
-                // eigener Hintergrund des Designs statt Muster und Verlauf
-                st.texture = Some("design".into());
+                // eigener (oder leerer) Hintergrund des Designs statt Muster und Verlauf
+                st.texture = crate::edraw::own::backdrop(d.id).then(|| "design".to_string());
                 st.gradient = None;
             }
             Ok(json!({"style": st.encode()}))

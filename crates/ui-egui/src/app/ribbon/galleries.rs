@@ -129,7 +129,7 @@ pub(super) fn gallery_grid<T>(ui: &mut Ui, k: &Tok, id: &str, groups: &[(&str, V
     picked
 }
 
-/// „Alle Designs“: gespeicherte Designs, dann die Vorlagen (Kreativ, Business, Hell, Dunkel).
+/// „Alle Designs“: gespeicherte Designs, dann die Vorlagen (Kreativ, Business, Projektmanagement, Hell, Dunkel).
 pub(super) fn design_gallery(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let designs = crate::theme::designs();
     let cur = app.current_design();
@@ -165,7 +165,7 @@ pub(super) fn design_gallery(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         }
     });
     ui.separator();
-    let groups: Vec<(&str, Vec<&crate::theme::Design>)> = ["Kreativ", "Business", "Hell", "Dunkel"].iter().map(|g| (*g, designs.iter().filter(|d| d.group == *g).collect())).collect();
+    let groups: Vec<(&str, Vec<&crate::theme::Design>)> = ["Kreativ", "Business", "Projektmanagement", "Hell", "Dunkel"].iter().map(|g| (*g, designs.iter().filter(|d| d.group == *g).collect())).collect();
     let all: Vec<&crate::theme::Design> = groups.iter().flat_map(|(_, v)| v.iter().copied()).collect();
     let picked = gallery_grid(ui, k, "designs", &groups, |ui, d| design_card(app, ui, k, d, cur.as_deref() == Some(d.name), GALLERY_CARD).clicked());
     if let Some(i) = picked {
@@ -324,7 +324,7 @@ pub(super) fn design_style(base: &crate::model::MapStyle, d: &crate::theme::Desi
     st.colored_lines = d.colored_lines;
     st.background = None;
     let own = mindfrei_core::edraw::own::motif(d.edraw).is_some();
-    st.texture = own.then(|| "design".to_string());
+    st.texture = mindfrei_core::edraw::own::backdrop(d.edraw).then(|| "design".to_string());
     if own {
         st.gradient = None;
     }

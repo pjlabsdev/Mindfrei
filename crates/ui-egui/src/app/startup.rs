@@ -110,6 +110,7 @@ impl Mindfrei {
             zoom: 1.0,
             fit_next: true,
             fit_grow: false,
+            fit_sheet: false,
             center_on: None,
             view_root: None,
             ctx: Some(egui_ctx.clone()),

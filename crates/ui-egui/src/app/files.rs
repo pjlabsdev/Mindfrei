@@ -41,6 +41,7 @@ impl Mindfrei {
         self.fit_next = true;
         self.open_fit = true;
         self.fit_grow = false;
+        self.fit_sheet = false;
         self.edit = None;
         self.label_edit = None;
         self.view_root = None;

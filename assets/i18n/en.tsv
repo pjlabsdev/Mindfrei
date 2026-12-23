@@ -1874,6 +1874,18 @@ Marmor	Marble
 Nadelstreifen	Pinstripe
 Welthandel	World trade
 Plakatraster	Poster grid
+# Eigene Designvorlagen für Projektmanagement
+Projektmanagement	Project management
+Projektstrukturplan	Work breakdown
+Phasenplan	Phase plan
+Konzern	Corporate
+Lenkungsausschuss	Steering committee
+Anlagenbau	Plant engineering
+Maschinenbau	Mechanical engineering
+Fertigung	Manufacturing
+Bauprojekt	Construction project
+Energie und Umwelt	Energy and environment
+Leitstand	Control room
 # Dialogfenster wie in Office
 OK	OK
 Nicht speichern	Don't Save
@@ -2483,6 +2495,7 @@ Keine passende Vorlage.	No matching template.
 Vorlagendatei (.normblatt) in die eigenen Vorlagen aufnehmen	Add a template file (.normblatt) to your own templates
 Nur eigene Vorlagen lassen sich umbenennen	Only your own templates can be renamed
 Nur eigene Vorlagen lassen sich löschen	Only your own templates can be deleted
+Eingefügt. Das Blatt erscheint in Vorschau, Druck und Export jeder Ansicht, beim Arbeiten nur in der Mindmap.	Inserted. The sheet appears in the preview, print and export of every view; while you work, only in the mind map.
 Vorlage angewendet: {}	Template applied: {}
 Vorlagen verwalten …	Manage templates …
 Aktuelles Normblatt als Vorlage speichern …	Save current sheet as template …

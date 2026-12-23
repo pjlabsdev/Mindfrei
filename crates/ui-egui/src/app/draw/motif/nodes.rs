@@ -8,6 +8,9 @@ impl Scene<'_> {
         if let Motif::Office(o) = m {
             return self.office_node(pen, o, p);
         }
+        if let Motif::Plan(o) = m {
+            return self.plan_node(pen, o, p);
+        }
         if p.is_text() {
             return self.motif_text(pen, m, p);
         }
@@ -147,7 +150,7 @@ impl Scene<'_> {
             Motif::Pinboard => self.note(pen, p),
             Motif::Pixel => self.pixel_node(pen, p),
             // oben erledigt
-            Motif::Office(_) => {}
+            Motif::Office(_) | Motif::Plan(_) => {}
         }
     }
 

@@ -216,7 +216,7 @@ impl Manager {
             Act::Apply => {
                 app.commit_tb_edit();
                 app.tb_sel = None;
-                match app.exec("sheet.apply", json!({"id": id})) {
+                match app.apply_sheet(&id) {
                     Some(_) => {
                         app.status = crate::i18n::trf("Vorlage angewendet: {}", &[&current.as_ref().map(template_name).unwrap_or_default()]);
                         keep = false;

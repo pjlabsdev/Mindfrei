@@ -77,16 +77,16 @@ impl Mindfrei {
     }
 
     /// Normblatt-Vorlage anwenden (Arbeitsfläche wie bei [`Self::set_paper`]).
-    pub(super) fn apply_sheet(&mut self, id: &str) {
-        let canvas = self.page_setup().canvas;
+    pub(super) fn apply_sheet(&mut self, id: &str) -> Option<serde_json::Value> {
         if self.backstage.is_none() {
-            self.exec("sheet.apply", json!({"id": id}));
-        } else if let Some(t) = sheet::find_template(sheet::library_dir().as_deref(), id) {
-            let mut ps = self.page_setup();
-            t.apply(&mut ps);
-            ps.canvas = canvas;
-            self.exec("style.set", json!({"page": ps.encode()}));
+            return self.exec_sheet("sheet.apply", json!({"id": id}));
         }
+        let t = sheet::find_template(sheet::library_dir().as_deref(), id)?;
+        let mut ps = self.page_setup();
+        let canvas = ps.canvas;
+        t.apply(&mut ps);
+        ps.canvas = canvas;
+        self.exec("style.set", json!({"page": ps.encode()}))
     }
 
     /// Schriftkopf und Rahmen der Map als Datei weitergeben.
@@ -117,7 +117,7 @@ impl Mindfrei {
         {
             let p = super::native::FileDlg::new().add_filter(tr("Normblatt-Vorlage"), &[sheet::EXT, "json"]).pick_file()?;
             self.commit_tb_edit();
-            let r = self.exec("sheet.import", json!({"path": p.to_string_lossy(), "apply": true}))?;
+            let r = self.exec_sheet("sheet.import", json!({"path": p.to_string_lossy(), "apply": true}))?;
             let name = r["name"].as_str().unwrap_or_default().to_string();
             self.status = crate::i18n::trf("Vorlage importiert: {}", &[&name]);
             r["id"].as_str().map(String::from)

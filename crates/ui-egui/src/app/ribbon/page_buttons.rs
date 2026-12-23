@@ -227,10 +227,10 @@ impl Mindfrei {
 
 /// Schriftkopf im Register Einfügen › Kopf- und Fußzeile: öffnet das Kontext-Register „Schriftkopf“.
 pub(super) fn title_block_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate::page::PageSetup) {
-    let on = ps.title_block.visible();
+    let on = ps.canvas && ps.title_block.visible();
     let b = big(ui, k, Icon::Frame, "Schrift-\nkopf", "Schriftkopf mit Titel, Projekt, Ersteller, Datum, Version und Blatt – Vorlage, Ecke und Felder im eigenen Register „Schriftkopf“", on || app.tb_tools, true);
     if b.clicked() {
-        app.open_title_block(None);
+        app.insert_title_block();
     }
 }
 

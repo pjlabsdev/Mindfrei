@@ -1874,6 +1874,18 @@ Marmor	Mármore
 Nadelstreifen	Risca de giz
 Welthandel	Comércio mundial
 Plakatraster	Grade de cartaz
+# Eigene Designvorlagen für Projektmanagement
+Projektmanagement	Gestão de projetos
+Projektstrukturplan	Estrutura analítica
+Phasenplan	Plano de fases
+Konzern	Grupo empresarial
+Lenkungsausschuss	Comitê diretor
+Anlagenbau	Engenharia de plantas
+Maschinenbau	Engenharia mecânica
+Fertigung	Fabricação
+Bauprojekt	Projeto de construção
+Energie und Umwelt	Energia e meio ambiente
+Leitstand	Sala de controle
 # Dialogfenster wie in Office
 OK	OK
 Nicht speichern	Não salvar
@@ -2483,6 +2495,7 @@ Keine passende Vorlage.	Nenhum modelo correspondente.
 Vorlagendatei (.normblatt) in die eigenen Vorlagen aufnehmen	Adicionar um arquivo de modelo (.normblatt) aos seus modelos
 Nur eigene Vorlagen lassen sich umbenennen	Só os seus próprios modelos podem ser renomeados
 Nur eigene Vorlagen lassen sich löschen	Só os seus próprios modelos podem ser excluídos
+Eingefügt. Das Blatt erscheint in Vorschau, Druck und Export jeder Ansicht, beim Arbeiten nur in der Mindmap.	Inserido. A folha aparece na pré-visualização, na impressão e na exportação de todas as visualizações; durante o trabalho, só no mapa mental.
 Vorlage angewendet: {}	Modelo aplicado: {}
 Vorlagen verwalten …	Gerenciar modelos …
 Aktuelles Normblatt als Vorlage speichern …	Salvar a folha atual como modelo …
