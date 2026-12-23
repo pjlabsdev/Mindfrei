@@ -492,6 +492,8 @@ Hat die Arbeitsfläche noch kein Blatt und passt die Map nicht auf eines, wird s
 
 ## Zeichnungsrahmen
 
+**Einfügen › Kopf- und Fußzeile › Rahmen** wählt **Einfacher Rahmen**, **Normrahmen (ISO 5457)** oder **Ohne Rahmen**. Für Rahmen und Schriftkopf müssen Sie vorher kein Papierformat wählen: Das Blatt kommt von selbst dazu.
+
 - **Heftrand:** linker Rand von 20 mm zum Abheften (sonst 10 mm).
 - **Feldeinteilung:** Ziffern und Buchstaben am Rand, um Stellen auf dem Blatt zu benennen.
 

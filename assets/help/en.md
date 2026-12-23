@@ -492,6 +492,8 @@ If the canvas has no sheet yet and the map does not fit on one, it is scaled dow
 
 ## Drawing frame
 
+**Insert › Header & Footer › Border** offers **Simple frame**, **Standard frame (ISO 5457)** or **No frame**. You do not need to choose a paper size before adding a frame or title block: the sheet is added automatically.
+
 - **Filing margin:** 20 mm left margin for filing (otherwise 10 mm).
 - **Grid reference:** digits and letters along the border to name places on the sheet.
 

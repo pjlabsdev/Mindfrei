@@ -492,6 +492,8 @@ Se a área de trabalho ainda não tem folha e o mapa não cabe em uma, ele é re
 
 ## Moldura de desenho
 
+**Inserir › Cabeçalho e rodapé › Borda** oferece **Moldura simples**, **Moldura normalizada (ISO 5457)** ou **Sem moldura**. Não é preciso escolher antes um tamanho de papel para a moldura ou o carimbo: a folha é adicionada automaticamente.
+
 - **Margem de arquivamento:** margem esquerda de 20 mm para arquivar (senão 10 mm).
 - **Malha de referência:** números e letras na borda para indicar locais da folha.
 
