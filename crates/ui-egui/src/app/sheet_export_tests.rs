@@ -78,6 +78,8 @@ fn a_long_gantt_fits_on_one_page() {
 #[test]
 fn chosen_sheets_and_several_pages_per_sheet() {
     let mut a = plan(80);
+    // auf der Arbeitsfläche käme die große Map mit dem Schriftkopf auf ein einziges Blatt
+    a.backstage = Some(backstage::Page::Export);
     a.apply_sheet("iso7200");
     let all = a.drawn(&view(Shown::Gantt), true).unwrap();
     assert!(all.len() >= 3, "{}", all.len());
