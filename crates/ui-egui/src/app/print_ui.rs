@@ -18,6 +18,10 @@ pub struct PrintUi {
     pub printer: Option<String>,
     pub sides: Sides,
     copies: u16,
+    collate: bool,
+    grey: bool,
+    /// statt an einen Drucker als PDF, wie „Microsoft Print to PDF“ in der Druckerliste von Word
+    pdf: Option<PdfTo>,
     /// Papier im Drucker (Kennung aus `page::PAPERS`); `None` = wie die Seiten
     pub paper: Option<&'static str>,
     pub fit: Fit,
@@ -32,10 +36,21 @@ pub struct PrintUi {
     sending: Option<Shared<Result<String, String>>>,
 }
 
+/// Ziele der Druckerliste, die ein PDF ergeben.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum PdfTo {
+    Save,
+    Open,
+}
+
+impl PdfTo {
+    const ALL: [(PdfTo, &'static str); 2] = [(PdfTo::Save, "Als PDF speichern …"), (PdfTo::Open, "Im PDF-Programm öffnen …")];
+}
+
 impl PrintUi {
     pub fn new(printer: Option<String>, sides: Sides, paper: Option<&str>, fit: Fit) -> Self {
         let paper = paper.and_then(|id| crate::page::PAPERS.iter().find(|p| p.id == id)).map(|p| p.id);
-        PrintUi { printer, sides, copies: 1, paper, fit, list: Vec::new(), listed: None, error: None, search: None, queued: false, sending: None }
+        PrintUi { printer, sides, copies: 1, collate: true, grey: false, pdf: None, paper, fit, list: Vec::new(), listed: None, error: None, search: None, queued: false, sending: None }
     }
 
     /// Der Drucker, an den es geht: der gewählte, sonst der erste (Standarddrucker).
@@ -137,6 +152,8 @@ impl Mindfrei {
             title: self.s.map.nodes[self.s.map.root].text.clone(),
             copies,
             sides: self.printing.sides,
+            collate: self.printing.collate,
+            grey: self.printing.grey,
             paper: self.printing.paper.map(str::to_string),
             fit: self.printing.fit,
         };
@@ -145,62 +162,126 @@ impl Mindfrei {
         self.printing.sending = Some(PrintUi::spawn(&ctx, move || printer::submit(&pdf, &job).map(|()| to.label)));
     }
 
-    /// Oberster Teil der Druckseite: Knopf „Drucken“ und die Wahl des Druckers; `true` = gesendet.
+    /// Oberster Teil der Druckseite wie in Word: Knopf „Drucken“ mit Kopien, Drucker und
+    /// Einstellungen des Auftrags; `true` = gesendet.
     pub(super) fn printer_block(&mut self, ui: &mut egui::Ui, k: &ribbon::Tok) -> bool {
         self.find_printers(ui.ctx());
         let busy = self.printing.sending.is_some();
         let searching = self.printing.search.is_some();
-        let to = self.printing.current().map(|p| p.label.clone());
-        let hint = match &to {
-            _ if busy => tr("Druckauftrag wird gesendet …").to_string(),
-            Some(l) => trf("Sendet an „{}“", &[l]),
-            None if searching => tr("Suche nach Druckern …").to_string(),
-            None => tr("Kein Drucker gefunden").to_string(),
-        };
+        // ohne Drucker bleibt der Weg über ein PDF
+        let pdf = self.printing.pdf.or_else(|| (self.printing.list.is_empty() && !searching).then_some(PdfTo::Save));
+        let to = self.printing.current().filter(|_| pdf.is_none()).cloned();
         let mut sent = false;
-        ui.add_enabled_ui(to.is_some() && !busy, |ui| {
-            if backstage::tile_row_text(ui, k, Icon::Print, tr("Drucken"), &hint).clicked() {
-                // die Zahl der Kopien gilt nur für diesen Auftrag
-                let copies = std::mem::replace(&mut self.printing.copies, 1);
-                self.print_now(copies);
-                sent = true;
-            }
-        });
-        if let Some(e) = &self.printing.error {
-            ui.colored_label(ui.visuals().error_fg_color, tr_dyn(e));
-        }
-        if to.is_none() {
-            return sent;
-        }
-        ui.add_space(8.0);
-        let p = &mut self.printing;
-        egui::Grid::new("pj_printer").num_columns(2).spacing(vec2(12.0, 10.0)).show(ui, |ui| {
-            ui.label(tr("Drucker"));
-            let now = p.current().map(|p| p.name.clone());
-            let label = |x: &Printer| if x.default { trf("{} (Standard)", &[&x.label]) } else { x.label.clone() };
-            let shown = p.current().map(label).unwrap_or_default();
-            syslook::combo("pj_printer_name").width(270.0).selected_text(shown).truncate().show_ui(ui, |ui| {
-                for x in &p.list {
-                    if ui.selectable_label(now.as_ref() == Some(&x.name), label(x)).clicked() {
-                        p.printer = Some(x.name.clone());
+        ui.horizontal(|ui| {
+            ui.add_enabled_ui((to.is_some() || pdf.is_some()) && !busy, |ui| {
+                if backstage::square_button(ui, k, Icon::Print, "Drucken", false).clicked() {
+                    match pdf {
+                        Some(PdfTo::Save) => self.export("pdf"),
+                        Some(PdfTo::Open) => {
+                            self.print();
+                            sent = true;
+                        }
+                        None => {
+                            // die Zahl der Kopien gilt nur für diesen Auftrag
+                            let copies = std::mem::replace(&mut self.printing.copies, 1);
+                            self.print_now(copies);
+                            sent = true;
+                        }
                     }
                 }
             });
-            ui.end_row();
-            ui.label(tr("Kopien"));
-            ui.add(syslook::number_field(&mut p.copies).range(1..=MAX_COPIES));
-            ui.end_row();
+            ui.add_space(12.0);
+            ui.add_enabled_ui(to.is_some(), |ui| {
+                ui.label(tr("Kopien"));
+                syslook::spin(ui, &mut self.printing.copies, 1..=MAX_COPIES, 1.0, 64.0, |d| d);
+            });
+        });
+        ui.add_space(16.0);
+        backstage::section(ui, k, "Drucker");
+        let p = &mut self.printing;
+        let label = |x: &Printer| if x.default { trf("{} (Standard)", &[&x.label]) } else { x.label.clone() };
+        let shown = match (pdf, &to) {
+            (Some(t), _) => tr(PdfTo::ALL.iter().find(|a| a.0 == t).map_or("", |a| a.1)).to_string(),
+            (None, Some(x)) => label(x),
+            (None, None) => tr("Suche nach Druckern …").to_string(),
+        };
+        syslook::combo("pj_printer_name").width(300.0).selected_text(shown).truncate().show_ui(ui, |ui| {
+            for x in &p.list {
+                if ui.selectable_label(to.as_ref().is_some_and(|t| t.name == x.name), label(x)).clicked() {
+                    (p.printer, p.pdf) = (Some(x.name.clone()), None);
+                }
+            }
+            if !p.list.is_empty() {
+                ui.separator();
+            }
+            for (t, name) in PdfTo::ALL {
+                if ui.selectable_label(pdf == Some(t), tr(name)).clicked() {
+                    p.pdf = Some(t);
+                }
+            }
+        });
+        ui.add_space(2.0);
+        let state = match &to {
+            _ if busy => tr("Druckauftrag wird gesendet …"),
+            Some(x) => match x.ready {
+                Some(true) => tr("Bereit"),
+                Some(false) => tr("Angehalten"),
+                None => "",
+            },
+            None if p.list.is_empty() && !searching => tr("Kein Drucker gefunden"),
+            None => "",
+        };
+        if !state.is_empty() {
+            ui.label(egui::RichText::new(state).size(12.0).color(k.dim));
+        }
+        if let Some(e) = &p.error {
+            ui.colored_label(ui.visuals().error_fg_color, tr_dyn(e));
+        }
+        let Some(to) = to else { return sent };
+        if ui.link(tr("Druckereigenschaften")).tip(tr("Einstellungen des Druckers im System öffnen")).clicked() && !cfg!(test) {
+            if let Err(e) = printer::properties(&to.name) {
+                self.status = e;
+            }
+        }
+        ui.add_space(14.0);
+        backstage::section(ui, k, "Druckauftrag");
+        self.job_settings(ui);
+        sent
+    }
+
+    /// Beidseitig, Sortieren, Farbe und Papier; jede Wahl sagt für sich, was sie tut.
+    fn job_settings(&mut self, ui: &mut egui::Ui) {
+        let p = &mut self.printing;
+        egui::Grid::new("pj_printer").num_columns(2).spacing(vec2(12.0, 10.0)).show(ui, |ui| {
             ui.label(tr("Beidseitig drucken"));
-            syslook::combo("pj_printer_sides").width(270.0).selected_text(tr(p.sides.name())).show_ui(ui, |ui| {
+            syslook::combo("pj_printer_sides").width(230.0).selected_text(tr(p.sides.name())).show_ui(ui, |ui| {
                 for (s, name) in Sides::ALL {
                     ui.selectable_value(&mut p.sides, s, tr(name));
+                }
+            });
+            ui.end_row();
+            ui.label(tr("Reihenfolge"));
+            let order = |c: bool| tr(if c { "Sortiert (1,2,3  1,2,3)" } else { "Getrennt (1,1  2,2  3,3)" });
+            ui.add_enabled_ui(p.copies > 1, |ui| {
+                syslook::combo("pj_printer_collate").width(230.0).selected_text(order(p.collate)).show_ui(ui, |ui| {
+                    for c in [true, false] {
+                        ui.selectable_value(&mut p.collate, c, order(c));
+                    }
+                });
+            });
+            ui.end_row();
+            ui.label(tr("Farbe"));
+            let color = |g: bool| tr(if g { "Schwarzweißdruck" } else { "Farbdruck" });
+            syslook::combo("pj_printer_color").width(230.0).selected_text(color(p.grey)).show_ui(ui, |ui| {
+                for g in [false, true] {
+                    ui.selectable_value(&mut p.grey, g, color(g));
                 }
             });
             ui.end_row();
             ui.label(tr("Papier im Drucker"));
             let same = tr("Wie die Seiten");
             let name = |id: Option<&str>| id.and_then(|id| crate::page::PAPERS.iter().find(|p| p.id == id)).map_or(same, |p| tr(p.label));
-            syslook::combo("pj_printer_paper").width(270.0).selected_text(name(p.paper)).show_ui(ui, |ui| {
+            syslook::combo("pj_printer_paper").width(230.0).selected_text(name(p.paper)).show_ui(ui, |ui| {
                 ui.selectable_value(&mut p.paper, None, same);
                 for x in crate::page::PAPERS {
                     ui.selectable_value(&mut p.paper, Some(x.id), tr(x.label));
@@ -208,14 +289,13 @@ impl Mindfrei {
             });
             ui.end_row();
             ui.label(tr("Seitengröße"));
-            syslook::combo("pj_printer_fit").width(270.0).selected_text(tr(p.fit.name())).show_ui(ui, |ui| {
+            syslook::combo("pj_printer_fit").width(230.0).selected_text(tr(p.fit.name())).show_ui(ui, |ui| {
                 for (f, name) in Fit::ALL {
                     ui.selectable_value(&mut p.fit, f, tr(name));
                 }
             });
             ui.end_row();
         });
-        sent
     }
 }
 
@@ -223,7 +303,7 @@ impl Mindfrei {
 impl PrintUi {
     /// Zwei Drucker ohne echte Suche.
     pub(super) fn sample() -> Self {
-        let p = |name: &str, default| Printer { name: name.into(), label: name.into(), default };
+        let p = |name: &str, default| Printer { name: name.into(), label: name.into(), default, ready: Some(true) };
         PrintUi { list: vec![p("Alpha", true), p("Beta", false)], ..PrintUi::new(None, Sides::One, None, Fit::Shrink) }
     }
 }
@@ -266,7 +346,7 @@ mod tests {
             i18n_check::texts_of(&s.shape, &mut texts);
         }
         assert!(a.printing.search.is_none());
-        assert!(texts.iter().any(|t| t == "Sendet an „Alpha“"), "{texts:?}");
+        assert!(texts.iter().any(|t| t == "Alpha (Standard)"), "{texts:?}");
     }
 
     /// Beim Beenden wartet die App auf den Auftrag, aber nicht ewig.

@@ -514,9 +514,13 @@ También puede arrastrar archivos a la ventana.
 ## Guardar
 
 - `⌘S` guarda, `⇧⌘S` (o **Guardar como**) guarda con otro nombre o en otro formato.
+- **Archivo › Guardar como** muestra a la izquierda las ubicaciones (carpetas recientes, Documentos, Escritorio, carpetas en la nube) y a la derecha el nombre, el tipo de archivo y el contenido de la carpeta. **Nueva carpeta** crea una carpeta, **Examinar …** abre el cuadro de archivos del sistema. Con un tipo distinto de mapa mental se crea una copia; el mapa mental sigue abierto.
+- Mindfrei guarda los mapas mentales nuevos en **Documentos**. Puede elegir otra carpeta en **Configuración**, en la página de guardado y recuperación.
 - Mindfrei guarda de forma segura: primero en un archivo temporal que luego sustituye al anterior. Un fallo al guardar nunca destruye el archivo.
 - Con **Autoguardado** en la barra de título cada cambio se guarda de inmediato.
 - La **copia de recuperación** se crea cada pocos segundos (el intervalo está en la configuración). Tras un fallo, Mindfrei ofrece recuperar el trabajo en el siguiente inicio.
+
+**Información** muestra el nombre, la ubicación y las propiedades del archivo. **Abrir ubicación del archivo** lo muestra en el administrador de archivos, **Copiar ruta** copia su ruta en el portapapeles.
 
 ## Versiones
 
@@ -547,6 +551,8 @@ Cada vez que guarda, Mindfrei conserva la versión anterior (hasta 50 por archiv
 
 Mindfrei nunca sobrescribe el mapa abierto al exportar. Si el archivo de destino ya existe, pregunta antes.
 
+El PDF se abre después de crearlo mientras esté marcada la casilla **Abrir el PDF después de crearlo**. Tras cada exportación aparecen debajo del botón **Abrir archivo** y **Mostrar en la carpeta**.
+
 ### Qué se exporta
 
 En **Qué exportar** (al imprimir, **Qué imprimir**) define el contenido. La vista previa muestra exactamente el resultado:
@@ -572,7 +578,7 @@ Debajo de la vista previa puede ampliar y reducir la hoja, mostrarla al ancho de
 
 ## Imprimir
 
-**Archivo › Imprimir** (`⌘P`) muestra qué se imprime, además de tamaño de papel, orientación, margen, escala, fondo, cajetín y marco con vista previa. **Imprimir** envía las páginas directamente a la impresora elegida. Debajo se ajustan la impresora, las copias, la impresión a doble cara y el papel en la impresora. En **Tamaño de página** se elige si las páginas demasiado grandes se reducen, si todas se ajustan al papel o si se imprimen a tamaño real.
+**Archivo › Imprimir** (`⌘P`) muestra qué se imprime, además de tamaño de papel, orientación, margen, escala, fondo, cajetín y marco con vista previa. **Imprimir** envía las páginas directamente a la impresora elegida; al lado está el número de **Copias**. En **Trabajo de impresión** ajusta la impresión a doble cara, el intercalado, el color o blanco y negro y el papel en la impresora; **Propiedades de impresora** abre los ajustes del sistema. En **Tamaño de página** se elige si las páginas demasiado grandes se reducen, si todas se ajustan al papel o si se imprimen a tamaño real.
 
 **Abrir en el visor de PDF …** muestra las páginas en el programa del sistema, donde están todos los ajustes de la impresora. Lo mismo hace `⌘P` cuando la página de impresión ya está abierta.
 

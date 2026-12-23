@@ -514,9 +514,13 @@ Vous pouvez aussi faire glisser des fichiers sur la fenêtre.
 ## Enregistrer
 
 - `⌘S` enregistre, `⇧⌘S` (ou **Enregistrer sous**) enregistre sous un autre nom ou dans un autre format.
+- **Fichier › Enregistrer sous** montre à gauche les emplacements (dossiers récents, Documents, Bureau, dossiers cloud) et à droite le nom, le type de fichier et le contenu du dossier. **Nouveau dossier** crée un dossier, **Parcourir …** ouvre la boîte de dialogue de fichiers du système. Un autre type de fichier que la carte mentale crée une copie ; la carte mentale reste ouverte.
+- Mindfrei enregistre les nouvelles cartes mentales dans **Documents**. Vous pouvez choisir un autre dossier dans les paramètres, à la page consacrée à l’enregistrement et à la récupération.
 - Mindfrei enregistre en toute sécurité : d’abord dans un fichier temporaire, qui remplace ensuite l’ancien. Un plantage pendant l’enregistrement ne détruit jamais le fichier.
 - Avec **Enregistrement auto** dans la barre de titre, chaque modification est enregistrée immédiatement.
 - La **sauvegarde de secours** est créée toutes les quelques secondes (intervalle dans les paramètres). Après un plantage, Mindfrei propose de restaurer votre travail au prochain démarrage.
+
+**Informations** montre le nom, l’emplacement et les propriétés du fichier. **Ouvrir l’emplacement du fichier** l’affiche dans le gestionnaire de fichiers, **Copier le chemin** place son chemin dans le presse-papiers.
 
 ## Versions
 
@@ -547,6 +551,8 @@ Vous pouvez aussi faire glisser des fichiers sur la fenêtre.
 
 Mindfrei n’écrase jamais la carte ouverte lors d’un export. Si le fichier cible existe déjà, il demande d’abord.
 
+Le PDF s’ouvre après sa création tant que **Ouvrir le PDF après sa création** est coché. Après chaque export, **Ouvrir le fichier** et **Afficher dans le dossier** apparaissent sous le bouton.
+
 ### Ce qui est exporté
 
 Sous **Que faut-il exporter** (à l’impression **Que faut-il imprimer**), vous définissez le contenu. L’aperçu montre exactement le résultat :
@@ -572,7 +578,7 @@ Sous l’aperçu, vous agrandissez et réduisez la feuille, l’affichez en larg
 
 ## Imprimer
 
-**Fichier › Imprimer** (`⌘P`) montre ce qui sera imprimé, ainsi que format, orientation, marge, échelle, arrière-plan, cartouche et cadre avec un aperçu. **Imprimer** envoie les pages directement à l’imprimante choisie. En dessous, vous réglez l’imprimante, les copies, l’impression recto verso et le papier dans l’imprimante. Sous **Taille des pages**, vous choisissez si les pages trop grandes sont réduites, si toutes sont ajustées au papier ou imprimées en taille réelle.
+**Fichier › Imprimer** (`⌘P`) montre ce qui sera imprimé, ainsi que format, orientation, marge, échelle, arrière-plan, cartouche et cadre avec un aperçu. **Imprimer** envoie les pages directement à l’imprimante choisie ; le nombre de **Copies** se trouve à côté. Sous **Tâche d’impression**, vous réglez le recto verso, l’assemblage, la couleur ou le noir et blanc et le papier dans l’imprimante ; **Propriétés de l’imprimante** ouvre les réglages du système. Sous **Taille des pages**, vous choisissez si les pages trop grandes sont réduites, si toutes sont ajustées au papier ou imprimées en taille réelle.
 
 **Ouvrir dans le lecteur PDF …** montre les pages dans le programme du système, où tous les réglages de l’imprimante sont disponibles. `⌘P` fait de même quand la page d’impression est déjà ouverte.
 

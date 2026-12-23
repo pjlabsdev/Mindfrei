@@ -240,6 +240,8 @@ impl Mindfrei {
             obj_focus: false,
             export_choice: Default::default(),
             export_preview: Default::default(),
+            exported: None,
+            save_page: Default::default(),
             paper: None,
             export_cat: Default::default(),
             export_image: "png",

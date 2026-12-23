@@ -14,7 +14,6 @@ Alle Äste einklappen	Contraer todas las ramas
 Alles\nausklappen	Expandir\ntodo
 Alles\neinklappen	Contraer\ntodo
 Allgemein	General
-Als .mm speichern – lesbar in Freeplane und FreeMind	Guardar como .mm: legible en Freeplane y FreeMind
 Als Gliederung bearbeiten	Editar como esquema
 Als PDF speichern …	Guardar como PDF …
 An das zentrale Thema anhängen	Unir al tema central
@@ -186,7 +185,6 @@ Seitenleiste mit Text, Notiz, Aufgabe …	Panel lateral con texto, nota, tarea �
 Sortieren A–Z	Ordenar A–Z
 Speichern	Guardar
 Speichern unter	Guardar como
-Speicherort wählen …	Elegir ubicación …
 Sprechblase am Punkt	Globo de diálogo en el tema
 Start	Inicio
 Start, Ende, Verantwortlich, Fortschritt	Inicio, fin, responsable, progreso
@@ -212,7 +210,6 @@ Unterpunkte alphabetisch sortieren	Ordenar subtemas alfabéticamente
 Unterpunkte ein- oder ausblenden (Leertaste)	Mostrar u ocultar subtemas (Espacio)
 Unterstrichen	Subrayado
 Updates	Actualizaciones
-Vektor-PDF in diesem Papierformat	PDF vectorial en este tamaño de papel
 Verbinden	Conectar
 Vergrößern	Acercar
 Verkleinern	Alejar
@@ -485,7 +482,6 @@ Notizen an jedem Punkt	Notas en cada tema
 Notizen erscheinen beim Darüberfahren und im Eigenschaften-Feld.	Las notas aparecen al pasar el ratón y en el panel de propiedades.
 Punkte per Ziehen umhängen	Mover temas arrastrando
 noch nicht gespeichert	aún no guardado
-Aktuell: {}	Actual: {}
 Bild (.png)	Imagen (.png)
 Die ganze Map als Bild in doppelter Auflösung	Todo el mapa como imagen a doble resolución
 Bild (.jpg)	Imagen (.jpg)
@@ -3409,7 +3405,6 @@ Schnelldruck	Impresión rápida
 An „{}“ gesendet	Enviado a «{}»
 Kein Drucker gefunden	No se encontró ninguna impresora
 Druckauftrag wird gesendet …	Enviando el trabajo de impresión …
-Sendet an „{}“	Envía a «{}»
 Suche nach Druckern …	Buscando impresoras …
 {} (Standard)	{} (predeterminada)
 Kopien	Copias
@@ -3419,7 +3414,6 @@ An kurzer Kante spiegeln	Voltear por el borde corto
 Papier im Drucker	Papel en la impresora
 Wie die Seiten	Como las páginas
 Im PDF-Programm öffnen …	Abrir en el visor de PDF …
-Ansehen und mit allen Einstellungen drucken	Ver e imprimir con todos los ajustes
 „{}“ fehlt: Das Drucksystem CUPS ist nicht installiert.	Falta «{}»: el sistema de impresión CUPS no está instalado.
 Das Drucksystem antwortet nicht.	El sistema de impresión no responde.
 PDF nicht lesbar: {}	PDF ilegible: {}
@@ -3638,3 +3632,49 @@ Tatsächliche Größe	Tamaño real
 Seitengröße	Tamaño de página
 Maßstab: Breite	Escala: ancho
 auf Seitenbreite ({})	ajustado al ancho de página ({})
+Angehalten	En pausa
+Datei öffnen	Abrir archivo
+Dateinamen hier eingeben	Escriba aquí el nombre del archivo
+Dateispeicherort öffnen	Abrir ubicación del archivo
+Der Ordner lässt sich nicht lesen: {}	No se puede leer la carpeta: {}
+Die Mindmap ist noch nicht gespeichert	El mapa mental aún no se ha guardado
+Diesen Namen verwendet das System selbst.	El sistema reserva este nombre.
+Dieser Computer	Este equipo
+Dieser Drucker hat keine eigenen Einstellungen.	Esta impresora no tiene ajustes propios.
+Dokumente	Documentos
+Downloads	Descargas
+Druckauftrag	Trabajo de impresión
+Druckereigenschaften	Propiedades de impresora
+Einstellungen des Druckers im System öffnen	Abrir los ajustes de la impresora en el sistema
+Erstellen	Crear
+Erstellt: {}	Creado: {}
+Es entsteht eine Kopie in diesem Dateityp. Geöffnet bleibt die Mindmap.	Se crea una copia en este tipo de archivo. El mapa mental sigue abierto.
+Farbdruck	Impresión en color
+Getrennt (1,1  2,2  3,3)	Sin intercalar (1,1  2,2  3,3)
+Gilt für Mindmaps, die noch keine Datei haben. Sonst beginnen Speichern unter und Exportieren im Ordner der Datei.	Se aplica a los mapas mentales que aún no tienen archivo. En los demás casos, Guardar como y Exportar empiezan en la carpeta del archivo.
+Hier gibt es keine Ordner und keine Dateien dieses Typs.	Aquí no hay carpetas ni archivos de este tipo.
+Im Ordner zeigen	Mostrar en la carpeta
+Info|Erstellt	Creado
+Letzte Änderung	Última modificación
+Mindfrei-Mindmap	Mapa mental de Mindfrei
+Name des neuen Ordners	Nombre de la nueva carpeta
+Neuer Ordner	Nueva carpeta
+Noch keine Ordner verwendet.	Aún no se han usado carpetas.
+Ordner aus der Liste wählen	Elija una carpeta de la lista
+Ordner wird gelesen …	Leyendo la carpeta …
+PDF nach dem Erstellen öffnen	Abrir el PDF después de crearlo
+Pfad kopieren	Copiar ruta
+Pfad kopiert	Ruta copiada
+Reihenfolge	Intercalado
+Relevante Datumsangaben	Fechas relacionadas
+Schreibtisch	Escritorio
+Schwarzweißdruck	Impresión en blanco y negro
+Sortiert (1,2,3  1,2,3)	Intercaladas (1,2,3  1,2,3)
+Speicherort neuer Mindmaps	Ubicación de los mapas mentales nuevos
+Weitere Optionen …	Más opciones …
+Zuletzt verwendete Ordner	Carpetas recientes
+Änderungsdatum	Fecha de modificación
+Öffnet das Dateifenster des Systems	Abre el cuadro de archivos del sistema
+Übergeordneter Ordner	Carpeta superior
+„{}“ gibt es in diesem Ordner schon. Ersetzen?	«{}» ya existe en esta carpeta. ¿Desea reemplazarlo?
+Diese Zeichen sind in Dateinamen nicht erlaubt: \ / : * ? " < > |	Estos caracteres no se permiten en los nombres de archivo: \ / : * ? " < > |

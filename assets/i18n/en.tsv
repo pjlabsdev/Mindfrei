@@ -14,7 +14,6 @@ Alle Äste einklappen	Collapse all branches
 Alles\nausklappen	Expand\nall
 Alles\neinklappen	Collapse\nall
 Allgemein	General
-Als .mm speichern – lesbar in Freeplane und FreeMind	Save as .mm – readable in Freeplane and FreeMind
 Als Gliederung bearbeiten	Edit as outline
 Als PDF speichern …	Save as PDF …
 An das zentrale Thema anhängen	Attach to the central topic
@@ -186,7 +185,6 @@ Seitenleiste mit Text, Notiz, Aufgabe …	Side panel with text, note, task …
 Sortieren A–Z	Sort A–Z
 Speichern	Save
 Speichern unter	Save as
-Speicherort wählen …	Choose a location …
 Sprechblase am Punkt	Speech bubble on the topic
 Start	Home
 Start, Ende, Verantwortlich, Fortschritt	Start, end, owner, progress
@@ -212,7 +210,6 @@ Unterpunkte alphabetisch sortieren	Sort subtopics alphabetically
 Unterpunkte ein- oder ausblenden (Leertaste)	Show or hide subtopics (Space)
 Unterstrichen	Underline
 Updates	Updates
-Vektor-PDF in diesem Papierformat	Vector PDF in this paper size
 Verbinden	Connect
 Vergrößern	Zoom in
 Verkleinern	Zoom out
@@ -485,7 +482,6 @@ Notizen an jedem Punkt	Notes on every topic
 Notizen erscheinen beim Darüberfahren und im Eigenschaften-Feld.	Notes appear on hover and in the properties panel.
 Punkte per Ziehen umhängen	Move topics by dragging
 noch nicht gespeichert	not saved yet
-Aktuell: {}	Current: {}
 Bild (.png)	Image (.png)
 Die ganze Map als Bild in doppelter Auflösung	The whole map as an image at double resolution
 Bild (.jpg)	Image (.jpg)
@@ -3409,7 +3405,6 @@ Schnelldruck	Quick print
 An „{}“ gesendet	Sent to “{}”
 Kein Drucker gefunden	No printer found
 Druckauftrag wird gesendet …	Sending the print job …
-Sendet an „{}“	Sends to “{}”
 Suche nach Druckern …	Looking for printers …
 {} (Standard)	{} (default)
 Kopien	Copies
@@ -3419,7 +3414,6 @@ An kurzer Kante spiegeln	Flip on short edge
 Papier im Drucker	Paper in the printer
 Wie die Seiten	Same as the pages
 Im PDF-Programm öffnen …	Open in the PDF viewer …
-Ansehen und mit allen Einstellungen drucken	View and print with all settings
 „{}“ fehlt: Das Drucksystem CUPS ist nicht installiert.	“{}” is missing: the CUPS printing system is not installed.
 Das Drucksystem antwortet nicht.	The printing system is not responding.
 PDF nicht lesbar: {}	PDF not readable: {}
@@ -3638,3 +3632,49 @@ Tatsächliche Größe	Actual size
 Seitengröße	Page size
 Maßstab: Breite	Scale: width
 auf Seitenbreite ({})	fitted to page width ({})
+Angehalten	Paused
+Datei öffnen	Open file
+Dateinamen hier eingeben	Enter file name here
+Dateispeicherort öffnen	Open file location
+Der Ordner lässt sich nicht lesen: {}	The folder can't be read: {}
+Die Mindmap ist noch nicht gespeichert	The mind map has not been saved yet
+Diesen Namen verwendet das System selbst.	The system reserves this name.
+Dieser Computer	This computer
+Dieser Drucker hat keine eigenen Einstellungen.	This printer has no settings of its own.
+Dokumente	Documents
+Downloads	Downloads
+Druckauftrag	Print job
+Druckereigenschaften	Printer properties
+Einstellungen des Druckers im System öffnen	Open the printer's settings in the system
+Erstellen	Create
+Erstellt: {}	Created: {}
+Es entsteht eine Kopie in diesem Dateityp. Geöffnet bleibt die Mindmap.	This creates a copy in this file type. The mind map stays open.
+Farbdruck	Print in color
+Getrennt (1,1  2,2  3,3)	Uncollated (1,1  2,2  3,3)
+Gilt für Mindmaps, die noch keine Datei haben. Sonst beginnen Speichern unter und Exportieren im Ordner der Datei.	Applies to mind maps that have no file yet. Otherwise Save as and Export start in the folder of the file.
+Hier gibt es keine Ordner und keine Dateien dieses Typs.	There are no folders and no files of this type here.
+Im Ordner zeigen	Show in folder
+Info|Erstellt	Created
+Letzte Änderung	Last modified
+Mindfrei-Mindmap	Mindfrei mind map
+Name des neuen Ordners	Name of the new folder
+Neuer Ordner	New folder
+Noch keine Ordner verwendet.	No folders used yet.
+Ordner aus der Liste wählen	Choose a folder from the list
+Ordner wird gelesen …	Reading folder …
+PDF nach dem Erstellen öffnen	Open the PDF after creating it
+Pfad kopieren	Copy path
+Pfad kopiert	Path copied
+Reihenfolge	Collation
+Relevante Datumsangaben	Related dates
+Schreibtisch	Desktop
+Schwarzweißdruck	Print in black and white
+Sortiert (1,2,3  1,2,3)	Collated (1,2,3  1,2,3)
+Speicherort neuer Mindmaps	Location for new mind maps
+Weitere Optionen …	More options …
+Zuletzt verwendete Ordner	Recent folders
+Änderungsdatum	Date modified
+Öffnet das Dateifenster des Systems	Opens the system's file dialog
+Übergeordneter Ordner	Parent folder
+„{}“ gibt es in diesem Ordner schon. Ersetzen?	“{}” already exists in this folder. Replace it?
+Diese Zeichen sind in Dateinamen nicht erlaubt: \ / : * ? " < > |	These characters are not allowed in file names: \ / : * ? " < > |

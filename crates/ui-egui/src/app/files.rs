@@ -231,9 +231,11 @@ impl Mindfrei {
         let path = if as_new || self.s.path.is_none() {
             #[cfg(not(target_arch = "wasm32"))]
             {
-                let mut d = native::FileDlg::new().add_filter(crate::i18n::tr("Mindmap (Freeplane/FreeMind)"), &["mm"]);
-                d = d.set_file_name(format!("{}.mm", sanitize(&self.s.map.nodes[self.s.map.root].text)));
-                d.save_file()
+                native::FileDlg::new()
+                    .add_filter(crate::i18n::tr("Mindmap (Freeplane/FreeMind)"), &["mm"])
+                    .set_directory(self.save_dir())
+                    .set_file_name(format!("{}.mm", self.doc_name()))
+                    .save_file()
             }
             #[cfg(target_arch = "wasm32")]
             {
@@ -242,12 +244,18 @@ impl Mindfrei {
         } else {
             self.s.path.clone()
         };
-        let Some(mut path) = path else { return false };
+        let Some(path) = path else { return false };
+        // „Speichern unter“: das Dateifenster des Systems hat das Ersetzen schon bestätigt
+        self.save_file(path, as_new, version_every)
+    }
+
+    /// Schreibt die Map nach `path`; `replace` ersetzt auch eine Datei, die inzwischen ein anderes
+    /// Programm geändert hat.
+    pub(super) fn save_file(&mut self, mut path: PathBuf, replace: bool, version_every: u64) -> bool {
         if path.extension().is_none() {
             path.set_extension("mm");
         }
-        // „Speichern unter“: das Dateifenster des Systems hat das Ersetzen schon bestätigt
-        let saved = if as_new { self.s.save_over(path.clone()) } else { self.s.save_to(path.clone()) };
+        let saved = if replace { self.s.save_over(path.clone()) } else { self.s.save_to(path.clone()) };
         match saved {
             Ok(()) => {
                 self.disk_conflict = false;
