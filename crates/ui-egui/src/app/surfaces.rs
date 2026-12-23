@@ -151,10 +151,13 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
     ("Export Bild", |p| export(p, backstage::ExportCat::Image, crate::export::View::Kanban)),
     ("Export PDF Gantt mit Schriftkopf", |p| {
         sheet(p);
+        // die Arbeitsfläche hält beim ersten Zeigen fest, wo das Blatt liegt
+        p.frames(vec![], 3);
         export(p, backstage::ExportCat::Pdf, crate::export::View::Gantt)
     }),
     ("Export Bild als Blatt", |p| {
         sheet(p);
+        p.frames(vec![], 3);
         p.app.export_choice.on_sheet = true;
         export(p, backstage::ExportCat::Image, crate::export::View::Gantt)
     }),
