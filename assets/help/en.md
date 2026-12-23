@@ -402,7 +402,7 @@ The map as an indented list, like in a word processor. `Tab` and `Shift+Tab` cha
 All topics with a start and end as bars on a timeline, with owner and progress.
 
 - You create tasks with **Insert › Task**.
-- A task can be marked as a **milestone** (diamond).
+- **Milestone:** In the **Properties** pane, section **Task**, set **Type** to **Milestone** and enter its date. It appears as a diamond in the schedule. A task that starts and ends on the same day becomes a milestone by itself; choose **Task** to keep it as a bar. The **Milestone** button above the chart switches as well.
 - Drag a bar with the mouse to move the task; drag its left or right end to change only **Start** or **End**. The new date is shown while you drag, `Esc` cancels.
 - **Link tasks:** move over a row and drag the small circle to the right of the bar onto another task. That task then starts only after the first one. Without dragging, use **Link**: select a task, press the button, click the second task.
 - If a task gets longer or moves, the linked tasks after it move along automatically. Their working days stay the same, and gaps remain as buffer.

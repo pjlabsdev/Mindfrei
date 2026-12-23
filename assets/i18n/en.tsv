@@ -3598,3 +3598,5 @@ Ausgeschaltet verschwindet die Liste überall und neue Dateien kommen nicht dazu
 Zuletzt geöffnet	Last opened
 Heute, {}	Today, {}
 Gestern, {}	Yesterday, {}
+Mit Start und Ende, in der Gantt-Ansicht ein Balken	With start and end, a bar in the Gantt view
+Ein wichtiger Termin ohne Dauer, in der Gantt-Ansicht eine Raute	An important date without duration, a diamond in the Gantt view

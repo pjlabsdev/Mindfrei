@@ -3598,3 +3598,5 @@ Ausgeschaltet verschwindet die Liste überall und neue Dateien kommen nicht dazu
 Zuletzt geöffnet	Última abertura
 Heute, {}	Hoje, {}
 Gestern, {}	Ontem, {}
+Mit Start und Ende, in der Gantt-Ansicht ein Balken	Com início e fim, uma barra na vista Gantt
+Ein wichtiger Termin ohne Dauer, in der Gantt-Ansicht eine Raute	Uma data importante sem duração, um losango na vista Gantt

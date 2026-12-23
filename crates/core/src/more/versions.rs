@@ -165,11 +165,17 @@ pub fn workdays(a: i64, b: i64) -> i64 {
     before(b + 1) - before(a)
 }
 
-/// Meilenstein: als solcher markiert oder Start gleich Ende.
+/// Meilenstein: als solcher markiert oder Start gleich Ende (außer ausdrücklich als Aufgabe geführt).
 pub fn is_milestone(n: &crate::model::Node) -> bool {
-    if n.prop(P_MILESTONE).is_some() {
-        return true;
+    match n.prop(P_MILESTONE) {
+        Some("false") => false,
+        Some(_) => true,
+        None => one_day(n),
     }
+}
+
+/// Start und Ende am selben Tag
+pub(crate) fn one_day(n: &crate::model::Node) -> bool {
     let s = n.attr(crate::model::TASK_START).and_then(crate::model::normalize_date);
     let e = n.attr(crate::model::TASK_END).and_then(crate::model::normalize_date);
     s.is_some() && s == e

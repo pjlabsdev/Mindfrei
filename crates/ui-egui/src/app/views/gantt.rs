@@ -64,7 +64,8 @@ impl Mindfrei {
             ui.set_min_size(ui.available_size());
             if paper.is_none() {
                 ui.horizontal_wrapped(|ui| {
-                    if crate::app::syslook::pane_button(ui, None, crate::i18n::tr("Meilenstein")).tip(crate::i18n::tr("Ausgewählte Aufgabe als Meilenstein (Raute) markieren")).clicked() {
+                    let diamond = rows.iter().any(|r| r.id == self.s.sel && !r.summary) && crate::more::is_milestone(&self.s.map.nodes[self.s.sel]);
+                    if crate::app::syslook::pane_toggle(ui, diamond, crate::i18n::tr("Meilenstein")).tip(crate::i18n::tr("Ausgewählte Aufgabe als Meilenstein (Raute) markieren")).clicked() {
                         tool = Some("task.milestone");
                     }
                     #[cfg(not(target_arch = "wasm32"))]

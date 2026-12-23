@@ -210,7 +210,7 @@ pub const P_LINE_SPACING: &str = "MINDFREI_LINE_SPACING";
 pub const P_REMIND: &str = "MINDFREI_REMIND";
 /// Hintergrundbild der Map (am zentralen Thema; data:-Adresse oder Pfad)
 pub const P_BG_IMAGE: &str = "MINDFREI_BGIMAGE";
-/// Aufgabe ist ein Meilenstein
+/// Aufgabe ist ein Meilenstein („true“); „false“ hält eine eintägige Aufgabe als Balken fest
 pub const P_MILESTONE: &str = "MINDFREI_MILESTONE";
 /// Verschiebung der ganzen Map auf der Arbeitsfläche („x y“, am zentralen Thema)
 pub const P_MAP_SHIFT: &str = "MINDFREI_MAP_SHIFT";
