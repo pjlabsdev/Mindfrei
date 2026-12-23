@@ -90,7 +90,7 @@ fn tables_keep_cells_and_merges() {
 fn own_export_comes_back() {
     let mut m = Map::new("Plan");
     let mut at = m.root;
-    for d in 0..5 {
+    for d in 0..8 {
         at = m.add_child(at, &format!("Ebene {d}"));
     }
     let b = m.add_child(m.root, "Zwei");

@@ -30,18 +30,16 @@ pub fn docx_pages(maps: &[&Map]) -> R<Vec<u8>> {
     fn walk(map: &Map, id: NodeId, d: usize, body: &mut String, para: &dyn Fn(&str, &str) -> String, pics: &mut Vec<Picture>) {
         for &c in &map.nodes[id].children {
             let n = &map.nodes[c];
-            let style = match d {
-                0 => "Heading1".to_string(),
-                1 => "Heading2".to_string(),
-                2 => "Heading3".to_string(),
-                _ => format!("ListBullet{}", if d > 3 { "2" } else { "" }),
-            };
             let mut text = one_line(&n.text);
             let task: Vec<String> = TASK_KEYS.iter().filter_map(|k| n.attr(k).map(|v| format!("{k}: {v}"))).collect();
             if !task.is_empty() {
                 text.push_str(&format!("  ({})", task.join(", ")));
             }
-            body.push_str(&para(&style, &text));
+            match d {
+                0..=2 => body.push_str(&para(["Heading1", "Heading2", "Heading3"][d], &text)),
+                // Word kennt neun Ebenen je Liste
+                _ => body.push_str(&format!("<w:p><w:pPr><w:pStyle w:val=\"ListBullet\"/><w:numPr><w:ilvl w:val=\"{}\"/><w:numId w:val=\"1\"/></w:numPr></w:pPr><w:r><w:t xml:space=\"preserve\">{}</w:t></w:r></w:p>", (d - 3).min(8), x(&text))),
+            }
             below(n, body, para, pics);
             if let Some(f) = &n.formula {
                 body.push_str(&para("Normal", &crate::formula::to_text(f)));
@@ -65,31 +63,29 @@ pub fn docx_pages(maps: &[&Map]) -> R<Vec<u8>> {
         r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>{body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1417" w:right="1417" w:bottom="1134" w:left="1417" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>"#
     );
-    let style = |id: &str, name: &str, size: u32, bold: bool, color: &str, ind: u32| {
+    let style = |id: &str, name: &str, size: u32, bold: bool, color: &str| {
         format!(
-            r#"<w:style w:type="paragraph" w:styleId="{id}"><w:name w:val="{name}"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:before="{}" w:after="80"/>{}</w:pPr><w:rPr>{}<w:color w:val="{color}"/><w:sz w:val="{size}"/></w:rPr></w:style>"#,
+            r#"<w:style w:type="paragraph" w:styleId="{id}"><w:name w:val="{name}"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:before="{}" w:after="80"/></w:pPr><w:rPr>{}<w:color w:val="{color}"/><w:sz w:val="{size}"/></w:rPr></w:style>"#,
             if size > 24 { 240 } else { 60 },
-            if ind > 0 { format!("<w:ind w:left=\"{ind}\" w:hanging=\"240\"/>") } else { String::new() },
             if bold { "<w:b/>" } else { "" }
         )
     };
     let styles = format!(
         r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/><w:sz w:val="22"/><w:lang w:val="de-AT"/></w:rPr></w:rPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:pPr><w:spacing w:after="60"/></w:pPr></w:style>{}{}{}{}{}{}</w:styles>"#,
-        style("Title", "Title", 48, true, "00838A", 0),
-        style("Heading1", "heading 1", 32, true, "1F2A44", 0),
-        style("Heading2", "heading 2", 26, true, "1F2A44", 0),
-        style("Heading3", "heading 3", 23, true, "404040", 0),
-        style("ListBullet", "List Bullet", 22, false, "242424", 480),
-        style("ListBullet2", "List Bullet 2", 22, false, "242424", 960),
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/><w:sz w:val="22"/><w:lang w:val="de-AT"/></w:rPr></w:rPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:pPr><w:spacing w:after="60"/></w:pPr></w:style>{}{}{}{}{}</w:styles>"#,
+        style("Title", "Title", 48, true, "00838A"),
+        style("Heading1", "heading 1", 32, true, "1F2A44"),
+        style("Heading2", "heading 2", 26, true, "1F2A44"),
+        style("Heading3", "heading 3", 23, true, "404040"),
+        style("ListBullet", "List Bullet", 22, false, "242424"),
     );
     let mut z = Zip::new();
     z.add("[Content_Types].xml", br#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>"#)?;
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/></Types>"#)?;
     z.add("_rels/.rels", br#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>"#)?;
     let mut rels = String::from(r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>"#);
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/>"#);
     for (i, p) in pics.iter().enumerate() {
         let k = i + 1;
         rels.push_str(&format!("<Relationship Id=\"pic{k}\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/image\" Target=\"media/image{k}.{}\"/>", p.ext));
@@ -99,7 +95,25 @@ pub fn docx_pages(maps: &[&Map]) -> R<Vec<u8>> {
     z.add("word/_rels/document.xml.rels", rels.as_bytes())?;
     z.add("word/document.xml", doc.as_bytes())?;
     z.add("word/styles.xml", styles.as_bytes())?;
+    z.add("word/numbering.xml", bullets().as_bytes())?;
     z.finish()
+}
+
+/// Aufzählung mit neun Ebenen, die Zeichen wechseln wie in Word (•, ◦, ▪).
+fn bullets() -> String {
+    let levels: String = (0..9)
+        .map(|i| {
+            format!(
+                r#"<w:lvl w:ilvl="{i}"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="{}"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="{}" w:hanging="360"/></w:pPr></w:lvl>"#,
+                ["•", "◦", "▪"][i % 3],
+                (i + 1) * 720
+            )
+        })
+        .collect();
+    format!(
+        r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:numbering xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:abstractNum w:abstractNumId="0"><w:multiLevelType w:val="hybridMultilevel"/>{levels}</w:abstractNum><w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num></w:numbering>"#
+    )
 }
 
 /// Eingebettetes Bild eines Punkts für Word, mit seiner Größe in Bildpunkten.

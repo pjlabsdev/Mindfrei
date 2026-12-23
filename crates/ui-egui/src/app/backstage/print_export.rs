@@ -50,7 +50,7 @@ pub(super) fn print_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out
                 ui.end_row();
                 if ps.paper == "custom" {
                     ui.label(crate::i18n::tr("Größe (mm)"));
-                    ui.horizontal(|ui| {
+                    crate::app::syslook::field_row(ui, |ui| {
                         crate::app::syslook::spin(ui, &mut ps.custom.0, 20.0..=5000.0, 1.0, 88.0, |d| d.max_decimals(1).suffix(" mm"));
                         ui.label(crate::i18n::tr("×"));
                         crate::app::syslook::spin(ui, &mut ps.custom.1, 20.0..=5000.0, 1.0, 88.0, |d| d.max_decimals(1).suffix(" mm"));
@@ -58,7 +58,7 @@ pub(super) fn print_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out
                     ui.end_row();
                 }
                 ui.label(crate::i18n::tr("Ausrichtung"));
-                ui.horizontal(|ui| {
+                crate::app::syslook::field_row(ui, |ui| {
                     ui.sys_radio_value(&mut ps.orientation, Orientation::Auto, crate::i18n::tr("Automatisch"));
                     ui.sys_radio_value(&mut ps.orientation, Orientation::Portrait, crate::i18n::tr("Hoch"));
                     ui.sys_radio_value(&mut ps.orientation, Orientation::Landscape, crate::i18n::tr("Quer"));
@@ -68,7 +68,7 @@ pub(super) fn print_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out
                 if ps.sides.is_some() {
                     // Ränder je Seite: kein einzelner Wert passt, deshalb alle vier zeigen
                     let [l, t, r, b] = ps.margins().map(|v| crate::app::ribbon::mm_text(v.into()));
-                    ui.horizontal(|ui| {
+                    crate::app::syslook::field_row(ui, |ui| {
                         ui.label(format!("{t} / {b} / {l} / {r} mm")).tip(crate::i18n::tr("Oben / Unten / Links / Rechts"));
                         if ui.button(crate::i18n::tr("Überall gleich")).clicked() {
                             ps.sides = None;
@@ -80,7 +80,7 @@ pub(super) fn print_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out
                 }
                 ui.end_row();
                 ui.label(crate::i18n::tr("Maßstab"));
-                ui.horizontal(|ui| {
+                crate::app::syslook::field_row(ui, |ui| {
                     ui.add_enabled_ui(!ps.fit_one, |ui| {
                         if let Some(pct) = crate::app::ribbon::scale_picker(ui, "pj_print_scale", ps.scale_pct) {
                             ps.scale_pct = pct;
@@ -98,7 +98,7 @@ pub(super) fn print_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out
                 }
                 ui.end_row();
                 ui.label(crate::i18n::tr("Zeichnungsrahmen"));
-                ui.horizontal(|ui| {
+                crate::app::syslook::field_row(ui, |ui| {
                     crate::app::syslook::combo("pj_frame_kind").selected_text(crate::i18n::tr(ps.frame.kind.name())).show_ui(ui, |ui| {
                         for (kind, _, name) in crate::page::FrameKind::ALL {
                             ui.selectable_value(&mut ps.frame.kind, kind, crate::i18n::tr(name));
