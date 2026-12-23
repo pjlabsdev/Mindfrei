@@ -1,6 +1,7 @@
 //! Äste, Klammern und Zusammenfassungen.
 
 use super::*;
+use crate::app::views::contrast;
 use mindfrei_core::textfmt;
 
 /// Geschweifte Klammer von `a` bis `b` mit der Spitze bei `mid`: Punkte (Lage entlang der
@@ -39,7 +40,7 @@ impl Scene<'_> {
                 continue;
             }
             let main = !matches!(kind, LayoutKind::Rows);
-            let col = if main { self.theme.root_fill } else { self.line_color(lines.get(i).copied().unwrap_or(self.layout.root)) };
+            let col = if main { self.trunk() } else { self.line_color(lines.get(i).copied().unwrap_or(self.layout.root)) };
             // Kehren der Zeitachse in Zeilen laufen im Bogen
             pen.polyline(&round_corners(&pts, 22.0 * z), if main { 3.0 } else { 2.0 } * z.sqrt(), col, false);
             if main {
@@ -234,6 +235,13 @@ impl Scene<'_> {
         }
     }
 
+    /// Farbe für Stamm, Achse und Rückgrat: die der Mitte. Hebt sie sich kaum vom Grund ab
+    /// (dunkle Mitte auf dunklem Design), die Schriftfarbe.
+    fn trunk(&self) -> Color32 {
+        let t = self.theme;
+        if contrast(t.root_fill, t.background) < 1.8 { t.text } else { t.root_fill }
+    }
+
     /// Winkel mit runden Ecken vom Elternpunkt zu `p`. Den Stamm teilen sich alle Hauptäste:
     /// er trägt die Farbe der Mitte, erst das letzte Stück die des Asts.
     #[allow(clippy::too_many_arguments)]
@@ -244,7 +252,7 @@ impl Scene<'_> {
             pen.polyline(&round, w, col, dashed);
             return;
         }
-        pen.polyline(&round, w, self.theme.root_fill, false);
+        pen.polyline(&round, w, self.trunk(), false);
         if let [.., a, b] = pts {
             let l = (*b - *a).length().max(1.0);
             pen.polyline(&[*a + (*b - *a) * (radius * self.z / l).min(0.5), *b], w, col, false);
@@ -258,7 +266,7 @@ impl Scene<'_> {
             return;
         }
         let z = self.z;
-        let col = self.theme.root_fill;
+        let col = self.trunk();
         let d = (head - tail).normalized();
         let n = egui::vec2(-d.y, d.x);
         let neck = head - d * 14.0 * z;
@@ -282,7 +290,7 @@ impl Scene<'_> {
                 let kids: Vec<&Placed> = n.children.iter().filter_map(|&c| self.layout.get(c)).filter(|c| c.dir == side && self.layout.link(c.id).is_none()).collect();
                 let Some(first) = kids.first() else { continue };
                 // die Klammer der Mitte gehört allen Hauptästen
-                let col = if pp.depth == 0 && kids.len() > 1 { self.theme.root_fill } else { self.line_color(first.id) };
+                let col = if pp.depth == 0 && kids.len() > 1 { self.trunk() } else { self.line_color(first.id) };
                 let w = if pp.depth == 0 { 2.6 } else { 1.6 } * z.sqrt();
                 let k = if side == Dir::Right { 1.0 } else { -1.0 };
                 let px = if side == Dir::Right { pp.rect.right() } else { pp.rect.x };
