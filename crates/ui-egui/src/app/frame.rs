@@ -196,7 +196,7 @@ impl Mindfrei {
         self.manual_pane(root);
         if self.show_panel {
             egui::Panel::right("inspector")
-                .default_size(280.0)
+                .default_size(300.0)
                 .show_separator_line(false)
                 .frame(egui::Frame::new().fill(k.window).inner_margin(egui::Margin { left: 6, right: 8, top: 0, bottom: 4 }))
                 .show(root, |ui| {
@@ -207,9 +207,7 @@ impl Mindfrei {
                         .inner_margin(egui::Margin { left: 14, right: 3, top: 14, bottom: 14 })
                         .show(ui, |ui| {
                             ui.set_min_height(ui.available_height());
-                            // der Rollbalken liegt im Rand, nicht über den Knöpfen am rechten Ende
-                            let edge = egui::Margin { right: 11, ..Default::default() };
-                            egui::ScrollArea::vertical().content_margin(edge).show(ui, |ui| self.inspector(ui));
+                            self.inspector(ui);
                         });
                 });
         }

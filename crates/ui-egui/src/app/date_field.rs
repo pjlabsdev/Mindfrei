@@ -24,7 +24,7 @@ impl Mindfrei {
         let edit = egui::TextEdit::singleline(&mut v)
             .id(ui.make_persistent_id(("pj_task_date", id, attr)))
             .hint_text(crate::i18n::tr("TT.MM.JJJJ"))
-            .desired_width(150.0 - BUTTON_W);
+            .desired_width(ui.available_width() - BUTTON_W);
         let other = self.s.map.nodes[id].attr(if end { crate::model::TASK_START } else { crate::model::TASK_END }).and_then(normalize_date);
         let (r, picked) = ui
             .horizontal_top(|ui| {

@@ -85,7 +85,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 
 - Abajo a la izquierda aparecen mensajes, por ejemplo cuántos temas están seleccionados. Junto a ellos están las pestañas de las páginas.
 - Abajo a la derecha están **Enfoque**, las cinco vistas (mapa mental, esquema, Gantt, lluvia de ideas, Kanban) y el control de zoom con el porcentaje. En la vista Gantt, el control cambia la escala de tiempo; las vistas sin zoom lo muestran en gris.
-- **Vista › Propiedades** abre a la derecha un panel lateral donde edita el texto, la nota, el enlace, la tarea y otros datos del tema seleccionado.
+- **Vista › Propiedades** abre a la derecha un panel lateral donde edita el texto, la nota, el enlace, la tarea y otros datos del tema seleccionado. Un clic en un encabezado pliega o despliega su sección; se recuerda para todos los temas.
 - **Vista › Mapa general** muestra abajo a la derecha una pequeña vista de conjunto; un clic allí salta a ese lugar.
 
 # Crear y editar temas {#bearbeiten}

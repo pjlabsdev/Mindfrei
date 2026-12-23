@@ -4,7 +4,7 @@
 use crate::app::sheet_ui::SPANS;
 use crate::i18n::{tr, tr_dyn};
 use crate::page::{Corner, FrameKind, PageSetup, TbPages, HEADER_FIELDS, TITLE_BLOCK_MAX};
-use crate::app::syslook::{pane_button, pane_button_if, pane_menu, popup};
+use crate::app::syslook::{pane_button, pane_button_if, pane_menu, popup, SysUi as _};
 use super::*;
 use egui::RichText;
 use mindfrei_core::sheet::clean_field;
@@ -27,196 +27,186 @@ fn set_field(app: &mut Mindfrei, i: usize, label: Option<String>, value: Option<
     app.s.rec_typed("style.paper", app.s.sel, json!({"titleBlock": {"set": set}}));
 }
 
-fn section(ui: &mut egui::Ui, k: &ribbon::Tok, text: &str) {
-    ui.add_space(10.0);
-    ui.separator();
-    ui.label(RichText::new(tr(text)).strong().color(k.text));
-    ui.add_space(2.0);
-}
-
 impl Mindfrei {
     pub(super) fn title_block_inspector(&mut self, ui: &mut egui::Ui) {
         let k = ribbon::Tok::of(self.theme());
         let ps = self.s.map.style.page.as_deref().map(PageSetup::decode).unwrap_or_default();
-        let tb = ps.title_block.clone();
-        let n = tb.fields.len();
-        let sel = self.tb_sel.filter(|&i| i < n);
-        let spans = tb.spans();
-        ui.add_space(6.0);
-        ui.heading(tr("Schriftkopf"));
+        let sel = self.tb_sel.filter(|&i| i < ps.title_block.fields.len());
         // Vorlage, die zur Map passt
         let dir = mindfrei_core::sheet::library_dir();
         let current = mindfrei_core::sheet::all_templates(dir.as_deref()).into_iter().find(|t| t.matches(&ps));
-        ui.horizontal(|ui| {
-            ui.label(RichText::new(tr("Vorlage")).color(k.dim));
-            ui.label(current.as_ref().map_or_else(|| tr("Eigene Aufteilung").to_string(), crate::app::sheet_ui::template_name));
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if pane_button(ui, None, tr("Vorlagen …")).tip(tr("Vorlagen ansehen, anwenden, umbenennen, löschen, als Standard festlegen, importieren und exportieren")).clicked() {
-                    self.commit_tb_edit();
-                    self.open_sheet_manager(None);
-                }
-            });
-        });
+        let name = current.as_ref().map_or_else(|| tr("Eigene Aufteilung").to_string(), crate::app::sheet_ui::template_name);
+        if pane_head(ui, tr("Schriftkopf"), |ui| parts::card(ui, &k, k.accent, &name, tr("Vorlage"))) {
+            self.show_panel = false;
+        }
+        scroll(ui, |ui| self.title_block_sections(ui, &k, &ps, sel));
+    }
+
+    fn title_block_sections(&mut self, ui: &mut egui::Ui, k: &ribbon::Tok, ps: &PageSetup, sel: Option<usize>) {
+        let tb = &ps.title_block;
+        let n = tb.fields.len();
+        let spans = tb.spans();
+        if pane_button(ui, None, tr("Vorlagen …")).tip(tr("Vorlagen ansehen, anwenden, umbenennen, löschen, als Standard festlegen, importieren und exportieren")).clicked() {
+            self.commit_tb_edit();
+            self.open_sheet_manager(None);
+        }
+        ui.add_space(4.0);
 
         // gewähltes Feld
-        section(ui, &k, "Gewähltes Feld");
-        match sel {
-            None => {
-                ui.label(RichText::new(tr("Auf ein Feld im Schriftkopf klicken, um es hier zu bearbeiten.")).small().color(k.dim));
-            }
-            Some(i) => {
-                let (label, value) = tb.fields[i].clone();
-                ui.label(tr("Bezeichnung"));
-                let shown = tr_dyn(&label);
-                let mut l = shown.clone();
-                let r = ui.add(egui::TextEdit::singleline(&mut l).desired_width(f32::INFINITY));
-                self.panel_snap(&r);
-                if r.changed() {
-                    self.tb_edit = None;
-                    // unverändert übersetzte Bezeichnung behält den Schlüssel
-                    set_field(self, i, Some(if l == shown { label.clone() } else { l }), None);
+        section(ui, "Gewähltes Feld", Sec::open(), |ui| {
+            match sel {
+                None => {
+                    ui.label(RichText::new(tr("Auf ein Feld im Schriftkopf klicken, um es hier zu bearbeiten.")).size(12.0).color(k.dim));
                 }
-                ui.horizontal(|ui| {
-                    ui.label(tr("Inhalt"));
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        let ph = pane_menu(ui, tr("Platzhalter")).tip(tr("Automatischen Inhalt in das gewählte Feld einfügen: Titel, Datum, Seite …"));
-                        popup(&ph).show(|ui| {
-                            for (f, tip) in HEADER_FIELDS {
-                                if ui.button(format!("{}   {f}", tr(tip))).clicked() {
-                                    self.tb_edit = None;
-                                    self.exec("style.paper", json!({"titleBlock": {"set": {"index": i, "value": format!("{value}{f}")}}}));
-                                    ui.close();
+                Some(i) => {
+                    let (label, value) = tb.fields[i].clone();
+                    caption(ui, "Bezeichnung");
+                    let shown = tr_dyn(&label);
+                    let mut l = shown.clone();
+                    let r = ui.add(egui::TextEdit::singleline(&mut l).desired_width(f32::INFINITY));
+                    self.panel_snap(&r);
+                    if r.changed() {
+                        self.tb_edit = None;
+                        // unverändert übersetzte Bezeichnung behält den Schlüssel
+                        set_field(self, i, Some(if l == shown { label.clone() } else { l }), None);
+                    }
+                    ui.horizontal(|ui| {
+                        caption(ui, "Inhalt");
+                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            let ph = pane_menu(ui, tr("Platzhalter")).tip(tr("Automatischen Inhalt in das gewählte Feld einfügen: Titel, Datum, Seite …"));
+                            popup(&ph).show(|ui| {
+                                for (f, tip) in HEADER_FIELDS {
+                                    if ui.button(format!("{}   {f}", tr(tip))).clicked() {
+                                        self.tb_edit = None;
+                                        self.exec("style.paper", json!({"titleBlock": {"set": {"index": i, "value": format!("{value}{f}")}}}));
+                                        ui.close();
+                                    }
+                                }
+                            });
+                        });
+                    });
+                    let mut v = value.clone();
+                    let r = ui.add(egui::TextEdit::multiline(&mut v).desired_rows(2).desired_width(f32::INFINITY).hint_text(if i == 0 { "{titel}" } else { "" }));
+                    self.panel_snap(&r);
+                    if r.changed() {
+                        self.tb_edit = None;
+                        set_field(self, i, None, Some(v));
+                    }
+                    let cur = spans.get(i).copied().unwrap_or_default();
+                    row(ui, tr("Breite"), |ui| {
+                        let name = SPANS.iter().find(|s| s.0 == cur.span).map_or_else(|| format!("{}/12", cur.span), |s| tr(s.1).to_string());
+                        crate::app::syslook::combo("pj_tb_insp_span").selected_text(name).show_ui(ui, |ui| {
+                            for (s, label) in SPANS {
+                                if ui.selectable_label(cur.span == s, tr(label)).clicked() && cur.span != s {
+                                    self.exec("style.paper", json!({"titleBlock": {"set": {"index": i, "span": s}}}));
                                 }
                             }
                         });
-                    });
-                });
-                let mut v = value.clone();
-                let r = ui.add(egui::TextEdit::multiline(&mut v).desired_rows(2).desired_width(f32::INFINITY).hint_text(if i == 0 { "{titel}" } else { "" }));
-                self.panel_snap(&r);
-                if r.changed() {
-                    self.tb_edit = None;
-                    set_field(self, i, None, Some(v));
-                }
-                let cur = spans.get(i).copied().unwrap_or_default();
-                ui.horizontal(|ui| {
-                    ui.label(tr("Breite"));
-                    let name = SPANS.iter().find(|s| s.0 == cur.span).map_or_else(|| format!("{}/12", cur.span), |s| tr(s.1).to_string());
-                    crate::app::syslook::combo("pj_tb_insp_span").selected_text(name).show_ui(ui, |ui| {
-                        for (s, label) in SPANS {
-                            if ui.selectable_label(cur.span == s, tr(label)).clicked() && cur.span != s {
-                                self.exec("style.paper", json!({"titleBlock": {"set": {"index": i, "span": s}}}));
-                            }
+                        let mut big = cur.big;
+                        if ui.sys_checkbox(&mut big, tr("Groß")).tip(tr("Gewähltes Feld groß setzen (z. B. Titel, Zeichnungsnummer); die Zeile wird höher")).changed() {
+                            self.exec("style.paper", json!({"titleBlock": {"set": {"index": i, "big": big}}}));
                         }
                     });
-                    let mut big = cur.big;
-                    if ui.sys_checkbox(&mut big, tr("Groß")).tip(tr("Gewähltes Feld groß setzen (z. B. Titel, Zeichnungsnummer); die Zeile wird höher")).changed() {
-                        self.exec("style.paper", json!({"titleBlock": {"set": {"index": i, "big": big}}}));
-                    }
-                });
-                ui.horizontal_wrapped(|ui| {
-                    if pane_button_if(ui, i > 0, Icon::Up, tr("Nach vorne")).tip(tr("Gewähltes Feld eine Stelle nach vorne (das erste Feld ist der Titel)")).clicked() {
-                        self.exec("style.paper", json!({"titleBlock": {"move": {"from": i, "to": i - 1}}}));
-                        self.tb_sel = Some(i - 1);
-                    }
-                    if pane_button_if(ui, i + 1 < n, Icon::Down, tr("Nach hinten")).tip(tr("Gewähltes Feld eine Stelle nach hinten")).clicked() {
-                        self.exec("style.paper", json!({"titleBlock": {"move": {"from": i, "to": i + 1}}}));
-                        self.tb_sel = Some(i + 1);
-                    }
-                    if pane_button_if(ui, n > 1, Icon::Delete, tr("Entfernen")).tip(tr("Gewähltes Feld aus dem Schriftkopf entfernen")).clicked() {
-                        self.tb_edit = None;
-                        self.exec("style.paper", json!({"titleBlock": {"remove": i}}));
-                        self.tb_sel = Some(i.min(n.saturating_sub(2)));
-                    }
-                });
-            }
-        }
-
-        // alle Felder als Liste zum Auswählen
-        section(ui, &k, "Felder");
-        for (i, (l, v)) in tb.fields.iter().enumerate() {
-            let picked = ui
-                .horizontal(|ui| {
-                    let r = ui.selectable_label(sel == Some(i), tr_dyn(l));
-                    // Inhalt grau daneben (Platzhalter wie {datum} bleiben, wie sie sind)
-                    let v = ui.add(egui::Label::new(RichText::new(v.as_str()).color(k.dim)).truncate().sense(egui::Sense::click()));
-                    r.clicked() || v.clicked()
-                })
-                .inner;
-            if picked {
-                self.commit_tb_edit();
-                self.tb_sel = Some(i);
-            }
-        }
-        ui.horizontal_wrapped(|ui| {
-            if pane_button_if(ui, n < TITLE_BLOCK_MAX, Icon::Plus, tr("Feld hinzufügen")).tip(tr("Neues Feld hinter dem gewählten Feld (oder am Ende) und gleich beschriften")).clicked() {
-                self.commit_tb_edit();
-                let at = sel.map_or(n, |i| i + 1);
-                if self.exec("style.paper", json!({"titleBlock": {"add": [tr("Feld").to_string(), ""], "at": at}})).is_some() {
-                    self.tb_sel = Some(at);
+                    ui.horizontal_wrapped(|ui| {
+                        if pane_button_if(ui, i > 0, Icon::Up, "").tip_icon(tr("Gewähltes Feld eine Stelle nach vorne (das erste Feld ist der Titel)")).clicked() {
+                            self.exec("style.paper", json!({"titleBlock": {"move": {"from": i, "to": i - 1}}}));
+                            self.tb_sel = Some(i - 1);
+                        }
+                        if pane_button_if(ui, i + 1 < n, Icon::Down, "").tip_icon(tr("Gewähltes Feld eine Stelle nach hinten")).clicked() {
+                            self.exec("style.paper", json!({"titleBlock": {"move": {"from": i, "to": i + 1}}}));
+                            self.tb_sel = Some(i + 1);
+                        }
+                        if pane_button_if(ui, n > 1, Icon::Delete, tr("Entfernen")).tip(tr("Gewähltes Feld aus dem Schriftkopf entfernen")).clicked() {
+                            self.tb_edit = None;
+                            self.exec("style.paper", json!({"titleBlock": {"remove": i}}));
+                            self.tb_sel = Some(i.min(n.saturating_sub(2)));
+                        }
+                    });
                 }
             }
-            if pane_button(ui, Icon::Fields, tr("Alle Felder …")).tip(tr("Alle Felder als Tabelle bearbeiten: Bezeichnung, Inhalt, Breite, Größe, Reihenfolge")).clicked() {
-                self.open_fields_dialog();
+        });
+
+        // alle Felder als Liste zum Auswählen
+        section(ui, "Felder", Sec::open(), |ui| {
+            for (i, (l, v)) in tb.fields.iter().enumerate() {
+                // Inhalt grau daneben (Platzhalter wie {datum} bleiben, wie sie sind)
+                let picked = parts::pick_row(ui, k, sel == Some(i), &tr_dyn(l), v.lines().next().unwrap_or(""));
+                if picked {
+                    self.commit_tb_edit();
+                    self.tb_sel = Some(i);
+                }
             }
+            ui.horizontal_wrapped(|ui| {
+                if pane_button_if(ui, n < TITLE_BLOCK_MAX, Icon::Plus, tr("Feld hinzufügen")).tip(tr("Neues Feld hinter dem gewählten Feld (oder am Ende) und gleich beschriften")).clicked() {
+                    self.commit_tb_edit();
+                    let at = sel.map_or(n, |i| i + 1);
+                    if self.exec("style.paper", json!({"titleBlock": {"add": [tr("Feld").to_string(), ""], "at": at}})).is_some() {
+                        self.tb_sel = Some(at);
+                    }
+                }
+                if pane_button(ui, Icon::Fields, tr("Alle Felder …")).tip(tr("Alle Felder als Tabelle bearbeiten: Bezeichnung, Inhalt, Breite, Größe, Reihenfolge")).clicked() {
+                    self.open_fields_dialog();
+                }
+            });
         });
 
         // Lage und Größe
-        section(ui, &k, "Position");
-        egui::Grid::new("pj_tb_insp_pos").num_columns(2).spacing(vec2(8.0, 6.0)).show(ui, |ui| {
-            ui.label(tr("Ecke"));
-            let cname = Corner::ALL.iter().find(|c| c.0 == tb.corner).map_or("", |c| c.2);
-            crate::app::syslook::combo("pj_tb_insp_corner").selected_text(tr(cname)).show_ui(ui, |ui| {
-                for (c, id, name) in Corner::ALL {
-                    if ui.selectable_label(tb.corner == c, tr(name)).clicked() && tb.corner != c {
-                        self.exec("style.paper", json!({"titleBlock": {"corner": id}}));
+        section(ui, "Position", Sec::open(), |ui| {
+            row(ui, tr("Ecke"), |ui| {
+                let cname = Corner::ALL.iter().find(|c| c.0 == tb.corner).map_or("", |c| c.2);
+                crate::app::syslook::combo("pj_tb_insp_corner").selected_text(tr(cname)).show_ui(ui, |ui| {
+                    for (c, id, name) in Corner::ALL {
+                        if ui.selectable_label(tb.corner == c, tr(name)).clicked() && tb.corner != c {
+                            self.exec("style.paper", json!({"titleBlock": {"corner": id}}));
+                        }
                     }
+                });
+            });
+            row(ui, tr("Blätter"), |ui| {
+                let pname = TbPages::ALL.iter().find(|c| c.0 == tb.pages).map_or("", |c| c.2);
+                crate::app::syslook::combo("pj_tb_insp_pages").selected_text(tr(pname)).show_ui(ui, |ui| {
+                    for (pg, id, name) in TbPages::ALL {
+                        if ui.selectable_label(tb.pages == pg, tr(name)).clicked() && tb.pages != pg {
+                            self.exec("style.paper", json!({"titleBlock": {"pages": id}}));
+                        }
+                    }
+                });
+            });
+            row(ui, tr("Breite"), |ui| {
+                let mut w = tb.width_mm;
+                let r = crate::app::syslook::spin(ui, &mut w, 60.0..=400.0, 5.0, 84.0, |d| d.max_decimals(1).suffix(" mm"));
+                // live übernehmen, ein Rückgängig-Schritt je Ziehen oder Eingabe
+                self.panel_snap(&r);
+                if r.changed() && (w - tb.width_mm).abs() > 0.01 {
+                    let mut p = ps.clone();
+                    p.title_block.width_mm = w.clamp(60.0, 400.0);
+                    self.s.rec_typed("style.paper", self.s.sel, json!({"titleBlock": {"width": p.title_block.width_mm}}));
+                    self.s.map.style.page = Some(p.encode());
                 }
             });
-            ui.end_row();
-            ui.label(tr("Blätter"));
-            let pname = TbPages::ALL.iter().find(|c| c.0 == tb.pages).map_or("", |c| c.2);
-            crate::app::syslook::combo("pj_tb_insp_pages").selected_text(tr(pname)).show_ui(ui, |ui| {
-                for (pg, id, name) in TbPages::ALL {
-                    if ui.selectable_label(tb.pages == pg, tr(name)).clicked() && tb.pages != pg {
-                        self.exec("style.paper", json!({"titleBlock": {"pages": id}}));
-                    }
-                }
-            });
-            ui.end_row();
-            ui.label(tr("Breite"));
-            let mut w = tb.width_mm;
-            let r = crate::app::syslook::spin(ui, &mut w, 60.0..=400.0, 5.0, 84.0, |d| d.max_decimals(1).suffix(" mm"));
-            // live übernehmen, ein Rückgängig-Schritt je Ziehen oder Eingabe
-            self.panel_snap(&r);
-            if r.changed() && (w - tb.width_mm).abs() > 0.01 {
-                let mut p = ps.clone();
-                p.title_block.width_mm = w.clamp(60.0, 400.0);
-                self.s.rec_typed("style.paper", self.s.sel, json!({"titleBlock": {"width": p.title_block.width_mm}}));
-                self.s.map.style.page = Some(p.encode());
-            }
-            ui.end_row();
         });
 
         // Zeichnungsrahmen
-        section(ui, &k, "Zeichnungsrahmen");
-        crate::app::syslook::combo("pj_tb_insp_frame").selected_text(tr(ps.frame.kind.name())).show_ui(ui, |ui| {
-            for (kind, id, name) in FrameKind::ALL {
-                if ui.selectable_label(ps.frame.kind == kind, tr(name)).clicked() && ps.frame.kind != kind {
-                    self.exec("style.paper", json!({"frame": id}));
-                }
+        section(ui, "Zeichnungsrahmen", Sec::open(), |ui| {
+            row(ui, tr("Art"), |ui| {
+                crate::app::syslook::combo("pj_tb_insp_frame").selected_text(tr(ps.frame.kind.name())).show_ui(ui, |ui| {
+                    for (kind, id, name) in FrameKind::ALL {
+                        if ui.selectable_label(ps.frame.kind == kind, tr(name)).clicked() && ps.frame.kind != kind {
+                            self.exec("style.paper", json!({"frame": id}));
+                        }
+                    }
+                });
+            });
+            let mut filing = ps.frame.filing;
+            if ui.add_enabled_ui(ps.frame.on(), |ui| ui.sys_checkbox(&mut filing, tr("Heftrand"))).inner.tip(tr("Linker Rand 20 mm zum Abheften (sonst 10 mm)")).changed() {
+                self.exec("style.paper", json!({"frame": {"filing": filing}}));
+            }
+            let mut zones = ps.frame.zones;
+            if ui.add_enabled_ui(ps.frame.kind == FrameKind::Norm, |ui| ui.sys_checkbox(&mut zones, tr("Feldeinteilung"))).inner.changed() {
+                self.exec("style.paper", json!({"frame": {"zones": zones}}));
             }
         });
-        let mut filing = ps.frame.filing;
-        if ui.add_enabled_ui(ps.frame.on(), |ui| ui.sys_checkbox(&mut filing, tr("Heftrand"))).inner.tip(tr("Linker Rand 20 mm zum Abheften (sonst 10 mm)")).changed() {
-            self.exec("style.paper", json!({"frame": {"filing": filing}}));
-        }
-        let mut zones = ps.frame.zones;
-        if ui.add_enabled_ui(ps.frame.kind == FrameKind::Norm, |ui| ui.sys_checkbox(&mut zones, tr("Feldeinteilung"))).inner.changed() {
-            self.exec("style.paper", json!({"frame": {"zones": zones}}));
-        }
-        ui.add_space(10.0);
-        ui.separator();
+
         if pane_button(ui, Icon::Close, tr("Schriftkopf schließen")).tip(tr("Zurück zur Map (Esc oder Klick neben den Schriftkopf)")).clicked() {
             self.close_title_block();
         }
