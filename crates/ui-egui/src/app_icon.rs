@@ -38,9 +38,9 @@ pub fn png(dark: bool) -> &'static [u8] {
 #[cfg(any(windows, test))]
 fn ico_png(ico: &[u8], want: u32) -> Option<&[u8]> {
     let count = u16::from_le_bytes(ico.get(4..6)?.try_into().ok()?) as usize;
-    let size = |e: &[u8]| if e[0] == 0 { 256 } else { u32::from(e[0]) };
-    let entries = ico.get(6..6 + 16 * count)?.chunks_exact(16);
-    let e = entries.min_by_key(|e| (size(e) < want, size(e).abs_diff(want)))?;
+    let size = |e: &[u8; 16]| if e[0] == 0 { 256 } else { u32::from(e[0]) };
+    let entries = ico.get(6..6 + 16 * count)?.as_chunks::<16>().0;
+    let e = entries.iter().min_by_key(|e| (size(e) < want, size(e).abs_diff(want)))?;
     let len = u32::from_le_bytes(e[8..12].try_into().ok()?) as usize;
     let start = u32::from_le_bytes(e[12..16].try_into().ok()?) as usize;
     ico.get(start..start.checked_add(len)?)
@@ -88,6 +88,7 @@ mod win {
 
     /// winit setzt nur das kleine Icon und lässt Windows ein großes Bild grob verkleinern. Die
     /// Taskleiste nimmt das große, deshalb hier beide in der Größe, die der Bildschirm verlangt.
+    /// Die Taskleiste zeigt 24 Pixel (bei 100 %), nicht die 32 aus `SM_CXICON`; sonst verkleinert sie selbst.
     pub fn set_window_icons(ico: &[u8]) -> bool {
         // SAFETY: Abfragen ohne Zeiger. Das Fenster gehört zu diesem Thread und lebt während des Aufrufs.
         let (window, small, big) = unsafe {
@@ -96,7 +97,7 @@ mod win {
                 return false;
             }
             let dpi = GetDpiForWindow(window);
-            (window, GetSystemMetricsForDpi(SM_CXSMICON, dpi), GetSystemMetricsForDpi(SM_CXICON, dpi))
+            (window, GetSystemMetricsForDpi(SM_CXSMICON, dpi), GetSystemMetricsForDpi(SM_CXICON, dpi) * 3 / 4)
         };
         for (kind, size) in [(ICON_BIG, big), (ICON_SMALL, small)] {
             if let Some(icon) = create(ico, size) {
