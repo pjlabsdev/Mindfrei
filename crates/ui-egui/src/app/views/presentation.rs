@@ -136,7 +136,7 @@ impl Mindfrei {
             let a = i.consume_key(Modifiers::NONE, Key::End);
             (n, p, e, a)
         });
-        let t = self.theme().clone();
+        let t = self.view_theme();
         let (resp, painter) = ui.allocate_painter(ui.available_size(), Sense::click());
         let area = resp.rect;
         painter.rect_filled(area, 0.0, t.background);
@@ -241,7 +241,7 @@ impl Mindfrei {
             let e = i.consume_key(Modifiers::NONE, Key::Escape);
             (n, p, e)
         });
-        let t = self.theme().clone();
+        let t = self.view_theme();
         let (resp, painter) = ui.allocate_painter(ui.available_size(), Sense::click());
         let area = resp.rect;
         painter.rect_filled(area, 0.0, t.background);

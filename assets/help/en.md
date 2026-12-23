@@ -359,7 +359,7 @@ The **Format** tab offers 92 design themes, 27 of them in the **Creative** and *
 
 ## Canvas
 
-**Light paper**, **Dark paper** or **Like the interface**, whether the program itself is light or dark.
+**Light paper**, **Dark paper** or **Like the interface**, whether the program itself is light or dark. All design themes and color themes switch to their light or dark version along with it, including in the galleries, in exports and in print. Shapes, lines and strong colors stay. A background color of your own takes precedence.
 
 ## Page and paper
 

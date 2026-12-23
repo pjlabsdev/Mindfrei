@@ -7,6 +7,7 @@
 //! Davor stehen die eigenen Designs von Mindfrei mit eigenem Farbschema ([`own`]).
 
 mod data;
+pub mod mode;
 pub mod own;
 
 use crate::model::{LineStyle, Shape};
@@ -22,16 +23,25 @@ pub struct P {
     tint: i8,
     shade: u8,
     argb: u32,
+    /// Umrechnung für die Gegenfassung des Designs (heller oder dunkler Modus)
+    tone: mode::Tone,
 }
 
 impl P {
-    pub const NONE: P = P { base: 0, tint: 0, shade: 0, argb: 0 };
+    pub const NONE: P = P { base: 0, tint: 0, shade: 0, argb: 0, tone: mode::Tone::Keep };
     const FIXED: u8 = 255;
     pub const fn t(base: u8, tint: i8, shade: u8) -> P {
-        P { base, tint, shade, argb: 0 }
+        P { base, tint, shade, argb: 0, tone: mode::Tone::Keep }
     }
     pub const fn fixed(argb: u32) -> P {
-        P { base: P::FIXED, tint: 0, shade: 0, argb }
+        P { base: P::FIXED, tint: 0, shade: 0, argb, tone: mode::Tone::Keep }
+    }
+    /// Dieselbe Farbe, nach dem Auflösen umgerechnet.
+    pub const fn toned(self, tone: mode::Tone) -> P {
+        P { tone, ..self }
+    }
+    pub fn tone(self) -> mode::Tone {
+        self.tone
     }
     pub fn is_none(self) -> bool {
         self.base == 0 || (self.base == P::FIXED && self.argb >> 24 == 0)
@@ -175,8 +185,7 @@ pub fn palette_named(name: &str) -> Option<&'static Pal> {
 /// Ist das Design dunkel (dunkler Hintergrund)? Gruppe „Dunkel“ in der Galerie.
 pub fn is_dark(d: &D) -> bool {
     let pal = palette(d.palette).unwrap_or(&palettes()[0]);
-    let bg = d.bg_color(pal);
-    lum(bg) < 0.45
+    mode::native_dark(d, pal)
 }
 
 fn lum(c: Color32) -> f32 {
@@ -208,6 +217,10 @@ impl P {
     /// `rainbow`: Nummer des Hauptasts im Regenbogen ([`ROOT`] für die Mitte: Akzent 1). Dann nimmt jede Akzentfarbe wie in
     /// EdrawMind die Farbe des Asts: Akzent 2, 3, … im Wechsel von `cycle` Farben.
     pub fn resolve(self, pal: &Pal, rainbow: Option<usize>, cycle: u8) -> Option<Color32> {
+        self.plain(pal, rainbow, cycle).map(|c| self.tone.apply(c))
+    }
+
+    fn plain(self, pal: &Pal, rainbow: Option<usize>, cycle: u8) -> Option<Color32> {
         let c = match self.base {
             0 => return None,
             P::FIXED => {

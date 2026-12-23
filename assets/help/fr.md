@@ -359,7 +359,7 @@ L’onglet **Format** propose 92 thèmes de design, dont 27 dans les groupes **C
 
 ## Canevas
 
-**Papier clair**, **Papier sombre** ou **Comme l’interface**, que le programme soit clair ou sombre.
+**Papier clair**, **Papier sombre** ou **Comme l’interface**, que le programme soit clair ou sombre. Tous les modèles de design et thèmes de couleurs passent alors à leur version claire ou sombre, y compris dans les galeries, à l’export et à l’impression. Les formes, les lignes et les couleurs vives restent. Une couleur d’arrière-plan personnelle est prioritaire.
 
 ## Page et papier
 

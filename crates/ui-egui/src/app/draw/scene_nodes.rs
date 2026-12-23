@@ -17,7 +17,7 @@ impl Scene<'_> {
     /// Punkt nach der Designvorlage zeichnen (Form, Füllung, Rand je Ebene wie in EdrawMind);
     /// gibt die Textfarbe zurück. None = die Map hat kein solches Design.
     pub(super) fn design_node(&self, pen: &mut dyn Pen, p: &Placed, r: Rect, bg: Option<Color32>, no_fill: bool) -> Option<Color32> {
-        let (d, _) = design_of(self.map)?;
+        let (d, _) = design_in(self.map, self.theme.dark)?;
         let map = self.map;
         let z = self.z;
         let lk = d.level(p.depth, p.dir == Dir::Free);
@@ -234,7 +234,7 @@ impl Scene<'_> {
         let z = self.z;
         let Some(text) = self.map.nodes[p.id].callout.as_deref() else { return };
         let r = self.r(&p.rect);
-        let des = design_of(self.map).map(|(d, _)| d.callout);
+        let des = design_in(self.map, self.theme.dark).map(|(d, _)| d.callout);
         let col = des.and_then(|l| design_paint(self.map, p.id, l.line).or_else(|| design_paint(self.map, p.id, l.fill))).unwrap_or_else(|| branch_color(self.map, self.theme, p.id));
         let Some(b) = self.callout_rect(p) else { return };
         // Callout nach dem Design: Füllung, Rand und Schrift wie in EdrawMind
@@ -281,7 +281,7 @@ impl Scene<'_> {
         for (i, a) in self.map.arrows.iter().enumerate() {
             let Some(path) = self.arrow_path(i) else { continue };
             // ohne eigene Farbe: Farbe der Beziehung aus dem Design
-            let rel = design_of(self.map).map(|(d, _)| d.relation);
+            let rel = design_in(self.map, self.theme.dark).map(|(d, _)| d.relation);
             let col = a.color.as_deref().and_then(parse_hex).or_else(|| rel.and_then(|r| design_paint(self.map, self.map.root, r.line))).unwrap_or(mix(self.theme.muted, self.theme.text, 0.3));
             let sel = self.sel_arrow == Some(i);
             let lk = mindfrei_core::look::ArrowLook::of(a);

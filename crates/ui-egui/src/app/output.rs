@@ -58,7 +58,7 @@ impl Mindfrei {
         let ctx = egui::Context::default();
         let settings = Settings {
             theme: self.theme,
-            canvas_mode: if self.canvas_dark() { CanvasMode::Dark } else { CanvasMode::Light },
+            canvas_mode: self.paper_mode(),
             ui_mode: UiMode::Light,
             ui_font: Some(crate::fonts::DEFAULT.into()),
             ui_accent: self.ui_accent.clone(),

@@ -260,6 +260,11 @@ impl Mindfrei {
                 return t;
             }
         }
+        self.auto_theme()
+    }
+
+    /// Farbthema ohne Vorgabe der Datei, passend zur Arbeitsfläche.
+    fn auto_theme(&self) -> &Theme {
         let dark = self.canvas_dark();
         let t = &self.themes[self.theme.min(self.themes.len() - 1)];
         if t.dark == dark {
@@ -292,16 +297,31 @@ impl Mindfrei {
     /// bei gewähltem Farbschema mit dessen Astfarben.
     pub(crate) fn style_theme(&self, st: &crate::model::MapStyle) -> Theme {
         use mindfrei_core::edraw;
-        if let Some(d) = st.design.and_then(edraw::design) {
-            if let Some(pal) = st.palette.and_then(edraw::palette).or_else(|| edraw::palette(d.palette)) {
-                return d.theme(pal);
-            }
+        if let Some((d, pal)) = edraw::mode::of_style(st) {
+            let dark = self.paper_dark(st, edraw::mode::native_dark(d, pal));
+            let mut t = edraw::mode::design_in(d, pal, dark).theme(pal);
+            t.dark = dark;
+            return t;
         }
-        let mut t = st.theme.as_ref().and_then(|n| self.themes.iter().find(|t| t.name == *n)).cloned().unwrap_or_else(|| self.theme().clone());
+        let named = st.theme.as_ref().and_then(|n| self.themes.iter().find(|t| t.name == *n));
+        let mut t = match named {
+            Some(t) => edraw::mode::theme_in(t, self.paper_dark(st, t.dark)),
+            None => self.auto_theme().clone(),
+        };
         if let Some(pal) = st.palette.and_then(edraw::palette) {
             t.branches = pal.acc.iter().map(|&c| Color32::from_rgb((c >> 16) as u8, (c >> 8) as u8, c as u8)).collect();
         }
         t
+    }
+
+    /// Zeigt das Papier eine Gestaltung dunkel? Eine eigene Hintergrundfarbe entscheidet selbst,
+    /// sonst die Arbeitsfläche; `native` = so ist das Design gezeichnet.
+    fn paper_dark(&self, st: &crate::model::MapStyle, native: bool) -> bool {
+        match st.background.as_deref().and_then(parse_hex) {
+            Some(bg) => render::dark_ground(bg),
+            None if self.canvas_mode == CanvasMode::Original => native,
+            None => self.canvas_dark(),
+        }
     }
 
     /// Thema für die Zeichenfläche, mit eigener Hintergrundfarbe der Map.
@@ -315,10 +335,19 @@ impl Mindfrei {
         t
     }
 
+    /// Papier der Arbeitsfläche, „Wie die Oberfläche“ schon aufgelöst.
+    pub(super) fn paper_mode(&self) -> CanvasMode {
+        match self.canvas_mode {
+            CanvasMode::FollowUi if self.ui_dark() => CanvasMode::Dark,
+            CanvasMode::FollowUi => CanvasMode::Light,
+            m => m,
+        }
+    }
+
     /// Ob die Arbeitsfläche dunkel ist; eigene Einstellung, nur bei „Wie die Oberfläche“ gekoppelt.
     pub(super) fn canvas_dark(&self) -> bool {
         match self.canvas_mode {
-            CanvasMode::Light => false,
+            CanvasMode::Light | CanvasMode::Original => false,
             CanvasMode::Dark => true,
             CanvasMode::FollowUi => self.ui_dark(),
         }
