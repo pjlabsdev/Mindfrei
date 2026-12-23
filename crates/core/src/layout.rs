@@ -222,6 +222,8 @@ const SUMMARY_GAP: f32 = 18.0;
 /// Abstand der Sprechblase vom Punkt (Platz für die Spitze) und Zeilenhöhe darin
 pub const CALLOUT_GAP: f32 = 16.0;
 pub const CALLOUT_LINE: f32 = 17.0;
+/// Zeilenhöhe in einer Zusammenfassung bei Standardgröße
+pub const SUMMARY_LINE: f32 = 18.0;
 
 /// Breite eines Textes in der Schrift der Sprechblasen (12,5 px).
 pub type TextWidth<'a> = dyn Fn(&str) -> f32 + 'a;

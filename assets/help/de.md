@@ -267,13 +267,13 @@ Wählen Sie einen Punkt oder eine Beziehung. Auf der Linie erscheinen runde Zieh
 
 ## Zusammenfassung
 
-**Zusammenfassung** setzt eine Klammer neben die Unterpunkte des ausgewählten Punkts und daran eine Beschriftung, die sie zusammenfasst. Klicken Sie auf die Beschriftung, um sie zu ändern; `Enter` übernimmt, `Esc` verwirft. Fett, kursiv und unterstrichen stellen Sie im Eigenschaften-Bereich ein. Ein erneuter Klick auf den Knopf entfernt die Zusammenfassung.
+**Zusammenfassung** setzt eine Klammer neben die Unterpunkte des ausgewählten Punkts und daran eine Beschriftung, die sie zusammenfasst. Klicken Sie auf die Beschriftung, um sie zu ändern; `Enter` übernimmt, `Esc` verwirft. Schriftgröße, fett, kursiv und unterstrichen stellen Sie im Eigenschaften-Bereich ein, genauso bei Callouts und der Beschriftung einer Beziehung. Ein erneuter Klick auf den Knopf entfernt die Zusammenfassung.
 
 # Text und Punkte formatieren {#format}
 
 ## Schrift (Register Start)
 
-- Schriftart und Schriftgröße für die ausgewählten Punkte. Mindfrei bringt 100 Schriften mit (serifenlos, mit Serifen, Schreibmaschine, Handschrift, Überschriften), so dass Maps auf jedem Rechner gleich aussehen; darunter stehen die Schriften, die auf Ihrem Computer installiert sind. Das Suchfeld findet auch „Calibri“ oder „Arial“ und zeigt dafür eine freie Schrift mit gleichen Breiten. In das Größenfeld können Sie jede Zahl von 1 bis 400 eintippen, auch 11,5.
+- Schriftart und Schriftgröße für die ausgewählten Punkte. Mindfrei bringt 100 Schriften mit (serifenlos, mit Serifen, Schreibmaschine, Handschrift, Überschriften), so dass Maps auf jedem Rechner gleich aussehen; darunter stehen die Schriften, die auf Ihrem Computer installiert sind. Das Suchfeld findet auch „Calibri“ oder „Arial“ und zeigt dafür eine freie Schrift mit gleichen Breiten. In das Größenfeld können Sie jede Zahl von 1 bis 400 eintippen, auch 11,5. Dasselbe Feld mit Liste steht in der Minileiste über dem ausgewählten Punkt, im Fenster **Schriftart** und in den **Eigenschaften** rechts.
 - `⇧⌘>` und `⇧⌘<` machen die Schrift eine Stufe größer oder kleiner; `⌘]` und `⌘[` um 1 Punkt.
 - Fett `⌘B`, kursiv `⌘I`, unterstrichen `⌘U`, durchgestrichen.
 - Schriftfarbe und Hervorhebung (Füllfarbe des Punkts, auch „Keine Farbe“).

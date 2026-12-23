@@ -75,7 +75,7 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                     app.exec_sel("node.font", serde_json::json!({"family": choice}));
                 }
                 let pt = crate::model::base_font_size(depth) * n.font_scale.unwrap_or(1.0);
-                if let Some(v) = size_box(ui, pt) {
+                if let Some(v) = crate::app::syslook::size_box(ui, (), pt, crate::app::syslook::Take::Keys) {
                     app.exec_sel("node.font", serde_json::json!({"size": v}));
                 }
                 if small(ui, k, Icon::FontBigger, "", "Markierte Punkte je eine Größe größer (Verhältnisse bleiben)", false, true).clicked() {

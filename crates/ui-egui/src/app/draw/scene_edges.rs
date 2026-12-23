@@ -1,6 +1,7 @@
 //! Äste, Klammern und Zusammenfassungen.
 
 use super::*;
+use mindfrei_core::textfmt;
 
 impl Scene<'_> {
     pub(super) fn edges(&self, pen: &mut dyn Pen) {
@@ -361,10 +362,12 @@ impl Scene<'_> {
                 }
             };
             let text = self.map.nodes[sm.id].summary.clone().unwrap_or_default();
+            let f = textfmt::summary(&self.map.nodes[sm.id]);
+            let size = f.pt(textfmt::SUMMARY_PT);
             let mut y = r.top() + 5.0 * z;
             for l in text.lines() {
-                self.label_text(pen, pos2(r.center().x, y), Align2::CENTER_TOP, l, 13.0, mindfrei_core::textfmt::summary(&self.map.nodes[sm.id]), tcol);
-                y += 18.0 * z;
+                self.label_text(pen, pos2(r.center().x, y), Align2::CENTER_TOP, l, size, f, tcol);
+                y += crate::layout::SUMMARY_LINE * z * size / textfmt::SUMMARY_PT;
             }
         }
     }
