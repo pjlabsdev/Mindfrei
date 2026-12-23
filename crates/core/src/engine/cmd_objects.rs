@@ -14,9 +14,9 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                         if f.starts_with("clip:") && !crate::media::is_clipart(f) {
                             return Err(format!("unbekanntes Clipart „{f}“ (inspect.cliparts)"));
                         }
-                        Some(f.clone())
+                        Some(f.as_str().into())
                     } else {
-                        Some(embed_image(s, f)?)
+                        Some(embed_image(s, f)?.into())
                     }
                 }
                 _ => None,
@@ -37,7 +37,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                         // auch der deutsche Name ist erlaubt
                         crate::media::CLIPARTS.iter().find(|(_, l)| l.eq_ignore_ascii_case(n.trim())).map(|(k, _)| format!("clip:{k}")).ok_or_else(|| format!("unbekanntes Clipart „{n}“"))?
                     };
-                    Some(key)
+                    Some(key.into())
                 }
                 None => None,
             };
@@ -52,14 +52,14 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             for page in 0..s.map.page_count() {
                 let keys: Vec<(NodeId, String)> = {
                     let m = if page == s.map.page_index { &s.map } else { &s.map.pages[if page < s.map.page_index { page } else { page - 1 }].map };
-                    m.nodes.iter().enumerate().filter(|(_, n)| n.alive).filter_map(|(i, n)| n.image.clone().map(|k| (i, k))).filter(|(_, k)| !k.starts_with("data:") && !k.starts_with("clip:") && !k.contains("://")).collect()
+                    m.nodes.iter().enumerate().filter(|(_, n)| n.alive).filter_map(|(i, n)| n.image.as_ref().map(|k| (i, k.to_string()))).filter(|(_, k)| !k.starts_with("data:") && !k.starts_with("clip:") && !k.contains("://")).collect()
                 };
                 for (i, k) in keys {
                     match embed_image(s, &k) {
                         Ok(uri) => {
                             let at = s.map.page_index;
                             let m = if page == at { &mut s.map } else { &mut s.map.pages[if page < at { page } else { page - 1 }].map };
-                            m.nodes[i].image = Some(uri);
+                            m.nodes[i].image = Some(uri.into());
                             done += 1;
                         }
                         Err(e) => failed.push(e),

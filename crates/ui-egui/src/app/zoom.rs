@@ -35,7 +35,7 @@ impl Mindfrei {
         let r = self.zoom_range();
         let z = z.clamp(*r.start(), *r.end());
         match self.view {
-            View::Map => self.zoom = z,
+            View::Map => self.zoom_to(z),
             View::Gantt => self.gantt.day_w = z * DAY,
             View::Outline | View::Brainstorm | View::Kanban => {}
         }
@@ -45,6 +45,8 @@ impl Mindfrei {
     pub(super) fn step_view_zoom(&mut self, up: bool) {
         let Some(z) = self.view_zoom() else { return };
         let tens = (z * 100.0).round() / 10.0;
+        self.glide.want();
+        self.gantt_view.glide = true;
         self.set_view_zoom(if up { tens.floor() + 1.0 } else { tens.ceil() - 1.0 } / 10.0);
     }
 }

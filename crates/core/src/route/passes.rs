@@ -16,6 +16,10 @@ pub(super) struct Arrows {
     pub(super) interim: bool,
 }
 
+/// Schnellmodus: bis zu so vielen Paaren aus Punkt und Beziehung weicht schon der vorläufige Bogen
+/// den Punkten aus. Darüber würde das erste Bild einer großen Map spürbar warten.
+const SKETCH_FROM: usize = 20_000;
+
 /// Führt die Beziehungen. Durchgang 1 der Reihe nach, jede um die vorigen herum; Durchgang 2
 /// noch einmal jede, der eine spätere in die Quere kommt, jetzt mit Kenntnis aller anderen – so
 /// weicht auch die erste der letzten aus.
@@ -24,6 +28,7 @@ pub(super) struct Arrows {
 pub(super) fn route_arrows(layout: &Layout, map: &Map, edges: &[EdgeMemo], prev: Option<&Memo>, changed: &mut Changed, quick: bool) -> Arrows {
     let inputs: Vec<ArrowIn> = map.arrows.iter().map(|a| Some((layout.get(a.from)?.rect, layout.get(a.to)?.rect, a.bend))).collect();
     let mut interim = false;
+    let sketchy = map.arrows.len() * layout.placed.len() > SKETCH_FROM;
     // feste Linien erst sammeln, wenn eine Beziehung wirklich neu geführt wird
     let fixed: std::cell::OnceCell<Vec<Drawn>> = std::cell::OnceCell::new();
     // Linienzüge der Beziehungen im jeweils letzten Stand
@@ -54,6 +59,9 @@ pub(super) fn route_arrows(layout: &Layout, map: &Map, edges: &[EdgeMemo], prev:
                     }
                     if second {
                         return first[i].clone();
+                    }
+                    if sketchy {
+                        return sketch_arrow(layout, map, i);
                     }
                 }
                 // zweiter Durchgang: nur wer einer späteren Beziehung in die Quere kommt

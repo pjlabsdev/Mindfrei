@@ -99,12 +99,18 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
     if page != Page::Export {
         app.exported = None;
     }
+    // die Seite schiebt sich von links herein, beim Wechsel zwischen Seiten blendet nur der Inhalt über
+    root.painter().rect_filled(root.max_rect(), 0.0, k.card);
+    let come = dialog::entering(root.ctx(), egui::Id::unique("pj_backstage"), motion::SHORT);
+    let turn = motion::since(root.ctx(), egui::Id::unique("pj_backstage_page"), &page, motion::SHORT);
+    let slide = (-24.0 * (1.0 - come)) as i8;
     egui::Panel::left("backstage_nav")
         .exact_size(NAV_W)
         .resizable(false)
         .show_separator_line(false)
-        .frame(egui::Frame::NONE.fill(k.window).inner_margin(egui::Margin { left: 0, right: 0, top: 10, bottom: 10 }))
+        .frame(egui::Frame::NONE.fill(k.window).inner_margin(egui::Margin { left: slide, right: -slide, top: 10, bottom: 10 }))
         .show(root, |ui| {
+            ui.multiply_opacity(come);
             ui.spacing_mut().item_spacing.y = 0.0;
             // niedriges Fenster: die Zeilen rücken zusammen, damit alle zu sehen sind
             ui.spacing_mut().interact_size.y = ((ui.available_height() - NAV_GAPS) / NAV_ROWS).floor().clamp(26.0, 40.0);
@@ -154,8 +160,9 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
             });
         });
     egui::CentralPanel::default().frame(egui::Frame::NONE.fill(k.card)).show(root, |ui| {
+        ui.multiply_opacity(come.min(turn));
         egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
-            egui::Frame::NONE.inner_margin(egui::Margin { left: 44, right: 32, top: 26, bottom: 32 }).show(ui, |ui| {
+            egui::Frame::NONE.inner_margin(egui::Margin { left: 44 + slide, right: 32 - slide, top: 26, bottom: 32 }).show(ui, |ui| {
                 // Drucken und Exportieren nutzen die ganze Breite für die Vorschau, Einstellungen teilen sie selbst auf
                 if !matches!(page, Page::Print | Page::Export | Page::Options | Page::SaveAs | Page::Info) {
                     ui.set_max_width(CONTENT_W.min(ui.available_width()));

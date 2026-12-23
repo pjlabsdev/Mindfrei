@@ -103,8 +103,9 @@ impl Mindfrei {
         }
         self.applied_accent = Some((self.ui_accent.clone(), focused));
         syslook::set_tips(ctx, self.beh.tip_buttons, self.beh.tip_icons, self.beh.tip_delay);
+        motion::set(self.animations);
         if self.applied_anim != Some(self.animations) {
-            let t = if self.animations { 0.083 } else { 0.0 };
+            let t = if self.animations { 0.12 } else { 0.0 };
             ctx.all_styles_mut(|s| s.animation_time = t);
             self.applied_anim = Some(self.animations);
         }
@@ -168,6 +169,7 @@ impl Mindfrei {
             });
             // Rückfragen und Fenster auch hier zeigen, sonst blockieren sie unsichtbar die Tasten
             self.dialogs(ctx);
+            dialog::leaving(ctx);
             if ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape)) && self.edit.is_none() {
                 self.run("view.zen");
             }
@@ -189,6 +191,9 @@ impl Mindfrei {
             // „Nach Updates suchen“ in den Optionen öffnet sein Fenster auch hier
             #[cfg(not(target_arch = "wasm32"))]
             self.update_window(ctx);
+            dialog::leaving(ctx);
+            // die Map erscheint nach „Zurück“ weich
+            motion::since(ctx, egui::Id::unique("pj_view"), &(self.view, self.document, true), motion::SHORT);
             chrome::window_frame(self, ctx);
             return;
         }
@@ -201,12 +206,15 @@ impl Mindfrei {
         chrome::status_bar(self, root);
         // Hilfebereich ganz rechts, wie in Word
         self.manual_pane(root);
-        if self.show_panel {
+        // Bereiche am Rand schieben sich herein und hinaus
+        {
+            let mut open = self.show_panel;
             egui::Panel::right("inspector")
+                .drag_to_open(false)
                 .default_size(300.0)
                 .show_separator_line(false)
                 .frame(egui::Frame::new().fill(k.window).inner_margin(egui::Margin { left: 6, right: 8, top: 0, bottom: 4 }))
-                .show(root, |ui| {
+                .show_collapsible(root, &mut open, |ui| {
                     egui::Frame::new()
                         .fill(k.card)
                         .stroke(Stroke::new(1.0, k.border))
@@ -218,12 +226,14 @@ impl Mindfrei {
                         });
                 });
         }
-        if self.slides.open {
+        {
+            let mut open = self.slides.open;
             egui::Panel::left("slides")
+                .drag_to_open(false)
                 .default_size(250.0)
                 .show_separator_line(false)
                 .frame(egui::Frame::new().fill(k.window).inner_margin(egui::Margin { left: 8, right: 6, top: 0, bottom: 4 }))
-                .show(root, |ui| {
+                .show_collapsible(root, &mut open, |ui| {
                     egui::Frame::new()
                         .fill(k.card)
                         .stroke(Stroke::new(1.0, k.border))
@@ -238,14 +248,18 @@ impl Mindfrei {
         self.review_panel(root);
         egui::CentralPanel::default()
             .frame(egui::Frame::new().fill(bg))
-            .show(root, |ui| match self.view {
-                View::Map => self.canvas(ui),
-                View::Outline => self.outline_view(ui),
-                View::Gantt => self.gantt_view(ui),
-                View::Brainstorm => self.brainstorm_view(ui),
-                View::Kanban => self.kanban_view(ui),
+            .show(root, |ui| {
+                motion::appear(ui, egui::Id::unique("pj_view"), &(self.view, self.document, false), motion::SHORT);
+                match self.view {
+                    View::Map => self.canvas(ui),
+                    View::Outline => self.outline_view(ui),
+                    View::Gantt => self.gantt_view(ui),
+                    View::Brainstorm => self.brainstorm_view(ui),
+                    View::Kanban => self.kanban_view(ui),
+                }
             });
         self.dialogs(ctx);
+        dialog::leaving(ctx);
         chrome::window_frame(self, ctx);
         // AutoSave: speichert, sobald eine Änderung abgeschlossen ist
         let now = ctx.input(|i| i.time);

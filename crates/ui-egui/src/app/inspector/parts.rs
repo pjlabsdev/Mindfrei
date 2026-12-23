@@ -106,7 +106,8 @@ pub(super) fn section(ui: &mut Ui, title: &str, sec: Sec, add: impl FnOnce(&mut 
     p.rect_filled(hot, 4.0, ribbon::button_fill(ui, &resp, &k, false, true));
     // Winkel: nach rechts zu, nach unten offen
     let c = pos2(r.left() + 8.0, r.center().y);
-    let v = if open { [vec2(-3.5, -1.75), vec2(0.0, 1.75), vec2(3.5, -1.75)] } else { [vec2(-1.75, -3.5), vec2(1.75, 0.0), vec2(-1.75, 3.5)] };
+    let turn = egui::emath::Rot2::from_angle(-std::f32::consts::FRAC_PI_2 * (1.0 - motion::flag(ui.ctx(), key.with("pj_turn"), open, motion::SHORT)));
+    let v = [vec2(-3.5, -1.75), vec2(0.0, 1.75), vec2(3.5, -1.75)].map(|d| turn * d);
     p.line(v.map(|d| c + d).to_vec(), Stroke::new(1.2, k.dim));
     let g = line(ui, name, FontId::new(13.0, draw::ui_bold()), k.text, r.width() - 28.0);
     let left = r.left() + 20.0 + g.size().x + 12.0;
@@ -115,10 +116,13 @@ pub(super) fn section(ui: &mut Ui, title: &str, sec: Sec, add: impl FnOnce(&mut 
         let g = line(ui, &sec.hint, FontId::proportional(12.0), k.dim, r.right() - 6.0 - left);
         p.galley(Align2::RIGHT_CENTER.anchor_size(pos2(r.right() - 6.0, r.center().y), g.size()).min, g, k.dim);
     }
-    if open {
+    // der Inhalt klappt auf und zu, was darunter steht, rückt mit
+    let mut body = egui::collapsing_header::CollapsingState::load_with_default_open(ui.ctx(), key.with("pj_body"), open);
+    body.set_open(open);
+    body.show_body_unindented(ui, |ui| {
         add(ui);
         ui.add_space(8.0);
-    }
+    });
 }
 
 /// `n` Farbfelder nebeneinander, bei vielen Farben enger, damit sie in eine Zeile passen.

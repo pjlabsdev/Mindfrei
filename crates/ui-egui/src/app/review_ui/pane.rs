@@ -46,13 +46,18 @@ fn card(ui: &mut Ui, k: &Tok, on: bool, mut job: LayoutJob) -> egui::Response {
 impl Mindfrei {
     /// Bereich links neben der Arbeitsfläche, falls Suche oder Kommentare ihn brauchen.
     pub(in crate::app) fn review_panel(&mut self, root: &mut Ui) {
-        let Some(what) = self.review_pane() else { return };
+        let now = self.review_pane();
+        if now.is_some() {
+            self.review.last_pane = now;
+        }
+        let Some(what) = self.review.last_pane else { return };
         let k = Tok::of(self.theme());
         egui::Panel::left("review")
+            .drag_to_open(false)
             .default_size(260.0)
             .show_separator_line(false)
             .frame(egui::Frame::new().fill(k.window).inner_margin(egui::Margin { left: 8, right: 6, top: 0, bottom: 4 }))
-            .show(root, |ui| {
+            .show_collapsible(root, &mut now.is_some(), |ui| {
                 egui::Frame::new().fill(k.card).stroke(Stroke::new(1.0, k.border)).corner_radius(10).inner_margin(egui::Margin::same(12)).show(ui, |ui| {
                     ui.set_min_height(ui.available_height());
                     match what {

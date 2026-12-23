@@ -10,7 +10,9 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
     let k = Tok::of(app.theme());
     // Wie in Word: Titelleiste, Register und ein Rand rundum ums Menüband in einer Farbe;
     // unter der Karte bleibt derselbe Streifen wie links und rechts (RIM).
-    let h = if app.ribbon_collapsed { TAB_ROW + 4.0 } else { 2.0 + TAB_ROW + CARD_GAP + CARD + RIM };
+    let (low, full) = (TAB_ROW + 4.0, 2.0 + TAB_ROW + CARD_GAP + CARD + RIM);
+    // auf- und zuklappen: die Karte schiebt sich unter die Registerzeile
+    let h = motion::value(root.ctx(), egui::Id::unique("pj_ribbon_h"), if app.ribbon_collapsed { low } else { full }, motion::SHORT);
     let panel = egui::Panel::top("ribbon")
         .exact_size(h)
         .resizable(false)
@@ -20,11 +22,15 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
             let top = ui.cursor().min.y;
             let (tab_rects, file_rect) = tab_row(app, ui, &k);
             let ctx = ui.ctx().clone();
-            if app.ribbon_collapsed {
+            if app.ribbon_collapsed && h <= low + 0.5 {
                 keytips::paint(app, &ctx, &tab_rects, file_rect);
                 return;
             }
-            let card = Rect::from_min_size(pos2(ui.max_rect().left(), top + TAB_ROW + CARD_GAP), vec2(ui.max_rect().width(), CARD));
+            if h < full {
+                let below = Rect::everything_below(top + TAB_ROW).intersect(Rect::everything_above(top - 2.0 + h));
+                ui.set_clip_rect(ui.clip_rect().intersect(below));
+            }
+            let card = Rect::from_min_size(pos2(ui.max_rect().left(), top + TAB_ROW + CARD_GAP + h - full), vec2(ui.max_rect().width(), CARD));
             ui.painter().rect_filled(card, 10.0, k.card);
             ui.painter().rect_stroke(card, 10.0, Stroke::new(1.0, k.border), StrokeKind::Inside);
             let inner = card.shrink2(vec2(10.0, 6.0));
@@ -42,6 +48,11 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
                     app.ribbon_tab = if app.pt_tab_shown() { PT_TAB } else { 2 };
                 }
                 let tab = app.ribbon_tab;
+                // Inhalt des neuen Registers kommt weich herein
+                let shown = motion::since(ui.ctx(), egui::Id::unique("pj_ribbon_tab"), &tab, motion::SHORT);
+                if shown < 1.0 {
+                    ui.multiply_opacity(shown);
+                }
                 let key = egui::Id::unique(("pj_ribbon_widths", tab));
                 let widths: Vec<f32> = ui.ctx().data(|d| d.get_temp(key)).unwrap_or_default();
                 let cut = overflow_cut(&widths, inner.width());

@@ -22,6 +22,8 @@ pub struct Review {
     /// Ergebnisse geschlossen: bleiben zu bis zur nächsten Suche
     pub results_closed: bool,
     pub comments: bool,
+    /// zuletzt gezeigter Bereich, damit er beim Schließen hinausgleiten kann
+    last_pane: Option<Pane>,
     /// gewählter Kommentar: Punkt und Nummer an diesem Punkt
     pub comment: Option<(NodeId, usize)>,
     /// Fenster „Wörter zählen“ offen

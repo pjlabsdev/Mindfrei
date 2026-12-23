@@ -4,12 +4,48 @@ use super::*;
 
 // ---------- Szene ----------
 
+/// Welche Punkte eine Szene zeichnet, während sich die Anordnung bewegt.
+#[derive(Clone, Copy, Default)]
+pub enum Part<'a> {
+    #[default]
+    All,
+    /// alles außer diesen
+    Without(&'a HashSet<NodeId>),
+    /// nur diese mit ihren Linien, ohne Hintergrund
+    Just(&'a HashSet<NodeId>),
+}
+
+impl Part<'_> {
+    pub fn has(&self, id: NodeId) -> bool {
+        match self {
+            Part::All => true,
+            Part::Without(s) => !s.contains(&id),
+            Part::Just(s) => s.contains(&id),
+        }
+    }
+    /// Beziehungen gehören zu den kommenden oder gehenden Punkten, sobald ein Ende dazugehört.
+    pub fn has_arrow(&self, from: NodeId, to: NodeId) -> bool {
+        match self {
+            Part::Just(_) => self.has(from) || self.has(to),
+            _ => self.has(from) && self.has(to),
+        }
+    }
+}
+
+/// Was die Szene weglässt; ohne Angabe nichts.
+#[derive(Clone, Copy, Default)]
+pub struct Show<'a> {
+    pub part: Part<'a>,
+    /// Rahmen um diesen Punkt zeichnet die Arbeitsfläche selbst (er gleitet zur neuen Auswahl)
+    pub no_ring: Option<NodeId>,
+}
+
 pub struct Scene<'a> {
     pub map: &'a Map,
     pub layout: &'a Layout,
     pub theme: &'a Theme,
     /// Umbrochene Zeilen des angezeigten Texts
-    pub lines: &'a dyn Fn(NodeId) -> Vec<String>,
+    pub lines: &'a dyn Fn(NodeId) -> std::rc::Rc<Vec<String>>,
     pub text_w: &'a dyn Fn(&str, f32, bool) -> f32,
     pub z: f32,
     pub origin: Pos2,
@@ -24,6 +60,7 @@ pub struct Scene<'a> {
     pub hover: Option<Pos2>,
     /// Bedienelemente (Auswahl, Einklappknöpfe) zeichnen – nicht beim Export
     pub ui: bool,
+    pub show: Show<'a>,
 }
 
 impl Scene<'_> {
@@ -45,7 +82,7 @@ impl Scene<'_> {
     }
 
     pub fn draw(&self, pen: &mut dyn Pen) {
-        if self.ui {
+        if self.ui && !matches!(self.show.part, Part::Just(_)) {
             ICON_HITS.with(|h| h.borrow_mut().clear());
             TABLE_HITS.with(|h| h.borrow_mut().clear());
         }
@@ -196,15 +233,18 @@ impl Scene<'_> {
     }
 
     pub(super) fn draw_all(&self, pen: &mut dyn Pen) {
-        self.backdrop(pen);
-        self.watermark(pen);
+        if !matches!(self.show.part, Part::Just(_)) {
+            self.backdrop(pen);
+            self.watermark(pen);
+        }
         self.panels(pen);
         self.boundaries(pen);
         // Beziehungen im Hintergrund: Äste, Themen und Text liegen darüber
         self.arrows(pen, true);
         self.edges(pen);
         self.summaries(pen);
-        for p in &self.layout.placed {
+        let part = self.show.part;
+        for p in self.layout.placed.iter().filter(|p| part.has(p.id)) {
             if let Some(c) = self.clip {
                 // Sprechblasen ragen nach oben hinaus
                 let extra = if self.map.nodes[p.id].callout.is_some() { 160.0 * self.z } else { 20.0 };
@@ -214,7 +254,7 @@ impl Scene<'_> {
             }
             self.node(pen, p);
         }
-        for p in &self.layout.placed {
+        for p in self.layout.placed.iter().filter(|p| part.has(p.id)) {
             if self.map.nodes[p.id].callout.is_some() {
                 self.callout(pen, p);
             }
@@ -227,7 +267,7 @@ impl Scene<'_> {
 
     /// Umrandungen: Flächen aus der Anordnung (dort von allem Fremden freigehalten).
     pub(super) fn boundaries(&self, pen: &mut dyn Pen) {
-        for f in &self.layout.frames {
+        for f in self.layout.frames.iter().filter(|f| self.show.part.has(f.id)) {
             let Some(own) = self.map.nodes[f.id].boundary.as_deref().map(parse_hex) else { continue };
             let r = self.r(&f.rect);
             // Umrandung nach dem Design (Füllung, Farbe, Strich wie in EdrawMind)

@@ -91,7 +91,7 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
     }),
     ("Seitenleiste voll", |p| {
         let n = &mut p.app.s.map.nodes[3];
-        n.image = Some(headless::sample_picture());
+        n.image = Some(headless::sample_picture().into());
         n.note = "Notiz".into();
         n.link = Some("https://example.com".into());
         n.boundary = Some("#d8e7f8".into());
@@ -323,7 +323,7 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
     ("Rechtschreibung", |p| cmd(p, "spell.dialog")),
     ("Kennwort", |p| cmd(p, "file.protect")),
     ("Bild zuschneiden", |p| {
-        p.app.s.map.nodes[3].image = Some(headless::sample_picture());
+        p.app.s.map.nodes[3].image = Some(headless::sample_picture().into());
         cmd(p, "image.cropEdit")
     }),
     ("Rückfrage Speichern", |p| {

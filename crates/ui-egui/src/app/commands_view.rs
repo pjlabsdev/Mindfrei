@@ -30,15 +30,24 @@ impl Mindfrei {
             "view.paperDark" => self.canvas_mode = CanvasMode::Dark,
             "view.paperUi" => self.canvas_mode = CanvasMode::FollowUi,
             // in der Gantt-Ansicht wirkt der Zoom auf die Zeitskala
-            "view.fit" if self.view == View::Gantt => self.gantt.day_w = 0.0,
-            "view.zoom100" if self.view == View::Gantt => self.set_view_zoom(1.0),
-            "view.zoomIn" if self.view == View::Gantt => self.gantt_zoom(1.25),
-            "view.zoomOut" if self.view == View::Gantt => self.gantt_zoom(0.8),
+            "view.fit" if self.view == View::Gantt => (self.gantt.day_w, self.gantt_view.glide) = (0.0, true),
+            "view.zoom100" if self.view == View::Gantt => {
+                self.gantt_view.glide = true;
+                self.set_view_zoom(1.0);
+            }
+            "view.zoomIn" | "view.zoomOut" if self.view == View::Gantt => {
+                self.gantt_view.glide = true;
+                self.gantt_zoom(if id == "view.zoomIn" { 1.25 } else { 0.8 });
+            }
             "view.fit" => (self.fit_next, self.fit_grow) = (true, true),
-            "view.zoomIn" => self.zoom = (self.zoom * 1.2).min(4.0),
-            "view.zoomOut" => self.zoom = (self.zoom / 1.2).max(0.15),
+            "view.zoomIn" | "view.zoomOut" => {
+                let f = if id == "view.zoomIn" { 1.2 } else { 1.0 / 1.2 };
+                self.glide.want();
+                self.zoom_to((self.zoom * f).clamp(0.15, 4.0));
+            }
             "view.zoom100" => {
-                self.zoom = 1.0;
+                self.glide.want();
+                self.zoom_to(1.0);
                 self.center_on = Some(self.s.sel);
             }
             "view.collapseAll" => self.set_fold_all(true),

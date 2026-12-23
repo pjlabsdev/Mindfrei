@@ -100,7 +100,7 @@ fn render_content() {
     let mut buf = std::io::Cursor::new(Vec::new());
     img.write_to(&mut buf, image::ImageFormat::Png).expect("PNG");
     let d = s.map.add_child(r, "Bild");
-    s.map.nodes[d].image = Some(crate::media::embed_bytes(&buf.into_inner()).expect("einbetten"));
+    s.map.nodes[d].image = Some(crate::media::embed_bytes(&buf.into_inner()).expect("einbetten").into());
     let f = s.map.add_child(r, "");
     s.execute("node.formula", serde_json::json!({"id": f, "tex": "\\sqrt{a^2+b^2}"})).expect("Formel");
     s.map.style.layout = crate::model::LayoutKind::Logic;

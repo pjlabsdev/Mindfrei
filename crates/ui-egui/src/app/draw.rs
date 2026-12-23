@@ -37,6 +37,7 @@ pub use node_size::*;
 pub use icon_paint::*;
 use industry::*;
 pub use scene::*;
+pub use node_inner::ring;
 pub(crate) use scene_edges::brace;
 pub(crate) use scene_panels::ring_outline;
 pub use sketch::*;

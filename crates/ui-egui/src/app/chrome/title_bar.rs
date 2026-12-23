@@ -110,7 +110,7 @@ fn share_button(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str) -> egu
     let (r, resp) = ui.allocate_exact_size(vec2(tw + 50.0, CH), Sense::click());
     let front = ui.ctx().input(|i| i.viewport().focused.unwrap_or(true));
     let (base, ink) = if front { (k.accent, k.on_accent) } else { (k.pressed, k.text) };
-    let hot = ui.ctx().animate_bool_with_time(resp.id.with("pj_hover"), resp.hovered() || resp.has_focus(), 0.08);
+    let hot = motion::flag(ui.ctx(), resp.id.with("pj_hover"), resp.hovered() || resp.has_focus(), motion::QUICK);
     let fill = super::super::ribbon::mix_c(base, ink, hot * if resp.is_pointer_button_down_on() { 0.2 } else { 0.1 });
     let pill = r.shrink2(vec2(0.0, 2.0));
     let p = ui.painter();

@@ -177,7 +177,7 @@ pub(super) fn parse_page(xml: &str) -> Result<Map, MmError> {
                         if a.iter().any(|(k, v)| k == "NAME" && v == "ExternalObject") {
                             if let Some(&cur) = stack.last() {
                                 if let Some((_, uri)) = a.iter().find(|(k, _)| k == "URI") {
-                                    map.nodes[cur].image = Some(uri.trim_start_matches("file:").to_string());
+                                    map.nodes[cur].image = Some(uri.trim_start_matches("file:").into());
                                 }
                             }
                             if !empty {

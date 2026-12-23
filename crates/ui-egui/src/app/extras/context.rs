@@ -230,7 +230,7 @@ mod tests {
         assert_eq!(plain.iter().filter(|l| *l == "Einfügen").count(), 1);
         assert!(plain.iter().any(|l| l == "Schriftart …") && plain.iter().any(|l| l == "Absatz …"));
         assert!(!plain.iter().any(|l| l == "Bild ändern …"));
-        app.s.map.nodes[a].image = Some(crate::app::headless::sample_picture());
+        app.s.map.nodes[a].image = Some(crate::app::headless::sample_picture().into());
         let picture = labels(&mut app);
         assert!(picture.iter().any(|l| l == "Bild ändern …") && picture.iter().any(|l| l == "Bild speichern …"));
     }

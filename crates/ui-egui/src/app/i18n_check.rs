@@ -136,7 +136,7 @@ impl Check {
         c.app.ribbon_tab = ribbon::PT_TAB;
         c.frames("Register Punktformat");
         let sel = c.app.s.sel;
-        let old = c.app.s.map.nodes[sel].image.replace(super::headless::sample_picture());
+        let old = c.app.s.map.nodes[sel].image.replace(super::headless::sample_picture().into());
         // Beziehung vom ausgewählten Punkt zum zentralen Thema
         c.app.s.map.arrows.push(crate::model::Arrow { from: sel, to: c.app.s.map.root, label: String::new(), color: None, bend: None, look: None });
         c.app.sel_arrow = Some(c.app.s.map.arrows.len() - 1);

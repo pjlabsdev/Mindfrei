@@ -39,7 +39,7 @@ fn sample() -> Map {
         }
     }
     let (a, b) = (m.nodes[m.root].children[0], m.nodes[m.root].children[3]);
-    m.nodes[a].image = Some(headless::sample_picture());
+    m.nodes[a].image = Some(headless::sample_picture().into());
     m.nodes[b].note = "Notiz\nzweite Zeile".into();
     m.arrows.push(crate::model::Arrow { from: a, to: b, label: "hängt ab".into(), color: None, bend: None, look: None });
     m
@@ -99,6 +99,8 @@ fn run(seed: u64, steps: usize) {
     let mut r = Rng(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1);
     let (mut time, mut at) = (0.0, pos2(700.0, 500.0));
     let mut slowest = (0.0f64, 0);
+    // mit MONKEY_SLOW=60 jedes Bild melden, das länger als 60 ms braucht
+    let slow: f64 = std::env::var("MONKEY_SLOW").ok().and_then(|v| v.parse().ok()).unwrap_or(f64::INFINITY);
     for step in 0..steps {
         // Fenstergröße wechselt, bis hinunter zu sehr klein
         let size = [vec2(1500.0, 950.0), vec2(1500.0, 950.0), vec2(1000.0, 700.0), vec2(520.0, 400.0)][(step / 100 + seed as usize) % 4];
@@ -122,6 +124,9 @@ fn run(seed: u64, steps: usize) {
             let mut out = ctx.run_ui(raw, |ui| app.frame_ui(ui));
             out.textures_delta.clear();
             let ms = t.elapsed().as_secs_f64() * 1e3;
+            if ms > slow {
+                println!("{seed}: Schritt {step} {ms:.0} ms, Ansicht {}, Datei-Seite {}, Register {}, „{}“", app.view as u8, app.backstage.is_some(), app.ribbon_tab, app.status);
+            }
             if ms > slowest.0 {
                 slowest = (ms, step);
             }

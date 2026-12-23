@@ -43,6 +43,8 @@ impl Mindfrei {
                 ui.vertical(|ui| {
                 ui.set_width(w);
                 ui.add_space(if narrow { 40.0 } else { 18.0 });
+                let origin = ui.cursor().min;
+                self.outline_slots.begin(ui.ctx(), (narrow, w as i32, self.document), if self.paper.is_some() { usize::MAX } else { rows.len() }, false);
                 for id in rows {
                     let d = self.depth_rel(id);
                     let n = &self.s.map.nodes[id];
@@ -61,12 +63,16 @@ impl Mindfrei {
                     }
                     let editing = self.edit.as_ref().is_some_and(|e| e.id == id);
                     // außerhalb des Fensters reicht der Platz; für das Papier zählt jede Zeile
+                    // auf- und zuklappen, umhängen: die Zeile gleitet an ihren Platz
+                    let seen = self.outline_slots.place(ui.ctx(), id, (row.min - origin).to_pos2());
+                    let row = row.translate(seen.shift);
                     if !editing && self.paper.is_none() && !ui.is_rect_visible(row) {
                         continue;
                     }
                     let n = &self.s.map.nodes[id];
                     let parent = !n.children.is_empty();
-                    let painter = ui.painter().clone();
+                    let mut painter = ui.painter().clone();
+                    painter.multiply_opacity(seen.alpha);
                     let p = &painter;
                     if let Some(pv) = &mut self.paper {
                         pv.breaks.push(row.top());

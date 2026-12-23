@@ -141,7 +141,7 @@ pub(super) fn write_node(map: &Map, id: NodeId, depth: usize, s: &mut String) {
         s.push_str("/>\n");
     }
     if let Some(img) = &n.image {
-        let uri = if img.contains("://") || crate::media::is_embedded(img) || crate::media::is_clipart(img) { img.clone() } else { format!("file:{img}") };
+        let uri = if img.contains("://") || crate::media::is_embedded(img) || crate::media::is_clipart(img) { img.to_string() } else { format!("file:{img}") };
         s.push_str(&format!("{ind}  <hook NAME=\"ExternalObject\" URI=\"{}\" SIZE=\"1.0\"/>\n", escape(&uri)));
     }
     for i in &n.icons {
