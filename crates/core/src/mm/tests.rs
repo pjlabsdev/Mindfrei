@@ -191,8 +191,8 @@ fn roundtrip() {
 fn reads_files_from_before_rename() {
     let old = format!(
         "<map><node TEXT=\"A\" {a}SUMMARY=\"S\" {a}ALIGN=\"left\" {a}PAGE=\"Eins\"><node TEXT=\"b\" {a}LOCKED=\"1\"/></node><{p} TITLE=\"Zwei\"><node TEXT=\"C\"/></{p}></map>",
-        a = LEGACY_ATTR,
-        p = LEGACY_PAGE
+        a = "ABMIND_",
+        p = "abmind_page"
     );
     let m = parse(&old).unwrap();
     let r = m.root;
@@ -203,8 +203,12 @@ fn reads_files_from_before_rename() {
     assert_eq!(m.pages.len(), 1);
     assert_eq!(m.pages[0].title, "Zwei");
     let out = write(&m);
-    assert!(!out.contains(LEGACY_ATTR) && !out.contains(LEGACY_PAGE));
+    assert!(!out.contains("ABMIND_") && !out.contains("abmind_page"));
     assert!(out.contains("MINDFREI_SUMMARY") && out.contains("<mindfrei_page"));
+    // Text und fremde Attribute bleiben, wie sie sind.
+    assert_eq!(current_pages("ümind_page <a TEXT=\"abmind_page\"/>"), "ümind_page <a TEXT=\"abmind_page\"/>");
+    assert_eq!(current_key("BORDER_WIDTH".into()), "BORDER_WIDTH");
+    assert_eq!(current_key("FREEMIND_X".into()), "FREEMIND_X");
 }
 
 #[test]
