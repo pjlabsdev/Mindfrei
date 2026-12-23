@@ -6,6 +6,8 @@ Unter macOS wird pyobjc-framework-Quartz gebraucht, unter Windows nichts weiter.
 """
 import os
 import pathlib
+import plistlib
+import shutil
 import subprocess
 import sys
 import time
@@ -15,6 +17,7 @@ PROGRAMM, ZIEL = sys.argv[1], pathlib.Path(sys.argv[2])
 BREITE, HOEHE = 1360, 800
 
 if MAC:
+    import AppKit
     import Quartz
 
     EINSTELLUNGEN = pathlib.Path.home() / "Library/Application Support/mindfrei/app.ron"
@@ -34,6 +37,29 @@ if MAC:
                 b = w["kCGWindowBounds"]
                 return b["X"], b["Y"], b["Width"], b["Height"]
         return None
+
+    def system(dunkel):
+        pass  # das Icon wird unten für sich geprüft
+
+    def app_icon(datei):
+        """Das Icon, wie Finder und Dock es zeigen: macOS 26 rahmt Icons grau ein, deren Form ihm nicht passt."""
+        paket = pathlib.Path("/tmp/icon-probe/Mindfrei.app")
+        for ordner in ("MacOS", "Resources"):
+            (paket / "Contents" / ordner).mkdir(parents=True, exist_ok=True)
+        shutil.copy(PROGRAMM, paket / "Contents/MacOS/Mindfrei")
+        shutil.copy("assets/app-icon/mindfrei.icns", paket / "Contents/Resources/mindfrei.icns")
+        angaben = {"CFBundleIdentifier": "dev.pjlabs.mindfrei.probe", "CFBundleIconFile": "mindfrei",
+                   "CFBundleExecutable": "Mindfrei", "CFBundlePackageType": "APPL"}
+        (paket / "Contents/Info.plist").write_bytes(plistlib.dumps(angaben))
+        apps = [str(paket), "/System/Applications/Calendar.app", "/System/Applications/Notes.app"]
+        flaeche = AppKit.NSImage.alloc().initWithSize_((256 * len(apps), 256))
+        flaeche.lockFocus()
+        for i, app in enumerate(apps):
+            symbol = AppKit.NSWorkspace.sharedWorkspace().iconForFile_(app)
+            symbol.drawInRect_(((256 * i, 0), (256, 256)))
+        flaeche.unlockFocus()
+        rep = AppKit.NSBitmapImageRep.imageRepWithData_(flaeche.TIFFRepresentation())
+        rep.representationUsingType_properties_(AppKit.NSBitmapImageFileTypePNG, None).writeToFile_atomically_(str(datei), True)
 
 else:
     import ctypes
@@ -75,6 +101,15 @@ else:
         user32.EnumWindows(pruefen, 0)
         return gefunden[0] if gefunden else None
 
+    def system(dunkel):
+        """Windows hell oder dunkel schalten, das Programm-Icon folgt dem System."""
+        import winreg
+
+        ort = r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"
+        with winreg.CreateKey(winreg.HKEY_CURRENT_USER, ort) as k:
+            for name in ("AppsUseLightTheme", "SystemUsesLightTheme"):
+                winreg.SetValueEx(k, name, 0, winreg.REG_DWORD, 0 if dunkel else 1)
+
 
 # Name, Klicks relativ zum Fenster; negative Werte zählen vom rechten bzw. unteren Rand
 ABLAUF = [
@@ -100,7 +135,10 @@ def einstellungen(dunkel):
 
 
 ZIEL.mkdir(parents=True, exist_ok=True)
+if MAC:
+    app_icon((ZIEL / "0-app-icon.png").resolve())
 for dunkel in (False, True):
+    system(dunkel)
     einstellungen(dunkel)
     lauf = subprocess.Popen([PROGRAMM])
     time.sleep(12)
