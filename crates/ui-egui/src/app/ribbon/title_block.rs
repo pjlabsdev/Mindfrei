@@ -256,8 +256,14 @@ pub(super) fn preset_tile(ui: &mut Ui, k: &Tok, t: &mindfrei_core::sheet::SheetT
         pt.line_segment([pos2(r.left() + 2.0, y), pos2(r.left() + 2.0 + len, y)], st);
     }
     pt.rect_stroke(b, 1.0, Stroke::new(1.0, ink), StrokeKind::Middle);
-    pt.text(pos2(rect.center().x, rect.top() + 50.0), Align2::CENTER_TOP, &name, FontId::proportional(12.0), k.text);
-    resp.tip(crate::i18n::tr_dyn(&t.description))
+    let mut job = egui::text::LayoutJob::simple_singleline(name.clone(), FontId::proportional(12.0), k.text);
+    job.wrap = egui::text::TextWrapping::truncate_at_width(rect.width() - 4.0);
+    let g = pt.layout_job(job);
+    let cut = g.elided;
+    pt.galley(pos2(rect.center().x - g.size().x / 2.0, rect.top() + 50.0), g, k.text);
+    let about = crate::i18n::tr_dyn(&t.description);
+    // ein gekürzter Name steht ganz im Infotext
+    resp.tip(if cut { format!("{name}: {about}") } else { about })
 }
 
 /// Ecke als kleines Blatt mit markiertem Kasten.

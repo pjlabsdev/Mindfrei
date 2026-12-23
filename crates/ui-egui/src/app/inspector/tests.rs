@@ -3,7 +3,7 @@ use crate::app::headless::app;
 
 const SCREEN: Vec2 = vec2(1360.0, 1000.0);
 
-fn frame(app: &mut Mindfrei, events: Vec<egui::Event>) -> Vec<egui::epaint::ClippedShape> {
+pub(super) fn frame(app: &mut Mindfrei, events: Vec<egui::Event>) -> Vec<egui::epaint::ClippedShape> {
     let ctx = app.ctx.clone().unwrap();
     let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, SCREEN)), events, ..Default::default() };
     let mut out = ctx.run_ui(input, |ui| app.frame_ui(ui));
@@ -12,7 +12,7 @@ fn frame(app: &mut Mindfrei, events: Vec<egui::Event>) -> Vec<egui::epaint::Clip
 }
 
 /// Mitte des Textes `t` in der Seitenleiste.
-fn at(app: &mut Mindfrei, t: &str) -> Option<Pos2> {
+pub(super) fn at(app: &mut Mindfrei, t: &str) -> Option<Pos2> {
     fn find(s: &egui::Shape, t: &str) -> Option<Pos2> {
         match s {
             egui::Shape::Text(x) if x.galley.text() == t && x.pos.x > 1000.0 => Some(x.pos + x.galley.size() / 2.0),
@@ -27,13 +27,13 @@ fn button(pos: Pos2, pressed: bool) -> egui::Event {
     egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Modifiers::NONE }
 }
 
-fn click(app: &mut Mindfrei, pos: Pos2) {
+pub(super) fn click(app: &mut Mindfrei, pos: Pos2) {
     for ev in [vec![egui::Event::PointerMoved(pos)], vec![button(pos, true)], vec![button(pos, false)], vec![]] {
         frame(app, ev);
     }
 }
 
-fn start() -> Mindfrei {
+pub(super) fn start() -> Mindfrei {
     let mut m = Map::new("Mitte");
     let a = m.add_child(m.root, "A");
     m.add_child(m.root, "B");

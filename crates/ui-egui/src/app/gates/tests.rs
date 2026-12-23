@@ -78,7 +78,8 @@ fn nothing_is_greyed_out_without_a_gate() {
             if !name.ends_with(".rs") || name.ends_with("syslook/gate.rs") || name.ends_with("tests.rs") {
                 continue;
             }
-            let text = std::fs::read_to_string(&p).unwrap();
+            // unter Windows stehen im Quelltext andere Zeilenenden
+            let text = std::fs::read_to_string(&p).unwrap().replace("\r\n", "\n");
             let text = text.split("#[cfg(test)]\nmod tests").next().unwrap_or_default();
             let mut before = "";
             for (i, line) in text.lines().enumerate() {

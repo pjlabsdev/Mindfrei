@@ -147,9 +147,8 @@ impl Mindfrei {
                 ui.add_space(4.0);
             }
             let r = ui.add(TextEdit::multiline(&mut self.comment_draft).desired_rows(2).hint_text(tr("Kommentar schreiben …")).desired_width(f32::INFINITY));
-            if focus {
-                r.request_focus();
-            }
+            // Name und „Hinzufügen“ darunter gehören dazu
+            land(ui, &r, focus, 76.0);
             row(ui, tr("Name"), |ui| ui.add(TextEdit::singleline(&mut self.author).desired_width(ui.available_width())));
             let written = gate(!self.comment_draft.trim().is_empty(), "Zuerst den Kommentar schreiben");
             if pane_button_if(ui, written, Icon::Comment, tr("Hinzufügen"), tr("Kommentar mit Name und Datum an den Punkt hängen")).clicked() {

@@ -163,6 +163,43 @@ fn nothing_changed_is_never_called_changed() {
     assert_eq!((p.app.status.as_str(), p.app.s.undo.len()), ("", steps));
 }
 
+/// Der Verlauf ist voll: Ob ein Befehl etwas geändert hat, merkt die App trotzdem.
+#[test]
+fn a_full_history_still_counts_changes() {
+    let mut p = Probe::new(0);
+    while p.app.s.undo.len() < mindfrei_core::engine::MAX_UNDO {
+        p.app.s.execute("node.font", json!({"id": 3, "italic": p.app.s.undo.len().is_multiple_of(2)})).unwrap();
+    }
+    choose(&mut p, &[4]);
+    p.app.deselect();
+    p.app.exec("node.font", json!({"id": p.app.s.sel, "underline": true}));
+    assert_eq!(p.app.s.undo.len(), mindfrei_core::engine::MAX_UNDO);
+    assert!(!p.app.nothing_selected(), "der geänderte Punkt ist wieder ausgewählt");
+    p.app.pick_arrow(0);
+    p.app.run("node.delete");
+    assert!(p.app.s.map.arrows.is_empty() && p.app.sel_arrow.is_none());
+}
+
+/// Gantt › Heute: Liegt der ganze Plan vor oder nach heute, sagt ein Hinweis das, statt nichts zu tun.
+#[test]
+fn today_outside_the_plan_is_told() {
+    for (year, why) in [(1990, "Der ganze Plan liegt vor dem heutigen Tag."), (2190, "Der ganze Plan liegt nach dem heutigen Tag.")] {
+        let mut p = Probe::new(0);
+        for n in &mut p.app.s.map.nodes {
+            for key in ["Start", "Ende"] {
+                if n.attr(key).is_some() {
+                    n.set_attr(key, Some(&format!("{year}-0{}-01", if key == "Start" { 1 } else { 2 })));
+                }
+            }
+        }
+        p.app.view = View::Gantt;
+        p.frames(vec![], 3);
+        p.app.run("view.ganttGoToday");
+        p.frames(vec![], 2);
+        assert_eq!(p.app.notice.as_ref().map(|n| n.why.as_str()), Some(why));
+    }
+}
+
 /// Neue Seitenränder zeigen das Blatt, sonst sähe man sie erst beim Drucken.
 #[test]
 fn new_margins_show_the_sheet() {
@@ -253,4 +290,49 @@ fn nothing_covers_a_button() {
         out
     });
     assert!(bad.is_empty(), "{bad:#?}");
+}
+
+/// Im Menüband steht in keiner Sprache ein Text über dem anderen.
+#[test]
+fn texts_in_the_ribbon_never_overlap() {
+    let jobs: Vec<(usize, &str)> = all_tabs().flat_map(|t| crate::i18n::languages().iter().map(move |l| (t, l.code))).collect();
+    let bad = each(&jobs, |&(tab, lang)| {
+        let mut p = Probe::new(tab);
+        crate::i18n::set(Some(lang));
+        let (_, texts) = p.frames(vec![], 5);
+        let texts: Vec<_> = texts.iter().filter(|(r, s)| (76.0..186.0).contains(&r.top()) && !s.trim().is_empty()).collect();
+        let mut out = Vec::new();
+        for (i, (a, s)) in texts.iter().enumerate() {
+            for (b, t) in &texts[i + 1..] {
+                let both = a.intersect(*b);
+                if both.width() > 2.0 && both.height() > 4.0 {
+                    out.push(format!("{lang} {}: {s:?} und {t:?}", ribbon::tab_label(tab)));
+                }
+            }
+        }
+        out
+    });
+    assert!(bad.is_empty(), "{bad:#?}");
+}
+
+/// Steht in der gewählten Version dasselbe wie in der Map, sagt das ein Hinweis; das Fenster bleibt
+/// für eine andere offen.
+#[test]
+fn restoring_the_same_version_says_so() {
+    let mut p = Probe::new(1);
+    let dir = std::env::temp_dir().join(format!("mindfrei-gleiche-version-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    p.app.s.save_over(dir.join("Plan.mm")).unwrap();
+    p.app.s.execute("file.backup", json!({})).unwrap();
+    p.app.run("file.versions");
+    let steps = p.app.s.undo.len();
+    p.press("Wiederherstellen");
+    assert!(p.shows("Die Map ist schon auf diesem Stand."));
+    assert_eq!(p.app.s.undo.len(), steps, "kein leerer Schritt");
+    assert!(p.shows("Wiederherstellen"));
+    p.app.exec("node.edit", json!({"id": 1, "newText": "ganz neu"})).unwrap();
+    p.press("Wiederherstellen");
+    assert_ne!(p.app.s.map.nodes[1].text, "ganz neu");
+    assert!(!p.shows("Wiederherstellen"));
+    let _ = std::fs::remove_dir_all(dir);
 }
