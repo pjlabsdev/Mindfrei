@@ -11,12 +11,7 @@ fn main() -> eframe::Result {
         .with_inner_size([1360.0, 860.0])
         .with_min_inner_size([760.0, 500.0]);
     // App-Icon (Fenster, Taskleiste, Dock) – auf macOS die Kachel auf Apples Raster
-    let png: &[u8] = if cfg!(target_os = "macos") {
-        include_bytes!("../../../assets/app-icon/mindfrei-macos-512.png")
-    } else {
-        include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/dev.pjlabs.mindfrei.png")
-    };
-    if let Ok(icon) = eframe::icon_data::from_png_bytes(png) {
+    if let Ok(icon) = eframe::icon_data::from_png_bytes(mindfrei_ui_egui::app_icon::png(false)) {
         viewport = viewport.with_icon(std::sync::Arc::new(icon));
     }
     if cfg!(target_os = "macos") {

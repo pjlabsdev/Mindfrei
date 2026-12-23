@@ -10,7 +10,7 @@ Symbole und Vorlagen sind im Code eigens gestaltet.
 | `crates/core/src/bewegung.rs` | Mindfrei | eigene Kollisionsprüfung beim Verschieben | MIT OR Apache-2.0 | |
 | `assets/i18n/*.tsv` | Mindfrei | eigene Übersetzungen der Oberflächentexte | MIT OR Apache-2.0 | |
 | `assets/help/*.md` | Mindfrei | eigene Bedienungshilfe (Hilfe › Bedienungshilfe, F1) in allen Sprachen der Oberfläche | MIT OR Apache-2.0 | |
-| `assets/app-icon/mindfrei.svg`, `mindfrei-dark.svg` und alle daraus erzeugten PNG/ICO/ICNS | Mindfrei | eigene Gestaltung (`packaging/icon_svg.py`, `packaging/icons.py`) | MIT OR Apache-2.0 | eigene Geometrie, keine Grafik übernommen |
+| `assets/app-icon/mindfrei.svg`, `mindfrei-dark.svg` und alle daraus erzeugten PNG/ICO/ICNS samt einfarbigem `-symbolic.svg` | Mindfrei | eigene Gestaltung (`packaging/icon_svg.py`, `packaging/icons.py`) | MIT OR Apache-2.0 | eigene Geometrie, keine Grafik übernommen |
 | `docs/screenshots/*.png` | Mindfrei | Bildschirmfotos der App mit einer eigenen Beispiel-Map | MIT OR Apache-2.0 | |
 | `assets/ui-icons/*.svg` | Mindfrei | eigene Symbole der Oberfläche | MIT OR Apache-2.0 | eigene Geometrie: dünne Umrisse mit wenigen Farbakzenten, wie man es aus Office kennt; keine Grafik von dort übernommen. Zuordnung zu den Befehlen in `crates/ui-egui/src/app/icons.rs` (`svg_name`) |
 | `assets/fonts/FiraSans-*.ttf` | Mozilla Foundation, Carrois Corporate | [Google Fonts](https://github.com/google/fonts) | SIL OFL 1.1 (`assets/fonts/licenses`) | auf Latein (inkl. Umlaute, €, Pfeile) reduziert, variable Schriften auf Regular/Bold festgelegt |
