@@ -51,7 +51,7 @@ Mindfrei est organisé comme une suite bureautique : barre de titre et ruban en 
 Le ruban regroupe toutes les commandes en onglets. Chaque onglet comporte des groupes, par exemple « Presse-papiers » ou « Police ». Si la fenêtre devient étroite, des groupes se replient en un bouton avec une flèche ; rien ne se perd. La petite flèche en bas à droite de certains groupes (par exemple « Police », « Paragraphe » et « Zoom ») ouvre une fenêtre avec tous les réglages du groupe.
 
 - **Fichier :** Nouveau, Ouvrir, Informations, Enregistrer sous, Exporter, Imprimer, Paramètres (chapitre « Fichiers, enregistrement, export et impression »).
-- **Accueil :** Annuler, Presse-papiers, Police, Paragraphe et Modification.
+- **Accueil :** Annuler, Presse-papiers, Police, Paragraphe, Styles et Modification.
 - **Insertion :** sujets, liaisons, contenus comme notes, images ou tâches, objets comme tableaux et formules, en-tête et pied de page.
 - **Format :** thèmes de design, couleurs, police de la carte, espacement, arrière-plan et canevas, page et papier.
 - **Disposition :** agencement des branches, forme et tracé des lignes.
@@ -84,7 +84,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 ## Barre d’état et panneau latéral
 
 - En bas à gauche s’affichent des messages, par exemple le nombre de sujets sélectionnés. À côté se trouvent les onglets des pages.
-- En bas à droite se trouve le curseur de zoom avec le pourcentage.
+- En bas à droite se trouvent **Focus**, les cinq vues (carte mentale, plan, Gantt, brainstorming, Kanban) et le curseur de zoom avec le pourcentage. Dans la vue Gantt, le curseur change l’échelle de temps ; les vues sans zoom l’affichent en gris.
 - **Affichage › Propriétés** ouvre à droite un panneau latéral où vous modifiez le texte, la note, le lien, la tâche et d’autres informations du sujet sélectionné. Un clic sur un titre plie ou déplie sa section ; ce choix est conservé pour tous les sujets.
 - **Affichage › Vue d’ensemble** affiche en bas à droite une petite vue globale ; un clic dessus mène à cet endroit.
 
@@ -279,6 +279,7 @@ Sélectionnez un sujet ou une relation. Des poignées rondes apparaissent sur la
 - Couleur de police et surlignage (couleur de remplissage du sujet, aussi « Aucune couleur »).
 - **Modifier la casse :** majuscule en début de phrase, minuscules, MAJUSCULES, Première Lettre Des Mots En Majuscule, inverser.
 - **Effacer toute la mise en forme** (`⌃Espace` pour la mise en forme des caractères) ramène le sujet au design.
+- **Styles** règle police, taille, couleurs et cadre en un clic, par exemple **En-tête**, **Surligné**, **Important** ou **Terminé**. La flèche à côté des vignettes affiche les dix ; **Normal** ramène le sujet au design.
 - Paragraphe : aligner à gauche `⌘L`, centrer `⌘E`, aligner à droite `⌘R`, interligne. **Diminuer le retrait** et **Augmenter le retrait** déplacent le sujet d’un niveau vers le haut ou vers le bas.
 
 ## Aspect du sujet (onglet Format du sujet)
@@ -504,6 +505,8 @@ L’espace **Fichier** (en haut à gauche) regroupe tout ce qui concerne les fic
 - OPML, Markdown, texte, Word (.docx), HTML, JSON et signets de fichiers PDF
 - arborescences de dossiers (**Informations › Importer une arborescence**)
 
+À l’ouverture d’un fichier Word, les titres et les listes deviennent des sujets, les paragraphes normaux la note du sujet au-dessus. Les tableaux, images et liens sont conservés.
+
 Vous pouvez aussi faire glisser des fichiers sur la fenêtre.
 
 ## Enregistrer
@@ -545,7 +548,9 @@ Mindfrei n’écrase jamais la carte ouverte lors d’un export. Si le fichier c
 
 Sous **Que faut-il exporter** (à l’impression **Que faut-il imprimer**), vous définissez le contenu. L’aperçu montre exactement le résultat :
 
-- **Contenu :** carte mentale, diagramme de Gantt, plan ou tableau Kanban. La vue affichée est présélectionnée.
+- **Contenu :** carte mentale, diagramme de Gantt, plan, tableau Kanban, brainstorming, diapositives ou **Notes et détails**. La vue affichée est présélectionnée.
+- **Tout (toutes les vues) :** produit toutes les vues l’une après l’autre, avec toutes les pages, tous les niveaux et les branches développées. Vous pouvez décocher des vues ; les vues sans contenu sont omises. En PDF et à l’impression, vous obtenez un seul document ; pour les images, un fichier par page et par vue.
+- **Notes et détails :** le texte complet des notes, commentaires, liens, pièces jointes (noms) et attributs personnels. Sur la carte, seuls des symboles les signalent.
 - **Étendue** et **Niveaux :** tout ou seulement les branches sélectionnées, au besoin jusqu’à un certain niveau.
 - **Période** et **Échelle de temps :** seulement pour le diagramme de Gantt. Il montre alors les tâches comprises dans la période.
 - **Inclure :** omettez au choix notes, commentaires, tâches, étiquettes, liens, images et autres.

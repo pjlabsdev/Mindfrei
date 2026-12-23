@@ -30,6 +30,13 @@ impl Mindfrei {
             let g = ui.painter().layout_no_wrap(crate::i18n::tr_dyn(title), FontId::proportional(12.5), if on { k.text } else { k.dim });
             let (r, resp) = ui.allocate_exact_size(vec2(g.size().x + 18.0, 20.0), Sense::click());
             if on {
+                // nach dem Wechsel und nach neuer Breite in Sicht holen, wenn nicht alle Reiter Platz haben
+                let shown = egui::Id::unique("pj_page_shown");
+                let now = (cur, titles.len(), ui.clip_rect().width() as i32);
+                if ui.ctx().data(|d| d.get_temp::<(usize, usize, i32)>(shown)) != Some(now) {
+                    ui.scroll_to_rect(r.expand2(vec2(30.0, 0.0)), None);
+                    ui.ctx().data_mut(|d| d.insert_temp(shown, now));
+                }
                 ui.painter().rect_filled(r, 4.0, k.card);
                 ui.painter().rect_stroke(r, 4.0, Stroke::new(1.0, k.border), egui::StrokeKind::Inside);
                 ui.painter().line_segment([pos2(r.left() + 5.0, r.bottom() - 1.5), pos2(r.right() - 5.0, r.bottom() - 1.5)], Stroke::new(2.0, k.accent));
@@ -43,28 +50,29 @@ impl Mindfrei {
                 action = Some(("page.switch", json!({"index": i})));
             }
             resp.tip(crate::i18n::tr("Klick: Seite zeigen · Doppelklick: umbenennen · Rechtsklick: mehr")).context_menu(|ui| {
+                use crate::app::{icons::Icon, syslook::icon_item};
                 crate::app::syslook::menu_style(ui);
-                if ui.button(crate::i18n::tr("Umbenennen")).clicked() {
+                if icon_item(ui, Icon::Edit, "Umbenennen", true).clicked() {
                     self.page_rename = Some((i, title.clone()));
                     ui.close();
                 }
-                if ui.button(crate::i18n::tr("Seite kopieren")).clicked() {
+                if icon_item(ui, Icon::Duplicate, "Seite kopieren", true).clicked() {
                     if i != cur {
                         let _ = self.s.execute("page.switch", json!({"index": i}));
                     }
                     action = Some(("page.add", json!({"copy": true, "title": crate::i18n::trf("{} (Kopie)", &[&title])})));
                     ui.close();
                 }
-                if ui.add_enabled(i == cur && cur > 0, egui::Button::new(crate::i18n::tr("Nach links"))).clicked() {
+                if icon_item(ui, Icon::Outdent, "Nach links", i == cur && cur > 0).clicked() {
                     action = Some(("page.move", json!({"to": cur - 1})));
                     ui.close();
                 }
-                if ui.add_enabled(i == cur && cur + 1 < titles.len(), egui::Button::new(crate::i18n::tr("Nach rechts"))).clicked() {
+                if icon_item(ui, Icon::Indent, "Nach rechts", i == cur && cur + 1 < titles.len()).clicked() {
                     action = Some(("page.move", json!({"to": cur + 1})));
                     ui.close();
                 }
                 ui.separator();
-                if ui.add_enabled(titles.len() > 1, egui::Button::new(crate::i18n::tr("Seite löschen"))).clicked() {
+                if icon_item(ui, Icon::Delete, "Seite löschen", titles.len() > 1).clicked() {
                     action = Some(("page.delete", json!({"index": i})));
                     ui.close();
                 }
@@ -151,7 +159,7 @@ impl Mindfrei {
                 });
                 ui.add_space(8.0);
             }
-            if brainstorm {
+            if brainstorm && !paper {
                 ui.horizontal(|ui| {
                     let r = ui.add(egui::TextEdit::singleline(&mut self.board.idea).hint_text(crate::i18n::tr("Neue Idee …")).desired_width(360.0).font(FontId::proportional(16.0)));
                     if self.board.focus_idea {

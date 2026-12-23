@@ -20,16 +20,39 @@ pub(super) fn content_choice(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, title: &s
         let name = |v: Shown| match v {
             Shown::Map if !drawn => tr("Alle Punkte"),
             Shown::Gantt if !drawn => tr("Nur Aufgaben mit Datum"),
+            Shown::All if !drawn => tr("Alles (alle Seiten)"),
             v => tr(v.name()),
         };
-        crate::app::syslook::combo("pj_export_view").width(230.0).selected_text(name(if drawn || view == Shown::Gantt { view } else { Shown::Map })).show_ui(ui, |ui| {
-            for (v, ..) in Shown::ALL.into_iter().filter(|v| drawn || matches!(v.0, Shown::Map | Shown::Gantt)) {
+        crate::app::syslook::combo("pj_export_view").width(230.0).selected_text(name(if drawn || matches!(view, Shown::Gantt | Shown::All) { view } else { Shown::Map })).show_ui(ui, |ui| {
+            for (v, ..) in Shown::ALL.into_iter().filter(|v| drawn || matches!(v.0, Shown::All | Shown::Map | Shown::Gantt)) {
                 if ui.selectable_label(view == v, name(v)).clicked() {
-                    c.view = Some(v);
+                    c.pick(v);
                 }
             }
         });
         ui.end_row();
+
+        if drawn && view == Shown::All {
+            ui.label(tr("Ansichten"));
+            egui::Grid::new("pj_export_views").num_columns(2).spacing(vec2(14.0, 5.0)).show(ui, |ui| {
+                for (i, v) in Shown::SINGLE.into_iter().enumerate() {
+                    let mut on = !c.skip.contains(&v);
+                    if ui.sys_checkbox(&mut on, tr(v.name())).changed() {
+                        c.skip.retain(|x| *x != v);
+                        if !on {
+                            c.skip.push(v);
+                        }
+                    }
+                    if i % 2 == 1 {
+                        ui.end_row();
+                    }
+                }
+            });
+            ui.end_row();
+            ui.label("");
+            ui.label(RichText::new(tr("Ansichten ohne Inhalt fallen weg.")).size(12.0).color(k.dim));
+            ui.end_row();
+        }
 
         ui.label(tr("Umfang"));
         ui.horizontal(|ui| {
@@ -57,13 +80,13 @@ pub(super) fn content_choice(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, title: &s
                 }
             });
             // Textformate und das Gantt-Diagramm zeigen eingeklappte Punkte immer
-            if drawn && matches!(view, Shown::Map | Shown::Outline) {
+            if drawn && matches!(view, Shown::All | Shown::Map | Shown::Outline | Shown::Details) {
                 ui.sys_checkbox(&mut c.unfold, tr("Eingeklappte Äste aufklappen"));
             }
         });
         ui.end_row();
 
-        if view == Shown::Gantt {
+        if view == Shown::Gantt || (drawn && view == Shown::All && !c.skip.contains(&Shown::Gantt)) {
             ui.label(tr("Zeitraum"));
             ui.horizontal(|ui| {
                 let start = c.from.clone();

@@ -332,7 +332,7 @@ fn neutral(t: &str) -> bool {
         || t.starts_with("Mindfrei ")
         || t.contains("github.com/")
         // Zellformeln und Einheiten sind in jeder Sprache gleich
-        || t.starts_with('=') || t == "px"
+        || t.starts_with('=') || t == "px" || t == "AaBb"
         || t.trim_start().starts_with('{') || t.trim_start().starts_with('"')
         || t.contains(" × ") && t.ends_with(" mm")
         || t.strip_suffix(" mm").is_some_and(|n| !n.is_empty() && n.chars().all(|c| c.is_ascii_digit()))

@@ -228,7 +228,7 @@ impl Mindfrei {
             }
             Dlg::Paste(text, mode) => {
                 let r = Dialog::new(crate::i18n::tr("Inhalte einfügen")).width(380.0).no_enter().button("OK", Role::Default).button("Abbrechen", Role::Cancel).show(ctx, |ui| {
-                    ui.label(crate::i18n::tr("Text hier einfügen (⌘V) und die Art wählen:"));
+                    ui.label(keys("Text hier einfügen (⌘V) und die Art wählen:"));
                     ui.add(egui::TextEdit::multiline(text).desired_rows(8).desired_width(380.0));
                     ui.add_space(4.0);
                     ui.label(RichText::new(crate::i18n::tr("Als:")).strong());

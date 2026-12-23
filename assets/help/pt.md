@@ -51,7 +51,7 @@ O Mindfrei é organizado como um programa de escritório: barra de título e fai
 A faixa de opções reúne todos os comandos em guias. Cada guia tem grupos, por exemplo “Área de transferência” ou “Fonte”. Quando a janela fica estreita, grupos se recolhem em um botão com seta; nada se perde. A pequena seta no canto inferior direito de alguns grupos (por exemplo “Fonte”, “Parágrafo” e “Zoom”) abre uma janela com todas as configurações do grupo.
 
 - **Arquivo:** Novo, Abrir, Informações, Salvar como, Exportar, Imprimir, Configurações (capítulo “Arquivos, salvamento, exportação e impressão”).
-- **Página Inicial:** Desfazer, Área de transferência, Fonte, Parágrafo e Edição.
+- **Página Inicial:** Desfazer, Área de transferência, Fonte, Parágrafo, Estilos e Edição.
 - **Inserir:** tópicos, ligações, conteúdos como notas, imagens ou tarefas, objetos como tabelas e fórmulas, cabeçalho e rodapé.
 - **Formatar:** temas de design, cores, fonte do mapa, espaçamento, fundo e área de trabalho, página e papel.
 - **Layout:** organização dos ramos, forma e estilo das linhas.
@@ -84,7 +84,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 ## Barra de status e painel lateral
 
 - No canto inferior esquerdo aparecem mensagens, por exemplo quantos tópicos estão selecionados. Ao lado ficam as guias das páginas.
-- No canto inferior direito fica o controle de zoom com a porcentagem.
+- No canto inferior direito ficam **Foco**, as cinco exibições (mapa mental, esquema, Gantt, brainstorming, Kanban) e o controle de zoom com a porcentagem. Na exibição Gantt, o controle muda a escala de tempo; exibições sem zoom mostram o controle em cinza.
 - **Exibir › Propriedades** abre à direita um painel lateral onde você edita o texto, a nota, o link, a tarefa e outros dados do tópico selecionado. Um clique em um título recolhe ou expande a seção; isso fica salvo para todos os tópicos.
 - **Exibir › Mapa geral** mostra no canto inferior direito uma pequena visão geral; um clique nela leva até aquele ponto.
 
@@ -279,6 +279,7 @@ Selecione um tópico ou uma relação. Aparecem alças redondas na linha; arrast
 - Cor da fonte e realce (cor de preenchimento do tópico, também “Sem cor”).
 - **Maiúsculas e minúsculas:** primeira letra da frase, minúsculas, MAIÚSCULAS, Primeira Letra De Cada Palavra, alternar.
 - **Limpar toda a formatação** (`⌃Espaço` para a formatação de caracteres) devolve o tópico ao design.
+- **Estilos** define fonte, tamanho, cores e borda com um clique, por exemplo **Cabeçalho**, **Destaque**, **Importante** ou **Concluído**. A seta ao lado das amostras mostra os dez; **Normal** devolve o tópico ao design.
 - Parágrafo: alinhar à esquerda `⌘L`, centralizar `⌘E`, alinhar à direita `⌘R`, espaçamento entre linhas. **Diminuir recuo** e **Aumentar recuo** movem o tópico um nível acima ou abaixo.
 
 ## Aparência do tópico (guia Formato do tópico)
@@ -504,6 +505,8 @@ A área **Arquivo** (no canto superior esquerdo) reúne tudo sobre arquivos. `Es
 - OPML, Markdown, texto, Word (.docx), HTML, JSON e marcadores de arquivos PDF
 - estruturas de pastas (**Informações › Importar estrutura de pastas**)
 
+Ao abrir um arquivo do Word, títulos e listas viram tópicos e parágrafos normais viram a nota do tópico acima. Tabelas, imagens e links são mantidos.
+
 Você também pode arrastar arquivos para a janela.
 
 ## Salvar
@@ -545,7 +548,9 @@ O Mindfrei nunca sobrescreve o mapa aberto ao exportar. Se o arquivo de destino 
 
 Em **O que exportar** (ao imprimir, **O que imprimir**) você define o conteúdo. A visualização mostra exatamente o resultado:
 
-- **Conteúdo:** mapa mental, diagrama de Gantt, esquema ou quadro Kanban. Já vem escolhido o modo que está na tela.
+- **Conteúdo:** mapa mental, diagrama de Gantt, esquema, quadro Kanban, brainstorming, slides ou **Notas e detalhes**. Já vem escolhido o modo que está na tela.
+- **Tudo (todos os modos de exibição):** gera todos os modos de exibição em sequência, com todas as páginas, todos os níveis e os ramos expandidos. Você pode desmarcar modos; os que não têm conteúdo são omitidos. Em PDF e na impressão sai um único documento; em imagens, um arquivo por página e modo.
+- **Notas e detalhes:** o texto completo de notas, comentários, links, anexos (nomes) e atributos próprios. No mapa aparecem apenas símbolos.
 - **Abrangência** e **Níveis:** tudo ou somente os ramos selecionados, se quiser só até determinado nível.
 - **Período** e **Linha do tempo:** somente no diagrama de Gantt. Ele mostra então as tarefas que caem no período.
 - **Incluir:** deixe de fora notas, comentários, tarefas, tags, links, imagens e outros, um a um.

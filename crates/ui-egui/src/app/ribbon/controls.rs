@@ -86,7 +86,7 @@ pub(super) fn stroke_menu(app: &mut Mindfrei, ui: &mut Ui, cmd: &str, cur: &[(St
     ui.horizontal(|ui| {
         for w in [0.5f32, 1.0, 2.0, 3.0, 5.0, 8.0] {
             let on = get("width").and_then(|v| v.parse::<f32>().ok()) == Some(w);
-            if ui.selectable_label(on, format!("{w}")).clicked() {
+            if ui.selectable_label(on, crate::i18n::number(f64::from(w), 1)).clicked() {
                 app.exec_sel(cmd, serde_json::json!({"width": w}));
             }
         }
@@ -175,7 +175,7 @@ pub(super) fn size_menu(app: &mut Mindfrei, ui: &mut Ui, n: &crate::model::Node)
         });
     }
     ui.separator();
-    ui.horizontal(|ui| {
+    crate::app::syslook::field_row(ui, |ui| {
         ui.label(crate::i18n::tr("Zeilenabstand"));
         let cur = mindfrei_core::look::line_spacing(n);
         for v in mindfrei_core::look::LINE_SPACINGS {

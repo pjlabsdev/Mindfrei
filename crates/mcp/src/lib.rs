@@ -100,7 +100,8 @@ pub fn tool_definitions() -> Vec<Value> {
     p.insert("pages".into(), json!({"description": "\"current\" (Standard), \"all\" oder Seitennummern wie [1, 3]; Bilder und SVG: eine Datei je Seite", "anyOf": [{"type": "string", "enum": ["current", "all"]}, {"type": "array", "items": {"type": "integer", "minimum": 1}}]}));
     let one_of = |all: Vec<&str>, desc: &str| json!({"type": "array", "items": {"type": "string", "enum": all}, "description": desc});
     p.insert("overwrite".into(), json!({"type": "boolean", "description": "Vorhandene nummerierte Dateien ersetzen"}));
-    p.insert("view".into(), json!({"type": "string", "enum": mindfrei_core::export::View::ALL.map(|v| v.1), "description": "Gezeichnete Ansicht (Standard map); bei Textformaten beschränkt gantt auf Aufgaben mit Datum"}));
+    let views = mindfrei_core::export::View::ALL.map(|v| v.1);
+    p.insert("view".into(), json!({"anyOf": [{"type": "string", "enum": views}, {"type": "array", "items": {"type": "string", "enum": views}}], "description": "Gezeichnete Ansicht (Standard map) oder eine Liste davon; all = alle Ansichten mit allen Seiten und aufgeklappten Ästen, details = Notizen, Kommentare, Links und Anhänge im Wortlaut; bei Textformaten beschränkt gantt auf Aufgaben mit Datum"}));
     p.insert("branches".into(), json!({"type": "array", "items": {"type": ["integer", "string"]}, "description": "Nur diese Äste (id oder Pfad)"}));
     p.insert("levels".into(), n("Zahl der Ebenen unter dem zentralen Thema"));
     p.insert("unfold".into(), json!({"type": "boolean", "description": "Eingeklappte Äste aufklappen"}));

@@ -35,7 +35,7 @@ pub(super) fn opt_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 pub(super) fn opt_recent(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     section(ui, k, "Zuletzt geöffnete Mindmaps");
     ui.sys_checkbox(&mut app.beh.recent_on, crate::i18n::tr("Zuletzt geöffnete Mindmaps merken und anzeigen"));
-    ui.horizontal(|ui| {
+    crate::app::syslook::field_row(ui, |ui| {
         ui.add_enabled_ui(app.beh.recent_on, |ui| {
             ui.label(crate::i18n::tr("Anzahl zuletzt verwendeter Dateien:"));
             crate::app::syslook::spin(ui, &mut app.beh.recent_max, 1..=50, 1.0, 64.0, |d| d);
@@ -54,7 +54,7 @@ pub(super) fn opt_tips(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     ui.sys_checkbox(&mut app.beh.tip_buttons, crate::i18n::tr("Infotext über Schaltflächen mit Beschriftung zeigen"));
     ui.sys_checkbox(&mut app.beh.tip_icons, crate::i18n::tr("Infotext über Symbolen ohne Beschriftung zeigen"));
     ui.add_enabled_ui(app.beh.tip_buttons || app.beh.tip_icons, |ui| {
-        ui.horizontal(|ui| {
+        crate::app::syslook::field_row(ui, |ui| {
             ui.label(crate::i18n::tr("Erscheint nach"));
             crate::app::syslook::spin(ui, &mut app.beh.tip_delay, 0.0..=3.0, 0.1, 64.0, |d| d.max_decimals(1));
             ui.label(crate::i18n::tr("Sekunden"));
@@ -102,7 +102,7 @@ pub(super) fn opt_editing_behaviour(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         app.beh.image_edge = if shrink { crate::media::MAX_EMBED_EDGE } else { 0 };
     }
     if shrink {
-        ui.horizontal(|ui| {
+        crate::app::syslook::field_row(ui, |ui| {
             ui.label(crate::i18n::tr("Längste Seite höchstens"));
             crate::app::syslook::spin(ui, &mut app.beh.image_edge, 200..=8000, 100.0, 78.0, |d| d);
             ui.label(crate::i18n::tr("Pixel"));

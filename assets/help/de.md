@@ -51,7 +51,7 @@ Mindfrei ist aufgebaut wie ein Office-Programm: oben Titelleiste und Menüband, 
 Das Menüband bündelt alle Befehle in Registern. Jedes Register hat Gruppen, zum Beispiel „Zwischenablage“ oder „Schriftart“. Wird das Fenster schmal, klappen Gruppen in einen Knopf mit Pfeil zusammen; nichts geht verloren. Der kleine Pfeil rechts unten in manchen Gruppen (zum Beispiel „Schriftart“, „Absatz“ und „Zoom“) öffnet ein Fenster mit allen Einstellungen der Gruppe.
 
 - **Datei:** Neu, Öffnen, Informationen, Speichern unter, Exportieren, Drucken, Einstellungen (Kapitel „Dateien, Speichern, Export und Druck“).
-- **Start:** Rückgängig, Zwischenablage, Schriftart, Absatz und Bearbeiten.
+- **Start:** Rückgängig, Zwischenablage, Schriftart, Absatz, Formatvorlagen und Bearbeiten.
 - **Einfügen:** Punkte, Verbindungen, Inhalte wie Notiz, Bild oder Aufgabe, Objekte wie Tabelle und Formel, Kopf- und Fußzeile.
 - **Format:** Designvorlagen, Farben, Schrift der Map, Abstände, Hintergrund und Arbeitsfläche, Seite und Papier.
 - **Gestalten:** Anordnung der Äste, Form und Linienführung.
@@ -84,7 +84,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 ## Statusleiste und Seitenleiste
 
 - Unten links stehen Meldungen, zum Beispiel wie viele Punkte ausgewählt sind. Daneben liegen die Reiter der Seiten.
-- Unten rechts finden Sie den Zoom-Regler mit Prozentanzeige.
+- Unten rechts stehen, wie in Word, **Fokus**, die fünf Ansichten (Mindmap, Gliederung, Gantt, Brainstorming, Kanban) und der Zoom-Regler mit Prozentanzeige. In der Gantt-Ansicht ändert der Regler die Zeitskala; Ansichten ohne Zoom zeigen ihn grau.
 - **Ansicht › Eigenschaften** öffnet rechts eine Seitenleiste, in der Sie Text, Notiz, Link, Aufgabe und weitere Angaben des ausgewählten Punkts bearbeiten. Ein Klick auf eine Überschrift klappt den Abschnitt auf oder zu; das bleibt für alle Punkte gespeichert.
 - **Ansicht › Übersichtskarte** zeigt unten rechts eine kleine Gesamtansicht; ein Klick dort springt an die Stelle.
 
@@ -279,6 +279,7 @@ Wählen Sie einen Punkt oder eine Beziehung. Auf der Linie erscheinen runde Zieh
 - Schriftfarbe und Hervorhebung (Füllfarbe des Punkts, auch „Keine Farbe“).
 - **Groß-/Kleinschreibung ändern:** Satzanfang groß, kleinbuchstaben, GROSSBUCHSTABEN, Ersten Buchstaben Groß, umkehren.
 - **Alle Formatierungen löschen** (`⌃Leertaste` für Zeichenformat) setzt den Punkt auf das Design zurück.
+- **Formatvorlagen** setzen Schrift, Größe, Farben und Rahmen mit einem Klick, zum Beispiel **Überschrift**, **Markiert**, **Wichtig** oder **Erledigt**. Der Pfeil neben den Kacheln zeigt alle zehn; **Standard** setzt den Punkt wieder auf das Design zurück.
 - Absatz: linksbündig `⌘L`, zentriert `⌘E`, rechtsbündig `⌘R`, Zeilenabstand. **Einzug verkleinern** und **Einzug vergrößern** rücken den Punkt eine Ebene höher oder tiefer.
 
 ## Aussehen des Punkts (Register Punktformat)
@@ -504,6 +505,8 @@ Der Bereich **Datei** (links oben) bündelt alles rund um Dateien. `Esc` kehrt z
 - OPML, Markdown, Text, Word (.docx), HTML, JSON und Lesezeichen aus PDF-Dateien
 - Ordnerstrukturen (**Informationen › Ordnerstruktur importieren**)
 
+Beim Öffnen einer Word-Datei werden Überschriften und Listen zu Punkten, normale Absätze zur Notiz des Punkts darüber. Tabellen, Bilder und Links kommen mit.
+
 Sie können Dateien auch auf das Fenster ziehen.
 
 ## Speichern
@@ -545,7 +548,9 @@ Mindfrei überschreibt beim Export nie die geöffnete Map. Gibt es die Zieldatei
 
 Unter **Was exportieren** (beim Drucken **Was drucken**) legen Sie den Inhalt fest. Die Vorschau zeigt genau das Ergebnis:
 
-- **Inhalt:** Mindmap, Gantt-Diagramm, Gliederung oder Kanban-Tafel. Vorgewählt ist die Ansicht, die gerade zu sehen ist.
+- **Inhalt:** Mindmap, Gantt-Diagramm, Gliederung, Kanban-Tafel, Brainstorming, Folien oder **Notizen und Details**. Vorgewählt ist die Ansicht, die gerade zu sehen ist.
+- **Alles (alle Ansichten):** gibt alle Ansichten nacheinander aus, mit allen Seiten, allen Ebenen und aufgeklappten Ästen. Einzelne Ansichten lassen sich abwählen; Ansichten ohne Inhalt fallen weg. Als PDF und beim Drucken entsteht ein Dokument, bei Bildern eine Datei je Seite und Ansicht.
+- **Notizen und Details:** Notizen, Kommentare, Links, Anhänge (Namen) und eigene Attribute im Wortlaut. Auf der Map stehen dafür nur Symbole.
 - **Umfang** und **Ebenen:** alles oder nur ausgewählte Äste, auf Wunsch nur bis zu einer bestimmten Ebene.
 - **Zeitraum** und **Zeitachse:** nur im Gantt-Diagramm. Es zeigt dann die Aufgaben, die in den Zeitraum fallen.
 - **Mit ausgeben:** Notizen, Kommentare, Aufgaben, Tags, Links, Bilder und mehr einzeln weglassen.

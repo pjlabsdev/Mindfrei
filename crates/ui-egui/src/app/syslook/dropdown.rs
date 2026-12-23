@@ -41,12 +41,54 @@ pub fn field_height(ui: &Ui) -> f32 {
     ui.spacing().interact_size.y.max(text + 2.0 * ui.spacing().button_padding.y)
 }
 
+/// Zeile mit Feldern: gleich so hoch wie ein Feld, damit die Beschriftung davor mittig steht.
+pub fn field_row<R>(ui: &mut Ui, add: impl FnOnce(&mut Ui) -> R) -> egui::InnerResponse<R> {
+    let size = egui::vec2(ui.available_size_before_wrap().x, field_height(ui));
+    // in einer rechtsbündigen Zeile (Statusleiste) wie `ui.horizontal` von rechts nach links
+    let layout = if ui.layout().prefer_right_to_left() { egui::Layout::right_to_left(egui::Align::Center) } else { egui::Layout::left_to_right(egui::Align::Center) };
+    ui.allocate_ui_with_layout(size, layout, add)
+}
+
+/// Beschriftung fester Breite in einer [`field_row`]: linksbündig, die Felder stehen untereinander.
+pub fn field_label(ui: &mut Ui, width: f32, text: &str) {
+    let size = egui::vec2(width, field_height(ui));
+    ui.allocate_ui_with_layout(size, egui::Layout::left_to_right(egui::Align::Center), |ui| {
+        ui.set_min_width(width);
+        ui.label(text);
+    });
+}
+
+/// Eingabefelder innerhalb eines Menüs: mit Rand, den Schaltflächen dort nicht haben.
+pub fn menu_fields<R>(ui: &mut Ui, add: impl FnOnce(&mut Ui) -> R) -> R {
+    let k = Tok::palette(ui.visuals().dark_mode);
+    ui.scope(|ui| {
+        let w = &mut ui.visuals_mut().widgets;
+        w.inactive.bg_stroke = Stroke::new(1.0, k.input_border);
+        w.hovered.bg_stroke = Stroke::new(1.0, k.dim);
+        (w.active.bg_stroke, w.open.bg_stroke) = (Stroke::new(1.0, k.accent), Stroke::new(1.0, k.accent));
+        add(ui)
+    })
+    .inner
+}
+
 /// Auswahlfeld mit Liste.
 pub fn combo<'a>(id: impl egui::AsIdSalt) -> egui::ComboBox<'a> {
     egui::ComboBox::from_id_salt(id).popup_style(office_style.into()).icon(|ui, rect, _, _| {
         let k = Tok::palette(ui.visuals().dark_mode);
         chevron(ui.painter(), rect.center(), if ui.is_enabled() { k.text } else { k.disabled });
     })
+}
+
+/// Name in einer Kachel, mittig um `c`: zu lange Namen etwas kleiner, danach mit „…“ gekürzt.
+pub fn tile_label(p: &Painter, c: Pos2, width: f32, text: &str, size: f32, color: Color32) {
+    let mut g = p.layout_no_wrap(text.to_string(), FontId::proportional(size), color);
+    if g.size().x > width {
+        let small = (size * width / g.size().x).max(size * 0.85);
+        let mut job = egui::text::LayoutJob::simple_singleline(text.to_string(), FontId::proportional(small), color);
+        job.wrap = egui::text::TextWrapping::truncate_at_width(width);
+        g = p.layout_job(job);
+    }
+    p.galley(egui::Align2::CENTER_CENTER.anchor_size(c, g.size()).min, g, color);
 }
 
 /// Dünner Winkel nach unten: „hier klappt etwas auf“.

@@ -287,7 +287,6 @@ Neue Maps	Mapas nuevos
 Schriftbeispiel: Die Mindmap ordnet Gedanken.	Muestra: el mapa mental ordena las ideas.
 Einstellungen zurückgesetzt	Configuración restablecida
 Ungespeicherte Änderungen werden in diesem Abstand zur Wiederherstellung nach einem Absturz gesichert.	Los cambios sin guardar se copian con este intervalo para recuperarlos tras un fallo.
-Weitere Sprachen: Katalog assets/i18n/<code>.tsv anlegen (Deutsch, Übersetzung).	Más idiomas: añadir un catálogo assets/i18n/<código>.tsv (alemán, traducción).
 Unterpunkt anlegen	Añadir subtema
 Nachbarpunkt anlegen	Añadir tema hermano
 F2, Doppelklick, lostippen	F2, doble clic, empezar a escribir
@@ -318,7 +317,7 @@ Befehl suchen …	Buscar comando …
 Details, Quellen, Gedanken …	Detalles, fuentes, ideas …
 Beschriftung	Etiqueta
 mit Komma trennen	separar con comas
-JJJJ-MM-TT	AAAA-MM-DD
+TT.MM.JJJJ	DD/MM/AAAA
 Einklappen	Contraer
 Ausklappen	Expandir
 Map	mapa
@@ -1699,8 +1698,8 @@ Tag setzen	Asignar etiqueta
 Tag suchen	Buscar etiqueta
 offen, in Arbeit, erledigt	abierto, en curso, hecho
 Wann soll Mindfrei an diesen Punkt erinnern?	¿Cuándo debe Mindfrei recordarte este tema?
-JJJJ-MM-TT HH:MM	AAAA-MM-DD HH:MM
-Bitte als JJJJ-MM-TT HH:MM eingeben	Introduce como AAAA-MM-DD HH:MM
+TT.MM.JJJJ HH:MM	DD/MM/AAAA HH:MM
+Bitte als TT.MM.JJJJ HH:MM eingeben	Introduce como DD/MM/AAAA HH:MM
 Die Erinnerung erscheint, solange Mindfrei geöffnet ist, und kommt in den Kalender-Export (.ics).	El recordatorio aparece mientras Mindfrei está abierto y se incluye en la exportación de calendario (.ics).
 Erinnerung löschen	Eliminar recordatorio
 Aus jeder Gruppe trägt ein Punkt höchstens ein Tag, z. B. Status: offen, in Arbeit, erledigt.	Un tema lleva como máximo una etiqueta de cada grupo, p. ej. Estado: abierto, en curso, hecho.
@@ -2851,6 +2850,13 @@ Die Vorschau lässt sich nicht zeichnen	No se puede dibujar la vista previa
 „{}“ ist kein Datum	«{}» no es una fecha
 Der Zeitraum endet vor seinem Beginn	El período termina antes de empezar
 Keine Seite gewählt	Ninguna página seleccionada
+Alles (alle Ansichten)	Todo (todas las vistas)
+Alles (alle Seiten)	Todo (todas las páginas)
+Notizen und Details	Notas y detalles
+Ansichten ohne Inhalt fallen weg.	Las vistas sin contenido se omiten.
+Keine Ansicht gewählt	Ninguna vista seleccionada
+Keine Notizen, Kommentare, Links oder Anhänge in dieser Auswahl	No hay notas, comentarios, enlaces ni adjuntos en esta selección
+In dieser Auswahl gibt es nichts zu zeigen	No hay nada que mostrar en esta selección
 Keine Aufgaben mit Datum in dieser Auswahl	No hay tareas con fecha en esta selección
 Dateien wählen …	Elegir archivos …
 Exportiert mehrere Mindmap-Dateien nacheinander in einen Ordner.	Exporta varios archivos de mapas mentales uno tras otro a una carpeta.
@@ -3126,13 +3132,13 @@ Eigenes Raster	Cuadrícula propia
 Farbe des Papiers bzw. der unbegrenzten Arbeitsfläche	Color del papel o del lienzo ilimitado
 Farbe drucken	Imprimir color
 Format, Größe und Maßstab unter dem Blatt; wird nicht gedruckt	Formato, medidas y escala debajo de la hoja; no se imprime
-Frei verschobene Punkte rasten beim Ziehen am Raster ein (Strg bzw. ⌘ setzt es aus)	Los temas movidos libremente se ajustan a la cuadrícula al arrastrar (Ctrl o ⌘ lo suspende)
+Frei verschobene Punkte rasten beim Ziehen am Raster ein (⌘ + Ziehen setzt es aus)	Los temas movidos libremente se ajustan a la cuadrícula al arrastrar (⌘ + arrastrar lo suspende)
 Freier Rand um die Map: Vorlagen oder eigene Werte je Seite	Espacio libre alrededor del mapa: valores predefinidos o propios por lado
 Ganze Map am Raster ausrichten	Alinear todo el mapa a la cuadrícula
 Gemessen bei Maßstab 1:1	Medido a escala 1:1
 Gestrichelte Linie am Seitenrand; wird nicht gedruckt	Línea discontinua en el margen; no se imprime
 Gestrichelte Linien zwischen den Blättern; werden nicht gedruckt	Líneas discontinuas entre las hojas; no se imprimen
-Gilt beim freien Verschieben. Strg bzw. ⌘ beim Ziehen setzt es aus.	Se aplica al mover libremente. Ctrl o ⌘ al arrastrar lo suspende.
+Gilt beim freien Verschieben. ⌘ + Ziehen setzt es aus.	Se aplica al mover libremente. ⌘ + arrastrar lo suspende.
 Gilt für alle vier Seiten; einzeln im Register Papierformat	Vale para los cuatro lados; por separado en la pestaña Tamaño de papel
 Hauptlinien	Líneas principales
 Hellblau	Azul claro
@@ -3218,7 +3224,7 @@ Füllung:	Relleno:
 Ganze Map	Mapa completo
 Hinzufügen »	Agregar »
 Häufig verwendete Befehle	Comandos más utilizados
-Importieren/Exportieren ▾	Importar o exportar ▾
+Importieren/Exportieren	Importar o exportar
 Importiert: Symbolleiste und eigene Tastenkürzel	Importado: barra y atajos propios
 Linienführung:	Trazado de líneas:
 Menüband reduzieren	Contraer la cinta
@@ -3565,6 +3571,19 @@ Seite {seite} von {seiten}	Página {seite} de {seiten}
 Jetzt ausrichten	Alinear ahora
 Eigenschaften schließen	Cerrar propiedades
 Ast|Seite	Lado
+Formatvorlage	Estilo
+Formatvorlagen	Estilos
+Alle Formatvorlagen: Schrift, Größe, Farben und Rahmen mit einem Klick	Todos los estilos: fuente, tamaño, colores y borde con un clic
+Formatvorlage|Standard	Normal
+Formatvorlage|Titel	Título
+Formatvorlage|Überschrift	Encabezado
+Formatvorlage|Markiert	Destacado
+Formatvorlage|Wichtig	Importante
+Formatvorlage|Idee	Idea
+Formatvorlage|Frage	Pregunta
+Formatvorlage|Zitat	Cita
+Formatvorlage|Eingerahmt	Con marco
+Formatvorlage|Erledigt	Hecho
 Zuletzt geöffnete Mindmaps	Mapas mentales recientes
 Zuletzt geöffnete Mindmaps merken und anzeigen	Recordar y mostrar los mapas mentales recientes
 Liste leeren	Vaciar lista

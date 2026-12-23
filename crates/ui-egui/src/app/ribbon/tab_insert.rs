@@ -275,7 +275,7 @@ pub fn icon_library(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     ui.horizontal(|ui| {
         crate::app::syslook::menu_head(ui, crate::i18n::tr("Symbolbibliothek"));
         ui.add_space(12.0);
-        ui.add(egui::TextEdit::singleline(&mut q).hint_text(crate::i18n::tr("Symbol suchen …")).desired_width(170.0));
+        crate::app::syslook::menu_fields(ui, |ui| ui.add(egui::TextEdit::singleline(&mut q).hint_text(crate::i18n::tr("Symbol suchen …")).desired_width(170.0)));
     });
     ui.data_mut(|d| d.insert_temp(id, q.clone()));
     let q = q.trim().to_lowercase();

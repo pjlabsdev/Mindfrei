@@ -2,6 +2,7 @@
 //! des Systems, dazu die Menüs „Kopieren als“ und „Einfügen als“.
 
 use super::*;
+use crate::app::{icons::Icon, syslook::icon_item};
 use mindfrei_core::engine::Part;
 use std::sync::Arc;
 
@@ -256,14 +257,14 @@ impl Mindfrei {
 
     /// Einträge „Einfügen als“ wie die Einfügeoptionen in Word.
     pub(super) fn paste_menu(&mut self, ui: &mut egui::Ui) {
-        for (label, id) in [
-            ("Alles beibehalten", "edit.paste.all"),
-            ("Format des Ziels", "edit.paste.target"),
-            ("Nur Text", "edit.paste.text"),
-            ("Ohne Unterpunkte", "edit.paste.topic"),
-            ("Inhalte einfügen …", "edit.pasteSpecial"),
+        for (icon, label, id) in [
+            (Icon::Paste, "Alles beibehalten", "edit.paste.all"),
+            (Icon::Brush, "Format des Ziels", "edit.paste.target"),
+            (Icon::TextColor, "Nur Text", "edit.paste.text"),
+            (Icon::MainBranch, "Ohne Unterpunkte", "edit.paste.topic"),
+            (Icon::Compare, "Inhalte einfügen …", "edit.pasteSpecial"),
         ] {
-            if ui.button(crate::i18n::tr(label)).clicked() {
+            if icon_item(ui, icon, label, true).clicked() {
                 self.run(id);
                 ui.close();
             }

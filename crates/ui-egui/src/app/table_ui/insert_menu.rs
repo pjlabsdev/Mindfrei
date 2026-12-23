@@ -89,7 +89,7 @@ fn quick_card(ui: &mut Ui, k: &Tok, id: &str, name: &str) -> egui::Response {
         translate(&mut t);
         draw::table_thumb(p, paper.shrink(4.0), &t);
     }
-    p.text(pos2(r.center().x, r.bottom() - 11.0), Align2::CENTER_CENTER, crate::i18n::tr(name), FontId::proportional(12.0), k.text);
+    crate::app::syslook::tile_label(p, pos2(r.center().x, r.bottom() - 11.0), r.width() - 6.0, crate::i18n::tr(name), 12.0, k.text);
     resp
 }
 

@@ -9,19 +9,23 @@ use std::hash::{Hash, Hasher};
 const W: f32 = 1800.0;
 const H: f32 = 1000.0;
 
-struct Probe {
-    app: Mindfrei,
-    ctx: egui::Context,
+pub(super) struct Probe {
+    pub(super) app: Mindfrei,
+    pub(super) ctx: egui::Context,
     time: f64,
+    pub(super) size: Vec2,
     /// Wirkung außerhalb des Bildes: Zwischenablage, Link öffnen, Fenster ändern
-    outside: Vec<String>,
+    pub(super) outside: Vec<String>,
+    /// das letzte Bild, für `shots.rs`
+    pub(super) shapes: Vec<egui::epaint::ClippedShape>,
+    pub(super) textures: shots::Textures,
 }
 
 /// Ein klickbarer Bereich und seine Ebene (Menüband oder geöffnetes Menü).
 #[derive(Clone, Debug)]
-struct Target {
-    rect: Rect,
-    layer: egui::LayerId,
+pub(super) struct Target {
+    pub(super) rect: Rect,
+    pub(super) layer: egui::LayerId,
 }
 
 fn sample() -> Map {
@@ -40,10 +44,10 @@ fn sample() -> Map {
 }
 
 impl Probe {
-    fn new(tab: usize) -> Self {
+    pub(super) fn new(tab: usize) -> Self {
         let ctx = egui::Context::default();
         // ohne Update-Suche: sonst öffnet ein neueres Release im Netz ein Fenster über dem Menüband
-        let mut app = Mindfrei::with_settings(&ctx, Settings { auto_update: false, behaviour: Behaviour { tip_delay: 0.0, ..Default::default() }, ..Settings::default() });
+        let mut app = Mindfrei::with_settings(&ctx, Settings { auto_update: false, behaviour: Behaviour { tip_delay: 0.0, ..Default::default() }, ..shots::settings() });
         app.s = Session::new(sample());
         if tab == 4 {
             // Register Überprüfen: ohne Kommentare sind drei Schaltflächen grau
@@ -67,7 +71,7 @@ impl Probe {
             // markiert statt mit Einfügemarke: die blinkt und änderte das Ruhebild
             app.select_cells(3, (1, 0), (1, 1));
         }
-        let mut p = Probe { app, ctx, time: 0.0, outside: Vec::new() };
+        let mut p = Probe { app, ctx, time: 0.0, size: vec2(W, H), outside: Vec::new(), shapes: Vec::new(), textures: Default::default() };
         p.frames(vec![], 4);
         // weder eingepasst noch in Originalgröße: beide Schaltflächen sollen etwas ändern
         p.app.zoom = 0.9;
@@ -75,11 +79,12 @@ impl Probe {
     }
 
     /// Ein Bild; gibt einen Fingerabdruck des Gezeichneten und alle Texte zurück.
-    fn frame(&mut self, events: Vec<egui::Event>) -> (u64, Vec<(Rect, String)>, Vec<egui::Shape>) {
+    pub(super) fn frame(&mut self, events: Vec<egui::Event>) -> (u64, Vec<(Rect, String)>, Vec<egui::Shape>) {
         self.time += 0.25;
-        let raw = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(W, H))), time: Some(self.time), events, ..Default::default() };
+        let raw = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, self.size)), time: Some(self.time), events, ..Default::default() };
         let app = &mut self.app;
         let mut out = self.ctx.run_ui(raw, |ui| app.frame_ui(ui));
+        self.textures.apply(&out.textures_delta);
         out.textures_delta.clear();
         for c in &out.platform_output.commands {
             self.outside.push(format!("{c:?}"));
@@ -96,10 +101,11 @@ impl Probe {
             fingerprint(&s.shape, &mut h, &mut texts);
             shapes.push(s.shape.clone());
         }
+        self.shapes = out.shapes;
         (h.finish(), texts, shapes)
     }
 
-    fn frames(&mut self, first: Vec<egui::Event>, n: usize) -> (u64, Vec<(Rect, String)>) {
+    pub(super) fn frames(&mut self, first: Vec<egui::Event>, n: usize) -> (u64, Vec<(Rect, String)>) {
         let mut r = self.frame(first);
         for _ in 1..n {
             r = self.frame(vec![]);
@@ -108,13 +114,13 @@ impl Probe {
     }
 
     /// Ruhebild: Maus weg, Animationen ausgeklungen.
-    fn still(&mut self) -> u64 {
+    pub(super) fn still(&mut self) -> u64 {
         self.frames(vec![egui::Event::PointerGone], 6).0
     }
 
-    fn targets(&self) -> Vec<Target> {
+    pub(super) fn targets(&self) -> Vec<Target> {
         let canvas = self.app.canvas_rect;
-        let screen = Rect::from_min_size(Pos2::ZERO, vec2(W, H));
+        let screen = Rect::from_min_size(Pos2::ZERO, self.size);
         let all = self.ctx.viewport(|v| {
             let mut out = Vec::new();
             for (layer, ws) in v.prev_pass.widgets.layers() {
@@ -141,14 +147,14 @@ impl Probe {
         all.iter().filter(|t| !all.iter().any(|o| o.layer == t.layer && o.rect != t.rect && t.rect.contains_rect(o.rect))).cloned().collect()
     }
 
-    fn click(&mut self, at: Pos2) {
+    pub(super) fn click(&mut self, at: Pos2) {
         self.frame(vec![egui::Event::PointerMoved(at)]);
         self.frame(vec![egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed: true, modifiers: Default::default() }]);
         self.frame(vec![egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed: false, modifiers: Default::default() }]);
     }
 
     /// Name einer Schaltfläche: Text darin, sonst ihr Hinweis beim Darüberfahren.
-    fn name_of(&mut self, t: &Target, texts: &[(Rect, String)]) -> String {
+    pub(super) fn name_of(&mut self, t: &Target, texts: &[(Rect, String)]) -> String {
         let inside: Vec<&str> = texts.iter().filter(|(r, s)| t.rect.expand(1.0).contains_rect(*r) && !s.trim().is_empty()).map(|(_, s)| s.as_str()).collect();
         if !inside.is_empty() {
             return inside.join(" ").replace('\n', " ");
@@ -288,6 +294,8 @@ const EXPECTED_NO_EFFECT: &[&str] = &[
     "Start: Mindmap",
     "Gestalten: Mindmap",
     "Ansicht: Mindmap",
+    "Start: AaBb Standard",
+    "Start: Zoom: feste Stufen, ganze Map, Auswahl oder eigener Wert › 100 %",
     "Start: Alle Äste der Map ausklappen",
     "Start: Alle Formatierungen löschen",
     "Punktformat: Automatisch",
@@ -517,6 +525,39 @@ fn every_palette_command_is_known() {
 }
 
 /// Esc schließt ein offenes Menü und lässt die Auswahl dahinter stehen.
+/// In schmalen und breiten Fenstern steht in der Statusleiste nichts übereinander, auch bei
+/// vielen Seiten und in jeder Ansicht.
+#[test]
+fn status_bar_never_overlaps() {
+    for (width, pages) in [(760.0, 1), (760.0, 9), (1000.0, 9), (1360.0, 1), (1800.0, 9)] {
+        for view in [View::Map, View::Gantt, View::Outline] {
+            let mut p = Probe::new(0);
+            for i in 1..pages {
+                p.app.exec("page.add", json!({"title": format!("Bereich {i}")}));
+            }
+            p.app.view = view;
+            p.size.x = width;
+            p.app.status = "Geöffnet: /ein/langer/Pfad/zu/einer/Datei/im/Ordner/Projekt.mm (120 Punkte)".into();
+            p.frames(vec![], 5);
+            let bar = p.size.y - 28.0;
+            let mut row: Vec<(Rect, String)> = Vec::new();
+            for s in &p.shapes {
+                if let egui::Shape::Text(t) = &s.shape {
+                    let r = t.galley.rect.translate(t.pos.to_vec2()).intersect(s.clip_rect);
+                    if r.is_positive() && r.top() > bar {
+                        row.push((r, t.galley.job.text.clone()));
+                    }
+                }
+            }
+            row.sort_by(|a, b| a.0.left().total_cmp(&b.0.left()));
+            assert!(row.len() > 3, "Statusleiste nicht gefunden: {row:?}");
+            for w in row.windows(2) {
+                assert!(w[0].0.right() <= w[1].0.left() + 1.0, "{width} breit, {pages} Seiten: {w:?}");
+            }
+        }
+    }
+}
+
 #[test]
 fn escape_closes_a_ribbon_menu_first() {
     let mut p = Probe::new(0);

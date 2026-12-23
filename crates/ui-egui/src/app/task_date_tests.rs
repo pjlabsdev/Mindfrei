@@ -117,6 +117,37 @@ fn typing_task_dates_without_year() {
     assert_eq!(end(&a).as_deref(), Some("2027-03-03"));
 }
 
+/// Das Feld zeigt das Datum wie in der Sprache üblich. Beim Ändern des Tages gilt „2.01.2029“ noch
+/// nicht, erst „20.01.2029“.
+#[test]
+fn changing_the_day_in_place() {
+    let mut map = Map::new("Mitte");
+    let id = map.add_child(map.root, "Aufgabe");
+    map.nodes[id].set_attr(crate::model::TASK_START, Some("2029-01-15"));
+    let mut a = app(map);
+    a.s.sel = id;
+    a.mini_toolbar = false;
+    let ctx = a.ctx.clone().unwrap();
+    let frame = |a: &mut Mindfrei, events: Vec<egui::Event>| -> Vec<String> {
+        let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1600.0, 1000.0))), events, ..Default::default() };
+        let mut out = ctx.run_ui(input, |ui| a.frame_ui(ui));
+        out.textures_delta.clear();
+        out.shapes.iter().filter_map(|s| if let egui::Shape::Text(t) = &s.shape { Some(t.galley.text().to_string()) } else { None }).collect()
+    };
+    let key = |key| egui::Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE };
+    let start = |a: &Mindfrei| a.s.map.nodes[id].attr(crate::model::TASK_START).map(String::from);
+    a.run("node.taskEdit");
+    for _ in 0..3 {
+        frame(&mut a, vec![]);
+    }
+    assert!(frame(&mut a, vec![]).iter().any(|s| s == "15.01.2029"));
+    frame(&mut a, vec![key(egui::Key::Home), key(egui::Key::Delete), key(egui::Key::Delete), egui::Event::Text("2".into())]);
+    assert_eq!(start(&a).as_deref(), Some("2029-01-15"));
+    frame(&mut a, vec![egui::Event::Text("0".into())]);
+    assert_eq!(start(&a).as_deref(), Some("2029-01-20"));
+    assert!(frame(&mut a, vec![]).iter().any(|s| s == "20.01.2029"));
+}
+
 /// Enter und Tab im Feld übernehmen das ergänzte Jahr.
 #[test]
 fn leaving_the_field_completes_the_year() {

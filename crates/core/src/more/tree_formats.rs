@@ -1,4 +1,4 @@
-//! Austauschformate: JSON-Baum, km, Ordner, HTML und Word.
+//! Austauschformate: JSON-Baum, km, Ordner und HTML.
 
 use super::*;
 
@@ -17,8 +17,14 @@ pub fn json_tree(map: &Map) -> Json {
         if !n.icons.is_empty() {
             o.insert("icons".into(), json!(n.icons));
         }
-        if !n.attributes.is_empty() {
-            o.insert("attributes".into(), Json::Object(n.attributes.iter().map(|(k, v)| (k.clone(), json!(v))).collect()));
+        let is_comment = |k: &str| k == crate::model::COMMENT;
+        if n.attributes.iter().any(|(k, _)| !is_comment(k)) {
+            o.insert("attributes".into(), Json::Object(n.attributes.iter().filter(|(k, _)| !is_comment(k)).map(|(k, v)| (k.clone(), json!(v))).collect()));
+        }
+        // ein Punkt kann mehrere Kommentare haben, deshalb eine Liste
+        let comments: Vec<&str> = n.attributes.iter().filter(|(k, _)| is_comment(k)).map(|(_, v)| v.as_str()).collect();
+        if !comments.is_empty() {
+            o.insert("comments".into(), json!(comments));
         }
         if let Some(c) = &n.color {
             o.insert("color".into(), json!(c));
@@ -50,6 +56,7 @@ pub fn from_json_tree(v: &Json) -> Result<Map> {
         if let Some(o) = v["attributes"].as_object() {
             n.attributes = o.iter().map(|(k, x)| (k.clone(), x.as_str().unwrap_or("").to_string())).collect();
         }
+        n.attributes.extend(v["comments"].as_array().into_iter().flatten().filter_map(|c| Some((crate::model::COMMENT.to_string(), c.as_str()?.to_string()))));
         n.color = v["color"].as_str().and_then(crate::theme::valid_color);
         n.folded = v["folded"].as_bool().unwrap_or(false);
         for c in v["children"].as_array().into_iter().flatten() {
@@ -299,51 +306,4 @@ fn entity(name: &str) -> Option<char> {
         ("copy", '©'), ("reg", '®'), ("trade", '™'), ("times", '×'), ("rarr", '→'), ("larr", '←'),
     ];
     NAMES.iter().find(|(n, _)| *n == name).map(|(_, c)| *c)
-}
-
-/// Word-Dokument: Überschriften werden Ebenen, Listenabsätze Unterpunkte, Text Notizen.
-#[cfg(not(target_arch = "wasm32"))]
-pub fn from_docx(bytes: &[u8], title: &str) -> Result<Map> {
-    use std::io::Read;
-    let mut z = zip::ZipArchive::new(std::io::Cursor::new(bytes)).map_err(|e| e.to_string())?;
-    let mut xml = String::new();
-    z.by_name("word/document.xml")
-        .map_err(|e| e.to_string())?
-        .take(200_000_000)
-        .read_to_string(&mut xml)
-        .map_err(|e| e.to_string())?;
-    let root = crate::import::parse_xml(&xml)?;
-    let mut paras = Vec::new();
-    root.descendants(&mut paras);
-    let mut out = String::new();
-    for p in paras.into_iter().filter(|e| e.local() == "p") {
-        let mut els = Vec::new();
-        p.descendants(&mut els);
-        let style = els.iter().find(|e| e.local() == "pStyle").and_then(|e| e.attr("val")).unwrap_or("").to_lowercase();
-        let ilvl = els
-            .iter()
-            .find(|e| e.local() == "ilvl")
-            .and_then(|e| e.attr("val"))
-            .and_then(|v| v.parse::<usize>().ok());
-        let text: String = els.iter().filter(|e| e.local() == "t").map(|e| e.all_text()).collect();
-        let text = text.trim();
-        if text.is_empty() {
-            continue;
-        }
-        let heading = style
-            .strip_prefix("heading")
-            .or_else(|| style.strip_prefix("berschrift"))
-            .or_else(|| style.strip_prefix("überschrift"))
-            .and_then(|n| n.trim().parse::<usize>().ok());
-        if style == "title" || style == "titel" {
-            out.push_str(&format!("# {text}\n"));
-        } else if let Some(h) = heading {
-            out.push_str(&format!("{} {text}\n", "#".repeat(h.saturating_add(1).min(6))));
-        } else if let Some(l) = ilvl.or(if style.contains("list") || style.contains("liste") { Some(0) } else { None }) {
-            out.push_str(&format!("{}- {text}\n", "  ".repeat(l.min(8))));
-        } else {
-            out.push_str(&format!("- {text}\n"));
-        }
-    }
-    Ok(crate::import::markdown(&out, title))
 }

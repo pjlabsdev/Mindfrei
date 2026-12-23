@@ -41,9 +41,9 @@ impl Mindfrei {
                     self.s.dirty = true;
                 }
             });
-            let remind = n.prop(crate::model::P_REMIND);
+            let remind = n.prop(crate::model::P_REMIND).map(crate::i18n::date);
             row(ui, tr("Erinnerung"), |ui| {
-                if pane_button(ui, None, remind.unwrap_or(tr("Festlegen …"))).tip(tr("Datum und Uhrzeit der Erinnerung wählen")).clicked() {
+                if pane_button(ui, None, remind.as_deref().unwrap_or(tr("Festlegen …"))).tip(tr("Datum und Uhrzeit der Erinnerung wählen")).clicked() {
                     self.run("node.remindEdit");
                 }
             });

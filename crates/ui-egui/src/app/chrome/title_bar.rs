@@ -50,16 +50,16 @@ pub(super) fn title_right(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, rect: Rect, 
         }
         let share = share_button(ui, k, Icon::Share, if density == Density::Full { crate::i18n::tr("Freigeben") } else { "" }, crate::i18n::tr("Freigeben: exportieren oder eine Kopie speichern"));
         crate::app::syslook::popup(&share).show(|ui| {
-            for (label, id) in [
-                ("Als Markdown exportieren (.md) …", "file.export.md"),
-                ("Als OPML exportieren (.opml) …", "file.export.opml"),
-                ("Als Bild exportieren (.png) …", "file.export.png"),
-                ("Als PDF exportieren (.pdf) …", "file.export.pdf"),
-                ("Als Webseite exportieren (.html) …", "file.export.html"),
-                ("Als Grafik exportieren (.svg) …", "file.export.svg"),
-                ("Kopie speichern (.mm) …", "file.saveAs"),
+            for (icon, label, id) in [
+                (Icon::Export, "Als Markdown exportieren (.md) …", "file.export.md"),
+                (Icon::Outline, "Als OPML exportieren (.opml) …", "file.export.opml"),
+                (Icon::Image, "Als Bild exportieren (.png) …", "file.export.png"),
+                (Icon::Paper, "Als PDF exportieren (.pdf) …", "file.export.pdf"),
+                (Icon::Embed, "Als Webseite exportieren (.html) …", "file.export.html"),
+                (Icon::Clipart, "Als Grafik exportieren (.svg) …", "file.export.svg"),
+                (Icon::Save, "Kopie speichern (.mm) …", "file.saveAs"),
             ] {
-                if ui.button(crate::i18n::tr(label)).clicked() {
+                if crate::app::syslook::icon_item(ui, icon, label, true).clicked() {
                     app.run(id);
                 }
             }

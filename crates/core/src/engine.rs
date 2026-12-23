@@ -110,6 +110,8 @@ pub struct Session {
     pub map: Map,
     pub path: Option<PathBuf>,
     pub dirty: bool,
+    /// war die Map vor dem jüngsten Verlaufsschritt schon ungespeichert geändert?
+    pub dirty_before: bool,
     pub sel: NodeId,
     pub undo: History,
     pub redo: History,
@@ -173,6 +175,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
             .chain(cmd_inspect::specs())
             .chain(crate::more::specs())
             .chain(crate::look::specs())
+            .chain(crate::topic_styles::specs())
             .chain(crate::textfmt::specs())
             .chain(crate::content::specs())
             .chain(crate::table::specs())

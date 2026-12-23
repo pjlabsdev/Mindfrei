@@ -23,7 +23,7 @@ pub(super) fn layout_card(ui: &mut Ui, k: &Tok, kind: LayoutKind, on: bool) -> e
     let p = ui.painter();
     p.rect_stroke(rect, 6.0, Stroke::new(1.0, if on { k.accent } else { k.border }), StrokeKind::Inside);
     layout_thumb(p, Rect::from_min_size(rect.min + vec2(8.0, 6.0), vec2(80.0, 50.0)), kind, k.accent, k.text);
-    p.text(pos2(rect.center().x, rect.bottom() - 11.0), Align2::CENTER_CENTER, crate::i18n::tr(kind.label()), FontId::proportional(11.0), k.text);
+    crate::app::syslook::tile_label(p, pos2(rect.center().x, rect.bottom() - 11.0), rect.width() - 6.0, crate::i18n::tr(kind.label()), 11.0, k.text);
     resp.tip(crate::i18n::tr(kind.label()))
 }
 
@@ -44,8 +44,8 @@ pub(super) fn direction_card(ui: &mut Ui, k: &Tok, dir: crate::model::Direction,
     let p = ui.painter();
     p.rect_stroke(rect, 6.0, Stroke::new(1.0, if on { k.accent } else { k.border }), StrokeKind::Inside);
     layout_thumb(p, Rect::from_min_size(rect.min + vec2(8.0, 6.0), vec2(80.0, 50.0)), kind, k.accent, k.text);
-    p.text(pos2(rect.center().x, rect.bottom() - 11.0), Align2::CENTER_CENTER, crate::i18n::tr(direction_label(dir, kind)), FontId::proportional(11.0), k.text);
-    resp.tip(crate::i18n::tr(kind.label()))
+    crate::app::syslook::tile_label(p, pos2(rect.center().x, rect.bottom() - 11.0), rect.width() - 6.0, crate::i18n::tr(direction_label(dir, kind)), 11.0, k.text);
+    resp.tip(crate::i18n::tr(direction_label(dir, kind)))
 }
 
 /// Vorschau einer Anordnung: dieselbe Berechnung wie die Map, an einer kleinen Beispiel-Map.
@@ -154,8 +154,8 @@ pub(super) fn design_gallery(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     if let Some(i) = remove {
         app.designs.remove(i);
     }
-    ui.horizontal(|ui| {
-        ui.add(egui::TextEdit::singleline(&mut app.design_name).hint_text(crate::i18n::tr("Name")).desired_width(150.0));
+    crate::app::syslook::field_row(ui, |ui| {
+        crate::app::syslook::menu_fields(ui, |ui| ui.add(egui::TextEdit::singleline(&mut app.design_name).hint_text(crate::i18n::tr("Name")).desired_width(150.0)));
         let name = app.design_name.trim().to_string();
         if ui.add_enabled(!name.is_empty(), egui::Button::new(crate::i18n::tr("Aktuelles Design speichern"))).clicked() {
             let st = app.s.map.style.encode();
@@ -307,7 +307,7 @@ pub(super) fn gallery_card(app: &Mindfrei, ui: &mut Ui, k: &Tok, name: &str, st:
         let prev = Rect::from_min_size(rect.min + vec2(4.0, 4.0), vec2(rect.width() - 8.0, rect.height() - 26.0));
         style_thumb(app, p, prev, st);
         p.rect_stroke(prev, 4.0, Stroke::new(if on { 2.0 } else { 1.0 }, if on { k.accent } else { k.border }), StrokeKind::Outside);
-        p.text(pos2(rect.center().x, rect.bottom() - 11.0), Align2::CENTER_CENTER, crate::i18n::tr(name), FontId::proportional(12.0), k.text);
+        crate::app::syslook::tile_label(p, pos2(rect.center().x, rect.bottom() - 11.0), rect.width() - 6.0, crate::i18n::tr(name), 12.0, k.text);
     }
     resp
 }

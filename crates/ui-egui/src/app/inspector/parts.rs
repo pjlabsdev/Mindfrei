@@ -146,7 +146,7 @@ pub(super) fn caption(ui: &mut Ui, text: &str) {
 /// Zeile mit Beschriftung links; die Felder beginnen in allen Abschnitten an derselben Kante.
 pub(super) fn row<R>(ui: &mut Ui, label: &str, add: impl FnOnce(&mut Ui) -> R) -> R {
     let k = Tok::palette(ui.visuals().dark_mode);
-    ui.horizontal(|ui| {
+    crate::app::syslook::field_row(ui, |ui| {
         ui.spacing_mut().item_spacing.x = 4.0;
         let (r, _) = ui.allocate_exact_size(vec2(LABEL, ROW), Sense::hover());
         let g = line(ui, label, FontId::proportional(13.0), k.dim, r.width());

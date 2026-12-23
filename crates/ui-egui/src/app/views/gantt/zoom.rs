@@ -3,7 +3,7 @@
 use super::*;
 
 /// Grenzen für die Breite eines Tages
-const DAY_W: std::ops::RangeInclusive<f32> = 0.8..=60.0;
+pub(in crate::app) const DAY_W: std::ops::RangeInclusive<f32> = 0.8..=60.0;
 
 /// Stufen der Zeitskala: Befehl, Name, Breite eines Tages (0 = passend).
 pub(in crate::app) const SCALES: [(&str, &str, f32); 4] = [("view.ganttScaleFit", "Ganzer Plan", 0.0), ("view.ganttScaleDays", "Tage", 28.0), ("view.ganttScaleWeeks", "Wochen", 10.0), ("view.ganttScaleMonths", "Monate", 2.5)];
