@@ -100,6 +100,7 @@ fn a_ribbon_button_is_logged_with_its_effect() {
     let l = since(from);
     assert!(l[0].0 == Kind::Click && l[0].1.contains("„Duplizieren“") && l[0].1.contains("Register Start"), "{l:?}");
     assert!(has(&l, Kind::Command, "edit.duplicate") && has(&l, Kind::Effect, "Schritte für Rückgängig: 0 → 1"), "{l:?}");
+    assert!(has(&l, Kind::State, "2 Punkte · 0 Beziehungen · Seite 1 von 1") && has(&l, Kind::State, "Punkt 1 (Ebene 1, 0 Unterpunkte)"), "{l:?}");
     // alles unter einer Nummer
     let actions: std::collections::BTreeSet<_> = devlog::entries(from).iter().map(|e| e.action).collect();
     assert_eq!(actions.len(), 1);
@@ -221,4 +222,22 @@ fn a_line_filters_its_action() {
     let at = b.texts.iter().find(|t| t.1.contains("edit.duplicate")).unwrap().0.center();
     b.click(at);
     assert!(shows(&b, "„Duplizieren“") && !shows(&b, "„Ansicht“"));
+}
+
+/// Eine graue Schaltfläche steht mit Namen und Grund im Protokoll, auch ohne eingeblendete Hinweise.
+#[test]
+fn a_grey_button_is_logged_with_its_reason() {
+    for hints in [true, false] {
+        let mut b = Bench::on();
+        b.app.beh.hints = hints;
+        b.idle(2);
+        let from = devlog::last_seq();
+        let at = b.texts.iter().find(|t| t.1 == "Wieder-").unwrap().0.center();
+        b.click(at);
+        let l = since(from);
+        assert!(l[0].0 == Kind::Click && l[0].1.contains("Ausgegraute Schaltfläche „Wiederholen“"), "{l:?}");
+        let why: Vec<_> = l.iter().filter(|e| matches!(e.0, Kind::Blocked | Kind::Message | Kind::Error)).collect();
+        assert!(why.len() == 1 && why[0].0 == Kind::Blocked && why[0].1.contains("„Wiederholen“: "), "{l:?}");
+        devlog::stop();
+    }
 }

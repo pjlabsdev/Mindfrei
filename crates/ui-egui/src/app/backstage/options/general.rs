@@ -29,6 +29,16 @@ pub(super) fn general(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         syslook::spin(ui, &mut app.beh.tip_delay, 0.0..=3.0, 0.1, 78.0, |d| d.max_decimals(1));
         ui.label(crate::i18n::tr("Sekunden"));
     });
+
+    band(ui, k, "Hinweise");
+    check(
+        ui,
+        k,
+        &mut app.beh.hints,
+        "Hinweis einblenden, wenn eine Funktion gerade nicht geht",
+        Some("Der Hinweis erscheint oben über der Arbeitsfläche und nennt den Grund, etwa einen gesperrten Punkt oder eine fehlende Auswahl. Ausgeschaltet steht der Grund nur in der Statusleiste und im Infotext der Schaltfläche. Fehler erscheinen auch dann, wo keine Statusleiste zu sehen ist."),
+    );
+    Row::new("Hinweis bleibt stehen:").under(app.beh.hints).select(ui, k, &mut app.beh.hint_secs, &crate::app::notice::TIMES);
 }
 
 pub(super) fn display(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
@@ -47,7 +57,7 @@ pub(super) fn display(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     );
     Row::new("Anzahl der Einträge:").under(app.beh.recent_on).show(ui, k, |ui| syslook::spin(ui, &mut app.beh.recent_max, 1..=50, 1.0, 78.0, |d| d));
     Row::new("Bisherige Einträge:").show(ui, k, |ui| {
-        if ui.add_enabled(!app.recent.is_empty(), egui::Button::new(crate::i18n::tr("Liste leeren"))).clicked() {
+        if ui.button_if(gate(!app.recent.is_empty(), "Die Liste ist schon leer"), "Liste leeren").clicked() {
             app.clear_recent();
         }
     });

@@ -17,7 +17,7 @@ const INSTRUCTIONS: &str = "Mindfrei ist ein Mindmap-Editor (Freeplane/FreeMind-
 angesprochen. Jede Aktion ist ein Befehl: list_commands zeigt alle, execute_command führt jeden aus. Bequeme Werkzeuge: \
 open_map / new_map / save_map, read_map (ganzer Baum als JSON), add_node, update_node, delete_node, move_node, \
 paste_outline (eingerückter Text oder Markdown wird zu Punkten), find_nodes, export_map, undo / redo. Beziehungen, Gestaltung, Vorlagen und Symbole lesen: Befehle inspect.arrows, \
-inspect.style, inspect.templates, inspect.icons. Änderungen \
+inspect.style, inspect.templates, inspect.icons. Fehler der App nachgehen: read_log. Änderungen \
 landen erst mit save_map in der Datei.";
 
 pub struct Server {
@@ -117,6 +117,13 @@ pub fn tool_definitions() -> Vec<Value> {
     v.push(tool("export_map", "Exportieren", "Exportiert als Text, Office-Datei, Bild, SVG oder PDF (Bilder und PDF nur, wenn der Server aus mindfrei-cli läuft).", p, &["format"], true));
     v.push(tool("undo", "Rückgängig", "Macht den letzten Schritt rückgängig.", serde_json::Map::new(), &[], false));
     v.push(tool("redo", "Wiederholen", "Wiederholt einen rückgängig gemachten Schritt.", serde_json::Map::new(), &[], false));
+    let mut p = serde_json::Map::new();
+    p.insert("level".into(), json!({"type": "string", "enum": ["error", "warn", "info", "debug"], "description": "Diese Stufe und schlimmere; warn: nur Fehler und nicht Ausgelöstes"}));
+    p.insert("action".into(), n("Nur diese Handlung: Alles, was ein Klick ausgelöst hat, trägt dieselbe Nummer #n"));
+    p.insert("query".into(), s("Suchtext"));
+    p.insert("limit".into(), n("Höchstens so viele der letzten Zeilen (Standard 200)"));
+    p.insert("file".into(), s("Name einer älteren Logdatei; ohne Angabe die neueste"));
+    v.push(tool("read_log", "Protokoll lesen", "Liest das Protokoll des Entwicklermodus der App: Klicks, was sie ausgelöst haben, was nicht und warum, alle Fehler. Eingeschaltet wird es in der App unter Datei › Einstellungen › Entwickler.", p, &[], true));
     v.push(tool("list_commands", "Befehle", "Alle Engine-Befehle mit id, Bezeichnung, Menüplatz, Tastenkürzel, Parametern und ob sie gerade gehen.", serde_json::Map::new(), &[], true));
     let mut p = serde_json::Map::new();
     p.insert("command".into(), s("Befehls-id, z. B. node.addChild"));
@@ -198,6 +205,7 @@ impl Server {
             }
             "undo" => self.exec("edit.undo", json!({})),
             "redo" => self.exec("edit.redo", json!({})),
+            "read_log" => self.exec("inspect.log", pick(a, &["level", "action", "query", "limit", "file"])),
             "list_commands" => self.exec("inspect.commands", json!({})),
             "execute_command" => {
                 let cmd = a.get("command").and_then(Value::as_str).ok_or("`command` fehlt")?;
@@ -230,7 +238,7 @@ impl Server {
                 ok(json!({
                     "protocolVersion": version,
                     "capabilities": {"tools": {"listChanged": false}, "resources": {"listChanged": false}},
-                    "serverInfo": {"name": "mindfrei", "title": "Mindfrei", "version": env!("CARGO_PKG_VERSION")},
+                    "serverInfo": {"name": "mindfrei", "title": "Mindfrei", "version": mindfrei_core::build::full()},
                     "instructions": INSTRUCTIONS,
                 }))
             }
@@ -320,6 +328,6 @@ mod tests {
         assert_eq!(m["children"][0]["children"].as_array().unwrap().len(), 2);
         let r = srv.handle(json!({"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "save_map", "arguments": {}}})).unwrap();
         assert_eq!(r["result"]["isError"], true, "ohne Pfad kein Dialog");
-        assert_eq!(tool_definitions().len(), 15);
+        assert_eq!(tool_definitions().len(), 16);
     }
 }

@@ -127,7 +127,7 @@ impl Mindfrei {
         }
         let mut win = std::mem::take(&mut self.dev.win);
         win.update();
-        let mut run = None;
+        let (mut run, mut folder) = (None, None);
         let size = ctx.content_rect().size();
         let width = (size.x - 80.0).clamp(300.0, 780.0);
         let r = Dialog::new(tr("Protokoll")).id("devlog").modeless().no_enter().width(width).button("Kopieren", Role::Aside).button("Schließen", Role::Cancel).show(ctx, |ui| {
@@ -145,7 +145,7 @@ impl Mindfrei {
                         run = Some(p.clone());
                     }
                     if ui.button(tr("Ordner öffnen")).clicked() {
-                        places::reveal(&p);
+                        folder = Some(p);
                     }
                 }
             });
@@ -182,9 +182,13 @@ impl Mindfrei {
         self.dev.win = win;
         #[cfg(not(target_arch = "wasm32"))]
         if let Some(p) = run {
-            open_with_system(&p);
+            self.open_outside(&p);
+        }
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(p) = folder {
+            self.show_in_folder(&p);
         }
         #[cfg(target_arch = "wasm32")]
-        let _: Option<PathBuf> = run;
+        let _: (Option<PathBuf>, Option<PathBuf>) = (run, folder);
     }
 }

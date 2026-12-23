@@ -3,7 +3,7 @@
 
 use crate::app::sheet_ui::{SPANS, TB_SIZE_TIP};
 use crate::i18n::{tr, tr_dyn};
-use crate::page::{Corner, FrameKind, PageSetup, TbPages, TitleBlock, HEADER_FIELDS, TB_ROWS_MAX, TB_SIZE_MAX, TB_SIZE_MIN, TB_WIDTH_MAX, TB_WIDTH_MIN, TITLE_BLOCK_MAX};
+use crate::page::{Corner, FrameKind, PageSetup, TbPages, TitleBlock, HEADER_FIELDS, TB_ROWS_MAX, TB_SIZE_MAX, TB_SIZE_MIN, TB_WIDTH_MAX, TB_WIDTH_MIN};
 use crate::app::syslook::{pane_button, pane_button_if, pane_menu, popup, SysUi as _};
 use super::*;
 use egui::RichText;
@@ -128,15 +128,15 @@ impl Mindfrei {
                         });
                     });
                     ui.horizontal_wrapped(|ui| {
-                        if pane_button_if(ui, i > 0, Icon::Up, "").tip_icon(tr("Gewähltes Feld eine Stelle nach vorne (das erste Feld ist der Titel)")).clicked() {
+                        if pane_button_if(ui, self.gate("titleBlock.fieldForward"), Icon::Up, "", tr("Gewähltes Feld eine Stelle nach vorne (das erste Feld ist der Titel)")).clicked() {
                             self.exec("style.paper", json!({"titleBlock": {"move": {"from": i, "to": i - 1}}}));
                             self.tb_sel = Some(i - 1);
                         }
-                        if pane_button_if(ui, i + 1 < n, Icon::Down, "").tip_icon(tr("Gewähltes Feld eine Stelle nach hinten")).clicked() {
+                        if pane_button_if(ui, self.gate("titleBlock.fieldBack"), Icon::Down, "", tr("Gewähltes Feld eine Stelle nach hinten")).clicked() {
                             self.exec("style.paper", json!({"titleBlock": {"move": {"from": i, "to": i + 1}}}));
                             self.tb_sel = Some(i + 1);
                         }
-                        if pane_button_if(ui, n > 1, Icon::Delete, tr("Entfernen")).tip(tr("Gewähltes Feld aus dem Schriftkopf entfernen")).clicked() {
+                        if pane_button_if(ui, self.gate("titleBlock.fieldRemove"), Icon::Delete, tr("Entfernen"), tr("Gewähltes Feld aus dem Schriftkopf entfernen")).clicked() {
                             self.tb_edit = None;
                             self.exec("style.paper", json!({"titleBlock": {"remove": i}}));
                             self.tb_sel = Some(i.min(n.saturating_sub(2)));
@@ -157,7 +157,7 @@ impl Mindfrei {
                 }
             }
             ui.horizontal_wrapped(|ui| {
-                if pane_button_if(ui, n < TITLE_BLOCK_MAX, Icon::Plus, tr("Feld hinzufügen")).tip(tr("Neues Feld hinter dem gewählten Feld (oder am Ende) und gleich beschriften")).clicked() {
+                if pane_button_if(ui, self.gate("titleBlock.fieldAdd"), Icon::Plus, tr("Feld hinzufügen"), tr("Neues Feld hinter dem gewählten Feld (oder am Ende) und gleich beschriften")).clicked() {
                     self.commit_tb_edit();
                     let at = sel.map_or(n, |i| i + 1);
                     if self.exec("style.paper", json!({"titleBlock": {"add": [tr("Feld").to_string(), ""], "at": at}})).is_some() {
@@ -217,11 +217,11 @@ impl Mindfrei {
                 });
             });
             let mut filing = ps.frame.filing;
-            if ui.add_enabled_ui(ps.frame.on(), |ui| ui.sys_checkbox(&mut filing, tr("Heftrand"))).inner.tip(tr("Linker Rand 20 mm zum Abheften (sonst 10 mm)")).changed() {
+            if ui.gated(self.gate("titleBlock.filing"), "Heftrand", |ui| ui.sys_checkbox(&mut filing, tr("Heftrand"))).inner.tip(tr("Linker Rand 20 mm zum Abheften (sonst 10 mm)")).changed() {
                 self.exec("style.paper", json!({"frame": {"filing": filing}}));
             }
             let mut zones = ps.frame.zones;
-            if ui.add_enabled_ui(ps.frame.kind == FrameKind::Norm, |ui| ui.sys_checkbox(&mut zones, tr("Feldeinteilung"))).inner.changed() {
+            if ui.gated(self.gate("titleBlock.zones"), "Feldeinteilung", |ui| ui.sys_checkbox(&mut zones, tr("Feldeinteilung"))).inner.changed() {
                 self.exec("style.paper", json!({"frame": {"zones": zones}}));
             }
         });

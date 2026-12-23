@@ -94,12 +94,14 @@ fn files_roll_over_and_old_ones_go() {
     let mut out = file::Out::default();
     out.open_with(&d, 100);
     let first = out.path.clone().unwrap();
+    out.line("Kopf");
     for _ in 0..30 {
         out.line(&"x".repeat(90));
     }
     assert!(out.trouble.is_none());
     let (n, bytes) = folder_size(&d);
-    assert_eq!((n, bytes), (20, 20 * 91));
+    assert_eq!((n, bytes), (20, 20 * (5 + 91)));
+    assert!(std::fs::read_to_string(out.path.as_ref().unwrap()).unwrap().starts_with("Kopf\n"), "jede Datei nennt Version und System");
     assert!(!first.exists(), "die älteste fällt zuerst weg");
     let last = out.path.clone().unwrap();
     clear_old(&d, Some(&last));

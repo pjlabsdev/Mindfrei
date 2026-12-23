@@ -5,6 +5,8 @@
 
 use super::*;
 use std::hash::{Hash, Hasher};
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::Mutex;
 
 const W: f32 = 1800.0;
 const H: f32 = 1000.0;
@@ -28,6 +30,14 @@ pub(super) struct Probe {
 pub(super) struct Target {
     pub(super) rect: Rect,
     pub(super) layer: egui::LayerId,
+    /// geht gerade nicht: Ein Klick darauf muss sagen, warum
+    pub(super) grey: bool,
+}
+
+/// Alle Register, auch die, die nur zu einem Bild, einer Tabelle … erscheinen.
+pub(super) fn all_tabs() -> impl Iterator<Item = usize> {
+    use ribbon::{IM_TAB, LN_TAB, PP_TAB, PT_TAB, TB_TAB, TD_TAB, TL_TAB};
+    (0..ribbon::TABS.len()).chain([PT_TAB, IM_TAB, PP_TAB, TB_TAB, TD_TAB, TL_TAB, LN_TAB])
 }
 
 fn sample() -> Map {
@@ -47,6 +57,15 @@ fn sample() -> Map {
 
 impl Probe {
     pub(super) fn new(tab: usize) -> Self {
+        let mut p = Probe::undrawn(tab);
+        p.frames(vec![], 4);
+        // weder eingepasst noch in Originalgröße: beide Schaltflächen sollen etwas ändern
+        p.app.zoom = 0.9;
+        p
+    }
+
+    /// Dasselbe, bevor das erste Bild gezeichnet ist.
+    pub(super) fn undrawn(tab: usize) -> Self {
         let ctx = egui::Context::default();
         // ohne Update-Suche: sonst öffnet ein neueres Release im Netz ein Fenster über dem Menüband
         let mut app = Mindfrei::with_settings(&ctx, Settings { auto_update: false, behaviour: Behaviour { tip_delay: 0.0, ..Default::default() }, ..shots::settings() });
@@ -68,17 +87,18 @@ impl Probe {
         app.sel_arrow = (tab == ribbon::LN_TAB).then_some(0);
         app.ribbon_tab = tab;
         app.page_tools = tab == ribbon::PP_TAB;
+        if tab == ribbon::TB_TAB {
+            app.s.execute("sheet.apply", json!({"id": "iso7200"})).unwrap();
+            app.open_title_block(None);
+            app.tb_sel = Some(1);
+        }
         app.mini_toolbar = false;
         if matches!(tab, ribbon::TD_TAB | ribbon::TL_TAB) {
             app.s.execute("node.table", json!({"id": 3, "cells": [["a", "1"], ["b", "2"], ["c", "3"]]})).unwrap();
             // markiert statt mit Einfügemarke: die blinkt und änderte das Ruhebild
             app.select_cells(3, (1, 0), (1, 1));
         }
-        let mut p = Probe { app, ctx, time: 0.0, step: 0.25, size: vec2(W, H), outside: Vec::new(), shapes: Vec::new(), textures: Default::default() };
-        p.frames(vec![], 4);
-        // weder eingepasst noch in Originalgröße: beide Schaltflächen sollen etwas ändern
-        p.app.zoom = 0.9;
-        p
+        Probe { app, ctx, time: 0.0, step: 0.25, size: vec2(W, H), outside: Vec::new(), shapes: Vec::new(), textures: Default::default() }
     }
 
     /// Ein Bild; gibt einen Fingerabdruck des Gezeichneten und alle Texte zurück.
@@ -122,15 +142,19 @@ impl Probe {
     }
 
     pub(super) fn targets(&self) -> Vec<Target> {
-        let canvas = self.app.canvas_rect;
+        // im Dateibereich liegt keine Arbeitsfläche mehr darunter
+        let canvas = self.app.canvas_rect.filter(|_| self.app.backstage.is_none());
         let screen = Rect::from_min_size(Pos2::ZERO, self.size);
         let all = self.ctx.viewport(|v| {
             let mut out = Vec::new();
             for (layer, ws) in v.prev_pass.widgets.layers() {
                 for w in ws {
-                    // sehr große Flächen sind Hintergründe (Fenster, Ziehbereich der Titelleiste), keine Schaltflächen
-                    let huge = w.rect.width() > 400.0 || w.rect.height() > 200.0;
-                    if !w.enabled || !w.visible || huge || !w.sense.senses_click() || w.rect.width() < 4.0 || w.rect.height() < 4.0 {
+                    // sehr große Flächen sind Hintergründe (Fenster, Ziehbereich der Titelleiste), keine
+                    // Schaltflächen; eine Zeile einer Liste ist breit, aber niedrig
+                    let huge = w.rect.height() > 200.0 || w.rect.width() > if w.rect.height() < 70.0 { 1200.0 } else { 400.0 };
+                    // was der Rand einer Liste abschneidet, hat dort keine Fläche mehr
+                    let seen = w.interact_rect.width() >= 4.0 && w.interact_rect.height() >= 4.0;
+                    if !w.enabled || !w.visible || huge || !seen || !w.sense.senses_click() {
                         continue;
                     }
                     // die Zeichenfläche selbst und ihre Punkte gehören nicht zum Menüband
@@ -141,19 +165,75 @@ impl Probe {
                     if !screen.contains(w.interact_rect.center()) {
                         continue;
                     }
-                    out.push(Target { rect: w.interact_rect, layer: *layer });
+                    out.push(Target { rect: w.interact_rect, layer: *layer, grey: false });
                 }
             }
             out
         });
-        // Flächen, die andere Schaltflächen enthalten, sind Rahmen (Menühintergrund), keine Schaltflächen
-        all.iter().filter(|t| !all.iter().any(|o| o.layer == t.layer && o.rect != t.rect && t.rect.contains_rect(o.rect))).cloned().collect()
+        buttons_only(&all)
+    }
+
+    /// Alles Ausgegraute, das gerade zu sehen ist.
+    pub(super) fn grey(&self) -> Vec<Target> {
+        let screen = Rect::from_min_size(Pos2::ZERO, self.size);
+        let mut all: Vec<Target> = syslook::grey(&self.ctx).into_iter().map(|(rect, layer)| Target { rect, layer, grey: true }).collect();
+        self.ctx.viewport(|v| {
+            for (layer, ws) in v.prev_pass.widgets.layers() {
+                let off = ws.iter().filter(|w| !w.enabled && w.visible && (w.sense.senses_click() || w.sense.senses_drag()));
+                all.extend(off.map(|w| Target { rect: w.interact_rect, layer: *layer, grey: true }));
+            }
+        });
+        all.retain(|t| {
+            t.rect.width() >= 4.0 && t.rect.height() >= 4.0 && screen.contains(t.rect.center()) && self.on_top(t)
+        });
+        buttons_only(&all)
+    }
+
+    /// Liegt an dieser Stelle kein Fenster und kein Menü darüber?
+    pub(super) fn on_top(&self, t: &Target) -> bool {
+        match self.ctx.layer_id_at(t.rect.center()) {
+            Some(top) => top == t.layer,
+            None => t.layer.order == egui::Order::Background,
+        }
+    }
+
+    /// Was sich anklicken lässt, samt Ausgegrautem.
+    pub(super) fn all_targets(&self) -> Vec<Target> {
+        let mut v = self.targets();
+        v.extend(self.grey());
+        v
+    }
+
+    /// Hat der letzte Klick gesagt, warum es nicht geht?
+    pub(super) fn said_why(&self) -> bool {
+        self.app.notice.as_ref().is_some_and(|n| !n.why.starts_with(notice::NO_REASON))
     }
 
     pub(super) fn click(&mut self, at: Pos2) {
         self.frame(vec![egui::Event::PointerMoved(at)]);
         self.frame(vec![egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed: true, modifiers: Default::default() }]);
         self.frame(vec![egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed: false, modifiers: Default::default() }]);
+    }
+
+    /// Klickt auf die Beschriftung `text`.
+    pub(super) fn press(&mut self, text: &str) {
+        let (_, texts) = self.frames(vec![], 2);
+        let at = texts.iter().rev().find(|(_, t)| t == text).unwrap_or_else(|| panic!("„{text}“ fehlt")).0.center();
+        assert!(Rect::from_min_size(Pos2::ZERO, self.size).contains(at), "„{text}“ liegt außerhalb des Fensters: {at:?}");
+        self.click(at);
+        self.frames(vec![], 3);
+    }
+
+    /// Steht `text` gerade irgendwo?
+    pub(super) fn shows(&mut self, text: &str) -> bool {
+        self.frames(vec![egui::Event::PointerGone], 3).1.iter().any(|(_, t)| t == text)
+    }
+
+    /// Flächen, die ein Klick auf `at` träfe.
+    pub(super) fn hit(&mut self, at: Pos2) -> Vec<Rect> {
+        self.frames(vec![egui::Event::PointerMoved(at)], 2);
+        let ids = self.ctx.interaction_snapshot(|s| s.hovered.clone());
+        self.ctx.viewport(|v| ids.iter().filter_map(|&i| v.prev_pass.widgets.get(i)).filter(|w| w.sense.senses_click()).map(|w| w.interact_rect).collect())
     }
 
     /// Name einer Schaltfläche: Text darin, sonst ihr Hinweis beim Darüberfahren.
@@ -164,7 +244,14 @@ impl Probe {
         }
         let (_, before) = self.frames(vec![egui::Event::PointerGone], 2);
         let (_, hover) = self.frames(vec![egui::Event::PointerMoved(t.rect.center())], 3);
-        let new: Vec<String> = hover.into_iter().map(|(_, s)| s).filter(|s| !before.iter().any(|(_, b)| b == s)).collect();
+        // auch ein Hinweis, der schon anderswo im Bild steht, zählt
+        let count = |v: &[(Rect, String)], s: &str| v.iter().filter(|(_, t)| t == s).count();
+        let mut new: Vec<String> = Vec::new();
+        for (_, s) in &hover {
+            if count(&hover, s) > count(&before, s) && !new.contains(s) {
+                new.push(s.clone());
+            }
+        }
         self.frames(vec![egui::Event::PointerGone], 2);
         if new.is_empty() {
             format!("(ohne Text bei {:.0},{:.0})", t.rect.center().x, t.rect.center().y)
@@ -172,6 +259,40 @@ impl Probe {
             new.join(" | ").replace('\n', " ")
         }
     }
+}
+
+/// Führt `work` für jeden Auftrag aus, mehrere gleichzeitig; sammelt, was dabei auffällt.
+pub(super) fn each<T: Sync>(jobs: &[T], work: impl Fn(&T) -> Vec<String> + Sync) -> Vec<String> {
+    let (next, out) = (AtomicUsize::new(0), Mutex::new(Vec::new()));
+    std::thread::scope(|s| {
+        for _ in 0..std::thread::available_parallelism().map_or(2, |n| n.get()).min(4) {
+            s.spawn(|| {
+                while let Some(job) = jobs.get(next.fetch_add(1, Ordering::Relaxed)) {
+                    let found = work(job);
+                    out.lock().unwrap().extend(found);
+                }
+            });
+        }
+    });
+    let mut v = out.into_inner().unwrap();
+    v.sort();
+    v
+}
+
+/// Das oberste Ziel an dieser Stelle.
+pub(super) fn topmost(all: &[Target], at: Pos2) -> Option<Target> {
+    all.iter().filter(|t| t.rect.contains(at)).max_by(|a, b| (a.layer.order as u8).cmp(&(b.layer.order as u8)).then(b.rect.area().total_cmp(&a.rect.area()))).cloned()
+}
+
+/// Flächen, die andere Schaltflächen enthalten, sind Rahmen (Menühintergrund), keine Schaltflächen.
+fn buttons_only(all: &[Target]) -> Vec<Target> {
+    let mut out: Vec<Target> = Vec::new();
+    for t in all.iter().filter(|t| !all.iter().any(|o| o.layer == t.layer && o.rect != t.rect && t.rect.contains_rect(o.rect))) {
+        if !out.iter().any(|o| o.layer == t.layer && o.rect == t.rect) {
+            out.push(t.clone());
+        }
+    }
+    out
 }
 
 fn fingerprint(s: &egui::Shape, h: &mut impl Hasher, texts: &mut Vec<(Rect, String)>) {
@@ -241,9 +362,8 @@ fn try_click(tab: usize, path: &[Pos2]) -> (Option<bool>, String, Vec<Target>) {
     for (depth, &at) in path.iter().enumerate() {
         let base = p.still();
         let (_, texts) = p.frames(vec![], 1);
-        let ts = p.targets();
-        let t = ts.iter().filter(|t| t.rect.contains(at)).min_by(|a, b| (b.layer.order as u8).cmp(&(a.layer.order as u8))).cloned();
-        let Some(t) = t else {
+        let ts = p.all_targets();
+        let Some(t) = topmost(&ts, at) else {
             // Ziel steht beim erneuten Aufbau woanders (Rollliste, zeitabhängige Hinweise): überspringen
             return (Some(true), format!("{name} › (übersprungen bei {:.0},{:.0})", at.x, at.y), vec![]);
         };
@@ -252,8 +372,12 @@ fn try_click(tab: usize, path: &[Pos2]) -> (Option<bool>, String, Vec<Target>) {
             name.push_str(" › ");
         }
         name.push_str(&n);
+        // ein Klick in ein Textfeld, in dem der Cursor schon steht, ändert nichts
+        let focus = p.ctx.memory(|m| m.focused()).and_then(|id| p.ctx.viewport(|v| v.prev_pass.widgets.get(id).map(|w| w.interact_rect)));
+        let typing = focus == Some(t.rect) && p.ctx.text_edit_focused();
         let undo = p.app.s.undo.len();
         let status = p.app.status.clone();
+        p.app.notice = None;
         let layers: std::collections::HashSet<egui::LayerId> = ts.iter().map(|t| t.layer).collect();
         p.outside.clear();
         native::take_requests();
@@ -268,23 +392,31 @@ fn try_click(tab: usize, path: &[Pos2]) -> (Option<bool>, String, Vec<Target>) {
         if r.is_err() {
             return (None, format!("{name} [ABSTURZ]"), vec![]);
         }
+        if t.grey {
+            // Ausgegrautes ändert nichts, sondern sagt, warum es nicht geht
+            let ok = p.said_why() && p.app.s.map == before.map;
+            return (Some(ok), format!("{name}{}", if ok { "" } else { GREY }), vec![]);
+        }
         if let Err(e) = check_macro(before, &mut p.app) {
             return (None, format!("{name} [MAKRO {e}]"), vec![]);
         }
         // ein angefordertes Dateifenster bzw. eine Rückfrage zählt als Wirkung
         let asked = !native::take_requests().is_empty();
-        let changed = asked || p.app.s.undo.len() != undo || p.app.status != status || !p.outside.is_empty() || p.still() != base;
+        let changed = typing || asked || p.app.s.undo.len() != undo || p.app.status != status || !p.outside.is_empty() || p.still() != base;
         if depth + 1 == path.len() {
             // gleich viele Bilder wie vor dem nächsten Klick, damit Rolllisten gleich stehen
             p.still();
             p.frames(vec![], 1);
             // nur Ziele in Ebenen, die der Klick neu geöffnet hat (Menüs, Listen)
-            let popups: Vec<Target> = p.targets().into_iter().filter(|t| !layers.contains(&t.layer)).collect();
+            let popups: Vec<Target> = p.all_targets().into_iter().filter(|t| !layers.contains(&t.layer)).collect();
             return (Some(changed), name, popups);
         }
     }
     (None, name, vec![])
 }
+
+/// Zusatz für Ausgegrautes, das bei einem Klick keinen Grund nennt.
+const GREY: &str = " [grau ohne Grund]";
 
 /// Klicks, die in der Beispiel-Map zu Recht nichts ändern (schon gewählt, nichts zu tun) oder
 /// im Test nur ein Dateifenster des Systems öffnen würden.
@@ -294,8 +426,6 @@ const EXPECTED_NO_EFFECT: &[&str] = &[
     "Start: Wiederholen",
     // ist schon so
     "Start: Seite 1",
-    // das Suchfeld hat beim Öffnen der Liste schon den Cursor
-    "Schrift suchen …",
     "Start: Mindmap",
     // Art in der Seitenleiste: der Punkt ist schon eine Aufgabe
     "Start: Aufgabe",
@@ -319,7 +449,8 @@ const EXPECTED_NO_EFFECT: &[&str] = &[
     "Format: Papier hell",
     "Format: Normal",
     "Ansicht: Ebene 3",
-    "Einfügen: Kopfzeile › Keine Kopfzeile",
+    "Keine Kopfzeile",
+    "Keine Fußzeile",
     // in den Tabellenfenstern schon gewählt; die Karte ist die Vorlage, die gerade gilt
     "Tabellenentwurf: ––– ––– ––– ––– ––– ––– ––– ––– ––– ––– ––– ––– ––– ––– ––– ––– ––– ––– ––– ––– ––– ––– ––– ––– –––",
     "Tabellenlayout: Eigenschaften › Tabelle",
@@ -342,7 +473,6 @@ const EXPECTED_NO_EFFECT: &[&str] = &[
     "Zeilen ↔ Spalten",
     "Format: Wasserzeichen › Kein Wasserzeichen",
     "Punktformat: Größe › 1",
-    "Papierformat: Kopfzeile › Keine Kopfzeile",
     // Dialog „Raster“ steht schon auf den Standardwerten
     "Papierformat: Raster einstellen › Punkte",
     "Papierformat: Raster einstellen › Passend zum Papier",
@@ -362,6 +492,13 @@ const EXPECTED_NO_EFFECT: &[&str] = &[
     "Einfügen: Clipart › Objekte Zeichen",
     "Format: Hintergrund › Keiner",
     "Format: Hintergrund › Keines",
+    "Format: Hintergrund › Fläche Arbeitsfläche Wie das Design",
+    // Schriftkopf: Vorlage, Lage und Feld sind schon gewählt
+    "Alle Vorlagen 21",
+    "ISO 7200 ✓",
+    "ISO 7200 ★ ✓",
+    "Schriftkopf: Unten rechts",
+    "Schriftkopf: Rechtlicher Eigentümer",
 ];
 
 /// Regler für Helligkeit, Kontrast und Sättigung stehen schon auf 0: der Klick trifft genau die Mitte.
@@ -469,7 +606,7 @@ fn every_button_does_something() {
         p.frames(vec![], 1);
         p.targets().iter().map(key).collect()
     };
-    for tab in (0..ribbon::TABS.len()).chain([ribbon::PT_TAB, ribbon::IM_TAB, ribbon::PP_TAB, ribbon::TD_TAB, ribbon::TL_TAB, ribbon::LN_TAB]) {
+    for tab in all_tabs() {
         if only.is_some_and(|o| o != tab) {
             continue;
         }
@@ -485,7 +622,7 @@ fn every_button_does_something() {
             let mut p = Probe::new(tab);
             p.still();
             p.frames(vec![], 1);
-            p.targets()
+            p.all_targets()
         };
         // Titelleiste, Registerreiter und Statusleiste nur einmal (beim Register Start)
         if tab != 0 {

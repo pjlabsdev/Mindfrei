@@ -209,6 +209,8 @@ mod depth_tests;
 
 #[cfg(test)]
 mod many_tests;
+#[cfg(test)]
+mod order_tests;
 
 #[cfg(test)]
 mod validation_tests;

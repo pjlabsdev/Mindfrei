@@ -71,6 +71,66 @@ fn flatten(at: &str, v: &serde_json::Value, out: &mut BTreeMap<String, String>) 
     }
 }
 
+/// Einstellungen, die der Benutzer geändert hat.
+pub(super) fn own_settings(app: &Mindfrei) -> String {
+    let flat = |s: Settings| {
+        let mut m = BTreeMap::new();
+        flatten("", &serde_json::to_value(s).unwrap_or_default(), &mut m);
+        m.remove("author");
+        m
+    };
+    let usual = flat(Settings::default());
+    flat(app.current_settings()).into_iter().filter(|(k, v)| usual.get(k) != Some(v)).map(|(k, v)| format!("{k}={v}")).collect::<Vec<_>>().join("; ")
+}
+
+/// Was man wissen muss, um eine Handlung nachzustellen, ohne Texte aus der Map.
+pub(super) fn describe(app: &Mindfrei, ctx: &egui::Context) -> String {
+    let m = &app.s.map;
+    let mut out = vec![
+        format!("{}: {}", tr("Ansicht"), tr(view_name(app.view))),
+        format!("{}: {}", tr("Register"), tr(ribbon::tab_label(app.ribbon_tab))),
+        trf("{} Punkte", &[&m.nodes.iter().filter(|n| n.alive).count()]),
+        trf("{} Beziehungen", &[&m.arrows.len()]),
+        trf("Seite {} von {}", &[&(m.page_index + 1), &m.page_count()]),
+        format!("{}: {}", tr("Anordnung"), m.style.layout.id()),
+    ];
+    let chosen = match (app.sel_arrow, app.deselected == Some(app.s.sel), m.nodes.get(app.s.sel)) {
+        (Some(i), ..) => trf("Beziehung {}", &[&i]),
+        (None, false, Some(n)) => {
+            let mut t = trf("Punkt {} (Ebene {}, {} Unterpunkte)", &[&app.s.sel, &m.depth(app.s.sel), &n.children.len()]);
+            if !app.multi.is_empty() {
+                t.push_str(&format!(" + {}", app.multi.len()));
+            }
+            t
+        }
+        _ => tr("nichts").into(),
+    };
+    out.push(format!("{}: {chosen}", tr("Auswahl")));
+    if m.style.page.is_some() {
+        out.push(tr("mit Papierformat").into());
+    }
+    out.push(format!("{} {:.0} %", tr("Zoom"), app.zoom * 100.0));
+    let (size, full, max) = ctx.input(|i| (i.content_rect().size(), i.viewport().fullscreen, i.viewport().maximized));
+    let shape = if full == Some(true) {
+        "Vollbild"
+    } else if max == Some(true) {
+        "maximiert"
+    } else {
+        "Fenster"
+    };
+    out.push(format!("{} {:.0}×{:.0} (×{:.2})", tr(shape), size.x, size.y, ctx.pixels_per_point()));
+    out.push(tr(if ctx.global_style().visuals.dark_mode { "dunkel" } else { "hell" }).into());
+    for (on, name) in [(app.zen, "Zen-Modus"), (app.present.is_some(), "Präsentation"), (app.view_root.is_some(), "Fokus auf Teilbaum"), (app.show_panel, "Seitenleiste")] {
+        if on {
+            out.push(tr(name).into());
+        }
+    }
+    if let Some(p) = app.backstage {
+        out.push(format!("{} › {}", tr("Datei"), tr(p.label())));
+    }
+    out.join(" · ")
+}
+
 impl State {
     pub(super) fn of(app: &Mindfrei, ctx: &egui::Context) -> State {
         let content = app.beh.dev.content;

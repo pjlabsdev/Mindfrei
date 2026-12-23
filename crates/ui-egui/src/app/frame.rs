@@ -63,6 +63,16 @@ impl Mindfrei {
     /// Ein ganzes Bild der App (ohne eframe, damit es auch in Tests läuft).
     pub(crate) fn frame_ui(&mut self, root: &mut egui::Ui) {
         let ctx = root.ctx().clone();
+        let area = self.frame_body(root);
+        #[cfg(not(target_arch = "wasm32"))]
+        self.take_outside(&ctx);
+        // zuletzt: Der Hinweis liegt über allem und kennt jeden Klick dieses Bildes
+        self.notice_ui(&ctx, area);
+    }
+
+    /// Alles außer dem Hinweis. Ergebnis: die Fläche, an deren oberem Rand er erscheint.
+    fn frame_body(&mut self, root: &mut egui::Ui) -> Rect {
+        let ctx = root.ctx().clone();
         let ctx = &ctx;
         self.apply_behaviour();
         self.sync_fonts(ctx);
@@ -127,7 +137,7 @@ impl Mindfrei {
             }
         }
         if ctx.input_mut(|i| i.consume_key(Modifiers::ALT, Key::Q)) {
-            self.palette = Some(String::new());
+            self.run("help.palette");
             self.keytips.clear();
             // das „q“, das manche Systeme zusätzlich als Text senden, nicht in die Map tippen
             ctx.input_mut(|i| i.events.retain(|e| !matches!(e, egui::Event::Text(_))));
@@ -154,7 +164,7 @@ impl Mindfrei {
         let bg = self.view_theme().background;
         if self.present.is_some() {
             egui::CentralPanel::default().frame(egui::Frame::new().fill(bg)).show(root, |ui| self.presentation(ui));
-            return;
+            return ctx.content_rect();
         }
         self.handle_drops(ctx);
         self.backup_tick(ctx);
@@ -175,10 +185,16 @@ impl Mindfrei {
             if ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape)) && self.edit.is_none() {
                 self.run("view.zen");
             }
-            return;
+            return ctx.content_rect();
         }
+        let before = self.s.revision();
         chrome::title_bar(self, root);
+        // wer die Map aus der Symbolleiste ändert, bekommt sie auch zu sehen
+        if self.s.revision() != before {
+            self.backstage = None;
+        }
         if self.backstage.is_some() {
+            let area = root.available_rect_before_wrap();
             // Kennwort-Fenster zuerst: es nimmt Esc, bevor die Backstage-Ansicht schließt
             self.password_dialog(ctx);
             self.color_window(ctx);
@@ -198,7 +214,7 @@ impl Mindfrei {
             // die Map erscheint nach „Zurück“ weich
             motion::since(ctx, egui::Id::unique("pj_view"), &(self.view, self.document, true), motion::SHORT);
             chrome::window_frame(self, ctx);
-            return;
+            return area;
         }
         // Auswahl und Vorschau gelten nur, solange Exportieren oder Drucken offen ist
         self.export_choice = Default::default();
@@ -249,7 +265,7 @@ impl Mindfrei {
                 });
         }
         self.review_panel(root);
-        egui::CentralPanel::default()
+        let area = egui::CentralPanel::default()
             .frame(egui::Frame::new().fill(bg))
             .show(root, |ui| {
                 self.dev.center = Some(ui.max_rect());
@@ -261,7 +277,9 @@ impl Mindfrei {
                     View::Brainstorm => self.brainstorm_view(ui),
                     View::Kanban => self.kanban_view(ui),
                 }
-            });
+            })
+            .response
+            .rect;
         self.dialogs(ctx);
         dialog::leaving(ctx);
         chrome::window_frame(self, ctx);
@@ -276,6 +294,7 @@ impl Mindfrei {
             // Schreibfehler: nicht in jedem Bild erneut versuchen
             self.autosave_pause_until = now + 30.0;
         }
+        area
     }
 
     pub(super) fn save_settings(&mut self, storage: &mut dyn eframe::Storage) {

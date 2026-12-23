@@ -160,7 +160,7 @@ impl Mindfrei {
         let cur = self.s.map.nodes[branch].color.clone();
         let quick: Vec<String> = self.branch_choices().into_iter().map(to_hex).collect();
         let quick: Vec<&str> = quick.iter().map(String::as_str).collect();
-        self.color_wheel(ui, ColorTarget::Exec("format.branchColor", "color", json!({"id": branch})), cur.as_deref(), &quick, MenuOpts { auto: Some("Automatisch"), none: true });
+        self.color_wheel(ui, ColorTarget::Sel("format.branchColor", "color"), cur.as_deref(), &quick, MenuOpts { auto: Some("Automatisch"), none: true });
     }
 
     /// Wie [`Self::color_wheel`], öffnet aber gleich das Fenster (in Menüs, die sich beim

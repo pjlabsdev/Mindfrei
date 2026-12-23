@@ -122,20 +122,10 @@ impl Mindfrei {
 
     /// Ist der Befehl eingerastet (z. B. Fett am ausgewählten Punkt)?
     pub(super) fn command_on(&self, id: &str) -> bool {
-        let n = &self.s.map.nodes[self.s.sel];
         let st = &self.s.map.style;
         match id {
             "file.autosave" => self.autosave,
-            "node.bold" => n.bold,
-            "node.italic" => n.italic,
-            "node.underline" => n.underline,
-            "node.strike" => n.strike,
-            "node.lock" => n.locked(),
-            "node.boundary" => n.boundary.is_some(),
-            "node.summary" => n.summary.is_some(),
-            "node.callout" => n.callout.is_some(),
-            "node.shadow" => n.prop(crate::model::P_SHADOW) == Some("true"),
-            "align.left" | "align.center" | "align.right" => n.align.as_deref() == id.strip_prefix("align."),
+            _ if self.is_on(id) => true,
             "arrow.start" => self.link_from.is_some(),
             "format.painter" | "format.painterMulti" => self.painter_from.is_some(),
             "style.grid" => st.grid,
@@ -154,24 +144,6 @@ impl Mindfrei {
             "view.brainstorm" => self.view == View::Brainstorm,
             "view.kanban" => self.view == View::Kanban,
             _ => self.option_on(id),
-        }
-    }
-
-    /// Kann der Befehl gerade etwas tun?
-    pub(super) fn command_enabled(&self, id: &str) -> bool {
-        match id {
-            "view.selection" => self.view == View::Map,
-            id if super::zoom::ZOOM.contains(&id) => self.view_zoom().is_some(),
-            "arrow.front" | "arrow.back" => self.picked_arrow().is_some_and(|i| mindfrei_core::look::ArrowLook::of(&self.s.map.arrows[i]).back != (id == "arrow.back")),
-            "arrow.resetBend" => self.picked_arrow().is_some_and(|i| self.s.map.arrows[i].bend.is_some()),
-            _ if id.starts_with("arrow.") && id != "arrow.start" => self.picked_arrow().is_some(),
-            "edit.undo" => !self.s.undo.is_empty(),
-            "edit.redo" => !self.s.redo.is_empty(),
-            "edit.cut" | "edit.duplicate" | "node.delete" | "node.before" | "node.parent" => self.s.sel != self.s.map.root,
-            "file.recent" => self.beh.recent_on,
-            "format.paste" => self.format_clip.is_some(),
-            _ if id.starts_with("menu.") => self.menu_enabled(id),
-            _ => true,
         }
     }
 }

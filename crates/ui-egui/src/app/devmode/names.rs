@@ -88,11 +88,6 @@ fn control_at(ctx: &egui::Context, at: Pos2) -> Option<egui::WidgetRect> {
     })
 }
 
-/// Eine ausgegraute Schaltfläche an der Stelle?
-pub(super) fn is_grey(ctx: &egui::Context, at: Pos2) -> bool {
-    control_at(ctx, at).is_some_and(|w| !w.enabled)
-}
-
 fn texts_in(ctx: &egui::Context, w: &egui::WidgetRect) -> String {
     let mut found = Vec::new();
     ctx.graphics(|g| {
@@ -161,14 +156,7 @@ pub(super) fn name(app: &Mindfrei, ctx: &egui::Context, id: Option<egui::Id>, at
     if id.is_some() {
         return if named.is_empty() { tr("Schaltfläche ohne Namen").into() } else { named };
     }
-    // nichts Klickbares getroffen: vielleicht eine graue Schaltfläche
-    let grey = control_at(ctx, at).filter(|w| !w.enabled).map(|w| private(app, at, map, &texts_in(ctx, &w)));
-    match grey {
-        Some(g) if g.is_empty() => tr("Ausgegraute Schaltfläche").into(),
-        Some(g) => format!("{} „{g}“", tr("Ausgegraute Schaltfläche")),
-        None if map => tr("Arbeitsfläche").into(),
-        None => tr("Leere Stelle").into(),
-    }
+    tr(if map { "Arbeitsfläche" } else { "Leere Stelle" }).into()
 }
 
 /// Wo im Fenster gedrückt wurde.

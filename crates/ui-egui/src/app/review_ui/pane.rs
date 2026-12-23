@@ -71,10 +71,10 @@ impl Mindfrei {
     fn results_list(&mut self, ui: &mut Ui, k: &Tok) {
         let n = self.review.found.len();
         let closed = pane_title(ui, "Ergebnisse", (n > 0).then_some(n), "Suchergebnisse schließen", |ui, k| {
-            if small(ui, k, Icon::Chevron, "", "Nächster Treffer", false, n > 0).clicked() {
+            if small(ui, k, Icon::Chevron, "", "Nächster Treffer", false, self.gate("find.next")).clicked() {
                 self.next_hit();
             }
-            if small(ui, k, Icon::Ribbon, "", "Voriger Treffer", false, n > 0).clicked() {
+            if small(ui, k, Icon::Ribbon, "", "Voriger Treffer", false, self.gate("find.prev")).clicked() {
                 self.prev_hit();
             }
         });
@@ -106,7 +106,7 @@ impl Mindfrei {
                 if let Some(p) = place {
                     job.append(&format!("\n{p}"), 0.0, dim);
                 }
-                if card(ui, k, h.id == self.s.sel && !self.nothing_selected(), job).clicked() {
+                if card(ui, k, h.id == self.s.sel && !self.no_topic(), job).clicked() {
                     pick = Some(h.id);
                 }
             }

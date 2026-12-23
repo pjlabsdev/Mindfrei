@@ -49,7 +49,7 @@ fn key_of(app: &Mindfrei, sel: &crate::export::Selection) -> u64 {
     sel.hash(&mut h);
     // solange die Seite offen ist, ändert sich an der Map nur die Seiteneinrichtung
     let m = &app.s.map;
-    (&m.style.page, m.page_index, app.s.undo.len(), app.theme).hash(&mut h);
+    (&m.style.page, m.page_index, app.s.revision(), app.theme).hash(&mut h);
     app.canvas_dark().hash(&mut h);
     h.finish()
 }
@@ -195,11 +195,11 @@ fn bar(p: &mut Inner, ui: &mut Ui, k: &Tok, room: Vec2, page: Vec2, z: f32, full
     ui.allocate_ui_with_layout(vec2(room.x, 28.0), egui::Layout::left_to_right(egui::Align::Center), |ui| {
         ui.spacing_mut().item_spacing.x = 4.0;
         if n > 1 {
-            if small(ui, k, Icon::Previous, "", "Vorige Seite", false, p.at > 0).clicked() {
+            if small(ui, k, Icon::Previous, "", "Vorige Seite", false, gate(p.at > 0, "Das ist die erste Seite")).clicked() {
                 p.at -= 1;
             }
             ui.label(RichText::new(crate::i18n::trf("{} von {}", &[&(p.at + 1), &n])).size(13.0).color(k.text));
-            if small(ui, k, Icon::Next, "", "Nächste Seite", false, p.at + 1 < n).clicked() {
+            if small(ui, k, Icon::Next, "", "Nächste Seite", false, gate(p.at + 1 < n, "Das ist die letzte Seite")).clicked() {
                 p.at += 1;
             }
         }
@@ -213,11 +213,11 @@ fn bar(p: &mut Inner, ui: &mut Ui, k: &Tok, room: Vec2, page: Vec2, z: f32, full
                 p.zoom = Some(wide);
             }
             let now = z / full;
-            if small(ui, k, Icon::ZoomIn, "", "Vergrößern", false, now < *ZOOM.end()).clicked() {
+            if small(ui, k, Icon::ZoomIn, "", "Vergrößern", false, gate(now < *ZOOM.end(), "Größer geht es nicht")).clicked() {
                 p.zoom_to(now * 1.25, full);
             }
             ui.add_sized([44.0, 20.0], egui::Label::new(RichText::new(format!("{:.0} %", now * 100.0)).size(13.0).color(k.text)));
-            if small(ui, k, Icon::ZoomOut, "", "Verkleinern", false, now > *ZOOM.start()).clicked() {
+            if small(ui, k, Icon::ZoomOut, "", "Verkleinern", false, gate(now > *ZOOM.start(), "Kleiner geht es nicht")).clicked() {
                 p.zoom_to(now / 1.25, full);
             }
         });

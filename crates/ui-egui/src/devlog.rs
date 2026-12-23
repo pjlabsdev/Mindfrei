@@ -62,6 +62,8 @@ pub(crate) enum Kind {
     Error,
     Window,
     System,
+    /// Zustand der App, bevor eine Handlung etwas ändert
+    State,
     Mark,
 }
 
@@ -79,6 +81,7 @@ impl Kind {
             Kind::Error => "Fehler",
             Kind::Window => "Dateifenster",
             Kind::System => "System",
+            Kind::State => "Zustand",
             Kind::Mark => "Markierung",
         }
     }
@@ -185,7 +188,7 @@ pub(crate) fn start(dir: Option<&Path>, level: Level) {
     });
     set_level(level);
     let system = format!("{} {}", std::env::consts::OS, std::env::consts::ARCH);
-    write(Level::Info, Kind::Program, trf("Protokoll beginnt: Mindfrei {}, {}, Sprache {}, Prozess {}", &[&env!("CARGO_PKG_VERSION"), &system, &crate::i18n::current().code, &std::process::id()]));
+    write(Level::Info, Kind::Program, trf("Protokoll beginnt: Mindfrei {}, {}, Sprache {}, Prozess {}", &[&mindfrei_core::build::full(), &system, &crate::i18n::current().code, &std::process::id()]));
 }
 
 pub(crate) fn set_level(level: Level) {

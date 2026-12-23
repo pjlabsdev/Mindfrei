@@ -57,8 +57,9 @@ mod updates;
 mod progress;
 mod accent;
 mod syslook;
-use syslook::Tips as _;
+use syslook::{gate, Gate, Gated as _, Tips as _};
 mod notify;
+mod notice;
 mod menubar;
 use ribbon::MARKERS;
 
@@ -72,6 +73,8 @@ use behaviour::Behaviour;
 mod startup;
 mod commands;
 mod commands_view;
+mod gates;
+mod group;
 mod files;
 mod places;
 #[cfg(test)]
@@ -88,6 +91,8 @@ mod canvas;
 mod confirm;
 #[cfg(not(target_arch = "wasm32"))]
 mod native;
+#[cfg(not(target_arch = "wasm32"))]
+mod outside;
 mod render;
 mod welcome;
 mod fonts_rt;
@@ -358,6 +363,8 @@ pub struct Mindfrei {
     drag_pos: Option<Pos2>,
     show_panel: bool,
     status: String,
+    /// Hinweis, warum etwas gerade nicht geht
+    notice: Option<notice::Notice>,
     recent: Vec<String>,
     /// wann die Dateien in `recent` zuletzt geöffnet wurden (Sekunden seit 1970)
     recent_times: std::collections::BTreeMap<String, i64>,
@@ -508,11 +515,15 @@ mod smoke;
 #[cfg(test)]
 mod buttons;
 #[cfg(test)]
+mod effect_tests;
+#[cfg(test)]
 mod line_tests;
 #[cfg(test)]
 mod shots;
 #[cfg(test)]
 mod surfaces;
+#[cfg(test)]
+mod effects;
 #[cfg(test)]
 mod narrow;
 #[cfg(test)]

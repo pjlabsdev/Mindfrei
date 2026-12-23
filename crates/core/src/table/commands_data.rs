@@ -130,7 +130,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 let id = s.target(p)?;
                 let n = &mut s.map.nodes[id];
                 if n.locked() {
-                    return Err("der Punkt ist gesperrt".into());
+                    return Err(crate::engine::LOCKED.into());
                 }
                 let text = Table::of(n).ok_or("der Punkt hat keine Tabelle")?.to_text(&sep);
                 n.text = if n.text.trim().is_empty() { text } else { format!("{}\n{text}", n.text) };
@@ -153,7 +153,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 let id = s.target(p)?;
                 let n = &mut s.map.nodes[id];
                 if n.locked() {
-                    return Err("der Punkt ist gesperrt".into());
+                    return Err(crate::engine::LOCKED.into());
                 }
                 if n.table.is_some() {
                     return Err("der Punkt hat schon eine Tabelle".into());
@@ -177,7 +177,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 let row = need(p, "row")?;
                 let id = s.target(p)?;
                 if s.map.nodes[id].locked() {
-                    return Err("der Punkt ist gesperrt".into());
+                    return Err(crate::engine::LOCKED.into());
                 }
                 let whole = Table::of(&s.map.nodes[id]).ok_or("der Punkt hat keine Tabelle")?;
                 if row == 0 || row >= whole.rows() {

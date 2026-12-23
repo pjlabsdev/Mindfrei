@@ -124,7 +124,7 @@ impl Mindfrei {
             d = d.button(m, Role::Default);
         }
         let r = d.button("Schließen", Role::Cancel).show(ctx, |ui| {
-            ui.label(crate::i18n::trf("Installiert: Mindfrei {}", &[&crate::update::CURRENT]));
+            ui.label(crate::i18n::trf("Installiert: Mindfrei {}", &[&mindfrei_core::build::full()]));
             ui.add_space(6.0);
             match &state {
                 UpdState::Idle | UpdState::Checking => {
@@ -182,8 +182,10 @@ impl Mindfrei {
             Some(2) => {
                 if let UpdState::Installed(p) = &state {
                     if !self.keep_changes_for_restart() {
-                        self.status = "Bitte zuerst speichern".into();
-                    } else if crate::update::relaunch(p).is_ok() {
+                        self.refuse(Some("Jetzt neu starten"), "Bitte zuerst speichern");
+                    } else if let Err(e) = crate::update::relaunch(p) {
+                        self.failed(&format!("Neustart fehlgeschlagen: {e}"));
+                    } else {
                         self.allow_close = true;
                         ctx.send_viewport_cmd(egui::ViewportCommand::Close);
                     }

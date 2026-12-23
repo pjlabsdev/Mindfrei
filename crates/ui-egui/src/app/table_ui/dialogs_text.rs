@@ -35,6 +35,8 @@ fn separator_choice(ui: &mut Ui, sep: &mut usize, other: &mut String) {
     }
 }
 
+const NO_SEPARATOR: &str = "Zuerst ein Trennzeichen eingeben";
+
 fn separator_id(sep: usize, other: &str) -> String {
     match SEPARATORS.get(sep) {
         Some((id, _)) if !id.is_empty() => id.to_string(),
@@ -50,13 +52,13 @@ impl Mindfrei {
             let head = t.cells[0].get(c).map(|x| x.replace('\n', " ")).filter(|x| header && !x.trim().is_empty());
             head.unwrap_or_else(|| crate::i18n::trf("Spalte {}", &[&(c + 1)]))
         };
-        let r = Dialog::new(tr("Sortieren")).width(470.0).button_if("OK", Role::Default, s.keys[0].0.is_some()).button("Abbrechen", Role::Cancel).show(ctx, |ui| {
+        let r = Dialog::new(tr("Sortieren")).width(470.0).button_if("OK", Role::Default, gate(s.keys[0].0.is_some(), "Zuerst eine Spalte wählen")).button("Abbrechen", Role::Cancel).show(ctx, |ui| {
             for i in 0..3 {
                 if i > 0 && s.keys[i - 1].0.is_none() {
                     s.keys[i].0 = None;
                 }
                 heading(ui, if i == 0 { "Sortieren nach" } else { "Anschließend nach" });
-                ui.add_enabled_ui(i == 0 || s.keys[i - 1].0.is_some(), |ui| {
+                ui.gated(gate(i == 0 || s.keys[i - 1].0.is_some(), "Zuerst darüber eine Spalte wählen"), "Anschließend nach", |ui| {
                     ui.horizontal(|ui| {
                         let (col, kind, desc) = &mut s.keys[i];
                         let shown = col.map_or(tr("(ohne)").to_string(), |c| name(c, s.header));
@@ -86,7 +88,7 @@ impl Mindfrei {
         });
         if r.is("OK") {
             let keys: Vec<Json> = s.keys.iter().filter_map(|(c, k, d)| c.map(|c| json!({"col": c, "type": KINDS[*k].0, "desc": d}))).collect();
-            self.exec("table.sort", json!({"id": id, "keys": keys, "header": s.header}));
+            self.exec_or("table.sortDialog", "table.sort", json!({"id": id, "keys": keys, "header": s.header}), "Die Zeilen stehen schon in dieser Reihenfolge");
             return None;
         }
         (!r.cancel).then_some(TableDlg::Sort(s))
@@ -122,9 +124,9 @@ impl Mindfrei {
         let result = mindfrei_core::table::eval_formula(&t, (a.0, a.1), &text);
         let r = Dialog::new(tr("Formel in Zelle"))
             .width(380.0)
-            .button_if("OK", Role::Default, result.is_ok())
+            .button_if("OK", Role::Default, result.as_ref().map_or_else(|e| Gate::closed(e.clone()), |_| Gate::OPEN))
             .button("Abbrechen", Role::Cancel)
-            .button_if("Formel entfernen", Role::Aside, had)
+            .button_if("Formel entfernen", Role::Aside, gate(had, "Die Zelle hat noch keine Formel"))
             .show(ctx, |ui| {
                 ui.label(crate::i18n::trf("Formel für Zelle {}:", &[&cell_name(a.0, a.1)]));
                 let r = ui.add(egui::TextEdit::singleline(&mut text).desired_width(370.0).font(egui::TextStyle::Monospace));
@@ -170,7 +172,7 @@ impl Mindfrei {
     pub(super) fn text_target_dialog(&mut self, ctx: &egui::Context, mut sep: usize, mut other: String) -> Option<TableDlg> {
         let id = self.table_topic()?;
         let ok = separator(&separator_id(sep, &other)).is_some();
-        let r = Dialog::new(tr("Tabelle in Text umwandeln")).width(280.0).button_if("OK", Role::Default, ok).button("Abbrechen", Role::Cancel).show(ctx, |ui| {
+        let r = Dialog::new(tr("Tabelle in Text umwandeln")).width(280.0).button_if("OK", Role::Default, gate(ok, NO_SEPARATOR)).button("Abbrechen", Role::Cancel).show(ctx, |ui| {
             heading(ui, "Text trennen durch");
             separator_choice(ui, &mut sep, &mut other);
         });
@@ -195,7 +197,7 @@ impl Mindfrei {
         let text = self.s.map.nodes.get(id)?.text.clone();
         let before = (sep, other.clone());
         let ok = separator(&separator_id(sep, &other)).is_some();
-        let r = Dialog::new(tr("Text in Tabelle umwandeln")).width(280.0).button_if("OK", Role::Default, ok).button("Abbrechen", Role::Cancel).show(ctx, |ui| {
+        let r = Dialog::new(tr("Text in Tabelle umwandeln")).width(280.0).button_if("OK", Role::Default, gate(ok, NO_SEPARATOR)).button("Abbrechen", Role::Cancel).show(ctx, |ui| {
             heading(ui, "Tabellengröße");
             number(ui, "Spaltenanzahl:", &mut cols, MAX_COLS);
             heading(ui, "Text trennen bei");

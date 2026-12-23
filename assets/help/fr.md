@@ -66,6 +66,12 @@ Le ruban regroupe toutes les commandes en onglets. Chaque onglet comporte des gr
 
 Un double-clic sur un onglet ou `⌘F1` masque et affiche le ruban. Quand la souris s’arrête sur un bouton, une info-bulle explique son rôle et indique son raccourci.
 
+## Quand une fonction n’est pas disponible
+
+Les boutons gris ne sont pas disponibles pour l’instant. Leur info-bulle en donne la raison et un clic sur l’un d’eux affiche un message en haut du canevas, par exemple « Rien n’est sélectionné. Cliquez d’abord sur un sujet. » Mindfrei prévient aussi quand un sujet est verrouillé, quand une commande ne change rien ou quand elle n’a fonctionné que pour une partie des sujets sélectionnés. Cela vaut également pour les raccourcis clavier et les menus contextuels.
+
+Le message disparaît tout seul ; la croix le ferme aussitôt, la roue dentée ouvre les paramètres. Sous **Général › Messages**, vous désactivez les messages ou choisissez combien de temps ils restent affichés. La barre d’état indique la raison dans tous les cas.
+
 ## KeyTips : tout au clavier
 
 Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus des onglets. Une lettre ouvre son onglet, puis chaque bouton affiche sa propre lettre. `Esc` revient d’un niveau.
@@ -610,7 +616,7 @@ Sous l’aperçu, vous agrandissez et réduisez la feuille, l’affichez en larg
 
 **Fichier › Paramètres** (ou **Aide › Paramètres**) est divisé en rubriques. Les changements s’appliquent immédiatement.
 
-- **Général :** votre nom pour les commentaires ; apparence claire, sombre ou comme le système ; canevas ; couleur d’accentuation ; ce qui s’affiche au démarrage (le dernier fichier ouvert, la page de démarrage ou une carte vide) ; petite barre de mise en forme, animations et info-bulles, séparément pour les boutons avec libellé et pour les icônes, avec le délai en secondes.
+- **Général :** votre nom pour les commentaires ; apparence claire, sombre ou comme le système ; canevas ; couleur d’accentuation ; ce qui s’affiche au démarrage (le dernier fichier ouvert, la page de démarrage ou une carte vide) ; petite barre de mise en forme, animations et info-bulles, séparément pour les boutons avec libellé et pour les icônes, avec le délai en secondes. Sous **Messages**, choisissez si Mindfrei affiche la raison lorsqu’une fonction n’est pas disponible et combien de temps le message reste affiché.
 - **Affichage :** zoom à l’ouverture (ajuster à la fenêtre ou 100 %), panneau latéral et vue d’ensemble. Sous **Cartes mentales récentes**, activez ou désactivez la liste, fixez sa longueur (1 à 50) et videz-la.
 - **Modifier :** l’effet du glisser et du double-clic sur une zone vide, ce que déplace un sujet ou le sujet central quand on le fait glisser, ce que comprend la copie et comment les sujets, le texte d’autres programmes et les images sont collés. Ainsi que la réduction des grandes images à l’insertion (1600 pixels par défaut), l’ouverture du lien d’un clic sur le signe de lien et les étapes d’annulation (10 à 1000).
 - **Orthographe :** vérification pendant la saisie et dictionnaire.
@@ -622,7 +628,7 @@ Sous l’aperçu, vous agrandissez et réduisez la feuille, l’affichez en larg
 - **Raccourcis clavier :** vos propres raccourcis pour chaque commande, puis tous les raccourcis par thème.
 - **Mises à jour :** rechercher les mises à jour une fois par jour au démarrage, rechercher maintenant, version installée.
 - **Avancé :** le réglage à copier pour les assistants IA compatibles MCP. **Exporter les paramètres** enregistre tous les paramètres avec vos raccourcis, thèmes, couleurs, mots et modèles de feuille normalisée dans un fichier ; **Importer les paramètres** les applique, y compris sur un autre ordinateur.
-- **Développeur :** Le **mode développeur** écrit dans un fichier journal quel bouton et quel raccourci a été utilisé et quand, ce qui a été déclenché, ce qui ne l’a pas été et pourquoi, ainsi que tous les messages d’erreur. **Afficher le journal** ouvre le journal en cours avec filtre et recherche ; vous pouvez aussi y placer un repère pour retrouver un endroit. Tout ce qu’un clic déclenche porte le même numéro (par exemple #12). Les textes des cartes n’y figurent que si vous l’activez, et le journal reste sur votre ordinateur.
+- **Développeur :** Le **mode développeur** écrit dans un fichier journal quel bouton et quel raccourci a été utilisé et quand, ce qui a été déclenché, ce qui ne l’a pas été et pourquoi, ainsi que tous les messages d’erreur. **Afficher le journal** ouvre le journal en cours avec filtre et recherche ; vous pouvez aussi y placer un repère pour retrouver un endroit. Tout ce qu’un clic déclenche porte le même numéro (par exemple #12). Les textes des cartes n’y figurent que si vous l’activez, et le journal reste sur votre ordinateur. Avant une action, le journal note aussi l’état (affichage, taille de la carte, sélection, fenêtre) et, au début, la version et le numéro de build. Les assistants IA lisent le journal par MCP avec `read_log`.
 
 **Tous les paramètres par défaut** rétablit tout.
 
@@ -677,6 +683,7 @@ L’assistant travaille sur le fichier enregistré, pas dans la fenêtre ouverte
 
 ## Questions fréquentes
 
+- **Un bouton est gris ou ne fait rien.** Cliquez dessus : un message en donne la raison. S’il n’en apparaît aucun, activez les messages sous **Fichier › Paramètres › Général**.
 - **Un sujet ne peut être ni modifié ni déplacé.** Il est probablement verrouillé : cliquez de nouveau sur **Accueil › Verrouiller**.
 - **Glisser déplace le sujet au lieu de le rattacher.** « Position libre » est activée. Maintenez `Alt` en relâchant ou désactivez **Disposition › Position libre**.
 - **La carte a disparu.** `⌘0` la réajuste à la fenêtre. Si **Focus** est activé, un nouveau clic dessus réaffiche tout.

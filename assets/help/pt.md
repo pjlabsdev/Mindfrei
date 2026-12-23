@@ -66,6 +66,12 @@ A faixa de opções reúne todos os comandos em guias. Cada guia tem grupos, por
 
 Um clique duplo em uma guia ou `⌘F1` oculta e mostra a faixa de opções. Quando o mouse para sobre um botão, uma dica explica o que ele faz e mostra o atalho.
 
+## Quando uma função não está disponível
+
+Botões cinza não estão disponíveis no momento. A dica deles informa o motivo e, ao clicar em um, aparece um aviso no alto da área de trabalho, por exemplo “Nada está selecionado. Clique primeiro em um tópico.” O Mindfrei também avisa quando um tópico está bloqueado, quando um comando não muda nada ou quando só funcionou em parte dos tópicos selecionados. Isso vale também para atalhos de teclado e menus de contexto.
+
+O aviso some sozinho; a cruz o fecha na hora e a engrenagem abre as configurações. Em **Geral › Avisos** você desativa os avisos ou escolhe quanto tempo eles ficam na tela. A barra de status mostra o motivo em qualquer caso.
+
 ## KeyTips: tudo pelo teclado
 
 Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra abre a guia e, em seguida, cada botão mostra sua própria letra. `Esc` volta um nível.
@@ -610,7 +616,7 @@ Abaixo da pré-visualização você amplia e reduz a folha, mostra a largura da 
 
 **Arquivo › Configurações** (ou **Ajuda › Configurações**) é dividido em seções. As alterações valem na hora.
 
-- **Geral:** seu nome para comentários; aparência clara, escura ou do sistema; área de trabalho; cor de destaque; o que aparece ao iniciar (o último arquivo aberto, a página inicial ou um mapa vazio); pequena barra de formatação, animações e dicas de tela, separadamente para botões com texto e para ícones, além do tempo de espera em segundos.
+- **Geral:** seu nome para comentários; aparência clara, escura ou do sistema; área de trabalho; cor de destaque; o que aparece ao iniciar (o último arquivo aberto, a página inicial ou um mapa vazio); pequena barra de formatação, animações e dicas de tela, separadamente para botões com texto e para ícones, além do tempo de espera em segundos. Em **Avisos** você escolhe se o Mindfrei mostra o motivo quando uma função não está disponível e por quanto tempo o aviso fica na tela.
 - **Exibição:** zoom ao abrir (ajustar à janela ou 100 %), painel lateral e mapa geral. Em **Mapas mentais recentes** você ativa ou desativa a lista, define o tamanho (1 a 50) e a limpa.
 - **Editar:** o que arrastar e clicar duas vezes em uma área vazia fazem, o que arrastar um tópico e o tópico central move, o que copiar inclui e como tópicos, texto de outros programas e imagens são colados. Além disso, se imagens grandes são reduzidas ao inserir (1600 pixels por padrão), se clicar no sinal de link abre o link e as etapas para desfazer (10 a 1000).
 - **Ortografia:** verificação ao digitar e dicionário.
@@ -622,7 +628,7 @@ Abaixo da pré-visualização você amplia e reduz a folha, mostra a largura da 
 - **Atalhos de teclado:** atalhos próprios para qualquer comando e, abaixo, todos os atalhos por tema.
 - **Atualizações:** procurar atualizações uma vez por dia ao iniciar, procurar agora, versão instalada.
 - **Avançado:** a configuração para copiar em assistentes de IA compatíveis com MCP. **Exportar configurações** salva todas as configurações com seus atalhos, temas, cores, palavras e modelos de folha normalizada em um arquivo; **Importar configurações** as aplica, também em outro computador.
-- **Desenvolvedor:** O **modo de desenvolvedor** grava em um arquivo de log qual botão e qual atalho foi pressionado e quando, o que foi acionado, o que não foi e por quê, além de todas as mensagens de erro. **Mostrar registro** abre o registro em andamento com filtro e pesquisa; ali também é possível definir um marcador para reencontrar um ponto. Tudo o que um clique aciona tem o mesmo número (por exemplo, #12). Os textos dos mapas só aparecem se você ativar essa opção, e o registro fica no seu computador.
+- **Desenvolvedor:** O **modo de desenvolvedor** grava em um arquivo de log qual botão e qual atalho foi pressionado e quando, o que foi acionado, o que não foi e por quê, além de todas as mensagens de erro. **Mostrar registro** abre o registro em andamento com filtro e pesquisa; ali também é possível definir um marcador para reencontrar um ponto. Tudo o que um clique aciona tem o mesmo número (por exemplo, #12). Os textos dos mapas só aparecem se você ativar essa opção, e o registro fica no seu computador. Antes de uma ação, o registro também anota o estado (exibição, tamanho do mapa, seleção, janela) e, no início, a versão e o número do build. Assistentes de IA leem o registro via MCP com `read_log`.
 
 **Todas as configurações para o padrão** restaura tudo.
 
@@ -677,6 +683,7 @@ O assistente trabalha no arquivo salvo, não na janela aberta. Se ele ou outro p
 
 ## Perguntas frequentes
 
+- **Um botão está cinza ou não faz nada.** Clique nele: um aviso informa o motivo. Se não aparecer nenhum, ative os avisos em **Arquivo › Configurações › Geral**.
 - **Um tópico não pode ser editado nem movido.** Provavelmente está bloqueado: clique de novo em **Página Inicial › Bloquear**.
 - **Arrastar move o tópico em vez de pendurá-lo em outro lugar.** “Posição livre” está ligada. Segure `Alt` ao soltar ou desligue **Layout › Posição livre**.
 - **O mapa sumiu.** `⌘0` o ajusta de novo à janela. Se o **Foco** estiver ligado, outro clique nele mostra tudo novamente.

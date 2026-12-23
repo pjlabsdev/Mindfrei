@@ -86,24 +86,6 @@ fn places_in(home: &Path, xdg: &str) -> Vec<Place> {
     out
 }
 
-/// Zeigt die Datei im Dateimanager des Systems.
-#[cfg(not(target_arch = "wasm32"))]
-pub(super) fn reveal(path: &Path) {
-    if cfg!(test) {
-        return;
-    }
-    #[cfg(target_os = "macos")]
-    crate::devlog::check("Dateispeicherort öffnen", std::process::Command::new("open").arg("-R").arg(path).spawn());
-    #[cfg(target_os = "windows")]
-    {
-        use std::os::windows::process::CommandExt as _;
-        // der Explorer liest den Pfad nur, wenn allein er in Anführungszeichen steht
-        crate::devlog::check("Dateispeicherort öffnen", std::process::Command::new("explorer").raw_arg(format!("/select,\"{}\"", path.display())).spawn());
-    }
-    #[cfg(all(unix, not(target_os = "macos")))]
-    open_with_system(path.parent().unwrap_or(path));
-}
-
 impl Mindfrei {
     /// Vorgeschlagener Dateiname ohne Endung: wie die Datei heißt, sonst das zentrale Thema.
     pub(super) fn doc_name(&self) -> String {
@@ -119,9 +101,9 @@ impl Mindfrei {
 
     #[cfg(not(target_arch = "wasm32"))]
     pub(super) fn reveal_file(&mut self) {
-        match &self.s.path {
-            Some(p) => reveal(p),
-            None => self.status = "Die Mindmap ist noch nicht gespeichert".into(),
+        match self.s.path.clone() {
+            Some(p) => self.show_in_folder(&p),
+            None => self.refuse(gates::name_of("file.reveal"), gates::NOT_SAVED),
         }
     }
 
@@ -132,7 +114,7 @@ impl Mindfrei {
                 self.pending_copy = Some(p.display().to_string());
                 self.status = "Pfad kopiert".into();
             }
-            None => self.status = "Die Mindmap ist noch nicht gespeichert".into(),
+            None => self.refuse(gates::name_of("file.copyPath"), gates::NOT_SAVED),
         }
     }
 }

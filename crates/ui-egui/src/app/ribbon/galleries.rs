@@ -64,7 +64,7 @@ pub(super) fn design_gallery(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     crate::app::syslook::field_row(ui, |ui| {
         crate::app::syslook::menu_fields(ui, |ui| ui.add(egui::TextEdit::singleline(&mut app.design_name).hint_text(crate::i18n::tr("Name")).desired_width(150.0)));
         let name = app.design_name.trim().to_string();
-        if ui.add_enabled(!name.is_empty(), egui::Button::new(crate::i18n::tr("Aktuelles Design speichern"))).clicked() {
+        if ui.button_if(gate(!name.is_empty(), "Zuerst einen Namen eingeben"), "Aktuelles Design speichern").clicked() {
             let st = app.s.map.style.encode();
             app.designs.retain(|d| d.0 != name);
             app.designs.push((name, st));

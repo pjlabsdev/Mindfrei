@@ -3,6 +3,8 @@
 
 use super::*;
 
+mod core_texts;
+
 /// Häufige deutsche Wörter, die in englischen (und spanischen, portugiesischen, französischen)
 /// Oberflächentexten nicht vorkommen.
 const GERMAN_WORDS: &[&str] = &[
@@ -323,6 +325,10 @@ impl Check {
 
 /// Texte, die in jeder Sprache gleich bleiben dürfen, ohne im Katalog zu stehen.
 fn neutral(t: &str) -> bool {
+    // Buildnummer und Commit
+    if t.contains(mindfrei_core::build::NUMBER) {
+        return true;
+    }
     let letters = t.chars().filter(|c| c.is_alphabetic()).count();
     let en_values = crate::i18n::languages().iter().find(|l| l.code == "en").map(crate::i18n::Lang::values).unwrap_or_default();
     // Zeile eines mehrzeiligen, übersetzten Textes (Umbruch im Menüband).

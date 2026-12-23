@@ -886,7 +886,6 @@ Idee festhalten	Capture idea
 Brainstorming	Brainstorming
 text fehlt	text missing
 Karte verschieben	Move card
-nur Karten (Unterpunkte der Spalten) lassen sich verschieben	only cards (subtopics of the columns) can be moved
 dorthin kann die Karte nicht	the card cannot go there
 `size` muss eine Zahl sein	`size` must be a number
 Schriftgröße von 1 bis 400	font size from 1 to 400
@@ -929,7 +928,7 @@ unerwartetes Ende	unexpected end
 „{“ ohne „}“	“{” without “}”
 Formel zu lang (höchstens 2000 Zeichen)	formula too long (at most 2000 characters)
 Formel: {}	Formula: {}
-Dateityp „.{}“ wird nicht unterstützt (mm, emmx, xmind, mmap, itmz, smmx, mindnode, mup, opml, md, txt)	file type “.{}” is not supported (mm, emmx, xmind, mmap, itmz, smmx, mindnode, mup, opml, md, txt)
+Dateityp „.{}“ wird nicht unterstützt (mm, emmx, xmind, mmap, itmz, smmx, mindnode, mup, km, json, opml, md, txt, html, docx, pdf)	file type “.{}” is not supported (mm, emmx, xmind, mmap, itmz, smmx, mindnode, mup, km, json, opml, md, txt, html, docx, pdf)
 Die Gliederung ist zu tief verschachtelt – Mindfrei verarbeitet höchstens {} Ebenen.	The outline is nested too deeply – Mindfrei handles at most {} levels.
 keine Gliederung gefunden	no outline found
 kein gültiges Archiv: {}	not a valid archive: {}
@@ -1454,7 +1453,6 @@ Doppelklick	Double-click
 Klick	Click
 Rechtsklick	Right-click
 {} Dateien auf das Fenster gezogen	{} files dropped on the window
-Die Schaltfläche ist gerade ausgegraut	The button is currently grayed out
 Die Anzeige hat sich geändert	The display changed
 Der Klick hat nichts Messbares ausgelöst	The click triggered nothing measurable
 ● Protokoll	● Log
@@ -1526,6 +1524,23 @@ Sicherungskopie	Backup copy
 Absturz	Crash
 ‹{} Zeichen›	‹{} characters›
 Klicken zeigt nur, was zu dieser Handlung gehört	Click to show only what belongs to this action
+Dafür zuerst den Entwicklermodus einschalten	Turn on developer mode first
+Es gibt noch kein Protokoll	There is no log yet
+Es gibt keine alten Protokolle	There are no old logs
+Build {}	Build {}
+Einstellungen, die vom Standard abweichen: {}	Settings that differ from the default: {}
+{} Beziehungen	{} relationships
+Seite {} von {}	Page {} of {}
+Punkt {} (Ebene {}, {} Unterpunkte)	Topic {} (level {}, {} subtopics)
+mit Papierformat	with paper size
+Vollbild	Full screen
+maximiert	maximized
+dunkel	dark
+hell	light
+Protokoll lesen	Read log
+es gibt noch kein Protokoll (Datei › Einstellungen › Entwickler)	there is no log yet (File › Settings › Developer)
+kein Datenordner	no data folder
+keine Logdatei „{}“	no log file “{}”
 Kennwort	Password
 Kennwort bestätigen	Confirm password
 Die Kennwörter stimmen nicht überein.	The passwords do not match.
@@ -2910,7 +2925,6 @@ Zellen einfügen und füllen	Paste cells
 Zellen formatieren	Format cells
 Zellen in mehrere teilen	Split cells into several
 Zellinhalte löschen	Clear cell contents
-der Punkt ist gesperrt	the topic is locked
 der Punkt hat keine Tabelle	the topic has no table
 der Punkt hat schon eine Tabelle	the topic already has a table
 höchstens {} Zeilen	at most {} rows
@@ -3983,3 +3997,343 @@ Stärke der Beziehung	Relationship weight
 Strichart der Beziehung	Relationship dash style
 Pfeilspitze am Anfang	Arrowhead at the start
 Pfeilspitze am Ende	Arrowhead at the end
+# Hinweise, warum eine Funktion gerade nicht geht
+Alle Äste sind schon ausgeklappt	All branches are already expanded
+Alle Äste sind schon eingeklappt	All branches are already collapsed
+Am Bild ist nichts geändert	Nothing about the picture has been changed
+Ausgewählt ist eine Beziehung. Zuerst einen Punkt anklicken.	A relationship is selected. Click a topic first.
+Bei {} von {} Punkten ging es nicht: {}	It did not work for {} of {} topics: {}
+Beim eigenen Format bestimmen Breite und Höhe die Ausrichtung	With a custom size, width and height determine the orientation
+Beschriftungen gibt es nur unter dem Menüband	Labels are only available below the ribbon
+Cliparts sind Zeichnungen: Das geht nur mit Bildern	Clip art consists of drawings: this only works with pictures
+Dafür fehlt gerade die Voraussetzung	Something needed for this is missing right now
+Dafür mehrere Zellen markieren	Select several cells for this
+Dafür mindestens zwei freie Themen auswählen	Select at least two floating topics for this
+Dafür zuerst eine Papiergröße wählen (Papierformat › Papier)	Choose a paper size first (Paper size › Paper)
+Dafür zuerst eine Zelle der Tabelle anklicken	Click a cell of the table first
+Dafür zuerst mehrere Zellen markieren (mit der Maus ziehen)	Select several cells first (drag with the mouse)
+Darüber liegt kein weiterer Ordner	There is no folder above this one
+Darüber steht kein Nachbarpunkt, unter den der Punkt rücken könnte	There is no sibling topic above that this topic could move under
+Das Bild fehlt oder lässt sich nicht laden	The picture is missing or cannot be loaded
+Das Bild hat keine Korrekturen	The picture has no corrections
+Das Bild hat schon seine Standardgröße	The picture already has its default size
+Das Bild ist nur verknüpft. „Einbetten“ übernimmt es in die Map, dann geht es.	The picture is only linked. “Embed” stores it in the map, then this works.
+Das Bild ist schon eingebettet	The picture is already embedded
+Das Feld steht schon an erster Stelle	The field is already in first place
+Das Feld steht schon an letzter Stelle	The field is already in last place
+Das geht nur in der Ansicht Mindmap	This only works in the Mind map view
+Das geht nur mit einem einzelnen Punkt, gerade sind mehrere ausgewählt	This only works with a single topic, several are selected right now
+Das geht nur, wenn die Äste auf beiden Seiten der Mitte liegen	This only works when the branches are on both sides of the center
+Das gilt für den ganzen Punkt, nicht für einzelne Zellen. Esc wählt den Punkt aus.	This applies to the whole topic, not to single cells. Esc selects the topic.
+Das ist die erste Seite	This is the first page
+Das ist die letzte Seite	This is the last page
+Das ist schon die Startseite	This is already the home page
+Das zentrale Thema bestimmt das Raster, ausrichten lassen sich nur die übrigen Punkte	The central topic sets the grid, only the other topics can be aligned
+Das zentrale Thema hat keine Astlinie	The central topic has no branch line
+Das zentrale Thema hat keine Nachbarpunkte. „Unterpunkt“ legt einen neuen Hauptast an.	The central topic has no sibling topics. “Subtopic” creates a new main branch.
+Das zentrale Thema kann kein Hauptast werden	The central topic cannot become a main branch
+Das zentrale Thema kann kein Meilenstein sein	The central topic cannot be a milestone
+Das zentrale Thema lässt sich nicht ausschneiden	The central topic cannot be cut
+Das zentrale Thema lässt sich nicht duplizieren	The central topic cannot be duplicated
+Das zentrale Thema lässt sich nicht einklappen	The central topic cannot be collapsed
+Das zentrale Thema lässt sich nicht löschen	The central topic cannot be deleted
+Das zentrale Thema lässt sich nicht lösen	The central topic cannot be detached
+Das zentrale Thema lässt sich nicht teilen	The central topic cannot be split
+Das zentrale Thema steht immer in der Mitte und hat keine Reihenfolge	The central topic is always in the middle and has no order
+Das zentrale Thema steht schon ganz oben	The central topic is already at the very top
+Das zentrale Thema zeigt schon die ganze Map	The central topic already shows the whole map
+Das zentrale Thema zeigt schon die ganze Map. Für den Fokus einen anderen Punkt auswählen.	The central topic already shows the whole map. Select another topic to focus on.
+Davor war keine andere Seite offen	No other page was open before this one
+Der Befehl steht schon in der Symbolleiste	The command is already on the toolbar
+Der Befehl steht schon ganz oben	The command is already at the top
+Der Befehl steht schon ganz unten	The command is already at the bottom
+Der Heftrand gehört zum Rahmen. Zuerst einen Rahmen wählen.	The filing margin belongs to the frame. Choose a frame first.
+Der Punkt hat keine Symbole	The topic has no icons
+Der Punkt hat keine Unterpunkte	The topic has no subtopics
+Der Punkt hat keine Unterpunkte, die sich sortieren lassen	The topic has no subtopics that can be sorted
+Der Punkt hat keine Unterpunkte, die sich zusammenfassen lassen	The topic has no subtopics that can be summarized
+Der Punkt hat keine Verknüpfung zu einem Vorgänger	The topic has no link to a predecessor
+Der Punkt hat keinen Kommentar	The topic has no comment
+Der Punkt hat keinen Text	The topic has no text
+Der Punkt hat noch keine Formel	The topic has no formula yet
+Der Punkt hat schon eine Tabelle	The topic already has a table
+Der Punkt hängt schon direkt am zentralen Thema	The topic is already attached directly to the central topic
+Der Punkt ist kein freies Thema	The topic is not a floating topic
+Der Punkt ist schon ein Hauptast	The topic is already a main branch
+Der Punkt ist schon ein freies Thema	The topic is already a floating topic
+Der Punkt liegt schon an seiner üblichen Stelle	The topic is already in its usual place
+Der Punkt steht schon an erster Stelle	The topic is already in first place
+Der Punkt steht schon an letzter Stelle	The topic is already in last place
+Der Schriftkopf hat noch keine Felder	The title block has no fields yet
+Der Schriftkopf hat schon so viele Felder, wie er haben kann	The title block already has as many fields as it can hold
+Der Text hat keine eigene Formatierung	The text has no formatting of its own
+Der Text hat nur eine Zeile. Zum Teilen mehrere Zeilen schreiben (Umschalt+Enter).	The text has only one line. Write several lines to split it (Shift+Enter).
+Der gesuchte Text kommt in der Map nicht vor	The text you are looking for does not occur in the map
+der gesuchte Text kommt in der Map nicht vor	the text you are looking for does not occur in the map
+der gesuchte Text steht nicht im ausgewählten Punkt	the text you are looking for is not in the selected topic
+Der heutige Tag passt nicht zum anderen Datum	Today does not fit the other date
+Der letzte Druckauftrag wird noch gesendet	The last print job is still being sent
+Der vorige Druckauftrag wird noch gesendet	The previous print job is still being sent
+Die Datei hat kein Kennwort	The file has no password
+Die Datei hat nur diese eine Seite	The file has only this one page
+Die Datei ist gespeichert, im Versionsverlauf fehlt diese Fassung aber: {}	The file is saved, but this version is missing from the version history: {}
+Die Datei liegt nicht mehr an dieser Stelle	The file is no longer in this place
+Die Drucker werden noch gesucht	Still looking for printers
+Die Feldeinteilung gibt es nur beim Normrahmen (ISO 5457)	The grid reference is only available with the standard frame (ISO 5457)
+Die Felder sind schon automatisch angeordnet	The fields are already arranged automatically
+Die Folie steht schon an erster Stelle	The slide is already in first place
+Die Folie steht schon an letzter Stelle	The slide is already in last place
+Die Formel hat einen Fehler, die Vorschau zeigt ihn	The formula has an error, the preview shows it
+Die Hauptäste sind schon gleichmäßig verteilt	The main branches are already evenly distributed
+Die Linie ist nicht von Hand gebogen	The line has not been bent by hand
+Die Linie liegt schon im Hintergrund	The line is already at the back
+Die Linie liegt schon im Vordergrund	The line is already at the front
+Die Liste ist ausgeschaltet (Datei › Einstellungen › Anzeige)	The list is turned off (File › Settings › Display)
+Die Liste ist schon leer	The list is already empty
+Die Map hat kein Hintergrundbild	The map has no background image
+Die Map hat kein Wasserzeichen	The map has no watermark
+Die Map hat keine verknüpften Bilder, alle sind schon eingebettet	The map has no linked pictures, all of them are already embedded
+Die Map hat keine Äste zum Einklappen	The map has no branches to collapse
+Die Map zeigt schon genau diese Ebenen	The map already shows exactly these levels
+Die Reihenfolge zählt erst ab zwei Kopien	The order only matters from two copies on
+Die Schrift hat schon die größte Stufe	The font is already at its largest step
+Die Schrift hat schon die kleinste Stufe	The font is already at its smallest step
+Die Seite steht schon ganz links	The page is already at the far left
+Die Seite steht schon ganz rechts	The page is already at the far right
+Die Tabelle hat nur eine Spalte	The table has only one column
+Die Tabelle hat nur eine Zeile	The table has only one row
+Die Unterpunkte stehen schon in alphabetischer Reihenfolge	The subtopics are already in alphabetical order
+Die Zelle hat noch keine Formel	The cell has no formula yet
+Die ausgewählten Punkte stehen schon ganz oben	The selected topics are already at the top
+Die ausgewählten Punkte stehen schon ganz unten	The selected topics are already at the bottom
+Die ausgewählten Äste stehen alle auf der gezeigten Seite. Für andere Seiten „Alles“ wählen.	The selected branches are all on the page shown. Choose “Everything” for other pages.
+Diese Ansicht hat keinen Zoom. Er wirkt in den Ansichten Mindmap und Gantt.	This view has no zoom. It works in the Mind map and Gantt views.
+Diese Farbe ist unter dem Namen schon gespeichert	This color is already saved under this name
+Dieses Dateiformat enthält immer alle Punkte	This file format always contains all topics
+Ein Feld muss bleiben. „Anzeigen“ blendet den ganzen Schriftkopf aus.	One field must remain. “Show” hides the whole title block.
+Ein Punkt kann nicht auf sich selbst zeigen. Einen anderen Punkt anklicken.	A topic cannot point to itself. Click another topic.
+Eingepasst folgt das Blatt immer der Map. Zuerst einen festen Maßstab wählen.	When fitted, the sheet always follows the map. Choose a fixed scale first.
+Es gibt keine Fußzeile	There is no footer
+Es gibt keine Kopfzeile	There is no header
+Es gibt keine Seitenzahlen	There are no page numbers
+Es gibt keine eigenen Folien. Die Präsentation folgt gerade der Map.	There are no slides of your own. The presentation follows the map right now.
+Es gibt nichts rückgängig zu machen	There is nothing to undo
+Es gibt nichts zu wiederholen	There is nothing to redo
+Es gilt schon der übliche Ordner	The usual folder is already in use
+Es ist kein Plan festgehalten	No plan has been kept
+Es ist nichts ausgewählt. Zuerst einen Punkt anklicken.	Nothing is selected. Click a topic first.
+Es ist noch kein Datum eingetragen	No date has been entered yet
+Es ist noch kein Schritt aufgezeichnet	No step has been recorded yet
+Freie Themen haben keine Reihenfolge, sie lassen sich mit der Maus verschieben	Floating topics have no order, move them with the mouse
+Für dieses Wort gibt es keinen Vorschlag	There is no suggestion for this word
+Gerade läuft eine Aufnahme. Zuerst die Aufnahme beenden.	A recording is running. Stop the recording first.
+Geteilt wird über der Zeile mit der Einfügemarke. Dafür eine Zelle ab der zweiten Zeile anklicken.	The table is split above the row with the cursor. Click a cell from the second row on.
+Größer geht es nicht	It cannot get any larger
+Hier gibt es gerade nichts zu ändern	There is nothing to change here right now
+Im Browser läuft immer die neueste Version	The browser always runs the latest version
+Im Text steht nichts, was sich hoch- oder tiefstellen lässt. Das geht mit Ziffern und + − = ( ).	Nothing in the text can be raised or lowered. This works with digits and + − = ( ).
+In Tabellenzellen gibt es kein Hoch- und Tiefstellen	Superscript and subscript are not available in table cells
+In der Map ist keine Linie von Hand gebogen	No line in the map has been bent by hand
+In der Map ist nichts von Hand verschoben	Nothing in the map has been moved by hand
+Kein Punkt trägt diesen Tag	No topic has this tag
+Kleiner geht es nicht	It cannot get any smaller
+Kopien gibt es nur auf einem Drucker, nicht als PDF	Copies are only available on a printer, not as PDF
+Neustart fehlgeschlagen: {}	Restart failed: {}
+Solche Punkte gibt es in der Map nicht	There are no such topics in the map
+Unbekannter Befehl: {}	Unknown command: {}
+Verschieben	Move
+Vom Bild muss etwas übrig bleiben	Some of the picture must remain
+Von diesem Punkt stammt das Format. Einen anderen Punkt nehmen.	The formatting comes from this topic. Choose another topic.
+Zuerst ankreuzen, was übernommen werden soll	Tick what you want to import first
+Zuerst auf „Tasten aufnehmen“ klicken und die Tasten drücken	Click “Record keys” first and press the keys
+Zuerst darüber eine Spalte wählen	Choose a column above first
+Zuerst das Fenster darüber schließen	Close the window above first
+Zuerst das Kästchen darüber einschalten	Turn on the box above first
+Zuerst das Kästchen davor einschalten	Turn on the box in front first
+Zuerst den Kommentar schreiben	Write the comment first
+Zuerst die Symbolleiste einblenden (Kästchen darüber)	Show the toolbar first (box above)
+Zuerst ein Kennwort eingeben	Enter a password first
+Zuerst ein Trennzeichen eingeben	Enter a separator first
+Zuerst eine Aufgabe im Diagramm anklicken	Click a task in the chart first
+Zuerst eine Spalte wählen	Choose a column first
+Zuerst eine Stärke einstellen, noch hat das Bild keinen Rahmen	Set a width first, the picture has no border yet
+Zuerst eine Vorlage anklicken	Click a template first
+Zuerst einen Befehl wählen	Choose a command first
+Zuerst einen Dateinamen eingeben	Enter a file name first
+Zuerst einen Namen eingeben	Enter a name first
+Zuerst einen Ordner aus der Liste wählen	Choose a folder from the list first
+Zuerst einen neuen Namen eingeben	Enter a new name first
+Zuerst eingeben, wonach gesucht werden soll	Enter what to look for first
+Zuerst links einen Befehl auswählen	Select a command on the left first
+Zuerst mit „Suchen“ einen Text eingeben	Enter a text with “Find” first
+Zuerst rechts einen Befehl auswählen	Select a command on the right first
+Zuerst „Blatt auf der Arbeitsfläche zeigen“ einschalten	Turn on “Show the sheet on the canvas” first
+Zuerst „Blatt fixieren“ einschalten	Turn on “Fix the sheet in place” first
+Zuerst „Feste Spaltenbreite“ wählen	Choose “Fixed column width” first
+Zuerst „Wochen“ einschalten	Turn on “Weeks” first
+nichts zu exportieren	nothing to export
+{} Bilder ließen sich nicht einbetten: {}	{} pictures could not be embedded: {}
+Über dem zentralen Thema gibt es keine weitere Ebene	There is no level above the central topic
+1 Punkt ausgewählt	1 topic selected
+1 Punkt geändert	1 topic changed
+12 Sekunden	12 seconds
+3 Sekunden	3 seconds
+6 Sekunden	6 seconds
+Bis zum Schließen	Until closed
+Das geht gerade nicht	This is not possible right now
+Das ging nicht überall	This did not work everywhere
+Das hat nicht geklappt	That did not work
+Der Hinweis erscheint oben über der Arbeitsfläche und nennt den Grund, etwa einen gesperrten Punkt oder eine fehlende Auswahl. Ausgeschaltet steht der Grund nur in der Statusleiste und im Infotext der Schaltfläche. Fehler erscheinen auch dann, wo keine Statusleiste zu sehen ist.	The notice appears at the top of the canvas and names the reason, such as a locked topic or a missing selection. When off, the reason is shown only in the status bar and in the tip of the button. Errors still appear where there is no status bar.
+Einen Punkt oder eine Beziehung in der Map anklicken, um den Inhalt und das Aussehen hier zu ändern.	Click a topic or a relationship in the map to change its content and look here.
+Geht gerade nicht: {}	Not possible right now: {}
+Hier ändert sich nichts	Nothing changes here
+Hinweis bleibt stehen:	Notice stays for:
+Hinweis einblenden, wenn eine Funktion gerade nicht geht	Show a notice when a function is not available
+Hinweis schließen	Close notice
+Hinweise einstellen	Notice settings
+Hinweise	Notices
+Nichts ausgewählt	Nothing selected
+Symbol: {}	Icon: {}
+das Thema ist gesperrt (Start › Sperren hebt es auf)	the topic is locked (Home › Lock unlocks it)
+„{}“ geht gerade nicht	“{}” is not possible right now
+„{}“ ging nicht überall	“{}” did not work everywhere
+„{}“ hat nicht geklappt	“{}” did not work
+„{}“ ändert hier nichts	“{}” changes nothing here
+# Meldungen des Kerns
+Die Beziehung sieht schon aus wie im Design	The relationship already looks as in the design
+Die Notiz ist noch leer. Zuerst etwas hineinschreiben, dann werden ihre Zeilen zur Liste.	The note is still empty. Write something first, then its lines become a list.
+Der Text ist schon so geschrieben	The text is already written this way
+Die Karten stehen schon in dieser Reihenfolge	The cards are already in this order
+Das Register „Papierformat“ ist gerade nicht offen	The “Paper size” tab is not open at the moment
+Das Register „Schriftkopf“ ist gerade nicht offen	The “Title block” tab is not open at the moment
+Tabelle zeichnen: Rechteck aufziehen oder Linien in eine Tabelle ziehen – Esc beendet	Draw table: drag a rectangle or draw lines in a table – Esc ends
+Radierer: über eine Linie der Tabelle ziehen – Esc beendet	Eraser: drag across a line of the table – Esc ends
+ein Thema ist gesperrt (Start › Sperren hebt es auf)	one topic is locked (Home › Lock unlocks it)
+.km-Dateien haben nur eine Seite – bitte nur die aktuelle Seite exportieren	.km files have only one page – please export only the current page
+1 bis {} Felder erwartet	1 to {} fields expected
+1–{} Zeilen und 1–{} Spalten	1–{} rows and 1–{} columns
+Anfang und Ende einer Beziehung müssen verschiedene Punkte sein	A relationship must start and end at different topics
+Anhang beschädigt	Attachment damaged
+Anhänge bis {} MB	Attachments up to {} MB
+Anhänge eines Themas zusammen bis {} MB	All attachments of a topic together up to {} MB
+Ausschnitt zu klein	Crop area too small
+Bild nicht lesbar	Image not readable
+Bild nicht speicherbar	Image cannot be saved
+Bilder, SVG und PDF zeichnet nur die App bzw. mindfrei-cli	Only the app or mindfrei-cli can draw images, SVG and PDF
+Dateiendung .png oder .jpg angeben	Enter a file name ending in .png or .jpg
+Die Datei ist kein gültiges UTF-8	The file is not valid UTF-8
+Die PDF-Datei hat keine Lesezeichen	The PDF file has no bookmarks
+Diese Dateien gibt es schon: {}	These files already exist: {}
+Farbe als #rrggbb	Color as #rrggbb
+Farbe als #rrggbb oder none, nicht „{}“	Color as #rrggbb or none, not “{}”
+Feld {} gibt es nicht (0–{})	Field {} does not exist (0–{})
+Felder des Schriftkopfs fehlen	The title block fields are missing
+Feldnummer fehlt	Field number missing
+Folie {} gibt es nicht ({} Folien)	Slide {} does not exist ({} slides)
+Gruppe ohne Namen	Group without a name
+Keine freie Zwischendatei zum Speichern gefunden	No free temporary file found for saving
+Maßstab „{}“ nicht lesbar (z. B. 1:2 oder 2:1)	Scale “{}” not readable (e.g. 1:2 or 2:1)
+Name der Vorlage fehlt	The template needs a name
+Quelle und Ziel sind gleich	Source and destination are the same
+SVG-Bilder lassen sich nicht bearbeiten	SVG images cannot be edited
+Schriftkopf fehlt	Title block missing
+Seite {} gibt es nicht (1–{})	Page {} does not exist (1–{})
+Spalte „{}“ gibt es nicht	Column “{}” does not exist
+Verschlüsseln fehlgeschlagen	Encryption failed
+Vorlage aus einer neueren Mindfrei-Version	Template from a newer version of Mindfrei
+Vorlage ohne Namen	Template without a name
+Vorlage „{}“ nicht gefunden	Template “{}” not found
+Vorlage „{}“ gibt es schon	Template “{}” already exists
+Zeit „{}“: JJJJ-MM-TT HH:MM erwartet	Time “{}”: YYYY-MM-DD HH:MM expected
+Zu viele Punkte für ein Excel-Blatt	Too many topics for one Excel sheet
+Zu viele Spalten für ein Excel-Blatt	Too many columns for one Excel sheet
+das Thema hat diesen Inhalt nicht	the topic does not have this content
+das Wort steht dort nicht mehr	the word is no longer there
+das zentrale Thema bzw. ein Elternpunkt des ersten lässt sich nicht hineinführen	the central topic or a parent of the first topic cannot be merged into it
+das zentrale Thema kann kein Hauptast werden	the central topic cannot become a main branch
+der Link ist leer	the link is empty
+der Punkt hat keinen Link	the topic has no link
+der verlinkte Punkt ist nicht mehr in der Map	the linked topic is no longer in the map
+die Map hat noch keinen Schriftkopf	the map has no title block yet
+die Map ist noch nicht gespeichert	the map has not been saved yet
+drehen nur um 90, 180 oder 270 Grad, nicht {}	rotate only by 90, 180 or 270 degrees, not {}
+eigenes Wörterbuch: {}	custom dictionary: {}
+ein einzelnes Wort angeben	enter a single word
+geht hier nicht	not possible here
+höchstens {} Folien	at most {} slides
+höchstens {} Felder	at most {} fields
+höchstens {}	at most {}
+im Browser nicht verfügbar	not available in the browser
+ist schon ein Hauptast	is already a main branch
+kein Anhang „{}“	no attachment “{}”
+kein Hauptast darüber	no main branch above
+kein Ordner für eigene Farben (MINDFREI_FARBEN setzen)	no folder for custom colors (set MINDFREI_FARBEN)
+kein Ordner für eigene Vorlagen (MINDFREI_NORMBLATT_DIR setzen)	no folder for custom templates (set MINDFREI_NORMBLATT_DIR)
+kein Punkt mit Bild ausgewählt	no topic with an image selected
+kein Punkt mit dem Tag „{}“	no topic with the tag “{}”
+kein Tabellentext (Spalten durch Tabulator, Semikolon oder Komma)	no table text (columns separated by tab, semicolon or comma)
+kein Word-Dokument (word/document.xml fehlt)	not a Word document (word/document.xml missing)
+kein Wörterbuch für „{}“ gefunden – Hunspell-Wörterbuch installieren oder MINDFREI_DICT_PATH setzen	no dictionary found for “{}” – install a Hunspell dictionary or set MINDFREI_DICT_PATH
+kein passender Punkt	no matching topic
+keine Normblatt-Vorlage (Kennung „mindfrei-normblatt“ fehlt)	not a standard sheet template (identifier “mindfrei-normblatt” missing)
+keine Seite gewählt	no page selected
+keine Zeilen	no rows
+keine geschützte Mindfrei-Datei	not a protected Mindfrei file
+keinen solchen Punkt	no such topic
+leeres Tag	empty tag
+mindestens zwei Punkte	at least two topics
+mindestens zwei freie Themen	at least two floating topics
+nichts zu teilen (eine Zeile)	nothing to split (one line)
+nur Karten (direkte Unterpunkte der Spalten) lassen sich verschieben	only cards (direct subtopics of the columns) can be moved
+nur eingebettete Bilder lassen sich bearbeiten (Einfügen › Bilder einbetten)	only embedded images can be edited (Insert › Embed images)
+nur eingebettete Bilder lassen sich komprimieren (Einfügen › Bilder einbetten)	only embedded images can be compressed (Insert › Embed images)
+ungültige Farbe „{}“	invalid color “{}”
+ungültige Kennung „{}“	invalid identifier “{}”
+ungültiger Name	invalid name
+{}: Datei zu groß für eine Vorlage	{}: file too large for a template
+{}: kein freier Name	{}: no free name
+„Speichern unter“ schreibt .mm-Dateien – für andere Formate bitte „Exportieren“ verwenden	“Save as” writes .mm files – please use “Export” for other formats
+„{}“ ist eine mitgelieferte Vorlage und lässt sich nicht ändern	“{}” is a built-in template and cannot be changed
+„{}“ wird gezeichnet und braucht die Oberfläche bzw. mindfrei-cli	“{}” is drawn and needs the app or mindfrei-cli
+„{}“ heißt schon eine mitgelieferte Vorlage	A built-in template is already called “{}”
+unbekannter Befehl \{}	unknown command \{}
+Datei endet zu früh	File ends too early
+Liste zu lang	List too long
+Nachricht zu groß	Message too large
+Schema zu groß	Schema too large
+Schema: unbekannter Typ in „{}.{}“	Schema: unknown type in “{}.{}”
+Schema: ungültige Definition „{}“	Schema: invalid definition “{}”
+Text ohne Ende	Text without end
+unbekannter Typ	unknown type
+{}: unbekanntes Feld {}	{}: unknown field {}
+ungültige Zahl	invalid number
+zu tief verschachtelt	nested too deeply
+{}: kein Ordner	{}: not a folder
+Die Zellen haben schon diese Linien	The cells already have these borders
+Innere Linien liegen zwischen den Zellen. Dafür zuerst mehrere Zellen markieren.	Inside borders lie between cells. Select several cells first.
+Diese Linie liegt zwischen zwei Zeilen. Dafür zuerst Zellen untereinander markieren.	This border lies between two rows. Select cells below each other first.
+Diese Linie liegt zwischen zwei Spalten. Dafür zuerst Zellen nebeneinander markieren.	This border lies between two columns. Select cells next to each other first.
+In der Tabelle steht noch keine Formel	There is no formula in the table yet
+Zuerst links eine Idee eintippen	Type an idea on the left first
+„{}“ ließ sich nicht öffnen. Vielleicht ist auf diesem Gerät kein Programm dafür eingerichtet.	“{}” could not be opened. This device may not have an app set up for it.
+Der Dateimanager ließ sich nicht öffnen.	The file manager could not be opened.
+Es sind schon die Standardwerte eingestellt	The defaults are already set
+Die Symbolleiste ist schon im Auslieferungszustand	The toolbar already has its original contents
+Es sind schon genau diese Folien	These are already exactly the slides
+Die Zeilen stehen schon in dieser Reihenfolge	The rows are already in this order
+Das ist schon markiert	This is already selected
+Die Spalten richten sich schon nach ihrem Inhalt	The columns already fit their contents
+Die Zeilen sind schon gleich hoch	The rows already have the same height
+Die Spalten sind schon gleich breit	The columns already have the same width
+Die Zellen sind schon leer	The cells are already empty
+Alle Ergebnisse stimmen schon	All results are already correct
+Eine Formel lässt sich nicht ausrechnen	One formula cannot be calculated
+{} Formeln lassen sich nicht ausrechnen	{} formulas cannot be calculated
+Vertauscht sieht die Tabelle genauso aus	The table looks the same when transposed
+Die Linien sind schon wie in der Formatvorlage	The borders already match the style
+Die Spalten haben schon feste Breiten	The columns already have fixed widths
+Die Tabelle füllt das Fenster schon aus	The table already fills the window
+Der ganze Plan liegt nach dem heutigen Tag	The whole plan lies after today
+Der ganze Plan liegt vor dem heutigen Tag	The whole plan lies before today
+Zuerst mindestens eine Zeile eingeben	Enter at least one line first
+Zuerst einen Text einfügen oder eingeben	Paste or type some text first

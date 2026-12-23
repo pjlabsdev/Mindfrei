@@ -137,6 +137,8 @@ jobs:
         run: |
           APP=Mindfrei.app
           VERSION=$(grep -m1 '^version' Cargo.toml | cut -d '"' -f2)
+          # dieselbe Buildnummer wie in crates/core/build.rs
+          BUILD=$(TZ=UTC git log -1 --format=%cd --date=format-local:%y%m%d.%H%M)
           mkdir -p $APP/Contents/MacOS $APP/Contents/Resources
           cp assets/app-icon/mindfrei.icns $APP/Contents/Resources/mindfrei.icns
           # Sprachen der App bekannt machen, damit macOS Speichern-/Öffnen-Fenster
@@ -151,7 +153,7 @@ jobs:
             <key>CFBundleName</key><string>Mindfrei</string>
             <key>CFBundleDisplayName</key><string>Mindfrei</string>
             <key>CFBundleIdentifier</key><string>dev.pjlabs.mindfrei</string>
-            <key>CFBundleVersion</key><string>$VERSION</string>
+            <key>CFBundleVersion</key><string>$BUILD</string>
             <key>CFBundleShortVersionString</key><string>$VERSION</string>
             <key>CFBundleIconFile</key><string>mindfrei</string>
             <key>CFBundleExecutable</key><string>Mindfrei</string>

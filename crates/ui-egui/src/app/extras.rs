@@ -13,30 +13,7 @@ mod node_tools;
 /// Ordner für Wiederherstellungsdateien (wie die Craft-Apps: plattformüblicher Datenordner,
 /// bei der portablen Fassung der Ordner neben dem Programm).
 pub fn data_dir() -> Option<PathBuf> {
-    mindfrei_core::portable::data_dir().or_else(|| data_dir_named("Mindfrei"))
-}
-
-fn data_dir_named(name: &str) -> Option<PathBuf> {
-    #[cfg(target_os = "macos")]
-    {
-        std::env::var_os("HOME").map(|h| PathBuf::from(h).join("Library/Application Support").join(name))
-    }
-    #[cfg(target_os = "windows")]
-    {
-        std::env::var_os("APPDATA").map(|h| PathBuf::from(h).join(name))
-    }
-    #[cfg(all(unix, not(target_os = "macos")))]
-    {
-        std::env::var_os("XDG_DATA_HOME")
-            .map(PathBuf::from)
-            .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/share")))
-            .map(|d| d.join(name))
-    }
-    #[cfg(target_arch = "wasm32")]
-    {
-        let _ = name;
-        None
-    }
+    mindfrei_core::portable::app_data_dir()
 }
 
 const IMAGE_EXT: [&str; 7] = ["png", "jpg", "jpeg", "gif", "bmp", "webp", "tif"];
@@ -63,7 +40,7 @@ pub fn install_crash_log() {
         let trail = crate::devlog::panicked(&format!("{msg} · {at}\n{trace}")).map(|t| format!("\n--- {} ---\n{t}", crate::i18n::tr("Protokoll"))).unwrap_or_default();
         let text = format!(
             "Mindfrei {} ({} {})\n{when}\nThread: {}\nStelle: {at}\nMeldung: {msg}\n\n{trace}\n{trail}",
-            env!("CARGO_PKG_VERSION"),
+            mindfrei_core::build::full(),
             std::env::consts::OS,
             std::env::consts::ARCH,
             std::thread::current().name().unwrap_or("?"),

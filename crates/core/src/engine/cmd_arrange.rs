@@ -129,8 +129,9 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                     *slot = v.as_str().unwrap_or_default().chars().filter(|c| !c.is_control()).take(200).collect();
                 }
             }
-            // Maßstab und Schriftkopf gelten fürs Blatt: dann auch das Blatt zeigen
-            if scale.is_some() || p.get("fitOne").is_some() || p.get("fitWidth").is_some() || (p.get("header").is_some() && ps.has_header()) || (p.get("footer").is_some() && ps.has_footer()) {
+            // Maßstab, Ränder und Schriftkopf gelten fürs Blatt: dann auch das Blatt zeigen
+            let margins = p.get("margin").is_some() || p.get("margins").is_some();
+            if margins || scale.is_some() || p.get("fitOne").is_some() || p.get("fitWidth").is_some() || (p.get("header").is_some() && ps.has_header()) || (p.get("footer").is_some() && ps.has_footer()) {
                 ps.canvas = true;
             }
             crate::sheet::paper_params(&mut ps, p)?;
@@ -244,7 +245,12 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 }
             }
             if count == 0 {
-                return Err(if locked.is_empty() { "nichts gefunden".into() } else { "das Thema ist gesperrt (Start → Sperren hebt es auf)".into() });
+                return Err(match (locked.is_empty(), all) {
+                    (false, _) => LOCKED,
+                    (true, true) => "der gesuchte Text kommt in der Map nicht vor",
+                    (true, false) => "der gesuchte Text steht nicht im ausgewählten Punkt",
+                }
+                .into());
             }
             Ok(json!({"replaced": count, "locked": locked}))
         }),

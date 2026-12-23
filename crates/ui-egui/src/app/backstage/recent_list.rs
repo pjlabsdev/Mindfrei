@@ -62,6 +62,8 @@ pub(super) fn recent(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out) {
     }
 }
 
+const GONE: &str = "Die Datei liegt nicht mehr an dieser Stelle";
+
 fn file_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out, (i, w): (usize, f32), path: &str, in_favorites: bool) {
     let pb = PathBuf::from(path);
     let name = pb.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or(path.to_string());
@@ -109,10 +111,12 @@ fn file_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out, (i, w): (us
     if resp.clicked() && exists {
         app.request(Pending::OpenPath(path.to_string()));
         out.close = true;
+    } else if resp.clicked() {
+        app.refuse(Some("Öffnen"), GONE);
     }
     egui::Popup::context_menu(&resp).show(|ui| {
         syslook::menu_style(ui);
-        if syslook::icon_item(ui, Icon::Open, "Öffnen", exists).clicked() {
+        if syslook::icon_item(ui, Icon::Open, "Öffnen", gate(exists, GONE)).clicked() {
             app.request(Pending::OpenPath(path.to_string()));
             out.close = true;
         }

@@ -249,7 +249,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 return Err("das zentrale Thema kann nicht ausgeschnitten werden".into());
             }
             if ids.iter().any(|&i| crate::more::locked_in(&s.map, i, true)) {
-                return Err("das Thema ist gesperrt (Start → Sperren hebt es auf)".into());
+                return Err(LOCKED.into());
             }
             let text: String = ids.iter().map(|&i| outline_text(&s.map, i)).collect();
             let cross = cross_arrows(&s.map, &ids);
@@ -302,7 +302,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             let key = if file.starts_with("data:") { file.to_string() } else { embed_image(s, file)? };
             let child = p.get("child").and_then(Json::as_bool).unwrap_or(false) || s.map.nodes[target].image.is_some();
             if !child && s.map.nodes[target].locked() {
-                return Err("das Thema ist gesperrt (Start → Sperren hebt es auf)".into());
+                return Err(LOCKED.into());
             }
             let id = if child { s.map.add_child(target, "") } else { target };
             s.map.nodes[id].image = Some(key.into());

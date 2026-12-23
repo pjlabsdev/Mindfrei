@@ -28,7 +28,8 @@ impl Mindfrei {
                         }
                         draw::paint_icon(&mut draw::EguiPen { painter: ui.painter() }, ic, r.center(), 17.0);
                         if resp.tip_icon(format!("{} – Klick entfernt", ribbon::icon_label(ic))).clicked() {
-                            self.exec("node.icon", json!({"id": id, "icon": ic}));
+                            let with: Vec<NodeId> = self.targets().into_iter().filter(|&i| self.s.map.nodes[i].icons.contains(ic)).collect();
+                            self.exec_for(&with, "node.icon", json!({"icon": ic}));
                         }
                     }
                 });
@@ -67,24 +68,25 @@ impl Mindfrei {
         if n.free.is_some() {
             section(ui, "Freies Thema", Sec::open(), |ui| {
                 if pane_button(ui, Icon::MainBranch, tr("An das zentrale Thema anhängen")).tip(tr("Freies Thema wird zum Hauptast")).clicked() {
-                    self.exec("node.attach", json!({"id": id}));
+                    self.run("node.attach");
                 }
             });
         }
     }
 
     fn boundary_rows(&mut self, ui: &mut Ui, id: NodeId, current: Option<&str>) {
+        let framed: Vec<NodeId> = self.targets().into_iter().filter(|&i| self.s.map.nodes[i].boundary.is_some()).collect();
         colors(ui, BOUNDARIES.len() + 1, |ui| {
             for c in BOUNDARIES {
                 let col = parse_hex(c).unwrap_or(Color32::GRAY);
                 if swatch(ui, col, current == Some(c), c).clicked() {
-                    self.exec("node.boundary", json!({"id": id, "color": c}));
+                    self.exec_for(&framed, "node.boundary", json!({"color": c}));
                 }
             }
             self.color_wheel(ui, colors_ui::ColorTarget::Exec("node.boundary", "color", json!({"id": id})), current, &BOUNDARIES, Default::default());
         });
         if pane_button(ui, Icon::Delete, tr("Entfernen")).tip(tr("Umrandung entfernen; die Punkte bleiben")).clicked() {
-            self.exec("node.boundary", json!({"id": id, "color": null}));
+            self.exec_for(&framed, "node.boundary", json!({"color": null}));
         }
     }
 
@@ -99,7 +101,7 @@ impl Mindfrei {
                     self.run("node.imagePick");
                 }
                 if image.is_some() && pane_button(ui, Icon::Delete, tr("Entfernen")).tip(tr("Bild vom Punkt entfernen")).clicked() {
-                    self.exec("node.image", json!({"id": id, "file": null}));
+                    self.run("image.remove");
                 }
             });
             caption(ui, "Tipp: Bilddatei einfach auf einen Punkt ziehen.");
@@ -149,7 +151,8 @@ impl Mindfrei {
                 r.request_focus();
             }
             row(ui, tr("Name"), |ui| ui.add(TextEdit::singleline(&mut self.author).desired_width(ui.available_width())));
-            if pane_button_if(ui, !self.comment_draft.trim().is_empty(), Icon::Comment, tr("Hinzufügen")).tip(tr("Kommentar mit Name und Datum an den Punkt hängen")).clicked() {
+            let written = gate(!self.comment_draft.trim().is_empty(), "Zuerst den Kommentar schreiben");
+            if pane_button_if(ui, written, Icon::Comment, tr("Hinzufügen"), tr("Kommentar mit Name und Datum an den Punkt hängen")).clicked() {
                 let text = std::mem::take(&mut self.comment_draft);
                 let author = if self.author.trim().is_empty() { tr("Ich").to_string() } else { self.author.clone() };
                 self.exec("node.comment", json!({"id": id, "text": text, "author": author}));

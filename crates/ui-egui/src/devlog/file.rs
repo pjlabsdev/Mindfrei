@@ -1,13 +1,13 @@
 //! Logdateien: je Start eine, bei 10 MB geht es in der nächsten weiter; die ältesten fallen weg.
 
 use std::io::Write as _;
+use mindfrei_core::logs::{list as logs, PREFIX};
 use std::path::{Path, PathBuf};
 
 /// ab dieser Größe beginnt eine neue Datei
 const MAX_BYTES: u64 = 10 * 1024 * 1024;
 /// so viele Dateien bleiben liegen
 const MAX_FILES: usize = 20;
-const PREFIX: &str = "Mindfrei_";
 
 #[derive(Default)]
 pub(super) struct Out {
@@ -19,6 +19,8 @@ pub(super) struct Out {
     part: usize,
     bytes: u64,
     limit: u64,
+    /// erste Zeile: Version und System stehen in jeder Datei, auch in einer Fortsetzung
+    head: Option<String>,
 }
 
 impl Out {
@@ -66,7 +68,15 @@ impl Out {
     pub(super) fn line(&mut self, line: &str) {
         if self.bytes > 0 && self.bytes + line.len() as u64 > self.limit {
             self.next();
+            if let Some(h) = self.head.clone() {
+                self.write(&h);
+            }
         }
+        self.head.get_or_insert_with(|| line.to_string());
+        self.write(line);
+    }
+
+    fn write(&mut self, line: &str) {
         let Some(f) = &mut self.file else { return };
         match f.write_all(format!("{line}\n").as_bytes()) {
             Ok(()) => self.bytes += line.len() as u64 + 1,
@@ -77,25 +87,6 @@ impl Out {
             }
         }
     }
-}
-
-/// Eigene Logdateien im Ordner, älteste zuerst; fremde Dateien zählen nicht.
-fn logs(dir: &Path) -> Vec<(std::time::SystemTime, PathBuf, u64)> {
-    let mut list: Vec<_> = std::fs::read_dir(dir)
-        .into_iter()
-        .flatten()
-        .flatten()
-        .filter(|e| {
-            let n = e.file_name().to_string_lossy().into_owned();
-            n.starts_with(PREFIX) && n.ends_with(".log")
-        })
-        .filter_map(|e| {
-            let m = e.metadata().ok().filter(|m| m.is_file())?;
-            Some((m.modified().ok()?, e.path(), m.len()))
-        })
-        .collect();
-    list.sort();
-    list
 }
 
 fn prune(dir: &Path, keep: usize, current: Option<&Path>) {

@@ -47,6 +47,8 @@ pub(super) struct DevOptions {
     pub(super) content: bool,
 }
 
+pub(super) const LOG_OFF: &str = "Es läuft kein Protokoll: zuerst den Entwicklermodus einschalten";
+
 /// Bilder, nach denen feststeht, was ein Klick ausgelöst hat: Menüs und Fenster erscheinen erst im
 /// Bild danach.
 const SETTLE: u32 = 4;
@@ -60,8 +62,6 @@ struct Act {
     written: bool,
     /// auf einem Bedienelement; ein Klick ins Leere muss nichts auslösen
     control: bool,
-    /// auf einer ausgegrauten Schaltfläche
-    grey: bool,
     age: u32,
     before: state::State,
     /// Texte im Fenster vor dem Klick
@@ -88,7 +88,11 @@ pub(super) struct DevMode {
     /// im letzten Bild war ein Menü offen (egui vergisst es am Anfang jedes Bilds)
     menu: bool,
     status: String,
+    /// zuletzt geschriebener Zustand
+    state: String,
     errors: Vec<(&'static str, String)>,
+    /// Name der ausgegrauten Schaltfläche, die gerade gedrückt wurde
+    pub(super) grey: Option<String>,
     pub(super) win: window::LogWindow,
     /// Bereich der Ansicht: Dort stehen Texte aus der Mindmap
     pub(super) center: Option<Rect>,
@@ -100,7 +104,7 @@ pub(super) fn folder() -> Option<PathBuf> {
     #[cfg(test)]
     return tests::folder();
     #[cfg(not(test))]
-    extras::data_dir().map(|d| d.join("Protokolle"))
+    mindfrei_core::logs::folder()
 }
 
 impl Mindfrei {
@@ -122,6 +126,11 @@ impl Mindfrei {
                 devlog::start(None, want.detail.level());
                 self.dev.status = self.status.clone();
                 self.dev.win.restart();
+                self.dev.state.clear();
+                let own = state::own_settings(self);
+                if !own.is_empty() {
+                    devlog::add(Level::Debug, Kind::State, trf("Einstellungen, die vom Standard abweichen: {}", &[&own]));
+                }
             }
             devlog::set_content(want.content);
         } else if was {
@@ -163,7 +172,18 @@ impl Mindfrei {
             Seen::Keys(_) | Seen::Dropped(_) => false,
         };
         let Some(click) = devlog::begin_action() else { return };
-        self.dev.act = Some(Act { click, written: false, control, grey: false, age: 0, before: state::State::of(self, ctx), texts: self.dev.pressed.as_ref().map(|p| p.1), seen });
+        self.dev_state(ctx);
+        self.dev.act = Some(Act { click, written: false, control, age: 0, before: state::State::of(self, ctx), texts: self.dev.pressed.as_ref().map(|p| p.1), seen });
+    }
+
+    /// Schreibt den Zustand vor einer Handlung, sobald er anders ist als beim letzten Mal: Damit lässt
+    /// sich ein Fehler nachstellen.
+    fn dev_state(&mut self, ctx: &egui::Context) {
+        let now = state::describe(self, ctx);
+        if self.dev.state != now {
+            devlog::add(Level::Info, Kind::State, now.clone());
+            self.dev.state = now;
+        }
     }
 
     /// Klick, Tastenkürzel oder abgelegte Datei in diesem Bild; Getipptes zählt nicht.
@@ -220,9 +240,12 @@ impl Mindfrei {
                 Seen::Keys(k) => (Level::Info, Kind::Key, k.clone()),
                 Seen::Dropped(n) => (Level::Info, Kind::Click, trf("{} Dateien auf das Fenster gezogen", &[n])),
                 Seen::Pointer { at, id, button, place } => {
-                    a.grey = id.is_none() && names::is_grey(ctx, *at);
                     let painted = self.dev.pressed.as_ref().map(|p| p.0.as_str()).unwrap_or_default();
-                    let name = names::name(self, ctx, *id, *at, painted);
+                    let name = match self.dev.grey.take().filter(|_| *button == "Klick") {
+                        Some(g) if g.is_empty() => tr("Ausgegraute Schaltfläche").into(),
+                        Some(g) => format!("{} „{g}“", tr("Ausgegraute Schaltfläche")),
+                        None => names::name(self, ctx, *id, *at, painted),
+                    };
                     let button = if *button == "Klick" { String::new() } else { format!("{} ", tr(button)) };
                     (Level::Info, Kind::Click, format!("{button}{name} · {place} · x={:.0} y={:.0}", at.x, at.y))
                 }
@@ -242,8 +265,6 @@ impl Mindfrei {
         let tally = devlog::tally();
         if !changes.is_empty() {
             devlog::add(Level::Info, Kind::Effect, changes.join("; "));
-        } else if a.grey && tally.told == 0 {
-            devlog::add(Level::Warn, Kind::Blocked, tr("Die Schaltfläche ist gerade ausgegraut"));
         } else if tally == devlog::Tally::default() && a.control {
             // `now`: Dieses Bild ist noch nicht gezeichnet, da gibt es nichts zu vergleichen
             if !now && a.texts.is_some_and(|t| t != names::texts_hash(ctx)) {
@@ -269,6 +290,19 @@ impl Mindfrei {
             devlog::error(format!("{}: {}", tr(place), crate::i18n::tr_dyn(e)));
         }
         self.dev.errors = errors;
+    }
+
+    /// Hinweis, warum etwas nicht ging ([`Mindfrei::tell`]), auch wenn Hinweise abgeschaltet sind.
+    pub(super) fn dev_told(&mut self, kind: notice::Kind, what: Option<&str>, why: &str) {
+        if !devlog::on() {
+            return;
+        }
+        let text = what.map_or_else(|| why.to_string(), |w| format!("„{}“: {why}", crate::i18n::tr_dyn(w)));
+        match kind {
+            notice::Kind::Failed => devlog::error(text),
+            notice::Kind::Same => devlog::add(Level::Info, Kind::Blocked, text),
+            notice::Kind::Blocked | notice::Kind::Partly => devlog::add(Level::Warn, Kind::Blocked, text),
+        }
     }
 
     /// Laufendes Protokoll in der Statusleiste; ein Klick zeigt es.
@@ -303,8 +337,8 @@ impl Mindfrei {
             }
             #[cfg(not(target_arch = "wasm32"))]
             "dev.file" => match devlog::path() {
-                Some(p) => open_with_system(&p),
-                None => self.status = tr("Es läuft kein Protokoll: zuerst den Entwicklermodus einschalten").into(),
+                Some(p) => self.open_outside(&p),
+                None => self.refuse(Some("Logdatei öffnen"), LOG_OFF),
             },
             _ => return false,
         }

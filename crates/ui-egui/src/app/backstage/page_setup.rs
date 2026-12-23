@@ -212,7 +212,8 @@ fn frame(ui: &mut Ui, ps: &mut PageSetup) {
         ui.label("");
         field_row(ui, |ui| {
             ui.sys_checkbox(&mut ps.frame.filing, tr("Heftrand")).tip(tr("Linker Rand 20 mm zum Abheften (sonst 10 mm)"));
-            ui.add_enabled(ps.frame.kind == FrameKind::Norm, Check::new(&mut ps.frame.zones, tr("Feldeinteilung")));
+            let norm = gate(ps.frame.kind == FrameKind::Norm, gates::NORM_ONLY);
+            ui.add_gated(norm, "Feldeinteilung", Check::new(&mut ps.frame.zones, tr("Feldeinteilung")));
         });
         ui.end_row();
     }
@@ -259,13 +260,13 @@ fn canvas_sheet(ui: &mut Ui, ps: &mut PageSetup) {
     ui.label(tr("Arbeitsfläche"));
     ui.sys_checkbox(&mut ps.canvas, tr("Blatt auf der Arbeitsfläche zeigen"));
     ui.end_row();
-    let can = ps.canvas && !ps.fit_one && !ps.fit_width;
+    let can = gate(ps.canvas, "Zuerst „Blatt auf der Arbeitsfläche zeigen“ einschalten").and(!ps.fit_one && !ps.fit_width, gates::FITTED);
     ui.label("");
-    ui.add_enabled(can, Check::new(&mut ps.fixed, tr("Blatt fixieren"))).tip(tr("Zweige verschieben das Blatt nicht mit"));
+    ui.add_gated(can.clone(), "Blatt fixieren", Check::new(&mut ps.fixed, tr("Blatt fixieren"))).tip(tr("Zweige verschieben das Blatt nicht mit"));
     ui.end_row();
-    let on = can && ps.fixed;
+    let on = can.and(ps.fixed, gates::NOT_FIXED);
     ui.label(tr("Map ragt hinaus"));
-    ui.add_enabled_ui(on, |ui| {
+    ui.gated(on.clone(), "Map ragt hinaus", |ui| {
         combo("pj_sheet_overflow").width(FIELD_W).selected_text(tr(Overflow::ALL.iter().find(|o| o.0 == ps.overflow).map_or("", |o| o.2))).show_ui(ui, |ui| {
             for (o, _, name) in Overflow::ALL {
                 ui.selectable_value(&mut ps.overflow, o, tr(name));
@@ -274,7 +275,7 @@ fn canvas_sheet(ui: &mut Ui, ps: &mut PageSetup) {
     });
     ui.end_row();
     ui.label(tr("Anderes Papier"));
-    ui.add_enabled_ui(on, |ui| {
+    ui.gated(on, "Anderes Papier", |ui| {
         combo("pj_sheet_change").width(FIELD_W).selected_text(tr(OnChange::ALL.iter().find(|o| o.0 == ps.on_change).map_or("", |o| o.2))).show_ui(ui, |ui| {
             for (o, _, name) in OnChange::ALL {
                 ui.selectable_value(&mut ps.on_change, o, tr(name));

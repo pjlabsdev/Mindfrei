@@ -80,18 +80,20 @@ impl Mindfrei {
                 Part::Font => now.use_cell(&self.format_node(), self.s.map.depth(self.s.sel)),
                 Part::Topic => {}
             }
+        } else if self.targets().iter().any(|&i| crate::more::scriptable(&self.s.map.nodes[i].text)) {
+            now.no_script = None;
         }
         self.details = Some(Details::Topic(part, now.clone(), now));
         true
     }
 
-    /// Schritte als ein Verlaufsschritt ausführen, Fehler in die Statuszeile.
+    /// Schritte als ein Verlaufsschritt ausführen; ein Fehler erscheint als Hinweis.
     fn apply_steps(&mut self, label: &str, ids: &[NodeId], steps: &[(&'static str, Json)]) {
         if steps.is_empty() {
             return;
         }
         if let Err(e) = self.s.execute_batch(label, ids, steps) {
-            self.status = e;
+            self.failed(&e);
         }
         self.run_search();
     }

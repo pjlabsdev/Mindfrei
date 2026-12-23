@@ -41,7 +41,7 @@ pub(in crate::app) fn axis_fields(app: &mut Mindfrei, ui: &mut Ui, label_w: f32)
     let g = &mut app.gantt;
     ui.sys_checkbox(&mut g.year, tr("Jahr über den Monaten zeigen"));
     ui.sys_checkbox(&mut g.weeks, tr("Kalenderwochen zeigen"));
-    ui.add_enabled_ui(g.weeks, |ui| {
+    ui.gated(gate(g.weeks, gates::UNDER), "Beschriftung", |ui| {
         indented(ui, label_w, "Beschriftung:", |ui| {
             ui.sys_radio_value(&mut g.week_label, true, trf("KW {}", &[&52]));
             ui.sys_radio_value(&mut g.week_label, false, "52");
@@ -54,7 +54,7 @@ pub(in crate::app) fn axis_fields(app: &mut Mindfrei, ui: &mut Ui, label_w: f32)
 pub(in crate::app) fn summary_fields(app: &mut Mindfrei, ui: &mut Ui, label_w: f32) {
     let s = &mut app.gantt.summary;
     ui.sys_checkbox(&mut s.show, tr("Sammelbalken über zusammengehörigen Aufgaben zeigen"));
-    ui.add_enabled_ui(s.show, |ui| {
+    ui.gated(gate(s.show, gates::UNDER), "Sammelbalken", |ui| {
         let shapes = [(SummaryShape::Line, "Feine Linie"), (SummaryShape::Slim, "Schmaler Balken"), (SummaryShape::Bold, "Kräftig mit Spitzen")];
         indented(ui, label_w, "Form:", |ui| {
             let shown = shapes.iter().find(|f| f.0 == s.shape).map_or("", |f| f.1);

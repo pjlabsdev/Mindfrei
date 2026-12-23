@@ -20,7 +20,7 @@ pub(super) fn developer(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         .info("„Alles“ enthält auch Abfragen, Zwischenschritte und Meldungen der verwendeten Bibliotheken. „Nur Probleme“ enthält Fehler und alles, was nicht ausgelöst wurde.")
         .under(on)
         .select(ui, k, &mut app.beh.dev.detail, &[(Detail::All, "Alles"), (Detail::Normal, "Bedienung und Befehle"), (Detail::Problems, "Nur Probleme")]);
-    ui.add_enabled_ui(on, |ui| {
+    ui.gated(gate(on, "Dafür zuerst den Entwicklermodus einschalten"), "Texte aus Mindmaps mitschreiben", |ui| {
         ui.horizontal(|ui| {
             ui.add_space(24.0);
             check(ui, k, &mut app.beh.dev.content, "Texte aus Mindmaps mitschreiben", Some("Aus: Statt der Texte steht nur ihre Länge im Protokoll. Dateinamen stehen immer darin, Kennwörter nie."));
@@ -33,11 +33,11 @@ pub(super) fn developer(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         app.run("dev.log");
     }
     #[cfg(not(target_arch = "wasm32"))]
-    log_files(ui, k);
+    log_files(app, ui, k);
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-fn log_files(ui: &mut Ui, k: &Tok) {
+fn log_files(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let Some(dir) = crate::app::devmode::folder() else { return };
     // den Ordner nicht in jedem Bild lesen
     let key = egui::Id::unique("pj_log_size");
@@ -62,15 +62,15 @@ fn log_files(ui: &mut Ui, k: &Tok) {
         ui.label(trf("{} Dateien, {} MB", &[&count, &format!("{:.1}", bytes as f64 / 1_048_576.0)]));
     });
     ui.horizontal_wrapped(|ui| {
-        if ui.add_enabled(current.is_some(), egui::Button::new(tr("Logdatei öffnen"))).clicked() {
+        if ui.button_if(gate(current.is_some(), crate::app::devmode::LOG_OFF), "Logdatei öffnen").clicked() {
             if let Some(p) = &current {
-                crate::app::open_with_system(p);
+                app.open_outside(p);
             }
         }
-        if ui.add_enabled(count > 0, egui::Button::new(tr("Ordner öffnen"))).clicked() {
-            crate::app::open_with_system(&dir);
+        if ui.button_if(gate(count > 0, "Es gibt noch kein Protokoll"), "Ordner öffnen").clicked() {
+            app.open_outside(&dir);
         }
-        if ui.add_enabled(count > usize::from(current.is_some()), egui::Button::new(tr("Alte Protokolle löschen"))).clicked() {
+        if ui.button_if(gate(count > usize::from(current.is_some()), "Es gibt keine alten Protokolle"), "Alte Protokolle löschen").clicked() {
             devlog::clear_old(&dir, current.as_deref());
             ui.data_mut(|d| d.remove::<(f64, usize, u64)>(key));
         }

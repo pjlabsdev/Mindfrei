@@ -20,7 +20,7 @@ pub(super) fn tab_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 (crate::page::Orientation::Landscape, Icon::Landscape, "Querformat", "Blatt quer", "paper.landscape"),
                 (crate::page::Orientation::Auto, Icon::AutoOrient, "Automatisch", "Hoch oder quer, je nach Form der Map", "paper.auto"),
             ] {
-                if small(ui, k, icon, name, tip, ps.canvas && ps.orientation == o, ps.paper != "custom" || !ps.canvas).clicked() {
+                if small(ui, k, icon, name, tip, ps.canvas && ps.orientation == o, app.gate(id)).clicked() {
                     app.run(id);
                 }
             }
@@ -63,7 +63,7 @@ pub(super) fn tab_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 ("breaks", g.breaks, "Umbrüche", "Gestrichelte Linien zwischen den Blättern; werden nicht gedruckt"),
                 ("info", g.info, "Blattangabe", "Format, Größe und Maßstab unter dem Blatt; wird nicht gedruckt"),
             ] {
-                if check_if(ui, name, tip, on, ps.canvas) {
+                if check_if(ui, name, tip, on, app.gate(&format!("page.guide.{key}"))) {
                     app.exec("style.paper", json!({"guides": {key: !on}}));
                 }
             }
@@ -90,7 +90,7 @@ pub(super) fn tab_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 
 /// Pfeil neben dem Kästchen „Raster“ im Register Ansicht: Einrasten, Rastereinstellungen, Papier.
 pub(super) fn grid_menu(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let b = menu_arrow(ui, k, "Raster einstellen …");
+    let b = menu_arrow(ui, k, "Raster einstellen …", true);
     quick::named(ui, "view.gridSettings", b.rect);
     keytips::register(ui.ctx(), tr("Raster\neinstellen"), b.rect);
     crate::app::syslook::popup(&b).show(|ui| {
@@ -172,6 +172,7 @@ pub(in crate::app) fn margins_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, p
             let extra = if m.iter().all(|v| *v == m[0]) { format!("{l} mm") } else { format!("{t} / {b} / {l} / {r} mm") };
             if office::menu_row(ui, k, Lead::None, crate::i18n::trc("Seitenrand", name), &extra, cur == Some(id), true).tip(tr("Oben / Unten / Links / Rechts")).clicked() {
                 app.exec("style.paper", json!({"margins": id}));
+                app.fit_next |= !ps.canvas;
                 ui.close();
             }
         }
@@ -185,6 +186,7 @@ pub(in crate::app) fn margins_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, p
                 for (key, name, v) in row {
                     if let Some(v) = mm_field(ui, key, crate::i18n::trc("Seitenrand", name), v, 0.0..=MARGIN_MAX) {
                         app.exec("style.paper", json!({"margins": {key: v}}));
+                        app.fit_next |= !ps.canvas;
                     }
                     ui.add_space(10.0);
                 }
@@ -241,7 +243,7 @@ const PAPER_COLORS: [(&str, &str); 12] = [
 
 /// Lage des Blatts: fixieren, Verhalten beim Hinausragen und bei anderem Papier.
 pub(in crate::app) fn behaviour_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &PageSetup) {
-    let b = small_menu(ui, k, Icon::Lock, "Blattlage", "Blatt fixieren, neu ausrichten und Verhalten, wenn die Map hinausragt", ps.pins(), ps.canvas);
+    let b = small_menu(ui, k, Icon::Lock, "Blattlage", "Blatt fixieren, neu ausrichten und Verhalten, wenn die Map hinausragt", ps.pins(), app.gate("menu.sheetBehaviour"));
     crate::app::syslook::popup(&b).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
         ui.set_width(280.0);
         sheet_behaviour(app, ui, k, ps);

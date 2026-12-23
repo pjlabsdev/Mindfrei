@@ -90,7 +90,7 @@ impl<'a> Row<'a> {
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 8.0;
             let r = ui
-                .add_enabled_ui(self.under.unwrap_or(true), |ui| {
+                .gated(gate(self.under.unwrap_or(true), gates::UNDER), self.label, |ui| {
                     let text = ui.visuals().text_color();
                     let g = ui.painter().layout(crate::i18n::tr(self.label).to_string(), egui::TextStyle::Body.resolve(ui.style()), text, label_w - indent);
                     let (r, resp) = ui.allocate_exact_size(vec2(label_w, h.max(g.size().y)), Sense::hover());

@@ -71,7 +71,7 @@ fn size_field(ui: &mut Ui, label: &str, v: &mut Option<f32>, range: (f32, f32), 
             *v = on.then_some(default);
         }
         let mut x = v.unwrap_or(default);
-        if ui.add_enabled_ui(on, |ui| crate::app::syslook::cm_field(ui, &mut x, range.0..=range.1)).inner.changed() {
+        if ui.gated(gate(on, "Zuerst das Kästchen davor einschalten"), label, |ui| crate::app::syslook::cm_field(ui, &mut x, range.0..=range.1)).inner.changed() {
             *v = Some(x);
         }
     });
@@ -108,7 +108,7 @@ impl Mindfrei {
             heading(ui, "Einstellung für optimale Breite");
             crate::app::syslook::field_row(ui, |ui| {
                 ui.sys_radio_value(&mut fit, 0, tr("Feste Spaltenbreite:"));
-                ui.add_enabled_ui(fit == 0, |ui| crate::app::syslook::cm_field(ui, &mut width, WIDTH_RANGE.0..=WIDTH_RANGE.1));
+                ui.gated(gate(fit == 0, "Zuerst „Feste Spaltenbreite“ wählen"), "Feste Spaltenbreite:", |ui| crate::app::syslook::cm_field(ui, &mut width, WIDTH_RANGE.0..=WIDTH_RANGE.1));
             });
             ui.sys_radio_value(&mut fit, 1, tr("Optimale Breite: Inhalt"));
             ui.sys_radio_value(&mut fit, 2, tr("Optimale Breite: Fenster"));
@@ -165,7 +165,7 @@ impl Mindfrei {
             number(ui, "Spaltenanzahl:", &mut cols, MAX_COLS);
             number(ui, "Zeilenanzahl:", &mut rows, MAX_ROWS);
             ui.add_space(4.0);
-            ui.add_enabled_ui(several, |ui| ui.sys_checkbox(&mut merge, tr("Zellen vor dem Teilen zusammenführen")));
+            ui.gated(gate(several, "Dafür mehrere Zellen markieren"), "Zellen vor dem Teilen zusammenführen", |ui| ui.sys_checkbox(&mut merge, tr("Zellen vor dem Teilen zusammenführen")));
         });
         if r.is("OK") {
             if let Some((id, a)) = self.table_target() {
@@ -209,7 +209,7 @@ impl Mindfrei {
                             p.margin = own.then_some((7.0, 2.4));
                         }
                         let mut m = p.margin.unwrap_or((7.0, 2.4));
-                        ui.add_enabled_ui(own, |ui| {
+                        ui.gated(gate(own, gates::UNDER), "Eigene Abstände", |ui| {
                             for (l, v) in [("Links und rechts:", &mut m.0), ("Oben und unten:", &mut m.1)] {
                                 crate::app::syslook::field_row(ui, |ui| {
                                     crate::app::syslook::field_label(ui, 120.0, tr(l));

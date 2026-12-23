@@ -886,7 +886,6 @@ Idee festhalten	Anotar idea
 Brainstorming	Lluvia de ideas
 text fehlt	falta text
 Karte verschieben	Mover tarjeta
-nur Karten (Unterpunkte der Spalten) lassen sich verschieben	solo se pueden mover tarjetas (subtemas de las columnas)
 dorthin kann die Karte nicht	la tarjeta no puede ir allí
 `size` muss eine Zahl sein	`size` debe ser un número
 Schriftgröße von 1 bis 400	tamaño de fuente de 1 a 400
@@ -929,7 +928,7 @@ unerwartetes Ende	final inesperado
 „{“ ohne „}“	«{» sin «}»
 Formel zu lang (höchstens 2000 Zeichen)	fórmula demasiado larga (máximo 2000 caracteres)
 Formel: {}	Fórmula: {}
-Dateityp „.{}“ wird nicht unterstützt (mm, emmx, xmind, mmap, itmz, smmx, mindnode, mup, opml, md, txt)	el tipo de archivo «.{}» no es compatible (mm, emmx, xmind, mmap, itmz, smmx, mindnode, mup, opml, md, txt)
+Dateityp „.{}“ wird nicht unterstützt (mm, emmx, xmind, mmap, itmz, smmx, mindnode, mup, km, json, opml, md, txt, html, docx, pdf)	el tipo de archivo «.{}» no es compatible (mm, emmx, xmind, mmap, itmz, smmx, mindnode, mup, km, json, opml, md, txt, html, docx, pdf)
 Die Gliederung ist zu tief verschachtelt – Mindfrei verarbeitet höchstens {} Ebenen.	El esquema está demasiado anidado: Mindfrei admite como máximo {} niveles.
 keine Gliederung gefunden	no se encontró ningún esquema
 kein gültiges Archiv: {}	archivo comprimido no válido: {}
@@ -1454,7 +1453,6 @@ Doppelklick	Doble clic
 Klick	Clic
 Rechtsklick	Clic derecho
 {} Dateien auf das Fenster gezogen	{} archivos arrastrados a la ventana
-Die Schaltfläche ist gerade ausgegraut	El botón está atenuado en este momento
 Die Anzeige hat sich geändert	La pantalla ha cambiado
 Der Klick hat nichts Messbares ausgelöst	El clic no produjo ningún efecto medible
 ● Protokoll	● Registro
@@ -1526,6 +1524,23 @@ Sicherungskopie	Copia de seguridad
 Absturz	Cierre inesperado
 ‹{} Zeichen›	‹{} caracteres›
 Klicken zeigt nur, was zu dieser Handlung gehört	Haz clic para ver solo lo que pertenece a esta acción
+Dafür zuerst den Entwicklermodus einschalten	Primero activa el modo de desarrollador
+Es gibt noch kein Protokoll	Todavía no hay ningún registro
+Es gibt keine alten Protokolle	No hay registros antiguos
+Build {}	Compilación {}
+Einstellungen, die vom Standard abweichen: {}	Ajustes distintos de los predeterminados: {}
+{} Beziehungen	{} relaciones
+Seite {} von {}	Página {} de {}
+Punkt {} (Ebene {}, {} Unterpunkte)	Tema {} (nivel {}, {} subtemas)
+mit Papierformat	con tamaño de papel
+Vollbild	Pantalla completa
+maximiert	maximizada
+dunkel	oscuro
+hell	claro
+Protokoll lesen	Leer registro
+es gibt noch kein Protokoll (Datei › Einstellungen › Entwickler)	todavía no hay ningún registro (Archivo › Configuración › Desarrollador)
+kein Datenordner	no hay carpeta de datos
+keine Logdatei „{}“	no existe el archivo de registro «{}»
 Kennwort	Contraseña
 Kennwort bestätigen	Confirmar contraseña
 Die Kennwörter stimmen nicht überein.	Las contraseñas no coinciden.
@@ -3087,7 +3102,6 @@ Zellen einfügen und füllen	Pegar celdas
 Zellen formatieren	Dar formato a celdas
 Zellen in mehrere teilen	Dividir celdas en varias
 Zellinhalte löschen	Borrar contenido de las celdas
-der Punkt ist gesperrt	el tema está bloqueado
 der Punkt hat keine Tabelle	el tema no tiene tabla
 der Punkt hat schon eine Tabelle	el tema ya tiene una tabla
 höchstens {} Zeilen	como máximo {} filas
@@ -3983,3 +3997,343 @@ Stärke der Beziehung	Grosor de la relación
 Strichart der Beziehung	Tipo de trazo de la relación
 Pfeilspitze am Anfang	Punta de flecha al inicio
 Pfeilspitze am Ende	Punta de flecha al final
+# Hinweise, warum eine Funktion gerade nicht geht
+Alle Äste sind schon ausgeklappt	Todas las ramas ya están expandidas
+Alle Äste sind schon eingeklappt	Todas las ramas ya están contraídas
+Am Bild ist nichts geändert	No hay ningún cambio en la imagen
+Ausgewählt ist eine Beziehung. Zuerst einen Punkt anklicken.	Hay una relación seleccionada. Haga clic primero en un tema.
+Bei {} von {} Punkten ging es nicht: {}	No fue posible en {} de {} temas: {}
+Beim eigenen Format bestimmen Breite und Höhe die Ausrichtung	En un tamaño personalizado, el ancho y el alto determinan la orientación
+Beschriftungen gibt es nur unter dem Menüband	Los textos solo están disponibles debajo de la cinta
+Cliparts sind Zeichnungen: Das geht nur mit Bildern	Las imágenes prediseñadas son dibujos: esto solo funciona con imágenes
+Dafür fehlt gerade die Voraussetzung	Falta algo necesario para esto en este momento
+Dafür mehrere Zellen markieren	Seleccione varias celdas para esto
+Dafür mindestens zwei freie Themen auswählen	Seleccione al menos dos temas flotantes para esto
+Dafür zuerst eine Papiergröße wählen (Papierformat › Papier)	Elija primero un tamaño de papel (Tamaño de papel › Papel)
+Dafür zuerst eine Zelle der Tabelle anklicken	Haga clic primero en una celda de la tabla
+Dafür zuerst mehrere Zellen markieren (mit der Maus ziehen)	Seleccione primero varias celdas (arrastre con el ratón)
+Darüber liegt kein weiterer Ordner	No hay ninguna carpeta por encima de esta
+Darüber steht kein Nachbarpunkt, unter den der Punkt rücken könnte	No hay ningún tema hermano encima bajo el que pueda pasar este tema
+Das Bild fehlt oder lässt sich nicht laden	La imagen falta o no se puede cargar
+Das Bild hat keine Korrekturen	La imagen no tiene correcciones
+Das Bild hat schon seine Standardgröße	La imagen ya tiene su tamaño predeterminado
+Das Bild ist nur verknüpft. „Einbetten“ übernimmt es in die Map, dann geht es.	La imagen solo está vinculada. «Incrustar» la guarda en el mapa y entonces funciona.
+Das Bild ist schon eingebettet	La imagen ya está incrustada
+Das Feld steht schon an erster Stelle	El campo ya está en primer lugar
+Das Feld steht schon an letzter Stelle	El campo ya está en último lugar
+Das geht nur in der Ansicht Mindmap	Esto solo funciona en la vista Mapa mental
+Das geht nur mit einem einzelnen Punkt, gerade sind mehrere ausgewählt	Esto solo funciona con un único tema y ahora hay varios seleccionados
+Das geht nur, wenn die Äste auf beiden Seiten der Mitte liegen	Esto solo funciona si las ramas están a ambos lados del centro
+Das gilt für den ganzen Punkt, nicht für einzelne Zellen. Esc wählt den Punkt aus.	Esto se aplica a todo el tema, no a celdas sueltas. Esc selecciona el tema.
+Das ist die erste Seite	Esta es la primera página
+Das ist die letzte Seite	Esta es la última página
+Das ist schon die Startseite	Esta ya es la página de inicio
+Das zentrale Thema bestimmt das Raster, ausrichten lassen sich nur die übrigen Punkte	El tema central determina la cuadrícula, solo se pueden alinear los demás temas
+Das zentrale Thema hat keine Astlinie	El tema central no tiene línea de rama
+Das zentrale Thema hat keine Nachbarpunkte. „Unterpunkt“ legt einen neuen Hauptast an.	El tema central no tiene temas hermanos. «Subtema» crea un nuevo tema principal.
+Das zentrale Thema kann kein Hauptast werden	El tema central no puede convertirse en tema principal
+Das zentrale Thema kann kein Meilenstein sein	El tema central no puede ser un hito
+Das zentrale Thema lässt sich nicht ausschneiden	El tema central no se puede cortar
+Das zentrale Thema lässt sich nicht duplizieren	El tema central no se puede duplicar
+Das zentrale Thema lässt sich nicht einklappen	El tema central no se puede contraer
+Das zentrale Thema lässt sich nicht löschen	El tema central no se puede eliminar
+Das zentrale Thema lässt sich nicht lösen	El tema central no se puede separar
+Das zentrale Thema lässt sich nicht teilen	El tema central no se puede dividir
+Das zentrale Thema steht immer in der Mitte und hat keine Reihenfolge	El tema central está siempre en el centro y no tiene orden
+Das zentrale Thema steht schon ganz oben	El tema central ya está en lo más alto
+Das zentrale Thema zeigt schon die ganze Map	El tema central ya muestra todo el mapa
+Das zentrale Thema zeigt schon die ganze Map. Für den Fokus einen anderen Punkt auswählen.	El tema central ya muestra todo el mapa. Seleccione otro tema para el enfoque.
+Davor war keine andere Seite offen	Antes no había ninguna otra página abierta
+Der Befehl steht schon in der Symbolleiste	El comando ya está en la barra
+Der Befehl steht schon ganz oben	El comando ya está arriba del todo
+Der Befehl steht schon ganz unten	El comando ya está abajo del todo
+Der Heftrand gehört zum Rahmen. Zuerst einen Rahmen wählen.	El margen de encuadernación pertenece al marco. Elija primero un marco.
+Der Punkt hat keine Symbole	El tema no tiene iconos
+Der Punkt hat keine Unterpunkte	El tema no tiene subtemas
+Der Punkt hat keine Unterpunkte, die sich sortieren lassen	El tema no tiene subtemas que se puedan ordenar
+Der Punkt hat keine Unterpunkte, die sich zusammenfassen lassen	El tema no tiene subtemas que se puedan resumir
+Der Punkt hat keine Verknüpfung zu einem Vorgänger	El tema no tiene ningún vínculo con una predecesora
+Der Punkt hat keinen Kommentar	El tema no tiene ningún comentario
+Der Punkt hat keinen Text	El tema no tiene texto
+Der Punkt hat noch keine Formel	El tema aún no tiene ninguna fórmula
+Der Punkt hat schon eine Tabelle	El tema ya tiene una tabla
+Der Punkt hängt schon direkt am zentralen Thema	El tema ya cuelga directamente del tema central
+Der Punkt ist kein freies Thema	El tema no es un tema flotante
+Der Punkt ist schon ein Hauptast	El tema ya es un tema principal
+Der Punkt ist schon ein freies Thema	El tema ya es un tema flotante
+Der Punkt liegt schon an seiner üblichen Stelle	El tema ya está en su lugar habitual
+Der Punkt steht schon an erster Stelle	El tema ya está en primer lugar
+Der Punkt steht schon an letzter Stelle	El tema ya está en último lugar
+Der Schriftkopf hat noch keine Felder	El cajetín aún no tiene campos
+Der Schriftkopf hat schon so viele Felder, wie er haben kann	El cajetín ya tiene todos los campos que admite
+Der Text hat keine eigene Formatierung	El texto no tiene formato propio
+Der Text hat nur eine Zeile. Zum Teilen mehrere Zeilen schreiben (Umschalt+Enter).	El texto tiene una sola línea. Para dividirlo, escriba varias líneas (Mayús+Intro).
+Der gesuchte Text kommt in der Map nicht vor	El texto buscado no aparece en el mapa
+der gesuchte Text kommt in der Map nicht vor	el texto buscado no aparece en el mapa
+der gesuchte Text steht nicht im ausgewählten Punkt	el texto buscado no está en el tema seleccionado
+Der heutige Tag passt nicht zum anderen Datum	El día de hoy no encaja con la otra fecha
+Der letzte Druckauftrag wird noch gesendet	El último trabajo de impresión aún se está enviando
+Der vorige Druckauftrag wird noch gesendet	El trabajo de impresión anterior aún se está enviando
+Die Datei hat kein Kennwort	El archivo no tiene contraseña
+Die Datei hat nur diese eine Seite	El archivo solo tiene esta página
+Die Datei ist gespeichert, im Versionsverlauf fehlt diese Fassung aber: {}	El archivo está guardado, pero esta versión falta en el historial de versiones: {}
+Die Datei liegt nicht mehr an dieser Stelle	El archivo ya no está en este lugar
+Die Drucker werden noch gesucht	Aún se están buscando las impresoras
+Die Feldeinteilung gibt es nur beim Normrahmen (ISO 5457)	La división en zonas solo existe con el marco normalizado (ISO 5457)
+Die Felder sind schon automatisch angeordnet	Los campos ya están ordenados automáticamente
+Die Folie steht schon an erster Stelle	La diapositiva ya está en primer lugar
+Die Folie steht schon an letzter Stelle	La diapositiva ya está en último lugar
+Die Formel hat einen Fehler, die Vorschau zeigt ihn	La fórmula tiene un error, la vista previa lo muestra
+Die Hauptäste sind schon gleichmäßig verteilt	Los temas principales ya están repartidos por igual
+Die Linie ist nicht von Hand gebogen	La línea no está curvada a mano
+Die Linie liegt schon im Hintergrund	La línea ya está al fondo
+Die Linie liegt schon im Vordergrund	La línea ya está al frente
+Die Liste ist ausgeschaltet (Datei › Einstellungen › Anzeige)	La lista está desactivada (Archivo › Configuración › Visualización)
+Die Liste ist schon leer	La lista ya está vacía
+Die Map hat kein Hintergrundbild	El mapa no tiene imagen de fondo
+Die Map hat kein Wasserzeichen	El mapa no tiene marca de agua
+Die Map hat keine verknüpften Bilder, alle sind schon eingebettet	El mapa no tiene imágenes vinculadas, todas están ya incrustadas
+Die Map hat keine Äste zum Einklappen	El mapa no tiene ramas que contraer
+Die Map zeigt schon genau diese Ebenen	El mapa ya muestra exactamente estos niveles
+Die Reihenfolge zählt erst ab zwei Kopien	El orden solo importa a partir de dos copias
+Die Schrift hat schon die größte Stufe	La letra ya tiene el tamaño máximo
+Die Schrift hat schon die kleinste Stufe	La letra ya tiene el tamaño mínimo
+Die Seite steht schon ganz links	La página ya está a la izquierda del todo
+Die Seite steht schon ganz rechts	La página ya está a la derecha del todo
+Die Tabelle hat nur eine Spalte	La tabla solo tiene una columna
+Die Tabelle hat nur eine Zeile	La tabla solo tiene una fila
+Die Unterpunkte stehen schon in alphabetischer Reihenfolge	Los subtemas ya están en orden alfabético
+Die Zelle hat noch keine Formel	La celda aún no tiene ninguna fórmula
+Die ausgewählten Punkte stehen schon ganz oben	Los temas seleccionados ya están arriba del todo
+Die ausgewählten Punkte stehen schon ganz unten	Los temas seleccionados ya están abajo del todo
+Die ausgewählten Äste stehen alle auf der gezeigten Seite. Für andere Seiten „Alles“ wählen.	Las ramas seleccionadas están todas en la página mostrada. Elija «Todo» para otras páginas.
+Diese Ansicht hat keinen Zoom. Er wirkt in den Ansichten Mindmap und Gantt.	Esta vista no tiene zoom. Funciona en las vistas Mapa mental y Gantt.
+Diese Farbe ist unter dem Namen schon gespeichert	Este color ya está guardado con este nombre
+Dieses Dateiformat enthält immer alle Punkte	Este formato de archivo siempre contiene todos los temas
+Ein Feld muss bleiben. „Anzeigen“ blendet den ganzen Schriftkopf aus.	Debe quedar un campo. «Mostrar» oculta todo el cajetín.
+Ein Punkt kann nicht auf sich selbst zeigen. Einen anderen Punkt anklicken.	Un tema no puede apuntar a sí mismo. Haga clic en otro tema.
+Eingepasst folgt das Blatt immer der Map. Zuerst einen festen Maßstab wählen.	Con el ajuste automático, la hoja siempre sigue al mapa. Elija primero una escala fija.
+Es gibt keine Fußzeile	No hay pie de página
+Es gibt keine Kopfzeile	No hay encabezado
+Es gibt keine Seitenzahlen	No hay números de página
+Es gibt keine eigenen Folien. Die Präsentation folgt gerade der Map.	No hay diapositivas propias. La presentación sigue ahora al mapa.
+Es gibt nichts rückgängig zu machen	No hay nada que deshacer
+Es gibt nichts zu wiederholen	No hay nada que rehacer
+Es gilt schon der übliche Ordner	Ya se usa la carpeta habitual
+Es ist kein Plan festgehalten	No hay ningún plan guardado
+Es ist nichts ausgewählt. Zuerst einen Punkt anklicken.	No hay nada seleccionado. Haga clic primero en un tema.
+Es ist noch kein Datum eingetragen	Aún no se ha indicado ninguna fecha
+Es ist noch kein Schritt aufgezeichnet	Aún no se ha grabado ningún paso
+Freie Themen haben keine Reihenfolge, sie lassen sich mit der Maus verschieben	Los temas flotantes no tienen orden, se mueven con el ratón
+Für dieses Wort gibt es keinen Vorschlag	No hay sugerencias para esta palabra
+Gerade läuft eine Aufnahme. Zuerst die Aufnahme beenden.	Hay una grabación en curso. Detenga primero la grabación.
+Geteilt wird über der Zeile mit der Einfügemarke. Dafür eine Zelle ab der zweiten Zeile anklicken.	La tabla se divide encima de la fila del cursor. Haga clic en una celda a partir de la segunda fila.
+Größer geht es nicht	No puede ser más grande
+Hier gibt es gerade nichts zu ändern	Aquí no hay nada que cambiar ahora
+Im Browser läuft immer die neueste Version	En el navegador siempre se ejecuta la versión más reciente
+Im Text steht nichts, was sich hoch- oder tiefstellen lässt. Das geht mit Ziffern und + − = ( ).	En el texto no hay nada que pueda ir como superíndice o subíndice. Funciona con cifras y + − = ( ).
+In Tabellenzellen gibt es kein Hoch- und Tiefstellen	En las celdas de una tabla no hay superíndice ni subíndice
+In der Map ist keine Linie von Hand gebogen	Ninguna línea del mapa está curvada a mano
+In der Map ist nichts von Hand verschoben	No hay nada movido a mano en el mapa
+Kein Punkt trägt diesen Tag	Ningún tema tiene esta etiqueta
+Kleiner geht es nicht	No puede ser más pequeño
+Kopien gibt es nur auf einem Drucker, nicht als PDF	Las copias solo existen en una impresora, no como PDF
+Neustart fehlgeschlagen: {}	Error al reiniciar: {}
+Solche Punkte gibt es in der Map nicht	No hay temas de ese tipo en el mapa
+Unbekannter Befehl: {}	Comando desconocido: {}
+Verschieben	Mover
+Vom Bild muss etwas übrig bleiben	Debe quedar algo de la imagen
+Von diesem Punkt stammt das Format. Einen anderen Punkt nehmen.	El formato procede de este tema. Elija otro tema.
+Zuerst ankreuzen, was übernommen werden soll	Marque primero lo que desea importar
+Zuerst auf „Tasten aufnehmen“ klicken und die Tasten drücken	Haga clic primero en «Grabar teclas» y pulse las teclas
+Zuerst darüber eine Spalte wählen	Elija primero una columna arriba
+Zuerst das Fenster darüber schließen	Cierre primero la ventana que está encima
+Zuerst das Kästchen darüber einschalten	Active primero la casilla de arriba
+Zuerst das Kästchen davor einschalten	Active primero la casilla de delante
+Zuerst den Kommentar schreiben	Escriba primero el comentario
+Zuerst die Symbolleiste einblenden (Kästchen darüber)	Muestre primero la barra (casilla de arriba)
+Zuerst ein Kennwort eingeben	Introduzca primero una contraseña
+Zuerst ein Trennzeichen eingeben	Introduzca primero un separador
+Zuerst eine Aufgabe im Diagramm anklicken	Haga clic primero en una tarea del diagrama
+Zuerst eine Spalte wählen	Elija primero una columna
+Zuerst eine Stärke einstellen, noch hat das Bild keinen Rahmen	Elija primero un grosor, la imagen aún no tiene borde
+Zuerst eine Vorlage anklicken	Haga clic primero en una plantilla
+Zuerst einen Befehl wählen	Elija primero un comando
+Zuerst einen Dateinamen eingeben	Introduzca primero un nombre de archivo
+Zuerst einen Namen eingeben	Introduzca primero un nombre
+Zuerst einen Ordner aus der Liste wählen	Elija primero una carpeta de la lista
+Zuerst einen neuen Namen eingeben	Introduzca primero un nombre nuevo
+Zuerst eingeben, wonach gesucht werden soll	Escriba primero lo que desea buscar
+Zuerst links einen Befehl auswählen	Seleccione primero un comando a la izquierda
+Zuerst mit „Suchen“ einen Text eingeben	Escriba primero un texto con «Buscar»
+Zuerst rechts einen Befehl auswählen	Seleccione primero un comando a la derecha
+Zuerst „Blatt auf der Arbeitsfläche zeigen“ einschalten	Active primero «Mostrar la hoja en el lienzo»
+Zuerst „Blatt fixieren“ einschalten	Active primero «Fijar la hoja»
+Zuerst „Feste Spaltenbreite“ wählen	Elija primero «Ancho de columna fijo»
+Zuerst „Wochen“ einschalten	Active primero «Semanas»
+nichts zu exportieren	no hay nada que exportar
+{} Bilder ließen sich nicht einbetten: {}	No se pudieron incrustar {} imágenes: {}
+Über dem zentralen Thema gibt es keine weitere Ebene	No hay ningún nivel por encima del tema central
+1 Punkt ausgewählt	1 tema seleccionado
+1 Punkt geändert	1 tema modificado
+12 Sekunden	12 segundos
+3 Sekunden	3 segundos
+6 Sekunden	6 segundos
+Bis zum Schließen	Hasta que se cierre
+Das geht gerade nicht	Esto no es posible ahora
+Das ging nicht überall	No fue posible en todos los casos
+Das hat nicht geklappt	Eso no ha funcionado
+Der Hinweis erscheint oben über der Arbeitsfläche und nennt den Grund, etwa einen gesperrten Punkt oder eine fehlende Auswahl. Ausgeschaltet steht der Grund nur in der Statusleiste und im Infotext der Schaltfläche. Fehler erscheinen auch dann, wo keine Statusleiste zu sehen ist.	El aviso aparece en la parte superior del lienzo e indica el motivo, por ejemplo, un tema bloqueado o que falta una selección. Si se desactiva, el motivo solo aparece en la barra de estado y en la información del botón. Los errores siguen apareciendo donde no hay barra de estado.
+Einen Punkt oder eine Beziehung in der Map anklicken, um den Inhalt und das Aussehen hier zu ändern.	Haga clic en un tema o una relación del mapa para cambiar aquí su contenido y su aspecto.
+Geht gerade nicht: {}	No es posible ahora: {}
+Hier ändert sich nichts	Aquí no cambia nada
+Hinweis bleibt stehen:	El aviso permanece:
+Hinweis einblenden, wenn eine Funktion gerade nicht geht	Mostrar un aviso cuando una función no está disponible
+Hinweis schließen	Cerrar aviso
+Hinweise einstellen	Configurar los avisos
+Hinweise	Avisos
+Nichts ausgewählt	Nada seleccionado
+Symbol: {}	Icono: {}
+das Thema ist gesperrt (Start › Sperren hebt es auf)	el tema está bloqueado (Inicio › Bloquear lo desbloquea)
+„{}“ geht gerade nicht	«{}» no es posible ahora
+„{}“ ging nicht überall	«{}» no fue posible en todos los casos
+„{}“ hat nicht geklappt	«{}» no ha funcionado
+„{}“ ändert hier nichts	«{}» no cambia nada aquí
+# Meldungen des Kerns
+Die Beziehung sieht schon aus wie im Design	La relación ya tiene el aspecto del diseño
+Die Notiz ist noch leer. Zuerst etwas hineinschreiben, dann werden ihre Zeilen zur Liste.	La nota aún está vacía. Escriba algo primero y sus líneas se convertirán en una lista.
+Der Text ist schon so geschrieben	El texto ya está escrito así
+Die Karten stehen schon in dieser Reihenfolge	Las tarjetas ya están en este orden
+Das Register „Papierformat“ ist gerade nicht offen	La pestaña «Tamaño de papel» no está abierta en este momento
+Das Register „Schriftkopf“ ist gerade nicht offen	La pestaña «Cajetín» no está abierta en este momento
+Tabelle zeichnen: Rechteck aufziehen oder Linien in eine Tabelle ziehen – Esc beendet	Dibujar tabla: arrastre un rectángulo o trace líneas en una tabla – Esc termina
+Radierer: über eine Linie der Tabelle ziehen – Esc beendet	Borrador: arrastre sobre una línea de la tabla – Esc termina
+ein Thema ist gesperrt (Start › Sperren hebt es auf)	un tema está bloqueado (Inicio › Bloquear lo desbloquea)
+.km-Dateien haben nur eine Seite – bitte nur die aktuelle Seite exportieren	Los archivos .km solo tienen una página: exporte solo la página actual
+1 bis {} Felder erwartet	se esperan de 1 a {} campos
+1–{} Zeilen und 1–{} Spalten	1–{} filas y 1–{} columnas
+Anfang und Ende einer Beziehung müssen verschiedene Punkte sein	Una relación debe empezar y terminar en temas distintos
+Anhang beschädigt	Adjunto dañado
+Anhänge bis {} MB	Adjuntos de hasta {} MB
+Anhänge eines Themas zusammen bis {} MB	Todos los adjuntos de un tema juntos, hasta {} MB
+Ausschnitt zu klein	Recorte demasiado pequeño
+Bild nicht lesbar	Imagen ilegible
+Bild nicht speicherbar	No se puede guardar la imagen
+Bilder, SVG und PDF zeichnet nur die App bzw. mindfrei-cli	Solo la aplicación o mindfrei-cli dibuja imágenes, SVG y PDF
+Dateiendung .png oder .jpg angeben	Indique un nombre de archivo que termine en .png o .jpg
+Die Datei ist kein gültiges UTF-8	El archivo no es UTF-8 válido
+Die PDF-Datei hat keine Lesezeichen	El archivo PDF no tiene marcadores
+Diese Dateien gibt es schon: {}	Estos archivos ya existen: {}
+Farbe als #rrggbb	Color como #rrggbb
+Farbe als #rrggbb oder none, nicht „{}“	Color como #rrggbb o none, no «{}»
+Feld {} gibt es nicht (0–{})	El campo {} no existe (0–{})
+Felder des Schriftkopfs fehlen	Faltan los campos del cajetín
+Feldnummer fehlt	Falta el número de campo
+Folie {} gibt es nicht ({} Folien)	La diapositiva {} no existe ({} diapositivas)
+Gruppe ohne Namen	Grupo sin nombre
+Keine freie Zwischendatei zum Speichern gefunden	No se encontró ningún archivo temporal libre para guardar
+Maßstab „{}“ nicht lesbar (z. B. 1:2 oder 2:1)	Escala «{}» ilegible (p. ej. 1:2 o 2:1)
+Name der Vorlage fehlt	Falta el nombre de la plantilla
+Quelle und Ziel sind gleich	El origen y el destino son iguales
+SVG-Bilder lassen sich nicht bearbeiten	Las imágenes SVG no se pueden editar
+Schriftkopf fehlt	Falta el cajetín
+Seite {} gibt es nicht (1–{})	La página {} no existe (1–{})
+Spalte „{}“ gibt es nicht	La columna «{}» no existe
+Verschlüsseln fehlgeschlagen	Error al cifrar
+Vorlage aus einer neueren Mindfrei-Version	Plantilla de una versión más reciente de Mindfrei
+Vorlage ohne Namen	Plantilla sin nombre
+Vorlage „{}“ nicht gefunden	Plantilla «{}» no encontrada
+Vorlage „{}“ gibt es schon	La plantilla «{}» ya existe
+Zeit „{}“: JJJJ-MM-TT HH:MM erwartet	Hora «{}»: se espera AAAA-MM-DD HH:MM
+Zu viele Punkte für ein Excel-Blatt	Demasiados temas para una hoja de Excel
+Zu viele Spalten für ein Excel-Blatt	Demasiadas columnas para una hoja de Excel
+das Thema hat diesen Inhalt nicht	el tema no tiene este contenido
+das Wort steht dort nicht mehr	la palabra ya no está ahí
+das zentrale Thema bzw. ein Elternpunkt des ersten lässt sich nicht hineinführen	el tema central o un tema superior del primero no se puede combinar en él
+das zentrale Thema kann kein Hauptast werden	el tema central no puede convertirse en tema principal
+der Link ist leer	el enlace está vacío
+der Punkt hat keinen Link	el tema no tiene enlace
+der verlinkte Punkt ist nicht mehr in der Map	el tema enlazado ya no está en el mapa
+die Map hat noch keinen Schriftkopf	el mapa aún no tiene cajetín
+die Map ist noch nicht gespeichert	el mapa aún no se ha guardado
+drehen nur um 90, 180 oder 270 Grad, nicht {}	girar solo 90, 180 o 270 grados, no {}
+eigenes Wörterbuch: {}	diccionario propio: {}
+ein einzelnes Wort angeben	indique una sola palabra
+geht hier nicht	aquí no es posible
+höchstens {} Folien	como máximo {} diapositivas
+höchstens {} Felder	como máximo {} campos
+höchstens {}	como máximo {}
+im Browser nicht verfügbar	no disponible en el navegador
+ist schon ein Hauptast	ya es un tema principal
+kein Anhang „{}“	no hay ningún adjunto «{}»
+kein Hauptast darüber	no hay ningún tema principal por encima
+kein Ordner für eigene Farben (MINDFREI_FARBEN setzen)	no hay carpeta para colores propios (defina MINDFREI_FARBEN)
+kein Ordner für eigene Vorlagen (MINDFREI_NORMBLATT_DIR setzen)	no hay carpeta para plantillas propias (defina MINDFREI_NORMBLATT_DIR)
+kein Punkt mit Bild ausgewählt	no hay ningún tema con imagen seleccionado
+kein Punkt mit dem Tag „{}“	ningún tema con la etiqueta «{}»
+kein Tabellentext (Spalten durch Tabulator, Semikolon oder Komma)	no es texto de tabla (columnas separadas por tabulación, punto y coma o coma)
+kein Word-Dokument (word/document.xml fehlt)	no es un documento de Word (falta word/document.xml)
+kein Wörterbuch für „{}“ gefunden – Hunspell-Wörterbuch installieren oder MINDFREI_DICT_PATH setzen	no se encontró diccionario para «{}»: instale un diccionario Hunspell o defina MINDFREI_DICT_PATH
+kein passender Punkt	ningún tema coincide
+keine Normblatt-Vorlage (Kennung „mindfrei-normblatt“ fehlt)	no es una plantilla de hoja normalizada (falta el identificador «mindfrei-normblatt»)
+keine Seite gewählt	ninguna página seleccionada
+keine Zeilen	sin filas
+keine geschützte Mindfrei-Datei	no es un archivo de Mindfrei protegido
+keinen solchen Punkt	no existe ese tema
+leeres Tag	etiqueta vacía
+mindestens zwei Punkte	al menos dos temas
+mindestens zwei freie Themen	al menos dos temas flotantes
+nichts zu teilen (eine Zeile)	nada que dividir (una línea)
+nur Karten (direkte Unterpunkte der Spalten) lassen sich verschieben	solo se pueden mover tarjetas (subtemas directos de las columnas)
+nur eingebettete Bilder lassen sich bearbeiten (Einfügen › Bilder einbetten)	solo se pueden editar imágenes incrustadas (Insertar › Incrustar imágenes)
+nur eingebettete Bilder lassen sich komprimieren (Einfügen › Bilder einbetten)	solo se pueden comprimir imágenes incrustadas (Insertar › Incrustar imágenes)
+ungültige Farbe „{}“	color no válido «{}»
+ungültige Kennung „{}“	identificador no válido «{}»
+ungültiger Name	nombre no válido
+{}: Datei zu groß für eine Vorlage	{}: archivo demasiado grande para una plantilla
+{}: kein freier Name	{}: no hay ningún nombre libre
+„Speichern unter“ schreibt .mm-Dateien – für andere Formate bitte „Exportieren“ verwenden	«Guardar como» escribe archivos .mm; para otros formatos use «Exportar»
+„{}“ ist eine mitgelieferte Vorlage und lässt sich nicht ändern	«{}» es una plantilla incluida y no se puede modificar
+„{}“ wird gezeichnet und braucht die Oberfläche bzw. mindfrei-cli	«{}» se dibuja y necesita la aplicación o mindfrei-cli
+„{}“ heißt schon eine mitgelieferte Vorlage	Una plantilla incluida ya se llama «{}»
+unbekannter Befehl \{}	comando desconocido \{}
+Datei endet zu früh	El archivo termina antes de tiempo
+Liste zu lang	Lista demasiado larga
+Nachricht zu groß	Mensaje demasiado grande
+Schema zu groß	Esquema demasiado grande
+Schema: unbekannter Typ in „{}.{}“	Esquema: tipo desconocido en «{}.{}»
+Schema: ungültige Definition „{}“	Esquema: definición no válida «{}»
+Text ohne Ende	Texto sin final
+unbekannter Typ	tipo desconocido
+{}: unbekanntes Feld {}	{}: campo desconocido {}
+ungültige Zahl	número no válido
+zu tief verschachtelt	demasiados niveles de anidamiento
+{}: kein Ordner	{}: no es una carpeta
+Die Zellen haben schon diese Linien	Las celdas ya tienen estas líneas
+Innere Linien liegen zwischen den Zellen. Dafür zuerst mehrere Zellen markieren.	Los bordes interiores están entre las celdas. Seleccione primero varias celdas.
+Diese Linie liegt zwischen zwei Zeilen. Dafür zuerst Zellen untereinander markieren.	Esta línea está entre dos filas. Seleccione primero celdas situadas una debajo de otra.
+Diese Linie liegt zwischen zwei Spalten. Dafür zuerst Zellen nebeneinander markieren.	Esta línea está entre dos columnas. Seleccione primero celdas contiguas.
+In der Tabelle steht noch keine Formel	La tabla aún no contiene ninguna fórmula
+Zuerst links eine Idee eintippen	Escriba primero una idea a la izquierda
+„{}“ ließ sich nicht öffnen. Vielleicht ist auf diesem Gerät kein Programm dafür eingerichtet.	No se pudo abrir «{}». Es posible que este dispositivo no tenga ningún programa configurado para ello.
+Der Dateimanager ließ sich nicht öffnen.	No se pudo abrir el explorador de archivos.
+Es sind schon die Standardwerte eingestellt	Ya están establecidos los valores predeterminados
+Die Symbolleiste ist schon im Auslieferungszustand	La barra ya tiene su contenido original
+Es sind schon genau diese Folien	Ya son exactamente estas diapositivas
+Die Zeilen stehen schon in dieser Reihenfolge	Las filas ya están en este orden
+Das ist schon markiert	Esto ya está seleccionado
+Die Spalten richten sich schon nach ihrem Inhalt	Las columnas ya se ajustan a su contenido
+Die Zeilen sind schon gleich hoch	Las filas ya tienen la misma altura
+Die Spalten sind schon gleich breit	Las columnas ya tienen el mismo ancho
+Die Zellen sind schon leer	Las celdas ya están vacías
+Alle Ergebnisse stimmen schon	Todos los resultados ya son correctos
+Eine Formel lässt sich nicht ausrechnen	Una fórmula no se puede calcular
+{} Formeln lassen sich nicht ausrechnen	{} fórmulas no se pueden calcular
+Vertauscht sieht die Tabelle genauso aus	La tabla transpuesta es idéntica
+Die Linien sind schon wie in der Formatvorlage	Las líneas ya son como en el estilo
+Die Spalten haben schon feste Breiten	Las columnas ya tienen anchos fijos
+Die Tabelle füllt das Fenster schon aus	La tabla ya ocupa toda la ventana
+Der ganze Plan liegt nach dem heutigen Tag	Todo el plan es posterior a hoy
+Der ganze Plan liegt vor dem heutigen Tag	Todo el plan es anterior a hoy
+Zuerst mindestens eine Zeile eingeben	Introduzca primero al menos una línea
+Zuerst einen Text einfügen oder eingeben	Pegue o escriba primero un texto

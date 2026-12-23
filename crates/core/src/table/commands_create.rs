@@ -9,7 +9,7 @@ pub(super) fn host(s: &mut Session, p: &Json) -> Result<NodeId> {
     let id = s.target(p)?;
     if s.map.nodes[id].table.is_none() {
         if s.map.nodes[id].locked() {
-            return Err("der Punkt ist gesperrt".into());
+            return Err(crate::engine::LOCKED.into());
         }
         return Ok(id);
     }

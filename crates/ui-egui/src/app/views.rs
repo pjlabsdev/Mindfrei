@@ -14,6 +14,8 @@ pub use gantt::{GanttShow, SummaryBars, SummaryShape};
 pub(super) use gantt::{current_day, iso_week, month_len, month_name};
 pub(super) use gantt::{GanttDrag, GanttLinks, GanttView, DAY_W, SCALES as GANTT_SCALES};
 
+const NO_FIND: &str = "Zuerst eingeben, wonach gesucht werden soll";
+
 impl Mindfrei {
 
     // ---------- Suchen und Ersetzen ----------
@@ -25,8 +27,8 @@ impl Mindfrei {
         let r = Dialog::new(crate::i18n::tr("Suchen und Ersetzen"))
             .modeless()
             .width(380.0)
-            .button("Ersetzen", Role::Default)
-            .button("Alle ersetzen", Role::Plain)
+            .button_if("Ersetzen", Role::Default, gate(!find.is_empty(), NO_FIND))
+            .button_if("Alle ersetzen", Role::Plain, gate(!find.is_empty(), NO_FIND))
             .button("Schließen", Role::Cancel)
             .show(ctx, |ui| {
                 egui::Grid::new("repl").num_columns(2).spacing(vec2(10.0, 8.0)).show(ui, |ui| {
@@ -52,12 +54,10 @@ impl Mindfrei {
         };
         if let Some(all) = action {
             if let Some(v) = self.exec("edit.replace", json!({"find": find, "replace": rep, "all": all, "matchCase": self.replace_case, "notes": self.replace_notes})) {
-                let locked = v["locked"].as_array().map_or(0, Vec::len);
-                self.status = if locked > 0 {
-                    crate::i18n::trf("{} ersetzt, {} gesperrte Themen ausgelassen", &[&v["replaced"].to_string(), &locked.to_string()])
-                } else {
-                    format!("{} ersetzt", v["replaced"])
-                };
+                match v["locked"].as_array().map_or(0, Vec::len) {
+                    0 => self.status = format!("{} ersetzt", v["replaced"]),
+                    n => self.tell(notice::Kind::Partly, Some("Alle ersetzen"), &crate::i18n::trf("{} ersetzt, {} gesperrte Themen ausgelassen", &[&v["replaced"], &n])),
+                }
             }
         }
         if open {

@@ -29,6 +29,12 @@ pub(super) fn specs() -> Vec<CommandSpec> {
         cmd!(query "inspect.templates", "Vorlagen", [], None, "{} – alle Vorlagen mit Nummer (für file.new template)", always, |_, _| {
             Ok(json!(crate::templates::TEMPLATES.iter().enumerate().map(|(i, t)| json!({"template": i, "name": t.name, "description": t.desc, "category": t.category})).collect::<Vec<_>>()))
         }),
+        cmd!(query "inspect.log", "Protokoll lesen", [], None, "{file?, level?: \"error\"|\"warn\"|\"info\"|\"debug\", action?, query?, limit?} – Logdatei des Entwicklermodus, ohne file die neueste; level: diese Stufe und schlimmere, action: nur die Handlung #n, limit: letzte Zeilen (Standard 200)", always, |_, p| {
+            crate::logs::read(&crate::logs::folder().ok_or("kein Datenordner")?, p)
+        }),
+        cmd!(query "inspect.version", "Version", [], None, "{} – Version, Buildnummer und Commit", always, |_, _| {
+            Ok(json!({"version": crate::build::VERSION, "build": crate::build::NUMBER, "commit": crate::build::COMMIT}))
+        }),
         cmd!(query "inspect.icons", "Symbole auflisten", [], None, "{} – alle Symbole nach Gruppen (für node.icon); exclusive: ein Punkt trägt höchstens eins der Gruppe", always, |_, _| {
             Ok(json!(ICON_GROUPS.iter().map(|g| json!({"group": g.title, "exclusive": g.exclusive, "icons": g.icons.iter().map(|(n, l)| json!({"icon": n, "label": l})).collect::<Vec<_>>()})).collect::<Vec<_>>()))
         }),

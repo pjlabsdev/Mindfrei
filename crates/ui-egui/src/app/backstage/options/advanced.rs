@@ -35,7 +35,7 @@ pub(super) fn saving(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                     app.beh.save_dir = Some(d);
                 }
             }
-            if ui.add_enabled(app.beh.save_dir.is_some(), egui::Button::new(tr("Zurücksetzen"))).clicked() {
+            if ui.button_if(gate(app.beh.save_dir.is_some(), "Es gilt schon der übliche Ordner"), "Zurücksetzen").clicked() {
                 app.beh.save_dir = None;
             }
         });
@@ -46,7 +46,7 @@ pub(super) fn updates(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     band(ui, k, "Neue Versionen");
     check(ui, k, &mut app.auto_update, "Beim Start nach Updates suchen (einmal täglich)", None);
     Row::new("Installierte Version:").show(ui, k, |ui| {
-        ui.label(env!("CARGO_PKG_VERSION"));
+        ui.label(mindfrei_core::build::full());
         #[cfg(not(target_arch = "wasm32"))]
         {
             ui.add_space(12.0);

@@ -125,8 +125,7 @@ pub(in crate::app) fn align_grid_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok
     let b = small_menu(ui, k, Icon::SnapGrid, "Jetzt ausrichten", "Punkte auf die nächste freie Stelle des Rasters legen", false, true);
     crate::app::syslook::popup(&b).show(|ui| {
         ui.set_width(260.0);
-        let some = !app.nothing_selected() && app.targets().iter().any(|&i| i != app.s.map.root);
-        if office::menu_row(ui, k, Lead::Icon(Icon::Selection), tr("Ausgewählte Punkte mit ihrem Zweig"), "", false, some).clicked() {
+        if office::menu_row(ui, k, Lead::Icon(Icon::Selection), tr("Ausgewählte Punkte mit ihrem Zweig"), "", false, app.gate("grid.align")).clicked() {
             app.run("grid.align");
         }
         if office::menu_row(ui, k, Lead::Icon(Icon::LayoutMind), tr("Alle Punkte der Map"), "", false, true).clicked() {
@@ -141,12 +140,10 @@ pub(in crate::app) fn spell_language_button(app: &mut Mindfrei, ui: &mut Ui, k: 
 }
 
 pub(in crate::app) fn comment_delete_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let any = !app.s.map.all_comments().is_empty();
-    let here = !app.s.map.nodes[app.s.sel].comments().is_empty();
-    let b = small_menu(ui, k, Icon::CommentDelete, "Löschen", "Kommentar löschen, alle des Punkts oder alle der Map", false, any);
+    let b = small_menu(ui, k, Icon::CommentDelete, "Löschen", "Kommentar löschen, alle des Punkts oder alle der Map", false, app.gate("menu.commentDelete"));
     popup(&b).show(|ui| {
-        for (label, id, ok) in [("Kommentar löschen", "comment.delete", here), ("Alle Kommentare des Punkts löschen", "comment.deleteTopic", here), ("Alle Kommentare der Map löschen", "comment.deleteAll", any)] {
-            if icon_item(ui, Icon::CommentDelete, label, ok).clicked() {
+        for (label, id) in [("Kommentar löschen", "comment.delete"), ("Alle Kommentare des Punkts löschen", "comment.deleteTopic"), ("Alle Kommentare der Map löschen", "comment.deleteAll")] {
+            if icon_item(ui, Icon::CommentDelete, label, app.gate(id)).clicked() {
                 app.run(id);
                 ui.close();
             }
@@ -155,7 +152,7 @@ pub(in crate::app) fn comment_delete_button(app: &mut Mindfrei, ui: &mut Ui, k: 
 }
 
 pub(in crate::app) fn protect_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let locked = app.s.map.nodes[app.s.sel].locked();
+    let locked = app.is_on("node.lock");
     let b = big_menu(ui, k, Icon::Protect, "Schützen", "Punkte sperren oder die Datei mit einem Kennwort verschlüsseln", false, true);
     popup(&b).show(|ui| {
         for (icon, label, id) in [
@@ -163,7 +160,7 @@ pub(in crate::app) fn protect_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             (Icon::Selection, "Alle gesperrten Themen", "select.with.locked"),
             (Icon::Protect, "Mit Kennwort schützen …", "file.protect"),
         ] {
-            if icon_item(ui, icon, label, true).clicked() {
+            if icon_item(ui, icon, label, app.gate(id)).clicked() {
                 app.run(id);
                 ui.close();
             }
@@ -194,7 +191,7 @@ pub(in crate::app) fn sheet_pages_button(app: &mut Mindfrei, ui: &mut Ui, k: &To
     };
     let b = small_menu(ui, k, Icon::Paper, label, tip, false, true);
     crate::app::syslook::popup(&b).show(|ui| {
-        ui.set_min_width(220.0);
+        ui.set_width(220.0);
         for (pg, id, name) in TbPages::ALL {
             if office::menu_row(ui, k, Lead::None, crate::i18n::tr(name), "", tb.pages == pg, true).clicked() && tb.pages != pg {
                 app.exec("style.paper", serde_json::json!({"titleBlock": {"pages": id}}));
@@ -208,7 +205,7 @@ pub(in crate::app) fn sheet_size_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok
     let now = app.page_setup().title_block.size_pct;
     let b = small_menu(ui, k, Icon::Zoom, "Größe", crate::app::sheet_ui::TB_SIZE_TIP, false, true);
     crate::app::syslook::popup(&b).show(|ui| {
-        ui.set_min_width(200.0);
+        ui.set_width(200.0);
         for (pct, name) in crate::page::TB_SIZES {
             let on = (now - pct).abs() < 0.5;
             if office::menu_row(ui, k, Lead::None, crate::i18n::tr(name), &format!("{pct:.0} %"), on, true).clicked() && !on {
@@ -223,9 +220,9 @@ pub(in crate::app) fn placeholder_button(app: &mut Mindfrei, ui: &mut Ui, k: &To
     use crate::page::HEADER_FIELDS;
     let tb = app.page_setup().title_block;
     let sel = app.tb_sel.filter(|&i| i < tb.fields.len());
-    let ph = small_menu(ui, k, Icon::Placeholder, "Platzhalter", "Automatischen Inhalt in das gewählte Feld einfügen: Titel, Datum, Seite …", false, sel.is_some() || app.tb_edit.is_some());
+    let ph = small_menu(ui, k, Icon::Placeholder, "Platzhalter", "Automatischen Inhalt in das gewählte Feld einfügen: Titel, Datum, Seite …", false, app.gate("menu.placeholder"));
     crate::app::syslook::popup(&ph).show(|ui| {
-        ui.set_min_width(300.0);
+        ui.set_width(300.0);
         for (f, tip) in HEADER_FIELDS {
             if office::menu_row(ui, k, Lead::None, crate::i18n::tr(tip), f, false, true).clicked() {
                 if let Some(e) = app.tb_edit.as_mut() {
@@ -243,9 +240,9 @@ pub(in crate::app) fn field_width_button(app: &mut Mindfrei, ui: &mut Ui, k: &To
     let tb = app.page_setup().title_block;
     let sel = app.tb_sel.filter(|&i| i < tb.fields.len());
     let cur = sel.and_then(|i| tb.spans().get(i).copied());
-    let b = small_menu(ui, k, Icon::TopicSize, "Breite", "Breite des gewählten Felds im Schriftkopf", false, sel.is_some());
+    let b = small_menu(ui, k, Icon::TopicSize, "Breite", "Breite des gewählten Felds im Schriftkopf", false, app.gate("menu.fieldWidth"));
     crate::app::syslook::popup(&b).show(|ui| {
-        ui.set_min_width(200.0);
+        ui.set_width(200.0);
         for (span, name) in SPANS {
             if office::menu_row(ui, k, Lead::Span(span), crate::i18n::tr(name), &format!("{span}/12"), cur.is_some_and(|c| c.span == span), true).clicked() {
                 if let Some(i) = sel {

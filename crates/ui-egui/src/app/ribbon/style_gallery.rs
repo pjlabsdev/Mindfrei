@@ -11,7 +11,8 @@ const SHOWN: usize = 2;
 pub(super) fn style_group(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     group(ui, k, "Formatvorlagen", |ui| {
         // Vorlagen gelten für ganze Punkte, nicht für einzelne Zellen
-        let on = app.cell_cursor().is_none();
+        let g = app.gate("menu.topicStyles");
+        let on = g.open();
         let now = topic_styles::current(&app.s.map.nodes[app.s.sel]).filter(|_| on);
         let mut pick = None;
         ui.vertical(|ui| {
@@ -24,7 +25,7 @@ pub(super) fn style_group(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                     shown[SHOWN - 1] = s;
                 }
                 for s in shown {
-                    let r = tile(ui, k, s, now == Some(s), on);
+                    let r = tile(ui, k, s, now == Some(s), &g);
                     quick::named(ui, &format!("format.style.{}", s.id), r.rect);
                     if r.clicked() {
                         pick = Some(s.id);
@@ -33,7 +34,8 @@ pub(super) fn style_group(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 let (r, more) = ui.allocate_exact_size(vec2(16.0, TILE.y), if on { Sense::click() } else { Sense::hover() });
                 paint_fill(ui, r, 4.0, &more, k, false, on);
                 syslook::chevron(ui.painter(), r.center(), if on { k.text } else { k.disabled });
-                let more = more.tip(crate::i18n::tr("Alle Formatvorlagen: Schrift, Größe, Farben und Rahmen mit einem Klick"));
+                let tip = crate::i18n::tr("Alle Formatvorlagen: Schrift, Größe, Farben und Rahmen mit einem Klick");
+                let more = syslook::explain(more, &g, syslook::button_name("", tip), tip, false);
                 quick::named(ui, "menu.topicStyles", r);
                 crate::app::syslook::popup(&more).show(|ui| all_styles(app, ui, k, now));
             });
@@ -44,7 +46,8 @@ pub(super) fn style_group(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     });
 }
 
-fn tile(ui: &mut Ui, k: &Tok, s: &TopicStyle, on: bool, enabled: bool) -> egui::Response {
+fn tile(ui: &mut Ui, k: &Tok, s: &TopicStyle, on: bool, gate: &Gate) -> egui::Response {
+    let enabled = gate.open();
     let (r, resp) = ui.allocate_exact_size(TILE, if enabled { Sense::click() } else { Sense::hover() });
     paint_fill(ui, r, 4.0, &resp, k, on, enabled);
     let fade = |c: Color32| if enabled { c } else { c.gamma_multiply(0.4) };
@@ -78,7 +81,8 @@ fn tile(ui: &mut Ui, k: &Tok, s: &TopicStyle, on: bool, enabled: bool) -> egui::
     job.wrap = egui::text::TextWrapping::truncate_at_width(TILE.x - 4.0);
     let g = p.layout_job(job);
     p.galley(pos2(r.center().x - g.size().x / 2.0, r.bottom() - 4.0 - g.size().y), g, k.text);
-    resp.tip(crate::i18n::trc("Formatvorlage", s.name))
+    let name = crate::i18n::trc("Formatvorlage", s.name);
+    syslook::explain(resp, gate, Some(name.to_string()), name, false)
 }
 
 /// Alle Formatvorlagen als Menü.
@@ -87,7 +91,7 @@ fn all_styles(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, now: Option<&TopicStyle>
     for row in STYLES.chunks(5) {
         ui.horizontal(|ui| {
             for s in row {
-                if tile(ui, k, s, now == Some(s), true).clicked() {
+                if tile(ui, k, s, now == Some(s), &Gate::OPEN).clicked() {
                     app.exec_sel("format.style", serde_json::json!({"style": s.id}));
                     ui.close();
                 }
@@ -101,8 +105,7 @@ fn all_styles(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, now: Option<&TopicStyle>
 }
 
 pub(in crate::app) fn styles_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let on = app.cell_cursor().is_none();
-    let b = small_menu(ui, k, Icon::TextColor, "Formatvorlagen", "Alle Formatvorlagen: Schrift, Größe, Farben und Rahmen mit einem Klick", false, on);
+    let b = small_menu(ui, k, Icon::TextColor, "Formatvorlagen", "Alle Formatvorlagen: Schrift, Größe, Farben und Rahmen mit einem Klick", false, app.gate("menu.topicStyles"));
     let now = topic_styles::current(&app.s.map.nodes[app.s.sel]);
     crate::app::syslook::popup(&b).show(|ui| all_styles(app, ui, k, now));
 }

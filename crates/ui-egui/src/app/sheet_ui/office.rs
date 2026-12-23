@@ -4,6 +4,7 @@
 
 use super::super::ribbon::Tok;
 use super::super::icons::{self, Icon};
+use super::super::syslook::{button_name, explain, Gate};
 use egui::{pos2, vec2, Align2, Color32, FontId, Rect, Response, Sense, Shape, Stroke, StrokeKind, Ui, Vec2};
 
 /// Was links in einer Menüzeile steht.
@@ -27,7 +28,9 @@ pub fn band(ui: &mut Ui, k: &Tok, text: &str) {
 }
 
 /// Menüzeile: links Häkchen oder Symbol, dann Text, rechts optional ein grauer Zusatz.
-pub fn menu_row(ui: &mut Ui, k: &Tok, lead: Lead, text: &str, extra: &str, checked: bool, enabled: bool) -> Response {
+pub fn menu_row(ui: &mut Ui, k: &Tok, lead: Lead, text: &str, extra: &str, checked: bool, gate: impl Into<Gate>) -> Response {
+    let gate = gate.into();
+    let enabled = gate.open();
     let w = ui.available_width().max(200.0);
     let (r, resp) = ui.allocate_exact_size(vec2(w, 28.0), if enabled { Sense::click() } else { Sense::hover() });
     let p = ui.painter();
@@ -57,7 +60,7 @@ pub fn menu_row(ui: &mut Ui, k: &Tok, lead: Lead, text: &str, extra: &str, check
     if !extra.is_empty() {
         p.text(pos2(r.right() - 10.0, r.center().y), Align2::RIGHT_CENTER, extra, FontId::proportional(12.0), k.dim);
     }
-    resp
+    if enabled { resp } else { explain(resp, &gate, button_name(text, ""), "", false) }
 }
 
 /// Kleines Blatt mit der Art des Rahmens: ohne, einfache Linie, Normrahmen mit Feldern.
@@ -87,8 +90,10 @@ pub fn check_mark(p: &egui::Painter, c: egui::Pos2, color: Color32) {
     p.line_segment([c + vec2(-1.5, 3.5), c + vec2(5.0, -4.0)], s);
 }
 
-/// Flache Schaltfläche mit Symbol und Text (Werkzeugleiste oben in Office-Dialogen).
-pub fn tool_button(ui: &mut Ui, k: &Tok, icon: Icon, text: &str, enabled: bool) -> Response {
+/// Flache Schaltfläche mit Symbol und Text (Werkzeugleiste oben in Office-Dialogen); `tip`: Infotext.
+pub fn tool_button(ui: &mut Ui, k: &Tok, icon: Icon, text: &str, tip: &str, gate: impl Into<Gate>) -> Response {
+    let gate = gate.into();
+    let enabled = gate.open();
     let font = FontId::proportional(13.0);
     let tw = ui.fonts_mut(|f| f.layout_no_wrap(text.to_string(), font.clone(), k.text).size().x);
     let (r, resp) = ui.allocate_exact_size(vec2(tw + 36.0, 28.0), if enabled { Sense::click() } else { Sense::hover() });
@@ -101,7 +106,7 @@ pub fn tool_button(ui: &mut Ui, k: &Tok, icon: Icon, text: &str, enabled: bool) 
     let fg = if enabled { k.text } else { k.disabled };
     icons::paint(p, Rect::from_center_size(pos2(r.left() + 15.0, r.center().y), vec2(20.0, 20.0)), icon, fg, if enabled { k.accent } else { k.disabled });
     p.text(pos2(r.left() + 28.0, r.center().y), Align2::LEFT_CENTER, text, font, fg);
-    resp
+    explain(resp, &gate, button_name(text, tip), tip, false)
 }
 
 /// Senkrechte Trennlinie zwischen Gruppen der Werkzeugleiste.

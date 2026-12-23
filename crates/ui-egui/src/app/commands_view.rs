@@ -137,7 +137,13 @@ impl Mindfrei {
             }
             "file.embedImages" => {
                 if let Some(v) = self.exec("file.embedImages", json!({})) {
-                    self.status = format!("{} Bilder eingebettet", v.get("embedded").and_then(|x| x.as_u64()).unwrap_or(0));
+                    let done = v["embedded"].as_u64().unwrap_or(0) as usize;
+                    let failed = v["failed"].as_array().cloned().unwrap_or_default();
+                    match failed.first().and_then(|e| e.as_str()) {
+                        Some(e) if done == 0 => self.failed(e),
+                        Some(e) => self.tell(notice::Kind::Partly, gates::name_of(id), &crate::i18n::trf("{} Bilder ließen sich nicht einbetten: {}", &[&failed.len(), &crate::i18n::tr_dyn(e)])),
+                        None => self.status = format!("{done} Bilder eingebettet"),
+                    }
                 }
             }
             "page.add" | "page.next" | "page.prev" | "page.delete" => {
@@ -191,7 +197,7 @@ impl Mindfrei {
                         stack.extend(self.s.map.nodes[id].children.iter().copied());
                     }
                 }
-                self.status = format!("{} {}", self.multi.len() + 1, crate::i18n::tr("Punkte ausgewählt"));
+                self.say_selected();
             }
             "help.about" => self.show_about = true,
             #[cfg(not(target_arch = "wasm32"))]
@@ -214,9 +220,14 @@ impl Mindfrei {
             other => {
                 const KNOWN: [&str; 7] = ["theme.", "design.", "direction.", "paper.", "style.spacing.", "view.titleBlock", "view.sheet"];
                 if !KNOWN.iter().any(|p| other.starts_with(p)) {
-                    // ein Befehl, den keine Stelle kennt: lieber melden als stumm nichts tun
-                    if self.exec(other, json!({})).is_none() {
-                        self.status = format!("{}: {other}", crate::i18n::tr("Unbekannter Befehl"));
+                    if let Some(c) = mindfrei_core::engine::find_command(other) {
+                        let before = self.s.revision();
+                        if self.exec(other, json!({})).is_some() && c.undoable && self.s.revision() == before {
+                            self.no_change(gates::name_of(other), "Hier gibt es gerade nichts zu ändern");
+                        }
+                    } else {
+                        // ein Befehl, den keine Stelle kennt: lieber melden als stumm nichts tun
+                        self.refuse(None, &format!("Unbekannter Befehl: {other}"));
                     }
                     return;
                 }

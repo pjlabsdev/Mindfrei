@@ -7,7 +7,6 @@ impl Mindfrei {
 
     pub(super) fn undo(&mut self) {
         self.commit_edit();
-        self.sel_arrow = None;
         if self.exec("edit.undo", json!({})).is_some() {
             self.status = "Rückgängig".into();
         }
@@ -15,23 +14,44 @@ impl Mindfrei {
 
     pub(super) fn redo(&mut self) {
         self.commit_edit();
-        self.sel_arrow = None;
         if self.exec("edit.redo", json!({})).is_some() {
             self.status = "Wiederholt".into();
         }
     }
 
+    /// Nach einem Klick ins Leere der Map oder auf eine Beziehung ist kein Punkt ausgewählt, bis
+    /// wieder einer gewählt wird. Die übrigen Ansichten zeigen immer einen ausgewählten Punkt.
+    pub(super) fn no_topic(&self) -> bool {
+        self.view == View::Map && self.deselected == Some(self.s.sel) && self.multi.is_empty() && self.edit.is_none()
+    }
 
-    /// Nach einem Klick ins Leere ist nichts ausgewählt (bis wieder ein Punkt gewählt wird).
+    /// Ist gar nichts ausgewählt, auch keine Beziehung?
+    #[cfg(test)]
     pub(super) fn nothing_selected(&self) -> bool {
-        self.deselected == Some(self.s.sel) && self.multi.is_empty() && self.sel_arrow.is_none() && self.edit.is_none()
+        self.no_topic() && self.sel_arrow.is_none()
+    }
+
+    /// Auswahl aufheben. Befehle für die ganze Map gehen weiter; was einen Punkt braucht, sagt es.
+    pub(super) fn deselect(&mut self) {
+        self.commit_edit();
+        self.sel_arrow = None;
+        self.multi.clear();
+        self.s.sel = self.s.map.root;
+        self.deselected = Some(self.s.sel);
+        self.mini_hidden_for = Some(self.s.sel);
+    }
+
+    /// Beziehung der Map auswählen. Sie ist dann allein ausgewählt, sonst träfe „Löschen“ den Punkt.
+    pub(super) fn pick_arrow(&mut self, i: usize) {
+        self.deselect();
+        self.sel_arrow = Some(i);
     }
 
     /// Lässt sich der Text von `id` bearbeiten (vorhanden, aktiv, nicht gesperrt)?
     fn editable(&mut self, id: NodeId) -> bool {
         let Some(n) = self.s.map.nodes.get(id).filter(|n| n.alive) else { return false };
         if n.locked() {
-            self.status = crate::i18n::tr("Das Thema ist gesperrt (Start › Sperren hebt es auf)").to_string();
+            self.refuse(Some("Text ändern"), gates::LOCKED);
             return false;
         }
         true
@@ -79,9 +99,9 @@ impl Mindfrei {
         if self.tb_tools || !has_topic {
             return false;
         }
-        // Leere Auswahl und gewählte Beziehungen gibt es nur auf der Map-Arbeitsfläche
-        let arrow_only = self.sel_arrow.is_some() && self.multi.is_empty();
-        self.view != View::Map || (!arrow_only && !self.nothing_selected())
+        // gewählte Beziehungen gibt es nur auf der Map-Arbeitsfläche
+        let arrow_only = self.view == View::Map && self.sel_arrow.is_some() && self.multi.is_empty();
+        !arrow_only && !self.no_topic()
     }
 
     /// Ausgewählte Beziehung der Map-Arbeitsfläche.
@@ -95,12 +115,12 @@ impl Mindfrei {
     }
 
     /// Ausgewählte Beziehung hinter Themen und Text legen oder wieder davor.
-    pub(super) fn layer_arrow(&mut self, back: bool) {
+    pub(super) fn layer_arrow(&mut self, id: &str) {
         match self.picked_arrow() {
             Some(i) => {
-                self.exec("arrow.style", json!({"index": i, "back": back}));
+                self.exec("arrow.style", json!({"index": i, "back": id == "arrow.back"}));
             }
-            None => self.status = crate::i18n::tr("Zuerst eine Beziehung auswählen").into(),
+            None => self.refuse(gates::name_of(id), gates::NO_RELATION),
         }
     }
 
@@ -228,12 +248,11 @@ impl Mindfrei {
         }
     }
 
+    /// Löscht die ausgewählte Beziehung, sonst die ausgewählten Punkte.
     pub(super) fn delete_selected(&mut self) {
-        self.commit_edit();
-        if self.multi.is_empty() {
-            self.exec("node.delete", json!({}));
-        } else {
-            self.exec_sel("node.delete", json!({}));
+        match self.picked_arrow() {
+            Some(i) => self.remove_arrow(i),
+            None => self.exec_sel("node.delete", json!({})),
         }
     }
 
@@ -267,15 +286,23 @@ impl Mindfrei {
     }
 
     pub(super) fn next_hit(&mut self) {
-        if self.hits.is_empty() {
-            return;
+        if self.has_hits("Nächster Treffer") {
+            self.show_hit(self.hit_pos % self.hits.len());
         }
-        self.show_hit(self.hit_pos % self.hits.len());
+    }
+
+    /// Gibt es Treffer? Sonst sagt ein Hinweis, warum nicht.
+    fn has_hits(&mut self, what: &str) -> bool {
+        let g = self.gate("find.next");
+        if let Some(why) = g.reason() {
+            self.refuse(Some(what), why);
+        }
+        g.open()
     }
 
     pub(super) fn prev_hit(&mut self) {
         let n = self.hits.len();
-        if n > 0 {
+        if self.has_hits("Voriger Treffer") {
             // vor dem ersten Treffer geht es am Ende weiter
             self.show_hit((self.hit_pos.max(1) + n * 2 - 2) % n);
         }
@@ -293,9 +320,10 @@ impl Mindfrei {
 
     /// Pfeiltasten: in der Map räumlich zum nächsten Punkt in dieser Richtung, in der Gliederung zeilenweise.
     pub(super) fn navigate(&mut self, key: Key) {
-        if self.nothing_selected() {
+        if self.no_topic() {
             // erster Pfeil nach einem Klick ins Leere zeigt wieder das zentrale Thema
             self.deselected = None;
+            self.sel_arrow = None;
             return;
         }
         if self.view != View::Map {

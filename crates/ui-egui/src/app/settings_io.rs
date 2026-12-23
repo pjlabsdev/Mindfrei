@@ -97,6 +97,11 @@ impl Mindfrei {
         self.status = t;
     }
 
+    fn note_failed(&mut self, t: String) {
+        self.settings_note = crate::i18n::tr_dyn(&t).to_string();
+        self.failed(&t);
+    }
+
     /// Alle Einstellungen als JSON, ohne das, was nur diesen Rechner betrifft.
     pub(super) fn settings_json(&self) -> Value {
         let mut s = serde_json::to_value(self.current_settings()).unwrap_or_default();
@@ -110,6 +115,7 @@ impl Mindfrei {
             "format": FORMAT,
             "version": 1,
             "app": env!("CARGO_PKG_VERSION"),
+            "build": mindfrei_core::build::number(),
             "settings": s,
             "words": mindfrei_core::spell::personal_words(),
             "sheetTemplates": own.iter().map(|t| t.to_json()).collect::<Vec<_>>(),
@@ -128,7 +134,7 @@ impl Mindfrei {
         let text = serde_json::to_string_pretty(&self.settings_json()).unwrap_or_default() + "\n";
         match std::fs::write(&p, text) {
             Ok(()) => self.note(crate::i18n::trf("Einstellungen exportiert: {}", &[&p.display()])),
-            Err(e) => self.note(format!("{}: {e}", p.display())),
+            Err(e) => self.note_failed(format!("{}: {e}", p.display())),
         }
     }
 
@@ -137,7 +143,7 @@ impl Mindfrei {
         let Some(p) = native::FileDlg::new().add_filter(crate::i18n::tr("Einstellungsdatei"), &["json"]).pick_file() else { return };
         match read(&p) {
             Ok(i) => self.settings_import = Some(i),
-            Err(e) => self.note(crate::i18n::tr_dyn(&e).to_string()),
+            Err(e) => self.note_failed(e),
         }
     }
 
@@ -147,7 +153,7 @@ impl Mindfrei {
         let any = inc.take[0] || (inc.take[1] && !inc.words.is_empty()) || (inc.take[2] && !inc.sheets.is_empty()) || (inc.take[3] && !inc.colors.is_empty());
         let r = Dialog::new(crate::i18n::tr("Einstellungen importieren"))
             .width(420.0)
-            .button_if("Übernehmen", Role::Default, any)
+            .button_if("Übernehmen", Role::Default, gate(any, "Zuerst ankreuzen, was übernommen werden soll"))
             .button("Abbrechen", Role::Cancel)
             .show(ctx, |ui| {
                 ui.label(crate::i18n::trf("Was soll aus „{}“ übernommen werden?", &[&inc.name]));

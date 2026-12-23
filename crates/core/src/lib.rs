@@ -39,3 +39,5 @@ pub mod router;
 pub mod templates;
 pub mod theme;
 pub mod watch;
+pub mod build;
+pub mod logs;

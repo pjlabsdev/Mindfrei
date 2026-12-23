@@ -66,6 +66,12 @@ The ribbon groups all commands into tabs. Each tab has groups, for example “Cl
 
 Double-click a tab or press `⌘F1` to hide and show the ribbon. When the mouse rests on a button, a tip explains what it does and names its shortcut.
 
+## When a function is not available
+
+Gray buttons are not available at the moment. Their tooltip names the reason, and a click on one shows a notice at the top of the canvas, for example “Nothing is selected. Click a topic first.” Mindfrei also tells you when a topic is locked, when a command changes nothing here or when it worked for only some of the selected topics. The same goes for keyboard shortcuts and context menus.
+
+The notice disappears by itself; the cross closes it at once, the gear opens the settings. Under **General › Notices** you turn the notices off or choose how long they stay. The status bar shows the reason in any case.
+
 ## KeyTips: everything from the keyboard
 
 Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter opens its tab, and then every button shows its own letter. `Esc` goes back one level.
@@ -610,7 +616,7 @@ Below the preview you can zoom in and out, show the page width or choose **Fit t
 
 **File › Settings** (or **Help › Settings**) is divided into sections. Changes apply right away.
 
-- **General:** your name for comments; light, dark or system appearance; canvas; accent color; what appears at startup (the last opened file, the start page or a blank map); small format bar, animations and tooltips, separately for buttons with a label and for icons, plus the delay in seconds.
+- **General:** your name for comments; light, dark or system appearance; canvas; accent color; what appears at startup (the last opened file, the start page or a blank map); small format bar, animations and tooltips, separately for buttons with a label and for icons, plus the delay in seconds. Under **Notices** you choose whether Mindfrei shows the reason when a function is not available, and how long the notice stays.
 - **Display:** zoom when opening (fit to window or 100 %), side panel and overview map. Under **Recent mind maps** you turn the list on or off, set its length (1 to 50) and clear it.
 - **Edit:** what dragging and double-clicking an empty area do, what dragging a topic and the central topic moves, what copying includes and how topics, text from other programs and images are pasted. Also whether large images are shrunk when inserted (1600 pixels by default), whether clicking the link mark opens the link, and the undo steps (10 to 1000).
 - **Spelling:** checking as you type and the dictionary.
@@ -622,7 +628,7 @@ Below the preview you can zoom in and out, show the page width or choose **Fit t
 - **Keyboard shortcuts:** your own shortcuts for every command, followed by all shortcuts by topic.
 - **Updates:** check for updates once a day at startup, check now, installed version.
 - **Advanced:** the setting for MCP-capable AI assistants to copy. **Export settings** saves all settings with your own shortcuts, themes, colors, words and standard sheet templates to one file; **Import settings** applies them, also on another computer.
-- **Developer:** **Developer mode** writes to a log file which button and which shortcut was pressed when, what it triggered, what it did not trigger and why, plus all error messages. **Show log** opens the running log with filter and search; you can also set a marker there to find a spot again. Everything triggered by one click carries the same number (for example #12). Text from mind maps is included only if you turn it on, and the log stays on your computer.
+- **Developer:** **Developer mode** writes to a log file which button and which shortcut was pressed when, what it triggered, what it did not trigger and why, plus all error messages. **Show log** opens the running log with filter and search; you can also set a marker there to find a spot again. Everything triggered by one click carries the same number (for example #12). Text from mind maps is included only if you turn it on, and the log stays on your computer. Before an action, the log also notes the state (view, size of the map, selection, window), and at the top the version and build number. AI assistants read the log through MCP with `read_log`.
 
 **All settings to default** sets everything back.
 
@@ -677,6 +683,7 @@ The assistant works on the saved file, not in the open window. If it or another 
 
 ## Frequently asked questions
 
+- **A button is gray or does nothing.** Click it: a notice names the reason. If none appears, turn notices on under **File › Settings › General**.
 - **A topic cannot be edited or moved.** It is probably locked: click **Home › Lock** again.
 - **Dragging moves the topic instead of re-attaching it.** “Free position” is on. Hold `Alt` when you release, or turn off **Layout › Free position**.
 - **The map has disappeared.** `⌘0` fits it back into the window. If **Focus** is on, another click on it shows everything again.

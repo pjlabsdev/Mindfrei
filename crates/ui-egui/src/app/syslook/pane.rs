@@ -1,7 +1,7 @@
 //! Schaltflächen der Seitenleiste wie in den Aufgabenbereichen von Office: alle gleich hoch,
 //! weiß mit feinem Rand, hellgrau unter dem Zeiger; Umschalter leuchten in der Akzentfarbe.
 
-use super::chevron;
+use super::{button_name, chevron, explain, Gate};
 use crate::app::icons::{self, Icon};
 use crate::app::motion;
 use crate::app::ribbon::{button_fill, mix_c, small, Tok};
@@ -86,9 +86,11 @@ pub fn pane_button(ui: &mut Ui, icon: impl Into<Option<Icon>>, text: &str) -> Re
     paint(ui, text, Look { icon: icon.into(), ..Default::default() })
 }
 
-/// Wie [`pane_button`], ausgegraut, solange `enabled` nicht gilt.
-pub fn pane_button_if(ui: &mut Ui, enabled: bool, icon: impl Into<Option<Icon>>, text: &str) -> Response {
-    ui.add_enabled_ui(enabled, |ui| pane_button(ui, icon, text)).inner
+/// Wie [`pane_button`], ausgegraut, solange es nicht geht. `tip`: Infotext (schon übersetzt).
+pub fn pane_button_if(ui: &mut Ui, gate: impl Into<Gate>, icon: impl Into<Option<Icon>>, text: &str, tip: &str) -> Response {
+    let gate = gate.into();
+    let r = ui.add_enabled_ui(gate.open(), |ui| pane_button(ui, icon, text)).inner;
+    explain(r, &gate, button_name(text, tip), tip, text.is_empty())
 }
 
 /// Umschalter bzw. eine von mehreren Möglichkeiten.

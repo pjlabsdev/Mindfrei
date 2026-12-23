@@ -74,6 +74,12 @@ impl Session {
         self.undo.keep(max);
     }
 
+    /// Ändert sich mit jedem Schritt im Verlauf, auch mit Rückgängig und Wiederholen: Vorher und
+    /// nachher verglichen zeigt es, ob ein Befehl etwas geändert hat.
+    pub fn revision(&self) -> (u64, u64) {
+        (self.undo.pushed(), self.redo.pushed())
+    }
+
     pub fn reset_history(&mut self) {
         self.undo.clear();
         self.redo.clear();
@@ -96,7 +102,7 @@ impl Session {
         let target = self.target(params).unwrap_or(self.sel);
         (spec.enabled)(self, target).map_err(|e| format!("{id}: {e}"))?;
         if crate::more::LOCK_GUARDED.contains(&id) && crate::more::locked_in(&self.map, target, matches!(id, "node.delete" | "edit.cut")) {
-            return Err(format!("{id}: das Thema ist gesperrt (Start → Sperren hebt es auf)"));
+            return Err(format!("{id}: {LOCKED}"));
         }
         Ok((spec, target))
     }
@@ -174,10 +180,15 @@ impl Session {
     /// Führt einen Befehl für mehrere Punkte aus – als ein einziger Schritt im Verlauf, mit `quiet`
     /// (ein Regler wird gezogen) ohne eigenen.
     pub fn execute_many(&mut self, ids: &[NodeId], id: &str, params: Json) -> Result<usize> {
+        self.execute_each(ids, id, params).map(|r| r.0)
+    }
+
+    /// Wie `execute_many`, dazu der Grund, wenn es bei einem Teil der Punkte nicht ging.
+    pub fn execute_each(&mut self, ids: &[NodeId], id: &str, params: Json) -> Result<(usize, Option<String>)> {
         crate::watch::command(id, params, ids.len(), self.quiet, |params| self.for_each(ids, id, params))
     }
 
-    fn for_each(&mut self, ids: &[NodeId], id: &str, params: Json) -> Result<usize> {
+    fn for_each(&mut self, ids: &[NodeId], id: &str, params: Json) -> Result<(usize, Option<String>)> {
         let before = self.map.clone();
         let (sel, dirty) = (self.sel, self.dirty);
         let was_quiet = std::mem::replace(&mut self.quiet, true);
@@ -211,7 +222,7 @@ impl Session {
                 self.redo.clear();
             }
         }
-        Ok(ok)
+        Ok((ok, last_err))
     }
 
     /// Derselbe Befehl für jeden Punkt. Ergebnis: wie oft er gelang und der letzte Fehler; `None`,
