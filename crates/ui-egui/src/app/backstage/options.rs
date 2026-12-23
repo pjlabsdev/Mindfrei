@@ -39,6 +39,17 @@ impl OptCat {
 
 /// Einstellungen: links die Kategorien, rechts die Seite. Alles wirkt sofort und bleibt gespeichert.
 pub(super) fn options_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    // im schmalen Fenster stehen die Kategorien als Liste über der Seite
+    if ui.available_width() < 640.0 {
+        crate::app::syslook::combo("pj_opt_cat").width(ui.available_width().min(300.0)).selected_text(crate::i18n::tr(app.opt_cat.label())).show_ui(ui, |ui| {
+            for c in OptCat::ALL {
+                ui.selectable_value(&mut app.opt_cat, c, crate::i18n::tr(c.label()));
+            }
+        });
+        ui.add_space(16.0);
+        options_body(app, ui, k);
+        return;
+    }
     ui.horizontal_top(|ui| {
         ui.allocate_ui_with_layout(vec2(210.0, 400.0), egui::Layout::top_down_justified(egui::Align::Min), |ui| {
             grey_choice(ui, k);
@@ -51,44 +62,47 @@ pub(super) fn options_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         });
         ui.separator();
-        ui.vertical(|ui| {
-            // zwei Listen nebeneinander brauchen mehr Platz als Text
-            ui.set_max_width(match app.opt_cat {
-                OptCat::QuickAccess => 720.0,
-                OptCat::Shortcuts => 640.0,
-                _ => CONTENT_W - 240.0,
-            });
-            match app.opt_cat {
-                OptCat::General => opt_general(app, ui, k),
-                OptCat::Language => opt_language(app, ui, k),
-                OptCat::Fonts => opt_fonts(app, ui, k),
-                OptCat::Editing => opt_editing(app, ui, k),
-                OptCat::Gantt => super::options_gantt::opt_gantt(app, ui, k),
-                OptCat::Saving => opt_saving(app, ui, k),
-                OptCat::Updates => opt_updates(app, ui, k),
-                OptCat::QuickAccess => {
-                    section(ui, k, "Symbolleiste für den Schnellzugriff");
-                    app.quick_options(ui);
-                }
-                OptCat::Shortcuts => opt_shortcuts(ui, k),
-                OptCat::Advanced => opt_advanced(app, ui, k),
-            }
-        });
+        ui.vertical(|ui| options_body(app, ui, k));
     });
+}
+
+fn options_body(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    // zwei Listen nebeneinander brauchen mehr Platz als Text
+    let max: f32 = match app.opt_cat {
+        OptCat::QuickAccess => 720.0,
+        OptCat::Shortcuts => 640.0,
+        _ => CONTENT_W - 240.0,
+    };
+    ui.set_max_width(max.min(ui.available_width()));
+    match app.opt_cat {
+        OptCat::General => opt_general(app, ui, k),
+        OptCat::Language => opt_language(app, ui, k),
+        OptCat::Fonts => opt_fonts(app, ui, k),
+        OptCat::Editing => opt_editing(app, ui, k),
+        OptCat::Gantt => super::options_gantt::opt_gantt(app, ui, k),
+        OptCat::Saving => opt_saving(app, ui, k),
+        OptCat::Updates => opt_updates(app, ui, k),
+        OptCat::QuickAccess => {
+            section(ui, k, "Symbolleiste für den Schnellzugriff");
+            app.quick_options(ui);
+        }
+        OptCat::Shortcuts => opt_shortcuts(ui, k),
+        OptCat::Advanced => opt_advanced(app, ui, k),
+    }
 }
 
 pub(super) fn hint(ui: &mut Ui, k: &Tok, t: &str) {
     // in normaler Größe und umbrochen, wie die Erklärungen in den Word-Optionen
-    ui.scope(|ui| {
-        ui.set_max_width(520.0);
+    ui.vertical(|ui| {
+        ui.set_max_width(ui.available_width().min(520.0));
         ui.add(egui::Label::new(RichText::new(crate::i18n::tr(t)).size(12.0).color(k.dim)).wrap());
     });
 }
 
 /// Wie [`hint`], mit Tastenkürzeln in der Schreibweise des Systems.
 pub(super) fn hint_keys(ui: &mut Ui, k: &Tok, t: &str) {
-    ui.scope(|ui| {
-        ui.set_max_width(520.0);
+    ui.vertical(|ui| {
+        ui.set_max_width(ui.available_width().min(520.0));
         ui.add(egui::Label::new(RichText::new(super::super::keys(t)).size(12.0).color(k.dim)).wrap());
     });
 }
@@ -100,7 +114,7 @@ pub(super) fn opt_general(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         ui.add(egui::TextEdit::singleline(&mut app.author).desired_width(220.0));
         ui.end_row();
         ui.label(crate::i18n::tr("Darstellung:"));
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             for (m, l) in [(UiMode::System, "Wie das System"), (UiMode::Light, "Hell"), (UiMode::Dark, "Dunkel")] {
                 if ui.sys_radio(app.ui_mode == m, crate::i18n::tr(l)).clicked() {
                     app.ui_mode = m;
@@ -109,13 +123,13 @@ pub(super) fn opt_general(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         });
         ui.end_row();
         ui.label(crate::i18n::tr("Akzentfarbe:"));
-        accent_choice(app, ui);
+        super::options_behaviour::accent_choice(app, ui);
         ui.end_row();
         ui.label("");
         hint(ui, k, "Schaltflächen, Auswahl, Register und Fortschrittsbalken. „Wie das System“ übernimmt die Farbe aus den Einstellungen des Betriebssystems.");
         ui.end_row();
         ui.label(crate::i18n::tr("Arbeitsfläche:"));
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             for (m, l) in [(CanvasMode::Light, "Hell"), (CanvasMode::Dark, "Dunkel"), (CanvasMode::FollowUi, "Wie die Oberfläche")] {
                 if ui.sys_radio(app.canvas_mode == m, crate::i18n::tr(l)).clicked() {
                     app.canvas_mode = m;
@@ -127,7 +141,7 @@ pub(super) fn opt_general(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         hint(ui, k, "Hell zeigt die Map wie gedruckt, auch bei dunkler Oberfläche.");
         ui.end_row();
         ui.label(crate::i18n::tr("Zoom beim Öffnen:"));
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             if ui.sys_radio(app.fit_on_open, crate::i18n::tr("An Fenster anpassen")).clicked() {
                 app.fit_on_open = true;
             }
@@ -224,7 +238,8 @@ pub(super) fn opt_fonts(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                     ui.set_min_width(170.0);
                     ui.label(*name);
                 });
-                ui.label(RichText::new(crate::i18n::tr("Schriftbeispiel: Die Mindmap ordnet Gedanken.")).size(16.0).family(egui::FontFamily::Name((*name).into())));
+                let sample = RichText::new(crate::i18n::tr("Schriftbeispiel: Die Mindmap ordnet Gedanken.")).size(16.0).family(egui::FontFamily::Name((*name).into()));
+                ui.add(egui::Label::new(sample).truncate());
             });
         }
     });
@@ -287,7 +302,7 @@ pub(super) fn opt_shortcuts(ui: &mut Ui, k: &Tok) {
     egui::Grid::new("opt_keys").striped(true).num_columns(2).spacing(vec2(24.0, 6.0)).show(ui, |ui| {
         for (key, what) in super::super::SHORTCUTS {
             ui.label(RichText::new(super::super::keys(key)).strong());
-            ui.label(super::super::settings::shortcut_text(what));
+            ui.add(egui::Label::new(super::super::settings::shortcut_text(what)).wrap());
             ui.end_row();
         }
     });
@@ -369,45 +384,4 @@ pub(super) fn opt_advanced(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     if ui.button(crate::i18n::tr("Alle Einstellungen auf Standard")).clicked() {
         app.reset_settings();
     }
-}
-
-/// Akzentfarbe: wie das System, Türkis von Mindfrei oder eigene Farbe (Auswahl wie in den
-/// Systemeinstellungen plus Farbwähler).
-fn accent_choice(app: &mut Mindfrei, ui: &mut Ui) {
-    use crate::app::accent;
-    ui.vertical(|ui| {
-        ui.horizontal(|ui| {
-            if ui.sys_radio(app.ui_accent.is_none(), crate::i18n::tr("Wie das System")).clicked() {
-                app.ui_accent = None;
-            }
-            if ui.sys_radio(app.ui_accent.as_deref() == Some(accent::MINDFREI), crate::i18n::tr("Türkis (Mindfrei)")).clicked() {
-                app.ui_accent = Some(accent::MINDFREI.into());
-            }
-        });
-        ui.horizontal(|ui| {
-            let cur = app.ui_accent.as_deref().and_then(accent::parse_hex);
-            for (name, v) in accent::SWATCHES {
-                let c = egui::Color32::from_rgb((v >> 16) as u8, (v >> 8) as u8, v as u8);
-                let (rect, resp) = ui.allocate_exact_size(vec2(20.0, 20.0), egui::Sense::click());
-                let p = ui.painter();
-                p.circle_filled(rect.center(), 8.0, c);
-                if cur == Some(c) {
-                    p.circle_stroke(rect.center(), 9.5, egui::Stroke::new(1.5, ui.visuals().text_color()));
-                    p.circle_filled(rect.center(), 2.5, egui::Color32::WHITE);
-                }
-                if resp.tip_icon(crate::i18n::tr(name)).clicked() {
-                    app.ui_accent = Some(accent::hex(c));
-                }
-            }
-            ui.add_space(6.0);
-            let c = cur.unwrap_or_else(accent::system);
-            let own = cur.is_some_and(|c| !accent::SWATCHES.iter().any(|(_, v)| accent::hex(c) == format!("#{v:06X}")));
-            if ui.sys_radio(own, crate::i18n::tr("Eigene:")).clicked() && !own {
-                app.ui_accent = Some(accent::hex(c));
-            }
-            let hex = accent::hex(c);
-            let w = crate::app::colors_ui::wheel(ui, own.then_some(c));
-            crate::app::syslook::popup(&w).show(|ui| app.color_menu(ui, crate::app::colors_ui::ColorTarget::Accent, Some(&hex), Default::default()));
-        });
-    });
 }

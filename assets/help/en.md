@@ -48,7 +48,7 @@ Mindfrei is laid out like an office program: title bar and ribbon at the top, th
 
 ## Ribbon and tabs
 
-The ribbon groups all commands into tabs. Each tab has groups, for example “Clipboard” or “Font”. When the window gets narrow, groups collapse into a button with an arrow; nothing gets lost. The small arrow at the bottom right of some groups (such as “Font”, “Paragraph” and “Zoom”) opens a window with all settings of the group.
+The ribbon groups all commands into tabs. Each tab has groups, for example “Clipboard” or “Font”. When the window gets narrow, groups collapse into a button with an arrow; nothing gets lost. Tabs that no longer fit in the row are behind the arrow at the end of the tab row. The small arrow at the bottom right of some groups (such as “Font”, “Paragraph” and “Zoom”) opens a window with all settings of the group.
 
 - **File:** New, Open, Info, Save As, Export, Print, Settings (chapter “Files, saving, export and printing”).
 - **Home:** Undo, Clipboard, Font, Paragraph, Styles and Editing.
@@ -542,6 +542,7 @@ Every time you save, Mindfrei keeps the previous version (up to 50 per file). **
 - **More:** web page (HTML, collapsible), Markdown, OPML, text, JSON, calendar (.ics), tasks (.csv), Evernote (.enex).
 - **Export branch:** only the selected topics with their subtopics (scope **Selected branch**).
 - **Batch export:** several map files at once, with a choice of format and content.
+- Under **Create image** and **Change file type**, only the chosen format stays visible once you pick it; click it (**Change**) to show all of them again.
 
 Mindfrei never overwrites the open map when exporting. If the target file already exists, it asks first.
 

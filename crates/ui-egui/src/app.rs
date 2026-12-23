@@ -61,6 +61,7 @@ mod menubar;
 use ribbon::MARKERS;
 
 mod settings;
+mod band_draft;
 mod behaviour;
 mod clipboard_ui;
 #[cfg(not(target_arch = "wasm32"))]
@@ -359,6 +360,7 @@ pub struct Mindfrei {
     tb_sel: Option<usize>,
     /// Feld des Schriftkopfs, das gerade auf dem Blatt bearbeitet wird
     tb_edit: Option<TbEdit>,
+    band_draft: Option<band_draft::BandDraft>,
     /// Dialog der Normblatt-Vorlagen
     sheet_dlg: Option<sheet_ui::SheetDlg>,
     /// Fenster „Farben“, eigene Farbvorlagen und zuletzt verwendete Farben
@@ -423,6 +425,8 @@ pub struct Mindfrei {
     export_cat: backstage::ExportCat,
     export_image: &'static str,
     export_doc: &'static str,
+    /// Dateityp gewählt: die übrigen sind eingeklappt
+    export_folded: bool,
     /// Kennwort abfragen oder setzen
     password_dlg: Option<protect::PasswordDlg>,
 }
@@ -455,6 +459,8 @@ mod sheet_pin_tests;
 #[cfg(test)]
 mod page_tools_tests;
 #[cfg(test)]
+mod pending_input_tests;
+#[cfg(test)]
 mod task_date_tests;
 #[cfg(test)]
 mod date_picker_tests;
@@ -475,5 +481,7 @@ mod buttons;
 mod shots;
 #[cfg(test)]
 mod surfaces;
+#[cfg(test)]
+mod narrow;
 #[cfg(test)]
 mod monkey;
