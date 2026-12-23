@@ -150,6 +150,10 @@ pub(super) fn preview(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, size: Vec2, page
                     paint(ui, Rect::from_center_size(r.center(), page * z));
                 });
             }
+        } else if p.job.is_some() {
+            // die erste Vorschau liest die Schriften des Systems, das kann eine Sekunde dauern
+            let at = Rect::from_center_size(area.center(), vec2(28.0, 28.0));
+            crate::app::syslook::spinner(&mut ui.new_child(egui::UiBuilder::new().max_rect(at)), 28.0);
         }
         // Strg bzw. ⌘ und Mausrad (oder zwei Finger) über dem Blatt
         let pinch = ui.input(|i| i.zoom_delta());

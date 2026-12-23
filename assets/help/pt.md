@@ -48,7 +48,7 @@ O Mindfrei é organizado como um programa de escritório: barra de título e fai
 
 ## Faixa de opções e guias
 
-A faixa de opções reúne todos os comandos em guias. Cada guia tem grupos, por exemplo “Área de transferência” ou “Fonte”. Quando a janela fica estreita, grupos se recolhem em um botão com seta; nada se perde. A pequena seta no canto inferior direito de alguns grupos (por exemplo “Fonte”, “Parágrafo” e “Zoom”) abre uma janela com todas as configurações do grupo.
+A faixa de opções reúne todos os comandos em guias. Cada guia tem grupos, por exemplo “Área de transferência” ou “Fonte”. Quando a janela fica estreita, grupos se recolhem em um botão com seta; nada se perde. As guias que não cabem mais na linha ficam atrás da seta no fim da linha de guias. A pequena seta no canto inferior direito de alguns grupos (por exemplo “Fonte”, “Parágrafo” e “Zoom”) abre uma janela com todas as configurações do grupo.
 
 - **Arquivo:** Novo, Abrir, Informações, Salvar como, Exportar, Imprimir, Configurações (capítulo “Arquivos, salvamento, exportação e impressão”).
 - **Página Inicial:** Desfazer, Área de transferência, Fonte, Parágrafo, Estilos e Edição.
@@ -370,7 +370,7 @@ Um clique em **Papel** (Formatar › Página) abre a guia **Tamanho do papel** c
 - **Cor do papel:** tons de papel, cor própria ou a do design. **Imprimir cor** a inclui na impressão e no PDF.
 - **Guias:** margem, quebras de página e dados da folha na área de trabalho. Não são impressas.
 - **Fixar a folha** (padrão) mantém a folha no lugar: ao mover um ramo, a folha com a moldura e o carimbo não se move. Se o mapa ultrapassar, folhas são adicionadas na borda. **Realinhar a folha ao mapa** centraliza-a de novo no mapa; escolher outro papel ou outra orientação faz o mesmo. Em **Posição da folha** e em Arquivo › Imprimir você escolhe o que acontece quando o mapa ultrapassa a folha (**Adicionar folhas na borda**, **A folha fica, o mapa ultrapassa** ou **Centralizar a folha no mapa de novo**) e com outro papel, orientação ou escala (**Centralizar no mapa de novo** ou **Manter o centro da folha**).
-- **Escala** e **Reduzir a uma folha** definem o tamanho da impressão. Se o mapa for maior que uma folha, o Mindfrei o distribui em várias folhas. Se nenhuma folha for mostrada na área de trabalho, o mapa é sempre impresso inteiro em uma única folha.
+- **Escala** e **Ajustar a uma página** e **Ajustar à largura da página** definem o tamanho da impressão. Se o mapa for maior que uma folha, o Mindfrei o distribui em várias folhas. Se nenhuma folha for mostrada na área de trabalho, o mapa é sempre impresso inteiro em uma única folha.
 - **Cabeçalho** (Inserir › Cabeçalho e rodapé): texto à esquerda, no centro e à direita de cada folha, também na impressão e no PDF.
 - **Rodapé** (no mesmo lugar): o mesmo na borda inferior.
 - **Número de página** (no mesmo lugar): no início ou no fim da página, à esquerda, no centro ou à direita, se quiser com o total.
@@ -541,6 +541,7 @@ Sempre que você salva, o Mindfrei guarda a versão anterior (até 50 por arquiv
 - **Mais:** página web (HTML, expansível), Markdown, OPML, texto, JSON, calendário (.ics), tarefas (.csv), Evernote (.enex).
 - **Exportar ramo:** apenas os tópicos selecionados com seus subtópicos (abrangência **Ramo selecionado**).
 - **Exportação em lote:** vários arquivos de mapa de uma vez, com formato e conteúdo à escolha.
+- Em **Criar imagem** e **Alterar tipo de arquivo**, só o formato escolhido fica visível depois da escolha; um clique nele (**Alterar**) mostra todos novamente.
 
 O Mindfrei nunca sobrescreve o mapa aberto ao exportar. Se o arquivo de destino já existir, ele pergunta antes.
 
@@ -555,9 +556,21 @@ Em **O que exportar** (ao imprimir, **O que imprimir**) você define o conteúdo
 - **Período** e **Linha do tempo:** somente no diagrama de Gantt. Ele mostra então as tarefas que caem no período.
 - **Incluir:** deixe de fora notas, comentários, tarefas, tags, links, imagens e outros, um a um.
 
+### Configurar página
+
+No PDF, na impressão e em imagens com **Como folha inteira com tamanho de papel, moldura e carimbo**, a seção **Configurar página** vem abaixo do conteúdo. Ela vale igualmente para todas as visualizações: moldura, carimbo e tamanho do papel definidos em um lugar aparecem também no gráfico de Gantt, na estrutura, no quadro Kanban e no brainstorming. Na tela, só o mapa mental mostra a folha.
+
+- **Folhas:** todas, só ímpares, só pares ou números próprios como `1-3, 5`.
+- **Páginas por folha:** até 16 páginas reduzidas em uma folha.
+- **Dimensionamento:** **Ajustar a uma página**, **Ajustar à largura da página** ou uma escala fixa.
+- **Moldura e carimbo:** modelo, campos, posição e folhas, como no mapa mental.
+- **Igual para todas as páginas do arquivo:** desativado, cada página do arquivo mantém a própria configuração.
+
+Abaixo da pré-visualização você amplia e reduz a folha, mostra a largura da página ou escolhe **Ajustar à janela**. `⌘` e a roda do mouse também mudam o zoom.
+
 ## Imprimir
 
-**Arquivo › Imprimir** (`⌘P`) mostra o que será impresso, além de tamanho do papel, orientação, margem, escala, fundo, carimbo e moldura com pré-visualização. **Imprimir** envia as páginas diretamente à impressora escolhida. Abaixo você define a impressora, as cópias, a impressão frente e verso e o papel na impressora. Páginas maiores que esse papel são reduzidas.
+**Arquivo › Imprimir** (`⌘P`) mostra o que será impresso, além de tamanho do papel, orientação, margem, escala, fundo, carimbo e moldura com pré-visualização. **Imprimir** envia as páginas diretamente à impressora escolhida. Abaixo você define a impressora, as cópias, a impressão frente e verso e o papel na impressora. Em **Tamanho da página** você escolhe se páginas grandes demais são reduzidas, se todas são ajustadas ao papel ou se são impressas em tamanho real.
 
 **Abrir no leitor de PDF …** mostra as páginas no programa do sistema, onde estão todas as configurações da impressora. `⌘P` faz o mesmo quando a página de impressão já está aberta.
 

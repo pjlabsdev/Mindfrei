@@ -48,7 +48,7 @@ Mindfrei est organisé comme une suite bureautique : barre de titre et ruban en 
 
 ## Ruban et onglets
 
-Le ruban regroupe toutes les commandes en onglets. Chaque onglet comporte des groupes, par exemple « Presse-papiers » ou « Police ». Si la fenêtre devient étroite, des groupes se replient en un bouton avec une flèche ; rien ne se perd. La petite flèche en bas à droite de certains groupes (par exemple « Police », « Paragraphe » et « Zoom ») ouvre une fenêtre avec tous les réglages du groupe.
+Le ruban regroupe toutes les commandes en onglets. Chaque onglet comporte des groupes, par exemple « Presse-papiers » ou « Police ». Si la fenêtre devient étroite, des groupes se replient en un bouton avec une flèche ; rien ne se perd. Les onglets qui ne tiennent plus sur la ligne se trouvent derrière la flèche au bout de la ligne des onglets. La petite flèche en bas à droite de certains groupes (par exemple « Police », « Paragraphe » et « Zoom ») ouvre une fenêtre avec tous les réglages du groupe.
 
 - **Fichier :** Nouveau, Ouvrir, Informations, Enregistrer sous, Exporter, Imprimer, Paramètres (chapitre « Fichiers, enregistrement, export et impression »).
 - **Accueil :** Annuler, Presse-papiers, Police, Paragraphe, Styles et Modification.
@@ -370,7 +370,7 @@ Un clic sur **Papier** (Format › Page) ouvre l’onglet **Format du papier** a
 - **Couleur du papier :** tons de papier, couleur personnalisée ou celle du design. **Imprimer la couleur** la reprend à l’impression et en PDF.
 - **Repères :** marge, sauts de page et infos feuille sur le canevas. Ils ne sont pas imprimés.
 - **Fixer la feuille** (par défaut) garde la feuille en place : quand vous déplacez une branche, la feuille avec son cadre et son cartouche ne bouge pas. Si la carte dépasse, des feuilles s’ajoutent au bord. **Réaligner la feuille sur la carte** la recentre sur la carte ; choisir un autre papier ou une autre orientation fait de même. Sous **Position feuille** et sous Fichier › Imprimer, vous choisissez ce qui se passe quand la carte dépasse (**Ajouter des feuilles au bord**, **La feuille reste, la carte dépasse** ou **Recentrer la feuille sur la carte**) et pour un autre papier, une autre orientation ou une autre échelle (**Recentrer sur la carte** ou **Garder le centre de la feuille**).
-- **Échelle** et **Réduire à une feuille** déterminent la taille d’impression. Si la carte dépasse une feuille, Mindfrei la répartit sur plusieurs feuilles. Si aucune feuille n’est affichée sur le canevas, la carte tient toujours sur une seule feuille.
+- **Échelle** et **Ajuster à une page** et **Ajuster à la largeur de page** déterminent la taille d’impression. Si la carte dépasse une feuille, Mindfrei la répartit sur plusieurs feuilles. Si aucune feuille n’est affichée sur le canevas, la carte tient toujours sur une seule feuille.
 - **En-tête** (Insertion › En-tête et pied de page) : texte à gauche, au centre et à droite de chaque feuille, aussi à l’impression et en PDF.
 - **Pied de page** (au même endroit) : la même chose au bord inférieur.
 - **Numéro de page** (au même endroit) : en haut ou en bas de page, à gauche, au centre ou à droite, avec le total si vous le souhaitez.
@@ -541,6 +541,7 @@ Vous pouvez aussi faire glisser des fichiers sur la fenêtre.
 - **Autres :** page web (HTML, dépliable), Markdown, OPML, texte, JSON, calendrier (.ics), tâches (.csv), Evernote (.enex).
 - **Exporter la branche :** seulement les sujets sélectionnés avec leurs sous-sujets (étendue **Branche sélectionnée**).
 - **Export par lot :** plusieurs fichiers de carte d’un coup, format et contenu au choix.
+- Sous **Créer une image** et **Modifier le type de fichier**, seul le format choisi reste affiché après la sélection ; un clic dessus (**Modifier**) les affiche tous à nouveau.
 
 Mindfrei n’écrase jamais la carte ouverte lors d’un export. Si le fichier cible existe déjà, il demande d’abord.
 
@@ -555,9 +556,21 @@ Sous **Que faut-il exporter** (à l’impression **Que faut-il imprimer**), vous
 - **Période** et **Échelle de temps :** seulement pour le diagramme de Gantt. Il montre alors les tâches comprises dans la période.
 - **Inclure :** omettez au choix notes, commentaires, tâches, étiquettes, liens, images et autres.
 
+### Mise en page
+
+Pour le PDF, l’impression et les images avec **En feuille entière avec format de papier, cadre et cartouche**, la section **Mise en page** suit le contenu. Elle vaut pour toutes les vues : le cadre, le cartouche et le format de papier réglés à un endroit apparaissent aussi avec le diagramme de Gantt, le plan, le tableau Kanban et le brainstorming. À l’écran, seule la carte mentale montre la feuille.
+
+- **Feuilles :** toutes, impaires, paires ou vos propres numéros comme `1-3, 5`.
+- **Pages par feuille :** jusqu’à 16 pages réduites sur une feuille.
+- **Mise à l’échelle :** **Ajuster à une page**, **Ajuster à la largeur de page** ou une échelle fixe.
+- **Cadre et cartouche :** modèle, champs, position et feuilles, comme pour la carte mentale.
+- **Identique pour toutes les pages du fichier :** désactivé, chaque page du fichier garde sa propre mise en page.
+
+Sous l’aperçu, vous agrandissez et réduisez la feuille, l’affichez en largeur de page ou choisissez **Ajuster à la fenêtre**. `⌘` et la molette zooment aussi.
+
 ## Imprimer
 
-**Fichier › Imprimer** (`⌘P`) montre ce qui sera imprimé, ainsi que format, orientation, marge, échelle, arrière-plan, cartouche et cadre avec un aperçu. **Imprimer** envoie les pages directement à l’imprimante choisie. En dessous, vous réglez l’imprimante, les copies, l’impression recto verso et le papier dans l’imprimante. Les pages plus grandes que ce papier sont réduites.
+**Fichier › Imprimer** (`⌘P`) montre ce qui sera imprimé, ainsi que format, orientation, marge, échelle, arrière-plan, cartouche et cadre avec un aperçu. **Imprimer** envoie les pages directement à l’imprimante choisie. En dessous, vous réglez l’imprimante, les copies, l’impression recto verso et le papier dans l’imprimante. Sous **Taille des pages**, vous choisissez si les pages trop grandes sont réduites, si toutes sont ajustées au papier ou imprimées en taille réelle.
 
 **Ouvrir dans le lecteur PDF …** montre les pages dans le programme du système, où tous les réglages de l’imprimante sont disponibles. `⌘P` fait de même quand la page d’impression est déjà ouverte.
 

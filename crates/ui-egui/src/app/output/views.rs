@@ -237,7 +237,7 @@ impl Mindfrei {
                 let mut v = self.page_vars(&ps, &sheets, n);
                 v.pages = total;
                 // Folien füllen ihr Blatt und haben keinen Maßstab
-                v.scale = if c.fill { "–".into() } else { crate::page::scale_ratio(z / base) };
+                v.scale = if c.fill { "–".into() } else { crate::page::scale_ratio(near_scale(z / base)) };
                 v
             };
             let build = |_: (f32, f32), _: Pos2, _: f32| {
@@ -269,4 +269,10 @@ fn band(c: &Captured, id: usize, y0: f32, y1: f32, at: Pos2, z: f32) -> String {
         at.x - r.left() * z,
         at.y - r.top() * z
     )
+}
+
+/// Ansichten passen sich der Breite des Blatts an und weichen dabei um Bruchteile ab: Im Schriftkopf
+/// soll dann „1:2“ stehen, nicht „1:2,01“.
+fn near_scale(f: f32) -> f32 {
+    crate::page::SCALES.iter().map(|s| s.0).find(|s| (f / s - 1.0).abs() < 0.02).unwrap_or(f)
 }

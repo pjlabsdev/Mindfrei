@@ -48,7 +48,7 @@ Mindfrei está organizado como un programa de oficina: barra de título y cinta 
 
 ## Cinta y pestañas
 
-La cinta agrupa todos los comandos en pestañas. Cada pestaña tiene grupos, por ejemplo «Portapapeles» o «Fuente». Si la ventana se estrecha, los grupos se pliegan en un botón con flecha; no se pierde nada. La pequeña flecha abajo a la derecha de algunos grupos (por ejemplo «Fuente», «Párrafo» y «Zoom») abre una ventana con todos los ajustes del grupo.
+La cinta agrupa todos los comandos en pestañas. Cada pestaña tiene grupos, por ejemplo «Portapapeles» o «Fuente». Si la ventana se estrecha, los grupos se pliegan en un botón con flecha; no se pierde nada. Las pestañas que ya no caben en la fila están tras la flecha al final de la fila de pestañas. La pequeña flecha abajo a la derecha de algunos grupos (por ejemplo «Fuente», «Párrafo» y «Zoom») abre una ventana con todos los ajustes del grupo.
 
 - **Archivo:** Nuevo, Abrir, Información, Guardar como, Exportar, Imprimir, Configuración (capítulo «Archivos, guardado, exportación e impresión»).
 - **Inicio:** Deshacer, Portapapeles, Fuente, Párrafo, Estilos y Edición.
@@ -370,7 +370,7 @@ Un clic en **Papel** (Formato › Página) abre la pestaña **Tamaño de papel**
 - **Color del papel:** tonos de papel, color propio o el del diseño. **Imprimir color** lo incluye al imprimir y en PDF.
 - **Guías:** margen, saltos de página y datos de la hoja en el lienzo. No se imprimen.
 - **Fijar la hoja** (predeterminado) mantiene la hoja en su sitio: al mover una rama, la hoja con su marco y su cajetín no se mueve. Si el mapa sobresale, se añaden hojas en el borde. **Volver a alinear la hoja con el mapa** la centra de nuevo en el mapa; elegir otro papel u otra orientación hace lo mismo. En **Posición de hoja** y en Archivo › Imprimir elige qué ocurre cuando el mapa sobresale (**Añadir hojas en el borde**, **La hoja se queda, el mapa sobresale** o **Volver a centrar la hoja en el mapa**) y con otro papel, otra orientación u otra escala (**Volver a centrar en el mapa** o **Mantener el centro de la hoja**).
-- **Escala** y **Reducir a una hoja** deciden el tamaño de impresión. Si el mapa es mayor que una hoja, Mindfrei lo reparte en varias hojas. Si no se muestra ninguna hoja en el lienzo, el mapa siempre se imprime entero en una sola hoja.
+- **Escala** y **Ajustar a una página** y **Ajustar al ancho de página** deciden el tamaño de impresión. Si el mapa es mayor que una hoja, Mindfrei lo reparte en varias hojas. Si no se muestra ninguna hoja en el lienzo, el mapa siempre se imprime entero en una sola hoja.
 - **Encabezado** (Insertar › Encabezado y pie de página): texto a la izquierda, en el centro y a la derecha de cada hoja, también al imprimir y en PDF.
 - **Pie de página** (en el mismo lugar): lo mismo en el borde inferior.
 - **Número de página** (en el mismo lugar): al principio o al final de la página, a la izquierda, en el centro o a la derecha, si lo desea con el total.
@@ -541,6 +541,7 @@ Cada vez que guarda, Mindfrei conserva la versión anterior (hasta 50 por archiv
 - **Más:** página web (HTML, desplegable), Markdown, OPML, texto, JSON, calendario (.ics), tareas (.csv), Evernote (.enex).
 - **Exportar rama:** solo los temas seleccionados con sus subtemas (alcance **Rama seleccionada**).
 - **Exportación por lotes:** varios archivos de mapa a la vez, con formato y contenido a elegir.
+- En **Crear imagen** y **Cambiar el tipo de archivo**, tras elegir solo queda visible el formato elegido; un clic en él (**Cambiar**) vuelve a mostrar todos.
 
 Mindfrei nunca sobrescribe el mapa abierto al exportar. Si el archivo de destino ya existe, pregunta antes.
 
@@ -555,9 +556,21 @@ En **Qué exportar** (al imprimir, **Qué imprimir**) define el contenido. La vi
 - **Período** y **Línea de tiempo:** solo en el diagrama de Gantt. Muestra entonces las tareas que caen en el período.
 - **Incluir:** omita por separado notas, comentarios, tareas, etiquetas, enlaces, imágenes y más.
 
+### Configurar página
+
+En PDF, al imprimir y en imágenes con **Como hoja completa con tamaño de papel, marco y cajetín**, debajo del contenido aparece la sección **Configurar página**. Vale igual para todas las vistas: el marco, el cajetín y el tamaño de papel ajustados en un sitio aparecen también en el diagrama de Gantt, el esquema, el tablero Kanban y la lluvia de ideas. En pantalla solo el mapa mental muestra la hoja.
+
+- **Hojas:** todas, solo impares, solo pares o números propios como `1-3, 5`.
+- **Páginas por hoja:** hasta 16 páginas reducidas en una hoja.
+- **Escala de ajuste:** **Ajustar a una página**, **Ajustar al ancho de página** o una escala fija.
+- **Marco y cajetín:** plantilla, campos, posición y hojas, como en el mapa mental.
+- **Igual para todas las páginas del archivo:** si se desactiva, cada página del archivo conserva su propia configuración.
+
+Debajo de la vista previa puede ampliar y reducir la hoja, mostrarla al ancho de página o elegir **Ajustar a la ventana**. `⌘` y la rueda del ratón también cambian el zoom.
+
 ## Imprimir
 
-**Archivo › Imprimir** (`⌘P`) muestra qué se imprime, además de tamaño de papel, orientación, margen, escala, fondo, cajetín y marco con vista previa. **Imprimir** envía las páginas directamente a la impresora elegida. Debajo se ajustan la impresora, las copias, la impresión a doble cara y el papel en la impresora. Las páginas más grandes que ese papel se reducen.
+**Archivo › Imprimir** (`⌘P`) muestra qué se imprime, además de tamaño de papel, orientación, margen, escala, fondo, cajetín y marco con vista previa. **Imprimir** envía las páginas directamente a la impresora elegida. Debajo se ajustan la impresora, las copias, la impresión a doble cara y el papel en la impresora. En **Tamaño de página** se elige si las páginas demasiado grandes se reducen, si todas se ajustan al papel o si se imprimen a tamaño real.
 
 **Abrir en el visor de PDF …** muestra las páginas en el programa del sistema, donde están todos los ajustes de la impresora. Lo mismo hace `⌘P` cuando la página de impresión ya está abierta.
 

@@ -48,7 +48,7 @@ Mindfrei ist aufgebaut wie ein Office-Programm: oben Titelleiste und Menüband, 
 
 ## Menüband und Register
 
-Das Menüband bündelt alle Befehle in Registern. Jedes Register hat Gruppen, zum Beispiel „Zwischenablage“ oder „Schriftart“. Wird das Fenster schmal, klappen Gruppen in einen Knopf mit Pfeil zusammen; nichts geht verloren. Der kleine Pfeil rechts unten in manchen Gruppen (zum Beispiel „Schriftart“, „Absatz“ und „Zoom“) öffnet ein Fenster mit allen Einstellungen der Gruppe.
+Das Menüband bündelt alle Befehle in Registern. Jedes Register hat Gruppen, zum Beispiel „Zwischenablage“ oder „Schriftart“. Wird das Fenster schmal, klappen Gruppen in einen Knopf mit Pfeil zusammen; nichts geht verloren. Register, die nicht mehr in die Zeile passen, stehen hinter dem Pfeil am Ende der Registerzeile. Der kleine Pfeil rechts unten in manchen Gruppen (zum Beispiel „Schriftart“, „Absatz“ und „Zoom“) öffnet ein Fenster mit allen Einstellungen der Gruppe.
 
 - **Datei:** Neu, Öffnen, Informationen, Speichern unter, Exportieren, Drucken, Einstellungen (Kapitel „Dateien, Speichern, Export und Druck“).
 - **Start:** Rückgängig, Zwischenablage, Schriftart, Absatz, Formatvorlagen und Bearbeiten.
@@ -370,7 +370,7 @@ Ein Klick auf **Papier** (Format › Seite) öffnet das Register **Papierformat*
 - **Papierfarbe:** Papiertöne, eigene Farbe oder wie das Design. **Farbe drucken** nimmt sie in Druck und PDF mit.
 - **Hilfslinien:** Seitenrand, Seitenumbrüche und Blattangabe auf der Arbeitsfläche. Gedruckt werden sie nicht.
 - **Blatt fixieren** (Standard) hält das Blatt fest: Wenn Sie einen Zweig verschieben, bleibt das Normblatt mit Rahmen und Schriftkopf liegen. Ragt die Map hinaus, kommen Blätter am Rand dazu. **Blatt neu an der Map ausrichten** legt es wieder mittig um die Map; ein anderes Papier oder eine andere Ausrichtung tut das auch. Unter **Blattlage** und unter Datei › Drucken stellen Sie ein, was geschieht, wenn die Map hinausragt (**Blätter am Rand anfügen**, **Blatt bleibt, Map ragt hinaus** oder **Blatt neu mittig um die Map legen**) und bei anderem Papier, anderer Ausrichtung oder anderem Maßstab (**Neu mittig um die Map legen** oder **Mitte des Blatts beibehalten**).
-- **Maßstab** und **Auf ein Blatt verkleinern** bestimmen, wie groß die Map gedruckt wird. Ist sie größer als ein Blatt, verteilt Mindfrei sie auf mehrere Blätter. Wird kein Blatt auf der Arbeitsfläche gezeigt, kommt die Map immer ganz auf ein Blatt.
+- **Maßstab** und **Auf eine Seite einpassen** und **Auf Seitenbreite einpassen** bestimmen, wie groß die Map gedruckt wird. Ist sie größer als ein Blatt, verteilt Mindfrei sie auf mehrere Blätter. Wird kein Blatt auf der Arbeitsfläche gezeigt, kommt die Map immer ganz auf ein Blatt.
 - **Kopfzeile** (Einfügen › Kopf- und Fußzeile): Text links, in der Mitte und rechts auf jedem Blatt, auch im Druck und im PDF.
 - **Fußzeile** (ebenda): dasselbe am unteren Rand.
 - **Seitenzahl** (ebenda): am Seitenanfang oder Seitenende, links, in der Mitte oder rechts, auf Wunsch mit der Gesamtzahl.
@@ -541,6 +541,7 @@ Bei jedem Speichern hebt Mindfrei die vorige Fassung auf (bis zu 50 je Datei). *
 - **Weitere:** Webseite (HTML, aufklappbar), Markdown, OPML, Text, JSON, Kalender (.ics), Aufgaben (.csv), Evernote (.enex).
 - **Ast exportieren:** nur die ausgewählten Punkte mit ihren Unterpunkten (Umfang **Ausgewählter Ast**).
 - **Stapelexport:** mehrere Map-Dateien auf einmal, Format und Inhalt wählbar.
+- Unter **Bild erstellen** und **Dateityp ändern** bleibt nach der Wahl nur das gewählte Format stehen; ein Klick darauf (**Ändern**) zeigt wieder alle.
 
 Mindfrei überschreibt beim Export nie die geöffnete Map. Gibt es die Zieldatei schon, fragt es nach.
 
@@ -555,9 +556,21 @@ Unter **Was exportieren** (beim Drucken **Was drucken**) legen Sie den Inhalt fe
 - **Zeitraum** und **Zeitachse:** nur im Gantt-Diagramm. Es zeigt dann die Aufgaben, die in den Zeitraum fallen.
 - **Mit ausgeben:** Notizen, Kommentare, Aufgaben, Tags, Links, Bilder und mehr einzeln weglassen.
 
+### Seite einrichten
+
+Beim PDF, beim Drucken und bei Bildern mit **Als ganzes Blatt mit Papierformat, Rahmen und Schriftkopf** steht unter dem Inhalt der Abschnitt **Seite einrichten**. Er gilt für jede Ansicht gleich: Rahmen, Schriftkopf und Papierformat, die Sie an einer Stelle einstellen, erscheinen auch bei Gantt-Diagramm, Gliederung, Kanban-Tafel und Brainstorming. Am Bildschirm zeigt nur die Mindmap das Blatt.
+
+- **Blätter:** alle, nur ungerade, nur gerade oder eigene Nummern wie `1-3, 5`.
+- **Seiten pro Blatt:** bis zu 16 Seiten verkleinert auf ein Blatt.
+- **Skalierung:** **Auf eine Seite einpassen**, **Auf Seitenbreite einpassen** oder ein fester Maßstab.
+- **Zeichnungsrahmen** und **Schriftkopf:** Vorlage, Felder, Lage und Blätter wie im Kapitel „Schriftkopf und Normblatt“.
+- **Für alle Seiten der Datei gleich:** Ausgeschaltet behält jede Seite der Datei ihre eigene Einrichtung.
+
+Unter der Vorschau vergrößern und verkleinern Sie das Blatt, zeigen es in Seitenbreite oder wählen **An das Fenster anpassen**. `⌘` und Mausrad zoomen ebenfalls.
+
 ## Drucken
 
-**Datei › Drucken** (`⌘P`) zeigt, was gedruckt wird, dazu Papierformat, Ausrichtung, Rand, Maßstab, Hintergrund, Schriftkopf und Rahmen mit einer Vorschau. **Drucken** sendet die Seiten direkt an den gewählten Drucker. Darunter stellen Sie Drucker, Kopien, beidseitigen Druck und das Papier im Drucker ein. Seiten, die größer sind als dieses Papier, werden verkleinert.
+**Datei › Drucken** (`⌘P`) zeigt, was gedruckt wird, dazu Papierformat, Ausrichtung, Rand, Maßstab, Hintergrund, Schriftkopf und Rahmen mit einer Vorschau. **Drucken** sendet die Seiten direkt an den gewählten Drucker. Darunter stellen Sie Drucker, Kopien, beidseitigen Druck und das Papier im Drucker ein. Unter **Seitengröße** wählen Sie, ob zu große Seiten verkleinert, alle Seiten an das Papier angepasst oder in tatsächlicher Größe gedruckt werden.
 
 **Im PDF-Programm öffnen …** zeigt die Seiten im Programm des Systems, in dem alle Einstellungen des Druckers bereitstehen. Dasselbe tut `⌘P`, wenn die Druckseite schon offen ist.
 

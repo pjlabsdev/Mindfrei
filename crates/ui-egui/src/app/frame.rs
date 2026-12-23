@@ -65,7 +65,10 @@ impl Mindfrei {
         self.apply_behaviour();
         self.sync_fonts(ctx);
         self.flush_left_date(ctx);
+        self.flush_closed_band(ctx);
         self.menubar_run(ctx);
+        #[cfg(target_os = "macos")]
+        chrome::lights::center(ctx);
         #[cfg(not(target_arch = "wasm32"))]
         self.print_tick();
         if ctx.input(|i| i.viewport().close_requested()) && !self.allow_close {
@@ -190,6 +193,7 @@ impl Mindfrei {
         }
         // Auswahl und Vorschau gelten nur, solange Exportieren oder Drucken offen ist
         self.export_choice = Default::default();
+        self.export_folded = false;
         self.export_preview = Default::default();
         ribbon::show(self, root);
         quick::below_bar(self, root);
@@ -248,7 +252,7 @@ impl Mindfrei {
         // noch nicht ausdrücklich gespeicherten Map
         if self.autosave && !self.confirm && !self.disk_conflict && !self.allow_close && self.recovery.is_none() && self.recovery_file.is_none()
             && self.s.dirty && self.s.path.is_some() && self.edit.is_none() && !self.writing_cell() && self.board.edit.is_none() && self.board.new_col.is_none()
-            && self.page_rename.is_none() && self.tb_edit.is_none() && !self.panel_snapshot && self.drag_node.is_none()
+            && self.page_rename.is_none() && self.tb_edit.is_none() && self.band_draft.is_none() && !self.panel_snapshot && self.drag_node.is_none()
             && now >= self.autosave_pause_until && !self.save_auto() {
             // Schreibfehler: nicht in jedem Bild erneut versuchen
             self.autosave_pause_until = now + 30.0;

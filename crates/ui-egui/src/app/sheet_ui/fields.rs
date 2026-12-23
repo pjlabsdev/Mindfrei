@@ -59,6 +59,16 @@ impl FieldsDlg {
         t
     }
 
+    /// Weicht der Entwurf vom Schriftkopf der Map ab?
+    pub(in crate::app) fn changed(&self) -> bool {
+        self.fields() != self.orig.fields || self.custom != self.orig.custom_layout() || (self.custom && self.title_block().layout != self.orig.layout)
+    }
+
+    #[cfg(test)]
+    pub(in crate::app) fn set_value(&mut self, i: usize, value: &str) {
+        self.rows[i].value = value.into();
+    }
+
     /// Automatische Aufteilung: Breiten neu berechnen.
     fn auto_layout(&mut self) {
         self.custom = false;
@@ -196,8 +206,7 @@ impl FieldsDlg {
         if r.is("OK") {
             let fields = self.fields();
             let json: Vec<serde_json::Value> = fields.iter().zip(&self.rows).map(|((l, v), r)| if self.custom { json!([l, v, r.span, r.big]) } else { json!([l, v]) }).collect();
-            let changed = fields != self.orig.fields || self.custom != self.orig.custom_layout() || (self.custom && self.title_block().layout != self.orig.layout);
-            if changed {
+            if self.changed() {
                 app.tb_edit = None;
                 let mut q = json!({"fields": json, "on": true});
                 if !self.custom {

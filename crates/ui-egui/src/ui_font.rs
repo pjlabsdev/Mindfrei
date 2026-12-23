@@ -21,26 +21,40 @@ fn parses(bytes: &[u8]) -> bool {
 }
 
 fn read(path: &std::path::Path) -> Option<Vec<u8>> {
-    let b = std::fs::read(path).ok()?;
-    parses(&b).then_some(b)
+    let mut b = std::fs::read(path).ok()?;
+    if !parses(&b) {
+        return None;
+    }
+    crate::fonts::even_lines(&mut b);
+    Some(b)
 }
 
 /// Eine variable Schrift mit Gewichtsachse in zwei Gewichten.
 fn variable(name: &'static str, bytes: Vec<u8>, regular: f32, bold: f32) -> Option<UiFont> {
+    use egui::epaint::text::{Tag, VariationCoords};
     let base = FontData::from_owned(bytes);
-    if !base.variation_axes().iter().any(|a| a.tag == egui::epaint::text::Tag::new(b"wght")) {
-        return None;
-    }
-    let weight = |w: f32| FontTweak { coords: egui::epaint::text::VariationCoords::new([(*b"wght", w)]), ..Default::default() };
+    let axes = base.variation_axes();
+    let axis = |tag: &[u8; 4]| axes.iter().find(|a| a.tag == Tag::new(tag));
+    axis(b"wght")?;
+    // San Francisco hat eine Achse für die Schriftgröße. Voreingestellt ist die eng gesetzte Form für
+    // Überschriften; Programme von Apple und Office nehmen in Menüs und Listen die für kleinen Text.
+    let small = axis(b"opsz").map(|a| a.range.min);
+    let weight = |w: f32| {
+        let coords = std::iter::once((*b"wght", w)).chain(small.map(|s| (*b"opsz", s)));
+        FontTweak { coords: VariationCoords::new(coords), ..Default::default() }
+    };
     Some(UiFont { name, regular: base.clone().tweak(weight(regular)), bold: base.tweak(weight(bold)) })
 }
 
 /// Systemschrift der Oberfläche, falls vorhanden.
-/// `MINDFREI_UI_FONT=fira` schaltet sie ab; ein Pfad zu einer variablen Schrift ersetzt sie (zum Ausprobieren).
+/// `MINDFREI_UI_FONT=fira` schaltet sie ab; ein Pfad zu einer Schrift ersetzt sie (zum Ausprobieren).
 pub fn system() -> Option<UiFont> {
     match std::env::var("MINDFREI_UI_FONT") {
         Ok(v) if v.eq_ignore_ascii_case("fira") => return None,
-        Ok(v) if !v.is_empty() => return variable("eigene Schrift", read(std::path::Path::new(&v))?, 400.0, 600.0),
+        Ok(v) if !v.is_empty() => {
+            let (name, bytes) = ("eigene Schrift", read(std::path::Path::new(&v))?);
+            return variable(name, bytes.clone(), 400.0, 600.0).or_else(|| Some(UiFont { name, regular: FontData::from_owned(bytes.clone()), bold: FontData::from_owned(bytes) }));
+        }
         _ => {}
     }
     #[cfg(target_os = "windows")]

@@ -12,6 +12,9 @@ use crate::page::{Corner, FrameKind, OnChange, Orientation, Overflow, PageSetup,
 /// Breite der Auswahlfelder, die allein in ihrer Zeile stehen
 const FIELD_W: f32 = 230.0;
 
+/// Überschrift in der Liste der Papierformate und welche Kennungen darunter stehen
+type PaperGroup = (&'static str, fn(&str) -> bool);
+
 /// Der ganze Abschnitt. `print`: Seite Drucken; dort auch, wie das Blatt auf der Arbeitsfläche liegt.
 pub(super) fn page_setup(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, print: bool) {
     let mut ps = app.page_setup();
@@ -89,7 +92,7 @@ fn sheets(app: &mut Mindfrei, ui: &mut Ui) {
 fn paper(ui: &mut Ui, k: &Tok, ps: &mut PageSetup) {
     ui.label(tr("Papierformat"));
     combo("paper").width(FIELD_W).selected_text(tr_dyn(&ps.label())).show_ui(ui, |ui| {
-        let groups: [(&str, fn(&str) -> bool); 3] = [("DIN A", |id| id.len() == 2 && id.starts_with('A')), ("DIN B", |id| id.len() == 2 && id.starts_with('B')), ("US und ANSI", |id| id.len() > 2)];
+        let groups: [PaperGroup; 3] = [("DIN A", |id| id.len() == 2 && id.starts_with('A')), ("DIN B", |id| id.len() == 2 && id.starts_with('B')), ("US und ANSI", |id| id.len() > 2)];
         for (title, has) in groups {
             ui.label(RichText::new(tr(title)).small().color(k.dim));
             for p in PAPERS.iter().filter(|p| has(p.id)) {
@@ -168,7 +171,7 @@ fn scaling(ui: &mut Ui, ps: &mut PageSetup, view: Shown) {
     };
     let mut pick = None;
     field_row(ui, |ui| {
-        combo("pj_out_scale").width(FIELD_W - 82.0).truncate().selected_text(&text).show_ui(ui, |ui| {
+        combo("pj_out_scale").width(FIELD_W - 82.0).height(420.0).truncate().selected_text(&text).show_ui(ui, |ui| {
             if ui.selectable_label(one, tr("Auf eine Seite einpassen")).clicked() {
                 (ps.fit_one, ps.fit_width) = (true, false);
             }

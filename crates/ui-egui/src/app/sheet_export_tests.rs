@@ -190,6 +190,8 @@ fn preview_zooms_and_fits_the_window() {
     let fit = shown(&mut p);
     // die Leiste unter dem Blatt besteht aus Symbolen: nach dem Hinweis suchen
     let at = |p: &mut buttons::Probe, tip: &str| {
+        // im Datei-Bereich liegt die Arbeitsfläche nicht darunter
+        p.app.canvas_rect = None;
         let low: Vec<_> = p.targets().into_iter().filter(|t| t.rect.top() > 850.0 && t.rect.left() > 750.0).collect();
         low.iter().find(|t| p.name_of(t, &[]) == tip).unwrap_or_else(|| panic!("{tip}: {low:?}")).rect.center()
     };

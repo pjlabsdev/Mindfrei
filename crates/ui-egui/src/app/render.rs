@@ -316,6 +316,13 @@ impl Mindfrei {
     }
 }
 
+/// Eine Schrift der Map. Sie wird nicht an ganze Bildpunkte angepasst wie die Schrift der Oberfläche:
+/// Beim Zoomen sprang die Höhe der Buchstaben sonst von Stufe zu Stufe, und bei kleiner Ansicht waren
+/// normale und fette Texte verschieden hoch.
+pub(super) fn map_font(data: egui::FontData) -> std::sync::Arc<egui::FontData> {
+    std::sync::Arc::new(data.tweak(egui::FontTweak { hinting: Some(false), ..Default::default() }))
+}
+
 /// Lädt alle Schriften. `ui`: Oberflächenschrift (`None` = Systemschrift wie Office, sonst mitgelieferte Schrift).
 pub(super) fn install_fonts(ctx: &egui::Context, ui: Option<&str>) {
     use std::sync::Arc;
@@ -347,9 +354,9 @@ pub(super) fn install_fonts(ctx: &egui::Context, ui: Option<&str>) {
     for (name, _, regular, boldf) in crate::fonts::FONTS.iter().skip(1) {
         let r = format!("pj:{name}");
         let b = format!("pj:{name}:bold");
-        fonts.font_data.insert(r.clone(), Arc::new(egui::FontData::from_static(regular)));
+        fonts.font_data.insert(r.clone(), map_font(egui::FontData::from_static(regular)));
         // ohne fetten Schnitt dient der normale, das Zeichnen macht ihn fetter (`fonts_rt::faux_bold`)
-        fonts.font_data.insert(b.clone(), Arc::new(egui::FontData::from_static(if boldf.is_empty() { regular } else { boldf })));
+        fonts.font_data.insert(b.clone(), map_font(egui::FontData::from_static(if boldf.is_empty() { regular } else { boldf })));
         let mut fam = vec![r];
         fam.extend(fallback.iter().cloned());
         fonts.families.insert(FontFamily::Name(crate::fonts::family_name(name, false).into()), fam);
@@ -359,14 +366,20 @@ pub(super) fn install_fonts(ctx: &egui::Context, ui: Option<&str>) {
     }
     fonts_rt::register(&mut fonts, &fallback, &bold);
     // Fira selbst als benannte Familie: Standardschrift der Map (und Vorschau in Auswahllisten)
-    fonts.families.insert(FontFamily::Name(crate::fonts::family_name("Fira Sans", false).into()), fallback);
-    fonts.families.insert(FontFamily::Name(crate::fonts::family_name("Fira Sans", true).into()), bold);
+    for (is_bold, data, rest) in [(false, FONT_REGULAR, fallback), (true, FONT_BOLD, bold)] {
+        let name = crate::fonts::family_name("Fira Sans", is_bold);
+        let key = format!("map:{name}");
+        fonts.font_data.insert(key.clone(), map_font(egui::FontData::from_static(data)));
+        fonts.families.insert(FontFamily::Name(name.into()), std::iter::once(key).chain(rest).collect());
+    }
     UI_FONT.with(|c| c.set(None));
     // Oberfläche: gewählte mitgelieferte Schrift …
     if let Some(name) = ui.and_then(crate::fonts::canonical).filter(|n| *n != crate::fonts::DEFAULT) {
-        for (fam, data) in [(FontFamily::Proportional, format!("pj:{name}")), (FontFamily::Name("bold".into()), format!("pj:{name}:bold"))] {
-            if let Some(list) = fonts.families.get_mut(&fam) {
-                list.insert(0, data);
+        for (fam, map, own) in [(FontFamily::Proportional, format!("pj:{name}"), format!("ui:{name}")), (FontFamily::Name("bold".into()), format!("pj:{name}:bold"), format!("ui:{name}:bold"))] {
+            let data = fonts.font_data.get(&map).map(|d| egui::FontData::clone(d).tweak(egui::FontTweak::default()));
+            if let (Some(data), Some(list)) = (data, fonts.families.get_mut(&fam)) {
+                list.insert(0, own.clone());
+                fonts.font_data.insert(own, Arc::new(data));
             }
         }
     }

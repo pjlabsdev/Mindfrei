@@ -48,7 +48,7 @@ Mindfrei is laid out like an office program: title bar and ribbon at the top, th
 
 ## Ribbon and tabs
 
-The ribbon groups all commands into tabs. Each tab has groups, for example “Clipboard” or “Font”. When the window gets narrow, groups collapse into a button with an arrow; nothing gets lost. The small arrow at the bottom right of some groups (such as “Font”, “Paragraph” and “Zoom”) opens a window with all settings of the group.
+The ribbon groups all commands into tabs. Each tab has groups, for example “Clipboard” or “Font”. When the window gets narrow, groups collapse into a button with an arrow; nothing gets lost. Tabs that no longer fit in the row are behind the arrow at the end of the tab row. The small arrow at the bottom right of some groups (such as “Font”, “Paragraph” and “Zoom”) opens a window with all settings of the group.
 
 - **File:** New, Open, Info, Save As, Export, Print, Settings (chapter “Files, saving, export and printing”).
 - **Home:** Undo, Clipboard, Font, Paragraph, Styles and Editing.
@@ -370,7 +370,7 @@ Clicking **Paper** (Format › Page) opens the **Paper size** tab with all setti
 - **Paper color:** paper tones, a custom color or the color of the design. **Print color** includes it in print and PDF.
 - **Guides:** page margin, page breaks and sheet info on the canvas. They are not printed.
 - **Fix the sheet in place** (default) keeps the sheet where it is: when you move a branch, the sheet with its frame and title block stays put. If the map grows past it, sheets are added at the edge. **Realign the sheet to the map** centers it on the map again; choosing another paper or orientation does the same. Under **Sheet position** and under File › Print you choose what happens when the map extends past the sheet (**Add sheets at the edge**, **Sheet stays, map extends past it** or **Center the sheet on the map again**) and for another paper, orientation or scale (**Center on the map again** or **Keep the center of the sheet**).
-- **Scale** and **Shrink to one sheet** decide how large the map is printed. If it is larger than one sheet, Mindfrei spreads it over several sheets. If no sheet is shown on the canvas, the map is always printed on a single sheet.
+- **Scale** and **Fit to one page** and **Fit to page width** decide how large the map is printed. If it is larger than one sheet, Mindfrei spreads it over several sheets. If no sheet is shown on the canvas, the map is always printed on a single sheet.
 - **Header** (Insert › Header & Footer): text on the left, center and right of every sheet, also in print and PDF.
 - **Footer** (same place): the same at the bottom edge.
 - **Page number** (same place): at the top or bottom of the page, left, center or right, with the total number if you like.
@@ -541,6 +541,7 @@ Every time you save, Mindfrei keeps the previous version (up to 50 per file). **
 - **More:** web page (HTML, collapsible), Markdown, OPML, text, JSON, calendar (.ics), tasks (.csv), Evernote (.enex).
 - **Export branch:** only the selected topics with their subtopics (scope **Selected branch**).
 - **Batch export:** several map files at once, with a choice of format and content.
+- Under **Create image** and **Change file type**, only the chosen format stays visible once you pick it; click it (**Change**) to show all of them again.
 
 Mindfrei never overwrites the open map when exporting. If the target file already exists, it asks first.
 
@@ -555,9 +556,21 @@ Under **What to export** (**What to print** when printing) you set the content. 
 - **Period** and **Timeline:** only for the Gantt chart. It then shows the tasks that fall into the period.
 - **Include:** leave out notes, comments, tasks, tags, links, images and more one by one.
 
+### Page setup
+
+For PDF, for printing and for images with **As a whole sheet with paper size, frame and title block**, the section **Page setup** follows below the content. It applies to every view alike: a frame, title block and paper size set in one place also appear with the Gantt chart, outline, Kanban board and brainstorming. On screen only the mind map shows the sheet.
+
+- **Sheets:** all, odd only, even only or your own numbers such as `1-3, 5`.
+- **Pages per sheet:** up to 16 pages scaled down onto one sheet.
+- **Scaling:** **Fit to one page**, **Fit to page width** or a fixed scale.
+- **Drawing frame** and **title block:** template, fields, position and sheets, as for the mind map.
+- **The same for all pages of the file:** when cleared, each page of the file keeps its own setup.
+
+Below the preview you can zoom in and out, show the page width or choose **Fit to window**. `⌘` and the mouse wheel zoom as well.
+
 ## Printing
 
-**File › Print** (`⌘P`) shows what is printed, along with paper size, orientation, margin, scale, background, title block and frame with a preview. **Print** sends the pages straight to the chosen printer. Below it you set the printer, copies, two-sided printing and the paper in the printer. Pages larger than that paper are scaled down.
+**File › Print** (`⌘P`) shows what is printed, along with paper size, orientation, margin, scale, background, title block and frame with a preview. **Print** sends the pages straight to the chosen printer. Below it you set the printer, copies, two-sided printing and the paper in the printer. Under **Page size** you choose whether pages that are too large are scaled down, all pages are fitted to the paper, or everything is printed at actual size.
 
 **Open in the PDF viewer …** shows the pages in the system's program, where all settings of the printer are available. `⌘P` does the same when the print page is already open.
 
