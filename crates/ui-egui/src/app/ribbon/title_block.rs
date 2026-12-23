@@ -19,7 +19,7 @@ pub(super) fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             if preset_tile(ui, k, &t, t.matches(&ps)).clicked() {
                 app.commit_tb_edit();
                 app.tb_sel = None;
-                app.exec("sheet.apply", serde_json::json!({"id": p.id}));
+                app.exec_sheet("sheet.apply", serde_json::json!({"id": p.id}));
             }
         }
         column(ui, |ui| {
@@ -66,7 +66,7 @@ pub(super) fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         column(ui, |ui| {
             if check(ui, "Anzeigen", "Schriftkopf auf dem Blatt ein- oder ausblenden – die Felder bleiben erhalten", tb.on) {
                 app.commit_tb_edit();
-                app.exec("style.paper", serde_json::json!({"titleBlock": {"on": !tb.on}}));
+                app.exec_sheet("style.paper", serde_json::json!({"titleBlock": {"on": !tb.on}}));
             }
             let (label, tip) = match tb.pages {
                 TbPages::All => ("Jedes Blatt", "Auf jedem Blatt"),
@@ -179,17 +179,20 @@ pub(super) fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 
 /// Art des Zeichnungsrahmens, auch im Register Papierformat.
 pub(super) fn frame_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate::page::PageSetup, large: bool) {
+    // ohne Blatt auf der Arbeitsfläche ist auch kein Rahmen zu sehen
+    let kind = if ps.canvas { ps.frame.kind } else { crate::page::FrameKind::None };
+    let on = kind != crate::page::FrameKind::None;
     let tip = "Rahmen des Blatts: ohne, einfache Linie oder Normrahmen nach ISO 5457";
     let b = if large {
-        big_menu(ui, k, Icon::Frame, "Rahmen", tip, ps.frame.on(), true)
+        big_menu(ui, k, Icon::Frame, "Rahmen", tip, on, true)
     } else {
-        small_menu(ui, k, Icon::Frame, ps.frame.kind.name(), tip, ps.frame.on(), true)
+        small_menu(ui, k, Icon::Frame, kind.name(), tip, on, true)
     };
     crate::app::syslook::popup(&b).show(|ui| {
         ui.set_min_width(240.0);
-        for (kind, id, name) in crate::page::FrameKind::ALL {
-            if office::menu_row(ui, k, Lead::Frame(kind), crate::i18n::tr(name), "", ps.frame.kind == kind, true).clicked() {
-                app.exec("style.paper", serde_json::json!({"frame": id}));
+        for (choice, id, name) in crate::page::FrameKind::ALL {
+            if office::menu_row(ui, k, Lead::Frame(choice), crate::i18n::tr(name), "", kind == choice, true).clicked() {
+                app.exec_sheet("style.paper", serde_json::json!({"frame": id}));
             }
         }
     });
@@ -254,7 +257,7 @@ fn all_templates_menu(app: &mut Mindfrei, k: &Tok, b: &egui::Response, ps: &crat
         if let Some(id) = pick {
             app.commit_tb_edit();
             app.tb_sel = None;
-            app.exec("sheet.apply", serde_json::json!({"id": id}));
+            app.exec_sheet("sheet.apply", serde_json::json!({"id": id}));
         }
     });
 }

@@ -70,6 +70,7 @@ impl Mindfrei {
             let before: Option<Option<(u32, u32, i32, i32)>> = ui.ctx().data(|d| d.get_temp(key));
             if before.is_some_and(|b| b != on) {
                 self.fit_next = true;
+                self.fit_sheet |= on.is_some() && !self.open_fit;
             }
             ui.ctx().data_mut(|d| d.insert_temp(key, on));
         }
@@ -83,13 +84,14 @@ impl Mindfrei {
             // von selbst nie über 100 %: 22 pt sollen so groß erscheinen wie in Word; nur der Befehl
             // „Einpassen“ vergrößert kleine Maps
             let max = if std::mem::take(&mut self.fit_grow) { FIT_MAX } else { 1.0 };
+            let whole = std::mem::take(&mut self.fit_sheet) && sheet.is_some();
             if std::mem::take(&mut self.open_fit) && !self.fit_on_open {
                 // Einstellung „Zoom beim Öffnen: 100 %“
                 self.zoom = 1.0;
                 let (cx, cy) = layout.get(root).map(|p| p.rect.center()).unwrap_or((0.0, 0.0));
                 self.pan = -vec2(cx, cy);
-            } else if fit >= 0.35 {
-                self.zoom = fit.min(max);
+            } else if fit >= 0.35 || whole {
+                self.zoom = fit.min(max).max(*self.zoom_range().start());
                 self.pan = -vec2(b.x + b.w / 2.0, b.y + b.h / 2.0) * self.zoom;
             } else {
                 // Große Map: lesbar bleiben und das zentrale Thema zeigen

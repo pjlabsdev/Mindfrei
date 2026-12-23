@@ -95,7 +95,7 @@ impl Mindfrei {
         {
             let p = super::native::FileDlg::new().add_filter(tr("Normblatt-Vorlage"), &[sheet::EXT, "json"]).pick_file()?;
             self.commit_tb_edit();
-            let r = self.exec("sheet.import", json!({"path": p.to_string_lossy(), "apply": true}))?;
+            let r = self.exec_sheet("sheet.import", json!({"path": p.to_string_lossy(), "apply": true}))?;
             let name = r["name"].as_str().unwrap_or_default().to_string();
             self.status = crate::i18n::trf("Vorlage importiert: {}", &[&name]);
             r["id"].as_str().map(String::from)
