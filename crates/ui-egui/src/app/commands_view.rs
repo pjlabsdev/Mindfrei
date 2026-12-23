@@ -43,7 +43,8 @@ impl Mindfrei {
             "view.zoomIn" | "view.zoomOut" => {
                 let f = if id == "view.zoomIn" { 1.2 } else { 1.0 / 1.2 };
                 self.glide.want();
-                self.zoom_to((self.zoom * f).clamp(0.15, 4.0));
+                let r = self.zoom_range();
+                self.zoom_to((self.zoom * f).clamp(*r.start(), *r.end()));
             }
             "view.zoom100" => {
                 self.glide.want();
