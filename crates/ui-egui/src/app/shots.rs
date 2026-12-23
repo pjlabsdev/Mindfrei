@@ -176,3 +176,39 @@ fn every_ribbon_menu_as_picture() {
         }
     });
 }
+
+/// Bewegungen als Bilderfolge: je Vorgang mehrere Bilder kurz nacheinander (`Name-0.png` …).
+#[test]
+#[ignore = "schreibt Bilder nach SHOTS"]
+fn motion_as_pictures() {
+    type Act = fn(&mut Probe);
+    let list: [(&str, Act, Act); 14] = [
+        ("Zuklappen", |_| {}, |p| p.app.toggle_fold(1)),
+        ("Neues Thema", |_| {}, |p| { p.app.exec("node.addChild", json!({"parent": 1, "text": "Neu"})); }),
+        ("Anordnung", |_| {}, |p| p.app.run("layout.org")),
+        ("Auswahl", |_| {}, |p| p.app.s.sel = 2),
+        ("Zoom", |_| {}, |p| p.app.run("view.zoom100")),
+        ("Eigenschaften", |p| p.app.show_panel = false, |p| p.app.show_panel = true),
+        ("Register", |_| {}, |p| p.app.ribbon_tab = 1),
+        ("Menüband zu", |_| {}, |p| p.app.ribbon_collapsed = true),
+        ("Datei", |_| {}, |p| p.app.backstage = Some(backstage::Page::Home)),
+        ("Fenster", |_| {}, |p| p.app.run("dialog.zoom")),
+        ("Fenster zu", |p| p.app.run("dialog.zoom"), |p| p.app.details = None),
+        ("Gantt", |p| p.app.run("view.gantt"), |p| p.app.gantt_toggle(2)),
+        ("Gliederung", |p| p.app.run("view.outline"), |p| p.app.toggle_fold(1)),
+        ("Kanban", |p| p.app.run("view.kanban"), |p| { p.app.exec("kanban.move", json!({"id": 3, "column": 2, "index": 0})); }),
+    ];
+    let only = std::env::var("SURFACE").unwrap_or_default();
+    let list: Vec<_> = list.into_iter().filter(|l| only.is_empty() || l.0 == only).collect();
+    each(&list, |(name, before, act)| {
+        let mut p = Probe::new(0);
+        resize(&mut p);
+        before(&mut p);
+        p.still();
+        p.step = 0.02;
+        act(&mut p);
+        for i in 0..4 {
+            save(&mut p, &format!("{name}-{i}"));
+        }
+    });
+}

@@ -338,7 +338,7 @@ pub fn from_docx(bytes: &[u8], title: &str) -> Result<Map> {
                     let name = if let Some(abs) = p.strip_prefix('/') { abs.to_string() } else { format!("word/{p}") };
                     let Some(uri) = part(&mut z, &name).and_then(|b| crate::media::embed_bytes(&b).ok()) else { continue };
                     let at = if m.nodes[last].image.is_none() { last } else { m.add_child(last, "") };
-                    m.nodes[at].image = Some(uri);
+                    m.nodes[at].image = Some(uri.into());
                 }
             }
             Block::Table(t) => {

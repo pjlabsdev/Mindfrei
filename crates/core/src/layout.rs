@@ -14,6 +14,7 @@ mod rings;
 mod fans;
 mod timeline;
 mod tiles;
+mod moved;
 use blocks::*;
 use fans::*;
 use timeline::*;

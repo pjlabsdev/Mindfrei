@@ -34,7 +34,7 @@ fn commands_and_undo() {
     let mut s = crate::engine::Session::new(crate::model::Map::new("Bild"));
     let r = s.map.root;
     let src = png(30, 10);
-    s.map.nodes[r].image = Some(src.clone());
+    s.map.nodes[r].image = Some(src.as_str().into());
     s.execute("image.transform", json!({"rotate": 90})).expect("drehen");
     assert_ne!(s.map.nodes[r].image.as_deref(), Some(src.as_str()));
     s.execute("edit.undo", json!({})).expect("zurück");
@@ -57,7 +57,7 @@ fn look_is_kept_apart_from_the_picture() {
     let mut s = crate::engine::Session::new(crate::model::Map::new("Bild"));
     let r = s.map.root;
     let src = png(40, 20);
-    s.map.nodes[r].image = Some(src.clone());
+    s.map.nodes[r].image = Some(src.as_str().into());
     s.execute("image.adjust", json!({"color": "gray", "brightness": 20, "transparency": 50})).expect("Korrektur");
     s.execute("image.style", json!({"name": "oval"})).expect("Vorlage");
     let n = &s.map.nodes[r];
@@ -117,7 +117,7 @@ fn every_look_keeps_the_size() {
 fn aspect_compress_save_and_remove() {
     let mut s = crate::engine::Session::new(crate::model::Map::new("Bild"));
     let r = s.map.root;
-    s.map.nodes[r].image = Some(png(400, 100));
+    s.map.nodes[r].image = Some(png(400, 100).into());
     s.execute("image.transform", json!({"aspect": "1:1"})).expect("Seitenverhältnis");
     let d = decode(s.map.nodes[r].image.as_deref().expect("Bild"));
     assert_eq!((d.width(), d.height()), (100, 100));
@@ -126,7 +126,7 @@ fn aspect_compress_save_and_remove() {
     let noise = image::RgbImage::from_fn(600, 400, |x, y| image::Rgb([(x * 7 + y * 13) as u8, (x * y) as u8, (x ^ y) as u8]));
     let mut buf = std::io::Cursor::new(Vec::new());
     noise.write_to(&mut buf, image::ImageFormat::Png).expect("PNG");
-    s.map.nodes[r].image = Some(crate::media::embed_bytes(&buf.into_inner()).expect("einbetten"));
+    s.map.nodes[r].image = Some(crate::media::embed_bytes(&buf.into_inner()).expect("einbetten").into());
     let v = s.execute("image.compress", json!({"edge": 300})).expect("komprimieren");
     assert!(v["saved"].as_u64().is_some_and(|x| x > 0));
     assert_eq!(decode(s.map.nodes[r].image.as_deref().expect("Bild")).width(), 300);

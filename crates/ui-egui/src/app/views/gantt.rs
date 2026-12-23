@@ -142,14 +142,20 @@ impl Mindfrei {
         let room = ui.available_width() - name_w - MARGIN;
         // lange Zeiträume auf Papier zusammenschieben statt über das Blatt hinaus zu zeichnen
         let fit = names::fit(owners.values(), days, room).clamp(if paper.is_some() { 1.2 } else { 6.0 }, 40.0);
-        let day_w = drag.map_or(if self.gantt.day_w > 0.0 { self.gantt.day_w } else { fit }, |d| d.day_w);
+        let goal = if self.gantt.day_w > 0.0 { self.gantt.day_w } else { fit };
+        let day_w = drag.map_or_else(|| if paper.is_some() { goal } else { self.gantt_view.width_now(ui.ctx(), goal) }, |d| d.day_w);
         // das Raster reicht bis hinter den letzten Namen, bei fester Skala füllt es die Fläche
         let reach = names::reach(owners.values(), day_w);
         let filled = if drag.is_none() && self.gantt.day_w > 0.0 { reach.max(room) } else { reach };
         // auf Papier endet ein gewählter Zeitraum genau am letzten Tag
         let max = if paper.as_ref().is_some_and(|p| p.to.is_some()) { max } else { max.max(min + (filled / day_w) as i64).min(min + 3650) };
         let days = (max - min) as f32;
-        self.gantt_view.day_w = day_w;
+        let last_w = std::mem::replace(&mut self.gantt_view.day_w, day_w);
+        let (x, wide) = self.gantt_view.seen_x;
+        if drag.is_none() && paper.is_none() && last_w > 0.0 && last_w != day_w && self.gantt_view.scroll_x.is_none() && x > 0.0 {
+            // andere Skala: was in der Mitte steht, bleibt dort
+            self.gantt_view.scroll_x = Some(((x + wide / 2.0) * day_w / last_w - wide / 2.0).max(0.0));
+        }
         let mut scroll = egui::ScrollArea::both().auto_shrink([false, false]);
         if std::mem::take(&mut self.gantt_view.go_today) {
             if let Some(today) = today_days() {
@@ -176,6 +182,9 @@ impl Mindfrei {
             }
             let clip = ui.painter().clip_rect();
             let chart_left = seen.left() + name_w;
+            if paper.is_none() {
+                self.gantt_view.seen_x = (view.min.x, view.width() - name_w);
+            }
             let body = Rect::everything_below(seen.top() + head);
             let right = Rect::everything_right_of(chart_left);
             let names = ui.painter().with_clip_rect(clip.intersect(body));
@@ -195,7 +204,21 @@ impl Mindfrei {
                     Rect::from_min_max(pos2(ax.x(sd), y + 7.0), pos2(ax.x(ed + 1).max(ax.x(sd) + 2.0), y + ROW_H - 7.0))
                 }
             };
-            let bars: HashMap<NodeId, Rect> = rows.iter().enumerate().map(|(i, r)| (r.id, place(i, r))).collect();
+            let mut bars: HashMap<NodeId, Rect> = rows.iter().enumerate().map(|(i, r)| (r.id, place(i, r))).collect();
+            // zuklappen, sortieren, neue Termine: Zeilen und Balken gleiten an ihren Platz
+            let hand = drag.is_some() || ui.input(|i| i.pointer.any_down());
+            self.gantt_view.slots.begin(ui.ctx(), (day_w.to_bits(), min, head as i32, self.document), if paper.is_some() { usize::MAX } else { rows.len() }, hand);
+            let mut fading: HashMap<NodeId, f32> = HashMap::new();
+            if paper.is_none() {
+                for r in rows {
+                    let Some(bar) = bars.get_mut(&r.id) else { continue };
+                    let seen = self.gantt_view.slots.place(ui.ctx(), r.id, (bar.min - area.min).to_pos2());
+                    *bar = bar.translate(seen.shift);
+                    if seen.alpha < 1.0 {
+                        fading.insert(r.id, seen.alpha);
+                    }
+                }
+            }
             // auf Papier enden Balken am Rand des gewählten Zeitraums
             let shown = |whole: Rect| if paper.is_some() { whole.intersect(span) } else { whole };
             let names_at = owners.iter().map(|(&id, o)| (id, o.rect(shown(bars[&id]), paper.is_some()))).collect();
@@ -218,8 +241,18 @@ impl Mindfrei {
             // auf Papier nur Pfeile, die ganz im gewählten Zeitraum liegen
             let links: Vec<_> = links.iter().filter(|l| paper.is_none() || [l.from, l.to].iter().all(|id| places.bars.get(id).is_some_and(|b| span.contains_rect(*b)))).copied().collect();
             self.gantt_links_draw(ui, &chart, k, &links, &places, critical);
+            let (all_names, all_chart) = (&names, &chart);
             for (r, resp) in rows.iter().zip(row_resp) {
                 let whole = places.bars[&r.id];
+                // nur zeichnen, was im Fenster steht; Papier zeigt immer alles
+                if paper.is_none() && !clip.y_range().expand(ROW_H).contains(whole.center().y) && !resp.contains_pointer() {
+                    continue;
+                }
+                let (mut names, mut chart) = (all_names.clone(), all_chart.clone());
+                if let Some(&a) = fading.get(&r.id) {
+                    names.multiply_opacity(a);
+                    chart.multiply_opacity(a);
+                }
                 let bar = shown(whole);
                 let done = ((whole.left() + whole.width() * r.progress - bar.left()) / bar.width().max(0.1)).clamp(0.0, 1.0);
                 let y = bar.center().y;

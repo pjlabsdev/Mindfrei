@@ -149,8 +149,8 @@ fn tab_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, t: &Tab) -> Rect {
         let (mut x, mut w) = (r.center().x, t.text_w);
         if t.tip.is_none() {
             // Unterstrich gleitet zum neuen Register (wie in Office)
-            x = ui.ctx().animate_value_with_time(egui::Id::unique("pj_tab_ul_x"), x, 0.16);
-            w = ui.ctx().animate_value_with_time(egui::Id::unique("pj_tab_ul_w"), w, 0.16);
+            x = motion::value(ui.ctx(), egui::Id::unique("pj_tab_ul_x"), x, motion::SHORT);
+            w = motion::value(ui.ctx(), egui::Id::unique("pj_tab_ul_w"), w, motion::SHORT);
         }
         ui.painter().rect_filled(Rect::from_center_size(pos2(x, r.bottom() - 3.0), vec2(w, 2.0)), 1.0, k.text);
     }

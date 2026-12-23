@@ -164,6 +164,15 @@ impl Dialog {
                 ui.add_space(14.0);
             }
         });
+        if let Some(r) = &resp {
+            let t = entering(ctx, self.id, super::motion::SHORT);
+            if t < 1.0 {
+                // öffnet sich wie die Fenster von Windows und macOS: wächst das letzte Stück auf
+                let (c, s) = (r.response.rect.center().to_vec2(), 0.95 + 0.05 * t);
+                ctx.transform_layer_shapes(r.response.layer_id, egui::emath::TSTransform::new(c * (1.0 - s), s));
+            }
+            remember(ctx, self.id, r.response.layer_id);
+        }
         // Tasten: Esc bricht ab; die Eingabetaste löst die Standard-Schaltfläche aus.
         // Nicht modale Dialoge nur, wenn sie zuoberst liegen.
         if self.on_top {
@@ -184,6 +193,71 @@ impl Dialog {
         let cancel = close || pressed.is_some_and(|p| self.buttons.iter().any(|b| b.key == p && b.role == Role::Cancel));
         Reply { pressed, cancel }
     }
+}
+
+/// Fortschritt (0 bis 1), seit etwas zu sehen ist: `id` meldet sich hier in jedem Bild, in dem es das ist.
+pub fn entering(ctx: &egui::Context, id: Id, secs: f32) -> f32 {
+    let (frame, now) = (ctx.cumulative_frame_nr(), ctx.input(|i| i.time));
+    let key = id.with("pj_seit");
+    let last: Option<(u64, f64)> = ctx.data(|d| d.get_temp(key));
+    let start = last.filter(|l| l.0 + 1 >= frame).map_or(now, |l| l.1);
+    ctx.data_mut(|d| d.insert_temp(key, (frame, start)));
+    super::motion::progress(ctx, start, secs)
+}
+
+/// Bild eines Dialogs, damit er beim Schließen ausblenden kann.
+#[derive(Clone)]
+struct Last {
+    id: Id,
+    frame: u64,
+    clip: Rect,
+    shapes: std::sync::Arc<Vec<egui::Shape>>,
+    closed: Option<f64>,
+}
+
+fn last_key() -> Id {
+    Id::unique("pj_dialog_bilder")
+}
+
+fn remember(ctx: &egui::Context, id: Id, layer: egui::LayerId) {
+    if !super::motion::on() {
+        return;
+    }
+    let shapes: Vec<egui::Shape> = ctx.graphics(|g| g.get(layer).map(|l| l.all_entries().map(|s| s.shape.clone()).collect())).unwrap_or_default();
+    let now = Last { id, frame: ctx.cumulative_frame_nr(), clip: ctx.content_rect(), shapes: shapes.into(), closed: None };
+    ctx.data_mut(|d| {
+        let all: &mut Vec<Last> = d.get_temp_mut_or_default(last_key());
+        all.retain(|l| l.id != id);
+        all.push(now);
+    });
+}
+
+/// Dialoge, die es in diesem Bild nicht mehr gibt, blenden aus. Am Ende jedes Bilds aufrufen.
+pub fn leaving(ctx: &egui::Context) {
+    let mut all: Vec<Last> = ctx.data(|d| d.get_temp(last_key())).unwrap_or_default();
+    if all.is_empty() {
+        return;
+    }
+    let (frame, now) = (ctx.cumulative_frame_nr(), ctx.input(|i| i.time));
+    all.retain_mut(|l| {
+        if l.frame >= frame {
+            return true;
+        }
+        let t = super::motion::progress(ctx, *l.closed.get_or_insert(now), super::motion::QUICK);
+        if t < 1.0 {
+            let mut p = ctx.layer_painter(egui::LayerId::new(Order::Foreground, l.id.with("aus"))).with_clip_rect(l.clip);
+            p.set_opacity(1.0 - t);
+            p.extend(l.shapes.iter().cloned());
+        }
+        t < 1.0
+    });
+    ctx.data_mut(|d| d.insert_temp(last_key(), all));
+}
+
+/// Zahl der Dialoge, die sich gerade merken oder ausblenden lassen (für Tests).
+#[cfg(test)]
+pub fn fading(ctx: &egui::Context) -> usize {
+    ctx.data(|d| d.get_temp::<Vec<Last>>(last_key())).map_or(0, |v| v.len())
 }
 
 /// Inhalt des Dialogs. Ist er größer als das Fenster der App (`room`), lässt er sich rollen, damit

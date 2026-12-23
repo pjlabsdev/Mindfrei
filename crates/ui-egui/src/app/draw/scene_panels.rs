@@ -45,7 +45,7 @@ impl Scene<'_> {
     }
 
     pub(super) fn panels(&self, pen: &mut dyn Pen) {
-        for p in &self.layout.panels {
+        for p in self.layout.panels.iter().filter(|p| self.show.part.has(p.id)) {
             let r = self.r(&p.rect);
             if self.clip.is_some_and(|c| !c.intersects(r)) {
                 continue;

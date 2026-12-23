@@ -66,7 +66,7 @@ fn backdrop_is_bounded_when_zoomed_out() {
         let none = HashSet::new();
         for z in [0.02, 0.3, 1.0, 6.0] {
             let area = Rect::from_min_size(pos2(-37.0, 12.0), vec2(2560.0, 1440.0));
-            let scene = Scene { map: &s.map, layout: &layout, theme: &theme, lines: &|_| Vec::new(), text_w: &|_, _, _| 0.0, z, origin: pos2(400.0, 300.0), selected: None, multi: &none, images: &NoImages, clip: Some(area), hits: &none, sel_arrow: None, hover: None, ui: false };
+            let scene = Scene { map: &s.map, layout: &layout, theme: &theme, lines: &|_| Default::default(), text_w: &|_, _, _| 0.0, z, origin: pos2(400.0, 300.0), selected: None, multi: &none, images: &NoImages, clip: Some(area), hits: &none, sel_arrow: None, hover: None, ui: false, show: Default::default() };
             let mut pen = SvgPen { out: String::new(), images: &NoImages, size: None };
             scene.backdrop(&mut pen);
             let n = pen.out.lines().count();

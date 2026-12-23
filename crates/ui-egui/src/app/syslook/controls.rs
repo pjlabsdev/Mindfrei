@@ -4,6 +4,7 @@
 //! `ui.sys_radio_value(&mut wert, a, "Text")`, `ui.add(syslook::Slider::new(..))`.
 
 use super::Look;
+use crate::app::motion;
 use crate::app::ribbon::Tok;
 use egui::emath::Numeric;
 use egui::{pos2, vec2, Color32, CornerRadius, Rect, Response, Sense, Stroke, StrokeKind, Ui, Widget, WidgetInfo, WidgetText};
@@ -59,11 +60,21 @@ fn layout(ui: &mut Ui, text: WidgetText, look: Look) -> (Response, Rect, Option<
     (resp, b, g)
 }
 
-/// Häkchen in einem Kästchen
-fn tick(ui: &Ui, b: Rect, color: Color32, w: f32) {
+/// Häkchen in einem Kästchen, bis zum Anteil `t` gezeichnet
+fn tick(ui: &Ui, b: Rect, color: Color32, w: f32, t: f32) {
     let s = b.width();
     let pts = [pos2(b.left() + s * 0.24, b.top() + s * 0.52), pos2(b.left() + s * 0.43, b.top() + s * 0.70), pos2(b.left() + s * 0.77, b.top() + s * 0.30)];
-    ui.painter().add(egui::Shape::line(pts.to_vec(), Stroke::new(w, color)));
+    ui.painter().add(egui::Shape::line(drawn(pts, t), Stroke::new(w, color)));
+}
+
+/// Der Haken entsteht wie mit dem Stift: erst der kurze, dann der lange Strich.
+fn drawn([a, b, c]: [egui::Pos2; 3], t: f32) -> Vec<egui::Pos2> {
+    let first = (t / 0.35).min(1.0);
+    if first < 1.0 { vec![a, a + (b - a) * first] } else { vec![a, b, b + (c - b) * ((t - 0.35) / 0.65).clamp(0.0, 1.0)] }
+}
+
+fn faded(from: Color32, to: Color32, t: f32) -> Color32 {
+    crate::app::ribbon::mix_c(from, to, t)
 }
 
 pub struct Check<'a> {
@@ -96,6 +107,7 @@ impl Widget for Check<'_> {
         let on = *self.on;
         resp.widget_info(|| WidgetInfo::selected(egui::Role::CheckBox, ui.is_enabled(), on, &label));
         let hot = resp.hovered();
+        let t = motion::flag(ui.ctx(), resp.id.with("pj_on"), on, motion::SHORT);
         let r = CornerRadius::same(match look {
             Look::Mac => 3,
             Look::Windows => 4,
@@ -107,22 +119,26 @@ impl Widget for Check<'_> {
         if self.grey {
             let fill = if k.dark { mix(k.window, k.text, if hot { 0.10 } else { 0.03 }) } else if hot { k.hover } else { Color32::WHITE };
             p.rect(b, r, dim(fill), Stroke::new(1.0, dim(if k.dark { Color32::from_gray(0x5C) } else { Color32::from_gray(0x9A) })), StrokeKind::Inside);
-            if on {
+            if t > 0.0 {
                 // der Haken ragt wie in Word oben rechts etwas über das Kästchen
                 let s = b.width();
                 let at = |x: f32, y: f32| pos2(b.left() + s * x, b.top() + s * y);
-                p.add(egui::Shape::line(vec![at(0.20, 0.52), at(0.43, 0.80), at(0.90, 0.08)], Stroke::new(1.8, dim(k.text))));
+                p.add(egui::Shape::line(drawn([at(0.20, 0.52), at(0.43, 0.80), at(0.90, 0.08)], t), Stroke::new(1.8, dim(k.text))));
             }
-        } else if on && look != Look::Kde {
+        } else if t > 0.0 && look != Look::Kde {
             let fill = if hot { k.accent.gamma_multiply(0.9) } else { k.accent };
-            p.rect_filled(b, r, dim(fill));
-            tick(ui, b, dim(k.on_accent), if look == Look::Mac { 1.8 } else { 1.6 });
+            if t < 1.0 {
+                let (fill, stroke) = idle(look, &k, hot);
+                p.rect(b, r, dim(fill), Stroke::new(stroke.width, dim(stroke.color)), StrokeKind::Inside);
+            }
+            p.rect_filled(b, r, faded(Color32::TRANSPARENT, dim(fill), t));
+            tick(ui, b, dim(k.on_accent), if look == Look::Mac { 1.8 } else { 1.6 }, t);
         } else {
             let (fill, stroke) = idle(look, &k, hot);
             let stroke = if on { Stroke::new(1.0, k.accent) } else { stroke };
             p.rect(b, r, dim(fill), Stroke::new(stroke.width, dim(stroke.color)), StrokeKind::Inside);
-            if on {
-                tick(ui, b.shrink(1.0), dim(k.accent), 1.8);
+            if t > 0.0 {
+                tick(ui, b.shrink(1.0), dim(k.accent), 1.8, t);
             }
         }
         resp
@@ -151,21 +167,26 @@ impl Widget for Radio {
         let hot = resp.hovered();
         let c = b.center();
         let r = b.width() / 2.0;
+        let t = motion::flag(ui.ctx(), resp.id.with("pj_on"), on, motion::SHORT);
         let p = ui.painter();
         let dim = |c: Color32| if ui.is_enabled() { c } else { c.gamma_multiply(0.45) };
-        if on && look != Look::Kde {
-            p.circle_filled(c, r, dim(k.accent));
+        if t > 0.0 && look != Look::Kde {
+            if t < 1.0 {
+                let (fill, stroke) = idle(look, &k, hot);
+                p.circle(c, r - stroke.width / 2.0, dim(fill), Stroke::new(stroke.width, dim(stroke.color)));
+            }
+            p.circle_filled(c, r, faded(Color32::TRANSPARENT, dim(k.accent), t));
             let dot = match look {
                 Look::Windows => r * if hot { 0.58 } else { 0.5 },
                 _ => r * 0.38,
             };
-            p.circle_filled(c, dot, dim(k.on_accent));
+            p.circle_filled(c, dot * t, dim(k.on_accent));
         } else {
             let (fill, stroke) = idle(look, &k, hot);
             let stroke = if on { Stroke::new(1.0, k.accent) } else { stroke };
             p.circle(c, r - stroke.width / 2.0, dim(fill), Stroke::new(stroke.width, dim(stroke.color)));
-            if on {
-                p.circle_filled(c, r * 0.45, dim(k.accent));
+            if t > 0.0 {
+                p.circle_filled(c, r * 0.45 * t, dim(k.accent));
             }
         }
         resp
@@ -281,7 +302,8 @@ impl<N: Numeric> Widget for Slider<'_, N> {
                 Look::Windows => {
                     // weißer Ring mit Akzentpunkt, der beim Darüberfahren wächst
                     p.circle(c, thumb_r, if k.dark { Color32::from_gray(69) } else { Color32::WHITE }, Stroke::new(1.0, Color32::from_black_alpha(30)));
-                    p.circle_filled(c, if resp.dragged() { 4.0 } else if hot { 7.0 } else { 5.5 }, dim(k.accent));
+                    let dot = motion::value(ui.ctx(), resp.id.with("pj_dot"), if resp.dragged() { 4.0 } else if hot { 7.0 } else { 5.5 }, motion::QUICK);
+                    p.circle_filled(c, dot, dim(k.accent));
                 }
                 Look::Kde => {
                     p.circle(c, thumb_r, k.input_bg, Stroke::new(1.0, if hot { k.accent } else { Color32::from_black_alpha(80) }));

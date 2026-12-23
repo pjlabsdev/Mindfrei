@@ -9,7 +9,7 @@ fn picture_tab_only_with_picture_selected() {
     let mut map = Map::new("Mitte");
     let a = map.add_child(map.root, "Mit Bild");
     let b = map.add_child(map.root, "Ohne");
-    map.nodes[a].image = Some(sample_picture());
+    map.nodes[a].image = Some(sample_picture().into());
     let mut app = app(map);
     app.s.sel = a;
     assert!(app.im_tab_shown());
@@ -37,7 +37,7 @@ fn picture_slider_is_one_undo_step() {
     let a = map.add_child(map.root, "A");
     let b = map.add_child(map.root, "B");
     for id in [a, b] {
-        map.nodes[id].image = Some(sample_picture());
+        map.nodes[id].image = Some(sample_picture().into());
     }
     let mut app = app(map);
     app.s.sel = a;
@@ -69,7 +69,7 @@ fn picture_slider_is_one_undo_step() {
 fn picture_look_is_exported() {
     let mut map = Map::new("Mitte");
     let a = map.add_child(map.root, "");
-    map.nodes[a].image = Some(sample_picture());
+    map.nodes[a].image = Some(sample_picture().into());
     let mut app = app(map);
     app.s.sel = a;
     let images = draw::ImageCache::default();
@@ -96,7 +96,7 @@ fn picture_look_is_exported() {
 fn picture_slider_step_ends_with_other_command() {
     let mut map = Map::new("Mitte");
     let a = map.add_child(map.root, "A");
-    map.nodes[a].image = Some(sample_picture());
+    map.nodes[a].image = Some(sample_picture().into());
     let mut app = app(map);
     app.s.sel = a;
     let steps = app.s.undo.len();
@@ -134,7 +134,7 @@ fn clipart_alt_text_is_exported() {
     let mut map = Map::new("Mitte");
     let a = map.add_child(map.root, "");
     let name = mindfrei_core::media::CLIPARTS[0].0;
-    map.nodes[a].image = Some(format!("clip:{name}"));
+    map.nodes[a].image = Some(format!("clip:{name}").into());
     let mut app = app(map);
     app.s.sel = a;
     app.exec("image.alt", json!({"text": "Zeichnung"}));

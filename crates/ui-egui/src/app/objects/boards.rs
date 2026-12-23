@@ -232,6 +232,9 @@ impl Mindfrei {
             let gap = held.and_then(|d| d.to.or_else(|| self.card_home(d.id)));
             egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {
                 let area = ui.clip_rect();
+                self.board.origin = ui.min_rect().min;
+                let count = if paper { usize::MAX } else { cols.iter().map(|&c| self.s.map.nodes[c].children.len()).sum() };
+                self.board.slots.begin(ui.ctx(), (brainstorm, self.document), count, held.is_some());
                 let board = ui.horizontal_top(|ui| {
                     ui.spacing_mut().item_spacing = vec2(12.0, 8.0);
                     for &c in &cols {

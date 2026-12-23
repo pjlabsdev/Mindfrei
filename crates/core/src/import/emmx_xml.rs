@@ -67,7 +67,7 @@ pub(super) fn fill_node(m: &mut Map, n: NodeId, o: &serde_json::Value, resource:
         if matches!(t, 24 | 25) && node.image.is_none() {
             if let Some(b) = c.get("resIdx").and_then(Value::as_u64).and_then(resource) {
                 if let Ok(uri) = crate::media::embed_bytes(&b) {
-                    node.image = Some(uri);
+                    node.image = Some(uri.into());
                 }
             }
         }

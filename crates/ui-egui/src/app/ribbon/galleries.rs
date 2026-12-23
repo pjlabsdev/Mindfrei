@@ -177,7 +177,7 @@ pub(crate) fn map_thumb(app: &Mindfrei, p: &egui::Painter, rect: Rect, m: &crate
     let pad = 6.0;
     let z = ((rect.width() - 2.0 * pad) / b.w.max(1.0)).min((rect.height() - 2.0 * pad) / b.h.max(1.0));
     let origin = rect.center() - vec2((b.x + b.w / 2.0) * z, (b.y + b.h / 2.0) * z);
-    let lines_fn = |id: NodeId| lines.get(&id).cloned().unwrap_or_default();
+    let lines_fn = |id: NodeId| lines.get(&id).cloned().unwrap_or_default().into();
     let none = std::collections::HashSet::new();
     let p = p.with_clip_rect(rect);
     p.rect_filled(rect, 4.0, theme.background);
@@ -197,6 +197,7 @@ pub(crate) fn map_thumb(app: &Mindfrei, p: &egui::Painter, rect: Rect, m: &crate
         sel_arrow: None,
         hover: None,
         ui: false,
+        show: Default::default(),
     };
     let mut pen = draw::EguiPen { painter: &p };
     scene.draw(&mut pen);

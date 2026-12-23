@@ -9,7 +9,7 @@ pub(in crate::app) const DAY_W: std::ops::RangeInclusive<f32> = 0.8..=60.0;
 pub(in crate::app) const SCALES: [(&str, &str, f32); 4] = [("view.ganttScaleFit", "Ganzer Plan", 0.0), ("view.ganttScaleDays", "Tage", 28.0), ("view.ganttScaleWeeks", "Wochen", 10.0), ("view.ganttScaleMonths", "Monate", 2.5)];
 
 /// Zustand der Ansicht, der nicht gespeichert wird.
-#[derive(Clone, Debug, Default)]
+#[derive(Default)]
 pub(in crate::app) struct GanttView {
     /// zugeklappte Punkte
     pub closed: HashSet<NodeId>,
@@ -21,6 +21,29 @@ pub(in crate::app) struct GanttView {
     pub scroll_x: Option<f32>,
     /// Fortschritt, der gerade gezogen wird (0 bis 1)
     pub progress: Option<(NodeId, f32)>,
+    /// Zeilen und Balken unterwegs an ihren neuen Platz
+    pub(super) slots: motion::slots::Slots,
+    /// Rollposition und Platz der Zeitachse im letzten Bild
+    pub(super) seen_x: (f32, f32),
+    /// die nächste Zeitskala wird angefahren; Skala am Anfang und Beginn
+    pub glide: bool,
+    run: Option<(f32, f64)>,
+}
+
+impl GanttView {
+    /// Breite eines Tages in diesem Bild auf dem Weg zu `goal`.
+    pub(super) fn width_now(&mut self, ctx: &egui::Context, goal: f32) -> f32 {
+        if std::mem::take(&mut self.glide) {
+            self.run = (motion::on() && self.day_w > 0.0).then(|| (self.day_w, ctx.input(|i| i.time)));
+        }
+        let Some((from, start)) = self.run else { return goal };
+        let t = motion::progress(ctx, start, motion::LONG);
+        if t >= 1.0 || goal <= 0.0 {
+            self.run = None;
+            return goal;
+        }
+        from * (goal / from).powf(t)
+    }
 }
 
 impl Mindfrei {
@@ -36,6 +59,7 @@ impl Mindfrei {
         let (f, at) = ui.input(|i| (i.zoom_delta(), i.pointer.hover_pos()));
         let Some(at) = at.filter(|p| f != 1.0 && over.contains(*p) && ui.ui_contains_pointer()) else { return };
         let old = self.gantt_view.day_w.max(0.1);
+        self.gantt_view.run = None;
         self.gantt_zoom(f);
         let px = (at.x - left).max(0.0);
         self.gantt_view.scroll_x = Some(((scroll + px) * self.gantt.day_w / old - px).max(0.0));
@@ -64,7 +88,7 @@ impl Mindfrei {
         out
     }
 
-    pub(super) fn gantt_toggle(&mut self, id: NodeId) {
+    pub(in crate::app) fn gantt_toggle(&mut self, id: NodeId) {
         if !self.gantt_view.closed.remove(&id) {
             self.gantt_view.closed.insert(id);
         }

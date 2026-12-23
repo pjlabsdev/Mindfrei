@@ -57,6 +57,10 @@ impl Mindfrei {
         self.drag_bend = None;
         self.drag_part = None;
         self.last_layout = None;
+        self.document = self.document.wrapping_add(1);
+        self.glide.reset();
+        self.flow.reset();
+        self.ring = Default::default();
         self.center_on = None;
         // Fenster, die sich auf Punkte der alten Map beziehen, schließen
         self.formula_edit = None;

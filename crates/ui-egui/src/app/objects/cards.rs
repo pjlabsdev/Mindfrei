@@ -35,9 +35,22 @@ impl Mindfrei {
         // Kennung am Punkt statt an der Reihenfolge: beim Ziehen rücken die Karten nach
         let (_, r) = ui.allocate_space(vec2(w, h));
         let resp = ui.interact(r, egui::Id::unique(("pj_card", id)), Sense::click_and_drag());
-        let p = ui.painter();
+        let home = r;
+        let mut painter = ui.painter().clone();
+        let p = &mut painter;
         let sel = self.s.sel == id && self.paper.is_none();
         let dragging = self.board.drag.is_some_and(|d| d.id == id);
+        // abgelegt, sortiert, nachgerückt: die Karte gleitet an ihren Platz
+        let at = (r.min - self.board.origin).to_pos2();
+        let r = if dragging {
+            self.board.slots.carry(id, at);
+            r
+        } else {
+            let seen = self.board.slots.place(ui.ctx(), id, at);
+            p.multiply_opacity(seen.alpha);
+            r.translate(seen.shift)
+        };
+        let p = &*p;
         let fill = if sticky {
             // Haftnotiz in der Farbe der Gruppe, aufgehellt
             let a = if k.dark { 0.30 } else { 0.22 };
@@ -127,7 +140,7 @@ impl Mindfrei {
         } else {
             if resp.drag_started_by(egui::PointerButton::Primary) && self.board.edit.is_none() {
                 if let Some(at) = ui.input(|i| i.pointer.press_origin()) {
-                    self.board.drag = Some(CardDrag { id, grab: at - r.min, since: ui.input(|i| i.time), height: r.height(), to: self.card_home(id) });
+                    self.board.drag = Some(CardDrag { id, grab: at - home.min, since: ui.input(|i| i.time), height: home.height(), to: self.card_home(id) });
                     *select = Some(id);
                 }
             }
@@ -156,7 +169,7 @@ impl Mindfrei {
                 }
             });
         }
-        r
+        home
     }
 
     /// Karte passt zum Filter der Kanban-Ansicht (ohne Filter jede).
@@ -177,7 +190,7 @@ impl Mindfrei {
     pub(super) fn card_gap(ui: &mut Ui, k: &Tok, drag: CardDrag, slot: CardSlot, open: bool, w: f32) -> f32 {
         let space = ui.spacing().item_spacing.y;
         let full = if open { drag.height + space } else { 0.0 };
-        let h = ui.ctx().animate_value_with_time(egui::Id::unique(("pj_card_gap", drag.since.to_bits(), slot)), full, 0.12);
+        let h = crate::app::motion::value(ui.ctx(), egui::Id::unique(("pj_card_gap", drag.since.to_bits(), slot)), full, 0.12);
         if h < 0.5 {
             return 0.0;
         }

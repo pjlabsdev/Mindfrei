@@ -62,7 +62,7 @@ impl Mindfrei {
 
     /// Bilder der Auswahl verkleinern und melden, wie viel das spart.
     pub(super) fn compress_picture(&mut self, edge: u32) {
-        let size = |app: &Self| app.targets().iter().filter_map(|&i| app.s.map.nodes[i].image.as_ref()).map(String::len).sum::<usize>();
+        let size = |app: &Self| app.targets().iter().filter_map(|&i| app.s.map.nodes[i].image.as_ref()).map(|k| k.len()).sum::<usize>();
         let (before, steps) = (size(self), self.s.undo.len());
         self.status.clear();
         self.exec_sel("image.compress", json!({"edge": edge}));

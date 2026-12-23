@@ -298,8 +298,7 @@ impl Mindfrei {
             return None;
         }
         let theme = self.view_theme();
-        let empty = Vec::new();
-        let lines_fn = |id: NodeId| lines.get(&id).map(|l| (**l).clone()).unwrap_or_else(|| empty.clone());
+        let lines_fn = |id: NodeId| lines.get(&id).cloned().unwrap_or_default();
         let tw = |s: &str, size: f32, bold: bool| fonts_rt::text_width(painter, s, size, bold);
         let none = std::collections::HashSet::new();
         let probe = draw::Scene {
@@ -318,6 +317,7 @@ impl Mindfrei {
             sel_arrow: None,
             hover: None,
             ui: false,
+            show: Default::default(),
         };
         let e = probe.extent();
         let b = layout.bounds;
@@ -360,8 +360,7 @@ impl Mindfrei {
         let layout = self.make_layout(&painter, &lines, self.s.map.root);
         self.view_root = saved;
         let theme = self.view_theme();
-        let empty = Vec::new();
-        let lines_fn = |id: NodeId| lines.get(&id).map(|l| (**l).clone()).unwrap_or_else(|| empty.clone());
+        let lines_fn = |id: NodeId| lines.get(&id).cloned().unwrap_or_default();
         let tw = |s: &str, size: f32, bold: bool| fonts_rt::text_width(&painter, s, size, bold);
         let hits = std::collections::HashSet::new();
         let empty_set = std::collections::HashSet::new();
@@ -389,6 +388,7 @@ impl Mindfrei {
                 sel_arrow: None,
                 hover: None,
                 ui: false,
+                show: Default::default(),
             };
             let mut pen = draw::SvgPen { out: String::new(), images: &self.images, size: Some(size) };
             scene.draw(&mut pen);
@@ -413,6 +413,7 @@ impl Mindfrei {
                 sel_arrow: None,
                 hover: None,
                 ui: false,
+                show: Default::default(),
             };
             let e = probe.extent();
             if e.is_positive() {

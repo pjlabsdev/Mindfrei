@@ -284,7 +284,7 @@ impl Scene<'_> {
         let z = self.z;
         for (i, a) in self.map.arrows.iter().enumerate() {
             let lk = mindfrei_core::look::ArrowLook::of(a);
-            if lk.back != back {
+            if lk.back != back || !self.show.part.has_arrow(a.from, a.to) {
                 continue;
             }
             let Some(path) = self.arrow_path(i) else { continue };

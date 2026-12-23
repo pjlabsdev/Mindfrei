@@ -90,7 +90,7 @@ fn jpeg(img: &image::DynamicImage, quality: u8) -> Result<Vec<u8>, String> {
 fn file_bytes(s: &crate::engine::Session, id: usize, ext: &str) -> Result<Vec<u8>, String> {
     let n = &s.map.nodes[id];
     let key = n.image.clone().unwrap_or_default();
-    let uri = if crate::media::is_embedded(&key) { key } else { crate::engine::embed_image(s, &key)? };
+    let uri = if crate::media::is_embedded(&key) { key.to_string() } else { crate::engine::embed_image(s, &key)? };
     let (bytes, mime) = crate::media::data_uri_bytes(&uri).ok_or("Bild nicht lesbar")?;
     let fx = Fx::of(n);
     if fx == Fx::default() && ((ext == "png" && mime == "image/png") || (ext != "png" && mime == "image/jpeg")) {
@@ -256,7 +256,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                         let key = s.map.nodes[id].image.clone().unwrap_or_default();
                         if let Some(uri) = compress(&key, edge, quality)? {
                             saved += key.len().saturating_sub(uri.len()) * 3 / 4;
-                            s.map.nodes[id].image = Some(uri);
+                            s.map.nodes[id].image = Some(uri.into());
                         }
                     }
                     Ok(json!({"saved": saved}))

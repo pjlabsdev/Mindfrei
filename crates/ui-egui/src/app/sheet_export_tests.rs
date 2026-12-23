@@ -201,6 +201,11 @@ fn preview_zooms_and_fits_the_window() {
     p.click(plus);
     let more = shown(&mut p);
     assert!(more > fit, "{fit} {more}");
+    // ganz groß: das Bild bleibt in den Grenzen der Grafikkarte (sonst Absturz)
+    for _ in 0..12 {
+        p.click(plus);
+    }
+    assert_eq!(shown(&mut p), 500);
     let whole = at(&mut p, "An das Fenster anpassen");
     p.click(whole);
     assert_eq!(shown(&mut p), fit);

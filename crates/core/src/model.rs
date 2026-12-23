@@ -14,6 +14,10 @@ pub use dates::*;
 
 pub type NodeId = usize;
 
+/// Bild eines Punkts: Pfad, Adresse, `clip:` oder das ganze Bild als data:-Adresse. Geteilt, weil jeder
+/// Befehl die Map kopiert und vergleicht: mit eingebetteten Fotos wären das sonst viele Megabyte.
+pub type Picture = std::sync::Arc<str>;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Side {
     Left,
@@ -54,7 +58,7 @@ pub struct Node {
     pub uid: String,
     /// Bild im Punkt (Dateipfad oder URL)
     #[serde(default)]
-    pub image: Option<String>,
+    pub image: Option<Picture>,
     /// Schriftgröße relativ (1.0 = Standard)
     #[serde(default)]
     pub font_scale: Option<f32>,

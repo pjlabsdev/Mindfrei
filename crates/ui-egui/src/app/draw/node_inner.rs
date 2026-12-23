@@ -2,6 +2,11 @@
 
 use super::*;
 
+/// Auswahlrahmen um einen Punkt: Rechteck und Rundung.
+pub fn ring(p: &Placed, r: Rect) -> (Rect, f32) {
+    (r.expand(5.0), if p.depth == 0 { (r.height() / 2.0 + 4.0).min(120.0) } else { 10.0 })
+}
+
 impl Scene<'_> {
     pub(super) fn node_inner(&self, pen: &mut dyn Pen, p: &Placed) {
         let map = self.map;
@@ -256,7 +261,7 @@ impl Scene<'_> {
             }
         }
         let no_text = n.text.trim().is_empty() && (n.formula.is_some() || n.table.is_some() || n.image.is_some());
-        let lines = if no_text { Vec::new() } else { (self.lines)(p.id) };
+        let lines = if no_text { Default::default() } else { (self.lines)(p.id) };
         let lh = fs * 1.3 * z * mindfrei_core::look::line_spacing(n);
         let icons = icons_of(map, p.id);
         let icons_w = icons_width(icons.len()) * z;
@@ -291,7 +296,7 @@ impl Scene<'_> {
             _ if centered => 1,
             _ => 0,
         };
-        for l in &lines {
+        for l in lines.iter() {
             let lw = (self.text_w)(l, fs, bold) * z;
             let lx = match align {
                 1 => tx + (tw - lw) / 2.0,
@@ -438,10 +443,9 @@ impl Scene<'_> {
                 pen.polyline(&[c - vec2(3.5, 0.0) * z.sqrt(), c + vec2(3.5, 0.0) * z.sqrt()], 1.3, col, false);
             }
         }
-        let r = outer;
-        if self.selected == Some(p.id) || self.multi.contains(&p.id) {
-            let rad = if d == 0 { (r.height() / 2.0 + 4.0).min(120.0) } else { 10.0 };
-            pen.rect(r.expand(5.0), rad, Color32::TRANSPARENT, Some((2.0, t.select)));
+        if (self.selected == Some(p.id) && self.show.no_ring != Some(p.id)) || self.multi.contains(&p.id) {
+            let (r, rad) = ring(p, outer);
+            pen.rect(r, rad, Color32::TRANSPARENT, Some((2.0, t.select)));
         }
     }
 }
