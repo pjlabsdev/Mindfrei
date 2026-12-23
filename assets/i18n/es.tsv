@@ -33,7 +33,6 @@ Ausrichtung	Alineación
 Ausschneiden	Cortar
 Auswahl\nzeigen	Zoom a la\nselección
 AutoSpeichern	Autoguardado
-AutoSpeichern: Änderungen sofort in die geöffnete Datei schreiben	Autoguardado: escribir los cambios de inmediato en el archivo abierto
 Automatisch	Automático
 Bearbeiten	Editar
 Beenden	Salir
@@ -225,7 +224,6 @@ Wiederholen	Rehacer
 Zeitachse	Línea de tiempo
 Zen-\nModus	Modo\nzen
 Zentriert	Centrado
-Ziehen verschiebt Punkte frei (sonst: Umschalt + Ziehen); Alt beim Loslassen hängt um	Arrastrar mueve los temas libremente (si no: Mayús + arrastrar); Alt al soltar cambia el padre
 Ziehen verschiebt Punkte frei, statt sie umzuhängen (sonst: Umschalt + Ziehen). Alt beim Loslassen hängt um.	Arrastrar mueve los temas libremente en lugar de cambiar su padre (si no: Mayús + arrastrar). Alt al soltar cambia el padre.
 Zoom	Zoom
 Zuletzt verwendet	Recientes
@@ -250,34 +248,23 @@ Serif	Con serifa
 Festbreite	Monoespaciada
 Sprache	Idioma
 Einstellungen	Configuración
-Bearbeiten und Auswahl	Edición y selección
-Speichern und Wiederherstellung	Guardado y recuperación
-Schriften und Text	Fuentes y texto
 Erweitert	Avanzado
 Tastenkürzel	Atajos de teclado
 Sprache der Oberfläche	Idioma de la interfaz
 Wird sofort übernommen.	Se aplica de inmediato.
-Standardschrift neuer Maps	Fuente predeterminada de los mapas nuevos
 Standardgröße der Hauptäste	Tamaño predeterminado de los temas principales
 Schriftbeispiel	Muestra de fuente
 Gruppe	Grupo
 Rückgängig-Schritte	Pasos de deshacer
-Absturzsicherung alle	Copia de seguridad cada
 Sekunden	segundos
 Automatisches Speichern	Guardado automático
 An Fenster anpassen	Ajustar a la ventana
 Bildschirmlupe	Lupa
-Animationen beim Klicken (wie in Office)	Animaciones al hacer clic (como en Office)
-Optionen für Agenten (MCP)	Opciones para agentes (MCP)
 Einstellungen zurücksetzen	Restablecer configuración
 Formatleiste	Minibarra de formato
 Freies Verschieben	Movimiento libre
 Auswahlrahmen	Marco de selección
-Ziehen im Leeren wählt Punkte mit einem Rahmen aus (sonst: Fläche verschieben)	Arrastrar en un espacio vacío selecciona temas con un marco (si no: mover el lienzo)
-Fläche verschieben: rechte oder mittlere Maustaste, Leertaste + Ziehen oder Scrollen	Mover el lienzo: botón derecho o central, Espacio + arrastrar o desplazar
 Willkommen	Bienvenido
-Installierte Version	Versión instalada
-Zeigt die Einstellung für MCP-fähige Agenten:	Muestra la configuración para agentes compatibles con MCP:
 Alle Einstellungen auf Standard	Todas las opciones a sus valores predeterminados
 Keine	Ninguno
 Neue Maps	Mapas nuevos
@@ -1429,8 +1416,6 @@ Alle Formatierungen löschen	Borrar todo el formato
 Groß-/Kleinschreibung	Mayúsculas y minúsculas
 Oberfläche: {} (Systemschrift, nicht mitgeliefert)	Interfaz: {} (fuente del sistema, no incluida)
 eigene Schrift	fuente propia
-Schrift der Oberfläche	Fuente de la interfaz
-auf diesem System nicht vorhanden	no disponible en este sistema
 Wie Office ({})	Como Office ({})
 Mitgelieferte Schrift:	Fuente incluida:
 Menüband, Menüs und Dialoge; die Map behält ihre eigene Schrift. Wird sofort übernommen.	Cinta, menús y diálogos; el mapa conserva su propia fuente. Se aplica al instante.
@@ -2264,7 +2249,6 @@ Wörterbücher auflisten	Listar diccionarios
 Zum Wörterbuch hinzufügen	Agregar al diccionario
 Überprüfen	Revisar
 Beim Schreiben prüfen	Revisar al escribir
-Falsch geschriebene Wörter beim Schreiben rot unterstreichen	Subrayar en rojo las palabras mal escritas al escribir
 Wörterbuch:	Diccionario:
 Automatisch ({})	Automático ({})
 Kein Wörterbuch gefunden. Mindfrei nutzt Hunspell-Wörterbücher des Systems (Linux: Paket hunspell-de-de) oder von LibreOffice; eigener Ordner über MINDFREI_DICT_PATH.	No se encontró ningún diccionario. Mindfrei usa los diccionarios Hunspell del sistema (Linux: paquete hunspell-es) o los de LibreOffice; carpeta propia con MINDFREI_DICT_PATH.
@@ -2560,7 +2544,6 @@ Gantt: Kalenderwochen ein/aus	Gantt: semanas del calendario sí/no
 Gantt: „KW“ vor der Wochenzahl ein/aus	Gantt: «S» delante del número de semana sí/no
 Beschriftung der Kalenderwochen	Rótulo de las semanas del calendario
 Zoom beim Öffnen:	Zoom al abrir:
-Animationen:	Animaciones:
 Auf ein Feld im Schriftkopf klicken, um es hier zu bearbeiten.	Haga clic en un campo del cajetín para editarlo aquí.
 Blätter	Hojas
 Gewähltes Feld	Campo seleccionado
@@ -2595,29 +2578,20 @@ Als ein Punkt	Como un tema
 Der Text hat {} Zeilen. Wie soll er eingefügt werden?	El texto tiene {} líneas. ¿Cómo debe pegarse?
 Als Gliederung wird jede Zeile ein Punkt, eingerückte Zeilen werden Unterpunkte.	Como esquema, cada línea se convierte en un tema y las líneas sangradas en subtemas.
 Beim Start	Al iniciar
-Zuletzt geöffnete Datei wieder öffnen	Volver a abrir el último archivo abierto
-Startseite mit den zuletzt verwendeten Dateien zeigen	Mostrar la página de inicio con los archivos recientes
-Neue, leere Mindmap anlegen	Crear un mapa mental nuevo y vacío
 Eine Datei, die beim Start übergeben wird (z. B. per Doppelklick im Dateimanager), öffnet sich immer.	Un archivo pasado al iniciar (por ejemplo, con doble clic en el explorador de archivos) siempre se abre.
-Doppelklick auf eine leere Stelle	Doble clic en un lugar vacío
 Freies Thema anlegen	Añadir un tema libre
 Map einpassen	Ajustar el mapa
 Nichts tun	No hacer nada
-Text aus anderen Programmen einfügen	Pegar texto de otros programas
 Jedes Mal fragen	Preguntar cada vez
 Als Gliederung wird jede Zeile ein Punkt, eingerückte Zeilen werden Unterpunkte. Text aus Mindfrei selbst behält immer seine Punkte.	Como esquema, cada línea se convierte en un tema y las líneas sangradas en subtemas. El texto copiado en Mindfrei siempre conserva sus temas.
 Klick auf das Link-Zeichen öffnet den Link	Hacer clic en la marca de enlace abre el enlace
 Alt-Klick auf den Punkt öffnet den Link immer.	Alt+clic en el tema siempre abre el enlace.
 (Klick auf das Link-Zeichen oder Alt-Klick öffnet den Link)	(Clic en la marca de enlace o Alt+clic abre el enlace)
 Große Bilder beim Einfügen verkleinern	Reducir las imágenes grandes al insertarlas
-Längste Seite höchstens	Lado más largo como máximo
 Pixel	píxeles
 Bilder werden in der Map-Datei gespeichert. Verkleinern hält die Datei klein; ohne bleibt die volle Auflösung erhalten.	Las imágenes se guardan en el archivo del mapa. Reducirlas mantiene el archivo pequeño; sin reducir se conserva la resolución completa.
-Anzeige und Verlauf	Visualización e historial
-Anzahl zuletzt verwendeter Dateien:	Número de archivos recientes:
 Schritte für Rückgängig:	Pasos para deshacer:
 Mehr Schritte für Rückgängig brauchen bei großen Maps mehr Arbeitsspeicher.	Más pasos para deshacer necesitan más memoria en mapas grandes.
-Links öffnen	Abrir enlaces
 Tabelle zeichnen	Dibujar tabla
 Zelle, Spalte, Zeile oder die ganze Tabelle auswählen	Seleccionar una celda, columna, fila o toda la tabla
 Zelle auswählen	Seleccionar celda
@@ -2981,7 +2955,6 @@ Danach den Punkt anklicken, zu dem der Link führen soll	Después, haga clic en 
 Datum und Uhrzeit der Erinnerung wählen	Elegir fecha y hora del recordatorio
 Der Infotext erklärt, was eine Schaltfläche oder ein Symbol tut, sobald die Maus darüber ruht.	La información explica qué hace un botón o icono cuando el ratón se detiene sobre él.
 Diese Beziehung löschen; die Punkte bleiben	Eliminar esta relación; los puntos se conservan
-Erscheint nach	Aparece después de
 Freies Thema wird zum Hauptast	El tema libre se convierte en tema principal
 Größe, Farbe, kursiv und unterstrichen wieder wie im Design	Tamaño, color, cursiva y subrayado de nuevo como en el diseño
 Hauptast links vom zentralen Thema	Tema principal a la izquierda del tema central
@@ -2989,7 +2962,6 @@ Hauptast rechts vom zentralen Thema	Tema principal a la derecha del tema central
 Idee in die gewählte Gruppe legen	Poner la idea en el grupo elegido
 Infotext über Schaltflächen mit Beschriftung zeigen	Mostrar información sobre los botones con texto
 Infotext über Symbolen ohne Beschriftung zeigen	Mostrar información sobre los iconos sin texto
-Infotexte	Información emergente
 Karten in jeder Spalte sortieren	Ordenar las tarjetas de cada columna
 Kommentar mit Name und Datum an den Punkt hängen	Añadir al punto un comentario con nombre y fecha
 Neue Zeile für eine Tag-Gruppe	Nueva fila para un grupo de etiquetas
@@ -3090,20 +3062,14 @@ Eigene Normblatt-Vorlagen ({})	Plantillas propias de hoja normalizada ({})
 Die jetzigen Einstellungen werden ersetzt. Eigene Wörter kommen hinzu, gleichnamige Farben und Vorlagen werden ersetzt. Die geöffnete Map bleibt unverändert.	Se reemplaza la configuración actual. Las palabras propias se añaden y los colores y plantillas con el mismo nombre se reemplazan. El mapa abierto no cambia.
 Das ist keine Einstellungsdatei von Mindfrei	No es un archivo de configuración de Mindfrei
 Die Datei ist zu groß für eine Einstellungsdatei	El archivo es demasiado grande para ser de configuración
-Ziehen am zentralen Thema	Arrastrar el tema central
 Nur das Thema verschieben	Mover solo el tema
 Ganze Map verschieben	Mover todo el mapa
 Arbeitsfläche verschieben	Mover el lienzo
-Mit Umschalt gilt das jeweils andere: Thema oder ganze Map. Blatt und Raster bleiben dabei liegen. Bei Zeitachse, Fischgräte, Tabelle und Ringen bewegt sich immer die ganze Map. Ist „Freie Lage“ aus, bleibt das Thema fest und nur Umschalt + Ziehen verschiebt.	Con Mayús se aplica lo contrario: tema o todo el mapa. La hoja y la cuadrícula no se mueven. En cronología, espina de pescado, tabla y anillos siempre se mueve todo el mapa. Si «Posición libre» está desactivada, el tema queda fijo y solo Mayús + arrastrar lo mueve.
 Freie Lage ist aus: Umschalt + Ziehen verschiebt das zentrale Thema	Posición libre desactivada: Mayús + arrastrar mueve el tema central
-Kopieren umfasst	Copiar incluye
 Thema mit Unterpunkten	Tema con subtemas
-Kopierte Themen einfügen	Pegar temas copiados
 Alles beibehalten	Conservar todo
 Format des Ziels	Formato de destino
 Ohne Unterpunkte	Sin subtemas
-Gilt für ⌘C und ⌘V. Für einen einzelnen Vorgang: „Kopieren als“ und „Einfügen als“ im Kontextmenü oder unter Start › Zwischenablage.	Se aplica a ⌘C y ⌘V. Para una sola vez: «Copiar como» y «Pegar como» en el menú contextual o en Inicio › Portapapeles.
-Bild aus der Zwischenablage einfügen	Pegar una imagen del portapapeles
 In das gewählte Thema	En el tema seleccionado
 Als neuer Unterpunkt	Como nuevo subtema
 Kopieren als	Copiar como
@@ -3698,3 +3664,73 @@ Zeitachse und Sammelbalken	Línea de tiempo y barras de resumen
 Zeitachse und Sammelbalken …	Línea de tiempo y barras de resumen …
 Gantt: Sammelbalken ein/aus	Gantt: barras de resumen sí/no
 Gantt: Zeitachse und Sammelbalken einstellen	Gantt: configurar línea de tiempo y barras de resumen
+Anzeige	Visualización
+Name, Aussehen und Start von Mindfrei festlegen.	Definir su nombre, el aspecto y el inicio de Mindfrei.
+Festlegen, was im Fenster zu sehen ist.	Elegir qué se muestra en la ventana.
+Festlegen, was Maus, Kopieren und Einfügen tun.	Elegir qué hacen el ratón, copiar y pegar.
+Rechtschreibprüfung und Wörterbuch wählen.	Elegir la revisión ortográfica y el diccionario.
+Zeitachse und Sammelbalken der Gantt-Ansicht einstellen.	Configurar la línea de tiempo y las barras de resumen de la vista Gantt.
+Schriften der Oberfläche und neuer Maps wählen.	Elegir las fuentes de la interfaz y de los mapas nuevos.
+Festlegen, wie Mindmaps gespeichert und gesichert werden.	Elegir cómo se guardan y respaldan los mapas mentales.
+Sprache der Menüs, Fenster und der Hilfe wählen.	Elegir el idioma de los menús, las ventanas y la ayuda.
+Befehle für die Symbolleiste für den Schnellzugriff wählen.	Elegir los comandos de la barra de acceso rápido.
+Eigene Tastenkürzel vergeben und alle Kürzel nachschlagen.	Asignar atajos propios y consultar todos los atajos.
+Festlegen, wann Mindfrei nach neuen Versionen sucht.	Elegir cuándo busca Mindfrei versiones nuevas.
+KI-Assistenten verbinden, Einstellungen übertragen oder zurücksetzen.	Conectar asistentes de IA, transferir o restablecer la configuración.
+Symbolleiste anpassen	Personalizar la barra
+Falsch geschriebene Wörter rot unterstreichen	Subrayar en rojo las palabras mal escritas
+Anzeigesprache:	Idioma para mostrar:
+hier nicht vorhanden	no disponible aquí
+Schrift der Oberfläche:	Fuente de la interfaz:
+Mitgelieferte Schrift	Fuente incluida
+Standardschrift neuer Maps:	Fuente predeterminada de mapas nuevos:
+Mitgelieferte Schriften ansehen	Ver las fuentes incluidas
+Mausaktionen	Acciones del ratón
+Auf leerer Fläche ziehen:	Arrastrar en una zona vacía:
+Die Arbeitsfläche verschieben Sie immer auch mit der rechten oder mittleren Maustaste, mit Leertaste + Ziehen oder durch Scrollen.	El lienzo también se puede mover siempre con el botón derecho o central, con Espacio + arrastrar o desplazándose.
+Punkte mit Rahmen auswählen	Seleccionar temas con un marco
+Auf leere Fläche doppelklicken:	Doble clic en una zona vacía:
+Einen Punkt ziehen:	Arrastrar un tema:
+Bei „Frei verschieben“ hängt Alt beim Loslassen den Punkt um. Bei „An anderen Punkt hängen“ verschiebt Umschalt + Ziehen ihn frei.	Con «Mover libremente», Alt al soltar cambia el padre del tema. Con «Colgar de otro tema», Mayús + arrastrar lo mueve libremente.
+An anderen Punkt hängen	Colgar de otro tema
+Zentrales Thema ziehen:	Arrastrar el tema central:
+Mit Umschalt gilt das jeweils andere: Thema oder ganze Map. Blatt und Raster bleiben dabei liegen. Bei Zeitachse, Fischgräte, Tabelle und Ringen bewegt sich immer die ganze Map. Hängt Ziehen Punkte um, statt sie frei zu verschieben, bleibt das Thema fest und nur Umschalt + Ziehen verschiebt es.	Con Mayús se aplica lo contrario: tema o todo el mapa. La hoja y la cuadrícula no se mueven. En cronología, espina de pescado, tabla y anillos siempre se mueve todo el mapa. Si arrastrar cambia el padre de los temas en vez de moverlos libremente, el tema central queda fijo y solo Mayús + arrastrar lo mueve.
+Kopieren und Einfügen	Copiar y pegar
+Beim Kopieren übernehmen:	Al copiar, incluir:
+Gilt für ⌘C. Für einen einzelnen Vorgang: „Kopieren als“ im Kontextmenü oder unter Start › Zwischenablage.	Se aplica a ⌘C. Para una sola vez: «Copiar como» en el menú contextual o en Inicio › Portapapeles.
+Kopierte Themen einfügen:	Pegar temas copiados:
+Gilt für ⌘V. Für einen einzelnen Vorgang: „Einfügen als“ im Kontextmenü oder unter Start › Zwischenablage.	Se aplica a ⌘V. Para una sola vez: «Pegar como» en el menú contextual o en Inicio › Portapapeles.
+Text aus anderen Programmen einfügen:	Pegar texto de otros programas:
+Bild aus der Zwischenablage einfügen:	Pegar una imagen del portapapeles:
+Bilder und Links	Imágenes y enlaces
+Längste Seite höchstens:	Lado más largo como máximo:
+Mindmaps speichern	Guardar mapas mentales
+Nach einem Absturz wiederherstellen	Recuperar tras un fallo
+Sicherung anlegen alle:	Crear una copia cada:
+Neue Versionen	Versiones nuevas
+Installierte Version:	Versión instalada:
+Tasten aufnehmen, Befehl wählen, „Hinzufügen“ klicken.	Grabe las teclas, elija un comando y haga clic en «Añadir».
+KI-Assistenten (MCP)	Asistentes de IA (MCP)
+Diesen Text in die Einstellungen eines MCP-fähigen Assistenten einfügen, dann kann er Mindmaps lesen und bearbeiten:	Pegue este texto en la configuración de un asistente compatible con MCP para que pueda leer y editar mapas mentales:
+Erhalten bleiben Ihre Mindmaps, die zuletzt geöffneten Dateien, Ihr Name für Kommentare und eigene Tastenkürzel.	Se conservan sus mapas mentales, los archivos recientes, su nombre para comentarios y los atajos propios.
+Mindfrei personalisieren	Personalizar Mindfrei
+Mindfrei öffnet:	Mindfrei abre:
+Zuletzt geöffnete Datei	Último archivo abierto
+Neue, leere Mindmap	Mapa mental nuevo y vacío
+Bedienung	Manejo
+Animationen beim Klicken zeigen	Mostrar animaciones al hacer clic
+Infotext erscheint nach:	Mostrar la ayuda tras:
+Seitenleiste mit Text, Notiz und Aufgabe zeigen	Mostrar el panel lateral con texto, nota y tarea
+Anzahl der Einträge:	Número de entradas:
+Bisherige Einträge:	Entradas actuales:
+Eigene Farbe	Color personalizado
+Weitere Farben	Más colores
+Punkte anlegen und bearbeiten	Crear y editar temas
+Punkte ordnen und verschieben	Ordenar y mover temas
+Auswählen und navigieren	Seleccionar y navegar
+Text formatieren	Dar formato al texto
+Links, Kommentare, Suchen	Enlaces, comentarios, búsqueda
+Datei und Programm	Archivo y programa
+AutoSpeichern einschalten	Activar el autoguardado
+Mindfrei schreibt jede Änderung sofort in die geöffnete Datei.	Mindfrei escribe cada cambio de inmediato en el archivo abierto.
+Ordner:	Carpeta:

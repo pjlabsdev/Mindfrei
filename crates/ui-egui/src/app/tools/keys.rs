@@ -50,9 +50,8 @@ pub fn combo_text(m: Modifiers, k: Key) -> String {
 }
 
 impl Mindfrei {
-    /// Eigene Tastenkürzel ansehen, aufnehmen und entfernen (im Fenster „Tastenkürzel“).
+    /// Eigene Tastenkürzel ansehen, aufnehmen und entfernen (Fenster „Tastenkürzel“ und Einstellungen).
     pub(in crate::app) fn custom_keys_ui(&mut self, ui: &mut egui::Ui) {
-        ui.label(egui::RichText::new(crate::i18n::tr("Eigene Tastenkürzel")).strong());
         let names = |id: &str| super::super::chrome::COMMANDS.iter().find(|c| c.1 == id).map_or(id.to_string(), |c| crate::i18n::tr(c.0).to_string());
         let mut remove = None;
         for (i, (combo, id)) in self.custom_keys.iter().enumerate() {
@@ -68,6 +67,10 @@ impl Mindfrei {
             self.custom_keys.remove(i);
         }
         if self.key_rec.recording {
+            // Esc bricht nur die Aufnahme ab
+            if ui.input_mut(|i| i.consume_key(egui::Modifiers::NONE, Key::Escape)) {
+                self.key_rec.recording = false;
+            }
             // nächste Taste mit Umschalttasten übernehmen
             let got = ui.ctx().input_mut(|i| {
                 let mut got = None;
@@ -85,7 +88,7 @@ impl Mindfrei {
                 self.key_rec.recording = false;
             }
         }
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             let label = if self.key_rec.recording {
                 crate::i18n::tr("Taste drücken …").to_string()
             } else if self.key_rec.combo.is_empty() {

@@ -176,6 +176,8 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
     ("Einstellungen 7", |p| options(p, 7)),
     ("Einstellungen 8", |p| options(p, 8)),
     ("Einstellungen 9", |p| options(p, 9)),
+    ("Einstellungen 10", |p| options(p, 10)),
+    ("Einstellungen 11", |p| options(p, 11)),
     ("Rechtsklick Punkt", |p| right_click(p, "A1")),
     ("Rechtsklick Aufgabe", |p| right_click(p, "B1")),
     ("Rechtsklick Zentrum", |p| right_click(p, "Mitte")),

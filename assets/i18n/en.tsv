@@ -33,7 +33,6 @@ Ausrichtung	Alignment
 Ausschneiden	Cut
 Auswahl\nzeigen	Zoom to\nselection
 AutoSpeichern	AutoSave
-AutoSpeichern: Änderungen sofort in die geöffnete Datei schreiben	AutoSave: write changes to the open file immediately
 Automatisch	Automatic
 Bearbeiten	Edit
 Beenden	Quit
@@ -225,7 +224,6 @@ Wiederholen	Redo
 Zeitachse	Timeline
 Zen-\nModus	Zen\nmode
 Zentriert	Center
-Ziehen verschiebt Punkte frei (sonst: Umschalt + Ziehen); Alt beim Loslassen hängt um	Dragging moves topics freely (otherwise: Shift + drag); Alt on release re-attaches
 Ziehen verschiebt Punkte frei, statt sie umzuhängen (sonst: Umschalt + Ziehen). Alt beim Loslassen hängt um.	Dragging moves topics freely instead of re-attaching them (otherwise: Shift + drag). Alt on release re-attaches.
 Zoom	Zoom
 Zuletzt verwendet	Recent
@@ -250,34 +248,23 @@ Serif	Serif
 Festbreite	Monospace
 Sprache	Language
 Einstellungen	Settings
-Bearbeiten und Auswahl	Editing and selection
-Speichern und Wiederherstellung	Saving and recovery
-Schriften und Text	Fonts and text
 Erweitert	Advanced
 Tastenkürzel	Keyboard shortcuts
 Sprache der Oberfläche	Interface language
 Wird sofort übernommen.	Applied immediately.
-Standardschrift neuer Maps	Default font for new maps
 Standardgröße der Hauptäste	Default size of main branches
 Schriftbeispiel	Font sample
 Gruppe	Group
 Rückgängig-Schritte	Undo steps
-Absturzsicherung alle	Crash backup every
 Sekunden	seconds
 Automatisches Speichern	Automatic saving
 An Fenster anpassen	Fit to window
 Bildschirmlupe	Magnifier
-Animationen beim Klicken (wie in Office)	Click animations (as in Office)
-Optionen für Agenten (MCP)	Options for agents (MCP)
 Einstellungen zurücksetzen	Reset settings
 Formatleiste	Mini toolbar
 Freies Verschieben	Free positioning
 Auswahlrahmen	Selection frame
-Ziehen im Leeren wählt Punkte mit einem Rahmen aus (sonst: Fläche verschieben)	Dragging in empty space selects topics with a frame (otherwise: move the canvas)
-Fläche verschieben: rechte oder mittlere Maustaste, Leertaste + Ziehen oder Scrollen	Move the canvas: right or middle mouse button, Space + drag or scroll
 Willkommen	Welcome
-Installierte Version	Installed version
-Zeigt die Einstellung für MCP-fähige Agenten:	Shows the setup for MCP-capable agents:
 Alle Einstellungen auf Standard	All settings to default
 Keine	None
 Neue Maps	New maps
@@ -1429,8 +1416,6 @@ Alle Formatierungen löschen	Clear all formatting
 Groß-/Kleinschreibung	Change case
 Oberfläche: {} (Systemschrift, nicht mitgeliefert)	Interface: {} (system font, not bundled)
 eigene Schrift	custom font
-Schrift der Oberfläche	Interface font
-auf diesem System nicht vorhanden	not available on this system
 Wie Office ({})	Like Office ({})
 Mitgelieferte Schrift:	Bundled font:
 Menüband, Menüs und Dialoge; die Map behält ihre eigene Schrift. Wird sofort übernommen.	Ribbon, menus and dialogs; the map keeps its own font. Applied immediately.
@@ -2264,7 +2249,6 @@ Wörterbücher auflisten	List dictionaries
 Zum Wörterbuch hinzufügen	Add to dictionary
 Überprüfen	Review
 Beim Schreiben prüfen	Check as you type
-Falsch geschriebene Wörter beim Schreiben rot unterstreichen	Underline misspelled words in red as you type
 Wörterbuch:	Dictionary:
 Automatisch ({})	Automatic ({})
 Kein Wörterbuch gefunden. Mindfrei nutzt Hunspell-Wörterbücher des Systems (Linux: Paket hunspell-de-de) oder von LibreOffice; eigener Ordner über MINDFREI_DICT_PATH.	No dictionary found. Mindfrei uses the system's Hunspell dictionaries (Linux: package hunspell-en-us) or those of LibreOffice; set your own folder with MINDFREI_DICT_PATH.
@@ -2560,7 +2544,6 @@ Gantt: Kalenderwochen ein/aus	Gantt: calendar weeks on/off
 Gantt: „KW“ vor der Wochenzahl ein/aus	Gantt: “W” before the week number on/off
 Beschriftung der Kalenderwochen	Calendar week labels
 Zoom beim Öffnen:	Zoom when opening:
-Animationen:	Animations:
 Auf ein Feld im Schriftkopf klicken, um es hier zu bearbeiten.	Click a field in the title block to edit it here.
 Blätter	Sheets
 Gewähltes Feld	Selected field
@@ -2595,29 +2578,20 @@ Als ein Punkt	As one topic
 Der Text hat {} Zeilen. Wie soll er eingefügt werden?	The text has {} lines. How should it be pasted?
 Als Gliederung wird jede Zeile ein Punkt, eingerückte Zeilen werden Unterpunkte.	As an outline, every line becomes a topic and indented lines become subtopics.
 Beim Start	At startup
-Zuletzt geöffnete Datei wieder öffnen	Reopen the last opened file
-Startseite mit den zuletzt verwendeten Dateien zeigen	Show the start page with recent files
-Neue, leere Mindmap anlegen	Create a new, blank mind map
 Eine Datei, die beim Start übergeben wird (z. B. per Doppelklick im Dateimanager), öffnet sich immer.	A file passed at startup (for example by double-clicking it in the file manager) always opens.
-Doppelklick auf eine leere Stelle	Double-click on an empty spot
 Freies Thema anlegen	Add a floating topic
 Map einpassen	Fit the map
 Nichts tun	Do nothing
-Text aus anderen Programmen einfügen	Pasting text from other programs
 Jedes Mal fragen	Ask every time
 Als Gliederung wird jede Zeile ein Punkt, eingerückte Zeilen werden Unterpunkte. Text aus Mindfrei selbst behält immer seine Punkte.	As an outline, every line becomes a topic and indented lines become subtopics. Text copied within Mindfrei always keeps its topics.
 Klick auf das Link-Zeichen öffnet den Link	Clicking the link mark opens the link
 Alt-Klick auf den Punkt öffnet den Link immer.	Alt-clicking the topic always opens the link.
 (Klick auf das Link-Zeichen oder Alt-Klick öffnet den Link)	(Click the link mark or Alt-click to open the link)
 Große Bilder beim Einfügen verkleinern	Shrink large images when inserting
-Längste Seite höchstens	Longest side at most
 Pixel	pixels
 Bilder werden in der Map-Datei gespeichert. Verkleinern hält die Datei klein; ohne bleibt die volle Auflösung erhalten.	Images are stored in the map file. Shrinking keeps the file small; without it, full resolution is kept.
-Anzeige und Verlauf	Display and history
-Anzahl zuletzt verwendeter Dateien:	Number of recent files:
 Schritte für Rückgängig:	Undo steps:
 Mehr Schritte für Rückgängig brauchen bei großen Maps mehr Arbeitsspeicher.	More undo steps need more memory with large maps.
-Links öffnen	Opening links
 Tabelle zeichnen	Draw table
 Zelle, Spalte, Zeile oder die ganze Tabelle auswählen	Select a cell, column, row or the whole table
 Zelle auswählen	Select cell
@@ -3023,7 +2997,6 @@ Danach den Punkt anklicken, zu dem der Link führen soll	Then click the topic th
 Datum und Uhrzeit der Erinnerung wählen	Choose date and time of the reminder
 Der Infotext erklärt, was eine Schaltfläche oder ein Symbol tut, sobald die Maus darüber ruht.	The tip explains what a button or icon does once the mouse rests on it.
 Diese Beziehung löschen; die Punkte bleiben	Delete this relationship; the topics stay
-Erscheint nach	Appears after
 Freies Thema wird zum Hauptast	The floating topic becomes a main branch
 Größe, Farbe, kursiv und unterstrichen wieder wie im Design	Size, color, italic and underline as in the design again
 Hauptast links vom zentralen Thema	Main branch left of the central topic
@@ -3031,7 +3004,6 @@ Hauptast rechts vom zentralen Thema	Main branch right of the central topic
 Idee in die gewählte Gruppe legen	Put the idea into the selected group
 Infotext über Schaltflächen mit Beschriftung zeigen	Show tips on buttons with a label
 Infotext über Symbolen ohne Beschriftung zeigen	Show tips on icons without a label
-Infotexte	Tooltips
 Karten in jeder Spalte sortieren	Sort the cards in every column
 Kommentar mit Name und Datum an den Punkt hängen	Attach a comment with name and date to the topic
 Neue Zeile für eine Tag-Gruppe	New row for a tag group
@@ -3090,20 +3062,14 @@ Eigene Normblatt-Vorlagen ({})	Your own standard sheet templates ({})
 Die jetzigen Einstellungen werden ersetzt. Eigene Wörter kommen hinzu, gleichnamige Farben und Vorlagen werden ersetzt. Die geöffnete Map bleibt unverändert.	The current settings are replaced. Your own words are added, colors and templates with the same name are replaced. The open map stays unchanged.
 Das ist keine Einstellungsdatei von Mindfrei	This is not a Mindfrei settings file
 Die Datei ist zu groß für eine Einstellungsdatei	The file is too large for a settings file
-Ziehen am zentralen Thema	Dragging the central topic
 Nur das Thema verschieben	Move only the topic
 Ganze Map verschieben	Move the whole map
 Arbeitsfläche verschieben	Move the canvas
-Mit Umschalt gilt das jeweils andere: Thema oder ganze Map. Blatt und Raster bleiben dabei liegen. Bei Zeitachse, Fischgräte, Tabelle und Ringen bewegt sich immer die ganze Map. Ist „Freie Lage“ aus, bleibt das Thema fest und nur Umschalt + Ziehen verschiebt.	Hold Shift for the other one: topic or whole map. The sheet and grid stay where they are. In timeline, fishbone, table and ring layouts the whole map always moves. When “Free position” is off, the topic stays fixed and only Shift + drag moves it.
 Freie Lage ist aus: Umschalt + Ziehen verschiebt das zentrale Thema	Free position is off: Shift + drag moves the central topic
-Kopieren umfasst	Copy includes
 Thema mit Unterpunkten	Topic with subtopics
-Kopierte Themen einfügen	Pasting copied topics
 Alles beibehalten	Keep everything
 Format des Ziels	Destination formatting
 Ohne Unterpunkte	Without subtopics
-Gilt für ⌘C und ⌘V. Für einen einzelnen Vorgang: „Kopieren als“ und „Einfügen als“ im Kontextmenü oder unter Start › Zwischenablage.	Applies to ⌘C and ⌘V. For a single step, use “Copy as” and “Paste as” in the context menu or under Home › Clipboard.
-Bild aus der Zwischenablage einfügen	Pasting an image from the clipboard
 In das gewählte Thema	Into the selected topic
 Als neuer Unterpunkt	As a new subtopic
 Kopieren als	Copy as
@@ -3698,3 +3664,73 @@ Zeitachse und Sammelbalken	Timeline and summary bars
 Zeitachse und Sammelbalken …	Timeline and summary bars …
 Gantt: Sammelbalken ein/aus	Gantt: summary bars on/off
 Gantt: Zeitachse und Sammelbalken einstellen	Gantt: set up timeline and summary bars
+Anzeige	Display
+Name, Aussehen und Start von Mindfrei festlegen.	Set your name, the appearance and how Mindfrei starts.
+Festlegen, was im Fenster zu sehen ist.	Choose what is shown in the window.
+Festlegen, was Maus, Kopieren und Einfügen tun.	Choose what the mouse, copy and paste do.
+Rechtschreibprüfung und Wörterbuch wählen.	Choose spell checking and the dictionary.
+Zeitachse und Sammelbalken der Gantt-Ansicht einstellen.	Set up the timeline and summary bars of the Gantt view.
+Schriften der Oberfläche und neuer Maps wählen.	Choose the fonts of the interface and of new maps.
+Festlegen, wie Mindmaps gespeichert und gesichert werden.	Choose how mind maps are saved and backed up.
+Sprache der Menüs, Fenster und der Hilfe wählen.	Choose the language of menus, windows and help.
+Befehle für die Symbolleiste für den Schnellzugriff wählen.	Choose the commands on the Quick Access Toolbar.
+Eigene Tastenkürzel vergeben und alle Kürzel nachschlagen.	Assign your own shortcuts and look up all of them.
+Festlegen, wann Mindfrei nach neuen Versionen sucht.	Choose when Mindfrei looks for new versions.
+KI-Assistenten verbinden, Einstellungen übertragen oder zurücksetzen.	Connect AI assistants, transfer or reset settings.
+Symbolleiste anpassen	Customize toolbar
+Falsch geschriebene Wörter rot unterstreichen	Underline misspelled words in red
+Anzeigesprache:	Display language:
+hier nicht vorhanden	not available here
+Schrift der Oberfläche:	Interface font:
+Mitgelieferte Schrift	Bundled font
+Standardschrift neuer Maps:	Default font for new maps:
+Mitgelieferte Schriften ansehen	Preview bundled fonts
+Mausaktionen	Mouse actions
+Auf leerer Fläche ziehen:	Drag on an empty area:
+Die Arbeitsfläche verschieben Sie immer auch mit der rechten oder mittleren Maustaste, mit Leertaste + Ziehen oder durch Scrollen.	You can always move the canvas with the right or middle mouse button, with Space + drag or by scrolling.
+Punkte mit Rahmen auswählen	Select topics with a frame
+Auf leere Fläche doppelklicken:	Double-click an empty area:
+Einen Punkt ziehen:	Drag a topic:
+Bei „Frei verschieben“ hängt Alt beim Loslassen den Punkt um. Bei „An anderen Punkt hängen“ verschiebt Umschalt + Ziehen ihn frei.	With “Move freely”, holding Alt on release re-attaches the topic. With “Attach to another topic”, Shift + drag moves it freely.
+An anderen Punkt hängen	Attach to another topic
+Zentrales Thema ziehen:	Drag the central topic:
+Mit Umschalt gilt das jeweils andere: Thema oder ganze Map. Blatt und Raster bleiben dabei liegen. Bei Zeitachse, Fischgräte, Tabelle und Ringen bewegt sich immer die ganze Map. Hängt Ziehen Punkte um, statt sie frei zu verschieben, bleibt das Thema fest und nur Umschalt + Ziehen verschiebt es.	Hold Shift for the other one: topic or whole map. The sheet and grid stay where they are. In timeline, fishbone, table and ring layouts the whole map always moves. If dragging re-attaches topics instead of moving them freely, the central topic stays fixed and only Shift + drag moves it.
+Kopieren und Einfügen	Copy and paste
+Beim Kopieren übernehmen:	When copying, include:
+Gilt für ⌘C. Für einen einzelnen Vorgang: „Kopieren als“ im Kontextmenü oder unter Start › Zwischenablage.	Applies to ⌘C. For a single step, use “Copy as” in the context menu or under Home › Clipboard.
+Kopierte Themen einfügen:	Paste copied topics:
+Gilt für ⌘V. Für einen einzelnen Vorgang: „Einfügen als“ im Kontextmenü oder unter Start › Zwischenablage.	Applies to ⌘V. For a single step, use “Paste as” in the context menu or under Home › Clipboard.
+Text aus anderen Programmen einfügen:	Paste text from other programs:
+Bild aus der Zwischenablage einfügen:	Paste an image from the clipboard:
+Bilder und Links	Images and links
+Längste Seite höchstens:	Longest side at most:
+Mindmaps speichern	Save mind maps
+Nach einem Absturz wiederherstellen	Recover after a crash
+Sicherung anlegen alle:	Make a backup every:
+Neue Versionen	New versions
+Installierte Version:	Installed version:
+Tasten aufnehmen, Befehl wählen, „Hinzufügen“ klicken.	Record keys, choose a command, click “Add”.
+KI-Assistenten (MCP)	AI assistants (MCP)
+Diesen Text in die Einstellungen eines MCP-fähigen Assistenten einfügen, dann kann er Mindmaps lesen und bearbeiten:	Paste this text into the settings of an MCP-capable assistant so that it can read and edit mind maps:
+Erhalten bleiben Ihre Mindmaps, die zuletzt geöffneten Dateien, Ihr Name für Kommentare und eigene Tastenkürzel.	Your mind maps, recent files, your name for comments and custom shortcuts are kept.
+Mindfrei personalisieren	Personalize Mindfrei
+Mindfrei öffnet:	Mindfrei opens:
+Zuletzt geöffnete Datei	Last opened file
+Neue, leere Mindmap	New, blank mind map
+Bedienung	Working with Mindfrei
+Animationen beim Klicken zeigen	Show click animations
+Infotext erscheint nach:	Show tip after:
+Seitenleiste mit Text, Notiz und Aufgabe zeigen	Show side panel with text, note and task
+Anzahl der Einträge:	Number of entries:
+Bisherige Einträge:	Existing entries:
+Eigene Farbe	Custom color
+Weitere Farben	More colors
+Punkte anlegen und bearbeiten	Create and edit topics
+Punkte ordnen und verschieben	Arrange and move topics
+Auswählen und navigieren	Select and navigate
+Text formatieren	Format text
+Links, Kommentare, Suchen	Links, comments, search
+Datei und Programm	File and program
+AutoSpeichern einschalten	Turn on AutoSave
+Mindfrei schreibt jede Änderung sofort in die geöffnete Datei.	Mindfrei writes every change to the open file right away.
+Ordner:	Folder:

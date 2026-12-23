@@ -24,9 +24,8 @@ mod info;
 #[cfg(not(target_arch = "wasm32"))]
 mod save_as;
 mod options;
-mod options_behaviour;
 mod options_gantt;
-pub(in crate::app) use options_gantt::{axis_fields, summary_fields};
+pub(in crate::app) use options_gantt::{axis_fields, summary_fields, DIALOG_LABEL_W};
 pub use print_export::*;
 use pages::*;
 use info::info;

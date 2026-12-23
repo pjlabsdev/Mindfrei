@@ -2,66 +2,110 @@
 
 use super::*;
 
-/// Ersetzt ⌘/⇧ in Beschriftungen durch Text, den jede Schrift darstellen kann.
-/// Alle Tastenkürzel (Hilfe-Fenster und Einstellungen).
-pub(crate) const SHORTCUTS: &[(&str, &str)] = &[
-    ("F1", "Bedienungshilfe"),
-    ("Tab", "Unterpunkt anlegen"),
-    ("Enter", "Nachbarpunkt anlegen"),
-    ("Umschalt+Enter", "Nachbarpunkt davor anlegen"),
-    ("⌘Enter", "Elternthema einfügen"),
-    ("⌘→", "eine Ebene tiefer"),
-    ("Umschalt+Tab / ⌘←", "eine Ebene höher"),
-    ("Pos1", "zum zentralen Thema"),
-    ("F2, Doppelklick, lostippen", "Text bearbeiten"),
-    ("Umschalt+Enter beim Bearbeiten", "neue Zeile im Text"),
-    ("Esc", "Bearbeiten abbrechen"),
-    ("Leertaste", "ein- und ausklappen"),
-    ("Pfeiltasten", "navigieren"),
-    ("⌘↑ / ⌘↓", "Punkt verschieben"),
-    ("⌘⌥Pfeiltasten", "Punkt frei verschieben"),
-    ("Entf", "Punkt löschen"),
-    ("⌘Z / ⇧⌘Z", "Rückgängig / Wiederholen"),
-    ("⌘N / ⌘O / ⌘S", "Neu / Öffnen / Speichern"),
-    ("⌘B / ⌘I / ⌘U", "Fett / Kursiv / Unterstrichen"),
-    ("⇧⌘> / ⇧⌘<", "Schrift größer / kleiner"),
-    ("⌘] / ⌘[", "Schrift um 1 pt größer / kleiner"),
-    ("⌘L / ⌘E / ⌘R", "Linksbündig / Zentriert / Rechtsbündig"),
-    ("⌃Leertaste", "Zeichenformat löschen"),
-    ("⇧⌘C / ⇧⌘V", "Format kopieren / einfügen"),
-    ("⌘K", "Link einfügen"),
-    ("⌘⌥M", "Kommentar"),
-    ("⌘P", "Drucken"),
-    ("⌘F1", "Menüband ein- und ausblenden"),
-    ("⌘F", "Suchen"),
-    ("⌘H", "Ersetzen"),
-    ("⌘⌥F", "Fokus auf Teilbaum"),
-    ("F5", "Präsentation"),
-    ("⇧F5", "Präsentation ab aktueller Folie"),
-    ("F11", "Zen-Modus"),
-    ("⇧⌘D", "Duplizieren"),
-    ("⌘D / ⇧⌘F", "Fenster „Schriftart“"),
-    ("⌘A", "Alles auswählen"),
-    ("⇧⌘A", "Gleiche Ebene auswählen"),
-    ("⌘⌥A", "Nächste Ebene auswählen"),
-    ("⌥A", "Gleichen Typ auswählen"),
-    ("⇧⌘Pos1 / ⇧⌘Ende", "An den Anfang / an das Ende"),
-    ("⌘⌥Enter", "Mehrere Themen"),
-    #[cfg(not(target_os = "macos"))]
-    ("⌘M / ⇧⌘M", "eine Ebene tiefer / höher"),
-    ("⌘⌥V", "Inhalte einfügen"),
-    ("⌘Einfg", "In Unterthema kopieren"),
-    ("⌘0", "Einpassen"),
-    ("⌘ + Mausrad", "Zoomen"),
-    ("Ziehen im Leeren", "Auswahlrahmen"),
-    ("Rechte Maustaste / Leertaste + Ziehen", "Ansicht verschieben"),
-    ("Punkt ziehen", "umhängen oder Seite wechseln"),
-    ("Umschalt + Punkt ziehen", "Punkt frei verschieben"),
-    ("⌘-Klick / Umschalt-Klick", "Mehrfachauswahl"),
-    ("Alt-Klick", "Link öffnen"),
-    ("Alt, F10", "KeyTips"),
-    ("Alt+Q", "Befehlssuche"),
+/// Alle Tastenkürzel nach Themen (Hilfe-Fenster, Bedienungshilfe und Einstellungen).
+pub(crate) const SHORTCUT_GROUPS: &[(&str, &[(&str, &str)])] = &[
+    (
+        "Punkte anlegen und bearbeiten",
+        &[
+            ("Tab", "Unterpunkt anlegen"),
+            ("Enter", "Nachbarpunkt anlegen"),
+            ("Umschalt+Enter", "Nachbarpunkt davor anlegen"),
+            ("⌘Enter", "Elternthema einfügen"),
+            ("⌘⌥Enter", "Mehrere Themen"),
+            ("F2, Doppelklick, lostippen", "Text bearbeiten"),
+            ("Umschalt+Enter beim Bearbeiten", "neue Zeile im Text"),
+            ("Esc", "Bearbeiten abbrechen"),
+            ("⇧⌘D", "Duplizieren"),
+            ("Entf", "Punkt löschen"),
+        ],
+    ),
+    (
+        "Punkte ordnen und verschieben",
+        &[
+            ("⌘→", "eine Ebene tiefer"),
+            ("Umschalt+Tab / ⌘←", "eine Ebene höher"),
+            #[cfg(not(target_os = "macos"))]
+            ("⌘M / ⇧⌘M", "eine Ebene tiefer / höher"),
+            ("⌘↑ / ⌘↓", "Punkt verschieben"),
+            ("⇧⌘Pos1 / ⇧⌘Ende", "An den Anfang / an das Ende"),
+            ("⌘⌥Pfeiltasten", "Punkt frei verschieben"),
+            ("Punkt ziehen", "umhängen oder Seite wechseln"),
+            ("Umschalt + Punkt ziehen", "Punkt frei verschieben"),
+        ],
+    ),
+    (
+        "Auswählen und navigieren",
+        &[
+            ("Pfeiltasten", "navigieren"),
+            ("Pos1", "zum zentralen Thema"),
+            ("Leertaste", "ein- und ausklappen"),
+            ("⌘-Klick / Umschalt-Klick", "Mehrfachauswahl"),
+            ("Ziehen im Leeren", "Auswahlrahmen"),
+            ("⌘A", "Alles auswählen"),
+            ("⇧⌘A", "Gleiche Ebene auswählen"),
+            ("⌘⌥A", "Nächste Ebene auswählen"),
+            ("⌥A", "Gleichen Typ auswählen"),
+        ],
+    ),
+    (
+        "Kopieren und Einfügen",
+        &[
+            ("⌘⌥V", "Inhalte einfügen"),
+            ("⌘Einfg", "In Unterthema kopieren"),
+            ("⇧⌘C / ⇧⌘V", "Format kopieren / einfügen"),
+        ],
+    ),
+    (
+        "Text formatieren",
+        &[
+            ("⌘B / ⌘I / ⌘U", "Fett / Kursiv / Unterstrichen"),
+            ("⌘D / ⇧⌘F", "Fenster „Schriftart“"),
+            ("⇧⌘> / ⇧⌘<", "Schrift größer / kleiner"),
+            ("⌘] / ⌘[", "Schrift um 1 pt größer / kleiner"),
+            ("⌘L / ⌘E / ⌘R", "Linksbündig / Zentriert / Rechtsbündig"),
+            ("⌃Leertaste", "Zeichenformat löschen"),
+        ],
+    ),
+    (
+        "Links, Kommentare, Suchen",
+        &[
+            ("⌘K", "Link einfügen"),
+            ("Alt-Klick", "Link öffnen"),
+            ("⌘⌥M", "Kommentar"),
+            ("⌘F", "Suchen"),
+            ("⌘H", "Ersetzen"),
+        ],
+    ),
+    (
+        "Ansicht",
+        &[
+            ("⌘0", "Einpassen"),
+            ("⌘ + Mausrad", "Zoomen"),
+            ("Rechte Maustaste / Leertaste + Ziehen", "Ansicht verschieben"),
+            ("⌘⌥F", "Fokus auf Teilbaum"),
+            ("F5", "Präsentation"),
+            ("⇧F5", "Präsentation ab aktueller Folie"),
+            ("F11", "Zen-Modus"),
+            ("⌘F1", "Menüband ein- und ausblenden"),
+        ],
+    ),
+    (
+        "Datei und Programm",
+        &[
+            ("⌘N / ⌘O / ⌘S", "Neu / Öffnen / Speichern"),
+            ("⌘P", "Drucken"),
+            ("⌘Z / ⇧⌘Z", "Rückgängig / Wiederholen"),
+            ("F1", "Bedienungshilfe"),
+            ("Alt, F10", "KeyTips"),
+            ("Alt+Q", "Befehlssuche"),
+        ],
+    ),
 ];
+
+/// Alle Tastenkürzel hintereinander.
+pub(crate) fn shortcuts() -> impl Iterator<Item = &'static (&'static str, &'static str)> {
+    SHORTCUT_GROUPS.iter().flat_map(|g| g.1)
+}
 
 /// Wirkung eines Tastenkürzels für die Übersichten, immer mit großem Anfangsbuchstaben.
 pub(crate) fn shortcut_text(what: &str) -> String {
@@ -70,6 +114,7 @@ pub(crate) fn shortcut_text(what: &str) -> String {
     c.next().map_or(String::new(), |f| f.to_uppercase().chain(c).collect())
 }
 
+/// Ersetzt ⌘/⇧ in Beschriftungen durch Text, den jede Schrift darstellen kann.
 pub(super) fn keys(s: &str) -> String {
     keys_plain(crate::i18n::tr(s))
 }

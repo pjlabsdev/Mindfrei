@@ -120,7 +120,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 - `Shift+Tab` (ou `⌘←`) sobe um tópico um nível, `⌘→` o torna subtópico do irmão anterior.
 - **Inserir › Virar principal** (também com o botão direito) transforma o tópico selecionado e seus subtópicos em tópico principal do tópico central. **Inserir › Tópico principal**, por outro lado, adiciona um novo e vazio.
 - Com o mouse: arraste o tópico. Se **Layout › Posição livre** estiver ligada (padrão), você o move livremente com os subtópicos; segure `Alt` ao soltar para pendurá-lo no tópico sob o mouse. Se “Posição livre” estiver desligada, arrastar pendura o tópico em outro lugar e `Shift` + arrastar move livremente.
-- O tópico central: arrastar move somente esse tópico; ramos, folha e área de trabalho ficam no lugar. Com `Shift` você arrasta o mapa inteiro. Nas configurações, em **Edição e seleção**, você escolhe o que vale sem tecla, inclusive mover a área de trabalho como antes. Com “Posição livre” desativada, ele fica fixo; então só `Shift` + arrastar o move.
+- O tópico central: arrastar move somente esse tópico; ramos, folha e área de trabalho ficam no lugar. Com `Shift` você arrasta o mapa inteiro. Nas configurações, em **Editar**, você escolhe o que vale sem tecla, inclusive mover a área de trabalho como antes. Com “Posição livre” desativada, ele fica fixo; então só `Shift` + arrastar o move.
 - `⌘⌥` mais as setas desloca um tópico livremente em pequenos passos.
 - **Layout › Redefinir posição** desfaz a posição livre (com `Shift`: no mapa inteiro).
 
@@ -139,7 +139,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 ## Excluir, desfazer, bloquear
 
 - `Delete` exclui o tópico com todos os subtópicos.
-- `⌘Z` desfaz, `⇧⌘Z` refaz. O histórico abrange todas as etapas desde a abertura do mapa. O número máximo de etapas (200 por padrão) é definido nas configurações, em “Avançado”.
+- `⌘Z` desfaz, `⇧⌘Z` refaz. O histórico abrange todas as etapas desde a abertura do mapa. O número máximo de etapas (200 por padrão) é definido nas configurações, em “Editar”.
 - **Página Inicial › Bloquear** protege um tópico contra edição, movimentação e exclusão.
 
 ## Mais ferramentas para tópicos
@@ -605,15 +605,18 @@ Abaixo da pré-visualização você amplia e reduz a folha, mostra a largura da 
 
 **Arquivo › Configurações** (ou **Ajuda › Configurações**) é dividido em seções. As alterações valem na hora.
 
-- **Geral:** seu nome para comentários; aparência clara, escura ou do sistema; área de trabalho; zoom ao abrir (ajustar à janela ou 100 %); animações; mapa geral, pequena barra de formatação e painel lateral. Além disso, o que aparece ao iniciar: o último arquivo aberto, a página inicial ou um mapa vazio. Em **Mapas mentais recentes** você ativa ou desativa a lista, define o tamanho (1 a 50) e a limpa. Em **Dicas de tela** você ativa ou desativa as explicações que aparecem quando o mouse para sobre um controle: separadamente para botões com texto e para ícones, além do tempo de espera em segundos.
-- **Idioma:** idioma da interface (alemão, inglês, espanhol, português, francês ou o do sistema).
-- **Fontes e texto:** fonte da interface (faixa de opções, menus e caixas de diálogo) e fonte padrão de novos mapas, com amostra.
-- **Edição e seleção:** se arrastar no vazio desenha um retângulo de seleção ou move a área de trabalho, se arrastar move tópicos livremente, verificação ortográfica ao digitar e dicionário. Além disso, o que o clique duplo no vazio faz, como o texto de outros programas é colado, se clicar no sinal de link abre o link e se imagens grandes são reduzidas ao inserir (1600 pixels por padrão). Também: o que arrastar o tópico central move, o que copiar inclui e como tópicos e imagens copiados são colados.
+- **Geral:** seu nome para comentários; aparência clara, escura ou do sistema; área de trabalho; cor de destaque; o que aparece ao iniciar (o último arquivo aberto, a página inicial ou um mapa vazio); pequena barra de formatação, animações e dicas de tela, separadamente para botões com texto e para ícones, além do tempo de espera em segundos.
+- **Exibição:** zoom ao abrir (ajustar à janela ou 100 %), painel lateral e mapa geral. Em **Mapas mentais recentes** você ativa ou desativa a lista, define o tamanho (1 a 50) e a limpa.
+- **Editar:** o que arrastar e clicar duas vezes em uma área vazia fazem, o que arrastar um tópico e o tópico central move, o que copiar inclui e como tópicos, texto de outros programas e imagens são colados. Além disso, se imagens grandes são reduzidas ao inserir (1600 pixels por padrão), se clicar no sinal de link abre o link e as etapas para desfazer (10 a 1000).
+- **Ortografia:** verificação ao digitar e dicionário.
 - **Gantt:** o que a linha do tempo mostra (ano, semanas com ou sem “S”, linha no dia de hoje) e se e como as barras de resumo aparecem (forma, cor, progresso).
-- **Salvamento e recuperação:** salvamento automático e intervalo da cópia de recuperação.
+- **Fontes:** fonte da interface (faixa de opções, menus e caixas de diálogo) e fonte padrão de novos mapas, com amostras.
+- **Salvar:** salvamento automático e intervalo da cópia de recuperação.
+- **Idioma:** idioma da interface (alemão, inglês, espanhol, português, francês ou o do sistema).
+- **Barra de acesso rápido:** comandos, posição e textos da barra.
+- **Atalhos de teclado:** atalhos próprios para qualquer comando e, abaixo, todos os atalhos por tema.
 - **Atualizações:** procurar atualizações uma vez por dia ao iniciar, procurar agora, versão instalada.
-- **Atalhos de teclado:** atalhos próprios para qualquer comando.
-- **Avançado:** a configuração para agentes compatíveis com MCP para copiar, e a redefinição de todas as configurações. Além disso, as etapas para desfazer (10 a 1000). **Exportar configurações** salva todas as configurações com seus atalhos, temas, cores, palavras e modelos de folha normalizada em um arquivo; **Importar configurações** as aplica, também em outro computador.
+- **Avançado:** a configuração para copiar em assistentes de IA compatíveis com MCP. **Exportar configurações** salva todas as configurações com seus atalhos, temas, cores, palavras e modelos de folha normalizada em um arquivo; **Importar configurações** as aplica, também em outro computador.
 
 **Todas as configurações para o padrão** restaura tudo.
 

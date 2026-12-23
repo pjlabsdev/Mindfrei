@@ -74,7 +74,7 @@ pub(super) fn tab_review(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     });
 }
 
-/// Wörterbücher dieses Rechners, wie unter Einstellungen › Bearbeiten.
+/// Wörterbücher dieses Rechners, wie unter Einstellungen › Rechtschreibung.
 fn language_menu(app: &mut Mindfrei, ui: &mut Ui) {
     let chosen = app.spell_lang.take();
     let auto = crate::i18n::trf("Automatisch ({})", &[&app.spell_lang()]);

@@ -1,6 +1,6 @@
 //! Zuletzt geöffnete Mindmaps: merken, anzeigen und öffnen. Die Liste steht auf den Seiten Start
 //! und Öffnen, auf Wunsch in der Symbolleiste und auf dem Mac im Menü Ablage. Unter
-//! Einstellungen › Allgemein lässt sie sich ausschalten. Favoriten wählt man selbst mit dem Stern;
+//! Einstellungen › Anzeige lässt sie sich ausschalten. Favoriten wählt man selbst mit dem Stern;
 //! sie bleiben, auch wenn die Liste geleert oder ausgeschaltet wird.
 
 use super::*;

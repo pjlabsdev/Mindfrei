@@ -152,9 +152,9 @@ impl Mindfrei {
             Details::Gantt(before) => {
                 let r = buttons(Dialog::new(tr("Zeitachse und Sammelbalken")).width(380.0)).show(ctx, |ui| {
                     heading(ui, "Zeitachse");
-                    backstage::axis_fields(self, ui);
+                    backstage::axis_fields(self, ui, backstage::DIALOG_LABEL_W);
                     heading(ui, "Sammelbalken");
-                    backstage::summary_fields(self, ui);
+                    backstage::summary_fields(self, ui, backstage::DIALOG_LABEL_W);
                 });
                 if r.is("OK") {
                     return;

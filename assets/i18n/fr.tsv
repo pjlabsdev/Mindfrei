@@ -33,7 +33,6 @@ Ausrichtung	Alignement
 Ausschneiden	Couper
 Auswahl\nzeigen	Zoom sur la\nsélection
 AutoSpeichern	Enregistrement auto
-AutoSpeichern: Änderungen sofort in die geöffnete Datei schreiben	Enregistrement auto : écrire immédiatement les modifications dans le fichier ouvert
 Automatisch	Automatique
 Bearbeiten	Modifier
 Beenden	Quitter
@@ -225,7 +224,6 @@ Wiederholen	Rétablir
 Zeitachse	Frise chronologique
 Zen-\nModus	Mode\nzen
 Zentriert	Centré
-Ziehen verschiebt Punkte frei (sonst: Umschalt + Ziehen); Alt beim Loslassen hängt um	Glisser déplace librement les sujets (sinon : Maj + glisser) ; Alt au relâchement change le parent
 Ziehen verschiebt Punkte frei, statt sie umzuhängen (sonst: Umschalt + Ziehen). Alt beim Loslassen hängt um.	Glisser déplace librement les sujets au lieu de changer leur parent (sinon : Maj + glisser). Alt au relâchement change le parent.
 Zoom	Zoom
 Zuletzt verwendet	Récents
@@ -250,34 +248,23 @@ Serif	Avec empattement
 Festbreite	Chasse fixe
 Sprache	Langue
 Einstellungen	Paramètres
-Bearbeiten und Auswahl	Modification et sélection
-Speichern und Wiederherstellung	Enregistrement et récupération
-Schriften und Text	Polices et texte
 Erweitert	Avancé
 Tastenkürzel	Raccourcis clavier
 Sprache der Oberfläche	Langue de l’interface
 Wird sofort übernommen.	Appliqué immédiatement.
-Standardschrift neuer Maps	Police par défaut des nouvelles cartes
 Standardgröße der Hauptäste	Taille par défaut des sujets principaux
 Schriftbeispiel	Exemple de police
 Gruppe	Groupe
 Rückgängig-Schritte	Étapes d’annulation
-Absturzsicherung alle	Sauvegarde de secours toutes les
 Sekunden	secondes
 Automatisches Speichern	Enregistrement automatique
 An Fenster anpassen	Ajuster à la fenêtre
 Bildschirmlupe	Loupe
-Animationen beim Klicken (wie in Office)	Animations au clic (comme dans Office)
-Optionen für Agenten (MCP)	Options pour les agents (MCP)
 Einstellungen zurücksetzen	Réinitialiser les paramètres
 Formatleiste	Mini barre de mise en forme
 Freies Verschieben	Déplacement libre
 Auswahlrahmen	Cadre de sélection
-Ziehen im Leeren wählt Punkte mit einem Rahmen aus (sonst: Fläche verschieben)	Glisser dans le vide sélectionne les sujets avec un cadre (sinon : déplacer le canevas)
-Fläche verschieben: rechte oder mittlere Maustaste, Leertaste + Ziehen oder Scrollen	Déplacer le canevas : bouton droit ou du milieu, Espace + glisser ou défiler
 Willkommen	Bienvenue
-Installierte Version	Version installée
-Zeigt die Einstellung für MCP-fähige Agenten:	Affiche la configuration pour les agents compatibles MCP :
 Alle Einstellungen auf Standard	Tous les paramètres par défaut
 Keine	Aucun
 Neue Maps	Nouvelles cartes
@@ -1429,8 +1416,6 @@ Alle Formatierungen löschen	Effacer toute la mise en forme
 Groß-/Kleinschreibung	Casse
 Oberfläche: {} (Systemschrift, nicht mitgeliefert)	Interface : {} (police système, non fournie)
 eigene Schrift	police personnalisée
-Schrift der Oberfläche	Police de l'interface
-auf diesem System nicht vorhanden	non disponible sur ce système
 Wie Office ({})	Comme Office ({})
 Mitgelieferte Schrift:	Police fournie :
 Menüband, Menüs und Dialoge; die Map behält ihre eigene Schrift. Wird sofort übernommen.	Ruban, menus et boîtes de dialogue ; la carte garde sa propre police. Appliqué immédiatement.
@@ -2264,7 +2249,6 @@ Wörterbücher auflisten	Lister les dictionnaires
 Zum Wörterbuch hinzufügen	Ajouter au dictionnaire
 Überprüfen	Révision
 Beim Schreiben prüfen	Vérifier pendant la saisie
-Falsch geschriebene Wörter beim Schreiben rot unterstreichen	Souligner en rouge les mots mal orthographiés pendant la saisie
 Wörterbuch:	Dictionnaire :
 Automatisch ({})	Automatique ({})
 Kein Wörterbuch gefunden. Mindfrei nutzt Hunspell-Wörterbücher des Systems (Linux: Paket hunspell-de-de) oder von LibreOffice; eigener Ordner über MINDFREI_DICT_PATH.	Aucun dictionnaire trouvé. Mindfrei utilise les dictionnaires Hunspell du système (Linux : paquet hunspell-fr) ou ceux de LibreOffice ; dossier personnel via MINDFREI_DICT_PATH.
@@ -2560,7 +2544,6 @@ Gantt: Kalenderwochen ein/aus	Gantt : semaines calendaires oui/non
 Gantt: „KW“ vor der Wochenzahl ein/aus	Gantt : « S » devant le numéro de semaine oui/non
 Beschriftung der Kalenderwochen	Libellé des semaines calendaires
 Zoom beim Öffnen:	Zoom à l’ouverture :
-Animationen:	Animations :
 Auf ein Feld im Schriftkopf klicken, um es hier zu bearbeiten.	Cliquez sur un champ du cartouche pour le modifier ici.
 Blätter	Feuilles
 Gewähltes Feld	Champ sélectionné
@@ -2595,29 +2578,20 @@ Als ein Punkt	Comme un seul sujet
 Der Text hat {} Zeilen. Wie soll er eingefügt werden?	Le texte comporte {} lignes. Comment le coller ?
 Als Gliederung wird jede Zeile ein Punkt, eingerückte Zeilen werden Unterpunkte.	Comme plan, chaque ligne devient un sujet et les lignes en retrait des sous-sujets.
 Beim Start	Au démarrage
-Zuletzt geöffnete Datei wieder öffnen	Rouvrir le dernier fichier ouvert
-Startseite mit den zuletzt verwendeten Dateien zeigen	Afficher la page d’accueil avec les fichiers récents
-Neue, leere Mindmap anlegen	Créer une nouvelle carte mentale vide
 Eine Datei, die beim Start übergeben wird (z. B. per Doppelklick im Dateimanager), öffnet sich immer.	Un fichier transmis au démarrage (par exemple par double-clic dans le gestionnaire de fichiers) s’ouvre toujours.
-Doppelklick auf eine leere Stelle	Double-clic sur un endroit vide
 Freies Thema anlegen	Ajouter un sujet libre
 Map einpassen	Ajuster la carte
 Nichts tun	Ne rien faire
-Text aus anderen Programmen einfügen	Coller du texte d’autres programmes
 Jedes Mal fragen	Demander à chaque fois
 Als Gliederung wird jede Zeile ein Punkt, eingerückte Zeilen werden Unterpunkte. Text aus Mindfrei selbst behält immer seine Punkte.	Comme plan, chaque ligne devient un sujet et les lignes en retrait des sous-sujets. Le texte copié dans Mindfrei garde toujours ses sujets.
 Klick auf das Link-Zeichen öffnet den Link	Cliquer sur le signe de lien ouvre le lien
 Alt-Klick auf den Punkt öffnet den Link immer.	Alt+clic sur le sujet ouvre toujours le lien.
 (Klick auf das Link-Zeichen oder Alt-Klick öffnet den Link)	(Clic sur le signe de lien ou Alt+clic ouvre le lien)
 Große Bilder beim Einfügen verkleinern	Réduire les grandes images lors de l’insertion
-Längste Seite höchstens	Plus grand côté au maximum
 Pixel	pixels
 Bilder werden in der Map-Datei gespeichert. Verkleinern hält die Datei klein; ohne bleibt die volle Auflösung erhalten.	Les images sont enregistrées dans le fichier de la carte. Les réduire garde le fichier léger ; sinon la pleine résolution est conservée.
-Anzeige und Verlauf	Affichage et historique
-Anzahl zuletzt verwendeter Dateien:	Nombre de fichiers récents :
 Schritte für Rückgängig:	Étapes d’annulation :
 Mehr Schritte für Rückgängig brauchen bei großen Maps mehr Arbeitsspeicher.	Plus d’étapes d’annulation demandent plus de mémoire pour les grandes cartes.
-Links öffnen	Ouvrir les liens
 Tabelle zeichnen	Dessiner un tableau
 Zelle, Spalte, Zeile oder die ganze Tabelle auswählen	Sélectionner une cellule, une colonne, une ligne ou tout le tableau
 Zelle auswählen	Sélectionner la cellule
@@ -2981,7 +2955,6 @@ Danach den Punkt anklicken, zu dem der Link führen soll	Cliquez ensuite sur le 
 Datum und Uhrzeit der Erinnerung wählen	Choisir la date et l’heure du rappel
 Der Infotext erklärt, was eine Schaltfläche oder ein Symbol tut, sobald die Maus darüber ruht.	L’info-bulle explique ce que fait un bouton ou une icône dès que la souris s’y arrête.
 Diese Beziehung löschen; die Punkte bleiben	Supprimer cette relation ; les sujets restent
-Erscheint nach	Apparaît après
 Freies Thema wird zum Hauptast	Le sujet libre devient un sujet principal
 Größe, Farbe, kursiv und unterstrichen wieder wie im Design	Taille, couleur, italique et soulignement à nouveau comme dans le thème
 Hauptast links vom zentralen Thema	Sujet principal à gauche du sujet central
@@ -2989,7 +2962,6 @@ Hauptast rechts vom zentralen Thema	Sujet principal à droite du sujet central
 Idee in die gewählte Gruppe legen	Placer l’idée dans le groupe choisi
 Infotext über Schaltflächen mit Beschriftung zeigen	Afficher une info-bulle sur les boutons avec libellé
 Infotext über Symbolen ohne Beschriftung zeigen	Afficher une info-bulle sur les icônes sans libellé
-Infotexte	Info-bulles
 Karten in jeder Spalte sortieren	Trier les cartes de chaque colonne
 Kommentar mit Name und Datum an den Punkt hängen	Joindre au sujet un commentaire avec nom et date
 Neue Zeile für eine Tag-Gruppe	Nouvelle ligne pour un groupe d’étiquettes
@@ -3090,20 +3062,14 @@ Eigene Normblatt-Vorlagen ({})	Modèles personnels de feuille normalisée ({})
 Die jetzigen Einstellungen werden ersetzt. Eigene Wörter kommen hinzu, gleichnamige Farben und Vorlagen werden ersetzt. Die geöffnete Map bleibt unverändert.	Les paramètres actuels sont remplacés. Les mots personnels sont ajoutés, les couleurs et modèles de même nom sont remplacés. La carte ouverte reste inchangée.
 Das ist keine Einstellungsdatei von Mindfrei	Ce n’est pas un fichier de paramètres Mindfrei
 Die Datei ist zu groß für eine Einstellungsdatei	Le fichier est trop volumineux pour un fichier de paramètres
-Ziehen am zentralen Thema	Glisser le sujet central
 Nur das Thema verschieben	Déplacer uniquement le sujet
 Ganze Map verschieben	Déplacer toute la carte
 Arbeitsfläche verschieben	Déplacer le canevas
-Mit Umschalt gilt das jeweils andere: Thema oder ganze Map. Blatt und Raster bleiben dabei liegen. Bei Zeitachse, Fischgräte, Tabelle und Ringen bewegt sich immer die ganze Map. Ist „Freie Lage“ aus, bleibt das Thema fest und nur Umschalt + Ziehen verschiebt.	Avec Maj, c’est l’inverse : sujet ou toute la carte. La feuille et la grille restent en place. En chronologie, arête de poisson, tableau et anneaux, toute la carte se déplace toujours. Si « Position libre » est désactivée, le sujet reste fixe et seul Maj + glisser le déplace.
 Freie Lage ist aus: Umschalt + Ziehen verschiebt das zentrale Thema	Position libre désactivée : Maj + glisser déplace le sujet central
-Kopieren umfasst	La copie comprend
 Thema mit Unterpunkten	Sujet avec sous-sujets
-Kopierte Themen einfügen	Coller des sujets copiés
 Alles beibehalten	Tout conserver
 Format des Ziels	Mise en forme de destination
 Ohne Unterpunkte	Sans sous-sujets
-Gilt für ⌘C und ⌘V. Für einen einzelnen Vorgang: „Kopieren als“ und „Einfügen als“ im Kontextmenü oder unter Start › Zwischenablage.	S’applique à ⌘C et ⌘V. Pour une seule fois : « Copier comme » et « Coller comme » dans le menu contextuel ou sous Accueil › Presse-papiers.
-Bild aus der Zwischenablage einfügen	Coller une image du presse-papiers
 In das gewählte Thema	Dans le sujet sélectionné
 Als neuer Unterpunkt	Comme nouveau sous-sujet
 Kopieren als	Copier comme
@@ -3698,3 +3664,73 @@ Zeitachse und Sammelbalken	Frise chronologique et barres récapitulatives
 Zeitachse und Sammelbalken …	Frise chronologique et barres récapitulatives …
 Gantt: Sammelbalken ein/aus	Gantt : barres récapitulatives oui/non
 Gantt: Zeitachse und Sammelbalken einstellen	Gantt : régler la frise chronologique et les barres récapitulatives
+Anzeige	Affichage
+Name, Aussehen und Start von Mindfrei festlegen.	Définir votre nom, l’apparence et le démarrage de Mindfrei.
+Festlegen, was im Fenster zu sehen ist.	Choisir ce qui est affiché dans la fenêtre.
+Festlegen, was Maus, Kopieren und Einfügen tun.	Choisir l’effet de la souris, de la copie et du collage.
+Rechtschreibprüfung und Wörterbuch wählen.	Choisir la vérification orthographique et le dictionnaire.
+Zeitachse und Sammelbalken der Gantt-Ansicht einstellen.	Régler la frise chronologique et les barres récapitulatives de la vue Gantt.
+Schriften der Oberfläche und neuer Maps wählen.	Choisir les polices de l’interface et des nouvelles cartes.
+Festlegen, wie Mindmaps gespeichert und gesichert werden.	Choisir comment les cartes mentales sont enregistrées et sauvegardées.
+Sprache der Menüs, Fenster und der Hilfe wählen.	Choisir la langue des menus, des fenêtres et de l’aide.
+Befehle für die Symbolleiste für den Schnellzugriff wählen.	Choisir les commandes de la barre d’outils Accès rapide.
+Eigene Tastenkürzel vergeben und alle Kürzel nachschlagen.	Attribuer vos propres raccourcis et consulter la liste complète.
+Festlegen, wann Mindfrei nach neuen Versionen sucht.	Choisir quand Mindfrei recherche de nouvelles versions.
+KI-Assistenten verbinden, Einstellungen übertragen oder zurücksetzen.	Connecter des assistants IA, transférer ou réinitialiser les paramètres.
+Symbolleiste anpassen	Personnaliser la barre d’outils
+Falsch geschriebene Wörter rot unterstreichen	Souligner en rouge les mots mal orthographiés
+Anzeigesprache:	Langue d’affichage :
+hier nicht vorhanden	non disponible ici
+Schrift der Oberfläche:	Police de l’interface :
+Mitgelieferte Schrift	Police fournie
+Standardschrift neuer Maps:	Police par défaut des nouvelles cartes :
+Mitgelieferte Schriften ansehen	Aperçu des polices fournies
+Mausaktionen	Actions de la souris
+Auf leerer Fläche ziehen:	Glisser sur une zone vide :
+Die Arbeitsfläche verschieben Sie immer auch mit der rechten oder mittleren Maustaste, mit Leertaste + Ziehen oder durch Scrollen.	Vous pouvez toujours déplacer le canevas avec le bouton droit ou du milieu, avec Espace + glisser ou en faisant défiler.
+Punkte mit Rahmen auswählen	Sélectionner avec un cadre
+Auf leere Fläche doppelklicken:	Double-cliquer sur une zone vide :
+Einen Punkt ziehen:	Glisser un sujet :
+Bei „Frei verschieben“ hängt Alt beim Loslassen den Punkt um. Bei „An anderen Punkt hängen“ verschiebt Umschalt + Ziehen ihn frei.	Avec « Déplacer librement », Alt au relâchement change le parent du sujet. Avec « Rattacher à un autre sujet », Maj + glisser le déplace librement.
+An anderen Punkt hängen	Rattacher à un autre sujet
+Zentrales Thema ziehen:	Glisser le sujet central :
+Mit Umschalt gilt das jeweils andere: Thema oder ganze Map. Blatt und Raster bleiben dabei liegen. Bei Zeitachse, Fischgräte, Tabelle und Ringen bewegt sich immer die ganze Map. Hängt Ziehen Punkte um, statt sie frei zu verschieben, bleibt das Thema fest und nur Umschalt + Ziehen verschiebt es.	Avec Maj, c’est l’inverse : sujet ou toute la carte. La feuille et la grille restent en place. En chronologie, arête de poisson, tableau et anneaux, toute la carte se déplace toujours. Si glisser rattache les sujets au lieu de les déplacer librement, le sujet central reste fixe et seul Maj + glisser le déplace.
+Kopieren und Einfügen	Copier et coller
+Beim Kopieren übernehmen:	Lors de la copie, inclure :
+Gilt für ⌘C. Für einen einzelnen Vorgang: „Kopieren als“ im Kontextmenü oder unter Start › Zwischenablage.	S’applique à ⌘C. Pour une seule fois : « Copier comme » dans le menu contextuel ou sous Accueil › Presse-papiers.
+Kopierte Themen einfügen:	Coller les sujets copiés :
+Gilt für ⌘V. Für einen einzelnen Vorgang: „Einfügen als“ im Kontextmenü oder unter Start › Zwischenablage.	S’applique à ⌘V. Pour une seule fois : « Coller comme » dans le menu contextuel ou sous Accueil › Presse-papiers.
+Text aus anderen Programmen einfügen:	Coller du texte d’autres programmes :
+Bild aus der Zwischenablage einfügen:	Coller une image du presse-papiers :
+Bilder und Links	Images et liens
+Längste Seite höchstens:	Plus grand côté au maximum :
+Mindmaps speichern	Enregistrer les cartes mentales
+Nach einem Absturz wiederherstellen	Récupérer après un plantage
+Sicherung anlegen alle:	Créer une sauvegarde toutes les :
+Neue Versionen	Nouvelles versions
+Installierte Version:	Version installée :
+Tasten aufnehmen, Befehl wählen, „Hinzufügen“ klicken.	Enregistrez les touches, choisissez une commande, cliquez sur « Ajouter ».
+KI-Assistenten (MCP)	Assistants IA (MCP)
+Diesen Text in die Einstellungen eines MCP-fähigen Assistenten einfügen, dann kann er Mindmaps lesen und bearbeiten:	Collez ce texte dans les paramètres d’un assistant compatible MCP pour qu’il puisse lire et modifier des cartes mentales :
+Erhalten bleiben Ihre Mindmaps, die zuletzt geöffneten Dateien, Ihr Name für Kommentare und eigene Tastenkürzel.	Vos cartes mentales, les fichiers récents, votre nom pour les commentaires et vos raccourcis personnalisés sont conservés.
+Mindfrei personalisieren	Personnaliser Mindfrei
+Mindfrei öffnet:	Mindfrei ouvre :
+Zuletzt geöffnete Datei	Dernier fichier ouvert
+Neue, leere Mindmap	Nouvelle carte mentale vide
+Bedienung	Utilisation
+Animationen beim Klicken zeigen	Afficher des animations au clic
+Infotext erscheint nach:	Afficher l’info-bulle après :
+Seitenleiste mit Text, Notiz und Aufgabe zeigen	Afficher le panneau latéral avec texte, note et tâche
+Anzahl der Einträge:	Nombre d’entrées :
+Bisherige Einträge:	Entrées actuelles :
+Eigene Farbe	Couleur personnalisée
+Weitere Farben	Autres couleurs
+Punkte anlegen und bearbeiten	Créer et modifier des sujets
+Punkte ordnen und verschieben	Organiser et déplacer des sujets
+Auswählen und navigieren	Sélectionner et naviguer
+Text formatieren	Mettre le texte en forme
+Links, Kommentare, Suchen	Liens, commentaires, recherche
+Datei und Programm	Fichier et programme
+AutoSpeichern einschalten	Activer l’enregistrement auto
+Mindfrei schreibt jede Änderung sofort in die geöffnete Datei.	Mindfrei écrit chaque modification immédiatement dans le fichier ouvert.
+Ordner:	Dossier :
