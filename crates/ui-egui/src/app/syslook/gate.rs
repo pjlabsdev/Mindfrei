@@ -53,6 +53,8 @@ pub fn gate(ok: bool, why: &'static str) -> Gate {
 /// `every_grey_button_says_why`).
 impl From<bool> for Gate {
     fn from(ok: bool) -> Self {
+        #[cfg(test)]
+        assert!(ok, "ohne Grund ausgegraut: hier gehört ein Gate hin");
         gate(ok, "")
     }
 }
