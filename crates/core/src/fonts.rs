@@ -7,7 +7,7 @@ use std::collections::HashMap;
 #[cfg(not(target_arch = "wasm32"))]
 mod system;
 #[cfg(not(target_arch = "wasm32"))]
-pub use system::{centering, system, FontFile, SystemFont};
+pub use system::{even_lines, system, FontFile, SystemFont};
 
 /// (Name, Gruppe, Regular, Bold)
 pub type FontEntry = (&'static str, &'static str, &'static [u8], &'static [u8]);

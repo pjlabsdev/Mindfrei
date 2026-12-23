@@ -365,14 +365,14 @@ pub(super) fn luminance(c: Color32) -> f32 {
 }
 
 /// Kontrastverhältnis zweier Farben nach WCAG (1 bis 21).
-pub(super) fn contrast(a: Color32, b: Color32) -> f32 {
+pub(in crate::app) fn contrast(a: Color32, b: Color32) -> f32 {
     let (la, lb) = (luminance(a), luminance(b));
     (la.max(lb) + 0.05) / (la.min(lb) + 0.05)
 }
 
 /// Farbe so weit aufhellen bzw. abdunkeln, dass sie sich vom Hintergrund abhebt (Kontrast ≥ 4,5),
 /// der Farbton bleibt erkennbar.
-pub(super) fn legible(c: Color32, bg: Color32) -> Color32 {
+pub(in crate::app) fn legible(c: Color32, bg: Color32) -> Color32 {
     let target = if luminance(bg) < 0.18 { Color32::WHITE } else { Color32::BLACK };
     let mut f = 0.0;
     let mut out = c;

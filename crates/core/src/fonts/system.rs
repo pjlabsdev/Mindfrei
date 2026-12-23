@@ -29,13 +29,34 @@ fn usable(db: &Database, id: fontdb::ID) -> bool {
     .unwrap_or(false)
 }
 
-/// Verschiebung (Anteil der Schriftgröße, negativ = nach oben), mit der die Großbuchstaben mittig in
-/// der Zeile stehen. Segoe UI hat oben viel mehr Luft als unten, der Text säße sonst zu tief.
-pub fn centering(data: &[u8]) -> f32 {
-    let Ok(f) = ttf_parser::Face::parse(data, 0) else { return 0.0 };
-    let Some(cap) = f.capital_height().filter(|c| *c > 0) else { return 0.0 };
-    let line = f32::from(f.ascender()) + f32::from(f.descender()) - f32::from(f.line_gap());
-    ((f32::from(cap) - line) / 2.0 / f32::from(f.units_per_em())).clamp(-0.15, 0.15)
+/// Zeilenhöhe der mitgelieferten Oberflächenschrift (Fira Sans), Anteil der Schriftgröße
+const LINE: f32 = 1.2;
+
+/// Gleicht die Zeilen einer Schrift an die von Fira Sans an: gleich hoch, Großbuchstaben senkrecht in der
+/// Mitte. Segoe UI hat höhere Zeilen mit viel Luft oben, Text säße sonst zu tief und Felder wären höher
+/// als die Schaltflächen daneben. Geändert wird nur die Kopie im Speicher; `false`, wenn Angaben fehlen.
+pub fn even_lines(data: &mut [u8]) -> bool {
+    let Some((em, cap)) = ttf_parser::Face::parse(data, 0).ok().and_then(|f| Some((f32::from(f.units_per_em()), f32::from(f.capital_height()?)))) else {
+        return false;
+    };
+    // Tabellenverzeichnis: ab Byte 12 je 16 Byte mit Name, Prüfsumme, Lage und Länge
+    let tables = data.get(4..6).map_or(0, |b| usize::from(u16::from_be_bytes([b[0], b[1]])));
+    let find = |tag: &[u8]| {
+        let entry = data.get(12..)?.as_chunks::<16>().0.iter().take(tables).find(|e| &e[..4] == tag)?;
+        Some(u32::from_be_bytes([entry[8], entry[9], entry[10], entry[11]]) as usize)
+    };
+    let (Some(hhea), os2) = (find(b"hhea"), find(b"OS/2")) else { return false };
+    let Some(lines) = data.get_mut(hhea + 4..hhea + 10) else { return false };
+    // Höhe über und unter der Grundlinie, kein zusätzlicher Zeilenabstand
+    let values = [(LINE * em + cap) / 2.0, (cap - LINE * em) / 2.0, 0.0];
+    for (to, v) in lines.as_chunks_mut::<2>().0.iter_mut().zip(values) {
+        *to = (v.round() as i16).to_be_bytes();
+    }
+    // die eben gesetzten Werte gelten, nicht die zweiten in OS/2 (Schalter USE_TYPO_METRICS)
+    if let Some(flags) = os2.and_then(|o| data.get_mut(o + 63)) {
+        *flags &= 0x7f;
+    }
+    true
 }
 
 fn scan() -> Vec<SystemFont> {
@@ -92,21 +113,20 @@ mod tests {
     }
 
     #[test]
-    fn text_is_moved_to_the_middle_of_the_line() {
+    fn lines_get_even() {
         for (name, _, regular, _) in crate::fonts::FONTS {
-            let f = ttf_parser::Face::parse(regular, 0).unwrap();
-            let em = f32::from(f.units_per_em());
-            let Some(cap) = f.capital_height().filter(|c| *c > 0) else { continue };
-            let shift = super::centering(regular);
-            if shift.abs() >= 0.15 {
-                // verzierte Schreibschriften mit sehr ungleichen Zeilen: nur so weit wie erlaubt
+            let mut data = regular.to_vec();
+            if !super::even_lines(&mut data) {
+                assert!(data == *regular, "{name}");
                 continue;
             }
-            // Luft über den Großbuchstaben und unter der Grundlinie, nach der Verschiebung gleich
-            let above = f32::from(f.ascender()) / em - f32::from(cap) / em + shift;
-            let below = (f32::from(f.line_gap()) - f32::from(f.descender())) / em - shift;
-            assert!((above - below).abs() < 0.002, "{name}: {above} über, {below} unter dem Text");
+            let f = ttf_parser::Face::parse(&data, 0).unwrap();
+            let (em, cap) = (f32::from(f.units_per_em()), f32::from(f.capital_height().unwrap()));
+            let (up, down) = (f32::from(f.ascender()), -f32::from(f.descender()));
+            assert!(((up + down) / em - super::LINE).abs() < 0.003, "{name}: Zeile {}", (up + down) / em);
+            assert!((up - cap - down).abs() <= 2.0, "{name}: {} über, {down} unter dem Text", up - cap);
+            assert_eq!(f.line_gap(), 0, "{name}");
         }
-        assert_eq!(super::centering(b"keine Schrift"), 0.0);
+        assert!(!super::even_lines(&mut b"keine Schrift".to_vec()));
     }
 }
