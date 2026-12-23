@@ -482,4 +482,6 @@ mod shots;
 #[cfg(test)]
 mod surfaces;
 #[cfg(test)]
+mod narrow;
+#[cfg(test)]
 mod monkey;

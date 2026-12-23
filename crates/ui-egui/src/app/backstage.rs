@@ -30,6 +30,9 @@ pub use options::*;
 
 const NAV_W: f32 = 196.0;
 const CONTENT_W: f32 = 780.0;
+/// Zeilen der linken Spalte und die Abstände dazwischen
+const NAV_ROWS: f32 = 13.0;
+const NAV_GAPS: f32 = 27.0;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Page {
@@ -91,6 +94,8 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
         .frame(egui::Frame::NONE.fill(k.window).inner_margin(egui::Margin { left: 0, right: 0, top: 10, bottom: 10 }))
         .show(root, |ui| {
             ui.spacing_mut().item_spacing.y = 0.0;
+            // niedriges Fenster: die Zeilen rücken zusammen, damit alle zu sehen sind
+            ui.spacing_mut().interact_size.y = ((ui.available_height() - NAV_GAPS) / NAV_ROWS).floor().clamp(26.0, 40.0);
             if nav_item(ui, &k, Icon::Back, "Zurück", false).clicked() {
                 out.close = true;
             }
@@ -141,7 +146,7 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
             egui::Frame::NONE.inner_margin(egui::Margin { left: 44, right: 32, top: 26, bottom: 32 }).show(ui, |ui| {
                 // Drucken und Exportieren nutzen die ganze Breite für die Vorschau, Einstellungen teilen sie selbst auf
                 if !matches!(page, Page::Print | Page::Export | Page::Options) {
-                    ui.set_max_width(CONTENT_W);
+                    ui.set_max_width(CONTENT_W.min(ui.available_width()));
                 }
                 let heading = if page == Page::Home { greeting() } else { crate::i18n::tr(page.label()).to_string() };
                 ui.label(RichText::new(heading).size(28.0).color(k.text));

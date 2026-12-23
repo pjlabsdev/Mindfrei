@@ -7,6 +7,9 @@ pub(super) fn print_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out
     use crate::page::{Orientation, PageSetup, PAPERS};
     let mut ps = app.s.map.style.page.as_deref().map(PageSetup::decode).unwrap_or_default();
     let before = ps.clone();
+    // im schmalen Fenster steht die Vorschau unter den Einstellungen
+    #[cfg(not(target_arch = "wasm32"))]
+    let below = ui.available_width() < 700.0;
     ui.horizontal_top(|ui| {
         ui.vertical(|ui| {
             ui.set_width(400.0);
@@ -143,12 +146,17 @@ pub(super) fn print_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out
                 ui.end_row();
             });
         });
-        ui.add_space(30.0);
         #[cfg(not(target_arch = "wasm32"))]
-        {
+        if !below {
+            ui.add_space(30.0);
             preview_column(app, ui, k, true);
         }
     });
+    #[cfg(not(target_arch = "wasm32"))]
+    if below {
+        ui.add_space(24.0);
+        preview_column(app, ui, k, true);
+    }
     let moved = ps.paper != before.paper || ps.orientation != before.orientation;
     if ps.fixed != before.fixed || (moved && ps.on_change == crate::page::OnChange::Center) {
         ps.pin = None;
@@ -220,16 +228,33 @@ pub(crate) const FILE_TYPES: [(&str, &[FileType]); 3] = [
 /// Datei › Exportieren nach dem Aufbau von Word: links „PDF erstellen“, „Bild erstellen“,
 /// „Dateityp ändern“, rechts Erklärung, Auswahl und eine große Schaltfläche.
 pub(super) fn export_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    const CATS: [(ExportCat, Icon, &str); 3] = [
+        (ExportCat::Pdf, Icon::Print, "PDF-Dokument erstellen"),
+        (ExportCat::Image, Icon::Image, "Bild erstellen"),
+        (ExportCat::FileType, Icon::Export, "Dateityp ändern"),
+    ];
+    // im sehr schmalen Fenster steht die Wahl der Aufgabe über der Seite
+    if ui.available_width() < 700.0 {
+        ui.horizontal_wrapped(|ui| {
+            grey_choice(ui, k);
+            ui.spacing_mut().item_spacing = vec2(6.0, 6.0);
+            for (cat, _, label) in CATS {
+                if ui.selectable_value(&mut app.export_cat, cat, crate::i18n::tr(label)).clicked() {
+                    app.export_folded = false;
+                }
+            }
+        });
+        ui.add_space(16.0);
+        ui.set_max_width(ui.available_width().min(500.0));
+        export_choice(app, ui, k);
+        return;
+    }
     // im Standardfenster rücken die Spalten zusammen, damit die Vorschau Platz hat
     let narrow = ui.available_width() < 1150.0;
     ui.horizontal_top(|ui| {
         ui.vertical(|ui| {
             ui.set_width(if narrow { 215.0 } else { 250.0 });
-            for (cat, icon, label) in [
-                (ExportCat::Pdf, Icon::Print, "PDF-Dokument erstellen"),
-                (ExportCat::Image, Icon::Image, "Bild erstellen"),
-                (ExportCat::FileType, Icon::Export, "Dateityp ändern"),
-            ] {
+            for (cat, icon, label) in CATS {
                 if cat_item(ui, k, icon, label, app.export_cat == cat).clicked() {
                     app.export_cat = cat;
                     app.export_folded = false;
@@ -240,50 +265,7 @@ pub(super) fn export_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         let (line, _) = ui.allocate_exact_size(vec2(25.0, page_height(ui)), Sense::hover());
         let choice = ui.vertical(|ui| {
             ui.set_width(if narrow && app.export_cat == ExportCat::Pdf { 440.0 } else { 500.0 });
-            match app.export_cat {
-                ExportCat::Pdf => {
-                    ui.label(RichText::new(crate::i18n::tr("PDF-Dokument erstellen")).size(17.0).color(k.text));
-                    ui.add_space(10.0);
-                    for b in [
-                        "Layout, Farben, Schriften und Bilder bleiben erhalten",
-                        "Papierformat, Maßstab und Schriftkopf wie unter „Drucken“ eingestellt",
-                        "Der Inhalt lässt sich nicht einfach ändern",
-                        "Kostenlose PDF-Viewer gibt es für jedes System",
-                    ] {
-                        ui.label(RichText::new(format!("•  {}", crate::i18n::tr(b))).color(k.text));
-                        ui.add_space(2.0);
-                    }
-                    ui.add_space(12.0);
-                    content_choice(app, ui, k, "Was exportieren", true);
-                    ui.add_space(14.0);
-                    if big_button(ui, k, Icon::Print, "PDF-Dokument\nerstellen").clicked() {
-                        do_export(app, "pdf");
-                    }
-                }
-                ExportCat::Image => {
-                    type_choice(ui, k, &[("Bildformate", &IMAGE_TYPES)], &mut app.export_image, &mut app.export_folded);
-                    content_choice(app, ui, k, "Was exportieren", true);
-                    ui.add_space(14.0);
-                    if big_button(ui, k, Icon::Image, "Bild\nerstellen").clicked() {
-                        let kind = app.export_image;
-                        do_export(app, kind);
-                    }
-                }
-                ExportCat::FileType => {
-                    type_choice(ui, k, &FILE_TYPES, &mut app.export_doc, &mut app.export_folded);
-                    content_choice(app, ui, k, "Was exportieren", app.export_doc == "ps");
-                    ui.add_space(14.0);
-                    if big_button(ui, k, Icon::Save, "Speichern\nunter").clicked() {
-                        let kind = app.export_doc;
-                        do_export(app, kind);
-                    }
-                    ui.add_space(18.0);
-                    section(ui, k, "Weitere Exporte");
-                    if tile_row(ui, k, Icon::Print, "Stapelexport …", "Mehrere Mindmap-Dateien auf einmal exportieren, Format und Inhalt wählbar").clicked() {
-                        app.run("file.exportBatch");
-                    }
-                }
-            }
+            export_choice(app, ui, k);
         });
         ui.painter().vline(line.center().x, line.top()..=line.bottom().max(choice.response.rect.bottom()), Stroke::new(1.0, k.separator));
         // Vorschau rechts daneben, wenn das Fenster breit genug ist
@@ -294,6 +276,54 @@ pub(super) fn export_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             preview_column(app, ui, k, paged);
         }
     });
+}
+
+/// Erklärung, Auswahl und Schaltfläche der gewählten Aufgabe.
+fn export_choice(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    match app.export_cat {
+        ExportCat::Pdf => {
+            ui.label(RichText::new(crate::i18n::tr("PDF-Dokument erstellen")).size(17.0).color(k.text));
+            ui.add_space(10.0);
+            for b in [
+                "Layout, Farben, Schriften und Bilder bleiben erhalten",
+                "Papierformat, Maßstab und Schriftkopf wie unter „Drucken“ eingestellt",
+                "Der Inhalt lässt sich nicht einfach ändern",
+                "Kostenlose PDF-Viewer gibt es für jedes System",
+            ] {
+                ui.label(RichText::new(format!("•  {}", crate::i18n::tr(b))).color(k.text));
+                ui.add_space(2.0);
+            }
+            ui.add_space(12.0);
+            content_choice(app, ui, k, "Was exportieren", true);
+            ui.add_space(14.0);
+            if big_button(ui, k, Icon::Print, "PDF-Dokument\nerstellen").clicked() {
+                do_export(app, "pdf");
+            }
+        }
+        ExportCat::Image => {
+            type_choice(ui, k, &[("Bildformate", &IMAGE_TYPES)], &mut app.export_image, &mut app.export_folded);
+            content_choice(app, ui, k, "Was exportieren", true);
+            ui.add_space(14.0);
+            if big_button(ui, k, Icon::Image, "Bild\nerstellen").clicked() {
+                let kind = app.export_image;
+                do_export(app, kind);
+            }
+        }
+        ExportCat::FileType => {
+            type_choice(ui, k, &FILE_TYPES, &mut app.export_doc, &mut app.export_folded);
+            content_choice(app, ui, k, "Was exportieren", app.export_doc == "ps");
+            ui.add_space(14.0);
+            if big_button(ui, k, Icon::Save, "Speichern\nunter").clicked() {
+                let kind = app.export_doc;
+                do_export(app, kind);
+            }
+            ui.add_space(18.0);
+            section(ui, k, "Weitere Exporte");
+            if tile_row(ui, k, Icon::Print, "Stapelexport …", "Mehrere Mindmap-Dateien auf einmal exportieren, Format und Inhalt wählbar").clicked() {
+                app.run("file.exportBatch");
+            }
+        }
+    }
 }
 
 /// Höhe, die unter der Überschrift der Seite ohne Rollen zu sehen ist.

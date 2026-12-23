@@ -10,6 +10,8 @@ use egui::{Align, Layout, RichText, Ui};
 mod title_bar;
 mod window;
 mod palette;
+#[cfg(target_os = "macos")]
+pub mod lights;
 pub use title_bar::*;
 pub use window::*;
 pub use palette::*;

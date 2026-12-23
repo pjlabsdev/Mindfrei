@@ -39,7 +39,8 @@ fn idle(look: Look, k: &Tok, hot: bool) -> (Color32, Stroke) {
 }
 
 fn galley(ui: &Ui, text: WidgetText, wrap: f32) -> std::sync::Arc<egui::Galley> {
-    text.into_galley(ui, Some(egui::TextWrapMode::Extend), wrap, egui::TextStyle::Button)
+    // untereinander bricht langer Text um, in Zeilen und Tabellen bleibt er wie bei egui in einem Stück
+    text.into_galley(ui, None, wrap, egui::TextStyle::Button)
 }
 
 /// Platz für Kästchen + Text; gibt Rechteck des Kästchens zurück.

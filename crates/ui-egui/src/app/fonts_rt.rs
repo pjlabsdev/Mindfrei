@@ -60,7 +60,7 @@ fn read(name: &str) -> Option<Faces> {
     let load = |file: &crate::fonts::FontFile| {
         let mut d = egui::FontData::from_owned(std::fs::read(&file.path).ok()?);
         d.index = file.index;
-        Some(Arc::new(d))
+        Some(super::render::map_font(d))
     };
     let regular = load(&f.regular)?;
     let bold = f.bold.as_ref().and_then(load).unwrap_or_else(|| regular.clone());
