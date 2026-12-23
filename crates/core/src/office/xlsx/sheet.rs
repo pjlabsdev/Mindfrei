@@ -121,10 +121,16 @@ pub(super) struct Sheet {
     pub(super) formats: String,
     pub(super) rules: usize,
     pub(super) links: Vec<(String, String)>,
+    /// Sprünge zu einer anderen Zelle dieses Blatts
+    pub(super) jumps: Vec<(String, String)>,
+    /// Hinweise, die Excel beim Anklicken einer Zelle zeigt: Zellen je Titel und Text
+    pub(super) hints: Vec<((&'static str, &'static str), Vec<String>)>,
     /// letzte Zeile und Spalte der Liste mit Filterknöpfen (sie beginnt in A1)
     pub filter: Option<(usize, usize)>,
     /// so viele Spalten und Zeilen bleiben beim Rollen stehen
     pub freeze: (usize, usize),
+    /// erste Spalte rechts der stehenden, die beim Öffnen zu sehen ist
+    pub scroll: Option<usize>,
     /// Kopfzeilen (erste, letzte), die auf jeder Druckseite stehen
     pub titles: Option<(usize, usize)>,
     pub grid: bool,
@@ -202,6 +208,22 @@ impl Sheet {
         }
     }
 
+    /// Klick auf die Zelle springt nach `to`.
+    pub fn jump(&mut self, r: usize, c: usize, to: String) {
+        if self.links.len() + self.jumps.len() < MAX_LINKS {
+            self.jumps.push((Self::at(r, c), to));
+        }
+    }
+
+    /// Hinweis zu einer Zelle; Titel höchstens 32, Text höchstens 255 Zeichen.
+    pub fn hint(&mut self, r: usize, c: usize, title: &'static str, text: &'static str) {
+        let at = Self::at(r, c);
+        match self.hints.iter_mut().find(|(k, _)| *k == (title, text)) {
+            Some((_, v)) => v.push(at),
+            None => self.hints.push(((title, text), vec![at])),
+        }
+    }
+
     pub fn width(&mut self, from: usize, to: usize, width: f32) {
         self.cols.push(Cols { from, to, width, hidden: false });
     }
@@ -246,7 +268,7 @@ impl Sheet {
     }
 
     /// Das Blatt als XML; die Reihenfolge der Abschnitte schreibt das Format vor.
-    pub(super) fn xml(&self, first: bool) -> String {
+    pub(super) fn xml(&self, first: bool, name: &str) -> String {
         let last_row = self.lines.keys().last().copied().unwrap_or(1);
         let last_col = self.lines.values().filter_map(|l| l.cells.keys().last()).max().copied().unwrap_or(0);
         let mut s = String::from("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"><sheetPr>");
@@ -263,8 +285,9 @@ impl Sheet {
                 _ => "bottomLeft",
             };
             let split = |k: &str, n: usize| if n > 0 { format!(" {k}=\"{n}\"") } else { String::new() };
-            s.push_str(&format!("<pane{}{} topLeftCell=\"{}\" activePane=\"{pane}\" state=\"frozen\"/>", split("xSplit", fc), split("ySplit", fr), Self::at(fr + 1, fc)));
-            s.push_str(&format!("<selection pane=\"{pane}\" activeCell=\"{0}\" sqref=\"{0}\"/>", Self::at(fr + 1, fc)));
+            let corner = Self::at(fr + 1, self.scroll.filter(|&c| c > fc).unwrap_or(fc));
+            s.push_str(&format!("<pane{}{} topLeftCell=\"{}\" activePane=\"{pane}\" state=\"frozen\"/>", split("xSplit", fc), split("ySplit", fr), corner));
+            s.push_str(&format!("<selection pane=\"{pane}\" activeCell=\"{0}\" sqref=\"{0}\"/>", corner));
         }
         let deepest = self.lines.values().map(|l| l.outline).max().unwrap_or(0);
         let deep = if deepest > 0 { format!(" outlineLevelRow=\"{deepest}\"") } else { String::new() };
@@ -303,8 +326,18 @@ impl Sheet {
             s.push_str("</mergeCells>");
         }
         s.push_str(&self.formats);
-        if !self.links.is_empty() {
+        if !self.hints.is_empty() {
+            s.push_str(&format!("<dataValidations count=\"{}\">", self.hints.len()));
+            for ((title, text), at) in &self.hints {
+                s.push_str(&format!("<dataValidation allowBlank=\"1\" showInputMessage=\"1\" promptTitle=\"{}\" prompt=\"{}\" sqref=\"{}\"/>", xa(title), xa(text), at.join(" ")));
+            }
+            s.push_str("</dataValidations>");
+        }
+        if !self.links.is_empty() || !self.jumps.is_empty() {
             s.push_str("<hyperlinks>");
+            for (at, to) in &self.jumps {
+                s.push_str(&format!("<hyperlink ref=\"{at}\" location=\"{}\"/>", xa(&format!("{name}!{to}"))));
+            }
             for (i, (at, _)) in self.links.iter().enumerate() {
                 s.push_str(&format!("<hyperlink ref=\"{at}\" r:id=\"rId{}\"/>", i + 1));
             }
@@ -312,8 +345,8 @@ impl Sheet {
         }
         // A4 quer, auf Blattbreite verkleinert
         s.push_str("<pageMargins left=\"0.4\" right=\"0.4\" top=\"0.5\" bottom=\"0.5\" header=\"0.3\" footer=\"0.3\"/><pageSetup paperSize=\"9\" orientation=\"landscape\" fitToWidth=\"1\" fitToHeight=\"0\"/><headerFooter><oddFooter>&amp;L&amp;A&amp;R&amp;P / &amp;N</oddFooter></headerFooter>");
-        // Nummern wie „1.2“ sind Text und sollen kein grünes Warndreieck bekommen
-        s.push_str(&format!("<ignoredErrors><ignoredError sqref=\"A1:{}\" twoDigitTextYear=\"1\" numberStoredAsText=\"1\"/></ignoredErrors></worksheet>", Self::at(last_row, last_col)));
+        // kein grünes Warndreieck an Nummern wie „1.2“ (Text) und an Sammelzeilen (andere Formel als daneben)
+        s.push_str(&format!("<ignoredErrors><ignoredError sqref=\"A1:{}\" twoDigitTextYear=\"1\" numberStoredAsText=\"1\" formula=\"1\" formulaRange=\"1\"/></ignoredErrors></worksheet>", Self::at(last_row, last_col)));
         s
     }
 

@@ -80,7 +80,7 @@ fn below(map: &Map, id: NodeId) -> String {
 }
 
 /// Die Karten als Liste, nach Spalte, Termin oder Person zu filtern und zu sortieren.
-pub(super) fn cards(book: &mut Book, map: &Map) -> R<Sheet> {
+pub(super) fn cards(book: &mut Book, map: &Map, plan: Option<&Plan>) -> R<Sheet> {
     let mut s = Sheet { grid: true, freeze: (0, 1), titles: Some((1, 1)), ..Default::default() };
     let head = [("Spalte", 20.0), ("Karte", 40.0), (TASK_START, 12.0), (TASK_END, 12.0), (TASK_OWNER, 20.0), (TASK_PROGRESS, 12.0), ("Priorität", 10.0), ("Tags", 20.0), ("Unterpunkte", 40.0), ("Notiz", 44.0), ("Link", 30.0), ("Weiteres", 36.0)];
     for (c, (h, w)) in head.into_iter().enumerate() {
@@ -89,6 +89,9 @@ pub(super) fn cards(book: &mut Book, map: &Map) -> R<Sheet> {
     }
     let top = Style { wrap: true, ..Default::default() };
     let date = Style { num: DATE, align: "left", ..top };
+    let cards = map.nodes[map.root].children.iter().flat_map(|&c| map.nodes[c].children.iter().copied());
+    let relations = Relations::new(map, cards.enumerate().map(|(i, id)| (id, i + 2)).collect());
+    relations.head(&mut s, book, head.len());
     let mut r = 1;
     for &col in &map.nodes[map.root].children {
         for &id in &map.nodes[col].children {
@@ -96,10 +99,9 @@ pub(super) fn cards(book: &mut Book, map: &Map) -> R<Sheet> {
             let n = &map.nodes[id];
             s.text(book, r, 0, &one_line(&map.nodes[col].text), &top);
             s.text(book, r, 1, n.text.trim(), &Style { bold: true, ..top });
-            put_date(&mut s, book, r, 2, n.attr(TASK_START), &date);
-            put_date(&mut s, book, r, 3, n.attr(TASK_END), &date);
+            let percent = Style { num: PERCENT, align: "left", ..top };
+            put_task(&mut s, book, (r, [2, 3, 5]), n, plan.and_then(|p| p.row(map, id)), (&date, &percent));
             s.text(book, r, 4, n.attr(TASK_OWNER).unwrap_or(""), &top);
-            put_progress(&mut s, book, r, 5, n, &Style { num: PERCENT, align: "left", ..top });
             if let Some(p) = priority(n) {
                 s.number(book, r, 6, p, &Style { align: "left", ..top });
             }
@@ -108,8 +110,9 @@ pub(super) fn cards(book: &mut Book, map: &Map) -> R<Sheet> {
             s.text(book, r, 9, &n.note, &top);
             list::put_link(&mut s, book, r, 10, n, &top);
             s.text(book, r, 11, &rest(n), &top);
+            relations.put(&mut s, book, (r, head.len()), id, &top);
         }
     }
-    s.filter = Some((r, head.len() - 1));
+    s.filter = Some((r, head.len() + relations.columns() - 1));
     Ok(s)
 }

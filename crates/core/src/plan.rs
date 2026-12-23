@@ -80,7 +80,7 @@ pub fn delay(n: &Node) -> Option<i64> {
 }
 
 /// Tag des `n`-ten Arbeitstags ab `day` (einschließlich) in Richtung `step`.
-fn nth_workday(mut day: i64, n: i64, step: i64) -> i64 {
+pub(crate) fn nth_workday(mut day: i64, n: i64, step: i64) -> i64 {
     let mut left = n;
     loop {
         if is_workday(day) {
@@ -154,7 +154,7 @@ fn grouped(links: &[Link], key: impl Fn(&Link) -> NodeId) -> HashMap<NodeId, Vec
 
 /// Punkte in einer Reihenfolge, in der jeder Vorgänger vor seinen Nachfolgern kommt. Punkte in
 /// einem Kreis (nur in fremden Dateien möglich) fehlen.
-fn ordered(links: &[Link]) -> Vec<NodeId> {
+pub(crate) fn ordered(links: &[Link]) -> Vec<NodeId> {
     let mut open: HashMap<NodeId, usize> = HashMap::new();
     for l in links {
         open.entry(l.from).or_default();
