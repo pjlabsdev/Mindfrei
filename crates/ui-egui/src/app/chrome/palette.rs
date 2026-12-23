@@ -374,6 +374,9 @@ pub fn palette(app: &mut Mindfrei, ctx: &egui::Context) {
                 } else {
                     r.request_focus();
                 }
+                // Pfeiltasten wandern durch die Liste, eine neue Eingabe beginnt wieder oben
+                let sel_id = egui::Id::unique("pj_palette_sel");
+                let mut sel = if r.changed() { 0 } else { ui.data(|d| d.get_temp::<usize>(sel_id)).unwrap_or(0) };
                 let q = query.to_lowercase();
                 // gesucht wird in der eingestellten Sprache und auf Deutsch
                 let hits: Vec<&(&str, &str)> = COMMANDS
@@ -388,23 +391,31 @@ pub fn palette(app: &mut Mindfrei, ctx: &egui::Context) {
                 if hits.is_empty() {
                     ui.label(RichText::new(crate::i18n::tr("Kein passender Befehl")).color(k.dim));
                 }
+                sel = (sel + ui.input(|i| i.num_presses(Key::ArrowDown))).min(hits.len().saturating_sub(1));
+                sel = sel.saturating_sub(ui.input(|i| i.num_presses(Key::ArrowUp)));
+                ui.data_mut(|d| d.insert_temp(sel_id, sel));
                 for (i, (label, id)) in hits.iter().enumerate() {
                     let (rr, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 28.0), Sense::click());
-                    if resp.hovered() || i == 0 {
-                        ui.painter().rect_filled(rr, 4.0, if i == 0 { k.accent_soft } else { k.hover });
+                    if resp.hovered() || i == sel {
+                        ui.painter().rect_filled(rr, 4.0, if i == sel { k.accent_soft } else { k.hover });
                     }
-                    ui.painter().text(pos2(rr.left() + 10.0, rr.center().y), Align2::LEFT_CENTER, crate::i18n::tr(label), FontId::proportional(13.5), k.text);
+                    let icon = Rect::from_center_size(pos2(rr.left() + 18.0, rr.center().y), vec2(16.0, 16.0));
+                    icons::paint(ui.painter(), icon, crate::app::quick::icon_of(id), k.text, k.accent);
+                    ui.painter().text(pos2(rr.left() + 36.0, rr.center().y), Align2::LEFT_CENTER, crate::i18n::tr(label), FontId::proportional(13.5), k.text);
                     if resp.clicked() {
                         run = Some(id);
                     }
                 }
                 if ui.input(|i| i.key_pressed(Key::Enter)) {
-                    run = hits.first().map(|(_, id)| *id);
+                    run = hits.get(sel).map(|(_, id)| *id);
                 }
             });
         });
     if ctx.input(|i| i.pointer.any_click()) && !ctx.is_pointer_over_egui() {
         close = true;
+    }
+    if run.is_some() || close {
+        ctx.data_mut(|d| d.remove::<usize>(egui::Id::unique("pj_palette_sel")));
     }
     if let Some(id) = run {
         app.run(id);

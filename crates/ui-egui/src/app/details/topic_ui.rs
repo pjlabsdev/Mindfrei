@@ -86,7 +86,7 @@ impl TopicFormat {
             self.style_choice(ui);
             ui.end_row();
             ui.label(tr("Schriftgrad:"));
-            ui.horizontal(|ui| {
+            syslook::field_row(ui, |ui| {
                 // Zahlenfeld statt des Größenfelds im Menüband: übernimmt auch beim Klick auf OK
                 let range = crate::model::FONT_PT_MIN..=crate::model::FONT_PT_MAX;
                 syslook::spin(ui, &mut self.size, range, 1.0, 78.0, |d| d.max_decimals(1));
@@ -103,22 +103,20 @@ impl TopicFormat {
             ui.end_row();
         });
         heading(ui, "Effekte");
-        ui.horizontal(|ui| {
+        // zwei Spalten wie in Word
+        egui::Grid::new("dlg_font_effects").num_columns(2).min_col_width(170.0).show(ui, |ui| {
             ui.sys_checkbox(&mut self.underline, tr("Unterstrichen"));
             ui.sys_checkbox(&mut self.strike, tr("Durchgestrichen"));
-        });
-        // höchstens eins von beiden, wie in Word; in Tabellenzellen gibt es sie nicht
-        ui.add_enabled_ui(self.can_script, |ui| {
-            ui.horizontal(|ui| {
-                for (mode, label) in [("super", "Hochgestellt"), ("sub", "Tiefgestellt")] {
-                    let mut on = self.script == mode;
-                    if ui.sys_checkbox(&mut on, tr(label)).changed() {
-                        self.script = if on { mode } else { "normal" };
-                    }
+            ui.end_row();
+            // höchstens eins von beiden, wie in Word; in Tabellenzellen gibt es sie nicht
+            for (mode, label) in [("super", "Hochgestellt"), ("sub", "Tiefgestellt")] {
+                let mut on = self.script == mode;
+                let r = ui.add_enabled_ui(self.can_script, |ui| ui.sys_checkbox(&mut on, tr(label))).inner;
+                if r.changed() {
+                    self.script = if on { mode } else { "normal" };
                 }
-            })
-            .response
-            .tip(tr("Ziffern und + − = ( ) hoch- oder tiefstellen"));
+                r.tip(tr("Ziffern und + − = ( ) hoch- oder tiefstellen"));
+            }
         });
         heading(ui, "Vorschau");
         self.preview(ui);
@@ -132,7 +130,7 @@ impl TopicFormat {
         let mut cur = (self.bold || self.always_bold, self.italic);
         let shown = items.iter().find(|s| s.1 == cur).map_or("–", |s| crate::i18n::trc("Schriftschnitt", s.0));
         let before = cur;
-        let r = syslook::combo("dlg_font_style").width(150.0).selected_text(shown).show_ui(ui, |ui| {
+        let r = syslook::combo("dlg_font_style").width(158.0).selected_text(shown).show_ui(ui, |ui| {
             for (l, v) in items {
                 ui.selectable_value(&mut cur, v, crate::i18n::trc("Schriftschnitt", l));
             }
@@ -172,7 +170,7 @@ impl TopicFormat {
             choice(ui, "dlg_align", &mut self.align, &[("Automatisch", None), ("Linksbündig", some("left")), ("Zentriert", some("center")), ("Rechtsbündig", some("right"))]);
             ui.end_row();
             ui.label(tr("Zeilenabstand:"));
-            ui.horizontal(|ui| {
+            syslook::field_row(ui, |ui| {
                 syslook::spin(ui, &mut self.spacing, 0.8..=3.0, 0.05, 70.0, |d| d.max_decimals(2));
                 for v in mindfrei_core::look::LINE_SPACINGS {
                     if ui.selectable_label((self.spacing - v).abs() < 0.01, crate::i18n::number(f64::from(v), 2)).clicked() {

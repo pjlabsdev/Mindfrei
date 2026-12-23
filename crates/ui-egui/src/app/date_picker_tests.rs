@@ -33,7 +33,7 @@ impl Panel {
         // im Seitenbereich, nicht der Reiter „Start“ im Menüband
         let row = texts.iter().filter(|(s, r)| s == label && r.left() > 1200.0).map(|(_, r)| r.center().y).next_back().expect("Feld fehlt");
         // Text im Feld der gleichen Zeile; die Breite der Beschriftung hängt von der Schrift ab
-        let dated = |s: &str| s == "JJJJ-MM-TT" || crate::model::normalize_date(s).is_some();
+        let dated = |s: &str| s == "TT.MM.JJJJ" || crate::model::normalize_date(s).is_some();
         let text = texts.iter().find(|(s, r)| dated(s) && r.left() > 1200.0 && (r.center().y - row).abs() < 10.0).expect("Datum fehlt").1;
         // rechts am Knopf: dort darf der Rollbalken nicht darüberliegen
         self.click(pos2(text.left() - 10.0 + 150.0 - 6.0, row))
@@ -102,5 +102,5 @@ fn pick_the_day_of_a_reminder() {
     let t = p.frame(vec![]);
     find(&t, "Juni 2099");
     p.click(find(&t, "15"));
-    assert_eq!(p.a.content.edit.as_deref(), Some("2099-06-15 14:30"));
+    assert_eq!(p.a.content.edit.as_deref(), Some("15.06.2099 14:30"));
 }

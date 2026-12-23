@@ -55,7 +55,7 @@ impl Mindfrei {
                 return true;
             }
             "dialog.zoom" => {
-                self.details = Some(Details::Zoom(ZoomTo::Percent, (self.zoom * 100.0).round()));
+                self.details = Some(Details::Zoom(ZoomTo::Percent, (self.view_zoom().unwrap_or(1.0) * 100.0).round()));
                 return true;
             }
             _ => return false,
@@ -126,12 +126,13 @@ impl Mindfrei {
                 r
             }
             Details::Zoom(to, pct) => {
-                let r = buttons(Dialog::new(tr("Zoom")).width(300.0)).show(ctx, |ui| zoom_ui(ui, to, pct));
+                let (map, range) = (self.view == View::Map, self.zoom_range());
+                let r = buttons(Dialog::new(tr("Zoom")).width(300.0)).show(ctx, |ui| zoom_ui(ui, to, pct, map, range));
                 if r.is("OK") {
                     match to {
                         ZoomTo::Percent => {
-                            self.zoom = (*pct / 100.0).clamp(0.15, 4.0);
-                            self.center_on = Some(self.s.sel);
+                            self.set_view_zoom(*pct / 100.0);
+                            self.center_on = map.then_some(self.s.sel);
                         }
                         ZoomTo::Map => self.run("view.fit"),
                         ZoomTo::Selection => self.run("view.selection"),
@@ -248,7 +249,8 @@ impl Mindfrei {
     }
 }
 
-fn zoom_ui(ui: &mut Ui, to: &mut ZoomTo, pct: &mut f32) {
+/// `map`: gezoomt wird die Map, sonst die Zeitskala der Gantt-Ansicht (dort gibt es keine Auswahl).
+fn zoom_ui(ui: &mut Ui, to: &mut ZoomTo, pct: &mut f32, map: bool, range: std::ops::RangeInclusive<f32>) {
     heading(ui, "Zoommodus");
     ui.columns(2, |c| {
         for p in [200.0f32, 100.0, 75.0, 50.0] {
@@ -256,14 +258,17 @@ fn zoom_ui(ui: &mut Ui, to: &mut ZoomTo, pct: &mut f32) {
                 (*to, *pct) = (ZoomTo::Percent, p);
             }
         }
-        for (z, l) in [(ZoomTo::Map, "Ganze Map"), (ZoomTo::Selection, "Auswahl")] {
+        for (z, l) in [(ZoomTo::Map, if map { "Ganze Map" } else { "Ganzer Plan" }), (ZoomTo::Selection, "Auswahl")] {
+            if z == ZoomTo::Selection && !map {
+                continue;
+            }
             if c[1].sys_radio(*to == z, tr(l)).clicked() {
                 *to = z;
             }
         }
-        c[1].horizontal(|ui| {
+        syslook::field_row(&mut c[1], |ui| {
             ui.label(tr("Prozent:"));
-            if syslook::spin(ui, pct, 15.0..=400.0, 10.0, 74.0, |d| d.fixed_decimals(0).suffix(" %")).changed() {
+            if syslook::spin(ui, pct, range.start() * 100.0..=range.end() * 100.0, 10.0, 74.0, |d| d.fixed_decimals(0).suffix(" %")).changed() {
                 *to = ZoomTo::Percent;
             }
         });

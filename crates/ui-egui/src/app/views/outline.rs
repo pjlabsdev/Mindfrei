@@ -104,7 +104,7 @@ impl Mindfrei {
                     }
                     for ic in draw::icons_of(&self.s.map, id) {
                         draw::paint_icon(&mut draw::EguiPen { painter: p }, &ic, pos2(x + 8.0, cy), 14.0);
-                        x += 18.0;
+                        x += 21.0;
                     }
                     if editing {
                         let r = Rect::from_min_max(pos2(x - 4.0, row.top() + 1.0), pos2(row.right() - 40.0, row.top() + fs * 1.5));

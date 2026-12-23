@@ -94,7 +94,7 @@ impl Mindfrei {
                 parts.push(o.clone());
             }
             if let Some(e) = &end {
-                parts.push(crate::i18n::trf("bis {}", &[e]));
+                parts.push(crate::i18n::trf("bis {}", &[&draw::short_date(e)]));
             }
             if !n.children.is_empty() {
                 parts.push(crate::i18n::trf("{} Unterpunkte", &[&n.children.len()]));
@@ -135,19 +135,20 @@ impl Mindfrei {
                 *select = Some(id);
             }
             resp.context_menu(|ui| {
+                use crate::app::syslook::icon_item;
                 crate::app::syslook::menu_style(ui);
-                if ui.button(crate::i18n::tr("Bearbeiten")).clicked() {
+                if icon_item(ui, icons::Icon::Edit, "Bearbeiten", true).clicked() {
                     self.board.edit = Some((id, n.text.clone(), true));
                     ui.close();
                 }
-                if ui.button(crate::i18n::tr("Auf der Map zeigen")).clicked() {
+                if icon_item(ui, icons::Icon::LayoutMind, "Auf der Map zeigen", true).clicked() {
                     *select = Some(id);
                     self.view = View::Map;
                     self.center_on = Some(id);
                     ui.close();
                 }
                 ui.separator();
-                if ui.button(crate::i18n::tr("Löschen")).clicked() {
+                if icon_item(ui, icons::Icon::Delete, "Löschen", true).clicked() {
                     act.push(("node.delete", json!({"id": id})));
                     ui.close();
                 }

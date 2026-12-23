@@ -8,6 +8,10 @@ use serde_json::{json, Value as Json};
 
 mod versions;
 mod tree_formats;
+#[cfg(not(target_arch = "wasm32"))]
+mod docx_in;
+#[cfg(not(target_arch = "wasm32"))]
+pub use docx_in::from_docx;
 pub use versions::*;
 pub use tree_formats::*;
 

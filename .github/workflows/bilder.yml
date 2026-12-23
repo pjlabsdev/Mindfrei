@@ -1,0 +1,57 @@
+# Bildschirmfotos der App auf einem echten Mac und unter Windows, um die Oberfläche dort anzusehen.
+# Läuft von Hand (Actions › Bilder › Run workflow) und wenn sich dieser Ablauf selbst ändert.
+name: Bilder
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: [".github/workflows/bilder.yml", "packaging/bilder.py"]
+
+permissions:
+  contents: read
+
+# ein neuer Stand löst den alten Lauf ab, die Mac-Rechner sind knapp
+concurrency:
+  group: bilder-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bilder:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15-intel, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Bauen
+        shell: bash
+        env:
+          CARGO_PROFILE_RELEASE_LTO: "off"
+          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+        run: cargo build --release -p mindfrei
+      # Der Windows-Rechner hat keine Grafikkarte: OpenGL rechnet dort der Prozessor (Mesa aus MSYS2)
+      - name: OpenGL ohne Grafikkarte
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          C:\msys64\usr\bin\bash.exe -lc "pacman -Sy --noconfirm --needed mingw-w64-ucrt-x86_64-mesa"
+          Copy-Item C:\msys64\ucrt64\bin\*.dll target\release\ -ErrorAction SilentlyContinue
+          Set-DisplayResolution -Width 1920 -Height 1080 -Force
+      - name: Bilder
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            python3 -m venv /tmp/py && /tmp/py/bin/pip -q install pyobjc-framework-Quartz
+            /tmp/py/bin/python packaging/bilder.py target/release/mindfrei bilder
+          else
+            GALLIUM_DRIVER=llvmpipe python packaging/bilder.py target/release/mindfrei.exe bilder
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bilder-${{ runner.os }}
+          path: bilder

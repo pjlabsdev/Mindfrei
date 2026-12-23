@@ -144,6 +144,8 @@ impl Mindfrei {
     /// Kann der Befehl gerade etwas tun?
     pub(super) fn command_enabled(&self, id: &str) -> bool {
         match id {
+            "view.selection" => self.view == View::Map,
+            id if super::zoom::ZOOM.contains(&id) => self.view_zoom().is_some(),
             "edit.undo" => !self.s.undo.is_empty(),
             "edit.redo" => !self.s.redo.is_empty(),
             "edit.cut" | "edit.duplicate" | "node.delete" | "node.before" | "node.parent" => self.s.sel != self.s.map.root,

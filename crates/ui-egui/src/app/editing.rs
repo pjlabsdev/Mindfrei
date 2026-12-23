@@ -171,6 +171,8 @@ impl Mindfrei {
                     if let Some((_, m)) = self.s.undo.pop() {
                         self.s.map = m;
                         self.s.sel = back_to;
+                        // die Map ist wieder wie vor dem Anlegen, also auch nicht mehr geändert als vorher
+                        self.s.dirty = self.s.dirty_before;
                         self.s.rec_undone();
                     }
                 } else if n.children.is_empty() {

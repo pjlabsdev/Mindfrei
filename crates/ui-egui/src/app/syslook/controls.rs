@@ -232,7 +232,7 @@ impl<N: Numeric> Widget for Slider<'_, N> {
     fn ui(self, ui: &mut Ui) -> Response {
         let look = Look::system();
         let k = tok(ui);
-        ui.horizontal(|ui| {
+        super::field_row(ui, |ui| {
             let w = ui.spacing().slider_width;
             let h = ui.spacing().interact_size.y.max(22.0);
             let (rect, mut resp) = ui.allocate_exact_size(vec2(w, h), Sense::click_and_drag());
@@ -300,7 +300,7 @@ impl<N: Numeric> Widget for Slider<'_, N> {
                 if self.step > 0.0 {
                     dv = dv.speed(self.step / 4.0);
                 }
-                resp = resp.union(ui.add(dv));
+                resp = resp.union(super::menu_fields(ui, |ui| ui.add(dv)));
             }
             resp
         })
