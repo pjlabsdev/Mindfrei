@@ -182,7 +182,7 @@ fn mk(name: &'static str, dark: bool, bg: &str, root: &str, root_text: &str, tex
 /// Designvorlage wie in EdrawMind (siehe [`crate::edraw`]): Farbthema plus Form und Linie je Ebene.
 pub struct Design {
     pub name: &'static str,
-    /// Gruppe in der Galerie: „Kreativ“ oder „Business“ (eigene Designs), „Hell“ oder „Dunkel“ (wie in EdrawMind)
+    /// Gruppe in der Galerie: „Kreativ“, „Business“ oder „Projektmanagement“ (eigene Designs), „Hell“ oder „Dunkel“ (wie in EdrawMind)
     pub group: &'static str,
     /// Name des Farbthemas (gleich dem Designnamen)
     pub theme: &'static str,
