@@ -696,6 +696,7 @@ Index	Indice
 Summe	Somme
 Integral	Intégrale
 Pythagoras	Pythagore
+Lösungsformel	Second degré
 Mitternacht	Minuit
 Griechisch	Grec
 Formel	Formule
@@ -731,6 +732,7 @@ Timer starten	Démarrer le minuteur
 Neue Idee	Nouvelle idée
 Neue Karte	Nouvelle carte
 + Gruppe	+ Groupe
+1 Unterpunkt	1 sous-sujet
 {} Unterpunkte	{} sous-sujets
 Auf der Map zeigen	Afficher sur la carte
 Format	Format
@@ -2835,8 +2837,8 @@ Ebenen	Niveaux
 Bis Ebene {}	Jusqu’au niveau {}
 Eingeklappte Äste aufklappen	Déplier les branches repliées
 Zeitraum	Période
-Datum wie 30.12.2026 oder nur 30.12; leer = alles	Date comme 30.12.2026 ou simplement 30.12 ; vide = tout
-Datum wie 30.12.2026 oder nur 30.12, das Jahr ergänzt Mindfrei	Date comme 30.12.2026 ou simplement 30.12, Mindfrei ajoute l’année
+Datum wie 30.12.2026 oder nur 30.12; leer = alles	Date comme 30/12/2026 ou simplement 30/12 ; vide = tout
+Datum wie 30.12.2026 oder nur 30.12, das Jahr ergänzt Mindfrei	Date comme 30/12/2026 ou simplement 30/12, Mindfrei ajoute l’année
 Datum im Kalender wählen	Choisir la date dans le calendrier
 Voriges Jahr	Année précédente
 Voriger Monat	Mois précédent
@@ -3533,7 +3535,6 @@ Wörter	Mots
 Zeichen (ohne Leerzeichen)	Caractères (sans les espaces)
 Zeichen (mit Leerzeichen)	Caractères (espaces compris)
 Notizen, Callouts und Kommentare mitzählen	Inclure les notes, les bulles et les commentaires
-Suchergebnisse	Résultats de la recherche
 Suchergebnisse schließen	Fermer les résultats
 Keine Treffer. Gesucht wird in Texten, Tabellen, Notizen, Callouts, Kommentaren und Tags.	Aucun résultat. La recherche porte sur les textes, tableaux, notes, bulles, commentaires et étiquettes.
 {} weitere Treffer	{} autres résultats
@@ -3589,7 +3590,11 @@ Zuletzt geöffnete Mindmaps	Cartes mentales récentes
 Zuletzt geöffnete Mindmaps merken und anzeigen	Mémoriser et afficher les cartes mentales récentes
 Liste leeren	Vider la liste
 Aus Liste entfernen	Retirer de la liste
-Ausgeschaltet verschwindet die Liste überall und neue Dateien kommen nicht dazu. „Liste leeren“ löscht auch die bisherigen Einträge, die Dateien selbst bleiben.	Si l’option est désactivée, la liste disparaît partout et aucun nouveau fichier n’y est ajouté. « Vider la liste » supprime aussi les entrées existantes ; les fichiers eux-mêmes restent.
+Favoriten	Favoris
+Zu Favoriten hinzufügen	Ajouter aux Favoris
+Aus Favoriten entfernen	Retirer des Favoris
+Noch keine Favoriten. Ein Klick auf den Stern neben einer Mindmap legt sie hier ab.	Aucun favori pour l’instant. Cliquez sur l’étoile à côté d’une carte mentale pour la garder ici.
+Ausgeschaltet verschwindet die Liste überall und neue Dateien kommen nicht dazu. „Liste leeren“ löscht auch die bisherigen Einträge, die Dateien selbst bleiben. Favoriten bleiben erhalten.	Si l’option est désactivée, la liste disparaît partout et aucun nouveau fichier n’y est ajouté. « Vider la liste » supprime aussi les entrées existantes ; les fichiers eux-mêmes restent. Les favoris sont conservés.
 Zuletzt geöffnet	Dernière ouverture
 Heute, {}	Aujourd’hui, {}
 Gestern, {}	Hier, {}

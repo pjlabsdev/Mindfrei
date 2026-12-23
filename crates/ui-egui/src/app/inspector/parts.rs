@@ -15,20 +15,11 @@ const HEAD: f32 = 34.0;
 
 /// Fester Kopf mit Titel und Schließen-Knopf, darunter `more`; `true` beim Klick auf Schließen.
 pub(super) fn pane_head(ui: &mut Ui, title: &str, more: impl FnOnce(&mut Ui)) -> bool {
-    let k = Tok::palette(ui.visuals().dark_mode);
     let margin = egui::Margin { right: EDGE as i8, ..Default::default() };
     egui::Frame::new()
         .inner_margin(margin)
         .show(ui, |ui| {
-            let closed = ui
-                .horizontal(|ui| {
-                    ui.label(RichText::new(title).font(FontId::new(16.0, draw::ui_bold())));
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        ribbon::small(ui, &k, Icon::Close, "", "Eigenschaften schließen", false, true).clicked()
-                    })
-                    .inner
-                })
-                .inner;
+            let closed = crate::app::syslook::pane_title(ui, title, None, "Eigenschaften schließen", |_, _| {});
             more(ui);
             ui.add_space(4.0);
             closed
@@ -165,11 +156,15 @@ pub(super) fn pick_row(ui: &mut Ui, k: &Tok, on: bool, name: &str, value: &str) 
     let (r, resp) = ui.allocate_exact_size(vec2(ui.available_width(), ROW), Sense::click());
     resp.widget_info(|| WidgetInfo::selected(Role::Button, true, on, format!("{name} {value}")));
     let fill = if on { k.accent_soft } else { ribbon::button_fill(ui, &resp, k, false, true) };
-    let (a, b) = (line(ui, name, FontId::proportional(13.0), k.text, LABEL - 8.0), line(ui, value, FontId::proportional(13.0), k.dim, r.width() - LABEL - 16.0));
+    let b = line(ui, value, FontId::proportional(13.0), k.dim, r.width() - LABEL - 16.0);
+    // ein langer Name nutzt den Platz, den der Inhalt frei lässt
+    let room = if value.is_empty() { r.width() - 16.0 } else { r.width() - b.size().x - 28.0 };
+    let a = line(ui, name, FontId::proportional(13.0), k.text, room.max(LABEL - 8.0));
+    let x = r.left() + (LABEL + 8.0).max(a.size().x + 20.0);
     let p = ui.painter();
     p.rect_filled(r, 4.0, fill);
     p.galley(pos2(r.left() + 8.0, r.center().y - a.size().y / 2.0), a, k.text);
-    p.galley(pos2(r.left() + LABEL + 8.0, r.center().y - b.size().y / 2.0), b, k.dim);
+    p.galley(pos2(x, r.center().y - b.size().y / 2.0), b, k.dim);
     resp.clicked()
 }
 

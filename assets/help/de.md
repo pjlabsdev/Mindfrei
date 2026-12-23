@@ -370,7 +370,7 @@ Ein Klick auf **Papier** (Format › Seite) öffnet das Register **Papierformat*
 - **Papierfarbe:** Papiertöne, eigene Farbe oder wie das Design. **Farbe drucken** nimmt sie in Druck und PDF mit.
 - **Hilfslinien:** Seitenrand, Seitenumbrüche und Blattangabe auf der Arbeitsfläche. Gedruckt werden sie nicht.
 - **Blatt fixieren** (Standard) hält das Blatt fest: Wenn Sie einen Zweig verschieben, bleibt das Normblatt mit Rahmen und Schriftkopf liegen. Ragt die Map hinaus, kommen Blätter am Rand dazu. **Blatt neu an der Map ausrichten** legt es wieder mittig um die Map; ein anderes Papier oder eine andere Ausrichtung tut das auch. Unter **Blattlage** und unter Datei › Drucken stellen Sie ein, was geschieht, wenn die Map hinausragt (**Blätter am Rand anfügen**, **Blatt bleibt, Map ragt hinaus** oder **Blatt neu mittig um die Map legen**) und bei anderem Papier, anderer Ausrichtung oder anderem Maßstab (**Neu mittig um die Map legen** oder **Mitte des Blatts beibehalten**).
-- **Maßstab** und **Auf ein Blatt verkleinern** bestimmen, wie groß die Map gedruckt wird. Ist sie größer als ein Blatt, verteilt Mindfrei sie auf mehrere Blätter.
+- **Maßstab** und **Auf ein Blatt verkleinern** bestimmen, wie groß die Map gedruckt wird. Ist sie größer als ein Blatt, verteilt Mindfrei sie auf mehrere Blätter. Wird kein Blatt auf der Arbeitsfläche gezeigt, kommt die Map immer ganz auf ein Blatt.
 - **Kopfzeile** (Einfügen › Kopf- und Fußzeile): Text links, in der Mitte und rechts auf jedem Blatt, auch im Druck und im PDF.
 - **Fußzeile** (ebenda): dasselbe am unteren Rand.
 - **Seitenzahl** (ebenda): am Seitenanfang oder Seitenende, links, in der Mitte oder rechts, auf Wunsch mit der Gesamtzahl.
@@ -499,7 +499,7 @@ Der Bereich **Datei** (links oben) bündelt alles rund um Dateien. `Esc` kehrt z
 
 ## Öffnen und Importieren
 
-**Öffnen** (`⌘O`) öffnet eine Datei. **Datei › Start** und **Datei › Öffnen** zeigen die zuletzt geöffneten Mindmaps; ein Rechtsklick entfernt einen Eintrag oder leert die Liste. Auf dem Mac steht sie auch im Menü **Ablage**, und über **⋯** kommt sie in die Symbolleiste für den Schnellzugriff. Mindfrei liest direkt:
+**Öffnen** (`⌘O`) öffnet eine Datei. **Datei › Start** und **Datei › Öffnen** zeigen die zuletzt geöffneten Mindmaps; ein Rechtsklick entfernt einen Eintrag oder leert die Liste. Der Stern neben einer Datei legt sie im Reiter **Favoriten** ab; dort bleibt sie auch, wenn die Liste geleert wird. Auf dem Mac steht sie auch im Menü **Ablage**, und über **⋯** kommt sie in die Symbolleiste für den Schnellzugriff. Mindfrei liest direkt:
 
 - Freeplane und FreeMind (.mm), EdrawMind (.emmx), XMind (neu und alt), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km)
 - OPML, Markdown, Text, Word (.docx), HTML, JSON und Lesezeichen aus PDF-Dateien

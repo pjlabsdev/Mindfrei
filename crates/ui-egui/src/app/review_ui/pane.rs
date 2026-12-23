@@ -2,8 +2,8 @@
 
 use super::*;
 use crate::app::icons::Icon;
-use crate::app::ribbon::Tok;
-use crate::app::syslook::{pane_button, pane_button_if};
+use crate::app::ribbon::{small, Tok};
+use crate::app::syslook::pane_title;
 use crate::i18n::{tr, tr_dyn, trf};
 use egui::text::{LayoutJob, TextFormat};
 use egui::{RichText, Sense, Ui};
@@ -65,20 +65,17 @@ impl Mindfrei {
 
     fn results_list(&mut self, ui: &mut Ui, k: &Tok) {
         let n = self.review.found.len();
-        ui.horizontal(|ui| {
-            ui.label(RichText::new(tr("Suchergebnisse")).strong().size(15.0));
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if pane_button(ui, Icon::Close, "").tip_icon(tr("Suchergebnisse schließen")).clicked() {
-                    self.review.results_closed = true;
-                }
-                if pane_button_if(ui, n > 0, Icon::Chevron, "").tip_icon(tr("Nächster Treffer")).clicked() {
-                    self.next_hit();
-                }
-                if pane_button_if(ui, n > 0, Icon::Ribbon, "").tip_icon(tr("Voriger Treffer")).clicked() {
-                    self.prev_hit();
-                }
-            });
+        let closed = pane_title(ui, "Ergebnisse", (n > 0).then_some(n), "Suchergebnisse schließen", |ui, k| {
+            if small(ui, k, Icon::Chevron, "", "Nächster Treffer", false, n > 0).clicked() {
+                self.next_hit();
+            }
+            if small(ui, k, Icon::Ribbon, "", "Voriger Treffer", false, n > 0).clicked() {
+                self.prev_hit();
+            }
         });
+        if closed {
+            self.review.results_closed = true;
+        }
         ui.add_space(6.0);
         if n == 0 {
             ui.label(RichText::new(tr("Keine Treffer. Gesucht wird in Texten, Tabellen, Notizen, Callouts, Kommentaren und Tags.")).color(k.dim));
@@ -120,18 +117,14 @@ impl Mindfrei {
 
     fn comments_list(&mut self, ui: &mut Ui, k: &Tok) {
         let list = self.s.map.all_comments();
-        ui.horizontal(|ui| {
-            ui.label(RichText::new(tr("Kommentare")).strong().size(15.0));
-            ui.label(RichText::new(list.len().to_string()).color(k.dim));
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if pane_button(ui, Icon::Close, "").tip_icon(tr("Kommentare schließen")).clicked() {
-                    self.review.comments = false;
-                }
-                if pane_button(ui, Icon::Comment, "").tip_icon(tr("Neuer Kommentar am ausgewählten Punkt")).clicked() {
-                    self.run("node.commentEdit");
-                }
-            });
+        let closed = pane_title(ui, "Kommentare", Some(list.len()), "Kommentare schließen", |ui, k| {
+            if small(ui, k, Icon::Comment, "", "Neuer Kommentar am ausgewählten Punkt", false, true).clicked() {
+                self.run("node.commentEdit");
+            }
         });
+        if closed {
+            self.review.comments = false;
+        }
         ui.add_space(6.0);
         if list.is_empty() {
             ui.label(RichText::new(tr("Die Map hat keine Kommentare.")).color(k.dim));

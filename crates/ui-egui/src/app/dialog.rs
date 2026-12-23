@@ -146,10 +146,12 @@ impl Dialog {
         // Esc schließt auch, wenn ein Textfeld die Taste sonst für sich nimmt (wie in Office)
         let mut close = self.modal && !self.passive && ctx.input(|i| i.key_pressed(Key::Escape) && i.modifiers.is_none());
         let resp = win.show(ctx, |ui| {
-            ui.set_min_width(self.width + 2.0 * MARGIN_X as f32);
+            // lange Übersetzungen: das Fenster wächst, die Schaltflächen schieben sich nicht übereinander
+            let width = self.width.max(footer_width(ui, &self.buttons));
+            ui.set_min_width(width + 2.0 * MARGIN_X as f32);
             close |= title_bar(ui, &k, &self.title, look);
             egui::Frame::new().inner_margin(Margin { left: MARGIN_X, right: MARGIN_X, top: 6, bottom: 4 }).show(ui, |ui| {
-                ui.set_min_width(self.width);
+                ui.set_min_width(width);
                 body(ui);
             });
             if !self.buttons.is_empty() {
@@ -298,6 +300,18 @@ fn footer(ui: &mut Ui, k: &Tok, buttons: &[Btn], look: Look) -> Option<&'static 
     pressed
 }
 
+/// Platz, den alle Schaltflächen nebeneinander brauchen; zwischen links und rechts bleibt eine Lücke.
+fn footer_width(ui: &Ui, buttons: &[Btn]) -> f32 {
+    let gap = ui.spacing().item_spacing.x;
+    let aside = if buttons.iter().any(|b| b.role == Role::Aside) { 12.0 } else { 0.0 };
+    buttons.iter().map(|b| button_width(ui, b) + gap).sum::<f32>() + aside
+}
+
+fn button_width(ui: &Ui, b: &Btn) -> f32 {
+    let text = crate::i18n::tr(b.key).to_string();
+    BTN_MIN_W.max(ui.painter().layout_no_wrap(text, FontId::proportional(13.0), Color32::PLACEHOLDER).size().x + 28.0)
+}
+
 fn button(ui: &mut Ui, k: &Tok, b: &Btn, look: Look) -> bool {
     let primary = b.role == Role::Default;
     let text = crate::i18n::tr(b.key);
@@ -308,8 +322,7 @@ fn button(ui: &mut Ui, k: &Tok, b: &Btn, look: Look) -> bool {
     };
     let h = if look == Look::Gnome { 32.0 } else { BTN_H };
     let radius = look.button_radius(h);
-    let w = BTN_MIN_W.max(ui.fonts_mut(|f| f.layout_no_wrap(text.to_string(), FontId::proportional(13.0), fg).size().x) + 28.0);
-    let btn = egui::Button::new(RichText::new(text).size(13.0).color(fg)).fill(fill).stroke(stroke).corner_radius(radius).min_size(vec2(w, h));
+    let btn = egui::Button::new(RichText::new(text).size(13.0).color(fg)).fill(fill).stroke(stroke).corner_radius(radius).min_size(vec2(button_width(ui, b), h));
     ui.add_enabled(b.enabled, btn).clicked()
 }
 

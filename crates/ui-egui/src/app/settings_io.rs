@@ -12,7 +12,7 @@ use serde_json::Value;
 
 const FORMAT: &str = "mindfrei-settings";
 /// Felder, die nur diesen Rechner betreffen.
-const LOCAL: [&str; 6] = ["recent", "recent_times", "last_file", "last_update_check", "layout", "language"];
+const LOCAL: [&str; 7] = ["recent", "recent_times", "favorites", "last_file", "last_update_check", "layout", "language"];
 const MAX_FILE: u64 = 16 * 1024 * 1024;
 
 /// Inhalt einer gelesenen Einstellungsdatei, vor der Bestätigung.

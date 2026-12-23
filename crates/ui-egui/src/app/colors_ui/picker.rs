@@ -188,7 +188,7 @@ impl ColorDlg {
             });
             // nicht im Raster: dort bekäme das Feld nur die Breite der Zahlenfelder
             ui.add_space(6.0);
-            ui.horizontal(|ui| {
+            crate::app::syslook::field_row(ui, |ui| {
                 ui.label(tr("Hex"));
                 let r = ui.add(egui::TextEdit::singleline(&mut self.hex).desired_width(72.0).char_limit(7));
                 if r.changed() {
@@ -233,7 +233,7 @@ impl ColorDlg {
             });
         }
         ui.add_space(4.0);
-        ui.horizontal(|ui| {
+        crate::app::syslook::field_row(ui, |ui| {
             ui.label(tr("Name"));
             let hint = free_name(&list);
             let r = ui.add(egui::TextEdit::singleline(&mut self.name).id(egui::Id::unique(NAME_ID)).hint_text(hint.as_str()).desired_width(170.0).char_limit(colors::MAX_NAME));

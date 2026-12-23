@@ -3,8 +3,8 @@
 
 use super::chevron;
 use crate::app::icons::{self, Icon};
-use crate::app::ribbon::{button_fill, Tok};
-use egui::{pos2, vec2, Align2, FontId, Rect, Response, Sense, Stroke, StrokeKind, Ui, WidgetInfo};
+use crate::app::ribbon::{button_fill, small, Tok};
+use egui::{pos2, vec2, Align2, FontId, Rect, Response, RichText, Sense, Stroke, StrokeKind, Ui, WidgetInfo};
 
 const H: f32 = 26.0;
 const PAD: f32 = 11.0;
@@ -51,6 +51,32 @@ fn paint(ui: &mut Ui, text: &str, look: Look) -> Response {
         chevron(p, pos2(rect.right() - 12.0, rect.center().y), if enabled { k.dim } else { k.disabled });
     }
     resp
+}
+
+/// Kopf eines Bereichs am Rand wie in Word: Titel, grau daneben die Anzahl, rechts `tools` und
+/// Schließen ohne Rahmen (`tools` von rechts nach links); `true` beim Klick auf Schließen.
+pub fn pane_title(ui: &mut Ui, title: &str, count: Option<usize>, close_tip: &str, tools: impl FnOnce(&mut Ui, &Tok)) -> bool {
+    let k = Tok::palette(ui.visuals().dark_mode);
+    let h = ui.spacing().interact_size.y;
+    ui.allocate_ui_with_layout(vec2(ui.available_width(), h), egui::Layout::right_to_left(egui::Align::Center), |ui| {
+        let gap = std::mem::replace(&mut ui.spacing_mut().item_spacing.x, 2.0);
+        let closed = small(ui, &k, Icon::Close, "", close_tip, false, true).clicked();
+        tools(ui, &k);
+        ui.spacing_mut().item_spacing.x = gap;
+        // der Titel nimmt, was die Schaltflächen übrig lassen
+        ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+            let room = ui.available_width() - if count.is_some() { 30.0 } else { 0.0 };
+            ui.scope(|ui| {
+                ui.set_max_width(room.max(0.0));
+                ui.add(egui::Label::new(RichText::new(crate::i18n::tr(title)).font(FontId::new(16.0, crate::app::draw::ui_bold()))).truncate());
+            });
+            if let Some(n) = count {
+                ui.label(RichText::new(n.to_string()).color(k.dim));
+            }
+        });
+        closed
+    })
+    .inner
 }
 
 /// Schaltfläche, mit oder ohne Symbol davor.

@@ -43,7 +43,7 @@ impl Mindfrei {
                 ui.add_space(6.0);
                 ui.horizontal_wrapped(|ui| {
                     for (name, s) in FORMULA_SAMPLES {
-                        if ui.small_button(crate::i18n::tr(name)).tip(*s).clicked() {
+                        if ui.button(crate::i18n::tr(name)).tip(*s).clicked() {
                             if !tex.trim().is_empty() {
                                 tex.push(' ');
                             }

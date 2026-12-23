@@ -31,7 +31,7 @@ impl TableDlg {
             TableDlg::InsertCells(0),
             TableDlg::DeleteCells(0),
             TableDlg::Split { cols: 2, rows: 1, merge: true, several: true },
-            TableDlg::Sort(super::dialogs_text::Sort { keys: [(Some(0), 0, false); 3], header: false }),
+            TableDlg::Sort(super::dialogs_text::Sort { keys: [(Some(0), 0, false), (None, 0, false), (None, 0, false)], header: false }),
             TableDlg::Formula { text: "=SUM(LEFT)".into(), number: String::new(), focus: true },
             TableDlg::ToText { sep: 1, other: String::new() },
             TableDlg::FromText { cols: 2, sep: 1, other: String::new() },
@@ -106,7 +106,7 @@ impl Mindfrei {
             number(ui, "Spaltenanzahl:", &mut cols, MAX_COLS);
             number(ui, "Zeilenanzahl:", &mut rows, MAX_ROWS);
             heading(ui, "Einstellung für optimale Breite");
-            ui.horizontal(|ui| {
+            crate::app::syslook::field_row(ui, |ui| {
                 ui.sys_radio_value(&mut fit, 0, tr("Feste Spaltenbreite:"));
                 ui.add_enabled_ui(fit == 0, |ui| crate::app::syslook::cm_field(ui, &mut width, WIDTH_RANGE.0..=WIDTH_RANGE.1));
             });

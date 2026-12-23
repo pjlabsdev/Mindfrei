@@ -160,7 +160,7 @@ pub(super) fn size_menu(app: &mut Mindfrei, ui: &mut Ui, n: &crate::model::Node)
         ("Mindesthöhe", "height", crate::model::P_HEIGHT, 16.0, 400.0),
         ("Innenrand", "padding", crate::model::P_PADDING, 0.0, 60.0),
     ] {
-        ui.horizontal(|ui| {
+        crate::app::syslook::field_row(ui, |ui| {
             let cur = n.prop_f32(prop);
             let mut on = cur.is_some();
             if ui.sys_checkbox(&mut on, crate::i18n::tr(label)).changed() {

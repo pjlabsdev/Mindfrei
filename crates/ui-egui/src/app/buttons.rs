@@ -255,7 +255,9 @@ fn try_click(tab: usize, path: &[Pos2]) -> (Option<bool>, String, Vec<Target>) {
         p.outside.clear();
         native::take_requests();
         let before = p.app.s.clone();
-        p.app.s.recorder = Some(mindfrei_core::macros::Recorder::new(&before));
+        // in der Statusleiste nicht mitschneiden: „Aufnahme beenden“ neben „Bereit“ verschöbe die Reiter
+        let recorded = at.y < p.size.y - 30.0;
+        p.app.s.recorder = recorded.then(|| mindfrei_core::macros::Recorder::new(&before));
         let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             p.click(at);
             p.frames(vec![], 3);

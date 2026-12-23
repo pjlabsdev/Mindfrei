@@ -107,7 +107,7 @@ pub(super) fn article(ui: &mut Ui, k: &Tok, c: &Chapter, scroll_to: Option<&str>
                 egui::Grid::new("hilfe_tasten").num_columns(2).spacing(vec2(18.0, 6.0)).striped(true).show(ui, |ui| {
                     for (keys, what) in crate::app::settings::SHORTCUTS {
                         ui.label(text(ui, &format!("`{}`", crate::app::settings::keys(keys)), k, 13.0, k.text, "", (w * 0.42).max(120.0)));
-                        ui.label(text(ui, tr(what), k, 13.0, k.text, "", (w * 0.52).max(120.0)));
+                        ui.label(text(ui, &crate::app::settings::shortcut_text(what), k, 13.0, k.text, "", (w * 0.52).max(120.0)));
                         ui.end_row();
                     }
                 });

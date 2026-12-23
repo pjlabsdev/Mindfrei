@@ -160,8 +160,7 @@ impl Mindfrei {
             .button("Weiter aufnehmen", Role::Cancel)
             .button("Verwerfen", Role::Aside)
             .show(ctx, |ui| {
-                ui.horizontal(|ui| {
-                    ui.set_min_height(26.0);
+                syslook::field_row(ui, |ui| {
                     ui.label(tr("Name:"));
                     let field = ui.add(egui::TextEdit::singleline(&mut name).desired_width(290.0));
                     if ui.memory(|m| m.focused().is_none()) {
