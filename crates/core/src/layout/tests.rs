@@ -146,3 +146,4 @@ fn folded_hides_children() {
 }
 
 mod arrange;
+mod harmony;

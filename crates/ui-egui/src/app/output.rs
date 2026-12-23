@@ -6,16 +6,24 @@ use crate::export::Selection;
 #[cfg(not(target_arch = "wasm32"))]
 mod shapes;
 #[cfg(not(target_arch = "wasm32"))]
+mod sheets;
+#[cfg(not(target_arch = "wasm32"))]
 mod slides;
 mod details;
 mod views;
 mod choice;
-pub(crate) use choice::{ExportChoice, PagePick, IN_EXCEL};
+pub(crate) use choice::{ExportChoice, PagePick, SheetChoice, IN_EXCEL};
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) use sheets::split;
 pub(crate) use views::{on_paper, PaperView};
 
 /// Gezeichnete Seite als SVG, bei PDF und Druck mit ihrer Blattaufteilung.
 #[cfg(not(target_arch = "wasm32"))]
 pub(super) type Drawn = (String, Option<crate::page::Sheets>);
+
+/// Auflösung von Bildern, die ein ganzes Blatt zeigen (Punkte je Zoll)
+#[cfg(not(target_arch = "wasm32"))]
+const SHEET_DPI: f32 = 300.0;
 
 impl Mindfrei {
     /// Die gewählten Seiten der Map als SVG: `paged` mit Seitenaufteilung, sonst als Bild.
@@ -58,7 +66,7 @@ impl Mindfrei {
         let ctx = egui::Context::default();
         let settings = Settings {
             theme: self.theme,
-            canvas_mode: if self.canvas_dark() { CanvasMode::Dark } else { CanvasMode::Light },
+            canvas_mode: self.paper_mode(),
             ui_mode: UiMode::Light,
             ui_font: Some(crate::fonts::DEFAULT.into()),
             ui_accent: self.ui_accent.clone(),
@@ -66,6 +74,7 @@ impl Mindfrei {
             gantt_critical: self.gantt.critical,
             gantt_baseline: self.gantt.baseline,
             gantt_overdue: self.gantt.overdue,
+            gantt_summary: self.gantt.summary,
             behaviour: self.beh.clone(),
             ..Default::default()
         };
@@ -99,7 +108,8 @@ impl Mindfrei {
         Ok((app, scope))
     }
 
-    /// Das Gewählte gezeichnet: `paged` auf Blättern (PDF, Druck, Vorschau), sonst ein Bild je Seite.
+    /// Das Gewählte gezeichnet: `paged` auf Blättern (PDF, Druck, Vorschau, Bilder als ganzes Blatt),
+    /// sonst ein Bild je Seite.
     #[cfg(not(target_arch = "wasm32"))]
     pub(super) fn drawn(&mut self, sel: &Selection, paged: bool) -> Result<Vec<Drawn>, String> {
         let mut out = Vec::new();
@@ -110,7 +120,7 @@ impl Mindfrei {
         if out.is_empty() {
             return Err(crate::i18n::tr(views::nothing_in(sel.view)).into());
         }
-        Ok(out)
+        if paged { sheets::arrange(out, &sel.sheets, sel.per_sheet) } else { Ok(out) }
     }
 
     /// Eine einzelne Ansicht gezeichnet; leer, wenn sie nichts zu zeigen hat.
@@ -158,7 +168,13 @@ impl Mindfrei {
             let (map, scope) = sel.apply(&self.s.map, true)?;
             return Ok(vec![export::document(&map, kind, scope, pngs.as_deref())?]);
         }
-        let svgs = self.drawn(sel, kind == "pdf")?;
+        let mut svgs = self.drawn(sel, kind == "pdf" || sel.on_sheet)?;
+        if kind != "pdf" {
+            // Bilder: jedes Blatt eine eigene Datei
+            svgs = svgs.into_iter().flat_map(|(s, sh)| split(s, sh)).collect();
+        }
+        // ein ganzes Blatt soll sich drucken lassen; PostScript rechnet fest mit zwei Punkten je Einheit
+        let dpi = if sel.on_sheet && !matches!(kind, "eps" | "ps") { SHEET_DPI / 72.0 } else { 2.0 };
         match kind {
             "pdf" => {
                 let parts: Vec<(String, crate::page::Sheets)> = svgs.into_iter().filter_map(|(s, sh)| sh.map(|sh| (s, sh))).collect();
@@ -168,7 +184,7 @@ impl Mindfrei {
             _ => svgs
                 .iter()
                 .map(|(s, _)| {
-                    let png = render_png(s)?;
+                    let png = render_png_at(s, dpi)?;
                     match kind {
                         "png" => Ok(png),
                         "eps" | "ps" => postscript(&png, kind == "eps"),
@@ -182,7 +198,8 @@ impl Mindfrei {
     #[cfg(not(target_arch = "wasm32"))]
     pub(crate) fn export(&mut self, kind: &str) {
         self.commit_edit();
-        let base = sanitize(&self.s.map.nodes[self.s.map.root].text);
+        self.exported = None;
+        let base = self.doc_name();
         let sel = match self.selection_for(kind) {
             Ok(s) => s,
             Err(e) => {
@@ -202,28 +219,42 @@ impl Mindfrei {
                 return;
             }
         };
-        if let Some(p) = native::FileDlg::new().add_filter(kind.to_uppercase(), &[kind]).set_file_name(format!("{base}.{kind}")).save_file() {
-            let total = parts.len();
-            let sources: Vec<PathBuf> = self.s.path.iter().cloned().collect();
-            let none = Default::default();
-            // der Speicherdialog fragt nur nach dem Basisnamen; bei nummerierten Dateien nach genau diesen fragen
-            let (targets, mode) = match export::plan(&p, total, &sources, export::Overwrite::Chosen, &none) {
-                Ok(t) => (t, export::Overwrite::Chosen),
-                Err(e) => match export::plan(&p, total, &sources, export::Overwrite::All, &none) {
-                    Ok(t) if confirm_replace(&export::existing(&t)) => (t, export::Overwrite::All),
-                    Ok(_) => return,
-                    Err(_) => {
-                        self.status = format!("Export fehlgeschlagen: {e}");
-                        return;
-                    }
-                },
-            };
-            if let Err(e) = export::write(&targets, &parts, mode) {
-                self.status = format!("Export fehlgeschlagen: {e}");
-                return;
-            }
-            self.status = if total > 1 { format!("Exportiert: {} Dateien ({})", total, p.display()) } else { format!("Exportiert: {}", p.display()) };
+        let dlg = native::FileDlg::new().add_filter(backstage::type_name(kind), &[kind]).set_directory(self.save_dir()).set_file_name(format!("{base}.{kind}"));
+        if let Some(p) = dlg.save_file() {
+            self.write_export(kind, &p, &parts);
         }
+    }
+
+    /// Schreibt die Teile eines Exports nach `p`; dass genau diese Datei ersetzt wird, hat der
+    /// Benutzer schon bestätigt. `true`, wenn alles geschrieben ist.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(super) fn write_export(&mut self, kind: &str, p: &std::path::Path, parts: &[Vec<u8>]) -> bool {
+        let total = parts.len();
+        let sources: Vec<PathBuf> = self.s.path.iter().cloned().collect();
+        let none = Default::default();
+        // der Speicherdialog fragt nur nach dem Basisnamen; bei nummerierten Dateien nach genau diesen fragen
+        let (targets, mode) = match export::plan(p, total, &sources, export::Overwrite::Chosen, &none) {
+            Ok(t) => (t, export::Overwrite::Chosen),
+            Err(e) => match export::plan(p, total, &sources, export::Overwrite::All, &none) {
+                Ok(t) if confirm_replace(&export::existing(&t)) => (t, export::Overwrite::All),
+                Ok(_) => return false,
+                Err(_) => {
+                    self.status = format!("Export fehlgeschlagen: {e}");
+                    return false;
+                }
+            },
+        };
+        if let Err(e) = export::write(&targets, parts, mode) {
+            self.status = format!("Export fehlgeschlagen: {e}");
+            return false;
+        }
+        self.status = if total > 1 { format!("Exportiert: {} Dateien ({})", total, p.display()) } else { format!("Exportiert: {}", p.display()) };
+        self.exported = targets.first().cloned();
+        // wie „Datei nach dem Veröffentlichen öffnen“ in Office
+        if kind == "pdf" && self.beh.open_pdf {
+            open_with_system(p);
+        }
+        true
     }
 
     /// Die Auswahl der Druckseite als PDF.
@@ -254,11 +285,8 @@ impl Mindfrei {
     pub(super) fn page_vars(&self, page: &crate::page::PageSetup, sheets: &crate::page::Sheets, n: u32) -> crate::page::PageVars {
         let title = self.s.map.nodes[self.s.map.root].text.lines().next().unwrap_or_default().to_string();
         let file = self.s.path.as_ref().and_then(|p| p.file_name()).map(|f| f.to_string_lossy().into_owned()).unwrap_or_default();
-        let format = if page.canvas {
-            crate::i18n::tr_dyn(&page.short_label_for(sheets.page))
-        } else {
-            format!("{:.0} × {:.0} mm", sheets.page.0 / crate::page::MM_TO_PT, sheets.page.1 / crate::page::MM_TO_PT)
-        };
+        // gedruckt wird immer auf ein Blatt, auch wenn die Arbeitsfläche unbegrenzt ist
+        let format = crate::i18n::tr_dyn(&crate::page::PageSetup { canvas: true, ..page.clone() }.short_label_for(sheets.page));
         crate::page::PageVars { title, file, date: crate::engine::today_string(), page: n, pages: sheets.count(), scale: crate::page::scale_ratio(sheets.scale), format }
     }
 
@@ -415,7 +443,7 @@ impl Mindfrei {
 
 /// Rückfrage vor dem Ersetzen genau dieser vorhandenen Dateien.
 #[cfg(not(target_arch = "wasm32"))]
-fn confirm_replace(files: &[PathBuf]) -> bool {
+pub(super) fn confirm_replace(files: &[PathBuf]) -> bool {
     let names: Vec<String> = files.iter().map(|f| f.display().to_string()).collect();
     native::confirm(crate::i18n::tr("Exportieren"), &format!("{}\n\n{}", crate::i18n::tr("Diese Dateien gibt es schon. Ersetzen?"), names.join("\n")))
 }

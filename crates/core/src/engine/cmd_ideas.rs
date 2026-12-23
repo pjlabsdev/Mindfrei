@@ -239,6 +239,10 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 };
                 n.set_attr(TASK_PROGRESS, t.as_deref());
             }
+            // Aufgabe ganz entfernt: auch kein Meilenstein mehr
+            if ["start", "end", "owner", "progress"].iter().all(|k| p.get(k).is_some_and(Json::is_null)) {
+                n.set_prop(crate::model::P_MILESTONE, None);
+            }
             // Abhängigkeiten: hinter die Vorgänger rücken, Nachfolger nachrücken lassen
             use crate::plan::Change;
             let given = |k: &str| p.get(k).is_some_and(|v| !v.is_null());

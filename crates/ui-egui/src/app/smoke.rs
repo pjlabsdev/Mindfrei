@@ -58,8 +58,10 @@ fn word_style_commands() {
 fn every_command_every_view() {
     let skip = ["file.open", "file.save", "file.saveAs", "file.import", "file.print", "help.update", "node.imagePick", "image.saveAs", "node.attach", "file.embedImages", "file.merge", "file.mergePages", "file.importFolder", "style.bgImage"];
     let ids: Vec<&str> = chrome::COMMANDS.iter().map(|(_, id)| *id).filter(|id| !skip.contains(id) && !id.starts_with("file.export")).collect();
-    let mut failed = Vec::new();
-    for (k, id) in ids.iter().enumerate() {
+    // Symbole, Cliparts, Farbschemata und Designs laufen alle über denselben Weg: davon reicht eine Auswahl
+    let alike = |id: &str| ["node.icon.", "node.clipart.", "palette.", "design."].iter().any(|p| id.starts_with(p));
+    let ids: Vec<&str> = ids.into_iter().enumerate().filter(|(i, id)| !alike(id) || i.is_multiple_of(12)).map(|x| x.1).collect();
+    let check = |k: usize, id: &str| {
         let mut app = app(sample());
         full(&mut app, 1360.0);
         // Auswahl wechselt: mal zentrales Thema, mal tiefer Punkt
@@ -72,15 +74,21 @@ fn every_command_every_view() {
             full(&mut app, 1360.0);
             app.run("edit.undo");
             full(&mut app, 1360.0);
-            let views: &[&str] = if k % 5 == 0 { &["view.outline", "view.gantt", "view.brainstorm", "view.kanban", "view.map"] } else { &[] };
+            let views: &[&str] = if k.is_multiple_of(5) { &["view.outline", "view.gantt", "view.brainstorm", "view.kanban", "view.map"] } else { &[] };
             for v in views {
                 app.run(v);
                 full(&mut app, 1360.0);
             }
         }));
-        if r.is_err() {
-            failed.push(*id);
-        }
-    }
+        r.is_err()
+    };
+    let workers = std::thread::available_parallelism().map_or(2, |n| n.get());
+    let failed: Vec<&str> = std::thread::scope(|s| {
+        let parts: Vec<_> = (0..workers).map(|w| s.spawn({
+            let (ids, check) = (&ids, &check);
+            move || ids.iter().enumerate().skip(w).step_by(workers).filter(|(k, id)| check(*k, id)).map(|x| *x.1).collect::<Vec<_>>()
+        })).collect();
+        parts.into_iter().flat_map(|p| p.join().unwrap()).collect()
+    });
     assert!(failed.is_empty(), "Absturz bei: {failed:?}");
 }

@@ -116,12 +116,18 @@ pub(super) fn file_icon(p: &egui::Painter, r: Rect, ext: &str, k: &Tok) {
 
 /// Große quadratische Schaltfläche mit Icon und Text darunter (wie in Word).
 pub(super) fn big_button(ui: &mut Ui, k: &Tok, icon: Icon, label: &str) -> egui::Response {
+    square_button(ui, k, icon, label, true)
+}
+
+/// Wie [`big_button`]; `pdf` zeichnet statt des Druckers ein PDF-Blatt.
+pub(in crate::app) fn square_button(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, pdf: bool) -> egui::Response {
     let (r, resp) = ui.allocate_exact_size(vec2(104.0, 104.0), Sense::click());
     let p = ui.painter();
     p.rect_filled(r, 4.0, if resp.is_pointer_button_down_on() { k.pressed } else if resp.hovered() { k.hover } else { k.card });
     p.rect_stroke(r, 4.0, Stroke::new(1.0, k.border), StrokeKind::Inside);
     let ir = Rect::from_center_size(pos2(r.center().x, r.top() + 34.0), vec2(34.0, 34.0));
-    if icon == Icon::Print {
+    // auf der Seite Exportieren steht das Druckersymbol für PDF
+    if icon == Icon::Print && pdf {
         file_icon(p, Rect::from_center_size(ir.center(), vec2(30.0, 38.0)), "pdf", k);
     } else {
         icons::paint(p, ir, icon, k.text, k.accent);
@@ -140,7 +146,7 @@ pub(super) fn greeting() -> String {
     crate::i18n::tr("Willkommen").into()
 }
 
-pub(super) fn section(ui: &mut Ui, k: &Tok, title: &str) {
+pub(in crate::app) fn section(ui: &mut Ui, k: &Tok, title: &str) {
     let title = crate::i18n::tr(title);
     ui.label(RichText::new(title).size(15.0).strong().color(k.text));
     ui.add_space(8.0);
@@ -248,73 +254,8 @@ pub(super) fn templates(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, _t: &Theme, ou
     });
 }
 
-/// Zustand der Datei; ohne Datei ist auch eine unveränderte Map nirgends gespeichert.
-fn save_state(has_file: bool, dirty: bool) -> &'static str {
-    match (has_file, dirty) {
-        (_, true) => "ungespeicherte Änderungen",
-        (true, false) => "gespeichert",
-        (false, false) => "keine Änderungen",
-    }
-}
-
-pub(super) fn info(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let m = &app.s.map;
-    let ids = m.preorder();
-    let notes = ids.iter().filter(|&&i| !m.nodes[i].note.is_empty()).count();
-    let links = ids.iter().filter(|&&i| m.nodes[i].link.is_some()).count();
-    let depth = ids.iter().map(|&i| m.depth(i)).max().unwrap_or(0);
-    let marked = ids.iter().filter(|&&i| m.nodes[i].background.is_some() && !crate::theme::is_no_color(m.nodes[i].background.as_deref())).count();
-    let rows: Vec<(&str, String)> = vec![
-        ("Titel", m.nodes[m.root].text.replace('\n', " ")),
-        ("Datei", app.s.path.as_ref().map(|p| p.display().to_string()).unwrap_or_else(|| crate::i18n::tr("noch nicht gespeichert").into())),
-        ("Zustand", crate::i18n::tr(save_state(app.s.path.is_some(), app.s.dirty)).into()),
-        ("Punkte", ids.len().to_string()),
-        ("Hauptäste", m.nodes[m.root].children.len().to_string()),
-        ("Tiefste Ebene", depth.to_string()),
-        ("Notizen", notes.to_string()),
-        ("Links", links.to_string()),
-        ("Markierte Punkte", marked.to_string()),
-        ("Schutz", crate::i18n::tr(if app.s.password.is_some() { "mit Kennwort verschlüsselt" } else { "kein Kennwort" }).into()),
-    ];
-    egui::Grid::new("info").num_columns(2).spacing(vec2(28.0, 10.0)).show(ui, |ui| {
-        for (a, b) in rows {
-            ui.label(RichText::new(crate::i18n::trc("Info", a)).color(k.dim));
-            ui.label(RichText::new(b).color(k.text));
-            ui.end_row();
-        }
-    });
-    ui.add_space(22.0);
-    let (title, desc) = if app.s.password.is_some() {
-        ("Kennwort ändern oder aufheben …", "Die Datei wird beim Speichern mit dem Kennwort verschlüsselt")
-    } else {
-        ("Mit Kennwort schützen …", "Die Datei beim Speichern verschlüsseln – öffnen nur mit Kennwort")
-    };
-    if tile_row(ui, k, Icon::Protect, title, desc).clicked() {
-        app.password_dlg = Some(super::super::protect::PasswordDlg::new(super::super::protect::PwKind::Set));
-    }
-    if tile_row(ui, k, Icon::Undo, "Versionen …", "Frühere gespeicherte Fassungen ansehen und wiederherstellen").clicked() {
-        app.run("file.versions");
-    }
-    if tile_row(ui, k, Icon::Import, "Dateien zusammenführen …", "Eine andere Mindmap als Hauptast oder als weitere Seiten übernehmen").clicked() {
-        app.run("file.merge");
-    }
-    if tile_row(ui, k, Icon::Open, "Ordnerstruktur importieren …", "Ordner und Dateien als Ast einfügen").clicked() {
-        app.run("file.importFolder");
-    }
-}
-
 /// Name eines Dateityps mit Endung, z. B. „PNG-Bild (.png)“; die Endung steht nur einmal da.
 pub(crate) fn with_ext(ext: &str, name: &str) -> String {
     let end = format!(" (.{ext})");
     format!("{}{end}", crate::i18n::tr(name).trim_end_matches(&end))
-}
-
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn a_map_without_a_file_is_never_called_saved() {
-        assert_eq!(super::save_state(false, false), "keine Änderungen");
-        assert_eq!(super::save_state(true, false), "gespeichert");
-        assert_eq!((super::save_state(false, true), super::save_state(true, true)), ("ungespeicherte Änderungen", "ungespeicherte Änderungen"));
-    }
 }

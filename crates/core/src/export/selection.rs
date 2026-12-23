@@ -3,7 +3,7 @@
 //! [`Selection::apply`] macht daraus eine Map, die nur noch das Gewählte enthält. So gilt die Auswahl
 //! für jedes Format gleich, ob gezeichnet oder als Text.
 
-use super::{Part, Scope, View};
+use super::{Part, Scope, SheetPick, View, PER_SHEET};
 use crate::engine::{Result, Session};
 use crate::model::{Map, NodeId, Page, COMMENT, P_ATTACH, P_MILESTONE, P_REMIND, TAGS, TASK_END, TASK_KEYS, TASK_START};
 use serde_json::Value as Json;
@@ -42,6 +42,16 @@ pub struct Selection {
     pub from: Option<String>,
     pub to: Option<String>,
     pub timeline: Timeline,
+    /// alle Seiten der Map mit der Seiteneinrichtung der aktuellen
+    pub same_setup: bool,
+    /// Bilder als ganzes Blatt mit Rand, Rahmen und Schriftkopf (PDF immer)
+    pub on_sheet: bool,
+    /// nur diese Blätter des Ergebnisses
+    pub sheets: SheetPick,
+    /// so viele Seiten verkleinert auf ein Blatt (0 und 1 = eine)
+    pub per_sheet: u8,
+    /// Papier von Bildern und PDF hell oder dunkel; `None` = wie die Arbeitsfläche
+    pub dark: Option<bool>,
 }
 
 impl From<Scope> for Selection {
@@ -51,7 +61,7 @@ impl From<Scope> for Selection {
 }
 
 /// Parameter von `file.export`, die eine [`Selection`] beschreiben (auch für das MCP-Werkzeug).
-pub const SELECTION_KEYS: [&str; 9] = ["view", "pages", "branches", "levels", "unfold", "omit", "from", "to", "timeline"];
+pub const SELECTION_KEYS: [&str; 14] = ["view", "pages", "branches", "levels", "unfold", "omit", "from", "to", "timeline", "sameSetup", "onSheet", "sheets", "perSheet", "paper"];
 
 impl Selection {
     /// Liest die Auswahl aus Befehlsparametern; `all` = Vorgabe für die Seiten.
@@ -128,6 +138,12 @@ impl Selection {
         if let Some(v) = p.get("unfold").filter(|v| !v.is_null()) {
             sel.unfold = v.as_bool().ok_or("`unfold`: true/false erwartet")?;
         }
+        sel.dark = match text("paper")? {
+            None => None,
+            Some("light") => Some(false),
+            Some("dark") => Some(true),
+            Some(v) => return Err(format!("unbekanntes Papier „{v}“ (light, dark)")),
+        };
         for t in list("omit")?.unwrap_or_default() {
             let part = Part::parse(&t).ok_or_else(|| format!("unbekannter Bestandteil „{t}“ ({})", Part::ALL.map(|p| p.1).join(", ")))?;
             if !sel.omit.contains(&part) {
@@ -152,6 +168,17 @@ impl Selection {
                 }
             }
         }
+        for (key, slot) in [("sameSetup", &mut sel.same_setup), ("onSheet", &mut sel.on_sheet)] {
+            if let Some(v) = p.get(key).filter(|v| !v.is_null()) {
+                *slot = v.as_bool().ok_or_else(|| format!("`{key}`: true/false erwartet"))?;
+            }
+        }
+        if let Some(t) = text("sheets")? {
+            sel.sheets = SheetPick::parse(t).ok_or_else(|| format!("`sheets`: „{t}“ nicht lesbar (all, odd, even oder z. B. 1-3, 5)"))?;
+        }
+        if let Some(v) = p.get("perSheet").filter(|v| !v.is_null()) {
+            sel.per_sheet = v.as_u64().and_then(|n| PER_SHEET.into_iter().find(|&x| u64::from(x) == n)).ok_or("`perSheet`: 1, 2, 4, 6, 8, 9 oder 16")?;
+        }
         Ok(sel)
     }
 
@@ -170,12 +197,14 @@ impl Selection {
         if matches!(s.view, View::All | View::Slides | View::Details) {
             (s.view, s.views) = (View::Map, Vec::new());
         }
+        // dort steht das Bild auf der Folie, nicht auf einem Blatt
+        (s.on_sheet, s.sheets, s.per_sheet) = (false, SheetPick::All, 0);
         s
     }
 
     /// Bleibt die Map, wie sie ist (nur Ansicht und `scope` gelten)?
     pub fn keeps_map(&self) -> bool {
-        self.pages.is_none() && self.branches.is_empty() && self.levels.is_none() && !self.unfold && self.omit.is_empty()
+        !self.same_setup && self.pages.is_none() && self.branches.is_empty() && self.levels.is_none() && !self.unfold && self.omit.is_empty()
     }
 
     /// Map mit nur dem Gewählten und die Seiten, die davon exportiert werden.
@@ -185,6 +214,16 @@ impl Selection {
             Some(list) => (only_pages(map, list)?, Scope::All),
             None => (map.clone(), self.scope),
         };
+        if self.same_setup {
+            let setup = map.style.page.as_deref().map(without_pin);
+            // die aktuelle Seite behält die Lage ihres fixierten Blatts
+            if out.style.page != map.style.page {
+                out.style.page.clone_from(&setup);
+            }
+            for p in out.pages.iter_mut().filter(|p| p.map.style.page != map.style.page) {
+                p.map.style.page.clone_from(&setup);
+            }
+        }
         if let Some(b) = only_branches(&out, &self.branches) {
             out = b;
         }
@@ -291,11 +330,14 @@ impl Selection {
 /// Ein fixiertes Blatt gilt für die ganze Map; nach dem Kürzen wird es neu mittig gelegt.
 fn free_sheet(map: &mut Map) {
     if let Some(p) = &mut map.style.page {
-        let mut ps = crate::page::PageSetup::decode(p);
-        if ps.pin.take().is_some() {
-            *p = ps.encode();
-        }
+        *p = without_pin(p);
     }
+}
+
+/// Seiteneinrichtung ohne die festgehaltene Lage der Blätter.
+fn without_pin(page: &str) -> String {
+    let mut ps = crate::page::PageSetup::decode(page);
+    if ps.pin.take().is_some() { ps.encode() } else { page.to_string() }
 }
 
 /// Datei nur mit den Seiten `list` (0-basiert); die erste davon ist die aktuelle.

@@ -4,8 +4,9 @@
 use super::*;
 
 /// Kontext-Register mit Name und Infotext, in der Reihenfolge der Zeile
-const CONTEXT: [(usize, &str, &str); 6] = [
+const CONTEXT: [(usize, &str, &str); 7] = [
     (PT_TAB, "Punktformat", "Aussehen der ausgewählten Punkte: Astfarbe, Markierung, Form und Symbole"),
+    (LN_TAB, "Linienformat", "Aussehen der ausgewählten Beziehung: Form, Farbe, Pfeile, Vorder- und Hintergrund"),
     (TD_TAB, "Tabellenentwurf", "Formatvorlagen, Schattierung und Rahmen der Tabelle"),
     (TL_TAB, "Tabellenlayout", "Zeilen, Spalten, Größe, Ausrichtung und Daten der Tabelle"),
     (PP_TAB, "Papierformat", "Papiergröße, Ränder, Papierfarbe, Hilfslinien und Raster"),
@@ -44,6 +45,7 @@ fn font(active: bool) -> FontId {
 fn tabs(app: &Mindfrei, ui: &Ui, k: &Tok) -> Vec<Tab> {
     let shown = |id: usize| match id {
         PT_TAB => app.pt_tab_shown(),
+        LN_TAB => app.line_tab_shown(),
         TD_TAB | TL_TAB => app.table_tabs_shown(),
         PP_TAB => app.page_tools,
         TB_TAB => app.tb_tab_shown(),

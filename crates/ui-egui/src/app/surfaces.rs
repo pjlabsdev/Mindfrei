@@ -36,6 +36,17 @@ fn export(p: &mut Probe, cat: backstage::ExportCat, view: crate::export::View) {
     page(p, backstage::Page::Export);
 }
 
+/// Menü im Register Schriftkopf öffnen.
+fn title_menu(p: &mut Probe, text: &str) {
+    sheet(p);
+    p.app.open_title_block(None);
+    let (_, texts) = p.frames(vec![], 6);
+    if let Some((r, _)) = texts.iter().find(|(r, t)| t == text && r.top() < 200.0) {
+        p.click(r.center());
+    }
+    p.frames(vec![], 4);
+}
+
 /// Rechtsklick auf den Text `t` (leer: freie Stelle der Arbeitsfläche).
 fn right_click(p: &mut Probe, t: &str) {
     let (_, texts) = p.frames(vec![], 3);
@@ -108,6 +119,8 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
         p.app.tb_sel = Some(1);
         panel(p)
     }),
+    ("Menü Vorlagen des Schriftkopfs", |p| title_menu(p, "Alle Vorlagen")),
+    ("Menü Größe des Schriftkopfs", |p| title_menu(p, "Größe")),
     ("Datei Start", |p| page(p, backstage::Page::Home)),
     ("Datei Neu", |p| page(p, backstage::Page::New)),
     ("Datei Öffnen", |p| page(p, backstage::Page::Open)),
@@ -131,6 +144,14 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
     ("Datei Informationen", |p| page(p, backstage::Page::Info)),
     ("Datei Speichern unter", |p| page(p, backstage::Page::SaveAs)),
     ("Datei Drucken", |p| page(p, backstage::Page::Print)),
+    ("Datei Drucken mit Drucker", |p| {
+        p.app.printing = print_ui::PrintUi::sample();
+        page(p, backstage::Page::Print)
+    }),
+    ("Datei Informationen mit Datei", |p| {
+        let _ = p.app.s.save_over(std::env::temp_dir().join("Mindfrei Beispiel.mm"));
+        page(p, backstage::Page::Info)
+    }),
     ("Datei Drucken Blätter", |p| {
         let ps = crate::page::PageSetup { scale_pct: 400.0, canvas: true, ..Default::default() };
         p.app.s.map.style.page = Some(ps.encode());
@@ -141,6 +162,18 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
     ("Export PDF Map", |p| export(p, backstage::ExportCat::Pdf, crate::export::View::Map)),
     ("Export PDF Gantt", |p| export(p, backstage::ExportCat::Pdf, crate::export::View::Gantt)),
     ("Export Bild", |p| export(p, backstage::ExportCat::Image, crate::export::View::Kanban)),
+    ("Export PDF Gantt mit Schriftkopf", |p| {
+        sheet(p);
+        // die Arbeitsfläche hält beim ersten Zeigen fest, wo das Blatt liegt
+        p.frames(vec![], 3);
+        export(p, backstage::ExportCat::Pdf, crate::export::View::Gantt)
+    }),
+    ("Export Bild als Blatt", |p| {
+        sheet(p);
+        p.frames(vec![], 3);
+        p.app.export_choice.on_sheet = true;
+        export(p, backstage::ExportCat::Image, crate::export::View::Gantt)
+    }),
     ("Export Dateityp", |p| export(p, backstage::ExportCat::FileType, crate::export::View::Map)),
     ("Export Dateityp gewählt", |p| {
         p.app.export_folded = true;
@@ -155,6 +188,9 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
     ("Einstellungen 6", |p| options(p, 6)),
     ("Einstellungen 7", |p| options(p, 7)),
     ("Einstellungen 8", |p| options(p, 8)),
+    ("Einstellungen 9", |p| options(p, 9)),
+    ("Einstellungen 10", |p| options(p, 10)),
+    ("Einstellungen 11", |p| options(p, 11)),
     ("Rechtsklick Punkt", |p| right_click(p, "A1")),
     ("Rechtsklick Aufgabe", |p| right_click(p, "B1")),
     ("Rechtsklick Zentrum", |p| right_click(p, "Mitte")),
@@ -190,6 +226,7 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
     ("Thema formatieren", |p| cmd(p, "dialog.topic")),
     ("Form und Linie", |p| cmd(p, "dialog.mapLook")),
     ("Zoom", |p| cmd(p, "dialog.zoom")),
+    ("Zeitachse und Sammelbalken", |p| cmd(p, "dialog.gantt")),
     ("Raster", |p| {
         p.app.open_grid_dialog();
         p.frames(vec![], 4);

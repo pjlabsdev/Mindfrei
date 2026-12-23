@@ -203,7 +203,12 @@ impl Scene<'_> {
                 }
             }
         }
-        let text_col = n.text_color.as_deref().and_then(parse_hex).unwrap_or(text_col);
+        // eigene Schriftfarbe direkt auf dem Papier: im anderen Modus nicht verschwinden lassen
+        let on_paper = bg.is_none() && own_shape.is_none() && design_in(map, t.dark).map_or(d >= 2, |(x, _)| x.level(d, free).fill.is_none());
+        let text_col = n.text_color.as_deref().and_then(parse_hex).map_or(text_col, |c| {
+            use mindfrei_core::edraw::mode::{contrast, Tone};
+            if on_paper && contrast(c, t.background) < 2.0 { Tone::Text { dark: t.dark }.apply(c) } else { c }
+        });
         // Formen mit Rand um den Text (Raute, Ellipse …): Inhalt im inneren Rechteck
         let outer = r;
         let framed = frame_shape(map, p.id, d);

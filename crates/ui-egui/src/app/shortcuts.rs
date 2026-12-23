@@ -97,6 +97,8 @@ impl Mindfrei {
         let consume = |m: Modifiers, k: Key| ctx.input_mut(|i| i.consume_key(m, k));
 
         let text_focus = ctx.memory(|m| m.focused().is_some());
+        // im Datei-Bereich begonnene Aufnahme eines Tastenkürzels endet mit dessen Verlassen
+        self.key_rec.recording &= self.show_help;
         // Rückfragen, Hilfe und „Ersetzen“ offen: die Map dahinter nicht verändern
         let modal = self.modal_open();
 

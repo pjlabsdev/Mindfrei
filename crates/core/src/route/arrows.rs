@@ -76,10 +76,8 @@ pub(super) fn drawn(layout: &Layout, map: &Map, edges: &[EdgeMemo]) -> Vec<Drawn
             }
         }
     }
-    if !layout.kind.plain_axes() {
-        for a in &layout.axes {
-            push(None, a.clone());
-        }
+    for a in &layout.axes {
+        push(None, a.clone());
     }
     out
 }
@@ -216,15 +214,38 @@ pub(super) fn side_toward(r: Rect, p: P) -> P {
     }
 }
 
-/// Von Hand gebogene Beziehung: Endpunkte auf der Seite, zu der der Ziehpunkt zeigt – in deren
-/// Mitte, nicht an der Ecke.
+/// Von Hand gebogene Beziehung.
 pub(super) fn bent_arrow(layout: &Layout, map: &Map, i: usize) -> Option<Curve> {
     let a = map.arrows.get(i)?;
+    let (ca, cb, bend) = (layout.get(a.from)?.rect.center(), layout.get(a.to)?.rect.center(), a.bend?);
+    with_controls(layout, map, i, (ca.0 + bend[0].0, ca.1 + bend[0].1), (cb.0 + bend[1].0, cb.1 + bend[1].1))
+}
+
+/// Beziehung mit gegebenen Ziehpunkten: Endpunkte auf der Seite, zu der der Ziehpunkt zeigt – in
+/// deren Mitte, nicht an der Ecke.
+fn with_controls(layout: &Layout, map: &Map, i: usize, c1: P, c2: P) -> Option<Curve> {
+    let a = map.arrows.get(i)?;
     let (ra, rb) = (layout.get(a.from)?.rect, layout.get(a.to)?.rect);
-    let (ca, cb, bend) = (ra.center(), rb.center(), a.bend?);
-    let c1 = (ca.0 + bend[0].0, ca.1 + bend[0].1);
-    let c2 = (cb.0 + bend[1].0, cb.1 + bend[1].1);
     Some([port(ra, side_toward(ra, c1), c1, 0.0), c1, c2, port(rb, side_toward(rb, c2), c2, 4.0)])
+}
+
+/// Beziehung an ihrer Mitte ziehen: Ziehpunkte, mit denen die Kurve (anfangs `start`) bei `t` durch
+/// `through` läuft. Beim Biegen wandern auch die Enden an ihren Punkten, deshalb schrittweise.
+pub fn pull_arrow(layout: &Layout, map: &Map, i: usize, start: &Curve, t: f32, through: P) -> Option<Bend> {
+    let off = |c: &Curve| {
+        let q = at(c, t);
+        (q.0 - through.0).powi(2) + (q.1 - through.1).powi(2)
+    };
+    let mut c = with_controls(layout, map, i, start[1], start[2])?;
+    let mut best = c;
+    for _ in 0..12 {
+        let p = pull(&c, t, through);
+        c = with_controls(layout, map, i, p[1], p[2])?;
+        if off(&c) < off(&best) {
+            best = c;
+        }
+    }
+    arrow_bend_of(layout, map, i, &best)
 }
 
 /// Gespeicherte Ziehpunkte einer Beziehung aus einer Kurve (relativ zu den Punktmitten).

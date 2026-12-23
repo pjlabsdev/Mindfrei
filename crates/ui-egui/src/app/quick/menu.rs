@@ -31,7 +31,7 @@ fn entry(text: &str, act: Act) -> Row {
 pub fn customize_menu(app: &mut Mindfrei, ui: &mut Ui) {
     let k = Tok::palette(ui.visuals().dark_mode);
     syslook::menu_head(ui, crate::i18n::tr("Symbolleiste für den Schnellzugriff anpassen"));
-    let mut rows: Vec<Row> = MENU.iter().map(|id| Row::Entry(name_of(id).into(), app.quick.has(id), Some(Act::Toggle(id.to_string())))).collect();
+    let mut rows: Vec<Row> = MENU.iter().map(|id| Row::Entry(name_of(id), app.quick.has(id), Some(Act::Toggle(id.to_string())))).collect();
     rows.push(Row::Sep);
     rows.push(entry("Weitere Befehle …", Act::Customize));
     rows.extend(place_rows(&app.quick));
@@ -130,6 +130,11 @@ fn notes_id() -> egui::Id {
 pub fn note(ui: &Ui, label: &str, icon: Icon, rect: Rect) {
     let n: Note = (ui.layer_id(), rect, label.to_string(), icon);
     ui.ctx().data_mut(|d| d.get_temp_mut_or_default::<Vec<Note>>(notes_id()).push(n));
+}
+
+/// Wie [`note`] für Felder, Kacheln und Pfeile, die ihren Befehl selbst kennen
+pub fn named(ui: &Ui, id: &str, rect: Rect) {
+    note(ui, &format!("={id}"), Icon::Command, rect);
 }
 
 pub fn clear_notes(ctx: &egui::Context) {

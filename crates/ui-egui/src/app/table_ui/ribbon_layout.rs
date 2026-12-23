@@ -26,10 +26,7 @@ pub(in crate::app) fn tab_table_layout(app: &mut Mindfrei, ui: &mut Ui, k: &Tok)
     let (rows, cols) = (t.rows(), t.cols());
     group(ui, k, "Tabelle", |ui| {
         column(ui, |ui| {
-            let s = small_menu(ui, k, Icon::Selection, "Auswählen", "Zelle, Spalte, Zeile oder die ganze Tabelle auswählen", false, true);
-            crate::app::syslook::popup(&s).show(|ui| {
-                menu(app, ui, k, 180.0, &[(Icon::Selection, "Zelle auswählen", "table.selectCell", true), (Icon::Selection, "Spalte auswählen", "table.selectCol", true), (Icon::Selection, "Zeile auswählen", "table.selectRow", true), (Icon::Selection, "Tabelle auswählen", "table.selectTable", true)])
-            });
+            table_select_button(app, ui, k);
             if small(ui, k, Icon::TableGrid, "Gitternetz", "Fehlende Rahmenlinien gestrichelt zeigen (nur am Bildschirm)", app.tbl.gridlines, true).clicked() {
                 app.run("table.gridlines");
             }
@@ -66,10 +63,7 @@ pub(in crate::app) fn tab_table_layout(app: &mut Mindfrei, ui: &mut Ui, k: &Tok)
                     app.run(cmd);
                 }
             }
-            let d = small_menu(ui, k, Icon::TableDelete, "Löschen", "Zellen, Spalten, Zeilen oder die Tabelle löschen", false, true);
-            crate::app::syslook::popup(&d).show(|ui| {
-                menu(app, ui, k, 180.0, &[(Icon::CellsDelete, "Zellen löschen …", "table.deleteCellsDialog", true), (Icon::ColsDelete, "Spalten löschen", "table.deleteCols", true), (Icon::RowsDelete, "Zeilen löschen", "table.deleteRows", true), (Icon::TableDelete, "Tabelle löschen", "table.deleteTable", true)])
-            });
+            table_delete_button(app, ui, k);
         });
     });
     group(ui, k, "Zusammenführen", |ui| {
@@ -87,24 +81,9 @@ pub(in crate::app) fn tab_table_layout(app: &mut Mindfrei, ui: &mut Ui, k: &Tok)
         });
     });
     let open = group_launch(ui, k, "Zellengröße", "Ausrichtung, Abstände, Zeilenhöhe und Spaltenbreite", |ui| {
-        let f = big_menu(ui, k, Icon::TableFit, "Auto-\nAnpassen", "Spaltenbreiten an Inhalt oder Fenster anpassen oder festhalten", false, true);
-        crate::app::syslook::popup(&f).show(|ui| {
-            menu(app, ui, k, 230.0, &[(Icon::TableFit, "Inhalt automatisch anpassen", "table.fit.content", true), (Icon::Fit, "Fenster automatisch anpassen", "table.fit.window", true), (Icon::Lock, "Feste Spaltenbreite", "table.fit.fixed", true)])
-        });
-        let (w, h) = drawn_sizes(id).unwrap_or_default();
+        table_fit_button(app, ui, k);
         column(ui, |ui| {
-            for (icon, tip, now, range, is_row) in [
-                (Icon::RowsEven, "Zeilenhöhe", h.get(a.0).copied(), HEIGHT_RANGE, true),
-                (Icon::ColsEven, "Spaltenbreite", w.get(a.1).copied(), WIDTH_RANGE, false),
-            ] {
-                if let Some(v) = size_field(ui, k, icon, tip, now, range) {
-                    if is_row {
-                        app.exec("table.height", json!({"id": id, "row": a.0, "rows": a.2 - a.0 + 1, "height": v}));
-                    } else {
-                        app.exec("table.width", json!({"id": id, "col": a.1, "cols": a.3 - a.1 + 1, "width": v}));
-                    }
-                }
-            }
+            cell_size_fields(app, ui, k);
         });
         column(ui, |ui| {
             if small(ui, k, Icon::RowsEven, "Zeilen", "Zeilen gleichmäßig verteilen", false, rows > 1).clicked() {
@@ -129,6 +108,7 @@ pub(in crate::app) fn tab_table_layout(app: &mut Mindfrei, ui: &mut Ui, k: &Tok)
                         let on = (l.h, l.v) == (h, v);
                         paint_fill(ui, r, 3.0, &resp, k, on, true);
                         icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(17.0, 17.0)), Icon::CellAlign(x as u8, y as u8), k.text, k.accent);
+                        quick::named(ui, &format!("table.align.{}.{}", v.id(), h.id()), r);
                         if resp.tip_icon(crate::i18n::trf("Text {} {}", &[&tr(vn), &tr(hn)])).clicked() {
                             app.exec_cells("table.format", json!({"align": h.id(), "valign": v.id()}));
                         }
@@ -161,13 +141,36 @@ pub(in crate::app) fn tab_table_layout(app: &mut Mindfrei, ui: &mut Ui, k: &Tok)
     });
 }
 
+/// Zeilenhöhe und Spaltenbreite der markierten Zellen
+fn cell_size_fields(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    let Some((id, a)) = app.table_target() else { return };
+    let (w, h) = drawn_sizes(id).unwrap_or_default();
+    for (icon, tip, now, range, is_row) in [
+        (Icon::RowsEven, "Zeilenhöhe", h.get(a.0).copied(), HEIGHT_RANGE, true),
+        (Icon::ColsEven, "Spaltenbreite", w.get(a.1).copied(), WIDTH_RANGE, false),
+    ] {
+        if let Some(v) = size_field(ui, k, icon, tip, now, range) {
+            if is_row {
+                app.exec("table.height", json!({"id": id, "row": a.0, "rows": a.2 - a.0 + 1, "height": v}));
+            } else {
+                app.exec("table.width", json!({"id": id, "col": a.1, "cols": a.3 - a.1 + 1, "width": v}));
+            }
+        }
+    }
+}
+
+pub(in crate::app) fn cell_size_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    let b = small_menu(ui, k, Icon::TableProps, "Größe", "Zeilenhöhe und Spaltenbreite der markierten Zellen", false, true);
+    crate::app::syslook::popup(&b).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| cell_size_fields(app, ui, k));
+}
+
 /// Zahlenfeld für Höhe bzw. Breite; gibt den Wert zurück, sobald die Eingabe fertig ist.
 fn size_field(ui: &mut Ui, k: &Tok, icon: Icon, tip: &str, now: Option<f32>, range: (f32, f32)) -> Option<f32> {
-    ui.horizontal(|ui| {
+    let row = ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 1.0;
         let (r, _) = ui.allocate_exact_size(vec2(15.0, 23.0), Sense::hover());
         icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(15.0, 15.0)), icon, k.text, k.accent);
-        let id = egui::Id::unique(("pj_table_size", tip));
+        let id = ui.scope_id().with(("pj_table_size", tip));
         let held: Option<f32> = ui.data(|d| d.get_temp(id));
         let mut v = held.or(now).unwrap_or(range.0);
         ui.spacing_mut().interact_size.y = 21.0;
@@ -182,6 +185,28 @@ fn size_field(ui: &mut Ui, k: &Tok, icon: Icon, tip: &str, now: Option<f32>, ran
             ui.data_mut(|d| d.remove::<f32>(id));
         }
         done.then_some(v)
-    })
-    .inner
+    });
+    quick::named(ui, "menu.cellSize", row.response.rect);
+    row.inner
+}
+
+pub(in crate::app) fn table_select_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    let s = small_menu(ui, k, Icon::Selection, "Auswählen", "Zelle, Spalte, Zeile oder die ganze Tabelle auswählen", false, true);
+    crate::app::syslook::popup(&s).show(|ui| {
+        menu(app, ui, k, 180.0, &[(Icon::Selection, "Zelle auswählen", "table.selectCell", true), (Icon::Selection, "Spalte auswählen", "table.selectCol", true), (Icon::Selection, "Zeile auswählen", "table.selectRow", true), (Icon::Selection, "Tabelle auswählen", "table.selectTable", true)])
+    });
+}
+
+pub(in crate::app) fn table_delete_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    let d = small_menu(ui, k, Icon::TableDelete, "Löschen", "Zellen, Spalten, Zeilen oder die Tabelle löschen", false, true);
+    crate::app::syslook::popup(&d).show(|ui| {
+        menu(app, ui, k, 180.0, &[(Icon::CellsDelete, "Zellen löschen …", "table.deleteCellsDialog", true), (Icon::ColsDelete, "Spalten löschen", "table.deleteCols", true), (Icon::RowsDelete, "Zeilen löschen", "table.deleteRows", true), (Icon::TableDelete, "Tabelle löschen", "table.deleteTable", true)])
+    });
+}
+
+pub(in crate::app) fn table_fit_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    let f = big_menu(ui, k, Icon::TableFit, "Auto-\nAnpassen", "Spaltenbreiten an Inhalt oder Fenster anpassen oder festhalten", false, true);
+    crate::app::syslook::popup(&f).show(|ui| {
+        menu(app, ui, k, 230.0, &[(Icon::TableFit, "Inhalt automatisch anpassen", "table.fit.content", true), (Icon::Fit, "Fenster automatisch anpassen", "table.fit.window", true), (Icon::Lock, "Feste Spaltenbreite", "table.fit.fixed", true)])
+    });
 }

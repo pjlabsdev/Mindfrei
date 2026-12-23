@@ -3,20 +3,6 @@
 
 use super::*;
 
-/// Felder eines neuen Schriftkopfs.
-pub const TITLE_BLOCK_DEFAULT: &[(&str, &str)] = &[
-    ("Titel", "{titel}"),
-    ("Projekt", ""),
-    ("Organisation", ""),
-    ("Erstellt von", ""),
-    ("Geprüft von", ""),
-    ("Datum", "{datum}"),
-    ("Version", "1.0"),
-    ("Maßstab", "{maßstab}"),
-    ("Format", "{format}"),
-    ("Blatt", "{seite} / {seiten}"),
-];
-
 /// Mitgelieferte Vorlage für einen Schriftkopf (Normblatt).
 pub struct TbPreset {
     pub id: &'static str,
@@ -24,8 +10,10 @@ pub struct TbPreset {
     pub tip: &'static str,
     /// Bezeichnung und Inhalt
     pub fields: &'static [(&'static str, &'static str)],
-    /// Aufteilung (Zwölftel, groß) je Feld; leer = automatisch
-    pub layout: &'static [(u8, bool)],
+    /// Aufteilung je Feld
+    pub layout: &'static [TbSpan],
+    /// Breite des Kastens in mm bei Größe 100 %
+    pub width_mm: f32,
     /// Rahmen, den die Vorlage setzt; `None` lässt den Rahmen der Map, wie er ist
     pub frame: Option<Frame>,
 }
@@ -34,67 +22,105 @@ const NORM: Option<Frame> = Some(Frame { kind: FrameKind::Norm, filing: true, zo
 const SIMPLE: Option<Frame> = Some(Frame { kind: FrameKind::Simple, filing: false, zones: false });
 const SIMPLE_FILING: Option<Frame> = Some(Frame { kind: FrameKind::Simple, filing: true, zones: false });
 
-/// Zerlegt eine Feldliste in Felder und Aufteilung (zur Übersetzungszeit).
+/// Baut eine Vorlage aus Feldern mit Bezeichnung, Inhalt, Breite in Zwölfteln, Zeilen und „groß“.
 macro_rules! preset {
-    ($id:literal, $name:literal, $tip:literal, $frame:expr, [$(($l:literal, $v:literal, $s:literal, $b:literal)),* $(,)?]) => {
-        TbPreset { id: $id, name: $name, tip: $tip, fields: &[$(($l, $v)),*], layout: &[$(($s, $b)),*], frame: $frame }
+    ($id:literal, $name:literal, $tip:literal, $frame:expr, $width:literal, [$(($l:literal, $v:literal, $s:literal, $r:literal, $b:literal)),* $(,)?]) => {
+        TbPreset { id: $id, name: $name, tip: $tip, fields: &[$(($l, $v)),*], layout: &[$(TbSpan::new($s, $b).tall($r)),*], width_mm: $width, frame: $frame }
     };
 }
 
-/// Vorlagen der Galerie im Menüband (erste = Standard).
+/// Mitgelieferte Vorlagen (erste = Standard). Das erste Feld ist immer der Titel.
 pub const TITLE_BLOCK_PRESETS: &[TbPreset] = &[
-    TbPreset { id: "standard", name: "Standard", tip: "Titel, Projekt, Organisation, Ersteller, Prüfer, Datum, Version, Maßstab, Format, Blatt", fields: TITLE_BLOCK_DEFAULT, layout: &[], frame: None },
-    TbPreset {
-        id: "compact",
-        name: "Kompakt",
-        tip: "Titel, Ersteller, Datum und Blatt in einer Zeile",
-        fields: &[("Titel", "{titel}"), ("Erstellt von", ""), ("Datum", "{datum}"), ("Blatt", "{seite} / {seiten}")],
-        layout: &[],
-        frame: None,
-    },
-    preset!("iso7200", "ISO 7200", "Normschriftfeld nach DIN EN ISO 7200 mit Normrahmen nach ISO 5457 (Heftrand, Feldeinteilung, Mittenmarken)", NORM, [
-        ("Titel", "{titel}", 8, true), ("Sachnummer", "", 4, true),
-        ("Rechtlicher Eigentümer", "", 4, false), ("Ergänzender Titel", "", 8, false),
-        ("Verantwortliche Abteilung", "", 3, false), ("Technische Referenz", "", 3, false), ("Dokumentenart", "", 3, false), ("Dokumentenstatus", "", 3, false),
-        ("Erstellt durch", "", 3, false), ("Genehmigt von", "", 3, false), ("Änderungsindex", "A", 2, false), ("Ausgabedatum", "{datum}", 2, false), ("Sprache", "", 2, false),
-        ("Maßstab", "{maßstab}", 3, false), ("Format", "{format}", 3, false), ("Blatt", "{seite} / {seiten}", 6, false),
+    preset!("standard", "Standard", "Titel, Projekt, Organisation, Ersteller, Prüfer, Datum, Version, Maßstab, Format, Blatt", None, 180.0, [
+        ("Titel", "{titel}", 8, 2, true), ("Organisation", "", 4, 1, false), ("Projekt", "", 4, 1, false), ("Erstellt von", "", 4, 1, false),
+        ("Geprüft von", "", 4, 1, false), ("Datum", "{datum}", 2, 1, false), ("Version", "1.0", 2, 1, false), ("Maßstab", "{maßstab}", 4, 1, false),
+        ("Format", "{format}", 4, 1, false), ("Blatt", "{seite} / {seiten}", 4, 1, false),
     ]),
-    preset!("technical", "Technisch", "Wie bei technischen Zeichnungen: Zeichnungsnummer, Gezeichnet, Geprüft, Freigegeben, Revision", None, [
-        ("Titel", "{titel}", 8, true), ("Zeichnungsnummer", "", 4, true),
-        ("Projekt", "", 6, false), ("Organisation", "", 6, false),
-        ("Gezeichnet", "", 3, false), ("Geprüft", "", 3, false), ("Freigegeben", "", 3, false), ("Datum", "{datum}", 3, false),
-        ("Revision", "A", 3, false), ("Maßstab", "{maßstab}", 3, false), ("Format", "{format}", 3, false), ("Blatt", "{seite} / {seiten}", 3, false),
+    preset!("compact", "Kompakt", "Titel, Ersteller, Datum und Blatt in einer Zeile", None, 180.0, [
+        ("Titel", "{titel}", 6, 1, true), ("Erstellt von", "", 2, 1, false), ("Datum", "{datum}", 2, 1, false), ("Blatt", "{seite} / {seiten}", 2, 1, false),
     ]),
-    preset!("workshop", "Werkstatt", "Klassisches Schriftfeld für Werkstattzeichnungen: Benennung, Zeichnungsnummer, Werkstoff, Bearbeitet/Geprüft/Norm, mit Normrahmen", NORM, [
-        ("Benennung", "{titel}", 8, true), ("Zeichnungsnummer", "", 4, true),
-        ("Werkstoff", "", 6, false), ("Maßstab", "{maßstab}", 3, false), ("Gewicht", "", 3, false),
-        ("Bearbeitet", "", 3, false), ("Datum", "{datum}", 3, false), ("Geprüft", "", 3, false), ("Norm", "", 3, false),
-        ("Firma", "", 6, false), ("Änderung", "", 2, false), ("Format", "{format}", 2, false), ("Blatt", "{seite} / {seiten}", 2, false),
+    preset!("iso7200", "ISO 7200", "Normschriftfeld nach DIN EN ISO 7200 mit Normrahmen nach ISO 5457 (Heftrand, Feldeinteilung, Mittenmarken)", NORM, 180.0, [
+        ("Titel", "{titel}", 6, 2, true), ("Rechtlicher Eigentümer", "", 3, 1, false), ("Dokumentenart", "", 3, 1, false), ("Sachnummer", "", 3, 1, false),
+        ("Dokumentenstatus", "", 3, 1, false), ("Ergänzender Titel", "", 6, 1, false), ("Verantwortliche Abteilung", "", 3, 1, false), ("Technische Referenz", "", 3, 1, false),
+        ("Erstellt durch", "", 3, 1, false), ("Genehmigt von", "", 3, 1, false), ("Änderungsindex", "A", 3, 1, false), ("Ausgabedatum", "{datum}", 3, 1, false),
+        ("Sprache", "", 3, 1, false), ("Maßstab", "{maßstab}", 3, 1, false), ("Format", "{format}", 3, 1, false), ("Blatt", "{seite} / {seiten}", 3, 1, false),
     ]),
-    preset!("building", "Bauplan", "Plankopf für Bau- und Architekturpläne: Bauvorhaben, Bauherr, Planverfasser, Planinhalt, Plannummer, Index, mit Heftrand", SIMPLE_FILING, [
-        ("Bauvorhaben", "{titel}", 12, true),
-        ("Bauherr", "", 6, false), ("Planverfasser", "", 6, false),
-        ("Planinhalt", "", 8, false), ("Planart", "Entwurfsplanung", 4, false),
-        ("Plannummer", "", 4, false), ("Planindex", "a", 2, false), ("Maßstab", "{maßstab}", 3, false), ("Format", "{format}", 3, false),
-        ("Gezeichnet", "", 3, false), ("Geprüft", "", 3, false), ("Datum", "{datum}", 3, false), ("Blatt", "{seite} / {seiten}", 3, false),
+    preset!("technical", "Technisch", "Wie bei technischen Zeichnungen: Zeichnungsnummer, Gezeichnet, Geprüft, Freigegeben, Revision", None, 180.0, [
+        ("Titel", "{titel}", 8, 2, true), ("Organisation", "", 4, 1, false), ("Projekt", "", 4, 1, false), ("Gezeichnet", "", 2, 1, false),
+        ("Geprüft", "", 2, 1, false), ("Freigegeben", "", 2, 1, false), ("Datum", "{datum}", 2, 1, false), ("Zeichnungsnummer", "", 4, 2, true),
+        ("Revision", "A", 2, 1, false), ("Maßstab", "{maßstab}", 2, 1, false), ("Format", "{format}", 2, 1, false), ("Blatt", "{seite} / {seiten}", 2, 1, false),
     ]),
-    preset!("quality", "Dokumentenlenkung", "Für Qualitätsmanagement: Dokumentnummer, Version, Status, Gültig ab, Vertraulichkeit, Erstellt/Geprüft/Freigegeben", SIMPLE, [
-        ("Dokumenttitel", "{titel}", 9, true), ("Dokumentnummer", "", 3, true),
-        ("Version", "1.0", 2, false), ("Status", "Entwurf", 3, false), ("Gültig ab", "", 3, false), ("Vertraulichkeit", "intern", 4, false),
-        ("Erstellt", "", 3, false), ("Geprüft", "", 3, false), ("Freigegeben", "", 3, false), ("Seite", "{seite} / {seiten}", 3, false),
+    preset!("workshop", "Werkstatt", "Klassisches Schriftfeld für Werkstattzeichnungen: Benennung, Zeichnungsnummer, Werkstoff, Bearbeitet/Geprüft/Norm, mit Normrahmen", NORM, 180.0, [
+        ("Benennung", "{titel}", 8, 2, true), ("Werkstoff", "", 2, 1, false), ("Gewicht", "", 2, 1, false), ("Maßstab", "{maßstab}", 2, 1, false),
+        ("Format", "{format}", 2, 1, false), ("Bearbeitet", "", 2, 1, false), ("Geprüft", "", 2, 1, false), ("Norm", "", 2, 1, false),
+        ("Datum", "{datum}", 2, 1, false), ("Zeichnungsnummer", "", 4, 2, true), ("Firma", "", 4, 1, false), ("Änderung", "", 2, 1, false),
+        ("Blatt", "{seite} / {seiten}", 2, 1, false),
     ]),
-    preset!("project", "Projekt", "Für Projektpläne: Projektnummer, Kunde, Projektleitung, Status, Version", None, [
-        ("Titel", "{titel}", 8, true), ("Projektnummer", "", 4, true),
-        ("Projekt", "", 6, false), ("Kunde", "", 6, false),
-        ("Projektleitung", "", 4, false), ("Status", "", 4, false), ("Version", "1.0", 4, false),
-        ("Datum", "{datum}", 4, false), ("Format", "{format}", 4, false), ("Blatt", "{seite} / {seiten}", 4, false),
+    preset!("building", "Bauplan", "Plankopf für Bau- und Architekturpläne: Bauvorhaben, Bauherr, Planverfasser, Planinhalt, Plannummer, Index, mit Heftrand", SIMPLE_FILING, 180.0, [
+        ("Bauvorhaben", "{titel}", 8, 2, true), ("Bauherr", "", 4, 1, false), ("Planverfasser", "", 4, 1, false), ("Planinhalt", "", 5, 1, false),
+        ("Planart", "Entwurfsplanung", 3, 1, false), ("Plannummer", "", 4, 2, true), ("Gezeichnet", "", 2, 1, false), ("Geprüft", "", 2, 1, false),
+        ("Datum", "{datum}", 2, 1, false), ("Planindex", "a", 2, 1, false), ("Maßstab", "{maßstab}", 4, 1, false), ("Format", "{format}", 4, 1, false),
+        ("Blatt", "{seite} / {seiten}", 4, 1, false),
     ]),
-    preset!("meeting", "Besprechung", "Für Workshops und Besprechungen: Termin, Ort, Moderation, Teilnehmende", None, [
-        ("Titel", "{titel}", 12, true),
-        ("Termin", "{datum}", 4, false), ("Ort", "", 4, false), ("Moderation", "", 4, false),
-        ("Teilnehmende", "", 9, false), ("Blatt", "{seite} / {seiten}", 3, false),
+    preset!("quality", "Dokumentenlenkung", "Für Qualitätsmanagement: Dokumentnummer, Version, Status, Gültig ab, Vertraulichkeit, Erstellt/Geprüft/Freigegeben", SIMPLE, 180.0, [
+        ("Dokumenttitel", "{titel}", 6, 2, true), ("Dokumentnummer", "", 3, 1, false), ("Version", "1.0", 3, 1, false), ("Status", "Entwurf", 3, 1, false),
+        ("Gültig ab", "", 3, 1, false), ("Erstellt", "", 3, 1, false), ("Geprüft", "", 3, 1, false), ("Freigegeben", "", 2, 1, false),
+        ("Vertraulichkeit", "intern", 2, 1, false), ("Seite", "{seite} / {seiten}", 2, 1, false),
     ]),
-    TbPreset { id: "minimal", name: "Nur Titel", tip: "Nur Titel und Datum", fields: &[("Titel", "{titel}"), ("Datum", "{datum}")], layout: &[], frame: None },
+    preset!("project", "Projekt", "Für Projektpläne: Projektnummer, Kunde, Projektleitung, Status, Version", None, 180.0, [
+        ("Titel", "{titel}", 8, 2, true), ("Projektnummer", "", 4, 1, false), ("Kunde", "", 4, 1, false), ("Projekt", "", 4, 1, false),
+        ("Projektleitung", "", 4, 1, false), ("Status", "", 2, 1, false), ("Version", "1.0", 2, 1, false), ("Datum", "{datum}", 4, 1, false),
+        ("Format", "{format}", 4, 1, false), ("Blatt", "{seite} / {seiten}", 4, 1, false),
+    ]),
+    preset!("meeting", "Besprechung", "Für Workshops und Besprechungen: Termin, Ort, Moderation, Teilnehmende", None, 180.0, [
+        ("Titel", "{titel}", 8, 2, true), ("Termin", "{datum}", 4, 1, false), ("Ort", "", 4, 1, false), ("Moderation", "", 3, 1, false),
+        ("Teilnehmende", "", 7, 1, false), ("Blatt", "{seite} / {seiten}", 2, 1, false),
+    ]),
+    preset!("minimal", "Nur Titel", "Nur Titel und Datum", None, 120.0, [
+        ("Titel", "{titel}", 9, 1, true), ("Datum", "{datum}", 3, 1, false),
+    ]),
+    preset!("isoCompact", "ISO 7200 kompakt", "Nur die Pflichtfelder nach DIN EN ISO 7200 in drei Zeilen", SIMPLE, 180.0, [
+        ("Titel", "{titel}", 6, 2, true), ("Rechtlicher Eigentümer", "", 6, 1, false), ("Sachnummer", "", 3, 1, false), ("Dokumentenart", "", 3, 1, false),
+        ("Erstellt durch", "", 3, 1, false), ("Genehmigt von", "", 3, 1, false), ("Ausgabedatum", "{datum}", 3, 1, false), ("Blatt", "{seite} / {seiten}", 3, 1, false),
+    ]),
+    preset!("strip", "Fußleiste", "Eine Zeile über die ganze Blattbreite, lässt der Map am meisten Platz", None, 400.0, [
+        ("Titel", "{titel}", 4, 1, true), ("Organisation", "", 2, 1, false), ("Erstellt von", "", 2, 1, false), ("Datum", "{datum}", 1, 1, false),
+        ("Version", "1.0", 1, 1, false), ("Maßstab", "{maßstab}", 1, 1, false), ("Blatt", "{seite} / {seiten}", 1, 1, false),
+    ]),
+    preset!("narrow", "Schmal", "Schmaler Kasten für kleine Blätter und Hochformat", None, 110.0, [
+        ("Titel", "{titel}", 12, 2, true), ("Erstellt von", "", 6, 1, false), ("Geprüft von", "", 6, 1, false), ("Datum", "{datum}", 4, 1, false),
+        ("Version", "1.0", 4, 1, false), ("Blatt", "{seite} / {seiten}", 4, 1, false),
+    ]),
+    preset!("schedule", "Terminplan", "Für Terminpläne und Gantt-Diagramme: Auftraggeber, Projektleitung, Projektbeginn, Projektende, Planstand", None, 180.0, [
+        ("Titel", "{titel}", 8, 2, true), ("Projektnummer", "", 4, 1, false), ("Auftraggeber", "", 4, 1, false), ("Projektleitung", "", 4, 1, false),
+        ("Projektbeginn", "", 2, 1, false), ("Projektende", "", 2, 1, false), ("Planstand", "{datum}", 2, 1, false), ("Blatt", "{seite} / {seiten}", 2, 1, false),
+    ]),
+    preset!("approval", "Freigabe", "Mit hohen Feldern für Unterschriften: Erstellt, Geprüft, Freigegeben", SIMPLE, 180.0, [
+        ("Titel", "{titel}", 8, 2, true), ("Dokumentnummer", "", 4, 1, false), ("Version", "1.0", 4, 1, false), ("Erstellt", "", 3, 2, false),
+        ("Geprüft", "", 3, 2, false), ("Freigegeben", "", 3, 2, false), ("Datum", "{datum}", 3, 1, false), ("Blatt", "{seite} / {seiten}", 3, 1, false),
+    ]),
+    preset!("changes", "Änderungsstand", "Mit Zeile für die letzte Änderung: Index, Beschreibung, Datum, Name", SIMPLE, 180.0, [
+        ("Titel", "{titel}", 8, 2, true), ("Dokumentnummer", "", 4, 2, true), ("Änderungsindex", "A", 2, 1, false), ("Beschreibung der Änderung", "", 6, 1, false),
+        ("Geändert am", "{datum}", 2, 1, false), ("Geändert von", "", 2, 1, false), ("Erstellt", "", 3, 1, false), ("Geprüft", "", 3, 1, false),
+        ("Freigegeben", "", 4, 1, false), ("Blatt", "{seite} / {seiten}", 2, 1, false),
+    ]),
+    preset!("process", "Prozess", "Für Prozessbeschreibungen: Prozessnummer, Prozesseigner, Geltungsbereich, Gültig ab", SIMPLE, 180.0, [
+        ("Prozess", "{titel}", 8, 2, true), ("Prozessnummer", "", 4, 1, false), ("Prozesseigner", "", 4, 1, false), ("Geltungsbereich", "", 4, 1, false),
+        ("Freigegeben", "", 2, 1, false), ("Gültig ab", "", 2, 1, false), ("Version", "1.0", 2, 1, false), ("Blatt", "{seite} / {seiten}", 2, 1, false),
+    ]),
+    preset!("electrical", "Schaltplan", "Leiste für Schalt- und Anlagenpläne über die ganze Blattbreite: Anlage, Einbauort, Projektnummer, Blatt", NORM, 400.0, [
+        ("Blattinhalt", "{titel}", 4, 2, true), ("Anlage", "", 2, 1, false), ("Einbauort", "", 2, 1, false), ("Kunde", "", 2, 1, false),
+        ("Projektnummer", "", 2, 1, false), ("Bearbeitet", "", 1, 1, false), ("Geprüft", "", 1, 1, false), ("Datum", "{datum}", 1, 1, false),
+        ("Änderung", "", 1, 1, false), ("Zeichnungsnummer", "", 2, 1, false), ("Format", "{format}", 1, 1, false), ("Blatt", "{seite} / {seiten}", 1, 1, false),
+    ]),
+    preset!("inspection", "Prüfbericht", "Für Prüfungen und Audits: Berichtsnummer, Prüfgrundlage, Prüfer, Prüfdatum, Ergebnis", SIMPLE, 180.0, [
+        ("Prüfgegenstand", "{titel}", 8, 2, true), ("Berichtsnummer", "", 4, 1, false), ("Auftraggeber", "", 4, 1, false), ("Prüfgrundlage", "", 4, 1, false),
+        ("Prüfer", "", 2, 1, false), ("Prüfdatum", "{datum}", 2, 1, false), ("Ergebnis", "", 2, 1, false), ("Blatt", "{seite} / {seiten}", 2, 1, false),
+    ]),
+    preset!("management", "Management", "Für Strategie- und Entscheidungsvorlagen: Bereich, Verantwortlich, Status, Vertraulichkeit", None, 180.0, [
+        ("Titel", "{titel}", 8, 2, true), ("Bereich", "", 4, 1, false), ("Verantwortlich", "", 4, 1, false), ("Stand", "{datum}", 3, 1, false),
+        ("Status", "Entwurf", 3, 1, false), ("Vertraulichkeit", "intern", 3, 1, false), ("Blatt", "{seite} / {seiten}", 3, 1, false),
+    ]),
 ];
 
 impl TbPreset {
@@ -105,7 +131,7 @@ impl TbPreset {
         self.fields.iter().map(|(l, v)| (l.to_string(), v.to_string())).collect()
     }
     pub fn layout_owned(&self) -> Vec<TbSpan> {
-        self.layout.iter().map(|&(s, b)| TbSpan::new(s, b)).collect()
+        self.layout.to_vec()
     }
     /// Entsprechen die Bezeichnungen der Felder dieser Vorlage?
     pub fn matches(&self, fields: &[(String, String)]) -> bool {

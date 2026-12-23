@@ -1,6 +1,7 @@
 //! Abschnitte „Aufgabe“ (mit Erinnerung) und „Tags“.
 
 use super::*;
+use crate::app::date_field::TaskDate;
 use crate::app::syslook::{pane_button, pane_toggle, Slider};
 use crate::i18n::{tr, trc};
 use egui::{TextEdit, Ui};
@@ -11,10 +12,19 @@ impl Mindfrei {
         let n = self.s.map.nodes[id].clone();
         let progress = n.attr(crate::model::TASK_PROGRESS).and_then(|v| v.trim_end_matches('%').trim().parse::<f32>().ok());
         let owner = n.attr(crate::model::TASK_OWNER).unwrap_or("").to_string();
-        let hint = [owner.clone(), progress.map(|p| format!("{p:.0} %")).unwrap_or_default()].into_iter().filter(|t| !t.is_empty()).collect::<Vec<_>>().join(" · ");
+        let milestone = crate::more::is_milestone(&n);
+        let kind = if milestone { tr("Meilenstein").to_string() } else { String::new() };
+        let hint = [kind, owner.clone(), progress.map(|p| format!("{p:.0} %")).unwrap_or_default()].into_iter().filter(|t| !t.is_empty()).collect::<Vec<_>>().join(" · ");
         section(ui, "Aufgabe", Sec { reveal: focus, hint, ..Sec::open() }, |ui| {
-            for (label, end) in [("Start", false), ("Ende", true)] {
-                row(ui, trc("Aufgabe", label), |ui| self.task_date_field(ui, id, end, focus && !end));
+            if id != self.s.map.root {
+                row(ui, tr("Art"), |ui| self.task_kind(ui, id, milestone));
+            }
+            if milestone {
+                // ein Meilenstein hat keine Dauer: ein Datum statt Start und Ende
+                row(ui, tr("Datum"), |ui| self.task_date_field(ui, id, TaskDate::Milestone, focus));
+            } else {
+                row(ui, trc("Aufgabe", "Start"), |ui| self.task_date_field(ui, id, TaskDate::Start, focus));
+                row(ui, trc("Aufgabe", "Ende"), |ui| self.task_date_field(ui, id, TaskDate::End, false));
             }
             row(ui, trc("Aufgabe", "Verantwortlich"), |ui| {
                 let mut v = owner;
@@ -50,10 +60,28 @@ impl Mindfrei {
                     self.run("node.remindEdit");
                 }
             });
-            if n.has_task() && pane_button(ui, Icon::Delete, tr("Aufgabe entfernen")).tip(tr("Start, Ende, Verantwortlich und Fortschritt löschen; der Punkt bleibt")).clicked() {
+            if (n.has_task() || milestone) && pane_button(ui, Icon::Delete, tr("Aufgabe entfernen")).tip(tr("Start, Ende, Verantwortlich und Fortschritt löschen; der Punkt bleibt")).clicked() {
                 self.exec("node.task", json!({"start": null, "end": null, "owner": null, "progress": null}));
             }
         });
+    }
+
+    /// Umschalter „Aufgabe“ (Balken) oder „Meilenstein“ (Raute).
+    fn task_kind(&mut self, ui: &mut Ui, id: NodeId, milestone: bool) {
+        let kinds = [
+            (false, "Aufgabe", "Mit Start und Ende, in der Gantt-Ansicht ein Balken"),
+            (true, "Meilenstein", "Ein wichtiger Termin ohne Dauer, in der Gantt-Ansicht eine Raute"),
+        ];
+        for (on, label, tip) in kinds {
+            if pane_toggle(ui, milestone == on, tr(label)).tip(tr(tip)).clicked() && milestone != on {
+                // ein angefangenes Datum gehört noch zur alten Art
+                self.flush_date();
+                self.exec("task.milestone", json!({"id": id, "on": on}));
+                let n = &self.s.map.nodes[id];
+                // ohne Datum steht er nicht im Zeitplan: gleich danach fragen
+                self.focus_task = on && n.attr(crate::model::TASK_START).or(n.attr(crate::model::TASK_END)).is_none();
+            }
+        }
     }
 
     pub(super) fn tags_section(&mut self, ui: &mut Ui, id: NodeId) {

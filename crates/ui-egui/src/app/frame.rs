@@ -91,6 +91,8 @@ impl Mindfrei {
         }
         let dark = self.ui_dark();
         ribbon::UI_DARK.store(dark, std::sync::atomic::Ordering::Relaxed);
+        #[cfg(not(target_arch = "wasm32"))]
+        render::PAPER.set(Some(self.paper_mode()));
         // Akzentfarbe: bei Änderung der Einstellung und wenn das Fenster wieder nach vorne kommt
         // (die Farbe im System kann sich inzwischen geändert haben)
         let focused = ctx.input(|i| i.viewport().focused.unwrap_or(true));
@@ -117,8 +119,7 @@ impl Mindfrei {
         #[cfg(not(target_arch = "wasm32"))]
         {
             let sys_dark = crate::app_icon::system_dark(ctx);
-            if self.icon_dark != Some(sys_dark) && ctx.cumulative_frame_nr() > 1 {
-                crate::app_icon::set(ctx, sys_dark);
+            if self.icon_dark != Some(sys_dark) && ctx.cumulative_frame_nr() > 1 && crate::app_icon::set(ctx, sys_dark) {
                 self.icon_dark = Some(sys_dark);
             }
         }
@@ -147,7 +148,7 @@ impl Mindfrei {
         }
 
         let k = ribbon::Tok::of(self.theme());
-        let bg = self.theme().background;
+        let bg = self.view_theme().background;
         if self.present.is_some() {
             egui::CentralPanel::default().frame(egui::Frame::new().fill(bg)).show(root, |ui| self.presentation(ui));
             return;
@@ -177,6 +178,8 @@ impl Mindfrei {
             // Kennwort-Fenster zuerst: es nimmt Esc, bevor die Backstage-Ansicht schließt
             self.password_dialog(ctx);
             self.color_window(ctx);
+            // „Felder …“ und „Vorlagen verwalten“ unter „Seite einrichten“
+            self.sheet_window(ctx);
             #[cfg(not(target_arch = "wasm32"))]
             self.settings_import_dialog(ctx);
             self.manual_pane(root);
@@ -296,6 +299,8 @@ impl Mindfrei {
             print_sides: self.printing.sides,
             #[cfg(not(target_arch = "wasm32"))]
             print_paper: self.printing.paper.map(str::to_string),
+            #[cfg(not(target_arch = "wasm32"))]
+            print_fit: self.printing.fit,
             custom_keys: self.custom_keys.clone(),
             outline_narrow: self.outline_narrow,
             gantt_today: self.gantt.today,
@@ -305,6 +310,7 @@ impl Mindfrei {
             gantt_critical: self.gantt.critical,
             gantt_baseline: self.gantt.baseline,
             gantt_overdue: self.gantt.overdue,
+            gantt_summary: self.gantt.summary,
             gantt_day_w: self.gantt.day_w,
             spell_check: self.spell_check,
             spell_lang: self.spell_lang.clone(),

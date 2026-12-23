@@ -143,6 +143,73 @@ impl Scene<'_> {
     }
 }
 
+/// Stift, der jede Farbe eines Hintergrundbilds für den anderen Modus umrechnet.
+struct TurnedPen<'a> {
+    pen: &'a mut dyn Pen,
+    from: Color32,
+    to: Color32,
+    /// schon umgerechnete Farben; Hintergründe haben wenige Farben und sehr viele Flächen
+    seen: std::collections::HashMap<Color32, Color32>,
+}
+
+impl TurnedPen<'_> {
+    fn c(&mut self, c: Color32) -> Color32 {
+        if c.a() == 0 {
+            return c;
+        }
+        let (from, to) = (self.from, self.to);
+        *self.seen.entry(c).or_insert_with(|| mindfrei_core::edraw::mode::backdrop(c, from, to))
+    }
+}
+
+impl Pen for TurnedPen<'_> {
+    fn bezier(&mut self, p: [Pos2; 4], w: f32, c: Color32, dashed: bool) {
+        let c = self.c(c);
+        self.pen.bezier(p, w, c, dashed);
+    }
+    fn polyline(&mut self, pts: &[Pos2], w: f32, c: Color32, dashed: bool) {
+        let c = self.c(c);
+        self.pen.polyline(pts, w, c, dashed);
+    }
+    fn rect(&mut self, r: Rect, radius: f32, fill: Color32, stroke: Option<(f32, Color32)>) {
+        let (fill, stroke) = (self.c(fill), stroke.map(|(w, c)| (w, self.c(c))));
+        self.pen.rect(r, radius, fill, stroke);
+    }
+    fn circle(&mut self, p: Pos2, r: f32, fill: Color32, stroke: Option<(f32, Color32)>) {
+        let (fill, stroke) = (self.c(fill), stroke.map(|(w, c)| (w, self.c(c))));
+        self.pen.circle(p, r, fill, stroke);
+    }
+    fn polygon(&mut self, pts: &[Pos2], fill: Color32) {
+        let fill = self.c(fill);
+        self.pen.polygon(pts, fill);
+    }
+    fn fill_shape(&mut self, pts: &[Pos2], fill: Color32) {
+        let fill = self.c(fill);
+        self.pen.fill_shape(pts, fill);
+    }
+    fn text(&mut self, p: Pos2, anchor: Align2, s: &str, size: f32, bold: bool, c: Color32) {
+        let c = self.c(c);
+        self.pen.text(p, anchor, s, size, bold, c);
+    }
+    fn canvas(&self) -> Option<Rect> {
+        self.pen.canvas()
+    }
+}
+
+impl Scene<'_> {
+    /// Hintergrundbild des Designs im Modus des Papiers: gezeichnet wird immer das Original,
+    /// im anderen Modus rechnet ein Zwischenstift die Farben um.
+    pub(super) fn motif_ground(&self, pen: &mut dyn Pen, m: Motif, area: Rect) {
+        let Some((d, pal)) = design_of(self.map) else { return };
+        if mindfrei_core::edraw::mode::native_dark(d, pal) == self.theme.dark {
+            return self.motif_backdrop(pen, m, area);
+        }
+        let theme = d.theme(pal);
+        let mut turned = TurnedPen { pen, from: theme.background, to: self.theme.background, seen: Default::default() };
+        Scene { theme: &theme, ..*self }.motif_backdrop(&mut turned, m, area);
+    }
+}
+
 /// Punkte in gleichen Abständen auf einem Linienzug, je mit Richtung.
 fn along(pts: &[Pos2], step: f32) -> Vec<(Pos2, egui::Vec2)> {
     let total: f32 = pts.windows(2).map(|w| w[0].distance(w[1])).sum();

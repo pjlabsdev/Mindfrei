@@ -73,7 +73,7 @@ fn arrow_json(s: &Session, index: usize, a: &Arrow) -> Json {
     };
     json!({
         "index": index, "from": end(a.from), "to": end(a.to), "label": a.label, "color": a.color, "bend": a.bend.as_ref().map(points),
-        "shape": shape, "dash": l.dash.id(), "start": l.start, "end": l.end, "width": l.width, "labelAt": l.label_at, "mid": l.mid, "labelFormat": l.text.json(crate::textfmt::ARROW_PT),
+        "shape": shape, "dash": l.dash.id(), "start": l.start, "end": l.end, "width": l.width, "labelAt": l.label_at, "mid": l.mid, "back": l.back, "labelFormat": l.text.json(crate::textfmt::ARROW_PT),
     })
 }
 

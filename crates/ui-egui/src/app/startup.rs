@@ -81,7 +81,7 @@ impl Mindfrei {
             tools: Default::default(),
             macros: Default::default(),
             #[cfg(not(target_arch = "wasm32"))]
-            printing: print_ui::PrintUi::new(settings.printer.clone(), settings.print_sides, settings.print_paper.as_deref()),
+            printing: print_ui::PrintUi::new(settings.printer.clone(), settings.print_sides, settings.print_paper.as_deref(), settings.print_fit),
             content: Default::default(),
             custom_keys: settings.custom_keys.clone(),
             key_rec: Default::default(),
@@ -102,6 +102,7 @@ impl Mindfrei {
             author: settings.author.clone().unwrap_or_else(|| std::env::var("USER").or_else(|_| std::env::var("USERNAME")).unwrap_or_default()),
             ctx_world: (0.0, 0.0),
             ctx_on_node: false,
+            ctx_on_arrow: false,
             keytips: Default::default(),
             pending_copy: None,
             edit: None,
@@ -160,7 +161,7 @@ impl Mindfrei {
             spell_lang: settings.spell_lang.clone(),
             spell: Default::default(),
             outline_narrow: settings.outline_narrow,
-            gantt: GanttShow { today: settings.gantt_today, year: settings.gantt_year, weeks: settings.gantt_weeks, week_label: settings.gantt_week_label, critical: settings.gantt_critical, baseline: settings.gantt_baseline, overdue: settings.gantt_overdue, day_w: settings.gantt_day_w },
+            gantt: GanttShow { today: settings.gantt_today, year: settings.gantt_year, weeks: settings.gantt_weeks, week_label: settings.gantt_week_label, critical: settings.gantt_critical, baseline: settings.gantt_baseline, overdue: settings.gantt_overdue, summary: settings.gantt_summary, day_w: settings.gantt_day_w },
             gantt_drag: None,
             gantt_links: Default::default(),
             gantt_view: Default::default(),
@@ -240,6 +241,8 @@ impl Mindfrei {
             obj_focus: false,
             export_choice: Default::default(),
             export_preview: Default::default(),
+            exported: None,
+            save_page: Default::default(),
             paper: None,
             export_cat: Default::default(),
             export_image: "png",
@@ -261,6 +264,11 @@ impl Mindfrei {
                 return t;
             }
         }
+        self.auto_theme()
+    }
+
+    /// Farbthema ohne Vorgabe der Datei, passend zur Arbeitsfläche.
+    fn auto_theme(&self) -> &Theme {
         let dark = self.canvas_dark();
         let t = &self.themes[self.theme.min(self.themes.len() - 1)];
         if t.dark == dark {
@@ -293,16 +301,31 @@ impl Mindfrei {
     /// bei gewähltem Farbschema mit dessen Astfarben.
     pub(crate) fn style_theme(&self, st: &crate::model::MapStyle) -> Theme {
         use mindfrei_core::edraw;
-        if let Some(d) = st.design.and_then(edraw::design) {
-            if let Some(pal) = st.palette.and_then(edraw::palette).or_else(|| edraw::palette(d.palette)) {
-                return d.theme(pal);
-            }
+        if let Some((d, pal)) = edraw::mode::of_style(st) {
+            let dark = self.paper_dark(st, edraw::mode::native_dark(d, pal));
+            let mut t = edraw::mode::design_in(d, pal, dark).theme(pal);
+            t.dark = dark;
+            return t;
         }
-        let mut t = st.theme.as_ref().and_then(|n| self.themes.iter().find(|t| t.name == *n)).cloned().unwrap_or_else(|| self.theme().clone());
+        let named = st.theme.as_ref().and_then(|n| self.themes.iter().find(|t| t.name == *n));
+        let mut t = match named {
+            Some(t) => edraw::mode::theme_in(t, self.paper_dark(st, t.dark)),
+            None => self.auto_theme().clone(),
+        };
         if let Some(pal) = st.palette.and_then(edraw::palette) {
             t.branches = pal.acc.iter().map(|&c| Color32::from_rgb((c >> 16) as u8, (c >> 8) as u8, c as u8)).collect();
         }
         t
+    }
+
+    /// Zeigt das Papier eine Gestaltung dunkel? Eine eigene Hintergrundfarbe entscheidet selbst,
+    /// sonst die Arbeitsfläche; `native` = so ist das Design gezeichnet.
+    fn paper_dark(&self, st: &crate::model::MapStyle, native: bool) -> bool {
+        match st.background.as_deref().and_then(parse_hex) {
+            Some(bg) => render::dark_ground(bg),
+            None if self.canvas_mode == CanvasMode::Original => native,
+            None => self.canvas_dark(),
+        }
     }
 
     /// Thema für die Zeichenfläche, mit eigener Hintergrundfarbe der Map.
@@ -316,10 +339,19 @@ impl Mindfrei {
         t
     }
 
+    /// Papier der Arbeitsfläche, „Wie die Oberfläche“ schon aufgelöst.
+    pub(super) fn paper_mode(&self) -> CanvasMode {
+        match self.canvas_mode {
+            CanvasMode::FollowUi if self.ui_dark() => CanvasMode::Dark,
+            CanvasMode::FollowUi => CanvasMode::Light,
+            m => m,
+        }
+    }
+
     /// Ob die Arbeitsfläche dunkel ist; eigene Einstellung, nur bei „Wie die Oberfläche“ gekoppelt.
     pub(super) fn canvas_dark(&self) -> bool {
         match self.canvas_mode {
-            CanvasMode::Light => false,
+            CanvasMode::Light | CanvasMode::Original => false,
             CanvasMode::Dark => true,
             CanvasMode::FollowUi => self.ui_dark(),
         }

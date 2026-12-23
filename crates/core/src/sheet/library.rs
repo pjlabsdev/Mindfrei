@@ -28,8 +28,11 @@ pub fn library_dir() -> Option<PathBuf> {
     data_base().map(|b| b.join("Normblätter"))
 }
 
-/// Plattformüblicher Datenordner von Mindfrei.
+/// Datenordner von Mindfrei: bei der portablen Fassung neben dem Programm, sonst der plattformübliche.
 pub fn data_base() -> Option<PathBuf> {
+    if let Some(d) = crate::portable::data_dir() {
+        return Some(d);
+    }
     let base = if cfg!(target_os = "macos") {
         std::env::var_os("HOME").map(|h| PathBuf::from(h).join("Library/Application Support"))
     } else if cfg!(windows) {

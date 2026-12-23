@@ -1,43 +1,29 @@
 #!/usr/bin/env python3
-"""Erzeugt alle App-Icons aus assets/app-icon/mindfrei.svg (hell) und mindfrei-dark.svg (dunkel).
+"""Erzeugt alle App-Icons. Die Zeichnung (hell und dunkel, je System und Größe) steht in icon_svg.py.
 
-Wie bei den Crafting Apps: Windows und Linux nutzen die vollflächige Kachel, macOS die Kachel auf
-Apples Raster (784/1024 Körper mit transparentem Rand und Schatten). Jede Größe wird einzeln gerendert, nichts
-wird hochskaliert. .ico und .icns werden hier geschrieben, macOS ist dafür nicht nötig.
+Windows bekommt die vollflächige Kachel, Linux eine mit etwas Rand, macOS die Kachel auf Apples
+Raster mit Schatten. Jede Größe wird einzeln gezeichnet, nichts wird skaliert. .ico und .icns werden
+hier geschrieben, Windows und macOS sind dafür nicht nötig.
 
-    python3 packaging/icons.py
+    python3 packaging/icon_svg.py && python3 packaging/icons.py
 """
-import os, re, struct, subprocess, tempfile
+import os, struct, subprocess, tempfile
 from pathlib import Path
+
+from icon_svg import svg, symbolic
 
 ROOT = Path(__file__).resolve().parents[1]
 DIR = ROOT / "assets/app-icon"
 ID = "dev.pjlabs.mindfrei"
+RENDER = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target")) / "release/examples/render_icon"
 
-def render(svg: Path, size: int, out: Path):
+def render(dark: bool, system: str, size: int, out: Path) -> Path:
     out.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(["cargo", "run", "-q", "--release", "-p", "mindfrei", "--example", "render_icon", "--", str(svg), str(out), str(size)],
-                   cwd=ROOT, check=True)
-
-# macOS: Körper 784/1024 statt der vollen 824 – im Dock (macOS 26) wirkte die Kachel neben den
-# System-Apps sonst zu groß – plus der weiche Schatten unter der Kachel wie bei Apples Icons.
-MAC_BODY = 784 / 1024
-
-def mac_svg(svg: Path, tmp: Path) -> Path:
-    t = svg.read_text()
-    side = 512 / MAC_BODY
-    off = (side - 512) / 2
-    t2 = t.replace('viewBox="0 0 512 512"', f'viewBox="{-off:.3f} {-off:.3f} {side:.3f} {side:.3f}"')
-    assert t2 != t, "viewBox 0 0 512 512 erwartet"
-    shadow = ('<filter id="macshadow" filterUnits="userSpaceOnUse" x="-80" y="-80" width="672" height="700">'
-              '<feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000" flood-opacity=".28"/></filter>')
-    t2 = t2.replace("</defs>", shadow + "</defs>", 1)
-    i = t2.index("</defs>") + len("</defs>")
-    j = t2.rindex("</svg>")
-    t2 = t2[:i] + '<g filter="url(#macshadow)">' + t2[i:j] + "</g>" + t2[j:]
-    p = tmp / ("mac-" + svg.name)
-    p.write_text(t2)
-    return p
+    with tempfile.TemporaryDirectory() as t:
+        src = Path(t) / "icon.svg"
+        src.write_text(svg(dark, system, size))
+        subprocess.run([RENDER, src, out, str(size)], check=True)
+    return out
 
 def write_ico(pngs, out: Path):
     data = [(s, Path(p).read_bytes()) for s, p in pngs]
@@ -56,30 +42,32 @@ def write_icns(slots, out: Path):
         body += typ.encode() + struct.pack(">I", len(b) + 8) + b
     out.write_bytes(b"icns" + struct.pack(">I", len(body) + 8) + body)
 
-def build(stem: str):
-    svg = DIR / f"{stem}.svg"
+# Windows: 16 bis 64 für Titelleiste und Kontextmenü, 24 bis 96 für die Taskleiste, 32 bis 256 für Start,
+# jeweils bei 100 bis 400 % Skalierung
+ICO = (16, 20, 24, 30, 32, 36, 40, 48, 60, 64, 72, 80, 96, 128, 256)
+HICOLOR = (16, 22, 24, 32, 48, 64, 96, 128, 256, 512)
+ICNS = (("icp4", 16), ("icp5", 32), ("icp6", 64), ("ic07", 128), ("ic08", 256), ("ic09", 512), ("ic10", 1024),
+        ("ic11", 32), ("ic12", 64), ("ic13", 256), ("ic14", 512))
+
+def build(stem: str, name: str, dark: bool):
+    render(dark, "windows", 1024, DIR / f"{stem}-1024.png")
+    render(dark, "macos", 512, DIR / f"{stem}-macos-512.png")
+    for s in HICOLOR:
+        render(dark, "linux", s, DIR / f"hicolor/{s}x{s}/apps/{name}.png")
+    scalable = DIR / f"hicolor/scalable/apps/{name}.svg"
+    scalable.parent.mkdir(parents=True, exist_ok=True)
+    scalable.write_text(svg(dark, "linux"))
     with tempfile.TemporaryDirectory() as t:
         tmp = Path(t)
-        mac = mac_svg(svg, tmp)
-        render(svg, 1024, DIR / f"{stem}-1024.png")
-        render(mac, 512, DIR / f"{stem}-macos-512.png")
-        for s in (16, 24, 32, 48, 64, 128, 256, 512):
-            name = ID if stem == "mindfrei" else ID + "-dark"
-            render(svg, s, DIR / f"hicolor/{s}x{s}/apps/{name}.png")
-        sc = DIR / "hicolor/scalable/apps"
-        sc.mkdir(parents=True, exist_ok=True)
-        (sc / (f"{ID}.svg" if stem == "mindfrei" else f"{ID}-dark.svg")).write_text(svg.read_text())
-        ico = []
-        for s in (16, 20, 24, 32, 40, 48, 64, 128, 256):
-            p = tmp / f"ico-{s}.png"; render(svg, s, p); ico.append((s, p))
-        write_ico(ico, DIR / f"{stem}.ico")
-        slots = []
-        for typ, s in (("icp4", 16), ("icp5", 32), ("icp6", 64), ("ic07", 128), ("ic08", 256), ("ic09", 512), ("ic10", 1024),
-                       ("ic11", 32), ("ic12", 64), ("ic13", 256), ("ic14", 512)):
-            p = tmp / f"mac-{typ}-{s}.png"; render(mac, s, p); slots.append((typ, p))
-        write_icns(slots, DIR / f"{stem}.icns")
+        write_ico([(s, render(dark, "windows", s, tmp / f"ico-{s}.png")) for s in ICO], DIR / f"{stem}.ico")
+        mac = {s: render(dark, "macos", s, tmp / f"mac-{s}.png") for s in sorted({s for _, s in ICNS})}
+        write_icns([(typ, mac[s]) for typ, s in ICNS], DIR / f"{stem}.icns")
 
 if __name__ == "__main__":
-    for stem in ("mindfrei", "mindfrei-dark"):
-        build(stem)
-        print("fertig:", stem)
+    cargo = ["cargo", "build", "-q", "--release", "-p", "mindfrei", "--example", "render_icon"]
+    subprocess.run(cargo, cwd=ROOT, check=True)
+    build("mindfrei", ID, False)
+    build("mindfrei-dark", ID + "-dark", True)
+    one = DIR / f"hicolor/symbolic/apps/{ID}-symbolic.svg"
+    one.parent.mkdir(parents=True, exist_ok=True)
+    one.write_text(symbolic())

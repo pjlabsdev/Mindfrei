@@ -134,7 +134,7 @@ fn paper_format_command() {
     assert_eq!((ps.scale_pct, ps.header[2].as_str()), (50.0, "Seite {seite}"));
     s.execute("style.paper", json!({"titleBlock": {"on": true, "corner": "bl", "pages": "first"}})).unwrap();
     let ps = crate::page::PageSetup::decode(s.map.style.page.as_deref().unwrap());
-    assert!(ps.title_block.on && ps.title_block.corner == crate::page::Corner::BottomLeft && ps.title_block.fields.len() == crate::page::TITLE_BLOCK_DEFAULT.len());
+    assert!(ps.title_block.on && ps.title_block.corner == crate::page::Corner::BottomLeft && ps.title_block.fields.len() == crate::page::TITLE_BLOCK_PRESETS[0].fields.len());
     s.execute("style.paper", json!({"titleBlock": {"fields": [["Kunde", "ACME"], ["Nr.", "7"]]}})).unwrap();
     let ps = crate::page::PageSetup::decode(s.map.style.page.as_deref().unwrap());
     assert_eq!(ps.title_block.fields, vec![("Kunde".to_string(), "ACME".to_string()), ("Nr.".to_string(), "7".to_string())]);

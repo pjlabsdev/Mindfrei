@@ -132,6 +132,28 @@ impl Mindfrei {
         }
     }
 
+    /// Menü einer Beziehung: Ebene wie bei Formen in Word, dann Verlauf und Löschen.
+    pub(in crate::app) fn context_menu_arrow(&mut self, ui: &mut Ui) {
+        let Some(i) = self.picked_arrow() else { return ui.close() };
+        for (icon, label, id) in [(Icon::LineFront, "In den Vordergrund", "arrow.front"), (Icon::LineBack, "In den Hintergrund", "arrow.back")] {
+            self.context_run(ui, icon, label, id, self.command_enabled(id));
+        }
+        ui.separator();
+        if icon_item(ui, Icon::ResetLine, "Linienform zurücksetzen", self.s.map.arrows[i].bend.is_some()).clicked() {
+            self.exec("arrow.set", json!({"index": i, "bend": null}));
+            ui.close();
+        }
+        if icon_item(ui, Icon::LineSwap, "Beziehung umkehren", true).clicked() {
+            self.reverse_arrow(i);
+            ui.close();
+        }
+        ui.separator();
+        if icon_item(ui, Icon::Delete, "Beziehung löschen", true).clicked() {
+            self.remove_arrow(i);
+            ui.close();
+        }
+    }
+
     pub(in crate::app) fn context_menu_canvas(&mut self, ui: &mut Ui, world: (f32, f32)) {
         self.context_run(ui, Icon::Paste, "Einfügen", "edit.paste", true);
         ui.separator();

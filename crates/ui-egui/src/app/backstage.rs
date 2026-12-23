@@ -11,21 +11,30 @@ use egui::{RichText, Ui};
 
 mod print_export;
 mod choice;
+mod page_setup;
 mod preview;
 pub use preview::Preview;
 use choice::content_choice;
+use page_setup::page_setup;
 #[cfg(not(target_arch = "wasm32"))]
 use preview::preview;
 mod pages;
 mod recent_list;
+mod info;
+#[cfg(not(target_arch = "wasm32"))]
+mod save_as;
 mod options;
-mod options_behaviour;
+mod options_gantt;
+pub(in crate::app) use options_gantt::{axis_fields, summary_fields, DIALOG_LABEL_W};
 pub use print_export::*;
 use pages::*;
+use info::info;
+pub use save_as::SavePage;
+pub(in crate::app) use save_as::type_name;
 use recent_list::recent;
 pub(crate) use pages::with_ext;
 #[cfg(not(target_arch = "wasm32"))]
-pub(in crate::app) use pages::tile_row_text;
+pub(in crate::app) use pages::{section, square_button};
 pub use options::*;
 
 const NAV_W: f32 = 196.0;
@@ -87,6 +96,9 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
     let k = Tok::of(app.theme());
     let t = app.theme().clone();
     let mut out = Out::default();
+    if page != Page::Export {
+        app.exported = None;
+    }
     egui::Panel::left("backstage_nav")
         .exact_size(NAV_W)
         .resizable(false)
@@ -145,7 +157,7 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
         egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
             egui::Frame::NONE.inner_margin(egui::Margin { left: 44, right: 32, top: 26, bottom: 32 }).show(ui, |ui| {
                 // Drucken und Exportieren nutzen die ganze Breite für die Vorschau, Einstellungen teilen sie selbst auf
-                if !matches!(page, Page::Print | Page::Export | Page::Options) {
+                if !matches!(page, Page::Print | Page::Export | Page::Options | Page::SaveAs | Page::Info) {
                     ui.set_max_width(CONTENT_W.min(ui.available_width()));
                 }
                 let heading = if page == Page::Home { greeting() } else { crate::i18n::tr(page.label()).to_string() };
@@ -168,18 +180,8 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
                         ui.add_space(20.0);
                         recent(app, ui, &k, &mut out);
                     }
-                    Page::Info => info(app, ui, &k),
-                    Page::SaveAs => {
-                        let target = app.s.path.as_ref().map(|p| p.display().to_string()).unwrap_or_else(|| crate::i18n::tr("noch nicht gespeichert").into());
-                        ui.label(RichText::new(crate::i18n::trf("Aktuell: {}", &[&target])).color(k.dim));
-                        ui.add_space(12.0);
-                        #[cfg(not(target_arch = "wasm32"))]
-                        if tile_row(ui, &k, Icon::Save, "Speicherort wählen …", "Als .mm speichern – lesbar in Freeplane und FreeMind").clicked()
-                            && app.save(true)
-                        {
-                            out.close = true;
-                        }
-                    }
+                    Page::Info => info(app, ui, &k, &mut out),
+                    Page::SaveAs => save_as::save_as_page(app, ui, &k, &mut out),
                     Page::Print => print_page(app, ui, &k, &mut out),
                     Page::Options => options_page(app, ui, &k),
                     Page::Export => export_page(app, ui, &k),

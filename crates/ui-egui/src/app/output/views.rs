@@ -190,8 +190,16 @@ impl Mindfrei {
         let reserve = setup.title_reserve(page);
         let top = t + if setup.title_block.corner.bottom() { 0.0 } else { reserve };
         let (aw, ah) = ((page.0 - l - r).max(20.0), (page.1 - t - b - reserve).max(20.0));
-        let wish = paper_scale(sel.view) * setup.scale();
-        let parts = self.captures(sel, aw / wish);
+        let base = paper_scale(sel.view);
+        let wish = if setup.fit_one || setup.fit_width { base } else { base * setup.scale() };
+        let mut parts = self.captures(sel, aw / wish);
+        if let (true, Shown::Gantt, [c]) = (setup.fit_one, sel.view, &parts[..]) {
+            // viele Zeilen auf einer Seite: Die Zeitachse nutzt trotzdem die ganze Breite
+            let z = ah / c.area.height();
+            if z < aw / c.area.width() * 0.98 {
+                parts = self.captures(sel, aw / z);
+            }
+        }
         // Blätter: Stück, Maßstab, erste und letzte Kante der Zeilen
         let mut cuts = Vec::new();
         for (part, c) in parts.iter().enumerate() {
@@ -228,8 +236,8 @@ impl Mindfrei {
             let vars = |_: u32| {
                 let mut v = self.page_vars(&ps, &sheets, n);
                 v.pages = total;
-                // eine Ansicht hat keinen Zeichnungsmaßstab
-                v.scale = "–".into();
+                // Folien füllen ihr Blatt und haben keinen Maßstab
+                v.scale = if c.fill { "–".into() } else { crate::page::scale_ratio(near_scale(z / base)) };
                 v
             };
             let build = |_: (f32, f32), _: Pos2, _: f32| {
@@ -261,4 +269,10 @@ fn band(c: &Captured, id: usize, y0: f32, y1: f32, at: Pos2, z: f32) -> String {
         at.x - r.left() * z,
         at.y - r.top() * z
     )
+}
+
+/// Ansichten passen sich der Breite des Blatts an und weichen dabei um Bruchteile ab: Im Schriftkopf
+/// soll dann „1:2“ stehen, nicht „1:2,01“.
+fn near_scale(f: f32) -> f32 {
+    crate::page::SCALES.iter().map(|s| s.0).find(|s| (f / s - 1.0).abs() < 0.02).unwrap_or(f)
 }

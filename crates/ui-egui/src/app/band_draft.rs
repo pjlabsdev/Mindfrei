@@ -18,7 +18,7 @@ impl Mindfrei {
         let ps = self.page_setup();
         let (key, now) = if d.footer { ("footer", &ps.footer) } else { ("header", &ps.header) };
         if d.text != *now {
-            self.exec("style.paper", json!({key: d.text}));
+            self.set_paper(json!({key: d.text}));
         }
     }
 

@@ -14,7 +14,6 @@ Alle Äste einklappen	Collapse all branches
 Alles\nausklappen	Expand\nall
 Alles\neinklappen	Collapse\nall
 Allgemein	General
-Als .mm speichern – lesbar in Freeplane und FreeMind	Save as .mm – readable in Freeplane and FreeMind
 Als Gliederung bearbeiten	Edit as outline
 Als PDF speichern …	Save as PDF …
 An das zentrale Thema anhängen	Attach to the central topic
@@ -34,7 +33,6 @@ Ausrichtung	Alignment
 Ausschneiden	Cut
 Auswahl\nzeigen	Zoom to\nselection
 AutoSpeichern	AutoSave
-AutoSpeichern: Änderungen sofort in die geöffnete Datei schreiben	AutoSave: write changes to the open file immediately
 Automatisch	Automatic
 Bearbeiten	Edit
 Beenden	Quit
@@ -186,7 +184,6 @@ Seitenleiste mit Text, Notiz, Aufgabe …	Side panel with text, note, task …
 Sortieren A–Z	Sort A–Z
 Speichern	Save
 Speichern unter	Save as
-Speicherort wählen …	Choose a location …
 Sprechblase am Punkt	Speech bubble on the topic
 Start	Home
 Start, Ende, Verantwortlich, Fortschritt	Start, end, owner, progress
@@ -212,7 +209,6 @@ Unterpunkte alphabetisch sortieren	Sort subtopics alphabetically
 Unterpunkte ein- oder ausblenden (Leertaste)	Show or hide subtopics (Space)
 Unterstrichen	Underline
 Updates	Updates
-Vektor-PDF in diesem Papierformat	Vector PDF in this paper size
 Verbinden	Connect
 Vergrößern	Zoom in
 Verkleinern	Zoom out
@@ -228,7 +224,6 @@ Wiederholen	Redo
 Zeitachse	Timeline
 Zen-\nModus	Zen\nmode
 Zentriert	Center
-Ziehen verschiebt Punkte frei (sonst: Umschalt + Ziehen); Alt beim Loslassen hängt um	Dragging moves topics freely (otherwise: Shift + drag); Alt on release re-attaches
 Ziehen verschiebt Punkte frei, statt sie umzuhängen (sonst: Umschalt + Ziehen). Alt beim Loslassen hängt um.	Dragging moves topics freely instead of re-attaching them (otherwise: Shift + drag). Alt on release re-attaches.
 Zoom	Zoom
 Zuletzt verwendet	Recent
@@ -253,34 +248,23 @@ Serif	Serif
 Festbreite	Monospace
 Sprache	Language
 Einstellungen	Settings
-Bearbeiten und Auswahl	Editing and selection
-Speichern und Wiederherstellung	Saving and recovery
-Schriften und Text	Fonts and text
 Erweitert	Advanced
 Tastenkürzel	Keyboard shortcuts
 Sprache der Oberfläche	Interface language
 Wird sofort übernommen.	Applied immediately.
-Standardschrift neuer Maps	Default font for new maps
 Standardgröße der Hauptäste	Default size of main branches
 Schriftbeispiel	Font sample
 Gruppe	Group
 Rückgängig-Schritte	Undo steps
-Absturzsicherung alle	Crash backup every
 Sekunden	seconds
 Automatisches Speichern	Automatic saving
 An Fenster anpassen	Fit to window
 Bildschirmlupe	Magnifier
-Animationen beim Klicken (wie in Office)	Click animations (as in Office)
-Optionen für Agenten (MCP)	Options for agents (MCP)
 Einstellungen zurücksetzen	Reset settings
 Formatleiste	Mini toolbar
 Freies Verschieben	Free positioning
 Auswahlrahmen	Selection frame
-Ziehen im Leeren wählt Punkte mit einem Rahmen aus (sonst: Fläche verschieben)	Dragging in empty space selects topics with a frame (otherwise: move the canvas)
-Fläche verschieben: rechte oder mittlere Maustaste, Leertaste + Ziehen oder Scrollen	Move the canvas: right or middle mouse button, Space + drag or scroll
 Willkommen	Welcome
-Installierte Version	Installed version
-Zeigt die Einstellung für MCP-fähige Agenten:	Shows the setup for MCP-capable agents:
 Alle Einstellungen auf Standard	All settings to default
 Keine	None
 Neue Maps	New maps
@@ -485,7 +469,6 @@ Notizen an jedem Punkt	Notes on every topic
 Notizen erscheinen beim Darüberfahren und im Eigenschaften-Feld.	Notes appear on hover and in the properties panel.
 Punkte per Ziehen umhängen	Move topics by dragging
 noch nicht gespeichert	not saved yet
-Aktuell: {}	Current: {}
 Bild (.png)	Image (.png)
 Die ganze Map als Bild in doppelter Auflösung	The whole map as an image at double resolution
 Bild (.jpg)	Image (.jpg)
@@ -1165,7 +1148,6 @@ Register|Start	Home
 Aufgabe|Start	Start
 Aufgabe|Ende	End
 Maßstab	Scale
-Auf ein Blatt verkleinern	Shrink to one sheet
 Kopfzeile	Header
 Maßstab {}	Scale {}
 Maßstab: 1 Blatt	Scale: 1 sheet
@@ -1434,8 +1416,6 @@ Alle Formatierungen löschen	Clear all formatting
 Groß-/Kleinschreibung	Change case
 Oberfläche: {} (Systemschrift, nicht mitgeliefert)	Interface: {} (system font, not bundled)
 eigene Schrift	custom font
-Schrift der Oberfläche	Interface font
-auf diesem System nicht vorhanden	not available on this system
 Wie Office ({})	Like Office ({})
 Mitgelieferte Schrift:	Bundled font:
 Menüband, Menüs und Dialoge; die Map behält ihre eigene Schrift. Wird sofort übernommen.	Ribbon, menus and dialogs; the map keeps its own font. Applied immediately.
@@ -1473,7 +1453,6 @@ PDF-Dokument erstellen	Create PDF document
 Bild erstellen	Create image
 Dateityp ändern	Change file type
 Layout, Farben, Schriften und Bilder bleiben erhalten	Layout, colors, fonts and images are preserved
-Papierformat, Maßstab und Schriftkopf wie unter „Drucken“ eingestellt	Paper size, scale and title block as set under “Print”
 Der Inhalt lässt sich nicht einfach ändern	The content cannot easily be changed
 Kostenlose PDF-Viewer gibt es für jedes System	Free PDF viewers are available for every system
 PDF-Dokument\nerstellen	Create PDF\ndocument
@@ -2270,7 +2249,6 @@ Wörterbücher auflisten	List dictionaries
 Zum Wörterbuch hinzufügen	Add to dictionary
 Überprüfen	Review
 Beim Schreiben prüfen	Check as you type
-Falsch geschriebene Wörter beim Schreiben rot unterstreichen	Underline misspelled words in red as you type
 Wörterbuch:	Dictionary:
 Automatisch ({})	Automatic ({})
 Kein Wörterbuch gefunden. Mindfrei nutzt Hunspell-Wörterbücher des Systems (Linux: Paket hunspell-de-de) oder von LibreOffice; eigener Ordner über MINDFREI_DICT_PATH.	No dictionary found. Mindfrei uses the system's Hunspell dictionaries (Linux: package hunspell-en-us) or those of LibreOffice; set your own folder with MINDFREI_DICT_PATH.
@@ -2497,7 +2475,7 @@ Keine passende Vorlage.	No matching template.
 Vorlagendatei (.normblatt) in die eigenen Vorlagen aufnehmen	Add a template file (.normblatt) to your own templates
 Nur eigene Vorlagen lassen sich umbenennen	Only your own templates can be renamed
 Nur eigene Vorlagen lassen sich löschen	Only your own templates can be deleted
-Eingefügt. Beim Arbeiten zeigt nur die Mindmap das Blatt.	Inserted. While you work, only the mind map shows the sheet.
+Eingefügt. Das Blatt erscheint in Vorschau, Druck und Export jeder Ansicht, beim Arbeiten nur in der Mindmap.	Inserted. The sheet appears in the preview, print and export of every view; while you work, only in the mind map.
 Vorlage angewendet: {}	Template applied: {}
 Vorlagen verwalten …	Manage templates …
 Aktuelles Normblatt als Vorlage speichern …	Save current sheet as template …
@@ -2566,7 +2544,6 @@ Gantt: Kalenderwochen ein/aus	Gantt: calendar weeks on/off
 Gantt: „KW“ vor der Wochenzahl ein/aus	Gantt: “W” before the week number on/off
 Beschriftung der Kalenderwochen	Calendar week labels
 Zoom beim Öffnen:	Zoom when opening:
-Animationen:	Animations:
 Auf ein Feld im Schriftkopf klicken, um es hier zu bearbeiten.	Click a field in the title block to edit it here.
 Blätter	Sheets
 Gewähltes Feld	Selected field
@@ -2601,29 +2578,20 @@ Als ein Punkt	As one topic
 Der Text hat {} Zeilen. Wie soll er eingefügt werden?	The text has {} lines. How should it be pasted?
 Als Gliederung wird jede Zeile ein Punkt, eingerückte Zeilen werden Unterpunkte.	As an outline, every line becomes a topic and indented lines become subtopics.
 Beim Start	At startup
-Zuletzt geöffnete Datei wieder öffnen	Reopen the last opened file
-Startseite mit den zuletzt verwendeten Dateien zeigen	Show the start page with recent files
-Neue, leere Mindmap anlegen	Create a new, blank mind map
 Eine Datei, die beim Start übergeben wird (z. B. per Doppelklick im Dateimanager), öffnet sich immer.	A file passed at startup (for example by double-clicking it in the file manager) always opens.
-Doppelklick auf eine leere Stelle	Double-click on an empty spot
 Freies Thema anlegen	Add a floating topic
 Map einpassen	Fit the map
 Nichts tun	Do nothing
-Text aus anderen Programmen einfügen	Pasting text from other programs
 Jedes Mal fragen	Ask every time
 Als Gliederung wird jede Zeile ein Punkt, eingerückte Zeilen werden Unterpunkte. Text aus Mindfrei selbst behält immer seine Punkte.	As an outline, every line becomes a topic and indented lines become subtopics. Text copied within Mindfrei always keeps its topics.
 Klick auf das Link-Zeichen öffnet den Link	Clicking the link mark opens the link
 Alt-Klick auf den Punkt öffnet den Link immer.	Alt-clicking the topic always opens the link.
 (Klick auf das Link-Zeichen oder Alt-Klick öffnet den Link)	(Click the link mark or Alt-click to open the link)
 Große Bilder beim Einfügen verkleinern	Shrink large images when inserting
-Längste Seite höchstens	Longest side at most
 Pixel	pixels
 Bilder werden in der Map-Datei gespeichert. Verkleinern hält die Datei klein; ohne bleibt die volle Auflösung erhalten.	Images are stored in the map file. Shrinking keeps the file small; without it, full resolution is kept.
-Anzeige und Verlauf	Display and history
-Anzahl zuletzt verwendeter Dateien:	Number of recent files:
 Schritte für Rückgängig:	Undo steps:
 Mehr Schritte für Rückgängig brauchen bei großen Maps mehr Arbeitsspeicher.	More undo steps need more memory with large maps.
-Links öffnen	Opening links
 Tabelle zeichnen	Draw table
 Zelle, Spalte, Zeile oder die ganze Tabelle auswählen	Select a cell, column, row or the whole table
 Zelle auswählen	Select cell
@@ -3029,7 +2997,6 @@ Danach den Punkt anklicken, zu dem der Link führen soll	Then click the topic th
 Datum und Uhrzeit der Erinnerung wählen	Choose date and time of the reminder
 Der Infotext erklärt, was eine Schaltfläche oder ein Symbol tut, sobald die Maus darüber ruht.	The tip explains what a button or icon does once the mouse rests on it.
 Diese Beziehung löschen; die Punkte bleiben	Delete this relationship; the topics stay
-Erscheint nach	Appears after
 Freies Thema wird zum Hauptast	The floating topic becomes a main branch
 Größe, Farbe, kursiv und unterstrichen wieder wie im Design	Size, color, italic and underline as in the design again
 Hauptast links vom zentralen Thema	Main branch left of the central topic
@@ -3037,7 +3004,6 @@ Hauptast rechts vom zentralen Thema	Main branch right of the central topic
 Idee in die gewählte Gruppe legen	Put the idea into the selected group
 Infotext über Schaltflächen mit Beschriftung zeigen	Show tips on buttons with a label
 Infotext über Symbolen ohne Beschriftung zeigen	Show tips on icons without a label
-Infotexte	Tooltips
 Karten in jeder Spalte sortieren	Sort the cards in every column
 Kommentar mit Name und Datum an den Punkt hängen	Attach a comment with name and date to the topic
 Neue Zeile für eine Tag-Gruppe	New row for a tag group
@@ -3096,20 +3062,14 @@ Eigene Normblatt-Vorlagen ({})	Your own standard sheet templates ({})
 Die jetzigen Einstellungen werden ersetzt. Eigene Wörter kommen hinzu, gleichnamige Farben und Vorlagen werden ersetzt. Die geöffnete Map bleibt unverändert.	The current settings are replaced. Your own words are added, colors and templates with the same name are replaced. The open map stays unchanged.
 Das ist keine Einstellungsdatei von Mindfrei	This is not a Mindfrei settings file
 Die Datei ist zu groß für eine Einstellungsdatei	The file is too large for a settings file
-Ziehen am zentralen Thema	Dragging the central topic
 Nur das Thema verschieben	Move only the topic
 Ganze Map verschieben	Move the whole map
 Arbeitsfläche verschieben	Move the canvas
-Mit Umschalt gilt das jeweils andere: Thema oder ganze Map. Blatt und Raster bleiben dabei liegen. Bei Zeitachse, Fischgräte, Tabelle und Ringen bewegt sich immer die ganze Map. Ist „Freie Lage“ aus, bleibt das Thema fest und nur Umschalt + Ziehen verschiebt.	Hold Shift for the other one: topic or whole map. The sheet and grid stay where they are. In timeline, fishbone, table and ring layouts the whole map always moves. When “Free position” is off, the topic stays fixed and only Shift + drag moves it.
 Freie Lage ist aus: Umschalt + Ziehen verschiebt das zentrale Thema	Free position is off: Shift + drag moves the central topic
-Kopieren umfasst	Copy includes
 Thema mit Unterpunkten	Topic with subtopics
-Kopierte Themen einfügen	Pasting copied topics
 Alles beibehalten	Keep everything
 Format des Ziels	Destination formatting
 Ohne Unterpunkte	Without subtopics
-Gilt für ⌘C und ⌘V. Für einen einzelnen Vorgang: „Kopieren als“ und „Einfügen als“ im Kontextmenü oder unter Start › Zwischenablage.	Applies to ⌘C and ⌘V. For a single step, use “Copy as” and “Paste as” in the context menu or under Home › Clipboard.
-Bild aus der Zwischenablage einfügen	Pasting an image from the clipboard
 In das gewählte Thema	Into the selected topic
 Als neuer Unterpunkt	As a new subtopic
 Kopieren als	Copy as
@@ -3156,7 +3116,6 @@ Gemessen bei Maßstab 1:1	Measured at scale 1:1
 Gestrichelte Linie am Seitenrand; wird nicht gedruckt	Dashed line at the page margin; not printed
 Gestrichelte Linien zwischen den Blättern; werden nicht gedruckt	Dashed lines between the sheets; not printed
 Gilt beim freien Verschieben. ⌘ + Ziehen setzt es aus.	Applies when moving topics freely. ⌘ + drag suspends it.
-Gilt für alle vier Seiten; einzeln im Register Papierformat	Applies to all four sides; set them individually in the Paper size tab
 Hauptlinien	Major lines
 Hellblau	Light blue
 Hellgelb	Light yellow
@@ -3216,7 +3175,6 @@ unbekannte Rasterart „{}“ (dots, lines, crosses)	unknown grid type “{}” 
 unbekannte Seitenränder „{}“ ({})	unknown margins “{}” ({})
 unbekannte Stelle „{}“ (corner, center)	unknown anchor “{}” (corner, center)
 unbekanntes Raster „{}“ ({})	unknown grid “{}” ({})
-Überall gleich	Same on all sides
 der Punkt ist eingeklappt und hat keine Lage – erst ausklappen	the topic is collapsed and has no position – expand it first
 Papiertöne	Paper tones
 <Trennzeichen>	<Separator>
@@ -3413,7 +3371,6 @@ Schnelldruck	Quick print
 An „{}“ gesendet	Sent to “{}”
 Kein Drucker gefunden	No printer found
 Druckauftrag wird gesendet …	Sending the print job …
-Sendet an „{}“	Sends to “{}”
 Suche nach Druckern …	Looking for printers …
 {} (Standard)	{} (default)
 Kopien	Copies
@@ -3422,9 +3379,7 @@ An langer Kante spiegeln	Flip on long edge
 An kurzer Kante spiegeln	Flip on short edge
 Papier im Drucker	Paper in the printer
 Wie die Seiten	Same as the pages
-Größere Seiten werden auf das Papier im Drucker verkleinert.	Larger pages are scaled down to the paper in the printer.
 Im PDF-Programm öffnen …	Open in the PDF viewer …
-Ansehen und mit allen Einstellungen drucken	View and print with all settings
 „{}“ fehlt: Das Drucksystem CUPS ist nicht installiert.	“{}” is missing: the CUPS printing system is not installed.
 Das Drucksystem antwortet nicht.	The printing system is not responding.
 PDF nicht lesbar: {}	PDF not readable: {}
@@ -3612,3 +3567,313 @@ Ausgeschaltet verschwindet die Liste überall und neue Dateien kommen nicht dazu
 Zuletzt geöffnet	Last opened
 Heute, {}	Today, {}
 Gestern, {}	Yesterday, {}
+Für alle Seiten der Datei gleich	The same for all pages of the file
+Aus: Jede Seite behält ihr eigenes Papierformat, ihren Rahmen und ihren Schriftkopf	Off: each page keeps its own paper size, frame and title block
+Alle Blätter	All sheets
+Nur ungerade Blätter	Odd sheets only
+Nur gerade Blätter	Even sheets only
+Bestimmte Blätter	Selected sheets
+Blattnummern und Bereiche, durch Kommas getrennt, z. B. 1-3, 5	Sheet numbers and ranges separated by commas, e.g. 1-3, 5
+Seiten pro Blatt	Pages per sheet
+1 Seite pro Blatt	1 page per sheet
+{} Seiten pro Blatt	{} pages per sheet
+Seitenränder	Margins
+Benutzerdefiniert	Custom
+Skalierung	Scaling
+Auf eine Seite einpassen	Fit to one page
+Auf Seitenbreite einpassen	Fit to page width
+Kopf und Fuß	Header and footer
+Felder …	Fields …
+Lage	Position
+Als ganzes Blatt mit Papierformat, Rahmen und Schriftkopf	As a whole sheet with paper size, frame and title block
+Jedes Blatt wird ein eigenes Bild in 300 dpi; sonst zeigt das Bild nur den Inhalt	Each sheet becomes its own 300 dpi image; otherwise the image shows only the content
+Papierformat, Maßstab, Rahmen und Schriftkopf sind unten wählbar	Choose paper size, scale, frame and title block below
+An das Fenster anpassen	Fit to window
+Seitenbreite im Fenster	Page width in the window
+Diese Blätter gibt es nicht	These sheets do not exist
+Blätter bitte als Zahlen angeben, z. B. 1-3, 5	Enter sheets as numbers, e.g. 1-3, 5
+Zu große Seiten verkleinern	Shrink oversized pages
+An das Papier anpassen	Fit to paper
+Tatsächliche Größe	Actual size
+Seitengröße	Page size
+Maßstab: Breite	Scale: width
+auf Seitenbreite ({})	fitted to page width ({})
+Angehalten	Paused
+Datei öffnen	Open file
+Dateinamen hier eingeben	Enter file name here
+Dateispeicherort öffnen	Open file location
+Der Ordner lässt sich nicht lesen: {}	The folder can't be read: {}
+Die Mindmap ist noch nicht gespeichert	The mind map has not been saved yet
+Diesen Namen verwendet das System selbst.	The system reserves this name.
+Dieser Computer	This computer
+Dieser Drucker hat keine eigenen Einstellungen.	This printer has no settings of its own.
+Dokumente	Documents
+Downloads	Downloads
+Druckauftrag	Print job
+Druckereigenschaften	Printer properties
+Einstellungen des Druckers im System öffnen	Open the printer's settings in the system
+Erstellen	Create
+Erstellt: {}	Created: {}
+Es entsteht eine Kopie in diesem Dateityp. Geöffnet bleibt die Mindmap.	This creates a copy in this file type. The mind map stays open.
+Farbdruck	Print in color
+Getrennt (1,1  2,2  3,3)	Uncollated (1,1  2,2  3,3)
+Gilt für Mindmaps, die noch keine Datei haben. Sonst beginnen Speichern unter und Exportieren im Ordner der Datei.	Applies to mind maps that have no file yet. Otherwise Save as and Export start in the folder of the file.
+Hier gibt es keine Ordner und keine Dateien dieses Typs.	There are no folders and no files of this type here.
+Im Ordner zeigen	Show in folder
+Info|Erstellt	Created
+Letzte Änderung	Last modified
+Mindfrei-Mindmap	Mindfrei mind map
+Name des neuen Ordners	Name of the new folder
+Neuer Ordner	New folder
+Noch keine Ordner verwendet.	No folders used yet.
+Ordner aus der Liste wählen	Choose a folder from the list
+Ordner wird gelesen …	Reading folder …
+PDF nach dem Erstellen öffnen	Open the PDF after creating it
+Pfad kopieren	Copy path
+Pfad kopiert	Path copied
+Reihenfolge	Collation
+Relevante Datumsangaben	Related dates
+Schreibtisch	Desktop
+Schwarzweißdruck	Print in black and white
+Sortiert (1,2,3  1,2,3)	Collated (1,2,3  1,2,3)
+Speicherort neuer Mindmaps	Location for new mind maps
+Weitere Optionen …	More options …
+Zuletzt verwendete Ordner	Recent folders
+Änderungsdatum	Date modified
+Öffnet das Dateifenster des Systems	Opens the system's file dialog
+Übergeordneter Ordner	Parent folder
+„{}“ gibt es in diesem Ordner schon. Ersetzen?	“{}” already exists in this folder. Replace it?
+Diese Zeichen sind in Dateinamen nicht erlaubt: \ / : * ? " < > |	These characters are not allowed in file names: \ / : * ? " < > |
+Mit Start und Ende, in der Gantt-Ansicht ein Balken	With start and end, a bar in the Gantt view
+Ein wichtiger Termin ohne Dauer, in der Gantt-Ansicht eine Raute	An important date without duration, a diamond in the Gantt view
+Jahr über den Monaten zeigen	Show the year above the months
+Kalenderwochen zeigen	Show calendar weeks
+Beschriftung:	Label:
+Linie beim heutigen Tag zeigen	Show a line at today’s date
+Sammelbalken	Summary bars
+Sammelbalken über zusammengehörigen Aufgaben zeigen	Show summary bars above related tasks
+Feine Linie	Fine line
+Schmaler Balken	Slim bar
+Kräftig mit Spitzen	Bold with pointed ends
+Wie der Ast	Same as branch
+Fortschritt im Sammelbalken zeigen	Show progress in the summary bar
+Ein Sammelbalken reicht vom ersten Start bis zum letzten Ende aller Aufgaben unter einem Thema.	A summary bar runs from the first start to the last end of all tasks below a topic.
+Gilt auch für Druck und Export. Ein Doppelklick auf die Zeitachse der Gantt-Ansicht öffnet dieselben Einstellungen.	Also applies to printing and export. Double-clicking the timeline in the Gantt view opens the same settings.
+Doppelklicken, um Zeitachse und Sammelbalken einzustellen	Double-click to set up the timeline and summary bars
+Zeitachse und Sammelbalken	Timeline and summary bars
+Zeitachse und Sammelbalken …	Timeline and summary bars …
+Gantt: Sammelbalken ein/aus	Gantt: summary bars on/off
+Gantt: Zeitachse und Sammelbalken einstellen	Gantt: set up timeline and summary bars
+Anzeige	Display
+Name, Aussehen und Start von Mindfrei festlegen.	Set your name, the appearance and how Mindfrei starts.
+Festlegen, was im Fenster zu sehen ist.	Choose what is shown in the window.
+Festlegen, was Maus, Kopieren und Einfügen tun.	Choose what the mouse, copy and paste do.
+Rechtschreibprüfung und Wörterbuch wählen.	Choose spell checking and the dictionary.
+Zeitachse und Sammelbalken der Gantt-Ansicht einstellen.	Set up the timeline and summary bars of the Gantt view.
+Schriften der Oberfläche und neuer Maps wählen.	Choose the fonts of the interface and of new maps.
+Festlegen, wie Mindmaps gespeichert und gesichert werden.	Choose how mind maps are saved and backed up.
+Sprache der Menüs, Fenster und der Hilfe wählen.	Choose the language of menus, windows and help.
+Befehle für die Symbolleiste für den Schnellzugriff wählen.	Choose the commands on the Quick Access Toolbar.
+Eigene Tastenkürzel vergeben und alle Kürzel nachschlagen.	Assign your own shortcuts and look up all of them.
+Festlegen, wann Mindfrei nach neuen Versionen sucht.	Choose when Mindfrei looks for new versions.
+KI-Assistenten verbinden, Einstellungen übertragen oder zurücksetzen.	Connect AI assistants, transfer or reset settings.
+Symbolleiste anpassen	Customize toolbar
+Falsch geschriebene Wörter rot unterstreichen	Underline misspelled words in red
+Anzeigesprache:	Display language:
+hier nicht vorhanden	not available here
+Schrift der Oberfläche:	Interface font:
+Mitgelieferte Schrift	Bundled font
+Standardschrift neuer Maps:	Default font for new maps:
+Mitgelieferte Schriften ansehen	Preview bundled fonts
+Mausaktionen	Mouse actions
+Auf leerer Fläche ziehen:	Drag on an empty area:
+Die Arbeitsfläche verschieben Sie immer auch mit der rechten oder mittleren Maustaste, mit Leertaste + Ziehen oder durch Scrollen.	You can always move the canvas with the right or middle mouse button, with Space + drag or by scrolling.
+Punkte mit Rahmen auswählen	Select topics with a frame
+Auf leere Fläche doppelklicken:	Double-click an empty area:
+Einen Punkt ziehen:	Drag a topic:
+Bei „Frei verschieben“ hängt Alt beim Loslassen den Punkt um. Bei „An anderen Punkt hängen“ verschiebt Umschalt + Ziehen ihn frei.	With “Move freely”, holding Alt on release re-attaches the topic. With “Attach to another topic”, Shift + drag moves it freely.
+An anderen Punkt hängen	Attach to another topic
+Zentrales Thema ziehen:	Drag the central topic:
+Mit Umschalt gilt das jeweils andere: Thema oder ganze Map. Blatt und Raster bleiben dabei liegen. Bei Zeitachse, Fischgräte, Tabelle und Ringen bewegt sich immer die ganze Map. Hängt Ziehen Punkte um, statt sie frei zu verschieben, bleibt das Thema fest und nur Umschalt + Ziehen verschiebt es.	Hold Shift for the other one: topic or whole map. The sheet and grid stay where they are. In timeline, fishbone, table and ring layouts the whole map always moves. If dragging re-attaches topics instead of moving them freely, the central topic stays fixed and only Shift + drag moves it.
+Kopieren und Einfügen	Copy and paste
+Beim Kopieren übernehmen:	When copying, include:
+Gilt für ⌘C. Für einen einzelnen Vorgang: „Kopieren als“ im Kontextmenü oder unter Start › Zwischenablage.	Applies to ⌘C. For a single step, use “Copy as” in the context menu or under Home › Clipboard.
+Kopierte Themen einfügen:	Paste copied topics:
+Gilt für ⌘V. Für einen einzelnen Vorgang: „Einfügen als“ im Kontextmenü oder unter Start › Zwischenablage.	Applies to ⌘V. For a single step, use “Paste as” in the context menu or under Home › Clipboard.
+Text aus anderen Programmen einfügen:	Paste text from other programs:
+Bild aus der Zwischenablage einfügen:	Paste an image from the clipboard:
+Bilder und Links	Images and links
+Längste Seite höchstens:	Longest side at most:
+Mindmaps speichern	Save mind maps
+Nach einem Absturz wiederherstellen	Recover after a crash
+Sicherung anlegen alle:	Make a backup every:
+Neue Versionen	New versions
+Installierte Version:	Installed version:
+Tasten aufnehmen, Befehl wählen, „Hinzufügen“ klicken.	Record keys, choose a command, click “Add”.
+KI-Assistenten (MCP)	AI assistants (MCP)
+Diesen Text in die Einstellungen eines MCP-fähigen Assistenten einfügen, dann kann er Mindmaps lesen und bearbeiten:	Paste this text into the settings of an MCP-capable assistant so that it can read and edit mind maps:
+Erhalten bleiben Ihre Mindmaps, die zuletzt geöffneten Dateien, Ihr Name für Kommentare und eigene Tastenkürzel.	Your mind maps, recent files, your name for comments and custom shortcuts are kept.
+Mindfrei personalisieren	Personalize Mindfrei
+Mindfrei öffnet:	Mindfrei opens:
+Zuletzt geöffnete Datei	Last opened file
+Neue, leere Mindmap	New, blank mind map
+Bedienung	Working with Mindfrei
+Animationen beim Klicken zeigen	Show click animations
+Infotext erscheint nach:	Show tip after:
+Seitenleiste mit Text, Notiz und Aufgabe zeigen	Show side panel with text, note and task
+Anzahl der Einträge:	Number of entries:
+Bisherige Einträge:	Existing entries:
+Eigene Farbe	Custom color
+Weitere Farben	More colors
+Punkte anlegen und bearbeiten	Create and edit topics
+Punkte ordnen und verschieben	Arrange and move topics
+Auswählen und navigieren	Select and navigate
+Text formatieren	Format text
+Links, Kommentare, Suchen	Links, comments, search
+Datei und Programm	File and program
+AutoSpeichern einschalten	Turn on AutoSave
+Mindfrei schreibt jede Änderung sofort in die geöffnete Datei.	Mindfrei writes every change to the open file right away.
+Ordner:	Folder:
+Alle Anordnungen	All layouts
+Alle Vorlagen des Schriftkopfs	All title block templates
+Ausrichtung der Äste	Branch direction
+Bild (Menü)	Picture (menu)
+Bild in Standardgröße	Picture at default size
+Bild spiegeln	Flip picture
+Bildeffekt	Picture effect
+Bildeffekte	Picture effects
+Bildfarbe	Picture colour
+Bildkorrekturen	Picture corrections
+Bildqualität	Picture quality
+Bildtransparenz	Picture transparency
+blau	blue
+Blätter mit Schriftkopf	Sheets with title block
+Dafür zuerst ein Feld des Schriftkopfs auswählen	First select a field of the title block
+Druckmaßstab {}	Print scale {}
+Einfügeoptionen	Paste options
+Eingerahmt	Framed
+Farbe des Hauptasts mit allen Unterpunkten	Colour of the main branch with all its subtopics
+Farben der Map	Map colours
+Farbige Linien ein/aus	Coloured lines on/off
+Feld bearbeiten	Edit field
+Feld groß	Large field
+Feld nach hinten	Move field back
+Feld nach vorne	Move field forward
+Feldbreite	Field width
+Felder automatisch anordnen	Arrange fields automatically
+Form der Map	Map shape
+Fußzeile bearbeiten	Edit footer
+Füllung des Themas	Topic fill
+gelb	yellow
+grün	green
+Handgezeichnet ein/aus	Hand-drawn on/off
+Hervorhebungsfarbe	Highlight colour
+Hilfslinie	Guide
+Hintergrundmuster	Background pattern
+Höhe und Breite des Bilds in Zentimetern	Height and width of the picture in centimetres
+In der Tabelle auswählen	Select in table
+In der Tabelle löschen	Delete in table
+Kommentare löschen	Delete comments
+Kopfzeile bearbeiten	Edit header
+lila	purple
+Markiert	Highlight
+Mittel	Moderate
+Ohne Rand	No margin
+Papierformat schließen	Close page setup
+Papiergröße	Paper dimensions
+Rahmen der Zellen	Cell borders
+Rahmen des Themas	Topic border
+Regenbogenfarben ein/aus	Rainbow colours on/off
+rosa	pink
+Schattierung der Zellen	Cell shading
+Schriftart (Feld)	Font (box)
+Schriftgröße (Feld)	Font size (box)
+Schriftkopf ein/aus	Title block on/off
+Seitenzahl (Menü)	Page number (menu)
+Seitenzahl oben in der Mitte	Page number top centre
+Seitenzahl oben links	Page number top left
+Seitenzahl oben rechts	Page number top right
+Seitenzahl unten links	Page number bottom left
+Seitenzahl unten rechts	Page number bottom right
+Sortieren und anordnen	Sort and arrange
+Spaltenbreite anpassen	AutoFit column width
+Sprache der Rechtschreibung	Spelling language
+Stiftart	Pen style
+Stiftstärke	Pen weight
+Tabelle (Menü)	Table (menu)
+Textrichtung in der Zelle	Text direction in cell
+Verknüpftes Bild einbetten	Embed linked picture
+Wasserzeichen entfernen	Remove watermark
+Weitere Inhalte	More content
+Weitere Themen	More topics
+Zeilenhöhe und Spaltenbreite der markierten Zellen	Row height and column width of the selected cells
+Zellenabstände	Cell margins
+Zellinhalt löschen	Clear cell contents
+Zitat	Quote
+Änderungen aufzeichnen und an anderen Themen wiederholen	Record changes and repeat them on other topics
+Linienformat	Line Format
+Register|Linienformat	Line Format
+Aussehen der ausgewählten Beziehung: Form, Farbe, Pfeile, Vorder- und Hintergrund	Look of the selected relationship: shape, color, arrows, front and back
+In den Vordergrund	Bring to front
+In den Hintergrund	Send to back
+Beziehung in den Vordergrund	Bring relationship to front
+Beziehung in den Hintergrund	Send relationship to back
+Linie und Beschriftung über Themen und Text legen	Place the line and its label above topics and text
+Linie hinter Themen und Text legen, damit sie nichts verdeckt	Place the line behind topics and text so that it covers nothing
+Diese Linie wieder automatisch führen	Route this line automatically again
+Farbe der Beziehungslinie	Color of the relationship line
+Stärke und Strichart der Beziehungslinie	Weight and dash style of the relationship line
+Zuerst eine Beziehung auswählen	Select a relationship first
+Mindmap und Klammern	Mind maps and braces
+Organigramm und Baum	Org charts and trees
+Tabellen und Kacheln	Tables and tiles
+Fischgräte und Kreise	Fishbones and circles
+Sehr klein	Very small
+Klein	Small
+Sehr groß	Very large
+Normgröße	Standard size
+Größe des ganzen Schriftkopfs samt Schrift; 100 % ist die Normgröße nach ISO 7200 (180 mm breit)	Size of the whole title block including text; 100% is the standard size of ISO 7200 (180 mm wide)
+Nur die Breite des Schriftkopfs; Schrift und Zeilenhöhe bleiben	Only the width of the title block; text and row height stay the same
+Entwurfsplanung	Design planning
+intern	internal
+ISO 7200 kompakt	ISO 7200 compact
+Nur die Pflichtfelder nach DIN EN ISO 7200 in drei Zeilen	Only the mandatory fields of ISO 7200 in three rows
+Fußleiste	Bottom strip
+Eine Zeile über die ganze Blattbreite, lässt der Map am meisten Platz	One row across the whole sheet, leaves the most room for the map
+Schmaler Kasten für kleine Blätter und Hochformat	Narrow box for small sheets and portrait format
+Terminplan	Schedule
+Für Terminpläne und Gantt-Diagramme: Auftraggeber, Projektleitung, Projektbeginn, Projektende, Planstand	For schedules and Gantt charts: client, project manager, project start, project end, plan status date
+Auftraggeber	Client
+Projektbeginn	Project start
+Projektende	Project end
+Planstand	Plan as of
+Freigabe	Approval
+Mit hohen Feldern für Unterschriften: Erstellt, Geprüft, Freigegeben	With tall fields for signatures: created, checked, approved
+Änderungsstand	Revision status
+Mit Zeile für die letzte Änderung: Index, Beschreibung, Datum, Name	With a row for the latest change: index, description, date, name
+Beschreibung der Änderung	Description of change
+Geändert am	Changed on
+Geändert von	Changed by
+Prozess	Process
+Für Prozessbeschreibungen: Prozessnummer, Prozesseigner, Geltungsbereich, Gültig ab	For process descriptions: process number, process owner, scope, valid from
+Prozessnummer	Process number
+Prozesseigner	Process owner
+Geltungsbereich	Scope
+Schaltplan	Circuit diagram
+Leiste für Schalt- und Anlagenpläne über die ganze Blattbreite: Anlage, Einbauort, Projektnummer, Blatt	Strip for circuit and plant diagrams across the whole sheet: installation, location, project number, sheet
+Blattinhalt	Sheet content
+Anlage	Installation
+Einbauort	Location
+Prüfbericht	Inspection report
+Für Prüfungen und Audits: Berichtsnummer, Prüfgrundlage, Prüfer, Prüfdatum, Ergebnis	For inspections and audits: report number, test basis, inspector, inspection date, result
+Prüfgegenstand	Item inspected
+Berichtsnummer	Report number
+Prüfgrundlage	Test basis
+Prüfer	Inspector
+Prüfdatum	Inspection date
+Ergebnis	Result
+Management	Management
+Für Strategie- und Entscheidungsvorlagen: Bereich, Verantwortlich, Status, Vertraulichkeit	For strategy and decision papers: department, responsible, status, confidentiality
+Stand	As of
+Größe des Schriftkopfs	Title block size
+Portable Version: Einstellungen liegen in {}	Portable version: settings are stored in {}

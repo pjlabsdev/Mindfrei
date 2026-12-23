@@ -33,6 +33,12 @@ impl Lang {
     pub fn has(&self, key: &str) -> bool {
         self.texts.contains_key(key)
     }
+    /// Wird ein fertig zusammengesetzter Text ganz übersetzt? (für Prüfungen)
+    #[cfg(test)]
+    pub fn covers(&self, s: &str) -> bool {
+        let number = s.trim_end_matches('%').trim().parse::<f64>().is_ok();
+        number || self.has(s) || self.patterns.iter().any(|(p, _)| p.iter().any(|x| x.len() > 3) && match_pattern(p, s).is_some()) || s.split_once(": ").is_some_and(|(a, b)| self.covers(a) && self.covers(b))
+    }
     /// Alle übersetzten Texte (für Prüfungen).
     pub fn values(&self) -> std::collections::HashSet<&'static str> {
         self.texts.values().copied().collect()

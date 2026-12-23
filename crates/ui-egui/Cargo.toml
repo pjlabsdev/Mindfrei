@@ -39,3 +39,5 @@ muda = { version = "0.22", default-features = false }
 [target.'cfg(windows)'.dependencies]
 # Drucken über die Warteschlange von Windows (BSD-3-Clause)
 winprint = { version = "0.4.2", default-features = false }
+# Icon der Titelleiste und Taskleiste in passender Größe setzen
+windows-sys = { version = "0.61", features = ["Win32_Graphics_Gdi", "Win32_UI_HiDpi", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_WindowsAndMessaging"] }

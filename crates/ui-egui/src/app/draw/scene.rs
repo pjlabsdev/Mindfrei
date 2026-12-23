@@ -34,7 +34,7 @@ impl Scene<'_> {
         Rect::from_min_size(self.s(r.x, r.y), vec2(r.w, r.h) * self.z)
     }
     pub(super) fn line_color(&self, id: NodeId) -> Color32 {
-        if let Some((d, _)) = design_of(self.map) {
+        if let Some((d, _)) = design_in(self.map, self.theme.dark) {
             return design_paint(self.map, id, d.edge(self.map.depth(id)).col).unwrap_or(Color32::TRANSPARENT);
         }
         if self.map.style.colored_lines {
@@ -73,6 +73,7 @@ impl Scene<'_> {
         if let Some(to) = self.map.style.gradient.as_deref().and_then(parse_hex) {
             // Verlauf von oben (Hintergrund) nach unten (gewählte Farbe), in Bändern
             let from = self.map.style.background.as_deref().and_then(parse_hex).unwrap_or(self.theme.background);
+            let to = mindfrei_core::edraw::mode::end_color(to, self.theme.dark);
             let n = 48;
             for k in 0..n {
                 let t = k as f32 / (n - 1) as f32;
@@ -87,7 +88,7 @@ impl Scene<'_> {
             let free = self.map.nodes[self.map.root].prop(crate::model::P_BG_IMAGE).is_none() && !crate::theme::is_no_color(self.map.style.background.as_deref());
             if let Some(m) = self.motif().filter(|_| free) {
                 let area = self.clip.or_else(|| pen.canvas()).unwrap_or(area);
-                self.motif_backdrop(pen, m, area);
+                self.motif_ground(pen, m, area);
             }
             return;
         }
@@ -197,7 +198,10 @@ impl Scene<'_> {
     pub(super) fn draw_all(&self, pen: &mut dyn Pen) {
         self.backdrop(pen);
         self.watermark(pen);
+        self.panels(pen);
         self.boundaries(pen);
+        // Beziehungen im Hintergrund: Äste, Themen und Text liegen darüber
+        self.arrows(pen, true);
         self.edges(pen);
         self.summaries(pen);
         for p in &self.layout.placed {
@@ -215,7 +219,7 @@ impl Scene<'_> {
                 self.callout(pen, p);
             }
         }
-        self.arrows(pen);
+        self.arrows(pen, false);
         if self.ui {
             self.bend_handles(pen);
         }
@@ -227,7 +231,7 @@ impl Scene<'_> {
             let Some(own) = self.map.nodes[f.id].boundary.as_deref().map(parse_hex) else { continue };
             let r = self.r(&f.rect);
             // Umrandung nach dem Design (Füllung, Farbe, Strich wie in EdrawMind)
-            let des = design_of(self.map).map(|(d, _)| d.boundary);
+            let des = design_in(self.map, self.theme.dark).map(|(d, _)| d.boundary);
             let line = own.or_else(|| des.and_then(|bx| design_paint(self.map, f.id, bx.line))).unwrap_or(self.theme.branches[1]);
             let (fill, width, radius, dash) = match des {
                 // EdrawMind legt die Füllung der Umrandung durchscheinend über die Fläche
@@ -256,68 +260,6 @@ impl Scene<'_> {
             } else {
                 pen.rect(r, radius, fill.unwrap_or(Color32::TRANSPARENT), Some((width, line)));
             }
-        }
-    }
-}
-
-impl Scene<'_> {
-    /// Ziehpunkte zum Biegen: an der Linie des ausgewählten Punkts bzw. der ausgewählten Beziehung.
-    pub fn handle_curve(&self) -> Option<(BendTarget, [Pos2; 4])> {
-        if let Some(i) = self.sel_arrow {
-            return self.arrow_curve(i).map(|c| (BendTarget::Arrow(i), c));
-        }
-        let id = self.selected?;
-        if !self.multi.is_empty() {
-            return None;
-        }
-        let p = self.layout.get(id)?;
-        if !matches!(p.dir, Dir::Right | Dir::Left | Dir::Down | Dir::Up) || (self.layout.kind.brackets() && matches!(p.dir, Dir::Right | Dir::Left)) {
-            return None;
-        }
-        let c = self.layout.curve(id)?;
-        Some((BendTarget::Node(id), c.map(|(x, y)| self.s(x, y))))
-    }
-
-    /// Linienzug der ausgewählten Beziehung auf dem Bildschirm.
-    pub fn sel_arrow_points(&self) -> Option<Vec<Pos2>> {
-        let i = self.sel_arrow?;
-        let path = self.arrow_path(i)?;
-        Some(arrow_points(&path, &mindfrei_core::look::ArrowLook::of(self.map.arrows.get(i)?), self.z))
-    }
-
-    /// Griffe der ausgewählten Beziehung (Bildschirm): Anfang und Ende zum Umhängen, Beschriftung
-    /// zum Verschieben entlang der Linie, bei gewinkelter Form das Mittelstück.
-    pub fn arrow_parts(&self) -> Vec<(ArrowPart, Pos2)> {
-        let (Some(i), Some(pts)) = (self.sel_arrow, self.sel_arrow_points()) else { return Vec::new() };
-        let (Some(&first), Some(&end)) = (pts.first(), pts.last()) else { return Vec::new() };
-        let lk = mindfrei_core::look::ArrowLook::of(&self.map.arrows[i]);
-        let mut out = vec![(ArrowPart::From, first), (ArrowPart::To, end)];
-        if !self.map.arrows[i].label.is_empty() {
-            out.push((ArrowPart::Label, polyline_at(&pts, lk.label_at)));
-        }
-        if lk.shape == mindfrei_core::look::LineShape::Elbow && pts.len() == 4 {
-            out.push((ArrowPart::Mid, pos2(pts[1].x, (pts[1].y + pts[2].y) / 2.0)));
-        }
-        out
-    }
-
-    pub(super) fn bend_handles(&self, pen: &mut dyn Pen) {
-        for (part, p) in self.arrow_parts() {
-            let col = self.theme.select;
-            match part {
-                ArrowPart::From | ArrowPart::To => pen.rect(Rect::from_center_size(p, vec2(9.0, 9.0)), 1.5, self.theme.background, Some((1.8, col))),
-                ArrowPart::Label => pen.circle(p + vec2(0.0, -14.0 * self.z), 3.5, col, None),
-                ArrowPart::Mid => pen.rect(Rect::from_center_size(p, vec2(7.0, 14.0)), 3.0, self.theme.background, Some((1.8, col))),
-            }
-        }
-        if self.sel_arrow.is_some_and(|i| self.map.arrows.get(i).is_some_and(|a| mindfrei_core::look::ArrowLook::of(a).shape != mindfrei_core::look::LineShape::Curve)) {
-            return;
-        }
-        let Some((_, c)) = self.handle_curve() else { return };
-        let col = self.theme.select;
-        for (end, h) in [(c[0], c[1]), (c[3], c[2])] {
-            pen.polyline(&[end, h], 1.0, col.gamma_multiply(0.6), true);
-            pen.circle(h, 5.0, self.theme.background, Some((1.8, col)));
         }
     }
 }

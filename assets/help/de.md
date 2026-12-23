@@ -42,7 +42,7 @@ Mindfrei ist aufgebaut wie ein Office-Programm: oben Titelleiste und Menüband, 
 
 - **AutoSpeichern:** Ist der Schalter an, schreibt Mindfrei jede Änderung sofort in die geöffnete Datei. Er wirkt nur bei Maps, die schon eine Datei haben.
 - **Schnellzugriff:** Die Befehle, die Sie am häufigsten brauchen, immer mit einem Klick erreichbar. Der kleine Pfeil neben Rückgängig zeigt den Verlauf; ein Klick auf einen Eintrag nimmt alle Schritte bis dorthin zurück.
-- **Schnellzugriff anpassen:** Das Menü **⋯** schaltet übliche Befehle an und aus. **Weitere Befehle …** zeigt alle Befehle nach Gruppen: hinzufügen, entfernen, ordnen, Trennzeichen setzen, zurücksetzen, als Datei importieren und exportieren. Dort legen Sie auch fest, ob die Leiste über oder unter dem Menüband steht. Schneller geht es mit einem Rechtsklick auf eine Schaltfläche im Menüband: **Zu Symbolleiste für den Schnellzugriff hinzufügen**.
+- **Schnellzugriff anpassen:** Das Menü **⋯** schaltet übliche Befehle an und aus. **Weitere Befehle …** zeigt alle Funktionen mit ihrem Symbol nach Gruppen, auch einzelne Designs, Farben, Formen, Symbole und Seitenränder sowie die Menüs des Menübands: hinzufügen, entfernen, ordnen, Trennzeichen setzen, zurücksetzen, als Datei importieren und exportieren. Dort legen Sie auch fest, ob die Leiste über oder unter dem Menüband steht. Schneller geht es mit einem Rechtsklick auf eine Schaltfläche, ein Feld oder eine Kachel im Menüband: **Zu Symbolleiste für den Schnellzugriff hinzufügen**.
 - **Titel:** Name der Datei. Ein Punkt hinter dem Namen zeigt ungespeicherte Änderungen. Bei Maps ohne Datei steht hier das zentrale Thema.
 - **Freigeben:** exportieren oder eine Kopie speichern.
 
@@ -60,6 +60,7 @@ Das Menüband bündelt alle Befehle in Registern. Jedes Register hat Gruppen, zu
 - **Folien:** Folien anlegen, ordnen und präsentieren.
 - **Hilfe:** diese Bedienungshilfe, Tastenkürzel, Einstellungen, Updates und Infos zum Programm.
 - **Punktformat:** Form, Rahmen, Füllung, Schatten, Größe und Linie der ausgewählten Punkte, Astfarbe, Markierung und Symbole. Das Register steht in Akzentfarbe hinter den übrigen, solange Punkte ausgewählt sind; nach einem Klick ins Leere oder bei einer gewählten Beziehung verschwindet es.
+- **Linienformat:** Form, Farbe, Stärke und Pfeile der ausgewählten Beziehung, dazu Vorder- und Hintergrund. Das Register steht hinter den übrigen, solange eine Beziehung ausgewählt ist.
 - **Bildformat:** Bildbearbeitung für das Bild am ausgewählten Punkt: Korrekturen, Farbe, Effekte, Vorlagen, Rahmen, Lage, Drehen, Zuschneiden und Größe. Das Register steht ganz am Schluss, solange ein Punkt mit Bild ausgewählt ist.
 - **Schriftkopf:** erscheint nur, während Sie einen Schriftkopf bearbeiten.
 
@@ -120,7 +121,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 - `Umschalt+Tab` (oder `⌘←`) hebt einen Punkt eine Ebene höher, `⌘→` macht ihn zum Unterpunkt seines vorigen Nachbarn.
 - **Einfügen › Zum Hauptast** (auch per Rechtsklick) macht den ausgewählten Punkt samt seinen Unterpunkten zum Hauptast am zentralen Thema. **Einfügen › Hauptast** legt dagegen einen neuen, leeren Hauptast an.
 - Mit der Maus: Ziehen Sie den Punkt. Ist **Gestalten › Freie Lage** an (Standard), verschieben Sie ihn frei samt seinen Unterpunkten; halten Sie beim Loslassen `Alt`, wird er an den Punkt unter der Maus gehängt. Ist „Freie Lage“ aus, hängt Ziehen den Punkt um, und `Umschalt` + Ziehen verschiebt frei.
-- Das zentrale Thema: Ziehen verschiebt nur dieses Thema; Äste, Blatt und Arbeitsfläche bleiben liegen. Mit `Umschalt` ziehen Sie die ganze Map. Was ohne Taste gilt, wählen Sie in den Einstellungen unter **Bearbeiten und Auswahl**, auch das Verschieben der Arbeitsfläche wie früher. Ist „Freie Lage“ aus, bleibt es fest; dann verschiebt nur `Umschalt` + Ziehen.
+- Das zentrale Thema: Ziehen verschiebt nur dieses Thema; Äste, Blatt und Arbeitsfläche bleiben liegen. Mit `Umschalt` ziehen Sie die ganze Map. Was ohne Taste gilt, wählen Sie in den Einstellungen unter **Bearbeiten**, auch das Verschieben der Arbeitsfläche wie früher. Ist „Freie Lage“ aus, bleibt es fest; dann verschiebt nur `Umschalt` + Ziehen.
 - `⌘⌥` plus Pfeiltasten schiebt einen Punkt in kleinen Schritten frei.
 - **Gestalten › Lage zurücksetzen** hebt die freie Verschiebung wieder auf (mit `Umschalt`: für die ganze Map).
 
@@ -139,7 +140,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 ## Löschen, Rückgängig, Sperren
 
 - `Entf` löscht den Punkt mit allen Unterpunkten.
-- `⌘Z` macht rückgängig, `⇧⌘Z` stellt wieder her. Der Verlauf reicht über alle Schritte seit dem Öffnen. Wie viele Schritte es höchstens sind (Standard 200), legen Sie in den Einstellungen unter „Erweitert“ fest.
+- `⌘Z` macht rückgängig, `⇧⌘Z` stellt wieder her. Der Verlauf reicht über alle Schritte seit dem Öffnen. Wie viele Schritte es höchstens sind (Standard 200), legen Sie in den Einstellungen unter „Bearbeiten“ fest.
 - **Start › Sperren** schützt einen Punkt vor Bearbeiten, Verschieben und Löschen.
 
 ## Weitere Werkzeuge für Punkte
@@ -255,11 +256,11 @@ Ein **Callout** ist eine Sprechblase am Punkt für kurze Hinweise. Callouts beko
 
 ## Beziehung
 
-**Einfügen › Beziehung** zeichnet einen Pfeil vom ausgewählten Punkt zu einem anderen: danach den Zielpunkt anklicken. Beziehungen verbinden Punkte quer über die Äste. Eine Beziehung kann eine Beschriftung tragen, die Sie verschieben können. Ein Klick auf die Linie wählt sie aus; dann ändern Sie Farbe, Strichart und Pfeilspitzen oder löschen sie mit `Entf`.
+**Einfügen › Beziehung** zeichnet einen Pfeil vom ausgewählten Punkt zu einem anderen: danach den Zielpunkt anklicken. Beziehungen verbinden Punkte quer über die Äste. Eine Beziehung kann eine Beschriftung tragen, die Sie verschieben können. Ein Klick auf die Linie wählt sie aus; dann ändern Sie Farbe, Strichart und Pfeilspitzen oder löschen sie mit `Entf`. Verdeckt eine Linie Text, legen Sie sie mit **Linienformat › In den Hintergrund** oder per Rechtsklick auf die Linie hinter die Themen; **In den Vordergrund** holt sie zurück.
 
 ## Linien biegen
 
-Wählen Sie einen Punkt oder eine Beziehung. Auf der Linie erscheinen runde Ziehpunkte; ziehen Sie daran, um die Linie zu biegen. Mindfrei führt Linien sonst automatisch um andere Punkte herum. **Gestalten › Linienform zurücksetzen** macht gebogene Linien wieder automatisch (mit `Umschalt`: für die ganze Map).
+Wählen Sie einen Punkt oder eine Beziehung. Auf der Linie erscheinen runde Ziehpunkte; ziehen Sie daran, um die Linie zu biegen. Der gefüllte Punkt in der Mitte zieht die ganze Kurve, die beiden Punkte an den Enden ändern, wie sie dort beginnt. Ein Doppelklick auf einen Ziehpunkt führt die Linie wieder automatisch. Mindfrei führt Linien sonst automatisch um andere Punkte herum. **Gestalten › Linienform zurücksetzen** macht gebogene Linien wieder automatisch (mit `Umschalt`: für die ganze Map).
 
 ## Umrandung
 
@@ -359,7 +360,7 @@ Das Register **Format** bietet 92 Designvorlagen. 27 davon bilden die Gruppen **
 
 ## Arbeitsfläche
 
-**Papier hell**, **Papier dunkel** oder **Wie die Oberfläche**: unabhängig davon, ob das Programm hell oder dunkel ist.
+**Papier hell**, **Papier dunkel** oder **Wie die Oberfläche**: unabhängig davon, ob das Programm hell oder dunkel ist. Alle Designvorlagen und Farbthemen wechseln dabei mit in ihre helle oder dunkle Fassung, auch in den Galerien, beim Export und beim Drucken. Formen, Linien und kräftige Farben bleiben. Eine eigene Hintergrundfarbe geht vor.
 
 ## Seite und Papier
 
@@ -370,7 +371,7 @@ Ein Klick auf **Papier** (Format › Seite) öffnet das Register **Papierformat*
 - **Papierfarbe:** Papiertöne, eigene Farbe oder wie das Design. **Farbe drucken** nimmt sie in Druck und PDF mit.
 - **Hilfslinien:** Seitenrand, Seitenumbrüche und Blattangabe auf der Arbeitsfläche. Gedruckt werden sie nicht.
 - **Blatt fixieren** (Standard) hält das Blatt fest: Wenn Sie einen Zweig verschieben, bleibt das Normblatt mit Rahmen und Schriftkopf liegen. Ragt die Map hinaus, kommen Blätter am Rand dazu. **Blatt neu an der Map ausrichten** legt es wieder mittig um die Map; ein anderes Papier oder eine andere Ausrichtung tut das auch. Unter **Blattlage** und unter Datei › Drucken stellen Sie ein, was geschieht, wenn die Map hinausragt (**Blätter am Rand anfügen**, **Blatt bleibt, Map ragt hinaus** oder **Blatt neu mittig um die Map legen**) und bei anderem Papier, anderer Ausrichtung oder anderem Maßstab (**Neu mittig um die Map legen** oder **Mitte des Blatts beibehalten**).
-- **Maßstab** und **Auf ein Blatt verkleinern** bestimmen, wie groß die Map gedruckt wird. Ist sie größer als ein Blatt, verteilt Mindfrei sie auf mehrere Blätter. Wird kein Blatt auf der Arbeitsfläche gezeigt, kommt die Map immer ganz auf ein Blatt.
+- **Maßstab** und **Auf eine Seite einpassen** und **Auf Seitenbreite einpassen** bestimmen, wie groß die Map gedruckt wird. Ist sie größer als ein Blatt, verteilt Mindfrei sie auf mehrere Blätter. Wird kein Blatt auf der Arbeitsfläche gezeigt, kommt die Map immer ganz auf ein Blatt.
 - **Kopfzeile** (Einfügen › Kopf- und Fußzeile): Text links, in der Mitte und rechts auf jedem Blatt, auch im Druck und im PDF.
 - **Fußzeile** (ebenda): dasselbe am unteren Rand.
 - **Seitenzahl** (ebenda): am Seitenanfang oder Seitenende, links, in der Mitte oder rechts, auf Wunsch mit der Gesamtzahl.
@@ -402,13 +403,13 @@ Die Map als eingerückte Liste, wie in einem Textprogramm. `Tab` und `Umschalt+T
 Alle Punkte mit Start und Ende als Balken auf einer Zeitleiste, mit Verantwortlichem und Fortschritt.
 
 - Aufgaben legen Sie mit **Einfügen › Aufgabe** an.
-- Eine Aufgabe lässt sich als **Meilenstein** (Raute) markieren.
+- **Meilenstein:** Wählen Sie in der Seitenleiste **Eigenschaften** im Abschnitt **Aufgabe** bei **Art** den Eintrag **Meilenstein** und tragen Sie sein Datum ein. Er steht als Raute im Zeitplan. Eine Aufgabe, die am selben Tag beginnt und endet, wird von selbst zum Meilenstein; mit **Aufgabe** bleibt sie ein Balken. Der Knopf **Meilenstein** über dem Diagramm schaltet ebenfalls um.
 - Ziehen Sie einen Balken mit der Maus, um die Aufgabe zu verschieben; ziehen Sie am linken oder rechten Ende, um nur **Start** oder **Ende** zu ändern. Beim Ziehen sehen Sie das neue Datum, `Esc` bricht ab.
 - **Aufgaben verknüpfen:** Fahren Sie über eine Zeile und ziehen Sie den kleinen Kreis rechts neben dem Balken auf eine andere Aufgabe. Diese beginnt dann erst nach der ersten. Ohne Ziehen geht es mit **Verknüpfen**: Aufgabe auswählen, Knopf drücken, zweite Aufgabe anklicken.
 - Verlängert oder verschiebt sich eine Aufgabe, rücken die verknüpften Aufgaben dahinter automatisch nach. Ihre Arbeitstage bleiben gleich, Lücken bleiben als Puffer erhalten.
 - Um eine Verknüpfung zu lösen, klicken Sie den Pfeil an und drücken `Entf`.
 - **Kritischer Pfad** hebt die Aufgaben rot hervor, die das Ende des Plans bestimmen.
-- Punkte, unter denen Aufgaben liegen, zeigen einen **Sammelbalken** vom ersten Start bis zum letzten Ende. Das Dreieck vor dem Namen blendet die Aufgaben darunter aus und wieder ein.
+- Punkte, unter denen Aufgaben liegen, zeigen einen **Sammelbalken** vom ersten Start bis zum letzten Ende. Das Dreieck vor dem Namen blendet die Aufgaben darunter aus und wieder ein. Form, Farbe und Fortschritt der Sammelbalken sind einstellbar, auf Wunsch blenden Sie sie ganz aus.
 - Die Zeitskala stellen Sie auf **Ganzer Plan**, **Tage**, **Wochen** oder **Monate**, stufenlos mit `⌘` und Mausrad. **Heute** rollt zum heutigen Tag. Namen und Kopfzeile bleiben beim Rollen stehen.
 - **Fortschritt** ändern Sie, indem Sie den kleinen Pfeil unter dem Balken ziehen.
 - **Soll-Ist › Jetzigen Plan festhalten** merkt sich alle Termine. Danach zeigt ein dünner grauer Balken den ursprünglichen Plan, und der Hinweis am Balken nennt die Abweichung in Arbeitstagen.
@@ -417,6 +418,7 @@ Alle Punkte mit Start und Ende als Balken auf einer Zeitleiste, mit Verantwortli
 - **Als Tabelle exportieren** speichert die Aufgaben mit Zeitachse als Excel-Arbeitsmappe. In Excel wandern die Balken mit, wenn Sie Termine ändern. Verknüpfte Aufgaben rücken nach, wenn ein Vorgänger später endet; verschieben lassen sie sich dort über **Frühestens ab** und **Dauer**. Die Linie für heute und die Zeitachse laufen mit. Wahlweise gibt es CSV für andere Tabellenprogramme.
 - **Diagramm exportieren …** öffnet **Datei › Exportieren** mit dem Gantt-Diagramm als PDF oder Bild. Lange Pläne laufen über mehrere Blätter, die Zeitachse steht auf jedem.
 - Im Register **Ansicht** schalten Sie in der Gantt-Ansicht in der Gruppe **Anzeigen** per Kontrollkästchen die **Heute-Linie** (rot, beim heutigen Datum), die Zeile **Jahr** und die Zeile **Wochen** (Kalenderwochen nach ISO 8601) ein und aus. Der Pfeil daneben legt fest, ob „KW“ vor der Wochenzahl steht („KW 52“ oder nur „52“); Export und Druck übernehmen das.
+- **Zeitachse und Sammelbalken einstellen:** Doppelklicken Sie oben auf die Zeitachse (Jahr, Monat, Kalenderwoche oder Tag). Das Diagramm zeigt jede Änderung sofort, **Abbrechen** nimmt sie zurück. Dieselben Felder stehen unter **Datei › Einstellungen › Gantt** und gelten auch für Druck und Export.
 
 ## Brainstorming
 
@@ -479,6 +481,8 @@ Hat die Arbeitsfläche noch kein Blatt und passt die Map nicht auf eines, wird s
 - **Breite** und **Groß** bestimmen, wie viel Platz ein Feld einnimmt. Das erste Feld ist der Titel.
 - **Automatisch** ordnet alle Felder neu: Titel über die ganze Breite, darunter gleich breite Spalten.
 - **Alle Felder** zeigt alle Felder als Tabelle mit Bezeichnung, Inhalt, Breite, Größe und Reihenfolge.
+- **Zeilen** im Eigenschaftsfenster oder unter **Alle Felder** macht ein Feld bis zu vier Zeilen hoch, etwa für Titel, Nummer oder Unterschrift. Lange Titel stehen dort auf zwei Zeilen.
+- **Größe** macht den ganzen Schriftkopf samt Schrift kleiner oder größer. Üblich sind 80 %; 100 % ist die Normgröße nach ISO 7200 (180 mm breit). Rechts im Eigenschaftsfenster lässt sich jeder Wert von 60 % bis 200 % einstellen, ebenso nur die **Breite**.
 
 ## Zeichnungsrahmen
 
@@ -487,7 +491,7 @@ Hat die Arbeitsfläche noch kein Blatt und passt die Map nicht auf eines, wird s
 
 ## Vorlagen (Normblätter)
 
-- **Alle Vorlagen** zeigt mitgelieferte und eigene Normblätter.
+- **Alle Vorlagen** zeigt 20 mitgelieferte und Ihre eigenen Normblätter, zum Beispiel für ISO 7200, Bauplan, Terminplan, Freigabe mit Unterschriften, Prüfbericht oder als Fußleiste über die ganze Blattbreite.
 - **Speichern** legt Schriftkopf und Rahmen als eigene Vorlage ab.
 - **Verwalten** zeigt alle Vorlagen: anwenden, umbenennen, löschen, als Standard für neue Maps festlegen, importieren und exportieren (Dateiendung .normblatt).
 
@@ -514,9 +518,13 @@ Sie können Dateien auch auf das Fenster ziehen.
 ## Speichern
 
 - `⌘S` speichert, `⇧⌘S` (oder **Speichern unter**) speichert unter neuem Namen oder in einem anderen Format.
+- **Datei › Speichern unter** zeigt links die Orte (zuletzt verwendete Ordner, Dokumente, Schreibtisch, Cloud-Ordner), rechts Dateiname, Dateityp und den Inhalt des Ordners. **Neuer Ordner** legt einen Ordner an, **Durchsuchen …** öffnet das Dateifenster des Systems. Mit einem anderen Dateityp als Mindmap entsteht eine Kopie, geöffnet bleibt die Mindmap.
+- Neue Mindmaps speichert Mindfrei unter **Dokumente**. Einen anderen Ordner wählen Sie unter **Einstellungen › Speichern und Wiederherstellung**.
 - Mindfrei speichert sicher: erst in eine Zwischendatei, dann wird ersetzt. Ein Absturz beim Speichern zerstört die Datei nicht.
 - Mit **AutoSpeichern** in der Titelleiste wird jede Änderung sofort gespeichert.
 - Die **Absturzsicherung** legt alle paar Sekunden eine Sicherung an (Zeitabstand in den Einstellungen). Nach einem Absturz bietet Mindfrei beim nächsten Start an, die Arbeit wiederherzustellen.
+
+**Informationen** zeigt Name, Ort und Eigenschaften der Datei. **Dateispeicherort öffnen** zeigt sie im Dateimanager, **Pfad kopieren** legt ihren Pfad in die Zwischenablage.
 
 ## Versionen
 
@@ -547,6 +555,8 @@ Bei jedem Speichern hebt Mindfrei die vorige Fassung auf (bis zu 50 je Datei). *
 
 Mindfrei überschreibt beim Export nie die geöffnete Map. Gibt es die Zieldatei schon, fragt es nach.
 
+Das PDF öffnet sich nach dem Erstellen, solange **PDF nach dem Erstellen öffnen** angekreuzt ist. Nach jedem Export stehen unter der Schaltfläche **Datei öffnen** und **Im Ordner zeigen**.
+
 ### Was exportiert wird
 
 Unter **Was exportieren** (beim Drucken **Was drucken**) legen Sie den Inhalt fest. Die Vorschau zeigt genau das Ergebnis:
@@ -558,9 +568,21 @@ Unter **Was exportieren** (beim Drucken **Was drucken**) legen Sie den Inhalt fe
 - **Zeitraum** und **Zeitachse:** nur im Gantt-Diagramm. Es zeigt dann die Aufgaben, die in den Zeitraum fallen.
 - **Mit ausgeben:** Notizen, Kommentare, Aufgaben, Tags, Links, Bilder und mehr einzeln weglassen.
 
+### Seite einrichten
+
+Beim PDF, beim Drucken und bei Bildern mit **Als ganzes Blatt mit Papierformat, Rahmen und Schriftkopf** steht unter dem Inhalt der Abschnitt **Seite einrichten**. Er gilt für jede Ansicht gleich: Rahmen, Schriftkopf und Papierformat, die Sie an einer Stelle einstellen, erscheinen auch bei Gantt-Diagramm, Gliederung, Kanban-Tafel und Brainstorming. Am Bildschirm zeigt nur die Mindmap das Blatt.
+
+- **Blätter:** alle, nur ungerade, nur gerade oder eigene Nummern wie `1-3, 5`.
+- **Seiten pro Blatt:** bis zu 16 Seiten verkleinert auf ein Blatt.
+- **Skalierung:** **Auf eine Seite einpassen**, **Auf Seitenbreite einpassen** oder ein fester Maßstab.
+- **Zeichnungsrahmen** und **Schriftkopf:** Vorlage, Felder, Lage und Blätter wie im Kapitel „Schriftkopf und Normblatt“.
+- **Für alle Seiten der Datei gleich:** Ausgeschaltet behält jede Seite der Datei ihre eigene Einrichtung.
+
+Unter der Vorschau vergrößern und verkleinern Sie das Blatt, zeigen es in Seitenbreite oder wählen **An das Fenster anpassen**. `⌘` und Mausrad zoomen ebenfalls.
+
 ## Drucken
 
-**Datei › Drucken** (`⌘P`) zeigt, was gedruckt wird, dazu Papierformat, Ausrichtung, Rand, Maßstab, Hintergrund, Schriftkopf und Rahmen mit einer Vorschau. **Drucken** sendet die Seiten direkt an den gewählten Drucker. Darunter stellen Sie Drucker, Kopien, beidseitigen Druck und das Papier im Drucker ein. Seiten, die größer sind als dieses Papier, werden verkleinert.
+**Datei › Drucken** (`⌘P`) zeigt, was gedruckt wird, dazu Papierformat, Ausrichtung, Rand, Maßstab, Hintergrund, Schriftkopf und Rahmen mit einer Vorschau. **Drucken** sendet die Seiten direkt an den gewählten Drucker, daneben steht die Zahl der **Kopien**. Unter **Druckauftrag** stellen Sie beidseitigen Druck, die Reihenfolge der Kopien, Farb- oder Schwarzweißdruck und das Papier im Drucker ein; **Druckereigenschaften** öffnet die Einstellungen des Systems. Unter **Seitengröße** wählen Sie, ob zu große Seiten verkleinert, alle Seiten an das Papier angepasst oder in tatsächlicher Größe gedruckt werden.
 
 **Im PDF-Programm öffnen …** zeigt die Seiten im Programm des Systems, in dem alle Einstellungen des Druckers bereitstehen. Dasselbe tut `⌘P`, wenn die Druckseite schon offen ist.
 
@@ -586,14 +608,18 @@ Unter **Was exportieren** (beim Drucken **Was drucken**) legen Sie den Inhalt fe
 
 **Datei › Einstellungen** (oder **Hilfe › Einstellungen**) ist in Bereiche geteilt. Änderungen gelten sofort.
 
-- **Allgemein:** Ihr Name für Kommentare; Darstellung hell, dunkel oder wie das System; Arbeitsfläche; Zoom beim Öffnen (an Fenster anpassen oder 100 %); Animationen; Übersichtskarte, kleine Formatleiste und Seitenleiste. Außerdem, was beim Start erscheint: die zuletzt geöffnete Datei, die Startseite oder eine leere Map. Unter **Zuletzt geöffnete Mindmaps** schalten Sie die Liste ein oder aus, legen ihre Länge fest (1 bis 50) und leeren sie. Unter **Infotexte** schalten Sie die Erklärungen ein oder aus, die erscheinen, wenn die Maus über einem Bedienelement ruht: getrennt für Schaltflächen mit Beschriftung und für Symbole, dazu die Wartezeit in Sekunden.
+- **Allgemein:** Ihr Name für Kommentare; Darstellung hell, dunkel oder wie das System; Arbeitsfläche; Akzentfarbe; was beim Start erscheint (die zuletzt geöffnete Datei, die Startseite oder eine leere Map); kleine Formatleiste, Animationen und Infotexte, getrennt für Schaltflächen mit Beschriftung und für Symbole, dazu die Wartezeit in Sekunden.
+- **Anzeige:** Zoom beim Öffnen (an Fenster anpassen oder 100 %), Seitenleiste und Übersichtskarte. Unter **Zuletzt geöffnete Mindmaps** schalten Sie die Liste ein oder aus, legen ihre Länge fest (1 bis 50) und leeren sie.
+- **Bearbeiten:** was Ziehen und Doppelklicken auf leerer Fläche tun, was Ziehen an einem Punkt und am zentralen Thema bewegt, was Kopieren übernimmt und wie Themen, Text aus anderen Programmen und Bilder eingefügt werden. Dazu, ob große Bilder beim Einfügen verkleinert werden (Standard 1600 Pixel), ob ein Klick auf das Link-Zeichen den Link öffnet, und die Schritte für Rückgängig (10 bis 1000).
+- **Rechtschreibung:** Prüfung beim Schreiben und Wörterbuch.
+- **Gantt:** was die Zeitachse zeigt (Jahr, Kalenderwochen mit oder ohne „KW“, Linie beim heutigen Tag) und ob und wie Sammelbalken erscheinen (Form, Farbe, Fortschritt).
+- **Schriften:** Schrift der Oberfläche (Menüband, Menüs und Dialoge) und Standardschrift neuer Maps, mit Schriftbeispielen.
+- **Speichern:** AutoSpeichern und Zeitabstand der Absturzsicherung.
 - **Sprache:** Sprache der Oberfläche (Deutsch, Englisch, Spanisch, Portugiesisch, Französisch oder wie das System).
-- **Schriften und Text:** Schrift der Oberfläche (Menüband, Menüs und Dialoge) und Standardschrift neuer Maps, mit Schriftbeispiel.
-- **Bearbeiten und Auswahl:** ob Ziehen im Leeren einen Auswahlrahmen aufzieht oder die Fläche verschiebt, ob Ziehen Punkte frei verschiebt, Rechtschreibprüfung beim Schreiben und Wörterbuch. Dazu: was ein Doppelklick ins Leere tut, wie fremder Text eingefügt wird, ob ein Klick auf das Link-Zeichen den Link öffnet und ob große Bilder beim Einfügen verkleinert werden (Standard 1600 Pixel). Ebenso: was Ziehen am zentralen Thema bewegt, was Kopieren umfasst und wie kopierte Themen und Bilder eingefügt werden.
-- **Speichern und Wiederherstellung:** AutoSpeichern und Zeitabstand der Absturzsicherung.
+- **Symbolleiste für den Schnellzugriff:** Befehle, Lage und Beschriftung der Symbolleiste.
+- **Tastenkürzel:** eigene Tastenkürzel für jeden Befehl, darunter alle Kürzel nach Themen.
 - **Updates:** beim Start einmal täglich nach Updates suchen, jetzt suchen, installierte Version.
-- **Tastenkürzel:** eigene Tastenkürzel für jeden Befehl.
-- **Erweitert:** Einstellung für MCP-fähige Agenten zum Kopieren und Zurücksetzen aller Einstellungen. Dazu die Schritte für Rückgängig (10 bis 1000). **Einstellungen exportieren** sichert alle Einstellungen samt eigenen Tastenkürzeln, Designs, Farben, Wörtern und Normblatt-Vorlagen in einer Datei; **Einstellungen importieren** übernimmt sie, auch auf einem anderen Rechner.
+- **Erweitert:** Einstellung für MCP-fähige KI-Assistenten zum Kopieren. **Einstellungen exportieren** sichert alle Einstellungen samt eigenen Tastenkürzeln, Designs, Farben, Wörtern und Normblatt-Vorlagen in einer Datei; **Einstellungen importieren** übernimmt sie, auch auf einem anderen Rechner.
 
 **Alle Einstellungen auf Standard** setzt alles zurück.
 
@@ -656,6 +682,7 @@ Der Assistent arbeitet an der gespeicherten Datei, nicht im offenen Fenster. Hat
 - **Die Rechtschreibprüfung findet kein Wörterbuch.** Installieren Sie ein Hunspell-Wörterbuch für Ihre Sprache (zum Beispiel über LibreOffice) und wählen Sie es in den Einstellungen.
 - **macOS blockiert den ersten Start.** Unter Systemeinstellungen › Datenschutz & Sicherheit „Dennoch öffnen“ wählen.
 - **Windows warnt vor dem Installer.** Er ist nicht signiert. Wählen Sie „Weitere Informationen“ und dann „Trotzdem ausführen“.
+- **Unter Windows fehlen die Rechte zum Installieren.** Nehmen Sie die portable Version (`mindfrei-windows-x86_64-portable.zip`): entpacken und `mindfrei.exe` starten. Einstellungen und Sicherungen liegen im Ordner `Data` neben dem Programm und wandern mit, zum Beispiel auf einem USB-Stick.
 - **Eine Funktion ist nicht zu finden.** `Alt+Q` und den Namen eintippen.
 
 ## Sicher arbeiten
