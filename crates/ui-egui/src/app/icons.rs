@@ -228,6 +228,12 @@ pub enum Icon {
     AutoOrient,
     PenColor,
     ColoredLines,
+    /// Orte auf der Seite Speichern unter
+    Computer,
+    Cloud,
+    Folder,
+    FolderNew,
+    FolderUp,
 }
 
 struct G<'a> {
@@ -464,6 +470,11 @@ pub(super) fn svg_name(icon: Icon) -> Option<&'static str> {
         Icon::AutoOrient => "orientation",
         Icon::PenColor => "penColor",
         Icon::ColoredLines => "coloredLines",
+        Icon::Computer => "computer",
+        Icon::Cloud => "cloud",
+        Icon::Folder => "folder",
+        Icon::FolderNew => "folderNew",
+        Icon::FolderUp => "folderUp",
         Icon::Eraser => "eraser",
         Icon::TableDelete => "tableDelete",
         Icon::RowAbove => "rowAbove",

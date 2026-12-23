@@ -85,6 +85,7 @@ mod unix {
     fn reads_lpstat() {
         let details = "printer HP_Laser is idle.  enabled since Tue\n\tForm mounted:\n\tDescription: HP LaserJet im Büro\n\tLocation: 2. Stock\nprinter PDF disabled since Mon -\n\treason unknown\n\tDescription: \n";
         let v = parse("HP_Laser\nEPSON_WF_Series\n", details, "system default destination: HP_Laser\n");
+        assert_eq!(v.iter().map(|p| p.ready).collect::<Vec<_>>(), [Some(true), None, Some(false)]);
         let short: Vec<_> = v.iter().map(|p| (p.name.as_str(), p.label.as_str(), p.default)).collect();
         assert_eq!(short, [("HP_Laser", "HP LaserJet im Büro", true), ("EPSON_WF_Series", "EPSON WF Series", false), ("PDF", "PDF", false)]);
         assert!(parse("", "", "no system default destination\n").is_empty());
@@ -92,11 +93,15 @@ mod unix {
 
     #[test]
     fn options_for_lp() {
-        let job = Job { printer: "HP_Laser".into(), title: "-o böse".into(), copies: 3, sides: Sides::LongEdge, paper: None, fit: Fit::Shrink };
+        let job = Job { printer: "HP_Laser".into(), title: "-o böse".into(), copies: 3, sides: Sides::LongEdge, collate: true, grey: false, paper: None, fit: Fit::Shrink };
         let media = |id: &str| prepare(&pdf(&[(100.0, 100.0)]), Some(id), Fit::Shrink).unwrap().1;
         let a = args(&job, &media("A4"));
         assert_eq!(&a[..6], ["-d", "HP_Laser", "-n", "3", "-t", "-o böse"]);
         assert!(a.contains(&"media=A4".into()) && a.contains(&"sides=two-sided-long-edge".into()));
+        assert!(a.contains(&"collate=true".into()) && !a.iter().any(|x| x.starts_with("print-color-mode")));
+        let b = args(&Job { collate: false, grey: true, ..job }, &media("A4"));
+        assert!(b.contains(&"collate=false".into()) && b.contains(&"print-color-mode=monochrome".into()));
+        assert_eq!(printer_page("HP Büro"), "http://localhost:631/printers/HP%20B%C3%BCro");
         assert_eq!(media_name(&media("B5")), "iso_b5_176x250mm");
         assert_eq!(media_name(&media("ANSI-C")), "Custom.431.8x558.8mm");
     }
@@ -124,7 +129,7 @@ fn real_printer() {
     let all = printers().unwrap();
     println!("{all:#?}");
     assert!(all.iter().any(|p| p.name == name), "{name} fehlt in der Liste");
-    let job = Job { printer: name, title: "Mindfrei Testseite".into(), copies: 1, sides: Sides::One, paper: None, fit: Fit::Shrink };
+    let job = Job { printer: name, title: "Mindfrei Testseite".into(), copies: 1, sides: Sides::One, collate: true, grey: false, paper: None, fit: Fit::Shrink };
     submit(&pdf(&[(297.0, 210.0), (210.0, 297.0)]), &job).unwrap();
     // unbekannter Drucker: ein Fehler, kein anderer Drucker
     assert!(submit(&pdf(&[(210.0, 297.0)]), &Job { printer: "Gibt-es-nicht".into(), ..job }).is_err());

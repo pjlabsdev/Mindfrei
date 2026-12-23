@@ -512,9 +512,13 @@ Sie können Dateien auch auf das Fenster ziehen.
 ## Speichern
 
 - `⌘S` speichert, `⇧⌘S` (oder **Speichern unter**) speichert unter neuem Namen oder in einem anderen Format.
+- **Datei › Speichern unter** zeigt links die Orte (zuletzt verwendete Ordner, Dokumente, Schreibtisch, Cloud-Ordner), rechts Dateiname, Dateityp und den Inhalt des Ordners. **Neuer Ordner** legt einen Ordner an, **Durchsuchen …** öffnet das Dateifenster des Systems. Mit einem anderen Dateityp als Mindmap entsteht eine Kopie, geöffnet bleibt die Mindmap.
+- Neue Mindmaps speichert Mindfrei unter **Dokumente**. Einen anderen Ordner wählen Sie unter **Einstellungen › Speichern und Wiederherstellung**.
 - Mindfrei speichert sicher: erst in eine Zwischendatei, dann wird ersetzt. Ein Absturz beim Speichern zerstört die Datei nicht.
 - Mit **AutoSpeichern** in der Titelleiste wird jede Änderung sofort gespeichert.
 - Die **Absturzsicherung** legt alle paar Sekunden eine Sicherung an (Zeitabstand in den Einstellungen). Nach einem Absturz bietet Mindfrei beim nächsten Start an, die Arbeit wiederherzustellen.
+
+**Informationen** zeigt Name, Ort und Eigenschaften der Datei. **Dateispeicherort öffnen** zeigt sie im Dateimanager, **Pfad kopieren** legt ihren Pfad in die Zwischenablage.
 
 ## Versionen
 
@@ -545,6 +549,8 @@ Bei jedem Speichern hebt Mindfrei die vorige Fassung auf (bis zu 50 je Datei). *
 
 Mindfrei überschreibt beim Export nie die geöffnete Map. Gibt es die Zieldatei schon, fragt es nach.
 
+Das PDF öffnet sich nach dem Erstellen, solange **PDF nach dem Erstellen öffnen** angekreuzt ist. Nach jedem Export stehen unter der Schaltfläche **Datei öffnen** und **Im Ordner zeigen**.
+
 ### Was exportiert wird
 
 Unter **Was exportieren** (beim Drucken **Was drucken**) legen Sie den Inhalt fest. Die Vorschau zeigt genau das Ergebnis:
@@ -570,7 +576,7 @@ Unter der Vorschau vergrößern und verkleinern Sie das Blatt, zeigen es in Seit
 
 ## Drucken
 
-**Datei › Drucken** (`⌘P`) zeigt, was gedruckt wird, dazu Papierformat, Ausrichtung, Rand, Maßstab, Hintergrund, Schriftkopf und Rahmen mit einer Vorschau. **Drucken** sendet die Seiten direkt an den gewählten Drucker. Darunter stellen Sie Drucker, Kopien, beidseitigen Druck und das Papier im Drucker ein. Unter **Seitengröße** wählen Sie, ob zu große Seiten verkleinert, alle Seiten an das Papier angepasst oder in tatsächlicher Größe gedruckt werden.
+**Datei › Drucken** (`⌘P`) zeigt, was gedruckt wird, dazu Papierformat, Ausrichtung, Rand, Maßstab, Hintergrund, Schriftkopf und Rahmen mit einer Vorschau. **Drucken** sendet die Seiten direkt an den gewählten Drucker, daneben steht die Zahl der **Kopien**. Unter **Druckauftrag** stellen Sie beidseitigen Druck, die Reihenfolge der Kopien, Farb- oder Schwarzweißdruck und das Papier im Drucker ein; **Druckereigenschaften** öffnet die Einstellungen des Systems. Unter **Seitengröße** wählen Sie, ob zu große Seiten verkleinert, alle Seiten an das Papier angepasst oder in tatsächlicher Größe gedruckt werden.
 
 **Im PDF-Programm öffnen …** zeigt die Seiten im Programm des Systems, in dem alle Einstellungen des Druckers bereitstehen. Dasselbe tut `⌘P`, wenn die Druckseite schon offen ist.
 

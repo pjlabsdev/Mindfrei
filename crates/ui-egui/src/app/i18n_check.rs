@@ -125,6 +125,10 @@ impl Check {
     /// Geht alle Register, Ansichten, Fenster und Seiten der Datei-Ansicht durch.
     fn walk(lang: &str) -> std::collections::BTreeMap<String, String> {
         let mut c = Check::new(lang);
+        // leerer Ordner, sonst stünden auf „Speichern unter“ die Dateien des Rechners
+        let folder = std::env::temp_dir().join(format!("mindfrei-i18n-{}", std::process::id()));
+        std::fs::create_dir_all(&folder).unwrap();
+        c.app.beh.save_dir = Some(folder.clone());
         for tab in 0..ribbon::TABS.len() {
             c.app.ribbon_tab = tab;
             c.frames(&format!("Register {}", ribbon::TABS[tab]));
@@ -304,6 +308,7 @@ impl Check {
             c.frames("Makros");
         }
         c.macro_menu();
+        let _ = std::fs::remove_dir(&folder);
         crate::i18n::set(Some("de"));
         c.seen
     }
@@ -349,6 +354,9 @@ fn neutral(t: &str) -> bool {
         || t.strip_suffix(')').and_then(|t| t.rsplit_once(" (.")).is_some_and(|(n, _)| en_values.contains(n) || ["JSON", "EPS", "Evernote", "PostScript", "KityMinder"].contains(&n))
         || t.len() <= 5 && t.chars().all(|c| c.is_ascii_uppercase())
         || t == "https://…"
+        // Ordner und Cloud-Dienste dieses Rechners
+        || std::path::Path::new(t).is_absolute()
+        || super::places::places().iter().any(|p| p.icon == super::icons::Icon::Cloud && p.label == t)
         || keys
 }
 

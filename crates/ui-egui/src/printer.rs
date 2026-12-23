@@ -26,6 +26,8 @@ pub struct Printer {
     /// Name für Menschen
     pub label: String,
     pub default: bool,
+    /// nimmt Aufträge an; `None` = das System sagt es nicht
+    pub ready: Option<bool>,
 }
 
 /// Beidseitig bedrucken; die Kante bezieht sich auf das hochkant liegende Papier wie in Word.
@@ -74,6 +76,10 @@ pub struct Job {
     pub title: String,
     pub copies: u16,
     pub sides: Sides,
+    /// Exemplar für Exemplar (1,2,3 1,2,3) statt jede Seite mehrfach (1,1 2,2 3,3)
+    pub collate: bool,
+    /// Farbe in Graustufen drucken
+    pub grey: bool,
     /// Papier im Drucker (Kennung aus `page::PAPERS`); `None` = wie die Seiten, sonst A4
     pub paper: Option<String>,
     pub fit: Fit,
@@ -91,6 +97,11 @@ pub fn submit(pdf: &[u8], job: &Job) -> Result<(), String> {
     let (pdf, media) = sheets::prepare(pdf, job.paper.as_deref(), job.fit)?;
     let job = Job { copies: job.copies.clamp(1, MAX_COPIES), title: clean_title(&job.title), ..job.clone() };
     system::submit(&pdf, &job, &media)
+}
+
+/// Öffnet die Einstellungen, die das System für diesen Drucker anbietet.
+pub fn properties(printer: &str) -> Result<(), String> {
+    system::properties(printer)
 }
 
 /// Name des Auftrags in der Warteschlange: eine kurze Zeile.

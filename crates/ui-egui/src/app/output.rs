@@ -197,7 +197,8 @@ impl Mindfrei {
     #[cfg(not(target_arch = "wasm32"))]
     pub(crate) fn export(&mut self, kind: &str) {
         self.commit_edit();
-        let base = sanitize(&self.s.map.nodes[self.s.map.root].text);
+        self.exported = None;
+        let base = self.doc_name();
         let sel = match self.selection_for(kind) {
             Ok(s) => s,
             Err(e) => {
@@ -217,28 +218,42 @@ impl Mindfrei {
                 return;
             }
         };
-        if let Some(p) = native::FileDlg::new().add_filter(kind.to_uppercase(), &[kind]).set_file_name(format!("{base}.{kind}")).save_file() {
-            let total = parts.len();
-            let sources: Vec<PathBuf> = self.s.path.iter().cloned().collect();
-            let none = Default::default();
-            // der Speicherdialog fragt nur nach dem Basisnamen; bei nummerierten Dateien nach genau diesen fragen
-            let (targets, mode) = match export::plan(&p, total, &sources, export::Overwrite::Chosen, &none) {
-                Ok(t) => (t, export::Overwrite::Chosen),
-                Err(e) => match export::plan(&p, total, &sources, export::Overwrite::All, &none) {
-                    Ok(t) if confirm_replace(&export::existing(&t)) => (t, export::Overwrite::All),
-                    Ok(_) => return,
-                    Err(_) => {
-                        self.status = format!("Export fehlgeschlagen: {e}");
-                        return;
-                    }
-                },
-            };
-            if let Err(e) = export::write(&targets, &parts, mode) {
-                self.status = format!("Export fehlgeschlagen: {e}");
-                return;
-            }
-            self.status = if total > 1 { format!("Exportiert: {} Dateien ({})", total, p.display()) } else { format!("Exportiert: {}", p.display()) };
+        let dlg = native::FileDlg::new().add_filter(backstage::type_name(kind), &[kind]).set_directory(self.save_dir()).set_file_name(format!("{base}.{kind}"));
+        if let Some(p) = dlg.save_file() {
+            self.write_export(kind, &p, &parts);
         }
+    }
+
+    /// Schreibt die Teile eines Exports nach `p`; dass genau diese Datei ersetzt wird, hat der
+    /// Benutzer schon bestätigt. `true`, wenn alles geschrieben ist.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(super) fn write_export(&mut self, kind: &str, p: &std::path::Path, parts: &[Vec<u8>]) -> bool {
+        let total = parts.len();
+        let sources: Vec<PathBuf> = self.s.path.iter().cloned().collect();
+        let none = Default::default();
+        // der Speicherdialog fragt nur nach dem Basisnamen; bei nummerierten Dateien nach genau diesen fragen
+        let (targets, mode) = match export::plan(p, total, &sources, export::Overwrite::Chosen, &none) {
+            Ok(t) => (t, export::Overwrite::Chosen),
+            Err(e) => match export::plan(p, total, &sources, export::Overwrite::All, &none) {
+                Ok(t) if confirm_replace(&export::existing(&t)) => (t, export::Overwrite::All),
+                Ok(_) => return false,
+                Err(_) => {
+                    self.status = format!("Export fehlgeschlagen: {e}");
+                    return false;
+                }
+            },
+        };
+        if let Err(e) = export::write(&targets, parts, mode) {
+            self.status = format!("Export fehlgeschlagen: {e}");
+            return false;
+        }
+        self.status = if total > 1 { format!("Exportiert: {} Dateien ({})", total, p.display()) } else { format!("Exportiert: {}", p.display()) };
+        self.exported = targets.first().cloned();
+        // wie „Datei nach dem Veröffentlichen öffnen“ in Office
+        if kind == "pdf" && self.beh.open_pdf {
+            open_with_system(p);
+        }
+        true
     }
 
     /// Die Auswahl der Druckseite als PDF.
@@ -427,7 +442,7 @@ impl Mindfrei {
 
 /// Rückfrage vor dem Ersetzen genau dieser vorhandenen Dateien.
 #[cfg(not(target_arch = "wasm32"))]
-fn confirm_replace(files: &[PathBuf]) -> bool {
+pub(super) fn confirm_replace(files: &[PathBuf]) -> bool {
     let names: Vec<String> = files.iter().map(|f| f.display().to_string()).collect();
     native::confirm(crate::i18n::tr("Exportieren"), &format!("{}\n\n{}", crate::i18n::tr("Diese Dateien gibt es schon. Ersetzen?"), names.join("\n")))
 }

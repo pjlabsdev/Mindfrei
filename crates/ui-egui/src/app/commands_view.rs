@@ -67,6 +67,9 @@ impl Mindfrei {
                 self.save(true);
             }
             #[cfg(not(target_arch = "wasm32"))]
+            "file.reveal" => self.reveal_file(),
+            "file.copyPath" => self.copy_file_path(),
+            #[cfg(not(target_arch = "wasm32"))]
             "file.export.md" => self.export("md"),
             #[cfg(not(target_arch = "wasm32"))]
             "file.export.opml" => self.export("opml"),

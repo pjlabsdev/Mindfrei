@@ -131,6 +131,14 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
     ("Datei Informationen", |p| page(p, backstage::Page::Info)),
     ("Datei Speichern unter", |p| page(p, backstage::Page::SaveAs)),
     ("Datei Drucken", |p| page(p, backstage::Page::Print)),
+    ("Datei Drucken mit Drucker", |p| {
+        p.app.printing = print_ui::PrintUi::sample();
+        page(p, backstage::Page::Print)
+    }),
+    ("Datei Informationen mit Datei", |p| {
+        let _ = p.app.s.save_over(std::env::temp_dir().join("Mindfrei Beispiel.mm"));
+        page(p, backstage::Page::Info)
+    }),
     ("Datei Drucken Blätter", |p| {
         let ps = crate::page::PageSetup { scale_pct: 400.0, canvas: true, ..Default::default() };
         p.app.s.map.style.page = Some(ps.encode());

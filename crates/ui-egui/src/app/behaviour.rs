@@ -137,6 +137,10 @@ pub(super) struct Behaviour {
     pub(super) tip_icons: bool,
     /// Sekunden, die die Maus bis zum Infotext ruhen muss (0–3)
     pub(super) tip_delay: f32,
+    /// ein PDF nach dem Erstellen gleich öffnen
+    pub(super) open_pdf: bool,
+    /// Ordner, in dem neue Mindmaps gespeichert werden; `None` = Dokumente
+    pub(super) save_dir: Option<PathBuf>,
 }
 
 impl Default for Behaviour {
@@ -158,6 +162,8 @@ impl Default for Behaviour {
             tip_buttons: true,
             tip_icons: true,
             tip_delay: 0.6,
+            open_pdf: true,
+            save_dir: None,
         }
     }
 }

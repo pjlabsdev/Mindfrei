@@ -14,7 +14,6 @@ Alle Äste einklappen	Recolher todos os ramos
 Alles\nausklappen	Expandir\ntudo
 Alles\neinklappen	Recolher\ntudo
 Allgemein	Geral
-Als .mm speichern – lesbar in Freeplane und FreeMind	Salvar como .mm – legível no Freeplane e no FreeMind
 Als Gliederung bearbeiten	Editar como esquema
 Als PDF speichern …	Salvar como PDF …
 An das zentrale Thema anhängen	Anexar ao tópico central
@@ -186,7 +185,6 @@ Seitenleiste mit Text, Notiz, Aufgabe …	Painel lateral com texto, nota, tarefa
 Sortieren A–Z	Classificar A–Z
 Speichern	Salvar
 Speichern unter	Salvar como
-Speicherort wählen …	Escolher local …
 Sprechblase am Punkt	Balão de fala no tópico
 Start	Página Inicial
 Start, Ende, Verantwortlich, Fortschritt	Início, fim, responsável, progresso
@@ -212,7 +210,6 @@ Unterpunkte alphabetisch sortieren	Classificar subtópicos em ordem alfabética
 Unterpunkte ein- oder ausblenden (Leertaste)	Mostrar ou ocultar subtópicos (Espaço)
 Unterstrichen	Sublinhado
 Updates	Atualizações
-Vektor-PDF in diesem Papierformat	PDF vetorial neste tamanho de papel
 Verbinden	Conectar
 Vergrößern	Ampliar
 Verkleinern	Reduzir
@@ -485,7 +482,6 @@ Notizen an jedem Punkt	Notas em cada tópico
 Notizen erscheinen beim Darüberfahren und im Eigenschaften-Feld.	As notas aparecem ao passar o mouse e no painel de propriedades.
 Punkte per Ziehen umhängen	Mover tópicos arrastando
 noch nicht gespeichert	ainda não salvo
-Aktuell: {}	Atual: {}
 Bild (.png)	Imagem (.png)
 Die ganze Map als Bild in doppelter Auflösung	O mapa inteiro como imagem em resolução dupla
 Bild (.jpg)	Imagem (.jpg)
@@ -3396,7 +3392,6 @@ Schnelldruck	Impressão rápida
 An „{}“ gesendet	Enviado para “{}”
 Kein Drucker gefunden	Nenhuma impressora encontrada
 Druckauftrag wird gesendet …	Enviando o trabalho de impressão …
-Sendet an „{}“	Envia para “{}”
 Suche nach Druckern …	Procurando impressoras …
 {} (Standard)	{} (padrão)
 Kopien	Cópias
@@ -3406,7 +3401,6 @@ An kurzer Kante spiegeln	Virar na borda curta
 Papier im Drucker	Papel na impressora
 Wie die Seiten	Igual às páginas
 Im PDF-Programm öffnen …	Abrir no leitor de PDF …
-Ansehen und mit allen Einstellungen drucken	Ver e imprimir com todas as configurações
 „{}“ fehlt: Das Drucksystem CUPS ist nicht installiert.	Falta “{}”: o sistema de impressão CUPS não está instalado.
 Das Drucksystem antwortet nicht.	O sistema de impressão não responde.
 PDF nicht lesbar: {}	PDF ilegível: {}
@@ -3625,3 +3619,49 @@ Tatsächliche Größe	Tamanho real
 Seitengröße	Tamanho da página
 Maßstab: Breite	Escala: largura
 auf Seitenbreite ({})	ajustado à largura da página ({})
+Angehalten	Em pausa
+Datei öffnen	Abrir arquivo
+Dateinamen hier eingeben	Digite aqui o nome do arquivo
+Dateispeicherort öffnen	Abrir local do arquivo
+Der Ordner lässt sich nicht lesen: {}	Não é possível ler a pasta: {}
+Die Mindmap ist noch nicht gespeichert	O mapa mental ainda não foi salvo
+Diesen Namen verwendet das System selbst.	O sistema reserva este nome.
+Dieser Computer	Este computador
+Dieser Drucker hat keine eigenen Einstellungen.	Esta impressora não tem configurações próprias.
+Dokumente	Documentos
+Downloads	Downloads
+Druckauftrag	Trabalho de impressão
+Druckereigenschaften	Propriedades da impressora
+Einstellungen des Druckers im System öffnen	Abrir as configurações da impressora no sistema
+Erstellen	Criar
+Erstellt: {}	Criado: {}
+Es entsteht eine Kopie in diesem Dateityp. Geöffnet bleibt die Mindmap.	É criada uma cópia neste tipo de arquivo. O mapa mental continua aberto.
+Farbdruck	Impressão em cores
+Getrennt (1,1  2,2  3,3)	Desagrupado (1,1  2,2  3,3)
+Gilt für Mindmaps, die noch keine Datei haben. Sonst beginnen Speichern unter und Exportieren im Ordner der Datei.	Vale para mapas mentais que ainda não têm arquivo. Nos demais casos, Salvar como e Exportar começam na pasta do arquivo.
+Hier gibt es keine Ordner und keine Dateien dieses Typs.	Não há pastas nem arquivos deste tipo aqui.
+Im Ordner zeigen	Mostrar na pasta
+Info|Erstellt	Criado
+Letzte Änderung	Última modificação
+Mindfrei-Mindmap	Mapa mental do Mindfrei
+Name des neuen Ordners	Nome da nova pasta
+Neuer Ordner	Nova pasta
+Noch keine Ordner verwendet.	Nenhuma pasta usada ainda.
+Ordner aus der Liste wählen	Escolha uma pasta na lista
+Ordner wird gelesen …	Lendo a pasta …
+PDF nach dem Erstellen öffnen	Abrir o PDF depois de criá-lo
+Pfad kopieren	Copiar caminho
+Pfad kopiert	Caminho copiado
+Reihenfolge	Agrupamento
+Relevante Datumsangaben	Datas relacionadas
+Schreibtisch	Área de Trabalho
+Schwarzweißdruck	Impressão em preto e branco
+Sortiert (1,2,3  1,2,3)	Agrupado (1,2,3  1,2,3)
+Speicherort neuer Mindmaps	Local dos novos mapas mentais
+Weitere Optionen …	Mais opções …
+Zuletzt verwendete Ordner	Pastas recentes
+Änderungsdatum	Data de modificação
+Öffnet das Dateifenster des Systems	Abre a caixa de arquivos do sistema
+Übergeordneter Ordner	Pasta superior
+„{}“ gibt es in diesem Ordner schon. Ersetzen?	“{}” já existe nesta pasta. Substituir?
+Diese Zeichen sind in Dateinamen nicht erlaubt: \ / : * ? " < > |	Estes caracteres não são permitidos em nomes de arquivo: \ / : * ? " < > |

@@ -282,6 +282,25 @@ pub(super) fn opt_saving(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         ui.label(crate::i18n::tr("Sekunden"));
     });
     hint(ui, k, "Ungespeicherte Änderungen werden in diesem Abstand zur Wiederherstellung nach einem Absturz gesichert.");
+    ui.add_space(14.0);
+    section(ui, k, "Speicherort neuer Mindmaps");
+    #[cfg(not(target_arch = "wasm32"))]
+    crate::app::syslook::field_row(ui, |ui| {
+        let dir = app.beh.save_dir.clone().or_else(crate::app::places::documents).map(|d| d.display().to_string()).unwrap_or_default();
+        ui.scope(|ui| {
+            ui.set_max_width(300.0);
+            ui.add(egui::Label::new(RichText::new(&dir).color(k.text)).truncate()).tip(dir);
+        });
+        if ui.button(crate::i18n::tr("Durchsuchen …")).clicked() {
+            if let Some(d) = native::FileDlg::new().set_directory(app.save_dir()).pick_folder() {
+                app.beh.save_dir = Some(d);
+            }
+        }
+        if ui.add_enabled(app.beh.save_dir.is_some(), egui::Button::new(crate::i18n::tr("Zurücksetzen"))).clicked() {
+            app.beh.save_dir = None;
+        }
+    });
+    hint(ui, k, "Gilt für Mindmaps, die noch keine Datei haben. Sonst beginnen Speichern unter und Exportieren im Ordner der Datei.");
 }
 
 pub(super) fn opt_updates(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {

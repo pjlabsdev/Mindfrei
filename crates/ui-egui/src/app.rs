@@ -71,6 +71,9 @@ mod startup;
 mod commands;
 mod commands_view;
 mod files;
+mod places;
+#[cfg(test)]
+mod saving_tests;
 mod recent;
 mod output;
 mod editing;
@@ -427,6 +430,10 @@ pub struct Mindfrei {
     export_doc: &'static str,
     /// Dateityp gewählt: die übrigen sind eingeklappt
     export_folded: bool,
+    /// zuletzt exportierte Datei, solange die Seite Exportieren offen ist
+    exported: Option<PathBuf>,
+    /// Seite Speichern unter: Ordner, Dateiname, Dateityp
+    save_page: backstage::SavePage,
     /// Kennwort abfragen oder setzen
     password_dlg: Option<protect::PasswordDlg>,
 }

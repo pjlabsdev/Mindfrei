@@ -14,7 +14,6 @@ Alle Äste einklappen	Replier toutes les branches
 Alles\nausklappen	Tout\ndéplier
 Alles\neinklappen	Tout\nreplier
 Allgemein	Général
-Als .mm speichern – lesbar in Freeplane und FreeMind	Enregistrer en .mm – lisible dans Freeplane et FreeMind
 Als Gliederung bearbeiten	Modifier comme plan
 Als PDF speichern …	Enregistrer en PDF …
 An das zentrale Thema anhängen	Rattacher au sujet central
@@ -186,7 +185,6 @@ Seitenleiste mit Text, Notiz, Aufgabe …	Panneau latéral avec texte, note, tâ
 Sortieren A–Z	Trier A–Z
 Speichern	Enregistrer
 Speichern unter	Enregistrer sous
-Speicherort wählen …	Choisir l’emplacement …
 Sprechblase am Punkt	Bulle sur le sujet
 Start	Accueil
 Start, Ende, Verantwortlich, Fortschritt	Début, fin, responsable, avancement
@@ -212,7 +210,6 @@ Unterpunkte alphabetisch sortieren	Trier les sous-sujets par ordre alphabétique
 Unterpunkte ein- oder ausblenden (Leertaste)	Afficher ou masquer les sous-sujets (Espace)
 Unterstrichen	Souligné
 Updates	Mises à jour
-Vektor-PDF in diesem Papierformat	PDF vectoriel dans ce format de papier
 Verbinden	Relier
 Vergrößern	Zoom avant
 Verkleinern	Zoom arrière
@@ -485,7 +482,6 @@ Notizen an jedem Punkt	Des notes sur chaque sujet
 Notizen erscheinen beim Darüberfahren und im Eigenschaften-Feld.	Les notes s’affichent au survol et dans le panneau des propriétés.
 Punkte per Ziehen umhängen	Déplacer les sujets en les faisant glisser
 noch nicht gespeichert	pas encore enregistré
-Aktuell: {}	Actuel : {}
 Bild (.png)	Image (.png)
 Die ganze Map als Bild in doppelter Auflösung	Toute la carte en image, en double résolution
 Bild (.jpg)	Image (.jpg)
@@ -3396,7 +3392,6 @@ Schnelldruck	Impression rapide
 An „{}“ gesendet	Envoyé à « {} »
 Kein Drucker gefunden	Aucune imprimante trouvée
 Druckauftrag wird gesendet …	Envoi de la tâche d’impression …
-Sendet an „{}“	Envoie à « {} »
 Suche nach Druckern …	Recherche d’imprimantes …
 {} (Standard)	{} (par défaut)
 Kopien	Copies
@@ -3406,7 +3401,6 @@ An kurzer Kante spiegeln	Retourner sur les bords courts
 Papier im Drucker	Papier dans l’imprimante
 Wie die Seiten	Comme les pages
 Im PDF-Programm öffnen …	Ouvrir dans le lecteur PDF …
-Ansehen und mit allen Einstellungen drucken	Consulter et imprimer avec tous les réglages
 „{}“ fehlt: Das Drucksystem CUPS ist nicht installiert.	« {} » est absent : le système d’impression CUPS n’est pas installé.
 Das Drucksystem antwortet nicht.	Le système d’impression ne répond pas.
 PDF nicht lesbar: {}	PDF illisible : {}
@@ -3625,3 +3619,49 @@ Tatsächliche Größe	Taille réelle
 Seitengröße	Taille des pages
 Maßstab: Breite	Échelle : largeur
 auf Seitenbreite ({})	ajusté à la largeur de page ({})
+Angehalten	En pause
+Datei öffnen	Ouvrir le fichier
+Dateinamen hier eingeben	Entrez le nom du fichier ici
+Dateispeicherort öffnen	Ouvrir l’emplacement du fichier
+Der Ordner lässt sich nicht lesen: {}	Impossible de lire le dossier : {}
+Die Mindmap ist noch nicht gespeichert	La carte mentale n’est pas encore enregistrée
+Diesen Namen verwendet das System selbst.	Ce nom est réservé par le système.
+Dieser Computer	Cet ordinateur
+Dieser Drucker hat keine eigenen Einstellungen.	Cette imprimante n’a pas de réglages propres.
+Dokumente	Documents
+Downloads	Téléchargements
+Druckauftrag	Tâche d’impression
+Druckereigenschaften	Propriétés de l’imprimante
+Einstellungen des Druckers im System öffnen	Ouvrir les réglages de l’imprimante dans le système
+Erstellen	Créer
+Erstellt: {}	Créé : {}
+Es entsteht eine Kopie in diesem Dateityp. Geöffnet bleibt die Mindmap.	Une copie est créée dans ce type de fichier. La carte mentale reste ouverte.
+Farbdruck	Impression en couleur
+Getrennt (1,1  2,2  3,3)	Non assemblées (1,1  2,2  3,3)
+Gilt für Mindmaps, die noch keine Datei haben. Sonst beginnen Speichern unter und Exportieren im Ordner der Datei.	S’applique aux cartes mentales qui n’ont pas encore de fichier. Sinon, Enregistrer sous et Exporter commencent dans le dossier du fichier.
+Hier gibt es keine Ordner und keine Dateien dieses Typs.	Aucun dossier ni fichier de ce type ici.
+Im Ordner zeigen	Afficher dans le dossier
+Info|Erstellt	Créé
+Letzte Änderung	Dernière modification
+Mindfrei-Mindmap	Carte mentale Mindfrei
+Name des neuen Ordners	Nom du nouveau dossier
+Neuer Ordner	Nouveau dossier
+Noch keine Ordner verwendet.	Aucun dossier utilisé pour l’instant.
+Ordner aus der Liste wählen	Choisissez un dossier dans la liste
+Ordner wird gelesen …	Lecture du dossier …
+PDF nach dem Erstellen öffnen	Ouvrir le PDF après sa création
+Pfad kopieren	Copier le chemin
+Pfad kopiert	Chemin copié
+Reihenfolge	Assemblage
+Relevante Datumsangaben	Dates associées
+Schreibtisch	Bureau
+Schwarzweißdruck	Impression en noir et blanc
+Sortiert (1,2,3  1,2,3)	Assemblées (1,2,3  1,2,3)
+Speicherort neuer Mindmaps	Emplacement des nouvelles cartes mentales
+Weitere Optionen …	Plus d’options …
+Zuletzt verwendete Ordner	Dossiers récents
+Änderungsdatum	Date de modification
+Öffnet das Dateifenster des Systems	Ouvre la boîte de dialogue de fichiers du système
+Übergeordneter Ordner	Dossier parent
+„{}“ gibt es in diesem Ordner schon. Ersetzen?	« {} » existe déjà dans ce dossier. Remplacer ?
+Diese Zeichen sind in Dateinamen nicht erlaubt: \ / : * ? " < > |	Ces caractères ne sont pas autorisés dans les noms de fichier : \ / : * ? " < > |

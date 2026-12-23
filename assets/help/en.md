@@ -512,9 +512,13 @@ You can also drag files onto the window.
 ## Saving
 
 - `⌘S` saves, `⇧⌘S` (or **Save As**) saves under a new name or in another format.
+- **File › Save as** shows the locations on the left (recent folders, Documents, Desktop, cloud folders) and the file name, file type and contents of the folder on the right. **New folder** creates a folder, **Browse …** opens the system's file dialog. Any file type other than mind map creates a copy; the mind map stays open.
+- Mindfrei saves new mind maps in **Documents**. You can choose another folder under **Settings › Saving and recovery**.
 - Mindfrei saves safely: first into a temporary file, which then replaces the old one. A crash while saving never destroys the file.
 - With **AutoSave** in the title bar every change is saved immediately.
 - **Crash recovery** keeps a backup every few seconds (the interval is in the settings). After a crash, Mindfrei offers to restore your work the next time it starts.
+
+**Info** shows the name, location and properties of the file. **Open file location** shows it in the file manager, **Copy path** puts its path on the clipboard.
 
 ## Versions
 
@@ -545,6 +549,8 @@ Every time you save, Mindfrei keeps the previous version (up to 50 per file). **
 
 Mindfrei never overwrites the open map when exporting. If the target file already exists, it asks first.
 
+The PDF opens after it is created as long as **Open the PDF after creating it** is ticked. After every export, **Open file** and **Show in folder** appear below the button.
+
 ### What is exported
 
 Under **What to export** (**What to print** when printing) you set the content. The preview shows exactly the result:
@@ -570,7 +576,7 @@ Below the preview you can zoom in and out, show the page width or choose **Fit t
 
 ## Printing
 
-**File › Print** (`⌘P`) shows what is printed, along with paper size, orientation, margin, scale, background, title block and frame with a preview. **Print** sends the pages straight to the chosen printer. Below it you set the printer, copies, two-sided printing and the paper in the printer. Under **Page size** you choose whether pages that are too large are scaled down, all pages are fitted to the paper, or everything is printed at actual size.
+**File › Print** (`⌘P`) shows what is printed, along with paper size, orientation, margin, scale, background, title block and frame with a preview. **Print** sends the pages straight to the chosen printer; the number of **Copies** is next to it. Under **Print job** you set two-sided printing, collation, color or black and white, and the paper in the printer; **Printer properties** opens the system's settings. Under **Page size** you choose whether pages that are too large are scaled down, all pages are fitted to the paper, or everything is printed at actual size.
 
 **Open in the PDF viewer …** shows the pages in the system's program, where all settings of the printer are available. `⌘P` does the same when the print page is already open.
 

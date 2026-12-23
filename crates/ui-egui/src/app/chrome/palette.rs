@@ -335,6 +335,8 @@ pub const COMMANDS: &[(&str, &str)] = &[
     ("Exportieren als MindManager", "file.export.mmap"),
     ("Exportieren als JPG", "file.export.jpg"),
     ("AutoSpeichern ein/aus", "file.autosave"),
+    ("Dateispeicherort öffnen", "file.reveal"),
+    ("Pfad kopieren", "file.copyPath"),
     ("Datei-Ansicht (Backstage)", "file.backstage"),
     ("Tastenkürzel anzeigen", "help.keys"),
     ("Bedienungshilfe", "help.manual"),

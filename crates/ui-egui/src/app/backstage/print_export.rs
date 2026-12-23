@@ -16,15 +16,6 @@ pub(super) fn print_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out
                 if app.printer_block(ui, k) {
                     out.close = true;
                 }
-                ui.add_space(12.0);
-                if tile_row(ui, k, Icon::Open, "Im PDF-Programm öffnen …", "Ansehen und mit allen Einstellungen drucken").clicked() {
-                    app.run("file.print");
-                    out.close = true;
-                }
-                ui.add_space(6.0);
-                if tile_row(ui, k, Icon::Export, "Als PDF speichern …", "Vektor-PDF in diesem Papierformat").clicked() {
-                    app.run("file.export.pdf");
-                }
             }
             ui.add_space(18.0);
             content_choice(app, ui, k, "Was drucken", true);
@@ -176,6 +167,9 @@ fn export_choice(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             if big_button(ui, k, Icon::Print, "PDF-Dokument\nerstellen").clicked() {
                 do_export(app, "pdf");
             }
+            ui.add_space(8.0);
+            ui.sys_checkbox(&mut app.beh.open_pdf, crate::i18n::tr("PDF nach dem Erstellen öffnen"));
+            exported(app, ui, k);
             ui.add_space(14.0);
             content_choice(app, ui, k, "Was exportieren", true);
             ui.add_space(18.0);
@@ -187,6 +181,7 @@ fn export_choice(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 let kind = app.export_image;
                 do_export(app, kind);
             }
+            exported(app, ui, k);
             ui.add_space(14.0);
             content_choice(app, ui, k, "Was exportieren", true);
             ui.add_space(18.0);
@@ -206,6 +201,7 @@ fn export_choice(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 let kind = app.export_doc;
                 do_export(app, kind);
             }
+            exported(app, ui, k);
             ui.add_space(18.0);
             section(ui, k, "Weitere Exporte");
             if tile_row(ui, k, Icon::Print, "Stapelexport …", "Mehrere Mindmap-Dateien auf einmal exportieren, Format und Inhalt wählbar").clicked() {
@@ -228,6 +224,27 @@ fn preview_column(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, paged: bool) {
         ui.add_space((ui.clip_rect().top() + 26.0 - ui.cursor().top()).max(0.0));
         preview(app, ui, k, size, paged);
     });
+}
+
+/// Was gerade entstanden ist, mit dem Weg dorthin.
+fn exported(app: &Mindfrei, ui: &mut Ui, k: &Tok) {
+    #[cfg(not(target_arch = "wasm32"))]
+    if let Some(p) = &app.exported {
+        ui.add_space(10.0);
+        let name = p.file_name().unwrap_or_default().to_string_lossy();
+        ui.add(egui::Label::new(RichText::new(crate::i18n::trf("Erstellt: {}", &[&name])).color(k.text)).truncate()).tip(p.display().to_string());
+        ui.add_space(4.0);
+        ui.horizontal(|ui| {
+            if ui.button(crate::i18n::tr("Datei öffnen")).clicked() {
+                open_with_system(p);
+            }
+            if ui.button(crate::i18n::tr("Im Ordner zeigen")).clicked() {
+                crate::app::places::reveal(p);
+            }
+        });
+    }
+    #[cfg(target_arch = "wasm32")]
+    let _ = (app, ui, k);
 }
 
 pub(super) fn do_export(app: &mut Mindfrei, kind: &str) {

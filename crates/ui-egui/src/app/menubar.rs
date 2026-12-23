@@ -57,7 +57,7 @@ pub const MENUS: &[(&str, &[Item])] = &[
             Key("Speichern unter …", "Cmd+Shift+KeyS"),
             Sep,
             Run("Importieren …", "file.import", None),
-            Run("Exportieren …", "file.backstage", None),
+            Run("Exportieren …", "file.exportPage", None),
             Sep,
             Key("Drucken …", "Cmd+KeyP"),
         ],
