@@ -414,7 +414,7 @@ Todos os tópicos com início e fim como barras em uma linha do tempo, com respo
 - **Previsto/real › Guardar o plano atual** guarda todas as datas. Uma fina barra cinza mostra depois o plano original, e a dica da barra informa a diferença em dias úteis.
 - Tarefas cujo término passou e que ainda não estão em 100 % aparecem em vermelho (pode ser desligado no mesmo menu).
 - “DU” significa dias úteis (de segunda a sexta).
-- **Exportar como tabela** salva as tarefas com linha do tempo como pasta de trabalho do Excel. No Excel, as barras acompanham as datas alteradas. CSV para outras planilhas também está disponível.
+- **Exportar como tabela** salva as tarefas com linha do tempo como pasta de trabalho do Excel. No Excel, as barras acompanham as datas alteradas. As tarefas vinculadas são adiadas quando uma predecessora termina mais tarde; para movê-las, altere **Frühestens ab** (início mais cedo) ou **Dauer** (duração). A linha de hoje e a linha do tempo também acompanham. CSV para outras planilhas também está disponível.
 - **Exportar diagrama …** abre **Arquivo › Exportar** com o diagrama de Gantt como PDF ou imagem. Planos longos ocupam várias folhas, com a linha do tempo em cada uma.
 - Na guia **Exibir**, as caixas do grupo **Mostrar** (no modo Gantt) ligam e desligam a **Linha de hoje** (vermelha, na data de hoje), a linha **Ano** e a linha **Semanas** (semanas do calendário, ISO 8601). A seta ao lado define se “S” aparece antes do número da semana (“S52” ou só “52”); a exportação e a impressão seguem essa escolha.
 
