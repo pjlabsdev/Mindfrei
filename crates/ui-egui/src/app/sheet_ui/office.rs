@@ -27,11 +27,22 @@ pub fn band(ui: &mut Ui, k: &Tok, text: &str) {
     ui.painter().text(pos2(r.left() + 8.0, r.center().y), Align2::LEFT_CENTER, text, FontId::proportional(12.0), k.text);
 }
 
-/// Menüzeile: links Häkchen oder Symbol, dann Text, rechts optional ein grauer Zusatz.
+/// Menüzeile: links Häkchen oder Symbol, dann Text, rechts optional ein grauer Zusatz. So breit wie
+/// das Menü und nie schmaler als der längste Eintrag: Übersetzungen und die Schrift vom Mac sind breiter.
 pub fn menu_row(ui: &mut Ui, k: &Tok, lead: Lead, text: &str, extra: &str, checked: bool, gate: impl Into<Gate>) -> Response {
     let gate = gate.into();
     let enabled = gate.open();
-    let w = ui.available_width().max(200.0);
+    let fg = if enabled { k.text } else { k.disabled };
+    let (label, more) = (one_line(ui, text, 13.0, fg), one_line(ui, extra, 12.0, k.dim));
+    let need = 36.0 + label.size().x + 12.0 + if extra.is_empty() { 0.0 } else { more.size().x + 10.0 };
+    // gemerkt: So werden auch die kürzeren Einträge darüber so breit
+    let id = ui.scope_id().with("pj_menu_row");
+    let longest = ui.data_mut(|d| {
+        let w = d.get_temp_mut_or_default::<f32>(id);
+        *w = w.max(need);
+        *w
+    });
+    let w = ui.available_width().max(200.0).max(longest);
     let (r, resp) = ui.allocate_exact_size(vec2(w, 28.0), if enabled { Sense::click() } else { Sense::hover() });
     let p = ui.painter();
     if checked {
@@ -39,7 +50,6 @@ pub fn menu_row(ui: &mut Ui, k: &Tok, lead: Lead, text: &str, extra: &str, check
     } else if enabled && resp.hovered() {
         p.rect_filled(r, 3.0, k.hover);
     }
-    let fg = if enabled { k.text } else { k.disabled };
     let lead_rect = Rect::from_center_size(pos2(r.left() + 18.0, r.center().y), vec2(20.0, 20.0));
     match lead {
         Lead::None => {
@@ -56,11 +66,18 @@ pub fn menu_row(ui: &mut Ui, k: &Tok, lead: Lead, text: &str, extra: &str, check
         }
         Lead::Frame(kind) => frame_glyph(p, lead_rect, kind, if checked { k.accent } else { fg }),
     }
-    p.text(pos2(r.left() + 36.0, r.center().y), Align2::LEFT_CENTER, text, FontId::proportional(13.0), fg);
+    p.galley(Align2::LEFT_CENTER.anchor_size(pos2(r.left() + 36.0, r.center().y), label.size()).min, label, fg);
     if !extra.is_empty() {
-        p.text(pos2(r.right() - 10.0, r.center().y), Align2::RIGHT_CENTER, extra, FontId::proportional(12.0), k.dim);
+        p.galley(Align2::RIGHT_CENTER.anchor_size(pos2(r.right() - 10.0, r.center().y), more.size()).min, more, k.dim);
     }
     if enabled { resp } else { explain(resp, &gate, button_name(text, ""), "", false) }
+}
+
+/// Eine Zeile Text; was sehr lang ist (ein eigener Name), endet mit „…“.
+fn one_line(ui: &Ui, text: &str, size: f32, color: Color32) -> std::sync::Arc<egui::Galley> {
+    let mut job = egui::text::LayoutJob::simple_singleline(text.into(), FontId::proportional(size), color);
+    job.wrap = egui::text::TextWrapping::truncate_at_width(420.0);
+    ui.painter().layout_job(job)
 }
 
 /// Kleines Blatt mit der Art des Rahmens: ohne, einfache Linie, Normrahmen mit Feldern.

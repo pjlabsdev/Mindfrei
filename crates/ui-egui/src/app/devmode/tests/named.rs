@@ -88,6 +88,26 @@ fn switches_say_their_state() {
     called(&l, "„Groß setzen“ → an · Fenster „Felder des Schriftkopfs“");
 }
 
+/// Ein Text, der über seine Schaltfläche hinausragt, gehört trotzdem zu ihr, der daneben nicht.
+#[test]
+fn a_text_that_sticks_out_belongs_to_its_button() {
+    let ctx = egui::Context::default();
+    let mut read = painted::Painted::default();
+    let mut out = ctx.run_ui(Default::default(), |ui| {
+        for (i, texts) in [&[(46.0, "Ein ziemlich langer Name")][..], &[(46.0, "Kurz"), (138.0, "Daneben")]].iter().enumerate() {
+            let r = Rect::from_min_size(pos2(40.0, 40.0 + 40.0 * i as f32), vec2(100.0, 28.0));
+            ui.interact(r, egui::Id::unique(i), Sense::click());
+            for (x, t) in *texts {
+                ui.painter().text(pos2(*x, r.center().y), egui::Align2::LEFT_CENTER, *t, egui::FontId::proportional(13.0), Color32::BLACK);
+            }
+        }
+        read = painted::Painted::now(ui.ctx(), None);
+    });
+    out.textures_delta.clear();
+    let on = |i: usize| read.on(&ctx.viewport(|v| v.prev_pass.widgets.get(egui::Id::unique(i)).copied()).expect("Schaltfläche"));
+    assert_eq!((on(0), on(1)), (vec!["Ein ziemlich langer Name".to_string()], vec!["Kurz".to_string()]));
+}
+
 /// Ändert sich sonst nichts, sagt das Protokoll, was jetzt anders zu lesen ist.
 #[test]
 fn what_changed_on_screen_is_quoted() {

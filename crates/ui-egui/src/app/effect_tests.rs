@@ -1,7 +1,7 @@
 //! Schaltflächen und Befehle tun das Richtige, auch in ungewohnten Lagen: große Map, nichts oder
 //! eine Beziehung ausgewählt, mehrere Punkte, Bereich „Datei“ offen.
 
-use super::buttons::{all_tabs, each, Probe};
+use super::buttons::{all_tabs, each, topmost, Probe};
 use super::*;
 
 fn key(key: Key) -> egui::Event {
@@ -313,6 +313,22 @@ fn texts_in_the_ribbon_never_overlap() {
         out
     });
     assert!(bad.is_empty(), "{bad:#?}");
+}
+
+/// Ein Menü ist so breit wie sein längster Eintrag, und alle Zeilen sind gleich breit.
+#[test]
+fn a_menu_grows_with_its_longest_entry() {
+    let mut p = Probe::new(ribbon::TB_TAB);
+    crate::i18n::set(Some("fr"));
+    p.press("Chaque feuille");
+    let (_, texts) = p.frames(vec![], 1);
+    let rows = ["Sur chaque feuille", "Seulement sur la première feuille", "Seulement sur la dernière feuille"].map(|name| {
+        let (text, _) = texts.iter().rev().find(|t| t.1 == name).unwrap_or_else(|| panic!("„{name}“ fehlt"));
+        let row = topmost(&p.targets(), text.center()).unwrap_or_else(|| panic!("keine Zeile für „{name}“")).rect;
+        assert!(text.right() + 8.0 < row.right(), "„{name}“: Text bis {}, Zeile {row:?}", text.right());
+        row
+    });
+    assert!(rows.iter().all(|r| r.x_range() == rows[0].x_range()), "{rows:?}");
 }
 
 /// Steht in der gewählten Version dasselbe wie in der Map, sagt das ein Hinweis; das Fenster bleibt
