@@ -3,6 +3,22 @@
 use super::*;
 
 impl Scene<'_> {
+    /// Eigene Füllfarbe eines Themas. Ein Verlauf ohne Farbe nimmt die des Asts, wenn das Thema
+    /// sonst keine Füllung hätte, sonst wäre er auf dem Papier nicht zu sehen.
+    pub(super) fn own_fill(&self, p: &Placed) -> Option<Color32> {
+        let n = &self.map.nodes[p.id];
+        if crate::theme::is_no_color(n.background.as_deref()) {
+            return None;
+        }
+        let gradient = || crate::more::kv_get(&crate::more::kv(n.prop(crate::model::P_FILL)), "gradient").is_some_and(|g| g != "none");
+        n.background.as_deref().and_then(parse_hex).or_else(|| (self.unfilled(p) && gradient()).then(|| branch_color(self.map, self.theme, p.id)))
+    }
+
+    /// Weder eigene Form noch Design noch Ebene geben dem Thema eine Füllung.
+    pub(super) fn unfilled(&self, p: &Placed) -> bool {
+        node_shape(self.map, &self.map.nodes[p.id]).is_none() && design_of(self.map).map_or(p.depth >= 2, |(x, _)| x.level(p.depth, p.dir == Dir::Free).fill.is_none())
+    }
+
     /// Fläche und Umriss nach eigener Form, Design oder Ebene; liefert die Textfarbe dazu.
     pub(super) fn node_shape(&self, pen: &mut dyn Pen, p: &Placed, r: Rect) -> Color32 {
         let map = self.map;
@@ -15,7 +31,7 @@ impl Scene<'_> {
         let free = p.dir == Dir::Free;
         // „Keine Farbe“: keine Füllung, nur der Umriss bleibt sichtbar
         let no_fill = crate::theme::is_no_color(n.background.as_deref());
-        let bg = if no_fill { None } else { n.background.as_deref().and_then(parse_hex) };
+        let bg = self.own_fill(p);
         let plain_text = if n.link.is_some() { t.link } else { t.text };
         let own_shape = node_shape(map, n);
         let outline = own_shape.and_then(|k| shape_outline(k, r));
