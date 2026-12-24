@@ -46,6 +46,7 @@ mod content_ui;
 mod colors_ui;
 mod spell_ui;
 mod review_ui;
+mod side;
 mod sheet_insert;
 mod sheet_ui;
 mod page_tools;

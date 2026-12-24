@@ -94,7 +94,10 @@ impl Mindfrei {
         let mut present_at = None;
         // Stelle, an der die gezogene Folie landet (0 = ganz vorn), und die Lage der Folien
         let mut rects: Vec<Rect> = Vec::with_capacity(list.len());
-        egui::ScrollArea::vertical().auto_shrink([false, false]).max_height(ui.available_height() - 40.0).show(ui, |ui| {
+        // auf schmaler Leiste stehen die beiden Knöpfe am Ende untereinander
+        let foot_key = egui::Id::unique("pj_slides_foot");
+        let foot = ui.data(|d| d.get_temp::<f32>(foot_key)).unwrap_or(30.0);
+        egui::ScrollArea::vertical().auto_shrink([false, false]).max_height(ui.available_height() - foot - 10.0).show(ui, |ui| {
             for (i, sl) in list.iter().enumerate() {
                 let Some(&own_i) = idx.get(i) else { continue };
                 let on = sel_slide == Some(i);
@@ -129,7 +132,7 @@ impl Mindfrei {
             self.present = Some(i);
         }
         ui.add_space(4.0);
-        ui.horizontal(|ui| {
+        let row = ui.horizontal_wrapped(|ui| {
             if pane_button_if(ui, self.gate("slide.clear"), Icon::Delete, crate::i18n::tr("Alle löschen"), crate::i18n::tr("Eigene Folien löschen, zurück zur automatischen Folge")).clicked() {
                 self.run("slide.clear");
             }
@@ -137,6 +140,11 @@ impl Mindfrei {
                 self.run("view.present");
             }
         });
+        let now = row.response.rect.height();
+        if (now - foot).abs() > 0.5 {
+            ui.data_mut(|d| d.insert_temp(foot_key, now));
+            ui.ctx().request_repaint();
+        }
     }
 
     /// Nummer und Vorschaubild einer Folie, wie in der Folienleiste von PowerPoint: Klick zeigt das
@@ -196,12 +204,17 @@ impl Mindfrei {
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 4.0;
             let cur = LEVELS.iter().find(|(l, _)| *l == sl.levels).map_or("Alle Ebenen", |(_, n)| n);
-            crate::app::syslook::combo(("slide_levels", i)).width(88.0).selected_text(crate::i18n::tr(cur)).show_ui(ui, |ui| {
-                for (l, name) in LEVELS {
-                    if ui.selectable_label(sl.levels == l, crate::i18n::tr(name)).clicked() {
-                        *action = Some(("slide.set", json!({"index": own_i, "levels": l})));
+            // die Tiefe nimmt, was die vier Knöpfe daneben übrig lassen
+            let room = (ui.available_width() - 4.0 * 32.0).max(50.0);
+            ui.scope(|ui| {
+                ui.set_max_width(room);
+                crate::app::syslook::combo(("slide_levels", i)).width(50.0).truncate().selected_text(crate::i18n::tr(cur)).show_ui(ui, |ui| {
+                    for (l, name) in LEVELS {
+                        if ui.selectable_label(sl.levels == l, crate::i18n::tr(name)).clicked() {
+                            *action = Some(("slide.set", json!({"index": own_i, "levels": l})));
+                        }
                     }
-                }
+                });
             });
             if pane_button_if(ui, gate(i > 0, "Die Folie steht schon an erster Stelle"), Icon::Up, "", crate::i18n::tr("Folie nach vorn")).clicked() {
                 self.slides.picked = Some(i - 1);

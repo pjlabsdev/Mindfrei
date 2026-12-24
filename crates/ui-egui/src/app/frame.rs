@@ -8,6 +8,9 @@ pub(super) fn pane_max(root: &egui::Ui, usual: f32) -> f32 {
     (root.available_width() / 2.0).max(usual)
 }
 
+/// Schmaler passen die Zeilen des Eigenschaftsfensters nicht mehr nebeneinander.
+const INSPECTOR_MIN: f32 = 300.0;
+
 impl Mindfrei {
     /// Fenster und Rückfragen über der Arbeitsfläche (auch im Zen-Modus).
     pub(super) fn dialogs(&mut self, ctx: &egui::Context) {
@@ -243,46 +246,11 @@ impl Mindfrei {
         // Hilfebereich ganz rechts, wie in Word
         self.manual_pane(root);
         // Bereiche am Rand schieben sich herein und hinaus
-        {
-            let mut open = self.show_panel;
-            egui::Panel::right("inspector")
-                .drag_to_open(false)
-                .default_size(300.0)
-                .max_size(pane_max(root, 300.0))
-                .show_separator_line(false)
-                .frame(egui::Frame::new().fill(k.window).inner_margin(egui::Margin { left: 6, right: 8, top: 0, bottom: 4 }))
-                .show_collapsible(root, &mut open, |ui| {
-                    egui::Frame::new()
-                        .fill(k.card)
-                        .stroke(Stroke::new(1.0, k.border))
-                        .corner_radius(10)
-                        .inner_margin(egui::Margin { left: 14, right: 3, top: 14, bottom: 14 })
-                        .show(ui, |ui| {
-                            ui.set_min_height(ui.available_height());
-                            self.inspector(ui);
-                        });
-                });
-        }
-        {
-            let mut open = self.slides.open;
-            egui::Panel::left("slides")
-                .drag_to_open(false)
-                .default_size(250.0)
-                .max_size(pane_max(root, 300.0))
-                .show_separator_line(false)
-                .frame(egui::Frame::new().fill(k.window).inner_margin(egui::Margin { left: 8, right: 6, top: 0, bottom: 4 }))
-                .show_collapsible(root, &mut open, |ui| {
-                    egui::Frame::new()
-                        .fill(k.card)
-                        .stroke(Stroke::new(1.0, k.border))
-                        .corner_radius(10)
-                        .inner_margin(egui::Margin::same(12))
-                        .show(ui, |ui| {
-                            ui.set_min_height(ui.available_height());
-                            self.slide_panel(ui, &k);
-                        });
-                });
-        }
+        side::Side::right("inspector", 320.0)
+            .range(INSPECTOR_MIN, pane_max(root, 320.0))
+            .padding(egui::Margin { left: 14, right: 3, top: 14, bottom: 14 })
+            .show(root, self.show_panel, &k, |ui| self.inspector(ui));
+        side::Side::left("slides", 290.0).range(220.0, pane_max(root, 300.0)).show(root, self.slides.open, &k, |ui| self.slide_panel(ui, &k));
         self.comments_panel(root);
         self.review_panel(root);
         let area = egui::CentralPanel::default()
