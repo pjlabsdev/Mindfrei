@@ -2086,7 +2086,8 @@ Mit „Später“ bleibt die Sicherung bis zum nächsten Start erhalten.	Con «M
 Als:	Como:
 Suchen nach:	Buscar:
 Ersetzen durch:	Reemplazar con:
-„Ersetzen“ wirkt im ausgewählten Punkt.	«Reemplazar» actúa en el tema seleccionado.
+„Ersetzen“ ändert den ausgewählten Punkt und geht zum nächsten Treffer.	«Reemplazar» cambia el tema seleccionado y pasa a la siguiente coincidencia.
+Weitersuchen	Buscar siguiente
 Alle Folien löschen	Eliminar todas las diapositivas
 Folie erstellen	Crear diapositiva
 Folie löschen	Eliminar diapositiva
@@ -2465,6 +2466,7 @@ Rechtschreibung der ganzen Map prüfen (F7)	Revisar la ortografía de todo el ma
 Falsch geschriebene Wörter beim Bearbeiten rot unterstreichen	Subrayar en rojo las palabras mal escritas al editar
 Rechtschreibprüfung beim Schreiben an	Revisión al escribir activada
 Rechtschreibprüfung beim Schreiben aus	Revisión al escribir desactivada
+Kein Wörterbuch gefunden	No se encontró ningún diccionario
 Kein Wörterbuch für „{}“ gefunden. Mindfrei nutzt Hunspell-Wörterbücher des Systems oder von LibreOffice.	No se encontró diccionario para «{}». Mindfrei usa los diccionarios Hunspell del sistema o los de LibreOffice.
 Wörterbuch: {}	Diccionario: {}
 Keine Rechtschreibfehler gefunden.	No se encontraron errores ortográficos.

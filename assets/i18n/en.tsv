@@ -2086,7 +2086,8 @@ Mit „Später“ bleibt die Sicherung bis zum nächsten Start erhalten.	With �
 Als:	As:
 Suchen nach:	Find what:
 Ersetzen durch:	Replace with:
-„Ersetzen“ wirkt im ausgewählten Punkt.	“Replace” works in the selected topic.
+„Ersetzen“ ändert den ausgewählten Punkt und geht zum nächsten Treffer.	“Replace” changes the selected topic and goes to the next match.
+Weitersuchen	Find next
 Alle Folien löschen	Delete all slides
 Folie erstellen	Create slide
 Folie löschen	Delete slide
@@ -2465,6 +2466,7 @@ Rechtschreibung der ganzen Map prüfen (F7)	Check the spelling of the whole map 
 Falsch geschriebene Wörter beim Bearbeiten rot unterstreichen	Underline misspelled words in red while editing
 Rechtschreibprüfung beim Schreiben an	Check as you type on
 Rechtschreibprüfung beim Schreiben aus	Check as you type off
+Kein Wörterbuch gefunden	No dictionary found
 Kein Wörterbuch für „{}“ gefunden. Mindfrei nutzt Hunspell-Wörterbücher des Systems oder von LibreOffice.	No dictionary found for “{}”. Mindfrei uses the system's Hunspell dictionaries or those of LibreOffice.
 Wörterbuch: {}	Dictionary: {}
 Keine Rechtschreibfehler gefunden.	No spelling errors found.

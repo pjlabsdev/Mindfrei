@@ -114,7 +114,7 @@ impl Mindfrei {
                         } else {
                             let r = ui.add(egui::Label::new(RichText::new(&sl.title).strong()).truncate().sense(Sense::click()));
                             if r.clicked() {
-                                self.s.sel = sl.node;
+                                self.pick_topic(sl.node);
                                 self.center_on = Some(sl.node);
                                 self.multi.clear();
                             }

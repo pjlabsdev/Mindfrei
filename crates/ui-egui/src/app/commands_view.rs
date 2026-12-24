@@ -189,6 +189,7 @@ impl Mindfrei {
                 let root = self.view_root.unwrap_or(self.s.map.root);
                 let mut stack = vec![root];
                 self.multi.clear();
+                (self.sel_arrow, self.deselected) = (None, None);
                 while let Some(id) = stack.pop() {
                     if id != self.s.sel {
                         self.multi.insert(id);

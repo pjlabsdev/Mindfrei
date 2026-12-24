@@ -3,6 +3,30 @@
 use super::*;
 
 impl Mindfrei {
+    /// Wird auf der Map gerade etwas gezogen (Punkt, Linie, Auswahlrahmen)?
+    pub(super) fn dragging(&self) -> bool {
+        self.drag_node.is_some() || self.drag_map.is_some() || self.drag_bend.is_some() || self.drag_part.is_some() || self.marquee.is_some()
+    }
+
+    /// Ziehen mit Esc abgebrochen, wie in Office: Alles liegt wieder, wo es war, ohne Schritt im Verlauf.
+    pub(super) fn abort_drag(&mut self) {
+        if self.drag_node.take().is_some() {
+            self.group_back();
+        }
+        self.drag_group.clear();
+        (self.drag_map, self.drag_pos, self.drag_moving, self.drag_snap_rest) = (None, None, false, Vec2::ZERO);
+        self.marquee = None;
+        if let Some(d) = self.drag_bend.take() {
+            self.bend_back(d);
+        }
+        if let Some((i, _, look, _)) = self.drag_part.take() {
+            if let Some(a) = self.s.map.arrows.get_mut(i) {
+                a.look = look;
+            }
+        }
+        self.drag_part_pos = None;
+    }
+
     /// Griff einer ausgewählten Beziehung ziehen: Beschriftung entlang der Linie, Mittelstück
     /// einer gewinkelten Linie seitlich, Anfang oder Ende auf einen anderen Punkt (umhängen).
     #[allow(clippy::too_many_arguments)]

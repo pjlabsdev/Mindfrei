@@ -70,10 +70,14 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 ui.spacing_mut().item_spacing.x = 2.0;
                 node_font_field(app, ui, "pj_font_node");
                 node_size_field(app, ui, "node");
-                if small(ui, k, Icon::FontBigger, "", "Markierte Punkte je eine Größe größer (Verhältnisse bleiben)", false, app.gate("font.bigger")).clicked() {
+                let b = small(ui, k, Icon::FontBigger, "", "Markierte Punkte je eine Größe größer (Verhältnisse bleiben)", false, app.gate("font.bigger"));
+                keytips::register_icon(ui.ctx(), "font.bigger", b.rect);
+                if b.clicked() {
                     app.run("font.bigger");
                 }
-                if small(ui, k, Icon::FontSmaller, "", "Markierte Punkte je eine Größe kleiner (Verhältnisse bleiben)", false, app.gate("font.smaller")).clicked() {
+                let b = small(ui, k, Icon::FontSmaller, "", "Markierte Punkte je eine Größe kleiner (Verhältnisse bleiben)", false, app.gate("font.smaller"));
+                keytips::register_icon(ui.ctx(), "font.smaller", b.rect);
+                if b.clicked() {
                     app.run("font.smaller");
                 }
                 // wie Word: Groß-/Kleinschreibung und Alle Formatierungen löschen in Zeile 1
@@ -91,7 +95,9 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                     (Icon::Underline, "Unterstrichen (⌘U)", "node.underline"),
                     (Icon::Strike, "Durchgestrichen", "node.strike"),
                 ] {
-                    if small(ui, k, icon, "", &keys(tip), app.is_on(id), app.gate(id)).clicked() {
+                    let b = small(ui, k, icon, "", &keys(tip), app.is_on(id), app.gate(id));
+                    keytips::register_icon(ui.ctx(), id, b.rect);
+                    if b.clicked() {
                         app.run(id);
                     }
                 }
@@ -127,7 +133,9 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                     (Icon::Up, "Punkt nach oben verschieben (⌘↑)", "node.up"),
                     (Icon::Down, "Punkt nach unten verschieben (⌘↓)", "node.down"),
                 ] {
-                    if small(ui, k, icon, "", &keys(tip), false, app.gate(id)).clicked() {
+                    let b = small(ui, k, icon, "", &keys(tip), false, app.gate(id));
+                    keytips::register_icon(ui.ctx(), id, b.rect);
+                    if b.clicked() {
                         app.run(id);
                     }
                 }
@@ -137,7 +145,9 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 ui.spacing_mut().item_spacing.x = 1.0;
                 for (icon, a, tip) in [(Icon::AlignLeft, "left", "Linksbündig (⌘L)"), (Icon::AlignCenter, "center", "Zentriert (⌘E)"), (Icon::AlignRight, "right", "Rechtsbündig (⌘R)")] {
                     let id = format!("align.{a}");
-                    if small(ui, k, icon, "", &keys(tip), app.is_on(&id), app.gate(&id)).clicked() {
+                    let b = small(ui, k, icon, "", &keys(tip), app.is_on(&id), app.gate(&id));
+                    keytips::register_icon(ui.ctx(), &id, b.rect);
+                    if b.clicked() {
                         app.run(&id);
                     }
                 }
