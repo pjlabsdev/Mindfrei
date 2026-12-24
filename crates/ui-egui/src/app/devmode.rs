@@ -51,6 +51,8 @@ pub(super) struct DevOptions {
     pub(super) detail: Detail,
     /// Texte aus Mindmaps mitschreiben statt nur ihrer Länge
     pub(super) content: bool,
+    /// eigener Ordner für die Logdateien statt des üblichen im Datenordner
+    pub(super) dir: Option<PathBuf>,
 }
 
 pub(super) const LOG_OFF: &str = "Es läuft kein Protokoll: zuerst den Entwicklermodus einschalten";
@@ -129,11 +131,12 @@ impl DevMode {
 
 /// Ordner der Logdateien.
 #[cfg(not(target_arch = "wasm32"))]
-pub(super) fn folder() -> Option<PathBuf> {
+pub(super) fn folder(dev: &DevOptions) -> Option<PathBuf> {
     #[cfg(test)]
-    return tests::folder();
+    let usual = tests::folder;
     #[cfg(not(test))]
-    mindfrei_core::logs::folder()
+    let usual = mindfrei_core::logs::folder;
+    dev.dir.clone().or_else(usual)
 }
 
 impl Mindfrei {
@@ -143,7 +146,17 @@ impl Mindfrei {
         if self.dev.applied.as_ref() == Some(want) {
             return;
         }
-        let was = self.dev.applied.replace(want.clone()).is_some_and(|a| a.on);
+        let before = self.dev.applied.replace(want.clone());
+        let moved = before.as_ref().is_some_and(|b| b.dir != want.dir);
+        let mut was = before.is_some_and(|a| a.on);
+        // in Tests bleibt der Datenordner, wie er ist
+        #[cfg(not(any(test, target_arch = "wasm32")))]
+        devlog::check("Protokollordner", mindfrei_core::logs::set_folder(want.dir.as_deref()));
+        if was && moved {
+            // im neuen Ordner beginnt eine neue Datei
+            devlog::stop();
+            was = false;
+        }
         if want.on {
             devlog::install();
             if was {
@@ -154,7 +167,7 @@ impl Mindfrei {
                 devlog::set_level(want.detail.level());
             } else {
                 #[cfg(not(target_arch = "wasm32"))]
-                devlog::start(folder().as_deref(), want.detail.level());
+                devlog::start(folder(want).as_deref(), want.detail.level());
                 #[cfg(target_arch = "wasm32")]
                 devlog::start(None, want.detail.level());
                 self.dev.status = self.status.clone();

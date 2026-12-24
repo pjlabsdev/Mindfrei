@@ -1443,7 +1443,9 @@ Aus: Statt der Texte steht nur ihre Länge im Protokoll. Dateinamen stehen immer
 Das Protokoll bleibt auf diesem Rechner. Mindfrei verschickt es nicht.	The log stays on this computer. Mindfrei does not send it anywhere.
 Logdatei:	Log file:
 Gespeicherte Protokolle:	Saved logs:
-Je Start entsteht eine Datei. Mindfrei behält die 20 neuesten.	Each start creates one file. Mindfrei keeps the 20 most recent.
+Je Start entsteht hier eine Datei. Ein anderer Ordner gilt sofort, vorhandene Protokolle bleiben im bisherigen.	Each start creates a file here. A different folder applies at once; existing logs stay in the previous one.
+Protokollordner	Log folder
+Mindfrei behält die 20 neuesten.	Mindfrei keeps the 20 newest.
 {} Dateien, {}	{} files, {}
 Ordner öffnen	Open folder
 Alte Protokolle löschen	Delete old logs
