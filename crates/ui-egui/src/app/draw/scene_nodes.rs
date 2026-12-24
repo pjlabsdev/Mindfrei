@@ -131,29 +131,6 @@ impl Scene<'_> {
 }
 
 impl Scene<'_> {
-    /// Wasserzeichen: der Text schwach und versetzt über die ganze Map verteilt.
-    pub(super) fn watermark(&self, pen: &mut dyn Pen) {
-        let Some(w) = self.map.style.watermark.as_deref() else { return };
-        let b = self.layout.bounds;
-        let area = Rect::from_min_size(pos2(b.x, b.y), vec2(b.w, b.h));
-        let area = Rect::from_min_max(self.origin + area.min.to_vec2() * self.z, self.origin + area.max.to_vec2() * self.z).expand(40.0 * self.z);
-        let size = 40.0 * self.z;
-        let col = self.theme.text.gamma_multiply(0.07);
-        let step_x = ((self.text_w)(w, 40.0, true) + 120.0) * self.z;
-        let step_y = 150.0 * self.z;
-        let mut y = area.top() + step_y / 2.0;
-        let mut row = 0;
-        while y < area.bottom() && row < 60 {
-            let mut x = area.left() + if row % 2 == 0 { 0.0 } else { step_x / 2.0 };
-            while x < area.right() {
-                pen.text(pos2(x, y), Align2::LEFT_CENTER, w, size, true, col);
-                x += step_x.max(40.0);
-            }
-            y += step_y;
-            row += 1;
-        }
-    }
-
     /// Lage der Sprechblase: auf der linken Seite nach links, sonst nach rechts oben.
     /// Sprechblase: Platz aus der Anordnung (dort freigehalten), in Bildschirmkoordinaten.
     pub fn callout_rect(&self, p: &Placed) -> Option<Rect> {

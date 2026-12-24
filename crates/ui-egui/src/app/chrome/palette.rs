@@ -359,6 +359,8 @@ pub(super) const BASE: &[(&str, &str)] = &[
     ("Absatz-Dialog", "dialog.paragraph"),
     ("Thema formatieren", "dialog.topic"),
     ("Form und Linie der Map", "dialog.mapLook"),
+    ("Fülleffekte der Seite", "dialog.fillEffects"),
+    ("Benutzerdefiniertes Wasserzeichen", "dialog.watermark"),
     ("Zoom-Dialog", "dialog.zoom"),
     ("Gantt: Zeitachse und Sammelbalken einstellen", "dialog.gantt"),
     ("Symbolleiste für den Schnellzugriff anpassen", "quick.customize"),

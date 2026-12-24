@@ -141,7 +141,7 @@ pub(super) fn tab_format(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             ui.horizontal(|ui| {
                 let cur = app.s.map.nodes[app.s.sel].background.clone();
                 let quick: Vec<&str> = MARKERS.iter().filter_map(|m| m.1).collect();
-                app.color_wheel(ui, ColorTarget::Sel("format.marker", "color"), cur.as_deref(), &quick, MenuOpts { auto: Some("Wie das Design"), none: true });
+                app.color_wheel(ui, ColorTarget::Sel("format.marker", "color"), cur.as_deref(), &quick, MenuOpts { auto: Some("Wie das Design"), none: true, ..Default::default() });
                 quick::named(ui, "menu.highlight", ui.min_rect());
             });
         });

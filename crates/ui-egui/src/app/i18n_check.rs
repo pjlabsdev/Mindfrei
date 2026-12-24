@@ -197,7 +197,7 @@ impl Check {
             c.app.view = v;
             c.frames("Ansicht");
         }
-        for id in ["dialog.font", "dialog.paragraph", "dialog.topic", "dialog.mapLook", "dialog.zoom", "dialog.gantt"] {
+        for id in ["dialog.font", "dialog.paragraph", "dialog.topic", "dialog.mapLook", "dialog.zoom", "dialog.gantt", "dialog.fillEffects", "dialog.watermark"] {
             c.app.run(id);
             c.frames(id);
         }

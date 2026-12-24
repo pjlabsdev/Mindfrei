@@ -147,6 +147,11 @@ pub(super) fn color_gallery(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 /// Vorschau einer Gestaltung: eine kleine Beispiel-Map, gezeichnet vom selben Zeichenkern wie
 /// die Arbeitsfläche – so sehen Design- und Farbkarten genau aus wie das Ergebnis.
 pub(crate) fn style_thumb(app: &Mindfrei, p: &egui::Painter, rect: Rect, st: &crate::model::MapStyle) {
+    map_thumb(app, p, rect, &sample_map(st));
+}
+
+/// Kleine Beispiel-Map in dieser Gestaltung.
+pub(crate) fn sample_map(st: &crate::model::MapStyle) -> crate::model::Map {
     use crate::model::{Map, Side};
     let tr = crate::i18n::tr;
     let mut m = Map::new(tr("Idee"));
@@ -161,11 +166,34 @@ pub(crate) fn style_thumb(app: &Mindfrei, p: &egui::Painter, rect: Rect, st: &cr
             m.add_child(b, tr("Punkt"));
         }
     }
-    map_thumb(app, p, rect, &m);
+    m
+}
+
+/// Nur die Seite ohne Map: Farbe, Verlauf, Muster und Bild.
+pub(crate) fn ground_thumb(app: &Mindfrei, p: &egui::Painter, rect: Rect, st: &crate::model::MapStyle) {
+    thumb(app, p, rect, &sample_map(st), true);
+}
+
+/// Hochkant liegendes Blatt mit Wasserzeichen.
+pub(crate) fn watermark_thumb(app: &Mindfrei, p: &egui::Painter, rect: Rect, text: &str, look: &mindfrei_core::watermark::WatermarkLook) {
+    let mut st = app.s.map.style.clone();
+    (st.watermark, st.watermark_look) = (None, Default::default());
+    let theme = app.style_theme(&st);
+    let p = p.with_clip_rect(rect.intersect(p.clip_rect()));
+    p.rect_filled(rect, 0.0, theme.background);
+    let mut pen = draw::EguiPen { painter: &p };
+    let text_w = |s: &str, size: f32, bold: bool| app.widths.width(&p, s, size, bold);
+    // Maßstab eines A4-Blatts
+    draw::watermark_on(&mut pen, &text_w, rect, rect.width() / 595.0, text, look, &theme);
 }
 
 /// Kleine Vorschau einer ganzen Map (Vorlagen, Designs), gezeichnet wie auf der Arbeitsfläche.
 pub(crate) fn map_thumb(app: &Mindfrei, p: &egui::Painter, rect: Rect, m: &crate::model::Map) {
+    thumb(app, p, rect, m, false);
+}
+
+/// `ground`: nur den Hintergrund zeichnen, in natürlicher Größe.
+fn thumb(app: &Mindfrei, p: &egui::Painter, rect: Rect, m: &crate::model::Map, ground: bool) {
     use crate::model::NodeId;
     let theme = app.style_theme(&m.style);
     let tw = |s: &str, size: f32, bold: bool| app.widths.width(p, s, size, bold);
@@ -176,10 +204,11 @@ pub(crate) fn map_thumb(app: &Mindfrei, p: &egui::Painter, rect: Rect, m: &crate
     let b = layout.bounds;
     let pad = 6.0;
     let z = ((rect.width() - 2.0 * pad) / b.w.max(1.0)).min((rect.height() - 2.0 * pad) / b.h.max(1.0));
+    let z = if ground { 0.6 } else { z };
     let origin = rect.center() - vec2((b.x + b.w / 2.0) * z, (b.y + b.h / 2.0) * z);
     let lines_fn = |id: NodeId| lines.get(&id).cloned().unwrap_or_default().into();
     let none = std::collections::HashSet::new();
-    let p = p.with_clip_rect(rect);
+    let p = p.with_clip_rect(rect.intersect(p.clip_rect()));
     p.rect_filled(rect, 4.0, theme.background);
     let scene = draw::Scene {
         map: m,
@@ -192,15 +221,22 @@ pub(crate) fn map_thumb(app: &Mindfrei, p: &egui::Painter, rect: Rect, m: &crate
         selected: None,
         multi: &none,
         images: &app.images,
-        clip: None,
+        clip: ground.then_some(rect),
         hits: &none,
         sel_arrow: None,
         hover: None,
         ui: false,
         show: Default::default(),
     };
-    let mut pen = draw::EguiPen { painter: &p };
-    scene.draw(&mut pen);
+    let mut pen = draw::EguiImagePen { painter: &p, images: &app.images };
+    if ground {
+        // zarte Muster mehrfach übereinander, sonst sind sie in der kleinen Kachel kaum zu erkennen
+        for _ in 0..if m.style.gradient.is_none() { 4 } else { 1 } {
+            scene.backdrop(&mut pen);
+        }
+    } else {
+        scene.draw(&mut pen);
+    }
 }
 
 /// Karte einer Galerie (Design oder Farben): Vorschau oben, Name darunter.

@@ -127,6 +127,8 @@ pub const MENUS: &[(&str, &[Item])] = &[
             Run("Absatz …", "dialog.paragraph", None),
             Run("Thema formatieren …", "dialog.topic", None),
             Run("Form und Linie der Map …", "dialog.mapLook", None),
+            Run("Fülleffekte …", "dialog.fillEffects", None),
+            Run("Wasserzeichen …", "dialog.watermark", None),
             Sep,
             Key("Fett", "Cmd+KeyB"),
             Key("Kursiv", "Cmd+KeyI"),

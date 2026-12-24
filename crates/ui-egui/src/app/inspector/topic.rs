@@ -140,7 +140,7 @@ impl Mindfrei {
                     self.exec_sel("node.font", json!({"color": c}));
                 }
             }
-            self.color_wheel(ui, colors_ui::ColorTarget::Sel("node.font", "color"), n.text_color.as_deref(), &TEXT_COLORS, colors_ui::MenuOpts { auto: Some("Automatisch"), none: false });
+            self.color_wheel(ui, colors_ui::ColorTarget::Sel("node.font", "color"), n.text_color.as_deref(), &TEXT_COLORS, colors_ui::MenuOpts { auto: Some("Automatisch"), none: false, ..Default::default() });
         });
     }
 
@@ -156,7 +156,7 @@ impl Mindfrei {
             }
             let cur = self.s.map.nodes[id].background.clone();
             let quick: Vec<&str> = MARKERS.iter().filter_map(|m| m.1).collect();
-            self.color_wheel(ui, colors_ui::ColorTarget::Sel("format.marker", "color"), cur.as_deref(), &quick, colors_ui::MenuOpts { auto: Some("Wie das Design"), none: true });
+            self.color_wheel(ui, colors_ui::ColorTarget::Sel("format.marker", "color"), cur.as_deref(), &quick, colors_ui::MenuOpts { auto: Some("Wie das Design"), none: true, ..Default::default() });
         });
         if depth == 0 {
             return;

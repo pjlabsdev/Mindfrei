@@ -5,7 +5,7 @@ use super::*;
 pub(super) fn specs() -> Vec<CommandSpec> {
     vec![
         // ----- Gestalten und Ordnen -----
-        cmd!("style.set", "Gestaltung", ["Gestalten"], None, "{theme?: Name|null, font?: Schriftname|null, watermark?: Text|null, spacing?: 0.4–3, grid?: bool, background?: \"#rrggbb\"|\"none\"|null, page?: \"A4|…|auto|10|true\", layout?: mindmap|right|left|org|tree|timeline|fishbone|… (alle: inspect.layouts; eine andere Anordnung hebt freie Lagen und gebogene Äste auf), shape?: underline|rounded|rect|capsule|plain, line?: curve|taper|elbow|straight, numbering?: bool, rainbow?: bool, coloredLines?: bool}", always, |s, p| {
+        cmd!("style.set", "Gestaltung", ["Gestalten"], None, "{theme?: Name|null, font?: Schriftname|null, watermark?: Text|null, watermarkLook?: {layout?: diagonal|horizontal|tiled (wiederholt), size?: pt|null (null = so groß wie das Blatt), color?: \"#rrggbb\"|null, solid?: bool (nicht halbtransparent)}|null, spacing?: 0.4–3, grid?: bool, background?: \"#rrggbb\"|\"none\"|null, page?: \"A4|…|auto|10|true\", layout?: mindmap|right|left|org|tree|timeline|fishbone|… (alle: inspect.layouts; eine andere Anordnung hebt freie Lagen und gebogene Äste auf), shape?: underline|rounded|rect|capsule|plain, line?: curve|taper|elbow|straight, numbering?: bool, rainbow?: bool, coloredLines?: bool}", always, |s, p| {
             let st = &mut s.map.style;
             if let Some(v) = str_param(p, "layout") {
                 st.layout = LayoutKind::parse(v).ok_or_else(|| format!("unbekanntes Layout „{v}“"))?;
@@ -40,9 +40,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             if let Some(v) = p.get("spacing").and_then(Json::as_f64) {
                 st.spacing = (v as f32).clamp(0.4, 3.0);
             }
-            if let Some(v) = p.get("watermark") {
-                st.watermark = v.as_str().map(|t| t.trim().replace([';', '='], " ")).filter(|t| !t.is_empty());
-            }
+            crate::watermark::set(st, p)?;
             if let Some(v) = p.get("font") {
                 st.font = match v.as_str() {
                     None | Some("") => None,

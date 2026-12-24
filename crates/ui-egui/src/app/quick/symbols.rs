@@ -249,6 +249,8 @@ pub fn icon_of(id: &str) -> Icon {
         "dialog.font" => Icon::TextColor,
         "dialog.paragraph" => Icon::Spacing,
         "dialog.topic" => Icon::ShapeRounded,
+        "dialog.fillEffects" => Icon::FillEffects,
+        "dialog.watermark" => Icon::Watermark,
         "dialog.mapLook" => Icon::LineCurve,
         "dialog.zoom" => Icon::Zoom,
         "view.zoom100" => Icon::Zoom100,

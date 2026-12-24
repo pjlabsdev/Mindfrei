@@ -341,6 +341,8 @@ pub(super) const BUTTONS: &[(&str, &str)] = &[
     ("Wochen", "view.ganttWeeks"),
     ("„KW“ vor der Wochenzahl", "view.ganttWeekLabel"),
     ("Zeitachse und Sammelbalken …", "dialog.gantt"),
+    ("Fülleffekte …", "dialog.fillEffects"),
+    ("Benutzerdefiniertes Wasserzeichen …", "dialog.watermark"),
     ("Automatisch erstellen", "slide.auto"),
     ("Von Beginn an", "view.present"),
     ("Ab aktueller Folie", "view.presentFrom"),

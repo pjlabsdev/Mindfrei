@@ -471,7 +471,6 @@ const EXPECTED_NO_EFFECT: &[&str] = &[
     "Gestalten: Form und Linie der Map: Form, Linienführung, Farben und Abstand › Unterstrichen",
     "Punktformat: Thema formatieren: Form, Füllung, Rahmen, Schatten, Größe und Astlinie › Automatisch",
     "Zeilen ↔ Spalten",
-    "Format: Wasser- zeichen › Kein Wasserzeichen",
     "Punktformat: Größe › 1",
     "Papierformat: Kopfzeile › Keine Kopfzeile",
     // das Raster steht schon auf den Standardwerten
@@ -492,9 +491,8 @@ const EXPECTED_NO_EFFECT: &[&str] = &[
     "Linienformat: Stärke › Gestrichelt",
     "Linienformat: Zurücksetzen",
     "Einfügen: Clipart › Zeichen",
-    "Format: Seiten- farbe › Keiner",
-    "Format: Seiten- farbe › Keines",
     "Format: Seiten- farbe › Wie das Design",
+    "Papierformat: Seitenfarbe › Wie das Design",
     // Schriftkopf: Vorlage, Lage und Feld sind schon gewählt
     "Alle Vorlagen 21",
     "ISO 7200 ✓",

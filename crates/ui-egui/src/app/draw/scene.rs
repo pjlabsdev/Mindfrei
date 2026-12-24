@@ -97,7 +97,7 @@ impl Scene<'_> {
     }
 
     /// Hintergrundbild und -muster der Map.
-    pub(super) fn backdrop(&self, pen: &mut dyn Pen) {
+    pub fn backdrop(&self, pen: &mut dyn Pen) {
         let z = self.z;
         let area = self.clip.unwrap_or_else(|| self.r(&self.layout.bounds).expand(60.0 * z));
         if let Some(key) = self.map.nodes[self.map.root].prop(crate::model::P_BG_IMAGE) {
