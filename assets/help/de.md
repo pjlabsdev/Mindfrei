@@ -418,10 +418,10 @@ Die Map als eingerückte Liste, wie in einem Textprogramm. `Tab` und `Umschalt+T
 
 ## Gantt
 
-Alle Punkte mit Start und Ende als Balken auf einer Zeitleiste, mit Verantwortlichem und Fortschritt.
+Alle Punkte mit Start und Ende als Balken auf einer Zeitleiste, mit Verantwortlichem und Fortschritt. Mit der Ansicht öffnet sich im Menüband das Register **Gantt**. Dort steht alles zum Diagramm: **Aufgaben**, **Zeitskala**, **Zeitachse**, **Balken**, **Soll-Ist** und **Exportieren**.
 
-- Aufgaben legen Sie mit **Einfügen › Aufgabe** an. Oder direkt hier: **+ Aufgabe** über dem Diagramm oder `Enter` legt eine Aufgabe nach der ausgewählten an, `F2` ändert ihren Namen, `Entf` löscht sie. Pfeiltasten gehen von Zeile zu Zeile und klappen auf und zu; ein Rechtsklick zeigt das Menü der Aufgabe. Mit gedrückter `⌘`- oder `Umschalt`-Taste wählen Sie mehrere aus.
-- **Meilenstein:** Wählen Sie in der Seitenleiste **Eigenschaften** im Abschnitt **Aufgabe** bei **Art** den Eintrag **Meilenstein** und tragen Sie sein Datum ein. Er steht als Raute im Zeitplan. Eine Aufgabe, die am selben Tag beginnt und endet, wird von selbst zum Meilenstein; mit **Aufgabe** bleibt sie ein Balken. Der Knopf **Meilenstein** über dem Diagramm schaltet ebenfalls um.
+- Aufgaben legen Sie mit **Einfügen › Aufgabe** an. Oder direkt hier: **Neue Aufgabe** im Register **Gantt** oder `Enter` legt eine Aufgabe nach der ausgewählten an, `F2` ändert ihren Namen, `Entf` löscht sie. Pfeiltasten gehen von Zeile zu Zeile und klappen auf und zu; ein Rechtsklick zeigt das Menü der Aufgabe. Mit gedrückter `⌘`- oder `Umschalt`-Taste wählen Sie mehrere aus.
+- **Meilenstein:** Wählen Sie in der Seitenleiste **Eigenschaften** im Abschnitt **Aufgabe** bei **Art** den Eintrag **Meilenstein** und tragen Sie sein Datum ein. Er steht als Raute im Zeitplan. Eine Aufgabe, die am selben Tag beginnt und endet, wird von selbst zum Meilenstein; mit **Aufgabe** bleibt sie ein Balken. Der Knopf **Meilenstein** im Register **Gantt** schaltet ebenfalls um.
 - Ziehen Sie einen Balken mit der Maus, um die Aufgabe zu verschieben; ziehen Sie am linken oder rechten Ende, um nur **Start** oder **Ende** zu ändern. Beim Ziehen sehen Sie das neue Datum, `Esc` bricht ab.
 - **Aufgaben verknüpfen:** Fahren Sie über eine Zeile und ziehen Sie den kleinen Kreis rechts neben dem Balken auf eine andere Aufgabe. Diese beginnt dann erst nach der ersten. Ohne Ziehen geht es mit **Verknüpfen**: Aufgabe auswählen, Knopf drücken, zweite Aufgabe anklicken.
 - Verlängert oder verschiebt sich eine Aufgabe, rücken die verknüpften Aufgaben dahinter automatisch nach. Ihre Arbeitstage bleiben gleich, Lücken bleiben als Puffer erhalten.
@@ -430,13 +430,13 @@ Alle Punkte mit Start und Ende als Balken auf einer Zeitleiste, mit Verantwortli
 - Punkte, unter denen Aufgaben liegen, zeigen einen **Sammelbalken** vom ersten Start bis zum letzten Ende. Das Dreieck vor dem Namen blendet die Aufgaben darunter aus und wieder ein. Form, Farbe und Fortschritt der Sammelbalken sind einstellbar, auf Wunsch blenden Sie sie ganz aus.
 - Die Zeitskala stellen Sie auf **Ganzer Plan**, **Tage**, **Wochen** oder **Monate**, stufenlos mit `⌘` und Mausrad. **Heute** rollt zum heutigen Tag. Namen und Kopfzeile bleiben beim Rollen stehen.
 - **Fortschritt** ändern Sie, indem Sie den kleinen Pfeil unter dem Balken ziehen.
-- **Soll-Ist › Jetzigen Plan festhalten** merkt sich alle Termine. Danach zeigt ein dünner grauer Balken den ursprünglichen Plan, und der Hinweis am Balken nennt die Abweichung in Arbeitstagen.
-- Aufgaben, deren Ende vorbei ist und die noch nicht bei 100 % stehen, erscheinen rot (im selben Menü abschaltbar).
+- **Soll-Ist › Plan festhalten** merkt sich alle Termine. Danach zeigt ein dünner grauer Balken den ursprünglichen Plan, und der Hinweis am Balken nennt die Abweichung in Arbeitstagen. Das Kästchen **Basisplan** daneben blendet die grauen Balken aus und wieder ein; Druck und Export richten sich danach.
+- Aufgaben, deren Ende vorbei ist und die noch nicht bei 100 % stehen, erscheinen rot (mit **Balken › Überfälliges rot** abschaltbar).
 - „AT“ steht für Arbeitstage (Montag bis Freitag).
-- **Als Tabelle exportieren** speichert die Aufgaben mit Zeitachse als Excel-Arbeitsmappe. In Excel wandern die Balken mit, wenn Sie Termine ändern. Verknüpfte Aufgaben rücken nach, wenn ein Vorgänger später endet; verschieben lassen sie sich dort über **Frühestens ab** und **Dauer**. Die Linie für heute und die Zeitachse laufen mit. Wahlweise gibt es CSV für andere Tabellenprogramme.
-- **Diagramm exportieren …** öffnet **Datei › Exportieren** mit dem Gantt-Diagramm als PDF oder Bild. Lange Pläne laufen über mehrere Blätter, die Zeitachse steht auf jedem.
-- Im Register **Ansicht** schalten Sie in der Gantt-Ansicht in der Gruppe **Anzeigen** per Kontrollkästchen die **Heute-Linie** (rot, beim heutigen Datum), die Zeile **Jahr** und die Zeile **Wochen** (Kalenderwochen nach ISO 8601) ein und aus. Der Pfeil daneben legt fest, ob „KW“ vor der Wochenzahl steht („KW 52“ oder nur „52“); Export und Druck übernehmen das.
-- **Zeitachse und Sammelbalken einstellen:** Doppelklicken Sie oben auf die Zeitachse (Jahr, Monat, Kalenderwoche oder Tag). Das Diagramm zeigt jede Änderung sofort, **Abbrechen** nimmt sie zurück. Dieselben Felder stehen unter **Datei › Einstellungen › Gantt** und gelten auch für Druck und Export.
+- **Exportieren › Als Tabelle** speichert die Aufgaben mit Zeitachse als Excel-Arbeitsmappe. In Excel wandern die Balken mit, wenn Sie Termine ändern. Verknüpfte Aufgaben rücken nach, wenn ein Vorgänger später endet; verschieben lassen sie sich dort über **Frühestens ab** und **Dauer**. Die Linie für heute und die Zeitachse laufen mit. Wahlweise gibt es CSV für andere Tabellenprogramme.
+- **Exportieren › Als PDF oder Bild** öffnet **Datei › Exportieren** mit dem Gantt-Diagramm als PDF oder Bild. Lange Pläne laufen über mehrere Blätter, die Zeitachse steht auf jedem.
+- In der Gruppe **Zeitachse** schalten Sie per Kontrollkästchen die **Heute-Linie** (rot, beim heutigen Datum), die Zeile **Jahr** und die Zeile **Kalenderwochen** (nach ISO 8601) ein und aus. Der Pfeil daneben legt fest, ob „KW“ vor der Wochenzahl steht („KW 52“ oder nur „52“); Export und Druck übernehmen das.
+- **Zeitachse und Sammelbalken einstellen:** Doppelklicken Sie oben auf die Zeitachse (Jahr, Monat, Kalenderwoche oder Tag) oder klicken Sie auf den kleinen Pfeil rechts unten in der Gruppe **Zeitachse**. Das Diagramm zeigt jede Änderung sofort, **Abbrechen** nimmt sie zurück. Dieselben Felder stehen unter **Datei › Einstellungen › Gantt** und gelten auch für Druck und Export.
 
 ## Brainstorming
 
@@ -632,7 +632,7 @@ Unter der Vorschau vergrößern und verkleinern Sie das Blatt, zeigen es in Seit
 - **Anzeige:** Zoom beim Öffnen (an Fenster anpassen oder 100 %), Seitenleiste und Übersichtskarte. Unter **Zuletzt geöffnete Mindmaps** schalten Sie die Liste ein oder aus, legen ihre Länge fest (1 bis 50) und leeren sie.
 - **Bearbeiten:** was Ziehen und Doppelklicken auf leerer Fläche tun, was Ziehen an einem Punkt und am zentralen Thema bewegt, was Kopieren übernimmt und wie Themen, Text aus anderen Programmen und Bilder eingefügt werden. Dazu, ob große Bilder beim Einfügen verkleinert werden (Standard 1600 Pixel), ob ein Klick auf das Link-Zeichen den Link öffnet, und die Schritte für Rückgängig (10 bis 1000).
 - **Rechtschreibung:** Prüfung beim Schreiben und Wörterbuch.
-- **Gantt:** was die Zeitachse zeigt (Jahr, Kalenderwochen mit oder ohne „KW“, Linie beim heutigen Tag) und ob und wie Sammelbalken erscheinen (Form, Farbe, Fortschritt).
+- **Gantt:** was die Zeitachse zeigt (Jahr, Kalenderwochen mit oder ohne „KW“, Linie beim heutigen Tag) und ob und wie Sammelbalken erscheinen (Form, Farbe, Fortschritt), dazu Basisplan und Überfälliges.
 - **Schriften:** Schrift der Oberfläche (Menüband, Menüs und Dialoge) und Standardschrift neuer Maps, mit Schriftbeispielen.
 - **Speichern:** AutoSpeichern und Zeitabstand der Absturzsicherung.
 - **Sprache:** Sprache der Oberfläche (Deutsch, Englisch, Spanisch, Portugiesisch, Französisch oder wie das System).

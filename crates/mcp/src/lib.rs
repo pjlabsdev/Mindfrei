@@ -120,7 +120,7 @@ pub fn tool_definitions() -> Vec<Value> {
     p.insert("gantt".into(), json!({"type": "object", "additionalProperties": false, "description": "Gantt: Darstellung des gezeichneten Diagramms", "properties": {
         "scale": names(mindfrei_core::export::GanttScale::ALL.iter().map(|x| x.1).collect(), "Zeitskala; fit = ganzer Plan (Standard)"),
         "critical": flag("Kritischen Pfad hervorheben"),
-        "baseline": flag("Festgehaltenen Plan zeigen (task.keepPlan)"),
+        "baseline": flag("Basisplan zeigen: die mit task.keepPlan festgehaltenen Termine unter den Balken (Standard an)"),
         "overdue": flag("Überfällige Aufgaben rot"),
         "weekLabel": flag("„KW“ vor der Wochenzahl"),
         "summary": names(mindfrei_core::export::GanttSummary::ALL.iter().map(|x| x.1).collect(), "Sammelbalken über zusammengehörigen Aufgaben"),

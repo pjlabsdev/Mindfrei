@@ -141,6 +141,11 @@ impl Mindfrei {
             "view.ganttYear" => self.gantt.year = !self.gantt.year,
             "view.ganttWeeks" => self.gantt.weeks = !self.gantt.weeks,
             "view.ganttWeekLabel" => self.gantt.week_label = !self.gantt.week_label,
+            "view.ganttAddTask" => {
+                self.view = View::Gantt;
+                self.add_task();
+            }
+            "view.ganttLink" => self.gantt_link_toggle(),
             "view.ganttCritical" => self.gantt.critical = !self.gantt.critical,
             "view.ganttBaseline" => self.gantt.baseline = !self.gantt.baseline,
             "view.ganttOverdue" => self.gantt.overdue = !self.gantt.overdue,

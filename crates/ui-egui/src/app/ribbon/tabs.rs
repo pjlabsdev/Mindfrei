@@ -4,13 +4,14 @@
 use super::*;
 
 /// Kontext-Register mit Name und Infotext, in der Reihenfolge der Zeile
-const CONTEXT: [(usize, &str, &str); 8] = [
+const CONTEXT: [(usize, &str, &str); 9] = [
     (PT_TAB, "Format", "Aussehen der ausgewählten Punkte: Astfarbe, Markierung, Form und Symbole"),
     (LN_TAB, "Linienformat", "Aussehen der ausgewählten Beziehung: Form, Farbe, Pfeile, Vorder- und Hintergrund"),
     (TD_TAB, "Tabellenentwurf", "Formatvorlagen, Schattierung und Rahmen der Tabelle"),
     (TL_TAB, "Tabellenlayout", "Zeilen, Spalten, Größe, Ausrichtung und Daten der Tabelle"),
     (PP_TAB, "Papierformat", "Papiergröße, Ränder, Seitenfarbe und Hilfslinien"),
     (GR_TAB, "Raster", "Aussehen des Rasters und Ausrichten daran"),
+    (GA_TAB, "Gantt", "Werkzeuge der Gantt-Ansicht: Aufgaben, Zeitskala, Balken, Soll-Ist-Vergleich und Export"),
     (TB_TAB, "Schriftkopf", "Werkzeuge für den Schriftkopf: Vorlage, Lage und Felder"),
     (IM_TAB, "Bildformat", "Bild des ausgewählten Punkts bearbeiten: Korrekturen, Farbe, Vorlagen, Lage und Größe"),
 ];
@@ -50,6 +51,7 @@ fn tabs(app: &Mindfrei, ui: &Ui, k: &Tok) -> Vec<Tab> {
         TD_TAB | TL_TAB => app.table_tabs_shown(),
         PP_TAB => app.page_tools,
         GR_TAB => app.grid_tools,
+        GA_TAB => app.view == View::Gantt,
         TB_TAB => app.tb_tab_shown(),
         _ => app.im_tab_shown(),
     };

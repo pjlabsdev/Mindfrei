@@ -7,6 +7,7 @@ use super::*;
 pub fn show(app: &mut Mindfrei, root: &mut Ui) {
     keytips::clear_rects(root.ctx());
     quick::clear_notes(root.ctx());
+    follow_view(app, root.ctx());
     let k = Tok::of(app.theme());
     // Wie in Word: Titelleiste, Register und ein Rand rundum ums Menüband in einer Farbe;
     // unter der Karte bleibt derselbe Streifen wie links und rechts (RIM).
@@ -79,6 +80,7 @@ pub(super) fn draw_tab(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, tab: usize) {
         PP_TAB => tab_page(app, ui, k),
         LN_TAB => tab_line(app, ui, k),
         GR_TAB => tab_grid(app, ui, k),
+        GA_TAB => tab_gantt(app, ui, k),
         _ => tab_title_block(app, ui, k),
     }
 }

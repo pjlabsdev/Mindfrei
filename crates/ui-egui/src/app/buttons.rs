@@ -36,8 +36,8 @@ pub(super) struct Target {
 
 /// Alle Register, auch die, die nur zu einem Bild, einer Tabelle … erscheinen.
 pub(super) fn all_tabs() -> impl Iterator<Item = usize> {
-    use ribbon::{GR_TAB, IM_TAB, LN_TAB, PP_TAB, PT_TAB, TB_TAB, TD_TAB, TL_TAB};
-    (0..ribbon::TABS.len()).chain([PT_TAB, IM_TAB, PP_TAB, TB_TAB, TD_TAB, TL_TAB, LN_TAB, GR_TAB])
+    use ribbon::{GA_TAB, GR_TAB, IM_TAB, LN_TAB, PP_TAB, PT_TAB, TB_TAB, TD_TAB, TL_TAB};
+    (0..ribbon::TABS.len()).chain([PT_TAB, IM_TAB, PP_TAB, TB_TAB, TD_TAB, TL_TAB, LN_TAB, GR_TAB, GA_TAB])
 }
 
 fn sample() -> Map {
@@ -88,6 +88,10 @@ impl Probe {
         app.ribbon_tab = tab;
         app.page_tools = tab == ribbon::PP_TAB;
         app.grid_tools = tab == ribbon::GR_TAB;
+        if tab == ribbon::GA_TAB {
+            app.view = View::Gantt;
+            app.s.sel = 5;
+        }
         if tab == ribbon::TB_TAB {
             app.s.execute("sheet.apply", json!({"id": "iso7200"})).unwrap();
             app.open_title_block(None);
@@ -432,6 +436,12 @@ const EXPECTED_NO_EFFECT: &[&str] = &[
     "Start: Aufgabe",
     "Gestalten: Mindmap",
     "Ansicht: Mindmap",
+    // gilt schon; ein Klick auf den Balken wählt die schon ausgewählte Aufgabe
+    "Gantt: Gantt",
+    "Gantt: Ganzer Plan",
+    "Gantt: Zeitachse, Sammelbalken und Soll-Ist-Vergleich im Einzelnen einstellen › KW 52",
+    "Gantt: Zeitachse, Sammelbalken und Soll-Ist-Vergleich im Einzelnen einstellen › Wie der Ast",
+    "Gantt: 05.01.2026 – 05.02.2026 · 24 AT",
     "Start: AaBb Standard",
     "Start: Zoom: feste Stufen, ganze Map, Auswahl oder eigener Wert › 100 %",
     "Start: Alle Formatierungen löschen",

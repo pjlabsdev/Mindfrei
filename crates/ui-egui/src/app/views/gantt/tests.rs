@@ -389,3 +389,36 @@ fn summary_bars_follow_their_settings() {
     assert!(ink(SummaryBars { shape: SummaryShape::Slim, ..std }) < ink(SummaryBars { shape: SummaryShape::Bold, ..std }));
     assert!(ink(SummaryBars { progress: false, ..std }) < ink(std));
 }
+
+/// Mit der Ansicht liegt das Register Gantt vorn, danach geht es im vorigen weiter.
+#[test]
+fn the_gantt_tab_comes_and_goes_with_the_view() {
+    use crate::app::ribbon::{GA_TAB, VIEW_TAB};
+    let mut r = Rig::new("2026-12-28", "2027-01-05");
+    r.a.view = View::Map;
+    r.a.ribbon_tab = 0;
+    r.frame(vec![]);
+    r.a.run("view.gantt");
+    r.frame(vec![]);
+    assert_eq!(r.a.ribbon_tab, GA_TAB);
+    // ein anderes Register bleibt offen, solange man in der Ansicht ist
+    r.a.ribbon_tab = VIEW_TAB;
+    r.frame(vec![]);
+    assert_eq!(r.a.ribbon_tab, VIEW_TAB);
+    r.a.ribbon_tab = GA_TAB;
+    r.a.run("view.map");
+    r.frame(vec![]);
+    assert_eq!(r.a.ribbon_tab, 0);
+    // Verknüpfen: ohne Aufgabe grau, mit Aufgabe an und wieder aus
+    r.a.s.sel = r.id;
+    assert!(!r.a.gate("view.ganttLink").open());
+    r.a.run("view.gantt");
+    assert!(r.a.gate("view.ganttLink").open());
+    r.a.run("view.ganttLink");
+    assert!(r.a.gantt_links.by_click);
+    r.a.run("view.ganttLink");
+    assert!(!r.a.gantt_links.by_click);
+    let count = r.a.s.map.count();
+    r.a.run("view.ganttAddTask");
+    assert_eq!(r.a.s.map.count(), count + 1);
+}

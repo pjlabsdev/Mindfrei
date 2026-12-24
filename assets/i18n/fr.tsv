@@ -1847,8 +1847,6 @@ Aufgaben mit Arbeitstagen als CSV für Tabellenprogramme	Tâches avec jours ouvr
 Aufgaben mit Zeitachse für Excel oder als CSV für andere Tabellenprogramme	Tâches avec axe temporel pour Excel ou en CSV pour d’autres tableurs
 Aufgaben als Tabelle exportieren (Excel oder .csv)	Exporter les tâches en tableau (Excel ou .csv)
 Ausgewählte Aufgabe als Meilenstein (Raute) markieren	Marquer la tâche sélectionnée comme jalon (losange)
-Als Tabelle exportieren …	Exporter en tableau …
-AT = Arbeitstage (Montag bis Freitag)	JO = jours ouvrés (lundi à vendredi)
 Kanban: nach Name sortieren	Kanban : trier par nom
 Kanban: nach Termin sortieren	Kanban : trier par échéance
 Kanban: nach Priorität sortieren	Kanban : trier par priorité
@@ -3008,7 +3006,6 @@ Was drucken	Que faut-il imprimer
 Was exportieren	Que faut-il exporter
 Mehrere Mindmap-Dateien auf einmal exportieren, Format und Inhalt wählbar	Exporter plusieurs fichiers de cartes mentales à la fois, format et contenu au choix
 Exportieren: Inhalt wählen	Exporter : choisir le contenu
-Diagramm exportieren …	Exporter le diagramme …
 Gantt-Diagramm als PDF oder Bild, Zeitraum und Inhalt wählbar	Diagramme de Gantt en PDF ou image, période et contenu au choix
 Gantt-Diagramm	Diagramme de Gantt
 Kanban-Tafel	Tableau Kanban
@@ -3457,8 +3454,6 @@ Ganzer Plan	Plan entier
 Tage	Jours
 Wochen	Semaines
 Monate	Mois
-Eigene Skala	Échelle personnalisée
-Zeitskala; stufenlos mit ⌘ und Mausrad	Échelle de temps ; en continu avec ⌘ et la molette
 Zum heutigen Tag rollen	Aller à aujourd’hui
 Aufgaben darunter zeigen	Afficher les tâches en dessous
 Aufgaben darunter ausblenden	Masquer les tâches en dessous
@@ -3470,9 +3465,8 @@ Gantt: zum heutigen Tag rollen	Gantt : aller à aujourd’hui
 Plan festhalten	Mémoriser le plan
 Festgehaltenen Plan löschen	Supprimer le plan mémorisé
 Soll-Ist	Prévu/réel
-Jetzigen Plan festhalten	Mémoriser le plan actuel
 Merkt sich die Termine aller Aufgaben; ein dünner Balken zeigt danach, was sich verschoben hat	Mémorise les dates de toutes les tâches ; une fine barre montre ensuite ce qui a bougé
-Ursprünglichen Plan zeigen	Afficher le plan initial
+Basisplan zeigen	Afficher le plan de référence
 Überfälliges rot zeigen	Afficher les retards en rouge
 Fortschritt {} % (ziehen)	Avancement {} % (glisser)
 {} AT später als geplant	{} JO plus tard que prévu
@@ -3480,7 +3474,7 @@ Fortschritt {} % (ziehen)	Avancement {} % (glisser)
 Plan festgehalten: Verschiebungen sind jetzt unter den Balken zu sehen	Plan mémorisé : les décalages s’affichent sous les barres
 Gantt: jetzigen Plan festhalten	Gantt : mémoriser le plan actuel
 Gantt: festgehaltenen Plan löschen	Gantt : supprimer le plan mémorisé
-Gantt: ursprünglichen Plan ein/aus	Gantt : plan initial oui/non
+Gantt: Basisplan ein/aus	Gantt : plan de référence oui/non
 Gantt: Überfälliges rot ein/aus	Gantt : retards en rouge oui/non
 Tiefgestellt: Ziffern und + − = ( )	Indice : chiffres et + − = ( )
 Hochgestellt: Ziffern und + − = ( )	Exposant : chiffres et + − = ( )
@@ -4275,7 +4269,6 @@ Zuerst rechts einen Befehl auswählen	Sélectionnez d’abord une commande à dr
 Zuerst „Blatt auf der Arbeitsfläche zeigen“ einschalten	Activez d’abord « Afficher la feuille sur le canevas »
 Zuerst „Blatt fixieren“ einschalten	Activez d’abord « Fixer la feuille »
 Zuerst „Feste Spaltenbreite“ wählen	Choisissez d’abord « Largeur de colonne fixe »
-Zuerst „Wochen“ einschalten	Activez d’abord « Semaines »
 nichts zu exportieren	rien à exporter
 {} Bilder ließen sich nicht einbetten: {}	{} images n’ont pas pu être incorporées : {}
 Über dem zentralen Thema gibt es keine weitere Ebene	Il n’y a pas de niveau au-dessus du sujet central
@@ -4550,3 +4543,27 @@ Formatbereich|Mittel	Moyenne
 Formatbereich|Oben	Haut
 Formatbereich|Unten	Bas
 Formatbereich|Punkte	Points
+Basisplan	Plan de référence
+Gantt: grauer Balken mit den ursprünglich geplanten Terminen unter jeder Aufgabe	Gantt : barre grise avec les dates prévues à l’origine sous chaque tâche
+Neue\nAufgabe	Nouvelle\ntâche
+Ganzer\nPlan	Plan\nentier
+Als\nTabelle	Comme\ntableau
+Als PDF\noder Bild	En PDF\nou image
+Verknüpfungen der ausgewählten Aufgabe zu ihren Vorgängern lösen	Supprimer les liens de la tâche sélectionnée avec ses prédécesseurs
+Zeitskala	Échelle de temps
+Zeitskala: jeder Tag einzeln	Échelle de temps : chaque jour
+Zeitskala: Wochen gut lesbar	Échelle de temps : semaines bien lisibles
+Zeitskala: viele Monate auf einen Blick	Échelle de temps : de nombreux mois en un coup d’œil
+Den ganzen Plan ins Fenster einpassen; stufenlos mit ⌘ und Mausrad	Ajuster le plan entier à la fenêtre ; en continu avec ⌘ et la molette
+Zeitachse, Sammelbalken und Soll-Ist-Vergleich im Einzelnen einstellen	Régler en détail la frise chronologique, les barres récapitulatives et la comparaison avec le plan
+Balken über zusammengehörigen Aufgaben, vom ersten Start bis zum letzten Ende	Barres au-dessus des tâches liées, du premier début à la dernière fin
+Überfälliges rot	Retards en rouge
+Aufgaben, deren Ende vorbei ist und die noch nicht fertig sind, rot zeigen	Afficher en rouge les tâches dont la fin est passée et qui ne sont pas terminées
+Plan löschen	Supprimer le plan
+Zuerst „Kalenderwochen“ einschalten	Activez d’abord « Semaines calendaires »
+Das geht nur in der Ansicht Gantt	Cela ne fonctionne que dans la vue Gantt
+Gantt: neue Aufgabe	Gantt : nouvelle tâche
+Gantt: Aufgaben verknüpfen	Gantt : lier des tâches
+Werkzeuge der Gantt-Ansicht: Aufgaben, Zeitskala, Balken, Soll-Ist-Vergleich und Export	Outils de la vue Gantt : tâches, échelle de temps, barres, comparaison avec le plan et export
+Es ist kein Basisplan festgehalten. Zuerst in der Gantt-Ansicht „Plan festhalten“ wählen.	Aucun plan de référence n’est mémorisé. Choisissez d’abord « Mémoriser le plan » dans la vue Gantt.
+AT = Arbeitstage (Montag bis Freitag)	JO = jours ouvrés (lundi à vendredi)

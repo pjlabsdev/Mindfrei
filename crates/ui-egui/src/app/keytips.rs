@@ -6,8 +6,8 @@ use super::ribbon::{Tok, TABS};
 use super::*;
 
 /// Registerbuchstaben: Datei, Start, Einfügen, Layout, Gestalten, Überprüfen, Ansicht, Folien, Hilfe und das
-/// Kontext-Register Format, Bildformat, Papierformat, Tabelle, Linienformat und Raster.
-pub const TAB_KEYS: [(&str, Option<usize>); 16] = [("D", None), ("R", Some(0)), ("F", Some(1)), ("O", Some(2)), ("G", Some(3)), ("E", Some(4)), ("W", Some(5)), ("L", Some(6)), ("H", Some(7)), ("P", Some(super::ribbon::PT_TAB)), ("B", Some(super::ribbon::IM_TAB)), ("S", Some(super::ribbon::PP_TAB)), ("T", Some(super::ribbon::TD_TAB)), ("Y", Some(super::ribbon::TL_TAB)), ("V", Some(super::ribbon::LN_TAB)), ("A", Some(super::ribbon::GR_TAB))];
+/// Kontext-Register Format, Bildformat, Papierformat, Tabelle, Linienformat, Raster und Gantt.
+pub const TAB_KEYS: [(&str, Option<usize>); 17] = [("D", None), ("R", Some(0)), ("F", Some(1)), ("O", Some(2)), ("G", Some(3)), ("E", Some(4)), ("W", Some(5)), ("L", Some(6)), ("H", Some(7)), ("P", Some(super::ribbon::PT_TAB)), ("B", Some(super::ribbon::IM_TAB)), ("S", Some(super::ribbon::PP_TAB)), ("T", Some(super::ribbon::TD_TAB)), ("Y", Some(super::ribbon::TL_TAB)), ("V", Some(super::ribbon::LN_TAB)), ("A", Some(super::ribbon::GR_TAB)), ("N", Some(super::ribbon::GA_TAB))];
 
 /// (Register, Folge, Befehl, Beschriftung des Knopfs im Menüband)
 pub const TABLE: &[(usize, &str, &str, &str)] = &[
@@ -81,6 +81,26 @@ pub const TABLE: &[(usize, &str, &str, &str)] = &[
     (super::ribbon::GR_TAB, "S", "grid.default", "Als Standard"),
     (super::ribbon::GR_TAB, "Z", "grid.reset", "Zurücksetzen"),
     (super::ribbon::GR_TAB, "C", "grid.close", "Raster\nschließen"),
+    (super::ribbon::GA_TAB, "N", "view.ganttAddTask", "Neue\nAufgabe"),
+    (super::ribbon::GA_TAB, "M", "task.milestone", "Meilenstein"),
+    (super::ribbon::GA_TAB, "V", "view.ganttLink", "Verknüpfen"),
+    (super::ribbon::GA_TAB, "L", "task.unlink", "Verknüpfung lösen"),
+    (super::ribbon::GA_TAB, "G", "view.ganttScaleFit", "Ganzer\nPlan"),
+    (super::ribbon::GA_TAB, "T", "view.ganttScaleDays", "Tage"),
+    (super::ribbon::GA_TAB, "W", "view.ganttScaleWeeks", "Wochen"),
+    (super::ribbon::GA_TAB, "O", "view.ganttScaleMonths", "Monate"),
+    (super::ribbon::GA_TAB, "H", "view.ganttGoToday", "Heute"),
+    (super::ribbon::GA_TAB, "I", "view.ganttToday", "Heute-Linie"),
+    (super::ribbon::GA_TAB, "J", "view.ganttYear", "Jahr"),
+    (super::ribbon::GA_TAB, "K", "view.ganttWeeks", "Kalenderwochen"),
+    (super::ribbon::GA_TAB, "S", "view.ganttSummary", "Sammelbalken"),
+    (super::ribbon::GA_TAB, "P", "view.ganttCritical", "Kritischer Pfad"),
+    (super::ribbon::GA_TAB, "R", "view.ganttOverdue", "Überfälliges rot"),
+    (super::ribbon::GA_TAB, "B", "view.ganttBaseline", "Basisplan"),
+    (super::ribbon::GA_TAB, "F", "task.keepPlan", "Plan festhalten"),
+    (super::ribbon::GA_TAB, "X", "task.dropPlan", "Plan löschen"),
+    (super::ribbon::GA_TAB, "A", "file.exportTasks", "Als\nTabelle"),
+    (super::ribbon::GA_TAB, "D", "file.exportPage", "Als PDF\noder Bild"),
     (4, "R", "spell.dialog", "Recht-\nschreibung"),
     (4, "C", "words.count", "Wörter zählen"),
     (4, "K", "node.commentEdit", "Neuer\nKommentar"),
@@ -158,6 +178,7 @@ fn context_shown(app: &Mindfrei, tab: usize) -> bool {
         super::ribbon::TD_TAB | super::ribbon::TL_TAB => app.table_tabs_shown(),
         super::ribbon::PP_TAB => app.page_tools,
         super::ribbon::GR_TAB => app.grid_tools,
+        super::ribbon::GA_TAB => app.view == View::Gantt,
         _ => true,
     }
 }

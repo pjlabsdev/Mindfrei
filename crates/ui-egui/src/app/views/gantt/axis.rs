@@ -22,7 +22,7 @@ pub struct GanttShow {
     pub week_label: bool,
     /// kritischen Pfad hervorheben
     pub critical: bool,
-    /// ursprünglichen Plan unter den Balken zeigen
+    /// Basisplan (ursprüngliche Termine) unter den Balken zeigen
     pub baseline: bool,
     /// überfällige Aufgaben rot zeigen
     pub overdue: bool,

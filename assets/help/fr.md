@@ -418,10 +418,10 @@ La carte sous forme de liste en retrait, comme dans un traitement de texte. `Tab
 
 ## Gantt
 
-Tous les sujets avec début et fin sous forme de barres sur une frise, avec responsable et avancement.
+Tous les sujets avec début et fin sous forme de barres sur une frise, avec responsable et avancement. Avec cette vue, l’onglet **Gantt** s’ouvre dans le ruban. Il réunit tout ce qui concerne le diagramme : **Tâches**, **Échelle de temps**, **Frise chronologique**, **Barres**, **Prévu/réel** et **Exporter**.
 
-- Vous créez des tâches avec **Insertion › Tâche**. Ou directement ici : **+ Tâche** au-dessus du diagramme ou `Enter` ajoute une tâche après la tâche sélectionnée, `F2` change son nom, `Suppr` la supprime. Les flèches passent d’une ligne à l’autre et replient ou déplient ; un clic droit affiche le menu de la tâche. Maintenez `⌘` ou `Maj` pour en sélectionner plusieurs.
-- **Jalon :** Dans le volet **Propriétés**, section **Tâche**, choisissez **Jalon** sous **Type** et saisissez sa date. Il apparaît sous forme de losange dans le planning. Une tâche qui commence et finit le même jour devient d’elle-même un jalon ; avec **Tâche**, elle reste une barre. Le bouton **Jalon** au-dessus du diagramme permet aussi de basculer.
+- Vous créez des tâches avec **Insertion › Tâche**. Ou directement ici : **Nouvelle tâche** dans l’onglet **Gantt** ou `Enter` ajoute une tâche après la tâche sélectionnée, `F2` change son nom, `Suppr` la supprime. Les flèches passent d’une ligne à l’autre et replient ou déplient ; un clic droit affiche le menu de la tâche. Maintenez `⌘` ou `Maj` pour en sélectionner plusieurs.
+- **Jalon :** Dans le volet **Propriétés**, section **Tâche**, choisissez **Jalon** sous **Type** et saisissez sa date. Il apparaît sous forme de losange dans le planning. Une tâche qui commence et finit le même jour devient d’elle-même un jalon ; avec **Tâche**, elle reste une barre. Le bouton **Jalon** de l’onglet **Gantt** permet aussi de basculer.
 - Faites glisser une barre avec la souris pour déplacer la tâche ; tirez son extrémité gauche ou droite pour ne modifier que le **Début** ou la **Fin**. La nouvelle date s’affiche pendant le glissement, `Esc` annule.
 - **Lier des tâches :** survolez une ligne et faites glisser le petit cercle à droite de la barre vers une autre tâche. Celle-ci ne commence alors qu’après la première. Sans glisser, utilisez **Lier** : sélectionnez une tâche, appuyez sur le bouton, cliquez sur la seconde.
 - Si une tâche s’allonge ou se déplace, les tâches liées suivantes se décalent automatiquement. Leurs jours ouvrés restent les mêmes et les intervalles sont conservés comme marge.
@@ -430,13 +430,13 @@ Tous les sujets avec début et fin sous forme de barres sur une frise, avec resp
 - Les sujets qui contiennent des tâches affichent une **barre récapitulative** du premier début à la dernière fin. Le triangle devant le nom masque et affiche les tâches en dessous. La forme, la couleur et l’avancement des barres récapitulatives sont réglables ; vous pouvez aussi les masquer.
 - Réglez l’échelle de temps sur **Plan entier**, **Jours**, **Semaines** ou **Mois**, ou en continu avec `⌘` et la molette. **Aujourd'hui** fait défiler jusqu’à ce jour. Les noms et l’en-tête restent en place pendant le défilement.
 - Modifiez l’**avancement** en faisant glisser la petite flèche sous la barre.
-- **Prévu/réel › Mémoriser le plan actuel** retient toutes les dates. Une fine barre grise montre ensuite le plan initial, et l’info-bulle de la barre indique l’écart en jours ouvrés.
-- Les tâches dont la fin est passée et qui ne sont pas encore à 100 % apparaissent en rouge (désactivable dans le même menu).
+- **Prévu/réel › Mémoriser le plan** retient toutes les dates. Une fine barre grise montre ensuite le plan initial, et l’info-bulle de la barre indique l’écart en jours ouvrés. La case **Plan de référence** à côté masque et affiche les barres grises ; l’impression et l’export suivent ce choix.
+- Les tâches dont la fin est passée et qui ne sont pas encore à 100 % apparaissent en rouge (désactivable avec **Barres › Retards en rouge**).
 - « JO » signifie jours ouvrés (du lundi au vendredi).
-- **Exporter en tableau** enregistre les tâches avec un axe temporel dans un classeur Excel. Dans Excel, les barres suivent les dates modifiées. Les tâches liées reculent si un prédécesseur se termine plus tard ; pour les déplacer, modifiez **Frühestens ab** (début au plus tôt) ou **Dauer** (durée). La ligne du jour et l’axe temporel suivent aussi. Le format CSV pour d’autres tableurs est aussi proposé.
-- **Exporter le diagramme …** ouvre **Fichier › Exporter** avec le diagramme de Gantt en PDF ou en image. Les longs plannings s’étendent sur plusieurs feuilles, avec l’échelle de temps sur chacune.
-- Dans l’onglet **Affichage**, les cases du groupe **Afficher** (dans la vue Gantt) affichent ou masquent la **Ligne d’aujourd’hui** (rouge, à la date du jour), la ligne **Année** et la ligne **Semaines** (semaines calendaires, ISO 8601). La flèche à côté définit si « S » précède le numéro de semaine (« S52 » ou seulement « 52 ») ; l’export et l’impression suivent ce choix.
-- **Régler la frise chronologique et les barres récapitulatives :** double-cliquez en haut sur la frise (année, mois, semaine ou jour). Le diagramme montre chaque changement aussitôt, **Annuler** le retire. Les mêmes champs se trouvent sous **Fichier › Paramètres › Gantt** et valent aussi pour l’impression et l’export.
+- **Exporter › Comme tableau** enregistre les tâches avec un axe temporel dans un classeur Excel. Dans Excel, les barres suivent les dates modifiées. Les tâches liées reculent si un prédécesseur se termine plus tard ; pour les déplacer, modifiez **Frühestens ab** (début au plus tôt) ou **Dauer** (durée). La ligne du jour et l’axe temporel suivent aussi. Le format CSV pour d’autres tableurs est aussi proposé.
+- **Exporter › En PDF ou image** ouvre **Fichier › Exporter** avec le diagramme de Gantt en PDF ou en image. Les longs plannings s’étendent sur plusieurs feuilles, avec l’échelle de temps sur chacune.
+- Dans le groupe **Frise chronologique**, les cases affichent ou masquent la **Ligne d’aujourd’hui** (rouge, à la date du jour), la ligne **Année** et la ligne **Semaines calendaires** (ISO 8601). La flèche à côté définit si « S » précède le numéro de semaine (« S52 » ou seulement « 52 ») ; l’export et l’impression suivent ce choix.
+- **Régler la frise chronologique et les barres récapitulatives :** double-cliquez en haut sur la frise (année, mois, semaine ou jour) ou cliquez sur la petite flèche en bas à droite du groupe **Frise chronologique**. Le diagramme montre chaque changement aussitôt, **Annuler** le retire. Les mêmes champs se trouvent sous **Fichier › Paramètres › Gantt** et valent aussi pour l’impression et l’export.
 
 ## Brainstorming
 
@@ -632,7 +632,7 @@ Sous l’aperçu, vous agrandissez et réduisez la feuille, l’affichez en larg
 - **Affichage :** zoom à l’ouverture (ajuster à la fenêtre ou 100 %), panneau latéral et vue d’ensemble. Sous **Cartes mentales récentes**, activez ou désactivez la liste, fixez sa longueur (1 à 50) et videz-la.
 - **Modifier :** l’effet du glisser et du double-clic sur une zone vide, ce que déplace un sujet ou le sujet central quand on le fait glisser, ce que comprend la copie et comment les sujets, le texte d’autres programmes et les images sont collés. Ainsi que la réduction des grandes images à l’insertion (1600 pixels par défaut), l’ouverture du lien d’un clic sur le signe de lien et les étapes d’annulation (10 à 1000).
 - **Orthographe :** vérification pendant la saisie et dictionnaire.
-- **Gantt :** ce que montre la frise chronologique (année, semaines avec ou sans « S », ligne à la date du jour) et si et comment apparaissent les barres récapitulatives (forme, couleur, avancement).
+- **Gantt :** ce que montre la frise chronologique (année, semaines avec ou sans « S », ligne à la date du jour) et si et comment apparaissent les barres récapitulatives (forme, couleur, avancement), ainsi que le plan de référence et les retards.
 - **Polices :** police de l’interface (ruban, menus et boîtes de dialogue) et police par défaut des nouvelles cartes, avec des exemples.
 - **Enregistrer :** enregistrement auto et intervalle de la sauvegarde de secours.
 - **Langue :** langue de l’interface (allemand, anglais, espagnol, portugais, français ou celle du système).

@@ -1847,8 +1847,6 @@ Aufgaben mit Arbeitstagen als CSV für Tabellenprogramme	Tasks with workdays as 
 Aufgaben mit Zeitachse für Excel oder als CSV für andere Tabellenprogramme	Tasks with a timeline for Excel, or as CSV for other spreadsheet apps
 Aufgaben als Tabelle exportieren (Excel oder .csv)	Export tasks as table (Excel or .csv)
 Ausgewählte Aufgabe als Meilenstein (Raute) markieren	Mark the selected task as a milestone (diamond)
-Als Tabelle exportieren …	Export as table …
-AT = Arbeitstage (Montag bis Freitag)	WD = workdays (Monday to Friday)
 Kanban: nach Name sortieren	Kanban: sort by name
 Kanban: nach Termin sortieren	Kanban: sort by due date
 Kanban: nach Priorität sortieren	Kanban: sort by priority
@@ -3049,7 +3047,6 @@ Was drucken	What to print
 Was exportieren	What to export
 Mehrere Mindmap-Dateien auf einmal exportieren, Format und Inhalt wählbar	Export several mind map files at once, with a choice of format and content
 Exportieren: Inhalt wählen	Export: choose content
-Diagramm exportieren …	Export chart …
 Gantt-Diagramm als PDF oder Bild, Zeitraum und Inhalt wählbar	Gantt chart as PDF or image, with a choice of period and content
 Gantt-Diagramm	Gantt chart
 Kanban-Tafel	Kanban board
@@ -3457,8 +3454,6 @@ Ganzer Plan	Whole plan
 Tage	Days
 Wochen	Weeks
 Monate	Months
-Eigene Skala	Custom scale
-Zeitskala; stufenlos mit ⌘ und Mausrad	Time scale; stepless with ⌘ and mouse wheel
 Zum heutigen Tag rollen	Scroll to today
 Aufgaben darunter zeigen	Show the tasks below
 Aufgaben darunter ausblenden	Hide the tasks below
@@ -3470,9 +3465,8 @@ Gantt: zum heutigen Tag rollen	Gantt: scroll to today
 Plan festhalten	Keep plan
 Festgehaltenen Plan löschen	Delete kept plan
 Soll-Ist	Plan vs. actual
-Jetzigen Plan festhalten	Keep current plan
 Merkt sich die Termine aller Aufgaben; ein dünner Balken zeigt danach, was sich verschoben hat	Remembers the dates of all tasks; a thin bar then shows what has shifted
-Ursprünglichen Plan zeigen	Show original plan
+Basisplan zeigen	Show baseline
 Überfälliges rot zeigen	Show overdue tasks in red
 Fortschritt {} % (ziehen)	Progress {} % (drag)
 {} AT später als geplant	{} WD later than planned
@@ -3480,7 +3474,7 @@ Fortschritt {} % (ziehen)	Progress {} % (drag)
 Plan festgehalten: Verschiebungen sind jetzt unter den Balken zu sehen	Plan kept: shifts now show below the bars
 Gantt: jetzigen Plan festhalten	Gantt: keep current plan
 Gantt: festgehaltenen Plan löschen	Gantt: delete kept plan
-Gantt: ursprünglichen Plan ein/aus	Gantt: original plan on/off
+Gantt: Basisplan ein/aus	Gantt: baseline on/off
 Gantt: Überfälliges rot ein/aus	Gantt: overdue in red on/off
 Tiefgestellt: Ziffern und + − = ( )	Subscript: digits and + − = ( )
 Hochgestellt: Ziffern und + − = ( )	Superscript: digits and + − = ( )
@@ -4275,7 +4269,6 @@ Zuerst rechts einen Befehl auswählen	Select a command on the right first
 Zuerst „Blatt auf der Arbeitsfläche zeigen“ einschalten	Turn on “Show the sheet on the canvas” first
 Zuerst „Blatt fixieren“ einschalten	Turn on “Fix the sheet in place” first
 Zuerst „Feste Spaltenbreite“ wählen	Choose “Fixed column width” first
-Zuerst „Wochen“ einschalten	Turn on “Weeks” first
 nichts zu exportieren	nothing to export
 {} Bilder ließen sich nicht einbetten: {}	{} pictures could not be embedded: {}
 Über dem zentralen Thema gibt es keine weitere Ebene	There is no level above the central topic
@@ -4550,3 +4543,27 @@ Formatbereich|Mittel	Medium
 Formatbereich|Oben	Top
 Formatbereich|Unten	Bottom
 Formatbereich|Punkte	Dots
+Basisplan	Baseline
+Gantt: grauer Balken mit den ursprünglich geplanten Terminen unter jeder Aufgabe	Gantt: grey bar with the originally planned dates below each task
+Neue\nAufgabe	New\ntask
+Ganzer\nPlan	Whole\nplan
+Als\nTabelle	As\ntable
+Als PDF\noder Bild	As PDF\nor image
+Verknüpfungen der ausgewählten Aufgabe zu ihren Vorgängern lösen	Remove the links from the selected task to its predecessors
+Zeitskala	Time scale
+Zeitskala: jeder Tag einzeln	Time scale: every single day
+Zeitskala: Wochen gut lesbar	Time scale: weeks easy to read
+Zeitskala: viele Monate auf einen Blick	Time scale: many months at a glance
+Den ganzen Plan ins Fenster einpassen; stufenlos mit ⌘ und Mausrad	Fit the whole plan into the window; steplessly with ⌘ and the mouse wheel
+Zeitachse, Sammelbalken und Soll-Ist-Vergleich im Einzelnen einstellen	Set up the timeline, summary bars and plan comparison in detail
+Balken über zusammengehörigen Aufgaben, vom ersten Start bis zum letzten Ende	Bars above related tasks, from the first start to the last end
+Überfälliges rot	Overdue in red
+Aufgaben, deren Ende vorbei ist und die noch nicht fertig sind, rot zeigen	Show tasks in red whose end has passed and that are not finished
+Plan löschen	Delete plan
+Zuerst „Kalenderwochen“ einschalten	Turn on “Calendar weeks” first
+Das geht nur in der Ansicht Gantt	This only works in the Gantt view
+Gantt: neue Aufgabe	Gantt: new task
+Gantt: Aufgaben verknüpfen	Gantt: link tasks
+Werkzeuge der Gantt-Ansicht: Aufgaben, Zeitskala, Balken, Soll-Ist-Vergleich und Export	Tools of the Gantt view: tasks, time scale, bars, plan comparison and export
+Es ist kein Basisplan festgehalten. Zuerst in der Gantt-Ansicht „Plan festhalten“ wählen.	No baseline has been kept. First choose “Keep plan” in the Gantt view.
+AT = Arbeitstage (Montag bis Freitag)	WD = workdays (Monday to Friday)

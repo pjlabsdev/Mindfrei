@@ -1847,8 +1847,6 @@ Aufgaben mit Arbeitstagen als CSV für Tabellenprogramme	Tarefas com dias úteis
 Aufgaben mit Zeitachse für Excel oder als CSV für andere Tabellenprogramme	Tarefas com linha do tempo para o Excel ou em CSV para outras planilhas
 Aufgaben als Tabelle exportieren (Excel oder .csv)	Exportar tarefas como tabela (Excel ou .csv)
 Ausgewählte Aufgabe als Meilenstein (Raute) markieren	Marcar a tarefa selecionada como marco (losango)
-Als Tabelle exportieren …	Exportar como tabela …
-AT = Arbeitstage (Montag bis Freitag)	DU = dias úteis (segunda a sexta)
 Kanban: nach Name sortieren	Kanban: ordenar por nome
 Kanban: nach Termin sortieren	Kanban: ordenar por prazo
 Kanban: nach Priorität sortieren	Kanban: ordenar por prioridade
@@ -3008,7 +3006,6 @@ Was drucken	O que imprimir
 Was exportieren	O que exportar
 Mehrere Mindmap-Dateien auf einmal exportieren, Format und Inhalt wählbar	Exportar vários arquivos de mapas mentais de uma vez, com formato e conteúdo à escolha
 Exportieren: Inhalt wählen	Exportar: escolher conteúdo
-Diagramm exportieren …	Exportar diagrama …
 Gantt-Diagramm als PDF oder Bild, Zeitraum und Inhalt wählbar	Diagrama de Gantt como PDF ou imagem, com período e conteúdo à escolha
 Gantt-Diagramm	Diagrama de Gantt
 Kanban-Tafel	Quadro Kanban
@@ -3457,8 +3454,6 @@ Ganzer Plan	Plano inteiro
 Tage	Dias
 Wochen	Semanas
 Monate	Meses
-Eigene Skala	Escala própria
-Zeitskala; stufenlos mit ⌘ und Mausrad	Escala de tempo; contínua com ⌘ e a roda do mouse
 Zum heutigen Tag rollen	Rolar até hoje
 Aufgaben darunter zeigen	Mostrar as tarefas abaixo
 Aufgaben darunter ausblenden	Ocultar as tarefas abaixo
@@ -3470,9 +3465,8 @@ Gantt: zum heutigen Tag rollen	Gantt: rolar até hoje
 Plan festhalten	Guardar plano
 Festgehaltenen Plan löschen	Excluir plano guardado
 Soll-Ist	Previsto/real
-Jetzigen Plan festhalten	Guardar o plano atual
 Merkt sich die Termine aller Aufgaben; ein dünner Balken zeigt danach, was sich verschoben hat	Guarda as datas de todas as tarefas; uma barra fina mostra depois o que mudou
-Ursprünglichen Plan zeigen	Mostrar plano original
+Basisplan zeigen	Mostrar linha de base
 Überfälliges rot zeigen	Mostrar atrasos em vermelho
 Fortschritt {} % (ziehen)	Progresso {} % (arrastar)
 {} AT später als geplant	{} DU depois do previsto
@@ -3480,7 +3474,7 @@ Fortschritt {} % (ziehen)	Progresso {} % (arrastar)
 Plan festgehalten: Verschiebungen sind jetzt unter den Balken zu sehen	Plano guardado: os deslocamentos aparecem abaixo das barras
 Gantt: jetzigen Plan festhalten	Gantt: guardar o plano atual
 Gantt: festgehaltenen Plan löschen	Gantt: excluir plano guardado
-Gantt: ursprünglichen Plan ein/aus	Gantt: plano original liga/desliga
+Gantt: Basisplan ein/aus	Gantt: linha de base liga/desliga
 Gantt: Überfälliges rot ein/aus	Gantt: atrasos em vermelho liga/desliga
 Tiefgestellt: Ziffern und + − = ( )	Subscrito: dígitos e + − = ( )
 Hochgestellt: Ziffern und + − = ( )	Sobrescrito: dígitos e + − = ( )
@@ -4275,7 +4269,6 @@ Zuerst rechts einen Befehl auswählen	Selecione primeiro um comando à direita
 Zuerst „Blatt auf der Arbeitsfläche zeigen“ einschalten	Ative primeiro “Mostrar a folha na área de trabalho”
 Zuerst „Blatt fixieren“ einschalten	Ative primeiro “Fixar a folha”
 Zuerst „Feste Spaltenbreite“ wählen	Escolha primeiro “Largura de coluna fixa”
-Zuerst „Wochen“ einschalten	Ative primeiro “Semanas”
 nichts zu exportieren	nada para exportar
 {} Bilder ließen sich nicht einbetten: {}	{} imagens não puderam ser incorporadas: {}
 Über dem zentralen Thema gibt es keine weitere Ebene	Não há nenhum nível acima do tópico central
@@ -4550,3 +4543,27 @@ Formatbereich|Mittel	Médio
 Formatbereich|Oben	Em cima
 Formatbereich|Unten	Embaixo
 Formatbereich|Punkte	Pontos
+Basisplan	Linha de base
+Gantt: grauer Balken mit den ursprünglich geplanten Terminen unter jeder Aufgabe	Gantt: barra cinza com as datas planejadas no início abaixo de cada tarefa
+Neue\nAufgabe	Nova\ntarefa
+Ganzer\nPlan	Plano\ninteiro
+Als\nTabelle	Como\ntabela
+Als PDF\noder Bild	Como PDF\nou imagem
+Verknüpfungen der ausgewählten Aufgabe zu ihren Vorgängern lösen	Remover os vínculos da tarefa selecionada com as predecessoras
+Zeitskala	Escala de tempo
+Zeitskala: jeder Tag einzeln	Escala de tempo: cada dia
+Zeitskala: Wochen gut lesbar	Escala de tempo: semanas bem legíveis
+Zeitskala: viele Monate auf einen Blick	Escala de tempo: muitos meses de uma vez
+Den ganzen Plan ins Fenster einpassen; stufenlos mit ⌘ und Mausrad	Ajustar o plano inteiro à janela; sem etapas com ⌘ e a roda do mouse
+Zeitachse, Sammelbalken und Soll-Ist-Vergleich im Einzelnen einstellen	Configurar em detalhe a linha do tempo, as barras de resumo e a comparação com o plano
+Balken über zusammengehörigen Aufgaben, vom ersten Start bis zum letzten Ende	Barras acima de tarefas relacionadas, do primeiro início ao último fim
+Überfälliges rot	Atrasos em vermelho
+Aufgaben, deren Ende vorbei ist und die noch nicht fertig sind, rot zeigen	Mostrar em vermelho as tarefas cujo fim passou e que não estão concluídas
+Plan löschen	Excluir plano
+Zuerst „Kalenderwochen“ einschalten	Ative primeiro “Semanas do calendário”
+Das geht nur in der Ansicht Gantt	Isso só funciona no modo Gantt
+Gantt: neue Aufgabe	Gantt: nova tarefa
+Gantt: Aufgaben verknüpfen	Gantt: vincular tarefas
+Werkzeuge der Gantt-Ansicht: Aufgaben, Zeitskala, Balken, Soll-Ist-Vergleich und Export	Ferramentas do modo Gantt: tarefas, escala de tempo, barras, comparação com o plano e exportação
+Es ist kein Basisplan festgehalten. Zuerst in der Gantt-Ansicht „Plan festhalten“ wählen.	Nenhuma linha de base foi guardada. Escolha primeiro “Guardar plano” no modo Gantt.
+AT = Arbeitstage (Montag bis Freitag)	DU = dias úteis (segunda a sexta)

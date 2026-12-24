@@ -227,7 +227,7 @@ impl Mindfrei {
         self.start_edit(id, true, None);
     }
 
-    /// Schaltfläche „Aufgabe“ über dem Diagramm: nach der ausgewählten, unter einem Sammelbalken.
+    /// Schaltfläche „Neue Aufgabe“ im Register Gantt: nach der ausgewählten, unter einem Sammelbalken.
     pub(super) fn add_task(&mut self) {
         let rows = self.gantt_rows();
         match rows.iter().find(|r| r.id == self.s.sel).or(rows.last()) {

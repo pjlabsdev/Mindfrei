@@ -418,10 +418,10 @@ The map as an indented list, like in a word processor. `Tab` and `Shift+Tab` cha
 
 ## Gantt
 
-All topics with a start and end as bars on a timeline, with owner and progress.
+All topics with a start and end as bars on a timeline, with owner and progress. With this view, the **Gantt** tab opens in the ribbon. It holds everything for the chart: **Tasks**, **Time scale**, **Timeline**, **Bars**, **Plan vs. actual** and **Export**.
 
-- You create tasks with **Insert › Task**. Or right here: **+ Task** above the chart or `Enter` adds a task after the selected one, `F2` changes its name, `Delete` removes it. The arrow keys move from row to row and fold or unfold; a right-click shows the task’s menu. Hold `⌘` or `Shift` to select several.
-- **Milestone:** In the **Properties** pane, section **Task**, set **Type** to **Milestone** and enter its date. It appears as a diamond in the schedule. A task that starts and ends on the same day becomes a milestone by itself; choose **Task** to keep it as a bar. The **Milestone** button above the chart switches as well.
+- You create tasks with **Insert › Task**. Or right here: **New task** in the **Gantt** tab or `Enter` adds a task after the selected one, `F2` changes its name, `Delete` removes it. The arrow keys move from row to row and fold or unfold; a right-click shows the task’s menu. Hold `⌘` or `Shift` to select several.
+- **Milestone:** In the **Properties** pane, section **Task**, set **Type** to **Milestone** and enter its date. It appears as a diamond in the schedule. A task that starts and ends on the same day becomes a milestone by itself; choose **Task** to keep it as a bar. The **Milestone** button in the **Gantt** tab switches as well.
 - Drag a bar with the mouse to move the task; drag its left or right end to change only **Start** or **End**. The new date is shown while you drag, `Esc` cancels.
 - **Link tasks:** move over a row and drag the small circle to the right of the bar onto another task. That task then starts only after the first one. Without dragging, use **Link**: select a task, press the button, click the second task.
 - If a task gets longer or moves, the linked tasks after it move along automatically. Their working days stay the same, and gaps remain as buffer.
@@ -430,13 +430,13 @@ All topics with a start and end as bars on a timeline, with owner and progress.
 - Topics that have tasks below them show a **summary bar** from the first start to the last end. The triangle in front of the name hides and shows the tasks below. You can set the shape, color and progress of the summary bars or hide them altogether.
 - Set the time scale to **Whole plan**, **Days**, **Weeks** or **Months**, or steplessly with `⌘` and the mouse wheel. **Today** scrolls to today. Names and header stay in place while scrolling.
 - Change the **progress** by dragging the small arrow below the bar.
-- **Plan vs. actual › Keep current plan** remembers all dates. A thin grey bar then shows the original plan, and the hint on the bar states the difference in working days.
-- Tasks whose end has passed and that are not yet at 100 % appear in red (can be turned off in the same menu).
+- **Plan vs. actual › Keep plan** remembers all dates. A thin grey bar then shows the original plan, and the hint on the bar states the difference in working days. The **Baseline** checkbox next to it hides and shows the grey bars; printing and export follow this.
+- Tasks whose end has passed and that are not yet at 100 % appear in red (can be turned off with **Bars › Overdue in red**).
 - “WD” stands for working days (Monday to Friday).
-- **Export as table** saves the tasks with a timeline as an Excel workbook. In Excel the bars follow when you change dates. Linked tasks move back when a predecessor ends later; to move them there, change **Frühestens ab** (earliest start) or **Dauer** (duration). The line for today and the timeline keep up as well. CSV for other spreadsheet programs is also available.
-- **Export chart …** opens **File › Export** with the Gantt chart as PDF or image. Long plans run over several sheets, with the timeline on each of them.
-- In the **View** tab, the checkboxes in the **Show** group (in the Gantt view) turn the **Today line** (red, at today’s date), the **Year** row and the **Weeks** row (calendar weeks, ISO 8601) on and off. The arrow next to it sets whether “W” stands before the week number (“W52” or just “52”); export and print follow this.
-- **Set up the timeline and summary bars:** double-click the timeline at the top (year, month, calendar week or day). The chart shows every change at once, **Cancel** takes it back. The same fields are under **File › Settings › Gantt** and also apply to printing and export.
+- **Export › As table** saves the tasks with a timeline as an Excel workbook. In Excel the bars follow when you change dates. Linked tasks move back when a predecessor ends later; to move them there, change **Frühestens ab** (earliest start) or **Dauer** (duration). The line for today and the timeline keep up as well. CSV for other spreadsheet programs is also available.
+- **Export › As PDF or image** opens **File › Export** with the Gantt chart as PDF or image. Long plans run over several sheets, with the timeline on each of them.
+- In the **Timeline** group, checkboxes turn the **Today line** (red, at today’s date), the **Year** row and the **Calendar weeks** row (ISO 8601) on and off. The arrow next to it sets whether “W” stands before the week number (“W52” or just “52”); export and print follow this.
+- **Set up the timeline and summary bars:** double-click the timeline at the top (year, month, calendar week or day) or click the small arrow at the bottom right of the **Timeline** group. The chart shows every change at once, **Cancel** takes it back. The same fields are under **File › Settings › Gantt** and also apply to printing and export.
 
 ## Brainstorming
 
@@ -632,7 +632,7 @@ Below the preview you can zoom in and out, show the page width or choose **Fit t
 - **Display:** zoom when opening (fit to window or 100 %), side panel and overview map. Under **Recent mind maps** you turn the list on or off, set its length (1 to 50) and clear it.
 - **Edit:** what dragging and double-clicking an empty area do, what dragging a topic and the central topic moves, what copying includes and how topics, text from other programs and images are pasted. Also whether large images are shrunk when inserted (1600 pixels by default), whether clicking the link mark opens the link, and the undo steps (10 to 1000).
 - **Spelling:** checking as you type and the dictionary.
-- **Gantt:** what the timeline shows (year, calendar weeks with or without “W”, line at today’s date) and whether and how summary bars appear (shape, color, progress).
+- **Gantt:** what the timeline shows (year, calendar weeks with or without “W”, line at today’s date) and whether and how summary bars appear (shape, color, progress), plus baseline and overdue tasks.
 - **Fonts:** interface font (ribbon, menus and dialogs) and default font for new maps, with samples.
 - **Save:** AutoSave and the crash recovery interval.
 - **Language:** interface language (German, English, Spanish, Portuguese, French or as the system).

@@ -69,28 +69,4 @@ impl Mindfrei {
             ui.ctx().stop_dragging();
         }
     }
-
-    /// Aufklappmenü „Soll-Ist“ in der Werkzeugzeile; liefert den gewählten Befehl.
-    pub(super) fn gantt_track_menu(&self, ui: &mut Ui) -> Option<&'static str> {
-        let mut out = None;
-        let button = crate::app::syslook::pane_menu(ui, crate::i18n::tr("Soll-Ist"));
-        crate::app::syslook::popup(&button).show(|ui| {
-            if ui.button(crate::i18n::tr("Jetzigen Plan festhalten")).tip(crate::i18n::tr("Merkt sich die Termine aller Aufgaben; ein dünner Balken zeigt danach, was sich verschoben hat")).clicked() {
-                out = Some("task.keepPlan");
-                ui.close();
-            }
-            if ui.button_if(self.gate("task.dropPlan"), "Festgehaltenen Plan löschen").clicked() {
-                out = Some("task.dropPlan");
-                ui.close();
-            }
-            ui.separator();
-            for (on, label, cmd) in [(self.gantt.baseline, "Ursprünglichen Plan zeigen", "view.ganttBaseline"), (self.gantt.overdue, "Überfälliges rot zeigen", "view.ganttOverdue")] {
-                let mut v = on;
-                if ui.sys_checkbox(&mut v, crate::i18n::tr(label)).changed() {
-                    out = Some(cmd);
-                }
-            }
-        });
-        out
-    }
 }

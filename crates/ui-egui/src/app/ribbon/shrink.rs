@@ -75,9 +75,10 @@ pub(super) fn end_group(ui: &Ui, name: &str, level: Level, width: f32) {
 /// verkleinert nur noch eine sind.
 pub(super) fn folds(tab: usize, name: &str) -> bool {
     match name {
-        "Schließen" | "Makros" | "Schützen" | "Schattierung" | "Exportieren" | "Formatvorlagen" | "Tabellenformatvorlagen" => false,
+        "Schließen" | "Makros" | "Schützen" | "Schattierung" | "Formatvorlagen" | "Tabellenformatvorlagen" => false,
         "Tabelle" => tab != 1,
         "Anzeigen" => tab != 6,
+        "Exportieren" => tab == GA_TAB,
         _ => true,
     }
 }
@@ -147,6 +148,12 @@ pub(super) fn group_icon(tab: usize, name: &str) -> Option<Icon> {
         "Zellengröße" => Icon::TableFit,
         "Ausrichtung" => Icon::CellMargins,
         "Daten" => Icon::Sort,
+        "Aufgaben" => Icon::TaskAdd,
+        "Zeitskala" => Icon::ScaleWeeks,
+        "Zeitachse" => Icon::GoToday,
+        "Balken" => Icon::Gantt,
+        "Soll-Ist" => Icon::PlanKeep,
+        "Exportieren" => Icon::ExportChart,
         _ => return None,
     })
 }
