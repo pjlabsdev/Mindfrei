@@ -27,11 +27,9 @@ impl Scene<'_> {
         }
         // „Keine Farbe“: keine Füllung, nur der Umriss bleibt sichtbar
         let no_fill = crate::theme::is_no_color(n.background.as_deref());
-        let bg = if no_fill { None } else { n.background.as_deref().and_then(parse_hex) };
-        let own_shape = node_shape(map, n);
         let (corner, outline) = self.node_outline(p, r);
         let body = Body { rect: r, corner, outline };
-        let on_paper = bg.is_none() && own_shape.is_none() && design_in(map, t.dark).map_or(d >= 2, |(x, _)| x.level(d, free).fill.is_none());
+        let on_paper = self.own_fill(p).is_none() && self.unfilled(p);
         body.effects(pen, n, z, t, col, map.style.hand_drawn);
         if (no_fill || on_paper) && !map.style.hand_drawn {
             body.clear(pen, n, t.background);
