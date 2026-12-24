@@ -74,8 +74,8 @@ impl Body {
         self.outline.clone().unwrap_or_else(|| scene_nodes::ring_of(self.rect, self.corner))
     }
 
-    /// Verlauf und Muster über der Füllung.
-    pub(super) fn pattern(&self, pen: &mut dyn Pen, n: &Node, z: f32, text: Color32) {
+    /// Verlauf und Muster über der Füllung; `base` ist deren Farbe, wenn sie deckt.
+    pub(super) fn pattern(&self, pen: &mut dyn Pen, n: &Node, z: f32, text: Color32, base: Option<Color32>) {
         let fill = kv(n.prop(P_FILL));
         if fill.is_empty() {
             return;
@@ -83,7 +83,7 @@ impl Body {
         let shown = opacity(transparency(&fill));
         let to = kv_get(&fill, "to").and_then(parse_hex).unwrap_or(Color32::WHITE);
         match kv_get(&fill, "gradient") {
-            Some(g @ ("vertical" | "horizontal")) => self.bands(pen, to.gamma_multiply(shown), g == "vertical"),
+            Some(g @ ("vertical" | "horizontal")) => self.bands(pen, to.gamma_multiply(shown), base, g == "vertical"),
             Some("radial") => {
                 for k in 0..10 {
                     let less = self.rect.height().min(self.rect.width()) / 2.0 * (k as f32 / 10.0);
@@ -123,33 +123,57 @@ impl Body {
     }
 
     /// Verlauf aus schmalen Streifen, die nach unten (`down`) bzw. rechts immer kräftiger werden und
-    /// sich an den Umriss halten.
-    fn bands(&self, pen: &mut dyn Pen, to: Color32, down: bool) {
+    /// sich an den Umriss halten. Über einer deckenden Füllung `base` reicht jeder unter den nächsten,
+    /// sonst blieben in PDF und SVG feine Linien dazwischen.
+    fn bands(&self, pen: &mut dyn Pen, to: Color32, base: Option<Color32>, down: bool) {
         const STEPS: usize = 32;
+        const FINE: usize = 6;
         // Vieleck so drehen, dass der Verlauf immer nach unten läuft
         let turn = |p: Pos2| if down { p } else { pos2(p.y, p.x) };
         let poly: Vec<Pos2> = self.polygon().into_iter().map(turn).collect();
         let (lo, hi) = (turn(self.rect.min), turn(self.rect.max));
-        let span = |y: f32| {
-            let mut out: Option<(f32, f32)> = None;
-            for i in 0..poly.len() {
-                let (a, b) = (poly[i], poly[(i + 1) % poly.len()]);
-                if (a.y <= y) != (b.y <= y) {
-                    let x = a.x + (b.x - a.x) * (y - a.y) / (b.y - a.y);
-                    out = Some(out.map_or((x, x), |(l, r)| (l.min(x), r.max(x))));
-                }
-            }
-            out
+        // Schnitte des Umrisses in der Höhe `y`, je zwei schließen ein Stück Fläche ein
+        let cuts = |y: f32| {
+            let mut xs: Vec<f32> = (0..poly.len())
+                .map(|i| (poly[i], poly[(i + 1) % poly.len()]))
+                .filter(|(a, b)| (a.y <= y) != (b.y <= y))
+                .map(|(a, b)| a.x + (b.x - a.x) * (y - a.y) / (b.y - a.y))
+                .collect();
+            xs.sort_by(f32::total_cmp);
+            xs
         };
         let height = (hi.y - lo.y) / STEPS as f32;
+        // Spitzen und Kerben: dort ändert sich die Zahl der Schnitte, also knapp davor und danach schneiden
+        let n = poly.len();
+        let turns: Vec<f32> = (0..n)
+            .filter(|&i| (poly[(i + n - 1) % n].y > poly[i].y) != (poly[i].y > poly[(i + 1) % n].y))
+            .map(|i| poly[i].y)
+            .collect();
         for k in 1..STEPS {
-            let y = lo.y + height * k as f32;
-            // die schmalere der beiden Kanten, damit an Rundungen nichts übersteht
-            let (Some(a), Some(b)) = (span(y + height * 0.02), span(y + height * 0.98)) else { continue };
-            let (l, r) = (a.0.max(b.0), a.1.min(b.1));
-            if r > l {
-                let band = Rect::from_min_max(turn(pos2(l, y)), turn(pos2(r, y + height)));
-                pen.rect(band, 0.0, to.gamma_multiply(k as f32 / STEPS as f32 * 0.9), None);
+            let share = k as f32 / STEPS as f32 * 0.9;
+            let c = base.map_or(to.gamma_multiply(share), |b| mix(b, to, share));
+            // je Streifen mehrere Höhen, damit er der Rundung folgt
+            let top = lo.y + height * k as f32;
+            let tall = if base.is_some() && k + 1 < STEPS { height * 1.5 } else { height };
+            let (near, apart) = (height * 0.002, height * 0.05);
+            let notches: Vec<f32> = turns.iter().copied().filter(|&y| y > top - near && y < top + tall + near).collect();
+            // gezeichnete Höhe und Höhe des Schnitts; beide Seiten einer Kerbe enden an derselben Kante,
+            // und dicht daneben liegt keine zweite Höhe: aus fast gleichen Ecken würden schwarze Punkte
+            let mut ys: Vec<(f32, f32)> = (0..=FINE)
+                .map(|i| top + tall * i as f32 / FINE as f32)
+                .filter(|y| notches.iter().all(|n| (n - y).abs() > apart))
+                .map(|y| (y, y.min(hi.y - near)))
+                .collect();
+            let edge = |y: f32| [top, top + tall].into_iter().find(|e| (e - y).abs() <= apart).unwrap_or(y);
+            ys.extend(notches.iter().flat_map(|&y| [(edge(y), y - near), (edge(y), y + near)]));
+            ys.sort_by(|a, b| a.1.total_cmp(&b.1));
+            let rows: Vec<(f32, Vec<f32>)> = ys.into_iter().map(|(y, at)| (y, cuts(at))).collect();
+            for part in rows.chunk_by(|a, b| a.1.len() == b.1.len()).filter(|p| p[p.len() - 1].0 - p[0].0 > apart) {
+                for i in (0..part[0].1.len() / 2).map(|i| i * 2) {
+                    let left = part.iter().map(|(y, xs)| turn(pos2(xs[i], *y)));
+                    let right = part.iter().rev().map(|(y, xs)| turn(pos2(xs[i + 1], *y)));
+                    pen.fill_shape(&left.chain(right).collect::<Vec<_>>(), c);
+                }
             }
         }
     }
@@ -193,8 +217,7 @@ pub(super) struct Veil {
 }
 
 impl Veil {
-    /// `None`, wenn nichts davon eingestellt ist.
-    pub(super) fn of(n: &Node) -> Option<Veil> {
+    pub(super) fn of(n: &Node) -> Veil {
         let border = kv(n.prop(P_BORDER));
         let lines = match () {
             _ if kv_get(&border, "none") == Some("true") => Lines::Hide,
@@ -202,17 +225,24 @@ impl Veil {
             _ => Lines::NoOutline,
         };
         let fill = opacity(transparency(&kv(n.prop(P_FILL))));
-        (fill < 1.0 || lines != Lines::Keep).then_some(Veil { fill, lines })
+        Veil { fill, lines }
+    }
+
+    /// Nur noch einmal die Linien, wenn ein Verlauf die innere Hälfte des Umrisses überdeckt hat.
+    pub(super) fn outline(self, pen: &mut dyn Pen, n: &Node, draw: impl FnOnce(&mut dyn Pen) -> Color32) {
+        if kv_get(&kv(n.prop(P_FILL)), "gradient").is_some() && self.lines != Lines::Hide {
+            draw(&mut VeilPen { pen, veil: Veil { fill: 0.0, ..self }, base: None });
+        }
     }
 
     /// `draw` zeichnet Füllung und Umriss und liefert die Textfarbe; sie passt danach auch zu dem,
-    /// was durch eine durchsichtige Füllung zu sehen ist.
-    pub(super) fn paint(self, pen: &mut dyn Pen, ground: Color32, draw: impl FnOnce(&mut dyn Pen) -> Color32) -> Color32 {
+    /// was durch eine durchsichtige Füllung zu sehen ist. Dazu kommt die Farbe einer deckenden Füllung.
+    pub(super) fn paint(self, pen: &mut dyn Pen, ground: Color32, draw: impl FnOnce(&mut dyn Pen) -> Color32) -> (Color32, Option<Color32>) {
         let mut veiled = VeilPen { pen, veil: self, base: None };
         let text = draw(&mut veiled);
         match veiled.base {
-            Some(c) if self.fill < 1.0 => on(mix(ground, c, self.fill)),
-            _ => text,
+            Some(c) if self.fill < 1.0 => (on(mix(ground, c, self.fill)), None),
+            base => (text, base),
         }
     }
 }
