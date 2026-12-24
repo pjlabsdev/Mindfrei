@@ -595,33 +595,31 @@ impl Mindfrei {
         }
         if resp.drag_started() && self.marquee.is_none() && self.drag_bend.is_none() && self.drag_part.is_none() {
             if let Some(id) = drag_origin.and_then(hit_node).filter(|_| primary && !space) {
-                let center = id == root && id == self.s.map.root && self.beh.root_drag != behaviour::RootDrag::Canvas;
+                // gehört die Mitte zu einer Auswahl, geht sie auch dann mit, wenn sie sonst die Fläche zieht
+                let among = !self.multi.is_empty() && self.targets().contains(&id);
+                let center = id == root && id == self.s.map.root && (among || self.beh.root_drag != behaviour::RootDrag::Canvas);
                 if (id != root || center) && self.s.map.nodes[id].locked() {
                     // gesperrt: auswählbar, aber nicht verschiebbar
                     self.commit_edit();
-                    self.s.sel = id;
+                    self.grab(id);
                     self.refuse(Some("Verschieben"), gates::LOCKED);
                 } else if id != root {
                     self.commit_edit();
-                    self.drag_node = Some(id);
-                    self.s.sel = id;
-                    self.drag_free_start = self.s.map.nodes[id].free;
-                    self.drag_offset_start = self.s.map.nodes[id].offset;
+                    self.grab(id);
                     self.drag_snap_rest = Vec2::ZERO;
                     self.drag_moving = self.free_move || ui.input(|i| i.modifiers.shift);
+                    self.start_group(&layout, id);
                 } else if center {
                     self.commit_edit();
                     // ohne freie Lage wie bei jedem Punkt: fest, nur Umschalt + Ziehen verschiebt
                     let shift = ui.input(|i| i.modifiers.shift);
                     let moving = self.free_move || shift;
                     let swap = self.free_move && shift;
-                    let alone = layout.kind.center_moves_alone() && ((self.beh.root_drag == behaviour::RootDrag::Topic) != swap);
-                    self.drag_node = Some(id);
-                    self.s.sel = id;
-                    self.drag_free_start = None;
-                    self.drag_offset_start = self.s.map.nodes[id].offset;
+                    let alone = layout.kind.center_moves_alone() && ((self.beh.root_drag != behaviour::RootDrag::Map) != swap);
+                    self.grab(id);
                     self.drag_snap_rest = Vec2::ZERO;
                     self.drag_moving = moving;
+                    self.start_group(&layout, id);
                     self.drag_map = (moving && !alone).then_some(Vec2::ZERO);
                     if !moving {
                         self.refuse(Some("Verschieben"), "Freie Lage ist aus: Umschalt + Ziehen verschiebt das zentrale Thema");
@@ -648,7 +646,7 @@ impl Mindfrei {
                         .collect();
                     // am Raster ausrichten (Strg bzw. ⌘ setzt es aus), sonst Hilfslinien an Nachbarn
                     let on_grid = self.s.map.style.grid_setup.snap && !ui.input(|i| i.modifiers.command);
-                    let hint = if on_grid { None } else { layout::drag_delta(&self.s.map, &layout, id, (d.x, d.y), fixed.iter().copied(), 4.0 / f64::from(z)) };
+                    let hint = if on_grid { None } else { layout::drag_delta(&self.s.map, &layout, &self.dragged(), (d.x, d.y), fixed.iter().copied(), 4.0 / f64::from(z)) };
                     let (dx, dy) = if on_grid {
                         self.grid_drag(&layout, id, d, &fixed)
                     } else {
@@ -683,13 +681,7 @@ impl Mindfrei {
                         }
                     }
                     if (dx, dy) != (0.0, 0.0) {
-                        let n = &mut self.s.map.nodes[id];
-                        if let Some((x, y)) = n.free {
-                            n.free = Some((x + dx, y + dy));
-                        } else {
-                            let (x, y) = n.offset.unwrap_or_default();
-                            n.offset = Some((x + dx, y + dy));
-                        }
+                        self.shift_dragged((dx, dy));
                     }
                 }
             } else if self.drag_node.is_none() && self.marquee.is_none() && self.drag_bend.is_none() && self.drag_part.is_none() {
@@ -738,60 +730,39 @@ impl Mindfrei {
             let floating = self.s.map.nodes[id].free.is_some() || self.drag_moving;
             // das zentrale Thema lässt sich nicht umhängen
             let alt = id != self.s.map.root && ui.input(|i| i.modifiers.alt);
-            let target = hit_node(pos).filter(|&tg| tg != id && !self.s.map.is_ancestor(id, tg));
+            let target = hit_node(pos).filter(|&tg| !self.drag_group.iter().any(|d| tg == d.id || self.s.map.is_ancestor(d.id, tg)));
             if !floating || alt {
                 if let Some(tid) = target {
                     if let Some(tp) = layout.get(tid) {
                         painter.rect_stroke(srect(&tp.rect).expand(6.0), CornerRadius::same(10), Stroke::new(2.5, t.select), StrokeKind::Outside);
                     }
                 }
-                painter.text(pos + vec2(14.0, 10.0), Align2::LEFT_TOP, self.s.map.nodes[id].text.lines().next().unwrap_or(""), FontId::new(13.0, family(true)), t.select);
+                let first = self.s.map.nodes[id].text.lines().next().unwrap_or("");
+                let more = self.drag_group.len().saturating_sub(1);
+                let label = if more > 0 { format!("{first} +{more}") } else { first.to_string() };
+                painter.text(pos + vec2(14.0, 10.0), Align2::LEFT_TOP, label, FontId::new(13.0, family(true)), t.select);
             }
             if resp.drag_stopped() && self.s.map.nodes[id].locked() {
                 // während des Ziehens gesperrt: Anfangslage zurück, nichts in den Verlauf
-                self.s.map.nodes[id].free = self.drag_free_start;
-                self.s.map.nodes[id].offset = self.drag_offset_start;
+                self.group_back();
                 self.drag_snap_rest = Vec2::ZERO;
                 self.drag_node = None;
                 self.drag_pos = None;
                 self.drag_moving = false;
             } else if resp.drag_stopped() {
                 if floating && alt {
-                    self.s.map.nodes[id].free = self.drag_free_start;
-                    self.s.map.nodes[id].offset = self.drag_offset_start;
+                    self.group_back();
                 }
                 if floating && !alt {
-                    // Verschiebung als Schritt im Verlauf festhalten
-                    let now = (self.s.map.nodes[id].free, self.s.map.nodes[id].offset);
-                    if now != (self.drag_free_start, self.drag_offset_start) {
-                        self.s.map.nodes[id].free = self.drag_free_start;
-                        self.s.map.nodes[id].offset = self.drag_offset_start;
-                        self.s.checkpoint("Frei verschieben");
-                        self.s.map.nodes[id].free = now.0;
-                        self.s.map.nodes[id].offset = now.1;
-                        let at = |free: Option<(f32, f32)>, offset: Option<(f32, f32)>| {
-                            let (f, o) = (free.unwrap_or_default(), offset.unwrap_or_default());
-                            (f.0 + o.0, f.1 + o.1)
-                        };
-                        let (a, b) = (at(self.drag_free_start, self.drag_offset_start), at(now.0, now.1));
-                        self.s.rec_typed("node.move", id, json!({"dx": b.0 - a.0, "dy": b.1 - a.1}));
-                        self.status = "Frei verschoben – „Lage zurücksetzen“ holt ihn zurück".into();
-                    }
+                    self.drop_moved();
                 } else if let Some(tid) = target {
-                    if (self.s.map.nodes[id].parent != Some(tid) || floating) && self.exec("node.reparent", json!({"id": id, "parent": tid})).is_some() {
-                        self.status = "Punkt umgehängt".into();
-                    }
-                } else if self.s.map.nodes[id].parent == Some(self.s.map.root) && self.s.map.style.layout.two_sided() {
+                    self.drop_onto(tid, floating);
+                } else if self.sides_possible(id) {
                     let (wx, _) = to_world(pos);
-                    let side = if wx < layout.anchor.0 { Side::Left } else { Side::Right };
-                    if self.s.map.nodes[id].side != side {
-                        self.exec("node.set", json!({"id": id, "side": if side == Side::Left { "left" } else { "right" }}));
-                    }
+                    self.drop_side(if wx < layout.anchor.0 { Side::Left } else { Side::Right });
                 } else if !floating && ui.input(|i| i.modifiers.shift) {
                     // Umschalt beim Loslassen im Leeren: wird zum freien Thema
-                    let (x, y) = to_world(pos);
-                    let rp = layout.anchor;
-                    self.exec("node.float", json!({"id": id, "x": x - rp.0, "y": y - rp.1}));
+                    self.drop_loose(&layout, id, to_world(pos));
                 }
                 self.drag_node = None;
                 self.drag_pos = None;
@@ -800,6 +771,7 @@ impl Mindfrei {
         }
         if !resp.dragged() && !resp.drag_stopped() && self.drag_pos.is_none() {
             self.drag_node = None;
+            self.drag_group.clear();
             self.drag_map = None;
         }
         let dialog_open = self.password_dlg.is_some() || self.confirm || self.recovery.is_some() || self.replace.is_some() || self.show_help || self.show_about || self.palette.is_some() || self.formula_edit.is_some() || self.tbl.dlg.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.review.dialog_open() || self.img_crop.is_some() || self.crash_report.is_some() || self.sheet_dlg.is_some() || self.color_dlg.is_some() || self.quick_dlg.is_some() || self.details.is_some();

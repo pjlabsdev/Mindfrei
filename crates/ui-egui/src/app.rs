@@ -86,6 +86,7 @@ mod shortcuts;
 mod inspector;
 mod measure;
 mod bend_drag;
+mod drag_group;
 mod drags;
 mod canvas;
 mod confirm;
@@ -251,7 +252,6 @@ pub struct Mindfrei {
     ctx: Option<egui::Context>,
     sel_arrow: Option<usize>,
     link_from: Option<NodeId>,
-    drag_free_start: Option<(f32, f32)>,
     view: View,
     present: Option<usize>,
     /// Zeichenwerkzeuge der Präsentation (Laserpointer, Stift, Marker, Radierer)
@@ -278,7 +278,8 @@ pub struct Mindfrei {
     drag_node: Option<NodeId>,
     /// Startpunkt des Auswahlrahmens (Bildschirm)
     marquee: Option<Pos2>,
-    drag_offset_start: Option<(f32, f32)>,
+    /// Punkte, die beim Ziehen mitgehen, mit ihrer Lage davor
+    drag_group: Vec<drag_group::Start>,
     #[cfg(not(target_arch = "wasm32"))]
     updates: updates::Updates,
     auto_update: bool,

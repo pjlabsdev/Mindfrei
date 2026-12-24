@@ -12,7 +12,11 @@ pub(super) fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let sel = app.tb_sel.filter(|&i| i < n);
 
     group(ui, k, "Vorlagen", |ui| {
-        for id in GALLERY {
+        let few = icons_only(ui);
+        if few {
+            sheet_templates_button(app, ui, k, true);
+        }
+        for id in GALLERY.into_iter().filter(|_| !few) {
             let Some(p) = crate::page::TbPreset::find(id) else { continue };
             let t = mindfrei_core::sheet::SheetTemplate::from_preset(p);
             let r = preset_tile(ui, k, &t, t.matches(&ps));
@@ -24,7 +28,9 @@ pub(super) fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         }
         column(ui, |ui| {
-            sheet_templates_button(app, ui, k);
+            if !few {
+                sheet_templates_button(app, ui, k, false);
+            }
             if small(ui, k, Icon::Save, "Speichern …", "Schriftkopf und Rahmen als eigene Vorlage speichern", false, app.gate("view.sheetSave")).clicked() {
                 app.commit_tb_edit();
                 app.open_sheet_save();

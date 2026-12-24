@@ -15,6 +15,10 @@ pub(super) fn style_group(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         let on = g.open();
         let now = topic_styles::current(&app.s.map.nodes[app.s.sel]).filter(|_| on);
         let mut pick = None;
+        if icons_only(ui) {
+            styles_button(app, ui, k, true);
+            return;
+        }
         ui.vertical(|ui| {
             ui.add_space(3.0);
             ui.horizontal(|ui| {
@@ -105,8 +109,9 @@ fn all_styles(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, now: Option<&TopicStyle>
     }
 }
 
-pub(in crate::app) fn styles_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let b = small_menu(ui, k, Icon::TextColor, "Formatvorlagen", "Alle Formatvorlagen: Schrift, Größe, Farben und Rahmen mit einem Klick", false, app.gate("menu.topicStyles"));
+pub(in crate::app) fn styles_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, large: bool) {
+    let button = if large { big_menu } else { small_menu };
+    let b = button(ui, k, Icon::TextColor, "Formatvorlagen", "Alle Formatvorlagen: Schrift, Größe, Farben und Rahmen mit einem Klick", false, app.gate("menu.topicStyles"));
     let now = topic_styles::current(&app.s.map.nodes[app.s.sel]);
     crate::app::syslook::popup(&b).show(|ui| all_styles(app, ui, k, now));
 }

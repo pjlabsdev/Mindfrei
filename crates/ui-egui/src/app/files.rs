@@ -53,6 +53,7 @@ impl Mindfrei {
         self.link_pick = None;
         self.present = None;
         self.drag_node = None;
+        self.drag_group.clear();
         self.drag_pos = None;
         self.drag_bend = None;
         self.drag_part = None;
@@ -97,7 +98,8 @@ impl Mindfrei {
         fix(&mut self.format_clip);
         fix(&mut self.link_pick);
         fix(&mut self.center_on);
-        if self.drag_node.is_some_and(|id| !ok(id)) {
+        if self.drag_node.is_some_and(|id| !ok(id)) || self.drag_group.iter().any(|d| !ok(d.id)) {
+            self.drag_group.clear();
             self.drag_node = None;
             self.drag_pos = None;
         }

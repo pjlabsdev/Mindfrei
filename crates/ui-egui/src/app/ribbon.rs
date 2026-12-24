@@ -13,6 +13,10 @@ use super::*;
 use egui::{Align, Layout, RichText, Ui};
 
 mod bar;
+mod groups;
+mod shrink;
+#[cfg(test)]
+mod shrink_tests;
 mod buttons_map;
 mod buttons_picture;
 mod buttons_text;
@@ -34,6 +38,8 @@ mod tab_review;
 mod font_picker;
 mod style_gallery;
 pub use bar::*;
+pub(in crate::app) use groups::*;
+pub(in crate::app) use shrink::*;
 pub(in crate::app) use buttons_map::*;
 pub(in crate::app) use buttons_picture::*;
 pub(in crate::app) use buttons_text::*;
@@ -259,6 +265,9 @@ fn big_with(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, (on, gate)
     if menu {
         syslook::chevron(p, at + vec2(ICON_BIG / 2.0 + 7.0, 0.0), c);
     }
+    if !menu && resp.clicked() {
+        command_done();
+    }
     syslook::explain(resp, &gate, syslook::button_name(label, tip), tip, false)
 }
 
@@ -289,7 +298,10 @@ fn small_with(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, (on, gat
     }
     let enabled = gate.open();
     let key = label;
-    let (label, tip) = (crate::i18n::tr(label), crate::i18n::tr(tip));
+    let (name, tip) = (crate::i18n::tr(label), crate::i18n::tr(tip));
+    // wenig Platz: nur das Symbol, der Name steht dann im Infotext
+    let bare = !name.is_empty() && icons_only(ui);
+    let label = if bare { "" } else { name };
     let font = FontId::proportional(12.5);
     let tw = if label.is_empty() { 0.0 } else { ui.painter().layout_no_wrap(label.to_string(), font.clone(), k.text).size().x + 6.0 };
     // reine Symbole schmaler (24 px wie in Office), damit neben den Winkeln Platz bleibt
@@ -302,8 +314,8 @@ fn small_with(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, (on, gat
     let sense = if enabled { Sense::click() } else { Sense::hover() };
     let (rect, resp) = ui.allocate_exact_size(vec2(icon_w + tw + arrow, SMALL_H), sense);
     quick::note(ui, key, icon, rect);
-    if !label.is_empty() {
-        keytips::register(ui.ctx(), label, rect);
+    if !name.is_empty() {
+        keytips::register(ui.ctx(), name, rect);
     }
     paint_fill(ui, rect, 4.0, &resp, k, on, enabled);
     let p = ui.painter();
@@ -315,7 +327,15 @@ fn small_with(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, (on, gat
     if menu {
         syslook::chevron(p, pos2(rect.right() - if label.is_empty() { 6.0 } else { 8.0 }, rect.center().y + 0.5), c);
     }
-    syslook::explain(resp, &gate, syslook::button_name(label, tip), tip, label.is_empty())
+    // „Format übertragen“ wartet noch auf den zweiten Klick eines Doppelklicks
+    if !menu && !label.is_empty() && icon != Icon::Brush && resp.clicked() {
+        command_done();
+    }
+    let what = syslook::button_name(name, tip);
+    if bare && !tip.starts_with(name) {
+        return syslook::explain(resp, &gate, what, &format!("{name}\n{tip}"), true);
+    }
+    syslook::explain(resp, &gate, what, tip, label.is_empty())
 }
 
 /// Kontrollkästchen im Menüband (wie Lineal oder Gitternetzlinien im Register Ansicht von Word):
@@ -340,134 +360,6 @@ pub(super) fn check_if(ui: &mut Ui, label: &str, tip: &str, on: bool, gate: impl
     keytips::register(ui.ctx(), label, resp.rect);
     quick::note(ui, key, Icon::Settings, resp.rect);
     syslook::explain(resp, &gate, syslook::button_name(label, ""), &tip, false).changed()
-}
-
-/// Welche Gruppen eines Registers gerade gezeichnet werden: alle, nur die vorderen (Zeile im
-/// Menüband) oder ein Bereich der hinteren (Liste „Weitere“). Breiten aus dem letzten Bild.
-#[derive(Default)]
-struct Flow {
-    n: usize,
-    from: usize,
-    to: usize,
-    widths: Vec<f32>,
-}
-
-thread_local! {
-    static FLOW: std::cell::RefCell<Flow> = std::cell::RefCell::new(Flow { to: usize::MAX, ..Default::default() });
-}
-
-thread_local! {
-    /// Gruppen, deren Inhalt in den Gruppennamen darunter ragt (für Tests).
-    static TOO_TALL: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
-}
-
-/// Namen der Gruppen, die seit dem letzten Aufruf zu hoch gezeichnet wurden.
-#[cfg(test)]
-pub fn take_too_tall() -> Vec<String> {
-    TOO_TALL.with(|t| std::mem::take(&mut *t.borrow_mut()))
-}
-
-/// Gruppen `from..to` des Registers zeichnen, Breiten aller gezeichneten Gruppen merken.
-fn with_flow<R>(widths: &[f32], from: usize, to: usize, f: impl FnOnce() -> R) -> (R, Vec<f32>) {
-    FLOW.with(|fl| {
-        let mut fl = fl.borrow_mut();
-        *fl = Flow { n: 0, from, to, widths: widths.to_vec() };
-    });
-    let r = f();
-    let w = FLOW.with(|fl| {
-        let mut fl = fl.borrow_mut();
-        let n = fl.n;
-        fl.widths.resize(n, 0.0);
-        std::mem::take(&mut fl.widths)
-    });
-    (r, w)
-}
-
-/// Eine Gruppe mit Namen am unteren Rand und Trennlinie rechts.
-pub(super) fn group(ui: &mut Ui, k: &Tok, name: &str, add: impl FnOnce(&mut Ui)) {
-    group_with(ui, k, name, None, add);
-}
-
-/// Wie `group`, mit dem kleinen Pfeil rechts unten (Startprogramm für das Dialogfeld in Office).
-/// `tip` sagt, welches Fenster er öffnet; gibt `true` zurück, wenn er geklickt wurde.
-pub(super) fn group_launch(ui: &mut Ui, k: &Tok, name: &str, tip: &str, add: impl FnOnce(&mut Ui)) -> bool {
-    group_with(ui, k, name, Some(tip), add)
-}
-
-/// Seitenlänge der Klickfläche des kleinen Pfeils
-const LAUNCH: f32 = 16.0;
-
-fn group_with(ui: &mut Ui, k: &Tok, name: &str, launch: Option<&str>, add: impl FnOnce(&mut Ui)) -> bool {
-    let idx = FLOW.with(|fl| {
-        let mut fl = fl.borrow_mut();
-        fl.n += 1;
-        fl.n - 1
-    });
-    let (from, to) = FLOW.with(|fl| (fl.borrow().from, fl.borrow().to));
-    if idx < from || idx >= to {
-        return false;
-    }
-    let x0 = ui.cursor().min.x;
-    let (key, name) = (name, crate::i18n::tr(name));
-    let top = ui.cursor().min.y;
-    let inner = ui.allocate_ui_with_layout(vec2(0.0, BIG_H + 2.0), Layout::left_to_right(Align::Min), |ui| {
-        ui.set_min_height(BIG_H + 2.0);
-        ui.spacing_mut().item_spacing = vec2(2.0, 1.0);
-        add(ui);
-    });
-    let font = FontId::proportional(11.5);
-    let lw = ui.painter().layout_no_wrap(name.to_string(), font.clone(), k.dim).size().x;
-    let mut r = inner.response.rect;
-    let label_y = top + BIG_H + 13.0;
-    let galley = ui.painter().layout_no_wrap(name.to_string(), font.clone(), k.dim);
-    // der Inhalt muss über dem Gruppennamen enden
-    if r.bottom() > label_y - galley.size().y / 2.0 - 1.0 {
-        TOO_TALL.with(|t| t.borrow_mut().push(name.to_string()));
-    }
-    // der Name bleibt mittig, der Pfeil braucht rechts (und links gleich viel) Platz
-    let need = lw + 8.0 + if launch.is_some() { 2.0 * LAUNCH } else { 0.0 };
-    if r.width() < need {
-        ui.add_space(need - r.width());
-        r.max.x = r.min.x + need;
-    }
-    ui.painter().text(pos2(r.center().x, label_y), Align2::CENTER_CENTER, name, font, k.dim);
-    let arrow = Rect::from_center_size(pos2(r.right() - LAUNCH / 2.0 + 3.0, label_y), vec2(LAUNCH, LAUNCH));
-    if let Some(id) = launch.and_then(|_| quick::launched(key)) {
-        quick::named(ui, id, arrow);
-        if let Some(label) = crate::app::chrome::label_of(id) {
-            keytips::register(ui.ctx(), crate::i18n::tr(label), arrow);
-        }
-    }
-    let clicked = launch.is_some_and(|tip| launcher(ui, k, arrow, name, tip));
-    ui.add_space(6.0);
-    let x = ui.cursor().min.x;
-    ui.painter().line_segment([pos2(x, top + 4.0), pos2(x, label_y + 6.0)], Stroke::new(1.0, k.border));
-    ui.add_space(7.0);
-    let w = ui.cursor().min.x - x0;
-    FLOW.with(|fl| {
-        let mut fl = fl.borrow_mut();
-        if fl.widths.len() <= idx {
-            fl.widths.resize(idx + 1, 0.0);
-        }
-        fl.widths[idx] = w;
-    });
-    clicked
-}
-
-/// Der kleine Pfeil: Winkel links oben, Pfeil nach rechts unten – wie in Word.
-fn launcher(ui: &Ui, k: &Tok, r: Rect, group: &str, tip: &str) -> bool {
-    let resp = ui.interact(r, ui.scope_id().with(("launcher", group)), Sense::click());
-    paint_fill(ui, r, 3.0, &resp, k, false, true);
-    let c = if resp.hovered() { k.text } else { k.dim };
-    let s = Stroke::new(1.0, c);
-    let p = ui.painter();
-    let o = r.center() - vec2(4.0, 4.0);
-    p.line_segment([o, o + vec2(5.0, 0.0)], s);
-    p.line_segment([o, o + vec2(0.0, 5.0)], s);
-    p.line_segment([o + vec2(3.0, 3.0), o + vec2(8.0, 8.0)], s);
-    p.line_segment([o + vec2(8.0, 4.0), o + vec2(8.0, 8.0)], s);
-    p.line_segment([o + vec2(4.0, 8.0), o + vec2(8.0, 8.0)], s);
-    resp.on_hover_text(crate::i18n::tr(tip)).clicked()
 }
 
 /// Spalte aus bis zu drei kleinen Schaltflächen.
