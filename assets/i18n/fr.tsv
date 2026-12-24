@@ -2124,7 +2124,6 @@ Folienleiste schließen	Fermer le volet des diapositives
 Automatische Folge: Übersicht, dann je Hauptast eine Folie. Jede Änderung legt eigene Folien an.	Suite automatique : vue d'ensemble, puis une diapositive par branche principale. Toute modification crée vos propres diapositives.
 Folie mit dem ausgewählten Thema und seinen Unterpunkten	Diapositive avec le sujet sélectionné et ses sous-sujets
 Folien neu erstellen: Übersicht, dann je Hauptast eine Folie	Recréer les diapositives : vue d'ensemble, puis une par branche principale
-Klick zeigt das Thema, Doppelklick benennt um	Clic : afficher le sujet, double-clic : renommer
 Alle Ebenen	Tous les niveaux
 Nur das Thema	Sujet seul
 1 Ebene	1 niveau
@@ -4505,3 +4504,12 @@ der Kommentar lautet schon so	le commentaire est déjà ainsi
 {} Punkte frei verschoben – „Lage zurücksetzen“ holt sie zurück	{} sujets déplacés librement – « Réinitialiser la position » les remet en place
 {} Punkte umgehängt	{} sujets rattachés ailleurs
 Freie Lage ist aus: Umschalt + Ziehen verschiebt die Auswahl	Position libre désactivée : Maj + glisser déplace la sélection
+Dauer	Durée
+Aufgabe danach einfügen	Insérer une tâche après
+Aufgabe darunter einfügen	Insérer une sous-tâche
+Termine und Fortschritt …	Dates et avancement …
+Neue Aufgabe nach der ausgewählten anlegen (Enter)	Créer une tâche après la tâche sélectionnée (Entrée)
+Die Spalte steht schon ganz links	La colonne est déjà tout à gauche
+Die Spalte steht schon ganz rechts	La colonne est déjà tout à droite
+Klick zeigt das Thema, Doppelklick benennt um, Ziehen ordnet die Folien	Un clic affiche le sujet, un double-clic renomme, glisser réorganise les diapositives
+Ende der Präsentation. Zum Beenden klicken.	Fin de la présentation. Cliquez pour quitter.

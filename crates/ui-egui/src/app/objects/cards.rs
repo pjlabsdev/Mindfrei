@@ -38,7 +38,7 @@ impl Mindfrei {
         let home = r;
         let mut painter = ui.painter().clone();
         let p = &mut painter;
-        let sel = self.s.sel == id && self.paper.is_none();
+        let sel = (self.s.sel == id || self.multi.contains(&id)) && self.paper.is_none();
         let dragging = self.board.drag.is_some_and(|d| d.id == id);
         // abgelegt, sortiert, nachgerückt: die Karte gleitet an ihren Platz
         let at = (r.min - self.board.origin).to_pos2();
@@ -126,7 +126,7 @@ impl Mindfrei {
             if n.image.is_some() {
                 parts.push(crate::i18n::tr("Bild").to_string());
             }
-            p.text(pos2(r.left() + 10.0, y + 7.0), Align2::LEFT_CENTER, parts.join(" · "), FontId::proportional(11.5), k.dim);
+            one_line(p, parts.join(" · "), FontId::proportional(11.5), k.dim, pos2(r.left() + 10.0, y + 7.0), inner);
             y += 18.0;
         }
         if let (Some(pr), false) = (progress, sticky) {
@@ -135,6 +135,10 @@ impl Mindfrei {
             p.rect_filled(Rect::from_min_size(bar.min, vec2(inner * (pr / 100.0).clamp(0.0, 1.0), 4.0)), 2.0, if pr >= 100.0 { Color32::from_rgb(60, 170, 90) } else { k.accent });
         }
         let _ = t;
+        if self.center_on == Some(id) && self.paper.is_none() {
+            ui.scroll_to_rect(home.expand(12.0), None);
+            self.center_on = None;
+        }
         if editing {
             self.card_editor(ui, Rect::from_min_size(pos2(r.left() + 6.0, r.top() + 6.0), vec2(w - 12.0, r.height() - 12.0)), act);
         } else {
@@ -149,6 +153,9 @@ impl Mindfrei {
             } else if resp.clicked() {
                 *select = Some(id);
             }
+            if resp.secondary_clicked() {
+                self.select_for_menu(id);
+            }
             resp.context_menu(|ui| {
                 use crate::app::syslook::icon_item;
                 crate::app::syslook::menu_style(ui);
@@ -157,9 +164,7 @@ impl Mindfrei {
                     ui.close();
                 }
                 if icon_item(ui, icons::Icon::LayoutMind, "Auf der Map zeigen", true).clicked() {
-                    *select = Some(id);
-                    self.view = View::Map;
-                    self.center_on = Some(id);
+                    self.show_on_map(id);
                     ui.close();
                 }
                 ui.separator();
@@ -228,27 +233,61 @@ impl Mindfrei {
         Some(("kanban.move", json!({"id": drag.id, "column": col, "index": index})))
     }
 
+    /// Rechtsklick auf den Kopf einer Spalte.
+    pub(super) fn column_menu(&mut self, ui: &mut Ui, col: NodeId, brainstorm: bool, act: &mut Vec<(&'static str, serde_json::Value)>) {
+        use crate::app::{icons::Icon, syslook::icon_item};
+        if icon_item(ui, Icon::Edit, "Umbenennen", true).clicked() {
+            self.board.edit = Some((col, self.s.map.nodes[col].text.clone(), true));
+            ui.close();
+        }
+        if icon_item(ui, Icon::Plus, if brainstorm { "Neue Idee" } else { "Neue Karte" }, true).clicked() {
+            act.push(("@new-card", json!({"id": col})));
+            ui.close();
+        }
+        for (icon, label, id) in [(Icon::Outdent, "Nach links", "node.up"), (Icon::Indent, "Nach rechts", "node.down")] {
+            let at = self.s.map.nodes[self.s.map.root].children.iter().position(|&c| c == col).unwrap_or(0);
+            let last = self.s.map.nodes[self.s.map.root].children.len().saturating_sub(1);
+            let open = if id == "node.up" { gate(at > 0, "Die Spalte steht schon ganz links") } else { gate(at < last, "Die Spalte steht schon ganz rechts") };
+            if icon_item(ui, icon, label, open).clicked() {
+                act.push((id, json!({"id": col})));
+                ui.close();
+            }
+        }
+        if icon_item(ui, Icon::LayoutMind, "Auf der Map zeigen", true).clicked() {
+            self.show_on_map(col);
+            ui.close();
+        }
+        ui.separator();
+        if icon_item(ui, Icon::Delete, "Löschen", true).clicked() {
+            act.push(("node.delete", json!({"id": col})));
+            ui.close();
+        }
+    }
+
     /// Textfeld über einer Karte oder einem Spaltenkopf.
     pub(super) fn card_editor(&mut self, ui: &mut Ui, r: Rect, act: &mut Vec<(&'static str, serde_json::Value)>) {
         let Some((id, text, focus)) = &mut self.board.edit else { return };
         let enter = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Enter));
         let esc = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape));
-        let out = ui.put(r, egui::TextEdit::multiline(text).desired_width(r.width()).font(FontId::proportional(14.0)));
-        if *focus {
+        let out = ui.put(r, egui::TextEdit::multiline(text).desired_rows(1).min_size(r.size()).desired_width(r.width()).font(FontId::proportional(14.0)));
+        if std::mem::take(focus) {
             out.request_focus();
-            *focus = false;
+            // die Karte ist jetzt so hoch wie das Feld: noch einmal ganz ins Bild rollen
+            self.center_on = Some(*id);
         }
-        if esc {
-            self.board.edit = None;
-        } else if enter || out.lost_focus() {
-            let t = text.trim().to_string();
-            let id = *id;
-            if !t.is_empty() && t != self.s.map.nodes[id].text {
-                act.push(("node.edit", json!({"id": id, "newText": t})));
-            }
-            self.board.edit = None;
+        if esc || enter || out.lost_focus() {
+            // erst nach dem Zeichnen: die Tafel zählt in diesem Bild noch die Karten von vorher
+            act.push((if esc { "@cancel" } else { "@keep" }, Json::Null));
         }
     }
+}
+
+/// Einzeiliger Text ab `at` (linke Mitte), bei wenig Platz mit … gekürzt.
+pub(super) fn one_line(p: &egui::Painter, text: String, font: FontId, color: Color32, at: Pos2, width: f32) {
+    let mut job = egui::text::LayoutJob::simple_singleline(text, font, color);
+    job.wrap = egui::text::TextWrapping::truncate_at_width(width);
+    let g = p.layout_job(job);
+    p.galley(at - vec2(0.0, g.size().y / 2.0), g, color);
 }
 
 /// Zeiger nahe am Rand der Tafel: beim Ziehen langsam mitrollen.
@@ -267,7 +306,7 @@ pub(super) fn lerp_color(a: Color32, b: Color32, t: f32) -> Color32 {
 }
 
 /// Karte passt zum Filter: Text, Notiz, Tags oder Attribute enthalten den Suchtext (klein geschrieben).
-pub(super) fn card_matches(n: &crate::model::Node, filter: &str) -> bool {
+pub(in crate::app) fn card_matches(n: &crate::model::Node, filter: &str) -> bool {
     n.text.to_lowercase().contains(filter)
         || n.note.to_lowercase().contains(filter)
         || n.attributes.iter().any(|(k, v)| k.to_lowercase().contains(filter) || v.to_lowercase().contains(filter))

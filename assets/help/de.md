@@ -418,7 +418,7 @@ Die Map als eingerückte Liste, wie in einem Textprogramm. `Tab` und `Umschalt+T
 
 Alle Punkte mit Start und Ende als Balken auf einer Zeitleiste, mit Verantwortlichem und Fortschritt.
 
-- Aufgaben legen Sie mit **Einfügen › Aufgabe** an.
+- Aufgaben legen Sie mit **Einfügen › Aufgabe** an. Oder direkt hier: **+ Aufgabe** über dem Diagramm oder `Enter` legt eine Aufgabe nach der ausgewählten an, `F2` ändert ihren Namen, `Entf` löscht sie. Pfeiltasten gehen von Zeile zu Zeile und klappen auf und zu; ein Rechtsklick zeigt das Menü der Aufgabe. Mit gedrückter `⌘`- oder `Umschalt`-Taste wählen Sie mehrere aus.
 - **Meilenstein:** Wählen Sie in der Seitenleiste **Eigenschaften** im Abschnitt **Aufgabe** bei **Art** den Eintrag **Meilenstein** und tragen Sie sein Datum ein. Er steht als Raute im Zeitplan. Eine Aufgabe, die am selben Tag beginnt und endet, wird von selbst zum Meilenstein; mit **Aufgabe** bleibt sie ein Balken. Der Knopf **Meilenstein** über dem Diagramm schaltet ebenfalls um.
 - Ziehen Sie einen Balken mit der Maus, um die Aufgabe zu verschieben; ziehen Sie am linken oder rechten Ende, um nur **Start** oder **Ende** zu ändern. Beim Ziehen sehen Sie das neue Datum, `Esc` bricht ab.
 - **Aufgaben verknüpfen:** Fahren Sie über eine Zeile und ziehen Sie den kleinen Kreis rechts neben dem Balken auf eine andere Aufgabe. Diese beginnt dann erst nach der ersten. Ohne Ziehen geht es mit **Verknüpfen**: Aufgabe auswählen, Knopf drücken, zweite Aufgabe anklicken.
@@ -442,7 +442,7 @@ Ideen schnell sammeln: Tippen Sie eine Idee in das Feld **Neue Idee** und drück
 
 ## Kanban
 
-Hauptäste werden Spalten, ihre Unterpunkte Karten. Ziehen Sie Karten zwischen den Spalten, um den Stand zu ändern. Die Lücke zeigt, wo die Karte landet; Esc bricht ab. **Karten filtern** zeigt nur passende Karten, **Sortieren** ordnet sie.
+Hauptäste werden Spalten, ihre Unterpunkte Karten. Ziehen Sie Karten zwischen den Spalten, um den Stand zu ändern. Die Lücke zeigt, wo die Karte landet; Esc bricht ab. **Karten filtern** zeigt nur passende Karten, **Sortieren** ordnet sie. Pfeiltasten gehen von Karte zu Karte, `Enter` legt eine neue darunter an, `F2` ändert den Text, `Entf` löscht. Ein Rechtsklick auf den Kopf einer Spalte benennt sie um oder verschiebt sie.
 
 # Folien und Präsentation {#folien}
 
@@ -457,12 +457,12 @@ Mit dem Register **Folien** wird die Map zur Präsentation.
 
 ## Folienübersicht
 
-**Folienübersicht** öffnet links die Folienleiste. Ein Klick zeigt das Thema der Folie, ein Doppelklick benennt sie um. Folien ordnen Sie mit „Folie nach vorn“ und „Folie nach hinten“; außerdem lässt sich die Tiefe jeder Folie wählen und eine Präsentation ab dieser Folie starten.
+**Folienübersicht** öffnet links die Folienleiste mit einem Vorschaubild jeder Folie. Ein Klick zeigt das Thema der Folie, ein Doppelklick benennt sie um, Ziehen ordnet die Folien. Unter der ausgewählten Folie wählen Sie die Tiefe, schieben sie nach vorn oder hinten, starten die Präsentation ab hier oder löschen sie.
 
 ## Präsentieren
 
 - **Von Beginn an** (`F5`) oder **Ab aktueller Folie** (`Umschalt+F5`).
-- Weiter mit `→`, `Leertaste`, `Enter` oder Bild-ab, zurück mit `←` oder Bild-auf. `Esc` beendet.
+- Weiter mit `→`, `Leertaste`, `Enter` oder Bild-ab, zurück mit `←` oder Bild-auf. `Esc` beendet. `Pos1` und `Ende` springen zur ersten und letzten Folie. `B` macht den Bildschirm schwarz, `W` weiß; die nächste Taste holt die Folie zurück. Nach der letzten Folie kommt eine schwarze Schlussfolie.
 - Werkzeuge während der Präsentation: `L` Laserpointer, `P` Stift, `M` Marker, `R` Radierer, `0` ohne Werkzeug, `C` leert die Zeichnungen der Folie. Die Werkzeugleiste erscheint oben, wenn die Maus dorthin fährt.
 - **Ast für Ast:** Die Map wächst Punkt für Punkt in Leserichtung, mit Zeitnehmer.
 

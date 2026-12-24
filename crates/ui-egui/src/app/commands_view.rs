@@ -185,12 +185,7 @@ impl Mindfrei {
                 self.manual.show(Some(at));
             }
             "node.before" | "node.parent" => {
-                self.commit_edit();
-                let cmd = if id == "node.before" { "node.addBefore" } else { "node.addParent" };
-                if let Some(v) = self.exec(cmd, json!({})) {
-                    let nid = v["id"].as_u64().unwrap_or(0) as usize;
-                    self.start_edit(nid, true, None);
-                }
+                self.add_and_edit(if id == "node.before" { "node.addBefore" } else { "node.addParent" }, json!({}));
             }
             "edit.selectAll" => {
                 // alle sichtbaren Punkte (im Fokus nur den Teilbaum)

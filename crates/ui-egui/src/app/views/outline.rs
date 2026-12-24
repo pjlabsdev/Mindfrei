@@ -42,14 +42,14 @@ impl Mindfrei {
                 ui.add_space((avail - w) / 2.0);
                 ui.vertical(|ui| {
                 ui.set_width(w);
-                ui.add_space(if narrow { 40.0 } else { 18.0 });
+                ui.add_space(if narrow || self.paper.is_none() { 40.0 } else { 18.0 });
                 let origin = ui.cursor().min;
                 self.outline_slots.begin(ui.ctx(), (narrow, w as i32, self.document), if self.paper.is_some() { usize::MAX } else { rows.len() }, false);
-                for id in rows {
+                for &id in &rows {
                     let d = self.depth_rel(id);
                     let n = &self.s.map.nodes[id];
                     let detail = n.has_task() || !n.tags().is_empty();
-                    let selected = self.s.sel == id;
+                    let selected = self.s.sel == id || self.multi.contains(&id);
                     let fs = match d {
                         0 => 20.0,
                         1 => 16.0,
@@ -179,6 +179,14 @@ impl Mindfrei {
                         let r = Rect::from_min_max(pos2(row.left() + 14.0, row.top()), pos2(end + 6.0, row.bottom()));
                         pv.area = Some(pv.area.map_or(r, |a| a.union(r)));
                     }
+                    if resp.secondary_clicked() && !editing {
+                        self.commit_edit();
+                        self.select_for_menu(id);
+                    }
+                    resp.context_menu(|ui| {
+                        crate::app::syslook::menu_style(ui);
+                        self.context_menu_node(ui);
+                    });
                     if resp.clicked() {
                         if on_tri {
                             self.toggle_fold(id);
@@ -186,8 +194,8 @@ impl Mindfrei {
                         }
                         if !editing {
                             self.commit_edit();
+                            self.select_row(id, &rows, ui.input(|i| i.modifiers));
                         }
-                        self.pick_topic(id);
                     }
                     if resp.double_clicked() {
                         self.start_edit(id, false, None);

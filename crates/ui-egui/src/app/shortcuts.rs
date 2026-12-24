@@ -323,7 +323,7 @@ impl Mindfrei {
             }
         }
         if !can_edit {
-            // Gantt/Präsentation: keine Bearbeitung per Tastatur
+            self.view_keys(ctx);
         } else if self.no_topic() && !ctx.input(|i| i.key_pressed(Key::Escape)) {
             self.keys_without_topic(ctx);
         } else if plain(Key::Tab) || plain(Key::Insert) {

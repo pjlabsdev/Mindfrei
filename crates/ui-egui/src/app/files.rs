@@ -244,12 +244,7 @@ impl Mindfrei {
         self.flush_date();
         self.commit_tb_edit();
         self.commit_band();
-        if let Some((id, text, _)) = self.board.edit.take() {
-            let text = text.trim();
-            if self.s.map.nodes.get(id).is_some_and(|n| n.alive) && !text.is_empty() && self.s.map.nodes[id].text != text {
-                self.exec("node.edit", json!({"id": id, "newText": text}));
-            }
-        }
+        self.finish_card(true);
         if let Some(name) = self.board.new_col.take() {
             if !name.trim().is_empty() {
                 self.exec("node.addMain", json!({"text": name.trim()}));

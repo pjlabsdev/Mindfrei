@@ -1,0 +1,214 @@
+//! Tasten und Eingabe an Ort und Stelle in Gantt, Kanban und Gliederung, wie mit der Tastatur.
+
+use super::*;
+use crate::app::headless::app;
+
+struct Rig {
+    a: Mindfrei,
+    t: f64,
+    ids: Vec<NodeId>,
+}
+
+fn key(key: Key, modifiers: Modifiers) -> egui::Event {
+    egui::Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers }
+}
+
+impl Rig {
+    /// Offen (A, B mit Unterpunkt B1) und Fertig (C); A und C haben Termine.
+    fn new(view: View) -> Rig {
+        let mut m = Map::new("Mitte");
+        let open = m.add_child(m.root, "Offen");
+        let done = m.add_child(m.root, "Fertig");
+        let (a, b, c) = (m.add_child(open, "A"), m.add_child(open, "B"), m.add_child(done, "C"));
+        let b1 = m.add_child(b, "B1");
+        for (id, s, e) in [(a, "2026-01-05", "2026-01-09"), (c, "2026-01-12", "2026-01-16")] {
+            m.nodes[id].set_attr(TASK_START, Some(s));
+            m.nodes[id].set_attr(TASK_END, Some(e));
+        }
+        let mut a_ = app(m);
+        a_.mini_toolbar = false;
+        a_.show_panel = false;
+        a_.view = view;
+        let mut r = Rig { a: a_, t: 0.0, ids: vec![open, done, a, b, c, b1] };
+        r.frame(vec![]);
+        r.frame(vec![]);
+        r
+    }
+
+    fn frame(&mut self, events: Vec<egui::Event>) {
+        self.t += 0.1;
+        let ctx = self.a.ctx.clone().unwrap();
+        let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1500.0, 900.0))), time: Some(self.t), events, ..Default::default() };
+        let a = &mut self.a;
+        let mut out = ctx.run_ui(input, |ui| a.frame_ui(ui));
+        out.textures_delta.clear();
+    }
+
+    fn press(&mut self, k: Key) {
+        self.frame(vec![key(k, Modifiers::NONE)]);
+        self.frame(vec![]);
+    }
+
+    fn write(&mut self, t: &str) {
+        self.frame(vec![egui::Event::Text(t.into())]);
+    }
+
+    fn find(&self, t: &str) -> Option<NodeId> {
+        self.a.s.map.nodes.iter().position(|n| n.alive && n.text == t)
+    }
+}
+
+#[test]
+fn arrows_on_the_board_stay_on_visible_cards() {
+    let mut r = Rig::new(View::Kanban);
+    let (open, done, a, b, c, b1) = (r.ids[0], r.ids[1], r.ids[2], r.ids[3], r.ids[4], r.ids[5]);
+    r.a.s.sel = r.a.s.map.root;
+    let mut seen = Vec::new();
+    for k in [Key::ArrowDown, Key::ArrowDown, Key::ArrowDown, Key::ArrowDown, Key::ArrowRight, Key::ArrowUp, Key::ArrowLeft] {
+        r.press(k);
+        seen.push(r.a.s.sel);
+    }
+    assert_eq!(seen, [open, a, b, b, c, done, open]);
+    // ein Unterpunkt steht nicht auf der Tafel: Entf rührt ihn nicht an
+    r.a.s.sel = b1;
+    r.press(Key::Delete);
+    assert!(r.a.s.map.nodes[b1].alive);
+}
+
+#[test]
+fn enter_writes_a_new_card_in_place_as_one_step() {
+    let mut r = Rig::new(View::Kanban);
+    r.a.s.sel = r.ids[2];
+    let steps = r.a.s.undo.len();
+    r.press(Key::Enter);
+    assert!(r.a.board.edit.is_some() && r.a.edit.is_none(), "das Feld steht auf der Karte");
+    r.write("Neu");
+    r.press(Key::Enter);
+    let id = r.find("Neu").unwrap();
+    assert_eq!(r.a.s.map.nodes[r.ids[0]].children, [r.ids[2], id, r.ids[3]]);
+    assert_eq!(r.a.s.undo.len(), steps + 1);
+    assert!(r.a.view == View::Kanban);
+    // Esc lässt keine leere Karte zurück
+    let count = r.a.s.map.count();
+    r.press(Key::Enter);
+    r.press(Key::Escape);
+    assert_eq!(r.a.s.map.count(), count);
+    // F2 ändert den Text, Entf löscht die Karte
+    r.a.s.sel = id;
+    r.press(Key::F2);
+    r.write("er");
+    r.press(Key::Enter);
+    assert!(r.a.s.map.nodes[id].text.contains("er"));
+    r.press(Key::Delete);
+    assert!(!r.a.s.map.nodes[id].alive);
+}
+
+#[test]
+fn an_unfinished_card_survives_changing_the_view() {
+    let mut r = Rig::new(View::Kanban);
+    r.a.s.sel = r.ids[2];
+    r.press(Key::Enter);
+    r.write("Halb");
+    r.a.view = View::Outline;
+    r.frame(vec![]);
+    assert!(r.find("Halb").is_some() && r.a.board.edit.is_none());
+}
+
+#[test]
+fn gantt_keys_add_name_and_fold_tasks() {
+    let mut r = Rig::new(View::Gantt);
+    let (open, a) = (r.ids[0], r.ids[2]);
+    r.a.s.sel = a;
+    r.press(Key::Enter);
+    assert!(r.a.edit.is_some(), "der Name wird in der Zeile geschrieben");
+    r.write("Danach");
+    r.press(Key::Enter);
+    let id = r.find("Danach").unwrap();
+    assert!(r.a.edit.is_none());
+    // eine Arbeitswoche ab dem nächsten Arbeitstag nach A
+    let n = &r.a.s.map.nodes[id];
+    assert_eq!((n.attr(TASK_START), n.attr(TASK_END)), (Some("2026-01-12"), Some("2026-01-16")));
+    r.a.undo();
+    assert!(r.find("Danach").is_none(), "Anlegen, Termin und Name sind ein Schritt");
+    // Pfeile: nur Zeilen des Diagramms, links klappt zu
+    r.a.s.sel = a;
+    r.press(Key::ArrowUp);
+    assert_eq!(r.a.s.sel, open);
+    r.press(Key::ArrowLeft);
+    assert!(r.a.gantt_view.closed.contains(&open));
+    r.press(Key::ArrowDown);
+    assert_eq!(r.a.s.sel, r.ids[1]);
+    // Einfügen unter dem zugeklappten Balken klappt ihn auf, Esc nimmt alles zurück
+    r.a.s.sel = open;
+    let count = r.a.s.map.count();
+    r.a.run("node.child");
+    r.frame(vec![]);
+    assert!(!r.a.gantt_view.closed.contains(&open) && r.a.edit.is_some());
+    r.press(Key::Escape);
+    assert_eq!(r.a.s.map.count(), count);
+}
+
+#[test]
+fn a_click_in_the_outline_drops_an_old_selection() {
+    let mut r = Rig::new(View::Outline);
+    let rows = r.a.visible_order();
+    // in der Map war alles markiert
+    r.a.s.sel = r.ids[2];
+    r.a.run("edit.selectAll");
+    r.a.select_row(r.ids[4], &rows, Modifiers::NONE);
+    assert!(r.a.multi.is_empty());
+    assert_eq!(r.a.targets(), [r.ids[4]]);
+    // Umschalt: alles dazwischen, Strg: einzeln dazu
+    r.a.select_row(r.ids[2], &rows, Modifiers::NONE);
+    r.a.select_row(r.ids[5], &rows, Modifiers::SHIFT);
+    assert_eq!(r.a.targets().len(), 3);
+    r.a.select_row(r.ids[4], &rows, Modifiers::COMMAND);
+    assert_eq!(r.a.targets().len(), 4);
+}
+
+#[test]
+fn five_workdays_skip_the_weekend() {
+    let day = |d| crate::app::draw::day_number(2026, 1, d);
+    assert_eq!(workday(day(5), 5), day(9));
+    assert_eq!(workday(day(10), 1), day(12), "Samstag");
+    assert_eq!(workday(day(7), 5), day(13));
+}
+
+#[test]
+fn presentation_ends_on_a_closing_slide() {
+    let mut r = Rig::new(View::Map);
+    r.a.run("view.present");
+    r.press(Key::B);
+    assert_eq!(r.a.ink.cover, views::Cover::Black);
+    r.press(Key::ArrowRight);
+    assert_eq!((r.a.ink.cover, r.a.present), (views::Cover::None, Some(0)));
+    r.press(Key::End);
+    assert_eq!(r.a.present, Some(2));
+    r.press(Key::ArrowRight);
+    assert_eq!((r.a.ink.cover, r.a.present), (views::Cover::End, Some(2)));
+    r.press(Key::ArrowLeft);
+    assert_eq!((r.a.ink.cover, r.a.present), (views::Cover::None, Some(2)));
+    r.press(Key::Home);
+    assert_eq!(r.a.present, Some(0));
+    r.press(Key::End);
+    r.press(Key::Space);
+    r.press(Key::Space);
+    assert_eq!(r.a.present, None);
+}
+
+#[test]
+fn a_cancelled_topic_leaves_the_slide_pictures_intact() {
+    let mut r = Rig::new(View::Map);
+    r.a.run("view.slides");
+    r.a.s.sel = r.ids[0];
+    for _ in 0..4 {
+        r.frame(vec![]);
+    }
+    r.a.run("node.child");
+    r.frame(vec![]);
+    r.frame(vec![]);
+    let count = r.a.s.map.nodes.len();
+    r.press(Key::Escape);
+    r.frame(vec![]);
+    assert_eq!(r.a.s.map.nodes.len(), count - 1);
+}

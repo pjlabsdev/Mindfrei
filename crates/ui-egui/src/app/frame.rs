@@ -172,6 +172,7 @@ impl Mindfrei {
             self.run("help.manual");
         }
 
+        self.settle_view();
         let k = ribbon::Tok::of(self.theme());
         let bg = self.view_theme().background;
         if self.present.is_some() {

@@ -418,7 +418,7 @@ El mapa como lista con sangrías, como en un procesador de textos. `Tab` y `May�
 
 Todos los temas con inicio y fin como barras en una línea de tiempo, con responsable y progreso.
 
-- Las tareas se crean con **Insertar › Tarea**.
+- Las tareas se crean con **Insertar › Tarea**. O aquí mismo: **+ Tarea** encima del diagrama o `Enter` crea una tarea después de la seleccionada, `F2` cambia su nombre y `Supr` la elimina. Las flechas van de fila en fila y contraen o expanden; un clic derecho muestra el menú de la tarea. Con `⌘` o `Mayús` pulsada se seleccionan varias.
 - **Hito:** En el panel **Propiedades**, sección **Tarea**, elija **Hito** en **Tipo** e introduzca su fecha. Aparece como un rombo en el calendario. Una tarea que empieza y termina el mismo día se convierte sola en hito; con **Tarea** sigue siendo una barra. El botón **Hito** sobre el diagrama también lo cambia.
 - Arrastre una barra con el ratón para mover la tarea; arrastre el extremo izquierdo o derecho para cambiar solo **Inicio** o **Fin**. Al arrastrar se ve la nueva fecha; `Esc` cancela.
 - **Vincular tareas:** pase por una fila y arrastre el pequeño círculo a la derecha de la barra hasta otra tarea. Esa tarea empieza entonces solo después de la primera. Sin arrastrar, use **Vincular**: seleccione una tarea, pulse el botón y haga clic en la segunda.
@@ -442,7 +442,7 @@ Recoja ideas rápidamente: escriba una idea en el cuadro **Nueva idea** y pulse 
 
 ## Kanban
 
-Los temas principales se convierten en columnas y sus subtemas en tarjetas. Arrastre tarjetas entre columnas para cambiar su estado. El hueco muestra dónde quedará la tarjeta; Esc cancela. **Filtrar tarjetas** muestra solo las tarjetas que coinciden, **Ordenar** las ordena.
+Los temas principales se convierten en columnas y sus subtemas en tarjetas. Arrastre tarjetas entre columnas para cambiar su estado. El hueco muestra dónde quedará la tarjeta; Esc cancela. **Filtrar tarjetas** muestra solo las tarjetas que coinciden, **Ordenar** las ordena. Las flechas van de tarjeta en tarjeta, `Enter` crea una nueva debajo, `F2` cambia el texto y `Supr` elimina. Un clic derecho en el encabezado de una columna permite cambiarle el nombre o moverla.
 
 # Diapositivas y presentación {#folien}
 
@@ -457,12 +457,12 @@ La pestaña **Diapositivas** convierte el mapa en una presentación.
 
 ## Vista de diapositivas
 
-**Vista de diapositivas** abre a la izquierda el panel de diapositivas. Un clic muestra el tema de la diapositiva, un doble clic le cambia el nombre. Ordene las diapositivas con «Mover diapositiva adelante» y «Mover diapositiva atrás»; también puede elegir la profundidad de cada diapositiva e iniciar una presentación desde ella.
+**Vista de diapositivas** abre a la izquierda el panel con una vista previa de cada diapositiva. Un clic muestra su tema, un doble clic le cambia el nombre y arrastrar ordena las diapositivas. Debajo de la diapositiva seleccionada puede elegir la profundidad, moverla, iniciar la presentación desde ella o eliminarla.
 
 ## Presentar
 
 - **Desde el principio** (`F5`) o **Desde la diapositiva actual** (`Mayús+F5`).
-- Avance con `→`, `barra espaciadora`, `Enter` o Av Pág; retroceda con `←` o Re Pág. `Esc` termina.
+- Avance con `→`, `barra espaciadora`, `Enter` o Av Pág; retroceda con `←` o Re Pág. `Esc` termina. `Inicio` y `Fin` saltan a la primera y a la última diapositiva. `B` pone la pantalla en negro y `W` en blanco; la siguiente tecla recupera la diapositiva. Tras la última aparece una diapositiva final negra.
 - Herramientas durante la presentación: `L` puntero láser, `P` lápiz, `M` marcador, `R` borrador, `0` sin herramienta, `C` borra los dibujos de la diapositiva. La barra de herramientas aparece arriba cuando el ratón va allí.
 - **Rama por rama:** el mapa crece tema a tema en el orden de lectura, con temporizador.
 

@@ -67,10 +67,7 @@ pub(super) fn dragged(start: Option<i64>, end: Option<i64>, part: Part, delta: i
 
 /// Zeitraum eines Balkens als Text, mit Arbeitstagen.
 fn span_text(s: i64, e: i64) -> String {
-    let t = |day| {
-        let (y, m, d) = civil(day);
-        format!("{d:02}.{m:02}.{y}")
-    };
+    let t = |day| crate::i18n::date(&crate::plan::day_iso(day));
     let days = crate::i18n::trf("{} AT", &[&crate::more::workdays(s, e)]);
     if s == e { format!("{} · {days}", t(s)) } else { format!("{} – {} · {days}", t(s), t(e)) }
 }
@@ -110,7 +107,7 @@ impl Mindfrei {
             };
             let r = r.on_hover_and_drag_cursor(cursor);
             if r.clicked() {
-                self.gantt_pick(id);
+                self.gantt_pick(id, ui.input(|i| i.modifiers));
             }
             if r.double_clicked() {
                 self.pick_topic(id);
@@ -120,6 +117,7 @@ impl Mindfrei {
             if r.drag_started_by(egui::PointerButton::Primary) {
                 if let Some(p) = ui.input(|i| i.pointer.press_origin()) {
                     self.pick_topic(id);
+                    self.multi.clear();
                     self.gantt_links = GanttLinks::default();
                     self.gantt_drag = Some(GanttDrag { id, part, start: s, end: e, grab: day_at(p.x), delta: 0, min: ax.min, max: ax.max, day_w: ax.day_w, ahead: 0.0 });
                 }

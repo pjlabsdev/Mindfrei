@@ -254,13 +254,30 @@ impl Mindfrei {
                             // Spaltenkopf
                             let (hr, hresp) = ui.allocate_exact_size(vec2(col_w, 26.0), Sense::click());
                             let hresp = hresp.means(|| crate::i18n::trf("Spaltenkopf von Punkt {}", &[&c]));
-                            ui.painter().rect_filled(Rect::from_min_size(hr.min, vec2(4.0, hr.height())), 2.0, col);
+                            if self.center_on == Some(c) && !paper {
+                                ui.scroll_to_rect(hr.expand(20.0), None);
+                                self.center_on = None;
+                            }
                             let editing_head = self.board.edit.as_ref().is_some_and(|e| e.0 == c);
                             if !editing_head {
-                                let title = self.s.map.nodes[c].text.clone();
-                                ui.painter().text(pos2(hr.left() + 12.0, hr.center().y), Align2::LEFT_CENTER, &title, FontId::new(15.0, draw::ui_bold()), k.text);
+                                // ausgewählte Spalte getönt, wie eine Zeile der Gliederung
+                                if (self.s.sel == c || self.multi.contains(&c)) && !paper {
+                                    ui.painter().rect_filled(hr, 4.0, k.accent_soft);
+                                } else if hresp.hovered() {
+                                    ui.painter().rect_filled(hr, 4.0, k.hover);
+                                }
+                                ui.painter().rect_filled(Rect::from_min_size(hr.min, vec2(4.0, hr.height())), 2.0, col);
+                                let title = self.s.map.nodes[c].text.replace('\n', " ");
+                                one_line(ui.painter(), title, FontId::new(15.0, draw::ui_bold()), k.text, pos2(hr.left() + 12.0, hr.center().y), col_w - 44.0);
                                 ui.painter().text(pos2(hr.right() - 4.0, hr.center().y), Align2::RIGHT_CENTER, cards.len().to_string(), FontId::proportional(12.5), k.dim);
                             }
+                            if hresp.secondary_clicked() {
+                                self.select_for_menu(c);
+                            }
+                            hresp.context_menu(|ui| {
+                                crate::app::syslook::menu_style(ui);
+                                self.column_menu(ui, c, brainstorm, &mut act);
+                            });
                             if hresp.clicked() {
                                 select = Some(c);
                             }
@@ -292,8 +309,7 @@ impl Mindfrei {
                             // Karte hinzufügen
                             ui.add_space(2.0);
                             if !paper && ui.add(egui::Button::new(RichText::new(crate::i18n::tr(if brainstorm { "+ Idee" } else { "+ Karte" })).color(k.dim)).frame(false)).clicked() {
-                                act.push(("node.addChild", json!({"id": c, "text": crate::i18n::tr(if brainstorm { "Neue Idee" } else { "Neue Karte" })})));
-                                act.push(("@edit-last", Json::Null));
+                                act.push(("@new-card", json!({"id": c})));
                             }
                             slots
                         }).inner);
@@ -351,21 +367,17 @@ impl Mindfrei {
             }
         });
         if let Some(id) = select {
-            self.s.sel = id;
-            self.deselected = None;
-            self.multi.clear();
+            let col = self.board_place(id).map_or(id, |p| p.0);
+            let order = self.cards_shown(col);
+            self.select_row(id, &order, ui.input(|i| i.modifiers));
         }
-        let mut last: Option<NodeId> = None;
         for (cmd, p) in act {
-            if cmd == "@edit-last" {
-                if let Some(id) = last {
-                    self.board.edit = Some((id, String::new(), true));
-                    self.s.sel = id;
+            match cmd {
+                "@keep" | "@cancel" => self.finish_card(cmd == "@keep"),
+                "@new-card" => self.add_and_edit("node.addChild", p),
+                _ => {
+                    self.exec(cmd, p);
                 }
-                continue;
-            }
-            if let Some(v) = self.exec(cmd, p) {
-                last = v.get("id").and_then(Json::as_u64).map(|x| x as usize);
             }
         }
     }

@@ -144,7 +144,7 @@ impl Mindfrei {
     }
 
     /// Klick auf eine Aufgabe: auswählen oder, nach „Verknüpfen“, als Nachfolger nehmen.
-    pub(super) fn gantt_pick(&mut self, id: NodeId) {
+    pub(super) fn gantt_pick(&mut self, id: NodeId, keys: Modifiers) {
         match self.gantt_links.from.filter(|_| self.gantt_links.by_click) {
             Some(from) => {
                 self.gantt_links = GanttLinks::default();
@@ -152,8 +152,13 @@ impl Mindfrei {
                     self.gantt_link(from, id);
                 }
             }
-            None => self.gantt_links.sel = None,
+            None => {
+                self.gantt_links.sel = None;
+                let order: Vec<NodeId> = self.gantt_rows().iter().map(|r| r.id).collect();
+                return self.select_row(id, &order, keys);
+            }
         }
+        self.multi.clear();
         self.pick_topic(id);
     }
 

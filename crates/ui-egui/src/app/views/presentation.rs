@@ -2,6 +2,9 @@
 
 use super::*;
 
+mod steps;
+pub use steps::Cover;
+
 impl Mindfrei {
     // ---------- Präsentation ----------
 
@@ -127,41 +130,18 @@ impl Mindfrei {
 
     /// Präsentation „Ast für Ast“: die ganze Map bleibt an ihrem Platz, jeder Schritt zeigt den nächsten Punkt.
     pub(super) fn presentation_traverse(&mut self, ui: &mut Ui) {
-        let Some(mut step) = self.present else { return };
+        let Some(step) = self.present else { return };
         let ctx = ui.ctx().clone();
         let root = self.view_root.unwrap_or(self.s.map.root);
         let order = mindfrei_core::slides::traverse(&self.s.map, root);
-        let (next, prev, esc, all) = ctx.input_mut(|i| {
-            let n = i.consume_key(Modifiers::NONE, Key::ArrowRight) || i.consume_key(Modifiers::NONE, Key::Space) || i.consume_key(Modifiers::NONE, Key::PageDown) || i.consume_key(Modifiers::NONE, Key::Enter) || i.consume_key(Modifiers::NONE, Key::ArrowDown);
-            let p = i.consume_key(Modifiers::NONE, Key::ArrowLeft) || i.consume_key(Modifiers::NONE, Key::PageUp) || i.consume_key(Modifiers::NONE, Key::ArrowUp) || i.consume_key(Modifiers::NONE, Key::Backspace);
-            let e = i.consume_key(Modifiers::NONE, Key::Escape);
-            let a = i.consume_key(Modifiers::NONE, Key::End);
-            (n, p, e, a)
-        });
         let t = self.view_theme();
         let (resp, painter) = ui.allocate_painter(ui.available_size(), Sense::click());
         let area = resp.rect;
         painter.rect_filled(area, 0.0, t.background);
-        let inking = self.ink.tool != InkTool::None;
-        if next || (resp.clicked() && !inking) {
-            step += 1;
-        }
-        if prev || (resp.secondary_clicked() && !inking) {
-            step = step.saturating_sub(1);
-        }
-        if all {
-            step = order.len().saturating_sub(1);
-        }
-        if esc && inking {
-            self.ink.tool = InkTool::None;
-        } else if esc || step >= order.len() {
-            self.present = None;
-            self.present_traverse = false;
-            self.ink = Ink::default();
-            ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(self.zen));
+        let Some(step) = self.present_step(&ctx, &resp, step, order.len()) else { return };
+        if self.present_cover(&painter, area) {
             return;
         }
-        self.present = Some(step);
         let shown: std::collections::HashSet<NodeId> = order[..=step].iter().copied().collect();
         let cur = order[step];
         let (lines, full) = self.cached_layout(&painter, root);
@@ -235,43 +215,19 @@ impl Mindfrei {
         if self.present_traverse {
             return self.presentation_traverse(ui);
         }
-        let Some(mut slide) = self.present else { return };
+        let Some(slide) = self.present else { return };
         let ctx = ui.ctx().clone();
         let slides = mindfrei_core::slides::shown(&self.s.map);
         let own = !mindfrei_core::slides::slides(&self.s.map).is_empty();
-        let (next, prev, esc) = ctx.input_mut(|i| {
-            let n = i.consume_key(Modifiers::NONE, Key::ArrowRight)
-                || i.consume_key(Modifiers::NONE, Key::Space)
-                || i.consume_key(Modifiers::NONE, Key::PageDown)
-                || i.consume_key(Modifiers::NONE, Key::Enter)
-                || i.consume_key(Modifiers::NONE, Key::ArrowDown);
-            let p = i.consume_key(Modifiers::NONE, Key::ArrowLeft) || i.consume_key(Modifiers::NONE, Key::PageUp) || i.consume_key(Modifiers::NONE, Key::ArrowUp) || i.consume_key(Modifiers::NONE, Key::Backspace);
-            let e = i.consume_key(Modifiers::NONE, Key::Escape);
-            (n, p, e)
-        });
         let t = self.view_theme();
         let (resp, painter) = ui.allocate_painter(ui.available_size(), Sense::click());
         let area = resp.rect;
         painter.rect_filled(area, 0.0, t.background);
-        // Zeichnen erst nach der Folie (darüber); ein Werkzeug verbraucht Klicks
-        let inking = self.ink.tool != InkTool::None;
-        if next || (resp.clicked() && !inking) {
-            slide += 1;
-        }
-        if prev || (resp.secondary_clicked() && !inking) {
-            slide = slide.saturating_sub(1);
-        }
-        if esc && inking {
-            // Esc legt zuerst das Werkzeug weg
-            self.ink.tool = InkTool::None;
-        } else if esc || slide >= slides.len() {
-            self.present = None;
-            self.ink = Ink::default();
-            // aus dem Zen-Modus gestartet: dort bleibt das Vollbild
-            ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(self.zen));
+        let Some(slide) = self.present_step(&ctx, &resp, slide, slides.len()) else { return };
+        if self.present_cover(&painter, area) {
             return;
         }
-        self.present = Some(slide);
+        // Zeichnen erst nach der Folie (darüber); ein Werkzeug verbraucht Klicks
         let root = slides[slide].node;
         let levels = slides[slide].levels;
         // auf der Folie ausgeklappt zeigen (bis zur Tiefe der Folie); die automatische
@@ -362,6 +318,8 @@ pub struct Stroke2 {
 #[derive(Default)]
 pub struct Ink {
     pub(in crate::app) tool: InkTool,
+    /// schwarze, weiße oder letzte Fläche statt der Folie
+    pub(in crate::app) cover: Cover,
     pub(super) strokes: std::collections::HashMap<usize, Vec<Stroke2>>,
     pub(super) current: Vec<Pos2>,
     pub(super) trail: Vec<(Pos2, f64)>,

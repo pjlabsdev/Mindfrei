@@ -2124,7 +2124,6 @@ Folienleiste schließen	Fechar painel de slides
 Automatische Folge: Übersicht, dann je Hauptast eine Folie. Jede Änderung legt eigene Folien an.	Sequência automática: visão geral e um slide por ramo principal. Qualquer alteração cria slides próprios.
 Folie mit dem ausgewählten Thema und seinen Unterpunkten	Slide com o tópico selecionado e seus subtópicos
 Folien neu erstellen: Übersicht, dann je Hauptast eine Folie	Recriar slides: visão geral e um por ramo principal
-Klick zeigt das Thema, Doppelklick benennt um	Clique mostra o tópico, clique duplo renomeia
 Alle Ebenen	Todos os níveis
 Nur das Thema	Só o tópico
 1 Ebene	1 nível
@@ -4505,3 +4504,12 @@ der Kommentar lautet schon so	o comentário já está assim
 {} Punkte frei verschoben – „Lage zurücksetzen“ holt sie zurück	{} tópicos movidos livremente – “Redefinir posição” os traz de volta
 {} Punkte umgehängt	{} tópicos pendurados em outro lugar
 Freie Lage ist aus: Umschalt + Ziehen verschiebt die Auswahl	Posição livre desativada: Shift + arrastar move a seleção
+Dauer	Duração
+Aufgabe danach einfügen	Inserir tarefa depois
+Aufgabe darunter einfügen	Inserir subtarefa
+Termine und Fortschritt …	Datas e progresso …
+Neue Aufgabe nach der ausgewählten anlegen (Enter)	Criar uma nova tarefa depois da selecionada (Enter)
+Die Spalte steht schon ganz links	A coluna já está no extremo esquerdo
+Die Spalte steht schon ganz rechts	A coluna já está no extremo direito
+Klick zeigt das Thema, Doppelklick benennt um, Ziehen ordnet die Folien	Um clique mostra o tópico, duplo clique renomeia, arrastar ordena os slides
+Ende der Präsentation. Zum Beenden klicken.	Fim da apresentação. Clique para sair.

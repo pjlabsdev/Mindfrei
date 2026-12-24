@@ -64,6 +64,9 @@ impl Mindfrei {
             return;
         }
         let text = initial.unwrap_or_else(|| self.s.map.nodes[id].text.clone());
+        if self.edit_in_view(id, &text) {
+            return;
+        }
         self.s.sel = id;
         self.edit = Some(Edit { id, text, focus: true, created });
         self.center_on = Some(id);
@@ -262,19 +265,11 @@ impl Mindfrei {
     }
 
     pub(super) fn add_child(&mut self) {
-        self.commit_edit();
-        if let Some(v) = self.exec("node.addChild", json!({})) {
-            let id = v["id"].as_u64().unwrap_or(0) as usize;
-            self.start_edit(id, true, None);
-        }
+        self.add_and_edit("node.addChild", json!({}));
     }
 
     pub(super) fn add_sibling(&mut self) {
-        self.commit_edit();
-        if let Some(v) = self.exec("node.addSibling", json!({})) {
-            let id = v["id"].as_u64().unwrap_or(0) as usize;
-            self.start_edit(id, true, None);
-        }
+        self.add_and_edit("node.addSibling", json!({}));
     }
 
     /// Löscht die ausgewählte Beziehung, sonst die ausgewählten Punkte.
@@ -355,6 +350,11 @@ impl Mindfrei {
             self.sel_arrow = None;
             return;
         }
+        match self.view {
+            View::Gantt => return self.navigate_gantt(key),
+            View::Kanban | View::Brainstorm => return self.navigate_board(key),
+            View::Map | View::Outline => {}
+        }
         if self.view != View::Map {
             let order = self.visible_order();
             let Some(pos) = order.iter().position(|&i| i == self.s.sel) else { return };
@@ -366,7 +366,7 @@ impl Mindfrei {
                 _ => None,
             };
             if let Some(t) = t {
-                self.s.sel = t;
+                self.pick_shown(t);
             }
             return;
         }

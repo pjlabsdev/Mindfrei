@@ -2124,7 +2124,6 @@ Folienleiste schließen	Close slide pane
 Automatische Folge: Übersicht, dann je Hauptast eine Folie. Jede Änderung legt eigene Folien an.	Automatic sequence: overview, then one slide per main branch. Any change creates your own slides.
 Folie mit dem ausgewählten Thema und seinen Unterpunkten	Slide with the selected topic and its subtopics
 Folien neu erstellen: Übersicht, dann je Hauptast eine Folie	Recreate slides: overview, then one slide per main branch
-Klick zeigt das Thema, Doppelklick benennt um	Click shows the topic, double-click renames
 Alle Ebenen	All levels
 Nur das Thema	Topic only
 1 Ebene	1 level
@@ -4505,3 +4504,12 @@ der Kommentar lautet schon so	the comment already reads like this
 {} Punkte frei verschoben – „Lage zurücksetzen“ holt sie zurück	{} topics moved freely – “Reset position” brings them back
 {} Punkte umgehängt	{} topics re-attached
 Freie Lage ist aus: Umschalt + Ziehen verschiebt die Auswahl	Free position is off: Shift + drag moves the selection
+Dauer	Duration
+Aufgabe danach einfügen	Insert task after
+Aufgabe darunter einfügen	Insert subtask
+Termine und Fortschritt …	Dates and progress …
+Neue Aufgabe nach der ausgewählten anlegen (Enter)	Add a new task after the selected one (Enter)
+Die Spalte steht schon ganz links	The column is already at the far left
+Die Spalte steht schon ganz rechts	The column is already at the far right
+Klick zeigt das Thema, Doppelklick benennt um, Ziehen ordnet die Folien	Click shows the topic, double-click renames, dragging reorders the slides
+Ende der Präsentation. Zum Beenden klicken.	End of the presentation. Click to exit.

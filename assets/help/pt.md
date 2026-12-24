@@ -418,7 +418,7 @@ O mapa como lista recuada, como em um editor de texto. `Tab` e `Shift+Tab` mudam
 
 Todos os tópicos com início e fim como barras em uma linha do tempo, com responsável e progresso.
 
-- Você cria tarefas com **Inserir › Tarefa**.
+- Você cria tarefas com **Inserir › Tarefa**. Ou aqui mesmo: **+ Tarefa** acima do diagrama ou `Enter` cria uma tarefa depois da selecionada, `F2` muda o nome e `Delete` a exclui. As setas vão de linha em linha e recolhem ou expandem; um clique direito mostra o menu da tarefa. Com `⌘` ou `Shift` pressionada você seleciona várias.
 - **Marco:** No painel **Propriedades**, seção **Tarefa**, escolha **Marco** em **Tipo** e informe a data. Ele aparece como losango no cronograma. Uma tarefa que começa e termina no mesmo dia vira marco sozinha; com **Tarefa** ela continua sendo uma barra. O botão **Marco** acima do diagrama também alterna.
 - Arraste uma barra com o mouse para mover a tarefa; arraste a extremidade esquerda ou direita para mudar só o **Início** ou o **Término**. A nova data aparece enquanto você arrasta; `Esc` cancela.
 - **Vincular tarefas:** passe sobre uma linha e arraste o pequeno círculo à direita da barra até outra tarefa. Ela então só começa depois da primeira. Sem arrastar, use **Vincular**: selecione uma tarefa, pressione o botão e clique na segunda.
@@ -442,7 +442,7 @@ Reúna ideias rapidamente: digite uma ideia na caixa **Nova ideia** e pressione 
 
 ## Kanban
 
-Os tópicos principais viram colunas e seus subtópicos, cartões. Arraste cartões entre as colunas para mudar o status. O espaço vazio mostra onde o cartão vai ficar; Esc cancela. **Filtrar cartões** mostra só os cartões correspondentes, **Ordenar** os organiza.
+Os tópicos principais viram colunas e seus subtópicos, cartões. Arraste cartões entre as colunas para mudar o status. O espaço vazio mostra onde o cartão vai ficar; Esc cancela. **Filtrar cartões** mostra só os cartões correspondentes, **Ordenar** os organiza. As setas vão de cartão em cartão, `Enter` cria um novo abaixo, `F2` muda o texto e `Delete` exclui. Um clique direito no cabeçalho de uma coluna permite renomeá-la ou movê-la.
 
 # Slides e apresentação {#folien}
 
@@ -457,12 +457,12 @@ A guia **Slides** transforma o mapa em apresentação.
 
 ## Visão dos slides
 
-**Visão dos slides** abre à esquerda o painel de slides. Um clique mostra o tópico do slide, um clique duplo o renomeia. Ordene os slides com “Mover slide para frente” e “Mover slide para trás”; você também pode escolher a profundidade de cada slide e iniciar uma apresentação a partir dele.
+**Visão dos slides** abre à esquerda o painel com uma miniatura de cada slide. Um clique mostra o tópico do slide, um clique duplo o renomeia e arrastar ordena os slides. Abaixo do slide selecionado você escolhe a profundidade, move-o, inicia a apresentação a partir dele ou o exclui.
 
 ## Apresentar
 
 - **Do começo** (`F5`) ou **Do slide atual** (`Shift+F5`).
-- Avance com `→`, `barra de espaço`, `Enter` ou Page Down; volte com `←` ou Page Up. `Esc` encerra.
+- Avance com `→`, `barra de espaço`, `Enter` ou Page Down; volte com `←` ou Page Up. `Esc` encerra. `Home` e `End` vão ao primeiro e ao último slide. `B` deixa a tela preta e `W` branca; a próxima tecla traz o slide de volta. Depois do último vem um slide final preto.
 - Ferramentas durante a apresentação: `L` apontador laser, `P` caneta, `M` marca-texto, `R` borracha, `0` sem ferramenta, `C` apaga os desenhos do slide. A barra de ferramentas aparece no alto quando o mouse vai até lá.
 - **Ramo a ramo:** o mapa cresce tópico a tópico na ordem de leitura, com cronômetro.
 
