@@ -376,7 +376,7 @@ La pestaña **Disposición** ofrece 92 temas de diseño, 27 de ellos en los grup
 
 ## Papel claro y oscuro
 
-**Vista › Modo oscuro** ofrece **Papel claro**, **Papel oscuro** o **Como la interfaz**, tanto si el programa es claro como oscuro. Todos los diseños y temas de color pasan a su versión clara u oscura, también en las galerías, al exportar y al imprimir. Las formas, las líneas y los colores intensos se mantienen. Un color de fondo propio tiene prioridad.
+**Vista › Modo oscuro** ofrece **Papel claro**, **Papel oscuro** o **Como la interfaz**, tanto si el programa es claro como oscuro. Esto se aplica a mapas sin diseño. Los diseños y temas de color se ven siempre igual en modo claro y oscuro, tal como se imprimen y exportan.
 
 ## Página y papel
 

@@ -336,7 +336,8 @@ Wie die Oberfläche	Como la interfaz
 Map hell wie gedruckt, auch bei dunkler Oberfläche	Mapa claro como impreso, incluso con interfaz oscura
 Map auf dunklem Grund	Mapa sobre fondo oscuro
 Arbeitsfläche folgt hell/dunkel der Oberfläche	El lienzo sigue el modo claro/oscuro de la interfaz
-Hell zeigt die Map wie gedruckt, auch bei dunkler Oberfläche.	Claro muestra el mapa como impreso, incluso con interfaz oscura.
+Gilt für Mindmaps ohne Designvorlage. Eine Vorlage sieht immer so aus wie gedruckt.	Se aplica a mapas sin plantilla de diseño. Una plantilla siempre se ve como impresa.
+Die Designvorlage bestimmt das Papier: Sie sieht hell wie dunkel so aus wie gedruckt.	El diseño determina el papel: en modo claro y oscuro se ve como impreso.
 Automatisch (hell/dunkel wie die Arbeitsfläche)	Automático (claro/oscuro como el lienzo)
 Dunkelmodus der Oberfläche (Rechtsklick: Oberfläche und Arbeitsfläche getrennt einstellen)	Modo oscuro de la interfaz (clic derecho: ajustar interfaz y lienzo por separado)
 Arbeitsfläche hell/dunkel umschalten	Alternar lienzo claro/oscuro

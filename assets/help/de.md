@@ -376,7 +376,7 @@ Das Register **Layout** bietet 92 Designvorlagen. 27 davon bilden die Gruppen **
 
 ## Papier hell und dunkel
 
-**Ansicht › Dunkler Modus** bietet **Papier hell**, **Papier dunkel** oder **Wie die Oberfläche**: unabhängig davon, ob das Programm hell oder dunkel ist. Alle Designvorlagen und Farbthemen wechseln dabei mit in ihre helle oder dunkle Fassung, auch in den Galerien, beim Export und beim Drucken. Formen, Linien und kräftige Farben bleiben. Eine eigene Hintergrundfarbe geht vor.
+**Ansicht › Dunkler Modus** bietet **Papier hell**, **Papier dunkel** oder **Wie die Oberfläche**: unabhängig davon, ob das Programm hell oder dunkel ist. Das gilt für Mindmaps ohne Designvorlage. Designvorlagen und Farbthemen sehen im hellen wie im dunklen Modus immer gleich aus, genau so, wie sie gedruckt und exportiert werden.
 
 ## Seite und Papier
 

@@ -376,7 +376,7 @@ L’onglet **Mise en page** propose 92 thèmes de design, dont 27 dans les group
 
 ## Papier clair et sombre
 
-**Affichage › Mode sombre** propose **Papier clair**, **Papier sombre** ou **Comme l’interface**, que le programme soit clair ou sombre. Tous les modèles de design et thèmes de couleurs passent alors à leur version claire ou sombre, y compris dans les galeries, à l’export et à l’impression. Les formes, les lignes et les couleurs vives restent. Une couleur d’arrière-plan personnelle est prioritaire.
+**Affichage › Mode sombre** propose **Papier clair**, **Papier sombre** ou **Comme l’interface**, que le programme soit clair ou sombre. Cela vaut pour les cartes sans modèle de design. Les modèles de design et thèmes de couleurs ont toujours le même aspect en mode clair et sombre, exactement comme à l’impression et à l’export.
 
 ## Page et papier
 

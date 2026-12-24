@@ -74,7 +74,7 @@ impl Scene<'_> {
             let col = self.line_color(p.id);
             let lp = crate::more::kv(self.map.nodes[p.id].prop(crate::model::P_LINE));
             let dashed = dashed_prop(&lp);
-            let des = design_in(self.map, self.theme.dark).map(|(d, _)| d.edge(p.depth));
+            let des = design_of(self.map).map(|(d, _)| d.edge(p.depth));
             let w = crate::more::kv_get(&lp, "width").and_then(|v| v.parse::<f32>().ok()).or(des.map(|e| e.w.max(0.5))).unwrap_or(match p.depth {
                 1 => 4.0,
                 2 => 2.2,
@@ -316,7 +316,7 @@ impl Scene<'_> {
     pub(super) fn summaries(&self, pen: &mut dyn Pen) {
         let z = self.z;
         for sm in self.layout.summaries.iter().filter(|s| self.show.part.has(s.id)) {
-            let des = design_in(self.map, self.theme.dark).map(|(d, _)| d);
+            let des = design_of(self.map).map(|(d, _)| d);
             let col = des.and_then(|d| design_paint(self.map, sm.id, d.sum_line.line)).unwrap_or_else(|| self.line_color(sm.id));
             let (s0, s1) = sm.span;
             let mid = (s0 + s1) / 2.0;

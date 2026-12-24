@@ -376,7 +376,7 @@ A guia **Layout** oferece 92 temas de design, 27 deles nos grupos **Criativos** 
 
 ## Papel claro e escuro
 
-**Exibir › Modo escuro** oferece **Papel claro**, **Papel escuro** ou **Como a interface**, seja o programa claro ou escuro. Todos os modelos de design e temas de cores passam para a versão clara ou escura, também nas galerias, na exportação e na impressão. Formas, linhas e cores fortes permanecem. Uma cor de fundo própria tem prioridade.
+**Exibir › Modo escuro** oferece **Papel claro**, **Papel escuro** ou **Como a interface**, seja o programa claro ou escuro. Isso vale para mapas sem modelo de design. Os modelos de design e temas de cores têm sempre a mesma aparência no modo claro e escuro, exatamente como são impressos e exportados.
 
 ## Página e papel
 

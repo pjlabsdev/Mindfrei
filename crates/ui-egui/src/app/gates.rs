@@ -20,6 +20,7 @@ pub(super) const LAST_FIELD: &str = "Ein Feld muss bleiben. „Anzeigen“ blend
 pub(super) const FIELD_FIRST: &str = "Das Feld steht schon an erster Stelle";
 pub(super) const FIELD_LAST: &str = "Das Feld steht schon an letzter Stelle";
 pub(super) const NO_PAPER: &str = "Dafür zuerst eine Papiergröße wählen (Papierformat › Papier)";
+pub(super) const FIXED_LOOK: &str = "Die Designvorlage bestimmt das Papier: Sie sieht hell wie dunkel so aus wie gedruckt.";
 pub(super) const NORM_ONLY: &str = "Die Feldeinteilung gibt es nur beim Normrahmen (ISO 5457)";
 pub(super) const FITTED: &str = "Eingepasst folgt das Blatt immer der Map. Zuerst einen festen Maßstab wählen.";
 pub(super) const NOT_FIXED: &str = "Zuerst „Blatt fixieren“ einschalten";
@@ -138,6 +139,7 @@ impl Mindfrei {
             _ if id.starts_with("view.level.") => gate(self.branches().next().is_some(), "Die Map hat keine Äste zum Einklappen")
                 .and(!id["view.level.".len()..].parse().is_ok_and(|l| self.level_shown(l)), "Die Map zeigt schon genau diese Ebenen"),
             _ if id == "menu.alignFree" || id.starts_with("node.alignFree.") => gate(self.targets().iter().filter(|&&i| m.nodes[i].free.is_some()).count() >= 2, "Dafür mindestens zwei freie Themen auswählen"),
+            "view.paperToggle" | "view.paperLight" | "view.paperDark" | "view.paperUi" | "menu.paperMode" => gate(self.paper_counts(), FIXED_LOOK),
             "view.selection" => gate(self.view == View::Map, "Das geht nur in der Ansicht Mindmap"),
             _ if zoom::ZOOM.contains(&id) => gate(self.view_zoom().is_some(), "Diese Ansicht hat keinen Zoom. Er wirkt in den Ansichten Mindmap und Gantt."),
             "view.focus" => gate(self.view_root.is_some() || sel != m.root, "Das zentrale Thema zeigt schon die ganze Map. Für den Fokus einen anderen Punkt auswählen."),

@@ -336,7 +336,8 @@ Wie die Oberfläche	Comme l’interface
 Map hell wie gedruckt, auch bei dunkler Oberfläche	Carte claire comme imprimée, même avec une interface sombre
 Map auf dunklem Grund	Carte sur fond sombre
 Arbeitsfläche folgt hell/dunkel der Oberfläche	Le canevas suit le mode clair/sombre de l’interface
-Hell zeigt die Map wie gedruckt, auch bei dunkler Oberfläche.	Clair affiche la carte comme imprimée, même avec une interface sombre.
+Gilt für Mindmaps ohne Designvorlage. Eine Vorlage sieht immer so aus wie gedruckt.	Vaut pour les cartes sans modèle de design. Un modèle a toujours l’aspect imprimé.
+Die Designvorlage bestimmt das Papier: Sie sieht hell wie dunkel so aus wie gedruckt.	Le modèle de design détermine le papier : en mode clair ou sombre, il a l’aspect imprimé.
 Automatisch (hell/dunkel wie die Arbeitsfläche)	Automatique (clair/sombre comme le canevas)
 Dunkelmodus der Oberfläche (Rechtsklick: Oberfläche und Arbeitsfläche getrennt einstellen)	Mode sombre de l’interface (clic droit : régler l’interface et le canevas séparément)
 Arbeitsfläche hell/dunkel umschalten	Basculer le canevas clair/sombre
