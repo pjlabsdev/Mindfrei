@@ -11,7 +11,7 @@ pub(super) fn general(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     Row::new("Name für Kommentare:").show(ui, k, |ui| ui.add(egui::TextEdit::singleline(&mut app.author).desired_width(FIELD_W)));
     Row::new("Darstellung:").select(ui, k, &mut app.ui_mode, &[(UiMode::System, "Wie das System"), (UiMode::Light, "Hell"), (UiMode::Dark, "Dunkel")]);
     Row::new("Arbeitsfläche:")
-        .info("Hell zeigt die Map wie gedruckt, auch bei dunkler Oberfläche.")
+        .info("Gilt für Mindmaps ohne Designvorlage. Eine Vorlage sieht immer so aus wie gedruckt.")
         .select(ui, k, &mut app.canvas_mode, &[(CanvasMode::Light, "Hell"), (CanvasMode::Dark, "Dunkel"), (CanvasMode::FollowUi, "Wie die Oberfläche")]);
     accent_rows(app, ui, k);
 

@@ -336,7 +336,8 @@ Wie die Oberfläche	Like the interface
 Map hell wie gedruckt, auch bei dunkler Oberfläche	Light map as printed, even with a dark interface
 Map auf dunklem Grund	Map on a dark background
 Arbeitsfläche folgt hell/dunkel der Oberfläche	Canvas follows the interface light/dark mode
-Hell zeigt die Map wie gedruckt, auch bei dunkler Oberfläche.	Light shows the map as printed, even with a dark interface.
+Gilt für Mindmaps ohne Designvorlage. Eine Vorlage sieht immer so aus wie gedruckt.	Applies to mind maps without a design theme. A theme always looks the way it prints.
+Die Designvorlage bestimmt das Papier: Sie sieht hell wie dunkel so aus wie gedruckt.	The design theme sets the paper: in light and dark mode it looks the way it prints.
 Automatisch (hell/dunkel wie die Arbeitsfläche)	Automatic (light/dark like the canvas)
 Dunkelmodus der Oberfläche (Rechtsklick: Oberfläche und Arbeitsfläche getrennt einstellen)	Interface dark mode (right-click: set interface and canvas separately)
 Arbeitsfläche hell/dunkel umschalten	Toggle canvas light/dark

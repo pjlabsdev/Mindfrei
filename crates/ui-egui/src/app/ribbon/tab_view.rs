@@ -152,7 +152,7 @@ pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 
 /// Papier der Map hell, dunkel oder wie die Oberfläche.
 pub(in crate::app) fn paper_mode_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let b = big_menu(ui, k, Icon::PaperMode, "Papier", "Papier der Map: hell, dunkel oder wie die Oberfläche", false, true);
+    let b = big_menu(ui, k, Icon::PaperMode, "Papier", "Papier der Map: hell, dunkel oder wie die Oberfläche", false, app.gate("menu.paperMode"));
     crate::app::syslook::popup(&b).show(|ui| {
         ui.set_width(220.0);
         for (icon, label, mode, id) in [

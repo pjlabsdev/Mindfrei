@@ -83,7 +83,8 @@ pub(super) fn title_right(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, rect: Rect, 
                 ui.separator();
                 ui.label(RichText::new(crate::i18n::tr("Arbeitsfläche (Papier)")).small().color(k.dim));
                 for (mode, label) in [(CanvasMode::Light, "Papier hell"), (CanvasMode::Dark, "Papier dunkel"), (CanvasMode::FollowUi, "Wie die Oberfläche")] {
-                    if ui.sys_radio(app.canvas_mode == mode, crate::i18n::tr(label)).clicked() {
+                    let radio = crate::app::syslook::Radio::new(app.canvas_mode == mode, crate::i18n::tr(label));
+                    if ui.add_gated(app.gate("menu.paperMode"), label, radio).clicked() {
                         app.canvas_mode = mode;
                         ui.close();
                     }

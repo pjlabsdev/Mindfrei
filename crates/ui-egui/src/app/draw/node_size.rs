@@ -251,15 +251,9 @@ pub fn branch_color(map: &Map, t: &Theme, id: NodeId) -> Color32 {
     t.branches[idx % t.branches.len()]
 }
 
-/// Designvorlage der Map samt Farbschema, wie sie gezeichnet ist (Formen, Maße; Farben: [`design_in`]).
+/// Designvorlage der Map samt Farbschema, wenn die Map eine hat.
 pub fn design_of(map: &Map) -> Option<(&'static mindfrei_core::edraw::D, &'static mindfrei_core::edraw::Pal)> {
     mindfrei_core::edraw::mode::of_style(&map.style)
-}
-
-/// Dasselbe in den Farben für helles oder dunkles Papier (`Theme::dark`).
-pub fn design_in(map: &Map, dark: bool) -> Option<(&'static mindfrei_core::edraw::D, &'static mindfrei_core::edraw::Pal)> {
-    let (d, pal) = design_of(map)?;
-    Some((mindfrei_core::edraw::mode::design_in(d, pal, dark), pal))
 }
 
 /// Farbe eines Designs für einen Punkt: Akzentfarben wechseln je Hauptast (Regenbogen),
@@ -272,8 +266,7 @@ pub fn design_paint(map: &Map, id: NodeId, paint: mindfrei_core::edraw::P) -> Op
                 return None;
             }
             if let Some(c) = parse_hex(c) {
-                // im anderen Modus wird auch die eigene Astfarbe lesbar gemacht
-                return Some(paint.tone().apply(c));
+                return Some(c);
             }
         }
     }

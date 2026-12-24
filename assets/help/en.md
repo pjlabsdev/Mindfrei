@@ -376,7 +376,7 @@ The **Layout** tab offers 92 design themes, 27 of them in the **Creative** and *
 
 ## Light and dark paper
 
-**View › Dark Mode** offers **Light paper**, **Dark paper** or **Like the interface**, whether the program itself is light or dark. All design themes and color themes switch to their light or dark version along with it, including in the galleries, in exports and in print. Shapes, lines and strong colors stay. A background color of your own takes precedence.
+**View › Dark Mode** offers **Light paper**, **Dark paper** or **Like the interface**, whether the program itself is light or dark. This applies to mind maps without a design theme. Design themes and color themes always look the same in light and dark mode, exactly as they are printed and exported.
 
 ## Page and paper
 

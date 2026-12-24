@@ -187,8 +187,7 @@ pub(super) fn with_headless<R>(s: &Session, f: impl FnOnce(&mut Mindfrei, &egui:
     let lang = crate::i18n::current().code;
     let r = fonts_rt::with_own_fonts(|| {
         let ctx = egui::Context::default();
-        // ohne Arbeitsfläche gibt es kein Papier: Designs so, wie sie gezeichnet sind
-        let mut app = Mindfrei::with_settings(&ctx, Settings { canvas_mode: CanvasMode::Original, ..Settings::default() });
+        let mut app = Mindfrei::with_settings(&ctx, Settings::default());
         let mut out = ctx.run_ui(egui::RawInput::default(), |_| {});
         out.textures_delta.clear();
         app.s = s.clone();

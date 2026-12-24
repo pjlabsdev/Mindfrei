@@ -170,15 +170,14 @@ struct Sheet {
 }
 
 /// Hell/Dunkel der Arbeitsfläche (Papier), unabhängig von der Oberfläche: so lässt sich
-/// die Druckansicht prüfen, während Menüband und Fenster dunkel bleiben.
+/// die Druckansicht prüfen, während Menüband und Fenster dunkel bleiben. Gilt für Mindmaps ohne
+/// Designvorlage; eine Vorlage sieht immer gleich aus.
 #[derive(Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 pub enum CanvasMode {
     #[default]
     Light,
     Dark,
     FollowUi,
-    /// jedes Design so, wie es gezeichnet ist – nur für Exporte ohne Arbeitsfläche
-    Original,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
