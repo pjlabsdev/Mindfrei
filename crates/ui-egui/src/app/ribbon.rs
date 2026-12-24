@@ -72,15 +72,15 @@ pub use font_picker::*;
 /// Ob die Oberfläche gerade dunkel ist (pro Bild gesetzt).
 pub static UI_DARK: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
-/// Format enthält das Aussehen der ganzen Map (Design, Text, Seite, Seitenhintergrund); das Aussehen
-/// der ausgewählten Punkte steht im Kontext-Register Punktformat.
-pub const TABS: [&str; 8] = ["Start", "Einfügen", "Format", "Gestalten", "Überprüfen", "Ansicht", "Folien", "Hilfe"];
+/// Layout enthält das Aussehen der ganzen Map (Design, Text, Seite, Seitenhintergrund); das Aussehen
+/// der ausgewählten Punkte steht im Kontext-Register Format.
+pub const TABS: [&str; 8] = ["Start", "Einfügen", "Layout", "Gestalten", "Überprüfen", "Ansicht", "Folien", "Hilfe"];
 
 /// Kontext-Register „Schriftkopf“: steht hinter den festen Registern, nur solange der
 /// Schriftkopf gewählt ist (wie die Kopf- und Fußzeilentools in Office).
 pub const TB_TAB: usize = TABS.len();
 
-/// Kontext-Register „Punktformat“: Astfarbe, Markierung, Form und Symbole der ausgewählten
+/// Kontext-Register „Format“: Astfarbe, Markierung, Form und Symbole der ausgewählten
 /// Punkte (wie „Formformat“ in PowerPoint, solange eine Form ausgewählt ist).
 pub const PT_TAB: usize = TABS.len() + 1;
 
@@ -100,7 +100,7 @@ pub const VIEW_TAB: usize = 5;
 pub fn tab_label(tab: usize) -> &'static str {
     match tab {
         TB_TAB => "Schriftkopf",
-        PT_TAB => "Punktformat",
+        PT_TAB => "Format",
         IM_TAB => "Bildformat",
         TD_TAB => "Tabellenentwurf",
         TL_TAB => "Tabellenlayout",
@@ -112,7 +112,7 @@ pub fn tab_label(tab: usize) -> &'static str {
 }
 
 /// Kontext-Register „Papierformat“: Papier, Ränder, Farbe und Hilfslinien. Öffnet sich
-/// über Format › Papier und bleibt, bis man es schließt oder einen Punkt anklickt.
+/// über Layout › Papier und bleibt, bis man es schließt oder einen Punkt anklickt.
 pub const PP_TAB: usize = TABS.len() + 3;
 
 const TAB_ROW: f32 = 34.0;

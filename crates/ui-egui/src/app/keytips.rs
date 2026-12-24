@@ -5,8 +5,8 @@
 use super::ribbon::{Tok, TABS};
 use super::*;
 
-/// Registerbuchstaben: Datei, Start, Einfügen, Format, Gestalten, Überprüfen, Ansicht, Folien, Hilfe und das
-/// Kontext-Register Punktformat, Bildformat, Papierformat, Tabelle, Linienformat und Raster.
+/// Registerbuchstaben: Datei, Start, Einfügen, Layout, Gestalten, Überprüfen, Ansicht, Folien, Hilfe und das
+/// Kontext-Register Format, Bildformat, Papierformat, Tabelle, Linienformat und Raster.
 pub const TAB_KEYS: [(&str, Option<usize>); 16] = [("D", None), ("R", Some(0)), ("F", Some(1)), ("O", Some(2)), ("G", Some(3)), ("E", Some(4)), ("W", Some(5)), ("L", Some(6)), ("H", Some(7)), ("P", Some(super::ribbon::PT_TAB)), ("B", Some(super::ribbon::IM_TAB)), ("S", Some(super::ribbon::PP_TAB)), ("T", Some(super::ribbon::TD_TAB)), ("Y", Some(super::ribbon::TL_TAB)), ("V", Some(super::ribbon::LN_TAB)), ("A", Some(super::ribbon::GR_TAB))];
 
 /// (Register, Folge, Befehl, Beschriftung des Knopfs im Menüband)

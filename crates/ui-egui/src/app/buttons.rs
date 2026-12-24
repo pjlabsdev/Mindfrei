@@ -435,14 +435,14 @@ const EXPECTED_NO_EFFECT: &[&str] = &[
     "Start: AaBb Standard",
     "Start: Zoom: feste Stufen, ganze Map, Auswahl oder eigener Wert › 100 %",
     "Start: Alle Formatierungen löschen",
-    "Punktformat: Automatisch",
+    "Format: Automatisch",
     // Format löschen in der Seitenleiste: der Punkt hat noch keins
     "Start: Größe, Farbe, kursiv und unterstrichen wieder wie im Design",
     // „A“ in der Seitenleiste: Farbe automatisch
     "Start: A",
     // Seitenleiste: der Punkt ist schon eine Aufgabe, kein Meilenstein
     "Start: Aufgabe",
-    "Punktformat: A",
+    "Format: A",
     "Bildformat: A",
     "Gestalten: Unterstrichen",
     "Gestalten: Ausgleichen",
@@ -469,10 +469,10 @@ const EXPECTED_NO_EFFECT: &[&str] = &[
     "Start: Schriftart: Schrift, Schnitt, Größe, Farbe und Effekte mit Vorschau › Automatisch",
     "Start: Absatz: Ausrichtung, Zeilenabstand, Textbreite und Innenrand › 1",
     "Gestalten: Form und Linie der Map: Form, Linienführung, Farben und Abstand › Unterstrichen",
-    "Punktformat: Thema formatieren: Form, Füllung, Rahmen, Schatten, Größe und Astlinie › Automatisch",
+    "Format: Thema formatieren: Form, Füllung, Rahmen, Schatten, Größe und Astlinie › Automatisch",
     "Zeilen ↔ Spalten",
     "Format: Wasser- zeichen › Kein Wasserzeichen",
-    "Punktformat: Größe › 1",
+    "Format: Größe › 1",
     "Papierformat: Kopfzeile › Keine Kopfzeile",
     // das Raster steht schon auf den Standardwerten
     "Raster: Punkte 10 mm",

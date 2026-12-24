@@ -1,4 +1,4 @@
-//! Register Format (Aussehen der ganzen Map) und Gestalten.
+//! Register Layout (Aussehen der ganzen Map) und Gestalten.
 
 use super::*;
 

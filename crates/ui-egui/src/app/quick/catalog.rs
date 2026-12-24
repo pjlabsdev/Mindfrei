@@ -55,7 +55,7 @@ impl Source {
     pub fn all() -> Vec<Source> {
         let mut v = vec![Source::Popular, Source::NotInRibbon, Source::All, Source::Tab("Datei")];
         v.extend(ribbon::TABS.iter().map(|t| Source::Tab(t)));
-        v.extend(["Punktformat", "Linienformat"].map(Source::Tab));
+        v.extend(["Format", "Linienformat"].map(Source::Tab));
         v.extend(["Schriftkopf", "Papierformat", "Raster", "Bildformat", "Tabellenentwurf", "Tabellenlayout"].map(Source::Tab));
         v
     }
@@ -97,9 +97,9 @@ pub fn tab_of(id: &str) -> Option<&'static str> {
         | "table.insertDialog" | "table.fromTextDialog" | "edit.addMultiple" | "arrow.start" | "paper.headerDefault" | "paper.headerNone" | "paper.footerDefault" | "paper.footerNone" | "paper.pageNumber" | "paper.pageNumberNone" => "Einfügen",
         "words.count" | "node.lock" | "view.comments" | "file.versions" | "file.backup" | "file.protect" => "Überprüfen",
         _ if id.starts_with("arrow.") && id != "arrow.start" => "Linienformat",
-        "node.clearIcons" | "node.shadow" | "dialog.topic" => "Punktformat",
+        "node.clearIcons" | "node.shadow" | "dialog.topic" => "Format",
         "layout.balance" | "layout.freeMove" | "node.resetPosition" | "line.reset" | "dialog.mapLook" => "Gestalten",
-        "style.bgImage" | "font.allBigger" | "font.allSmaller" | "style.numbering" => "Format",
+        "style.bgImage" | "font.allBigger" | "font.allSmaller" | "style.numbering" => "Layout",
         "node.up" | "node.down" | "node.indent" | "node.outdent" | "node.bold" | "node.italic" | "node.underline" | "node.strike" | "node.delete" | "node.moveTop"
         | "node.moveBottom" | "node.copyInto" | "node.split" | "node.merge" | "font.bigger" | "font.smaller" | "format.painter" | "format.painterMulti" | "format.clearChar" | "dialog.font" | "dialog.paragraph"
         | "find" | "find.replace" => "Start",
@@ -112,12 +112,12 @@ pub fn tab_of(id: &str) -> Option<&'static str> {
         "node.sortChildren" => "Start",
         "node.attach" | "node.detach" => "Einfügen",
         "style.coloredLines" | "style.rainbow" => "Gestalten",
-        "style.handDrawn" => "Format",
+        "style.handDrawn" => "Layout",
         _ if any(&["format.lineSpacing.", "node.case.", "format.style."]) => "Start",
-        _ if any(&["format.marker.", "node.icon."]) => "Punktformat",
+        _ if any(&["format.marker.", "node.icon."]) => "Format",
         _ if any(&["node.clipart."]) => "Einfügen",
         _ if any(&["style.shape.", "style.line.", "style.spacing.", "node.alignFree."]) => "Gestalten",
-        _ if any(&["palette.", "style.texture.", "style.watermark."]) => "Format",
+        _ if any(&["palette.", "style.texture.", "style.watermark."]) => "Layout",
         _ if any(&["page.fitOne", "page.fitWidth", "page.printColor", "page.guide.", "page.close", "page.scale.", "page.margins.", "page.number."]) => "Papierformat",
         _ if any(&["titleBlock."]) => "Schriftkopf",
         _ if any(&["view.level."]) => "Ansicht",
@@ -134,9 +134,9 @@ pub fn tab_of(id: &str) -> Option<&'static str> {
         _ if any(&["grid."]) => "Raster",
         _ if any(&["image."]) => "Bildformat",
         _ if any(&["paper.tb.", "paper.frame."]) => "Schriftkopf",
-        _ if any(&["paper.", "design."]) => "Format",
+        _ if any(&["paper.", "design."]) => "Layout",
         _ if any(&["layout.", "direction."]) => "Gestalten",
-        _ if any(&["node.shape."]) => "Punktformat",
+        _ if any(&["node.shape."]) => "Format",
         _ if any(&["spell.", "comment."]) => "Überprüfen",
         _ if any(&["select.", "align.", "format.script."]) => "Start",
         _ if any(&["file."]) => "Datei",

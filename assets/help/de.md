@@ -11,7 +11,7 @@ Mindfrei ist ein Mindmap-Programm: Gedanken, Pläne, Projekte und Wissen ordnen 
 3. Drücken Sie `Tab`, um einen **Unterpunkt** anzulegen, und schreiben Sie seinen Text.
 4. Drücken Sie `Enter`, um einen **Nachbarpunkt** auf derselben Ebene anzulegen. So entsteht Punkt für Punkt Ihre Map.
 5. Mit den Pfeiltasten wechseln Sie zwischen den Punkten, mit `F2` oder einem Doppelklick ändern Sie den Text.
-6. Wählen Sie im Register **Format** ein Design, das Ihnen gefällt.
+6. Wählen Sie im Register **Layout** ein Design, das Ihnen gefällt.
 7. Speichern Sie mit `⌘S`. Beim ersten Speichern fragt Mindfrei nach Ort und Namen.
 
 > Tipp: Mit `Alt+Q` öffnen Sie die Befehlssuche. Tippen Sie, was Sie tun möchten (zum Beispiel „Notiz“ oder „PDF“), und Mindfrei zeigt den passenden Befehl. So finden Sie jede Funktion, ohne das Menüband zu durchsuchen.
@@ -53,13 +53,13 @@ Das Menüband bündelt alle Befehle in Registern. Jedes Register hat Gruppen, zu
 - **Datei:** Neu, Öffnen, Informationen, Speichern unter, Exportieren, Drucken, Einstellungen (Kapitel „Dateien, Speichern, Export und Druck“).
 - **Start:** Rückgängig, Zwischenablage, Schriftart, Absatz, Formatvorlagen und Bearbeiten.
 - **Einfügen:** Punkte, Verbindungen, Inhalte wie Notiz, Aufgabe oder Formel, Tabelle, Illustrationen (Bild, Clipart, Symbole), Kopf- und Fußzeile.
-- **Format:** Designvorlagen, Farben, Schrift der Map, Seite und Papier, Seitenhintergrund.
+- **Layout:** Designvorlagen, Farben, Schrift der Map, Seite und Papier, Seitenhintergrund.
 - **Gestalten:** Anordnung der Äste, Abstände, Form und Linienführung.
 - **Überprüfen:** Rechtschreibung, Wörter zählen, Kommentare, Versionen und Schutz.
 - **Ansicht:** Mindmap, Gliederung, Gantt, Brainstorming, Kanban, Fokus, Hell und Dunkel, Anzeigen, Zoom, Ein- und Ausklappen und Makros.
 - **Folien:** Folien anlegen, ordnen und präsentieren.
 - **Hilfe:** diese Bedienungshilfe, Tastenkürzel, Updates und Infos zum Programm.
-- **Punktformat:** Form, Rahmen, Füllung, Schatten, Größe und Linie der ausgewählten Punkte, Astfarbe, Markierung und Symbole. Das Register steht in Akzentfarbe hinter den übrigen, solange Punkte ausgewählt sind; nach einem Klick ins Leere oder bei einer gewählten Beziehung verschwindet es.
+- **Format:** Form, Rahmen, Füllung, Schatten, Größe und Linie der ausgewählten Punkte, Astfarbe, Markierung und Symbole. Das Register steht in Akzentfarbe hinter den übrigen, solange Punkte ausgewählt sind; nach einem Klick ins Leere oder bei einer gewählten Beziehung verschwindet es.
 - **Linienformat:** Form, Farbe, Stärke und Pfeile der ausgewählten Beziehung, dazu Vorder- und Hintergrund. Das Register steht hinter den übrigen, solange eine Beziehung ausgewählt ist.
 - **Bildformat:** Bildbearbeitung für das Bild am ausgewählten Punkt: Korrekturen, Farbe, Effekte, Vorlagen, Rahmen, Lage, Drehen, Zuschneiden und Größe. Das Register steht ganz am Schluss, solange ein Punkt mit Bild ausgewählt ist.
 - **Schriftkopf:** erscheint nur, während Sie einen Schriftkopf bearbeiten.
@@ -216,7 +216,7 @@ Ein Punkt trägt mehr als seinen Text. Alles Folgende finden Sie im Register **E
 
 ## Symbole
 
-Im Register **Punktformat › Symbole** stehen die häufigsten Symbole direkt. **Weitere** dort und **Einfügen › Symbole** öffnen die Symbolbibliothek mit über 150 Symbolen: Priorität, Fortschritt, Pfeile, Ampeln, Bewertungen, Flaggen, Industrie, Arbeitsschutz und mehr, mit Suchfeld. In Skalen wie Priorität, Fortschritt, Ampel oder Bewertung trägt ein Punkt nur ein Symbol; ein weiteres aus derselben Skala ersetzt es (zum Beispiel Priorität 1 durch Priorität 2). Ein Klick auf ein Symbol, das der Punkt schon hat, nimmt es wieder weg. **Entfernen** nimmt alle Symbole vom Punkt.
+Im Register **Format › Symbole** stehen die häufigsten Symbole direkt. **Weitere** dort und **Einfügen › Symbole** öffnen die Symbolbibliothek mit über 150 Symbolen: Priorität, Fortschritt, Pfeile, Ampeln, Bewertungen, Flaggen, Industrie, Arbeitsschutz und mehr, mit Suchfeld. In Skalen wie Priorität, Fortschritt, Ampel oder Bewertung trägt ein Punkt nur ein Symbol; ein weiteres aus derselben Skala ersetzt es (zum Beispiel Priorität 1 durch Priorität 2). Ein Klick auf ein Symbol, das der Punkt schon hat, nimmt es wieder weg. **Entfernen** nimmt alle Symbole vom Punkt.
 
 ## Tags
 
@@ -297,7 +297,7 @@ Wählen Sie einen Punkt oder eine Beziehung. Auf der Linie erscheinen runde Zieh
 - **Formatvorlagen** setzen Schrift, Größe, Farben und Rahmen mit einem Klick, zum Beispiel **Überschrift**, **Markiert**, **Wichtig** oder **Erledigt**. Der Pfeil neben den Kacheln zeigt alle zehn; **Standard** setzt den Punkt wieder auf das Design zurück.
 - Absatz: linksbündig `⌘L`, zentriert `⌘E`, rechtsbündig `⌘R`, Zeilenabstand. **Einzug verkleinern** und **Einzug vergrößern** rücken den Punkt eine Ebene höher oder tiefer.
 
-## Aussehen des Punkts (Register Punktformat)
+## Aussehen des Punkts (Register Format)
 
 - **Form:** eigene Form für diesen Punkt, etwa Rechteck, abgerundet, Ellipse, Raute, Sechseck, Wolke, Zettel oder nur unterstrichen.
 - **Rahmen:** Farbe, Stärke und Strichart.
@@ -317,7 +317,7 @@ Jede Farbauswahl endet mit dem Farbrad bzw. **Weitere Farben …**. Dort stellen
 
 ## Eigene Designs speichern
 
-Gefällt Ihnen die Gestaltung einer Map (Design, Farben, Schrift, Linien), öffnen Sie **Format › Alle Designs**, geben unten einen Namen ein und klicken **Aktuelles Design speichern**. Unter „Eigene Designs“ wendet ein Klick es auf jede andere Map an.
+Gefällt Ihnen die Gestaltung einer Map (Design, Farben, Schrift, Linien), öffnen Sie **Layout › Alle Designs**, geben unten einen Namen ein und klicken **Aktuelles Design speichern**. Unter „Eigene Designs“ wendet ein Klick es auf jede andere Map an.
 
 # Anordnung und Linien {#gestalten}
 
@@ -355,7 +355,7 @@ Beim Wechsel auf eine andere Anordnung werden freie Lagen und gebogene Äste auf
 
 ## Designs
 
-Das Register **Format** bietet 92 Designvorlagen. 27 davon bilden die Gruppen **Kreativ** und **Business**: Sie bringen eine ganze Bildidee mit, etwa Liniennetz, Sternbild, Platine, Buntglas oder Pinnwand, für Geschäftliches etwa Geschäftsbericht, Kennzahlen, Organigramm oder Meilensteine, mit eigenem Hintergrund, eigenen Linien und passender Schrift. Zehn weitere in der Gruppe **Projektmanagement** sind bewusst sachlich gehalten, mit wenigen Farben, feinen Linien und meist leerem Hintergrund, etwa Projektstrukturplan, Phasenplan, Anlagenbau oder Maschinenbau. Ein anderes Muster oder gar keines wählen Sie unter **Seitenfarbe**; **Vom Design** holt das ursprüngliche zurück. Ein Design legt Formen, Linien, Farben und Schriften der ganzen Map fest. Fahren Sie mit der Maus über ein Design, um die Vorschau zu sehen; ein Klick wendet es an. **Alle Designs** zeigt die ganze Galerie.
+Das Register **Layout** bietet 92 Designvorlagen. 27 davon bilden die Gruppen **Kreativ** und **Business**: Sie bringen eine ganze Bildidee mit, etwa Liniennetz, Sternbild, Platine, Buntglas oder Pinnwand, für Geschäftliches etwa Geschäftsbericht, Kennzahlen, Organigramm oder Meilensteine, mit eigenem Hintergrund, eigenen Linien und passender Schrift. Zehn weitere in der Gruppe **Projektmanagement** sind bewusst sachlich gehalten, mit wenigen Farben, feinen Linien und meist leerem Hintergrund, etwa Projektstrukturplan, Phasenplan, Anlagenbau oder Maschinenbau. Ein anderes Muster oder gar keines wählen Sie unter **Seitenfarbe**; **Vom Design** holt das ursprüngliche zurück. Ein Design legt Formen, Linien, Farben und Schriften der ganzen Map fest. Fahren Sie mit der Maus über ein Design, um die Vorschau zu sehen; ein Klick wendet es an. **Alle Designs** zeigt die ganze Galerie.
 
 ## Farben
 
@@ -378,7 +378,7 @@ Das Register **Format** bietet 92 Designvorlagen. 27 davon bilden die Gruppen **
 
 ## Seite und Papier
 
-Ein Klick auf **Papier** (Format › Seite) öffnet das Register **Papierformat** mit allen Einstellungen des Blatts. Es bleibt offen, bis Sie einen Punkt anklicken, Esc drücken oder **Papierformat schließen** wählen. Mindfrei kennt DIN A0 bis A5, B0 bis B5, Letter, Legal, Tabloid, Executive, ANSI C bis E und frei wählbare Größen, jeweils hoch oder quer.
+Ein Klick auf **Papier** (Layout › Seite) öffnet das Register **Papierformat** mit allen Einstellungen des Blatts. Es bleibt offen, bis Sie einen Punkt anklicken, Esc drücken oder **Papierformat schließen** wählen. Mindfrei kennt DIN A0 bis A5, B0 bis B5, Letter, Legal, Tabloid, Executive, ANSI C bis E und frei wählbare Größen, jeweils hoch oder quer.
 
 - **Größe:** Papiergröße aus der Liste oder **Unbegrenzt** ohne Blatt. **Breite** und **Höhe** legen ein eigenes Format fest.
 - **Seitenränder:** Vorlagen von schmal bis breit oder eigene Werte für jede Seite.
@@ -485,7 +485,7 @@ Für technische Unterlagen kann jedes Blatt einen **Schriftkopf** (Zeichnungssch
 
 **Einfügen › Kopf- und Fußzeile › Schriftkopf** blendet ihn ein. Zum Bearbeiten doppelklicken Sie auf den Schriftkopf; dann erscheint das Register **Schriftkopf**. `Esc` oder ein Klick neben den Schriftkopf führt zurück zur Map.
 
-Hat die Arbeitsfläche noch kein Blatt und passt die Map nicht auf eines, wird sie auf ein Blatt verkleinert. Mehrere Blätter in Originalgröße bekommen Sie unter **Format › Papier › Maßstab**, wenn Sie **Auf ein Blatt verkleinern** ausschalten. Bei der Arbeit zeigt nur die Mindmap das Blatt, nicht Gantt, Gliederung oder Kanban.
+Hat die Arbeitsfläche noch kein Blatt und passt die Map nicht auf eines, wird sie auf ein Blatt verkleinert. Mehrere Blätter in Originalgröße bekommen Sie unter **Layout › Papier › Maßstab**, wenn Sie **Auf ein Blatt verkleinern** ausschalten. Bei der Arbeit zeigt nur die Mindmap das Blatt, nicht Gantt, Gliederung oder Kanban.
 
 ## Felder
 

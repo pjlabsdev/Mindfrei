@@ -1144,7 +1144,7 @@ links	izquierda
 rechts	derecha
 in	en
 Register|Einfügen	Insertar
-Register|Gestalten	Disposición
+Register|Gestalten	Organizar
 Register|Start	Inicio
 Aufgabe|Start	Inicio
 Aufgabe|Ende	Fin
@@ -2756,8 +2756,8 @@ Vorlagen …	Plantillas …
 Eigene Aufteilung	Distribución propia
 Druckmaßstab: 1:1 = Schrift so groß wie eingestellt, 1:2 = halb so groß, 2:1 = doppelt so groß (braucht mehr Seiten)	Escala de impresión: 1:1 = texto del tamaño ajustado, 1:2 = mitad, 2:1 = doble (necesita más páginas)
 Verhältnis wie auf Zeichnungen, z. B. 1:2 oder 2:1	Relación como en los planos, p. ej. 1:2 o 2:1
-Punktformat	Formato de tema
-Register|Punktformat	Formato de tema
+Layout	Disposición
+Register|Layout	Disposición
 Aussehen der ausgewählten Punkte: Astfarbe, Markierung, Form und Symbole	Aspecto de los temas seleccionados: color de la rama, marcador, forma e iconos
 Gruppe|Elemente	Elementos
 Themenform	Forma del tema

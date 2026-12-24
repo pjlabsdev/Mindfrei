@@ -28,7 +28,7 @@ pub(super) enum Details {
     Gantt(GanttShow),
 }
 
-/// Welcher Teil des Punktformats gezeigt wird
+/// Welcher Teil des Registers Format gezeigt wird
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(super) enum Part {
     Font,

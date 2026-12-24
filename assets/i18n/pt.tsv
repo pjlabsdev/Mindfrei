@@ -1144,7 +1144,7 @@ links	esquerda
 rechts	direita
 in	em
 Register|Einfügen	Inserir
-Register|Gestalten	Layout
+Register|Gestalten	Organizar
 Register|Start	Página Inicial
 Aufgabe|Start	Início
 Aufgabe|Ende	Término
@@ -2756,8 +2756,8 @@ Vorlagen …	Modelos …
 Eigene Aufteilung	Layout próprio
 Druckmaßstab: 1:1 = Schrift so groß wie eingestellt, 1:2 = halb so groß, 2:1 = doppelt so groß (braucht mehr Seiten)	Escala de impressão: 1:1 = texto no tamanho definido, 1:2 = metade, 2:1 = dobro (precisa de mais páginas)
 Verhältnis wie auf Zeichnungen, z. B. 1:2 oder 2:1	Proporção como nos desenhos, p. ex. 1:2 ou 2:1
-Punktformat	Formato do tópico
-Register|Punktformat	Formato do tópico
+Layout	Layout
+Register|Layout	Layout
 Aussehen der ausgewählten Punkte: Astfarbe, Markierung, Form und Symbole	Aparência dos tópicos selecionados: cor do ramo, marcador, forma e ícones
 Gruppe|Elemente	Elementos
 Themenform	Forma do tópico

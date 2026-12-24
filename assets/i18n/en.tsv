@@ -1144,7 +1144,7 @@ links	left
 rechts	right
 in	in
 Register|Einfügen	Insert
-Register|Gestalten	Layout
+Register|Gestalten	Arrange
 Register|Start	Home
 Aufgabe|Start	Start
 Aufgabe|Ende	End
@@ -2756,8 +2756,8 @@ Vorlagen …	Templates …
 Eigene Aufteilung	Custom layout
 Druckmaßstab: 1:1 = Schrift so groß wie eingestellt, 1:2 = halb so groß, 2:1 = doppelt so groß (braucht mehr Seiten)	Print scale: 1:1 = text as large as set, 1:2 = half size, 2:1 = double size (needs more pages)
 Verhältnis wie auf Zeichnungen, z. B. 1:2 oder 2:1	Ratio as on drawings, e.g. 1:2 or 2:1
-Punktformat	Topic Format
-Register|Punktformat	Topic Format
+Layout	Layout
+Register|Layout	Layout
 Aussehen der ausgewählten Punkte: Astfarbe, Markierung, Form und Symbole	Look of the selected topics: branch color, highlight, shape and symbols
 Gruppe|Elemente	Elements
 Themenform	Topic Shape
