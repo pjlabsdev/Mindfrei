@@ -60,13 +60,15 @@ pub(in crate::app) fn line_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     });
 }
 
-pub(in crate::app) fn designs_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let all = small_menu(ui, k, Icon::Design, "Alle Designs", "Alle Designvorlagen zeigen", false, true);
+pub(in crate::app) fn designs_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, large: bool) {
+    let button = if large { big_menu } else { small_menu };
+    let all = button(ui, k, Icon::Design, "Alle Designs", "Alle Designvorlagen zeigen", false, true);
     crate::app::syslook::popup(&all).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| design_gallery(app, ui, k));
 }
 
-pub(in crate::app) fn colors_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let colors = small_menu(ui, k, Icon::ThemeColors, "Farben", "Nur die Farben wechseln – Formen und Linien bleiben", false, true);
+pub(in crate::app) fn colors_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, large: bool) {
+    let button = if large { big_menu } else { small_menu };
+    let colors = button(ui, k, Icon::ThemeColors, "Farben", "Nur die Farben wechseln – Formen und Linien bleiben", false, true);
     crate::app::syslook::popup(&colors).show(|ui| color_gallery(app, ui, k));
 }
 
@@ -175,9 +177,10 @@ pub(in crate::app) fn macros_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     crate::app::syslook::popup(&b).show(|ui| app.macro_menu(ui, k, opened));
 }
 
-pub(in crate::app) fn sheet_templates_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+pub(in crate::app) fn sheet_templates_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, large: bool) {
     let ps = app.page_setup();
-    let all = small_menu(ui, k, Icon::Paper, "Alle Vorlagen", "Alle mitgelieferten und eigenen Normblätter", false, true);
+    let button = if large { big_menu } else { small_menu };
+    let all = button(ui, k, Icon::Paper, "Alle Vorlagen", "Alle mitgelieferten und eigenen Normblätter", false, true);
     all_templates_menu(app, k, &all, &ps);
 }
 
