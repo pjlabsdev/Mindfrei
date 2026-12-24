@@ -59,7 +59,7 @@ The ribbon groups all commands into tabs. Each tab has groups, for example “Cl
 - **View:** mind map, outline, Gantt, brainstorming, Kanban, focus, light and dark, show settings, zoom, collapse and expand and macros.
 - **Slides:** create, arrange and present slides.
 - **Help:** this user guide, keyboard shortcuts, updates and information about the program.
-- **Topic Format:** shape, border, fill, shadow, size and line of the selected topics, branch color, highlight and symbols. The tab appears in the accent color after the others while topics are selected; it disappears after a click on empty space or when a relationship is selected.
+- **Topic Format:** shape fill, outline and effects, shape, size and line of the selected topics, branch color, highlight and symbols. The tab appears in the accent color after the others while topics are selected; it disappears after a click on empty space or when a relationship is selected.
 - **Line Format:** shape, color, weight and arrows of the selected relationship, plus front and back. The tab appears after the others while a relationship is selected.
 - **Picture Format:** picture editing for the picture on the selected topic: corrections, color, effects, styles, border, position, rotation, cropping and size. The tab appears at the very end while a topic with a picture is selected.
 - **Title block:** appears only while you edit a title block.
@@ -93,6 +93,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 - Messages appear at the bottom left, for example how many topics are selected. Next to them are the page tabs.
 - At the bottom right you find **Focus**, the five views (mind map, outline, Gantt, brainstorming, Kanban) and the zoom slider with the percentage. In the Gantt view the slider changes the time scale; views without zoom show it greyed out.
 - **View › Properties** opens a side panel on the right where you edit the text, note, link, task and other details of the selected topic. Click a heading to fold or unfold its section; this is remembered for all topics.
+- **Format Topic** in the right-click and Mac menus or **Format Pane** on the **Topic Format** tab opens the format pane on the right, laid out as in Word and Excel. **Shape Options** holds fill and line, effects, and size and properties, plus picture corrections for a topic with a picture; **Text Options** holds font, text fill and text box; **Content** holds text, note, link and task. Every change applies at once to all selected topics.
 - **View › Overview map** shows a small overview at the bottom right; a click there jumps to that spot.
 
 # Creating and editing topics {#bearbeiten}
@@ -301,9 +302,10 @@ Select a topic or a relationship. Round handles appear on the line; drag them to
 ## Look of the topic (Topic Format tab)
 
 - **Shape:** a shape of its own for this topic, such as rectangle, rounded, ellipse, diamond, hexagon, cloud, note or underline only.
-- **Border:** color, width and dash style.
-- **Fill:** color, gradient and pattern.
-- **Shadow** under the topic.
+- **Shape Outline:** color, width and dash style of the line around the topic, including **No line**.
+- **Shape Fill:** color, gradient and pattern.
+- **Shape Effects:** shadow and glow.
+- **Format Pane:** every setting in detail, plus transparency and the color, angle, distance and blur of the shadow.
 - **Size:** fixed text width, minimum height and padding.
 - **Branch line:** width, dash style and arrow of the line leading to this topic.
 - **Branch color:** color of the whole branch; **Automatic** takes it from the design.

@@ -24,19 +24,17 @@ fn enter(app: &mut Mindfrei) {
 fn ok_changes_only_what_was_edited_in_one_step() {
     let (mut app, b, c) = sample();
     app.multi.insert(c);
-    app.run("dialog.topic");
+    app.run("dialog.paragraph");
     if let Some(Details::Topic(_, _, f)) = &mut app.details {
         f.size = 20.0;
         f.width = Some(200.0);
-        f.shape = Some("ellipse".into());
-        f.border.width = Some(2.5);
-        f.line.arrow = true;
+        f.align = Some("center".into());
     }
     enter(&mut app);
     assert!(app.details.is_none(), "Eingabetaste = OK");
     for id in [b, c] {
         let f = TopicFormat::of(&app.s.map, id);
-        assert_eq!((f.size, f.width, f.shape.as_deref(), f.border.width, f.line.arrow), (20.0, Some(200.0), Some("ellipse"), Some(2.5), true), "{}", app.status);
+        assert_eq!((f.size, f.width, f.align.as_deref()), (20.0, Some(200.0), Some("center")), "{}", app.status);
     }
     assert!(app.s.map.nodes[c].italic && !app.s.map.nodes[b].italic, "Kursiv bleibt je Punkt");
     assert_eq!(app.s.undo.len(), 1);
@@ -50,7 +48,6 @@ fn every_property_round_trips() {
     let (mut app, b, _) = sample();
     let old = TopicFormat::of(&app.s.map, b);
     let s = |v: &str| Some(v.to_string());
-    let line = |color| topic::Line { color, width: Some(3.0), dash: s("dashed"), arrow: false };
     let new = TopicFormat {
         font: s("Lato"),
         size: 18.0,
@@ -64,14 +61,6 @@ fn every_property_round_trips() {
         width: Some(180.0),
         height: Some(50.0),
         padding: Some(12.0),
-        shape: s("cloud"),
-        fill: s("#d6f0dc"),
-        gradient: s("radial"),
-        gradient_to: s("#ffffff"),
-        pattern: s("dots"),
-        shadow: true,
-        border: line(s("#2f6db5")),
-        line: topic::Line { arrow: true, ..line(None) },
         ..old.clone()
     };
     app.apply_steps("Test", &[b], &new.steps(&old));
@@ -131,11 +120,11 @@ fn script_toggles_like_in_word() {
 fn picked_color_goes_into_the_draft() {
     let ctx = egui::Context::default();
     let mut app = Mindfrei::with_settings(&ctx, Settings::default());
-    app.run("dialog.topic");
-    app.set_details_color(Slot::Border, Some("#123456"));
+    app.run("dialog.font");
+    app.set_details_color(Some("#123456"));
     let Some(Details::Topic(_, old, new)) = &app.details else { panic!("Fenster zu") };
-    assert_eq!(new.border.color.as_deref(), Some("#123456"));
-    assert_eq!(new.steps(old), vec![("node.border", json!({"color": "#123456"}))]);
+    assert_eq!(new.color.as_deref(), Some("#123456"));
+    assert_eq!(new.steps(old), vec![("node.font", json!({"color": "#123456"}))]);
     assert_eq!(app.s.map.nodes[app.s.sel].prop(crate::model::P_BORDER), None);
 }
 
@@ -153,7 +142,7 @@ fn fill_effects_and_watermark() {
         f.texture = Some("waves".into());
         f.image = Some(crate::app::headless::sample_picture());
     }
-    app.set_details_color(Slot::Gradient, Some("#dbe7f5"));
+    app.set_details_color(Some("#dbe7f5"));
     enter(&mut app);
     let st = &app.s.map.style;
     assert_eq!((st.texture.as_deref(), st.gradient.as_deref(), st.hand_drawn), (Some("waves"), Some("#dbe7f5"), false), "{}", app.status);

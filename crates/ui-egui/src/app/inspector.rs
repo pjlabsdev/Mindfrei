@@ -1,20 +1,27 @@
-//! Seitenleiste mit den Eigenschaften des gewählten Punkts, aufgebaut wie die Aufgabenbereiche
-//! in Office: fester Kopf, darunter aufklappbare Abschnitte.
+//! Formatbereich rechts, aufgebaut wie „Form formatieren“ in Office: Titel, Reiter und Symbole der
+//! Seiten, darunter aufklappbare Abschnitte. Der Reiter „Inhalt“ enthält Text, Aufgabe und Tags.
 
 use super::icons::Icon;
 use super::*;
 
 mod arrow;
+mod effects;
 mod extras;
+mod fill;
+mod pages;
 mod parts;
 mod plan;
+mod size;
+mod text;
 mod title_block;
 mod topic;
 
 #[cfg(test)]
 pub(super) use parts::open_all;
+pub(super) use effects::{shadow_preset, GLOWS, SHADOWS};
+pub(super) use pages::Page;
 pub(super) use parts::land;
-use parts::{caption, colors, number, pane_head, row, scroll, section, Sec};
+use parts::{caption, colors, line, number, pane_head, row, scroll, section, Sec, LABEL};
 
 impl Mindfrei {
     pub(super) fn inspector(&mut self, ui: &mut egui::Ui) {
@@ -24,32 +31,57 @@ impl Mindfrei {
             return;
         }
         let id = self.s.sel;
-        let none = self.no_topic();
-        let card = |app: &Self, ui: &mut egui::Ui| {
-            if !none {
-                app.topic_card(ui, id);
+        if self.no_topic() {
+            let title = if self.picked_arrow().is_some() { "Beziehung formatieren" } else { Page::Fill.title() };
+            if pane_head(ui, title, |_| {}) {
+                self.show_panel = false;
             }
-        };
-        if pane_head(ui, "Eigenschaften", |ui| card(self, ui)) {
-            self.show_panel = false;
-        }
-        scroll(ui, |ui| {
-            self.arrow_section(ui);
-            if none {
+            scroll(ui, |ui| {
+                self.arrow_section(ui);
                 if self.picked_arrow().is_none() {
                     parts::empty(ui, "Nichts ausgewählt", "Einen Punkt oder eine Beziehung in der Map anklicken, um den Inhalt und das Aussehen hier zu ändern.");
                 }
-                return;
+            });
+            return;
+        }
+        // ein Befehl führt in ein Feld: seine Seite zeigen
+        if self.focus_note || self.focus_link || self.focus_task || self.focus_tags {
+            self.pane_page = Page::Content;
+        }
+        if self.pane_page == Page::Picture && self.s.map.nodes[id].image.is_none() {
+            self.pane_page = Page::Fill;
+        }
+        let title = self.pane_page.title();
+        let head = |ui: &mut egui::Ui| {
+            self.pane_tabs(ui);
+            if self.pane_page == Page::Content {
+                self.topic_card(ui, id);
+            } else if self.targets().len() > 1 {
+                parts::note(ui, &crate::i18n::trf("{} Punkte ausgewählt", &[&self.targets().len()]));
             }
-            self.content_section(ui, id);
-            self.task_section(ui, id);
-            self.format_section(ui, id);
-            self.tags_section(ui, id);
-            self.object_sections(ui, id);
-            self.picture_section(ui, id);
-            self.callout_section(ui, id);
-            self.comments_section(ui, id);
-        });
+        };
+        if pane_head(ui, title, head) {
+            self.show_panel = false;
+        }
+        // jede Seite rollt für sich
+        ui.push_id(self.pane_page as usize, |ui| scroll(ui, |ui| match self.pane_page {
+            Page::Fill => self.fill_page(ui, id),
+            Page::Effects => self.effects_page(ui, id),
+            Page::Size => self.size_page(ui, id),
+            Page::Picture => self.picture_page(ui, id),
+            Page::Font => self.text_page(ui, id),
+            Page::TextBox => self.text_box_page(ui, id),
+            Page::Content => {
+                self.arrow_section(ui);
+                self.content_section(ui, id);
+                self.task_section(ui, id);
+                self.tags_section(ui, id);
+                self.object_sections(ui, id);
+                self.picture_section(ui, id);
+                self.callout_section(ui, id);
+                self.comments_section(ui, id);
+            }
+        }));
     }
 
     /// Welcher Punkt gemeint ist: Astfarbe, Text, Ebene und Zahl der Unterpunkte; bei mehreren ihre Zahl und Namen.
@@ -148,6 +180,8 @@ pub(super) fn sanitize(s: &str) -> String {
     }
 }
 
+#[cfg(test)]
+mod format_tests;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]

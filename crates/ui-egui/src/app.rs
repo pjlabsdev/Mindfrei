@@ -361,6 +361,7 @@ pub struct Mindfrei {
     fonts_ctx: egui::Context,
     drag_pos: Option<Pos2>,
     show_panel: bool,
+    pane_page: inspector::Page,
     status: String,
     /// Hinweis, warum etwas gerade nicht geht
     notice: Option<notice::Notice>,

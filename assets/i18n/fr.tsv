@@ -1733,8 +1733,6 @@ Eine andere Mindmap als Hauptast oder als weitere Seiten übernehmen	Reprendre u
 Ellipse	Ellipse
 Exportiert:	Exporté :
 Farbe	Couleur
-Farbe, Stärke und Strichart des Rahmens	Couleur, épaisseur et trait de la bordure
-Farbverlauf und Muster	Dégradé et motif
 Feste Textbreite, Mindesthöhe und Innenrand	Largeur de texte fixe, hauteur minimale et marge intérieure
 Form des Themas	Forme du sujet
 Form wie das Design	Forme du design
@@ -1788,7 +1786,6 @@ Punkte mit … auswählen	Sélectionner les sujets avec …
 Rahmen	Bordure
 Raute	Losange
 Schatten	Ombre
-Schatten unter dem Thema	Ombre sous le sujet
 Sechseck	Hexagone
 Senkrecht	Vertical
 Senkrecht verteilen	Répartir verticalement
@@ -3391,10 +3388,8 @@ Befehlsbezeichnungen immer anzeigen	Toujours afficher les étiquettes
 Beispieltext	Exemple de texte
 Das ist keine Anpassungsdatei von Mindfrei.	Ce n’est pas un fichier de personnalisation Mindfrei.
 Farbe:	Couleur :
-Form und Füllung	Forme et remplissage
 Form und Linie der Map	Forme et lignes de la carte
 Form:	Forme :
-Füllung:	Remplissage :
 Ganze Map	Carte entière
 Hinzufügen »	Ajouter »
 Häufig verwendete Befehle	Commandes courantes
@@ -3403,7 +3398,6 @@ Importiert: Symbolleiste und eigene Tastenkürzel	Importé : barre d’outils et
 Linienführung:	Tracé des lignes :
 Menüband reduzieren	Réduire le ruban
 Mindfrei-Anpassung	Personnalisation Mindfrei
-Muster:	Motif :
 Nur Symbolleiste für den Schnellzugriff zurücksetzen	Réinitialiser uniquement la barre d’outils Accès rapide
 Prozent:	Pourcentage :
 Registerkarte „{}“	Onglet « {} »
@@ -3411,7 +3405,6 @@ Schriftart:	Police :
 Schriftfarbe:	Couleur de police :
 Schriftgrad:	Taille :
 Schriftschnitt:	Style de police :
-Strichart:	Type de tiret :
 Symbolleiste für den Schnellzugriff	Barre d’outils Accès rapide
 Symbolleiste für den Schnellzugriff:	Barre d’outils Accès rapide :
 Symbolleiste für den Schnellzugriff anpassen …	Personnaliser la barre d’outils Accès rapide …
@@ -3424,13 +3417,11 @@ Unter dem Menüband anzeigen	Afficher en dessous du ruban
 Unter dem Menüband	En dessous du ruban
 Über dem Menüband anzeigen	Afficher au-dessus du ruban
 Über dem Menüband	Au-dessus du ruban
-Verlauf:	Dégradé :
 Weitere Befehle …	Autres commandes …
 Weitere Steuerelemente	Autres contrôles
 Zeilenabstand:	Interligne :
 Zoommodus	Facteur de zoom
 Zu Symbolleiste für den Schnellzugriff hinzufügen	Ajouter à la barre d’outils Accès rapide
-Zweite Farbe:	Deuxième couleur :
 « Entfernen	« Supprimer
 Absatz-Dialog	Boîte de dialogue Paragraphe
 Absatz: Ausrichtung, Zeilenabstand, Textbreite und Innenrand	Paragraphe : alignement, interligne, largeur du texte et marge intérieure
@@ -3442,7 +3433,6 @@ Schnellzugriff über oder unter dem Menüband	Accès rapide au-dessus ou en dess
 Schriftart-Dialog	Boîte de dialogue Police
 Schriftart: Schrift, Schnitt, Größe, Farbe und Effekte mit Vorschau	Police : police, style, taille, couleur et effets avec aperçu
 Seitenansicht und Drucken	Aperçu et impression
-Thema formatieren: Form, Füllung, Rahmen, Schatten, Größe und Astlinie	Mettre en forme le sujet : forme, remplissage, bordure, ombre, taille et ligne de branche
 Zoom-Dialog	Boîte de dialogue Zoom
 Zoom: feste Stufen, ganze Map, Auswahl oder eigener Wert	Zoom : niveaux fixes, carte entière, sélection ou valeur libre
 Felder des Schriftkopfs bearbeiten	Modifier les champs du cartouche
@@ -4505,3 +4495,39 @@ der Kommentar lautet schon so	le commentaire est déjà ainsi
 {} Punkte frei verschoben – „Lage zurücksetzen“ holt sie zurück	{} sujets déplacés librement – « Réinitialiser la position » les remet en place
 {} Punkte umgehängt	{} sujets rattachés ailleurs
 Freie Lage ist aus: Umschalt + Ziehen verschiebt die Auswahl	Position libre désactivée : Maj + glisser déplace la sélection
+Beziehung formatieren	Mettre en forme la relation
+Eigene	Personnalisé
+Einfarbige Füllung	Remplissage uni
+Einfarbige Linie	Trait plein
+Farbe, Farbverlauf und Muster des Themas	Couleur, dégradé et motif du sujet
+Farbe, Stärke und Strichart der Linie um das Thema	Couleur, épaisseur et type de la ligne autour du sujet
+Farbverlauf	Remplissage dégradé
+Format-\nbereich	Volet\nFormat
+Formatbereich rechts öffnen: Füllung, Linie, Effekte, Größe und Text im Einzelnen einstellen	Ouvrir le volet de format à droite : régler en détail remplissage, trait, effets, taille et texte
+Formeffekte	Effets
+Formkontur	Contour
+Formoptionen	Options de forme
+Fülleffekt	Remplissage
+Füllung und Linie	Remplissage et trait
+Gesperrt	Verrouillé
+Größe und Eigenschaften	Taille et propriétés
+Kein Leuchten	Aucune lueur
+Kein Schatten	Aucune ombre
+Keine Füllung	Aucun remplissage
+Keine Linie	Aucun trait
+Leicht	Légère
+Leuchten	Lueur
+Musterfüllung	Motif de remplissage
+Richtung	Direction
+Rundum	Tout autour
+Schatten und Leuchten des Themas	Ombre et lueur du sujet
+Schrift und Textfüllung	Police et remplissage du texte
+Sehr stark	Très forte
+Stark	Forte
+Text und Notiz	Texte et note
+Textfeld	Zone de texte
+Textfüllung	Remplissage du texte
+Textoptionen	Options de texte
+Thema formatieren: Form, Füllung, Linie, Effekte, Größe und Text	Mettre en forme le sujet : forme, remplissage, trait, effets, taille et texte
+Voreinstellung	Présélection
+Zweite Farbe	Deuxième couleur

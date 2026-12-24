@@ -63,7 +63,7 @@ impl ColorDlg {
     }
 
     pub(in crate::app) fn for_details(&self) -> bool {
-        matches!(self.target, ColorTarget::Details(_))
+        matches!(self.target, ColorTarget::Details)
     }
 
     pub(super) fn set_rgb(&mut self, rgb: [u8; 3]) {

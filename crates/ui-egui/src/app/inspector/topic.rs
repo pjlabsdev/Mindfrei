@@ -1,12 +1,9 @@
-//! Abschnitte „Inhalt“ und „Format“.
+//! Abschnitt „Text und Notiz“ und die Seite eines Hauptasts.
 
 use super::*;
 use crate::app::syslook::{pane_choice, pane_menu, pane_toggle_icon, popup};
 use crate::i18n::{tr, trc};
 use egui::{TextEdit, Ui};
-
-/// Vorschläge für die Schriftfarbe
-const TEXT_COLORS: [&str; 8] = ["#242424", "#c42b1c", "#d08a1f", "#2f8f6b", "#00838a", "#2f6db5", "#8a5cc2", "#ffffff"];
 
 /// Aufzählungsformate wie in Word: Punkt, Zahl, römisch, Buchstaben, Klammern
 const LISTS: [(&str, &str); 11] = [
@@ -26,7 +23,7 @@ const LISTS: [(&str, &str); 11] = [
 impl Mindfrei {
     pub(super) fn content_section(&mut self, ui: &mut Ui, id: NodeId) {
         let sec = Sec { reveal: self.focus_note || self.focus_link, ..Sec::open() };
-        section(ui, "Inhalt", sec, |ui| {
+        section(ui, "Text und Notiz", sec, |ui| {
             caption(ui, "Text");
             let mut text = self.s.map.nodes[id].text.clone();
             let r = ui.add(TextEdit::multiline(&mut text).desired_rows(2).desired_width(f32::INFINITY));
@@ -100,93 +97,7 @@ impl Mindfrei {
         }
     }
 
-    pub(super) fn format_section(&mut self, ui: &mut Ui, id: NodeId) {
-        section(ui, "Format", Sec::open(), |ui| {
-            self.font_rows(ui, id);
-            self.fill_rows(ui, id);
-            if self.s.map.depth(id) == 1 && self.s.map.style.layout.two_sided() {
-                self.side_row(ui, id);
-            }
-        });
-    }
-
-    fn font_rows(&mut self, ui: &mut Ui, id: NodeId) {
-        let n = self.s.map.nodes[id].clone();
-        caption(ui, "Schrift");
-        ui.horizontal(|ui| {
-            ui.spacing_mut().item_spacing.x = 4.0;
-            let depth = self.s.map.depth(id);
-            let pt = crate::model::base_font_size(depth) * self.format_node().font_scale.unwrap_or(1.0);
-            if let Some(pt) = crate::app::syslook::size_box(ui, id, pt, crate::app::syslook::Take::Leave) {
-                self.exec_sel("node.font", json!({"size": pt}));
-            }
-            for (icon, tip, cmd) in [(Icon::Bold, "Fett", "node.bold"), (Icon::Italic, "Kursiv", "node.italic"), (Icon::Underline, "Unterstrichen", "node.underline")] {
-                if pane_toggle_icon(ui, self.is_on(cmd), icon).tip_icon(tr(tip)).clicked() {
-                    self.run(cmd);
-                }
-            }
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if pane_toggle_icon(ui, false, Icon::ClearFormat).tip_icon(tr("Größe, Farbe, kursiv und unterstrichen wieder wie im Design")).clicked() {
-                    self.exec_sel_or("format.clearChar", "node.font", json!({"color": null, "scale": null, "italic": false, "underline": false}), gates::PLAIN);
-                }
-            });
-        });
-        ui.add_space(4.0);
-        caption(ui, "Schriftfarbe");
-        colors(ui, TEXT_COLORS.len() + 1, |ui| {
-            for c in TEXT_COLORS {
-                let col = parse_hex(c).unwrap_or(Color32::GRAY);
-                if swatch(ui, col, n.text_color.as_deref() == Some(c), c).clicked() {
-                    self.exec_sel("node.font", json!({"color": c}));
-                }
-            }
-            self.color_wheel(ui, colors_ui::ColorTarget::Sel("node.font", "color"), n.text_color.as_deref(), &TEXT_COLORS, colors_ui::MenuOpts { auto: Some("Automatisch"), none: false, ..Default::default() });
-        });
-    }
-
-    fn fill_rows(&mut self, ui: &mut Ui, id: NodeId) {
-        let depth = self.s.map.depth(id);
-        caption(ui, if depth >= 2 { "Markierung" } else { "Füllung" });
-        colors(ui, MARKERS.len() + 1, |ui| {
-            for (name, col) in MARKERS {
-                let current = self.s.map.nodes[id].background.as_deref() == col;
-                if swatch_value(ui, col, current, name).clicked() {
-                    self.exec_sel("format.marker", json!({"color": col}));
-                }
-            }
-            let cur = self.s.map.nodes[id].background.clone();
-            let quick: Vec<&str> = MARKERS.iter().filter_map(|m| m.1).collect();
-            self.color_wheel(ui, colors_ui::ColorTarget::Sel("format.marker", "color"), cur.as_deref(), &quick, colors_ui::MenuOpts { auto: Some("Wie das Design"), none: true, ..Default::default() });
-        });
-        if depth == 0 {
-            return;
-        }
-        let branch = self.s.map.branch_of(id).unwrap_or(id);
-        caption(ui, "Astfarbe");
-        let palette = self.branch_choices();
-        colors(ui, palette.len() + 3, |ui| {
-            let mut pick = None;
-            if swatch(ui, Color32::TRANSPARENT, self.s.map.nodes[branch].color.is_none(), "automatisch").clicked() {
-                pick = Some(None);
-            }
-            if swatch_none(ui, theme::is_no_color(self.s.map.nodes[branch].color.as_deref())).clicked() {
-                pick = Some(Some(theme::NO_COLOR.to_string()));
-            }
-            for c in palette {
-                let hex = to_hex(c);
-                let current = self.s.map.nodes[branch].color.as_deref().map(|s| s.eq_ignore_ascii_case(&hex)).unwrap_or(false);
-                if swatch(ui, c, current, &hex).clicked() {
-                    pick = Some(Some(hex));
-                }
-            }
-            if let Some(color) = pick {
-                self.exec_sel("format.branchColor", json!({"color": color}));
-            }
-            self.branch_wheel(ui, branch);
-        });
-    }
-
-    fn side_row(&mut self, ui: &mut Ui, id: NodeId) {
+    pub(super) fn side_row(&mut self, ui: &mut Ui, id: NodeId) {
         row(ui, trc("Ast", "Seite"), |ui| {
             let side = self.s.map.nodes[id].side;
             for (s, key, name, tip) in [(Side::Left, "left", "links", "Hauptast links vom zentralen Thema"), (Side::Right, "right", "rechts", "Hauptast rechts vom zentralen Thema")] {

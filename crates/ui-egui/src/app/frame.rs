@@ -371,6 +371,7 @@ impl Mindfrei {
             designs: self.designs.clone(),
             recent_colors: self.recent_colors.clone(),
             show_panel: self.show_panel,
+            pane_page: self.pane_page,
             behaviour: self.beh.clone(),
             quick: self.quick.clone(),
         }

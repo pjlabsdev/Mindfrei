@@ -16,6 +16,12 @@ fn cmd(p: &mut Probe, id: &str) {
 fn panel(p: &mut Probe) {
     p.size = vec2(1800.0, 2600.0);
     p.app.show_panel = true;
+    p.app.pane_page = inspector::Page::Content;
+    p.frames(vec![], 4);
+}
+
+fn format_pane(p: &mut Probe, page: inspector::Page) {
+    p.app.open_format_pane(page);
     p.frames(vec![], 4);
 }
 
@@ -258,7 +264,27 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
     }),
     ("Schriftart", |p| cmd(p, "dialog.font")),
     ("Absatz", |p| cmd(p, "dialog.paragraph")),
-    ("Thema formatieren", |p| cmd(p, "dialog.topic")),
+    ("Formatbereich Füllung und Linie", |p| format_pane(p, inspector::Page::Fill)),
+    ("Formatbereich Verlauf", |p| {
+        let id = p.app.s.sel;
+        p.app.exec("node.fill", json!({"id": id, "gradient": "vertical"}));
+        p.app.exec("node.border", json!({"id": id, "color": "#1e6fd9"}));
+        format_pane(p, inspector::Page::Fill);
+    }),
+    ("Formatbereich Effekte", |p| {
+        let id = p.app.s.sel;
+        p.app.exec("node.shadow", json!({"id": id, "shadow": true}));
+        p.app.exec("node.glow", json!({"id": id, "size": 10}));
+        format_pane(p, inspector::Page::Effects);
+    }),
+    ("Formatbereich Größe", |p| format_pane(p, inspector::Page::Size)),
+    ("Formatbereich Bild", |p| {
+        let id = p.app.s.sel;
+        p.app.exec("node.clipart", json!({"id": id, "name": "star"}));
+        format_pane(p, inspector::Page::Picture);
+    }),
+    ("Formatbereich Schrift", |p| format_pane(p, inspector::Page::Font)),
+    ("Formatbereich Textfeld", |p| format_pane(p, inspector::Page::TextBox)),
     ("Form und Linie", |p| cmd(p, "dialog.mapLook")),
     ("Fülleffekte Graduell", |p| fill(p, 0)),
     ("Fülleffekte Struktur", |p| fill(p, 1)),

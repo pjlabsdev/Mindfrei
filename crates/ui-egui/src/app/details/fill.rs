@@ -149,7 +149,7 @@ impl FillLook {
         ui.add_space(8.0);
         syslook::field_row(ui, |ui| {
             ui.label(tr("Farbe unten:"));
-            color_list(app, ui, &mut self.gradient, Slot::Gradient, "Keiner");
+            color_list(app, ui, &mut self.gradient, "Keiner");
         });
     }
 

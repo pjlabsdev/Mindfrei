@@ -57,7 +57,7 @@ pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 app.run("view.minimap");
             }
             if check(ui, "Eigenschaften", "Seitenleiste mit Text, Notiz, Aufgabe …", app.show_panel) {
-                app.show_panel = !app.show_panel;
+                app.run("view.panel");
             }
         });
         // in der Gantt-Ansicht: Zeitachse per Kontrollkästchen, wie Lineal und Gitternetzlinien

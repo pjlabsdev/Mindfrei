@@ -59,7 +59,7 @@ Das Menüband bündelt alle Befehle in Registern. Jedes Register hat Gruppen, zu
 - **Ansicht:** Mindmap, Gliederung, Gantt, Brainstorming, Kanban, Fokus, Hell und Dunkel, Anzeigen, Zoom, Ein- und Ausklappen und Makros.
 - **Folien:** Folien anlegen, ordnen und präsentieren.
 - **Hilfe:** diese Bedienungshilfe, Tastenkürzel, Updates und Infos zum Programm.
-- **Punktformat:** Form, Rahmen, Füllung, Schatten, Größe und Linie der ausgewählten Punkte, Astfarbe, Markierung und Symbole. Das Register steht in Akzentfarbe hinter den übrigen, solange Punkte ausgewählt sind; nach einem Klick ins Leere oder bei einer gewählten Beziehung verschwindet es.
+- **Punktformat:** Fülleffekt, Formkontur, Formeffekte, Form, Größe und Linie der ausgewählten Punkte, Astfarbe, Markierung und Symbole. Das Register steht in Akzentfarbe hinter den übrigen, solange Punkte ausgewählt sind; nach einem Klick ins Leere oder bei einer gewählten Beziehung verschwindet es.
 - **Linienformat:** Form, Farbe, Stärke und Pfeile der ausgewählten Beziehung, dazu Vorder- und Hintergrund. Das Register steht hinter den übrigen, solange eine Beziehung ausgewählt ist.
 - **Bildformat:** Bildbearbeitung für das Bild am ausgewählten Punkt: Korrekturen, Farbe, Effekte, Vorlagen, Rahmen, Lage, Drehen, Zuschneiden und Größe. Das Register steht ganz am Schluss, solange ein Punkt mit Bild ausgewählt ist.
 - **Schriftkopf:** erscheint nur, während Sie einen Schriftkopf bearbeiten.
@@ -93,6 +93,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 - Unten links stehen Meldungen, zum Beispiel wie viele Punkte ausgewählt sind. Daneben liegen die Reiter der Seiten.
 - Unten rechts stehen, wie in Word, **Fokus**, die fünf Ansichten (Mindmap, Gliederung, Gantt, Brainstorming, Kanban) und der Zoom-Regler mit Prozentanzeige. In der Gantt-Ansicht ändert der Regler die Zeitskala; Ansichten ohne Zoom zeigen ihn grau.
 - **Ansicht › Eigenschaften** öffnet rechts eine Seitenleiste, in der Sie Text, Notiz, Link, Aufgabe und weitere Angaben des ausgewählten Punkts bearbeiten. Ein Klick auf eine Überschrift klappt den Abschnitt auf oder zu; das bleibt für alle Punkte gespeichert.
+- **Thema formatieren** im Rechtsklick- und Mac-Menü oder **Formatbereich** im Register **Punktformat** öffnen rechts den Formatbereich, aufgebaut wie in Word und Excel. **Formoptionen** enthält Füllung und Linie, Effekte sowie Größe und Eigenschaften, bei einem Punkt mit Bild auch die Bildkorrekturen; **Textoptionen** Schrift, Textfüllung und Textfeld; **Inhalt** Text, Notiz, Link und Aufgabe. Jede Änderung gilt sofort für alle ausgewählten Punkte.
 - **Ansicht › Übersichtskarte** zeigt unten rechts eine kleine Gesamtansicht; ein Klick dort springt an die Stelle.
 
 # Punkte anlegen und bearbeiten {#bearbeiten}
@@ -301,9 +302,10 @@ Wählen Sie einen Punkt oder eine Beziehung. Auf der Linie erscheinen runde Zieh
 ## Aussehen des Punkts (Register Punktformat)
 
 - **Form:** eigene Form für diesen Punkt, etwa Rechteck, abgerundet, Ellipse, Raute, Sechseck, Wolke, Zettel oder nur unterstrichen.
-- **Rahmen:** Farbe, Stärke und Strichart.
-- **Füllung:** Farbe, Farbverlauf und Muster.
-- **Schatten** unter dem Punkt.
+- **Formkontur:** Farbe, Stärke und Strichart der Linie um den Punkt, auch **Keine Linie**.
+- **Fülleffekt:** Farbe, Farbverlauf und Muster.
+- **Formeffekte:** Schatten und Leuchten.
+- **Formatbereich:** alle Einstellungen im Einzelnen, dazu Transparenz sowie Farbe, Winkel, Abstand und Weichzeichnung des Schattens.
 - **Größe:** feste Textbreite, Mindesthöhe und Innenrand.
 - **Astlinie:** Stärke, Strichart und Pfeil der Linie, die zu diesem Punkt führt.
 - **Astfarbe:** Farbe des ganzen Asts; **Automatisch** übernimmt sie aus dem Design.

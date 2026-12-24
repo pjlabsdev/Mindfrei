@@ -1733,8 +1733,6 @@ Eine andere Mindmap als Hauptast oder als weitere Seiten übernehmen	Incluir out
 Ellipse	Elipse
 Exportiert:	Exportado:
 Farbe	Cor
-Farbe, Stärke und Strichart des Rahmens	Cor, espessura e traço da borda
-Farbverlauf und Muster	Gradiente e padrão
 Feste Textbreite, Mindesthöhe und Innenrand	Largura de texto fixa, altura mínima e margem interna
 Form des Themas	Forma do tópico
 Form wie das Design	Forma do design
@@ -1788,7 +1786,6 @@ Punkte mit … auswählen	Selecionar tópicos com …
 Rahmen	Borda
 Raute	Losango
 Schatten	Sombra
-Schatten unter dem Thema	Sombra sob o tópico
 Sechseck	Hexágono
 Senkrecht	Vertical
 Senkrecht verteilen	Distribuir verticalmente
@@ -3391,10 +3388,8 @@ Befehlsbezeichnungen immer anzeigen	Sempre mostrar os rótulos
 Beispieltext	Texto de exemplo
 Das ist keine Anpassungsdatei von Mindfrei.	Este não é um arquivo de personalização do Mindfrei.
 Farbe:	Cor:
-Form und Füllung	Forma e preenchimento
 Form und Linie der Map	Forma e linhas do mapa
 Form:	Forma:
-Füllung:	Preenchimento:
 Ganze Map	Mapa inteiro
 Hinzufügen »	Adicionar »
 Häufig verwendete Befehle	Comandos mais usados
@@ -3403,7 +3398,6 @@ Importiert: Symbolleiste und eigene Tastenkürzel	Importado: barra e atalhos pr�
 Linienführung:	Traçado das linhas:
 Menüband reduzieren	Recolher a faixa de opções
 Mindfrei-Anpassung	Personalização do Mindfrei
-Muster:	Padrão:
 Nur Symbolleiste für den Schnellzugriff zurücksetzen	Redefinir somente a barra de acesso rápido
 Prozent:	Porcentagem:
 Registerkarte „{}“	Guia “{}”
@@ -3411,7 +3405,6 @@ Schriftart:	Fonte:
 Schriftfarbe:	Cor da fonte:
 Schriftgrad:	Tamanho:
 Schriftschnitt:	Estilo da fonte:
-Strichart:	Tipo de traço:
 Symbolleiste für den Schnellzugriff	Barra de acesso rápido
 Symbolleiste für den Schnellzugriff:	Barra de acesso rápido:
 Symbolleiste für den Schnellzugriff anpassen …	Personalizar barra de acesso rápido …
@@ -3424,13 +3417,11 @@ Unter dem Menüband anzeigen	Mostrar abaixo da faixa de opções
 Unter dem Menüband	Abaixo da faixa de opções
 Über dem Menüband anzeigen	Mostrar acima da faixa de opções
 Über dem Menüband	Acima da faixa de opções
-Verlauf:	Gradiente:
 Weitere Befehle …	Mais comandos …
 Weitere Steuerelemente	Mais controles
 Zeilenabstand:	Espaçamento entre linhas:
 Zoommodus	Aplicar zoom de
 Zu Symbolleiste für den Schnellzugriff hinzufügen	Adicionar à barra de acesso rápido
-Zweite Farbe:	Segunda cor:
 « Entfernen	« Remover
 Absatz-Dialog	Caixa de diálogo Parágrafo
 Absatz: Ausrichtung, Zeilenabstand, Textbreite und Innenrand	Parágrafo: alinhamento, espaçamento, largura do texto e margem interna
@@ -3442,7 +3433,6 @@ Schnellzugriff über oder unter dem Menüband	Acesso rápido acima ou abaixo da 
 Schriftart-Dialog	Caixa de diálogo Fonte
 Schriftart: Schrift, Schnitt, Größe, Farbe und Effekte mit Vorschau	Fonte: tipo, estilo, tamanho, cor e efeitos com visualização
 Seitenansicht und Drucken	Visualizar impressão e imprimir
-Thema formatieren: Form, Füllung, Rahmen, Schatten, Größe und Astlinie	Formatar tópico: forma, preenchimento, borda, sombra, tamanho e linha do ramo
 Zoom-Dialog	Caixa de diálogo Zoom
 Zoom: feste Stufen, ganze Map, Auswahl oder eigener Wert	Zoom: níveis fixos, mapa inteiro, seleção ou valor próprio
 Felder des Schriftkopfs bearbeiten	Editar os campos do carimbo
@@ -4505,3 +4495,39 @@ der Kommentar lautet schon so	o comentário já está assim
 {} Punkte frei verschoben – „Lage zurücksetzen“ holt sie zurück	{} tópicos movidos livremente – “Redefinir posição” os traz de volta
 {} Punkte umgehängt	{} tópicos pendurados em outro lugar
 Freie Lage ist aus: Umschalt + Ziehen verschiebt die Auswahl	Posição livre desativada: Shift + arrastar move a seleção
+Beziehung formatieren	Formatar relação
+Eigene	Personalizado
+Einfarbige Füllung	Preenchimento sólido
+Einfarbige Linie	Linha sólida
+Farbe, Farbverlauf und Muster des Themas	Cor, gradiente e padrão do tópico
+Farbe, Stärke und Strichart der Linie um das Thema	Cor, espessura e tipo de traço da linha em volta do tópico
+Farbverlauf	Preenchimento com gradiente
+Format-\nbereich	Painel\nFormatar
+Formatbereich rechts öffnen: Füllung, Linie, Effekte, Größe und Text im Einzelnen einstellen	Abrir o painel de formatação à direita: ajustar em detalhe preenchimento, linha, efeitos, tamanho e texto
+Formeffekte	Efeitos de Forma
+Formkontur	Contorno da Forma
+Formoptionen	Opções de Forma
+Fülleffekt	Preenchimento da Forma
+Füllung und Linie	Preenchimento e Linha
+Gesperrt	Bloqueado
+Größe und Eigenschaften	Tamanho e Propriedades
+Kein Leuchten	Sem brilho
+Kein Schatten	Sem sombra
+Keine Füllung	Sem preenchimento
+Keine Linie	Sem linha
+Leicht	Leve
+Leuchten	Brilho
+Musterfüllung	Preenchimento com padrão
+Richtung	Direção
+Rundum	Em toda a volta
+Schatten und Leuchten des Themas	Sombra e brilho do tópico
+Schrift und Textfüllung	Fonte e Preenchimento de Texto
+Sehr stark	Muito forte
+Stark	Forte
+Text und Notiz	Texto e nota
+Textfeld	Caixa de Texto
+Textfüllung	Preenchimento de Texto
+Textoptionen	Opções de Texto
+Thema formatieren: Form, Füllung, Linie, Effekte, Größe und Text	Formatar tópico: forma, preenchimento, linha, efeitos, tamanho e texto
+Voreinstellung	Predefinição
+Zweite Farbe	Segunda cor

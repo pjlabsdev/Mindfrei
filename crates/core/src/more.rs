@@ -222,13 +222,13 @@ pub fn kv(s: Option<&str>) -> Vec<(String, String)> {
 pub fn kv_get<'a>(v: &'a [(String, String)], k: &str) -> Option<&'a str> {
     v.iter().find(|(a, _)| a == k).map(|(_, b)| b.as_str())
 }
-fn kv_set(v: &mut Vec<(String, String)>, k: &str, val: Option<String>) {
+pub(crate) fn set_kv(v: &mut Vec<(String, String)>, k: &str, val: Option<String>) {
     v.retain(|(a, _)| a != k);
     if let Some(x) = val {
         v.push((k.into(), x));
     }
 }
-fn kv_encode(v: &[(String, String)]) -> Option<String> {
+pub(crate) fn kv_text(v: &[(String, String)]) -> Option<String> {
     (!v.is_empty()).then(|| v.iter().map(|(k, x)| format!("{k}={x}")).collect::<Vec<_>>().join(";"))
 }
 
@@ -249,6 +249,7 @@ fn edit_kv(s: &mut Session, id: NodeId, prop: &str, p: &Json, keys: &[(&str, &st
                 }
                 "bool" => x.as_bool().ok_or(format!("`{k}`: true/false erwartet"))?.to_string(),
                 "width" => format!("{}", x.as_f64().filter(|f| f.is_finite()).ok_or(format!("`{k}`: Zahl erwartet"))?.clamp(0.0, 20.0) as f32),
+                "percent" => format!("{}", x.as_f64().filter(|f| f.is_finite()).ok_or(format!("`{k}`: Zahl von 0 bis 100 erwartet"))?.clamp(0.0, 100.0) as f32),
                 "gradient" => {
                     let g = x.as_str().ok_or(format!("`{k}`: Text erwartet"))?;
                     if !matches!(g, "none" | "vertical" | "horizontal" | "radial") {
@@ -267,9 +268,9 @@ fn edit_kv(s: &mut Session, id: NodeId, prop: &str, p: &Json, keys: &[(&str, &st
             })
             .filter(|v| !v.is_empty())
         };
-        kv_set(&mut v, k, val);
+        set_kv(&mut v, k, val);
     }
-    let enc = kv_encode(&v);
+    let enc = kv_text(&v);
     s.map.nodes[id].set_prop(prop, enc.as_deref());
     Ok(json!({ prop.trim_start_matches("MINDFREI_").to_lowercase(): enc }))
 }

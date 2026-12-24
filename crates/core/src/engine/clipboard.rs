@@ -3,7 +3,7 @@
 
 use super::clip::{cut_subtree, paste_clip_ids, subtree_ids};
 use super::*;
-use crate::model::{Node, COMMENT, P_BORDER, P_FILL, P_HEIGHT, P_LINE, P_LINE_SPACING, P_PADDING, P_SHADOW, P_SHAPE, P_WIDTH, TASK_KEYS};
+use crate::model::{Node, COMMENT, P_BORDER, P_FILL, P_HEIGHT, P_LINE, P_LINE_SPACING, P_GLOW, P_PADDING, P_SHADOW, P_SHADOW_LOOK, P_SHAPE, P_WIDTH, TASK_KEYS};
 
 /// Ein einzelner Inhalt eines Themas.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -158,7 +158,7 @@ fn clear_look(n: &mut Node) {
     (n.background, n.color, n.text_color, n.font, n.align) = (None, None, None, None, None);
     (n.font_scale, n.offset, n.bend, n.free) = (None, None, None, None);
     (n.bold, n.italic, n.underline, n.strike) = (false, false, false, false);
-    for k in [P_SHAPE, P_BORDER, P_FILL, P_LINE, P_SHADOW, P_PADDING, P_WIDTH, P_HEIGHT, P_LINE_SPACING] {
+    for k in [P_SHAPE, P_BORDER, P_FILL, P_LINE, P_SHADOW, P_SHADOW_LOOK, P_GLOW, P_PADDING, P_WIDTH, P_HEIGHT, P_LINE_SPACING] {
         n.set_prop(k, None);
     }
 }

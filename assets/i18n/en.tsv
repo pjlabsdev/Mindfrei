@@ -1733,8 +1733,6 @@ Eine andere Mindmap als Hauptast oder als weitere Seiten übernehmen	Bring in an
 Ellipse	Ellipse
 Exportiert:	Exported:
 Farbe	Color
-Farbe, Stärke und Strichart des Rahmens	Color, weight and dash style of the border
-Farbverlauf und Muster	Gradient and pattern
 Feste Textbreite, Mindesthöhe und Innenrand	Fixed text width, minimum height and padding
 Form des Themas	Topic shape
 Form wie das Design	Shape from the design
@@ -1788,7 +1786,6 @@ Punkte mit … auswählen	Select topics with …
 Rahmen	Border
 Raute	Diamond
 Schatten	Shadow
-Schatten unter dem Thema	Shadow under the topic
 Sechseck	Hexagon
 Senkrecht	Vertical
 Senkrecht verteilen	Distribute vertically
@@ -3391,10 +3388,8 @@ Befehlsbezeichnungen immer anzeigen	Always show command labels
 Beispieltext	Sample text
 Das ist keine Anpassungsdatei von Mindfrei.	This is not a Mindfrei customization file.
 Farbe:	Color:
-Form und Füllung	Shape and fill
 Form und Linie der Map	Map shape and lines
 Form:	Shape:
-Füllung:	Fill:
 Ganze Map	Whole map
 Hinzufügen »	Add »
 Häufig verwendete Befehle	Popular commands
@@ -3403,7 +3398,6 @@ Importiert: Symbolleiste und eigene Tastenkürzel	Imported: toolbar and custom s
 Linienführung:	Line style:
 Menüband reduzieren	Collapse the ribbon
 Mindfrei-Anpassung	Mindfrei customization
-Muster:	Pattern:
 Nur Symbolleiste für den Schnellzugriff zurücksetzen	Reset only the Quick Access Toolbar
 Prozent:	Percent:
 Registerkarte „{}“	“{}” tab
@@ -3411,7 +3405,6 @@ Schriftart:	Font:
 Schriftfarbe:	Font color:
 Schriftgrad:	Size:
 Schriftschnitt:	Font style:
-Strichart:	Dash type:
 Symbolleiste für den Schnellzugriff	Quick Access Toolbar
 Symbolleiste für den Schnellzugriff:	Quick Access Toolbar:
 Symbolleiste für den Schnellzugriff anpassen …	Customize Quick Access Toolbar …
@@ -3424,13 +3417,11 @@ Unter dem Menüband anzeigen	Show below the ribbon
 Unter dem Menüband	Below the ribbon
 Über dem Menüband anzeigen	Show above the ribbon
 Über dem Menüband	Above the ribbon
-Verlauf:	Gradient:
 Weitere Befehle …	More commands …
 Weitere Steuerelemente	More controls
 Zeilenabstand:	Line spacing:
 Zoommodus	Zoom to
 Zu Symbolleiste für den Schnellzugriff hinzufügen	Add to Quick Access Toolbar
-Zweite Farbe:	Second color:
 « Entfernen	« Remove
 Absatz-Dialog	Paragraph dialog
 Absatz: Ausrichtung, Zeilenabstand, Textbreite und Innenrand	Paragraph: alignment, line spacing, text width and padding
@@ -3442,7 +3433,6 @@ Schnellzugriff über oder unter dem Menüband	Quick access above or below the ri
 Schriftart-Dialog	Font dialog
 Schriftart: Schrift, Schnitt, Größe, Farbe und Effekte mit Vorschau	Font: typeface, style, size, color and effects with preview
 Seitenansicht und Drucken	Print preview and print
-Thema formatieren: Form, Füllung, Rahmen, Schatten, Größe und Astlinie	Format topic: shape, fill, border, shadow, size and branch line
 Zoom-Dialog	Zoom dialog
 Zoom: feste Stufen, ganze Map, Auswahl oder eigener Wert	Zoom: fixed steps, whole map, selection or your own value
 Felder des Schriftkopfs bearbeiten	Edit title block fields
@@ -4505,3 +4495,39 @@ der Kommentar lautet schon so	the comment already reads like this
 {} Punkte frei verschoben – „Lage zurücksetzen“ holt sie zurück	{} topics moved freely – “Reset position” brings them back
 {} Punkte umgehängt	{} topics re-attached
 Freie Lage ist aus: Umschalt + Ziehen verschiebt die Auswahl	Free position is off: Shift + drag moves the selection
+Beziehung formatieren	Format Relationship
+Eigene	Custom
+Einfarbige Füllung	Solid fill
+Einfarbige Linie	Solid line
+Farbe, Farbverlauf und Muster des Themas	Color, gradient and pattern of the topic
+Farbe, Stärke und Strichart der Linie um das Thema	Color, width and dash style of the line around the topic
+Farbverlauf	Gradient fill
+Format-\nbereich	Format\nPane
+Formatbereich rechts öffnen: Füllung, Linie, Effekte, Größe und Text im Einzelnen einstellen	Open the format pane on the right: set fill, line, effects, size and text in detail
+Formeffekte	Shape Effects
+Formkontur	Shape Outline
+Formoptionen	Shape Options
+Fülleffekt	Shape Fill
+Füllung und Linie	Fill & Line
+Gesperrt	Locked
+Größe und Eigenschaften	Size & Properties
+Kein Leuchten	No glow
+Kein Schatten	No shadow
+Keine Füllung	No fill
+Keine Linie	No line
+Leicht	Light
+Leuchten	Glow
+Musterfüllung	Pattern fill
+Richtung	Direction
+Rundum	All around
+Schatten und Leuchten des Themas	Shadow and glow of the topic
+Schrift und Textfüllung	Font & Text Fill
+Sehr stark	Very strong
+Stark	Strong
+Text und Notiz	Text and note
+Textfeld	Text Box
+Textfüllung	Text Fill
+Textoptionen	Text Options
+Thema formatieren: Form, Füllung, Linie, Effekte, Größe und Text	Format topic: shape, fill, line, effects, size and text
+Voreinstellung	Presets
+Zweite Farbe	Second color

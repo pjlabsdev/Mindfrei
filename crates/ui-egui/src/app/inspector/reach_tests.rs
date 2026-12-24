@@ -73,7 +73,7 @@ fn fields_are_reached_from_every_view() {
 #[test]
 fn fields_are_reached_when_folded_or_scrolled_away() {
     all_reached("zugeklappt", |a| {
-        for t in ["Kommentare", "Tags", "Aufgabe", "Inhalt"] {
+        for t in ["Kommentare", "Tags", "Aufgabe", "Text und Notiz"] {
             if let Some(p) = at(a, t) {
                 super::tests::click(a, p);
             }

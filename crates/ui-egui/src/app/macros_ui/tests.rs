@@ -97,12 +97,8 @@ fn record_the_side_panel_and_dragging() {
     frame(&mut a, none, vec![]);
     let texts = frame(&mut a, none, vec![]);
 
-    // drittes Farbfeld unter „Markierung“: gelb
-    let label = texts.iter().find(|t| t.1 == "Markierung").map(|t| t.0).expect("Seitenleiste offen");
-    let mut fields = ctx.viewport(|v| v.prev_pass.widgets.layers().flat_map(|(_, ws)| ws.iter().map(|w| w.rect)).collect::<Vec<_>>());
-    fields.retain(|r| r.size() == vec2(20.0, 20.0) && r.left() >= label.x - 1.0 && r.top() > label.y);
-    fields.sort_by_key(|r| (r.top() as i32, r.left() as i32));
-    let at = fields[2].center();
+    // Formatbereich: Füllung wählen
+    let at = texts.iter().find(|t| t.1 == "Keine Füllung").map(|t| t.0 + vec2(5.0, 5.0)).expect("Formatbereich offen");
     for e in [vec![egui::Event::PointerMoved(at)], vec![button(at, true, none)], vec![button(at, false, none)]] {
         frame(&mut a, none, e);
     }
@@ -126,12 +122,12 @@ fn record_the_side_panel_and_dragging() {
     }
 
     let r = a.s.recorder.as_ref().unwrap();
-    assert_eq!(r.steps().iter().map(|s| s.cmd.as_str()).collect::<Vec<_>>(), ["format.marker", "node.set", "node.tags", "node.move"], "{:?}", r.steps());
+    assert_eq!(r.steps().iter().map(|s| s.cmd.as_str()).collect::<Vec<_>>(), ["node.fill", "node.set", "node.tags", "node.move"], "{:?}", r.steps());
     assert_eq!(r.skipped(), 0);
     a.s.execute("macro.stop", json!({"name": "Seitenleiste (Test)"})).unwrap();
     a.s.execute("macro.run", json!({"name": "Seitenleiste (Test)", "id": b1})).unwrap();
     let (old, new) = (&a.s.map.nodes[a1], &a.s.map.nodes[b1]);
-    assert_eq!((old.background.as_deref(), old.note.as_str(), old.tags()), (Some("#fbefb3"), "Größe", vec!["eilig".to_string()]));
+    assert_eq!((old.background.as_deref(), old.note.as_str(), old.tags()), (Some("none"), "Größe", vec!["eilig".to_string()]));
     assert_eq!((&new.background, &new.note, new.tags()), (&old.background, &old.note, old.tags()));
     assert!(old.offset.is_some_and(|o| o.1 > 40.0), "{:?}", old.offset);
     assert_eq!(new.offset, old.offset);

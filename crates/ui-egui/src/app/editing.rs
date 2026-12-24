@@ -164,6 +164,18 @@ impl Mindfrei {
         self.show_panel = true;
     }
 
+    /// Formatbereich auf einer Seite öffnen.
+    pub(super) fn open_format_pane(&mut self, page: inspector::Page) {
+        self.commit_edit();
+        self.open_topic_pane();
+        self.pane_page = page;
+    }
+
+    /// Ist der Formatbereich zu sehen (nicht der Reiter „Inhalt“)?
+    pub(super) fn format_pane_open(&self) -> bool {
+        self.show_panel && !self.tb_tools && self.pane_page != inspector::Page::Content
+    }
+
     /// Vollbild verlassen, wenn der Befehl einen Bereich zeigt, den es dort nicht gibt; `true`, wenn der
     /// Bereich schon offen war und der Befehl ihn nur wieder schließen würde.
     pub(super) fn leave_zen_for(&mut self, id: &str) -> bool {

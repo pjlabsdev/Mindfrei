@@ -239,6 +239,9 @@ pub(super) struct Settings {
     /// Seitenleiste mit Text, Notiz, Aufgabe …
     #[serde(default = "yes")]
     pub(super) show_panel: bool,
+    /// zuletzt offene Seite des Formatbereichs
+    #[serde(default)]
+    pub(super) pane_page: inspector::Page,
     /// Gantt: kritischen Pfad hervorheben
     #[serde(default)]
     pub(super) gantt_critical: bool,
@@ -324,6 +327,7 @@ impl Default for Settings {
             gantt_weeks: true,
             gantt_week_label: true,
             show_panel: true,
+            pane_page: Default::default(),
             gantt_critical: false,
             gantt_baseline: true,
             gantt_overdue: true,

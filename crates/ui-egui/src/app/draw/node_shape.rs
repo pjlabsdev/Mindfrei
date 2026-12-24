@@ -1,0 +1,147 @@
+//! Form und Füllung eines Themas: Fläche, Umriss, Verlauf und Muster.
+
+use super::*;
+
+impl Scene<'_> {
+    /// Fläche und Umriss nach eigener Form, Design oder Ebene; liefert die Textfarbe dazu.
+    pub(super) fn node_shape(&self, pen: &mut dyn Pen, p: &Placed, r: Rect) -> Color32 {
+        let map = self.map;
+        let t = self.theme;
+        let z = self.z;
+        let n = &map.nodes[p.id];
+        let col = branch_color(map, t, p.id);
+        let d = p.depth;
+        let shape = map.style.shape;
+        let free = p.dir == Dir::Free;
+        // „Keine Farbe“: keine Füllung, nur der Umriss bleibt sichtbar
+        let no_fill = crate::theme::is_no_color(n.background.as_deref());
+        let bg = if no_fill { None } else { n.background.as_deref().and_then(parse_hex) };
+        let plain_text = if n.link.is_some() { t.link } else { t.text };
+        let own_shape = node_shape(map, n);
+        let outline = own_shape.and_then(|k| shape_outline(k, r));
+        let own = own_shape.filter(|_| d > 0 || outline.is_some()).map(|k| {
+            // eigene Form: Füllung wie Hauptthemen (bzw. Hintergrundfarbe), Rand in Astfarbe
+            let fill = if no_fill { Color32::TRANSPARENT } else { bg.unwrap_or(if d <= 1 || free { col } else { mix(t.background, col, if t.dark { 0.22 } else { 0.12 }) }) };
+            let lw = 1.6 * z.sqrt();
+            match (&outline, k) {
+                (Some(pts), k) => {
+                    if convex(k) {
+                        pen.polygon(pts, fill);
+                    } else if fill.a() > 0 {
+                        pen.fill_shape(pts, fill);
+                    }
+                    let mut ring = pts.clone();
+                    ring.push(pts[0]);
+                    pen.polyline(&ring, lw, col, false);
+                    if k == "cylinder" {
+                        pen.polyline(&cylinder_rim(r), lw, col, false);
+                    }
+                }
+                (None, "underline") => pen.polyline(&[r.left_bottom(), r.right_bottom()], 2.0 * z.sqrt(), col, false),
+                (None, "plain") => {}
+                (None, "capsule") => pen.rect(r, r.height() / 2.0, fill, Some((lw, col))),
+                (None, "rect") => pen.rect(r, 1.5 * z, fill, Some((lw, col))),
+                (None, "sticky") => {
+                    pen.rect(r, 2.0 * z, fill, None);
+                    let f = 14.0 * z;
+                    pen.polygon(&[r.right_bottom() - vec2(f, 0.0), r.right_bottom() - vec2(0.0, f), r.right_bottom() - vec2(f, f)], mix(fill, Color32::BLACK, 0.18));
+                }
+                _ => pen.rect(r, 7.0 * z, fill, Some((lw, col))),
+            }
+            if fill.a() == 0 { plain_text } else { on(fill) }
+        });
+        if let Some(c) = own {
+            c
+        } else if let Some(c) = self.design_node(pen, p, r, bg, no_fill) {
+            c
+        } else if d == 0 {
+            let radius = (r.height() / 2.0).min(120.0);
+            if no_fill {
+                pen.rect(r, radius, Color32::TRANSPARENT, Some((2.0 * z.sqrt(), t.root_fill)));
+                plain_text
+            } else {
+                let fill = bg.unwrap_or(t.root_fill);
+                pen.rect(r, radius, fill, None);
+                if bg.is_some() { on(fill) } else { t.root_text }
+            }
+        } else if d == 1 || free {
+            if no_fill || (bg.is_none() && branch_uncolored(map, p.id)) {
+                pen.rect(r, 9.0 * z, Color32::TRANSPARENT, Some((1.6 * z.sqrt(), col)));
+                plain_text
+            } else {
+                let fill = bg.unwrap_or(col);
+                pen.rect(r, 9.0 * z, fill, None);
+                if bg.is_none() {
+                    pen.polyline(&[r.left_bottom() + vec2(6.0 * z, 1.5 * z), r.right_bottom() + vec2(-6.0 * z, 1.5 * z)], 2.0 * z, col.gamma_multiply(0.45), false);
+                }
+                on(fill)
+            }
+        } else {
+            let tint = mix(t.background, col, if t.dark { 0.22 } else { 0.12 });
+            let fill = if no_fill { Color32::TRANSPARENT } else { bg.unwrap_or(tint) };
+            let lw = (if d == 2 { 2.0 } else { 1.4 }) * z.sqrt();
+            match shape {
+                Shape::Underline => {
+                    if let Some(b) = bg {
+                        pen.rect(r, 4.0 * z, b, None);
+                    }
+                    pen.polyline(&[r.left_bottom(), r.right_bottom()], (if d == 2 { 2.2 } else { 1.4 }) * z.sqrt(), col, false);
+                }
+                Shape::Rounded => pen.rect(r, 7.0 * z, fill, Some((lw, col))),
+                Shape::Rect => pen.rect(r, 1.5 * z, fill, Some((lw, col))),
+                Shape::Capsule => pen.rect(r, r.height() / 2.0, fill, Some((lw, col))),
+                Shape::Plain => {
+                    if let Some(b) = bg {
+                        pen.rect(r, 4.0 * z, b, None);
+                    }
+                }
+            }
+            if let Some(b) = bg {
+                on(b)
+            } else {
+                plain_text
+            }
+        }
+    }
+
+    /// Eckenrundung und Vieleck, denen Schatten, Verlauf und eigener Rahmen eines Themas folgen.
+    pub(super) fn node_outline(&self, p: &Placed, r: Rect) -> (f32, Option<Vec<Pos2>>) {
+        let z = self.z;
+        let round = r.height() / 2.0;
+        if let Some(k) = node_shape(self.map, &self.map.nodes[p.id]) {
+            let corner = match k {
+                "capsule" => round,
+                "rect" => 1.5 * z,
+                "sticky" => 2.0 * z,
+                _ => 7.0 * z,
+            };
+            return (corner, shape_outline(k, r));
+        }
+        let free = p.dir == Dir::Free;
+        if let Some((d, _)) = design_in(self.map, self.theme.dark) {
+            let lk = d.level(p.depth, free);
+            return (level_radius(lk.shape, lk.round, r, z), design_kind(lk.shape).and_then(|k| shape_outline(k, r)));
+        }
+        let corner = match (p.depth, self.map.style.shape) {
+            (0, _) => round.min(120.0),
+            (1, _) => 9.0 * z,
+            _ if free => 9.0 * z,
+            (_, Shape::Rounded) => 7.0 * z,
+            (_, Shape::Rect) => 1.5 * z,
+            (_, Shape::Capsule) => round,
+            (_, Shape::Underline | Shape::Plain) => 4.0 * z,
+        };
+        (corner.min(round), None)
+    }
+}
+
+/// Eckenrundung der Form `shape` einer Ebene in einer Designvorlage.
+pub(super) fn level_radius(shape: u8, round: f32, r: Rect, z: f32) -> f32 {
+    match shape {
+        1 => (round * z).min(r.height() / 2.0),
+        2 => 0.0,
+        11 => r.height() / 2.0,
+        24 => r.height() * 0.4,
+        _ => 4.0 * z,
+    }
+}
