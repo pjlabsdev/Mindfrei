@@ -42,7 +42,7 @@ O Mindfrei é organizado como um programa de escritório: barra de título e fai
 
 - **Salvamento automático:** com a chave ligada, o Mindfrei grava cada alteração imediatamente no arquivo aberto. Só funciona em mapas que já têm arquivo.
 - **Acesso rápido:** os comandos de que você mais precisa, sempre a um clique. A pequena seta ao lado de Desfazer mostra o histórico; um clique em uma entrada desfaz todas as etapas até ela.
-- **Personalizar o acesso rápido:** o menu **⋯** liga e desliga os comandos comuns. **Mais comandos …** mostra todas as funções com seu ícone por grupo, inclusive designs, cores, formas, símbolos e margens individuais e os menus da faixa de opções: adicionar, remover, ordenar, inserir separadores, redefinir, importar e exportar como arquivo. Ali você também escolhe se a barra fica acima ou abaixo da faixa de opções. Mais rápido: clique com o botão direito em um botão, caixa ou miniatura da faixa de opções e escolha **Adicionar à barra de acesso rápido**.
+- **Personalizar o acesso rápido:** o menu **⋯** liga e desliga os comandos comuns. **Mais comandos …** mostra todas as funções com seu ícone por grupo, inclusive designs, cores, formas, símbolos e margens individuais e os menus da faixa de opções: adicionar, remover, ordenar, inserir separadores, redefinir, importar e exportar como arquivo com a extensão `.mfs`. Ali você também escolhe se a barra fica acima ou abaixo da faixa de opções. Mais rápido: clique com o botão direito em um botão, caixa ou miniatura da faixa de opções e escolha **Adicionar à barra de acesso rápido**.
 - **Título:** o nome do arquivo. Um ponto depois do nome indica alterações não salvas. Em mapas sem arquivo, aparece aqui o tópico central.
 - **Compartilhar:** exportar ou salvar uma cópia.
 

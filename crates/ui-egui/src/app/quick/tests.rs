@@ -210,6 +210,43 @@ fn customization_file_round_trip() {
     assert_eq!((q.items, keys.len()), (vec!["edit.copy".to_string()], 0));
 }
 
+#[test]
+fn customization_files_end_in_mfs_and_are_told_apart_by_content() {
+    use crate::app::native;
+    let dir = std::env::temp_dir().join(format!("mindfrei-anpassung-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let q = QuickAccess { items: vec!["edit.copy".into()], ..Default::default() };
+    native::take_requests();
+    native::answer(Some(vec![dir.join("Leiste")]), false);
+    Editor::new(&q).export(&[]);
+    let file = dir.join("Leiste.mfs");
+    let old = dir.join("Alt.json");
+    std::fs::copy(&file, &old).unwrap();
+    let import = |p: &std::path::Path| {
+        native::answer(Some(vec![p.to_path_buf()]), false);
+        let mut e = Editor::new(&QuickAccess::default());
+        e.import();
+        e
+    };
+    for p in [&file, &old] {
+        assert_eq!(import(p).draft, q, "{}", p.display());
+    }
+    let asked = native::take_requests();
+    assert_eq!((asked[0].file_name.as_str(), asked[0].filters[0].as_str()), ("Mindfrei-Anpassungen.mfs", "Mindfrei-Anpassung: mfs"));
+    assert_eq!(asked[1].filters, ["Mindfrei-Anpassung: mfs,json"]);
+
+    // gleiche Endung, andere Datei: Beide Importe sagen, wohin sie gehört, und ändern nichts
+    let all = dir.join("Alles.mfs");
+    let a = crate::app::headless::app(mindfrei_core::model::Map::new("Mitte"));
+    std::fs::write(&all, a.settings_json().to_string()).unwrap();
+    let e = import(&all);
+    assert!(e.draft == QuickAccess::default() && e.msg.contains("Erweitert"), "{}", e.msg);
+    let err = crate::app::settings_io::read(&file).err().unwrap();
+    assert!(err.contains("Schnellzugriff"), "{err}");
+    native::answer(None, false);
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
 /// Alle eigenen Zuordnungen führen zu Befehlen, die es gibt; „Kopieren“ meint im Bildformat das Bild.
 #[test]
 fn context_tabs_have_their_own_buttons() {

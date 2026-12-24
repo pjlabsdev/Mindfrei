@@ -21,7 +21,7 @@ pub struct Editor {
     pub left: Option<&'static str>,
     /// markierte Zeile rechts
     pub right: Option<usize>,
-    msg: String,
+    pub(super) msg: String,
 }
 
 impl Default for Editor {
@@ -197,24 +197,28 @@ impl Editor {
     }
 
     #[cfg(not(target_arch = "wasm32"))]
-    fn import(&mut self) {
+    pub(super) fn import(&mut self) {
+        use crate::app::settings_io::{is_settings, EXT, OLD_EXT};
         use crate::i18n::tr;
-        let Some(p) = native::FileDlg::new().add_filter(tr("Mindfrei-Anpassung"), &["json"]).pick_file() else { return };
-        self.msg = match std::fs::read_to_string(&p).ok().as_deref().and_then(import_text) {
+        let Some(p) = native::FileDlg::new().add_filter(tr("Mindfrei-Anpassung"), &[EXT, OLD_EXT]).pick_file() else { return };
+        let text = std::fs::read_to_string(&p).unwrap_or_default();
+        self.msg = match import_text(&text) {
             Some((q, keys)) => {
                 self.draft = q;
                 self.keys = Some(keys);
                 self.right = None;
                 tr("Importiert: Symbolleiste und eigene Tastenkürzel").into()
             }
+            None if is_settings(&text) => tr("Diese Datei enthält alle Einstellungen. Importieren Sie sie unter Datei › Einstellungen › Erweitert.").into(),
             None => tr("Das ist keine Anpassungsdatei von Mindfrei.").into(),
         };
     }
 
     #[cfg(not(target_arch = "wasm32"))]
-    fn export(&mut self, keys_now: &[(String, String)]) {
+    pub(super) fn export(&mut self, keys_now: &[(String, String)]) {
+        use crate::app::settings_io::EXT;
         use crate::i18n::tr;
-        let Some(p) = native::FileDlg::new().add_filter(tr("Mindfrei-Anpassung"), &["json"]).set_file_name("Mindfrei-Anpassungen.json").save_file() else { return };
+        let Some(p) = native::FileDlg::new().add_filter(tr("Mindfrei-Anpassung"), &[EXT]).set_file_name(format!("Mindfrei-Anpassungen.{EXT}")).save_file() else { return };
         let keys = self.keys.as_deref().unwrap_or(keys_now);
         self.msg = match std::fs::write(&p, export_text(&self.draft, keys)) {
             Ok(()) => format!("{} {}", tr("Exportiert:"), p.file_name().unwrap_or_default().to_string_lossy()),
