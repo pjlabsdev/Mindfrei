@@ -66,26 +66,9 @@ impl Mindfrei {
         ui.ctx().request_repaint();
     }
 
-    /// Auswahl der Zeitskala und „Heute“ in der Werkzeugzeile; liefert den gewählten Befehl.
-    pub(super) fn gantt_scale_tools(&self, ui: &mut Ui) -> Option<&'static str> {
-        let mut out = None;
-        let cur = SCALES.iter().find(|s| s.2 == self.gantt.day_w).map_or("Eigene Skala", |s| s.1);
-        crate::app::syslook::combo("gantt_scale")
-            .width(110.0)
-            .selected_text(crate::i18n::tr(cur))
-            .show_ui(ui, |ui| {
-                for (cmd, name, w) in SCALES {
-                    if ui.selectable_label(self.gantt.day_w == w, crate::i18n::tr(name)).clicked() {
-                        out = Some(cmd);
-                    }
-                }
-            })
-            .response
-            .tip(super::super::super::keys(crate::i18n::tr("Zeitskala; stufenlos mit ⌘ und Mausrad")));
-        if crate::app::syslook::pane_button(ui, None, crate::i18n::tr("Heute")).tip(crate::i18n::tr("Zum heutigen Tag rollen")).clicked() {
-            out = Some("view.ganttGoToday");
-        }
-        out
+    /// Gilt gerade diese Stufe der Zeitskala?
+    pub(in crate::app) fn gantt_scale_is(&self, cmd: &str) -> bool {
+        SCALES.iter().any(|s| s.0 == cmd && s.2 == self.gantt.day_w)
     }
 
     pub(in crate::app) fn gantt_toggle(&mut self, id: NodeId) {

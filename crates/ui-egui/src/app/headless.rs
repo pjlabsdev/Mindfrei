@@ -566,8 +566,8 @@ fn ribbon_fits_without_scrolling() {
     app.s.map.arrows.push(crate::model::Arrow { from: root, to: other, label: String::new(), color: None, bend: None, look: None });
     let name = ribbon::tab_label;
     let mut wide = Vec::new();
-    // Register Ansicht auch in der Gantt-Ansicht (dort mit den Kontrollkästchen der Zeitachse)
-    for (tab, view) in (0..=ribbon::GR_TAB).map(|t| (t, View::Map)).chain([(5, View::Gantt)]) {
+    // Register Ansicht auch in der Gantt-Ansicht (dort ohne die Gruppe Gliederung), dazu ihr eigenes
+    for (tab, view) in (0..=ribbon::GR_TAB).map(|t| (t, View::Map)).chain([(5, View::Gantt), (ribbon::GA_TAB, View::Gantt)]) {
         app.ribbon_tab = tab;
         app.view = view;
         // Format steht nur, solange der Schriftkopf nicht gewählt ist

@@ -197,6 +197,8 @@ impl Mindfrei {
                     backstage::axis_fields(self, ui, backstage::DIALOG_LABEL_W);
                     heading(ui, "Sammelbalken");
                     backstage::summary_fields(self, ui, backstage::DIALOG_LABEL_W);
+                    heading(ui, "Soll-Ist");
+                    backstage::plan_fields(self, ui);
                 });
                 if r.is("OK") {
                     return;

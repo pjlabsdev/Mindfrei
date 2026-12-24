@@ -167,6 +167,10 @@ impl Check {
         c.app.open_grid_tools();
         c.frames("Register Raster");
         c.app.close_grid_tools();
+        let view = std::mem::replace(&mut c.app.view, View::Gantt);
+        c.app.ribbon_tab = ribbon::GA_TAB;
+        c.frames("Register Gantt");
+        c.app.view = view;
         c.app.exec("style.paper", serde_json::json!({"paper": "none"}));
         // Kontext-Register „Schriftkopf“ mit Feld in Bearbeitung
         c.app.exec("style.paper", serde_json::json!({"titleBlock": {"on": true}}));

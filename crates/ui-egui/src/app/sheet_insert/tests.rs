@@ -130,6 +130,9 @@ fn focus_ends_and_other_views_explain() {
     assert!(p.app.view_root.is_none() && title_visible(&p));
     let mut p = probe(SMALL, None);
     p.app.view = View::Gantt;
+    // die Ansicht holt ihr eigenes Register nach vorn, zurück zu Einfügen
+    p.frames(vec![], 2);
+    p.app.ribbon_tab = 1;
     press(&mut p, "kopf");
     assert!(p.app.page_setup().title_block.visible() && p.app.view == View::Gantt);
     assert!(p.app.status.starts_with("Eingefügt"), "{}", p.app.status);

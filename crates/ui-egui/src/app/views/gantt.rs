@@ -61,49 +61,9 @@ impl Mindfrei {
             rows.retain(|r| r.end.or(r.start).zip(pv.from).is_none_or(|(e, f)| e >= f) && r.start.or(r.end).zip(pv.to).is_none_or(|(s, t)| s <= t));
         }
         let frame = egui::Frame::NONE.fill(k.card).inner_margin(egui::Margin::same(16));
-        let mut tool: Option<&'static str> = None;
-        let mut add = false;
         let mut finish = None;
         frame.show(ui, |ui| {
             ui.set_min_size(ui.available_size());
-            if paper.is_none() {
-                ui.horizontal_wrapped(|ui| {
-                    add = crate::app::syslook::pane_button(ui, super::super::icons::Icon::Plus, crate::i18n::tr("Aufgabe")).tip(crate::i18n::tr("Neue Aufgabe nach der ausgewählten anlegen (Enter)")).clicked();
-                    let diamond = rows.iter().any(|r| r.id == self.s.sel && !r.summary) && crate::more::is_milestone(&self.s.map.nodes[self.s.sel]);
-                    let task = gate(self.targets().iter().any(|t| rows.iter().any(|r| r.id == *t && !r.summary)), "Zuerst eine Aufgabe im Diagramm anklicken");
-                    let mark = ui.gated(task.clone(), "Meilenstein", |ui| crate::app::syslook::pane_toggle(ui, diamond, crate::i18n::tr("Meilenstein"))).inner;
-                    if mark.tip(crate::i18n::tr("Ausgewählte Aufgabe als Meilenstein (Raute) markieren")).clicked() {
-                        tool = Some("task.milestone");
-                    }
-                    #[cfg(not(target_arch = "wasm32"))]
-                    if crate::app::syslook::pane_button(ui, super::super::icons::Icon::Export, crate::i18n::tr("Als Tabelle exportieren …")).tip(crate::i18n::tr("Aufgaben mit Zeitachse für Excel oder als CSV für andere Tabellenprogramme")).clicked() {
-                        tool = Some("file.exportTasks");
-                    }
-                    #[cfg(not(target_arch = "wasm32"))]
-                    if crate::app::syslook::pane_button(ui, super::super::icons::Icon::Export, crate::i18n::tr("Diagramm exportieren …")).tip(crate::i18n::tr("Gantt-Diagramm als PDF oder Bild, Zeitraum und Inhalt wählbar")).clicked() {
-                        tool = Some("file.exportPage");
-                    }
-                    let linking = self.gantt_links.by_click;
-                    let ready = if linking { Gate::OPEN } else { gate(rows.iter().any(|r| r.id == self.s.sel && !r.summary), "Zuerst eine Aufgabe im Diagramm anklicken") };
-                    let link = ui.gated(ready, "Verknüpfen", |ui| crate::app::syslook::pane_toggle(ui, linking, crate::i18n::tr("Verknüpfen"))).inner;
-                    if link.tip(crate::i18n::tr("Ausgewählte Aufgabe mit der nächsten angeklickten verknüpfen: die zweite beginnt erst nach der ersten")).clicked() {
-                        self.gantt_link_toggle();
-                    }
-                    let mut show_critical = self.gantt.critical;
-                    if ui.sys_checkbox(&mut show_critical, crate::i18n::tr("Kritischer Pfad")).tip(crate::i18n::tr("Aufgaben hervorheben, die das Ende des Plans bestimmen: verspätet sich eine, verspätet sich alles")).changed() {
-                        tool = Some("view.ganttCritical");
-                    }
-                    if let Some(cmd) = self.gantt_track_menu(ui).or(self.gantt_scale_tools(ui)) {
-                        tool = Some(cmd);
-                    }
-                    // Legende nur, wenn sie ganz in die Zeile passt (sonst bricht sie mitten im Satz um)
-                    let legend = ui.painter().layout_no_wrap(crate::i18n::tr("AT = Arbeitstage (Montag bis Freitag)").into(), FontId::proportional(11.5), k.dim);
-                    if legend.size().x < ui.available_size_before_wrap().x {
-                        ui.label(legend);
-                    }
-                });
-                ui.add_space(6.0);
-            }
             if rows.is_empty() {
                 if std::mem::take(&mut self.gantt_view.go_today) {
                     self.no_change(gates::name_of("view.ganttGoToday"), "Noch keine Aufgaben mit Datum");
@@ -118,9 +78,6 @@ impl Mindfrei {
             finish = self.gantt_chart(ui, &t, &k, &rows, &links, &critical);
         });
         self.finish_edit(finish, false);
-        if add {
-            self.add_task();
-        }
         // Ansicht gewechselt oder Punkt gelöscht, während gezogen wurde
         if !ui.input(|i| i.pointer.any_down()) {
             self.gantt_drag = None;
@@ -128,9 +85,6 @@ impl Mindfrei {
             if !self.gantt_links.by_click {
                 self.gantt_links.from = None;
             }
-        }
-        if let Some(cmd) = tool {
-            self.run(cmd);
         }
     }
 
@@ -213,6 +167,11 @@ impl Mindfrei {
             let heading = ui.painter().with_clip_rect(clip.intersect(right));
             self.gantt_wheel(ui, seen.intersect(right), chart_left, view.min.x);
             self.gantt_axis_input(ui, Rect::from_min_max(pos2(chart_left, seen.top()), pos2(seen.right(), seen.top() + head)));
+            if paper.is_none() {
+                // „AT“ in der Spalte Dauer
+                let title = Rect::from_min_max(pos2(chart_left - 70.0, seen.top() + head - 24.0), pos2(chart_left, seen.top() + head));
+                ui.interact(title, ui.scope_id().with("gantt-days"), Sense::hover()).tip(crate::i18n::tr("AT = Arbeitstage (Montag bis Freitag)"));
+            }
             // Überschriften der Namensspalte, wie in der Tabelle von MS Project
             let (left, y) = (seen.left(), seen.top() + head - 15.0);
             let names_head = ui.painter();

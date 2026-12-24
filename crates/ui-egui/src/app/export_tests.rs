@@ -108,6 +108,23 @@ fn week_label_can_be_left_out() {
     assert!(!without.contains("KW") && without.matches(">16<").count() > with.matches(">16<").count(), "nur die Zahl");
 }
 
+/// Basisplan: ohne festgehaltenen Plan nennt der Schalter den Grund, danach blendet er die Linien aus
+/// und wieder ein, auch auf Papier.
+#[test]
+fn baseline_can_be_hidden() {
+    let mut a = app(plan(2));
+    let bare = svg(&mut a, &view(Shown::Gantt));
+    assert!(!a.gate("view.ganttBaseline").open());
+    a.run("task.keepPlan");
+    assert!(a.gate("view.ganttBaseline").open() && a.gantt.baseline);
+    let shown = svg(&mut a, &view(Shown::Gantt));
+    assert_ne!(shown, bare, "Basisplan fehlt");
+    a.run("view.ganttBaseline");
+    assert_eq!(svg(&mut a, &view(Shown::Gantt)), bare, "Basisplan ist noch zu sehen");
+    a.run("view.ganttBaseline");
+    assert_eq!(svg(&mut a, &view(Shown::Gantt)), shown);
+}
+
 #[test]
 fn gantt_links_and_critical_path_reach_the_paper() {
     let mut a = app(plan(2));

@@ -50,36 +50,16 @@ pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         // wie Lineal, Gitternetzlinien und Navigationsbereich in Word: Kontrollkästchen; der kleine
         // Pfeil öffnet wie in PowerPoint die Einstellungen des Rasters
         column(ui, |ui| {
-            if check(ui, "Raster", "Raster im Hintergrund", app.s.map.style.grid) {
+            if check_if(ui, "Raster", "Raster im Hintergrund", app.s.map.style.grid, app.gate("style.grid")) {
                 app.run("style.grid");
             }
-            if check(ui, "Übersichtskarte", "Kleine Gesamtansicht unten rechts", app.minimap) {
+            if check_if(ui, "Übersichtskarte", "Kleine Gesamtansicht unten rechts", app.minimap, app.gate("view.minimap")) {
                 app.run("view.minimap");
             }
             if check(ui, "Eigenschaften", "Seitenleiste mit Text, Notiz, Aufgabe …", app.show_panel) {
                 app.run("view.panel");
             }
         });
-        // in der Gantt-Ansicht: Zeitachse per Kontrollkästchen, wie Lineal und Gitternetzlinien
-        // im Register Ansicht von Word
-        if app.view == View::Gantt {
-            column(ui, |ui| {
-                let g = app.gantt;
-                if check(ui, "Heute-Linie", "Gantt: senkrechte rote Linie beim heutigen Datum", g.today) {
-                    app.run("view.ganttToday");
-                }
-                if check(ui, "Jahr", "Gantt: Zeile mit dem Jahr über den Monaten", g.year) {
-                    app.run("view.ganttYear");
-                }
-                ui.horizontal(|ui| {
-                    ui.spacing_mut().item_spacing.x = 0.0;
-                    if check(ui, "Wochen", "Gantt: Zeile mit den Kalenderwochen (KW nach ISO 8601)", g.weeks) {
-                        app.run("view.ganttWeeks");
-                    }
-                    week_menu(app, ui, k);
-                });
-            });
-        }
     });
     if open {
         app.run("view.gridSettings");
@@ -118,33 +98,31 @@ pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     if open {
         app.run("dialog.zoom");
     }
-    // die Gantt-Ansicht zeigt alle
-    // Aufgaben unabhängig vom Einklappen, dort steht stattdessen die Zeitachse unter Anzeigen
-    if app.view == View::Gantt {
-        return;
+    // die Gantt-Ansicht zeigt alle Aufgaben unabhängig vom Einklappen
+    if app.view != View::Gantt {
+        group(ui, k, "Gliederung", |ui| {
+            column(ui, |ui| {
+                for lv in 1..=3 {
+                    let id = format!("view.level.{lv}");
+                    if small(ui, k, Icon::Level(lv), &crate::i18n::trf("Ebene {}", &[&lv]), &crate::i18n::trf("Nur bis Ebene {} zeigen", &[&lv]), false, app.gate(&id)).clicked() {
+                        app.run(&id);
+                    }
+                }
+            });
+            column(ui, |ui| {
+                let folded = app.s.map.nodes[app.s.sel].folded;
+                for (icon, label, tip, on, id) in [
+                    (Icon::Fold, "Ast einklappen", "Unterpunkte ein- oder ausblenden (Leertaste)", folded, "node.fold"),
+                    (Icon::CollapseAll, "Alles einklappen", "Alle Äste der Map einklappen", false, "view.collapseAll"),
+                    (Icon::ExpandAll, "Alles ausklappen", "Alle Äste der Map ausklappen", false, "view.expandAll"),
+                ] {
+                    if small(ui, k, icon, label, tip, on, app.gate(id)).clicked() {
+                        app.run(id);
+                    }
+                }
+            });
+        });
     }
-    group(ui, k, "Gliederung", |ui| {
-        column(ui, |ui| {
-            for lv in 1..=3 {
-                let id = format!("view.level.{lv}");
-                if small(ui, k, Icon::Level(lv), &crate::i18n::trf("Ebene {}", &[&lv]), &crate::i18n::trf("Nur bis Ebene {} zeigen", &[&lv]), false, app.gate(&id)).clicked() {
-                    app.run(&id);
-                }
-            }
-        });
-        column(ui, |ui| {
-            let folded = app.s.map.nodes[app.s.sel].folded;
-            for (icon, label, tip, on, id) in [
-                (Icon::Fold, "Ast einklappen", "Unterpunkte ein- oder ausblenden (Leertaste)", folded, "node.fold"),
-                (Icon::CollapseAll, "Alles einklappen", "Alle Äste der Map einklappen", false, "view.collapseAll"),
-                (Icon::ExpandAll, "Alles ausklappen", "Alle Äste der Map ausklappen", false, "view.expandAll"),
-            ] {
-                if small(ui, k, icon, label, tip, on, app.gate(id)).clicked() {
-                    app.run(id);
-                }
-            }
-        });
-    });
     group(ui, k, "Makros", |ui| {
         macros_button(app, ui, k);
     });
@@ -163,23 +141,6 @@ pub(in crate::app) fn paper_mode_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok
             if office::menu_row(ui, k, Lead::Icon(icon), tr(label), "", app.canvas_mode == mode, true).clicked() {
                 app.run(id);
             }
-        }
-    });
-}
-
-/// Pfeil neben „Wochen“: „KW 52“ oder nur „52“.
-fn week_menu(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let b = menu_arrow(ui, k, "Beschriftung der Kalenderwochen", true);
-    quick::named(ui, "view.ganttWeekLabel", b.rect);
-    keytips::register(ui.ctx(), tr("Beschriftung der Kalenderwochen"), b.rect);
-    crate::app::syslook::popup(&b).show(|ui| {
-        ui.set_width(220.0);
-        if office::menu_row(ui, k, Lead::None, tr("„KW“ vor der Wochenzahl"), "", app.gantt.week_label, gate(app.gantt.weeks, "Zuerst „Wochen“ einschalten")).clicked() {
-            app.run("view.ganttWeekLabel");
-        }
-        ui.separator();
-        if office::menu_row(ui, k, Lead::None, tr("Zeitachse und Sammelbalken …"), "", false, true).clicked() {
-            app.run("dialog.gantt");
         }
     });
 }

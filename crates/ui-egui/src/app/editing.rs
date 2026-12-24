@@ -134,8 +134,9 @@ impl Mindfrei {
     }
 
     /// Kontext-Register Bildformat: nur solange der ausgewählte Punkt ein Bild oder Clipart hat.
+    /// Bilder zeigt nur die Mindmap.
     pub(super) fn im_tab_shown(&self) -> bool {
-        self.pt_tab_shown() && self.s.map.nodes[self.s.sel].image.is_some()
+        self.view == View::Map && self.pt_tab_shown() && self.s.map.nodes[self.s.sel].image.is_some()
     }
 
     /// Register Bildformat aufschlagen (nach dem Einfügen und beim Doppelklick auf ein Bild).

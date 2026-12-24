@@ -138,7 +138,7 @@ impl Mindfrei {
     }
 
     /// Knopf „Verknüpfen“: von der ausgewählten Aufgabe zur nächsten angeklickten.
-    pub(super) fn gantt_link_toggle(&mut self) {
+    pub(in crate::app) fn gantt_link_toggle(&mut self) {
         let on = self.gantt_links.from.is_none();
         self.gantt_links = GanttLinks { from: on.then_some(self.s.sel), by_click: on, sel: None };
     }

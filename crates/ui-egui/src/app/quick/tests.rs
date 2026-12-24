@@ -87,9 +87,10 @@ fn ribbon_buttons_map_to_known_commands() {
     let mut p = Probe::new();
     p.w = 3000.0;
     let (mut found, mut open) = (0, Vec::new());
-    for tab in (0..ribbon::TABS.len()).chain([ribbon::PT_TAB, ribbon::PP_TAB, ribbon::GR_TAB, ribbon::IM_TAB, ribbon::TD_TAB, ribbon::TL_TAB, ribbon::LN_TAB, ribbon::TB_TAB]) {
+    for tab in (0..ribbon::TABS.len()).chain([ribbon::PT_TAB, ribbon::PP_TAB, ribbon::GR_TAB, ribbon::IM_TAB, ribbon::TD_TAB, ribbon::TL_TAB, ribbon::LN_TAB, ribbon::TB_TAB, ribbon::GA_TAB]) {
         p.app.page_tools = tab == ribbon::PP_TAB;
         p.app.grid_tools = tab == ribbon::GR_TAB;
+        p.app.view = if tab == ribbon::GA_TAB { View::Gantt } else { View::Map };
         p.app.sel_arrow = None;
         if tab == ribbon::LN_TAB {
             relation(&mut p);

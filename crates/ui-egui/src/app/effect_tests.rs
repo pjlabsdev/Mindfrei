@@ -54,7 +54,8 @@ fn a_new_topic_comes_into_view() {
         far_away(&mut p);
         let n = p.app.s.map.nodes.len();
         p.app.run(id);
-        if p.app.s.map.nodes.len() > n && p.app.s.sel >= n {
+        // „Neue Aufgabe“ wechselt in die Gantt-Ansicht, dort rollt die Zeile ins Bild
+        if p.app.s.map.nodes.len() > n && p.app.s.sel >= n && p.app.view == View::Map {
             ids.push(*id);
         }
     }

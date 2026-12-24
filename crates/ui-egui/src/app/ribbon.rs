@@ -28,6 +28,7 @@ mod page_buttons;
 mod title_block;
 mod tab_page;
 mod tab_grid;
+mod tab_gantt;
 mod galleries;
 mod layout_gallery;
 mod tab_view;
@@ -57,6 +58,7 @@ pub(in crate::app) use page_buttons::{orientation_button, page_number_button, sc
 pub(in crate::app) use tab_picture::style_picture;
 use tab_page::*;
 use tab_grid::*;
+use tab_gantt::*;
 pub(in crate::app) use tab_grid::{grid_anchor_button, grid_color_button, grid_major_button, MAJORS};
 pub(in crate::app) use tab_page::{mm_field, mm_text};
 use tab_line::*;
@@ -93,6 +95,8 @@ pub const TL_TAB: usize = TABS.len() + 5;
 pub const LN_TAB: usize = TABS.len() + 6;
 /// Kontext-Register „Raster“: öffnet sich beim Einschalten des Rasters und über „Raster einstellen“.
 pub const GR_TAB: usize = TABS.len() + 7;
+/// Kontext-Register „Gantt“: solange die Gantt-Ansicht zu sehen ist.
+pub const GA_TAB: usize = TABS.len() + 8;
 /// Register „Ansicht“
 pub const VIEW_TAB: usize = 5;
 
@@ -107,6 +111,7 @@ pub fn tab_label(tab: usize) -> &'static str {
         PP_TAB => "Papierformat",
         LN_TAB => "Linienformat",
         GR_TAB => "Raster",
+        GA_TAB => "Gantt",
         _ => TABS.get(tab).copied().unwrap_or("?"),
     }
 }

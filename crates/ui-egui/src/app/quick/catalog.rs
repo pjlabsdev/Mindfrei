@@ -56,7 +56,7 @@ impl Source {
         let mut v = vec![Source::Popular, Source::NotInRibbon, Source::All, Source::Tab("Datei")];
         v.extend(ribbon::TABS.iter().map(|t| Source::Tab(t)));
         v.extend(["Format", "Linienformat"].map(Source::Tab));
-        v.extend(["Schriftkopf", "Papierformat", "Raster", "Bildformat", "Tabellenentwurf", "Tabellenlayout"].map(Source::Tab));
+        v.extend(["Schriftkopf", "Papierformat", "Raster", "Gantt", "Bildformat", "Tabellenentwurf", "Tabellenlayout"].map(Source::Tab));
         v
     }
 
@@ -104,8 +104,8 @@ pub fn tab_of(id: &str) -> Option<&'static str> {
         | "node.moveBottom" | "node.copyInto" | "node.split" | "node.merge" | "font.bigger" | "font.smaller" | "format.painter" | "format.painterMulti" | "format.clearChar" | "dialog.font" | "dialog.paragraph"
         | "find" | "find.replace" => "Start",
         "view.sheetManager" | "view.sheetFields" | "view.sheetSave" | "view.sheetImport" | "view.sheetExport" => "Schriftkopf",
-        "view.collapseAll" | "view.expandAll" | "node.fold" | "view.paperLight" | "view.paperDark" | "view.paperUi" | "style.grid" | "view.map" | "view.outline" | "view.gantt" | "view.brainstorm" | "view.kanban" | "view.focus" | "view.zen" | "view.ribbon" | "view.darkMode" | "view.minimap" | "view.panel" | "view.ganttToday"
-        | "view.ganttYear" | "view.ganttWeeks" | "view.ganttWeekLabel" | "view.ganttSummary" | "dialog.gantt" | "view.zoom100" | "view.fit" | "view.selection" | "view.zoomIn" | "view.zoomOut" | "dialog.zoom" => "Ansicht",
+        "view.collapseAll" | "view.expandAll" | "node.fold" | "view.paperLight" | "view.paperDark" | "view.paperUi" | "style.grid" | "view.map" | "view.outline" | "view.gantt" | "view.brainstorm" | "view.kanban" | "view.focus" | "view.zen" | "view.ribbon" | "view.darkMode" | "view.minimap" | "view.panel"
+        | "view.zoom100" | "view.fit" | "view.selection" | "view.zoomIn" | "view.zoomOut" | "dialog.zoom" => "Ansicht",
         "edit.duplicate" | "edit.cut" | "edit.copy" | "edit.paste" | "edit.pasteSpecial" | "edit.undo" | "edit.redo" | "edit.selectAll" => "Start",
         // steht in der Titelleiste
         "file.autosave" | "help.palette" => return None,
@@ -123,6 +123,8 @@ pub fn tab_of(id: &str) -> Option<&'static str> {
         _ if any(&["view.level."]) => "Ansicht",
         _ if any(&["table.option.", "table.border."]) => "Tabellenentwurf",
         _ if any(&["table.quick."]) => "Einfügen",
+        "dialog.gantt" | "task.milestone" | "task.unlink" | "task.keepPlan" | "task.dropPlan" | "file.exportTasks" => "Gantt",
+        _ if any(&["view.gantt"]) => "Gantt",
         "help.manual" | "help.keys" | "help.about" | "help.update" | "dev.mode" | "dev.log" | "dev.file" => "Hilfe",
         "view.pageTools" => "Papierformat",
         "view.gridSettings" => "Ansicht",

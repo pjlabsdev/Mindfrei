@@ -188,7 +188,7 @@ A interface e a área de trabalho são ajustadas separadamente:
 ## Mostrar
 
 - **Grade:** grade no fundo. Ao ativá-la, abre-se a guia **Grade** com todas as configurações; se a grade já estiver ativa, a seta pequena no canto inferior direito do grupo abre a guia (capítulo sobre design, cores e página).
-- **Mapa geral:** pequena visão geral no canto inferior direito.
+- **Mapa geral:** pequena visão geral no canto inferior direito. A grade e o mapa geral só existem na exibição Mapa mental; nas outras exibições as duas caixas ficam esmaecidas.
 - **Propriedades:** painel lateral com todos os dados do tópico selecionado.
 
 # Conteúdos dos tópicos {#inhalte}
@@ -397,7 +397,7 @@ Um clique em **Papel** (Layout › Página) abre a guia **Tamanho do papel** com
 
 ## Grade
 
-A seta pequena no canto inferior direito do grupo **Mostrar** (guia **Exibir**) abre a guia **Grade**. Ela também aparece assim que você ativa a grade e fica aberta até você pressionar Esc ou escolher **Fechar grade**. Os **modelos**, como papel quadriculado ou milimetrado, definem de uma vez o tipo, o espaçamento e as linhas principais.
+A seta pequena no canto inferior direito do grupo **Mostrar** (guia **Exibir**) abre a guia **Grade**. Ela também aparece assim que você ativa a grade e fica aberta até você pressionar Esc ou escolher **Fechar grade**. Os **modelos**, como papel quadriculado ou milimetrado, definem de uma vez o tipo, o espaçamento e as linhas principais. Nas outras exibições a guia fica oculta; ao voltar ao mapa mental, ela reaparece.
 
 - **Espaçamento** e **Linhas principais:** largura da grade em milímetros e quais linhas são mais fortes.
 - **Cor** e **Opacidade:** conforme o papel ou cor própria. Se quiser, a grade também aparece na impressão, no PDF e em imagens.
@@ -418,10 +418,10 @@ O mapa como lista recuada, como em um editor de texto. `Tab` e `Shift+Tab` mudam
 
 ## Gantt
 
-Todos os tópicos com início e fim como barras em uma linha do tempo, com responsável e progresso.
+Todos os tópicos com início e fim como barras em uma linha do tempo, com responsável e progresso. Com este modo, a guia **Gantt** se abre na faixa de opções. Ela reúne tudo do diagrama: **Tarefas**, **Escala de tempo**, **Linha do tempo**, **Barras**, **Previsto/real** e **Exportar**.
 
-- Você cria tarefas com **Inserir › Tarefa**. Ou aqui mesmo: **+ Tarefa** acima do diagrama ou `Enter` cria uma tarefa depois da selecionada, `F2` muda o nome e `Delete` a exclui. As setas vão de linha em linha e recolhem ou expandem; um clique direito mostra o menu da tarefa. Com `⌘` ou `Shift` pressionada você seleciona várias.
-- **Marco:** No painel **Propriedades**, seção **Tarefa**, escolha **Marco** em **Tipo** e informe a data. Ele aparece como losango no cronograma. Uma tarefa que começa e termina no mesmo dia vira marco sozinha; com **Tarefa** ela continua sendo uma barra. O botão **Marco** acima do diagrama também alterna.
+- Você cria tarefas com **Inserir › Tarefa**. Ou aqui mesmo: **Nova tarefa** na guia **Gantt** ou `Enter` cria uma tarefa depois da selecionada, `F2` muda o nome e `Delete` a exclui. As setas vão de linha em linha e recolhem ou expandem; um clique direito mostra o menu da tarefa. Com `⌘` ou `Shift` pressionada você seleciona várias.
+- **Marco:** No painel **Propriedades**, seção **Tarefa**, escolha **Marco** em **Tipo** e informe a data. Ele aparece como losango no cronograma. Uma tarefa que começa e termina no mesmo dia vira marco sozinha; com **Tarefa** ela continua sendo uma barra. O botão **Marco** da guia **Gantt** também alterna.
 - Arraste uma barra com o mouse para mover a tarefa; arraste a extremidade esquerda ou direita para mudar só o **Início** ou o **Término**. A nova data aparece enquanto você arrasta; `Esc` cancela.
 - **Vincular tarefas:** passe sobre uma linha e arraste o pequeno círculo à direita da barra até outra tarefa. Ela então só começa depois da primeira. Sem arrastar, use **Vincular**: selecione uma tarefa, pressione o botão e clique na segunda.
 - Se uma tarefa se alonga ou muda de data, as tarefas vinculadas seguintes se deslocam automaticamente. Os dias úteis continuam iguais e os intervalos ficam como folga.
@@ -430,13 +430,13 @@ Todos os tópicos com início e fim como barras em uma linha do tempo, com respo
 - Tópicos com tarefas abaixo mostram uma **barra de resumo** do primeiro início ao último término. O triângulo antes do nome oculta e mostra as tarefas abaixo. Você pode ajustar a forma, a cor e o progresso das barras de resumo ou ocultá-las por completo.
 - Ajuste a escala de tempo para **Plano inteiro**, **Dias**, **Semanas** ou **Meses**, ou continuamente com `⌘` e a roda do mouse. **Hoje** rola até o dia de hoje. Os nomes e o cabeçalho ficam fixos ao rolar.
 - Altere o **progresso** arrastando a pequena seta abaixo da barra.
-- **Previsto/real › Guardar o plano atual** guarda todas as datas. Uma fina barra cinza mostra depois o plano original, e a dica da barra informa a diferença em dias úteis.
-- Tarefas cujo término passou e que ainda não estão em 100 % aparecem em vermelho (pode ser desligado no mesmo menu).
+- **Previsto/real › Guardar plano** guarda todas as datas. Uma fina barra cinza mostra depois o plano original, e a dica da barra informa a diferença em dias úteis. A caixa **Linha de base** ao lado oculta e mostra as barras cinzas; a impressão e a exportação seguem essa escolha.
+- Tarefas cujo término passou e que ainda não estão em 100 % aparecem em vermelho (pode ser desligado com **Barras › Atrasos em vermelho**).
 - “DU” significa dias úteis (de segunda a sexta).
-- **Exportar como tabela** salva as tarefas com linha do tempo como pasta de trabalho do Excel. No Excel, as barras acompanham as datas alteradas. As tarefas vinculadas são adiadas quando uma predecessora termina mais tarde; para movê-las, altere **Frühestens ab** (início mais cedo) ou **Dauer** (duração). A linha de hoje e a linha do tempo também acompanham. CSV para outras planilhas também está disponível.
-- **Exportar diagrama …** abre **Arquivo › Exportar** com o diagrama de Gantt como PDF ou imagem. Planos longos ocupam várias folhas, com a linha do tempo em cada uma.
-- Na guia **Exibir**, as caixas do grupo **Mostrar** (no modo Gantt) ligam e desligam a **Linha de hoje** (vermelha, na data de hoje), a linha **Ano** e a linha **Semanas** (semanas do calendário, ISO 8601). A seta ao lado define se “S” aparece antes do número da semana (“S52” ou só “52”); a exportação e a impressão seguem essa escolha.
-- **Configurar a linha do tempo e as barras de resumo:** clique duas vezes na linha do tempo, no alto (ano, mês, semana ou dia). O diagrama mostra cada mudança na hora e **Cancelar** a desfaz. Os mesmos campos ficam em **Arquivo › Configurações › Gantt** e valem também para impressão e exportação.
+- **Exportar › Como tabela** salva as tarefas com linha do tempo como pasta de trabalho do Excel. No Excel, as barras acompanham as datas alteradas. As tarefas vinculadas são adiadas quando uma predecessora termina mais tarde; para movê-las, altere **Frühestens ab** (início mais cedo) ou **Dauer** (duração). A linha de hoje e a linha do tempo também acompanham. CSV para outras planilhas também está disponível.
+- **Exportar › Como PDF ou imagem** abre **Arquivo › Exportar** com o diagrama de Gantt como PDF ou imagem. Planos longos ocupam várias folhas, com a linha do tempo em cada uma.
+- No grupo **Linha do tempo**, as caixas ligam e desligam a **Linha de hoje** (vermelha, na data de hoje), a linha **Ano** e a linha **Semanas do calendário** (ISO 8601). A seta ao lado define se “S” aparece antes do número da semana (“S52” ou só “52”); a exportação e a impressão seguem essa escolha.
+- **Configurar a linha do tempo e as barras de resumo:** clique duas vezes na linha do tempo, no alto (ano, mês, semana ou dia) ou clique na pequena seta no canto inferior direito do grupo **Linha do tempo**. O diagrama mostra cada mudança na hora e **Cancelar** a desfaz. Os mesmos campos ficam em **Arquivo › Configurações › Gantt** e valem também para impressão e exportação.
 
 ## Brainstorming
 
@@ -632,7 +632,7 @@ Abaixo da pré-visualização você amplia e reduz a folha, mostra a largura da 
 - **Exibição:** zoom ao abrir (ajustar à janela ou 100 %), painel lateral e mapa geral. Em **Mapas mentais recentes** você ativa ou desativa a lista, define o tamanho (1 a 50) e a limpa.
 - **Editar:** o que arrastar e clicar duas vezes em uma área vazia fazem, o que arrastar um tópico e o tópico central move, o que copiar inclui e como tópicos, texto de outros programas e imagens são colados. Além disso, se imagens grandes são reduzidas ao inserir (1600 pixels por padrão), se clicar no sinal de link abre o link e as etapas para desfazer (10 a 1000).
 - **Ortografia:** verificação ao digitar e dicionário.
-- **Gantt:** o que a linha do tempo mostra (ano, semanas com ou sem “S”, linha no dia de hoje) e se e como as barras de resumo aparecem (forma, cor, progresso).
+- **Gantt:** o que a linha do tempo mostra (ano, semanas com ou sem “S”, linha no dia de hoje) e se e como as barras de resumo aparecem (forma, cor, progresso), além da linha de base e dos atrasos.
 - **Fontes:** fonte da interface (faixa de opções, menus e caixas de diálogo) e fonte padrão de novos mapas, com amostras.
 - **Salvar:** salvamento automático e intervalo da cópia de recuperação.
 - **Idioma:** idioma da interface (alemão, inglês, espanhol, português, francês ou o do sistema).
