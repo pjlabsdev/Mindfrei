@@ -58,6 +58,11 @@ pub fn field_label(ui: &mut Ui, width: f32, text: &str) {
     });
 }
 
+/// Freier Inhalt eines Menüs (Felder, Kacheln, Symbole), bündig mit Überschrift und Einträgen.
+pub fn menu_body<R>(ui: &mut Ui, add: impl FnOnce(&mut Ui) -> R) -> R {
+    egui::Frame::new().inner_margin(egui::Margin { left: 12, right: 12, top: 0, bottom: 6 }).show(ui, add).inner
+}
+
 /// Eingabefelder innerhalb eines Menüs: mit Rand, den Schaltflächen dort nicht haben.
 pub fn menu_fields<R>(ui: &mut Ui, add: impl FnOnce(&mut Ui) -> R) -> R {
     let k = Tok::palette(ui.visuals().dark_mode);

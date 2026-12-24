@@ -50,7 +50,10 @@ impl Mindfrei {
                             self.clear_saved_backups();
                             self.after_document_change();
                             self.remember(&p);
-                            self.status = format!("Importiert: {} ({} Punkte)", p.display(), self.s.map.count());
+                            self.status = match self.s.map.count() {
+                                1 => format!("Importiert: {} (1 Punkt)", p.display()),
+                                n => format!("Importiert: {} ({} Punkte)", p.display(), n),
+                            };
                         }
                         Err(e) => self.failed(&e),
                     }

@@ -133,23 +133,25 @@ pub(in crate::app) fn band_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: 
         }
         let mut h = app.band_draft.as_ref().map_or_else(|| now.clone(), |d| d.text.clone());
         let mut commit = false;
-        egui::Grid::new("pj_header_grid").num_columns(2).spacing(vec2(8.0, 6.0)).show(ui, |ui| {
-            for (i, name) in ["Links", "Mitte", "Rechts"].iter().enumerate() {
-                ui.label(crate::i18n::tr(name));
-                let hint = ["{titel}", "{datum}", crate::i18n::tr("Seite {seite} von {seiten}")][i];
-                let r = crate::app::syslook::menu_fields(ui, |ui| ui.add(egui::TextEdit::singleline(&mut h[i]).hint_text(hint).desired_width(220.0)));
-                commit |= r.lost_focus();
-                ui.end_row();
-            }
-        });
-        ui.label(RichText::new(crate::i18n::tr("Platzhalter (anklicken fügt in „Rechts“ ein):")).small().color(k.dim));
-        ui.horizontal_wrapped(|ui| {
-            for (f, tip) in HEADER_FIELDS {
-                if crate::app::syslook::menu_fields(ui, |ui| ui.button(*f)).tip(crate::i18n::tr(tip)).clicked() {
-                    h[2].push_str(f);
-                    commit = true;
+        crate::app::syslook::menu_body(ui, |ui| {
+            egui::Grid::new("pj_header_grid").num_columns(2).spacing(vec2(8.0, 6.0)).show(ui, |ui| {
+                for (i, name) in ["Links", "Mitte", "Rechts"].iter().enumerate() {
+                    ui.label(crate::i18n::tr(name));
+                    let hint = ["{titel}", "{datum}", crate::i18n::tr("Seite {seite} von {seiten}")][i];
+                    let r = crate::app::syslook::menu_fields(ui, |ui| ui.add(egui::TextEdit::singleline(&mut h[i]).hint_text(hint).desired_width(220.0)));
+                    commit |= r.lost_focus();
+                    ui.end_row();
                 }
-            }
+            });
+            ui.label(RichText::new(crate::i18n::tr("Platzhalter (anklicken fügt in „Rechts“ ein):")).small().color(k.dim));
+            ui.horizontal_wrapped(|ui| {
+                for (f, tip) in HEADER_FIELDS {
+                    if crate::app::syslook::menu_fields(ui, |ui| ui.button(*f)).tip(crate::i18n::tr(tip)).clicked() {
+                        h[2].push_str(f);
+                        commit = true;
+                    }
+                }
+            });
         });
         ui.separator();
         let mut preset: Option<[&str; 3]> = None;

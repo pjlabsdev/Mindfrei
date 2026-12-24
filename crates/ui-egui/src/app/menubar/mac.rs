@@ -9,6 +9,9 @@ thread_local! {
     static RECENT: std::cell::RefCell<Option<(Submenu, Vec<String>)>> = const { std::cell::RefCell::new(None) };
 }
 
+/// Gewählte Einträge, die das nächste Bild abholt
+static PICKED: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
+
 fn build() -> Option<Menu> {
     let tr = crate::i18n::tr;
     let bar = Menu::new();
@@ -53,6 +56,12 @@ pub fn install(ctx: &egui::Context) {
     BAR.with(|b| {
         if b.get().is_none() {
             let _ = b.set(build());
+            // jede Auswahl weckt die App, sonst wirkt sie erst bei der nächsten Mausbewegung
+            let wake = ctx.clone();
+            MenuEvent::set_event_handler(Some(std::sync::Arc::new(move |e: MenuEvent| {
+                picked().push(e.id().0.clone());
+                wake.request_repaint();
+            })));
             ctx.request_repaint();
         }
     });
@@ -81,13 +90,13 @@ pub fn sync_recent(files: &[String]) {
     });
 }
 
+fn picked() -> std::sync::MutexGuard<'static, Vec<String>> {
+    PICKED.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
 /// Gewählte Einträge seit dem letzten Bild.
 pub fn poll() -> Vec<String> {
-    let mut out = Vec::new();
-    while let Ok(e) = MenuEvent::receiver().try_recv() {
-        out.push(e.id().0.clone());
-    }
-    out
+    std::mem::take(&mut *picked())
 }
 
 /// Text in der Zwischenablage (für „Einsetzen“ aus dem Menü).
