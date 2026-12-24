@@ -295,6 +295,7 @@ impl Mindfrei {
                 }
                 if resp.clicked() {
                     self.gantt_pick(r.id, ui.input(|i| i.modifiers));
+                    self.show_pane_soon(ui.ctx());
                 }
                 if resp.double_clicked() {
                     self.pick_topic(r.id);

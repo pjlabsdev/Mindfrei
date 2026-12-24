@@ -200,6 +200,7 @@ impl Mindfrei {
             fonts_ctx: egui_ctx.clone(),
             drag_pos: None,
             show_panel: settings.show_panel,
+            pane_auto: Default::default(),
             pane_page: settings.pane_page,
             status: "Willkommen bei Mindfrei".into(),
             notice: None,

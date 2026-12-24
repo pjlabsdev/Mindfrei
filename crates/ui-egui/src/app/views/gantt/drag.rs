@@ -108,6 +108,7 @@ impl Mindfrei {
             let r = r.on_hover_and_drag_cursor(cursor);
             if r.clicked() {
                 self.gantt_pick(id, ui.input(|i| i.modifiers));
+                self.show_pane_soon(ui.ctx());
             }
             if r.double_clicked() {
                 self.pick_topic(id);

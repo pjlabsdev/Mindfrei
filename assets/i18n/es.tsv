@@ -3906,6 +3906,8 @@ Bedienung	Manejo
 Animationen beim Klicken zeigen	Mostrar animaciones al hacer clic
 Infotext erscheint nach:	Mostrar la ayuda tras:
 Seitenleiste mit Text, Notiz und Aufgabe zeigen	Mostrar el panel lateral con texto, nota y tarea
+Seitenleiste beim Anklicken automatisch einblenden	Mostrar el panel lateral automáticamente al hacer clic
+Ein Klick auf einen Punkt, eine Beziehung oder den Schriftkopf zeigt dessen Eigenschaften, auch wenn die Seitenleiste geschlossen ist.	Un clic en un tema, una relación o el cajetín muestra sus propiedades, aunque el panel lateral esté cerrado.
 Anzahl der Einträge:	Número de entradas:
 Bisherige Einträge:	Entradas actuales:
 Eigene Farbe	Color personalizado

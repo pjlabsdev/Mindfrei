@@ -242,6 +242,7 @@ impl Mindfrei {
         chrome::status_bar(self, root);
         // Hilfebereich ganz rechts, wie in Word
         self.manual_pane(root);
+        self.pane_tick(ctx);
         // Bereiche am Rand schieben sich herein und hinaus
         {
             let mut open = self.show_panel;

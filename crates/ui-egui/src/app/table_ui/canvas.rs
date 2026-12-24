@@ -166,8 +166,10 @@ impl Mindfrei {
                 self.commit_edit();
                 self.leave_table();
                 self.select_click(h.id, true, false);
+                self.show_pane_soon(ui.ctx());
             } else if pressed {
                 self.press(h, z, p, shift);
+                self.show_pane_soon(ui.ctx());
             }
             if resp.clicked() && dbl {
                 match z {
