@@ -395,3 +395,32 @@ fn the_click_before_a_crash_is_kept() {
     assert!(trail.contains("„Duplizieren“ · Register Start") && trail.contains("Absturz: Index 7"), "{trail}");
     assert!(has(&since(from), Kind::Click, "„Duplizieren“"));
 }
+
+#[test]
+fn another_folder_applies_at_once() {
+    let base = std::env::temp_dir().join(format!("mindfrei-ordnerwahl-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&base);
+    let (first, second) = (base.join("eins"), base.join("zwei"));
+    let mut b = Bench::new(DevOptions { on: true, dir: Some(first.clone()), ..Default::default() });
+    let old = devlog::path().expect("Logdatei");
+    assert_eq!(old.parent(), Some(first.as_path()));
+    // auf der Seite „Entwickler“ einen anderen Ordner wählen
+    b.app.opt_cat = backstage::OptCat::Developer;
+    b.app.backstage = Some(backstage::Page::Options);
+    b.idle(4);
+    native::answer(Some(vec![second.clone()]), false);
+    b.click_on("Durchsuchen …");
+    native::answer(None, false);
+    b.idle(2);
+    assert_eq!(b.app.beh.dev.dir.as_ref(), Some(&second));
+    let new = devlog::path().expect("Logdatei");
+    assert_eq!(new.parent(), Some(second.as_path()));
+    assert!(std::fs::read_to_string(&old).unwrap().contains("Protokoll endet"));
+    assert!(std::fs::read_to_string(&new).unwrap().contains("Protokoll beginnt"));
+    // zurück zum üblichen Ordner; der ist in Tests keiner
+    b.click_on("Zurücksetzen");
+    b.idle(2);
+    assert!(b.app.beh.dev.dir.is_none() && devlog::on() && devlog::path().is_none());
+    devlog::stop();
+    let _ = std::fs::remove_dir_all(base);
+}

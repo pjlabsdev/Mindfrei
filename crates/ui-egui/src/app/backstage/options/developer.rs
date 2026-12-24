@@ -42,7 +42,7 @@ type Size = (f64, Option<PathBuf>, (usize, u64));
 
 #[cfg(not(target_arch = "wasm32"))]
 fn log_files(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let Some(dir) = crate::app::devmode::folder() else { return };
+    let Some(dir) = crate::app::devmode::folder(&app.beh.dev) else { return };
     let current = devlog::path();
     // den Ordner nicht in jedem Bild lesen, aber sofort, wenn eine neue Logdatei beginnt
     let key = egui::Id::unique("pj_log_size");
@@ -57,13 +57,29 @@ fn log_files(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         |c| c.2,
     );
     let shown = current.clone().unwrap_or_else(|| dir.clone()).display().to_string();
-    Row::new(if current.is_some() { "Logdatei:" } else { "Ordner:" }).show(ui, k, |ui| {
+    let info = "Je Start entsteht hier eine Datei. Ein anderer Ordner gilt sofort, vorhandene Protokolle bleiben im bisherigen.";
+    Row::new(if current.is_some() { "Logdatei:" } else { "Ordner:" }).info(info).show(ui, k, |ui| {
         ui.scope(|ui| {
             ui.set_max_width(rows::FIELD_W);
             ui.add(egui::Label::new(RichText::new(&shown).color(k.text)).truncate()).tip(shown.clone());
         });
     });
-    Row::new("Gespeicherte Protokolle:").info("Je Start entsteht eine Datei. Mindfrei behält die 20 neuesten.").show(ui, k, |ui| {
+    Row::new("").show(ui, k, |ui| {
+        let mut chosen = app.beh.dev.dir.clone();
+        if ui.button(tr("Durchsuchen …")).clicked() {
+            if let Some(d) = native::FileDlg::new().set_directory(Some(dir.clone())).pick_folder() {
+                chosen = Some(d);
+            }
+        }
+        if ui.button_if(gate(chosen.is_some(), "Es gilt schon der übliche Ordner"), "Zurücksetzen").clicked() {
+            chosen = None;
+        }
+        if chosen != app.beh.dev.dir {
+            app.beh.dev.dir = chosen;
+            ui.data_mut(|d| d.remove::<Size>(key));
+        }
+    });
+    Row::new("Gespeicherte Protokolle:").info("Mindfrei behält die 20 neuesten.").show(ui, k, |ui| {
         ui.label(trf("{} Dateien, {}", &[&count, &info::size_text(bytes)]));
     });
     ui.horizontal_wrapped(|ui| {
