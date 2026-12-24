@@ -1443,7 +1443,9 @@ Aus: Statt der Texte steht nur ihre Länge im Protokoll. Dateinamen stehen immer
 Das Protokoll bleibt auf diesem Rechner. Mindfrei verschickt es nicht.	O registro fica neste computador. O Mindfrei não o envia.
 Logdatei:	Arquivo de log:
 Gespeicherte Protokolle:	Registros salvos:
-Je Start entsteht eine Datei. Mindfrei behält die 20 neuesten.	Cada início cria um arquivo. O Mindfrei mantém os 20 mais recentes.
+Je Start entsteht hier eine Datei. Ein anderer Ordner gilt sofort, vorhandene Protokolle bleiben im bisherigen.	Cada início cria um arquivo aqui. Outra pasta vale imediatamente; os registros existentes ficam na anterior.
+Protokollordner	Pasta de registros
+Mindfrei behält die 20 neuesten.	O Mindfrei mantém os 20 mais recentes.
 {} Dateien, {}	{} arquivos, {}
 Ordner öffnen	Abrir pasta
 Alte Protokolle löschen	Excluir registros antigos
