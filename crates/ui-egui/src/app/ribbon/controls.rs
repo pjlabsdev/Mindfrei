@@ -4,7 +4,7 @@ use crate::app::syslook::SysUi as _;
 use super::*;
 use crate::app::inspector::{shadow_preset, Page, GLOWS, SHADOWS};
 
-/// Gruppe „Themenform“ im Kontext-Register Punktformat: Formatbereich, Fülleffekt, Formkontur, Formeffekte, Form, Größe, Astlinie.
+/// Gruppe „Themenform“ im Kontext-Register Format: Formatbereich, Fülleffekt, Formkontur, Formeffekte, Form, Größe, Astlinie.
 pub(super) fn topic_group(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     // Sperren steht unter Überprüfen › Schützen, Hochgestellt unter Start › Schriftart
     let open = group_launch(ui, k, "Themenform", "Thema formatieren: Form, Füllung, Linie, Effekte, Größe und Text", |ui| {

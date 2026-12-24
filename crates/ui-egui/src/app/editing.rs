@@ -92,7 +92,7 @@ impl Mindfrei {
         self.tb_tools
     }
 
-    /// Kontext-Register Punktformat: nur solange ein Punkt ausgewählt ist, dessen Aussehen es
+    /// Kontext-Register Format: nur solange ein Punkt ausgewählt ist, dessen Aussehen es
     /// ändert (wie „Formformat“ in Office). Nach einem Klick ins Leere, bei gewählter Beziehung
     /// und beim Bearbeiten des Schriftkopfs verschwindet es.
     pub(super) fn pt_tab_shown(&self) -> bool {

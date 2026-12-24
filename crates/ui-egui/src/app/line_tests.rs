@@ -136,7 +136,7 @@ fn right_click_sends_a_relation_behind_the_topics() {
     }
 }
 
-/// Punktformat weicht dem Register Linienformat, solange eine Beziehung ausgewählt ist.
+/// Format weicht dem Register Linienformat, solange eine Beziehung ausgewählt ist.
 #[test]
 fn line_tab_follows_the_selected_relation() {
     let mut p = probe("");

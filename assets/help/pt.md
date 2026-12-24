@@ -11,7 +11,7 @@ O Mindfrei é um programa de mapas mentais: você organiza ideias, planos, proje
 3. Pressione `Tab` para adicionar um **subtópico** e digite o texto dele.
 4. Pressione `Enter` para adicionar um **tópico irmão** no mesmo nível. Assim seu mapa cresce, tópico por tópico.
 5. Use as setas para passar de um tópico a outro; `F2` ou um clique duplo altera o texto.
-6. Escolha um design de que goste na guia **Formatar**.
+6. Escolha um design de que goste na guia **Layout**.
 7. Salve com `⌘S`. Na primeira vez, o Mindfrei pergunta o local e o nome.
 
 > Dica: `Alt+Q` abre a pesquisa de comandos. Digite o que deseja fazer (por exemplo “nota” ou “PDF”) e o Mindfrei mostra o comando certo. Assim você encontra qualquer função sem percorrer a faixa de opções.
@@ -53,13 +53,13 @@ A faixa de opções reúne todos os comandos em guias. Cada guia tem grupos, por
 - **Arquivo:** Novo, Abrir, Informações, Salvar como, Exportar, Imprimir, Configurações (capítulo “Arquivos, salvamento, exportação e impressão”).
 - **Página Inicial:** Desfazer, Área de transferência, Fonte, Parágrafo, Estilos e Edição.
 - **Inserir:** tópicos, ligações, conteúdos como notas, tarefas ou fórmulas, tabela, ilustrações (imagem, clip-art, ícones), cabeçalho e rodapé.
-- **Formatar:** temas de design, cores, fonte do mapa, página e papel, plano de fundo da página.
-- **Layout:** organização dos ramos, espaçamento, forma e estilo das linhas.
+- **Layout:** temas de design, cores, fonte do mapa, página e papel, plano de fundo da página.
+- **Organizar:** organização dos ramos, espaçamento, forma e estilo das linhas.
 - **Revisão:** ortografia, contar palavras, comentários, versões e proteção.
 - **Exibir:** mapa mental, esquema, Gantt, brainstorming, Kanban, foco, claro e escuro, opções de exibição, zoom, recolher e expandir e macros.
 - **Slides:** criar, ordenar e apresentar slides.
 - **Ajuda:** este guia de uso, atalhos de teclado, atualizações e informações sobre o programa.
-- **Formato do tópico:** preenchimento, contorno e efeitos da forma, forma, tamanho e linha dos tópicos selecionados, cor do ramo, marcador e ícones. A guia aparece na cor de destaque depois das outras enquanto houver tópicos selecionados; ela some após um clique em área vazia ou quando uma relação está selecionada.
+- **Formatar:** preenchimento, contorno e efeitos da forma, forma, tamanho e linha dos tópicos selecionados, cor do ramo, marcador e ícones. A guia aparece na cor de destaque depois das outras enquanto houver tópicos selecionados; ela some após um clique em área vazia ou quando uma relação está selecionada.
 - **Formato da linha:** forma, cor, espessura e setas da relação selecionada, além de frente e fundo. A guia aparece depois das outras enquanto houver uma relação selecionada.
 - **Formato de Imagem:** edição da imagem do tópico selecionado: correções, cor, efeitos, estilos, borda, posição, rotação, recorte e tamanho. A guia aparece no final enquanto houver um tópico com imagem selecionado.
 - **Carimbo:** só aparece enquanto você edita um carimbo.
@@ -93,7 +93,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 - No canto inferior esquerdo aparecem mensagens, por exemplo quantos tópicos estão selecionados. Ao lado ficam as guias das páginas.
 - No canto inferior direito ficam **Foco**, as cinco exibições (mapa mental, esquema, Gantt, brainstorming, Kanban) e o controle de zoom com a porcentagem. Na exibição Gantt, o controle muda a escala de tempo; exibições sem zoom mostram o controle em cinza.
 - **Exibir › Propriedades** abre à direita um painel lateral onde você edita o texto, a nota, o link, a tarefa e outros dados do tópico selecionado. Um clique em um título recolhe ou expande a seção; isso fica salvo para todos os tópicos.
-- **Formatar tópico** no menu de contexto e no menu do Mac ou **Painel Formatar** na guia **Formato do tópico** abrem à direita o painel de formatação, organizado como no Word e no Excel. **Opções de Forma** reúne preenchimento e linha, efeitos, e tamanho e propriedades, além das correções de imagem quando o tópico tem uma; **Opções de Texto**, fonte, preenchimento de texto e caixa de texto; **Conteúdo**, texto, nota, link e tarefa. Cada alteração vale na hora para todos os tópicos selecionados.
+- **Formatar tópico** no menu de contexto e no menu do Mac ou **Painel Formatar** na guia **Formatar** abrem à direita o painel de formatação, organizado como no Word e no Excel. **Opções de Forma** reúne preenchimento e linha, efeitos, e tamanho e propriedades, além das correções de imagem quando o tópico tem uma; **Opções de Texto**, fonte, preenchimento de texto e caixa de texto; **Conteúdo**, texto, nota, link e tarefa. Cada alteração vale na hora para todos os tópicos selecionados.
 - **Exibir › Mapa geral** mostra no canto inferior direito uma pequena visão geral; um clique nela leva até aquele ponto.
 
 # Criar e editar tópicos {#bearbeiten}
@@ -127,11 +127,11 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 - `⇧⌘Home` e `⇧⌘End` o levam para o início ou o fim.
 - `Shift+Tab` (ou `⌘←`) sobe um tópico um nível, `⌘→` o torna subtópico do irmão anterior.
 - **Inserir › Virar principal** (também com o botão direito) transforma o tópico selecionado e seus subtópicos em tópico principal do tópico central. **Inserir › Tópico principal**, por outro lado, adiciona um novo e vazio.
-- Com o mouse: arraste o tópico. Se **Layout › Posição livre** estiver ligada (padrão), você o move livremente com os subtópicos; segure `Alt` ao soltar para pendurá-lo no tópico sob o mouse. Se “Posição livre” estiver desligada, arrastar pendura o tópico em outro lugar e `Shift` + arrastar move livremente.
+- Com o mouse: arraste o tópico. Se **Organizar › Posição livre** estiver ligada (padrão), você o move livremente com os subtópicos; segure `Alt` ao soltar para pendurá-lo no tópico sob o mouse. Se “Posição livre” estiver desligada, arrastar pendura o tópico em outro lugar e `Shift` + arrastar move livremente.
 - Se vários tópicos estiverem selecionados e você arrastar um deles, toda a seleção vai junto e mantém as distâncias. Isso também vale ao pendurar em outro lugar. Tópicos bloqueados ficam onde estão.
 - O tópico central: arrastar move somente esse tópico; ramos, folha e área de trabalho ficam no lugar. Com `Shift` você arrasta o mapa inteiro. Nas configurações, em **Editar**, você escolhe o que vale sem tecla, inclusive mover a área de trabalho como antes. Com “Posição livre” desativada, ele fica fixo; então só `Shift` + arrastar o move.
 - `⌘⌥` mais as setas desloca um tópico livremente em pequenos passos.
-- **Layout › Redefinir posição** desfaz a posição livre (com `Shift`: no mapa inteiro).
+- **Organizar › Redefinir posição** desfaz a posição livre (com `Shift`: no mapa inteiro).
 
 ## Copiar, colar, duplicar
 
@@ -217,7 +217,7 @@ Um tópico leva mais do que o texto. Tudo o que segue está na guia **Inserir**.
 
 ## Ícones
 
-**Formato do tópico › Ícones** mostra diretamente os ícones mais usados. **Mais** e **Inserir › Ícones** abrem a biblioteca com mais de 150 ícones: prioridade, progresso, setas, semáforos, avaliações, bandeiras, indústria, segurança do trabalho e mais, com caixa de pesquisa. Em escalas como prioridade, progresso, semáforo ou avaliação, um tópico leva só um ícone; outro da mesma escala o substitui (por exemplo prioridade 1 por prioridade 2). Um clique em um ícone que o tópico já tem o remove. **Remover** tira todos os ícones do tópico.
+**Formatar › Ícones** mostra diretamente os ícones mais usados. **Mais** e **Inserir › Ícones** abrem a biblioteca com mais de 150 ícones: prioridade, progresso, setas, semáforos, avaliações, bandeiras, indústria, segurança do trabalho e mais, com caixa de pesquisa. Em escalas como prioridade, progresso, semáforo ou avaliação, um tópico leva só um ícone; outro da mesma escala o substitui (por exemplo prioridade 1 por prioridade 2). Um clique em um ícone que o tópico já tem o remove. **Remover** tira todos os ícones do tópico.
 
 ## Etiquetas
 
@@ -276,7 +276,7 @@ Um **balão** é um balão de fala junto ao tópico para observações curtas. B
 
 ## Curvar linhas
 
-Selecione um tópico ou uma relação. Aparecem alças redondas na linha; arraste-as para curvar a linha. O ponto preenchido no meio puxa a curva inteira; os dois pontos nas pontas mudam como ela começa ali. Um clique duplo em uma alça volta a conduzir a linha automaticamente. Caso contrário, o Mindfrei conduz as linhas automaticamente em volta de outros tópicos. **Layout › Redefinir forma da linha** torna as linhas curvadas automáticas de novo (com `Shift`: no mapa inteiro).
+Selecione um tópico ou uma relação. Aparecem alças redondas na linha; arraste-as para curvar a linha. O ponto preenchido no meio puxa a curva inteira; os dois pontos nas pontas mudam como ela começa ali. Um clique duplo em uma alça volta a conduzir a linha automaticamente. Caso contrário, o Mindfrei conduz as linhas automaticamente em volta de outros tópicos. **Organizar › Redefinir forma da linha** torna as linhas curvadas automáticas de novo (com `Shift`: no mapa inteiro).
 
 ## Contorno
 
@@ -299,7 +299,7 @@ Selecione um tópico ou uma relação. Aparecem alças redondas na linha; arrast
 - **Estilos** define fonte, tamanho, cores e borda com um clique, por exemplo **Cabeçalho**, **Destaque**, **Importante** ou **Concluído**. A seta ao lado das amostras mostra os dez; **Normal** devolve o tópico ao design.
 - Parágrafo: alinhar à esquerda `⌘L`, centralizar `⌘E`, alinhar à direita `⌘R`, espaçamento entre linhas. **Diminuir recuo** e **Aumentar recuo** movem o tópico um nível acima ou abaixo.
 
-## Aparência do tópico (guia Formato do tópico)
+## Aparência do tópico (guia Formatar)
 
 - **Forma:** uma forma própria para este tópico, como retângulo, arredondado, elipse, losango, hexágono, nuvem, nota ou só sublinhado.
 - **Contorno da Forma:** cor, espessura e tipo de traço da linha em volta do tópico, também **Sem linha**.
@@ -320,11 +320,11 @@ Toda escolha de cor termina com a roda de cores ou **Mais cores …**. Ali você
 
 ## Salvar designs próprios
 
-Se você gosta da aparência de um mapa (design, cores, fonte, linhas), abra **Formatar › Todos os designs**, digite um nome embaixo e clique em **Salvar design atual**. Em “Designs próprios”, um clique o aplica a qualquer outro mapa.
+Se você gosta da aparência de um mapa (design, cores, fonte, linhas), abra **Layout › Todos os designs**, digite um nome embaixo e clique em **Salvar design atual**. Em “Designs próprios”, um clique o aplica a qualquer outro mapa.
 
 # Layout e linhas {#gestalten}
 
-A guia **Layout** define como os ramos são organizados.
+A guia **Organizar** define como os ramos são organizados.
 
 ## Layout
 
@@ -358,7 +358,7 @@ Ao mudar para outro layout, as posições livres e os ramos curvados são desfei
 
 ## Designs
 
-A guia **Formatar** oferece 92 temas de design, 27 deles nos grupos **Criativos** e **Negócios**: cada um traz uma ideia visual completa, como um mapa do metrô, uma constelação, uma placa de circuito, um vitral ou um quadro de cortiça, ou, para negócios, um relatório anual, indicadores, um organograma ou marcos, com fundo e linhas próprios e uma fonte combinando. Outros dez, no grupo **Gestão de projetos**, são propositalmente sóbrios, com poucas cores, linhas finas e quase sempre fundo vazio, como estrutura analítica, plano de fases, engenharia de plantas ou engenharia mecânica. Escolha outro padrão ou nenhum em **Cor da página › Efeitos de preenchimento**; **Do design** traz o original de volta. Um design define formas, linhas, cores e fontes do mapa inteiro. Passe o mouse sobre um design para ver a prévia; um clique o aplica. **Todos os designs** mostra a galeria completa.
+A guia **Layout** oferece 92 temas de design, 27 deles nos grupos **Criativos** e **Negócios**: cada um traz uma ideia visual completa, como um mapa do metrô, uma constelação, uma placa de circuito, um vitral ou um quadro de cortiça, ou, para negócios, um relatório anual, indicadores, um organograma ou marcos, com fundo e linhas próprios e uma fonte combinando. Outros dez, no grupo **Gestão de projetos**, são propositalmente sóbrios, com poucas cores, linhas finas e quase sempre fundo vazio, como estrutura analítica, plano de fases, engenharia de plantas ou engenharia mecânica. Escolha outro padrão ou nenhum em **Cor da página › Efeitos de preenchimento**; **Do design** traz o original de volta. Um design define formas, linhas, cores e fontes do mapa inteiro. Passe o mouse sobre um design para ver a prévia; um clique o aplica. **Todos os designs** mostra a galeria completa.
 
 ## Cores
 
@@ -382,11 +382,11 @@ A guia **Formatar** oferece 92 temas de design, 27 deles nos grupos **Criativos*
 
 ## Página e papel
 
-Um clique em **Papel** (Formatar › Página) abre a guia **Tamanho do papel** com todas as configurações da folha. Ela fica aberta até você clicar em um tópico, pressionar Esc ou escolher **Fechar papel**. O Mindfrei conhece ISO A0 a A5, B0 a B5, Carta, Ofício, Tabloide, Executivo, ANSI C a E e tamanhos personalizados, cada um em retrato ou paisagem.
+Um clique em **Papel** (Layout › Página) abre a guia **Tamanho do papel** com todas as configurações da folha. Ela fica aberta até você clicar em um tópico, pressionar Esc ou escolher **Fechar papel**. O Mindfrei conhece ISO A0 a A5, B0 a B5, Carta, Ofício, Tabloide, Executivo, ANSI C a E e tamanhos personalizados, cada um em retrato ou paisagem.
 
 - **Tamanho:** um tamanho da lista ou **Ilimitado** sem folha. **Largura** e **Altura** definem um tamanho próprio.
 - **Margens da página:** predefinições de estreita a larga ou valores próprios para cada lado.
-- **Cor da página:** o mesmo menu da guia Formatar. **Imprimir cor** a inclui na impressão e no PDF.
+- **Cor da página:** o mesmo menu da guia Layout. **Imprimir cor** a inclui na impressão e no PDF.
 - **Guias:** margem, quebras de página e dados da folha na área de trabalho. Não são impressas.
 - **Fixar a folha** (padrão) mantém a folha no lugar: ao mover um ramo, a folha com a moldura e o carimbo não se move. Se o mapa ultrapassar, folhas são adicionadas na borda. **Realinhar a folha ao mapa** centraliza-a de novo no mapa; escolher outro papel ou outra orientação faz o mesmo. Em **Posição da folha** e em Arquivo › Imprimir você escolhe o que acontece quando o mapa ultrapassa a folha (**Adicionar folhas na borda**, **A folha fica, o mapa ultrapassa** ou **Centralizar a folha no mapa de novo**) e com outro papel, orientação ou escala (**Centralizar no mapa de novo** ou **Manter o centro da folha**).
 - **Escala** e **Ajustar a uma página** e **Ajustar à largura da página** definem o tamanho da impressão. Se o mapa for maior que uma folha, o Mindfrei o distribui em várias folhas. Se nenhuma folha for mostrada na área de trabalho, o mapa é sempre impresso inteiro em uma única folha.
@@ -697,7 +697,7 @@ O assistente trabalha no arquivo salvo, não na janela aberta. Se ele ou outro p
 
 - **Um botão está cinza ou não faz nada.** Clique nele: um aviso informa o motivo. Se não aparecer nenhum, ative os avisos em **Arquivo › Configurações › Geral**.
 - **Um tópico não pode ser editado nem movido.** Provavelmente está bloqueado: escolha **Revisão › Proteger › Desbloquear tópico**.
-- **Arrastar move o tópico em vez de pendurá-lo em outro lugar.** “Posição livre” está ligada. Segure `Alt` ao soltar ou desligue **Layout › Posição livre**.
+- **Arrastar move o tópico em vez de pendurá-lo em outro lugar.** “Posição livre” está ligada. Segure `Alt` ao soltar ou desligue **Organizar › Posição livre**.
 - **O mapa sumiu.** `⌘0` o ajusta de novo à janela. Se o **Foco** estiver ligado, outro clique nele mostra tudo novamente.
 - **A faixa de opções sumiu.** Clique duas vezes em uma guia ou pressione `⌘F1`.
 - **O texto fica difícil de ler com a interface escura.** Escolha “Papel claro” ou “Como a interface” em **Exibir › Modo escuro**.

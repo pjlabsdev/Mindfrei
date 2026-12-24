@@ -259,7 +259,7 @@ pub(in crate::app) fn copy_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     crate::app::syslook::popup(&b).show(|ui| app.copy_menu(ui));
 }
 
-/// Farbe des Hauptasts; im Menüband stehen die Farben offen im Register Punktformat.
+/// Farbe des Hauptasts; im Menüband stehen die Farben offen im Register Format.
 pub(in crate::app) fn branch_color_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let branch = app.s.map.branch_of(app.s.sel).unwrap_or(app.s.sel);
     let cur = app.s.map.nodes[branch].color.clone();
