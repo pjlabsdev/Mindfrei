@@ -38,6 +38,8 @@ pub struct Show<'a> {
     pub part: Part<'a>,
     /// Rahmen um diesen Punkt zeichnet die Arbeitsfläche selbst (er gleitet zur neuen Auswahl)
     pub no_ring: Option<NodeId>,
+    /// Hintergrund (Bild, Verlauf, Muster) ist schon gezeichnet, siehe `Scene::ground`
+    pub no_ground: bool,
 }
 
 pub struct Scene<'a> {
@@ -86,20 +88,32 @@ impl Scene<'_> {
             ICON_HITS.with(|h| h.borrow_mut().clear());
             TABLE_HITS.with(|h| h.borrow_mut().clear());
         }
+        self.by_hand(pen, &|pen| self.draw_all(pen));
+    }
+
+    /// Nur Hintergrundbild, Verlauf und Muster auf der Fläche `area`, von der `seen` zu sehen ist.
+    /// Für alles, was zwischen Hintergrund und Map liegt: Raster, Rahmen, Schriftkopf.
+    pub fn ground(&self, pen: &mut dyn Pen, area: Rect, seen: Rect) {
+        self.by_hand(pen, &|pen| self.backdrop(pen, Some((area, seen))));
+    }
+
+    /// Zeichnet mit dem Stift, im handgezeichneten Stil mit wackligen Linien.
+    fn by_hand(&self, pen: &mut dyn Pen, draw: &dyn Fn(&mut dyn Pen)) {
         if self.map.style.hand_drawn {
             let fill = self.map.style.sketch_fill.as_deref().filter(|f| *f != "solid");
             let ink = (fill.is_some() && !self.theme.dark).then_some(self.theme.text);
             let mut sk = SketchPen { inner: pen, fill, bg: self.theme.background, ink };
-            self.draw_all(&mut sk);
+            draw(&mut sk);
         } else {
-            self.draw_all(pen);
+            draw(pen);
         }
     }
 
-    /// Hintergrundbild und -muster der Map.
-    pub(super) fn backdrop(&self, pen: &mut dyn Pen) {
+    /// Hintergrundbild und -muster der Map auf `on` (Fläche und der sichtbare Teil davon), sonst
+    /// um die Map herum.
+    pub(super) fn backdrop(&self, pen: &mut dyn Pen, on: Option<(Rect, Rect)>) {
         let z = self.z;
-        let area = self.clip.unwrap_or_else(|| self.r(&self.layout.bounds).expand(60.0 * z));
+        let area = on.map(|o| o.0).or(self.clip).unwrap_or_else(|| self.r(&self.layout.bounds).expand(60.0 * z));
         if let Some(key) = self.map.nodes[self.map.root].prop(crate::model::P_BG_IMAGE) {
             // Bild deckt die Fläche, Seitenverhältnis bleibt
             if let Some((iw, ih)) = self.images.size(key).filter(|s| s.0 > 0.0 && s.1 > 0.0) {
@@ -124,11 +138,13 @@ impl Scene<'_> {
             // Hintergrund des Designs; ohne Hintergrund („Keine Farbe“) und auf einem Bild bleibt er weg
             let free = self.map.nodes[self.map.root].prop(crate::model::P_BG_IMAGE).is_none() && !crate::theme::is_no_color(self.map.style.background.as_deref());
             if let Some(m) = self.motif().filter(|_| free) {
-                let area = self.clip.or_else(|| pen.canvas()).unwrap_or(area);
+                let area = on.map(|o| o.0).or(self.clip).or_else(|| pen.canvas()).unwrap_or(area);
                 self.motif_ground(pen, m, area);
             }
             return;
         }
+        // Muster nur dort, wo sie zu sehen sind
+        let area = on.map_or(area, |o| o.1);
         let c = self.theme.text.gamma_multiply(if self.theme.dark { 0.10 } else { 0.07 });
         let step = (18.0 * z).max(10.0);
         let max_lines = 1500.0;
@@ -234,7 +250,9 @@ impl Scene<'_> {
 
     pub(super) fn draw_all(&self, pen: &mut dyn Pen) {
         if !matches!(self.show.part, Part::Just(_)) {
-            self.backdrop(pen);
+            if !self.show.no_ground {
+                self.backdrop(pen, None);
+            }
             self.watermark(pen);
         }
         self.panels(pen);

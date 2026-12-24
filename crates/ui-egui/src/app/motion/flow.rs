@@ -236,7 +236,7 @@ impl Mindfrei {
             let layout = g.layout_at(&now.layout, now.t);
             let lines = |id: NodeId| g.lines.get(&id).cloned().unwrap_or_default();
             let none = HashSet::new();
-            let show = Show { part: Part::Just(&g.ids), no_ring: None };
+            let show = Show { part: Part::Just(&g.ids), ..Default::default() };
             Scene { map: &g.map, layout: &layout, lines: &lines, show, selected: None, multi: &none, hits: &none, sel_arrow: None, hover: None, ui: false, ..*scene }
                 .draw(&mut EguiImagePen { painter: &p, images: &self.images });
         }
