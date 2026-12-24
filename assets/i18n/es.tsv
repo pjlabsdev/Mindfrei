@@ -3895,6 +3895,9 @@ Hauptlinien des Rasters	Líneas principales de la cuadrícula
 Stelle am Raster	Posición en la cuadrícula
 Raster als Standard für neue Maps	Cuadrícula predeterminada para mapas nuevos
 Raster zurücksetzen	Restablecer cuadrícula
+Neue Maps bekommen dieses Raster schon	Los mapas nuevos ya usan esta cuadrícula
+Das Register „Raster“ ist gerade nicht offen	La pestaña «Cuadrícula» no está abierta en este momento
+kein Ordner für das Standardraster (MINDFREI_RASTER setzen)	no hay carpeta para la cuadrícula predeterminada (definir MINDFREI_RASTER)
 Neue Maps bekommen dieses Raster	Los mapas nuevos usarán esta cuadrícula
 Aussehen des Rasters und Ausrichten daran	Aspecto de la cuadrícula y alineación a ella
 Millimeter	Milimétrica
@@ -4244,6 +4247,5 @@ Ausgewählte freie Themen an einer Kante oder Mitte ausrichten oder gleichmäßi
 Papier der Map: hell, dunkel oder wie die Oberfläche	Papel del mapa: claro, oscuro o como la interfaz
 Papier hell oder dunkel	Papel claro u oscuro
 Die Map ist schon auf diesem Stand	El mapa ya corresponde a esta versión
-Neue Maps bekommen dieses Raster schon	Los mapas nuevos ya usan esta cuadrícula
-Das Register „Raster“ ist gerade nicht offen	La pestaña «Cuadrícula» no está abierta en este momento
-kein Ordner für das Standardraster (MINDFREI_RASTER setzen)	no hay carpeta para la cuadrícula predeterminada (definir MINDFREI_RASTER)
+Das wären {} Blätter, zu viele auf einmal. Bitte weniger auswählen oder „Auf eine Seite einpassen“ nehmen.	Serían {} hojas, demasiadas a la vez. Elige menos o usa «Ajustar a una página».
+Die Mindmap reicht über {} Blätter. Bitte „Auf eine Seite einpassen“ nehmen, kleiner skalieren oder weit entfernte Themen näher holen.	El mapa mental ocupa {} hojas. Usa «Ajustar a una página», reduce la escala o acerca los temas alejados.

@@ -4,9 +4,11 @@ use crate::mm::escape;
 use crate::model::{Map, NodeId};
 
 mod details;
+mod gantt;
 mod selection;
 mod targets;
 mod view;
+pub use gantt::{GanttLook, GanttScale, GanttSummary};
 pub use details::{details, has_details, rest};
 mod sheets;
 pub use sheets::{grid as sheet_grid, SheetPick, PER_SHEET};

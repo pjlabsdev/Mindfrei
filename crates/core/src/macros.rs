@@ -107,7 +107,7 @@ pub fn specs() -> Vec<CommandSpec> {
             let rec = s.recorder.as_ref().map(|r| json!({"steps": r.len(), "skipped": r.skipped()}));
             Ok(json!({"macros": load(&path()?)?, "recording": rec}))
         }),
-        spec("macro.record", "Makro aufzeichnen", "{} – ab jetzt jede Änderung aufzeichnen, bis macro.stop oder macro.discard", |s, _| {
+        spec("macro.record", "Makro aufzeichnen", "{} – ab jetzt jede Änderung aufzeichnen, bis macro.stop oder macro.discard; ausgehend vom gewählten Thema (node.select), beim Abspielen vom genannten", |s, _| {
             if s.recorder.is_some() {
                 return Err("Es wird schon ein Makro aufgezeichnet".into());
             }

@@ -205,3 +205,27 @@ fn grid_commands_set_print_default_and_reset() {
     a.run("grid.default");
     assert!(a.beh.grid.is_none());
 }
+
+/// Ein sehr weit weggezogenes Thema spannt das Papier über Tausende Blätter. Gezeichnet werden nur
+/// die im Fenster, sonst steht die App still und der Speicher läuft voll.
+#[test]
+fn only_sheets_in_the_window_are_drawn() {
+    let (mut a, id) = one_branch();
+    a.s.map.nodes[id].free = Some((90_000.0, 90_000.0));
+    a.apply_sheet("iso7200");
+    a.exec("style.paper", json!({"paper": "A4", "scale": 100, "fitOne": false}));
+    let sh = a.page_setup().sheets((0.0, 0.0, 90_000.0, 90_000.0));
+    assert!(sh.count() > 10_000, "{sh:?}");
+    let ctx = a.ctx.clone().unwrap();
+    let shapes = |a: &mut Mindfrei| {
+        let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1200.0, 800.0))), ..Default::default() };
+        let mut out = ctx.run_ui(input, |ui| a.canvas(ui));
+        out.textures_delta.clear();
+        out.shapes.len()
+    };
+    for zoom in [0.01, 0.05, 0.3, 1.0, 4.0] {
+        (a.zoom, a.pan, a.fit_next) = (zoom, Vec2::ZERO, false);
+        let n = shapes(&mut a);
+        assert!(n < 30_000, "Zoom {zoom}: {n} Formen");
+    }
+}

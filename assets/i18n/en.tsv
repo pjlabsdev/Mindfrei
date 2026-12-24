@@ -3895,6 +3895,9 @@ Hauptlinien des Rasters	Major grid lines
 Stelle am Raster	Position on the grid
 Raster als Standard für neue Maps	Grid as default for new maps
 Raster zurücksetzen	Reset grid
+Neue Maps bekommen dieses Raster schon	New maps already use this grid
+Das Register „Raster“ ist gerade nicht offen	The “Grid” tab is not open at the moment
+kein Ordner für das Standardraster (MINDFREI_RASTER setzen)	no folder for the default grid (set MINDFREI_RASTER)
 Neue Maps bekommen dieses Raster	New maps will use this grid
 Aussehen des Rasters und Ausrichten daran	Look of the grid and aligning to it
 Millimeter	Millimeter
@@ -4244,6 +4247,5 @@ Ausgewählte freie Themen an einer Kante oder Mitte ausrichten oder gleichmäßi
 Papier der Map: hell, dunkel oder wie die Oberfläche	Paper of the map: light, dark or same as the interface
 Papier hell oder dunkel	Light or dark paper
 Die Map ist schon auf diesem Stand	The map already matches this version
-Neue Maps bekommen dieses Raster schon	New maps already use this grid
-Das Register „Raster“ ist gerade nicht offen	The “Grid” tab is not open at the moment
-kein Ordner für das Standardraster (MINDFREI_RASTER setzen)	no folder for the default grid (set MINDFREI_RASTER)
+Das wären {} Blätter, zu viele auf einmal. Bitte weniger auswählen oder „Auf eine Seite einpassen“ nehmen.	That would be {} sheets, too many at once. Please select fewer or use “Fit to one page”.
+Die Mindmap reicht über {} Blätter. Bitte „Auf eine Seite einpassen“ nehmen, kleiner skalieren oder weit entfernte Themen näher holen.	The mind map spans {} sheets. Please use “Fit to one page”, choose a smaller scale or move distant topics closer.

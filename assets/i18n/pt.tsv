@@ -3895,6 +3895,9 @@ Hauptlinien des Rasters	Linhas principais da grade
 Stelle am Raster	Posição na grade
 Raster als Standard für neue Maps	Grade como padrão para novos mapas
 Raster zurücksetzen	Redefinir grade
+Neue Maps bekommen dieses Raster schon	Os novos mapas já usam esta grade
+Das Register „Raster“ ist gerade nicht offen	A guia “Grade” não está aberta no momento
+kein Ordner für das Standardraster (MINDFREI_RASTER setzen)	nenhuma pasta para a grade padrão (definir MINDFREI_RASTER)
 Neue Maps bekommen dieses Raster	Novos mapas usarão esta grade
 Aussehen des Rasters und Ausrichten daran	Aparência da grade e alinhamento a ela
 Millimeter	Milimétrico
@@ -4244,6 +4247,5 @@ Ausgewählte freie Themen an einer Kante oder Mitte ausrichten oder gleichmäßi
 Papier der Map: hell, dunkel oder wie die Oberfläche	Papel do mapa: claro, escuro ou como a interface
 Papier hell oder dunkel	Papel claro ou escuro
 Die Map ist schon auf diesem Stand	O mapa já corresponde a esta versão
-Neue Maps bekommen dieses Raster schon	Os novos mapas já usam esta grade
-Das Register „Raster“ ist gerade nicht offen	A guia “Grade” não está aberta no momento
-kein Ordner für das Standardraster (MINDFREI_RASTER setzen)	nenhuma pasta para a grade padrão (definir MINDFREI_RASTER)
+Das wären {} Blätter, zu viele auf einmal. Bitte weniger auswählen oder „Auf eine Seite einpassen“ nehmen.	Seriam {} folhas, demasiadas de uma vez. Escolha menos ou use «Ajustar a uma página».
+Die Mindmap reicht über {} Blätter. Bitte „Auf eine Seite einpassen“ nehmen, kleiner skalieren oder weit entfernte Themen näher holen.	O mapa mental ocupa {} folhas. Use «Ajustar a uma página», reduza a escala ou aproxime os tópicos distantes.
