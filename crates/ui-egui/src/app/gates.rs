@@ -51,8 +51,8 @@ const CENTRE_STAYS: &str = "Das zentrale Thema steht immer in der Mitte und hat 
 /// Arbeitet der Befehl am ausgewählten Punkt? Dann braucht er einen.
 fn needs_topic(id: &str) -> bool {
     // legen selbst etwas an, gelten der ganzen Map oder suchen sich ihr Ziel
-    const FREE: [&str; 12] = [
-        "node.main", "node.floating", "node.home", "node.sticky", "node.tableEdit", "dialog.mapLook", "dialog.zoom", "dialog.gantt",
+    const FREE: [&str; 14] = [
+        "node.main", "node.floating", "node.home", "node.sticky", "node.tableEdit", "dialog.mapLook", "dialog.zoom", "dialog.gantt", "dialog.fillEffects", "dialog.watermark",
         "font.allBigger", "font.allSmaller", "comment.deleteAll", "edit.addMultiple",
     ];
     const ALSO: [&str; 23] = [

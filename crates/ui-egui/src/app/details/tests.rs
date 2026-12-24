@@ -138,3 +138,41 @@ fn picked_color_goes_into_the_draft() {
     assert_eq!(new.steps(old), vec![("node.border", json!({"color": "#123456"}))]);
     assert_eq!(app.s.map.nodes[app.s.sel].prop(crate::model::P_BORDER), None);
 }
+
+/// Fülleffekte und Wasserzeichen: OK übernimmt den Entwurf in einem Schritt, ohne Änderung keinen.
+#[test]
+fn fill_effects_and_watermark() {
+    use mindfrei_core::watermark::Lie;
+    let (mut app, ..) = sample();
+    app.run("dialog.fillEffects");
+    enter(&mut app);
+    assert!(app.details.is_none() && app.s.undo.is_empty(), "nichts geändert");
+    app.run("dialog.fillEffects");
+    if let Some(Details::Fill(tab, _, f)) = &mut app.details {
+        assert_eq!(*tab, FillTab::Gradient);
+        f.texture = Some("waves".into());
+        f.image = Some(crate::app::headless::sample_picture());
+    }
+    app.set_details_color(Slot::Gradient, Some("#dbe7f5"));
+    enter(&mut app);
+    let st = &app.s.map.style;
+    assert_eq!((st.texture.as_deref(), st.gradient.as_deref(), st.hand_drawn), (Some("waves"), Some("#dbe7f5"), false), "{}", app.status);
+    assert!(app.s.map.nodes[app.s.map.root].prop(crate::model::P_BG_IMAGE).is_some());
+    assert_eq!(app.s.undo.len(), 1);
+
+    app.run("dialog.watermark");
+    if let Some(Details::Watermark(_, w)) = &mut app.details {
+        (w.on, w.text) = (true, "Geheim".into());
+        (w.look.lie, w.look.size) = (Lie::Horizontal, Some(60.0));
+    }
+    enter(&mut app);
+    let st = &app.s.map.style;
+    assert_eq!((st.watermark.as_deref(), st.watermark_look.lie, st.watermark_look.size), (Some("Geheim"), Lie::Horizontal, Some(60.0)));
+    app.run("dialog.watermark");
+    if let Some(Details::Watermark(_, w)) = &mut app.details {
+        w.on = false;
+    }
+    enter(&mut app);
+    assert_eq!(app.s.map.style.watermark, None);
+    assert_eq!(app.s.undo.len(), 3);
+}

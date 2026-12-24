@@ -16,7 +16,7 @@ mod palette;
 pub mod lights;
 pub use title_bar::*;
 pub use window::*;
-pub use options::{command_name, label_of, COMMANDS};
+pub use options::{command_name, label_of, COMMANDS, WATERMARKS};
 pub use palette::*;
 
 const MAC: bool = cfg!(target_os = "macos");

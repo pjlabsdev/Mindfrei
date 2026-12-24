@@ -1,11 +1,15 @@
 //! Farbmenü (Raster wie in Word) und das Farbrad am Ende einer Reihe von Farbfeldern.
 
 use super::*;
+use crate::app::icons::Icon;
+use crate::app::syslook::{color_choice, icon_item};
 
 /// Kantenlänge eines Felds und Abstand
-const TILE: f32 = 18.0;
-const GAP: f32 = 4.0;
+const TILE: f32 = 16.0;
+const GAP: f32 = 5.0;
 const COLS: usize = 10;
+const INSET: f32 = 6.0;
+const GRID_W: f32 = COLS as f32 * (TILE + GAP) - GAP + 2.0 * INSET;
 
 /// Standardfarben: kräftige Grundfarben unabhängig vom Design
 pub(super) const STANDARD: [&str; COLS] = ["#c00000", "#ff0000", "#ffc000", "#ffff00", "#92d050", "#00b050", "#00b0f0", "#0070c0", "#002060", "#7030a0"];
@@ -16,15 +20,35 @@ pub(in crate::app) struct MenuOpts {
     /// Beschriftung für „Farbe aus dem Design“ (deutscher Schlüssel)
     pub auto: Option<&'static str>,
     pub none: bool,
+    /// Farben der Seite: dazu Papiertöne und „Fülleffekte …“
+    pub page: bool,
 }
 
-/// Quadratisches Farbfeld; `tip` ist schon übersetzt.
+/// Helle Papiertöne, dazu Schwarz und Nachtblau
+const PAPER: [(&str, &str); COLS] = [
+    ("#ffffff", "Weiß"),
+    ("#fffdf5", "Naturweiß"),
+    ("#fdf6e3", "Creme"),
+    ("#f6f1e8", "Sand"),
+    ("#fff9c4", "Hellgelb"),
+    ("#fdeaea", "Rosé"),
+    ("#eef6f8", "Hellblau"),
+    ("#edf7ed", "Hellgrün"),
+    ("#1e1f22", "Schwarz"),
+    ("#0d1b2a", "Nachtblau"),
+];
+
+/// Quadratisches Farbfeld wie in Word: dünner grauer Rand, unter dem Zeiger und gewählt orange
+/// umrandet. `tip` ist schon übersetzt.
 pub(super) fn tile(ui: &mut Ui, c: Color32, selected: bool, tip: &str) -> egui::Response {
     let (rect, resp) = ui.allocate_exact_size(vec2(TILE, TILE), Sense::click());
+    let inside = egui::StrokeKind::Inside;
     let p = ui.painter();
-    p.rect_filled(rect, 2.0, c);
-    let line = if selected || resp.hovered() { Stroke::new(2.0, ui.visuals().selection.stroke.color) } else { Stroke::new(1.0, ui.visuals().weak_text_color().gamma_multiply(0.5)) };
-    p.rect_stroke(rect, 2.0, line, egui::StrokeKind::Outside);
+    p.rect(rect, 0.0, c, Stroke::new(1.0, Color32::from_gray(if ui.visuals().dark_mode { 96 } else { 200 })), inside);
+    if selected || resp.hovered() {
+        p.rect_stroke(rect, 0.0, Stroke::new(1.5, if selected { Color32::from_rgb(0xe8, 0x59, 0x1a) } else { Color32::from_rgb(0xf2, 0x94, 0x36) }), inside);
+        p.rect_stroke(rect.shrink(1.5), 0.0, Stroke::new(1.0, Color32::from_rgb(0xff, 0xe8, 0xc2)), inside);
+    }
     resp.tip_icon(tip)
 }
 
@@ -32,8 +56,9 @@ pub(super) fn tile(ui: &mut Ui, c: Color32, selected: bool, tip: &str) -> egui::
 pub(super) fn tiles(ui: &mut Ui, list: &[(String, String)], current: Option<&str>) -> Option<String> {
     let mut hit = None;
     for row in list.chunks(COLS) {
-        ui.horizontal(|ui| {
+        ui.allocate_ui_with_layout(vec2(ui.available_width(), TILE), egui::Layout::left_to_right(egui::Align::Center), |ui| {
             ui.spacing_mut().item_spacing.x = GAP;
+            ui.set_height(TILE);
             for (hex, tip) in row {
                 let c = parse_hex(hex).unwrap_or(Color32::GRAY);
                 if tile(ui, c, same_color(current, hex), tip).clicked() {
@@ -63,9 +88,24 @@ pub(super) fn design_row(t: &Theme) -> Vec<Color32> {
     v
 }
 
+/// Graues Band mit der Überschrift eines Abschnitts.
 fn head(ui: &mut Ui, text: &str) {
-    ui.add_space(3.0);
-    ui.label(RichText::new(tr(text)).small().weak());
+    ui.add_space(2.0);
+    let (r, _) = ui.allocate_exact_size(vec2(GRID_W, 20.0), Sense::hover());
+    let k = ribbon::Tok::palette(ui.visuals().dark_mode);
+    ui.painter().rect_filled(r, 2.0, if k.dark { Color32::from_gray(58) } else { Color32::from_gray(238) });
+    ui.painter().text(r.left_center() + vec2(6.0, 0.0), egui::Align2::LEFT_CENTER, tr(text), egui::FontId::new(12.0, draw::ui_bold()), k.text);
+    ui.add_space(2.0);
+}
+
+/// Felder eingerückt unter das Band setzen.
+fn inset<R>(ui: &mut Ui, add: impl FnOnce(&mut Ui) -> R) -> R {
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 0.0;
+        ui.add_space(INSET);
+        ui.vertical(add).inner
+    })
+    .inner
 }
 
 /// Rundes Feld mit Farbkreis: „Weitere Farben …“ am Ende einer Reihe. Ist gerade eine Farbe
@@ -103,30 +143,34 @@ impl Mindfrei {
         ui.scope(|ui| {
             ui.spacing_mut().item_spacing.y = GAP;
             if let Some(l) = opts.auto {
-                if ui.selectable_label(current.is_none(), tr(l)).clicked() {
+                if color_choice(ui, None, l, current.is_none()).clicked() {
                     pick = Some(Pick::Auto);
                 }
             }
-            if opts.none && ui.selectable_label(theme::is_no_color(current), tr("Keine Farbe")).clicked() {
-                pick = Some(Pick::NoColor);
-            }
             head(ui, "Designfarben");
             let row = design_row(self.theme());
-            for f in [0.0, 0.8, 0.6, 0.4, -0.25, -0.5] {
-                let r: Vec<String> = row.iter().map(|&c| to_hex(shade(c, f))).collect();
-                if let Some(c) = tiles(ui, &plain(&r), current) {
+            let shades = |f: f32| plain(&row.iter().map(|&c| to_hex(shade(c, f))).collect::<Vec<_>>());
+            inset(ui, |ui| {
+                let mut hit = tiles(ui, &shades(0.0), current);
+                // die Abstufungen stehen wie in Word ohne Lücke untereinander
+                ui.spacing_mut().item_spacing.y = 0.0;
+                for f in [0.8, 0.6, 0.4, -0.25, -0.5] {
+                    hit = tiles(ui, &shades(f), current).or(hit);
+                }
+                pick = hit.map(Pick::Color).or(pick.take());
+            });
+            let mut section = |ui: &mut Ui, title: &str, list: &[(String, String)]| {
+                head(ui, title);
+                if let Some(c) = inset(ui, |ui| tiles(ui, list, current)) {
                     pick = Some(Pick::Color(c));
                 }
-            }
-            head(ui, "Standardfarben");
-            if let Some(c) = tiles(ui, &plain(&STANDARD.map(String::from)), current) {
-                pick = Some(Pick::Color(c));
+            };
+            section(ui, "Standardfarben", &plain(&STANDARD.map(String::from)));
+            if opts.page {
+                section(ui, "Papiertöne", &PAPER.map(|(c, name)| (c.to_string(), tr(name).to_string())));
             }
             if !self.recent_colors.is_empty() {
-                head(ui, "Zuletzt verwendet");
-                if let Some(c) = tiles(ui, &plain(&self.recent_colors), current) {
-                    pick = Some(Pick::Color(c));
-                }
+                section(ui, "Zuletzt verwendet", &plain(&self.recent_colors));
             }
             let own = self.own_colors(ui.ctx());
             if !own.is_empty() {
@@ -134,14 +178,26 @@ impl Mindfrei {
                 let list: Vec<(String, String)> = own.into_iter().map(|c| (c.color.clone(), format!("{} ({})", c.name, c.color))).collect();
                 // viele eigene Farben: rollen statt das Menü aus dem Fenster wachsen zu lassen
                 egui::ScrollArea::vertical().id_salt("pj_own_colors").max_height(6.0 * (TILE + GAP)).show(ui, |ui| {
-                    if let Some(c) = tiles(ui, &list, current) {
+                    if let Some(c) = inset(ui, |ui| tiles(ui, &list, current)) {
                         pick = Some(Pick::Color(c));
                     }
                 });
             }
             ui.add_space(2.0);
-            if ui.button(tr("Weitere Farben …")).clicked() {
+            ui.spacing_mut().item_spacing.y = 1.0;
+            if opts.none {
+                let r = color_choice(ui, Some(theme::NO_COLOR), "Keine Farbe", theme::is_no_color(current));
+                let r = if opts.page { r.tip(tr("Durchsichtig: Bild-Export ohne Hintergrundfläche")) } else { r };
+                if r.clicked() {
+                    pick = Some(Pick::NoColor);
+                }
+            }
+            if icon_item(ui, Icon::MoreColors, "Weitere Farben …", true).clicked() {
                 pick = Some(Pick::More);
+            }
+            if opts.page && icon_item(ui, Icon::FillEffects, "Fülleffekte …", true).clicked() {
+                self.run("dialog.fillEffects");
+                ui.close();
             }
         });
         pick
@@ -160,7 +216,7 @@ impl Mindfrei {
         let cur = self.s.map.nodes[branch].color.clone();
         let quick: Vec<String> = self.branch_choices().into_iter().map(to_hex).collect();
         let quick: Vec<&str> = quick.iter().map(String::as_str).collect();
-        self.color_wheel(ui, ColorTarget::Sel("format.branchColor", "color"), cur.as_deref(), &quick, MenuOpts { auto: Some("Automatisch"), none: true });
+        self.color_wheel(ui, ColorTarget::Sel("format.branchColor", "color"), cur.as_deref(), &quick, MenuOpts { auto: Some("Automatisch"), none: true, ..Default::default() });
     }
 
     /// Wie [`Self::color_wheel`], öffnet aber gleich das Fenster (in Menüs, die sich beim

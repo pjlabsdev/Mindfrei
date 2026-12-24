@@ -355,7 +355,7 @@ Ao mudar para outro layout, as posições livres e os ramos curvados são desfei
 
 ## Designs
 
-A guia **Formatar** oferece 92 temas de design, 27 deles nos grupos **Criativos** e **Negócios**: cada um traz uma ideia visual completa, como um mapa do metrô, uma constelação, uma placa de circuito, um vitral ou um quadro de cortiça, ou, para negócios, um relatório anual, indicadores, um organograma ou marcos, com fundo e linhas próprios e uma fonte combinando. Outros dez, no grupo **Gestão de projetos**, são propositalmente sóbrios, com poucas cores, linhas finas e quase sempre fundo vazio, como estrutura analítica, plano de fases, engenharia de plantas ou engenharia mecânica. Escolha outro padrão ou nenhum em **Cor da página**; **Do design** traz o original de volta. Um design define formas, linhas, cores e fontes do mapa inteiro. Passe o mouse sobre um design para ver a prévia; um clique o aplica. **Todos os designs** mostra a galeria completa.
+A guia **Formatar** oferece 92 temas de design, 27 deles nos grupos **Criativos** e **Negócios**: cada um traz uma ideia visual completa, como um mapa do metrô, uma constelação, uma placa de circuito, um vitral ou um quadro de cortiça, ou, para negócios, um relatório anual, indicadores, um organograma ou marcos, com fundo e linhas próprios e uma fonte combinando. Outros dez, no grupo **Gestão de projetos**, são propositalmente sóbrios, com poucas cores, linhas finas e quase sempre fundo vazio, como estrutura analítica, plano de fases, engenharia de plantas ou engenharia mecânica. Escolha outro padrão ou nenhum em **Cor da página › Efeitos de preenchimento**; **Do design** traz o original de volta. Um design define formas, linhas, cores e fontes do mapa inteiro. Passe o mouse sobre um design para ver a prévia; um clique o aplica. **Todos os designs** mostra a galeria completa.
 
 ## Cores
 
@@ -369,8 +369,9 @@ A guia **Formatar** oferece 92 temas de design, 27 deles nos grupos **Criativos*
 
 ## Plano de fundo da página
 
-- **Cor da página:** cor, padrão, imagem ou estilo desenhado à mão. “Transparente” exporta imagens sem superfície de fundo.
-- **Marca d’água:** texto como “Rascunho” ou “Confidencial” bem claro sobre o mapa inteiro, também na exportação e na impressão.
+- **Cor da página:** cores do design, cores padrão, tons de papel e cores próprias. **Como o design** usa a cor do design, **Sem cor** exporta imagens sem superfície de fundo.
+- **Cor da página › Efeitos de preenchimento:** gradiente, textura, padrão, imagem ou estilo desenhado à mão, com prévia.
+- **Marca d’água:** texto como “Rascunho” ou “Confidencial” em tamanho grande atrás do mapa, uma vez em cada folha, também na exportação e na impressão. **Marca d’água personalizada** define texto, tamanho, cor e disposição (diagonal, horizontal ou em mosaico).
 
 ## Papel claro e escuro
 
@@ -382,7 +383,7 @@ Um clique em **Papel** (Formatar › Página) abre a guia **Tamanho do papel** c
 
 - **Tamanho:** um tamanho da lista ou **Ilimitado** sem folha. **Largura** e **Altura** definem um tamanho próprio.
 - **Margens da página:** predefinições de estreita a larga ou valores próprios para cada lado.
-- **Cor da página:** tons de papel, cor própria ou a do design. **Imprimir cor** a inclui na impressão e no PDF.
+- **Cor da página:** o mesmo menu da guia Formatar. **Imprimir cor** a inclui na impressão e no PDF.
 - **Guias:** margem, quebras de página e dados da folha na área de trabalho. Não são impressas.
 - **Fixar a folha** (padrão) mantém a folha no lugar: ao mover um ramo, a folha com a moldura e o carimbo não se move. Se o mapa ultrapassar, folhas são adicionadas na borda. **Realinhar a folha ao mapa** centraliza-a de novo no mapa; escolher outro papel ou outra orientação faz o mesmo. Em **Posição da folha** e em Arquivo › Imprimir você escolhe o que acontece quando o mapa ultrapassa a folha (**Adicionar folhas na borda**, **A folha fica, o mapa ultrapassa** ou **Centralizar a folha no mapa de novo**) e com outro papel, orientação ou escala (**Centralizar no mapa de novo** ou **Manter o centro da folha**).
 - **Escala** e **Ajustar a uma página** e **Ajustar à largura da página** definem o tamanho da impressão. Se o mapa for maior que uma folha, o Mindfrei o distribui em várias folhas. Se nenhuma folha for mostrada na área de trabalho, o mapa é sempre impresso inteiro em uma única folha.

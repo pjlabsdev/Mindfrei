@@ -355,7 +355,7 @@ Passer à une autre disposition annule les positions libres et les branches cour
 
 ## Designs
 
-L’onglet **Format** propose 92 thèmes de design, dont 27 dans les groupes **Créatif** et **Business** : chacun développe une idée visuelle complète, comme un plan de métro, une constellation, un circuit imprimé, un vitrail ou un tableau d’affichage, ou, pour l’entreprise, un rapport annuel, des chiffres clés, un organigramme ou des jalons, avec son arrière-plan, ses lignes et une police assortie. Dix autres, dans le groupe **Gestion de projet**, sont volontairement sobres, avec peu de couleurs, des lignes fines et le plus souvent un arrière-plan vide, comme le découpage du projet, le plan des phases, l’ingénierie industrielle ou la construction mécanique. Choisissez un autre motif ou aucun sous **Couleur de page** ; **Du design** rétablit celui d’origine. Un design définit les formes, lignes, couleurs et polices de toute la carte. Survolez un design pour l’aperçu ; un clic l’applique. **Tous les designs** affiche toute la galerie.
+L’onglet **Format** propose 92 thèmes de design, dont 27 dans les groupes **Créatif** et **Business** : chacun développe une idée visuelle complète, comme un plan de métro, une constellation, un circuit imprimé, un vitrail ou un tableau d’affichage, ou, pour l’entreprise, un rapport annuel, des chiffres clés, un organigramme ou des jalons, avec son arrière-plan, ses lignes et une police assortie. Dix autres, dans le groupe **Gestion de projet**, sont volontairement sobres, avec peu de couleurs, des lignes fines et le plus souvent un arrière-plan vide, comme le découpage du projet, le plan des phases, l’ingénierie industrielle ou la construction mécanique. Choisissez un autre motif ou aucun sous **Couleur de page › Effets de remplissage** ; **Du design** rétablit celui d’origine. Un design définit les formes, lignes, couleurs et polices de toute la carte. Survolez un design pour l’aperçu ; un clic l’applique. **Tous les designs** affiche toute la galerie.
 
 ## Couleurs
 
@@ -369,8 +369,9 @@ L’onglet **Format** propose 92 thèmes de design, dont 27 dans les groupes **C
 
 ## Arrière-plan de la page
 
-- **Couleur de page :** couleur, motif, image ou style dessiné à la main. « Transparent » exporte les images sans surface de fond.
-- **Filigrane :** texte comme « Brouillon » ou « Confidentiel » en transparence sur toute la carte, aussi à l’export et à l’impression.
+- **Couleur de page :** couleurs du design, couleurs standard, tons de papier et couleurs personnelles. **Comme le design** reprend la couleur du design, **Aucune couleur** exporte les images sans surface de fond.
+- **Couleur de page › Effets de remplissage :** dégradé, texture, motif, image ou style dessiné à la main, avec aperçu.
+- **Filigrane :** texte comme « Brouillon » ou « Confidentiel » en grand derrière la carte, une fois sur chaque feuille, aussi à l’export et à l’impression. **Filigrane personnalisé** règle le texte, la taille, la couleur et la disposition (diagonale, horizontale ou en mosaïque).
 
 ## Papier clair et sombre
 
@@ -382,7 +383,7 @@ Un clic sur **Papier** (Format › Page) ouvre l’onglet **Format du papier** a
 
 - **Taille :** un format de la liste ou **Illimité** sans feuille. **Largeur** et **Hauteur** définissent un format libre.
 - **Marges de page :** préréglages d’étroites à larges ou valeurs propres à chaque côté.
-- **Couleur de page :** tons de papier, couleur personnalisée ou celle du design. **Imprimer la couleur** la reprend à l’impression et en PDF.
+- **Couleur de page :** le même menu que dans l’onglet Format. **Imprimer la couleur** la reprend à l’impression et en PDF.
 - **Repères :** marge, sauts de page et infos feuille sur le canevas. Ils ne sont pas imprimés.
 - **Fixer la feuille** (par défaut) garde la feuille en place : quand vous déplacez une branche, la feuille avec son cadre et son cartouche ne bouge pas. Si la carte dépasse, des feuilles s’ajoutent au bord. **Réaligner la feuille sur la carte** la recentre sur la carte ; choisir un autre papier ou une autre orientation fait de même. Sous **Position feuille** et sous Fichier › Imprimer, vous choisissez ce qui se passe quand la carte dépasse (**Ajouter des feuilles au bord**, **La feuille reste, la carte dépasse** ou **Recentrer la feuille sur la carte**) et pour un autre papier, une autre orientation ou une autre échelle (**Recentrer sur la carte** ou **Garder le centre de la feuille**).
 - **Échelle** et **Ajuster à une page** et **Ajuster à la largeur de page** déterminent la taille d’impression. Si la carte dépasse une feuille, Mindfrei la répartit sur plusieurs feuilles. Si aucune feuille n’est affichée sur le canevas, la carte tient toujours sur une seule feuille.

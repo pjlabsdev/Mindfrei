@@ -20,7 +20,7 @@ pub(in crate::app) fn highlight_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok)
     let hl = small_menu(ui, k, Icon::Highlight, "", "Hervorhebung bzw. Füllung (auch „Keine Farbe“)", n.background.is_some(), app.gate("menu.highlight"));
     crate::app::syslook::popup(&hl).show(|ui| {
         ui.horizontal(|ui| marker_row(app, ui));
-        app.color_menu(ui, ColorTarget::Sel("format.marker", "color"), n.background.as_deref(), MenuOpts { auto: Some("Wie das Design"), none: true });
+        app.color_menu(ui, ColorTarget::Sel("format.marker", "color"), n.background.as_deref(), MenuOpts { auto: Some("Wie das Design"), none: true, ..Default::default() });
     });
 }
 
@@ -28,7 +28,7 @@ pub(in crate::app) fn text_color_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok
     let n = app.format_node();
     let tc = small_menu(ui, k, Icon::TextColor, "", "Schriftfarbe", n.text_color.is_some(), app.gate("menu.fontColor"));
     crate::app::syslook::popup(&tc).show(|ui| {
-        app.color_menu(ui, ColorTarget::Sel("node.font", "color"), n.text_color.as_deref(), MenuOpts { auto: Some("Automatisch"), none: false });
+        app.color_menu(ui, ColorTarget::Sel("node.font", "color"), n.text_color.as_deref(), MenuOpts { auto: Some("Automatisch"), none: false, ..Default::default() });
     });
 }
 
@@ -253,7 +253,7 @@ pub(in crate::app) fn branch_color_button(app: &mut Mindfrei, ui: &mut Ui, k: &T
     let branch = app.s.map.branch_of(app.s.sel).unwrap_or(app.s.sel);
     let cur = app.s.map.nodes[branch].color.clone();
     let b = small_menu(ui, k, Icon::Marker, "Astfarbe", "Farbe des Hauptasts mit allen Unterpunkten", cur.is_some(), app.gate("menu.branchColor"));
-    crate::app::syslook::popup(&b).show(|ui| app.color_menu(ui, ColorTarget::Sel("format.branchColor", "color"), cur.as_deref(), MenuOpts { auto: Some("Automatisch"), none: true }));
+    crate::app::syslook::popup(&b).show(|ui| app.color_menu(ui, ColorTarget::Sel("format.branchColor", "color"), cur.as_deref(), MenuOpts { auto: Some("Automatisch"), none: true, ..Default::default() }));
 }
 
 /// Auswahlfeld der Schriftart für die ausgewählten Punkte.

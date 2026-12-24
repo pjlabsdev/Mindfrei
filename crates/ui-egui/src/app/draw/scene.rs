@@ -111,7 +111,7 @@ impl Scene<'_> {
 
     /// Hintergrundbild und -muster der Map auf `on` (Fläche und der sichtbare Teil davon), sonst
     /// um die Map herum.
-    pub(super) fn backdrop(&self, pen: &mut dyn Pen, on: Option<(Rect, Rect)>) {
+    pub fn backdrop(&self, pen: &mut dyn Pen, on: Option<(Rect, Rect)>) {
         let z = self.z;
         let area = on.map(|o| o.0).or(self.clip).unwrap_or_else(|| self.r(&self.layout.bounds).expand(60.0 * z));
         if let Some(key) = self.map.nodes[self.map.root].prop(crate::model::P_BG_IMAGE) {

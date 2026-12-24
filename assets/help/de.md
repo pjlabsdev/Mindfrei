@@ -355,7 +355,7 @@ Beim Wechsel auf eine andere Anordnung werden freie Lagen und gebogene Äste auf
 
 ## Designs
 
-Das Register **Format** bietet 92 Designvorlagen. 27 davon bilden die Gruppen **Kreativ** und **Business**: Sie bringen eine ganze Bildidee mit, etwa Liniennetz, Sternbild, Platine, Buntglas oder Pinnwand, für Geschäftliches etwa Geschäftsbericht, Kennzahlen, Organigramm oder Meilensteine, mit eigenem Hintergrund, eigenen Linien und passender Schrift. Zehn weitere in der Gruppe **Projektmanagement** sind bewusst sachlich gehalten, mit wenigen Farben, feinen Linien und meist leerem Hintergrund, etwa Projektstrukturplan, Phasenplan, Anlagenbau oder Maschinenbau. Ein anderes Muster oder gar keines wählen Sie unter **Seitenfarbe**; **Vom Design** holt das ursprüngliche zurück. Ein Design legt Formen, Linien, Farben und Schriften der ganzen Map fest. Fahren Sie mit der Maus über ein Design, um die Vorschau zu sehen; ein Klick wendet es an. **Alle Designs** zeigt die ganze Galerie.
+Das Register **Format** bietet 92 Designvorlagen. 27 davon bilden die Gruppen **Kreativ** und **Business**: Sie bringen eine ganze Bildidee mit, etwa Liniennetz, Sternbild, Platine, Buntglas oder Pinnwand, für Geschäftliches etwa Geschäftsbericht, Kennzahlen, Organigramm oder Meilensteine, mit eigenem Hintergrund, eigenen Linien und passender Schrift. Zehn weitere in der Gruppe **Projektmanagement** sind bewusst sachlich gehalten, mit wenigen Farben, feinen Linien und meist leerem Hintergrund, etwa Projektstrukturplan, Phasenplan, Anlagenbau oder Maschinenbau. Ein anderes Muster oder gar keines wählen Sie unter **Seitenfarbe › Fülleffekte**; **Vom Design** holt das ursprüngliche zurück. Ein Design legt Formen, Linien, Farben und Schriften der ganzen Map fest. Fahren Sie mit der Maus über ein Design, um die Vorschau zu sehen; ein Klick wendet es an. **Alle Designs** zeigt die ganze Galerie.
 
 ## Farben
 
@@ -369,8 +369,9 @@ Das Register **Format** bietet 92 Designvorlagen. 27 davon bilden die Gruppen **
 
 ## Seitenhintergrund
 
-- **Seitenfarbe:** Farbe, Muster, Bild oder handgezeichneter Stil. „Durchsichtig“ exportiert Bilder ohne Hintergrundfläche.
-- **Wasserzeichen:** Text wie „Entwurf“ oder „Vertraulich“ schwach über der ganzen Map, auch in Export und Druck.
+- **Seitenfarbe:** Designfarben, Standardfarben, Papiertöne und eigene Farben. **Wie das Design** nimmt die Farbe der Designvorlage, **Keine Farbe** exportiert Bilder ohne Hintergrundfläche.
+- **Seitenfarbe › Fülleffekte:** Verlauf, Struktur, Muster, Bild oder handgezeichneter Stil, mit Vorschau.
+- **Wasserzeichen:** Text wie „Entwurf“ oder „Vertraulich“ groß hinter der Map, auf jedem Blatt einmal, auch in Export und Druck. **Benutzerdefiniertes Wasserzeichen** stellt eigenen Text, Größe, Farbe und Lage ein (diagonal, waagrecht oder gekachelt).
 
 ## Papier hell und dunkel
 
@@ -382,7 +383,7 @@ Ein Klick auf **Papier** (Format › Seite) öffnet das Register **Papierformat*
 
 - **Größe:** Papiergröße aus der Liste oder **Unbegrenzt** ohne Blatt. **Breite** und **Höhe** legen ein eigenes Format fest.
 - **Seitenränder:** Vorlagen von schmal bis breit oder eigene Werte für jede Seite.
-- **Seitenfarbe:** Papiertöne, eigene Farbe oder wie das Design. **Farbe drucken** nimmt sie in Druck und PDF mit.
+- **Seitenfarbe:** dasselbe Menü wie im Register Format. **Farbe drucken** nimmt sie in Druck und PDF mit.
 - **Hilfslinien:** Seitenrand, Seitenumbrüche und Blattangabe auf der Arbeitsfläche. Gedruckt werden sie nicht.
 - **Blatt fixieren** (Standard) hält das Blatt fest: Wenn Sie einen Zweig verschieben, bleibt das Normblatt mit Rahmen und Schriftkopf liegen. Ragt die Map hinaus, kommen Blätter am Rand dazu. **Blatt neu an der Map ausrichten** legt es wieder mittig um die Map; ein anderes Papier oder eine andere Ausrichtung tut das auch. Unter **Blattlage** und unter Datei › Drucken stellen Sie ein, was geschieht, wenn die Map hinausragt (**Blätter am Rand anfügen**, **Blatt bleibt, Map ragt hinaus** oder **Blatt neu mittig um die Map legen**) und bei anderem Papier, anderer Ausrichtung oder anderem Maßstab (**Neu mittig um die Map legen** oder **Mitte des Blatts beibehalten**).
 - **Maßstab** und **Auf eine Seite einpassen** und **Auf Seitenbreite einpassen** bestimmen, wie groß die Map gedruckt wird. Ist sie größer als ein Blatt, verteilt Mindfrei sie auf mehrere Blätter. Wird kein Blatt auf der Arbeitsfläche gezeigt, kommt die Map immer ganz auf ein Blatt.

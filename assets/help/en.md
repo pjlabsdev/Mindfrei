@@ -355,7 +355,7 @@ Switching to another arrangement removes free positions and bent branches so tha
 
 ## Designs
 
-The **Format** tab offers 92 design themes, 27 of them in the **Creative** and **Business** groups: each carries a complete visual idea, such as a transit map, a constellation, a circuit board, stained glass or a pinboard, or for business an annual report, key figures, an org chart or milestones, with its own background, lines and a matching font. Ten more in the **Project management** group are deliberately plain, with few colors, fine lines and mostly an empty background, such as work breakdown, phase plan, plant engineering or mechanical engineering. Choose another pattern or none under **Page color**; **From the design** brings the original back. A design sets the shapes, lines, colors and fonts of the whole map. Move the mouse over a design to preview it; a click applies it. **All designs** shows the whole gallery.
+The **Format** tab offers 92 design themes, 27 of them in the **Creative** and **Business** groups: each carries a complete visual idea, such as a transit map, a constellation, a circuit board, stained glass or a pinboard, or for business an annual report, key figures, an org chart or milestones, with its own background, lines and a matching font. Ten more in the **Project management** group are deliberately plain, with few colors, fine lines and mostly an empty background, such as work breakdown, phase plan, plant engineering or mechanical engineering. Choose another pattern or none under **Page color › Fill effects**; **From the design** brings the original back. A design sets the shapes, lines, colors and fonts of the whole map. Move the mouse over a design to preview it; a click applies it. **All designs** shows the whole gallery.
 
 ## Colors
 
@@ -369,8 +369,9 @@ The **Format** tab offers 92 design themes, 27 of them in the **Creative** and *
 
 ## Page background
 
-- **Page color:** color, pattern, picture or hand-drawn style. “Transparent” exports images without a background area.
-- **Watermark:** text such as “Draft” or “Confidential” faintly across the whole map, also in export and print.
+- **Page color:** theme colors, standard colors, paper tones and your own colors. **As in the design** uses the color of the design theme, **No color** exports images without a background area.
+- **Page color › Fill effects:** gradient, texture, pattern, picture or hand-drawn style, with a preview.
+- **Watermark:** text such as “Draft” or “Confidential” in large letters behind the map, once on every sheet, also in export and print. **Custom watermark** sets your own text, size, color and layout (diagonal, horizontal or tiled).
 
 ## Light and dark paper
 
@@ -382,7 +383,7 @@ Clicking **Paper** (Format › Page) opens the **Paper size** tab with all setti
 
 - **Size:** a paper size from the list, or **Unlimited** without a sheet. **Width** and **Height** set a custom size.
 - **Page margins:** presets from narrow to wide or custom values for each side.
-- **Page color:** paper tones, a custom color or the color of the design. **Print color** includes it in print and PDF.
+- **Page color:** the same menu as on the Format tab. **Print color** includes it in print and PDF.
 - **Guides:** page margin, page breaks and sheet info on the canvas. They are not printed.
 - **Fix the sheet in place** (default) keeps the sheet where it is: when you move a branch, the sheet with its frame and title block stays put. If the map grows past it, sheets are added at the edge. **Realign the sheet to the map** centers it on the map again; choosing another paper or orientation does the same. Under **Sheet position** and under File › Print you choose what happens when the map extends past the sheet (**Add sheets at the edge**, **Sheet stays, map extends past it** or **Center the sheet on the map again**) and for another paper, orientation or scale (**Center on the map again** or **Keep the center of the sheet**).
 - **Scale** and **Fit to one page** and **Fit to page width** decide how large the map is printed. If it is larger than one sheet, Mindfrei spreads it over several sheets. If no sheet is shown on the canvas, the map is always printed on a single sheet.

@@ -265,7 +265,7 @@ pub(in crate::app) fn shading_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let fill = t.fmt.fill(a.0, a.1).map(String::from);
     let b = big_menu(ui, k, Icon::Shading, "Schattierung", "Hintergrundfarbe der markierten Zellen", fill.is_some(), true);
     crate::app::syslook::popup(&b).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
-        app.color_menu(ui, ColorTarget::Cells, fill.as_deref(), MenuOpts { auto: Some("Wie die Formatvorlage"), none: true });
+        app.color_menu(ui, ColorTarget::Cells, fill.as_deref(), MenuOpts { auto: Some("Wie die Formatvorlage"), none: true, ..Default::default() });
     });
 }
 
@@ -276,7 +276,7 @@ pub(in crate::app) fn pen_color_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok)
     }
     crate::app::syslook::popup(&c).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
         let now = app.tbl.line.color.clone();
-        app.color_menu(ui, ColorTarget::Pen, Some(&now), MenuOpts { auto: Some("Automatisch"), none: false });
+        app.color_menu(ui, ColorTarget::Pen, Some(&now), MenuOpts { auto: Some("Automatisch"), none: false, ..Default::default() });
     });
 }
 

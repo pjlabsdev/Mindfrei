@@ -7,22 +7,6 @@ const WHEN_W: f32 = 170.0;
 /// Fläche des Sterns zwischen Name und Zeitpunkt
 const STAR: f32 = 28.0;
 
-/// Reiter wie im Startfenster von Word: der gewählte fett und in der Akzentfarbe unterstrichen.
-fn tab(ui: &mut Ui, k: &Tok, on: bool, title: &str) -> bool {
-    let name = crate::i18n::tr(title);
-    // so breit wie die fette Schrift, damit beim Wechseln nichts springt
-    let bold = ui.painter().layout_no_wrap(name.into(), FontId::new(15.0, draw::ui_bold()), k.text);
-    let (r, resp) = ui.allocate_exact_size(vec2(bold.size().x, 32.0), Sense::click());
-    resp.widget_info(|| egui::WidgetInfo::selected(egui::accesskit::Role::Tab, true, on, name));
-    let p = ui.painter();
-    let g = if on { bold } else { p.layout_no_wrap(name.into(), FontId::proportional(15.0), if resp.hovered() { k.text } else { k.dim }) };
-    p.galley(pos2(r.left(), r.center().y - g.size().y / 2.0), g, k.text);
-    if on || resp.hovered() {
-        p.rect_filled(Rect::from_min_max(pos2(r.left(), r.bottom() - 3.0), pos2(r.right(), r.bottom() - 1.0)), 1.0, if on { k.accent } else { k.border });
-    }
-    resp.clicked()
-}
-
 pub(super) fn recent(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out) {
     // ausgeschaltete Liste: Favoriten hat jemand selbst gewählt, sie bleiben
     let favorites = !app.beh.recent_on || app.show_favorites;
@@ -35,7 +19,7 @@ pub(super) fn recent(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out) {
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 24.0;
             for (fav, title) in [(false, "Zuletzt geöffnete Mindmaps"), (true, "Favoriten")] {
-                if tab(ui, k, favorites == fav, title) {
+                if syslook::page_tab(ui, k, favorites == fav, crate::i18n::tr(title), 15.0) {
                     app.show_favorites = fav;
                 }
             }

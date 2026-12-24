@@ -4,7 +4,7 @@
 //! ([`super::menu_style`]) sehen sie auf jedem System gleich aus.
 
 use crate::app::ribbon::Tok;
-use egui::{pos2, vec2, Align2, Color32, CornerRadius, FontId, Painter, Pos2, Response, Sense, Stroke, Style, Ui};
+use egui::{pos2, vec2, Align2, Color32, CornerRadius, FontId, Painter, Pos2, Rect, Response, Sense, Stroke, Style, Ui};
 
 /// Stil für den Inhalt eines Aufklappmenüs, gilt auch für seine Untermenüs.
 pub fn office_style(s: &mut Style) {
@@ -104,4 +104,19 @@ pub fn menu_head(ui: &mut Ui, text: &str) {
     let (r, _) = ui.allocate_exact_size(vec2(g.size().x + 24.0, 24.0), Sense::hover());
     let at = Align2::LEFT_CENTER.align_size_within_rect(g.size(), r.translate(vec2(12.0, 0.0)));
     ui.painter().galley(pos2(at.left(), at.top()), g, k.dim);
+}
+
+/// Reiter mit schon übersetztem Namen, wie im Startfenster von Word: der gewählte fett und in der Akzentfarbe unterstrichen.
+pub fn page_tab(ui: &mut Ui, k: &Tok, on: bool, name: &str, size: f32) -> bool {
+    // so breit wie die fette Schrift, damit beim Wechseln nichts springt
+    let bold = ui.painter().layout_no_wrap(name.into(), FontId::new(size, crate::app::draw::ui_bold()), k.text);
+    let (r, resp) = ui.allocate_exact_size(vec2(bold.size().x, 32.0), Sense::click());
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::accesskit::Role::Tab, true, on, name));
+    let p = ui.painter();
+    let g = if on { bold } else { p.layout_no_wrap(name.into(), FontId::proportional(size), if resp.hovered() { k.text } else { k.dim }) };
+    p.galley(pos2(r.left(), r.center().y - g.size().y / 2.0), g, k.text);
+    if on || resp.hovered() {
+        p.rect_filled(Rect::from_min_max(pos2(r.left(), r.bottom() - 3.0), pos2(r.right(), r.bottom() - 1.0)), 1.0, if on { k.accent } else { k.border });
+    }
+    resp.clicked()
 }

@@ -2,7 +2,6 @@
 //! bestimmt.
 
 use super::*;
-use crate::app::colors_ui::{ColorTarget, MenuOpts};
 use crate::app::sheet_ui::office::{self, Lead};
 use crate::i18n::tr;
 use crate::page::{PageSetup, MARGIN_MAX, MARGIN_PRESETS};
@@ -166,51 +165,12 @@ pub(in crate::app) fn margins_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, p
     });
 }
 
-/// Seitenfarbe: helle Papiertöne, freie Farbe, wie das Design, keine.
+/// Seitenfarbe: dasselbe Menü wie im Register Format.
 pub(in crate::app) fn color_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let cur = app.s.map.style.background.clone();
-    let b = small_menu(ui, k, Icon::Marker, "Seitenfarbe", "Farbe des Papiers bzw. der unbegrenzten Arbeitsfläche", cur.is_some(), true);
-    crate::app::syslook::popup(&b).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
-        ui.set_width(230.0);
-        crate::app::syslook::menu_head(ui, tr("Papiertöne"));
-        let mut pick: Option<serde_json::Value> = None;
-        for row in PAPER_COLORS.chunks(12) {
-            ui.horizontal(|ui| {
-                for (c, name) in row {
-                    let col = crate::theme::parse_hex(c).unwrap_or(Color32::GRAY);
-                    let on = cur.as_deref().is_some_and(|x| x.eq_ignore_ascii_case(c));
-                    let r = swatch(ui, col, on, name);
-                    // weiße Papiere heben sich sonst nicht vom Menü ab
-                    ui.painter().circle_stroke(r.rect.center(), 8.0, Stroke::new(1.0, k.border));
-                    if r.clicked() {
-                        pick = Some(json!(c));
-                    }
-                }
-            });
-        }
-        if let Some(c) = pick {
-            app.exec("style.paper", json!({"color": c}));
-            ui.close();
-        }
-        let opts = MenuOpts { auto: Some("Wie das Design"), none: true };
-        app.color_menu(ui, ColorTarget::Exec("style.paper", "color", json!({})), cur.as_deref(), opts);
-    });
+    let on = app.s.map.style.background.is_some();
+    let b = small_menu(ui, k, Icon::Marker, "Seitenfarbe", "Farbe des Papiers bzw. der unbegrenzten Arbeitsfläche", on, true);
+    page_color_menu(app, &b);
 }
-
-const PAPER_COLORS: [(&str, &str); 12] = [
-    ("#ffffff", "Weiß"),
-    ("#fffdf5", "Naturweiß"),
-    ("#fdf6e3", "Creme"),
-    ("#f6f1e8", "Sand"),
-    ("#fff9c4", "Hellgelb"),
-    ("#fdeaea", "Rosé"),
-    ("#eef6f8", "Hellblau"),
-    ("#edf7ed", "Hellgrün"),
-    ("#f3eefb", "Flieder"),
-    ("#eceff1", "Hellgrau"),
-    ("#1e1f22", "Schwarz"),
-    ("#0d1b2a", "Nachtblau"),
-];
 
 /// Lage des Blatts: fixieren, Verhalten beim Hinausragen und bei anderem Papier.
 pub(in crate::app) fn behaviour_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &PageSetup) {

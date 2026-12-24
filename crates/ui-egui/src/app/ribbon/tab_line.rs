@@ -76,7 +76,7 @@ pub(in crate::app) fn line_color_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok
     let color = i.and_then(|i| app.s.map.arrows[i].color.clone());
     let b = small_menu(ui, k, Icon::PenColor, "Farbe", "Farbe der Beziehungslinie", color.is_some(), app.gate("menu.relationColor"));
     crate::app::syslook::popup(&b).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
-        app.color_menu(ui, ColorTarget::Exec("arrow.set", "color", json!({"index": i})), color.as_deref(), MenuOpts { auto: Some("Automatisch"), none: false });
+        app.color_menu(ui, ColorTarget::Exec("arrow.set", "color", json!({"index": i})), color.as_deref(), MenuOpts { auto: Some("Automatisch"), none: false, ..Default::default() });
     });
 }
 
