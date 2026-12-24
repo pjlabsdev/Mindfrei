@@ -182,6 +182,40 @@ impl Mindfrei {
         };
         let srect = |r: &layout::Rect| Rect::from_min_size(origin + vec2(r.x, r.y) * z, vec2(r.w, r.h) * z);
 
+        let lines_fn = |id: NodeId| lines.get(&id).cloned().unwrap_or_default();
+        let tw = |s: &str, size: f32, bold: bool| fonts_rt::text_width(&painter, s, size, bold);
+        // Papier `on`: Hintergrund der Map, darüber das Raster. Rahmen, Schriftkopf und Map folgen später.
+        let ground = |on: Rect| {
+            let seen = on.intersect(area);
+            if !seen.is_positive() {
+                return;
+            }
+            let painter = painter.with_clip_rect(seen);
+            let none = Default::default();
+            let scene = draw::Scene {
+                map: &self.s.map,
+                layout: &layout,
+                theme: &t,
+                lines: &lines_fn,
+                text_w: &tw,
+                z,
+                origin,
+                selected: None,
+                multi: &none,
+                images: &self.images,
+                clip: Some(area),
+                hits: &none,
+                sel_arrow: None,
+                hover: None,
+                ui: false,
+                show: Default::default(),
+            };
+            scene.ground(&mut draw::EguiImagePen { painter: &painter, images: &self.images }, on, seen);
+            if self.s.map.style.grid {
+                draw::paint_grid(&painter, seen, origin, z, &self.s.map.style.grid_setup, &t);
+            }
+        };
+
         // Blätter: Tisch außen, Papier mit Schatten, Seitenumbrüche und Rand gestrichelt, Kopfzeilen
         let mut tb_cells: Vec<(Rect, usize)> = Vec::new();
         let (tb_tools, tb_sel) = (self.tb_tools, self.tb_sel);
@@ -193,10 +227,7 @@ impl Mindfrei {
             painter.rect_filled(area, 0.0, desk);
             painter.rect_filled(paper.translate(vec2(2.0, 4.0)), 2.0, Color32::from_black_alpha(if self.ui_dark() { 110 } else { 45 }));
             painter.rect_filled(paper, 2.0, t.background);
-            if self.s.map.style.grid {
-                let clip = paper.intersect(area);
-                draw::paint_grid(&painter.with_clip_rect(clip), clip, origin, z, &self.s.map.style.grid_setup, &t);
-            }
+            ground(paper);
             painter.rect_stroke(paper, 2.0, Stroke::new(1.0, t.dots), StrokeKind::Outside);
             let sc = sh.sheets.scale;
             let (pw, ph) = (sh.sheets.page.0 / sc * z, sh.sheets.page.1 / sc * z);
@@ -275,17 +306,15 @@ impl Mindfrei {
             paper
         });
 
+        // unbegrenzte Arbeitsfläche; auf einem Blatt liegt beides schon unter Rahmen und Schriftkopf
+        if sheet_screen.is_none() {
+            ground(area);
+        }
         self.tb_cells = tb_cells;
         self.canvas_rect = Some(area);
-        // Raster auf der unbegrenzten Arbeitsfläche; auf einem Blatt liegt es schon unter Rahmen und Schriftkopf
-        if sheet_screen.is_none() && self.s.map.style.grid {
-            draw::paint_grid(&painter, area, origin, z, &self.s.map.style.grid_setup, &t);
-        }
 
         // Map zeichnen
         let hits: std::collections::HashSet<NodeId> = self.hits.iter().copied().collect();
-        let lines_fn = |id: NodeId| lines.get(&id).cloned().unwrap_or_default();
-        let tw = |s: &str, size: f32, bold: bool| fonts_rt::text_width(&painter, s, size, bold);
         let ring = self.ring_flow(&ctx, &layout, origin, z);
         let scene = draw::Scene {
             map: &self.s.map,
@@ -304,7 +333,7 @@ impl Mindfrei {
             sel_arrow: self.sel_arrow,
             hover: resp.hover_pos(),
             ui: true,
-            show: draw::Show { part: if flow.is_some() { draw::Part::Without(&self.flow.fresh) } else { draw::Part::All }, no_ring: ring.as_ref().map(|_| self.s.sel) },
+            show: draw::Show { part: if flow.is_some() { draw::Part::Without(&self.flow.fresh) } else { draw::Part::All }, no_ring: ring.as_ref().map(|_| self.s.sel), no_ground: true },
         };
         scene.draw(&mut draw::EguiImagePen { painter: &painter, images: &self.images });
         if let Some(f) = &flow {

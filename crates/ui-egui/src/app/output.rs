@@ -374,6 +374,12 @@ impl Mindfrei {
             map.to_mut().style.texture = None;
         }
         let map = &*map;
+        // ohne Papierfarbe steht das Raster auf Weiß
+        let mut paper = theme.clone();
+        if bare {
+            paper.background = Color32::WHITE;
+            paper.text = Color32::from_gray(40);
+        }
         let build = |size: (f32, f32), origin: Pos2, z: f32| {
             let scene = draw::Scene {
                 map,
@@ -394,7 +400,7 @@ impl Mindfrei {
                 show: Default::default(),
             };
             let mut pen = draw::SvgPen { out: String::new(), images: &self.images, size: Some(size) };
-            scene.draw(&mut pen);
+            scene.svg(&mut pen, size, &paper);
             pen.out
         };
         // Rahmen aus allem, was gezeichnet wird – Beziehungsbögen und Sprechblasen ragen über die Punkte hinaus
@@ -432,18 +438,9 @@ impl Mindfrei {
                 return Err(crate::i18n::trf("Die Mindmap reicht über {} Blätter. Bitte „Auf eine Seite einpassen“ nehmen, kleiner skalieren oder weit entfernte Themen näher holen.", &[&sheets.count()]));
             }
             let vars = |n: u32| self.page_vars(&page, &sheets, n);
-            // ohne Papierfarbe steht das Raster auf Weiß
-            let mut paper = theme.clone();
-            if !page.background {
-                paper.background = Color32::WHITE;
-                paper.text = Color32::from_gray(40);
-                paper.dots = draw::mix(Color32::WHITE, paper.text, 0.12);
-            }
-            let under = |size: (f32, f32), origin: Pos2, z: f32| draw::svg_grid(map, size, origin, z, &paper);
-            Ok((draw::svg_page(&build, &under, &theme, &page, &sheets, no_bg, &vars), Some(sheets)))
+            Ok((draw::svg_page(&build, &theme, &page, &sheets, no_bg, &vars), Some(sheets)))
         } else {
-            let under = |size: (f32, f32), origin: Pos2, z: f32| draw::svg_grid(map, size, origin, z, &theme);
-            Ok((draw::svg_document(&build, &under, &framed, &theme, no_bg), None))
+            Ok((draw::svg_document(&build, &framed, &theme, no_bg), None))
         }
     }
 }

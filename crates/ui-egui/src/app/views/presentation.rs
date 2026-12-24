@@ -192,12 +192,12 @@ impl Mindfrei {
             sel_arrow: None,
             hover: None,
             ui: false,
-            show: draw::Show { part: draw::Part::Without(&just), no_ring: None },
+            show: draw::Show { part: draw::Part::Without(&just), ..Default::default() },
         };
         scene.draw(&mut draw::EguiImagePen { painter: &painter, images: &self.images });
         let mut soft = painter.clone();
         soft.multiply_opacity(shown);
-        Scene { show: draw::Show { part: draw::Part::Just(&just), no_ring: None }, ..scene }.draw(&mut draw::EguiImagePen { painter: &soft, images: &self.images });
+        Scene { show: draw::Show { part: draw::Part::Just(&just), ..Default::default() }, ..scene }.draw(&mut draw::EguiImagePen { painter: &soft, images: &self.images });
         let k = Tok::of(&t);
         // der eben gezeigte Punkt ist hervorgehoben
         if let Some(p) = layout.get(cur) {

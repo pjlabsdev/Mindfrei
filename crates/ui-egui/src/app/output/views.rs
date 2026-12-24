@@ -250,7 +250,7 @@ impl Mindfrei {
                 s.push_str(&band(c, 2 * i + 1, y0, y1, pos2(l, top + c.head * z), z));
                 s
             };
-            out.push((draw::svg_page(&build, &|_, _, _| String::new(), &theme, &ps, &sheets, clear, &vars), sheets));
+            out.push((draw::svg_page(&build, &theme, &ps, &sheets, clear, &vars), sheets));
         }
         out
     }

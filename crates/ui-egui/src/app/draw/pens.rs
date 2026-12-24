@@ -162,6 +162,17 @@ pub struct SvgPen<'a> {
     pub size: Option<(f32, f32)>,
 }
 
+impl Scene<'_> {
+    /// Ganze Zeichnung für ein Bild oder Blätter der Größe `size`: Hintergrund, Raster in den Farben
+    /// von `paper`, dann die Map.
+    pub fn svg(&self, pen: &mut SvgPen, size: (f32, f32), paper: &Theme) {
+        let all = Rect::from_min_size(Pos2::ZERO, vec2(size.0, size.1));
+        self.ground(pen, all, all);
+        pen.out.push_str(&svg_grid(self.map, size, self.origin, self.z, paper));
+        Scene { show: Show { no_ground: true, ..self.show }, ..*self }.draw(pen);
+    }
+}
+
 pub(super) fn base64(data: &[u8]) -> String {
     const T: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     let mut s = String::with_capacity(data.len().div_ceil(3) * 4);

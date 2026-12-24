@@ -82,6 +82,32 @@ fn folded_topics_move_with_their_visible_parent() {
     assert!(a.s.map.nodes[child].offset.is_none() && a.s.map.nodes[id].free != before);
 }
 
+/// Ein Verlauf, ein Bild oder der Hintergrund eines Designs liegt unter Raster, Rahmen und Schriftkopf.
+#[test]
+fn backgrounds_stay_below_the_grid() {
+    let (mut a, _) = one_branch();
+    a.s.map.style.gradient = Some("#ffd0a0".into());
+    a.exec("grid.set", json!({"show": true, "color": "#12ab34", "print": true}));
+    let (ground, grid) = (Color32::from_rgb(0xff, 0xd0, 0xa0), Color32::from_rgb(0x12, 0xab, 0x34));
+    for sheet in [false, true] {
+        if sheet {
+            a.run("paper.A4");
+            a.exec("sheet.apply", json!({"id": "iso7200"}));
+        }
+        a.fit_next = true;
+        frame(&mut a, vec![]);
+        let ctx = a.ctx.clone().unwrap();
+        let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1200.0, 800.0))), ..Default::default() };
+        let mut out = ctx.run_ui(input, |ui| a.canvas(ui));
+        out.textures_delta.clear();
+        let band = out.shapes.iter().rposition(|s| matches!(&s.shape, egui::Shape::Rect(r) if r.fill == ground)).expect("Verlauf");
+        let dots: Vec<usize> = out.shapes.iter().enumerate().filter(|(_, s)| matches!(&s.shape, egui::Shape::Circle(c) if c.fill == grid)).map(|(i, _)| i).collect();
+        assert!(dots.len() > 50 && dots[0] > band, "Blatt {sheet}: {} Punkte ab {:?}, Verlauf bis {band}", dots.len(), dots.first());
+        let svg = a.svg_string(sheet).unwrap();
+        assert!(svg.find("#12ab34").unwrap() > svg.rfind("#ffd0a0").unwrap(), "Blatt {sheet}");
+    }
+}
+
 #[test]
 fn grid_is_exported_only_when_asked_for() {
     let (mut a, _) = one_branch();
