@@ -56,7 +56,7 @@ One map, many views: mind map, outline, Gantt, Kanban, brainstorming and present
   into a subtopic, split, merge, lock, align and distribute floating topics, paste as outline,
   table, one topic or text
 - **Look of each topic:** shapes (ellipse, diamond, hexagon, cloud, note …), border, fill with
-  gradient, pattern or hand-drawn style, shadow, fixed text width, minimum height, padding, branch
+  gradient, pattern, transparency or hand-drawn style, shadow, glow, fixed text width, minimum height, padding, branch
   line with width, dash and arrow; save your own designs
 - **Tables in topics:** insert and delete rows and columns, merge and split cells, swap rows and
   columns, calculate (sum, average, count, max, min), cell color, column width
