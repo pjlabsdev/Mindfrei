@@ -7,7 +7,10 @@ use mindfrei_core::review::Hit;
 mod card;
 mod comments;
 mod draft;
+pub mod links;
 mod pane;
+#[cfg(test)]
+mod link_tests;
 #[cfg(test)]
 mod tests;
 
@@ -39,6 +42,12 @@ pub struct Review {
     focus: Option<(NodeId, draft::Slot)>,
     /// den gewählten Kommentar ins Bild rollen
     scroll: bool,
+    /// Karten im Bild, von denen eine Linie zu ihrem Punkt führt
+    links: Vec<links::Link>,
+    /// Punkt unter dem Zeiger: seine Karten sind mit hervorgehoben
+    pub over: Option<NodeId>,
+    /// Auswahl, der der Kommentarbereich zuletzt gefolgt ist
+    followed: Option<NodeId>,
     /// Fenster „Wörter zählen“ offen
     count: bool,
     count_notes: bool,

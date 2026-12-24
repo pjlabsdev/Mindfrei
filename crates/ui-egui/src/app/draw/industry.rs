@@ -112,6 +112,9 @@ pub(super) fn paint_industry(pen: &mut dyn Pen, name: &str, c: Pos2, s: f32) {
         }
         "ind-oil" => {
             let col = hex(0x3A3A3A);
+            // heller Rand: dieselbe Form etwas größer darunter
+            pen.circle(pt(8.0, 10.2), s * 0.35, super::icon_paint::EDGE, None);
+            pen.polygon(&[pt(2.6, 9.2), pt(8.0, -0.6), pt(13.4, 9.2)], super::icon_paint::EDGE);
             pen.circle(pt(8.0, 10.2), s * 0.3, col, None);
             pen.polygon(&[pt(3.6, 9.0), pt(8.0, 0.8), pt(12.4, 9.0)], col);
             pen.circle(pt(6.3, 10.5), s * 0.07, white, None);
@@ -119,8 +122,8 @@ pub(super) fn paint_industry(pen: &mut dyn Pen, name: &str, c: Pos2, s: f32) {
         "ind-plug" => {
             pen.polyline(&[pt(4.0, 1.0), pt(4.0, 4.5)], w * 1.2, steel, false);
             pen.polyline(&[pt(12.0, 1.0), pt(12.0, 4.5)], w * 1.2, steel, false);
-            pen.rect(Rect::from_min_max(pt(1.5, 4.5), pt(14.5, 10.5)), s * 0.12, hex(0x2E2E2E), None);
-            pen.rect(Rect::from_min_max(pt(6.5, 10.5), pt(9.5, 15.5)), 0.3, hex(0x2E2E2E), None);
+            pen.rect(Rect::from_min_max(pt(1.5, 4.5), pt(14.5, 10.5)), s * 0.12, hex(0x2E2E2E), Some((w * 0.7, super::icon_paint::EDGE)));
+            pen.rect(Rect::from_min_max(pt(6.5, 10.5), pt(9.5, 15.5)), 0.3, hex(0x2E2E2E), Some((w * 0.7, super::icon_paint::EDGE)));
         }
         "ind-battery" => {
             pen.rect(Rect::from_min_max(pt(0.5, 4.0), pt(14.0, 12.0)), 1.0, white, Some((w, steel)));

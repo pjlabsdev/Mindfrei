@@ -126,18 +126,18 @@ pub(in crate::app) fn clipart_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let cb = small_menu(ui, k, Icon::Clipart, "Clipart", "Eingebaute Bilder: Idee, Stern, Rakete, Team …", is_clip, app.gate("menu.contents"));
     crate::app::syslook::popup(&cb).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
         crate::app::syslook::menu_head(ui, crate::i18n::tr("Clipart"));
-        let gid = egui::Id::unique("clipart_group");
-        let mut g: usize = ui.ctx().data(|d| d.get_temp(gid)).unwrap_or(0);
-        ui.horizontal_wrapped(|ui| {
-            for (gi, (gname, _)) in crate::media::CLIPART_GROUPS.iter().enumerate() {
-                if ui.selectable_label(g == gi, crate::i18n::trc("Clipart", gname)).clicked() {
-                    g = gi;
+        crate::app::syslook::menu_body(ui, |ui| {
+            let gid = egui::Id::unique("clipart_group");
+            let mut g: usize = ui.ctx().data(|d| d.get_temp(gid)).unwrap_or(0);
+            ui.horizontal_wrapped(|ui| {
+                for (gi, (gname, _)) in crate::media::CLIPART_GROUPS.iter().enumerate() {
+                    if ui.selectable_label(g == gi, crate::i18n::trc("Clipart", gname)).clicked() {
+                        g = gi;
+                    }
                 }
-            }
-        });
-        g = g.min(crate::media::CLIPART_GROUPS.len() - 1);
-        ui.ctx().data_mut(|d| d.insert_temp(gid, g));
-        crate::app::syslook::menu_inset(ui, |ui| {
+            });
+            g = g.min(crate::media::CLIPART_GROUPS.len() - 1);
+            ui.ctx().data_mut(|d| d.insert_temp(gid, g));
             egui::Grid::new("clipart_grid").spacing(vec2(3.0, 3.0)).show(ui, |ui| {
                 let names = crate::media::CLIPART_GROUPS[g].1;
                 for (i, name) in names.iter().enumerate() {

@@ -2,6 +2,9 @@
 
 use super::*;
 
+/// Rand um fast schwarze Teile: auf dunklem Papier und in dunklen Menüs sonst unsichtbar
+pub(super) const EDGE: Color32 = Color32::from_rgb(0x9A, 0xA3, 0xAD);
+
 /// Zeichnet ein Symbol mittig auf `c` mit Durchmesser `s`.
 pub fn paint_icon(pen: &mut dyn Pen, name: &str, c: Pos2, s: f32) {
     let r = s / 2.0;
@@ -72,8 +75,11 @@ pub fn paint_icon(pen: &mut dyn Pen, name: &str, c: Pos2, s: f32) {
                 "flag-black" => hex(0x333333),
                 _ => hex(0xE5484D),
             };
-            pen.polyline(&[pt(4.0, 15.0), pt(4.0, 2.0)], w, hex(0x555555), false);
+            pen.polyline(&[pt(4.0, 15.0), pt(4.0, 2.0)], w, hex(0x7D8790), false);
             pen.polygon(&[pt(4.0, 2.5), pt(13.5, 5.5), pt(4.0, 9.0)], col);
+            if n == "flag-black" {
+                pen.polyline(&[pt(4.0, 2.5), pt(13.5, 5.5), pt(4.0, 9.0)], w * 0.7, EDGE, false);
+            }
         }
         n if n.starts_with("arrow-") => {
             let gray = n.starts_with("arrow-gray-");
@@ -103,7 +109,7 @@ pub fn paint_icon(pen: &mut dyn Pen, name: &str, c: Pos2, s: f32) {
                 _ => 0x2E2E2E,
             };
             // Punkte etwas kleiner als Ampellichter, damit beide Sätze unterscheidbar bleiben
-            pen.circle(c, if n.starts_with("dot-") { r * 0.84 } else { r * 0.94 }, hex(col), None);
+            pen.circle(c, if n.starts_with("dot-") { r * 0.84 } else { r * 0.94 }, hex(col), (col == 0x2E2E2E).then_some((w * 0.7, EDGE)));
         }
         n if n.starts_with("lamp-") => {
             let col = match n {
@@ -111,7 +117,7 @@ pub fn paint_icon(pen: &mut dyn Pen, name: &str, c: Pos2, s: f32) {
                 "lamp-yellow" => 0xF2C230,
                 _ => 0xE5484D,
             };
-            pen.circle(c, r, hex(0x2E2E2E), None);
+            pen.circle(c, r, hex(0x2E2E2E), Some((w * 0.7, EDGE)));
             pen.circle(c, r * 0.68, hex(col), None);
         }
         "sign-green" => pen.circle(c, r, hex(0x2BA471), None),
@@ -167,7 +173,7 @@ pub fn paint_icon(pen: &mut dyn Pen, name: &str, c: Pos2, s: f32) {
             let dark = hex(0x3F4A55);
             pen.circle(c, r, white, Some((w, dark)));
             if k >= 4 {
-                pen.circle(c, r, dark, None);
+                pen.circle(c, r, dark, Some((w * 0.7, EDGE)));
             } else {
                 pie(pen, c, r - w * 0.5, k as f32 / 4.0, dark);
             }

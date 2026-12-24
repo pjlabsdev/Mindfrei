@@ -400,6 +400,7 @@ Willkommen bei Mindfrei	Welcome to Mindfrei
 Bilder	Images
 {} Bilder eingebettet	{} images embedded
 Importiert: {} – beim Speichern als .mm	Imported: {} – saved as .mm
+Geöffnet: {} (1 Punkt)	Opened: {} (1 topic)
 Geöffnet: {} ({} Punkte)	Opened: {} ({} topics)
 Konnte die Datei nicht öffnen: {}	Could not open the file: {}
 Mindmap (Freeplane/FreeMind)	Mind map (Freeplane/FreeMind)
@@ -423,6 +424,7 @@ EdrawMind (.emmx)	EdrawMind (.emmx)
 XMind (.xmind)	XMind (.xmind)
 MindManager (.mmap)	MindManager (.mmap)
 Mindmaps und Gliederungen	Mind maps and outlines
+Importiert: {} (1 Punkt)	Imported: {} (1 topic)
 Importiert: {} ({} Punkte)	Imported: {} ({} topics)
 Neue Mindmap	New mind map
 Füllung	Fill
@@ -1152,13 +1154,13 @@ Maßstab	Scale
 Kopfzeile	Header
 Maßstab {}	Scale {}
 Maßstab: 1 Blatt	Scale: 1 sheet
-Kopfzeile auf jedem Blatt: links, Mitte, rechts – auch in Druck und PDF	Header on every sheet: left, centre, right – also in print and PDF
+Kopfzeile auf jedem Blatt: links, Mitte, rechts – auch in Druck und PDF	Header on every sheet: left, center, right – also in print and PDF
 Eigener:	Custom:
-Mitte	Centre
+Mitte	Center
 Platzhalter (anklicken fügt in „Rechts“ ein):	Placeholders (click to add to “Right”):
 Titel der Map	Map title
 heutiges Datum	today's date
-Seitenzahl	page number
+Seitenzahl	Page number
 Anzahl Seiten	number of pages
 Dateiname	file name
 Titel · Datum · Seite x von y	Title · date · page x of y
@@ -1448,6 +1450,7 @@ Gespeicherte Protokolle:	Saved logs:
 Je Start entsteht hier eine Datei. Ein anderer Ordner gilt sofort, vorhandene Protokolle bleiben im bisherigen.	Each start creates a file here. A different folder applies at once; existing logs stay in the previous one.
 Protokollordner	Log folder
 Mindfrei behält die 20 neuesten.	Mindfrei keeps the 20 newest.
+1 Datei, {}	1 file, {}
 {} Dateien, {}	{} files, {}
 Ordner öffnen	Open folder
 Alte Protokolle löschen	Delete old logs
@@ -1457,6 +1460,7 @@ Doppelklick	Double-click
 Doppelt	Double
 Klick	Click
 Rechtsklick	Right-click
+1 Datei auf das Fenster gezogen	1 file dropped on the window
 {} Dateien auf das Fenster gezogen	{} files dropped on the window
 Die Anzeige hat sich geändert	The display changed
 Der Klick hat nichts Messbares ausgelöst	The click triggered nothing measurable
@@ -1782,6 +1786,7 @@ Ordnerstruktur importieren …	Import folder structure …
 Pfeil am Ende	Arrow at end
 Punkte mit … auswählen	Select topics with …
 Rahmen	Border
+Blatt|Rahmen	Frame
 Raute	Diamond
 Schatten	Shadow
 Schatten unter dem Thema	Shadow under the topic
@@ -2871,15 +2876,15 @@ Letzte Spalte hervorheben	Highlight the last column
 Gebänderte Spalten	Banded columns
 Spalten abwechselnd tönen	Shade columns alternately
 Alle Tabellenformatvorlagen	All table styles
-Hintergrundfarbe der markierten Zellen	Background colour of the selected cells
+Hintergrundfarbe der markierten Zellen	Background color of the selected cells
 Wie die Formatvorlage	Same as the style
-Farbe der Rahmenlinien	Colour of the border lines
+Farbe der Rahmenlinien	Color of the border lines
 Rahmenlinien der markierten Zellen setzen oder entfernen	Set or remove borders of the selected cells
 Rahmen\nübertragen	Border\npainter
-Mit dem Stift über Linien ziehen: sie bekommen Art, Breite und Farbe	Drag the pen over lines to give them this style, width and colour
+Mit dem Stift über Linien ziehen: sie bekommen Art, Breite und Farbe	Drag the pen over lines to give them this style, width and color
 Stiftart: Muster der Rahmenlinien	Pen style: pattern of the border lines
 Stiftstärke: Breite der Rahmenlinien	Pen weight: width of the border lines
-Stiftfarbe	Pen colour
+Stiftfarbe	Pen color
 Kein	None
 Kein Rahmen	No border
 {} Pt.	{} pt
@@ -2962,11 +2967,11 @@ Kostenaufstellung	Cost breakdown
 Schnelltabellen	Quick tables
 Schlicht	Plain
 Raster hell	Light grid
-Raster mit farbigem Kopf	Grid with coloured header
+Raster mit farbigem Kopf	Grid with colored header
 Raster kräftig	Bold grid
-Liste mit farbigem Kopf	List with coloured header
-Liste auf Farbe	List on colour
-Liste mit farbigem Text	List with coloured text
+Liste mit farbigem Kopf	List with colored header
+Liste auf Farbe	List on color
+Liste mit farbigem Text	List with colored text
 Grau	Grey
 Türkis	Teal
 Mo	Mon
@@ -2999,9 +3004,9 @@ Tabellenformatvorlage	Table style
 oben	top
 mittig	middle
 unten	bottom
-zentriert	centred
-Designfarben	Theme colours
-Standardfarben	Standard colours
+zentriert	centered
+Designfarben	Theme colors
+Standardfarben	Standard colors
 Formeln neu berechnen	Recalculate formulas
 Groß-/Kleinschreibung in Zellen	Change case in cells
 Schnelltabelle	Quick table
@@ -3666,7 +3671,7 @@ Risiko	Risk
 betrifft	affects
 Fußzeile: Datei · Seite	Footer: file · page
 Fußzeile entfernen	Remove footer
-Seitenzahl unten in der Mitte	Page number at the bottom centre
+Seitenzahl unten in der Mitte	Page number at the bottom center
 Seitenzahlen entfernen	Remove page numbers
 Voriger Treffer	Previous result
 Kommentare anzeigen	Show comments
@@ -3704,7 +3709,7 @@ Keine Treffer. Gesucht wird in Texten, Tabellen, Notizen, Callouts, Kommentaren 
 {} weitere Treffer	{} more results
 Kommentare schließen	Close comments
 Neuer Kommentar am ausgewählten Punkt	New comment on the selected topic
-Fußzeile auf jedem Blatt: links, Mitte, rechts – auch in Druck und PDF	Footer on every sheet: left, centre, right – also in print and PDF
+Fußzeile auf jedem Blatt: links, Mitte, rechts – auch in Druck und PDF	Footer on every sheet: left, center, right – also in print and PDF
 Keine Fußzeile	No footer
 Seitenzahl auf jedem Blatt, oben oder unten – auch in Druck und PDF	Page number on every sheet, top or bottom – also in print and PDF
 Seitenanfang	Top of page
@@ -3937,7 +3942,7 @@ Bild in Standardgröße	Picture at default size
 Bild spiegeln	Flip picture
 Bildeffekt	Picture effect
 Bildeffekte	Picture effects
-Bildfarbe	Picture colour
+Bildfarbe	Picture color
 Bildkorrekturen	Picture corrections
 Bildqualität	Picture quality
 Bildtransparenz	Picture transparency
@@ -3947,9 +3952,9 @@ Dafür zuerst ein Feld des Schriftkopfs auswählen	First select a field of the t
 Druckmaßstab {}	Print scale {}
 Einfügeoptionen	Paste options
 Eingerahmt	Framed
-Farbe des Hauptasts mit allen Unterpunkten	Colour of the main branch with all its subtopics
-Farben der Map	Map colours
-Farbige Linien ein/aus	Coloured lines on/off
+Farbe des Hauptasts mit allen Unterpunkten	Color of the main branch with all its subtopics
+Farben der Map	Map colors
+Farbige Linien ein/aus	Colored lines on/off
 Feld bearbeiten	Edit field
 Feld groß	Large field
 Feld nach hinten	Move field back
@@ -3962,7 +3967,7 @@ Füllung des Themas	Topic fill
 gelb	yellow
 grün	green
 Handgezeichnet ein/aus	Hand-drawn on/off
-Hervorhebungsfarbe	Highlight colour
+Hervorhebungsfarbe	Highlight color
 Hilfslinie	Guide
 Hintergrundmuster	Background pattern
 Höhe und Breite des Bilds in Zentimetern	Height and width of the picture in centimetres
@@ -3978,14 +3983,14 @@ Papierformat schließen	Close page setup
 Papiergröße	Paper dimensions
 Rahmen der Zellen	Cell borders
 Rahmen des Themas	Topic border
-Regenbogenfarben ein/aus	Rainbow colours on/off
+Regenbogenfarben ein/aus	Rainbow colors on/off
 rosa	pink
 Schattierung der Zellen	Cell shading
 Schriftart (Feld)	Font (box)
 Schriftgröße (Feld)	Font size (box)
 Schriftkopf ein/aus	Title block on/off
 Seitenzahl (Menü)	Page number (menu)
-Seitenzahl oben in der Mitte	Page number top centre
+Seitenzahl oben in der Mitte	Page number top center
 Seitenzahl oben links	Page number top left
 Seitenzahl oben rechts	Page number top right
 Seitenzahl unten links	Page number bottom left
@@ -4318,6 +4323,8 @@ Größe:	Size:
 Layout:	Layout:
 Halbtransparent	Semitransparent
 Gekachelt	Tiled
+Füllung|Verlauf	Gradient
+Füllung|Punkte	Dots
 Füllung|Muster	Pattern
 Hinweis schließen	Close notice
 Hinweise einstellen	Notice settings

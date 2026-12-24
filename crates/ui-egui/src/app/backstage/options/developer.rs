@@ -80,7 +80,8 @@ fn log_files(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         }
     });
     Row::new("Gespeicherte Protokolle:").info("Mindfrei behält die 20 neuesten.").show(ui, k, |ui| {
-        ui.label(trf("{} Dateien, {}", &[&count, &info::size_text(bytes)]));
+        let size = info::size_text(bytes);
+        ui.label(if count == 1 { trf("1 Datei, {}", &[&size]) } else { trf("{} Dateien, {}", &[&count, &size]) });
     });
     ui.horizontal_wrapped(|ui| {
         if ui.button_if(gate(current.is_some(), crate::app::devmode::LOG_OFF), "Logdatei öffnen").clicked() {

@@ -31,7 +31,10 @@ impl Mindfrei {
         self.s = sess;
         self.clear_saved_backups();
         self.after_document_change();
-        self.status = format!("Geöffnet: {} ({} Punkte)", path.display(), self.s.map.count());
+        self.status = match self.s.map.count() {
+            1 => format!("Geöffnet: {} (1 Punkt)", path.display()),
+            n => format!("Geöffnet: {} ({} Punkte)", path.display(), n),
+        };
         self.remember(path);
     }
 

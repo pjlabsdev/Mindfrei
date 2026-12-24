@@ -58,6 +58,11 @@ pub fn field_label(ui: &mut Ui, width: f32, text: &str) {
     });
 }
 
+/// Freier Inhalt eines Menüs (Felder, Kacheln, Symbole), bündig mit Überschrift und Einträgen.
+pub fn menu_body<R>(ui: &mut Ui, add: impl FnOnce(&mut Ui) -> R) -> R {
+    egui::Frame::new().inner_margin(egui::Margin { left: 12, right: 12, top: 0, bottom: 6 }).show(ui, add).inner
+}
+
 /// Eingabefelder innerhalb eines Menüs: mit Rand, den Schaltflächen dort nicht haben.
 pub fn menu_fields<R>(ui: &mut Ui, add: impl FnOnce(&mut Ui) -> R) -> R {
     let k = Tok::palette(ui.visuals().dark_mode);
@@ -104,11 +109,6 @@ pub fn menu_head(ui: &mut Ui, text: &str) {
     let (r, _) = ui.allocate_exact_size(vec2(g.size().x + 24.0, 24.0), Sense::hover());
     let at = Align2::LEFT_CENTER.align_size_within_rect(g.size(), r.translate(vec2(12.0, 0.0)));
     ui.painter().galley(pos2(at.left(), at.top()), g, k.dim);
-}
-
-/// Freier Inhalt eines Menüs (Felder, Kacheln, Symbole), bündig mit Überschriften und Einträgen.
-pub fn menu_inset<R>(ui: &mut Ui, add: impl FnOnce(&mut Ui) -> R) -> R {
-    egui::Frame::new().inner_margin(egui::Margin::symmetric(12, 3)).show(ui, add).inner
 }
 
 /// Reiter mit schon übersetztem Namen, wie im Startfenster von Word: der gewählte fett und in der Akzentfarbe unterstrichen.

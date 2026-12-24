@@ -313,6 +313,10 @@ impl Mindfrei {
         self.tb_cells = tb_cells;
         self.canvas_rect = Some(area);
 
+        // Kommentare rechts mit ihren Punkten verbinden
+        let wires = self.comment_wires(area, t.dark, |id| layout.get(id).map(|p| srect(&p.rect)));
+        review_ui::links::paint_lines(&painter, area, &wires);
+
         // Map zeichnen
         let hits: std::collections::HashSet<NodeId> = self.hits.iter().copied().collect();
         let ring = self.ring_flow(&ctx, &layout, origin, z);
@@ -342,6 +346,7 @@ impl Mindfrei {
         if let Some((r, rad)) = ring {
             draw::Pen::rect(&mut draw::EguiPen { painter: &painter }, r, rad, Color32::TRANSPARENT, Some((2.0, t.select)));
         }
+        review_ui::links::paint_ends(&painter, &wires);
         let pointer = resp.interact_pointer_pos().or(resp.hover_pos());
         let arrow_under = pointer.and_then(|p| scene.hit_arrow(p));
         // Ziehpunkte der ausgewählten Linie (Ast oder Beziehung)
@@ -825,6 +830,11 @@ impl Mindfrei {
             }
         }
 
+        // die Karten rechts kommen im nächsten Bild nach
+        let over = resp.hover_pos().and_then(hit_node).filter(|_| self.drag_node.is_none());
+        if std::mem::replace(&mut self.review.over, over) != over && self.review.comments {
+            ui.ctx().request_repaint();
+        }
         // Hover-Hinweis für Notizen, Links und Aufgaben
         if self.drag_node.is_none() {
             if let Some(id) = resp.hover_pos().and_then(hit_node).filter(|&id| self.review.balloon != Some(id)) {

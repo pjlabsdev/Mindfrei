@@ -92,7 +92,7 @@ pub(super) fn color_gallery(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let st = app.s.map.style.clone();
     let design = st.design.and_then(edraw::design);
     crate::app::syslook::menu_head(ui, crate::i18n::tr("Farben"));
-    crate::app::syslook::menu_inset(ui, |ui| {
+    crate::app::syslook::menu_body(ui, |ui| {
         ui.label(RichText::new(crate::i18n::tr("Nur die Farben wechseln – Formen und Linien bleiben")).small().color(k.dim));
         let auto_label = if design.is_some() { "Farbschema des Designs" } else { "Automatisch (hell/dunkel wie die Arbeitsfläche)" };
         if ui.sys_radio(st.palette.is_none() && (design.is_some() || st.theme.is_none()), crate::i18n::tr(auto_label)).clicked() {

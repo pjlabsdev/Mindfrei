@@ -72,7 +72,7 @@ pub(super) fn fill_menu(app: &mut Mindfrei, ui: &mut Ui, cur: &[(String, String)
     let fill = app.s.map.nodes[app.s.sel].background.clone();
     app.color_menu(ui, ColorTarget::Sel("format.marker", "color"), fill.as_deref(), MenuOpts { auto: Some("Wie das Design"), none: true, ..Default::default() });
     ui.separator();
-    crate::app::syslook::menu_head(ui, crate::i18n::tr("Verlauf"));
+    crate::app::syslook::menu_head(ui, crate::i18n::trc("Füllung", "Verlauf"));
     ui.horizontal(|ui| {
         for (label, g) in [("Ohne", "none"), ("Senkrecht", "vertical"), ("Waagrecht", "horizontal"), ("Kreis", "radial")] {
             if ui.selectable_label(get("gradient").as_deref().unwrap_or("none") == g, crate::i18n::tr(label)).clicked() {
@@ -90,10 +90,10 @@ pub(super) fn fill_menu(app: &mut Mindfrei, ui: &mut Ui, cur: &[(String, String)
         }
         app.color_wheel_window(ui, ColorTarget::Sel("node.fill", "to"), get("to").as_deref(), &FILL_TO);
     });
-    crate::app::syslook::menu_head(ui, crate::i18n::tr("Muster"));
+    crate::app::syslook::menu_head(ui, crate::i18n::trc("Füllung", "Muster"));
     ui.horizontal(|ui| {
         for (label, m) in [("Ohne", "none"), ("Streifen", "stripes"), ("Punkte", "dots"), ("Gitter", "grid")] {
-            if ui.selectable_label(get("pattern").as_deref().unwrap_or("none") == m, crate::i18n::tr(label)).clicked() {
+            if ui.selectable_label(get("pattern").as_deref().unwrap_or("none") == m, crate::i18n::trc("Füllung", label)).clicked() {
                 app.exec_sel("node.fill", serde_json::json!({"pattern": m}));
             }
         }

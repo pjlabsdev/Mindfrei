@@ -15,13 +15,19 @@ const BALLOON: f32 = 300.0;
 impl Filter {
     const ALL: [(Filter, &'static str); 3] = [(Filter::All, "Alle Kommentare"), (Filter::Open, "Nur offene"), (Filter::Resolved, "Nur aufgelöste")];
 
-    fn shows(self, t: &Thread) -> bool {
+    pub(super) fn shows(self, t: &Thread) -> bool {
         match self {
             Filter::All => true,
             Filter::Open => !t.resolved(),
             Filter::Resolved => t.resolved(),
         }
     }
+}
+
+/// Name des Punkts über seinen Karten.
+fn topic_name(ui: &mut Ui, c: &Cards, id: NodeId) {
+    let name = RichText::new(pane::first_line(&c.map.nodes[id].text)).font(FontId::new(12.5, draw::ui_bold())).color(c.k.text);
+    ui.add(egui::Label::new(name).truncate().selectable(false));
 }
 
 impl Mindfrei {
@@ -215,6 +221,11 @@ impl Mindfrei {
     /// Kommentarbereich rechts neben der Arbeitsfläche.
     pub(in crate::app) fn comments_panel(&mut self, root: &mut Ui) {
         self.review.tidy_drafts(&self.s.map);
+        self.review.links.clear();
+        if self.view != View::Map {
+            self.review.over = None;
+        }
+        self.follow_selection();
         let k = Tok::of(self.theme());
         egui::Panel::right("comments")
             .drag_to_open(false)
@@ -272,7 +283,7 @@ impl Mindfrei {
                 ui.spacing_mut().item_spacing.y = 6.0;
                 for &id in &ids {
                     ui.add_space(2.0);
-                    ui.add(egui::Label::new(RichText::new(pane::first_line(&c.map.nodes[id].text)).size(11.5).color(c.k.dim)).truncate().selectable(false));
+                    topic_name(ui, c, id);
                     for t in shown.iter().filter(|t| t.id == id) {
                         c.thread(ui, t);
                     }
@@ -317,6 +328,7 @@ impl Mindfrei {
                 egui::ScrollArea::vertical().max_height((area.height() - 90.0).clamp(80.0, 420.0)).show(ui, |ui| {
                     self.cards(ui, |c, ui| {
                         ui.spacing_mut().item_spacing.y = 6.0;
+                        topic_name(ui, c, id);
                         for t in &threads {
                             c.thread(ui, t);
                         }
@@ -324,6 +336,8 @@ impl Mindfrei {
                             c.new_comment(ui, id);
                         }
                     });
+                    // steht schon neben seinem Punkt
+                    self.review.links.clear();
                 });
             });
         });

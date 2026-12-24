@@ -135,7 +135,7 @@ pub(in crate::app) fn frame_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps:
     let on = kind != crate::page::FrameKind::None;
     let tip = "Rahmen des Blatts: ohne, einfache Linie oder Normrahmen nach ISO 5457";
     let b = if large {
-        big_menu(ui, k, Icon::Frame, "Rahmen", tip, on, true)
+        big_menu(ui, k, Icon::Frame, crate::i18n::trc("Blatt", "Rahmen"), tip, on, true)
     } else {
         small_menu(ui, k, Icon::Frame, kind.name(), tip, on, true)
     };

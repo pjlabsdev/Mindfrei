@@ -219,7 +219,7 @@ impl Mindfrei {
         self.watch_pointer(ctx);
         let dropped = ctx.input(|i| i.raw.dropped_files.len());
         if dropped > 0 {
-            let text = trf("{} Dateien auf das Fenster gezogen", &[&dropped]);
+            let text = if dropped == 1 { crate::i18n::tr("1 Datei auf das Fenster gezogen").to_string() } else { trf("{} Dateien auf das Fenster gezogen", &[&dropped]) };
             self.begin(ctx, Kind::Click, &text, None);
             devlog::name_action(Kind::Click, &text);
         }

@@ -400,6 +400,7 @@ Willkommen bei Mindfrei	Bienvenido a Mindfrei
 Bilder	Imágenes
 {} Bilder eingebettet	{} imágenes incrustadas
 Importiert: {} – beim Speichern als .mm	Importado: {} – se guarda como .mm
+Geöffnet: {} (1 Punkt)	Abierto: {} (1 tema)
 Geöffnet: {} ({} Punkte)	Abierto: {} ({} temas)
 Konnte die Datei nicht öffnen: {}	No se pudo abrir el archivo: {}
 Mindmap (Freeplane/FreeMind)	Mapa mental (Freeplane/FreeMind)
@@ -423,6 +424,7 @@ EdrawMind (.emmx)	EdrawMind (.emmx)
 XMind (.xmind)	XMind (.xmind)
 MindManager (.mmap)	MindManager (.mmap)
 Mindmaps und Gliederungen	Mapas mentales y esquemas
+Importiert: {} (1 Punkt)	Importado: {} (1 tema)
 Importiert: {} ({} Punkte)	Importado: {} ({} temas)
 Neue Mindmap	Nuevo mapa mental
 Füllung	Relleno
@@ -1158,7 +1160,7 @@ Mitte	Centro
 Platzhalter (anklicken fügt in „Rechts“ ein):	Marcadores (clic para añadir a «Derecha»):
 Titel der Map	Título del mapa
 heutiges Datum	fecha de hoy
-Seitenzahl	número de página
+Seitenzahl	Número de página
 Anzahl Seiten	número de páginas
 Dateiname	nombre de archivo
 Titel · Datum · Seite x von y	Título · fecha · página x de y
@@ -1448,6 +1450,7 @@ Gespeicherte Protokolle:	Registros guardados:
 Je Start entsteht hier eine Datei. Ein anderer Ordner gilt sofort, vorhandene Protokolle bleiben im bisherigen.	Cada inicio crea aquí un archivo. Otra carpeta se usa de inmediato; los registros existentes se quedan en la anterior.
 Protokollordner	Carpeta de registros
 Mindfrei behält die 20 neuesten.	Mindfrei conserva los 20 más recientes.
+1 Datei, {}	1 archivo, {}
 {} Dateien, {}	{} archivos, {}
 Ordner öffnen	Abrir carpeta
 Alte Protokolle löschen	Eliminar registros antiguos
@@ -1457,6 +1460,7 @@ Doppelklick	Doble clic
 Doppelt	Doble
 Klick	Clic
 Rechtsklick	Clic derecho
+1 Datei auf das Fenster gezogen	1 archivo soltado en la ventana
 {} Dateien auf das Fenster gezogen	{} archivos arrastrados a la ventana
 Die Anzeige hat sich geändert	La pantalla ha cambiado
 Der Klick hat nichts Messbares ausgelöst	El clic no produjo ningún efecto medible
@@ -1782,6 +1786,7 @@ Ordnerstruktur importieren …	Importar estructura de carpetas …
 Pfeil am Ende	Flecha al final
 Punkte mit … auswählen	Seleccionar temas con …
 Rahmen	Borde
+Blatt|Rahmen	Marco
 Raute	Rombo
 Schatten	Sombra
 Schatten unter dem Thema	Sombra bajo el tema
@@ -4318,6 +4323,8 @@ Größe:	Tamaño:
 Layout:	Diseño:
 Halbtransparent	Semitransparente
 Gekachelt	En mosaico
+Füllung|Verlauf	Degradado
+Füllung|Punkte	Puntos
 Füllung|Muster	Patrón
 Hinweis schließen	Cerrar aviso
 Hinweise einstellen	Configurar los avisos

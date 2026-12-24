@@ -400,6 +400,7 @@ Willkommen bei Mindfrei	Bienvenue dans Mindfrei
 Bilder	Images
 {} Bilder eingebettet	{} images incorporées
 Importiert: {} – beim Speichern als .mm	Importé : {} – enregistré en .mm
+Geöffnet: {} (1 Punkt)	Ouvert : {} (1 sujet)
 Geöffnet: {} ({} Punkte)	Ouvert : {} ({} sujets)
 Konnte die Datei nicht öffnen: {}	Impossible d’ouvrir le fichier : {}
 Mindmap (Freeplane/FreeMind)	Carte mentale (Freeplane/FreeMind)
@@ -423,6 +424,7 @@ EdrawMind (.emmx)	EdrawMind (.emmx)
 XMind (.xmind)	XMind (.xmind)
 MindManager (.mmap)	MindManager (.mmap)
 Mindmaps und Gliederungen	Cartes mentales et plans
+Importiert: {} (1 Punkt)	Importé : {} (1 sujet)
 Importiert: {} ({} Punkte)	Importé : {} ({} sujets)
 Neue Mindmap	Nouvelle carte mentale
 Füllung	Remplissage
@@ -1158,7 +1160,7 @@ Mitte	Centre
 Platzhalter (anklicken fügt in „Rechts“ ein):	Champs (cliquer pour ajouter à « Droite ») :
 Titel der Map	Titre de la carte
 heutiges Datum	date du jour
-Seitenzahl	numéro de page
+Seitenzahl	Numéro de page
 Anzahl Seiten	nombre de pages
 Dateiname	nom du fichier
 Titel · Datum · Seite x von y	Titre · date · page x sur y
@@ -1448,6 +1450,7 @@ Gespeicherte Protokolle:	Journaux enregistrés :
 Je Start entsteht hier eine Datei. Ein anderer Ordner gilt sofort, vorhandene Protokolle bleiben im bisherigen.	Chaque démarrage crée un fichier ici. Un autre dossier s’applique aussitôt ; les journaux existants restent dans le précédent.
 Protokollordner	Dossier des journaux
 Mindfrei behält die 20 neuesten.	Mindfrei conserve les 20 plus récents.
+1 Datei, {}	1 fichier, {}
 {} Dateien, {}	{} fichiers, {}
 Ordner öffnen	Ouvrir le dossier
 Alte Protokolle löschen	Supprimer les anciens journaux
@@ -1457,6 +1460,7 @@ Doppelklick	Double-clic
 Doppelt	Double
 Klick	Clic
 Rechtsklick	Clic droit
+1 Datei auf das Fenster gezogen	1 fichier déposé sur la fenêtre
 {} Dateien auf das Fenster gezogen	{} fichiers déposés sur la fenêtre
 Die Anzeige hat sich geändert	L’affichage a changé
 Der Klick hat nichts Messbares ausgelöst	Le clic n’a rien déclenché de mesurable
@@ -1782,6 +1786,7 @@ Ordnerstruktur importieren …	Importer une arborescence …
 Pfeil am Ende	Flèche à la fin
 Punkte mit … auswählen	Sélectionner les sujets avec …
 Rahmen	Bordure
+Blatt|Rahmen	Cadre
 Raute	Losange
 Schatten	Ombre
 Schatten unter dem Thema	Ombre sous le sujet
@@ -4318,6 +4323,8 @@ Größe:	Taille :
 Layout:	Disposition :
 Halbtransparent	Translucide
 Gekachelt	En mosaïque
+Füllung|Verlauf	Dégradé
+Füllung|Punkte	Points
 Füllung|Muster	Motif
 Hinweis schließen	Fermer le message
 Hinweise einstellen	Régler les messages

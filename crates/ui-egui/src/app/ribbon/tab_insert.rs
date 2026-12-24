@@ -204,11 +204,11 @@ pub fn icon_library(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         })
         .collect();
     if groups.is_empty() {
-        crate::app::syslook::menu_inset(ui, |ui| ui.label(RichText::new(crate::i18n::tr("Kein Symbol gefunden")).color(k.dim)));
+        crate::app::syslook::menu_body(ui, |ui| ui.label(RichText::new(crate::i18n::tr("Kein Symbol gefunden")).color(k.dim)));
         return;
     }
     egui::ScrollArea::vertical().max_height(520.0).show(ui, |ui| {
-        crate::app::syslook::menu_inset(ui, |ui| {
+        crate::app::syslook::menu_body(ui, |ui| {
             egui::Grid::new("icon_library").spacing(vec2(18.0, 4.0)).show(ui, |ui| {
                 for (i, (title, names)) in groups.iter().enumerate() {
                     ui.vertical(|ui| {
