@@ -137,6 +137,7 @@ pub fn nav_item(ui: &mut Ui, k: &Tok, icon: Icon, text: &str, count: usize, sele
 /// Kachel einer Vorlage: Blattvorschau, darunter der Name; Abzeichen (Standard für neue Maps, in dieser Map verwendet).
 pub fn sheet_tile(ui: &mut Ui, k: &Tok, size: Vec2, name: &str, selected: bool, (is_default, in_use): (bool, bool), paint: impl FnOnce(&egui::Painter, Rect)) -> Response {
     let (r, resp) = ui.allocate_exact_size(size, Sense::click());
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::ListBoxOption, ui.is_enabled(), selected, name));
     let p = ui.painter();
     if selected {
         p.rect_filled(r, 4.0, k.accent_soft);

@@ -5,9 +5,11 @@ use super::*;
 use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 
+type Text = (egui::LayerId, Rect, Arc<egui::Galley>);
+
 /// Alle sichtbaren Texte mit Ebene und Lage, in der Reihenfolge, in der sie gezeichnet wurden.
-#[derive(Default)]
-pub(super) struct Painted(Vec<(egui::LayerId, Rect, Arc<egui::Galley>)>);
+#[derive(Default, Clone)]
+pub(super) struct Painted(Vec<Text>);
 
 fn each_text(s: &egui::Shape, f: &mut impl FnMut(Rect, &Arc<egui::Galley>)) {
     match s {
@@ -45,6 +47,41 @@ impl Painted {
         h.finish()
     }
 
+    /// Was in `after` anders zu lesen ist, höchstens drei Stellen: „5“ → „6“, + „neu“, − „weg“. Was
+    /// nur verrutscht ist, zählt nicht. `show` macht aus einem Text das, was davon im Protokoll steht.
+    pub(super) fn changes(&self, after: &Painted, show: impl Fn(&Text) -> String) -> Vec<String> {
+        const MOST: usize = 3;
+        let near = |a: f32, b: f32| (a - b).abs() < 3.0;
+        let there = |a: &Text, b: &Text| {
+            let (r, q) = (a.1, b.1);
+            a.0 == b.0 && near(r.center().y, q.center().y) && (near(r.left(), q.left()) || near(r.center().x, q.center().x) || near(r.right(), q.right()))
+        };
+        let same = |a: &Text, b: &Text| a.0 == b.0 && a.2.text() == b.2.text();
+        let (mut was, mut now): (Vec<&Text>, Vec<&Text>) = (self.0.iter().collect(), after.0.iter().collect());
+        let mut take = |fits: &dyn Fn(&Text, &Text) -> bool| {
+            let mut pairs = Vec::new();
+            now.retain(|b| match was.iter().position(|a| fits(a, b)) {
+                Some(i) => {
+                    pairs.push((was.remove(i), *b));
+                    false
+                }
+                None => true,
+            });
+            pairs
+        };
+        take(&|a, b| there(a, b) && same(a, b));
+        let turned = take(&there);
+        take(&same);
+        let turned = turned.into_iter().map(|(a, b)| format!("„{}“ → „{}“", show(a), show(b)));
+        let new = now.iter().map(|t| format!("+ „{}“", show(t)));
+        let gone = was.iter().map(|t| format!("− „{}“", show(t)));
+        let mut out: Vec<String> = turned.chain(new).chain(gone).take(MOST + 1).collect();
+        if out.len() > MOST {
+            out[MOST] = "…".into();
+        }
+        out
+    }
+
     /// Texte auf einem Bedienelement.
     pub(super) fn on(&self, w: &egui::WidgetRect) -> Vec<String> {
         let area = w.rect.expand(2.0);
@@ -59,12 +96,31 @@ impl Painted {
 
     /// Beschriftung eines Felds: der nächste Text der Oberfläche links daneben, sonst direkt darüber.
     pub(super) fn label(&self, ctx: &egui::Context, w: &egui::WidgetRect) -> Option<String> {
-        let r = w.rect;
+        self.beside(w.layer_id, w.rect, &others(ctx, w))
+    }
+
+    /// Überschrift der Spalte, in der das Feld steht. In einer Tabelle haben nur die Felder der ersten
+    /// Zeile eine Beschriftung, die übrigen stehen gleich groß darunter.
+    pub(super) fn column(&self, ctx: &egui::Context, w: &egui::WidgetRect) -> Option<String> {
+        let all = others(ctx, w);
+        let mut r = w.rect;
+        loop {
+            let same = |o: &&Rect| (o.left() - r.left()).abs() < 1.0 && (o.right() - r.right()).abs() < 1.0;
+            let above = |o: &&Rect| o.top() < r.top() && o.bottom() <= r.top() + 4.0 && r.top() - o.bottom() < 24.0;
+            r = *all.iter().filter(same).filter(above).max_by(|a, b| a.bottom().total_cmp(&b.bottom()))?;
+            if let Some(t) = self.beside(w.layer_id, r, &all) {
+                return Some(t);
+            }
+        }
+    }
+
+    fn beside(&self, layer: egui::LayerId, r: Rect, others: &[Rect]) -> Option<String> {
         // was auf einem anderen Bedienelement steht, beschriftet nicht dieses; ein Rahmen um beide
         // und ein Text, der sich nur markieren lässt, sind keine anderen Bedienelemente
-        let others: Vec<Rect> = ctx.viewport(|v| v.prev_pass.widgets.get_layer(w.layer_id).filter(|o| o.id != w.id && o.sense.senses_click() && !o.rect.contains_rect(r)).map(|o| o.rect).collect());
-        let free = |t: &Rect| !others.iter().any(|o| o.contains(t.center()) && o.width() > t.width() + 6.0);
-        let texts = || self.0.iter().filter(|(l, t, g)| *l == w.layer_id && free(t) && crate::i18n::ours(g.text().trim()));
+        let free = |t: &Rect| !others.iter().any(|o| !o.contains_rect(r) && o.contains(t.center()) && o.width() > t.width() + 6.0);
+        // Erklärungen sind länger, und klein beginnen nur Einheiten und Satzteile: „10 mm“, „Karten in“
+        let title = |t: &str| t.chars().count() <= 40 && !t.starts_with(char::is_lowercase) && crate::i18n::ours(t);
+        let texts = || self.0.iter().filter(|(l, t, g)| *l == layer && free(t) && title(g.text().trim()));
         let left = texts()
             .filter(|(_, t, _)| t.right() <= r.left() + 4.0 && r.left() - t.right() < 260.0 && (t.center().y - r.center().y).abs() <= (r.height() / 2.0).clamp(8.0, 16.0))
             .max_by(|a, b| a.1.right().total_cmp(&b.1.right()));
@@ -76,4 +132,9 @@ impl Painted {
         let t = left.or_else(above)?.2.text().trim().trim_end_matches([':', '…']).trim_end();
         Some(names::one_line(t))
     }
+}
+
+/// Alle anderen Bedienelemente auf derselben Ebene.
+fn others(ctx: &egui::Context, w: &egui::WidgetRect) -> Vec<Rect> {
+    ctx.viewport(|v| v.prev_pass.widgets.get_layer(w.layer_id).filter(|o| o.id != w.id && o.sense.senses_click()).map(|o| o.rect).collect())
 }

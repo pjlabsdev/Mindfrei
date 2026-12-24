@@ -175,7 +175,7 @@ impl Mindfrei {
             return;
         }
         let resp = ui.interact(head.intersect(ui.clip_rect()), ui.scope_id().with("gantt-axis"), Sense::click());
-        if resp.tip(crate::i18n::tr("Doppelklicken, um Zeitachse und Sammelbalken einzustellen")).double_clicked() {
+        if resp.tip(crate::i18n::tr("Doppelklicken, um Zeitachse und Sammelbalken einzustellen")).means(|| crate::i18n::tr("Zeitachse").into()).double_clicked() {
             self.run("dialog.gantt");
         }
     }

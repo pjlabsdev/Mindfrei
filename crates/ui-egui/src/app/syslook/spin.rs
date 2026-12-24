@@ -49,6 +49,8 @@ pub fn spin<N: Numeric>(ui: &mut Ui, v: &mut N, range: RangeInclusive<N>, step: 
         // am Anschlag ist der Pfeil grau und reagiert nicht
         let on = enabled && if up { v.to_f64() < hi } else { v.to_f64() > lo };
         let r = ui.interact(half, resp.id.with(("spin", up)), if on { Sense::click() } else { Sense::hover() });
+        let name = crate::i18n::tr(if up { "Pfeil nach oben" } else { "Pfeil nach unten" });
+        r.widget_info(|| egui::WidgetInfo { label: Some(name.into()), ..egui::WidgetInfo::new(egui::Role::SpinButton) });
         if r.hovered() && on {
             ui.painter().rect_filled(half.shrink(1.0), 2.0, k.hover);
         }

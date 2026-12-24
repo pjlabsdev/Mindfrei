@@ -103,7 +103,7 @@ fn file_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out, (i, w): (us
         icons::paint(p, Rect::from_center_size(star.center(), vec2(18.0, 18.0)), icon, k.text, k.accent);
     }
     let label = if fav { "Aus Favoriten entfernen" } else { "Zu Favoriten hinzufügen" };
-    star_resp.widget_info(|| egui::WidgetInfo::selected(egui::accesskit::Role::Button, true, fav, crate::i18n::tr(label)));
+    star_resp.widget_info(|| egui::WidgetInfo::labeled(egui::accesskit::Role::Button, true, crate::i18n::tr(label)));
     if star_resp.tip_icon(crate::i18n::tr(label)).clicked() {
         app.toggle_favorite(path);
     }

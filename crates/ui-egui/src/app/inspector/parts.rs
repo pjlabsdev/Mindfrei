@@ -123,7 +123,7 @@ pub(super) fn section(ui: &mut Ui, title: &str, sec: Sec, add: impl FnOnce(&mut 
         open = !open;
         ui.data_mut(|d| d.insert_persisted(key, open));
     }
-    resp.widget_info(|| WidgetInfo::selected(Role::Button, true, open, name));
+    resp.widget_info(|| WidgetInfo::selected(Role::DisclosureTriangle, true, open, name));
     let p = ui.painter();
     p.hline(r.x_range(), r.top(), Stroke::new(1.0, k.separator));
     let hot = r.shrink2(vec2(0.0, 4.0));

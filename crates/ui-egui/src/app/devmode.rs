@@ -67,8 +67,8 @@ struct Act {
     /// Bilder, seit sie zu Ende ist
     age: u32,
     before: state::State,
-    /// Texte im Fenster davor
-    texts: u64,
+    /// was davor zu lesen war
+    painted: painted::Painted,
 }
 
 impl Act {
@@ -211,7 +211,7 @@ impl Mindfrei {
             devlog::add_state(&now);
             self.dev.state = now;
         }
-        self.dev.act = Some(Act { press, age: 0, before: state::State::of(self, ctx), texts: self.dev.painted.hash() });
+        self.dev.act = Some(Act { press, age: 0, before: state::State::of(self, ctx), painted: self.dev.painted.clone() });
     }
 
     fn dev_after(&mut self, ctx: &egui::Context) {
@@ -237,10 +237,12 @@ impl Mindfrei {
         if !changes.is_empty() {
             devlog::add(Level::Info, Kind::Effect, changes.join("; "));
         } else if let Some((level, kind, text)) = a.press.as_ref().filter(|_| a.age > 1 && devlog::tally() == devlog::Tally::default()).and_then(Press::verdict) {
-            if a.texts == self.dev.painted.hash() {
+            if a.painted.hash() == self.dev.painted.hash() {
                 devlog::add(level, kind, text);
             } else {
-                devlog::add(Level::Info, Kind::Effect, tr("Die Anzeige hat sich geändert"));
+                let read = a.painted.changes(&self.dev.painted, |t| names::reading(self, t));
+                let text = tr("Die Anzeige hat sich geändert");
+                devlog::add(Level::Info, Kind::Effect, if read.is_empty() { text.into() } else { format!("{text}: {}", read.join(", ")) });
             }
         }
         devlog::end_action();

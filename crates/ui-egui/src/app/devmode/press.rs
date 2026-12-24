@@ -36,13 +36,14 @@ pub(super) struct Press {
     pub(super) grey: bool,
     pub(super) title: bool,
     pub(super) on_map: bool,
-    pub(super) in_menu: bool,
     /// Titel des Fensters, das alles hinter sich sperrt
     pub(super) barred: Option<String>,
     place: String,
     /// Texte darauf und Beschriftung daneben, bevor der Druck etwas geändert hat
     pub(super) painted: Vec<String>,
     pub(super) label: Option<String>,
+    /// Überschrift der Spalte, in der es steht
+    pub(super) column: Option<String>,
     /// was auf der Arbeitsfläche unter dem Zeiger lag
     pub(super) under: Option<String>,
     /// wie es sich selbst nennt: „Balken von Punkt 3“
@@ -78,11 +79,11 @@ impl Press {
             widget,
             drag,
             on_map: names::on_map(app, ctx, at),
-            in_menu: names::in_menu(ctx, at),
             barred,
             place: names::place(app, ctx, at),
             painted: there.map(|w| app.dev.painted.on(&w)).unwrap_or_default(),
             label: there.and_then(|w| app.dev.painted.label(ctx, &w)),
+            column: there.and_then(|w| app.dev.painted.column(ctx, &w)),
             under: None,
             own: None,
             info: None,
@@ -121,6 +122,7 @@ impl Press {
         self.widget = self.drag.filter(|w| names::is_control(app, ctx, w));
         self.painted = self.widget.map(|w| app.dev.painted.on(&w)).unwrap_or_default();
         self.label = self.widget.and_then(|w| app.dev.painted.label(ctx, &w));
+        self.column = self.widget.and_then(|w| app.dev.painted.column(ctx, &w));
         let by = self.drag.map(|w| w.id);
         (self.tip, self.own, self.info) = (syslook::pressed_tip(ctx, by), syslook::pressed_name(ctx, by), None);
     }
@@ -255,11 +257,12 @@ impl Mindfrei {
 
 /// Was das Gedrückte Vorleseprogrammen über sich sagt. egui nennt nur Bedienelemente, die in diesem
 /// Bild reagiert haben, aber nicht ihre Kennung: Ein Feld, das der Druck verlässt, kann sich auch melden.
+/// Meldet sich eins zweimal, zählt das zweite Mal: Ein Zahlenfeld ist zuerst eine Schaltfläche.
 fn spoken(ctx: &egui::Context, id: Option<egui::Id>) -> Option<egui::WidgetInfo> {
     let focus = id.is_some() && ctx.memory(|m| m.focused()) == id;
     let dragged = id.is_some() && ctx.viewport(|v| v.interact_widgets.dragged) == id;
     ctx.output(|o| {
-        let find = |f: &dyn Fn(&OutputEvent) -> Option<&egui::WidgetInfo>| o.events.iter().find_map(f).cloned();
+        let find = |f: &dyn Fn(&OutputEvent) -> Option<&egui::WidgetInfo>| o.events.iter().rev().find_map(f).cloned();
         find(&|e| match e {
             OutputEvent::Clicked(i) | OutputEvent::DoubleClicked(i) | OutputEvent::TripleClicked(i) => Some(i),
             _ => None,

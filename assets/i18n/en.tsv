@@ -1611,6 +1611,9 @@ Sättigung und Helligkeit	Saturation and brightness
 Gesperrt, solange das Fenster „{}“ offen ist	Blocked while the “{}” window is open
 Verknüpfung	Link
 Werkzeug	Tool
+offen	open
+Treffer an Punkt {}	Hit on topic {}
+Kommentar an Punkt {}	Comment on topic {}
 Kennwort	Password
 Kennwort bestätigen	Confirm password
 Die Kennwörter stimmen nicht überein.	The passwords do not match.

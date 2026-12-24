@@ -87,9 +87,14 @@ pub(super) fn one_line(s: &str) -> String {
 fn harmless(s: &str) -> bool {
     let known = |s: &str| {
         let bare = s.trim().trim_end_matches([':', '…']).trim_end();
-        s.chars().filter(|c| c.is_alphabetic()).count() <= 3 || crate::i18n::ours(s.trim()) || crate::i18n::ours(bare)
+        let field = crate::page::HEADER_FIELDS.iter().any(|f| f.0 == s.trim());
+        s.chars().filter(|c| c.is_alphabetic()).count() <= 3 || field || crate::i18n::ours(s.trim()) || crate::i18n::ours(bare)
     };
-    known(s) || crate::i18n::ours_filled(s.trim(), known)
+    // auch als Punkt einer Aufzählung
+    let s = s.trim().trim_start_matches('•').trim_start();
+    // „Schmal (12,7 mm)“
+    let sized = s.strip_suffix(')').and_then(|s| s.split_once(" (")).is_some_and(|(name, size)| known(name) && known(size));
+    known(s) || sized || crate::i18n::ours_filled(s, known)
 }
 
 /// Liegt die Stelle in der Ansicht mit der Mindmap und nicht in einem Fenster oder Menü darüber?
@@ -98,15 +103,22 @@ pub(super) fn on_map(app: &Mindfrei, ctx: &egui::Context, at: Pos2) -> bool {
 }
 
 /// Was jemand geschrieben hat, bleibt draußen, wenn es nicht verlangt ist.
-fn private(app: &Mindfrei, p: &Press, s: &str) -> String {
+fn private(app: &Mindfrei, on_map: bool, s: &str) -> String {
     let line = one_line(s);
     if app.beh.dev.content || line.is_empty() {
         return line;
     }
     let map = &app.s.map;
     let own = |t: &str| !t.is_empty() && (t == line || t.contains(line.as_str()) || line.contains(t));
-    let written = p.on_map && (map.nodes.iter().filter(|n| n.alive).any(|n| own(n.text.trim()) || own(n.note.trim())) || map.page_titles().iter().any(|t| own(t.trim())));
+    let written = on_map && (map.nodes.iter().filter(|n| n.alive).any(|n| own(n.text.trim()) || own(n.note.trim())) || map.page_titles().iter().any(|t| own(t.trim())));
     if harmless(s) && !written { line } else { devlog::hidden(&line) }
+}
+
+/// Was von einem Text auf dem Bildschirm im Protokoll steht.
+pub(super) fn reading(app: &Mindfrei, (layer, r, t): &(egui::LayerId, Rect, std::sync::Arc<egui::Galley>)) -> String {
+    let on_map = app.backstage.is_none() && layer.order == egui::Order::Background && app.dev.center.is_some_and(|c| c.contains(r.center()));
+    let t = private(app, on_map, t.text());
+    if t.chars().count() > 40 { t.chars().take(39).chain(['…']).collect() } else { t }
 }
 
 /// Texte auf dem Bedienelement: Name aus der Oberfläche und alles Übrige, meist der Wert.
@@ -114,7 +126,7 @@ fn painted(app: &Mindfrei, p: &Press) -> (String, String) {
     let (names, values): (Vec<_>, Vec<_>) = p.painted.iter().partition(|t| crate::i18n::ours(t.trim()) && t.chars().any(char::is_alphabetic));
     let join = |v: Vec<&String>| {
         let mut out = String::new();
-        for t in v.into_iter().map(|t| private(app, p, t)) {
+        for t in v.into_iter().map(|t| private(app, p.on_map, t)) {
             // „Durchsuchen …“ steht auf der Karte, die Erklärung darunter gehört nicht zum Namen
             if out.is_empty() || out.chars().count() + t.chars().count() < 40 {
                 out = [out, t].join(" ").trim().to_string();
@@ -125,11 +137,12 @@ fn painted(app: &Mindfrei, p: &Press) -> (String, String) {
     (join(names), join(values))
 }
 
-/// Anfang des Infotexts; er gehört zur Oberfläche, wenn dort ein Text so beginnt.
-fn tip(app: &Mindfrei, p: &Press) -> Option<String> {
-    let full = one_line(p.tip.as_deref()?);
-    let short = syslook::button_name("", &full).unwrap_or(full);
-    Some(if app.beh.dev.content || crate::i18n::ours_begins(&short) { short } else { private(app, p, &short) })
+/// Anfang eines Infotexts oder eines Hinweises im Feld: „Suchen“ aus „Suchen (Strg+F)“. Er gehört
+/// zur Oberfläche, wenn dort ein Text so beginnt.
+fn opening(app: &Mindfrei, p: &Press, text: &str) -> String {
+    let full = one_line(text);
+    let short = syslook::button_name("", &full).unwrap_or_else(|| full.split(". ").next().unwrap_or_default().to_string());
+    if app.beh.dev.content || crate::i18n::ours_begins(&short) { short } else { private(app, p.on_map, &short) }
 }
 
 pub(super) fn greyed(name: &str) -> String {
@@ -153,36 +166,45 @@ pub(super) fn name(app: &Mindfrei, p: &Press) -> (String, Expect) {
         let there = [words, value, p.label.clone().unwrap_or_default()].into_iter().find(|t| !t.is_empty());
         return (there.map_or_else(|| tr("Leere Stelle").into(), |t| format!("„{t}“")), Expect::Maybe);
     }
-    let (tip, beside) = (tip(app, p), p.label.clone());
+    let (tip, beside) = (p.tip.as_deref().map(|t| opening(app, p, t)), p.label.clone());
     // „Schriftgröße“ (12)
     let with = |name: Option<String>, value: &str| match name.filter(|n| !n.is_empty()) {
         Some(n) if value.is_empty() => format!("„{n}“"),
         Some(n) => format!("„{n}“ ({value})"),
         None => String::new(),
     };
-    let kind = |what: &str, name: Option<String>, value: &str| [tr(what).to_string(), with(name, value)].join(" ").trim_end().to_string();
     if let Some(i) = &p.info {
-        let label = i.label.as_deref().filter(|l| !l.trim().is_empty()).map(|l| private(app, p, l));
-        let hint = i.hint_text.as_deref().filter(|h| !h.trim().is_empty()).map(|h| private(app, p, h));
+        // Zahlenfeld „Breite“ (10 mm); ohne Beschriftung sagt immerhin der Wert, was es ist
+        let field = |what: &str, name: Option<String>, value: &str| {
+            let named = with(name.or_else(|| p.column.clone()), value);
+            let rest = if named.is_empty() && !value.is_empty() { format!("({value})") } else { named };
+            format!("{} {rest}", tr(what)).trim_end().to_string()
+        };
+        // eine Farbe im Farbmenü heißt nach ihrem Wert: „#fdfcfa“
+        let color = |l: &str| i.role == Role::RadioButton && l.strip_prefix('#').is_some_and(|h| h.len() == 6 && h.chars().all(|c| c.is_ascii_hexdigit()));
+        let label = i.label.as_deref().filter(|l| !l.trim().is_empty()).map(|l| if color(l) { l.into() } else { private(app, p.on_map, l) });
+        let hint = i.hint_text.as_deref().filter(|h| !h.trim().is_empty()).map(|h| opening(app, p, h));
         match i.role {
-            Role::TextInput | Role::MultilineTextInput | Role::SearchInput => return (kind("Eingabefeld", beside.or(tip).or(hint), ""), Expect::Shown),
-            Role::Label | Role::Paragraph | Role::Heading => return (kind("Text", label, ""), Expect::Shown),
-            Role::ComboBox => return (kind("Auswahlliste", beside.or(tip), &private(app, p, i.current_text_value.as_deref().unwrap_or_default())), Expect::Effect),
-            Role::Slider => return (kind("Regler", label.or(beside).or(tip), ""), Expect::Effect),
-            Role::SpinButton => return (kind("Zahlenfeld", beside.or(tip), &value), Expect::Shown),
+            Role::TextInput | Role::MultilineTextInput | Role::SearchInput => return (field("Eingabefeld", beside.or(tip).or(hint), ""), Expect::Shown),
+            Role::Label | Role::Paragraph | Role::Heading => return (format!("{} {}", tr("Text"), with(label, "")).trim_end().into(), Expect::Shown),
+            Role::ComboBox => return (field("Auswahlliste", beside.or(tip), &private(app, p.on_map, i.current_text_value.as_deref().unwrap_or_default())), Expect::Effect),
+            Role::Slider => return (field("Regler", label.or(beside).or(tip), ""), Expect::Effect),
+            // seine Pfeile nennen sich selbst
+            Role::SpinButton => return (field("Zahlenfeld", beside.or(tip), label.as_ref().unwrap_or(&value)), if label.is_some() { Expect::Effect } else { Expect::Shown }),
             Role::ScrollBar => return (tr("Rollbalken").into(), Expect::Maybe),
             _ => {}
         }
-        if let Some(l) = label {
-            // In Menüs und Listen und bei Optionsfeldern ist „nicht gewählt“ der Normalfall
-            let choice = p.in_menu || matches!(i.role, Role::RadioButton | Role::Tab | Role::ListBoxOption);
-            return match i.selected {
-                None => (with(Some(l), ""), Expect::Effect),
-                // ein Kästchen nennt schon seinen neuen Zustand, alles andere den bisherigen
-                Some(on) if i.role == Role::CheckBox => (format!("„{l}“ → {}", tr(if on { "an" } else { "aus" })), Expect::Shown),
-                Some(true) if choice => (with(Some(l), tr("gewählt")), Expect::Maybe),
-                Some(false) if choice => (with(Some(l), ""), Expect::Shown),
-                Some(on) => (with(Some(l), tr(if on { "an" } else { "aus" })), Expect::Shown),
+        // ein Kästchen ohne Text daneben heißt nach seinem Infotext
+        if let Some(l) = label.or_else(|| i.selected.and(tip.clone().or(beside.clone()).or(p.column.clone()))) {
+            return match (i.role, i.selected) {
+                (_, None) => (with(Some(l), ""), Expect::Effect),
+                // Kästchen und Abschnitte nennen schon ihren neuen Zustand, Schalter den bisherigen
+                (Role::CheckBox, Some(on)) => (format!("„{l}“ → {}", tr(if on { "an" } else { "aus" })), Expect::Shown),
+                (Role::DisclosureTriangle, Some(open)) => (format!("„{l}“ → {}", tr(if open { "offen" } else { "geschlossen" })), Expect::Shown),
+                (Role::Switch, Some(on)) => (with(Some(l), tr(if on { "an" } else { "aus" })), Expect::Shown),
+                // alles andere ist eins von mehreren: „nicht gewählt“ ist dort der Normalfall
+                (_, Some(true)) => (with(Some(l), tr("gewählt")), Expect::Maybe),
+                (_, Some(false)) => (with(Some(l), ""), Expect::Shown),
             };
         }
     }
@@ -217,11 +239,6 @@ pub(super) fn draft(app: &Mindfrei, p: &Press) -> String {
 
 /// Schwebende Flächen, die weder Fenster noch Menü sind
 const FLOATING: [(&str, &str); 3] = [("pj_minibar", "Kleine Formatleiste"), ("pj_palette", "Befehlssuche"), ("pj_tb_editor", "Schriftkopf")];
-
-/// Liegt die Stelle in einem Menü oder einer aufgeklappten Liste?
-pub(super) fn in_menu(ctx: &egui::Context, at: Pos2) -> bool {
-    ctx.layer_id_at(at).is_some_and(|l| l.order == egui::Order::Foreground && state::window_title(ctx, l).is_none())
-}
 
 /// Fenster, Menü oder Hinweis über der App an dieser Stelle.
 fn above(ctx: &egui::Context, at: Pos2) -> Option<egui::LayerId> {

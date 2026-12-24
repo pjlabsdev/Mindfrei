@@ -122,6 +122,7 @@ pub(super) fn big_button(ui: &mut Ui, k: &Tok, icon: Icon, label: &str) -> egui:
 /// Wie [`big_button`]; `pdf` zeichnet statt des Druckers ein PDF-Blatt.
 pub(in crate::app) fn square_button(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, pdf: bool) -> egui::Response {
     let (r, resp) = ui.allocate_exact_size(vec2(104.0, 104.0), Sense::click());
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), crate::i18n::tr(label)));
     let p = ui.painter();
     p.rect_filled(r, 4.0, if resp.is_pointer_button_down_on() { k.pressed } else if resp.hovered() { k.hover } else { k.card });
     p.rect_stroke(r, 4.0, Stroke::new(1.0, k.border), StrokeKind::Inside);

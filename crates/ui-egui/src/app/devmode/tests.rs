@@ -1,6 +1,7 @@
 use super::*;
 
 mod coverage;
+mod named;
 
 thread_local! {
     static DIR: std::cell::RefCell<Option<PathBuf>> = const { std::cell::RefCell::new(None) };

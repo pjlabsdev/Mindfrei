@@ -1,0 +1,136 @@
+//! Wie Angeklicktes im Protokoll heißt: Felder nach ihrer Beschriftung, Schalter mit ihrem Zustand,
+//! Balken und Treffer nach ihrem Punkt.
+
+use super::super::super::buttons::Probe;
+use super::super::*;
+use super::{actions, has, since, Bench};
+
+type Lines = Vec<(Kind, String)>;
+
+fn text(p: &mut Probe, text: &str) -> Rect {
+    let (_, texts) = p.frames(vec![], 1);
+    texts.iter().rev().find(|t| t.1 == text).unwrap_or_else(|| panic!("„{text}“ fehlt: {:?}", texts.iter().map(|t| &t.1).collect::<Vec<_>>())).0
+}
+
+/// Das Bedienelement Nummer `n` rechts neben einer Beschriftung, von links nach rechts und von oben
+/// nach unten gezählt.
+fn right_of(p: &mut Probe, label: &str, n: usize) -> Pos2 {
+    let l = text(p, label);
+    let mut all: Vec<Rect> = p.all_targets().iter().map(|t| t.rect).filter(|r| r.left() >= l.right() && (r.center().y - l.center().y).abs() < 10.0).collect();
+    all.sort_by(|a, b| a.left().total_cmp(&b.left()).then(a.top().total_cmp(&b.top())));
+    all[n].center()
+}
+
+/// Öffnet eine Fläche, klickt darin auf `find` und gibt zurück, was dann im Protokoll steht.
+fn click(surface: &str, find: impl Fn(&mut Probe) -> Pos2) -> Lines {
+    let setup = surfaces::SURFACES.iter().find(|s| s.0 == surface).expect("Fläche fehlt").1;
+    let mut p = surfaces::start(setup);
+    p.app.beh.dev = DevOptions { on: true, ..Default::default() };
+    p.still();
+    let at = find(&mut p);
+    let from = devlog::last_seq();
+    p.click(at);
+    p.frames(vec![], 6);
+    let l = since(from);
+    devlog::stop();
+    l
+}
+
+#[track_caller]
+fn called(l: &Lines, name: &str) {
+    assert!(l[0].0 == Kind::Click && l[0].1.starts_with(name), "erwartet: {name}\n{l:?}");
+}
+
+/// In einer Tabelle steht die Beschriftung nur über der ersten Zeile.
+#[test]
+fn fields_in_a_table_are_called_by_their_column() {
+    for (head, name) in [("Bezeichnung", "Eingabefeld „Bezeichnung“ ·"), ("Inhalt", "Eingabefeld „Inhalt“ ·"), ("Breite", "Auswahlliste „Breite“ (Ein Viertel) ·")] {
+        // die dritte Zeile
+        let l = click("Felder des Schriftkopfs", |p| text(p, head).left_center() + vec2(12.0, 88.0));
+        called(&l, name);
+    }
+}
+
+#[test]
+fn number_fields_have_a_name_a_value_and_two_arrows() {
+    for (n, what, effect) in [
+        (0, "5", "Eingabefeld aktiv: nein → „Spaltenanzahl“"),
+        (1, "Pfeil nach oben", "Die Anzeige hat sich geändert: „5“ → „6“"),
+        (2, "Pfeil nach unten", "Die Anzeige hat sich geändert: „5“ → „4“"),
+    ] {
+        let l = click("Tabelle einfügen", |p| right_of(p, "Spaltenanzahl:", n));
+        called(&l, &format!("Zahlenfeld „Spaltenanzahl“ ({what}) · Fenster „Tabelle einfügen“"));
+        assert!(l.iter().any(|e| e.0 == Kind::Effect && e.1 == effect), "{l:?}");
+    }
+}
+
+/// Kästchen und Abschnitte nennen ihren neuen Zustand, Schalter den bisherigen, Auswahl die Wahl.
+#[test]
+fn switches_say_their_state() {
+    for (surface, on, name) in [
+        ("Tabelle einfügen", "Abmessungen für neue Tabellen speichern", "„Abmessungen für neue Tabellen speichern“ → an ·"),
+        ("Tabelle einfügen", "Optimale Breite: Inhalt", "„Optimale Breite: Inhalt“ (gewählt) ·"),
+        ("Tabelle einfügen", "Optimale Breite: Fenster", "„Optimale Breite: Fenster“ · Fenster"),
+        ("Bild zuschneiden", "Original", "„Original“ (gewählt) ·"),
+        ("Seitenleiste Schriftkopf", "Felder", "„Felder“ → geschlossen · Seitenleiste"),
+    ] {
+        called(&click(surface, |p| text(p, on).center()), name);
+    }
+    // ohne Text daneben nach dem Infotext
+    let l = click("Felder des Schriftkopfs", |p| text(p, "Groß").left_center() + vec2(8.0, 88.0));
+    called(&l, "„Groß setzen“ → an · Fenster „Felder des Schriftkopfs“");
+}
+
+/// Ändert sich sonst nichts, sagt das Protokoll, was jetzt anders zu lesen ist.
+#[test]
+fn what_changed_on_screen_is_quoted() {
+    let ctx = egui::Context::default();
+    let draw = |texts: &[(f32, &str)]| {
+        let mut read = painted::Painted::default();
+        let mut out = ctx.run_ui(Default::default(), |ui| {
+            for (y, t) in texts {
+                ui.painter().text(pos2(40.0, *y), egui::Align2::LEFT_CENTER, *t, egui::FontId::proportional(14.0), Color32::BLACK);
+            }
+            read = painted::Painted::now(ui.ctx());
+        });
+        out.textures_delta.clear();
+        read
+    };
+    let changes = |a: &[(f32, &str)], b: &[(f32, &str)]| draw(a).changes(&draw(b), |t| t.2.text().into()).join(", ");
+    let list = [(20.0, "5"), (50.0, "6"), (80.0, "Rand")];
+    assert_eq!(changes(&list, &list), "");
+    assert_eq!(changes(&list, &[(20.0, "6"), (50.0, "6"), (80.0, "Rand")]), "„5“ → „6“");
+    // gerollt: dieselben Texte an anderer Stelle
+    assert_eq!(changes(&list, &[(31.0, "5"), (61.0, "6"), (91.0, "Rand")]), "");
+    assert_eq!(changes(&list, &[(20.0, "5"), (80.0, "Rand"), (110.0, "Kopf")]), "+ „Kopf“, − „6“");
+    assert_eq!(changes(&[], &[(20.0, "a"), (50.0, "b"), (80.0, "c"), (110.0, "d")]), "+ „a“, + „b“, + „c“, …");
+}
+
+/// Texte aus der Mindmap stehen nicht da, der Punkt schon.
+#[test]
+fn what_belongs_to_a_topic_is_called_by_it() {
+    for (surface, on, name) in [("Trefferleiste", "Ergebnisse", "Treffer an Punkt 1 · Seitenleiste"), ("Kommentarleiste", "Kommentare", "Kommentar an Punkt 3 · Seitenleiste")] {
+        called(&click(surface, |p| text(p, on).left_bottom() + vec2(20.0, 30.0)), name);
+    }
+}
+
+/// Ein Fenster sperrt alles dahinter: Der Klick löst nichts aus, und das Protokoll sagt, warum.
+#[test]
+fn a_click_behind_a_window_names_the_window() {
+    let l = click("Zoom", |p| text(p, "Gestalten").center());
+    called(&l, "„Gestalten“ · Register Start");
+    assert!(has(&l, Kind::Blocked, "Gesperrt, solange das Fenster „Zoom“ offen ist") && !l.iter().any(|e| e.0 == Kind::Effect), "{l:?}");
+}
+
+/// Ein Regler meldet sich in jedem Bild; im Protokoll ist das Ziehen eine Handlung.
+#[test]
+fn dragging_a_slider_is_one_action() {
+    let mut b = Bench::on();
+    let label = b.texts.iter().find(|t| t.1 == "100%").expect("Zoom in der Statusleiste").0;
+    let at = pos2(label.left() - 90.0, label.center().y);
+    let from = devlog::last_seq();
+    b.drag(at, at + vec2(30.0, 0.0));
+    let l = since(from);
+    assert!(l[0].0 == Kind::Drag && l[0].1.starts_with("Regler „Zoom“ · Statusleiste"), "{l:?}");
+    assert!(has(&l, Kind::Effect, "Zoom: 100 % → ") && actions(from).len() == 1, "{l:?}");
+}

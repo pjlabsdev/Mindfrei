@@ -155,7 +155,7 @@ fn field(app: &Mindfrei, ctx: &egui::Context) -> String {
     }
     let id = ctx.memory(|m| m.focused());
     let w = id.and_then(|id| ctx.viewport(|v| v.prev_pass.widgets.get(id).copied()));
-    w.and_then(|w| app.dev.painted.label(ctx, &w)).map_or_else(|| yes_no(true), |l| format!("„{l}“"))
+    w.and_then(|w| app.dev.painted.label(ctx, &w).or_else(|| app.dev.painted.column(ctx, &w))).map_or_else(|| yes_no(true), |l| format!("„{l}“"))
 }
 
 /// Einfügemarke oder Markierung in einer Tabelle: „B2“, „A1:B3“.
@@ -240,6 +240,7 @@ impl State {
             ("Eingabefeld aktiv", field(app, ctx)),
             ("Menü offen", yes_no(app.dev.menu)),
             ("Suche", typed(&app.search)),
+            ("Kommentar", app.current_comment().map_or_else(|| "–".into(), |(id, n)| format!("{} ({})", trf("Punkt {}", &[&id]), n + 1))),
             ("Export", format!("{} {}", app.export_image, app.export_doc)),
             ("Makro-Aufnahme", yes_no(app.s.recorder.is_some())),
             ("Vorschau", app.export_preview.view()),
