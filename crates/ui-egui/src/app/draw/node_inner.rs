@@ -36,11 +36,13 @@ impl Scene<'_> {
         if (no_fill || unfilled) && !map.style.hand_drawn {
             body.clear(pen, n, t.background);
         }
-        let text_col = match Veil::of(n) {
-            Some(v) => v.paint(pen, t.background, |pen| self.node_shape(pen, p, r)),
-            None => self.node_shape(pen, p, r),
-        };
-        body.pattern(pen, n, z, text_col);
+        let veil = Veil::of(n);
+        let (text_col, base) = veil.paint(pen, t.background, |pen| self.node_shape(pen, p, r));
+        // im handgezeichneten Stil ist die Füllung schraffiert und deckt nicht
+        body.pattern(pen, n, z, text_col, base.filter(|_| !map.style.hand_drawn));
+        if !map.style.hand_drawn {
+            veil.outline(pen, n, |pen| self.node_shape(pen, p, r));
+        }
         body.border(pen, n, z, col);
         // Mindmap ohne Vorlage: Auf hellem wie dunklem Papier darf die eigene Schriftfarbe nicht
         // verschwinden. Mit Vorlage ist das Papier immer gleich, da gilt die gewählte Farbe.
