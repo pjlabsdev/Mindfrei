@@ -59,7 +59,7 @@ Le ruban regroupe toutes les commandes en onglets. Chaque onglet comporte des gr
 - **Affichage :** carte mentale, plan, Gantt, brainstorming, Kanban, focus, clair et sombre, options d’affichage, zoom, replier et déplier et macros.
 - **Diapositives :** créer, ordonner et présenter des diapositives.
 - **Aide :** ce guide d’utilisation, raccourcis clavier, mises à jour et informations sur le programme.
-- **Format :** forme, bordure, remplissage, ombre, taille et ligne des sujets sélectionnés, couleur de branche, marqueur et icônes. L’onglet apparaît dans la couleur d’accentuation après les autres tant que des sujets sont sélectionnés ; il disparaît après un clic dans le vide ou quand une relation est sélectionnée.
+- **Format :** remplissage, contour, effets, forme, taille et ligne des sujets sélectionnés, couleur de branche, marqueur et icônes. L’onglet apparaît dans la couleur d’accentuation après les autres tant que des sujets sont sélectionnés ; il disparaît après un clic dans le vide ou quand une relation est sélectionnée.
 - **Format de la ligne :** forme, couleur, épaisseur et flèches de la relation sélectionnée, ainsi que premier plan et arrière-plan. L’onglet apparaît après les autres tant qu’une relation est sélectionnée.
 - **Format de l'image :** retouche de l’image du sujet sélectionné : corrections, couleur, effets, styles, bordure, position, rotation, rognage et taille. L’onglet apparaît tout à la fin tant qu’un sujet avec image est sélectionné.
 - **Cartouche :** n’apparaît que pendant la modification d’un cartouche.
@@ -93,6 +93,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 - En bas à gauche s’affichent des messages, par exemple le nombre de sujets sélectionnés. À côté se trouvent les onglets des pages.
 - En bas à droite se trouvent **Focus**, les cinq vues (carte mentale, plan, Gantt, brainstorming, Kanban) et le curseur de zoom avec le pourcentage. Dans la vue Gantt, le curseur change l’échelle de temps ; les vues sans zoom l’affichent en gris.
 - **Affichage › Propriétés** ouvre à droite un panneau latéral où vous modifiez le texte, la note, le lien, la tâche et d’autres informations du sujet sélectionné. Un clic sur un titre plie ou déplie sa section ; ce choix est conservé pour tous les sujets.
+- **Format** dans le menu contextuel et le menu du Mac ou **Volet Format** dans l’onglet **Format** ouvrent à droite le volet de format, organisé comme dans Word et Excel. **Options de forme** regroupe remplissage et trait, effets, taille et propriétés, ainsi que les corrections d’image si le sujet en contient une ; **Options de texte**, la police, le remplissage du texte et la zone de texte ; **Contenu**, le texte, la note, le lien et la tâche. Chaque modification s’applique aussitôt à tous les sujets sélectionnés.
 - **Affichage › Vue d’ensemble** affiche en bas à droite une petite vue globale ; un clic dessus mène à cet endroit.
 
 # Créer et modifier des sujets {#bearbeiten}
@@ -301,9 +302,10 @@ Sélectionnez un sujet ou une relation. Des poignées rondes apparaissent sur la
 ## Aspect du sujet (onglet Format)
 
 - **Forme :** une forme propre à ce sujet, par exemple rectangle, arrondi, ellipse, losange, hexagone, nuage, note ou simplement souligné.
-- **Bordure :** couleur, épaisseur et type de trait.
+- **Contour :** couleur, épaisseur et type de la ligne autour du sujet, y compris **Aucun trait**.
 - **Remplissage :** couleur, dégradé et motif.
-- **Ombre** sous le sujet.
+- **Effets :** ombre et lueur.
+- **Volet Format :** tous les réglages en détail, ainsi que la transparence et la couleur, l’angle, la distance et le flou de l’ombre.
 - **Taille :** largeur de texte fixe, hauteur minimale et marge intérieure.
 - **Ligne de branche :** épaisseur, type de trait et flèche de la ligne qui mène à ce sujet.
 - **Couleur de la branche :** couleur de toute la branche ; **Automatique** la reprend du design.

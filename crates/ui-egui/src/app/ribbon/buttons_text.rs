@@ -166,42 +166,44 @@ pub(in crate::app) fn icons_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, lab
     crate::app::syslook::popup(&more).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| icon_library(app, ui, k));
 }
 
+/// Formen eines Themas: Name und Kennung aus `node.shape`; „auto“ = wie das Design
+pub(in crate::app) const SHAPES: [(&str, &str); 25] = [
+    ("Wie das Design", "auto"),
+    ("Abgerundet", "rounded"),
+    ("Rechteck", "rect"),
+    ("Kapsel", "capsule"),
+    ("Ellipse", "ellipse"),
+    ("Kreis", "circle"),
+    ("Raute", "diamond"),
+    ("Sechseck", "hexagon"),
+    ("Wolke", "cloud"),
+    ("Blume", "flower"),
+    ("Explosion", "burst"),
+    ("Herz", "heart"),
+    ("Stern", "star"),
+    ("Dreieck", "triangle"),
+    ("Etikett", "tag"),
+    ("Laubblatt", "leaf"),
+    ("Zettel", "sticky"),
+    ("Parallelogramm", "parallelogram"),
+    ("Achteck", "octagon"),
+    ("Pfeil", "arrow"),
+    ("Sprechblase", "speech"),
+    ("Zylinder", "cylinder"),
+    ("Welle", "wave"),
+    ("Unterstrichen", "underline"),
+    ("Nur Text", "plain"),
+];
+
 pub(in crate::app) fn shape_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let n = app.s.map.nodes[app.s.sel].clone();
     let sh = small_menu(ui, k, Icon::ShapeRounded, "Form", "Eigene Form dieses Themas: Ellipse, Raute, Sechseck, Wolke, Zettel …", n.prop(crate::model::P_SHAPE).is_some(), app.gate("menu.shape"));
     let own = n.prop(crate::model::P_SHAPE).map(String::from);
     crate::app::syslook::popup(&sh).show(|ui| {
-        let shapes = [
-            ("Wie das Design", "auto"),
-            ("Abgerundet", "rounded"),
-            ("Rechteck", "rect"),
-            ("Kapsel", "capsule"),
-            ("Ellipse", "ellipse"),
-            ("Kreis", "circle"),
-            ("Raute", "diamond"),
-            ("Sechseck", "hexagon"),
-            ("Wolke", "cloud"),
-            ("Blume", "flower"),
-            ("Explosion", "burst"),
-            ("Herz", "heart"),
-            ("Stern", "star"),
-            ("Dreieck", "triangle"),
-            ("Etikett", "tag"),
-            ("Laubblatt", "leaf"),
-            ("Zettel", "sticky"),
-            ("Parallelogramm", "parallelogram"),
-            ("Achteck", "octagon"),
-            ("Pfeil", "arrow"),
-            ("Sprechblase", "speech"),
-            ("Zylinder", "cylinder"),
-            ("Welle", "wave"),
-            ("Unterstrichen", "underline"),
-            ("Nur Text", "plain"),
-        ];
         // dreispaltig, damit die Liste ohne Rollen auf den Bildschirm passt
         ui.set_width(480.0);
         ui.columns(3, |cols| {
-            for (ui, part) in cols.iter_mut().zip(shapes.chunks(shapes.len().div_ceil(3))) {
+            for (ui, part) in cols.iter_mut().zip(SHAPES.chunks(SHAPES.len().div_ceil(3))) {
                 ui.with_layout(Layout::top_down_justified(Align::Min), |ui| {
                     for (label, id) in part {
                         let on = own.as_deref().unwrap_or("auto") == *id;
@@ -219,15 +221,22 @@ pub(in crate::app) fn shape_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 pub(in crate::app) fn border_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let n = app.s.map.nodes[app.s.sel].clone();
     let border = crate::more::kv(n.prop(crate::model::P_BORDER));
-    let b = small_menu(ui, k, Icon::ShapeRect, "Rahmen", "Farbe, Stärke und Strichart des Rahmens", !border.is_empty(), app.gate("menu.border"));
+    let b = small_menu(ui, k, Icon::ShapeRect, "Formkontur", "Farbe, Stärke und Strichart der Linie um das Thema", !border.is_empty(), app.gate("menu.border"));
     crate::app::syslook::popup(&b).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| stroke_menu(app, ui, "node.border", &border, true));
 }
 
 pub(in crate::app) fn fill_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let n = app.s.map.nodes[app.s.sel].clone();
     let fill = crate::more::kv(n.prop(crate::model::P_FILL));
-    let f = small_menu(ui, k, Icon::Shading, "Füllung", "Farbverlauf und Muster", !fill.is_empty(), app.gate("menu.fill"));
+    let f = small_menu(ui, k, Icon::Shading, "Fülleffekt", "Farbe, Farbverlauf und Muster des Themas", n.background.is_some() || !fill.is_empty(), app.gate("menu.fill"));
     crate::app::syslook::popup(&f).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| fill_menu(app, ui, &fill));
+}
+
+pub(in crate::app) fn topic_effects_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    let n = &app.s.map.nodes[app.s.sel];
+    let on = app.is_on("node.shadow") || mindfrei_core::effects::Glow::of(n).is_some();
+    let b = small_menu(ui, k, Icon::Shadow, "Formeffekte", "Schatten und Leuchten des Themas", on, app.gate("menu.topicEffects"));
+    crate::app::syslook::popup(&b).show(|ui| effects_menu(app, ui));
 }
 
 pub(in crate::app) fn topic_size_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {

@@ -147,6 +147,7 @@ pub static SVGS: &[(&str, &str)] = &[
     ("select", include_str!("../../../../assets/ui-icons/select.svg")),
     ("shading", include_str!("../../../../assets/ui-icons/shading.svg")),
     ("shapeEffects", include_str!("../../../../assets/ui-icons/shapeEffects.svg")),
+    ("formatPane", include_str!("../../../../assets/ui-icons/formatPane.svg")),
     ("shapeSize", include_str!("../../../../assets/ui-icons/shapeSize.svg")),
     ("share", include_str!("../../../../assets/ui-icons/share.svg")),
     ("sheetFrame", include_str!("../../../../assets/ui-icons/sheetFrame.svg")),

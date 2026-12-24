@@ -10,7 +10,7 @@ const EDGE: f32 = 11.0;
 /// Höhe eines Feldes und damit einer Zeile
 const ROW: f32 = 26.0;
 /// Breite der Beschriftungen links von den Feldern
-const LABEL: f32 = 96.0;
+pub(super) const LABEL: f32 = 96.0;
 /// Höhe der Überschrift eines Abschnitts
 const HEAD: f32 = 34.0;
 
@@ -59,7 +59,7 @@ pub(in crate::app) fn land(ui: &Ui, r: &egui::Response, focus: bool, below: f32)
 }
 
 /// Einzeiliger Text, der bei Platzmangel mit „…“ endet.
-fn line(ui: &Ui, text: &str, font: FontId, color: Color32, width: f32) -> std::sync::Arc<egui::Galley> {
+pub(super) fn line(ui: &Ui, text: &str, font: FontId, color: Color32, width: f32) -> std::sync::Arc<egui::Galley> {
     let mut job = egui::text::LayoutJob::simple_singleline(text.to_string(), font, color);
     job.wrap = egui::text::TextWrapping::truncate_at_width(width.max(0.0));
     ui.painter().layout_job(job)
@@ -144,7 +144,8 @@ pub(super) fn section(ui: &mut Ui, title: &str, sec: Sec, add: impl FnOnce(&mut 
     let mut body = egui::collapsing_header::CollapsingState::load_with_default_open(ui.ctx(), key.with("pj_body"), open);
     body.set_open(open);
     body.show_body_unindented(ui, |ui| {
-        add(ui);
+        // eigene Kennungen: „Strichart“ gibt es in mehreren Abschnitten
+        ui.push_id(title, add);
         ui.add_space(8.0);
     });
 }
@@ -176,8 +177,13 @@ pub(super) fn empty(ui: &mut Ui, title: &str, text: &str) {
 
 /// Kleine graue Beschriftung über einem Feld.
 pub(super) fn caption(ui: &mut Ui, text: &str) {
+    note(ui, crate::i18n::tr(text));
+}
+
+/// Kleiner grauer Text, schon übersetzt.
+pub(super) fn note(ui: &mut Ui, text: &str) {
     let k = Tok::palette(ui.visuals().dark_mode);
-    ui.label(RichText::new(crate::i18n::tr(text)).size(12.0).color(k.dim));
+    ui.label(RichText::new(text).size(12.0).color(k.dim));
 }
 
 /// Zeile mit Beschriftung links; die Felder beginnen in allen Abschnitten an derselben Kante.
@@ -231,7 +237,7 @@ pub(super) fn number(ui: &mut Ui, id: &str, now: f32, range: std::ops::RangeIncl
 /// Für Tests: alle Abschnitte aufklappen, damit jeder Text zu sehen ist.
 #[cfg(test)]
 pub(in crate::app) fn open_all(ctx: &egui::Context) {
-    for t in ["Beziehung", "Inhalt", "Format", "Aufgabe", "Tags", "Symbole", "Zusammenfassung", "Umrandung", "Beziehungen", "Freies Thema", "Bild", "Callout", "Kommentare"] {
+    for t in ["Beziehung", "Füllung", "Linie", "Astlinie", "Schatten", "Leuchten", "Größe", "Eigenschaften", "Bildkorrekturen", "Schrift", "Textfüllung", "Textfeld", "Text und Notiz", "Aufgabe", "Tags", "Symbole", "Zusammenfassung", "Umrandung", "Beziehungen", "Freies Thema", "Bild", "Callout", "Kommentare"] {
         ctx.data_mut(|d| d.insert_persisted(key(t), true));
     }
 }

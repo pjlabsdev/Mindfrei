@@ -32,7 +32,7 @@ pub(super) enum ColorTarget {
     /// Stiftfarbe für Rahmenlinien in Tabellen
     Pen,
     /// Entwurf im Fenster hinter einem kleinen Pfeil des Menübands
-    Details(super::details::Slot),
+    Details,
     /// Akzentfarbe der Oberfläche
     Accent,
 }
@@ -113,7 +113,7 @@ impl Mindfrei {
                 self.exec_cells("table.fill", json!({ "color": color }));
             }
             ColorTarget::Pen => self.tbl.line.color = color.filter(|c| !theme::is_no_color(Some(c))).unwrap_or("#000000").into(),
-            ColorTarget::Details(slot) => self.set_details_color(slot, color),
+            ColorTarget::Details => self.set_details_color(color),
             ColorTarget::Accent => self.ui_accent = color.map(str::to_string),
         }
     }

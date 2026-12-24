@@ -59,7 +59,7 @@ La cinta agrupa todos los comandos en pestañas. Cada pestaña tiene grupos, por
 - **Vista:** mapa mental, esquema, Gantt, lluvia de ideas, Kanban, enfoque, claro y oscuro, opciones de visualización, zoom, contraer y expandir y macros.
 - **Diapositivas:** crear, ordenar y presentar diapositivas.
 - **Ayuda:** esta guía de uso, atajos de teclado, actualizaciones e información del programa.
-- **Formato:** forma, borde, relleno, sombra, tamaño y línea de los temas seleccionados, color de la rama, marcador e iconos. La pestaña aparece en el color de énfasis detrás de las demás mientras haya temas seleccionados; desaparece al hacer clic en un espacio vacío o al seleccionar una relación.
+- **Formato:** relleno, contorno y efectos de forma, forma, tamaño y línea de los temas seleccionados, color de la rama, marcador e iconos. La pestaña aparece en el color de énfasis detrás de las demás mientras haya temas seleccionados; desaparece al hacer clic en un espacio vacío o al seleccionar una relación.
 - **Formato de línea:** forma, color, grosor y flechas de la relación seleccionada, además de delante y detrás. La pestaña aparece detrás de las demás mientras haya una relación seleccionada.
 - **Formato de imagen:** edición de la imagen del tema seleccionado: correcciones, color, efectos, estilos, borde, posición, giro, recorte y tamaño. La pestaña aparece al final mientras haya seleccionado un tema con imagen.
 - **Cajetín:** solo aparece mientras edita un cajetín.
@@ -93,6 +93,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 - Abajo a la izquierda aparecen mensajes, por ejemplo cuántos temas están seleccionados. Junto a ellos están las pestañas de las páginas.
 - Abajo a la derecha están **Enfoque**, las cinco vistas (mapa mental, esquema, Gantt, lluvia de ideas, Kanban) y el control de zoom con el porcentaje. En la vista Gantt, el control cambia la escala de tiempo; las vistas sin zoom lo muestran en gris.
 - **Vista › Propiedades** abre a la derecha un panel lateral donde edita el texto, la nota, el enlace, la tarea y otros datos del tema seleccionado. Un clic en un encabezado pliega o despliega su sección; se recuerda para todos los temas.
+- **Formato del tema** en el menú contextual y en el menú del Mac o **Panel de formato** en la pestaña **Formato** abren a la derecha el panel de formato, organizado como en Word y Excel. **Opciones de forma** reúne relleno y línea, efectos, y tamaño y propiedades, además de las correcciones de imagen si el tema tiene una; **Opciones de texto**, fuente, relleno de texto y cuadro de texto; **Contenido**, texto, nota, enlace y tarea. Cada cambio se aplica al instante a todos los temas seleccionados.
 - **Vista › Mapa general** muestra abajo a la derecha una pequeña vista de conjunto; un clic allí salta a ese lugar.
 
 # Crear y editar temas {#bearbeiten}
@@ -301,9 +302,10 @@ Seleccione un tema o una relación. En la línea aparecen tiradores redondos; ar
 ## Aspecto del tema (pestaña Formato)
 
 - **Forma:** una forma propia para este tema, como rectángulo, redondeado, elipse, rombo, hexágono, nube, nota o solo subrayado.
-- **Borde:** color, grosor y tipo de trazo.
-- **Relleno:** color, degradado y trama.
-- **Sombra** bajo el tema.
+- **Contorno de forma:** color, grosor y tipo de trazo de la línea alrededor del tema, también **Sin línea**.
+- **Relleno de forma:** color, degradado y trama.
+- **Efectos de forma:** sombra e iluminado.
+- **Panel de formato:** todos los ajustes en detalle, además de la transparencia y el color, el ángulo, la distancia y el desenfoque de la sombra.
 - **Tamaño:** ancho de texto fijo, alto mínimo y margen interior.
 - **Línea de rama:** grosor, tipo de trazo y flecha de la línea que lleva a este tema.
 - **Color de la rama:** color de toda la rama; **Automático** lo toma del diseño.

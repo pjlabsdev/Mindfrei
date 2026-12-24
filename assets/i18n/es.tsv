@@ -1733,8 +1733,6 @@ Eine andere Mindmap als Hauptast oder als weitere Seiten übernehmen	Incorporar 
 Ellipse	Elipse
 Exportiert:	Exportado:
 Farbe	Color
-Farbe, Stärke und Strichart des Rahmens	Color, grosor y trazo del borde
-Farbverlauf und Muster	Degradado y patrón
 Feste Textbreite, Mindesthöhe und Innenrand	Ancho de texto fijo, altura mínima y margen interior
 Form des Themas	Forma del tema
 Form wie das Design	Forma del diseño
@@ -1789,7 +1787,6 @@ Rahmen	Borde
 Blatt|Rahmen	Marco
 Raute	Rombo
 Schatten	Sombra
-Schatten unter dem Thema	Sombra bajo el tema
 Sechseck	Hexágono
 Senkrecht	Vertical
 Senkrecht verteilen	Distribuir verticalmente
@@ -3393,10 +3390,8 @@ Befehlsbezeichnungen immer anzeigen	Mostrar siempre las etiquetas
 Beispieltext	Texto de ejemplo
 Das ist keine Anpassungsdatei von Mindfrei.	No es un archivo de personalización de Mindfrei.
 Farbe:	Color:
-Form und Füllung	Forma y relleno
 Form und Linie der Map	Forma y líneas del mapa
 Form:	Forma:
-Füllung:	Relleno:
 Ganze Map	Mapa completo
 Hinzufügen »	Agregar »
 Häufig verwendete Befehle	Comandos más utilizados
@@ -3405,7 +3400,6 @@ Importiert: Symbolleiste und eigene Tastenkürzel	Importado: barra y atajos prop
 Linienführung:	Trazado de líneas:
 Menüband reduzieren	Contraer la cinta
 Mindfrei-Anpassung	Personalización de Mindfrei
-Muster:	Trama:
 Nur Symbolleiste für den Schnellzugriff zurücksetzen	Restablecer solo la barra de acceso rápido
 Prozent:	Porcentaje:
 Registerkarte „{}“	Pestaña «{}»
@@ -3413,7 +3407,6 @@ Schriftart:	Fuente:
 Schriftfarbe:	Color de fuente:
 Schriftgrad:	Tamaño:
 Schriftschnitt:	Estilo de fuente:
-Strichart:	Tipo de guion:
 Symbolleiste für den Schnellzugriff	Barra de acceso rápido
 Symbolleiste für den Schnellzugriff:	Barra de acceso rápido:
 Symbolleiste für den Schnellzugriff anpassen …	Personalizar barra de acceso rápido …
@@ -3426,13 +3419,11 @@ Unter dem Menüband anzeigen	Mostrar debajo de la cinta
 Unter dem Menüband	Debajo de la cinta
 Über dem Menüband anzeigen	Mostrar encima de la cinta
 Über dem Menüband	Encima de la cinta
-Verlauf:	Degradado:
 Weitere Befehle …	Más comandos …
 Weitere Steuerelemente	Más controles
 Zeilenabstand:	Interlineado:
 Zoommodus	Escala
 Zu Symbolleiste für den Schnellzugriff hinzufügen	Agregar a la barra de acceso rápido
-Zweite Farbe:	Segundo color:
 « Entfernen	« Quitar
 Absatz-Dialog	Cuadro Párrafo
 Absatz: Ausrichtung, Zeilenabstand, Textbreite und Innenrand	Párrafo: alineación, interlineado, ancho del texto y margen interior
@@ -3444,7 +3435,6 @@ Schnellzugriff über oder unter dem Menüband	Acceso rápido encima o debajo de 
 Schriftart-Dialog	Cuadro Fuente
 Schriftart: Schrift, Schnitt, Größe, Farbe und Effekte mit Vorschau	Fuente: tipo, estilo, tamaño, color y efectos con vista previa
 Seitenansicht und Drucken	Vista previa e imprimir
-Thema formatieren: Form, Füllung, Rahmen, Schatten, Größe und Astlinie	Dar formato al tema: forma, relleno, borde, sombra, tamaño y línea de rama
 Zoom-Dialog	Cuadro Zoom
 Zoom: feste Stufen, ganze Map, Auswahl oder eigener Wert	Zoom: niveles fijos, mapa completo, selección o valor propio
 Felder des Schriftkopfs bearbeiten	Editar los campos del cajetín
@@ -4518,3 +4508,45 @@ Die Spalte steht schon ganz links	La columna ya está a la izquierda del todo
 Die Spalte steht schon ganz rechts	La columna ya está a la derecha del todo
 Klick zeigt das Thema, Doppelklick benennt um, Ziehen ordnet die Folien	Clic muestra el tema, doble clic cambia el nombre, arrastrar ordena las diapositivas
 Ende der Präsentation. Zum Beenden klicken.	Fin de la presentación. Haga clic para salir.
+Beziehung formatieren	Dar formato a la relación
+Eigene	Personalizado
+Einfarbige Füllung	Relleno sólido
+Einfarbige Linie	Línea sólida
+Farbe, Farbverlauf und Muster des Themas	Color, degradado y trama del tema
+Farbe, Stärke und Strichart der Linie um das Thema	Color, grosor y tipo de trazo de la línea alrededor del tema
+Farbverlauf	Relleno con degradado
+Format-\nbereich	Panel de\nformato
+Formatbereich rechts öffnen: Füllung, Linie, Effekte, Größe und Text im Einzelnen einstellen	Abrir a la derecha el panel de formato: ajustar en detalle relleno, línea, efectos, tamaño y texto
+Formeffekte	Efectos de forma
+Formkontur	Contorno de forma
+Formoptionen	Opciones de forma
+Fülleffekt	Relleno de forma
+Füllung und Linie	Relleno y línea
+Gesperrt	Bloqueado
+Größe und Eigenschaften	Tamaño y propiedades
+Kein Leuchten	Sin iluminado
+Kein Schatten	Sin sombra
+Keine Füllung	Sin relleno
+Keine Linie	Sin línea
+Leicht	Suave
+Leuchten	Iluminado
+Musterfüllung	Relleno de trama
+Richtung	Dirección
+Rundum	Alrededor
+Schatten und Leuchten des Themas	Sombra e iluminado del tema
+Schrift und Textfüllung	Fuente y relleno de texto
+Sehr stark	Muy intenso
+Stark	Intenso
+Text und Notiz	Texto y nota
+Textfeld	Cuadro de texto
+Textfüllung	Relleno de texto
+Textoptionen	Opciones de texto
+Thema formatieren: Form, Füllung, Linie, Effekte, Größe und Text	Dar formato al tema: forma, relleno, línea, efectos, tamaño y texto
+Voreinstellung	Preestablecido
+Zweite Farbe	Segundo color
+Formatbereich|Winkel	Ángulo
+Formatbereich|Abstand	Distancia
+Formatbereich|Mittel	Medio
+Formatbereich|Oben	Arriba
+Formatbereich|Unten	Abajo
+Formatbereich|Punkte	Puntos

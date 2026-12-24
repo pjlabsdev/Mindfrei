@@ -23,6 +23,8 @@ mod scene_grips;
 mod motif;
 mod watermark;
 mod node_inner;
+mod node_shape;
+mod node_effects;
 mod sketch;
 mod table;
 mod pages;

@@ -2,27 +2,72 @@
 
 use crate::app::syslook::SysUi as _;
 use super::*;
+use crate::app::inspector::{shadow_preset, Page, GLOWS, SHADOWS};
 
-/// Gruppe „Themenform“ im Kontext-Register Format: Form, Rahmen, Füllung, Schatten, Größe, Astlinie.
+/// Gruppe „Themenform“ im Kontext-Register Format: Formatbereich, Fülleffekt, Formkontur, Formeffekte, Form, Größe, Astlinie.
 pub(super) fn topic_group(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     // Sperren steht unter Überprüfen › Schützen, Hochgestellt unter Start › Schriftart
-    let open = group_launch(ui, k, "Themenform", "Thema formatieren: Form, Füllung, Rahmen, Schatten, Größe und Astlinie", |ui| {
+    let mut toggle = false;
+    let open = group_launch(ui, k, "Themenform", "Thema formatieren: Form, Füllung, Linie, Effekte, Größe und Text", |ui| {
+        if big(ui, k, Icon::FormatPane, "Format-\nbereich", "Formatbereich rechts öffnen: Füllung, Linie, Effekte, Größe und Text im Einzelnen einstellen", app.format_pane_open(), app.gate("dialog.topic")).clicked() {
+            toggle = true;
+        }
         column(ui, |ui| {
-            shape_button(app, ui, k);
-            border_button(app, ui, k);
             fill_button(app, ui, k);
+            border_button(app, ui, k);
+            topic_effects_button(app, ui, k);
         });
         column(ui, |ui| {
-            if small(ui, k, Icon::Shadow, "Schatten", "Schatten unter dem Thema", app.is_on("node.shadow"), app.gate("node.shadow")).clicked() {
-                app.run("node.shadow");
-            }
+            shape_button(app, ui, k);
             topic_size_button(app, ui, k);
             branch_line_button(app, ui, k);
         });
     });
-    if open {
+    // ein zweiter Klick schließt den Bereich wieder
+    if (open || toggle) && app.format_pane_open() {
+        app.show_panel = false;
+    } else if open || toggle {
         app.run("dialog.topic");
     }
+}
+
+/// Eintrag am Ende eines Menüs, der den Formatbereich auf der passenden Seite öffnet.
+fn more_options(app: &mut Mindfrei, ui: &mut Ui, page: Page) {
+    ui.separator();
+    if syslook::icon_item(ui, Icon::FormatPane, "Weitere Optionen …", true).clicked() {
+        app.open_format_pane(page);
+        ui.close();
+    }
+}
+
+/// Formeffekte: Schatten und Leuchten als Voreinstellungen.
+pub(super) fn effects_menu(app: &mut Mindfrei, ui: &mut Ui) {
+    let n = &app.s.map.nodes[app.s.sel];
+    let (shadow, glow) = (mindfrei_core::effects::Shadow::of(n), mindfrei_core::effects::Glow::of(n));
+    syslook::menu_head(ui, crate::i18n::tr("Schatten"));
+    if ui.selectable_label(shadow.is_none(), crate::i18n::tr("Kein Schatten")).clicked() {
+        app.exec_sel("node.shadow", serde_json::json!({"shadow": false}));
+        ui.close();
+    }
+    for (i, (label, angle, distance)) in SHADOWS.into_iter().enumerate() {
+        let on = shadow.as_ref().is_some_and(|s| s.angle == angle && s.distance == distance);
+        if ui.selectable_label(on, crate::i18n::trc("Formatbereich", label)).clicked() {
+            app.exec_sel("node.shadow", shadow_preset(i));
+            ui.close();
+        }
+    }
+    syslook::menu_head(ui, crate::i18n::tr("Leuchten"));
+    if ui.selectable_label(glow.is_none(), crate::i18n::tr("Kein Leuchten")).clicked() {
+        app.exec_sel("node.glow", serde_json::json!({"size": null}));
+        ui.close();
+    }
+    for (label, size) in GLOWS {
+        if ui.selectable_label(glow.as_ref().is_some_and(|g| g.size == size), crate::i18n::trc("Formatbereich", label)).clicked() {
+            app.exec_sel("node.glow", serde_json::json!({"size": size}));
+            ui.close();
+        }
+    }
+    more_options(app, ui, Page::Effects);
 }
 
 /// Rahmen bzw. Astlinie: Stärke, Strichart (und Farbe bzw. Pfeil).
@@ -50,7 +95,12 @@ pub(super) fn stroke_menu(app: &mut Mindfrei, ui: &mut Ui, cmd: &str, cur: &[(St
             }
         }
     });
-    if !color {
+    if color {
+        let none = get("none").as_deref() == Some("true");
+        if ui.selectable_label(none, crate::i18n::tr("Keine Linie")).clicked() {
+            app.exec_sel(cmd, serde_json::json!({"none": if none { None } else { Some(true) }}));
+        }
+    } else {
         let arrow = get("arrow").as_deref() == Some("true");
         if ui.selectable_label(arrow, crate::i18n::tr("Pfeil am Ende")).clicked() {
             app.exec_sel(cmd, serde_json::json!({"arrow": !arrow}));
@@ -58,9 +108,10 @@ pub(super) fn stroke_menu(app: &mut Mindfrei, ui: &mut Ui, cmd: &str, cur: &[(St
     }
     ui.separator();
     if ui.button(crate::i18n::tr("Zurücksetzen")).clicked() {
-        app.exec_sel(cmd, serde_json::json!({"width": null, "dash": null, "color": null, "arrow": null}));
+        app.exec_sel(cmd, if color { serde_json::json!({"width": null, "dash": null, "color": null, "transparency": null, "none": null}) } else { serde_json::json!({"width": null, "dash": null, "arrow": null}) });
         ui.close();
     }
+    more_options(app, ui, Page::Fill);
 }
 
 /// Vorschläge für die zweite Farbe des Verlaufs
@@ -70,7 +121,7 @@ const FILL_TO: [&str; 6] = ["#ffffff", "#000000", "#fff2a8", "#cfe8ff", "#d9f2e3
 pub(super) fn fill_menu(app: &mut Mindfrei, ui: &mut Ui, cur: &[(String, String)]) {
     let get = |k: &str| crate::more::kv_get(cur, k).map(String::from);
     let fill = app.s.map.nodes[app.s.sel].background.clone();
-    app.color_menu(ui, ColorTarget::Sel("format.marker", "color"), fill.as_deref(), MenuOpts { auto: Some("Wie das Design"), none: true, ..Default::default() });
+    app.color_menu(ui, ColorTarget::Sel("node.fill", "color"), fill.as_deref(), MenuOpts { auto: Some("Wie das Design"), none: true, ..Default::default() });
     ui.separator();
     crate::app::syslook::menu_head(ui, crate::i18n::trc("Füllung", "Verlauf"));
     ui.horizontal(|ui| {
@@ -100,9 +151,10 @@ pub(super) fn fill_menu(app: &mut Mindfrei, ui: &mut Ui, cur: &[(String, String)
     });
     ui.separator();
     if ui.button(crate::i18n::tr("Zurücksetzen")).clicked() {
-        app.exec_sel("node.fill", serde_json::json!({"gradient": null, "to": null, "pattern": null}));
+        app.exec_sel("node.fill", serde_json::json!({"color": null, "gradient": null, "to": null, "pattern": null, "transparency": null}));
         ui.close();
     }
+    more_options(app, ui, Page::Fill);
 }
 
 /// Größe: Textbreite, Mindesthöhe, Innenrand.

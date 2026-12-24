@@ -74,6 +74,8 @@ impl Scene<'_> {
             let col = self.line_color(p.id);
             let lp = crate::more::kv(self.map.nodes[p.id].prop(crate::model::P_LINE));
             let dashed = dashed_prop(&lp);
+            let mut dash_pen = super::node_effects::dash_pen(&mut *pen, &lp);
+            let pen: &mut dyn Pen = &mut dash_pen;
             let des = design_of(self.map).map(|(d, _)| d.edge(p.depth));
             let w = crate::more::kv_get(&lp, "width").and_then(|v| v.parse::<f32>().ok()).or(des.map(|e| e.w.max(0.5))).unwrap_or(match p.depth {
                 1 => 4.0,

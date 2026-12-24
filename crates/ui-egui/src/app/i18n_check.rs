@@ -197,7 +197,20 @@ impl Check {
             c.app.view = v;
             c.frames("Ansicht");
         }
-        for id in ["dialog.font", "dialog.paragraph", "dialog.topic", "dialog.mapLook", "dialog.zoom", "dialog.gantt", "dialog.fillEffects", "dialog.watermark"] {
+        let id = c.app.s.sel;
+        c.app.exec("node.fill", json!({"id": id, "gradient": "vertical"}));
+        c.app.exec("node.border", json!({"id": id, "color": "#1e6fd9"}));
+        c.app.exec("node.shadow", json!({"id": id, "distance": 17}));
+        c.app.exec("node.glow", json!({"id": id, "size": 7}));
+        c.app.exec("node.clipart", json!({"id": id, "name": "star"}));
+        for page in super::inspector::Page::ALL {
+            c.app.open_format_pane(page);
+            c.frames("Formatbereich");
+        }
+        c.app.exec("node.fill", json!({"id": id, "gradient": null, "pattern": "dots"}));
+        c.app.open_format_pane(super::inspector::Page::Fill);
+        c.frames("Formatbereich");
+        for id in ["dialog.font", "dialog.paragraph", "dialog.mapLook", "dialog.zoom", "dialog.gantt", "dialog.fillEffects", "dialog.watermark"] {
             c.app.run(id);
             c.frames(id);
         }

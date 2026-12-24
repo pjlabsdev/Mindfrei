@@ -53,7 +53,11 @@ impl Mindfrei {
             }
             "view.collapseAll" => self.set_fold_all(true),
             "view.expandAll" => self.set_fold_all(false),
-            "view.panel" => self.show_panel = !self.show_panel,
+            "view.panel" => {
+                self.show_panel = !self.show_panel;
+                // „Eigenschaften“ meint den Inhalt; den Formatbereich öffnet „Thema formatieren“
+                self.pane_page = if self.show_panel { inspector::Page::Content } else { self.pane_page };
+            }
             "view.ribbon" => self.ribbon_collapsed = !self.ribbon_collapsed,
             "find" => self.open_search(),
             "find.next" => self.next_hit(),

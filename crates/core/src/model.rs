@@ -190,6 +190,9 @@ pub const P_WIDTH: &str = "MINDFREI_WIDTH";
 pub const P_HEIGHT: &str = "MINDFREI_HEIGHT";
 pub const P_PADDING: &str = "MINDFREI_PADDING";
 pub const P_SHADOW: &str = "MINDFREI_SHADOW";
+/// Aussehen des Schattens und Leuchten (siehe [`crate::effects`])
+pub const P_SHADOW_LOOK: &str = "MINDFREI_SHADOW_LOOK";
+pub const P_GLOW: &str = "MINDFREI_GLOW";
 pub const P_BORDER: &str = "MINDFREI_BORDER";
 pub const P_LINE: &str = "MINDFREI_LINE";
 pub const P_FILL: &str = "MINDFREI_FILL";

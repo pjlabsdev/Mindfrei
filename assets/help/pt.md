@@ -59,7 +59,7 @@ A faixa de opções reúne todos os comandos em guias. Cada guia tem grupos, por
 - **Exibir:** mapa mental, esquema, Gantt, brainstorming, Kanban, foco, claro e escuro, opções de exibição, zoom, recolher e expandir e macros.
 - **Slides:** criar, ordenar e apresentar slides.
 - **Ajuda:** este guia de uso, atalhos de teclado, atualizações e informações sobre o programa.
-- **Formatar:** forma, borda, preenchimento, sombra, tamanho e linha dos tópicos selecionados, cor do ramo, marcador e ícones. A guia aparece na cor de destaque depois das outras enquanto houver tópicos selecionados; ela some após um clique em área vazia ou quando uma relação está selecionada.
+- **Formatar:** preenchimento, contorno e efeitos da forma, forma, tamanho e linha dos tópicos selecionados, cor do ramo, marcador e ícones. A guia aparece na cor de destaque depois das outras enquanto houver tópicos selecionados; ela some após um clique em área vazia ou quando uma relação está selecionada.
 - **Formato da linha:** forma, cor, espessura e setas da relação selecionada, além de frente e fundo. A guia aparece depois das outras enquanto houver uma relação selecionada.
 - **Formato de Imagem:** edição da imagem do tópico selecionado: correções, cor, efeitos, estilos, borda, posição, rotação, recorte e tamanho. A guia aparece no final enquanto houver um tópico com imagem selecionado.
 - **Carimbo:** só aparece enquanto você edita um carimbo.
@@ -93,6 +93,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 - No canto inferior esquerdo aparecem mensagens, por exemplo quantos tópicos estão selecionados. Ao lado ficam as guias das páginas.
 - No canto inferior direito ficam **Foco**, as cinco exibições (mapa mental, esquema, Gantt, brainstorming, Kanban) e o controle de zoom com a porcentagem. Na exibição Gantt, o controle muda a escala de tempo; exibições sem zoom mostram o controle em cinza.
 - **Exibir › Propriedades** abre à direita um painel lateral onde você edita o texto, a nota, o link, a tarefa e outros dados do tópico selecionado. Um clique em um título recolhe ou expande a seção; isso fica salvo para todos os tópicos.
+- **Formatar tópico** no menu de contexto e no menu do Mac ou **Painel Formatar** na guia **Formatar** abrem à direita o painel de formatação, organizado como no Word e no Excel. **Opções de Forma** reúne preenchimento e linha, efeitos, e tamanho e propriedades, além das correções de imagem quando o tópico tem uma; **Opções de Texto**, fonte, preenchimento de texto e caixa de texto; **Conteúdo**, texto, nota, link e tarefa. Cada alteração vale na hora para todos os tópicos selecionados.
 - **Exibir › Mapa geral** mostra no canto inferior direito uma pequena visão geral; um clique nela leva até aquele ponto.
 
 # Criar e editar tópicos {#bearbeiten}
@@ -301,9 +302,10 @@ Selecione um tópico ou uma relação. Aparecem alças redondas na linha; arrast
 ## Aparência do tópico (guia Formatar)
 
 - **Forma:** uma forma própria para este tópico, como retângulo, arredondado, elipse, losango, hexágono, nuvem, nota ou só sublinhado.
-- **Borda:** cor, espessura e tipo de traço.
-- **Preenchimento:** cor, gradiente e padrão.
-- **Sombra** sob o tópico.
+- **Contorno da Forma:** cor, espessura e tipo de traço da linha em volta do tópico, também **Sem linha**.
+- **Preenchimento da Forma:** cor, gradiente e padrão.
+- **Efeitos de Forma:** sombra e brilho.
+- **Painel Formatar:** todas as configurações em detalhe, além da transparência e da cor, do ângulo, da distância e do desfoque da sombra.
 - **Tamanho:** largura fixa do texto, altura mínima e margem interna.
 - **Linha do ramo:** espessura, tipo de traço e seta da linha que leva a este tópico.
 - **Cor do ramo:** cor do ramo inteiro; **Automático** a obtém do design.

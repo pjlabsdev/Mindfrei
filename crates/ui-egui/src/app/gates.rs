@@ -62,9 +62,9 @@ fn needs_topic(id: &str) -> bool {
         "comment.delete", "comment.deleteTopic", "select.sameLevel", "select.nextLevel", "select.sameType", "select.branch", "select.invert",
         "menu.copy", "menu.lineSpacing", "menu.arrange", "line.reset",
     ];
-    const MENUS: [&str; 14] = [
+    const MENUS: [&str; 15] = [
         "menu.font", "menu.fontSize", "menu.case", "menu.highlight", "menu.fontColor", "menu.topicStyles", "menu.contents", "menu.icons", "menu.shape",
-        "menu.border", "menu.fill", "menu.topicSize", "menu.branchLine", "menu.branchColor",
+        "menu.border", "menu.fill", "menu.topicEffects", "menu.topicSize", "menu.branchLine", "menu.branchColor",
     ];
     !FREE.contains(&id)
         && (ALSO.contains(&id) || MENUS.contains(&id) || ["node.", "format.", "align.", "font.", "image.", "edit.copy.", "dialog.", "task.progress."].iter().any(|p| id.starts_with(p)))

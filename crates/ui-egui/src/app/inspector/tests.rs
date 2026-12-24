@@ -39,6 +39,7 @@ pub(super) fn start() -> Mindfrei {
     m.add_child(m.root, "B");
     let mut app = app(m);
     app.show_panel = true;
+    app.pane_page = Page::Content;
     app.s.sel = a;
     frame(&mut app, vec![]);
     app
@@ -91,16 +92,15 @@ fn empty_comments_stay_folded_until_there_is_one() {
     assert!(at(&mut app, "Kommentare").is_some() && at(&mut app, "Neuer Kommentar").is_none());
     app.exec("node.comment", json!({"id": id, "text": "Hallo", "author": "Ben"}));
     // Platz schaffen: der Bereich rollt sonst
-    for t in ["Inhalt", "Format"] {
-        let p = at(&mut app, t).unwrap();
-        click(&mut app, p);
-    }
+    let p = at(&mut app, "Text und Notiz").unwrap();
+    click(&mut app, p);
     assert!(at(&mut app, "Ben: Hallo").is_some() && at(&mut app, "Neuer Kommentar").is_some());
 }
 
 #[test]
 fn font_size_is_picked_from_the_list() {
     let mut app = start();
+    app.pane_page = Page::Font;
     let id = app.s.sel;
     let p = at(&mut app, "16").expect("Schriftgröße");
     let steps = app.s.undo.len();

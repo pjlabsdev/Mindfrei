@@ -1,6 +1,7 @@
 //! Inhalt eines Punkts: Text, Symbole, Bilder, Tabellen.
 
 use super::*;
+use super::node_effects::{Body, Veil};
 
 /// Auswahlrahmen um einen Punkt: Rechteck und Rundung.
 pub fn ring(p: &Placed, r: Rect) -> (Rect, f32) {
@@ -27,190 +28,23 @@ impl Scene<'_> {
         // „Keine Farbe“: keine Füllung, nur der Umriss bleibt sichtbar
         let no_fill = crate::theme::is_no_color(n.background.as_deref());
         let bg = if no_fill { None } else { n.background.as_deref().and_then(parse_hex) };
-        let plain_text = if n.link.is_some() { t.link } else { t.text };
-        let own_shape = node_shape(self.map, n);
-        let outline = own_shape.and_then(|k| shape_outline(k, r));
-        let corner = if d == 0 { (r.height() / 2.0).min(120.0) } else if own_shape == Some("sticky") { 2.0 * z } else { 8.0 * z };
-        if n.prop(crate::model::P_SHADOW) == Some("true") {
-            let sh = Color32::from_black_alpha(if t.dark { 90 } else { 45 });
-            let off = vec2(3.0, 4.0) * z;
-            match (&outline, own_shape) {
-                (Some(pts), Some(k)) if convex(k) => pen.polygon(&pts.iter().map(|q| *q + off).collect::<Vec<_>>(), sh),
-                (Some(_), _) => pen.rect(r.translate(off).shrink(4.0 * z), r.height() / 2.0, sh, None),
-                _ => pen.rect(r.translate(off), corner, sh, None),
-            }
+        let own_shape = node_shape(map, n);
+        let (corner, outline) = self.node_outline(p, r);
+        let body = Body { rect: r, corner, outline };
+        let unfilled = bg.is_none() && own_shape.is_none() && design_of(map).map_or(d >= 2, |(x, _)| x.level(d, free).fill.is_none());
+        body.effects(pen, n, z, t, col, map.style.hand_drawn);
+        if (no_fill || unfilled) && !map.style.hand_drawn {
+            body.clear(pen, n, t.background);
         }
-        let own = own_shape.filter(|_| d > 0 || outline.is_some()).map(|k| {
-            // eigene Form: Füllung wie Hauptthemen (bzw. Hintergrundfarbe), Rand in Astfarbe
-            let fill = if no_fill { Color32::TRANSPARENT } else { bg.unwrap_or(if d <= 1 || free { col } else { mix(t.background, col, if t.dark { 0.22 } else { 0.12 }) }) };
-            let lw = 1.6 * z.sqrt();
-            match (&outline, k) {
-                (Some(pts), k) => {
-                    if convex(k) {
-                        pen.polygon(pts, fill);
-                    } else if fill.a() > 0 {
-                        pen.fill_shape(pts, fill);
-                    }
-                    let mut ring = pts.clone();
-                    ring.push(pts[0]);
-                    pen.polyline(&ring, lw, col, false);
-                    if k == "cylinder" {
-                        pen.polyline(&cylinder_rim(r), lw, col, false);
-                    }
-                }
-                (None, "underline") => pen.polyline(&[r.left_bottom(), r.right_bottom()], 2.0 * z.sqrt(), col, false),
-                (None, "plain") => {}
-                (None, "capsule") => pen.rect(r, r.height() / 2.0, fill, Some((lw, col))),
-                (None, "rect") => pen.rect(r, 1.5 * z, fill, Some((lw, col))),
-                (None, "sticky") => {
-                    pen.rect(r, 2.0 * z, fill, None);
-                    let f = 14.0 * z;
-                    pen.polygon(&[r.right_bottom() - vec2(f, 0.0), r.right_bottom() - vec2(0.0, f), r.right_bottom() - vec2(f, f)], mix(fill, Color32::BLACK, 0.18));
-                }
-                _ => pen.rect(r, 7.0 * z, fill, Some((lw, col))),
-            }
-            if fill.a() == 0 { plain_text } else { on(fill) }
-        });
-        let text_col = if let Some(c) = own {
-            c
-        } else if let Some(c) = self.design_node(pen, p, r, bg, no_fill) {
-            c
-        } else if d == 0 {
-            let radius = (r.height() / 2.0).min(120.0);
-            if no_fill {
-                pen.rect(r, radius, Color32::TRANSPARENT, Some((2.0 * z.sqrt(), t.root_fill)));
-                plain_text
-            } else {
-                let fill = bg.unwrap_or(t.root_fill);
-                pen.rect(r, radius, fill, None);
-                if bg.is_some() { on(fill) } else { t.root_text }
-            }
-        } else if d == 1 || free {
-            if no_fill || (bg.is_none() && branch_uncolored(map, p.id)) {
-                pen.rect(r, 9.0 * z, Color32::TRANSPARENT, Some((1.6 * z.sqrt(), col)));
-                plain_text
-            } else {
-                let fill = bg.unwrap_or(col);
-                pen.rect(r, 9.0 * z, fill, None);
-                if bg.is_none() {
-                    pen.polyline(&[r.left_bottom() + vec2(6.0 * z, 1.5 * z), r.right_bottom() + vec2(-6.0 * z, 1.5 * z)], 2.0 * z, col.gamma_multiply(0.45), false);
-                }
-                on(fill)
-            }
-        } else {
-            let tint = mix(t.background, col, if t.dark { 0.22 } else { 0.12 });
-            let fill = if no_fill { Color32::TRANSPARENT } else { bg.unwrap_or(tint) };
-            let lw = (if d == 2 { 2.0 } else { 1.4 }) * z.sqrt();
-            match shape {
-                Shape::Underline => {
-                    if let Some(b) = bg {
-                        pen.rect(r, 4.0 * z, b, None);
-                    }
-                    pen.polyline(&[r.left_bottom(), r.right_bottom()], (if d == 2 { 2.2 } else { 1.4 }) * z.sqrt(), col, false);
-                }
-                Shape::Rounded => pen.rect(r, 7.0 * z, fill, Some((lw, col))),
-                Shape::Rect => pen.rect(r, 1.5 * z, fill, Some((lw, col))),
-                Shape::Capsule => pen.rect(r, r.height() / 2.0, fill, Some((lw, col))),
-                Shape::Plain => {
-                    if let Some(b) = bg {
-                        pen.rect(r, 4.0 * z, b, None);
-                    }
-                }
-            }
-            if let Some(b) = bg {
-                on(b)
-            } else {
-                plain_text
-            }
+        let text_col = match Veil::of(n) {
+            Some(v) => v.paint(pen, t.background, |pen| self.node_shape(pen, p, r)),
+            None => self.node_shape(pen, p, r),
         };
-
-        // Verlauf und Muster über der Füllung
-        let fillp = crate::more::kv(n.prop(crate::model::P_FILL));
-        if !fillp.is_empty() {
-            let inner = r.shrink(corner.min(r.height() / 2.0) * 0.35);
-            let to = crate::more::kv_get(&fillp, "to").and_then(parse_hex).unwrap_or(Color32::WHITE);
-            match crate::more::kv_get(&fillp, "gradient") {
-                Some("vertical") | Some("horizontal") => {
-                    let vert = crate::more::kv_get(&fillp, "gradient") == Some("vertical");
-                    let steps = 16;
-                    for k in 0..steps {
-                        let f0 = k as f32 / steps as f32;
-                        let f1 = (k + 1) as f32 / steps as f32;
-                        let band = if vert {
-                            Rect::from_min_max(pos2(inner.left(), inner.top() + inner.height() * f0), pos2(inner.right(), inner.top() + inner.height() * f1 + 0.5))
-                        } else {
-                            Rect::from_min_max(pos2(inner.left() + inner.width() * f0, inner.top()), pos2(inner.left() + inner.width() * f1 + 0.5, inner.bottom()))
-                        };
-                        pen.rect(band, 0.0, to.gamma_multiply(f0 * 0.9), None);
-                    }
-                }
-                Some("radial") => {
-                    for k in 0..10 {
-                        let f = 1.0 - k as f32 / 10.0;
-                        let rr = Rect::from_center_size(inner.center(), inner.size() * f);
-                        pen.rect(rr, rr.height() / 2.0, to.gamma_multiply(0.09), None);
-                    }
-                }
-                _ => {}
-            }
-            let pc = text_col.gamma_multiply(0.22);
-            let lw = 0.8 * z.sqrt();
-            let step = 7.0 * z;
-            match crate::more::kv_get(&fillp, "pattern") {
-                Some("stripes") => {
-                    let mut x = inner.left() - inner.height();
-                    while x < inner.right() {
-                        let (x0, x1) = (x.max(inner.left()), (x + inner.height()).min(inner.right()));
-                        pen.polyline(&[pos2(x0, inner.bottom() - (x0 - x)), pos2(x1, inner.bottom() - (x1 - x))], lw, pc, false);
-                        x += step;
-                    }
-                }
-                Some("grid") | Some("cross") => {
-                    let mut x = inner.left() + step;
-                    while x < inner.right() {
-                        pen.polyline(&[pos2(x, inner.top()), pos2(x, inner.bottom())], lw, pc, false);
-                        x += step;
-                    }
-                    let mut y = inner.top() + step;
-                    while y < inner.bottom() {
-                        pen.polyline(&[pos2(inner.left(), y), pos2(inner.right(), y)], lw, pc, false);
-                        y += step;
-                    }
-                }
-                Some("dots") => {
-                    let mut y = inner.top() + step / 2.0;
-                    while y < inner.bottom() {
-                        let mut x = inner.left() + step / 2.0;
-                        while x < inner.right() {
-                            pen.circle(pos2(x, y), 0.9 * z.sqrt(), pc, None);
-                            x += step;
-                        }
-                        y += step;
-                    }
-                }
-                _ => {}
-            }
-        }
-        // eigener Rahmen
-        let border = crate::more::kv(n.prop(crate::model::P_BORDER));
-        if !border.is_empty() {
-            let bc = crate::more::kv_get(&border, "color").and_then(parse_hex).unwrap_or(col);
-            let bw = crate::more::kv_get(&border, "width").and_then(|w| w.parse::<f32>().ok()).unwrap_or(1.6) * z.sqrt();
-            if bw > 0.0 {
-                let ring: Vec<Pos2> = match &outline {
-                    Some(pts) => pts.iter().copied().chain(pts.first().copied()).collect(),
-                    None => vec![r.left_top(), r.right_top(), r.right_bottom(), r.left_bottom(), r.left_top()],
-                };
-                if dashed_prop(&border) || outline.is_some() {
-                    pen.polyline(&ring, bw, bc, dashed_prop(&border));
-                } else {
-                    pen.rect(r, corner, Color32::TRANSPARENT, Some((bw, bc)));
-                }
-            }
-        }
+        body.pattern(pen, n, z, text_col);
+        body.border(pen, n, z, col);
         // Mindmap ohne Vorlage: Auf hellem wie dunklem Papier darf die eigene Schriftfarbe nicht
         // verschwinden. Mit Vorlage ist das Papier immer gleich, da gilt die gewählte Farbe.
-        let on_paper = bg.is_none() && own_shape.is_none() && d >= 2 && map.style.design.is_none() && map.style.theme.is_none();
+        let on_paper = unfilled && map.style.design.is_none() && map.style.theme.is_none();
         let text_col = n.text_color.as_deref().and_then(parse_hex).map_or(text_col, |c| {
             if on_paper && mindfrei_core::edraw::mode::contrast(c, t.background) < 2.0 { text_col } else { c }
         });

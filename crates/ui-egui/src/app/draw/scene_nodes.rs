@@ -4,7 +4,7 @@ use super::*;
 use mindfrei_core::textfmt;
 
 /// Umriss eines runden Rechtecks ohne doppelten Endpunkt.
-fn ring_of(r: Rect, radius: f32) -> Vec<Pos2> {
+pub(super) fn ring_of(r: Rect, radius: f32) -> Vec<Pos2> {
     if radius < 0.5 {
         return vec![r.left_top(), r.right_top(), r.right_bottom(), r.left_bottom()];
     }
@@ -34,13 +34,7 @@ impl Scene<'_> {
         let line = paint(lk.line).filter(|_| lk.lw > 0.0);
         let lw = lk.lw * z.sqrt();
         let stroke = line.map(|c| (lw, c));
-        let radius = match lk.shape {
-            1 => (lk.round * z).min(r.height() / 2.0),
-            2 => 0.0,
-            11 => r.height() / 2.0,
-            24 => r.height() * 0.4,
-            _ => 4.0 * z,
-        };
+        let radius = super::node_shape::level_radius(lk.shape, lk.round, r, z);
         let kind = design_kind(lk.shape);
         let outline: Option<Vec<Pos2>> = kind.and_then(|k| shape_outline(k, r));
         if let Some(m) = self.motif() {

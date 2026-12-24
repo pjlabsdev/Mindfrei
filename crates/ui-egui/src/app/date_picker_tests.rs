@@ -48,6 +48,7 @@ fn pick_task_dates_in_the_calendar() {
     map.nodes[id].set_attr(crate::model::TASK_START, Some("2026-12-30"));
     let mut a = app(map);
     a.s.sel = id;
+    a.pane_page = inspector::Page::Content;
     a.mini_toolbar = false;
     let ctx = a.ctx.clone().unwrap();
     let mut p = Panel { a, ctx, t: 0.0 };

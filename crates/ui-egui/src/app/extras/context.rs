@@ -114,6 +114,7 @@ impl Mindfrei {
         icon_sub(ui, Some(Icon::Smiley), "Symbol", |ui| self.context_symbols(ui));
         icon_sub(ui, Some(Icon::Highlight), "Markierung", |ui| self.context_markers(ui));
         self.context_run(ui, Icon::Brush, "Format übertragen", "format.painter");
+        self.context_run(ui, Icon::FormatPane, "Thema formatieren …", "dialog.topic");
         ui.separator();
         self.context_place(ui);
         ui.separator();
