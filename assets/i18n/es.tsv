@@ -1558,7 +1558,7 @@ der Punkt hat keine Symbole	el tema no tiene iconos
 hier ist nichts verschoben	aquí no hay nada movido
 hier ist keine Linie von Hand gebogen	aquí no hay ninguna línea curvada a mano
 der Punkt hat keine eigene Formatierung	el tema no tiene formato propio
-hier gibt es keine Kommentare, oder die Punkte damit sind gesperrt	aquí no hay comentarios o los temas que los tienen están bloqueados
+hier gibt es keine (aufgelösten) Kommentare, oder die Punkte damit sind gesperrt	aquí no hay comentarios (resueltos) o los temas que los tienen están bloqueados
 die Hauptäste sind schon gleichmäßig verteilt	los temas principales ya están repartidos por igual
 alle Äste sind schon eingeklappt	todas las ramas ya están contraídas
 alle Äste sind schon ausgeklappt	todas las ramas ya están expandidas
@@ -3714,10 +3714,10 @@ Schrift-\nkopf	Cajetín
 Wörterbuch für die Rechtschreibprüfung wählen	Elegir el diccionario para la revisión ortográfica
 Punkte, Wörter und Zeichen der Map oder der Auswahl zählen	Contar temas, palabras y caracteres del mapa o de la selección
 Kommentar mit Name und Datum an den ausgewählten Punkt hängen	Añadir un comentario con nombre y fecha al tema seleccionado
-Kommentar löschen, alle des Punkts oder alle der Map	Eliminar el comentario, todos los del tema o todos los del mapa
+Kommentar löschen, alle des Punkts, alle aufgelösten oder alle der Map	Eliminar el comentario, todos los del tema, todos los resueltos o todos los del mapa
 Zum vorigen Kommentar	Ir al comentario anterior
 Zum nächsten Kommentar	Ir al comentario siguiente
-Alle Kommentare der Map links als Liste zeigen	Mostrar todos los comentarios del mapa en una lista a la izquierda
+Alle Kommentare der Map rechts als Liste zeigen	Mostrar todos los comentarios del mapa en una lista a la derecha
 Frühere Stände der Datei ansehen und wiederherstellen	Ver y restaurar estados anteriores del archivo
 Jetzigen Stand der Datei als Version behalten	Conservar el estado actual del archivo como versión
 Punkte sperren oder die Datei mit einem Kennwort verschlüsseln	Bloquear temas o cifrar el archivo con una contraseña
@@ -4454,6 +4454,29 @@ Papier hell oder dunkel	Papel claro u oscuro
 Die Map ist schon auf diesem Stand	El mapa ya corresponde a esta versión
 Das wären {} Blätter, zu viele auf einmal. Bitte weniger auswählen oder „Auf eine Seite einpassen“ nehmen.	Serían {} hojas, demasiadas a la vez. Elige menos o usa «Ajustar a una página».
 Die Mindmap reicht über {} Blätter. Bitte „Auf eine Seite einpassen“ nehmen, kleiner skalieren oder weit entfernte Themen näher holen.	El mapa mental ocupa {} hojas. Usa «Ajustar a una página», reduce la escala o acerca los temas alejados.
+Auf Kommentar antworten	Responder al comentario
+Kommentar bearbeiten	Editar comentario
+Thread auflösen oder erneut öffnen	Resolver o reabrir el hilo
+Alle aufgelösten Kommentare löschen	Eliminar todos los comentarios resueltos
+Thread auflösen	Resolver hilo
+Thread löschen	Eliminar hilo
+Antwort löschen	Eliminar respuesta
+Erneut öffnen	Reabrir
+Antworten	Responder
+Aufgelöst	Resuelto
+Senden (⌘Enter)	Enviar (⌘Enter)
+Alle Kommentare	Todos los comentarios
+Nur offene	Solo abiertos
+Nur aufgelöste	Solo resueltos
+Kommentare filtern	Filtrar comentarios
+Es gibt keine aufgelösten Kommentare.	No hay comentarios resueltos.
+Es gibt keine offenen Kommentare.	No hay comentarios abiertos.
+Die Map hat keine aufgelösten Kommentare	El mapa no tiene comentarios resueltos
+Der Thread ist aufgelöst. Zuerst erneut öffnen.	El hilo está resuelto. Ábralo de nuevo primero.
+der Thread ist aufgelöst. Zuerst mit node.commentResolve {resolved: false} wieder öffnen	el hilo está resuelto. Ábralo de nuevo primero con node.commentResolve {resolved: false}
+der Punkt hat keinen Kommentar	el tema no tiene comentarios
+der Thread ist schon aufgelöst bzw. schon offen	el hilo ya está resuelto o ya está abierto
+der Kommentar lautet schon so	el comentario ya dice eso
 {} Punkte frei verschoben – „Lage zurücksetzen“ holt sie zurück	{} temas movidos libremente – «Restablecer posición» los devuelve
 {} Punkte umgehängt	{} temas colgados en otro sitio
 Freie Lage ist aus: Umschalt + Ziehen verschiebt die Auswahl	Posición libre desactivada: Mayús + arrastrar mueve la selección

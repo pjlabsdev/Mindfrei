@@ -232,7 +232,14 @@ En **Insertar › Contenido › Más › Recordatorio** fija un momento. Cuando 
 
 ## Comentario
 
-**Comentario** (`⌘⌥M`) añade al tema una observación con su nombre y la fecha. El nombre se define en la configuración. En la pestaña **Revisar**, **Mostrar comentarios** enumera a la izquierda todos los comentarios del mapa; **Anterior** y **Siguiente** pasan de uno a otro y **Eliminar** borra uno, todos los del tema o todos los del mapa.
+**Comentario** (`⌘⌥M`) abre a la derecha el panel de comentarios con un campo para el tema seleccionado. `⌘Enter` o el avión de papel envía el comentario con su nombre, la fecha y la hora. El nombre se define en la configuración.
+
+- **Leer:** Los temas con comentarios llevan un bocadillo. Al hacer clic en él, los comentarios aparecen justo al lado. En la pestaña **Revisar**, **Mostrar comentarios** enumera a la derecha todos los comentarios del mapa; **Anterior** y **Siguiente** pasan de uno a otro.
+- **Responder:** Haga clic en un comentario y escriba en el campo **Responder**.
+- **Editar:** El lápiz de un comentario o una respuesta cambia el texto.
+- **Resolver:** En el menú **…**, **Resolver hilo** cierra una conversación terminada. Se vuelve gris y el bocadillo del tema muestra solo una marca. **Reabrir** lo deshace.
+- **Filtrar:** El filtro de la parte superior del panel muestra todos los comentarios, solo los abiertos o solo los resueltos.
+- **Eliminar:** borra un comentario con sus respuestas, todos los del tema, todos los resueltos o todos los del mapa.
 
 ## Globo
 

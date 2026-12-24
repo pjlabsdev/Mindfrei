@@ -470,7 +470,8 @@ impl Mindfrei {
         // Link-Zeichen unter dem Zeiger, wenn ein einfacher Klick es öffnen soll
         let link_opens = self.beh.link_mark_opens;
         let link_hit = |pos: Pos2| -> Option<NodeId> { draw::icon_hit(pos).filter(|(_, n)| link_opens && n == draw::LINK_MARK).map(|(i, _)| i) };
-        if self.edit.is_none() && resp.hover_pos().and_then(link_hit).is_some() {
+        let comment_hit = |pos: Pos2| -> Option<NodeId> { draw::icon_hit(pos).filter(|(_, n)| n == draw::COMMENT_MARK).map(|(i, _)| i) };
+        if self.edit.is_none() && resp.hover_pos().is_some_and(|p| link_hit(p).or_else(|| comment_hit(p)).is_some()) {
             ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
         }
         // fürs Protokoll: was ein Druck hier träfe
@@ -523,6 +524,10 @@ impl Mindfrei {
                     if self.pick_click(id) {
                     } else if on_handle(pos) == Some(id) {
                         self.select_table(id);
+                    } else if !cmd && !shift && comment_hit(pos) == Some(id) {
+                        self.s.sel = id;
+                        self.multi.clear();
+                        self.comment_mark(id);
                     } else if link_hit(pos) == Some(id) && resp.double_clicked() {
                         // zweiter Klick eines Doppelklicks: der Link ist schon offen
                     } else if alt || link_hit(pos) == Some(id) {
@@ -591,6 +596,8 @@ impl Mindfrei {
         } else if resp.double_clicked() && tb_click.is_none() {
             if pointer.and_then(link_hit).is_some() {
                 // Doppelklick auf das Link-Zeichen öffnet nur den Link
+            } else if pointer.and_then(comment_hit).is_some() {
+                // ebenso die Sprechblase: die Kommentare sind seit dem ersten Klick offen
             } else if let Some(id) = pointer.and_then(hit_node) {
                 if pointer.and_then(draw::icon_hit).is_some_and(|(i, n)| i == id && n == draw::IMAGE_MARK) {
                     // Doppelklick auf das Bild öffnet wie in Office seine Werkzeuge, auf den Text das Bearbeiten
@@ -800,7 +807,11 @@ impl Mindfrei {
         if self.mini_hidden_for.is_some_and(|h| h != self.s.sel) {
             self.mini_hidden_for = None;
         }
-        if self.mini_toolbar && self.mini_hidden_for.is_none() && !dialog_open && self.edit.is_none() && self.label_edit.is_none() && self.tbl.cur.is_none() && self.tbl.preview.is_none() && self.drag_node.is_none() && self.link_from.is_none() && self.multi.is_empty() {
+        self.review.balloon = self.review.balloon.filter(|&b| b == self.s.sel && self.deselected.is_none() && self.multi.is_empty() && self.edit.is_none() && self.drag_node.is_none());
+        if let Some(r) = self.review.balloon.filter(|_| !dialog_open).and_then(|b| layout.get(b)).map(|p| srect(&p.rect)) {
+            self.comment_balloon(ui.ctx(), r, area);
+        }
+        if self.mini_toolbar && self.review.balloon.is_none() && self.mini_hidden_for.is_none() && !dialog_open && self.edit.is_none() && self.label_edit.is_none() && self.tbl.cur.is_none() && self.tbl.preview.is_none() && self.drag_node.is_none() && self.link_from.is_none() && self.multi.is_empty() {
             if let Some(p) = layout.get(self.s.sel) {
                 let r = srect(&p.rect);
                 if area.contains_rect(r.expand(2.0)) {
@@ -816,16 +827,19 @@ impl Mindfrei {
 
         // Hover-Hinweis für Notizen, Links und Aufgaben
         if self.drag_node.is_none() {
-            if let Some(id) = resp.hover_pos().and_then(hit_node) {
+            if let Some(id) = resp.hover_pos().and_then(hit_node).filter(|&id| self.review.balloon != Some(id)) {
                 let n = &self.s.map.nodes[id];
-                let comments = n.comments();
+                // aufgelöste Threads sind erledigt und stehen nur noch im Kommentarbereich
+                let threads: Vec<_> = self.s.map.threads(id).into_iter().filter(|t| !t.resolved()).collect();
+                let comments: Vec<_> = threads.iter().flat_map(|t| &t.entries).collect();
                 if !n.note.is_empty() || n.link.is_some() || !comments.is_empty() {
                     let mut tip = n.note.clone();
-                    for (a, d, t) in &comments {
+                    for c in &comments {
                         if !tip.is_empty() {
-                            tip.push_str("\n\n");
+                            tip.push_str(if c.reply { "\n" } else { "\n\n" });
                         }
-                        tip.push_str(&format!("💬 {a} ({d}): {t}"));
+                        let mark = if c.reply { "    ↳" } else { "💬" };
+                        tip.push_str(&format!("{mark} {} ({}): {}", c.author, crate::i18n::date(&c.date), c.text));
                     }
                     if let Some(l) = &n.link {
                         if !tip.is_empty() {

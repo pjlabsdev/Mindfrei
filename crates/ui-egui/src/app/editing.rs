@@ -169,7 +169,8 @@ impl Mindfrei {
     pub(super) fn leave_zen_for(&mut self, id: &str) -> bool {
         let open = match id {
             "find" | "help.manual" | "comment.next" | "comment.prev" => false,
-            "view.comments" => self.review_pane() == Some(review_ui::Pane::Comments),
+            "node.commentEdit" | "comment.reply" | "comment.edit" => false,
+            "view.comments" => self.review.comments,
             "view.slides" => self.slides.open,
             "view.panel" => self.show_panel,
             _ => return false,

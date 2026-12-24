@@ -363,7 +363,7 @@ fn whole_map_steps_stay_whole() {
     run(&mut s, "comment.clear", json!({}));
     run(&mut s, "sheet.apply", json!({"id": "iso7200"}));
     run(&mut s, "macro.stop", json!({"name": "Aufräumen"}));
-    assert!(s.map.all_comments().is_empty() && s.map.style.page.is_some());
+    assert!(s.map.all_threads().is_empty() && s.map.style.page.is_some());
     run(&mut again, "macro.run", json!({"name": "Aufräumen"}));
     assert_eq!(again.map, s.map);
 }

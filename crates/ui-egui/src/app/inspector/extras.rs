@@ -2,7 +2,7 @@
 //! sowie Bild, Callout und Kommentare.
 
 use super::*;
-use crate::app::syslook::{pane_button, pane_button_if};
+use crate::app::syslook::pane_button;
 use crate::i18n::tr;
 use egui::{RichText, TextEdit, Ui};
 
@@ -126,35 +126,23 @@ impl Mindfrei {
         });
     }
 
+    /// Überblick; gelesen und geschrieben wird im Kommentarbereich.
     pub(super) fn comments_section(&mut self, ui: &mut Ui, id: NodeId) {
-        let list = self.s.map.nodes[id].comments();
-        let focus = std::mem::take(&mut self.focus_comment);
-        let hint = if list.is_empty() { String::new() } else { list.len().to_string() };
-        let sec = Sec { reveal: focus, hint, ..Sec::filled(!list.is_empty() || !self.comment_draft.is_empty()) };
-        section(ui, "Kommentare", sec, |ui| {
+        let threads = self.s.map.threads(id);
+        let hint = if threads.is_empty() { String::new() } else { threads.len().to_string() };
+        section(ui, "Kommentare", Sec { hint, ..Sec::filled(!threads.is_empty()) }, |ui| {
             let k = ribbon::Tok::of(self.theme());
-            for (i, (author, date, text)) in list.into_iter().enumerate() {
-                ui.horizontal(|ui| {
-                    ui.label(RichText::new(author).font(FontId::new(12.0, draw::ui_bold())));
-                    ui.label(RichText::new(date).size(12.0).color(k.dim));
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        if ribbon::small(ui, &k, Icon::Close, "", "Kommentar löschen", false, true).clicked() {
-                            self.exec("node.commentRemove", json!({"id": id, "index": i}));
-                        }
-                    });
-                });
-                ui.label(text);
-                ui.add_space(4.0);
+            for t in &threads {
+                let Some(c) = t.entries.first() else { continue };
+                let color = if t.resolved() { k.dim } else { k.text };
+                let line = format!("{}: {}", c.author, c.text.lines().next().unwrap_or(""));
+                let label = egui::Label::new(RichText::new(line).color(color)).truncate().sense(Sense::click());
+                if ui.add(label).means(|| crate::i18n::trf("Kommentar an Punkt {}", &[&id])).clicked() {
+                    self.open_thread(id, t.index);
+                }
             }
-            let r = ui.add(TextEdit::multiline(&mut self.comment_draft).desired_rows(2).hint_text(tr("Kommentar schreiben …")).desired_width(f32::INFINITY));
-            // Name und „Hinzufügen“ darunter gehören dazu
-            land(ui, &r, focus, 76.0);
-            row(ui, tr("Name"), |ui| ui.add(TextEdit::singleline(&mut self.author).desired_width(ui.available_width())));
-            let written = gate(!self.comment_draft.trim().is_empty(), "Zuerst den Kommentar schreiben");
-            if pane_button_if(ui, written, Icon::Comment, tr("Hinzufügen"), tr("Kommentar mit Name und Datum an den Punkt hängen")).clicked() {
-                let text = std::mem::take(&mut self.comment_draft);
-                let author = if self.author.trim().is_empty() { tr("Ich").to_string() } else { self.author.clone() };
-                self.exec("node.comment", json!({"id": id, "text": text, "author": author}));
+            if pane_button(ui, Icon::Comment, tr("Neuer Kommentar")).tip(tr("Kommentar mit Name und Datum an den ausgewählten Punkt hängen")).clicked() {
+                self.run("node.commentEdit");
             }
         });
     }

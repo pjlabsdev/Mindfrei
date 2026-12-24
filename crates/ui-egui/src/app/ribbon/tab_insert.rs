@@ -67,7 +67,7 @@ pub(super) fn tab_insert(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         });
         let n = app.s.map.nodes[app.s.sel].clone();
         column(ui, |ui| {
-            if small(ui, k, Icon::Comment, "Kommentar", "Kommentar mit Name und Datum", !n.comments().is_empty(), app.gate("node.commentEdit")).clicked() {
+            if small(ui, k, Icon::Comment, "Kommentar", "Kommentar mit Name und Datum", n.has_comments(), app.gate("node.commentEdit")).clicked() {
                 app.run("node.commentEdit");
             }
             if small(ui, k, Icon::Formula, "Formel", "Formel in TeX-Schreibweise mit Vorschau, z. B. \\frac{a}{b}", n.formula.is_some(), app.gate("node.formulaEdit")).clicked() {

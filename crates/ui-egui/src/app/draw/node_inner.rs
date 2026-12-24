@@ -374,11 +374,19 @@ impl Scene<'_> {
             }
             mx += LINK_W * z;
         }
-        let nc = n.comments().len();
-        if nc > 0 {
+        if n.has_comments() {
             let b = Rect::from_center_size(pos2(mx, my - 1.0 * z), vec2(11.0, 8.0) * z);
-            pen.rect(b, 2.5 * z, mark_col, None);
-            pen.polygon(&[b.left_bottom() + vec2(2.0 * z, -0.5), b.left_bottom() + vec2(6.0 * z, -0.5), b.left_bottom() + vec2(2.5 * z, 3.5 * z)], mark_col);
+            if self.ui {
+                ICON_HITS.with(|h| h.borrow_mut().push((Rect::from_center_size(pos2(mx, my), vec2(15.0, 18.0) * z), p.id, COMMENT_MARK.to_string())));
+            }
+            if map.threads(p.id).iter().all(|t| t.resolved()) {
+                // alles aufgelöst: nur noch der Umriss mit einem Haken
+                pen.rect(b, 2.5 * z, Color32::TRANSPARENT, Some((1.0 * z.sqrt(), mark_col)));
+                pen.polyline(&[b.center() + vec2(-2.5, 0.0) * z, b.center() + vec2(-0.8, 1.7) * z, b.center() + vec2(2.6, -1.8) * z], 1.0 * z.sqrt(), mark_col, false);
+            } else {
+                pen.rect(b, 2.5 * z, mark_col, None);
+                pen.polygon(&[b.left_bottom() + vec2(2.0 * z, -0.5), b.left_bottom() + vec2(6.0 * z, -0.5), b.left_bottom() + vec2(2.5 * z, 3.5 * z)], mark_col);
+            }
             mx += 15.0 * z;
         }
         if n.prop(crate::model::P_ATTACH).is_some() {

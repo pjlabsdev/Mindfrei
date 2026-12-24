@@ -107,8 +107,6 @@ impl Mindfrei {
             last_backup: 0.0,
             backup_written: false,
             recovery: None,
-            comment_draft: String::new(),
-            focus_comment: false,
             author: settings.author.clone().unwrap_or_else(|| std::env::var("USER").or_else(|_| std::env::var("USERNAME")).unwrap_or_default()),
             ctx_world: (0.0, 0.0),
             ctx_on_node: false,

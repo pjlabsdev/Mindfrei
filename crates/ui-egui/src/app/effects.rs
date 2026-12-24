@@ -91,7 +91,8 @@ pub(super) fn snapshot(a: &Mindfrei) -> Snapshot {
         ("zuschneiden", a.img_crop.is_some().to_string()),
         ("formel", a.formula_edit.is_some().to_string()),
         ("aufnahme", a.s.recorder.is_some().to_string()),
-        ("leiste links", format!("{:?}", a.review_pane().is_some())),
+        ("leiste links", format!("{:?}", a.results_open())),
+        ("kommentare", format!("{} {:?} {:?} {:?}", a.review.comments, a.review.filter, a.review.balloon, a.review.comment)),
         ("export", format!("{:?} {} {} {}", a.export_choice.view.map(|v| v as usize), a.export_image, a.export_doc, a.export_choice.on_sheet)),
         ("einstellungsseite", (a.opt_cat as usize).to_string()),
     ] {

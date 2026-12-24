@@ -232,7 +232,14 @@ Unter **Einfügen › Inhalt › Weitere › Erinnerung** legen Sie einen Zeitpu
 
 ## Kommentar
 
-**Kommentar** (`⌘⌥M`) hängt eine Bemerkung mit Ihrem Namen und Datum an den Punkt. Den Namen legen Sie in den Einstellungen fest. Unter **Überprüfen** zeigt **Kommentare anzeigen** alle Kommentare der Map links als Liste; **Vorheriger** und **Nächster** springen von einem zum andern, **Löschen** entfernt einen, alle des Punkts oder alle der Map.
+**Kommentar** (`⌘⌥M`) öffnet rechts den Kommentarbereich und dort ein Feld für den ausgewählten Punkt. `⌘Enter` oder das Papierflugzeug sendet den Kommentar mit Ihrem Namen, Datum und Uhrzeit. Den Namen legen Sie in den Einstellungen fest.
+
+- **Lesen:** Punkte mit Kommentaren tragen eine Sprechblase. Ein Klick darauf zeigt die Kommentare direkt daneben. Unter **Überprüfen** zeigt **Kommentare anzeigen** alle Kommentare der Map rechts als Liste; **Vorheriger** und **Nächster** springen von einem zum andern.
+- **Antworten:** Einen Kommentar anklicken und in das Feld **Antworten** schreiben.
+- **Bearbeiten:** Der Stift an einem Kommentar oder einer Antwort ändert den Text.
+- **Auflösen:** Im Menü **…** schließt **Thread auflösen** eine erledigte Unterhaltung ab. Sie wird grau, und die Sprechblase am Punkt zeigt nur noch einen Haken. **Erneut öffnen** macht das rückgängig.
+- **Filtern:** Der Filter oben im Bereich zeigt alle, nur offene oder nur aufgelöste Kommentare.
+- **Löschen:** entfernt einen Kommentar mit seinen Antworten, alle des Punkts, alle aufgelösten oder alle der Map.
 
 ## Callout
 

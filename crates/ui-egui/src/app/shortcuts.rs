@@ -11,6 +11,7 @@ impl Mindfrei {
         if !self.commit_document_edits() {
             return;
         }
+        self.post_drafts();
         if self.s.dirty {
             self.pending = p;
             self.dialog_error = None;

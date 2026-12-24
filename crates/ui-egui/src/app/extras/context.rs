@@ -65,6 +65,15 @@ impl Mindfrei {
         if self.s.map.nodes[self.s.sel].link.is_some() {
             self.context_run_if(ui, Icon::Link, "Link öffnen", "node.openLink", one);
         }
+        if self.s.map.nodes[self.s.sel].has_comments() {
+            let closed = self.current_thread().is_some_and(|t| t.resolved());
+            icon_sub(ui, Some(Icon::Comment), "Kommentar", |ui| {
+                self.context_run(ui, Icon::CommentReply, "Antworten", "comment.reply");
+                self.context_run(ui, Icon::Edit, "Kommentar bearbeiten", "comment.edit");
+                self.context_run(ui, Icon::CommentResolve, if closed { "Erneut öffnen" } else { "Thread auflösen" }, "comment.resolve");
+                self.context_run(ui, Icon::CommentDelete, "Kommentar löschen", "comment.delete");
+            });
+        }
         ui.separator();
         self.context_run(ui, Icon::TextColor, "Schriftart …", "dialog.font");
         self.context_run(ui, Icon::LineSpacing, "Absatz …", "dialog.paragraph");

@@ -52,7 +52,7 @@ impl Part {
             Part::Icons => n.icons.join(", "),
             Part::Tags => n.tags().join(", "),
             Part::Task => attrs(&TASK_KEYS),
-            Part::Comments => n.comments().iter().map(|(a, d, t)| format!("{a} ({d}): {t}")).collect::<Vec<_>>().join("\n"),
+            Part::Comments => n.comments().iter().map(crate::comments::Comment::encode).collect::<Vec<_>>().join("\n"),
             Part::Callout => n.callout.clone().unwrap_or_default(),
         };
         (!t.trim().is_empty()).then_some(t)

@@ -75,7 +75,7 @@ impl Mindfrei {
         self.page_rename = None;
         self.tb_edit = None;
         self.band_draft = None;
-        self.comment_draft.clear();
+        self.review.forget();
         self.board = Default::default();
         if self.view == View::Gantt {
             self.view = View::Map;

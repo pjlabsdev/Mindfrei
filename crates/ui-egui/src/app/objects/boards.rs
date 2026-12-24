@@ -95,6 +95,9 @@ impl Mindfrei {
         if !self.commit_document_edits() {
             return;
         }
+        if cmd != "page.rename" {
+            self.post_drafts();
+        }
         let before = self.s.map.page_index;
         if self.exec(cmd, p).is_some() && (cmd != "page.rename") && (cmd != "page.move" || before != self.s.map.page_index) {
             let view = self.view;

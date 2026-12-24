@@ -322,6 +322,18 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
         p.app.s.execute("node.comment", json!({"id": 3, "text": "eins"})).unwrap();
         cmd(p, "view.comments")
     }),
+    ("Kommentarthreads", |p| {
+        threads(p);
+        p.app.review.comment = Some((3, 0));
+        cmd(p, "view.comments")
+    }),
+    ("Kommentare am Punkt", |p| {
+        threads(p);
+        p.app.show_panel = false;
+        p.app.comment_mark(3);
+        p.frames(vec![], 10);
+    }),
+    ("Neuer Kommentar", |p| cmd(p, "node.commentEdit")),
     ("Trefferleiste", |p| {
         p.app.search = "A".into();
         p.app.run_search();
@@ -376,6 +388,21 @@ pub(super) fn start(setup: Setup) -> Probe {
     p.app.s.dirty = false;
     p.frames(vec![], 2);
     p
+}
+
+/// Ein offener Thread mit Antwort und ein aufgelöster an Punkt 3, einer an Punkt 4.
+fn threads(p: &mut Probe) {
+    let at = |d: &str| format!("2026-01-0{d}");
+    for v in [
+        json!({"id": 3, "text": "Ist der Preis schon mit dem Einkauf abgestimmt?", "author": "Kim Berger", "date": at("5 09:12")}),
+        json!({"id": 3, "text": "Ja, seit gestern.", "author": "Alex", "date": at("6 14:30"), "replyTo": 0}),
+        json!({"id": 3, "text": "Logo austauschen", "author": "Sam Lind", "date": at("7 08:00")}),
+        json!({"id": 4, "text": "Bitte noch einen Termin nennen", "author": "Alex", "date": at("8 11:45")}),
+    ] {
+        p.app.s.execute("node.comment", v).unwrap();
+    }
+    p.app.s.execute("node.commentResolve", json!({"id": 3, "index": 2})).unwrap();
+    p.app.s.sel = 3;
 }
 
 /// Stimmen Verlauf und Datei nach einer Handlung? `before`: Map und Schritte davor.

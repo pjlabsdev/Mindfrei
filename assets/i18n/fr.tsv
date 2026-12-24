@@ -1558,7 +1558,7 @@ der Punkt hat keine Symbole	le sujet n’a pas d’icônes
 hier ist nichts verschoben	rien n’a été déplacé ici
 hier ist keine Linie von Hand gebogen	aucune ligne n’est courbée à la main ici
 der Punkt hat keine eigene Formatierung	le sujet n’a pas de mise en forme propre
-hier gibt es keine Kommentare, oder die Punkte damit sind gesperrt	il n’y a pas de commentaires ici, ou les sujets qui en ont sont verrouillés
+hier gibt es keine (aufgelösten) Kommentare, oder die Punkte damit sind gesperrt	il n’y a pas de commentaires (résolus) ici, ou les sujets qui en ont sont verrouillés
 die Hauptäste sind schon gleichmäßig verteilt	les sujets principaux sont déjà répartis de façon égale
 alle Äste sind schon eingeklappt	toutes les branches sont déjà repliées
 alle Äste sind schon ausgeklappt	toutes les branches sont déjà dépliées
@@ -3714,10 +3714,10 @@ Schrift-\nkopf	Cartouche
 Wörterbuch für die Rechtschreibprüfung wählen	Choisir le dictionnaire du correcteur orthographique
 Punkte, Wörter und Zeichen der Map oder der Auswahl zählen	Compter les sujets, mots et caractères de la carte ou de la sélection
 Kommentar mit Name und Datum an den ausgewählten Punkt hängen	Joindre un commentaire avec nom et date au sujet sélectionné
-Kommentar löschen, alle des Punkts oder alle der Map	Supprimer le commentaire, tous ceux du sujet ou de la carte
+Kommentar löschen, alle des Punkts, alle aufgelösten oder alle der Map	Supprimer le commentaire, tous ceux du sujet, tous les résolus ou tous ceux de la carte
 Zum vorigen Kommentar	Aller au commentaire précédent
 Zum nächsten Kommentar	Aller au commentaire suivant
-Alle Kommentare der Map links als Liste zeigen	Afficher tous les commentaires de la carte dans une liste à gauche
+Alle Kommentare der Map rechts als Liste zeigen	Afficher tous les commentaires de la carte dans une liste à droite
 Frühere Stände der Datei ansehen und wiederherstellen	Consulter et restaurer des états antérieurs du fichier
 Jetzigen Stand der Datei als Version behalten	Conserver l’état actuel du fichier comme version
 Punkte sperren oder die Datei mit einem Kennwort verschlüsseln	Verrouiller des sujets ou chiffrer le fichier avec un mot de passe
@@ -4454,6 +4454,29 @@ Papier hell oder dunkel	Papier clair ou sombre
 Die Map ist schon auf diesem Stand	La carte correspond déjà à cette version
 Das wären {} Blätter, zu viele auf einmal. Bitte weniger auswählen oder „Auf eine Seite einpassen“ nehmen.	Cela ferait {} feuilles, trop à la fois. Sélectionnez-en moins ou utilisez « Ajuster à une page ».
 Die Mindmap reicht über {} Blätter. Bitte „Auf eine Seite einpassen“ nehmen, kleiner skalieren oder weit entfernte Themen näher holen.	La carte mentale s’étend sur {} feuilles. Utilisez « Ajuster à une page », réduisez l’échelle ou rapprochez les sujets éloignés.
+Auf Kommentar antworten	Répondre au commentaire
+Kommentar bearbeiten	Modifier le commentaire
+Thread auflösen oder erneut öffnen	Résoudre ou rouvrir le fil
+Alle aufgelösten Kommentare löschen	Supprimer tous les commentaires résolus
+Thread auflösen	Résoudre le fil
+Thread löschen	Supprimer le fil
+Antwort löschen	Supprimer la réponse
+Erneut öffnen	Rouvrir
+Antworten	Répondre
+Aufgelöst	Résolu
+Senden (⌘Enter)	Envoyer (⌘Enter)
+Alle Kommentare	Tous les commentaires
+Nur offene	Ouverts uniquement
+Nur aufgelöste	Résolus uniquement
+Kommentare filtern	Filtrer les commentaires
+Es gibt keine aufgelösten Kommentare.	Il n’y a pas de commentaires résolus.
+Es gibt keine offenen Kommentare.	Il n’y a pas de commentaires ouverts.
+Die Map hat keine aufgelösten Kommentare	La carte n’a pas de commentaires résolus
+Der Thread ist aufgelöst. Zuerst erneut öffnen.	Le fil est résolu. Rouvrez-le d’abord.
+der Thread ist aufgelöst. Zuerst mit node.commentResolve {resolved: false} wieder öffnen	le fil est résolu. Rouvrez-le d’abord avec node.commentResolve {resolved: false}
+der Punkt hat keinen Kommentar	le sujet n’a pas de commentaire
+der Thread ist schon aufgelöst bzw. schon offen	le fil est déjà résolu ou déjà ouvert
+der Kommentar lautet schon so	le commentaire est déjà ainsi
 {} Punkte frei verschoben – „Lage zurücksetzen“ holt sie zurück	{} sujets déplacés librement – « Réinitialiser la position » les remet en place
 {} Punkte umgehängt	{} sujets rattachés ailleurs
 Freie Lage ist aus: Umschalt + Ziehen verschiebt die Auswahl	Position libre désactivée : Maj + glisser déplace la sélection

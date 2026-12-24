@@ -232,7 +232,14 @@ Sous **Insertion › Contenu › Plus › Rappel**, vous fixez un moment. Quand 
 
 ## Commentaire
 
-**Commentaire** (`⌘⌥M`) ajoute au sujet une remarque avec votre nom et la date. Le nom se règle dans les paramètres. Dans l’onglet **Révision**, **Afficher les commentaires** liste à gauche tous les commentaires de la carte ; **Précédent** et **Suivant** passent de l’un à l’autre, **Supprimer** en retire un, tous ceux du sujet ou tous ceux de la carte.
+**Commentaire** (`⌘⌥M`) ouvre à droite le volet des commentaires avec un champ pour le sujet sélectionné. `⌘Enter` ou l’avion en papier envoie le commentaire avec votre nom, la date et l’heure. Le nom se règle dans les paramètres.
+
+- **Lire :** Les sujets commentés portent une bulle. Un clic dessus affiche les commentaires juste à côté. Dans l’onglet **Révision**, **Afficher les commentaires** liste à droite tous les commentaires de la carte ; **Précédent** et **Suivant** passent de l’un à l’autre.
+- **Répondre :** Cliquez sur un commentaire et écrivez dans le champ **Répondre**.
+- **Modifier :** Le crayon d’un commentaire ou d’une réponse change le texte.
+- **Résoudre :** Dans le menu **…**, **Résoudre le fil** clôt une conversation terminée. Elle devient grise et la bulle du sujet ne montre plus qu’une coche. **Rouvrir** annule cela.
+- **Filtrer :** Le filtre en haut du volet affiche tous les commentaires, seulement les ouverts ou seulement les résolus.
+- **Supprimer :** retire un commentaire avec ses réponses, tous ceux du sujet, tous les résolus ou tous ceux de la carte.
 
 ## Bulle
 

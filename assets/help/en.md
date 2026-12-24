@@ -232,7 +232,14 @@ Under **Insert › Content › More › Reminder** you set a point in time. When
 
 ## Comment
 
-**Comment** (`⌘⌥M`) adds a remark with your name and the date to the topic. You set the name in the settings. On the **Review** tab, **Show comments** lists all comments in the map on the left; **Previous** and **Next** go from one to another, **Delete** removes one, all of the topic or all in the map.
+**Comment** (`⌘⌥M`) opens the comments pane on the right with a box for the selected topic. `⌘Enter` or the paper plane posts the comment with your name, the date and the time. You set the name in the settings.
+
+- **Read:** Topics with comments carry a speech bubble. Click it to see the comments right beside the topic. On the **Review** tab, **Show comments** lists all comments in the map on the right; **Previous** and **Next** go from one to another.
+- **Reply:** Click a comment and write in the **Reply** box.
+- **Edit:** The pencil on a comment or reply changes its text.
+- **Resolve:** In the **…** menu, **Resolve thread** closes a finished conversation. It turns gray, and the speech bubble on the topic shows only a check mark. **Reopen** undoes this.
+- **Filter:** The filter at the top of the pane shows all, only open or only resolved comments.
+- **Delete:** removes a comment with its replies, all of the topic, all resolved ones or all in the map.
 
 ## Callout
 

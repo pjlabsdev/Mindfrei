@@ -19,7 +19,9 @@ open_map / new_map / save_map, read_map (ganzer Baum als JSON), add_node, update
 paste_outline (eingerückter Text oder Markdown wird zu Punkten), find_nodes, export_map, undo / redo. Beziehungen, Gestaltung, Vorlagen und Symbole lesen: Befehle inspect.arrows, \
 inspect.style, inspect.templates, inspect.icons. Weitere Bereiche über execute_command: Aufgaben und Zeitplan (node.task, \
 task.*, inspect.tasks), Tabellen (table.*), Bilder (image.*), Seiten (page.*), Folien (slide.*), Papier, Rahmen und Schriftkopf \
-(style.paper, sheet.*, inspect.page), Raster (grid.*), Kommentare, Fundstellen und Wortzahl (inspect.comments, inspect.matches, inspect.words), \
+(style.paper, sheet.*, inspect.page), Raster (grid.*), Kommentare mit Antworten (inspect.comments; schreiben und antworten \
+node.comment, ändern node.commentSet, auflösen node.commentResolve, löschen node.commentRemove und comment.clear), \
+Fundstellen und Wortzahl (inspect.matches, inspect.words), \
 Rechtschreibung (spell.*), Makros für wiederkehrende Schritte (macro.*). Fehler der App nachgehen: read_log. Änderungen \
 landen erst mit save_map in der Datei. Beginnt der zweite Teil einer Antwort mit „Nichts geändert“, lief der Befehl \
 ohne Wirkung; dahinter steht, warum.";

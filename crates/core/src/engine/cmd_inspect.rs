@@ -179,7 +179,7 @@ impl Session {
         put("icons", list(n.icons.is_empty(), json!(n.icons)));
         let tags = n.tags();
         put("tags", list(tags.is_empty(), json!(tags)));
-        let comments: Vec<Json> = n.comments().into_iter().map(|(author, date, text)| json!({"author": author, "date": date, "text": text})).collect();
+        let comments: Vec<Json> = n.comments().into_iter().map(|c| json!({"author": c.author, "date": c.date, "text": c.text, "reply": c.reply, "resolved": c.resolved})).collect();
         put("comments", list(comments.is_empty(), json!(comments)));
         put("task", task_json(n));
         put("remind", n.prop(P_REMIND).map(|v| json!(v)));

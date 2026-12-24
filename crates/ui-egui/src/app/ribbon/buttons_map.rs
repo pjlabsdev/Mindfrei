@@ -142,9 +142,9 @@ pub(in crate::app) fn spell_language_button(app: &mut Mindfrei, ui: &mut Ui, k: 
 }
 
 pub(in crate::app) fn comment_delete_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let b = small_menu(ui, k, Icon::CommentDelete, "Löschen", "Kommentar löschen, alle des Punkts oder alle der Map", false, app.gate("menu.commentDelete"));
+    let b = small_menu(ui, k, Icon::CommentDelete, "Löschen", "Kommentar löschen, alle des Punkts, alle aufgelösten oder alle der Map", false, app.gate("menu.commentDelete"));
     popup(&b).show(|ui| {
-        for (label, id) in [("Kommentar löschen", "comment.delete"), ("Alle Kommentare des Punkts löschen", "comment.deleteTopic"), ("Alle Kommentare der Map löschen", "comment.deleteAll")] {
+        for (label, id) in [("Kommentar löschen", "comment.delete"), ("Alle Kommentare des Punkts löschen", "comment.deleteTopic"), ("Alle aufgelösten Kommentare löschen", "comment.deleteResolved"), ("Alle Kommentare der Map löschen", "comment.deleteAll")] {
             if icon_item(ui, Icon::CommentDelete, label, app.gate(id)).clicked() {
                 app.run(id);
                 ui.close();

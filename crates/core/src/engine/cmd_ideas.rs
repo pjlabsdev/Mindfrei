@@ -124,23 +124,6 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             n.align = None;
             Ok(json!({}))
         }),
-        cmd!("node.comment", "Kommentar", ["Einfügen", "Kommentar"], None, "{id|path|find?, text: string, author?: string, date?: string}", always, |s, p| {
-            let id = s.target(p)?;
-            let text = str_param(p, "text").filter(|t| !t.trim().is_empty()).ok_or("`text` fehlt")?;
-            let author = str_param(p, "author").unwrap_or("Mindfrei");
-            let date = str_param(p, "date").map(String::from).unwrap_or_else(today_string);
-            s.map.nodes[id].attributes.push((crate::model::COMMENT.into(), format!("{author} ({date}): {text}")));
-            Ok(json!({"comments": s.map.nodes[id].comments().len()}))
-        }),
-        cmd!("node.commentRemove", "Kommentar löschen", [], None, "{id|path|find?, index: number}", always, |s, p| {
-            let id = s.target(p)?;
-            let i = p.get("index").and_then(Json::as_u64).ok_or("`index` fehlt")? as usize;
-            let n = &mut s.map.nodes[id];
-            let pos: Vec<usize> = n.attributes.iter().enumerate().filter(|(_, (k, _))| k == crate::model::COMMENT).map(|(i, _)| i).collect();
-            let at = *pos.get(i).ok_or("kein solcher Kommentar")?;
-            n.attributes.remove(at);
-            Ok(json!({}))
-        }),
         cmd!("node.callout", "Callout", ["Einfügen", "Callout"], None, "{id|path|find?, text?: string|null} – ohne text umschalten", always, |s, p| {
             let id = s.target(p)?;
             let n = &mut s.map.nodes[id];

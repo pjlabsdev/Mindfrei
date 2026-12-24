@@ -29,7 +29,7 @@ fn check(name: &str, prepare: impl Fn(&mut Mindfrei)) -> Vec<String> {
         let got = match cmd {
             "node.note" => n.note.clone(),
             "node.link" => n.link.clone().unwrap_or_default(),
-            "node.commentEdit" => app.comment_draft.clone(),
+            "node.commentEdit" => app.new_comment_text(id),
             "node.tagsEdit" => n.tags().join(","),
             _ => n.attr(crate::model::TASK_START).map_or(String::new(), |d| if d == "2027-12-30" { typed.into() } else { d.into() }),
         };
@@ -126,7 +126,7 @@ fn clicks_on_the_buttons_reach_the_fields() {
     let mut bad = Vec::new();
     let got = |app: &Mindfrei, id: usize| {
         let n = &app.s.map.nodes[id];
-        [n.note.clone(), n.link.clone().unwrap_or_default(), app.comment_draft.clone()]
+        [n.note.clone(), n.link.clone().unwrap_or_default(), app.new_comment_text(id)]
     };
     for (tab, name, field) in [(1, "Notiz", 0), (1, "Link", 1), (1, "Kommentar", 2), (4, "Neuer", 2)] {
         for (menu, moving) in [(false, false), (true, true)] {
@@ -172,7 +172,7 @@ fn clicks_on_the_buttons_reach_the_fields() {
     assert!(bad.is_empty(), "\n{}", bad.join("\n"));
 }
 
-/// Vom Befehl bis zum fertigen Kommentar: „Hinzufügen“ ist ohne Rollen zu sehen.
+/// Vom Befehl bis zum fertigen Kommentar: das Feld ist ohne Rollen zu sehen, ⌘Enter sendet.
 #[test]
 fn a_comment_is_written_without_scrolling() {
     let mut app = start();
@@ -180,8 +180,11 @@ fn a_comment_is_written_without_scrolling() {
     app.run("node.commentEdit");
     show(&mut app, 25);
     frame(&mut app, vec![egui::Event::Text("Preis prüfen".into())]);
-    let add = at(&mut app, "Hinzufügen").expect("Knopf");
-    assert!(add.y < 945.0, "Knopf bei {}", add.y);
-    super::tests::click(&mut app, add);
-    assert_eq!(app.s.map.nodes[id].comments().first().map(|c| c.2.as_str()), Some("Preis prüfen"));
+    let ctx = app.ctx.clone().unwrap();
+    let field = ctx.memory(|m| m.focused()).and_then(|f| ctx.read_response(f)).expect("Feld im Kommentarbereich").rect;
+    assert!(field.max.y < 945.0, "Feld bei {field:?}");
+    let enter = egui::Event::Key { key: Key::Enter, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::COMMAND };
+    frame(&mut app, vec![enter]);
+    show(&mut app, 3);
+    assert_eq!(app.s.map.nodes[id].comments().first().map(|c| c.text.as_str()), Some("Preis prüfen"));
 }

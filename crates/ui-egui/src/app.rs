@@ -225,8 +225,6 @@ pub struct Mindfrei {
     last_backup: f64,
     backup_written: bool,
     recovery: Option<String>,
-    comment_draft: String,
-    focus_comment: bool,
     author: String,
     ctx_world: (f32, f32),
     ctx_on_node: bool,

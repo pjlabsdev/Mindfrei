@@ -186,6 +186,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
             .chain(crate::slides::specs())
             .chain(crate::spell::specs())
             .chain(crate::review::specs())
+            .chain(crate::comments::specs())
             .chain(crate::sheet::specs())
             .chain(crate::grid::specs())
             .chain(crate::colors::specs())
