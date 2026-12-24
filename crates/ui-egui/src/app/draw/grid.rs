@@ -24,9 +24,10 @@ fn colors(g: &GridSetup, t: &Theme) -> (Color32, Color32) {
         // eigene Farbe: ohne Hauptlinien voll, sonst treten die feinen Linien zurück
         Some(c) if g.major > 0 => (mix(t.background, c, 0.45), c),
         Some(c) => (c, c),
-        // durchgehende Linien fallen schon blass auf, einzelne Punkte und Kreuze erst kräftiger
-        None if g.kind == GridKind::Lines => (visible(t, 1.35), visible(t, 1.9)),
-        None => (visible(t, 2.6), visible(t, 3.8)),
+        // so zart wie die Gitternetzlinien in Word: gerade zu sehen, ohne von der Map abzulenken.
+        // Durchgehende Linien fallen schon blasser auf als einzelne Punkte und Kreuze.
+        None if g.kind == GridKind::Lines => (visible(t, 1.2), visible(t, 1.32)),
+        None => (visible(t, 1.5), visible(t, 1.9)),
     };
     let f = g.strength as f32 / 100.0;
     (mix(t.background, fine, f), mix(t.background, strong, f))
@@ -157,9 +158,9 @@ mod tests {
         for t in crate::theme::themes() {
             for bg in papers.into_iter().chain([t.background]) {
                 let t = Theme { background: bg, ..t.clone() };
-                for (kind, want) in [(GridKind::Dots, 2.6), (GridKind::Crosses, 2.6), (GridKind::Lines, 1.35)] {
+                for (kind, want) in [(GridKind::Dots, 1.5), (GridKind::Crosses, 1.5), (GridKind::Lines, 1.2)] {
                     let (fine, strong) = colors(&GridSetup { kind, ..Default::default() }, &t);
-                    assert!((want..want + 0.6).contains(&contrast(fine, bg)), "{kind:?} {fine:?} auf {bg:?}");
+                    assert!((want..want + 0.3).contains(&contrast(fine, bg)), "{kind:?} {fine:?} auf {bg:?}");
                     assert!(contrast(strong, bg) > contrast(fine, bg), "{kind:?} auf {bg:?}");
                 }
             }
