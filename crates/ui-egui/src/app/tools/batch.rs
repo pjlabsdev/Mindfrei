@@ -72,8 +72,9 @@ impl Mindfrei {
             Ok(v) => {
                 let failed = v["failed"].as_array().cloned().unwrap_or_default();
                 let done = crate::i18n::trf("{} exportiert, {} fehlgeschlagen", &[&v["exported"].as_u64().unwrap_or(0).to_string(), &failed.len().to_string()]);
-                match failed.first().and_then(|f| f["error"].as_str()) {
-                    Some(e) => self.failed(&format!("{done}: {}", crate::i18n::tr_dyn(e))),
+                let first = failed.first().map(|f| (std::path::Path::new(f["file"].as_str().unwrap_or_default()).file_name().unwrap_or_default().to_string_lossy().into_owned(), f["error"].as_str().unwrap_or_default().to_string()));
+                match first {
+                    Some((name, e)) => self.failed(&format!("{done}. {name}: {}", crate::i18n::tr_dyn(&e))),
                     None => self.status = done,
                 }
             }

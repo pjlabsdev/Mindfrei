@@ -21,6 +21,21 @@ pub(crate) use views::{on_paper, PaperView};
 /// Thema sehr weit weg liegt; Rahmen und Schriftkopf auf jedem Blatt füllten dann den Speicher.
 const MOST_SHEETS: u32 = 5_000;
 
+/// Schreibt `<stem>.pdf` in `dir`. Unter Windows sperren manche PDF-Programme eine offene Datei:
+/// Dann bekommt der nächste Ausdruck eine Nummer.
+#[cfg(not(target_arch = "wasm32"))]
+fn write_free(dir: &std::path::Path, stem: &str, bytes: &[u8]) -> std::io::Result<PathBuf> {
+    let mut last = None;
+    for n in 1..=20 {
+        let path = dir.join(if n == 1 { format!("{stem}.pdf") } else { format!("{stem} ({n}).pdf") });
+        match std::fs::write(&path, bytes) {
+            Ok(()) => return Ok(path),
+            Err(e) => last = Some(e),
+        }
+    }
+    Err(last.unwrap_or_else(|| std::io::ErrorKind::Other.into()))
+}
+
 /// Gezeichnete Seite als SVG, bei PDF und Druck mit ihrer Blattaufteilung.
 pub(super) type Drawn = (String, Option<crate::page::Sheets>);
 
@@ -265,10 +280,11 @@ impl Mindfrei {
     pub(super) fn print(&mut self) {
         match self.print_pdf() {
             Ok(pdf) => {
-                let path = std::env::temp_dir().join(format!("{}-Druck.pdf", sanitize(&self.s.map.nodes[self.s.map.root].text)));
-                if let Err(e) = std::fs::write(&path, pdf) {
-                    return self.failed(&format!("Drucken fehlgeschlagen: {e}"));
-                }
+                let name = sanitize(&self.s.map.nodes[self.s.map.root].text);
+                let path = match write_free(&std::env::temp_dir(), &format!("{name}-Druck"), &pdf) {
+                    Ok(p) => p,
+                    Err(e) => return self.failed(&format!("Drucken fehlgeschlagen: {e}")),
+                };
                 self.status = "Druckvorschau geöffnet – dort drucken".into();
                 self.open_outside(&path);
             }
@@ -450,4 +466,17 @@ impl Mindfrei {
 pub(super) fn confirm_replace(files: &[PathBuf]) -> bool {
     let names: Vec<String> = files.iter().map(|f| f.display().to_string()).collect();
     native::confirm(crate::i18n::tr("Exportieren"), &format!("{}\n\n{}", crate::i18n::tr("Diese Dateien gibt es schon. Ersetzen?"), names.join("\n")))
+}
+
+#[cfg(all(test, not(target_arch = "wasm32")))]
+mod print_file_tests {
+    #[test]
+    fn a_locked_print_file_gets_a_number() {
+        let d = std::env::temp_dir().join(format!("mindfrei-druckdatei-{}", std::process::id()));
+        // ein Ordner dieses Namens lässt sich so wenig überschreiben wie eine gesperrte Datei
+        std::fs::create_dir_all(d.join("Plan-Druck.pdf")).unwrap();
+        assert_eq!(super::write_free(&d, "Plan-Druck", b"x").unwrap(), d.join("Plan-Druck (2).pdf"));
+        assert_eq!(super::write_free(&d, "Neu", b"x").unwrap(), d.join("Neu.pdf"));
+        std::fs::remove_dir_all(d).unwrap();
+    }
 }
