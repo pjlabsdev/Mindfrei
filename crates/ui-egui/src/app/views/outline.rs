@@ -87,6 +87,8 @@ impl Mindfrei {
                     let col = legible(draw::branch_color(&self.s.map, &t, id), k.card);
                     // Aufklapp-Dreieck
                     let tri = Rect::from_center_size(pos2(x0 - 14.0, cy), vec2(16.0, 16.0));
+                    let on_tri = parent && resp.interact_pointer_pos().is_some_and(|q| tri.expand(4.0).contains(q));
+                    let resp = resp.means(|| crate::i18n::trf(if on_tri { "Klappzeichen an Punkt {}" } else { "Punkt {}" }, &[&id]));
                     if parent && d > 0 {
                         let pts = if n.folded {
                             vec![pos2(tri.left() + 5.0, tri.top() + 3.0), pos2(tri.right() - 4.0, tri.center().y), pos2(tri.left() + 5.0, tri.bottom() - 3.0)]
@@ -178,11 +180,9 @@ impl Mindfrei {
                         pv.area = Some(pv.area.map_or(r, |a| a.union(r)));
                     }
                     if resp.clicked() {
-                        if let Some(pos) = resp.interact_pointer_pos() {
-                            if tri.expand(4.0).contains(pos) && parent {
-                                self.toggle_fold(id);
-                                continue;
-                            }
+                        if on_tri {
+                            self.toggle_fold(id);
+                            continue;
                         }
                         if !editing {
                             self.commit_edit();

@@ -1425,6 +1425,207 @@ Kennwort ändern	Alterar senha
 „{}“ ist mit einem Kennwort geschützt.	“{}” está protegido por senha.
 Die Sicherung ist mit dem Kennwort der Datei geschützt.	O backup está protegido pela senha do arquivo.
 Die Datei wird beim Speichern verschlüsselt. Ohne das Kennwort lässt sie sich nicht mehr öffnen – ein vergessenes Kennwort kann niemand wiederherstellen.	O arquivo é criptografado ao salvar. Sem a senha ele não poderá ser aberto – ninguém consegue recuperar uma senha esquecida.
+Entwickler	Desenvolvedor
+Alles mitschreiben, was Mindfrei tut, um Fehler zu finden.	Registra tudo o que o Mindfrei faz para encontrar erros.
+Entwicklermodus ein/aus	Ativar ou desativar o modo de desenvolvedor
+Protokoll anzeigen	Mostrar registro
+Logdatei öffnen	Abrir arquivo de log
+Protokoll	Registro
+Entwicklermodus	Modo de desenvolvedor
+Entwicklermodus einschalten	Ativar o modo de desenvolvedor
+Schreibt in eine Logdatei, welche Schaltfläche und welches Tastenkürzel wann gedrückt wurde, was dadurch ausgelöst wurde, was nicht und warum, dazu alle Fehlermeldungen und Abstürze.	Grava em um arquivo de log qual botão e qual atalho foi pressionado e quando, o que foi acionado, o que não foi e por quê, além de todas as mensagens de erro e falhas.
+Umfang:	Nível de detalhe:
+„Alles“ enthält auch Abfragen, Zwischenschritte und Meldungen der verwendeten Bibliotheken. „Nur Probleme“ enthält Fehler und alles, was nicht ausgelöst wurde.	“Tudo” inclui também consultas, etapas intermediárias e mensagens das bibliotecas usadas. “Somente problemas” contém erros e tudo o que não foi acionado.
+Bedienung und Befehle	Ações e comandos
+Nur Probleme	Somente problemas
+Texte aus Mindmaps mitschreiben	Incluir textos dos mapas mentais
+Aus: Statt der Texte steht nur ihre Länge im Protokoll. Dateinamen stehen immer darin, Kennwörter nie.	Desativado: o registro contém apenas o comprimento dos textos. Os nomes de arquivos sempre aparecem, as senhas nunca.
+Das Protokoll bleibt auf diesem Rechner. Mindfrei verschickt es nicht.	O registro fica neste computador. O Mindfrei não o envia.
+Logdatei:	Arquivo de log:
+Gespeicherte Protokolle:	Registros salvos:
+Je Start entsteht eine Datei. Mindfrei behält die 20 neuesten.	Cada início cria um arquivo. O Mindfrei mantém os 20 mais recentes.
+{} Dateien, {}	{} arquivos, {}
+Ordner öffnen	Abrir pasta
+Alte Protokolle löschen	Excluir registros antigos
+Die Logdatei lässt sich nicht schreiben: {}	Não é possível gravar o arquivo de log: {}
+Langsam: Ein Bild hat {} ms gedauert	Lento: um quadro levou {} ms
+Doppelklick	Clique duplo
+Doppelt	Dupla
+Klick	Clique
+Rechtsklick	Clique direito
+{} Dateien auf das Fenster gezogen	{} arquivos arrastados para a janela
+Die Anzeige hat sich geändert	A exibição mudou
+Der Klick hat nichts Messbares ausgelöst	O clique não acionou nada mensurável
+● Protokoll	● Registro
+Der Entwicklermodus schreibt mit. Klicken zeigt das Protokoll.	O modo de desenvolvedor está gravando. Clique para ver o registro.
+Entwicklermodus ist an: Mindfrei schreibt ein Protokoll	O modo de desenvolvedor está ativado: o Mindfrei grava um registro
+Entwicklermodus ist aus	O modo de desenvolvedor está desativado
+Es läuft kein Protokoll: zuerst den Entwicklermodus einschalten	Nenhum registro em andamento: ative primeiro o modo de desenvolvedor
+Rückfrage	Confirmação
+Eingabefeld	Campo de entrada
+an	ativado
+aus	desativado
+ja	sim
+nein	não
+nichts	nada
+Schaltfläche ohne Namen	Botão sem nome
+Ausgegraute Schaltfläche	Botão esmaecido
+Leere Stelle	Área vazia
+Fenster „{}“	Janela “{}”
+Menü	Menu
+Register {}	Guia {}
+Register	Guia
+Statusleiste	Barra de status
+Seitenleiste	Painel lateral
+Programmfenster	Janela do programa
+Beziehung {}	Relação {}
+Punkt {}	Tópico {}
+{} Punkte	{} tópicos
+Dateibereich	Área Arquivo
+geschlossen	fechado
+Seite der Einstellungen	Página de configurações
+Schritte für Rückgängig	Etapas para desfazer
+Schritte für Wiederholen	Etapas para refazer
+Ausschnitt	Área visível
+Folienleiste	Painel de slides
+Text wird bearbeitet	Texto em edição
+Eingabefeld aktiv	Campo de entrada ativo
+Menü offen	Menu aberto
+Suche	Pesquisa
+Export	Exportação
+Makro-Aufnahme	Gravação de macro
+Autor	Autor
+Fenster geöffnet: {}	Janela aberta: {}
+Fenster geschlossen: {}	Janela fechada: {}
+Alle Einträge	Todas as entradas
+Bedienung und Wirkung	Ações e efeitos
+Nur Fehler und nicht Ausgelöstes	Somente erros e o que não foi acionado
+Im Protokoll suchen	Pesquisar no registro
+Was ist gerade passiert?	O que acabou de acontecer?
+Markierung setzen	Definir marcador
+Taste	Tecla
+Befehl	Comando
+Ausgelöst	Acionado
+Nicht ausgelöst	Não acionado
+Meldung	Mensagem
+Dateifenster	Janela de arquivos
+System	Sistema
+Protokoll beginnt: Mindfrei {}, {}, Sprache {}, Prozess {}	Início do registro: Mindfrei {}, {}, idioma {}, processo {}
+Protokoll endet	Fim do registro
+noch {} gleichartige	mais {} do mesmo tipo
+Map direkt geändert: {}	Mapa alterado diretamente: {}
+ausgeführt	executado
+ausgeführt, Map unverändert	executado, mapa inalterado
+abgebrochen	cancelado
+Dateien öffnen	Abrir arquivos
+Ordner wählen	Escolher pasta
+Datei speichern	Salvar arquivo
+Mitteilung des Systems	Notificação do sistema
+Sicherungskopie	Cópia de segurança
+Absturz	Falha
+‹{} Zeichen›	‹{} caracteres›
+Klicken zeigt nur, was zu dieser Handlung gehört	Clique para mostrar somente o que pertence a esta ação
+Dafür zuerst den Entwicklermodus einschalten	Ative primeiro o modo de desenvolvedor
+Es gibt noch kein Protokoll	Ainda não há nenhum registro
+Es gibt keine alten Protokolle	Não há registros antigos
+Build {}	Build {}
+Einstellungen, die vom Standard abweichen: {}	Configurações diferentes do padrão: {}
+{} Beziehungen	{} relações
+Seite {} von {}	Página {} de {}
+Punkt {} (Ebene {}, {} Unterpunkte)	Tópico {} (nível {}, {} subtópicos)
+mit Papierformat	com tamanho de papel
+Vollbild	Tela cheia
+maximiert	maximizada
+dunkel	escuro
+hell	claro
+Protokoll lesen	Ler registro
+es gibt noch kein Protokoll (Datei › Einstellungen › Entwickler)	ainda não há nenhum registro (Arquivo › Configurações › Desenvolvedor)
+keine Logdatei „{}“	nenhum arquivo de log “{}”
+Buildnummer:	Número do build:
+Unterscheidet Programme mit derselben Version: Zeitpunkt des Quelltexts (Jahr, Monat, Tag, Uhrzeit in UTC) und sein Commit.	Distingue programas com a mesma versão: data do código-fonte (ano, mês, dia, hora em UTC) e seu commit.
+der Punkt steht schon an erster Stelle	o tópico já está em primeiro lugar
+der Punkt steht schon an letzter Stelle	o tópico já está em último lugar
+auf seiner Seite der Zeichnung steht der Punkt schon ganz oben. Mit `list: true` rückt er in der Gliederung weiter	o tópico já está no topo do seu lado do desenho. Com `list: true` ele avança no esquema
+auf seiner Seite der Zeichnung steht der Punkt schon ganz unten. Mit `list: true` rückt er in der Gliederung weiter	o tópico já está na parte inferior do seu lado do desenho. Com `list: true` ele avança no esquema
+die Unterpunkte sind schon sortiert, oder es sind weniger als zwei	os subtópicos já estão ordenados ou há menos de dois
+die Karten sind schon sortiert, oder es sind weniger als zwei	os cartões já estão ordenados ou há menos de dois
+der Punkt ist kein freies Thema	o tópico não é um tópico flutuante
+der Punkt hat keine Symbole	o tópico não tem ícones
+hier ist nichts verschoben	nada foi movido aqui
+hier ist keine Linie von Hand gebogen	nenhuma linha foi curvada à mão aqui
+der Punkt hat keine eigene Formatierung	o tópico não tem formatação própria
+hier gibt es keine Kommentare, oder die Punkte damit sind gesperrt	não há comentários aqui ou os tópicos que os têm estão bloqueados
+die Hauptäste sind schon gleichmäßig verteilt	os tópicos principais já estão distribuídos por igual
+alle Äste sind schon eingeklappt	todos os ramos já estão recolhidos
+alle Äste sind schon ausgeklappt	todos os ramos já estão expandidos
+es gibt keine eigenen Folien	não há slides próprios
+es ist kein Plan festgehalten	nenhum plano foi guardado
+es gibt keine verknüpften Bilder, oder sie ließen sich nicht laden (siehe `failed`)	não há imagens vinculadas ou não foi possível carregá-las (veja `failed`)
+die Map ist schon auf diesem Stand	o mapa já está nesta versão
+Ziehen	Arraste
+Lange gedrückt:	Mantido pressionado:
+Mittelklick	Clique do meio
+Zusatztaste der Maus	Botão extra do mouse
+Ging verloren: Mindfrei war beschäftigt, und es kam gleich noch ein Klick	Perdeu-se: o Mindfrei estava ocupado e logo em seguida veio outro clique
+losgelassen bei x={} y={} nach {} s	solto em x={} y={} após {} s
+Das Ziehen hat nichts Messbares ausgelöst	O arraste não acionou nada mensurável
+Zu lange gedrückt ({} s): Das zählt nicht als Klick	Pressionado por tempo demais ({} s): isso não conta como clique
+Titelleiste	Barra de título
+Schaltfläche	Botão
+Auswahlliste	Lista suspensa
+Regler	Controle deslizante
+Zahlenfeld	Campo numérico
+Rollbalken	Barra de rolagem
+Ziehpunkt einer Linie	Alça de uma linha
+Klappzeichen an Punkt {}	Botão de recolher do tópico {}
+Symbol an Punkt {}	Ícone do tópico {}
+Feld {} im Schriftkopf	Campo {} do carimbo
+Beschriftung an Punkt {}	Rótulo no tópico {}
+Kleine Formatleiste	Minibarra de formatação
+Text in der Zwischenablage: {}	Texto na área de transferência: {}
+Bild in der Zwischenablage: {}×{}	Imagem na área de transferência: {}×{}
+Im Browser geöffnet: {}	Aberto no navegador: {}
+Programmfenster schließen	Fechar a janela do programa
+Programmfenster bleibt offen	A janela do programa continua aberta
+Programmfenster minimieren	Minimizar a janela do programa
+Programmfenster maximieren	Maximizar a janela do programa
+Programmfenster verkleinern	Restaurar a janela do programa
+Programmfenster verschieben	Mover a janela do programa
+Größe des Programmfensters ändern	Redimensionar a janela do programa
+Vollbild ein	Tela cheia ativada
+Vollbild aus	Tela cheia desativada
+Zwischenablage angefordert	Área de transferência solicitada
+Zeigen im Dateimanager: {}	Mostrar no gerenciador de arquivos: {}
+Öffnen im zugeordneten Programm: {}	Abrir no programa associado: {}
+Scrollen	Rolagem
+Mindfrei reagiert seit {} s nicht	O Mindfrei não responde há {} s
+Einstellungen des Druckers im System geöffnet	Configurações da impressora abertas no sistema
+gewählt	selecionado
+Nur am Bedienelement selbst zu sehen	Visível apenas no próprio controle
+Balken von Punkt {}	Barra do tópico {}
+Anfang des Balkens von Punkt {}	Início da barra do tópico {}
+Ende des Balkens von Punkt {}	Fim da barra do tópico {}
+Verknüpfung von Punkt {} zu Punkt {}	Vínculo do tópico {} ao tópico {}
+Spaltenkopf von Punkt {}	Cabeçalho da coluna do tópico {}
+Folie {}	Slide {}
+Sättigung und Helligkeit	Saturação e brilho
+Gesperrt, solange das Fenster „{}“ offen ist	Bloqueado enquanto a janela “{}” estiver aberta
+Verknüpfung	Vínculo
+Werkzeug	Ferramenta
+offen	aberto
+Treffer an Punkt {}	Resultado no tópico {}
+Kommentar an Punkt {}	Comentário no tópico {}
+{} gehalten	{} mantida pressionada
+Die Taste hat nichts Messbares ausgelöst	A tecla não acionou nada mensurável
+Text eingegeben	Texto digitado
+Text eingegeben in {}	Texto digitado em {}
+Im Gantt zugeklappt	Recolhido no Gantt
+Der erste Klick eines Doppelklicks	O primeiro clique de um clique duplo
+Rücktaste	Backspace
+Einfg	Insert
+Bild auf	Page Up
+Bild ab	Page Down
+Das Untermenü war schon offen	O submenu já estava aberto
 Kennwort	Senha
 Kennwort bestätigen	Confirmar senha
 Die Kennwörter stimmen nicht überein.	As senhas não coincidem.

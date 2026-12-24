@@ -107,7 +107,7 @@ impl Probe {
         self.time += self.step;
         let raw = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, self.size)), time: Some(self.time), events, ..Default::default() };
         let app = &mut self.app;
-        let mut out = self.ctx.run_ui(raw, |ui| app.frame_ui(ui));
+        let mut out = self.ctx.run_ui(raw, |ui| app.watched_frame(ui));
         self.textures.apply(&out.textures_delta);
         out.textures_delta.clear();
         for c in &out.platform_output.commands {

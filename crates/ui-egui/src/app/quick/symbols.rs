@@ -298,6 +298,7 @@ pub fn icon_of(id: &str) -> Icon {
         "macro.manage" => Icon::Macro,
         "macro.record" => Icon::MacroRecord,
         "help.about" => Icon::Info,
+        "dev.mode" | "dev.log" | "dev.file" => Icon::Macro,
         "help.update" => Icon::Update,
         "page.next" => Icon::Next,
         "page.prev" => Icon::Back,

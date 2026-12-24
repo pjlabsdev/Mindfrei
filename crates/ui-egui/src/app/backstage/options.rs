@@ -6,6 +6,7 @@ use super::*;
 use crate::app::syslook::SysUi as _;
 
 mod advanced;
+mod developer;
 mod editing;
 mod general;
 pub(super) mod rows;
@@ -30,10 +31,11 @@ pub enum OptCat {
     Shortcuts,
     Updates,
     Advanced,
+    Developer,
 }
 
 impl OptCat {
-    pub(crate) const ALL: [OptCat; 12] = [
+    pub(crate) const ALL: [OptCat; 13] = [
         OptCat::General,
         OptCat::Display,
         OptCat::Editing,
@@ -46,9 +48,10 @@ impl OptCat {
         OptCat::Shortcuts,
         OptCat::Updates,
         OptCat::Advanced,
+        OptCat::Developer,
     ];
 
-    fn label(self) -> &'static str {
+    pub(in crate::app) fn label(self) -> &'static str {
         match self {
             OptCat::General => "Allgemein",
             OptCat::Display => "Anzeige",
@@ -62,6 +65,7 @@ impl OptCat {
             OptCat::Shortcuts => "Tastenkürzel",
             OptCat::Updates => "Updates",
             OptCat::Advanced => "Erweitert",
+            OptCat::Developer => "Entwickler",
         }
     }
 
@@ -80,6 +84,7 @@ impl OptCat {
             OptCat::Shortcuts => "Eigene Tastenkürzel vergeben und alle Kürzel nachschlagen.",
             OptCat::Updates => "Festlegen, wann Mindfrei nach neuen Versionen sucht.",
             OptCat::Advanced => "KI-Assistenten verbinden, Einstellungen übertragen oder zurücksetzen.",
+            OptCat::Developer => "Alles mitschreiben, was Mindfrei tut, um Fehler zu finden.",
         }
     }
 
@@ -97,6 +102,7 @@ impl OptCat {
             OptCat::Shortcuts => Icon::Keyboard,
             OptCat::Updates => Icon::Update,
             OptCat::Advanced => Icon::Command,
+            OptCat::Developer => Icon::Macro,
         }
     }
 
@@ -171,5 +177,6 @@ fn options_body(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         OptCat::Shortcuts => advanced::shortcuts(app, ui, k),
         OptCat::Updates => advanced::updates(app, ui, k),
         OptCat::Advanced => advanced::advanced(app, ui, k),
+        OptCat::Developer => developer::developer(app, ui, k),
     }
 }

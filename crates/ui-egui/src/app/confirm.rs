@@ -29,6 +29,7 @@ impl Mindfrei {
         if self.show_about {
             let r = Dialog::new(crate::i18n::tr("Über Mindfrei")).width(380.0).button("OK", Role::Default).show(ctx, |ui| {
                 ui.label(egui::RichText::new(format!("Mindfrei {}", env!("CARGO_PKG_VERSION"))).size(18.0).strong());
+                ui.label(crate::i18n::trf("Build {}", &[&mindfrei_core::build::number()]));
                 ui.label(crate::i18n::tr("Nativer Mindmap-Editor in Rust."));
                 ui.add_space(6.0);
                 ui.label(crate::i18n::tr("Code: MIT oder Apache-2.0"));

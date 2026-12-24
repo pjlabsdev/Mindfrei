@@ -78,7 +78,7 @@ impl Mindfrei {
     }
 
     /// Der gewählte Kommentar, solange es ihn gibt und sein Punkt ausgewählt ist.
-    fn current_comment(&self) -> Option<(NodeId, usize)> {
+    pub(in crate::app) fn current_comment(&self) -> Option<(NodeId, usize)> {
         let (id, i) = self.review.comment?;
         (id == self.s.sel && self.s.map.nodes.get(id).is_some_and(|n| n.alive && i < n.comments().len())).then_some((id, i))
     }

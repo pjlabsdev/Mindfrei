@@ -91,7 +91,6 @@ pub const GR_TAB: usize = TABS.len() + 7;
 pub const VIEW_TAB: usize = 5;
 
 /// Name eines Registers, auch der Kontext-Register (deutscher Schlüssel).
-#[cfg(test)]
 pub fn tab_label(tab: usize) -> &'static str {
     match tab {
         TB_TAB => "Schriftkopf",

@@ -2150,6 +2150,7 @@ dependencies = [
  "eframe",
  "egui",
  "image",
+ "log",
  "lopdf",
  "mindfrei-core",
  "muda",

@@ -43,6 +43,10 @@ pub struct SavePage {
 }
 
 impl SavePage {
+    pub(in crate::app) fn error(&self) -> Option<&str> {
+        self.error.as_deref()
+    }
+
     fn open(&mut self, ctx: &egui::Context, folder: Option<PathBuf>) {
         (self.list, self.reading, self.new_folder, self.error) = (None, None, None, None);
         self.folder = folder;

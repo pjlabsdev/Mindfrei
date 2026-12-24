@@ -50,6 +50,33 @@ pub(crate) fn answer(paths: Option<Vec<PathBuf>>, yes: bool) {
     YES.with(|y| y.set(yes));
 }
 
+thread_local! {
+    /// in diesem Bild war ein Fenster des Systems offen
+    static ASKED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// War seit der letzten Frage ein Dateifenster oder eine Rückfrage des Systems offen?
+pub(crate) fn take_asked() -> bool {
+    ASKED.replace(false)
+}
+
+/// Solange ein Fenster des Systems offen ist, wartet Mindfrei und ist nicht eingefroren.
+#[cfg(not(test))]
+fn wait<R>(show: impl FnOnce() -> R) -> R {
+    crate::devlog::busy(false);
+    let answer = show();
+    crate::devlog::busy(true);
+    answer
+}
+
+/// Schreibt ins Protokoll, was im Fenster gewählt wurde.
+fn note(what: &str, answer: Option<String>) {
+    use crate::devlog::{add, Kind, Level};
+    use crate::i18n::tr;
+    ASKED.set(true);
+    add(Level::Info, Kind::Window, format!("{}: {}", tr(what), answer.unwrap_or_else(|| tr("abgebrochen").into())));
+}
+
 /// Wie `rfd::FileDialog`, aber im Test ohne Fenster.
 pub(crate) struct FileDlg {
     req: Request,
@@ -114,53 +141,66 @@ impl FileDlg {
 
     pub(crate) fn pick_file(self) -> Option<PathBuf> {
         #[cfg(test)]
-        return self.ask(Kind::PickFile).and_then(|v| v.into_iter().next());
+        let r = self.ask(Kind::PickFile).and_then(|v| v.into_iter().next());
         #[cfg(not(test))]
-        self.inner.pick_file()
+        let r = wait(|| self.inner.pick_file());
+        note("Datei öffnen", r.as_ref().map(|p| p.display().to_string()));
+        r
     }
 
     pub(crate) fn pick_files(self) -> Option<Vec<PathBuf>> {
         #[cfg(test)]
-        return self.ask(Kind::PickFiles);
+        let r = self.ask(Kind::PickFiles);
         #[cfg(not(test))]
-        self.inner.pick_files()
+        let r = wait(|| self.inner.pick_files());
+        note("Dateien öffnen", r.as_ref().map(|v| v.iter().map(|p| p.display().to_string()).collect::<Vec<_>>().join(", ")));
+        r
     }
 
     pub(crate) fn pick_folder(self) -> Option<PathBuf> {
         #[cfg(test)]
-        return self.ask(Kind::PickFolder).and_then(|v| v.into_iter().next());
+        let r = self.ask(Kind::PickFolder).and_then(|v| v.into_iter().next());
         #[cfg(not(test))]
-        self.inner.pick_folder()
+        let r = wait(|| self.inner.pick_folder());
+        note("Ordner wählen", r.as_ref().map(|p| p.display().to_string()));
+        r
     }
 
     pub(crate) fn save_file(self) -> Option<PathBuf> {
         #[cfg(test)]
-        return self.ask(Kind::SaveFile).and_then(|v| v.into_iter().next());
+        let r = self.ask(Kind::SaveFile).and_then(|v| v.into_iter().next());
         #[cfg(not(test))]
-        self.inner.save_file()
+        let r = wait(|| self.inner.save_file());
+        note("Datei speichern", r.as_ref().map(|p| p.display().to_string()));
+        r
     }
 }
 
-/// Test: hält fest, dass `path` außerhalb der App geöffnet würde, und sagt `true`; sonst `false`.
+/// Schreibt ins Protokoll, dass `path` außerhalb der App geöffnet wird. `true` im Test: Dort
+/// öffnet sich nichts.
 pub(crate) fn record(kind: Kind, path: &std::path::Path) -> bool {
+    use crate::devlog::{add, Kind as Line, Level};
+    let what = if kind == Kind::Folder { "Zeigen im Dateimanager: {}" } else { "Öffnen im zugeordneten Programm: {}" };
+    add(Level::Info, Line::Effect, crate::i18n::trf(what, &[&path.display()]));
     #[cfg(test)]
     LOG.with(|l| l.borrow_mut().push(Request { kind: Some(kind), file_name: path.display().to_string(), ..Default::default() }));
-    #[cfg(not(test))]
-    let _ = (kind, path);
     cfg!(test)
 }
 
 /// Warnende Ja/Nein-Rückfrage; `true` bei Ja.
 pub(crate) fn confirm(title: &str, text: &str) -> bool {
     #[cfg(test)]
-    {
+    let yes = {
         LOG.with(|l| l.borrow_mut().push(Request { kind: Some(Kind::Confirm), title: title.into(), file_name: text.into(), ..Default::default() }));
         YES.with(|y| y.get())
-    }
+    };
     #[cfg(not(test))]
-    {
-        rfd::MessageDialog::new().set_level(rfd::MessageLevel::Warning).set_title(title).set_description(text).set_buttons(rfd::MessageButtons::YesNo).show() == rfd::MessageDialogResult::Yes
-    }
+    let yes = {
+        let ask = rfd::MessageDialog::new().set_level(rfd::MessageLevel::Warning).set_title(title).set_description(text).set_buttons(rfd::MessageButtons::YesNo);
+        wait(|| ask.show()) == rfd::MessageDialogResult::Yes
+    };
+    note(title, Some(crate::i18n::tr(if yes { "ja" } else { "nein" }).into()));
+    yes
 }
 
 #[cfg(test)]

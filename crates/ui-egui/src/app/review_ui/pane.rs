@@ -106,7 +106,7 @@ impl Mindfrei {
                 if let Some(p) = place {
                     job.append(&format!("\n{p}"), 0.0, dim);
                 }
-                if card(ui, k, h.id == self.s.sel && !self.no_topic(), job).clicked() {
+                if card(ui, k, h.id == self.s.sel && !self.no_topic(), job).means(|| trf("Treffer an Punkt {}", &[&h.id])).clicked() {
                     pick = Some(h.id);
                 }
             }
@@ -146,7 +146,7 @@ impl Mindfrei {
                 job.append(&format!("  {}\n", c.date), 0.0, dim.clone());
                 job.append(&c.text, 0.0, TextFormat { font_id: FontId::proportional(13.0), color: k.text, ..Default::default() });
                 job.append(&format!("\n{}", first_line(&self.s.map.nodes[c.id].text)), 0.0, dim);
-                if card(ui, k, current == Some((c.id, c.index)), job).clicked() {
+                if card(ui, k, current == Some((c.id, c.index)), job).means(|| trf("Kommentar an Punkt {}", &[&c.id])).clicked() {
                     pick = Some((c.id, c.index));
                 }
             }

@@ -628,6 +628,7 @@ Sous l’aperçu, vous agrandissez et réduisez la feuille, l’affichez en larg
 - **Raccourcis clavier :** vos propres raccourcis pour chaque commande, puis tous les raccourcis par thème.
 - **Mises à jour :** rechercher les mises à jour une fois par jour au démarrage, rechercher maintenant, version installée.
 - **Avancé :** le réglage à copier pour les assistants IA compatibles MCP. **Exporter les paramètres** enregistre tous les paramètres avec vos raccourcis, thèmes, couleurs, mots et modèles de feuille normalisée dans un fichier ; **Importer les paramètres** les applique, y compris sur un autre ordinateur.
+- **Développeur :** Le **mode développeur** écrit dans un fichier journal quel bouton et quel raccourci a été utilisé et quand, ce qui a été déclenché, ce qui ne l’a pas été et pourquoi, ainsi que tous les messages d’erreur. Les clics droits, les glissements et le défilement y figurent aussi ; pour la saisie, le champ, mais jamais le texte. **Afficher le journal** ouvre le journal en cours avec filtre et recherche ; vous pouvez aussi y placer un repère pour retrouver un endroit. Tout ce qu’un clic déclenche porte le même numéro (par exemple #12). Les textes des cartes n’y figurent que si vous l’activez, et le journal reste sur votre ordinateur. Avant une action, le journal note aussi l’état (affichage, taille de la carte, sélection, fenêtre) et, au début, la version et le numéro de build. Les assistants IA lisent le journal par MCP avec `read_log`.
 
 **Tous les paramètres par défaut** rétablit tout.
 

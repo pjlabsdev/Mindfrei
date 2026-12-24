@@ -19,6 +19,7 @@ mod backstage;
 mod chrome;
 mod date_field;
 mod date_picker;
+mod devmode;
 mod dialog;
 mod extras;
 pub mod draw;
@@ -187,6 +188,8 @@ pub struct Mindfrei {
     s: Session,
     /// einstellbares Verhalten (Datei › Optionen)
     beh: Behaviour,
+    /// Beobachtung für das Protokoll des Entwicklermodus
+    dev: devmode::DevMode,
     /// Symbolleiste für den Schnellzugriff und ihr Fenster „Weitere Befehle“
     quick: quick::QuickAccess,
     quick_dlg: Option<quick::Editor>,

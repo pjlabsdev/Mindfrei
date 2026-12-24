@@ -115,6 +115,7 @@ impl Mindfrei {
             "format": FORMAT,
             "version": 1,
             "app": env!("CARGO_PKG_VERSION"),
+            "build": mindfrei_core::build::number(),
             "settings": s,
             "words": mindfrei_core::spell::personal_words(),
             "sheetTemplates": own.iter().map(|t| t.to_json()).collect::<Vec<_>>(),

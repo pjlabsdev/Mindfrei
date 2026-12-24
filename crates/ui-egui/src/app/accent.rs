@@ -8,7 +8,20 @@ use egui::Color32;
 use std::sync::atomic::{AtomicU32, Ordering};
 
 /// Grundfarbe für `Tok`; 0 = Türkis von Mindfrei, sonst 0xFF_RRGGBB.
+#[cfg(not(test))]
 static BASE: AtomicU32 = AtomicU32::new(0);
+// in Tests je Faden, damit parallele Tests sich die Farbe nicht gegenseitig umstellen
+#[cfg(test)]
+thread_local! {
+    static BASE: AtomicU32 = const { AtomicU32::new(0) };
+}
+
+fn base<R>(f: impl FnOnce(&AtomicU32) -> R) -> R {
+    #[cfg(test)]
+    return BASE.with(f);
+    #[cfg(not(test))]
+    f(&BASE)
+}
 
 /// Wert der Einstellung für das Türkis von Mindfrei
 pub const MINDFREI: &str = "mindfrei";
@@ -49,12 +62,13 @@ pub fn resolve(setting: Option<&str>) -> Option<Color32> {
 
 /// Setzt die Grundfarbe für alle `Tok` (None = Türkis von Mindfrei).
 pub fn set_base(c: Option<Color32>) {
-    BASE.store(c.map_or(0, |c| 0xFF00_0000 | (c.r() as u32) << 16 | (c.g() as u32) << 8 | c.b() as u32), Ordering::Relaxed);
+    let v = c.map_or(0, |c| 0xFF00_0000 | (c.r() as u32) << 16 | (c.g() as u32) << 8 | c.b() as u32);
+    base(|b| b.store(v, Ordering::Relaxed));
 }
 
 /// Akzent, weicher Akzent (Hintergrund), Schrift auf Akzent – oder None für das Türkis.
 pub fn derived(dark: bool) -> Option<(Color32, Color32, Color32)> {
-    let v = BASE.load(Ordering::Relaxed);
+    let v = base(|b| b.load(Ordering::Relaxed));
     (v != 0).then(|| derive(rgb(v & 0xFF_FFFF), dark))
 }
 

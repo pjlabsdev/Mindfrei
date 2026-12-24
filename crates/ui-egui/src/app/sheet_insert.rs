@@ -49,7 +49,7 @@ impl Mindfrei {
         let mut ps = self.page_setup();
         if id != "sheet.import" {
             let mut trial = Session::new(self.s.map.clone());
-            if trial.execute(id, params.clone()).is_err() {
+            if mindfrei_core::watch::unwatched(|| trial.execute(id, params.clone())).is_err() {
                 return false;
             }
             ps = trial.map.style.page.as_deref().map(PageSetup::decode).unwrap_or_default();

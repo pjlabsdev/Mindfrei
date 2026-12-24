@@ -7,6 +7,9 @@
 //! Esc und der Schließen-Knopf brechen ab. Modale Dialoge sperren die App dahinter,
 //! ohne sie abzudunkeln, und lassen sich an jeder freien Stelle verschieben.
 
+#[cfg(test)]
+mod tests;
+
 use super::ribbon::Tok;
 use super::syslook::{refuse_key, Gate, Gated as _, Look, Tips as _};
 use egui::{vec2, Align, Align2, Color32, CornerRadius, FontId, Id, Key, Layout, Margin, Modifiers, Order, Pos2, Rect, RichText, Sense, Stroke, Ui, Vec2};
@@ -120,10 +123,11 @@ impl Dialog {
         let screen = ctx.content_rect();
         if self.modal {
             // Sperrt die App dahinter (Klicks gehen ins Leere), ohne sie abzudunkeln – wie in Office.
-            egui::Area::new(self.id.with("sperre")).order(Order::Middle).fixed_pos(screen.min).interactable(true).show(ctx, |ui| {
+            egui::Area::new(barrier(self.id)).order(Order::Middle).fixed_pos(screen.min).interactable(true).show(ctx, |ui| {
                 ui.allocate_rect(screen, Sense::click_and_drag());
             });
         }
+        super::devmode::window_shown(ctx, self.id, &self.title);
         let radius = look.dialog_radius();
         let frame = egui::Frame::new()
             .fill(k.window)
@@ -144,8 +148,10 @@ impl Dialog {
             None => win.pivot(Align2::CENTER_CENTER).default_pos(screen.center() - vec2(0.0, screen.height() * 0.08)),
         };
         let mut pressed: Option<&'static str> = None;
-        // Esc schließt auch, wenn ein Textfeld die Taste sonst für sich nimmt (wie in Office)
-        let mut close = self.modal && !self.passive && ctx.input(|i| i.key_pressed(Key::Escape) && i.modifiers.is_none());
+        // Esc schließt auch, wenn ein Textfeld die Taste sonst für sich nimmt, aber eine offene Liste
+        // vor dem Fenster (wie in Office)
+        let list = egui::Popup::is_any_open(ctx);
+        let mut close = self.modal && !self.passive && !list && ctx.input(|i| i.key_pressed(Key::Escape) && i.modifiers.is_none());
         let resp = win.show(ctx, |ui| {
             // lange Übersetzungen: das Fenster wächst, die Schaltflächen schieben sich nicht übereinander
             let width = self.width.max(footer_width(ui, &self.buttons));
@@ -182,8 +188,10 @@ impl Dialog {
             }
         }
         let on_top = !self.passive && (self.modal || resp.as_ref().is_some_and(|r| top_dialog(ctx) == Some(r.response.layer_id)));
-        if on_top && ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape)) {
-            close = true;
+        // hat Esc gerade eine Liste geschlossen, gilt die Taste auch nicht mehr für das, was dahinter liegt
+        let used = list && !egui::Popup::is_any_open(ctx);
+        if (on_top || used) && ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape)) {
+            close |= !list;
         }
         if on_top && self.enter && pressed.is_none() && ctx.input(|i| i.key_pressed(Key::Enter) && i.modifiers.is_none()) {
             match self.buttons.iter().find(|b| b.role == Role::Default) {
@@ -198,6 +206,11 @@ impl Dialog {
         let cancel = close || pressed.is_some_and(|p| self.buttons.iter().any(|b| b.key == p && b.role == Role::Cancel));
         Reply { pressed, cancel }
     }
+}
+
+/// Kennung der unsichtbaren Fläche, mit der das Fenster `id` alles hinter sich sperrt.
+pub fn barrier(id: Id) -> Id {
+    id.with("sperre")
 }
 
 /// Fortschritt (0 bis 1), seit etwas zu sehen ist: `id` meldet sich hier in jedem Bild, in dem es das ist.

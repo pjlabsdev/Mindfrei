@@ -37,6 +37,7 @@ pub(in crate::app) fn table_menu(app: &mut Mindfrei, ui: &mut Ui) {
         }
     }
     let title = over.map_or(crate::i18n::tr("Tabelle einfügen").to_string(), |(a, b)| crate::i18n::trf("{}×{}-Tabelle", &[&b, &a]));
+    let resp = resp.means(|| title.clone());
     ui.painter().text(title_at.left_center() + vec2(6.0, 0.0), Align2::LEFT_CENTER, title, FontId::new(12.5, draw::ui_bold()), k.text);
     app.tbl.preview = over;
     if resp.clicked() || resp.drag_stopped() {

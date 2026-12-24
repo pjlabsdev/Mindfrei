@@ -97,6 +97,8 @@ fn action(r: &mut Rng, at: &mut Pos2, size: Vec2) -> Vec<Vec<Event>> {
 fn run(seed: u64, steps: usize) {
     let ctx = egui::Context::default();
     let mut app = Mindfrei::with_settings(&ctx, Settings { auto_update: false, ..Settings::default() });
+    // jeder zweite Lauf mit eingeschaltetem Entwicklermodus
+    app.beh.dev.on = seed.is_multiple_of(2);
     app.s = Session::new(sample());
     let mut r = Rng(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1);
     let (mut time, mut at) = (0.0, pos2(700.0, 500.0));
@@ -129,7 +131,7 @@ fn run(seed: u64, steps: usize) {
             }
             let raw = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, size)), time: Some(time), events, ..Default::default() };
             let t = std::time::Instant::now();
-            let mut out = ctx.run_ui(raw, |ui| app.frame_ui(ui));
+            let mut out = ctx.run_ui(raw, |ui| app.watched_frame(ui));
             out.textures_delta.clear();
             let ms = t.elapsed().as_secs_f64() * 1e3;
             if ms > slow {

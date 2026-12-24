@@ -29,6 +29,7 @@ impl Mindfrei {
             let on = i == cur;
             let g = ui.painter().layout_no_wrap(crate::i18n::tr_dyn(title), FontId::proportional(12.5), if on { k.text } else { k.dim });
             let (r, resp) = ui.allocate_exact_size(vec2(g.size().x + 18.0, 20.0), Sense::click());
+            let resp = resp.means(|| crate::i18n::trf("Seite {}", &[&(i + 1)]));
             if on {
                 // nach dem Wechsel und nach neuer Breite in Sicht holen, wenn nicht alle Reiter Platz haben
                 let shown = egui::Id::unique("pj_page_shown");
@@ -249,6 +250,7 @@ impl Mindfrei {
                             ui.set_min_height(120.0);
                             // Spaltenkopf
                             let (hr, hresp) = ui.allocate_exact_size(vec2(col_w, 26.0), Sense::click());
+                            let hresp = hresp.means(|| crate::i18n::trf("Spaltenkopf von Punkt {}", &[&c]));
                             ui.painter().rect_filled(Rect::from_min_size(hr.min, vec2(4.0, hr.height())), 2.0, col);
                             let editing_head = self.board.edit.as_ref().is_some_and(|e| e.0 == c);
                             if !editing_head {

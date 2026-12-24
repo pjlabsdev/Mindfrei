@@ -14,6 +14,8 @@ const PAD: f32 = 11.0;
 struct Look {
     icon: Option<Icon>,
     on: Option<bool>,
+    /// eine von mehreren Möglichkeiten, kein Umschalter
+    choice: bool,
     menu: bool,
 }
 
@@ -29,7 +31,7 @@ fn paint(ui: &mut Ui, text: &str, look: Look) -> Response {
     let tail = if text.is_empty() { pad } else { PAD } + if look.menu { 14.0 } else { 0.0 };
     let (rect, resp) = ui.allocate_exact_size(vec2(pad + lead + g.size().x + tail, H), Sense::click());
     resp.widget_info(|| match look.on {
-        Some(on) => WidgetInfo::selected(egui::Role::Button, enabled, on, text),
+        Some(on) => WidgetInfo::selected(if look.choice { egui::Role::RadioButton } else { egui::Role::Switch }, enabled, on, text),
         None => WidgetInfo::labeled(egui::Role::Button, enabled, text),
     });
     let p = ui.painter();
@@ -93,9 +95,14 @@ pub fn pane_button_if(ui: &mut Ui, gate: impl Into<Gate>, icon: impl Into<Option
     explain(r, &gate, button_name(text, tip), tip, text.is_empty())
 }
 
-/// Umschalter bzw. eine von mehreren Möglichkeiten.
+/// Umschalter: Ein Klick auf den eingeschalteten schaltet ihn aus.
 pub fn pane_toggle(ui: &mut Ui, on: bool, text: &str) -> Response {
     paint(ui, text, Look { on: Some(on), ..Default::default() })
+}
+
+/// Eine von mehreren Möglichkeiten; ein Klick auf die gewählte ändert nichts.
+pub fn pane_choice(ui: &mut Ui, on: bool, text: &str) -> Response {
+    paint(ui, text, Look { on: Some(on), choice: true, ..Default::default() })
 }
 
 /// Umschalter nur mit Symbol (fett, kursiv …).

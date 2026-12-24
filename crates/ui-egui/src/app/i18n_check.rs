@@ -331,8 +331,12 @@ impl Check {
 
 /// Texte, die in jeder Sprache gleich bleiben dürfen, ohne im Katalog zu stehen.
 fn neutral(t: &str) -> bool {
+    // Buildnummer und Commit
+    if t.contains(mindfrei_core::build::NUMBER) {
+        return true;
+    }
     let letters = t.chars().filter(|c| c.is_alphabetic()).count();
-    let en_values = crate::i18n::languages().iter().find(|l| l.code == "en").map(crate::i18n::Lang::values).unwrap_or_default();
+    let en_values = crate::i18n::languages().iter().find(|l| l.code == "en").map(crate::i18n::Lang::values).cloned().unwrap_or_default();
     // Zeile eines mehrzeiligen, übersetzten Textes (Umbruch im Menüband).
     let piece = |p: &str| {
         !p.contains(' ')
@@ -381,7 +385,7 @@ fn neutral(t: &str) -> bool {
 fn everything_visible_is_translated() {
     let de = Check::walk("de");
     let en = Check::walk("en");
-    let en_values = crate::i18n::languages().iter().find(|l| l.code == "en").map(crate::i18n::Lang::values).unwrap_or_default();
+    let en_values = crate::i18n::languages().iter().find(|l| l.code == "en").map(crate::i18n::Lang::values).cloned().unwrap_or_default();
     let list: Vec<String> = en
         .iter()
         .filter(|(t, _)| !t.is_empty() && !en_values.contains(t.as_str()) && !neutral(t) && (de.contains_key(*t) || german(t, &en_values)))

@@ -246,6 +246,8 @@ impl Mindfrei {
         self.exported = targets.first().cloned();
         // wie „Datei nach dem Veröffentlichen öffnen“ in Office
         if kind == "pdf" && self.beh.open_pdf {
+            // geht das Öffnen schief, steht gleich nur noch das in der Statusleiste
+            self.log_status();
             self.open_outside(p);
         }
         true

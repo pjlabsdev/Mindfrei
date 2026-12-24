@@ -146,6 +146,8 @@ pub(super) struct Behaviour {
     pub(super) open_pdf: bool,
     /// Ordner, in dem neue Mindmaps gespeichert werden; `None` = Dokumente
     pub(super) save_dir: Option<PathBuf>,
+    /// Entwicklermodus mit Protokoll
+    pub(super) dev: devmode::DevOptions,
 }
 
 impl Default for Behaviour {
@@ -171,6 +173,7 @@ impl Default for Behaviour {
             hint_secs: notice::SECS,
             open_pdf: true,
             save_dir: None,
+            dev: Default::default(),
         }
     }
 }

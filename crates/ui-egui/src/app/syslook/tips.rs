@@ -23,7 +23,52 @@ fn shown(r: &egui::Response) -> Shown {
     r.ctx.data(|d| d.get_temp(id())).unwrap_or(Shown(true, true))
 }
 
+/// Was die Bedienelemente, die in einem Bild gedrückt sind, für das Protokoll über sich sagen.
+type Said = (u64, Vec<(egui::Id, String)>);
+
+/// Fragt nach dem Namen von etwas, das der Druck nicht erreicht hat, weil ein Fenster davor es sperrt.
+pub fn ask_name(ctx: &egui::Context, of: Option<egui::Id>) {
+    ctx.data_mut(|d| d.insert_temp(id().with("ask"), of));
+}
+
+fn say(r: &egui::Response, key: egui::Id, text: impl FnOnce() -> String) {
+    if !crate::devlog::on() {
+        return;
+    }
+    let asked = || r.ctx.data(|d| d.get_temp::<Option<egui::Id>>(id().with("ask"))).flatten() == Some(r.id);
+    if r.clicked() || r.secondary_clicked() || r.is_pointer_button_down_on() || asked() {
+        let (frame, text) = (r.ctx.cumulative_frame_nr(), text());
+        r.ctx.data_mut(|d| {
+            let said = d.get_temp_mut_or_default::<Said>(key);
+            if said.0 != frame {
+                *said = (frame, Vec::new());
+            }
+            said.1.push((r.id, text));
+        });
+    }
+}
+
+/// Unter einem Druck können zwei Bedienelemente liegen, eins für den Klick und eins für das Ziehen:
+/// `by` sagt, welches gemeint ist; `None` nimmt das letzte.
+fn said(ctx: &egui::Context, key: egui::Id, by: Option<egui::Id>) -> Option<String> {
+    let frame = ctx.cumulative_frame_nr();
+    let mut all = ctx.data(|d| d.get_temp::<Said>(key)).filter(|s| s.0 == frame)?.1;
+    let at = by.map_or(all.len().checked_sub(1), |by| all.iter().rposition(|s| s.0 == by))?;
+    Some(all.swap_remove(at).1)
+}
+
+/// Infotext dessen, was in diesem Bild gedrückt ist: sein Name im Protokoll.
+pub fn pressed_tip(ctx: &egui::Context, by: Option<egui::Id>) -> Option<String> {
+    said(ctx, id(), by)
+}
+
+/// Wie sich das Gedrückte selbst nennt ([`Tips::means`]).
+pub fn pressed_name(ctx: &egui::Context, by: Option<egui::Id>) -> Option<String> {
+    said(ctx, id().with("name"), by)
+}
+
 fn show(r: egui::Response, on: bool, text: String) -> egui::Response {
+    say(&r, id(), || text.clone());
     if !on || text.is_empty() {
         return r;
     }
@@ -36,6 +81,9 @@ pub trait Tips {
     fn tip(self, text: impl Into<String>) -> Self;
     /// Infotext eines Symbols ohne Beschriftung
     fn tip_icon(self, text: impl Into<String>) -> Self;
+    /// Name im Protokoll für etwas, das zu einem Punkt gehört („Balken von Punkt 3“): Die Texte
+    /// darauf stammen aus der Mindmap und stehen dort nicht.
+    fn means(self, name: impl FnOnce() -> String) -> Self;
 }
 
 impl Tips for egui::Response {
@@ -46,6 +94,10 @@ impl Tips for egui::Response {
     fn tip_icon(self, text: impl Into<String>) -> Self {
         let on = shown(&self).1;
         show(self, on, text.into())
+    }
+    fn means(self, name: impl FnOnce() -> String) -> Self {
+        say(&self, id().with("name"), name);
+        self
     }
 }
 

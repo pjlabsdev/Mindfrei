@@ -35,6 +35,7 @@ impl Mindfrei {
                 let r = Rect::from_min_size(pos2(bar.left() + 6.0 + i as f32 * bw, bar.top() + 4.0), vec2(bw - 4.0, 26.0));
                 let on = self.ink.tool == *tool;
                 let hit = ui.interact(r, ui.scope_id().with(("ink", i)), Sense::click());
+                hit.widget_info(|| egui::WidgetInfo::selected(egui::Role::RadioButton, true, on, crate::i18n::tr(label)));
                 if on || hit.hovered() {
                     painter.rect_filled(r, 5.0, if on { k.accent_soft } else { k.hover });
                 }
@@ -46,6 +47,7 @@ impl Mindfrei {
             }
             let r = Rect::from_min_size(pos2(bar.left() + 6.0 + tools.len() as f32 * bw, bar.top() + 4.0), vec2(bw - 4.0, 26.0));
             let hit = ui.interact(r, ui.scope_id().with("ink-clear"), Sense::click());
+            hit.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, crate::i18n::tr("Leeren")));
             if hit.hovered() {
                 painter.rect_filled(r, 5.0, k.hover);
             }
@@ -359,7 +361,7 @@ pub struct Stroke2 {
 /// Zeichnungen der laufenden Präsentation (nur für diese Vorführung, nicht in der Datei)
 #[derive(Default)]
 pub struct Ink {
-    pub(super) tool: InkTool,
+    pub(in crate::app) tool: InkTool,
     pub(super) strokes: std::collections::HashMap<usize, Vec<Stroke2>>,
     pub(super) current: Vec<Pos2>,
     pub(super) trail: Vec<(Pos2, f64)>,

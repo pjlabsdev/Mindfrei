@@ -104,7 +104,7 @@ fn run(args: &[String]) -> Result<(), String> {
     let need_file = || file.ok_or_else(|| "Datei fehlt".to_string());
     match cmd {
         "help" | "-h" | "--help" => println!("{HELP}"),
-        "-V" | "--version" => println!("mindfrei-cli {}", env!("CARGO_PKG_VERSION")),
+        "-V" | "--version" => println!("mindfrei-cli {}", mindfrei_core::build::full()),
         "update-check" => match mindfrei_ui_egui::update::check()? {
             Some(r) => println!("Neue Version {} verfügbar: {}", r.version, r.page),
             None => println!("Mindfrei {} ist aktuell", env!("CARGO_PKG_VERSION")),

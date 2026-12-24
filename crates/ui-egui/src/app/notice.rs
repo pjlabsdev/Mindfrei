@@ -105,6 +105,7 @@ impl Mindfrei {
             Some(w) => format!("{}: {why}", tr_dyn(w)),
             None => why.clone(),
         };
+        self.dev_told(kind, what, &why);
         // abgeschaltet reicht die Statuszeile; ein Fehler erscheint trotzdem, wo es keine gibt
         let bar = self.backstage.is_none() && !self.zen && self.present.is_none();
         if !self.beh.hints && (bar || kind != Kind::Failed) {
@@ -143,6 +144,7 @@ impl Mindfrei {
     /// Klick auf eine ausgegraute Schaltfläche in diesem Bild.
     pub(super) fn take_refused(&mut self, ctx: &egui::Context) {
         if let Some(Refused { what, why }) = syslook::take_refused(ctx) {
+            self.dev.grey = Some(what.clone().unwrap_or_default());
             self.refuse(what.as_deref(), if why.is_empty() { NO_REASON } else { &why });
         }
     }

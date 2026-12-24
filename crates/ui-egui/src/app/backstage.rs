@@ -56,7 +56,7 @@ pub enum Page {
 }
 
 impl Page {
-    fn label(self) -> &'static str {
+    pub(super) fn label(self) -> &'static str {
         match self {
             Page::Home => "Start",
             Page::New => "Neu",
@@ -95,11 +95,13 @@ struct Out {
 /// macht er Platz: Der Befehl wirkt auf der Arbeitsfläche oder öffnet dort ein Fenster.
 pub(super) fn stays_for(id: &str) -> bool {
     id.starts_with("view.ui")
+        || id.starts_with("dev.")
         || ["file.print", "file.reveal", "file.copyPath", "file.autosave", "help.manual", "help.update", "view.darkMode", "window.minimize", "app.quit", "app.close"].contains(&id)
 }
 
 pub fn show(app: &mut Mindfrei, root: &mut Ui) {
     let Some(page) = app.backstage else { return };
+    let list = egui::Popup::is_any_open(root.ctx());
     let k = Tok::of(app.theme());
     let t = app.theme().clone();
     let mut out = Out::default();
@@ -205,7 +207,8 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
     });
 
     if !ui_has_focus(root) && root.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape)) {
-        out.close = true;
+        // eine offene Liste schließt zuerst, die Seite erst beim nächsten Mal
+        out.close |= !list;
     }
     if let Some(p) = out.page {
         app.backstage = Some(p);

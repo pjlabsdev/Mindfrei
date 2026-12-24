@@ -33,13 +33,14 @@ impl Mindfrei {
         self.color_window(ctx);
         self.crash_window(ctx);
         self.poll_reminders(ctx);
+        self.log_window(ctx);
         chrome::palette(self, ctx);
     }
 }
 
 impl eframe::App for Mindfrei {
     fn ui(&mut self, root: &mut egui::Ui, _frame: &mut eframe::Frame) {
-        self.frame_ui(root);
+        self.watched_frame(root);
     }
 
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
@@ -53,6 +54,7 @@ impl eframe::App for Mindfrei {
     #[cfg(not(target_arch = "wasm32"))]
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
         self.finish_printing(std::time::Duration::from_secs(20));
+        self.close_devlog();
     }
 }
 
@@ -203,6 +205,7 @@ impl Mindfrei {
             self.sheet_window(ctx);
             #[cfg(not(target_arch = "wasm32"))]
             self.settings_import_dialog(ctx);
+            self.log_window(ctx);
             self.manual_pane(root);
             backstage::show(self, root);
             self.confirm_dialog(ctx);
@@ -268,6 +271,7 @@ impl Mindfrei {
         let area = egui::CentralPanel::default()
             .frame(egui::Frame::new().fill(bg))
             .show(root, |ui| {
+                self.dev.center = Some(ui.max_rect());
                 motion::appear(ui, egui::Id::unique("pj_view"), &(self.view, self.document, false), motion::SHORT);
                 match self.view {
                     View::Map => self.canvas(ui),

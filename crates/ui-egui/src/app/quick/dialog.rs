@@ -260,12 +260,13 @@ fn row(ui: &mut Ui, k: &Tok, w: f32, id: &str, on: bool, used: bool) -> egui::Re
     }
     let c = if used { k.disabled } else { k.text };
     let font = FontId::proportional(13.0);
+    let text = if id == SEP { tr("<Trennzeichen>").to_string() } else { name_of(id) };
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::ListBoxOption, true, on, &text));
     if id == SEP {
-        ui.painter().text(pos2(r.left() + 8.0, r.center().y), Align2::LEFT_CENTER, tr("<Trennzeichen>"), font, c);
+        ui.painter().text(pos2(r.left() + 8.0, r.center().y), Align2::LEFT_CENTER, text, font, c);
         return resp;
     }
     paint_command(ui.painter(), Rect::from_center_size(pos2(r.left() + 16.0, r.center().y), vec2(20.0, 20.0)), id, c, if used { c } else { k.accent });
-    let text = name_of(id);
     let mut job = egui::text::LayoutJob::simple_singleline(text.clone(), font, c);
     job.wrap = egui::text::TextWrapping::truncate_at_width((w - 38.0).max(20.0));
     let g = ui.painter().layout_job(job);

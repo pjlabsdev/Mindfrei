@@ -44,9 +44,17 @@ impl Session {
     /// lesen sollte.
     pub fn why_unchanged(&self) -> Option<String> {
         let (id, at) = self.unchanged?;
+        Some(self.idle_reason(id, at).map(String::from).unwrap_or_else(|| {
+            let params = find_command(id).map_or("", |c| c.params);
+            format!("es war schon so, oder ein Parameter fehlt oder heißt anders. Parameter: {params}")
+        }))
+    }
+
+    /// Warum der Befehl an diesem Punkt nichts ändert, wo der Grund feststeht.
+    pub(super) fn idle_reason(&self, id: &str, at: NodeId) -> Option<&'static str> {
         // Hauptäste rücken auf ihrer Seite der Zeichnung weiter, in der Gliederung stehen die Seiten gemischt
         let row = self.map.nodes.get(at).and_then(|n| n.parent).map_or(&[][..], |p| &self.map.nodes[p].children);
-        let why = match id {
+        Some(match id {
             "node.moveUp" if row.first() != Some(&at) => "auf seiner Seite der Zeichnung steht der Punkt schon ganz oben. Mit `list: true` rückt er in der Gliederung weiter",
             "node.moveDown" if row.last() != Some(&at) => "auf seiner Seite der Zeichnung steht der Punkt schon ganz unten. Mit `list: true` rückt er in der Gliederung weiter",
             "node.moveUp" | "node.moveTop" => "der Punkt steht schon an erster Stelle",
@@ -66,12 +74,8 @@ impl Session {
             "task.dropPlan" => "es ist kein Plan festgehalten",
             "file.embedImages" => "es gibt keine verknüpften Bilder, oder sie ließen sich nicht laden (siehe `failed`)",
             "file.restoreVersion" => "die Map ist schon auf diesem Stand",
-            _ => {
-                let params = find_command(id).map_or("", |c| c.params);
-                return Some(format!("es war schon so, oder ein Parameter fehlt oder heißt anders. Parameter: {params}"));
-            }
-        };
-        Some(why.into())
+            _ => return None,
+        })
     }
 }
 

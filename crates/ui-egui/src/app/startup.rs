@@ -29,6 +29,8 @@ impl Mindfrei {
         let start = settings.behaviour.start;
         let last_file = settings.last_file.clone().filter(|_| start == behaviour::StartWith::LastFile);
         let mut app = Self::with_settings(&cc.egui_ctx, settings);
+        // schon das Öffnen der ersten Datei gehört ins Protokoll
+        app.sync_devlog();
         #[cfg(not(target_arch = "wasm32"))]
         {
             app.crash_report = extras::take_crash_report();
@@ -73,6 +75,7 @@ impl Mindfrei {
         let mut app = Self {
             s: Session::new(welcome::welcome_map()),
             beh: settings.behaviour.clone(),
+            dev: Default::default(),
             quick: settings.quick.clone(),
             quick_dlg: None,
             quick_page: Default::default(),

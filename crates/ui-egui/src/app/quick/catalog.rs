@@ -123,7 +123,7 @@ pub fn tab_of(id: &str) -> Option<&'static str> {
         _ if any(&["view.level."]) => "Ansicht",
         _ if any(&["table.option.", "table.border."]) => "Tabellenentwurf",
         _ if any(&["table.quick."]) => "Einfügen",
-        "help.manual" | "help.keys" | "help.about" | "help.update" => "Hilfe",
+        "help.manual" | "help.keys" | "help.about" | "help.update" | "dev.mode" | "dev.log" | "dev.file" => "Hilfe",
         "view.pageTools" => "Papierformat",
         "view.gridSettings" => "Ansicht",
         "style.gridSnap" => "Raster",

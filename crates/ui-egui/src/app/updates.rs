@@ -27,6 +27,14 @@ pub struct Updates {
 }
 
 impl Updates {
+    /// Woran die letzte Suche oder Installation scheiterte.
+    pub(super) fn failure(&self) -> Option<String> {
+        match self.get() {
+            UpdState::Failed(e) => Some(e),
+            _ => None,
+        }
+    }
+
     fn get(&self) -> UpdState {
         self.state.lock().map(|s| s.clone()).unwrap_or_default()
     }
@@ -116,7 +124,7 @@ impl Mindfrei {
             d = d.button(m, Role::Default);
         }
         let r = d.button("Schließen", Role::Cancel).show(ctx, |ui| {
-            ui.label(crate::i18n::trf("Installiert: Mindfrei {}", &[&crate::update::CURRENT]));
+            ui.label(crate::i18n::trf("Installiert: Mindfrei {}", &[&mindfrei_core::build::full()]));
             ui.add_space(6.0);
             match &state {
                 UpdState::Idle | UpdState::Checking => {

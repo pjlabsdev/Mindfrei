@@ -93,7 +93,14 @@ impl Mindfrei {
             if !rect.is_positive() && self.gantt_drag.is_none_or(|d| d.id != id) {
                 continue;
             }
-            let r = ui.interact(rect, ui.scope_id().with(("gantt-bar", id, part)), Sense::click_and_drag());
+            let r = ui.interact(rect, ui.scope_id().with(("gantt-bar", id, part)), Sense::click_and_drag()).means(|| {
+                let what = match part {
+                    Part::Move => "Balken von Punkt {}",
+                    Part::Start => "Anfang des Balkens von Punkt {}",
+                    Part::End => "Ende des Balkens von Punkt {}",
+                };
+                crate::i18n::trf(what, &[&id])
+            });
             let cursor = if part != Part::Move {
                 egui::CursorIcon::ResizeHorizontal
             } else if r.dragged() {

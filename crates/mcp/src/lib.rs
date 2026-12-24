@@ -20,7 +20,7 @@ paste_outline (eingerückter Text oder Markdown wird zu Punkten), find_nodes, ex
 inspect.style, inspect.templates, inspect.icons. Weitere Bereiche über execute_command: Aufgaben und Zeitplan (node.task, \
 task.*, inspect.tasks), Tabellen (table.*), Bilder (image.*), Seiten (page.*), Folien (slide.*), Papier, Rahmen und Schriftkopf \
 (style.paper, sheet.*, inspect.page), Raster (grid.*), Kommentare, Fundstellen und Wortzahl (inspect.comments, inspect.matches, inspect.words), \
-Rechtschreibung (spell.*), Makros für wiederkehrende Schritte (macro.*). Änderungen \
+Rechtschreibung (spell.*), Makros für wiederkehrende Schritte (macro.*). Fehler der App nachgehen: read_log. Änderungen \
 landen erst mit save_map in der Datei. Beginnt der zweite Teil einer Antwort mit „Nichts geändert“, lief der Befehl \
 ohne Wirkung; dahinter steht, warum.";
 
@@ -133,6 +133,13 @@ pub fn tool_definitions() -> Vec<Value> {
     v.push(tool("export_map", "Exportieren", "Exportiert als Text, Office-Datei, Bild, SVG oder PDF (Bilder und PDF nur, wenn der Server aus mindfrei-cli läuft).", p, &["format"], true));
     v.push(tool("undo", "Rückgängig", "Macht den letzten Schritt rückgängig.", serde_json::Map::new(), &[], false));
     v.push(tool("redo", "Wiederholen", "Wiederholt einen rückgängig gemachten Schritt.", serde_json::Map::new(), &[], false));
+    let mut p = serde_json::Map::new();
+    p.insert("level".into(), json!({"type": "string", "enum": ["error", "warn", "info", "debug"], "description": "Diese Stufe und schlimmere; warn: nur Fehler und nicht Ausgelöstes"}));
+    p.insert("action".into(), n("Nur diese Handlung: Alles, was ein Klick ausgelöst hat, trägt dieselbe Nummer #n"));
+    p.insert("query".into(), s("Suchtext"));
+    p.insert("limit".into(), n("Höchstens so viele der letzten Zeilen (Standard 200)"));
+    p.insert("file".into(), s("Name einer älteren Logdatei; ohne Angabe die neueste"));
+    v.push(tool("read_log", "Protokoll lesen", "Liest das Protokoll des Entwicklermodus der App: Klicks, was sie ausgelöst haben, was nicht und warum, alle Fehler. Eingeschaltet wird es in der App unter Datei › Einstellungen › Entwickler.", p, &[], true));
     v.push(tool("list_commands", "Befehle", "Alle Engine-Befehle mit id, Bezeichnung, Menüplatz, Tastenkürzel und Parametern. `enabled`: ob ein Befehl für den angegebenen Punkt gerade geht (ohne Angabe: für den zuletzt bearbeiteten), `disabled_reason`: warum nicht.", target_props(), &[], true));
     let mut p = serde_json::Map::new();
     p.insert("command".into(), s("Befehls-id, z. B. node.addChild"));
@@ -217,6 +224,7 @@ impl Server {
             }
             "undo" => self.exec("edit.undo", json!({})),
             "redo" => self.exec("edit.redo", json!({})),
+            "read_log" => self.exec("inspect.log", pick(a, &["level", "action", "query", "limit", "file"])),
             "list_commands" => self.exec("inspect.commands", pick(a, &T)),
             "execute_command" => {
                 let cmd = a.get("command").and_then(Value::as_str).ok_or("`command` fehlt")?;
@@ -249,7 +257,7 @@ impl Server {
                 ok(json!({
                     "protocolVersion": version,
                     "capabilities": {"tools": {"listChanged": false}, "resources": {"listChanged": false}},
-                    "serverInfo": {"name": "mindfrei", "title": "Mindfrei", "version": env!("CARGO_PKG_VERSION")},
+                    "serverInfo": {"name": "mindfrei", "title": "Mindfrei", "version": mindfrei_core::build::full()},
                     "instructions": INSTRUCTIONS,
                 }))
             }
@@ -344,7 +352,7 @@ mod tests {
         assert_eq!(m["children"][0]["children"].as_array().unwrap().len(), 2);
         let r = srv.handle(json!({"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "save_map", "arguments": {}}})).unwrap();
         assert_eq!(r["result"]["isError"], true, "ohne Pfad kein Dialog");
-        assert_eq!(tool_definitions().len(), 15);
+        assert_eq!(tool_definitions().len(), 16);
     }
 
     /// Was `file.export` kennt, bietet auch das Werkzeug an, und umgekehrt.
