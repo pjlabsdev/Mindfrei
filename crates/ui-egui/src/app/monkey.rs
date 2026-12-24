@@ -1,5 +1,7 @@
 //! Zufällige Bedienung mit Maus und Tastatur: kein Absturz, und Rückgängig führt zum Anfang zurück.
 //! `MONKEY_SEED=1 MONKEY_STEPS=2000 cargo test --release -p mindfrei-ui-egui monkey -- --ignored --nocapture`
+//! Bleibt ein Lauf hängen oder läuft der Speicher voll: mit `MONKEY_TRACE=1` steht jeder Schritt vor
+//! dem Ausführen da, samt belegtem Speicher (Linux).
 
 use super::*;
 use egui::{Event, Key, Modifiers, PointerButton};
@@ -101,6 +103,7 @@ fn run(seed: u64, steps: usize) {
     let mut slowest = (0.0f64, 0);
     // mit MONKEY_SLOW=60 jedes Bild melden, das länger als 60 ms braucht
     let slow: f64 = std::env::var("MONKEY_SLOW").ok().and_then(|v| v.parse().ok()).unwrap_or(f64::INFINITY);
+    let trace = std::env::var_os("MONKEY_TRACE").is_some();
     for step in 0..steps {
         // Fenstergröße wechselt, bis hinunter zu sehr klein
         let size = [vec2(1500.0, 950.0), vec2(1500.0, 950.0), vec2(1000.0, 700.0), vec2(520.0, 400.0)][(step / 100 + seed as usize) % 4];
@@ -119,6 +122,11 @@ fn run(seed: u64, steps: usize) {
         }
         for events in action(&mut r, &mut at, size) {
             time += 0.05;
+            if trace {
+                // Speicherseiten zu 4 KB
+                let pages = std::fs::read_to_string("/proc/self/statm").ok().and_then(|t| t.split(' ').nth(1)?.parse::<u64>().ok()).unwrap_or(0);
+                eprintln!("{seed}: Schritt {step}, {} MB, Ansicht {}, Datei-Seite {}, Register {}, „{}“ {events:?}", pages / 256, app.view as u8, app.backstage.is_some(), app.ribbon_tab, app.status);
+            }
             let raw = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, size)), time: Some(time), events, ..Default::default() };
             let t = std::time::Instant::now();
             let mut out = ctx.run_ui(raw, |ui| app.frame_ui(ui));
