@@ -142,6 +142,8 @@ pub(super) struct Behaviour {
     pub(super) hints: bool,
     /// Sekunden, die er stehen bleibt; 0 = bis zum Schließen
     pub(super) hint_secs: u32,
+    /// Klick auf einen Punkt, eine Beziehung oder den Schriftkopf blendet die Seitenleiste ein
+    pub(super) pane_on_click: bool,
     /// ein PDF nach dem Erstellen gleich öffnen
     pub(super) open_pdf: bool,
     /// Ordner, in dem neue Mindmaps gespeichert werden; `None` = Dokumente
@@ -171,6 +173,7 @@ impl Default for Behaviour {
             tip_delay: 0.6,
             hints: true,
             hint_secs: notice::SECS,
+            pane_on_click: true,
             open_pdf: true,
             save_dir: None,
             dev: Default::default(),

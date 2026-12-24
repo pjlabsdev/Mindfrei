@@ -195,6 +195,7 @@ impl Mindfrei {
                         if !editing {
                             self.commit_edit();
                             self.select_row(id, &rows, ui.input(|i| i.modifiers));
+                            self.show_pane_soon(ui.ctx());
                         }
                     }
                     if resp.double_clicked() {

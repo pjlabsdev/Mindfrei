@@ -91,7 +91,7 @@ pub fn bar(ui: &mut Ui, fraction: Option<f32>, look: Look) {
 /// Balken mit Beschriftung „12,3 MB von 45,6 MB“ darunter (wie im Dateimanager).
 pub fn download(ui: &mut Ui, done: u64, total: u64) {
     let look = Look::system();
-    let fraction = (total > 0).then(|| done as f32 / total as f32);
+    let fraction = (total > 0).then_some(done as f32 / total as f32);
     bar(ui, fraction, look);
     let text = if total > 0 {
         crate::i18n::trf("{} MB von {} MB", &[&megabytes(done), &megabytes(total)])

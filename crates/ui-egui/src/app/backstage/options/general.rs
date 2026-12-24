@@ -45,6 +45,13 @@ pub(super) fn display(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     band(ui, k, "Fenster");
     Row::new("Zoom beim Öffnen:").select(ui, k, &mut app.fit_on_open, &[(true, "An Fenster anpassen"), (false, "100 %")]);
     check(ui, k, &mut app.show_panel, "Seitenleiste mit Text, Notiz und Aufgabe zeigen", None);
+    check(
+        ui,
+        k,
+        &mut app.beh.pane_on_click,
+        "Seitenleiste beim Anklicken automatisch einblenden",
+        Some("Ein Klick auf einen Punkt, eine Beziehung oder den Schriftkopf zeigt dessen Eigenschaften, auch wenn die Seitenleiste geschlossen ist."),
+    );
     check(ui, k, &mut app.minimap, "Übersichtskarte unten rechts zeigen", None);
 
     band(ui, k, "Zuletzt geöffnete Mindmaps");

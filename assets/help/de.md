@@ -92,7 +92,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 
 - Unten links stehen Meldungen, zum Beispiel wie viele Punkte ausgewählt sind. Daneben liegen die Reiter der Seiten.
 - Unten rechts stehen, wie in Word, **Fokus**, die fünf Ansichten (Mindmap, Gliederung, Gantt, Brainstorming, Kanban) und der Zoom-Regler mit Prozentanzeige. In der Gantt-Ansicht ändert der Regler die Zeitskala; Ansichten ohne Zoom zeigen ihn grau.
-- **Ansicht › Eigenschaften** öffnet rechts eine Seitenleiste, in der Sie Text, Notiz, Link, Aufgabe und weitere Angaben des ausgewählten Punkts bearbeiten. Ein Klick auf eine Überschrift klappt den Abschnitt auf oder zu; das bleibt für alle Punkte gespeichert.
+- **Ansicht › Eigenschaften** öffnet rechts eine Seitenleiste, in der Sie Text, Notiz, Link, Aufgabe und weitere Angaben des ausgewählten Punkts bearbeiten. Ein Klick auf eine Überschrift klappt den Abschnitt auf oder zu; das bleibt für alle Punkte gespeichert. Ist sie geschlossen, erscheint sie von selbst, sobald Sie einen Punkt, eine Beziehung oder den Schriftkopf anklicken; ausschalten lässt sich das unter **Datei › Einstellungen › Anzeige**.
 - **Thema formatieren** im Rechtsklick- und Mac-Menü oder **Formatbereich** im Register **Format** öffnen rechts den Formatbereich, aufgebaut wie in Word und Excel. **Formoptionen** enthält Füllung und Linie, Effekte sowie Größe und Eigenschaften, bei einem Punkt mit Bild auch die Bildkorrekturen; **Textoptionen** Schrift, Textfüllung und Textfeld; **Inhalt** Text, Notiz, Link und Aufgabe. Jede Änderung gilt sofort für alle ausgewählten Punkte.
 - **Ansicht › Übersichtskarte** zeigt unten rechts eine kleine Gesamtansicht; ein Klick dort springt an die Stelle.
 

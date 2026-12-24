@@ -245,6 +245,7 @@ impl Mindfrei {
         chrome::status_bar(self, root);
         // Hilfebereich ganz rechts, wie in Word
         self.manual_pane(root);
+        self.pane_tick(ctx);
         // Bereiche am Rand schieben sich herein und hinaus
         side::Side::right("inspector", 320.0)
             .range(INSPECTOR_MIN, pane_max(root, 320.0))

@@ -50,6 +50,7 @@ mod side;
 mod sheet_insert;
 mod sheet_ui;
 mod page_tools;
+mod pane_auto;
 mod image_ui;
 mod slides_ui;
 mod views;
@@ -366,6 +367,7 @@ pub struct Mindfrei {
     fonts_ctx: egui::Context,
     drag_pos: Option<Pos2>,
     show_panel: bool,
+    pane_auto: pane_auto::PaneAuto,
     pane_page: inspector::Page,
     status: String,
     /// Hinweis, warum etwas gerade nicht geht
