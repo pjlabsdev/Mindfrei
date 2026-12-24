@@ -52,13 +52,13 @@ La cinta agrupa todos los comandos en pestañas. Cada pestaña tiene grupos, por
 
 - **Archivo:** Nuevo, Abrir, Información, Guardar como, Exportar, Imprimir, Configuración (capítulo «Archivos, guardado, exportación e impresión»).
 - **Inicio:** Deshacer, Portapapeles, Fuente, Párrafo, Estilos y Edición.
-- **Insertar:** temas, conexiones, contenidos como notas, imágenes o tareas, objetos como tablas y fórmulas, encabezado y pie.
-- **Formato:** temas de diseño, colores, fuente del mapa, espaciado, fondo y lienzo, página y papel.
-- **Disposición:** distribución de las ramas, forma y estilo de línea.
+- **Insertar:** temas, conexiones, contenidos como notas, tareas o fórmulas, tabla, ilustraciones (imagen, imágenes prediseñadas, iconos), encabezado y pie.
+- **Formato:** temas de diseño, colores, fuente del mapa, página y papel, fondo de página.
+- **Disposición:** distribución de las ramas, espaciado, forma y estilo de línea.
 - **Revisar:** ortografía, contar palabras, comentarios, versiones y protección.
-- **Vista:** mapa mental, esquema, Gantt, lluvia de ideas, Kanban, enfoque, zoom, opciones de visualización y macros.
+- **Vista:** mapa mental, esquema, Gantt, lluvia de ideas, Kanban, enfoque, claro y oscuro, opciones de visualización, zoom, contraer y expandir y macros.
 - **Diapositivas:** crear, ordenar y presentar diapositivas.
-- **Ayuda:** esta guía de uso, atajos de teclado, configuración, actualizaciones e información del programa.
+- **Ayuda:** esta guía de uso, atajos de teclado, actualizaciones e información del programa.
 - **Formato de tema:** forma, borde, relleno, sombra, tamaño y línea de los temas seleccionados, color de la rama, marcador e iconos. La pestaña aparece en el color de énfasis detrás de las demás mientras haya temas seleccionados; desaparece al hacer clic en un espacio vacío o al seleccionar una relación.
 - **Formato de línea:** forma, color, grosor y flechas de la relación seleccionada, además de delante y detrás. La pestaña aparece detrás de las demás mientras haya una relación seleccionada.
 - **Formato de imagen:** edición de la imagen del tema seleccionado: correcciones, color, efectos, estilos, borde, posición, giro, recorte y tamaño. La pestaña aparece al final mientras haya seleccionado un tema con imagen.
@@ -78,7 +78,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 
 ## Búsqueda de comandos
 
-`Alt+Q` o **Inicio › Buscar comando** abre la búsqueda de comandos. Encuentra cualquier comando por su nombre, también los que no están en la cinta, por ejemplo «Seleccionar todos los globos» o «Exportar como OPML». Elija con las flechas y ejecute con `Enter`.
+`Alt+Q` o la lupa de la barra de título abre la búsqueda de comandos. Encuentra cualquier comando por su nombre, también los que no están en la cinta, por ejemplo «Seleccionar todos los globos» o «Exportar como OPML». Elija con las flechas y ejecute con `Enter`.
 
 ## Lienzo
 
@@ -147,7 +147,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 
 - `Supr` elimina el tema con todos sus subtemas.
 - `⌘Z` deshace, `⇧⌘Z` rehace. El historial abarca todos los pasos desde que se abrió el mapa. El número máximo de pasos (200 de forma predeterminada) se define en la configuración, en «Editar».
-- **Inicio › Bloquear** protege un tema contra la edición, el movimiento y la eliminación.
+- **Revisar › Proteger › Bloquear tema** protege un tema contra la edición, el movimiento y la eliminación.
 
 ## Más herramientas para temas
 
@@ -161,7 +161,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 - Las flechas saltan al vecino en esa dirección.
 - `Inicio` salta al tema central.
 - La `barra espaciadora` contrae o expande la rama del tema seleccionado. Los temas contraídos muestran un pequeño signo más con el número de temas ocultos.
-- **Vista › Contraer todo** y **Expandir todo** actúan sobre todo el mapa.
+- **Vista › Contraer todo** y **Expandir todo** actúan sobre todo el mapa; **Contraer rama**, al lado, solo sobre el tema seleccionado.
 
 ## Zoom
 
@@ -181,7 +181,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 La interfaz y el lienzo se ajustan por separado:
 
 - **Vista › Cambiar modos** alterna el programa entre claro y oscuro.
-- **Formato › Lienzo** define el papel: **Papel claro** (como impreso, incluso con interfaz oscura), **Papel oscuro** o **Como la interfaz**.
+- Al lado se define el papel: **Papel claro** (como impreso, incluso con interfaz oscura), **Papel oscuro** o **Como la interfaz**.
 
 ## Mostrar
 
@@ -211,11 +211,11 @@ Un tema lleva más que su texto. Todo lo que sigue está en la pestaña **Insert
 - Mientras haya seleccionado un tema con imagen, aparece al final la pestaña **Formato de imagen**; un doble clic en la imagen la abre. Contiene brillo, contraste y saturación, color, efectos y transparencia, estilos de imagen listos para usar, forma, borde y sombra, el texto alternativo, la posición respecto al texto, girar, voltear, recortar y el tamaño exacto en centímetros.
 - Las correcciones, los estilos y los bordes no modifican la imagen insertada: **Restablecer** la recupera. Girar, recortar y **Comprimir** cambian los datos de la imagen y se pueden deshacer con `⌘Z`.
 - **Imágenes prediseñadas** ofrece imágenes incluidas en grupos, por ejemplo idea, estrella, cohete o equipo.
-- **Incrustar imágenes** copia las imágenes vinculadas dentro del archivo del mapa para que se vean también en otros equipos.
+- **Incrustar imágenes** (Archivo › Información, visible si hay imágenes vinculadas) copia las imágenes vinculadas dentro del archivo del mapa para que se vean también en otros equipos.
 
 ## Iconos
 
-**Formato de tema › Iconos** muestra directamente los iconos más usados. **Más** abre la biblioteca de iconos con más de 150 iconos: prioridad, progreso, flechas, semáforos, valoraciones, banderas, industria, seguridad laboral y más, con cuadro de búsqueda. En escalas como prioridad, progreso, semáforo o valoración, un tema lleva solo un icono; otro de la misma escala lo sustituye (por ejemplo prioridad 1 por prioridad 2). Un clic en un icono que el tema ya tiene lo quita. **Quitar** elimina todos los iconos del tema.
+**Formato de tema › Iconos** muestra directamente los iconos más usados. **Más**, allí mismo, e **Insertar › Iconos** abren la biblioteca de iconos con más de 150 iconos: prioridad, progreso, flechas, semáforos, valoraciones, banderas, industria, seguridad laboral y más, con cuadro de búsqueda. En escalas como prioridad, progreso, semáforo o valoración, un tema lleva solo un icono; otro de la misma escala lo sustituye (por ejemplo prioridad 1 por prioridad 2). Un clic en un icono que el tema ya tiene lo quita. **Quitar** elimina todos los iconos del tema.
 
 ## Etiquetas
 
@@ -340,12 +340,14 @@ Al cambiar a otra disposición se anulan las posiciones libres y las ramas curva
 - **Forma** de los subtemas: subrayado, redondeado, rectángulo, cápsula o sin marco.
 - **Línea:** estilo curvo, afilado, en ángulo, en ángulo redondeado, arco o recto.
 - **Líneas de color:** líneas del color de la rama en lugar de gris. **Arcoíris:** cada tema principal en su propio color.
+- **Espaciado:** compacto, normal o amplio entre los temas.
+- **Alinear temas libres:** seleccione al menos dos temas libres y alinéelos a un borde o al centro, o distribúyalos por igual.
 
 # Diseño, colores y página {#design}
 
 ## Diseños
 
-La pestaña **Formato** ofrece 92 temas de diseño, 27 de ellos en los grupos **Creativos** y **Negocios**: cada uno desarrolla una idea visual completa, como un plano de metro, una constelación, una placa de circuito, una vidriera o un tablón de corcho, o, para los negocios, un informe anual, indicadores, un organigrama o hitos, con fondo y líneas propios y una fuente a juego. Otros diez, en el grupo **Gestión de proyectos**, son deliberadamente sobrios, con pocos colores, líneas finas y casi siempre un fondo vacío, como desglose del trabajo, plan de fases, ingeniería de plantas o ingeniería mecánica. En **Fondo** puede elegir otro patrón o ninguno; **Del diseño** recupera el original. Un diseño define las formas, líneas, colores y fuentes de todo el mapa. Pase el ratón sobre un diseño para verlo en vista previa; un clic lo aplica. **Todos los diseños** muestra la galería completa.
+La pestaña **Formato** ofrece 92 temas de diseño, 27 de ellos en los grupos **Creativos** y **Negocios**: cada uno desarrolla una idea visual completa, como un plano de metro, una constelación, una placa de circuito, una vidriera o un tablón de corcho, o, para los negocios, un informe anual, indicadores, un organigrama o hitos, con fondo y líneas propios y una fuente a juego. Otros diez, en el grupo **Gestión de proyectos**, son deliberadamente sobrios, con pocos colores, líneas finas y casi siempre un fondo vacío, como desglose del trabajo, plan de fases, ingeniería de plantas o ingeniería mecánica. En **Color de página** puede elegir otro patrón o ninguno; **Del diseño** recupera el original. Un diseño define las formas, líneas, colores y fuentes de todo el mapa. Pase el ratón sobre un diseño para verlo en vista previa; un clic lo aplica. **Todos los diseños** muestra la galería completa.
 
 ## Colores
 
@@ -357,16 +359,14 @@ La pestaña **Formato** ofrece 92 temas de diseño, 27 de ellos en los grupos **
 - **Numeración** numera los temas principales y los subtemas (1., 1.1 …).
 - **Agrandar todo** y **Reducir todo** cambian todos los tamaños de fuente un paso; las proporciones se mantienen.
 
-## Fondo
+## Fondo de página
 
-- **Espaciado:** compacto, normal o amplio entre los temas.
-- **Cuadrícula:** cuadrícula en el fondo.
-- **Fondo:** color, trama, imagen o estilo dibujado a mano. «Transparente» exporta imágenes sin superficie de fondo.
+- **Color de página:** color, trama, imagen o estilo dibujado a mano. «Transparente» exporta imágenes sin superficie de fondo.
 - **Marca de agua:** texto como «Borrador» o «Confidencial» tenue sobre todo el mapa, también al exportar e imprimir.
 
-## Lienzo
+## Papel claro y oscuro
 
-**Papel claro**, **Papel oscuro** o **Como la interfaz**, tanto si el programa es claro como oscuro. Todos los diseños y temas de color pasan a su versión clara u oscura, también en las galerías, al exportar y al imprimir. Las formas, las líneas y los colores intensos se mantienen. Un color de fondo propio tiene prioridad.
+**Vista › Modo oscuro** ofrece **Papel claro**, **Papel oscuro** o **Como la interfaz**, tanto si el programa es claro como oscuro. Todos los diseños y temas de color pasan a su versión clara u oscura, también en las galerías, al exportar y al imprimir. Las formas, las líneas y los colores intensos se mantienen. Un color de fondo propio tiene prioridad.
 
 ## Página y papel
 
@@ -374,7 +374,7 @@ Un clic en **Papel** (Formato › Página) abre la pestaña **Tamaño de papel**
 
 - **Tamaño:** un tamaño de la lista o **Ilimitado** sin hoja. **Ancho** y **Alto** definen un tamaño propio.
 - **Márgenes de página:** valores predefinidos de estrecho a ancho o valores propios por lado.
-- **Color del papel:** tonos de papel, color propio o el del diseño. **Imprimir color** lo incluye al imprimir y en PDF.
+- **Color de página:** tonos de papel, color propio o el del diseño. **Imprimir color** lo incluye al imprimir y en PDF.
 - **Guías:** margen, saltos de página y datos de la hoja en el lienzo. No se imprimen.
 - **Fijar la hoja** (predeterminado) mantiene la hoja en su sitio: al mover una rama, la hoja con su marco y su cajetín no se mueve. Si el mapa sobresale, se añaden hojas en el borde. **Volver a alinear la hoja con el mapa** la centra de nuevo en el mapa; elegir otro papel u otra orientación hace lo mismo. En **Posición de hoja** y en Archivo › Imprimir elige qué ocurre cuando el mapa sobresale (**Añadir hojas en el borde**, **La hoja se queda, el mapa sobresale** o **Volver a centrar la hoja en el mapa**) y con otro papel, otra orientación u otra escala (**Volver a centrar en el mapa** o **Mantener el centro de la hoja**).
 - **Escala** y **Ajustar a una página** y **Ajustar al ancho de página** deciden el tamaño de impresión. Si el mapa es mayor que una hoja, Mindfrei lo reparte en varias hojas. Si no se muestra ninguna hoja en el lienzo, el mapa siempre se imprime entero en una sola hoja.
@@ -614,7 +614,7 @@ Debajo de la vista previa puede ampliar y reducir la hoja, mostrarla al ancho de
 
 # Configuración {#einstellungen}
 
-**Archivo › Configuración** (o **Ayuda › Configuración**) se divide en secciones. Los cambios se aplican al instante.
+**Archivo › Configuración** se divide en secciones. Los cambios se aplican al instante.
 
 - **General:** su nombre para los comentarios; aspecto claro, oscuro o del sistema; lienzo; color de énfasis; qué aparece al iniciar (el último archivo abierto, la página de inicio o un mapa vacío); pequeña barra de formato, animaciones e información emergente, por separado para botones con texto y para iconos, además del tiempo de espera en segundos. En **Avisos** se elige si Mindfrei muestra el motivo cuando una función no está disponible y cuánto tiempo permanece el aviso.
 - **Visualización:** zoom al abrir (ajustar a la ventana o 100 %), panel lateral y mapa general. En **Mapas mentales recientes** se activa o desactiva la lista, se fija su longitud (1 a 50) y se vacía.
@@ -684,11 +684,11 @@ El asistente trabaja con el archivo guardado, no en la ventana abierta. Si él u
 ## Preguntas frecuentes
 
 - **Un botón está gris o no hace nada.** Haga clic en él: un aviso indica el motivo. Si no aparece ninguno, active los avisos en **Archivo › Configuración › General**.
-- **Un tema no se puede editar ni mover.** Probablemente está bloqueado: vuelva a hacer clic en **Inicio › Bloquear**.
+- **Un tema no se puede editar ni mover.** Probablemente está bloqueado: elija **Revisar › Proteger › Desbloquear tema**.
 - **Al arrastrar, el tema se mueve en lugar de colgarse en otro sitio.** «Posición libre» está activada. Mantenga `Alt` al soltar o desactive **Disposición › Posición libre**.
 - **El mapa ha desaparecido.** `⌘0` lo vuelve a ajustar a la ventana. Si **Enfoque** está activado, otro clic en él muestra todo de nuevo.
 - **La cinta ha desaparecido.** Doble clic en una pestaña o `⌘F1`.
-- **El texto se lee mal con la interfaz oscura.** Elija «Papel claro» o «Como la interfaz» en **Formato › Lienzo**.
+- **El texto se lee mal con la interfaz oscura.** Elija «Papel claro» o «Como la interfaz» en **Vista › Modo oscuro**.
 - **La revisión ortográfica no encuentra diccionario.** Instale un diccionario Hunspell para su idioma (por ejemplo mediante LibreOffice) y elíjalo en la configuración.
 - **macOS bloquea el primer inicio.** Elija «Abrir igualmente» en Ajustes del Sistema › Privacidad y seguridad.
 - **Windows advierte sobre el instalador.** No está firmado. Elija «Más información» y luego «Ejecutar de todas formas».

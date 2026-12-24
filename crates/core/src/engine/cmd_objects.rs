@@ -46,7 +46,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             }
             Ok(json!({}))
         }),
-        cmd!("file.embedImages", "Bilder einbetten", ["Einfügen", "Bild"], None, "{} – alle verknüpften Bilddateien (aller Seiten) in die Datei übernehmen", always, |s, _| {
+        cmd!("file.embedImages", "Bilder einbetten", ["Datei", "Informationen"], None, "{} – alle verknüpften Bilddateien (aller Seiten) in die Datei übernehmen", always, |s, _| {
             let mut done = 0;
             let mut failed = Vec::new();
             for page in 0..s.map.page_count() {

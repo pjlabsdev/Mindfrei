@@ -150,6 +150,7 @@ pub static SVGS: &[(&str, &str)] = &[
     ("slideSorter", include_str!("../../../../assets/ui-icons/slideSorter.svg")),
     ("smartArt", include_str!("../../../../assets/ui-icons/smartArt.svg")),
     ("smartArtLayouts", include_str!("../../../../assets/ui-icons/smartArtLayouts.svg")),
+    ("alignFree", include_str!("../../../../assets/ui-icons/alignFree.svg")),
     ("snapGrid", include_str!("../../../../assets/ui-icons/snapGrid.svg")),
     ("sort", include_str!("../../../../assets/ui-icons/sort.svg")),
     ("spelling", include_str!("../../../../assets/ui-icons/spelling.svg")),

@@ -52,13 +52,13 @@ Le ruban regroupe toutes les commandes en onglets. Chaque onglet comporte des gr
 
 - **Fichier :** Nouveau, Ouvrir, Informations, Enregistrer sous, Exporter, Imprimer, Paramètres (chapitre « Fichiers, enregistrement, export et impression »).
 - **Accueil :** Annuler, Presse-papiers, Police, Paragraphe, Styles et Modification.
-- **Insertion :** sujets, liaisons, contenus comme notes, images ou tâches, objets comme tableaux et formules, en-tête et pied de page.
-- **Format :** thèmes de design, couleurs, police de la carte, espacement, arrière-plan et canevas, page et papier.
-- **Disposition :** agencement des branches, forme et tracé des lignes.
+- **Insertion :** sujets, liaisons, contenus comme notes, tâches ou formules, tableau, illustrations (image, clipart, icônes), en-tête et pied de page.
+- **Format :** thèmes de design, couleurs, police de la carte, page et papier, arrière-plan de la page.
+- **Disposition :** agencement des branches, espacement, forme et tracé des lignes.
 - **Révision :** orthographe, compter les mots, commentaires, versions et protection.
-- **Affichage :** carte mentale, plan, Gantt, brainstorming, Kanban, focus, zoom, options d’affichage et macros.
+- **Affichage :** carte mentale, plan, Gantt, brainstorming, Kanban, focus, clair et sombre, options d’affichage, zoom, replier et déplier et macros.
 - **Diapositives :** créer, ordonner et présenter des diapositives.
-- **Aide :** ce guide d’utilisation, raccourcis clavier, paramètres, mises à jour et informations sur le programme.
+- **Aide :** ce guide d’utilisation, raccourcis clavier, mises à jour et informations sur le programme.
 - **Format du sujet :** forme, bordure, remplissage, ombre, taille et ligne des sujets sélectionnés, couleur de branche, marqueur et icônes. L’onglet apparaît dans la couleur d’accentuation après les autres tant que des sujets sont sélectionnés ; il disparaît après un clic dans le vide ou quand une relation est sélectionnée.
 - **Format de la ligne :** forme, couleur, épaisseur et flèches de la relation sélectionnée, ainsi que premier plan et arrière-plan. L’onglet apparaît après les autres tant qu’une relation est sélectionnée.
 - **Format de l'image :** retouche de l’image du sujet sélectionné : corrections, couleur, effets, styles, bordure, position, rotation, rognage et taille. L’onglet apparaît tout à la fin tant qu’un sujet avec image est sélectionné.
@@ -78,7 +78,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 
 ## Recherche de commandes
 
-`Alt+Q` ou **Accueil › Rechercher une commande** ouvre la recherche de commandes. Elle trouve chaque commande par son nom, y compris celles qui ne figurent pas dans le ruban, par exemple « Sélectionner toutes les bulles » ou « Exporter en OPML ». Choisissez avec les flèches et exécutez avec `Enter`.
+`Alt+Q` ou la loupe de la barre de titre ouvre la recherche de commandes. Elle trouve chaque commande par son nom, y compris celles qui ne figurent pas dans le ruban, par exemple « Sélectionner toutes les bulles » ou « Exporter en OPML ». Choisissez avec les flèches et exécutez avec `Enter`.
 
 ## Canevas
 
@@ -147,7 +147,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 
 - `Suppr` supprime le sujet avec tous ses sous-sujets.
 - `⌘Z` annule, `⇧⌘Z` rétablit. L’historique couvre toutes les étapes depuis l’ouverture de la carte. Le nombre maximal d’étapes (200 par défaut) se règle dans les paramètres, sous « Modifier ».
-- **Accueil › Verrouiller** protège un sujet contre la modification, le déplacement et la suppression.
+- **Révision › Protéger › Verrouiller le sujet** protège un sujet contre la modification, le déplacement et la suppression.
 
 ## Autres outils pour les sujets
 
@@ -161,7 +161,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 - Les flèches mènent au voisin dans cette direction.
 - `Début` mène au sujet central.
 - La `barre d’espace` replie ou déplie la branche du sujet sélectionné. Les sujets repliés affichent un petit plus avec le nombre de sujets masqués.
-- **Affichage › Tout replier** et **Tout déplier** agissent sur toute la carte.
+- **Affichage › Tout replier** et **Tout déplier** agissent sur toute la carte ; **Replier la branche**, à côté, seulement sur le sujet sélectionné.
 
 ## Zoom
 
@@ -181,7 +181,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 L’interface et le canevas se règlent séparément :
 
 - **Affichage › Changer de mode** bascule le programme entre clair et sombre.
-- **Format › Canevas** définit le papier : **Papier clair** (comme imprimé, même avec une interface sombre), **Papier sombre** ou **Comme l’interface**.
+- À côté, vous définissez le papier : **Papier clair** (comme imprimé, même avec une interface sombre), **Papier sombre** ou **Comme l’interface**.
 
 ## Afficher
 
@@ -211,11 +211,11 @@ Un sujet porte plus que son texte. Tout ce qui suit se trouve dans l’onglet **
 - Tant qu’un sujet avec image est sélectionné, l’onglet **Format de l'image** apparaît après tous les autres ; un double-clic sur l’image l’ouvre. Il réunit luminosité, contraste et saturation, couleur, effets et transparence, des styles d’images prêts à l’emploi, forme, bordure et ombre, le texte de remplacement, la position par rapport au texte, la rotation, le retournement, le rognage et la taille exacte en centimètres.
 - Corrections, styles et bordures ne modifient pas l’image insérée : **Réinitialiser** la rétablit. La rotation, le rognage et **Compresser** modifient les données de l’image et s’annulent avec `⌘Z`.
 - **Clipart** propose des images intégrées par groupes, par exemple idée, étoile, fusée ou équipe.
-- **Incorporer les images** copie les fichiers image liés dans le fichier de la carte, pour qu’ils s’affichent aussi sur d’autres ordinateurs.
+- **Incorporer les images** (Fichier › Informations, visible s’il y a des images liées) copie les fichiers image liés dans le fichier de la carte, pour qu’ils s’affichent aussi sur d’autres ordinateurs.
 
 ## Icônes
 
-**Format du sujet › Icônes** affiche directement les icônes les plus courantes. **Plus** ouvre la bibliothèque de plus de 150 icônes : priorité, avancement, flèches, feux tricolores, évaluations, drapeaux, industrie, sécurité au travail et plus, avec une zone de recherche. Dans les échelles comme priorité, avancement, feu tricolore ou évaluation, un sujet ne porte qu’une icône ; une autre de la même échelle la remplace (par exemple priorité 1 par priorité 2). Un clic sur une icône que le sujet a déjà la retire. **Supprimer** retire toutes les icônes du sujet.
+**Format du sujet › Icônes** affiche directement les icônes les plus courantes. **Plus** et **Insertion › Icônes** ouvrent la bibliothèque de plus de 150 icônes : priorité, avancement, flèches, feux tricolores, évaluations, drapeaux, industrie, sécurité au travail et plus, avec une zone de recherche. Dans les échelles comme priorité, avancement, feu tricolore ou évaluation, un sujet ne porte qu’une icône ; une autre de la même échelle la remplace (par exemple priorité 1 par priorité 2). Un clic sur une icône que le sujet a déjà la retire. **Supprimer** retire toutes les icônes du sujet.
 
 ## Étiquettes
 
@@ -340,12 +340,14 @@ Passer à une autre disposition annule les positions libres et les branches cour
 - **Forme** des sous-sujets : souligné, arrondi, rectangle, capsule ou sans cadre.
 - **Ligne :** tracé courbe, effilé, coudé, coudé arrondi, arc ou droit.
 - **Lignes colorées :** lignes de la couleur de la branche au lieu du gris. **Arc-en-ciel :** chaque sujet principal dans sa propre couleur.
+- **Espacement :** compact, normal ou large entre les sujets.
+- **Aligner les sujets libres :** sélectionnez au moins deux sujets libres et alignez-les sur un bord ou au centre, ou répartissez-les uniformément.
 
 # Design, couleurs et page {#design}
 
 ## Designs
 
-L’onglet **Format** propose 92 thèmes de design, dont 27 dans les groupes **Créatif** et **Business** : chacun développe une idée visuelle complète, comme un plan de métro, une constellation, un circuit imprimé, un vitrail ou un tableau d’affichage, ou, pour l’entreprise, un rapport annuel, des chiffres clés, un organigramme ou des jalons, avec son arrière-plan, ses lignes et une police assortie. Dix autres, dans le groupe **Gestion de projet**, sont volontairement sobres, avec peu de couleurs, des lignes fines et le plus souvent un arrière-plan vide, comme le découpage du projet, le plan des phases, l’ingénierie industrielle ou la construction mécanique. Choisissez un autre motif ou aucun sous **Arrière-plan** ; **Du design** rétablit celui d’origine. Un design définit les formes, lignes, couleurs et polices de toute la carte. Survolez un design pour l’aperçu ; un clic l’applique. **Tous les designs** affiche toute la galerie.
+L’onglet **Format** propose 92 thèmes de design, dont 27 dans les groupes **Créatif** et **Business** : chacun développe une idée visuelle complète, comme un plan de métro, une constellation, un circuit imprimé, un vitrail ou un tableau d’affichage, ou, pour l’entreprise, un rapport annuel, des chiffres clés, un organigramme ou des jalons, avec son arrière-plan, ses lignes et une police assortie. Dix autres, dans le groupe **Gestion de projet**, sont volontairement sobres, avec peu de couleurs, des lignes fines et le plus souvent un arrière-plan vide, comme le découpage du projet, le plan des phases, l’ingénierie industrielle ou la construction mécanique. Choisissez un autre motif ou aucun sous **Couleur de page** ; **Du design** rétablit celui d’origine. Un design définit les formes, lignes, couleurs et polices de toute la carte. Survolez un design pour l’aperçu ; un clic l’applique. **Tous les designs** affiche toute la galerie.
 
 ## Couleurs
 
@@ -357,16 +359,14 @@ L’onglet **Format** propose 92 thèmes de design, dont 27 dans les groupes **C
 - **Numérotation** numérote les sujets principaux et les sous-sujets (1., 1.1 …).
 - **Tout agrandir** et **Tout réduire** changent toutes les tailles de police d’un cran ; les proportions restent.
 
-## Arrière-plan
+## Arrière-plan de la page
 
-- **Espacement :** compact, normal ou large entre les sujets.
-- **Grille :** grille en arrière-plan.
-- **Arrière-plan :** couleur, motif, image ou style dessiné à la main. « Transparent » exporte les images sans surface de fond.
+- **Couleur de page :** couleur, motif, image ou style dessiné à la main. « Transparent » exporte les images sans surface de fond.
 - **Filigrane :** texte comme « Brouillon » ou « Confidentiel » en transparence sur toute la carte, aussi à l’export et à l’impression.
 
-## Canevas
+## Papier clair et sombre
 
-**Papier clair**, **Papier sombre** ou **Comme l’interface**, que le programme soit clair ou sombre. Tous les modèles de design et thèmes de couleurs passent alors à leur version claire ou sombre, y compris dans les galeries, à l’export et à l’impression. Les formes, les lignes et les couleurs vives restent. Une couleur d’arrière-plan personnelle est prioritaire.
+**Affichage › Mode sombre** propose **Papier clair**, **Papier sombre** ou **Comme l’interface**, que le programme soit clair ou sombre. Tous les modèles de design et thèmes de couleurs passent alors à leur version claire ou sombre, y compris dans les galeries, à l’export et à l’impression. Les formes, les lignes et les couleurs vives restent. Une couleur d’arrière-plan personnelle est prioritaire.
 
 ## Page et papier
 
@@ -374,7 +374,7 @@ Un clic sur **Papier** (Format › Page) ouvre l’onglet **Format du papier** a
 
 - **Taille :** un format de la liste ou **Illimité** sans feuille. **Largeur** et **Hauteur** définissent un format libre.
 - **Marges de page :** préréglages d’étroites à larges ou valeurs propres à chaque côté.
-- **Couleur du papier :** tons de papier, couleur personnalisée ou celle du design. **Imprimer la couleur** la reprend à l’impression et en PDF.
+- **Couleur de page :** tons de papier, couleur personnalisée ou celle du design. **Imprimer la couleur** la reprend à l’impression et en PDF.
 - **Repères :** marge, sauts de page et infos feuille sur le canevas. Ils ne sont pas imprimés.
 - **Fixer la feuille** (par défaut) garde la feuille en place : quand vous déplacez une branche, la feuille avec son cadre et son cartouche ne bouge pas. Si la carte dépasse, des feuilles s’ajoutent au bord. **Réaligner la feuille sur la carte** la recentre sur la carte ; choisir un autre papier ou une autre orientation fait de même. Sous **Position feuille** et sous Fichier › Imprimer, vous choisissez ce qui se passe quand la carte dépasse (**Ajouter des feuilles au bord**, **La feuille reste, la carte dépasse** ou **Recentrer la feuille sur la carte**) et pour un autre papier, une autre orientation ou une autre échelle (**Recentrer sur la carte** ou **Garder le centre de la feuille**).
 - **Échelle** et **Ajuster à une page** et **Ajuster à la largeur de page** déterminent la taille d’impression. Si la carte dépasse une feuille, Mindfrei la répartit sur plusieurs feuilles. Si aucune feuille n’est affichée sur le canevas, la carte tient toujours sur une seule feuille.
@@ -614,7 +614,7 @@ Sous l’aperçu, vous agrandissez et réduisez la feuille, l’affichez en larg
 
 # Paramètres {#einstellungen}
 
-**Fichier › Paramètres** (ou **Aide › Paramètres**) est divisé en rubriques. Les changements s’appliquent immédiatement.
+**Fichier › Paramètres** est divisé en rubriques. Les changements s’appliquent immédiatement.
 
 - **Général :** votre nom pour les commentaires ; apparence claire, sombre ou comme le système ; canevas ; couleur d’accentuation ; ce qui s’affiche au démarrage (le dernier fichier ouvert, la page de démarrage ou une carte vide) ; petite barre de mise en forme, animations et info-bulles, séparément pour les boutons avec libellé et pour les icônes, avec le délai en secondes. Sous **Messages**, choisissez si Mindfrei affiche la raison lorsqu’une fonction n’est pas disponible et combien de temps le message reste affiché.
 - **Affichage :** zoom à l’ouverture (ajuster à la fenêtre ou 100 %), panneau latéral et vue d’ensemble. Sous **Cartes mentales récentes**, activez ou désactivez la liste, fixez sa longueur (1 à 50) et videz-la.
@@ -684,11 +684,11 @@ L’assistant travaille sur le fichier enregistré, pas dans la fenêtre ouverte
 ## Questions fréquentes
 
 - **Un bouton est gris ou ne fait rien.** Cliquez dessus : un message en donne la raison. S’il n’en apparaît aucun, activez les messages sous **Fichier › Paramètres › Général**.
-- **Un sujet ne peut être ni modifié ni déplacé.** Il est probablement verrouillé : cliquez de nouveau sur **Accueil › Verrouiller**.
+- **Un sujet ne peut être ni modifié ni déplacé.** Il est probablement verrouillé : choisissez **Révision › Protéger › Déverrouiller le sujet**.
 - **Glisser déplace le sujet au lieu de le rattacher.** « Position libre » est activée. Maintenez `Alt` en relâchant ou désactivez **Disposition › Position libre**.
 - **La carte a disparu.** `⌘0` la réajuste à la fenêtre. Si **Focus** est activé, un nouveau clic dessus réaffiche tout.
 - **Le ruban a disparu.** Double-cliquez sur un onglet ou appuyez sur `⌘F1`.
-- **Le texte est peu lisible avec une interface sombre.** Choisissez « Papier clair » ou « Comme l’interface » sous **Format › Canevas**.
+- **Le texte est peu lisible avec une interface sombre.** Choisissez « Papier clair » ou « Comme l’interface » sous **Affichage › Mode sombre**.
 - **La vérification orthographique ne trouve aucun dictionnaire.** Installez un dictionnaire Hunspell pour votre langue (par exemple via LibreOffice) et choisissez-le dans les paramètres.
 - **macOS bloque le premier lancement.** Choisissez « Ouvrir quand même » dans Réglages Système › Confidentialité et sécurité.
 - **Windows met en garde contre le programme d’installation.** Il n’est pas signé. Choisissez « Informations complémentaires », puis « Exécuter quand même ».

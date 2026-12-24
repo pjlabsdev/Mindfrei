@@ -112,23 +112,15 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     if open {
         app.run("dialog.font");
     }
-    // wie „Absatz“ in Word: Ausrichtung, Reihenfolge, Sortieren, Gliederung
+    // wie „Absatz“ in Word: Einzug, Reihenfolge, Sortieren, Ausrichtung, Zeilenabstand; Ein- und
+    // Ausklappen steht unter Ansicht › Gliederung
     let open = group_launch(ui, k, "Absatz", "Absatz: Ausrichtung, Zeilenabstand, Textbreite und Innenrand", |ui| {
-        let n = app.format_node();
-        ui.vertical(|ui| {
-            // drei Reihen à SMALL_H passen mit 1 px Abstand in BIG_H (mit 3 px ragten sie unter
-            // Windows mit Segoe UI in den Gruppennamen)
-            ui.spacing_mut().item_spacing = vec2(1.0, 1.0);
+        column(ui, |ui| {
+            // zwei Reihen wie bei „Schriftart“: Einzug und Reihenfolge, darunter Ausrichtung und Abstand
+            ui.spacing_mut().item_spacing.y = 11.0;
+            ui.add_space(4.0);
             ui.horizontal(|ui| {
-                for (icon, a, tip) in [(Icon::AlignLeft, "left", "Linksbündig (⌘L)"), (Icon::AlignCenter, "center", "Zentriert (⌘E)"), (Icon::AlignRight, "right", "Rechtsbündig (⌘R)")] {
-                    let id = format!("align.{a}");
-                    if small(ui, k, icon, "", &keys(tip), app.is_on(&id), app.gate(&id)).clicked() {
-                        app.run(&id);
-                    }
-                }
-                line_spacing_button(app, ui, k);
-            });
-            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 1.0;
                 // Einzug wie in Word: In der Map wandert der Punkt eine Ebene höher bzw. tiefer
                 for (icon, tip, id) in [
                     (Icon::Outdent, "Einzug verkleinern: eine Ebene höher (⌘←)", "node.outdent"),
@@ -140,18 +132,17 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                         app.run(id);
                     }
                 }
+                arrange_button(app, ui, k);
             });
             ui.horizontal(|ui| {
-                if small(ui, k, Icon::Fold, "", "Unterpunkte ein- oder ausblenden (Leertaste)", n.folded, app.gate("node.fold")).clicked() {
-                    app.run("node.fold");
+                ui.spacing_mut().item_spacing.x = 1.0;
+                for (icon, a, tip) in [(Icon::AlignLeft, "left", "Linksbündig (⌘L)"), (Icon::AlignCenter, "center", "Zentriert (⌘E)"), (Icon::AlignRight, "right", "Rechtsbündig (⌘R)")] {
+                    let id = format!("align.{a}");
+                    if small(ui, k, icon, "", &keys(tip), app.is_on(&id), app.gate(&id)).clicked() {
+                        app.run(&id);
+                    }
                 }
-                if small(ui, k, Icon::CollapseAll, "", "Alle Äste der Map einklappen", false, app.gate("view.collapseAll")).clicked() {
-                    app.run("view.collapseAll");
-                }
-                if small(ui, k, Icon::ExpandAll, "", "Alle Äste der Map ausklappen", false, app.gate("view.expandAll")).clicked() {
-                    app.run("view.expandAll");
-                }
-                arrange_button(app, ui, k);
+                line_spacing_button(app, ui, k);
             });
         });
     });
@@ -169,22 +160,14 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 app.run("find.replace");
             }
             select_button(app, ui, k);
-            if small(ui, k, Icon::Command, "Befehl suchen", "Jeden Befehl über seinen Namen finden und ausführen (Alt+Q)", app.palette.is_some(), true).clicked() {
-                app.palette = Some(String::new());
-            }
-        });
-        column(ui, |ui| {
             if small(ui, k, Icon::Duplicate, "Duplizieren", &keys("Duplizieren (⇧⌘D)"), false, app.gate("edit.duplicate")).clicked() {
                 app.run("edit.duplicate");
             }
-            if small(ui, k, Icon::Delete, "Löschen", "Punkt mit Unterpunkten löschen (Entf)", false, app.gate("node.delete")).clicked() {
-                app.run("node.delete");
-            }
-            // Text ändern geht mit F2, Doppelklick oder Lostippen; Sperren schützt vor Bearbeiten
-            if small(ui, k, Icon::Lock, "Sperren", "Thema gegen Bearbeiten, Verschieben und Löschen sperren", app.is_on("node.lock"), app.gate("node.lock")).clicked() {
-                app.run("node.lock");
-            }
         });
+        // Sperren steht wie in Word unter Überprüfen › Schützen, die Befehlssuche in der Titelleiste
+        if big(ui, k, Icon::Delete, "Löschen", "Punkt mit Unterpunkten löschen (Entf)", false, app.gate("node.delete")).clicked() {
+            app.run("node.delete");
+        }
     });
 }
 
@@ -266,18 +249,18 @@ pub(super) fn arrange_menu(app: &mut Mindfrei, ui: &mut Ui) {
             ui.close();
         }
     }
-    ui.separator();
-    crate::app::syslook::menu_head(ui, crate::i18n::tr("Freie Themen ausrichten"));
-    ui.gated(app.gate("node.alignFree.left"), "Freie Themen ausrichten", |ui| {
-        egui::Grid::new("align_free").show(ui, |ui| {
-            for (i, (label, m)) in [("Links", "left"), ("Mitte", "center"), ("Rechts", "right"), ("Oben", "top"), ("Mittig", "middle"), ("Unten", "bottom"), ("Waagrecht verteilen", "distributeH"), ("Senkrecht verteilen", "distributeV")].into_iter().enumerate() {
-                if ui.button(crate::i18n::tr(label)).clicked() {
-                    app.run(&format!("node.alignFree.{m}"));
-                }
-                if i % 3 == 2 {
-                    ui.end_row();
-                }
-            }
-        });
-    });
+}
+
+/// Menü „Freie Themen ausrichten“ (Gestalten → Anordnung), wie „Ausrichten“ im Register Layout von Word.
+pub(super) fn align_free_menu(app: &mut Mindfrei, ui: &mut Ui) {
+    for (i, (label, m)) in [("Links", "left"), ("Mitte", "center"), ("Rechts", "right"), ("Oben", "top"), ("Mittig", "middle"), ("Unten", "bottom"), ("Waagrecht verteilen", "distributeH"), ("Senkrecht verteilen", "distributeV")].into_iter().enumerate() {
+        if matches!(i, 3 | 6) {
+            ui.separator();
+        }
+        let id = format!("node.alignFree.{m}");
+        if ui.button_if(app.gate(&id), label).clicked() {
+            app.run(&id);
+            ui.close();
+        }
+    }
 }

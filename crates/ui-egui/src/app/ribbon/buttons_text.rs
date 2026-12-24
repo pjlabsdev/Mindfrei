@@ -39,8 +39,14 @@ pub(in crate::app) fn line_spacing_button(app: &mut Mindfrei, ui: &mut Ui, k: &T
 }
 
 pub(in crate::app) fn arrange_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let more = small_menu(ui, k, Icon::Sort, "", "Sortieren, an den Anfang oder an das Ende, teilen, zusammenführen, ausrichten", false, app.gate("menu.arrange"));
+    let more = small_menu(ui, k, Icon::Sort, "", "Sortieren, an den Anfang oder an das Ende, teilen, zusammenführen", false, app.gate("menu.arrange"));
     crate::app::syslook::popup(&more).show(|ui| arrange_menu(app, ui));
+}
+
+/// Freie Themen ausrichten und verteilen (Gestalten → Anordnung).
+pub(in crate::app) fn align_free_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    let b = small_menu(ui, k, Icon::AlignFree, "Freie Themen ausrichten", "Ausgewählte freie Themen an einer Kante oder Mitte ausrichten oder gleichmäßig verteilen", false, app.gate("menu.alignFree"));
+    crate::app::syslook::popup(&b).show(|ui| align_free_menu(app, ui));
 }
 
 pub(in crate::app) fn select_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
@@ -150,8 +156,8 @@ pub(in crate::app) fn clipart_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     });
 }
 
-pub(in crate::app) fn icons_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let more = small_menu(ui, k, Icon::Smiley, "Weitere", "Symbolbibliothek: Pfeile, Ampeln, Bewertungen, Zeichen und mehr", false, app.gate("menu.icons"));
+pub(in crate::app) fn icons_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, label: &str) {
+    let more = small_menu(ui, k, Icon::Smiley, label, "Symbolbibliothek: Pfeile, Ampeln, Bewertungen, Zeichen und mehr", false, app.gate("menu.icons"));
     crate::app::syslook::popup(&more).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| icon_library(app, ui, k));
 }
 

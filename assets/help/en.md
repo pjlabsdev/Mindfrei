@@ -52,13 +52,13 @@ The ribbon groups all commands into tabs. Each tab has groups, for example “Cl
 
 - **File:** New, Open, Info, Save As, Export, Print, Settings (chapter “Files, saving, export and printing”).
 - **Home:** Undo, Clipboard, Font, Paragraph, Styles and Editing.
-- **Insert:** topics, connections, content such as notes, images or tasks, objects such as tables and formulas, header and footer.
-- **Format:** design themes, colors, map font, spacing, background and canvas, page and paper.
-- **Layout:** arrangement of the branches, shape and line style.
+- **Insert:** topics, connections, content such as notes, tasks or formulas, table, illustrations (picture, clip art, icons), header and footer.
+- **Format:** design themes, colors, map font, page and paper, page background.
+- **Layout:** arrangement of the branches, spacing, shape and line style.
 - **Review:** spelling, word count, comments, versions and protection.
-- **View:** mind map, outline, Gantt, brainstorming, Kanban, focus, zoom, show settings and macros.
+- **View:** mind map, outline, Gantt, brainstorming, Kanban, focus, light and dark, show settings, zoom, collapse and expand and macros.
 - **Slides:** create, arrange and present slides.
-- **Help:** this user guide, keyboard shortcuts, settings, updates and information about the program.
+- **Help:** this user guide, keyboard shortcuts, updates and information about the program.
 - **Topic Format:** shape, border, fill, shadow, size and line of the selected topics, branch color, highlight and symbols. The tab appears in the accent color after the others while topics are selected; it disappears after a click on empty space or when a relationship is selected.
 - **Line Format:** shape, color, weight and arrows of the selected relationship, plus front and back. The tab appears after the others while a relationship is selected.
 - **Picture Format:** picture editing for the picture on the selected topic: corrections, color, effects, styles, border, position, rotation, cropping and size. The tab appears at the very end while a topic with a picture is selected.
@@ -78,7 +78,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 
 ## Command search
 
-`Alt+Q` or **Home › Find command** opens the command search. It finds every command by its name, including commands that are not on the ribbon, for example “Select all callouts” or “Export as OPML”. Choose with the arrow keys and run with `Enter`.
+`Alt+Q` or the magnifier in the title bar opens the command search. It finds every command by its name, including commands that are not on the ribbon, for example “Select all callouts” or “Export as OPML”. Choose with the arrow keys and run with `Enter`.
 
 ## Canvas
 
@@ -147,7 +147,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 
 - `Delete` removes the topic with all its subtopics.
 - `⌘Z` undoes, `⇧⌘Z` redoes. The history covers every step since the map was opened. The maximum number of steps (200 by default) is set in the options under “Edit”.
-- **Home › Lock** protects a topic against editing, moving and deleting.
+- **Review › Protect › Lock topic** protects a topic against editing, moving and deleting.
 
 ## More tools for topics
 
@@ -161,7 +161,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 - The arrow keys jump to the neighbor in that direction.
 - `Home` jumps to the central topic.
 - The `space bar` collapses or expands the branch of the selected topic. Collapsed topics show a small plus with the number of hidden topics.
-- **View › Collapse all** and **Expand all** work on the whole map.
+- **View › Collapse all** and **Expand all** work on the whole map; **Collapse branch** next to them affects only the selected topic.
 
 ## Zoom
 
@@ -181,7 +181,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 The interface and the canvas can be set separately:
 
 - **View › Switch Modes** switches the program between light and dark.
-- **Format › Canvas** sets the paper: **Light paper** (as printed, even with a dark interface), **Dark paper** or **Like the interface**.
+- The buttons next to it set the paper: **Light paper** (as printed, even with a dark interface), **Dark paper** or **Like the interface**.
 
 ## Show
 
@@ -211,11 +211,11 @@ A topic carries more than its text. You find everything below on the **Insert** 
 - While a topic with a picture is selected, the **Picture Format** tab appears at the end of the tabs; double-clicking the picture opens it. It holds brightness, contrast and saturation, color, effects and transparency, ready-made picture styles, shape, border and shadow, the alt text, the position relative to the text, rotating, flipping, cropping and the exact size in centimeters.
 - Corrections, styles and borders do not change the inserted picture: **Reset** restores it. Rotating, cropping and **Compress** change the picture data and can be undone with `⌘Z`.
 - **Clip art** offers built-in pictures in groups, for example idea, star, rocket or team.
-- **Embed images** copies linked image files into the map file so they show up on other computers too.
+- **Embed images** (File › Info, shown when there are linked images) copies linked image files into the map file so they show up on other computers too.
 
 ## Symbols
 
-**Topic Format › Icons** shows the most common symbols directly. **More** opens the symbol library with more than 150 symbols: priority, progress, arrows, traffic lights, ratings, flags, industry, workplace safety and more, with a search box. In scales such as priority, progress, traffic light or rating, a topic carries only one symbol; another one from the same scale replaces it (for example priority 1 with priority 2). Clicking a symbol the topic already has removes it again. **Remove** takes all symbols off the topic.
+**Topic Format › Icons** shows the most common symbols directly. **More** there and **Insert › Icons** open the symbol library with more than 150 symbols: priority, progress, arrows, traffic lights, ratings, flags, industry, workplace safety and more, with a search box. In scales such as priority, progress, traffic light or rating, a topic carries only one symbol; another one from the same scale replaces it (for example priority 1 with priority 2). Clicking a symbol the topic already has removes it again. **Remove** takes all symbols off the topic.
 
 ## Tags
 
@@ -340,12 +340,14 @@ Switching to another arrangement removes free positions and bent branches so tha
 - **Shape** of the subtopics: underline, rounded, rectangle, capsule or no frame.
 - **Line:** line style curved, tapered, elbow, rounded elbow, arc or straight.
 - **Colored lines:** lines in the branch color instead of grey. **Rainbow:** every main branch in its own color.
+- **Spacing:** compact, normal or wide between topics.
+- **Align floating topics:** select at least two floating topics and align them to an edge or center, or distribute them evenly.
 
 # Design, colors and page {#design}
 
 ## Designs
 
-The **Format** tab offers 92 design themes, 27 of them in the **Creative** and **Business** groups: each carries a complete visual idea, such as a transit map, a constellation, a circuit board, stained glass or a pinboard, or for business an annual report, key figures, an org chart or milestones, with its own background, lines and a matching font. Ten more in the **Project management** group are deliberately plain, with few colors, fine lines and mostly an empty background, such as work breakdown, phase plan, plant engineering or mechanical engineering. Choose another pattern or none under **Background**; **From the design** brings the original back. A design sets the shapes, lines, colors and fonts of the whole map. Move the mouse over a design to preview it; a click applies it. **All designs** shows the whole gallery.
+The **Format** tab offers 92 design themes, 27 of them in the **Creative** and **Business** groups: each carries a complete visual idea, such as a transit map, a constellation, a circuit board, stained glass or a pinboard, or for business an annual report, key figures, an org chart or milestones, with its own background, lines and a matching font. Ten more in the **Project management** group are deliberately plain, with few colors, fine lines and mostly an empty background, such as work breakdown, phase plan, plant engineering or mechanical engineering. Choose another pattern or none under **Page color**; **From the design** brings the original back. A design sets the shapes, lines, colors and fonts of the whole map. Move the mouse over a design to preview it; a click applies it. **All designs** shows the whole gallery.
 
 ## Colors
 
@@ -357,16 +359,14 @@ The **Format** tab offers 92 design themes, 27 of them in the **Creative** and *
 - **Numbering** numbers main branches and subtopics (1., 1.1 …).
 - **Enlarge all** and **Shrink all** change all font sizes by one step; the proportions stay.
 
-## Background
+## Page background
 
-- **Spacing:** compact, normal or wide between topics.
-- **Grid:** grid in the background.
-- **Background:** color, pattern, picture or hand-drawn style. “Transparent” exports images without a background area.
+- **Page color:** color, pattern, picture or hand-drawn style. “Transparent” exports images without a background area.
 - **Watermark:** text such as “Draft” or “Confidential” faintly across the whole map, also in export and print.
 
-## Canvas
+## Light and dark paper
 
-**Light paper**, **Dark paper** or **Like the interface**, whether the program itself is light or dark. All design themes and color themes switch to their light or dark version along with it, including in the galleries, in exports and in print. Shapes, lines and strong colors stay. A background color of your own takes precedence.
+**View › Dark Mode** offers **Light paper**, **Dark paper** or **Like the interface**, whether the program itself is light or dark. All design themes and color themes switch to their light or dark version along with it, including in the galleries, in exports and in print. Shapes, lines and strong colors stay. A background color of your own takes precedence.
 
 ## Page and paper
 
@@ -374,7 +374,7 @@ Clicking **Paper** (Format › Page) opens the **Paper size** tab with all setti
 
 - **Size:** a paper size from the list, or **Unlimited** without a sheet. **Width** and **Height** set a custom size.
 - **Page margins:** presets from narrow to wide or custom values for each side.
-- **Paper color:** paper tones, a custom color or the color of the design. **Print color** includes it in print and PDF.
+- **Page color:** paper tones, a custom color or the color of the design. **Print color** includes it in print and PDF.
 - **Guides:** page margin, page breaks and sheet info on the canvas. They are not printed.
 - **Fix the sheet in place** (default) keeps the sheet where it is: when you move a branch, the sheet with its frame and title block stays put. If the map grows past it, sheets are added at the edge. **Realign the sheet to the map** centers it on the map again; choosing another paper or orientation does the same. Under **Sheet position** and under File › Print you choose what happens when the map extends past the sheet (**Add sheets at the edge**, **Sheet stays, map extends past it** or **Center the sheet on the map again**) and for another paper, orientation or scale (**Center on the map again** or **Keep the center of the sheet**).
 - **Scale** and **Fit to one page** and **Fit to page width** decide how large the map is printed. If it is larger than one sheet, Mindfrei spreads it over several sheets. If no sheet is shown on the canvas, the map is always printed on a single sheet.
@@ -614,7 +614,7 @@ Below the preview you can zoom in and out, show the page width or choose **Fit t
 
 # Settings {#einstellungen}
 
-**File › Settings** (or **Help › Settings**) is divided into sections. Changes apply right away.
+**File › Settings** is divided into sections. Changes apply right away.
 
 - **General:** your name for comments; light, dark or system appearance; canvas; accent color; what appears at startup (the last opened file, the start page or a blank map); small format bar, animations and tooltips, separately for buttons with a label and for icons, plus the delay in seconds. Under **Notices** you choose whether Mindfrei shows the reason when a function is not available, and how long the notice stays.
 - **Display:** zoom when opening (fit to window or 100 %), side panel and overview map. Under **Recent mind maps** you turn the list on or off, set its length (1 to 50) and clear it.
@@ -684,11 +684,11 @@ The assistant works on the saved file, not in the open window. If it or another 
 ## Frequently asked questions
 
 - **A button is gray or does nothing.** Click it: a notice names the reason. If none appears, turn notices on under **File › Settings › General**.
-- **A topic cannot be edited or moved.** It is probably locked: click **Home › Lock** again.
+- **A topic cannot be edited or moved.** It is probably locked: choose **Review › Protect › Unlock topic**.
 - **Dragging moves the topic instead of re-attaching it.** “Free position” is on. Hold `Alt` when you release, or turn off **Layout › Free position**.
 - **The map has disappeared.** `⌘0` fits it back into the window. If **Focus** is on, another click on it shows everything again.
 - **The ribbon is gone.** Double-click a tab or press `⌘F1`.
-- **Text is hard to read with a dark interface.** Choose “Light paper” or “Like the interface” under **Format › Canvas**.
+- **Text is hard to read with a dark interface.** Choose “Light paper” or “Like the interface” under **View › Dark Mode**.
 - **Spell check finds no dictionary.** Install a Hunspell dictionary for your language (for example through LibreOffice) and choose it in the settings.
 - **macOS blocks the first start.** Choose “Open Anyway” under System Settings › Privacy & Security.
 - **Windows warns about the installer.** It is not signed. Choose “More info” and then “Run anyway”.

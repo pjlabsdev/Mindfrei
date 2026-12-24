@@ -181,3 +181,31 @@ fn milestone_is_switched_and_dated_in_the_pane() {
     assert_eq!(dates(&app), (day.clone(), day));
     assert!(at(&mut app, "Ende").is_some());
 }
+
+/// Regler mit der Maus bis 100 % ziehen: die Leiste bleibt in jedem Bild gleich breit, auch auf Bildschirmen mit doppelter Auflösung.
+#[test]
+fn pane_keeps_its_width_while_dragging_progress() {
+    for (pixels, padding) in [(1.0, 0.0), (1.25, 3.0), (2.0, 6.0)] {
+        let mut app = start();
+        let ctx = app.ctx.clone().unwrap();
+        ctx.set_pixels_per_point(pixels);
+        ctx.all_styles_mut(|s| s.spacing.button_padding.x += padding);
+        frame(&mut app, vec![]);
+        frame(&mut app, vec![]);
+        let label = at(&mut app, "Fortschritt").unwrap();
+        // Anfasser ganz links im Regler, die Felder beginnen hinter der Beschriftung
+        let from = at(&mut app, "Festlegen …").map(|p| pos2(p.x - 30.0, label.y)).unwrap();
+        frame(&mut app, vec![egui::Event::PointerMoved(from)]);
+        frame(&mut app, vec![button(from, true)]);
+        for i in 1..=60 {
+            frame(&mut app, vec![egui::Event::PointerMoved(from + vec2(4.0 * i as f32, 0.0))]);
+            assert_eq!(at(&mut app, "Fortschritt").map(|p| p.x), Some(label.x), "Bild {i} bei {pixels}");
+        }
+        frame(&mut app, vec![button(from + vec2(240.0, 0.0), false)]);
+        for _ in 0..30 {
+            frame(&mut app, vec![]);
+        }
+        assert_eq!(app.s.map.nodes[app.s.sel].attr(crate::model::TASK_PROGRESS), Some("100"));
+        assert_eq!(at(&mut app, "Fortschritt").map(|p| p.x), Some(label.x), "nach dem Loslassen bei {pixels}");
+    }
+}

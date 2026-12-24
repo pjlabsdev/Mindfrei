@@ -58,9 +58,10 @@ fn big_map_gets_one_sheet_in_view() {
 }
 
 #[test]
-fn frame_from_the_paper_tab() {
+fn frame_on_a_big_map_with_the_paper_tab_open() {
     let mut p = probe(vec2(1440.0, 900.0), Some(welcome::welcome_map()));
     p.app.run("view.pageTools");
+    p.app.ribbon_tab = 1;
     press(&mut p, "Rahmen");
     press(&mut p, "Normrahmen (ISO 5457)");
     let ps = p.app.page_setup();

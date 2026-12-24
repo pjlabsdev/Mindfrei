@@ -63,14 +63,14 @@ pub(super) fn specs() -> Vec<CommandSpec> {
         let sep = str_param(p, "sep").unwrap_or("\n").to_string();
         // alle Beteiligten vor jeder Änderung prüfen – das Ziel ebenso wie die weiteren
         if ids.iter().any(|&o| locked_in(&s.map, o, false)) {
-            return Err("ein Thema ist gesperrt (Start › Sperren hebt es auf)".into());
+            return Err("ein Thema ist gesperrt (Überprüfen › Schützen hebt es auf)".into());
         }
         for &o in &ids[1..] {
             if o == s.map.root || s.map.is_ancestor(o, first) {
                 return Err("das zentrale Thema bzw. ein Elternpunkt des ersten lässt sich nicht hineinführen".into());
             }
             if locked_in(&s.map, o, false) {
-                return Err("ein Thema ist gesperrt (Start › Sperren hebt es auf)".into());
+                return Err("ein Thema ist gesperrt (Überprüfen › Schützen hebt es auf)".into());
             }
         }
         for &o in &ids[1..] {
@@ -116,7 +116,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
         s.sel = first;
         Ok(json!({"id": first}))
     }),
-    cmd!("node.lock", "Sperren", ["Start", "Punkte"], None, "{id|path|find?, locked?: bool (sonst umschalten)} – gesperrte Themen lassen sich nicht bearbeiten, verschieben oder löschen", always, |s, p| {
+    cmd!("node.lock", "Sperren", ["Überprüfen", "Schützen"], None, "{id|path|find?, locked?: bool (sonst umschalten)} – gesperrte Themen lassen sich nicht bearbeiten, verschieben oder löschen", always, |s, p| {
         let id = s.target(p)?;
         let on = p.get("locked").and_then(Json::as_bool).unwrap_or(!s.map.nodes[id].locked());
         s.map.nodes[id].set_prop(P_LOCKED, on.then_some("true"));
@@ -132,7 +132,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
         }
         Ok(json!({"width": n.prop_f32(P_WIDTH), "height": n.prop_f32(P_HEIGHT), "padding": n.prop_f32(P_PADDING)}))
     }),
-    cmd!("node.alignFree", "Freie Themen ausrichten", ["Start", "Anordnen"], None, "{ids: freie Themen, mode: left|right|center|top|bottom|middle|distributeH|distributeV, widths?: [px …], heights?: [px …]}", always, |s, p| {
+    cmd!("node.alignFree", "Freie Themen ausrichten", ["Gestalten", "Anordnung"], None, "{ids: freie Themen, mode: left|right|center|top|bottom|middle|distributeH|distributeV, widths?: [px …], heights?: [px …]}", always, |s, p| {
         let ids: Vec<NodeId> = ids_param(s, p)?.into_iter().filter(|&i| s.map.nodes[i].free.is_some()).collect();
         if ids.len() < 2 {
             return Err("mindestens zwei freie Themen".into());

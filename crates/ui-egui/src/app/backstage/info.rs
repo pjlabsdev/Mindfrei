@@ -105,6 +105,10 @@ fn tasks(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             app.run(cmd);
         }
     }
+    // wie „Verknüpfungen bearbeiten“ in Word: nur da, wenn die Map verknüpfte Bilder hat
+    if app.gate("file.embedImages").open() && tile_row(ui, k, Icon::Embed, "Bilder einbetten", "Verknüpfte Bilddateien in die Datei übernehmen, damit sie überall mitkommen").clicked() {
+        app.run("file.embedImages");
+    }
 }
 
 fn properties(app: &Mindfrei, ui: &mut Ui, k: &Tok) {

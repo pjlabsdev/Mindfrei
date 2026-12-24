@@ -52,13 +52,13 @@ A faixa de opções reúne todos os comandos em guias. Cada guia tem grupos, por
 
 - **Arquivo:** Novo, Abrir, Informações, Salvar como, Exportar, Imprimir, Configurações (capítulo “Arquivos, salvamento, exportação e impressão”).
 - **Página Inicial:** Desfazer, Área de transferência, Fonte, Parágrafo, Estilos e Edição.
-- **Inserir:** tópicos, ligações, conteúdos como notas, imagens ou tarefas, objetos como tabelas e fórmulas, cabeçalho e rodapé.
-- **Formatar:** temas de design, cores, fonte do mapa, espaçamento, fundo e área de trabalho, página e papel.
-- **Layout:** organização dos ramos, forma e estilo das linhas.
+- **Inserir:** tópicos, ligações, conteúdos como notas, tarefas ou fórmulas, tabela, ilustrações (imagem, clip-art, ícones), cabeçalho e rodapé.
+- **Formatar:** temas de design, cores, fonte do mapa, página e papel, plano de fundo da página.
+- **Layout:** organização dos ramos, espaçamento, forma e estilo das linhas.
 - **Revisão:** ortografia, contar palavras, comentários, versões e proteção.
-- **Exibir:** mapa mental, esquema, Gantt, brainstorming, Kanban, foco, zoom, opções de exibição e macros.
+- **Exibir:** mapa mental, esquema, Gantt, brainstorming, Kanban, foco, claro e escuro, opções de exibição, zoom, recolher e expandir e macros.
 - **Slides:** criar, ordenar e apresentar slides.
-- **Ajuda:** este guia de uso, atalhos de teclado, configurações, atualizações e informações sobre o programa.
+- **Ajuda:** este guia de uso, atalhos de teclado, atualizações e informações sobre o programa.
 - **Formato do tópico:** forma, borda, preenchimento, sombra, tamanho e linha dos tópicos selecionados, cor do ramo, marcador e ícones. A guia aparece na cor de destaque depois das outras enquanto houver tópicos selecionados; ela some após um clique em área vazia ou quando uma relação está selecionada.
 - **Formato da linha:** forma, cor, espessura e setas da relação selecionada, além de frente e fundo. A guia aparece depois das outras enquanto houver uma relação selecionada.
 - **Formato de Imagem:** edição da imagem do tópico selecionado: correções, cor, efeitos, estilos, borda, posição, rotação, recorte e tamanho. A guia aparece no final enquanto houver um tópico com imagem selecionado.
@@ -78,7 +78,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 
 ## Pesquisa de comandos
 
-`Alt+Q` ou **Página Inicial › Pesquisar comando** abre a pesquisa de comandos. Ela encontra qualquer comando pelo nome, inclusive os que não estão na faixa de opções, por exemplo “Selecionar todos os balões” ou “Exportar como OPML”. Escolha com as setas e execute com `Enter`.
+`Alt+Q` ou a lupa na barra de título abre a pesquisa de comandos. Ela encontra qualquer comando pelo nome, inclusive os que não estão na faixa de opções, por exemplo “Selecionar todos os balões” ou “Exportar como OPML”. Escolha com as setas e execute com `Enter`.
 
 ## Área de trabalho
 
@@ -147,7 +147,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 
 - `Delete` exclui o tópico com todos os subtópicos.
 - `⌘Z` desfaz, `⇧⌘Z` refaz. O histórico abrange todas as etapas desde a abertura do mapa. O número máximo de etapas (200 por padrão) é definido nas configurações, em “Editar”.
-- **Página Inicial › Bloquear** protege um tópico contra edição, movimentação e exclusão.
+- **Revisão › Proteger › Bloquear tópico** protege um tópico contra edição, movimentação e exclusão.
 
 ## Mais ferramentas para tópicos
 
@@ -161,7 +161,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 - As setas levam ao vizinho naquela direção.
 - `Home` leva ao tópico central.
 - A `barra de espaço` recolhe ou expande o ramo do tópico selecionado. Tópicos recolhidos mostram um pequeno sinal de mais com o número de tópicos ocultos.
-- **Exibir › Recolher tudo** e **Expandir tudo** valem para o mapa inteiro.
+- **Exibir › Recolher tudo** e **Expandir tudo** valem para o mapa inteiro; **Recolher ramo**, ao lado, só para o tópico selecionado.
 
 ## Zoom
 
@@ -181,7 +181,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 A interface e a área de trabalho são ajustadas separadamente:
 
 - **Exibir › Alternar modos** alterna o programa entre claro e escuro.
-- **Formatar › Área de trabalho** define o papel: **Papel claro** (como impresso, mesmo com interface escura), **Papel escuro** ou **Como a interface**.
+- Ao lado você define o papel: **Papel claro** (como impresso, mesmo com interface escura), **Papel escuro** ou **Como a interface**.
 
 ## Mostrar
 
@@ -211,11 +211,11 @@ Um tópico leva mais do que o texto. Tudo o que segue está na guia **Inserir**.
 - Enquanto um tópico com imagem estiver selecionado, a guia **Formato de Imagem** aparece depois de todas as outras; um clique duplo na imagem a abre. Ela reúne brilho, contraste e saturação, cor, efeitos e transparência, estilos de imagem prontos, forma, borda e sombra, o texto alternativo, a posição em relação ao texto, girar, espelhar, recortar e o tamanho exato em centímetros.
 - Correções, estilos e bordas não alteram a imagem inserida: **Redefinir** a recupera. Girar, recortar e **Compactar** alteram os dados da imagem e podem ser desfeitos com `⌘Z`.
 - **Clip-art** oferece imagens incluídas em grupos, por exemplo ideia, estrela, foguete ou equipe.
-- **Incorporar imagens** copia as imagens vinculadas para dentro do arquivo do mapa, para que apareçam também em outros computadores.
+- **Incorporar imagens** (Arquivo › Informações, visível quando há imagens vinculadas) copia as imagens vinculadas para dentro do arquivo do mapa, para que apareçam também em outros computadores.
 
 ## Ícones
 
-**Formato do tópico › Ícones** mostra diretamente os ícones mais usados. **Mais** abre a biblioteca com mais de 150 ícones: prioridade, progresso, setas, semáforos, avaliações, bandeiras, indústria, segurança do trabalho e mais, com caixa de pesquisa. Em escalas como prioridade, progresso, semáforo ou avaliação, um tópico leva só um ícone; outro da mesma escala o substitui (por exemplo prioridade 1 por prioridade 2). Um clique em um ícone que o tópico já tem o remove. **Remover** tira todos os ícones do tópico.
+**Formato do tópico › Ícones** mostra diretamente os ícones mais usados. **Mais** e **Inserir › Ícones** abrem a biblioteca com mais de 150 ícones: prioridade, progresso, setas, semáforos, avaliações, bandeiras, indústria, segurança do trabalho e mais, com caixa de pesquisa. Em escalas como prioridade, progresso, semáforo ou avaliação, um tópico leva só um ícone; outro da mesma escala o substitui (por exemplo prioridade 1 por prioridade 2). Um clique em um ícone que o tópico já tem o remove. **Remover** tira todos os ícones do tópico.
 
 ## Etiquetas
 
@@ -340,12 +340,14 @@ Ao mudar para outro layout, as posições livres e os ramos curvados são desfei
 - **Forma** dos subtópicos: sublinhado, arredondado, retângulo, cápsula ou sem moldura.
 - **Linha:** estilo curvo, afunilado, em ângulo, em ângulo arredondado, arco ou reto.
 - **Linhas coloridas:** linhas na cor do ramo em vez de cinza. **Arco-íris:** cada tópico principal com sua própria cor.
+- **Espaçamento:** compacto, normal ou amplo entre os tópicos.
+- **Alinhar tópicos livres:** selecione pelo menos dois tópicos livres e alinhe-os a uma borda ou ao centro, ou distribua-os uniformemente.
 
 # Design, cores e página {#design}
 
 ## Designs
 
-A guia **Formatar** oferece 92 temas de design, 27 deles nos grupos **Criativos** e **Negócios**: cada um traz uma ideia visual completa, como um mapa do metrô, uma constelação, uma placa de circuito, um vitral ou um quadro de cortiça, ou, para negócios, um relatório anual, indicadores, um organograma ou marcos, com fundo e linhas próprios e uma fonte combinando. Outros dez, no grupo **Gestão de projetos**, são propositalmente sóbrios, com poucas cores, linhas finas e quase sempre fundo vazio, como estrutura analítica, plano de fases, engenharia de plantas ou engenharia mecânica. Escolha outro padrão ou nenhum em **Fundo**; **Do design** traz o original de volta. Um design define formas, linhas, cores e fontes do mapa inteiro. Passe o mouse sobre um design para ver a prévia; um clique o aplica. **Todos os designs** mostra a galeria completa.
+A guia **Formatar** oferece 92 temas de design, 27 deles nos grupos **Criativos** e **Negócios**: cada um traz uma ideia visual completa, como um mapa do metrô, uma constelação, uma placa de circuito, um vitral ou um quadro de cortiça, ou, para negócios, um relatório anual, indicadores, um organograma ou marcos, com fundo e linhas próprios e uma fonte combinando. Outros dez, no grupo **Gestão de projetos**, são propositalmente sóbrios, com poucas cores, linhas finas e quase sempre fundo vazio, como estrutura analítica, plano de fases, engenharia de plantas ou engenharia mecânica. Escolha outro padrão ou nenhum em **Cor da página**; **Do design** traz o original de volta. Um design define formas, linhas, cores e fontes do mapa inteiro. Passe o mouse sobre um design para ver a prévia; um clique o aplica. **Todos os designs** mostra a galeria completa.
 
 ## Cores
 
@@ -357,16 +359,14 @@ A guia **Formatar** oferece 92 temas de design, 27 deles nos grupos **Criativos*
 - **Numeração** numera tópicos principais e subtópicos (1., 1.1 …).
 - **Aumentar tudo** e **Diminuir tudo** mudam todos os tamanhos de fonte em um passo; as proporções permanecem.
 
-## Fundo
+## Plano de fundo da página
 
-- **Espaçamento:** compacto, normal ou amplo entre os tópicos.
-- **Grade:** grade no fundo.
-- **Fundo:** cor, padrão, imagem ou estilo desenhado à mão. “Transparente” exporta imagens sem superfície de fundo.
+- **Cor da página:** cor, padrão, imagem ou estilo desenhado à mão. “Transparente” exporta imagens sem superfície de fundo.
 - **Marca d’água:** texto como “Rascunho” ou “Confidencial” bem claro sobre o mapa inteiro, também na exportação e na impressão.
 
-## Área de trabalho
+## Papel claro e escuro
 
-**Papel claro**, **Papel escuro** ou **Como a interface**, seja o programa claro ou escuro. Todos os modelos de design e temas de cores passam para a versão clara ou escura, também nas galerias, na exportação e na impressão. Formas, linhas e cores fortes permanecem. Uma cor de fundo própria tem prioridade.
+**Exibir › Modo escuro** oferece **Papel claro**, **Papel escuro** ou **Como a interface**, seja o programa claro ou escuro. Todos os modelos de design e temas de cores passam para a versão clara ou escura, também nas galerias, na exportação e na impressão. Formas, linhas e cores fortes permanecem. Uma cor de fundo própria tem prioridade.
 
 ## Página e papel
 
@@ -374,7 +374,7 @@ Um clique em **Papel** (Formatar › Página) abre a guia **Tamanho do papel** c
 
 - **Tamanho:** um tamanho da lista ou **Ilimitado** sem folha. **Largura** e **Altura** definem um tamanho próprio.
 - **Margens da página:** predefinições de estreita a larga ou valores próprios para cada lado.
-- **Cor do papel:** tons de papel, cor própria ou a do design. **Imprimir cor** a inclui na impressão e no PDF.
+- **Cor da página:** tons de papel, cor própria ou a do design. **Imprimir cor** a inclui na impressão e no PDF.
 - **Guias:** margem, quebras de página e dados da folha na área de trabalho. Não são impressas.
 - **Fixar a folha** (padrão) mantém a folha no lugar: ao mover um ramo, a folha com a moldura e o carimbo não se move. Se o mapa ultrapassar, folhas são adicionadas na borda. **Realinhar a folha ao mapa** centraliza-a de novo no mapa; escolher outro papel ou outra orientação faz o mesmo. Em **Posição da folha** e em Arquivo › Imprimir você escolhe o que acontece quando o mapa ultrapassa a folha (**Adicionar folhas na borda**, **A folha fica, o mapa ultrapassa** ou **Centralizar a folha no mapa de novo**) e com outro papel, orientação ou escala (**Centralizar no mapa de novo** ou **Manter o centro da folha**).
 - **Escala** e **Ajustar a uma página** e **Ajustar à largura da página** definem o tamanho da impressão. Se o mapa for maior que uma folha, o Mindfrei o distribui em várias folhas. Se nenhuma folha for mostrada na área de trabalho, o mapa é sempre impresso inteiro em uma única folha.
@@ -614,7 +614,7 @@ Abaixo da pré-visualização você amplia e reduz a folha, mostra a largura da 
 
 # Configurações {#einstellungen}
 
-**Arquivo › Configurações** (ou **Ajuda › Configurações**) é dividido em seções. As alterações valem na hora.
+**Arquivo › Configurações** é dividido em seções. As alterações valem na hora.
 
 - **Geral:** seu nome para comentários; aparência clara, escura ou do sistema; área de trabalho; cor de destaque; o que aparece ao iniciar (o último arquivo aberto, a página inicial ou um mapa vazio); pequena barra de formatação, animações e dicas de tela, separadamente para botões com texto e para ícones, além do tempo de espera em segundos. Em **Avisos** você escolhe se o Mindfrei mostra o motivo quando uma função não está disponível e por quanto tempo o aviso fica na tela.
 - **Exibição:** zoom ao abrir (ajustar à janela ou 100 %), painel lateral e mapa geral. Em **Mapas mentais recentes** você ativa ou desativa a lista, define o tamanho (1 a 50) e a limpa.
@@ -684,11 +684,11 @@ O assistente trabalha no arquivo salvo, não na janela aberta. Se ele ou outro p
 ## Perguntas frequentes
 
 - **Um botão está cinza ou não faz nada.** Clique nele: um aviso informa o motivo. Se não aparecer nenhum, ative os avisos em **Arquivo › Configurações › Geral**.
-- **Um tópico não pode ser editado nem movido.** Provavelmente está bloqueado: clique de novo em **Página Inicial › Bloquear**.
+- **Um tópico não pode ser editado nem movido.** Provavelmente está bloqueado: escolha **Revisão › Proteger › Desbloquear tópico**.
 - **Arrastar move o tópico em vez de pendurá-lo em outro lugar.** “Posição livre” está ligada. Segure `Alt` ao soltar ou desligue **Layout › Posição livre**.
 - **O mapa sumiu.** `⌘0` o ajusta de novo à janela. Se o **Foco** estiver ligado, outro clique nele mostra tudo novamente.
 - **A faixa de opções sumiu.** Clique duas vezes em uma guia ou pressione `⌘F1`.
-- **O texto fica difícil de ler com a interface escura.** Escolha “Papel claro” ou “Como a interface” em **Formatar › Área de trabalho**.
+- **O texto fica difícil de ler com a interface escura.** Escolha “Papel claro” ou “Como a interface” em **Exibir › Modo escuro**.
 - **A verificação ortográfica não encontra dicionário.** Instale um dicionário Hunspell para o seu idioma (por exemplo pelo LibreOffice) e escolha-o nas configurações.
 - **O macOS bloqueia a primeira abertura.** Escolha “Abrir Mesmo Assim” em Ajustes do Sistema › Privacidade e Segurança.
 - **O Windows alerta sobre o instalador.** Ele não é assinado. Escolha “Mais informações” e depois “Executar assim mesmo”.

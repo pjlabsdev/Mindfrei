@@ -71,7 +71,7 @@ Farbige Linien	Colored lines
 Fenster	Window
 Fett	Bold
 Fisch-\ngräte	Fish-\nbone
-Fläche	Background
+Seitenhintergrund	Page Background
 Fokus	Focus
 Form	Shape
 Form der Unterpunkte	Shape of subtopics
@@ -352,7 +352,7 @@ Alle ausklappen	Expand all
 Alle Äste der Map einklappen	Collapse all branches of the map
 Alle Äste der Map ausklappen	Expand all branches of the map
 Befehl suchen	Find command
-Befehl\nsuchen	Find\ncommand
+Wasser-\nzeichen	Water-\nmark
 Jeden Befehl über seinen Namen finden und ausführen (Alt+Q)	Find and run any command by name (Alt+Q)
 Vorlagen	Templates
 Neue Mindmap aus einer Vorlage anlegen	Create a new mind map from a template
@@ -735,7 +735,7 @@ Suchen und Ersetzen (⌘H)	Find and replace (⌘H)
 Markierung {}	Highlight {}
 Lösen	Detach
 Freies Thema wieder anhängen oder Hauptast lösen	Reattach floating topic or detach main topic
-Objekte	Objects
+Illustrationen	Illustrations
 Formel in TeX-Schreibweise mit Vorschau, z. B. \frac{a}{b}	Formula in TeX notation with preview, e.g. \frac{a}{b}
 Tabelle im Punkt anlegen oder bearbeiten	Create or edit a table in the topic
 Clipart	Clip art
@@ -1773,7 +1773,7 @@ Sechseck	Hexagon
 Senkrecht	Vertical
 Senkrecht verteilen	Distribute vertically
 Sicherungen der gespeicherten Datei (neueste zuerst). Beim Speichern entsteht automatisch eine.	Backups of the saved file (newest first). One is created automatically on every save.
-Sortieren, an den Anfang oder an das Ende, teilen, zusammenführen, ausrichten	Sort, move to start or end, split, merge, align
+Sortieren, an den Anfang oder an das Ende, teilen, zusammenführen	Sort, move to start or end, split, merge
 Sperren	Lock
 Sperren / Entsperren	Lock / unlock
 Stapelexport	Batch export
@@ -1889,7 +1889,7 @@ Schräg	Diagonal
 Hintergrundbild …	Background image …
 Hintergrundbild	Background image
 Bild entfernen	Remove image
-Hintergrundfarbe, Muster, Bild und handgezeichneter Stil	Background color, pattern, image and hand-drawn style
+Seitenfarbe, Muster, Bild und handgezeichneter Stil	Page color, pattern, image and hand-drawn style
 Nach Tag	By tag
 Mehrere Themen auf einmal, Klebezettel, Thema lösen oder anhängen	Several topics at once, sticky note, detach or attach topic
 Für ältere Programme und E-Mails	For older programs and e-mail
@@ -2473,7 +2473,7 @@ Bildposition|Unten	Bottom
 Bildposition|Links	Left
 Bildposition|Rechts	Right
 Der Ausschnitt ist zu klein.	The selection is too small.
-Nur eingebettete Bilder lassen sich zuschneiden (Einfügen › Bilder einbetten)	Only embedded pictures can be cropped (Insert › Embed pictures)
+Nur eingebettete Bilder lassen sich zuschneiden (Datei › Informationen › Bilder einbetten)	Only embedded pictures can be cropped (File › Info › Embed pictures)
 Bild in den Punkt einfügen (oder Datei auf den Punkt ziehen); mit Bild: drehen, spiegeln, zuschneiden, Größe, Lage	Insert a picture into the topic (or drag a file onto it); with a picture: rotate, flip, crop, size, position
 Linienführung: Kurve, verjüngt, Winkel, Winkel abgerundet, Bogen, gerade	Line routing: curve, tapered, elbow, rounded elbow, arc, straight
 Ast für\nAst	Branch by\nbranch
@@ -2506,7 +2506,7 @@ Wiederherstellung fehlgeschlagen: {}	Recovery failed: {}
 Keine Tabellendaten	No table data
 Nicht geschlossenes Anführungszeichen	Unclosed quotation mark
 Bitte zuerst die Bearbeitung übernehmen oder abbrechen.	Apply or cancel your edits first.
-Programm zwischen hell und dunkel umschalten; das Papier stellt Format › Arbeitsfläche ein	Switch the app between light and dark; set the paper in Format › Canvas
+Programm zwischen hell und dunkel umschalten; das Papier stellt der Knopf daneben ein	Switch the app between light and dark; the button next to it sets the paper
 Unbekannter Befehl	Unknown command
 Alle Vorlagen	All templates
 Alle mitgelieferten und eigenen Normblätter	All built-in and custom standard sheets
@@ -2634,7 +2634,7 @@ ISO 7200	ISO 7200
 Vorlage „{}“ endgültig löschen?	Delete template “{}” permanently?
 Diese Dateien gibt es schon. Ersetzen?	These files already exist. Replace them?
 Sicherung fehlgeschlagen:	Backup failed:
-Das Thema ist gesperrt (Start › Sperren hebt es auf)	The topic is locked (Home › Lock unlocks it)
+Das Thema ist gesperrt (Überprüfen › Schützen hebt es auf)	The topic is locked (Review › Protect unlocks it)
 {} ersetzt, {} gesperrte Themen ausgelassen	{} replaced, {} locked topics skipped
 Alle Felder …	All fields …
 Alle Felder als Tabelle bearbeiten: Bezeichnung, Inhalt, Breite, Größe, Reihenfolge	Edit all fields as a table: label, content, width, size, order
@@ -3275,7 +3275,7 @@ Am Raster ausgerichtet: {}	Aligned to the grid: {}
 Am Raster ausrichten	Snap to grid
 Am Raster liegt:	On the grid:
 Auch als Standard für neue Maps verwenden	Also use as default for new maps
-Auf dem Blatt	On the sheet
+Seiten-\nfarbe	Page\ncolor
 Ausgewählte Punkte mit ihrem Zweig	Selected topics with their branch
 Ausrichten	Align
 Aussehen	Appearance
@@ -3320,13 +3320,13 @@ Mitte des Punkts	Center of the topic
 Nachtblau	Night blue
 Naturweiß	Off-white
 Oben / Unten / Links / Rechts	Top / bottom / left / right
-Papierfarbe	Paper color
-Papierfarbe auch in Druck und PDF; sonst weißes Papier	Paper color also in print and PDF; otherwise white paper
+Seitenfarbe	Page color
+Seitenfarbe auch in Druck und PDF; sonst weißes Papier	Page color also in print and PDF; otherwise white paper
 Papierformat lesen	Read paper settings
 Papierformat: alle Einstellungen	Paper size: all settings
 Papierformat\nschließen	Close\npaper size
 Papiergröße der Arbeitsfläche, gilt auch für Drucken und PDF	Paper size of the canvas, also used for printing and PDF
-Papiergröße, Ränder, Papierfarbe, Hilfslinien und Raster	Paper size, margins, paper color, guides and grid
+Papiergröße, Ränder, Seitenfarbe, Hilfslinien und Raster	Paper size, margins, page color, guides and grid
 Passend zum Papier	Match the paper
 Punkte 10 mm	Dots 10 mm
 Punkte 5 mm	Dots 5 mm
@@ -4267,7 +4267,7 @@ Hinweise einstellen	Notice settings
 Hinweise	Notices
 Nichts ausgewählt	Nothing selected
 Symbol: {}	Icon: {}
-das Thema ist gesperrt (Start › Sperren hebt es auf)	the topic is locked (Home › Lock unlocks it)
+das Thema ist gesperrt (Überprüfen › Schützen hebt es auf)	the topic is locked (Review › Protect unlocks it)
 „{}“ geht gerade nicht	“{}” is not possible right now
 „{}“ ging nicht überall	“{}” did not work everywhere
 „{}“ hat nicht geklappt	“{}” did not work
@@ -4281,7 +4281,7 @@ Das Register „Papierformat“ ist gerade nicht offen	The “Paper size” tab 
 Das Register „Schriftkopf“ ist gerade nicht offen	The “Title block” tab is not open at the moment
 Tabelle zeichnen: Rechteck aufziehen oder Linien in eine Tabelle ziehen – Esc beendet	Draw table: drag a rectangle or draw lines in a table – Esc ends
 Radierer: über eine Linie der Tabelle ziehen – Esc beendet	Eraser: drag across a line of the table – Esc ends
-ein Thema ist gesperrt (Start › Sperren hebt es auf)	one topic is locked (Home › Lock unlocks it)
+ein Thema ist gesperrt (Überprüfen › Schützen hebt es auf)	one topic is locked (Review › Protect unlocks it)
 .km-Dateien haben nur eine Seite – bitte nur die aktuelle Seite exportieren	.km files have only one page – please export only the current page
 1 bis {} Felder erwartet	1 to {} fields expected
 1–{} Zeilen und 1–{} Spalten	1–{} rows and 1–{} columns
@@ -4358,8 +4358,8 @@ mindestens zwei Punkte	at least two topics
 mindestens zwei freie Themen	at least two floating topics
 nichts zu teilen (eine Zeile)	nothing to split (one line)
 nur Karten (direkte Unterpunkte der Spalten) lassen sich verschieben	only cards (direct subtopics of the columns) can be moved
-nur eingebettete Bilder lassen sich bearbeiten (Einfügen › Bilder einbetten)	only embedded images can be edited (Insert › Embed images)
-nur eingebettete Bilder lassen sich komprimieren (Einfügen › Bilder einbetten)	only embedded images can be compressed (Insert › Embed images)
+nur eingebettete Bilder lassen sich bearbeiten (Datei › Informationen › Bilder einbetten)	only embedded images can be edited (File › Info › Embed images)
+nur eingebettete Bilder lassen sich komprimieren (Datei › Informationen › Bilder einbetten)	only embedded images can be compressed (File › Info › Embed images)
 ungültige Farbe „{}“	invalid color “{}”
 ungültige Kennung „{}“	invalid identifier “{}”
 ungültiger Name	invalid name
@@ -4410,4 +4410,9 @@ Der ganze Plan liegt nach dem heutigen Tag	The whole plan lies after today
 Der ganze Plan liegt vor dem heutigen Tag	The whole plan lies before today
 Zuerst mindestens eine Zeile eingeben	Enter at least one line first
 Zuerst einen Text einfügen oder eingeben	Paste or type some text first
+Seitenfarbe und Muster	Page color and pattern
+Ast einklappen	Collapse branch
+Ausgewählte freie Themen an einer Kante oder Mitte ausrichten oder gleichmäßig verteilen	Align selected floating topics to an edge or center, or distribute them evenly
+Papier der Map: hell, dunkel oder wie die Oberfläche	Paper of the map: light, dark or same as the interface
+Papier hell oder dunkel	Light or dark paper
 Die Map ist schon auf diesem Stand	The map already matches this version
