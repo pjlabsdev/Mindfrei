@@ -317,7 +317,7 @@ pub(super) const BASE: &[(&str, &str)] = &[
     ("Linksbündig", "align.left"),
     ("Zentriert", "align.center"),
     ("Rechtsbündig", "align.right"),
-    ("Zeichenformat löschen", "format.clearChar"),
+    ("Alle Formatierungen löschen", "format.clearChar"),
     ("Format kopieren", "format.copy"),
     ("Format einfügen", "format.paste"),
     ("Ganze Map größer", "font.allBigger"),

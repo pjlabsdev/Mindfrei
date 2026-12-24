@@ -133,6 +133,7 @@ pub(in crate::app) fn band_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: 
         }
         let mut h = app.band_draft.as_ref().map_or_else(|| now.clone(), |d| d.text.clone());
         let mut commit = false;
+        let last = popup.with("pj_band_field");
         crate::app::syslook::menu_body(ui, |ui| {
             egui::Grid::new("pj_header_grid").num_columns(2).spacing(vec2(8.0, 6.0)).show(ui, |ui| {
                 for (i, name) in ["Links", "Mitte", "Rechts"].iter().enumerate() {
@@ -140,14 +141,18 @@ pub(in crate::app) fn band_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: 
                     let hint = ["{titel}", "{datum}", crate::i18n::tr("Seite {seite} von {seiten}")][i];
                     let r = crate::app::syslook::menu_fields(ui, |ui| ui.add(egui::TextEdit::singleline(&mut h[i]).hint_text(hint).desired_width(220.0)));
                     commit |= r.lost_focus();
+                    if r.has_focus() {
+                        ui.data_mut(|d| d.insert_temp(last, i));
+                    }
                     ui.end_row();
                 }
             });
-            ui.label(RichText::new(crate::i18n::tr("Platzhalter (anklicken fügt in „Rechts“ ein):")).small().color(k.dim));
+            ui.label(RichText::new(crate::i18n::tr("Platzhalter (anklicken fügt in das zuletzt gewählte Feld ein):")).small().color(k.dim));
             ui.horizontal_wrapped(|ui| {
                 for (f, tip) in HEADER_FIELDS {
                     if crate::app::syslook::menu_fields(ui, |ui| ui.button(*f)).tip(crate::i18n::tr(tip)).clicked() {
-                        h[2].push_str(f);
+                        // wie in Word an der Stelle, an der zuletzt geschrieben wurde
+                        h[ui.data(|d| d.get_temp(last)).unwrap_or(2)].push_str(f);
                         commit = true;
                     }
                 }

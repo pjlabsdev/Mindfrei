@@ -1157,7 +1157,7 @@ Maßstab: 1 Blatt	Escala: 1 folha
 Kopfzeile auf jedem Blatt: links, Mitte, rechts – auch in Druck und PDF	Cabeçalho em cada folha: esquerda, centro, direita – também na impressão e no PDF
 Eigener:	Próprio:
 Mitte	Centro
-Platzhalter (anklicken fügt in „Rechts“ ein):	Marcadores (clique para inserir em «Direita»):
+Platzhalter (anklicken fügt in das zuletzt gewählte Feld ein):	Marcadores (clique para inserir no último campo usado):
 Titel der Map	Título do mapa
 heutiges Datum	data de hoje
 Seitenzahl	Número da página
@@ -1391,7 +1391,6 @@ Linksbündig / Zentriert / Rechtsbündig	Alinhar à esquerda / Centralizar / Ali
 Menüband ein- und ausblenden	Mostrar ou ocultar a faixa de opções
 Schrift größer / kleiner	Aumentar / diminuir fonte
 Schrift um 1 pt größer / kleiner	Fonte 1 pt maior / menor
-Zeichenformat löschen	Limpar formatação de caracteres
 Schrift um 1 pt größer	Fonte 1 pt maior
 Schrift um 1 pt kleiner	Fonte 1 pt menor
 Format kopieren	Copiar formatação

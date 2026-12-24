@@ -1157,7 +1157,7 @@ Maßstab: 1 Blatt	Scale: 1 sheet
 Kopfzeile auf jedem Blatt: links, Mitte, rechts – auch in Druck und PDF	Header on every sheet: left, center, right – also in print and PDF
 Eigener:	Custom:
 Mitte	Center
-Platzhalter (anklicken fügt in „Rechts“ ein):	Placeholders (click to add to “Right”):
+Platzhalter (anklicken fügt in das zuletzt gewählte Feld ein):	Placeholders (click to add to the last field used):
 Titel der Map	Map title
 heutiges Datum	today's date
 Seitenzahl	Page number
@@ -1391,7 +1391,6 @@ Linksbündig / Zentriert / Rechtsbündig	Align left / Center / Align right
 Menüband ein- und ausblenden	Show or hide the ribbon
 Schrift größer / kleiner	Grow / shrink font
 Schrift um 1 pt größer / kleiner	Font 1 pt larger / smaller
-Zeichenformat löschen	Clear character formatting
 Schrift um 1 pt größer	Font 1 pt larger
 Schrift um 1 pt kleiner	Font 1 pt smaller
 Format kopieren	Copy formatting

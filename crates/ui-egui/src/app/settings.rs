@@ -63,7 +63,7 @@ pub(crate) const SHORTCUT_GROUPS: &[(&str, &[(&str, &str)])] = &[
             ("⇧⌘> / ⇧⌘<", "Schrift größer / kleiner"),
             ("⌘] / ⌘[", "Schrift um 1 pt größer / kleiner"),
             ("⌘L / ⌘E / ⌘R", "Linksbündig / Zentriert / Rechtsbündig"),
-            ("⌃Leertaste", "Zeichenformat löschen"),
+            ("⌃Leertaste", "Alle Formatierungen löschen"),
         ],
     ),
     (
