@@ -55,6 +55,7 @@ impl Mindfrei {
         egui::Panel::left("review")
             .drag_to_open(false)
             .default_size(260.0)
+            .max_size(frame::pane_max(root, 260.0))
             .show_separator_line(false)
             .frame(egui::Frame::new().fill(k.window).inner_margin(egui::Margin { left: 8, right: 6, top: 0, bottom: 4 }))
             .show_collapsible(root, &mut now.is_some(), |ui| {

@@ -73,3 +73,29 @@ fn title_block_gallery_fits_small_windows() {
         }
     }
 }
+
+#[test]
+fn side_panes_leave_room_for_the_map() {
+    let mut p = Probe::new(0);
+    p.size = vec2(1500.0, 900.0);
+    p.app.show_panel = true;
+    p.frames(vec![], 8);
+    let map = p.app.canvas_rect.unwrap();
+    // am linken Rand des Eigenschaftsfensters ziehen, bis ganz nach links
+    let from = pos2(map.max.x + 2.0, map.center().y);
+    let button = |pos, pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
+    p.frames(vec![egui::Event::PointerMoved(from)], 2);
+    p.frame(vec![button(from, true)]);
+    for x in [900.0, 500.0, 40.0] {
+        p.frame(vec![egui::Event::PointerMoved(pos2(x, from.y))]);
+    }
+    p.frame(vec![button(pos2(40.0, from.y), false)]);
+    p.frames(vec![], 4);
+    let wide = p.app.canvas_rect.unwrap();
+    assert!(wide.width() < map.width() - 200.0, "das Ziehen greift: {wide:?}");
+    assert!(wide.width() > 700.0, "{wide:?}");
+    // ein kleineres Fenster teilt den Platz neu auf
+    p.size = vec2(1000.0, 700.0);
+    p.frames(vec![], 4);
+    assert!(p.app.canvas_rect.unwrap().width() > 450.0, "{:?}", p.app.canvas_rect);
+}

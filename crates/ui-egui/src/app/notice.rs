@@ -34,9 +34,12 @@ pub(super) struct Notice {
     /// „Fett“ geht gerade nicht
     pub(super) head: String,
     pub(super) why: String,
-    /// zu sehen seit und bis (Zeit von egui); steht ab dem ersten Bild fest
+    /// zu sehen seit und bis (Zeit von egui); steht ab dem zweiten Bild fest
     since: Option<f64>,
-    until: f64,
+    until: Option<f64>,
+    /// ein Bild lang gezeigt. Erst danach läuft die Zeit: Im ersten Bild kann noch ein Dateifenster
+    /// des Systems offen gewesen sein, und das nächste Bild kommt dann viel später.
+    painted: bool,
     /// dieselbe Meldung kam noch einmal: der Rand leuchtet kurz auf
     again: f64,
     /// blendet aus seit
@@ -123,13 +126,10 @@ impl Mindfrei {
             (Kind::Failed, None) => tr("Das hat nicht geklappt").to_string(),
         };
         let why = sentence(&why);
-        let now = self.ctx.as_ref().map_or(0.0, |c| c.input(|i| i.time));
-        let secs = self.hint_time();
         if let Some(n) = self.notice.as_mut().filter(|n| n.closing.is_none() && n.head == head && n.why == why) {
-            n.again = now;
-            n.until = now + secs;
+            (n.until, n.painted) = (None, false);
         } else {
-            self.notice = Some(Notice { kind, head, why, since: None, until: 0.0, again: f64::NEG_INFINITY, closing: None });
+            self.notice = Some(Notice { kind, head, why, since: None, until: None, painted: false, again: f64::NEG_INFINITY, closing: None });
         }
         if let Some(c) = &self.ctx {
             c.request_repaint();
@@ -158,10 +158,17 @@ impl Mindfrei {
             syslook::set_hint_shown(ctx, false);
             return;
         };
-        if n.since.is_none() {
-            (n.since, n.until) = (Some(now), now + secs);
+        if !n.painted {
+            n.painted = true;
+            ctx.request_repaint();
+        } else if n.until.is_none() {
+            if n.since.is_some() {
+                n.again = now;
+            }
+            n.since.get_or_insert(now);
+            n.until = Some(now + secs);
         }
-        if n.closing.is_none() && now >= n.until {
+        if n.closing.is_none() && n.until.is_some_and(|t| now >= t) {
             n.closing = Some(now);
         }
         let out = n.closing.map_or(0.0, |t| motion::progress(ctx, t, motion::SHORT));
@@ -205,13 +212,13 @@ impl Mindfrei {
         let reading = ctx.input(|i| i.pointer.latest_pos()).is_some_and(|p| rect.contains(p));
         if let Some(m) = self.notice.as_mut().filter(|m| m.closing.is_none()) {
             if reading {
-                m.until = m.until.max(now + 1.5);
+                m.until = m.until.map(|t| t.max(now + 1.5));
             }
             if close || settings {
                 m.closing = Some(now);
             }
-            if m.until.is_finite() {
-                ctx.request_repaint_after(std::time::Duration::from_secs_f64((m.until - now).clamp(0.02, 60.0)));
+            if let Some(t) = m.until.filter(|t| t.is_finite()) {
+                ctx.request_repaint_after(std::time::Duration::from_secs_f64((t - now).clamp(0.02, 60.0)));
             }
         }
         if settings {

@@ -82,7 +82,7 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                     app.run("format.clearChar");
                 }
             });
-            // Zeile 2: fett, kursiv, unterstrichen, durchgestrichen, Hervorhebung, Textfarbe
+            // Zeile 2 wie in Word: fett, kursiv, unterstrichen, durchgestrichen, tief, hoch, Hervorhebung, Textfarbe
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 1.0;
                 for (icon, tip, id) in [
@@ -95,8 +95,6 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                         app.run(id);
                     }
                 }
-                ui.add_space(4.0);
-                highlight_button(app, ui, k);
                 let script = crate::more::script_mode(&n.text);
                 for (icon, m, tip) in [(Icon::Subscript, "sub", "Tiefgestellt: Ziffern und + − = ( )"), (Icon::Superscript, "super", "Hochgestellt: Ziffern und + − = ( )")] {
                     let id = format!("format.script.{m}");
@@ -105,6 +103,7 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                     }
                 }
                 ui.add_space(4.0);
+                highlight_button(app, ui, k);
                 text_color_button(app, ui, k);
             });
         });

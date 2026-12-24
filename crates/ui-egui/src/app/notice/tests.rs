@@ -69,7 +69,7 @@ fn the_same_hint_stays_longer_instead_of_starting_over() {
     p.frames(vec![], 4);
     let first = p.app.notice.clone().unwrap();
     p.app.refuse(Some("Fett"), "Darum");
-    p.frames(vec![], 1);
+    p.frames(vec![], 2);
     let again = p.app.notice.clone().unwrap();
     assert!(again.since == first.since && again.until > first.until);
     // „Bis zum Schließen“ bleibt auch beim zweiten Mal stehen
@@ -160,4 +160,34 @@ fn keys_are_named_as_on_this_system() {
     p.app.refuse(None, gates::NO_FORMAT);
     let why = p.app.notice.as_ref().unwrap().why.clone();
     assert_eq!((why.contains('⌘'), why.contains("Strg+")), (cfg!(target_os = "macos"), !cfg!(target_os = "macos")), "{why}");
+}
+
+/// Dateifenster und Rückfragen des Systems halten das Bild an: Die Zeit, die sie offen stehen,
+/// darf nicht von der Zeit des Hinweises abgehen, sonst ist er weg, bevor man ihn sieht.
+#[test]
+fn a_file_window_does_not_use_up_the_time() {
+    let mut p = Probe::new(0);
+    let broken = std::env::temp_dir().join(format!("mindfrei-kaputt-{}.mm", std::process::id()));
+    std::fs::write(&broken, "keine Mindmap").unwrap();
+    native::answer(Some(vec![broken.clone()]), false);
+    let slow = |p: &mut Probe| {
+        p.app.run("file.open");
+        p.frame(vec![]);
+        // so lange stand das Fenster des Systems offen
+        let step = std::mem::replace(&mut p.step, 60.0);
+        p.frame(vec![]);
+        p.step = step;
+        p.frames(vec![], 4);
+    };
+    slow(&mut p);
+    let n = p.app.notice.clone().expect("Hinweis steht noch");
+    assert!(n.why.contains("nicht öffnen") && shows(&mut p, &n.why), "{n:?}");
+    // dieselbe Datei noch einmal
+    slow(&mut p);
+    let again = p.app.notice.clone().expect("Hinweis steht noch");
+    assert!(again.closing.is_none() && shows(&mut p, &again.why));
+    native::answer(None, false);
+    let _ = std::fs::remove_file(broken);
+    p.frames(vec![], (f64::from(SECS) / p.step) as usize + 8);
+    assert!(p.app.notice.is_none());
 }

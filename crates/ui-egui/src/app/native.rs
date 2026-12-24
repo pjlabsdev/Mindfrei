@@ -80,6 +80,8 @@ fn note(what: &str, answer: Option<String>) {
 /// Wie `rfd::FileDialog`, aber im Test ohne Fenster.
 pub(crate) struct FileDlg {
     req: Request,
+    /// alle Endungen der Dateitypen im Fenster
+    ext: Vec<String>,
     #[cfg(not(test))]
     inner: rfd::FileDialog,
 }
@@ -88,6 +90,7 @@ impl FileDlg {
     pub(crate) fn new() -> Self {
         FileDlg {
             req: Request::default(),
+            ext: Vec::new(),
             #[cfg(not(test))]
             inner: rfd::FileDialog::new(),
         }
@@ -97,6 +100,7 @@ impl FileDlg {
         let name = name.into();
         let ext: Vec<String> = ext.iter().map(ToString::to_string).collect();
         self.req.filters.push(format!("{name}: {}", ext.join(",")));
+        self.ext.extend(ext.iter().cloned());
         #[cfg(not(test))]
         {
             self.inner = self.inner.add_filter(name, &ext);
@@ -166,14 +170,35 @@ impl FileDlg {
         r
     }
 
+    /// Die gewählte Datei hat immer eine Endung aus dem Fenster; dass sie eine vorhandene ersetzt,
+    /// ist bestätigt.
     pub(crate) fn save_file(self) -> Option<PathBuf> {
+        let ext = self.ext.clone();
+        let usual = std::path::Path::new(&self.req.file_name).extension().map(|e| e.to_string_lossy().into_owned());
         #[cfg(test)]
-        let r = self.ask(Kind::SaveFile).and_then(|v| v.into_iter().next());
+        let chosen = self.ask(Kind::SaveFile).and_then(|v| v.into_iter().next());
         #[cfg(not(test))]
-        let r = wait(|| self.inner.save_file());
-        note("Datei speichern", r.as_ref().map(|p| p.display().to_string()));
-        r
+        let chosen = wait(|| self.inner.save_file());
+        note("Datei speichern", chosen.as_ref().map(|p| p.display().to_string()));
+        let chosen = chosen?;
+        let Some(full) = with_extension(&chosen, usual.as_deref(), &ext) else { return Some(chosen) };
+        // nach diesem Namen hat das Fenster nicht gefragt
+        let name = full.file_name().unwrap_or_default().to_string_lossy();
+        let free = !full.exists() || confirm(crate::i18n::tr("Speichern unter"), &crate::i18n::trf("„{}“ gibt es in diesem Ordner schon. Ersetzen?", &[&name]));
+        free.then_some(full)
     }
+}
+
+/// Unter Linux ergänzt das Dateifenster keine Endung: „Plan“ wird zu „Plan.pdf“, „Stand 1.5“ zu
+/// „Stand 1.5.pdf“. `None`, wenn der Name schon passt oder das Fenster keinen Dateityp kennt.
+fn with_extension(path: &std::path::Path, usual: Option<&str>, known: &[String]) -> Option<PathBuf> {
+    if path.extension().is_some_and(|e| known.iter().any(|k| e.eq_ignore_ascii_case(k))) {
+        return None;
+    }
+    let ext = usual.filter(|u| known.iter().any(|k| k == u)).or(known.first().map(String::as_str))?;
+    let mut name = path.file_name()?.to_os_string();
+    name.push(format!(".{ext}"));
+    Some(path.with_file_name(name))
 }
 
 /// Schreibt ins Protokoll, dass `path` außerhalb der App geöffnet wird. `true` im Test: Dort
@@ -205,6 +230,33 @@ pub(crate) fn confirm(title: &str, text: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use super::*;
+
+    #[test]
+    fn a_saved_file_always_gets_its_extension() {
+        let dir = std::env::temp_dir().join(format!("mindfrei-endung-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let ask = |typed: &str, yes: bool| {
+            answer(Some(vec![dir.join(typed)]), yes);
+            let p = FileDlg::new().add_filter("Excel", &["xlsx"]).add_filter("Tabelle", &["csv"]).set_file_name("Plan.xlsx").save_file();
+            p.map(|p| p.file_name().unwrap().to_string_lossy().into_owned())
+        };
+        for (typed, saved) in [("Plan", "Plan.xlsx"), ("Stand 1.5", "Stand 1.5.xlsx"), ("Plan.csv", "Plan.csv"), ("Plan.XLSX", "Plan.XLSX")] {
+            assert_eq!(ask(typed, false).as_deref(), Some(saved));
+        }
+        take_requests();
+        // die ergänzte Datei gibt es schon: Danach hat das Fenster nicht gefragt
+        std::fs::write(dir.join("Alt.xlsx"), "alt").unwrap();
+        assert_eq!(ask("Alt", false), None);
+        assert_eq!(ask("Alt", true).as_deref(), Some("Alt.xlsx"));
+        assert_eq!(take_requests().iter().filter(|r| r.kind == Some(Kind::Confirm)).count(), 2);
+        // ohne Dateityp (Anhänge) bleibt der Name, wie er ist
+        answer(Some(vec![dir.join("README")]), false);
+        assert_eq!(FileDlg::new().set_file_name("README").save_file(), Some(dir.join("README")));
+        answer(None, false);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
     /// Ein direkter rfd-Aufruf öffnet im Test ein echtes Fenster: unter Windows
     /// hängt der Build dann bis zum Zeitlimit, unter macOS stürzt er ab.
     #[test]

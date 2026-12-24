@@ -106,13 +106,8 @@ impl Mindfrei {
                 return self.refuse(gates::name_of("image.saveAs"), gates::NO_PICTURE);
             }
             let name = sanitize(if n.text.trim().is_empty() { crate::i18n::tr("Bild") } else { &n.text });
-            let Some(mut p) = native::FileDlg::new().add_filter("PNG", &["png"]).add_filter("JPEG", &["jpg", "jpeg"]).set_file_name(format!("{name}.png")).save_file() else { return };
-            // ohne Endung angehängt wäre das Ziel nicht bestätigt: dann einen freien Namen nehmen
-            let confirmed = p.extension().is_some();
-            if !confirmed {
-                p.set_extension("png");
-            }
-            if let Some(v) = self.exec("image.save", json!({"id": self.s.sel, "file": p.to_string_lossy(), "overwrite": confirmed})) {
+            let Some(p) = native::FileDlg::new().add_filter("PNG", &["png"]).add_filter("JPEG", &["jpg", "jpeg"]).set_file_name(format!("{name}.png")).save_file() else { return };
+            if let Some(v) = self.exec("image.save", json!({"id": self.s.sel, "file": p.to_string_lossy(), "overwrite": true})) {
                 self.status = format!("{} {}", crate::i18n::tr("Exportiert:"), v["file"].as_str().unwrap_or_default());
             }
         }
