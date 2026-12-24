@@ -675,7 +675,7 @@ Los temas se indican con `id`, `path` (`"2/0"` es el primer subtema del tercer t
 
 `mindfrei-cli mcp plan.mm` inicia un servidor MCP por la entrada y salida estándar. Así los asistentes de IA compatibles con el Model Context Protocol pueden leer y editar mapas.
 
-El asistente ve todas las propiedades de los temas, las relaciones y el diseño. Si un comando no es posible o no cambia nada, el asistente recibe el motivo. La configuración lista para copiar está en la página **Avanzado** de la configuración.
+El asistente ve todas las propiedades de los temas, las relaciones y el diseño. Si un comando no es posible o no cambia nada, el asistente recibe el motivo. La configuración lista para copiar está en la página **Avanzado** de la configuración. También puede usar las funciones más recientes, por ejemplo la planificación, el marco y el cajetín, las tablas, la ortografía y las macros. Al exportar el diagrama de Gantt puede elegir la escala de tiempo, la ruta crítica y las barras de resumen.
 
 El asistente trabaja con el archivo guardado, no en la ventana abierta. Si él u otro programa ha modificado el archivo mientras está abierto aquí, Mindfrei pregunta al guardar: **Guardar con otro nombre** conserva ambas versiones, **Sobrescribir** reemplaza la otra. Del mismo modo, el asistente no sobrescribe sin más sus cambios.
 

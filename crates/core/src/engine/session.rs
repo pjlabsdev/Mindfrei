@@ -382,12 +382,7 @@ impl Session {
     }
 
     pub fn resolve_path(&self, path: &str) -> Result<NodeId> {
-        let mut cur = self.map.root;
-        for part in path.split(['/', '.']).filter(|s| !s.is_empty()) {
-            let i: usize = part.parse().map_err(|_| format!("ungültiger Pfad „{path}“"))?;
-            cur = *self.map.nodes[cur].children.get(i).ok_or_else(|| format!("Pfad „{path}“ gibt es nicht"))?;
-        }
-        Ok(cur)
+        node_at(&self.map, path)
     }
 
     pub fn path_of(&self, id: NodeId) -> String {
@@ -492,4 +487,14 @@ fn fingerprint(data: &[u8]) -> u64 {
 /// Meinen beide Pfade dieselbe Datei (auch relativ, über Verknüpfungen …)?
 pub(super) fn same_file(a: &std::path::Path, b: &std::path::Path) -> bool {
     a == b || matches!((a.canonicalize(), b.canonicalize()), (Ok(x), Ok(y)) if x == y)
+}
+
+/// Punkt an einem Pfad wie „2/0“; leer = zentrales Thema.
+pub(crate) fn node_at(map: &Map, path: &str) -> Result<NodeId> {
+    let mut cur = map.root;
+    for part in path.split(['/', '.']).filter(|s| !s.is_empty()) {
+        let i: usize = part.parse().map_err(|_| format!("ungültiger Pfad „{path}“"))?;
+        cur = *map.nodes[cur].children.get(i).ok_or_else(|| format!("Pfad „{path}“ gibt es nicht"))?;
+    }
+    Ok(cur)
 }

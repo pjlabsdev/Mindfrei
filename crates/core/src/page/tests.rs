@@ -335,6 +335,25 @@ fn margins_per_side_and_guides() {
     assert!(s.execute("style.paper", serde_json::json!({"margins": "riesig"})).is_err());
 }
 
+/// Was `inspect.page` über den Schriftkopf sagt, lässt sich unverändert wieder setzen.
+#[test]
+fn title_block_reads_back() {
+    use serde_json::json;
+    let mut s = crate::engine::Session::default();
+    s.execute("style.paper", json!({"titleBlock": {"preset": "meeting", "size": 110, "corner": "tl", "pages": "first", "set": {"index": 1, "value": "Montag"}}})).unwrap();
+    let page = s.map.style.page.clone();
+    let tb = s.execute("inspect.page", json!({})).unwrap()["titleBlock"].clone();
+    assert_eq!((tb["on"].as_bool(), tb["corner"].as_str(), tb["pages"].as_str()), (Some(true), Some("tl"), Some("first")));
+    assert_eq!(tb["fields"][1], json!(["Termin", "Montag", 4, false, 1]));
+    s.execute("style.paper", json!({"titleBlock": {"preset": "compact", "size": 60}})).unwrap();
+    s.execute("style.paper", json!({"titleBlock": tb})).unwrap();
+    assert_eq!(s.map.style.page, page);
+    // Papier für den Druck auch ohne Blatt auf der Arbeitsfläche
+    s.execute("style.paper", json!({"paper": "A3", "canvas": false})).unwrap();
+    let v = s.execute("inspect.page", json!({})).unwrap();
+    assert_eq!((v["paper"].as_str(), v["printPaper"].as_str(), v["canvas"].as_bool()), (Some("none"), Some("A3"), Some(false)));
+}
+
 /// Eine Vorlage mit Rändern je Seite, aber ohne den gemeinsamen Rand älterer Dateien.
 #[test]
 fn template_with_side_margins_only() {

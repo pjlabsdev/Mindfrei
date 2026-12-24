@@ -21,6 +21,7 @@ pub use clip::*;
 pub use clipboard::*;
 pub use helpers::*;
 pub use history::History;
+pub(crate) use session::node_at;
 pub use session::CHANGED_ON_DISK;
 
 /// Rückgängig-Schritte, wenn nichts anderes eingestellt ist.
