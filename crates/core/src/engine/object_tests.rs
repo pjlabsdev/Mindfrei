@@ -218,6 +218,30 @@ fn move_with_avoid_stops_before_other_topics() {
 }
 
 #[test]
+fn several_topics_move_together() {
+    let mut s = Session::new(Map::new("Mitte"));
+    let root = s.map.root;
+    let a = s.map.add_child(root, "Ast");
+    let kid = s.map.add_child(a, "Unterpunkt");
+    let b = s.map.add_child(root, "Frei");
+    s.map.nodes[b].free = Some((300.0, 200.0));
+    // der Unterpunkt geht schon mit seinem Ast mit
+    s.execute("node.move", json!({"ids": [a, kid, "1"], "dx": 40, "dy": -20})).unwrap();
+    assert_eq!((s.map.nodes[a].offset, s.map.nodes[kid].offset, s.map.nodes[b].free), (Some((40.0, -20.0)), None, Some((340.0, 180.0))));
+    assert_eq!(s.undo.len(), 1);
+    // was mitgeht, steht nicht im Weg
+    let r = s.execute("node.move", json!({"ids": [root, a, b], "dx": 900, "dy": 0, "avoid": true})).unwrap();
+    assert_eq!(r["dx"].as_f64(), Some(900.0));
+    // eine gesperrte Auswahl stört nicht, ein gesperrter Punkt darunter schon
+    s.execute("node.lock", json!({"id": kid, "locked": true})).unwrap();
+    s.sel = kid;
+    s.execute("node.move", json!({"ids": [a], "dx": 1, "dy": 0})).unwrap();
+    let before = s.map.clone();
+    assert!(s.execute("node.move", json!({"ids": [b, kid], "dx": 1, "dy": 0})).is_err());
+    assert_eq!(s.map, before);
+}
+
+#[test]
 fn page_navigation_keeps_history_and_copy_is_atomic() {
     let mut s = Session::new(Map::new("Original"));
     s.execute("page.add", json!({"title":"Zweite"})).unwrap();

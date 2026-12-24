@@ -11,9 +11,9 @@ fn drag_limits_whole_branch_including_callouts() {
     let sign = (rect.x - l.get(m.root).unwrap().rect.x).signum();
     l.placed[index].callout = Some(Rect { x: rect.x + sign * 80.0, ..rect });
     let obstacle = Rect { x: rect.x + sign * 180.0, ..rect };
-    let d = drag_delta(&m, &l, a, (sign * 600.0, 0.0), [obstacle].into_iter(), 0.0).unwrap().zug.versatz;
+    let d = drag_delta(&m, &l, &[a], (sign * 600.0, 0.0), [obstacle].into_iter(), 0.0).unwrap().zug.versatz;
     assert_eq!((d.0 as f32, d.1 as f32), (sign * 44.0, 0.0));
-    assert_eq!(drag_delta(&m, &l, a, (sign * 600.0, 0.0), std::iter::empty(), 0.0).unwrap().zug.versatz, (f64::from(sign * 600.0), 0.0));
+    assert_eq!(drag_delta(&m, &l, &[a], (sign * 600.0, 0.0), std::iter::empty(), 0.0).unwrap().zug.versatz, (f64::from(sign * 600.0), 0.0));
 }
 
 #[test]

@@ -299,22 +299,24 @@ pub fn reroute(l: &mut Layout, map: &Map) {
 
 /// Zulässiger Versatz für den gesamten sichtbaren Ast in Dokumentkoordinaten; beim Thema in der
 /// Mitte nur für dieses Thema, die Äste bleiben liegen.
-pub fn drag_delta(map: &Map, layout: &Layout, id: NodeId, delta: (f32, f32), fixed: impl Iterator<Item = Rect>, tolerance: f64) -> Option<crate::bewegung::Ausrichtung> {
+pub fn drag_delta(map: &Map, layout: &Layout, ids: &[NodeId], delta: (f32, f32), fixed: impl Iterator<Item = Rect>, tolerance: f64) -> Option<crate::bewegung::Ausrichtung> {
     use crate::bewegung::{ausrichten, Flaeche};
-    layout.get(id)?;
+    if !ids.iter().any(|&i| layout.get(i).is_some()) {
+        return None;
+    }
     let mut moving = Vec::new();
     let mut obstacles = Vec::new();
     let mut branch = vec![false; map.nodes.len()];
-    let mut stack = vec![id];
+    let mut stack = ids.to_vec();
     while let Some(n) = stack.pop() {
         if n >= branch.len() || branch[n] || layout.get(n).is_none() {
             continue;
         }
         branch[n] = true;
-        if id == layout.root {
-            break;
+        // die Mitte wandert allein, ihre Äste nur, wenn sie selbst dabei sind
+        if n != layout.root {
+            stack.extend(map.nodes[n].children.iter().copied());
         }
-        stack.extend(map.nodes[n].children.iter().copied());
     }
     let area = |r: Rect| Flaeche::neu(r.x.into(), r.y.into(), r.w.into(), r.h.into());
     for p in &layout.placed {
@@ -325,8 +327,11 @@ pub fn drag_delta(map: &Map, layout: &Layout, id: NodeId, delta: (f32, f32), fix
         }
     }
     for s in &layout.summaries {
-        // die Zusammenfassung der Mitte steht bei den Ästen und bleibt mit ihnen liegen
-        let list = if branch[s.id] && s.id != layout.root { &mut moving } else { &mut obstacles };
+        // die Zusammenfassung der Mitte steht bei den Ästen und bleibt mit ihnen liegen; wandern
+        // alle zusammengefassten Punkte, geht sie mit
+        let kids = &map.nodes[s.id].children;
+        let all = kids.iter().any(|&c| branch[c]) && kids.iter().all(|&c| branch[c] || map.nodes[c].free.is_some());
+        let list = if all || (branch[s.id] && s.id != layout.root) { &mut moving } else { &mut obstacles };
         list.push(area(s.label));
         let offset = if matches!(s.dir, Dir::Left | Dir::Up) { -12.0 } else { 0.0 };
         let start = s.span.0.min(s.span.1);
@@ -343,7 +348,7 @@ pub fn drag_delta(map: &Map, layout: &Layout, id: NodeId, delta: (f32, f32), fix
     for f in &layout.frames {
         if branch[f.id] {
             moving.push(area(f.rect));
-        } else if f.outline.is_empty() && !map.is_ancestor(f.id, id) {
+        } else if f.outline.is_empty() && !ids.iter().any(|&i| map.is_ancestor(f.id, i)) {
             obstacles.push(area(f.rect));
         }
     }
@@ -351,16 +356,16 @@ pub fn drag_delta(map: &Map, layout: &Layout, id: NodeId, delta: (f32, f32), fix
     ausrichten(&moving, &obstacles, (delta.0.into(), delta.1.into()), 6.0, tolerance)
 }
 
-/// Schritt beim Ziehen am Raster: die Verschiebung, mit der `id` auf einer Rasterstelle nahe dem
+/// Schritt beim Ziehen am Raster: die Verschiebung von `ids`, mit der `id` auf einer Rasterstelle nahe dem
 /// Mausweg `delta` liegt. Ist der Weg dorthin versperrt, zählt nur die freie Achse, sonst nichts.
-pub fn drag_on_grid(map: &Map, layout: &Layout, id: NodeId, delta: (f32, f32), fixed: &[Rect], grid: &crate::grid::GridSetup) -> (f32, f32) {
+pub fn drag_on_grid(map: &Map, layout: &Layout, id: NodeId, ids: &[NodeId], delta: (f32, f32), fixed: &[Rect], grid: &crate::grid::GridSetup) -> (f32, f32) {
     let Some(p) = layout.get(id) else { return (0.0, 0.0) };
     let want = grid.snap_delta(&p.rect, delta);
     for t in [want, (want.0, 0.0), (0.0, want.1)] {
         if t.0.abs() < 0.01 && t.1.abs() < 0.01 {
             continue;
         }
-        let got = drag_delta(map, layout, id, t, fixed.iter().copied(), 0.0).map(|a| a.zug.versatz);
+        let got = drag_delta(map, layout, ids, t, fixed.iter().copied(), 0.0).map(|a| a.zug.versatz);
         if got.is_some_and(|g| (g.0 as f32 - t.0).abs() < 0.05 && (g.1 as f32 - t.1).abs() < 0.05) {
             return t;
         }

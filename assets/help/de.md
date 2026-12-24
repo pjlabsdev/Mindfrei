@@ -127,6 +127,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 - `Umschalt+Tab` (oder `⌘←`) hebt einen Punkt eine Ebene höher, `⌘→` macht ihn zum Unterpunkt seines vorigen Nachbarn.
 - **Einfügen › Zum Hauptast** (auch per Rechtsklick) macht den ausgewählten Punkt samt seinen Unterpunkten zum Hauptast am zentralen Thema. **Einfügen › Hauptast** legt dagegen einen neuen, leeren Hauptast an.
 - Mit der Maus: Ziehen Sie den Punkt. Ist **Gestalten › Freie Lage** an (Standard), verschieben Sie ihn frei samt seinen Unterpunkten; halten Sie beim Loslassen `Alt`, wird er an den Punkt unter der Maus gehängt. Ist „Freie Lage“ aus, hängt Ziehen den Punkt um, und `Umschalt` + Ziehen verschiebt frei.
+- Sind mehrere Punkte ausgewählt und Sie ziehen einen davon, geht die ganze Auswahl mit und behält ihre Abstände. Das gilt auch beim Umhängen. Gesperrte Punkte bleiben liegen.
 - Das zentrale Thema: Ziehen verschiebt nur dieses Thema; Äste, Blatt und Arbeitsfläche bleiben liegen. Mit `Umschalt` ziehen Sie die ganze Map. Was ohne Taste gilt, wählen Sie in den Einstellungen unter **Bearbeiten**, auch das Verschieben der Arbeitsfläche wie früher. Ist „Freie Lage“ aus, bleibt es fest; dann verschiebt nur `Umschalt` + Ziehen.
 - `⌘⌥` plus Pfeiltasten schiebt einen Punkt in kleinen Schritten frei.
 - **Gestalten › Lage zurücksetzen** hebt die freie Verschiebung wieder auf (mit `Umschalt`: für die ganze Map).
