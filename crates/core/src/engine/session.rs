@@ -105,7 +105,10 @@ impl Session {
             // `path` und `find` bedeuten je nach Befehl auch Dateipfad bzw. Suchtext: dann gilt die Auswahl
             Err(_) => self.sel,
         };
-        self.check(spec, target).map_err(|e| format!("{id}: {e}"))?;
+        // mehrere Punkte verschieben: gesperrte prüft der Befehl selbst, die Auswahl zählt nicht
+        if !(id == "node.move" && params.get("ids").is_some_and(Json::is_array)) {
+            self.check(spec, target).map_err(|e| format!("{id}: {e}"))?;
+        }
         Ok((spec, target))
     }
 

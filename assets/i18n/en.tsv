@@ -4450,3 +4450,6 @@ Papier hell oder dunkel	Light or dark paper
 Die Map ist schon auf diesem Stand	The map already matches this version
 Das wären {} Blätter, zu viele auf einmal. Bitte weniger auswählen oder „Auf eine Seite einpassen“ nehmen.	That would be {} sheets, too many at once. Please select fewer or use “Fit to one page”.
 Die Mindmap reicht über {} Blätter. Bitte „Auf eine Seite einpassen“ nehmen, kleiner skalieren oder weit entfernte Themen näher holen.	The mind map spans {} sheets. Please use “Fit to one page”, choose a smaller scale or move distant topics closer.
+{} Punkte frei verschoben – „Lage zurücksetzen“ holt sie zurück	{} topics moved freely – “Reset position” brings them back
+{} Punkte umgehängt	{} topics re-attached
+Freie Lage ist aus: Umschalt + Ziehen verschiebt die Auswahl	Free position is off: Shift + drag moves the selection

@@ -210,10 +210,15 @@ pub(crate) fn embed_image(s: &Session, file: &str) -> Result<String> {
 /// Größte erlaubte Lage auf der Arbeitsfläche (verhindert inf/NaN aus riesigen Werten).
 pub(super) const COORD_MAX: f32 = 1.0e6;
 
+/// Ohne Punkte, die mit einem anderen aus `ids` ohnehin mitgehen; die Mitte nimmt niemanden mit.
+pub(super) fn topmost(map: &Map, ids: &[NodeId]) -> Vec<NodeId> {
+    ids.iter().copied().filter(|&i| !ids.iter().any(|&a| a != map.root && a != i && map.is_ancestor(a, i))).collect()
+}
+
 /// Koordinate aus den Parametern: endlich und begrenzt, sonst der Vorgabewert.
 /// Kollisionsschutz ohne Oberfläche: Anordnung mit geschätzten Größen (wie die
 /// Kommandozeile) und derselben Prüfung wie beim Ziehen in der App.
-pub(super) fn avoid_move(map: &Map, id: NodeId, delta: (f32, f32)) -> (f32, f32) {
+pub(super) fn avoid_move(map: &Map, ids: &[NodeId], delta: (f32, f32)) -> (f32, f32) {
     let measure = |n: NodeId, depth: usize| {
         let size = crate::model::base_font_size(depth) * map.nodes[n].font_scale.unwrap_or(1.0);
         let lines = map.nodes[n].text.lines().count().max(1) as f32;
@@ -224,7 +229,7 @@ pub(super) fn avoid_move(map: &Map, id: NodeId, delta: (f32, f32)) -> (f32, f32)
     let was = crate::route::set_quick(true);
     let layout = crate::layout::compute(map, map.style.layout, &measure);
     crate::route::set_quick(was);
-    crate::layout::drag_delta(map, &layout, id, delta, std::iter::empty(), 0.0).map_or((0.0, 0.0), |h| (h.zug.versatz.0 as f32, h.zug.versatz.1 as f32))
+    crate::layout::drag_delta(map, &layout, ids, delta, std::iter::empty(), 0.0).map_or((0.0, 0.0), |h| (h.zug.versatz.0 as f32, h.zug.versatz.1 as f32))
 }
 
 pub(crate) fn coord(p: &Json, key: &str, default: f64) -> f32 {
