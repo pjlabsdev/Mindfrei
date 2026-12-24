@@ -99,6 +99,7 @@ mod welcome;
 mod fonts_rt;
 mod label_edit;
 mod frame;
+mod view_keys;
 mod zoom;
 mod motion;
 pub(crate) use settings::*;

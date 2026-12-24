@@ -418,7 +418,7 @@ La carte sous forme de liste en retrait, comme dans un traitement de texte. `Tab
 
 Tous les sujets avec début et fin sous forme de barres sur une frise, avec responsable et avancement.
 
-- Vous créez des tâches avec **Insertion › Tâche**.
+- Vous créez des tâches avec **Insertion › Tâche**. Ou directement ici : **+ Tâche** au-dessus du diagramme ou `Enter` ajoute une tâche après la tâche sélectionnée, `F2` change son nom, `Suppr` la supprime. Les flèches passent d’une ligne à l’autre et replient ou déplient ; un clic droit affiche le menu de la tâche. Maintenez `⌘` ou `Maj` pour en sélectionner plusieurs.
 - **Jalon :** Dans le volet **Propriétés**, section **Tâche**, choisissez **Jalon** sous **Type** et saisissez sa date. Il apparaît sous forme de losange dans le planning. Une tâche qui commence et finit le même jour devient d’elle-même un jalon ; avec **Tâche**, elle reste une barre. Le bouton **Jalon** au-dessus du diagramme permet aussi de basculer.
 - Faites glisser une barre avec la souris pour déplacer la tâche ; tirez son extrémité gauche ou droite pour ne modifier que le **Début** ou la **Fin**. La nouvelle date s’affiche pendant le glissement, `Esc` annule.
 - **Lier des tâches :** survolez une ligne et faites glisser le petit cercle à droite de la barre vers une autre tâche. Celle-ci ne commence alors qu’après la première. Sans glisser, utilisez **Lier** : sélectionnez une tâche, appuyez sur le bouton, cliquez sur la seconde.
@@ -442,7 +442,7 @@ Recueillez des idées rapidement : tapez une idée dans la zone **Nouvelle idée
 
 ## Kanban
 
-Les sujets principaux deviennent des colonnes, leurs sous-sujets des cartes. Faites glisser les cartes entre les colonnes pour changer leur état. L’espace vide montre où la carte sera déposée ; Échap annule. **Filtrer les cartes** n’affiche que les cartes correspondantes, **Trier** les ordonne.
+Les sujets principaux deviennent des colonnes, leurs sous-sujets des cartes. Faites glisser les cartes entre les colonnes pour changer leur état. L’espace vide montre où la carte sera déposée ; Échap annule. **Filtrer les cartes** n’affiche que les cartes correspondantes, **Trier** les ordonne. Les flèches passent d’une carte à l’autre, `Enter` en ajoute une en dessous, `F2` change le texte, `Suppr` supprime. Un clic droit sur l’en-tête d’une colonne permet de la renommer ou de la déplacer.
 
 # Diapositives et présentation {#folien}
 
@@ -457,12 +457,12 @@ L’onglet **Diapositives** transforme la carte en présentation.
 
 ## Vue des diapositives
 
-**Vue des diapositives** ouvre à gauche le volet des diapositives. Un clic affiche le sujet de la diapositive, un double-clic la renomme. Vous ordonnez les diapositives avec « Avancer la diapositive » et « Reculer la diapositive » ; vous pouvez aussi choisir la profondeur de chaque diapositive et lancer une présentation à partir d’elle.
+**Vue des diapositives** ouvre à gauche le volet avec un aperçu de chaque diapositive. Un clic affiche son sujet, un double-clic la renomme, glisser réorganise les diapositives. Sous la diapositive sélectionnée, vous choisissez sa profondeur, la déplacez, lancez la présentation à partir d’elle ou la supprimez.
 
 ## Présenter
 
 - **À partir du début** (`F5`) ou **À partir de la diapositive actuelle** (`Maj+F5`).
-- Suivante avec `→`, `barre d’espace`, `Enter` ou Page suivante ; précédente avec `←` ou Page précédente. `Esc` termine.
+- Suivante avec `→`, `barre d’espace`, `Enter` ou Page suivante ; précédente avec `←` ou Page précédente. `Esc` termine. `Début` et `Fin` vont à la première et à la dernière diapositive. `B` rend l’écran noir, `W` blanc ; la touche suivante ramène la diapositive. Une diapositive de fin noire suit la dernière.
 - Outils pendant la présentation : `L` pointeur laser, `P` stylo, `M` surligneur, `R` gomme, `0` aucun outil, `C` efface les dessins de la diapositive. La barre d’outils apparaît en haut quand la souris s’y rend.
 - **Branche par branche :** la carte grandit sujet par sujet dans l’ordre de lecture, avec un minuteur.
 

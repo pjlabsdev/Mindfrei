@@ -62,10 +62,13 @@ impl Mindfrei {
         }
         let frame = egui::Frame::NONE.fill(k.card).inner_margin(egui::Margin::same(16));
         let mut tool: Option<&'static str> = None;
+        let mut add = false;
+        let mut finish = None;
         frame.show(ui, |ui| {
             ui.set_min_size(ui.available_size());
             if paper.is_none() {
                 ui.horizontal_wrapped(|ui| {
+                    add = crate::app::syslook::pane_button(ui, super::super::icons::Icon::Plus, crate::i18n::tr("Aufgabe")).tip(crate::i18n::tr("Neue Aufgabe nach der ausgewählten anlegen (Enter)")).clicked();
                     let diamond = rows.iter().any(|r| r.id == self.s.sel && !r.summary) && crate::more::is_milestone(&self.s.map.nodes[self.s.sel]);
                     let task = gate(self.targets().iter().any(|t| rows.iter().any(|r| r.id == *t && !r.summary)), "Zuerst eine Aufgabe im Diagramm anklicken");
                     let mark = ui.gated(task.clone(), "Meilenstein", |ui| crate::app::syslook::pane_toggle(ui, diamond, crate::i18n::tr("Meilenstein"))).inner;
@@ -112,8 +115,12 @@ impl Mindfrei {
                 });
                 return;
             }
-            self.gantt_chart(ui, &t, &k, &rows, &links, &critical);
+            finish = self.gantt_chart(ui, &t, &k, &rows, &links, &critical);
         });
+        self.finish_edit(finish, false);
+        if add {
+            self.add_task();
+        }
         // Ansicht gewechselt oder Punkt gelöscht, während gezogen wurde
         if !ui.input(|i| i.pointer.any_down()) {
             self.gantt_drag = None;
@@ -127,8 +134,10 @@ impl Mindfrei {
         }
     }
 
-    /// Namensspalte, Zeitachse und Balken. Kopf und Namen bleiben beim Rollen stehen.
-    fn gantt_chart(&mut self, ui: &mut Ui, t: &Theme, k: &Tok, rows: &[rows::Row], links: &[crate::plan::Link], critical: &HashSet<NodeId>) {
+    /// Namensspalte, Zeitachse und Balken. Kopf und Namen bleiben beim Rollen stehen. Ergebnis: Der
+    /// Name, der gerade bearbeitet wird, gilt (`true`) oder wird verworfen.
+    fn gantt_chart(&mut self, ui: &mut Ui, t: &Theme, k: &Tok, rows: &[rows::Row], links: &[crate::plan::Link], critical: &HashSet<NodeId>) -> Option<bool> {
+        let mut finish = None;
         let drag = self.gantt_drag;
         let paper = self.paper.clone();
         let min = rows.iter().filter_map(|r| r.start.or(r.end)).min().unwrap_or(0) - 2;
@@ -204,6 +213,12 @@ impl Mindfrei {
             let heading = ui.painter().with_clip_rect(clip.intersect(right));
             self.gantt_wheel(ui, seen.intersect(right), chart_left, view.min.x);
             self.gantt_axis_input(ui, Rect::from_min_max(pos2(chart_left, seen.top()), pos2(seen.right(), seen.top() + head)));
+            // Überschriften der Namensspalte, wie in der Tabelle von MS Project
+            let (left, y) = (seen.left(), seen.top() + head - 15.0);
+            let names_head = ui.painter();
+            names_head.text(pos2(left + 6.0, y), Align2::LEFT_CENTER, crate::i18n::tr("Aufgabe"), FontId::proportional(12.5), k.text);
+            names_head.text(pos2(chart_left - 8.0, y), Align2::RIGHT_CENTER, crate::i18n::tr("Dauer"), FontId::proportional(12.5), k.text);
+            names_head.hline(left..=seen.right(), seen.top() + head - 0.5, Stroke::new(1.0, k.border));
             ax.draw(&heading, &chart, k, self.gantt, seen.top(), (top, bottom));
             // Lage aller Balken; ein Meilenstein ist eine Raute am Endtag
             let place = |i: usize, r: &rows::Row| {
@@ -241,12 +256,22 @@ impl Mindfrei {
                 let y = top + i as f32 * ROW_H;
                 let row = Rect::from_min_size(pos2(seen.left(), y), vec2(seen.width(), ROW_H));
                 let resp = ui.interact(row.intersect(names.clip_rect()), ui.scope_id().with(("gantt", r.id)), Sense::click()).means(|| crate::i18n::trf("Punkt {}", &[&r.id]));
-                if self.s.sel == r.id && paper.is_none() {
+                if (self.s.sel == r.id || self.multi.contains(&r.id)) && paper.is_none() {
                     names.rect_filled(row, 4.0, k.accent_soft);
                 } else if resp.contains_pointer() {
                     names.rect_filled(row, 4.0, k.hover);
                 }
                 names.line_segment([row.left_bottom(), row.right_bottom()], Stroke::new(0.5, k.border));
+                // ausgewählt per Taste oder neu angelegt: ins Bild rollen, unter den stehenden Kopf
+                if self.center_on == Some(r.id) && paper.is_none() {
+                    let x = seen.center().x;
+                    ui.scroll_to_rect(Rect::from_min_max(pos2(x, y - head), pos2(x, y + ROW_H)), None);
+                    self.center_on = None;
+                }
+                resp.context_menu(|ui| {
+                    crate::app::syslook::menu_style(ui);
+                    self.context_menu_task(ui, r.id, r.summary);
+                });
                 row_resp.push(resp);
             }
             let today = today_days();
@@ -269,7 +294,8 @@ impl Mindfrei {
                 let done = ((whole.left() + whole.width() * r.progress - bar.left()) / bar.width().max(0.1)).clamp(0.0, 1.0);
                 let y = bar.center().y;
                 let late = self.gantt_overdue(r, today);
-                self.gantt_name(ui, &names, if late { links::CRITICAL } else { t.text }, k, r, (seen.left(), y, name_w));
+                let edited = self.gantt_name(ui, &names, if late { links::CRITICAL } else { t.text }, k, r, (seen.left(), y, name_w));
+                finish = finish.or(edited);
                 // Arbeitstage rechts in der Namensspalte
                 if let (Some(a), Some(b)) = (r.start, r.end) {
                     names.text(pos2(chart_left - 8.0, y), Align2::RIGHT_CENTER, crate::i18n::trf("{} AT", &[&crate::more::workdays(a, b)]), FontId::proportional(10.5), k.dim);
@@ -305,8 +331,11 @@ impl Mindfrei {
                     self.gantt_bar_input(ui, &chart, bar, r.id, (r.start, r.end), ax);
                     self.gantt_progress_handle(ui, &chart, k, bar, r, resp.contains_pointer());
                 }
+                if resp.secondary_clicked() {
+                    self.select_for_menu(r.id);
+                }
                 if resp.clicked() {
-                    self.gantt_pick(r.id);
+                    self.gantt_pick(r.id, ui.input(|i| i.modifiers));
                 }
                 if resp.double_clicked() {
                     self.pick_topic(r.id);
@@ -320,6 +349,7 @@ impl Mindfrei {
             let target = ui.input(|i| i.pointer.latest_pos()).filter(|at| at.y >= top.max(chart.clip_rect().top()) && at.y < bottom).and_then(|at| rows.get(((at.y - top) / ROW_H) as usize)).filter(|r| !r.summary).map(|r| r.id);
             self.gantt_link_drag(ui, &chart, k, &places, target);
         });
+        finish
     }
 
     /// Auf Papier lässt sich kein Name durch Zeigen lesen: Spalte so breit wie der längste.
@@ -333,7 +363,7 @@ impl Mindfrei {
     }
 
     /// Name in der Namensspalte, bei Punkten mit Aufgaben darunter mit Dreieck zum Zuklappen.
-    fn gantt_name(&mut self, ui: &mut Ui, p: &egui::Painter, color: Color32, k: &Tok, r: &rows::Row, (left, y, name_w): (f32, f32, f32)) {
+    fn gantt_name(&mut self, ui: &mut Ui, p: &egui::Painter, color: Color32, k: &Tok, r: &rows::Row, (left, y, name_w): (f32, f32, f32)) -> Option<bool> {
         // tiefe Ebenen rücken nicht über die halbe Spalte hinaus ein
         let indent = (self.s.map.depth(r.id) as f32 * 14.0).min(name_w / 2.0);
         let x = left + 6.0 + indent;
@@ -349,10 +379,34 @@ impl Mindfrei {
                 self.gantt_toggle(r.id);
             }
         }
+        if self.paper.is_none() && self.edit.as_ref().is_some_and(|e| e.id == r.id) {
+            let field = Rect::from_min_max(pos2(x - 4.0, y - ROW_H / 2.0 + 3.0), pos2(left + name_w - 44.0, y + ROW_H / 2.0 - 3.0));
+            return self.gantt_name_field(ui, field);
+        }
         let name = self.s.map.nodes[r.id].text.replace('\n', " ");
         let mut job = egui::text::LayoutJob::simple_singleline(name, FontId::new(13.0, family(r.summary || draw::is_bold(&self.s.map, r.id, self.s.map.depth(r.id)))), color);
         job.wrap = egui::text::TextWrapping::truncate_at_width(name_w - if self.paper.is_some() { 60.0 } else { 50.0 } - indent);
         let g = p.layout_job(job);
         p.galley(pos2(x, y - g.size().y / 2.0), g, color);
+        None
+    }
+
+    /// Eingabefeld für den Namen in seiner Zeile; Ergebnis: übernehmen, verwerfen oder weiter tippen.
+    fn gantt_name_field(&mut self, ui: &mut Ui, r: Rect) -> Option<bool> {
+        let take = |k: Key| ui.input_mut(|i| i.consume_key(Modifiers::NONE, k));
+        let (enter, esc) = (take(Key::Enter), take(Key::Escape));
+        let e = self.edit.as_mut()?;
+        let out = ui.put(r, egui::TextEdit::singleline(&mut e.text).font(FontId::proportional(13.0)).margin(egui::Margin::symmetric(4, 2)).desired_width(r.width()));
+        if std::mem::take(&mut e.focus) {
+            out.request_focus();
+            self.center_on = Some(e.id);
+        } else if out.lost_focus() && !enter && !esc {
+            return Some(true);
+        }
+        if esc {
+            Some(false)
+        } else {
+            enter.then_some(true)
+        }
     }
 }

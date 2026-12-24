@@ -418,7 +418,7 @@ The map as an indented list, like in a word processor. `Tab` and `Shift+Tab` cha
 
 All topics with a start and end as bars on a timeline, with owner and progress.
 
-- You create tasks with **Insert › Task**.
+- You create tasks with **Insert › Task**. Or right here: **+ Task** above the chart or `Enter` adds a task after the selected one, `F2` changes its name, `Delete` removes it. The arrow keys move from row to row and fold or unfold; a right-click shows the task’s menu. Hold `⌘` or `Shift` to select several.
 - **Milestone:** In the **Properties** pane, section **Task**, set **Type** to **Milestone** and enter its date. It appears as a diamond in the schedule. A task that starts and ends on the same day becomes a milestone by itself; choose **Task** to keep it as a bar. The **Milestone** button above the chart switches as well.
 - Drag a bar with the mouse to move the task; drag its left or right end to change only **Start** or **End**. The new date is shown while you drag, `Esc` cancels.
 - **Link tasks:** move over a row and drag the small circle to the right of the bar onto another task. That task then starts only after the first one. Without dragging, use **Link**: select a task, press the button, click the second task.
@@ -442,7 +442,7 @@ Collect ideas quickly: type an idea into the **New idea** box and press `Enter`.
 
 ## Kanban
 
-Main branches become columns, their subtopics become cards. Drag cards between columns to change their status. The gap shows where the card will land; Esc cancels. **Filter cards** shows only matching cards, **Sort** orders them.
+Main branches become columns, their subtopics become cards. Drag cards between columns to change their status. The gap shows where the card will land; Esc cancels. **Filter cards** shows only matching cards, **Sort** orders them. The arrow keys move from card to card, `Enter` adds a new one below, `F2` changes the text, `Delete` removes the card. Right-click a column heading to rename or move the column.
 
 # Slides and presentation {#folien}
 
@@ -457,12 +457,12 @@ The **Slides** tab turns the map into a presentation.
 
 ## Slide overview
 
-**Slide overview** opens the slide panel on the left. A click shows the slide's topic, a double-click renames it. You arrange slides with “Move slide forward” and “Move slide back”; you can also choose the depth of each slide and start a presentation from that slide.
+**Slide overview** opens the slide panel on the left with a preview of every slide. A click shows the slide’s topic, a double-click renames it, dragging reorders the slides. Below the selected slide you choose its depth, move it forward or back, start the presentation from it or delete it.
 
 ## Presenting
 
 - **From beginning** (`F5`) or **From current slide** (`Shift+F5`).
-- Next with `→`, `space bar`, `Enter` or Page Down, back with `←` or Page Up. `Esc` ends the show.
+- Next with `→`, `space bar`, `Enter` or Page Down, back with `←` or Page Up. `Esc` ends the show. `Home` and `End` jump to the first and last slide. `B` turns the screen black, `W` white; the next key brings the slide back. A black closing slide follows the last one.
 - Tools during the presentation: `L` laser pointer, `P` pen, `M` highlighter, `R` eraser, `0` no tool, `C` clears the drawings on the slide. The toolbar appears at the top when the mouse moves there.
 - **Branch by branch:** the map grows topic by topic in reading order, with a timer.
 

@@ -3,7 +3,7 @@
 use super::*;
 
 impl Mindfrei {
-    pub(super) fn alive(&self, id: NodeId) -> bool {
+    pub(in crate::app) fn alive(&self, id: NodeId) -> bool {
         id < self.s.map.nodes.len() && self.s.map.nodes[id].alive
     }
 
