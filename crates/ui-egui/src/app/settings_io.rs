@@ -11,6 +11,10 @@ use mindfrei_core::{colors, sheet};
 use serde_json::Value;
 
 const FORMAT: &str = "mindfrei-settings";
+/// Endung der Einstellungsdatei (Inhalt: JSON).
+const EXT: &str = "mfs";
+/// Endung bis 0.6.1; solche Dateien lassen sich weiter importieren.
+const OLD_EXT: &str = "json";
 /// Felder, die nur diesen Rechner betreffen.
 const LOCAL: [&str; 7] = ["recent", "recent_times", "favorites", "last_file", "last_update_check", "layout", "language"];
 const MAX_FILE: u64 = 16 * 1024 * 1024;
@@ -126,8 +130,8 @@ impl Mindfrei {
 
     /// Einstellungen in eine Datei schreiben.
     pub(crate) fn export_settings(&mut self) {
-        let name = format!("{}.json", crate::i18n::tr("Mindfrei-Einstellungen"));
-        let Some(p) = native::FileDlg::new().add_filter(crate::i18n::tr("Einstellungsdatei"), &["json"]).set_file_name(name).save_file() else { return };
+        let name = format!("{}.{EXT}", crate::i18n::tr("Mindfrei-Einstellungen"));
+        let Some(p) = native::FileDlg::new().add_filter(crate::i18n::tr("Einstellungsdatei"), &[EXT]).set_file_name(name).save_file() else { return };
         let text = serde_json::to_string_pretty(&self.settings_json()).unwrap_or_default() + "\n";
         match std::fs::write(&p, text) {
             Ok(()) => self.note(crate::i18n::trf("Einstellungen exportiert: {}", &[&p.display()])),
@@ -137,7 +141,7 @@ impl Mindfrei {
 
     /// Einstellungsdatei wählen; übernommen wird sie erst nach der Rückfrage.
     pub(crate) fn pick_settings(&mut self) {
-        let Some(p) = native::FileDlg::new().add_filter(crate::i18n::tr("Einstellungsdatei"), &["json"]).pick_file() else { return };
+        let Some(p) = native::FileDlg::new().add_filter(crate::i18n::tr("Einstellungsdatei"), &[EXT, OLD_EXT]).pick_file() else { return };
         match read(&p) {
             Ok(i) => self.settings_import = Some(i),
             Err(e) => self.note_failed(e),

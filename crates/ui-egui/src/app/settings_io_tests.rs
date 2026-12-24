@@ -71,7 +71,7 @@ fn import_skips_what_does_not_fit() {
 fn only_settings_files_are_read() {
     let dir = std::env::temp_dir().join(format!("mindfrei-settings-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let p = dir.join("e.json");
+    let p = dir.join("e.mfs");
     for bad in ["", "kein json", "{}", r#"{"format":"mindfrei-settings"}"#, r#"{"format":"mindfrei-settings","settings":[]}"#] {
         std::fs::write(&p, bad).unwrap();
         assert!(read(&p).is_err(), "{bad}");
@@ -101,7 +101,7 @@ fn own_colors_travel_with_the_settings() {
     let ctx = a.ctx.clone().unwrap();
     let file = colors::file().unwrap();
     colors::save(&file, "Exportblau", "#1a4f8b", true).unwrap();
-    let p = std::env::temp_dir().join(format!("mindfrei-farben-export-{}.json", std::process::id()));
+    let p = std::env::temp_dir().join(format!("mindfrei-farben-export-{}.mfs", std::process::id()));
     let mut v = a.settings_json();
     // eigene Wörter und Normblätter des angemeldeten Benutzers nicht anfassen
     v["words"] = json!([]);
@@ -113,4 +113,31 @@ fn own_colors_travel_with_the_settings() {
     a.take_settings(&ctx, inc);
     assert!(colors::load(&file).unwrap().iter().any(|c| c.name == "Exportblau" && c.color == "#1a4f8b"));
     let _ = colors::delete(&file, "Exportblau");
+}
+
+#[test]
+fn settings_files_end_in_mfs_and_old_ones_still_open() {
+    let dir = std::env::temp_dir().join(format!("mindfrei-mfs-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let mut a = app(Map::new("Mitte"));
+    native::take_requests();
+    // ohne Endung eingetippt: `.mfs` kommt dazu
+    native::answer(Some(vec![dir.join("Meine")]), false);
+    a.export_settings();
+    let file = dir.join("Meine.mfs");
+    assert!(file.is_file());
+    let old = dir.join("Alt.json");
+    std::fs::copy(&file, &old).unwrap();
+    for p in [file, old] {
+        native::answer(Some(vec![p.clone()]), false);
+        a.settings_import = None;
+        a.pick_settings();
+        assert!(a.settings_import_open(), "{}", p.display());
+    }
+    native::answer(None, false);
+    let asked = native::take_requests();
+    assert_eq!(asked[0].file_name, "Mindfrei-Einstellungen.mfs");
+    assert_eq!(asked[0].filters, ["Einstellungsdatei: mfs"]);
+    assert_eq!(asked[1].filters, ["Einstellungsdatei: mfs,json"]);
+    std::fs::remove_dir_all(&dir).unwrap();
 }
