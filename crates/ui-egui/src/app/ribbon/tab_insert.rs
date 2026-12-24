@@ -32,7 +32,7 @@ pub(super) fn tab_insert(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         });
     });
     // wie in EdrawMind: Beziehung, Umrandung, Zusammenfassung und Callout nebeneinander
-    group(ui, k, crate::i18n::trc("Gruppe", "Elemente"), |ui| {
+    group(ui, k, "Elemente", |ui| {
         if big(ui, k, Icon::Relation, "Beziehung", "Pfeil zu einem anderen Punkt: danach den Zielpunkt anklicken", app.link_from.is_some(), app.gate("arrow.start")).clicked() {
             app.run("arrow.start");
         }

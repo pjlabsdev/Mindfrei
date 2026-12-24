@@ -101,7 +101,7 @@ pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             if small(ui, k, Icon::Selection, "Auswahl zeigen", "Auf die ausgewählten Punkte zoomen", false, app.gate("view.selection")).clicked() {
                 app.run("view.selection");
             }
-            // beides nur als Symbol nebeneinander, damit das Register ohne „Weitere“ passt
+            // beides nur als Symbol nebeneinander, damit das Register ins Fenster passt
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 1.0;
                 for (icon, name, tip, id) in [(Icon::ZoomOut, "Verkleinern", "Verkleinern (⌘-)", "view.zoomOut"), (Icon::ZoomIn, "Vergrößern", "Vergrößern (⌘+)", "view.zoomIn")] {

@@ -6,6 +6,10 @@ pub(super) fn tab_design(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     group(ui, k, "Anordnung", |ui| {
         let cur = app.s.map.style.layout;
         for (kind, icon, label) in [(LayoutKind::Mindmap, Icon::LayoutMind, "Mindmap"), (LayoutKind::Logic, Icon::LayoutLogic, "Rechts"), (LayoutKind::OrgChart, Icon::LayoutOrg, "Organi-\ngramm")] {
+            if icons_only(ui) {
+                // alle stehen auch in der Galerie daneben
+                continue;
+            }
             if big(ui, k, icon, label, kind.label(), cur == kind, true).clicked() {
                 app.set_layout(kind);
             }
@@ -87,6 +91,11 @@ pub(super) fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     group(ui, k, "Design", |ui| {
         let designs = crate::theme::designs();
         let cur = app.current_design();
+        if icons_only(ui) {
+            designs_button(app, ui, k, true);
+            colors_button(app, ui, k, true);
+            return;
+        }
         // die ersten drei direkt, alle in der Galerie (Platz für die Gruppe Seite)
         for d in designs.iter().take(3) {
             let r = design_card(app, ui, k, d, cur.as_deref() == Some(d.name), vec2(72.0, BIG_H));
@@ -96,8 +105,8 @@ pub(super) fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         }
         column(ui, |ui| {
-            designs_button(app, ui, k);
-            colors_button(app, ui, k);
+            designs_button(app, ui, k, false);
+            colors_button(app, ui, k, false);
         });
     });
     group(ui, k, "Text", |ui| {

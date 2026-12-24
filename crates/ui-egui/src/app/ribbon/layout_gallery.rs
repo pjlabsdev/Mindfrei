@@ -20,7 +20,8 @@ pub(super) fn layout_button(ui: &mut Ui, k: &Tok, cur: LayoutKind) -> egui::Resp
     if let Some(r) = quick::solo(ui, k, "Alle 31 Anordnungen zeigen", false, &Gate::OPEN) {
         return r;
     }
-    let label = crate::i18n::tr("Weitere");
+    // ohne die drei Anordnungen daneben gibt es nichts, wozu es „Weitere“ wären
+    let label = crate::i18n::tr(if icons_only(ui) { "Anordnung" } else { "Weitere" });
     let (rect, resp) = ui.allocate_exact_size(vec2(74.0, BIG_H), Sense::click());
     keytips::register(ui.ctx(), label, rect);
     quick::named(ui, "menu.layouts", rect);

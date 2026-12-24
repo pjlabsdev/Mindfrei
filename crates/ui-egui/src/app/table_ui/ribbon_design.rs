@@ -2,7 +2,7 @@
 
 use super::super::colors_ui::{ColorTarget, MenuOpts};
 use super::super::icons::Icon;
-use super::super::ribbon::{big, big_menu, check, column, group, paint_fill, small_menu, Tok};
+use super::super::ribbon::{big, big_menu, check, column, group, icons_only, paint_fill, small_menu, Tok};
 use super::insert_menu::item;
 use super::*;
 use crate::i18n::tr;
@@ -63,6 +63,9 @@ pub(in crate::app) fn tab_table_design(app: &mut Mindfrei, ui: &mut Ui, k: &Tok)
             shown[4] = t.fmt.style.clone();
         }
         let mut pick = None;
+        if icons_only(ui) {
+            shown.clear();
+        }
         ui.vertical(|ui| {
             ui.add_space(6.0);
             ui.horizontal(|ui| {
@@ -285,7 +288,8 @@ pub(in crate::app) fn borders_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 pub(in crate::app) fn table_styles_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let Some((id, _)) = app.table_target() else { return };
     let Some(t) = app.table_of(id) else { return };
-    let more = big_menu(ui, k, Icon::Table, "Weitere", "Alle Tabellenformatvorlagen", false, true);
+    let label = if icons_only(ui) { "Formatvorlagen" } else { "Weitere" };
+    let more = big_menu(ui, k, Icon::Table, label, "Alle Tabellenformatvorlagen", false, true);
     crate::app::syslook::popup(&more).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
         if let Some(s) = style_gallery(app, ui, k, id, &t) {
             app.exec("table.style", json!({"id": id, "style": if s.is_empty() { Json::Null } else { json!(s) }}));

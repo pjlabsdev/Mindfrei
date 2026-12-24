@@ -69,10 +69,10 @@ fn frame_on_a_big_map_with_the_paper_tab_open() {
 }
 
 /// Neue Map ohne Papierformat: Rahmen und Schriftkopf direkt aus dem Register Einfügen, in beiden
-/// Reihenfolgen und auch im schmalen Fenster, wo die Gruppe hinter „Weitere“ steht.
+/// Reihenfolgen und auch im schmalen Fenster, wo die Gruppe nur noch eine Schaltfläche ist.
 #[test]
 fn frame_and_title_block_without_choosing_paper() {
-    let narrow = vec2(1100.0, 720.0);
+    let narrow = vec2(760.0, 720.0);
     for (size, frame_first) in [(SMALL, true), (SMALL, false), (narrow, true), (narrow, false)] {
         let mut p = probe(size, None);
         assert!(!p.app.page_setup().canvas && !p.app.page_tools);
@@ -80,18 +80,14 @@ fn frame_and_title_block_without_choosing_paper() {
             p.app.ribbon_tab = 1;
             if size == narrow {
                 p.frames(vec![], 3);
-                let (_, texts) = p.frames(vec![], 1);
-                // die letzte Schaltfläche „Weitere“ in der Zeile
-                let more = texts.iter().filter(|(_, t)| t == "Weitere").max_by(|a, b| a.0.right().total_cmp(&b.0.right())).unwrap().0;
-                p.click(more.center());
-                p.frames(vec![], 3);
+                p.press("Kopf- und");
             }
             if frame {
                 press(&mut p, "Rahmen");
                 press(&mut p, "Normrahmen (ISO 5457)");
             } else {
                 press(&mut p, "kopf");
-                // „Weitere“ bleibt dabei offen; erst das andere Register schließt es
+                // das Register Schriftkopf öffnet sich, die Gruppe ist zu
                 p.frames(vec![], 2);
             }
             assert!(p.app.page_setup().canvas, "Blatt kommt von selbst dazu");
@@ -147,13 +143,12 @@ fn templates_fit_one_sheet_too() {
     assert!(p.app.page_setup().fit_one && title_visible(&p));
 }
 
-/// Schmales Fenster: Menüs mit Eingabefeldern bleiben hinter „Weitere“ offen, Esc schließt alles.
+/// Schmales Fenster: Menüs mit Eingabefeldern bleiben in einer aufgeklappten Gruppe offen, Esc schließt alles.
 #[test]
-fn menus_behind_more_stay_open_while_typing() {
-    let mut p = probe(vec2(1100.0, 720.0), None);
-    let (_, texts) = p.frames(vec![], 3);
-    let more = texts.iter().filter(|(_, t)| t == "Weitere").max_by(|a, b| a.0.right().total_cmp(&b.0.right())).unwrap().0;
-    p.click(more.center());
+fn menus_in_a_folded_group_stay_open_while_typing() {
+    let mut p = probe(vec2(760.0, 720.0), None);
+    p.frames(vec![], 3);
+    p.press("Kopf- und");
     press(&mut p, "Kopfzeile");
     press(&mut p, "Links");
     let shows = |p: &mut Probe, t: &str| p.frames(vec![], 2).1.iter().any(|(_, x)| x == t);

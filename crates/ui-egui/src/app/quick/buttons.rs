@@ -226,6 +226,7 @@ pub(super) const TABLE_BUTTONS: &[(&str, &str)] = &[
     ("Erste Spalte", "table.option.firstCol"),
     ("Letzte Spalte", "table.option.lastCol"),
     ("Weitere", "menu.tableStyles"),
+    ("Formatvorlagen", "menu.tableStyles"),
     ("Schattierung", "menu.shading"),
     ("Stiftfarbe", "menu.penColor"),
     ("Rahmen", "menu.borders"),

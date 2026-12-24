@@ -580,7 +580,8 @@ fn ribbon_fits_without_scrolling() {
         // kein Inhalt ragt in die Gruppennamen darunter
         let tall = ribbon::take_too_tall();
         assert!(tall.is_empty(), "Register {}: Gruppen zu hoch: {tall:?}", name(tab));
-        let w = ribbon::group_widths(&ctx, tab);
+        let groups = ribbon::group_widths(&ctx, tab);
+        let w: Vec<f32> = groups.iter().map(|g| g.w[0]).collect();
         let total: f32 = w.iter().sum();
         eprintln!("Register {}: {:.0} px, Gruppen {:?}", name(tab), total, w.iter().map(|x| x.round() as i32).collect::<Vec<_>>());
         // Standardfenster 1360 px: Rand des Menübands abgezogen, mit Luft für die breiteren Schriften
@@ -588,12 +589,7 @@ fn ribbon_fits_without_scrolling() {
         if total > 1360.0 - 36.0 - if crate::ui_font::system_name().is_some() { 10.0 } else { 60.0 } {
             wide.push(format!("{} {total:.0} px", name(tab)));
         }
-        assert_eq!(ribbon::overflow_cut(&w, 1360.0 - 36.0), w.len());
-        // schmalstes Fenster: vordere Gruppen in der Zeile, der Rest hinter „Weitere“
-        let cut = ribbon::overflow_cut(&w, 760.0 - 36.0);
-        // passt alles, braucht es kein „Weitere“ (und keinen Platz dafür)
-        let all_fit = cut == w.len() && total <= 760.0 - 36.0;
-        assert!(all_fit || cut >= 1 && w[..cut].iter().sum::<f32>() <= 760.0 - 36.0 - ribbon::MORE_W || cut == 1);
+        assert!(ribbon::pick(&groups, 1360.0 - 36.0).0.iter().all(|l| *l == ribbon::Level::Full));
         ribbon_at(&mut app, &ctx, 760.0);
     }
     assert!(wide.is_empty(), "Register zu breit: {wide:?}");
