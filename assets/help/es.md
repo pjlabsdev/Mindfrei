@@ -180,8 +180,8 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 
 La interfaz y el lienzo se ajustan por separado:
 
-- **Vista › Cambiar modos** alterna el programa entre claro y oscuro.
-- Al lado se define el papel: **Papel claro** (como impreso, incluso con interfaz oscura), **Papel oscuro** o **Como la interfaz**.
+- **Vista › Cambiar modos** alterna el programa entre claro y oscuro. El icono muestra el estado actual: un sol para claro, una luna para oscuro.
+- Al lado se define el papel: **Papel claro** (como impreso, incluso con interfaz oscura), **Papel oscuro** o **Como la interfaz**. El icono **Papel** muestra una hoja clara con un sol o una hoja oscura con una luna.
 
 ## Mostrar
 

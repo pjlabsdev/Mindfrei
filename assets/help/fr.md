@@ -180,8 +180,8 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 
 L’interface et le canevas se règlent séparément :
 
-- **Affichage › Changer de mode** bascule le programme entre clair et sombre.
-- À côté, vous définissez le papier : **Papier clair** (comme imprimé, même avec une interface sombre), **Papier sombre** ou **Comme l’interface**.
+- **Affichage › Changer de mode** bascule le programme entre clair et sombre. L’icône indique l’état actuel : un soleil pour clair, une lune pour sombre.
+- À côté, vous définissez le papier : **Papier clair** (comme imprimé, même avec une interface sombre), **Papier sombre** ou **Comme l’interface**. L’icône **Papier** montre une feuille claire avec un soleil ou une feuille sombre avec une lune.
 
 ## Afficher
 

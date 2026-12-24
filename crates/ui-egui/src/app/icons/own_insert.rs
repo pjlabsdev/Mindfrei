@@ -28,6 +28,18 @@ pub(super) fn paint_own_insert(p: &Painter, r: Rect, icon: Icon, c: Color32, acc
             g.line(&[(5.0, 4.8), (8.0, 1.8), (11.0, 4.8)], c, 1.2);
             g.line(&[(5.5, 7.0), (3.0, 7.0), (3.0, 14.0), (13.0, 14.0), (13.0, 7.0), (10.5, 7.0)], c, 1.1);
         }
+        Icon::Sun => {
+            g.circle(8.0, 8.0, 3.0, Some(soft), Some(c));
+            for i in 0..8 {
+                let (y, x) = (i as f32 * std::f32::consts::FRAC_PI_4).sin_cos();
+                g.line(&[(8.0 + 4.6 * x, 8.0 + 4.6 * y), (8.0 + 6.6 * x, 8.0 + 6.6 * y)], c, 1.1);
+            }
+        }
+        Icon::PaperLight | Icon::PaperDark => {
+            let dark = icon == Icon::PaperDark;
+            g.rect(3.0, 1.5, 10.0, 13.0, 0.5, dark.then_some(soft), Some(c));
+            g.circle(8.0, 8.5, 2.4, dark.then_some(c), Some(c));
+        }
         Icon::Moon => {
             g.circle(8.0, 8.0, 6.0, None, Some(c));
             let half: Vec<(f32, f32)> = (0..=12)

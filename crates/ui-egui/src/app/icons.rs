@@ -75,7 +75,10 @@ pub enum Icon {
     Plus,
     Minus,
     Share,
+    Sun,
     Moon,
+    /// Sonne oder Mond, je nachdem wie die Oberfläche gerade ist (siehe [`set_modes`])
+    UiMode,
     Command,
     Lock,
     Paste,
@@ -147,6 +150,9 @@ pub enum Icon {
     CommentsShow,
     Compare,
     PaperLight,
+    PaperDark,
+    /// helles oder dunkles Blatt, je nachdem wie das Papier gerade ist (siehe [`set_modes`])
+    PaperMode,
     TextColor,
     Spacing,
     Grid,
@@ -301,8 +307,31 @@ impl G<'_> {
     }
 }
 
+thread_local! {
+    /// Oberfläche dunkel, Papier dunkel
+    static MODES: std::cell::Cell<(bool, bool)> = const { std::cell::Cell::new((false, false)) };
+}
+
+/// Merkt sich vor jedem Bild, was gerade dunkel ist; danach richten sich [`Icon::UiMode`] und
+/// [`Icon::PaperMode`] überall, wo sie stehen (Menüband, Titelleiste, Schnellzugriff, Suche).
+pub fn set_modes(ui_dark: bool, paper_dark: bool) {
+    MODES.set((ui_dark, paper_dark));
+}
+
+/// Das Symbol, das jetzt zu sehen ist: Umschalter zeigen den aktiven Zustand.
+pub fn current(icon: Icon) -> Icon {
+    match (icon, MODES.get()) {
+        (Icon::UiMode, (false, _)) => Icon::Sun,
+        (Icon::UiMode, (true, _)) => Icon::Moon,
+        (Icon::PaperMode, (_, false)) => Icon::PaperLight,
+        (Icon::PaperMode, (_, true)) => Icon::PaperDark,
+        _ => icon,
+    }
+}
+
 /// Zeichnet `icon` in `rect`. `accent` färbt den hervorgehobenen Teil.
 pub fn paint(p: &Painter, rect: Rect, icon: Icon, c: Color32, accent: Color32) {
+    let icon = current(icon);
     let side = rect.width().min(rect.height());
     let r = Rect::from_center_size(rect.center(), vec2(side, side));
     if letters::paint(p, r, icon, c) {
@@ -377,6 +406,7 @@ pub(super) fn svg_name(icon: Icon) -> Option<&'static str> {
         Icon::Plus => "plus",
         Icon::Minus => "minus",
         Icon::Share => "share",
+        Icon::Sun => "lightMode",
         Icon::Moon => "darkMode",
         Icon::Command => "commandSearch",
         Icon::Lock => "lock",
@@ -446,7 +476,8 @@ pub(super) fn svg_name(icon: Icon) -> Option<&'static str> {
         Icon::CommentNext => "nextComment",
         Icon::CommentsShow => "showComments",
         Icon::Compare => "compare",
-        Icon::PaperLight => "printLayout",
+        Icon::PaperLight => "paperLight",
+        Icon::PaperDark => "paperDark",
         Icon::AutoColor => "autoColor",
         Icon::AutoSlides => "autoSlides",
         Icon::BorderBrush => "borderPainter",

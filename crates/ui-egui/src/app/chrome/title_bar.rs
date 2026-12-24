@@ -67,7 +67,7 @@ pub(super) fn title_right(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, rect: Rect, 
         });
         if density != Density::Minimal {
             let dark = app.theme().dark;
-            let theme = icon_button(ui, k, Icon::Moon, k.dim, "Dunkelmodus der Oberfläche (Rechtsklick: Oberfläche und Arbeitsfläche getrennt einstellen)", vec2(CW, CH));
+            let theme = icon_button(ui, k, Icon::UiMode, k.dim, "Dunkelmodus der Oberfläche (Rechtsklick: Oberfläche und Arbeitsfläche getrennt einstellen)", vec2(CW, CH));
             if theme.clicked() {
                 app.run("view.darkMode");
             }
