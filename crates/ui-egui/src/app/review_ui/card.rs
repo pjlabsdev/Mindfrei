@@ -42,11 +42,16 @@ fn initials(name: &str) -> String {
     first.into_iter().chain(words.next_back()).flat_map(char::to_uppercase).collect()
 }
 
-fn face(ui: &mut Ui, name: &str, size: f32) {
-    let (r, _) = ui.allocate_exact_size(vec2(size, size), Sense::hover());
+/// Farbe eines Verfassers: sein Namensbild und die Linie zum Punkt.
+fn face_color(name: &str) -> Color32 {
     let sum = name.bytes().fold(7u32, |h, b| h.wrapping_mul(31).wrapping_add(u32::from(b)));
     let c = FACES[(sum ^ (sum >> 13)) as usize % FACES.len()];
-    ui.painter().circle_filled(r.center(), size / 2.0, Color32::from_rgb((c >> 16) as u8, (c >> 8) as u8, c as u8));
+    Color32::from_rgb((c >> 16) as u8, (c >> 8) as u8, c as u8)
+}
+
+fn face(ui: &mut Ui, name: &str, size: f32) {
+    let (r, _) = ui.allocate_exact_size(vec2(size, size), Sense::hover());
+    ui.painter().circle_filled(r.center(), size / 2.0, face_color(name));
     ui.painter().text(r.center(), egui::Align2::CENTER_CENTER, initials(name), FontId::proportional(size * 0.42), Color32::WHITE);
 }
 
@@ -60,7 +65,7 @@ impl Cards<'_> {
         let k = self.k;
         let look = egui::UiBuilder::new().id_salt(("pj_card", id, salt)).sense(Sense::click());
         ui.scope_builder(look, |ui| {
-            let hot = ui.response().hovered();
+            let hot = ui.response().hovered() || self.review.over == Some(id);
             let (fill, edge) = if on { (k.card, k.accent) } else if hot { (k.hover, k.input_border) } else { (k.card, k.border) };
             egui::Frame::new().fill(fill).stroke(Stroke::new(1.0, edge)).corner_radius(6).inner_margin(egui::Margin::symmetric(10, 8)).show(ui, |ui| {
                 ui.set_width(ui.available_width());
@@ -70,6 +75,15 @@ impl Cards<'_> {
         })
         .response
         .means(|| trf("Kommentar an Punkt {}", &[&id]))
+    }
+
+    /// Karte merken, damit die Arbeitsfläche sie mit ihrem Punkt verbindet.
+    fn link(&mut self, ui: &Ui, card: Rect, id: NodeId, author: &str, strong: bool) {
+        let seen = ui.clip_rect().intersect(card);
+        if seen.height() > 8.0 {
+            let y = (card.top() + 20.0).clamp(seen.top() + 4.0, seen.bottom() - 4.0);
+            self.review.links.push(links::Link { id, from: pos2(card.left(), y), color: face_color(author), strong });
+        }
     }
 
     pub fn thread(&mut self, ui: &mut Ui, t: &Thread) {
@@ -94,6 +108,11 @@ impl Cards<'_> {
                 c.field(ui, t.id, Slot::Reply(t.index), "Antworten");
             }
         });
+        let strong = on || r.contains_pointer() || self.review.over == Some(t.id);
+        // aufgelöste Threads sind erledigt: Linie nur auf Nachfrage
+        if strong || !t.resolved() {
+            self.link(ui, r.rect, t.id, t.entries.first().map_or("", |c| &c.author), strong);
+        }
         if on && std::mem::take(&mut self.review.scroll) {
             ui.scroll_to_rect_animation(r.rect, None, egui::style::ScrollAnimation::none());
         }
@@ -178,13 +197,14 @@ impl Cards<'_> {
     /// Karte für einen neuen Kommentar.
     pub fn new_comment(&mut self, ui: &mut Ui, id: NodeId) {
         let author = self.author.clone();
-        self.frame(ui, id, Slot::New, true, |c, ui| {
+        let r = self.frame(ui, id, Slot::New, true, |c, ui| {
             ui.horizontal(|ui| {
                 face(ui, &author, 24.0);
                 ui.add(Label::new(bold(&author, 13.0, c.k.text)).truncate().selectable(false));
             });
             c.field(ui, id, Slot::New, "Kommentar schreiben …");
         });
+        self.link(ui, r.rect, id, &author, true);
     }
 
     /// Textfeld mit „Senden“ und „Verwerfen“; ⌘Enter sendet, Esc verlässt es.
