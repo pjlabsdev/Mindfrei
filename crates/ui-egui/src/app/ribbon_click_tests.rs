@@ -1,9 +1,9 @@
-//! Klicks im Menüband: Punktformat in jedem Design, offene Listen, Haupt- und Nachbarpunkt.
+//! Klicks im Menüband: Format in jedem Design, offene Listen, Haupt- und Nachbarpunkt.
 
 use super::headless::app;
 use super::*;
 
-/// Punktformat und Eigenschaften lassen sich in jedem Design, Farbthema und Farbschema zeigen
+/// Format und Eigenschaften lassen sich in jedem Design, Farbthema und Farbschema zeigen
 /// (Designs ohne Regenbogen haben weniger als vier Astfarben).
 #[test]
 fn point_format_opens_in_every_design() {

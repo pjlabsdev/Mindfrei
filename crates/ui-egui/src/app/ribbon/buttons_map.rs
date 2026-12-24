@@ -78,7 +78,7 @@ pub(in crate::app) fn background_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok
     page_color_menu(app, &b);
 }
 
-/// Menü „Seitenfarbe“ wie in Word, in den Registern Format und Papierformat dasselbe.
+/// Menü „Seitenfarbe“ wie in Word, in den Registern Layout und Papierformat dasselbe.
 pub(super) fn page_color_menu(app: &mut Mindfrei, button: &egui::Response) {
     let cur = app.s.map.style.background.clone();
     crate::app::syslook::popup(button).show(|ui| {

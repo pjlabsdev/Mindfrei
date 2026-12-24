@@ -15,7 +15,7 @@ fn picture_tab_only_with_picture_selected() {
     assert!(app.im_tab_shown());
     app.run("image.tab");
     assert_eq!(app.ribbon_tab, ribbon::IM_TAB);
-    // Punkt ohne Bild gewählt: weiter mit Punktformat
+    // Punkt ohne Bild gewählt: weiter mit Format
     app.s.sel = b;
     assert!(!app.im_tab_shown());
     ribbon_at(&mut app, &egui::Context::default(), 1360.0);

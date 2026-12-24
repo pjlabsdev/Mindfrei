@@ -468,7 +468,7 @@ fn title_block_tools_edit_field() {
     assert!(!app.tb_tab_shown());
 }
 
-/// Punktformat erscheint nur, solange ein Punkt ausgewählt ist, dessen Aussehen es ändert.
+/// Format erscheint nur, solange ein Punkt ausgewählt ist, dessen Aussehen es ändert.
 #[test]
 fn point_format_tab_only_with_topic_selected() {
     let mut map = Map::new("Mitte");
@@ -484,7 +484,7 @@ fn point_format_tab_only_with_topic_selected() {
     app.deselected = None;
     app.s.sel = a;
     assert!(app.pt_tab_shown());
-    // nur eine Beziehung gewählt: Punktformat ändert sie nicht
+    // nur eine Beziehung gewählt: Format ändert sie nicht
     app.sel_arrow = Some(0);
     assert!(!app.pt_tab_shown());
     app.sel_arrow = None;
@@ -570,7 +570,7 @@ fn ribbon_fits_without_scrolling() {
     for (tab, view) in (0..=ribbon::GR_TAB).map(|t| (t, View::Map)).chain([(5, View::Gantt)]) {
         app.ribbon_tab = tab;
         app.view = view;
-        // Punktformat steht nur, solange der Schriftkopf nicht gewählt ist
+        // Format steht nur, solange der Schriftkopf nicht gewählt ist
         app.tb_tools = tab < ribbon::PT_TAB;
         app.page_tools = tab == ribbon::PP_TAB;
         app.grid_tools = tab == ribbon::GR_TAB;

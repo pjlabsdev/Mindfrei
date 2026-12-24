@@ -11,7 +11,7 @@ Mindfrei es un programa de mapas mentales: ordena ideas, planes, proyectos y con
 3. Pulse `Tab` para añadir un **subtema** y escriba su texto.
 4. Pulse `Enter` para añadir un **tema hermano** en el mismo nivel. Así crece su mapa, tema a tema.
 5. Con las flechas se mueve entre los temas; `F2` o un doble clic cambia el texto.
-6. Elija un diseño que le guste en la pestaña **Formato**.
+6. Elija un diseño que le guste en la pestaña **Disposición**.
 7. Guarde con `⌘S`. La primera vez Mindfrei pregunta por la ubicación y el nombre.
 
 > Consejo: `Alt+Q` abre la búsqueda de comandos. Escriba lo que quiere hacer (por ejemplo «nota» o «PDF») y Mindfrei muestra el comando adecuado. Así encuentra cualquier función sin recorrer la cinta.
@@ -53,13 +53,13 @@ La cinta agrupa todos los comandos en pestañas. Cada pestaña tiene grupos, por
 - **Archivo:** Nuevo, Abrir, Información, Guardar como, Exportar, Imprimir, Configuración (capítulo «Archivos, guardado, exportación e impresión»).
 - **Inicio:** Deshacer, Portapapeles, Fuente, Párrafo, Estilos y Edición.
 - **Insertar:** temas, conexiones, contenidos como notas, tareas o fórmulas, tabla, ilustraciones (imagen, imágenes prediseñadas, iconos), encabezado y pie.
-- **Formato:** temas de diseño, colores, fuente del mapa, página y papel, fondo de página.
-- **Disposición:** distribución de las ramas, espaciado, forma y estilo de línea.
+- **Disposición:** temas de diseño, colores, fuente del mapa, página y papel, fondo de página.
+- **Organizar:** distribución de las ramas, espaciado, forma y estilo de línea.
 - **Revisar:** ortografía, contar palabras, comentarios, versiones y protección.
 - **Vista:** mapa mental, esquema, Gantt, lluvia de ideas, Kanban, enfoque, claro y oscuro, opciones de visualización, zoom, contraer y expandir y macros.
 - **Diapositivas:** crear, ordenar y presentar diapositivas.
 - **Ayuda:** esta guía de uso, atajos de teclado, actualizaciones e información del programa.
-- **Formato de tema:** forma, borde, relleno, sombra, tamaño y línea de los temas seleccionados, color de la rama, marcador e iconos. La pestaña aparece en el color de énfasis detrás de las demás mientras haya temas seleccionados; desaparece al hacer clic en un espacio vacío o al seleccionar una relación.
+- **Formato:** forma, borde, relleno, sombra, tamaño y línea de los temas seleccionados, color de la rama, marcador e iconos. La pestaña aparece en el color de énfasis detrás de las demás mientras haya temas seleccionados; desaparece al hacer clic en un espacio vacío o al seleccionar una relación.
 - **Formato de línea:** forma, color, grosor y flechas de la relación seleccionada, además de delante y detrás. La pestaña aparece detrás de las demás mientras haya una relación seleccionada.
 - **Formato de imagen:** edición de la imagen del tema seleccionado: correcciones, color, efectos, estilos, borde, posición, giro, recorte y tamaño. La pestaña aparece al final mientras haya seleccionado un tema con imagen.
 - **Cajetín:** solo aparece mientras edita un cajetín.
@@ -126,11 +126,11 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 - `⇧⌘Inicio` y `⇧⌘Fin` lo llevan al principio o al final.
 - `Mayús+Tab` (o `⌘←`) sube un tema un nivel, `⌘→` lo convierte en subtema de su hermano anterior.
 - **Insertar › A tema principal** (también con clic derecho) convierte el tema seleccionado y sus subtemas en tema principal del tema central. **Insertar › Tema principal**, en cambio, añade uno nuevo y vacío.
-- Con el ratón: arrastre el tema. Si **Disposición › Posición libre** está activada (valor predeterminado), lo mueve libremente junto con sus subtemas; mantenga `Alt` al soltar para colgarlo del tema que está bajo el ratón. Si «Posición libre» está desactivada, arrastrar cuelga el tema en otro sitio y `Mayús` + arrastrar lo mueve libremente.
+- Con el ratón: arrastre el tema. Si **Organizar › Posición libre** está activada (valor predeterminado), lo mueve libremente junto con sus subtemas; mantenga `Alt` al soltar para colgarlo del tema que está bajo el ratón. Si «Posición libre» está desactivada, arrastrar cuelga el tema en otro sitio y `Mayús` + arrastrar lo mueve libremente.
 - Si hay varios temas seleccionados y arrastra uno de ellos, toda la selección se mueve con él y conserva sus distancias. También al colgarlos en otro sitio. Los temas bloqueados se quedan en su lugar.
 - El tema central: al arrastrarlo se mueve solo ese tema; las ramas, la hoja y el lienzo no se mueven. Con `Mayús` arrastra todo el mapa. En la configuración, en **Editar**, elige qué se aplica sin tecla, también mover el lienzo como antes. Si «Posición libre» está desactivada, queda fijo; entonces solo `Mayús` + arrastrar lo mueve.
 - `⌘⌥` más las flechas desplaza un tema libremente en pasos pequeños.
-- **Disposición › Restablecer posición** anula la posición libre (con `Mayús`: en todo el mapa).
+- **Organizar › Restablecer posición** anula la posición libre (con `Mayús`: en todo el mapa).
 
 ## Copiar, pegar, duplicar
 
@@ -216,7 +216,7 @@ Un tema lleva más que su texto. Todo lo que sigue está en la pestaña **Insert
 
 ## Iconos
 
-**Formato de tema › Iconos** muestra directamente los iconos más usados. **Más**, allí mismo, e **Insertar › Iconos** abren la biblioteca de iconos con más de 150 iconos: prioridad, progreso, flechas, semáforos, valoraciones, banderas, industria, seguridad laboral y más, con cuadro de búsqueda. En escalas como prioridad, progreso, semáforo o valoración, un tema lleva solo un icono; otro de la misma escala lo sustituye (por ejemplo prioridad 1 por prioridad 2). Un clic en un icono que el tema ya tiene lo quita. **Quitar** elimina todos los iconos del tema.
+**Formato › Iconos** muestra directamente los iconos más usados. **Más**, allí mismo, e **Insertar › Iconos** abren la biblioteca de iconos con más de 150 iconos: prioridad, progreso, flechas, semáforos, valoraciones, banderas, industria, seguridad laboral y más, con cuadro de búsqueda. En escalas como prioridad, progreso, semáforo o valoración, un tema lleva solo un icono; otro de la misma escala lo sustituye (por ejemplo prioridad 1 por prioridad 2). Un clic en un icono que el tema ya tiene lo quita. **Quitar** elimina todos los iconos del tema.
 
 ## Etiquetas
 
@@ -275,7 +275,7 @@ Un **globo** es un bocadillo junto al tema para notas breves. Los globos reciben
 
 ## Curvar líneas
 
-Seleccione un tema o una relación. En la línea aparecen tiradores redondos; arrástrelos para curvar la línea. El punto relleno del centro mueve toda la curva; los dos puntos de los extremos cambian cómo empieza allí. Un doble clic en un tirador vuelve a guiar la línea automáticamente. Si no, Mindfrei guía las líneas automáticamente alrededor de otros temas. **Disposición › Restablecer forma de línea** vuelve a hacer automáticas las líneas curvadas (con `Mayús`: en todo el mapa).
+Seleccione un tema o una relación. En la línea aparecen tiradores redondos; arrástrelos para curvar la línea. El punto relleno del centro mueve toda la curva; los dos puntos de los extremos cambian cómo empieza allí. Un doble clic en un tirador vuelve a guiar la línea automáticamente. Si no, Mindfrei guía las líneas automáticamente alrededor de otros temas. **Organizar › Restablecer forma de línea** vuelve a hacer automáticas las líneas curvadas (con `Mayús`: en todo el mapa).
 
 ## Contorno
 
@@ -298,7 +298,7 @@ Seleccione un tema o una relación. En la línea aparecen tiradores redondos; ar
 - **Estilos** fija fuente, tamaño, colores y borde con un clic, por ejemplo **Encabezado**, **Destacado**, **Importante** o **Hecho**. La flecha junto a las muestras enseña los diez; **Normal** devuelve el tema al diseño.
 - Párrafo: alinear a la izquierda `⌘L`, centrar `⌘E`, alinear a la derecha `⌘R`, interlineado. **Disminuir sangría** y **Aumentar sangría** mueven el tema un nivel hacia arriba o hacia abajo.
 
-## Aspecto del tema (pestaña Formato de tema)
+## Aspecto del tema (pestaña Formato)
 
 - **Forma:** una forma propia para este tema, como rectángulo, redondeado, elipse, rombo, hexágono, nube, nota o solo subrayado.
 - **Borde:** color, grosor y tipo de trazo.
@@ -318,11 +318,11 @@ Cada selección de color termina con la rueda de color o **Más colores …**. A
 
 ## Guardar diseños propios
 
-Si le gusta el aspecto de un mapa (diseño, colores, fuente, líneas), abra **Formato › Todos los diseños**, escriba un nombre abajo y haga clic en **Guardar diseño actual**. En «Diseños propios» un clic lo aplica a cualquier otro mapa.
+Si le gusta el aspecto de un mapa (diseño, colores, fuente, líneas), abra **Disposición › Todos los diseños**, escriba un nombre abajo y haga clic en **Guardar diseño actual**. En «Diseños propios» un clic lo aplica a cualquier otro mapa.
 
 # Disposición y líneas {#gestalten}
 
-La pestaña **Disposición** decide cómo se ordenan las ramas.
+La pestaña **Organizar** decide cómo se ordenan las ramas.
 
 ## Disposición
 
@@ -356,7 +356,7 @@ Al cambiar a otra disposición se anulan las posiciones libres y las ramas curva
 
 ## Diseños
 
-La pestaña **Formato** ofrece 92 temas de diseño, 27 de ellos en los grupos **Creativos** y **Negocios**: cada uno desarrolla una idea visual completa, como un plano de metro, una constelación, una placa de circuito, una vidriera o un tablón de corcho, o, para los negocios, un informe anual, indicadores, un organigrama o hitos, con fondo y líneas propios y una fuente a juego. Otros diez, en el grupo **Gestión de proyectos**, son deliberadamente sobrios, con pocos colores, líneas finas y casi siempre un fondo vacío, como desglose del trabajo, plan de fases, ingeniería de plantas o ingeniería mecánica. En **Color de página › Efectos de relleno** puede elegir otro patrón o ninguno; **Del diseño** recupera el original. Un diseño define las formas, líneas, colores y fuentes de todo el mapa. Pase el ratón sobre un diseño para verlo en vista previa; un clic lo aplica. **Todos los diseños** muestra la galería completa.
+La pestaña **Disposición** ofrece 92 temas de diseño, 27 de ellos en los grupos **Creativos** y **Negocios**: cada uno desarrolla una idea visual completa, como un plano de metro, una constelación, una placa de circuito, una vidriera o un tablón de corcho, o, para los negocios, un informe anual, indicadores, un organigrama o hitos, con fondo y líneas propios y una fuente a juego. Otros diez, en el grupo **Gestión de proyectos**, son deliberadamente sobrios, con pocos colores, líneas finas y casi siempre un fondo vacío, como desglose del trabajo, plan de fases, ingeniería de plantas o ingeniería mecánica. En **Color de página › Efectos de relleno** puede elegir otro patrón o ninguno; **Del diseño** recupera el original. Un diseño define las formas, líneas, colores y fuentes de todo el mapa. Pase el ratón sobre un diseño para verlo en vista previa; un clic lo aplica. **Todos los diseños** muestra la galería completa.
 
 ## Colores
 
@@ -380,11 +380,11 @@ La pestaña **Formato** ofrece 92 temas de diseño, 27 de ellos en los grupos **
 
 ## Página y papel
 
-Un clic en **Papel** (Formato › Página) abre la pestaña **Tamaño de papel** con todos los ajustes de la hoja. Permanece abierta hasta que haga clic en un tema, pulse Esc o elija **Cerrar papel**. Mindfrei conoce ISO A0 a A5, B0 a B5, Carta, Oficio, Tabloide, Ejecutivo, ANSI C a E y tamaños personalizados, cada uno en vertical u horizontal.
+Un clic en **Papel** (Disposición › Página) abre la pestaña **Tamaño de papel** con todos los ajustes de la hoja. Permanece abierta hasta que haga clic en un tema, pulse Esc o elija **Cerrar papel**. Mindfrei conoce ISO A0 a A5, B0 a B5, Carta, Oficio, Tabloide, Ejecutivo, ANSI C a E y tamaños personalizados, cada uno en vertical u horizontal.
 
 - **Tamaño:** un tamaño de la lista o **Ilimitado** sin hoja. **Ancho** y **Alto** definen un tamaño propio.
 - **Márgenes de página:** valores predefinidos de estrecho a ancho o valores propios por lado.
-- **Color de página:** el mismo menú que en la pestaña Formato. **Imprimir color** lo incluye al imprimir y en PDF.
+- **Color de página:** el mismo menú que en la pestaña Disposición. **Imprimir color** lo incluye al imprimir y en PDF.
 - **Guías:** margen, saltos de página y datos de la hoja en el lienzo. No se imprimen.
 - **Fijar la hoja** (predeterminado) mantiene la hoja en su sitio: al mover una rama, la hoja con su marco y su cajetín no se mueve. Si el mapa sobresale, se añaden hojas en el borde. **Volver a alinear la hoja con el mapa** la centra de nuevo en el mapa; elegir otro papel u otra orientación hace lo mismo. En **Posición de hoja** y en Archivo › Imprimir elige qué ocurre cuando el mapa sobresale (**Añadir hojas en el borde**, **La hoja se queda, el mapa sobresale** o **Volver a centrar la hoja en el mapa**) y con otro papel, otra orientación u otra escala (**Volver a centrar en el mapa** o **Mantener el centro de la hoja**).
 - **Escala** y **Ajustar a una página** y **Ajustar al ancho de página** deciden el tamaño de impresión. Si el mapa es mayor que una hoja, Mindfrei lo reparte en varias hojas. Si no se muestra ninguna hoja en el lienzo, el mapa siempre se imprime entero en una sola hoja.
@@ -695,7 +695,7 @@ El asistente trabaja con el archivo guardado, no en la ventana abierta. Si él u
 
 - **Un botón está gris o no hace nada.** Haga clic en él: un aviso indica el motivo. Si no aparece ninguno, active los avisos en **Archivo › Configuración › General**.
 - **Un tema no se puede editar ni mover.** Probablemente está bloqueado: elija **Revisar › Proteger › Desbloquear tema**.
-- **Al arrastrar, el tema se mueve en lugar de colgarse en otro sitio.** «Posición libre» está activada. Mantenga `Alt` al soltar o desactive **Disposición › Posición libre**.
+- **Al arrastrar, el tema se mueve en lugar de colgarse en otro sitio.** «Posición libre» está activada. Mantenga `Alt` al soltar o desactive **Organizar › Posición libre**.
 - **El mapa ha desaparecido.** `⌘0` lo vuelve a ajustar a la ventana. Si **Enfoque** está activado, otro clic en él muestra todo de nuevo.
 - **La cinta ha desaparecido.** Doble clic en una pestaña o `⌘F1`.
 - **El texto se lee mal con la interfaz oscura.** Elija «Papel claro» o «Como la interfaz» en **Vista › Modo oscuro**.

@@ -165,7 +165,7 @@ pub(in crate::app) fn margins_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, p
     });
 }
 
-/// Seitenfarbe: dasselbe Menü wie im Register Format.
+/// Seitenfarbe: dasselbe Menü wie im Register Layout.
 pub(in crate::app) fn color_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let on = app.s.map.style.background.is_some();
     let b = small_menu(ui, k, Icon::Marker, "Seitenfarbe", "Farbe des Papiers bzw. der unbegrenzten Arbeitsfläche", on, true);

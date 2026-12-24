@@ -11,7 +11,7 @@ Mindfrei est un logiciel de cartes mentales : vous organisez idées, plans, proj
 3. Appuyez sur `Tab` pour ajouter un **sous-sujet** et tapez son texte.
 4. Appuyez sur `Enter` pour ajouter un **sujet voisin** au même niveau. Votre carte grandit ainsi, sujet après sujet.
 5. Les flèches permettent de passer d’un sujet à l’autre ; `F2` ou un double-clic modifie le texte.
-6. Choisissez un design qui vous plaît dans l’onglet **Format**.
+6. Choisissez un design qui vous plaît dans l’onglet **Mise en page**.
 7. Enregistrez avec `⌘S`. La première fois, Mindfrei demande l’emplacement et le nom.
 
 > Astuce : `Alt+Q` ouvre la recherche de commandes. Tapez ce que vous voulez faire (par exemple « note » ou « PDF ») et Mindfrei affiche la commande correspondante. Vous trouvez ainsi chaque fonction sans parcourir le ruban.
@@ -53,13 +53,13 @@ Le ruban regroupe toutes les commandes en onglets. Chaque onglet comporte des gr
 - **Fichier :** Nouveau, Ouvrir, Informations, Enregistrer sous, Exporter, Imprimer, Paramètres (chapitre « Fichiers, enregistrement, export et impression »).
 - **Accueil :** Annuler, Presse-papiers, Police, Paragraphe, Styles et Modification.
 - **Insertion :** sujets, liaisons, contenus comme notes, tâches ou formules, tableau, illustrations (image, clipart, icônes), en-tête et pied de page.
-- **Format :** thèmes de design, couleurs, police de la carte, page et papier, arrière-plan de la page.
+- **Mise en page :** thèmes de design, couleurs, police de la carte, page et papier, arrière-plan de la page.
 - **Disposition :** agencement des branches, espacement, forme et tracé des lignes.
 - **Révision :** orthographe, compter les mots, commentaires, versions et protection.
 - **Affichage :** carte mentale, plan, Gantt, brainstorming, Kanban, focus, clair et sombre, options d’affichage, zoom, replier et déplier et macros.
 - **Diapositives :** créer, ordonner et présenter des diapositives.
 - **Aide :** ce guide d’utilisation, raccourcis clavier, mises à jour et informations sur le programme.
-- **Format du sujet :** forme, bordure, remplissage, ombre, taille et ligne des sujets sélectionnés, couleur de branche, marqueur et icônes. L’onglet apparaît dans la couleur d’accentuation après les autres tant que des sujets sont sélectionnés ; il disparaît après un clic dans le vide ou quand une relation est sélectionnée.
+- **Format :** forme, bordure, remplissage, ombre, taille et ligne des sujets sélectionnés, couleur de branche, marqueur et icônes. L’onglet apparaît dans la couleur d’accentuation après les autres tant que des sujets sont sélectionnés ; il disparaît après un clic dans le vide ou quand une relation est sélectionnée.
 - **Format de la ligne :** forme, couleur, épaisseur et flèches de la relation sélectionnée, ainsi que premier plan et arrière-plan. L’onglet apparaît après les autres tant qu’une relation est sélectionnée.
 - **Format de l'image :** retouche de l’image du sujet sélectionné : corrections, couleur, effets, styles, bordure, position, rotation, rognage et taille. L’onglet apparaît tout à la fin tant qu’un sujet avec image est sélectionné.
 - **Cartouche :** n’apparaît que pendant la modification d’un cartouche.
@@ -216,7 +216,7 @@ Un sujet porte plus que son texte. Tout ce qui suit se trouve dans l’onglet **
 
 ## Icônes
 
-**Format du sujet › Icônes** affiche directement les icônes les plus courantes. **Plus** et **Insertion › Icônes** ouvrent la bibliothèque de plus de 150 icônes : priorité, avancement, flèches, feux tricolores, évaluations, drapeaux, industrie, sécurité au travail et plus, avec une zone de recherche. Dans les échelles comme priorité, avancement, feu tricolore ou évaluation, un sujet ne porte qu’une icône ; une autre de la même échelle la remplace (par exemple priorité 1 par priorité 2). Un clic sur une icône que le sujet a déjà la retire. **Supprimer** retire toutes les icônes du sujet.
+**Format › Icônes** affiche directement les icônes les plus courantes. **Plus** et **Insertion › Icônes** ouvrent la bibliothèque de plus de 150 icônes : priorité, avancement, flèches, feux tricolores, évaluations, drapeaux, industrie, sécurité au travail et plus, avec une zone de recherche. Dans les échelles comme priorité, avancement, feu tricolore ou évaluation, un sujet ne porte qu’une icône ; une autre de la même échelle la remplace (par exemple priorité 1 par priorité 2). Un clic sur une icône que le sujet a déjà la retire. **Supprimer** retire toutes les icônes du sujet.
 
 ## Étiquettes
 
@@ -298,7 +298,7 @@ Sélectionnez un sujet ou une relation. Des poignées rondes apparaissent sur la
 - **Styles** règle police, taille, couleurs et cadre en un clic, par exemple **En-tête**, **Surligné**, **Important** ou **Terminé**. La flèche à côté des vignettes affiche les dix ; **Normal** ramène le sujet au design.
 - Paragraphe : aligner à gauche `⌘L`, centrer `⌘E`, aligner à droite `⌘R`, interligne. **Diminuer le retrait** et **Augmenter le retrait** déplacent le sujet d’un niveau vers le haut ou vers le bas.
 
-## Aspect du sujet (onglet Format du sujet)
+## Aspect du sujet (onglet Format)
 
 - **Forme :** une forme propre à ce sujet, par exemple rectangle, arrondi, ellipse, losange, hexagone, nuage, note ou simplement souligné.
 - **Bordure :** couleur, épaisseur et type de trait.
@@ -318,7 +318,7 @@ Chaque choix de couleur se termine par la roue chromatique ou **Plus de couleurs
 
 ## Enregistrer vos propres designs
 
-Si l’apparence d’une carte vous plaît (design, couleurs, police, lignes), ouvrez **Format › Tous les designs**, saisissez un nom en bas et cliquez sur **Enregistrer le design actuel**. Sous « Designs personnalisés », un clic l’applique à n’importe quelle autre carte.
+Si l’apparence d’une carte vous plaît (design, couleurs, police, lignes), ouvrez **Mise en page › Tous les designs**, saisissez un nom en bas et cliquez sur **Enregistrer le design actuel**. Sous « Designs personnalisés », un clic l’applique à n’importe quelle autre carte.
 
 # Disposition et lignes {#gestalten}
 
@@ -356,7 +356,7 @@ Passer à une autre disposition annule les positions libres et les branches cour
 
 ## Designs
 
-L’onglet **Format** propose 92 thèmes de design, dont 27 dans les groupes **Créatif** et **Business** : chacun développe une idée visuelle complète, comme un plan de métro, une constellation, un circuit imprimé, un vitrail ou un tableau d’affichage, ou, pour l’entreprise, un rapport annuel, des chiffres clés, un organigramme ou des jalons, avec son arrière-plan, ses lignes et une police assortie. Dix autres, dans le groupe **Gestion de projet**, sont volontairement sobres, avec peu de couleurs, des lignes fines et le plus souvent un arrière-plan vide, comme le découpage du projet, le plan des phases, l’ingénierie industrielle ou la construction mécanique. Choisissez un autre motif ou aucun sous **Couleur de page › Effets de remplissage** ; **Du design** rétablit celui d’origine. Un design définit les formes, lignes, couleurs et polices de toute la carte. Survolez un design pour l’aperçu ; un clic l’applique. **Tous les designs** affiche toute la galerie.
+L’onglet **Mise en page** propose 92 thèmes de design, dont 27 dans les groupes **Créatif** et **Business** : chacun développe une idée visuelle complète, comme un plan de métro, une constellation, un circuit imprimé, un vitrail ou un tableau d’affichage, ou, pour l’entreprise, un rapport annuel, des chiffres clés, un organigramme ou des jalons, avec son arrière-plan, ses lignes et une police assortie. Dix autres, dans le groupe **Gestion de projet**, sont volontairement sobres, avec peu de couleurs, des lignes fines et le plus souvent un arrière-plan vide, comme le découpage du projet, le plan des phases, l’ingénierie industrielle ou la construction mécanique. Choisissez un autre motif ou aucun sous **Couleur de page › Effets de remplissage** ; **Du design** rétablit celui d’origine. Un design définit les formes, lignes, couleurs et polices de toute la carte. Survolez un design pour l’aperçu ; un clic l’applique. **Tous les designs** affiche toute la galerie.
 
 ## Couleurs
 
@@ -380,11 +380,11 @@ L’onglet **Format** propose 92 thèmes de design, dont 27 dans les groupes **C
 
 ## Page et papier
 
-Un clic sur **Papier** (Format › Page) ouvre l’onglet **Format du papier** avec tous les réglages de la feuille. Il reste ouvert jusqu’à ce que vous cliquiez sur un sujet, appuyiez sur Échap ou choisissiez **Fermer le papier**. Mindfrei connaît ISO A0 à A5, B0 à B5, Letter, Legal, Tabloid, Executive, ANSI C à E et des formats libres, en portrait ou en paysage.
+Un clic sur **Papier** (Mise en page › Page) ouvre l’onglet **Format du papier** avec tous les réglages de la feuille. Il reste ouvert jusqu’à ce que vous cliquiez sur un sujet, appuyiez sur Échap ou choisissiez **Fermer le papier**. Mindfrei connaît ISO A0 à A5, B0 à B5, Letter, Legal, Tabloid, Executive, ANSI C à E et des formats libres, en portrait ou en paysage.
 
 - **Taille :** un format de la liste ou **Illimité** sans feuille. **Largeur** et **Hauteur** définissent un format libre.
 - **Marges de page :** préréglages d’étroites à larges ou valeurs propres à chaque côté.
-- **Couleur de page :** le même menu que dans l’onglet Format. **Imprimer la couleur** la reprend à l’impression et en PDF.
+- **Couleur de page :** le même menu que dans l’onglet Mise en page. **Imprimer la couleur** la reprend à l’impression et en PDF.
 - **Repères :** marge, sauts de page et infos feuille sur le canevas. Ils ne sont pas imprimés.
 - **Fixer la feuille** (par défaut) garde la feuille en place : quand vous déplacez une branche, la feuille avec son cadre et son cartouche ne bouge pas. Si la carte dépasse, des feuilles s’ajoutent au bord. **Réaligner la feuille sur la carte** la recentre sur la carte ; choisir un autre papier ou une autre orientation fait de même. Sous **Position feuille** et sous Fichier › Imprimer, vous choisissez ce qui se passe quand la carte dépasse (**Ajouter des feuilles au bord**, **La feuille reste, la carte dépasse** ou **Recentrer la feuille sur la carte**) et pour un autre papier, une autre orientation ou une autre échelle (**Recentrer sur la carte** ou **Garder le centre de la feuille**).
 - **Échelle** et **Ajuster à une page** et **Ajuster à la largeur de page** déterminent la taille d’impression. Si la carte dépasse une feuille, Mindfrei la répartit sur plusieurs feuilles. Si aucune feuille n’est affichée sur le canevas, la carte tient toujours sur une seule feuille.

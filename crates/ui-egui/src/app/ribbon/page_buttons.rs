@@ -74,7 +74,7 @@ pub(super) fn sheet_behaviour(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &cra
     }
 }
 
-/// Ausrichtung und Maßstab des Blatts im Register Format.
+/// Ausrichtung und Maßstab des Blatts im Register Layout.
 pub(super) fn page_extras(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let ps = app.page_setup();
     column(ui, |ui| {
