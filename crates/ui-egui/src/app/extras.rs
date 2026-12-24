@@ -46,7 +46,10 @@ pub fn install_crash_log() {
             std::thread::current().name().unwrap_or("?"),
         );
         let _ = std::fs::create_dir_all(&dir);
-        let _ = std::fs::write(dir.join(CRASH_FILE), text);
+        // fängt der Befehl den Fehler ab, läuft Mindfrei weiter: Bericht ablegen, aber beim
+        // nächsten Start nicht als Absturz melden
+        let file = if mindfrei_core::engine::guard::catching() { CRASH_SEEN } else { CRASH_FILE };
+        let _ = std::fs::write(dir.join(file), text);
         prev(info);
     }));
 }

@@ -11,6 +11,7 @@ use serde::Serialize;
 use serde_json::{json, Value as Json};
 use std::path::PathBuf;
 
+pub mod guard;
 mod session;
 mod reasons;
 mod history;

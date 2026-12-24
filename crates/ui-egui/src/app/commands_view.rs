@@ -158,7 +158,15 @@ impl Mindfrei {
                 let v = !self.s.map.style.numbering;
                 self.exec("style.set", json!({"numbering": v}));
             }
-            "file.autosave" => self.autosave = !self.autosave,
+            "file.autosave" => {
+                self.autosave = !self.autosave;
+                // wie in Word: Ohne Datei gibt es nichts, wohin gespeichert würde
+                #[cfg(not(target_arch = "wasm32"))]
+                if self.autosave && self.s.path.is_none() {
+                    self.commit_edit();
+                    self.backstage = Some(backstage::Page::SaveAs);
+                }
+            }
             "file.backstage" => {
                 self.commit_edit();
                 self.backstage = Some(backstage::Page::Home);

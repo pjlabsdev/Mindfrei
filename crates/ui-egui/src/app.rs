@@ -94,6 +94,10 @@ mod confirm;
 mod native;
 #[cfg(not(target_arch = "wasm32"))]
 mod outside;
+#[cfg(not(target_arch = "wasm32"))]
+mod open_files;
+#[cfg(not(target_arch = "wasm32"))]
+pub use open_files::listen_for_files;
 mod render;
 mod welcome;
 mod fonts_rt;

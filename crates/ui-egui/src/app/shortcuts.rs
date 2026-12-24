@@ -45,6 +45,10 @@ impl Mindfrei {
                     .add_filter(crate::i18n::tr("Mindmaps und Gliederungen"), crate::import::IMPORT_EXT)
                     .pick_file()
                 {
+                    // eine Mindmap wird geöffnet, samt Frage nach dem Kennwort
+                    if p.extension().is_some_and(|e| e.eq_ignore_ascii_case("mm")) {
+                        return self.load(p);
+                    }
                     match self.s.execute("file.import", json!({"path": p.to_string_lossy()})) {
                         Ok(_) => {
                             self.clear_saved_backups();
