@@ -1554,7 +1554,7 @@ der Punkt hat keine Symbole	the topic has no icons
 hier ist nichts verschoben	nothing has been moved here
 hier ist keine Linie von Hand gebogen	no line has been bent by hand here
 der Punkt hat keine eigene Formatierung	the topic has no formatting of its own
-hier gibt es keine Kommentare, oder die Punkte damit sind gesperrt	there are no comments here, or the topics that have them are locked
+hier gibt es keine (aufgelösten) Kommentare, oder die Punkte damit sind gesperrt	there are no (resolved) comments here, or the topics that have them are locked
 die Hauptäste sind schon gleichmäßig verteilt	the main branches are already evenly distributed
 alle Äste sind schon eingeklappt	all branches are already collapsed
 alle Äste sind schon ausgeklappt	all branches are already expanded
@@ -3710,10 +3710,10 @@ Schrift-\nkopf	Title\nblock
 Wörterbuch für die Rechtschreibprüfung wählen	Choose the dictionary for the spelling check
 Punkte, Wörter und Zeichen der Map oder der Auswahl zählen	Count topics, words and characters of the map or the selection
 Kommentar mit Name und Datum an den ausgewählten Punkt hängen	Attach a comment with name and date to the selected topic
-Kommentar löschen, alle des Punkts oder alle der Map	Delete the comment, all of the topic or all in the map
+Kommentar löschen, alle des Punkts, alle aufgelösten oder alle der Map	Delete the comment, all of the topic, all resolved ones or all in the map
 Zum vorigen Kommentar	Go to the previous comment
 Zum nächsten Kommentar	Go to the next comment
-Alle Kommentare der Map links als Liste zeigen	Show all comments in the map as a list on the left
+Alle Kommentare der Map rechts als Liste zeigen	Show all comments in the map as a list on the right
 Frühere Stände der Datei ansehen und wiederherstellen	View and restore earlier versions of the file
 Jetzigen Stand der Datei als Version behalten	Keep the current state of the file as a version
 Punkte sperren oder die Datei mit einem Kennwort verschlüsseln	Lock topics or encrypt the file with a password
@@ -4450,3 +4450,26 @@ Papier hell oder dunkel	Light or dark paper
 Die Map ist schon auf diesem Stand	The map already matches this version
 Das wären {} Blätter, zu viele auf einmal. Bitte weniger auswählen oder „Auf eine Seite einpassen“ nehmen.	That would be {} sheets, too many at once. Please select fewer or use “Fit to one page”.
 Die Mindmap reicht über {} Blätter. Bitte „Auf eine Seite einpassen“ nehmen, kleiner skalieren oder weit entfernte Themen näher holen.	The mind map spans {} sheets. Please use “Fit to one page”, choose a smaller scale or move distant topics closer.
+Auf Kommentar antworten	Reply to comment
+Kommentar bearbeiten	Edit comment
+Thread auflösen oder erneut öffnen	Resolve or reopen thread
+Alle aufgelösten Kommentare löschen	Delete all resolved comments
+Thread auflösen	Resolve thread
+Thread löschen	Delete thread
+Antwort löschen	Delete reply
+Erneut öffnen	Reopen
+Antworten	Reply
+Aufgelöst	Resolved
+Senden (⌘Enter)	Post (⌘Enter)
+Alle Kommentare	All comments
+Nur offene	Open only
+Nur aufgelöste	Resolved only
+Kommentare filtern	Filter comments
+Es gibt keine aufgelösten Kommentare.	There are no resolved comments.
+Es gibt keine offenen Kommentare.	There are no open comments.
+Die Map hat keine aufgelösten Kommentare	The map has no resolved comments
+Der Thread ist aufgelöst. Zuerst erneut öffnen.	The thread is resolved. Reopen it first.
+der Thread ist aufgelöst. Zuerst mit node.commentResolve {resolved: false} wieder öffnen	the thread is resolved. Reopen it first with node.commentResolve {resolved: false}
+der Punkt hat keinen Kommentar	the topic has no comment
+der Thread ist schon aufgelöst bzw. schon offen	the thread is already resolved or already open
+der Kommentar lautet schon so	the comment already reads like this

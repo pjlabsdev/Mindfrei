@@ -231,7 +231,14 @@ Em **Inserir › Conteúdo › Mais › Lembrete** você define um momento. Quan
 
 ## Comentário
 
-**Comentário** (`⌘⌥M`) adiciona ao tópico uma observação com seu nome e a data. O nome é definido nas configurações. Na guia **Revisão**, **Mostrar comentários** lista à esquerda todos os comentários do mapa; **Anterior** e **Próximo** passam de um para outro e **Excluir** remove um, todos os do tópico ou todos os do mapa.
+**Comentário** (`⌘⌥M`) abre à direita o painel de comentários com um campo para o tópico selecionado. `⌘Enter` ou o avião de papel envia o comentário com seu nome, a data e a hora. O nome é definido nas configurações.
+
+- **Ler:** Tópicos com comentários têm um balão. Um clique nele mostra os comentários bem ao lado. Na guia **Revisão**, **Mostrar comentários** lista à direita todos os comentários do mapa; **Anterior** e **Próximo** passam de um para outro.
+- **Responder:** Clique em um comentário e escreva no campo **Responder**.
+- **Editar:** O lápiz de um comentário ou de uma resposta altera o texto.
+- **Resolver:** No menu **…**, **Resolver conversa** encerra uma conversa concluída. Ela fica cinza e o balão do tópico mostra só uma marca de seleção. **Reabrir** desfaz isso.
+- **Filtrar:** O filtro no alto do painel mostra todos os comentários, só os abertos ou só os resolvidos.
+- **Excluir:** remove um comentário com suas respostas, todos os do tópico, todos os resolvidos ou todos os do mapa.
 
 ## Balão
 

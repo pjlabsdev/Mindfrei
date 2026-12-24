@@ -1554,7 +1554,7 @@ der Punkt hat keine Symbole	o tópico não tem ícones
 hier ist nichts verschoben	nada foi movido aqui
 hier ist keine Linie von Hand gebogen	nenhuma linha foi curvada à mão aqui
 der Punkt hat keine eigene Formatierung	o tópico não tem formatação própria
-hier gibt es keine Kommentare, oder die Punkte damit sind gesperrt	não há comentários aqui ou os tópicos que os têm estão bloqueados
+hier gibt es keine (aufgelösten) Kommentare, oder die Punkte damit sind gesperrt	não há comentários (resolvidos) aqui ou os tópicos que os têm estão bloqueados
 die Hauptäste sind schon gleichmäßig verteilt	os tópicos principais já estão distribuídos por igual
 alle Äste sind schon eingeklappt	todos os ramos já estão recolhidos
 alle Äste sind schon ausgeklappt	todos os ramos já estão expandidos
@@ -3710,10 +3710,10 @@ Schrift-\nkopf	Carimbo
 Wörterbuch für die Rechtschreibprüfung wählen	Escolher o dicionário para a verificação ortográfica
 Punkte, Wörter und Zeichen der Map oder der Auswahl zählen	Contar tópicos, palavras e caracteres do mapa ou da seleção
 Kommentar mit Name und Datum an den ausgewählten Punkt hängen	Anexar um comentário com nome e data ao tópico selecionado
-Kommentar löschen, alle des Punkts oder alle der Map	Excluir o comentário, todos os do tópico ou todos os do mapa
+Kommentar löschen, alle des Punkts, alle aufgelösten oder alle der Map	Excluir o comentário, todos os do tópico, todos os resolvidos ou todos os do mapa
 Zum vorigen Kommentar	Ir para o comentário anterior
 Zum nächsten Kommentar	Ir para o comentário seguinte
-Alle Kommentare der Map links als Liste zeigen	Mostrar todos os comentários do mapa numa lista à esquerda
+Alle Kommentare der Map rechts als Liste zeigen	Mostrar todos os comentários do mapa numa lista à direita
 Frühere Stände der Datei ansehen und wiederherstellen	Ver e restaurar estados anteriores do arquivo
 Jetzigen Stand der Datei als Version behalten	Guardar o estado atual do arquivo como versão
 Punkte sperren oder die Datei mit einem Kennwort verschlüsseln	Bloquear tópicos ou criptografar o arquivo com uma senha
@@ -4450,3 +4450,26 @@ Papier hell oder dunkel	Papel claro ou escuro
 Die Map ist schon auf diesem Stand	O mapa já corresponde a esta versão
 Das wären {} Blätter, zu viele auf einmal. Bitte weniger auswählen oder „Auf eine Seite einpassen“ nehmen.	Seriam {} folhas, demasiadas de uma vez. Escolha menos ou use «Ajustar a uma página».
 Die Mindmap reicht über {} Blätter. Bitte „Auf eine Seite einpassen“ nehmen, kleiner skalieren oder weit entfernte Themen näher holen.	O mapa mental ocupa {} folhas. Use «Ajustar a uma página», reduza a escala ou aproxime os tópicos distantes.
+Auf Kommentar antworten	Responder ao comentário
+Kommentar bearbeiten	Editar comentário
+Thread auflösen oder erneut öffnen	Resolver ou reabrir a conversa
+Alle aufgelösten Kommentare löschen	Excluir todos os comentários resolvidos
+Thread auflösen	Resolver conversa
+Thread löschen	Excluir conversa
+Antwort löschen	Excluir resposta
+Erneut öffnen	Reabrir
+Antworten	Responder
+Aufgelöst	Resolvida
+Senden (⌘Enter)	Enviar (⌘Enter)
+Alle Kommentare	Todos os comentários
+Nur offene	Só abertos
+Nur aufgelöste	Só resolvidos
+Kommentare filtern	Filtrar comentários
+Es gibt keine aufgelösten Kommentare.	Não há comentários resolvidos.
+Es gibt keine offenen Kommentare.	Não há comentários abertos.
+Die Map hat keine aufgelösten Kommentare	O mapa não tem comentários resolvidos
+Der Thread ist aufgelöst. Zuerst erneut öffnen.	A conversa está resolvida. Reabra-a primeiro.
+der Thread ist aufgelöst. Zuerst mit node.commentResolve {resolved: false} wieder öffnen	a conversa está resolvida. Reabra-a primeiro com node.commentResolve {resolved: false}
+der Punkt hat keinen Kommentar	o tópico não tem comentário
+der Thread ist schon aufgelöst bzw. schon offen	a conversa já está resolvida ou já está aberta
+der Kommentar lautet schon so	o comentário já está assim

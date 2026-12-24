@@ -90,7 +90,11 @@ impl Mindfrei {
         self.print_tick();
         if ctx.input(|i| i.viewport().close_requested()) && !self.allow_close {
             // laufende Eingaben zählen mit: erst übernehmen, dann nach Änderungen fragen
-            if !self.commit_document_edits() {
+            let settled = self.commit_document_edits();
+            if settled {
+                self.post_drafts();
+            }
+            if !settled {
                 ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
             } else if self.s.dirty {
                 if self.present.take().is_some() {
@@ -275,6 +279,7 @@ impl Mindfrei {
                         });
                 });
         }
+        self.comments_panel(root);
         self.review_panel(root);
         let area = egui::CentralPanel::default()
             .frame(egui::Frame::new().fill(bg))

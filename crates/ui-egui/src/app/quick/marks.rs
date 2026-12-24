@@ -112,6 +112,8 @@ pub fn marked(id: &'static str) -> (Icon, Badge) {
         "tags.manage" => (Icon::Tag, SET),
         "tags.groupsEdit" => (Icon::Tag, Mini(Icon::Duplicate)),
         "node.sortChildren" => (Icon::Sort, Mini(Icon::Child)),
+        "comment.edit" => (Icon::Comment, Mini(Icon::Edit)),
+        "comment.deleteResolved" => (Icon::CommentDelete, Check),
         "comment.deleteTopic" => (Icon::CommentDelete, TOPIC),
         "comment.deleteAll" => (Icon::CommentDelete, MAP),
         "spell.toggle" => (Icon::Spelling, Check),

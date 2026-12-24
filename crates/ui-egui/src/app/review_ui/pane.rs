@@ -1,4 +1,4 @@
-//! Bereich links: Trefferliste der Suche oder alle Kommentare.
+//! Bereich links: Trefferliste der Suche.
 
 use super::*;
 use crate::app::icons::Icon;
@@ -23,7 +23,7 @@ fn field_name(field: &str) -> Option<String> {
     })
 }
 
-fn first_line(text: &str) -> String {
+pub(super) fn first_line(text: &str) -> String {
     let line = text.lines().next().unwrap_or_default();
     match line.char_indices().nth(40) {
         Some((i, _)) => format!("{}…", &line[..i]),
@@ -44,13 +44,8 @@ fn card(ui: &mut Ui, k: &Tok, on: bool, mut job: LayoutJob) -> egui::Response {
 }
 
 impl Mindfrei {
-    /// Bereich links neben der Arbeitsfläche, falls Suche oder Kommentare ihn brauchen.
+    /// Bereich links neben der Arbeitsfläche, solange die Suche ihn braucht.
     pub(in crate::app) fn review_panel(&mut self, root: &mut Ui) {
-        let now = self.review_pane();
-        if now.is_some() {
-            self.review.last_pane = now;
-        }
-        let Some(what) = self.review.last_pane else { return };
         let k = Tok::of(self.theme());
         egui::Panel::left("review")
             .drag_to_open(false)
@@ -58,13 +53,10 @@ impl Mindfrei {
             .max_size(frame::pane_max(root, 260.0))
             .show_separator_line(false)
             .frame(egui::Frame::new().fill(k.window).inner_margin(egui::Margin { left: 8, right: 6, top: 0, bottom: 4 }))
-            .show_collapsible(root, &mut now.is_some(), |ui| {
+            .show_collapsible(root, &mut self.results_open(), |ui| {
                 egui::Frame::new().fill(k.card).stroke(Stroke::new(1.0, k.border)).corner_radius(10).inner_margin(egui::Margin::same(12)).show(ui, |ui| {
                     ui.set_min_height(ui.available_height());
-                    match what {
-                        Pane::Results => self.results_list(ui, &k),
-                        Pane::Comments => self.comments_list(ui, &k),
-                    }
+                    self.results_list(ui, &k);
                 });
             });
     }
@@ -118,42 +110,6 @@ impl Mindfrei {
         if let Some(id) = pick {
             self.hit_pos = self.hits.iter().position(|&h| h == id).map_or(0, |p| p + 1);
             self.go_to(id);
-        }
-    }
-
-    fn comments_list(&mut self, ui: &mut Ui, k: &Tok) {
-        let list = self.s.map.all_comments();
-        let closed = pane_title(ui, "Kommentare", Some(list.len()), "Kommentare schließen", |ui, k| {
-            if small(ui, k, Icon::Comment, "", "Neuer Kommentar am ausgewählten Punkt", false, true).clicked() {
-                self.run("node.commentEdit");
-            }
-        });
-        if closed {
-            self.review.comments = false;
-        }
-        ui.add_space(6.0);
-        if list.is_empty() {
-            ui.label(RichText::new(tr("Die Map hat keine Kommentare.")).color(k.dim));
-            return;
-        }
-        let current = self.current_comment();
-        let mut pick = None;
-        egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
-            ui.spacing_mut().item_spacing.y = 2.0;
-            for c in &list {
-                let dim = TextFormat { font_id: FontId::proportional(11.5), color: k.dim, ..Default::default() };
-                let mut job = LayoutJob::default();
-                job.append(&c.author, 0.0, TextFormat { font_id: FontId::new(12.0, draw::ui_bold()), color: k.text, ..Default::default() });
-                job.append(&format!("  {}\n", c.date), 0.0, dim.clone());
-                job.append(&c.text, 0.0, TextFormat { font_id: FontId::proportional(13.0), color: k.text, ..Default::default() });
-                job.append(&format!("\n{}", first_line(&self.s.map.nodes[c.id].text)), 0.0, dim);
-                if card(ui, k, current == Some((c.id, c.index)), job).means(|| trf("Kommentar an Punkt {}", &[&c.id])).clicked() {
-                    pick = Some((c.id, c.index));
-                }
-            }
-        });
-        if let Some(c) = pick {
-            self.show_comment(c);
         }
     }
 }

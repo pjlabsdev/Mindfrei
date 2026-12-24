@@ -178,19 +178,6 @@ impl Node {
         self.attr(TAGS).map(|t| t.split(',').map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect()).unwrap_or_default()
     }
 
-    /// Kommentare (Autor, Datum, Text) – als Attribute „Kommentar“ gespeichert
-    pub fn comments(&self) -> Vec<(String, String, String)> {
-        self.attributes
-            .iter()
-            .filter(|(k, _)| k == COMMENT)
-            .map(|(_, v)| {
-                let (head, text) = v.split_once(": ").unwrap_or(("", v));
-                let (author, date) = head.split_once(" (").map(|(a, d)| (a.to_string(), d.trim_end_matches(')').to_string())).unwrap_or((head.to_string(), String::new()));
-                (author, date, text.to_string())
-            })
-            .collect()
-    }
-
     pub fn has_task(&self) -> bool {
         TASK_KEYS.iter().any(|k| self.attr(k).is_some())
     }

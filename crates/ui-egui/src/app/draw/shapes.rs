@@ -358,6 +358,8 @@ thread_local! {
 
 /// Name der Trefferfläche für das Link-Zeichen hinter dem Text (für [`icon_hit`]).
 pub const LINK_MARK: &str = "link-mark";
+/// Sprechblase am Punkt: ein Klick zeigt die Kommentare
+pub const COMMENT_MARK: &str = "comment-mark";
 
 /// Kennung des Bilds eines Punkts in den Trefferflächen.
 pub const IMAGE_MARK: &str = "image-mark";

@@ -127,7 +127,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 "link" => n.link.is_some(),
                 "image" => n.image.is_some(),
                 "task" => n.has_task(),
-                "comment" => !n.comments().is_empty(),
+                "comment" => n.has_comments(),
                 "icon" => !n.icons.is_empty(),
                 "attachment" => n.prop(P_ATTACH).is_some(),
                 "locked" => n.locked(),

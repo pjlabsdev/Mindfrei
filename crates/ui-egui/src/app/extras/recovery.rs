@@ -157,6 +157,7 @@ impl Mindfrei {
         if !self.commit_document_edits() {
             return false;
         }
+        self.post_drafts();
         if !self.s.dirty {
             return true;
         }

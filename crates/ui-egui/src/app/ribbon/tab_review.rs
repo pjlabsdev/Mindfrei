@@ -30,8 +30,7 @@ pub(super) fn tab_review(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 app.run("comment.next");
             }
         });
-        let open = app.review_pane() == Some(crate::app::review_ui::Pane::Comments);
-        if big(ui, k, Icon::CommentsShow, "Kommentare\nanzeigen", "Alle Kommentare der Map links als Liste zeigen", open, true).clicked() {
+        if big(ui, k, Icon::CommentsShow, "Kommentare\nanzeigen", "Alle Kommentare der Map rechts als Liste zeigen", app.review.comments, true).clicked() {
             app.run("view.comments");
         }
     });

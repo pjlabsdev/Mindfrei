@@ -24,6 +24,8 @@ pub(super) const NORM_ONLY: &str = "Die Feldeinteilung gibt es nur beim Normrahm
 pub(super) const FITTED: &str = "Eingepasst folgt das Blatt immer der Map. Zuerst einen festen Maßstab wählen.";
 pub(super) const NOT_FIXED: &str = "Zuerst „Blatt fixieren“ einschalten";
 pub(super) const NO_COMMENT: &str = "Die Map hat keine Kommentare.";
+const NO_TOPIC_COMMENT: &str = "Der Punkt hat keinen Kommentar";
+pub(super) const THREAD_CLOSED: &str = "Der Thread ist aufgelöst. Zuerst erneut öffnen.";
 pub(super) const NO_SCRIPT: &str = "In Tabellenzellen gibt es kein Hoch- und Tiefstellen";
 pub(super) const NOTHING_TO_SCRIPT: &str = "Im Text steht nichts, was sich hoch- oder tiefstellen lässt. Das geht mit Ziffern und + − = ( ).";
 const WHOLE_TOPIC: &str = "Das gilt für den ganzen Punkt, nicht für einzelne Zellen. Esc wählt den Punkt aus.";
@@ -53,7 +55,8 @@ fn needs_topic(id: &str) -> bool {
         "node.main", "node.floating", "node.home", "node.sticky", "node.tableEdit", "dialog.mapLook", "dialog.zoom", "dialog.gantt",
         "font.allBigger", "font.allSmaller", "comment.deleteAll", "edit.addMultiple",
     ];
-    const ALSO: [&str; 20] = [
+    const ALSO: [&str; 23] = [
+        "comment.reply", "comment.edit", "comment.resolve",
         "edit.cut", "edit.copy", "edit.duplicate", "view.selection", "view.focus", "arrow.start", "slide.add", "task.milestone", "task.unlink",
         "comment.delete", "comment.deleteTopic", "select.sameLevel", "select.nextLevel", "select.sameType", "select.branch", "select.invert",
         "menu.copy", "menu.lineSpacing", "menu.arrange", "line.reset",
@@ -139,8 +142,10 @@ impl Mindfrei {
             _ if zoom::ZOOM.contains(&id) => gate(self.view_zoom().is_some(), "Diese Ansicht hat keinen Zoom. Er wirkt in den Ansichten Mindmap und Gantt."),
             "view.focus" => gate(self.view_root.is_some() || sel != m.root, "Das zentrale Thema zeigt schon die ganze Map. Für den Fokus einen anderen Punkt auswählen."),
             "find.next" | "find.prev" => gate(!self.search.trim().is_empty(), "Zuerst mit „Suchen“ einen Text eingeben").and(!self.hits.is_empty(), "Der gesuchte Text kommt in der Map nicht vor"),
-            "comment.prev" | "comment.next" | "comment.deleteAll" => gate(m.nodes.iter().any(|n| n.alive && !n.comments().is_empty()), NO_COMMENT),
-            "comment.delete" | "comment.deleteTopic" => gate(!n.comments().is_empty(), "Der Punkt hat keinen Kommentar"),
+            "comment.prev" | "comment.next" | "comment.deleteAll" => gate(m.nodes.iter().any(|n| n.alive && n.has_comments()), NO_COMMENT),
+            "comment.deleteResolved" => gate(m.nodes.iter().any(|n| n.alive && n.has_comments()), NO_COMMENT).and(m.all_threads().iter().any(|t| t.resolved()), "Die Map hat keine aufgelösten Kommentare"),
+            "comment.delete" | "comment.deleteTopic" | "comment.resolve" => gate(n.has_comments(), NO_TOPIC_COMMENT),
+            "comment.reply" | "comment.edit" => gate(n.has_comments(), NO_TOPIC_COMMENT).and(self.current_thread().is_none_or(|t| !t.resolved()), THREAD_CLOSED),
             "grid.align" => gate(!self.no_topic(), NO_TOPIC).and(self.targets().iter().any(|&i| i != m.root), "Das zentrale Thema bestimmt das Raster, ausrichten lassen sich nur die übrigen Punkte"),
             "grid.default" => gate(!self.grid_is_default(), "Neue Maps bekommen dieses Raster schon"),
             "grid.reset" => gate(!m.style.grid || m.style.grid_setup != Default::default(), "Es sind schon die Standardwerte eingestellt"),

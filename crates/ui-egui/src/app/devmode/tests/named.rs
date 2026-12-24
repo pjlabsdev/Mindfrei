@@ -141,8 +141,8 @@ fn what_changed_on_screen_is_quoted() {
 /// Texte aus der Mindmap stehen nicht da, der Punkt schon.
 #[test]
 fn what_belongs_to_a_topic_is_called_by_it() {
-    for (surface, on, name) in [("Trefferleiste", "Ergebnisse", "Treffer an Punkt 1 · Seitenleiste"), ("Kommentarleiste", "Kommentare", "Kommentar an Punkt 3 · Seitenleiste")] {
-        called(&click(surface, |p| text(p, on).left_bottom() + vec2(20.0, 30.0)), name);
+    for (surface, on, below, name) in [("Trefferleiste", "Ergebnisse", 30.0, "Treffer an Punkt 1 · Seitenleiste"), ("Kommentarleiste", "Kommentare", 50.0, "Kommentar an Punkt 3 · Seitenleiste")] {
+        called(&click(surface, |p| text(p, on).left_bottom() + vec2(20.0, below)), name);
     }
 }
 

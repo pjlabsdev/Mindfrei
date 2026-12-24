@@ -88,14 +88,14 @@ fn pane_keeps_its_width_at_every_progress() {
 fn empty_comments_stay_folded_until_there_is_one() {
     let mut app = start();
     let id = app.s.sel;
-    assert!(at(&mut app, "Kommentare").is_some() && at(&mut app, "Hinzufügen").is_none());
+    assert!(at(&mut app, "Kommentare").is_some() && at(&mut app, "Neuer Kommentar").is_none());
     app.exec("node.comment", json!({"id": id, "text": "Hallo", "author": "Ben"}));
     // Platz schaffen: der Bereich rollt sonst
     for t in ["Inhalt", "Format"] {
         let p = at(&mut app, t).unwrap();
         click(&mut app, p);
     }
-    assert!(at(&mut app, "Hallo").is_some() && at(&mut app, "Hinzufügen").is_some());
+    assert!(at(&mut app, "Ben: Hallo").is_some() && at(&mut app, "Neuer Kommentar").is_some());
 }
 
 #[test]

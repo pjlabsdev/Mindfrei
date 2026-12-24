@@ -102,10 +102,6 @@ impl Mindfrei {
                     }
                 }
             }
-            "node.commentEdit" => {
-                self.open_topic_pane();
-                self.focus_comment = true;
-            }
             "font.bigger" | "font.smaller" => {
                 // wie „Schrift vergrößern/verkleinern“ in Office, aber je Punkt: Verhältnisse bleiben
                 let (delta, end) = if id == "font.bigger" { (1, gates::BIGGEST) } else { (-1, gates::SMALLEST) };
