@@ -3386,6 +3386,8 @@ Befehlsbezeichnungen ausblenden	Hide command labels
 Befehlsbezeichnungen immer anzeigen	Always show command labels
 Beispieltext	Sample text
 Das ist keine Anpassungsdatei von Mindfrei.	This is not a Mindfrei customization file.
+Diese Datei enthält alle Einstellungen. Importieren Sie sie unter Datei › Einstellungen › Erweitert.	This file contains all settings. Import it under File › Settings › Advanced.
+Diese Datei enthält nur Symbolleiste und Tastenkürzel. Importieren Sie sie unter Datei › Einstellungen › Symbolleiste für den Schnellzugriff.	This file contains only the toolbar and shortcuts. Import it under File › Settings › Quick Access Toolbar.
 Farbe:	Color:
 Form und Linie der Map	Map shape and lines
 Form:	Shape:

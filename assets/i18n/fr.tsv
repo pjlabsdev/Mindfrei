@@ -3386,6 +3386,8 @@ Befehlsbezeichnungen ausblenden	Masquer les étiquettes des commandes
 Befehlsbezeichnungen immer anzeigen	Toujours afficher les étiquettes
 Beispieltext	Exemple de texte
 Das ist keine Anpassungsdatei von Mindfrei.	Ce n’est pas un fichier de personnalisation Mindfrei.
+Diese Datei enthält alle Einstellungen. Importieren Sie sie unter Datei › Einstellungen › Erweitert.	Ce fichier contient tous les paramètres. Importez-le sous Fichier › Paramètres › Avancé.
+Diese Datei enthält nur Symbolleiste und Tastenkürzel. Importieren Sie sie unter Datei › Einstellungen › Symbolleiste für den Schnellzugriff.	Ce fichier ne contient que la barre d’outils et les raccourcis. Importez-le sous Fichier › Paramètres › Barre d’outils Accès rapide.
 Farbe:	Couleur :
 Form und Linie der Map	Forme et lignes de la carte
 Form:	Forme :

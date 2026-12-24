@@ -42,7 +42,7 @@ Mindfrei is laid out like an office program: title bar and ribbon at the top, th
 
 - **AutoSave:** when the switch is on, Mindfrei writes every change to the open file right away. It only works for maps that already have a file.
 - **Quick access:** the commands you need most, always one click away. The small arrow next to Undo shows the history; clicking an entry undoes every step up to it.
-- **Customize quick access:** the **⋯** menu switches common commands on and off. **More commands …** lists every function with its icon by group, including single designs, colours, shapes, icons and margins as well as the menus of the ribbon: add, remove, reorder, insert separators, reset, import and export as a file. There you also choose whether the toolbar sits above or below the ribbon. A quicker way is to right-click a button, box or tile in the ribbon: **Add to Quick Access Toolbar**.
+- **Customize quick access:** the **⋯** menu switches common commands on and off. **More commands …** lists every function with its icon by group, including single designs, colours, shapes, icons and margins as well as the menus of the ribbon: add, remove, reorder, insert separators, reset, import and export as a file with the extension `.mfs`. There you also choose whether the toolbar sits above or below the ribbon. A quicker way is to right-click a button, box or tile in the ribbon: **Add to Quick Access Toolbar**.
 - **Title:** the file name. A dot after the name means there are unsaved changes. Maps without a file show the central topic here.
 - **Share:** export or save a copy.
 
@@ -639,7 +639,7 @@ Below the preview you can zoom in and out, show the page width or choose **Fit t
 - **Quick Access Toolbar:** commands, position and labels of the toolbar.
 - **Keyboard shortcuts:** your own shortcuts for every command, followed by all shortcuts by topic.
 - **Updates:** check for updates once a day at startup, check now, installed version.
-- **Advanced:** the setting for MCP-capable AI assistants to copy. **Export settings** saves all settings with your own shortcuts, themes, colors, words and standard sheet templates to one file; **Import settings** applies them, also on another computer.
+- **Advanced:** the setting for MCP-capable AI assistants to copy. **Export settings** saves all settings with your own shortcuts, themes, colors, words and standard sheet templates to one file with the extension `.mfs`; **Import settings** applies them, also on another computer.
 - **Developer:** **Developer mode** writes to a log file which button and which shortcut was pressed when, what it triggered, what it did not trigger and why, plus all error messages. Right-clicks, dragging and scrolling are recorded as well, and for typing the field but never the text. **Show log** opens the running log with filter and search; you can also set a marker there to find a spot again. Everything triggered by one click carries the same number (for example #12). Text from mind maps is included only if you turn it on, and the log stays on your computer. Under **Log file**, **Browse …** lets you choose a different folder for it. Before an action, the log also notes the state (view, size of the map, selection, window), and at the top the version and build number. AI assistants read the log through MCP with `read_log`.
 
 **All settings to default** sets everything back.

@@ -3386,6 +3386,8 @@ Befehlsbezeichnungen ausblenden	Ocultar etiquetas de comandos
 Befehlsbezeichnungen immer anzeigen	Mostrar siempre las etiquetas
 Beispieltext	Texto de ejemplo
 Das ist keine Anpassungsdatei von Mindfrei.	No es un archivo de personalización de Mindfrei.
+Diese Datei enthält alle Einstellungen. Importieren Sie sie unter Datei › Einstellungen › Erweitert.	Este archivo contiene toda la configuración. Impórtelo en Archivo › Configuración › Avanzado.
+Diese Datei enthält nur Symbolleiste und Tastenkürzel. Importieren Sie sie unter Datei › Einstellungen › Symbolleiste für den Schnellzugriff.	Este archivo solo contiene la barra de herramientas y los atajos. Impórtelo en Archivo › Configuración › Barra de acceso rápido.
 Farbe:	Color:
 Form und Linie der Map	Forma y líneas del mapa
 Form:	Forma:
