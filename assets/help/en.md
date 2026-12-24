@@ -11,7 +11,7 @@ Mindfrei is a mind-map program: you arrange thoughts, plans, projects and knowle
 3. Press `Tab` to add a **subtopic** and type its text.
 4. Press `Enter` to add a **sibling topic** on the same level. This is how your map grows, topic by topic.
 5. Use the arrow keys to move between topics; `F2` or a double-click changes the text.
-6. Pick a design you like on the **Format** tab.
+6. Pick a design you like on the **Layout** tab.
 7. Save with `⌘S`. The first time, Mindfrei asks for a location and a name.
 
 > Tip: `Alt+Q` opens the command search. Type what you want to do (for example “note” or “PDF”) and Mindfrei shows the matching command. That way you find every feature without searching the ribbon.
@@ -53,13 +53,13 @@ The ribbon groups all commands into tabs. Each tab has groups, for example “Cl
 - **File:** New, Open, Info, Save As, Export, Print, Settings (chapter “Files, saving, export and printing”).
 - **Home:** Undo, Clipboard, Font, Paragraph, Styles and Editing.
 - **Insert:** topics, connections, content such as notes, tasks or formulas, table, illustrations (picture, clip art, icons), header and footer.
-- **Format:** design themes, colors, map font, page and paper, page background.
-- **Layout:** arrangement of the branches, spacing, shape and line style.
+- **Layout:** design themes, colors, map font, page and paper, page background.
+- **Arrange:** arrangement of the branches, spacing, shape and line style.
 - **Review:** spelling, word count, comments, versions and protection.
 - **View:** mind map, outline, Gantt, brainstorming, Kanban, focus, light and dark, show settings, zoom, collapse and expand and macros.
 - **Slides:** create, arrange and present slides.
 - **Help:** this user guide, keyboard shortcuts, updates and information about the program.
-- **Topic Format:** shape, border, fill, shadow, size and line of the selected topics, branch color, highlight and symbols. The tab appears in the accent color after the others while topics are selected; it disappears after a click on empty space or when a relationship is selected.
+- **Format:** shape, border, fill, shadow, size and line of the selected topics, branch color, highlight and symbols. The tab appears in the accent color after the others while topics are selected; it disappears after a click on empty space or when a relationship is selected.
 - **Line Format:** shape, color, weight and arrows of the selected relationship, plus front and back. The tab appears after the others while a relationship is selected.
 - **Picture Format:** picture editing for the picture on the selected topic: corrections, color, effects, styles, border, position, rotation, cropping and size. The tab appears at the very end while a topic with a picture is selected.
 - **Title block:** appears only while you edit a title block.
@@ -126,11 +126,11 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 - `⇧⌘Home` and `⇧⌘End` move it to the start or the end.
 - `Shift+Tab` (or `⌘←`) moves a topic one level up, `⌘→` makes it a subtopic of its previous sibling.
 - **Insert › To main branch** (also by right-click) turns the selected topic and its subtopics into a main branch of the central topic. **Insert › Main branch**, by contrast, adds a new, empty main branch.
-- With the mouse: drag the topic. When **Layout › Free position** is on (the default), you move it freely together with its subtopics; hold `Alt` when you release it to attach it to the topic under the mouse. When “Free position” is off, dragging re-attaches the topic, and `Shift` + drag moves it freely.
+- With the mouse: drag the topic. When **Arrange › Free position** is on (the default), you move it freely together with its subtopics; hold `Alt` when you release it to attach it to the topic under the mouse. When “Free position” is off, dragging re-attaches the topic, and `Shift` + drag moves it freely.
 - When several topics are selected and you drag one of them, the whole selection moves along and keeps its spacing. This also applies to re-attaching. Locked topics stay where they are.
 - The central topic: dragging moves only this topic; branches, sheet and canvas stay where they are. Hold `Shift` to drag the whole map. In the settings under **Edit** you choose what applies without a key, including moving the canvas as before. When “Free position” is off, it stays fixed; then only `Shift` + drag moves it.
 - `⌘⌥` plus the arrow keys nudges a topic freely in small steps.
-- **Layout › Reset position** removes the free position again (with `Shift`: for the whole map).
+- **Arrange › Reset position** removes the free position again (with `Shift`: for the whole map).
 
 ## Copy, paste, duplicate
 
@@ -216,7 +216,7 @@ A topic carries more than its text. You find everything below on the **Insert** 
 
 ## Symbols
 
-**Topic Format › Icons** shows the most common symbols directly. **More** there and **Insert › Icons** open the symbol library with more than 150 symbols: priority, progress, arrows, traffic lights, ratings, flags, industry, workplace safety and more, with a search box. In scales such as priority, progress, traffic light or rating, a topic carries only one symbol; another one from the same scale replaces it (for example priority 1 with priority 2). Clicking a symbol the topic already has removes it again. **Remove** takes all symbols off the topic.
+**Format › Icons** shows the most common symbols directly. **More** there and **Insert › Icons** open the symbol library with more than 150 symbols: priority, progress, arrows, traffic lights, ratings, flags, industry, workplace safety and more, with a search box. In scales such as priority, progress, traffic light or rating, a topic carries only one symbol; another one from the same scale replaces it (for example priority 1 with priority 2). Clicking a symbol the topic already has removes it again. **Remove** takes all symbols off the topic.
 
 ## Tags
 
@@ -275,7 +275,7 @@ A **callout** is a speech bubble on the topic for short remarks. Callouts get th
 
 ## Bending lines
 
-Select a topic or a relationship. Round handles appear on the line; drag them to bend the line. The filled point in the middle pulls the whole curve; the two points at the ends change how it starts there. Double-click a handle to route the line automatically again. Otherwise Mindfrei routes lines automatically around other topics. **Layout › Reset line shape** makes bent lines automatic again (with `Shift`: for the whole map).
+Select a topic or a relationship. Round handles appear on the line; drag them to bend the line. The filled point in the middle pulls the whole curve; the two points at the ends change how it starts there. Double-click a handle to route the line automatically again. Otherwise Mindfrei routes lines automatically around other topics. **Arrange › Reset line shape** makes bent lines automatic again (with `Shift`: for the whole map).
 
 ## Boundary
 
@@ -298,7 +298,7 @@ Select a topic or a relationship. Round handles appear on the line; drag them to
 - **Styles** set font, size, colors and border with one click, for example **Heading**, **Highlight**, **Important** or **Done**. The arrow next to the tiles shows all ten; **Normal** returns the topic to the design.
 - Paragraph: align left `⌘L`, center `⌘E`, align right `⌘R`, line spacing. **Decrease indent** and **Increase indent** move the topic one level up or down.
 
-## Look of the topic (Topic Format tab)
+## Look of the topic (Format tab)
 
 - **Shape:** a shape of its own for this topic, such as rectangle, rounded, ellipse, diamond, hexagon, cloud, note or underline only.
 - **Border:** color, width and dash style.
@@ -318,11 +318,11 @@ Every color choice ends with the color wheel or **More colors …**. There you c
 
 ## Saving your own designs
 
-If you like the styling of a map (design, colors, font, lines), open **Format › All designs**, enter a name at the bottom and click **Save current design**. Under “Custom designs” a click applies it to any other map.
+If you like the styling of a map (design, colors, font, lines), open **Layout › All designs**, enter a name at the bottom and click **Save current design**. Under “Custom designs” a click applies it to any other map.
 
 # Arrangement and lines {#gestalten}
 
-The **Layout** tab decides how the branches are arranged.
+The **Arrange** tab decides how the branches are arranged.
 
 ## Arrangement
 
@@ -356,7 +356,7 @@ Switching to another arrangement removes free positions and bent branches so tha
 
 ## Designs
 
-The **Format** tab offers 92 design themes, 27 of them in the **Creative** and **Business** groups: each carries a complete visual idea, such as a transit map, a constellation, a circuit board, stained glass or a pinboard, or for business an annual report, key figures, an org chart or milestones, with its own background, lines and a matching font. Ten more in the **Project management** group are deliberately plain, with few colors, fine lines and mostly an empty background, such as work breakdown, phase plan, plant engineering or mechanical engineering. Choose another pattern or none under **Page color › Fill effects**; **From the design** brings the original back. A design sets the shapes, lines, colors and fonts of the whole map. Move the mouse over a design to preview it; a click applies it. **All designs** shows the whole gallery.
+The **Layout** tab offers 92 design themes, 27 of them in the **Creative** and **Business** groups: each carries a complete visual idea, such as a transit map, a constellation, a circuit board, stained glass or a pinboard, or for business an annual report, key figures, an org chart or milestones, with its own background, lines and a matching font. Ten more in the **Project management** group are deliberately plain, with few colors, fine lines and mostly an empty background, such as work breakdown, phase plan, plant engineering or mechanical engineering. Choose another pattern or none under **Page color › Fill effects**; **From the design** brings the original back. A design sets the shapes, lines, colors and fonts of the whole map. Move the mouse over a design to preview it; a click applies it. **All designs** shows the whole gallery.
 
 ## Colors
 
@@ -380,11 +380,11 @@ The **Format** tab offers 92 design themes, 27 of them in the **Creative** and *
 
 ## Page and paper
 
-Clicking **Paper** (Format › Page) opens the **Paper size** tab with all settings of the sheet. It stays open until you click a topic, press Esc or choose **Close paper size**. Mindfrei knows ISO A0 to A5, B0 to B5, Letter, Legal, Tabloid, Executive, ANSI C to E and custom sizes, each in portrait or landscape.
+Clicking **Paper** (Layout › Page) opens the **Paper size** tab with all settings of the sheet. It stays open until you click a topic, press Esc or choose **Close paper size**. Mindfrei knows ISO A0 to A5, B0 to B5, Letter, Legal, Tabloid, Executive, ANSI C to E and custom sizes, each in portrait or landscape.
 
 - **Size:** a paper size from the list, or **Unlimited** without a sheet. **Width** and **Height** set a custom size.
 - **Page margins:** presets from narrow to wide or custom values for each side.
-- **Page color:** the same menu as on the Format tab. **Print color** includes it in print and PDF.
+- **Page color:** the same menu as on the Layout tab. **Print color** includes it in print and PDF.
 - **Guides:** page margin, page breaks and sheet info on the canvas. They are not printed.
 - **Fix the sheet in place** (default) keeps the sheet where it is: when you move a branch, the sheet with its frame and title block stays put. If the map grows past it, sheets are added at the edge. **Realign the sheet to the map** centers it on the map again; choosing another paper or orientation does the same. Under **Sheet position** and under File › Print you choose what happens when the map extends past the sheet (**Add sheets at the edge**, **Sheet stays, map extends past it** or **Center the sheet on the map again**) and for another paper, orientation or scale (**Center on the map again** or **Keep the center of the sheet**).
 - **Scale** and **Fit to one page** and **Fit to page width** decide how large the map is printed. If it is larger than one sheet, Mindfrei spreads it over several sheets. If no sheet is shown on the canvas, the map is always printed on a single sheet.
@@ -695,7 +695,7 @@ The assistant works on the saved file, not in the open window. If it or another 
 
 - **A button is gray or does nothing.** Click it: a notice names the reason. If none appears, turn notices on under **File › Settings › General**.
 - **A topic cannot be edited or moved.** It is probably locked: choose **Review › Protect › Unlock topic**.
-- **Dragging moves the topic instead of re-attaching it.** “Free position” is on. Hold `Alt` when you release, or turn off **Layout › Free position**.
+- **Dragging moves the topic instead of re-attaching it.** “Free position” is on. Hold `Alt` when you release, or turn off **Arrange › Free position**.
 - **The map has disappeared.** `⌘0` fits it back into the window. If **Focus** is on, another click on it shows everything again.
 - **The ribbon is gone.** Double-click a tab or press `⌘F1`.
 - **Text is hard to read with a dark interface.** Choose “Light paper” or “Like the interface” under **View › Dark Mode**.

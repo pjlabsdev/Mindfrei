@@ -3,7 +3,7 @@
 use crate::app::syslook::SysUi as _;
 use super::*;
 
-/// Gruppe „Themenform“ im Kontext-Register Punktformat: Form, Rahmen, Füllung, Schatten, Größe, Astlinie.
+/// Gruppe „Themenform“ im Kontext-Register Format: Form, Rahmen, Füllung, Schatten, Größe, Astlinie.
 pub(super) fn topic_group(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     // Sperren steht unter Überprüfen › Schützen, Hochgestellt unter Start › Schriftart
     let open = group_launch(ui, k, "Themenform", "Thema formatieren: Form, Füllung, Rahmen, Schatten, Größe und Astlinie", |ui| {

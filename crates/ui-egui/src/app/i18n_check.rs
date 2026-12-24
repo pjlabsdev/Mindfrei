@@ -143,7 +143,7 @@ impl Check {
         }
         c.app.notice = None;
         c.app.ribbon_tab = ribbon::PT_TAB;
-        c.frames("Register Punktformat");
+        c.frames("Register Format");
         let sel = c.app.s.sel;
         let old = c.app.s.map.nodes[sel].image.replace(super::headless::sample_picture().into());
         // Beziehung vom ausgewählten Punkt zum zentralen Thema

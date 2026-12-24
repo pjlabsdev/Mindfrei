@@ -5,7 +5,7 @@ use super::*;
 
 /// Kontext-Register mit Name und Infotext, in der Reihenfolge der Zeile
 const CONTEXT: [(usize, &str, &str); 8] = [
-    (PT_TAB, "Punktformat", "Aussehen der ausgewählten Punkte: Astfarbe, Markierung, Form und Symbole"),
+    (PT_TAB, "Format", "Aussehen der ausgewählten Punkte: Astfarbe, Markierung, Form und Symbole"),
     (LN_TAB, "Linienformat", "Aussehen der ausgewählten Beziehung: Form, Farbe, Pfeile, Vorder- und Hintergrund"),
     (TD_TAB, "Tabellenentwurf", "Formatvorlagen, Schattierung und Rahmen der Tabelle"),
     (TL_TAB, "Tabellenlayout", "Zeilen, Spalten, Größe, Ausrichtung und Daten der Tabelle"),
