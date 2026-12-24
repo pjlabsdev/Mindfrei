@@ -1,37 +1,58 @@
+# Bildschirmfotos der App auf einem echten Mac und unter Windows, um die Oberfläche dort anzusehen.
+# Läuft von Hand (Actions › Bilder › Run workflow) und wenn sich dieser Ablauf selbst ändert.
 name: Bilder
+
 on:
   workflow_dispatch:
+  pull_request:
+    paths: [".github/workflows/bilder.yml", "packaging/bilder.py"]
+
+permissions:
+  contents: read
+
+# ein neuer Stand löst den alten Lauf ab, die Mac-Rechner sind knapp
+concurrency:
+  group: bilder-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  finder:
-    runs-on: macos-15-intel
+  bilder:
+    strategy:
+      fail-fast: false
+      matrix:
+        # macos-26 ohne -intel bekam im Dezember 2026 keinen Rechner zugeteilt
+        os: [macos-15-intel, macos-26-intel, windows-latest]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Bauen
+        shell: bash
         env:
           CARGO_PROFILE_RELEASE_LTO: "off"
           CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
-          CARGO_PROFILE_RELEASE_OPT_LEVEL: "1"
         run: cargo build --release -p mindfrei
-      - name: Finder
+      # Der Windows-Rechner hat keine Grafikkarte: OpenGL rechnet dort der Prozessor (Mesa aus MSYS2)
+      - name: OpenGL ohne Grafikkarte
+        if: runner.os == 'Windows'
+        shell: pwsh
         run: |
-          mkdir -p bilder /tmp/p/Mindfrei.app/Contents/MacOS
-          cp target/release/mindfrei /tmp/p/Mindfrei.app/Contents/MacOS/Mindfrei
-          cat > /tmp/p/Mindfrei.app/Contents/Info.plist <<'P'
-          <?xml version="1.0" encoding="UTF-8"?>
-          <plist version="1.0"><dict><key>CFBundleName</key><string>Mindfrei</string><key>CFBundleIdentifier</key><string>dev.pjlabs.mindfrei.probe</string><key>CFBundleExecutable</key><string>Mindfrei</string><key>CFBundlePackageType</key><string>APPL</string><key>CFBundleDocumentTypes</key><array><dict><key>CFBundleTypeExtensions</key><array><string>mm</string></array><key>CFBundleTypeName</key><string>Mindmap</string><key>CFBundleTypeRole</key><string>Editor</string></dict></array></dict></plist>
-          P
-          codesign --force --deep -s - /tmp/p/Mindfrei.app
-          for n in Erster Zweiter Dritter; do echo "<map version=\"1.0.1\"><node TEXT=\"$n Plan\"><node TEXT=\"Ast\"/></node></map>" > "/tmp/p/$n Plan.mm"; done
-          open -a /tmp/p/Mindfrei.app "/tmp/p/Erster Plan.mm"; echo "open: $?"
-          sleep 20; screencapture -x bilder/1-start.png; pgrep -fl Mindfrei
-          open -a /tmp/p/Mindfrei.app "/tmp/p/Zweiter Plan.mm"; echo "open: $?"
-          sleep 6; screencapture -x bilder/2-laufend.png; pgrep -fl Mindfrei
-          open -a /tmp/p/Mindfrei.app "/tmp/p/Dritter Plan.mm" "/tmp/p/Erster Plan.mm"
-          sleep 12; screencapture -x bilder/3-zwei.png; pgrep -fl Mindfrei
-          sleep 25; cat ~/Library/Application\ Support/mindfrei/app.ron | tr ',' '\n' | grep -i "plan" || true
+          C:\msys64\usr\bin\bash.exe -lc "pacman -Sy --noconfirm --needed mingw-w64-ucrt-x86_64-mesa"
+          Copy-Item C:\msys64\ucrt64\bin\*.dll target\release\ -ErrorAction SilentlyContinue
+          Set-DisplayResolution -Width 1920 -Height 1080 -Force
+      - name: Bilder
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            python3 -m venv /tmp/py && /tmp/py/bin/pip -q install pyobjc-framework-Quartz
+            /tmp/py/bin/python packaging/bilder.py target/release/mindfrei bilder
+          else
+            GALLIUM_DRIVER=llvmpipe python packaging/bilder.py target/release/mindfrei.exe bilder
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
-        with: {name: finder, path: bilder}
+        with:
+          name: bilder-${{ matrix.os }}
+          path: bilder
