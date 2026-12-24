@@ -49,6 +49,13 @@ fn fields_in_a_table_are_called_by_their_column() {
         let l = click("Felder des Schriftkopfs", |p| text(p, head).left_center() + vec2(12.0, 88.0));
         called(&l, name);
     }
+    // der Text im Feld darüber beschriftet es nicht, auch wenn er zu lang für sein Feld ist
+    let l = click("Felder des Schriftkopfs", |p| {
+        let Some(sheet_ui::SheetDlg::Fields(f)) = &mut p.app.sheet_dlg else { panic!("Fenster fehlt") };
+        f.set_value(1, "Abmessungen für neue Tabellen speichern");
+        text(p, "Inhalt").left_center() + vec2(12.0, 88.0)
+    });
+    called(&l, "Eingabefeld „Inhalt“ ·");
 }
 
 #[test]

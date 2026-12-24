@@ -119,8 +119,8 @@ impl Painted {
 
     fn beside(&self, layer: egui::LayerId, r: Rect, others: &[Rect]) -> Option<String> {
         // was auf einem anderen Bedienelement steht, beschriftet nicht dieses; ein Rahmen um beide
-        // und ein Text, der sich nur markieren lässt, sind keine anderen Bedienelemente
-        let free = |t: &Rect| !others.iter().any(|o| !o.contains_rect(r) && o.contains(t.center()) && o.width() > t.width() + 6.0);
+        // ist kein anderes
+        let free = |t: &Rect| !others.iter().any(|o| !o.contains_rect(r) && stands_on(*t, *o));
         // Erklärungen sind länger, und klein beginnen nur Einheiten und Satzteile: „10 mm“, „Karten in“
         let title = |t: &str| t.chars().count() <= 40 && !t.starts_with(char::is_lowercase) && crate::i18n::ours(t);
         let texts = || self.0.iter().filter(|(l, t, g)| *l == layer && free(t) && title(g.text().trim()));
@@ -135,6 +135,13 @@ impl Painted {
         let t = left.or_else(above)?.2.text().trim().trim_end_matches([':', '…']).trim_end();
         Some(names::one_line(t))
     }
+}
+
+/// Steht der Text `t` auf dem Bedienelement `o`? In einem Feld ragt ein langer Text über den Rand
+/// hinaus. Ein Text, der sich markieren lässt, ist selbst ein Bedienelement, genau so groß wie er.
+fn stands_on(t: Rect, o: Rect) -> bool {
+    let shared = t.right().min(o.right()) - t.left().max(o.left());
+    o.y_range().contains(t.center().y) && shared > t.width().min(o.width()) / 2.0 && !t.expand(1.0).contains_rect(o)
 }
 
 /// Alle anderen Bedienelemente auf derselben Ebene.
