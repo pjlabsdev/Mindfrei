@@ -85,11 +85,12 @@ impl Painted {
         out
     }
 
-    /// Texte auf einem Bedienelement.
+    /// Texte auf einem Bedienelement; ein langer darf darüber hinausragen.
     pub(super) fn on(&self, w: &egui::WidgetRect) -> Vec<String> {
         let area = w.rect.expand(2.0);
+        let there = |r: &Rect| area.y_range().contains(r.top()) && area.y_range().contains(r.bottom()) && shared(*r, area) > r.width() / 2.0;
         let mut out: Vec<String> = Vec::new();
-        for (_, _, t) in self.0.iter().filter(|(l, r, _)| *l == w.layer_id && area.contains_rect(*r)) {
+        for (_, _, t) in self.0.iter().filter(|(l, r, _)| *l == w.layer_id && there(r)) {
             if !t.text().trim().is_empty() && !out.iter().any(|o| o == t.text()) {
                 out.push(t.text().to_string());
             }
@@ -140,8 +141,12 @@ impl Painted {
 /// Steht der Text `t` auf dem Bedienelement `o`? In einem Feld ragt ein langer Text über den Rand
 /// hinaus. Ein Text, der sich markieren lässt, ist selbst ein Bedienelement, genau so groß wie er.
 fn stands_on(t: Rect, o: Rect) -> bool {
-    let shared = t.right().min(o.right()) - t.left().max(o.left());
-    o.y_range().contains(t.center().y) && shared > t.width().min(o.width()) / 2.0 && !t.expand(1.0).contains_rect(o)
+    o.y_range().contains(t.center().y) && shared(t, o) > t.width().min(o.width()) / 2.0 && !t.expand(1.0).contains_rect(o)
+}
+
+/// Breite, auf der beide übereinanderliegen.
+fn shared(a: Rect, b: Rect) -> f32 {
+    a.right().min(b.right()) - a.left().max(b.left())
 }
 
 /// Alle anderen Bedienelemente auf derselben Ebene.
