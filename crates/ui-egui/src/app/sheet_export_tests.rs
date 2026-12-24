@@ -122,6 +122,52 @@ fn a_map_over_several_sheets_is_cut_into_them() {
     save("map-zwei.png", &a.export_pages("png", &s).unwrap()[0]);
 }
 
+/// Ein weit weggezogenes Thema: Die Map reicht über sehr viele Blätter, jedes mit Schriftkopf.
+fn spread(far_away: f32) -> Mindfrei {
+    let mut a = plan(20);
+    let far = a.s.map.add_child(a.s.map.root, "Weit weg");
+    a.s.map.nodes[far].free = Some((far_away, far_away));
+    a.apply_sheet("iso7200");
+    a.exec("style.paper", json!({"paper": "A4", "scale": 100, "fitOne": false}));
+    a
+}
+
+#[test]
+fn many_sheets_share_one_drawing() {
+    let mut a = spread(30_000.0);
+    let (svg, sh) = a.svg_paged().unwrap();
+    assert!(sh.count() > 1_000, "{sh:?}");
+    let all: Vec<output::Cut> = output::cuts((svg.clone(), Some(sh))).collect();
+    assert_eq!(all.len(), sh.count() as usize);
+    assert!(all.iter().all(|c| c.shares(&all[0]) && c.size() == Some(sh.page)));
+    // ausgeschnitten wird erst auf Verlangen, zeilenweise
+    let second_row = all[sh.cols as usize].svg();
+    assert!(second_row.contains(&format!("viewBox=\"0.00 {:.2} ", sh.page.1)) && second_row.len() > svg.len());
+}
+
+#[test]
+fn too_many_sheets_are_refused_with_the_reason() {
+    // unbrauchbar viele: gar nicht erst zeichnen
+    let mut s = view(Shown::Map);
+    let mut a = spread(90_000.0);
+    let why = a.drawn(&s, true).unwrap_err();
+    assert!(why.contains("Die Mindmap reicht über") && why.contains("Auf eine Seite einpassen"), "{why}");
+    // ein PDF hält die Zeichnung nur einmal, je Blatt eine Kopie wäre zu viel
+    let mut a = spread(40_000.0);
+    assert!(a.drawn(&s, true).unwrap()[0].1.unwrap().count() > 1_000);
+    s.per_sheet = 2;
+    let why = a.drawn(&s, true).unwrap_err();
+    assert!(why.contains("zu viele auf einmal") && why.contains("Auf eine Seite einpassen"), "{why}");
+    (s.per_sheet, s.on_sheet) = (1, true);
+    assert_eq!(a.export_pages("png", &s).unwrap_err(), why);
+    // wie geraten: einpassen oder wenige auswählen
+    s.sheets = SheetPick::parse("1-2").unwrap();
+    assert_eq!(a.drawn(&s, true).unwrap().len(), 2);
+    s.sheets = SheetPick::All;
+    setup(&mut a, |ps| ps.fit_one = true);
+    assert_eq!(a.export_pages("svg", &s).unwrap().len(), 1);
+}
+
 #[test]
 fn a_map_fits_the_page_width() {
     let mut a = plan(60);

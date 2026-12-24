@@ -202,24 +202,33 @@ impl Mindfrei {
             let (pw, ph) = (sh.sheets.page.0 / sc * z, sh.sheets.page.1 / sc * z);
             let brk = Stroke::new(1.2, t.text.gamma_multiply(0.35));
             let guides = sh.setup.guides;
-            for c in (1..sh.sheets.cols).filter(|_| guides.breaks) {
+            // nur die Blätter im Fenster und nur, solange man darin etwas erkennt: Liegt ein Thema weit
+            // weg, reicht die Map über Tausende
+            let side = pw.min(ph);
+            let seen = |start: f32, len: f32, from: f32, to: f32, n: u32| {
+                let at = |v: f32| ((v - start) / len).clamp(0.0, n as f32);
+                at(from).floor() as u32..at(to).ceil() as u32
+            };
+            let cols = seen(paper.left(), pw, area.left(), area.right(), sh.sheets.cols);
+            let rows = seen(paper.top(), ph, area.top(), area.bottom(), sh.sheets.rows);
+            for c in cols.clone().filter(|&c| guides.breaks && side >= 12.0 && c > 0) {
                 let x = paper.left() + c as f32 * pw;
-                painter.add(egui::Shape::dashed_line(&[pos2(x, paper.top()), pos2(x, paper.bottom())], brk, 8.0, 5.0));
+                draw::dash_line(&painter, &[pos2(x, paper.top()), pos2(x, paper.bottom())], brk, 8.0, 5.0);
             }
-            for r in (1..sh.sheets.rows).filter(|_| guides.breaks) {
+            for r in rows.clone().filter(|&r| guides.breaks && side >= 12.0 && r > 0) {
                 let y = paper.top() + r as f32 * ph;
-                painter.add(egui::Shape::dashed_line(&[pos2(paper.left(), y), pos2(paper.right(), y)], brk, 8.0, 5.0));
+                draw::dash_line(&painter, &[pos2(paper.left(), y), pos2(paper.right(), y)], brk, 8.0, 5.0);
             }
             let dash = Stroke::new(1.0, t.dots.gamma_multiply(0.9));
             for seg in [[inner.left_top(), inner.right_top()], [inner.right_top(), inner.right_bottom()], [inner.right_bottom(), inner.left_bottom()], [inner.left_bottom(), inner.left_top()]] {
                 if guides.margin {
-                    painter.add(egui::Shape::dashed_line(&seg, dash, 5.0, 4.0));
+                    draw::dash_line(&painter, &seg, dash, 5.0, 4.0);
                 }
             }
             let k = z / sc;
-            if sh.setup.has_header() || sh.setup.has_footer() || sh.setup.title_block.visible() || sh.setup.frame.on() {
-                for r in 0..sh.sheets.rows {
-                    for c in 0..sh.sheets.cols {
+            if side >= 24.0 && (sh.setup.has_header() || sh.setup.has_footer() || sh.setup.title_block.visible() || sh.setup.frame.on()) {
+                for r in rows {
+                    for c in cols.clone() {
                         let n = r * sh.sheets.cols + c + 1;
                         let vars = self.page_vars(&sh.setup, &sh.sheets, n);
                         let top = paper.left_top() + vec2(c as f32 * pw, r as f32 * ph);
@@ -347,7 +356,7 @@ impl Mindfrei {
             let fixed = if *part == draw::ArrowPart::From { p.last() } else { p.first() };
             if let Some(&f) = fixed {
                 let col = t.select;
-                painter.add(egui::Shape::dashed_line(&[f, q], egui::Stroke::new(1.5, col), 6.0, 4.0));
+                draw::dash_line(&painter, &[f, q], egui::Stroke::new(1.5, col), 6.0, 4.0);
                 painter.circle_stroke(q, 6.0, egui::Stroke::new(1.8, col));
             }
         }
@@ -800,7 +809,7 @@ impl Mindfrei {
         }
         if self.link_from.is_some() {
             if let (Some(from), Some(h)) = (self.link_from.and_then(|f| layout.get(f)), resp.hover_pos()) {
-                painter.add(egui::Shape::dashed_line(&[srect(&from.rect).center(), h], Stroke::new(1.6, t.select), 6.0, 4.0));
+                draw::dash_line(&painter, &[srect(&from.rect).center(), h], Stroke::new(1.6, t.select), 6.0, 4.0);
             }
         }
 

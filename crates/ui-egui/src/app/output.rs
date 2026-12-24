@@ -14,11 +14,14 @@ mod views;
 mod choice;
 pub(crate) use choice::{ExportChoice, PagePick, SheetChoice, IN_EXCEL};
 #[cfg(not(target_arch = "wasm32"))]
-pub(crate) use sheets::split;
+pub(crate) use sheets::{cuts, Cut};
 pub(crate) use views::{on_paper, PaperView};
 
+/// Über mehr Blätter wird eine Mindmap nicht gedruckt oder exportiert. So viele sind es nur, wenn ein
+/// Thema sehr weit weg liegt; Rahmen und Schriftkopf auf jedem Blatt füllten dann den Speicher.
+const MOST_SHEETS: u32 = 5_000;
+
 /// Gezeichnete Seite als SVG, bei PDF und Druck mit ihrer Blattaufteilung.
-#[cfg(not(target_arch = "wasm32"))]
 pub(super) type Drawn = (String, Option<crate::page::Sheets>);
 
 /// Auflösung von Bildern, die ein ganzes Blatt zeigen (Punkte je Zoll)
@@ -42,11 +45,10 @@ impl Mindfrei {
                     break;
                 }
             }
-            let r = if paged { self.svg_paged().map(|(s, sh)| (s, Some(sh))) } else { self.svg_string(false).map(|s| (s, None)) };
-            match r {
-                Some(v) => svgs.push(v),
-                None => {
-                    err = Some("keine Ansicht".to_string());
+            match self.svg_build(paged) {
+                Ok(v) => svgs.push(v),
+                Err(e) => {
+                    err = Some(e);
                     break;
                 }
             }
@@ -168,31 +170,29 @@ impl Mindfrei {
             let (map, scope) = sel.apply(&self.s.map, true)?;
             return Ok(vec![export::document(&map, kind, scope, pngs.as_deref())?]);
         }
-        let mut svgs = self.drawn(sel, kind == "pdf" || sel.on_sheet)?;
-        if kind != "pdf" {
-            // Bilder: jedes Blatt eine eigene Datei
-            svgs = svgs.into_iter().flat_map(|(s, sh)| split(s, sh)).collect();
+        let svgs = self.drawn(sel, kind == "pdf" || sel.on_sheet)?;
+        if kind == "pdf" {
+            let parts: Vec<(String, crate::page::Sheets)> = svgs.into_iter().filter_map(|(s, sh)| sh.map(|sh| (s, sh))).collect();
+            return Ok(vec![render_pdf_multi(&parts)?]);
         }
         // ein ganzes Blatt soll sich drucken lassen; PostScript rechnet fest mit zwei Punkten je Einheit
         let dpi = if sel.on_sheet && !matches!(kind, "eps" | "ps") { SHEET_DPI / 72.0 } else { 2.0 };
-        match kind {
-            "pdf" => {
-                let parts: Vec<(String, crate::page::Sheets)> = svgs.into_iter().filter_map(|(s, sh)| sh.map(|sh| (s, sh))).collect();
-                Ok(vec![render_pdf_multi(&parts)?])
-            }
-            "svg" => Ok(svgs.into_iter().map(|(s, _)| s.into_bytes()).collect()),
-            _ => svgs
-                .iter()
-                .map(|(s, _)| {
-                    let png = render_png_at(s, dpi)?;
-                    match kind {
-                        "png" => Ok(png),
-                        "eps" | "ps" => postscript(&png, kind == "eps"),
-                        _ => convert_image(&png, kind),
-                    }
-                })
-                .collect(),
-        }
+        // jedes Blatt eine eigene Datei
+        sheets::affordable(svgs.into_iter().flat_map(cuts).collect())?
+            .iter()
+            .map(|c| {
+                let svg = c.svg();
+                if kind == "svg" {
+                    return Ok(svg.into_bytes());
+                }
+                let png = render_png_at(&svg, dpi)?;
+                match kind {
+                    "png" => Ok(png),
+                    "eps" | "ps" => postscript(&png, kind == "eps"),
+                    _ => convert_image(&png, kind),
+                }
+            })
+            .collect()
     }
 
     #[cfg(not(target_arch = "wasm32"))]
@@ -341,17 +341,20 @@ impl Mindfrei {
     }
 
     /// Ganze Map als SVG – mit demselben Zeichenkern wie der Bildschirm.
+    #[cfg(test)]
     pub(super) fn svg_string(&mut self, paged: bool) -> Option<String> {
-        self.svg_build(paged).map(|r| r.0)
+        self.svg_build(paged).ok().map(|r| r.0)
     }
 
     /// Map auf ihren Blättern als SVG, mit der Seitenaufteilung für das PDF.
+    #[cfg(test)]
     pub(super) fn svg_paged(&mut self) -> Option<(String, crate::page::Sheets)> {
-        self.svg_build(true).and_then(|(s, sh)| sh.map(|sh| (s, sh)))
+        self.svg_build(true).ok().and_then(|(s, sh)| sh.map(|sh| (s, sh)))
     }
 
-    pub(super) fn svg_build(&mut self, paged: bool) -> Option<(String, Option<crate::page::Sheets>)> {
-        let ctx = self.ctx.clone()?;
+    /// Map als SVG, `paged` auf ihren Blättern; sonst der Grund, warum es nicht geht.
+    fn svg_build(&mut self, paged: bool) -> Result<Drawn, String> {
+        let ctx = self.ctx.clone().ok_or("keine Ansicht")?;
         let painter = egui::Painter::new(ctx, egui::LayerId::background(), Rect::EVERYTHING);
         let saved = self.view_root.take();
         // Größen können noch von einer anderen Anordnung stammen (Blasen brauchen mehr Platz)
@@ -425,6 +428,9 @@ impl Mindfrei {
             let page = self.s.map.style.page.as_deref().map(crate::page::PageSetup::decode).unwrap_or_default();
             let b = framed.bounds;
             let sheets = page.sheets((b.x, b.y, b.w, b.h));
+            if sheets.count() > MOST_SHEETS {
+                return Err(crate::i18n::trf("Die Mindmap reicht über {} Blätter. Bitte „Auf eine Seite einpassen“ nehmen, kleiner skalieren oder weit entfernte Themen näher holen.", &[&sheets.count()]));
+            }
             let vars = |n: u32| self.page_vars(&page, &sheets, n);
             // ohne Papierfarbe steht das Raster auf Weiß
             let mut paper = theme.clone();
@@ -434,10 +440,10 @@ impl Mindfrei {
                 paper.dots = draw::mix(Color32::WHITE, paper.text, 0.12);
             }
             let under = |size: (f32, f32), origin: Pos2, z: f32| draw::svg_grid(map, size, origin, z, &paper);
-            Some((draw::svg_page(&build, &under, &theme, &page, &sheets, no_bg, &vars), Some(sheets)))
+            Ok((draw::svg_page(&build, &under, &theme, &page, &sheets, no_bg, &vars), Some(sheets)))
         } else {
             let under = |size: (f32, f32), origin: Pos2, z: f32| draw::svg_grid(map, size, origin, z, &theme);
-            Some((draw::svg_document(&build, &under, &framed, &theme, no_bg), None))
+            Ok((draw::svg_document(&build, &under, &framed, &theme, no_bg), None))
         }
     }
 }
