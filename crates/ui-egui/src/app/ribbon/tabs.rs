@@ -134,6 +134,7 @@ pub(super) fn tab_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) -> (Vec<(usize, 
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 ui.add_space(4.0);
                 ui.label(RichText::new(found).size(12.0).color(k.dim));
+                ui.add_space(if found_w > 0.0 { 6.0 } else { 0.0 });
                 search(app, ui);
             });
         });
@@ -161,9 +162,12 @@ fn tab_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, t: &Tab) -> Rect {
         Some(tip) => resp.tip(crate::i18n::tr(tip)),
         None => resp,
     };
-    if t.tip.is_none() && resp.double_clicked() {
-        app.ribbon_collapsed = !app.ribbon_collapsed;
+    // Doppelklick schaltet das Menüband um, gemessen am Stand vor dem ersten der beiden Klicks
+    let before = egui::Id::unique("pj_tab_collapsed_before");
+    if resp.double_clicked() {
+        app.ribbon_collapsed = !ui.data(|d| d.get_temp(before)).unwrap_or(app.ribbon_collapsed);
     } else if resp.clicked() {
+        ui.data_mut(|d| d.insert_temp(before, app.ribbon_collapsed));
         pick(app, t.id);
     }
     r

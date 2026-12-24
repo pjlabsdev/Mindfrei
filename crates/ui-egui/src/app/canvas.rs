@@ -24,7 +24,15 @@ impl Mindfrei {
         let area = resp.rect;
         painter.rect_filled(area, 0.0, t.background);
 
+        // Esc beendet das Ziehen, während die Taste noch gedrückt ist
+        if resp.drag_stopped() && ui.input(|i| i.pointer.any_down()) {
+            self.abort_drag();
+        }
         self.sanitize_ids();
+        // ausgewählte Punkte und eine ausgewählte Beziehung schließen sich aus: „Löschen“ meint sonst sie
+        if !self.multi.is_empty() {
+            (self.sel_arrow, self.deselected) = (None, None);
+        }
         {
             let base = self.s.path.as_ref().and_then(|p| p.parent()).map(|p| p.to_path_buf());
             if *self.images.base.borrow() != base {
@@ -525,7 +533,9 @@ impl Mindfrei {
                     }
                     self.sel_arrow = None;
                     self.mini_hidden_for = None;
-                    self.deselected = None;
+                    if !(cmd || shift) {
+                        self.deselected = None;
+                    }
                     if self.pick_click(id) {
                     } else if on_handle(pos) == Some(id) {
                         self.select_table(id);
@@ -734,11 +744,15 @@ impl Mindfrei {
                 }
             }
             if resp.drag_stopped() || !ui.input(|i| i.pointer.any_down()) {
-                let add = ui.input(|i| i.modifiers.shift || i.modifiers.command);
+                // ohne ausgewählten Punkt gibt es nichts, wozu der Rahmen etwas hinzufügt
+                let add = !self.no_topic() && ui.input(|i| i.modifiers.shift || i.modifiers.command);
                 if !add {
                     self.multi.clear();
                 }
                 if let Some((&first, rest)) = hits.split_first() {
+                    self.commit_edit();
+                    self.sel_arrow = None;
+                    self.deselected = None;
                     if add {
                         self.multi.insert(self.s.sel);
                     }
@@ -746,6 +760,9 @@ impl Mindfrei {
                     self.multi.extend(rest.iter().copied());
                     self.multi.remove(&first);
                     self.say_selected();
+                } else if !add {
+                    // leerer Rahmen wie ein Klick ins Leere
+                    self.deselect();
                 }
                 self.marquee = None;
             }
@@ -910,6 +927,11 @@ impl Mindfrei {
                 );
                 if e.focus {
                     out.request_focus();
+                    // egui merkt sich die Schreibmarke des Felds; sie stünde noch dort, wo sie im
+                    // zuvor bearbeiteten Punkt war, und „Neu“ käme als „euN“ an
+                    let mut state = egui::text_edit::TextEditState::load(ui.ctx(), out.id).unwrap_or_default();
+                    state.cursor.set_char_range(Some(egui::text::CCursorRange::one(egui::text::CCursor::new(e.text.chars().count()))));
+                    state.store(ui.ctx(), out.id);
                     e.focus = false;
                 } else if out.lost_focus() && !enter && !tab && !esc {
                     finish = Some(true);

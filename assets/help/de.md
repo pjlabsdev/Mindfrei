@@ -613,7 +613,7 @@ Unter der Vorschau vergrößern und verkleinern Sie das Blatt, zeigen es in Seit
 ## Suchen und Ersetzen
 
 - `⌘F` setzt den Cursor in das Suchfeld rechts im Menüband. Schon beim Tippen werden die Treffer markiert; `Enter` springt zum nächsten. Links steht die Liste aller Fundstellen, auch aus Notizen, Tabellen und Kommentaren; ein Klick geht dorthin.
-- `⌘H` öffnet **Suchen und Ersetzen**. Das Fenster bleibt offen, während Sie in der Map arbeiten.
+- `⌘H` öffnet **Suchen und Ersetzen**. Das Fenster bleibt offen, während Sie in der Map arbeiten. **Weitersuchen** zeigt den nächsten Treffer, **Ersetzen** ändert den ausgewählten Punkt und geht weiter.
 
 ## Rechtschreibung
 

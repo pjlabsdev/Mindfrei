@@ -2086,7 +2086,8 @@ Mit „Später“ bleibt die Sicherung bis zum nächsten Start erhalten.	Com “
 Als:	Como:
 Suchen nach:	Localizar:
 Ersetzen durch:	Substituir por:
-„Ersetzen“ wirkt im ausgewählten Punkt.	“Substituir” age no tópico selecionado.
+„Ersetzen“ ändert den ausgewählten Punkt und geht zum nächsten Treffer.	“Substituir” altera o tópico selecionado e passa ao próximo resultado.
+Weitersuchen	Localizar seguinte
 Alle Folien löschen	Excluir todos os slides
 Folie erstellen	Criar slide
 Folie löschen	Excluir slide
@@ -2464,6 +2465,7 @@ Rechtschreibung der ganzen Map prüfen (F7)	Verificar a ortografia do mapa intei
 Falsch geschriebene Wörter beim Bearbeiten rot unterstreichen	Sublinhar em vermelho palavras com erro ao editar
 Rechtschreibprüfung beim Schreiben an	Verificação ao digitar ativada
 Rechtschreibprüfung beim Schreiben aus	Verificação ao digitar desativada
+Kein Wörterbuch gefunden	Nenhum dicionário encontrado
 Kein Wörterbuch für „{}“ gefunden. Mindfrei nutzt Hunspell-Wörterbücher des Systems oder von LibreOffice.	Nenhum dicionário encontrado para “{}”. O Mindfrei usa os dicionários Hunspell do sistema ou os do LibreOffice.
 Wörterbuch: {}	Dicionário: {}
 Keine Rechtschreibfehler gefunden.	Nenhum erro de ortografia encontrado.

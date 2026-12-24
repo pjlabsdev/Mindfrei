@@ -613,7 +613,7 @@ Abaixo da pré-visualização você amplia e reduz a folha, mostra a largura da 
 ## Localizar e substituir
 
 - `⌘F` coloca o cursor na caixa de pesquisa à direita da faixa de opções. As ocorrências são destacadas enquanto você digita; `Enter` vai para a próxima. A lista à esquerda mostra todas as ocorrências, também as de notas, tabelas e comentários; um clique leva até elas.
-- `⌘H` abre **Localizar e substituir**. A janela continua aberta enquanto você trabalha no mapa.
+- `⌘H` abre **Localizar e substituir**. A janela continua aberta enquanto você trabalha no mapa. **Localizar seguinte** mostra o próximo resultado; **Substituir** altera o tópico selecionado e continua.
 
 ## Ortografia
 

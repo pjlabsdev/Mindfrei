@@ -118,7 +118,7 @@ impl Mindfrei {
             if IMAGE_EXT.contains(&ext.as_str()) {
                 let id = target.unwrap_or(self.s.sel);
                 self.exec("node.image", json!({"id": id, "file": p}));
-                self.s.sel = id;
+                self.pick_topic(id);
             } else if target.is_none() && MAP_EXT.contains(&ext.as_str()) {
                 self.request(Pending::OpenPath(p));
             } else {
@@ -126,7 +126,7 @@ impl Mindfrei {
                 // Anhang: Link auf die Datei, Text bleibt
                 self.exec("node.set", json!({"id": id, "link": p}));
                 self.exec("node.icon", json!({"id": id, "icon": "attach"}));
-                self.s.sel = id;
+                self.pick_topic(id);
             }
         }
     }

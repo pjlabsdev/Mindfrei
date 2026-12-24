@@ -67,7 +67,7 @@ impl Mindfrei {
         if self.edit_in_view(id, &text) {
             return;
         }
-        self.s.sel = id;
+        self.pick_topic(id);
         self.edit = Some(Edit { id, text, focus: true, created });
         self.center_on = Some(id);
     }
@@ -284,7 +284,7 @@ impl Mindfrei {
         if self.s.map.nodes[id].children.is_empty() || id == self.s.map.root {
             return;
         }
-        self.s.sel = id;
+        self.pick_topic(id);
         self.exec("node.toggleFold", json!({"id": id}));
     }
 
@@ -337,8 +337,8 @@ impl Mindfrei {
         let id = self.hits[i];
         self.hit_pos = i + 1;
         self.reveal(id);
-        self.s.sel = id;
-        self.deselected = None;
+        self.multi.clear();
+        self.pick_topic(id);
         self.center_on = Some(id);
     }
 
@@ -355,6 +355,8 @@ impl Mindfrei {
             View::Kanban | View::Brainstorm => return self.navigate_board(key),
             View::Map | View::Outline => {}
         }
+        // mehrere ausgewählt: wie in Office bleibt danach nur der Punkt, zu dem die Taste führt
+        self.multi.clear();
         if self.view != View::Map {
             let order = self.visible_order();
             let Some(pos) = order.iter().position(|&i| i == self.s.sel) else { return };

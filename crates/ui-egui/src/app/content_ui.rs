@@ -195,7 +195,7 @@ impl Mindfrei {
             let mut close = r.cancel;
             if let Some(id) = go.filter(|&i| i < self.s.map.nodes.len() && self.s.map.nodes[i].alive) {
                 self.reveal(id);
-                self.s.sel = id;
+                self.pick_topic(id);
                 self.deselected = None;
                 self.center_on = Some(id);
                 close = true;

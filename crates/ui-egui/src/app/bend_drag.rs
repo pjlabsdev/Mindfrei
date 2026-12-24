@@ -111,6 +111,22 @@ impl Mindfrei {
         }
     }
 
+    /// Abgebrochen: Form und Aussehen wie vor dem Ziehen.
+    pub(super) fn bend_back(&mut self, d: BendDrag) {
+        match d.target {
+            draw::BendTarget::Node(id) => {
+                if let Some(n) = self.s.map.nodes.get_mut(id) {
+                    n.bend = d.bend;
+                }
+            }
+            draw::BendTarget::Arrow(i) => {
+                if let Some(a) = self.s.map.arrows.get_mut(i) {
+                    (a.bend, a.look) = (d.bend, d.look);
+                }
+            }
+        }
+    }
+
     /// Losgelassen: alte Form zurücksetzen und die neue als Befehl ausführen.
     fn bend_finish(&mut self, d: BendDrag) {
         let mut straight = false;

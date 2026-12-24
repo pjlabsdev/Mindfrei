@@ -2086,7 +2086,8 @@ Mit „Später“ bleibt die Sicherung bis zum nächsten Start erhalten.	Avec «
 Als:	Comme :
 Suchen nach:	Rechercher :
 Ersetzen durch:	Remplacer par :
-„Ersetzen“ wirkt im ausgewählten Punkt.	« Remplacer » agit sur le sujet sélectionné.
+„Ersetzen“ ändert den ausgewählten Punkt und geht zum nächsten Treffer.	« Remplacer » modifie le sujet sélectionné et passe au résultat suivant.
+Weitersuchen	Rechercher le suivant
 Alle Folien löschen	Supprimer toutes les diapositives
 Folie erstellen	Créer une diapositive
 Folie löschen	Supprimer la diapositive
@@ -2464,6 +2465,7 @@ Rechtschreibung der ganzen Map prüfen (F7)	Vérifier l'orthographe de toute la 
 Falsch geschriebene Wörter beim Bearbeiten rot unterstreichen	Souligner en rouge les mots mal orthographiés lors de la modification
 Rechtschreibprüfung beim Schreiben an	Vérification pendant la saisie activée
 Rechtschreibprüfung beim Schreiben aus	Vérification pendant la saisie désactivée
+Kein Wörterbuch gefunden	Aucun dictionnaire trouvé
 Kein Wörterbuch für „{}“ gefunden. Mindfrei nutzt Hunspell-Wörterbücher des Systems oder von LibreOffice.	Aucun dictionnaire trouvé pour « {} ». Mindfrei utilise les dictionnaires Hunspell du système ou ceux de LibreOffice.
 Wörterbuch: {}	Dictionnaire : {}
 Keine Rechtschreibfehler gefunden.	Aucune faute d'orthographe trouvée.

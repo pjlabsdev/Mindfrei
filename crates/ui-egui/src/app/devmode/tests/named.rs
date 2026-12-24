@@ -163,12 +163,22 @@ fn a_click_behind_a_window_names_the_window() {
 /// Wer nur noch Probleme mitschreibt, sieht im Protokoll, ab wann.
 #[test]
 fn switching_to_problems_only_is_the_last_thing_said() {
-    let mut b = Bench::on();
-    let from = devlog::last_seq();
-    b.app.beh.dev.detail = Detail::Problems;
-    b.click_on("Einfügen");
-    b.click_on("Start");
-    let l = since(from);
+    // auf einem ausgelasteten Rechner ist ein langsames Bild selbst ein Problem und steht mit seinem
+    // Klick im Protokoll: dann noch einmal
+    let run = || {
+        let mut b = Bench::on();
+        let from = devlog::last_seq();
+        b.app.beh.dev.detail = Detail::Problems;
+        b.click_on("Einfügen");
+        b.click_on("Start");
+        since(from)
+    };
+    let mut l = run();
+    for _ in 0..5 {
+        if has(&l, Kind::System, "Langsam: ") {
+            l = run();
+        }
+    }
     assert!(l.len() == 1 && has(&l, Kind::Effect, "Umfang: Nur Probleme"), "{l:?}");
 }
 

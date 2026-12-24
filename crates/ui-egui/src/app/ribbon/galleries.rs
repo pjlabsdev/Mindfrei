@@ -242,7 +242,7 @@ fn thumb(app: &Mindfrei, p: &egui::Painter, rect: Rect, m: &crate::model::Map, g
 /// Karte einer Galerie (Design oder Farben): Vorschau oben, Name darunter.
 pub(super) fn gallery_card(app: &Mindfrei, ui: &mut Ui, k: &Tok, name: &str, st: &crate::model::MapStyle, on: bool, size: Vec2) -> egui::Response {
     let (rect, resp) = ui.allocate_exact_size(size, Sense::click());
-    keytips::register(ui.ctx(), name, rect);
+    keytips::register(ui.ctx(), crate::i18n::tr(name), rect);
     if ui.is_rect_visible(rect) {
         let p = ui.painter();
         if on || resp.hovered() {
