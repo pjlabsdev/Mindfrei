@@ -1,7 +1,7 @@
 use super::*;
 use crate::app::headless::app;
 
-fn frame(a: &mut Mindfrei, mut events: Vec<egui::Event>) -> Vec<(Rect, String)> {
+pub(super) fn frame(a: &mut Mindfrei, mut events: Vec<egui::Event>) -> Vec<(Rect, String)> {
     let ctx = a.ctx.clone().unwrap();
     let t = ctx.input(|i| i.time) + 0.3;
     let modifiers = events.iter().find_map(|e| if let egui::Event::Key { modifiers, .. } = e { Some(*modifiers) } else { None }).unwrap_or_default();
@@ -26,7 +26,7 @@ fn key(a: &mut Mindfrei, key: Key, modifiers: Modifiers) {
     frame(a, vec![]);
 }
 
-fn click(a: &mut Mindfrei, at: Pos2) {
+pub(super) fn click(a: &mut Mindfrei, at: Pos2) {
     frame(a, vec![egui::Event::PointerMoved(at)]);
     for pressed in [true, false] {
         frame(a, vec![egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() }]);
@@ -34,7 +34,7 @@ fn click(a: &mut Mindfrei, at: Pos2) {
     frame(a, vec![]);
 }
 
-fn sample() -> (Mindfrei, NodeId, NodeId) {
+pub(super) fn sample() -> (Mindfrei, NodeId, NodeId) {
     let mut m = Map::new("Projekt");
     let a = m.add_child(m.root, "Budget planen");
     let b = m.add_child(a, "Angebote zum Budget");
