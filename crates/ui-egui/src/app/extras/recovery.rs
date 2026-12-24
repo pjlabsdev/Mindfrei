@@ -9,35 +9,54 @@ pub(super) fn recovery_paths() -> Option<(PathBuf, PathBuf)> {
     Some((d.join(format!("sitzung-{pid}.mm")), d.join(format!("sitzung-{pid}.txt"))))
 }
 
-/// Läuft der Prozess noch? (nach einem Absturz ist er weg, auch wenn das Lebenszeichen frisch ist)
-pub(super) fn process_alive(pid: u32) -> bool {
+/// Name des Programms, das unter dieser Nummer läuft; `None` = keines (oder nicht feststellbar).
+fn process_name(pid: u32) -> Option<String> {
     #[cfg(target_os = "linux")]
     {
-        std::path::Path::new(&format!("/proc/{pid}")).exists()
+        std::fs::read_to_string(format!("/proc/{pid}/comm")).ok()
     }
     #[cfg(all(unix, not(target_os = "linux")))]
     {
-        std::process::Command::new("kill")
-            .args(["-0", &pid.to_string()])
-            .stdout(std::process::Stdio::null())
-            .stderr(std::process::Stdio::null())
-            .status()
-            .is_ok_and(|s| s.success())
+        let o = std::process::Command::new("ps").args(["-p", &pid.to_string(), "-o", "comm="]).stderr(std::process::Stdio::null()).output().ok()?;
+        Some(String::from_utf8_lossy(&o.stdout).trim().to_string()).filter(|n| !n.is_empty())
     }
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
         // ohne aufblitzendes Konsolenfenster
-        std::process::Command::new("tasklist")
-            .args(["/FI", &format!("PID eq {pid}"), "/NH"])
-            .creation_flags(0x0800_0000)
-            .output()
-            .is_ok_and(|o| String::from_utf8_lossy(&o.stdout).contains(&pid.to_string()))
+        let o = std::process::Command::new("tasklist").args(["/FI", &format!("PID eq {pid}"), "/NH", "/FO", "CSV"]).creation_flags(0x0800_0000).output().ok()?;
+        Some(String::from_utf8_lossy(&o.stdout).into_owned()).filter(|t| t.contains(&format!("\"{pid}\"")))
     }
     #[cfg(not(any(unix, windows)))]
     {
         let _ = pid;
-        false
+        None
+    }
+}
+
+/// Läuft unter dieser Nummer noch ein Mindfrei? Nach einem Neustart des Rechners gehört sie oft
+/// einem anderen Programm; die Sicherung wäre sonst für immer unsichtbar.
+pub(super) fn process_alive(pid: u32) -> bool {
+    let own = std::env::current_exe().ok().and_then(|e| e.file_stem().map(|n| n.to_string_lossy().to_lowercase())).unwrap_or_default();
+    // Linux kürzt den Namen auf 15 Zeichen
+    let own: String = own.chars().take(15).collect();
+    process_name(pid).is_some_and(|n| {
+        let n = n.to_lowercase();
+        n.contains("mindfrei") || (!own.is_empty() && n.contains(&own))
+    })
+}
+
+/// Eine Sicherung unter der eigenen Prozessnummer stammt beim Start von einem früheren Lauf: Sie
+/// bekommt einen eigenen Namen, sonst überschriebe sie die erste neue Sicherung.
+fn set_aside(mm: &std::path::Path) {
+    if !mm.exists() {
+        return;
+    }
+    let free = (1..1000).map(|n| mm.with_file_name(format!("frueher-{}-{n}.mm", std::process::id()))).find(|p| !p.exists());
+    let Some(to) = free else { return };
+    if std::fs::rename(mm, &to).is_ok() {
+        let _ = std::fs::rename(mm.with_extension("txt"), to.with_extension("txt"));
+        let _ = std::fs::remove_file(lock_path(mm));
     }
 }
 
@@ -99,7 +118,7 @@ impl Mindfrei {
             if IMAGE_EXT.contains(&ext.as_str()) {
                 let id = target.unwrap_or(self.s.sel);
                 self.exec("node.image", json!({"id": id, "file": p}));
-                self.s.sel = id;
+                self.pick_topic(id);
             } else if target.is_none() && MAP_EXT.contains(&ext.as_str()) {
                 self.request(Pending::OpenPath(p));
             } else {
@@ -107,7 +126,7 @@ impl Mindfrei {
                 // Anhang: Link auf die Datei, Text bleibt
                 self.exec("node.set", json!({"id": id, "link": p}));
                 self.exec("node.icon", json!({"id": id, "icon": "attach"}));
-                self.s.sel = id;
+                self.pick_topic(id);
             }
         }
     }
@@ -210,6 +229,9 @@ impl Mindfrei {
                 let _ = std::fs::rename(&old, d.join("sitzung-0.mm"));
                 let _ = std::fs::rename(d.join("letzte-sitzung.txt"), d.join("sitzung-0.txt"));
             }
+        }
+        if let Some((mm, _)) = recovery_paths() {
+            set_aside(&mm);
         }
         if let Some(mm) = orphaned_backups().into_iter().next() {
             let orig = std::fs::read_to_string(mm.with_extension("txt")).unwrap_or_default();
@@ -325,5 +347,35 @@ impl Mindfrei {
         self.s.dirty = true;
         self.after_document_change();
         self.status = "Wiederhergestellt – bitte speichern".into();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_foreign_process_does_not_hide_a_backup() {
+        assert!(process_alive(std::process::id()), "der eigene Lauf");
+        // Prozess 1 gibt es auf Mac und Linux immer, und er ist nie Mindfrei
+        #[cfg(unix)]
+        assert!(!process_alive(1));
+    }
+
+    #[test]
+    fn a_backup_under_the_own_number_is_kept() {
+        let d = std::env::temp_dir().join(format!("mindfrei-beiseite-{}", std::process::id()));
+        std::fs::create_dir_all(&d).unwrap();
+        let mm = d.join(format!("sitzung-{}.mm", std::process::id()));
+        for n in 1..=2 {
+            std::fs::write(&mm, format!("Stand {n}")).unwrap();
+            std::fs::write(mm.with_extension("txt"), "/x/Plan.mm").unwrap();
+            set_aside(&mm);
+            assert!(!mm.exists());
+            let kept = d.join(format!("frueher-{}-{n}.mm", std::process::id()));
+            assert_eq!(std::fs::read_to_string(&kept).unwrap(), format!("Stand {n}"));
+            assert_eq!(std::fs::read_to_string(kept.with_extension("txt")).unwrap(), "/x/Plan.mm");
+        }
+        std::fs::remove_dir_all(d).unwrap();
     }
 }

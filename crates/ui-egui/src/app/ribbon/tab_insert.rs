@@ -11,7 +11,7 @@ pub(super) fn tab_insert(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             if small(ui, k, Icon::Sibling, "Nachbarpunkt", "Nachbarpunkt anlegen (Enter)", false, app.gate("node.sibling")).clicked() {
                 app.run("node.sibling");
             }
-            if small(ui, k, Icon::Sibling, "Thema davor", "Nachbarpunkt vor dem ausgewählten anlegen", false, app.gate("node.before")).clicked() {
+            if small(ui, k, Icon::SiblingBefore, "Thema davor", "Nachbarpunkt vor dem ausgewählten anlegen", false, app.gate("node.before")).clicked() {
                 app.run("node.before");
             }
             if small(ui, k, Icon::Floating, "Freies Thema", "Thema ohne Verbindung (auch: Doppelklick ins Leere)", false, true).clicked() {

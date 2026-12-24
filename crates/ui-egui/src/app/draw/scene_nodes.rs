@@ -4,7 +4,7 @@ use super::*;
 use mindfrei_core::textfmt;
 
 /// Umriss eines runden Rechtecks ohne doppelten Endpunkt.
-fn ring_of(r: Rect, radius: f32) -> Vec<Pos2> {
+pub(super) fn ring_of(r: Rect, radius: f32) -> Vec<Pos2> {
     if radius < 0.5 {
         return vec![r.left_top(), r.right_top(), r.right_bottom(), r.left_bottom()];
     }
@@ -17,7 +17,7 @@ impl Scene<'_> {
     /// Punkt nach der Designvorlage zeichnen (Form, Füllung, Rand je Ebene wie in EdrawMind);
     /// gibt die Textfarbe zurück. None = die Map hat kein solches Design.
     pub(super) fn design_node(&self, pen: &mut dyn Pen, p: &Placed, r: Rect, bg: Option<Color32>, no_fill: bool) -> Option<Color32> {
-        let (d, _) = design_in(self.map, self.theme.dark)?;
+        let (d, _) = design_of(self.map)?;
         let map = self.map;
         let z = self.z;
         let lk = d.level(p.depth, p.dir == Dir::Free);
@@ -34,13 +34,7 @@ impl Scene<'_> {
         let line = paint(lk.line).filter(|_| lk.lw > 0.0);
         let lw = lk.lw * z.sqrt();
         let stroke = line.map(|c| (lw, c));
-        let radius = match lk.shape {
-            1 => (lk.round * z).min(r.height() / 2.0),
-            2 => 0.0,
-            11 => r.height() / 2.0,
-            24 => r.height() * 0.4,
-            _ => 4.0 * z,
-        };
+        let radius = super::node_shape::level_radius(lk.shape, lk.round, r, z);
         let kind = design_kind(lk.shape);
         let outline: Option<Vec<Pos2>> = kind.and_then(|k| shape_outline(k, r));
         if let Some(m) = self.motif() {
@@ -214,7 +208,7 @@ impl Scene<'_> {
         let z = self.z;
         let Some(text) = self.map.nodes[p.id].callout.as_deref() else { return };
         let r = self.r(&p.rect);
-        let des = design_in(self.map, self.theme.dark).map(|(d, _)| d.callout);
+        let des = design_of(self.map).map(|(d, _)| d.callout);
         let col = des.and_then(|l| design_paint(self.map, p.id, l.line).or_else(|| design_paint(self.map, p.id, l.fill))).unwrap_or_else(|| branch_color(self.map, self.theme, p.id));
         let Some(b) = self.callout_rect(p) else { return };
         // Callout nach dem Design: Füllung, Rand und Schrift wie in EdrawMind
@@ -266,7 +260,7 @@ impl Scene<'_> {
             }
             let Some(path) = self.arrow_path(i) else { continue };
             // ohne eigene Farbe: Farbe der Beziehung aus dem Design
-            let rel = design_in(self.map, self.theme.dark).map(|(d, _)| d.relation);
+            let rel = design_of(self.map).map(|(d, _)| d.relation);
             let col = a.color.as_deref().and_then(parse_hex).or_else(|| rel.and_then(|r| design_paint(self.map, self.map.root, r.line))).unwrap_or(mix(self.theme.muted, self.theme.text, 0.3));
             let sel = self.sel_arrow == Some(i);
             let w = if sel { lk.width + 0.9 } else { lk.width } * z.sqrt();

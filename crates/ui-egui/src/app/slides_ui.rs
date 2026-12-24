@@ -9,6 +9,8 @@ use egui::{RichText, Ui};
 use mindfrei_core::slides;
 use serde_json::Value as Json;
 
+mod thumbs;
+
 /// Zustand der Folienleiste.
 #[derive(Default)]
 pub struct SlidePanel {
@@ -16,7 +18,17 @@ pub struct SlidePanel {
     /// Folie, deren Titel gerade umbenannt wird (Index in der Liste) und der Text
     pub rename: Option<(usize, String)>,
     pub focus_rename: bool,
+    /// angeklickte Folie; gilt, solange ihr Thema ausgewählt ist
+    picked: Option<usize>,
+    /// zuletzt ins Bild gerollte Folie
+    shown: Option<usize>,
+    /// gezogene Folie
+    drag: Option<usize>,
+    thumbs: thumbs::Thumbs,
 }
+
+/// Platz für die Nummer links neben dem Vorschaubild
+const SIDE: f32 = 24.0;
 
 /// Tiefen, die eine Folie zeigen kann (Wert, Beschriftung).
 const LEVELS: [(Option<u32>, &str); 5] = [(None, "Alle Ebenen"), (Some(0), "Nur das Thema"), (Some(1), "1 Ebene"), (Some(2), "2 Ebenen"), (Some(3), "3 Ebenen")];
@@ -75,80 +87,38 @@ impl Mindfrei {
             }
         });
         ui.add_space(6.0);
-        let sel_slide = slides::slide_of(&self.s.map, &list, self.s.sel);
+        let near = slides::slide_of(&self.s.map, &list, self.s.sel);
+        // dasselbe Thema kann auf mehreren Folien stehen: dann zählt die angeklickte
+        let sel_slide = self.slides.picked.filter(|&i| list.get(i).is_some_and(|s| s.node == self.s.sel)).or(near);
         let mut action: Option<(&str, Json)> = None;
         let mut present_at = None;
+        // Stelle, an der die gezogene Folie landet (0 = ganz vorn), und die Lage der Folien
+        let mut rects: Vec<Rect> = Vec::with_capacity(list.len());
         egui::ScrollArea::vertical().auto_shrink([false, false]).max_height(ui.available_height() - 40.0).show(ui, |ui| {
             for (i, sl) in list.iter().enumerate() {
                 let Some(&own_i) = idx.get(i) else { continue };
                 let on = sel_slide == Some(i);
-                let frame = egui::Frame::new()
-                    .fill(if on { k.accent_soft } else { k.card })
-                    .stroke(Stroke::new(1.0, k.border))
-                    .corner_radius(6)
-                    .inner_margin(egui::Margin::symmetric(8, 6));
-                frame.show(ui, |ui| {
-                    ui.set_width(ui.available_width());
-                    ui.horizontal(|ui| {
-                        ui.label(RichText::new(format!("{}", i + 1)).color(k.dim).size(12.0));
-                        let renaming = self.slides.rename.as_ref().is_some_and(|(r, _)| *r == i);
-                        if renaming {
-                            let mut done = false;
-                            if let Some((_, text)) = self.slides.rename.as_mut() {
-                                let r = ui.add(egui::TextEdit::singleline(text).desired_width(150.0));
-                                if self.slides.focus_rename {
-                                    r.request_focus();
-                                    self.slides.focus_rename = false;
-                                }
-                                if r.lost_focus() {
-                                    done = true;
-                                }
-                            }
-                            if done {
-                                if let Some((_, text)) = self.slides.rename.take() {
-                                    if !ui.input(|i| i.key_pressed(Key::Escape)) {
-                                        action = Some(("slide.set", json!({"index": own_i, "title": text})));
-                                    }
-                                }
-                            }
-                        } else {
-                            let r = ui.add(egui::Label::new(RichText::new(&sl.title).strong()).truncate().sense(Sense::click()));
-                            if r.clicked() {
-                                self.s.sel = sl.node;
-                                self.center_on = Some(sl.node);
-                                self.multi.clear();
-                            }
-                            if r.double_clicked() {
-                                self.slides.rename = Some((i, sl.title.clone()));
-                                self.slides.focus_rename = true;
-                            }
-                            r.tip(crate::i18n::tr("Klick zeigt das Thema, Doppelklick benennt um")).means(|| crate::i18n::trf("Folie {}", &[&(i + 1)]));
-                        }
-                    });
-                    ui.horizontal(|ui| {
-                        let cur = LEVELS.iter().find(|(l, _)| *l == sl.levels).map_or("Alle Ebenen", |(_, n)| n);
-                        crate::app::syslook::combo(("slide_levels", i)).width(110.0).selected_text(crate::i18n::tr(cur)).show_ui(ui, |ui| {
-                            for (l, name) in LEVELS {
-                                if ui.selectable_label(sl.levels == l, crate::i18n::tr(name)).clicked() {
-                                    action = Some(("slide.set", json!({"index": own_i, "levels": l})));
-                                }
-                            }
-                        });
-                        if pane_button_if(ui, gate(i > 0, "Die Folie steht schon an erster Stelle"), Icon::Up, "", crate::i18n::tr("Folie nach vorn")).clicked() {
-                            action = Some(("slide.move", json!({"index": own_i, "to": idx[i - 1]})));
-                        }
-                        if pane_button_if(ui, gate(i + 1 < list.len(), "Die Folie steht schon an letzter Stelle"), Icon::Down, "", crate::i18n::tr("Folie nach hinten")).clicked() {
-                            action = Some(("slide.move", json!({"index": own_i, "to": idx[i + 1]})));
-                        }
-                        if pane_button(ui, Icon::Present, "").tip_icon(crate::i18n::tr("Präsentation ab dieser Folie")).clicked() {
-                            present_at = Some(i);
-                        }
-                        if pane_button(ui, Icon::Delete, "").tip_icon(crate::i18n::tr("Folie löschen")).clicked() {
-                            action = Some(("slide.remove", json!({"index": own_i})));
-                        }
-                    });
+                let all = ui.scope(|ui| {
+                    self.slide_picture(ui, k, i, sl, on);
+                    self.slide_title(ui, k, i, sl, own_i, &mut action);
+                    if on {
+                        self.slide_tools(ui, i, sl, &idx, &mut action, &mut present_at);
+                    }
                 });
-                ui.add_space(4.0);
+                if on && self.slides.shown != sel_slide && self.slides.drag.is_none() {
+                    // beim Aufgehen der Leiste ändern sich die Maße noch: rollen, bis die Folie ganz zu sehen ist
+                    let r = all.response.rect.shrink(1.0);
+                    let view = ui.clip_rect().y_range();
+                    if (view.contains(r.top()) && view.contains(r.bottom())) || r.height() > view.span() {
+                        self.slides.shown = sel_slide;
+                    }
+                    ui.scroll_to_rect_animation(all.response.rect, None, egui::style::ScrollAnimation::none());
+                }
+                rects.push(all.response.rect);
+                ui.add_space(8.0);
+            }
+            if let Some(from) = self.slides.drag {
+                self.slide_drop(ui, k, from, &rects, &idx, &mut action);
             }
         });
         if let Some((cmd, p)) = action {
@@ -167,6 +137,117 @@ impl Mindfrei {
                 self.run("view.present");
             }
         });
+    }
+
+    /// Nummer und Vorschaubild einer Folie, wie in der Folienleiste von PowerPoint: Klick zeigt das
+    /// Thema, Ziehen ordnet, Doppelklick benennt um.
+    fn slide_picture(&mut self, ui: &mut Ui, k: &Tok, i: usize, sl: &slides::Shown, on: bool) {
+        let w = ui.available_width() - SIDE - 4.0;
+        let (all, _) = ui.allocate_exact_size(vec2(ui.available_width(), (w * 9.0 / 16.0).round()), Sense::hover());
+        let r = Rect::from_min_size(all.min + vec2(SIDE, 0.0), vec2(w, all.height()));
+        let resp = ui.interact(all, egui::Id::unique(("pj_slide", i)), Sense::click_and_drag()).means(|| crate::i18n::trf("Folie {}", &[&(i + 1)]));
+        ui.painter().text(pos2(all.left() + SIDE - 7.0, all.top() + 1.0), Align2::RIGHT_TOP, (i + 1).to_string(), FontId::proportional(12.0), if on { k.accent } else { k.dim });
+        if ui.is_rect_visible(r) {
+            let painter = ui.painter().clone();
+            self.slide_thumb(&painter, r, sl);
+        }
+        let line = if on { Stroke::new(2.0, k.accent) } else { Stroke::new(1.0, if resp.hovered() { k.accent } else { k.border }) };
+        ui.painter().rect_stroke(r, 2.0, line, StrokeKind::Outside);
+        if resp.clicked() || resp.secondary_clicked() {
+            self.pick_shown(sl.node);
+            self.slides.picked = Some(i);
+        }
+        if resp.double_clicked() {
+            self.slides.rename = Some((i, sl.title.clone()));
+            self.slides.focus_rename = true;
+        }
+        if resp.drag_started_by(egui::PointerButton::Primary) {
+            self.slides.drag = Some(i);
+        }
+        if self.slides.drag.is_none() {
+            resp.tip_icon(crate::i18n::tr("Klick zeigt das Thema, Doppelklick benennt um, Ziehen ordnet die Folien"));
+        }
+    }
+
+    /// Titel unter dem Vorschaubild oder das Feld zum Umbenennen.
+    fn slide_title(&mut self, ui: &mut Ui, k: &Tok, i: usize, sl: &slides::Shown, own_i: usize, action: &mut Option<(&str, Json)>) {
+        ui.horizontal(|ui| {
+            ui.add_space(SIDE);
+            ui.spacing_mut().item_spacing.x = 0.0;
+            let Some((_, text)) = self.slides.rename.as_mut().filter(|(r, _)| *r == i) else {
+                ui.add(egui::Label::new(RichText::new(&sl.title).size(12.0).color(k.text)).truncate());
+                return;
+            };
+            let r = ui.add(egui::TextEdit::singleline(text).desired_width(ui.available_width() - 6.0));
+            if std::mem::take(&mut self.slides.focus_rename) {
+                r.request_focus();
+            }
+            if r.lost_focus() {
+                if let Some((_, text)) = self.slides.rename.take().filter(|_| !ui.input(|i| i.key_pressed(Key::Escape))) {
+                    *action = Some(("slide.set", json!({"index": own_i, "title": text})));
+                }
+            }
+        });
+    }
+
+    /// Werkzeuge der ausgewählten Folie: Tiefe, Reihenfolge, Präsentation ab hier, Löschen.
+    fn slide_tools(&mut self, ui: &mut Ui, i: usize, sl: &slides::Shown, idx: &[usize], action: &mut Option<(&str, Json)>, present_at: &mut Option<usize>) {
+        let own_i = idx[i];
+        ui.horizontal(|ui| {
+            ui.spacing_mut().item_spacing.x = 4.0;
+            let cur = LEVELS.iter().find(|(l, _)| *l == sl.levels).map_or("Alle Ebenen", |(_, n)| n);
+            crate::app::syslook::combo(("slide_levels", i)).width(88.0).selected_text(crate::i18n::tr(cur)).show_ui(ui, |ui| {
+                for (l, name) in LEVELS {
+                    if ui.selectable_label(sl.levels == l, crate::i18n::tr(name)).clicked() {
+                        *action = Some(("slide.set", json!({"index": own_i, "levels": l})));
+                    }
+                }
+            });
+            if pane_button_if(ui, gate(i > 0, "Die Folie steht schon an erster Stelle"), Icon::Up, "", crate::i18n::tr("Folie nach vorn")).clicked() {
+                self.slides.picked = Some(i - 1);
+                *action = Some(("slide.move", json!({"index": own_i, "to": idx[i - 1]})));
+            }
+            if pane_button_if(ui, gate(i + 1 < idx.len(), "Die Folie steht schon an letzter Stelle"), Icon::Down, "", crate::i18n::tr("Folie nach hinten")).clicked() {
+                self.slides.picked = Some(i + 1);
+                *action = Some(("slide.move", json!({"index": own_i, "to": idx[i + 1]})));
+            }
+            if pane_button(ui, Icon::Present, "").tip_icon(crate::i18n::tr("Präsentation ab dieser Folie")).clicked() {
+                *present_at = Some(i);
+            }
+            if pane_button(ui, Icon::Delete, "").tip_icon(crate::i18n::tr("Folie löschen")).clicked() {
+                *action = Some(("slide.remove", json!({"index": own_i})));
+            }
+        });
+    }
+
+    /// Gezogene Folie: Strich an der Stelle, an der sie landet; Loslassen ordnet, Esc bricht ab.
+    fn slide_drop(&mut self, ui: &mut Ui, k: &Tok, from: usize, rects: &[Rect], idx: &[usize], action: &mut Option<(&str, Json)>) {
+        let (down, at, esc) = ui.input_mut(|i| (i.pointer.primary_down(), i.pointer.latest_pos(), i.consume_key(Modifiers::NONE, Key::Escape)));
+        let Some(at) = at.filter(|_| !esc && from < rects.len()) else {
+            self.slides.drag = None;
+            return;
+        };
+        ui.ctx().set_cursor_icon(egui::CursorIcon::Grabbing);
+        let slot = rects.iter().filter(|r| r.center().y < at.y).count();
+        // vor oder hinter sich selbst bleibt die Folie, wo sie ist
+        let to = if slot > from { slot - 1 } else { slot };
+        if down {
+            let y = rects.get(slot).map_or_else(|| rects[rects.len() - 1].bottom() + 4.0, |r| r.top() - 4.0);
+            let x = rects[from].x_range();
+            ui.painter().hline(x.min + SIDE..=x.max, y, Stroke::new(2.5, k.accent));
+            let area = ui.clip_rect();
+            let step = (area.top() + 28.0 - at.y).max(0.0) - (at.y - area.bottom() + 28.0).max(0.0);
+            if step != 0.0 {
+                ui.scroll_with_delta_animation(vec2(0.0, step.clamp(-28.0, 28.0) * 0.4), egui::style::ScrollAnimation::none());
+            }
+            ui.ctx().request_repaint();
+            return;
+        }
+        self.slides.drag = None;
+        if to != from && to < idx.len() {
+            self.slides.picked = Some(to);
+            *action = Some(("slide.move", json!({"index": idx[from], "to": idx[to]})));
+        }
     }
 }
 

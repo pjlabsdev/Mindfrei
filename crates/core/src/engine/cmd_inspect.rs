@@ -2,7 +2,7 @@
 //! Die Namen sind dieselben wie bei den Befehlen, die sie setzen.
 
 use super::*;
-use crate::model::{Node, COMMENT, ICON_GROUPS, P_BG_IMAGE, P_BORDER, P_FILL, P_HEIGHT, P_LINE, P_LINE_SPACING, P_MILESTONE, P_PADDING, P_REMIND, P_SHADOW, P_SHAPE, P_WIDTH, TASK_KEYS};
+use crate::model::{Node, COMMENT, ICON_GROUPS, P_BG_IMAGE, P_BORDER, P_FILL, P_GLOW, P_HEIGHT, P_LINE, P_LINE_SPACING, P_MILESTONE, P_PADDING, P_REMIND, P_SHADOW, P_SHADOW_LOOK, P_SHAPE, P_WIDTH, TASK_KEYS};
 use serde_json::Map as Object;
 
 pub(super) fn specs() -> Vec<CommandSpec> {
@@ -167,6 +167,8 @@ impl Session {
         put("fill", kv_json(n.prop(P_FILL)));
         put("line", kv_json(n.prop(P_LINE)));
         put("shadow", on(n.prop(P_SHADOW) == Some("true")));
+        put("shadowLook", kv_json(n.prop(P_SHADOW_LOOK)));
+        put("glow", kv_json(n.prop(P_GLOW)));
         for (k, p) in [("width", P_WIDTH), ("height", P_HEIGHT), ("padding", P_PADDING), ("lineSpacing", P_LINE_SPACING)] {
             put(k, n.prop_f32(p).map(|v| json!(v)));
         }

@@ -249,10 +249,18 @@ fn render_tables() {
     }
 }
 
-/// Papier hell oder dunkel stellt jede Designvorlage um; eine eigene Hintergrundfarbe geht vor.
-/// Sichtprüfung: `MINDFREI_MODE_DIR=/tmp/x cargo test -p mindfrei-ui-egui designs_follow_the_paper`
+/// Jede Designvorlage und jedes Farbthema sieht in jedem Modus gleich aus: Bildschirm, Galerie,
+/// Export der App und Export ohne App. Nur Mindmaps ohne Vorlage folgen dem Papier.
+/// Sichtprüfung: `MINDFREI_MODE_DIR=/tmp/x cargo test -p mindfrei-ui-egui designs_look_the_same`
 #[test]
-fn designs_follow_the_paper() {
+fn designs_look_the_same_in_every_mode() {
+    const MODES: [(UiMode, CanvasMode); 5] = [
+        (UiMode::Light, CanvasMode::Light),
+        (UiMode::Light, CanvasMode::Dark),
+        (UiMode::Dark, CanvasMode::Light),
+        (UiMode::Dark, CanvasMode::Dark),
+        (UiMode::Dark, CanvasMode::FollowUi),
+    ];
     let dir = std::env::var("MINDFREI_MODE_DIR").ok();
     let mut app = headless::app(crate::model::Map::new("Projekt"));
     let r = app.s.map.root;
@@ -272,43 +280,58 @@ fn designs_follow_the_paper() {
             _ => {}
         }
     }
+    // eigene Farben gehören dazu: auch sie bleiben, wie sie gewählt sind
+    let (b, c) = (app.s.map.nodes[r].children[0], app.s.map.nodes[r].children[3]);
+    app.s.map.nodes[b].color = Some("#102040".into());
+    app.s.map.nodes[c].text_color = Some("#f4f4f4".into());
+    app.s.map.style.gradient = Some("#203050".into());
+    let looks = |app: &mut Mindfrei| -> Vec<(String, String)> {
+        MODES
+            .iter()
+            .map(|&(ui, paper)| {
+                (app.ui_mode, app.canvas_mode) = (ui, paper);
+                (to_hex(app.style_theme(&app.s.map.style).background), app.svg_string(false).expect("SVG"))
+            })
+            .collect()
+    };
+    let same = |app: &mut Mindfrei, name: &str| {
+        let seen = looks(app);
+        assert!(seen.iter().all(|l| *l == seen[0]), "{name}: überall gleich");
+        assert!(seen[0].1.contains(&seen[0].0) && !seen[0].1.contains("NaN"), "{name}: Hintergrund");
+        assert!(!app.paper_counts() && !app.gate("view.paperDark").open(), "{name}: Papier ohne Wirkung");
+        seen.into_iter().next().expect("Bild").1
+    };
     for d in mindfrei_core::edraw::designs() {
         app.s.execute("style.design", serde_json::json!({"name": d.id.to_string()})).expect("Design");
-        let mut seen = Vec::new();
-        for (mode, dark) in [(CanvasMode::Light, false), (CanvasMode::Dark, true)] {
-            app.canvas_mode = mode;
-            let t = app.view_theme();
-            assert_eq!(t.dark, dark, "{}", d.name);
-            let svg = app.svg_string(false).expect("SVG");
-            assert!(svg.contains(&to_hex(t.background)) && !svg.contains("NaN"), "{}: Hintergrund", d.name);
-            if let Some(dir) = &dir {
-                std::fs::write(format!("{dir}/{:04}-{}.svg", d.id, if dark { "b" } else { "a" }), &svg).expect("schreiben");
-            }
-            seen.push(svg);
+        let svg = same(&mut app, d.name);
+        if let Some(dir) = &dir {
+            std::fs::write(format!("{dir}/{:04}.svg", d.id), &svg).expect("schreiben");
         }
-        assert_ne!(seen[0], seen[1], "{}: beide Modi", d.name);
-        // ohne Arbeitsfläche bleibt das Original
-        app.canvas_mode = CanvasMode::Original;
-        let native = usize::from(mindfrei_core::edraw::is_dark(d));
-        assert!(app.svg_string(false).expect("SVG") == seen[native], "{}: Original", d.name);
-        app.canvas_mode = CanvasMode::Light;
-        app.s.map.style.background = Some("#101418".into());
-        assert!(app.view_theme().dark, "{}: eigener dunkler Hintergrund", d.name);
     }
+    app.s.map.style.design = None;
+    app.s.map.style.palette = None;
+    for t in crate::theme::themes() {
+        app.s.map.style.theme = Some(t.name.into());
+        same(&mut app, t.name);
+    }
+    app.s.map.style.theme = None;
+    let seen = looks(&mut app);
+    assert!(app.paper_counts() && seen[0] == seen[2] && seen[1] == seen[3] && seen[0] != seen[1], "ohne Vorlage gilt das Papier");
 }
 
-/// `file.export` mit `paper` stellt das Papier um; ohne Angabe bleibt das Design, wie es gezeichnet ist.
+/// `file.export` mit `paper` stellt das Papier einer Mindmap ohne Vorlage um; Vorlagen bleiben.
 #[test]
 fn export_command_takes_the_paper() {
     register_renderer();
     let mut s = crate::engine::Session::new(crate::model::Map::new("Projekt"));
-    s.execute("style.design", serde_json::json!({"name": "Sternbild"})).expect("Design");
-    let mut svg = |p: serde_json::Value| s.execute_headless("file.export", p).map(|v| v["content"].as_str().unwrap_or_default().to_string());
-    let own = svg(serde_json::json!({"format": "svg"})).expect("SVG");
-    let dark = svg(serde_json::json!({"format": "svg", "paper": "dark"})).expect("SVG");
-    let light = svg(serde_json::json!({"format": "svg", "paper": "light"})).expect("SVG");
-    assert!(own == dark && own != light);
-    assert!(svg(serde_json::json!({"format": "svg", "paper": "grau"})).is_err());
+    let svg = |s: &mut crate::engine::Session, p: serde_json::Value| s.execute_headless("file.export", p).map(|v| v["content"].as_str().unwrap_or_default().to_string());
+    let three = |s: &mut crate::engine::Session| [json!({"format": "svg"}), json!({"format": "svg", "paper": "light"}), json!({"format": "svg", "paper": "dark"})].map(|p| svg(s, p).expect("SVG"));
+    let [own, light, dark] = three(&mut s);
+    assert!(own == light && own != dark);
+    s.execute("style.design", json!({"name": "Sternbild"})).expect("Design");
+    let [own, light, dark] = three(&mut s);
+    assert!(own == light && own == dark);
+    assert!(svg(&mut s, json!({"format": "svg", "paper": "grau"})).is_err());
 }
 
 /// Die Umschalter für Hell und Dunkel zeigen den aktiven Zustand, Oberfläche und Papier getrennt.

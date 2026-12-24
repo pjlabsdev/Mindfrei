@@ -29,6 +29,7 @@ impl Mindfrei {
             .width(380.0)
             .button_if("Ersetzen", Role::Default, gate(!find.is_empty(), NO_FIND))
             .button_if("Alle ersetzen", Role::Plain, gate(!find.is_empty(), NO_FIND))
+            .button_if("Weitersuchen", Role::Plain, gate(!find.is_empty(), NO_FIND))
             .button("Schließen", Role::Cancel)
             .show(ctx, |ui| {
                 egui::Grid::new("repl").num_columns(2).spacing(vec2(10.0, 8.0)).show(ui, |ui| {
@@ -42,27 +43,72 @@ impl Mindfrei {
                 ui.add_space(4.0);
                 ui.sys_checkbox(&mut self.replace_case, crate::i18n::tr("Groß-/Kleinschreibung beachten"));
                 ui.sys_checkbox(&mut self.replace_notes, crate::i18n::tr("Auch in Notizen"));
-                super::dialog::hint(ui, crate::i18n::tr("„Ersetzen“ wirkt im ausgewählten Punkt."));
+                super::dialog::hint(ui, crate::i18n::tr("„Ersetzen“ ändert den ausgewählten Punkt und geht zum nächsten Treffer."));
             });
         let open = !r.cancel;
-        let action = if r.is("Ersetzen") {
-            Some(false)
+        if r.is("Ersetzen") {
+            self.replace_here(&find, &rep);
+        } else if r.is("Weitersuchen") {
+            self.go_to_text(&find);
         } else if r.is("Alle ersetzen") {
-            Some(true)
-        } else {
-            None
-        };
-        if let Some(all) = action {
-            if let Some(v) = self.exec("edit.replace", json!({"find": find, "replace": rep, "all": all, "matchCase": self.replace_case, "notes": self.replace_notes})) {
-                match v["locked"].as_array().map_or(0, Vec::len) {
-                    0 => self.status = format!("{} ersetzt", v["replaced"]),
-                    n => self.tell(notice::Kind::Partly, Some("Alle ersetzen"), &crate::i18n::trf("{} ersetzt, {} gesperrte Themen ausgelassen", &[&v["replaced"], &n])),
-                }
-            }
+            self.replace_text(&find, &rep, true);
         }
         if open {
             self.replace = Some((find, rep));
         }
+    }
+
+    /// Kommt `find` in diesem Punkt vor, so wie das Fenster „Suchen und Ersetzen“ sucht?
+    fn holds_text(&self, id: NodeId, find: &str) -> bool {
+        let n = &self.s.map.nodes[id];
+        let has = |t: &str| mindfrei_core::engine::replace_text(t, find, "", false, self.replace_case).is_some();
+        has(&n.text) || (self.replace_notes && has(&n.note))
+    }
+
+    /// Nächsten Punkt mit `find` auswählen und zeigen, nach dem letzten wieder von vorn.
+    fn go_to_text(&mut self, find: &str) {
+        self.commit_edit();
+        let all = self.s.map.preorder();
+        // ohne ausgewählten Punkt beginnt die Suche beim ersten
+        let from = if self.no_topic() { 0 } else { all.iter().position(|&i| i == self.s.sel).map_or(0, |i| i + 1) };
+        let next = all.iter().cycle().skip(from).take(all.len()).copied().find(|&i| self.holds_text(i, find));
+        match next {
+            Some(id) => {
+                self.reveal(id);
+                self.multi.clear();
+                self.pick_topic(id);
+                self.center_on = Some(id);
+            }
+            None => self.refuse(Some("Weitersuchen"), "Der gesuchte Text kommt in der Map nicht vor"),
+        }
+    }
+
+    /// Wie in Word: die Fundstelle im ausgewählten Punkt ersetzen und zur nächsten gehen. Steht dort
+    /// keine, geht der erste Klick nur zur nächsten.
+    fn replace_here(&mut self, find: &str, rep: &str) {
+        self.commit_edit();
+        let here = !self.no_topic() && self.holds_text(self.s.sel, find);
+        if here && !self.replace_text(find, rep, false) {
+            return;
+        }
+        let again = mindfrei_core::engine::replace_text(rep, find, "", false, self.replace_case).is_some();
+        // im selben Punkt weitere Fundstellen: dort bleiben
+        if here && !again && self.holds_text(self.s.sel, find) {
+            return;
+        }
+        if !here || self.s.map.preorder().into_iter().any(|i| i != self.s.sel && self.holds_text(i, find)) {
+            self.go_to_text(find);
+        }
+    }
+
+    /// Ersetzen über den Befehl; `true`, wenn er ging.
+    fn replace_text(&mut self, find: &str, rep: &str, all: bool) -> bool {
+        let Some(v) = self.exec("edit.replace", json!({"find": find, "replace": rep, "all": all, "matchCase": self.replace_case, "notes": self.replace_notes})) else { return false };
+        match v["locked"].as_array().map_or(0, Vec::len) {
+            0 => self.status = format!("{} ersetzt", v["replaced"]),
+            n => self.tell(notice::Kind::Partly, Some("Alle ersetzen"), &crate::i18n::trf("{} ersetzt, {} gesperrte Themen ausgelassen", &[&v["replaced"], &n])),
+        }
+        true
     }
 }
 

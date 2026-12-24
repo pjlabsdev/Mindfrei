@@ -336,7 +336,8 @@ Wie die Oberfläche	Como a interface
 Map hell wie gedruckt, auch bei dunkler Oberfläche	Mapa claro como impresso, mesmo com interface escura
 Map auf dunklem Grund	Mapa em fundo escuro
 Arbeitsfläche folgt hell/dunkel der Oberfläche	A área de trabalho segue o modo claro/escuro da interface
-Hell zeigt die Map wie gedruckt, auch bei dunkler Oberfläche.	Claro mostra o mapa como impresso, mesmo com interface escura.
+Gilt für Mindmaps ohne Designvorlage. Eine Vorlage sieht immer so aus wie gedruckt.	Vale para mapas sem modelo de design. Um modelo sempre aparece como impresso.
+Die Designvorlage bestimmt das Papier: Sie sieht hell wie dunkel so aus wie gedruckt.	O modelo de design define o papel: no modo claro ou escuro, ele aparece como impresso.
 Automatisch (hell/dunkel wie die Arbeitsfläche)	Automático (claro/escuro como a área de trabalho)
 Dunkelmodus der Oberfläche (Rechtsklick: Oberfläche und Arbeitsfläche getrennt einstellen)	Modo escuro da interface (clique direito: ajustar interface e área de trabalho separadamente)
 Arbeitsfläche hell/dunkel umschalten	Alternar área de trabalho clara/escura
@@ -1157,10 +1158,10 @@ Maßstab: 1 Blatt	Escala: 1 folha
 Kopfzeile auf jedem Blatt: links, Mitte, rechts – auch in Druck und PDF	Cabeçalho em cada folha: esquerda, centro, direita – também na impressão e no PDF
 Eigener:	Próprio:
 Mitte	Centro
-Platzhalter (anklicken fügt in „Rechts“ ein):	Marcadores (clique para inserir em «Direita»):
+Platzhalter (anklicken fügt in das zuletzt gewählte Feld ein):	Marcadores (clique para inserir no último campo usado):
 Titel der Map	Título do mapa
 heutiges Datum	data de hoje
-Seitenzahl	número da página
+Seitenzahl	Número da página
 Anzahl Seiten	número de páginas
 Dateiname	nome do arquivo
 Titel · Datum · Seite x von y	Título · data · página x de y
@@ -1391,7 +1392,6 @@ Linksbündig / Zentriert / Rechtsbündig	Alinhar à esquerda / Centralizar / Ali
 Menüband ein- und ausblenden	Mostrar ou ocultar a faixa de opções
 Schrift größer / kleiner	Aumentar / diminuir fonte
 Schrift um 1 pt größer / kleiner	Fonte 1 pt maior / menor
-Zeichenformat löschen	Limpar formatação de caracteres
 Schrift um 1 pt größer	Fonte 1 pt maior
 Schrift um 1 pt kleiner	Fonte 1 pt menor
 Format kopieren	Copiar formatação
@@ -1733,8 +1733,6 @@ Eine andere Mindmap als Hauptast oder als weitere Seiten übernehmen	Incluir out
 Ellipse	Elipse
 Exportiert:	Exportado:
 Farbe	Cor
-Farbe, Stärke und Strichart des Rahmens	Cor, espessura e traço da borda
-Farbverlauf und Muster	Gradiente e padrão
 Feste Textbreite, Mindesthöhe und Innenrand	Largura de texto fixa, altura mínima e margem interna
 Form des Themas	Forma do tópico
 Form wie das Design	Forma do design
@@ -1786,9 +1784,9 @@ Ordnerstruktur importieren …	Importar estrutura de pastas …
 Pfeil am Ende	Seta no fim
 Punkte mit … auswählen	Selecionar tópicos com …
 Rahmen	Borda
+Blatt|Rahmen	Moldura
 Raute	Losango
 Schatten	Sombra
-Schatten unter dem Thema	Sombra sob o tópico
 Sechseck	Hexágono
 Senkrecht	Vertical
 Senkrecht verteilen	Distribuir verticalmente
@@ -2086,7 +2084,8 @@ Mit „Später“ bleibt die Sicherung bis zum nächsten Start erhalten.	Com “
 Als:	Como:
 Suchen nach:	Localizar:
 Ersetzen durch:	Substituir por:
-„Ersetzen“ wirkt im ausgewählten Punkt.	“Substituir” age no tópico selecionado.
+„Ersetzen“ ändert den ausgewählten Punkt und geht zum nächsten Treffer.	“Substituir” altera o tópico selecionado e passa ao próximo resultado.
+Weitersuchen	Localizar seguinte
 Alle Folien löschen	Excluir todos os slides
 Folie erstellen	Criar slide
 Folie löschen	Excluir slide
@@ -2124,7 +2123,6 @@ Folienleiste schließen	Fechar painel de slides
 Automatische Folge: Übersicht, dann je Hauptast eine Folie. Jede Änderung legt eigene Folien an.	Sequência automática: visão geral e um slide por ramo principal. Qualquer alteração cria slides próprios.
 Folie mit dem ausgewählten Thema und seinen Unterpunkten	Slide com o tópico selecionado e seus subtópicos
 Folien neu erstellen: Übersicht, dann je Hauptast eine Folie	Recriar slides: visão geral e um por ramo principal
-Klick zeigt das Thema, Doppelklick benennt um	Clique mostra o tópico, clique duplo renomeia
 Alle Ebenen	Todos os níveis
 Nur das Thema	Só o tópico
 1 Ebene	1 nível
@@ -2465,6 +2463,7 @@ Rechtschreibung der ganzen Map prüfen (F7)	Verificar a ortografia do mapa intei
 Falsch geschriebene Wörter beim Bearbeiten rot unterstreichen	Sublinhar em vermelho palavras com erro ao editar
 Rechtschreibprüfung beim Schreiben an	Verificação ao digitar ativada
 Rechtschreibprüfung beim Schreiben aus	Verificação ao digitar desativada
+Kein Wörterbuch gefunden	Nenhum dicionário encontrado
 Kein Wörterbuch für „{}“ gefunden. Mindfrei nutzt Hunspell-Wörterbücher des Systems oder von LibreOffice.	Nenhum dicionário encontrado para “{}”. O Mindfrei usa os dicionários Hunspell do sistema ou os do LibreOffice.
 Wörterbuch: {}	Dicionário: {}
 Keine Rechtschreibfehler gefunden.	Nenhum erro de ortografia encontrado.
@@ -3391,10 +3390,8 @@ Befehlsbezeichnungen immer anzeigen	Sempre mostrar os rótulos
 Beispieltext	Texto de exemplo
 Das ist keine Anpassungsdatei von Mindfrei.	Este não é um arquivo de personalização do Mindfrei.
 Farbe:	Cor:
-Form und Füllung	Forma e preenchimento
 Form und Linie der Map	Forma e linhas do mapa
 Form:	Forma:
-Füllung:	Preenchimento:
 Ganze Map	Mapa inteiro
 Hinzufügen »	Adicionar »
 Häufig verwendete Befehle	Comandos mais usados
@@ -3403,7 +3400,6 @@ Importiert: Symbolleiste und eigene Tastenkürzel	Importado: barra e atalhos pr�
 Linienführung:	Traçado das linhas:
 Menüband reduzieren	Recolher a faixa de opções
 Mindfrei-Anpassung	Personalização do Mindfrei
-Muster:	Padrão:
 Nur Symbolleiste für den Schnellzugriff zurücksetzen	Redefinir somente a barra de acesso rápido
 Prozent:	Porcentagem:
 Registerkarte „{}“	Guia “{}”
@@ -3411,7 +3407,6 @@ Schriftart:	Fonte:
 Schriftfarbe:	Cor da fonte:
 Schriftgrad:	Tamanho:
 Schriftschnitt:	Estilo da fonte:
-Strichart:	Tipo de traço:
 Symbolleiste für den Schnellzugriff	Barra de acesso rápido
 Symbolleiste für den Schnellzugriff:	Barra de acesso rápido:
 Symbolleiste für den Schnellzugriff anpassen …	Personalizar barra de acesso rápido …
@@ -3424,13 +3419,11 @@ Unter dem Menüband anzeigen	Mostrar abaixo da faixa de opções
 Unter dem Menüband	Abaixo da faixa de opções
 Über dem Menüband anzeigen	Mostrar acima da faixa de opções
 Über dem Menüband	Acima da faixa de opções
-Verlauf:	Gradiente:
 Weitere Befehle …	Mais comandos …
 Weitere Steuerelemente	Mais controles
 Zeilenabstand:	Espaçamento entre linhas:
 Zoommodus	Aplicar zoom de
 Zu Symbolleiste für den Schnellzugriff hinzufügen	Adicionar à barra de acesso rápido
-Zweite Farbe:	Segunda cor:
 « Entfernen	« Remover
 Absatz-Dialog	Caixa de diálogo Parágrafo
 Absatz: Ausrichtung, Zeilenabstand, Textbreite und Innenrand	Parágrafo: alinhamento, espaçamento, largura do texto e margem interna
@@ -3442,7 +3435,6 @@ Schnellzugriff über oder unter dem Menüband	Acesso rápido acima ou abaixo da 
 Schriftart-Dialog	Caixa de diálogo Fonte
 Schriftart: Schrift, Schnitt, Größe, Farbe und Effekte mit Vorschau	Fonte: tipo, estilo, tamanho, cor e efeitos com visualização
 Seitenansicht und Drucken	Visualizar impressão e imprimir
-Thema formatieren: Form, Füllung, Rahmen, Schatten, Größe und Astlinie	Formatar tópico: forma, preenchimento, borda, sombra, tamanho e linha do ramo
 Zoom-Dialog	Caixa de diálogo Zoom
 Zoom: feste Stufen, ganze Map, Auswahl oder eigener Wert	Zoom: níveis fixos, mapa inteiro, seleção ou valor próprio
 Felder des Schriftkopfs bearbeiten	Editar os campos do carimbo
@@ -4322,6 +4314,8 @@ Größe:	Tamanho:
 Layout:	Disposição:
 Halbtransparent	Semitransparente
 Gekachelt	Em mosaico
+Füllung|Verlauf	Gradiente
+Füllung|Punkte	Pontos
 Füllung|Muster	Padrão
 Hinweis schließen	Fechar aviso
 Hinweise einstellen	Configurar os avisos
@@ -4505,3 +4499,54 @@ der Kommentar lautet schon so	o comentário já está assim
 {} Punkte frei verschoben – „Lage zurücksetzen“ holt sie zurück	{} tópicos movidos livremente – “Redefinir posição” os traz de volta
 {} Punkte umgehängt	{} tópicos pendurados em outro lugar
 Freie Lage ist aus: Umschalt + Ziehen verschiebt die Auswahl	Posição livre desativada: Shift + arrastar move a seleção
+Dauer	Duração
+Aufgabe danach einfügen	Inserir tarefa depois
+Aufgabe darunter einfügen	Inserir subtarefa
+Termine und Fortschritt …	Datas e progresso …
+Neue Aufgabe nach der ausgewählten anlegen (Enter)	Criar uma nova tarefa depois da selecionada (Enter)
+Die Spalte steht schon ganz links	A coluna já está no extremo esquerdo
+Die Spalte steht schon ganz rechts	A coluna já está no extremo direito
+Klick zeigt das Thema, Doppelklick benennt um, Ziehen ordnet die Folien	Um clique mostra o tópico, duplo clique renomeia, arrastar ordena os slides
+Ende der Präsentation. Zum Beenden klicken.	Fim da apresentação. Clique para sair.
+Beziehung formatieren	Formatar relação
+Eigene	Personalizado
+Einfarbige Füllung	Preenchimento sólido
+Einfarbige Linie	Linha sólida
+Farbe, Farbverlauf und Muster des Themas	Cor, gradiente e padrão do tópico
+Farbe, Stärke und Strichart der Linie um das Thema	Cor, espessura e tipo de traço da linha em volta do tópico
+Farbverlauf	Preenchimento com gradiente
+Format-\nbereich	Painel\nFormatar
+Formatbereich rechts öffnen: Füllung, Linie, Effekte, Größe und Text im Einzelnen einstellen	Abrir o painel de formatação à direita: ajustar em detalhe preenchimento, linha, efeitos, tamanho e texto
+Formeffekte	Efeitos de Forma
+Formkontur	Contorno da Forma
+Formoptionen	Opções de Forma
+Fülleffekt	Preenchimento da Forma
+Füllung und Linie	Preenchimento e Linha
+Gesperrt	Bloqueado
+Größe und Eigenschaften	Tamanho e Propriedades
+Kein Leuchten	Sem brilho
+Kein Schatten	Sem sombra
+Keine Füllung	Sem preenchimento
+Keine Linie	Sem linha
+Leicht	Leve
+Leuchten	Brilho
+Musterfüllung	Preenchimento com padrão
+Richtung	Direção
+Rundum	Em toda a volta
+Schatten und Leuchten des Themas	Sombra e brilho do tópico
+Schrift und Textfüllung	Fonte e Preenchimento de Texto
+Sehr stark	Muito forte
+Stark	Forte
+Text und Notiz	Texto e nota
+Textfeld	Caixa de Texto
+Textfüllung	Preenchimento de Texto
+Textoptionen	Opções de Texto
+Thema formatieren: Form, Füllung, Linie, Effekte, Größe und Text	Formatar tópico: forma, preenchimento, linha, efeitos, tamanho e texto
+Voreinstellung	Predefinição
+Zweite Farbe	Segunda cor
+Formatbereich|Winkel	Ângulo
+Formatbereich|Abstand	Distância
+Formatbereich|Mittel	Médio
+Formatbereich|Oben	Em cima
+Formatbereich|Unten	Embaixo
+Formatbereich|Punkte	Pontos

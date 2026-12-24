@@ -149,7 +149,7 @@ impl FillLook {
         ui.add_space(8.0);
         syslook::field_row(ui, |ui| {
             ui.label(tr("Farbe unten:"));
-            color_list(app, ui, &mut self.gradient, Slot::Gradient, "Keiner");
+            color_list(app, ui, &mut self.gradient, "Keiner");
         });
     }
 
@@ -219,13 +219,13 @@ impl FillLook {
 /// Kachel mit Vorschau und Name darunter; die gewählte ist umrandet.
 fn tile(ui: &mut Ui, k: &Tok, name: &str, on: bool, paint: impl FnOnce(&egui::Painter, Rect)) -> egui::Response {
     let (r, resp) = ui.allocate_exact_size(TILE, Sense::click());
-    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::RadioButton, true, on, tr(name)));
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::RadioButton, true, on, trc("Füllung", name)));
     if ui.is_rect_visible(r) {
         let view = Rect::from_min_max(r.min + vec2(2.0, 2.0), r.max - vec2(2.0, 20.0));
         paint(ui.painter(), view);
         let line = if on { Stroke::new(2.0, k.accent) } else { Stroke::new(1.0, if resp.hovered() { k.dim } else { k.border }) };
         ui.painter().rect_stroke(view, 3.0, line, StrokeKind::Outside);
-        syslook::tile_label(ui.painter(), pos2(r.center().x, r.bottom() - 9.0), r.width(), tr(name), 12.0, k.text);
+        syslook::tile_label(ui.painter(), pos2(r.center().x, r.bottom() - 9.0), r.width(), trc("Füllung", name), 12.0, k.text);
     }
     resp
 }

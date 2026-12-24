@@ -1,0 +1,259 @@
+//! Auswählen, Ziehen und Tippen auf der Map, wie man es aus Word und PowerPoint kennt.
+
+use super::buttons::Probe;
+use super::*;
+use egui::{Event, Key, Modifiers, PointerButton};
+
+fn key(key: Key, modifiers: Modifiers) -> Event {
+    Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers }
+}
+
+/// Mitte › Ast A (A1, A2), Ast B (B1 › B1a), Beziehung A1 → B1
+fn probe() -> Probe {
+    let mut p = Probe::new(0);
+    p.app.show_panel = false;
+    p.app.free_move = true;
+    p.app.marquee_select = true;
+    p.frames(vec![], 6);
+    p
+}
+
+fn id(p: &Probe, text: &str) -> NodeId {
+    p.app.s.map.preorder().into_iter().find(|&i| p.app.s.map.nodes[i].text == text).unwrap()
+}
+
+fn at(p: &Probe, id: NodeId) -> Pos2 {
+    let r = p.app.last_layout.as_ref().unwrap().get(id).unwrap().rect;
+    let (x, y) = r.center();
+    p.app.canvas_rect.unwrap().center() + p.app.pan + vec2(x, y) * p.app.zoom
+}
+
+fn empty(p: &Probe) -> Pos2 {
+    p.app.canvas_rect.unwrap().left_top() + vec2(40.0, 40.0)
+}
+
+fn button(pos: Pos2, pressed: bool, modifiers: Modifiers) -> Event {
+    Event::PointerButton { pos, button: PointerButton::Primary, pressed, modifiers }
+}
+
+fn click(p: &mut Probe, pos: Pos2, m: Modifiers) {
+    p.frame(vec![Event::ModifiersChanged(m), Event::PointerMoved(pos)]);
+    p.frame(vec![button(pos, true, m)]);
+    p.frame(vec![button(pos, false, m)]);
+    p.frame(vec![Event::ModifiersChanged(Modifiers::NONE)]);
+    // sonst zählt der nächste Klick als Doppelklick
+    p.frames(vec![], 4);
+}
+
+/// Drücken und ziehen, ohne loszulassen.
+fn pull(p: &mut Probe, from: Pos2, to: Pos2) {
+    p.frame(vec![Event::PointerMoved(from)]);
+    p.frame(vec![button(from, true, Modifiers::NONE)]);
+    for i in 1..=4 {
+        p.frame(vec![Event::PointerMoved(from + (to - from) * (i as f32 / 4.0))]);
+    }
+}
+
+fn release(p: &mut Probe, pos: Pos2) {
+    p.frame(vec![button(pos, false, Modifiers::NONE)]);
+    p.frames(vec![], 4);
+}
+
+fn chosen(p: &Probe) -> Vec<NodeId> {
+    let mut v = if p.app.no_topic() { vec![] } else { p.app.targets() };
+    v.sort_unstable();
+    v
+}
+
+#[test]
+fn adding_to_an_empty_selection_leaves_the_center_out() {
+    for m in [Modifiers::COMMAND, Modifiers::SHIFT] {
+        let mut p = probe();
+        let (a1, b) = (id(&p, "A1"), id(&p, "Ast B"));
+        let spot = empty(&p);
+        click(&mut p, spot, Modifiers::NONE);
+        assert!(chosen(&p).is_empty());
+        let (q, r) = (at(&p, a1), at(&p, b));
+        click(&mut p, q, m);
+        assert_eq!(chosen(&p), [a1], "{m:?}");
+        click(&mut p, r, m);
+        assert_eq!(chosen(&p).len(), 2);
+    }
+}
+
+#[test]
+fn a_frame_selects_topics_instead_of_the_relation() {
+    let mut p = probe();
+    p.app.pick_arrow(0);
+    p.frames(vec![], 2);
+    let a = p.app.canvas_rect.unwrap();
+    let (from, to) = (a.left_top() + vec2(8.0, 8.0), a.right_bottom() - vec2(30.0, 30.0));
+    pull(&mut p, from, to);
+    release(&mut p, to);
+    assert_eq!(chosen(&p).len(), p.app.s.map.count());
+    assert!(p.app.sel_arrow.is_none());
+    // ein leerer Rahmen hebt die Auswahl auf
+    pull(&mut p, from, from + vec2(20.0, 15.0));
+    release(&mut p, from + vec2(20.0, 15.0));
+    assert!(chosen(&p).is_empty());
+}
+
+#[test]
+fn select_all_after_a_relation_means_the_topics() {
+    let mut p = probe();
+    p.app.pick_arrow(0);
+    p.frames(vec![], 2);
+    p.app.run("edit.selectAll");
+    assert!(p.app.picked_arrow().is_none());
+    assert_eq!(chosen(&p).len(), p.app.s.map.count());
+}
+
+#[test]
+fn arrow_keys_and_hits_leave_one_topic_selected() {
+    let mut p = probe();
+    p.app.run("edit.selectAll");
+    p.frame(vec![key(Key::ArrowDown, Modifiers::NONE)]);
+    assert_eq!(p.app.targets().len(), 1);
+    p.app.run("edit.selectAll");
+    p.app.search = "B1".into();
+    p.app.run_search();
+    p.app.run("find.next");
+    assert_eq!(p.app.targets(), [id(&p, "B1")]);
+}
+
+#[test]
+fn escape_puts_a_dragged_topic_back() {
+    let mut p = probe();
+    let a1 = id(&p, "A1");
+    let from = at(&p, a1);
+    let (map, steps, sel) = (p.app.s.map.clone(), p.app.s.undo.len(), a1);
+    for free in [true, false] {
+        p.app.free_move = free;
+        pull(&mut p, from, from + vec2(60.0, 130.0));
+        assert!(p.app.drag_node.is_some());
+        p.frame(vec![key(Key::Escape, Modifiers::NONE)]);
+        assert!(!p.app.dragging());
+        p.frame(vec![Event::PointerMoved(from + vec2(90.0, 150.0))]);
+        release(&mut p, from + vec2(90.0, 150.0));
+        assert_eq!(p.app.s.undo.len(), steps);
+        assert!(p.app.s.map.nodes[a1].offset == map.nodes[a1].offset && p.app.s.map.nodes[a1].parent == map.nodes[a1].parent);
+        assert_eq!(p.app.s.sel, sel);
+    }
+}
+
+#[test]
+fn a_dragged_topic_replaces_the_picked_relation() {
+    let mut p = probe();
+    p.app.pick_arrow(0);
+    p.frames(vec![], 2);
+    let a2 = id(&p, "A2");
+    let from = at(&p, a2);
+    pull(&mut p, from, from + vec2(40.0, 90.0));
+    release(&mut p, from + vec2(40.0, 90.0));
+    p.app.run("node.delete");
+    assert!(!p.app.s.map.nodes[a2].alive && p.app.s.map.arrows.len() == 1);
+}
+
+#[test]
+fn escape_puts_a_bent_line_back() {
+    let mut p = probe();
+    p.app.pick_arrow(0);
+    p.frames(vec![], 4);
+    let before = (p.app.s.map.arrows[0].bend, p.app.s.map.arrows[0].look.clone());
+    // Biegepunkt in der Mitte der Beziehung
+    let layout = p.app.last_layout.clone().unwrap();
+    let c = route::arrow_curve(&layout, &p.app.s.map, 0).unwrap();
+    let screen = p.app.canvas_rect.unwrap().center() + p.app.pan;
+    let mut hit = false;
+    for t in (2..=18).map(|i| i as f32 / 20.0) {
+        let u = 1.0 - t;
+        let w = [u * u * u, 3.0 * u * u * t, 3.0 * u * t * t, t * t * t];
+        let (x, y) = c.iter().zip(w).fold((0.0, 0.0), |a, (p, w)| (a.0 + p.0 * w, a.1 + p.1 * w));
+        let q = screen + vec2(x, y) * p.app.zoom;
+        pull(&mut p, q, q + vec2(30.0, 60.0));
+        hit = p.app.drag_bend.is_some();
+        if hit {
+            break;
+        }
+        p.frame(vec![key(Key::Escape, Modifiers::NONE)]);
+        release(&mut p, q);
+        p.app.pick_arrow(0);
+        p.frames(vec![], 2);
+    }
+    assert!(hit, "kein Biegepunkt gefunden");
+    assert_ne!(before.0, p.app.s.map.arrows[0].bend);
+    p.frame(vec![key(Key::Escape, Modifiers::NONE)]);
+    assert_eq!(before, (p.app.s.map.arrows[0].bend, p.app.s.map.arrows[0].look.clone()));
+    assert_eq!(p.app.sel_arrow, Some(0), "die Beziehung bleibt ausgewählt");
+}
+
+/// Tippen auf einem ausgewählten Punkt schreibt in der getippten Reihenfolge, auch wenn die
+/// Schreibmarke im vorigen Punkt am Anfang stand.
+#[test]
+fn typing_starts_behind_the_first_letter() {
+    let mut p = probe();
+    let (a1, a2) = (id(&p, "A1"), id(&p, "A2"));
+    p.app.start_edit(a1, false, None);
+    p.frames(vec![], 3);
+    p.frame(vec![key(Key::Home, Modifiers::NONE)]);
+    p.frame(vec![key(Key::Enter, Modifiers::NONE)]);
+    assert!(p.app.edit.is_none());
+    p.app.s.sel = a2;
+    p.frames(vec![], 2);
+    for t in ["N", "e", "u"] {
+        p.frame(vec![Event::Text(t.into())]);
+    }
+    p.frame(vec![key(Key::Enter, Modifiers::NONE)]);
+    assert_eq!(p.app.s.map.nodes[a2].text, "Neu");
+    // beim Bearbeiten steht sie am Ende
+    p.frames(vec![], 2);
+    p.frame(vec![key(Key::F2, Modifiers::NONE)]);
+    p.frames(vec![], 2);
+    p.frame(vec![Event::Text("!".into())]);
+    p.frame(vec![key(Key::Enter, Modifiers::NONE)]);
+    assert_eq!(p.app.s.map.nodes[a2].text, "Neu!");
+}
+
+/// Doppelklick auf ein Register blendet das Menüband aus und wieder ein, auch auf dem offenen Register.
+#[test]
+fn double_click_on_a_tab_toggles_the_ribbon() {
+    for name in ["Start", "Ansicht"] {
+        let mut p = probe();
+        for collapsed in [true, false] {
+            let (_, texts) = p.frames(vec![], 6);
+            let at = texts.iter().find(|(r, t)| t == name && r.top() < 80.0).unwrap().0.center();
+            p.step = 0.05;
+            p.frame(vec![Event::PointerMoved(at)]);
+            for pressed in [true, false, true, false] {
+                p.frame(vec![button(at, pressed, Modifiers::NONE)]);
+            }
+            p.step = 0.25;
+            assert_eq!(p.app.ribbon_collapsed, collapsed, "{name}");
+        }
+    }
+}
+
+/// „Suchen und Ersetzen“ wie in Word: Ersetzen geht danach zum nächsten Treffer.
+#[test]
+fn replace_moves_on_to_the_next_match() {
+    let mut p = probe();
+    let (a1, a2) = (id(&p, "A1"), id(&p, "A2"));
+    p.app.replace_case = true;
+    p.app.s.sel = id(&p, "Ast B");
+    p.app.replace = Some(("Ast".into(), "Zweig".into()));
+    p.frames(vec![], 4);
+    let press = |p: &mut Probe, name: &str| {
+        let (_, texts) = p.frames(vec![], 3);
+        let at = texts.iter().rev().find(|(_, t)| t == name).unwrap().0.center();
+        click(p, at, Modifiers::NONE);
+    };
+    let name = |p: &Probe| p.app.s.map.nodes[p.app.s.sel].text.clone();
+    press(&mut p, "Weitersuchen");
+    assert_eq!(name(&p), "Ast A", "nach dem letzten Treffer wieder von vorn");
+    press(&mut p, "Ersetzen");
+    assert_eq!(name(&p), "Ast B");
+    press(&mut p, "Ersetzen");
+    assert_eq!(name(&p), "Zweig B", "kein Treffer mehr: der Punkt bleibt ausgewählt");
+    assert!(p.app.s.map.nodes[a1].text == "A1" && p.app.s.map.nodes[a2].text == "A2");
+    assert_eq!(p.app.s.map.preorder().into_iter().filter(|&i| p.app.s.map.nodes[i].text.starts_with("Zweig")).count(), 2);
+}

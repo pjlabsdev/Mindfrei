@@ -6,6 +6,7 @@ pub mod colors;
 pub mod comments;
 pub mod crypt;
 pub mod edraw;
+pub mod effects;
 pub mod engine;
 pub mod export;
 pub mod fonts;

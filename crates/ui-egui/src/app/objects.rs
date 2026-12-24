@@ -12,6 +12,7 @@ use serde_json::Value as Json;
 mod formula_win;
 mod boards;
 mod cards;
+pub(super) use cards::card_matches;
 use cards::*;
 #[cfg(test)]
 mod drag_tests;

@@ -84,6 +84,11 @@ impl Mindfrei {
 
     /// Klick mit Strg/Cmd (umschalten) oder Umschalt (Bereich unter Geschwistern).
     pub(in crate::app) fn select_click(&mut self, id: NodeId, cmd: bool, shift: bool) {
+        // nach einem Klick ins Leere ist nichts ausgewählt, wozu der Punkt käme
+        if self.deselected.take() == Some(self.s.sel) && self.multi.is_empty() {
+            self.s.sel = id;
+            return;
+        }
         if cmd {
             if id == self.s.sel {
                 if let Some(&other) = self.multi.iter().next() {

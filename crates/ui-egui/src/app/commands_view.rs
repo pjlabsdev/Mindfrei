@@ -53,7 +53,11 @@ impl Mindfrei {
             }
             "view.collapseAll" => self.set_fold_all(true),
             "view.expandAll" => self.set_fold_all(false),
-            "view.panel" => self.show_panel = !self.show_panel,
+            "view.panel" => {
+                self.show_panel = !self.show_panel;
+                // „Eigenschaften“ meint den Inhalt; den Formatbereich öffnet „Thema formatieren“
+                self.pane_page = if self.show_panel { inspector::Page::Content } else { self.pane_page };
+            }
             "view.ribbon" => self.ribbon_collapsed = !self.ribbon_collapsed,
             "find" => self.open_search(),
             "find.next" => self.next_hit(),
@@ -158,7 +162,15 @@ impl Mindfrei {
                 let v = !self.s.map.style.numbering;
                 self.exec("style.set", json!({"numbering": v}));
             }
-            "file.autosave" => self.autosave = !self.autosave,
+            "file.autosave" => {
+                self.autosave = !self.autosave;
+                // wie in Word: Ohne Datei gibt es nichts, wohin gespeichert würde
+                #[cfg(not(target_arch = "wasm32"))]
+                if self.autosave && self.s.path.is_none() {
+                    self.commit_edit();
+                    self.backstage = Some(backstage::Page::SaveAs);
+                }
+            }
             "file.backstage" => {
                 self.commit_edit();
                 self.backstage = Some(backstage::Page::Home);
@@ -177,18 +189,14 @@ impl Mindfrei {
                 self.manual.show(Some(at));
             }
             "node.before" | "node.parent" => {
-                self.commit_edit();
-                let cmd = if id == "node.before" { "node.addBefore" } else { "node.addParent" };
-                if let Some(v) = self.exec(cmd, json!({})) {
-                    let nid = v["id"].as_u64().unwrap_or(0) as usize;
-                    self.start_edit(nid, true, None);
-                }
+                self.add_and_edit(if id == "node.before" { "node.addBefore" } else { "node.addParent" }, json!({}));
             }
             "edit.selectAll" => {
                 // alle sichtbaren Punkte (im Fokus nur den Teilbaum)
                 let root = self.view_root.unwrap_or(self.s.map.root);
                 let mut stack = vec![root];
                 self.multi.clear();
+                (self.sel_arrow, self.deselected) = (None, None);
                 while let Some(id) = stack.pop() {
                     if id != self.s.sel {
                         self.multi.insert(id);

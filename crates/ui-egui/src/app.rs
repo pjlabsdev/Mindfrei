@@ -94,11 +94,16 @@ mod confirm;
 mod native;
 #[cfg(not(target_arch = "wasm32"))]
 mod outside;
+#[cfg(not(target_arch = "wasm32"))]
+mod open_files;
+#[cfg(not(target_arch = "wasm32"))]
+pub use open_files::listen_for_files;
 mod render;
 mod welcome;
 mod fonts_rt;
 mod label_edit;
 mod frame;
+mod view_keys;
 mod zoom;
 mod motion;
 pub(crate) use settings::*;
@@ -165,15 +170,14 @@ struct Sheet {
 }
 
 /// Hell/Dunkel der Arbeitsfläche (Papier), unabhängig von der Oberfläche: so lässt sich
-/// die Druckansicht prüfen, während Menüband und Fenster dunkel bleiben.
+/// die Druckansicht prüfen, während Menüband und Fenster dunkel bleiben. Gilt für Mindmaps ohne
+/// Designvorlage; eine Vorlage sieht immer gleich aus.
 #[derive(Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 pub enum CanvasMode {
     #[default]
     Light,
     Dark,
     FollowUi,
-    /// jedes Design so, wie es gezeichnet ist – nur für Exporte ohne Arbeitsfläche
-    Original,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -361,6 +365,7 @@ pub struct Mindfrei {
     fonts_ctx: egui::Context,
     drag_pos: Option<Pos2>,
     show_panel: bool,
+    pane_page: inspector::Page,
     status: String,
     /// Hinweis, warum etwas gerade nicht geht
     notice: Option<notice::Notice>,
@@ -515,6 +520,8 @@ mod smoke;
 mod buttons;
 #[cfg(test)]
 mod effect_tests;
+#[cfg(test)]
+mod mouse_tests;
 #[cfg(test)]
 mod line_tests;
 #[cfg(test)]

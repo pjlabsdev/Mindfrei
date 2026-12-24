@@ -139,19 +139,19 @@ pub(super) fn specs() -> Vec<CommandSpec> {
         s.map.nodes[id].text = t;
         Ok(json!({"text": s.map.nodes[id].text}))
     }),
-    cmd!("node.shadow", "Schatten", ["Format", "Thema"], None, "{id|path|find?, shadow?: bool (sonst umschalten)}", always, |s, p| {
+    cmd!("node.border", "Rahmen", ["Format", "Thema"], None, "{id|path|find?, color?: #rrggbb|null, width?: 0–20|null, dash?: solid|dashed|dotted|null, transparency?: 0–100|null, none?: bool|null (true: keine Linie)}", always, |s, p| {
         let id = s.target(p)?;
-        let on = p.get("shadow").and_then(Json::as_bool).unwrap_or(s.map.nodes[id].prop(P_SHADOW) != Some("true"));
-        s.map.nodes[id].set_prop(P_SHADOW, on.then_some("true"));
-        Ok(json!({"shadow": on}))
+        edit_kv(s, id, P_BORDER, p, &[("color", "color"), ("width", "width"), ("dash", "dash"), ("transparency", "percent"), ("none", "bool")])
     }),
-    cmd!("node.border", "Rahmen", ["Format", "Thema"], None, "{id|path|find?, color?: #rrggbb|null, width?: 0–20|null, dash?: solid|dashed|dotted|null}", always, |s, p| {
+    cmd!("node.fill", "Füllung", ["Format", "Thema"], None, "{id|path|find?, color?: #rrggbb|none|null (Farbe; none: keine Füllung, null: wie das Design), transparency?: 0–100|null, gradient?: none|vertical|horizontal|radial|null, to?: #rrggbb|null (zweite Farbe), pattern?: none|stripes|dots|grid|cross|null}", always, |s, p| {
         let id = s.target(p)?;
-        edit_kv(s, id, P_BORDER, p, &[("color", "color"), ("width", "width"), ("dash", "dash")])
-    }),
-    cmd!("node.fill", "Füllung", ["Format", "Thema"], None, "{id|path|find?, gradient?: none|vertical|horizontal|radial|null, to?: #rrggbb|null (zweite Farbe), pattern?: none|stripes|dots|grid|cross|null}", always, |s, p| {
-        let id = s.target(p)?;
-        edit_kv(s, id, P_FILL, p, &[("gradient", "gradient"), ("to", "color"), ("pattern", "pattern")])
+        // erst prüfen, dann ändern
+        let color = color_param(p, "color")?;
+        let r = edit_kv(s, id, P_FILL, p, &[("gradient", "gradient"), ("to", "color"), ("pattern", "pattern"), ("transparency", "percent")])?;
+        if p.get("color").is_some() {
+            s.map.nodes[id].background = color;
+        }
+        Ok(r)
     }),
     cmd!("node.line", "Astlinie", ["Format", "Astfarbe"], None, "{id|path|find?, width?: 0–20|null, dash?: solid|dashed|dotted|null, arrow?: bool|null} – Linie vom Elternpunkt zu diesem Punkt", not_root, |s, p| {
         let id = s.target(p)?;

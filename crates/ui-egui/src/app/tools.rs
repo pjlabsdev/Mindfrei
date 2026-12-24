@@ -40,6 +40,21 @@ enum Dlg {
 }
 
 /// Ids aus einem Ergebnis `{"ids": [...]}`.
+/// Zeitpunkt einer Sicherung in der Ortszeit („Heute, 9:02:15“); ihr Dateiname nennt ihn in UTC.
+fn version_time(name: &str) -> String {
+    #[cfg(not(target_arch = "wasm32"))]
+    if let Some(utc) = name.get(..19).and_then(|t| chrono::NaiveDateTime::parse_from_str(t, "%Y-%m-%d_%H-%M-%S").ok()) {
+        let local = utc.and_utc().with_timezone(&chrono::Local).naive_local();
+        let time = local.format("%H:%M:%S").to_string();
+        return match (chrono::Local::now().date_naive() - local.date()).num_days() {
+            0 => crate::i18n::trf("Heute, {}", &[&time]),
+            1 => crate::i18n::trf("Gestern, {}", &[&time]),
+            _ => crate::i18n::date(&local.format("%Y-%m-%d, %H:%M:%S").to_string()),
+        };
+    }
+    name.trim_end_matches(".mm").to_string()
+}
+
 fn ids_of(v: &serde_json::Value) -> Vec<NodeId> {
     v["ids"].as_array().map(|a| a.iter().filter_map(|x| x.as_u64().map(|n| n as usize)).collect()).unwrap_or_default()
 }
@@ -295,7 +310,7 @@ impl Mindfrei {
                     egui::ScrollArea::vertical().max_height(320.0).show(ui, |ui| {
                         for v in list.iter() {
                             ui.horizontal(|ui| {
-                                ui.label(v.trim_end_matches(".mm").replacen('_', "  ", 1).replace('-', ":").replacen(':', "-", 2));
+                                ui.label(version_time(v));
                                 if ui.button(crate::i18n::tr("Wiederherstellen")).clicked() {
                                     restore = Some(v.clone());
                                 }
@@ -388,3 +403,18 @@ impl Mindfrei {
 
 #[cfg(test)]
 mod key_tests;
+
+#[cfg(all(test, not(target_arch = "wasm32")))]
+mod version_tests {
+    use super::version_time;
+
+    #[test]
+    fn versions_show_local_time() {
+        let now = chrono::Utc::now();
+        let today = version_time(&now.format("%Y-%m-%d_%H-%M-%S-001.mm").to_string());
+        let hour = now.with_timezone(&chrono::Local).format("%H:%M:%S").to_string();
+        assert!(today.ends_with(&hour), "{today}");
+        assert!(!version_time("2025-03-04_10-20-30-002.mm").contains('_'));
+        assert_eq!(version_time("Eigene.mm"), "Eigene");
+    }
+}

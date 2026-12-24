@@ -59,7 +59,7 @@ A faixa de opções reúne todos os comandos em guias. Cada guia tem grupos, por
 - **Exibir:** mapa mental, esquema, Gantt, brainstorming, Kanban, foco, claro e escuro, opções de exibição, zoom, recolher e expandir e macros.
 - **Slides:** criar, ordenar e apresentar slides.
 - **Ajuda:** este guia de uso, atalhos de teclado, atualizações e informações sobre o programa.
-- **Formatar:** forma, borda, preenchimento, sombra, tamanho e linha dos tópicos selecionados, cor do ramo, marcador e ícones. A guia aparece na cor de destaque depois das outras enquanto houver tópicos selecionados; ela some após um clique em área vazia ou quando uma relação está selecionada.
+- **Formatar:** preenchimento, contorno e efeitos da forma, forma, tamanho e linha dos tópicos selecionados, cor do ramo, marcador e ícones. A guia aparece na cor de destaque depois das outras enquanto houver tópicos selecionados; ela some após um clique em área vazia ou quando uma relação está selecionada.
 - **Formato da linha:** forma, cor, espessura e setas da relação selecionada, além de frente e fundo. A guia aparece depois das outras enquanto houver uma relação selecionada.
 - **Formato de Imagem:** edição da imagem do tópico selecionado: correções, cor, efeitos, estilos, borda, posição, rotação, recorte e tamanho. A guia aparece no final enquanto houver um tópico com imagem selecionado.
 - **Carimbo:** só aparece enquanto você edita um carimbo.
@@ -93,6 +93,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 - No canto inferior esquerdo aparecem mensagens, por exemplo quantos tópicos estão selecionados. Ao lado ficam as guias das páginas.
 - No canto inferior direito ficam **Foco**, as cinco exibições (mapa mental, esquema, Gantt, brainstorming, Kanban) e o controle de zoom com a porcentagem. Na exibição Gantt, o controle muda a escala de tempo; exibições sem zoom mostram o controle em cinza.
 - **Exibir › Propriedades** abre à direita um painel lateral onde você edita o texto, a nota, o link, a tarefa e outros dados do tópico selecionado. Um clique em um título recolhe ou expande a seção; isso fica salvo para todos os tópicos.
+- **Formatar tópico** no menu de contexto e no menu do Mac ou **Painel Formatar** na guia **Formatar** abrem à direita o painel de formatação, organizado como no Word e no Excel. **Opções de Forma** reúne preenchimento e linha, efeitos, e tamanho e propriedades, além das correções de imagem quando o tópico tem uma; **Opções de Texto**, fonte, preenchimento de texto e caixa de texto; **Conteúdo**, texto, nota, link e tarefa. Cada alteração vale na hora para todos os tópicos selecionados.
 - **Exibir › Mapa geral** mostra no canto inferior direito uma pequena visão geral; um clique nela leva até aquele ponto.
 
 # Criar e editar tópicos {#bearbeiten}
@@ -301,9 +302,10 @@ Selecione um tópico ou uma relação. Aparecem alças redondas na linha; arrast
 ## Aparência do tópico (guia Formatar)
 
 - **Forma:** uma forma própria para este tópico, como retângulo, arredondado, elipse, losango, hexágono, nuvem, nota ou só sublinhado.
-- **Borda:** cor, espessura e tipo de traço.
-- **Preenchimento:** cor, gradiente e padrão.
-- **Sombra** sob o tópico.
+- **Contorno da Forma:** cor, espessura e tipo de traço da linha em volta do tópico, também **Sem linha**.
+- **Preenchimento da Forma:** cor, gradiente e padrão.
+- **Efeitos de Forma:** sombra e brilho.
+- **Painel Formatar:** todas as configurações em detalhe, além da transparência e da cor, do ângulo, da distância e do desfoque da sombra.
 - **Tamanho:** largura fixa do texto, altura mínima e margem interna.
 - **Linha do ramo:** espessura, tipo de traço e seta da linha que leva a este tópico.
 - **Cor do ramo:** cor do ramo inteiro; **Automático** a obtém do design.
@@ -376,7 +378,7 @@ A guia **Layout** oferece 92 temas de design, 27 deles nos grupos **Criativos** 
 
 ## Papel claro e escuro
 
-**Exibir › Modo escuro** oferece **Papel claro**, **Papel escuro** ou **Como a interface**, seja o programa claro ou escuro. Todos os modelos de design e temas de cores passam para a versão clara ou escura, também nas galerias, na exportação e na impressão. Formas, linhas e cores fortes permanecem. Uma cor de fundo própria tem prioridade.
+**Exibir › Modo escuro** oferece **Papel claro**, **Papel escuro** ou **Como a interface**, seja o programa claro ou escuro. Isso vale para mapas sem modelo de design. Os modelos de design e temas de cores têm sempre a mesma aparência no modo claro e escuro, exatamente como são impressos e exportados.
 
 ## Página e papel
 
@@ -418,7 +420,7 @@ O mapa como lista recuada, como em um editor de texto. `Tab` e `Shift+Tab` mudam
 
 Todos os tópicos com início e fim como barras em uma linha do tempo, com responsável e progresso.
 
-- Você cria tarefas com **Inserir › Tarefa**.
+- Você cria tarefas com **Inserir › Tarefa**. Ou aqui mesmo: **+ Tarefa** acima do diagrama ou `Enter` cria uma tarefa depois da selecionada, `F2` muda o nome e `Delete` a exclui. As setas vão de linha em linha e recolhem ou expandem; um clique direito mostra o menu da tarefa. Com `⌘` ou `Shift` pressionada você seleciona várias.
 - **Marco:** No painel **Propriedades**, seção **Tarefa**, escolha **Marco** em **Tipo** e informe a data. Ele aparece como losango no cronograma. Uma tarefa que começa e termina no mesmo dia vira marco sozinha; com **Tarefa** ela continua sendo uma barra. O botão **Marco** acima do diagrama também alterna.
 - Arraste uma barra com o mouse para mover a tarefa; arraste a extremidade esquerda ou direita para mudar só o **Início** ou o **Término**. A nova data aparece enquanto você arrasta; `Esc` cancela.
 - **Vincular tarefas:** passe sobre uma linha e arraste o pequeno círculo à direita da barra até outra tarefa. Ela então só começa depois da primeira. Sem arrastar, use **Vincular**: selecione uma tarefa, pressione o botão e clique na segunda.
@@ -442,7 +444,7 @@ Reúna ideias rapidamente: digite uma ideia na caixa **Nova ideia** e pressione 
 
 ## Kanban
 
-Os tópicos principais viram colunas e seus subtópicos, cartões. Arraste cartões entre as colunas para mudar o status. O espaço vazio mostra onde o cartão vai ficar; Esc cancela. **Filtrar cartões** mostra só os cartões correspondentes, **Ordenar** os organiza.
+Os tópicos principais viram colunas e seus subtópicos, cartões. Arraste cartões entre as colunas para mudar o status. O espaço vazio mostra onde o cartão vai ficar; Esc cancela. **Filtrar cartões** mostra só os cartões correspondentes, **Ordenar** os organiza. As setas vão de cartão em cartão, `Enter` cria um novo abaixo, `F2` muda o texto e `Delete` exclui. Um clique direito no cabeçalho de uma coluna permite renomeá-la ou movê-la.
 
 # Slides e apresentação {#folien}
 
@@ -457,12 +459,12 @@ A guia **Slides** transforma o mapa em apresentação.
 
 ## Visão dos slides
 
-**Visão dos slides** abre à esquerda o painel de slides. Um clique mostra o tópico do slide, um clique duplo o renomeia. Ordene os slides com “Mover slide para frente” e “Mover slide para trás”; você também pode escolher a profundidade de cada slide e iniciar uma apresentação a partir dele.
+**Visão dos slides** abre à esquerda o painel com uma miniatura de cada slide. Um clique mostra o tópico do slide, um clique duplo o renomeia e arrastar ordena os slides. Abaixo do slide selecionado você escolhe a profundidade, move-o, inicia a apresentação a partir dele ou o exclui.
 
 ## Apresentar
 
 - **Do começo** (`F5`) ou **Do slide atual** (`Shift+F5`).
-- Avance com `→`, `barra de espaço`, `Enter` ou Page Down; volte com `←` ou Page Up. `Esc` encerra.
+- Avance com `→`, `barra de espaço`, `Enter` ou Page Down; volte com `←` ou Page Up. `Esc` encerra. `Home` e `End` vão ao primeiro e ao último slide. `B` deixa a tela preta e `W` branca; a próxima tecla traz o slide de volta. Depois do último vem um slide final preto.
 - Ferramentas durante a apresentação: `L` apontador laser, `P` caneta, `M` marca-texto, `R` borracha, `0` sem ferramenta, `C` apaga os desenhos do slide. A barra de ferramentas aparece no alto quando o mouse vai até lá.
 - **Ramo a ramo:** o mapa cresce tópico a tópico na ordem de leitura, com cronômetro.
 
@@ -613,7 +615,7 @@ Abaixo da pré-visualização você amplia e reduz a folha, mostra a largura da 
 ## Localizar e substituir
 
 - `⌘F` coloca o cursor na caixa de pesquisa à direita da faixa de opções. As ocorrências são destacadas enquanto você digita; `Enter` vai para a próxima. A lista à esquerda mostra todas as ocorrências, também as de notas, tabelas e comentários; um clique leva até elas.
-- `⌘H` abre **Localizar e substituir**. A janela continua aberta enquanto você trabalha no mapa.
+- `⌘H` abre **Localizar e substituir**. A janela continua aberta enquanto você trabalha no mapa. **Localizar seguinte** mostra o próximo resultado; **Substituir** altera o tópico selecionado e continua.
 
 ## Ortografia
 

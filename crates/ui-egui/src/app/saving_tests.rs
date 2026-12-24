@@ -125,3 +125,35 @@ fn a_created_pdf_can_be_opened_from_the_page() {
     assert!(shown(&mut p));
     std::fs::remove_dir_all(d).unwrap();
 }
+
+/// AutoSpeichern ohne Datei speicherte bisher stillschweigend nichts.
+#[test]
+fn autosave_without_a_file_asks_for_one() {
+    let mut a = headless::app(Map::new("Plan"));
+    a.run("file.autosave");
+    assert!(a.autosave && a.backstage == Some(backstage::Page::SaveAs));
+    a.backstage = None;
+    a.run("file.autosave");
+    assert!(!a.autosave && a.backstage.is_none());
+    a.s.path = Some("Plan.mm".into());
+    a.run("file.autosave");
+    assert!(a.autosave && a.backstage.is_none());
+}
+
+/// Importieren öffnet eine Mindmap wie Öffnen: Eine geschützte Datei fragt nach dem Kennwort.
+#[test]
+fn importing_a_protected_map_asks_for_the_password() {
+    let d = folder("geschuetzt");
+    let f = d.join("Geheim.mm");
+    let mut s = Session::new(Map::new("Geheim"));
+    s.password = Some("abc".into());
+    s.save_to(f.clone()).unwrap();
+    let mut a = headless::app(Map::new("Offen"));
+    native::answer(Some(vec![f.clone()]), false);
+    a.request(Pending::Import);
+    assert!(a.password_dlg.is_some() && a.s.path.is_none());
+    // als Ast einfügen geht nicht ohne Kennwort, der Grund steht da
+    assert!(a.s.execute("file.merge", json!({"path": f})).unwrap_err().contains(crate::crypt::NEEDS_PASSWORD));
+    native::answer(None, false);
+    std::fs::remove_dir_all(d).unwrap();
+}

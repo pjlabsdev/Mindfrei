@@ -84,6 +84,8 @@ impl Mindfrei {
         self.flush_left_date(ctx);
         self.flush_closed_band(ctx);
         self.menubar_run(ctx);
+        #[cfg(not(target_arch = "wasm32"))]
+        self.take_opened_files(ctx);
         #[cfg(target_os = "macos")]
         chrome::lights::center(ctx);
         #[cfg(not(target_arch = "wasm32"))]
@@ -170,6 +172,7 @@ impl Mindfrei {
             self.run("help.manual");
         }
 
+        self.settle_view();
         let k = ribbon::Tok::of(self.theme());
         let bg = self.view_theme().background;
         if self.present.is_some() {
@@ -371,6 +374,7 @@ impl Mindfrei {
             designs: self.designs.clone(),
             recent_colors: self.recent_colors.clone(),
             show_panel: self.show_panel,
+            pane_page: self.pane_page,
             behaviour: self.beh.clone(),
             quick: self.quick.clone(),
         }

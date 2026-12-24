@@ -64,7 +64,10 @@ impl Mindfrei {
             return;
         }
         let text = initial.unwrap_or_else(|| self.s.map.nodes[id].text.clone());
-        self.s.sel = id;
+        if self.edit_in_view(id, &text) {
+            return;
+        }
+        self.pick_topic(id);
         self.edit = Some(Edit { id, text, focus: true, created });
         self.center_on = Some(id);
     }
@@ -162,6 +165,18 @@ impl Mindfrei {
         }
         self.backstage = None;
         self.show_panel = true;
+    }
+
+    /// Formatbereich auf einer Seite öffnen.
+    pub(super) fn open_format_pane(&mut self, page: inspector::Page) {
+        self.commit_edit();
+        self.open_topic_pane();
+        self.pane_page = page;
+    }
+
+    /// Ist der Formatbereich zu sehen (nicht der Reiter „Inhalt“)?
+    pub(super) fn format_pane_open(&self) -> bool {
+        self.show_panel && !self.tb_tools && self.pane_page != inspector::Page::Content
     }
 
     /// Vollbild verlassen, wenn der Befehl einen Bereich zeigt, den es dort nicht gibt; `true`, wenn der
@@ -262,19 +277,11 @@ impl Mindfrei {
     }
 
     pub(super) fn add_child(&mut self) {
-        self.commit_edit();
-        if let Some(v) = self.exec("node.addChild", json!({})) {
-            let id = v["id"].as_u64().unwrap_or(0) as usize;
-            self.start_edit(id, true, None);
-        }
+        self.add_and_edit("node.addChild", json!({}));
     }
 
     pub(super) fn add_sibling(&mut self) {
-        self.commit_edit();
-        if let Some(v) = self.exec("node.addSibling", json!({})) {
-            let id = v["id"].as_u64().unwrap_or(0) as usize;
-            self.start_edit(id, true, None);
-        }
+        self.add_and_edit("node.addSibling", json!({}));
     }
 
     /// Löscht die ausgewählte Beziehung, sonst die ausgewählten Punkte.
@@ -289,7 +296,7 @@ impl Mindfrei {
         if self.s.map.nodes[id].children.is_empty() || id == self.s.map.root {
             return;
         }
-        self.s.sel = id;
+        self.pick_topic(id);
         self.exec("node.toggleFold", json!({"id": id}));
     }
 
@@ -342,8 +349,8 @@ impl Mindfrei {
         let id = self.hits[i];
         self.hit_pos = i + 1;
         self.reveal(id);
-        self.s.sel = id;
-        self.deselected = None;
+        self.multi.clear();
+        self.pick_topic(id);
         self.center_on = Some(id);
     }
 
@@ -355,6 +362,13 @@ impl Mindfrei {
             self.sel_arrow = None;
             return;
         }
+        match self.view {
+            View::Gantt => return self.navigate_gantt(key),
+            View::Kanban | View::Brainstorm => return self.navigate_board(key),
+            View::Map | View::Outline => {}
+        }
+        // mehrere ausgewählt: wie in Office bleibt danach nur der Punkt, zu dem die Taste führt
+        self.multi.clear();
         if self.view != View::Map {
             let order = self.visible_order();
             let Some(pos) = order.iter().position(|&i| i == self.s.sel) else { return };
@@ -366,7 +380,7 @@ impl Mindfrei {
                 _ => None,
             };
             if let Some(t) = t {
-                self.s.sel = t;
+                self.pick_shown(t);
             }
             return;
         }

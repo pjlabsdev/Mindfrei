@@ -59,7 +59,7 @@ La cinta agrupa todos los comandos en pestañas. Cada pestaña tiene grupos, por
 - **Vista:** mapa mental, esquema, Gantt, lluvia de ideas, Kanban, enfoque, claro y oscuro, opciones de visualización, zoom, contraer y expandir y macros.
 - **Diapositivas:** crear, ordenar y presentar diapositivas.
 - **Ayuda:** esta guía de uso, atajos de teclado, actualizaciones e información del programa.
-- **Formato:** forma, borde, relleno, sombra, tamaño y línea de los temas seleccionados, color de la rama, marcador e iconos. La pestaña aparece en el color de énfasis detrás de las demás mientras haya temas seleccionados; desaparece al hacer clic en un espacio vacío o al seleccionar una relación.
+- **Formato:** relleno, contorno y efectos de forma, forma, tamaño y línea de los temas seleccionados, color de la rama, marcador e iconos. La pestaña aparece en el color de énfasis detrás de las demás mientras haya temas seleccionados; desaparece al hacer clic en un espacio vacío o al seleccionar una relación.
 - **Formato de línea:** forma, color, grosor y flechas de la relación seleccionada, además de delante y detrás. La pestaña aparece detrás de las demás mientras haya una relación seleccionada.
 - **Formato de imagen:** edición de la imagen del tema seleccionado: correcciones, color, efectos, estilos, borde, posición, giro, recorte y tamaño. La pestaña aparece al final mientras haya seleccionado un tema con imagen.
 - **Cajetín:** solo aparece mientras edita un cajetín.
@@ -93,6 +93,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 - Abajo a la izquierda aparecen mensajes, por ejemplo cuántos temas están seleccionados. Junto a ellos están las pestañas de las páginas.
 - Abajo a la derecha están **Enfoque**, las cinco vistas (mapa mental, esquema, Gantt, lluvia de ideas, Kanban) y el control de zoom con el porcentaje. En la vista Gantt, el control cambia la escala de tiempo; las vistas sin zoom lo muestran en gris.
 - **Vista › Propiedades** abre a la derecha un panel lateral donde edita el texto, la nota, el enlace, la tarea y otros datos del tema seleccionado. Un clic en un encabezado pliega o despliega su sección; se recuerda para todos los temas.
+- **Formato del tema** en el menú contextual y en el menú del Mac o **Panel de formato** en la pestaña **Formato** abren a la derecha el panel de formato, organizado como en Word y Excel. **Opciones de forma** reúne relleno y línea, efectos, y tamaño y propiedades, además de las correcciones de imagen si el tema tiene una; **Opciones de texto**, fuente, relleno de texto y cuadro de texto; **Contenido**, texto, nota, enlace y tarea. Cada cambio se aplica al instante a todos los temas seleccionados.
 - **Vista › Mapa general** muestra abajo a la derecha una pequeña vista de conjunto; un clic allí salta a ese lugar.
 
 # Crear y editar temas {#bearbeiten}
@@ -301,9 +302,10 @@ Seleccione un tema o una relación. En la línea aparecen tiradores redondos; ar
 ## Aspecto del tema (pestaña Formato)
 
 - **Forma:** una forma propia para este tema, como rectángulo, redondeado, elipse, rombo, hexágono, nube, nota o solo subrayado.
-- **Borde:** color, grosor y tipo de trazo.
-- **Relleno:** color, degradado y trama.
-- **Sombra** bajo el tema.
+- **Contorno de forma:** color, grosor y tipo de trazo de la línea alrededor del tema, también **Sin línea**.
+- **Relleno de forma:** color, degradado y trama.
+- **Efectos de forma:** sombra e iluminado.
+- **Panel de formato:** todos los ajustes en detalle, además de la transparencia y el color, el ángulo, la distancia y el desenfoque de la sombra.
 - **Tamaño:** ancho de texto fijo, alto mínimo y margen interior.
 - **Línea de rama:** grosor, tipo de trazo y flecha de la línea que lleva a este tema.
 - **Color de la rama:** color de toda la rama; **Automático** lo toma del diseño.
@@ -376,7 +378,7 @@ La pestaña **Disposición** ofrece 92 temas de diseño, 27 de ellos en los grup
 
 ## Papel claro y oscuro
 
-**Vista › Modo oscuro** ofrece **Papel claro**, **Papel oscuro** o **Como la interfaz**, tanto si el programa es claro como oscuro. Todos los diseños y temas de color pasan a su versión clara u oscura, también en las galerías, al exportar y al imprimir. Las formas, las líneas y los colores intensos se mantienen. Un color de fondo propio tiene prioridad.
+**Vista › Modo oscuro** ofrece **Papel claro**, **Papel oscuro** o **Como la interfaz**, tanto si el programa es claro como oscuro. Esto se aplica a mapas sin diseño. Los diseños y temas de color se ven siempre igual en modo claro y oscuro, tal como se imprimen y exportan.
 
 ## Página y papel
 
@@ -418,7 +420,7 @@ El mapa como lista con sangrías, como en un procesador de textos. `Tab` y `May�
 
 Todos los temas con inicio y fin como barras en una línea de tiempo, con responsable y progreso.
 
-- Las tareas se crean con **Insertar › Tarea**.
+- Las tareas se crean con **Insertar › Tarea**. O aquí mismo: **+ Tarea** encima del diagrama o `Enter` crea una tarea después de la seleccionada, `F2` cambia su nombre y `Supr` la elimina. Las flechas van de fila en fila y contraen o expanden; un clic derecho muestra el menú de la tarea. Con `⌘` o `Mayús` pulsada se seleccionan varias.
 - **Hito:** En el panel **Propiedades**, sección **Tarea**, elija **Hito** en **Tipo** e introduzca su fecha. Aparece como un rombo en el calendario. Una tarea que empieza y termina el mismo día se convierte sola en hito; con **Tarea** sigue siendo una barra. El botón **Hito** sobre el diagrama también lo cambia.
 - Arrastre una barra con el ratón para mover la tarea; arrastre el extremo izquierdo o derecho para cambiar solo **Inicio** o **Fin**. Al arrastrar se ve la nueva fecha; `Esc` cancela.
 - **Vincular tareas:** pase por una fila y arrastre el pequeño círculo a la derecha de la barra hasta otra tarea. Esa tarea empieza entonces solo después de la primera. Sin arrastrar, use **Vincular**: seleccione una tarea, pulse el botón y haga clic en la segunda.
@@ -442,7 +444,7 @@ Recoja ideas rápidamente: escriba una idea en el cuadro **Nueva idea** y pulse 
 
 ## Kanban
 
-Los temas principales se convierten en columnas y sus subtemas en tarjetas. Arrastre tarjetas entre columnas para cambiar su estado. El hueco muestra dónde quedará la tarjeta; Esc cancela. **Filtrar tarjetas** muestra solo las tarjetas que coinciden, **Ordenar** las ordena.
+Los temas principales se convierten en columnas y sus subtemas en tarjetas. Arrastre tarjetas entre columnas para cambiar su estado. El hueco muestra dónde quedará la tarjeta; Esc cancela. **Filtrar tarjetas** muestra solo las tarjetas que coinciden, **Ordenar** las ordena. Las flechas van de tarjeta en tarjeta, `Enter` crea una nueva debajo, `F2` cambia el texto y `Supr` elimina. Un clic derecho en el encabezado de una columna permite cambiarle el nombre o moverla.
 
 # Diapositivas y presentación {#folien}
 
@@ -457,12 +459,12 @@ La pestaña **Diapositivas** convierte el mapa en una presentación.
 
 ## Vista de diapositivas
 
-**Vista de diapositivas** abre a la izquierda el panel de diapositivas. Un clic muestra el tema de la diapositiva, un doble clic le cambia el nombre. Ordene las diapositivas con «Mover diapositiva adelante» y «Mover diapositiva atrás»; también puede elegir la profundidad de cada diapositiva e iniciar una presentación desde ella.
+**Vista de diapositivas** abre a la izquierda el panel con una vista previa de cada diapositiva. Un clic muestra su tema, un doble clic le cambia el nombre y arrastrar ordena las diapositivas. Debajo de la diapositiva seleccionada puede elegir la profundidad, moverla, iniciar la presentación desde ella o eliminarla.
 
 ## Presentar
 
 - **Desde el principio** (`F5`) o **Desde la diapositiva actual** (`Mayús+F5`).
-- Avance con `→`, `barra espaciadora`, `Enter` o Av Pág; retroceda con `←` o Re Pág. `Esc` termina.
+- Avance con `→`, `barra espaciadora`, `Enter` o Av Pág; retroceda con `←` o Re Pág. `Esc` termina. `Inicio` y `Fin` saltan a la primera y a la última diapositiva. `B` pone la pantalla en negro y `W` en blanco; la siguiente tecla recupera la diapositiva. Tras la última aparece una diapositiva final negra.
 - Herramientas durante la presentación: `L` puntero láser, `P` lápiz, `M` marcador, `R` borrador, `0` sin herramienta, `C` borra los dibujos de la diapositiva. La barra de herramientas aparece arriba cuando el ratón va allí.
 - **Rama por rama:** el mapa crece tema a tema en el orden de lectura, con temporizador.
 
@@ -613,7 +615,7 @@ Debajo de la vista previa puede ampliar y reducir la hoja, mostrarla al ancho de
 ## Buscar y reemplazar
 
 - `⌘F` pone el cursor en el cuadro de búsqueda a la derecha de la cinta. Las coincidencias se resaltan mientras escribe; `Enter` salta a la siguiente. La lista de la izquierda muestra todas las coincidencias, también las de notas, tablas y comentarios; un clic lleva hasta ellas.
-- `⌘H` abre **Buscar y reemplazar**. La ventana sigue abierta mientras trabaja en el mapa.
+- `⌘H` abre **Buscar y reemplazar**. La ventana sigue abierta mientras trabaja en el mapa. **Buscar siguiente** muestra la siguiente coincidencia; **Reemplazar** cambia el tema seleccionado y continúa.
 
 ## Ortografía
 

@@ -336,7 +336,8 @@ Wie die Oberfläche	Comme l’interface
 Map hell wie gedruckt, auch bei dunkler Oberfläche	Carte claire comme imprimée, même avec une interface sombre
 Map auf dunklem Grund	Carte sur fond sombre
 Arbeitsfläche folgt hell/dunkel der Oberfläche	Le canevas suit le mode clair/sombre de l’interface
-Hell zeigt die Map wie gedruckt, auch bei dunkler Oberfläche.	Clair affiche la carte comme imprimée, même avec une interface sombre.
+Gilt für Mindmaps ohne Designvorlage. Eine Vorlage sieht immer so aus wie gedruckt.	Vaut pour les cartes sans modèle de design. Un modèle a toujours l’aspect imprimé.
+Die Designvorlage bestimmt das Papier: Sie sieht hell wie dunkel so aus wie gedruckt.	Le modèle de design détermine le papier : en mode clair ou sombre, il a l’aspect imprimé.
 Automatisch (hell/dunkel wie die Arbeitsfläche)	Automatique (clair/sombre comme le canevas)
 Dunkelmodus der Oberfläche (Rechtsklick: Oberfläche und Arbeitsfläche getrennt einstellen)	Mode sombre de l’interface (clic droit : régler l’interface et le canevas séparément)
 Arbeitsfläche hell/dunkel umschalten	Basculer le canevas clair/sombre
@@ -1157,10 +1158,10 @@ Maßstab: 1 Blatt	Échelle : 1 feuille
 Kopfzeile auf jedem Blatt: links, Mitte, rechts – auch in Druck und PDF	En-tête sur chaque feuille : gauche, centre, droite – aussi à l'impression et en PDF
 Eigener:	Personnalisé :
 Mitte	Centre
-Platzhalter (anklicken fügt in „Rechts“ ein):	Champs (cliquer pour ajouter à « Droite ») :
+Platzhalter (anklicken fügt in das zuletzt gewählte Feld ein):	Champs (cliquer pour ajouter au dernier champ utilisé) :
 Titel der Map	Titre de la carte
 heutiges Datum	date du jour
-Seitenzahl	numéro de page
+Seitenzahl	Numéro de page
 Anzahl Seiten	nombre de pages
 Dateiname	nom du fichier
 Titel · Datum · Seite x von y	Titre · date · page x sur y
@@ -1391,7 +1392,6 @@ Linksbündig / Zentriert / Rechtsbündig	Aligner à gauche / Centrer / Aligner �
 Menüband ein- und ausblenden	Afficher ou masquer le ruban
 Schrift größer / kleiner	Agrandir / réduire la police
 Schrift um 1 pt größer / kleiner	Police 1 pt plus grande / plus petite
-Zeichenformat löschen	Effacer la mise en forme des caractères
 Schrift um 1 pt größer	Police 1 pt plus grande
 Schrift um 1 pt kleiner	Police 1 pt plus petite
 Format kopieren	Copier la mise en forme
@@ -1733,8 +1733,6 @@ Eine andere Mindmap als Hauptast oder als weitere Seiten übernehmen	Reprendre u
 Ellipse	Ellipse
 Exportiert:	Exporté :
 Farbe	Couleur
-Farbe, Stärke und Strichart des Rahmens	Couleur, épaisseur et trait de la bordure
-Farbverlauf und Muster	Dégradé et motif
 Feste Textbreite, Mindesthöhe und Innenrand	Largeur de texte fixe, hauteur minimale et marge intérieure
 Form des Themas	Forme du sujet
 Form wie das Design	Forme du design
@@ -1786,9 +1784,9 @@ Ordnerstruktur importieren …	Importer une arborescence …
 Pfeil am Ende	Flèche à la fin
 Punkte mit … auswählen	Sélectionner les sujets avec …
 Rahmen	Bordure
+Blatt|Rahmen	Cadre
 Raute	Losange
 Schatten	Ombre
-Schatten unter dem Thema	Ombre sous le sujet
 Sechseck	Hexagone
 Senkrecht	Vertical
 Senkrecht verteilen	Répartir verticalement
@@ -2086,7 +2084,8 @@ Mit „Später“ bleibt die Sicherung bis zum nächsten Start erhalten.	Avec «
 Als:	Comme :
 Suchen nach:	Rechercher :
 Ersetzen durch:	Remplacer par :
-„Ersetzen“ wirkt im ausgewählten Punkt.	« Remplacer » agit sur le sujet sélectionné.
+„Ersetzen“ ändert den ausgewählten Punkt und geht zum nächsten Treffer.	« Remplacer » modifie le sujet sélectionné et passe au résultat suivant.
+Weitersuchen	Rechercher le suivant
 Alle Folien löschen	Supprimer toutes les diapositives
 Folie erstellen	Créer une diapositive
 Folie löschen	Supprimer la diapositive
@@ -2124,7 +2123,6 @@ Folienleiste schließen	Fermer le volet des diapositives
 Automatische Folge: Übersicht, dann je Hauptast eine Folie. Jede Änderung legt eigene Folien an.	Suite automatique : vue d'ensemble, puis une diapositive par branche principale. Toute modification crée vos propres diapositives.
 Folie mit dem ausgewählten Thema und seinen Unterpunkten	Diapositive avec le sujet sélectionné et ses sous-sujets
 Folien neu erstellen: Übersicht, dann je Hauptast eine Folie	Recréer les diapositives : vue d'ensemble, puis une par branche principale
-Klick zeigt das Thema, Doppelklick benennt um	Clic : afficher le sujet, double-clic : renommer
 Alle Ebenen	Tous les niveaux
 Nur das Thema	Sujet seul
 1 Ebene	1 niveau
@@ -2465,6 +2463,7 @@ Rechtschreibung der ganzen Map prüfen (F7)	Vérifier l'orthographe de toute la 
 Falsch geschriebene Wörter beim Bearbeiten rot unterstreichen	Souligner en rouge les mots mal orthographiés lors de la modification
 Rechtschreibprüfung beim Schreiben an	Vérification pendant la saisie activée
 Rechtschreibprüfung beim Schreiben aus	Vérification pendant la saisie désactivée
+Kein Wörterbuch gefunden	Aucun dictionnaire trouvé
 Kein Wörterbuch für „{}“ gefunden. Mindfrei nutzt Hunspell-Wörterbücher des Systems oder von LibreOffice.	Aucun dictionnaire trouvé pour « {} ». Mindfrei utilise les dictionnaires Hunspell du système ou ceux de LibreOffice.
 Wörterbuch: {}	Dictionnaire : {}
 Keine Rechtschreibfehler gefunden.	Aucune faute d'orthographe trouvée.
@@ -3391,10 +3390,8 @@ Befehlsbezeichnungen immer anzeigen	Toujours afficher les étiquettes
 Beispieltext	Exemple de texte
 Das ist keine Anpassungsdatei von Mindfrei.	Ce n’est pas un fichier de personnalisation Mindfrei.
 Farbe:	Couleur :
-Form und Füllung	Forme et remplissage
 Form und Linie der Map	Forme et lignes de la carte
 Form:	Forme :
-Füllung:	Remplissage :
 Ganze Map	Carte entière
 Hinzufügen »	Ajouter »
 Häufig verwendete Befehle	Commandes courantes
@@ -3403,7 +3400,6 @@ Importiert: Symbolleiste und eigene Tastenkürzel	Importé : barre d’outils et
 Linienführung:	Tracé des lignes :
 Menüband reduzieren	Réduire le ruban
 Mindfrei-Anpassung	Personnalisation Mindfrei
-Muster:	Motif :
 Nur Symbolleiste für den Schnellzugriff zurücksetzen	Réinitialiser uniquement la barre d’outils Accès rapide
 Prozent:	Pourcentage :
 Registerkarte „{}“	Onglet « {} »
@@ -3411,7 +3407,6 @@ Schriftart:	Police :
 Schriftfarbe:	Couleur de police :
 Schriftgrad:	Taille :
 Schriftschnitt:	Style de police :
-Strichart:	Type de tiret :
 Symbolleiste für den Schnellzugriff	Barre d’outils Accès rapide
 Symbolleiste für den Schnellzugriff:	Barre d’outils Accès rapide :
 Symbolleiste für den Schnellzugriff anpassen …	Personnaliser la barre d’outils Accès rapide …
@@ -3424,13 +3419,11 @@ Unter dem Menüband anzeigen	Afficher en dessous du ruban
 Unter dem Menüband	En dessous du ruban
 Über dem Menüband anzeigen	Afficher au-dessus du ruban
 Über dem Menüband	Au-dessus du ruban
-Verlauf:	Dégradé :
 Weitere Befehle …	Autres commandes …
 Weitere Steuerelemente	Autres contrôles
 Zeilenabstand:	Interligne :
 Zoommodus	Facteur de zoom
 Zu Symbolleiste für den Schnellzugriff hinzufügen	Ajouter à la barre d’outils Accès rapide
-Zweite Farbe:	Deuxième couleur :
 « Entfernen	« Supprimer
 Absatz-Dialog	Boîte de dialogue Paragraphe
 Absatz: Ausrichtung, Zeilenabstand, Textbreite und Innenrand	Paragraphe : alignement, interligne, largeur du texte et marge intérieure
@@ -3442,7 +3435,6 @@ Schnellzugriff über oder unter dem Menüband	Accès rapide au-dessus ou en dess
 Schriftart-Dialog	Boîte de dialogue Police
 Schriftart: Schrift, Schnitt, Größe, Farbe und Effekte mit Vorschau	Police : police, style, taille, couleur et effets avec aperçu
 Seitenansicht und Drucken	Aperçu et impression
-Thema formatieren: Form, Füllung, Rahmen, Schatten, Größe und Astlinie	Mettre en forme le sujet : forme, remplissage, bordure, ombre, taille et ligne de branche
 Zoom-Dialog	Boîte de dialogue Zoom
 Zoom: feste Stufen, ganze Map, Auswahl oder eigener Wert	Zoom : niveaux fixes, carte entière, sélection ou valeur libre
 Felder des Schriftkopfs bearbeiten	Modifier les champs du cartouche
@@ -4322,6 +4314,8 @@ Größe:	Taille :
 Layout:	Disposition :
 Halbtransparent	Translucide
 Gekachelt	En mosaïque
+Füllung|Verlauf	Dégradé
+Füllung|Punkte	Points
 Füllung|Muster	Motif
 Hinweis schließen	Fermer le message
 Hinweise einstellen	Régler les messages
@@ -4505,3 +4499,54 @@ der Kommentar lautet schon so	le commentaire est déjà ainsi
 {} Punkte frei verschoben – „Lage zurücksetzen“ holt sie zurück	{} sujets déplacés librement – « Réinitialiser la position » les remet en place
 {} Punkte umgehängt	{} sujets rattachés ailleurs
 Freie Lage ist aus: Umschalt + Ziehen verschiebt die Auswahl	Position libre désactivée : Maj + glisser déplace la sélection
+Dauer	Durée
+Aufgabe danach einfügen	Insérer une tâche après
+Aufgabe darunter einfügen	Insérer une sous-tâche
+Termine und Fortschritt …	Dates et avancement …
+Neue Aufgabe nach der ausgewählten anlegen (Enter)	Créer une tâche après la tâche sélectionnée (Entrée)
+Die Spalte steht schon ganz links	La colonne est déjà tout à gauche
+Die Spalte steht schon ganz rechts	La colonne est déjà tout à droite
+Klick zeigt das Thema, Doppelklick benennt um, Ziehen ordnet die Folien	Un clic affiche le sujet, un double-clic renomme, glisser réorganise les diapositives
+Ende der Präsentation. Zum Beenden klicken.	Fin de la présentation. Cliquez pour quitter.
+Beziehung formatieren	Mettre en forme la relation
+Eigene	Personnalisé
+Einfarbige Füllung	Remplissage uni
+Einfarbige Linie	Trait plein
+Farbe, Farbverlauf und Muster des Themas	Couleur, dégradé et motif du sujet
+Farbe, Stärke und Strichart der Linie um das Thema	Couleur, épaisseur et type de la ligne autour du sujet
+Farbverlauf	Remplissage dégradé
+Format-\nbereich	Volet\nFormat
+Formatbereich rechts öffnen: Füllung, Linie, Effekte, Größe und Text im Einzelnen einstellen	Ouvrir le volet de format à droite : régler en détail remplissage, trait, effets, taille et texte
+Formeffekte	Effets
+Formkontur	Contour
+Formoptionen	Options de forme
+Fülleffekt	Remplissage
+Füllung und Linie	Remplissage et trait
+Gesperrt	Verrouillé
+Größe und Eigenschaften	Taille et propriétés
+Kein Leuchten	Aucune lueur
+Kein Schatten	Aucune ombre
+Keine Füllung	Aucun remplissage
+Keine Linie	Aucun trait
+Leicht	Légère
+Leuchten	Lueur
+Musterfüllung	Motif de remplissage
+Richtung	Direction
+Rundum	Tout autour
+Schatten und Leuchten des Themas	Ombre et lueur du sujet
+Schrift und Textfüllung	Police et remplissage du texte
+Sehr stark	Très forte
+Stark	Forte
+Text und Notiz	Texte et note
+Textfeld	Zone de texte
+Textfüllung	Remplissage du texte
+Textoptionen	Options de texte
+Thema formatieren: Form, Füllung, Linie, Effekte, Größe und Text	Mettre en forme le sujet : forme, remplissage, trait, effets, taille et texte
+Voreinstellung	Présélection
+Zweite Farbe	Deuxième couleur
+Formatbereich|Winkel	Angle
+Formatbereich|Abstand	Distance
+Formatbereich|Mittel	Moyenne
+Formatbereich|Oben	Haut
+Formatbereich|Unten	Bas
+Formatbereich|Punkte	Points

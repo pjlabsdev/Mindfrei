@@ -27,6 +27,40 @@ impl Mindfrei {
         egui::ScrollArea::vertical().max_height(h).min_scrolled_height(h).show(ui, |ui| self.node_entries(ui));
     }
 
+    /// Menü einer Zeile im Gantt-Diagramm, wie bei Vorgängen in MS Project.
+    pub(in crate::app) fn context_menu_task(&mut self, ui: &mut Ui, id: NodeId, summary: bool) {
+        self.context_run(ui, Icon::Cut, "Ausschneiden", "edit.cut");
+        self.context_run(ui, Icon::Copy, "Kopieren", "edit.copy");
+        self.context_run(ui, Icon::Paste, "Einfügen", "edit.paste");
+        ui.separator();
+        self.context_run(ui, Icon::Edit, "Text bearbeiten", "node.edit");
+        self.context_run(ui, Icon::Sibling, "Aufgabe danach einfügen", "node.sibling");
+        self.context_run(ui, Icon::Child, "Aufgabe darunter einfügen", "node.child");
+        self.context_run(ui, Icon::Outdent, "Eine Ebene höher", "node.outdent");
+        self.context_run(ui, Icon::Indent, "Eine Ebene tiefer", "node.indent");
+        ui.separator();
+        if !summary {
+            self.context_run(ui, Icon::Task, "Meilenstein", "task.milestone");
+            self.context_run(ui, Icon::Recent, "Termine und Fortschritt …", "node.taskEdit");
+        }
+        self.context_run(ui, Icon::Note, "Notiz", "node.note");
+        if icon_item(ui, Icon::LayoutMind, "Auf der Map zeigen", true).clicked() {
+            self.show_on_map(id);
+            ui.close();
+        }
+        ui.separator();
+        self.context_run(ui, Icon::Delete, "Löschen", "node.delete");
+    }
+
+    /// In die Mindmap wechseln und den Punkt dort in die Mitte holen.
+    pub(in crate::app) fn show_on_map(&mut self, id: NodeId) {
+        self.pick_topic(id);
+        self.multi.clear();
+        self.reveal(id);
+        self.view = View::Map;
+        self.center_on = Some(id);
+    }
+
     fn node_entries(&mut self, ui: &mut Ui) {
         let one = gate(self.multi.is_empty(), ONE_ONLY);
         self.context_run(ui, Icon::Cut, "Ausschneiden", "edit.cut");
@@ -80,6 +114,7 @@ impl Mindfrei {
         icon_sub(ui, Some(Icon::Smiley), "Symbol", |ui| self.context_symbols(ui));
         icon_sub(ui, Some(Icon::Highlight), "Markierung", |ui| self.context_markers(ui));
         self.context_run(ui, Icon::Brush, "Format übertragen", "format.painter");
+        self.context_run(ui, Icon::FormatPane, "Thema formatieren …", "dialog.topic");
         ui.separator();
         self.context_place(ui);
         ui.separator();

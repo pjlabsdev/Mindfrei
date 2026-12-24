@@ -17,6 +17,8 @@ const FIXED: &str = "Freie Lage ist aus: Umschalt + Ziehen verschiebt die Auswah
 impl Mindfrei {
     /// Punkt anfassen: Gehört er zur Auswahl, bleibt sie, sonst ist nur noch er ausgewählt.
     pub(super) fn grab(&mut self, id: NodeId) {
+        // eine gewählte Beziehung ist es danach nicht mehr, sonst träfe „Löschen“ sie statt den Punkt
+        (self.sel_arrow, self.deselected) = (None, None);
         if id == self.s.sel {
             return;
         }

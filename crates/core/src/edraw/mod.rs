@@ -23,25 +23,16 @@ pub struct P {
     tint: i8,
     shade: u8,
     argb: u32,
-    /// Umrechnung für die Gegenfassung des Designs (heller oder dunkler Modus)
-    tone: mode::Tone,
 }
 
 impl P {
-    pub const NONE: P = P { base: 0, tint: 0, shade: 0, argb: 0, tone: mode::Tone::Keep };
+    pub const NONE: P = P { base: 0, tint: 0, shade: 0, argb: 0 };
     const FIXED: u8 = 255;
     pub const fn t(base: u8, tint: i8, shade: u8) -> P {
-        P { base, tint, shade, argb: 0, tone: mode::Tone::Keep }
+        P { base, tint, shade, argb: 0 }
     }
     pub const fn fixed(argb: u32) -> P {
-        P { base: P::FIXED, tint: 0, shade: 0, argb, tone: mode::Tone::Keep }
-    }
-    /// Dieselbe Farbe, nach dem Auflösen umgerechnet.
-    pub const fn toned(self, tone: mode::Tone) -> P {
-        P { tone, ..self }
-    }
-    pub fn tone(self) -> mode::Tone {
-        self.tone
+        P { base: P::FIXED, tint: 0, shade: 0, argb }
     }
     pub fn is_none(self) -> bool {
         self.base == 0 || (self.base == P::FIXED && self.argb >> 24 == 0)
@@ -217,10 +208,6 @@ impl P {
     /// `rainbow`: Nummer des Hauptasts im Regenbogen ([`ROOT`] für die Mitte: Akzent 1). Dann nimmt jede Akzentfarbe wie in
     /// EdrawMind die Farbe des Asts: Akzent 2, 3, … im Wechsel von `cycle` Farben.
     pub fn resolve(self, pal: &Pal, rainbow: Option<usize>, cycle: u8) -> Option<Color32> {
-        self.plain(pal, rainbow, cycle).map(|c| self.tone.apply(c))
-    }
-
-    fn plain(self, pal: &Pal, rainbow: Option<usize>, cycle: u8) -> Option<Color32> {
         let c = match self.base {
             0 => return None,
             P::FIXED => {

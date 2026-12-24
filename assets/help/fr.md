@@ -59,7 +59,7 @@ Le ruban regroupe toutes les commandes en onglets. Chaque onglet comporte des gr
 - **Affichage :** carte mentale, plan, Gantt, brainstorming, Kanban, focus, clair et sombre, options d’affichage, zoom, replier et déplier et macros.
 - **Diapositives :** créer, ordonner et présenter des diapositives.
 - **Aide :** ce guide d’utilisation, raccourcis clavier, mises à jour et informations sur le programme.
-- **Format :** forme, bordure, remplissage, ombre, taille et ligne des sujets sélectionnés, couleur de branche, marqueur et icônes. L’onglet apparaît dans la couleur d’accentuation après les autres tant que des sujets sont sélectionnés ; il disparaît après un clic dans le vide ou quand une relation est sélectionnée.
+- **Format :** remplissage, contour, effets, forme, taille et ligne des sujets sélectionnés, couleur de branche, marqueur et icônes. L’onglet apparaît dans la couleur d’accentuation après les autres tant que des sujets sont sélectionnés ; il disparaît après un clic dans le vide ou quand une relation est sélectionnée.
 - **Format de la ligne :** forme, couleur, épaisseur et flèches de la relation sélectionnée, ainsi que premier plan et arrière-plan. L’onglet apparaît après les autres tant qu’une relation est sélectionnée.
 - **Format de l'image :** retouche de l’image du sujet sélectionné : corrections, couleur, effets, styles, bordure, position, rotation, rognage et taille. L’onglet apparaît tout à la fin tant qu’un sujet avec image est sélectionné.
 - **Cartouche :** n’apparaît que pendant la modification d’un cartouche.
@@ -93,6 +93,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 - En bas à gauche s’affichent des messages, par exemple le nombre de sujets sélectionnés. À côté se trouvent les onglets des pages.
 - En bas à droite se trouvent **Focus**, les cinq vues (carte mentale, plan, Gantt, brainstorming, Kanban) et le curseur de zoom avec le pourcentage. Dans la vue Gantt, le curseur change l’échelle de temps ; les vues sans zoom l’affichent en gris.
 - **Affichage › Propriétés** ouvre à droite un panneau latéral où vous modifiez le texte, la note, le lien, la tâche et d’autres informations du sujet sélectionné. Un clic sur un titre plie ou déplie sa section ; ce choix est conservé pour tous les sujets.
+- **Format** dans le menu contextuel et le menu du Mac ou **Volet Format** dans l’onglet **Format** ouvrent à droite le volet de format, organisé comme dans Word et Excel. **Options de forme** regroupe remplissage et trait, effets, taille et propriétés, ainsi que les corrections d’image si le sujet en contient une ; **Options de texte**, la police, le remplissage du texte et la zone de texte ; **Contenu**, le texte, la note, le lien et la tâche. Chaque modification s’applique aussitôt à tous les sujets sélectionnés.
 - **Affichage › Vue d’ensemble** affiche en bas à droite une petite vue globale ; un clic dessus mène à cet endroit.
 
 # Créer et modifier des sujets {#bearbeiten}
@@ -301,9 +302,10 @@ Sélectionnez un sujet ou une relation. Des poignées rondes apparaissent sur la
 ## Aspect du sujet (onglet Format)
 
 - **Forme :** une forme propre à ce sujet, par exemple rectangle, arrondi, ellipse, losange, hexagone, nuage, note ou simplement souligné.
-- **Bordure :** couleur, épaisseur et type de trait.
+- **Contour :** couleur, épaisseur et type de la ligne autour du sujet, y compris **Aucun trait**.
 - **Remplissage :** couleur, dégradé et motif.
-- **Ombre** sous le sujet.
+- **Effets :** ombre et lueur.
+- **Volet Format :** tous les réglages en détail, ainsi que la transparence et la couleur, l’angle, la distance et le flou de l’ombre.
 - **Taille :** largeur de texte fixe, hauteur minimale et marge intérieure.
 - **Ligne de branche :** épaisseur, type de trait et flèche de la ligne qui mène à ce sujet.
 - **Couleur de la branche :** couleur de toute la branche ; **Automatique** la reprend du design.
@@ -376,7 +378,7 @@ L’onglet **Mise en page** propose 92 thèmes de design, dont 27 dans les group
 
 ## Papier clair et sombre
 
-**Affichage › Mode sombre** propose **Papier clair**, **Papier sombre** ou **Comme l’interface**, que le programme soit clair ou sombre. Tous les modèles de design et thèmes de couleurs passent alors à leur version claire ou sombre, y compris dans les galeries, à l’export et à l’impression. Les formes, les lignes et les couleurs vives restent. Une couleur d’arrière-plan personnelle est prioritaire.
+**Affichage › Mode sombre** propose **Papier clair**, **Papier sombre** ou **Comme l’interface**, que le programme soit clair ou sombre. Cela vaut pour les cartes sans modèle de design. Les modèles de design et thèmes de couleurs ont toujours le même aspect en mode clair et sombre, exactement comme à l’impression et à l’export.
 
 ## Page et papier
 
@@ -418,7 +420,7 @@ La carte sous forme de liste en retrait, comme dans un traitement de texte. `Tab
 
 Tous les sujets avec début et fin sous forme de barres sur une frise, avec responsable et avancement.
 
-- Vous créez des tâches avec **Insertion › Tâche**.
+- Vous créez des tâches avec **Insertion › Tâche**. Ou directement ici : **+ Tâche** au-dessus du diagramme ou `Enter` ajoute une tâche après la tâche sélectionnée, `F2` change son nom, `Suppr` la supprime. Les flèches passent d’une ligne à l’autre et replient ou déplient ; un clic droit affiche le menu de la tâche. Maintenez `⌘` ou `Maj` pour en sélectionner plusieurs.
 - **Jalon :** Dans le volet **Propriétés**, section **Tâche**, choisissez **Jalon** sous **Type** et saisissez sa date. Il apparaît sous forme de losange dans le planning. Une tâche qui commence et finit le même jour devient d’elle-même un jalon ; avec **Tâche**, elle reste une barre. Le bouton **Jalon** au-dessus du diagramme permet aussi de basculer.
 - Faites glisser une barre avec la souris pour déplacer la tâche ; tirez son extrémité gauche ou droite pour ne modifier que le **Début** ou la **Fin**. La nouvelle date s’affiche pendant le glissement, `Esc` annule.
 - **Lier des tâches :** survolez une ligne et faites glisser le petit cercle à droite de la barre vers une autre tâche. Celle-ci ne commence alors qu’après la première. Sans glisser, utilisez **Lier** : sélectionnez une tâche, appuyez sur le bouton, cliquez sur la seconde.
@@ -442,7 +444,7 @@ Recueillez des idées rapidement : tapez une idée dans la zone **Nouvelle idée
 
 ## Kanban
 
-Les sujets principaux deviennent des colonnes, leurs sous-sujets des cartes. Faites glisser les cartes entre les colonnes pour changer leur état. L’espace vide montre où la carte sera déposée ; Échap annule. **Filtrer les cartes** n’affiche que les cartes correspondantes, **Trier** les ordonne.
+Les sujets principaux deviennent des colonnes, leurs sous-sujets des cartes. Faites glisser les cartes entre les colonnes pour changer leur état. L’espace vide montre où la carte sera déposée ; Échap annule. **Filtrer les cartes** n’affiche que les cartes correspondantes, **Trier** les ordonne. Les flèches passent d’une carte à l’autre, `Enter` en ajoute une en dessous, `F2` change le texte, `Suppr` supprime. Un clic droit sur l’en-tête d’une colonne permet de la renommer ou de la déplacer.
 
 # Diapositives et présentation {#folien}
 
@@ -457,12 +459,12 @@ L’onglet **Diapositives** transforme la carte en présentation.
 
 ## Vue des diapositives
 
-**Vue des diapositives** ouvre à gauche le volet des diapositives. Un clic affiche le sujet de la diapositive, un double-clic la renomme. Vous ordonnez les diapositives avec « Avancer la diapositive » et « Reculer la diapositive » ; vous pouvez aussi choisir la profondeur de chaque diapositive et lancer une présentation à partir d’elle.
+**Vue des diapositives** ouvre à gauche le volet avec un aperçu de chaque diapositive. Un clic affiche son sujet, un double-clic la renomme, glisser réorganise les diapositives. Sous la diapositive sélectionnée, vous choisissez sa profondeur, la déplacez, lancez la présentation à partir d’elle ou la supprimez.
 
 ## Présenter
 
 - **À partir du début** (`F5`) ou **À partir de la diapositive actuelle** (`Maj+F5`).
-- Suivante avec `→`, `barre d’espace`, `Enter` ou Page suivante ; précédente avec `←` ou Page précédente. `Esc` termine.
+- Suivante avec `→`, `barre d’espace`, `Enter` ou Page suivante ; précédente avec `←` ou Page précédente. `Esc` termine. `Début` et `Fin` vont à la première et à la dernière diapositive. `B` rend l’écran noir, `W` blanc ; la touche suivante ramène la diapositive. Une diapositive de fin noire suit la dernière.
 - Outils pendant la présentation : `L` pointeur laser, `P` stylo, `M` surligneur, `R` gomme, `0` aucun outil, `C` efface les dessins de la diapositive. La barre d’outils apparaît en haut quand la souris s’y rend.
 - **Branche par branche :** la carte grandit sujet par sujet dans l’ordre de lecture, avec un minuteur.
 
@@ -613,7 +615,7 @@ Sous l’aperçu, vous agrandissez et réduisez la feuille, l’affichez en larg
 ## Rechercher et remplacer
 
 - `⌘F` place le curseur dans la zone de recherche à droite du ruban. Les résultats sont surlignés pendant la saisie ; `Enter` passe au suivant. La liste à gauche montre toutes les occurrences, y compris dans les notes, les tableaux et les commentaires ; un clic vous y conduit.
-- `⌘H` ouvre **Rechercher et remplacer**. La fenêtre reste ouverte pendant que vous travaillez sur la carte.
+- `⌘H` ouvre **Rechercher et remplacer**. La fenêtre reste ouverte pendant que vous travaillez sur la carte. **Rechercher le suivant** affiche le résultat suivant, **Remplacer** modifie le sujet sélectionné et continue.
 
 ## Orthographe
 

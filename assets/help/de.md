@@ -59,7 +59,7 @@ Das Menüband bündelt alle Befehle in Registern. Jedes Register hat Gruppen, zu
 - **Ansicht:** Mindmap, Gliederung, Gantt, Brainstorming, Kanban, Fokus, Hell und Dunkel, Anzeigen, Zoom, Ein- und Ausklappen und Makros.
 - **Folien:** Folien anlegen, ordnen und präsentieren.
 - **Hilfe:** diese Bedienungshilfe, Tastenkürzel, Updates und Infos zum Programm.
-- **Format:** Form, Rahmen, Füllung, Schatten, Größe und Linie der ausgewählten Punkte, Astfarbe, Markierung und Symbole. Das Register steht in Akzentfarbe hinter den übrigen, solange Punkte ausgewählt sind; nach einem Klick ins Leere oder bei einer gewählten Beziehung verschwindet es.
+- **Format:** Fülleffekt, Formkontur, Formeffekte, Form, Größe und Linie der ausgewählten Punkte, Astfarbe, Markierung und Symbole. Das Register steht in Akzentfarbe hinter den übrigen, solange Punkte ausgewählt sind; nach einem Klick ins Leere oder bei einer gewählten Beziehung verschwindet es.
 - **Linienformat:** Form, Farbe, Stärke und Pfeile der ausgewählten Beziehung, dazu Vorder- und Hintergrund. Das Register steht hinter den übrigen, solange eine Beziehung ausgewählt ist.
 - **Bildformat:** Bildbearbeitung für das Bild am ausgewählten Punkt: Korrekturen, Farbe, Effekte, Vorlagen, Rahmen, Lage, Drehen, Zuschneiden und Größe. Das Register steht ganz am Schluss, solange ein Punkt mit Bild ausgewählt ist.
 - **Schriftkopf:** erscheint nur, während Sie einen Schriftkopf bearbeiten.
@@ -93,6 +93,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 - Unten links stehen Meldungen, zum Beispiel wie viele Punkte ausgewählt sind. Daneben liegen die Reiter der Seiten.
 - Unten rechts stehen, wie in Word, **Fokus**, die fünf Ansichten (Mindmap, Gliederung, Gantt, Brainstorming, Kanban) und der Zoom-Regler mit Prozentanzeige. In der Gantt-Ansicht ändert der Regler die Zeitskala; Ansichten ohne Zoom zeigen ihn grau.
 - **Ansicht › Eigenschaften** öffnet rechts eine Seitenleiste, in der Sie Text, Notiz, Link, Aufgabe und weitere Angaben des ausgewählten Punkts bearbeiten. Ein Klick auf eine Überschrift klappt den Abschnitt auf oder zu; das bleibt für alle Punkte gespeichert.
+- **Thema formatieren** im Rechtsklick- und Mac-Menü oder **Formatbereich** im Register **Format** öffnen rechts den Formatbereich, aufgebaut wie in Word und Excel. **Formoptionen** enthält Füllung und Linie, Effekte sowie Größe und Eigenschaften, bei einem Punkt mit Bild auch die Bildkorrekturen; **Textoptionen** Schrift, Textfüllung und Textfeld; **Inhalt** Text, Notiz, Link und Aufgabe. Jede Änderung gilt sofort für alle ausgewählten Punkte.
 - **Ansicht › Übersichtskarte** zeigt unten rechts eine kleine Gesamtansicht; ein Klick dort springt an die Stelle.
 
 # Punkte anlegen und bearbeiten {#bearbeiten}
@@ -301,9 +302,10 @@ Wählen Sie einen Punkt oder eine Beziehung. Auf der Linie erscheinen runde Zieh
 ## Aussehen des Punkts (Register Format)
 
 - **Form:** eigene Form für diesen Punkt, etwa Rechteck, abgerundet, Ellipse, Raute, Sechseck, Wolke, Zettel oder nur unterstrichen.
-- **Rahmen:** Farbe, Stärke und Strichart.
-- **Füllung:** Farbe, Farbverlauf und Muster.
-- **Schatten** unter dem Punkt.
+- **Formkontur:** Farbe, Stärke und Strichart der Linie um den Punkt, auch **Keine Linie**.
+- **Fülleffekt:** Farbe, Farbverlauf und Muster.
+- **Formeffekte:** Schatten und Leuchten.
+- **Formatbereich:** alle Einstellungen im Einzelnen, dazu Transparenz sowie Farbe, Winkel, Abstand und Weichzeichnung des Schattens.
 - **Größe:** feste Textbreite, Mindesthöhe und Innenrand.
 - **Astlinie:** Stärke, Strichart und Pfeil der Linie, die zu diesem Punkt führt.
 - **Astfarbe:** Farbe des ganzen Asts; **Automatisch** übernimmt sie aus dem Design.
@@ -376,7 +378,7 @@ Das Register **Layout** bietet 92 Designvorlagen. 27 davon bilden die Gruppen **
 
 ## Papier hell und dunkel
 
-**Ansicht › Dunkler Modus** bietet **Papier hell**, **Papier dunkel** oder **Wie die Oberfläche**: unabhängig davon, ob das Programm hell oder dunkel ist. Alle Designvorlagen und Farbthemen wechseln dabei mit in ihre helle oder dunkle Fassung, auch in den Galerien, beim Export und beim Drucken. Formen, Linien und kräftige Farben bleiben. Eine eigene Hintergrundfarbe geht vor.
+**Ansicht › Dunkler Modus** bietet **Papier hell**, **Papier dunkel** oder **Wie die Oberfläche**: unabhängig davon, ob das Programm hell oder dunkel ist. Das gilt für Mindmaps ohne Designvorlage. Designvorlagen und Farbthemen sehen im hellen wie im dunklen Modus immer gleich aus, genau so, wie sie gedruckt und exportiert werden.
 
 ## Seite und Papier
 
@@ -418,7 +420,7 @@ Die Map als eingerückte Liste, wie in einem Textprogramm. `Tab` und `Umschalt+T
 
 Alle Punkte mit Start und Ende als Balken auf einer Zeitleiste, mit Verantwortlichem und Fortschritt.
 
-- Aufgaben legen Sie mit **Einfügen › Aufgabe** an.
+- Aufgaben legen Sie mit **Einfügen › Aufgabe** an. Oder direkt hier: **+ Aufgabe** über dem Diagramm oder `Enter` legt eine Aufgabe nach der ausgewählten an, `F2` ändert ihren Namen, `Entf` löscht sie. Pfeiltasten gehen von Zeile zu Zeile und klappen auf und zu; ein Rechtsklick zeigt das Menü der Aufgabe. Mit gedrückter `⌘`- oder `Umschalt`-Taste wählen Sie mehrere aus.
 - **Meilenstein:** Wählen Sie in der Seitenleiste **Eigenschaften** im Abschnitt **Aufgabe** bei **Art** den Eintrag **Meilenstein** und tragen Sie sein Datum ein. Er steht als Raute im Zeitplan. Eine Aufgabe, die am selben Tag beginnt und endet, wird von selbst zum Meilenstein; mit **Aufgabe** bleibt sie ein Balken. Der Knopf **Meilenstein** über dem Diagramm schaltet ebenfalls um.
 - Ziehen Sie einen Balken mit der Maus, um die Aufgabe zu verschieben; ziehen Sie am linken oder rechten Ende, um nur **Start** oder **Ende** zu ändern. Beim Ziehen sehen Sie das neue Datum, `Esc` bricht ab.
 - **Aufgaben verknüpfen:** Fahren Sie über eine Zeile und ziehen Sie den kleinen Kreis rechts neben dem Balken auf eine andere Aufgabe. Diese beginnt dann erst nach der ersten. Ohne Ziehen geht es mit **Verknüpfen**: Aufgabe auswählen, Knopf drücken, zweite Aufgabe anklicken.
@@ -442,7 +444,7 @@ Ideen schnell sammeln: Tippen Sie eine Idee in das Feld **Neue Idee** und drück
 
 ## Kanban
 
-Hauptäste werden Spalten, ihre Unterpunkte Karten. Ziehen Sie Karten zwischen den Spalten, um den Stand zu ändern. Die Lücke zeigt, wo die Karte landet; Esc bricht ab. **Karten filtern** zeigt nur passende Karten, **Sortieren** ordnet sie.
+Hauptäste werden Spalten, ihre Unterpunkte Karten. Ziehen Sie Karten zwischen den Spalten, um den Stand zu ändern. Die Lücke zeigt, wo die Karte landet; Esc bricht ab. **Karten filtern** zeigt nur passende Karten, **Sortieren** ordnet sie. Pfeiltasten gehen von Karte zu Karte, `Enter` legt eine neue darunter an, `F2` ändert den Text, `Entf` löscht. Ein Rechtsklick auf den Kopf einer Spalte benennt sie um oder verschiebt sie.
 
 # Folien und Präsentation {#folien}
 
@@ -457,12 +459,12 @@ Mit dem Register **Folien** wird die Map zur Präsentation.
 
 ## Folienübersicht
 
-**Folienübersicht** öffnet links die Folienleiste. Ein Klick zeigt das Thema der Folie, ein Doppelklick benennt sie um. Folien ordnen Sie mit „Folie nach vorn“ und „Folie nach hinten“; außerdem lässt sich die Tiefe jeder Folie wählen und eine Präsentation ab dieser Folie starten.
+**Folienübersicht** öffnet links die Folienleiste mit einem Vorschaubild jeder Folie. Ein Klick zeigt das Thema der Folie, ein Doppelklick benennt sie um, Ziehen ordnet die Folien. Unter der ausgewählten Folie wählen Sie die Tiefe, schieben sie nach vorn oder hinten, starten die Präsentation ab hier oder löschen sie.
 
 ## Präsentieren
 
 - **Von Beginn an** (`F5`) oder **Ab aktueller Folie** (`Umschalt+F5`).
-- Weiter mit `→`, `Leertaste`, `Enter` oder Bild-ab, zurück mit `←` oder Bild-auf. `Esc` beendet.
+- Weiter mit `→`, `Leertaste`, `Enter` oder Bild-ab, zurück mit `←` oder Bild-auf. `Esc` beendet. `Pos1` und `Ende` springen zur ersten und letzten Folie. `B` macht den Bildschirm schwarz, `W` weiß; die nächste Taste holt die Folie zurück. Nach der letzten Folie kommt eine schwarze Schlussfolie.
 - Werkzeuge während der Präsentation: `L` Laserpointer, `P` Stift, `M` Marker, `R` Radierer, `0` ohne Werkzeug, `C` leert die Zeichnungen der Folie. Die Werkzeugleiste erscheint oben, wenn die Maus dorthin fährt.
 - **Ast für Ast:** Die Map wächst Punkt für Punkt in Leserichtung, mit Zeitnehmer.
 
@@ -613,7 +615,7 @@ Unter der Vorschau vergrößern und verkleinern Sie das Blatt, zeigen es in Seit
 ## Suchen und Ersetzen
 
 - `⌘F` setzt den Cursor in das Suchfeld rechts im Menüband. Schon beim Tippen werden die Treffer markiert; `Enter` springt zum nächsten. Links steht die Liste aller Fundstellen, auch aus Notizen, Tabellen und Kommentaren; ein Klick geht dorthin.
-- `⌘H` öffnet **Suchen und Ersetzen**. Das Fenster bleibt offen, während Sie in der Map arbeiten.
+- `⌘H` öffnet **Suchen und Ersetzen**. Das Fenster bleibt offen, während Sie in der Map arbeiten. **Weitersuchen** zeigt den nächsten Treffer, **Ersetzen** ändert den ausgewählten Punkt und geht weiter.
 
 ## Rechtschreibung
 

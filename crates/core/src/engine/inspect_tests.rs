@@ -21,6 +21,8 @@ fn every_setting_of_a_topic_can_be_read_back() {
         ("node.fill", json!({"gradient": "vertical"}), "fill", json!({"gradient": "vertical"})),
         ("node.line", json!({"width": 4, "arrow": true}), "line", json!({"width": 4.0, "arrow": true})),
         ("node.shadow", json!({"shadow": true}), "shadow", json!(true)),
+        ("node.shadow", json!({"blur": 4}), "shadowLook", json!({"blur": 4.0})),
+        ("node.glow", json!({"size": 6}), "glow", json!({"size": 6.0})),
         ("node.size", json!({"width": 200}), "width", json!(200.0)),
         ("node.lineSpacing", json!({"value": 1.5}), "lineSpacing", json!(1.5)),
         ("node.remind", json!({"at": "2026-01-05 10:00"}), "remind", json!("2026-01-05 10:00")),

@@ -1,0 +1,157 @@
+//! Dateien, die das System der laufenden App gibt: Doppelklick im Finder, „Öffnen mit“, Ablegen auf
+//! das Symbol im Dock. macOS nennt sie nicht als Startargument, sondern schickt ein Ereignis
+//! („odoc“), auch beim ersten Start. Windows und Linux starten dafür eine neue Kopie mit dem Pfad.
+
+use super::*;
+use std::sync::{Mutex, MutexGuard, PoisonError};
+
+/// So viele Dateien auf einmal bekommen höchstens ein eigenes Fenster.
+const MAX_WINDOWS: usize = 10;
+
+/// Dateien, die das nächste Bild abholt, und die App, die dafür aufwachen soll
+struct Inbox {
+    files: Vec<PathBuf>,
+    wake: Option<egui::Context>,
+}
+
+static INBOX: Mutex<Inbox> = Mutex::new(Inbox { files: Vec::new(), wake: None });
+
+fn inbox() -> MutexGuard<'static, Inbox> {
+    INBOX.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+#[cfg(target_os = "macos")]
+fn deliver(files: Vec<PathBuf>) {
+    let wake = {
+        let mut i = inbox();
+        i.files.extend(files);
+        i.wake.clone()
+    };
+    if let Some(ctx) = wake {
+        ctx.request_repaint();
+    }
+}
+
+/// Vor dem Start der Oberfläche aufrufen: Das erste Ereignis kommt, bevor es ein Fenster gibt.
+pub fn listen_for_files() {
+    #[cfg(target_os = "macos")]
+    mac::listen();
+}
+
+impl Mindfrei {
+    /// Öffnet, was das System seit dem letzten Bild geschickt hat, mit der üblichen Rückfrage bei
+    /// ungespeicherten Änderungen.
+    pub(super) fn take_opened_files(&mut self, ctx: &egui::Context) {
+        // eine offene Frage geht vor; die Dateien warten so lange
+        if self.confirm || self.disk_conflict || self.recovery.is_some() || self.password_dlg.is_some() {
+            return;
+        }
+        let files = {
+            let mut i = inbox();
+            if i.wake.is_none() {
+                i.wake = Some(ctx.clone());
+            }
+            std::mem::take(&mut i.files)
+        };
+        self.open_from_system(files);
+    }
+
+    pub(super) fn open_from_system(&mut self, files: Vec<PathBuf>) {
+        let mut files = files.into_iter();
+        let Some(first) = files.next() else { return };
+        self.backstage = None;
+        self.request(Pending::OpenPath(first.to_string_lossy().into_owned()));
+        // je Fenster eine Mindmap: weitere Dateien bekommen ein eigenes
+        for f in files.take(MAX_WINDOWS) {
+            let started = std::env::current_exe().and_then(|exe| std::process::Command::new(exe).arg(&f).spawn());
+            if let Err(e) = started {
+                self.failed(&format!("Konnte die Datei nicht öffnen: {}: {e}", f.display()));
+            }
+        }
+    }
+}
+
+#[cfg(target_os = "macos")]
+#[allow(unsafe_code)]
+mod mac {
+    use objc2::rc::Retained;
+    use objc2::runtime::{AnyObject, NSObject};
+    use objc2::{define_class, msg_send, sel, AnyThread};
+    use objc2_app_kit::NSApplicationWillFinishLaunchingNotification;
+    use objc2_foundation::{NSAppleEventDescriptor, NSAppleEventManager, NSNotification, NSNotificationCenter};
+
+    /// kCoreEventClass, kAEOpenDocuments, keyDirectObject
+    const CORE: u32 = u32::from_be_bytes(*b"aevt");
+    const OPEN_DOCUMENTS: u32 = u32::from_be_bytes(*b"odoc");
+    const DIRECT_OBJECT: u32 = u32::from_be_bytes(*b"----");
+
+    define_class!(
+        // SAFETY: NSObject stellt keine Bedingungen an Unterklassen, und es gibt kein Drop
+        #[unsafe(super(NSObject))]
+        #[name = "MindfreiOpenFiles"]
+        struct Listener;
+
+        impl Listener {
+            // AppKit trägt beim Start seinen eigenen Empfänger ein; erst danach gilt unserer
+            #[unsafe(method(willFinishLaunching:))]
+            fn will_finish_launching(&self, _: &NSNotification) {
+                let me: &AnyObject = self;
+                // SAFETY: Empfänger und Methode gehören zusammen, die Kennungen sind je vier Byte (OSType)
+                let _: () = unsafe {
+                    msg_send![&*NSAppleEventManager::sharedAppleEventManager(), setEventHandler: me, andSelector: sel!(openDocuments:withReply:), forEventClass: CORE, andEventID: OPEN_DOCUMENTS]
+                };
+            }
+
+            #[unsafe(method(openDocuments:withReply:))]
+            fn open_documents(&self, event: &NSAppleEventDescriptor, _: &NSAppleEventDescriptor) {
+                // SAFETY: Kennung aus vier Byte, zurück kommt eine Beschreibung oder nil
+                let list: Option<Retained<NSAppleEventDescriptor>> = unsafe { msg_send![event, paramDescriptorForKeyword: DIRECT_OBJECT] };
+                let Some(list) = list else { return };
+                // eine einzelne Datei darf auch ohne Liste kommen
+                let items: Vec<Retained<NSAppleEventDescriptor>> = match list.numberOfItems() {
+                    0 => vec![list],
+                    n => (1..=n).filter_map(|i| list.descriptorAtIndex(i)).collect(),
+                };
+                super::deliver(items.iter().filter_map(|d| Some(d.fileURLValue()?.path()?.to_string().into())).collect());
+            }
+        }
+    );
+
+    pub(super) fn listen() {
+        // SAFETY: init von NSObject
+        let me: Retained<Listener> = unsafe { msg_send![Listener::alloc(), init] };
+        // SAFETY: Die Methode nimmt eine Mitteilung, der Name ist eine Konstante von AppKit
+        unsafe {
+            NSNotificationCenter::defaultCenter().addObserver_selector_name_object(&me, sel!(willFinishLaunching:), Some(NSApplicationWillFinishLaunchingNotification), None);
+        }
+        // Beide Verwalter halten den Empfänger nicht fest; er lebt, solange die App läuft
+        std::mem::forget(me);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_file_from_the_system_asks_before_it_replaces_changes() {
+        let dir = std::env::temp_dir().join(format!("mindfrei-finder-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let f = dir.join("Plan.mm");
+        Session::new(Map::new("Aus dem Finder")).save_to(f.clone()).unwrap();
+
+        let mut a = headless::app(Map::new("Offen"));
+        a.backstage = Some(backstage::Page::Home);
+        a.open_from_system(vec![f.clone()]);
+        assert_eq!(a.s.path.as_ref(), Some(&f));
+        assert!(a.backstage.is_none());
+
+        let mut a = headless::app(Map::new("Offen"));
+        a.exec("node.addMain", json!({"text": "neu"}));
+        a.open_from_system(vec![f.clone()]);
+        assert!(a.confirm && a.s.path.is_none());
+        a.resolve_confirmation(Decision::Discard);
+        assert_eq!(a.s.path.as_ref(), Some(&f));
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+}

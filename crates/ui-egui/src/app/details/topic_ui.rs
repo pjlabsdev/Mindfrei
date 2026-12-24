@@ -1,34 +1,6 @@
-//! Seiten „Schriftart“, „Absatz“ und „Thema formatieren“.
+//! Seiten „Schriftart“ und „Absatz“.
 
-use super::topic::Line;
 use super::*;
-
-const SHAPES: [(&str, &str); 24] = [
-    ("Abgerundet", "rounded"),
-    ("Rechteck", "rect"),
-    ("Kapsel", "capsule"),
-    ("Ellipse", "ellipse"),
-    ("Kreis", "circle"),
-    ("Raute", "diamond"),
-    ("Sechseck", "hexagon"),
-    ("Achteck", "octagon"),
-    ("Dreieck", "triangle"),
-    ("Parallelogramm", "parallelogram"),
-    ("Zylinder", "cylinder"),
-    ("Pfeil", "arrow"),
-    ("Sprechblase", "speech"),
-    ("Wolke", "cloud"),
-    ("Welle", "wave"),
-    ("Blume", "flower"),
-    ("Explosion", "burst"),
-    ("Herz", "heart"),
-    ("Stern", "star"),
-    ("Etikett", "tag"),
-    ("Laubblatt", "leaf"),
-    ("Zettel", "sticky"),
-    ("Unterstrichen", "underline"),
-    ("Nur Text", "plain"),
-];
 
 fn some(s: &str) -> Option<String> {
     Some(s.to_string())
@@ -38,25 +10,15 @@ fn grid(ui: &mut Ui, id: &str, add: impl FnOnce(&mut Ui)) {
     egui::Grid::new(id).num_columns(2).spacing(vec2(14.0, 8.0)).min_col_width(110.0).show(ui, add);
 }
 
-/// Einheit eines Zahlenfelds: Maße in Zentimetern, Linienstärken in Punkt (wie in Word)
-#[derive(Clone, Copy)]
-enum Unit {
-    Cm,
-    Pt,
-}
-
 /// Kontrollkästchen mit Zahlenfeld: aus = wie das Design
-fn optional(ui: &mut Ui, label: &str, v: &mut Option<f32>, start: f32, range: std::ops::RangeInclusive<f32>, unit: Unit) {
+fn optional(ui: &mut Ui, label: &str, v: &mut Option<f32>, start: f32, range: std::ops::RangeInclusive<f32>) {
     let mut on = v.is_some();
     if ui.sys_checkbox(&mut on, tr(label)).changed() {
         *v = on.then_some(start);
     }
     match v {
         Some(x) => {
-            match unit {
-                Unit::Cm => syslook::cm_field(ui, x, range),
-                Unit::Pt => syslook::spin(ui, x, range, 0.5, 78.0, |d| d.max_decimals(1).suffix(" Pt.")),
-            };
+            syslook::cm_field(ui, x, range);
         }
         None => {
             ui.label(RichText::new(tr("Automatisch")).weak());
@@ -70,7 +32,6 @@ impl TopicFormat {
         match part {
             Part::Font => self.font_ui(app, ui),
             Part::Paragraph => self.paragraph_ui(ui),
-            Part::Topic => self.topic_ui(app, ui),
         }
     }
 
@@ -92,7 +53,7 @@ impl TopicFormat {
             }
             ui.end_row();
             ui.label(tr("Schriftfarbe:"));
-            color_list(app, ui, &mut self.color, Slot::Text, "Automatisch");
+            color_list(app, ui, &mut self.color, "Automatisch");
             ui.end_row();
         });
         heading(ui, "Effekte");
@@ -179,65 +140,9 @@ impl TopicFormat {
 
     fn size_rows(&mut self, ui: &mut Ui) {
         grid(ui, "dlg_size", |ui| {
-            optional(ui, "Textbreite", &mut self.width, 160.0, 20.0..=2000.0, Unit::Cm);
-            optional(ui, "Mindesthöhe", &mut self.height, 40.0, 8.0..=2000.0, Unit::Cm);
-            optional(ui, "Innenrand", &mut self.padding, 10.0, 0.0..=80.0, Unit::Cm);
+            optional(ui, "Textbreite", &mut self.width, 160.0, 20.0..=2000.0);
+            optional(ui, "Mindesthöhe", &mut self.height, 40.0, 8.0..=2000.0);
+            optional(ui, "Innenrand", &mut self.padding, 10.0, 0.0..=80.0);
         });
     }
-
-    fn topic_ui(&mut self, app: &mut Mindfrei, ui: &mut Ui) {
-        let h = (ui.ctx().content_rect().height() - 220.0).max(200.0);
-        egui::ScrollArea::vertical().max_height(h).show(ui, |ui| {
-            heading(ui, "Form und Füllung");
-            grid(ui, "dlg_fill", |ui| {
-                ui.label(tr("Form:"));
-                let mut items = vec![("Wie das Design", None)];
-                items.extend(SHAPES.map(|(l, v)| (l, some(v))));
-                choice(ui, "dlg_shape", &mut self.shape, &items);
-                ui.end_row();
-                ui.label(tr("Füllung:"));
-                color_choice(app, ui, &mut self.fill, Slot::Fill, true);
-                ui.end_row();
-                ui.label(tr("Verlauf:"));
-                choice(ui, "dlg_grad", &mut self.gradient, &[("Ohne", None), ("Senkrecht", some("vertical")), ("Waagrecht", some("horizontal")), ("Kreis", some("radial"))]);
-                ui.end_row();
-                if self.gradient.as_deref().is_some_and(|g| g != "none") {
-                    ui.label(tr("Zweite Farbe:"));
-                    color_choice(app, ui, &mut self.gradient_to, Slot::Gradient, false);
-                    ui.end_row();
-                }
-                ui.label(tr("Muster:"));
-                choice(ui, "dlg_pattern", &mut self.pattern, &[("Ohne", None), ("Streifen", some("stripes")), ("Punkte", some("dots")), ("Gitter", some("grid"))]);
-                ui.end_row();
-                ui.label("");
-                ui.sys_checkbox(&mut self.shadow, tr("Schatten"));
-                ui.end_row();
-            });
-            heading(ui, "Rahmen");
-            grid(ui, "dlg_border", |ui| {
-                ui.label(tr("Farbe:"));
-                color_choice(app, ui, &mut self.border.color, Slot::Border, false);
-                ui.end_row();
-                line_rows(ui, "dlg_border", &mut self.border);
-            });
-            if self.has_line {
-                heading(ui, "Astlinie");
-                grid(ui, "dlg_line", |ui| {
-                    line_rows(ui, "dlg_line", &mut self.line);
-                    ui.label("");
-                    ui.sys_checkbox(&mut self.line.arrow, tr("Pfeil am Ende"));
-                    ui.end_row();
-                });
-            }
-            heading(ui, "Größe");
-            self.size_rows(ui);
-        });
-    }
-}
-
-fn line_rows(ui: &mut Ui, id: &str, l: &mut Line) {
-    optional(ui, "Stärke", &mut l.width, 1.0, 0.0..=20.0, Unit::Pt);
-    ui.label(tr("Strichart:"));
-    choice(ui, id, &mut l.dash, &[("Wie das Design", None), ("Durchgezogen", some("solid")), ("Gestrichelt", some("dashed")), ("Gepunktet", some("dotted"))]);
-    ui.end_row();
 }

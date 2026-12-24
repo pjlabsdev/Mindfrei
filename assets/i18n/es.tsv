@@ -336,7 +336,8 @@ Wie die Oberfläche	Como la interfaz
 Map hell wie gedruckt, auch bei dunkler Oberfläche	Mapa claro como impreso, incluso con interfaz oscura
 Map auf dunklem Grund	Mapa sobre fondo oscuro
 Arbeitsfläche folgt hell/dunkel der Oberfläche	El lienzo sigue el modo claro/oscuro de la interfaz
-Hell zeigt die Map wie gedruckt, auch bei dunkler Oberfläche.	Claro muestra el mapa como impreso, incluso con interfaz oscura.
+Gilt für Mindmaps ohne Designvorlage. Eine Vorlage sieht immer so aus wie gedruckt.	Se aplica a mapas sin plantilla de diseño. Una plantilla siempre se ve como impresa.
+Die Designvorlage bestimmt das Papier: Sie sieht hell wie dunkel so aus wie gedruckt.	El diseño determina el papel: en modo claro y oscuro se ve como impreso.
 Automatisch (hell/dunkel wie die Arbeitsfläche)	Automático (claro/oscuro como el lienzo)
 Dunkelmodus der Oberfläche (Rechtsklick: Oberfläche und Arbeitsfläche getrennt einstellen)	Modo oscuro de la interfaz (clic derecho: ajustar interfaz y lienzo por separado)
 Arbeitsfläche hell/dunkel umschalten	Alternar lienzo claro/oscuro
@@ -1157,10 +1158,10 @@ Maßstab: 1 Blatt	Escala: 1 hoja
 Kopfzeile auf jedem Blatt: links, Mitte, rechts – auch in Druck und PDF	Encabezado en cada hoja: izquierda, centro, derecha – también al imprimir y en PDF
 Eigener:	Propio:
 Mitte	Centro
-Platzhalter (anklicken fügt in „Rechts“ ein):	Marcadores (clic para añadir a «Derecha»):
+Platzhalter (anklicken fügt in das zuletzt gewählte Feld ein):	Marcadores (clic para añadir al último campo usado):
 Titel der Map	Título del mapa
 heutiges Datum	fecha de hoy
-Seitenzahl	número de página
+Seitenzahl	Número de página
 Anzahl Seiten	número de páginas
 Dateiname	nombre de archivo
 Titel · Datum · Seite x von y	Título · fecha · página x de y
@@ -1391,7 +1392,6 @@ Linksbündig / Zentriert / Rechtsbündig	Alinear a la izquierda / Centrar / Alin
 Menüband ein- und ausblenden	Mostrar u ocultar la cinta
 Schrift größer / kleiner	Aumentar / reducir fuente
 Schrift um 1 pt größer / kleiner	Fuente 1 pt más grande / más pequeña
-Zeichenformat löschen	Borrar formato de caracteres
 Schrift um 1 pt größer	Fuente 1 pt más grande
 Schrift um 1 pt kleiner	Fuente 1 pt más pequeña
 Format kopieren	Copiar formato
@@ -1733,8 +1733,6 @@ Eine andere Mindmap als Hauptast oder als weitere Seiten übernehmen	Incorporar 
 Ellipse	Elipse
 Exportiert:	Exportado:
 Farbe	Color
-Farbe, Stärke und Strichart des Rahmens	Color, grosor y trazo del borde
-Farbverlauf und Muster	Degradado y patrón
 Feste Textbreite, Mindesthöhe und Innenrand	Ancho de texto fijo, altura mínima y margen interior
 Form des Themas	Forma del tema
 Form wie das Design	Forma del diseño
@@ -1786,9 +1784,9 @@ Ordnerstruktur importieren …	Importar estructura de carpetas …
 Pfeil am Ende	Flecha al final
 Punkte mit … auswählen	Seleccionar temas con …
 Rahmen	Borde
+Blatt|Rahmen	Marco
 Raute	Rombo
 Schatten	Sombra
-Schatten unter dem Thema	Sombra bajo el tema
 Sechseck	Hexágono
 Senkrecht	Vertical
 Senkrecht verteilen	Distribuir verticalmente
@@ -2086,7 +2084,8 @@ Mit „Später“ bleibt die Sicherung bis zum nächsten Start erhalten.	Con «M
 Als:	Como:
 Suchen nach:	Buscar:
 Ersetzen durch:	Reemplazar con:
-„Ersetzen“ wirkt im ausgewählten Punkt.	«Reemplazar» actúa en el tema seleccionado.
+„Ersetzen“ ändert den ausgewählten Punkt und geht zum nächsten Treffer.	«Reemplazar» cambia el tema seleccionado y pasa a la siguiente coincidencia.
+Weitersuchen	Buscar siguiente
 Alle Folien löschen	Eliminar todas las diapositivas
 Folie erstellen	Crear diapositiva
 Folie löschen	Eliminar diapositiva
@@ -2124,7 +2123,6 @@ Folienleiste schließen	Cerrar panel de diapositivas
 Automatische Folge: Übersicht, dann je Hauptast eine Folie. Jede Änderung legt eigene Folien an.	Secuencia automática: resumen y una diapositiva por rama principal. Cualquier cambio crea diapositivas propias.
 Folie mit dem ausgewählten Thema und seinen Unterpunkten	Diapositiva con el tema seleccionado y sus subtemas
 Folien neu erstellen: Übersicht, dann je Hauptast eine Folie	Recrear diapositivas: resumen y una por rama principal
-Klick zeigt das Thema, Doppelklick benennt um	Clic muestra el tema, doble clic cambia el nombre
 Alle Ebenen	Todos los niveles
 Nur das Thema	Solo el tema
 1 Ebene	1 nivel
@@ -2465,6 +2463,7 @@ Rechtschreibung der ganzen Map prüfen (F7)	Revisar la ortografía de todo el ma
 Falsch geschriebene Wörter beim Bearbeiten rot unterstreichen	Subrayar en rojo las palabras mal escritas al editar
 Rechtschreibprüfung beim Schreiben an	Revisión al escribir activada
 Rechtschreibprüfung beim Schreiben aus	Revisión al escribir desactivada
+Kein Wörterbuch gefunden	No se encontró ningún diccionario
 Kein Wörterbuch für „{}“ gefunden. Mindfrei nutzt Hunspell-Wörterbücher des Systems oder von LibreOffice.	No se encontró diccionario para «{}». Mindfrei usa los diccionarios Hunspell del sistema o los de LibreOffice.
 Wörterbuch: {}	Diccionario: {}
 Keine Rechtschreibfehler gefunden.	No se encontraron errores ortográficos.
@@ -3391,10 +3390,8 @@ Befehlsbezeichnungen immer anzeigen	Mostrar siempre las etiquetas
 Beispieltext	Texto de ejemplo
 Das ist keine Anpassungsdatei von Mindfrei.	No es un archivo de personalización de Mindfrei.
 Farbe:	Color:
-Form und Füllung	Forma y relleno
 Form und Linie der Map	Forma y líneas del mapa
 Form:	Forma:
-Füllung:	Relleno:
 Ganze Map	Mapa completo
 Hinzufügen »	Agregar »
 Häufig verwendete Befehle	Comandos más utilizados
@@ -3403,7 +3400,6 @@ Importiert: Symbolleiste und eigene Tastenkürzel	Importado: barra y atajos prop
 Linienführung:	Trazado de líneas:
 Menüband reduzieren	Contraer la cinta
 Mindfrei-Anpassung	Personalización de Mindfrei
-Muster:	Trama:
 Nur Symbolleiste für den Schnellzugriff zurücksetzen	Restablecer solo la barra de acceso rápido
 Prozent:	Porcentaje:
 Registerkarte „{}“	Pestaña «{}»
@@ -3411,7 +3407,6 @@ Schriftart:	Fuente:
 Schriftfarbe:	Color de fuente:
 Schriftgrad:	Tamaño:
 Schriftschnitt:	Estilo de fuente:
-Strichart:	Tipo de guion:
 Symbolleiste für den Schnellzugriff	Barra de acceso rápido
 Symbolleiste für den Schnellzugriff:	Barra de acceso rápido:
 Symbolleiste für den Schnellzugriff anpassen …	Personalizar barra de acceso rápido …
@@ -3424,13 +3419,11 @@ Unter dem Menüband anzeigen	Mostrar debajo de la cinta
 Unter dem Menüband	Debajo de la cinta
 Über dem Menüband anzeigen	Mostrar encima de la cinta
 Über dem Menüband	Encima de la cinta
-Verlauf:	Degradado:
 Weitere Befehle …	Más comandos …
 Weitere Steuerelemente	Más controles
 Zeilenabstand:	Interlineado:
 Zoommodus	Escala
 Zu Symbolleiste für den Schnellzugriff hinzufügen	Agregar a la barra de acceso rápido
-Zweite Farbe:	Segundo color:
 « Entfernen	« Quitar
 Absatz-Dialog	Cuadro Párrafo
 Absatz: Ausrichtung, Zeilenabstand, Textbreite und Innenrand	Párrafo: alineación, interlineado, ancho del texto y margen interior
@@ -3442,7 +3435,6 @@ Schnellzugriff über oder unter dem Menüband	Acceso rápido encima o debajo de 
 Schriftart-Dialog	Cuadro Fuente
 Schriftart: Schrift, Schnitt, Größe, Farbe und Effekte mit Vorschau	Fuente: tipo, estilo, tamaño, color y efectos con vista previa
 Seitenansicht und Drucken	Vista previa e imprimir
-Thema formatieren: Form, Füllung, Rahmen, Schatten, Größe und Astlinie	Dar formato al tema: forma, relleno, borde, sombra, tamaño y línea de rama
 Zoom-Dialog	Cuadro Zoom
 Zoom: feste Stufen, ganze Map, Auswahl oder eigener Wert	Zoom: niveles fijos, mapa completo, selección o valor propio
 Felder des Schriftkopfs bearbeiten	Editar los campos del cajetín
@@ -4322,6 +4314,8 @@ Größe:	Tamaño:
 Layout:	Diseño:
 Halbtransparent	Semitransparente
 Gekachelt	En mosaico
+Füllung|Verlauf	Degradado
+Füllung|Punkte	Puntos
 Füllung|Muster	Patrón
 Hinweis schließen	Cerrar aviso
 Hinweise einstellen	Configurar los avisos
@@ -4505,3 +4499,54 @@ der Kommentar lautet schon so	el comentario ya dice eso
 {} Punkte frei verschoben – „Lage zurücksetzen“ holt sie zurück	{} temas movidos libremente – «Restablecer posición» los devuelve
 {} Punkte umgehängt	{} temas colgados en otro sitio
 Freie Lage ist aus: Umschalt + Ziehen verschiebt die Auswahl	Posición libre desactivada: Mayús + arrastrar mueve la selección
+Dauer	Duración
+Aufgabe danach einfügen	Insertar tarea después
+Aufgabe darunter einfügen	Insertar subtarea
+Termine und Fortschritt …	Fechas y progreso …
+Neue Aufgabe nach der ausgewählten anlegen (Enter)	Crear una tarea nueva después de la seleccionada (Intro)
+Die Spalte steht schon ganz links	La columna ya está a la izquierda del todo
+Die Spalte steht schon ganz rechts	La columna ya está a la derecha del todo
+Klick zeigt das Thema, Doppelklick benennt um, Ziehen ordnet die Folien	Clic muestra el tema, doble clic cambia el nombre, arrastrar ordena las diapositivas
+Ende der Präsentation. Zum Beenden klicken.	Fin de la presentación. Haga clic para salir.
+Beziehung formatieren	Dar formato a la relación
+Eigene	Personalizado
+Einfarbige Füllung	Relleno sólido
+Einfarbige Linie	Línea sólida
+Farbe, Farbverlauf und Muster des Themas	Color, degradado y trama del tema
+Farbe, Stärke und Strichart der Linie um das Thema	Color, grosor y tipo de trazo de la línea alrededor del tema
+Farbverlauf	Relleno con degradado
+Format-\nbereich	Panel de\nformato
+Formatbereich rechts öffnen: Füllung, Linie, Effekte, Größe und Text im Einzelnen einstellen	Abrir a la derecha el panel de formato: ajustar en detalle relleno, línea, efectos, tamaño y texto
+Formeffekte	Efectos de forma
+Formkontur	Contorno de forma
+Formoptionen	Opciones de forma
+Fülleffekt	Relleno de forma
+Füllung und Linie	Relleno y línea
+Gesperrt	Bloqueado
+Größe und Eigenschaften	Tamaño y propiedades
+Kein Leuchten	Sin iluminado
+Kein Schatten	Sin sombra
+Keine Füllung	Sin relleno
+Keine Linie	Sin línea
+Leicht	Suave
+Leuchten	Iluminado
+Musterfüllung	Relleno de trama
+Richtung	Dirección
+Rundum	Alrededor
+Schatten und Leuchten des Themas	Sombra e iluminado del tema
+Schrift und Textfüllung	Fuente y relleno de texto
+Sehr stark	Muy intenso
+Stark	Intenso
+Text und Notiz	Texto y nota
+Textfeld	Cuadro de texto
+Textfüllung	Relleno de texto
+Textoptionen	Opciones de texto
+Thema formatieren: Form, Füllung, Linie, Effekte, Größe und Text	Dar formato al tema: forma, relleno, línea, efectos, tamaño y texto
+Voreinstellung	Preestablecido
+Zweite Farbe	Segundo color
+Formatbereich|Winkel	Ángulo
+Formatbereich|Abstand	Distancia
+Formatbereich|Mittel	Medio
+Formatbereich|Oben	Arriba
+Formatbereich|Unten	Abajo
+Formatbereich|Punkte	Puntos

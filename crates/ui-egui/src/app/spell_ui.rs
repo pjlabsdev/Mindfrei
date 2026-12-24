@@ -25,6 +25,8 @@ pub struct Spell {
     pick: usize,
     /// verwendetes Wörterbuch bzw. Fehlermeldung
     lang: String,
+    /// kein Wörterbuch da, also auch nichts geprüft
+    unchecked: bool,
 }
 
 impl Spell {
@@ -122,9 +124,11 @@ impl Mindfrei {
         let Some(sp) = spell::speller(&lang) else {
             self.spell.lang = crate::i18n::trf("Kein Wörterbuch für „{}“ gefunden. Mindfrei nutzt Hunspell-Wörterbücher des Systems oder von LibreOffice.", &[&lang]);
             self.spell.found = Some(Vec::new());
+            self.spell.unchecked = true;
             return;
         };
         let sp = sp.borrow();
+        self.spell.unchecked = false;
         self.spell.lang = sp.lang.clone();
         let list = spell::check_map(&self.s.map, &sp, true, 6);
         self.spell.found = Some(
@@ -144,7 +148,7 @@ impl Mindfrei {
         if let Some(f) = self.spell.found.as_ref().and_then(|f| f.first()) {
             let id = f.id;
             self.reveal(id);
-            self.s.sel = id;
+            self.pick_topic(id);
             self.deselected = None;
             self.center_on = Some(id);
         }
@@ -157,7 +161,8 @@ impl Mindfrei {
         let Some(found) = self.spell.found.clone() else { return };
         let cur = found.first().cloned();
         let has = cur.is_some();
-        let found_one = || gate(has, "Keine Rechtschreibfehler gefunden.");
+        let unchecked = self.spell.unchecked;
+        let found_one = || gate(has, if unchecked { "Kein Wörterbuch gefunden" } else { "Keine Rechtschreibfehler gefunden." });
         let can_change = found_one().and(cur.as_ref().is_some_and(|f| !f.sugg.is_empty()), "Für dieses Wort gibt es keinen Vorschlag");
         let mut pick = self.spell.pick;
         let r = Dialog::new(tr("Rechtschreibung"))
@@ -170,6 +175,8 @@ impl Mindfrei {
                 ui.label(egui::RichText::new(crate::i18n::trf("Wörterbuch: {}", &[&self.spell.lang])).small().weak());
                 ui.add_space(4.0);
                 match &cur {
+                    // ohne Wörterbuch wurde nichts geprüft
+                    None if self.spell.unchecked => {}
                     None => {
                         ui.label(tr("Keine Rechtschreibfehler gefunden."));
                     }

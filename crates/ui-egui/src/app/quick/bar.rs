@@ -260,7 +260,7 @@ fn autosave_switch(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, text: bool) -> egui
     ui.painter().circle_filled(knob, 6.5, if on { k.on_accent } else { k.dim });
     let resp = resp.tip(crate::i18n::tr("AutoSpeichern: nach jeder Änderung speichern (Mindmaps mit Datei)"));
     if resp.clicked() {
-        app.autosave = !app.autosave;
+        app.run("file.autosave");
         app.status = crate::i18n::tr(if app.autosave { "AutoSpeichern ist an" } else { "AutoSpeichern ist aus" }).into();
     }
     ui.add_space(5.0);

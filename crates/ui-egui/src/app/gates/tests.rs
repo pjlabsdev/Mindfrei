@@ -110,6 +110,8 @@ fn every_command_does_something_or_says_why() {
     let bad = each(&jobs, |&((state, setup), id)| {
         let begin = |mut p: Probe| {
             setup(&mut p.app);
+            // sonst wäre der Formatbereich schon offen
+            p.app.pane_page = inspector::Page::Content;
             p.app.notice = None;
             p.outside.clear();
             native::take_requests();

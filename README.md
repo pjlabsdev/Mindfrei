@@ -19,7 +19,7 @@ Interface in English, German, Spanish, Portuguese and French (<a href="assets/i1
   </tr>
   <tr>
     <td align="center"><b>Dark mode</b> for the interface and the canvas, set separately</td>
-    <td align="center"><b>Gantt</b> with milestones, working days and CSV export</td>
+    <td align="center"><b>Gantt</b> with milestones, working days and Excel export</td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/screenshots/kanban-dark.png" alt="Kanban board in dark mode"></td>
@@ -42,7 +42,7 @@ One map, many views: mind map, outline, Gantt, Kanban, brainstorming and present
   columns, tree table, four corners, sunburst, bubbles and more
 - **Free positioning:** drag any topic with its branch, nudge with Ctrl+Alt+arrows, reset the
   position; double-click empty space for a floating topic; floating topics move out of the way
-- **92 design themes and 88 color schemes** (27 of them complete visual ideas, from a transit map or stained glass to an annual report, plus 10 restrained ones for project management), each in a light and a dark version that follows the paper, rainbow branches, numbering, backgrounds with
+- **92 design themes and 88 color schemes** (27 of them complete visual ideas, from a transit map or stained glass to an annual report, plus 10 restrained ones for project management), which look the same on screen, in print and in exports, in light and in dark mode, rainbow branches, numbering, backgrounds with
   patterns
 - **Grid:** dots, lines or crosses with adjustable spacing, major lines and color, snapping while
   dragging, optionally printed
@@ -50,13 +50,13 @@ One map, many views: mind map, outline, Gantt, Kanban, brainstorming and present
 - **Content:** notes with bullet lists, links (also to topics), images with crop, rotate and flip,
   a symbol library with more than 150 symbols (priority, progress, arrows, traffic lights,
   industry, workplace safety, ratings …), cliparts, tags, tasks with start, end, owner and
-  progress, comments, callouts, boundaries, summaries, relationships with movable labels,
+  progress, comment threads with replies, callouts, boundaries, summaries, relationships with movable labels,
   attachments stored in the file, sticky notes, superscript and subscript
 - **Topic tools:** select by level, type or branch, invert selection, move to start or end, copy
   into a subtopic, split, merge, lock, align and distribute floating topics, paste as outline,
   table, one topic or text
 - **Look of each topic:** shapes (ellipse, diamond, hexagon, cloud, note …), border, fill with
-  gradient, pattern or hand-drawn style, shadow, fixed text width, minimum height, padding, branch
+  gradient, pattern, transparency or hand-drawn style, shadow, glow, fixed text width, minimum height, padding, branch
   line with width, dash and arrow; save your own designs
 - **Tables in topics:** insert and delete rows and columns, merge and split cells, swap rows and
   columns, calculate (sum, average, count, max, min), cell color, column width
@@ -64,6 +64,7 @@ One map, many views: mind map, outline, Gantt, Kanban, brainstorming and present
   presentation (F5, from the current slide Shift+F5) with laser pointer, pen, highlighter and
   eraser, or branch by branch with a timer; PowerPoint export follows the slides
 - **36 templates** in 7 categories with live previews
+- **Review:** comments with replies, resolving and filters, a list of all search matches, word count
 - **Spell check** (F7) with the Hunspell dictionaries installed on the system and a personal
   dictionary
 - **Versions:** a backup on every save, view and restore earlier versions; merge files, export a
@@ -74,7 +75,7 @@ One map, many views: mind map, outline, Gantt, Kanban, brainstorming and present
 - **Macros:** record commands, texts and formats, then repeat them on every selected topic; one undo
   takes a whole run back (View › Macros)
 - **Printing:** straight to a printer with copies, two-sided printing and paper size, or through the
-  system's PDF viewer
+  system's PDF viewer; drawing frame, title block and scaling for every view
 - **Export:** PNG, JPG, BMP, TIFF, WebP, GIF, PDF, SVG, EPS, PS, HTML, Word, Excel, PowerPoint,
   XMind, MindManager, Freeplane, Markdown, OPML, text, JSON, KityMinder (.km), calendar (.ics),
   tasks (.csv), Evernote (.enex); choose view (mind map, Gantt chart, outline, Kanban), branches,

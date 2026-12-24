@@ -59,7 +59,7 @@ The ribbon groups all commands into tabs. Each tab has groups, for example “Cl
 - **View:** mind map, outline, Gantt, brainstorming, Kanban, focus, light and dark, show settings, zoom, collapse and expand and macros.
 - **Slides:** create, arrange and present slides.
 - **Help:** this user guide, keyboard shortcuts, updates and information about the program.
-- **Format:** shape, border, fill, shadow, size and line of the selected topics, branch color, highlight and symbols. The tab appears in the accent color after the others while topics are selected; it disappears after a click on empty space or when a relationship is selected.
+- **Format:** shape fill, outline and effects, shape, size and line of the selected topics, branch color, highlight and symbols. The tab appears in the accent color after the others while topics are selected; it disappears after a click on empty space or when a relationship is selected.
 - **Line Format:** shape, color, weight and arrows of the selected relationship, plus front and back. The tab appears after the others while a relationship is selected.
 - **Picture Format:** picture editing for the picture on the selected topic: corrections, color, effects, styles, border, position, rotation, cropping and size. The tab appears at the very end while a topic with a picture is selected.
 - **Title block:** appears only while you edit a title block.
@@ -93,6 +93,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 - Messages appear at the bottom left, for example how many topics are selected. Next to them are the page tabs.
 - At the bottom right you find **Focus**, the five views (mind map, outline, Gantt, brainstorming, Kanban) and the zoom slider with the percentage. In the Gantt view the slider changes the time scale; views without zoom show it greyed out.
 - **View › Properties** opens a side panel on the right where you edit the text, note, link, task and other details of the selected topic. Click a heading to fold or unfold its section; this is remembered for all topics.
+- **Format Topic** in the right-click and Mac menus or **Format Pane** on the **Format** tab opens the format pane on the right, laid out as in Word and Excel. **Shape Options** holds fill and line, effects, and size and properties, plus picture corrections for a topic with a picture; **Text Options** holds font, text fill and text box; **Content** holds text, note, link and task. Every change applies at once to all selected topics.
 - **View › Overview map** shows a small overview at the bottom right; a click there jumps to that spot.
 
 # Creating and editing topics {#bearbeiten}
@@ -301,9 +302,10 @@ Select a topic or a relationship. Round handles appear on the line; drag them to
 ## Look of the topic (Format tab)
 
 - **Shape:** a shape of its own for this topic, such as rectangle, rounded, ellipse, diamond, hexagon, cloud, note or underline only.
-- **Border:** color, width and dash style.
-- **Fill:** color, gradient and pattern.
-- **Shadow** under the topic.
+- **Shape Outline:** color, width and dash style of the line around the topic, including **No line**.
+- **Shape Fill:** color, gradient and pattern.
+- **Shape Effects:** shadow and glow.
+- **Format Pane:** every setting in detail, plus transparency and the color, angle, distance and blur of the shadow.
 - **Size:** fixed text width, minimum height and padding.
 - **Branch line:** width, dash style and arrow of the line leading to this topic.
 - **Branch color:** color of the whole branch; **Automatic** takes it from the design.
@@ -376,7 +378,7 @@ The **Layout** tab offers 92 design themes, 27 of them in the **Creative** and *
 
 ## Light and dark paper
 
-**View › Dark Mode** offers **Light paper**, **Dark paper** or **Like the interface**, whether the program itself is light or dark. All design themes and color themes switch to their light or dark version along with it, including in the galleries, in exports and in print. Shapes, lines and strong colors stay. A background color of your own takes precedence.
+**View › Dark Mode** offers **Light paper**, **Dark paper** or **Like the interface**, whether the program itself is light or dark. This applies to mind maps without a design theme. Design themes and color themes always look the same in light and dark mode, exactly as they are printed and exported.
 
 ## Page and paper
 
@@ -418,7 +420,7 @@ The map as an indented list, like in a word processor. `Tab` and `Shift+Tab` cha
 
 All topics with a start and end as bars on a timeline, with owner and progress.
 
-- You create tasks with **Insert › Task**.
+- You create tasks with **Insert › Task**. Or right here: **+ Task** above the chart or `Enter` adds a task after the selected one, `F2` changes its name, `Delete` removes it. The arrow keys move from row to row and fold or unfold; a right-click shows the task’s menu. Hold `⌘` or `Shift` to select several.
 - **Milestone:** In the **Properties** pane, section **Task**, set **Type** to **Milestone** and enter its date. It appears as a diamond in the schedule. A task that starts and ends on the same day becomes a milestone by itself; choose **Task** to keep it as a bar. The **Milestone** button above the chart switches as well.
 - Drag a bar with the mouse to move the task; drag its left or right end to change only **Start** or **End**. The new date is shown while you drag, `Esc` cancels.
 - **Link tasks:** move over a row and drag the small circle to the right of the bar onto another task. That task then starts only after the first one. Without dragging, use **Link**: select a task, press the button, click the second task.
@@ -442,7 +444,7 @@ Collect ideas quickly: type an idea into the **New idea** box and press `Enter`.
 
 ## Kanban
 
-Main branches become columns, their subtopics become cards. Drag cards between columns to change their status. The gap shows where the card will land; Esc cancels. **Filter cards** shows only matching cards, **Sort** orders them.
+Main branches become columns, their subtopics become cards. Drag cards between columns to change their status. The gap shows where the card will land; Esc cancels. **Filter cards** shows only matching cards, **Sort** orders them. The arrow keys move from card to card, `Enter` adds a new one below, `F2` changes the text, `Delete` removes the card. Right-click a column heading to rename or move the column.
 
 # Slides and presentation {#folien}
 
@@ -457,12 +459,12 @@ The **Slides** tab turns the map into a presentation.
 
 ## Slide overview
 
-**Slide overview** opens the slide panel on the left. A click shows the slide's topic, a double-click renames it. You arrange slides with “Move slide forward” and “Move slide back”; you can also choose the depth of each slide and start a presentation from that slide.
+**Slide overview** opens the slide panel on the left with a preview of every slide. A click shows the slide’s topic, a double-click renames it, dragging reorders the slides. Below the selected slide you choose its depth, move it forward or back, start the presentation from it or delete it.
 
 ## Presenting
 
 - **From beginning** (`F5`) or **From current slide** (`Shift+F5`).
-- Next with `→`, `space bar`, `Enter` or Page Down, back with `←` or Page Up. `Esc` ends the show.
+- Next with `→`, `space bar`, `Enter` or Page Down, back with `←` or Page Up. `Esc` ends the show. `Home` and `End` jump to the first and last slide. `B` turns the screen black, `W` white; the next key brings the slide back. A black closing slide follows the last one.
 - Tools during the presentation: `L` laser pointer, `P` pen, `M` highlighter, `R` eraser, `0` no tool, `C` clears the drawings on the slide. The toolbar appears at the top when the mouse moves there.
 - **Branch by branch:** the map grows topic by topic in reading order, with a timer.
 
@@ -613,7 +615,7 @@ Below the preview you can zoom in and out, show the page width or choose **Fit t
 ## Find and replace
 
 - `⌘F` puts the cursor into the search box on the right of the ribbon. Matches are highlighted while you type; `Enter` jumps to the next one. The list on the left shows every match, including those in notes, tables and comments; a click takes you there.
-- `⌘H` opens **Find and replace**. The window stays open while you work in the map.
+- `⌘H` opens **Find and replace**. The window stays open while you work in the map. **Find next** shows the next match, **Replace** changes the selected topic and moves on.
 
 ## Spelling
 

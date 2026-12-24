@@ -45,6 +45,10 @@ impl Mindfrei {
                     .add_filter(crate::i18n::tr("Mindmaps und Gliederungen"), crate::import::IMPORT_EXT)
                     .pick_file()
                 {
+                    // eine Mindmap wird geöffnet, samt Frage nach dem Kennwort
+                    if p.extension().is_some_and(|e| e.eq_ignore_ascii_case("mm")) {
+                        return self.load(p);
+                    }
                     match self.s.execute("file.import", json!({"path": p.to_string_lossy()})) {
                         Ok(_) => {
                             self.clear_saved_backups();
@@ -319,7 +323,7 @@ impl Mindfrei {
             }
         }
         if !can_edit {
-            // Gantt/Präsentation: keine Bearbeitung per Tastatur
+            self.view_keys(ctx);
         } else if self.no_topic() && !ctx.input(|i| i.key_pressed(Key::Escape)) {
             self.keys_without_topic(ctx);
         } else if plain(Key::Tab) || plain(Key::Insert) {
@@ -337,7 +341,9 @@ impl Mindfrei {
         } else if plain(Key::Space) {
             self.run("node.fold");
         } else if plain(Key::Escape) {
-            if egui::Popup::is_any_open(ctx) {
+            if self.dragging() {
+                // bricht nur das Ziehen ab (siehe `abort_drag`), die Auswahl bleibt
+            } else if egui::Popup::is_any_open(ctx) {
                 // Esc schließt erst das offene Menü, nicht gleich das Register dahinter. Die Taste ist
                 // hier schon verbraucht, das Menü sieht sie nicht mehr: also selbst schließen.
                 egui::Popup::close_all(ctx);

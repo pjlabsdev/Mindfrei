@@ -336,7 +336,8 @@ Wie die Oberfläche	Like the interface
 Map hell wie gedruckt, auch bei dunkler Oberfläche	Light map as printed, even with a dark interface
 Map auf dunklem Grund	Map on a dark background
 Arbeitsfläche folgt hell/dunkel der Oberfläche	Canvas follows the interface light/dark mode
-Hell zeigt die Map wie gedruckt, auch bei dunkler Oberfläche.	Light shows the map as printed, even with a dark interface.
+Gilt für Mindmaps ohne Designvorlage. Eine Vorlage sieht immer so aus wie gedruckt.	Applies to mind maps without a design theme. A theme always looks the way it prints.
+Die Designvorlage bestimmt das Papier: Sie sieht hell wie dunkel so aus wie gedruckt.	The design theme sets the paper: in light and dark mode it looks the way it prints.
 Automatisch (hell/dunkel wie die Arbeitsfläche)	Automatic (light/dark like the canvas)
 Dunkelmodus der Oberfläche (Rechtsklick: Oberfläche und Arbeitsfläche getrennt einstellen)	Interface dark mode (right-click: set interface and canvas separately)
 Arbeitsfläche hell/dunkel umschalten	Toggle canvas light/dark
@@ -1154,13 +1155,13 @@ Maßstab	Scale
 Kopfzeile	Header
 Maßstab {}	Scale {}
 Maßstab: 1 Blatt	Scale: 1 sheet
-Kopfzeile auf jedem Blatt: links, Mitte, rechts – auch in Druck und PDF	Header on every sheet: left, centre, right – also in print and PDF
+Kopfzeile auf jedem Blatt: links, Mitte, rechts – auch in Druck und PDF	Header on every sheet: left, center, right – also in print and PDF
 Eigener:	Custom:
-Mitte	Centre
-Platzhalter (anklicken fügt in „Rechts“ ein):	Placeholders (click to add to “Right”):
+Mitte	Center
+Platzhalter (anklicken fügt in das zuletzt gewählte Feld ein):	Placeholders (click to add to the last field used):
 Titel der Map	Map title
 heutiges Datum	today's date
-Seitenzahl	page number
+Seitenzahl	Page number
 Anzahl Seiten	number of pages
 Dateiname	file name
 Titel · Datum · Seite x von y	Title · date · page x of y
@@ -1391,7 +1392,6 @@ Linksbündig / Zentriert / Rechtsbündig	Align left / Center / Align right
 Menüband ein- und ausblenden	Show or hide the ribbon
 Schrift größer / kleiner	Grow / shrink font
 Schrift um 1 pt größer / kleiner	Font 1 pt larger / smaller
-Zeichenformat löschen	Clear character formatting
 Schrift um 1 pt größer	Font 1 pt larger
 Schrift um 1 pt kleiner	Font 1 pt smaller
 Format kopieren	Copy formatting
@@ -1733,8 +1733,6 @@ Eine andere Mindmap als Hauptast oder als weitere Seiten übernehmen	Bring in an
 Ellipse	Ellipse
 Exportiert:	Exported:
 Farbe	Color
-Farbe, Stärke und Strichart des Rahmens	Color, weight and dash style of the border
-Farbverlauf und Muster	Gradient and pattern
 Feste Textbreite, Mindesthöhe und Innenrand	Fixed text width, minimum height and padding
 Form des Themas	Topic shape
 Form wie das Design	Shape from the design
@@ -1786,9 +1784,9 @@ Ordnerstruktur importieren …	Import folder structure …
 Pfeil am Ende	Arrow at end
 Punkte mit … auswählen	Select topics with …
 Rahmen	Border
+Blatt|Rahmen	Frame
 Raute	Diamond
 Schatten	Shadow
-Schatten unter dem Thema	Shadow under the topic
 Sechseck	Hexagon
 Senkrecht	Vertical
 Senkrecht verteilen	Distribute vertically
@@ -2086,7 +2084,8 @@ Mit „Später“ bleibt die Sicherung bis zum nächsten Start erhalten.	With �
 Als:	As:
 Suchen nach:	Find what:
 Ersetzen durch:	Replace with:
-„Ersetzen“ wirkt im ausgewählten Punkt.	“Replace” works in the selected topic.
+„Ersetzen“ ändert den ausgewählten Punkt und geht zum nächsten Treffer.	“Replace” changes the selected topic and goes to the next match.
+Weitersuchen	Find next
 Alle Folien löschen	Delete all slides
 Folie erstellen	Create slide
 Folie löschen	Delete slide
@@ -2124,7 +2123,6 @@ Folienleiste schließen	Close slide pane
 Automatische Folge: Übersicht, dann je Hauptast eine Folie. Jede Änderung legt eigene Folien an.	Automatic sequence: overview, then one slide per main branch. Any change creates your own slides.
 Folie mit dem ausgewählten Thema und seinen Unterpunkten	Slide with the selected topic and its subtopics
 Folien neu erstellen: Übersicht, dann je Hauptast eine Folie	Recreate slides: overview, then one slide per main branch
-Klick zeigt das Thema, Doppelklick benennt um	Click shows the topic, double-click renames
 Alle Ebenen	All levels
 Nur das Thema	Topic only
 1 Ebene	1 level
@@ -2465,6 +2463,7 @@ Rechtschreibung der ganzen Map prüfen (F7)	Check the spelling of the whole map 
 Falsch geschriebene Wörter beim Bearbeiten rot unterstreichen	Underline misspelled words in red while editing
 Rechtschreibprüfung beim Schreiben an	Check as you type on
 Rechtschreibprüfung beim Schreiben aus	Check as you type off
+Kein Wörterbuch gefunden	No dictionary found
 Kein Wörterbuch für „{}“ gefunden. Mindfrei nutzt Hunspell-Wörterbücher des Systems oder von LibreOffice.	No dictionary found for “{}”. Mindfrei uses the system's Hunspell dictionaries or those of LibreOffice.
 Wörterbuch: {}	Dictionary: {}
 Keine Rechtschreibfehler gefunden.	No spelling errors found.
@@ -2875,15 +2874,15 @@ Letzte Spalte hervorheben	Highlight the last column
 Gebänderte Spalten	Banded columns
 Spalten abwechselnd tönen	Shade columns alternately
 Alle Tabellenformatvorlagen	All table styles
-Hintergrundfarbe der markierten Zellen	Background colour of the selected cells
+Hintergrundfarbe der markierten Zellen	Background color of the selected cells
 Wie die Formatvorlage	Same as the style
-Farbe der Rahmenlinien	Colour of the border lines
+Farbe der Rahmenlinien	Color of the border lines
 Rahmenlinien der markierten Zellen setzen oder entfernen	Set or remove borders of the selected cells
 Rahmen\nübertragen	Border\npainter
-Mit dem Stift über Linien ziehen: sie bekommen Art, Breite und Farbe	Drag the pen over lines to give them this style, width and colour
+Mit dem Stift über Linien ziehen: sie bekommen Art, Breite und Farbe	Drag the pen over lines to give them this style, width and color
 Stiftart: Muster der Rahmenlinien	Pen style: pattern of the border lines
 Stiftstärke: Breite der Rahmenlinien	Pen weight: width of the border lines
-Stiftfarbe	Pen colour
+Stiftfarbe	Pen color
 Kein	None
 Kein Rahmen	No border
 {} Pt.	{} pt
@@ -2966,11 +2965,11 @@ Kostenaufstellung	Cost breakdown
 Schnelltabellen	Quick tables
 Schlicht	Plain
 Raster hell	Light grid
-Raster mit farbigem Kopf	Grid with coloured header
+Raster mit farbigem Kopf	Grid with colored header
 Raster kräftig	Bold grid
-Liste mit farbigem Kopf	List with coloured header
-Liste auf Farbe	List on colour
-Liste mit farbigem Text	List with coloured text
+Liste mit farbigem Kopf	List with colored header
+Liste auf Farbe	List on color
+Liste mit farbigem Text	List with colored text
 Grau	Grey
 Türkis	Teal
 Mo	Mon
@@ -3003,9 +3002,9 @@ Tabellenformatvorlage	Table style
 oben	top
 mittig	middle
 unten	bottom
-zentriert	centred
-Designfarben	Theme colours
-Standardfarben	Standard colours
+zentriert	centered
+Designfarben	Theme colors
+Standardfarben	Standard colors
 Formeln neu berechnen	Recalculate formulas
 Groß-/Kleinschreibung in Zellen	Change case in cells
 Schnelltabelle	Quick table
@@ -3391,10 +3390,8 @@ Befehlsbezeichnungen immer anzeigen	Always show command labels
 Beispieltext	Sample text
 Das ist keine Anpassungsdatei von Mindfrei.	This is not a Mindfrei customization file.
 Farbe:	Color:
-Form und Füllung	Shape and fill
 Form und Linie der Map	Map shape and lines
 Form:	Shape:
-Füllung:	Fill:
 Ganze Map	Whole map
 Hinzufügen »	Add »
 Häufig verwendete Befehle	Popular commands
@@ -3403,7 +3400,6 @@ Importiert: Symbolleiste und eigene Tastenkürzel	Imported: toolbar and custom s
 Linienführung:	Line style:
 Menüband reduzieren	Collapse the ribbon
 Mindfrei-Anpassung	Mindfrei customization
-Muster:	Pattern:
 Nur Symbolleiste für den Schnellzugriff zurücksetzen	Reset only the Quick Access Toolbar
 Prozent:	Percent:
 Registerkarte „{}“	“{}” tab
@@ -3411,7 +3407,6 @@ Schriftart:	Font:
 Schriftfarbe:	Font color:
 Schriftgrad:	Size:
 Schriftschnitt:	Font style:
-Strichart:	Dash type:
 Symbolleiste für den Schnellzugriff	Quick Access Toolbar
 Symbolleiste für den Schnellzugriff:	Quick Access Toolbar:
 Symbolleiste für den Schnellzugriff anpassen …	Customize Quick Access Toolbar …
@@ -3424,13 +3419,11 @@ Unter dem Menüband anzeigen	Show below the ribbon
 Unter dem Menüband	Below the ribbon
 Über dem Menüband anzeigen	Show above the ribbon
 Über dem Menüband	Above the ribbon
-Verlauf:	Gradient:
 Weitere Befehle …	More commands …
 Weitere Steuerelemente	More controls
 Zeilenabstand:	Line spacing:
 Zoommodus	Zoom to
 Zu Symbolleiste für den Schnellzugriff hinzufügen	Add to Quick Access Toolbar
-Zweite Farbe:	Second color:
 « Entfernen	« Remove
 Absatz-Dialog	Paragraph dialog
 Absatz: Ausrichtung, Zeilenabstand, Textbreite und Innenrand	Paragraph: alignment, line spacing, text width and padding
@@ -3442,7 +3435,6 @@ Schnellzugriff über oder unter dem Menüband	Quick access above or below the ri
 Schriftart-Dialog	Font dialog
 Schriftart: Schrift, Schnitt, Größe, Farbe und Effekte mit Vorschau	Font: typeface, style, size, color and effects with preview
 Seitenansicht und Drucken	Print preview and print
-Thema formatieren: Form, Füllung, Rahmen, Schatten, Größe und Astlinie	Format topic: shape, fill, border, shadow, size and branch line
 Zoom-Dialog	Zoom dialog
 Zoom: feste Stufen, ganze Map, Auswahl oder eigener Wert	Zoom: fixed steps, whole map, selection or your own value
 Felder des Schriftkopfs bearbeiten	Edit title block fields
@@ -3670,7 +3662,7 @@ Risiko	Risk
 betrifft	affects
 Fußzeile: Datei · Seite	Footer: file · page
 Fußzeile entfernen	Remove footer
-Seitenzahl unten in der Mitte	Page number at the bottom centre
+Seitenzahl unten in der Mitte	Page number at the bottom center
 Seitenzahlen entfernen	Remove page numbers
 Voriger Treffer	Previous result
 Kommentare anzeigen	Show comments
@@ -3708,7 +3700,7 @@ Keine Treffer. Gesucht wird in Texten, Tabellen, Notizen, Callouts, Kommentaren 
 {} weitere Treffer	{} more results
 Kommentare schließen	Close comments
 Neuer Kommentar am ausgewählten Punkt	New comment on the selected topic
-Fußzeile auf jedem Blatt: links, Mitte, rechts – auch in Druck und PDF	Footer on every sheet: left, centre, right – also in print and PDF
+Fußzeile auf jedem Blatt: links, Mitte, rechts – auch in Druck und PDF	Footer on every sheet: left, center, right – also in print and PDF
 Keine Fußzeile	No footer
 Seitenzahl auf jedem Blatt, oben oder unten – auch in Druck und PDF	Page number on every sheet, top or bottom – also in print and PDF
 Seitenanfang	Top of page
@@ -3941,7 +3933,7 @@ Bild in Standardgröße	Picture at default size
 Bild spiegeln	Flip picture
 Bildeffekt	Picture effect
 Bildeffekte	Picture effects
-Bildfarbe	Picture colour
+Bildfarbe	Picture color
 Bildkorrekturen	Picture corrections
 Bildqualität	Picture quality
 Bildtransparenz	Picture transparency
@@ -3951,9 +3943,9 @@ Dafür zuerst ein Feld des Schriftkopfs auswählen	First select a field of the t
 Druckmaßstab {}	Print scale {}
 Einfügeoptionen	Paste options
 Eingerahmt	Framed
-Farbe des Hauptasts mit allen Unterpunkten	Colour of the main branch with all its subtopics
-Farben der Map	Map colours
-Farbige Linien ein/aus	Coloured lines on/off
+Farbe des Hauptasts mit allen Unterpunkten	Color of the main branch with all its subtopics
+Farben der Map	Map colors
+Farbige Linien ein/aus	Colored lines on/off
 Feld bearbeiten	Edit field
 Feld groß	Large field
 Feld nach hinten	Move field back
@@ -3966,7 +3958,7 @@ Füllung des Themas	Topic fill
 gelb	yellow
 grün	green
 Handgezeichnet ein/aus	Hand-drawn on/off
-Hervorhebungsfarbe	Highlight colour
+Hervorhebungsfarbe	Highlight color
 Hilfslinie	Guide
 Hintergrundmuster	Background pattern
 Höhe und Breite des Bilds in Zentimetern	Height and width of the picture in centimetres
@@ -3982,14 +3974,14 @@ Papierformat schließen	Close page setup
 Papiergröße	Paper dimensions
 Rahmen der Zellen	Cell borders
 Rahmen des Themas	Topic border
-Regenbogenfarben ein/aus	Rainbow colours on/off
+Regenbogenfarben ein/aus	Rainbow colors on/off
 rosa	pink
 Schattierung der Zellen	Cell shading
 Schriftart (Feld)	Font (box)
 Schriftgröße (Feld)	Font size (box)
 Schriftkopf ein/aus	Title block on/off
 Seitenzahl (Menü)	Page number (menu)
-Seitenzahl oben in der Mitte	Page number top centre
+Seitenzahl oben in der Mitte	Page number top center
 Seitenzahl oben links	Page number top left
 Seitenzahl oben rechts	Page number top right
 Seitenzahl unten links	Page number bottom left
@@ -4322,6 +4314,8 @@ Größe:	Size:
 Layout:	Layout:
 Halbtransparent	Semitransparent
 Gekachelt	Tiled
+Füllung|Verlauf	Gradient
+Füllung|Punkte	Dots
 Füllung|Muster	Pattern
 Hinweis schließen	Close notice
 Hinweise einstellen	Notice settings
@@ -4505,3 +4499,54 @@ der Kommentar lautet schon so	the comment already reads like this
 {} Punkte frei verschoben – „Lage zurücksetzen“ holt sie zurück	{} topics moved freely – “Reset position” brings them back
 {} Punkte umgehängt	{} topics re-attached
 Freie Lage ist aus: Umschalt + Ziehen verschiebt die Auswahl	Free position is off: Shift + drag moves the selection
+Dauer	Duration
+Aufgabe danach einfügen	Insert task after
+Aufgabe darunter einfügen	Insert subtask
+Termine und Fortschritt …	Dates and progress …
+Neue Aufgabe nach der ausgewählten anlegen (Enter)	Add a new task after the selected one (Enter)
+Die Spalte steht schon ganz links	The column is already at the far left
+Die Spalte steht schon ganz rechts	The column is already at the far right
+Klick zeigt das Thema, Doppelklick benennt um, Ziehen ordnet die Folien	Click shows the topic, double-click renames, dragging reorders the slides
+Ende der Präsentation. Zum Beenden klicken.	End of the presentation. Click to exit.
+Beziehung formatieren	Format Relationship
+Eigene	Custom
+Einfarbige Füllung	Solid fill
+Einfarbige Linie	Solid line
+Farbe, Farbverlauf und Muster des Themas	Color, gradient and pattern of the topic
+Farbe, Stärke und Strichart der Linie um das Thema	Color, width and dash style of the line around the topic
+Farbverlauf	Gradient fill
+Format-\nbereich	Format\nPane
+Formatbereich rechts öffnen: Füllung, Linie, Effekte, Größe und Text im Einzelnen einstellen	Open the format pane on the right: set fill, line, effects, size and text in detail
+Formeffekte	Shape Effects
+Formkontur	Shape Outline
+Formoptionen	Shape Options
+Fülleffekt	Shape Fill
+Füllung und Linie	Fill & Line
+Gesperrt	Locked
+Größe und Eigenschaften	Size & Properties
+Kein Leuchten	No glow
+Kein Schatten	No shadow
+Keine Füllung	No fill
+Keine Linie	No line
+Leicht	Light
+Leuchten	Glow
+Musterfüllung	Pattern fill
+Richtung	Direction
+Rundum	All around
+Schatten und Leuchten des Themas	Shadow and glow of the topic
+Schrift und Textfüllung	Font & Text Fill
+Sehr stark	Very strong
+Stark	Strong
+Text und Notiz	Text and note
+Textfeld	Text Box
+Textfüllung	Text Fill
+Textoptionen	Text Options
+Thema formatieren: Form, Füllung, Linie, Effekte, Größe und Text	Format topic: shape, fill, line, effects, size and text
+Voreinstellung	Presets
+Zweite Farbe	Second color
+Formatbereich|Winkel	Angle
+Formatbereich|Abstand	Distance
+Formatbereich|Mittel	Medium
+Formatbereich|Oben	Top
+Formatbereich|Unten	Bottom
+Formatbereich|Punkte	Dots

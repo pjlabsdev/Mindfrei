@@ -200,6 +200,7 @@ impl Mindfrei {
             fonts_ctx: egui_ctx.clone(),
             drag_pos: None,
             show_panel: settings.show_panel,
+            pane_page: settings.pane_page,
             status: "Willkommen bei Mindfrei".into(),
             notice: None,
             recent_times: settings.recent_times,
@@ -311,35 +312,22 @@ impl Mindfrei {
         out
     }
 
-    /// Farbthema einer Gestaltung: Designvorlage im (gewählten) Farbschema, sonst das Farbthema,
+    /// Farbthema einer Gestaltung, unabhängig von Hell und Dunkel: Designvorlage im (gewählten) Farbschema, sonst das Farbthema,
     /// bei gewähltem Farbschema mit dessen Astfarben.
     pub(crate) fn style_theme(&self, st: &crate::model::MapStyle) -> Theme {
         use mindfrei_core::edraw;
         if let Some((d, pal)) = edraw::mode::of_style(st) {
-            let dark = self.paper_dark(st, edraw::mode::native_dark(d, pal));
-            let mut t = edraw::mode::design_in(d, pal, dark).theme(pal);
-            t.dark = dark;
-            return t;
+            return d.theme(pal);
         }
         let named = st.theme.as_ref().and_then(|n| self.themes.iter().find(|t| t.name == *n));
         let mut t = match named {
-            Some(t) => edraw::mode::theme_in(t, self.paper_dark(st, t.dark)),
+            Some(t) => t.clone(),
             None => self.auto_theme().clone(),
         };
         if let Some(pal) = st.palette.and_then(edraw::palette) {
             t.branches = pal.acc.iter().map(|&c| Color32::from_rgb((c >> 16) as u8, (c >> 8) as u8, c as u8)).collect();
         }
         t
-    }
-
-    /// Zeigt das Papier eine Gestaltung dunkel? Eine eigene Hintergrundfarbe entscheidet selbst,
-    /// sonst die Arbeitsfläche; `native` = so ist das Design gezeichnet.
-    fn paper_dark(&self, st: &crate::model::MapStyle, native: bool) -> bool {
-        match st.background.as_deref().and_then(parse_hex) {
-            Some(bg) => render::dark_ground(bg),
-            None if self.canvas_mode == CanvasMode::Original => native,
-            None => self.canvas_dark(),
-        }
     }
 
     /// Thema für die Zeichenfläche, mit eigener Hintergrundfarbe der Map.
@@ -362,10 +350,17 @@ impl Mindfrei {
         }
     }
 
+    /// Bestimmt das Papier (hell/dunkel) das Aussehen der Map? Nur ohne Designvorlage und Farbthema:
+    /// Die sehen immer so aus wie gedruckt.
+    pub(super) fn paper_counts(&self) -> bool {
+        let st = &self.s.map.style;
+        mindfrei_core::edraw::mode::of_style(st).is_none() && !self.themes.iter().any(|t| st.theme.as_deref() == Some(t.name))
+    }
+
     /// Ob die Arbeitsfläche dunkel ist; eigene Einstellung, nur bei „Wie die Oberfläche“ gekoppelt.
     pub(super) fn canvas_dark(&self) -> bool {
         match self.canvas_mode {
-            CanvasMode::Light | CanvasMode::Original => false,
+            CanvasMode::Light => false,
             CanvasMode::Dark => true,
             CanvasMode::FollowUi => self.ui_dark(),
         }

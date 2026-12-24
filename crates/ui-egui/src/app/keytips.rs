@@ -15,46 +15,49 @@ pub const TABLE: &[(usize, &str, &str, &str)] = &[
     (0, "X", "edit.cut", "Ausschneiden"),
     (0, "C", "edit.copy", "Kopieren"),
     (0, "DU", "edit.duplicate", "Duplizieren"),
-    (0, "U", "node.child", "Unterpunkt"),
-    (0, "N", "node.sibling", "Nachbar-\npunkt"),
-    (0, "B", "node.edit", "Bearbeiten"),
     (0, "L", "node.delete", "Löschen"),
-    (0, "HA", "node.main", "Hauptast"),
     (0, "Z", "edit.undo", "Rück-\ngängig"),
     (0, "Y", "edit.redo", "Wieder-\nholen"),
+    (0, "FO", "format.painter", "Format übertragen"),
+    (0, "1", "node.bold", "Fett"),
+    (0, "2", "node.italic", "Kursiv"),
+    (0, "3", "node.underline", "Unterstrichen"),
+    (0, "4", "node.strike", "Durchgestrichen"),
+    (0, "GV", "font.bigger", "Schrift größer"),
+    (0, "GK", "font.smaller", "Schrift kleiner"),
+    (0, "AL", "align.left", "Linksbündig"),
+    (0, "AZ", "align.center", "Zentriert"),
+    (0, "AR", "align.right", "Rechtsbündig"),
     (0, "O", "node.up", "Nach oben"),
     (0, "T", "node.down", "Nach unten"),
     (0, "S", "find", "Suchen"),
-    (0, "W", "find.next", "Nächster Treffer"),
+    (0, "E", "find.replace", "Ersetzen"),
     (1, "U", "node.child", "Unterpunkt"),
-    (1, "N", "node.sibling", "Nachbar-\npunkt"),
+    (1, "N", "node.sibling", "Nachbarpunkt"),
     (1, "H", "node.main", "Hauptast"),
     (1, "M", "node.makeMain", "Zum Hauptast"),
     (1, "FT", "node.floating", "Freies Thema"),
     (1, "B", "arrow.start", "Beziehung"),
     (1, "R", "node.boundary", "Umrandung"),
-    (1, "Z", "node.summary", "Zusammen-\nfassung"),
+    (1, "Z", "node.summary", "Zusammenfassung"),
     (1, "O", "node.note", "Notiz"),
     (1, "L", "node.link", "Link"),
     (1, "A", "node.taskEdit", "Aufgabe"),
     (1, "T", "node.tagsEdit", "Tags"),
+    (1, "K", "node.commentEdit", "Kommentar"),
+    (1, "C", "node.callout", "Callout"),
     (3, "M", "layout.mindmap", "Mindmap"),
     (3, "R", "layout.right", "Rechts"),
-    (3, "L", "layout.left", "Links"),
     (3, "O", "layout.org", "Organi-\ngramm"),
-    (3, "B", "layout.tree", "Baum"),
-    (3, "Z", "layout.timeline", "Zeitachse"),
-    (3, "F", "layout.fishbone", "Fisch-\ngräte"),
+    (3, "AG", "layout.balance", "Ausgleichen"),
+    (3, "F", "layout.freeMove", "Freie Lage"),
     (3, "AK", "style.spacing.0.7", "Kompakt"),
     (3, "AN", "style.spacing.1", "Normal"),
     (3, "AW", "style.spacing.1.4", "Weit"),
     (2, "N", "style.numbering", "Nummerierung"),
-    (2, "DS", "design.Standard", "Standard"),
-    (2, "DW", "design.Wissen", "Wissen"),
-    (2, "DM", "design.Modern", "Modern"),
-    (2, "DE", "design.Engel", "Engel"),
+    (2, "G", "font.allBigger", "Alles größer"),
+    (2, "K", "font.allSmaller", "Alles kleiner"),
     (super::ribbon::PT_TAB, "A", "branch.auto", "Automatisch"),
-    (super::ribbon::PT_TAB, "1", "node.bold", "Fett"),
     (super::ribbon::IM_TAB, "N", "node.imagePick", "Bild\nändern …"),
     (super::ribbon::IM_TAB, "S", "image.saveAs", "Speichern unter …"),
     (super::ribbon::IM_TAB, "K", "image.copy", "Kopieren"),
@@ -105,7 +108,7 @@ pub const TABLE: &[(usize, &str, &str, &str)] = &[
     (6, "A", "slide.auto", "Automatisch erstellen"),
     (6, "L", "slide.clear", "Alle Folien löschen"),
     (6, "B", "view.present", "Von Beginn\nan"),
-    (6, "K", "view.presentFrom", "Ab aktueller\nFolie"),
+    (6, "K", "view.presentFrom", "Ab aktueller Folie"),
     (6, "Ü", "view.slides", "Folien-\nübersicht"),
     (6, "P", "file.export.pptx", "Power-\nPoint"),
     (7, "B", "help.manual", "Bedienungs-\nhilfe"),
@@ -129,6 +132,17 @@ fn rects_id() -> egui::Id {
 pub fn register(ctx: &egui::Context, label: &str, rect: Rect) {
     let key = label.split("  ").next().unwrap_or(label).to_string();
     ctx.data_mut(|d| d.get_temp_mut_or_default::<Vec<(String, Rect)>>(rects_id()).push((key, rect)));
+}
+
+/// Wie [`register`] für Schaltflächen ohne Beschriftung: Sie melden den Befehl, den sie ausführen.
+pub fn register_icon(ctx: &egui::Context, cmd: &str, rect: Rect) {
+    register(ctx, cmd, rect);
+}
+
+/// Fläche des Knopfs, der im Menüband so heißt oder diesen Befehl ausführt.
+fn button_rect(rects: &[(String, Rect)], cmd: &str, label: &str) -> Option<Rect> {
+    let name = crate::i18n::tr(label);
+    rects.iter().find(|(l, _)| l == name || l == cmd).map(|r| r.1)
 }
 
 pub fn clear_rects(ctx: &egui::Context) {
@@ -298,11 +312,11 @@ pub fn paint(app: &Mindfrei, ctx: &egui::Context, tab_rects: &[(usize, Rect)], f
         }
         Some(t) => {
             let rects: Vec<(String, Rect)> = ctx.data(|d| d.get_temp(rects_id())).unwrap_or_default();
-            for (ti, seq, _, label) in TABLE {
+            for (ti, seq, cmd, label) in TABLE {
                 if ti != t || !seq.starts_with(prefix.as_str()) {
                     continue;
                 }
-                if let Some((_, r)) = rects.iter().find(|(l, _)| l == crate::i18n::tr(label)) {
+                if let Some(r) = button_rect(&rects, cmd, label) {
                     let rest = &seq[prefix.len()..];
                     let at = if r.height() > 40.0 { r.center_bottom() - vec2(0.0, 4.0) } else { pos2(r.left() + 12.0, r.bottom() - 2.0) };
                     badge(&painter, &k, rest, at);
@@ -316,6 +330,23 @@ pub fn paint(app: &Mindfrei, ctx: &egui::Context, tab_rects: &[(usize, Rect)], f
 #[cfg(test)]
 mod tests {
     use super::TABLE;
+
+    /// Zu jeder Folge gibt es im Register den Knopf, über dem ihr Buchstabe erscheint.
+    #[test]
+    fn every_tip_finds_its_button() {
+        use crate::app::buttons::Probe;
+        let mut lost = Vec::new();
+        for tab in crate::app::buttons::all_tabs() {
+            let mut p = Probe::new(tab);
+            p.app.keytips.level = Some((Some(tab), String::new()));
+            p.app.ribbon_tab = tab;
+            p.frames(vec![], 3);
+            let rects: Vec<(String, super::Rect)> = p.ctx.data(|d| d.get_temp(super::rects_id())).unwrap_or_default();
+            assert!(!rects.is_empty(), "Register {tab}");
+            lost.extend(TABLE.iter().filter(|t| t.0 == tab && super::button_rect(&rects, t.2, t.3).is_none()).map(|t| (t.0, t.1, t.3)));
+        }
+        assert!(lost.is_empty(), "ohne Knopf: {lost:?}");
+    }
 
     #[test]
     fn no_prefix_conflicts() {

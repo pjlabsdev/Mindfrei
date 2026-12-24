@@ -143,7 +143,7 @@ impl Session {
         }
         let ticket = self.rec_prepare(id, target, &params);
         // ein Fehler im Befehl darf die Map nicht halb geändert zurücklassen
-        let ran = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| (spec.run)(self, &params))).unwrap_or_else(|_| Err("interner Fehler".into()));
+        let ran = super::guard::caught(|| (spec.run)(self, &params)).unwrap_or_else(|_| Err("interner Fehler".into()));
         (self.quiet, self.bundled) = (quiet, bundled);
         match ran {
             Ok(v) => {
@@ -256,11 +256,11 @@ impl Session {
                 o.insert("id".into(), json!(n));
             }
             let mut begun = false;
-            let ran = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let ran = super::guard::caught(|| {
                 let (spec, target) = self.ready(id, &p)?;
                 begun = true;
                 self.carry_out(spec, target, p)
-            }));
+            });
             match ran.unwrap_or_else(|_| Err("interner Fehler".into())) {
                 Ok(_) => ok += 1,
                 // steht der Fehler schon vorher fest (gesperrt, passt hier nicht), ist nichts geändert

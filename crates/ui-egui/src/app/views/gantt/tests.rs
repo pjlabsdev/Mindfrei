@@ -192,7 +192,7 @@ fn link_button_takes_next_click() {
     let (mut r, b) = two();
     r.a.s.sel = r.id;
     r.a.gantt_link_toggle();
-    r.a.gantt_pick(b);
+    r.a.gantt_pick(b, Modifiers::NONE);
     assert_eq!(crate::plan::links(&r.a.s.map).len(), 1);
     assert!(r.a.gantt_links.from.is_none());
     r.a.run("view.ganttCritical");

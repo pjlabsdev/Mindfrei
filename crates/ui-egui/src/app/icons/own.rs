@@ -36,12 +36,14 @@ pub(super) fn paint_own(p: &Painter, r: Rect, icon: Icon, c: Color32, accent: Co
             g.branch((7.0, 8.0), (10.0, 12.5), accent, 1.4);
             g.line(&[(10.0, 12.5), (15.0, 12.5)], accent, 1.6);
         }
-        Icon::Sibling => {
+        Icon::Sibling | Icon::SiblingBefore => {
+            // der neue Punkt in der Akzentfarbe, unter bzw. über dem vorhandenen
+            let (new, old) = if icon == Icon::Sibling { (12.0, 4.0) } else { (4.0, 12.0) };
             g.rect(1.0, 6.0, 5.0, 4.0, 1.0, Some(soft), None);
-            g.branch((6.0, 8.0), (9.0, 4.0), c, 1.2);
-            g.line(&[(9.0, 4.0), (15.0, 4.0)], c, 1.4);
-            g.branch((6.0, 8.0), (9.0, 12.0), accent, 1.4);
-            g.line(&[(9.0, 12.0), (15.0, 12.0)], accent, 1.6);
+            g.branch((6.0, 8.0), (9.0, old), c, 1.2);
+            g.line(&[(9.0, old), (15.0, old)], c, 1.4);
+            g.branch((6.0, 8.0), (9.0, new), accent, 1.4);
+            g.line(&[(9.0, new), (15.0, new)], accent, 1.6);
         }
         Icon::MainBranch => {
             g.rect(5.0, 6.0, 6.0, 4.0, 2.0, Some(c), None);

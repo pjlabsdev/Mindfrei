@@ -42,7 +42,7 @@ fn bottom_strip(r: Rect, h: f32) -> Rect {
 impl Scene<'_> {
     /// Akzent Nr. `k` des Farbschemas selbst, unabhängig von der Farbfolge der Äste.
     pub(super) fn hue(&self, k: usize) -> Color32 {
-        design_in(self.map, self.theme.dark).and_then(|(d, pal)| mindfrei_core::edraw::P::t(3 + (k % 10) as u8, 0, 0).toned(d.edges[0].col.tone()).resolve(pal, None, 1)).unwrap_or(self.theme.text)
+        design_of(self.map).and_then(|(_, pal)| mindfrei_core::edraw::P::t(3 + (k % 10) as u8, 0, 0).resolve(pal, None, 1)).unwrap_or(self.theme.text)
     }
 
     pub(super) fn office_edge(&self, pen: &mut dyn Pen, o: Office, pts: &[Pos2], w: f32, col: Color32, small: bool) {

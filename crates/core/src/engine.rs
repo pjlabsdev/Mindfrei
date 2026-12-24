@@ -11,6 +11,7 @@ use serde::Serialize;
 use serde_json::{json, Value as Json};
 use std::path::PathBuf;
 
+pub mod guard;
 mod session;
 mod reasons;
 mod history;
@@ -180,6 +181,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
             .chain(crate::more::specs())
             .chain(crate::look::specs())
             .chain(crate::topic_styles::specs())
+            .chain(crate::effects::specs())
             .chain(crate::textfmt::specs())
             .chain(crate::content::specs())
             .chain(crate::table::specs())
