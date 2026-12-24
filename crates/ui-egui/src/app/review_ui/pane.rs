@@ -47,18 +47,8 @@ impl Mindfrei {
     /// Bereich links neben der Arbeitsfläche, solange die Suche ihn braucht.
     pub(in crate::app) fn review_panel(&mut self, root: &mut Ui) {
         let k = Tok::of(self.theme());
-        egui::Panel::left("review")
-            .drag_to_open(false)
-            .default_size(260.0)
-            .max_size(frame::pane_max(root, 260.0))
-            .show_separator_line(false)
-            .frame(egui::Frame::new().fill(k.window).inner_margin(egui::Margin { left: 8, right: 6, top: 0, bottom: 4 }))
-            .show_collapsible(root, &mut self.results_open(), |ui| {
-                egui::Frame::new().fill(k.card).stroke(Stroke::new(1.0, k.border)).corner_radius(10).inner_margin(egui::Margin::same(12)).show(ui, |ui| {
-                    ui.set_min_height(ui.available_height());
-                    self.results_list(ui, &k);
-                });
-            });
+        let max = frame::pane_max(root, 260.0);
+        side::Side::left("review", 260.0).range(200.0, max).show(root, self.results_open(), &k, |ui| self.results_list(ui, &k));
     }
 
     fn results_list(&mut self, ui: &mut Ui, k: &Tok) {

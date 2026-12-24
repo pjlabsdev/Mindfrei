@@ -50,6 +50,8 @@ pub fn font_picker(ui: &mut egui::Ui, id: &str, shown: &str, inherited: bool, wi
             _ if id.starts_with("opt_") => 250.0,
             _ => 158.0,
         })
+        // lange Namen enden mit „…“, statt das Feld und alles daneben zu verbreitern
+        .truncate()
         .selected_text(RichText::new(label).family(face(shown)))
         .height(460.0)
         // sonst schlösse schon der Klick ins Suchfeld die Liste

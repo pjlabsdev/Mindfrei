@@ -227,18 +227,8 @@ impl Mindfrei {
         }
         self.follow_selection();
         let k = Tok::of(self.theme());
-        egui::Panel::right("comments")
-            .drag_to_open(false)
-            .default_size(300.0)
-            .max_size(frame::pane_max(root, 300.0))
-            .show_separator_line(false)
-            .frame(egui::Frame::new().fill(k.window).inner_margin(egui::Margin { left: 6, right: 8, top: 0, bottom: 4 }))
-            .show_collapsible(root, &mut self.review.comments.clone(), |ui| {
-                egui::Frame::new().fill(k.card).stroke(Stroke::new(1.0, k.border)).corner_radius(10).inner_margin(egui::Margin::same(12)).show(ui, |ui| {
-                    ui.set_min_height(ui.available_height());
-                    self.comments_list(ui, &k);
-                });
-            });
+        let max = frame::pane_max(root, 300.0);
+        side::Side::right("comments", 300.0).range(240.0, max).show(root, self.review.comments, &k, |ui| self.comments_list(ui, &k));
     }
 
     fn comments_list(&mut self, ui: &mut Ui, k: &Tok) {

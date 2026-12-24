@@ -17,7 +17,8 @@ impl Mindfrei {
         let hint = [kind, owner.clone(), progress.map(|p| format!("{p:.0} %")).unwrap_or_default()].into_iter().filter(|t| !t.is_empty()).collect::<Vec<_>>().join(" · ");
         section(ui, "Aufgabe", Sec { reveal: focus, hint, ..Sec::open() }, |ui| {
             if id != self.s.map.root {
-                row(ui, tr("Art"), |ui| self.task_kind(ui, id, milestone));
+                // auf schmaler Leiste steht die zweite Wahl darunter
+                row(ui, tr("Art"), |ui| ui.horizontal_wrapped(|ui| self.task_kind(ui, id, milestone)));
             }
             if milestone {
                 // ein Meilenstein hat keine Dauer: ein Datum statt Start und Ende
