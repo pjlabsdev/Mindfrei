@@ -719,7 +719,9 @@ Neue Karte	New card
 {} Unterpunkte	{} subtopics
 Auf der Map zeigen	Show on the map
 Format	Format
-Weitere Gruppen dieses Registers (Fenster zu schmal)	More groups of this tab (window too narrow)
+Gruppe „{}“ aufklappen: Das Fenster ist zu schmal, um alles zu zeigen	Expand the “{}” group: the window is too narrow to show everything
+Menüband nach links rollen	Scroll the ribbon to the left
+Menüband nach rechts rollen	Scroll the ribbon to the right
 Weitere Register	More tabs
 keine Treffer	no matches
 1 Treffer	1 match

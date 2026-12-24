@@ -212,3 +212,27 @@ fn motion_as_pictures() {
         }
     });
 }
+
+/// Jedes Register in mehreren Fensterbreiten, im schmalsten auch jede aufgeklappte Gruppe.
+#[test]
+#[ignore = "schreibt Bilder nach SHOTS"]
+fn ribbon_widths_as_pictures() {
+    let tabs: Vec<usize> = buttons::all_tabs().collect();
+    each(&tabs, |tab| {
+        for width in [1360.0, 1200.0, 1000.0, 860.0, 760.0] {
+            let mut p = Probe::new(*tab);
+            p.size = vec2(width, 330.0);
+            p.still();
+            save(&mut p, &format!("Breite {tab:02} {width:04}"));
+            // dazu jede Gruppe, die nur noch eine Schaltfläche ist, aufgeklappt
+            for at in ribbon::folded_buttons(&p.ctx, *tab).into_iter().filter(|_| width == 760.0) {
+                p.click(at.center());
+                p.frames(vec![], 3);
+                save(&mut p, &format!("Gruppe {tab:02} {:04.0}", at.left()));
+                p.still();
+                p.click(at.center());
+                p.still();
+            }
+        }
+    });
+}

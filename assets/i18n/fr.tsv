@@ -719,7 +719,9 @@ Neue Karte	Nouvelle carte
 {} Unterpunkte	{} sous-sujets
 Auf der Map zeigen	Afficher sur la carte
 Format	Format
-Weitere Gruppen dieses Registers (Fenster zu schmal)	Autres groupes de cet onglet (fenêtre trop étroite)
+Gruppe „{}“ aufklappen: Das Fenster ist zu schmal, um alles zu zeigen	Déplier le groupe « {} » : la fenêtre est trop étroite pour tout afficher
+Menüband nach links rollen	Faire défiler le ruban vers la gauche
+Menüband nach rechts rollen	Faire défiler le ruban vers la droite
 Weitere Register	Autres onglets
 keine Treffer	aucun résultat
 1 Treffer	1 résultat

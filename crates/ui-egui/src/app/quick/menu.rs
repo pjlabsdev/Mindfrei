@@ -141,6 +141,13 @@ pub fn clear_notes(ctx: &egui::Context) {
     ctx.data_mut(|d| d.insert_temp::<Vec<Note>>(notes_id(), Vec::new()));
 }
 
+/// Symbole der Schaltflächen im Menüband selbst und wo sie liegen (für Tests).
+#[cfg(test)]
+pub fn icon_notes(ctx: &egui::Context) -> Vec<(Rect, Icon)> {
+    let notes: Vec<Note> = ctx.data(|d| d.get_temp(notes_id())).unwrap_or_default();
+    notes.into_iter().filter(|n| n.0.order == egui::Order::Background && !n.2.starts_with('=')).map(|n| (n.1, n.3)).collect()
+}
+
 /// Kontextmenü des Menübands wie in Word: den Knopf unter dem Zeiger zur Symbolleiste hinzufügen
 /// oder entfernen, Symbolleiste anpassen und verschieben, Menüband reduzieren.
 pub fn ribbon_context_menu(app: &mut Mindfrei, ctx: &egui::Context, area: Rect) {
