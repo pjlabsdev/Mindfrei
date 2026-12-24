@@ -180,10 +180,7 @@ impl Mindfrei {
                     }
                 }
             }
-            "style.grid" => {
-                let v = !self.s.map.style.grid;
-                self.exec("style.set", json!({"grid": v}));
-            }
+            "style.grid" => self.toggle_grid(),
             "node.taskEdit" => {
                 self.open_topic_pane();
                 self.focus_task = true;

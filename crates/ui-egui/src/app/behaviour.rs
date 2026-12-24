@@ -129,7 +129,8 @@ pub(super) struct Behaviour {
     pub(super) recent_max: usize,
     /// Schritte für Rückgängig (10–1000)
     pub(super) undo_max: usize,
-    /// Raster neuer Maps („sichtbar|Einstellungen“); None = Standard
+    /// Raster neuer Maps („sichtbar|Einstellungen“); None = ab Werk. Es gilt die Datei des Kerns
+    /// (`grid::standard`), das hier ist die Kopie für Anzeige und Einstellungsdatei
     pub(super) grid: Option<String>,
     /// Infotext über Schaltflächen mit Beschriftung
     pub(super) tip_buttons: bool,

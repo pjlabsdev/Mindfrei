@@ -81,7 +81,7 @@ pub(super) fn snapshot(a: &Mindfrei) -> Snapshot {
         ("pinsel", format!("{:?} {}", a.painter_from, a.painter_sticky)),
         ("tabelle", format!("{} {} {:?}", a.tbl.dlg.is_some(), a.tbl.gridlines, a.tbl.cur.as_ref().map(|c| (c.anchor, c.head, c.edit.is_some())))),
         ("farbfenster", a.color_dlg.is_some().to_string()),
-        ("raster", a.grid_dlg.is_some().to_string()),
+        ("raster", a.grid_tools.to_string()),
         ("normblatt", a.sheet_dlg.is_some().to_string()),
         ("feld", format!("{:?} {}", a.tb_sel, a.tb_edit.is_some())),
         ("folienleiste", a.slides.open.to_string()),

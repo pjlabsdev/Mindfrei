@@ -233,10 +233,6 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
     ("Form und Linie", |p| cmd(p, "dialog.mapLook")),
     ("Zoom", |p| cmd(p, "dialog.zoom")),
     ("Zeitachse und Sammelbalken", |p| cmd(p, "dialog.gantt")),
-    ("Raster", |p| {
-        p.app.open_grid_dialog();
-        p.frames(vec![], 4);
-    }),
     ("Weitere Befehle", |p| cmd(p, "quick.customize")),
     ("Farben", |p| {
         p.app.open_colors(colors_ui::ColorTarget::Sel("node.fill", "color"), Some("#336699"));

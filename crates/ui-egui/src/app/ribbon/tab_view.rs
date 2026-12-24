@@ -46,16 +46,13 @@ pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         }
         paper_mode_button(app, ui, k);
     });
-    group(ui, k, "Anzeigen", |ui| {
-        // wie Lineal, Gitternetzlinien und Navigationsbereich in Word: Kontrollkästchen
+    let open = group_launch(ui, k, "Anzeigen", GRID_TIP, |ui| {
+        // wie Lineal, Gitternetzlinien und Navigationsbereich in Word: Kontrollkästchen; der kleine
+        // Pfeil öffnet wie in PowerPoint die Einstellungen des Rasters
         column(ui, |ui| {
-            ui.horizontal(|ui| {
-                ui.spacing_mut().item_spacing.x = 0.0;
-                if check(ui, "Raster", "Raster im Hintergrund", app.s.map.style.grid) {
-                    app.run("style.grid");
-                }
-                grid_menu(app, ui, k);
-            });
+            if check(ui, "Raster", "Raster im Hintergrund", app.s.map.style.grid) {
+                app.run("style.grid");
+            }
             if check(ui, "Übersichtskarte", "Kleine Gesamtansicht unten rechts", app.minimap) {
                 app.run("view.minimap");
             }
@@ -84,6 +81,9 @@ pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             });
         }
     });
+    if open {
+        app.run("view.gridSettings");
+    }
     let open = group_launch(ui, k, "Zoom", "Zoom: feste Stufen, ganze Map, Auswahl oder eigener Wert", |ui| {
         // Gliederung, Kanban und Brainstorming haben keinen Zoom
         let now = app.view_zoom();

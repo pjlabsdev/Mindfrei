@@ -71,6 +71,7 @@ impl Mindfrei {
                     self.s.map.style.font = Some(f);
                     self.s.dirty = false;
                 }
+                #[cfg(target_arch = "wasm32")]
                 self.apply_default_grid();
                 self.after_document_change();
                 self.status = "Neue Mindmap".into();
@@ -87,7 +88,7 @@ impl Mindfrei {
 
     /// Ein Dialog oder eine Rückfrage ist offen: die Map dahinter nicht verändern.
     pub(super) fn modal_open(&self) -> bool {
-        self.password_dlg.is_some() || self.confirm || self.show_help || self.show_about || self.replace.is_some() || self.recovery.is_some() || self.formula_edit.is_some() || self.tbl.dlg.is_some() || self.tb_edit.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.review.dialog_open() || self.img_crop.is_some() || self.crash_report.is_some() || self.sheet_dlg.is_some() || self.color_dlg.is_some() || self.grid_dlg.is_some() || self.quick_dlg.is_some() || self.details.is_some() || self.settings_import_open()
+        self.password_dlg.is_some() || self.confirm || self.show_help || self.show_about || self.replace.is_some() || self.recovery.is_some() || self.formula_edit.is_some() || self.tbl.dlg.is_some() || self.tb_edit.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.review.dialog_open() || self.img_crop.is_some() || self.crash_report.is_some() || self.sheet_dlg.is_some() || self.color_dlg.is_some() || self.quick_dlg.is_some() || self.details.is_some() || self.settings_import_open()
     }
 
     pub(super) fn shortcuts(&mut self, ctx: &egui::Context) {
@@ -340,6 +341,8 @@ impl Mindfrei {
                 self.close_title_block();
             } else if self.page_tools {
                 self.close_page_tools();
+            } else if self.grid_tools {
+                self.close_grid_tools();
             } else if self.zen {
                 self.run("view.zen");
             } else if self.link_from.take().is_some() || self.painter_from.take().is_some() || self.link_pick.take().is_some() {

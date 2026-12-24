@@ -10,7 +10,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             label: "Neu",
             menu: &["Datei"],
             shortcut: Some("Cmd+N"),
-            params: "{title?: string, template?: Nummer der Vorlage (0 = leer, siehe Datei › Neu), sheet?: bool (Standard-Normblatt aus der Verwaltung einsetzen, Vorgabe true)}",
+            params: "{title?: string, template?: Nummer der Vorlage (0 = leer, siehe Datei › Neu), sheet?: bool (Standard-Normblatt aus der Verwaltung einsetzen, Vorgabe true), grid?: bool (eigenes Standardraster einsetzen, Vorgabe true)}",
             enabled: always,
             run: |s, p| {
                 let t = p.get("template").and_then(Json::as_u64).unwrap_or(0) as usize;
@@ -22,6 +22,12 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                     map.nodes[map.root].text = t.into();
                 }
                 *s = Session::new(map);
+                // eigenes Raster für neue Maps (grid.setDefault)
+                if p.get("grid").and_then(Json::as_bool).unwrap_or(true) {
+                    if let Some(g) = crate::grid::standard::file().and_then(|f| crate::grid::standard::load(&f)) {
+                        crate::grid::standard::apply(&mut s.map, &g);
+                    }
+                }
                 // Standard-Normblatt aus der Verwaltung (gleich in App, CLI und MCP)
                 if p.get("sheet").and_then(Json::as_bool).unwrap_or(true) {
                     let dir = crate::sheet::library_dir();

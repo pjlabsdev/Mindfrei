@@ -215,6 +215,8 @@ impl Mindfrei {
             "page.guide.info" => self.page_setup().guides.info,
             "titleBlock.toggle" => self.page_setup().title_block.on,
             "table.gridlines" => self.tbl.gridlines,
+            "grid.print" => st.grid_setup.print,
+            "style.gridSnap" => st.grid_setup.snap,
             "help.palette" => self.palette.is_some(),
             _ => {
                 if let Some(key) = id.strip_prefix("table.option.") {
@@ -237,7 +239,11 @@ impl Mindfrei {
                 if let Some(name) = id.strip_prefix("design.") {
                     return self.current_design().as_deref() == Some(name);
                 }
-                ends("style.shape.", st.shape.id()) || ends("style.line.", st.line.id()) || ends("layout.kind.", st.layout.id()) || ends("style.texture.", st.texture.as_deref().unwrap_or("-"))
+                st.grid_setup.is_preset(id.strip_prefix("grid.preset.").unwrap_or_default())
+                    || ends("grid.kind.", st.grid_setup.kind.id())
+                    || ends("grid.anchor.", st.grid_setup.anchor.id())
+                    || ends("grid.major.", &st.grid_setup.major.to_string())
+                    || ends("style.shape.", st.shape.id()) || ends("style.line.", st.line.id()) || ends("layout.kind.", st.layout.id()) || ends("style.texture.", st.texture.as_deref().unwrap_or("-"))
             }
         }
     }

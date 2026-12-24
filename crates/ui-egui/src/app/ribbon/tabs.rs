@@ -4,12 +4,13 @@
 use super::*;
 
 /// Kontext-Register mit Name und Infotext, in der Reihenfolge der Zeile
-const CONTEXT: [(usize, &str, &str); 7] = [
+const CONTEXT: [(usize, &str, &str); 8] = [
     (PT_TAB, "Punktformat", "Aussehen der ausgewählten Punkte: Astfarbe, Markierung, Form und Symbole"),
     (LN_TAB, "Linienformat", "Aussehen der ausgewählten Beziehung: Form, Farbe, Pfeile, Vorder- und Hintergrund"),
     (TD_TAB, "Tabellenentwurf", "Formatvorlagen, Schattierung und Rahmen der Tabelle"),
     (TL_TAB, "Tabellenlayout", "Zeilen, Spalten, Größe, Ausrichtung und Daten der Tabelle"),
-    (PP_TAB, "Papierformat", "Papiergröße, Ränder, Seitenfarbe, Hilfslinien und Raster"),
+    (PP_TAB, "Papierformat", "Papiergröße, Ränder, Seitenfarbe und Hilfslinien"),
+    (GR_TAB, "Raster", "Aussehen des Rasters und Ausrichten daran"),
     (TB_TAB, "Schriftkopf", "Werkzeuge für den Schriftkopf: Vorlage, Lage und Felder"),
     (IM_TAB, "Bildformat", "Bild des ausgewählten Punkts bearbeiten: Korrekturen, Farbe, Vorlagen, Lage und Größe"),
 ];
@@ -48,6 +49,7 @@ fn tabs(app: &Mindfrei, ui: &Ui, k: &Tok) -> Vec<Tab> {
         LN_TAB => app.line_tab_shown(),
         TD_TAB | TL_TAB => app.table_tabs_shown(),
         PP_TAB => app.page_tools,
+        GR_TAB => app.grid_tools,
         TB_TAB => app.tb_tab_shown(),
         _ => app.im_tab_shown(),
     };
@@ -93,6 +95,7 @@ fn pick(app: &mut Mindfrei, id: usize) {
     match id {
         TB_TAB if !open => app.open_title_block(None),
         PP_TAB if !open => app.open_page_tools(),
+        GR_TAB if !open => app.open_grid_tools(),
         _ => {
             app.ribbon_tab = id;
             app.ribbon_collapsed = open;

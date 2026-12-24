@@ -2497,7 +2497,6 @@ Hilfe schließen	Fermer l’aide
 {} MB	{} Mo
 Akzentfarbe:	Couleur d’accentuation :
 Türkis (Mindfrei)	Turquoise (Mindfrei)
-Eigene:	Personnalisée :
 Blau	Bleu
 Lila	Violet
 Rosa	Rose
@@ -3080,10 +3079,11 @@ Bild aus der Zwischenablage	Image du presse-papiers
 Map verschieben	Déplacer la carte
 Eigene Farben ({})	Couleurs personnalisées ({})
 Abstand	Espacement
-Alle Einstellungen des Papiers im eigenen Register: Größe, Ausrichtung, Ränder, Farbe, Maßstab, Hilfslinien und Raster	Tous les réglages du papier dans leur propre onglet : taille, orientation, marges, couleur, échelle, repères et grille
+Alle Einstellungen des Papiers im eigenen Register: Größe, Ausrichtung, Ränder, Farbe, Maßstab und Hilfslinien	Tous les réglages du papier dans leur propre onglet : taille, orientation, marges, couleur, échelle et repères
 Alle Punkte der Map	Tous les sujets de la carte
 Am Raster ausgerichtet: {}	Alignés sur la grille : {}
 Am Raster ausrichten	Aligner sur la grille
+Auf dem Blatt	Sur la feuille
 Am Raster liegt:	Sur la grille :
 Auch als Standard für neue Maps verwenden	Utiliser aussi par défaut pour les nouvelles cartes
 Seiten-\nfarbe	Couleur\nde page
@@ -3099,21 +3099,17 @@ Blattangabe	Infos feuille
 Blattlage	Position feuille
 Breite und Höhe frei wählen	Choisir librement largeur et hauteur
 Creme	Crème
-Darstellung, Abstand, Hauptlinien, Farbe, Drucken und Einrasten	Affichage, espacement, lignes principales, couleur, impression et alignement
 Deckkraft	Opacité
 Eigenes	Libre
 Eigenes Format	Format libre
-Eigenes Raster	Grille personnalisée
 Farbe des Papiers bzw. der unbegrenzten Arbeitsfläche	Couleur du papier ou du canevas illimité
 Farbe drucken	Imprimer la couleur
 Format, Größe und Maßstab unter dem Blatt; wird nicht gedruckt	Format, dimensions et échelle sous la feuille ; non imprimé
 Frei verschobene Punkte rasten beim Ziehen am Raster ein (⌘ + Ziehen setzt es aus)	Les sujets déplacés librement s’alignent sur la grille (⌘ + glisser suspend l’alignement)
 Freier Rand um die Map: Vorlagen oder eigene Werte je Seite	Espace libre autour de la carte : préréglages ou valeurs par côté
 Ganze Map am Raster ausrichten	Aligner toute la carte sur la grille
-Gemessen bei Maßstab 1:1	Mesuré à l’échelle 1:1
 Gestrichelte Linie am Seitenrand; wird nicht gedruckt	Ligne pointillée à la marge ; non imprimée
 Gestrichelte Linien zwischen den Blättern; werden nicht gedruckt	Lignes pointillées entre les feuilles ; non imprimées
-Gilt beim freien Verschieben. ⌘ + Ziehen setzt es aus.	S’applique au déplacement libre. ⌘ + glisser le suspend.
 Hauptlinien	Lignes principales
 Hellblau	Bleu clair
 Hellgelb	Jaune clair
@@ -3137,19 +3133,16 @@ Papierformat lesen	Lire les réglages du papier
 Papierformat: alle Einstellungen	Format du papier : tous les réglages
 Papierformat\nschließen	Fermer\nle papier
 Papiergröße der Arbeitsfläche, gilt auch für Drucken und PDF	Format du papier du canevas, aussi pour l’impression et le PDF
-Papiergröße, Ränder, Seitenfarbe, Hilfslinien und Raster	Format, marges, couleur de page, repères et grille
+Papiergröße, Ränder, Seitenfarbe und Hilfslinien	Format, marges, couleur de page et repères
 Passend zum Papier	Assortie au papier
 Punkte 10 mm	Points 10 mm
 Punkte 5 mm	Points 5 mm
 Punkte auf die nächste freie Stelle des Rasters legen	Placer les sujets sur la position libre la plus proche de la grille
-Punkte beim Ziehen am Raster ausrichten	Aligner les sujets sur la grille en les déplaçant
-Raster|Punkte	Points
 Raster anzeigen	Afficher la grille
 Raster einstellen	Régler la grille
 Raster einstellen …	Régler la grille …
 Raster im Hintergrund	Grille en arrière-plan
 Raster lesen	Lire la grille
-Raster\neinstellen	Réglages\nde grille
 Schwarz	Noir
 Seiten-\nränder	Marges\nde page
 Seitenrand	Marge de page
@@ -3164,7 +3157,6 @@ Seitenrand|Mittel	Modérées
 Seitenrand|Breit	Larges
 Seitenrand|Ohne Rand	Sans marge
 Umbrüche	Sauts
-Standardwerte	Par défaut
 Weiß	Blanc
 Zeichenraster 5 mm mit Hauptlinien	Grille de dessin 5 mm avec lignes principales
 Zurück zur Map (Esc oder Klick auf einen Punkt)	Retour à la carte (Échap ou clic sur un sujet)
@@ -3881,6 +3873,34 @@ Stärke der Beziehung	Épaisseur de la relation
 Strichart der Beziehung	Type de trait de la relation
 Pfeilspitze am Anfang	Pointe de flèche au début
 Pfeilspitze am Ende	Pointe de flèche à la fin
+Punktraster	Grille de points
+Linienraster	Grille de lignes
+Kreuzraster	Grille de croix
+Ein Punkt an jeder Rasterstelle	Un point à chaque position de la grille
+Durchgehende Linien wie auf kariertem Papier	Lignes continues comme sur du papier quadrillé
+Ein kleines Kreuz an jeder Rasterstelle	Une petite croix à chaque position de la grille
+Zeichenraster	Grille de dessin
+Raster drucken	Imprimer la grille
+Dieses Raster für alle neuen Maps verwenden	Utiliser cette grille pour toutes les nouvelles cartes
+Raster dieser Map auf die Werte ab Werk setzen: Punkte, 10 mm, ohne Einrasten	Rétablir la grille de cette carte aux valeurs d’origine : points, 10 mm, sans alignement
+Raster\nschließen	Fermer\nla grille
+Raster schließen	Fermer l’onglet Grille
+Zurück zur Map (Esc); das Raster bleibt	Retour à la carte (Échap) ; la grille reste
+Alle Einstellungen des Rasters im eigenen Register: Vorlagen, Abstand, Farbe, Ausrichten und Drucken	Tous les réglages de la grille dans leur propre onglet : modèles, espacement, couleur, alignement et impression
+Jede wievielte Linie des Rasters kräftiger ist	Fréquence des lignes plus marquées de la grille
+Rasterfarbe	Couleur de grille
+Farbe der Punkte und Linien des Rasters	Couleur des points et des lignes de la grille
+Welche Stelle eines Punkts am Raster liegt	Quelle partie d’un sujet se place sur la grille
+Hauptlinien des Rasters	Lignes principales de la grille
+Stelle am Raster	Position sur la grille
+Raster als Standard für neue Maps	Grille par défaut des nouvelles cartes
+Raster zurücksetzen	Réinitialiser la grille
+Neue Maps bekommen dieses Raster schon	Les nouvelles cartes utilisent déjà cette grille
+Das Register „Raster“ ist gerade nicht offen	L’onglet « Grille » n’est pas ouvert pour le moment
+kein Ordner für das Standardraster (MINDFREI_RASTER setzen)	aucun dossier pour la grille par défaut (définir MINDFREI_RASTER)
+Neue Maps bekommen dieses Raster	Les nouvelles cartes utiliseront cette grille
+Aussehen des Rasters und Ausrichten daran	Aspect de la grille et alignement
+Millimeter	Millimétré
 # Hinweise, warum eine Funktion gerade nicht geht
 Alle Äste sind schon ausgeklappt	Toutes les branches sont déjà dépliées
 Alle Äste sind schon eingeklappt	Toutes les branches sont déjà repliées

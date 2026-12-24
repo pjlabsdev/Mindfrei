@@ -36,8 +36,8 @@ pub(super) struct Target {
 
 /// Alle Register, auch die, die nur zu einem Bild, einer Tabelle … erscheinen.
 pub(super) fn all_tabs() -> impl Iterator<Item = usize> {
-    use ribbon::{IM_TAB, LN_TAB, PP_TAB, PT_TAB, TB_TAB, TD_TAB, TL_TAB};
-    (0..ribbon::TABS.len()).chain([PT_TAB, IM_TAB, PP_TAB, TB_TAB, TD_TAB, TL_TAB, LN_TAB])
+    use ribbon::{GR_TAB, IM_TAB, LN_TAB, PP_TAB, PT_TAB, TB_TAB, TD_TAB, TL_TAB};
+    (0..ribbon::TABS.len()).chain([PT_TAB, IM_TAB, PP_TAB, TB_TAB, TD_TAB, TL_TAB, LN_TAB, GR_TAB])
 }
 
 fn sample() -> Map {
@@ -87,6 +87,7 @@ impl Probe {
         app.sel_arrow = (tab == ribbon::LN_TAB).then_some(0);
         app.ribbon_tab = tab;
         app.page_tools = tab == ribbon::PP_TAB;
+        app.grid_tools = tab == ribbon::GR_TAB;
         if tab == ribbon::TB_TAB {
             app.s.execute("sheet.apply", json!({"id": "iso7200"})).unwrap();
             app.open_title_block(None);
@@ -472,11 +473,13 @@ const EXPECTED_NO_EFFECT: &[&str] = &[
     "Zeilen ↔ Spalten",
     "Format: Wasser- zeichen › Kein Wasserzeichen",
     "Punktformat: Größe › 1",
-    // Dialog „Raster“ steht schon auf den Standardwerten
-    "Papierformat: Raster einstellen › Punkte",
-    "Papierformat: Raster einstellen › Passend zum Papier",
-    "Papierformat: Raster einstellen › Linke obere Ecke",
-    "Papierformat: Raster einstellen › Standardwerte",
+    "Papierformat: Kopfzeile › Keine Kopfzeile",
+    // das Raster steht schon auf den Standardwerten
+    "Raster: Punkte 10 mm",
+    "Raster: Punktraster",
+    "Raster: Hauptlinien › Keine",
+    "Raster: Rasterfarbe › Passend zum Papier",
+    "Raster: Linke obere Ecke › Linke obere Ecke",
     // Testbild ist unbearbeitet und hat 3:2
     "Bildformat: Ohne",
     "Bildformat: Mindmap",

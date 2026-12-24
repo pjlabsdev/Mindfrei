@@ -1,5 +1,5 @@
 //! Kontext-Register „Papierformat“: alles, was das Blatt auf der Arbeitsfläche und im Druck
-//! bestimmt, dazu das Raster.
+//! bestimmt.
 
 use super::*;
 use crate::app::colors_ui::{ColorTarget, MenuOpts};
@@ -60,49 +60,11 @@ pub(super) fn tab_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         });
     });
-    group(ui, k, "Raster", |ui| {
-        if big(ui, k, Icon::Grid, "Raster\neinstellen", "Darstellung, Abstand, Hauptlinien, Farbe, Drucken und Einrasten", app.grid_dlg.is_some(), true).clicked() {
-            app.run("view.gridSettings");
-        }
-        column(ui, |ui| {
-            if check(ui, "Raster", "Raster im Hintergrund", app.s.map.style.grid) {
-                app.run("style.grid");
-            }
-            snap_check(app, ui);
-            align_grid_button(app, ui, k);
-        });
-    });
     group(ui, k, "Schließen", |ui| {
         if big(ui, k, Icon::Close, "Papierformat\nschließen", "Zurück zur Map (Esc oder Klick auf einen Punkt)", false, true).clicked() {
             app.close_page_tools();
         }
     });
-}
-
-/// Pfeil neben dem Kästchen „Raster“ im Register Ansicht: Einrasten, Rastereinstellungen, Papier.
-pub(super) fn grid_menu(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let b = menu_arrow(ui, k, "Raster einstellen …", true);
-    quick::named(ui, "view.gridSettings", b.rect);
-    keytips::register(ui.ctx(), tr("Raster\neinstellen"), b.rect);
-    crate::app::syslook::popup(&b).show(|ui| {
-        ui.set_width(250.0);
-        for (lead, name, id, on) in [
-            (Lead::None, "Am Raster ausrichten", "style.gridSnap", app.s.map.style.grid_setup.snap),
-            (Lead::Icon(Icon::Grid), "Raster einstellen …", "view.gridSettings", false),
-            (Lead::Icon(Icon::Paper), "Papierformat: alle Einstellungen", "view.pageTools", false),
-        ] {
-            if office::menu_row(ui, k, lead, tr(name), "", on, true).clicked() {
-                app.run(id);
-            }
-        }
-    });
-}
-
-/// Kästchen „Am Raster ausrichten“.
-fn snap_check(app: &mut Mindfrei, ui: &mut Ui) {
-    if check(ui, "Am Raster ausrichten", "Frei verschobene Punkte rasten beim Ziehen am Raster ein (⌘ + Ziehen setzt es aus)", app.s.map.style.grid_setup.snap) {
-        app.run("style.gridSnap");
-    }
 }
 
 /// Größe des jetzigen Blatts in mm, so wie es liegt.
@@ -118,28 +80,46 @@ pub(in crate::app) fn mm_text(v: f64) -> String {
     crate::i18n::number(v, 1)
 }
 
-/// Zahlenfeld in mm. Der Wert kommt erst, wenn die Eingabe fertig ist (Eingabetaste, Verlassen
-/// oder Loslassen) – so entsteht ein Schritt im Verlauf und nicht einer je Ziffer.
+/// Zahlenfeld in mm für Maße des Blatts.
 pub(in crate::app) fn mm_field(ui: &mut Ui, salt: &str, label: &str, value: f32, range: std::ops::RangeInclusive<f32>) -> Option<f32> {
-    let id = egui::Id::unique(("pj_mm", salt));
-    let mut v: f32 = ui.data(|d| d.get_temp(id)).unwrap_or(value);
-    let row = ui.allocate_ui_with_layout(vec2(0.0, SMALL_H), Layout::left_to_right(Align::Center), |ui| {
-        ui.set_min_height(SMALL_H);
-        ui.add_space(4.0);
-        let (cell, _) = ui.allocate_exact_size(vec2(44.0, SMALL_H), Sense::hover());
-        ui.painter().text(cell.left_center(), Align2::LEFT_CENTER, label, FontId::proportional(12.5), ui.visuals().text_color());
-        ui.spacing_mut().interact_size.y = SMALL_H - 2.0;
-        ui.spacing_mut().button_padding.y = 0.0;
-        crate::app::syslook::spin(ui, &mut v, range, 1.0, 80.0, |d| d.max_decimals(1).suffix(" mm"))
-    });
-    quick::named(ui, "menu.paperSize", row.response.rect);
-    let r = row.inner;
-    if r.dragged() || r.has_focus() {
-        ui.data_mut(|d| d.insert_temp(id, v));
-        return None;
+    Field { salt, label, label_w: 44.0, command: "menu.paperSize", step: 1.0, suffix: " mm" }.show(ui, value, range)
+}
+
+/// Zahlenfeld mit Beschriftung im Menüband. Der Wert kommt erst, wenn die Eingabe fertig ist
+/// (Eingabetaste, Verlassen oder Loslassen) – so entsteht ein Schritt im Verlauf und nicht einer
+/// je Ziffer.
+pub(super) struct Field<'a> {
+    pub salt: &'a str,
+    pub label: &'a str,
+    pub label_w: f32,
+    /// Befehl für „Zu Symbolleiste hinzufügen“
+    pub command: &'a str,
+    pub step: f64,
+    pub suffix: &'a str,
+}
+
+impl Field<'_> {
+    pub fn show(&self, ui: &mut Ui, value: f32, range: std::ops::RangeInclusive<f32>) -> Option<f32> {
+        let id = egui::Id::unique(("pj_mm", self.salt));
+        let mut v: f32 = ui.data(|d| d.get_temp(id)).unwrap_or(value);
+        let row = ui.allocate_ui_with_layout(vec2(0.0, SMALL_H), Layout::left_to_right(Align::Center), |ui| {
+            ui.set_min_height(SMALL_H);
+            ui.add_space(4.0);
+            let (cell, _) = ui.allocate_exact_size(vec2(self.label_w, SMALL_H), Sense::hover());
+            ui.painter().text(cell.left_center(), Align2::LEFT_CENTER, self.label, FontId::proportional(12.5), ui.visuals().text_color());
+            ui.spacing_mut().interact_size.y = SMALL_H - 2.0;
+            ui.spacing_mut().button_padding.y = 0.0;
+            crate::app::syslook::spin(ui, &mut v, range, self.step, 80.0, |d| d.max_decimals(1).suffix(self.suffix))
+        });
+        quick::named(ui, self.command, row.response.rect);
+        let r = row.inner;
+        if r.dragged() || r.has_focus() {
+            ui.data_mut(|d| d.insert_temp(id, v));
+            return None;
+        }
+        let edited = ui.data_mut(|d| d.remove_temp::<f32>(id)).is_some() || r.changed();
+        (edited && (v - value).abs() > 0.04).then_some(v)
     }
-    let edited = ui.data_mut(|d| d.remove_temp::<f32>(id)).is_some() || r.changed();
-    (edited && (v - value).abs() > 0.04).then_some(v)
 }
 
 /// Papiergröße: unbegrenzt, DIN, US und eigenes Format.

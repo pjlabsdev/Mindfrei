@@ -382,8 +382,8 @@ pub struct Mindfrei {
     tb_tools: bool,
     /// Kontext-Register „Papierformat“ sichtbar
     page_tools: bool,
-    /// Dialog „Raster“
-    grid_dlg: Option<page_tools::GridDlg>,
+    /// Kontext-Register „Raster“ offen
+    grid_tools: bool,
     /// gewähltes Feld des Schriftkopfs
     tb_sel: Option<usize>,
     /// Feld des Schriftkopfs, das gerade auf dem Blatt bearbeitet wird
