@@ -139,6 +139,7 @@ pub const MENUS: &[(&str, &[Item])] = &[
             Run("Zeichenformat löschen", "format.clearChar", None),
             Sep,
             Run("Papierformat …", "view.pageTools", None),
+            Run("Raster einstellen …", "view.gridSettings", None),
         ],
     ),
     (

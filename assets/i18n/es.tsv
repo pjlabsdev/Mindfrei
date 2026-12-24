@@ -2698,7 +2698,6 @@ Hilfe schließen	Cerrar la ayuda
 {} MB	{} MB
 Akzentfarbe:	Color de énfasis:
 Türkis (Mindfrei)	Turquesa (Mindfrei)
-Eigene:	Personalizado:
 Blau	Azul
 Lila	Morado
 Rosa	Rosa
@@ -3281,10 +3280,11 @@ Bild aus der Zwischenablage	Imagen del portapapeles
 Map verschieben	Mover mapa
 Eigene Farben ({})	Colores propios ({})
 Abstand	Separación
-Alle Einstellungen des Papiers im eigenen Register: Größe, Ausrichtung, Ränder, Farbe, Maßstab, Hilfslinien und Raster	Todos los ajustes del papel en su propia pestaña: tamaño, orientación, márgenes, color, escala, guías y cuadrícula
+Alle Einstellungen des Papiers im eigenen Register: Größe, Ausrichtung, Ränder, Farbe, Maßstab und Hilfslinien	Todos los ajustes del papel en su propia pestaña: tamaño, orientación, márgenes, color, escala y guías
 Alle Punkte der Map	Todos los temas del mapa
 Am Raster ausgerichtet: {}	Alineados a la cuadrícula: {}
 Am Raster ausrichten	Ajustar a la cuadrícula
+Auf dem Blatt	En la hoja
 Am Raster liegt:	En la cuadrícula:
 Auch als Standard für neue Maps verwenden	Usar también como predeterminado para mapas nuevos
 Seiten-\nfarbe	Color de\npágina
@@ -3300,21 +3300,17 @@ Blattangabe	Datos de la hoja
 Blattlage	Posición de hoja
 Breite und Höhe frei wählen	Elegir ancho y alto libremente
 Creme	Crema
-Darstellung, Abstand, Hauptlinien, Farbe, Drucken und Einrasten	Presentación, separación, líneas principales, color, impresión y ajuste
 Deckkraft	Opacidad
 Eigenes	Propio
 Eigenes Format	Tamaño propio
-Eigenes Raster	Cuadrícula propia
 Farbe des Papiers bzw. der unbegrenzten Arbeitsfläche	Color del papel o del lienzo ilimitado
 Farbe drucken	Imprimir color
 Format, Größe und Maßstab unter dem Blatt; wird nicht gedruckt	Formato, medidas y escala debajo de la hoja; no se imprime
 Frei verschobene Punkte rasten beim Ziehen am Raster ein (⌘ + Ziehen setzt es aus)	Los temas movidos libremente se ajustan a la cuadrícula al arrastrar (⌘ + arrastrar lo suspende)
 Freier Rand um die Map: Vorlagen oder eigene Werte je Seite	Espacio libre alrededor del mapa: valores predefinidos o propios por lado
 Ganze Map am Raster ausrichten	Alinear todo el mapa a la cuadrícula
-Gemessen bei Maßstab 1:1	Medido a escala 1:1
 Gestrichelte Linie am Seitenrand; wird nicht gedruckt	Línea discontinua en el margen; no se imprime
 Gestrichelte Linien zwischen den Blättern; werden nicht gedruckt	Líneas discontinuas entre las hojas; no se imprimen
-Gilt beim freien Verschieben. ⌘ + Ziehen setzt es aus.	Se aplica al mover libremente. ⌘ + arrastrar lo suspende.
 Hauptlinien	Líneas principales
 Hellblau	Azul claro
 Hellgelb	Amarillo claro
@@ -3338,19 +3334,16 @@ Papierformat lesen	Leer ajustes del papel
 Papierformat: alle Einstellungen	Tamaño de papel: todos los ajustes
 Papierformat\nschließen	Cerrar\npapel
 Papiergröße der Arbeitsfläche, gilt auch für Drucken und PDF	Tamaño del papel del lienzo, también para imprimir y PDF
-Papiergröße, Ränder, Seitenfarbe, Hilfslinien und Raster	Tamaño, márgenes, color de página, guías y cuadrícula
+Papiergröße, Ränder, Seitenfarbe und Hilfslinien	Tamaño, márgenes, color de página y guías
 Passend zum Papier	Según el papel
 Punkte 10 mm	Puntos 10 mm
 Punkte 5 mm	Puntos 5 mm
 Punkte auf die nächste freie Stelle des Rasters legen	Colocar los temas en la posición libre más cercana de la cuadrícula
-Punkte beim Ziehen am Raster ausrichten	Ajustar los temas a la cuadrícula al arrastrar
-Raster|Punkte	Puntos
 Raster anzeigen	Mostrar cuadrícula
 Raster einstellen	Configurar cuadrícula
 Raster einstellen …	Configurar cuadrícula …
 Raster im Hintergrund	Cuadrícula en el fondo
 Raster lesen	Leer cuadrícula
-Raster\neinstellen	Ajustes de\ncuadrícula
 Schwarz	Negro
 Seiten-\nränder	Márgenes\nde página
 Seitenrand	Margen de página
@@ -3365,7 +3358,6 @@ Seitenrand|Mittel	Moderado
 Seitenrand|Breit	Ancho
 Seitenrand|Ohne Rand	Sin margen
 Umbrüche	Saltos
-Standardwerte	Predeterminados
 Weiß	Blanco
 Zeichenraster 5 mm mit Hauptlinien	Cuadrícula de dibujo 5 mm con líneas principales
 Zurück zur Map (Esc oder Klick auf einen Punkt)	Volver al mapa (Esc o clic en un tema)
@@ -4082,6 +4074,34 @@ Stärke der Beziehung	Grosor de la relación
 Strichart der Beziehung	Tipo de trazo de la relación
 Pfeilspitze am Anfang	Punta de flecha al inicio
 Pfeilspitze am Ende	Punta de flecha al final
+Punktraster	Cuadrícula de puntos
+Linienraster	Cuadrícula de líneas
+Kreuzraster	Cuadrícula de cruces
+Ein Punkt an jeder Rasterstelle	Un punto en cada posición de la cuadrícula
+Durchgehende Linien wie auf kariertem Papier	Líneas continuas como en papel cuadriculado
+Ein kleines Kreuz an jeder Rasterstelle	Una pequeña cruz en cada posición de la cuadrícula
+Zeichenraster	Cuadrícula de dibujo
+Raster drucken	Imprimir cuadrícula
+Dieses Raster für alle neuen Maps verwenden	Usar esta cuadrícula para todos los mapas nuevos
+Raster dieser Map auf die Werte ab Werk setzen: Punkte, 10 mm, ohne Einrasten	Restablecer la cuadrícula de este mapa a los valores originales: puntos, 10 mm, sin ajuste
+Raster\nschließen	Cerrar\ncuadrícula
+Raster schließen	Cerrar la pestaña Cuadrícula
+Zurück zur Map (Esc); das Raster bleibt	Volver al mapa (Esc); la cuadrícula se mantiene
+Alle Einstellungen des Rasters im eigenen Register: Vorlagen, Abstand, Farbe, Ausrichten und Drucken	Todos los ajustes de la cuadrícula en su propia pestaña: plantillas, separación, color, alineación e impresión
+Jede wievielte Linie des Rasters kräftiger ist	Cada cuántas líneas de la cuadrícula hay una más marcada
+Rasterfarbe	Color de cuadrícula
+Farbe der Punkte und Linien des Rasters	Color de los puntos y líneas de la cuadrícula
+Welche Stelle eines Punkts am Raster liegt	Qué parte de un tema queda en la cuadrícula
+Hauptlinien des Rasters	Líneas principales de la cuadrícula
+Stelle am Raster	Posición en la cuadrícula
+Raster als Standard für neue Maps	Cuadrícula predeterminada para mapas nuevos
+Raster zurücksetzen	Restablecer cuadrícula
+Neue Maps bekommen dieses Raster schon	Los mapas nuevos ya usan esta cuadrícula
+Das Register „Raster“ ist gerade nicht offen	La pestaña «Cuadrícula» no está abierta en este momento
+kein Ordner für das Standardraster (MINDFREI_RASTER setzen)	no hay carpeta para la cuadrícula predeterminada (definir MINDFREI_RASTER)
+Neue Maps bekommen dieses Raster	Los mapas nuevos usarán esta cuadrícula
+Aussehen des Rasters und Ausrichten daran	Aspecto de la cuadrícula y alineación a ella
+Millimeter	Milimétrica
 # Hinweise, warum eine Funktion gerade nicht geht
 Alle Äste sind schon ausgeklappt	Todas las ramas ya están expandidas
 Alle Äste sind schon eingeklappt	Todas las ramas ya están contraídas

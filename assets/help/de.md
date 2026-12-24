@@ -185,7 +185,7 @@ Oberfläche und Arbeitsfläche lassen sich getrennt einstellen:
 
 ## Anzeigen
 
-- **Raster:** Raster im Hintergrund. Der Pfeil daneben schaltet das Einrasten ein und öffnet die Rastereinstellungen (Kapitel „Design, Farben und Seite“).
+- **Raster:** Raster im Hintergrund. Beim Einschalten öffnet sich das Register **Raster** mit allen Einstellungen; ist das Raster schon an, öffnet es der kleine Pfeil rechts unten in der Gruppe **Anzeigen** (Kapitel „Design, Farben und Seite“).
 - **Übersichtskarte:** kleine Gesamtansicht unten rechts.
 - **Eigenschaften:** Seitenleiste mit allen Angaben des ausgewählten Punkts.
 
@@ -385,12 +385,12 @@ Ein Klick auf **Papier** (Format › Seite) öffnet das Register **Papierformat*
 
 ## Raster
 
-**Raster einstellen** öffnet das Fenster mit Vorschau. Es gibt Punkte, Linien und Kreuze, zum Beispiel als Millimeterpapier.
+Der kleine Pfeil rechts unten in der Gruppe **Anzeigen** (Register **Ansicht**) öffnet das Register **Raster**. Es erscheint auch, sobald Sie das Raster einschalten, und bleibt offen, bis Sie Esc drücken oder **Raster schließen** wählen. **Vorlagen** wie Kariert oder Millimeterpapier stellen Art, Abstand und Hauptlinien auf einmal ein.
 
 - **Abstand** und **Hauptlinien:** Rasterweite in Millimetern und jede wievielte Linie kräftiger ist.
 - **Farbe** und **Deckkraft:** passend zum Papier oder eigene Farbe. Auf Wunsch erscheint das Raster auch in Druck, PDF und Bildern.
 - **Am Raster ausrichten:** Frei verschobene Punkte rasten beim Ziehen ein. Strg bzw. ⌘ beim Ziehen setzt es aus.
-- **Jetzt ausrichten:** legt die ausgewählten Punkte oder die ganze Map auf das Raster.
+- **Jetzt ausrichten:** legt die ausgewählten Punkte oder die ganze Map auf das Raster. **Als Standard** übernimmt dieses Raster für alle neuen Maps, **Zurücksetzen** stellt die Werte ab Werk wieder her.
 
 # Ansichten: Gliederung, Gantt, Brainstorming, Kanban {#ansichten}
 

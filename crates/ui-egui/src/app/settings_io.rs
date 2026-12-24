@@ -199,6 +199,12 @@ impl Mindfrei {
         }
         if inc.take[0] {
             let (s, skipped) = merge(&self.current_settings(), &inc.settings);
+            // das Raster für neue Maps liegt beim Kern, damit es auch für MCP gilt
+            if s.behaviour.grid != self.beh.grid {
+                if let Some(f) = mindfrei_core::grid::standard::file() {
+                    errors.extend(mindfrei_core::grid::standard::store(&f, s.behaviour.grid.as_deref()).err());
+                }
+            }
             self.adopt_settings(ctx, s);
             if !skipped.is_empty() {
                 errors.push(crate::i18n::trf("nicht übernommen: {}", &[&skipped.join(", ")]));
@@ -219,7 +225,7 @@ impl Mindfrei {
         keep!(
             s, images, last_copy, clip, multi, format_clip, comment_draft, zen, view, view_root, pan, zoom, slides, board, manual,
             canvas_rect, last_backup, backup_written, recovery, recovery_file, crash_report, updates, update_checked, autosave_pause_until, disk_conflict,
-            last_heartbeat, last_title, icon_dark, menu_cmds, ribbon_tab, tb_tools, page_tools, tb_sel, backstage, opt_cat, search, hits, hit_pos, review,
+            last_heartbeat, last_title, icon_dark, menu_cmds, ribbon_tab, tb_tools, page_tools, grid_tools, tb_sel, backstage, opt_cat, search, hits, hit_pos, review,
             export_choice, export_preview, paper, export_cat, export_image, export_doc, export_folded, exported, save_page, deselected, mini_hidden_for,
         );
         new.fit_next = false;

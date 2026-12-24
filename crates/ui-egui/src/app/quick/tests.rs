@@ -87,8 +87,9 @@ fn ribbon_buttons_map_to_known_commands() {
     let mut p = Probe::new();
     p.w = 3000.0;
     let (mut found, mut open) = (0, Vec::new());
-    for tab in (0..ribbon::TABS.len()).chain([ribbon::PT_TAB, ribbon::PP_TAB, ribbon::IM_TAB, ribbon::TD_TAB, ribbon::TL_TAB, ribbon::LN_TAB, ribbon::TB_TAB]) {
+    for tab in (0..ribbon::TABS.len()).chain([ribbon::PT_TAB, ribbon::PP_TAB, ribbon::GR_TAB, ribbon::IM_TAB, ribbon::TD_TAB, ribbon::TL_TAB, ribbon::LN_TAB, ribbon::TB_TAB]) {
         p.app.page_tools = tab == ribbon::PP_TAB;
+        p.app.grid_tools = tab == ribbon::GR_TAB;
         p.app.sel_arrow = None;
         if tab == ribbon::LN_TAB {
             relation(&mut p);
@@ -211,7 +212,7 @@ fn customization_file_round_trip() {
 /// Alle eigenen Zuordnungen führen zu Befehlen, die es gibt; „Kopieren“ meint im Bildformat das Bild.
 #[test]
 fn context_tabs_have_their_own_buttons() {
-    for (_, id) in BUTTONS.iter().chain(PICTURE_BUTTONS).chain(PAGE_BUTTONS).chain(LINE_BUTTONS).chain(TABLE_BUTTONS).chain(SHEET_BUTTONS) {
+    for (_, id) in BUTTONS.iter().chain(PICTURE_BUTTONS).chain(PAGE_BUTTONS).chain(GRID_BUTTONS).chain(LINE_BUTTONS).chain(TABLE_BUTTONS).chain(SHEET_BUTTONS) {
         assert!(label_of(id).is_some(), "{id} ist unbekannt");
     }
     assert_eq!(command_of(ribbon::IM_TAB, "Kopieren", Icon::Copy), Some("image.copy"));

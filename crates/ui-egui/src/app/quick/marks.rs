@@ -46,6 +46,9 @@ pub fn marked(id: &'static str) -> (Icon, Badge) {
             _ => v.strip_prefix("ANSI-").unwrap_or(v.get(..2).unwrap_or(v)),
         }));
     }
+    if let Some(v) = id.strip_prefix("grid.major.").filter(|v| *v != "0") {
+        return (Icon::GridMajor, Text(v));
+    }
     match id {
         // Datei
         "file.autosave" => (Icon::Save, Text("A")),
@@ -166,6 +169,20 @@ pub fn marked(id: &'static str) -> (Icon, Badge) {
         "view.uiLight" => (Icon::Ribbon, Mini(Icon::PaperLight)),
         "view.uiSystem" => (Icon::Ribbon, Text("A")),
         "view.gridSettings" => (Icon::Grid, SET),
+        "grid.kind.lines" => (Icon::Grid, Mini(Icon::LineStraight)),
+        "grid.preset.dots" => (Icon::GridDots, Text("10")),
+        "grid.preset.dots5" => (Icon::GridDots, Text("5")),
+        "grid.preset.squared" => (Icon::Grid, Text("5")),
+        "grid.preset.millimeter" => (Icon::Grid, Text("1")),
+        "grid.preset.drawing" => (Icon::Grid, Mini(Icon::Edit)),
+        "grid.major.0" => (Icon::GridMajor, Cross),
+        "grid.anchor.corner" => (Icon::GridAnchor, Left),
+        "grid.anchor.center" => (Icon::GridAnchor, Mini(Icon::Focus)),
+        "grid.print" => (Icon::Print, Mini(Icon::Grid)),
+        "grid.default" => (Icon::Save, Mini(Icon::Grid)),
+        "grid.reset" => (Icon::Grid, Mini(Icon::Undo)),
+        "grid.close" => (Icon::Close, Mini(Icon::Grid)),
+        "menu.gridColor" => (Icon::Grid, Mini(Icon::PenColor)),
         "grid.align" => (Icon::SnapGrid, TOPIC),
         "grid.alignAll" => (Icon::SnapGrid, MAP),
         "kanban.sort.progress" => (Icon::Kanban, Text("%")),

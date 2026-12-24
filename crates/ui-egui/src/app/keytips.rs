@@ -6,8 +6,8 @@ use super::ribbon::{Tok, TABS};
 use super::*;
 
 /// Registerbuchstaben: Datei, Start, Einfügen, Format, Gestalten, Überprüfen, Ansicht, Folien, Hilfe und das
-/// Kontext-Register Punktformat, Bildformat, Papierformat, Tabelle und Linienformat.
-pub const TAB_KEYS: [(&str, Option<usize>); 15] = [("D", None), ("R", Some(0)), ("F", Some(1)), ("O", Some(2)), ("G", Some(3)), ("E", Some(4)), ("W", Some(5)), ("L", Some(6)), ("H", Some(7)), ("P", Some(super::ribbon::PT_TAB)), ("B", Some(super::ribbon::IM_TAB)), ("S", Some(super::ribbon::PP_TAB)), ("T", Some(super::ribbon::TD_TAB)), ("Y", Some(super::ribbon::TL_TAB)), ("V", Some(super::ribbon::LN_TAB))];
+/// Kontext-Register Punktformat, Bildformat, Papierformat, Tabelle, Linienformat und Raster.
+pub const TAB_KEYS: [(&str, Option<usize>); 16] = [("D", None), ("R", Some(0)), ("F", Some(1)), ("O", Some(2)), ("G", Some(3)), ("E", Some(4)), ("W", Some(5)), ("L", Some(6)), ("H", Some(7)), ("P", Some(super::ribbon::PT_TAB)), ("B", Some(super::ribbon::IM_TAB)), ("S", Some(super::ribbon::PP_TAB)), ("T", Some(super::ribbon::TD_TAB)), ("Y", Some(super::ribbon::TL_TAB)), ("V", Some(super::ribbon::LN_TAB)), ("A", Some(super::ribbon::GR_TAB))];
 
 /// (Register, Folge, Befehl, Beschriftung des Knopfs im Menüband)
 pub const TABLE: &[(usize, &str, &str, &str)] = &[
@@ -69,9 +69,15 @@ pub const TABLE: &[(usize, &str, &str, &str)] = &[
     (super::ribbon::PP_TAB, "H", "paper.portrait", "Hochformat"),
     (super::ribbon::PP_TAB, "Q", "paper.landscape", "Querformat"),
     (super::ribbon::PP_TAB, "A", "paper.auto", "Automatisch"),
-    (super::ribbon::PP_TAB, "R", "style.grid", "Raster"),
-    (super::ribbon::PP_TAB, "E", "style.gridSnap", "Am Raster ausrichten"),
-    (super::ribbon::PP_TAB, "T", "view.gridSettings", "Raster\neinstellen"),
+    (super::ribbon::GR_TAB, "P", "grid.kind.dots", "Punktraster"),
+    (super::ribbon::GR_TAB, "L", "grid.kind.lines", "Linienraster"),
+    (super::ribbon::GR_TAB, "K", "grid.kind.crosses", "Kreuzraster"),
+    (super::ribbon::GR_TAB, "A", "style.grid", "Raster anzeigen"),
+    (super::ribbon::GR_TAB, "D", "grid.print", "Raster drucken"),
+    (super::ribbon::GR_TAB, "E", "style.gridSnap", "Am Raster ausrichten"),
+    (super::ribbon::GR_TAB, "S", "grid.default", "Als Standard"),
+    (super::ribbon::GR_TAB, "Z", "grid.reset", "Zurücksetzen"),
+    (super::ribbon::GR_TAB, "C", "grid.close", "Raster\nschließen"),
     (4, "R", "spell.dialog", "Recht-\nschreibung"),
     (4, "C", "words.count", "Wörter zählen"),
     (4, "K", "node.commentEdit", "Neuer\nKommentar"),
@@ -80,7 +86,7 @@ pub const TABLE: &[(usize, &str, &str, &str)] = &[
     (4, "A", "view.comments", "Kommentare\nanzeigen"),
     (4, "V", "file.versions", "Versionen"),
     (4, "S", "file.backup", "Version\nsichern"),
-    (5, "RT", "view.gridSettings", "Raster\neinstellen"),
+    (5, "RT", "view.gridSettings", "Raster einstellen …"),
     (5, "E", "view.fit", "Einpassen"),
     (5, "MM", "view.map", "Mindmap"),
     (5, "GL", "view.outline", "Gliederung"),
@@ -137,6 +143,7 @@ fn context_shown(app: &Mindfrei, tab: usize) -> bool {
         super::ribbon::LN_TAB => app.line_tab_shown(),
         super::ribbon::TD_TAB | super::ribbon::TL_TAB => app.table_tabs_shown(),
         super::ribbon::PP_TAB => app.page_tools,
+        super::ribbon::GR_TAB => app.grid_tools,
         _ => true,
     }
 }

@@ -23,6 +23,7 @@ mod tab_design;
 mod page_buttons;
 mod title_block;
 mod tab_page;
+mod tab_grid;
 mod galleries;
 mod layout_gallery;
 mod tab_view;
@@ -49,6 +50,8 @@ pub(in crate::app) use tab_page::{behaviour_button, color_button, margins_button
 pub(in crate::app) use page_buttons::{orientation_button, page_number_button, scale_button};
 pub(in crate::app) use tab_picture::style_picture;
 use tab_page::*;
+use tab_grid::*;
+pub(in crate::app) use tab_grid::{grid_anchor_button, grid_color_button, grid_major_button, MAJORS};
 pub(in crate::app) use tab_page::{mm_field, mm_text};
 use tab_line::*;
 use tab_picture::*;
@@ -82,6 +85,10 @@ pub const TD_TAB: usize = TABS.len() + 4;
 pub const TL_TAB: usize = TABS.len() + 5;
 /// Kontext-Register „Linienformat“: solange eine Beziehung ausgewählt ist.
 pub const LN_TAB: usize = TABS.len() + 6;
+/// Kontext-Register „Raster“: öffnet sich beim Einschalten des Rasters und über „Raster einstellen“.
+pub const GR_TAB: usize = TABS.len() + 7;
+/// Register „Ansicht“
+pub const VIEW_TAB: usize = 5;
 
 /// Name eines Registers, auch der Kontext-Register (deutscher Schlüssel).
 pub fn tab_label(tab: usize) -> &'static str {
@@ -93,11 +100,12 @@ pub fn tab_label(tab: usize) -> &'static str {
         TL_TAB => "Tabellenlayout",
         PP_TAB => "Papierformat",
         LN_TAB => "Linienformat",
+        GR_TAB => "Raster",
         _ => TABS.get(tab).copied().unwrap_or("?"),
     }
 }
 
-/// Kontext-Register „Papierformat“: Papier, Ränder, Farbe, Hilfslinien und Raster. Öffnet sich
+/// Kontext-Register „Papierformat“: Papier, Ränder, Farbe und Hilfslinien. Öffnet sich
 /// über Format › Papier und bleibt, bis man es schließt oder einen Punkt anklickt.
 pub const PP_TAB: usize = TABS.len() + 3;
 
@@ -426,6 +434,9 @@ fn group_with(ui: &mut Ui, k: &Tok, name: &str, launch: Option<&str>, add: impl 
     let arrow = Rect::from_center_size(pos2(r.right() - LAUNCH / 2.0 + 3.0, label_y), vec2(LAUNCH, LAUNCH));
     if let Some(id) = launch.and_then(|_| quick::launched(key)) {
         quick::named(ui, id, arrow);
+        if let Some(label) = crate::app::chrome::label_of(id) {
+            keytips::register(ui.ctx(), crate::i18n::tr(label), arrow);
+        }
     }
     let clicked = launch.is_some_and(|tip| launcher(ui, k, arrow, name, tip));
     ui.add_space(6.0);

@@ -1,4 +1,4 @@
-//! Befehle für das Raster: `grid.set`, `grid.align`, `inspect.grid`.
+//! Befehle für das Raster: `grid.set`, `grid.setDefault`, `grid.align`, `inspect.grid`.
 
 use super::*;
 use crate::engine::{always, cmd, CommandSpec, Result, Session};
@@ -51,6 +51,23 @@ fn set(s: &mut Session, p: &Json) -> Result<Json> {
     Ok(describe(s))
 }
 
+/// Raster dieser Map (oder das ab Werk) für neue Maps festlegen.
+fn set_default(s: &mut Session, p: &Json) -> Result<Json> {
+    let file = standard::file().ok_or("kein Ordner für das Standardraster (MINDFREI_RASTER setzen)")?;
+    let reset = p.get("reset").and_then(Json::as_bool) == Some(true);
+    let grid = if reset { None } else { standard::of_map(&s.map) };
+    standard::store(&file, grid.as_deref())?;
+    Ok(json!({"default": if grid.is_some() { "map" } else { "factory" }}))
+}
+
+/// Wie `describe`, dazu: Bekommen neue Maps schon dieses Raster?
+fn inspect(s: &Session) -> Json {
+    let mut v = describe(s);
+    let saved = standard::file().and_then(|f| standard::load(&f));
+    v["is_default"] = json!(saved == standard::of_map(&s.map));
+    v
+}
+
 fn align_cmd(s: &mut Session, p: &Json) -> Result<Json> {
     let all = p.get("all").and_then(Json::as_bool).unwrap_or(false);
     let ids: Option<Vec<NodeId>> = match p.get("ids").and_then(Json::as_array) {
@@ -74,8 +91,18 @@ fn align_cmd(s: &mut Session, p: &Json) -> Result<Json> {
 
 pub fn specs() -> Vec<CommandSpec> {
     vec![
-        cmd!("grid.set", "Raster einstellen", ["Papierformat", "Raster"], None, "{show?: bool, preset?: dots|dots5|squared|millimeter|drawing, kind?: dots|lines|crosses, step?: Abstand in mm (1–100, bei Maßstab 1:1), major?: jede soundsovielte Linie kräftiger (0 = keine, höchstens 20), color?: \"#rrggbb\"|null (null = passend zum Papier), strength?: Deckkraft 10–100, snap?: bool (Punkte rasten beim Ziehen ein), anchor?: corner|center (welche Stelle eines Punkts am Raster liegt), print?: bool (auch in Druck, PDF und Bildern), reset?: bool}", always, set),
-        cmd!("grid.align", "Am Raster ausrichten", ["Papierformat", "Raster"], None, "{id|path|find?, ids?: [id, …], all?: bool} – legt Punkte mit ihrem Zweig (all: jeden sichtbaren Punkt der Map einzeln) auf die nächste freie Stelle des Rasters; eingeklappte Unterpunkte wandern mit", always, align_cmd),
-        cmd!(query "inspect.grid", "Raster lesen", [], None, "{} – Einstellungen des Rasters", always, |s, _| Ok(describe(s))),
+        cmd!("grid.set", "Raster einstellen", ["Raster", "Darstellung"], None, "{show?: bool, preset?: dots|dots5|squared|millimeter|drawing, kind?: dots|lines|crosses, step?: Abstand in mm (1–100, bei Maßstab 1:1), major?: jede soundsovielte Linie kräftiger (0 = keine, höchstens 20), color?: \"#rrggbb\"|null (null = passend zum Papier), strength?: Deckkraft 10–100, snap?: bool (Punkte rasten beim Ziehen ein), anchor?: corner|center (welche Stelle eines Punkts am Raster liegt), print?: bool (auch in Druck, PDF und Bildern), reset?: bool}", always, set),
+        CommandSpec {
+            id: "grid.setDefault",
+            label: "Raster als Standard für neue Maps",
+            menu: &[],
+            shortcut: None,
+            params: "{reset?: bool (wieder das Raster ab Werk)} – neue Maps bekommen das Raster dieser Map, auch in der App",
+            enabled: always,
+            undoable: false,
+            run: set_default,
+        },
+        cmd!("grid.align", "Am Raster ausrichten", ["Raster", "Ausrichten"], None, "{id|path|find?, ids?: [id, …], all?: bool} – legt Punkte mit ihrem Zweig (all: jeden sichtbaren Punkt der Map einzeln) auf die nächste freie Stelle des Rasters; eingeklappte Unterpunkte wandern mit", always, align_cmd),
+        cmd!(query "inspect.grid", "Raster lesen", [], None, "{} – Einstellungen des Rasters; is_default: neue Maps bekommen genau dieses Raster", always, |s, _| Ok(inspect(s))),
     ]
 }

@@ -138,15 +138,72 @@ fn paper_tab_opens_and_closes() {
 }
 
 #[test]
-fn default_grid_for_new_maps() {
+fn switching_the_grid_on_opens_its_tab() {
+    let (mut a, id) = one_branch();
+    a.run("style.grid");
+    assert!(!a.s.map.style.grid && !a.grid_tools, "Ausschalten öffnet nichts");
+    a.run("style.grid");
+    assert!(a.s.map.style.grid && a.grid_tools && a.ribbon_tab == ribbon::GR_TAB);
+    // Punkte auswählen und am Raster ausrichten, ohne dass das Register verschwindet
+    let (x, y) = a.last_layout.as_ref().unwrap().get(id).unwrap().rect.center();
+    let pos = pos2(600.0, 400.0) + a.pan + vec2(x, y) * a.zoom;
+    let button = |pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Modifiers::NONE };
+    frame(&mut a, vec![egui::Event::PointerMoved(pos), button(true)]);
+    frame(&mut a, vec![button(false)]);
+    assert!(a.s.sel == id && a.grid_tools && a.ribbon_tab == ribbon::GR_TAB);
+    a.run("grid.align");
+    frame(&mut a, vec![]);
+    assert!(off_grid(&a, id) < 0.1);
+    // im Register ausgeblendet: es bleibt offen; von woanders geht es mit
+    a.run("style.grid");
+    assert!(!a.s.map.style.grid && a.grid_tools);
+    a.run("style.grid");
+    a.ribbon_tab = ribbon::VIEW_TAB;
+    a.run("style.grid");
+    assert!(!a.grid_tools);
+    // nie zusammen mit Papierformat und Schriftkopf
+    a.run("view.gridSettings");
+    a.run("view.pageTools");
+    assert!(a.page_tools && !a.grid_tools);
+    a.run("view.gridSettings");
+    assert!(a.grid_tools && !a.page_tools);
+    a.open_title_block(None);
+    assert!(a.tb_tools && !a.grid_tools);
+    a.run("view.gridSettings");
+    a.run("grid.close");
+    assert!(!a.tb_tools && !a.grid_tools && a.ribbon_tab == ribbon::VIEW_TAB);
+}
+
+#[test]
+fn grid_commands_set_print_default_and_reset() {
     let (mut a, _) = one_branch();
-    a.apply_default_grid();
+    assert!(a.grid_is_default());
+    a.run("grid.preset.millimeter");
+    a.run("grid.print");
+    a.run("grid.anchor.center");
+    let g = a.s.map.style.grid_setup.clone();
+    assert!(g.is_preset("millimeter") && g.print && g.anchor == mindfrei_core::grid::Anchor::Center);
+    assert!(a.command_on("grid.preset.millimeter") && a.command_on("grid.major.10") && a.command_on("grid.kind.lines") && a.command_on("grid.print"));
+    assert!(!a.command_on("grid.preset.dots") && !a.command_on("style.shape.rect"));
+    assert!(!a.grid_is_default());
+    a.run("grid.default");
+    assert!(a.grid_is_default());
+    a.run("grid.reset");
     assert_eq!(a.s.map.style.grid_setup, Default::default());
-    let g = mindfrei_core::grid::GridSetup { step_mm: 5.0, snap: true, ..Default::default() };
-    a.beh.grid = Some(format!("false|{}", g.encode()));
-    a.apply_default_grid();
-    assert!(!a.s.map.style.grid);
+    // neue Maps bekommen es, egal ob über die Oberfläche, die Kommandozeile oder MCP
+    a.do_pending(Pending::Template(0));
     assert_eq!(a.s.map.style.grid_setup, g);
+    let mut other = mindfrei_core::engine::Session::new(mindfrei_core::model::Map::new("x"));
+    other.execute("file.new", serde_json::json!({})).unwrap();
+    assert_eq!(other.map.style.grid_setup, g);
+    // per MCP geändert: das Register zeigt es beim nächsten Öffnen
+    other.execute("grid.setDefault", serde_json::json!({"reset": true})).unwrap();
+    a.run("view.gridSettings");
+    assert!(!a.grid_is_default() && a.beh.grid.is_none());
+    // zurück auf ab Werk: kein eigener Standard mehr
+    a.run("grid.reset");
+    a.run("grid.default");
+    assert!(a.beh.grid.is_none());
 }
 
 /// Ein sehr weit weggezogenes Thema spannt das Papier über Tausende Blätter. Gezeichnet werden nur
