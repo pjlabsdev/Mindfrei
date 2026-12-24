@@ -45,6 +45,16 @@ pub(super) fn one_line(s: &str) -> String {
     s.replace("-\n", "").replace('\n', " ").trim().to_string()
 }
 
+/// Beschriftung eines Bedienelements und Überschrift seiner Spalte. Auf der Mindmap stehen daneben nur
+/// die Texte anderer Punkte.
+pub(super) fn labels(app: &Mindfrei, ctx: &egui::Context, w: &egui::WidgetRect) -> (Option<String>, Option<String>) {
+    let map = app.view == View::Map && app.backstage.is_none() && w.layer_id.order == egui::Order::Background;
+    if map && app.dev.center.is_some_and(|c| c.contains(w.rect.center())) {
+        return (None, None);
+    }
+    (app.dev.painted.label(ctx, w), app.dev.painted.column(ctx, w))
+}
+
 /// Gehört der Text zur Oberfläche, oder ist er zu kurz, um etwas zu verraten (Zahl, Maß, Kürzel)?
 fn harmless(s: &str) -> bool {
     let known = |s: &str| {
@@ -104,12 +114,21 @@ fn painted(app: &Mindfrei, p: &Press) -> (String, String) {
     (join(names), join(values))
 }
 
-/// Anfang eines Infotexts oder eines Hinweises im Feld: „Suchen“ aus „Suchen (Strg+F)“. Er gehört
-/// zur Oberfläche, wenn dort ein Text so beginnt.
-fn opening(app: &Mindfrei, p: &Press, text: &str) -> String {
+/// Anfang eines Infotexts oder eines Hinweises im Feld: „Suchen“ aus „Suchen (Strg+F)“.
+fn first_part(text: &str) -> String {
     let full = one_line(text);
-    let short = syslook::button_name("", &full).unwrap_or_else(|| full.split(". ").next().unwrap_or_default().to_string());
-    if app.beh.dev.content || crate::i18n::ours_begins(&short) { short } else { private(app, p.on_map, &short) }
+    syslook::button_name("", &full).unwrap_or_else(|| full.split(". ").next().unwrap_or_default().to_string())
+}
+
+/// Derselbe Anfang für das Protokoll. Er gehört zur Oberfläche, wenn dort ein Text so beginnt.
+pub(super) fn opening(app: &Mindfrei, on_map: bool, text: &str) -> String {
+    let short = first_part(text);
+    if app.beh.dev.content || crate::i18n::ours_begins(&short) { short } else { private(app, on_map, &short) }
+}
+
+/// Hinweis, der in einem leeren Eingabefeld zu lesen ist.
+pub(super) fn empty_hint(app: &Mindfrei, w: &egui::WidgetRect) -> Option<String> {
+    app.dev.painted.on(w).iter().map(|t| first_part(t)).find(|t| !t.is_empty() && crate::i18n::ours(t))
 }
 
 pub(super) fn greyed(name: &str) -> String {
@@ -133,7 +152,7 @@ pub(super) fn name(app: &Mindfrei, p: &Press) -> (String, Expect) {
         let there = [words, value, p.label.clone().unwrap_or_default()].into_iter().find(|t| !t.is_empty());
         return (there.map_or_else(|| tr("Leere Stelle").into(), |t| format!("„{t}“")), Expect::Maybe);
     }
-    let (tip, beside) = (p.tip.as_deref().map(|t| opening(app, p, t)), p.label.clone());
+    let (tip, beside) = (p.tip.as_deref().map(|t| opening(app, p.on_map, t)), p.label.clone());
     // „Schriftgröße“ (12)
     let with = |name: Option<String>, value: &str| match name.filter(|n| !n.is_empty()) {
         Some(n) if value.is_empty() => format!("„{n}“"),
@@ -150,10 +169,12 @@ pub(super) fn name(app: &Mindfrei, p: &Press) -> (String, Expect) {
         // eine Farbe im Farbmenü heißt nach ihrem Wert: „#fdfcfa“
         let color = |l: &str| i.role == Role::RadioButton && l.strip_prefix('#').is_some_and(|h| h.len() == 6 && h.chars().all(|c| c.is_ascii_hexdigit()));
         let label = i.label.as_deref().filter(|l| !l.trim().is_empty()).map(|l| if color(l) { l.into() } else { private(app, p.on_map, l) });
-        let hint = i.hint_text.as_deref().filter(|h| !h.trim().is_empty()).map(|h| opening(app, p, h));
+        let hint = i.hint_text.as_deref().filter(|h| !h.trim().is_empty()).map(|h| opening(app, p.on_map, h));
+        // Text, der sich nur markieren lässt, nimmt die Tastatur nicht an; eine klickbare Beschriftung schon
+        let button = p.widget.is_some_and(|w| w.sense.is_focusable());
         match i.role {
             Role::TextInput | Role::MultilineTextInput | Role::SearchInput => return (field("Eingabefeld", beside.or(tip).or(hint), ""), Expect::Shown),
-            Role::Label | Role::Paragraph | Role::Heading => return (format!("{} {}", tr("Text"), with(label, "")).trim_end().into(), Expect::Shown),
+            Role::Label | Role::Paragraph | Role::Heading if !button => return (format!("{} {}", tr("Text"), with(label, "")).trim_end().into(), Expect::Shown),
             Role::ComboBox => return (field("Auswahlliste", beside.or(tip), &private(app, p.on_map, i.current_text_value.as_deref().unwrap_or_default())), Expect::Effect),
             Role::Slider => return (field("Regler", label.or(beside).or(tip), ""), Expect::Effect),
             // seine Pfeile nennen sich selbst

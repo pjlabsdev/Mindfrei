@@ -12,6 +12,16 @@ const PAUSE: f64 = 0.7;
 pub(super) struct Run {
     what: String,
     last: f64,
+    /// Getipptes heißt nach dem Feld, und das steht erst am Ende des ersten Bilds fest: Auf der
+    /// Mindmap öffnet es der erste Buchstabe
+    named: bool,
+}
+
+impl Run {
+    /// Ab wann es zu Ende ist, wenn nichts mehr kommt.
+    pub(super) fn end(&self) -> f64 {
+        self.last + PAUSE
+    }
 }
 
 /// Was in einem Bild auf der Tastatur geschah.
@@ -56,7 +66,11 @@ pub(super) fn read(i: &egui::InputState, field: bool) -> Option<Keys> {
     let events = &i.raw.events;
     let mac = cfg!(target_os = "macos");
     let text = events.iter().any(|e| matches!(e, Event::Text(t) | Event::Ime(ImeEvent::Commit(t)) if field && !t.is_empty() || !t.trim().is_empty()));
-    let (mut out, mut held, mut erased) = (Vec::new(), false, false);
+    let (mut out, mut held, mut erased): (Vec<(String, usize)>, _, _) = (Vec::new(), false, false);
+    let mut add = |name: String| match out.iter_mut().find(|o| o.0 == name) {
+        Some(o) => o.1 += 1,
+        None => out.push((name, 1)),
+    };
     for e in events {
         match e {
             Event::Key { key, pressed: true, repeat, modifiers: m, .. } => {
@@ -69,43 +83,63 @@ pub(super) fn read(i: &egui::InputState, field: bool) -> Option<Keys> {
                 // Alt Gr schreibt auf deutschen Tastaturen Zeichen wie @ und meldet sich als Strg+Alt
                 let typed = m.ctrl && m.alt && !mac && text;
                 if special || ((edits || moves) && !field) || ((m.command || m.ctrl || (m.alt && !mac)) && !typed) {
-                    out.push(name(*m, *key));
+                    add(name(*m, *key));
                     held |= *repeat;
                 } else {
                     erased |= edits;
                 }
             }
-            Event::Copy => out.push(crate::app::keys("⌘C")),
-            Event::Cut => out.push(crate::app::keys("⌘X")),
-            Event::Paste(_) => out.push(crate::app::keys("⌘V")),
+            Event::Copy => add(crate::app::keys("⌘C")),
+            Event::Cut => add(crate::app::keys("⌘X")),
+            Event::Paste(_) => add(crate::app::keys("⌘V")),
             _ => {}
         }
     }
-    match (out.join(", "), held) {
+    // war Mindfrei beschäftigt, kommt dieselbe Taste mehrmals in einem Bild an
+    let names: Vec<String> = out.into_iter().map(|(k, n)| if n > 1 && !held { format!("{k} ×{n}") } else { k }).collect();
+    match (names.join(", "), held) {
         (keys, _) if keys.is_empty() => (text || erased).then_some(Keys::Text),
         (keys, false) => Some(Keys::Pressed(keys)),
         (keys, true) => Some(Keys::Held(trf("{} gehalten", &[&keys]))),
     }
 }
 
+/// Das Eingabefeld mit der Schreibmarke.
+fn focus(ctx: &egui::Context) -> Option<egui::WidgetRect> {
+    let id = ctx.memory(|m| m.focused()).filter(|_| ctx.text_edit_focused())?;
+    ctx.viewport(|v| v.this_pass.widgets.get(id).or_else(|| v.prev_pass.widgets.get(id)).copied())
+}
+
+/// Hinweis in einem leeren Eingabefeld, das in diesem Bild die Schreibmarke bekam oder geändert wurde.
+fn hint(ctx: &egui::Context) -> Option<String> {
+    use egui::output::OutputEvent::{FocusGained, TextSelectionChanged, ValueChanged};
+    ctx.output(|o| {
+        let said = |e: &egui::output::OutputEvent| match e {
+            FocusGained(i) | ValueChanged(i) | TextSelectionChanged(i) => i.hint_text.clone().filter(|h| !h.trim().is_empty()),
+            _ => None,
+        };
+        o.events.iter().rev().find_map(said)
+    })
+}
+
 impl Mindfrei {
     /// Tasten in diesem Bild.
     pub(super) fn watch_keys(&mut self, ctx: &egui::Context) {
         let now = ctx.input(|i| i.time);
-        if let Some(a) = self.dev.act.as_mut().filter(|a| a.run.as_ref().is_some_and(|r| now - r.last > PAUSE)) {
+        if let Some(a) = self.dev.act.as_mut().filter(|a| a.run.as_ref().is_some_and(|r| now > r.end())) {
             a.run = None;
         }
         let field = ctx.text_edit_focused() || self.cell_cursor().is_some();
         let Some(keys) = ctx.input(|i| read(i, field)) else { return };
         // das Suchfeld des Protokolls gehört nicht hinein
-        let area = state::focus(ctx).map(|w| w.rect);
-        if area.is_some_and(|r| self.dev.win.covers(ctx, r.center())) {
+        if focus(ctx).is_some_and(|w| self.dev.win.layer() == Some(w.layer_id)) {
             return;
         }
+        let named = keys != Keys::Text;
         let (what, runs) = match keys {
             Keys::Pressed(k) => (k, false),
             Keys::Held(k) => (k, true),
-            Keys::Text => (self.typing(ctx, area), true),
+            Keys::Text => (self.typing(ctx), true),
         };
         // Taste bei gedrückter Maus (Ziehen abbrechen): gehört zu derselben Handlung
         if self.dev.act.as_ref().is_some_and(|a| a.press.is_some() && (!a.over() || a.age == 0)) {
@@ -114,32 +148,59 @@ impl Mindfrei {
             }
             return;
         }
-        let run = runs.then(|| Run { what: what.clone(), last: now });
-        if runs {
-            // das Ende bemerken, auch wenn danach nichts mehr kommt
-            ctx.request_repaint_after(std::time::Duration::from_secs_f64(PAUSE * 1.5));
-            if let Some(a) = self.dev.act.as_mut().filter(|a| a.run.as_ref().is_some_and(|r| r.what == what)) {
-                a.run = run;
-                return;
-            }
+        if let Some(r) = self.dev.act.as_mut().and_then(|a| a.run.as_mut()).filter(|r| runs && r.what == what) {
+            r.last = now;
+            return;
         }
         self.begin(ctx, Kind::Key, &what, None);
-        devlog::name_action(Kind::Key, &what);
+        if named {
+            devlog::name_action(Kind::Key, &what);
+        }
         if let Some(a) = &mut self.dev.act {
-            (a.key, a.run) = (!runs, run);
+            (a.key, a.run) = (!runs, runs.then_some(Run { what, last: now, named }));
         }
     }
 
+    /// Am Ende eines Bilds: Getipptes heißt nach dem Feld, in dem es gelandet ist.
+    pub(super) fn name_typing(&mut self, ctx: &egui::Context) {
+        self.watch_field(ctx);
+        if self.dev.act.as_ref().and_then(|a| a.run.as_ref()).is_none_or(|r| r.named) {
+            return;
+        }
+        let what = self.typing(ctx);
+        devlog::name_action(Kind::Key, &what);
+        if let Some(r) = self.dev.act.as_mut().and_then(|a| a.run.as_mut()) {
+            (r.what, r.named) = (what, true);
+        }
+    }
+
+    /// Merkt sich das Eingabefeld mit der Schreibmarke. Ohne Beschriftung heißt es nach seinem Hinweis
+    /// („Suchen“). Den nennt es, wenn sich darin etwas tut, und sonst ist er zu lesen, solange es leer ist.
+    fn watch_field(&mut self, ctx: &egui::Context) {
+        let was = self.dev.field.take();
+        let Some(w) = focus(ctx).filter(|w| self.dev.win.layer() != Some(w.layer_id)) else { return };
+        let known = was.filter(|f| f.0 == w.id).and_then(|f| f.1);
+        let name = known.or_else(|| {
+            let (label, column) = names::labels(self, ctx, &w);
+            label.or(column).or_else(|| hint(ctx).map(|h| names::opening(self, false, &h))).or_else(|| names::empty_hint(self, &w))
+        });
+        self.dev.field = Some((w.id, name));
+    }
+
     /// „Text eingegeben in „Suchen“ · Register Start“
-    fn typing(&self, ctx: &egui::Context, area: Option<Rect>) -> String {
-        let place = match area {
-            Some(r) => names::place(self, ctx, r.center()),
+    fn typing(&self, ctx: &egui::Context) -> String {
+        let place = match focus(ctx) {
+            Some(w) => names::place(self, ctx, w.rect.center()),
             None => tr(state::view_name(self.view)).into(),
         };
         let into = match (&self.edit, &self.label_edit) {
             (Some(e), _) => trf("Punkt {}", &[&e.id]),
             (_, Some(e)) => trf("Beschriftung an Punkt {}", &[&e.id]),
-            _ => state::cells(self).map(|c| format!("{} {c}", tr("Zelle"))).or_else(|| state::field(self, ctx)).unwrap_or_default(),
+            _ => match (state::cells(self), &self.dev.field) {
+                (Some(c), _) => format!("{} {c}", tr("Zelle")),
+                (_, Some((_, Some(name)))) => format!("„{name}“"),
+                _ => String::new(),
+            },
         };
         let what = if into.is_empty() { tr("Text eingegeben").to_string() } else { trf("Text eingegeben in {}", &[&into]) };
         format!("{what} · {place}")

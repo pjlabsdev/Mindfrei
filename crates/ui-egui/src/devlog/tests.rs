@@ -53,6 +53,11 @@ fn repeated_lines_are_counted() {
     let l = lines();
     assert_eq!(l.len(), 4, "{l:?}");
     assert!(l[1].ends_with("Schritt 0") && l[2].ends_with("noch 49 gleichartige"), "{l:?}");
+    // die Zusammenfassung ist von derselben Art wie das, was sie zusammenfasst
+    (0..3).for_each(|_| add_repeating(Level::Warn, Kind::System, "netz", || "Zeitüberschreitung".into()));
+    add(Level::Info, Kind::Program, "fertig");
+    let e = entries(0);
+    assert!(e[e.len() - 2].kind == Kind::System && e[e.len() - 2].text == "noch 2 gleichartige", "{e:?}");
 }
 
 #[test]

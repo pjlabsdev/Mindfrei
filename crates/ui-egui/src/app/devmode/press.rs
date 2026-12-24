@@ -34,6 +34,8 @@ pub(super) struct Press {
     drag: Option<egui::WidgetRect>,
     /// darunter liegt etwas Ausgegrautes
     pub(super) grey: bool,
+    /// ein Menüeintrag, dessen Untermenü schon das Zeigen geöffnet hat
+    unfolded: bool,
     pub(super) title: bool,
     pub(super) on_map: bool,
     /// Titel des Fensters, das alles hinter sich sperrt
@@ -69,6 +71,8 @@ impl Press {
         let widget = click.filter(|w| names::is_control(app, ctx, w));
         // auch Ausgegrautes hat einen Namen
         let there = widget.or(under);
+        let (label, column) = there.map(|w| names::labels(app, ctx, &w)).unwrap_or_default();
+        let menu = |w: egui::WidgetRect| egui::LayerId::new(egui::Order::Foreground, egui::containers::menu::SubMenu::id_from_widget_id(w.id));
         Press {
             button,
             at,
@@ -76,14 +80,15 @@ impl Press {
             held: 0.0,
             title: click.is_some_and(|w| app.dev.title.is_some_and(|t| t.0 == w.id)),
             grey: widget.is_none() && there.is_some_and(|w| !w.enabled),
+            unfolded: widget.is_some_and(|w| ctx.memory(|m| m.areas().is_visible(&menu(w)))),
             widget,
             drag,
             on_map: names::on_map(app, ctx, at),
             barred,
             place: names::place(app, ctx, at),
             painted: there.map(|w| app.dev.painted.on(&w)).unwrap_or_default(),
-            label: there.and_then(|w| app.dev.painted.label(ctx, &w)),
-            column: there.and_then(|w| app.dev.painted.column(ctx, &w)),
+            label,
+            column,
             under: None,
             own: None,
             info: None,
@@ -121,8 +126,7 @@ impl Press {
         }
         self.widget = self.drag.filter(|w| names::is_control(app, ctx, w));
         self.painted = self.widget.map(|w| app.dev.painted.on(&w)).unwrap_or_default();
-        self.label = self.widget.and_then(|w| app.dev.painted.label(ctx, &w));
-        self.column = self.widget.and_then(|w| app.dev.painted.column(ctx, &w));
+        (self.label, self.column) = self.widget.map(|w| names::labels(app, ctx, &w)).unwrap_or_default();
         let by = self.drag.map(|w| w.id);
         (self.tip, self.own, self.info) = (syslook::pressed_tip(ctx, by), syslook::pressed_name(ctx, by), None);
     }
@@ -286,6 +290,7 @@ impl Press {
             Turn::Drag if self.title => return None,
             Turn::Drag => (Level::Info, Kind::Blocked, tr("Das Ziehen hat nichts Messbares ausgelöst").into()),
             Turn::Held => (level, Kind::Blocked, trf("Zu lange gedrückt ({} s): Das zählt nicht als Klick", &[&crate::i18n::number(self.held, 1)])),
+            Turn::Click(_) if self.unfolded => (Level::Debug, Kind::Effect, tr("Das Untermenü war schon offen").into()),
             Turn::Click(_) if self.expect == Expect::First => (level, Kind::Effect, tr("Der erste Klick eines Doppelklicks").into()),
             Turn::Click(_) if self.expect == Expect::Shown => (level, Kind::Effect, tr("Nur am Bedienelement selbst zu sehen").into()),
             Turn::Click(_) => (level, Kind::Blocked, tr("Der Klick hat nichts Messbares ausgelöst").into()),

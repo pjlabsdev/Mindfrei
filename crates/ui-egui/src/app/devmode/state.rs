@@ -149,19 +149,6 @@ pub(super) fn describe(app: &Mindfrei, ctx: &egui::Context) -> String {
     out.join(" · ")
 }
 
-/// Das Eingabefeld mit der Schreibmarke.
-pub(super) fn focus(ctx: &egui::Context) -> Option<egui::WidgetRect> {
-    let id = ctx.memory(|m| m.focused()).filter(|_| ctx.text_edit_focused())?;
-    ctx.viewport(|v| v.prev_pass.widgets.get(id).copied())
-}
-
-/// Beschriftung des Eingabefelds mit der Schreibmarke.
-pub(super) fn field(app: &Mindfrei, ctx: &egui::Context) -> Option<String> {
-    let w = focus(ctx)?;
-    let l = app.dev.painted.label(ctx, &w).or_else(|| app.dev.painted.column(ctx, &w))?;
-    Some(format!("„{l}“"))
-}
-
 /// Einfügemarke oder Markierung in einer Tabelle: „B2“, „A1:B3“.
 pub(super) fn cells(app: &Mindfrei) -> Option<String> {
     let c = app.tbl.cur.as_ref()?;
@@ -224,6 +211,10 @@ impl State {
             (None, false) if app.multi.is_empty() => trf("Punkt {}", &[&app.s.sel]),
             _ => several(app),
         };
+        let field = match &app.dev.field {
+            Some((_, Some(name))) => format!("„{name}“"),
+            f => yes_no(f.is_some()),
+        };
         let closed: BTreeSet<NodeId> = app.gantt_view.closed.iter().copied().collect();
         let mut values = vec![
             ("Ansicht", tr(view_name(app.view)).to_string()),
@@ -247,7 +238,7 @@ impl State {
             ("Format übertragen", yes_no(app.painter_from.is_some())),
             ("Beziehung zeichnen", yes_no(app.link_from.is_some())),
             ("Text wird bearbeitet", yes_no(app.edit.is_some() || app.label_edit.is_some() || app.tb_edit.is_some())),
-            ("Eingabefeld aktiv", field(app, ctx).unwrap_or_else(|| yes_no(ctx.text_edit_focused()))),
+            ("Eingabefeld aktiv", field),
             ("Menü offen", yes_no(app.dev.menu)),
             ("Im Gantt zugeklappt", if closed.is_empty() { "–".into() } else { list(&closed) }),
             ("Suche", typed(&app.search)),

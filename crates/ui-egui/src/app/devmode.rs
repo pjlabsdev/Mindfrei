@@ -103,6 +103,9 @@ pub(super) struct DevMode {
     painted: painted::Painted,
     /// im letzten Bild war ein Menü offen (egui vergisst es am Anfang jedes Bilds)
     menu: bool,
+    /// Eingabefeld, das im letzten Bild die Schreibmarke hatte (bei Esc nimmt egui sie ihm schon am
+    /// Anfang des Bilds), und sein Name, soweit bekannt
+    field: Option<(egui::Id, Option<String>)>,
     status: String,
     /// zuletzt geschriebener Zustand
     state: String,
@@ -224,16 +227,28 @@ impl Mindfrei {
     fn dev_after(&mut self, ctx: &egui::Context) {
         self.dev.menu = ctx.any_popup_open();
         self.name_press(ctx);
+        self.dev.painted = painted::Painted::now(ctx, self.dev.win.layer());
+        self.name_typing(ctx);
         self.dev_orders(ctx);
-        self.new_messages();
-        self.dev.painted = painted::Painted::now(ctx);
+        self.log_status();
         if let Some(a) = self.dev.act.as_mut().filter(|a| a.over()) {
             a.age += 1;
             ctx.request_repaint();
         }
+        self.wake(ctx);
         self.settle(ctx, false);
         if let Some((at, button)) = self.dev.next.take() {
             self.begin_press(ctx, at, button);
+        }
+    }
+
+    /// Tippen, gehaltene Tasten und Scrollen enden mit einer Pause, und das muss ein Bild bemerken. Jedes
+    /// Bild bittet neu darum: Kommt vorher ein anderes, verfällt die Bitte.
+    fn wake(&self, ctx: &egui::Context) {
+        let ends = [self.dev.wheel.as_ref().map(wheel::Wheel::end), self.dev.act.as_ref().and_then(|a| a.run.as_ref()).map(keyboard::Run::end)];
+        if let Some(end) = ends.into_iter().flatten().reduce(f64::min) {
+            let left = end - ctx.input(|i| i.time);
+            ctx.request_repaint_after(std::time::Duration::from_secs_f64(left.max(0.0) + 0.05));
         }
     }
 
@@ -256,7 +271,7 @@ impl Mindfrei {
     }
 
     /// Meldungen der Statusleiste und Fehler, die in einem Fenster stehen.
-    fn new_messages(&mut self) {
+    pub(super) fn log_status(&mut self) {
         if self.dev.status != self.status {
             self.dev.status = self.status.clone();
             if !self.status.is_empty() {

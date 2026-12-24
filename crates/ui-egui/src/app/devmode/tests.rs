@@ -18,6 +18,8 @@ struct Bench {
     ctx: egui::Context,
     time: f64,
     texts: Vec<(Rect, String)>,
+    /// nach so vielen Sekunden kommt das nächste Bild, wenn niemand etwas tut
+    sleep: f32,
 }
 
 impl Bench {
@@ -25,7 +27,7 @@ impl Bench {
         let ctx = egui::Context::default();
         let beh = Behaviour { dev, ..Default::default() };
         let app = Mindfrei::with_settings(&ctx, Settings { auto_update: false, animations: false, behaviour: beh, ..shots::settings() });
-        let mut b = Bench { app, ctx, time: 0.0, texts: Vec::new() };
+        let mut b = Bench { app, ctx, time: 0.0, texts: Vec::new(), sleep: 0.0 };
         b.app.s = Session::new({
             let mut m = Map::new("Mitte");
             m.add_child(m.root, "Geheimer Plan");
@@ -46,6 +48,7 @@ impl Bench {
         let app = &mut self.app;
         let mut out = self.ctx.run_ui(raw, |ui| app.watched_frame(ui));
         out.textures_delta.clear();
+        self.sleep = out.viewport_output[&egui::ViewportId::ROOT].repaint_delay.as_secs_f32();
         self.texts.clear();
         for s in &out.shapes {
             collect(&s.shape, &mut self.texts);

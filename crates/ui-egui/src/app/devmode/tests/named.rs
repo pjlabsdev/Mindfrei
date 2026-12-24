@@ -91,7 +91,7 @@ fn what_changed_on_screen_is_quoted() {
             for (y, t) in texts {
                 ui.painter().text(pos2(40.0, *y), egui::Align2::LEFT_CENTER, *t, egui::FontId::proportional(14.0), Color32::BLACK);
             }
-            read = painted::Painted::now(ui.ctx());
+            read = painted::Painted::now(ui.ctx(), None);
         });
         out.textures_delta.clear();
         read
@@ -125,6 +125,30 @@ fn a_click_behind_a_window_names_the_window() {
     let l = click("Zoom", |p| text(p, "Gestalten").center());
     called(&l, "„Gestalten“ · Register Start");
     assert!(has(&l, Kind::Blocked, "Gesperrt, solange das Fenster „Zoom“ offen ist") && !l.iter().any(|e| e.0 == Kind::Effect), "{l:?}");
+}
+
+/// Eine klickbare Beschriftung ist eine Schaltfläche, kein Text zum Markieren.
+#[test]
+fn a_clickable_label_is_a_button() {
+    let mut b = Bench::on();
+    let from = devlog::last_seq();
+    b.click_on("● Protokoll");
+    let l = since(from);
+    called(&l, "„● Protokoll“ · Statusleiste");
+    assert!(has(&l, Kind::Effect, "Fenster geöffnet: Protokoll"), "{l:?}");
+}
+
+/// Ein Untermenü öffnet sich schon beim Zeigen; der Klick danach hat nichts mehr zu tun.
+#[test]
+fn a_submenu_that_is_already_open_is_no_problem() {
+    let l = click("Rechtsklick Punkt", |p| {
+        // links Platz für das Symbol
+        let at = text(p, "       Hinzufügen").center();
+        p.frames(vec![egui::Event::PointerMoved(at)], 12);
+        at
+    });
+    called(&l, "„Hinzufügen“ · Menü");
+    assert!(has(&l, Kind::Effect, "Das Untermenü war schon offen") && !l.iter().any(|e| e.0 == Kind::Blocked), "{l:?}");
 }
 
 /// Ein Regler meldet sich in jedem Bild; im Protokoll ist das Ziehen eine Handlung.

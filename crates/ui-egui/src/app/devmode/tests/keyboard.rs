@@ -38,8 +38,8 @@ fn typing_says_where_but_never_what() {
     }
     b.idle(16);
     let l = since(from);
-    // der erste Buchstabe öffnet das Feld am Punkt, die übrigen stehen schon darin
-    assert_eq!(keys(&l), ["Text eingegeben · Mindmap", "Text eingegeben in Punkt 1 · Mindmap"]);
+    // auch der erste Buchstabe, der das Feld am Punkt erst öffnet, gehört dazu
+    assert_eq!(keys(&l), ["Text eingegeben in Punkt 1 · Mindmap"]);
     assert!(has(&l, Kind::Effect, "Text wird bearbeitet: nein → ja") && !problems(from), "{l:?}");
     assert!(!l.iter().any(|e| e.1.contains("ahn") || e.1.contains("„Z“")), "{l:?}");
     // nach der Pause beginnt eine neue Handlung
@@ -67,6 +67,20 @@ fn typing_into_a_field_names_the_field() {
     let l = since(from);
     assert_eq!(keys(&l), ["Text eingegeben in „Name für Kommentare“ · Datei › Einstellungen › Allgemein"]);
     assert!(has(&l, Kind::Effect, "Autor: – → ‹3 Zeichen›") && actions(from).len() == 1, "{l:?}");
+    // ohne Beschriftung heißt ein Feld nach seinem Hinweis
+    b.app.backstage = None;
+    b.idle(4);
+    let from = devlog::last_seq();
+    b.key(Key::F, Modifiers::COMMAND);
+    let l = since(from);
+    assert!(has(&l, Kind::Effect, "Eingabefeld aktiv: nein → „Suchen“"), "{l:?}");
+    let from = devlog::last_seq();
+    b.strike(Key::M, "M");
+    b.strike(Key::I, "i");
+    b.idle(16);
+    let l = since(from);
+    assert_eq!(keys(&l), ["Text eingegeben in „Suchen“ · Register Start"]);
+    assert!(has(&l, Kind::Effect, "Suche: – → ‹2 Zeichen›"), "{l:?}");
 }
 
 /// Pfeiltasten wählen Punkte aus; gehalten sind sie eine einzige Handlung.
@@ -87,6 +101,28 @@ fn arrow_keys_and_held_keys_are_logged() {
     assert!(keys(&l) == ["→", "→ gehalten"] && has(&l, Kind::Effect, "Auswahl: Punkt 0 → Punkt 1"), "{l:?}");
 }
 
+/// Tippen, gehaltene Tasten und Scrollen sind mit einer Pause zu Ende. Das Bild, das sie bemerkt, kommt
+/// auch, wenn danach nichts mehr geschieht.
+#[test]
+fn the_pause_that_ends_an_action_is_noticed() {
+    let mut b = Bench::on();
+    b.idle(20);
+    assert!(b.sleep > 5.0, "sonst sagt der Test nichts: {}", b.sleep);
+    let down = egui::Event::Key { key: Key::ArrowRight, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE };
+    let wheel = egui::Event::MouseWheel { unit: egui::MouseWheelUnit::Point, delta: vec2(0.0, 90.0), phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Wheel, modifiers: Modifiers::NONE };
+    let at = b.app.dev.center.unwrap().center();
+    for events in [vec![down], vec![egui::Event::PointerMoved(at), wheel]] {
+        for _ in 0..3 {
+            b.frame(events.clone());
+        }
+        // losgelassen: ein Bild ohne eigene Bitte
+        b.idle(2);
+        assert!(b.sleep < 1.0, "{}", b.sleep);
+        b.idle(20);
+        assert!(b.sleep > 5.0 && b.app.dev.act.is_none() && b.app.dev.wheel.is_none(), "{}", b.sleep);
+    }
+}
+
 /// Eine Taste ohne Wirkung ist keine Auffälligkeit, steht aber da.
 #[test]
 fn a_key_without_effect_says_so() {
@@ -96,6 +132,14 @@ fn a_key_without_effect_says_so() {
     b.idle(6);
     let l = since(from);
     assert!(l[0].1 == "Bild auf" && has(&l, Kind::Blocked, "Die Taste hat nichts Messbares ausgelöst") && !problems(from), "{l:?}");
+    // dass das offene Protokoll neue Zeilen zeigt, ist keine Wirkung
+    b.app.run("dev.log");
+    b.idle(6);
+    let from = devlog::last_seq();
+    b.strike(Key::PageUp, "");
+    b.idle(6);
+    let l = since(from);
+    assert!(b.app.dev.win.open && has(&l, Kind::Blocked, "Die Taste hat nichts Messbares ausgelöst"), "{l:?}");
 }
 
 /// Was jemand ins Suchfeld des Protokolls schreibt, steht nicht selbst darin.
@@ -140,6 +184,11 @@ fn typed_text_is_never_a_key() {
     // zusammengesetzte Zeichen und Schriften wie Japanisch
     assert_eq!(reads(vec![egui::Event::Ime(egui::ImeEvent::Commit("é".into()))], true), Some(Keys::Text));
     assert_eq!(reads(vec![], true), None);
+    // in einem langsamen Bild kommt eine Taste mehrmals an
+    let twice = [true, false, true].map(|pressed| egui::Event::Key { key: Key::ArrowUp, physical_key: None, pressed, repeat: false, modifiers: Modifiers::NONE });
+    assert_eq!(reads(twice.to_vec(), false), one("↑ ×2"));
+    let held = vec![down(Key::ArrowUp, Modifiers::NONE); 3];
+    assert_eq!(reads(held, false), Some(Keys::Held("↑ gehalten".into())));
 }
 
 /// Alt Gr meldet sich unter Windows und Linux als Strg+Alt und ist trotzdem kein Kürzel.

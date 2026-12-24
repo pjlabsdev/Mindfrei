@@ -20,9 +20,10 @@ fn each_text(s: &egui::Shape, f: &mut impl FnMut(Rect, &Arc<egui::Galley>)) {
 }
 
 impl Painted {
-    /// Am Ende eines Bilds aufrufen: Danach gibt egui das Gezeichnete an die Grafikkarte ab.
-    pub(super) fn now(ctx: &egui::Context) -> Self {
-        let layers: Vec<egui::LayerId> = ctx.memory(|m| m.layer_ids().filter(|l| l.order != egui::Order::Tooltip).collect());
+    /// Am Ende eines Bilds aufrufen: Danach gibt egui das Gezeichnete an die Grafikkarte ab. `without`:
+    /// das Fenster mit dem Protokoll, in dem jede neue Zeile etwas ändert.
+    pub(super) fn now(ctx: &egui::Context, without: Option<egui::LayerId>) -> Self {
+        let layers: Vec<egui::LayerId> = ctx.memory(|m| m.layer_ids().filter(|l| l.order != egui::Order::Tooltip && Some(*l) != without).collect());
         let mut out = Vec::new();
         ctx.graphics(|g| {
             for l in layers {

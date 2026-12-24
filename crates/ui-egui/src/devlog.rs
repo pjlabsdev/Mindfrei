@@ -54,8 +54,8 @@ struct Log {
     /// Klick und Zustand davor, wenn die eingestellte Stufe sie auslässt: Geht danach etwas schief,
     /// gehören sie doch ins Protokoll
     before: Vec<Entry>,
-    /// gleichartige Zeilen hintereinander (gezogener Regler): Kennung und Zahl der weggelassenen
-    repeat: Option<(String, usize)>,
+    /// gleichartige Zeilen hintereinander (gezogener Regler): Art, Kennung und Zahl der weggelassenen
+    repeat: Option<(Kind, String, usize)>,
 }
 
 /// siehe [`level`]; in Tests zählt nur `Log::level`
@@ -207,7 +207,7 @@ pub(crate) fn add_repeating(level: Level, kind: Kind, key: &str, text: impl FnOn
         return left_out(level, kind);
     }
     let again = with(|l| match l.as_mut().and_then(|l| l.repeat.as_mut()) {
-        Some((k, n)) if k == key => {
+        Some((_, k, n)) if k == key => {
             *n += 1;
             true
         }
@@ -217,7 +217,7 @@ pub(crate) fn add_repeating(level: Level, kind: Kind, key: &str, text: impl FnOn
         write(level, kind, text());
         with(|l| {
             if let Some(l) = l {
-                l.repeat = Some((key.to_string(), 0));
+                l.repeat = Some((kind, key.to_string(), 0));
             }
         });
     }
@@ -330,8 +330,8 @@ impl Log {
     }
 
     fn flush_repeat(&mut self) {
-        if let Some((_, n)) = self.repeat.take().filter(|r| r.1 > 0) {
-            self.push(Level::Debug, Kind::Command, trf("noch {} gleichartige", &[&n]));
+        if let Some((kind, _, n)) = self.repeat.take().filter(|r| r.2 > 0) {
+            self.push(Level::Debug, kind, trf("noch {} gleichartige", &[&n]));
         }
     }
 

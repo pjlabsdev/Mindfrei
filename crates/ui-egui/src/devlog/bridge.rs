@@ -80,6 +80,8 @@ impl log::Log for Libraries {
         }
         let level = match r.level() {
             log::Level::Error => Level::Error,
+            // für fehlende Zeichen nimmt die Vorschau eine andere Schrift und sagt das jedes Mal
+            log::Level::Warn if r.target().starts_with("usvg") => Level::Debug,
             log::Level::Warn => Level::Warn,
             _ => Level::Debug,
         };

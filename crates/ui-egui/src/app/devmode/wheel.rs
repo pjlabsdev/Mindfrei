@@ -13,17 +13,22 @@ pub(super) struct Wheel {
     last: f64,
 }
 
+impl Wheel {
+    /// Ab wann sie zu Ende ist, wenn sich nichts mehr bewegt.
+    pub(super) fn end(&self) -> f64 {
+        self.last + PAUSE
+    }
+}
+
 impl Mindfrei {
     pub(super) fn watch_wheel(&mut self, ctx: &egui::Context) {
         let (moving, at, now) = ctx.input(|i| (i.is_scrolling() || i.zoom_delta() != 1.0, i.pointer.latest_pos(), i.time));
         match &mut self.dev.wheel {
             Some(w) if moving => w.last = now,
-            Some(w) if now - w.last > PAUSE => self.wheel_done(ctx),
+            Some(w) if now > w.end() => self.wheel_done(ctx),
             None if moving => {
                 if let Some(at) = at.filter(|p| !self.dev.win.covers(ctx, *p)) {
                     self.dev.wheel = Some(Wheel { place: names::place(self, ctx, at), before: state::State::of(self, ctx), last: now });
-                    // das Ende bemerken, auch wenn danach niemand die Maus bewegt
-                    ctx.request_repaint_after(std::time::Duration::from_secs_f64(PAUSE * 2.0));
                 }
             }
             _ => {}
