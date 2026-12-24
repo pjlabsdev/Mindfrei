@@ -12,8 +12,34 @@ pub const PREFIX: &str = "Mindfrei_";
 pub const NONE: &str = "es gibt noch kein Protokoll (Datei › Einstellungen › Entwickler)";
 const LEVELS: [&str; 4] = ["ERROR", "WARN", "INFO", "DEBUG"];
 
+/// Steht im Datenordner, wenn ein anderer Ordner gewählt ist: So finden auch Kommandozeile und MCP
+/// die Protokolle, ohne die Einstellungen der Oberfläche zu lesen.
+const ELSEWHERE: &str = "Protokollordner.txt";
+
+/// Ordner der Logdateien: der gewählte, sonst der übliche im Datenordner.
 pub fn folder() -> Option<PathBuf> {
-    crate::portable::app_data_dir().map(|d| d.join(FOLDER))
+    crate::portable::app_data_dir().map(|d| folder_in(&d))
+}
+
+fn folder_in(data: &Path) -> PathBuf {
+    let chosen = std::fs::read_to_string(data.join(ELSEWHERE)).ok();
+    let chosen = chosen.as_deref().map(|t| PathBuf::from(t.trim_end_matches(['\r', '\n']))).filter(|p| p.is_absolute());
+    chosen.unwrap_or_else(|| data.join(FOLDER))
+}
+
+/// Merkt sich den gewählten Ordner; `None` ist wieder der übliche.
+pub fn set_folder(chosen: Option<&Path>) -> std::io::Result<()> {
+    crate::portable::app_data_dir().map_or(Ok(()), |d| set_folder_in(&d, chosen))
+}
+
+fn set_folder_in(data: &Path, chosen: Option<&Path>) -> std::io::Result<()> {
+    let note = data.join(ELSEWHERE);
+    match chosen {
+        Some(p) if folder_in(data) == p => Ok(()),
+        Some(p) => std::fs::create_dir_all(data).and_then(|()| std::fs::write(note, p.to_string_lossy().as_bytes())),
+        None if note.exists() => std::fs::remove_file(note),
+        None => Ok(()),
+    }
 }
 
 /// Logdateien im Ordner, älteste zuerst; fremde Dateien zählen nicht.
@@ -78,6 +104,23 @@ pub fn read(dir: &Path, p: &Json) -> Result<Json> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_chosen_folder_is_found_again() {
+        let d = std::env::temp_dir().join(format!("mindfrei-logordner-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        let other = d.join("Müllers Logs");
+        assert_eq!(folder_in(&d), d.join(FOLDER));
+        set_folder_in(&d, Some(&other)).unwrap();
+        assert_eq!(folder_in(&d), other);
+        set_folder_in(&d, None).unwrap();
+        set_folder_in(&d, None).unwrap();
+        assert_eq!(folder_in(&d), d.join(FOLDER));
+        // Unsinn in der Datei: der übliche Ordner
+        std::fs::write(d.join(ELSEWHERE), "irgendwo").unwrap();
+        assert_eq!(folder_in(&d), d.join(FOLDER));
+        let _ = std::fs::remove_dir_all(d);
+    }
 
     #[test]
     fn lines_are_filtered_and_stay_in_the_folder() {

@@ -719,7 +719,9 @@ Neue Karte	Nouvelle carte
 {} Unterpunkte	{} sous-sujets
 Auf der Map zeigen	Afficher sur la carte
 Format	Format
-Weitere Gruppen dieses Registers (Fenster zu schmal)	Autres groupes de cet onglet (fenêtre trop étroite)
+Gruppe „{}“ aufklappen: Das Fenster ist zu schmal, um alles zu zeigen	Déplier le groupe « {} » : la fenêtre est trop étroite pour tout afficher
+Menüband nach links rollen	Faire défiler le ruban vers la gauche
+Menüband nach rechts rollen	Faire défiler le ruban vers la droite
 Weitere Register	Autres onglets
 keine Treffer	aucun résultat
 1 Treffer	1 résultat
@@ -1443,7 +1445,9 @@ Aus: Statt der Texte steht nur ihre Länge im Protokoll. Dateinamen stehen immer
 Das Protokoll bleibt auf diesem Rechner. Mindfrei verschickt es nicht.	Le journal reste sur cet ordinateur. Mindfrei ne l’envoie pas.
 Logdatei:	Fichier journal :
 Gespeicherte Protokolle:	Journaux enregistrés :
-Je Start entsteht eine Datei. Mindfrei behält die 20 neuesten.	Chaque démarrage crée un fichier. Mindfrei conserve les 20 plus récents.
+Je Start entsteht hier eine Datei. Ein anderer Ordner gilt sofort, vorhandene Protokolle bleiben im bisherigen.	Chaque démarrage crée un fichier ici. Un autre dossier s’applique aussitôt ; les journaux existants restent dans le précédent.
+Protokollordner	Dossier des journaux
+Mindfrei behält die 20 neuesten.	Mindfrei conserve les 20 plus récents.
 {} Dateien, {}	{} fichiers, {}
 Ordner öffnen	Ouvrir le dossier
 Alte Protokolle löschen	Supprimer les anciens journaux

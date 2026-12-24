@@ -719,7 +719,9 @@ Neue Karte	Novo cartão
 {} Unterpunkte	{} subtópicos
 Auf der Map zeigen	Mostrar no mapa
 Format	Formatar
-Weitere Gruppen dieses Registers (Fenster zu schmal)	Mais grupos desta guia (janela estreita demais)
+Gruppe „{}“ aufklappen: Das Fenster ist zu schmal, um alles zu zeigen	Expandir o grupo “{}”: a janela é estreita demais para mostrar tudo
+Menüband nach links rollen	Rolar a faixa de opções para a esquerda
+Menüband nach rechts rollen	Rolar a faixa de opções para a direita
 Weitere Register	Mais guias
 keine Treffer	nenhum resultado
 1 Treffer	1 resultado
@@ -1443,7 +1445,9 @@ Aus: Statt der Texte steht nur ihre Länge im Protokoll. Dateinamen stehen immer
 Das Protokoll bleibt auf diesem Rechner. Mindfrei verschickt es nicht.	O registro fica neste computador. O Mindfrei não o envia.
 Logdatei:	Arquivo de log:
 Gespeicherte Protokolle:	Registros salvos:
-Je Start entsteht eine Datei. Mindfrei behält die 20 neuesten.	Cada início cria um arquivo. O Mindfrei mantém os 20 mais recentes.
+Je Start entsteht hier eine Datei. Ein anderer Ordner gilt sofort, vorhandene Protokolle bleiben im bisherigen.	Cada início cria um arquivo aqui. Outra pasta vale imediatamente; os registros existentes ficam na anterior.
+Protokollordner	Pasta de registros
+Mindfrei behält die 20 neuesten.	O Mindfrei mantém os 20 mais recentes.
 {} Dateien, {}	{} arquivos, {}
 Ordner öffnen	Abrir pasta
 Alte Protokolle löschen	Excluir registros antigos
