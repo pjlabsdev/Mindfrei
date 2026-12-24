@@ -400,6 +400,7 @@ Willkommen bei Mindfrei	Bem-vindo ao Mindfrei
 Bilder	Imagens
 {} Bilder eingebettet	{} imagens incorporadas
 Importiert: {} – beim Speichern als .mm	Importado: {} – será salvo como .mm
+Geöffnet: {} (1 Punkt)	Aberto: {} (1 tópico)
 Geöffnet: {} ({} Punkte)	Aberto: {} ({} tópicos)
 Konnte die Datei nicht öffnen: {}	Não foi possível abrir o arquivo: {}
 Mindmap (Freeplane/FreeMind)	Mapa mental (Freeplane/FreeMind)
@@ -423,6 +424,7 @@ EdrawMind (.emmx)	EdrawMind (.emmx)
 XMind (.xmind)	XMind (.xmind)
 MindManager (.mmap)	MindManager (.mmap)
 Mindmaps und Gliederungen	Mapas mentais e esquemas
+Importiert: {} (1 Punkt)	Importado: {} (1 tópico)
 Importiert: {} ({} Punkte)	Importado: {} ({} tópicos)
 Neue Mindmap	Novo mapa mental
 Füllung	Preenchimento
@@ -1448,6 +1450,7 @@ Gespeicherte Protokolle:	Registros salvos:
 Je Start entsteht hier eine Datei. Ein anderer Ordner gilt sofort, vorhandene Protokolle bleiben im bisherigen.	Cada início cria um arquivo aqui. Outra pasta vale imediatamente; os registros existentes ficam na anterior.
 Protokollordner	Pasta de registros
 Mindfrei behält die 20 neuesten.	O Mindfrei mantém os 20 mais recentes.
+1 Datei, {}	1 arquivo, {}
 {} Dateien, {}	{} arquivos, {}
 Ordner öffnen	Abrir pasta
 Alte Protokolle löschen	Excluir registros antigos
@@ -1457,6 +1460,7 @@ Doppelklick	Clique duplo
 Doppelt	Dupla
 Klick	Clique
 Rechtsklick	Clique direito
+1 Datei auf das Fenster gezogen	1 arquivo solto na janela
 {} Dateien auf das Fenster gezogen	{} arquivos arrastados para a janela
 Die Anzeige hat sich geändert	A exibição mudou
 Der Klick hat nichts Messbares ausgelöst	O clique não acionou nada mensurável

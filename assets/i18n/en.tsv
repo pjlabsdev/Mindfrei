@@ -400,6 +400,7 @@ Willkommen bei Mindfrei	Welcome to Mindfrei
 Bilder	Images
 {} Bilder eingebettet	{} images embedded
 Importiert: {} – beim Speichern als .mm	Imported: {} – saved as .mm
+Geöffnet: {} (1 Punkt)	Opened: {} (1 topic)
 Geöffnet: {} ({} Punkte)	Opened: {} ({} topics)
 Konnte die Datei nicht öffnen: {}	Could not open the file: {}
 Mindmap (Freeplane/FreeMind)	Mind map (Freeplane/FreeMind)
@@ -423,6 +424,7 @@ EdrawMind (.emmx)	EdrawMind (.emmx)
 XMind (.xmind)	XMind (.xmind)
 MindManager (.mmap)	MindManager (.mmap)
 Mindmaps und Gliederungen	Mind maps and outlines
+Importiert: {} (1 Punkt)	Imported: {} (1 topic)
 Importiert: {} ({} Punkte)	Imported: {} ({} topics)
 Neue Mindmap	New mind map
 Füllung	Fill
@@ -1448,6 +1450,7 @@ Gespeicherte Protokolle:	Saved logs:
 Je Start entsteht hier eine Datei. Ein anderer Ordner gilt sofort, vorhandene Protokolle bleiben im bisherigen.	Each start creates a file here. A different folder applies at once; existing logs stay in the previous one.
 Protokollordner	Log folder
 Mindfrei behält die 20 neuesten.	Mindfrei keeps the 20 newest.
+1 Datei, {}	1 file, {}
 {} Dateien, {}	{} files, {}
 Ordner öffnen	Open folder
 Alte Protokolle löschen	Delete old logs
@@ -1457,6 +1460,7 @@ Doppelklick	Double-click
 Doppelt	Double
 Klick	Click
 Rechtsklick	Right-click
+1 Datei auf das Fenster gezogen	1 file dropped on the window
 {} Dateien auf das Fenster gezogen	{} files dropped on the window
 Die Anzeige hat sich geändert	The display changed
 Der Klick hat nichts Messbares ausgelöst	The click triggered nothing measurable
