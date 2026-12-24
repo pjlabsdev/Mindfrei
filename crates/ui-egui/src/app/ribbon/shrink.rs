@@ -116,7 +116,7 @@ pub(super) fn group_icon(tab: usize, name: &str) -> Option<Icon> {
         "Versionen" => Icon::Compare,
         "Ansichten" => Icon::LayoutMind,
         "Fokus" => Icon::Focus,
-        "Dunkler Modus" => Icon::Moon,
+        "Dunkler Modus" => Icon::UiMode,
         "Anzeigen" => Icon::Panel,
         "Zoom" => Icon::Zoom,
         "Gliederung" => Icon::Outline,

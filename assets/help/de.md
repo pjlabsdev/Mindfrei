@@ -181,8 +181,8 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 
 Oberfläche und Arbeitsfläche lassen sich getrennt einstellen:
 
-- **Ansicht › Modi wechseln** schaltet das Programm zwischen hell und dunkel.
-- Daneben legen Sie das Papier fest: **Papier hell** (wie gedruckt, auch bei dunkler Oberfläche), **Papier dunkel** oder **Wie die Oberfläche**.
+- **Ansicht › Modi wechseln** schaltet das Programm zwischen hell und dunkel. Das Symbol zeigt, was gerade eingestellt ist: Sonne für hell, Mond für dunkel.
+- Daneben legen Sie das Papier fest: **Papier hell** (wie gedruckt, auch bei dunkler Oberfläche), **Papier dunkel** oder **Wie die Oberfläche**. Das Symbol **Papier** zeigt ein helles Blatt mit Sonne oder ein dunkles Blatt mit Mond.
 
 ## Anzeigen
 

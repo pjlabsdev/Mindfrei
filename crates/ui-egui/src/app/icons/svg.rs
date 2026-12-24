@@ -17,7 +17,7 @@ fn hex(c: Color32) -> String {
 
 /// Farben der Symboldateien und ihre Gegenstücke auf dunklem Grund: Linien heller, Flächen dunkler,
 /// beides wie in Word.
-const ON_DARK: [(&str, &str); 9] = [
+const ON_DARK: [(&str, &str); 10] = [
     ("#1E6FD9", "#6FB3F2"),
     ("#8CBDF0", "#2B62A8"),
     ("#C77712", "#F2B765"),
@@ -27,6 +27,8 @@ const ON_DARK: [(&str, &str); 9] = [
     ("#3A8F46", "#7FD08C"),
     ("#C8372D", "#E8645A"),
     ("#E9857C", "#A8322A"),
+    // dunkles Papier: in beiden Fassungen dunkel
+    ("#3B4656", "#14181E"),
 ];
 
 /// Setzt die Textfarbe ein und wählt die Akzente für hellen oder dunklen Grund (an der Textfarbe zu

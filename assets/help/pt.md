@@ -181,8 +181,8 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 
 A interface e a área de trabalho são ajustadas separadamente:
 
-- **Exibir › Alternar modos** alterna o programa entre claro e escuro.
-- Ao lado você define o papel: **Papel claro** (como impresso, mesmo com interface escura), **Papel escuro** ou **Como a interface**.
+- **Exibir › Alternar modos** alterna o programa entre claro e escuro. O ícone mostra o estado atual: um sol para claro, uma lua para escuro.
+- Ao lado você define o papel: **Papel claro** (como impresso, mesmo com interface escura), **Papel escuro** ou **Como a interface**. O ícone **Papel** mostra uma folha clara com um sol ou uma folha escura com uma lua.
 
 ## Mostrar
 

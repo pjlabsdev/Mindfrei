@@ -323,7 +323,10 @@ pub fn icon_of(id: &str) -> Icon {
         _ if starts("image.") => Icon::Image,
         _ if starts("table.") => Icon::Table,
         _ if starts("paper.") || starts("view.sheet") || id == "view.pageTools" => Icon::Paper,
-        _ if starts("view.ui") || starts("view.paper") || id == "view.darkMode" => Icon::Moon,
+        "view.paperDark" => Icon::PaperDark,
+        "view.paperToggle" => Icon::PaperMode,
+        "view.darkMode" => Icon::UiMode,
+        _ if starts("view.ui") => Icon::Moon,
         _ => Icon::Command,
     }
 }

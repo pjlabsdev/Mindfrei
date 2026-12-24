@@ -41,7 +41,7 @@ pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     group(ui, k, "Dunkler Modus", |ui| {
         // wie in Word: schaltet das Programm um; das Papier richtet sich nach Design und Einstellung
         let dark = app.ui_dark();
-        if big(ui, k, Icon::Moon, "Modi\nwechseln", "Programm zwischen hell und dunkel umschalten; das Papier stellt der Knopf daneben ein", dark, true).clicked() {
+        if big(ui, k, Icon::UiMode, "Modi\nwechseln", "Programm zwischen hell und dunkel umschalten; das Papier stellt der Knopf daneben ein", dark, true).clicked() {
             app.run("view.darkMode");
         }
         paper_mode_button(app, ui, k);
@@ -152,15 +152,15 @@ pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 
 /// Papier der Map hell, dunkel oder wie die Oberfläche.
 pub(in crate::app) fn paper_mode_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let b = big_menu(ui, k, Icon::PaperLight, "Papier", "Papier der Map: hell, dunkel oder wie die Oberfläche", false, true);
+    let b = big_menu(ui, k, Icon::PaperMode, "Papier", "Papier der Map: hell, dunkel oder wie die Oberfläche", false, true);
     crate::app::syslook::popup(&b).show(|ui| {
         ui.set_width(220.0);
-        for (label, mode, id) in [
-            ("Papier hell", CanvasMode::Light, "view.paperLight"),
-            ("Papier dunkel", CanvasMode::Dark, "view.paperDark"),
-            ("Wie die Oberfläche", CanvasMode::FollowUi, "view.paperUi"),
+        for (icon, label, mode, id) in [
+            (Icon::PaperLight, "Papier hell", CanvasMode::Light, "view.paperLight"),
+            (Icon::PaperDark, "Papier dunkel", CanvasMode::Dark, "view.paperDark"),
+            (Icon::Panel, "Wie die Oberfläche", CanvasMode::FollowUi, "view.paperUi"),
         ] {
-            if office::menu_row(ui, k, Lead::None, tr(label), "", app.canvas_mode == mode, true).clicked() {
+            if office::menu_row(ui, k, Lead::Icon(icon), tr(label), "", app.canvas_mode == mode, true).clicked() {
                 app.run(id);
             }
         }

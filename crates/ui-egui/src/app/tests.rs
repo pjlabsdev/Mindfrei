@@ -310,3 +310,24 @@ fn export_command_takes_the_paper() {
     assert!(own == dark && own != light);
     assert!(svg(serde_json::json!({"format": "svg", "paper": "grau"})).is_err());
 }
+
+/// Die Umschalter für Hell und Dunkel zeigen den aktiven Zustand, Oberfläche und Papier getrennt.
+#[test]
+fn mode_icons_follow_the_active_mode() {
+    use icons::Icon;
+    let ctx = egui::Context::default();
+    let mut app = Mindfrei::with_settings(&ctx, Settings { ui_mode: UiMode::Light, canvas_mode: CanvasMode::Light, ..Settings::default() });
+    let mut now = |cmd: &str| {
+        if !cmd.is_empty() {
+            app.run(cmd);
+        }
+        ctx.run_ui(Default::default(), |ui| app.frame_ui(ui)).textures_delta.clear();
+        (icons::current(Icon::UiMode), icons::current(Icon::PaperMode))
+    };
+    assert_eq!(now(""), (Icon::Sun, Icon::PaperLight));
+    assert_eq!(now("view.darkMode"), (Icon::Moon, Icon::PaperLight));
+    assert_eq!(now("view.paperToggle"), (Icon::Moon, Icon::PaperDark));
+    assert_eq!(now("view.uiLight"), (Icon::Sun, Icon::PaperDark));
+    assert_eq!(now("view.paperUi"), (Icon::Sun, Icon::PaperLight));
+    assert_eq!(now("view.uiDark"), (Icon::Moon, Icon::PaperDark));
+}

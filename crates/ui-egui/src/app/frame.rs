@@ -112,6 +112,7 @@ impl Mindfrei {
         }
         let dark = self.ui_dark();
         ribbon::UI_DARK.store(dark, std::sync::atomic::Ordering::Relaxed);
+        icons::set_modes(dark, self.canvas_dark());
         #[cfg(not(target_arch = "wasm32"))]
         render::PAPER.set(Some(self.paper_mode()));
         // Akzentfarbe: bei Änderung der Einstellung und wenn das Fenster wieder nach vorne kommt

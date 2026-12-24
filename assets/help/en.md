@@ -181,8 +181,8 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 
 The interface and the canvas can be set separately:
 
-- **View › Switch Modes** switches the program between light and dark.
-- The buttons next to it set the paper: **Light paper** (as printed, even with a dark interface), **Dark paper** or **Like the interface**.
+- **View › Switch Modes** switches the program between light and dark. The icon shows the current state: a sun for light, a moon for dark.
+- The buttons next to it set the paper: **Light paper** (as printed, even with a dark interface), **Dark paper** or **Like the interface**. The **Paper** icon shows a light sheet with a sun or a dark sheet with a moon.
 
 ## Show
 
