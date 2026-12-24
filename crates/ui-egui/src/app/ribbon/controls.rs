@@ -7,13 +7,10 @@ use crate::app::inspector::{shadow_preset, Page, GLOWS, SHADOWS};
 /// Gruppe „Themenform“ im Kontext-Register Format: Formatbereich, Fülleffekt, Formkontur, Formeffekte, Form, Größe, Astlinie.
 pub(super) fn topic_group(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     // Sperren steht unter Überprüfen › Schützen, Hochgestellt unter Start › Schriftart
+    let mut toggle = false;
     let open = group_launch(ui, k, "Themenform", "Thema formatieren: Form, Füllung, Linie, Effekte, Größe und Text", |ui| {
         if big(ui, k, Icon::FormatPane, "Format-\nbereich", "Formatbereich rechts öffnen: Füllung, Linie, Effekte, Größe und Text im Einzelnen einstellen", app.format_pane_open(), app.gate("dialog.topic")).clicked() {
-            if app.format_pane_open() {
-                app.show_panel = false;
-            } else {
-                app.run("dialog.topic");
-            }
+            toggle = true;
         }
         column(ui, |ui| {
             fill_button(app, ui, k);
@@ -26,7 +23,10 @@ pub(super) fn topic_group(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             branch_line_button(app, ui, k);
         });
     });
-    if open {
+    // ein zweiter Klick schließt den Bereich wieder
+    if (open || toggle) && app.format_pane_open() {
+        app.show_panel = false;
+    } else if open || toggle {
         app.run("dialog.topic");
     }
 }
@@ -51,7 +51,7 @@ pub(super) fn effects_menu(app: &mut Mindfrei, ui: &mut Ui) {
     }
     for (i, (label, angle, distance)) in SHADOWS.into_iter().enumerate() {
         let on = shadow.as_ref().is_some_and(|s| s.angle == angle && s.distance == distance);
-        if ui.selectable_label(on, crate::i18n::tr(label)).clicked() {
+        if ui.selectable_label(on, crate::i18n::trc("Formatbereich", label)).clicked() {
             app.exec_sel("node.shadow", shadow_preset(i));
             ui.close();
         }
@@ -62,7 +62,7 @@ pub(super) fn effects_menu(app: &mut Mindfrei, ui: &mut Ui) {
         ui.close();
     }
     for (label, size) in GLOWS {
-        if ui.selectable_label(glow.as_ref().is_some_and(|g| g.size == size), crate::i18n::tr(label)).clicked() {
+        if ui.selectable_label(glow.as_ref().is_some_and(|g| g.size == size), crate::i18n::trc("Formatbereich", label)).clicked() {
             app.exec_sel("node.glow", serde_json::json!({"size": size}));
             ui.close();
         }

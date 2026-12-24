@@ -4,7 +4,7 @@
 use super::*;
 use crate::app::ribbon::Tok;
 use crate::app::syslook::{self, chevron, popup, Slider};
-use crate::i18n::tr;
+use crate::i18n::{tr, trc};
 use egui::{Response, Ui};
 use serde_json::{Map as Fields, Value as Json};
 
@@ -98,7 +98,7 @@ impl Mindfrei {
         let mut v = now;
         let (lo, hi) = (*range.start(), *range.end());
         let room = ui.available_width() - LABEL - SPIN - 12.0;
-        let changed = row(ui, tr(label), |ui| {
+        let changed = row(ui, trc("Formatbereich", label), |ui| {
             let mut changed = false;
             if room >= 40.0 {
                 ui.spacing_mut().slider_width = room;
@@ -119,12 +119,12 @@ impl Mindfrei {
 
     /// Auswahlliste am rechten Rand; liefert die neue Wahl.
     pub(super) fn list<T: Copy + PartialEq>(&self, ui: &mut Ui, label: &str, now: T, items: &[(&str, T)]) -> Option<T> {
-        let shown = items.iter().find(|i| i.1 == now).map_or("", |i| tr(i.0));
+        let shown = items.iter().find(|i| i.1 == now).map_or("", |i| trc("Formatbereich", i.0));
         let mut picked = None;
         field(ui, tr(label), LIST, |ui| {
             syslook::combo(("pj_list", label)).width(LIST).truncate().selected_text(shown).show_ui(ui, |ui| {
                 for &(name, v) in items {
-                    if ui.selectable_label(v == now, tr(name)).clicked() && v != now {
+                    if ui.selectable_label(v == now, trc("Formatbereich", name)).clicked() && v != now {
                         picked = Some(v);
                     }
                 }
