@@ -148,11 +148,11 @@ pub(super) fn name(app: &Mindfrei, p: &Press) -> (String, Expect) {
     if let Some(own) = &p.own {
         return (own.clone(), Expect::Maybe);
     }
+    let (tip, beside) = (p.tip.as_deref().filter(|t| !t.is_empty()).map(|t| opening(app, p.on_map, t)), p.label.clone());
     if p.barred.is_some() {
-        let there = [words, value, p.label.clone().unwrap_or_default()].into_iter().find(|t| !t.is_empty());
-        return (there.map_or_else(|| tr("Leere Stelle").into(), |t| format!("„{t}“")), Expect::Maybe);
+        let there = [words, value, tip.or(beside).unwrap_or_default()].into_iter().find(|t| !t.is_empty());
+        return (there.map_or_else(|| tr(if p.control { "Schaltfläche" } else { "Leere Stelle" }).into(), |t| format!("„{t}“")), Expect::Maybe);
     }
-    let (tip, beside) = (p.tip.as_deref().map(|t| opening(app, p.on_map, t)), p.label.clone());
     // „Schriftgröße“ (12)
     let with = |name: Option<String>, value: &str| match name.filter(|n| !n.is_empty()) {
         Some(n) if value.is_empty() => format!("„{n}“"),

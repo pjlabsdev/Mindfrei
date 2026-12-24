@@ -40,6 +40,8 @@ pub(super) struct Press {
     pub(super) on_map: bool,
     /// Titel des Fensters, das alles hinter sich sperrt
     pub(super) barred: Option<String>,
+    /// ein Bedienelement, auch wenn der Druck es nicht erreicht hat
+    pub(super) control: bool,
     place: String,
     /// Texte darauf und Beschriftung daneben, bevor der Druck etwas geändert hat
     pub(super) painted: Vec<String>,
@@ -71,6 +73,7 @@ impl Press {
         let widget = click.filter(|w| names::is_control(app, ctx, w));
         // auch Ausgegrautes hat einen Namen
         let there = widget.or(under);
+        syslook::ask_name(ctx, there.filter(|_| barred.is_some()).map(|w| w.id));
         let (label, column) = there.map(|w| names::labels(app, ctx, &w)).unwrap_or_default();
         let menu = |w: egui::WidgetRect| egui::LayerId::new(egui::Order::Foreground, egui::containers::menu::SubMenu::id_from_widget_id(w.id));
         Press {
@@ -85,6 +88,7 @@ impl Press {
             drag,
             on_map: names::on_map(app, ctx, at),
             barred,
+            control: there.is_some(),
             place: names::place(app, ctx, at),
             painted: there.map(|w| app.dev.painted.on(&w)).unwrap_or_default(),
             label,

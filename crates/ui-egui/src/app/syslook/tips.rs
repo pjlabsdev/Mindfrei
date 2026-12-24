@@ -26,8 +26,17 @@ fn shown(r: &egui::Response) -> Shown {
 /// Was die Bedienelemente, die in einem Bild gedrückt sind, für das Protokoll über sich sagen.
 type Said = (u64, Vec<(egui::Id, String)>);
 
+/// Fragt nach dem Namen von etwas, das der Druck nicht erreicht hat, weil ein Fenster davor es sperrt.
+pub fn ask_name(ctx: &egui::Context, of: Option<egui::Id>) {
+    ctx.data_mut(|d| d.insert_temp(id().with("ask"), of));
+}
+
 fn say(r: &egui::Response, key: egui::Id, text: impl FnOnce() -> String) {
-    if (r.clicked() || r.secondary_clicked() || r.is_pointer_button_down_on()) && crate::devlog::on() {
+    if !crate::devlog::on() {
+        return;
+    }
+    let asked = || r.ctx.data(|d| d.get_temp::<Option<egui::Id>>(id().with("ask"))).flatten() == Some(r.id);
+    if r.clicked() || r.secondary_clicked() || r.is_pointer_button_down_on() || asked() {
         let (frame, text) = (r.ctx.cumulative_frame_nr(), text());
         r.ctx.data_mut(|d| {
             let said = d.get_temp_mut_or_default::<Said>(key);

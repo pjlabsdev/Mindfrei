@@ -1,7 +1,7 @@
 //! Abschnitte „Inhalt“ und „Format“.
 
 use super::*;
-use crate::app::syslook::{pane_menu, pane_toggle, pane_toggle_icon, popup};
+use crate::app::syslook::{pane_choice, pane_menu, pane_toggle_icon, popup};
 use crate::i18n::{tr, trc};
 use egui::{TextEdit, Ui};
 
@@ -190,7 +190,7 @@ impl Mindfrei {
         row(ui, trc("Ast", "Seite"), |ui| {
             let side = self.s.map.nodes[id].side;
             for (s, key, name, tip) in [(Side::Left, "left", "links", "Hauptast links vom zentralen Thema"), (Side::Right, "right", "rechts", "Hauptast rechts vom zentralen Thema")] {
-                if pane_toggle(ui, side == s, tr(name)).tip(tr(tip)).clicked() {
+                if pane_choice(ui, side == s, tr(name)).tip(tr(tip)).clicked() {
                     // eine Seite haben nur Hauptäste
                     let main: Vec<NodeId> = self.targets().into_iter().filter(|&i| self.s.map.depth(i) == 1).collect();
                     self.exec_for(&main, "node.set", json!({"side": key}));

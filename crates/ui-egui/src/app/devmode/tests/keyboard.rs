@@ -54,6 +54,8 @@ fn typing_says_where_but_never_what() {
 #[test]
 fn typing_into_a_field_names_the_field() {
     let mut b = Bench::on();
+    // sonst steht dort, wer am Rechner angemeldet ist
+    b.app.author.clear();
     b.app.backstage = Some(backstage::Page::Options);
     b.app.opt_cat = backstage::OptCat::General;
     b.idle(4);

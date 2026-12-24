@@ -68,6 +68,8 @@ fn check(from: &Start, path: &[Pos2]) -> (Vec<String>, Vec<Target>) {
     let mut p = start(from);
     let mut name = String::new();
     for (step, &at) in path.iter().enumerate() {
+        // ein Hinweis verschwindet inzwischen von selbst
+        p.app.notice = None;
         let base = p.still();
         let (_, texts) = p.frames(vec![], 1);
         let all = targets(&p);
@@ -75,12 +77,10 @@ fn check(from: &Start, path: &[Pos2]) -> (Vec<String>, Vec<Target>) {
         // der Name, wie ihn ein Mensch sieht, ohne die Texte der Map
         name = [name, p.name_of(&t, &texts)].iter().filter(|n| !n.is_empty()).cloned().collect::<Vec<_>>().join(" › ");
         p.still();
-        // ein Hinweis verschwindet inzwischen von selbst
         if buttons::topmost(&targets(&p), at).is_none_or(|now| now.rect != t.rect) {
             return Default::default();
         }
         let (map, steps, status) = (p.app.s.map.clone(), p.app.s.undo.len(), p.app.status.clone());
-        p.app.notice = None;
         p.outside.clear();
         native::take_requests();
         let layers: std::collections::HashSet<egui::LayerId> = all.iter().map(|t| t.layer).collect();
@@ -114,7 +114,8 @@ fn check(from: &Start, path: &[Pos2]) -> (Vec<String>, Vec<Target>) {
         if nothing && changed {
             bad.push("FALSCHER ALARM".into());
         }
-        let own = lines.iter().any(|e| e.text == "Nur am Bedienelement selbst zu sehen");
+        // ein Untermenü öffnet schon das Zeigen, nicht erst der Klick
+        let own = lines.iter().any(|e| ["Nur am Bedienelement selbst zu sehen", "Das Untermenü war schon offen"].contains(&e.text.as_str()));
         if changed && !nothing && !effect && !own {
             bad.push("WIRKUNG FEHLT".into());
         }

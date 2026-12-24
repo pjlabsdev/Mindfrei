@@ -147,6 +147,10 @@ impl Mindfrei {
         if want.on {
             devlog::install();
             if was {
+                if want.detail == Detail::Problems {
+                    // ab hier fehlt sonst auch, was der Klick darauf bewirkt hat
+                    devlog::add(Level::Info, Kind::Effect, format!("{} {}", tr("Umfang:"), tr("Nur Probleme")));
+                }
                 devlog::set_level(want.detail.level());
             } else {
                 #[cfg(not(target_arch = "wasm32"))]

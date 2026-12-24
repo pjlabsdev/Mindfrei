@@ -156,7 +156,14 @@ pub(in crate::app) fn line_box(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     quick::named(ui, "menu.penLine", b.rect);
     crate::app::syslook::popup(&b).show(|ui| {
         for kind in LineKind::ALL {
-            let r = ui.add(egui::Button::new(if kind == LineKind::None { tr("Kein Rahmen") } else { "" }).min_size(vec2(130.0, 22.0)));
+            let (text, tip) = match kind {
+                LineKind::None => ("Kein Rahmen", ""),
+                LineKind::Solid => ("", "Durchgezogen"),
+                LineKind::Dashed => ("", "Gestrichelt"),
+                LineKind::Dotted => ("", "Gepunktet"),
+                LineKind::Double => ("", "Doppelt"),
+            };
+            let r = ui.add(egui::Button::new(tr(text)).min_size(vec2(130.0, 22.0))).tip_icon(tr(tip));
             line_sample(ui, r.rect.shrink2(vec2(10.0, 0.0)), &Line { kind, width: 1.5, color: String::new() }, k);
             if r.clicked() {
                 app.tbl.line.kind = kind;

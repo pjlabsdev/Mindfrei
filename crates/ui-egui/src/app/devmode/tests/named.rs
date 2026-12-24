@@ -125,6 +125,24 @@ fn a_click_behind_a_window_names_the_window() {
     let l = click("Zoom", |p| text(p, "Gestalten").center());
     called(&l, "„Gestalten“ · Register Start");
     assert!(has(&l, Kind::Blocked, "Gesperrt, solange das Fenster „Zoom“ offen ist") && !l.iter().any(|e| e.0 == Kind::Effect), "{l:?}");
+    // ein Symbol ohne Text heißt auch dann nach seinem Infotext
+    let l = click("Zoom", |p| pos2(text(p, "Fokus").left() - 14.0, text(p, "Fokus").center().y));
+    called(&l, "„Fokus“ · Statusleiste");
+    let l = click("Zoom", |p| pos2(text(p, "Fokus").right() + 28.0, text(p, "Fokus").center().y));
+    called(&l, "„Mindmap“ · Statusleiste");
+    assert!(has(&l, Kind::Blocked, "Gesperrt, solange das Fenster „Zoom“ offen ist"), "{l:?}");
+}
+
+/// Wer nur noch Probleme mitschreibt, sieht im Protokoll, ab wann.
+#[test]
+fn switching_to_problems_only_is_the_last_thing_said() {
+    let mut b = Bench::on();
+    let from = devlog::last_seq();
+    b.app.beh.dev.detail = Detail::Problems;
+    b.click_on("Einfügen");
+    b.click_on("Start");
+    let l = since(from);
+    assert!(l.len() == 1 && has(&l, Kind::Effect, "Umfang: Nur Probleme"), "{l:?}");
 }
 
 /// Eine klickbare Beschriftung ist eine Schaltfläche, kein Text zum Markieren.

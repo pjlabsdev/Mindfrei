@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::app::date_field::TaskDate;
-use crate::app::syslook::{pane_button, pane_toggle, Slider};
+use crate::app::syslook::{pane_button, pane_choice, pane_toggle, Slider};
 use crate::i18n::{tr, trc};
 use egui::{TextEdit, Ui};
 
@@ -72,7 +72,7 @@ impl Mindfrei {
             (true, "Meilenstein", "Ein wichtiger Termin ohne Dauer, in der Gantt-Ansicht eine Raute"),
         ];
         for (on, label, tip) in kinds {
-            if pane_toggle(ui, milestone == on, tr(label)).tip(tr(tip)).clicked() && milestone != on {
+            if pane_choice(ui, milestone == on, tr(label)).tip(tr(tip)).clicked() && milestone != on {
                 // ein angefangenes Datum gehört noch zur alten Art
                 self.flush_date();
                 self.exec_sel("task.milestone", json!({"on": on}));

@@ -1450,6 +1450,7 @@ Alte Protokolle löschen	Delete old logs
 Die Logdatei lässt sich nicht schreiben: {}	The log file cannot be written: {}
 Langsam: Ein Bild hat {} ms gedauert	Slow: one frame took {} ms
 Doppelklick	Double-click
+Doppelt	Double
 Klick	Click
 Rechtsklick	Right-click
 {} Dateien auf das Fenster gezogen	{} files dropped on the window
