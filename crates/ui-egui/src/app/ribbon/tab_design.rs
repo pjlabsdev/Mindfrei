@@ -2,9 +2,6 @@
 
 use super::*;
 
-/// Vorschläge für die Hintergrundfarbe der Map
-pub(super) const PAPERS: [&str; 8] = ["#ffffff", "#f6f1e8", "#eef6f8", "#f2f5ee", "#fff8ef", "#fbf9ff", "#1e1f22", "#0d1b2a"];
-
 pub(super) fn tab_design(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     group(ui, k, "Anordnung", |ui| {
         let cur = app.s.map.style.layout;

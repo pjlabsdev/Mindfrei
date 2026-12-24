@@ -10,19 +10,27 @@ use crate::i18n::tr;
 use egui::{RichText, Ui};
 use serde_json::Value as Json;
 
+mod fill;
 mod map_look;
 mod topic;
 mod topic_ui;
+mod watermark;
 #[cfg(test)]
 mod tests;
+pub(super) use fill::FillTab;
+use fill::FillLook;
 use map_look::*;
 use topic::*;
+use watermark::*;
 
 pub(super) enum Details {
     /// Schriftart, Absatz oder Thema formatieren: Stand beim Öffnen und Entwurf
     Topic(Part, Box<TopicFormat>, Box<TopicFormat>),
     /// Form und Linie der Map
     Map(MapLook, MapLook),
+    /// Fülleffekte der Seite: Registerkarte, Stand beim Öffnen und Entwurf
+    Fill(FillTab, Box<FillLook>, Box<FillLook>),
+    Watermark(Box<WatermarkDraft>, Box<WatermarkDraft>),
     Zoom(ZoomTo, f32),
     /// Zeitachse und Sammelbalken der Gantt-Ansicht: wirkt sofort, Abbrechen stellt diesen Stand wieder her
     Gantt(GanttShow),
@@ -54,6 +62,18 @@ impl Mindfrei {
                 self.commit_edit();
                 let now = MapLook::of(&self.s.map.style);
                 self.details = Some(Details::Map(now.clone(), now));
+                return true;
+            }
+            "dialog.fillEffects" => {
+                self.commit_edit();
+                let now = Box::new(FillLook::of(&self.s.map));
+                self.details = Some(Details::Fill(now.tab(), now.clone(), now));
+                return true;
+            }
+            "dialog.watermark" => {
+                self.commit_edit();
+                let now = Box::new(WatermarkDraft::of(&self.s.map.style));
+                self.details = Some(Details::Watermark(now.clone(), now));
                 return true;
             }
             "dialog.zoom" => {
@@ -130,6 +150,26 @@ impl Mindfrei {
                 if r.is("OK") {
                     if let Some(p) = new.params(old) {
                         self.apply_steps("Form und Linie der Map", &[], &[("style.set", p)]);
+                    }
+                    return;
+                }
+                r
+            }
+            Details::Fill(tab, old, new) => {
+                let r = buttons(Dialog::new(tr("Fülleffekte")).width(530.0)).show(ctx, |ui| new.ui(self, ui, tab));
+                if r.is("OK") {
+                    if let Some(p) = new.params(old) {
+                        self.apply_steps("Fülleffekte", &[], &[("style.canvas", p)]);
+                    }
+                    return;
+                }
+                r
+            }
+            Details::Watermark(old, new) => {
+                let r = buttons(Dialog::new(tr("Wasserzeichen")).width(450.0)).show(ctx, |ui| new.ui(self, ui));
+                if r.is("OK") {
+                    if let Some(p) = new.params(old) {
+                        self.apply_steps("Wasserzeichen", &[], &[("style.set", p)]);
                     }
                     return;
                 }
@@ -223,7 +263,7 @@ fn color_choice(app: &mut Mindfrei, ui: &mut Ui, cur: &mut Option<String>, slot:
         let own = cur.as_deref().filter(|c| !QUICK.contains(c)).and_then(parse_hex);
         let wheel = colors_ui::wheel(ui, own);
         syslook::popup(&wheel).show(|ui| {
-            let opts = colors_ui::MenuOpts { auto: Some("Automatisch"), none };
+            let opts = colors_ui::MenuOpts { auto: Some("Automatisch"), none, ..Default::default() };
             match app.color_grid(ui, cur.as_deref(), opts) {
                 Some(Pick::More) => app.open_colors(ColorTarget::Details(slot), cur.as_deref()),
                 Some(Pick::Color(c)) => *cur = Some(c),
@@ -236,9 +276,9 @@ fn color_choice(app: &mut Mindfrei, ui: &mut Ui, cur: &mut Option<String>, slot:
     });
 }
 
-/// Farbe als Auswahlliste wie im Fenster „Schriftart“ von Word: Farbfeld bzw. „Automatisch“ mit Winkel,
-/// darunter das gemeinsame Farbmenü.
-fn color_list(app: &mut Mindfrei, ui: &mut Ui, cur: &mut Option<String>, slot: Slot) {
+/// Farbe als Auswahlliste wie im Fenster „Schriftart“ von Word: Farbfeld bzw. `auto` („Automatisch“)
+/// mit Winkel, darunter das gemeinsame Farbmenü.
+fn color_list(app: &mut Mindfrei, ui: &mut Ui, cur: &mut Option<String>, slot: Slot, auto: &'static str) {
     let k = ribbon::Tok::palette(ui.visuals().dark_mode);
     let (r, resp) = ui.allocate_exact_size(vec2(158.0, syslook::field_height(ui)), Sense::click());
     let p = ui.painter();
@@ -250,12 +290,12 @@ fn color_list(app: &mut Mindfrei, ui: &mut Ui, cur: &mut Option<String>, slot: S
             p.rect(chip, 2.0, c, Stroke::new(1.0, k.input_border), StrokeKind::Inside);
         }
         None => {
-            p.text(left, Align2::LEFT_CENTER, tr("Automatisch"), egui::TextStyle::Button.resolve(ui.style()), k.text);
+            p.text(left, Align2::LEFT_CENTER, tr(auto), egui::TextStyle::Button.resolve(ui.style()), k.text);
         }
     }
     syslook::chevron(p, pos2(r.right() - 12.0, r.center().y), k.text);
     syslook::popup(&resp).show(|ui| {
-        match app.color_grid(ui, cur.as_deref(), colors_ui::MenuOpts { auto: Some("Automatisch"), none: false }) {
+        match app.color_grid(ui, cur.as_deref(), colors_ui::MenuOpts { auto: Some(auto), ..Default::default() }) {
             Some(Pick::More) => app.open_colors(ColorTarget::Details(slot), cur.as_deref()),
             Some(Pick::Color(c)) => *cur = Some(c),
             Some(Pick::Auto | Pick::NoColor) => *cur = None,
@@ -268,8 +308,12 @@ fn color_list(app: &mut Mindfrei, ui: &mut Ui, cur: &mut Option<String>, slot: S
 impl Mindfrei {
     /// Wahl aus dem Fenster „Farben“ in den Entwurf übernehmen.
     pub(super) fn set_details_color(&mut self, slot: Slot, color: Option<&str>) {
-        if let Some(Details::Topic(_, _, draft)) = &mut self.details {
-            *draft.color_mut(slot) = color.map(str::to_string);
+        let color = color.map(str::to_string);
+        match &mut self.details {
+            Some(Details::Topic(_, _, draft)) => *draft.color_mut(slot) = color,
+            Some(Details::Fill(_, _, draft)) => draft.gradient = color,
+            Some(Details::Watermark(_, draft)) => (draft.look.color, draft.on) = (color, true),
+            _ => {}
         }
     }
 }

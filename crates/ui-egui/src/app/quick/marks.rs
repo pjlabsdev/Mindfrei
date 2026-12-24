@@ -118,6 +118,7 @@ pub fn marked(id: &'static str) -> (Icon, Badge) {
         "comment.deleteAll" => (Icon::CommentDelete, MAP),
         "spell.toggle" => (Icon::Spelling, Check),
         "dialog.topic" => (Icon::ShapeRounded, SET),
+        "dialog.watermark" => (Icon::Watermark, SET),
         "dialog.mapLook" => (Icon::LayoutMind, SET),
         "dialog.font" => (Icon::TextColor, SET),
         "dialog.paragraph" => (Icon::LineSpacing, SET),

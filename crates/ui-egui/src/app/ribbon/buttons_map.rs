@@ -1,7 +1,6 @@
 //! Menü-Knöpfe für Gestaltung der Map, Prüfen und Schriftkopf, im Menüband und im Schnellzugriff.
 
 use super::*;
-use super::tab_design::PAPERS;
 use super::tab_review::language_menu;
 use super::title_block::all_templates_menu;
 use crate::app::sheet_ui::SPANS;
@@ -73,52 +72,63 @@ pub(in crate::app) fn colors_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, la
 }
 
 pub(in crate::app) fn background_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let st = app.s.map.style.clone();
-    let bgb = big_menu(ui, k, Icon::Marker, "Seiten-\nfarbe", "Seitenfarbe, Muster, Bild und handgezeichneter Stil", st.background.is_some() || st.texture.is_some() || st.hand_drawn, true);
-    crate::app::syslook::popup(&bgb).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
-        ui.horizontal(|ui| {
-            for c in PAPERS {
-                let col = crate::theme::parse_hex(c).unwrap_or(Color32::GRAY);
-                if swatch(ui, col, st.background.as_deref() == Some(c), c).clicked() {
-                    app.exec("style.set", serde_json::json!({"background": c}));
-                }
-            }
-            if swatch_none(ui, crate::theme::is_no_color(st.background.as_deref()))
-                .tip_icon(crate::i18n::tr("Durchsichtig: Bild-Export ohne Hintergrundfläche"))
-                .clicked()
-            {
-                app.exec("style.set", serde_json::json!({"background": crate::theme::NO_COLOR}));
-            }
-            app.color_wheel_window(ui, ColorTarget::Exec("style.set", "background", serde_json::json!({})), st.background.as_deref(), &PAPERS);
-        });
-        if ui.button(crate::i18n::tr("Wie das Design")).clicked() {
-            app.exec("style.set", serde_json::json!({"background": null}));
-        }
-        ui.separator();
-        app.canvas_menu(ui);
+    let st = &app.s.map.style;
+    let on = st.background.is_some() || st.gradient.is_some() || st.texture.is_some() || st.hand_drawn;
+    let b = big_menu(ui, k, Icon::Marker, "Seiten-\nfarbe", "Seitenfarbe, Muster, Bild und handgezeichneter Stil", on, true);
+    page_color_menu(app, &b);
+}
+
+/// Menü „Seitenfarbe“ wie in Word, in den Registern Layout und Papierformat dasselbe.
+pub(super) fn page_color_menu(app: &mut Mindfrei, button: &egui::Response) {
+    let cur = app.s.map.style.background.clone();
+    crate::app::syslook::popup(button).show(|ui| {
+        let opts = MenuOpts { auto: Some("Wie das Design"), none: true, page: true };
+        app.color_menu(ui, ColorTarget::Exec("style.set", "background", serde_json::json!({})), cur.as_deref(), opts);
     });
 }
 
+/// Größe eines Blatts in der Galerie der Wasserzeichen
+const SHEET: Vec2 = vec2(84.0, 112.0);
+
 pub(in crate::app) fn watermark_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let st = app.s.map.style.clone();
-    let wmb = big_menu(ui, k, Icon::Watermark, "Wasser-\nzeichen", "Text schwach über die ganze Map, auch in Export und Druck", st.watermark.is_some(), true);
-    crate::app::syslook::popup(&wmb).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
-        ui.set_min_width(220.0);
-        for w in ["Entwurf", "Vertraulich", "Intern", "Muster"] {
-            if ui.selectable_label(st.watermark.as_deref() == Some(crate::i18n::tr(w)), crate::i18n::tr(w)).clicked() {
-                app.exec("style.set", serde_json::json!({"watermark": crate::i18n::tr(w)}));
-            }
+    use crate::app::chrome::WATERMARKS;
+    use mindfrei_core::watermark::{Lie, WatermarkLook};
+    let st = &app.s.map.style;
+    let (text, look) = (st.watermark.clone(), st.watermark_look.clone());
+    let b = big_menu(ui, k, Icon::Watermark, "Wasser-\nzeichen", "Text schwach über die ganze Map, auch in Export und Druck", text.is_some(), true);
+    crate::app::syslook::popup(&b).show(|ui| {
+        for (title, lie) in [("Diagonal", Lie::Diagonal), ("Waagrecht", Lie::Horizontal)] {
+            let look_here = WatermarkLook { lie, ..Default::default() };
+            crate::app::syslook::menu_head(ui, tr(title));
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 4.0;
+                ui.add_space(6.0);
+                for w in WATERMARKS {
+                    let w = tr(w);
+                    let on = text.as_deref() == Some(w) && look == look_here;
+                    let (r, resp) = ui.allocate_exact_size(SHEET + vec2(12.0, 30.0), Sense::click());
+                    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::RadioButton, true, on, w));
+                    paint_fill(ui, r, 4.0, &resp, k, on, true);
+                    let sheet = Rect::from_min_size(r.min + vec2(6.0, 6.0), SHEET);
+                    watermark_thumb(app, ui.painter(), sheet, w, &look_here);
+                    ui.painter().rect_stroke(sheet, 0.0, Stroke::new(1.0, k.border), StrokeKind::Outside);
+                    crate::app::syslook::tile_label(ui.painter(), pos2(r.center().x, r.bottom() - 12.0), r.width() - 6.0, w, 12.0, k.text);
+                    if resp.clicked() {
+                        app.exec("style.set", serde_json::json!({"watermark": w, "watermarkLook": look_here.json()}));
+                        ui.close();
+                    }
+                }
+                ui.add_space(6.0);
+            });
         }
-        let id = ui.make_persistent_id("pj_wm_text");
-        let mut t = ui.data_mut(|d| d.get_temp::<String>(id)).unwrap_or_else(|| st.watermark.clone().unwrap_or_default());
-        let r = crate::app::syslook::menu_fields(ui, |ui| ui.add(egui::TextEdit::singleline(&mut t).hint_text(crate::i18n::tr("Eigener Text …"))));
-        ui.data_mut(|d| d.insert_temp(id, t.clone()));
-        if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
-            app.exec("style.set", serde_json::json!({"watermark": t}));
+        ui.separator();
+        if icon_item(ui, Icon::Watermark, "Benutzerdefiniertes Wasserzeichen …", true).clicked() {
+            app.run("dialog.watermark");
+            ui.close();
         }
-        if ui.button(crate::i18n::tr("Kein Wasserzeichen")).clicked() {
+        if icon_item(ui, Icon::Eraser, "Wasserzeichen entfernen", app.gate("style.watermark.none")).clicked() {
             app.exec("style.set", serde_json::json!({"watermark": null}));
-            ui.data_mut(|d| d.remove::<String>(id));
+            ui.close();
         }
     });
 }

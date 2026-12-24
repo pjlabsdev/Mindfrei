@@ -99,7 +99,7 @@ pub fn tab_of(id: &str) -> Option<&'static str> {
         _ if id.starts_with("arrow.") && id != "arrow.start" => "Linienformat",
         "node.clearIcons" | "node.shadow" | "dialog.topic" => "Format",
         "layout.balance" | "layout.freeMove" | "node.resetPosition" | "line.reset" | "dialog.mapLook" => "Gestalten",
-        "style.bgImage" | "font.allBigger" | "font.allSmaller" | "style.numbering" => "Layout",
+        "style.bgImage" | "dialog.fillEffects" | "dialog.watermark" | "font.allBigger" | "font.allSmaller" | "style.numbering" => "Layout",
         "node.up" | "node.down" | "node.indent" | "node.outdent" | "node.bold" | "node.italic" | "node.underline" | "node.strike" | "node.delete" | "node.moveTop"
         | "node.moveBottom" | "node.copyInto" | "node.split" | "node.merge" | "font.bigger" | "font.smaller" | "format.painter" | "format.painterMulti" | "format.clearChar" | "dialog.font" | "dialog.paragraph"
         | "find" | "find.replace" => "Start",

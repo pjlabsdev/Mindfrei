@@ -96,7 +96,7 @@ fn style_json(map: &Map) -> Json {
         "layout": st.layout.id(), "direction": st.layout.direction().map(|d| d.id()), "shape": st.shape.id(), "line": st.line.id(),
         "design": st.design.and_then(crate::edraw::design).map(|d| d.name), "palette": st.palette.and_then(crate::edraw::palette).map(|p| p.name),
         "theme": st.theme, "font": st.font, "spacing": st.spacing, "numbering": st.numbering, "rainbow": st.rainbow, "coloredLines": st.colored_lines,
-        "watermark": st.watermark, "grid": st.grid, "background": st.background, "gradient": st.gradient, "texture": st.texture,
+        "watermark": st.watermark, "watermarkLook": st.watermark.as_ref().map(|_| st.watermark_look.json()), "grid": st.grid, "background": st.background, "gradient": st.gradient, "texture": st.texture,
         "handDrawn": st.hand_drawn, "fill": st.sketch_fill, "image": map.nodes[map.root].prop(P_BG_IMAGE).map(image_name), "shift": {"x": x, "y": y},
     })
 }

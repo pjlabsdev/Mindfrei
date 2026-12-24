@@ -142,7 +142,7 @@ pub(in crate::app) fn grid_color_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok
     let color = app.s.map.style.grid_setup.color.clone();
     let b = small_menu(ui, k, Icon::PenColor, "Rasterfarbe", "Farbe der Punkte und Linien des Rasters", color.is_some(), true);
     syslook::popup(&b).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
-        app.color_menu(ui, ColorTarget::Exec("grid.set", "color", json!({})), color.as_deref(), MenuOpts { auto: Some("Passend zum Papier"), none: false });
+        app.color_menu(ui, ColorTarget::Exec("grid.set", "color", json!({})), color.as_deref(), MenuOpts { auto: Some("Passend zum Papier"), none: false, ..Default::default() });
     });
 }
 

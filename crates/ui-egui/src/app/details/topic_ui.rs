@@ -92,7 +92,7 @@ impl TopicFormat {
             }
             ui.end_row();
             ui.label(tr("Schriftfarbe:"));
-            color_list(app, ui, &mut self.color, Slot::Text);
+            color_list(app, ui, &mut self.color, Slot::Text, "Automatisch");
             ui.end_row();
         });
         heading(ui, "Effekte");

@@ -38,6 +38,9 @@ pub struct MapStyle {
     /// Wasserzeichen (z. B. „Entwurf“, „Vertraulich“) über der ganzen Map
     #[serde(default)]
     pub watermark: Option<String>,
+    /// Lage, Größe, Farbe und Deckkraft des Wasserzeichens
+    #[serde(default)]
+    pub watermark_look: crate::watermark::WatermarkLook,
     /// handgezeichneter Stil (leicht zittrige Linien und Rahmen)
     #[serde(default)]
     pub hand_drawn: bool,
@@ -69,7 +72,7 @@ pub(super) fn yes() -> bool {
 
 impl Default for MapStyle {
     fn default() -> Self {
-        MapStyle { layout: LayoutKind::Mindmap, shape: Shape::Underline, line: LineStyle::Curve, numbering: false, rainbow: true, colored_lines: true, theme: None, page: None, spacing: 1.0, grid: true, grid_setup: Default::default(), background: None, font: None, watermark: None, hand_drawn: false, texture: None, sketch_fill: None, gradient: None, design: None, palette: None }
+        MapStyle { layout: LayoutKind::Mindmap, shape: Shape::Underline, line: LineStyle::Curve, numbering: false, rainbow: true, colored_lines: true, theme: None, page: None, spacing: 1.0, grid: true, grid_setup: Default::default(), background: None, font: None, watermark: None, watermark_look: Default::default(), hand_drawn: false, texture: None, sketch_fill: None, gradient: None, design: None, palette: None }
     }
 }
 
@@ -107,6 +110,9 @@ impl MapStyle {
         }
         if let Some(w) = &self.watermark {
             s.push_str(&format!(";watermark={}", w.replace([';', '='], " ")));
+            if self.watermark_look != Default::default() {
+                s.push_str(&format!(";watermarkLook={}", self.watermark_look.encode()));
+            }
         }
         if self.hand_drawn {
             s.push_str(";handDrawn=true");
@@ -148,6 +154,7 @@ impl MapStyle {
                 // auch hier fehlende Schriften behalten: auf dem anderen Rechner sind sie vielleicht da
                 "font" => st.font = Some(v.trim().to_string()).filter(|f| !f.is_empty()).map(|f| crate::fonts::choose(&f).map(String::from).unwrap_or(f)),
                 "watermark" => st.watermark = Some(v.trim().to_string()).filter(|t| !t.is_empty()),
+                "watermarkLook" => st.watermark_look = crate::watermark::WatermarkLook::decode(v),
                 "handDrawn" => st.hand_drawn = v.trim() == "true",
                 "texture" => st.texture = crate::look::TEXTURES.iter().find(|t| **t == v.trim()).map(|t| t.to_string()),
                 "sketchFill" => st.sketch_fill = crate::look::SKETCH_FILLS.iter().find(|t| **t == v.trim()).map(|t| t.to_string()),

@@ -64,7 +64,12 @@ pub fn icon_item(ui: &mut Ui, icon: Icon, label: &str, gate: impl Into<Gate>) ->
 /// Menüeintrag mit Farbfeld davor: `None` steht für automatisch (Feld mit A), „none“ für
 /// keine Farbe (rote Diagonale).
 pub fn color_item(ui: &mut Ui, color: Option<&str>, label: &str) -> Response {
-    let r = ui.button(format!("{ICON_GAP}{}", crate::i18n::tr(label)));
+    color_choice(ui, color, label, false)
+}
+
+/// Wie [`color_item`], hervorgehoben, wenn die Farbe gerade gilt.
+pub fn color_choice(ui: &mut Ui, color: Option<&str>, label: &str, on: bool) -> Response {
+    let r = ui.selectable_label(on, format!("{ICON_GAP}{}", crate::i18n::tr(label)));
     let k = Tok::palette(ui.visuals().dark_mode);
     let f = Rect::from_center_size(pos2(r.rect.left() + 16.0, r.rect.center().y), vec2(14.0, 14.0));
     let p = ui.painter();

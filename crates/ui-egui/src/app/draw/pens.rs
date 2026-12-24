@@ -75,14 +75,21 @@ impl Pen for EguiPen<'_> {
         crate::app::fonts_rt::paint_text(self.painter, p, anchor, s, size, bold, true, c);
     }
     fn text_turned(&mut self, center: Pos2, s: &str, size: f32, (bold, italic): (bool, bool), c: Color32, deg: f32) {
+        // sehr große Schrift (Wasserzeichen) kleiner setzen und vergrößern, sonst sprengt sie die Schrifttextur
+        let grow = (size / GLYPH_MAX).max(1.0);
         let mut job = egui::text::LayoutJob::default();
-        job.append(s, 0.0, egui::TextFormat { font_id: egui::FontId::new(size, family(bold)), color: c, italics: italic, ..Default::default() });
+        job.append(s, 0.0, egui::TextFormat { font_id: egui::FontId::new(size / grow, family(bold)), color: c, italics: italic, ..Default::default() });
         let g = self.painter.layout_job(job);
         let a = deg.to_radians();
-        let corner = center - egui::emath::Rot2::from_angle(a) * (g.size() / 2.0);
-        self.painter.add(egui::epaint::TextShape::new(corner, g, c).with_angle(a));
+        let corner = egui::emath::Rot2::from_angle(a) * (g.size() / -2.0);
+        let mut shape = egui::Shape::from(egui::epaint::TextShape::new(corner.to_pos2(), g, c).with_angle(a));
+        shape.transform(egui::emath::TSTransform::new(center.to_vec2(), grow));
+        self.painter.add(shape);
     }
 }
+
+/// Größte Schrift, die als Buchstaben in die Textur kommt (Punkte am Bildschirm)
+const GLYPH_MAX: f32 = 160.0;
 
 /// Unter dieser Schriftgröße (Punkte am Bildschirm) ist Text nicht mehr lesbar.
 pub const TEXT_BAR_BELOW: f32 = 4.0;

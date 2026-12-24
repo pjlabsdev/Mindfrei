@@ -74,6 +74,14 @@ fn right_click(p: &mut Probe, t: &str) {
     p.frames(vec![], 4);
 }
 
+fn fill(p: &mut Probe, tab: usize) {
+    p.app.run("dialog.fillEffects");
+    if let Some(details::Details::Fill(t, ..)) = &mut p.app.details {
+        *t = details::FillTab::ALL[tab].0;
+    }
+    p.frames(vec![], 3);
+}
+
 fn view(p: &mut Probe, v: View) {
     p.app.view = v;
     p.app.canvas_rect = None;
@@ -252,6 +260,15 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
     ("Absatz", |p| cmd(p, "dialog.paragraph")),
     ("Thema formatieren", |p| cmd(p, "dialog.topic")),
     ("Form und Linie", |p| cmd(p, "dialog.mapLook")),
+    ("Fülleffekte Graduell", |p| fill(p, 0)),
+    ("Fülleffekte Struktur", |p| fill(p, 1)),
+    ("Fülleffekte Muster", |p| fill(p, 2)),
+    ("Fülleffekte Bild", |p| fill(p, 3)),
+    ("Fülleffekte Handgezeichnet", |p| fill(p, 4)),
+    ("Wasserzeichen", |p| {
+        p.app.exec("style.set", json!({"watermark": "Entwurf"}));
+        cmd(p, "dialog.watermark")
+    }),
     ("Zoom", |p| cmd(p, "dialog.zoom")),
     ("Zeitachse und Sammelbalken", |p| cmd(p, "dialog.gantt")),
     ("Weitere Befehle", |p| cmd(p, "quick.customize")),
