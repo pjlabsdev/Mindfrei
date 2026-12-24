@@ -19,7 +19,10 @@ pub(in crate::app) fn highlight_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok)
     let n = app.format_node();
     let hl = small_menu(ui, k, Icon::Highlight, "", "Hervorhebung bzw. Füllung (auch „Keine Farbe“)", n.background.is_some(), app.gate("menu.highlight"));
     crate::app::syslook::popup(&hl).show(|ui| {
-        ui.horizontal(|ui| marker_row(app, ui));
+        ui.horizontal(|ui| {
+            ui.add_space(6.0);
+            marker_row(app, ui);
+        });
         app.color_menu(ui, ColorTarget::Sel("format.marker", "color"), n.background.as_deref(), MenuOpts { auto: Some("Wie das Design"), none: true, ..Default::default() });
     });
 }
@@ -166,6 +169,7 @@ pub(in crate::app) fn icons_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, lab
 pub(in crate::app) fn shape_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let n = app.s.map.nodes[app.s.sel].clone();
     let sh = small_menu(ui, k, Icon::ShapeRounded, "Form", "Eigene Form dieses Themas: Ellipse, Raute, Sechseck, Wolke, Zettel …", n.prop(crate::model::P_SHAPE).is_some(), app.gate("menu.shape"));
+    let own = n.prop(crate::model::P_SHAPE).map(String::from);
     crate::app::syslook::popup(&sh).show(|ui| {
         let shapes = [
             ("Wie das Design", "auto"),
@@ -195,12 +199,13 @@ pub(in crate::app) fn shape_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             ("Nur Text", "plain"),
         ];
         // dreispaltig, damit die Liste ohne Rollen auf den Bildschirm passt
-        ui.set_width(420.0);
+        ui.set_width(480.0);
         ui.columns(3, |cols| {
             for (ui, part) in cols.iter_mut().zip(shapes.chunks(shapes.len().div_ceil(3))) {
                 ui.with_layout(Layout::top_down_justified(Align::Min), |ui| {
                     for (label, id) in part {
-                        if ui.button(crate::i18n::tr(label)).clicked() {
+                        let on = own.as_deref().unwrap_or("auto") == *id;
+                        if crate::app::syslook::shape_item(ui, if *id == "auto" { "" } else { id }, label, on).clicked() {
                             app.run(&format!("node.shape.{id}"));
                             ui.close();
                         }

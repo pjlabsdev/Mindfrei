@@ -1158,10 +1158,10 @@ Maßstab: 1 Blatt	Escala: 1 hoja
 Kopfzeile auf jedem Blatt: links, Mitte, rechts – auch in Druck und PDF	Encabezado en cada hoja: izquierda, centro, derecha – también al imprimir y en PDF
 Eigener:	Propio:
 Mitte	Centro
-Platzhalter (anklicken fügt in „Rechts“ ein):	Marcadores (clic para añadir a «Derecha»):
+Platzhalter (anklicken fügt in das zuletzt gewählte Feld ein):	Marcadores (clic para añadir al último campo usado):
 Titel der Map	Título del mapa
 heutiges Datum	fecha de hoy
-Seitenzahl	número de página
+Seitenzahl	Número de página
 Anzahl Seiten	número de páginas
 Dateiname	nombre de archivo
 Titel · Datum · Seite x von y	Título · fecha · página x de y
@@ -1392,7 +1392,6 @@ Linksbündig / Zentriert / Rechtsbündig	Alinear a la izquierda / Centrar / Alin
 Menüband ein- und ausblenden	Mostrar u ocultar la cinta
 Schrift größer / kleiner	Aumentar / reducir fuente
 Schrift um 1 pt größer / kleiner	Fuente 1 pt más grande / más pequeña
-Zeichenformat löschen	Borrar formato de caracteres
 Schrift um 1 pt größer	Fuente 1 pt más grande
 Schrift um 1 pt kleiner	Fuente 1 pt más pequeña
 Format kopieren	Copiar formato
@@ -1787,6 +1786,7 @@ Ordnerstruktur importieren …	Importar estructura de carpetas …
 Pfeil am Ende	Flecha al final
 Punkte mit … auswählen	Seleccionar temas con …
 Rahmen	Borde
+Blatt|Rahmen	Marco
 Raute	Rombo
 Schatten	Sombra
 Schatten unter dem Thema	Sombra bajo el tema
@@ -4324,6 +4324,8 @@ Größe:	Tamaño:
 Layout:	Diseño:
 Halbtransparent	Semitransparente
 Gekachelt	En mosaico
+Füllung|Verlauf	Degradado
+Füllung|Punkte	Puntos
 Füllung|Muster	Patrón
 Hinweis schließen	Cerrar aviso
 Hinweise einstellen	Configurar los avisos

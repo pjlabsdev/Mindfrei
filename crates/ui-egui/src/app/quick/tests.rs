@@ -334,3 +334,13 @@ fn relation_commands_change_the_picked_line() {
 fn every_design_is_drawn() {
     assert!(crate::theme::designs().iter().all(|d| look::design_known(d.name)), "Design ohne Farbthema");
 }
+
+/// Beschriftungen, die je nach Zusammenhang anders übersetzt sind, führen in jeder Sprache zum Menü.
+#[test]
+fn translated_labels_find_their_menu() {
+    for (tab, label, icon, id) in [(1, "Frame", Icon::Frame, "menu.frame"), (1, "Rahmen", Icon::Frame, "menu.frame"), (2, "Orientation", Icon::Portrait, "menu.orientation"), (3, "Orientation", Icon::LayoutLogic, "menu.direction")] {
+        assert_eq!(command_of(tab, label, icon), Some(id), "{label}");
+    }
+    assert_ne!(command_of(1, "Schrift-\nkopf", Icon::Frame), Some("menu.frame"));
+    assert_ne!(command_of(3, "Rechts", Icon::LayoutLogic), Some("menu.direction"));
+}

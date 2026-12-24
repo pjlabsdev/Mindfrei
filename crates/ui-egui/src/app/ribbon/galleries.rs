@@ -18,8 +18,10 @@ pub(super) fn gallery_grid<T>(ui: &mut Ui, k: &Tok, id: &str, per: usize, groups
             if items.is_empty() {
                 continue;
             }
-            ui.add_space(4.0);
-            ui.label(RichText::new(crate::i18n::tr(g)).small().color(k.dim));
+            // Überschrift als graues Band wie in den Galerien von Word
+            ui.add_space(3.0);
+            crate::app::sheet_ui::office::band(ui, k, crate::i18n::tr(g));
+            ui.add_space(3.0);
             egui::Grid::new((id, *g)).spacing(vec2(6.0, 6.0)).show(ui, |ui| {
                 for (i, it) in items.iter().enumerate() {
                     if card(ui, it) {
@@ -42,7 +44,7 @@ pub(super) fn design_gallery(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let cur = app.current_design();
     crate::app::syslook::menu_head(ui, crate::i18n::tr("Designvorlagen"));
     // eigene Designs: gespeicherte Gestaltung der ganzen Map
-    ui.label(RichText::new(crate::i18n::tr("Eigene Designs")).small().color(k.dim));
+    crate::app::sheet_ui::office::band(ui, k, crate::i18n::tr("Eigene Designs"));
     let mut apply = None;
     let mut remove = None;
     for (i, (name, st)) in app.designs.iter().enumerate() {
@@ -61,7 +63,9 @@ pub(super) fn design_gallery(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     if let Some(i) = remove {
         app.designs.remove(i);
     }
+    ui.add_space(4.0);
     crate::app::syslook::field_row(ui, |ui| {
+        ui.add_space(8.0);
         crate::app::syslook::menu_fields(ui, |ui| ui.add(egui::TextEdit::singleline(&mut app.design_name).hint_text(crate::i18n::tr("Name")).desired_width(150.0)));
         let name = app.design_name.trim().to_string();
         if ui.button_if(gate(!name.is_empty(), "Zuerst einen Namen eingeben"), "Aktuelles Design speichern").clicked() {
@@ -88,15 +92,17 @@ pub(super) fn color_gallery(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let st = app.s.map.style.clone();
     let design = st.design.and_then(edraw::design);
     crate::app::syslook::menu_head(ui, crate::i18n::tr("Farben"));
-    ui.label(RichText::new(crate::i18n::tr("Nur die Farben wechseln – Formen und Linien bleiben")).small().color(k.dim));
-    let auto_label = if design.is_some() { "Farbschema des Designs" } else { "Automatisch (hell/dunkel wie die Arbeitsfläche)" };
-    if ui.sys_radio(st.palette.is_none() && (design.is_some() || st.theme.is_none()), crate::i18n::tr(auto_label)).clicked() {
-        if design.is_some() {
-            app.exec("style.palette", serde_json::json!({"name": null}));
-        } else {
-            app.exec("style.set", serde_json::json!({"theme": null}));
+    crate::app::syslook::menu_body(ui, |ui| {
+        ui.label(RichText::new(crate::i18n::tr("Nur die Farben wechseln – Formen und Linien bleiben")).small().color(k.dim));
+        let auto_label = if design.is_some() { "Farbschema des Designs" } else { "Automatisch (hell/dunkel wie die Arbeitsfläche)" };
+        if ui.sys_radio(st.palette.is_none() && (design.is_some() || st.theme.is_none()), crate::i18n::tr(auto_label)).clicked() {
+            if design.is_some() {
+                app.exec("style.palette", serde_json::json!({"name": null}));
+            } else {
+                app.exec("style.set", serde_json::json!({"theme": null}));
+            }
         }
-    }
+    });
     ui.separator();
     // Farbschemata wie in EdrawMind
     enum Item {

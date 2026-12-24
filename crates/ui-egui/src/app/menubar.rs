@@ -142,7 +142,7 @@ pub const MENUS: &[(&str, &[Item])] = &[
             Sep,
             Key("Schrift größer", "Cmd+BracketRight"),
             Key("Schrift kleiner", "Cmd+BracketLeft"),
-            Run("Zeichenformat löschen", "format.clearChar", None),
+            Run("Alle Formatierungen löschen", "format.clearChar", None),
             Sep,
             Run("Papierformat …", "view.pageTools", None),
             Run("Raster einstellen …", "view.gridSettings", None),

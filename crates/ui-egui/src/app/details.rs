@@ -6,7 +6,7 @@ use super::colors_ui::{ColorTarget, Pick};
 use super::dialog::{Dialog, Role};
 use super::syslook::{Slider, SysUi as _};
 use super::*;
-use crate::i18n::tr;
+use crate::i18n::{tr, trc};
 use egui::{RichText, Ui};
 use serde_json::Value as Json;
 
@@ -225,12 +225,12 @@ fn heading(ui: &mut Ui, text: &str) {
     ui.add_space(2.0);
 }
 
-/// Auswahlliste mit übersetzten Einträgen (Text, Wert)
+/// Auswahlliste mit übersetzten Einträgen (Text, Wert), mit Vorrang für die Bedeutung bei Füllungen (Punkte = Muster, nicht Themen).
 fn choice<T: PartialEq + Clone>(ui: &mut Ui, id: &str, cur: &mut T, items: &[(&str, T)]) {
-    let shown = items.iter().find(|i| i.1 == *cur).map_or("–", |i| tr(i.0));
+    let shown = items.iter().find(|i| i.1 == *cur).map_or("–", |i| trc("Füllung", i.0));
     syslook::combo(id).width(150.0).selected_text(shown).show_ui(ui, |ui| {
         for (l, v) in items {
-            ui.selectable_value(cur, v.clone(), tr(l));
+            ui.selectable_value(cur, v.clone(), trc("Füllung", l));
         }
     });
 }

@@ -86,13 +86,13 @@ pub(super) fn page_extras(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 /// Druckmaßstab: übliche Verhältnisse, eigener Wert, auf ein Blatt verkleinern.
 pub(in crate::app) fn scale_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate::page::PageSetup) {
     let fit = ps.fit_one || ps.fit_width;
-    let label = if ps.fit_width { crate::i18n::tr("Maßstab: Breite").to_string() } else if ps.fit_one { crate::i18n::tr("Maßstab: 1 Blatt").to_string() } else { crate::i18n::trf("Maßstab {}", &[&crate::page::scale_ratio(ps.scale_pct / 100.0)]) };
+    let label = if ps.fit_width { crate::i18n::tr("Maßstab: Breite").to_string() } else if ps.fit_one { crate::i18n::tr("Maßstab: 1 Blatt").to_string() } else { crate::i18n::trf("Maßstab {}", &[&shown_ratio(&crate::page::scale_ratio(ps.scale_pct / 100.0))]) };
     let sb = small_menu(ui, k, Icon::Zoom100, &label, "Druckmaßstab: 1:1 = Schrift so groß wie eingestellt, 1:2 = halb so groß, 2:1 = doppelt so groß (braucht mehr Seiten)", false, true);
     crate::app::syslook::popup(&sb).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
         ui.set_min_width(200.0);
         for (f, name) in crate::page::SCALES {
             let v = f * 100.0;
-            if ui.selectable_label(!fit && (ps.scale_pct - v).abs() < 0.5, name).clicked() {
+            if ui.selectable_label(!fit && (ps.scale_pct - v).abs() < 0.5, shown_ratio(name)).clicked() {
                 app.exec("style.paper", serde_json::json!({"scale": v}));
                 app.fit_next = true;
             }
@@ -133,6 +133,7 @@ pub(in crate::app) fn band_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: 
         }
         let mut h = app.band_draft.as_ref().map_or_else(|| now.clone(), |d| d.text.clone());
         let mut commit = false;
+        let last = popup.with("pj_band_field");
         crate::app::syslook::menu_body(ui, |ui| {
             egui::Grid::new("pj_header_grid").num_columns(2).spacing(vec2(8.0, 6.0)).show(ui, |ui| {
                 for (i, name) in ["Links", "Mitte", "Rechts"].iter().enumerate() {
@@ -140,14 +141,18 @@ pub(in crate::app) fn band_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: 
                     let hint = ["{titel}", "{datum}", crate::i18n::tr("Seite {seite} von {seiten}")][i];
                     let r = crate::app::syslook::menu_fields(ui, |ui| ui.add(egui::TextEdit::singleline(&mut h[i]).hint_text(hint).desired_width(220.0)));
                     commit |= r.lost_focus();
+                    if r.has_focus() {
+                        ui.data_mut(|d| d.insert_temp(last, i));
+                    }
                     ui.end_row();
                 }
             });
-            ui.label(RichText::new(crate::i18n::tr("Platzhalter (anklicken fügt in „Rechts“ ein):")).small().color(k.dim));
+            ui.label(RichText::new(crate::i18n::tr("Platzhalter (anklicken fügt in das zuletzt gewählte Feld ein):")).small().color(k.dim));
             ui.horizontal_wrapped(|ui| {
                 for (f, tip) in HEADER_FIELDS {
                     if crate::app::syslook::menu_fields(ui, |ui| ui.button(*f)).tip(crate::i18n::tr(tip)).clicked() {
-                        h[2].push_str(f);
+                        // wie in Word an der Stelle, an der zuletzt geschrieben wurde
+                        h[ui.data(|d| d.get_temp(last)).unwrap_or(2)].push_str(f);
                         commit = true;
                     }
                 }
@@ -241,12 +246,13 @@ pub(super) fn title_block_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &
 pub(in crate::app) fn orientation_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     use crate::page::{Orientation, PageSetup};
     let ps = app.s.map.style.page.as_deref().map(PageSetup::decode).unwrap_or_default();
-    let (icon, label) = match ps.orientation {
-        Orientation::Portrait => (Icon::Portrait, "Hochformat"),
-        Orientation::Landscape => (Icon::Landscape, "Querformat"),
-        Orientation::Auto => (Icon::AutoOrient, "Automatisch"),
+    let icon = match ps.orientation {
+        Orientation::Portrait => Icon::Portrait,
+        Orientation::Landscape => Icon::Landscape,
+        Orientation::Auto => Icon::AutoOrient,
     };
-    let b = small_menu(ui, k, icon, label, "Ausrichtung des Blatts: hoch, quer oder automatisch nach Form der Map", false, true);
+    // wie in Word heißt der Knopf „Ausrichtung“; was gilt, zeigen Symbol und Menü
+    let b = small_menu(ui, k, icon, crate::i18n::trc("Anordnung", "Ausrichtung"), "Ausrichtung des Blatts: hoch, quer oder automatisch nach Form der Map", false, true);
     crate::app::syslook::popup(&b).show(|ui| {
         for (o, id, name) in [(Orientation::Portrait, "portrait", "Hochformat"), (Orientation::Landscape, "landscape", "Querformat"), (Orientation::Auto, "auto", "Hoch/quer automatisch")] {
             if ui.selectable_label(ps.orientation == o, crate::i18n::tr(name)).clicked() {
@@ -256,11 +262,16 @@ pub(in crate::app) fn orientation_button(app: &mut Mindfrei, ui: &mut Ui, k: &To
     });
 }
 
+/// Verhältnis in der Schreibweise der Sprache: „1:2,5“, auf Englisch „1:2.5“.
+fn shown_ratio(ratio: &str) -> String {
+    crate::i18n::localized(ratio.replace(',', "."))
+}
+
 /// Eingabe eines Maßstabs als Verhältnis („1:2“, „2:1“, „1:2,5“); gibt den neuen Wert in Prozent
 /// zurück, sobald das Feld verlassen oder mit der Eingabetaste bestätigt wird.
 pub(in crate::app) fn scale_picker(ui: &mut Ui, salt: &str, pct: f32) -> Option<f32> {
     let id = egui::Id::unique(("pj_scale_picker", salt.to_string()));
-    let current = crate::page::scale_ratio(pct / 100.0);
+    let current = shown_ratio(&crate::page::scale_ratio(pct / 100.0));
     let mut text: String = ui.data(|d| d.get_temp(id)).unwrap_or_else(|| current.clone());
     let r = ui.add(egui::TextEdit::singleline(&mut text).id(id).desired_width(70.0)).tip(crate::i18n::tr("Verhältnis wie auf Zeichnungen, z. B. 1:2 oder 2:1"));
     if r.has_focus() {

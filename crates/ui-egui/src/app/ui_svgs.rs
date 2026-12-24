@@ -108,6 +108,8 @@ pub static SVGS: &[(&str, &str)] = &[
     ("pageNumber", include_str!("../../../../assets/ui-icons/pageNumber.svg")),
     ("painter", include_str!("../../../../assets/ui-icons/painter.svg")),
     ("paraSpacing", include_str!("../../../../assets/ui-icons/paraSpacing.svg")),
+    ("spacingTight", include_str!("../../../../assets/ui-icons/spacingTight.svg")),
+    ("spacingWide", include_str!("../../../../assets/ui-icons/spacingWide.svg")),
     ("paste", include_str!("../../../../assets/ui-icons/paste.svg")),
     ("penColor", include_str!("../../../../assets/ui-icons/penColor.svg")),
     ("pencil", include_str!("../../../../assets/ui-icons/pencil.svg")),

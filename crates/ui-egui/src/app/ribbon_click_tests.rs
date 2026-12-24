@@ -234,3 +234,14 @@ fn button_turns_the_selected_topic_into_a_main_branch() {
     // jetzt Hauptast: der Knopf ist ausgegraut
     assert!(!app.s.can("node.makeMain"));
 }
+
+/// Das geltende Design steht im Register Layout, auch wenn es sonst erst in der Galerie vorkommt.
+#[test]
+fn current_design_is_shown_in_the_ribbon() {
+    let name = crate::theme::designs()[7].name;
+    let mut p = buttons::Probe::new(2);
+    let shows = |p: &mut buttons::Probe| p.frames(vec![], 3).1.iter().any(|(_, t)| t == crate::i18n::tr(name));
+    assert!(!shows(&mut p));
+    p.app.exec("style.design", json!({"name": name}));
+    assert!(shows(&mut p));
+}

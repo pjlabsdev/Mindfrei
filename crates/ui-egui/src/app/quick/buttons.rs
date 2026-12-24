@@ -86,7 +86,8 @@ fn menu_button(tab: usize, plain: &str, icon: Icon) -> Option<&'static str> {
         (1, "Kopfzeile") => "menu.header",
         (1, "Fußzeile") => "menu.footer",
         (1, "Seitenzahl") => "menu.pageNumber",
-        (1, "Rahmen") => "menu.frame",
+        // Beschriftung je nach Zusammenhang übersetzt: hier zählt das Symbol
+        (1, _) if icon == Frame && plain != "Schriftkopf" => "menu.frame",
         (2, "Alle Designs") => "menu.designs",
         (2, "Farben") => "menu.colors",
         (2, "Seitenfarbe") => "menu.background",
@@ -94,7 +95,7 @@ fn menu_button(tab: usize, plain: &str, icon: Icon) -> Option<&'static str> {
         (2, _) if icon == Paper => "view.pageTools",
         (2, _) if matches!(icon, AutoOrient | Portrait | Landscape) => "menu.orientation",
         (2, _) if icon == Zoom100 => "menu.scale",
-        (3, "Ausrichtung") => "menu.direction",
+        (3, _) if icon == LayoutLogic && plain != "Rechts" => "menu.direction",
         (3, "Freie Themen ausrichten") => "menu.alignFree",
         (3, "Abgerundet") => "style.shape.rounded",
         (3, "Rechteck") => "style.shape.rect",

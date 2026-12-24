@@ -42,8 +42,8 @@ pub(super) fn tab_design(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     group(ui, k, "Abstand", |ui| {
         let now = app.s.map.style.spacing;
         column(ui, |ui| {
-            for (v, label) in [(0.7f32, "Kompakt"), (1.0, "Normal"), (1.4, "Weit")] {
-                if small(ui, k, Icon::Spacing, label, "Abstand zwischen den Punkten", (now - v).abs() < 0.05, true).clicked() {
+            for (v, label, icon) in [(0.7f32, "Kompakt", Icon::SpacingTight), (1.0, "Normal", Icon::Spacing), (1.4, "Weit", Icon::SpacingWide)] {
+                if small(ui, k, icon, label, "Abstand zwischen den Punkten", (now - v).abs() < 0.05, true).clicked() {
                     app.run(&format!("style.spacing.{v}"));
                 }
             }
@@ -97,7 +97,12 @@ pub(super) fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             return;
         }
         // die ersten drei direkt, alle in der Galerie (Platz für die Gruppe Seite)
-        for d in designs.iter().take(3) {
+        let mut shown: Vec<_> = designs.iter().take(3).collect();
+        // das geltende Design ist immer zu sehen, auch wenn es sonst erst in der Galerie steht
+        if let Some(d) = designs.iter().find(|d| cur.as_deref() == Some(d.name)).filter(|d| !shown.iter().any(|s| s.name == d.name)) {
+            shown[0] = d;
+        }
+        for d in shown {
             let r = design_card(app, ui, k, d, cur.as_deref() == Some(d.name), vec2(72.0, BIG_H));
             quick::named(ui, &format!("design.{}", d.name), r.rect);
             if r.clicked() {
