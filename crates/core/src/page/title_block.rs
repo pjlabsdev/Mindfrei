@@ -112,6 +112,22 @@ impl TitleBlock {
         self.on && !self.fields.is_empty()
     }
 
+    /// Schriftkopf als JSON mit den Namen von `style.paper titleBlock`. Mit eigener Aufteilung hat
+    /// jedes Feld auch Breite, groß und Zeilen; so lässt es sich unverändert wieder setzen.
+    pub fn describe(&self) -> serde_json::Value {
+        use serde_json::json;
+        let fields: Vec<_> = self
+            .fields
+            .iter()
+            .enumerate()
+            .map(|(i, (label, value))| match self.layout.get(i) {
+                Some(l) => json!([label, value, l.span, l.big, l.rows]),
+                None => json!([label, value]),
+            })
+            .collect();
+        json!({"on": self.visible(), "corner": self.corner.id(), "pages": self.pages.id(), "size": self.size_pct, "width": self.box_mm(), "autoLayout": self.layout.is_empty(), "fields": fields})
+    }
+
     /// Größe in Prozent setzen (Breite, Zeilenhöhe und Schrift).
     pub fn resize(&mut self, pct: f32) {
         if pct.is_finite() {

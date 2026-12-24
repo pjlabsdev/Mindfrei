@@ -17,7 +17,10 @@ const INSTRUCTIONS: &str = "Mindfrei ist ein Mindmap-Editor (Freeplane/FreeMind-
 angesprochen. Jede Aktion ist ein Befehl: list_commands zeigt alle, execute_command führt jeden aus. Bequeme Werkzeuge: \
 open_map / new_map / save_map, read_map (ganzer Baum als JSON), add_node, update_node, delete_node, move_node, \
 paste_outline (eingerückter Text oder Markdown wird zu Punkten), find_nodes, export_map, undo / redo. Beziehungen, Gestaltung, Vorlagen und Symbole lesen: Befehle inspect.arrows, \
-inspect.style, inspect.templates, inspect.icons. Änderungen \
+inspect.style, inspect.templates, inspect.icons. Weitere Bereiche über execute_command: Aufgaben und Zeitplan (node.task, \
+task.*, inspect.tasks), Tabellen (table.*), Bilder (image.*), Seiten (page.*), Folien (slide.*), Papier, Rahmen und Schriftkopf \
+(style.paper, sheet.*, inspect.page), Raster (grid.*), Kommentare, Fundstellen und Wortzahl (inspect.comments, inspect.matches, inspect.words), \
+Rechtschreibung (spell.*), Makros für wiederkehrende Schritte (macro.*). Änderungen \
 landen erst mit save_map in der Datei. Beginnt der zweite Teil einer Antwort mit „Nichts geändert“, lief der Befehl \
 ohne Wirkung; dahinter steht, warum.";
 
@@ -110,6 +113,18 @@ pub fn tool_definitions() -> Vec<Value> {
     p.insert("from".into(), s("Gantt: Beginn des Zeitraums (JJJJ-MM-TT, auch 30.12)"));
     p.insert("to".into(), s("Gantt: Ende des Zeitraums (JJJJ-MM-TT, auch 30.12)"));
     p.insert("timeline".into(), one_of(vec!["today", "year", "weeks"], "Gantt: Zusätze der Zeitachse (Standard alle)"));
+    let names = |v: Vec<&str>, d: &str| json!({"type": "string", "enum": v, "description": d});
+    let flag = |d: &str| json!({"type": "boolean", "description": d});
+    p.insert("gantt".into(), json!({"type": "object", "additionalProperties": false, "description": "Gantt: Darstellung des gezeichneten Diagramms", "properties": {
+        "scale": names(mindfrei_core::export::GanttScale::ALL.iter().map(|x| x.1).collect(), "Zeitskala; fit = ganzer Plan (Standard)"),
+        "critical": flag("Kritischen Pfad hervorheben"),
+        "baseline": flag("Festgehaltenen Plan zeigen (task.keepPlan)"),
+        "overdue": flag("Überfällige Aufgaben rot"),
+        "weekLabel": flag("„KW“ vor der Wochenzahl"),
+        "summary": names(mindfrei_core::export::GanttSummary::ALL.iter().map(|x| x.1).collect(), "Sammelbalken über zusammengehörigen Aufgaben"),
+        "summaryGrey": flag("Sammelbalken grau statt in der Astfarbe"),
+        "summaryProgress": flag("Erledigten Teil der Sammelbalken dunkler zeigen"),
+    }}));
     p.insert("onSheet".into(), json!({"type": "boolean", "description": "Bilder und SVG als ganzes Blatt mit Papierformat, Rahmen und Schriftkopf (style.paper); PDF immer"}));
     p.insert("sheets".into(), s("Nur diese Blätter: all, odd, even oder z. B. 1-3, 5"));
     p.insert("perSheet".into(), json!({"type": "integer", "enum": mindfrei_core::export::PER_SHEET, "description": "So viele Seiten verkleinert auf ein Blatt"}));
@@ -330,6 +345,34 @@ mod tests {
         let r = srv.handle(json!({"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "save_map", "arguments": {}}})).unwrap();
         assert_eq!(r["result"]["isError"], true, "ohne Pfad kein Dialog");
         assert_eq!(tool_definitions().len(), 15);
+    }
+
+    /// Was `file.export` kennt, bietet auch das Werkzeug an, und umgekehrt.
+    #[test]
+    fn export_tool_offers_every_choice() {
+        let tools = tool_definitions();
+        let t = tools.iter().find(|t| t["name"] == "export_map").unwrap();
+        let mut offered: Vec<&str> = t["inputSchema"]["properties"].as_object().unwrap().keys().map(String::as_str).collect();
+        let mut known: Vec<&str> = ["format", "path", "overwrite"].into_iter().chain(mindfrei_core::export::SELECTION_KEYS).collect();
+        offered.sort_unstable();
+        known.sort_unstable();
+        assert_eq!(offered, known);
+        let mut srv = Server::new(Session::default());
+        assert!(srv.call_tool("export_map", &json!({"format": "md", "gantt": {"critical": 1}})).is_err(), "`gantt` kommt am Befehl an");
+    }
+
+    /// Befehle, auf die die Einleitung verweist, gibt es wirklich.
+    #[test]
+    fn instructions_name_real_commands() {
+        let ids: Vec<&str> = mindfrei_core::engine::command_specs().iter().map(|c| c.id).collect();
+        let words = INSTRUCTIONS.split(|c: char| !(c.is_ascii_alphanumeric() || c == '.' || c == '*')).map(|w| w.trim_matches('.'));
+        let mut n = 0;
+        for w in words.filter(|w| w.contains('.')) {
+            let ok = w.strip_suffix('*').map_or_else(|| ids.contains(&w), |p| ids.iter().any(|i| i.starts_with(p)));
+            assert!(ok, "{w}");
+            n += 1;
+        }
+        assert!(n > 15);
     }
 
     #[test]

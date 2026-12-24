@@ -54,6 +54,29 @@ fn ways_lead_everywhere_and_back() {
     assert_eq!(Way { up: 0, shift: 0, down: vec![usize::MAX] }.follow(&s.map, s.map.root), None);
 }
 
+/// Kommandozeile und MCP nennen Themen als Pfad oder Text: Auch solche Aufnahmen gelten für jedes Thema.
+#[test]
+fn recorded_paths_work_elsewhere() {
+    let (mut s, [_, b, c]) = session();
+    run(&mut s, "node.select", json!({"path": "0"}));
+    run(&mut s, "macro.record", json!({}));
+    run(&mut s, "node.font", json!({"path": "0", "italic": true}));
+    run(&mut s, "node.set", json!({"find": "a1", "bold": true}));
+    run(&mut s, "arrow.add", json!({"from": "0/0", "to": "0/1"}));
+    run(&mut s, "macro.stop", json!({"name": "Pfade"}));
+    run(&mut s, "macro.run", json!({"name": "Pfade", "path": "1"}));
+    let (b1, b2) = (child(&s, b, 0), child(&s, b, 1));
+    assert!(s.map.nodes[b].italic && s.map.nodes[b1].bold && !s.map.nodes[c].italic);
+    assert_eq!(s.map.arrows.iter().filter(|l| (l.from, l.to) == (b1, b2)).count(), 1);
+    // Suchtext beim Ersetzen bleibt Suchtext
+    run(&mut s, "macro.record", json!({}));
+    run(&mut s, "edit.replace", json!({"find": "a2", "replace": "x", "all": true}));
+    run(&mut s, "macro.stop", json!({"name": "Ersetzen"}));
+    let m = run(&mut s, "macro.list", json!({}));
+    let step = m["macros"].as_array().unwrap().iter().find(|m| m["name"] == "Ersetzen").unwrap()["steps"][0].clone();
+    assert_eq!(step["params"]["find"], "a2");
+}
+
 /// Aufnehmen an A, abspielen an B: neue Themen, Text und Format landen an der entsprechenden Stelle.
 #[test]
 fn record_here_play_there() {

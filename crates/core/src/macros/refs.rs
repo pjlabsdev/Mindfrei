@@ -67,8 +67,10 @@ fn list<'a>(o: &'a mut Params, key: &str) -> impl Iterator<Item = &'a mut Json> 
 /// Nummern durch Wege ersetzen, von `focus` aus.
 pub(super) fn to_ways(map: &Map, cmd: &str, focus: NodeId, o: &mut Params) {
     let topic = |v: &Json| number(v).filter(|&n| map.nodes.get(n).is_some_and(|n| n.alive));
+    // Kommandozeile und MCP nennen Themen auch als Pfad („2/0“)
+    let named = |v: &Json| topic(v).or_else(|| v.as_str().and_then(|p| crate::engine::node_at(map, p).ok()));
     let way = |v: &mut Json| {
-        if let Some(n) = topic(v) {
+        if let Some(n) = named(v) {
             *v = json!({"at": Way::between(map, focus, n)});
         }
     };

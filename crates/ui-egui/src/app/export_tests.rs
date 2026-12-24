@@ -130,6 +130,32 @@ fn gantt_links_and_critical_path_reach_the_paper() {
     assert_eq!(arrows(&svg(&mut a, &s)), 0);
 }
 
+/// Über CLI und MCP gibt es keine Einstellungen der Ansicht: jede Angabe unter `gantt` wirkt am Bild.
+#[test]
+fn gantt_look_can_be_asked_for() {
+    let mut a = app(plan(2));
+    let (from, to) = (find(&a, "Rohbau-1"), find(&a, "Ausbau-2"));
+    a.exec("task.link", json!({"from": from, "to": to}));
+    a.exec("task.keepPlan", json!({}));
+    a.exec("node.task", json!({"id": to, "start": "2026-04-20", "end": "2026-05-08", "progress": 40}));
+    let look = |a: &Mindfrei, p: serde_json::Value| Selection::from_params(&a.s, &json!({"view": "gantt", "gantt": p}), Scope::Current).unwrap();
+    let sel = look(&a, json!({}));
+    let plain = svg(&mut a, &sel);
+    let before = a.gantt;
+    let mut seen = vec![plain.clone()];
+    for p in [json!({"critical": true}), json!({"baseline": false}), json!({"overdue": false}), json!({"scale": "days"}), json!({"scale": "weeks"}), json!({"scale": "months"}), json!({"summary": "none"}), json!({"summary": "slim"}), json!({"summary": "bold"}), json!({"summary": "bold", "summaryGrey": true}), json!({"summary": "bold", "summaryProgress": false})] {
+        let sel = look(&a, p.clone());
+        let t = svg(&mut a, &sel);
+        assert!(!seen.contains(&t), "{p} ändert nichts");
+        seen.push(t);
+    }
+    assert_eq!(a.gantt, before, "die Ansicht selbst bleibt, wie sie ist");
+    // ausdrücklich verlangt geht vor der Einstellung der App
+    a.gantt.critical = true;
+    let sel = look(&a, json!({"critical": false}));
+    assert_eq!(svg(&mut a, &sel), plain);
+}
+
 #[test]
 fn export_leaves_the_open_map_alone() {
     let mut a = app(plan(3));
