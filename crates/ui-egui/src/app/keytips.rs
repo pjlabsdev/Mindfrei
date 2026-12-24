@@ -177,7 +177,7 @@ fn context_shown(app: &Mindfrei, tab: usize) -> bool {
         super::ribbon::LN_TAB => app.line_tab_shown(),
         super::ribbon::TD_TAB | super::ribbon::TL_TAB => app.table_tabs_shown(),
         super::ribbon::PP_TAB => app.page_tools,
-        super::ribbon::GR_TAB => app.grid_tools,
+        super::ribbon::GR_TAB => app.grid_tab_shown(),
         super::ribbon::GA_TAB => app.view == View::Gantt,
         _ => true,
     }

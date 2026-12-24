@@ -351,7 +351,7 @@ impl Mindfrei {
                 self.close_title_block();
             } else if self.page_tools {
                 self.close_page_tools();
-            } else if self.grid_tools {
+            } else if self.grid_tab_shown() {
                 self.close_grid_tools();
             } else if self.zen {
                 self.run("view.zen");

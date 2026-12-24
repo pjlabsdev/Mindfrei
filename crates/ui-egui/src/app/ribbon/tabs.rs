@@ -50,7 +50,7 @@ fn tabs(app: &Mindfrei, ui: &Ui, k: &Tok) -> Vec<Tab> {
         LN_TAB => app.line_tab_shown(),
         TD_TAB | TL_TAB => app.table_tabs_shown(),
         PP_TAB => app.page_tools,
-        GR_TAB => app.grid_tools,
+        GR_TAB => app.grid_tab_shown(),
         GA_TAB => app.view == View::Gantt,
         TB_TAB => app.tb_tab_shown(),
         _ => app.im_tab_shown(),

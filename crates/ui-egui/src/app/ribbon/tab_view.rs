@@ -50,10 +50,10 @@ pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         // wie Lineal, Gitternetzlinien und Navigationsbereich in Word: Kontrollkästchen; der kleine
         // Pfeil öffnet wie in PowerPoint die Einstellungen des Rasters
         column(ui, |ui| {
-            if check(ui, "Raster", "Raster im Hintergrund", app.s.map.style.grid) {
+            if check_if(ui, "Raster", "Raster im Hintergrund", app.s.map.style.grid, app.gate("style.grid")) {
                 app.run("style.grid");
             }
-            if check(ui, "Übersichtskarte", "Kleine Gesamtansicht unten rechts", app.minimap) {
+            if check_if(ui, "Übersichtskarte", "Kleine Gesamtansicht unten rechts", app.minimap, app.gate("view.minimap")) {
                 app.run("view.minimap");
             }
             if check(ui, "Eigenschaften", "Seitenleiste mit Text, Notiz, Aufgabe …", app.show_panel) {

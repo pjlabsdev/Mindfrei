@@ -188,7 +188,7 @@ La interfaz y el lienzo se ajustan por separado:
 ## Mostrar
 
 - **Cuadrícula:** cuadrícula en el fondo. Al activarla se abre la pestaña **Cuadrícula** con todos los ajustes; si ya está activa, la abre la flecha pequeña de la parte inferior derecha del grupo (capítulo sobre diseño, colores y página).
-- **Mapa general:** pequeña vista de conjunto abajo a la derecha.
+- **Mapa general:** pequeña vista de conjunto abajo a la derecha. La cuadrícula y el mapa general solo existen en la vista Mapa mental; en las demás vistas ambas casillas aparecen atenuadas.
 - **Propiedades:** panel lateral con todos los datos del tema seleccionado.
 
 # Contenidos de los temas {#inhalte}
@@ -397,7 +397,7 @@ Un clic en **Papel** (Disposición › Página) abre la pestaña **Tamaño de pa
 
 ## Cuadrícula
 
-La flecha pequeña de la parte inferior derecha del grupo **Mostrar** (pestaña **Vista**) abre la pestaña **Cuadrícula**. También aparece al activar la cuadrícula y permanece abierta hasta que pulse Esc o elija **Cerrar cuadrícula**. Las **plantillas**, como papel cuadriculado o milimetrado, fijan a la vez el tipo, la separación y las líneas principales.
+La flecha pequeña de la parte inferior derecha del grupo **Mostrar** (pestaña **Vista**) abre la pestaña **Cuadrícula**. También aparece al activar la cuadrícula y permanece abierta hasta que pulse Esc o elija **Cerrar cuadrícula**. Las **plantillas**, como papel cuadriculado o milimetrado, fijan a la vez el tipo, la separación y las líneas principales. En las demás vistas la pestaña se oculta; al volver al mapa mental aparece de nuevo.
 
 - **Separación** y **Líneas principales:** ancho de la cuadrícula en milímetros y qué líneas se destacan.
 - **Color** y **Opacidad:** según el papel o color propio. Si lo desea, la cuadrícula aparece también al imprimir, en PDF e imágenes.

@@ -188,7 +188,7 @@ A interface e a área de trabalho são ajustadas separadamente:
 ## Mostrar
 
 - **Grade:** grade no fundo. Ao ativá-la, abre-se a guia **Grade** com todas as configurações; se a grade já estiver ativa, a seta pequena no canto inferior direito do grupo abre a guia (capítulo sobre design, cores e página).
-- **Mapa geral:** pequena visão geral no canto inferior direito.
+- **Mapa geral:** pequena visão geral no canto inferior direito. A grade e o mapa geral só existem na exibição Mapa mental; nas outras exibições as duas caixas ficam esmaecidas.
 - **Propriedades:** painel lateral com todos os dados do tópico selecionado.
 
 # Conteúdos dos tópicos {#inhalte}
@@ -397,7 +397,7 @@ Um clique em **Papel** (Layout › Página) abre a guia **Tamanho do papel** com
 
 ## Grade
 
-A seta pequena no canto inferior direito do grupo **Mostrar** (guia **Exibir**) abre a guia **Grade**. Ela também aparece assim que você ativa a grade e fica aberta até você pressionar Esc ou escolher **Fechar grade**. Os **modelos**, como papel quadriculado ou milimetrado, definem de uma vez o tipo, o espaçamento e as linhas principais.
+A seta pequena no canto inferior direito do grupo **Mostrar** (guia **Exibir**) abre a guia **Grade**. Ela também aparece assim que você ativa a grade e fica aberta até você pressionar Esc ou escolher **Fechar grade**. Os **modelos**, como papel quadriculado ou milimetrado, definem de uma vez o tipo, o espaçamento e as linhas principais. Nas outras exibições a guia fica oculta; ao voltar ao mapa mental, ela reaparece.
 
 - **Espaçamento** e **Linhas principais:** largura da grade em milímetros e quais linhas são mais fortes.
 - **Cor** e **Opacidade:** conforme o papel ou cor própria. Se quiser, a grade também aparece na impressão, no PDF e em imagens.

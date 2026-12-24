@@ -39,6 +39,23 @@ impl Mindfrei {
         self.ribbon_collapsed = false;
     }
 
+    /// Das Raster gibt es nur in der Mindmap. In den anderen Ansichten ruht sein Register und ist
+    /// danach wieder da.
+    pub(super) fn grid_tab_shown(&self) -> bool {
+        self.grid_tools && self.view == View::Map
+    }
+
+    /// Papierformat und Schriftkopf gelten für Druck und Export jeder Ansicht und lassen sich überall
+    /// öffnen. Wer die Ansicht wechselt, ist damit fertig: Die Register gehen nicht mit.
+    pub(super) fn leave_sheet_tools(&mut self) {
+        if self.tb_tools {
+            self.close_title_block();
+        }
+        if self.page_tools {
+            self.close_page_tools();
+        }
+    }
+
     pub(super) fn close_grid_tools(&mut self) {
         self.grid_tools = false;
         if self.ribbon_tab == ribbon::GR_TAB {

@@ -188,7 +188,7 @@ The interface and the canvas can be set separately:
 ## Show
 
 - **Grid:** grid in the background. Switching it on opens the **Grid** tab with all settings; if the grid is already on, the small arrow at the bottom right of the group opens it (chapter “Design, colors and page”).
-- **Overview map:** small overview at the bottom right.
+- **Overview map:** small overview at the bottom right. Grid and overview map exist only in the Mind map view; in the other views both check boxes are grayed out.
 - **Properties:** side panel with all details of the selected topic.
 
 # Content on topics {#inhalte}
@@ -397,7 +397,7 @@ Clicking **Paper** (Layout › Page) opens the **Paper size** tab with all setti
 
 ## Grid
 
-The small arrow at the bottom right of the **Show** group (**View** tab) opens the **Grid** tab. It also appears as soon as you switch the grid on and stays open until you press Esc or choose **Close grid**. **Templates** such as squared or graph paper set type, spacing and major lines in one go.
+The small arrow at the bottom right of the **Show** group (**View** tab) opens the **Grid** tab. It also appears as soon as you switch the grid on and stays open until you press Esc or choose **Close grid**. **Templates** such as squared or graph paper set type, spacing and major lines in one go. In the other views the tab is hidden; back in the Mind map view it is there again.
 
 - **Spacing** and **Major lines:** grid width in millimeters and which lines are stronger.
 - **Color** and **Opacity:** match the paper or use a custom color. If you like, the grid also appears in print, PDF and images.

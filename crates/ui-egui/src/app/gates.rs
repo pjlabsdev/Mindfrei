@@ -9,6 +9,7 @@ mod objects;
 pub(super) use objects::linked;
 
 /// Gründe, die an mehreren Stellen vorkommen
+pub(super) const MAP_ONLY: &str = "Das geht nur in der Ansicht Mindmap";
 pub(super) const NO_TOPIC: &str = "Es ist nichts ausgewählt. Zuerst einen Punkt anklicken.";
 const ONLY_RELATION: &str = "Ausgewählt ist eine Beziehung. Zuerst einen Punkt anklicken.";
 pub(super) const NO_RELATION: &str = "Zuerst eine Beziehung auswählen";
@@ -71,6 +72,11 @@ fn needs_topic(id: &str) -> bool {
         && !id.starts_with("node.alignFree.")
 }
 
+/// Raster und Übersichtskarte zeichnet nur die Mindmap; in den anderen Ansichten wäre nichts zu sehen.
+fn map_only(id: &str) -> bool {
+    matches!(id, "view.minimap" | "view.gridSettings" | "style.grid" | "style.gridSnap") || id.starts_with("grid.") && id != "grid.close"
+}
+
 /// Name eines Befehls für Hinweise: wie in der Befehlssuche, sonst wie im Kern.
 pub(super) fn name_of(id: &str) -> Option<&'static str> {
     let core = || mindfrei_core::engine::find_command(id).map(|c| c.label);
@@ -87,6 +93,9 @@ impl Mindfrei {
         }
         if let Some(g) = self.object_gate(id) {
             return g;
+        }
+        if self.view != View::Map && map_only(id) {
+            return Gate::closed(MAP_ONLY);
         }
         let m = &self.s.map;
         let sel = self.s.sel;
@@ -140,7 +149,7 @@ impl Mindfrei {
                 .and(!id["view.level.".len()..].parse().is_ok_and(|l| self.level_shown(l)), "Die Map zeigt schon genau diese Ebenen"),
             _ if id == "menu.alignFree" || id.starts_with("node.alignFree.") => gate(self.targets().iter().filter(|&&i| m.nodes[i].free.is_some()).count() >= 2, "Dafür mindestens zwei freie Themen auswählen"),
             "view.paperToggle" | "view.paperLight" | "view.paperDark" | "view.paperUi" | "menu.paperMode" => gate(self.paper_counts(), FIXED_LOOK),
-            "view.selection" => gate(self.view == View::Map, "Das geht nur in der Ansicht Mindmap"),
+            "view.selection" => gate(self.view == View::Map, MAP_ONLY),
             _ if zoom::ZOOM.contains(&id) => gate(self.view_zoom().is_some(), "Diese Ansicht hat keinen Zoom. Er wirkt in den Ansichten Mindmap und Gantt."),
             "view.focus" => gate(self.view_root.is_some() || sel != m.root, "Das zentrale Thema zeigt schon die ganze Map. Für den Fokus einen anderen Punkt auswählen."),
             "find.next" | "find.prev" => gate(!self.search.trim().is_empty(), "Zuerst mit „Suchen“ einen Text eingeben").and(!self.hits.is_empty(), "Der gesuchte Text kommt in der Map nicht vor"),
@@ -151,7 +160,7 @@ impl Mindfrei {
             "grid.align" => gate(!self.no_topic(), NO_TOPIC).and(self.targets().iter().any(|&i| i != m.root), "Das zentrale Thema bestimmt das Raster, ausrichten lassen sich nur die übrigen Punkte"),
             "grid.default" => gate(!self.grid_is_default(), "Neue Maps bekommen dieses Raster schon"),
             "grid.reset" => gate(!m.style.grid || m.style.grid_setup != Default::default(), "Es sind schon die Standardwerte eingestellt"),
-            "grid.close" => gate(self.grid_tools || self.ribbon_tab == ribbon::GR_TAB, "Das Register „Raster“ ist gerade nicht offen"),
+            "grid.close" => gate(self.grid_tab_shown() || self.ribbon_tab == ribbon::GR_TAB, "Das Register „Raster“ ist gerade nicht offen"),
             "slide.clear" => gate(!mindfrei_core::slides::slides(m).is_empty(), "Es gibt keine eigenen Folien. Die Präsentation folgt gerade der Map."),
             "file.recent" => gate(self.beh.recent_on, "Die Liste ist ausgeschaltet (Datei › Einstellungen › Anzeige)"),
             "file.embedImages" => gate(self.linked_pictures(), "Die Map hat keine verknüpften Bilder, alle sind schon eingebettet"),

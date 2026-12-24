@@ -6,12 +6,16 @@ use crate::app::sheet_ui::office::{self, Lead};
 use crate::i18n::tr;
 
 /// Wechselt die Ansicht zu Gantt, liegt ihr Register vorn; danach geht es im vorigen weiter.
+/// Register, die zum Blatt gehören, schließen beim Wechsel.
 pub(super) fn follow_view(app: &mut Mindfrei, ctx: &egui::Context) {
     // Ansicht des letzten Bilds und das Register, aus dem man in die Gantt-Ansicht kam
     let id = egui::Id::unique("pj_ribbon_view");
     let last: Option<(View, usize)> = ctx.data(|d| d.get_temp(id));
     let back = last.map_or(VIEW_TAB, |l| l.1);
     let mut from = back;
+    if last.is_some_and(|l| l.0 != app.view) {
+        app.leave_sheet_tools();
+    }
     if app.view == View::Gantt {
         if last.is_some_and(|l| l.0 != View::Gantt) && app.ribbon_tab != GA_TAB {
             from = app.ribbon_tab;

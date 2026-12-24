@@ -255,3 +255,62 @@ fn only_sheets_in_the_window_are_drawn() {
         assert!(n < 30_000, "Zoom {zoom}: {n} Formen");
     }
 }
+
+/// Ein Bild nur mit dem Menüband.
+fn ribbon(a: &mut Mindfrei) {
+    let ctx = a.ctx.clone().unwrap();
+    super::headless::ribbon_at(a, &ctx, 1360.0);
+}
+
+/// Das Raster wirkt nur in der Mindmap: In den anderen Ansichten ruhen Register, Kästchen und Befehle.
+#[test]
+fn the_grid_rests_outside_the_mind_map() {
+    let (mut a, _) = one_branch();
+    a.run("view.gridSettings");
+    ribbon(&mut a);
+    let before = a.s.map.style.clone();
+    assert!(a.grid_tab_shown() && a.ribbon_tab == ribbon::GR_TAB);
+    for view in [View::Gantt, View::Outline, View::Kanban, View::Brainstorm] {
+        a.view = view;
+        ribbon(&mut a);
+        assert!(!a.grid_tab_shown() && a.ribbon_tab != ribbon::GR_TAB);
+        for id in ["style.grid", "view.gridSettings", "grid.alignAll", "grid.preset.dots", "view.minimap"] {
+            assert_eq!(a.gate(id).reason(), Some(gates::MAP_ONLY), "{id}");
+        }
+        a.run("style.grid");
+        a.run("view.gridSettings");
+        assert!(a.s.map.style == before && a.ribbon_tab != ribbon::GR_TAB);
+    }
+    // zurück: Raster und Register wie zuvor
+    a.view = View::Map;
+    ribbon(&mut a);
+    assert!(a.s.map.style == before && a.grid_tab_shown() && a.gate("style.grid").open());
+}
+
+/// Über Gantt und zurück liegt das Register „Raster“ wieder vorn; Papierformat und Schriftkopf
+/// lassen sich überall öffnen, gehen beim Wechsel der Ansicht aber nicht mit.
+#[test]
+fn sheet_tabs_stay_in_their_view() {
+    let (mut a, _) = one_branch();
+    a.run("view.gridSettings");
+    ribbon(&mut a);
+    a.view = View::Gantt;
+    ribbon(&mut a);
+    assert_eq!(a.ribbon_tab, ribbon::GA_TAB);
+    a.view = View::Map;
+    ribbon(&mut a);
+    assert_eq!(a.ribbon_tab, ribbon::GR_TAB);
+    for (id, tab) in [("view.pageTools", ribbon::PP_TAB), ("view.titleBlock", ribbon::TB_TAB)] {
+        a.view = View::Map;
+        ribbon(&mut a);
+        a.run(id);
+        ribbon(&mut a);
+        assert_eq!(a.ribbon_tab, tab);
+        a.view = View::Gantt;
+        ribbon(&mut a);
+        assert!(!a.page_tools && !a.tb_tools && a.ribbon_tab == ribbon::GA_TAB);
+        a.run(id);
+        ribbon(&mut a);
+        assert_eq!(a.ribbon_tab, tab, "auch in Gantt zu öffnen");
+    }
+}

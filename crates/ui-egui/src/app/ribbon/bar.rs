@@ -40,7 +40,7 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
                     // gewählte Beziehung statt eines Punkts: weiter bei ihrem Aussehen
                     app.ribbon_tab = if app.ribbon_tab == PT_TAB && app.line_tab_shown() { LN_TAB } else { 2 };
                 }
-                if app.ribbon_tab == GR_TAB && !app.grid_tools {
+                if app.ribbon_tab == GR_TAB && !app.grid_tab_shown() {
                     app.ribbon_tab = VIEW_TAB;
                 }
                 if app.ribbon_tab == LN_TAB && !app.line_tab_shown() {

@@ -188,7 +188,7 @@ Oberfläche und Arbeitsfläche lassen sich getrennt einstellen:
 ## Anzeigen
 
 - **Raster:** Raster im Hintergrund. Beim Einschalten öffnet sich das Register **Raster** mit allen Einstellungen; ist das Raster schon an, öffnet es der kleine Pfeil rechts unten in der Gruppe **Anzeigen** (Kapitel „Design, Farben und Seite“).
-- **Übersichtskarte:** kleine Gesamtansicht unten rechts.
+- **Übersichtskarte:** kleine Gesamtansicht unten rechts. Raster und Übersichtskarte gibt es nur in der Mindmap, in den anderen Ansichten sind beide Kästchen ausgegraut.
 - **Eigenschaften:** Seitenleiste mit allen Angaben des ausgewählten Punkts.
 
 # Inhalte an Punkten {#inhalte}
@@ -397,7 +397,7 @@ Ein Klick auf **Papier** (Layout › Seite) öffnet das Register **Papierformat*
 
 ## Raster
 
-Der kleine Pfeil rechts unten in der Gruppe **Anzeigen** (Register **Ansicht**) öffnet das Register **Raster**. Es erscheint auch, sobald Sie das Raster einschalten, und bleibt offen, bis Sie Esc drücken oder **Raster schließen** wählen. **Vorlagen** wie Kariert oder Millimeterpapier stellen Art, Abstand und Hauptlinien auf einmal ein.
+Der kleine Pfeil rechts unten in der Gruppe **Anzeigen** (Register **Ansicht**) öffnet das Register **Raster**. Es erscheint auch, sobald Sie das Raster einschalten, und bleibt offen, bis Sie Esc drücken oder **Raster schließen** wählen. **Vorlagen** wie Kariert oder Millimeterpapier stellen Art, Abstand und Hauptlinien auf einmal ein. In den anderen Ansichten ist das Register ausgeblendet, zurück in der Mindmap ist es wieder da.
 
 - **Abstand** und **Hauptlinien:** Rasterweite in Millimetern und jede wievielte Linie kräftiger ist.
 - **Farbe** und **Deckkraft:** passend zum Papier oder eigene Farbe. Auf Wunsch erscheint das Raster auch in Druck, PDF und Bildern.

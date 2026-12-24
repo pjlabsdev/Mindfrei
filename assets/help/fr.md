@@ -188,7 +188,7 @@ L’interface et le canevas se règlent séparément :
 ## Afficher
 
 - **Grille :** grille en arrière-plan. L’activer ouvre l’onglet **Grille** avec tous les réglages ; si la grille est déjà active, la petite flèche en bas à droite du groupe l’ouvre (chapitre sur le design, les couleurs et la page).
-- **Vue d’ensemble :** petite vue globale en bas à droite.
+- **Vue d’ensemble :** petite vue globale en bas à droite. La grille et la vue d’ensemble n’existent que dans l’affichage Carte mentale ; dans les autres, les deux cases sont grisées.
 - **Propriétés :** panneau latéral avec toutes les informations du sujet sélectionné.
 
 # Contenus des sujets {#inhalte}
@@ -397,7 +397,7 @@ Un clic sur **Papier** (Mise en page › Page) ouvre l’onglet **Format du papi
 
 ## Grille
 
-La petite flèche en bas à droite du groupe **Afficher** (onglet **Affichage**) ouvre l’onglet **Grille**. Il apparaît aussi dès que vous activez la grille et reste ouvert jusqu’à ce que vous appuyiez sur Échap ou choisissiez **Fermer la grille**. Les **modèles**, comme le papier quadrillé ou millimétré, règlent d’un coup le type, l’espacement et les lignes principales.
+La petite flèche en bas à droite du groupe **Afficher** (onglet **Affichage**) ouvre l’onglet **Grille**. Il apparaît aussi dès que vous activez la grille et reste ouvert jusqu’à ce que vous appuyiez sur Échap ou choisissiez **Fermer la grille**. Les **modèles**, comme le papier quadrillé ou millimétré, règlent d’un coup le type, l’espacement et les lignes principales. Dans les autres affichages, l’onglet est masqué ; il réapparaît de retour dans la carte mentale.
 
 - **Espacement** et **Lignes principales :** pas de la grille en millimètres et lignes plus marquées.
 - **Couleur** et **Opacité :** assortie au papier ou personnalisée. Au choix, la grille apparaît aussi à l’impression, en PDF et dans les images.
