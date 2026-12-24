@@ -19,7 +19,10 @@ pub(in crate::app) fn highlight_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok)
     let n = app.format_node();
     let hl = small_menu(ui, k, Icon::Highlight, "", "Hervorhebung bzw. Füllung (auch „Keine Farbe“)", n.background.is_some(), app.gate("menu.highlight"));
     crate::app::syslook::popup(&hl).show(|ui| {
-        ui.horizontal(|ui| marker_row(app, ui));
+        ui.horizontal(|ui| {
+            ui.add_space(6.0);
+            marker_row(app, ui);
+        });
         app.color_menu(ui, ColorTarget::Sel("format.marker", "color"), n.background.as_deref(), MenuOpts { auto: Some("Wie das Design"), none: true, ..Default::default() });
     });
 }
@@ -122,7 +125,7 @@ pub(in crate::app) fn clipart_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let is_clip = n.image.as_deref().is_some_and(|i| i.starts_with("clip:"));
     let cb = small_menu(ui, k, Icon::Clipart, "Clipart", "Eingebaute Bilder: Idee, Stern, Rakete, Team …", is_clip, app.gate("menu.contents"));
     crate::app::syslook::popup(&cb).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
-        ui.label(RichText::new(crate::i18n::tr("Clipart")).size(11.5).color(k.dim));
+        crate::app::syslook::menu_head(ui, crate::i18n::tr("Clipart"));
         let gid = egui::Id::unique("clipart_group");
         let mut g: usize = ui.ctx().data(|d| d.get_temp(gid)).unwrap_or(0);
         ui.horizontal_wrapped(|ui| {
@@ -134,21 +137,23 @@ pub(in crate::app) fn clipart_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         });
         g = g.min(crate::media::CLIPART_GROUPS.len() - 1);
         ui.ctx().data_mut(|d| d.insert_temp(gid, g));
-        egui::Grid::new("clipart_grid").spacing(vec2(3.0, 3.0)).show(ui, |ui| {
-            let names = crate::media::CLIPART_GROUPS[g].1;
-            for (i, name) in names.iter().enumerate() {
-                let label = crate::media::CLIPARTS.iter().find(|(c, _)| c == name).map_or(*name, |(_, l)| *l);
-                let (r, resp) = ui.allocate_exact_size(vec2(40.0, 40.0), Sense::click());
-                let on = n.image.as_deref() == Some(&format!("clip:{name}"));
-                paint_fill(ui, r, 5.0, &resp, k, on, true);
-                draw::clipart(&mut draw::EguiPen { painter: ui.painter() }, r.shrink(5.0), name, k.accent, k.dark);
-                if resp.tip_icon(crate::i18n::tr(label)).clicked() {
-                    app.exec_sel("node.clipart", serde_json::json!({"name": name}));
+        crate::app::syslook::menu_inset(ui, |ui| {
+            egui::Grid::new("clipart_grid").spacing(vec2(3.0, 3.0)).show(ui, |ui| {
+                let names = crate::media::CLIPART_GROUPS[g].1;
+                for (i, name) in names.iter().enumerate() {
+                    let label = crate::media::CLIPARTS.iter().find(|(c, _)| c == name).map_or(*name, |(_, l)| *l);
+                    let (r, resp) = ui.allocate_exact_size(vec2(40.0, 40.0), Sense::click());
+                    let on = n.image.as_deref() == Some(&format!("clip:{name}"));
+                    paint_fill(ui, r, 5.0, &resp, k, on, true);
+                    draw::clipart(&mut draw::EguiPen { painter: ui.painter() }, r.shrink(5.0), name, k.accent, k.dark);
+                    if resp.tip_icon(crate::i18n::tr(label)).clicked() {
+                        app.exec_sel("node.clipart", serde_json::json!({"name": name}));
+                    }
+                    if i % 7 == 6 {
+                        ui.end_row();
+                    }
                 }
-                if i % 7 == 6 {
-                    ui.end_row();
-                }
-            }
+            });
         });
         if is_clip && ui.button(crate::i18n::tr("Clipart entfernen")).clicked() {
             app.exec_sel("node.clipart", serde_json::json!({"name": null}));
@@ -164,6 +169,7 @@ pub(in crate::app) fn icons_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, lab
 pub(in crate::app) fn shape_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let n = app.s.map.nodes[app.s.sel].clone();
     let sh = small_menu(ui, k, Icon::ShapeRounded, "Form", "Eigene Form dieses Themas: Ellipse, Raute, Sechseck, Wolke, Zettel …", n.prop(crate::model::P_SHAPE).is_some(), app.gate("menu.shape"));
+    let own = n.prop(crate::model::P_SHAPE).map(String::from);
     crate::app::syslook::popup(&sh).show(|ui| {
         let shapes = [
             ("Wie das Design", "auto"),
@@ -193,12 +199,13 @@ pub(in crate::app) fn shape_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             ("Nur Text", "plain"),
         ];
         // dreispaltig, damit die Liste ohne Rollen auf den Bildschirm passt
-        ui.set_width(420.0);
+        ui.set_width(480.0);
         ui.columns(3, |cols| {
             for (ui, part) in cols.iter_mut().zip(shapes.chunks(shapes.len().div_ceil(3))) {
                 ui.with_layout(Layout::top_down_justified(Align::Min), |ui| {
                     for (label, id) in part {
-                        if ui.button(crate::i18n::tr(label)).clicked() {
+                        let on = own.as_deref().unwrap_or("auto") == *id;
+                        if crate::app::syslook::shape_item(ui, if *id == "auto" { "" } else { id }, label, on).clicked() {
                             app.run(&format!("node.shape.{id}"));
                             ui.close();
                         }

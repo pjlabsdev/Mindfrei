@@ -133,23 +133,25 @@ pub(in crate::app) fn band_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: 
         }
         let mut h = app.band_draft.as_ref().map_or_else(|| now.clone(), |d| d.text.clone());
         let mut commit = false;
-        egui::Grid::new("pj_header_grid").num_columns(2).spacing(vec2(8.0, 6.0)).show(ui, |ui| {
-            for (i, name) in ["Links", "Mitte", "Rechts"].iter().enumerate() {
-                ui.label(crate::i18n::tr(name));
-                let hint = ["{titel}", "{datum}", crate::i18n::tr("Seite {seite} von {seiten}")][i];
-                let r = crate::app::syslook::menu_fields(ui, |ui| ui.add(egui::TextEdit::singleline(&mut h[i]).hint_text(hint).desired_width(220.0)));
-                commit |= r.lost_focus();
-                ui.end_row();
-            }
-        });
-        ui.label(RichText::new(crate::i18n::tr("Platzhalter (anklicken fügt in „Rechts“ ein):")).small().color(k.dim));
-        ui.horizontal_wrapped(|ui| {
-            for (f, tip) in HEADER_FIELDS {
-                if crate::app::syslook::menu_fields(ui, |ui| ui.button(*f)).tip(crate::i18n::tr(tip)).clicked() {
-                    h[2].push_str(f);
-                    commit = true;
+        crate::app::syslook::menu_inset(ui, |ui| {
+            egui::Grid::new("pj_header_grid").num_columns(2).spacing(vec2(8.0, 6.0)).show(ui, |ui| {
+                for (i, name) in ["Links", "Mitte", "Rechts"].iter().enumerate() {
+                    ui.label(crate::i18n::tr(name));
+                    let hint = ["{titel}", "{datum}", crate::i18n::tr("Seite {seite} von {seiten}")][i];
+                    let r = crate::app::syslook::menu_fields(ui, |ui| ui.add(egui::TextEdit::singleline(&mut h[i]).hint_text(hint).desired_width(220.0)));
+                    commit |= r.lost_focus();
+                    ui.end_row();
                 }
-            }
+            });
+            ui.label(RichText::new(crate::i18n::tr("Platzhalter (anklicken fügt in „Rechts“ ein):")).small().color(k.dim));
+            ui.horizontal_wrapped(|ui| {
+                for (f, tip) in HEADER_FIELDS {
+                    if crate::app::syslook::menu_fields(ui, |ui| ui.button(*f)).tip(crate::i18n::tr(tip)).clicked() {
+                        h[2].push_str(f);
+                        commit = true;
+                    }
+                }
+            });
         });
         ui.separator();
         let mut preset: Option<[&str; 3]> = None;
@@ -239,12 +241,13 @@ pub(super) fn title_block_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &
 pub(in crate::app) fn orientation_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     use crate::page::{Orientation, PageSetup};
     let ps = app.s.map.style.page.as_deref().map(PageSetup::decode).unwrap_or_default();
-    let (icon, label) = match ps.orientation {
-        Orientation::Portrait => (Icon::Portrait, "Hochformat"),
-        Orientation::Landscape => (Icon::Landscape, "Querformat"),
-        Orientation::Auto => (Icon::AutoOrient, "Automatisch"),
+    let icon = match ps.orientation {
+        Orientation::Portrait => Icon::Portrait,
+        Orientation::Landscape => Icon::Landscape,
+        Orientation::Auto => Icon::AutoOrient,
     };
-    let b = small_menu(ui, k, icon, label, "Ausrichtung des Blatts: hoch, quer oder automatisch nach Form der Map", false, true);
+    // wie in Word heißt der Knopf „Ausrichtung“; was gilt, zeigen Symbol und Menü
+    let b = small_menu(ui, k, icon, crate::i18n::trc("Anordnung", "Ausrichtung"), "Ausrichtung des Blatts: hoch, quer oder automatisch nach Form der Map", false, true);
     crate::app::syslook::popup(&b).show(|ui| {
         for (o, id, name) in [(Orientation::Portrait, "portrait", "Hochformat"), (Orientation::Landscape, "landscape", "Querformat"), (Orientation::Auto, "auto", "Hoch/quer automatisch")] {
             if ui.selectable_label(ps.orientation == o, crate::i18n::tr(name)).clicked() {

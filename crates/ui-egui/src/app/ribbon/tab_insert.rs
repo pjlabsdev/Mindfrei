@@ -11,7 +11,7 @@ pub(super) fn tab_insert(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             if small(ui, k, Icon::Sibling, "Nachbarpunkt", "Nachbarpunkt anlegen (Enter)", false, app.gate("node.sibling")).clicked() {
                 app.run("node.sibling");
             }
-            if small(ui, k, Icon::Sibling, "Thema davor", "Nachbarpunkt vor dem ausgewählten anlegen", false, app.gate("node.before")).clicked() {
+            if small(ui, k, Icon::SiblingBefore, "Thema davor", "Nachbarpunkt vor dem ausgewählten anlegen", false, app.gate("node.before")).clicked() {
                 app.run("node.before");
             }
             if small(ui, k, Icon::Floating, "Freies Thema", "Thema ohne Verbindung (auch: Doppelklick ins Leere)", false, true).clicked() {
@@ -204,26 +204,28 @@ pub fn icon_library(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         })
         .collect();
     if groups.is_empty() {
-        ui.label(RichText::new(crate::i18n::tr("Kein Symbol gefunden")).color(k.dim));
+        crate::app::syslook::menu_inset(ui, |ui| ui.label(RichText::new(crate::i18n::tr("Kein Symbol gefunden")).color(k.dim)));
         return;
     }
     egui::ScrollArea::vertical().max_height(520.0).show(ui, |ui| {
-        egui::Grid::new("icon_library").spacing(vec2(18.0, 4.0)).show(ui, |ui| {
-            for (i, (title, names)) in groups.iter().enumerate() {
-                ui.vertical(|ui| {
-                    ui.label(RichText::new(*title).size(11.5).color(k.dim));
-                    ui.horizontal_wrapped(|ui| {
-                        ui.set_max_width(9.0 * 22.0);
-                        ui.spacing_mut().item_spacing = vec2(1.0, 1.0);
-                        for name in names {
-                            icon_cell(app, ui, k, name);
-                        }
+        crate::app::syslook::menu_inset(ui, |ui| {
+            egui::Grid::new("icon_library").spacing(vec2(18.0, 4.0)).show(ui, |ui| {
+                for (i, (title, names)) in groups.iter().enumerate() {
+                    ui.vertical(|ui| {
+                        ui.label(RichText::new(*title).size(11.5).color(k.dim));
+                        ui.horizontal_wrapped(|ui| {
+                            ui.set_max_width(9.0 * 22.0);
+                            ui.spacing_mut().item_spacing = vec2(1.0, 1.0);
+                            for name in names {
+                                icon_cell(app, ui, k, name);
+                            }
+                        });
                     });
-                });
-                if i % 4 == 3 {
-                    ui.end_row();
+                    if i % 4 == 3 {
+                        ui.end_row();
+                    }
                 }
-            }
+            });
         });
     });
 }

@@ -28,6 +28,11 @@ pub(super) fn topic_group(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 /// Rahmen bzw. Astlinie: Stärke, Strichart (und Farbe bzw. Pfeil).
 pub(super) fn stroke_menu(app: &mut Mindfrei, ui: &mut Ui, cmd: &str, cur: &[(String, String)], color: bool) {
     let get = |k: &str| crate::more::kv_get(cur, k).map(String::from);
+    if color {
+        // wie „Formkontur“ in Word: zuerst die Farben, darunter Stärke und Strichart
+        app.color_menu(ui, ColorTarget::Sel("node.border", "color"), get("color").as_deref(), MenuOpts::default());
+        ui.separator();
+    }
     crate::app::syslook::menu_head(ui, crate::i18n::tr("Stärke"));
     ui.horizontal(|ui| {
         for w in [0.5f32, 1.0, 2.0, 3.0, 5.0, 8.0] {
@@ -45,10 +50,7 @@ pub(super) fn stroke_menu(app: &mut Mindfrei, ui: &mut Ui, cmd: &str, cur: &[(St
             }
         }
     });
-    if color {
-        crate::app::syslook::menu_head(ui, crate::i18n::tr("Farbe"));
-        app.color_menu(ui, ColorTarget::Sel("node.border", "color"), get("color").as_deref(), MenuOpts::default());
-    } else {
+    if !color {
         let arrow = get("arrow").as_deref() == Some("true");
         if ui.selectable_label(arrow, crate::i18n::tr("Pfeil am Ende")).clicked() {
             app.exec_sel(cmd, serde_json::json!({"arrow": !arrow}));
@@ -64,9 +66,12 @@ pub(super) fn stroke_menu(app: &mut Mindfrei, ui: &mut Ui, cmd: &str, cur: &[(St
 /// Vorschläge für die zweite Farbe des Verlaufs
 const FILL_TO: [&str; 6] = ["#ffffff", "#000000", "#fff2a8", "#cfe8ff", "#d9f2e3", "#f7dcdc"];
 
-/// Füllung: Verlauf mit zweiter Farbe und Muster.
+/// Füllung wie „Fülleffekt“ in Word: zuerst die Farben, darunter Verlauf mit zweiter Farbe und Muster.
 pub(super) fn fill_menu(app: &mut Mindfrei, ui: &mut Ui, cur: &[(String, String)]) {
     let get = |k: &str| crate::more::kv_get(cur, k).map(String::from);
+    let fill = app.s.map.nodes[app.s.sel].background.clone();
+    app.color_menu(ui, ColorTarget::Sel("format.marker", "color"), fill.as_deref(), MenuOpts { auto: Some("Wie das Design"), none: true, ..Default::default() });
+    ui.separator();
     crate::app::syslook::menu_head(ui, crate::i18n::tr("Verlauf"));
     ui.horizontal(|ui| {
         for (label, g) in [("Ohne", "none"), ("Senkrecht", "vertical"), ("Waagrecht", "horizontal"), ("Kreis", "radial")] {
@@ -76,6 +81,7 @@ pub(super) fn fill_menu(app: &mut Mindfrei, ui: &mut Ui, cur: &[(String, String)
         }
     });
     ui.horizontal(|ui| {
+        ui.add_space(12.0);
         for c in FILL_TO {
             let col = crate::theme::parse_hex(c).unwrap_or(Color32::GRAY);
             if swatch(ui, col, get("to").as_deref() == Some(c), c).clicked() {

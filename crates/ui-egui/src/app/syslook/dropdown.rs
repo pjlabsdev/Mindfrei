@@ -106,6 +106,11 @@ pub fn menu_head(ui: &mut Ui, text: &str) {
     ui.painter().galley(pos2(at.left(), at.top()), g, k.dim);
 }
 
+/// Freier Inhalt eines Menüs (Felder, Kacheln, Symbole), bündig mit Überschriften und Einträgen.
+pub fn menu_inset<R>(ui: &mut Ui, add: impl FnOnce(&mut Ui) -> R) -> R {
+    egui::Frame::new().inner_margin(egui::Margin::symmetric(12, 3)).show(ui, add).inner
+}
+
 /// Reiter mit schon übersetztem Namen, wie im Startfenster von Word: der gewählte fett und in der Akzentfarbe unterstrichen.
 pub fn page_tab(ui: &mut Ui, k: &Tok, on: bool, name: &str, size: f32) -> bool {
     // so breit wie die fette Schrift, damit beim Wechseln nichts springt
