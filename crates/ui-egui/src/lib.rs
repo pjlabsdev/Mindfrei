@@ -20,3 +20,5 @@ pub use app::Mindfrei;
 pub use app::register_renderer;
 #[cfg(not(target_arch = "wasm32"))]
 pub use app::install_crash_log;
+#[cfg(not(target_arch = "wasm32"))]
+pub use app::listen_for_files;

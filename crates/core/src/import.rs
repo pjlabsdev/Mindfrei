@@ -44,6 +44,9 @@ fn import_file_inner(path: &std::path::Path) -> Result<Map, String> {
     let name = path.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_else(|| "Import".into());
     match ext.as_str() {
         "mm" => {
+            if std::fs::read(path).is_ok_and(|b| crate::crypt::is_encrypted(&b)) {
+                return Err(crate::crypt::NEEDS_PASSWORD.into());
+            }
             let t = read_text(path)?;
             crate::mm::parse(&t).map_err(|e| e.0)
         }

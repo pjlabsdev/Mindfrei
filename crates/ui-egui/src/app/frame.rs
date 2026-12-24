@@ -84,6 +84,8 @@ impl Mindfrei {
         self.flush_left_date(ctx);
         self.flush_closed_band(ctx);
         self.menubar_run(ctx);
+        #[cfg(not(target_arch = "wasm32"))]
+        self.take_opened_files(ctx);
         #[cfg(target_os = "macos")]
         chrome::lights::center(ctx);
         #[cfg(not(target_arch = "wasm32"))]
