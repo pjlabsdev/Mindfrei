@@ -127,10 +127,7 @@ impl Mindfrei {
     /// Einstellungen in eine Datei schreiben.
     pub(crate) fn export_settings(&mut self) {
         let name = format!("{}.json", crate::i18n::tr("Mindfrei-Einstellungen"));
-        let Some(mut p) = native::FileDlg::new().add_filter(crate::i18n::tr("Einstellungsdatei"), &["json"]).set_file_name(name).save_file() else { return };
-        if p.extension().is_none() {
-            p.set_extension("json");
-        }
+        let Some(p) = native::FileDlg::new().add_filter(crate::i18n::tr("Einstellungsdatei"), &["json"]).set_file_name(name).save_file() else { return };
         let text = serde_json::to_string_pretty(&self.settings_json()).unwrap_or_default() + "\n";
         match std::fs::write(&p, text) {
             Ok(()) => self.note(crate::i18n::trf("Einstellungen exportiert: {}", &[&p.display()])),

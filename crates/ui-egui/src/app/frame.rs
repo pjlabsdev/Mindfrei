@@ -2,6 +2,12 @@
 
 use super::*;
 
+/// So breit lässt sich ein Seitenbereich höchstens ziehen: die Hälfte des Platzes, damit die
+/// Arbeitsfläche sichtbar bleibt, auch wenn das Fenster danach kleiner wird.
+pub(super) fn pane_max(root: &egui::Ui, usual: f32) -> f32 {
+    (root.available_width() / 2.0).max(usual)
+}
+
 impl Mindfrei {
     /// Fenster und Rückfragen über der Arbeitsfläche (auch im Zen-Modus).
     pub(super) fn dialogs(&mut self, ctx: &egui::Context) {
@@ -234,6 +240,7 @@ impl Mindfrei {
             egui::Panel::right("inspector")
                 .drag_to_open(false)
                 .default_size(300.0)
+                .max_size(pane_max(root, 300.0))
                 .show_separator_line(false)
                 .frame(egui::Frame::new().fill(k.window).inner_margin(egui::Margin { left: 6, right: 8, top: 0, bottom: 4 }))
                 .show_collapsible(root, &mut open, |ui| {
@@ -253,6 +260,7 @@ impl Mindfrei {
             egui::Panel::left("slides")
                 .drag_to_open(false)
                 .default_size(250.0)
+                .max_size(pane_max(root, 300.0))
                 .show_separator_line(false)
                 .frame(egui::Frame::new().fill(k.window).inner_margin(egui::Margin { left: 8, right: 6, top: 0, bottom: 4 }))
                 .show_collapsible(root, &mut open, |ui| {
