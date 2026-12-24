@@ -3906,6 +3906,8 @@ Bedienung	Working with Mindfrei
 Animationen beim Klicken zeigen	Show click animations
 Infotext erscheint nach:	Show tip after:
 Seitenleiste mit Text, Notiz und Aufgabe zeigen	Show side panel with text, note and task
+Seitenleiste beim Anklicken automatisch einblenden	Show side panel automatically when clicking
+Ein Klick auf einen Punkt, eine Beziehung oder den Schriftkopf zeigt dessen Eigenschaften, auch wenn die Seitenleiste geschlossen ist.	A click on a topic, a relationship or the title block shows its properties, even if the side panel is closed.
 Anzahl der Einträge:	Number of entries:
 Bisherige Einträge:	Existing entries:
 Eigene Farbe	Custom color

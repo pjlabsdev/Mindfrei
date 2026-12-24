@@ -91,6 +91,7 @@ impl Mindfrei {
         }, |s| s.block);
         self.whole_zoom = zoom::whole(content, area);
 
+        self.hold_map(area, &layout);
         // Ansicht anpassen
         if self.fit_next {
             // beim Öffnen steht die Map sofort richtig, sonst fährt die Ansicht hin
@@ -459,6 +460,7 @@ impl Mindfrei {
                 self.commit_tb_edit();
                 self.open_title_block(None);
                 self.tb_sel = Some(f);
+                self.show_pane_soon(&ctx);
             }
         }
         let fold_hit = |pos: Pos2| -> Option<NodeId> {
@@ -515,7 +517,7 @@ impl Mindfrei {
                     if let Some(to) = hit_node(pos).filter(|&to| to != from) {
                         if let Some(i) = self.exec("arrow.add", json!({"from": from, "to": to})).and_then(|v| v["index"].as_u64()) {
                             self.pick_arrow(i as usize);
-                            self.show_panel = true;
+                            self.show_pane_soon(&ctx);
                         }
                     }
                 } else if let Some(id) = fold_hit(pos) {
@@ -539,6 +541,7 @@ impl Mindfrei {
                     if self.pick_click(id) {
                     } else if on_handle(pos) == Some(id) {
                         self.select_table(id);
+                        self.show_pane_soon(&ctx);
                     } else if !cmd && !shift && comment_hit(pos) == Some(id) {
                         self.s.sel = id;
                         self.multi.clear();
@@ -551,12 +554,14 @@ impl Mindfrei {
                         self.follow_link(&c, id);
                     } else {
                         self.select_click(id, cmd, shift);
+                        self.show_pane_soon(&ctx);
                     }
                 } else if let Some((id, kind)) = label_under {
                     self.start_label_edit(id, kind);
+                    self.show_pane_soon(&ctx);
                 } else if let Some(i) = arrow_under {
                     self.pick_arrow(i);
-                    self.show_panel = true;
+                    self.show_pane_soon(&ctx);
                 } else {
                     self.deselect();
                     self.painter_from = None;

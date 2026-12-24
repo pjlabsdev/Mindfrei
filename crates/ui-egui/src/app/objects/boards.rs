@@ -370,6 +370,7 @@ impl Mindfrei {
             let col = self.board_place(id).map_or(id, |p| p.0);
             let order = self.cards_shown(col);
             self.select_row(id, &order, ui.input(|i| i.modifiers));
+            self.show_pane_soon(ui.ctx());
         }
         for (cmd, p) in act {
             match cmd {
