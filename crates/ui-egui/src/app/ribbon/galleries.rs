@@ -232,7 +232,7 @@ fn thumb(app: &Mindfrei, p: &egui::Painter, rect: Rect, m: &crate::model::Map, g
     if ground {
         // zarte Muster mehrfach übereinander, sonst sind sie in der kleinen Kachel kaum zu erkennen
         for _ in 0..if m.style.gradient.is_none() { 4 } else { 1 } {
-            scene.backdrop(&mut pen);
+            scene.backdrop(&mut pen, None);
         }
     } else {
         scene.draw(&mut pen);

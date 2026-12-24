@@ -4,13 +4,29 @@ use super::*;
 use eframe::egui::Stroke;
 use mindfrei_core::grid::{GridKind, GridSetup};
 
+/// Farbe, die sich gerade so vom Papier abhebt: vom Hintergrund zur Schrift, bis der Kontrast nach
+/// WCAG `want` erreicht. So ist das Raster auf jedem Papier gleich gut zu sehen, hell wie dunkel.
+fn visible(t: &Theme, want: f32) -> Color32 {
+    let contrast = |c| mindfrei_core::edraw::mode::contrast(c, t.background);
+    let ink = if contrast(t.text) >= want {
+        t.text
+    } else if contrast(Color32::WHITE) >= contrast(Color32::BLACK) {
+        Color32::WHITE
+    } else {
+        Color32::BLACK
+    };
+    (1..=50).map(|i| mix(t.background, ink, i as f32 / 50.0)).find(|&c| contrast(c) >= want).unwrap_or(ink)
+}
+
 /// Farben der feinen und der kräftigen Rasterlinien.
 fn colors(g: &GridSetup, t: &Theme) -> (Color32, Color32) {
     let (fine, strong) = match g.color.as_deref().and_then(parse_hex) {
         // eigene Farbe: ohne Hauptlinien voll, sonst treten die feinen Linien zurück
         Some(c) if g.major > 0 => (mix(t.background, c, 0.45), c),
         Some(c) => (c, c),
-        None => (t.dots, mix(t.background, t.text, 0.24)),
+        // durchgehende Linien fallen schon blass auf, einzelne Punkte und Kreuze erst kräftiger
+        None if g.kind == GridKind::Lines => (visible(t, 1.35), visible(t, 1.9)),
+        None => (visible(t, 2.6), visible(t, 3.8)),
     };
     let f = g.strength as f32 / 100.0;
     (mix(t.background, fine, f), mix(t.background, strong, f))
@@ -127,4 +143,26 @@ pub fn svg_grid(map: &Map, (w, h): (f32, f32), origin: Pos2, z: f32, t: &Theme) 
         out.push_str(&format!("<path d=\"{d}\" fill=\"none\" stroke=\"{}\" stroke-width=\"{width}\" stroke-linecap=\"round\"/>\n", rgba(if main { strong } else { fine })));
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Auf jedem Papier jedes Designs hebt sich das Raster ab, bleibt aber hinter der Schrift.
+    #[test]
+    fn grid_is_visible_on_every_paper() {
+        let contrast = mindfrei_core::edraw::mode::contrast;
+        let papers = ["#ffffff", "#f5f0e8", "#16181f", "#000000", "#808080", "#1f4e79", "#ffe08a"].map(|c| parse_hex(c).unwrap());
+        for t in crate::theme::themes() {
+            for bg in papers.into_iter().chain([t.background]) {
+                let t = Theme { background: bg, ..t.clone() };
+                for (kind, want) in [(GridKind::Dots, 2.6), (GridKind::Crosses, 2.6), (GridKind::Lines, 1.35)] {
+                    let (fine, strong) = colors(&GridSetup { kind, ..Default::default() }, &t);
+                    assert!((want..want + 0.6).contains(&contrast(fine, bg)), "{kind:?} {fine:?} auf {bg:?}");
+                    assert!(contrast(strong, bg) > contrast(fine, bg), "{kind:?} auf {bg:?}");
+                }
+            }
+        }
+    }
 }
