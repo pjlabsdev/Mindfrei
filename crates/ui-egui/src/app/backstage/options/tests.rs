@@ -32,6 +32,18 @@ fn a_row_changes_its_setting_through_the_list() {
     assert!(!p.app.marquee_select);
 }
 
+/// Wie in Word: Esc schließt zuerst die offene Liste und erst beim zweiten Mal die Seite.
+#[test]
+fn escape_closes_an_open_list_before_the_page() {
+    let mut p = open(OptCat::Editing);
+    click(&mut p, "Punkte mit Rahmen auswählen");
+    assert!(egui::Popup::is_any_open(&p.ctx));
+    key(&mut p, Key::Escape, Modifiers::NONE);
+    assert!(!egui::Popup::is_any_open(&p.ctx) && p.app.backstage.is_some());
+    key(&mut p, Key::Escape, Modifiers::NONE);
+    assert!(p.app.backstage.is_none());
+}
+
 #[test]
 fn own_shortcuts_are_recorded_on_the_settings_page() {
     let mut p = open(OptCat::Shortcuts);

@@ -46,7 +46,7 @@ fn start(from: &Start) -> Probe {
 /// liegt, sind für egui keine Bedienelemente.
 fn targets(p: &Probe) -> Vec<Target> {
     let mut all = p.all_targets();
-    let Some(center) = p.app.dev.center.filter(|_| p.app.backstage.is_none() && p.app.view != View::Map) else { return all };
+    let center = p.app.dev.center.filter(|_| p.app.backstage.is_none() && p.app.view != View::Map).unwrap_or(Rect::NOTHING);
     p.ctx.viewport(|v| {
         for (layer, ws) in v.prev_pass.widgets.layers().filter(|(l, _)| l.order == egui::Order::Background) {
             for w in ws.iter().filter(|w| w.enabled && w.visible && w.sense.senses_click()) {
@@ -58,7 +58,8 @@ fn targets(p: &Probe) -> Vec<Target> {
             }
         }
     });
-    all.retain(|t| p.on_top(t));
+    // was ein Menü verdeckt, lässt sich nicht anklicken; hinter einem Fenster, das alles sperrt, schon
+    all.retain(|t| p.on_top(t) || p.ctx.layer_id_at(t.rect.center()).is_some_and(|l| state::barred_by(&p.ctx, l).is_some()));
     all
 }
 

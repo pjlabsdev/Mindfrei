@@ -96,7 +96,8 @@ fn what_changed_on_screen_is_quoted() {
         out.textures_delta.clear();
         read
     };
-    let changes = |a: &[(f32, &str)], b: &[(f32, &str)]| draw(a).changes(&draw(b), |t| t.2.text().into()).join(", ");
+    let show = |t: &painted::Text| if t.2.text().starts_with("Mein") { Err("‹4 Zeichen›".to_string()) } else { Ok(t.2.text().to_string()) };
+    let changes = |a: &[(f32, &str)], b: &[(f32, &str)]| draw(a).changes(&draw(b), show).join(", ");
     let list = [(20.0, "5"), (50.0, "6"), (80.0, "Rand")];
     assert_eq!(changes(&list, &list), "");
     assert_eq!(changes(&list, &[(20.0, "6"), (50.0, "6"), (80.0, "Rand")]), "„5“ → „6“");
@@ -104,6 +105,10 @@ fn what_changed_on_screen_is_quoted() {
     assert_eq!(changes(&list, &[(31.0, "5"), (61.0, "6"), (91.0, "Rand")]), "");
     assert_eq!(changes(&list, &[(20.0, "5"), (80.0, "Rand"), (110.0, "Kopf")]), "+ „Kopf“, − „6“");
     assert_eq!(changes(&[], &[(20.0, "a"), (50.0, "b"), (80.0, "c"), (110.0, "d")]), "+ „a“, + „b“, + „c“, …");
+    // von eigenen Texten bleibt nur die Länge; zwei davon sagen nichts mehr
+    assert_eq!(changes(&[(20.0, "Mein")], &[(20.0, "Leer")]), "„‹4 Zeichen›“ → „Leer“");
+    assert_eq!(changes(&[(20.0, "Mein")], &[(20.0, "Meins")]), "");
+    assert_eq!(changes(&[], &[(20.0, "Mein")]), "");
 }
 
 /// Texte aus der Mindmap stehen nicht da, der Punkt schon.

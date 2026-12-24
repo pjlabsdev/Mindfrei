@@ -76,7 +76,8 @@ fn flatten(at: &str, v: &serde_json::Value, out: &mut BTreeMap<String, String>) 
             }
         }
         other => {
-            let s = other.to_string();
+            // 20.205961227416992 kommt von der Umrechnung, nicht vom Benutzer
+            let s = other.as_f64().filter(|_| other.is_f64()).map_or_else(|| other.to_string(), |x| ((x * 1000.0).round() / 1000.0).to_string());
             out.insert(at.to_string(), if s.chars().count() > 60 { devlog::hidden(&s) } else { s });
         }
     }
@@ -148,18 +149,21 @@ pub(super) fn describe(app: &Mindfrei, ctx: &egui::Context) -> String {
     out.join(" · ")
 }
 
-/// Das Feld mit der Schreibmarke: seine Beschriftung, ohne eine nur „ja“.
-fn field(app: &Mindfrei, ctx: &egui::Context) -> String {
-    if !ctx.text_edit_focused() {
-        return yes_no(false);
-    }
-    let id = ctx.memory(|m| m.focused());
-    let w = id.and_then(|id| ctx.viewport(|v| v.prev_pass.widgets.get(id).copied()));
-    w.and_then(|w| app.dev.painted.label(ctx, &w).or_else(|| app.dev.painted.column(ctx, &w))).map_or_else(|| yes_no(true), |l| format!("„{l}“"))
+/// Das Eingabefeld mit der Schreibmarke.
+pub(super) fn focus(ctx: &egui::Context) -> Option<egui::WidgetRect> {
+    let id = ctx.memory(|m| m.focused()).filter(|_| ctx.text_edit_focused())?;
+    ctx.viewport(|v| v.prev_pass.widgets.get(id).copied())
+}
+
+/// Beschriftung des Eingabefelds mit der Schreibmarke.
+pub(super) fn field(app: &Mindfrei, ctx: &egui::Context) -> Option<String> {
+    let w = focus(ctx)?;
+    let l = app.dev.painted.label(ctx, &w).or_else(|| app.dev.painted.column(ctx, &w))?;
+    Some(format!("„{l}“"))
 }
 
 /// Einfügemarke oder Markierung in einer Tabelle: „B2“, „A1:B3“.
-fn cells(app: &Mindfrei) -> Option<String> {
+pub(super) fn cells(app: &Mindfrei) -> Option<String> {
     let c = app.tbl.cur.as_ref()?;
     let name = |(row, col): (usize, usize)| mindfrei_core::table::cell_name(row, col);
     Some(if c.anchor == c.head { name(c.anchor) } else { format!("{}:{}", name(c.anchor), name(c.head)) })
@@ -168,11 +172,16 @@ fn cells(app: &Mindfrei) -> Option<String> {
 /// Mehrere ausgewählte Punkte: „3 Punkte (2, 5, 7)“.
 fn several(app: &Mindfrei) -> String {
     let all: BTreeSet<NodeId> = app.multi.iter().copied().chain([app.s.sel]).collect();
+    format!("{} ({})", trf("{} Punkte", &[&all.len()]), list(&all))
+}
+
+/// Die ersten Nummern: „2, 5, 7, …“
+fn list(all: &BTreeSet<NodeId>) -> String {
     let mut ids: Vec<String> = all.iter().take(8).map(ToString::to_string).collect();
     if all.len() > ids.len() {
         ids.push("…".into());
     }
-    format!("{} ({})", trf("{} Punkte", &[&all.len()]), ids.join(", "))
+    ids.join(", ")
 }
 
 /// Stifte und Schalter, die nur am Bild etwas ändern.
@@ -208,13 +217,14 @@ fn tools(app: &Mindfrei) -> Vec<(&'static str, String)> {
 impl State {
     pub(super) fn of(app: &Mindfrei, ctx: &egui::Context) -> State {
         let content = app.beh.dev.content;
-        let typed = |s: &str| if s.is_empty() || content { s.to_string() } else { devlog::hidden(s) };
+        let typed = |s: &str| if s.is_empty() { "–".to_string() } else if content { s.to_string() } else { devlog::hidden(s) };
         let selection = match (app.sel_arrow, app.deselected == Some(app.s.sel)) {
             (Some(i), _) => trf("Beziehung {}", &[&i]),
             (None, true) => tr("nichts").into(),
             (None, false) if app.multi.is_empty() => trf("Punkt {}", &[&app.s.sel]),
             _ => several(app),
         };
+        let closed: BTreeSet<NodeId> = app.gantt_view.closed.iter().copied().collect();
         let mut values = vec![
             ("Ansicht", tr(view_name(app.view)).to_string()),
             ("Dateibereich", app.backstage.map_or_else(|| tr("geschlossen").into(), |p| tr(p.label()).into())),
@@ -237,8 +247,9 @@ impl State {
             ("Format übertragen", yes_no(app.painter_from.is_some())),
             ("Beziehung zeichnen", yes_no(app.link_from.is_some())),
             ("Text wird bearbeitet", yes_no(app.edit.is_some() || app.label_edit.is_some() || app.tb_edit.is_some())),
-            ("Eingabefeld aktiv", field(app, ctx)),
+            ("Eingabefeld aktiv", field(app, ctx).unwrap_or_else(|| yes_no(ctx.text_edit_focused()))),
             ("Menü offen", yes_no(app.dev.menu)),
+            ("Im Gantt zugeklappt", if closed.is_empty() { "–".into() } else { list(&closed) }),
             ("Suche", typed(&app.search)),
             ("Kommentar", app.current_comment().map_or_else(|| "–".into(), |(id, n)| format!("{} ({})", trf("Punkt {}", &[&id]), n + 1))),
             ("Export", format!("{} {}", app.export_image, app.export_doc)),

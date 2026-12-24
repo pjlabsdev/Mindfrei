@@ -1614,6 +1614,16 @@ Werkzeug	Tool
 offen	open
 Treffer an Punkt {}	Hit on topic {}
 Kommentar an Punkt {}	Comment on topic {}
+{} gehalten	{} held down
+Die Taste hat nichts Messbares ausgelöst	The key triggered nothing measurable
+Text eingegeben	Text typed
+Text eingegeben in {}	Text typed in {}
+Im Gantt zugeklappt	Collapsed in the Gantt chart
+Der erste Klick eines Doppelklicks	The first click of a double-click
+Rücktaste	Backspace
+Einfg	Insert
+Bild auf	Page Up
+Bild ab	Page Down
 Kennwort	Password
 Kennwort bestätigen	Confirm password
 Die Kennwörter stimmen nicht überein.	The passwords do not match.

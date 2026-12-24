@@ -1,6 +1,7 @@
 use super::*;
 
 mod coverage;
+mod keyboard;
 mod named;
 
 thread_local! {
@@ -165,19 +166,6 @@ fn map_texts_only_on_request() {
         assert_eq!(l.iter().any(|e| e.1.contains("Geheimer Plan")), content, "{l:?}");
         devlog::stop();
     }
-}
-
-#[test]
-fn shortcuts_are_logged_but_typing_is_not() {
-    let mut b = Bench::on();
-    let from = devlog::last_seq();
-    b.key(Key::B, Modifiers::COMMAND);
-    let l = since(from);
-    assert!(l[0].0 == Kind::Key && l[0].1.ends_with('B') && has(&l, Kind::Command, "node.font"), "{l:?}");
-    let from = devlog::last_seq();
-    b.frame(vec![egui::Event::Key { key: Key::X, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE }, egui::Event::Text("x".into())]);
-    b.idle(6);
-    assert!(!since(from).iter().any(|e| e.0 == Kind::Key));
 }
 
 #[test]

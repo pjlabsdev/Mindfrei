@@ -192,9 +192,8 @@ impl Mindfrei {
 
     pub(super) fn begin_press(&mut self, ctx: &egui::Context, at: Pos2, button: PointerButton) {
         let p = Press::new(self, ctx, at, button);
-        // der erste Klick eines Doppelklicks muss nichts auslösen
         if let Some(was) = self.dev.press().filter(|p| p.button == button && p.follows(at, ctx)) {
-            was.expect = Expect::Shown;
+            was.expect = Expect::First;
         }
         let (kind, text) = p.line(&names::draft(self, &p));
         self.begin(ctx, kind, &text, Some(p));
@@ -287,6 +286,7 @@ impl Press {
             Turn::Drag if self.title => return None,
             Turn::Drag => (Level::Info, Kind::Blocked, tr("Das Ziehen hat nichts Messbares ausgelöst").into()),
             Turn::Held => (level, Kind::Blocked, trf("Zu lange gedrückt ({} s): Das zählt nicht als Klick", &[&crate::i18n::number(self.held, 1)])),
+            Turn::Click(_) if self.expect == Expect::First => (level, Kind::Effect, tr("Der erste Klick eines Doppelklicks").into()),
             Turn::Click(_) if self.expect == Expect::Shown => (level, Kind::Effect, tr("Nur am Bedienelement selbst zu sehen").into()),
             Turn::Click(_) => (level, Kind::Blocked, tr("Der Klick hat nichts Messbares ausgelöst").into()),
         })

@@ -8,6 +8,7 @@ use crate::devlog::{self, Kind, Level};
 use crate::i18n::{tr, trf};
 
 mod errors;
+mod keyboard;
 mod names;
 mod painted;
 mod press;
@@ -64,6 +65,10 @@ const SLOW_MS: u128 = 250;
 struct Act {
     /// die Maustaste; `None` bei Tasten und abgelegten Dateien
     press: Option<Press>,
+    /// eine einzelne Taste
+    key: bool,
+    /// Getipptes oder eine gehaltene Taste, solange nichts Neues beginnt
+    run: Option<keyboard::Run>,
     /// Bilder, seit sie zu Ende ist
     age: u32,
     before: state::State,
@@ -74,7 +79,15 @@ struct Act {
 impl Act {
     /// Losgelassen oder keine Maustaste: Von jetzt an zählt, was geschieht.
     fn over(&self) -> bool {
-        self.press.as_ref().is_none_or(|p| !p.down())
+        self.run.is_none() && self.press.as_ref().is_none_or(|p| !p.down())
+    }
+
+    /// Was es heißt, wenn sich nichts geändert und niemand etwas gemeldet hat.
+    fn verdict(&self) -> Option<(Level, Kind, String)> {
+        match &self.press {
+            Some(p) => p.verdict(),
+            None => self.key.then(|| (Level::Debug, Kind::Blocked, tr("Die Taste hat nichts Messbares ausgelöst").into())),
+        }
     }
 }
 
@@ -180,23 +193,17 @@ impl Mindfrei {
         self.dev_after(&ctx);
     }
 
-    /// Was in diesem Bild gedrückt wurde; Getipptes zählt nicht.
+    /// Was in diesem Bild gedrückt wurde.
     fn dev_before(&mut self, ctx: &egui::Context) {
         self.watch_wheel(ctx);
         self.watch_pointer(ctx);
-        let (drop, keys) = ctx.input(|i| (i.raw.dropped_files.len(), names::keys(i)));
-        let (kind, text) = match keys {
-            _ if drop > 0 => (Kind::Click, trf("{} Dateien auf das Fenster gezogen", &[&drop])),
-            Some(k) => (Kind::Key, k),
-            None => return,
-        };
-        // Taste bei gedrückter Maus (Ziehen abbrechen): gehört zu derselben Handlung
-        if self.dev.act.as_ref().is_some_and(|a| a.press.is_some() && (!a.over() || a.age == 0)) {
-            devlog::add(Level::Info, kind, text);
-            return;
+        let dropped = ctx.input(|i| i.raw.dropped_files.len());
+        if dropped > 0 {
+            let text = trf("{} Dateien auf das Fenster gezogen", &[&dropped]);
+            self.begin(ctx, Kind::Click, &text, None);
+            devlog::name_action(Kind::Click, &text);
         }
-        self.begin(ctx, kind, &text, None);
-        devlog::name_action(kind, &text);
+        self.watch_keys(ctx);
     }
 
     /// Eine neue Handlung; die vorige ist damit sicher zu Ende.
@@ -211,7 +218,7 @@ impl Mindfrei {
             devlog::add_state(&now);
             self.dev.state = now;
         }
-        self.dev.act = Some(Act { press, age: 0, before: state::State::of(self, ctx), painted: self.dev.painted.clone() });
+        self.dev.act = Some(Act { press, key: false, run: None, age: 0, before: state::State::of(self, ctx), painted: self.dev.painted.clone() });
     }
 
     fn dev_after(&mut self, ctx: &egui::Context) {
@@ -236,7 +243,7 @@ impl Mindfrei {
         let changes = a.before.changes(&state::State::of(self, ctx));
         if !changes.is_empty() {
             devlog::add(Level::Info, Kind::Effect, changes.join("; "));
-        } else if let Some((level, kind, text)) = a.press.as_ref().filter(|_| a.age > 1 && devlog::tally() == devlog::Tally::default()).and_then(Press::verdict) {
+        } else if let Some((level, kind, text)) = a.verdict().filter(|_| a.age > 1 && devlog::tally() == devlog::Tally::default()) {
             if a.painted.hash() == self.dev.painted.hash() {
                 devlog::add(level, kind, text);
             } else {

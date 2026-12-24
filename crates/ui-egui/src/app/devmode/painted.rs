@@ -5,7 +5,7 @@ use super::*;
 use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 
-type Text = (egui::LayerId, Rect, Arc<egui::Galley>);
+pub(super) type Text = (egui::LayerId, Rect, Arc<egui::Galley>);
 
 /// Alle sichtbaren Texte mit Ebene und Lage, in der Reihenfolge, in der sie gezeichnet wurden.
 #[derive(Default, Clone)]
@@ -48,8 +48,9 @@ impl Painted {
     }
 
     /// Was in `after` anders zu lesen ist, höchstens drei Stellen: „5“ → „6“, + „neu“, − „weg“. Was
-    /// nur verrutscht ist, zählt nicht. `show` macht aus einem Text das, was davon im Protokoll steht.
-    pub(super) fn changes(&self, after: &Painted, show: impl Fn(&Text) -> String) -> Vec<String> {
+    /// nur verrutscht ist, zählt nicht. `show` macht aus einem Text das, was davon im Protokoll steht;
+    /// wovon nur die Länge bleibt (`Err`), das sagt allein nichts.
+    pub(super) fn changes(&self, after: &Painted, show: impl Fn(&Text) -> Result<String, String>) -> Vec<String> {
         const MOST: usize = 3;
         let near = |a: f32, b: f32| (a - b).abs() < 3.0;
         let there = |a: &Text, b: &Text| {
@@ -72,9 +73,10 @@ impl Painted {
         take(&|a, b| there(a, b) && same(a, b));
         let turned = take(&there);
         take(&same);
-        let turned = turned.into_iter().map(|(a, b)| format!("„{}“ → „{}“", show(a), show(b)));
-        let new = now.iter().map(|t| format!("+ „{}“", show(t)));
-        let gone = was.iter().map(|t| format!("− „{}“", show(t)));
+        let turned = turned.into_iter().map(|(a, b)| (show(a), show(b))).filter(|(a, b)| a.is_ok() || b.is_ok());
+        let turned = turned.map(|(a, b)| format!("„{}“ → „{}“", a.unwrap_or_else(|h| h), b.unwrap_or_else(|h| h)));
+        let new = now.iter().filter_map(|t| Some(format!("+ „{}“", show(t).ok()?)));
+        let gone = was.iter().filter_map(|t| Some(format!("− „{}“", show(t).ok()?)));
         let mut out: Vec<String> = turned.chain(new).chain(gone).take(MOST + 1).collect();
         if out.len() > MOST {
             out[MOST] = "…".into();

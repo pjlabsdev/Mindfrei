@@ -101,6 +101,7 @@ pub(super) fn stays_for(id: &str) -> bool {
 
 pub fn show(app: &mut Mindfrei, root: &mut Ui) {
     let Some(page) = app.backstage else { return };
+    let list = egui::Popup::is_any_open(root.ctx());
     let k = Tok::of(app.theme());
     let t = app.theme().clone();
     let mut out = Out::default();
@@ -206,7 +207,8 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
     });
 
     if !ui_has_focus(root) && root.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape)) {
-        out.close = true;
+        // eine offene Liste schließt zuerst, die Seite erst beim nächsten Mal
+        out.close |= !list;
     }
     if let Some(p) = out.page {
         app.backstage = Some(p);

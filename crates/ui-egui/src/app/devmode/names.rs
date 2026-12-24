@@ -14,6 +14,8 @@ pub(super) enum Expect {
     Maybe,
     /// Die Wirkung ist oft nur zu sehen: Schreibmarke im Feld, Häkchen, getönte Zeile.
     Shown,
+    /// der erste Klick eines Doppelklicks: Gemeint ist erst der zweite
+    First,
 }
 
 /// Das Gedrückte ist ein Bedienelement, nicht der Hintergrund eines Fensters oder Menüs, die
@@ -26,46 +28,6 @@ pub(super) fn is_control(app: &Mindfrei, ctx: &egui::Context, w: &egui::WidgetRe
     // die Arbeitsfläche füllt die Ansicht; Fenster sperren mit einer Fläche alles hinter sich
     let huge = |of: Rect| w.rect.width() > of.width() * 0.6 && w.rect.height() > of.height() * 0.6;
     !huge(ctx.content_rect()) && !(w.layer_id.order == egui::Order::Background && app.dev.center.is_some_and(huge))
-}
-
-/// Tasten, die etwas auslösen: Kürzel und Sondertasten. Getippter Text gehört nicht ins Protokoll.
-pub(super) fn keys(i: &egui::InputState) -> Option<String> {
-    let mut out: Vec<String> = Vec::new();
-    for e in &i.raw.events {
-        match e {
-            egui::Event::Key { key, pressed: true, repeat: false, modifiers: m, .. } => {
-                let special = matches!(
-                    key,
-                    Key::Escape | Key::Enter | Key::Tab | Key::Delete | Key::Insert | Key::Home | Key::End | Key::PageUp | Key::PageDown | Key::F1 | Key::F2 | Key::F3 | Key::F4 | Key::F5 | Key::F6 | Key::F7 | Key::F8 | Key::F9 | Key::F10 | Key::F11 | Key::F12
-                );
-                // Alt Gr schreibt auf deutschen Tastaturen Zeichen wie @ und meldet sich als Strg+Alt
-                let typed = m.ctrl && m.alt && !cfg!(target_os = "macos") && i.raw.events.iter().any(|e| matches!(e, egui::Event::Text(_)));
-                if special || ((m.command || m.ctrl || (m.alt && !cfg!(target_os = "macos"))) && !typed) {
-                    out.push(ctx_free_name(*m, *key));
-                }
-            }
-            egui::Event::Copy => out.push(crate::app::keys("⌘C")),
-            egui::Event::Cut => out.push(crate::app::keys("⌘X")),
-            egui::Event::Paste(_) => out.push(crate::app::keys("⌘V")),
-            _ => {}
-        }
-    }
-    (!out.is_empty()).then(|| out.join(", "))
-}
-
-fn ctx_free_name(m: Modifiers, key: Key) -> String {
-    let mut s = String::new();
-    if m.command || m.ctrl {
-        s.push('⌘');
-    }
-    if m.alt {
-        s.push('⌥');
-    }
-    if m.shift {
-        s.push('⇧');
-    }
-    // einzeln übersetzt, damit jede Reihenfolge der Zusatztasten stimmt
-    s.chars().map(|c| crate::app::keys(&c.to_string())).collect::<String>() + key.name()
 }
 
 /// Das kleinste anklickbare Element an der Stelle, auch ein ausgegrautes oder eines, das ein
@@ -102,23 +64,28 @@ pub(super) fn on_map(app: &Mindfrei, ctx: &egui::Context, at: Pos2) -> bool {
     app.backstage.is_none() && app.dev.center.is_some_and(|c| c.contains(at)) && above(ctx, at).is_none()
 }
 
-/// Was jemand geschrieben hat, bleibt draußen, wenn es nicht verlangt ist.
-fn private(app: &Mindfrei, on_map: bool, s: &str) -> String {
+/// Ein Text in einer Zeile. Was jemand geschrieben hat, bleibt draußen, wenn es nicht verlangt ist:
+/// `Err` nennt davon nur die Länge.
+fn seen(app: &Mindfrei, on_map: bool, s: &str) -> Result<String, String> {
     let line = one_line(s);
     if app.beh.dev.content || line.is_empty() {
-        return line;
+        return Ok(line);
     }
     let map = &app.s.map;
     let own = |t: &str| !t.is_empty() && (t == line || t.contains(line.as_str()) || line.contains(t));
     let written = on_map && (map.nodes.iter().filter(|n| n.alive).any(|n| own(n.text.trim()) || own(n.note.trim())) || map.page_titles().iter().any(|t| own(t.trim())));
-    if harmless(s) && !written { line } else { devlog::hidden(&line) }
+    if harmless(s) && !written { Ok(line) } else { Err(devlog::hidden(&line)) }
 }
 
-/// Was von einem Text auf dem Bildschirm im Protokoll steht.
-pub(super) fn reading(app: &Mindfrei, (layer, r, t): &(egui::LayerId, Rect, std::sync::Arc<egui::Galley>)) -> String {
+fn private(app: &Mindfrei, on_map: bool, s: &str) -> String {
+    seen(app, on_map, s).unwrap_or_else(|hidden| hidden)
+}
+
+/// Was von einem Text auf dem Bildschirm im Protokoll steht; `Err`, wenn es nur die Länge ist.
+pub(super) fn reading(app: &Mindfrei, (layer, r, t): &painted::Text) -> Result<String, String> {
     let on_map = app.backstage.is_none() && layer.order == egui::Order::Background && app.dev.center.is_some_and(|c| c.contains(r.center()));
-    let t = private(app, on_map, t.text());
-    if t.chars().count() > 40 { t.chars().take(39).chain(['…']).collect() } else { t }
+    let t = seen(app, on_map, t.text())?;
+    Ok(if t.chars().count() > 40 { t.chars().take(39).chain(['…']).collect() } else { t })
 }
 
 /// Texte auf dem Bedienelement: Name aus der Oberfläche und alles Übrige, meist der Wert.
