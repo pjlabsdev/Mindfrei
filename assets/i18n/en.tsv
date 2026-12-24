@@ -4298,6 +4298,27 @@ Geht gerade nicht: {}	Not possible right now: {}
 Hier ändert sich nichts	Nothing changes here
 Hinweis bleibt stehen:	Notice stays for:
 Hinweis einblenden, wenn eine Funktion gerade nicht geht	Show a notice when a function is not available
+Graduell	Gradient
+Struktur	Texture
+Fülleffekte	Fill effects
+Fülleffekte …	Fill effects …
+Fülleffekte der Seite	Page fill effects
+Beispiel:	Sample:
+Farbe unten:	Bottom color:
+Kein Bild ausgewählt	No picture selected
+Bild auswählen …	Select picture …
+Es ist kein Bild ausgewählt	No picture is selected
+Diagonal	Diagonal
+Textwasserzeichen	Text watermark
+Benutzerdefiniertes Wasserzeichen	Custom watermark
+Benutzerdefiniertes Wasserzeichen …	Custom watermark …
+Wasserzeichen …	Watermark …
+Text:	Text:
+Größe:	Size:
+Layout:	Layout:
+Halbtransparent	Semitransparent
+Gekachelt	Tiled
+Füllung|Muster	Pattern
 Hinweis schließen	Close notice
 Hinweise einstellen	Notice settings
 Hinweise	Notices
@@ -4454,24 +4475,6 @@ Papier hell oder dunkel	Light or dark paper
 Die Map ist schon auf diesem Stand	The map already matches this version
 Das wären {} Blätter, zu viele auf einmal. Bitte weniger auswählen oder „Auf eine Seite einpassen“ nehmen.	That would be {} sheets, too many at once. Please select fewer or use “Fit to one page”.
 Die Mindmap reicht über {} Blätter. Bitte „Auf eine Seite einpassen“ nehmen, kleiner skalieren oder weit entfernte Themen näher holen.	The mind map spans {} sheets. Please use “Fit to one page”, choose a smaller scale or move distant topics closer.
-Graduell	Gradient
-Struktur	Texture
-Fülleffekte	Fill effects
-Fülleffekte …	Fill effects …
-Fülleffekte der Seite	Page fill effects
-Beispiel:	Sample:
-Farbe unten:	Bottom color:
-Kein Bild ausgewählt	No picture selected
-Bild auswählen …	Select picture …
-Es ist kein Bild ausgewählt	No picture is selected
-Diagonal	Diagonal
-Textwasserzeichen	Text watermark
-Benutzerdefiniertes Wasserzeichen	Custom watermark
-Benutzerdefiniertes Wasserzeichen …	Custom watermark …
-Wasserzeichen …	Watermark …
-Text:	Text:
-Größe:	Size:
-Layout:	Layout:
-Halbtransparent	Semitransparent
-Gekachelt	Tiled
-Füllung|Muster	Pattern
+{} Punkte frei verschoben – „Lage zurücksetzen“ holt sie zurück	{} topics moved freely – “Reset position” brings them back
+{} Punkte umgehängt	{} topics re-attached
+Freie Lage ist aus: Umschalt + Ziehen verschiebt die Auswahl	Free position is off: Shift + drag moves the selection

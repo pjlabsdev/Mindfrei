@@ -4298,6 +4298,27 @@ Geht gerade nicht: {}	No es posible ahora: {}
 Hier ändert sich nichts	Aquí no cambia nada
 Hinweis bleibt stehen:	El aviso permanece:
 Hinweis einblenden, wenn eine Funktion gerade nicht geht	Mostrar un aviso cuando una función no está disponible
+Graduell	Degradado
+Struktur	Textura
+Fülleffekte	Efectos de relleno
+Fülleffekte …	Efectos de relleno …
+Fülleffekte der Seite	Efectos de relleno de la página
+Beispiel:	Ejemplo:
+Farbe unten:	Color inferior:
+Kein Bild ausgewählt	Ninguna imagen seleccionada
+Bild auswählen …	Seleccionar imagen …
+Es ist kein Bild ausgewählt	No hay ninguna imagen seleccionada
+Diagonal	Diagonal
+Textwasserzeichen	Marca de agua de texto
+Benutzerdefiniertes Wasserzeichen	Marca de agua personalizada
+Benutzerdefiniertes Wasserzeichen …	Marca de agua personalizada …
+Wasserzeichen …	Marca de agua …
+Text:	Texto:
+Größe:	Tamaño:
+Layout:	Diseño:
+Halbtransparent	Semitransparente
+Gekachelt	En mosaico
+Füllung|Muster	Patrón
 Hinweis schließen	Cerrar aviso
 Hinweise einstellen	Configurar los avisos
 Hinweise	Avisos
@@ -4454,24 +4475,6 @@ Papier hell oder dunkel	Papel claro u oscuro
 Die Map ist schon auf diesem Stand	El mapa ya corresponde a esta versión
 Das wären {} Blätter, zu viele auf einmal. Bitte weniger auswählen oder „Auf eine Seite einpassen“ nehmen.	Serían {} hojas, demasiadas a la vez. Elige menos o usa «Ajustar a una página».
 Die Mindmap reicht über {} Blätter. Bitte „Auf eine Seite einpassen“ nehmen, kleiner skalieren oder weit entfernte Themen näher holen.	El mapa mental ocupa {} hojas. Usa «Ajustar a una página», reduce la escala o acerca los temas alejados.
-Graduell	Degradado
-Struktur	Textura
-Fülleffekte	Efectos de relleno
-Fülleffekte …	Efectos de relleno …
-Fülleffekte der Seite	Efectos de relleno de la página
-Beispiel:	Ejemplo:
-Farbe unten:	Color inferior:
-Kein Bild ausgewählt	Ninguna imagen seleccionada
-Bild auswählen …	Seleccionar imagen …
-Es ist kein Bild ausgewählt	No hay ninguna imagen seleccionada
-Diagonal	Diagonal
-Textwasserzeichen	Marca de agua de texto
-Benutzerdefiniertes Wasserzeichen	Marca de agua personalizada
-Benutzerdefiniertes Wasserzeichen …	Marca de agua personalizada …
-Wasserzeichen …	Marca de agua …
-Text:	Texto:
-Größe:	Tamaño:
-Layout:	Diseño:
-Halbtransparent	Semitransparente
-Gekachelt	En mosaico
-Füllung|Muster	Patrón
+{} Punkte frei verschoben – „Lage zurücksetzen“ holt sie zurück	{} temas movidos libremente – «Restablecer posición» los devuelve
+{} Punkte umgehängt	{} temas colgados en otro sitio
+Freie Lage ist aus: Umschalt + Ziehen verschiebt die Auswahl	Posición libre desactivada: Mayús + arrastrar mueve la selección

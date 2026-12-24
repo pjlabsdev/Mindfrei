@@ -128,7 +128,6 @@ impl Mindfrei {
             ctx: Some(egui_ctx.clone()),
             sel_arrow: None,
             link_from: None,
-            drag_free_start: None,
             view: View::Map,
             present: None,
             ink: Default::default(),
@@ -150,7 +149,7 @@ impl Mindfrei {
             focus_search: false,
             drag_node: None,
             marquee: None,
-            drag_offset_start: None,
+            drag_group: Vec::new(),
             #[cfg(not(target_arch = "wasm32"))]
             updates: Default::default(),
             auto_update: settings.auto_update,

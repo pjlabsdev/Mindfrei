@@ -191,25 +191,30 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             s.map.nodes[id].free = Some((x, y));
             Ok(json!({}))
         }),
-        cmd!("node.move", "Frei verschieben", [], None, "{id|path|find?, dx: number, dy: number, avoid?: bool} – verschiebt den Punkt samt Unterpunkten frei (relativ); avoid: wie beim Ziehen in der App vor anderen Themen, Sprechblasen und Zusammenfassungen anhalten und entlanggleiten (Größen geschätzt); gibt den ausgeführten Versatz zurück. Beim zentralen Thema bewegt sich nur das Thema, die Äste bleiben (ganze Map: map.move)", always, |s, p| {
-            let id = s.target(p)?;
+        cmd!("node.move", "Frei verschieben", [], None, "{id|path|find?, ids?: [id|path], dx: number, dy: number, avoid?: bool} – verschiebt den Punkt samt Unterpunkten frei (relativ), mit ids mehrere gemeinsam; avoid: wie beim Ziehen in der App vor anderen Themen, Sprechblasen und Zusammenfassungen anhalten und entlanggleiten (Größen geschätzt); gibt den ausgeführten Versatz zurück. Beim zentralen Thema bewegt sich nur das Thema, die Äste bleiben (ganze Map: map.move)", always, |s, p| {
+            let ids = topmost(&s.map, &crate::more::ids_param(s, p)?);
             let mut dx = coord(p, "dx", 0.0);
             let mut dy = coord(p, "dy", 0.0);
-            if id == s.map.root && !s.map.style.layout.center_moves_alone() {
+            if ids.iter().any(|&i| s.map.nodes[i].locked()) {
+                return Err(LOCKED.into());
+            }
+            if ids.contains(&s.map.root) && !s.map.style.layout.center_moves_alone() {
                 // Mitte ist fester Teil der Zeichnung (Achse, Tabelle, Ringe): die ganze Map bewegt sich
                 s.map.move_all((dx, dy));
                 return Ok(json!({"dx": dx, "dy": dy, "map": true}));
             }
             if p.get("avoid").and_then(Json::as_bool) == Some(true) {
-                (dx, dy) = avoid_move(&s.map, id, (dx, dy));
+                (dx, dy) = avoid_move(&s.map, &ids, (dx, dy));
             }
-            let n = &mut s.map.nodes[id];
-            if let Some((x, y)) = n.free {
-                n.free = Some(((x + dx).clamp(-COORD_MAX, COORD_MAX), (y + dy).clamp(-COORD_MAX, COORD_MAX)));
-            } else {
-                let (x, y) = n.offset.unwrap_or((0.0, 0.0));
-                let (nx, ny) = ((x + dx).clamp(-COORD_MAX, COORD_MAX), (y + dy).clamp(-COORD_MAX, COORD_MAX));
-                n.offset = if nx.abs() < 0.5 && ny.abs() < 0.5 { None } else { Some((nx, ny)) };
+            for id in ids {
+                let n = &mut s.map.nodes[id];
+                if let Some((x, y)) = n.free {
+                    n.free = Some(((x + dx).clamp(-COORD_MAX, COORD_MAX), (y + dy).clamp(-COORD_MAX, COORD_MAX)));
+                } else {
+                    let (x, y) = n.offset.unwrap_or((0.0, 0.0));
+                    let (nx, ny) = ((x + dx).clamp(-COORD_MAX, COORD_MAX), (y + dy).clamp(-COORD_MAX, COORD_MAX));
+                    n.offset = if nx.abs() < 0.5 && ny.abs() < 0.5 { None } else { Some((nx, ny)) };
+                }
             }
             Ok(json!({"dx": dx, "dy": dy}))
         }),

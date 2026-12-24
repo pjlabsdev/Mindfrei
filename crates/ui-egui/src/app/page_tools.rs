@@ -114,7 +114,7 @@ impl Mindfrei {
     /// andere Punkte zu überfahren. Der Rest des Mausweges bleibt für das nächste Bild.
     pub(super) fn grid_drag(&mut self, layout: &Layout, id: NodeId, d: Vec2, fixed: &[layout::Rect]) -> (f32, f32) {
         let g = &self.s.map.style.grid_setup;
-        let (dx, dy) = layout::drag_on_grid(&self.s.map, layout, id, (d.x, d.y), fixed, g);
+        let (dx, dy) = layout::drag_on_grid(&self.s.map, layout, id, &self.dragged(), (d.x, d.y), fixed, g);
         let step = g.step();
         self.drag_snap_rest = vec2((d.x - dx).clamp(-step, step), (d.y - dy).clamp(-step, step));
         (dx, dy)

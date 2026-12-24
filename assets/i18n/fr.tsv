@@ -4298,6 +4298,27 @@ Geht gerade nicht: {}	Impossible pour l’instant : {}
 Hier ändert sich nichts	Rien ne change ici
 Hinweis bleibt stehen:	Le message reste affiché :
 Hinweis einblenden, wenn eine Funktion gerade nicht geht	Afficher un message lorsqu’une fonction n’est pas disponible
+Graduell	Dégradé
+Struktur	Texture
+Fülleffekte	Effets de remplissage
+Fülleffekte …	Effets de remplissage …
+Fülleffekte der Seite	Effets de remplissage de la page
+Beispiel:	Aperçu :
+Farbe unten:	Couleur du bas :
+Kein Bild ausgewählt	Aucune image sélectionnée
+Bild auswählen …	Sélectionner une image …
+Es ist kein Bild ausgewählt	Aucune image n’est sélectionnée
+Diagonal	Diagonale
+Textwasserzeichen	Filigrane texte
+Benutzerdefiniertes Wasserzeichen	Filigrane personnalisé
+Benutzerdefiniertes Wasserzeichen …	Filigrane personnalisé …
+Wasserzeichen …	Filigrane …
+Text:	Texte :
+Größe:	Taille :
+Layout:	Disposition :
+Halbtransparent	Translucide
+Gekachelt	En mosaïque
+Füllung|Muster	Motif
 Hinweis schließen	Fermer le message
 Hinweise einstellen	Régler les messages
 Hinweise	Messages
@@ -4454,24 +4475,6 @@ Papier hell oder dunkel	Papier clair ou sombre
 Die Map ist schon auf diesem Stand	La carte correspond déjà à cette version
 Das wären {} Blätter, zu viele auf einmal. Bitte weniger auswählen oder „Auf eine Seite einpassen“ nehmen.	Cela ferait {} feuilles, trop à la fois. Sélectionnez-en moins ou utilisez « Ajuster à une page ».
 Die Mindmap reicht über {} Blätter. Bitte „Auf eine Seite einpassen“ nehmen, kleiner skalieren oder weit entfernte Themen näher holen.	La carte mentale s’étend sur {} feuilles. Utilisez « Ajuster à une page », réduisez l’échelle ou rapprochez les sujets éloignés.
-Graduell	Dégradé
-Struktur	Texture
-Fülleffekte	Effets de remplissage
-Fülleffekte …	Effets de remplissage …
-Fülleffekte der Seite	Effets de remplissage de la page
-Beispiel:	Aperçu :
-Farbe unten:	Couleur du bas :
-Kein Bild ausgewählt	Aucune image sélectionnée
-Bild auswählen …	Sélectionner une image …
-Es ist kein Bild ausgewählt	Aucune image n’est sélectionnée
-Diagonal	Diagonale
-Textwasserzeichen	Filigrane texte
-Benutzerdefiniertes Wasserzeichen	Filigrane personnalisé
-Benutzerdefiniertes Wasserzeichen …	Filigrane personnalisé …
-Wasserzeichen …	Filigrane …
-Text:	Texte :
-Größe:	Taille :
-Layout:	Disposition :
-Halbtransparent	Translucide
-Gekachelt	En mosaïque
-Füllung|Muster	Motif
+{} Punkte frei verschoben – „Lage zurücksetzen“ holt sie zurück	{} sujets déplacés librement – « Réinitialiser la position » les remet en place
+{} Punkte umgehängt	{} sujets rattachés ailleurs
+Freie Lage ist aus: Umschalt + Ziehen verschiebt die Auswahl	Position libre désactivée : Maj + glisser déplace la sélection
