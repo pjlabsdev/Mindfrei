@@ -28,6 +28,26 @@ fn box_size(look: Look) -> f32 {
     }
 }
 
+/// Seitenlänge und Abstand zum Text
+fn sizes(look: Look) -> (f32, f32) {
+    (box_size(look), if look == Look::Windows { 8.0 } else { 6.0 })
+}
+
+/// Kästchen im Menüband: auf jedem System gleich groß, gemessen an Word
+const RIBBON: (f32, f32) = (14.0, 8.0);
+
+/// Füllung und Rand eines Kästchens im Menüband. Dunkel wie in Word: leer etwas heller als das
+/// Menüband, gewählt ohne eigene Füllung, der Rand dunkler als beides.
+fn ribbon_box(k: &Tok, hot: bool, t: f32) -> (Color32, Color32) {
+    if k.dark {
+        let empty = mix(k.card, k.text, if hot { 0.20 } else { 0.12 });
+        let set = if hot { k.hover } else { k.card };
+        (mix(empty, set, t), Color32::from_gray(0x1F))
+    } else {
+        (if hot { k.hover } else { Color32::WHITE }, Color32::from_gray(0x9A))
+    }
+}
+
 /// Rand und Füllung eines nicht gewählten Kästchens
 fn idle(look: Look, k: &Tok, hot: bool) -> (Color32, Stroke) {
     let a = |l: u8, d: u8| if k.dark { Color32::from_white_alpha(d) } else { Color32::from_black_alpha(l) };
@@ -44,10 +64,8 @@ fn galley(ui: &Ui, text: WidgetText, wrap: f32) -> std::sync::Arc<egui::Galley> 
     text.into_galley(ui, None, wrap, egui::TextStyle::Button)
 }
 
-/// Platz für Kästchen + Text; gibt Rechteck des Kästchens zurück.
-fn layout(ui: &mut Ui, text: WidgetText, look: Look) -> (Response, Rect, Option<std::sync::Arc<egui::Galley>>) {
-    let s = box_size(look);
-    let gap = if look == Look::Windows { 8.0 } else { 6.0 };
+/// Platz für Kästchen (Seitenlänge `s`) + Text im Abstand `gap`; gibt Rechteck des Kästchens zurück.
+fn layout(ui: &mut Ui, text: WidgetText, (s, gap): (f32, f32)) -> (Response, Rect, Option<std::sync::Arc<egui::Galley>>) {
     let g = (!text.is_empty()).then(|| galley(ui, text, ui.available_width() - s - gap));
     let w = s + g.as_ref().map_or(0.0, |g| gap + g.size().x);
     let h = ui.spacing().interact_size.y.max(s).max(g.as_ref().map_or(0.0, |g| g.size().y));
@@ -99,7 +117,7 @@ impl Widget for Check<'_> {
         let look = Look::system();
         let k = tok(ui);
         let label = self.text.text().to_string();
-        let (mut resp, b, _) = layout(ui, self.text, look);
+        let (mut resp, b, _) = layout(ui, self.text, if self.grey { RIBBON } else { sizes(look) });
         if resp.clicked() {
             *self.on = !*self.on;
             resp.mark_changed();
@@ -117,13 +135,18 @@ impl Widget for Check<'_> {
         let p = ui.painter();
         let dim = |c: Color32| if ui.is_enabled() { c } else { c.gamma_multiply(0.45) };
         if self.grey {
-            let fill = if k.dark { mix(k.window, k.text, if hot { 0.10 } else { 0.03 }) } else if hot { k.hover } else { Color32::WHITE };
-            p.rect(b, r, dim(fill), Stroke::new(1.0, dim(if k.dark { Color32::from_gray(0x5C) } else { Color32::from_gray(0x9A) })), StrokeKind::Inside);
+            let (fill, edge) = ribbon_box(&k, hot, t);
+            p.rect(b, CornerRadius::same(3), dim(fill), Stroke::new(1.0, dim(edge)), StrokeKind::Inside);
             if t > 0.0 {
-                // der Haken ragt wie in Word oben rechts etwas über das Kästchen
+                // der Haken endet wie in Word genau in der oberen rechten Ecke, mit runden Enden
                 let s = b.width();
                 let at = |x: f32, y: f32| pos2(b.left() + s * x, b.top() + s * y);
-                p.add(egui::Shape::line(drawn([at(0.20, 0.52), at(0.43, 0.80), at(0.90, 0.08)], t), Stroke::new(1.8, dim(k.text))));
+                let line = drawn([at(0.26, 0.45), at(0.48, 0.74), at(0.93, 0.05)], t);
+                let color = dim(k.text);
+                for end in [line[0], line[line.len() - 1]] {
+                    p.circle_filled(end, 0.95, color);
+                }
+                p.add(egui::Shape::line(line, Stroke::new(1.9, color)));
             }
         } else if t > 0.0 && look != Look::Kde {
             let fill = if hot { k.accent.gamma_multiply(0.9) } else { k.accent };
@@ -161,7 +184,7 @@ impl Widget for Radio {
         let look = Look::system();
         let k = tok(ui);
         let label = self.text.text().to_string();
-        let (resp, b, _) = layout(ui, self.text, look);
+        let (resp, b, _) = layout(ui, self.text, sizes(look));
         let on = self.on;
         resp.widget_info(|| WidgetInfo::selected(egui::Role::RadioButton, ui.is_enabled(), on, &label));
         let hot = resp.hovered();

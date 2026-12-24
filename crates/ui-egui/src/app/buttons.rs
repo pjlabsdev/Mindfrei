@@ -105,7 +105,8 @@ impl Probe {
     /// Ein Bild; gibt einen Fingerabdruck des Gezeichneten und alle Texte zurück.
     pub(super) fn frame(&mut self, events: Vec<egui::Event>) -> (u64, Vec<(Rect, String)>, Vec<egui::Shape>) {
         self.time += self.step;
-        let raw = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, self.size)), time: Some(self.time), events, ..Default::default() };
+        let mut raw = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, self.size)), time: Some(self.time), events, ..Default::default() };
+        raw.viewports.entry(raw.viewport_id).or_default().native_pixels_per_point = Some(shots::scale());
         let app = &mut self.app;
         let mut out = self.ctx.run_ui(raw, |ui| app.watched_frame(ui));
         self.textures.apply(&out.textures_delta);

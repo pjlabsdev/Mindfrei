@@ -338,6 +338,9 @@ fn small_with(ui: &mut Ui, k: &Tok, icon: Icon, label: &str, tip: &str, (on, gat
     syslook::explain(resp, &gate, what, tip, label.is_empty())
 }
 
+/// Abstand vor und nach einem Kontrollkästchen im Menüband
+const CHECK_PAD: f32 = 6.0;
+
 /// Kontrollkästchen im Menüband (wie Lineal oder Gitternetzlinien im Register Ansicht von Word):
 /// so hoch wie eine kleine Schaltfläche, gibt `true` zurück, wenn es umgeschaltet wurde.
 pub(super) fn check(ui: &mut Ui, label: &str, tip: &str, on: bool) -> bool {
@@ -353,8 +356,12 @@ pub(super) fn check_if(ui: &mut Ui, label: &str, tip: &str, on: bool, gate: impl
     let resp = ui
         .allocate_ui_with_layout(vec2(0.0, SMALL_H), Layout::left_to_right(Align::Center), |ui| {
             ui.set_min_height(SMALL_H);
-            ui.add_space(4.0);
-            ui.add_enabled_ui(gate.open(), |ui| ui.add(syslook::Check::new(&mut v, label).grey())).inner
+            // links und rechts gleich viel Luft bis zur Trennlinie, Schrift wie bei den Schaltflächen
+            ui.add_space(CHECK_PAD);
+            ui.style_mut().text_styles.insert(egui::TextStyle::Button, FontId::proportional(12.5));
+            let r = ui.add_enabled_ui(gate.open(), |ui| ui.add(syslook::Check::new(&mut v, label).grey())).inner;
+            ui.add_space(CHECK_PAD);
+            r
         })
         .inner;
     keytips::register(ui.ctx(), label, resp.rect);

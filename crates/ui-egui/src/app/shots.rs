@@ -2,7 +2,8 @@
 //! Oberfläche auf einmal anzusehen (alle Fenster, Seiten und Menüs aus `surfaces.rs`):
 //! `SHOTS=/tmp/bilder SHOTS_LANG=fr SHOTS_DARK=1 cargo test --release -p mindfrei-ui-egui
 //! every_surface_as_picture -- --ignored`
-//! `SHOTS_SIZE=1024x650` zeichnet in einem Fenster dieser Größe (schmale Bildschirme).
+//! `SHOTS_SIZE=1024x650` zeichnet in einem Fenster dieser Größe (schmale Bildschirme),
+//! `SHOTS_SCALE=2` in doppelter Auflösung wie auf einem Retina-Bildschirm.
 
 use super::buttons::Probe;
 use super::*;
@@ -14,6 +15,11 @@ use std::collections::HashMap;
 pub(super) fn settings() -> Settings {
     let ui_mode = if std::env::var_os("SHOTS_DARK").is_some() { UiMode::Dark } else { Settings::default().ui_mode };
     Settings { ui_language: std::env::var("SHOTS_LANG").ok(), ui_mode, ..Settings::default() }
+}
+
+/// Bildpunkte je Punkt aus `SHOTS_SCALE`, sonst 1.
+pub(super) fn scale() -> f32 {
+    std::env::var("SHOTS_SCALE").ok().and_then(|s| s.parse().ok()).filter(|s| (1.0..=4.0).contains(s)).unwrap_or(1.0)
 }
 
 /// Fenstergröße aus `SHOTS_SIZE`, sonst bleibt die der Fläche.
@@ -65,11 +71,16 @@ impl Textures {
 
 /// Malt die Formen eines Bildes auf eine weiße Fläche der Größe `size`.
 pub(super) fn paint(ctx: &egui::Context, shapes: Vec<egui::epaint::ClippedShape>, tex: &Textures, size: Vec2) -> image::RgbImage {
-    let (w, h) = (size.x as usize, size.y as usize);
+    let ppp = ctx.pixels_per_point();
+    let (w, h) = ((size.x * ppp) as usize, (size.y * ppp) as usize);
     let mut buf = vec![[1.0f32; 3]; w * h];
-    for p in ctx.tessellate(shapes, 1.0) {
-        let Primitive::Mesh(m) = p.primitive else { continue };
-        let clip = [p.clip_rect.min.x.round().max(0.0), p.clip_rect.min.y.round().max(0.0), p.clip_rect.max.x.round().min(w as f32), p.clip_rect.max.y.round().min(h as f32)];
+    for p in ctx.tessellate(shapes, ppp) {
+        let Primitive::Mesh(mut m) = p.primitive else { continue };
+        for v in &mut m.vertices {
+            v.pos = (v.pos.to_vec2() * ppp).to_pos2();
+        }
+        let rect = p.clip_rect * ppp;
+        let clip = [rect.min.x.round().max(0.0), rect.min.y.round().max(0.0), rect.max.x.round().min(w as f32), rect.max.y.round().min(h as f32)];
         for t in m.indices.as_chunks::<3>().0 {
             triangle(&mut buf, w, clip, [&m.vertices[t[0] as usize], &m.vertices[t[1] as usize], &m.vertices[t[2] as usize]], |uv| tex.at(m.texture_id, uv));
         }
