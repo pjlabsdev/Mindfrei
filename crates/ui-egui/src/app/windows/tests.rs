@@ -32,7 +32,14 @@ impl Sim {
         let events = self.events.remove(&id).unwrap_or_default();
         let closing = events.contains(&ViewportEvent::Close);
         raw.viewports.insert(id, egui::ViewportInfo { events, ..Default::default() });
+        raw.time = Some(self.ctx.input(|i| i.time) + 0.1);
+        if id == ViewportId::ROOT {
+            desk(|d| d.fed_at = raw.time);
+        }
         let mut out = self.ctx.run_ui(raw, |ui| {
+            if id == ViewportId::ROOT {
+                quit::postpone(ui.ctx());
+            }
             frame(id, ui);
             if id == ViewportId::ROOT {
                 host(ui.ctx());
@@ -51,6 +58,23 @@ impl Sim {
             }
         }
         self.exited |= id == ViewportId::ROOT && closing && !cancelled;
+    }
+
+    /// Das erste Fenster kommt nicht zum Zeichnen: eframe fragt nur die Logik.
+    fn logic_only(&mut self) {
+        let id = ViewportId::ROOT;
+        let events = self.events.remove(&id).unwrap_or_default();
+        let closing = events.contains(&ViewportEvent::Close);
+        let time = Some(self.ctx.input(|i| i.time) + 0.1);
+        let mut raw = egui::RawInput { viewport_id: id, time, ..Default::default() };
+        raw.viewports.insert(id, egui::ViewportInfo { events, ..Default::default() });
+        desk(|d| d.fed_at = raw.time);
+        let out = self.ctx.run_logic(&raw, quit::postpone);
+        let commands = out.viewport_commands.get(&id).cloned().unwrap_or_default();
+        if commands.contains(&ViewportCommand::Close) {
+            self.events.entry(id).or_default().push(ViewportEvent::Close);
+        }
+        self.exited |= closing && !commands.contains(&ViewportCommand::CancelClose);
     }
 
     /// Ein paar Bilder für jedes offene Fenster.
@@ -364,4 +388,26 @@ fn closing_the_map_closes_its_window_unless_it_is_the_last() {
     dirty(last);
     with(last, |a| a.close_map(&ctx));
     assert!(with(last, |a| a.confirm), "die Mindmap wird ersetzt, das Fenster bleibt");
+}
+
+/// Kommt das erste Fenster nicht zum Zeichnen, während es schließen soll, endet das Programm nicht einfach.
+#[test]
+fn closing_waits_until_the_window_is_drawn() {
+    let mut sim = Sim::new();
+    open(Start::Template(0));
+    sim.run();
+    assert_eq!(open_ones().len(), 2);
+    let first = open_ones()[0];
+    with(first, |a| a.s.dirty = true);
+    sim.events.entry(ViewportId::ROOT).or_default().push(ViewportEvent::Close);
+    sim.logic_only();
+    sim.logic_only();
+    assert!(!sim.exited);
+    sim.run();
+    assert!(with(first, |a| a.confirm), "erst fragen");
+    with(first, |a| (a.confirm, a.s.dirty) = (false, false));
+    sim.events.entry(ViewportId::ROOT).or_default().push(ViewportEvent::Close);
+    sim.logic_only();
+    sim.run();
+    assert_eq!((sim.exited, sim.hidden, open_ones().len()), (false, true, 1));
 }
