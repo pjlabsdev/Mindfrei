@@ -71,7 +71,7 @@ impl WatermarkDraft {
                 for w in WATERMARKS {
                     ui.selectable_value(&mut self.text, tr(w).to_string(), tr(w));
                 }
-            });
+            }).response.accessible_name(tr("Vorlagen"));
         });
         syslook::field_row(ui, |ui| {
             syslook::field_label(ui, LABEL_W, tr("Größe:"));

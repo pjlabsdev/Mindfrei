@@ -166,6 +166,8 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 - A `barra de espaço` recolhe ou expande o ramo do tópico selecionado. Tópicos recolhidos mostram um pequeno sinal de mais com o número de tópicos ocultos.
 - **Exibir › Recolher tudo** e **Expandir tudo** valem para o mapa inteiro; **Recolher ramo**, ao lado, só para o tópico selecionado.
 
+Com um leitor de tela (VoiceOver, Narrador do Windows, NVDA, Orca), ao se mover com as setas você ouve o tópico selecionado com seu nível e o número de subtópicos, além de cada aviso. Campos e botões dizem seu nome.
+
 ## Zoom
 
 - `⌘0` (**Ajustar**) mostra o mapa inteiro na janela.
@@ -471,7 +473,7 @@ A guia **Slides** transforma o mapa em apresentação.
 
 ## PowerPoint
 
-**Slides › PowerPoint** salva os slides como apresentação do PowerPoint (.pptx).
+**Slides › PowerPoint** salva os slides como apresentação do PowerPoint (.pptx). As notas viram anotações do orador, os links são clicáveis (também para outros tópicos) e os comentários com suas respostas ficam no slide. Cada tabela tem seus próprios slides e continua editável no PowerPoint.
 
 # Páginas {#seiten}
 
@@ -567,7 +569,7 @@ Sempre que você salva, o Mindfrei guarda a versão anterior (até 50 por arquiv
 
 - **PDF:** PDF vetorial no tamanho de papel escolhido, com carimbo; layout, cores, fontes e imagens são mantidos.
 - **Imagens:** PNG (nítido, com transparência), JPEG, SVG (ampliável sem limite), WebP, TIFF, BMP, GIF, EPS e PostScript.
-- **Office:** Word (esquema com títulos, notas e tarefas), Excel (lista de todos os tópicos, gráfico de Gantt com barras que acompanham as datas ou quadro Kanban), PowerPoint (slide de título, imagem do mapa, um slide por tópico principal ou seus próprios slides).
+- **Office:** Word (esquema com títulos, notas e tarefas), Excel (lista de todos os tópicos, cada tabela em sua própria planilha, gráfico de Gantt com barras que acompanham as datas ou quadro Kanban), PowerPoint (slide de título, imagem do mapa, um slide por tópico principal ou seus próprios slides).
 - **Outros programas de mapas mentais:** XMind, MindManager, Freeplane/FreeMind, KityMinder.
 - **Mais:** página web (HTML, expansível), Markdown, OPML, texto, JSON, calendário (.ics), tarefas (.csv), Evernote (.enex).
 - **Exportar ramo:** apenas os tópicos selecionados com seus subtópicos (abrangência **Ramo selecionado**).

@@ -250,7 +250,7 @@ fn zoom_tools(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         let r = app.zoom_range();
         ui.spacing_mut().slider_width = 110.0;
         let slider = crate::app::syslook::Slider::new(&mut z, r.start() * 100.0..=r.end() * 100.0).show_value(false).logarithmic(true);
-        if ui.add(slider).means(|| format!("{} „{}“", crate::i18n::tr("Regler"), crate::i18n::tr("Zoom"))).changed() {
+        if ui.add(slider).means(|| format!("{} „{}“", crate::i18n::tr("Regler"), crate::i18n::tr("Zoom"))).accessible_name(crate::i18n::tr("Zoom")).changed() {
             app.set_view_zoom(z / 100.0);
         }
         if icon_button(ui, k, Icon::Minus, k.dim, "Verkleinern", vec2(18.0, 18.0)).clicked() {

@@ -118,6 +118,7 @@ pub fn font_picker(ui: &mut egui::Ui, id: &str, shown: &str, inherited: bool, wi
         // zu: beim nächsten Öffnen wieder die ganze Liste zeigen
         ui.data_mut(|d| d.remove::<String>(search_id));
     }
+    r.response.accessible_name(crate::i18n::tr("Schriftart"));
     out
 }
 

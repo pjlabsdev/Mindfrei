@@ -305,7 +305,7 @@ fn target_fields(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, p: &mut SavePage, out
                     }
                 }
             }
-        });
+        }).response.accessible_name(tr("Dateityp ändern"));
         let text = RichText::new(tr("Speichern")).color(Color32::WHITE);
         let button = egui::Button::new(text).fill(if ready.open() { k.accent } else { k.dim.gamma_multiply(0.5) }).min_size(vec2(100.0, 26.0));
         save |= ui.add_gated(ready, "Speichern", button).clicked();

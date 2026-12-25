@@ -166,6 +166,8 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 - Die `Leertaste` klappt den Ast des ausgewählten Punkts ein oder aus. Eingeklappte Punkte zeigen ein kleines Plus mit der Zahl der versteckten Punkte.
 - **Ansicht › Alles einklappen** und **Alles ausklappen** wirken auf die ganze Map, **Ast einklappen** daneben nur auf den ausgewählten Punkt.
 
+Mit einem Vorleseprogramm (VoiceOver, Sprachausgabe von Windows, NVDA, Orca) hören Sie beim Wandern mit den Pfeiltasten den gewählten Punkt mit seiner Ebene und der Zahl seiner Unterpunkte, dazu jeden Hinweis. Felder und Schaltflächen nennen ihren Namen.
+
 ## Zoom
 
 - `⌘0` (**Einpassen**) zeigt die ganze Map im Fenster.
@@ -471,7 +473,7 @@ Mit dem Register **Folien** wird die Map zur Präsentation.
 
 ## PowerPoint
 
-**Folien › PowerPoint** speichert die Folien als PowerPoint-Präsentation (.pptx).
+**Folien › PowerPoint** speichert die Folien als PowerPoint-Präsentation (.pptx). Notizen stehen als Vortragsnotizen unter der Folie, Links lassen sich anklicken (auch zu anderen Punkten), Kommentare und ihre Antworten hängen an der Folie. Jede Tabelle bekommt eigene Folien und bleibt in PowerPoint bearbeitbar.
 
 # Seiten {#seiten}
 
@@ -567,7 +569,7 @@ Bei jedem Speichern hebt Mindfrei die vorige Fassung auf (bis zu 50 je Datei). *
 
 - **PDF:** Vektor-PDF im eingestellten Papierformat, mit Schriftkopf; Layout, Farben, Schriften und Bilder bleiben erhalten.
 - **Bilder:** PNG (scharf, mit Transparenz), JPEG, SVG (beliebig vergrößerbar), WebP, TIFF, BMP, GIF, EPS und PostScript.
-- **Office:** Word (Gliederung mit Überschriften, Notizen und Aufgaben), Excel (Liste aller Punkte, Gantt-Diagramm mit Balken, die den Terminen folgen, oder Kanban-Tafel), PowerPoint (Titelfolie, Bild der Map, eine Folie je Hauptast bzw. Ihre Folien).
+- **Office:** Word (Gliederung mit Überschriften, Notizen und Aufgaben), Excel (Liste aller Punkte, jede Tabelle auf einem eigenen Blatt, Gantt-Diagramm mit Balken, die den Terminen folgen, oder Kanban-Tafel), PowerPoint (Titelfolie, Bild der Map, eine Folie je Hauptast bzw. Ihre Folien).
 - **Andere Mindmap-Programme:** XMind, MindManager, Freeplane/FreeMind, KityMinder.
 - **Weitere:** Webseite (HTML, aufklappbar), Markdown, OPML, Text, JSON, Kalender (.ics), Aufgaben (.csv), Evernote (.enex).
 - **Ast exportieren:** nur die ausgewählten Punkte mit ihren Unterpunkten (Umfang **Ausgewählter Ast**).

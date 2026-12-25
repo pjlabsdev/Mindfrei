@@ -11,7 +11,9 @@ use std::collections::{BTreeSet, HashMap};
 /// Bedienelemente ohne Namen und zu kleine, aus dem Baum für Vorleseprogramme.
 fn controls(tree: &TreeUpdate, out: &mut BTreeSet<String>) {
     for (_, n) in &tree.nodes {
-        let named = [n.label(), n.value(), n.description(), n.placeholder()].iter().flatten().any(|t| t.chars().any(char::is_alphanumeric));
+        // der Wert eines Felds ist kein Name
+        let field = matches!(n.role(), Role::ComboBox | Role::TextInput | Role::MultilineTextInput | Role::SpinButton | Role::Slider);
+        let named = [n.label(), n.value().filter(|_| !field), n.description(), n.placeholder().filter(|_| !field)].iter().flatten().any(|t| t.chars().any(char::is_alphanumeric));
         let control = matches!(n.role(), Role::Button | Role::CheckBox | Role::RadioButton | Role::Switch | Role::ComboBox | Role::Tab | Role::TextInput | Role::MultilineTextInput | Role::SpinButton | Role::Slider | Role::Link | Role::ColorWell | Role::ListBoxOption | Role::MenuItem);
         let b = n.bounds().unwrap_or_default();
         let place = || format!("{:?} {:.0}×{:.0} bei {:.0}, {:.0}", n.role(), b.width(), b.height(), b.x0, b.y0);

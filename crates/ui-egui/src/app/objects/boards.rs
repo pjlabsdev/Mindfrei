@@ -197,7 +197,7 @@ impl Mindfrei {
                         for &c in &cols {
                             ui.selectable_value(&mut g, Some(c), self.s.map.nodes[c].text.clone());
                         }
-                    });
+                    }).response.accessible_name(crate::i18n::tr("Gruppe"));
                     self.board.group = g;
                     ui.add_space(18.0);
                     // Timer

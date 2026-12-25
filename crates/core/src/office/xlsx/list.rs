@@ -1,14 +1,16 @@
 //! Liste aller Punkte: eine Zeile je Punkt, der Text je Ebene in einer eigenen Spalte.
 
 use super::*;
+use std::collections::HashMap;
 
 /// Tiefere Ebenen stehen in der letzten Textspalte: Excel hat nicht beliebig viele Spalten, und die
 /// Spalten dahinter wären nicht mehr zu finden.
 const MAX_LEVELS: usize = 100;
 
-pub(super) const HEAD: Style = Style { bold: true, size: 0, color: None, fill: Some(Color32::from_rgb(0xE8, 0xEE, 0xF2)), border: Border::Thin, num: "", align: "", wrap: false, indent: 0, link: false };
+pub(super) const HEAD: Style = Style { bold: true, fill: Some(Color32::from_rgb(0xE8, 0xEE, 0xF2)), border: Border::Thin, ..Style::PLAIN };
 
-pub(super) fn sheet(book: &mut Book, map: &Map, plan: Option<&Plan>) -> R<Sheet> {
+/// `tables` nennt das Blatt jedes Punkts mit Tabelle; ein Klick auf den Punkt springt dorthin.
+pub(super) fn sheet(book: &mut Book, map: &Map, plan: Option<&Plan>, tables: &HashMap<NodeId, String>) -> R<Sheet> {
     let mut s = Sheet { grid: true, freeze: (0, 1), titles: Some((1, 1)), ..Default::default() };
     let ids = map.preorder();
     let depths: Vec<usize> = ids.iter().map(|&i| map.depth(i)).collect();
@@ -35,7 +37,11 @@ pub(super) fn sheet(book: &mut Book, map: &Map, plan: Option<&Plan>) -> R<Sheet>
         if let Some(no) = map.number(id) {
             s.text(book, r, 1, &no, &top);
         }
-        s.text(book, r, 2 + d.min(levels), &one_line(&n.text), &Style { bold: d <= 1, ..top });
+        let table = tables.get(&id);
+        s.text(book, r, 2 + d.min(levels), &one_line(&n.text), &Style { bold: d <= 1, link: table.is_some(), ..top });
+        if let Some(t) = table {
+            s.jump(r, 2 + d.min(levels), format!("{}!A1", book::quoted(t)));
+        }
         s.text(book, r, base, &n.note, &top);
         put_link(&mut s, book, r, base + 1, n, &top);
         let percent = Style { num: PERCENT, align: "left", ..top };

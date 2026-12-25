@@ -166,6 +166,8 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 - La `barre d’espace` replie ou déplie la branche du sujet sélectionné. Les sujets repliés affichent un petit plus avec le nombre de sujets masqués.
 - **Affichage › Tout replier** et **Tout déplier** agissent sur toute la carte ; **Replier la branche**, à côté, seulement sur le sujet sélectionné.
 
+Avec un lecteur d’écran (VoiceOver, Narrateur de Windows, NVDA, Orca), vous entendez en vous déplaçant avec les flèches le sujet sélectionné, son niveau et le nombre de ses sous-sujets, ainsi que chaque message. Les champs et les boutons annoncent leur nom.
+
 ## Zoom
 
 - `⌘0` (**Ajuster**) affiche toute la carte dans la fenêtre.
@@ -471,7 +473,7 @@ L’onglet **Diapositives** transforme la carte en présentation.
 
 ## PowerPoint
 
-**Diapositives › PowerPoint** enregistre les diapositives en présentation PowerPoint (.pptx).
+**Diapositives › PowerPoint** enregistre les diapositives en présentation PowerPoint (.pptx). Les notes deviennent des commentaires du présentateur, les liens sont cliquables (aussi vers d’autres sujets) et les commentaires avec leurs réponses sont attachés à la diapositive. Chaque tableau a ses propres diapositives et reste modifiable dans PowerPoint.
 
 # Pages {#seiten}
 
@@ -567,7 +569,7 @@ Vous pouvez aussi faire glisser des fichiers sur la fenêtre.
 
 - **PDF :** PDF vectoriel au format de papier choisi, avec cartouche ; disposition, couleurs, polices et images sont conservées.
 - **Images :** PNG (net, avec transparence), JPEG, SVG (agrandissable à volonté), WebP, TIFF, BMP, GIF, EPS et PostScript.
-- **Office :** Word (plan avec titres, notes et tâches), Excel (liste de tous les sujets, diagramme de Gantt dont les barres suivent les dates, ou tableau Kanban), PowerPoint (diapositive de titre, image de la carte, une diapositive par sujet principal ou vos propres diapositives).
+- **Office :** Word (plan avec titres, notes et tâches), Excel (liste de tous les sujets, chaque tableau sur sa propre feuille, diagramme de Gantt dont les barres suivent les dates, ou tableau Kanban), PowerPoint (diapositive de titre, image de la carte, une diapositive par sujet principal ou vos propres diapositives).
 - **Autres logiciels de cartes mentales :** XMind, MindManager, Freeplane/FreeMind, KityMinder.
 - **Autres :** page web (HTML, dépliable), Markdown, OPML, texte, JSON, calendrier (.ics), tâches (.csv), Evernote (.enex).
 - **Exporter la branche :** seulement les sujets sélectionnés avec leurs sous-sujets (étendue **Branche sélectionnée**).
