@@ -153,7 +153,7 @@ impl Mindfrei {
             // eigene Tastenkürzel gehen den eingebauten vor
             for (combo, id) in self.custom_keys.clone() {
                 if let Some((m, k)) = tools::parse_combo(&combo) {
-                    if ctx.input_mut(|i| i.modifiers.matches_exact(m) && i.consume_key(m, k)) {
+                    if ctx.input_mut(|i| exact::take(i, m, k)) {
                         self.run(&id);
                     }
                 }
@@ -176,7 +176,7 @@ impl Mindfrei {
                 (shift_cmd, Key::M, "node.outdent"),
             ];
             for (m, k, id) in keys {
-                if ctx.input_mut(|i| i.modifiers.matches_exact(m) && i.consume_key(m, k)) {
+                if ctx.input_mut(|i| exact::take(i, m, k)) {
                     self.run(id);
                 }
             }
@@ -210,7 +210,7 @@ impl Mindfrei {
         // „Schriftart“ wie in Word, auch wenn gerade ein Feld den Tastaturfokus hat; vor ⌘F prüfen,
         // denn egui übersieht beim Vergleich eine zusätzliche Umschalttaste
         for (m, k) in [(cmd, Key::D), (shift_cmd, Key::F)] {
-            if ctx.input_mut(|i| i.modifiers.matches_exact(m) && i.consume_key(m, k)) && self.edit.is_none() {
+            if ctx.input_mut(|i| exact::take(i, m, k)) && self.edit.is_none() {
                 self.run("dialog.font");
             }
         }
@@ -249,7 +249,7 @@ impl Mindfrei {
         // nur Ansichten mit Texteditor dürfen Bearbeiten auslösen
         let can_edit = matches!(self.view, View::Map | View::Outline);
         // Tasten ohne jede Zusatztaste (Umschalt+Tab ist kein Tab)
-        let plain = |k: Key| ctx.input_mut(|i| i.modifiers.is_none() && i.consume_key(Modifiers::NONE, k));
+        let plain = |k: Key| ctx.input_mut(|i| exact::take(i, Modifiers::NONE, k));
         // Zwischenablage: egui liefert Kopieren/Ausschneiden/Einfügen als eigene Ereignisse
         self.clipboard_events(ctx);
         if consume(cmd, Key::PageDown) {

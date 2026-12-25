@@ -158,7 +158,7 @@ impl Mindfrei {
 
     /// Tasten für Text und Aufgaben in Gantt, Kanban und Brainstorming.
     pub(super) fn view_keys(&mut self, ctx: &egui::Context) {
-        let plain = |k: Key| ctx.input_mut(|i| i.modifiers.is_none() && i.consume_key(Modifiers::NONE, k));
+        let plain = |k: Key| ctx.input_mut(|i| exact::take(i, Modifiers::NONE, k));
         // was die Ansicht nicht zeigt, ändern die Tasten auch nicht
         let gantt = self.view == View::Gantt;
         let shown = if gantt { self.gantt_rows().iter().any(|r| r.id == self.s.sel) } else { self.on_board(self.s.sel) };

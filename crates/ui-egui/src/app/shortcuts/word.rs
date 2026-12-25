@@ -11,18 +11,15 @@ const DIGITS: [Key; 9] = [Key::Num1, Key::Num2, Key::Num3, Key::Num4, Key::Num5,
 
 /// Taste mit genau diesen Zusatztasten verbrauchen.
 fn exact(ctx: &egui::Context, m: Modifiers, k: Key) -> bool {
-    ctx.input_mut(|i| i.modifiers.matches_exact(m) && i.consume_key(m, k))
+    ctx.input_mut(|i| exact::take(i, m, k))
 }
 
 /// Ziffer der Reihe oben, auch wenn Umschalt daraus ein Zeichen macht („!“ statt 1).
 fn digit(ctx: &egui::Context, m: Modifiers, of: &[usize]) -> Option<usize> {
     ctx.input_mut(|i| {
-        if !i.modifiers.matches_exact(m) {
-            return None;
-        }
         let mut hit = None;
         i.events.retain(|e| match e {
-            egui::Event::Key { key, physical_key, pressed: true, .. } => {
+            egui::Event::Key { key, physical_key, pressed: true, modifiers, .. } if modifiers.matches_exact(m) => {
                 let at = DIGITS.iter().position(|d| d == key || Some(*d) == *physical_key).filter(|at| of.contains(&(at + 1)));
                 hit = hit.or(at);
                 at.is_none()

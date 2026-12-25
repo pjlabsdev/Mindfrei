@@ -38,7 +38,7 @@ impl Mindfrei {
             ctx.input_mut(|i| i.consume_key(Modifiers::COMMAND, Key::Z));
         }
         for (m, k, id) in KEYS {
-            if ctx.input_mut(|i| i.modifiers.matches_exact(m) && i.consume_key(m, k)) {
+            if ctx.input_mut(|i| exact::take(i, m, k)) {
                 self.run_while_writing(id);
             }
         }

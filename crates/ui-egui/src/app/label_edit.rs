@@ -14,7 +14,7 @@ pub(super) struct LabelEdit {
     pub(super) id: NodeId,
     pub(super) kind: LabelKind,
     pub(super) text: String,
-    focus: bool,
+    pub(super) focus: bool,
 }
 
 /// Beschriftung unter einer Stelle der Map (Weltkoordinaten).

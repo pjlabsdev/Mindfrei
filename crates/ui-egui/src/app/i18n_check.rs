@@ -241,7 +241,7 @@ impl Check {
         c.app.show_about = true;
         c.frames("Über");
         c.app.show_about = false;
-        c.app.missing = Some("/x/Plan.mm".into());
+        c.app.missing = Some("Plan.mm".into());
         c.frames("Datei nicht gefunden");
         c.app.missing = None;
         // Bedienungshilfe: Fenster, Inhaltsverzeichnis und Suche geprüft; der Hilfetext selbst kommt

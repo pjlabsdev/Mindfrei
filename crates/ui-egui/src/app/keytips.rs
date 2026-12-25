@@ -210,7 +210,10 @@ impl KeyTips {
             let others = i.events.iter().any(|e| matches!(e, egui::Event::Key { pressed: true, .. } | egui::Event::PointerButton { pressed: true, .. }));
             (i.modifiers.alt && !i.modifiers.command && !i.modifiers.shift, others)
         });
-        if alt && !others && !app.keytips.alt_armed {
+        if !others && !app.keytips.alt_armed && ctx.input(exact::alt_tapped) {
+            // in einem Bild gedrückt und losgelassen
+            app.keytips.level = if app.keytips.level.is_some() { None } else { Some((None, String::new())) };
+        } else if alt && !others && !app.keytips.alt_armed {
             app.keytips.alt_armed = true;
         } else if alt && others {
             app.keytips.alt_armed = false;
@@ -220,7 +223,7 @@ impl KeyTips {
             app.keytips.level = if app.keytips.level.is_some() { None } else { Some((None, String::new())) };
         }
         // Umschalt+F10 öffnet das Rechtsklick-Menü
-        if ctx.input_mut(|i| i.modifiers.is_none() && i.consume_key(Modifiers::NONE, Key::F10)) {
+        if ctx.input_mut(|i| exact::take(i, Modifiers::NONE, Key::F10)) {
             app.keytips.level = if app.keytips.level.is_some() { None } else { Some((None, String::new())) };
         }
         let Some((tab, prefix)) = app.keytips.level.clone() else { return };

@@ -88,6 +88,8 @@ mod recent;
 mod output;
 mod edit_menu;
 mod editing;
+mod exact;
+mod in_turn;
 mod shortcuts;
 mod inspector;
 mod measure;

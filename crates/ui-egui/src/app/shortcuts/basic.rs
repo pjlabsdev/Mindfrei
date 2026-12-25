@@ -32,9 +32,9 @@ fn region(r: Rect, work: Rect) -> Region {
     }
 }
 
-/// Taste mit genau diesen Zusatztasten; auf dem Mac sind ⌃ und ⌘ zweierlei.
+/// Taste mit genau diesen Zusatztasten.
 fn hit(ctx: &egui::Context, m: Modifiers, k: Key) -> bool {
-    ctx.input_mut(|i| (!MAC || i.modifiers.ctrl == m.ctrl) && i.modifiers.matches_exact(m) && i.consume_key(m, k))
+    ctx.input_mut(|i| exact::take(i, m, k))
 }
 
 /// Ziffer 0 der Reihe oben; unter Windows schreibt Strg+Alt+0 auf manchen Tastaturen „}“.

@@ -1,0 +1,69 @@
+# Echte Tastendrücke in der laufenden App auf Linux, Windows und dem Mac: Verhält sie sich wie Word?
+# Läuft von Hand (Actions › Tasten › Run workflow) und wenn sich dieser Ablauf selbst ändert.
+name: Tasten
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: [".github/workflows/tasten.yml", "packaging/tasten.py"]
+
+permissions:
+  contents: read
+
+# ein neuer Stand löst den alten Lauf ab, die Mac-Rechner sind knapp
+concurrency:
+  group: tasten-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tasten:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Pakete für Linux
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb openbox xdotool xclip imagemagick libgtk-3-dev libxkbcommon-x11-0 libgl1-mesa-dri
+      - name: Bauen
+        shell: bash
+        env:
+          CARGO_PROFILE_RELEASE_LTO: "off"
+          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+        run: cargo build --release -p mindfrei
+      # Der Windows-Rechner hat keine Grafikkarte: OpenGL rechnet dort der Prozessor (Mesa aus MSYS2)
+      - name: OpenGL ohne Grafikkarte
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          C:\msys64\usr\bin\bash.exe -lc "pacman -Sy --noconfirm --needed mingw-w64-ucrt-x86_64-mesa"
+          Copy-Item C:\msys64\ucrt64\bin\*.dll target\release\ -ErrorAction SilentlyContinue
+          Set-DisplayResolution -Width 1920 -Height 1080 -Force
+      - name: Tasten
+        shell: bash
+        env:
+          PYTHONUTF8: "1"
+        run: |
+          case "$RUNNER_OS" in
+            macOS)
+              python3 -m venv /tmp/py && /tmp/py/bin/pip -q install pyobjc-framework-Quartz
+              /tmp/py/bin/python packaging/tasten.py target/release/mindfrei tasten ;;
+            Windows)
+              GALLIUM_DRIVER=llvmpipe python packaging/tasten.py target/release/mindfrei.exe tasten ;;
+            *)
+              export DISPLAY=:7 LIBGL_ALWAYS_SOFTWARE=1
+              Xvfb :7 -screen 0 1400x900x24 & sleep 2; openbox & sleep 2
+              python3 packaging/tasten.py target/release/mindfrei tasten ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tasten-${{ matrix.os }}
+          path: tasten

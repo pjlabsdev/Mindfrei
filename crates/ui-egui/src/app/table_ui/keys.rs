@@ -30,7 +30,7 @@ impl Mindfrei {
         if focus.is_some_and(|f| f != cell_field()) {
             return;
         }
-        let consume = |m: Modifiers, k: Key| ctx.input_mut(|i| i.modifiers.matches_exact(m) && i.consume_key(m, k));
+        let consume = |m: Modifiers, k: Key| ctx.input_mut(|i| exact::take(i, m, k));
         let cmd = Modifiers::COMMAND;
         let shift_cmd = cmd | Modifiers::SHIFT;
         if consume(shift_cmd, Key::Z) || consume(cmd, Key::Y) {

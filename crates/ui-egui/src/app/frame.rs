@@ -73,6 +73,8 @@ impl Mindfrei {
         let ctx = root.ctx().clone();
         still::begin(&ctx);
         clicks::tick(&ctx);
+        let held = exact::settle(&ctx);
+        let before = self.writing_in_map();
         let area = self.frame_body(root);
         self.auto_correct(&ctx);
         self.remember_field(&ctx);
@@ -82,6 +84,14 @@ impl Mindfrei {
         self.notice_ui(&ctx, area);
         self.spoken_ui(&ctx);
         self.stills.check(&ctx);
+        let coming = self.edit.as_ref().is_some_and(|e| e.focus) || self.label_edit.as_ref().is_some_and(|e| e.focus);
+        in_turn::between_fields(&ctx, coming || before && !self.writing_in_map());
+        exact::restore(&ctx, held);
+    }
+
+    /// Ist gerade ein Punkt, eine Beschriftung oder eine Tabellenzelle zum Schreiben offen?
+    fn writing_in_map(&self) -> bool {
+        self.edit.is_some() || self.label_edit.is_some() || self.tbl.cur.as_ref().is_some_and(|c| c.edit.is_some())
     }
 
     /// Alles außer dem Hinweis. Ergebnis: die Fläche, an deren oberem Rand er erscheint.

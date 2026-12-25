@@ -106,20 +106,16 @@ impl Mindfrei {
         let at = usize::from(range.primary.index).min(text.len());
         let mut go = None;
         ctx.input_mut(|i| {
-            let m = i.modifiers;
             let cmd = Modifiers::COMMAND;
             for (shift, extend) in [(Modifiers::NONE, false), (Modifiers::SHIFT, true)] {
-                if !m.matches_exact(cmd | shift) {
-                    continue;
-                }
                 // auf dem Mac geht ⌘→ zum Zeilenende, und ⌥→ hält wie überall am Mac hinter dem Wort
-                if !MAC && i.consume_key(cmd | shift, Key::ArrowRight) {
+                if !MAC && exact::take(i, cmd | shift, Key::ArrowRight) {
                     go = Some((next_word(&text, at), extend));
                 }
-                if i.consume_key(cmd | shift, Key::ArrowUp) {
+                if exact::take(i, cmd | shift, Key::ArrowUp) {
                     go = Some((paragraph_up(&text, at), extend));
                 }
-                if i.consume_key(cmd | shift, Key::ArrowDown) {
+                if exact::take(i, cmd | shift, Key::ArrowDown) {
                     go = Some((paragraph_down(&text, at), extend));
                 }
             }
@@ -127,18 +123,18 @@ impl Mindfrei {
                 return;
             }
             // Strg+Entf nimmt wie in Word auch den Leerraum bis zum nächsten Wort mit
-            if range.is_empty() && m.matches_exact(cmd) && i.consume_key(cmd, Key::Delete) {
+            if range.is_empty() && exact::take(i, cmd, Key::Delete) {
                 go = Some((next_word(&text, at), true));
                 i.events.push(egui::Event::Key { key: Key::Delete, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE });
             }
             for (k, sign) in SIGNS {
-                if m.matches_exact(cmd | Modifiers::ALT) && i.consume_key(cmd | Modifiers::ALT, k) {
+                if exact::take(i, cmd | Modifiers::ALT, k) {
                     i.events.retain(|e| !matches!(e, egui::Event::Text(_)));
                     i.events.push(egui::Event::Text(sign.into()));
                 }
             }
             // geschütztes Leerzeichen
-            if m.matches_exact(cmd | Modifiers::SHIFT) && i.consume_key(cmd | Modifiers::SHIFT, Key::Space) {
+            if exact::take(i, cmd | Modifiers::SHIFT, Key::Space) {
                 i.events.retain(|e| !matches!(e, egui::Event::Text(_)));
                 i.events.push(egui::Event::Text("\u{a0}".into()));
             }
@@ -161,8 +157,8 @@ impl Mindfrei {
         }
         let first = crate::i18n::tr("Speichern").chars().next().map(|c| c.to_uppercase().to_string());
         let save = first.and_then(|c| Key::from_name(&c));
-        let mut pressed = |k: Key| ctx.input_mut(|i| i.consume_key(Modifiers::NONE, k) || i.consume_key(Modifiers::ALT, k));
-        if save.is_some_and(&mut pressed) {
+        let pressed = |k: Key| ctx.input_mut(|i| i.consume_key(Modifiers::NONE, k) || i.consume_key(Modifiers::ALT, k));
+        if save.is_some_and(pressed) {
             Some(Decision::Accept)
         } else if pressed(Key::N) {
             Some(Decision::Discard)
