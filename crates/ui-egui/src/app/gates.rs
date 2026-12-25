@@ -72,6 +72,9 @@ fn needs_topic(id: &str) -> bool {
         && !id.starts_with("node.alignFree.")
 }
 
+/// Zum Wechseln braucht es ein zweites Fenster.
+pub(in crate::app) const ONE_WINDOW: &str = "Es ist nur ein Fenster offen";
+
 const MINI_OFF: &str = "Die Formatleiste ist ausgeschaltet";
 pub(in crate::app) const MINI_HOME: &str = "Die Formatleiste steht schon am ausgewählten Punkt";
 
@@ -87,6 +90,13 @@ pub(super) fn name_of(id: &str) -> Option<&'static str> {
 }
 
 impl Mindfrei {
+    fn one_window() -> bool {
+        #[cfg(not(target_arch = "wasm32"))]
+        return windows::only_one();
+        #[cfg(target_arch = "wasm32")]
+        true
+    }
+
     /// Geht der Befehl gerade? Befehle ohne Bedingung gehen immer.
     pub(super) fn gate(&self, id: &str) -> Gate {
         let relation = self.picked_arrow().is_some();
@@ -154,6 +164,9 @@ impl Mindfrei {
             _ if id.starts_with("view.level.") => gate(self.branches().next().is_some(), "Die Map hat keine Äste zum Einklappen")
                 .and(!id["view.level.".len()..].parse().is_ok_and(|l| self.level_shown(l)), "Die Map zeigt schon genau diese Ebenen"),
             _ if id == "menu.alignFree" || id.starts_with("node.alignFree.") => gate(self.targets().iter().filter(|&&i| m.nodes[i].free.is_some()).count() >= 2, "Dafür mindestens zwei freie Themen auswählen"),
+            "window.next" | "window.prev" => gate(!Self::one_window(), ONE_WINDOW),
+            #[cfg(target_arch = "wasm32")]
+            "window.new" | "menu.windows" => gate(false, "Im Browser gibt es nur ein Fenster"),
             "view.paperToggle" | "view.paperLight" | "view.paperDark" | "view.paperUi" | "menu.paperMode" => gate(self.paper_counts(), FIXED_LOOK),
             "view.selection" => gate(self.view == View::Map, MAP_ONLY),
             _ if zoom::ZOOM.contains(&id) => gate(self.view_zoom().is_some(), "Diese Ansicht hat keinen Zoom. Er wirkt in den Ansichten Mindmap und Gantt."),

@@ -105,7 +105,7 @@ pub fn tab_of(id: &str) -> Option<&'static str> {
         | "find" | "find.replace" => "Start",
         "view.sheetManager" | "view.sheetFields" | "view.sheetSave" | "view.sheetImport" | "view.sheetExport" => "Schriftkopf",
         "view.collapseAll" | "view.expandAll" | "node.fold" | "view.paperLight" | "view.paperDark" | "view.paperUi" | "style.grid" | "view.map" | "view.outline" | "view.gantt" | "view.brainstorm" | "view.kanban" | "view.focus" | "view.zen" | "view.ribbon" | "view.darkMode" | "view.minimap" | "view.miniBar" | "view.miniBarFold" | "view.miniBarHome" | "view.panel"
-        | "view.zoom100" | "view.fit" | "view.selection" | "view.zoomIn" | "view.zoomOut" | "dialog.zoom" => "Ansicht",
+        | "window.new" | "window.next" | "window.prev" | "view.zoom100" | "view.fit" | "view.selection" | "view.zoomIn" | "view.zoomOut" | "dialog.zoom" => "Ansicht",
         "edit.duplicate" | "edit.cut" | "edit.copy" | "edit.paste" | "edit.pasteSpecial" | "edit.undo" | "edit.redo" | "edit.repeat" | "edit.selectAll" => "Start",
         // steht in der Titelleiste
         "file.autosave" | "help.palette" => return None,

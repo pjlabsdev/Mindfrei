@@ -127,6 +127,11 @@ jobs:
         shell: pwsh
         timeout-minutes: 5
         run: packaging/windows/try-portable.ps1 -Zip pakete\mindfrei-windows-x86_64-portable.zip
+      - name: Mehrere Fenster ausprobieren
+        if: (success() || steps.msi.outcome == 'failure') && runner.os == 'Windows' && !startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        timeout-minutes: 5
+        run: packaging/windows/try-windows.ps1 -Zip pakete\mindfrei-windows-x86_64-portable.zip
       - name: Drucken unter Windows ausprobieren
         if: (success() || steps.msi.outcome == 'failure') && runner.os == 'Windows' && !startsWith(github.ref, 'refs/tags/')
         shell: pwsh

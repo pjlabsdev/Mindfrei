@@ -2,11 +2,41 @@
 
 use super::*;
 
-/// Sicherung dieser Instanz: eigene Dateien je Prozess, damit zwei offene Fenster sich nicht überschreiben.
-pub(super) fn recovery_paths() -> Option<(PathBuf, PathBuf)> {
-    let d = data_dir()?.join("Wiederherstellung");
+/// Name der Sicherung eines Fensters: je Prozess und Fenster ein eigener, damit sich keine zwei
+/// überschreiben.
+fn backup_name(kind: &str, window: u64) -> String {
     let pid = std::process::id();
-    Some((d.join(format!("sitzung-{pid}.mm")), d.join(format!("sitzung-{pid}.txt"))))
+    if window == 0 {
+        format!("{kind}-{pid}.mm")
+    } else {
+        format!("{kind}-{pid}-{window}.mm")
+    }
+}
+
+fn backup_dir() -> Option<PathBuf> {
+    Some(data_dir()?.join("Wiederherstellung"))
+}
+
+/// Sicherung und Begleitdatei dieses Fensters.
+pub(super) fn recovery_paths(window: u64) -> Option<(PathBuf, PathBuf)> {
+    let mm = backup_dir()?.join(backup_name("sitzung", window));
+    let meta = mm.with_extension("txt");
+    Some((mm, meta))
+}
+
+/// Prozessnummer im Namen einer Sicherung: „sitzung-123.mm“, „nach-update-123-2.mm“.
+fn pid_of(mm: &std::path::Path) -> Option<u32> {
+    mm.file_stem()?.to_str()?.split('-').find_map(|p| p.parse().ok())
+}
+
+/// Sicherung einer laufenden oder abgebrochenen Sitzung, nicht vor einem Neustart abgelegt.
+fn of_session(mm: &std::path::Path) -> bool {
+    mm.file_name().is_some_and(|n| n.to_string_lossy().starts_with("sitzung-"))
+}
+
+thread_local! {
+    /// Sicherungen, nach denen dieser Lauf schon gefragt hat
+    static ASKED: std::cell::RefCell<Vec<PathBuf>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
 /// Name des Programms, das unter dieser Nummer läuft; `None` = keines (oder nicht feststellbar).
@@ -75,7 +105,7 @@ pub(super) fn orphaned_backups() -> Vec<PathBuf> {
         .filter(|p| p.extension().is_some_and(|e| e == "mm"))
         .filter(|p| {
             // eigene Sicherung nie anbieten; fremde nur, wenn deren Prozess nicht mehr läuft
-            let pid = p.file_stem().and_then(|s| s.to_str()).and_then(|s| s.strip_prefix("sitzung-")).and_then(|s| s.parse::<u32>().ok());
+            let pid = pid_of(p).filter(|_| of_session(p));
             if pid == Some(std::process::id()) {
                 return false;
             }
@@ -133,7 +163,7 @@ impl Mindfrei {
 
     /// Minütliche Sicherungskopie; beim Speichern bzw. Beenden ohne Änderungen wird sie gelöscht.
     pub(in crate::app) fn backup_tick(&mut self, ctx: &egui::Context) {
-        let Some((mm, meta)) = recovery_paths() else { return };
+        let Some((mm, meta)) = recovery_paths(self.window) else { return };
         let now = ctx.input(|i| i.time);
         // auch ohne Mausbewegung rechtzeitig sichern (egui zeichnet im Leerlauf nicht neu)
         if self.s.dirty {
@@ -194,9 +224,9 @@ impl Mindfrei {
             if std::fs::create_dir_all(&d).is_err() {
                 return false;
             }
-            // eigener Name je Prozess (zwei Fenster können gleichzeitig neu starten); ohne „sitzung-<pid>“
+            // eigener Name je Fenster (mehrere können gleichzeitig neu starten); ohne „sitzung-<pid>“
             // gilt sie nicht als Sicherung einer laufenden Instanz, sondern wird beim Start angeboten
-            let backup = d.join(format!("nach-update-{}.mm", std::process::id()));
+            let backup = d.join(backup_name("nach-update", self.window));
             if std::fs::write(backup.with_extension("txt"), "").is_err() {
                 return false;
             }
@@ -212,7 +242,7 @@ impl Mindfrei {
         let _ = std::fs::remove_file(lock_path(&mm));
         // die eigene minütliche Sicherung wäre doppelt
         if self.backup_written {
-            if let Some((own, _)) = recovery_paths() {
+            if let Some((own, _)) = recovery_paths(self.window) {
                 Self::remove_backup(&own);
             }
             self.backup_written = false;
@@ -230,10 +260,26 @@ impl Mindfrei {
                 let _ = std::fs::rename(d.join("letzte-sitzung.txt"), d.join("sitzung-0.txt"));
             }
         }
-        if let Some((mm, _)) = recovery_paths() {
-            set_aside(&mm);
+        // auch die Sicherungen weiterer Fenster eines früheren Laufs mit derselben Nummer
+        let old = backup_dir().and_then(|d| std::fs::read_dir(d).ok());
+        for mm in old.into_iter().flatten().flatten().map(|e| e.path()) {
+            if mm.extension().is_some_and(|e| e == "mm") && of_session(&mm) && pid_of(&mm) == Some(std::process::id()) {
+                set_aside(&mm);
+            }
         }
-        if let Some(mm) = orphaned_backups().into_iter().next() {
+        self.offer_recovery();
+    }
+
+    /// Fragt nach der nächsten Sicherung. Nach der ersten nur noch nach denen derselben Sitzung: Das
+    /// waren deren andere Fenster.
+    pub(in crate::app) fn offer_recovery(&mut self) {
+        let next = ASKED.with_borrow_mut(|asked| {
+            let session = asked.first().and_then(|p| pid_of(p));
+            let mm = orphaned_backups().into_iter().find(|p| !asked.contains(p) && (asked.is_empty() || session.is_some() && pid_of(p) == session))?;
+            asked.push(mm.clone());
+            Some(mm)
+        });
+        if let Some(mm) = next {
             let orig = std::fs::read_to_string(mm.with_extension("txt")).unwrap_or_default();
             self.recovery = Some(orig);
             self.recovery_file = Some(mm);
@@ -312,6 +358,17 @@ impl Mindfrei {
         }
         self.recovery = None;
         self.dialog_error = None;
+        #[cfg(not(target_arch = "wasm32"))]
+        if windows::running() {
+            if choice == Decision::Accept {
+                windows::open(windows::Start::Recovery);
+            } else {
+                self.offer_recovery();
+                if let Some(ctx) = self.ctx.clone() {
+                    self.leave_if_empty(&ctx);
+                }
+            }
+        }
     }
 
     pub(super) fn remove_backup(mm: &std::path::Path) {
@@ -331,7 +388,7 @@ impl Mindfrei {
             }
         }
         if self.backup_written {
-            if let Some((mm, _)) = recovery_paths() {
+            if let Some((mm, _)) = recovery_paths(self.window) {
                 if self.s.path.as_ref() != Some(&mm) {
                     Self::remove_backup(&mm);
                 }
@@ -360,6 +417,17 @@ mod tests {
         // Prozess 1 gibt es auf Mac und Linux immer, und er ist nie Mindfrei
         #[cfg(unix)]
         assert!(!process_alive(1));
+    }
+
+    #[test]
+    fn every_window_has_its_own_backup() {
+        let pid = std::process::id();
+        assert_eq!(backup_name("sitzung", 0), format!("sitzung-{pid}.mm"));
+        for name in [backup_name("sitzung", 0), backup_name("sitzung", 7), backup_name("nach-update", 7), format!("frueher-{pid}-1.mm")] {
+            assert_eq!(pid_of(std::path::Path::new(&name)), Some(pid), "{name}");
+            assert_eq!(of_session(std::path::Path::new(&name)), name.starts_with("sitzung"));
+        }
+        assert_eq!(pid_of(std::path::Path::new("Plan.mm")), None);
     }
 
     #[test]

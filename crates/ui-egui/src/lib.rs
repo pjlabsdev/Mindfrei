@@ -23,6 +23,6 @@ pub use app::register_renderer;
 #[cfg(not(target_arch = "wasm32"))]
 pub use app::install_crash_log;
 #[cfg(not(target_arch = "wasm32"))]
-pub use app::listen_for_files;
+pub use app::{handed_over, listen_for_files, window, Windows};
 #[cfg(not(target_arch = "wasm32"))]
 pub use launch::run;

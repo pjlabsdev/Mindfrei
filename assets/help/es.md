@@ -541,6 +541,15 @@ Al abrir un archivo de Word, los títulos y las listas se convierten en temas y 
 
 También puede arrastrar archivos a la ventana.
 
+## Varios mapas a la vez
+
+Cada mapa tiene su propia ventana: **Nuevo** y **Abrir** dejan abierto el actual. Si un archivo ya está abierto, su ventana pasa al frente.
+
+- **Vista › Cambiar ventanas** muestra todos los mapas abiertos y abre una **nueva ventana**. `⌘F6` trae al frente la ventana siguiente y `⇧⌘F6` la anterior.
+- Los ajustes se aplican enseguida en todas las ventanas. La cinta y el panel lateral se muestran u ocultan en cada ventana por separado.
+- Al cerrar una ventana, las demás siguen abiertas. En el Mac, Mindfrei sigue abierto aunque no quede ninguna ventana: un clic en su icono del Dock muestra la página de inicio y `⌘Q` cierra el programa. En Windows y Linux, un doble clic en un archivo lo abre en el Mindfrei que ya está en marcha. Después de un fallo, Mindfrei ofrece por separado cada mapa sin guardar.
+- Si prefiere que un mapa nuevo o abierto sustituya al actual, desactive **Mostrar los mapas nuevos y abiertos en su propia ventana** en **Configuración › General**.
+
 ## Guardar
 
 - `⌘S` guarda, `⇧⌘S` (o **Guardar como**) guarda con otro nombre o en otro formato.
@@ -695,7 +704,7 @@ Los temas se indican con `id`, `path` (`"2/0"` es el primer subtema del tercer t
 
 `mindfrei-cli mcp plan.mm` inicia un servidor MCP por la entrada y salida estándar. Así los asistentes de IA compatibles con el Model Context Protocol pueden leer y editar mapas.
 
-El asistente ve todas las propiedades de los temas, las relaciones y el diseño. Si un comando no es posible o no cambia nada, el asistente recibe el motivo. La configuración lista para copiar está en la página **Avanzado** de la configuración. También puede usar las funciones más recientes, por ejemplo la planificación, el marco y el cajetín, las tablas, la ortografía y las macros. Al exportar el diagrama de Gantt puede elegir la escala de tiempo, la ruta crítica y las barras de resumen.
+El asistente ve todas las propiedades de los temas, las relaciones y el diseño. Si un comando no es posible o no cambia nada, el asistente recibe el motivo. La configuración lista para copiar está en la página **Avanzado** de la configuración. También puede usar las funciones más recientes, por ejemplo la planificación, el marco y el cajetín, las tablas, la ortografía y las macros. Al exportar el diagrama de Gantt puede elegir la escala de tiempo, la ruta crítica y las barras de resumen. Puede tener varios mapas abiertos a la vez y cambiar entre ellos.
 
 El asistente trabaja con el archivo guardado, no en la ventana abierta. Si él u otro programa ha modificado el archivo mientras está abierto aquí, Mindfrei pregunta al guardar: **Guardar con otro nombre** conserva ambas versiones, **Sobrescribir** reemplaza la otra. Del mismo modo, el asistente no sobrescribe sin más sus cambios.
 

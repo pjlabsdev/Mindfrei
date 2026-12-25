@@ -192,6 +192,21 @@ pub fn move_hits(by: egui::emath::TSTransform) {
     });
 }
 
+/// Trefferflächen und offene Zelle eines Fensters, solange ein anderes zeichnet.
+#[derive(Default)]
+pub struct Hits {
+    icons: Vec<(Rect, NodeId, String)>,
+    tables: Vec<TableHit>,
+    cell: Option<(NodeId, usize, usize)>,
+}
+
+/// Tauscht die Trefferflächen gegen die aufbewahrten.
+pub fn swap_hits(h: &mut Hits) {
+    super::shapes::ICON_HITS.with(|x| std::mem::swap(&mut *x.borrow_mut(), &mut h.icons));
+    TABLE_HITS.with(|x| std::mem::swap(&mut *x.borrow_mut(), &mut h.tables));
+    h.cell = OPEN_CELL.with(|x| x.replace(h.cell));
+}
+
 pub fn open_cell() -> Option<(NodeId, usize, usize)> {
     OPEN_CELL.with(|c| c.get())
 }

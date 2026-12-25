@@ -59,6 +59,17 @@ impl PrintUi {
         PrintUi { printer, sides, copies: 1, collate: true, grey: false, pdf: None, paper, fit, list: Vec::new(), listed: None, error: None, search: None, queued: false, sending: None }
     }
 
+    /// Übernimmt die Druckeinstellungen eines anderen Fensters.
+    pub(super) fn choose(&mut self, printer: Option<String>, sides: Sides, paper: Option<&str>, fit: Fit) {
+        let new = Self::new(printer, sides, paper, fit);
+        (self.printer, self.sides, self.paper, self.fit) = (new.printer, new.sides, new.paper, new.fit);
+    }
+
+    /// Ist noch ein Auftrag unterwegs?
+    pub(super) fn busy(&self) -> bool {
+        self.sending.is_some() || self.queued
+    }
+
     /// Der Drucker, an den es geht: der gewählte, sonst der erste (Standarddrucker).
     fn current(&self) -> Option<&Printer> {
         self.list.iter().find(|p| Some(&p.name) == self.printer.as_ref()).or_else(|| self.list.first())
@@ -67,13 +78,13 @@ impl PrintUi {
     /// Eine Arbeit im Hintergrund; das Ergebnis steht im nächsten Bild bereit.
     fn spawn<T: Send + 'static>(ctx: &egui::Context, work: impl FnOnce() -> T + Send + 'static) -> Shared<T> {
         let slot: Shared<T> = Default::default();
-        let (to, ctx) = (slot.clone(), ctx.clone());
+        let (to, wake) = (slot.clone(), windows::waker(ctx));
         std::thread::spawn(move || {
             let r = work();
             if let Ok(mut s) = to.lock() {
                 *s = Some(r);
             }
-            ctx.request_repaint();
+            wake();
         });
         slot
     }
@@ -108,7 +119,7 @@ impl Mindfrei {
     /// Beim Beenden: Wer gleich nach „Drucken“ schließt, bekommt seinen Ausdruck trotzdem.
     pub(super) fn finish_printing(&mut self, limit: std::time::Duration) {
         let start = std::time::Instant::now();
-        while (self.printing.sending.is_some() || self.printing.queued) && start.elapsed() < limit {
+        while self.printing.busy() && start.elapsed() < limit {
             std::thread::sleep(std::time::Duration::from_millis(20));
             self.print_tick();
         }

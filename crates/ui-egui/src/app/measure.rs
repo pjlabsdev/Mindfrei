@@ -302,10 +302,10 @@ fn exact_routing(running: &mut Option<Routing>, wait: std::time::Duration, ctx: 
 #[cfg(not(target_arch = "wasm32"))]
 pub(super) fn start_routing(ctx: &egui::Context, job: route::Job) -> Routing {
     let (tx, rx) = std::sync::mpsc::channel();
-    let ctx = ctx.clone();
+    let wake = windows::waker(ctx);
     let _ = std::thread::Builder::new().name("linien".into()).spawn(move || {
         let _ = tx.send(job.run());
-        ctx.request_repaint();
+        wake();
     });
     rx
 }

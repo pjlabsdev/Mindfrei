@@ -6,7 +6,7 @@
 //! Windows). Zusätzliche Dateien sind dafür nicht nötig. Klappt beides nicht, sagt es Mindfrei,
 //! statt sich ohne ein Wort zu beenden.
 
-use crate::Mindfrei;
+use crate::Windows;
 
 /// `MINDFREI_GRAFIK=direct3d` überspringt OpenGL (zum Ausprobieren und bei fehlerhaften Treibern).
 #[cfg(windows)]
@@ -26,7 +26,7 @@ pub fn run(mut options: eframe::NativeOptions) -> eframe::Result {
 }
 
 fn open(options: eframe::NativeOptions) -> eframe::Result {
-    eframe::run_native("Mindfrei", options, Box::new(|cc| Ok(Box::new(Mindfrei::new(cc)))))
+    eframe::run_native("Mindfrei", options, Box::new(|cc| Ok(Box::new(Windows::new(cc)))))
 }
 
 #[cfg(windows)]
