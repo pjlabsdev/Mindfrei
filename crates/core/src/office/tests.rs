@@ -105,3 +105,21 @@ fn deep_xmind_roundtrip() {
         .join()
         .unwrap();
 }
+
+/// Jede Folie mit Text trägt ihren Titel als Platzhalter: So steht er in der Gliederung von PowerPoint.
+#[test]
+fn slides_have_real_titles() {
+    let mut z = zip::ZipArchive::new(std::io::Cursor::new(pptx(&sample(), None).unwrap())).unwrap();
+    let mut text = |name: &str| {
+        let mut s = String::new();
+        std::io::Read::read_to_string(&mut z.by_name(name).unwrap(), &mut s).unwrap();
+        s
+    };
+    for i in 1..=3 {
+        assert_eq!(text(&format!("ppt/slides/slide{i}.xml")).matches("<p:ph type=\"title\"/>").count(), 1);
+    }
+    for part in ["ppt/slideLayouts/slideLayout1.xml", "ppt/slideMasters/slideMaster1.xml"] {
+        assert!(text(part).contains("<p:ph type=\"title\"/>") && text(part).contains("<p:ph idx=\"1\"/>"));
+    }
+    assert!(text("docProps/core.xml").contains("Projekt &amp; Co"));
+}

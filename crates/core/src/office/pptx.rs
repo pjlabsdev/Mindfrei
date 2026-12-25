@@ -6,7 +6,11 @@ use super::*;
 
 pub(super) const EMU: i64 = 12700; // 1 pt
 
-pub(super) fn sp_text(id: u32, name: &str, x0: i64, y0: i64, w: i64, h: i64, paras: &[(String, u32, bool, u32)]) -> String {
+/// Platzhalter der Folie: Der Titel steht damit in der Gliederung von PowerPoint und ist für Vorleseprogramme der Name der Folie.
+const TITLE: &str = r#"<p:ph type="title"/>"#;
+const CONTENT: &str = r#"<p:ph idx="1"/>"#;
+
+pub(super) fn sp_text((id, name, ph): (u32, &str, &str), x0: i64, y0: i64, w: i64, h: i64, paras: &[(String, u32, bool, u32)]) -> String {
     // paras: (Text, Größe in 1/100 pt, fett, Einrückungsebene)
     let mut p = String::new();
     for (t, sz, b, lvl) in paras {
@@ -18,7 +22,7 @@ pub(super) fn sp_text(id: u32, name: &str, x0: i64, y0: i64, w: i64, h: i64, par
         ));
     }
     format!(
-        r#"<p:sp><p:nvSpPr><p:cNvPr id="{id}" name="{name}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="{x0}" y="{y0}"/><a:ext cx="{w}" cy="{h}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr wrap="square"><a:normAutofit/></a:bodyPr><a:lstStyle/>{p}</p:txBody></p:sp>"#
+        r#"<p:sp><p:nvSpPr><p:cNvPr id="{id}" name="{name}"/><p:cNvSpPr/><p:nvPr>{ph}</p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x="{x0}" y="{y0}"/><a:ext cx="{w}" cy="{h}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr wrap="square" anchor="t"><a:normAutofit/></a:bodyPr><a:lstStyle/>{p}</p:txBody></p:sp>"#
     )
 }
 
@@ -29,11 +33,19 @@ pub(super) fn slide_xml(shapes: &str) -> String {
     )
 }
 
+fn title_box(text: &str, size: u32) -> String {
+    sp_text((2, "Titel", TITLE), 50 * EMU, 30 * EMU, 860 * EMU, 70 * EMU, &[(text.into(), size, true, 0)])
+}
+
+fn content_box(paras: &[(String, u32, bool, u32)]) -> String {
+    sp_text((3, "Inhalt", CONTENT), 60 * EMU, 110 * EMU, 840 * EMU, 400 * EMU, paras)
+}
+
 pub(super) fn branch_slide(title: &str, page: usize, paras: &[(String, u32, bool, u32)]) -> String {
     let heading = if page == 1 { title.to_owned() } else { format!("{title} ({page})") };
-    let mut shapes = sp_text(2, "Titel", 50 * EMU, 30 * EMU, 860 * EMU, 70 * EMU, &[(heading, 3200, true, 0)]);
+    let mut shapes = title_box(&heading, 3200);
     if !paras.is_empty() {
-        shapes.push_str(&sp_text(3, "Inhalt", 60 * EMU, 110 * EMU, 840 * EMU, 400 * EMU, paras));
+        shapes.push_str(&content_box(paras));
     }
     slide_xml(&shapes)
 }
@@ -50,14 +62,15 @@ pub fn pptx_pages(pages: &[(&Map, Option<&[u8]>)]) -> R<Vec<u8>> {
     let mut images: Vec<&[u8]> = Vec::new();
     for &(map, png) in pages {
     let title = one_line(&map.nodes[map.root].text);
-    slides.push((slide_xml(&sp_text(2, "Titel", 60 * EMU, 200 * EMU, 840 * EMU, 140 * EMU, &[(title.clone(), 4400, true, 0)])), None));
+    slides.push((slide_xml(&sp_text((2, "Titel", TITLE), 60 * EMU, 200 * EMU, 840 * EMU, 140 * EMU, &[(title.clone(), 4400, true, 0)])), None));
     if let Some(png) = png {
         let img = image::load_from_memory(png).map_err(|e| e.to_string())?;
         let (iw, ih) = (img.width() as f64, img.height() as f64);
         let s = (880.0 / iw).min(460.0 / ih);
         let (w, h) = ((iw * s) as i64 * EMU, (ih * s) as i64 * EMU);
         let pic = format!(
-            r#"<p:pic><p:nvPicPr><p:cNvPr id="2" name="Mindmap"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x="{}" y="{}"/><a:ext cx="{w}" cy="{h}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>"#,
+            r#"<p:pic><p:nvPicPr><p:cNvPr id="2" name="Mindmap" descr="{}"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x="{}" y="{}"/><a:ext cx="{w}" cy="{h}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>"#,
+            xa(&title),
             (sw - w) / 2,
             (sh - h) / 2
         );
@@ -113,10 +126,12 @@ pub fn pptx_pages(pages: &[(&Map, Option<&[u8]>)]) -> R<Vec<u8>> {
     for i in 1..=slides.len() {
         ct.push_str(&format!("<Override PartName=\"/ppt/slides/slide{i}.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.presentationml.slide+xml\"/>"));
     }
+    ct.push_str(CORE_TYPE);
     ct.push_str("</Types>");
     z.add("[Content_Types].xml", ct.as_bytes())?;
-    z.add("_rels/.rels", br#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/></Relationships>"#)?;
+    z.add("_rels/.rels", format!(r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/>{CORE_REL}</Relationships>"#).as_bytes())?;
+    z.core(pages.first().map_or("", |(m, _)| &m.nodes[m.root].text))?;
     let mut ids = String::new();
     let mut rels = String::from(r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="slideMasters/slideMaster1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="theme/theme1.xml"/>"#);
@@ -134,12 +149,13 @@ pub fn pptx_pages(pages: &[(&Map, Option<&[u8]>)]) -> R<Vec<u8>> {
         .as_bytes(),
     )?;
     z.add("ppt/_rels/presentation.xml.rels", rels.as_bytes())?;
-    z.add("ppt/slideMasters/slideMaster1.xml", br#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<p:sldMaster xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/></p:spTree></p:cSld><p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/><p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst></p:sldMaster>"#)?;
+    let frames = format!("{}{}", title_box("Titel", 3200), content_box(&[("Inhalt".into(), 2000, false, 1)]));
+    z.add("ppt/slideMasters/slideMaster1.xml", format!(r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:sldMaster xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>{frames}</p:spTree></p:cSld><p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/><p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst><p:txStyles><p:titleStyle><a:lvl1pPr><a:defRPr sz="3200"><a:solidFill><a:schemeClr val="tx1"/></a:solidFill><a:latin typeface="+mj-lt"/></a:defRPr></a:lvl1pPr></p:titleStyle><p:bodyStyle><a:lvl1pPr><a:defRPr sz="2000"><a:solidFill><a:schemeClr val="tx1"/></a:solidFill><a:latin typeface="+mn-lt"/></a:defRPr></a:lvl1pPr></p:bodyStyle><p:otherStyle/></p:txStyles></p:sldMaster>"#).as_bytes())?;
     z.add("ppt/slideMasters/_rels/slideMaster1.xml.rels", br#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="../theme/theme1.xml"/></Relationships>"#)?;
-    z.add("ppt/slideLayouts/slideLayout1.xml", br#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<p:sldLayout xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" type="blank"><p:cSld name="Leer"><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/></p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>"#)?;
+    z.add("ppt/slideLayouts/slideLayout1.xml", format!(r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:sldLayout xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" type="obj"><p:cSld name="Titel und Inhalt"><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>{frames}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>"#).as_bytes())?;
     z.add("ppt/slideLayouts/_rels/slideLayout1.xml.rels", br#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="../slideMasters/slideMaster1.xml"/></Relationships>"#)?;
     z.add("ppt/theme/theme1.xml", THEME_XML.as_bytes())?;

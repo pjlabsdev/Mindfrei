@@ -6,6 +6,8 @@ use crate::import::{parse_xml, El};
 use crate::table::{Table, MAX_COLS, MAX_ROWS};
 use std::collections::HashMap;
 
+mod notes;
+
 type Zip<'a> = zip::ZipArchive<std::io::Cursor<&'a [u8]>>;
 
 /// Rolle eines Absatzes.
@@ -32,7 +34,7 @@ struct Style {
 }
 
 enum Block {
-    Para { kind: Kind, text: String, link: Option<String>, pictures: Vec<String> },
+    Para { kind: Kind, text: String, link: Option<String>, pictures: Vec<String>, notes: Vec<String> },
     Table(Table),
 }
 
@@ -40,6 +42,17 @@ struct Doc {
     styles: HashMap<String, Style>,
     /// Beziehungen des Dokuments: Kennung → Ziel
     rels: HashMap<String, String>,
+    /// Kommentare: Kennung → Wortlaut wie am Punkt
+    notes: HashMap<String, String>,
+}
+
+/// Inhalt eines Absatzes neben seinem Text.
+#[derive(Default)]
+struct Found {
+    link: Option<String>,
+    pictures: Vec<String>,
+    /// Kennungen der Kommentare
+    notes: Vec<String>,
 }
 
 fn part(z: &mut Zip, name: &str) -> Option<Vec<u8>> {
@@ -88,7 +101,7 @@ impl Doc {
             .flat_map(|r| &r.children)
             .filter_map(|r| Some((r.attr("Id")?.to_string(), r.attr("Target")?.to_string())))
             .collect();
-        Doc { styles, rels }
+        Doc { styles, rels, notes: notes::read(z) }
     }
 
     /// Rolle nach der Vorlage: eingebaute Vorlagen heißen in jeder Sprache von Word gleich („heading 1“).
@@ -146,8 +159,8 @@ impl Doc {
         }
     }
 
-    /// Text, erster Link und Bilder eines Absatzes; gelöschter Text und Feldanweisungen zählen nicht.
-    fn inline(&self, e: &El, text: &mut String, link: &mut Option<String>, pictures: &mut Vec<String>) {
+    /// Text, erster Link, Bilder und Kommentare eines Absatzes; gelöschter Text und Feldanweisungen zählen nicht.
+    fn inline(&self, e: &El, text: &mut String, found: &mut Found) {
         for c in &e.children {
             match c.local() {
                 "t" => text.push_str(&c.all_text()),
@@ -156,15 +169,16 @@ impl Doc {
                 "br" | "cr" => text.push('\n'),
                 "noBreakHyphen" => text.push('\u{2011}'),
                 "pPr" | "rPr" | "sectPr" | "tcPr" | "del" | "moveFrom" | "delText" | "instrText" | "Fallback" => {}
-                "blip" => pictures.extend(c.attr("embed").and_then(|id| self.rels.get(id)).cloned()),
+                "blip" => found.pictures.extend(c.attr("embed").and_then(|id| self.rels.get(id)).cloned()),
+                "commentReference" => found.notes.extend(c.attr("id").map(String::from)),
                 name => {
                     if name == "p" && !text.is_empty() {
                         text.push('\n');
                     }
-                    if name == "hyperlink" && link.is_none() {
-                        *link = c.attr("id").and_then(|id| self.rels.get(id)).cloned();
+                    if name == "hyperlink" && found.link.is_none() {
+                        found.link = c.attr("id").and_then(|id| self.rels.get(id)).cloned();
                     }
-                    crate::model::deep(|| self.inline(c, text, link, pictures));
+                    crate::model::deep(|| self.inline(c, text, found));
                 }
             }
         }
@@ -174,12 +188,13 @@ impl Doc {
         for c in &e.children {
             match c.local() {
                 "p" => {
-                    let (mut text, mut link, mut pictures) = (String::new(), None, Vec::new());
-                    self.inline(c, &mut text, &mut link, &mut pictures);
+                    let (mut text, mut found) = (String::new(), Found::default());
+                    self.inline(c, &mut text, &mut found);
                     let text = text.lines().map(str::trim).filter(|l| !l.is_empty()).collect::<Vec<_>>().join("\n");
                     let kind = self.kind(c);
-                    if kind != Kind::Toc && !(text.is_empty() && pictures.is_empty()) {
-                        out.push(Block::Para { kind, text, link, pictures });
+                    if kind != Kind::Toc && !(text.is_empty() && found.pictures.is_empty()) {
+                        let notes = found.notes.iter().filter_map(|id| self.notes.get(id)).cloned().collect();
+                        out.push(Block::Para { kind, text, link: found.link, pictures: found.pictures, notes });
                     }
                 }
                 "tbl" => out.extend(self.table(c).into_iter().map(Block::Table)),
@@ -205,7 +220,7 @@ impl Doc {
                     break;
                 }
                 let mut text = String::new();
-                self.inline(tc, &mut text, &mut None, &mut Vec::new());
+                self.inline(tc, &mut text, &mut Found::default());
                 spans.push((r, row.len(), cols, down));
                 row.push(text.trim().to_string());
                 row.resize(row.len() + cols - 1, String::new());
@@ -278,7 +293,7 @@ pub fn from_docx(bytes: &[u8], title: &str) -> Result<Map> {
     let mut last = m.root;
     for b in blocks {
         match b {
-            Block::Para { kind, text, link, pictures } => {
+            Block::Para { kind, text, link, pictures, notes } => {
                 let id = match kind {
                     _ if text.is_empty() => None,
                     Kind::Title | Kind::Heading(_) => {
@@ -329,7 +344,10 @@ pub fn from_docx(bytes: &[u8], title: &str) -> Result<Map> {
                         last = id;
                     }
                     None if !text.is_empty() => {
-                        note(&mut m, last, &text);
+                        // der eigene Export schreibt den Link als eigene Zeile: sie ist keine Notiz
+                        if m.nodes[last].link.is_some() || link.as_deref().map(str::trim) != Some(text.trim()) {
+                            note(&mut m, last, &text);
+                        }
                         // ein Absatz, der nur aus einem Link besteht, ist der Link des Themas
                         if m.nodes[last].link.is_none() {
                             m.nodes[last].link = link;
@@ -337,6 +355,7 @@ pub fn from_docx(bytes: &[u8], title: &str) -> Result<Map> {
                     }
                     None => {}
                 }
+                m.nodes[last].attributes.extend(notes.into_iter().map(|c| (crate::model::COMMENT.to_string(), c)));
                 for p in pictures {
                     let name = if let Some(abs) = p.strip_prefix('/') { abs.to_string() } else { format!("word/{p}") };
                     let Some(uri) = part(&mut z, &name).and_then(|b| crate::media::embed_bytes(&b).ok()) else { continue };

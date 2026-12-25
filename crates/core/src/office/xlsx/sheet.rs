@@ -74,7 +74,7 @@ pub(super) fn cell_text(s: &str) -> String {
 
 /// Adresse, die Excel sicher als Link annimmt. An einer ungültigen meldet Excel die ganze Datei als
 /// beschädigt; solche bleiben deshalb einfacher Text.
-pub(super) fn web_link(l: &str) -> Option<String> {
+pub(in crate::office) fn web_link(l: &str) -> Option<String> {
     let l = l.trim();
     let low = l.to_ascii_lowercase();
     let host = low.strip_prefix("https://").or_else(|| low.strip_prefix("http://")).map(|r| r.split(['/', '?', '#']).next().unwrap_or(""));

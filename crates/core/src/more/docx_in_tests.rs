@@ -105,6 +105,33 @@ fn own_export_comes_back() {
     assert_eq!((b2.attr(crate::model::TASK_START), b2.attr(crate::model::TASK_PROGRESS)), (Some("2026-03-01"), Some("50")));
 }
 
+/// Links und Kommentare sind in Word echte Links und Kommentare am Rand und kommen von dort zurück.
+#[test]
+fn links_and_comments_are_real_in_word_and_come_back() {
+    use crate::comments::Comment;
+    let mut m = Map::new("Plan & Co");
+    let a = m.add_child(m.root, "Eins");
+    let b = m.add_child(m.root, "Zwei");
+    m.nodes[a].uid = "ID_1".into();
+    m.nodes[a].link = Some("www.example.org/a?b=1&c=2".into());
+    m.nodes[b].link = Some("#ID_1".into());
+    let c = |text: &str, reply, resolved| Comment { author: "Alex Muster".into(), date: "2026-01-05".into(), text: text.into(), reply, resolved };
+    let all = [c("Bitte klären\nmit <Kunde>", false, true), c("Erledigt", true, false), c("Zweiter Thread", false, false)];
+    m.nodes[a].attributes.extend(all.iter().map(|c| (crate::model::COMMENT.to_string(), c.encode())));
+    let file = crate::office::docx(&m).unwrap();
+    let mut z = zip::ZipArchive::new(std::io::Cursor::new(&file[..])).unwrap();
+    let mut text = |name: &str| String::from_utf8(part(&mut z, name).unwrap()).unwrap();
+    let (doc, rels) = (text("word/document.xml"), text("word/_rels/document.xml.rels"));
+    assert!(rels.contains("Target=\"https://www.example.org/a?b=1&amp;c=2\" TargetMode=\"External\""), "{rels}");
+    assert!(doc.contains("w:name=\"p1_ID_1\"") && doc.contains("w:anchor=\"p1_ID_1\""), "{doc}");
+    assert!(!doc.contains("Bitte klären"), "der Kommentar steht am Rand, nicht im Text");
+    assert!(text("docProps/core.xml").contains("<dc:title>Plan &amp; Co</dc:title>"));
+    let back = from_docx(&file, "Datei").unwrap();
+    let n = &back.nodes[back.nodes[back.root].children[0]];
+    assert_eq!(n.comments(), all);
+    assert_eq!(n.link.as_deref(), Some("https://www.example.org/a?b=1&c=2"));
+}
+
 #[test]
 fn broken_files_are_errors_not_crashes() {
     assert!(from_docx(b"PK", "x").is_err());

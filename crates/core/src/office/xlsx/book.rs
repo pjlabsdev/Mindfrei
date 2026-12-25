@@ -148,7 +148,8 @@ impl Book {
         out
     }
 
-    pub fn finish(self) -> R<Vec<u8>> {
+    /// Die fertige Datei; `title` steht in ihren Eigenschaften.
+    pub fn finish(self, title: &str) -> R<Vec<u8>> {
         if self.sheets.iter().any(|s| s.rows() > MAX_ROWS) {
             return Err("Zu viele Punkte für ein Excel-Blatt".into());
         }
@@ -170,6 +171,7 @@ impl Book {
                 titles.push_str(&format!("<definedName name=\"_xlnm.Print_Titles\" localSheetId=\"{i}\">{quoted}!${a}:${b}</definedName>"));
             }
         }
+        ct.push_str(CORE_TYPE);
         ct.push_str("</Types>");
         wb.push_str("</sheets>");
         if !filters.is_empty() || !titles.is_empty() {
@@ -180,7 +182,8 @@ impl Book {
         rels.push_str("</Relationships>");
         let mut z = Zip::new();
         z.add("[Content_Types].xml", ct.as_bytes())?;
-        z.add("_rels/.rels", b"<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"xl/workbook.xml\"/></Relationships>")?;
+        z.add("_rels/.rels", format!("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"xl/workbook.xml\"/>{CORE_REL}</Relationships>").as_bytes())?;
+        z.core(title)?;
         z.add("xl/workbook.xml", wb.as_bytes())?;
         z.add("xl/_rels/workbook.xml.rels", rels.as_bytes())?;
         z.add("xl/styles.xml", self.styles_xml().as_bytes())?;
