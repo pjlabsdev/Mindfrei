@@ -86,7 +86,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 - `⌘` más la rueda del ratón hace zoom; en el trackpad también puede pellizcar con dos dedos.
 - Arrastrar en un espacio vacío dibuja un rectángulo de selección (en la configuración puede cambiarlo para que desplace el lienzo).
 - Un clic derecho sobre un tema o en un espacio vacío abre un menú contextual con los comandos adecuados. En un tema, cortar, copiar y pegar van primero; después, el texto, **Añadir** (enlace, comentario, nota …), **Fuente …** y **Párrafo …**; si tiene una imagen, también **Cambiar imagen …** y **Guardar imagen …**.
-- Sobre el tema seleccionado aparece una pequeña barra de formato con fuente, tamaño, negrita y color (se puede desactivar en la configuración).
+- Sobre el tema seleccionado aparece una minibarra de formato con fuente, tamaño, negrita y color. Arrástrela por los puntos de su borde izquierdo a un lugar fijo; un doble clic en ellos la devuelve al tema. El botón de la derecha la contrae en un círculo y un clic en el círculo la despliega de nuevo. Se activa o desactiva con un clic derecho en el lienzo vacío (**Mostrar/ocultar la minibarra de formato**) o en la configuración, en **General**.
 
 ## Barra de estado y panel lateral
 
@@ -628,7 +628,7 @@ Debajo de la vista previa puede ampliar y reducir la hoja, mostrarla al ancho de
 
 **Archivo › Configuración** se divide en secciones. Los cambios se aplican al instante.
 
-- **General:** su nombre para los comentarios; aspecto claro, oscuro o del sistema; lienzo; color de énfasis; qué aparece al iniciar (el último archivo abierto, la página de inicio o un mapa vacío); pequeña barra de formato, animaciones e información emergente, por separado para botones con texto y para iconos, además del tiempo de espera en segundos. En **Avisos** se elige si Mindfrei muestra el motivo cuando una función no está disponible y cuánto tiempo permanece el aviso.
+- **General:** su nombre para los comentarios; aspecto claro, oscuro o del sistema; lienzo; color de énfasis; qué aparece al iniciar (el último archivo abierto, la página de inicio o un mapa vacío); minibarra de formato (activada o no, barra o círculo, posición), animaciones e información emergente, por separado para botones con texto y para iconos, además del tiempo de espera en segundos. En **Avisos** se elige si Mindfrei muestra el motivo cuando una función no está disponible y cuánto tiempo permanece el aviso.
 - **Visualización:** zoom al abrir (ajustar a la ventana o 100 %), panel lateral y mapa general. En **Mapas mentales recientes** se activa o desactiva la lista, se fija su longitud (1 a 50) y se vacía.
 - **Editar:** qué hacen arrastrar y el doble clic en una zona vacía, qué mueve arrastrar un tema y el tema central, qué incluye copiar y cómo se pegan los temas, el texto de otros programas y las imágenes. Además, si las imágenes grandes se reducen al insertarlas (1600 píxeles de forma predeterminada), si un clic en la marca de enlace abre el enlace y los pasos para deshacer (10 a 1000).
 - **Ortografía:** revisión al escribir y diccionario.

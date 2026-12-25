@@ -4573,3 +4573,19 @@ Gantt: Aufgaben verknüpfen	Gantt : lier des tâches
 Werkzeuge der Gantt-Ansicht: Aufgaben, Zeitskala, Balken, Soll-Ist-Vergleich und Export	Outils de la vue Gantt : tâches, échelle de temps, barres, comparaison avec le plan et export
 Es ist kein Basisplan festgehalten. Zuerst in der Gantt-Ansicht „Plan festhalten“ wählen.	Aucun plan de référence n’est mémorisé. Choisissez d’abord « Mémoriser le plan » dans la vue Gantt.
 AT = Arbeitstage (Montag bis Freitag)	JO = jours ouvrés (lundi à vendredi)
+Formatleiste ein/aus	Afficher/masquer la mini barre de mise en forme
+Formatleiste als Kreis	Mini barre de mise en forme en cercle
+Formatleiste zurück an den Punkt	Ramener la mini barre de mise en forme au sujet
+Formatleiste eingeschaltet	Mini barre de mise en forme activée
+Formatleiste ausgeschaltet, wieder einschalten mit Rechtsklick auf die Arbeitsfläche	Mini barre de mise en forme désactivée ; clic droit sur le canevas pour la réactiver
+Die Formatleiste ist ausgeschaltet	La mini barre de mise en forme est désactivée
+Die Formatleiste steht schon am ausgewählten Punkt	La mini barre de mise en forme est déjà près du sujet sélectionné
+Formatleiste erscheint als:	La mini barre s’affiche en :
+Der Kreis verdeckt weniger, ein Klick darauf klappt die Leiste auf. Verschieben lässt sich beides mit der Maus: die Leiste an den Punkten links, der Kreis überall.	Le cercle masque moins ; un clic dessus déploie la barre. Les deux se déplacent à la souris : la barre par les points à gauche, le cercle n’importe où.
+Leiste	Barre
+Platz der Formatleiste:	Position de la mini barre :
+Zurück an den Punkt	Revenir au sujet
+Formatleiste ausklappen (Ziehen verschiebt sie)	Déployer la mini barre de mise en forme (glisser pour la déplacer)
+Formatleiste verschieben (Doppelklick: zurück an den Punkt)	Déplacer la mini barre de mise en forme (double-clic : revenir au sujet)
+Auf einen Kreis einklappen	Réduire en cercle
+Formatleiste ausschalten	Désactiver la mini barre de mise en forme

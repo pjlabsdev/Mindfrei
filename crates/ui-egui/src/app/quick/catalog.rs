@@ -104,7 +104,7 @@ pub fn tab_of(id: &str) -> Option<&'static str> {
         | "node.moveBottom" | "node.copyInto" | "node.split" | "node.merge" | "font.bigger" | "font.smaller" | "format.painter" | "format.painterMulti" | "format.clearChar" | "dialog.font" | "dialog.paragraph"
         | "find" | "find.replace" => "Start",
         "view.sheetManager" | "view.sheetFields" | "view.sheetSave" | "view.sheetImport" | "view.sheetExport" => "Schriftkopf",
-        "view.collapseAll" | "view.expandAll" | "node.fold" | "view.paperLight" | "view.paperDark" | "view.paperUi" | "style.grid" | "view.map" | "view.outline" | "view.gantt" | "view.brainstorm" | "view.kanban" | "view.focus" | "view.zen" | "view.ribbon" | "view.darkMode" | "view.minimap" | "view.panel"
+        "view.collapseAll" | "view.expandAll" | "node.fold" | "view.paperLight" | "view.paperDark" | "view.paperUi" | "style.grid" | "view.map" | "view.outline" | "view.gantt" | "view.brainstorm" | "view.kanban" | "view.focus" | "view.zen" | "view.ribbon" | "view.darkMode" | "view.minimap" | "view.miniBar" | "view.miniBarFold" | "view.miniBarHome" | "view.panel"
         | "view.zoom100" | "view.fit" | "view.selection" | "view.zoomIn" | "view.zoomOut" | "dialog.zoom" => "Ansicht",
         "edit.duplicate" | "edit.cut" | "edit.copy" | "edit.paste" | "edit.pasteSpecial" | "edit.undo" | "edit.redo" | "edit.selectAll" => "Start",
         // steht in der Titelleiste

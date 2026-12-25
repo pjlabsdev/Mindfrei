@@ -83,6 +83,8 @@ pub static SVGS: &[(&str, &str)] = &[
     ("macroStop", include_str!("../../../../assets/ui-icons/macroStop.svg")),
     ("macros", include_str!("../../../../assets/ui-icons/macros.svg")),
     ("margins", include_str!("../../../../assets/ui-icons/margins.svg")),
+    ("miniBar", include_str!("../../../../assets/ui-icons/miniBar.svg")),
+    ("miniBarFold", include_str!("../../../../assets/ui-icons/miniBarFold.svg")),
     ("minimap", include_str!("../../../../assets/ui-icons/minimap.svg")),
     ("minus", include_str!("../../../../assets/ui-icons/minus.svg")),
     ("more", include_str!("../../../../assets/ui-icons/more.svg")),

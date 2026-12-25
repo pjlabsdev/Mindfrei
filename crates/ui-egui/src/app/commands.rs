@@ -137,6 +137,17 @@ impl Mindfrei {
                 self.view = View::Map;
             }
             "view.minimap" => self.minimap = !self.minimap,
+            "view.miniBar" => {
+                self.mini_toolbar = !self.mini_toolbar;
+                self.mini_hidden_for = None;
+                self.status = crate::i18n::tr(if self.mini_toolbar {
+                    "Formatleiste eingeschaltet"
+                } else {
+                    "Formatleiste ausgeschaltet, wieder einschalten mit Rechtsklick auf die Arbeitsfläche"
+                }).into();
+            }
+            "view.miniBarFold" => self.beh.mini.folded = !self.beh.mini.folded,
+            "view.miniBarHome" => self.beh.mini.place = None,
             "view.ganttToday" => self.gantt.today = !self.gantt.today,
             "view.ganttYear" => self.gantt.year = !self.gantt.year,
             "view.ganttWeeks" => self.gantt.weeks = !self.gantt.weeks,

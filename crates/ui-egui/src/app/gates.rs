@@ -72,9 +72,12 @@ fn needs_topic(id: &str) -> bool {
         && !id.starts_with("node.alignFree.")
 }
 
-/// Raster und Übersichtskarte zeichnet nur die Mindmap; in den anderen Ansichten wäre nichts zu sehen.
+const MINI_OFF: &str = "Die Formatleiste ist ausgeschaltet";
+pub(in crate::app) const MINI_HOME: &str = "Die Formatleiste steht schon am ausgewählten Punkt";
+
+/// Raster, Übersichtskarte und Formatleiste zeichnet nur die Mindmap; in den anderen Ansichten wäre nichts zu sehen.
 fn map_only(id: &str) -> bool {
-    matches!(id, "view.minimap" | "view.gridSettings" | "style.grid" | "style.gridSnap") || id.starts_with("grid.") && id != "grid.close"
+    matches!(id, "view.minimap" | "view.miniBar" | "view.miniBarFold" | "view.miniBarHome" | "view.gridSettings" | "style.grid" | "style.gridSnap") || id.starts_with("grid.") && id != "grid.close"
 }
 
 /// Name eines Befehls für Hinweise: wie in der Befehlssuche, sonst wie im Kern.
@@ -104,6 +107,8 @@ impl Mindfrei {
         let one = self.multi.is_empty();
         let centre = one && sel == m.root;
         match id {
+            "view.miniBarFold" => gate(self.mini_toolbar, MINI_OFF),
+            "view.miniBarHome" => gate(self.mini_toolbar, MINI_OFF).and(self.beh.mini.place.is_some(), MINI_HOME),
             "edit.undo" => gate(!self.s.undo.is_empty(), "Es gibt nichts rückgängig zu machen"),
             "edit.redo" => gate(!self.s.redo.is_empty(), "Es gibt nichts zu wiederholen"),
             "edit.cut" => gate(!centre || self.cell_cursor().is_some(), "Das zentrale Thema lässt sich nicht ausschneiden"),

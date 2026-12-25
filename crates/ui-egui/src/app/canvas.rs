@@ -841,7 +841,8 @@ impl Mindfrei {
         if self.mini_toolbar && self.review.balloon.is_none() && self.mini_hidden_for.is_none() && !dialog_open && self.edit.is_none() && self.label_edit.is_none() && self.tbl.cur.is_none() && self.tbl.preview.is_none() && self.drag_node.is_none() && self.link_from.is_none() && self.multi.is_empty() {
             if let Some(p) = layout.get(self.s.sel) {
                 let r = srect(&p.rect);
-                if area.contains_rect(r.expand(2.0)) {
+                // an ihrem festen Platz hängt sie nicht davon ab, ob der Punkt ganz zu sehen ist
+                if self.beh.mini.place.is_some() || area.contains_rect(r.expand(2.0)) {
                     self.mini_bar(ui.ctx(), r, area);
                 }
             }

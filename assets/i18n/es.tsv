@@ -4573,3 +4573,19 @@ Gantt: Aufgaben verknüpfen	Gantt: vincular tareas
 Werkzeuge der Gantt-Ansicht: Aufgaben, Zeitskala, Balken, Soll-Ist-Vergleich und Export	Herramientas de la vista Gantt: tareas, escala de tiempo, barras, comparación con el plan y exportación
 Es ist kein Basisplan festgehalten. Zuerst in der Gantt-Ansicht „Plan festhalten“ wählen.	No hay ninguna línea base guardada. Elija primero «Guardar plan» en la vista Gantt.
 AT = Arbeitstage (Montag bis Freitag)	DL = días laborables (lunes a viernes)
+Formatleiste ein/aus	Mostrar/ocultar la minibarra de formato
+Formatleiste als Kreis	Minibarra de formato como círculo
+Formatleiste zurück an den Punkt	Devolver la minibarra de formato al tema
+Formatleiste eingeschaltet	Minibarra de formato activada
+Formatleiste ausgeschaltet, wieder einschalten mit Rechtsklick auf die Arbeitsfläche	Minibarra de formato desactivada; para volver a activarla, clic derecho en el lienzo
+Die Formatleiste ist ausgeschaltet	La minibarra de formato está desactivada
+Die Formatleiste steht schon am ausgewählten Punkt	La minibarra de formato ya está junto al tema seleccionado
+Formatleiste erscheint als:	La minibarra aparece como:
+Der Kreis verdeckt weniger, ein Klick darauf klappt die Leiste auf. Verschieben lässt sich beides mit der Maus: die Leiste an den Punkten links, der Kreis überall.	El círculo tapa menos; un clic en él despliega la barra. Ambos se mueven con el ratón: la barra por los puntos de la izquierda, el círculo por cualquier parte.
+Leiste	Barra
+Platz der Formatleiste:	Posición de la minibarra:
+Zurück an den Punkt	Volver al tema
+Formatleiste ausklappen (Ziehen verschiebt sie)	Desplegar la minibarra de formato (arrastrar para moverla)
+Formatleiste verschieben (Doppelklick: zurück an den Punkt)	Mover la minibarra de formato (doble clic: volver al tema)
+Auf einen Kreis einklappen	Contraer en un círculo
+Formatleiste ausschalten	Desactivar la minibarra de formato

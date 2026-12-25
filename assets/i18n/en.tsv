@@ -4573,3 +4573,19 @@ Gantt: Aufgaben verknüpfen	Gantt: link tasks
 Werkzeuge der Gantt-Ansicht: Aufgaben, Zeitskala, Balken, Soll-Ist-Vergleich und Export	Tools of the Gantt view: tasks, time scale, bars, plan comparison and export
 Es ist kein Basisplan festgehalten. Zuerst in der Gantt-Ansicht „Plan festhalten“ wählen.	No baseline has been kept. First choose “Keep plan” in the Gantt view.
 AT = Arbeitstage (Montag bis Freitag)	WD = workdays (Monday to Friday)
+Formatleiste ein/aus	Mini toolbar on/off
+Formatleiste als Kreis	Mini toolbar as a circle
+Formatleiste zurück an den Punkt	Move the mini toolbar back to the topic
+Formatleiste eingeschaltet	Mini toolbar turned on
+Formatleiste ausgeschaltet, wieder einschalten mit Rechtsklick auf die Arbeitsfläche	Mini toolbar turned off; right-click the canvas to turn it back on
+Die Formatleiste ist ausgeschaltet	The mini toolbar is turned off
+Die Formatleiste steht schon am ausgewählten Punkt	The mini toolbar is already at the selected topic
+Formatleiste erscheint als:	Mini toolbar appears as:
+Der Kreis verdeckt weniger, ein Klick darauf klappt die Leiste auf. Verschieben lässt sich beides mit der Maus: die Leiste an den Punkten links, der Kreis überall.	The circle covers less; a click on it opens the toolbar. Both can be moved with the mouse: the toolbar by the dots on the left, the circle anywhere.
+Leiste	Toolbar
+Platz der Formatleiste:	Position of the mini toolbar:
+Zurück an den Punkt	Back to the topic
+Formatleiste ausklappen (Ziehen verschiebt sie)	Expand the mini toolbar (drag to move it)
+Formatleiste verschieben (Doppelklick: zurück an den Punkt)	Move the mini toolbar (double-click: back to the topic)
+Auf einen Kreis einklappen	Collapse to a circle
+Formatleiste ausschalten	Turn off the mini toolbar

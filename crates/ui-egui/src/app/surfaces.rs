@@ -417,6 +417,11 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
         p.app.mini_toolbar = true;
         p.frames(vec![], 4);
     }),
+    ("Formatleiste als Kreis", |p| {
+        p.app.mini_toolbar = true;
+        p.app.beh.mini.folded = true;
+        p.frames(vec![], 4);
+    }),
 ];
 
 fn xml(p: &Probe) -> String {
