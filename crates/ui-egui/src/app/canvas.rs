@@ -1026,5 +1026,7 @@ impl Mindfrei {
             self.minimap(ui, area, &layout, &t2);
         }
         self.last_layout = Some(resting);
+        // inzwischen kann ein eben angelegter Punkt wieder weg sein; die Pfeiltasten suchen in dieser Anordnung
+        self.sanitize_ids();
     }
 }

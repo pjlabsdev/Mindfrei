@@ -89,13 +89,21 @@ fn action(r: &mut Rng, at: &mut Pos2, size: Vec2) -> Vec<Vec<Event>> {
             }
             vec![first, vec![k(false)]]
         }
+        // schnell getippt: mehrere Tasten in einem Bild
+        10 if r.next(3) == 0 => {
+            let k = |key| Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE };
+            vec![vec![Event::Text(r.of(TEXTS).into()), k(r.of(KEYS)), Event::Text(r.of(TEXTS).into()), k(r.of(KEYS)), k(r.of(KEYS))], vec![], vec![], vec![]]
+        }
         10 => vec![vec![Event::Text(r.of(TEXTS).into())]],
+        11 if r.next(2) == 0 => vec![vec![Event::MouseWheel { unit: egui::MouseWheelUnit::Line, delta: vec2(0.0, r.next(7) as f32 - 3.0), modifiers: mods, phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Wheel }]],
         _ => vec![vec![Event::MouseWheel { unit: egui::MouseWheelUnit::Point, delta: vec2(r.next(200) as f32 - 100.0, r.next(400) as f32 - 200.0), modifiers: mods, phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Wheel }]],
     }
 }
 
 fn run(seed: u64, steps: usize) {
     let ctx = egui::Context::default();
+    in_turn::install(&ctx);
+    notch::install(&ctx);
     // jeder Lauf mit anderen Einstellungen: Sprache, hell oder dunkel, Schriftart und Vergrößerung der Oberfläche
     let ui_language = Some(["de", "en", "fr", "es", "pt"][seed as usize % 5].to_string());
     let ui_mode = [UiMode::Light, UiMode::Dark][(seed / 2) as usize % 2];

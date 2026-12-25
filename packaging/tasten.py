@@ -109,15 +109,17 @@ elif WINDOWS:
         def pruefen(h, _):
             besitzer = wintypes.DWORD()
             user32.GetWindowThreadProcessId(h, ctypes.byref(besitzer))
-            if besitzer.value == pid and user32.IsWindowVisible(h):
-                # ein Klick auf die Titelleiste, denn von sich aus darf kein Programm ein Fenster nach vorn holen
-                r = wintypes.RECT()
-                user32.GetWindowRect(h, ctypes.byref(r))
-                user32.SetCursorPos(r.left + (r.right - r.left) * 35 // 100, r.top + 22)
-                for art in (2, 4):
-                    user32.mouse_event(art, 0, 0, 0, 0)
-                    time.sleep(0.05)
-            return True
+            r = wintypes.RECT()
+            user32.GetWindowRect(h, ctypes.byref(r))
+            # zum Programm gehören auch winzige Hilfsfenster
+            if besitzer.value != pid or not user32.IsWindowVisible(h) or r.right - r.left < 400:
+                return True
+            # ein Klick auf die Titelleiste, denn von sich aus darf kein Programm ein Fenster nach vorn holen
+            user32.SetCursorPos(r.left + (r.right - r.left) * 35 // 100, r.top + 22)
+            for art in (2, 4):
+                user32.mouse_event(art, 0, 0, 0, 0)
+                time.sleep(0.05)
+            return False
 
         user32.EnumWindows(pruefen, 0)
         time.sleep(0.5)

@@ -153,6 +153,23 @@ mod tests {
         assert!(p.app.s.map.nodes[p.app.s.map.root].children.len() < 2, "{before}");
     }
 
+    /// Angelegt, verworfen und gleich weiter mit dem Pfeil: Der Punkt von eben ist nicht mehr da.
+    #[test]
+    fn arrows_never_reach_a_discarded_topic() {
+        for back in [Key::Escape, Key::Enter] {
+            let mut p = start(|_| {});
+            p.app.s = Session::new(Map::new("Mitte"));
+            p.frames(vec![], 4);
+            for k in [Key::Tab, back, Key::ArrowRight, Key::ArrowDown] {
+                p.frame(vec![press(Modifiers::NONE, k)]);
+                let (l, m) = (p.app.last_layout.as_ref(), &p.app.s.map);
+                assert!(l.is_none_or(|l| l.placed.iter().all(|x| m.nodes.get(x.id).is_some_and(|n| n.alive))), "{k:?}");
+            }
+            p.frames([Key::Tab, back, Key::ArrowRight].map(|k| press(Modifiers::NONE, k)).to_vec(), 12);
+            assert_eq!((p.app.s.map.preorder().len(), p.app.s.sel), (1, p.app.s.map.root));
+        }
+    }
+
     #[test]
     fn only_what_follows_an_action_waits() {
         let n = |t: Vec<Event>, writing| {
