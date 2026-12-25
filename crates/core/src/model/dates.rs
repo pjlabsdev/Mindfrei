@@ -1,7 +1,7 @@
 //! Datum ohne Jahr: „30.12“, „30.12.“, „30/12“ oder „3012“ bekommt das Jahr, das am besten passt.
 //! Gerechnet wird in Tagnummern ([`crate::more::day_number`]).
 
-use super::{normalize_date, Node, TASK_END, TASK_START};
+use super::{date_day, normalize_date, Node, TASK_END, TASK_START};
 use crate::more::day_number;
 
 /// So weit darf ein Datum ohne Jahr zurückliegen, bevor das nächste Jahr gemeint ist.
@@ -25,7 +25,7 @@ impl YearHint {
 
 /// Heute als Tagnummer.
 pub fn today_day() -> i64 {
-    normalize_date(&crate::engine::today_string()).as_deref().and_then(day_number).unwrap_or(0)
+    date_day(&crate::engine::today_string()).unwrap_or(0)
 }
 
 /// Tag und Monat einer Eingabe ohne Jahr.
@@ -70,7 +70,7 @@ pub fn complete_date(s: &str, hint: YearHint) -> Option<String> {
 /// dem Start, ein neuer Start das letzte Mal vor dem Ende, sonst zählt die Nähe zu heute – oder zum
 /// bisherigen Datum, wenn die Aufgabe weiter in der Zukunft liegt.
 pub fn complete_task_date(n: &Node, end: bool, s: &str, today: i64) -> Option<String> {
-    let day = |k| n.attr(k).and_then(normalize_date).as_deref().and_then(day_number);
+    let day = |k| n.attr(k).and_then(date_day);
     let (own, other) = if end { (TASK_END, TASK_START) } else { (TASK_START, TASK_END) };
     let hint = match (day(own), day(other)) {
         (_, Some(start)) if end => YearHint::From(start),

@@ -15,7 +15,7 @@ pub fn compute_from(map: &Map, root: NodeId, kind: LayoutKind, measure: &Measure
 /// Ordnet den Teilbaum ab `root` an (Fokusansicht, Präsentation); `text_w` misst Sprechblasentext.
 pub fn compute_measured(map: &Map, root: NodeId, kind: LayoutKind, measure: &Measure, text_w: &TextWidth) -> Layout {
     SPACING.with(|s| s.set(map.style.spacing.clamp(0.4, 3.0)));
-    let cx = Ctx { map, kind, measure, text_w, root_depth: map.depth(root) };
+    let cx = Ctx::new(map, root, kind, measure, text_w);
     let (rw, rh) = cx.size(root);
     let root_rect = Rect { x: -rw / 2.0, y: -rh / 2.0, w: rw, h: rh };
     let mut all = Block::new(root, root_rect, Dir::Right, 0);
@@ -51,7 +51,7 @@ pub fn compute_measured(map: &Map, root: NodeId, kind: LayoutKind, measure: &Mea
         LayoutKind::Outline => {
             // die Mitte oben links, alles darunter als eingerückte Liste
             let mut b = cx.block(root, Dir::List);
-            b.items[0].2 = Dir::Right;
+            b.node.2 = Dir::Right;
             b.shift(-rw / 2.0, -rh / 2.0);
             all = b;
         }
@@ -72,22 +72,25 @@ pub fn compute_measured(map: &Map, root: NodeId, kind: LayoutKind, measure: &Mea
     }
 
     // Sprechblase am zentralen Thema: darüber, notfalls über allen Ästen
-    let taken: Vec<Rect> = all.areas().split_off(1);
-    if let Some(r) = cx.callout_rect(root, root_rect, Dir::Right, &taken) {
-        all.put_callout(root, r);
+    if map.nodes[root].callout.is_some() {
+        let taken: Vec<Rect> = all.areas().split_off(1);
+        if let Some(r) = cx.callout_rect(root, root_rect, Dir::Right, &taken) {
+            all.put_callout(root, r);
+        }
     }
 
     // Freie Themen: Teilbaum nach rechts, an ihrer gespeicherten Stelle. Liegt er auf schon
     // gesetzten Punkten, weicht er nach unten aus, bis nichts mehr verdeckt wird.
     // Die Umrandung der Mitte umfasst sie nicht und hält sie außen.
     let around = map.nodes[root].boundary.as_ref().and_then(|_| {
+        let all = all.flat();
         let (placed, _) = place(map.nodes.len(), &all.items, &all.callouts);
         frames(map, root, kind, &placed, &all.summaries).into_iter().find(|f| f.id == root)
     });
     for &c in &map.nodes[root].children {
         if let Some((fx, fy)) = map.nodes[c].free {
             let mut b = cx.block(c, Dir::Right);
-            b.items[0].2 = Dir::Free;
+            b.node.2 = Dir::Free;
             b.shift(fx, fy);
             // Punkte, Sprechblasen, Zusammenfassungen und Umrandungen zählen als belegt
             let taken = all.areas();

@@ -94,7 +94,7 @@ fn bone(cx: &Ctx, id: NodeId, g: Grow) -> Block {
         b.put_callout(id, r);
     }
     cx.frame(&mut b, id);
-    let push = b.items.iter().take(1).map(|it| it.1).chain(b.callouts.iter().rev().take(1).map(|c| c.1)).map(|r| g.clear(&r)).fold(0.0, f32::max);
+    let push = std::iter::once(b.node.1).chain(b.callouts.iter().rev().take(1).map(|c| c.1)).map(|r| g.clear(&r)).fold(0.0, f32::max);
     let push = if cx.framed(id) { push.max(g.clear(&b.bbox)) } else { push };
     b.shift(g.gx * push, 0.0);
     b
@@ -179,8 +179,7 @@ impl Profile {
 
     /// Alle Rechtecke eines Blocks; ein Rahmen zählt als Ganzes, dazu die Gräte selbst in Stücken.
     fn rects(b: &Block, framed: bool, g: Grow, len: f32) -> Vec<Rect> {
-        let mut out: Vec<Rect> = b.items.iter().map(|i| i.1).chain(b.frames.iter().copied()).chain(b.callouts.iter().map(|c| c.1)).collect();
-        out.extend(b.summaries.iter().map(|s| s.label));
+        let mut out = b.areas();
         if framed {
             out.push(b.bbox);
         }

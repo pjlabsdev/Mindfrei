@@ -195,7 +195,7 @@ pub(crate) struct Obstacles {
 }
 
 impl Obstacles {
-    pub(super) fn new(placed: &[Placed]) -> Self {
+    pub(super) fn new(placed: &[&Placed]) -> Self {
         let mut rects = Vec::with_capacity(placed.len());
         // Bereich der Punkte (mit Rand für Linien und Sprechblasen): dort liegt fast alles
         let area = placed.iter().fold(None, |b: Option<Rect>, p| Some(b.map_or(p.rect, |b| crate::layout::union(b, p.rect)))).map_or(Rect { x: 0.0, y: 0.0, w: 0.0, h: 0.0 }, |b| grow(b, 400.0));

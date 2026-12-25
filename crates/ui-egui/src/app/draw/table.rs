@@ -179,6 +179,23 @@ pub fn table_hits() -> Vec<TableHit> {
     TABLE_HITS.with(|h| h.borrow().clone())
 }
 
+/// Trefferflächen der Symbole und Tabellen mit ihrer verschobenen oder vergrößerten Zeichnung mitnehmen.
+pub fn move_hits(by: egui::emath::TSTransform) {
+    if by == egui::emath::TSTransform::IDENTITY {
+        return;
+    }
+    super::shapes::ICON_HITS.with(|h| h.borrow_mut().iter_mut().for_each(|x| x.0 = by * x.0));
+    TABLE_HITS.with(|h| {
+        for x in h.borrow_mut().iter_mut() {
+            (x.origin, x.z) = (by * x.origin, x.z * by.scaling);
+        }
+    });
+}
+
+pub fn open_cell() -> Option<(NodeId, usize, usize)> {
+    OPEN_CELL.with(|c| c.get())
+}
+
 pub fn set_open_cell(c: Option<(NodeId, usize, usize)>) {
     OPEN_CELL.with(|o| o.set(c));
 }
@@ -308,7 +325,7 @@ pub(super) fn paint_table(pen: &mut dyn Pen, g: &TableGrid, o: Pos2, z: f32, ink
             }
         }
     }
-    let open = OPEN_CELL.with(|c| c.get());
+    let open = open_cell();
     let pad = fmt.padding();
     // erst alle Flächen, dann Linien, dann Text: sonst decken Flächen die Linien daneben ab
     let mut looks = Vec::new();

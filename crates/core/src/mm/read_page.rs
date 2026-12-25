@@ -4,7 +4,7 @@ use super::*;
 
 pub(super) fn parse_page(xml: &str) -> Result<Map, MmError> {
     let mut reader = Reader::from_str(xml);
-    let mut map = Map { nodes: Vec::new(), root: 0, arrows: Vec::new(), style: Default::default(), page_title: String::new(), pages: Vec::new(), page_index: 0 };
+    let mut map = Map { nodes: Default::default(), root: 0, arrows: Vec::new(), style: Default::default(), page_title: String::new(), pages: Vec::new(), page_index: 0 };
     // Beziehungen: (Quelle, Ziel-ID, Beschriftung, Farbe)
     #[allow(clippy::type_complexity)]
     let mut pending_arrows: Vec<PendingArrow> = Vec::new();

@@ -59,7 +59,8 @@ pub fn route_all(layout: &Layout, map: &Map) -> (Curves, Paths, bool) {
             if let Some(hit) = m.quick.as_ref().filter(|memo| memo.key == key) {
                 return paths_of(hit);
             }
-            let memo = route_memo(layout, map, m.exact.as_deref().filter(|memo| memo.sig == sig), key, sig, true);
+            let start = m.exact.as_deref().and_then(|memo| memo.start(layout, map, sig, true));
+            let memo = route_memo(layout, map, start.as_ref(), key, sig, true);
             let out = paths_of(&memo);
             if memo.provisional {
                 m.quick = Some(Arc::new(memo));
@@ -68,8 +69,9 @@ pub fn route_all(layout: &Layout, map: &Map) -> (Curves, Paths, bool) {
             }
             return out;
         }
-        let prev = m.exact.take().filter(|memo| memo.sig == sig);
-        let memo = route_memo(layout, map, prev.as_deref(), key, sig, false);
+        let prev = m.exact.take();
+        let start = prev.as_deref().and_then(|memo| memo.start(layout, map, sig, false));
+        let memo = route_memo(layout, map, start.as_ref(), key, sig, false);
         let out = paths_of(&memo);
         (m.exact, m.quick) = (Some(Arc::new(memo)), None);
         out
@@ -104,8 +106,8 @@ impl Job {
 
     pub fn run(self) -> Routed {
         let (key, sig) = route_keys(&self.layout, &self.map);
-        let prev = self.prev.filter(|memo| memo.sig == sig);
-        Routed(Arc::new(route_memo(&self.layout, &self.map, prev.as_deref(), key, sig, false)))
+        let start = self.prev.as_deref().and_then(|memo| memo.start(&self.layout, &self.map, sig, false));
+        Routed(Arc::new(route_memo(&self.layout, &self.map, start.as_ref(), key, sig, false)))
     }
 }
 
@@ -175,9 +177,12 @@ pub(super) fn path_cost(obs: &Obstacles, path: &Path, parent: NodeId, child: Nod
 }
 
 /// Ergebnis der letzten Führung, je Linie mit dem, wovon sie abhing.
+#[derive(Clone)]
 pub(super) struct Memo {
     pub(super) key: u64,
     pub(super) sig: u64,
+    /// Aufbau, zu dem die Listen unten gehören (siehe [`Memo::start`])
+    pub(super) form: Form,
     /// Rechteck und Sprechblase je Punkt (Index wie `layout.placed`)
     pub(super) rects: Vec<(Rect, Option<Rect>)>,
     /// Umrandungen: Beziehungen laufen um fremde herum
@@ -241,7 +246,8 @@ pub(super) struct Changed {
     pub(super) grid: HashMap<(i32, i32), Vec<u32>, BuildCellHash>,
     /// Stellen über sehr viele Zellen: werden einzeln geprüft
     pub(super) big: Vec<u32>,
-    /// Schnellmodus: über `MAX_CHANGES` Stellen gilt alles als geändert, statt weiter zu sammeln
+    /// Schnellmodus: Mit der ersten Stelle gilt alles als geändert, statt sie zu sammeln. Die Wege sind
+    /// dann ohnehin vorläufig, und mitgezogen ergeben die unberührten genau ihren alten.
     pub(super) quick: bool,
 }
 
@@ -258,7 +264,7 @@ impl Changed {
     }
 
     fn everywhere(&self) -> bool {
-        self.quick && self.rects.len() > MAX_CHANGES
+        self.quick && !self.rects.is_empty()
     }
 
     pub(super) fn extend(&mut self, rs: impl IntoIterator<Item = Rect>) {

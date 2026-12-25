@@ -8,11 +8,21 @@ pub(in crate::app) const DAY_W: std::ops::RangeInclusive<f32> = 0.8..=60.0;
 /// Stufen der Zeitskala: Befehl, Name, Breite eines Tages (0 = passend).
 pub(in crate::app) const SCALES: [(&str, &str, f32); 4] = [("view.ganttScaleFit", "Ganzer Plan", 0.0), ("view.ganttScaleDays", "Tage", 28.0), ("view.ganttScaleWeeks", "Wochen", 10.0), ("view.ganttScaleMonths", "Monate", 2.5)];
 
+/// Zeilen und alles, wovon sie abhängen.
+pub(in crate::app) struct RowMemo {
+    pub root: NodeId,
+    pub nodes: crate::model::Nodes,
+    pub closed: HashSet<NodeId>,
+    pub rows: std::rc::Rc<Vec<crate::plan::Row>>,
+}
+
 /// Zustand der Ansicht, der nicht gespeichert wird.
 #[derive(Default)]
 pub(in crate::app) struct GanttView {
     /// zugeklappte Punkte
     pub closed: HashSet<NodeId>,
+    /// Zeilen des letzten Bildes
+    pub rows: std::cell::RefCell<Option<RowMemo>>,
     /// Breite eines Tages im letzten Bild (auch bei „Ganzer Plan“)
     pub day_w: f32,
     /// im nächsten Bild zu heute rollen

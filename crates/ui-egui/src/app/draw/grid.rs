@@ -59,8 +59,21 @@ fn min_gap(kind: GridKind) -> f32 {
     if kind == GridKind::Lines { 4.0 } else { 8.0 }
 }
 
-/// Raster in `area` (Bildschirm); `origin` ist die Mitte der Map, `z` der Zoom.
-pub fn paint_grid(painter: &egui::Painter, area: Rect, origin: Pos2, z: f32, g: &GridSetup, t: &Theme) {
+/// Dreiecke eines Punkts um den Nullpunkt.
+fn dot(painter: &egui::Painter, r: f32, c: Color32) -> egui::Mesh {
+    let shape = egui::epaint::ClippedShape::new(Rect::EVERYTHING, egui::Shape::circle_filled(Pos2::ZERO, r, c));
+    let mut mesh = egui::Mesh::default();
+    for p in painter.ctx().tessellate(vec![shape], painter.ctx().pixels_per_point()) {
+        if let egui::epaint::Primitive::Mesh(m) = p.primitive {
+            mesh.append(m);
+        }
+    }
+    mesh
+}
+
+/// Raster in `area` (Bildschirm); `origin` ist die Mitte der Map, `z` der Zoom. `whole`: Alle Punkte
+/// zusammen als fertige Dreiecke; sie gelten nur, solange die Schrifttextur nicht wächst.
+pub fn paint_grid(painter: &egui::Painter, area: Rect, origin: Pos2, z: f32, g: &GridSetup, t: &Theme, whole: bool) {
     if !area.is_positive() {
         return;
     }
@@ -80,6 +93,23 @@ pub fn paint_grid(painter: &egui::Painter, area: Rect, origin: Pos2, z: f32, g: 
                 painter.line_segment([pos2(area.left(), y), pos2(area.right(), y)], s);
             }
         }
+        return;
+    }
+    if whole && g.kind == GridKind::Dots {
+        let dots = [dot(painter, 1.0, fine), dot(painter, 1.6, strong)];
+        let mut all = egui::Mesh::default();
+        let most = xs.len() * ys.len();
+        all.reserve_vertices(most * dots[0].vertices.len());
+        all.reserve_triangles(most * dots[0].indices.len() / 3);
+        for &(y, my) in &ys {
+            for &(x, mx) in &xs {
+                let one = &dots[(mx && my) as usize];
+                let first = all.vertices.len() as u32;
+                all.indices.extend(one.indices.iter().map(|i| first + i));
+                all.vertices.extend(one.vertices.iter().map(|v| egui::epaint::Vertex { pos: v.pos + vec2(x, y), ..*v }));
+            }
+        }
+        painter.add(egui::Shape::mesh(all));
         return;
     }
     for &(y, my) in &ys {

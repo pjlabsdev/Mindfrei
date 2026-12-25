@@ -3,8 +3,8 @@
 //! (Montag bis Freitag).
 
 use crate::engine::{always, cmd, CommandSpec, Session};
-use crate::model::{normalize_date, Map, Node, NodeId, P_AFTER, P_BASELINE, TASK_END, TASK_START};
-use crate::more::{day_number, workdays};
+use crate::model::{date_day, Map, Node, NodeId, P_AFTER, P_BASELINE, TASK_END, TASK_START};
+use crate::more::workdays;
 use serde_json::{json, Value as Json};
 use std::collections::{HashMap, HashSet, VecDeque};
 
@@ -55,7 +55,7 @@ pub fn day_iso(day: i64) -> String {
 }
 
 pub fn dates_of(n: &Node) -> Dates {
-    let d = |k| n.attr(k).and_then(normalize_date).as_deref().and_then(day_number);
+    let d = |k| n.attr(k).and_then(date_day);
     (d(TASK_START), d(TASK_END))
 }
 
@@ -67,7 +67,7 @@ fn span((s, e): Dates) -> Option<(i64, i64)> {
 /// Ursprünglicher Plan einer Aufgabe: erster und letzter Tag.
 pub fn baseline(n: &Node) -> Option<(i64, i64)> {
     let (s, e) = n.prop(P_BASELINE)?.split_once('/')?;
-    let d = |t: &str| normalize_date(t).as_deref().and_then(day_number);
+    let d = date_day;
     Some((d(s)?, d(e)?)).filter(|(s, e)| s <= e)
 }
 
@@ -364,12 +364,10 @@ pub fn specs() -> Vec<CommandSpec> {
 
 fn clear_baseline(map: &mut Map) -> usize {
     let mut n = 0;
-    for node in &mut map.nodes {
-        if node.prop(P_BASELINE).is_some() {
-            node.set_prop(P_BASELINE, None);
-            n += 1;
-        }
-    }
+    map.nodes.change(|node| node.prop(P_BASELINE).is_some(), |node| {
+        node.set_prop(P_BASELINE, None);
+        n += 1;
+    });
     n
 }
 

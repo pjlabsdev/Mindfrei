@@ -12,7 +12,7 @@ pub(super) mod presentation;
 pub use presentation::*;
 pub use gantt::{GanttShow, SummaryBars, SummaryShape};
 pub(super) use gantt::{current_day, iso_week, month_len, month_name};
-pub(super) use gantt::{GanttDrag, GanttLinks, GanttView, DAY_W, SCALES as GANTT_SCALES};
+pub(super) use gantt::{GanttDrag, GanttLinks, GanttView, RowMemo, DAY_W, SCALES as GANTT_SCALES};
 
 const NO_FIND: &str = "Zuerst eingeben, wonach gesucht werden soll";
 

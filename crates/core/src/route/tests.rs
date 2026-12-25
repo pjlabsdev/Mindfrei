@@ -92,7 +92,7 @@ fn plain_tree_keeps_default_curves() {
     let measure = |_: NodeId, d: usize| if d < 2 { (90.0, 30.0) } else { (110.0, 20.0) };
     let l = crate::layout::compute(&m, crate::model::LayoutKind::Mindmap, &measure);
     let obs = {
-        let mut o = Obstacles::new(&l.placed);
+        let mut o = Obstacles::new(&l.placed.iter().collect::<Vec<_>>());
         for (i, p) in l.placed.iter().enumerate() {
             if let (Some(path), Some(par)) = (&l.curves[i], m.nodes[p.id].parent) {
                 for c in path.iter() {
@@ -164,13 +164,34 @@ fn incremental_routing_matches_full() {
             let o = m.nodes[id].offset.unwrap_or((0.0, 0.0));
             m.nodes[id].offset = Some((o.0 + mid.0 - c.0, o.1 + mid.1 - c.1));
         }),
+        // Punkte kommen dazu, ziehen um, klappen zu und verschwinden
+        Box::new(|m| _ = m.add_child(leaves[7], "neu")),
+        Box::new(|m| _ = m.add_child(1, "noch einer")),
+        Box::new(|m| {
+            let (old, id) = (m.nodes[leaves[30]].parent.unwrap(), leaves[30]);
+            m.nodes[old].children.retain(|&c| c != id);
+            m.nodes[leaves[70]].children.push(id);
+            m.nodes[id].parent = Some(leaves[70]);
+        }),
+        Box::new(|m| m.nodes[leaves[70]].folded = true),
+        Box::new(|m| m.nodes[leaves[70]].folded = false),
+        Box::new(|m| {
+            let id = leaves[50];
+            let old = m.nodes[id].parent.unwrap();
+            m.nodes[old].children.retain(|&c| c != id);
+        }),
+        Box::new(|m| _ = m.arrows.remove(2)),
+        Box::new(|m| m.arrows.push(crate::model::Arrow { from: leaves[80], to: leaves[3], label: String::new(), color: None, bend: None, look: None })),
     ];
     for (k, step) in steps.iter().enumerate() {
         step(&mut m);
         let (l, want) = full(&m);
         let (key, sig) = route_keys(&l, &m);
-        assert_eq!(sig, memo.sig, "Schritt {k}: gleicher Aufbau");
-        let got = route_memo(&l, &m, Some(&memo), key, sig, false);
+        assert_eq!(sig == memo.sig, k < 12, "Schritt {k}: Aufbau");
+        let start = memo.start(&l, &m, sig, false);
+        // ein Ast weniger oder mehr: der Rest bleibt Ausgangspunkt
+        assert!(start.is_some() && start.as_ref().is_some_and(|s| s.fresh.len() < 200), "Schritt {k}: Ausgangspunkt");
+        let got = route_memo(&l, &m, start.as_ref(), key, sig, false);
         for (i, (g, w)) in got.edges.iter().zip(&want.edges).enumerate() {
             assert!(g.path == w.path, "Schritt {k}: Ast {i} weicht ab");
         }

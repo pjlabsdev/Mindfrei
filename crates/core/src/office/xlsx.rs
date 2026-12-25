@@ -189,7 +189,7 @@ fn progress(n: &Node) -> Option<f64> {
 /// Datum einer Aufgabe in die Zelle; was kein Datum ist, bleibt als Text stehen.
 fn put_date(s: &mut Sheet, book: &mut Book, r: usize, c: usize, value: Option<&str>, style: &Style) {
     let Some(v) = value.filter(|v| !v.trim().is_empty()) else { return s.blank(book, r, c, style) };
-    match crate::model::normalize_date(v).as_deref().and_then(crate::more::day_number) {
+    match crate::model::date_day(v) {
         Some(d) => s.number(book, r, c, serial(d) as f64, style),
         None => s.text(book, r, c, v, style),
     }

@@ -1,6 +1,7 @@
 //! Gliederungsansicht.
 
 use super::*;
+use egui::emath::GuiRounding as _;
 
 impl Mindfrei {
     // ---------- Gliederung ----------
@@ -45,6 +46,10 @@ impl Mindfrei {
                 ui.add_space(if narrow || self.paper.is_none() { 40.0 } else { 18.0 });
                 let origin = ui.cursor().min;
                 self.outline_slots.begin(ui.ctx(), (narrow, w as i32, self.document), if self.paper.is_some() { usize::MAX } else { rows.len() }, false);
+                // außerhalb des Fensters reicht der Platz; Papier und Vorleseprogramme brauchen jede Zeile
+                let every_row = self.paper.is_some() || spoken::listening(ui.ctx());
+                let (wide, gap) = (ui.available_width(), ui.spacing().item_spacing.y);
+                let mut skipped = 0.0;
                 for &id in &rows {
                     let d = self.depth_rel(id);
                     let n = &self.s.map.nodes[id];
@@ -61,21 +66,30 @@ impl Mindfrei {
                     let number = self.s.map.style.numbering.then(|| self.s.map.number(id)).flatten().map(|num| ui.painter().layout_no_wrap(num, FontId::new(fs * 0.9, family(false)), k.dim));
                     let icons = draw::icons_of(&self.s.map, id);
                     let before = 36.0 + d as f32 * 26.0 + number.as_ref().map_or(0.0, |g| g.size().x + 8.0) + icons.len() as f32 * 21.0;
-                    let room = (ui.available_width() - before - 40.0).max(120.0);
+                    let room = (wide - before - 40.0).max(120.0);
                     let long = long_text(ui, &n.text, FontId::new(fs, family(bold)), color, room);
                     let more = long.as_ref().map_or(0.0, |g| g.size().y - g.rows.first().map_or(0.0, |r| r.height()));
-                    let h = fs * 1.55 + more + if detail { 16.0 } else { 0.0 };
-                    let (row, resp) = ui.allocate_exact_size(vec2(ui.available_width(), h), Sense::click());
+                    let h = (fs * 1.55 + more + if detail { 16.0 } else { 0.0 }).round_ui();
+                    let editing = self.edit.as_ref().is_some_and(|e| e.id == id);
+                    let at = pos2(origin.x, ui.cursor().top() + skipped);
+                    // auf- und zuklappen, umhängen: die Zeile gleitet an ihren Platz
+                    let seen = self.outline_slots.place(ui.ctx(), id, (at - origin).to_pos2());
+                    let away = !ui.is_rect_visible(Rect::from_min_size(at + seen.shift, vec2(wide, h)));
+                    if away && !editing && !every_row && self.center_on != Some(id) {
+                        skipped += h + gap;
+                        continue;
+                    }
+                    if skipped > 0.0 {
+                        ui.allocate_space(vec2(wide, skipped - gap));
+                        skipped = 0.0;
+                    }
+                    let (row, resp) = ui.allocate_exact_size(vec2(wide, h), Sense::click());
                     if self.center_on == Some(id) {
                         ui.scroll_to_rect(row, None);
                         self.center_on = None;
                     }
-                    let editing = self.edit.as_ref().is_some_and(|e| e.id == id);
-                    // außerhalb des Fensters reicht der Platz; für das Papier zählt jede Zeile
-                    // auf- und zuklappen, umhängen: die Zeile gleitet an ihren Platz
-                    let seen = self.outline_slots.place(ui.ctx(), id, (row.min - origin).to_pos2());
                     let row = row.translate(seen.shift);
-                    if !editing && self.paper.is_none() && !ui.is_rect_visible(row) {
+                    if away && !editing && self.paper.is_none() {
                         continue;
                     }
                     let n = &self.s.map.nodes[id];
@@ -208,6 +222,9 @@ impl Mindfrei {
                     if resp.double_clicked() {
                         self.start_edit(id, false, None);
                     }
+                }
+                if skipped > 0.0 {
+                    ui.allocate_space(vec2(wide, skipped - gap));
                 }
                 ui.add_space(40.0);
                 });

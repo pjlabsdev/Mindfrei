@@ -4,7 +4,7 @@ use super::*;
 
 impl Map {
     pub fn new(root_text: &str) -> Self {
-        Self { nodes: vec![Node::new(root_text)], root: 0, arrows: Vec::new(), style: MapStyle::default(), page_title: String::new(), pages: Vec::new(), page_index: 0 }
+        Self { nodes: vec![Node::new(root_text)].into(), root: 0, arrows: Vec::new(), style: MapStyle::default(), page_title: String::new(), pages: Vec::new(), page_index: 0 }
     }
 
     /// Anzahl der Seiten (diese eingeschlossen).
@@ -267,7 +267,7 @@ impl Map {
             n.children = n.children.iter().filter_map(|&c| map[c]).collect();
             nodes.push(n);
         }
-        self.nodes = nodes;
+        self.nodes = nodes.into();
         self.root = 0;
         self.arrows = self
             .arrows

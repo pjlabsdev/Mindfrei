@@ -187,7 +187,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             let n = &mut s.map.nodes[id];
             let today = crate::model::today_day();
             // ein mitgegebenes vollständiges Ende bestimmt auch das Jahr des Starts
-            let new_end = str_param(p, "end").and_then(crate::model::normalize_date).as_deref().and_then(crate::more::day_number);
+            let new_end = str_param(p, "end").and_then(crate::model::date_day);
             for (key, attr) in [("start", TASK_START), ("end", TASK_END)] {
                 if let Some(v) = p.get(key) {
                     match v.as_str().map(str::trim).filter(|t| !t.is_empty()) {

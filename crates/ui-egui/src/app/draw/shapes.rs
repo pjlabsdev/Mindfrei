@@ -356,6 +356,11 @@ thread_local! {
     pub(super) static ICON_HITS: std::cell::RefCell<Vec<(Rect, NodeId, String)>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
+#[cfg(test)]
+pub fn icon_hits() -> Vec<(Rect, NodeId, String)> {
+    ICON_HITS.with(|h| h.borrow().clone())
+}
+
 /// Name der Trefferfläche für das Link-Zeichen hinter dem Text (für [`icon_hit`]).
 pub const LINK_MARK: &str = "link-mark";
 /// Sprechblase am Punkt: ein Klick zeigt die Kommentare

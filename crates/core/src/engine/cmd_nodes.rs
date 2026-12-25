@@ -299,9 +299,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             Ok(json!({}))
         }),
         cmd!("view.expandAll", "Alles ausklappen", ["Ansicht", "Gliederung"], None, "{}", always, |s, _| {
-            for n in s.map.nodes.iter_mut() {
-                n.folded = false;
-            }
+            s.map.nodes.change(|n| n.folded, |n| n.folded = false);
             Ok(json!({}))
         }),
     ]

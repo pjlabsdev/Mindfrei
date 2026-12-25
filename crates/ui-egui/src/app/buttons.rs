@@ -325,7 +325,7 @@ fn fingerprint(s: &egui::Shape, h: &mut impl Hasher, texts: &mut Vec<(Rect, Stri
 /// Dieselbe Map mit anderen Nummern für Themen und Beziehungen.
 fn renumber(s: &mut Session) {
     let last = s.map.nodes.len() - 1;
-    s.map.nodes.reverse();
+    s.map.nodes = s.map.nodes.iter().rev().cloned().collect();
     for n in &mut s.map.nodes {
         n.parent = n.parent.map(|p| last - p);
         n.children.iter_mut().for_each(|c| *c = last - *c);
@@ -439,6 +439,10 @@ const EXPECTED_NO_EFFECT: &[&str] = &[
     "Start: Mindmap",
     // Art in der Seitenleiste: der Punkt ist schon eine Aufgabe
     "Start: Aufgabe",
+    // „Thema formatieren“: Seite, Unterseite und Auswahl sind schon gewählt
+    "Start: Formoptionen",
+    "Start: Füllung und Linie",
+    "Start: Automatisch",
     "Gestalten: Mindmap",
     "Ansicht: Mindmap",
     // gilt schon; ein Klick auf den Balken wählt die schon ausgewählte Aufgabe

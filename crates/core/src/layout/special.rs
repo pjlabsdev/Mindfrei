@@ -17,7 +17,7 @@ pub(super) fn spine_column(cx: &Ctx, c: NodeId, x: f32, off: f32, below: bool) -
         let mut kb = cx.block(k, list_dir);
         let dy = if below { ly - kb.bbox.y } else { ly - kb.bbox.bottom() };
         kb.shift(node.x + indent, dy);
-        let gap = list_gap(kb.items.len() > 1);
+        let gap = list_gap(kb.has_more());
         ly = if below { kb.bbox.bottom() + gap } else { kb.bbox.y - gap };
         y0 = y0.min(kb.bbox.y);
         y1 = y1.max(kb.bbox.bottom());
@@ -45,7 +45,7 @@ pub(super) fn table_layout(cx: &Ctx, root: NodeId, kids: &[NodeId], kind: Layout
     // Zelle: Punkt mit seinen Unterpunkten als eingerückte Liste, ohne Linie zum Kopf
     let cell = |id: NodeId| -> Block {
         let mut b = cx.block(id, Dir::List);
-        b.items[0].2 = Dir::Spine;
+        b.node.2 = Dir::Spine;
         b
     };
     let across = kind == LayoutKind::Matrix;
@@ -66,7 +66,7 @@ pub(super) fn table_layout(cx: &Ctx, root: NodeId, kids: &[NodeId], kind: Layout
                     for mut b in cx.kids(c).into_iter().map(cell) {
                         let dy = y - b.bbox.y;
                         b.shift(0.0, dy);
-                        y = b.bbox.bottom() + list_gap(b.items.len() > 1);
+                        y = b.bbox.bottom() + list_gap(b.has_more());
                         match col.as_mut() {
                             Some(cb) => cb.absorb(b),
                             None => col = Some(b),
@@ -90,7 +90,7 @@ pub(super) fn table_layout(cx: &Ctx, root: NodeId, kids: &[NodeId], kind: Layout
     let ncols = grid.iter().map(Vec::len).max().unwrap_or(0);
     let mut colw = vec![60.0f32; ncols];
     let mut rowh = vec![30.0f32; grid.len()];
-    let first = |b: &Block| b.items[0].1.center().1 - b.bbox.y;
+    let first = |b: &Block| b.node.1.center().1 - b.bbox.y;
     for (r, row) in grid.iter().enumerate() {
         line[r] = row.iter().flatten().map(first).fold(0.0, f32::max);
         for (c, b) in row.iter().enumerate() {
@@ -124,7 +124,7 @@ pub(super) fn table_layout(cx: &Ctx, root: NodeId, kids: &[NodeId], kind: Layout
             if let Some(mut b) = b {
                 // Spaltenköpfe mittig über ihrer Spalte, alles andere links ausgerichtet
                 let inset = if head && !across { (w - b.bbox.w) / 2.0 } else { pad };
-                let (dx, dy) = (x + inset - b.bbox.x, y + pad + line[r] - b.items[0].1.center().1);
+                let (dx, dy) = (x + inset - b.bbox.x, y + pad + line[r] - b.node.1.center().1);
                 b.shift(dx, dy);
                 out.absorb(b);
             }
@@ -136,7 +136,7 @@ pub(super) fn table_layout(cx: &Ctx, root: NodeId, kids: &[NodeId], kind: Layout
     // Zusammenfassungen der Hauptäste: neben ihrer Zeile bzw. unter ihrer Spalte
     outer_summaries(cx, &mut out, kids, if across { Outer::Right } else { Outer::Below });
     // Mitte des zentralen Themas in den Ursprung wie bei den anderen Anordnungen
-    let (cx0, cy0) = out.items[0].1.center();
+    let (cx0, cy0) = out.node.1.center();
     out.shift(-cx0, -cy0);
     for p in &mut panels {
         p.rect.x -= cx0;
@@ -188,8 +188,9 @@ pub(super) fn outer_summaries(cx: &Ctx, b: &mut Block, ids: &[NodeId], place: Ou
         return;
     }
     // Ausdehnung jedes Asts (Eltern stehen vor ihren Kindern)
-    let mut ext: std::collections::HashMap<NodeId, Rect> = b.items.iter().map(|i| (i.0, i.1)).collect();
-    for i in b.items.iter().rev() {
+    let items = b.flat().items;
+    let mut ext: std::collections::HashMap<NodeId, Rect> = items.iter().map(|i| (i.0, i.1)).collect();
+    for i in items.iter().rev() {
         let r = ext[&i.0];
         if let Some(e) = cx.map.nodes[i.0].parent.and_then(|p| ext.get_mut(&p)) {
             *e = union(*e, r);

@@ -31,21 +31,21 @@ pub(super) fn rows(cx: &Ctx, root: NodeId, kids: &[NodeId], (rw, rh): (f32, f32)
         let (w, h) = cx.size(c);
         let node = Rect { x: indent, y: 0.0, w, h };
         let mut row = Block::new(c, node, Dir::List, 1);
-        let (mut x, mut end) = (left, node.right());
+        // die Achse endet am letzten Punkt, nicht an dessen Liste
+        let (mut x, mut end, mut stop) = (left, node.right(), node.right());
         let (mut y0, mut y1) = (f32::MAX, f32::MIN);
         for (mut kb, cw) in cells.into_iter().zip(&colw) {
-            kb.items[0].2 = Dir::Spine;
+            kb.node.2 = Dir::Spine;
             // Unterpunkt steht auf der Achse der Zeile (Unterstrich = Achse), Kästen mittig darauf
-            let k = kb.items[0].1;
+            let k = kb.node.1;
             let (dx, dy) = (x - kb.bbox.x, node.center().1 - if under { k.bottom() } else { k.center().1 });
             kb.shift(dx, dy);
             x += cw + 28.0 * space;
             end = kb.bbox.right();
+            stop = stop.max(kb.node.1.right());
             (y0, y1) = (y0.min(kb.bbox.y), y1.max(kb.bbox.bottom()));
             row.absorb(kb);
         }
-        // die Achse endet am letzten Punkt, nicht an dessen Liste
-        let stop = row.items.iter().filter(|i| i.2 == Dir::Spine).map(|i| i.1.right()).fold(node.right(), f32::max);
         if y1 > y0 {
             if let Some((sw, sh)) = cx.summary_size(c) {
                 let at = end + SUMMARY_GAP / 2.0;
@@ -91,7 +91,7 @@ pub(super) fn grid(cx: &Ctx, kids: &[NodeId], rh: f32, all: &mut Block, out: &mu
     let mut colw = vec![0.0f32; n];
     let mut rowh = vec![0.0f32; kids.len().div_ceil(n)];
     for (i, b) in blocks.iter_mut().enumerate() {
-        b.items[0].2 = Dir::Down;
+        b.node.2 = Dir::Down;
         colw[i % n] = colw[i % n].max(b.bbox.w + 2.0 * TILE_PAD);
         rowh[i / n] = rowh[i / n].max(b.bbox.h + 2.0 * TILE_PAD);
     }
@@ -107,7 +107,7 @@ pub(super) fn grid(cx: &Ctx, kids: &[NodeId], rh: f32, all: &mut Block, out: &mu
         for (w, mut b) in colw.iter().zip(blocks.by_ref()) {
             let (dx, dy) = (x + TILE_PAD - b.bbox.x, top + TILE_PAD - b.bbox.y);
             b.shift(dx, dy);
-            let (id, node) = (b.items[0].0, b.items[0].1);
+            let (id, node) = (b.node.0, b.node.1);
             let at = node.center().0;
             let (bus, g0) = (top - row_gap / 2.0, first - row_gap / 2.0);
             // spätere Zeilen hängen an einem gemeinsamen Stamm links neben den Kacheln

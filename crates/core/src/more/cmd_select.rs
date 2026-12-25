@@ -29,7 +29,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
         let key = |m: &Map, id: NodeId| -> (i64, String) {
             let n = &m.nodes[id];
             let num = match by.as_str() {
-                "due" => n.attr(crate::model::TASK_END).or(n.attr(crate::model::TASK_START)).and_then(crate::model::normalize_date).and_then(|d| day_number(&d)).unwrap_or(i64::MAX),
+                "due" => n.attr(crate::model::TASK_END).or(n.attr(crate::model::TASK_START)).and_then(crate::model::date_day).unwrap_or(i64::MAX),
                 "progress" => n.attr(crate::model::TASK_PROGRESS).and_then(|v| v.trim_end_matches('%').trim().parse::<f64>().ok()).map_or(-1, |v| v as i64),
                 "priority" => n.icons.iter().find_map(|i| i.strip_prefix("full-").and_then(|x| x.parse::<i64>().ok())).unwrap_or(99),
                 _ => 0,

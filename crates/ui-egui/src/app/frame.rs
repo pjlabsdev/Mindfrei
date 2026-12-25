@@ -79,6 +79,7 @@ impl Mindfrei {
         // zuletzt: Der Hinweis liegt über allem und kennt jeden Klick dieses Bildes
         self.notice_ui(&ctx, area);
         self.spoken_ui(&ctx);
+        self.stills.check(&ctx);
     }
 
     /// Alles außer dem Hinweis. Ergebnis: die Fläche, an deren oberem Rand er erscheint.

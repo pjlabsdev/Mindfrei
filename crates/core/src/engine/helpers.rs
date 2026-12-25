@@ -83,34 +83,20 @@ fn place(map: &Map, id: NodeId) -> Option<Place> {
     map.nodes.get(id).filter(|n| n.alive).map(|n| (n.parent, n.free.is_some(), map.side_of(id)))
 }
 
-/// Was `drop_stale_bends` vom Stand vor dem Befehl braucht; viel kleiner als eine Kopie der Map.
-pub(super) struct Places {
-    layout: LayoutKind,
-    nodes: Vec<Option<Place>>,
-}
-
-impl Places {
-    pub(super) fn of(map: &Map) -> Self {
-        Places { layout: map.style.layout, nodes: (0..map.nodes.len()).map(|i| place(map, i)).collect() }
-    }
-}
-
 /// Von Hand gebogene Äste sind als Versatz zu Anfang und Ende der Linie gespeichert. Hängt ein
 /// Punkt woanders, wechselt er die Seite oder ändert sich die Anordnung, zeigte die alte Biegung
 /// in die falsche Richtung (Schleife über den Elternpunkt): dann führt die Linie wieder automatisch.
-pub(super) fn drop_stale_bends(before: &Places, after: &mut Map) {
-    let relayout = before.layout != after.style.layout;
+pub(super) fn drop_stale_bends(before: &Map, after: &mut Map) {
+    let relayout = before.style.layout != after.style.layout;
     if relayout {
         // Freie Lagen gelten für die alte Anordnung: in der neuen lägen Punkte aufeinander.
         // Freie Themen (ohne Elternlinie) bleiben an ihrer Stelle.
-        for n in after.nodes.iter_mut() {
-            n.offset = None;
-        }
+        after.nodes.change(|n| n.offset.is_some(), |n| n.offset = None);
     }
     let stale: Vec<NodeId> = (0..after.nodes.len())
         .filter(|&i| after.nodes[i].alive && after.nodes[i].bend.is_some())
         // umgehängt, gelöst/eingefügt oder auf der anderen Seite
-        .filter(|&i| relayout || before.nodes.get(i).copied().flatten() != place(after, i))
+        .filter(|&i| relayout || place(before, i) != place(after, i))
         .collect();
     for i in stale {
         after.nodes[i].bend = None;

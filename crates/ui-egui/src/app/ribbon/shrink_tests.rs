@@ -50,6 +50,26 @@ fn every_tab_fits_every_window() {
     }
 }
 
+/// Nach dem Einteilen ist Ruhe: In keiner Breite entsteht ein Bild zweimal, weil das Menüband
+/// zwischen zwei Einteilungen schwankt.
+#[test]
+fn the_ribbon_comes_to_rest_in_every_width() {
+    let mut restless = Vec::new();
+    for tab in all_tabs() {
+        let mut p = at(tab, 1360.0);
+        for width in (760..1360).step_by(12) {
+            p.size.x = width as f32;
+            p.frames(vec![], 4);
+            let before = p.ctx.cumulative_pass_nr();
+            p.frames(vec![], 2);
+            if p.ctx.cumulative_pass_nr() - before > 2 {
+                restless.push(format!("{} bei {width}", tab_label(tab)));
+            }
+        }
+    }
+    assert!(restless.is_empty(), "{restless:?}");
+}
+
 /// Ohne Beschriftung müssen sich die Schaltflächen einer Gruppe am Symbol unterscheiden.
 #[test]
 fn small_groups_have_distinct_icons_and_folded_ones_their_own() {

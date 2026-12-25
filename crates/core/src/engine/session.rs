@@ -138,7 +138,7 @@ impl Session {
         let id = spec.id;
         crate::watch::begun();
         let before = (spec.undoable && !self.bundled).then(|| (self.map.clone(), self.sel, self.dirty));
-        let places = STRUCTURE_CMDS.contains(&id).then(|| Places::of(&self.map));
+        let places = STRUCTURE_CMDS.contains(&id).then(|| self.map.clone());
         let (nodes, quiet, bundled) = (self.map.nodes.len(), self.quiet, self.bundled);
         let path_before = self.path.clone();
         self.new_document = false;

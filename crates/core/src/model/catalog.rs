@@ -64,18 +64,28 @@ pub fn icon_label(name: &str) -> Option<&'static str> {
 /// Datum in gängiger Schreibweise erkennen und als JJJJ-MM-TT zurückgeben: 2026-12-30, 20261230,
 /// 30.12.2026, 30.12.26, 30122026, 301226, 2026/12/30, 30/12/2026 oder 2026.12.30.
 pub fn normalize_date(s: &str) -> Option<String> {
+    ymd(s).map(|(y, m, d)| format!("{y:04}-{m:02}-{d:02}"))
+}
+
+/// Tag eines geschriebenen Datums (wie `more::day_number`), ohne den Umweg über den Text.
+pub fn date_day(s: &str) -> Option<i64> {
+    ymd(s).map(|(y, m, d)| crate::more::day_of(y as i64, m as i64, d as i64))
+}
+
+fn ymd(s: &str) -> Option<(i32, u32, u32)> {
     let s = s.trim();
     // so stehen Daten in der Datei: Ansichten fragen sie für jede Aufgabe in jedem Bild ab
     if let [y1, y2, y3, y4, b'-', m1, m2, b'-', d1, d2] = *s.as_bytes() {
         if [y1, y2, y3, y4, m1, m2, d1, d2].iter().all(u8::is_ascii_digit) {
             let n = |a: u8, b: u8| (a - b'0') as u32 * 10 + (b - b'0') as u32;
-            return valid_ymd((n(y1, y2) * 100 + n(y3, y4)) as i32, n(m1, m2), n(d1, d2)).then(|| s.to_string());
+            let day = ((n(y1, y2) * 100 + n(y3, y4)) as i32, n(m1, m2), n(d1, d2));
+            return valid_ymd(day.0, day.1, day.2).then_some(day);
         }
     }
     let (y, m, d): (i32, u32, u32) = if s.chars().all(|c| c.is_ascii_digit()) {
         // nur Ziffern: JJJJMMTT, sonst TTMMJJJJ; mit kurzem Jahr TTMMJJ
         if s.len() == 6 {
-            return normalize_date(&format!("{}.{}.{}", &s[..2], &s[2..4], &s[4..]));
+            return ymd(&format!("{}.{}.{}", &s[..2], &s[2..4], &s[4..]));
         }
         if s.len() != 8 {
             return None;
@@ -99,7 +109,7 @@ pub fn normalize_date(s: &str) -> Option<String> {
             (y, b.parse().ok()?, a.parse().ok()?)
         }
     };
-    valid_ymd(y, m, d).then(|| format!("{y:04}-{m:02}-{d:02}"))
+    valid_ymd(y, m, d).then_some((y, m, d))
 }
 
 fn valid_ymd(y: i32, m: u32, d: u32) -> bool {

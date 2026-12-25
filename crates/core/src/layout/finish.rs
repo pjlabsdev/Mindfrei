@@ -33,8 +33,9 @@ pub(super) struct Extras {
 pub(super) fn finish(map: &Map, root: NodeId, kind: LayoutKind, all: Block, extras: Extras) -> Layout {
     let Extras { mut axes, mut links, joints, mut panels } = extras;
     let n = map.nodes.len();
-    let (mut placed, index) = place(n, &all.items, &all.callouts);
-    let mut summaries = all.summaries;
+    let flat = all.flat();
+    let (mut placed, index) = place(n, &flat.items, &flat.callouts);
+    let mut summaries = flat.summaries;
     let mut bounds = all.bbox;
     // Frei verschobene Punkte: Teilbaum um die gespeicherte Verschiebung versetzen.
     // Verschachtelte Verschiebungen addieren sich, weil jeder Nachfahre mitwandert.

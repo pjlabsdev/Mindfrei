@@ -3,62 +3,90 @@
 use super::*;
 use crate::textfmt;
 
+/// Punkt in einem Block: Rechteck, Richtung und Tiefe.
+pub(super) type Item = (NodeId, Rect, Dir, usize);
+
 /// Ein fertig angeordneter Teilbaum mit Koordinaten relativ zu seinem Bezugspunkt:
 /// Right/Left: Mitte der linken/rechten Kante des Knotens bei (0,0);
 /// Down/Up: Mitte der oberen/unteren Kante bei (0,0); List/ListUp: linke obere/untere Ecke bei (0,0).
+///
+/// Aufgenommene Blöcke bleiben Blöcke mit eigenem Bezug. Einen Teilbaum zu verschieben kostet so
+/// nichts; erst `flat` rechnet einmal alle Stellen aus.
 pub(super) struct Block {
-    pub(super) items: Vec<(NodeId, Rect, Dir, usize)>,
+    pub(super) node: Item,
+    /// weitere Punkte (Ringe setzen alle selbst)
+    pub(super) items: Vec<Item>,
     pub(super) summaries: Vec<SummaryBox>,
     pub(super) callouts: Vec<(NodeId, Rect)>,
     /// Umrandungen im Block (Punkt samt allem, was dazugehört, mit Rand)
     pub(super) frames: Vec<Rect>,
     pub(super) bbox: Rect,
+    /// Aufgenommene Blöcke, um `rest` versetzt
+    kids: Vec<Block>,
+    rest: (f32, f32),
+}
+
+/// Alles aus einem Block an seiner endgültigen Stelle, Eltern vor ihren Unterpunkten.
+#[derive(Default)]
+pub(super) struct Flat {
+    pub(super) items: Vec<Item>,
+    pub(super) summaries: Vec<SummaryBox>,
+    pub(super) callouts: Vec<(NodeId, Rect)>,
+    pub(super) frames: Vec<Rect>,
+}
+
+fn moved(r: Rect, d: (f32, f32)) -> Rect {
+    Rect { x: r.x + d.0, y: r.y + d.1, ..r }
 }
 
 impl Block {
     pub(super) fn shift(&mut self, dx: f32, dy: f32) {
-        for it in &mut self.items {
-            it.1.x += dx;
-            it.1.y += dy;
+        let d = (dx, dy);
+        for it in std::iter::once(&mut self.node).chain(&mut self.items) {
+            it.1 = moved(it.1, d);
         }
-        for s in &mut self.summaries {
-            s.label.x += dx;
-            s.label.y += dy;
-            match s.dir {
-                Dir::Right | Dir::Left | Dir::List | Dir::ListUp => {
-                    s.span = (s.span.0 + dy, s.span.1 + dy);
-                    s.at += dx;
-                }
-                _ => {
-                    s.span = (s.span.0 + dx, s.span.1 + dx);
-                    s.at += dy;
-                }
-            }
+        self.summaries.iter_mut().for_each(|s| s.shift(d));
+        for r in self.callouts.iter_mut().map(|c| &mut c.1).chain(&mut self.frames).chain([&mut self.bbox]) {
+            *r = moved(*r, d);
         }
-        for c in &mut self.callouts {
-            c.1.x += dx;
-            c.1.y += dy;
-        }
-        for f in &mut self.frames {
-            f.x += dx;
-            f.y += dy;
-        }
-        self.bbox.x += dx;
-        self.bbox.y += dy;
+        self.rest = (self.rest.0 + dx, self.rest.1 + dy);
     }
-    pub(super) fn absorb(&mut self, other: Block) {
+    pub(super) fn absorb(&mut self, mut other: Block) {
         self.bbox = union(self.bbox, other.bbox);
-        self.items.extend(other.items);
-        self.summaries.extend(other.summaries);
-        self.callouts.extend(other.callouts);
-        self.frames.extend(other.frames);
+        if self.rest != (0.0, 0.0) {
+            other.shift(-self.rest.0, -self.rest.1);
+        }
+        self.kids.push(other);
     }
     pub(super) fn new(id: NodeId, node: Rect, dir: Dir, depth: usize) -> Block {
-        Block { items: vec![(id, node, dir, depth)], summaries: Vec::new(), callouts: Vec::new(), frames: Vec::new(), bbox: node }
+        Block { node: (id, node, dir, depth), items: Vec::new(), summaries: Vec::new(), callouts: Vec::new(), frames: Vec::new(), bbox: node, kids: Vec::new(), rest: (0.0, 0.0) }
     }
-    /// Belegte Flächen: Punkte, Sprechblasen, Zusammenfassungen und Umrandungen.
+    /// Enthält der Block mehr als seinen ersten Punkt?
+    pub(super) fn has_more(&self) -> bool {
+        !self.items.is_empty() || !self.kids.is_empty()
+    }
+    pub(super) fn flat(&self) -> Flat {
+        let mut out = Flat::default();
+        self.flatten((0.0, 0.0), &mut out);
+        out
+    }
+    fn flatten(&self, d: (f32, f32), out: &mut Flat) {
+        out.items.extend(std::iter::once(&self.node).chain(&self.items).map(|i| (i.0, moved(i.1, d), i.2, i.3)));
+        let inner = (d.0 + self.rest.0, d.1 + self.rest.1);
+        for k in &self.kids {
+            crate::model::deep(|| k.flatten(inner, out));
+        }
+        out.summaries.extend(self.summaries.iter().map(|s| {
+            let mut s = s.clone();
+            s.shift(d);
+            s
+        }));
+        out.callouts.extend(self.callouts.iter().map(|c| (c.0, moved(c.1, d))));
+        out.frames.extend(self.frames.iter().map(|f| moved(*f, d)));
+    }
+    /// Belegte Flächen: Punkte (der erste zuerst), Sprechblasen, Zusammenfassungen und Umrandungen.
     pub(super) fn areas(&self) -> Vec<Rect> {
-        self.items.iter().map(|i| i.1).chain(self.callouts.iter().map(|c| c.1)).chain(self.summaries.iter().map(|s| s.label)).chain(self.frames.iter().copied()).collect()
+        self.flat().areas()
     }
     /// Sprechblase festlegen und ihren Platz zum Block nehmen.
     pub(super) fn put_callout(&mut self, id: NodeId, r: Rect) {
@@ -67,12 +95,44 @@ impl Block {
     }
 }
 
+impl Flat {
+    pub(super) fn areas(&self) -> Vec<Rect> {
+        self.items.iter().map(|i| i.1).chain(self.callouts.iter().map(|c| c.1)).chain(self.summaries.iter().map(|s| s.label)).chain(self.frames.iter().copied()).collect()
+    }
+}
+
+/// Sehr tiefe Maps: die Blöcke der Reihe nach freigeben, nicht ineinander.
+impl Drop for Block {
+    fn drop(&mut self) {
+        let mut left = std::mem::take(&mut self.kids);
+        while let Some(mut b) = left.pop() {
+            left.append(&mut b.kids);
+        }
+    }
+}
+
 pub(super) struct Ctx<'a> {
     pub(super) map: &'a Map,
     pub(super) kind: LayoutKind,
     pub(super) measure: &'a Measure<'a>,
     pub(super) text_w: &'a TextWidth<'a>,
-    pub(super) root_depth: usize,
+    /// Tiefe unter der Mitte der Ansicht je Punkt; die Größe wird erst beim ersten Fragen gemessen
+    depths: Vec<usize>,
+    sizes: Vec<std::cell::Cell<Option<(f32, f32)>>>,
+}
+
+impl<'a> Ctx<'a> {
+    pub(super) fn new(map: &'a Map, root: NodeId, kind: LayoutKind, measure: &'a Measure<'a>, text_w: &'a TextWidth<'a>) -> Self {
+        let mut depths = vec![0; map.nodes.len()];
+        let mut stack = vec![root];
+        while let Some(id) = stack.pop() {
+            for &c in &map.nodes[id].children {
+                depths[c] = depths[id] + 1;
+                stack.push(c);
+            }
+        }
+        Ctx { map, kind, measure, text_w, depths, sizes: vec![Default::default(); map.nodes.len()] }
+    }
 }
 
 impl Ctx<'_> {
@@ -100,10 +160,14 @@ impl Ctx<'_> {
         }
     }
     pub(super) fn depth(&self, id: NodeId) -> usize {
-        self.map.depth(id).saturating_sub(self.root_depth)
+        self.depths[id]
     }
     pub(super) fn size(&self, id: NodeId) -> (f32, f32) {
-        (self.measure)(id, self.depth(id))
+        self.sizes[id].get().unwrap_or_else(|| {
+            let size = (self.measure)(id, self.depth(id));
+            self.sizes[id].set(Some(size));
+            size
+        })
     }
     /// Größe der Sprechblase (Innenabstand wie beim Zeichnen); `text_w` misst in der Standardgröße.
     pub(super) fn callout_size(&self, id: NodeId) -> Option<(f32, f32)> {
@@ -190,7 +254,7 @@ impl Ctx<'_> {
         let d = self.depth(id);
         if matches!(dir, Dir::Down | Dir::Up) && self.hangs(d, &self.kids(id)) {
             let mut b = self.block(id, if dir == Dir::Down { Dir::List } else { Dir::ListUp });
-            b.items[0].2 = dir;
+            b.node.2 = dir;
             b.shift(-w / 2.0, 0.0);
             return b;
         }
@@ -270,7 +334,7 @@ impl Ctx<'_> {
                     y0 = y0.min(k.bbox.y);
                     y1 = y1.max(k.bbox.bottom());
                     right = right.max(k.bbox.right());
-                    let gap = if d == 0 { gap } else { list_gap(k.items.len() > 1) };
+                    let gap = if d == 0 { gap } else { list_gap(k.has_more()) };
                     cursor = if up { k.bbox.y - gap } else { k.bbox.bottom() + gap };
                     b.absorb(k);
                 }
@@ -283,9 +347,11 @@ impl Ctx<'_> {
             }
             Dir::Free | Dir::Spine => {}
         }
-        let taken: Vec<Rect> = b.areas().split_off(1);
-        if let Some(r) = self.callout_rect(id, node, dir, &taken) {
-            b.put_callout(id, r);
+        if self.map.nodes[id].callout.is_some() {
+            let taken: Vec<Rect> = b.areas().split_off(1);
+            if let Some(r) = self.callout_rect(id, node, dir, &taken) {
+                b.put_callout(id, r);
+            }
         }
         self.frame(&mut b, id);
         b
@@ -324,7 +390,7 @@ impl Ctx<'_> {
             let dy = cursor - k.bbox.y;
             cursor += k.bbox.h + gap;
             k.shift(0.0, dy);
-            let at = k.items[0].1.center().1 + self.line_off(k.items[0].0);
+            let at = k.node.1.center().1 + self.line_off(k.node.0);
             ends = (if i == 0 { at } else { ends.0 }, at);
         }
         blocks.iter_mut().for_each(|k| k.shift(0.0, line - (ends.0 + ends.1) / 2.0));
@@ -340,7 +406,7 @@ pub(super) fn line_up(mut blocks: Vec<Block>, gap: f32) -> Vec<Block> {
         let dx = cursor - k.bbox.x;
         cursor += k.bbox.w + gap;
         k.shift(dx, 0.0);
-        let at = k.items[0].1.center().0;
+        let at = k.node.1.center().0;
         ends = (if i == 0 { at } else { ends.0 }, at);
     }
     blocks.iter_mut().for_each(|k| k.shift(-(ends.0 + ends.1) / 2.0, 0.0));
