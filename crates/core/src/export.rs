@@ -69,7 +69,7 @@ pub fn document(map: &Map, format: &str, scope: Scope, pngs: Option<&[Vec<u8>]>)
         "txt" | "outline" => join(&|m| crate::engine::outline_text(m, m.root)).into_bytes(),
         "mm" => crate::mm::write(map).into_bytes(),
         "csv" => crate::more::tasks_csv(&maps).into_bytes(),
-        "json" => serde_json::to_string_pretty(&if maps.len() == 1 { crate::more::json_tree(maps[0]) } else { serde_json::json!({"format": "mindfrei-json", "version": 1, "pages": maps.iter().map(|m| crate::more::json_tree(m)).collect::<Vec<_>>()}) }).unwrap_or_default().into_bytes(),
+        "json" => crate::more::json_pages(&list).into_bytes(),
         "km" => {
             if maps.len() > 1 {
                 return Err(".km-Dateien haben nur eine Seite – bitte nur die aktuelle Seite exportieren".into());

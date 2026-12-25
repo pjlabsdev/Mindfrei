@@ -139,7 +139,8 @@ pub fn escape(s: &str) -> String {
             '"' => o.push_str("&quot;"),
             '\n' | '\u{b}' | '\u{c}' => o.push_str("&#xa;"),
             '\t' => o.push_str("&#x9;"),
-            '\r' => {}
+            // auch die beiden letzten sind in XML verboten: Word öffnete die Datei nicht
+            '\r' | '\u{fffe}' | '\u{ffff}' => {}
             c if (c as u32) < 0x20 => {}
             c => o.push(c),
         }

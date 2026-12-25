@@ -177,13 +177,13 @@ pub const FONT_SIZES: [f32; 16] = [8.0, 9.0, 10.0, 11.0, 12.0, 14.0, 16.0, 18.0,
 /// Entfernt Steuerzeichen, die in XML nicht erlaubt sind (aus Word/PowerPoint eingefügt).
 /// Weicher Zeilenumbruch (U+000B) wird zum Zeilenumbruch, Tab bleibt.
 pub fn clean_text(s: &str) -> String {
-    if !s.chars().any(|c| (c as u32) < 0x20 && c != '\n' && c != '\t') {
+    if !s.chars().any(|c| ((c as u32) < 0x20 && c != '\n' && c != '\t') || matches!(c, '\u{fffe}' | '\u{ffff}')) {
         return s.to_string();
     }
     s.chars()
         .filter_map(|c| match c {
             '\u{b}' | '\u{c}' => Some('\n'),
-            '\r' => None,
+            '\r' | '\u{fffe}' | '\u{ffff}' => None,
             c if (c as u32) < 0x20 && c != '\n' && c != '\t' => None,
             c => Some(c),
         })

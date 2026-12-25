@@ -1,29 +1,10 @@
-//! Zufallstests mit den Parametern, die jeder Befehl selbst nennt, und mit beschädigten Dateien.
-//! `FUZZ_SEED=100 FUZZ_COUNT=200 [FUZZ_FILES=Ordner] cargo test -p mindfrei-core --test fuzz -- --nocapture`
+//! Alle Befehle mit zufälligen Werten für die Parameter, die sie selbst nennen.
 
-use mindfrei_core::engine::{command_specs, Session};
+use super::*;
+use mindfrei_core::engine::command_specs;
 use mindfrei_core::mm;
-use serde_json::{json, Value};
+use serde_json::Value;
 use std::collections::BTreeMap;
-
-struct R(u64);
-
-impl R {
-    fn u(&mut self, n: usize) -> usize {
-        self.0 ^= self.0 << 13;
-        self.0 ^= self.0 >> 7;
-        self.0 ^= self.0 << 17;
-        (self.0 >> 11) as usize % n.max(1)
-    }
-
-    fn of<T: Clone>(&mut self, v: &[T]) -> T {
-        v[self.u(v.len())].clone()
-    }
-}
-
-fn setting(name: &str, or: u64) -> u64 {
-    std::env::var(name).ok().and_then(|v| v.parse().ok()).unwrap_or(or)
-}
 
 /// Namen und Auswahlwerte aus der Beschreibung der Parameter: `dir: up|down` → („dir“, [up, down]).
 fn named(params: &str) -> Vec<(String, Vec<String>)> {
@@ -112,35 +93,6 @@ fn value(r: &mut R, name: &str, choices: &[String], s: &Session, deep: usize) ->
     }
 }
 
-fn picture() -> String {
-    let img = image::RgbImage::from_fn(12, 8, |x, y| image::Rgb([x as u8 * 20, y as u8 * 30, 90]));
-    let mut buf = std::io::Cursor::new(Vec::new());
-    img.write_to(&mut buf, image::ImageFormat::Png).unwrap();
-    mindfrei_core::media::embed_bytes(&buf.into_inner()).unwrap()
-}
-
-fn sample() -> Session {
-    let mut s = Session::default();
-    let root = s.map.root;
-    for i in 0..4 {
-        let a = s.map.add_child(root, &format!("Ast {i}"));
-        for j in 0..3 {
-            let b = s.map.add_child(a, &format!("Punkt {i}.{j}"));
-            s.map.nodes[b].set_attr("Start", Some(&format!("2026-0{}-1{j}", i + 1)));
-            s.map.nodes[b].set_attr("Ende", Some(&format!("2026-0{}-2{j}", i + 1)));
-            s.map.add_child(b, "Blatt");
-        }
-    }
-    let (a, b) = (s.map.nodes[root].children[0], s.map.nodes[root].children[2]);
-    s.execute("table.create", json!({"id": a, "rows": 3, "cols": 3})).unwrap();
-    s.execute("node.comment", json!({"id": b, "text": "Kommentar"})).unwrap();
-    let c = s.map.nodes[root].children[1];
-    s.map.nodes[c].image = Some(picture().into());
-    s.execute("node.tags", json!({"id": c, "tags": ["wichtig", "neu"]})).unwrap();
-    s.execute("arrow.add", json!({"from": a, "to": b, "label": "hängt ab"})).unwrap();
-    s
-}
-
 /// Nicht im Zufallstest: Befehle, die Dateien oder die Einstellungen dieses Rechners anfassen.
 fn touches_disk(id: &str, params: &str) -> bool {
     let store = ["file.", "sheet.", "app.", "macro.", "spell.", "grid.setDefault", "color.", "colors.", "font.install", "logs."];
@@ -217,117 +169,6 @@ fn commands_survive_their_own_parameters() {
     }
     for (what, how) in &wrong {
         println!("FUND {what}\n     {how}");
-    }
-    assert!(wrong.is_empty(), "{} Funde", wrong.len());
-}
-
-/// Bytes an einer Stelle ändern, streichen, verdoppeln, abschneiden oder durch Tückisches ersetzen.
-fn damage(r: &mut R, data: &mut Vec<u8>) {
-    const NASTY: &[&[u8]] = &[b"<", b">", b"&#xFFFF;", b"&", b"\"", b"{", b"[[[[", b"]", b"null", b"-1", b"1e999", b"99999999999999999999", b"\0", b"\xff\xfe", "ä€😀".as_bytes(), b"</node>", b"<node>", b"\n\n", b"%", b"NaN"];
-    for _ in 0..1 + r.u(4) {
-        if data.is_empty() {
-            return;
-        }
-        let at = r.u(data.len());
-        let end = (at + 1 + r.u(60)).min(data.len());
-        match r.u(7) {
-            0 => data[at] = r.u(256) as u8,
-            1 => data[at] ^= 1 << r.u(8),
-            2 => drop(data.drain(at..end)),
-            3 => {
-                let part = data[at..end].to_vec();
-                data.splice(at..at, part);
-            }
-            4 if r.u(4) == 0 => data.truncate(at),
-            // eine Zahl oder ein Wort wird tückisch
-            5 => {
-                let from = (at..data.len()).find(|&i| data[i].is_ascii_digit()).unwrap_or(at);
-                let to = (from..data.len()).find(|&i| !data[i].is_ascii_digit()).unwrap_or(from);
-                data.splice(from..to, r.of(NASTY).iter().copied());
-            }
-            _ => drop(data.splice(at..at, r.of(NASTY).iter().copied())),
-        }
-    }
-}
-
-/// In einem Zip-Paket einen Teil beschädigen: Als Ganzes verändert, scheitert es nur an der Prüfsumme.
-fn damage_inside(r: &mut R, zipped: &[u8]) -> Option<Vec<u8>> {
-    use std::io::{Read, Write};
-    let mut from = zip::ZipArchive::new(std::io::Cursor::new(zipped)).ok()?;
-    let hit = r.u(from.len());
-    let mut to = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
-    for i in 0..from.len() {
-        let mut part = from.by_index(i).ok()?;
-        let name = part.name().to_string();
-        let mut data = Vec::new();
-        part.read_to_end(&mut data).ok()?;
-        if i == hit {
-            damage(r, &mut data);
-        }
-        to.start_file(name, zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Stored)).ok()?;
-        to.write_all(&data).ok()?;
-    }
-    Some(to.finish().ok()?.into_inner())
-}
-
-#[test]
-fn damaged_files_do_not_crash() {
-    let dir = std::env::temp_dir().join(format!("mindfrei-fuzz-{}", std::process::id()));
-    std::fs::create_dir_all(&dir).unwrap();
-    let mut s = sample();
-    let mut files = Vec::new();
-    for ext in ["mm", "opml", "md", "txt", "html", "docx", "xmind", "mmap", "json", "km"] {
-        let path = dir.join(format!("heil.{ext}"));
-        s.execute("file.export", json!({"path": path, "format": ext})).unwrap_or_else(|e| panic!("{ext}: {e}"));
-        files.push((ext.to_string(), std::fs::read(&path).unwrap()));
-    }
-    // weitere Dateien, etwa PDF aus der App oder Beispiele anderer Programme
-    for f in std::env::var("FUZZ_FILES").iter().flat_map(|d| std::fs::read_dir(d).unwrap()) {
-        let f = f.unwrap().path();
-        files.push((f.extension().unwrap().to_string_lossy().into(), std::fs::read(&f).unwrap()));
-    }
-    let mut wrong = BTreeMap::<String, String>::new();
-    let from = setting("FUZZ_SEED", 1);
-    for seed in from..from + setting("FUZZ_COUNT", 12) * 20 {
-        for (ext, whole) in &files {
-            let mut r = R(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1);
-            let mut data = whole.clone();
-            if data.starts_with(b"PK") && r.u(8) > 0 {
-                data = damage_inside(&mut r, &data).unwrap();
-            } else {
-                damage(&mut r, &mut data);
-            }
-            let path = dir.join(format!("kaputt.{ext}"));
-            std::fs::write(&path, &data).unwrap();
-            let began = std::time::Instant::now();
-            let read = std::panic::catch_unwind(|| mindfrei_core::import::import_file(&path));
-            let mut note = |what: String| {
-                wrong.entry(format!("{ext}: {what}")).or_insert_with(|| {
-                    if std::env::var("FUZZ_KEEP").is_ok() {
-                        let _ = std::fs::write(dir.join(format!("fund-{seed}.{ext}")), &data);
-                    }
-                    format!("Startwert {seed}, {}", dir.display())
-                });
-            };
-            match read {
-                Err(_) => note("Absturz".into()),
-                Ok(Ok(map)) => {
-                    if let Err(e) = mm::parse(&mm::write(&map)) {
-                        note(format!("gelesen, aber gespeichert unlesbar: {}", e.0));
-                    }
-                }
-                Ok(Err(_)) => {}
-            }
-            if began.elapsed().as_secs_f32() > 3.0 {
-                note(format!("langsam, {:.1} s", began.elapsed().as_secs_f32()));
-            }
-        }
-    }
-    for (what, how) in &wrong {
-        println!("FUND {what}\n     {how}");
-    }
-    if std::env::var("FUZZ_KEEP").is_err() {
-        let _ = std::fs::remove_dir_all(&dir);
     }
     assert!(wrong.is_empty(), "{} Funde", wrong.len());
 }
