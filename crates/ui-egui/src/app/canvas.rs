@@ -806,7 +806,8 @@ impl Mindfrei {
             let alt = id != self.s.map.root && ui.input(|i| i.modifiers.alt);
             let target = hit_node(pos).filter(|&tg| !self.in_drag(tg));
             let copies = self.drag_copies(ui.input(|i| i.modifiers));
-            let alt = alt && (!copies || target.is_some());
+            // ohne freie Lage hängt schon das einfache Ziehen um, dort kopiert die Wahltaste
+            let alt = alt && (!copies || floating && target.is_some());
             if !floating || alt {
                 if let Some(tid) = target {
                     if let Some(tp) = layout.get(tid) {
