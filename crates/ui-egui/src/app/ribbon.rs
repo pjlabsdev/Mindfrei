@@ -72,7 +72,28 @@ pub(in crate::app) use style_gallery::*;
 pub use font_picker::*;
 
 /// Ob die Oberfläche gerade dunkel ist (pro Bild gesetzt).
-pub static UI_DARK: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+#[cfg(not(test))]
+static UI_DARK: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+// in Tests je Faden, damit parallele Tests sich hell und dunkel nicht gegenseitig umstellen
+#[cfg(test)]
+thread_local! {
+    static UI_DARK: std::sync::atomic::AtomicBool = const { std::sync::atomic::AtomicBool::new(false) };
+}
+
+fn with_ui_dark<R>(f: impl FnOnce(&std::sync::atomic::AtomicBool) -> R) -> R {
+    #[cfg(test)]
+    return UI_DARK.with(f);
+    #[cfg(not(test))]
+    f(&UI_DARK)
+}
+
+pub fn ui_dark() -> bool {
+    with_ui_dark(|d| d.load(std::sync::atomic::Ordering::Relaxed))
+}
+
+pub fn set_ui_dark(dark: bool) {
+    with_ui_dark(|d| d.store(dark, std::sync::atomic::Ordering::Relaxed));
+}
 
 /// Layout enthält das Aussehen der ganzen Map (Design, Text, Seite, Seitenhintergrund); das Aussehen
 /// der ausgewählten Punkte steht im Kontext-Register Format.
@@ -156,7 +177,7 @@ impl Tok {
     /// unabhängig vom Farbthema der Map.
     pub fn of(_t: &Theme) -> Self {
         // auf Papier immer hell
-        Self::palette(!super::output::on_paper() && UI_DARK.load(std::sync::atomic::Ordering::Relaxed))
+        Self::palette(!super::output::on_paper() && ui_dark())
     }
     pub fn palette(dark: bool) -> Self {
         let p = |l: u32, d: u32| {
