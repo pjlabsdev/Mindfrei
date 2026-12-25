@@ -143,7 +143,7 @@ pub const TABLE: &[(usize, &str, &str, &str)] = &[
 #[derive(Default)]
 pub struct KeyTips {
     pub level: Option<(Option<usize>, String)>,
-    alt_armed: bool,
+    alt: exact::AltTap,
 }
 
 fn rects_id() -> egui::Id {
@@ -188,7 +188,7 @@ fn context_shown(app: &Mindfrei, tab: usize) -> bool {
 impl KeyTips {
     pub fn clear(&mut self) {
         self.level = None;
-        self.alt_armed = false;
+        self.alt = Default::default();
     }
 
     pub fn active(&self) -> bool {
@@ -201,26 +201,13 @@ impl KeyTips {
         if !ctx.input(|i| i.focused) {
             app.keytips.focus_lost();
         }
+        // Alt allein: beim Loslassen ohne andere Taste umschalten
+        let tapped = ctx.input(|i| app.keytips.alt.tapped(i));
         if editing || app.backstage.is_some() {
             app.keytips.level = None;
-            app.keytips.alt_armed = false;
             return;
         }
-        // Alt allein: beim Drücken scharf, beim Loslassen ohne andere Taste umschalten
-        let (alt, others) = ctx.input(|i| {
-            let others = i.events.iter().any(|e| matches!(e, egui::Event::Key { pressed: true, .. } | egui::Event::PointerButton { pressed: true, .. }));
-            (i.modifiers.alt && !i.modifiers.command && !i.modifiers.shift, others)
-        });
-        if !others && !app.keytips.alt_armed && ctx.input(exact::alt_tapped) {
-            // in einem Bild gedrückt und losgelassen
-            app.keytips.level = if app.keytips.level.is_some() { None } else { Some((None, String::new())) };
-        } else if alt && !others && !app.keytips.alt_armed {
-            app.keytips.alt_armed = true;
-        } else if alt && others {
-            app.keytips.alt_armed = false;
-            // Alt+Buchstabe öffnet direkt ein Register (wie Alt+R in Office)
-        } else if !alt && app.keytips.alt_armed {
-            app.keytips.alt_armed = false;
+        if tapped {
             app.keytips.level = if app.keytips.level.is_some() { None } else { Some((None, String::new())) };
         }
         // Umschalt+F10 öffnet das Rechtsklick-Menü
@@ -307,7 +294,7 @@ impl KeyTips {
 
     /// Fenster verliert den Fokus (Alt+Tab): Alt nicht scharf lassen
     pub fn focus_lost(&mut self) {
-        self.alt_armed = false;
+        self.alt = Default::default();
     }
 }
 

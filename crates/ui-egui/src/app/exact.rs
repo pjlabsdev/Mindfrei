@@ -20,7 +20,8 @@ pub(super) fn settle(ctx: &Context) -> Modifiers {
     ctx.input_mut(|i| {
         let held = i.modifiers;
         let used = i.events.iter().rev().find_map(|e| match e {
-            Event::Key { pressed: true, modifiers, .. } | Event::PointerButton { modifiers, .. } => Some(*modifiers),
+            Event::Key { key, pressed: true, modifiers, .. } if !is_modifier(*key) => Some(*modifiers),
+            Event::PointerButton { modifiers, .. } => Some(*modifiers),
             _ => None,
         });
         i.modifiers = used.unwrap_or(held);
@@ -33,11 +34,46 @@ pub(super) fn restore(ctx: &Context, held: Modifiers) {
     ctx.input_mut(|i| i.modifiers = held);
 }
 
-/// Wurde `Alt` in diesem Bild für sich angetippt, also gedrückt und schon wieder losgelassen?
-pub(super) fn alt_tapped(i: &InputState) -> bool {
-    let alone = |m: &Modifiers| m.alt && !m.command && !m.shift && !m.ctrl;
-    let changes: Vec<&Modifiers> = i.events.iter().filter_map(|e| if let Event::ModifiersChanged(m) = e { Some(m) } else { None }).collect();
-    changes.iter().any(|m| alone(m)) && changes.last().is_some_and(|m| m.is_none())
+/// Umschalt, Strg, Alt und ⌘ kommen vom System auch als eigene Tasten an; sie allein lösen nichts aus.
+pub(super) fn is_modifier(k: Key) -> bool {
+    use Key::{AltLeft, AltRight, ControlLeft, ControlRight, ShiftLeft, ShiftRight, SuperLeft, SuperRight};
+    matches!(k, AltLeft | AltRight | ControlLeft | ControlRight | ShiftLeft | ShiftRight | SuperLeft | SuperRight)
+}
+
+/// Erkennt, ob `Alt` für sich angetippt wurde. Nach Strg+Alt+0 bleibt beim Loslassen oft kurz nur Alt
+/// übrig; das zählt nicht.
+#[derive(Default, Clone, Copy)]
+pub(super) struct AltTap {
+    /// Alt ist allein gedrückt.
+    armed: bool,
+    /// Seit alle Tasten los waren, war noch etwas anderes dabei.
+    other: bool,
+}
+
+impl AltTap {
+    /// Ereignisse eines Bildes; Ergebnis: Alt ist angetippt und wieder losgelassen.
+    pub(super) fn tapped(&mut self, i: &InputState) -> bool {
+        let mut hit = false;
+        for e in &i.events {
+            match e {
+                Event::ModifiersChanged(m) if m.is_none() => {
+                    hit |= self.armed;
+                    *self = Self::default();
+                }
+                Event::ModifiersChanged(m) => {
+                    self.other |= !m.alt || m.command || m.ctrl || m.shift;
+                    self.armed = !self.other;
+                }
+                Event::Key { key, pressed: true, .. } if is_modifier(*key) => {}
+                Event::Key { pressed: true, .. } | Event::PointerButton { pressed: true, .. } | Event::MouseWheel { .. } => {
+                    self.other |= self.armed;
+                    self.armed = false;
+                }
+                _ => {}
+            }
+        }
+        hit
+    }
 }
 
 #[cfg(test)]
@@ -49,6 +85,10 @@ mod tests {
     fn tapped(m: Modifiers, key: Key) -> Vec<Event> {
         let k = |pressed| Event::Key { key, physical_key: Some(key), pressed, repeat: false, modifiers: m };
         vec![Event::ModifiersChanged(m), k(true), k(false), Event::ModifiersChanged(Modifiers::NONE)]
+    }
+
+    fn key(key: Key, modifiers: Modifiers) -> Event {
+        Event::Key { key, physical_key: Some(key), pressed: true, repeat: false, modifiers }
     }
 
     #[test]
@@ -69,6 +109,24 @@ mod tests {
         // Alt allein, ebenso schnell, zeigt die Zugriffstasten
         p.frames(vec![Event::ModifiersChanged(Modifiers::ALT), Event::ModifiersChanged(Modifiers::NONE)], 2);
         assert!(p.app.keytips.level.is_some());
+        p.frames(vec![key(Key::Escape, Modifiers::NONE)], 2);
+        assert!(p.app.keytips.level.is_none());
+        // so meldet sich Alt vom System, über mehrere Bilder verteilt
+        p.frames(vec![key(Key::AltLeft, Modifiers::NONE), Event::ModifiersChanged(Modifiers::ALT)], 3);
+        p.frames(vec![Event::ModifiersChanged(Modifiers::NONE)], 2);
+        assert!(p.app.keytips.level.is_some());
+        p.frames(vec![key(Key::Escape, Modifiers::NONE)], 2);
+        // Strg+Alt+0, Strg zuerst losgelassen: keine Zugriffstasten
+        let both = cmd | Modifiers::ALT;
+        for e in [Event::ModifiersChanged(cmd), Event::ModifiersChanged(both), key(Key::Num0, both), Event::ModifiersChanged(Modifiers::ALT), Event::ModifiersChanged(Modifiers::NONE)] {
+            p.frames(vec![e], 2);
+        }
+        assert!(p.app.keytips.level.is_none());
+        // Alt halten und klicken oder am Rad drehen: ebenso wenig
+        p.frames(vec![Event::ModifiersChanged(Modifiers::ALT)], 2);
+        p.frames(vec![key(Key::X, Modifiers::ALT)], 2);
+        p.frames(vec![Event::ModifiersChanged(Modifiers::NONE)], 2);
+        assert!(p.app.keytips.level.is_none());
     }
 
     #[test]

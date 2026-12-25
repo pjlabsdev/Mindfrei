@@ -167,7 +167,7 @@ impl Mindfrei {
             let (zoom_delta, scroll, hover) = ui.input(|i| (i.zoom_delta(), i.smooth_scroll_delta, i.pointer.hover_pos()));
             if zoom_delta != 1.0 {
                 let range = self.zoom_range();
-                let new = (self.zoom * zoom_delta).clamp(*range.start(), *range.end());
+                let new = notch::zoomed(ui.ctx(), self.zoom).unwrap_or(self.zoom * zoom_delta).clamp(*range.start(), *range.end());
                 if let Some(h) = hover {
                     let world = (h - area.center() - self.pan) / self.zoom;
                     self.pan = h - area.center() - world * new;
@@ -974,6 +974,11 @@ impl Mindfrei {
                     };
                     fonts_rt::scaled_galley(ui.fonts_mut(|f| f.layout_job(job)), k)
                 };
+                // der Text bleibt beim Öffnen stehen, wo er im Punkt steht; der Rahmen nimmt 1,5 ein
+                let line = fs * k * 1.3;
+                let start = draw::text_place(e.id).map_or(pos2(r.left() + 12.0 * z, r.center().y - line / 2.0), |t| t.min) - r.min - vec2(1.5, 1.5);
+                let side = |v: f32, max: f32| v.clamp(2.0, (max / 2.0).clamp(2.0, 120.0)) as i8;
+                let margin = egui::Margin { left: side(start.x, r.width()), top: side(start.y, 240.0), right: 2, bottom: 2 };
                 let out = ui.put(
                     r,
                     egui::TextEdit::multiline(&mut e.text)
@@ -983,8 +988,7 @@ impl Mindfrei {
                         .desired_width(r.width())
                         // sonst deckt das Feld bei kurzem Text die Punkte darunter zu
                         .desired_rows(1)
-                        .frame(egui::Frame::new().fill(edit_bg).inner_margin(egui::Margin::same(2)).stroke(Stroke::new(1.5, t.select)).corner_radius(CornerRadius::same(6)))
-                        .margin(vec2(4.0, 2.0)),
+                        .frame(egui::Frame::new().fill(edit_bg).inner_margin(margin).stroke(Stroke::new(1.5, t.select)).corner_radius(CornerRadius::same(6))),
                 )
                 .accessible_name(crate::i18n::tr("Text"));
                 if e.focus {

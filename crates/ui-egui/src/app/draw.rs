@@ -47,7 +47,7 @@ pub(crate) use scene_panels::ring_outline;
 pub use sketch::*;
 pub use watermark::watermark_on;
 pub use table::*;
-pub use text_hits::char_at;
+pub use text_hits::{char_at, place as text_place};
 pub use pages::*;
 pub use grid::*;
 pub use images::*;

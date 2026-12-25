@@ -30,6 +30,11 @@ pub(super) fn shift(by: egui::emath::TSTransform) {
     LINES.with(|l| l.borrow_mut().iter_mut().for_each(|l| l.at = by * l.at));
 }
 
+/// Fläche aller Textzeilen des Punkts, damit das Eingabefeld den Text dort lässt, wo er steht.
+pub fn place(id: NodeId) -> Option<Rect> {
+    LINES.with(|l| l.borrow().iter().filter(|l| l.id == id).map(|l| l.at).reduce(|a, b| a.union(b))).filter(|r| r.width() > 0.0)
+}
+
 /// Zeichen im `text` des Punkts unter dem Zeiger. `within` sagt, welches Zeichen einer Zeile bei
 /// einem Anteil (0 bis 1) ihrer Breite steht.
 pub fn char_at(pos: Pos2, id: NodeId, text: &str, within: impl Fn(&str, f32) -> usize) -> Option<usize> {

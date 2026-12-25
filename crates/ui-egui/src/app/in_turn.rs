@@ -2,6 +2,7 @@
 //! Öffnet einer davon ein Feld oder wechselt er den Punkt, gelten die danach schon dem Neuen: Sonst wird
 //! aus „Neu“ nur „N“ und aus dreimal Strg+Z ein Schritt. Solche Tasten warten deshalb auf das nächste Bild.
 
+use super::exact::is_modifier;
 use egui::{Context, Event, Id, Key, RawInput, Ui, ViewportId};
 use std::collections::HashMap;
 
@@ -79,7 +80,7 @@ fn split(events: Vec<Event>, writing: bool) -> (Vec<Event>, Vec<Event>) {
         }
         // eine gehaltene Taste darf Bilder auslassen, sonst liefe sie nach dem Loslassen weiter
         let next = match &e {
-            Event::Key { pressed, repeat, .. } => *pressed && !*repeat,
+            Event::Key { key, pressed, repeat, .. } => *pressed && !*repeat && !is_modifier(*key),
             Event::Text(_) => text,
             Event::Copy | Event::Cut | Event::Paste(_) | Event::PasteImage(_) => true,
             _ => false,
@@ -89,7 +90,7 @@ fn split(events: Vec<Event>, writing: bool) -> (Vec<Event>, Vec<Event>) {
             continue;
         }
         match &e {
-            Event::Key { key, pressed: true, modifiers, .. } => {
+            Event::Key { key, pressed: true, modifiers, .. } if !is_modifier(*key) => {
                 alt = false;
                 acted |= !writing || modifiers.command || modifiers.ctrl || modifiers.alt || acts_in_a_field(*key);
             }

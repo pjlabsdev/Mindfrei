@@ -13,6 +13,8 @@ import tempfile
 import time
 import xml.etree.ElementTree as ET
 
+# Sekunden zwischen den Teilen eines Tastendrucks und danach; `schnell` setzt beides auf fast nichts
+TAKT = [0.03, 0.35]
 MAC, WINDOWS = sys.platform == "darwin", sys.platform == "win32"
 PROGRAMM, ZIEL = pathlib.Path(sys.argv[1]).resolve(), pathlib.Path(sys.argv[2])
 
@@ -20,7 +22,7 @@ if MAC:
     import Quartz
 
     # Tastencodes der amerikanischen Belegung
-    CODES = {"a": 0, "s": 1, "d": 2, "h": 4, "z": 6, "x": 7, "c": 8, "v": 9, "b": 11, "q": 12, "r": 15, "y": 16, "t": 17,
+    CODES = {"a": 0, "s": 1, "d": 2, "h": 4, "z": 6, "x": 7, "c": 8, "v": 9, "b": 11, "q": 12, "r": 15, "y": 16, "t": 17, "w": 13, "e": 14, "u": 32,
              "0": 29, "i": 34, "n": 45, "enter": 36, "tab": 48, "space": 49, "backspace": 51, "esc": 53, "delete": 117,
              "home": 115, "end": 119, "pageup": 116, "pagedown": 121, "left": 123, "right": 124, "down": 125, "up": 126,
              "f2": 120, "f4": 118, "f6": 97}
@@ -31,7 +33,7 @@ if MAC:
         e = Quartz.CGEventCreateKeyboardEvent(None, code, unten)
         Quartz.CGEventSetFlags(e, flaggen)
         Quartz.CGEventPost(Quartz.kCGHIDEventTap, e)
-        time.sleep(0.03)
+        time.sleep(TAKT[0])
 
     def taste(folge):
         *mit, k = folge.split("+")
@@ -44,7 +46,7 @@ if MAC:
         for m in reversed(mit):
             flaggen &= ~ZUSATZ[m][1]
             senden(ZUSATZ[m][0], False, flaggen)
-        time.sleep(0.35)
+        time.sleep(TAKT[1])
 
     def schreiben(text):
         for z in text:
@@ -53,7 +55,7 @@ if MAC:
                 Quartz.CGEventSetFlags(e, 0)
                 Quartz.CGEventKeyboardSetUnicodeString(e, 1, z)
                 Quartz.CGEventPost(Quartz.kCGHIDEventTap, e)
-                time.sleep(0.03)
+                time.sleep(TAKT[0])
         time.sleep(0.3)
 
     def nach_vorn(pid):
@@ -82,7 +84,7 @@ elif WINDOWS:
         code = CODES.get(k) or ord(k.upper())
         flaggen = (1 if k in ERWEITERT else 0) | (0 if unten else 2)
         user32.keybd_event(code, user32.MapVirtualKeyW(code, 0), flaggen, 0)
-        time.sleep(0.03)
+        time.sleep(TAKT[0])
 
     def taste(folge):
         tasten = folge.split("+")
@@ -90,7 +92,7 @@ elif WINDOWS:
             senden(k, True)
         for k in reversed(tasten):
             senden(k, False)
-        time.sleep(0.35)
+        time.sleep(TAKT[1])
 
     def schreiben(text):
         for z in text:
@@ -108,12 +110,20 @@ elif WINDOWS:
             besitzer = wintypes.DWORD()
             user32.GetWindowThreadProcessId(h, ctypes.byref(besitzer))
             if besitzer.value == pid and user32.IsWindowVisible(h):
-                user32.keybd_event(0x12, 0, 0, 0)  # sonst lässt Windows den Wechsel nicht zu
-                user32.SetForegroundWindow(h)
-                user32.keybd_event(0x12, 0, 2, 0)
+                # ein Klick auf die Titelleiste, denn von sich aus darf kein Programm ein Fenster nach vorn holen
+                r = wintypes.RECT()
+                user32.GetWindowRect(h, ctypes.byref(r))
+                user32.SetCursorPos(r.left + (r.right - r.left) * 35 // 100, r.top + 22)
+                for art in (2, 4):
+                    user32.mouse_event(art, 0, 0, 0, 0)
+                    time.sleep(0.05)
             return True
 
         user32.EnumWindows(pruefen, 0)
+        time.sleep(0.5)
+        titel = ctypes.create_unicode_buffer(200)
+        user32.GetWindowTextW(user32.GetForegroundWindow(), titel, 200)
+        print("vorn:", titel.value, flush=True)
 
     def ablage(text):
         subprocess.run(["powershell", "-NoProfile", "-Command", f"Set-Clipboard -Value '{text}'"], check=True)
@@ -129,13 +139,14 @@ elif WINDOWS:
         subprocess.run(["powershell", "-NoProfile", "-Command", befehl], check=False)
 
 else:
+    # F-Tasten als Tastencode: mit den Belegungen ab xkeyboard-config 2.42 schickt xdotool sonst Alt+F2
     NAMEN = {"cmd": "ctrl", "esc": "Escape", "enter": "Return", "tab": "Tab", "space": "space", "backspace": "BackSpace",
              "delete": "Delete", "insert": "Insert", "home": "Home", "end": "End", "pageup": "Prior", "pagedown": "Next",
-             "left": "Left", "right": "Right", "up": "Up", "down": "Down", "f2": "F2", "f4": "F4", "f6": "F6"}
+             "left": "Left", "right": "Right", "up": "Up", "down": "Down", "f2": "68", "f4": "70", "f6": "72"}
 
     def taste(folge):
-        subprocess.run(["xdotool", "key", "--delay", "30", "+".join(NAMEN.get(k, k) for k in folge.split("+"))], check=True)
-        time.sleep(0.35)
+        subprocess.run(["xdotool", "key", "--delay", str(int(TAKT[0] * 1000)), "+".join(NAMEN.get(k, k) for k in folge.split("+"))], check=True)
+        time.sleep(TAKT[1])
 
     def schreiben(text):
         subprocess.run(["xdotool", "type", "--delay", "40", text], check=True)
@@ -152,6 +163,16 @@ else:
 
 
 VORLAGE = """<map version="1.0.1"><node TEXT="Mitte"><node TEXT="eins" POSITION="right"/><node TEXT="alpha beta gamma" POSITION="right"/></node></map>"""
+
+
+def schnell(*folgen):
+    """Tasten ohne Pause, wie auf einem ausgelasteten Rechner: Mehrere kommen in einem Bild an."""
+    alt = TAKT[:]
+    TAKT[:] = [0.001, 0]
+    for f in folgen:
+        taste(f)
+    TAKT[:] = alt
+    time.sleep(1.5)
 
 
 class App:
@@ -300,6 +321,15 @@ def ordnung_tasten():
     a.ende()
 
 
+def schnell_tasten():
+    a = App("schnell")
+    schnell(*"neu", "enter", "enter", *"zwei", "tab", *"drei", "enter")
+    pruefen("Schnell getippt geht nichts verloren", [(t, e) for t, _, e in a.punkte()[1:]], [("eins", 1), ("neu", 1), ("zwei", 1), ("drei", 2)])
+    schnell(*["cmd+z"] * 3)
+    pruefen("Dreimal Rückgängig nimmt drei Schritte zurück", a.texte(), ["eins", "alpha beta gamma"])
+    a.ende()
+
+
 def frage_tasten():
     a = App("frage")
     schreiben("weg")
@@ -316,7 +346,7 @@ def frage_tasten():
 
 
 ZIEL.mkdir(parents=True, exist_ok=True)
-for teil in (schreib_tasten, ablage_tasten, format_tasten, ordnung_tasten, frage_tasten):
+for teil in (schreib_tasten, ablage_tasten, format_tasten, ordnung_tasten, schnell_tasten, frage_tasten):
     if sys.argv[3:] and teil.__name__ not in sys.argv[3:]:
         continue
     print("==", teil.__name__, flush=True)
