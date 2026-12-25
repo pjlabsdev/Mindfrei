@@ -29,6 +29,9 @@ fn parse_cell(s: &str) -> Option<(usize, usize)> {
     Some((d.parse::<usize>().ok()?.checked_sub(1)?, col))
 }
 
+/// Zeile und Spalte
+type At = (usize, usize);
+
 struct Parser<'a> {
     src: Vec<char>,
     i: usize,
@@ -268,6 +271,26 @@ impl Parser<'_> {
 }
 
 impl Table {
+    /// Rechnet die Formel der Zelle mit einer einzigen Funktion über einen Bereich? Dann Funktion und
+    /// Ecken des Bereichs, für Programme, die „ABOVE“ und Ähnliches nicht kennen.
+    pub fn range_formula(&self, r: usize, c: usize) -> Option<(&'static str, At, At)> {
+        let f = self.fmt.cells.get(&(r, c))?.formula.as_deref()?.trim().trim_start_matches('=').to_uppercase();
+        let (name, arg) = f.strip_suffix(')')?.split_once('(')?;
+        let f = FUNCTIONS[..5].iter().find(|(a, b)| [*a, *b].contains(&name.trim()))?.0;
+        let free = |x: usize, y: usize| self.cells[x][y].trim().is_empty() && self.fmt.span(x, y).is_some();
+        let (from, to) = match arg.trim() {
+            "ABOVE" | "ÜBER" => (((0..r).rev().take_while(|&x| !free(x, c)).last()?, c), (r - 1, c)),
+            "LEFT" | "LINKS" => ((r, (0..c).rev().take_while(|&y| !free(r, y)).last()?), (r, c - 1)),
+            a => {
+                let (a, b) = a.split_once(':')?;
+                let (a, b) = (parse_cell(a.trim())?, parse_cell(b.trim())?);
+                ((a.0.min(b.0), a.1.min(b.1)), (a.0.max(b.0), a.1.max(b.1)))
+            }
+        };
+        let hit = (from.0..=to.0).contains(&r) && (from.1..=to.1).contains(&c);
+        (self.check_cell(to.0, to.1).is_ok() && !hit).then_some((f, from, to))
+    }
+
     /// Formel in eine Zelle setzen und ausrechnen; `None` entfernt sie (der Text bleibt).
     pub fn set_formula(&mut self, r: usize, c: usize, formula: Option<&str>, number: Option<&str>) -> Result<String> {
         self.check_cell(r, c)?;

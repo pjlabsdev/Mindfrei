@@ -63,6 +63,7 @@ mod syslook;
 use syslook::{gate, Gate, Gated as _, Tips as _};
 mod notify;
 mod notice;
+mod spoken;
 mod menubar;
 use ribbon::MARKERS;
 

@@ -38,7 +38,7 @@ impl Mindfrei {
         if let Some(sm) = n.summary.clone() {
             section(ui, "Zusammenfassung", Sec::open(), |ui| {
                 let mut t = sm;
-                let r = ui.add(TextEdit::multiline(&mut t).desired_rows(1).desired_width(f32::INFINITY));
+                let r = ui.add(TextEdit::multiline(&mut t).desired_rows(1).desired_width(f32::INFINITY)).accessible_name(tr("Zusammenfassung"));
                 self.panel_snap(&r);
                 if r.changed() {
                     self.s.rec_typed("node.summary", id, json!({"text": t}));
@@ -113,7 +113,7 @@ impl Mindfrei {
         let mut co = n.callout.clone().unwrap_or_default();
         let hint = co.lines().next().unwrap_or("").to_string();
         section(ui, "Callout", Sec { hint, ..Sec::filled(n.callout.is_some()) }, |ui| {
-            let r = ui.add(TextEdit::multiline(&mut co).desired_rows(1).hint_text(tr("Sprechblase am Punkt")).desired_width(f32::INFINITY));
+            let r = ui.add(TextEdit::multiline(&mut co).desired_rows(1).hint_text(tr("Sprechblase am Punkt")).desired_width(f32::INFINITY)).accessible_name(tr("Sprechblase"));
             self.panel_snap(&r);
             if r.changed() {
                 self.s.rec_typed("node.callout", id, json!({"text": co}));

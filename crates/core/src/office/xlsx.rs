@@ -1,4 +1,4 @@
-//! Ausgabe als Excel-Arbeitsmappe: Liste aller Punkte, Gantt-Diagramm und Kanban-Tafel.
+//! Ausgabe als Excel-Arbeitsmappe: Liste aller Punkte, Tabellen, Gantt-Diagramm und Kanban-Tafel.
 //!
 //! Termine stehen als echte Excel-Daten und Fortschritt als Prozentwert in den Zellen. Die Balken des
 //! Gantt-Diagramms sind bedingte Formate, folgen also jeder Änderung der Termine in Excel.
@@ -16,6 +16,7 @@ mod gantt;
 mod list;
 mod refs;
 mod sheet;
+mod table;
 use book::Book;
 use refs::{put_task, Plan, Relations};
 pub(super) use sheet::web_link;
@@ -31,9 +32,14 @@ pub fn xlsx(map: &Map) -> R<Vec<u8>> {
 /// Excel mit einem Arbeitsblatt je Seite.
 pub fn xlsx_pages(pages: &[(String, &Map)]) -> R<Vec<u8>> {
     let mut book = Book::default();
-    for (title, map) in pages {
-        let sheet = list::sheet(&mut book, map, None)?;
-        book.add(title, sheet);
+    // erst alle Seiten, dann die Tabellen: So behalten die Seiten ihre Namen
+    for (title, _) in pages {
+        book.add(title, Sheet::default());
+    }
+    for (i, (_, map)) in pages.iter().enumerate() {
+        let tables = table::sheets(&mut book, map);
+        let sheet = list::sheet(&mut book, map, None, &tables)?;
+        book.set(i, sheet);
     }
     book.finish(pages.first().map_or("", |(_, m)| &m.nodes[m.root].text))
 }
@@ -94,7 +100,7 @@ fn workbook_on(map: &Map, sel: &Selection, today: i64) -> R<Vec<u8>> {
                     let (sheet, placed) = gantt::sheet(&mut book, page, &rows, &one, today)?;
                     let plan = Plan::new(&book.add(&name("Gantt", title), sheet), title, page, placed);
                     if !all {
-                        let sheet = list::sheet(&mut book, page, Some(&plan))?;
+                        let sheet = list::sheet(&mut book, page, Some(&plan), &Default::default())?;
                         book.add(&name("Aufgaben", title), sheet);
                     }
                     plans.push(plan);
@@ -110,9 +116,11 @@ fn workbook_on(map: &Map, sel: &Selection, today: i64) -> R<Vec<u8>> {
                 }
                 _ => {
                     listed = true;
-                    let sheet = list::sheet(&mut book, page, plan)?;
                     let at = if list_first { i } else { book.len() };
-                    book.insert(at, if pages.len() > 1 { title } else { "Mindmap" }, sheet);
+                    book.insert(at, if pages.len() > 1 { title } else { "Mindmap" }, Sheet::default());
+                    let tables = table::sheets(&mut book, page);
+                    let sheet = list::sheet(&mut book, page, plan, &tables)?;
+                    book.set(at, sheet);
                 }
             }
         }

@@ -109,7 +109,7 @@ impl Mindfrei {
                         ui.selectable_value(&mut self.key_rec.cmd, Some(i), t);
                     }
                 }
-            });
+            }).response.accessible_name(crate::i18n::tr("Befehl"));
             let ok = gate(parse_combo(&self.key_rec.combo).is_some(), "Zuerst auf „Tasten aufnehmen“ klicken und die Tasten drücken").and(self.key_rec.cmd.is_some(), "Zuerst einen Befehl wählen");
             if ui.button_if(ok, "Hinzufügen").clicked() {
                 if let Some(c) = self.key_rec.cmd.and_then(|i| super::super::chrome::COMMANDS.get(i)) {

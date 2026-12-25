@@ -274,3 +274,49 @@ fn lists_show_relations_and_the_dates_of_the_gantt_sheet() {
     assert_eq!(names(&book), ["Mindmap", "Gantt", "Kanban", "Karten"]);
     assert!(part(&book, "xl/worksheets/sheet1.xml").contains("'Gantt'!$C$7") && part(&book, "xl/worksheets/sheet4.xml").contains("'Gantt'!$C$7"));
 }
+
+#[test]
+fn numbers_in_tables() {
+    let n = table::number;
+    for (t, v, f) in [
+        ("12", 12.0, "0"),
+        ("-7", -7.0, "0"),
+        ("0", 0.0, "0"),
+        ("1,50", 1.5, "0.00"),
+        ("3.25", 3.25, "0.00"),
+        ("0,5", 0.5, "0.0"),
+        ("12.400", 12400.0, "#,##0"),
+        ("1.234.567,8", 1234567.8, "#,##0.0"),
+        ("1,234.5", 1234.5, "#,##0.0"),
+        ("12 %", 0.12, "0\" \"%"),
+        ("€ 30", 30.0, "\"€ \"0"),
+        ("1.234,00 €", 1234.0, "#,##0.00\" €\""),
+    ] {
+        assert_eq!(n(t), Some((v, f.to_string())), "{t}");
+    }
+    for t in ["", "0664", "24.12", "1.2.3", "3 Stück", "2026-12-24", "12345678901234567", "A1", "01,5", "5-6"] {
+        assert_eq!(n(t), None, "{t}");
+    }
+}
+
+#[test]
+fn every_table_gets_its_own_sheet() {
+    let mut m = Map::new("Projekt");
+    let a = m.add_child(m.root, "Kosten");
+    let mut t = crate::table::Table::new(4, 3);
+    for (r, row) in [["Posten", "Betrag", "Nr."], ["Holz", "1.200", "01"], ["Stahl", "300", "02"], ["Summe", "", ""]].iter().enumerate() {
+        t.cells[r] = row.iter().map(|s| s.to_string()).collect();
+    }
+    t.set_formula(3, 1, Some("=SUM(ABOVE)"), None).unwrap();
+    t.merge(3, 1, 1, 2).unwrap();
+    t.store(&mut m.nodes[a]);
+    for book in [xlsx(&m).unwrap(), workbook(&m, &select(View::Map)).unwrap()] {
+        assert_eq!(names(&book), ["Mindmap", "Kosten"]);
+        let s = part(&book, "xl/worksheets/sheet2.xml");
+        assert_eq!(value(&s, "B2"), "1200");
+        assert!(cell(&s, "C2").contains("inlineStr"));
+        assert!(cell(&s, "B4").contains("<f>SUM(B1:B3)</f><v>1500</v>"));
+        assert!(s.contains("<mergeCell ref=\"B4:C4\"/>"));
+        assert!(part(&book, "xl/worksheets/sheet1.xml").contains("location=\"'Kosten'!A1\""));
+    }
+}

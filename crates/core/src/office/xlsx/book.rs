@@ -19,6 +19,8 @@ pub(super) struct Look {
 pub(super) struct Book {
     styles: Vec<Style>,
     looks: Vec<Look>,
+    /// Zahlenformate aus Tabellen
+    formats: Vec<String>,
     names: Vec<String>,
     sheets: Vec<Sheet>,
 }
@@ -83,12 +85,22 @@ impl Book {
         name
     }
 
+    /// Inhalt eines Blatts, dessen Name schon feststeht.
+    pub fn set(&mut self, at: usize, sheet: Sheet) {
+        self.sheets[at] = sheet;
+    }
+
     /// Nummer des Zellformats; 0 ist das Standardformat.
     pub fn style(&mut self, s: &Style) -> usize {
         if self.styles.is_empty() {
             self.styles.push(Style::default());
         }
         index_of(&mut self.styles, *s)
+    }
+
+    /// Nummer eines Zahlenformats für [`Style::format`].
+    pub fn format(&mut self, code: &str) -> usize {
+        index_of(&mut self.formats, code.to_string()) + 1
     }
 
     pub fn look(&mut self, l: Look) -> usize {
@@ -107,12 +119,19 @@ impl Book {
             let f = index_of(&mut fonts, font(s));
             let fill = s.fill.map_or(0, |c| index_of(&mut fills, format!("<fill><patternFill patternType=\"solid\"><fgColor rgb=\"{}\"/><bgColor indexed=\"64\"/></patternFill></fill>", argb(c))));
             let b = index_of(&mut borders, border(s.border));
-            let num = if s.num.is_empty() { 0 } else { 164 + index_of(&mut nums, s.num) };
+            let num = match s.format.checked_sub(1).map_or(s.num, |i| &self.formats[i]) {
+                "" => 0,
+                code => 164 + index_of(&mut nums, code),
+            };
             let mut align = String::new();
             if !s.align.is_empty() || s.indent > 0 {
                 align.push_str(&format!(" horizontal=\"{}\"", if s.align.is_empty() { "left" } else { s.align }));
             }
-            align.push_str(if s.wrap { " vertical=\"top\" wrapText=\"1\"" } else { " vertical=\"center\"" });
+            let valign = if !s.valign.is_empty() { s.valign } else if s.wrap { "top" } else { "center" };
+            align.push_str(&format!(" vertical=\"{valign}\"{}", if s.wrap { " wrapText=\"1\"" } else { "" }));
+            if s.turn > 0 {
+                align.push_str(&format!(" textRotation=\"{}\"", s.turn));
+            }
             if s.indent > 0 {
                 align.push_str(&format!(" indent=\"{}\"", s.indent));
             }
@@ -200,9 +219,11 @@ impl Book {
 fn font(s: &Style) -> String {
     let color = s.color.or(s.link.then_some(Color32::from_rgb(0x05, 0x63, 0xC1)));
     format!(
-        "<font>{}{}<sz val=\"{}\"/>{}<name val=\"Calibri\"/><family val=\"2\"/></font>",
+        "<font>{}{}{}{}<sz val=\"{}\"/>{}<name val=\"Calibri\"/><family val=\"2\"/></font>",
         if s.bold { "<b/>" } else { "" },
-        if s.link { "<u/>" } else { "" },
+        if s.italic { "<i/>" } else { "" },
+        if s.strike { "<strike/>" } else { "" },
+        if s.link || s.underline { "<u/>" } else { "" },
         if s.size == 0 { 11 } else { s.size },
         color.map_or(String::new(), |c| format!("<color rgb=\"{}\"/>", argb(c)))
     )
@@ -215,6 +236,10 @@ fn border(b: Border) -> String {
     match b {
         Border::None => "<border><left/><right/><top/><bottom/><diagonal/></border>".into(),
         Border::Thin => rest(side("left", "thin", grey)),
+        Border::Cell(sides) => {
+            let sides: String = ["left", "right", "top", "bottom"].into_iter().zip(sides).map(|(k, s)| s.map_or(format!("<{k}/>"), |(w, c)| side(k, w, c))).collect();
+            format!("<border>{sides}<diagonal/></border>")
+        }
         Border::Card(c) => rest(side("left", "thick", c)),
     }
 }

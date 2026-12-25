@@ -214,7 +214,7 @@ impl Mindfrei {
                             *action = Some(("slide.set", json!({"index": own_i, "levels": l})));
                         }
                     }
-                });
+                }).response.accessible_name(crate::i18n::tr("Ebenen"));
             });
             if pane_button_if(ui, gate(i > 0, "Die Folie steht schon an erster Stelle"), Icon::Up, "", crate::i18n::tr("Folie nach vorn")).clicked() {
                 self.slides.picked = Some(i - 1);

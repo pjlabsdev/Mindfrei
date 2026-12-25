@@ -79,7 +79,7 @@ impl Editor {
                             self.left = None;
                         }
                     }
-                });
+                }).response.accessible_name(crate::i18n::tr("Befehle auswählen:"));
                 ui.add_space(4.0);
                 ui.add(egui::TextEdit::singleline(&mut self.filter).hint_text(tr("Befehl suchen …")).desired_width(lw - 8.0));
                 ui.add_space(4.0);

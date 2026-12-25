@@ -113,9 +113,9 @@ impl FieldsDlg {
                                 cell(ui, 0);
                                 ui.add_sized([22.0, 22.0], egui::Label::new(RichText::new((i + 1).to_string()).color(k.dim)));
                                 cell(ui, 1);
-                                let a = ui.add(egui::TextEdit::singleline(&mut row.label).desired_width(148.0));
+                                let a = ui.add(egui::TextEdit::singleline(&mut row.label).desired_width(148.0)).accessible_name(tr("Bezeichnung"));
                                 cell(ui, 2);
-                                let b = ui.add(egui::TextEdit::singleline(&mut row.value).desired_width(180.0).hint_text(if i == 0 { "{titel}" } else { "" }));
+                                let b = ui.add(egui::TextEdit::singleline(&mut row.value).desired_width(180.0).hint_text(if i == 0 { "{titel}" } else { "" })).accessible_name(tr_dyn(&row.label));
                                 if a.has_focus() || b.has_focus() {
                                     self.sel = Some(i);
                                 }
@@ -125,13 +125,13 @@ impl FieldsDlg {
                                     for (s, _) in SPANS {
                                         ui.selectable_value(&mut row.span, s, span_name(s));
                                     }
-                                });
+                                }).response.accessible_name(tr("Breite"));
                                 cell(ui, 4);
                                 crate::app::syslook::combo(("pj_tb_rows", i)).width(48.0).selected_text(row.rows.to_string()).show_ui(ui, |ui| {
                                     for r in 1..=TB_ROWS_MAX {
                                         ui.selectable_value(&mut row.rows, r, r.to_string());
                                     }
-                                });
+                                }).response.accessible_name(tr("Zeilen"));
                                 if (row.span, row.rows) != before {
                                     self.custom = true;
                                     self.sel = Some(i);

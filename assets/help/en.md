@@ -166,6 +166,8 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 - The `space bar` collapses or expands the branch of the selected topic. Collapsed topics show a small plus with the number of hidden topics.
 - **View › Collapse all** and **Expand all** work on the whole map; **Collapse branch** next to them affects only the selected topic.
 
+With a screen reader (VoiceOver, Windows Narrator, NVDA, Orca) you hear the selected topic with its level and number of subtopics as you move with the arrow keys, and every notice. Fields and buttons say their names.
+
 ## Zoom
 
 - `⌘0` (**Fit**) shows the whole map in the window.
@@ -471,7 +473,7 @@ The **Slides** tab turns the map into a presentation.
 
 ## PowerPoint
 
-**Slides › PowerPoint** saves the slides as a PowerPoint presentation (.pptx).
+**Slides › PowerPoint** saves the slides as a PowerPoint presentation (.pptx). Notes become speaker notes below the slide, links are clickable (also to other topics), and comments with their replies are attached to the slide. Every table gets its own slides and stays editable in PowerPoint.
 
 # Pages {#seiten}
 
@@ -567,7 +569,7 @@ Every time you save, Mindfrei keeps the previous version (up to 50 per file). **
 
 - **PDF:** vector PDF in the chosen paper size, with title block; layout, colors, fonts and images are kept.
 - **Images:** PNG (sharp, with transparency), JPEG, SVG (scales to any size), WebP, TIFF, BMP, GIF, EPS and PostScript.
-- **Office:** Word (outline with headings, notes and tasks), Excel (list of all topics, Gantt chart with bars that follow the dates, or Kanban board), PowerPoint (title slide, picture of the map, one slide per main branch or your own slides).
+- **Office:** Word (outline with headings, notes and tasks), Excel (list of all topics, every table on its own sheet, Gantt chart with bars that follow the dates, or Kanban board), PowerPoint (title slide, picture of the map, one slide per main branch or your own slides).
 - **Other mind-map programs:** XMind, MindManager, Freeplane/FreeMind, KityMinder.
 - **More:** web page (HTML, collapsible), Markdown, OPML, text, JSON, calendar (.ics), tasks (.csv), Evernote (.enex).
 - **Export branch:** only the selected topics with their subtopics (scope **Selected branch**).

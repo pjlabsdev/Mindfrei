@@ -123,3 +123,91 @@ fn slides_have_real_titles() {
     }
     assert!(text("docProps/core.xml").contains("Projekt &amp; Co"));
 }
+
+/// Teil einer ZIP-Datei als Text.
+fn part(file: &[u8], name: &str) -> String {
+    let mut s = String::new();
+    std::io::Read::read_to_string(&mut zip::ZipArchive::new(std::io::Cursor::new(file)).unwrap().by_name(name).unwrap(), &mut s).unwrap();
+    s
+}
+
+fn has(file: &[u8], name: &str) -> bool {
+    zip::ZipArchive::new(std::io::Cursor::new(file)).unwrap().file_names().any(|n| n == name)
+}
+
+/// Map mit einem Ast „Ziele“ (Unterpunkt „Umsatz“) und einem Ast „Risiken“.
+fn talk() -> (Map, NodeId, NodeId, NodeId) {
+    let mut m = Map::new("Projekt");
+    let a = m.add_child(m.root, "Ziele");
+    let u = m.add_child(a, "Umsatz");
+    let b = m.add_child(m.root, "Risiken");
+    (m, a, u, b)
+}
+
+#[test]
+fn pptx_has_speaker_notes() {
+    let (mut m, a, u, _) = talk();
+    assert!(!has(&pptx(&m, None).unwrap(), "ppt/notesMasters/notesMaster1.xml"));
+    m.nodes[a].note = "Erst grüßen\nDann <zahlen>".into();
+    m.nodes[u].note = "Zahl nachreichen".into();
+    let f = pptx(&m, None).unwrap();
+    let n = part(&f, "ppt/notesSlides/notesSlide2.xml");
+    // die Notiz des Asts ohne Namen, die des Stichpunkts mit
+    assert!(n.contains("Erst grüßen") && n.contains("Dann &lt;zahlen&gt;") && n.contains("<a:t>Umsatz</a:t>") && n.contains("Zahl nachreichen"));
+    assert!(!n.contains("<a:t>Ziele</a:t>"));
+    assert!(part(&f, "ppt/slides/_rels/slide2.xml.rels").contains("notesSlide2.xml") && !has(&f, "ppt/notesSlides/notesSlide3.xml"));
+    assert!(part(&f, "ppt/presentation.xml").contains("<p:notesMasterId r:id=\"rId3\"/>"));
+}
+
+#[test]
+fn pptx_links_lead_to_the_web_and_to_slides() {
+    let (mut m, a, u, b) = talk();
+    m.nodes[a].link = Some("https://example.com/a?b=1&c=2".into());
+    let to = m.ensure_uid(b);
+    m.nodes[u].link = Some(format!("#{to}"));
+    // ein Ziel, das es nicht gibt, darf keine Beziehung ins Leere ergeben
+    m.nodes[b].link = Some("#gibt-es-nicht".into());
+    let f = pptx(&m, None).unwrap();
+    let (s, r) = (part(&f, "ppt/slides/slide2.xml"), part(&f, "ppt/slides/_rels/slide2.xml.rels"));
+    assert!(s.contains("<a:hlinkClick r:id=\"link1\"/>") && s.contains("<a:hlinkClick r:id=\"link2\" action=\"ppaction://hlinksldjump\"/>"));
+    assert!(r.contains("Target=\"https://example.com/a?b=1&amp;c=2\" TargetMode=\"External\"") && r.contains("Target=\"slide3.xml\""));
+    assert!(!part(&f, "ppt/slides/slide3.xml").contains("hlinkClick"));
+}
+
+#[test]
+fn pptx_carries_comments_and_replies() {
+    let (mut m, _, u, _) = talk();
+    for (author, text, reply, resolved) in [("Kim", "Stimmt das?", false, true), ("Alex", "Ja", true, false)] {
+        let c = crate::comments::Comment { author: author.into(), date: "2026-12-24".into(), text: text.into(), reply, resolved };
+        m.nodes[u].attributes.push((crate::model::COMMENT.into(), c.encode()));
+    }
+    let f = pptx(&m, None).unwrap();
+    let c = part(&f, "ppt/comments/comment2.xml");
+    assert!(c.contains("<p:text>✓ Umsatz: Stimmt das?</p:text>") && c.contains("<p:text>Ja</p:text>") && c.contains("dt=\"2026-12-24T00:00:00.000\""));
+    assert!(c.contains("<p15:parentCm authorId=\"0\" idx=\"1\"/>"));
+    assert!(part(&f, "ppt/commentAuthors.xml").contains("name=\"Alex\" initials=\"A\" lastIdx=\"1\""));
+}
+
+#[test]
+fn pptx_splits_long_tables_and_repeats_the_header() {
+    let (mut m, a, u, _) = talk();
+    let mut t = crate::table::Table::new(40, 2);
+    for (r, row) in t.cells.iter_mut().enumerate() {
+        *row = vec![if r == 0 { "Kopf".into() } else { format!("Zeile {r}") }, "x".into()];
+    }
+    // verbundener Bereich über der ersten Trennstelle
+    t.merge(12, 1, 6, 1).unwrap();
+    t.store(&mut m.nodes[u]);
+    let f = pptx(&m, None).unwrap();
+    let tables: Vec<String> = (3..).map(|i| part(&f, &format!("ppt/slides/slide{i}.xml"))).take_while(|s| s.contains("<a:tbl>")).collect();
+    assert!(tables.len() >= 3);
+    let all = tables.concat();
+    assert_eq!(all.matches("<a:t>Kopf</a:t>").count(), tables.len());
+    for r in 1..40 {
+        assert_eq!(all.matches(&format!("<a:t>Zeile {r}</a:t>")).count(), 1);
+    }
+    // die Verbindung liegt ganz auf einer Folie
+    let s = tables.iter().find(|s| s.contains("rowSpan=\"6\"")).unwrap();
+    assert_eq!(s.matches("vMerge=\"1\"").count(), 5);
+    assert!(part(&f, "ppt/slides/slide2.xml").contains("Umsatz") && m.nodes[a].table.is_none());
+}

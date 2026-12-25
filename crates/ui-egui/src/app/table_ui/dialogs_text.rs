@@ -28,7 +28,7 @@ fn separator_choice(ui: &mut Ui, sep: &mut usize, other: &mut String) {
         }
         crate::app::syslook::field_row(ui, |ui| {
             ui.sys_radio_value(sep, i, tr(l));
-            if ui.add(egui::TextEdit::singleline(other).desired_width(30.0).char_limit(1)).has_focus() {
+            if ui.add(egui::TextEdit::singleline(other).desired_width(30.0).char_limit(1)).accessible_name(tr(l)).has_focus() {
                 *sep = i;
             }
         });
@@ -74,7 +74,7 @@ impl Mindfrei {
                             for (k, (_, l)) in KINDS.iter().enumerate() {
                                 ui.selectable_value(kind, k, tr(l));
                             }
-                        });
+                        }).response.accessible_name(tr("Art"));
                         ui.sys_radio_value(desc, false, tr("Aufsteigend"));
                         ui.sys_radio_value(desc, true, tr("Absteigend"));
                     });

@@ -146,7 +146,7 @@ impl Mindfrei {
                     for (f, name) in Filter::ALL {
                         ui.selectable_value(&mut win.filter, f, tr(name));
                     }
-                });
+                }).response.accessible_name(tr("Anzeigen"));
                 ui.add(egui::TextEdit::singleline(&mut win.search).hint_text(tr("Im Protokoll suchen")).desired_width(190.0));
                 #[cfg(not(target_arch = "wasm32"))]
                 if let Some(p) = devlog::path() {

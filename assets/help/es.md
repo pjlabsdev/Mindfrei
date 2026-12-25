@@ -166,6 +166,8 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 - La `barra espaciadora` contrae o expande la rama del tema seleccionado. Los temas contraídos muestran un pequeño signo más con el número de temas ocultos.
 - **Vista › Contraer todo** y **Expandir todo** actúan sobre todo el mapa; **Contraer rama**, al lado, solo sobre el tema seleccionado.
 
+Con un lector de pantalla (VoiceOver, Narrador de Windows, NVDA, Orca), al moverse con las flechas se oye el tema seleccionado con su nivel y el número de subtemas, así como cada aviso. Los campos y botones dicen su nombre.
+
 ## Zoom
 
 - `⌘0` (**Ajustar**) muestra todo el mapa en la ventana.
@@ -471,7 +473,7 @@ La pestaña **Diapositivas** convierte el mapa en una presentación.
 
 ## PowerPoint
 
-**Diapositivas › PowerPoint** guarda las diapositivas como presentación de PowerPoint (.pptx).
+**Diapositivas › PowerPoint** guarda las diapositivas como presentación de PowerPoint (.pptx). Las notas pasan a ser notas del orador, los enlaces se pueden pulsar (también a otros temas) y los comentarios con sus respuestas quedan en la diapositiva. Cada tabla tiene sus propias diapositivas y sigue siendo editable en PowerPoint.
 
 # Páginas {#seiten}
 
@@ -567,7 +569,7 @@ Cada vez que guarda, Mindfrei conserva la versión anterior (hasta 50 por archiv
 
 - **PDF:** PDF vectorial en el tamaño de papel elegido, con cajetín; se conservan disposición, colores, fuentes e imágenes.
 - **Imágenes:** PNG (nítido, con transparencia), JPEG, SVG (ampliable sin límite), WebP, TIFF, BMP, GIF, EPS y PostScript.
-- **Office:** Word (esquema con títulos, notas y tareas), Excel (lista de todos los temas, diagrama de Gantt con barras que siguen las fechas o tablero Kanban), PowerPoint (diapositiva de título, imagen del mapa, una diapositiva por tema principal o sus propias diapositivas).
+- **Office:** Word (esquema con títulos, notas y tareas), Excel (lista de todos los temas, cada tabla en su propia hoja, diagrama de Gantt con barras que siguen las fechas o tablero Kanban), PowerPoint (diapositiva de título, imagen del mapa, una diapositiva por tema principal o sus propias diapositivas).
 - **Otros programas de mapas mentales:** XMind, MindManager, Freeplane/FreeMind, KityMinder.
 - **Más:** página web (HTML, desplegable), Markdown, OPML, texto, JSON, calendario (.ics), tareas (.csv), Evernote (.enex).
 - **Exportar rama:** solo los temas seleccionados con sus subtemas (alcance **Rama seleccionada**).

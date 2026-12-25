@@ -30,6 +30,8 @@ pub(super) enum Border {
     Thin,
     /// feine Linie, links ein kräftiger Strich in dieser Farbe
     Card(Color32),
+    /// links, rechts, oben und unten eigene Linien: Art in Excel und Farbe
+    Cell([Option<(&'static str, Color32)>; 4]),
 }
 
 /// Aussehen einer Zelle.
@@ -43,12 +45,26 @@ pub(super) struct Style {
     pub border: Border,
     /// Zahlenformat; leer = Standard
     pub num: &'static str,
-    /// waagrechte Ausrichtung (`left`, `center`); leer = Standard
+    /// waagrechte Ausrichtung (`left`, `center`, `right`); leer = Standard
     pub align: &'static str,
     /// umbrechen und oben ausrichten
     pub wrap: bool,
     pub indent: u8,
     pub link: bool,
+    pub italic: bool,
+    pub underline: bool,
+    pub strike: bool,
+    /// senkrechte Ausrichtung (`top`, `center`, `bottom`); leer = nach `wrap`
+    pub valign: &'static str,
+    /// Drehung des Texts, wie Excel sie zählt: 90 nach oben, 180 nach unten
+    pub turn: u8,
+    /// Zahlenformat aus [`Book::format`], ab 1; geht vor `num`
+    pub format: usize,
+}
+
+impl Style {
+    /// Alles wie in Excel üblich, auch in Konstanten.
+    pub const PLAIN: Style = Style { bold: false, size: 0, color: None, fill: None, border: Border::None, num: "", align: "", wrap: false, indent: 0, link: false, italic: false, underline: false, strike: false, valign: "", turn: 0, format: 0 };
 }
 
 /// Text für eine Zelle: in XML erlaubt, kurz genug und ohne Zeichenfolgen, die Excel umdeutet.
@@ -121,7 +137,7 @@ pub(super) struct Sheet {
     pub(super) formats: String,
     pub(super) rules: usize,
     pub(super) links: Vec<(String, String)>,
-    /// Sprünge zu einer anderen Zelle dieses Blatts
+    /// Sprünge zu einer anderen Zelle; ohne Blatt im Ziel (`'Name'!A1`) in diesem
     pub(super) jumps: Vec<(String, String)>,
     /// Hinweise, die Excel beim Anklicken einer Zelle zeigt: Zellen je Titel und Text
     pub(super) hints: Vec<((&'static str, &'static str), Vec<String>)>,
@@ -247,6 +263,11 @@ impl Sheet {
         }
     }
 
+    /// Bereich über mehrere Zeilen verbinden.
+    pub fn merge_block(&mut self, (r0, c0): (usize, usize), (r1, c1): (usize, usize)) {
+        self.merges.push(format!("{}:{}", Self::at(r0, c0), Self::at(r1, c1)));
+    }
+
     /// Bedingtes Format für einen Bereich; früher angelegte gehen vor. Bezüge in der Formel gelten
     /// für die Zelle links oben.
     pub fn when(&mut self, range: &str, formula: &str, look: usize) {
@@ -336,7 +357,7 @@ impl Sheet {
         if !self.links.is_empty() || !self.jumps.is_empty() {
             s.push_str("<hyperlinks>");
             for (at, to) in &self.jumps {
-                s.push_str(&format!("<hyperlink ref=\"{at}\" location=\"{}\"/>", xa(&format!("{name}!{to}"))));
+                s.push_str(&format!("<hyperlink ref=\"{at}\" location=\"{}\"/>", xa(&if to.starts_with('\'') { to.clone() } else { format!("{name}!{to}") })));
             }
             for (i, (at, _)) in self.links.iter().enumerate() {
                 s.push_str(&format!("<hyperlink ref=\"{at}\" r:id=\"rId{}\"/>", i + 1));

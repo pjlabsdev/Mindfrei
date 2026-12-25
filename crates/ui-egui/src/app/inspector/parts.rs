@@ -191,7 +191,9 @@ pub(super) fn row<R>(ui: &mut Ui, label: &str, add: impl FnOnce(&mut Ui) -> R) -
     let k = Tok::palette(ui.visuals().dark_mode);
     crate::app::syslook::field_row(ui, |ui| {
         ui.spacing_mut().item_spacing.x = 4.0;
-        let (r, _) = ui.allocate_exact_size(vec2(LABEL, ROW), Sense::hover());
+        let (r, resp) = ui.allocate_exact_size(vec2(LABEL, ROW), Sense::hover());
+        // gezeichneter Text: So finden ihn Vorleseprogramme und die Namen der Felder daneben
+        resp.widget_info(|| WidgetInfo::labeled(Role::Label, true, label));
         let g = line(ui, label, FontId::proportional(13.0), k.dim, r.width());
         ui.painter().with_clip_rect(ui.clip_rect().intersect(Rect::from_x_y_ranges(r.x_range(), Rangef::EVERYTHING))).galley(
             pos2(r.left(), r.center().y - g.size().y / 2.0),

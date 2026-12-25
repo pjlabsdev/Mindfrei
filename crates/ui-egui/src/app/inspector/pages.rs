@@ -139,7 +139,8 @@ pub(super) fn field<R>(ui: &mut Ui, label: &str, width: f32, add: impl FnOnce(&m
     let k = Tok::palette(ui.visuals().dark_mode);
     syslook::field_row(ui, |ui| {
         ui.spacing_mut().item_spacing.x = 8.0;
-        let (r, _) = ui.allocate_exact_size(vec2((ui.available_width() - width - 8.0).max(0.0), ROW), Sense::hover());
+        let (r, resp) = ui.allocate_exact_size(vec2((ui.available_width() - width - 8.0).max(0.0), ROW), Sense::hover());
+        resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, true, label));
         let g = line(ui, label, FontId::proportional(13.0), k.dim, r.width());
         ui.painter().galley(pos2(r.left(), r.center().y - g.size().y / 2.0), g, k.dim);
         add(ui)

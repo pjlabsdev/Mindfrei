@@ -952,7 +952,8 @@ impl Mindfrei {
                         .desired_rows(1)
                         .frame(egui::Frame::new().fill(edit_bg).inner_margin(egui::Margin::same(2)).stroke(Stroke::new(1.5, t.select)).corner_radius(CornerRadius::same(6)))
                         .margin(vec2(4.0, 2.0)),
-                );
+                )
+                .accessible_name(crate::i18n::tr("Text"));
                 if e.focus {
                     out.request_focus();
                     // egui merkt sich die Schreibmarke des Felds; sie stünde noch dort, wo sie im
