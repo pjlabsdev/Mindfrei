@@ -43,3 +43,6 @@ muda = { version = "0.22", default-features = false }
 winprint = { version = "0.4.2", default-features = false }
 # Icon der Titelleiste und Taskleiste in passender Größe setzen
 windows-sys = { version = "0.61", features = ["Win32_Graphics_Gdi", "Win32_UI_HiDpi", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_WindowsAndMessaging"] }
+# Ausweg ohne brauchbares OpenGL (virtuelle Maschinen, Remotedesktop): Direct3D 12, siehe launch.rs
+eframe = { workspace = true, features = ["wgpu_no_default_features"] }
+wgpu = { version = "30", default-features = false, features = ["std", "parking_lot", "dx12", "wgsl"] }

@@ -2499,6 +2499,7 @@ Präsentation Ast für Ast	Présentation branche par branche
 {} / {}   ·   Pfeiltasten blättern, Ende zeigt alles, Esc beendet	{} / {}   ·   Flèches pour naviguer, Fin affiche tout, Échap termine
 Ab aktueller Folie	À partir de la diapositive actuelle
 Ast für Ast	Branche par branche
+Mindfrei kann kein Fenster öffnen. Aktualisiere den Grafiktreiber und starte Mindfrei neu.\n\nMeldung: {}	Mindfrei ne peut pas ouvrir de fenêtre. Mettez à jour le pilote graphique et redémarrez Mindfrei.\n\nMessage : {}
 Mindfrei wurde unerwartet beendet	Mindfrei s'est fermé de manière inattendue
 Bericht kopieren	Copier le rapport
 Beim letzten Mal ist Mindfrei abgestürzt. Ungespeicherte Änderungen bietet Mindfrei, wenn vorhanden, zur Wiederherstellung an.	Mindfrei a planté la dernière fois. S'il y a des modifications non enregistrées, Mindfrei propose de les récupérer.

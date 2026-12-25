@@ -2499,6 +2499,7 @@ Präsentation Ast für Ast	Presentation branch by branch
 {} / {}   ·   Pfeiltasten blättern, Ende zeigt alles, Esc beendet	{} / {}   ·   Arrow keys to navigate, End shows everything, Esc ends
 Ab aktueller Folie	From current slide
 Ast für Ast	Branch by branch
+Mindfrei kann kein Fenster öffnen. Aktualisiere den Grafiktreiber und starte Mindfrei neu.\n\nMeldung: {}	Mindfrei can't open a window. Update the graphics driver and restart Mindfrei.\n\nMessage: {}
 Mindfrei wurde unerwartet beendet	Mindfrei closed unexpectedly
 Bericht kopieren	Copy report
 Beim letzten Mal ist Mindfrei abgestürzt. Ungespeicherte Änderungen bietet Mindfrei, wenn vorhanden, zur Wiederherstellung an.	Mindfrei crashed last time. If there are unsaved changes, Mindfrei offers to recover them.

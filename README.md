@@ -139,6 +139,11 @@ Pick one package from the latest [release](../../releases):
 | `mindfrei-linux-x86_64.zip` | Linux x64, portable (`mindfrei`, `mindfrei-cli`, desktop file and icons) |
 
 Releases up to 0.6.0 contain only the zip files.
+
+On Windows, Mindfrei also runs in virtual machines, over Remote Desktop and without a graphics driver: if OpenGL
+is missing, it draws with Direct3D 12, which is part of Windows. If you bring it into a virtual machine through a
+shared folder, copy the zip and unpack it inside the machine; Windows refuses files over 50 MB from WebDAV shares.
+
 Neither the Windows installer nor the portable version needs administrator rights. The installer does not change which program opens your files.
 Mindfrei can update itself, except as a deb or rpm package: there it tells you about the new version, and you
 install the new package. `SHA256SUMS.txt` lists the checksums of all packages.
