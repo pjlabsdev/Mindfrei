@@ -25,7 +25,7 @@ fn d(a: &str, b: &str) -> (String, String) {
 #[test]
 fn iso_roundtrip() {
     for t in ["1900-01-01", "1969-12-31", "1970-01-01", "2024-02-29", "2026-12-31", "2200-12-31"] {
-        assert_eq!(day_iso(day_number(t).unwrap()), t);
+        assert_eq!(day_iso(date_day(t).unwrap()), t);
     }
 }
 

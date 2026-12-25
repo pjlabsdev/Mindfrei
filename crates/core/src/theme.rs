@@ -3,7 +3,7 @@
 
 use ecolor::Color32;
 
-#[derive(Clone)]
+#[derive(Clone, PartialEq)]
 pub struct Theme {
     pub name: &'static str,
     pub dark: bool,

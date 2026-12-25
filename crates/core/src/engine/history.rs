@@ -6,6 +6,7 @@
 
 use super::*;
 use crate::model::{Node, Page};
+use std::sync::Arc;
 
 /// Unterschied eines Stands zum nächstjüngeren.
 #[derive(Clone, Debug)]
@@ -13,7 +14,7 @@ struct Delta {
     /// Zahl der Punkte in diesem Stand
     len: usize,
     /// Punkte, die im jüngeren Stand anders sind oder fehlen
-    nodes: Vec<(NodeId, Node)>,
+    nodes: Vec<(NodeId, Arc<Node>)>,
     /// Weitere Seiten, falls sie sich unterscheiden
     pages: Option<Vec<Page>>,
     /// Alles Übrige; Punkte und Seiten sind hier leer
@@ -25,7 +26,7 @@ impl Delta {
         let nodes = std::mem::take(&mut old.nodes);
         let pages = std::mem::take(&mut old.pages);
         let len = nodes.len();
-        let nodes = nodes.into_iter().enumerate().filter(|(i, n)| newer.nodes.get(*i) != Some(n)).collect();
+        let nodes = (0..len).filter(|&i| !nodes.shared_with(&newer.nodes, i) && nodes.get(i) != newer.nodes.get(i)).filter_map(|i| Some((i, nodes.shared(i)?.clone()))).collect();
         Delta { len, nodes, pages: (pages != newer.pages).then_some(pages), rest: old }
     }
 
@@ -33,7 +34,7 @@ impl Delta {
     fn restore(self, newer: &Map) -> Map {
         let mut map = self.rest;
         let mut changed = self.nodes.into_iter().peekable();
-        map.nodes = (0..self.len).filter_map(|i| changed.next_if(|(k, _)| *k == i).map(|(_, n)| n).or_else(|| newer.nodes.get(i).cloned())).collect();
+        map.nodes = (0..self.len).filter_map(|i| changed.next_if(|(k, _)| *k == i).map(|(_, n)| n).or_else(|| newer.nodes.shared(i).cloned())).collect();
         map.pages = self.pages.unwrap_or_else(|| newer.pages.clone());
         map
     }

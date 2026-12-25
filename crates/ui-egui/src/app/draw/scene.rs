@@ -42,6 +42,7 @@ pub struct Show<'a> {
     pub no_ground: bool,
 }
 
+#[derive(Clone, Copy)]
 pub struct Scene<'a> {
     pub map: &'a Map,
     pub layout: &'a Layout,

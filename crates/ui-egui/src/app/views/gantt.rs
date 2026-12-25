@@ -17,7 +17,7 @@ pub use axis::GanttShow;
 pub use summary::{SummaryBars, SummaryShape};
 pub(in crate::app) use drag::GanttDrag;
 pub(in crate::app) use links::GanttLinks;
-pub(in crate::app) use zoom::{GanttView, DAY_W, SCALES};
+pub(in crate::app) use zoom::{GanttView, RowMemo, DAY_W, SCALES};
 pub(super) use calendar::{civil, today_days};
 pub(in crate::app) use calendar::{iso_week, month_len, month_name, today_days as current_day};
 use axis::Axis;
@@ -44,7 +44,7 @@ impl Mindfrei {
         // beim Ziehen: die neuen Daten des Balkens und seiner nachrückenden Nachfolger
         let preview: HashMap<NodeId, crate::plan::Dates> = drag.map(|d| std::iter::once((d.id, d.dates())).chain(d.pushed(map, &links)).collect()).unwrap_or_default();
         let dates = |id: NodeId| preview.get(&id).copied().unwrap_or_else(|| crate::plan::dates_of(&map.nodes[id]));
-        let mut rows = rows::rows(map, dates, &self.gantt_view.closed);
+        let mut rows = if drag.is_none() { self.gantt_rows().to_vec() } else { rows::rows(map, dates, &self.gantt_view.closed) };
         if let Some((id, now)) = self.gantt_view.progress {
             rows.iter_mut().filter(|r| r.id == id).for_each(|r| r.progress = now);
         }
@@ -210,10 +210,17 @@ impl Mindfrei {
             let names_at = owners.iter().map(|(&id, o)| (id, o.rect(shown(bars[&id]), paper.is_some()))).collect();
             let places = links::Places { bars, names: names_at };
             // erst alle Zeilen, dann die Verknüpfungen, darüber Namen und Balken
+            let every_row = paper.is_some() || spoken::listening(ui.ctx());
             let mut row_resp = Vec::with_capacity(rows.len());
             for (i, r) in rows.iter().enumerate() {
                 let y = top + i as f32 * ROW_H;
                 let row = Rect::from_min_size(pos2(seen.left(), y), vec2(seen.width(), ROW_H));
+                // außerhalb des Fensters gibt es nichts zu bedienen; Vorleseprogramme kennen alle Zeilen
+                let away = !clip.y_range().expand(ROW_H).contains(row.center().y) && !clip.y_range().expand(ROW_H).contains(places.bars[&r.id].center().y);
+                if away && !every_row && self.center_on != Some(r.id) {
+                    row_resp.push(None);
+                    continue;
+                }
                 let resp = ui.interact(row.intersect(names.clip_rect()), ui.scope_id().with(("gantt", r.id)), Sense::click()).means(|| crate::i18n::trf("Punkt {}", &[&r.id]));
                 if (self.s.sel == r.id || self.multi.contains(&r.id)) && paper.is_none() {
                     names.rect_filled(row, 4.0, k.accent_soft);
@@ -231,14 +238,14 @@ impl Mindfrei {
                     crate::app::syslook::menu_style(ui);
                     self.context_menu_task(ui, r.id, r.summary);
                 });
-                row_resp.push(resp);
+                row_resp.push(Some(resp));
             }
             let today = today_days();
             // auf Papier nur Pfeile, die ganz im gewählten Zeitraum liegen
             let links: Vec<_> = links.iter().filter(|l| paper.is_none() || [l.from, l.to].iter().all(|id| places.bars.get(id).is_some_and(|b| span.contains_rect(*b)))).copied().collect();
             self.gantt_links_draw(ui, &chart, k, &links, &places, critical);
             let (all_names, all_chart) = (&names, &chart);
-            for (r, resp) in rows.iter().zip(row_resp) {
+            for (r, resp) in rows.iter().zip(row_resp).filter_map(|(r, resp)| Some((r, resp?))) {
                 let whole = places.bars[&r.id];
                 // nur zeichnen, was im Fenster steht; Papier zeigt immer alles
                 if paper.is_none() && !clip.y_range().expand(ROW_H).contains(whole.center().y) && !resp.contains_pointer() {

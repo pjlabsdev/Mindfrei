@@ -325,7 +325,7 @@ fn fingerprint(s: &egui::Shape, h: &mut impl Hasher, texts: &mut Vec<(Rect, Stri
 /// Dieselbe Map mit anderen Nummern für Themen und Beziehungen.
 fn renumber(s: &mut Session) {
     let last = s.map.nodes.len() - 1;
-    s.map.nodes.reverse();
+    s.map.nodes = s.map.nodes.iter().rev().cloned().collect();
     for n in &mut s.map.nodes {
         n.parent = n.parent.map(|p| last - p);
         n.children.iter_mut().for_each(|c| *c = last - *c);

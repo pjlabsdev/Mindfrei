@@ -25,9 +25,17 @@ fn workday(mut day: i64, n: i64) -> i64 {
 
 impl Mindfrei {
     /// Zeilen der Gantt-Ansicht (ohne laufendes Ziehen).
-    pub(super) fn gantt_rows(&self) -> Vec<crate::plan::Row> {
+    /// Menüband, Tasten und Diagramm fragen in jedem Bild danach: Gerechnet wird nur nach einer Änderung.
+    pub(super) fn gantt_rows(&self) -> Rc<Vec<crate::plan::Row>> {
         let map = &self.s.map;
-        crate::plan::rows(map, |id| crate::plan::dates_of(&map.nodes[id]), &self.gantt_view.closed)
+        let closed = &self.gantt_view.closed;
+        let mut memo = self.gantt_view.rows.borrow_mut();
+        if let Some(m) = memo.as_ref().filter(|m| m.root == map.root && m.closed == *closed && m.nodes == map.nodes) {
+            return m.rows.clone();
+        }
+        let rows = Rc::new(crate::plan::rows(map, |id| crate::plan::dates_of(&map.nodes[id]), closed));
+        *memo = Some(views::RowMemo { root: map.root, nodes: map.nodes.clone(), closed: closed.clone(), rows: rows.clone() });
+        rows
     }
 
     /// Spalte der Tafel und, falls `id` keine Spalte ist, die Karte darin, zu der `id` gehört.

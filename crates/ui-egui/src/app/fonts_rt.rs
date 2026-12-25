@@ -25,6 +25,8 @@ struct State {
 
 thread_local! {
     static STATE: std::cell::RefCell<State> = std::cell::RefCell::default();
+    /// Familien der benutzbaren Schriften
+    static NAMES: std::cell::RefCell<std::collections::HashMap<(&'static str, bool), FontFamily>> = std::cell::RefCell::default();
 }
 
 fn is_bundled(name: &str) -> bool {
@@ -33,11 +35,19 @@ fn is_bundled(name: &str) -> bool {
 
 /// egui-Familie zum Zeichnen; eine noch nicht geladene Schrift wird vorgemerkt.
 pub(super) fn family_of(name: &'static str, bold: bool) -> FontFamily {
+    // je Zeile und Bild oft gefragt: ist die Schrift da, bleibt ihr Name
+    if let Some(f) = NAMES.with_borrow(|n| n.get(&(name, bold)).cloned()) {
+        return f;
+    }
     let usable = STATE.with_borrow(|s| s.ready.contains(name)) || is_bundled(name);
     if !usable {
         want(name);
     }
-    FontFamily::Name(crate::fonts::family_name(if usable { name } else { crate::fonts::DEFAULT }, bold).into())
+    let family = FontFamily::Name(crate::fonts::family_name(if usable { name } else { crate::fonts::DEFAULT }, bold).into());
+    if usable {
+        NAMES.with_borrow_mut(|n| n.insert((name, bold), family.clone()));
+    }
+    family
 }
 
 /// Schrift für die nächsten Bilder vormerken.

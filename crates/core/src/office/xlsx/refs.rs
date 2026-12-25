@@ -32,7 +32,7 @@ pub(super) fn put_task(s: &mut Sheet, book: &mut Book, (r, cols): (usize, [usize
         put_date(s, book, r, cols[1], n.attr(TASK_END), date);
         return put_progress(s, book, r, cols[2], n, percent);
     };
-    let day = |k: &str| n.attr(k).and_then(crate::model::normalize_date).as_deref().and_then(crate::more::day_number).map(|d| serial(d) as f64);
+    let day = |k: &str| n.attr(k).and_then(crate::model::date_day).map(|d| serial(d) as f64);
     let from = [(gantt::START, TASK_START, day(TASK_START), date), (gantt::END, TASK_END, day(TASK_END), date), (gantt::DONE, TASK_PROGRESS, progress(n), percent)];
     for (c, (g, key, now, style)) in cols.into_iter().zip(from) {
         // feste Bezüge, damit die Liste sortiert werden kann

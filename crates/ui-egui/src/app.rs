@@ -95,6 +95,7 @@ mod bend_drag;
 mod drag_group;
 mod drags;
 mod canvas;
+mod still;
 mod confirm;
 #[cfg(not(target_arch = "wasm32"))]
 mod native;
@@ -450,12 +451,14 @@ pub struct Mindfrei {
     icon_dark: Option<bool>,
     /// Umbrochene Zeilen je Punkt mit allem, wovon sie abhängen (Index = Punkt-Kennung)
     lines_memo: Vec<Option<LineMemo>>,
-    /// Bildpunktdichte, für die `lines_memo` gilt
-    lines_ppp: f32,
+    /// Umgebung, für die `lines_memo` und `sizes` gelten, und wie oft sie sich schon geändert hat
+    around: (measure::Around, u32),
     /// gemessene Textbreiten der Map-Schriften
     widths: draw::WidthCache,
     /// Anordnung des letzten Bilds: bleibt gültig, solange sich Map, Ansicht und Schrift nicht ändern
     layout_cache: Option<LayoutCache>,
+    /// fertige Zeichnung der Arbeitsfläche aus dem letzten Bild
+    stills: still::Stills,
     /// genaue Linienführung, die im Hintergrund läuft
     routing: Option<measure::Routing>,
     /// so lange wartet ein Bild darauf
@@ -545,6 +548,8 @@ mod effect_tests;
 mod mouse_tests;
 #[cfg(test)]
 mod line_tests;
+#[cfg(test)]
+mod still_tests;
 #[cfg(test)]
 mod shots;
 #[cfg(test)]

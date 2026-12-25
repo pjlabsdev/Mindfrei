@@ -5,6 +5,7 @@ use crate::layout::{Dir, Layout, Placed, Rect};
 use crate::model::{Map, NodeId, Shape};
 use std::collections::HashMap;
 
+mod align;
 mod grid;
 mod memo;
 mod incremental;
@@ -12,6 +13,7 @@ mod arrows;
 mod passes;
 pub(crate) use grid::*;
 pub use memo::*;
+use align::*;
 use incremental::*;
 use passes::*;
 pub use arrows::*;

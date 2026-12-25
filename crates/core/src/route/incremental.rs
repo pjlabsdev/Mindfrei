@@ -2,8 +2,8 @@
 
 use super::*;
 
-/// Führt alle Linien; mit `prev` (gleicher Aufbau) nur die, deren Umgebung sich geändert hat.
-pub(super) fn route_memo(layout: &Layout, map: &Map, prev: Option<&Memo>, key: u64, sig: u64, quick: bool) -> Memo {
+/// Führt alle Linien; mit `prev` (Stand davor, siehe [`Memo::start`]) nur die, deren Umgebung sich geändert hat.
+pub(super) fn route_memo(layout: &Layout, map: &Map, prev: Option<&Start>, key: u64, sig: u64, quick: bool) -> Memo {
     let shape = map.style.shape;
     let n = layout.placed.len();
     let rects: Vec<(Rect, Option<Rect>)> = layout.placed.iter().map(|p| (p.rect, p.callout)).collect();
@@ -31,7 +31,9 @@ pub(super) fn route_memo(layout: &Layout, map: &Map, prev: Option<&Memo>, key: u
     // Schnellmodus: Weg des Asts aus dem letzten Mal, um dieses Stück verschoben
     let mut shift: Vec<Option<P>> = vec![None; n];
     let mut provisional = false;
-    if let Some(pm) = prev {
+    if let Some(start) = prev {
+        changed.extend(start.fresh.iter().copied());
+        let pm = &*start.memo;
         if pm.frames != layout.frames {
             changed.extend(pm.frames.iter().chain(&layout.frames).map(|f| grow(f.rect, 2.0 * PAD)));
         }
@@ -88,7 +90,7 @@ pub(super) fn route_memo(layout: &Layout, map: &Map, prev: Option<&Memo>, key: u
             dirty = vec![true; n];
         }
     }
-    let prev = prev.filter(|_| quick || changed.len() <= MAX_CHANGES);
+    let prev = prev.map(|start| &*start.memo).filter(|_| quick || changed.len() <= MAX_CHANGES);
 
     // Hindernisse: alle Punkte und die üblichen bzw. gebogenen Formen aller Äste –
     // nur aufbauen, wenn überhaupt ein Ast neu bewertet wird
@@ -104,10 +106,21 @@ pub(super) fn route_memo(layout: &Layout, map: &Map, prev: Option<&Memo>, key: u
         any
     });
     let mv = |c: Curve, d: Option<P>| d.map_or(c, |d| c.map(|p| (p.0 + d.0, p.1 + d.1)));
-    let mut obs = Obstacles::new(if needs_obs { layout.placed.as_slice() } else { &[] });
+    // Schnellmodus: Gefragt wird nur nach einfachen Formen. Sie liegen zwischen Anfang und Ende ihres
+    // Asts, alles außerhalb können sie nicht berühren.
+    let mut asked = Changed::default();
+    let only_near = quick && prev.is_some();
+    if only_near && needs_obs {
+        asked.extend(edges.iter().enumerate().filter(|(i, e)| dirty[*i] && !e.bent).filter_map(|(_, e)| e.ends).map(|(_, a, b, _)| grow(seg_rect(a, b), 1.0)));
+    }
+    let matters = |r: Rect| needs_obs && (!only_near || asked.hits(r));
+    let near: Vec<&crate::layout::Placed> = layout.placed.iter().filter(|p| matters(grow(p.rect, PAD)) || p.callout.is_some_and(matters)).collect();
+    let mut obs = Obstacles::new(&near);
     for (i, p) in layout.placed.iter().enumerate().filter(|_| needs_obs) {
         if let (Some(c), Some((par, ..))) = (edges[i].base, edges[i].ends) {
-            obs.add_curve(par, p.id, &c);
+            if path_box_of(c.iter()).is_some_and(matters) {
+                obs.add_curve(par, p.id, &c);
+            }
         }
     }
     // Ausweichformen nach Abweichung von der üblichen Form sortiert (kleine Strafe, damit sie nur bei Nutzen gewählt werden)
@@ -183,7 +196,8 @@ pub(super) fn route_memo(layout: &Layout, map: &Map, prev: Option<&Memo>, key: u
     // Für die Beziehungen zählen auch die geänderten Wege der Äste
     if let Some(pm) = prev {
         for (old, new) in pm.edges.iter().zip(&edges) {
-            if old.path != new.path {
+            let same = matches!((&old.path, &new.path), (Some(a), Some(b)) if std::sync::Arc::ptr_eq(a, b));
+            if !same && old.path != new.path {
                 changed.extend([&old.path, &new.path].into_iter().flatten().filter_map(|p| path_box(p)).map(|r| grow(r, 1.0)));
             }
         }
@@ -191,7 +205,7 @@ pub(super) fn route_memo(layout: &Layout, map: &Map, prev: Option<&Memo>, key: u
     let prev = prev.filter(|_| quick || changed.len() <= MAX_CHANGES);
     let routed = route_arrows(layout, map, &edges, prev, &mut changed, quick);
     let curves = std::sync::Arc::new(edges.iter().map(|e| e.path.clone()).collect());
-    Memo { key, sig, rects, frames: layout.frames.clone(), extras, edges, arrow_in: routed.inputs, first: routed.first, arrows: std::sync::Arc::new(routed.paths), curves, provisional: provisional || routed.interim }
+    Memo { key, sig, form: Form::of(layout, map), rects, frames: layout.frames.clone(), extras, edges, arrow_in: routed.inputs, first: routed.first, arrows: std::sync::Arc::new(routed.paths), curves, provisional: provisional || routed.interim }
 }
 
 /// Punkte und Linienstücke rund um einen Bereich für die Engine.

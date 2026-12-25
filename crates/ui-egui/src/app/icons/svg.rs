@@ -150,7 +150,8 @@ fn raster(svg: &str, px: u32, scale: f32, alpha: u8) -> Option<egui::ColorImage>
 fn texture(p: &Painter, key: Key, c: Color32) -> Option<TextureHandle> {
     let ctx = p.ctx();
     let id = egui::Id::unique("ui-svg-icons");
-    if let Some(t) = ctx.data(|d| d.get_temp::<Cache>(id).and_then(|m| m.0.get(&key).cloned())) {
+    // am Platz nachsehen: `get_temp` gäbe je Symbol eine Kopie der ganzen Tabelle
+    if let Some(t) = ctx.data_mut(|d| d.get_temp_mut_or_default::<Cache>(id).0.get(&key).cloned()) {
         return t;
     }
     let (name, px, scale, _, mono) = key;

@@ -1,3 +1,5 @@
+mod scenes;
+
 use super::headless::app;
 use super::*;
 

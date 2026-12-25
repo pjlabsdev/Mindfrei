@@ -7,10 +7,12 @@ mod style;
 mod map_ops;
 mod catalog;
 mod dates;
+mod nodes;
 pub use kinds::*;
 pub use style::*;
 pub use catalog::*;
 pub use dates::*;
+pub use nodes::Nodes;
 
 pub type NodeId = usize;
 
@@ -302,7 +304,7 @@ pub fn decode_table(s: &str) -> Option<Vec<Vec<String>>> {
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Map {
-    pub nodes: Vec<Node>,
+    pub nodes: Nodes,
     pub root: NodeId,
     #[serde(default)]
     pub arrows: Vec<Arrow>,

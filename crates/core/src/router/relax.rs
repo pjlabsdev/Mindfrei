@@ -102,6 +102,28 @@ fn enter(a: P, b: P, r: &Rect) -> Option<f32> {
     (lo < hi).then_some(lo)
 }
 
+/// Rechtecke rund um einen Punkt des Bands. Zwischen zwei Runden rückt er meist nur ein Stück: Die
+/// Auswahl gilt weiter, solange er in `zone` bleibt.
+#[derive(Clone)]
+struct Around {
+    zone: Rect,
+    /// Rechteck mit Abstand und ohne
+    walls: Vec<(Rect, Rect)>,
+}
+
+impl Around {
+    fn of(&mut self, area: Rect, walls: &[(Rect, Rect)]) -> &[(Rect, Rect)] {
+        let z = self.zone;
+        if !(area.x >= z.x && area.y >= z.y && area.right() <= z.right() && area.bottom() <= z.bottom()) {
+            self.zone = grow(area, 24.0);
+            let far = grow(self.zone, 1.0);
+            self.walls.clear();
+            self.walls.extend(walls.iter().filter(|(w, _)| w.x < far.right() && w.right() > far.x && w.y < far.bottom() && w.bottom() > far.y));
+        }
+        &self.walls
+    }
+}
+
 /// Fester Anfang bzw. festes Ende: Laufrichtung und Länge des geraden Stücks.
 pub(super) struct Lead {
     pub(super) dir: P,
@@ -131,10 +153,9 @@ pub(super) fn relax(poly: &[P], start: Lead, end: Lead, walls: &[Rect], lines: &
     }
     let bend = ((soft / step) as f64).powi(2);
     let near = grow(bounds_of(poly.iter().copied()), 60.0);
-    let walls: Vec<Rect> = walls.iter().copied().filter(|r| r.x < near.right() && r.right() > near.x && r.y < near.bottom() && r.bottom() > near.y).collect();
     // zwischen zwei Punkten darf die Strecke die Ecke eines Rechtecks höchstens streifen
-    let cores: Vec<Rect> = walls.iter().map(|r| grow(*r, -4.0)).collect();
-    let blocked = |a: P, b: P| cores.iter().filter(|r| r.w > 0.0 && r.h > 0.0 && enter(a, b, r).is_some()).count();
+    let walls: Vec<(Rect, Rect)> = walls.iter().copied().filter(|r| r.x < near.right() && r.right() > near.x && r.y < near.bottom() && r.bottom() > near.y).map(|r| (r, grow(r, -4.0))).collect();
+    let mut around = vec![Around { zone: Rect { x: f32::INFINITY, y: 0.0, w: 0.0, h: 0.0 }, walls: Vec::new() }; n + 1];
     let crossed = |a: P, b: P| {
         let mut n = 0;
         lines.any_near(a, b, 0.0, |p, q| {
@@ -155,8 +176,12 @@ pub(super) fn relax(poly: &[P], start: Lead, end: Lead, walls: &[Rect], lines: &
         for i in first + 1..last {
             let (a, b) = (at[i], out[i]);
             let d = len(sub(b, a));
+            let (l, r) = (at[i - 1], at[i + 1]);
+            // alles Folgende bleibt zwischen diesen vier Stellen
+            let walls = around[i].of(bounds_of([a, b, l, r]), &walls);
+            let blocked = |a: P, b: P| walls.iter().filter(|(_, r)| r.w > 0.0 && r.h > 0.0 && enter(a, b, r).is_some()).count();
             // steckt der Punkt schon in einem Rechteck (Weg führt notgedrungen hindurch), hält es ihn nicht
-            let mut t = walls.iter().filter(|r| !r.contains(a.0, a.1)).filter_map(|r| enter(a, b, r)).fold(1.0f32, f32::min);
+            let mut t = walls.iter().filter(|(r, _)| !r.contains(a.0, a.1)).filter_map(|(r, _)| enter(a, b, r)).fold(1.0f32, f32::min);
             if d > 0.05 {
                 let reach = add(b, mul(sub(b, a), LINE_GAP / d));
                 lines.any_near(a, reach, 0.0, |p, q| {
@@ -170,7 +195,6 @@ pub(super) fn relax(poly: &[P], start: Lead, end: Lead, walls: &[Rect], lines: &
             }
             // auch die Strecken zu den Nachbarn bleiben frei: sonst rutschten zwei Punkte links
             // und rechts an einem Rechteck vorbei
-            let (l, r) = (at[i - 1], at[i + 1]);
             let old = (blocked(l, a) + blocked(a, r), crossed(l, a) + crossed(a, r));
             let mut to = b;
             for k in [1.0, 0.5, 0.2, 0.0] {

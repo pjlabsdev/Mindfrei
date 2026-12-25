@@ -39,6 +39,7 @@ impl Mindfrei {
                 *self.images.base.borrow_mut() = base;
                 self.images.entries.borrow_mut().clear();
                 self.images.derived.borrow_mut().clear();
+                self.sizes.get_mut().clear();
             }
         }
         // Bearbeitung oder Auswahl außerhalb des Fokus: Fokus beenden, damit nichts unsichtbar bleibt
@@ -185,7 +186,7 @@ impl Mindfrei {
             layout = f.layout.clone();
         }
         let z = self.zoom;
-        let origin = area.center() + self.pan;
+        let origin = self.stills.settle(&painter, area.center() + self.pan, z);
         let to_world = |p: Pos2| {
             let v = (p - origin) / z;
             (v.x, v.y)
@@ -195,35 +196,46 @@ impl Mindfrei {
         let lines_fn = |id: NodeId| lines.get(&id).cloned().unwrap_or_default();
         let tw = |s: &str, size: f32, bold: bool| fonts_rt::text_width(&painter, s, size, bold);
         // Papier `on`: Hintergrund der Map, darüber das Raster. Rahmen, Schriftkopf und Map folgen später.
-        let ground = |on: Rect| {
+        let ground = |on: Rect, paper: bool| {
             let seen = on.intersect(area);
             if !seen.is_positive() {
                 return;
             }
-            let painter = painter.with_clip_rect(seen);
-            let none = Default::default();
-            let scene = draw::Scene {
-                map: &self.s.map,
-                layout: &layout,
-                theme: &t,
-                lines: &lines_fn,
-                text_w: &tw,
-                z,
-                origin,
-                selected: None,
-                multi: &none,
-                images: &self.images,
-                clip: Some(area),
-                hits: &none,
-                sel_arrow: None,
-                hover: None,
-                ui: false,
-                show: Default::default(),
-            };
-            scene.ground(&mut draw::EguiImagePen { painter: &painter, images: &self.images }, on, seen);
-            if self.s.map.style.grid {
-                draw::paint_grid(&painter, seen, origin, z, &self.s.map.style.grid_setup, &t);
-            }
+            // Bild, Verlauf und Motiv spannen sich über die Fläche, Raster und Muster hängen an der Map
+            let style = &self.s.map.style;
+            let roam = style.gradient.is_none() && style.texture.as_deref() != Some("design") && self.s.map.nodes[self.s.map.root].prop(crate::model::P_BG_IMAGE).is_none();
+            // das Blatt wandert mit der Map: seine Lage zu ihr zählt, bis auf Rundung
+            let rel = |p: Pos2| (((p - origin) * 64.0).round() / 64.0).to_pos2();
+            let at = if paper { Rect::from_min_max(rel(on.min), rel(on.max)) } else { on };
+            let key = Some(self.ground_key((area, at), &t, ctx.pixels_per_point()));
+            self.stills.paint(&painter.with_clip_rect(seen), still::Part::Ground, key, (origin, z), roam, &|painter, clip| {
+                let (on, seen) = if paper { (on, clip.intersect(on)) } else { (on.union(clip), clip) };
+                let painter = painter.with_clip_rect(seen);
+                let none = Default::default();
+                let scene = draw::Scene {
+                    map: &self.s.map,
+                    layout: &layout,
+                    theme: &t,
+                    lines: &lines_fn,
+                    text_w: &tw,
+                    z,
+                    origin,
+                    selected: None,
+                    multi: &none,
+                    images: &self.images,
+                    clip: Some(area),
+                    hits: &none,
+                    sel_arrow: None,
+                    hover: None,
+                    ui: false,
+                    show: Default::default(),
+                };
+                scene.ground(&mut draw::EguiImagePen { painter: &painter, images: &self.images }, on, seen);
+                if style.grid {
+                    // auch Punkte, die nur halb hereinragen
+                    draw::paint_grid(&painter, seen.expand(2.0), origin, z, &style.grid_setup, &t, self.stills.on);
+                }
+            });
         };
 
         // Blätter: Tisch außen, Papier mit Schatten, Seitenumbrüche und Rand gestrichelt, Kopfzeilen
@@ -237,7 +249,7 @@ impl Mindfrei {
             painter.rect_filled(area, 0.0, desk);
             painter.rect_filled(paper.translate(vec2(2.0, 4.0)), 2.0, Color32::from_black_alpha(if self.ui_dark() { 110 } else { 45 }));
             painter.rect_filled(paper, 2.0, t.background);
-            ground(paper);
+            ground(paper, true);
             painter.rect_stroke(paper, 2.0, Stroke::new(1.0, t.dots), StrokeKind::Outside);
             let sc = sh.sheets.scale;
             let (pw, ph) = (sh.sheets.page.0 / sc * z, sh.sheets.page.1 / sc * z);
@@ -318,7 +330,7 @@ impl Mindfrei {
 
         // unbegrenzte Arbeitsfläche; auf einem Blatt liegt beides schon unter Rahmen und Schriftkopf
         if sheet_screen.is_none() {
-            ground(area);
+            ground(area, false);
         }
         self.tb_cells = tb_cells;
         self.canvas_rect = Some(area);
@@ -349,7 +361,11 @@ impl Mindfrei {
             ui: true,
             show: draw::Show { part: if flow.is_some() { draw::Part::Without(&self.flow.fresh) } else { draw::Part::All }, no_ring: ring.as_ref().map(|_| self.s.sel), no_ground: true },
         };
-        scene.draw(&mut draw::EguiImagePen { painter: &painter, images: &self.images });
+        // was sich seit dem letzten Bild nicht geändert hat, kommt fertig (unterwegs ändert sich alles)
+        let key = (flow.is_none() && ring.is_none()).then(|| self.still_key(&layout, &lines, (area, area), &t, resp.hover_pos(), origin));
+        self.stills.paint(&painter, still::Part::Map, key, (scene.origin, z), true, &|painter, clip| {
+            draw::Scene { clip: Some(clip), ..scene }.draw(&mut draw::EguiImagePen { painter, images: &self.images });
+        });
         if let Some(f) = &flow {
             self.draw_coming_and_going(&scene, &painter, f);
         }

@@ -6,45 +6,57 @@ impl Mindfrei {
     /// Umbrochene Zeilen jedes sichtbaren Punkts (zwischengespeichert).
     pub(super) fn compute_lines(&mut self, painter: &egui::Painter) -> Lines {
         let ppp = painter.ctx().pixels_per_point();
-        if ppp != self.lines_ppp {
-            self.lines_ppp = ppp;
-            self.lines_memo.clear();
+        let around = Around { style: self.s.map.style.clone(), ppp, images: self.images.entries.borrow().len(), language: crate::i18n::current().code };
+        if self.around.0 != around {
+            if self.around.0.ppp != ppp {
+                self.lines_memo.clear();
+            }
+            self.around = (around, self.around.1 + 1);
         }
+        let era = self.around.1;
         let map = &self.s.map;
         if self.lines_memo.len() < map.nodes.len() {
             self.lines_memo.resize_with(map.nodes.len(), || None);
         }
-        let mut out = std::collections::HashMap::with_capacity(map.nodes.len());
+        let mut out = Lines(vec![None; map.nodes.len()]);
         let root = self.view_root.unwrap_or(map.root);
         // Tiefe beim Absteigen mitzählen statt für jeden Punkt die Elternkette abzulaufen
         let mut stack = vec![(root, self.depth_rel(root))];
         while let Some((id, d)) = stack.pop() {
+            let n = &map.nodes[id];
+            if !n.folded {
+                stack.extend(n.children.iter().map(|&c| (c, d + 1)));
+            }
+            // beim Bearbeiten wächst der Punkt mit dem getippten Text mit
+            let typed = self.edit.as_ref().filter(|e| e.id == id).map(|e| e.text.as_str());
+            let own = typed.is_none() && !map.style.numbering;
+            let memo = &mut self.lines_memo[id];
+            // derselbe Punkt in derselben Umgebung: nichts davon muss noch einmal angesehen werden
+            if let (true, Some(m), Some(now)) = (own, memo.as_ref(), map.nodes.shared(id)) {
+                if m.era == era && m.depth == d && m.node.as_ref().is_some_and(|was| std::sync::Arc::ptr_eq(was, now)) {
+                    out.0[id] = Some(m.lines.clone());
+                    continue;
+                }
+            }
             let bold = draw::is_bold(map, id, d);
             let fs = draw::node_font(map, id, d);
             let wrap = draw::wrap_width(map, id, d);
-            // beim Bearbeiten wächst der Punkt mit dem getippten Text mit
-            let raw = match &self.edit {
-                Some(e) if e.id == id => e.text.as_str(),
-                _ => map.nodes[id].text.as_str(),
-            };
+            let raw = typed.unwrap_or(&n.text);
             // Nummerierung setzt etwas vor den Text; sonst ohne Kopie vergleichen
             let numbered = if map.style.numbering { map.number(id).map(|n| format!("{n}  {raw}")) } else { None };
             let text = numbered.as_deref().unwrap_or(raw);
             let font = draw::node_font_family(map, id);
-            let memo = &mut self.lines_memo[id];
-            let fresh = memo.as_ref().is_some_and(|m| m.text == text && m.font == font && m.size == fs.to_bits() && m.bold == bold && m.wrap == wrap.to_bits());
-            if !fresh {
-                let widths = &self.widths;
-                let width = |s: &str| widths.width_in(painter, font, s, fs, bold);
-                let lines = draw::wrap_text(text, wrap, &width);
-                *memo = Some(LineMemo { text: text.to_string(), font, size: fs.to_bits(), bold, wrap: wrap.to_bits(), lines: Rc::new(lines) });
+            let node = map.nodes.shared(id).filter(|_| own).cloned();
+            match memo {
+                Some(m) if m.text == text && m.font == font && m.size == fs.to_bits() && m.bold == bold && m.wrap == wrap.to_bits() => (m.node, m.depth, m.era) = (node, d, era),
+                _ => {
+                    let widths = &self.widths;
+                    let width = |s: &str| widths.width_in(painter, font, s, fs, bold);
+                    let lines = Rc::new(draw::wrap_text(text, wrap, &width));
+                    *memo = Some(LineMemo { node, depth: d, era, text: text.to_string(), font, size: fs.to_bits(), bold, wrap: wrap.to_bits(), lines });
+                }
             }
-            if let Some(m) = memo {
-                out.insert(id, m.lines.clone());
-            }
-            if !map.nodes[id].folded {
-                stack.extend(map.nodes[id].children.iter().map(|&c| (c, d + 1)));
-            }
+            out.0[id] = memo.as_ref().map(|m| m.lines.clone());
         }
         out
     }
@@ -59,24 +71,33 @@ impl Mindfrei {
         let mut same_map = false;
         if let Some(c) = &mut self.layout_cache {
             let m = &self.s.map;
-            // Biegungen vorab übernehmen: so reicht ein Vergleich, um „gleich“ und „nur Linien
-            // gebogen“ zu unterscheiden
+            // nur wer nicht mehr geteilt ist, kann sich geändert haben. Biegungen dabei übernehmen: so
+            // reicht ein Durchgang, um „gleich“ und „nur Linien gebogen“ zu unterscheiden
             let mut bent = false;
-            if c.map.nodes.len() == m.nodes.len() && c.map.arrows.len() == m.arrows.len() {
-                for (old, new) in c.map.nodes.iter_mut().zip(&m.nodes) {
-                    if old.bend != new.bend {
-                        old.bend = new.bend;
-                        bent = true;
-                    }
+            let mut equal = c.map.root == m.root && c.map.style == m.style && c.map.nodes.len() == m.nodes.len() && c.map.arrows.len() == m.arrows.len();
+            for id in 0..if equal { m.nodes.len() } else { 0 } {
+                if c.map.nodes.shared_with(&m.nodes, id) {
+                    continue;
                 }
+                if c.map.nodes[id].bend != m.nodes[id].bend {
+                    c.map.nodes[id].bend = m.nodes[id].bend;
+                    bent = true;
+                }
+                if c.map.nodes[id] != m.nodes[id] {
+                    equal = false;
+                    break;
+                }
+                c.map.nodes.share(&m.nodes, id);
+            }
+            if equal {
                 for (old, new) in c.map.arrows.iter_mut().zip(&m.arrows) {
                     if old.bend != new.bend {
                         old.bend = new.bend;
                         bent = true;
                     }
                 }
+                equal = c.map.arrows == m.arrows;
             }
-            let equal = c.map.root == m.root && c.map.style == m.style && c.map.nodes == m.nodes && c.map.arrows == m.arrows;
             same_map = equal && !bent;
             let editing = self.edit.as_ref().map(|e| (e.id, e.text.as_str()));
             if c.root == root
@@ -118,10 +139,6 @@ impl Mindfrei {
                 }
             }
         }
-        let reuse_sizes = same_map && self.layout_cache.as_ref().is_some_and(|c| c.ppp == ppp && c.images == images && c.root == root && c.view_root == self.view_root);
-        if !reuse_sizes {
-            self.sizes.get_mut().clear();
-        }
         let relayout = self.layout_cache.as_ref().is_some_and(|c| c.map.style.layout != self.s.map.style.layout);
         let kept = if same_map { self.layout_cache.take().map(|c| c.map) } else { None };
         let lines = Rc::new(self.compute_lines(painter));
@@ -156,11 +173,13 @@ impl Mindfrei {
         let map = &self.s.map;
         let tw = |s: &str, size: f32, bold: bool| self.widths.width(painter, s, size, bold);
         let empty = Vec::new();
+        let era = self.around.1;
         let measure = |id: NodeId, d: usize| {
             let Some(l) = lines.get(&id) else { return draw::measure(map, id, d, &empty, &tw, &self.images) };
-            if let Some(Some((md, ml, size))) = self.sizes.borrow().get(id) {
-                if *md == d && Rc::ptr_eq(ml, l) {
-                    return *size;
+            let node = map.nodes.shared(id);
+            if let (Some(Some(m)), Some(node)) = (self.sizes.borrow().get(id), node) {
+                if m.era == era && m.depth == d && Rc::ptr_eq(&m.lines, l) && std::sync::Arc::ptr_eq(&m.node, node) {
+                    return m.size;
                 }
             }
             let size = draw::measure(map, id, d, l, &tw, &self.images);
@@ -168,7 +187,7 @@ impl Mindfrei {
             if sizes.len() <= id {
                 sizes.resize(id + 1, None);
             }
-            sizes[id] = Some((d, l.clone(), size));
+            sizes[id] = node.map(|node| SizeMemo { node: node.clone(), depth: d, era, lines: l.clone(), size });
             size
         };
         let callout_w = |s: &str| tw(s, 12.5, false);
@@ -176,12 +195,34 @@ impl Mindfrei {
     }
 }
 
-/// Prüfungen, die die Oberfläche ohne Fenster brauchen: Export, Layout mit gemessenen Texten.
 /// Zeilen je Punkt, geteilt mit dem Zwischenspeicher des Umbruchs (keine Kopie je Bild).
-pub(super) type Lines = std::collections::HashMap<NodeId, Rc<Vec<String>>>;
+#[derive(Default)]
+pub(super) struct Lines(Vec<Option<Rc<Vec<String>>>>);
+
+impl Lines {
+    pub(super) fn get(&self, id: &NodeId) -> Option<&Rc<Vec<String>>> {
+        self.0.get(*id)?.as_ref()
+    }
+}
+
+/// Was außer dem Punkt selbst in Umbruch und Größe eingeht. Ändert es sich, beginnt eine neue Ära:
+/// Gemerktes aus einer früheren wird neu geprüft.
+#[derive(Default, PartialEq)]
+pub(super) struct Around {
+    style: crate::model::MapStyle,
+    ppp: f32,
+    /// geladene Bilder: ihre Größe steht erst danach fest
+    images: usize,
+    language: &'static str,
+}
 
 /// Umbruch eines Punkts und wovon er abhängt.
 pub(super) struct LineMemo {
+    /// Punkt, Tiefe und Ära, für die der Umbruch ohne weitere Prüfung gilt; ohne Punkt, solange er
+    /// getippten Text oder eine Nummer zeigt
+    pub(super) node: Option<std::sync::Arc<crate::model::Node>>,
+    pub(super) depth: usize,
+    pub(super) era: u32,
     pub(super) text: String,
     pub(super) font: Option<&'static str>,
     pub(super) size: u32,
@@ -204,8 +245,15 @@ pub(super) struct LayoutCache {
     pub(super) changed_at: f64,
 }
 
-/// Gemessene Größe eines Punkts: Tiefe und Zeilen, für die sie gilt, und die Größe.
-pub(super) type SizeMemo = (usize, Rc<Vec<String>>, (f32, f32));
+/// Gemessene Größe eines Punkts und wofür sie gilt.
+#[derive(Clone)]
+pub(super) struct SizeMemo {
+    node: std::sync::Arc<crate::model::Node>,
+    depth: usize,
+    era: u32,
+    lines: Rc<Vec<String>>,
+    size: (f32, f32),
+}
 
 /// So lange Ruhe (Sekunden), bevor vorläufig geführte Linien genau geführt werden.
 pub(super) const QUIET_ROUTING: f64 = 0.25;

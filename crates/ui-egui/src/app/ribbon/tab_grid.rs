@@ -106,7 +106,7 @@ fn preset(ui: &mut Ui, k: &Tok, look: &GridSetup, paper: &Theme, (short, name): 
     p.rect_filled(sheet, 1.0, paper.background);
     // Millimeterpapier näher heran, sonst blieben nur seine Hauptlinien
     let zoom = if look.step_mm < 2.0 { 1.5 } else { 0.6 };
-    draw::paint_grid(&p.with_clip_rect(sheet.intersect(ui.clip_rect())), sheet, sheet.center(), zoom, look, paper);
+    draw::paint_grid(&p.with_clip_rect(sheet.intersect(ui.clip_rect())), sheet, sheet.center(), zoom, look, paper, false);
     p.rect_stroke(sheet, 1.0, Stroke::new(1.0, k.border), StrokeKind::Middle);
     syslook::tile_label(p, pos2(rect.center().x, rect.top() + 57.0), rect.width() - 6.0, short, 12.0, k.text);
     resp.tip(name)

@@ -102,11 +102,16 @@ pub fn list_versions(path: &std::path::Path) -> Vec<String> {
 pub fn day_number(iso: &str) -> Option<i64> {
     let mut p = iso.split('-').filter_map(|x| x.parse::<i64>().ok());
     let (Some(y), Some(m), Some(d), None) = (p.next(), p.next(), p.next(), p.next()) else { return None };
+    Some(day_of(y, m, d))
+}
+
+/// Tage seit 1970-01-01.
+pub(crate) fn day_of(y: i64, m: i64, d: i64) -> i64 {
     let y = if m <= 2 { y - 1 } else { y };
     let era = if y >= 0 { y } else { y - 399 } / 400;
     let yoe = y - era * 400;
     let doy = (153 * ((m + 9) % 12) + 2) / 5 + d - 1;
-    Some(era * 146097 + yoe * 365 + yoe / 4 - yoe / 100 + doy - 719468)
+    era * 146097 + yoe * 365 + yoe / 4 - yoe / 100 + doy - 719468
 }
 
 /// Arbeitstage (Montag bis Freitag) von `a` bis `b` einschließlich; Tage wie [`day_number`].
@@ -129,8 +134,8 @@ pub fn is_milestone(n: &crate::model::Node) -> bool {
 
 /// Start und Ende am selben Tag
 pub(crate) fn one_day(n: &crate::model::Node) -> bool {
-    let s = n.attr(crate::model::TASK_START).and_then(crate::model::normalize_date);
-    let e = n.attr(crate::model::TASK_END).and_then(crate::model::normalize_date);
+    let s = n.attr(crate::model::TASK_START).and_then(crate::model::date_day);
+    let e = n.attr(crate::model::TASK_END).and_then(crate::model::date_day);
     s.is_some() && s == e
 }
 

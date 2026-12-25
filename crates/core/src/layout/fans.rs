@@ -19,7 +19,7 @@ pub(super) fn around(kids: &[NodeId]) -> (Vec<NodeId>, Vec<NodeId>) {
 
 /// Entfernung der äußersten Punkte eines Fächers von der Mitte.
 fn reach_y(fan: &[Block]) -> f32 {
-    fan.iter().map(|b| b.items[0].1.center().1.abs()).fold(0.0, f32::max)
+    fan.iter().map(|b| b.node.1.center().1.abs()).fold(0.0, f32::max)
 }
 
 /// Fächer nach rechts (`dir` = Right) oder links, senkrecht schon an seinem Platz.
@@ -55,7 +55,7 @@ pub(super) fn arcs(cx: &Ctx, right: &[NodeId], left: &[NodeId], rw: f32, all: &m
     for (dir, blocks, ids) in fans {
         let base = rw / 2.0 + 44.0 * spacing() + cx.frame_room(ids);
         for mut b in blocks {
-            let t = b.items[0].1.center().1 / high;
+            let t = b.node.1.center().1 / high;
             b.shift(signed(dir, base + bulge * (1.0 - t * t).max(0.0).sqrt()), 0.0);
             all.absorb(b);
         }
@@ -97,7 +97,7 @@ pub(super) fn stories(cx: &Ctx, down: &[NodeId], up: &[NodeId], rh: f32, all: &m
 }
 
 fn put_rows<const N: usize>(rows: [(Dir, Vec<Block>); N], rh: f32, all: &mut Block) {
-    let wide = rows.iter().flat_map(|r| &r.1).map(|b| b.items[0].1.center().0.abs()).fold(0.0, f32::max);
+    let wide = rows.iter().flat_map(|r| &r.1).map(|b| b.node.1.center().0.abs()).fold(0.0, f32::max);
     let gap = (56.0 + (wide * 0.07).min(56.0)) * spacing();
     for (dir, blocks) in rows {
         let up = dir == Dir::Up;
@@ -115,7 +115,7 @@ pub(super) fn trees(cx: &Ctx, kids: &[NodeId], up: bool, rh: f32, all: &mut Bloc
     let (list, dir) = if up { (Dir::ListUp, Dir::Up) } else { (Dir::List, Dir::Down) };
     let mut blocks = cx.siblings(kids, list);
     for b in &mut blocks {
-        b.items[0].2 = dir;
+        b.node.2 = dir;
     }
     put_rows([(dir, line_up(blocks, 36.0 * spacing()))], rh, all);
 }

@@ -99,14 +99,19 @@ fn beside<'a>(b: Bounds, labels: impl Iterator<Item = (Bounds, &'a str)>) -> Opt
     best.map(|(_, t)| t.to_string())
 }
 
+/// Hört ein Vorleseprogramm mit?
+pub(super) fn listening(ctx: &egui::Context) -> bool {
+    let mut on = false;
+    ctx.accesskit_node_builder(egui::Id::unique("pj_spoken"), |_| on = true);
+    on
+}
+
 impl Mindfrei {
     /// Unsichtbare Zeile, die ein Vorleseprogramm bei jeder Änderung vorliest: ein Hinweis, sonst der
     /// gewählte Punkt mit Ebene und Zahl seiner Unterpunkte.
     pub(super) fn spoken_ui(&self, ctx: &egui::Context) {
         let id = egui::Id::unique("pj_spoken");
-        let mut on = false;
-        ctx.accesskit_node_builder(id, |_| on = true);
-        if on {
+        if listening(ctx) {
             let text = self.spoken();
             ctx.accesskit_node_builder(id, |n: &mut Node| {
                 n.set_role(Role::Status);

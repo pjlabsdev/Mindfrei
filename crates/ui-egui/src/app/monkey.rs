@@ -100,6 +100,8 @@ fn run(seed: u64, steps: usize) {
     let ui_language = Some(["de", "en", "fr", "es", "pt"][seed as usize % 5].to_string());
     let ui_mode = [UiMode::Light, UiMode::Dark][(seed / 2) as usize % 2];
     let mut app = Mindfrei::with_settings(&ctx, Settings { auto_update: false, ui_language, ui_mode, animations: !seed.is_multiple_of(3), minimap: seed.is_multiple_of(4), ..Settings::default() });
+    // wie im Betrieb: fertige Zeichnungen der Arbeitsfläche weiter benutzen
+    app.stills.on = true;
     ctx.set_zoom_factor([1.0, 1.5, 1.0, 0.8, 2.0, 1.0][(seed / 3) as usize % 6]);
     // jeder zweite Lauf mit eingeschaltetem Entwicklermodus
     app.beh.dev.on = seed.is_multiple_of(2);

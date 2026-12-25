@@ -267,6 +267,12 @@ impl Scene<'_> {
             let col = if sel { self.theme.select } else { col };
             let pts = arrow_points(&path, &lk, z);
             let (Some(&first), Some(&end)) = (pts.first(), pts.last()) else { continue };
+            // ganz außerhalb, auch mit Spitzen und Beschriftung: nicht erst in Striche zerlegen
+            let label = self.arrow_label(i, &pts);
+            let reach = (30.0 + 4.0 * lk.width) * z.max(1.0);
+            if self.clip.is_some_and(|c| !c.expand(reach).intersects(Rect::from_points(&pts)) && label.is_none_or(|l| !c.intersects(l))) {
+                continue;
+            }
             match lk.dash {
                 mindfrei_core::look::Dash::Dash => pen.polyline(&pts, w, col, true),
                 d => dashed_polyline(pen, &pts, w, col, d.pattern(w)),
@@ -282,7 +288,7 @@ impl Scene<'_> {
                 let fwd = pts.iter().find(|q| q.distance(first) > s * 0.8).copied().unwrap_or(pts[1]);
                 arrow_head(pen, fwd, first, s, col);
             }
-            if let Some(r) = self.arrow_label(i, &pts) {
+            if let Some(r) = label {
                 let size = lk.text.pt(textfmt::ARROW_PT);
                 pen.rect(r, 5.0 * z, self.theme.background, Some((1.0, col)));
                 self.label_text(pen, r.center(), Align2::CENTER_CENTER, &a.label, size, lk.text, self.theme.text);
@@ -307,7 +313,12 @@ impl Scene<'_> {
     /// Liegt der Zeiger auf der Linie der Beziehung `i`?
     pub fn over_arrow(&self, i: usize, pos: Pos2) -> bool {
         self.arrow_path(i).is_some_and(|v| {
-            let pts = arrow_points(&v, &mindfrei_core::look::ArrowLook::of(&self.map.arrows[i]), self.z);
+            let look = mindfrei_core::look::ArrowLook::of(&self.map.arrows[i]);
+            // eine Kurve bleibt in der Hülle ihrer Ziehpunkte
+            if look.shape == mindfrei_core::look::LineShape::Curve && !Rect::from_points(v.as_flattened()).expand(7.0).contains(pos) {
+                return false;
+            }
+            let pts = arrow_points(&v, &look, self.z);
             pts.windows(2).any(|w| dist_to_segment(pos, w[0], w[1]) < 7.0)
         })
     }
