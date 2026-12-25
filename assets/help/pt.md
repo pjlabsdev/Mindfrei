@@ -111,7 +111,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 - Com um tópico selecionado, basta digitar para substituir o texto. `F2` ou um clique duplo edita o texto existente.
 - `Shift+Enter` durante a edição inicia uma nova linha dentro do tópico.
 - `Enter` confirma o texto, `Esc` cancela.
-- Durante a edição, os comandos de fonte valem para o texto marcado: `⌘B` negrito, `⌘I` itálico, `⌘U` sublinhado.
+- Ao escrever, `⌘B` (negrito), `⌘I` (itálico) e `⌘U` (sublinhado) alteram o tópico inteiro sem terminar a edição. `⌘K` mantém o texto e leva ao link.
 
 ## Selecionar
 

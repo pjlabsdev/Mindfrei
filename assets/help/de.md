@@ -111,7 +111,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 - Tippen Sie bei ausgewähltem Punkt einfach los, um den Text zu ersetzen. `F2` oder ein Doppelklick bearbeitet den vorhandenen Text.
 - `Umschalt+Enter` beim Bearbeiten beginnt eine neue Zeile im Punkt.
 - `Enter` übernimmt den Text, `Esc` bricht ab.
-- Beim Bearbeiten wirken die Schriftbefehle auf den markierten Text: `⌘B` fett, `⌘I` kursiv, `⌘U` unterstrichen.
+- Beim Schreiben ändern `⌘B` (fett), `⌘I` (kursiv) und `⌘U` (unterstrichen) den ganzen Punkt, ohne das Schreiben zu beenden. `⌘K` übernimmt den Text und führt zum Link.
 
 ## Auswählen
 

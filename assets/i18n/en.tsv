@@ -3045,7 +3045,7 @@ die Tabelle lässt sich nur zwischen zwei Zeilen teilen	the table can only be sp
 hier geht eine verbundene Zelle durch – zuerst teilen	a merged cell runs through here – split it first
 Was drucken	What to print
 Was exportieren	What to export
-Mehrere Mindmap-Dateien auf einmal exportieren, Format und Inhalt wählbar	Export several mind map files at once, with a choice of format and content
+Mehrere Mindmap-Dateien auf einmal exportieren	Export several mind map files at once
 Exportieren: Inhalt wählen	Export: choose content
 Gantt-Diagramm als PDF oder Bild, Zeitraum und Inhalt wählbar	Gantt chart as PDF or image, with a choice of period and content
 Gantt-Diagramm	Gantt chart
@@ -4593,3 +4593,10 @@ Auflösen	Resolve
 Ein anderer Punkt ist im Weg	Another topic is in the way
 Dafür auf einem anderen Punkt loslassen. Umschalt + Ziehen verschiebt frei.	Release on another topic to do that. Shift + drag moves freely.
 Kein Text markiert	No text selected
+Kopieren / Ausschneiden / Einfügen	Copy / Cut / Paste
+Vergrößern / Verkleinern	Zoom in / Zoom out
+Vorige / nächste Seite	Previous / next page
+⌘Bild auf / ⌘Bild ab	⌘Page Up / ⌘Page Down
+⌘+ / ⌘−	⌘+ / ⌘−
+Kontextmenü öffnen	Open context menu
+Umschalt+F10	Shift+F10

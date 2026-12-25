@@ -111,7 +111,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 - Con un tema seleccionado, empiece a escribir para sustituir su texto. `F2` o un doble clic edita el texto existente.
 - `Mayús+Enter` durante la edición empieza una línea nueva dentro del tema.
 - `Enter` confirma el texto, `Esc` cancela.
-- Durante la edición, los comandos de fuente se aplican al texto marcado: `⌘B` negrita, `⌘I` cursiva, `⌘U` subrayado.
+- Al escribir, `⌘B` (negrita), `⌘I` (cursiva) y `⌘U` (subrayado) cambian todo el tema sin terminar la edición. `⌘K` conserva el texto y lleva al enlace.
 
 ## Seleccionar
 

@@ -175,6 +175,7 @@ impl Mindfrei {
 
             self.run("help.manual");
         }
+        self.spare_text(ctx);
 
         self.settle_view();
         let k = ribbon::Tok::of(self.theme());

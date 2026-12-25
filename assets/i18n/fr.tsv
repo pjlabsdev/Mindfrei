@@ -3004,7 +3004,7 @@ zentriert	centré
 Designfarben	Couleurs du thème
 Was drucken	Que faut-il imprimer
 Was exportieren	Que faut-il exporter
-Mehrere Mindmap-Dateien auf einmal exportieren, Format und Inhalt wählbar	Exporter plusieurs fichiers de cartes mentales à la fois, format et contenu au choix
+Mehrere Mindmap-Dateien auf einmal exportieren	Exporter plusieurs fichiers de cartes mentales à la fois
 Exportieren: Inhalt wählen	Exporter : choisir le contenu
 Gantt-Diagramm als PDF oder Bild, Zeitraum und Inhalt wählbar	Diagramme de Gantt en PDF ou image, période et contenu au choix
 Gantt-Diagramm	Diagramme de Gantt
@@ -4593,3 +4593,10 @@ Auflösen	Résoudre
 Ein anderer Punkt ist im Weg	Un autre sujet est sur le chemin
 Dafür auf einem anderen Punkt loslassen. Umschalt + Ziehen verschiebt frei.	Pour cela, relâchez sur un autre sujet. Maj + glisser déplace librement.
 Kein Text markiert	Aucun texte sélectionné
+Kopieren / Ausschneiden / Einfügen	Copier / Couper / Coller
+Vergrößern / Verkleinern	Zoom avant / Zoom arrière
+Vorige / nächste Seite	Page précédente / suivante
+⌘Bild auf / ⌘Bild ab	⌘Page préc. / ⌘Page suiv.
+⌘+ / ⌘−	⌘+ / ⌘−
+Kontextmenü öffnen	Ouvrir le menu contextuel
+Umschalt+F10	Maj+F10

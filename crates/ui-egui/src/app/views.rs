@@ -34,7 +34,8 @@ impl Mindfrei {
             .show(ctx, |ui| {
                 egui::Grid::new("repl").num_columns(2).spacing(vec2(10.0, 8.0)).show(ui, |ui| {
                     ui.label(crate::i18n::tr("Suchen nach:"));
-                    ui.add(egui::TextEdit::singleline(&mut find).desired_width(260.0));
+                    let field = ui.add(egui::TextEdit::singleline(&mut find).desired_width(260.0));
+                    super::dialog::first_field(ui, &field);
                     ui.end_row();
                     ui.label(crate::i18n::tr("Ersetzen durch:"));
                     ui.add(egui::TextEdit::singleline(&mut rep).desired_width(260.0));

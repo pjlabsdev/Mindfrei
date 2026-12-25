@@ -25,7 +25,8 @@ pub(super) fn window(app: &mut Mindfrei, ctx: &egui::Context, name: &mut String,
                 hint(ui, tr("Schriftkopf (Felder, Aufteilung, Inhalte) und Rahmen dieser Map werden zur eigenen Vorlage."));
                 ui.add_space(8.0);
                 ui.label(tr("Name der Vorlage:"));
-                ui.add(egui::TextEdit::singleline(name).desired_width(350.0));
+                let field = ui.add(egui::TextEdit::singleline(name).desired_width(350.0));
+                crate::app::dialog::first_field(ui, &field);
                 ui.add_space(6.0);
                 ui.label(tr("Beschreibung:"));
                 ui.add(egui::TextEdit::multiline(description).desired_width(350.0).desired_rows(3).hint_text(tr("wofür die Vorlage gedacht ist")));

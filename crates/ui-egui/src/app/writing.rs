@@ -1,0 +1,74 @@
+//! Tasten beim Schreiben: Schriftschnitt, Größe, Ausrichtung und Link wie in Word.
+
+use super::*;
+
+/// Tasten, mit denen egui in Textfeldern Text löscht (Strg+U: alles bis zum Zeilenanfang, Strg+K: bis
+/// zum Zeilenende, Strg+W: ein Wort). In Word heißen sie Unterstrichen, Link und Schließen. Auf dem Mac
+/// gehört Ctrl+Taste dem System und bleibt.
+const DELETING: [Key; 3] = [Key::U, Key::K, Key::W];
+
+/// Dieselben Tasten wie bei einem ausgewählten Punkt.
+const KEYS: [(Modifiers, Key, &str); 11] = {
+    let cmd = Modifiers::COMMAND;
+    let shift_cmd = Modifiers { shift: true, ..Modifiers::COMMAND };
+    [
+        (cmd, Key::B, "node.bold"),
+        (cmd, Key::I, "node.italic"),
+        (cmd, Key::U, "node.underline"),
+        (cmd, Key::K, "node.link"),
+        (shift_cmd, Key::Period, "font.bigger"),
+        (shift_cmd, Key::Comma, "font.smaller"),
+        (cmd, Key::CloseBracket, "font.biggerPt"),
+        (cmd, Key::OpenBracket, "font.smallerPt"),
+        (cmd, Key::L, "align.left"),
+        (cmd, Key::E, "align.center"),
+        (cmd, Key::R, "align.right"),
+    ]
+};
+
+impl Mindfrei {
+    /// Während im Punkt geschrieben wird: Schrift ändern, ohne das Schreiben zu beenden; ⌘K
+    /// übernimmt den Text und führt zum Link.
+    pub(super) fn writing_keys(&mut self, ctx: &egui::Context) {
+        if self.edit.is_none() {
+            return;
+        }
+        for (m, k, id) in KEYS {
+            if ctx.input_mut(|i| i.modifiers.matches_exact(m) && i.consume_key(m, k)) {
+                self.run_while_writing(id);
+            }
+        }
+    }
+
+    fn run_while_writing(&mut self, id: &str) {
+        let Some(Edit { id: node, text, created, .. }) = self.edit.as_ref().filter(|_| id != "node.link") else {
+            self.commit_edit();
+            return self.run(id);
+        };
+        let (node, text, created) = (*node, text.clone(), *created);
+        if created {
+            // sonst nähme das Zurücknehmen der Schrift den eben getippten Text mit
+            self.commit_edit();
+        }
+        // Befehle übernehmen sonst zuerst den Text und beenden damit das Schreiben
+        self.edit = None;
+        self.run(id);
+        if self.edit.is_none() && self.alive(node) {
+            let created = created && text.trim().is_empty();
+            self.edit = Some(Edit { id: node, text, focus: false, created });
+        }
+    }
+
+    /// Was von den Tasten übrig ist, darf in keinem Textfeld Text löschen.
+    pub(super) fn spare_text(&self, ctx: &egui::Context) {
+        if cfg!(target_os = "macos") || !ctx.text_edit_focused() {
+            return;
+        }
+        for k in DELETING {
+            ctx.input_mut(|i| i.consume_key(Modifiers::CTRL, k));
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests;

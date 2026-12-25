@@ -100,7 +100,7 @@ pub(in crate::app) fn scale_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps:
         crate::app::syslook::field_row(ui, |ui| {
             ui.add_space(12.0);
             ui.label(crate::i18n::tr("Eigener:"));
-            if let Some(v) = crate::app::syslook::menu_fields(ui, |ui| scale_picker(ui, "pj_ribbon_scale", ps.scale_pct)) {
+            if let Some(v) = crate::app::syslook::menu_fields(ui, |ui| scale_picker(ui, "pj_ribbon_scale", (!fit).then_some(ps.scale_pct))) {
                 app.exec("style.paper", serde_json::json!({"scale": v}));
                 app.fit_next = true;
             }
@@ -268,10 +268,11 @@ fn shown_ratio(ratio: &str) -> String {
 }
 
 /// Eingabe eines Maßstabs als Verhältnis („1:2“, „2:1“, „1:2,5“); gibt den neuen Wert in Prozent
-/// zurück, sobald das Feld verlassen oder mit der Eingabetaste bestätigt wird.
-pub(in crate::app) fn scale_picker(ui: &mut Ui, salt: &str, pct: f32) -> Option<f32> {
+/// zurück, sobald das Feld verlassen oder mit der Eingabetaste bestätigt wird. `pct`: `None`, wenn
+/// eingepasst wird; dann ist das Feld leer.
+pub(in crate::app) fn scale_picker(ui: &mut Ui, salt: &str, pct: Option<f32>) -> Option<f32> {
     let id = egui::Id::unique(("pj_scale_picker", salt.to_string()));
-    let current = shown_ratio(&crate::page::scale_ratio(pct / 100.0));
+    let current = pct.map(|p| shown_ratio(&crate::page::scale_ratio(p / 100.0))).unwrap_or_default();
     let mut text: String = ui.data(|d| d.get_temp(id)).unwrap_or_else(|| current.clone());
     let r = ui.add(egui::TextEdit::singleline(&mut text).id(id).desired_width(70.0)).tip(crate::i18n::tr("Verhältnis wie auf Zeichnungen, z. B. 1:2 oder 2:1"));
     if r.has_focus() {
@@ -282,5 +283,5 @@ pub(in crate::app) fn scale_picker(ui: &mut Ui, salt: &str, pct: f32) -> Option<
     if !r.lost_focus() || text.trim() == current {
         return None;
     }
-    crate::page::parse_scale(&text).map(|f| (f * 100.0).clamp(10.0, 400.0)).filter(|v| (v - pct).abs() > 0.01)
+    crate::page::parse_scale(&text).map(|f| (f * 100.0).clamp(10.0, 400.0)).filter(|v| pct.is_none_or(|p| (v - p).abs() > 0.01))
 }

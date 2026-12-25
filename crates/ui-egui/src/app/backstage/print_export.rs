@@ -204,7 +204,7 @@ fn export_choice(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             exported(app, ui, k);
             ui.add_space(18.0);
             section(ui, k, "Weitere Exporte");
-            if tile_row(ui, k, Icon::Print, "Stapelexport …", "Mehrere Mindmap-Dateien auf einmal exportieren, Format und Inhalt wählbar").clicked() {
+            if tile_row(ui, k, Icon::Export, "Stapelexport …", "Mehrere Mindmap-Dateien auf einmal exportieren").clicked() {
                 app.run("file.exportBatch");
             }
         }

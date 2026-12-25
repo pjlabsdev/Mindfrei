@@ -204,9 +204,12 @@ impl Mindfrei {
             ui.add_space(6.0);
             ui.label(tr("Seitenverhältnis"));
             ui.horizontal(|ui| {
+                // nur eines ist gewählt, auch wenn das Bild selbst schon 3:2 ist
+                let mut chosen = false;
                 for (label, a) in [("Original", 0.0f32), ("1:1", 1.0), ("4:3", 4.0 / 3.0), ("3:2", 1.5), ("16:9", 16.0 / 9.0), ("3:4", 0.75), ("9:16", 9.0 / 16.0)] {
                     let want = aspect_margins(iw / ih.max(1.0), a);
-                    let on = want.iter().zip(&m).all(|(x, y)| (x - y).abs() < 0.002);
+                    let on = !chosen && want.iter().zip(&m).all(|(x, y)| (x - y).abs() < 0.002);
+                    chosen |= on;
                     if ui.selectable_label(on, tr(label)).clicked() {
                         m = want;
                     }

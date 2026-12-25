@@ -111,7 +111,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 - Sujet sélectionné, commencez à taper pour remplacer son texte. `F2` ou un double-clic modifie le texte existant.
 - `Maj+Enter` pendant la saisie commence une nouvelle ligne dans le sujet.
 - `Enter` valide le texte, `Esc` annule.
-- Pendant la saisie, les commandes de police s’appliquent au texte sélectionné : `⌘B` gras, `⌘I` italique, `⌘U` souligné.
+- Pendant la saisie, `⌘B` (gras), `⌘I` (italique) et `⌘U` (souligné) modifient tout le sujet sans terminer la saisie. `⌘K` conserve le texte et mène au lien.
 
 ## Sélectionner
 

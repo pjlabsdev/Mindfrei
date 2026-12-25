@@ -569,6 +569,7 @@ impl Mindfrei {
             }
         }
         if resp.secondary_clicked() {
+            self.menu_at = None;
             if let Some(pos) = pointer {
                 self.ctx_world = to_world(pos);
                 let node = hit_node(pos).filter(|_| arrow_menu.is_none());
@@ -591,7 +592,16 @@ impl Mindfrei {
                 }
             }
         }
-        resp.context_menu(|ui| {
+        let mut menu = egui::Popup::context_menu(&resp);
+        if std::mem::take(&mut self.menu_key) {
+            let topic = layout.get(self.s.sel).map(|p| srect(&p.rect));
+            self.menu_at = Some(self.menu_target(topic.filter(|r| area.intersects(*r)), area));
+            menu = menu.open_memory(Some(egui::SetOpenCommand::Bool(true)));
+        }
+        if let Some(at) = self.menu_at {
+            menu = menu.at_position(at);
+        }
+        menu.show(|ui| {
             crate::app::syslook::menu_style(ui);
             if self.ctx_on_node {
                 self.context_menu_node(ui);

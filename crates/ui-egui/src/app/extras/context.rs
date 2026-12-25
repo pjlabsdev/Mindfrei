@@ -7,6 +7,32 @@ use crate::app::icons::Icon;
 use crate::app::syslook::{color_item, icon_item, icon_sub, SysUi as _};
 
 impl Mindfrei {
+    /// Menütaste und Umschalt+F10 öffnen das Menü der Auswahl wie in Word. Solange ein Menü offen ist,
+    /// gehören die Tasten ihm und nicht der Map dahinter; dann `true`. Nur Esc geht weiter.
+    pub(in crate::app) fn menu_keys(&mut self, ctx: &egui::Context) -> bool {
+        if egui::Popup::is_any_open(ctx) {
+            if ctx.input_mut(|i| i.modifiers.is_none() && i.consume_key(Modifiers::NONE, Key::ArrowDown)) {
+                // der erste Eintrag; von dort geht es mit den Pfeiltasten weiter
+                ctx.memory_mut(|m| m.move_focus(egui::FocusDirection::Next));
+            }
+            return !ctx.input(|i| i.key_pressed(Key::Escape));
+        }
+        let shift_f10 = |i: &mut egui::InputState| i.modifiers.matches_exact(Modifiers::SHIFT) && i.consume_key(Modifiers::SHIFT, Key::F10);
+        if self.view == View::Map && ctx.input_mut(|i| shift_f10(i) || i.consume_key(Modifiers::NONE, Key::Menu)) {
+            self.menu_key = true;
+        }
+        false
+    }
+
+    /// Wofür das mit der Tastatur geöffnete Menü gilt und wo es steht: am Punkt (`topic`), an der
+    /// Beziehung oder auf der Arbeitsfläche.
+    pub(in crate::app) fn menu_target(&mut self, topic: Option<Rect>, area: Rect) -> Pos2 {
+        self.ctx_on_arrow = self.picked_arrow().is_some();
+        self.ctx_on_node = !self.ctx_on_arrow && !self.no_topic();
+        self.ctx_world = (0.0, 0.0);
+        topic.filter(|_| self.ctx_on_node).map_or(area.center(), |r| r.left_bottom() + vec2(8.0, 2.0))
+    }
+
     /// Eintrag, der einen Befehl ausführt; geht er gerade nicht, steht der Grund im Infotext.
     pub(in crate::app) fn context_run(&mut self, ui: &mut Ui, icon: Icon, label: &str, id: &str) {
         self.context_run_if(ui, icon, label, id, Gate::OPEN);

@@ -1,0 +1,168 @@
+use super::super::buttons::Probe;
+use super::*;
+use egui::Event;
+
+fn press(p: &mut Probe, key: Key) {
+    let modifiers = Modifiers::COMMAND | if cfg!(target_os = "macos") { Modifiers::MAC_CMD } else { Modifiers::CTRL };
+    p.frame(vec![Event::ModifiersChanged(modifiers), Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers }]);
+    p.frames(vec![Event::ModifiersChanged(Modifiers::NONE)], 3);
+}
+
+fn writing() -> (Probe, NodeId) {
+    let mut p = Probe::new(0);
+    let id = p.app.s.map.add_child(p.app.s.map.root, "Mein Text");
+    p.frames(vec![], 6);
+    p.app.start_edit(id, false, None);
+    p.frames(vec![], 4);
+    (p, id)
+}
+
+/// Wie in Word: Fett, Kursiv und Unterstrichen gehen beim Schreiben, der Text bleibt dabei stehen.
+#[test]
+fn bold_italic_and_underline_work_while_writing() {
+    let (mut p, id) = writing();
+    let before = p.app.s.map.nodes[id].clone();
+    let bold = p.app.s.map.is_bold(id, p.app.s.map.depth(id));
+    for k in [Key::B, Key::I, Key::U, Key::CloseBracket, Key::E] {
+        press(&mut p, k);
+        assert!(p.app.edit.is_some(), "{k:?}");
+    }
+    p.frames(vec![Event::Text("e".into())], 2);
+    let m = &p.app.s.map;
+    assert_eq!(p.app.edit.as_ref().map(|e| e.text.as_str()), Some("Mein Texte"));
+    assert_ne!(m.is_bold(id, m.depth(id)), bold);
+    assert!(m.nodes[id] != before);
+    p.app.commit_edit();
+    assert_eq!(p.app.s.map.nodes[id].text, "Mein Texte");
+}
+
+/// Ein eben angelegter Punkt: Rückgängig nimmt erst die Schrift zurück, der Text bleibt.
+#[test]
+fn undoing_bold_keeps_the_text_of_a_new_topic() {
+    let mut p = Probe::new(0);
+    p.frames(vec![], 6);
+    p.app.add_child();
+    p.frames(vec![], 4);
+    let id = p.app.edit.as_ref().unwrap().id;
+    p.frames(vec![Event::Text("Neu".into())], 2);
+    press(&mut p, Key::B);
+    p.frames(vec![Event::Text("er".into())], 2);
+    p.app.commit_edit();
+    assert_eq!(p.app.s.map.nodes[id].text, "Neuer");
+    p.app.undo();
+    p.app.undo();
+    assert_eq!(p.app.s.map.nodes[id].text, "Neu");
+}
+
+#[test]
+fn link_key_keeps_the_text_and_leads_to_the_link() {
+    let (mut p, id) = writing();
+    p.frames(vec![Event::Text("e".into())], 2);
+    press(&mut p, Key::K);
+    assert!(p.app.edit.is_none() && p.app.show_panel);
+    assert_eq!(p.app.s.map.nodes[id].text, "Mein Texte");
+}
+
+/// Auch in den übrigen Feldern löscht Strg+U, Strg+K oder Strg+W nichts.
+#[test]
+fn no_shortcut_deletes_text_in_other_fields() {
+    let (mut p, id) = writing();
+    p.app.commit_edit();
+    p.app.s.sel = id;
+    p.app.replace = Some(("Mein Text".into(), String::new()));
+    p.frames(vec![], 4);
+    assert!(p.ctx.text_edit_focused(), "die Schreibmarke steht beim Öffnen im ersten Feld");
+    for k in [Key::U, Key::K, Key::W] {
+        press(&mut p, k);
+    }
+    assert_eq!(p.app.replace.as_ref().unwrap().0, "Mein Text");
+    // der Text ist ausgewählt: Tippen ersetzt ihn
+    p.frames(vec![Event::Text("Neu".into())], 2);
+    assert_eq!(p.app.replace.as_ref().unwrap().0, "Neu");
+}
+
+fn plain(p: &mut Probe, key: Key, modifiers: Modifiers) {
+    p.frame(vec![Event::ModifiersChanged(modifiers), Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers }]);
+    p.frames(vec![Event::ModifiersChanged(Modifiers::NONE)], 4);
+}
+
+/// Umschalt+F10 und die Menütaste öffnen das Menü des Punkts; die Pfeiltasten gehen durch die Einträge
+/// und nicht über die Map dahinter.
+#[test]
+fn the_menu_of_the_topic_opens_with_the_keyboard() {
+    for (key, m) in [(Key::F10, Modifiers::SHIFT), (Key::Menu, Modifiers::NONE)] {
+        let (mut p, id) = writing();
+        p.app.commit_edit();
+        p.app.s.sel = id;
+        p.frames(vec![], 4);
+        plain(&mut p, key, m);
+        assert!(egui::Popup::is_any_open(&p.ctx) && !p.app.keytips.active(), "{key:?}");
+        assert!(p.app.ctx_on_node);
+        plain(&mut p, Key::ArrowDown, Modifiers::NONE);
+        plain(&mut p, Key::ArrowDown, Modifiers::NONE);
+        assert!(p.ctx.memory(|m| m.focused()).is_some());
+        assert_eq!(p.app.s.sel, id);
+        p.frames(vec![Event::Text("x".into())], 2);
+        assert!(p.app.edit.is_none(), "Tippen bei offenem Menü ändert keinen Punkt");
+        plain(&mut p, Key::Escape, Modifiers::NONE);
+        assert!(!egui::Popup::is_any_open(&p.ctx));
+        assert!(p.app.s.map.nodes[id].alive);
+        // danach gehören die Tasten wieder der Map
+        plain(&mut p, Key::F2, Modifiers::NONE);
+        assert!(p.app.edit.is_some());
+    }
+}
+
+fn surface(name: &str) -> Probe {
+    surfaces::start(surfaces::SURFACES.iter().find(|s| s.0 == name).unwrap_or_else(|| panic!("„{name}“ fehlt")).1)
+}
+
+/// Dialoge mit einem Textfeld öffnen wie in Word mit der Schreibmarke im ersten Feld.
+#[test]
+fn dialogs_open_with_the_cursor_in_the_first_field() {
+    for name in ["Suchen und Ersetzen", "Mehrere Themen", "Inhalte einfügen", "Normblatt speichern", "Kennwort", "Makro speichern"] {
+        assert!(surface(name).ctx.text_edit_focused(), "{name}");
+    }
+}
+
+/// Ist das Bild selbst 3:2, passt auch der ganze Ausschnitt zu 3:2; gewählt ist trotzdem nur eines.
+#[test]
+fn only_one_aspect_ratio_is_chosen() {
+    let mut p = surface("Bild zuschneiden");
+    let k = ribbon::Tok::of(p.app.theme());
+    let (_, texts, shapes) = p.frame(vec![]);
+    let names = ["Original", "1:1", "4:3", "3:2", "16:9", "3:4", "9:16"];
+    let filled = names.iter().filter(|n| {
+        let r = texts.iter().rev().find(|t| t.1 == **n).unwrap().0;
+        shapes.iter().any(|s| matches!(s, egui::Shape::Rect(b) if b.rect.contains_rect(r) && b.rect.height() < 40.0 && b.rect.width() < r.width() + 30.0 && b.fill != Color32::TRANSPARENT && b.fill != k.card))
+    });
+    assert_eq!(filled.count(), 1);
+}
+
+/// Beim Einpassen gibt es keinen Maßstab: Das Feld daneben ist leer, und „1:1“ einzutippen schaltet um.
+#[test]
+fn a_typed_scale_ends_fitting() {
+    let mut p = Probe::new(0);
+    p.app.exec("style.paper", json!({"scale": 100.0}));
+    p.app.exec("style.paper", json!({"fitOne": true, "canvas": true}));
+    p.app.backstage = Some(backstage::Page::Print);
+    p.frames(vec![], 6);
+    let (_, texts) = p.frames(vec![], 1);
+    assert!(!texts.iter().any(|t| t.1 == "1:1"), "{texts:?}");
+    let label = texts.iter().find(|t| t.1 == "Auf eine Seite einpassen").unwrap().0;
+    let mut right: Vec<Rect> = p.all_targets().iter().map(|t| t.rect).filter(|r| r.left() > label.right() && r.y_range().contains(label.center().y)).collect();
+    right.sort_by(|a, b| a.left().total_cmp(&b.left()));
+    p.click(right[0].center());
+    p.frames(vec![Event::Text("1:1".into())], 2);
+    plain(&mut p, Key::Enter, Modifiers::NONE);
+    let ps = p.app.page_setup();
+    assert!(!ps.fit_one && (ps.scale_pct - 100.0).abs() < 0.1);
+}
+
+#[test]
+fn key_names_keep_the_minus_key() {
+    if !cfg!(target_os = "macos") {
+        assert_eq!(settings::keys("Verkleinern (⌘-)"), "Verkleinern (Strg+−)");
+        assert_eq!(settings::keys("⌘-Klick / Umschalt-Klick"), "Strg+Klick / Umschalt-Klick");
+    }
+}

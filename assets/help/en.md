@@ -111,7 +111,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 - With a topic selected, just start typing to replace its text. `F2` or a double-click edits the existing text.
 - `Shift+Enter` while editing starts a new line inside the topic.
 - `Enter` confirms the text, `Esc` cancels.
-- While editing, the font commands apply to the selected text: `⌘B` bold, `⌘I` italic, `⌘U` underline.
+- While typing, `⌘B` (bold), `⌘I` (italic) and `⌘U` (underline) change the whole topic without ending the edit. `⌘K` keeps the text and takes you to the link.
 
 ## Selecting
 

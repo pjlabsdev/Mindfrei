@@ -108,7 +108,8 @@ impl Mindfrei {
                 .show(ctx, |ui| {
                     ui.label(tr("Wann soll Mindfrei an diesen Punkt erinnern?"));
                     ui.horizontal(|ui| {
-                        ui.add(egui::TextEdit::singleline(&mut at).hint_text(tr("TT.MM.JJJJ HH:MM")).desired_width(180.0));
+                        let field = ui.add(egui::TextEdit::singleline(&mut at).hint_text(tr("TT.MM.JJJJ HH:MM")).desired_width(180.0));
+                        super::dialog::first_field(ui, &field);
                         // der Kalender ändert nur den Tag, die Uhrzeit bleibt
                         let set = when(&at);
                         let (day, time) = set.as_deref().and_then(|t| t.split_once(' ')).map_or((None, "09:00"), |(d, t)| (Some(d), t));
