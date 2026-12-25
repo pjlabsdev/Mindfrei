@@ -124,7 +124,7 @@ impl Mindfrei {
         let now = painter.ctx().input(|i| i.time);
         let secs = (now - self.present_t0).max(0.0) as u64;
         let text = if secs >= 3600 { format!("{}:{:02}:{:02}", secs / 3600, secs / 60 % 60, secs % 60) } else { format!("{:02}:{:02}", secs / 60, secs % 60) };
-        painter.text(area.left_bottom() + vec2(24.0, -20.0), Align2::LEFT_BOTTOM, format!("⏱ {text}"), FontId::proportional(13.0), k.dim);
+        painter.text(area.left_bottom() + vec2(24.0, -20.0), Align2::LEFT_BOTTOM, format!("⏱ {text}"), FontId::proportional(13.0), legible(k.dim, self.view_theme().background));
         painter.ctx().request_repaint_after(std::time::Duration::from_millis(500));
     }
 
@@ -189,7 +189,7 @@ impl Mindfrei {
             Align2::RIGHT_BOTTOM,
             crate::i18n::trf("{} / {}   ·   Pfeiltasten blättern, Ende zeigt alles, Esc beendet", &[&(step + 1), &order.len()]),
             FontId::proportional(13.0),
-            k.dim,
+            legible(k.dim, t.background),
         );
         let w = area.width() * (step + 1) as f32 / order.len() as f32;
         painter.rect_filled(Rect::from_min_size(area.left_bottom() - vec2(0.0, 4.0), vec2(w, 4.0)), 0.0, k.accent);
@@ -278,14 +278,14 @@ impl Mindfrei {
         // eigener Folientitel oben, wenn er vom Text des Themas abweicht
         let head = &slides[slide].title;
         if own && head.trim() != self.s.map.nodes[root].text.split_whitespace().collect::<Vec<_>>().join(" ") {
-            painter.text(area.center_top() + vec2(0.0, 44.0), Align2::CENTER_CENTER, head, FontId::proportional(30.0), k.text);
+            painter.text(area.center_top() + vec2(0.0, 44.0), Align2::CENTER_CENTER, head, FontId::proportional(30.0), legible(k.text, t.background));
         }
         painter.text(
             area.right_bottom() - vec2(24.0, 20.0),
             Align2::RIGHT_BOTTOM,
             crate::i18n::trf("{} / {}   ·   Pfeiltasten blättern, Esc beendet", &[&(slide + 1), &slides.len()]),
             FontId::proportional(13.0),
-            k.dim,
+            legible(k.dim, t.background),
         );
         // Fortschrittsbalken
         let w = area.width() * (slide + 1) as f32 / slides.len() as f32;

@@ -104,7 +104,7 @@ pub fn write(targets: &[PathBuf], parts: &[Vec<u8>], mode: Overwrite) -> Result<
     let mut result = Ok(());
     for (t, bytes) in targets.iter().zip(parts) {
         let r = if replace {
-            std::fs::write(t, bytes)
+            crate::disk::output(t, bytes)
         } else {
             std::fs::OpenOptions::new().write(true).create_new(true).open(t).and_then(|mut f| {
                 created.push(t);
@@ -112,7 +112,7 @@ pub fn write(targets: &[PathBuf], parts: &[Vec<u8>], mode: Overwrite) -> Result<
             })
         };
         if let Err(e) = r {
-            result = Err(format!("{}: {e}", t.display()));
+            result = Err(crate::disk::failed(t, &e));
             break;
         }
     }

@@ -120,7 +120,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 let to = str_param(p, "to").ok_or("`to` fehlt")?;
                 let (_, b64) = list.iter().find(|(n, _)| n == name).ok_or_else(|| format!("kein Anhang „{name}“"))?;
                 let bytes = crate::media::base64_decode(b64).ok_or("Anhang beschädigt")?;
-                std::fs::write(to, &bytes).map_err(|e| format!("{to}: {e}"))?;
+                crate::disk::output(to.as_ref(), &bytes).map_err(|e| crate::disk::failed(to.as_ref(), &e))?;
             }
         }
         let n = &mut s.map.nodes[id];

@@ -540,6 +540,8 @@ mod line_tests;
 #[cfg(test)]
 mod shots;
 #[cfg(test)]
+mod access;
+#[cfg(test)]
 mod surfaces;
 #[cfg(test)]
 mod effects;

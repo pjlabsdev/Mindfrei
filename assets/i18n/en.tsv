@@ -4605,3 +4605,8 @@ Umschalt+F10	Shift+F10
 Ebene und Reihenfolge ändern	Change level and order
 Alles ein- und ausklappen	Expand and collapse all
 Öffnen / Speichern / Drucken	Open / Save / Print
+{}: Die Datei ist in einem anderen Programm geöffnet. Dort schließen und noch einmal versuchen	{}: The file is open in another program. Close it there and try again
+{}: Auf dem Datenträger ist kein Platz mehr	{}: There is no space left on the disk
+{}: Mindfrei hat hier keine Zugriffsrechte	{}: Mindfrei has no permission to access this location
+{}: Der Datenträger ist schreibgeschützt	{}: The disk is write-protected
+{}: Die Datei oder ihren Ordner gibt es nicht	{}: The file or its folder does not exist

@@ -24,7 +24,7 @@ impl Session {
         if !path.extension().is_some_and(|e| e.eq_ignore_ascii_case("mm")) {
             return Self::open(path);
         }
-        let data = std::fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+        let data = std::fs::read(&path).map_err(|e| crate::disk::failed(&path, &e))?;
         let mut s = Self::from_bytes(&data, password)?;
         s.disk = Some((path.clone(), fingerprint(&data)));
         s.path = Some(path);
@@ -425,10 +425,6 @@ impl Session {
 
     /// Wie [`Session::save_to`], ersetzt aber auch eine inzwischen geänderte Datei.
     pub fn save_over(&mut self, mut path: PathBuf) -> Result<()> {
-        use std::io::Write;
-        use std::sync::atomic::{AtomicUsize, Ordering};
-        static NEXT: AtomicUsize = AtomicUsize::new(0);
-
         // Gilt auch für direkte Aufrufe aus dem nativen Speicherdialog.
         if path.extension().is_none() {
             path.set_extension("mm");
@@ -439,34 +435,7 @@ impl Session {
 
         // erst den Inhalt bilden: scheitert das, bleibt keine Zwischendatei liegen
         let bytes = self.file_bytes()?;
-        // Eine Verknüpfung bleibt eine Verknüpfung, geschrieben wird die Datei dahinter.
-        let target = path.canonicalize().unwrap_or_else(|_| path.clone());
-        // Exklusiv im Zielverzeichnis anlegen. Parallele Speichervorgänge dürfen
-        // weder dieselbe Zwischendatei beschreiben noch fremde Dateien löschen.
-        let mut staging = None;
-        for _ in 0..64 {
-            let seq = NEXT.fetch_add(1, Ordering::Relaxed);
-            let tmp = target.with_file_name(format!(".mindfrei-{}-{seq}.tmp", std::process::id()));
-            match std::fs::File::create_new(&tmp) {
-                Ok(file) => {
-                    staging = Some((tmp, file));
-                    break;
-                }
-                Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
-                Err(e) => return Err(format!("{}: {e}", path.display())),
-            }
-        }
-        let (tmp, mut file) = staging.ok_or("Keine freie Zwischendatei zum Speichern gefunden")?;
-        let result = file.write_all(&bytes).and_then(|_| file.sync_all());
-        drop(file);
-        // Zugriffsrechte der bisherigen Datei behalten
-        if let Ok(meta) = std::fs::metadata(&target) {
-            let _ = std::fs::set_permissions(&tmp, meta.permissions());
-        }
-        if let Err(e) = result.and_then(|_| std::fs::rename(&tmp, &target)) {
-            let _ = std::fs::remove_file(&tmp);
-            return Err(format!("{}: {e}", path.display()));
-        }
+        crate::disk::replace(&path, &bytes).map_err(|e| crate::disk::failed(&path, &e))?;
         self.disk = Some((path.clone(), fingerprint(&bytes)));
         self.path = Some(path);
         self.dirty = false;
