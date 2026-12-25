@@ -3910,6 +3910,8 @@ Infotext erscheint nach:	Show tip after:
 Seitenleiste mit Text, Notiz und Aufgabe zeigen	Show side panel with text, note and task
 Seitenleiste beim Anklicken automatisch einblenden	Show side panel automatically when clicking
 Ein Klick auf einen Punkt, eine Beziehung oder den Schriftkopf zeigt dessen Eigenschaften, auch wenn die Seitenleiste geschlossen ist.	A click on a topic, a relationship or the title block shows its properties, even if the side panel is closed.
+Seitenleiste automatisch ausblenden, wenn nichts ausgewählt ist	Hide side panel automatically when nothing is selected
+Ein Klick auf eine leere Stelle der Map hebt die Auswahl auf und schließt die Seitenleiste. Ausgeschaltet bleibt sie offen, bis Sie sie selbst schließen.	Clicking an empty spot of the map clears the selection and closes the side panel. If turned off, it stays open until you close it yourself.
 Anzahl der Einträge:	Number of entries:
 Bisherige Einträge:	Existing entries:
 Eigene Farbe	Custom color

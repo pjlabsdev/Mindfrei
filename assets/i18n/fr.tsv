@@ -3910,6 +3910,8 @@ Infotext erscheint nach:	Afficher l’info-bulle après :
 Seitenleiste mit Text, Notiz und Aufgabe zeigen	Afficher le panneau latéral avec texte, note et tâche
 Seitenleiste beim Anklicken automatisch einblenden	Afficher automatiquement le panneau latéral au clic
 Ein Klick auf einen Punkt, eine Beziehung oder den Schriftkopf zeigt dessen Eigenschaften, auch wenn die Seitenleiste geschlossen ist.	Un clic sur un sujet, une relation ou le cartouche affiche ses propriétés, même si le panneau latéral est fermé.
+Seitenleiste automatisch ausblenden, wenn nichts ausgewählt ist	Masquer automatiquement le panneau latéral quand rien n’est sélectionné
+Ein Klick auf eine leere Stelle der Map hebt die Auswahl auf und schließt die Seitenleiste. Ausgeschaltet bleibt sie offen, bis Sie sie selbst schließen.	Un clic sur un endroit vide de la carte annule la sélection et ferme le panneau latéral. Si l’option est désactivée, il reste ouvert jusqu’à ce que vous le fermiez.
 Anzahl der Einträge:	Nombre d’entrées :
 Bisherige Einträge:	Entrées actuelles :
 Eigene Farbe	Couleur personnalisée
