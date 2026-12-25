@@ -27,6 +27,10 @@ pub(crate) const SHORTCUT_GROUPS: &[(&str, &[(&str, &str)])] = &[
             #[cfg(not(target_os = "macos"))]
             ("⌘M / ⇧⌘M", "eine Ebene tiefer / höher"),
             ("⌘↑ / ⌘↓", "Punkt verschieben"),
+            #[cfg(not(target_os = "macos"))]
+            ("⌥⇧Pfeiltasten", "Ebene und Reihenfolge ändern"),
+            #[cfg(target_os = "macos")]
+            ("⌃⇧Pfeiltasten", "Ebene und Reihenfolge ändern"),
             ("⇧⌘Pos1 / ⇧⌘Ende", "An den Anfang / an das Ende"),
             ("⌘⌥Pfeiltasten", "Punkt frei verschieben"),
             ("Punkt ziehen", "umhängen oder Seite wechseln"),
@@ -66,6 +70,7 @@ pub(crate) const SHORTCUT_GROUPS: &[(&str, &[(&str, &str)])] = &[
             ("⇧⌘> / ⇧⌘<", "Schrift größer / kleiner"),
             ("⌘] / ⌘[", "Schrift um 1 pt größer / kleiner"),
             ("⌘L / ⌘E / ⌘R", "Linksbündig / Zentriert / Rechtsbündig"),
+            ("⇧F3", "Groß-/Kleinschreibung ändern"),
             ("⌃Leertaste", "Alle Formatierungen löschen"),
         ],
     ),
@@ -88,6 +93,14 @@ pub(crate) const SHORTCUT_GROUPS: &[(&str, &[(&str, &str)])] = &[
             ("⌘ + Mausrad", "Zoomen"),
             ("⌘Bild auf / ⌘Bild ab", "Vorige / nächste Seite"),
             ("Rechte Maustaste / Leertaste + Ziehen", "Ansicht verschieben"),
+            #[cfg(not(target_os = "macos"))]
+            ("⌥⇧1 … ⌥⇧9", "Ebenen zeigen"),
+            #[cfg(target_os = "macos")]
+            ("⌃⇧1 … ⌃⇧9", "Ebenen zeigen"),
+            #[cfg(not(target_os = "macos"))]
+            ("⌥⇧A", "Alles ein- und ausklappen"),
+            #[cfg(target_os = "macos")]
+            ("⌃⇧A", "Alles ein- und ausklappen"),
             ("⌘⌥F", "Fokus auf Teilbaum"),
             ("F5", "Präsentation"),
             ("⇧F5", "Präsentation ab aktueller Folie"),
@@ -100,7 +113,8 @@ pub(crate) const SHORTCUT_GROUPS: &[(&str, &[(&str, &str)])] = &[
         &[
             ("⌘N / ⌘O / ⌘S", "Neu / Öffnen / Speichern"),
             ("⇧⌘S / F12", "Speichern unter"),
-            ("⌘P", "Drucken"),
+            ("⌘P / ⌘F2", "Drucken"),
+            ("⌘F12 / ⇧F12 / ⇧⌘F12", "Öffnen / Speichern / Drucken"),
             ("⌘Z / ⇧⌘Z", "Rückgängig / Wiederholen"),
             ("F1", "Bedienungshilfe"),
             ("Alt, F10", "KeyTips"),

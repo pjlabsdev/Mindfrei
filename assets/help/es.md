@@ -125,6 +125,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 
 - `⌘↑` y `⌘↓` mueven un tema hacia arriba o hacia abajo entre sus hermanos.
 - `⇧⌘Inicio` y `⇧⌘Fin` lo llevan al principio o al final.
+- Como en el esquema de Word: `Alt+Mayús+teclas de flecha` cambian el nivel y el orden, `Alt+Mayús+1` a `9` muestran esa cantidad de niveles, `Alt+Mayús+A` expande y contrae todo. En el Mac, con `⌃⇧` en lugar de `Alt+Mayús`.
 - `Mayús+Tab` (o `⌘←`) sube un tema un nivel, `⌘→` lo convierte en subtema de su hermano anterior.
 - **Insertar › A tema principal** (también con clic derecho) convierte el tema seleccionado y sus subtemas en tema principal del tema central. **Insertar › Tema principal**, en cambio, añade uno nuevo y vacío.
 - Con el ratón: arrastre el tema. Si **Organizar › Posición libre** está activada (valor predeterminado), lo mueve libremente junto con sus subtemas; mantenga `Alt` al soltar para colgarlo del tema que está bajo el ratón. Si «Posición libre» está desactivada, arrastrar cuelga el tema en otro sitio y `Mayús` + arrastrar lo mueve libremente.

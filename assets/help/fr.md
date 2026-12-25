@@ -125,6 +125,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 
 - `⌘↑` et `⌘↓` déplacent un sujet vers le haut ou le bas parmi ses voisins.
 - `⇧⌘Début` et `⇧⌘Fin` le placent au début ou à la fin.
+- Comme dans le plan de Word : `Alt+Maj+touches fléchées` modifient le niveau et l’ordre, `Alt+Maj+1` à `9` affichent autant de niveaux, `Alt+Maj+A` développe et réduit tout. Sur Mac, avec `⌃⇧` au lieu de `Alt+Maj`.
 - `Maj+Tab` (ou `⌘←`) remonte un sujet d’un niveau, `⌘→` en fait un sous-sujet de son voisin précédent.
 - **Insertion › En sujet principal** (aussi par clic droit) fait du sujet sélectionné et de ses sous-sujets un sujet principal du sujet central. **Insertion › Sujet principal**, en revanche, en ajoute un nouveau, vide.
 - À la souris : faites glisser le sujet. Si **Disposition › Position libre** est activée (par défaut), vous le déplacez librement avec ses sous-sujets ; maintenez `Alt` en relâchant pour le rattacher au sujet sous la souris. Si « Position libre » est désactivée, glisser rattache le sujet ailleurs et `Maj` + glisser le déplace librement.

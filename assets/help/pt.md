@@ -125,6 +125,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 
 - `⌘↑` e `⌘↓` movem um tópico para cima ou para baixo entre os irmãos.
 - `⇧⌘Home` e `⇧⌘End` o levam para o início ou o fim.
+- Como na estrutura de tópicos do Word: `Alt+Shift+setas` alteram o nível e a ordem, `Alt+Shift+1` a `9` mostram essa quantidade de níveis, `Alt+Shift+A` expande e recolhe tudo. No Mac, com `⌃⇧` em vez de `Alt+Shift`.
 - `Shift+Tab` (ou `⌘←`) sobe um tópico um nível, `⌘→` o torna subtópico do irmão anterior.
 - **Inserir › Virar principal** (também com o botão direito) transforma o tópico selecionado e seus subtópicos em tópico principal do tópico central. **Inserir › Tópico principal**, por outro lado, adiciona um novo e vazio.
 - Com o mouse: arraste o tópico. Se **Organizar › Posição livre** estiver ligada (padrão), você o move livremente com os subtópicos; segure `Alt` ao soltar para pendurá-lo no tópico sob o mouse. Se “Posição livre” estiver desligada, arrastar pendura o tópico em outro lugar e `Shift` + arrastar move livremente.

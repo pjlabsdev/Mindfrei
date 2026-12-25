@@ -123,7 +123,8 @@ fn mark(page: usize, uid: &str) -> String {
 
 /// Word mit mehreren Seiten: jede Seite beginnt auf einer neuen Druckseite mit ihrem Titel.
 pub fn docx_pages(maps: &[&Map]) -> R<Vec<u8>> {
-    let first = maps.first().ok_or("keine Seite")?;
+    let empty = Map::new("");
+    let first = maps.first().copied().unwrap_or(&empty);
     let mut w = Writer { map: first, page: 0, targets: HashSet::new(), body: String::new(), pics: Vec::new(), links: Vec::new(), marks: 0, comments: Vec::new() };
     for (i, &map) in maps.iter().enumerate() {
         if i > 0 {

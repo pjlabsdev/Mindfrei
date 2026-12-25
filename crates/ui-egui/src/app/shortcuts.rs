@@ -2,6 +2,8 @@
 
 use super::*;
 
+mod word;
+
 impl Mindfrei {
     pub(super) fn request(&mut self, p: Pending) {
         // eine offene Rückfrage nicht durch eine zweite ersetzen
@@ -178,6 +180,7 @@ impl Mindfrei {
         if consume(cmd, Key::P) {
             self.run("file.print");
         }
+        self.word_file_keys(ctx);
         if consume(Modifiers::NONE, Key::F12) {
             self.save(true);
         }
@@ -235,6 +238,7 @@ impl Mindfrei {
         if self.menu_keys(ctx) {
             return;
         }
+        self.word_topic_keys(ctx);
         // nur Ansichten mit Texteditor dürfen Bearbeiten auslösen
         let can_edit = matches!(self.view, View::Map | View::Outline);
         // Tasten ohne jede Zusatztaste (Umschalt+Tab ist kein Tab)
