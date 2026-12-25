@@ -68,7 +68,7 @@ pub fn document(map: &Map, format: &str, scope: Scope, pngs: Option<&[Vec<u8>]>)
         "html" => html_pages(&maps).into_bytes(),
         "txt" | "outline" => join(&|m| crate::engine::outline_text(m, m.root)).into_bytes(),
         "mm" => crate::mm::write(map).into_bytes(),
-        "csv" => maps.iter().map(|m| crate::more::tasks_csv(m)).collect::<Vec<_>>().join("\n").into_bytes(),
+        "csv" => crate::more::tasks_csv(&maps).into_bytes(),
         "json" => serde_json::to_string_pretty(&if maps.len() == 1 { crate::more::json_tree(maps[0]) } else { serde_json::json!({"format": "mindfrei-json", "version": 1, "pages": maps.iter().map(|m| crate::more::json_tree(m)).collect::<Vec<_>>()}) }).unwrap_or_default().into_bytes(),
         "km" => {
             if maps.len() > 1 {
@@ -76,7 +76,7 @@ pub fn document(map: &Map, format: &str, scope: Scope, pngs: Option<&[Vec<u8>]>)
             }
             crate::more::km(map).into_bytes()
         }
-        "ics" => maps.iter().map(|m| crate::more::ics(m)).collect::<Vec<_>>().join("").into_bytes(),
+        "ics" => crate::more::ics(&maps).into_bytes(),
         "enex" => crate::formats::to_enex_pages(&maps).into_bytes(),
         #[cfg(not(target_arch = "wasm32"))]
         "docx" => crate::office::docx_pages(&maps)?,

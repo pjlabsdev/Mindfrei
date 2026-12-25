@@ -106,7 +106,7 @@ fn tags_links_formats() {
     assert_eq!(from_km(&k).unwrap().count(), s.map.count());
     // Termine
     s.execute("node.task", json!({"find": "A", "end": "2026-12-31"})).unwrap();
-    let cal = ics(&s.map);
+    let cal = ics(&[&s.map]);
     assert!(cal.contains("DTEND;VALUE=DATE:20270101"));
     assert!(cal.contains("SUMMARY:A"));
 }

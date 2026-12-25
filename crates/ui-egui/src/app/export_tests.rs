@@ -53,7 +53,7 @@ fn every_view_is_drawn() {
         for t in ["Rohbau-1", "Ausbau-3"] {
             assert!(s.contains(t), "{v:?}: {t} fehlt");
         }
-        assert!(resvg::usvg::Tree::from_str(&s, &svg_options()).is_ok(), "{v:?}");
+        assert!(resvg::usvg::Tree::from_str(&s, &svg_options_for(&s)).is_ok(), "{v:?}");
         for f in ["png", "pdf"] {
             assert!(!a.export_pages(f, &view(v)).unwrap()[0].is_empty());
         }

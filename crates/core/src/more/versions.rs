@@ -98,53 +98,6 @@ pub fn list_versions(path: &std::path::Path) -> Vec<String> {
     v
 }
 
-/// Termine (Aufgaben mit Ende) als iCalendar-Datei.
-pub fn ics(map: &Map) -> String {
-    let mut out = String::from("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Mindfrei//DE\r\n");
-    for id in map.preorder() {
-        let n = &map.nodes[id];
-        let Some(end) = n.attr(crate::model::TASK_END).and_then(crate::model::normalize_date) else {
-            continue;
-        };
-        let start = n
-            .attr(crate::model::TASK_START)
-            .and_then(crate::model::normalize_date)
-            .unwrap_or_else(|| end.clone());
-        let d = |iso: &str| iso.replace('-', "");
-        let esc = |t: &str| t.replace('\\', "\\\\").replace(';', "\\;").replace(',', "\\,").replace('\n', "\\n");
-        let uid = if n.uid.is_empty() { format!("node-{id}") } else { n.uid.clone() };
-        out.push_str("BEGIN:VEVENT\r\n");
-        out.push_str(&format!("UID:{}@mindfrei\r\n", esc(&uid)));
-        out.push_str(&format!("DTSTART;VALUE=DATE:{}\r\n", d(&start)));
-        // Ganztägig: Ende ist exklusiv, deshalb einen Tag dazu
-        out.push_str(&format!("DTEND;VALUE=DATE:{}\r\n", d(&next_day(&end))));
-        out.push_str(&format!("SUMMARY:{}\r\n", esc(&n.text)));
-        if !n.note.is_empty() {
-            out.push_str(&format!("DESCRIPTION:{}\r\n", esc(&n.note)));
-        }
-        if let Some(who) = n.attr(crate::model::TASK_OWNER) {
-            out.push_str(&format!("X-MINDFREI-OWNER:{}\r\n", esc(who)));
-        }
-        out.push_str("BEGIN:VALARM\r\nACTION:DISPLAY\r\nTRIGGER:-PT9H\r\nDESCRIPTION:Erinnerung\r\nEND:VALARM\r\n");
-        out.push_str("END:VEVENT\r\n");
-    }
-    // Erinnerungen: Termin zur Uhrzeit mit Hinweis genau dann
-    for id in map.preorder() {
-        let n = &map.nodes[id];
-        let Some(at) = n.prop(crate::model::P_REMIND).and_then(crate::content::parse_when) else { continue };
-        let esc = |t: &str| t.replace('\\', "\\\\").replace(';', "\\;").replace(',', "\\,").replace('\n', "\\n");
-        let stamp = format!("{}T{}00", at[..10].replace('-', ""), at[11..].replace(':', ""));
-        let uid = if n.uid.is_empty() { format!("node-{id}") } else { n.uid.clone() };
-        out.push_str("BEGIN:VEVENT\r\n");
-        out.push_str(&format!("UID:{}-erinnerung@mindfrei\r\n", esc(&uid)));
-        out.push_str(&format!("DTSTART:{stamp}\r\nDTEND:{stamp}\r\n"));
-        out.push_str(&format!("SUMMARY:{}\r\n", esc(&n.text)));
-        out.push_str("BEGIN:VALARM\r\nACTION:DISPLAY\r\nTRIGGER:PT0M\r\nDESCRIPTION:Erinnerung\r\nEND:VALARM\r\nEND:VEVENT\r\n");
-    }
-    out.push_str("END:VCALENDAR\r\n");
-    out
-}
-
 /// Tage seit 1970-01-01 für JJJJ-MM-TT (proleptischer gregorianischer Kalender).
 pub fn day_number(iso: &str) -> Option<i64> {
     let mut p = iso.split('-').filter_map(|x| x.parse::<i64>().ok());
@@ -182,10 +135,10 @@ pub(crate) fn one_day(n: &crate::model::Node) -> bool {
 }
 
 /// Aufgabenliste als CSV (Semikolon, UTF-8 mit BOM für Tabellenprogramme).
-pub fn tasks_csv(map: &Map) -> String {
+pub fn tasks_csv(maps: &[&Map]) -> String {
     let q = |t: &str| format!("\"{}\"", t.replace('"', "\"\"").replace('\n', " "));
     let mut out = String::from("\u{feff}Thema;Ebene;Start;Ende;Arbeitstage;Fortschritt;Verantwortlich;Meilenstein\n");
-    for id in map.preorder() {
+    for (map, id) in maps.iter().flat_map(|m| m.preorder().into_iter().map(move |id| (m, id))) {
         let n = &map.nodes[id];
         let start = n.attr(crate::model::TASK_START).and_then(crate::model::normalize_date);
         let end = n.attr(crate::model::TASK_END).and_then(crate::model::normalize_date);

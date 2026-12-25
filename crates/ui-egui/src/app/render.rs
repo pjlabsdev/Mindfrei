@@ -11,10 +11,18 @@ pub(super) const FONT_BOLD: &[u8] = include_bytes!("../../../../assets/fonts/Fir
 pub(super) const FONT_SYMBOLS: &[u8] = include_bytes!("../../../../assets/fonts/DejaVuSans.ttf");
 
 #[cfg(not(target_arch = "wasm32"))]
-pub(super) fn svg_options() -> resvg::usvg::Options<'static> {
+mod fallback;
+
+/// Schriften und Regeln, um dieses SVG umzuwandeln.
+#[cfg(not(target_arch = "wasm32"))]
+pub(super) fn svg_options_for(svg: &str) -> resvg::usvg::Options<'static> {
     // einmal je Programmlauf: die Schriften des Systems zu lesen dauert
     static DB: std::sync::OnceLock<std::sync::Arc<resvg::usvg::fontdb::Database>> = std::sync::OnceLock::new();
-    resvg::usvg::Options { fontdb: DB.get_or_init(|| std::sync::Arc::new(export_fonts())).clone(), ..Default::default() }
+    let db = DB.get_or_init(|| std::sync::Arc::new(export_fonts()));
+    if fallback::needed(svg) {
+        return fallback::options(db);
+    }
+    resvg::usvg::Options { fontdb: db.clone(), ..Default::default() }
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -144,7 +152,7 @@ pub fn render_png(svg: &str) -> Result<Vec<u8>, String> {
 /// PNG mit `scale` Bildpunkten je Einheit; sehr große Blätter werden gröber, damit der Speicher reicht.
 #[cfg(not(target_arch = "wasm32"))]
 pub(super) fn render_png_at(svg: &str, scale: f32) -> Result<Vec<u8>, String> {
-    let tree = resvg::usvg::Tree::from_str(svg, &svg_options()).map_err(|e| e.to_string())?;
+    let tree = resvg::usvg::Tree::from_str(svg, &svg_options_for(svg)).map_err(|e| e.to_string())?;
     let size = tree.size();
     let most = (100.0e6 / (size.width() * size.height()).max(1.0)).sqrt();
     let scale = scale.min(16000.0 / size.width().max(size.height())).min(most.max(2.0));
@@ -225,7 +233,7 @@ pub fn render_pdf_multi(parts: &[(String, crate::page::Sheets)]) -> Result<Vec<u
     let mut chunks = Vec::new();
     let mut names: Vec<(String, Ref)> = Vec::new();
     for (k, (svg, sheets)) in parts.iter().enumerate() {
-        let tree = svg2pdf::usvg::Tree::from_str(svg, &svg_options()).map_err(|e| e.to_string())?;
+        let tree = svg2pdf::usvg::Tree::from_str(svg, &svg_options_for(svg)).map_err(|e| e.to_string())?;
         let size = tree.size();
         let (chunk, svg_ref) = svg2pdf::to_chunk(&tree, svg2pdf::ConversionOptions::default()).map_err(|e| format!("{e:?}"))?;
         let mut map = std::collections::HashMap::new();
@@ -271,7 +279,7 @@ pub fn render_pdf_multi(parts: &[(String, crate::page::Sheets)]) -> Result<Vec<u
 }
 
 pub fn render_pdf(svg: &str) -> Result<Vec<u8>, String> {
-    let tree = svg2pdf::usvg::Tree::from_str(svg, &svg_options()).map_err(|e| e.to_string())?;
+    let tree = svg2pdf::usvg::Tree::from_str(svg, &svg_options_for(svg)).map_err(|e| e.to_string())?;
     svg2pdf::to_pdf(&tree, svg2pdf::ConversionOptions::default(), svg2pdf::PageOptions::default()).map_err(|e| format!("{e:?}"))
 }
 

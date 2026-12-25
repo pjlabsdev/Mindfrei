@@ -68,7 +68,7 @@ fn key_of(app: &Mindfrei, sel: &crate::export::Selection) -> u64 {
 
 #[cfg(not(target_arch = "wasm32"))]
 fn raster(svg: &str, room: (u32, u32)) -> Option<egui::ColorImage> {
-    let tree = resvg::usvg::Tree::from_str(svg, &svg_options()).ok()?;
+    let tree = resvg::usvg::Tree::from_str(svg, &svg_options_for(svg)).ok()?;
     let size = tree.size();
     let z = (room.0 as f32 / size.width().max(1.0)).min(room.1 as f32 / size.height().max(1.0));
     let mut pm = resvg::tiny_skia::Pixmap::new((size.width() * z).ceil().max(1.0) as u32, (size.height() * z).ceil().max(1.0) as u32)?;
