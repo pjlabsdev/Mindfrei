@@ -199,23 +199,6 @@ jobs:
           files: ${{ runner.os == 'macOS' && format('mindfrei-{0}-app.zip', matrix.name) || 'pakete/*' }}
           fail_on_unmatched_files: true
 
-  # VORLÄUFIG: Start in einer virtuellen Maschine mit Apple-Chip
-  mac-vm:
-    needs: build
-    if: github.event_name == 'pull_request'
-    runs-on: macos-15
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: mindfrei-macos-arm64-app
-      - run: |
-          sysctl -n machdep.cpu.brand_string kern.hv_vmm_present
-          ditto -x -k mindfrei-macos-arm64-app.zip .
-          packaging/macos/try-start.sh Mindfrei.app
-          system_profiler SPDisplaysDataType
-
   # Die Linux-Pakete dort installieren und starten, wo sie laufen sollen. Nur wenn sich am Bau der
   # Pakete etwas ändert: Die Paketquellen der Systeme sind langsam und fallen manchmal aus.
   linux-pakete:
