@@ -48,3 +48,40 @@ fn schmale_fenster_verdichten_statt_zu_ueberlappen() {
     }
     assert_eq!(last, Density::Minimal);
 }
+
+/// Im Bereich „Datei“ reicht die Farbe der Seitenspalte vom oberen bis zum unteren Rand, daneben
+/// liegt nur die Seite. In der Titelleiste liegt nichts Unsichtbares zum Anklicken, und die Hilfe ist zu sehen.
+#[test]
+fn file_area_column_runs_from_top_to_bottom() {
+    for dark in [false, true] {
+        let mut p = buttons::Probe::new(0);
+        p.app.ui_mode = if dark { UiMode::Dark } else { UiMode::Light };
+        p.size = vec2(1000.0, 700.0);
+        p.app.backstage = Some(backstage::Page::Home);
+        p.still();
+        p.frames(vec![], 20);
+        let k = Tok::palette(dark);
+        let img = shots::paint(&p.ctx, std::mem::take(&mut p.shapes), &p.textures, p.size);
+        let rgb = |c: Color32| [c.r(), c.g(), c.b()];
+        for y in [0, TITLE_BAR_H as u32 - 1, TITLE_BAR_H as u32, 350, 699] {
+            for x in [2, backstage::NAV_W as u32 - 2] {
+                assert_eq!(img.get_pixel(x, y).0, rgb(k.window), "Spalte bei {x}, {y}, dunkel: {dark}");
+            }
+            assert_eq!(img.get_pixel(backstage::NAV_W as u32 + 2, y).0, rgb(k.card), "Seite bei {y}, dunkel: {dark}");
+        }
+        // übrig sind nur die Ziehfläche des Fensters und die Fensterknöpfe (eigene Ebene)
+        let hidden: Vec<Rect> = p.targets().iter().filter(|t| t.rect.bottom() <= TITLE_BAR_H && t.rect.width() < p.size.x && t.layer.order == egui::Order::Background).map(|t| t.rect).collect();
+        assert!(hidden.is_empty(), "unsichtbar in der Titelleiste: {hidden:?}");
+    }
+    // die Hilfe (F1) liegt neben der Seite und wird nicht übermalt
+    let mut p = buttons::Probe::new(0);
+    p.size = vec2(1400.0, 700.0);
+    p.app.backstage = Some(backstage::Page::Home);
+    p.app.manual.open = true;
+    p.still();
+    p.frames(vec![], 20);
+    let img = shots::paint(&p.ctx, std::mem::take(&mut p.shapes), &p.textures, p.size);
+    let card = Tok::palette(p.app.ui_dark()).card;
+    let ink = (1010..1390).flat_map(|x| (50..690).map(move |y| (x, y))).filter(|&(x, y)| img.get_pixel(x, y).0 != [card.r(), card.g(), card.b()]).count();
+    assert!(ink > 2000, "Hilfe im Bereich „Datei“ nicht zu sehen: {ink}");
+}
