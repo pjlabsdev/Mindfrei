@@ -23,11 +23,11 @@ DARK = dict(bg=("#35393b", "#1d2021", "#0e1011"), ink="#17201f", shadow="#000000
 
 # Kachel je System: Rand und Eckenradius als Anteil der Fläche bzw. der Kachel.
 # Windows füllt die Fläche, Linux lässt wie die GNOME-Vorlage etwas Luft,
-# macOS hat Apples Raster (Körper 784/1024) mit Schatten.
+# macOS hat Apples Raster (Körper 824/1024, wie fast alle Programme im Dock) mit Schatten.
 SYSTEMS = {
     "windows": dict(body=1.0, radius=.185, shadow=False),
     "linux": dict(body=.9375, radius=.205, shadow=False),
-    "macos": dict(body=784 / 1024, radius=.225, shadow=True),
+    "macos": dict(body=824 / 1024, radius=.225, shadow=True),
 }
 
 

@@ -16,7 +16,7 @@ Eigene Geometrie, nichts übernommen.
 | System | Kachel | Dateien |
 |---|---|---|
 | Windows | füllt die ganze Fläche | `mindfrei.ico` (15 Größen von 16 bis 256) |
-| macOS | Apples Raster, Körper 784/1024 mit Schatten, damit sie im Dock nicht zu groß wirkt | `mindfrei.icns` |
+| macOS | Apples Raster, Körper 824/1024 mit Schatten, damit sie im Dock so groß ist wie andere Programme | `mindfrei.icns` |
 | Linux | etwas Rand, einfarbiges Symbol für GNOME | `hicolor/` |
 
 ## Je Größe
