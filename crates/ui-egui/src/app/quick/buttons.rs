@@ -41,6 +41,9 @@ pub fn command_of(tab: usize, label: &str, icon: Icon) -> Option<&'static str> {
             Icon::Down => "node.down",
             Icon::ZoomIn => "view.zoomIn",
             Icon::ZoomOut => "view.zoomOut",
+            Icon::Level(1) => "view.level.1",
+            Icon::Level(2) => "view.level.2",
+            Icon::Level(3) => "view.level.3",
             _ => return None,
         });
     }
@@ -112,9 +115,6 @@ fn menu_button(tab: usize, plain: &str, icon: Icon) -> Option<&'static str> {
         (5, "Menüband") => "view.ribbon",
         (5, "Papier") => "menu.paperMode",
         (5, "Makros") => "menu.macros",
-        (5, _) if icon == Level(1) => "view.level.1",
-        (5, _) if icon == Level(2) => "view.level.2",
-        (5, _) if icon == Level(3) => "view.level.3",
         (ribbon::PT_TAB, "Automatisch") => "menu.branchColor",
         (ribbon::PP_TAB, _) if icon == Paper => "menu.paperSize",
         (ribbon::PP_TAB, _) if icon == Zoom100 => "menu.scale",
