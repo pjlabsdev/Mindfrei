@@ -51,12 +51,44 @@ impl<T> PartialEq for Same<T> {
     }
 }
 
-/// Stand der Schrifttextur: ihre Größe (über die Lage einer festen Scheibe darin) und Füllung. Wird sie
-/// größer oder neu begonnen, stimmen fertige Dreiecke mit Text nicht mehr.
+/// Stand der Schrifttextur: ihre Größe (über die Lage einer festen Scheibe darin) und wie oft sie neu
+/// begonnen hat. Ändert sich eines davon, stimmen fertige Dreiecke mit Text nicht mehr.
 #[derive(Clone, Copy, PartialEq, Default)]
 struct Atlas {
     size: [u32; 2],
+    round: u64,
+}
+
+/// Die Schrifttextur nach dem letzten Bild. Alle Fenster teilen sich eine.
+#[derive(Default)]
+struct Texture {
+    options: Option<egui::epaint::text::TextOptions>,
     fill: f32,
+    /// neue Schriften gelten ab dem nächsten Bild
+    fonts: bool,
+    /// so oft hat sie neu begonnen
+    round: u64,
+}
+
+thread_local! {
+    static TEXTURE: RefCell<Texture> = RefCell::default();
+}
+
+/// egui bekommt neue Schriften und damit eine neue Textur.
+pub(super) fn new_fonts() {
+    TEXTURE.with_borrow_mut(|t| t.fonts = true);
+}
+
+/// Am Anfang jedes Bilds: Hat egui die Schrifttextur neu begonnen? Das tut es nur dort, und zwar bei
+/// anderen Einstellungen für Text (hell oder dunkel), neuen Schriften oder wenn sie fast voll ist.
+pub(super) fn begin(ctx: &egui::Context) {
+    let (options, fill) = ctx.fonts(|f| (*f.options(), f.font_atlas_fill_ratio()));
+    TEXTURE.with_borrow_mut(|t| {
+        if t.options != Some(options) || std::mem::take(&mut t.fonts) || fill < t.fill {
+            t.round += 1;
+        }
+        (t.options, t.fill) = (Some(options), fill);
+    });
 }
 
 impl Atlas {
@@ -68,12 +100,7 @@ impl Atlas {
                 size = m.vertices.iter().fold(size, |s, v| [s[0].max(v.uv.x), s[1].max(v.uv.y)]);
             }
         }
-        Atlas { size: size.map(f32::to_bits), fill: ctx.fonts(|f| f.font_atlas_fill_ratio()) }
-    }
-
-    /// Gelten Dreiecke aus dem Stand `then` noch?
-    fn still_holds(self, then: Atlas) -> bool {
-        self.size == then.size && self.fill >= then.fill
+        Atlas { size: size.map(f32::to_bits), round: TEXTURE.with_borrow(|t| t.round) }
     }
 }
 
@@ -153,7 +180,7 @@ impl Stills {
         };
         let ctx = painter.ctx();
         let (pass, atlas) = (ctx.cumulative_pass_nr(), Atlas::of(ctx));
-        let same = still.key.as_ref() == Some(&key) && still.pass + 1 >= pass && atlas.still_holds(still.atlas);
+        let same = still.key.as_ref() == Some(&key) && still.pass + 1 >= pass && atlas == still.atlas;
         let ppp = ctx.pixels_per_point();
         let whole = |v: f32| ((v * ppp).round() - v * ppp).abs() < 0.02;
         let (by, grown) = (origin - still.origin, z / still.z);
@@ -199,6 +226,8 @@ impl Stills {
         let scratch = egui::LayerId::new(egui::Order::Background, egui::Id::unique("pj_still"));
         let mut wide = painter.clone().with_layer_id(scratch);
         wide.set_clip_rect(clip);
+        // blendet die Ansicht gerade ein, kommt das beim Einsetzen dazu; in der fertigen Zeichnung bliebe sie blass
+        wide.set_opacity(1.0);
         draw(&wide, clip);
         let shapes = ctx.graphics_mut(|g| {
             let list = g.entry(scratch);
@@ -220,6 +249,8 @@ impl Stills {
     /// Nach dem ganzen Bild: Wuchs die Schrifttextur erst nach der Map, wird das Bild noch einmal
     /// aufgebaut, bevor es jemand sieht.
     pub(super) fn check(&self, ctx: &egui::Context) {
+        let fill = ctx.fonts(|f| f.font_atlas_fill_ratio());
+        TEXTURE.with_borrow_mut(|t| t.fill = fill);
         let pass = ctx.cumulative_pass_nr();
         let used: Vec<Atlas> = [&self.ground, &self.map].iter().map(|s| s.borrow()).filter(|s| s.key.is_some() && s.pass == pass).map(|s| s.atlas).collect();
         if !used.is_empty() {
@@ -281,5 +312,66 @@ impl Mindfrei {
 
     fn images_now(&self) -> (usize, Option<String>, Option<std::path::PathBuf>) {
         (self.images.entries.borrow().len(), self.images.derived.borrow().back().cloned(), self.images.base.borrow().clone())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Ein anderes Fenster leert die Schrifttextur und füllt sie weiter als vorher: Die fertige
+    /// Zeichnung darf trotzdem nicht mehr gelten.
+    #[test]
+    fn a_restarted_font_texture_is_noticed() {
+        let ctx = egui::Context::default();
+        let pass = |window: u64, text: &str| {
+            let id = if window == 0 { egui::ViewportId::ROOT } else { egui::ViewportId::from_hash_of(window) };
+            let mut raw = egui::RawInput { viewport_id: id, screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(800.0, 600.0))), ..Default::default() };
+            raw.viewports.insert(id, Default::default());
+            let mut now = Atlas::default();
+            let mut out = ctx.run_ui(raw, |ui| {
+                begin(ui.ctx());
+                for size in 0..text.len() {
+                    ui.painter().text(Pos2::ZERO, Align2::LEFT_TOP, text, FontId::proportional(10.0 + size as f32), Color32::WHITE);
+                }
+                Stills::default().check(ui.ctx());
+                now = Atlas::of(ui.ctx());
+            });
+            out.textures_delta.clear();
+            now
+        };
+        let first = pass(0, "abc");
+        assert!(pass(1, "abcd") == first, "neue Zeichen allein stören nicht");
+        ctx.all_styles_mut(|s| s.visuals.text_options.font_hinting = !s.visuals.text_options.font_hinting);
+        let restarted = pass(1, "abcdefgh");
+        assert!(restarted != first && pass(0, "abc") == restarted);
+    }
+
+    /// Beim Einblenden entstanden, danach wieder verwendet: Die Zeichnung ist dann nicht mehr blass.
+    #[test]
+    fn a_drawing_made_while_fading_in_is_not_pale() {
+        let ctx = egui::Context::default();
+        let app = Mindfrei::with_settings(&ctx, Settings::default());
+        let stills = Stills { on: true, ..Default::default() };
+        let area = Rect::from_min_size(Pos2::ZERO, vec2(100.0, 100.0));
+        let pass = |opacity: f32| {
+            let raw = egui::RawInput { screen_rect: Some(area), ..Default::default() };
+            let mut out = ctx.run_ui(raw, |ui| {
+                begin(ui.ctx());
+                let mut p = ui.painter().clone();
+                p.multiply_opacity(opacity);
+                let key = app.ground_key((area, area), app.theme(), 1.0);
+                stills.paint(&p, Part::Ground, Some(key), (Pos2::ZERO, 1.0), true, &|p, _| {
+                    p.rect_filled(area, 0.0, Color32::WHITE);
+                });
+            });
+            out.textures_delta.clear();
+            let alpha = |s: &egui::epaint::ClippedShape| if let egui::Shape::Mesh(m) = &s.shape { m.vertices.iter().map(|v| v.color.a()).max() } else { None };
+            out.shapes.iter().filter_map(alpha).max()
+        };
+        pass(1.0);
+        stills.forget();
+        assert!(pass(0.3) < Some(90));
+        assert_eq!((pass(1.0), stills.reused.get() > 0), (Some(255), true));
     }
 }

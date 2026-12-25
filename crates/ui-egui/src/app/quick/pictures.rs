@@ -21,7 +21,7 @@ fn symbol_sheet() {
                 let raw = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, size)), ..Default::default() };
                 let mut out = ctx.run_ui(raw, |ui| {
                     let (bg, c) = if dark { (Color32::from_gray(0x24), Color32::from_gray(0xE0)) } else { (Color32::WHITE, Color32::from_gray(0x30)) };
-                    ribbon::UI_DARK.store(dark, std::sync::atomic::Ordering::Relaxed);
+                    ribbon::set_ui_dark(dark);
                     let q = ui.ctx().layer_painter(egui::LayerId::new(egui::Order::Foreground, egui::Id::unique("sheet")));
                     q.rect_filled(Rect::from_min_size(Pos2::ZERO, size), 0.0, bg);
                     for (i, id) in ids.iter().enumerate() {

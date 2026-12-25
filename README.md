@@ -36,7 +36,7 @@ One map, many views: mind map, outline, Gantt, Kanban, brainstorming and present
 ## Features
 
 - **Office-style interface:** title bar with AutoSave, quick access and undo history, ribbon
-  (Home, Insert, Layout, Arrange, Review, View, Slides, Help, plus Format for the selected topics), backstage under "File", KeyTips
+  (Home, Insert, Layout, Arrange, Review, View, Slides, Help, plus Format for the selected topics and Gantt in the Gantt view), backstage under "File", KeyTips
   (Alt or F10), command search (Alt+Q), status bar with zoom, light and dark mode
 - **31 layouts:** mind map, right, left, org chart, tree, timeline, fishbone, matrix in rows or
   columns, tree table, four corners, sunburst, bubbles and more
@@ -65,12 +65,13 @@ One map, many views: mind map, outline, Gantt, Kanban, brainstorming and present
   eraser, or branch by branch with a timer; PowerPoint export follows the slides
 - **36 templates** in 7 categories with live previews
 - **Review:** comments with replies, resolving and filters, a list of all search matches, word count
-- **Spell check** (F7) with the Hunspell dictionaries installed on the system and a personal
-  dictionary
+- **Spell check** (F7) with the Hunspell dictionaries installed on the system (on macOS otherwise the
+  system spell checker), a personal dictionary and AutoCorrect while typing
 - **Versions:** a backup on every save, view and restore earlier versions; merge files, export a
   single branch, batch export to any format; password protection
 - **Pages:** A0–A5, B0–B5, Letter, Legal, Tabloid, Executive, ANSI C–E or custom, portrait or
   landscape, with header and footer
+- **Screen readers:** works with VoiceOver, Windows Narrator, NVDA and Orca
 - **Custom keyboard shortcuts** for every command (Help › Keyboard shortcuts)
 - **Macros:** record commands, texts and formats, then repeat them on every selected topic; one undo
   takes a whole run back (View › Macros)

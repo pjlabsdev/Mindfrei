@@ -392,5 +392,6 @@ pub(super) fn install_fonts(ctx: &egui::Context, ui: Option<&str>) {
         }
         UI_FONT.with(|c| c.set(Some(f.name)));
     }
+    still::new_fonts();
     ctx.set_fonts(fonts);
 }

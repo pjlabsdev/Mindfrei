@@ -71,6 +71,7 @@ impl Mindfrei {
     /// Ein ganzes Bild der App (ohne eframe, damit es auch in Tests läuft).
     pub(crate) fn frame_ui(&mut self, root: &mut egui::Ui) {
         let ctx = root.ctx().clone();
+        still::begin(&ctx);
         clicks::tick(&ctx);
         let area = self.frame_body(root);
         self.auto_correct(&ctx);
@@ -120,7 +121,7 @@ impl Mindfrei {
             self.last_title = title;
         }
         let dark = self.ui_dark();
-        ribbon::UI_DARK.store(dark, std::sync::atomic::Ordering::Relaxed);
+        ribbon::set_ui_dark(dark);
         icons::set_modes(dark, self.canvas_dark());
         #[cfg(not(target_arch = "wasm32"))]
         render::PAPER.set(Some(self.paper_mode()));
