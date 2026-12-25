@@ -2,7 +2,7 @@
 //! Netzwerk und Austausch laufen in einem Hintergrund-Thread; siehe `crate::update`.
 
 use crate::app::syslook::SysUi as _;
-use super::Mindfrei;
+use super::{windows, Mindfrei};
 use egui::RichText;
 use std::sync::{Arc, Mutex};
 
@@ -56,7 +56,7 @@ impl Updates {
         self.quiet = quiet;
         Self::set(&self.state, UpdState::Checking);
         let st = self.state.clone();
-        let ctx = ctx.clone();
+        let wake = windows::waker(ctx);
         std::thread::spawn(move || {
             let r = match crate::update::check() {
                 Ok(Some(rel)) => UpdState::Available(Box::new(rel)),
@@ -64,7 +64,7 @@ impl Updates {
                 Err(e) => UpdState::Failed(e),
             };
             Self::set(&st, r);
-            ctx.request_repaint();
+            wake();
         });
     }
 
@@ -79,20 +79,20 @@ impl Updates {
         };
         Self::set(&self.state, UpdState::Downloading(0, asset.size));
         let st = self.state.clone();
-        let ctx = ctx.clone();
+        let wake = windows::waker(ctx);
         std::thread::spawn(move || {
             let st2 = st.clone();
-            let c2 = ctx.clone();
+            let woken = wake.clone();
             let progress = move |a: u64, b: u64| {
                 Self::set(&st2, UpdState::Downloading(a, b));
-                c2.request_repaint();
+                woken();
             };
             let r = crate::update::download(&rel, &asset, &progress).and_then(|bytes| crate::update::install(&bytes, &place));
             Self::set(&st, match r {
                 Ok(p) => UpdState::Installed(p),
                 Err(e) => UpdState::Failed(e),
             });
-            ctx.request_repaint();
+            wake();
         });
     }
 }
@@ -181,13 +181,15 @@ impl Mindfrei {
             }
             Some(2) => {
                 if let UpdState::Installed(p) = &state {
-                    if !self.keep_changes_for_restart() {
+                    if !self.keep_changes_for_restart() || !windows::keep_all() {
                         self.refuse(Some("Jetzt neu starten"), "Bitte zuerst speichern");
                     } else if let Err(e) = crate::update::relaunch(p) {
                         self.failed(&format!("Neustart fehlgeschlagen: {e}"));
                     } else {
                         self.allow_close = true;
-                        ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+                        if !windows::leave_all(ctx) {
+                            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+                        }
                     }
                 }
             }

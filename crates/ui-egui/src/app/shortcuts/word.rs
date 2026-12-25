@@ -61,6 +61,11 @@ impl Mindfrei {
         if exact(ctx, cmd, Key::F12) {
             self.request(Pending::Open);
         }
+        for (m, id) in [(cmd, "window.next"), (cmd | Modifiers::SHIFT, "window.prev")] {
+            if exact(ctx, m, Key::F6) {
+                self.run(id);
+            }
+        }
         // auf dem Mac gehört ⌘W dem Menü der App
         if !cfg!(target_os = "macos") && (exact(ctx, cmd, Key::W) || exact(ctx, cmd, Key::F4)) {
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);

@@ -107,6 +107,8 @@ impl Mindfrei {
                 if self.password_dlg.take().is_some_and(|d| matches!(d.kind, PwKind::Recover { .. })) {
                     self.recovery_file = None;
                 }
+                #[cfg(not(target_arch = "wasm32"))]
+                self.leave_if_empty(ctx);
             }
             Act::Remove => {
                 self.password_dlg = None;

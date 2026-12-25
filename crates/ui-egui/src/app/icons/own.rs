@@ -198,6 +198,11 @@ pub(super) fn paint_own(p: &Painter, r: Rect, icon: Icon, c: Color32, accent: Co
             g.rect(1.5, 2.5, 13.0, 11.0, 1.5, None, Some(c));
             g.rect(9.5, 2.5, 5.0, 11.0, 0.0, Some(accent.gamma_multiply(0.8)), None);
         }
+        Icon::Windows => {
+            g.line(&[(4.5, 5.0), (4.5, 3.0), (14.5, 3.0), (14.5, 10.0), (12.0, 10.0)], c, 1.1);
+            g.rect(1.5, 5.5, 10.0, 8.0, 1.2, None, Some(c));
+            g.rect(1.5, 5.5, 10.0, 2.2, 0.6, Some(accent), None);
+        }
         Icon::Ribbon => {
             g.rect(1.5, 2.5, 13.0, 11.0, 1.5, None, Some(c));
             g.rect(1.5, 2.5, 13.0, 4.0, 0.0, Some(accent.gamma_multiply(0.8)), None);

@@ -541,6 +541,15 @@ When you open a Word file, headings and lists become topics, and normal paragrap
 
 You can also drag files onto the window.
 
+## Several mind maps at once
+
+Every mind map has its own window: **New** and **Open** keep the current one open. If a file is already open, its window comes to the front.
+
+- **View › Switch Windows** lists all open mind maps and opens a **new window**. `⌘F6` brings the next window to the front, `⇧⌘F6` the previous one.
+- Settings apply to all windows immediately. You show and hide the ribbon and the side pane in each window separately.
+- Closing one window leaves the others open. On a Mac, Mindfrei keeps running without any window: click its Dock icon to see the start page, press `⌘Q` to quit. After a crash, Mindfrei offers each unsaved mind map separately.
+- If you would rather have a new or opened mind map replace the current one, turn off **Show new and opened mind maps in their own window** under **Settings › General**.
+
 ## Saving
 
 - `⌘S` saves, `⇧⌘S` (or **Save As**) saves under a new name or in another format.
@@ -695,7 +704,7 @@ Topics are addressed by `id`, `path` (`"2/0"` is the first subtopic of the third
 
 `mindfrei-cli mcp plan.mm` starts an MCP server over standard input and output. AI assistants that support the Model Context Protocol can then read and edit maps.
 
-The assistant sees all properties of the topics, the relationships and the design. If a command is not possible or changes nothing, the assistant is told why. The ready-made setup to copy is under **File › Settings › Advanced**. Newer features are open to it as well, such as the schedule, frame and title block, tables, spell check and macros. When it exports the Gantt chart, it can choose the time scale, critical path and summary bars itself.
+The assistant sees all properties of the topics, the relationships and the design. If a command is not possible or changes nothing, the assistant is told why. The ready-made setup to copy is under **File › Settings › Advanced**. Newer features are open to it as well, such as the schedule, frame and title block, tables, spell check and macros. When it exports the Gantt chart, it can choose the time scale, critical path and summary bars itself. It can keep several mind maps open at once and switch between them.
 
 The assistant works on the saved file, not in the open window. If it or another program has changed the file while it is open here, Mindfrei asks when saving: **Save under another name** keeps both versions, **Overwrite** replaces the other one. Likewise, the assistant does not simply overwrite your changes.
 

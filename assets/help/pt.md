@@ -541,6 +541,15 @@ Ao abrir um arquivo do Word, títulos e listas viram tópicos e parágrafos norm
 
 Você também pode arrastar arquivos para a janela.
 
+## Vários mapas ao mesmo tempo
+
+Cada mapa tem sua própria janela: **Novo** e **Abrir** mantêm o atual aberto. Se um arquivo já estiver aberto, a janela dele vem para a frente.
+
+- **Exibir › Alternar janelas** mostra todos os mapas abertos e abre uma **nova janela**. `⌘F6` traz a próxima janela para a frente, `⇧⌘F6` a anterior.
+- As configurações valem imediatamente em todas as janelas. A faixa de opções e o painel lateral são exibidos ou ocultados em cada janela separadamente.
+- Ao fechar uma janela, as outras continuam abertas. No Mac, o Mindfrei continua em execução mesmo sem janelas: um clique no ícone do Dock mostra a página inicial e `⌘Q` encerra o programa. Depois de uma falha, o Mindfrei oferece separadamente cada mapa não salvo.
+- Se preferir que um mapa novo ou aberto substitua o atual, desative **Mostrar mapas novos e abertos em uma janela própria** em **Configurações › Geral**.
+
 ## Salvar
 
 - `⌘S` salva, `⇧⌘S` (ou **Salvar como**) salva com outro nome ou em outro formato.
@@ -695,7 +704,7 @@ Os tópicos são indicados por `id`, `path` (`"2/0"` é o primeiro subtópico do
 
 `mindfrei-cli mcp plan.mm` inicia um servidor MCP pela entrada e saída padrão. Assim, assistentes de IA compatíveis com o Model Context Protocol podem ler e editar mapas.
 
-O assistente vê todas as propriedades dos tópicos, as relações e o design. Se um comando não for possível ou não mudar nada, o assistente recebe o motivo. A configuração pronta para copiar está na página **Avançado** das configurações. Os recursos mais recentes também estão disponíveis, por exemplo o cronograma, a moldura e o carimbo, as tabelas, a ortografia e as macros. Ao exportar o diagrama de Gantt, ele pode escolher a escala de tempo, o caminho crítico e as barras de resumo.
+O assistente vê todas as propriedades dos tópicos, as relações e o design. Se um comando não for possível ou não mudar nada, o assistente recebe o motivo. A configuração pronta para copiar está na página **Avançado** das configurações. Os recursos mais recentes também estão disponíveis, por exemplo o cronograma, a moldura e o carimbo, as tabelas, a ortografia e as macros. Ao exportar o diagrama de Gantt, ele pode escolher a escala de tempo, o caminho crítico e as barras de resumo. Ele pode manter vários mapas abertos ao mesmo tempo e alternar entre eles.
 
 O assistente trabalha no arquivo salvo, não na janela aberta. Se ele ou outro programa alterou o arquivo enquanto ele está aberto aqui, o Mindfrei pergunta ao salvar: **Salvar com outro nome** mantém as duas versões, **Substituir** troca a outra. Da mesma forma, o assistente não substitui suas alterações sem avisar.
 

@@ -541,6 +541,15 @@ Beim Öffnen einer Word-Datei werden Überschriften und Listen zu Punkten, norma
 
 Sie können Dateien auch auf das Fenster ziehen.
 
+## Mehrere Mindmaps zugleich
+
+Jede Mindmap hat ihr eigenes Fenster: **Neu** und **Öffnen** lassen die bisherige offen. Ist eine Datei schon offen, kommt ihr Fenster nach vorne.
+
+- **Ansicht › Fenster wechseln** zeigt alle offenen Mindmaps und öffnet ein **neues Fenster**. `⌘F6` holt das nächste Fenster nach vorne, `⇧⌘F6` das vorige.
+- Einstellungen gelten sofort in allen Fenstern. Menüband und Seitenleiste blenden Sie in jedem Fenster für sich ein und aus.
+- Beim Schließen eines Fensters bleiben die anderen offen. Auf dem Mac läuft Mindfrei auch ohne Fenster weiter: Ein Klick auf das Symbol im Dock zeigt die Startseite, `⌘Q` beendet das Programm. Nach einem Absturz bietet Mindfrei jede ungesicherte Mindmap einzeln an.
+- Soll eine neue oder geöffnete Mindmap lieber die bisherige ersetzen, schalten Sie unter **Einstellungen › Allgemein** die Zeile **Neue und geöffnete Mindmaps in einem eigenen Fenster zeigen** aus.
+
 ## Speichern
 
 - `⌘S` speichert, `⇧⌘S` (oder **Speichern unter**) speichert unter neuem Namen oder in einem anderen Format.
@@ -695,7 +704,7 @@ Punkte werden über `id`, `path` (`"2/0"` ist der erste Unterpunkt des dritten H
 
 `mindfrei-cli mcp plan.mm` startet einen MCP-Server über die Standardein- und -ausgabe. So können KI-Assistenten, die das Model Context Protocol unterstützen, Maps lesen und bearbeiten.
 
-Der Assistent sieht alle Eigenschaften der Punkte, Beziehungen und die Gestaltung. Geht ein Befehl nicht oder ändert er nichts, bekommt der Assistent den Grund genannt. Die fertige Einstellung zum Kopieren steht unter **Datei › Einstellungen › Erweitert**. Auch neuere Funktionen stehen ihm offen, zum Beispiel Zeitplan, Rahmen und Schriftkopf, Tabellen, Rechtschreibung und Makros. Beim Export des Gantt-Diagramms kann er Zeitskala, kritischen Pfad und Sammelbalken selbst wählen.
+Der Assistent sieht alle Eigenschaften der Punkte, Beziehungen und die Gestaltung. Geht ein Befehl nicht oder ändert er nichts, bekommt der Assistent den Grund genannt. Die fertige Einstellung zum Kopieren steht unter **Datei › Einstellungen › Erweitert**. Auch neuere Funktionen stehen ihm offen, zum Beispiel Zeitplan, Rahmen und Schriftkopf, Tabellen, Rechtschreibung und Makros. Beim Export des Gantt-Diagramms kann er Zeitskala, kritischen Pfad und Sammelbalken selbst wählen. Er kann mehrere Mindmaps zugleich offen halten und zwischen ihnen wechseln.
 
 Der Assistent arbeitet an der gespeicherten Datei, nicht im offenen Fenster. Hat er oder ein anderes Programm die Datei geändert, während sie hier offen ist, fragt Mindfrei beim Speichern: **Unter anderem Namen speichern** behält beide Fassungen, **Überschreiben** ersetzt die fremde. Umgekehrt überschreibt auch der Assistent Ihre Änderungen nicht ohne Weiteres.
 

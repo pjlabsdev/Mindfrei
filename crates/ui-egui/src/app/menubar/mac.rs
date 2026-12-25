@@ -1,10 +1,12 @@
 //! Menüleiste über AppKit (muda). Kennungen der Einträge: „Menü/Nummer“.
 
-use super::{Item, MENUS};
+use super::{without_map, Item, MENUS};
 use muda::{accelerator::Accelerator, Menu, MenuEvent, MenuId, MenuItem, PredefinedMenuItem, Submenu};
 
 thread_local! {
     static BAR: std::cell::OnceCell<Option<Menu>> = const { std::cell::OnceCell::new() };
+    /// Einträge, die eine offene Mindmap brauchen, und ob sie gerade gesperrt sind
+    static NEED_MAP: std::cell::RefCell<(Vec<MenuItem>, bool)> = const { std::cell::RefCell::new((Vec::new(), false)) };
     /// Untermenü der zuletzt geöffneten Mindmaps und die Dateien, die gerade darin stehen
     static RECENT: std::cell::RefCell<Option<(Submenu, Vec<String>)>> = const { std::cell::RefCell::new(None) };
 }
@@ -20,8 +22,18 @@ fn build() -> Option<Menu> {
         for (i, it) in items.iter().enumerate() {
             let id = MenuId::new(format!("{m}/{i}"));
             let r = match *it {
-                Item::Key(label, accel) | Item::Run(label, _, Some(accel)) => sub.append(&MenuItem::with_id(id, tr(label), true, accel.parse::<Accelerator>().ok())),
-                Item::Run(label, _, None) => sub.append(&MenuItem::with_id(id, tr(label), true, None)),
+                Item::Key(label, _) | Item::Run(label, ..) => {
+                    let accel = match *it {
+                        Item::Key(_, a) | Item::Run(_, _, Some(a)) => a.parse::<Accelerator>().ok(),
+                        _ => None,
+                    };
+                    let entry = MenuItem::with_id(id, tr(label), true, accel);
+                    let r = sub.append(&entry);
+                    if !without_map(title, it) {
+                        NEED_MAP.with(|n| n.borrow_mut().0.push(entry));
+                    }
+                    r
+                }
                 Item::Recent => {
                     let list = Submenu::new(tr("Zuletzt geöffnete Mindmaps"), false);
                     let r = sub.append(&list);
@@ -46,6 +58,10 @@ fn build() -> Option<Menu> {
             r.ok()?;
         }
         bar.append(&sub).ok()?;
+        if *title == "Fenster" {
+            // AppKit trägt unten alle offenen Fenster ein
+            sub.set_as_windows_menu_for_nsapp();
+        }
     }
     bar.init_for_nsapp();
     Some(bar)
@@ -60,9 +76,21 @@ pub fn install(ctx: &egui::Context) {
             let wake = ctx.clone();
             MenuEvent::set_event_handler(Some(std::sync::Arc::new(move |e: MenuEvent| {
                 picked().push(e.id().0.clone());
-                wake.request_repaint();
+                crate::app::windows::wake_front(&wake);
             })));
             ctx.request_repaint();
+        }
+    });
+}
+
+/// Sperrt, was eine Mindmap braucht, solange keine offen ist.
+pub fn sync_resting(resting: bool) {
+    NEED_MAP.with(|n| {
+        let (items, off) = &mut *n.borrow_mut();
+        if *off != resting {
+            *off = resting;
+            // ohne Hinweis: Ein gesperrter Eintrag im Mac-Menü kann keinen zeigen
+            items.iter().for_each(|i| i.set_enabled(!resting));
         }
     });
 }
@@ -92,6 +120,11 @@ pub fn sync_recent(files: &[String]) {
 
 fn picked() -> std::sync::MutexGuard<'static, Vec<String>> {
     PICKED.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
+/// Wartet ein gewählter Eintrag auf ein Bild?
+pub fn waiting() -> bool {
+    !picked().is_empty()
 }
 
 /// Gewählte Einträge seit dem letzten Bild.

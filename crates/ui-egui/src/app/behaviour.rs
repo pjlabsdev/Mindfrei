@@ -164,6 +164,8 @@ pub(super) struct Behaviour {
     pub(super) auto_capitals: bool,
     /// ein PDF nach dem Erstellen gleich öffnen
     pub(super) open_pdf: bool,
+    /// neue und geöffnete Mindmaps bekommen ein eigenes Fenster, statt die offene zu ersetzen
+    pub(super) own_window: bool,
     /// Ordner, in dem neue Mindmaps gespeichert werden; `None` = Dokumente
     pub(super) save_dir: Option<PathBuf>,
     /// Entwicklermodus mit Protokoll
@@ -197,6 +199,7 @@ impl Default for Behaviour {
             auto_symbols: true,
             auto_capitals: true,
             open_pdf: true,
+            own_window: true,
             save_dir: None,
             dev: Default::default(),
         }

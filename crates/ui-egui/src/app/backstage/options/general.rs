@@ -20,6 +20,15 @@ pub(super) fn general(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         .info("Eine Datei, die beim Start übergeben wird (z. B. per Doppelklick im Dateimanager), öffnet sich immer.")
         .select(ui, k, &mut app.beh.start, &[(StartWith::LastFile, "Zuletzt geöffnete Datei"), (StartWith::StartPage, "Startseite"), (StartWith::Blank, "Neue, leere Mindmap")]);
 
+    #[cfg(not(target_arch = "wasm32"))]
+    check(
+        ui,
+        k,
+        &mut app.beh.own_window,
+        "Neue und geöffnete Mindmaps in einem eigenen Fenster zeigen",
+        Some("So bleiben mehrere Mindmaps nebeneinander offen. Ausgeschaltet ersetzt eine neue oder geöffnete Mindmap die bisherige im selben Fenster."),
+    );
+
     band(ui, k, "Bedienung");
     check(ui, k, &mut app.mini_toolbar, "Kleine Formatleiste über dem ausgewählten Punkt zeigen", None);
     Row::new("Formatleiste erscheint als:")

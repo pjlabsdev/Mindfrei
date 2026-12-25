@@ -120,6 +120,7 @@ pub(super) fn group_icon(tab: usize, name: &str) -> Option<Icon> {
         "Dunkler Modus" => Icon::UiMode,
         "Anzeigen" => Icon::Panel,
         "Zoom" => Icon::Zoom,
+        "Fenster" => Icon::Windows,
         "Gliederung" => Icon::Outline,
         "Folien erstellen" => Icon::AutoSlides,
         "Präsentation starten" => Icon::Present,

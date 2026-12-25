@@ -47,6 +47,8 @@ impl Mindfrei {
     }
 }
 
+/// Nur im Browser: Dort gibt es kein weiteres Fenster, sonst verteilt `windows::Windows`.
+#[cfg(target_arch = "wasm32")]
 impl eframe::App for Mindfrei {
     fn ui(&mut self, root: &mut egui::Ui, _frame: &mut eframe::Frame) {
         self.watched_frame(root);
@@ -57,13 +59,7 @@ impl eframe::App for Mindfrei {
     }
 
     fn save(&mut self, storage: &mut dyn eframe::Storage) {
-        self.save_settings(storage);
-    }
-
-    #[cfg(not(target_arch = "wasm32"))]
-    fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
-        self.finish_printing(std::time::Duration::from_secs(20));
-        self.close_devlog();
+        eframe::set_value(storage, eframe::APP_KEY, &self.current_settings());
     }
 }
 
@@ -71,15 +67,39 @@ impl Mindfrei {
     /// Ein ganzes Bild der App (ohne eframe, damit es auch in Tests läuft).
     pub(crate) fn frame_ui(&mut self, root: &mut egui::Ui) {
         let ctx = root.ctx().clone();
+        still::begin(&ctx);
         clicks::tick(&ctx);
         let area = self.frame_body(root);
         self.auto_correct(&ctx);
         #[cfg(not(target_arch = "wasm32"))]
-        self.take_outside(&ctx);
+        self.take_outside();
         // zuletzt: Der Hinweis liegt über allem und kennt jeden Klick dieses Bildes
         self.notice_ui(&ctx, area);
         self.spoken_ui(&ctx);
         self.stills.check(&ctx);
+    }
+
+    /// Das Fenster soll zu. Laufende Eingaben zählen mit: erst übernehmen, dann nach Änderungen fragen.
+    fn closing(&mut self, ctx: &egui::Context) -> Leaving {
+        if self.allow_close {
+            return Leaving::Goes;
+        }
+        let settled = self.commit_document_edits();
+        if settled {
+            self.post_drafts();
+            if !self.s.dirty {
+                return Leaving::Goes;
+            }
+        }
+        ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+        if settled {
+            if self.present.take().is_some() {
+                // Präsentation beenden: Vollbild nur behalten, wenn der Zen-Modus es will
+                ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(self.zen));
+            }
+            self.request(Pending::Close);
+        }
+        Leaving::Stays
     }
 
     /// Alles außer dem Hinweis. Ergebnis: die Fläche, an deren oberem Rand er erscheint.
@@ -97,22 +117,8 @@ impl Mindfrei {
         chrome::lights::center(ctx);
         #[cfg(not(target_arch = "wasm32"))]
         self.print_tick();
-        if ctx.input(|i| i.viewport().close_requested()) && !self.allow_close {
-            // laufende Eingaben zählen mit: erst übernehmen, dann nach Änderungen fragen
-            let settled = self.commit_document_edits();
-            if settled {
-                self.post_drafts();
-            }
-            if !settled {
-                ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
-            } else if self.s.dirty {
-                if self.present.take().is_some() {
-                    // Präsentation beenden: Vollbild nur behalten, wenn der Zen-Modus es will
-                    ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(self.zen));
-                }
-                ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
-                self.request(Pending::Close);
-            }
+        if ctx.input(|i| i.viewport().close_requested()) {
+            self.leaving = self.closing(ctx);
         }
         let title = format!("{}{} – Mindfrei", if self.s.dirty { "● " } else { "" }, self.title_text());
         if self.last_title != title {
@@ -289,10 +295,6 @@ impl Mindfrei {
             self.autosave_pause_until = now + 30.0;
         }
         area
-    }
-
-    pub(super) fn save_settings(&mut self, storage: &mut dyn eframe::Storage) {
-        eframe::set_value(storage, eframe::APP_KEY, &self.current_settings());
     }
 
     /// Alle Einstellungen, wie sie gerade gelten: zum Speichern und für den Export.

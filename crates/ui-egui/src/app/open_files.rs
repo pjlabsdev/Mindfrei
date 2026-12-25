@@ -20,6 +20,11 @@ fn inbox() -> MutexGuard<'static, Inbox> {
     INBOX.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
+/// Warten Dateien auf ein Bild?
+pub(super) fn waiting() -> bool {
+    !inbox().files.is_empty()
+}
+
 #[cfg(target_os = "macos")]
 fn deliver(files: Vec<PathBuf>) {
     let wake = {
@@ -28,7 +33,18 @@ fn deliver(files: Vec<PathBuf>) {
         i.wake.clone()
     };
     if let Some(ctx) = wake {
-        ctx.request_repaint();
+        windows::wake_front(&ctx);
+    }
+}
+
+/// Klick auf das Symbol im Dock. Ist noch ein Fenster zu sehen, holt das System es nach vorne.
+#[cfg(target_os = "macos")]
+fn reopen() {
+    let Some(main) = objc2::MainThreadMarker::new() else { return };
+    let seen = objc2_app_kit::NSApplication::sharedApplication(main).windows().iter().any(|w| w.isVisible());
+    let wake = inbox().wake.clone();
+    if let Some(ctx) = wake.filter(|_| !seen) {
+        windows::reopen(&ctx);
     }
 }
 
@@ -60,12 +76,20 @@ impl Mindfrei {
         let mut files = files.into_iter();
         let Some(first) = files.next() else { return };
         self.backstage = None;
-        self.request(Pending::OpenPath(first.to_string_lossy().into_owned()));
+        // Doppelklick im Finder startet Mindfrei erst: Die Datei kommt kurz danach und verdrängt, was
+        // sich beim Start von selbst geöffnet hat
+        let fresh = self.auto_opened && !self.s.dirty && self.s.undo.is_empty() && self.ctx.as_ref().is_some_and(|c| c.input(|i| i.time) < 5.0);
+        self.auto_opened = false;
+        if fresh && windows::running() {
+            self.do_pending(Pending::OpenPath(first.to_string_lossy().into_owned()));
+        } else {
+            self.request(Pending::OpenPath(first.to_string_lossy().into_owned()));
+        }
         // je Fenster eine Mindmap: weitere Dateien bekommen ein eigenes
+        let ctx = self.ctx.clone().unwrap_or_default();
         for f in files.take(MAX_WINDOWS) {
-            let started = std::env::current_exe().and_then(|exe| std::process::Command::new(exe).arg(&f).spawn());
-            if let Err(e) = started {
-                self.failed(&format!("Konnte die Datei nicht öffnen: {}: {e}", f.display()));
+            if !windows::show_open(&ctx, &f) {
+                windows::open(windows::Start::File(f));
             }
         }
     }
@@ -83,6 +107,8 @@ mod mac {
     /// kCoreEventClass, kAEOpenDocuments, keyDirectObject
     const CORE: u32 = u32::from_be_bytes(*b"aevt");
     const OPEN_DOCUMENTS: u32 = u32::from_be_bytes(*b"odoc");
+    /// kAEReopenApplication: Klick auf das Symbol im Dock
+    const REOPEN: u32 = u32::from_be_bytes(*b"rapp");
     const DIRECT_OBJECT: u32 = u32::from_be_bytes(*b"----");
 
     define_class!(
@@ -100,6 +126,15 @@ mod mac {
                 let _: () = unsafe {
                     msg_send![&*NSAppleEventManager::sharedAppleEventManager(), setEventHandler: me, andSelector: sel!(openDocuments:withReply:), forEventClass: CORE, andEventID: OPEN_DOCUMENTS]
                 };
+                // SAFETY: wie oben
+                let _: () = unsafe {
+                    msg_send![&*NSAppleEventManager::sharedAppleEventManager(), setEventHandler: me, andSelector: sel!(reopen:withReply:), forEventClass: CORE, andEventID: REOPEN]
+                };
+            }
+
+            #[unsafe(method(reopen:withReply:))]
+            fn reopen(&self, _: &NSAppleEventDescriptor, _: &NSAppleEventDescriptor) {
+                super::reopen();
             }
 
             #[unsafe(method(openDocuments:withReply:))]

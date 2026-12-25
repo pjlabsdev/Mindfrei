@@ -3,6 +3,8 @@
 //! bequeme Werkzeuge plus `execute_command`, das jeden Engine-Befehl ausführt, und Ressourcen
 //! für Map und Befehlsliste.
 
+mod maps;
+
 use mindfrei_core::engine::Session;
 use serde_json::{json, Value};
 use std::io::{BufRead, Write};
@@ -16,7 +18,9 @@ const INSTRUCTIONS: &str = "Mindfrei ist ein Mindmap-Editor (Freeplane/FreeMind-
 `id` (Zahl), `path` (\"2/0\" = 3. Hauptast, dessen 1. Unterpunkt; \"\" = zentrales Thema) oder `find` (exakter Text) \
 angesprochen. Jede Aktion ist ein Befehl: list_commands zeigt alle, execute_command führt jeden aus. Bequeme Werkzeuge: \
 open_map / new_map / save_map, read_map (ganzer Baum als JSON), add_node, update_node, delete_node, move_node, \
-paste_outline (eingerückter Text oder Markdown wird zu Punkten), find_nodes, export_map, undo / redo. Beziehungen, Gestaltung, Vorlagen und Symbole lesen: Befehle inspect.arrows, \
+paste_outline (eingerückter Text oder Markdown wird zu Punkten), find_nodes, export_map, undo / redo. Mehrere Mindmaps zugleich: open_map und new_map mit \
+`keep: true` lassen die bisherige offen, list_maps zeigt alle, switch_map wechselt, close_map schließt; alle anderen \
+Werkzeuge gelten der gerade gewählten. Beziehungen, Gestaltung, Vorlagen und Symbole lesen: Befehle inspect.arrows, \
 inspect.style, inspect.templates, inspect.icons. Weitere Bereiche über execute_command: Aufgaben und Zeitplan (node.task, \
 task.*, inspect.tasks), Tabellen (table.*), Bilder (image.*), Seiten (page.*), Folien (slide.*), Papier, Rahmen und Schriftkopf \
 (style.paper, sheet.*, inspect.page), Raster (grid.*), Kommentare mit Antworten (inspect.comments; schreiben und antworten \
@@ -27,7 +31,9 @@ landen erst mit save_map in der Datei. Beginnt der zweite Teil einer Antwort mit
 ohne Wirkung; dahinter steht, warum.";
 
 pub struct Server {
+    /// die gewählte Mindmap, der alle Werkzeuge gelten
     pub session: Session,
+    maps: maps::Maps,
     initialized: bool,
 }
 
@@ -47,7 +53,7 @@ fn target_props() -> serde_json::Map<String, Value> {
 
 fn tool(name: &str, title: &str, desc: &str, props: serde_json::Map<String, Value>, required: &[&str], read_only: bool) -> Value {
     // verwirft Daten: löschen, oder ungespeicherte Änderungen beim Öffnen/Neu
-    let destructive = matches!(name, "delete_node" | "open_map" | "new_map" | "execute_command");
+    let destructive = matches!(name, "delete_node" | "open_map" | "new_map" | "close_map" | "execute_command");
     // export_map schreibt mit `path` eine Datei
     let read_only = read_only && name != "export_map";
     json!({
@@ -64,11 +70,14 @@ pub fn tool_definitions() -> Vec<Value> {
     let mut p = serde_json::Map::new();
     p.insert("path".into(), s("Pfad zur .mm-Datei"));
     p.insert("password".into(), s("Kennwort, falls die Datei geschützt ist"));
-    v.push(tool("open_map", "Mindmap öffnen", "Öffnet eine .mm-Datei (Freeplane, FreeMind, Mindfrei).", p, &["path"], false));
+    p.insert("keep".into(), json!({"type": "boolean", "description": maps::KEEP}));
+    v.push(tool("open_map", "Mindmap öffnen", "Öffnet eine .mm-Datei (Freeplane, FreeMind, Mindfrei). Ohne `keep` ersetzt sie die gewählte Mindmap.", p, &["path"], false));
     let mut p = serde_json::Map::new();
     p.insert("title".into(), s("Text des zentralen Themas"));
     p.insert("template".into(), n(&format!("Nummer der Vorlage 0–{} (0 leer, 1 Projekt, 2 Besprechung, 3 SWOT, 4 Entscheidung …; alle: Befehl inspect.templates)", mindfrei_core::templates::TEMPLATES.len() - 1)));
-    v.push(tool("new_map", "Neue Mindmap", "Beginnt eine neue Mindmap, optional aus einer Vorlage.", p, &[], false));
+    p.insert("keep".into(), json!({"type": "boolean", "description": maps::KEEP}));
+    v.push(tool("new_map", "Neue Mindmap", "Beginnt eine neue Mindmap, optional aus einer Vorlage. Ohne `keep` ersetzt sie die gewählte Mindmap.", p, &[], false));
+    v.extend(maps::tools());
     let mut p = serde_json::Map::new();
     p.insert("path".into(), s("Zielpfad; ohne Angabe die geöffnete Datei"));
     p.insert("overwrite".into(), json!({"type": "boolean", "description": "Auch speichern, wenn ein anderes Programm die Datei seit dem Öffnen geändert hat oder am Zielpfad schon eine andere Datei liegt – deren Inhalt geht verloren"}));
@@ -162,7 +171,7 @@ fn pick(a: &Value, keys: &[&str]) -> Value {
 
 impl Server {
     pub fn new(session: Session) -> Self {
-        Server { session, initialized: false }
+        Server { session, maps: Default::default(), initialized: false }
     }
 
     fn exec(&mut self, id: &str, p: Value) -> Result<Value, String> {
@@ -172,8 +181,11 @@ impl Server {
     pub fn call_tool(&mut self, name: &str, a: &Value) -> Result<Value, String> {
         const T: [&str; 3] = ["id", "path", "find"];
         match name {
-            "open_map" => self.exec("file.open", pick(a, &["path", "password"])),
-            "new_map" => self.exec("file.new", pick(a, &["title", "template"])),
+            "open_map" => self.begin("file.open", pick(a, &["path", "password"]), a),
+            "new_map" => self.begin("file.new", pick(a, &["title", "template"]), a),
+            "list_maps" => Ok(self.list_maps()),
+            "switch_map" => self.switch_map(a),
+            "close_map" => self.close_map(a),
             "save_map" => match a.get("path") {
                 Some(_) => self.exec("file.saveAs", pick(a, &["path", "overwrite"])),
                 None => self.exec("file.save", pick(a, &["overwrite"])),
@@ -280,7 +292,7 @@ impl Server {
                 };
                 let mut content = vec![json!({"type": "text", "text": text})];
                 // sonst hielte der Assistent einen Befehl ohne Wirkung für gelungen
-                if let Some(why) = self.session.why_unchanged().filter(|_| !is_error) {
+                if let Some(why) = self.session.why_unchanged().filter(|_| !is_error && !maps::is_tool(name)) {
                     content.push(json!({"type": "text", "text": format!("Nichts geändert: {why}")}));
                 }
                 ok(json!({"content": content, "isError": is_error}))
@@ -354,7 +366,7 @@ mod tests {
         assert_eq!(m["children"][0]["children"].as_array().unwrap().len(), 2);
         let r = srv.handle(json!({"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "save_map", "arguments": {}}})).unwrap();
         assert_eq!(r["result"]["isError"], true, "ohne Pfad kein Dialog");
-        assert_eq!(tool_definitions().len(), 16);
+        assert_eq!(tool_definitions().len(), 19);
     }
 
     /// Was `file.export` kennt, bietet auch das Werkzeug an, und umgekehrt.

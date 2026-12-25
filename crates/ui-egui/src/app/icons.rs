@@ -57,6 +57,8 @@ pub enum Icon {
     CollapseAll,
     ExpandAll,
     Panel,
+    /// zwei Fenster hintereinander
+    Windows,
     Ribbon,
     Search,
     Next,
