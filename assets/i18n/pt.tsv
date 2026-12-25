@@ -3910,6 +3910,8 @@ Infotext erscheint nach:	Mostrar a dica após:
 Seitenleiste mit Text, Notiz und Aufgabe zeigen	Mostrar o painel lateral com texto, nota e tarefa
 Seitenleiste beim Anklicken automatisch einblenden	Mostrar o painel lateral automaticamente ao clicar
 Ein Klick auf einen Punkt, eine Beziehung oder den Schriftkopf zeigt dessen Eigenschaften, auch wenn die Seitenleiste geschlossen ist.	Um clique em um tópico, em uma relação ou no carimbo mostra suas propriedades, mesmo com o painel lateral fechado.
+Seitenleiste automatisch ausblenden, wenn nichts ausgewählt ist	Ocultar o painel lateral automaticamente quando nada estiver selecionado
+Ein Klick auf eine leere Stelle der Map hebt die Auswahl auf und schließt die Seitenleiste. Ausgeschaltet bleibt sie offen, bis Sie sie selbst schließen.	Um clique em um ponto vazio do mapa remove a seleção e fecha o painel lateral. Se desativado, ele fica aberto até você fechá-lo.
 Anzahl der Einträge:	Número de entradas:
 Bisherige Einträge:	Entradas atuais:
 Eigene Farbe	Cor personalizada

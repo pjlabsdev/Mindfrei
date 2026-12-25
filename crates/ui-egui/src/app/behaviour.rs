@@ -144,6 +144,8 @@ pub(super) struct Behaviour {
     pub(super) hint_secs: u32,
     /// Klick auf einen Punkt, eine Beziehung oder den Schriftkopf blendet die Seitenleiste ein
     pub(super) pane_on_click: bool,
+    /// Seitenleiste schließen, sobald nichts mehr ausgewählt ist
+    pub(super) pane_auto_hide: bool,
     /// ein PDF nach dem Erstellen gleich öffnen
     pub(super) open_pdf: bool,
     /// Ordner, in dem neue Mindmaps gespeichert werden; `None` = Dokumente
@@ -174,6 +176,7 @@ impl Default for Behaviour {
             hints: true,
             hint_secs: notice::SECS,
             pane_on_click: true,
+            pane_auto_hide: true,
             open_pdf: true,
             save_dir: None,
             dev: Default::default(),
