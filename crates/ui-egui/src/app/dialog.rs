@@ -118,7 +118,7 @@ impl Dialog {
     }
 
     pub fn show(self, ctx: &egui::Context, body: impl FnOnce(&mut Ui)) -> Reply {
-        let k = Tok::palette(super::ribbon::UI_DARK.load(std::sync::atomic::Ordering::Relaxed));
+        let k = Tok::palette(super::ribbon::ui_dark());
         let look = Look::system();
         let screen = ctx.content_rect();
         if self.modal {
@@ -467,7 +467,7 @@ fn button(ui: &mut Ui, k: &Tok, b: &Btn, look: Look) -> bool {
 
 /// Hinweistext in Dialogen (grau, klein) wie die Erklärzeilen in Office-Dialogen.
 pub fn hint(ui: &mut Ui, text: &str) {
-    let k = Tok::palette(super::ribbon::UI_DARK.load(std::sync::atomic::Ordering::Relaxed));
+    let k = Tok::palette(super::ribbon::ui_dark());
     ui.label(RichText::new(text).size(12.0).color(k.dim));
 }
 

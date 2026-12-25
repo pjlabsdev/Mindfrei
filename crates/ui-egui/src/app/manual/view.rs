@@ -43,7 +43,7 @@ fn icon(id: &str) -> Icon {
 impl crate::app::Mindfrei {
     /// Zeigt den Hilfebereich als Seitenleiste; vor der Mittelfläche aufrufen.
     pub(in crate::app) fn manual_pane(&mut self, root: &mut Ui) {
-        let k = Tok::palette(crate::app::ribbon::UI_DARK.load(std::sync::atomic::Ordering::Relaxed));
+        let k = Tok::palette(crate::app::ribbon::ui_dark());
         let m = &mut self.manual;
         let mut hovered = false;
         crate::app::side::Side::right("hilfebereich", 400.0).range(320.0, 680.0).padding(egui::Margin::ZERO).show(root, m.open, &k, |ui| {

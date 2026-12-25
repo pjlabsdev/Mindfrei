@@ -121,7 +121,7 @@ impl Mindfrei {
             self.last_title = title;
         }
         let dark = self.ui_dark();
-        ribbon::UI_DARK.store(dark, std::sync::atomic::Ordering::Relaxed);
+        ribbon::set_ui_dark(dark);
         icons::set_modes(dark, self.canvas_dark());
         #[cfg(not(target_arch = "wasm32"))]
         render::PAPER.set(Some(self.paper_mode()));
