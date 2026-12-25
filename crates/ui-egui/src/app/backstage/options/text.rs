@@ -5,18 +5,19 @@ use super::*;
 use crate::app::ribbon::font_picker;
 use crate::app::syslook;
 use crate::i18n::{tr, trf};
+use mindfrei_core::spell::lang_name;
 
 pub(super) fn spelling(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     band(ui, k, "Beim Schreiben prüfen");
     check(ui, k, &mut app.spell_check, "Falsch geschriebene Wörter rot unterstreichen", None);
     let dicts = mindfrei_core::spell::available();
     Row::new("Wörterbuch:").show(ui, k, |ui| {
-        let auto = trf("Automatisch ({})", &[&app.spell_lang()]);
-        let shown = app.spell_lang.clone().unwrap_or_else(|| auto.clone());
+        let auto = trf("Automatisch ({})", &[&lang_name(&app.spell_lang())]);
+        let shown = app.spell_lang.as_deref().map_or_else(|| auto.clone(), lang_name);
         syslook::combo("spell_lang").width(FIELD_W).truncate().selected_text(shown).show_ui(ui, |ui| {
             ui.selectable_value(&mut app.spell_lang, None, auto);
             for d in &dicts {
-                ui.selectable_value(&mut app.spell_lang, Some(d.lang.clone()), &d.lang);
+                ui.selectable_value(&mut app.spell_lang, Some(d.lang.clone()), lang_name(&d.lang));
             }
         });
     });
@@ -24,7 +25,7 @@ pub(super) fn spelling(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     if dicts.is_empty() {
         hint(ui, k, "Kein Wörterbuch gefunden. Mindfrei nutzt Hunspell-Wörterbücher des Systems (Linux: Paket hunspell-de-de) oder von LibreOffice; eigener Ordner über MINDFREI_DICT_PATH.");
     } else {
-        hint(ui, k, "Mindfrei nutzt Hunspell-Wörterbücher des Systems oder von LibreOffice. Eigene Wörter (Hinzufügen) gelten für alle Dateien.");
+        hint(ui, k, "Mindfrei nutzt installierte Hunspell-Wörterbücher, etwa von LibreOffice, auf dem Mac sonst die Rechtschreibprüfung des Systems. Eigene Wörter (Hinzufügen) gelten für alle Dateien.");
     }
 }
 

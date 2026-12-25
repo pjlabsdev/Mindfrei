@@ -159,6 +159,10 @@ impl Mindfrei {
             resp.context_menu(|ui| {
                 use crate::app::syslook::icon_item;
                 crate::app::syslook::menu_style(ui);
+                self.context_run(ui, icons::Icon::Cut, "Ausschneiden", "edit.cut");
+                self.context_run(ui, icons::Icon::Copy, "Kopieren", "edit.copy");
+                self.context_run(ui, icons::Icon::Paste, "Einfügen", "edit.paste");
+                ui.separator();
                 if icon_item(ui, icons::Icon::Edit, "Bearbeiten", true).clicked() {
                     self.board.edit = Some((id, n.text.clone(), true));
                     ui.close();

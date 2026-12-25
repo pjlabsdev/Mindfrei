@@ -84,6 +84,7 @@ mod places;
 mod saving_tests;
 mod recent;
 mod output;
+mod edit_menu;
 mod editing;
 mod shortcuts;
 mod inspector;
@@ -317,6 +318,7 @@ pub struct Mindfrei {
     pub(crate) spell_lang: Option<String>,
     /// Fenster „Rechtschreibung“
     spell: spell_ui::Spell,
+    edit_menu: edit_menu::EditMenu,
     /// Gliederung schmal (Blatt) statt breit
     outline_narrow: bool,
     /// Gantt: was die Zeitachse zeigt (Ansicht › Zeitachse)

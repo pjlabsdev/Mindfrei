@@ -239,7 +239,7 @@ Unter **Einfügen › Inhalt › Weitere › Erinnerung** legen Sie einen Zeitpu
 - **Zuordnen:** Bei offenem Bereich führt eine Linie von jedem offenen Kommentar zu seinem Punkt. Beim gewählten Kommentar und bei dem unter dem Zeiger ist sie durchgezogen und der Punkt eingerahmt. Umgekehrt hebt ein Klick auf den Punkt seinen Kommentar hervor.
 - **Antworten:** Einen Kommentar anklicken und in das Feld **Antworten** schreiben.
 - **Bearbeiten:** Der Stift an einem Kommentar oder einer Antwort ändert den Text.
-- **Auflösen:** Im Menü **…** schließt **Thread auflösen** eine erledigte Unterhaltung ab. Sie wird grau, und die Sprechblase am Punkt zeigt nur noch einen Haken. **Erneut öffnen** macht das rückgängig.
+- **Auflösen:** **Auflösen** im Register **Überprüfen** oder **Thread auflösen** im Menü **…** des Kommentars schließt eine erledigte Unterhaltung ab. Sie wird grau, und die Sprechblase am Punkt zeigt nur noch einen Haken. **Erneut öffnen** macht das rückgängig.
 - **Filtern:** Der Filter oben im Bereich zeigt alle, nur offene oder nur aufgelöste Kommentare.
 - **Löschen:** entfernt einen Kommentar mit seinen Antworten, alle des Punkts, alle aufgelösten oder alle der Map.
 
@@ -621,7 +621,8 @@ Unter der Vorschau vergrößern und verkleinern Sie das Blatt, zeigen es in Seit
 
 - **Überprüfen › Rechtschreibung** (`F7`) prüft die ganze Map und schlägt Korrekturen vor.
 - **Beim Schreiben prüfen** unterstreicht falsch geschriebene Wörter beim Bearbeiten rot.
-- Mindfrei nutzt die Wörterbücher, die auf dem System installiert sind (Hunspell, etwa von LibreOffice). Welches Wörterbuch gilt, stellen Sie unter **Überprüfen › Sprache** ein. Wörter, die Sie hinzufügen, landen in Ihrem eigenen Wörterbuch.
+- **Rechtsklick beim Schreiben** auf ein unterstrichenes Wort zeigt Vorschläge. Ein Klick darauf ersetzt das Wort. Darunter stehen **Ignorieren**, **Zum Wörterbuch hinzufügen** und die Zwischenablage.
+- Mindfrei nutzt die Wörterbücher, die auf dem System installiert sind (Hunspell, etwa von LibreOffice). Auf dem Mac geht es auch ohne: Dann prüft das System selbst, wie in Mail und Notizen. Welches Wörterbuch gilt, stellen Sie unter **Überprüfen › Sprache** ein. Wörter, die Sie hinzufügen, landen in Ihrem eigenen Wörterbuch.
 - **Wörter zählen** nennt Punkte, Wörter und Zeichen der ganzen Map oder der ausgewählten Punkte.
 
 # Einstellungen {#einstellungen}
@@ -701,7 +702,7 @@ Der Assistent arbeitet an der gespeicherten Datei, nicht im offenen Fenster. Hat
 - **Die Map ist verschwunden.** `⌘0` passt sie wieder ins Fenster ein. Ist **Fokus** an, zeigt ein weiterer Klick darauf wieder alles.
 - **Das Menüband ist weg.** Doppelklick auf ein Register oder `⌘F1`.
 - **Text ist bei dunkler Oberfläche schlecht lesbar.** Unter **Ansicht › Dunkler Modus** „Papier hell“ oder „Wie die Oberfläche“ wählen.
-- **Die Rechtschreibprüfung findet kein Wörterbuch.** Installieren Sie ein Hunspell-Wörterbuch für Ihre Sprache (zum Beispiel über LibreOffice) und wählen Sie es in den Einstellungen.
+- **Die Rechtschreibprüfung findet kein Wörterbuch.** Auf dem Mac prüft das System. Unter Windows und Linux installieren Sie ein Hunspell-Wörterbuch für Ihre Sprache (zum Beispiel über LibreOffice) und wählen Sie es in den Einstellungen.
 - **macOS blockiert den ersten Start.** Unter Systemeinstellungen › Datenschutz & Sicherheit „Dennoch öffnen“ wählen.
 - **Windows warnt vor dem Installer.** Er ist nicht signiert. Wählen Sie „Weitere Informationen“ und dann „Trotzdem ausführen“.
 - **Unter Windows fehlen die Rechte zum Installieren.** Nehmen Sie die portable Version (`mindfrei-windows-x86_64-portable.zip`): entpacken und `mindfrei.exe` starten. Einstellungen und Sicherungen liegen im Ordner `Data` neben dem Programm und wandern mit, zum Beispiel auf einem USB-Stick.

@@ -142,7 +142,7 @@ impl Mindfrei {
             return;
         }
         let id = egui::Id::unique(("pj_table", h.id));
-        let resp = ui.interact(body, id, Sense::click_and_drag());
+        let resp = ui.interact(body, id, Sense::click_and_drag()).means(|| crate::i18n::trf("Punkt {}", &[&h.id]));
         let (primary, shift, cmd, dbl) = ui.input(|i| (i.pointer.primary_pressed(), i.modifiers.shift, i.modifiers.command, i.pointer.button_double_clicked(egui::PointerButton::Primary)));
         let pos = resp.interact_pointer_pos().or(resp.hover_pos());
         if let Some(z) = resp.hover_pos().map(|p| zone(h, p)) {

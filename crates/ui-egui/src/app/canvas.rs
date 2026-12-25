@@ -699,11 +699,13 @@ impl Mindfrei {
                     let (dx, dy) = if on_grid {
                         self.grid_drag(&layout, id, d, &fixed)
                     } else {
-                        self.drag_snap_rest = Vec2::ZERO;
-                        hint.map_or((0.0, 0.0), |h| (h.zug.versatz.0 as f32, h.zug.versatz.1 as f32))
+                        let (dx, dy) = hint.map_or((0.0, 0.0), |h| (h.zug.versatz.0 as f32, h.zug.versatz.1 as f32));
+                        // Was der Punkt hinter dem Zeiger zurückbleibt (eingerastet oder vor einem anderen
+                        // Punkt), zählt im nächsten Bild mit: So holt er ihn ein, sobald dort Platz ist.
+                        self.drag_snap_rest = if hint.is_some() { d - vec2(dx, dy) } else { Vec2::ZERO };
+                        (dx, dy)
                     };
                     if let Some(h) = hint {
-                        // Nur den Einrastversatz mitnehmen. Blockierte Bewegung nie nachholen.
                         let [r, g, blue] = mindfrei_core::bewegung::HILFSFARBE;
                         let [dash, gap] = mindfrei_core::bewegung::STRICHMUSTER;
                         let guide = |a: Pos2, b: Pos2| {
@@ -711,7 +713,6 @@ impl Mindfrei {
                             painter.add(egui::Shape::dashed_line(&[a, b], line, dash as f32, gap as f32));
                         };
                         if let Some(v) = h.senkrecht {
-                            self.drag_snap_rest.x = d.x - dx;
                             let x = origin.x + v.pos as f32 * z;
                             let y0 = (origin.y + v.von as f32 * z).max(area.top());
                             let y1 = (origin.y + v.bis as f32 * z).min(area.bottom());
@@ -720,7 +721,6 @@ impl Mindfrei {
                             }
                         }
                         if let Some(v) = h.waagerecht {
-                            self.drag_snap_rest.y = d.y - dy;
                             let y = origin.y + v.pos as f32 * z;
                             let x0 = (origin.x + v.von as f32 * z).max(area.left());
                             let x1 = (origin.x + v.bis as f32 * z).min(area.right());
@@ -809,16 +809,23 @@ impl Mindfrei {
                 if floating && alt {
                     self.group_back();
                 }
+                let lead = layout.get(id).map(|p| srect(&p.rect));
                 if floating && !alt {
-                    self.drop_moved();
+                    if !self.drop_moved() {
+                        self.stuck(lead, pos, true);
+                    }
                 } else if let Some(tid) = target {
                     self.drop_onto(tid, floating);
                 } else if self.sides_possible(id) {
                     let (wx, _) = to_world(pos);
-                    self.drop_side(if wx < layout.anchor.0 { Side::Left } else { Side::Right });
+                    if !self.drop_side(if wx < layout.anchor.0 { Side::Left } else { Side::Right }) && !floating {
+                        self.stuck(lead, pos, false);
+                    }
                 } else if !floating && ui.input(|i| i.modifiers.shift) {
                     // Umschalt beim Loslassen im Leeren: wird zum freien Thema
                     self.drop_loose(&layout, id, to_world(pos));
+                } else if !floating {
+                    self.stuck(lead, pos, false);
                 }
                 self.drag_node = None;
                 self.drag_pos = None;
@@ -892,12 +899,14 @@ impl Mindfrei {
         let edit_fg = if t.dark { Color32::from_gray(235) } else { Color32::from_gray(20) };
         let mut finish: Option<bool> = None;
         let mut then_child = false;
+        let menu_open = self.edit_menu.is_open();
+        let mut field = None;
         let live = if self.edit.is_some() { self.spell_live() } else { None };
         if let Some(e) = &mut self.edit {
             if let Some(p) = layout.get(e.id) {
                 let r = srect(&p.rect).expand(3.0);
                 let r = Rect::from_min_size(r.min, vec2(r.width().max(140.0 * z), r.height()));
-                let enter = ui.input_mut(|i| {
+                let enter = !menu_open && ui.input_mut(|i| {
                     let mut hit = false;
                     i.events.retain(|ev| match ev {
                         egui::Event::Key { key: Key::Enter, pressed: true, modifiers, .. } if !modifiers.shift => {
@@ -908,8 +917,8 @@ impl Mindfrei {
                     });
                     hit
                 });
-                let tab = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Tab));
-                let esc = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape));
+                let tab = !menu_open && ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Tab));
+                let esc = !menu_open && ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape));
                 let (fs, k) = fonts_rt::raster_size(ui.ctx(), draw::node_font(&self.s.map, e.id, p.depth) * z);
                 let font = draw::with_node_font(&self.s.map, e.id, || FontId::new(fs, family(draw::is_bold(&self.s.map, e.id, p.depth))));
                 // falsch geschriebene Wörter rot unterstreichen
@@ -928,6 +937,8 @@ impl Mindfrei {
                         .text_color(edit_fg)
                         .layouter(&mut layouter)
                         .desired_width(r.width())
+                        // sonst deckt das Feld bei kurzem Text die Punkte darunter zu
+                        .desired_rows(1)
                         .frame(egui::Frame::new().fill(edit_bg).inner_margin(egui::Margin::same(2)).stroke(Stroke::new(1.5, t.select)).corner_radius(CornerRadius::same(6)))
                         .margin(vec2(4.0, 2.0)),
                 );
@@ -939,19 +950,21 @@ impl Mindfrei {
                     state.cursor.set_char_range(Some(egui::text::CCursorRange::one(egui::text::CCursor::new(e.text.chars().count()))));
                     state.store(ui.ctx(), out.id);
                     e.focus = false;
-                } else if out.lost_focus() && !enter && !tab && !esc {
-                    finish = Some(true);
                 }
-                if enter {
+                if enter || tab {
                     finish = Some(true);
-                }
-                if tab {
-                    finish = Some(true);
-                    then_child = true;
+                    then_child = tab;
                 }
                 if esc {
                     finish = Some(false);
                 }
+                field = Some(out);
+            }
+        }
+        if let Some(out) = field {
+            // auch wer woanders hinklickt, ist fertig; das Menü im Feld gehört aber dazu
+            if !self.edit_menu(&out) && out.lost_focus() && finish.is_none() {
+                finish = Some(true);
             }
         }
         self.finish_edit(finish, then_child);

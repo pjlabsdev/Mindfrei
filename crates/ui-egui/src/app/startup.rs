@@ -169,6 +169,7 @@ impl Mindfrei {
             spell_check: settings.spell_check,
             spell_lang: settings.spell_lang.clone(),
             spell: Default::default(),
+            edit_menu: Default::default(),
             outline_narrow: settings.outline_narrow,
             gantt: GanttShow { today: settings.gantt_today, year: settings.gantt_year, weeks: settings.gantt_weeks, week_label: settings.gantt_week_label, critical: settings.gantt_critical, baseline: settings.gantt_baseline, overdue: settings.gantt_overdue, summary: settings.gantt_summary, day_w: settings.gantt_day_w },
             gantt_drag: None,

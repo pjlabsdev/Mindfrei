@@ -2456,7 +2456,7 @@ Beim Schreiben prüfen	Revisar al escribir
 Wörterbuch:	Diccionario:
 Automatisch ({})	Automático ({})
 Kein Wörterbuch gefunden. Mindfrei nutzt Hunspell-Wörterbücher des Systems (Linux: Paket hunspell-de-de) oder von LibreOffice; eigener Ordner über MINDFREI_DICT_PATH.	No se encontró ningún diccionario. Mindfrei usa los diccionarios Hunspell del sistema (Linux: paquete hunspell-es) o los de LibreOffice; carpeta propia con MINDFREI_DICT_PATH.
-Mindfrei nutzt Hunspell-Wörterbücher des Systems oder von LibreOffice. Eigene Wörter (Hinzufügen) gelten für alle Dateien.	Mindfrei usa los diccionarios Hunspell del sistema o los de LibreOffice. Las palabras propias (Agregar) valen para todos los archivos.
+Mindfrei nutzt installierte Hunspell-Wörterbücher, etwa von LibreOffice, auf dem Mac sonst die Rechtschreibprüfung des Systems. Eigene Wörter (Hinzufügen) gelten für alle Dateien.	Mindfrei usa los diccionarios Hunspell instalados, por ejemplo de LibreOffice; si no los hay, en Mac usa la revisión ortográfica del sistema. Las palabras propias (Agregar) valen para todos los archivos.
 Rechtschreibung der ganzen Map prüfen (F7)	Revisar la ortografía de todo el mapa (F7)
 Falsch geschriebene Wörter beim Bearbeiten rot unterstreichen	Subrayar en rojo las palabras mal escritas al editar
 Rechtschreibprüfung beim Schreiben an	Revisión al escribir activada
@@ -4589,3 +4589,7 @@ Formatleiste ausklappen (Ziehen verschiebt sie)	Desplegar la minibarra de format
 Formatleiste verschieben (Doppelklick: zurück an den Punkt)	Mover la minibarra de formato (doble clic: volver al tema)
 Auf einen Kreis einklappen	Contraer en un círculo
 Formatleiste ausschalten	Desactivar la minibarra de formato
+Auflösen	Resolver
+Ein anderer Punkt ist im Weg	Hay otro tema en medio
+Dafür auf einem anderen Punkt loslassen. Umschalt + Ziehen verschiebt frei.	Para ello, suelte sobre otro tema. Mayús + arrastrar mueve libremente.
+Kein Text markiert	No hay texto seleccionado

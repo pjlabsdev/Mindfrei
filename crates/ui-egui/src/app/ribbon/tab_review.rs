@@ -1,6 +1,8 @@
 //! Register Überprüfen, aufgebaut wie in Word: Rechtschreibung, Kommentare, Versionen, Schützen.
 
 use super::*;
+use crate::app::sheet_ui::office::{self, Lead};
+use mindfrei_core::spell::lang_name;
 
 pub(super) fn tab_review(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     group(ui, k, "Rechtschreibung", |ui| {
@@ -23,6 +25,12 @@ pub(super) fn tab_review(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         }
         column(ui, |ui| {
             comment_delete_button(app, ui, k);
+            let done = app.current_thread().is_some_and(|t| t.resolved());
+            if small(ui, k, Icon::CommentResolve, "Auflösen", "Thread auflösen oder erneut öffnen", done, app.gate("comment.resolve")).clicked() {
+                app.run("comment.resolve");
+            }
+        });
+        column(ui, |ui| {
             if small(ui, k, Icon::CommentPrev, "Vorheriger", "Zum vorigen Kommentar", false, app.gate("comment.prev")).clicked() {
                 app.run("comment.prev");
             }
@@ -51,14 +59,21 @@ pub(super) fn tab_review(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 /// Wörterbücher dieses Rechners, wie unter Einstellungen › Rechtschreibung.
 pub(super) fn language_menu(app: &mut Mindfrei, ui: &mut Ui) {
     let chosen = app.spell_lang.take();
-    let auto = crate::i18n::trf("Automatisch ({})", &[&app.spell_lang()]);
+    let auto = crate::i18n::trf("Automatisch ({})", &[&lang_name(&app.spell_lang())]);
     app.spell_lang = chosen;
-    if ui.selectable_label(app.spell_lang.is_none(), auto).clicked() {
+    let k = Tok::palette(ui.visuals().dark_mode);
+    // so breit wie der längste Eintrag; der Mac kennt rund 40 Sprachen
+    ui.set_max_width(200.0);
+    if office::menu_row(ui, &k, Lead::None, &auto, "", app.spell_lang.is_none(), true).clicked() {
         app.spell_lang = None;
     }
-    for d in mindfrei_core::spell::available() {
-        if ui.selectable_label(app.spell_lang.as_deref() == Some(d.lang.as_str()), &d.lang).clicked() {
-            app.spell_lang = Some(d.lang.clone());
+    let mut dicts: Vec<(String, String)> = mindfrei_core::spell::available().into_iter().map(|d| (lang_name(&d.lang), d.lang)).collect();
+    dicts.sort();
+    egui::ScrollArea::vertical().max_height(420.0).show(ui, |ui| {
+        for (name, lang) in dicts {
+            if office::menu_row(ui, &k, Lead::None, &name, "", app.spell_lang.as_deref() == Some(lang.as_str()), true).clicked() {
+                app.spell_lang = Some(lang);
+            }
         }
-    }
+    });
 }

@@ -239,7 +239,7 @@ Under **Insert › Content › More › Reminder** you set a point in time. When
 - **Match:** While the pane is open, a line leads from every open comment to its topic. For the selected comment and the one under the pointer the line is solid and the topic is framed. The other way round, clicking the topic highlights its comment.
 - **Reply:** Click a comment and write in the **Reply** box.
 - **Edit:** The pencil on a comment or reply changes its text.
-- **Resolve:** In the **…** menu, **Resolve thread** closes a finished conversation. It turns gray, and the speech bubble on the topic shows only a check mark. **Reopen** undoes this.
+- **Resolve:** **Resolve** on the **Review** tab, or **Resolve thread** in the comment’s **…** menu, closes a finished conversation. It turns gray, and the speech bubble on the topic shows only a check mark. **Reopen** undoes this.
 - **Filter:** The filter at the top of the pane shows all, only open or only resolved comments.
 - **Delete:** removes a comment with its replies, all of the topic, all resolved ones or all in the map.
 
@@ -621,7 +621,8 @@ Below the preview you can zoom in and out, show the page width or choose **Fit t
 
 - **Review › Spelling** (`F7`) checks the whole map and suggests corrections.
 - **Check as you type** underlines misspelled words in red while you edit.
-- Mindfrei uses the dictionaries installed on the system (Hunspell, for example from LibreOffice). You choose the dictionary under **Review › Language**. Words you add go into your personal dictionary.
+- **Right-click while typing** on an underlined word to see suggestions. Click one to replace the word. Below them are **Ignore**, **Add to dictionary** and the clipboard.
+- Mindfrei uses the dictionaries installed on the system (Hunspell, for example from LibreOffice). On a Mac it also works without them: the system itself then checks, as in Mail and Notes. You choose the dictionary under **Review › Language**. Words you add go into your personal dictionary.
 - **Word count** gives the topics, words and characters of the whole map or of the selected topics.
 
 # Settings {#einstellungen}
@@ -701,7 +702,7 @@ The assistant works on the saved file, not in the open window. If it or another 
 - **The map has disappeared.** `⌘0` fits it back into the window. If **Focus** is on, another click on it shows everything again.
 - **The ribbon is gone.** Double-click a tab or press `⌘F1`.
 - **Text is hard to read with a dark interface.** Choose “Light paper” or “Like the interface” under **View › Dark Mode**.
-- **Spell check finds no dictionary.** Install a Hunspell dictionary for your language (for example through LibreOffice) and choose it in the settings.
+- **Spell check finds no dictionary.** On a Mac, the system checks. On Windows and Linux, install a Hunspell dictionary for your language (for example through LibreOffice) and choose it in the settings.
 - **macOS blocks the first start.** Choose “Open Anyway” under System Settings › Privacy & Security.
 - **Windows warns about the installer.** It is not signed. Choose “More info” and then “Run anyway”.
 - **You are not allowed to install programs on Windows.** Use the portable version (`mindfrei-windows-x86_64-portable.zip`): unzip it and start `mindfrei.exe`. Settings and recovery copies are kept in the `Data` folder next to the program and move with it, for example on a USB stick.

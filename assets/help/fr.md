@@ -239,7 +239,7 @@ Sous **Insertion › Contenu › Plus › Rappel**, vous fixez un moment. Quand 
 - **Relier :** Quand le volet est ouvert, une ligne relie chaque commentaire ouvert à son sujet. Pour le commentaire sélectionné et celui sous le pointeur, la ligne est continue et le sujet encadré. Inversement, un clic sur le sujet met son commentaire en évidence.
 - **Répondre :** Cliquez sur un commentaire et écrivez dans le champ **Répondre**.
 - **Modifier :** Le crayon d’un commentaire ou d’une réponse change le texte.
-- **Résoudre :** Dans le menu **…**, **Résoudre le fil** clôt une conversation terminée. Elle devient grise et la bulle du sujet ne montre plus qu’une coche. **Rouvrir** annule cela.
+- **Résoudre :** **Résoudre** dans l’onglet **Révision**, ou **Résoudre le fil** dans le menu **…** du commentaire, clôt une conversation terminée. Elle devient grise et la bulle du sujet ne montre plus qu’une coche. **Rouvrir** annule cela.
 - **Filtrer :** Le filtre en haut du volet affiche tous les commentaires, seulement les ouverts ou seulement les résolus.
 - **Supprimer :** retire un commentaire avec ses réponses, tous ceux du sujet, tous les résolus ou tous ceux de la carte.
 
@@ -621,7 +621,8 @@ Sous l’aperçu, vous agrandissez et réduisez la feuille, l’affichez en larg
 
 - **Révision › Orthographe** (`F7`) vérifie toute la carte et propose des corrections.
 - **Vérifier pendant la saisie** souligne en rouge les mots mal orthographiés pendant la saisie.
-- Mindfrei utilise les dictionnaires installés sur le système (Hunspell, par exemple de LibreOffice). Vous choisissez le dictionnaire sous **Révision › Langue**. Les mots que vous ajoutez vont dans votre dictionnaire personnel.
+- **Un clic droit pendant la saisie** sur un mot souligné affiche des suggestions. Un clic sur l’une d’elles remplace le mot. En dessous se trouvent **Ignorer**, **Ajouter au dictionnaire** et le presse-papiers.
+- Mindfrei utilise les dictionnaires installés sur le système (Hunspell, par exemple de LibreOffice). Sur Mac, cela marche aussi sans eux : le système vérifie alors lui-même, comme dans Mail et Notes. Vous choisissez le dictionnaire sous **Révision › Langue**. Les mots que vous ajoutez vont dans votre dictionnaire personnel.
 - **Compter les mots** indique les sujets, mots et caractères de toute la carte ou des sujets sélectionnés.
 
 # Paramètres {#einstellungen}
@@ -701,7 +702,7 @@ L’assistant travaille sur le fichier enregistré, pas dans la fenêtre ouverte
 - **La carte a disparu.** `⌘0` la réajuste à la fenêtre. Si **Focus** est activé, un nouveau clic dessus réaffiche tout.
 - **Le ruban a disparu.** Double-cliquez sur un onglet ou appuyez sur `⌘F1`.
 - **Le texte est peu lisible avec une interface sombre.** Choisissez « Papier clair » ou « Comme l’interface » sous **Affichage › Mode sombre**.
-- **La vérification orthographique ne trouve aucun dictionnaire.** Installez un dictionnaire Hunspell pour votre langue (par exemple via LibreOffice) et choisissez-le dans les paramètres.
+- **La vérification orthographique ne trouve aucun dictionnaire.** Sur Mac, c’est le système qui vérifie. Sous Windows et Linux, installez un dictionnaire Hunspell pour votre langue (par exemple via LibreOffice) et choisissez-le dans les paramètres.
 - **macOS bloque le premier lancement.** Choisissez « Ouvrir quand même » dans Réglages Système › Confidentialité et sécurité.
 - **Windows met en garde contre le programme d’installation.** Il n’est pas signé. Choisissez « Informations complémentaires », puis « Exécuter quand même ».
 - **Vous n’avez pas le droit d’installer des programmes sous Windows.** Utilisez la version portable (`mindfrei-windows-x86_64-portable.zip`) : décompressez-la et lancez `mindfrei.exe`. Les paramètres et les sauvegardes de secours se trouvent dans le dossier `Data` à côté du programme et le suivent, par exemple sur une clé USB.

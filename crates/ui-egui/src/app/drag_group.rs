@@ -73,6 +73,19 @@ impl Mindfrei {
         }
     }
 
+    /// Losgelassen, aber nichts ist mitgegangen: sagen, woran es lag. Der Zeiger muss den Punkt
+    /// verlassen haben, sonst war es nur ein unruhiger Klick.
+    pub(super) fn stuck(&mut self, lead: Option<Rect>, pos: Pos2, moving: bool) {
+        if lead.is_none_or(|r| r.expand(4.0).contains(pos)) {
+            return;
+        }
+        if moving {
+            self.refuse(Some("Verschieben"), "Ein anderer Punkt ist im Weg");
+        } else {
+            self.refuse(Some("Umhängen"), "Dafür auf einem anderen Punkt loslassen. Umschalt + Ziehen verschiebt frei.");
+        }
+    }
+
     pub(super) fn dragged(&self) -> Vec<NodeId> {
         self.drag_group.iter().map(|d| d.id).collect()
     }
@@ -98,12 +111,13 @@ impl Mindfrei {
     }
 
     /// Losgelassen: Verschiebung als ein Schritt im Verlauf festhalten.
-    pub(super) fn drop_moved(&mut self) {
-        let Some(&first) = self.drag_group.first() else { return };
+    /// Ergebnis: ob sich etwas bewegt hat.
+    pub(super) fn drop_moved(&mut self) -> bool {
+        let Some(&first) = self.drag_group.first() else { return true };
         let n = &self.s.map.nodes[first.id];
         let now = (n.free, n.offset);
         if now == (first.free, first.offset) {
-            return;
+            return false;
         }
         let at = |free: Option<(f32, f32)>, offset: Option<(f32, f32)>| {
             let (f, o) = (free.unwrap_or_default(), offset.unwrap_or_default());
@@ -119,13 +133,14 @@ impl Mindfrei {
             if self.exec("node.move", json!({"ids": ids, "dx": dx, "dy": dy})).is_some() {
                 self.status = crate::i18n::trf("{} Punkte frei verschoben – „Lage zurücksetzen“ holt sie zurück", &[&ids.len()]);
             }
-            return;
+            return true;
         }
         self.s.checkpoint("Frei verschieben");
         let n = &mut self.s.map.nodes[first.id];
         (n.free, n.offset) = now;
         self.s.rec_typed("node.move", first.id, json!({"dx": dx, "dy": dy}));
         self.status = "Frei verschoben – „Lage zurücksetzen“ holt ihn zurück".into();
+        true
     }
 
     /// Auf einem anderen Punkt losgelassen: alles dort anhängen, in der bisherigen Reihenfolge.
@@ -147,10 +162,13 @@ impl Mindfrei {
         self.s.map.nodes[id].parent == Some(self.s.map.root) && self.s.map.style.layout.two_sided()
     }
 
-    pub(super) fn drop_side(&mut self, side: Side) {
+    /// Ergebnis: ob etwas die Seite gewechselt hat.
+    pub(super) fn drop_side(&mut self, side: Side) -> bool {
         let word = if side == Side::Left { "left" } else { "right" };
-        let steps = self.dragged().into_iter().filter(|&i| self.sides_possible(i) && self.s.map.nodes[i].side != side).map(|i| ("node.set", json!({"id": i, "side": word}))).collect();
+        let steps: Vec<_> = self.dragged().into_iter().filter(|&i| self.sides_possible(i) && self.s.map.nodes[i].side != side).map(|i| ("node.set", json!({"id": i, "side": word}))).collect();
+        let any = !steps.is_empty();
         self.run_steps("node.set", steps);
+        any
     }
 
     /// Mit Umschalt im Leeren losgelassen: werden zu freien Themen, zueinander wie vorher.

@@ -54,7 +54,17 @@ fn is_wrong(lang: &str, ignore: &[String], w: &str) -> Option<bool> {
     Some(v)
 }
 
-fn forget() {
+/// Falsch geschriebenes Wort an der Byte-Stelle `at` mit höchstens fünf Vorschlägen, wie in Word.
+pub(super) fn wrong_word(text: &str, at: usize, lang: &str, ignore: &[String]) -> Option<(std::ops::Range<usize>, String, Vec<String>)> {
+    let (start, w) = spell::words(text).into_iter().find(|(s, w)| (*s..=s + w.len()).contains(&at))?;
+    if is_wrong(lang, ignore, w) != Some(true) {
+        return None;
+    }
+    let found = spell::speller(lang)?.borrow().suggest(w, 5);
+    Some((start..start + w.len(), w.to_string(), found))
+}
+
+pub(super) fn forget() {
     SEEN.with(|s| s.borrow_mut().clear());
 }
 
@@ -122,14 +132,14 @@ impl Mindfrei {
     fn spell_scan(&mut self) {
         let lang = self.spell_lang();
         let Some(sp) = spell::speller(&lang) else {
-            self.spell.lang = crate::i18n::trf("Kein Wörterbuch für „{}“ gefunden. Mindfrei nutzt Hunspell-Wörterbücher des Systems oder von LibreOffice.", &[&lang]);
+            self.spell.lang = crate::i18n::trf("Kein Wörterbuch für „{}“ gefunden. Mindfrei nutzt Hunspell-Wörterbücher des Systems oder von LibreOffice.", &[&spell::lang_name(&lang)]);
             self.spell.found = Some(Vec::new());
             self.spell.unchecked = true;
             return;
         };
         let sp = sp.borrow();
         self.spell.unchecked = false;
-        self.spell.lang = sp.lang.clone();
+        self.spell.lang = spell::lang_name(&sp.lang);
         let list = spell::check_map(&self.s.map, &sp, true, 6);
         self.spell.found = Some(
             list.iter()
