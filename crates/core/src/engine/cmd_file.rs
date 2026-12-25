@@ -191,7 +191,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             s.map.nodes[id].free = Some((x, y));
             Ok(json!({}))
         }),
-        cmd!("node.move", "Frei verschieben", [], None, "{id|path|find?, ids?: [id|path], dx: number, dy: number, avoid?: bool} – verschiebt den Punkt samt Unterpunkten frei (relativ), mit ids mehrere gemeinsam; avoid: wie beim Ziehen in der App vor anderen Themen, Sprechblasen und Zusammenfassungen anhalten und entlanggleiten (Größen geschätzt); gibt den ausgeführten Versatz zurück. Beim zentralen Thema bewegt sich nur das Thema, die Äste bleiben (ganze Map: map.move)", always, |s, p| {
+        cmd!("node.move", "Frei verschieben", [], None, "{id|path|find?, ids?: [id|path], dx: number, dy: number, avoid?: bool} – verschiebt den Punkt samt Unterpunkten frei (relativ), mit ids mehrere gemeinsam; avoid: wie beim Ziehen in der App nie auf andere Themen, Sprechblasen und Zusammenfassungen: davor anhalten und entlanggleiten, dahinter weiter, wenn dort Platz ist (Größen geschätzt); gibt den ausgeführten Versatz zurück. Beim zentralen Thema bewegt sich nur das Thema, die Äste bleiben (ganze Map: map.move)", always, |s, p| {
             let ids = topmost(&s.map, &crate::more::ids_param(s, p)?);
             let mut dx = coord(p, "dx", 0.0);
             let mut dy = coord(p, "dy", 0.0);

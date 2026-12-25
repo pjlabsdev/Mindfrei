@@ -1,5 +1,6 @@
 //! Rechtschreibprüfung mit Hunspell-Wörterbüchern, die schon auf dem Rechner liegen
 //! (Linux: /usr/share/hunspell, macOS: ~/Library/Spelling oder LibreOffice, Windows: LibreOffice).
+//! Auf dem Mac prüft sonst das System selbst (`system.rs`), dieselbe Prüfung wie in Mail und Notizen.
 //! Mindfrei liefert selbst kein Wörterbuch mit; eigene Wörter stehen in einer Textdatei,
 //! deren Ort die Oberfläche mit [`set_personal_path`] festlegt.
 
@@ -11,6 +12,9 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 use std::rc::Rc;
 
+#[cfg(target_os = "macos")]
+mod system;
+
 /// Wörter, die in dieser Datei nicht angestrichen werden (am Wurzelthema, durch Leerzeichen getrennt).
 pub const P_IGNORE: &str = "MINDFREI_SPELL_IGNORE";
 
@@ -21,12 +25,18 @@ pub fn set_personal_path(p: PathBuf) {
     let _ = PERSONAL.set(p);
 }
 
-/// Ein gefundenes Wörterbuch: Sprachkürzel wie `de_AT` und die beiden Dateien.
+/// Ein gefundenes Wörterbuch: Sprachkürzel wie `de_AT` und woher es kommt.
 #[derive(Clone, Debug, PartialEq)]
-pub struct DictFile {
+pub struct Dict {
     pub lang: String,
-    pub aff: PathBuf,
-    pub dic: PathBuf,
+    pub source: Source,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum Source {
+    Files { aff: PathBuf, dic: PathBuf },
+    /// Rechtschreibprüfung des Betriebssystems
+    System,
 }
 
 /// Ordner, in denen nach `*.aff`/`*.dic` gesucht wird; `DICPATH` und `MINDFREI_DICT_PATH` zuerst.
@@ -66,8 +76,25 @@ pub fn dictionary_dirs() -> Vec<PathBuf> {
 }
 
 /// Alle Wörterbücher auf dem Rechner, nach Sprache sortiert, jede Sprache einmal.
-pub fn available() -> Vec<DictFile> {
-    let mut out: Vec<DictFile> = Vec::new();
+pub fn available() -> Vec<Dict> {
+    #[cfg(target_os = "macos")]
+    let system = system::languages();
+    #[cfg(not(target_os = "macos"))]
+    let system = Vec::new();
+    with_system(installed(), system)
+}
+
+/// Eigens installierte Wörterbücher gehen vor: Das System ergänzt nur Sprachen, für die keines da ist.
+fn with_system(mut dicts: Vec<Dict>, system: Vec<String>) -> Vec<Dict> {
+    let base = |l: &str| l.split(['_', '-']).next().unwrap_or("").to_lowercase();
+    let have: Vec<String> = dicts.iter().map(|d| base(&d.lang)).collect();
+    dicts.extend(system.into_iter().filter(|l| !have.contains(&base(l))).map(|lang| Dict { lang, source: Source::System }));
+    dicts.sort_by(|a, b| a.lang.cmp(&b.lang));
+    dicts
+}
+
+fn installed() -> Vec<Dict> {
+    let mut out: Vec<Dict> = Vec::new();
     for dir in dictionary_dirs() {
         let Ok(rd) = std::fs::read_dir(&dir) else { continue };
         let mut files: Vec<PathBuf> = rd.flatten().map(|e| e.path()).collect();
@@ -76,17 +103,16 @@ pub fn available() -> Vec<DictFile> {
             let dic = aff.with_extension("dic");
             let Some(lang) = aff.file_stem().and_then(|s| s.to_str()) else { continue };
             if dic.is_file() && !lang.starts_with("hyph") && !out.iter().any(|d| d.lang == lang) {
-                out.push(DictFile { lang: lang.to_string(), aff, dic });
+                out.push(Dict { lang: lang.to_string(), source: Source::Files { aff, dic } });
             }
         }
     }
-    out.sort_by(|a, b| a.lang.cmp(&b.lang));
     out
 }
 
 /// Passendes Wörterbuch zu einer Sprache wie `de`, `de-AT` oder `de_AT.UTF-8`:
 /// genau, sonst gleiche Grundsprache (de_DE vor anderen), sonst keins.
-pub fn pick(lang: &str, dicts: &[DictFile]) -> Option<DictFile> {
+pub fn pick(lang: &str, dicts: &[Dict]) -> Option<Dict> {
     let want = lang.split('.').next().unwrap_or("").replace('-', "_");
     let base = want.split('_').next().unwrap_or("").to_lowercase();
     if base.is_empty() {
@@ -95,10 +121,91 @@ pub fn pick(lang: &str, dicts: &[DictFile]) -> Option<DictFile> {
     if let Some(d) = dicts.iter().find(|d| d.lang.eq_ignore_ascii_case(&want)) {
         return Some(d.clone());
     }
-    let same: Vec<&DictFile> = dicts.iter().filter(|d| d.lang.split(['_', '-']).next().is_some_and(|b| b.eq_ignore_ascii_case(&base))).collect();
+    let same: Vec<&Dict> = dicts.iter().filter(|d| d.lang.split(['_', '-']).next().is_some_and(|b| b.eq_ignore_ascii_case(&base))).collect();
     let main = format!("{base}_{}", base.to_uppercase());
     same.iter().find(|d| d.lang.eq_ignore_ascii_case(&main)).or(same.first()).map(|d| (*d).clone())
 }
+
+/// Name eines Wörterbuchs in seiner eigenen Sprache, wie in der Sprachliste von Word: „de_AT“ wird
+/// „Deutsch (Österreich)“. Unbekannte Kürzel bleiben, wie sie sind.
+pub fn lang_name(code: &str) -> String {
+    let short = code.split('.').next().unwrap_or("").replace('-', "_");
+    let (base, land) = short.split_once('_').unwrap_or((&short, ""));
+    let find = |list: &[(&str, &'static str)], c: &str| list.iter().find(|e| e.0.eq_ignore_ascii_case(c)).map(|e| e.1);
+    let Some(name) = find(&LANGUAGES, base) else { return code.to_string() };
+    // Zusätze wie „frami“ (de_DE_frami) sagen niemandem etwas
+    let land = land.split('_').next().unwrap_or("");
+    match find(&LANDS, land) {
+        _ if land.is_empty() => name.to_string(),
+        Some(l) => format!("{name} ({l})"),
+        None => format!("{name} ({land})"),
+    }
+}
+
+// Schriften, die die Oberfläche nicht zeichnen kann, stehen in Umschrift
+const LANGUAGES: [(&str, &str); 40] = [
+    ("de", "Deutsch"),
+    ("en", "English"),
+    ("es", "Español"),
+    ("fr", "Français"),
+    ("pt", "Português"),
+    ("it", "Italiano"),
+    ("nl", "Nederlands"),
+    ("pl", "Polski"),
+    ("cs", "Čeština"),
+    ("hu", "Magyar"),
+    ("da", "Dansk"),
+    ("sv", "Svenska"),
+    ("hr", "Hrvatski"),
+    ("sl", "Slovenščina"),
+    ("sk", "Slovenčina"),
+    ("ro", "Română"),
+    ("bg", "Български"),
+    ("ru", "Русский"),
+    ("uk", "Українська"),
+    ("kk", "Қазақ"),
+    ("el", "Ελληνικά"),
+    ("tr", "Türkçe"),
+    ("fi", "Suomi"),
+    ("nb", "Norsk bokmål"),
+    ("nn", "Norsk nynorsk"),
+    ("lt", "Lietuvių"),
+    ("lv", "Latviešu"),
+    ("ca", "Català"),
+    ("vi", "Tiếng Việt"),
+    ("ar", "Al-Arabiya"),
+    ("he", "Ivrit"),
+    ("hi", "Hindi"),
+    ("ko", "Hangugeo"),
+    ("bn", "Bangla"),
+    ("gu", "Gujarati"),
+    ("pa", "Punjabi"),
+    ("ta", "Tamil"),
+    ("te", "Telugu"),
+    ("mr", "Marathi"),
+    ("ur", "Urdu"),
+];
+
+const LANDS: [(&str, &str); 18] = [
+    ("DE", "Deutschland"),
+    ("AT", "Österreich"),
+    ("CH", "Schweiz"),
+    ("US", "United States"),
+    ("GB", "United Kingdom"),
+    ("AU", "Australia"),
+    ("CA", "Canada"),
+    ("ES", "España"),
+    ("MX", "México"),
+    ("FR", "France"),
+    ("PT", "Portugal"),
+    ("BR", "Brasil"),
+    ("IT", "Italia"),
+    ("NL", "Nederland"),
+    ("PL", "Polska"),
+    ("CZ", "Česko"),
+    ("HU", "Magyarország"),
+    ("DK", "Danmark"),
+];
 
 /// Sprache der Umgebung (LANG/LC_ALL), sonst Deutsch.
 pub fn default_lang() -> String {
@@ -116,18 +223,44 @@ fn read_text(p: &std::path::Path) -> Option<String> {
 
 pub struct Speller {
     pub lang: String,
-    dict: spellbook::Dictionary,
+    engine: Engine,
+}
+
+enum Engine {
+    Hunspell(Box<spellbook::Dictionary>),
+    /// mit den eigenen Wörtern, die das System nicht kennt
+    #[cfg(target_os = "macos")]
+    System(std::collections::HashSet<String>),
 }
 
 impl Speller {
     pub fn check(&self, word: &str) -> bool {
-        self.dict.check(word)
+        match &self.engine {
+            Engine::Hunspell(d) => d.check(word),
+            #[cfg(target_os = "macos")]
+            Engine::System(own) => own.contains(word) || system::check(&self.lang, word),
+        }
     }
     pub fn suggest(&self, word: &str, max: usize) -> Vec<String> {
         let mut v = Vec::new();
-        self.dict.suggest(word, &mut v);
+        match &self.engine {
+            Engine::Hunspell(d) => d.suggest(word, &mut v),
+            #[cfg(target_os = "macos")]
+            Engine::System(_) => v = system::suggest(&self.lang, word),
+        }
         v.truncate(max);
         v
+    }
+    fn add(&mut self, word: &str) {
+        match &mut self.engine {
+            Engine::Hunspell(d) => {
+                let _ = d.add(word);
+            }
+            #[cfg(target_os = "macos")]
+            Engine::System(own) => {
+                own.insert(word.to_string());
+            }
+        }
     }
 }
 
@@ -141,13 +274,18 @@ pub fn speller(lang: &str) -> Option<Rc<RefCell<Speller>>> {
         return s;
     }
     let made = pick(lang, &available()).and_then(|d| {
-        let aff = read_text(&d.aff)?;
-        let dic = read_text(&d.dic)?;
-        let mut dict = spellbook::Dictionary::new(&aff, &dic).ok()?;
+        let engine = match &d.source {
+            Source::Files { aff, dic } => Engine::Hunspell(Box::new(spellbook::Dictionary::new(&read_text(aff)?, &read_text(dic)?).ok()?)),
+            #[cfg(target_os = "macos")]
+            Source::System => Engine::System(Default::default()),
+            #[cfg(not(target_os = "macos"))]
+            Source::System => return None,
+        };
+        let mut sp = Speller { lang: d.lang, engine };
         for w in personal_words() {
-            let _ = dict.add(&w);
+            sp.add(&w);
         }
-        Some(Rc::new(RefCell::new(Speller { lang: d.lang, dict })))
+        Some(Rc::new(RefCell::new(sp)))
     });
     CACHE.with(|c| c.borrow_mut().insert(lang.to_string(), made.clone()));
     made
@@ -176,7 +314,7 @@ pub fn learn(word: &str) -> Result<(), String> {
     }
     CACHE.with(|c| {
         for s in c.borrow().values().flatten() {
-            let _ = s.borrow_mut().dict.add(w);
+            s.borrow_mut().add(w);
         }
     });
     Ok(())
@@ -277,10 +415,13 @@ pub fn specs() -> Vec<CommandSpec> {
             label: "Wörterbücher auflisten",
             menu: &["Überprüfen", "Rechtschreibung"],
             shortcut: None,
-            params: "{} – Hunspell-Wörterbücher auf diesem Rechner",
+            params: "{} – Wörterbücher auf diesem Rechner: [{lang, aff}], auf dem Mac auch die Sprachen des Systems [{lang, system: true}]",
             enabled: always,
             undoable: false,
-            run: |_, _| Ok(json!(available().iter().map(|d| json!({"lang": d.lang, "aff": d.aff.display().to_string()})).collect::<Vec<_>>())),
+            run: |_, _| Ok(json!(available().iter().map(|d| match &d.source {
+                Source::Files { aff, .. } => json!({"lang": d.lang, "aff": aff.display().to_string()}),
+                Source::System => json!({"lang": d.lang, "system": true}),
+            }).collect::<Vec<_>>())),
         },
         CommandSpec {
             id: "spell.check",

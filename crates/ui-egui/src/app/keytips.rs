@@ -104,6 +104,7 @@ pub const TABLE: &[(usize, &str, &str, &str)] = &[
     (4, "R", "spell.dialog", "Recht-\nschreibung"),
     (4, "C", "words.count", "Wörter zählen"),
     (4, "K", "node.commentEdit", "Neuer\nKommentar"),
+    (4, "E", "comment.resolve", "Auflösen"),
     (4, "Z", "comment.prev", "Vorheriger"),
     (4, "W", "comment.next", "Nächster"),
     (4, "A", "view.comments", "Kommentare\nanzeigen"),

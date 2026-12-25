@@ -335,6 +335,7 @@ pub(super) const BUTTONS: &[(&str, &str)] = &[
     ("Formel", "node.formulaEdit"),
     ("Schriftkopf", "view.titleBlock"),
     ("Neuer Kommentar", "node.commentEdit"),
+    ("Auflösen", "comment.resolve"),
     ("Vorheriger", "comment.prev"),
     ("Nächster", "comment.next"),
     ("Schützen", "node.lock"),

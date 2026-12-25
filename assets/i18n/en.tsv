@@ -2456,7 +2456,7 @@ Beim Schreiben prüfen	Check as you type
 Wörterbuch:	Dictionary:
 Automatisch ({})	Automatic ({})
 Kein Wörterbuch gefunden. Mindfrei nutzt Hunspell-Wörterbücher des Systems (Linux: Paket hunspell-de-de) oder von LibreOffice; eigener Ordner über MINDFREI_DICT_PATH.	No dictionary found. Mindfrei uses the system's Hunspell dictionaries (Linux: package hunspell-en-us) or those of LibreOffice; set your own folder with MINDFREI_DICT_PATH.
-Mindfrei nutzt Hunspell-Wörterbücher des Systems oder von LibreOffice. Eigene Wörter (Hinzufügen) gelten für alle Dateien.	Mindfrei uses the system's Hunspell dictionaries or those of LibreOffice. Your own words (Add) apply to all files.
+Mindfrei nutzt installierte Hunspell-Wörterbücher, etwa von LibreOffice, auf dem Mac sonst die Rechtschreibprüfung des Systems. Eigene Wörter (Hinzufügen) gelten für alle Dateien.	Mindfrei uses installed Hunspell dictionaries, for example from LibreOffice, and otherwise the system's spell checker on a Mac. Your own words (Add) apply to all files.
 Rechtschreibung der ganzen Map prüfen (F7)	Check the spelling of the whole map (F7)
 Falsch geschriebene Wörter beim Bearbeiten rot unterstreichen	Underline misspelled words in red while editing
 Rechtschreibprüfung beim Schreiben an	Check as you type on
@@ -4589,3 +4589,6 @@ Formatleiste ausklappen (Ziehen verschiebt sie)	Expand the mini toolbar (drag to
 Formatleiste verschieben (Doppelklick: zurück an den Punkt)	Move the mini toolbar (double-click: back to the topic)
 Auf einen Kreis einklappen	Collapse to a circle
 Formatleiste ausschalten	Turn off the mini toolbar
+Auflösen	Resolve
+Ein anderer Punkt ist im Weg	Another topic is in the way
+Dafür auf einem anderen Punkt loslassen. Umschalt + Ziehen verschiebt frei.	Release on another topic to do that. Shift + drag moves freely.

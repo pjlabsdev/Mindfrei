@@ -134,7 +134,8 @@ fn fast_drag_stops_before_root_and_undo_restores_position() {
     let original = layout.get(id).unwrap().rect;
     let (x, y) = original.center();
     let start = pos2(600.0, 400.0) + a.pan + vec2(x, y) * a.zoom;
-    let end = start + vec2(650.0, 0.0);
+    // bis auf die Mitte; dahinter wäre wieder Platz
+    let end = start + vec2(325.0, 0.0);
     let button = |pos, pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Modifiers::NONE };
     frame(&mut a, vec![egui::Event::PointerMoved(start), button(start, true)]);
     frame(&mut a, vec![egui::Event::PointerMoved(end)]);

@@ -239,7 +239,7 @@ En **Insertar › Contenido › Más › Recordatorio** fija un momento. Cuando 
 - **Relacionar:** Con el panel abierto, una línea une cada comentario abierto con su tema. En el comentario seleccionado y en el que está bajo el puntero, la línea es continua y el tema aparece enmarcado. A la inversa, un clic en el tema resalta su comentario.
 - **Responder:** Haga clic en un comentario y escriba en el campo **Responder**.
 - **Editar:** El lápiz de un comentario o una respuesta cambia el texto.
-- **Resolver:** En el menú **…**, **Resolver hilo** cierra una conversación terminada. Se vuelve gris y el bocadillo del tema muestra solo una marca. **Reabrir** lo deshace.
+- **Resolver:** **Resolver** en la pestaña **Revisar**, o **Resolver hilo** en el menú **…** del comentario, cierra una conversación terminada. Se vuelve gris y el bocadillo del tema muestra solo una marca. **Reabrir** lo deshace.
 - **Filtrar:** El filtro de la parte superior del panel muestra todos los comentarios, solo los abiertos o solo los resueltos.
 - **Eliminar:** borra un comentario con sus respuestas, todos los del tema, todos los resueltos o todos los del mapa.
 
@@ -621,7 +621,7 @@ Debajo de la vista previa puede ampliar y reducir la hoja, mostrarla al ancho de
 
 - **Revisar › Ortografía** (`F7`) revisa todo el mapa y propone correcciones.
 - **Revisar al escribir** subraya en rojo las palabras mal escritas durante la edición.
-- Mindfrei usa los diccionarios instalados en el sistema (Hunspell, por ejemplo de LibreOffice). El diccionario se elige en **Revisar › Idioma**. Las palabras que añade van a su diccionario personal.
+- Mindfrei usa los diccionarios instalados en el sistema (Hunspell, por ejemplo de LibreOffice). En Mac también funciona sin ellos: entonces revisa el propio sistema, como en Mail y Notas. El diccionario se elige en **Revisar › Idioma**. Las palabras que añade van a su diccionario personal.
 - **Contar palabras** indica los temas, palabras y caracteres de todo el mapa o de los temas seleccionados.
 
 # Configuración {#einstellungen}
@@ -701,7 +701,7 @@ El asistente trabaja con el archivo guardado, no en la ventana abierta. Si él u
 - **El mapa ha desaparecido.** `⌘0` lo vuelve a ajustar a la ventana. Si **Enfoque** está activado, otro clic en él muestra todo de nuevo.
 - **La cinta ha desaparecido.** Doble clic en una pestaña o `⌘F1`.
 - **El texto se lee mal con la interfaz oscura.** Elija «Papel claro» o «Como la interfaz» en **Vista › Modo oscuro**.
-- **La revisión ortográfica no encuentra diccionario.** Instale un diccionario Hunspell para su idioma (por ejemplo mediante LibreOffice) y elíjalo en la configuración.
+- **La revisión ortográfica no encuentra diccionario.** En Mac revisa el sistema. En Windows y Linux, instale un diccionario Hunspell para su idioma (por ejemplo mediante LibreOffice) y elíjalo en la configuración.
 - **macOS bloquea el primer inicio.** Elija «Abrir igualmente» en Ajustes del Sistema › Privacidad y seguridad.
 - **Windows advierte sobre el instalador.** No está firmado. Elija «Más información» y luego «Ejecutar de todas formas».
 - **No tiene permiso para instalar programas en Windows.** Use la versión portátil (`mindfrei-windows-x86_64-portable.zip`): descomprímala e inicie `mindfrei.exe`. La configuración y las copias de recuperación están en la carpeta `Data` junto al programa y se mueven con él, por ejemplo en una memoria USB.

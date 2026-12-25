@@ -107,8 +107,15 @@ pub struct Ausrichtung {
     pub waagerecht: Option<Hilfe>,
 }
 
+/// Hat die Gruppe an der Stelle `d` zu allen festen Flächen genug Abstand?
+pub fn frei(gruppe: &[Flaeche], fest: &[Flaeche], d: (f64, f64), abstand: f64) -> bool {
+    let p = abstand - 1e-6;
+    gruppe.iter().map(|a| a.versetzt(d)).all(|a| fest.iter().all(|b| a.x >= b.rechts() + p || b.x >= a.rechts() + p || a.y >= b.unten() + p || b.y >= a.unten() + p))
+}
+
 /// Die erste Fläche ist der Ausrichtungsanker. Erst ausrichten, dann die
-/// ganze Gruppe gegen Hindernisse prüfen. Verdeckte Hilfslinien unterdrücken.
+/// ganze Gruppe gegen Hindernisse prüfen; über ein Hindernis geht es nur mit
+/// einem Sprung an eine freie Stelle. Verdeckte Hilfslinien unterdrücken.
 pub fn ausrichten(
     gruppe: &[Flaeche],
     fest: &[Flaeche],
@@ -148,7 +155,11 @@ pub fn ausrichten(
     let x = kandidat(true);
     let y = kandidat(false);
     let ziel = (x.map_or(delta.0, |t| t.0), y.map_or(delta.1, |t| t.0));
-    let zug = verschiebe(gruppe, fest, ziel, abstand)?;
+    let mut zug = verschiebe(gruppe, fest, ziel, abstand)?;
+    // Hinter dem Hindernis ist Platz: dorthin springen, statt davor stehen zu bleiben.
+    if zug.kontakt.is_some() && frei(gruppe, fest, ziel, abstand) {
+        zug = Bewegung { bis_kontakt: ziel, versatz: ziel, kontakt: None };
+    }
     let k = a.versetzt(zug.versatz);
     let senkrecht = x.and_then(|(d, pos, i)| {
         ((zug.versatz.0 - d).abs() < 1e-7).then(|| Hilfe {

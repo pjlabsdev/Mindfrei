@@ -2456,7 +2456,7 @@ Beim Schreiben prüfen	Vérifier pendant la saisie
 Wörterbuch:	Dictionnaire :
 Automatisch ({})	Automatique ({})
 Kein Wörterbuch gefunden. Mindfrei nutzt Hunspell-Wörterbücher des Systems (Linux: Paket hunspell-de-de) oder von LibreOffice; eigener Ordner über MINDFREI_DICT_PATH.	Aucun dictionnaire trouvé. Mindfrei utilise les dictionnaires Hunspell du système (Linux : paquet hunspell-fr) ou ceux de LibreOffice ; dossier personnel via MINDFREI_DICT_PATH.
-Mindfrei nutzt Hunspell-Wörterbücher des Systems oder von LibreOffice. Eigene Wörter (Hinzufügen) gelten für alle Dateien.	Mindfrei utilise les dictionnaires Hunspell du système ou ceux de LibreOffice. Vos mots (Ajouter) valent pour tous les fichiers.
+Mindfrei nutzt installierte Hunspell-Wörterbücher, etwa von LibreOffice, auf dem Mac sonst die Rechtschreibprüfung des Systems. Eigene Wörter (Hinzufügen) gelten für alle Dateien.	Mindfrei utilise les dictionnaires Hunspell installés, par exemple ceux de LibreOffice, sinon la vérification orthographique du système sur Mac. Vos mots (Ajouter) valent pour tous les fichiers.
 Rechtschreibung der ganzen Map prüfen (F7)	Vérifier l'orthographe de toute la carte (F7)
 Falsch geschriebene Wörter beim Bearbeiten rot unterstreichen	Souligner en rouge les mots mal orthographiés lors de la modification
 Rechtschreibprüfung beim Schreiben an	Vérification pendant la saisie activée
@@ -4589,3 +4589,6 @@ Formatleiste ausklappen (Ziehen verschiebt sie)	Déployer la mini barre de mise 
 Formatleiste verschieben (Doppelklick: zurück an den Punkt)	Déplacer la mini barre de mise en forme (double-clic : revenir au sujet)
 Auf einen Kreis einklappen	Réduire en cercle
 Formatleiste ausschalten	Désactiver la mini barre de mise en forme
+Auflösen	Résoudre
+Ein anderer Punkt ist im Weg	Un autre sujet est sur le chemin
+Dafür auf einem anderen Punkt loslassen. Umschalt + Ziehen verschiebt frei.	Pour cela, relâchez sur un autre sujet. Maj + glisser déplace librement.

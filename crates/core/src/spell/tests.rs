@@ -12,7 +12,7 @@ fn splits_words() {
 
 #[test]
 fn picks_dictionary() {
-    let d = |l: &str| DictFile { lang: l.into(), aff: PathBuf::new(), dic: PathBuf::new() };
+    let d = |l: &str| Dict { lang: l.into(), source: Source::System };
     let all = [d("de_AT"), d("de_DE"), d("en_GB"), d("en_US")];
     assert_eq!(pick("de", &all).map(|d| d.lang), Some("de_DE".into()));
     assert_eq!(pick("de-AT", &all).map(|d| d.lang), Some("de_AT".into()));
@@ -24,7 +24,7 @@ fn picks_dictionary() {
 #[test]
 fn checks_with_a_small_dictionary() {
     let dict = spellbook::Dictionary::new("SET UTF-8\n", "3\nHaus\nBaum\nGarten\n").expect("Wörterbuch");
-    let sp = Speller { lang: "xx".into(), dict };
+    let sp = Speller { lang: "xx".into(), engine: Engine::Hunspell(Box::new(dict)) };
     let mut m = Map::new("Haus");
     let r = m.root;
     let a = m.add_child(r, "Baum Gartne");
@@ -49,4 +49,42 @@ fn replace_and_ignore_commands() {
     assert_eq!(ignored(&s.map), ["Mindfrei"]);
     s.execute("spell.ignore", json!({"word": "Mindfrei", "remove": true})).expect("zurück");
     assert!(ignored(&s.map).is_empty());
+}
+
+#[test]
+fn dictionaries_have_readable_names() {
+    for (code, name) in [
+        ("de_AT", "Deutsch (Österreich)"),
+        ("de_DE_frami", "Deutsch (Deutschland)"),
+        ("en-GB", "English (United Kingdom)"),
+        ("fr", "Français"),
+        ("en_ZA", "English (ZA)"),
+        ("xx_YY", "xx_YY"),
+    ] {
+        assert_eq!(lang_name(code), name);
+    }
+}
+
+#[test]
+fn installed_dictionaries_come_before_the_system() {
+    let files = Dict { lang: "de_DE".into(), source: Source::Files { aff: PathBuf::new(), dic: PathBuf::new() } };
+    let all = with_system(vec![files.clone()], ["fr", "de", "de_AT", "en_GB"].map(String::from).to_vec());
+    assert_eq!(all.iter().map(|d| d.lang.as_str()).collect::<Vec<_>>(), ["de_DE", "en_GB", "fr"]);
+    assert_eq!(pick("de", &all), Some(files));
+    assert_eq!(pick("en_US", &all).map(|d| d.source), Some(Source::System));
+}
+
+#[cfg(target_os = "macos")]
+#[test]
+fn the_system_checks_and_suggests() {
+    let langs = system::languages();
+    assert!(langs.iter().any(|l| l.starts_with("en")), "{langs:?}");
+    let en = langs.iter().find(|l| l.starts_with("en")).unwrap();
+    let mut sp = Speller { lang: en.clone(), engine: Engine::System(Default::default()) };
+    assert!(sp.check("house"));
+    assert!(!sp.check("hosue"));
+    assert!(sp.suggest("hosue", 6).iter().any(|s| s == "house"), "{:?}", sp.suggest("hosue", 6));
+    assert!(!sp.check("Mindfreiii"));
+    sp.add("Mindfreiii");
+    assert!(sp.check("Mindfreiii"));
 }

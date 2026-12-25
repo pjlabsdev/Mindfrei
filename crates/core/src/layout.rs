@@ -357,12 +357,30 @@ pub fn drag_delta(map: &Map, layout: &Layout, ids: &[NodeId], delta: (f32, f32),
 }
 
 /// Schritt beim Ziehen am Raster: die Verschiebung von `ids`, mit der `id` auf einer Rasterstelle nahe dem
-/// Mausweg `delta` liegt. Ist der Weg dorthin versperrt, zählt nur die freie Achse, sonst nichts.
+/// Mausweg `delta` liegt. Ist dort besetzt, zählt nur die freie Achse, sonst die letzte freie
+/// Stelle davor.
 pub fn drag_on_grid(map: &Map, layout: &Layout, id: NodeId, ids: &[NodeId], delta: (f32, f32), fixed: &[Rect], grid: &crate::grid::GridSetup) -> (f32, f32) {
     let Some(p) = layout.get(id) else { return (0.0, 0.0) };
     let want = grid.snap_delta(&p.rect, delta);
+    let mut short = None;
     for t in [want, (want.0, 0.0), (0.0, want.1)] {
         if t.0.abs() < 0.01 && t.1.abs() < 0.01 {
+            continue;
+        }
+        let got = drag_delta(map, layout, ids, t, fixed.iter().copied(), 0.0).map(|a| a.zug.versatz);
+        if got.is_some_and(|g| (g.0 as f32 - t.0).abs() < 0.05 && (g.1 as f32 - t.1).abs() < 0.05) {
+            return t;
+        }
+        short = short.or(got);
+    }
+    // Der Zeiger steht im Hindernis: bis zur letzten Rasterstelle davor
+    let Some(g) = short else { return (0.0, 0.0) };
+    let step = grid.step();
+    let near = grid.snap_delta(&p.rect, (g.0 as f32, g.1 as f32));
+    let back = |v: f32, w: f32| if v == 0.0 { 0.0 } else { v - step * w.signum() };
+    for t in [near, (back(near.0, want.0), near.1), (near.0, back(near.1, want.1)), (back(near.0, want.0), back(near.1, want.1))] {
+        // nie weg vom Zeiger
+        if t.0 * want.0 < 0.0 || t.1 * want.1 < 0.0 || (t.0.abs() < 0.01 && t.1.abs() < 0.01) {
             continue;
         }
         let got = drag_delta(map, layout, ids, t, fixed.iter().copied(), 0.0).map(|a| a.zug.versatz);

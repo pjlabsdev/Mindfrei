@@ -204,17 +204,20 @@ fn export_current_or_all_pages() {
 }
 
 #[test]
-fn move_with_avoid_stops_before_other_topics() {
+fn move_with_avoid_never_ends_on_another_topic() {
     let mut s = Session::new(Map::new("Mitte"));
     let a = s.map.add_child(s.map.root, "Ast");
     s.map.nodes[a].free = Some((-400.0, 0.0));
-    let r = s.execute("node.move", json!({"id": a, "dx": 800.0, "dy": 0.0, "avoid": true})).unwrap();
+    let r = s.execute("node.move", json!({"id": a, "dx": 400.0, "dy": 0.0, "avoid": true})).unwrap();
     let dx = r["dx"].as_f64().unwrap();
-    assert!(dx > 0.0 && dx < 800.0, "{dx}");
+    assert!(dx > 0.0 && dx < 400.0, "{dx}");
     assert_eq!(s.map.nodes[a].free, Some((-400.0 + dx as f32, 0.0)));
     // ohne avoid unverändert frei
     let r = s.execute("node.move", json!({"id": a, "dx": 10.0, "dy": 5.0})).unwrap();
     assert_eq!((r["dx"].as_f64(), r["dy"].as_f64()), (Some(10.0), Some(5.0)));
+    // dahinter ist Platz
+    let r = s.execute("node.move", json!({"id": a, "dx": 900.0, "dy": 0.0, "avoid": true})).unwrap();
+    assert_eq!(r["dx"].as_f64(), Some(900.0));
 }
 
 #[test]

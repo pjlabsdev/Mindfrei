@@ -143,3 +143,69 @@ fn without_free_position_only_free_topics_move() {
     let d = drag(&mut a, two, by, Modifiers::SHIFT, &[one, two, three]);
     assert!(d.iter().all(|&v| near(v, by)), "{d:?}");
 }
+
+fn why(a: &mut Mindfrei) -> String {
+    a.notice.take().map(|n| n.why).unwrap_or_default()
+}
+
+/// Zwei Punkte übereinander, so nah wie das Ziehen sie zusammenlässt.
+fn stacked() -> (Mindfrei, NodeId, NodeId) {
+    let (mut a, ids) = sample();
+    let (low, high) = ids.iter().flat_map(|&l| ids.iter().map(move |&h| (l, h))).find(|&(l, h)| l != h && a.s.map.nodes[l].side == a.s.map.nodes[h].side && (at(&a, l).x - at(&a, h).x).abs() < 40.0 && at(&a, l).y > at(&a, h).y).unwrap();
+    let gap = at(&a, high) - at(&a, low);
+    drag(&mut a, low, vec2(0.0, gap.y), Modifiers::NONE, &[low]);
+    a.notice = None;
+    (a, low, high)
+}
+
+#[test]
+fn a_blocked_drag_says_what_is_in_the_way() {
+    let (mut a, low, high) = stacked();
+    let steps = a.s.undo.len();
+    let d = drag(&mut a, low, vec2(0.0, -30.0), Modifiers::NONE, &[low, high]);
+    assert!(d.iter().all(|v| v.length() < 0.01), "{d:?}");
+    assert_eq!(a.s.undo.len(), steps, "nichts bewegt, kein Schritt");
+    assert_eq!(why(&mut a), "Ein anderer Punkt ist im Weg.");
+    // wer nur ein wenig wackelt, wollte klicken
+    drag(&mut a, low, vec2(0.0, -7.0), Modifiers::NONE, &[low]);
+    assert_eq!(why(&mut a), "");
+}
+
+#[test]
+fn without_free_position_a_drop_in_the_open_says_how_to_move() {
+    let (mut a, [one, .., kid]) = sample();
+    a.free_move = false;
+    for id in [kid, one] {
+        let out = if at(&a, id).x < 0.0 { -200.0 } else { 200.0 };
+        let map = a.s.map.clone();
+        drag(&mut a, id, vec2(out, -300.0), Modifiers::NONE, &[id]);
+        assert_eq!(a.s.map, map);
+        assert!(why(&mut a).starts_with("Dafür auf einem anderen Punkt loslassen"), "{}", a.status);
+    }
+    // auf die andere Seite geht es weiter ohne Hinweis
+    let other = -2.0 * at(&a, one).x;
+    let side = a.s.map.nodes[one].side;
+    drag(&mut a, one, vec2(other, -300.0), Modifiers::NONE, &[one]);
+    assert_ne!(a.s.map.nodes[one].side, side);
+    assert_eq!(why(&mut a), "");
+}
+
+#[test]
+fn a_dragged_topic_continues_behind_another() {
+    for grid in [false, true] {
+        let (mut a, low, high) = stacked();
+        a.s.map.style.grid_setup.snap = grid;
+        let step = a.s.map.style.grid_setup.step();
+        let up = at(&a, high).y - at(&a, low).y;
+        // der Zeiger steht auf dem anderen Punkt: davor anhalten
+        let d = drag(&mut a, low, vec2(0.0, up), Modifiers::NONE, &[low, high]);
+        assert!(d[0].length() < step && d[1].length() < 0.01, "{grid} {d:?}");
+        // weiter oben ist frei: Der Punkt kommt dort an, wo der Zeiger ist, der andere bleibt liegen
+        let far = up - 400.0;
+        let d = drag(&mut a, low, vec2(0.0, far), Modifiers::NONE, &[low, high]);
+        assert!((d[0].y - far).abs() <= if grid { step } else { 8.0 } && d[1].length() < 0.01, "{grid} {d:?}");
+        a.undo();
+        frame(&mut a, vec![], Modifiers::NONE);
+        assert!(at(&a, low).y > at(&a, high).y);
+    }
+}

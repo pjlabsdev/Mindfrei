@@ -122,14 +122,14 @@ impl Mindfrei {
     fn spell_scan(&mut self) {
         let lang = self.spell_lang();
         let Some(sp) = spell::speller(&lang) else {
-            self.spell.lang = crate::i18n::trf("Kein Wörterbuch für „{}“ gefunden. Mindfrei nutzt Hunspell-Wörterbücher des Systems oder von LibreOffice.", &[&lang]);
+            self.spell.lang = crate::i18n::trf("Kein Wörterbuch für „{}“ gefunden. Mindfrei nutzt Hunspell-Wörterbücher des Systems oder von LibreOffice.", &[&spell::lang_name(&lang)]);
             self.spell.found = Some(Vec::new());
             self.spell.unchecked = true;
             return;
         };
         let sp = sp.borrow();
         self.spell.unchecked = false;
-        self.spell.lang = sp.lang.clone();
+        self.spell.lang = spell::lang_name(&sp.lang);
         let list = spell::check_map(&self.s.map, &sp, true, 6);
         self.spell.found = Some(
             list.iter()
