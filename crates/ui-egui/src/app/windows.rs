@@ -365,7 +365,11 @@ pub struct Windows;
 impl Windows {
     pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
         let app = Mindfrei::new(cc);
-        desk(|d| d.slots.push(Slot::new(ViewportId::ROOT, app, ViewportBuilder::default(), IdTypeMap::default())));
+        desk(|d| {
+            // von einem ersten Versuch mit einer anderen Grafikschnittstelle
+            d.slots.clear();
+            d.slots.push(Slot::new(ViewportId::ROOT, app, ViewportBuilder::default(), IdTypeMap::default()));
+        });
         Windows
     }
 }
