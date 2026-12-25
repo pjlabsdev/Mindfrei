@@ -71,6 +71,7 @@ impl Mindfrei {
     /// Ein ganzes Bild der App (ohne eframe, damit es auch in Tests läuft).
     pub(crate) fn frame_ui(&mut self, root: &mut egui::Ui) {
         let ctx = root.ctx().clone();
+        clicks::tick(&ctx);
         let area = self.frame_body(root);
         #[cfg(not(target_arch = "wasm32"))]
         self.take_outside(&ctx);

@@ -6,6 +6,9 @@ use crate::layout::Layout;
 
 /// Abstand des angeklickten Objekts zur hereinfahrenden Leiste
 const GAP: f32 = 24.0;
+/// höchstens so lange wartet die Leiste auf einen zweiten Klick (Sekunden). Kommt er später, stört
+/// sie nicht: Die Map bleibt unter dem Zeiger liegen.
+const WAIT: f64 = 0.3;
 
 #[derive(Default)]
 pub(super) struct PaneAuto {
@@ -29,7 +32,7 @@ impl Mindfrei {
         if !self.beh.pane_on_click || self.show_panel || self.zen || self.present.is_some() {
             return;
         }
-        let wait = ctx.options(|o| o.input_options.max_double_click_delay);
+        let wait = ctx.options(|o| o.input_options.max_double_click_delay).min(WAIT);
         self.pane_auto.due = Some(ctx.input(|i| i.time) + wait);
         ctx.request_repaint_after(std::time::Duration::from_secs_f64(wait));
     }

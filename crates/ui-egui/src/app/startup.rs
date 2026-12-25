@@ -28,6 +28,7 @@ impl Mindfrei {
         page_tools::sync_default_grid(&mut settings.behaviour.grid);
         let start = settings.behaviour.start;
         let last_file = settings.last_file.clone().filter(|_| start == behaviour::StartWith::LastFile);
+        clicks::install(&cc.egui_ctx);
         let mut app = Self::with_settings(&cc.egui_ctx, settings);
         // schon das Öffnen der ersten Datei gehört ins Protokoll
         app.sync_devlog();

@@ -40,8 +40,8 @@ pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     });
     group(ui, k, "Dunkler Modus", |ui| {
         // wie in Word: schaltet das Programm um; das Papier richtet sich nach Design und Einstellung
-        let dark = app.ui_dark();
-        if big(ui, k, Icon::UiMode, "Modi\nwechseln", "Programm zwischen hell und dunkel umschalten; das Papier stellt der Knopf daneben ein", dark, true).clicked() {
+        // (nie gedrückt gezeigt: Mond oder Sonne sagen, was gilt)
+        if big(ui, k, Icon::UiMode, "Modi\nwechseln", "Programm zwischen hell und dunkel umschalten; das Papier stellt der Knopf daneben ein", false, true).clicked() {
             app.run("view.darkMode");
         }
         paper_mode_button(app, ui, k);
@@ -102,9 +102,13 @@ pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     if app.view != View::Gantt {
         group(ui, k, "Gliederung", |ui| {
             column(ui, |ui| {
+                let now = app.current_level();
                 for lv in 1..=3 {
                     let id = format!("view.level.{lv}");
-                    if small(ui, k, Icon::Level(lv), &crate::i18n::trf("Ebene {}", &[&lv]), &crate::i18n::trf("Nur bis Ebene {} zeigen", &[&lv]), false, app.gate(&id)).clicked() {
+                    // was die Map gerade zeigt, ist hervorgehoben statt ausgegraut
+                    let here = now == Some(lv);
+                    let on = if here { gate(true, "") } else { app.gate(&id) };
+                    if small(ui, k, Icon::Level(lv), &crate::i18n::trf("Ebene {}", &[&lv]), &crate::i18n::trf("Nur bis Ebene {} zeigen", &[&lv]), here, on).clicked() && !here {
                         app.run(&id);
                     }
                 }
