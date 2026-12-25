@@ -5,11 +5,11 @@ Eigene Geometrie, nichts übernommen.
 
 | Farbe | Hex | Verwendung |
 |---|---|---|
-| Türkis hell → tief | `#27c4b7` → `#085e5b` | Kachel (hell) |
+| Türkis hell → tief | `#1fb0a4` → `#0a5b59` | Kachel (hell) |
 | Graphit | `#35393b` → `#0e1011` | Kachel (dunkel), mit heller Kante, damit sie sich von einer dunklen Taskleiste abhebt |
-| Papier | `#fdf8ee` | Äste, Ringe, Mittelpunkt |
-| Tinte | `#0b3a38` | Textzeilen im Mittelpunkt |
-| Koralle, Gelb, Himmel, Grün, Lila | `#f9633f` `#f9b21f` `#4db2f7` `#5fd070` `#a178f8` | Gedanken |
+| Weiß | `#ffffff` | Äste, Ringe, Mittelpunkt |
+| Tinte | `#0f6f6a` | Textzeilen im Mittelpunkt |
+| Koralle, Gelb, Himmel, Grün, Lila | `#ee6243` `#f2ad2a` `#3f9fe0` `#4dbb66` `#8f6ae0` | Gedanken |
 
 ## Je System
 
