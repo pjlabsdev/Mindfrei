@@ -339,7 +339,7 @@ impl Scene<'_> {
                     let fill = design_paint(self.map, sm.id, lk.fill);
                     let line = design_paint(self.map, sm.id, lk.line).filter(|_| lk.lw > 0.0);
                     let radius = match lk.shape {
-                        11 => r.height() / 2.0,
+                        11 => super::node_shape::capsule_radius(r, 2, z),
                         2 | 5 | 6 => 0.0,
                         _ => (lk.round * z).min(r.height() / 2.0),
                     };
