@@ -209,3 +209,45 @@ fn a_dragged_topic_continues_behind_another() {
         assert!(at(&a, low).y > at(&a, high).y);
     }
 }
+
+/// Taste, mit der das Ziehen kopiert
+const COPY: Modifiers = if cfg!(target_os = "macos") { Modifiers::ALT } else { Modifiers { ctrl: true, ..Modifiers::COMMAND } };
+
+#[test]
+fn dragging_with_the_copy_key_leaves_the_originals() {
+    let (mut a, [one, two, three, four, kid]) = sample();
+    select(&mut a, &[one, two]);
+    let was = [one, two].map(|i| at(&a, i));
+    let nodes = a.s.map.preorder().len();
+    drag(&mut a, one, UP, COPY, &[one, two, three, four]);
+    assert_eq!(a.s.map.preorder().len(), nodes + 3, "zwei Punkte und ein Unterpunkt");
+    assert!([one, two, kid].iter().all(|&i| a.s.map.nodes[i].offset.is_none()));
+    let new = a.targets_in_order();
+    assert!(new.len() == 2 && !new.contains(&one) && !new.contains(&two), "die Kopien sind ausgewählt");
+    for (&n, was) in new.iter().zip(was) {
+        assert!((at(&a, n) - was - UP).length() < 12.0, "{:?} statt {:?}", at(&a, n), was + UP);
+    }
+    assert_eq!(a.s.undo.len(), 1);
+    a.undo();
+    assert_eq!(a.s.map.preorder().len(), nodes);
+}
+
+#[test]
+fn without_free_places_the_copy_hangs_under_the_target() {
+    let (mut a, [one, two, ..]) = sample();
+    a.free_move = false;
+    let by = at(&a, two) - at(&a, one);
+    drag(&mut a, one, by, COPY, &[]);
+    assert_eq!(a.s.map.nodes[one].parent, Some(a.s.map.root));
+    let copy = a.s.map.nodes[two].children[0];
+    assert_eq!((a.s.map.nodes[copy].text.as_str(), a.s.sel), ("Eins", copy));
+}
+
+#[test]
+fn the_center_exists_only_once() {
+    let (mut a, _) = sample();
+    let nodes = a.s.map.preorder().len();
+    let root = a.s.map.root;
+    drag(&mut a, root, UP, COPY, &[]);
+    assert_eq!(a.s.map.preorder().len(), nodes);
+}

@@ -210,13 +210,14 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             }
             Ok(json!({}))
         }),
-        cmd!("edit.replace", "Ersetzen", ["Start", "Suchen"], Some("Cmd+H"), "{find: string, replace: string, all?: bool, matchCase?: bool, notes?: bool} – gesperrte Themen bleiben unverändert (locked: ihre Kennungen)", always, |s, p| {
+        cmd!("edit.replace", "Ersetzen", ["Start", "Suchen"], Some("Cmd+H"), "{find: string, replace: string, all?: bool, matchCase?: bool, wholeWord?: bool (nur ganze Wörter), notes?: bool} – gesperrte Themen bleiben unverändert (locked: ihre Kennungen)", always, |s, p| {
             let find = str_param(p, "find").filter(|f| !f.is_empty()).ok_or("`find` fehlt")?.to_string();
             let rep = str_param(p, "replace").unwrap_or("").to_string();
             let all = p.get("all").and_then(Json::as_bool).unwrap_or(true);
-            let case = p.get("matchCase").and_then(Json::as_bool).unwrap_or(false);
-            let notes = p.get("notes").and_then(Json::as_bool).unwrap_or(false);
-            let replace_in = |t: &str| replace_counted(t, &find, &rep, all, case);
+            let on = |key: &str| p.get(key).and_then(Json::as_bool).unwrap_or(false);
+            let how = Matching { case: on("matchCase"), word: on("wholeWord") };
+            let notes = on("notes");
+            let replace_in = |t: &str| replace_counted(t, &find, &rep, all, how);
             let mut count = 0;
             // gesperrte Treffer bleiben unverändert und werden gemeldet
             let mut locked = Vec::new();

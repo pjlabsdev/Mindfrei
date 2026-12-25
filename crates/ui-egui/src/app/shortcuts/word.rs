@@ -1,5 +1,6 @@
 //! Weitere Tastenkürzel aus Word: Datei-Kürzel mit F2 und F12, Groß-/Kleinschreibung und die Tasten der
-//! Gliederungsansicht. Sie vergleichen alle Zusatztasten genau.
+//! Gliederungsansicht; dazu Wiederholen (F4) und die Auswahl mit Umschalt+Pfeil. Die Kürzel vergleichen
+//! alle Zusatztasten genau.
 
 use super::*;
 
@@ -14,20 +15,24 @@ fn exact(ctx: &egui::Context, m: Modifiers, k: Key) -> bool {
 }
 
 /// Ziffer der Reihe oben, auch wenn Umschalt daraus ein Zeichen macht („!“ statt 1).
-fn digit(ctx: &egui::Context) -> Option<usize> {
+fn digit(ctx: &egui::Context, m: Modifiers, of: &[usize]) -> Option<usize> {
     ctx.input_mut(|i| {
-        if !i.modifiers.matches_exact(OUTLINE) {
+        if !i.modifiers.matches_exact(m) {
             return None;
         }
         let mut hit = None;
         i.events.retain(|e| match e {
             egui::Event::Key { key, physical_key, pressed: true, .. } => {
-                let at = DIGITS.iter().position(|d| d == key || Some(*d) == *physical_key);
+                let at = DIGITS.iter().position(|d| d == key || Some(*d) == *physical_key).filter(|at| of.contains(&(at + 1)));
                 hit = hit.or(at);
                 at.is_none()
             }
             _ => true,
         });
+        if hit.is_some() {
+            // Strg+Alt ist unter Windows zugleich AltGr und schriebe hier „²“
+            i.events.retain(|e| !matches!(e, egui::Event::Text(_)));
+        }
         hit.map(|at| at + 1)
     })
 }
@@ -56,10 +61,54 @@ impl Mindfrei {
         if exact(ctx, cmd, Key::F12) {
             self.request(Pending::Open);
         }
+        // auf dem Mac gehört ⌘W dem Menü der App
+        if !cfg!(target_os = "macos") && (exact(ctx, cmd, Key::W) || exact(ctx, cmd, Key::F4)) {
+            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+        }
+    }
+
+    /// Formatvorlagen und Zeilenabstand: Strg+Umschalt+N, Strg+Alt+1 und 2, Strg+1, 2 und 5.
+    fn word_format_keys(&mut self, ctx: &egui::Context) {
+        let cmd = Modifiers::COMMAND;
+        if exact(ctx, cmd | Modifiers::SHIFT, Key::N) {
+            self.exec_sel("format.style", json!({"style": "standard"}));
+        }
+        if let Some(n) = digit(ctx, cmd | Modifiers::ALT, &[1, 2]) {
+            self.exec_sel("format.style", json!({"style": if n == 1 { "title" } else { "heading" }}));
+        }
+        if let Some(n) = digit(ctx, cmd, &[1, 2, 5]) {
+            self.exec_sel("node.lineSpacing", json!({"value": match n { 1 => 1.0, 2 => 2.0, _ => 1.5 }}));
+        }
+    }
+
+    /// Wiederholen wie in Word: F4 den letzten Schritt, Umschalt+F4 die letzte Suche.
+    fn word_repeat_keys(&mut self, ctx: &egui::Context) {
+        if exact(ctx, Modifiers::SHIFT, Key::F4) {
+            self.find_again();
+        }
+        if exact(ctx, Modifiers::NONE, Key::F4) {
+            self.run("edit.repeat");
+        }
     }
 
     /// Kürzel für die gewählten Punkte; nur aufrufen, wenn nicht geschrieben wird.
     pub(super) fn word_topic_keys(&mut self, ctx: &egui::Context) {
+        self.word_format_keys(ctx);
+        self.word_repeat_keys(ctx);
+        for k in [Key::ArrowUp, Key::ArrowDown, Key::ArrowLeft, Key::ArrowRight] {
+            if exact(ctx, Modifiers::SHIFT, k) {
+                self.extend_selection(k);
+            }
+        }
+        // Anfang und Ende der Map wie Anfang und Ende des Dokuments
+        if exact(ctx, Modifiers::COMMAND, Key::Home) {
+            self.run("node.home");
+        }
+        if exact(ctx, Modifiers::COMMAND, Key::End) {
+            if let Some(&last) = self.visible_order().last() {
+                self.pick_shown(last);
+            }
+        }
         if exact(ctx, Modifiers::SHIFT, Key::F3) {
             let mode = next_case(&self.s.map.nodes[self.s.sel].text);
             self.run(&format!("node.case.{mode}"));
@@ -78,10 +127,54 @@ impl Mindfrei {
             let folded = self.s.map.nodes.iter().any(|n| n.alive && n.folded);
             self.run(if folded { "view.expandAll" } else { "view.collapseAll" });
         }
-        if let Some(level) = digit(ctx) {
+        if let Some(level) = digit(ctx, OUTLINE, &[1, 2, 3, 4, 5, 6, 7, 8, 9]) {
             self.exec("view.showLevel", json!({"level": level}));
             self.fit_next = true;
         }
+    }
+
+    /// Den letzten Schritt an den ausgewählten Punkten noch einmal ausführen (F4 in Word).
+    pub(in crate::app) fn repeat_step(&mut self) {
+        self.commit_edit();
+        let ids = self.targets_in_order();
+        let before = self.s.revision();
+        let Some(v) = self.exec("edit.repeat", json!({"ids": ids})) else { return };
+        if self.s.revision() == before {
+            return self.no_change(gates::name_of("edit.repeat"), "Der letzte Schritt gilt hier schon");
+        }
+        self.center_on = Some(self.s.sel);
+        let what = crate::i18n::tr_dyn(v["repeated"].as_str().unwrap_or_default()).to_string();
+        self.status = crate::i18n::trf("Wiederholt: {}", &[&what]);
+    }
+
+    /// Umschalt+Pfeil wie in Word: Der Ausgangspunkt bleibt, die Auswahl wächst in Richtung des
+    /// Pfeils. Zurück nimmt sie den letzten Punkt wieder heraus.
+    fn extend_selection(&mut self, key: Key) {
+        if self.no_topic() {
+            return self.navigate(key);
+        }
+        let start = self.s.sel;
+        // inzwischen anders ausgewählt: von hier aus neu beginnen
+        if self.multi.len() != self.extended.len() || !self.extended.iter().all(|i| self.multi.contains(i)) {
+            self.extended.clear();
+        }
+        let mut way = std::mem::take(&mut self.extended);
+        let kept = self.multi.clone();
+        let from = way.last().copied().unwrap_or(start);
+        self.s.sel = from;
+        self.navigate(key);
+        let to = std::mem::replace(&mut self.s.sel, start);
+        self.multi = kept;
+        let back = way.iter().rev().nth(1).copied().unwrap_or(start);
+        if to != from && to == back {
+            way.pop();
+            self.multi.remove(&from);
+        } else if to != from && to != start && !way.contains(&to) {
+            way.push(to);
+            self.multi.insert(to);
+        }
+        self.extended = way;
+        self.say_selected();
     }
 }
 

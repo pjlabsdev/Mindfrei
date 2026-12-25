@@ -4600,6 +4600,7 @@ Vorige / nächste Seite	Previous / next page
 ⌘+ / ⌘−	⌘+ / ⌘−
 Kontextmenü öffnen	Open context menu
 Umschalt+F10	Shift+F10
+⇧Pfeiltasten	⇧Arrow keys
 ⌥⇧Pfeiltasten	⌥⇧Arrow keys
 ⌃⇧Pfeiltasten	⌃⇧Arrow keys
 Ebene und Reihenfolge ändern	Change level and order
@@ -4611,3 +4612,24 @@ Alles ein- und ausklappen	Expand and collapse all
 {}: Der Datenträger ist schreibgeschützt	{}: The disk is write-protected
 {}: Die Datei oder ihren Ordner gibt es nicht	{}: The file or its folder does not exist
 eingeklappt	collapsed
+Während der Aufnahme eines Makros lässt sich kein Schritt wiederholen	No step can be repeated while a macro is being recorded
+Es gibt noch keinen Schritt, der sich wiederholen lässt	There is no step to repeat yet
+Letzten Schritt wiederholen	Repeat last step
+Der letzte Schritt gilt hier schon	The last step already applies here
+Wiederholt: {}	Repeated: {}
+Auswahl erweitern	Extend selection
+AutoKorrektur	AutoCorrect
+⌘Pos1 / ⌘Ende	⌘Home / ⌘End
+Formatvorlage Titel / Überschrift / Standard	Style Title / Heading / Standard
+Nur ganzes Wort suchen	Find whole words only
+Punkt kopieren	Copy topic
+Strg + Punkt ziehen	Ctrl + drag topic
+⌥ + Punkt ziehen	⌥ + drag topic
+Zeichenfolgen durch Symbole ersetzen	Replace character sequences with symbols
+Zeilenabstand 1 / 1,5 / 2	Line spacing 1 / 1.5 / 2
+Zum Anfang / Ende der Map	To the start / end of the map
+Zwei Großbuchstaben am Wortanfang korrigieren	Correct two initial capitals
+Beim Schreiben wird (c) zu ©, --> zu → und ... zu …. ⌘Z gleich danach stellt das Getippte wieder her.	While you type, (c) becomes ©, --> becomes → and ... becomes …. ⌘Z right afterwards restores what you typed.
+Aus „ZWei“ wird „Zwei“. Abkürzungen wie „PCs“ und „MBit“ bleiben.	“TWo” becomes “Two”. Abbreviations such as “PCs” and “MBit” stay.
+{} Punkte kopiert	{} topics copied
+Punkt kopiert	Topic copied

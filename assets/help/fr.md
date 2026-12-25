@@ -118,6 +118,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 - Un clic sélectionne un sujet. `⌘`-clic ou Maj-clic ajoute d’autres sujets à la sélection.
 - Faire glisser dans le vide trace un rectangle de sélection. En dépassant le bord, la zone de travail défile, comme lorsque l’on fait glisser des sujets.
 - `⌘A` sélectionne tout, `⇧⌘A` tous les sujets du même niveau, `⌘⌥A` le niveau suivant, `⌥A` tous les sujets du même type.
+- `⇧` plus les flèches étend la sélection sujet par sujet ; un pas en arrière retire le dernier. `⌘Début` va au sujet central, `⌘Fin` au dernier sujet.
 - **Accueil › Sélectionner** propose aussi : sélectionner la branche, inverser la sélection, tous les sujets libres, tous les sujets avec contour, résumé, bulle, note et plus.
 - Ce que vous faites avec plusieurs sujets sélectionnés (police, couleur, suppression…) s’applique à tous à la fois.
 
@@ -131,6 +132,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 - À la souris : faites glisser le sujet. Si **Disposition › Position libre** est activée (par défaut), vous le déplacez librement avec ses sous-sujets ; maintenez `Alt` en relâchant pour le rattacher au sujet sous la souris. Si « Position libre » est désactivée, glisser rattache le sujet ailleurs et `Maj` + glisser le déplace librement.
 - Si plusieurs sujets sont sélectionnés et que vous en faites glisser un, toute la sélection suit et garde ses écarts. Cela vaut aussi pour le rattachement. Les sujets verrouillés restent en place.
 - Le sujet central : le faire glisser ne déplace que ce sujet ; branches, feuille et canevas restent en place. Avec `Maj`, vous déplacez toute la carte. Dans les paramètres, sous **Modifier**, vous choisissez ce qui vaut sans touche, y compris déplacer le canevas comme avant. Si « Position libre » est désactivée, il reste fixe ; seul `Maj` + glisser le déplace alors.
+- En faisant glisser avec `Ctrl` (Mac : `⌥`), vous créez une copie et l’original reste en place. Si la position libre est désactivée, déposez-la sur un autre sujet.
 - `⌘⌥` plus les flèches décale un sujet librement par petits pas.
 - **Disposition › Réinitialiser la position** annule la position libre (avec `Maj` : pour toute la carte).
 
@@ -150,6 +152,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 
 - `Suppr` supprime le sujet avec tous ses sous-sujets.
 - `⌘Z` annule, `⇧⌘Z` rétablit. L’historique couvre toutes les étapes depuis l’ouverture de la carte. Le nombre maximal d’étapes (200 par défaut) se règle dans les paramètres, sous « Modifier ».
+- `F4` répète la dernière action sur le sujet sélectionné, par exemple une couleur ou un nouveau sous-sujet. `⌘Y` fait de même quand il n’y a rien à rétablir.
 - **Révision › Protéger › Verrouiller le sujet** protège un sujet contre la modification, le déplacement et la suppression.
 
 ## Autres outils pour les sujets
@@ -618,7 +621,7 @@ Sous l’aperçu, vous agrandissez et réduisez la feuille, l’affichez en larg
 ## Rechercher et remplacer
 
 - `⌘F` place le curseur dans la zone de recherche à droite du ruban. Les résultats sont surlignés pendant la saisie ; `Enter` passe au suivant. La liste à gauche montre toutes les occurrences, y compris dans les notes, les tableaux et les commentaires ; un clic vous y conduit.
-- `⌘H` ouvre **Rechercher et remplacer**. La fenêtre reste ouverte pendant que vous travaillez sur la carte. **Rechercher le suivant** affiche le résultat suivant, **Remplacer** modifie le sujet sélectionné et continue.
+- `⌘H` ouvre **Rechercher et remplacer**. La fenêtre reste ouverte pendant que vous travaillez sur la carte. **Rechercher le suivant** affiche le résultat suivant, **Remplacer** modifie le sujet sélectionné et continue. **Mot entier** trouve « port », mais pas « porte ». `⇧F4` passe au résultat suivant sans la fenêtre.
 
 ## Orthographe
 
@@ -627,6 +630,7 @@ Sous l’aperçu, vous agrandissez et réduisez la feuille, l’affichez en larg
 - **Un clic droit pendant la saisie** sur un mot souligné affiche des suggestions. Un clic sur l’une d’elles remplace le mot. En dessous se trouvent **Ignorer**, **Ajouter au dictionnaire** et le presse-papiers.
 - Mindfrei utilise les dictionnaires installés sur le système (Hunspell, par exemple de LibreOffice). Sur Mac, cela marche aussi sans eux : le système vérifie alors lui-même, comme dans Mail et Notes. Vous choisissez le dictionnaire sous **Révision › Langue**. Les mots que vous ajoutez vont dans votre dictionnaire personnel.
 - **Compter les mots** indique les sujets, mots et caractères de toute la carte ou des sujets sélectionnés.
+- **Correction automatique :** pendant la saisie, `(c)` devient ©, `-->` devient → et « DEux » devient « Deux ». `⌘Z` juste après rétablit ce que vous avez tapé. Elle se désactive sous **Fichier › Paramètres › Orthographe**.
 
 # Paramètres {#einstellungen}
 
@@ -635,7 +639,7 @@ Sous l’aperçu, vous agrandissez et réduisez la feuille, l’affichez en larg
 - **Général :** votre nom pour les commentaires ; apparence claire, sombre ou comme le système ; canevas ; couleur d’accentuation ; ce qui s’affiche au démarrage (le dernier fichier ouvert, la page de démarrage ou une carte vide) ; mini barre de mise en forme (activée ou non, barre ou cercle, position), animations et info-bulles, séparément pour les boutons avec libellé et pour les icônes, avec le délai en secondes. Sous **Messages**, choisissez si Mindfrei affiche la raison lorsqu’une fonction n’est pas disponible et combien de temps le message reste affiché.
 - **Affichage :** zoom à l’ouverture (ajuster à la fenêtre ou 100 %), panneau latéral et vue d’ensemble. Sous **Cartes mentales récentes**, activez ou désactivez la liste, fixez sa longueur (1 à 50) et videz-la.
 - **Modifier :** l’effet du glisser et du double-clic sur une zone vide, ce que déplace un sujet ou le sujet central quand on le fait glisser, ce que comprend la copie et comment les sujets, le texte d’autres programmes et les images sont collés. Ainsi que la réduction des grandes images à l’insertion (1600 pixels par défaut), l’ouverture du lien d’un clic sur le signe de lien et les étapes d’annulation (10 à 1000).
-- **Orthographe :** vérification pendant la saisie et dictionnaire.
+- **Orthographe :** vérification pendant la saisie, dictionnaire et correction automatique.
 - **Gantt :** ce que montre la frise chronologique (année, semaines avec ou sans « S », ligne à la date du jour) et si et comment apparaissent les barres récapitulatives (forme, couleur, avancement), ainsi que le plan de référence et les retards.
 - **Polices :** police de l’interface (ruban, menus et boîtes de dialogue) et police par défaut des nouvelles cartes, avec des exemples.
 - **Enregistrer :** enregistrement auto et intervalle de la sauvegarde de secours.

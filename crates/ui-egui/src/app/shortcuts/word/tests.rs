@@ -48,3 +48,94 @@ fn outline_keys_move_fold_and_show_levels() {
     press(&mut app, Key::F3, None, Modifiers::SHIFT);
     assert_eq!(app.s.map.nodes[b].text, "B");
 }
+
+/// Mitte › a (a1, a2), b
+fn plan() -> (Mindfrei, [NodeId; 4]) {
+    let mut m = Map::new("Plan");
+    let a = m.add_child(m.root, "a");
+    let ids = [a, m.add_child(a, "a1"), m.add_child(a, "a2"), m.add_child(m.root, "b")];
+    let mut app = app(m);
+    press(&mut app, Key::F20, None, Modifiers::NONE);
+    (app, ids)
+}
+
+#[test]
+fn f4_and_redo_repeat_the_last_step() {
+    let (mut app, [a, a1, a2, b]) = plan();
+    let ctrl = Modifiers { ctrl: true, ..Modifiers::COMMAND };
+    app.s.sel = a;
+    press(&mut app, Key::I, None, ctrl);
+    assert!(app.s.map.nodes[a].italic);
+    app.s.sel = a1;
+    app.multi = [a2].into();
+    press(&mut app, Key::F4, None, Modifiers::NONE);
+    assert_eq!([a1, a2].map(|i| app.s.map.nodes[i].italic), [true; 2]);
+    assert_eq!((app.s.sel, app.multi.len()), (a1, 1), "die Auswahl bleibt");
+    app.multi.clear();
+    app.s.sel = b;
+    press(&mut app, Key::Y, None, ctrl);
+    assert!(app.s.map.nodes[b].italic);
+    // gibt es etwas wiederherzustellen, geht das vor
+    press(&mut app, Key::Z, None, ctrl);
+    app.s.sel = a1;
+    press(&mut app, Key::Y, None, ctrl);
+    assert!(app.s.map.nodes[b].italic);
+    assert_eq!(app.s.undo.len(), 3);
+}
+
+#[test]
+fn shift_and_arrows_grow_and_shrink_the_selection() {
+    let (mut app, [a, a1, a2, _]) = plan();
+    app.view = View::Outline;
+    app.s.sel = a;
+    let sorted = |app: &Mindfrei| {
+        let mut t = app.targets();
+        t.sort_unstable();
+        t
+    };
+    press(&mut app, Key::ArrowDown, None, Modifiers::SHIFT);
+    press(&mut app, Key::ArrowDown, None, Modifiers::SHIFT);
+    assert_eq!((sorted(&app), app.s.sel), (vec![a, a1, a2], a));
+    press(&mut app, Key::ArrowUp, None, Modifiers::SHIFT);
+    assert_eq!(sorted(&app), [a, a1]);
+    press(&mut app, Key::ArrowUp, None, Modifiers::SHIFT);
+    assert_eq!(sorted(&app), [a]);
+    // eine andere Auswahl beginnt von vorn
+    press(&mut app, Key::ArrowDown, None, Modifiers::SHIFT);
+    app.multi.clear();
+    app.s.sel = a2;
+    press(&mut app, Key::ArrowUp, None, Modifiers::SHIFT);
+    assert_eq!(sorted(&app), [a1, a2]);
+    press(&mut app, Key::ArrowUp, None, Modifiers::NONE);
+    assert_eq!(app.targets(), [a1], "ohne Umschalt bleibt nur der nächste Punkt");
+    // auf der Map geht es nach der Lage
+    app.view = View::Map;
+    app.s.sel = a;
+    press(&mut app, Key::ArrowRight, None, Modifiers::SHIFT);
+    assert_eq!(app.targets().len(), 2);
+}
+
+#[test]
+fn styles_spacing_and_the_ends_of_the_map() {
+    let (mut app, [a, .., b]) = plan();
+    let ctrl = Modifiers { ctrl: true, ..Modifiers::COMMAND };
+    app.s.sel = a;
+    let style = |app: &Mindfrei| mindfrei_core::topic_styles::current(&app.s.map.nodes[a]).map(|s| s.id);
+    press(&mut app, Key::Num1, None, ctrl | Modifiers::ALT);
+    assert_eq!(style(&app), Some("title"));
+    press(&mut app, Key::Num2, None, ctrl | Modifiers::ALT);
+    assert_eq!(style(&app), Some("heading"));
+    press(&mut app, Key::N, None, ctrl | Modifiers::SHIFT);
+    assert_eq!(style(&app), Some("standard"));
+    let plain = app.s.map.nodes[a].clone();
+    press(&mut app, Key::Num5, None, ctrl);
+    assert!(app.s.map.nodes[a] != plain && app.edit.is_none());
+    press(&mut app, Key::End, None, ctrl);
+    assert_eq!(app.s.sel, b);
+    press(&mut app, Key::Home, None, ctrl);
+    assert_eq!(app.s.sel, app.s.map.root);
+    // die letzte Suche ohne Fenster
+    app.last_find = "a".into();
+    press(&mut app, Key::F4, None, Modifiers::SHIFT);
+    assert_eq!(app.s.sel, a);
+}

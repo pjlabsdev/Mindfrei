@@ -6,7 +6,7 @@ impl Session {
     pub fn new(mut map: Map) -> Self {
         map.page_index = map.page_index.min(map.pages.len());
         let sel = map.root;
-        Session { map, path: None, dirty: false, dirty_before: false, sel, undo: History::default(), redo: History::default(), clipboard: None, ui_requests: Vec::new(), quiet: false, bundled: false, password: None, new_document: false, unchanged: None, disk: None, recorder: None }
+        Session { map, path: None, dirty: false, dirty_before: false, sel, undo: History::default(), redo: History::default(), clipboard: None, ui_requests: Vec::new(), quiet: false, bundled: false, password: None, new_document: false, unchanged: None, disk: None, recorder: None, last: None, noting: false }
     }
 
     pub fn open(path: impl Into<PathBuf>) -> Result<Self> {
@@ -124,10 +124,14 @@ impl Session {
     /// Führt einen Befehl aus. Bei einem Fehler bleibt die Map unverändert.
     pub fn execute(&mut self, id: &str, params: Json) -> Result<Json> {
         self.unchanged = None;
-        crate::watch::command(id, params, 1, self.quiet, |params| {
-            let (spec, target) = self.ready(id, &params)?;
-            self.carry_out(spec, target, params)
-        })
+        let noted = params.clone();
+        let run = |s: &mut Self| {
+            crate::watch::command(id, params, 1, s.quiet, |params| {
+                let (spec, target) = s.ready(id, &params)?;
+                s.carry_out(spec, target, params)
+            })
+        };
+        self.noting(vec![(id, &noted)], run, |v| v.get("id").and_then(Json::as_u64).map(|n| n as usize))
     }
 
     fn carry_out(&mut self, spec: &'static CommandSpec, target: NodeId, params: Json) -> Result<Json> {
@@ -203,7 +207,8 @@ impl Session {
 
     /// Wie `execute_many`, dazu der Grund, wenn es bei einem Teil der Punkte nicht ging.
     pub fn execute_each(&mut self, ids: &[NodeId], id: &str, params: Json) -> Result<(usize, Option<String>)> {
-        crate::watch::command(id, params, ids.len(), self.quiet, |params| self.for_each(ids, id, params))
+        let noted = params.clone();
+        self.noting(vec![(id, &noted)], |s| crate::watch::command(id, params, ids.len(), s.quiet, |params| s.for_each(ids, id, params)), |_| None)
     }
 
     fn for_each(&mut self, ids: &[NodeId], id: &str, params: Json) -> Result<(usize, Option<String>)> {
@@ -273,6 +278,11 @@ impl Session {
 
     /// Führt mehrere Befehle als einen Schritt im Verlauf aus – alle oder keinen.
     pub fn execute_steps(&mut self, label: &str, steps: Vec<(&str, Json)>) -> Result<Vec<Json>> {
+        let noted = steps.clone();
+        self.noting(noted.iter().map(|(id, p)| (*id, p)).collect(), |s| s.in_steps(label, steps), |_| None)
+    }
+
+    fn in_steps(&mut self, label: &str, steps: Vec<(&str, Json)>) -> Result<Vec<Json>> {
         let (before, sel, dirty) = (self.map.clone(), self.sel, self.dirty);
         let first = steps.iter().map(|s| s.0).find(|c| crate::macros::allowed(c)).unwrap_or_default().to_string();
         self.rec_begin(&first);
@@ -295,6 +305,10 @@ impl Session {
     /// Mehrere Befehle als ein Verlaufsschritt (OK in einem Dialog). Jeder Schritt gilt für alle
     /// `ids`, ohne `ids` einmal für die ganze Map. Schlägt einer fehl, bleibt die Map unverändert.
     pub fn execute_batch(&mut self, label: &str, ids: &[NodeId], steps: &[(&str, Json)]) -> Result<()> {
+        self.noting(steps.iter().map(|(id, p)| (*id, p)).collect(), |s| s.in_batch(label, ids, steps), |_| None)
+    }
+
+    fn in_batch(&mut self, label: &str, ids: &[NodeId], steps: &[(&str, Json)]) -> Result<()> {
         let before = (self.map.clone(), self.sel, self.dirty);
         let first = steps.iter().map(|s| s.0).find(|c| crate::macros::allowed(c)).unwrap_or_default().to_string();
         self.rec_begin(&first);

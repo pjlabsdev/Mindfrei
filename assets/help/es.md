@@ -118,6 +118,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 - Un clic selecciona un tema. `⌘`-clic o Mayús-clic añade más temas a la selección.
 - Arrastrar en un espacio vacío dibuja un rectángulo de selección. Al arrastrar más allá del borde, el lienzo se desplaza, igual que al arrastrar temas.
 - `⌘A` selecciona todo, `⇧⌘A` todos los temas del mismo nivel, `⌘⌥A` el nivel siguiente, `⌥A` todos los temas del mismo tipo.
+- `⇧` más las flechas amplía la selección tema por tema; un paso atrás quita el último. `⌘Inicio` va al tema central y `⌘Fin` al último tema.
 - **Inicio › Seleccionar** ofrece además: seleccionar rama, invertir selección, todos los temas libres, todos los temas con contorno, resumen, globo, nota y más.
 - Lo que haga con varios temas seleccionados (fuente, color, eliminar…) se aplica a todos a la vez.
 
@@ -131,6 +132,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 - Con el ratón: arrastre el tema. Si **Organizar › Posición libre** está activada (valor predeterminado), lo mueve libremente junto con sus subtemas; mantenga `Alt` al soltar para colgarlo del tema que está bajo el ratón. Si «Posición libre» está desactivada, arrastrar cuelga el tema en otro sitio y `Mayús` + arrastrar lo mueve libremente.
 - Si hay varios temas seleccionados y arrastra uno de ellos, toda la selección se mueve con él y conserva sus distancias. También al colgarlos en otro sitio. Los temas bloqueados se quedan en su lugar.
 - El tema central: al arrastrarlo se mueve solo ese tema; las ramas, la hoja y el lienzo no se mueven. Con `Mayús` arrastra todo el mapa. En la configuración, en **Editar**, elige qué se aplica sin tecla, también mover el lienzo como antes. Si «Posición libre» está desactivada, queda fijo; entonces solo `Mayús` + arrastrar lo mueve.
+- Al arrastrar con `Ctrl` (Mac: `⌥`) se crea una copia y el original se queda en su sitio. Si la posición libre está desactivada, suéltela sobre otro tema.
 - `⌘⌥` más las flechas desplaza un tema libremente en pasos pequeños.
 - **Organizar › Restablecer posición** anula la posición libre (con `Mayús`: en todo el mapa).
 
@@ -150,6 +152,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 
 - `Supr` elimina el tema con todos sus subtemas.
 - `⌘Z` deshace, `⇧⌘Z` rehace. El historial abarca todos los pasos desde que se abrió el mapa. El número máximo de pasos (200 de forma predeterminada) se define en la configuración, en «Editar».
+- `F4` repite el último paso en el tema seleccionado, por ejemplo un color o un subtema nuevo. `⌘Y` hace lo mismo cuando no hay nada que rehacer.
 - **Revisar › Proteger › Bloquear tema** protege un tema contra la edición, el movimiento y la eliminación.
 
 ## Más herramientas para temas
@@ -618,7 +621,7 @@ Debajo de la vista previa puede ampliar y reducir la hoja, mostrarla al ancho de
 ## Buscar y reemplazar
 
 - `⌘F` pone el cursor en el cuadro de búsqueda a la derecha de la cinta. Las coincidencias se resaltan mientras escribe; `Enter` salta a la siguiente. La lista de la izquierda muestra todas las coincidencias, también las de notas, tablas y comentarios; un clic lleva hasta ellas.
-- `⌘H` abre **Buscar y reemplazar**. La ventana sigue abierta mientras trabaja en el mapa. **Buscar siguiente** muestra la siguiente coincidencia; **Reemplazar** cambia el tema seleccionado y continúa.
+- `⌘H` abre **Buscar y reemplazar**. La ventana sigue abierta mientras trabaja en el mapa. **Buscar siguiente** muestra la siguiente coincidencia; **Reemplazar** cambia el tema seleccionado y continúa. **Solo palabras completas** encuentra «sol», pero no «solar». `⇧F4` busca la siguiente coincidencia sin la ventana.
 
 ## Ortografía
 
@@ -627,6 +630,7 @@ Debajo de la vista previa puede ampliar y reducir la hoja, mostrarla al ancho de
 - **Clic derecho al escribir** sobre una palabra subrayada muestra sugerencias. Un clic en una de ellas sustituye la palabra. Debajo están **Ignorar**, **Agregar al diccionario** y el portapapeles.
 - Mindfrei usa los diccionarios instalados en el sistema (Hunspell, por ejemplo de LibreOffice). En Mac también funciona sin ellos: entonces revisa el propio sistema, como en Mail y Notas. El diccionario se elige en **Revisar › Idioma**. Las palabras que añade van a su diccionario personal.
 - **Contar palabras** indica los temas, palabras y caracteres de todo el mapa o de los temas seleccionados.
+- **Autocorrección:** al escribir, `(c)` se convierte en ©, `-->` en → y «DOs» en «Dos». `⌘Z` justo después restaura lo escrito. Se desactiva en **Archivo › Configuración › Ortografía**.
 
 # Configuración {#einstellungen}
 
@@ -635,7 +639,7 @@ Debajo de la vista previa puede ampliar y reducir la hoja, mostrarla al ancho de
 - **General:** su nombre para los comentarios; aspecto claro, oscuro o del sistema; lienzo; color de énfasis; qué aparece al iniciar (el último archivo abierto, la página de inicio o un mapa vacío); minibarra de formato (activada o no, barra o círculo, posición), animaciones e información emergente, por separado para botones con texto y para iconos, además del tiempo de espera en segundos. En **Avisos** se elige si Mindfrei muestra el motivo cuando una función no está disponible y cuánto tiempo permanece el aviso.
 - **Visualización:** zoom al abrir (ajustar a la ventana o 100 %), panel lateral y mapa general. En **Mapas mentales recientes** se activa o desactiva la lista, se fija su longitud (1 a 50) y se vacía.
 - **Editar:** qué hacen arrastrar y el doble clic en una zona vacía, qué mueve arrastrar un tema y el tema central, qué incluye copiar y cómo se pegan los temas, el texto de otros programas y las imágenes. Además, si las imágenes grandes se reducen al insertarlas (1600 píxeles de forma predeterminada), si un clic en la marca de enlace abre el enlace y los pasos para deshacer (10 a 1000).
-- **Ortografía:** revisión al escribir y diccionario.
+- **Ortografía:** revisión al escribir, diccionario y autocorrección.
 - **Gantt:** qué muestra la línea de tiempo (año, semanas con o sin «S», línea en el día de hoy) y si aparecen las barras de resumen y cómo (forma, color, progreso), además de la línea base y lo atrasado.
 - **Fuentes:** fuente de la interfaz (cinta, menús y diálogos) y fuente predeterminada de los mapas nuevos, con muestras.
 - **Guardar:** autoguardado e intervalo de la copia de recuperación.

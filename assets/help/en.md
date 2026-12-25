@@ -118,6 +118,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 - A click selects a topic. `⌘`-click or Shift-click adds more topics to the selection.
 - Dragging on empty space draws a selection box. Drag past the edge and the canvas scrolls along, just as when dragging topics.
 - `⌘A` selects everything, `⇧⌘A` all topics on the same level, `⌘⌥A` the next level, `⌥A` all topics of the same type.
+- `⇧` plus the arrow keys extends the selection topic by topic; one step back removes the last one again. `⌘Home` goes to the central topic, `⌘End` to the last topic.
 - **Home › Select** also offers: select branch, invert selection, all floating topics, all topics with a boundary, summary, callout, note and more.
 - Whatever you do with several selected topics (font, color, delete …) applies to all of them at once.
 
@@ -131,6 +132,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 - With the mouse: drag the topic. When **Arrange › Free position** is on (the default), you move it freely together with its subtopics; hold `Alt` when you release it to attach it to the topic under the mouse. When “Free position” is off, dragging re-attaches the topic, and `Shift` + drag moves it freely.
 - When several topics are selected and you drag one of them, the whole selection moves along and keeps its spacing. This also applies to re-attaching. Locked topics stay where they are.
 - The central topic: dragging moves only this topic; branches, sheet and canvas stay where they are. Hold `Shift` to drag the whole map. In the settings under **Edit** you choose what applies without a key, including moving the canvas as before. When “Free position” is off, it stays fixed; then only `Shift` + drag moves it.
+- Drag with `Ctrl` (Mac: `⌥`) to make a copy; the original stays where it is. If free positioning is off, drop it on another topic.
 - `⌘⌥` plus the arrow keys nudges a topic freely in small steps.
 - **Arrange › Reset position** removes the free position again (with `Shift`: for the whole map).
 
@@ -150,6 +152,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 
 - `Delete` removes the topic with all its subtopics.
 - `⌘Z` undoes, `⇧⌘Z` redoes. The history covers every step since the map was opened. The maximum number of steps (200 by default) is set in the options under “Edit”.
+- `F4` repeats the last step on the selected topic, for example a color or a new subtopic. `⌘Y` does the same when there is nothing to redo.
 - **Review › Protect › Lock topic** protects a topic against editing, moving and deleting.
 
 ## More tools for topics
@@ -618,7 +621,7 @@ Below the preview you can zoom in and out, show the page width or choose **Fit t
 ## Find and replace
 
 - `⌘F` puts the cursor into the search box on the right of the ribbon. Matches are highlighted while you type; `Enter` jumps to the next one. The list on the left shows every match, including those in notes, tables and comments; a click takes you there.
-- `⌘H` opens **Find and replace**. The window stays open while you work in the map. **Find next** shows the next match, **Replace** changes the selected topic and moves on.
+- `⌘H` opens **Find and replace**. The window stays open while you work in the map. **Find next** shows the next match, **Replace** changes the selected topic and moves on. **Find whole words only** finds “art” but not “party”. `⇧F4` finds the next match without the window.
 
 ## Spelling
 
@@ -627,6 +630,7 @@ Below the preview you can zoom in and out, show the page width or choose **Fit t
 - **Right-click while typing** on an underlined word to see suggestions. Click one to replace the word. Below them are **Ignore**, **Add to dictionary** and the clipboard.
 - Mindfrei uses the dictionaries installed on the system (Hunspell, for example from LibreOffice). On a Mac it also works without them: the system itself then checks, as in Mail and Notes. You choose the dictionary under **Review › Language**. Words you add go into your personal dictionary.
 - **Word count** gives the topics, words and characters of the whole map or of the selected topics.
+- **AutoCorrect:** While you type, `(c)` becomes ©, `-->` becomes → and “TWo” becomes “Two”. `⌘Z` right afterwards restores what you typed. You can switch it off under **File › Settings › Spelling**.
 
 # Settings {#einstellungen}
 
@@ -635,7 +639,7 @@ Below the preview you can zoom in and out, show the page width or choose **Fit t
 - **General:** your name for comments; light, dark or system appearance; canvas; accent color; what appears at startup (the last opened file, the start page or a blank map); mini toolbar (on or off, toolbar or circle, position), animations and tooltips, separately for buttons with a label and for icons, plus the delay in seconds. Under **Notices** you choose whether Mindfrei shows the reason when a function is not available, and how long the notice stays.
 - **Display:** zoom when opening (fit to window or 100 %), side panel and overview map. Under **Recent mind maps** you turn the list on or off, set its length (1 to 50) and clear it.
 - **Edit:** what dragging and double-clicking an empty area do, what dragging a topic and the central topic moves, what copying includes and how topics, text from other programs and images are pasted. Also whether large images are shrunk when inserted (1600 pixels by default), whether clicking the link mark opens the link, and the undo steps (10 to 1000).
-- **Spelling:** checking as you type and the dictionary.
+- **Spelling:** checking as you type, the dictionary and AutoCorrect.
 - **Gantt:** what the timeline shows (year, calendar weeks with or without “W”, line at today’s date) and whether and how summary bars appear (shape, color, progress), plus baseline and overdue tasks.
 - **Fonts:** interface font (ribbon, menus and dialogs) and default font for new maps, with samples.
 - **Save:** AutoSave and the crash recovery interval.

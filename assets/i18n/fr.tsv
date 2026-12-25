@@ -4600,6 +4600,7 @@ Vorige / nächste Seite	Page précédente / suivante
 ⌘+ / ⌘−	⌘+ / ⌘−
 Kontextmenü öffnen	Ouvrir le menu contextuel
 Umschalt+F10	Maj+F10
+⇧Pfeiltasten	⇧Touches fléchées
 ⌥⇧Pfeiltasten	⌥⇧Touches fléchées
 ⌃⇧Pfeiltasten	⌃⇧Touches fléchées
 Ebene und Reihenfolge ändern	Modifier le niveau et l’ordre
@@ -4611,3 +4612,24 @@ Alles ein- und ausklappen	Tout développer et réduire
 {}: Der Datenträger ist schreibgeschützt	{} : le disque est protégé en écriture
 {}: Die Datei oder ihren Ordner gibt es nicht	{} : le fichier ou son dossier n’existe pas
 eingeklappt	réduit
+Während der Aufnahme eines Makros lässt sich kein Schritt wiederholen	Impossible de répéter une action pendant l'enregistrement d'une macro
+Es gibt noch keinen Schritt, der sich wiederholen lässt	Il n'y a pas encore d'action à répéter
+Letzten Schritt wiederholen	Répéter la dernière action
+Der letzte Schritt gilt hier schon	La dernière action s'applique déjà ici
+Wiederholt: {}	Répété : {}
+Auswahl erweitern	Étendre la sélection
+AutoKorrektur	Correction automatique
+⌘Pos1 / ⌘Ende	⌘Début / ⌘Fin
+Formatvorlage Titel / Überschrift / Standard	Style Titre principal / Titre / Standard
+Nur ganzes Wort suchen	Mot entier
+Punkt kopieren	Copier le sujet
+Strg + Punkt ziehen	Ctrl + glisser un sujet
+⌥ + Punkt ziehen	⌥ + glisser un sujet
+Zeichenfolgen durch Symbole ersetzen	Remplacer des suites de caractères par des symboles
+Zeilenabstand 1 / 1,5 / 2	Interligne 1 / 1,5 / 2
+Zum Anfang / Ende der Map	Au début / à la fin de la carte
+Zwei Großbuchstaben am Wortanfang korrigieren	Corriger deux majuscules en début de mot
+Beim Schreiben wird (c) zu ©, --> zu → und ... zu …. ⌘Z gleich danach stellt das Getippte wieder her.	Pendant la saisie, (c) devient ©, --> devient → et ... devient …. ⌘Z juste après rétablit ce que vous avez tapé.
+Aus „ZWei“ wird „Zwei“. Abkürzungen wie „PCs“ und „MBit“ bleiben.	« DEux » devient « Deux ». Les abréviations comme « PCs » et « MBit » restent.
+{} Punkte kopiert	{} sujets copiés
+Punkt kopiert	Sujet copié

@@ -137,7 +137,12 @@ impl Mindfrei {
                 self.undo();
             }
             if consume(cmd, Key::Y) {
-                self.redo();
+                // wie in Word: gibt es nichts wiederherzustellen, noch einmal der letzte Schritt
+                if self.s.redo.is_empty() && self.s.last_step().is_some() {
+                    self.run("edit.repeat");
+                } else {
+                    self.redo();
+                }
             }
         }
         if self.edit.is_none() && !text_focus && !self.key_rec.recording {
@@ -192,7 +197,8 @@ impl Mindfrei {
         if consume(Modifiers::NONE, Key::F1) {
             self.run("help.manual");
         }
-        if consume(cmd, Key::N) {
+        // Strg+Umschalt+N ist die Formatvorlage „Standard“
+        if !ctx.input(|i| i.modifiers.shift) && consume(cmd, Key::N) {
             // wie „Datei › Neu“: leere Vorlage mit der eingestellten Standardschrift
             self.request(Pending::Template(0));
         }

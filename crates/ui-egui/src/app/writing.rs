@@ -33,6 +33,10 @@ impl Mindfrei {
         if self.edit.is_none() {
             return;
         }
+        // gilt dem, was die AutoKorrektur eben ersetzt hat; sonst gehört Strg+Z dem Textfeld
+        if ctx.input(|i| i.modifiers.matches_exact(Modifiers::COMMAND) && i.key_pressed(Key::Z)) && self.undo_auto_fix(ctx) {
+            ctx.input_mut(|i| i.consume_key(Modifiers::COMMAND, Key::Z));
+        }
         for (m, k, id) in KEYS {
             if ctx.input_mut(|i| i.modifiers.matches_exact(m) && i.consume_key(m, k)) {
                 self.run_while_writing(id);

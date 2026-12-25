@@ -137,6 +137,10 @@ pub struct Session {
     pub disk: Option<(PathBuf, u64)>,
     /// laufende Aufnahme eines Makros
     pub recorder: Option<crate::macros::Recorder>,
+    /// letzter Schritt an einem Thema, für `edit.repeat`
+    pub(crate) last: Option<crate::macros::Last>,
+    /// ein Schritt läuft gerade: was er selbst aufruft, gehört zu ihm
+    pub(crate) noting: bool,
 }
 
 impl Default for Session {

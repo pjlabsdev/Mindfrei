@@ -67,6 +67,7 @@ pub const MENUS: &[(&str, &[Item])] = &[
         &[
             Key("Rückgängig", "Cmd+KeyZ"),
             Key("Wiederholen", "Cmd+Shift+KeyZ"),
+            Run("Letzten Schritt wiederholen", "edit.repeat", None),
             Sep,
             Key("Ausschneiden", "Cmd+KeyX"),
             Key("Kopieren", "Cmd+KeyC"),

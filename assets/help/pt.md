@@ -118,6 +118,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 - Um clique seleciona um tópico. `⌘`-clique ou Shift-clique adiciona mais tópicos à seleção.
 - Arrastar em um espaço vazio desenha um retângulo de seleção. Ao arrastar além da borda, a área de trabalho acompanha, assim como ao arrastar tópicos.
 - `⌘A` seleciona tudo, `⇧⌘A` todos os tópicos do mesmo nível, `⌘⌥A` o nível seguinte, `⌥A` todos os tópicos do mesmo tipo.
+- `⇧` mais as setas estende a seleção tópico por tópico; um passo para trás retira o último. `⌘Home` vai para o tópico central e `⌘End` para o último tópico.
 - **Página Inicial › Selecionar** oferece ainda: selecionar ramo, inverter seleção, todos os tópicos livres, todos os tópicos com contorno, resumo, balão, nota e mais.
 - O que você fizer com vários tópicos selecionados (fonte, cor, excluir…) vale para todos ao mesmo tempo.
 
@@ -131,6 +132,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 - Com o mouse: arraste o tópico. Se **Organizar › Posição livre** estiver ligada (padrão), você o move livremente com os subtópicos; segure `Alt` ao soltar para pendurá-lo no tópico sob o mouse. Se “Posição livre” estiver desligada, arrastar pendura o tópico em outro lugar e `Shift` + arrastar move livremente.
 - Se vários tópicos estiverem selecionados e você arrastar um deles, toda a seleção vai junto e mantém as distâncias. Isso também vale ao pendurar em outro lugar. Tópicos bloqueados ficam onde estão.
 - O tópico central: arrastar move somente esse tópico; ramos, folha e área de trabalho ficam no lugar. Com `Shift` você arrasta o mapa inteiro. Nas configurações, em **Editar**, você escolhe o que vale sem tecla, inclusive mover a área de trabalho como antes. Com “Posição livre” desativada, ele fica fixo; então só `Shift` + arrastar o move.
+- Ao arrastar com `Ctrl` (Mac: `⌥`), você cria uma cópia e o original fica no lugar. Se a posição livre estiver desligada, solte-a sobre outro tópico.
 - `⌘⌥` mais as setas desloca um tópico livremente em pequenos passos.
 - **Organizar › Redefinir posição** desfaz a posição livre (com `Shift`: no mapa inteiro).
 
@@ -150,6 +152,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 
 - `Delete` exclui o tópico com todos os subtópicos.
 - `⌘Z` desfaz, `⇧⌘Z` refaz. O histórico abrange todas as etapas desde a abertura do mapa. O número máximo de etapas (200 por padrão) é definido nas configurações, em “Editar”.
+- `F4` repete o último passo no tópico selecionado, por exemplo uma cor ou um novo subtópico. `⌘Y` faz o mesmo quando não há nada para refazer.
 - **Revisão › Proteger › Bloquear tópico** protege um tópico contra edição, movimentação e exclusão.
 
 ## Mais ferramentas para tópicos
@@ -618,7 +621,7 @@ Abaixo da pré-visualização você amplia e reduz a folha, mostra a largura da 
 ## Localizar e substituir
 
 - `⌘F` coloca o cursor na caixa de pesquisa à direita da faixa de opções. As ocorrências são destacadas enquanto você digita; `Enter` vai para a próxima. A lista à esquerda mostra todas as ocorrências, também as de notas, tabelas e comentários; um clique leva até elas.
-- `⌘H` abre **Localizar e substituir**. A janela continua aberta enquanto você trabalha no mapa. **Localizar seguinte** mostra o próximo resultado; **Substituir** altera o tópico selecionado e continua.
+- `⌘H` abre **Localizar e substituir**. A janela continua aberta enquanto você trabalha no mapa. **Localizar seguinte** mostra o próximo resultado; **Substituir** altera o tópico selecionado e continua. **Localizar apenas palavras inteiras** encontra “sol”, mas não “solar”. `⇧F4` vai para o próximo resultado sem a janela.
 
 ## Ortografia
 
@@ -627,6 +630,7 @@ Abaixo da pré-visualização você amplia e reduz a folha, mostra a largura da 
 - **Clicar com o botão direito ao digitar** numa palavra sublinhada mostra sugestões. Um clique numa delas substitui a palavra. Abaixo estão **Ignorar**, **Adicionar ao dicionário** e a área de transferência.
 - O Mindfrei usa os dicionários instalados no sistema (Hunspell, por exemplo do LibreOffice). No Mac também funciona sem eles: o próprio sistema verifica, como no Mail e nas Notas. O dicionário é escolhido em **Revisão › Idioma**. Palavras que você adiciona vão para o seu dicionário pessoal.
 - **Contar palavras** informa os tópicos, palavras e caracteres do mapa inteiro ou dos tópicos selecionados.
+- **Correção automática:** ao digitar, `(c)` vira ©, `-->` vira → e “DOis” vira “Dois”. `⌘Z` logo em seguida restaura o que você digitou. Ela pode ser desligada em **Arquivo › Configurações › Ortografia**.
 
 # Configurações {#einstellungen}
 
@@ -635,7 +639,7 @@ Abaixo da pré-visualização você amplia e reduz a folha, mostra a largura da 
 - **Geral:** seu nome para comentários; aparência clara, escura ou do sistema; área de trabalho; cor de destaque; o que aparece ao iniciar (o último arquivo aberto, a página inicial ou um mapa vazio); minibarra de formatação (ativada ou não, barra ou círculo, posição), animações e dicas de tela, separadamente para botões com texto e para ícones, além do tempo de espera em segundos. Em **Avisos** você escolhe se o Mindfrei mostra o motivo quando uma função não está disponível e por quanto tempo o aviso fica na tela.
 - **Exibição:** zoom ao abrir (ajustar à janela ou 100 %), painel lateral e mapa geral. Em **Mapas mentais recentes** você ativa ou desativa a lista, define o tamanho (1 a 50) e a limpa.
 - **Editar:** o que arrastar e clicar duas vezes em uma área vazia fazem, o que arrastar um tópico e o tópico central move, o que copiar inclui e como tópicos, texto de outros programas e imagens são colados. Além disso, se imagens grandes são reduzidas ao inserir (1600 pixels por padrão), se clicar no sinal de link abre o link e as etapas para desfazer (10 a 1000).
-- **Ortografia:** verificação ao digitar e dicionário.
+- **Ortografia:** verificação ao digitar, dicionário e correção automática.
 - **Gantt:** o que a linha do tempo mostra (ano, semanas com ou sem “S”, linha no dia de hoje) e se e como as barras de resumo aparecem (forma, cor, progresso), além da linha de base e dos atrasos.
 - **Fontes:** fonte da interface (faixa de opções, menus e caixas de diálogo) e fonte padrão de novos mapas, com amostras.
 - **Salvar:** salvamento automático e intervalo da cópia de recuperação.

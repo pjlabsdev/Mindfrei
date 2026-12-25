@@ -118,6 +118,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 - Klick wählt einen Punkt. `⌘`-Klick oder Umschalt-Klick fügt weitere Punkte zur Auswahl hinzu.
 - Ziehen im Leeren zieht einen Auswahlrahmen auf. Über den Rand gezogen, läuft die Fläche mit, ebenso beim Ziehen von Punkten.
 - `⌘A` wählt alles, `⇧⌘A` alle Punkte der gleichen Ebene, `⌘⌥A` die nächste Ebene, `⌥A` alle Punkte des gleichen Typs.
+- `⇧` plus Pfeiltasten erweitert die Auswahl Punkt für Punkt, ein Schritt zurück nimmt den letzten wieder heraus. `⌘Pos1` geht zum zentralen Thema, `⌘Ende` zum letzten Punkt.
 - **Start › Auswählen** bietet außerdem: Ast auswählen, Auswahl umkehren, alle freien Themen, alle Punkte mit Umrandung, Zusammenfassung, Callout, Notiz und mehr.
 - Was Sie mit mehreren ausgewählten Punkten tun (Schrift, Farbe, Löschen …), wirkt auf alle gleichzeitig.
 
@@ -131,6 +132,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 - Mit der Maus: Ziehen Sie den Punkt. Ist **Gestalten › Freie Lage** an (Standard), verschieben Sie ihn frei samt seinen Unterpunkten; halten Sie beim Loslassen `Alt`, wird er an den Punkt unter der Maus gehängt. Ist „Freie Lage“ aus, hängt Ziehen den Punkt um, und `Umschalt` + Ziehen verschiebt frei.
 - Sind mehrere Punkte ausgewählt und Sie ziehen einen davon, geht die ganze Auswahl mit und behält ihre Abstände. Das gilt auch beim Umhängen. Gesperrte Punkte bleiben liegen.
 - Das zentrale Thema: Ziehen verschiebt nur dieses Thema; Äste, Blatt und Arbeitsfläche bleiben liegen. Mit `Umschalt` ziehen Sie die ganze Map. Was ohne Taste gilt, wählen Sie in den Einstellungen unter **Bearbeiten**, auch das Verschieben der Arbeitsfläche wie früher. Ist „Freie Lage“ aus, bleibt es fest; dann verschiebt nur `Umschalt` + Ziehen.
+- Mit `Strg` (Mac: `⌥`) gezogen, entsteht eine Kopie, und das Original bleibt liegen. Ist die freie Lage aus, lassen Sie dafür auf einem anderen Punkt los.
 - `⌘⌥` plus Pfeiltasten schiebt einen Punkt in kleinen Schritten frei.
 - **Gestalten › Lage zurücksetzen** hebt die freie Verschiebung wieder auf (mit `Umschalt`: für die ganze Map).
 
@@ -150,6 +152,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 
 - `Entf` löscht den Punkt mit allen Unterpunkten.
 - `⌘Z` macht rückgängig, `⇧⌘Z` stellt wieder her. Der Verlauf reicht über alle Schritte seit dem Öffnen. Wie viele Schritte es höchstens sind (Standard 200), legen Sie in den Einstellungen unter „Bearbeiten“ fest.
+- `F4` wiederholt den letzten Schritt am ausgewählten Punkt, zum Beispiel eine Farbe oder einen neuen Unterpunkt. `⌘Y` tut dasselbe, wenn es nichts wiederherzustellen gibt.
 - **Überprüfen › Schützen › Punkt sperren** schützt einen Punkt vor Bearbeiten, Verschieben und Löschen.
 
 ## Weitere Werkzeuge für Punkte
@@ -618,7 +621,7 @@ Unter der Vorschau vergrößern und verkleinern Sie das Blatt, zeigen es in Seit
 ## Suchen und Ersetzen
 
 - `⌘F` setzt den Cursor in das Suchfeld rechts im Menüband. Schon beim Tippen werden die Treffer markiert; `Enter` springt zum nächsten. Links steht die Liste aller Fundstellen, auch aus Notizen, Tabellen und Kommentaren; ein Klick geht dorthin.
-- `⌘H` öffnet **Suchen und Ersetzen**. Das Fenster bleibt offen, während Sie in der Map arbeiten. **Weitersuchen** zeigt den nächsten Treffer, **Ersetzen** ändert den ausgewählten Punkt und geht weiter.
+- `⌘H` öffnet **Suchen und Ersetzen**. Das Fenster bleibt offen, während Sie in der Map arbeiten. **Weitersuchen** zeigt den nächsten Treffer, **Ersetzen** ändert den ausgewählten Punkt und geht weiter. **Nur ganzes Wort suchen** findet „Rad“, aber nicht „Radweg“. `⇧F4` sucht ohne Fenster weiter.
 
 ## Rechtschreibung
 
@@ -627,6 +630,7 @@ Unter der Vorschau vergrößern und verkleinern Sie das Blatt, zeigen es in Seit
 - **Rechtsklick beim Schreiben** auf ein unterstrichenes Wort zeigt Vorschläge. Ein Klick darauf ersetzt das Wort. Darunter stehen **Ignorieren**, **Zum Wörterbuch hinzufügen** und die Zwischenablage.
 - Mindfrei nutzt die Wörterbücher, die auf dem System installiert sind (Hunspell, etwa von LibreOffice). Auf dem Mac geht es auch ohne: Dann prüft das System selbst, wie in Mail und Notizen. Welches Wörterbuch gilt, stellen Sie unter **Überprüfen › Sprache** ein. Wörter, die Sie hinzufügen, landen in Ihrem eigenen Wörterbuch.
 - **Wörter zählen** nennt Punkte, Wörter und Zeichen der ganzen Map oder der ausgewählten Punkte.
+- **AutoKorrektur:** Beim Schreiben wird `(c)` zu ©, `-->` zu → und „ZWei“ zu „Zwei“. `⌘Z` gleich danach stellt das Getippte wieder her. Ausschalten lässt sie sich unter **Datei › Einstellungen › Rechtschreibung**.
 
 # Einstellungen {#einstellungen}
 
@@ -635,7 +639,7 @@ Unter der Vorschau vergrößern und verkleinern Sie das Blatt, zeigen es in Seit
 - **Allgemein:** Ihr Name für Kommentare; Darstellung hell, dunkel oder wie das System; Arbeitsfläche; Akzentfarbe; was beim Start erscheint (die zuletzt geöffnete Datei, die Startseite oder eine leere Map); kleine Formatleiste (an oder aus, Leiste oder Kreis, Platz), Animationen und Infotexte, getrennt für Schaltflächen mit Beschriftung und für Symbole, dazu die Wartezeit in Sekunden. Unter **Hinweise** wählen Sie, ob Mindfrei den Grund einblendet, wenn eine Funktion gerade nicht geht, und wie lange der Hinweis stehen bleibt.
 - **Anzeige:** Zoom beim Öffnen (an Fenster anpassen oder 100 %), Seitenleiste und Übersichtskarte. Unter **Zuletzt geöffnete Mindmaps** schalten Sie die Liste ein oder aus, legen ihre Länge fest (1 bis 50) und leeren sie.
 - **Bearbeiten:** was Ziehen und Doppelklicken auf leerer Fläche tun, was Ziehen an einem Punkt und am zentralen Thema bewegt, was Kopieren übernimmt und wie Themen, Text aus anderen Programmen und Bilder eingefügt werden. Dazu, ob große Bilder beim Einfügen verkleinert werden (Standard 1600 Pixel), ob ein Klick auf das Link-Zeichen den Link öffnet, und die Schritte für Rückgängig (10 bis 1000).
-- **Rechtschreibung:** Prüfung beim Schreiben und Wörterbuch.
+- **Rechtschreibung:** Prüfung beim Schreiben, Wörterbuch und AutoKorrektur.
 - **Gantt:** was die Zeitachse zeigt (Jahr, Kalenderwochen mit oder ohne „KW“, Linie beim heutigen Tag) und ob und wie Sammelbalken erscheinen (Form, Farbe, Fortschritt), dazu Basisplan und Überfälliges.
 - **Schriften:** Schrift der Oberfläche (Menüband, Menüs und Dialoge) und Standardschrift neuer Maps, mit Schriftbeispielen.
 - **Speichern:** AutoSpeichern und Zeitabstand der Absturzsicherung.

@@ -5,6 +5,16 @@ fn roundtrip(m: &Map) -> Map {
 }
 
 #[test]
+fn a_copy_without_a_distance_keeps_its_usual_place() {
+    let mut s = Session::new(Map::new("Mitte"));
+    let a = s.map.add_child(s.map.root, "A");
+    for (dx, at) in [(0.0, None), (40.0, Some((40.0, 0.0)))] {
+        let made = s.execute("edit.duplicate", json!({"id": a, "dx": dx})).unwrap();
+        assert_eq!(s.map.nodes[made["id"].as_u64().unwrap() as usize].offset, at);
+    }
+}
+
+#[test]
 fn open_link_returns_its_target() {
     let mut s = Session::new(Map::new("Mitte"));
     s.execute("node.addMain", json!({"text": "A"})).unwrap();

@@ -16,9 +16,11 @@ use std::path::{Path, PathBuf};
 mod play;
 mod record;
 mod refs;
+mod repeat;
 mod store;
 mod way;
 pub use record::Recorder;
+pub use repeat::Last;
 pub use store::{delete, file, load, rename, save, set_file};
 pub use way::Way;
 
@@ -48,9 +50,9 @@ fn empty(v: &Json) -> bool {
 }
 
 /// Darf ein Befehl in einem Makro stehen? Nur, was die Map ändert (dazu Kopieren); nichts, was
-/// Dateien öffnet oder speichert, und kein weiteres Makro.
+/// Dateien öffnet oder speichert, kein weiteres Makro und kein „Wiederholen“.
 pub fn allowed(cmd: &str) -> bool {
-    if cmd.starts_with("file.") || cmd.starts_with("macro.") {
+    if cmd.starts_with("file.") || cmd.starts_with("macro.") || cmd == "edit.repeat" {
         return false;
     }
     cmd == "edit.copy" || find_command(cmd).is_some_and(|c| c.undoable)
@@ -154,6 +156,7 @@ pub fn specs() -> Vec<CommandSpec> {
             undoable: true,
             run: play::command,
         },
+        repeat::spec(),
     ]
 }
 

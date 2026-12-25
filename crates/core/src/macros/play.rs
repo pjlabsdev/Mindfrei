@@ -55,7 +55,7 @@ fn run(s: &mut Session, steps: &[Step], starts: &[NodeId]) -> Result<(NodeId, us
 }
 
 /// Ein Schritt; Ergebnis: Thema für den nächsten.
-fn one(s: &mut Session, step: &Step, focus: NodeId) -> Result<NodeId> {
+pub(super) fn one(s: &mut Session, step: &Step, focus: NodeId) -> Result<NodeId> {
     if !allowed(&step.cmd) {
         return Err("in einem Makro nicht erlaubt".into());
     }

@@ -238,6 +238,7 @@ impl Mindfrei {
             "file.import" => self.request(Pending::Import),
             "edit.undo" => self.undo(),
             "edit.redo" => self.redo(),
+            "edit.repeat" => self.repeat_step(),
             other => self.run_view_file(other),
         }
     }

@@ -188,7 +188,7 @@ impl Mindfrei {
     }
 
     /// Wie `run_steps`, ohne die Auswahl wiederherzustellen; dazu die Ergebnisse der Befehle.
-    fn steps_out(&mut self, id: &str, steps: Vec<(&str, Value)>) -> Option<(Vec<Value>, bool)> {
+    pub(super) fn steps_out(&mut self, id: &str, steps: Vec<(&str, Value)>) -> Option<(Vec<Value>, bool)> {
         let label = gates::name_of(id).unwrap_or(id);
         let all = steps.len();
         let locked = |s: &(&str, Value)| {

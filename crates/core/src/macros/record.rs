@@ -150,6 +150,7 @@ impl Session {
 
     /// Die Oberfläche hat den letzten Verlaufsschritt selbst zurückgenommen.
     pub fn rec_undone(&mut self) {
+        self.last = None;
         if let Some(r) = self.recorder.as_mut().filter(|r| !r.busy) {
             r.undo();
             r.undone.pop();
@@ -165,6 +166,7 @@ impl Session {
 
     /// Schritt, den die Oberfläche ohne Befehl ausgeführt hat; er gehört zum letzten Verlaufsschritt.
     pub fn rec_append(&mut self, cmd: &str, id: NodeId, params: Json) {
+        self.note_typed(cmd, id, &params);
         let ticket = self.rec_prepare(cmd, id, &with_id(cmd, id, params));
         self.rec_done(ticket, &Json::Null, true);
     }
@@ -172,6 +174,7 @@ impl Session {
     /// Die Oberfläche hat gerade etwas ohne Befehl geändert (Tippen, Ziehen): als diesen Befehl
     /// aufzeichnen. Er gehört zum letzten Verlaufsschritt; beim Weitertippen zählt nur der letzte Stand.
     pub fn rec_typed(&mut self, cmd: &str, id: NodeId, params: Json) {
+        self.note_typed(cmd, id, &params);
         let Some((steps, page)) = self.recorder.as_ref().filter(|r| !r.busy).map(|r| (r.len(), r.page)) else { return };
         let ticket = self.rec_prepare(cmd, id, &with_id(cmd, id, params));
         if let (Some(Some(w)), Some(r)) = (&ticket.0, self.recorder.as_mut()) {

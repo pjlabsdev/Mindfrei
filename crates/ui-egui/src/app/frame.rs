@@ -73,6 +73,7 @@ impl Mindfrei {
         let ctx = root.ctx().clone();
         clicks::tick(&ctx);
         let area = self.frame_body(root);
+        self.auto_correct(&ctx);
         #[cfg(not(target_arch = "wasm32"))]
         self.take_outside(&ctx);
         // zuletzt: Der Hinweis liegt über allem und kennt jeden Klick dieses Bildes

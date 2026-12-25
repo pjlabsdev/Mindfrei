@@ -230,7 +230,8 @@ impl Mindfrei {
     pub(super) fn commit_edit(&mut self) {
         self.flush_cell();
         self.commit_label_edit();
-        let Some(e) = self.edit.take() else { return };
+        let Some(mut e) = self.edit.take() else { return };
+        self.auto_finish(e.id, &mut e.text);
         // inzwischen gelöscht oder gesperrt: die Eingabe verwerfen, ohne Verlaufseintrag
         if !self.editable(e.id) {
             return;
