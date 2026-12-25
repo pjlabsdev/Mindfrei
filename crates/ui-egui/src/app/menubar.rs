@@ -194,7 +194,19 @@ pub const MENUS: &[(&str, &[Item])] = &[
             Run("Tabelleneigenschaften …", "table.props", None),
         ],
     ),
-    ("Fenster", &[System("minimize"), System("zoom"), Sep, System("bringAllToFront")]),
+    (
+        "Fenster",
+        &[
+            System("minimize"),
+            System("zoom"),
+            Sep,
+            Run("Neues Fenster", "window.new", None),
+            Run("Nächstes Fenster", "window.next", None),
+            Run("Voriges Fenster", "window.prev", None),
+            Sep,
+            System("bringAllToFront"),
+        ],
+    ),
     (
         "Hilfe",
         &[
@@ -251,6 +263,20 @@ pub fn item(id: &str) -> Option<Item> {
     menu.1.get(i.parse::<usize>().ok()?).copied()
 }
 
+/// Fragt erst nach einer Datei: Wer abbricht, braucht kein Fenster.
+fn asks_first(it: &Item) -> bool {
+    matches!(it, Item::Key("Öffnen …", _) | Item::Run(_, "file.import" | "app.quit", _))
+}
+
+/// Geht der Eintrag auch, wenn auf dem Mac keine Mindmap offen ist?
+pub fn without_map(menu: &str, it: &Item) -> bool {
+    match it {
+        Item::Key(label, _) => ["Neu", "Öffnen …", "Bedienungshilfe"].contains(label),
+        Item::Run(_, cmd, _) => menu == "Mindfrei" || menu == "Hilfe" || ["file.import", "window.new"].contains(cmd),
+        Item::System(_) | Item::Recent | Item::Sep => true,
+    }
+}
+
 /// Auswahl im Untermenü „Zuletzt geöffnete Mindmaps“.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RecentPick {
@@ -269,7 +295,12 @@ pub fn recent_pick(id: &str) -> Option<RecentPick> {
 #[cfg(target_os = "macos")]
 mod mac;
 #[cfg(target_os = "macos")]
-pub use mac::{install, poll};
+pub use mac::{install, poll, waiting};
+/// Nur macOS hat die Leiste.
+#[cfg(not(target_os = "macos"))]
+pub fn waiting() -> bool {
+    false
+}
 
 impl super::Mindfrei {
     /// Vor dem Bild: gewählte Menüeinträge abholen (nur macOS).
@@ -279,7 +310,10 @@ impl super::Mindfrei {
             install(ctx);
             // zuerst abholen: die Nummern gelten für die Liste, die noch im Menü steht
             let picked = poll();
+            let resting = super::windows::resting();
+            mac::sync_resting(resting);
             for id in picked {
+                self.wants_window |= resting && id != "recent/clear" && !item(&id).is_some_and(|i| asks_first(&i));
                 if let Some(p) = recent_pick(&id) {
                     self.menu_recent(p);
                     continue;
@@ -316,7 +350,11 @@ impl super::Mindfrei {
     pub(super) fn menubar_run(&mut self, ctx: &egui::Context) {
         for cmd in std::mem::take(&mut self.menu_cmds) {
             match cmd {
-                "app.quit" | "app.close" => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
+                #[cfg(not(target_arch = "wasm32"))]
+                "app.quit" => self.quit(ctx),
+                #[cfg(target_arch = "wasm32")]
+                "app.quit" => {}
+                "app.close" => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
                 _ if self.modal_open() => {}
                 _ => self.run(cmd),
             }
@@ -327,6 +365,24 @@ impl super::Mindfrei {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn without_a_map_only_what_needs_none_can_be_chosen() {
+        let on: Vec<&str> = MENUS
+            .iter()
+            .flat_map(|(menu, items)| items.iter().filter(|i| without_map(menu, i)))
+            .filter_map(|i| match i {
+                Item::Key(label, _) | Item::Run(label, ..) => Some(*label),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(
+            on,
+            ["Über Mindfrei", "Einstellungen …", "Mindfrei beenden", "Neu", "Öffnen …", "Importieren …", "Neues Fenster", "Bedienungshilfe", "Tastenkürzel", "Nach Updates suchen …"]
+        );
+        let asks = MENUS.iter().flat_map(|m| m.1).filter(|i| asks_first(i)).count();
+        assert_eq!(asks, 3);
+    }
 
     #[test]
     fn every_menu_entry_works() {

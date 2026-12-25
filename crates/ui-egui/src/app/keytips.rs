@@ -125,6 +125,7 @@ pub const TABLE: &[(usize, &str, &str, &str)] = &[
     (5, "PE", "view.panel", "Eigenschaften"),
     (5, "MB", "view.ribbon", "Menüband"),
     (5, "MA", "macro.manage", "Makros"),
+    (5, "W", "window.next", "Fenster\nwechseln"),
     (6, "F", "slide.add", "Folie aus\nThema"),
     (6, "A", "slide.auto", "Automatisch erstellen"),
     (6, "L", "slide.clear", "Alle Folien löschen"),

@@ -542,6 +542,15 @@ L’espace **Fichier** (en haut à gauche) regroupe tout ce qui concerne les fic
 
 Vous pouvez aussi faire glisser des fichiers sur la fenêtre.
 
+## Plusieurs cartes à la fois
+
+Chaque carte a sa propre fenêtre : **Nouveau** et **Ouvrir** laissent la carte actuelle ouverte. Si un fichier est déjà ouvert, sa fenêtre passe au premier plan.
+
+- **Affichage › Changer de fenêtre** montre toutes les cartes ouvertes et ouvre une **nouvelle fenêtre**. `⌘F6` amène la fenêtre suivante au premier plan, `⇧⌘F6` la précédente.
+- Les paramètres s’appliquent aussitôt dans toutes les fenêtres. Le ruban et le volet latéral s’affichent ou se masquent séparément dans chaque fenêtre.
+- Fermer une fenêtre laisse les autres ouvertes. Sur Mac, Mindfrei reste ouvert même sans fenêtre : un clic sur son icône dans le Dock affiche la page d’accueil, `⌘Q` quitte le programme. Sous Windows et Linux, un double-clic sur un fichier l’ouvre dans le Mindfrei déjà lancé. Après un plantage, Mindfrei propose séparément chaque carte non enregistrée.
+- Si vous préférez qu’une carte nouvelle ou ouverte remplace la carte actuelle, désactivez **Afficher les cartes nouvelles ou ouvertes dans leur propre fenêtre** sous **Paramètres › Général**.
+
 ## Enregistrer
 
 - `⌘S` enregistre, `⇧⌘S` (ou **Enregistrer sous**) enregistre sous un autre nom ou dans un autre format.
@@ -696,7 +705,7 @@ Les sujets sont désignés par `id`, `path` (`"2/0"` est le premier sous-sujet d
 
 `mindfrei-cli mcp plan.mm` démarre un serveur MCP sur l’entrée et la sortie standard. Les assistants d’IA compatibles avec le Model Context Protocol peuvent alors lire et modifier des cartes.
 
-L’assistant voit toutes les propriétés des sujets, les relations et la mise en forme. Si une commande est impossible ou ne change rien, l’assistant en reçoit la raison. Le réglage prêt à copier se trouve à la page **Avancé** des paramètres. Les fonctions plus récentes lui sont aussi ouvertes, par exemple le planning, le cadre et le cartouche, les tableaux, l’orthographe et les macros. À l’export du diagramme de Gantt, il peut choisir l’échelle de temps, le chemin critique et les barres récapitulatives.
+L’assistant voit toutes les propriétés des sujets, les relations et la mise en forme. Si une commande est impossible ou ne change rien, l’assistant en reçoit la raison. Le réglage prêt à copier se trouve à la page **Avancé** des paramètres. Les fonctions plus récentes lui sont aussi ouvertes, par exemple le planning, le cadre et le cartouche, les tableaux, l’orthographe et les macros. À l’export du diagramme de Gantt, il peut choisir l’échelle de temps, le chemin critique et les barres récapitulatives. Il peut garder plusieurs cartes ouvertes à la fois et passer de l’une à l’autre.
 
 L’assistant travaille sur le fichier enregistré, pas dans la fenêtre ouverte. Si lui ou un autre programme a modifié le fichier pendant qu’il est ouvert ici, Mindfrei pose la question à l’enregistrement : **Enregistrer sous un autre nom** conserve les deux versions, **Remplacer** écrase l’autre. De même, l’assistant n’écrase pas vos modifications sans prévenir.
 

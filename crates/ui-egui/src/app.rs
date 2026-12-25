@@ -104,9 +104,17 @@ mod native;
 #[cfg(not(target_arch = "wasm32"))]
 mod outside;
 #[cfg(not(target_arch = "wasm32"))]
+mod one_program;
+#[cfg(not(target_arch = "wasm32"))]
 mod open_files;
 #[cfg(not(target_arch = "wasm32"))]
+mod windows;
+#[cfg(not(target_arch = "wasm32"))]
+pub use one_program::handed_over;
+#[cfg(not(target_arch = "wasm32"))]
 pub use open_files::listen_for_files;
+#[cfg(not(target_arch = "wasm32"))]
+pub use windows::{window, Windows};
 mod render;
 mod welcome;
 mod writing;
@@ -149,6 +157,16 @@ enum Pending {
     Close,
     Template(usize),
     Import,
+}
+
+/// Antwort eines Fensters auf den Wunsch, es zu schließen.
+#[derive(Clone, Copy, PartialEq, Eq, Default, Debug)]
+enum Leaving {
+    #[default]
+    No,
+    /// fragt nach oder hat eine Eingabe offen
+    Stays,
+    Goes,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
@@ -407,6 +425,18 @@ pub struct Mindfrei {
     /// Fehler, der in der offenen Rückfrage angezeigt wird (z. B. Speichern fehlgeschlagen)
     dialog_error: Option<String>,
     allow_close: bool,
+    /// Nummer des Fensters; das erste hat 0
+    window: u64,
+    /// Antwort auf den Wunsch, das Fenster zu schließen, in diesem Bild
+    leaving: Leaving,
+    /// „Nicht speichern“ beim Schließen gewählt: Bleibt das Fenster doch offen, gelten die Änderungen wieder
+    discarded: bool,
+    /// beim Start von selbst geöffnet, nicht von jemandem ausgesucht
+    auto_opened: bool,
+    /// ohne Fenster gewählt (Menüleiste des Mac): dafür braucht es wieder eines
+    wants_window: bool,
+    /// Meldung eines gescheiterten fremden Programms, die das nächste Bild abholt
+    outside: std::sync::Arc<std::sync::Mutex<Option<String>>>,
     panel_snapshot: bool,
     last_layout: Option<Rc<Layout>>,
     ribbon_tab: usize,

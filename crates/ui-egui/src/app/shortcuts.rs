@@ -12,7 +12,17 @@ impl Mindfrei {
         if self.confirm || self.recovery.is_some() {
             return;
         }
-        if !self.commit_document_edits() {
+        // was ein eigenes Fenster bekommt, ersetzt hier nichts
+        #[cfg(not(target_arch = "wasm32"))]
+        if self.elsewhere(&p) {
+            return;
+        }
+        self.replace_with(p);
+    }
+
+    /// Wie `request`, aber immer in diesem Fenster.
+    pub(super) fn replace_with(&mut self, p: Pending) {
+        if self.confirm || self.recovery.is_some() || !self.commit_document_edits() {
             return;
         }
         self.post_drafts();
@@ -27,28 +37,33 @@ impl Mindfrei {
         }
     }
 
+    /// Fragt nach der Datei zum Öffnen oder Importieren.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(super) fn pick_map(import: bool) -> Option<PathBuf> {
+        let d = native::FileDlg::new();
+        if import {
+            return d.add_filter(crate::i18n::tr("Mindmaps und Gliederungen"), crate::import::IMPORT_EXT).pick_file();
+        }
+        d.add_filter(crate::i18n::tr("Alle Mindmaps"), crate::import::IMPORT_EXT)
+            .add_filter("Mindfrei / Freeplane (.mm)", &["mm"])
+            .add_filter("EdrawMind (.emmx)", &["emmx"])
+            .add_filter("XMind (.xmind)", &["xmind"])
+            .add_filter("MindManager (.mmap)", &["mmap"])
+            .pick_file()
+    }
+
     pub(super) fn do_pending(&mut self, p: Pending) {
         match p {
             Pending::Open => {
                 #[cfg(not(target_arch = "wasm32"))]
-                if let Some(p) = native::FileDlg::new()
-                    .add_filter(crate::i18n::tr("Alle Mindmaps"), crate::import::IMPORT_EXT)
-                    .add_filter("Mindfrei / Freeplane (.mm)", &["mm"])
-                    .add_filter("EdrawMind (.emmx)", &["emmx"])
-                    .add_filter("XMind (.xmind)", &["xmind"])
-                    .add_filter("MindManager (.mmap)", &["mmap"])
-                    .pick_file()
-                {
+                if let Some(p) = Self::pick_map(false) {
                     self.load(p);
                 }
             }
             Pending::OpenPath(p) => self.load(PathBuf::from(p)),
             Pending::Import => {
                 #[cfg(not(target_arch = "wasm32"))]
-                if let Some(p) = native::FileDlg::new()
-                    .add_filter(crate::i18n::tr("Mindmaps und Gliederungen"), crate::import::IMPORT_EXT)
-                    .pick_file()
-                {
+                if let Some(p) = Self::pick_map(true) {
                     // eine Mindmap wird geöffnet, samt Frage nach dem Kennwort
                     if p.extension().is_some_and(|e| e.eq_ignore_ascii_case("mm")) {
                         return self.load(p);

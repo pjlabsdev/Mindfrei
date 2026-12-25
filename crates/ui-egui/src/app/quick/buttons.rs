@@ -111,6 +111,7 @@ fn menu_button(tab: usize, plain: &str, icon: Icon) -> Option<&'static str> {
         (4, "Schützen") => "menu.protect",
         (5, "Menüband") => "view.ribbon",
         (5, "Papier") => "menu.paperMode",
+        (5, "Fenster wechseln") => "menu.windows",
         (5, "Makros") => "menu.macros",
         (5, _) if icon == Level(1) => "view.level.1",
         (5, _) if icon == Level(2) => "view.level.2",

@@ -38,10 +38,15 @@ impl Mindfrei {
         {
             app.crash_report = extras::take_crash_report();
         }
-        let arg = std::env::args().nth(1).filter(|a| {
-            let ext = std::path::Path::new(a).extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
-            crate::import::IMPORT_EXT.contains(&ext.as_str())
-        });
+        #[cfg(not(target_arch = "wasm32"))]
+        let arg = {
+            let files = one_program::start_files();
+            open_files::more_from_start(files.get(1..).unwrap_or_default());
+            files.first().map(|p| p.to_string_lossy().into_owned())
+        };
+        #[cfg(target_arch = "wasm32")]
+        let arg = None;
+        app.auto_opened = arg.is_none();
         match arg.or(last_file) {
             Some(p) => app.load(PathBuf::from(p)),
             None if start == behaviour::StartWith::StartPage => app.backstage = Some(backstage::Page::Home),
@@ -53,7 +58,13 @@ impl Mindfrei {
     }
 
     /// Aufbau ohne Fenster: auch für Tests mit einem eigenen `egui::Context`.
-    pub(super) fn with_settings(egui_ctx: &egui::Context, mut settings: Settings) -> Self {
+    pub(super) fn with_settings(egui_ctx: &egui::Context, settings: Settings) -> Self {
+        install_fonts(egui_ctx, settings.ui_font.as_deref());
+        Self::build(egui_ctx, settings)
+    }
+
+    /// Wie [`Self::with_settings`], wenn der Kontext die Schriften schon hat (weiteres Fenster).
+    pub(super) fn build(egui_ctx: &egui::Context, mut settings: Settings) -> Self {
         settings.behaviour = settings.behaviour.checked();
         #[cfg(not(target_arch = "wasm32"))]
         register_renderer();
@@ -68,7 +79,6 @@ impl Mindfrei {
             mindfrei_core::macros::set_file(own("makros"));
             mindfrei_core::grid::standard::set_file(own("raster"));
         }
-        install_fonts(egui_ctx, settings.ui_font.as_deref());
         // früher nur Deutsch (Standard) oder Englisch: Englisch bleibt, sonst gilt die Systemsprache
         let language = settings.ui_language.clone().or_else(|| matches!(settings.language, Some(LegacyLanguage::En)).then(|| "en".to_string()));
         // vor der Willkommens-Map, damit sie schon in der richtigen Sprache entsteht
@@ -223,6 +233,12 @@ impl Mindfrei {
             confirm: false,
             dialog_error: None,
             allow_close: false,
+            window: 0,
+            leaving: Leaving::No,
+            discarded: false,
+            auto_opened: false,
+            wants_window: false,
+            outside: Default::default(),
             panel_snapshot: false,
             last_layout: None,
             ribbon_tab: 0,

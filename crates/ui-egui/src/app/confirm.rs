@@ -157,6 +157,7 @@ impl Mindfrei {
             Decision::Cancel => {}
             Decision::Discard if pending == Pending::Close => {
                 self.s.dirty = false;
+                self.discarded = true;
                 self.do_pending(pending);
             }
             // Bei Abbruch oder Lesefehler im folgenden Dateidialog bleibt die bisherige
