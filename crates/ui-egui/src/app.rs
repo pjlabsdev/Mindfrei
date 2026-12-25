@@ -102,9 +102,13 @@ mod native;
 #[cfg(not(target_arch = "wasm32"))]
 mod outside;
 #[cfg(not(target_arch = "wasm32"))]
+mod one_program;
+#[cfg(not(target_arch = "wasm32"))]
 mod open_files;
 #[cfg(not(target_arch = "wasm32"))]
 mod windows;
+#[cfg(not(target_arch = "wasm32"))]
+pub use one_program::handed_over;
 #[cfg(not(target_arch = "wasm32"))]
 pub use open_files::listen_for_files;
 #[cfg(not(target_arch = "wasm32"))]

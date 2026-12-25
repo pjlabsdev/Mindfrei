@@ -183,7 +183,7 @@ impl Mindfrei {
                 if let UpdState::Installed(p) = &state {
                     if !self.keep_changes_for_restart() || !windows::keep_all() {
                         self.refuse(Some("Jetzt neu starten"), "Bitte zuerst speichern");
-                    } else if let Err(e) = crate::update::relaunch(p) {
+                    } else if let Err(e) = restart(p) {
                         self.failed(&format!("Neustart fehlgeschlagen: {e}"));
                     } else {
                         self.allow_close = true;
@@ -218,4 +218,10 @@ impl Mindfrei {
         self.last_update_check = now;
         self.updates.check(ctx, true);
     }
+}
+
+/// Startet die neue Fassung. Sie soll selbst laufen und nicht an dieses Programm weitergeben.
+fn restart(new: &std::path::Path) -> Result<(), String> {
+    super::one_program::resign();
+    crate::update::relaunch(new).inspect_err(|_| super::one_program::stay())
 }

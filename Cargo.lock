@@ -2475,6 +2475,7 @@ dependencies = [
  "chrono",
  "eframe",
  "egui",
+ "getrandom 0.2.17",
  "image",
  "log",
  "lopdf",

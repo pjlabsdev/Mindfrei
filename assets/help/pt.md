@@ -547,7 +547,7 @@ Cada mapa tem sua própria janela: **Novo** e **Abrir** mantêm o atual aberto. 
 
 - **Exibir › Alternar janelas** mostra todos os mapas abertos e abre uma **nova janela**. `⌘F6` traz a próxima janela para a frente, `⇧⌘F6` a anterior.
 - As configurações valem imediatamente em todas as janelas. A faixa de opções e o painel lateral são exibidos ou ocultados em cada janela separadamente.
-- Ao fechar uma janela, as outras continuam abertas. No Mac, o Mindfrei continua em execução mesmo sem janelas: um clique no ícone do Dock mostra a página inicial e `⌘Q` encerra o programa. Depois de uma falha, o Mindfrei oferece separadamente cada mapa não salvo.
+- Ao fechar uma janela, as outras continuam abertas. No Mac, o Mindfrei continua em execução mesmo sem janelas: um clique no ícone do Dock mostra a página inicial e `⌘Q` encerra o programa. No Windows e no Linux, um clique duplo em um arquivo o abre no Mindfrei já em execução. Depois de uma falha, o Mindfrei oferece separadamente cada mapa não salvo.
 - Se preferir que um mapa novo ou aberto substitua o atual, desative **Mostrar mapas novos e abertos em uma janela própria** em **Configurações › Geral**.
 
 ## Salvar

@@ -66,9 +66,10 @@ impl Mindfrei {
                 self.run(id);
             }
         }
-        // auf dem Mac gehört ⌘W dem Menü der App
-        if !cfg!(target_os = "macos") && (exact(ctx, cmd, Key::W) || exact(ctx, cmd, Key::F4)) {
-            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+        // auf dem Mac gehört ⌘W dem Menü der App; sonst schließt es wie in Word die Mindmap, nicht das Programm
+        #[cfg(not(any(target_os = "macos", target_arch = "wasm32")))]
+        if exact(ctx, cmd, Key::W) || exact(ctx, cmd, Key::F4) {
+            self.close_map(ctx);
         }
     }
 

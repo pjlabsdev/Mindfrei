@@ -1,6 +1,7 @@
 //! Dateien, die das System der laufenden App gibt: Doppelklick im Finder, „Öffnen mit“, Ablegen auf
 //! das Symbol im Dock. macOS nennt sie nicht als Startargument, sondern schickt ein Ereignis
-//! („odoc“), auch beim ersten Start. Windows und Linux starten dafür eine neue Kopie mit dem Pfad.
+//! („odoc“), auch beim ersten Start. Windows und Linux starten dafür Mindfrei noch einmal, und dieser
+//! Start reicht den Pfad an das laufende Programm weiter ([`one_program`]).
 
 use super::*;
 use std::sync::{Mutex, MutexGuard, PoisonError};
@@ -11,18 +12,57 @@ const MAX_WINDOWS: usize = 10;
 /// Dateien, die das nächste Bild abholt, und die App, die dafür aufwachen soll
 struct Inbox {
     files: Vec<PathBuf>,
+    /// noch einmal gestartet, ohne Datei: ein weiteres Fenster
+    window: bool,
     wake: Option<egui::Context>,
 }
 
-static INBOX: Mutex<Inbox> = Mutex::new(Inbox { files: Vec::new(), wake: None });
+static INBOX: Mutex<Inbox> = Mutex::new(Inbox { files: Vec::new(), window: false, wake: None });
 
 fn inbox() -> MutexGuard<'static, Inbox> {
     INBOX.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// Warten Dateien auf ein Bild?
+/// Wartet etwas auf ein Bild?
 pub(super) fn waiting() -> bool {
-    !inbox().files.is_empty()
+    let i = inbox();
+    i.window || !i.files.is_empty()
+}
+
+/// Weitere Dateien vom Start: Die erste öffnet das erste Fenster, diese hier bekommen eigene.
+pub(super) fn more_from_start(files: &[PathBuf]) {
+    inbox().files.extend_from_slice(files);
+}
+
+/// Mindfrei wurde noch einmal gestartet und gibt weiter, was es öffnen sollte. Aus einem anderen Thread;
+/// wartet, bis die Oberfläche es gesehen hat.
+pub(super) fn from_other_start(files: Vec<PathBuf>) -> one_program::Answer {
+    let seen = windows::looked();
+    let count = files.len();
+    let started = {
+        let mut i = inbox();
+        i.window |= files.is_empty();
+        i.files.extend(files);
+        i.wake.clone()
+    };
+    let ready = started.is_some();
+    if let Some(ctx) = started {
+        windows::wake_front(&ctx);
+    }
+    // ohne erstes Bild startet das Programm noch
+    let until = std::time::Instant::now() + std::time::Duration::from_secs(if ready { 2 } else { 15 });
+    while std::time::Instant::now() < until {
+        if windows::looked() != seen {
+            return one_program::Answer::Taken;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+    // das andere Programm öffnet sie nun selbst
+    let mut i = inbox();
+    let keep = i.files.len().saturating_sub(count);
+    i.files.truncate(keep);
+    i.window &= count > 0;
+    one_program::Answer::Busy
 }
 
 #[cfg(target_os = "macos")]
@@ -62,13 +102,16 @@ impl Mindfrei {
         if self.confirm || self.disk_conflict || self.recovery.is_some() || self.password_dlg.is_some() {
             return;
         }
-        let files = {
+        let (files, window) = {
             let mut i = inbox();
             if i.wake.is_none() {
                 i.wake = Some(ctx.clone());
             }
-            std::mem::take(&mut i.files)
+            (std::mem::take(&mut i.files), std::mem::take(&mut i.window))
         };
+        if window {
+            windows::open(windows::Start::Again);
+        }
         self.open_from_system(files);
     }
 

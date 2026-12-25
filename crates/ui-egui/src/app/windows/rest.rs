@@ -3,7 +3,7 @@
 //! ein Fenster. Bis dahin steht im versteckten ersten Fenster eine leere Mindmap bereit.
 
 use super::*;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
 #[derive(Clone, Copy, PartialEq)]
 pub(super) enum Rest {
@@ -41,8 +41,16 @@ pub(in crate::app) fn outlives() -> bool {
     desk(|d| d.slots.len() > 1 || d.stays && !d.slots.is_empty())
 }
 
+static LOOKED: AtomicU64 = AtomicU64::new(0);
+
+/// Zählt, wie oft die Oberfläche nach Dateien und Menüs gesehen hat.
+pub(in crate::app) fn looked() -> u64 {
+    LOOKED.load(Ordering::Relaxed)
+}
+
 /// Vor dem Bild des ersten Fensters.
 pub(super) fn wake_up(ctx: &egui::Context) {
+    LOOKED.fetch_add(1, Ordering::Relaxed);
     let reopen = REOPEN.swap(false, Ordering::Relaxed);
     if !resting() {
         // Dateien aus dem Finder holt nur ein Fenster ab, das zu sehen ist

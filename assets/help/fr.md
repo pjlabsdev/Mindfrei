@@ -547,7 +547,7 @@ Chaque carte a sa propre fenêtre : **Nouveau** et **Ouvrir** laissent la carte 
 
 - **Affichage › Changer de fenêtre** montre toutes les cartes ouvertes et ouvre une **nouvelle fenêtre**. `⌘F6` amène la fenêtre suivante au premier plan, `⇧⌘F6` la précédente.
 - Les paramètres s’appliquent aussitôt dans toutes les fenêtres. Le ruban et le volet latéral s’affichent ou se masquent séparément dans chaque fenêtre.
-- Fermer une fenêtre laisse les autres ouvertes. Sur Mac, Mindfrei reste ouvert même sans fenêtre : un clic sur son icône dans le Dock affiche la page d’accueil, `⌘Q` quitte le programme. Après un plantage, Mindfrei propose séparément chaque carte non enregistrée.
+- Fermer une fenêtre laisse les autres ouvertes. Sur Mac, Mindfrei reste ouvert même sans fenêtre : un clic sur son icône dans le Dock affiche la page d’accueil, `⌘Q` quitte le programme. Sous Windows et Linux, un double-clic sur un fichier l’ouvre dans le Mindfrei déjà lancé. Après un plantage, Mindfrei propose séparément chaque carte non enregistrée.
 - Si vous préférez qu’une carte nouvelle ou ouverte remplace la carte actuelle, désactivez **Afficher les cartes nouvelles ou ouvertes dans leur propre fenêtre** sous **Paramètres › Général**.
 
 ## Enregistrer

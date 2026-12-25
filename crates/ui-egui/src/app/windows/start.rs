@@ -25,6 +25,14 @@ impl Mindfrei {
                 }
                 (self.recent, self.recent_times) = (a.recent.clone(), a.recent_times.clone());
             }
+            Start::Again => {
+                a.do_pending(Pending::Template(0));
+                // unberührt: Was hier geöffnet wird, nimmt dieses Fenster
+                (a.document, a.status) = (0, String::new());
+                if a.beh.start != behaviour::StartWith::Blank {
+                    a.backstage = Some(backstage::Page::Home);
+                }
+            }
             Start::Recovery => {
                 a.offer_recovery();
                 a.recovery.as_ref()?;

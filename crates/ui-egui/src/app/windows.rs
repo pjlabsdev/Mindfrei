@@ -25,7 +25,7 @@ mod tests;
 pub(super) use quit::{keep_all, leave_all};
 #[cfg(target_os = "macos")]
 pub(super) use rest::reopen;
-pub(super) use rest::resting;
+pub(super) use rest::{looked, resting};
 pub(super) use switch::{names, only_one};
 
 /// So weit versetzt erscheint ein neues Fenster neben dem vorigen.
@@ -39,6 +39,8 @@ pub(super) enum Start {
     File(PathBuf),
     /// die nächste Sicherung nach einem Absturz
     Recovery,
+    /// Mindfrei wurde noch einmal gestartet
+    Again,
 }
 
 struct Slot {
@@ -117,9 +119,8 @@ fn wake(ctx: &egui::Context, id: ViewportId) {
     }
 }
 
-/// Für Menüleiste und Finder, aus jedem Thread: weckt das vorderste Fenster und das erste, das es
+/// Für Menüleiste, Finder und einen weiteren Start, aus jedem Thread: weckt das vorderste Fenster und das erste, das es
 /// notfalls aus dem Dock holt ([`Windows::logic`]).
-#[cfg(target_os = "macos")]
 pub(super) fn wake_front(ctx: &egui::Context) {
     wake(ctx, front());
     refresh(ctx);
@@ -169,7 +170,7 @@ pub(super) fn others(mut f: impl FnMut(&mut Mindfrei)) {
 /// Fenster von Mindfrei: Windows und Linux ohne Systemrahmen mit eigenen Knöpfen, macOS mit den
 /// Ampel-Knöpfen in der eigenen Titelleiste.
 pub fn window() -> ViewportBuilder {
-    let mut w = ViewportBuilder::default().with_title("Mindfrei").with_inner_size(SIZE).with_min_inner_size([760.0, 500.0]);
+    let mut w = ViewportBuilder::default().with_app_id("Mindfrei").with_title("Mindfrei").with_inner_size(SIZE).with_min_inner_size([760.0, 500.0]);
     // App-Icon (Fenster, Taskleiste, Dock) – auf macOS die Kachel auf Apples Raster
     if let Ok(icon) = eframe::icon_data::from_png_bytes(crate::app_icon::png(false)) {
         w = w.with_icon(std::sync::Arc::new(icon));
@@ -383,7 +384,8 @@ impl eframe::App for Windows {
 
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
         let id = raw.viewport_id;
-        if raw.focused {
+        // das versteckte erste Fenster hält sich noch kurz für das vorderste
+        if raw.focused && desk(|d| d.at(id).is_some()) {
             set_front(id);
         }
         // die Menüleiste des Mac gilt dem Fenster, das vorne ist
@@ -410,6 +412,7 @@ impl eframe::App for Windows {
     }
 
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
+        one_program::resign();
         let (slots, printing) = desk(|d| (std::mem::take(&mut d.slots), std::mem::take(&mut d.printing)));
         for mut app in slots.into_iter().filter_map(|s| s.app).chain(printing) {
             app.finish_printing(std::time::Duration::from_secs(20));

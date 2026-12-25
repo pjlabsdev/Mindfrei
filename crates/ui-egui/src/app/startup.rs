@@ -37,10 +37,14 @@ impl Mindfrei {
         {
             app.crash_report = extras::take_crash_report();
         }
-        let arg = std::env::args().nth(1).filter(|a| {
-            let ext = std::path::Path::new(a).extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
-            crate::import::IMPORT_EXT.contains(&ext.as_str())
-        });
+        #[cfg(not(target_arch = "wasm32"))]
+        let arg = {
+            let files = one_program::start_files();
+            open_files::more_from_start(files.get(1..).unwrap_or_default());
+            files.first().map(|p| p.to_string_lossy().into_owned())
+        };
+        #[cfg(target_arch = "wasm32")]
+        let arg = None;
         app.auto_opened = arg.is_none();
         match arg.or(last_file) {
             Some(p) => app.load(PathBuf::from(p)),
