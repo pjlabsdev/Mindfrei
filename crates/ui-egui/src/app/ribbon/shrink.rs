@@ -223,6 +223,7 @@ pub(super) fn fitted(ui: &mut Ui, k: &Tok, tab: usize, inner: Rect, draw: impl F
         }
         total = 0.0;
     }
+    let as_button: Vec<bool> = levels.iter().map(|l| *l == Level::Button).collect();
     FLOW.with(|f| *f.borrow_mut() = Flow { tab, levels: known.iter().map(|g| g.name.clone()).zip(levels).collect(), ..Default::default() });
     scrolled(ui, k, tab, inner, total, draw);
     let done = FLOW.with(|f| std::mem::take(&mut *f.borrow_mut()));
@@ -230,7 +231,13 @@ pub(super) fn fitted(ui: &mut Ui, k: &Tok, tab: usize, inner: Rect, draw: impl F
     let folded = done.folded;
     let mut seen = done.seen;
     for g in &mut seen {
-        let Some(old) = known.iter().find(|o| o.name == g.name) else { continue };
+        let Some(at) = known.iter().position(|o| o.name == g.name) else { continue };
+        let old = &known[at];
+        // Als Schaltfläche ist die Breite gemessen, sonst nur geschätzt. Beide im Wechsel teilten das
+        // Menüband in jedem Bild neu ein, wenn die Fensterbreite gerade dazwischen liegt.
+        if !as_button[at] && old.w[Level::Button as usize] > 0.0 {
+            g.w[Level::Button as usize] = old.w[Level::Button as usize];
+        }
         for (new, old) in g.w.iter_mut().zip(old.w) {
             // Bruchteile kommen vom Runden auf Bildpunkte und sollen kein neues Bild auslösen
             if *new == 0.0 || (*new - old).abs() < 0.5 {

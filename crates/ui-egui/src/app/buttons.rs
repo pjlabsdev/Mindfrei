@@ -439,6 +439,10 @@ const EXPECTED_NO_EFFECT: &[&str] = &[
     "Start: Mindmap",
     // Art in der Seitenleiste: der Punkt ist schon eine Aufgabe
     "Start: Aufgabe",
+    // „Thema formatieren“: Seite, Unterseite und Auswahl sind schon gewählt
+    "Start: Formoptionen",
+    "Start: Füllung und Linie",
+    "Start: Automatisch",
     "Gestalten: Mindmap",
     "Ansicht: Mindmap",
     // gilt schon; ein Klick auf den Balken wählt die schon ausgewählte Aufgabe
