@@ -82,7 +82,7 @@ thread_local! {
 
 /// Das Fenster, das zuletzt vorne war. Auch von anderen Threads gelesen.
 static FRONT: Mutex<ViewportId> = Mutex::new(ViewportId::ROOT);
-/// Alle Fenster außer dem ersten. Für eine unbekannte Kennung legte egui ein leeres Fenster an.
+/// Alle Fenster außer dem ersten, die egui kennt. Für eine unbekannte Kennung legte es ein leeres Fenster an.
 static OPEN: Mutex<Vec<ViewportId>> = Mutex::new(Vec::new());
 
 fn desk<R>(f: impl FnOnce(&mut Desk) -> R) -> R {
@@ -109,9 +109,14 @@ pub(super) fn waker(ctx: &egui::Context) -> impl Fn() + Send + Clone + 'static {
     move || wake(&ctx, id)
 }
 
+/// Hat [`host`] das Fenster schon angemeldet? Vorher und nach dem Schließen darf es niemand ansprechen.
+fn known(id: ViewportId) -> bool {
+    id == ViewportId::ROOT || OPEN.lock().unwrap_or_else(PoisonError::into_inner).contains(&id)
+}
+
 fn wake(ctx: &egui::Context, id: ViewportId) {
     // inzwischen geschlossen?
-    if id == ViewportId::ROOT || OPEN.lock().unwrap_or_else(PoisonError::into_inner).contains(&id) {
+    if known(id) {
         ctx.request_repaint_of(id);
     } else {
         // ein Druckauftrag kann noch laufen, darum kümmert sich das erste
@@ -132,15 +137,20 @@ fn refresh(ctx: &egui::Context) {
     ctx.request_repaint_of(ViewportId::ROOT);
 }
 
-/// Holt ein Fenster nach vorne, auch aus dem Dock oder der Taskleiste.
+/// Holt ein Fenster nach vorne, auch aus dem Dock oder der Taskleiste. Ein neues kommt von selbst nach vorne.
 fn raise(ctx: &egui::Context, id: ViewportId) {
+    if !known(id) {
+        return refresh(ctx);
+    }
     ctx.send_viewport_cmd_to(id, ViewportCommand::Minimized(false));
     ctx.send_viewport_cmd_to(id, ViewportCommand::Focus);
     ctx.request_repaint_of(id);
 }
 
 fn viewport(window: u64) -> ViewportId {
-    ViewportId::from_hash_of(("mindfrei-fenster", window))
+    // Tests laufen nebeneinander und teilen sich `OPEN`
+    let test = cfg!(test).then(|| std::thread::current().id());
+    ViewportId::from_hash_of(("mindfrei-fenster", window, test))
 }
 
 /// Neues Fenster, sobald dieses Bild fertig ist.
@@ -319,6 +329,10 @@ fn host(ctx: &egui::Context) {
     let all: Vec<_> = desk(|d| d.slots.iter().filter(|s| s.id != ViewportId::ROOT).map(|s| (s.id, s.builder.clone())).collect());
     for (id, builder) in all {
         ctx.show_viewport_deferred(id, builder, move |ui, _| frame(id, ui));
+        let mut open = OPEN.lock().unwrap_or_else(PoisonError::into_inner);
+        if !open.contains(&id) {
+            open.push(id);
+        }
     }
 }
 
@@ -352,7 +366,6 @@ impl Desk {
     fn add(&mut self, ctx: &egui::Context, app: Mindfrei) {
         let id = viewport(app.window);
         let slot = Slot::new(id, app, beside(ctx), ctx.data(|d| d.clone()));
-        OPEN.lock().unwrap_or_else(PoisonError::into_inner).push(id);
         self.slots.push(slot);
         set_front(id);
         refresh(ctx);
