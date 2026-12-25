@@ -22,6 +22,10 @@ pub fn title_bar(app: &mut Mindfrei, root: &mut Ui) {
                 let max = ui.ctx().input(|i| i.viewport().maximized.unwrap_or(false));
                 ui.ctx().send_viewport_cmd(egui::ViewportCommand::Maximized(!max));
             }
+            if app.backstage.is_some() {
+                file_area_top(ui, &k, rect);
+                return;
+            }
             let fullscreen = ui.ctx().input(|i| i.viewport().fullscreen.unwrap_or(false));
             let ins = insets(fullscreen);
             let share_label = crate::i18n::tr("Freigeben");
@@ -39,6 +43,13 @@ pub fn title_bar(app: &mut Mindfrei, root: &mut Ui) {
                 title_right(app, ui, &k, rect, ins, density);
             });
         });
+}
+
+/// Über dem Bereich „Datei“ wie in Word: Die Seitenspalte reicht bis zum oberen Rand, daneben geht
+/// die Seite weiter. Die Knöpfe der Titelleiste gehören zur Arbeitsfläche und fehlen hier.
+fn file_area_top(ui: &Ui, k: &Tok, rect: Rect) {
+    let page = rect.with_min_x(rect.left() + crate::app::backstage::NAV_W);
+    ui.painter().rect_filled(page, 0.0, k.card);
 }
 
 /// Rechte Seite der Titelleiste (Befehlssuche, Freigeben, Dunkelmodus) und der Titel in der Mitte.
