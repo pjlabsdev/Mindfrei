@@ -173,9 +173,10 @@ impl Mindfrei {
                 }
                 self.zoom = new;
             } else {
-                self.pan += scroll;
+                self.pan_dragging(scroll);
             }
         }
+        self.scroll_at_edge(&ctx, area);
 
         // Punkte unterwegs an ihren neuen Platz: gezeichnet und angeklickt wird, was zu sehen ist
         let resting = layout.clone();

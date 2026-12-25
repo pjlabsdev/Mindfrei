@@ -116,7 +116,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 ## Selecionar
 
 - Um clique seleciona um tópico. `⌘`-clique ou Shift-clique adiciona mais tópicos à seleção.
-- Arrastar em um espaço vazio desenha um retângulo de seleção.
+- Arrastar em um espaço vazio desenha um retângulo de seleção. Ao arrastar além da borda, a área de trabalho acompanha, assim como ao arrastar tópicos.
 - `⌘A` seleciona tudo, `⇧⌘A` todos os tópicos do mesmo nível, `⌘⌥A` o nível seguinte, `⌥A` todos os tópicos do mesmo tipo.
 - **Página Inicial › Selecionar** oferece ainda: selecionar ramo, inverter seleção, todos os tópicos livres, todos os tópicos com contorno, resumo, balão, nota e mais.
 - O que você fizer com vários tópicos selecionados (fonte, cor, excluir…) vale para todos ao mesmo tempo.

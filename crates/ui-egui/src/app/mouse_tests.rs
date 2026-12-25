@@ -257,3 +257,37 @@ fn replace_moves_on_to_the_next_match() {
     assert!(p.app.s.map.nodes[a1].text == "A1" && p.app.s.map.nodes[a2].text == "A2");
     assert_eq!(p.app.s.map.preorder().into_iter().filter(|&i| p.app.s.map.nodes[i].text.starts_with("Zweig")).count(), 2);
 }
+
+/// Wie in Word: Über den Rand gezogen läuft die Fläche mit, der Punkt bleibt am Zeiger.
+#[test]
+fn dragging_over_the_edge_scrolls() {
+    let mut p = probe();
+    let a = id(&p, "Ast A");
+    let from = at(&p, a);
+    let area = p.app.canvas_rect.unwrap();
+    let to = pos2(area.right() + 20.0, from.y + 150.0);
+    pull(&mut p, from, to);
+    let pan = p.app.pan;
+    p.frames(vec![], 20);
+    assert!(p.app.pan.x < pan.x - 50.0, "{pan:?} → {:?}", p.app.pan);
+    assert!((p.app.pan.y - pan.y).abs() < 1.0);
+    assert!((at(&p, a) - to).length() < 25.0, "{:?} statt {to:?}", at(&p, a));
+    release(&mut p, to);
+    let rest = p.app.pan;
+    p.frames(vec![], 10);
+    assert_eq!(p.app.pan, rest);
+}
+
+/// Der Auswahlrahmen beginnt nach dem Mitlaufen noch an derselben Stelle der Map.
+#[test]
+fn a_selection_frame_grows_while_scrolling() {
+    let mut p = probe();
+    let from = empty(&p);
+    let area = p.app.canvas_rect.unwrap();
+    let pan = p.app.pan;
+    let to = area.center_bottom() + vec2(0.0, 30.0);
+    pull(&mut p, from, to);
+    p.frames(vec![], 10);
+    assert!(p.app.pan.y < pan.y - 20.0);
+    assert!((p.app.marquee.unwrap() - from - (p.app.pan - pan)).length() < 1.0);
+}

@@ -116,7 +116,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 ## Selecting
 
 - A click selects a topic. `⌘`-click or Shift-click adds more topics to the selection.
-- Dragging on empty space draws a selection box.
+- Dragging on empty space draws a selection box. Drag past the edge and the canvas scrolls along, just as when dragging topics.
 - `⌘A` selects everything, `⇧⌘A` all topics on the same level, `⌘⌥A` the next level, `⌥A` all topics of the same type.
 - **Home › Select** also offers: select branch, invert selection, all floating topics, all topics with a boundary, summary, callout, note and more.
 - Whatever you do with several selected topics (font, color, delete …) applies to all of them at once.

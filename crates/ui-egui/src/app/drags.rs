@@ -3,6 +3,38 @@
 use super::*;
 
 impl Mindfrei {
+    /// Fläche verschieben. Was gerade gezogen wird, bleibt dabei am Zeiger, der Auswahlrahmen beginnt
+    /// weiter an derselben Stelle der Map.
+    pub(super) fn pan_dragging(&mut self, by: Vec2) {
+        self.pan += by;
+        if let Some(d) = self.drag_map.as_mut() {
+            *d -= by / self.zoom;
+        } else if self.drag_node.is_some() && self.drag_moving {
+            self.drag_snap_rest -= by / self.zoom;
+        }
+        if let Some(start) = self.marquee.as_mut() {
+            *start += by;
+        }
+    }
+
+    /// Wie in Word: Beim Ziehen eines Punkts oder des Auswahlrahmens über den Rand läuft die Fläche mit,
+    /// je weiter hinaus, desto schneller.
+    pub(super) fn scroll_at_edge(&mut self, ctx: &egui::Context, area: Rect) {
+        const EDGE: f32 = 12.0;
+        if self.drag_node.is_none() && self.marquee.is_none() {
+            return;
+        }
+        let Some(at) = ctx.input(|i| i.pointer.latest_pos().filter(|_| i.pointer.primary_down())) else { return };
+        let out = at - area.shrink(EDGE).clamp(at);
+        if out == Vec2::ZERO {
+            return;
+        }
+        let speed = (out * 8.0).clamp(Vec2::splat(-900.0), Vec2::splat(900.0));
+        let dt = ctx.input(|i| i.stable_dt).min(0.05);
+        self.pan_dragging(-speed * dt);
+        ctx.request_repaint();
+    }
+
     /// Wird auf der Map gerade etwas gezogen (Punkt, Linie, Auswahlrahmen)?
     pub(super) fn dragging(&self) -> bool {
         self.drag_node.is_some() || self.drag_map.is_some() || self.drag_bend.is_some() || self.drag_part.is_some() || self.marquee.is_some() || self.mini_drag.is_some()

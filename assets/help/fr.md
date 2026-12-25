@@ -116,7 +116,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 ## Sélectionner
 
 - Un clic sélectionne un sujet. `⌘`-clic ou Maj-clic ajoute d’autres sujets à la sélection.
-- Faire glisser dans le vide trace un rectangle de sélection.
+- Faire glisser dans le vide trace un rectangle de sélection. En dépassant le bord, la zone de travail défile, comme lorsque l’on fait glisser des sujets.
 - `⌘A` sélectionne tout, `⇧⌘A` tous les sujets du même niveau, `⌘⌥A` le niveau suivant, `⌥A` tous les sujets du même type.
 - **Accueil › Sélectionner** propose aussi : sélectionner la branche, inverser la sélection, tous les sujets libres, tous les sujets avec contour, résumé, bulle, note et plus.
 - Ce que vous faites avec plusieurs sujets sélectionnés (police, couleur, suppression…) s’applique à tous à la fois.

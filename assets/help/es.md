@@ -116,7 +116,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 ## Seleccionar
 
 - Un clic selecciona un tema. `⌘`-clic o Mayús-clic añade más temas a la selección.
-- Arrastrar en un espacio vacío dibuja un rectángulo de selección.
+- Arrastrar en un espacio vacío dibuja un rectángulo de selección. Al arrastrar más allá del borde, el lienzo se desplaza, igual que al arrastrar temas.
 - `⌘A` selecciona todo, `⇧⌘A` todos los temas del mismo nivel, `⌘⌥A` el nivel siguiente, `⌥A` todos los temas del mismo tipo.
 - **Inicio › Seleccionar** ofrece además: seleccionar rama, invertir selección, todos los temas libres, todos los temas con contorno, resumen, globo, nota y más.
 - Lo que haga con varios temas seleccionados (fuente, color, eliminar…) se aplica a todos a la vez.
