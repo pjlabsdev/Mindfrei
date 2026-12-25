@@ -41,8 +41,32 @@ pub fn json_tree(map: &Map) -> Json {
     json!({"format": "mindfrei-json", "version": 1, "root": node(map, map.root)})
 }
 
+/// JSON-Datei: der Baum der einzigen Seite oder alle Seiten mit ihren Namen.
+pub fn json_pages(pages: &[(String, &Map)]) -> String {
+    let v = match pages {
+        [(_, map)] => json_tree(map),
+        _ => {
+            let all = pages.iter().map(|(title, map)| {
+                let mut page = json_tree(map);
+                page["title"] = json!(title);
+                page
+            });
+            json!({"format": "mindfrei-json", "version": 1, "pages": all.collect::<Vec<_>>()})
+        }
+    };
+    serde_json::to_string_pretty(&v).unwrap_or_default()
+}
+
 /// Map aus dem eigenen JSON-Baum.
 pub fn from_json_tree(v: &Json) -> Result<Map> {
+    if let Some(pages) = v["pages"].as_array().filter(|p| !p.is_empty()) {
+        let read = |p: &Json| Ok((p["title"].as_str().unwrap_or("").to_string(), from_one_page(p)?));
+        return Ok(crate::import::join_pages(pages.iter().map(read).collect::<Result<_>>()?));
+    }
+    from_one_page(v)
+}
+
+fn from_one_page(v: &Json) -> Result<Map> {
     let root = v.get("root").ok_or("kein `root` im JSON")?;
     let mut m = Map::new(root["text"].as_str().unwrap_or(""));
     fn fill(m: &mut Map, id: NodeId, v: &Json) {

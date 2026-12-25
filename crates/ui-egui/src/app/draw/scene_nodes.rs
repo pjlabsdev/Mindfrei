@@ -34,7 +34,7 @@ impl Scene<'_> {
         let line = paint(lk.line).filter(|_| lk.lw > 0.0);
         let lw = lk.lw * z.sqrt();
         let stroke = line.map(|c| (lw, c));
-        let radius = super::node_shape::level_radius(lk.shape, lk.round, r, z);
+        let radius = super::node_shape::level_radius(lk.shape, lk.round, r, p.depth, z);
         let kind = design_kind(lk.shape);
         let outline: Option<Vec<Pos2>> = kind.and_then(|k| shape_outline(k, r));
         if let Some(m) = self.motif() {

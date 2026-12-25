@@ -33,7 +33,7 @@ fn kanban_sort_milestone_workdays_csv() {
     assert!(is_milestone(&s.map.nodes[zeta]));
     let t = s.execute("inspect.tasks", json!({})).unwrap();
     assert_eq!(t["tasks"].as_array().unwrap().len(), 3);
-    let csv = tasks_csv(&s.map);
+    let csv = tasks_csv(&[&s.map]);
     assert!(csv.contains("\"Zeta\";2;2026-03-02;2026-03-10;7;;\"\";ja"), "{csv}");
     let bytes = crate::export::document(&s.map, "csv", crate::export::Scope::Current, None).unwrap();
     assert!(String::from_utf8(bytes).unwrap().starts_with('\u{feff}'));
@@ -88,4 +88,41 @@ fn one_day_task_can_stay_a_bar() {
     assert!(is_milestone(&s.map.nodes[id]));
     s.execute("node.task", json!({"id": id, "start": null, "end": null, "owner": null, "progress": null})).unwrap();
     assert!(!is_milestone(&s.map.nodes[id]));
+}
+
+/// Mehrere Seiten sind ein Kalender und eine Tabelle; kein Termin überschreibt einen anderen.
+#[test]
+fn pages_share_one_calendar_and_one_table() {
+    let page = |title: &str| {
+        let mut s = Session::new(Map::new(title));
+        s.execute("node.addMain", json!({"text": "Prüfung mit einem recht langen Namen, der über eine Zeile der Kalenderdatei hinausgeht – ä ö ü"})).unwrap();
+        s.execute("node.task", json!({"path": "0", "end": "2026-12-31"})).unwrap();
+        s.map
+    };
+    let (a, b, other) = (page("Plan"), page("Plan"), page("Anderer"));
+    let cal = ics(&[&a, &b]);
+    assert_eq!(cal.matches("BEGIN:VCALENDAR").count(), 1);
+    assert_eq!(cal.matches("DTSTAMP:").count(), 2);
+    assert!(cal.lines().all(|l| l.len() <= 75), "{cal}");
+    let uids = |c: &str| c.replace("\r\n ", "").lines().filter(|l| l.starts_with("UID:")).map(String::from).collect::<Vec<_>>();
+    let (own, foreign) = (uids(&cal), uids(&ics(&[&other])));
+    assert!(own[0] != own[1] && !own.contains(&foreign[0]));
+    assert_eq!(uids(&ics(&[&a])), own[..1], "beim nächsten Export dieselbe Kennung");
+    let csv = tasks_csv(&[&a, &b]);
+    assert_eq!((csv.matches('\u{feff}').count(), csv.matches("Thema;").count(), csv.lines().count()), (1, 1, 3));
+}
+
+/// Word-Dokument und Webseite schreiben Daten wie die deutsche Beschriftung; zurück gelesen sind sie wieder gleich.
+#[test]
+fn documents_show_readable_dates() {
+    let mut s = Session::new(Map::new("Plan"));
+    s.execute("node.addMain", json!({"text": "Bau"})).unwrap();
+    s.execute("node.task", json!({"path": "0", "start": "2026-01-05", "end": "2026-02-06", "progress": 40})).unwrap();
+    let doc = |format| crate::export::document(&s.map, format, crate::export::Scope::Current, None).unwrap();
+    let html = String::from_utf8(doc("html")).unwrap();
+    assert!(html.contains("Start: 05.01.2026 · Ende: 06.02.2026 · Fortschritt: 40 %"), "{html}");
+    let back = from_docx(&doc("docx"), "Plan").unwrap();
+    let n = &back.nodes[back.nodes[back.root].children[0]];
+    let got = ["Start", "Ende", "Fortschritt"].map(|k| n.attr(k).unwrap_or("").to_string());
+    assert_eq!((n.text.as_str(), got), ("Bau", ["2026-01-05", "2026-02-06", "40"].map(String::from)));
 }

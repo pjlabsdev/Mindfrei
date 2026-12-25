@@ -138,7 +138,7 @@ pub fn markdown(text: &str, title: &str) -> Map {
                 fence = !fence;
                 return None;
             }
-            if fence { None } else { heading(l).map(|(n, _)| n) }
+            if fence { None } else { heading(&l.replace('\t', "    ")).map(|(n, _)| n) }
         })
         .collect();
     let min_level = headings_seen.iter().copied().min();

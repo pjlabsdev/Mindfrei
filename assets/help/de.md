@@ -111,12 +111,12 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 - Tippen Sie bei ausgewähltem Punkt einfach los, um den Text zu ersetzen. `F2` oder ein Doppelklick bearbeitet den vorhandenen Text.
 - `Umschalt+Enter` beim Bearbeiten beginnt eine neue Zeile im Punkt.
 - `Enter` übernimmt den Text, `Esc` bricht ab.
-- Beim Bearbeiten wirken die Schriftbefehle auf den markierten Text: `⌘B` fett, `⌘I` kursiv, `⌘U` unterstrichen.
+- Beim Schreiben ändern `⌘B` (fett), `⌘I` (kursiv) und `⌘U` (unterstrichen) den ganzen Punkt, ohne das Schreiben zu beenden. `⌘K` übernimmt den Text und führt zum Link.
 
 ## Auswählen
 
 - Klick wählt einen Punkt. `⌘`-Klick oder Umschalt-Klick fügt weitere Punkte zur Auswahl hinzu.
-- Ziehen im Leeren zieht einen Auswahlrahmen auf.
+- Ziehen im Leeren zieht einen Auswahlrahmen auf. Über den Rand gezogen, läuft die Fläche mit, ebenso beim Ziehen von Punkten.
 - `⌘A` wählt alles, `⇧⌘A` alle Punkte der gleichen Ebene, `⌘⌥A` die nächste Ebene, `⌥A` alle Punkte des gleichen Typs.
 - **Start › Auswählen** bietet außerdem: Ast auswählen, Auswahl umkehren, alle freien Themen, alle Punkte mit Umrandung, Zusammenfassung, Callout, Notiz und mehr.
 - Was Sie mit mehreren ausgewählten Punkten tun (Schrift, Farbe, Löschen …), wirkt auf alle gleichzeitig.

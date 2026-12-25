@@ -182,7 +182,9 @@ impl Mindfrei {
             .button_if("Hinzufügen", Role::Plain, found_one())
             .button("Schließen", Role::Cancel)
             .show(ctx, |ui| {
-                ui.label(egui::RichText::new(crate::i18n::trf("Wörterbuch: {}", &[&self.spell.lang])).small().weak());
+                // ohne Wörterbuch steht hier schon der ganze Satz, warum
+                let from = if unchecked { self.spell.lang.clone() } else { crate::i18n::trf("Wörterbuch: {}", &[&self.spell.lang]) };
+                ui.label(egui::RichText::new(from).small().weak());
                 ui.add_space(4.0);
                 match &cur {
                     // ohne Wörterbuch wurde nichts geprüft

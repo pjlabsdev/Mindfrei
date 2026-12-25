@@ -219,7 +219,8 @@ impl KeyTips {
             app.keytips.alt_armed = false;
             app.keytips.level = if app.keytips.level.is_some() { None } else { Some((None, String::new())) };
         }
-        if ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::F10)) {
+        // Umschalt+F10 öffnet das Rechtsklick-Menü
+        if ctx.input_mut(|i| i.modifiers.is_none() && i.consume_key(Modifiers::NONE, Key::F10)) {
             app.keytips.level = if app.keytips.level.is_some() { None } else { Some((None, String::new())) };
         }
         let Some((tab, prefix)) = app.keytips.level.clone() else { return };

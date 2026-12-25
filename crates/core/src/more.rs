@@ -7,12 +7,14 @@ use crate::model::{Map, NodeId, P_ATTACH, P_BORDER, P_FILL, P_HEIGHT, P_LINE, P_
 use serde_json::{json, Value as Json};
 
 mod versions;
+mod calendar;
 mod tree_formats;
 #[cfg(not(target_arch = "wasm32"))]
 mod docx_in;
 #[cfg(not(target_arch = "wasm32"))]
 pub use docx_in::from_docx;
 pub use versions::*;
+pub use calendar::ics;
 pub use tree_formats::*;
 
 /// Befehle, die ein gesperrtes Thema nicht ändern dürfen.

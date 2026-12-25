@@ -55,7 +55,16 @@ impl Mindfrei {
                         1 => 16.0,
                         _ => 14.0,
                     };
-                    let h = fs * 1.55 + if detail { 16.0 } else { 0.0 };
+                    // langer Text bricht um wie in Word; die weiteren Zeilen machen die Zeile höher
+                    let bold = draw::is_bold(&self.s.map, id, d);
+                    let color = if d == 1 { legible(draw::branch_color(&self.s.map, &t, id), k.card) } else { t.text };
+                    let number = self.s.map.style.numbering.then(|| self.s.map.number(id)).flatten().map(|num| ui.painter().layout_no_wrap(num, FontId::new(fs * 0.9, family(false)), k.dim));
+                    let icons = draw::icons_of(&self.s.map, id);
+                    let before = 36.0 + d as f32 * 26.0 + number.as_ref().map_or(0.0, |g| g.size().x + 8.0) + icons.len() as f32 * 21.0;
+                    let room = (ui.available_width() - before - 40.0).max(120.0);
+                    let long = long_text(ui, &n.text, FontId::new(fs, family(bold)), color, room);
+                    let more = long.as_ref().map_or(0.0, |g| g.size().y - g.rows.first().map_or(0.0, |r| r.height()));
+                    let h = fs * 1.55 + more + if detail { 16.0 } else { 0.0 };
                     let (row, resp) = ui.allocate_exact_size(vec2(ui.available_width(), h), Sense::click());
                     if self.center_on == Some(id) {
                         ui.scroll_to_rect(row, None);
@@ -102,15 +111,12 @@ impl Mindfrei {
                     let mut x = x0;
                     // rechte Kante des Gezeichneten, für das Papier
                     let mut end = x0;
-                    if self.s.map.style.numbering {
-                        if let Some(num) = self.s.map.number(id) {
-                            let g = p.layout_no_wrap(num, FontId::new(fs * 0.9, family(false)), k.dim);
-                            let w = g.size().x;
-                            p.galley(pos2(x, cy - g.size().y / 2.0), g, k.dim);
-                            x += w + 8.0;
-                        }
+                    if let Some(g) = number {
+                        let w = g.size().x;
+                        p.galley(pos2(x, cy - g.size().y / 2.0), g, k.dim);
+                        x += w + 8.0;
                     }
-                    for ic in draw::icons_of(&self.s.map, id) {
+                    for ic in icons {
                         draw::paint_icon(&mut draw::EguiPen { painter: p }, &ic, pos2(x + 8.0, cy), 14.0);
                         x += 21.0;
                     }
@@ -120,7 +126,7 @@ impl Mindfrei {
                         let tab = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Tab));
                         let esc = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape));
                         if let Some(e) = &mut self.edit {
-                            let out = ui.put(r, egui::TextEdit::singleline(&mut e.text).font(FontId::new(fs, family(draw::is_bold(&self.s.map, id, d)))).desired_width(r.width()));
+                            let out = ui.put(r, egui::TextEdit::singleline(&mut e.text).font(FontId::new(fs, family(bold))).desired_width(r.width()));
                             if e.focus {
                                 out.request_focus();
                                 e.focus = false;
@@ -136,21 +142,22 @@ impl Mindfrei {
                             finish = Some(false);
                         }
                     } else {
-                        let color = if d == 1 { col } else { t.text };
-                        let text = n.text.replace('\n', " ");
-                        let g = p.layout_no_wrap(text, FontId::new(fs, family(draw::is_bold(&self.s.map, id, d))), color);
+                        let g = long.unwrap_or_else(|| p.layout_no_wrap(one_line(&n.text), FontId::new(fs, family(bold)), color));
                         let w = g.size().x;
-                        p.galley(pos2(x, cy - g.size().y / 2.0), g, color);
-                        let mut mx = x + w + 10.0;
+                        // Notiz und Link stehen hinter dem letzten Wort
+                        let (first, last) = (g.rows.first().map_or(0.0, |r| r.height()), g.rows.last().map_or(w, |r| r.rect().right()));
+                        p.galley(pos2(x, cy - first / 2.0), g, color);
+                        let cy = cy + more;
+                        let mut mx = x + last + 10.0;
                         end = x + w;
                         if !n.note.is_empty() {
                             p.text(pos2(mx, cy), Align2::LEFT_CENTER, crate::i18n::tr("Notiz"), FontId::proportional(11.0), k.dim);
                             mx += 40.0;
-                            end = mx;
+                            end = end.max(mx);
                         }
                         if let Some(l) = &n.link {
                             let lr = p.text(pos2(mx, cy), Align2::LEFT_CENTER, l, FontId::proportional(11.0), t.link);
-                            end = lr.right();
+                            end = end.max(lr.right());
                             let lr = lr.intersect(row);
                             // Klick auf die Adresse öffnet den Link
                             if resp.hover_pos().is_some_and(|q| lr.contains(q)) {
@@ -173,7 +180,7 @@ impl Mindfrei {
                         if let Some(tl) = draw::task_line(&self.s.map, id) {
                             parts.push(tl);
                         }
-                        end = end.max(p.text(pos2(x, row.top() + fs * 1.45), Align2::LEFT_TOP, parts.join("   "), FontId::proportional(11.5), k.dim).right());
+                        end = end.max(p.text(pos2(x, row.top() + fs * 1.45 + more), Align2::LEFT_TOP, parts.join("   "), FontId::proportional(11.5), k.dim).right());
                     }
                     if let Some(pv) = &mut self.paper {
                         let r = Rect::from_min_max(pos2(row.left() + 14.0, row.top()), pos2(end + 6.0, row.bottom()));
@@ -238,4 +245,19 @@ impl Mindfrei {
         }
         self.finish_edit(finish, then_child);
     }
+}
+
+/// Der Text eines Punkts in einer Zeile.
+fn one_line(text: &str) -> String {
+    text.replace('\n', " ")
+}
+
+/// Umbrochener Text, wenn er nicht in eine Zeile passt. Kurze Texte messen sich nicht erst: Die
+/// Höhe jeder Zeile wird in jedem Bild gebraucht, auch außerhalb des Fensters.
+fn long_text(ui: &Ui, text: &str, font: FontId, color: Color32, room: f32) -> Option<std::sync::Arc<egui::Galley>> {
+    if text.chars().count() as f32 * font.size * 1.1 < room {
+        return None;
+    }
+    let g = ui.painter().layout(one_line(text), font, color, room);
+    (g.rows.len() > 1).then_some(g)
 }

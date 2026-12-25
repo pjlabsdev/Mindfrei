@@ -55,7 +55,7 @@ impl Scene<'_> {
                 }
                 (None, "underline") => pen.polyline(&[r.left_bottom(), r.right_bottom()], 2.0 * z.sqrt(), col, false),
                 (None, "plain") => {}
-                (None, "capsule") => pen.rect(r, r.height() / 2.0, fill, Some((lw, col))),
+                (None, "capsule") => pen.rect(r, capsule_radius(r, d, z), fill, Some((lw, col))),
                 (None, "rect") => pen.rect(r, 1.5 * z, fill, Some((lw, col))),
                 (None, "sticky") => {
                     pen.rect(r, 2.0 * z, fill, None);
@@ -71,7 +71,7 @@ impl Scene<'_> {
         } else if let Some(c) = self.design_node(pen, p, r, bg, no_fill) {
             c
         } else if d == 0 {
-            let radius = (r.height() / 2.0).min(120.0);
+            let radius = capsule_radius(r, 0, z);
             if no_fill {
                 pen.rect(r, radius, Color32::TRANSPARENT, Some((2.0 * z.sqrt(), t.root_fill)));
                 plain_text
@@ -105,7 +105,7 @@ impl Scene<'_> {
                 }
                 Shape::Rounded => pen.rect(r, 7.0 * z, fill, Some((lw, col))),
                 Shape::Rect => pen.rect(r, 1.5 * z, fill, Some((lw, col))),
-                Shape::Capsule => pen.rect(r, r.height() / 2.0, fill, Some((lw, col))),
+                Shape::Capsule => pen.rect(r, capsule_radius(r, d, z), fill, Some((lw, col))),
                 Shape::Plain => {
                     if let Some(b) = bg {
                         pen.rect(r, 4.0 * z, b, None);
@@ -126,7 +126,7 @@ impl Scene<'_> {
         let round = r.height() / 2.0;
         if let Some(k) = node_shape(self.map, &self.map.nodes[p.id]) {
             let corner = match k {
-                "capsule" => round,
+                "capsule" => capsule_radius(r, p.depth, z),
                 "rect" => 1.5 * z,
                 "sticky" => 2.0 * z,
                 _ => 7.0 * z,
@@ -136,28 +136,59 @@ impl Scene<'_> {
         let free = p.dir == Dir::Free;
         if let Some((d, _)) = design_of(self.map) {
             let lk = d.level(p.depth, free);
-            return (level_radius(lk.shape, lk.round, r, z), design_kind(lk.shape).and_then(|k| shape_outline(k, r)));
+            return (level_radius(lk.shape, lk.round, r, p.depth, z), design_kind(lk.shape).and_then(|k| shape_outline(k, r)));
         }
         let corner = match (p.depth, self.map.style.shape) {
-            (0, _) => round.min(120.0),
+            (0, _) => capsule_radius(r, 0, z),
             (1, _) => 9.0 * z,
             _ if free => 9.0 * z,
             (_, Shape::Rounded) => 7.0 * z,
             (_, Shape::Rect) => 1.5 * z,
-            (_, Shape::Capsule) => round,
+            (_, Shape::Capsule) => capsule_radius(r, p.depth, z),
             (_, Shape::Underline | Shape::Plain) => 4.0 * z,
         };
         (corner.min(round), None)
     }
 }
 
+/// Rundung einer Kapsel: bei einer oder zwei Zeilen ein Halbkreis, bei mehr nur so rund, dass die
+/// Ecken des Texts innerhalb bleiben. Er beginnt um den Innenrand (a, b) neben der Ecke und liegt
+/// bis zum Halbmesser a + b + √(2ab) im Bogen.
+pub(super) fn capsule_radius(r: Rect, depth: usize, z: f32) -> f32 {
+    let pad = padding(depth, Shape::Capsule);
+    (r.height() / 2.0).min((pad.x + pad.y + (2.0 * pad.x * pad.y).sqrt()) * z)
+}
+
 /// Eckenrundung der Form `shape` einer Ebene in einer Designvorlage.
-pub(super) fn level_radius(shape: u8, round: f32, r: Rect, z: f32) -> f32 {
+pub(super) fn level_radius(shape: u8, round: f32, r: Rect, depth: usize, z: f32) -> f32 {
     match shape {
         1 => (round * z).min(r.height() / 2.0),
         2 => 0.0,
-        11 => r.height() / 2.0,
+        11 => capsule_radius(r, depth, z),
         24 => r.height() * 0.4,
         _ => 4.0 * z,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Die Ecke des Texts liegt im Bogen, auch bei sehr hohen Punkten; eine Zeile bleibt ein Halbkreis.
+    #[test]
+    fn long_text_stays_inside_a_capsule() {
+        for depth in 0..3 {
+            let pad = padding(depth, Shape::Capsule);
+            for (high, z) in [(30.0, 1.0), (300.0, 1.0), (300.0, 2.0), (900.0, 0.5)] {
+                let r = Rect::from_min_size(Pos2::ZERO, vec2(400.0, high * z));
+                let k = capsule_radius(r, depth, z);
+                if high < 40.0 {
+                    assert_eq!(k, r.height() / 2.0);
+                } else {
+                    let corner = pos2(pad.x, pad.y) * z;
+                    assert!((corner - pos2(k, k)).length() <= k + 0.01, "{depth} {high} {z}");
+                }
+            }
+        }
     }
 }

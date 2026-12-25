@@ -171,7 +171,8 @@ pub fn mup(json: &str) -> Result<Map, String> {
     fn walk(m: &mut Map, parent: usize, ideas: &serde_json::Value) {
         let Some(obj) = ideas.as_object() else { return };
         let mut keys: Vec<(&String, &serde_json::Value)> = obj.iter().collect();
-        keys.sort_by(|a, b| a.0.parse::<f64>().unwrap_or(0.0).partial_cmp(&b.0.parse::<f64>().unwrap_or(0.0)).unwrap_or(std::cmp::Ordering::Equal));
+        // total_cmp: Ein Schlüssel „NaN“ in einer fremden Datei brächte das Sortieren zum Absturz
+        keys.sort_by(|a, b| a.0.parse::<f64>().unwrap_or(0.0).total_cmp(&b.0.parse::<f64>().unwrap_or(0.0)));
         for (k, idea) in keys {
             let id = m.add_child(parent, idea["title"].as_str().unwrap_or(""));
             if parent == m.root {

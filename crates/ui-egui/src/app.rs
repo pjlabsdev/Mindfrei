@@ -104,6 +104,7 @@ mod open_files;
 pub use open_files::listen_for_files;
 mod render;
 mod welcome;
+mod writing;
 mod fonts_rt;
 mod label_edit;
 mod frame;
@@ -235,6 +236,10 @@ pub struct Mindfrei {
     recovery: Option<String>,
     author: String,
     ctx_world: (f32, f32),
+    /// Rechtsklick-Menü mit der Tastatur öffnen (Menütaste, Umschalt+F10)
+    menu_key: bool,
+    /// Ecke dieses Menüs; `None`, wenn es mit der Maus geöffnet ist
+    menu_at: Option<Pos2>,
     ctx_on_node: bool,
     /// Rechtsklick traf eine Beziehung (sie ist dann ausgewählt)
     ctx_on_arrow: bool,

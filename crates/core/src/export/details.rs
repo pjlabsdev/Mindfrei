@@ -1,7 +1,20 @@
 //! Was an einem Punkt hängt, aber auf der Map nur als Symbol zu sehen ist: Notiz, Kommentare, Link,
 //! Anhänge und eigene Attribute, im Wortlaut für Papier und Dokumente.
 
-use crate::model::{Node, COMMENT, TAGS, TASK_KEYS, TASK_PROGRESS};
+use crate::model::{normalize_date, Node, COMMENT, TAGS, TASK_END, TASK_KEYS, TASK_PROGRESS, TASK_START};
+
+/// Aufgabenangabe zum Lesen, wie die Beschriftungen auf Deutsch: „05.01.2026“ statt „2026-01-05“, „40 %“ statt „40“.
+pub fn readable(key: &str, value: &str) -> String {
+    let v = value.trim();
+    match key {
+        TASK_PROGRESS => format!("{} %", v.trim_end_matches('%').trim_end()),
+        TASK_START | TASK_END => match normalize_date(v) {
+            Some(iso) => format!("{}.{}.{}", &iso[8..10], &iso[5..7], &iso[..4]),
+            None => v.to_string(),
+        },
+        _ => v.to_string(),
+    }
+}
 
 /// Hat der Punkt etwas, das auf der Map nur als Symbol oder gar nicht zu sehen ist?
 pub fn has_details(n: &Node) -> bool {

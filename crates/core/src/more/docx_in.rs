@@ -317,7 +317,10 @@ pub fn from_docx(bytes: &[u8], title: &str) -> Result<Map> {
                             Some((head, parts)) => {
                                 n.text = head.to_string();
                                 for (k, v) in parts {
-                                    n.set_attr(k, Some(v));
+                                    // lesbar geschrieben: „05.01.2026“, „40 %“
+                                    let date = crate::model::normalize_date(v).filter(|_| [crate::model::TASK_START, crate::model::TASK_END].contains(&k));
+                                    let plain = if k == crate::model::TASK_PROGRESS { v.trim_end_matches('%').trim_end() } else { v };
+                                    n.set_attr(k, Some(date.as_deref().unwrap_or(plain)));
                                 }
                             }
                             None => n.text = one,

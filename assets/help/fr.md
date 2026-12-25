@@ -111,12 +111,12 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 - Sujet sélectionné, commencez à taper pour remplacer son texte. `F2` ou un double-clic modifie le texte existant.
 - `Maj+Enter` pendant la saisie commence une nouvelle ligne dans le sujet.
 - `Enter` valide le texte, `Esc` annule.
-- Pendant la saisie, les commandes de police s’appliquent au texte sélectionné : `⌘B` gras, `⌘I` italique, `⌘U` souligné.
+- Pendant la saisie, `⌘B` (gras), `⌘I` (italique) et `⌘U` (souligné) modifient tout le sujet sans terminer la saisie. `⌘K` conserve le texte et mène au lien.
 
 ## Sélectionner
 
 - Un clic sélectionne un sujet. `⌘`-clic ou Maj-clic ajoute d’autres sujets à la sélection.
-- Faire glisser dans le vide trace un rectangle de sélection.
+- Faire glisser dans le vide trace un rectangle de sélection. En dépassant le bord, la zone de travail défile, comme lorsque l’on fait glisser des sujets.
 - `⌘A` sélectionne tout, `⇧⌘A` tous les sujets du même niveau, `⌘⌥A` le niveau suivant, `⌥A` tous les sujets du même type.
 - **Accueil › Sélectionner** propose aussi : sélectionner la branche, inverser la sélection, tous les sujets libres, tous les sujets avec contour, résumé, bulle, note et plus.
 - Ce que vous faites avec plusieurs sujets sélectionnés (police, couleur, suppression…) s’applique à tous à la fois.

@@ -187,12 +187,16 @@ impl Mindfrei {
         let before = p.clone();
         let (id, a) = self.table_target()?;
         let r = Dialog::new(tr("Tabelleneigenschaften")).width(360.0).button("OK", Role::Default).button("Abbrechen", Role::Cancel).show(ctx, |ui| {
+            let k = super::super::ribbon::Tok::palette(ui.visuals().dark_mode);
             ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 18.0;
                 for (i, l) in ["Tabelle", "Zeile", "Spalte", "Zelle"].iter().enumerate() {
-                    ui.selectable_value(&mut p.page, i, tr(l));
+                    if super::super::syslook::page_tab(ui, &k, p.page == i, tr(l), 13.0) {
+                        p.page = i;
+                    }
                 }
             });
-            ui.separator();
+            ui.add_space(8.0);
             ui.allocate_ui(vec2(360.0, 150.0), |ui| {
                 ui.set_min_height(150.0);
                 match p.page {

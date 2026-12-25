@@ -224,7 +224,7 @@ const CELL_BREAK: char = '\u{2028}';
 
 /// Tabelle als Text: Zellen durch Tabulator, Zeilen durch Zeilenumbruch getrennt.
 pub fn encode_table(t: &[Vec<String>]) -> String {
-    t.iter().map(|r| r.iter().map(|c| c.replace(['\t', '\r'], " ").replace('\n', "\u{2028}")).collect::<Vec<_>>().join("\t")).collect::<Vec<_>>().join("\n")
+    t.iter().map(|r| r.iter().map(|c| c.trim().replace(['\t', '\r'], " ").replace('\n', "\u{2028}")).collect::<Vec<_>>().join("\t")).collect::<Vec<_>>().join("\n")
 }
 
 /// Gemeinsamer Import für Tabelleneditor und Befehl. Trennzeichen in

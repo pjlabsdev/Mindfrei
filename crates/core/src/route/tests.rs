@@ -60,11 +60,19 @@ fn many_nodes_route_fast() {
         }
     }
     let measure = |_: NodeId, _d: usize| (80.0, 22.0);
-    let t = std::time::Instant::now();
-    let l = crate::layout::compute(&m, crate::model::LayoutKind::Mindmap, &measure);
-    assert_eq!(l.curves.iter().filter(|c| c.is_some()).count(), 3060);
     let limit = if cfg!(debug_assertions) { 30_000 } else { 3000 };
-    assert!(t.elapsed().as_millis() < limit, "{:?}", t.elapsed());
+    // die schnellste von drei Messungen: Nebenan laufen andere Tests und nehmen Rechenzeit weg
+    let mut best = u128::MAX;
+    for _ in 0..3 {
+        let t = std::time::Instant::now();
+        let l = crate::layout::compute(&m, crate::model::LayoutKind::Mindmap, &measure);
+        best = best.min(t.elapsed().as_millis());
+        assert_eq!(l.curves.iter().filter(|c| c.is_some()).count(), 3060);
+        if best < limit {
+            return;
+        }
+    }
+    panic!("{best} ms");
 }
 
 /// Ein gewöhnlicher Baum hat nichts zum Ausweichen: Nachbarpunkte dicht an der Linie und

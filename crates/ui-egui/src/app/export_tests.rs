@@ -35,6 +35,20 @@ fn svg(a: &mut Mindfrei, s: &Selection) -> String {
     String::from_utf8(v[0].clone()).unwrap()
 }
 
+#[test]
+fn long_outline_text_wraps() {
+    let width = |s: &str| s.split_once(" width=\"").and_then(|(_, r)| r.split_once('"')).and_then(|(w, _)| w.trim_end_matches("px").parse::<f32>().ok()).unwrap();
+    let mut m = plan(2);
+    let short = svg(&mut app(m.clone()), &view(Shown::Outline));
+    let a = m.nodes[m.root].children[0];
+    let t = m.add_child(a, &format!("{}Schlusswort", "viele Worte ".repeat(80)));
+    m.nodes[t].note = "n".into();
+    m.add_child(a, "danach");
+    let long = svg(&mut app(m), &view(Shown::Outline));
+    assert!(long.contains("Schlusswort") && long.contains("danach"));
+    assert!(width(&long) > width(&short) && width(&long) < 2000.0, "{} {}", width(&short), width(&long));
+}
+
 /// Ein Bild der App zeichnen und den sichtbaren Text einsammeln.
 fn frame(a: &mut Mindfrei) {
     let ctx = a.ctx.clone().unwrap_or_default();
@@ -53,7 +67,7 @@ fn every_view_is_drawn() {
         for t in ["Rohbau-1", "Ausbau-3"] {
             assert!(s.contains(t), "{v:?}: {t} fehlt");
         }
-        assert!(resvg::usvg::Tree::from_str(&s, &svg_options()).is_ok(), "{v:?}");
+        assert!(resvg::usvg::Tree::from_str(&s, &svg_options_for(&s)).is_ok(), "{v:?}");
         for f in ["png", "pdf"] {
             assert!(!a.export_pages(f, &view(v)).unwrap()[0].is_empty());
         }

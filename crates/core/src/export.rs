@@ -9,7 +9,7 @@ mod selection;
 mod targets;
 mod view;
 pub use gantt::{GanttLook, GanttScale, GanttSummary};
-pub use details::{details, has_details, rest};
+pub use details::{details, has_details, readable, rest};
 mod sheets;
 pub use sheets::{grid as sheet_grid, SheetPick, PER_SHEET};
 pub use selection::{Selection, Timeline, SELECTION_KEYS};
@@ -68,15 +68,15 @@ pub fn document(map: &Map, format: &str, scope: Scope, pngs: Option<&[Vec<u8>]>)
         "html" => html_pages(&maps).into_bytes(),
         "txt" | "outline" => join(&|m| crate::engine::outline_text(m, m.root)).into_bytes(),
         "mm" => crate::mm::write(map).into_bytes(),
-        "csv" => maps.iter().map(|m| crate::more::tasks_csv(m)).collect::<Vec<_>>().join("\n").into_bytes(),
-        "json" => serde_json::to_string_pretty(&if maps.len() == 1 { crate::more::json_tree(maps[0]) } else { serde_json::json!({"format": "mindfrei-json", "version": 1, "pages": maps.iter().map(|m| crate::more::json_tree(m)).collect::<Vec<_>>()}) }).unwrap_or_default().into_bytes(),
+        "csv" => crate::more::tasks_csv(&maps).into_bytes(),
+        "json" => crate::more::json_pages(&list).into_bytes(),
         "km" => {
             if maps.len() > 1 {
                 return Err(".km-Dateien haben nur eine Seite – bitte nur die aktuelle Seite exportieren".into());
             }
             crate::more::km(map).into_bytes()
         }
-        "ics" => maps.iter().map(|m| crate::more::ics(m)).collect::<Vec<_>>().join("").into_bytes(),
+        "ics" => crate::more::ics(&maps).into_bytes(),
         "enex" => crate::formats::to_enex_pages(&maps).into_bytes(),
         #[cfg(not(target_arch = "wasm32"))]
         "docx" => crate::office::docx_pages(&maps)?,
@@ -286,7 +286,7 @@ pub fn html_pages(maps: &[&Map]) -> String {
         for tg in n.tags() {
             out.push_str(&format!("<span class=\"tag\">{}</span>", escape(&tg)));
         }
-        let task: Vec<String> = crate::model::TASK_KEYS.iter().filter_map(|k| n.attr(k).map(|v| format!("{k}: {}", escape(v)))).collect();
+        let task: Vec<String> = crate::model::TASK_KEYS.iter().filter_map(|k| n.attr(k).map(|v| format!("{k}: {}", escape(&readable(k, v))))).collect();
         if !task.is_empty() {
             out.push_str(&format!("<span class=\"task\">{}</span>", task.join(" · ")));
         }

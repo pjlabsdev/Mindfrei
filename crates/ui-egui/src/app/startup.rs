@@ -110,6 +110,8 @@ impl Mindfrei {
             recovery: None,
             author: settings.author.clone().unwrap_or_else(|| std::env::var("USER").or_else(|_| std::env::var("USERNAME")).unwrap_or_default()),
             ctx_world: (0.0, 0.0),
+            menu_key: false,
+            menu_at: None,
             ctx_on_node: false,
             ctx_on_arrow: false,
             keytips: Default::default(),

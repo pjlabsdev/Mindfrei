@@ -223,6 +223,22 @@ pub fn entering(ctx: &egui::Context, id: Id, secs: f32) -> f32 {
     super::motion::progress(ctx, start, secs)
 }
 
+/// Erstes Feld eines Dialogs: Beim Öffnen steht die Schreibmarke darin, der Text ist wie in Word ausgewählt.
+pub fn first_field(ui: &Ui, field: &egui::Response) {
+    let (ctx, key) = (ui.ctx(), field.id.with("pj_erstes_feld"));
+    let frame = ctx.cumulative_frame_nr();
+    let last: Option<u64> = ctx.data(|d| d.get_temp(key));
+    ctx.data_mut(|d| d.insert_temp(key, frame));
+    if last.is_some_and(|l| l + 1 >= frame) {
+        return;
+    }
+    field.request_focus();
+    let mut state = egui::text_edit::TextEditState::load(ctx, field.id).unwrap_or_default();
+    let (start, end) = (egui::text::CCursor::new(0), egui::text::CCursor::new(usize::MAX));
+    state.cursor.set_char_range(Some(egui::text::CCursorRange::two(start, end)));
+    state.store(ctx, field.id);
+}
+
 /// Bild eines Dialogs, damit er beim Schließen ausblenden kann.
 #[derive(Clone)]
 struct Last {

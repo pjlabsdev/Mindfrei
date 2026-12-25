@@ -133,7 +133,8 @@ pub(super) fn write_node(map: &Map, id: NodeId, depth: usize, s: &mut String) {
         if n.strike {
             s.push_str(" STRIKETHROUGH=\"true\"");
         }
-        if let Some(f) = n.font_scale {
+        // erst auf die gespeicherten Stellen runden, damit beide Angaben zusammenpassen
+        if let Some(f) = n.font_scale.map(|f| (f * 1.0e4).round() / 1.0e4) {
             s.push_str(&format!(" SIZE=\"{:.0}\"", 12.0 * f));
             // genaue Größe für Mindfrei (Freeplane kennt nur ganze Punkte)
             s.push_str(&format!(" MINDFREI_SCALE=\"{f:.4}\""));
@@ -182,7 +183,7 @@ pub(super) fn write_node(map: &Map, id: NodeId, depth: usize, s: &mut String) {
         }
         s.push_str("/>\n");
     }
-    if !n.note.is_empty() {
+    if !n.note.trim().is_empty() {
         s.push_str(&format!("{ind}  <richcontent TYPE=\"NOTE\"><html><head></head><body>"));
         for line in n.note.lines() {
             s.push_str("<p>");

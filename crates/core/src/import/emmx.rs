@@ -55,7 +55,7 @@ pub fn emmx(bytes: &[u8], title: &str) -> Result<Map, String> {
 }
 
 /// Mehrere Seiten zu einer Map: die erste ist aktuell, die übrigen hängen als Seiten daran.
-pub(super) fn join_pages(pages: Vec<(String, Map)>) -> Map {
+pub(crate) fn join_pages(pages: Vec<(String, Map)>) -> Map {
     let mut it = pages.into_iter();
     let Some((t0, mut first)) = it.next() else { return Map::new("") };
     first.page_title = t0;

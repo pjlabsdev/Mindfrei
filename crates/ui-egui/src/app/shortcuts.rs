@@ -125,6 +125,7 @@ impl Mindfrei {
             return;
         }
         self.table_keys(ctx);
+        self.writing_keys(ctx);
         // in einem Textfeld gehört Rückgängig dem Feld, nicht der Map
         if self.edit.is_none() && !text_focus {
             if consume(shift_cmd, Key::Z) {
@@ -229,6 +230,9 @@ impl Mindfrei {
 
         // in einer Tabelle gehören die übrigen Tasten den Zellen, nicht dem Punkt
         if self.edit.is_some() || text_focus || self.cell_cursor().is_some() {
+            return;
+        }
+        if self.menu_keys(ctx) {
             return;
         }
         // nur Ansichten mit Texteditor dürfen Bearbeiten auslösen

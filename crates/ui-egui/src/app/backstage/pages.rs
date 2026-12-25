@@ -205,8 +205,14 @@ pub(in crate::app) fn tile_row_text(ui: &mut Ui, k: &Tok, icon: Icon, title: &st
     let mut job = egui::text::LayoutJob::simple_singleline(desc.to_string(), FontId::proportional(12.5), k.dim);
     job.wrap = egui::text::TextWrapping::truncate_at_width(r.width() - 70.0);
     let g = p.layout_job(job);
+    let cut = g.elided;
     p.galley(pos2(r.left() + 58.0, r.top() + 39.0 - g.size().y / 2.0), g, k.dim);
-    resp
+    // in schmalen Fenstern gekürzt: der ganze Satz steht im Infotext
+    if cut {
+        resp.tip(desc)
+    } else {
+        resp
+    }
 }
 
 pub(super) fn templates(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, _t: &Theme, out: &mut Out, n: usize) {

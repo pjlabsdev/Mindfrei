@@ -111,12 +111,12 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 - Com um tópico selecionado, basta digitar para substituir o texto. `F2` ou um clique duplo edita o texto existente.
 - `Shift+Enter` durante a edição inicia uma nova linha dentro do tópico.
 - `Enter` confirma o texto, `Esc` cancela.
-- Durante a edição, os comandos de fonte valem para o texto marcado: `⌘B` negrito, `⌘I` itálico, `⌘U` sublinhado.
+- Ao escrever, `⌘B` (negrito), `⌘I` (itálico) e `⌘U` (sublinhado) alteram o tópico inteiro sem terminar a edição. `⌘K` mantém o texto e leva ao link.
 
 ## Selecionar
 
 - Um clique seleciona um tópico. `⌘`-clique ou Shift-clique adiciona mais tópicos à seleção.
-- Arrastar em um espaço vazio desenha um retângulo de seleção.
+- Arrastar em um espaço vazio desenha um retângulo de seleção. Ao arrastar além da borda, a área de trabalho acompanha, assim como ao arrastar tópicos.
 - `⌘A` seleciona tudo, `⇧⌘A` todos os tópicos do mesmo nível, `⌘⌥A` o nível seguinte, `⌥A` todos os tópicos do mesmo tipo.
 - **Página Inicial › Selecionar** oferece ainda: selecionar ramo, inverter seleção, todos os tópicos livres, todos os tópicos com contorno, resumo, balão, nota e mais.
 - O que você fizer com vários tópicos selecionados (fonte, cor, excluir…) vale para todos ao mesmo tempo.

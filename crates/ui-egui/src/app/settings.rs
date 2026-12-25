@@ -39,6 +39,8 @@ pub(crate) const SHORTCUT_GROUPS: &[(&str, &[(&str, &str)])] = &[
             ("Pfeiltasten", "navigieren"),
             ("Pos1", "zum zentralen Thema"),
             ("Leertaste", "ein- und ausklappen"),
+            #[cfg(not(target_os = "macos"))]
+            ("Umschalt+F10", "Kontextmenü öffnen"),
             ("⌘-Klick / Umschalt-Klick", "Mehrfachauswahl"),
             ("Ziehen im Leeren", "Auswahlrahmen"),
             ("⌘A", "Alles auswählen"),
@@ -50,6 +52,7 @@ pub(crate) const SHORTCUT_GROUPS: &[(&str, &[(&str, &str)])] = &[
     (
         "Kopieren und Einfügen",
         &[
+            ("⌘C / ⌘X / ⌘V", "Kopieren / Ausschneiden / Einfügen"),
             ("⌘⌥V", "Inhalte einfügen"),
             ("⌘Einfg", "In Unterthema kopieren"),
             ("⇧⌘C / ⇧⌘V", "Format kopieren / einfügen"),
@@ -74,13 +77,16 @@ pub(crate) const SHORTCUT_GROUPS: &[(&str, &[(&str, &str)])] = &[
             ("⌘⌥M", "Kommentar"),
             ("⌘F", "Suchen"),
             ("⌘H", "Ersetzen"),
+            ("F7", "Rechtschreibung prüfen"),
         ],
     ),
     (
         "Ansicht",
         &[
             ("⌘0", "Einpassen"),
+            ("⌘+ / ⌘−", "Vergrößern / Verkleinern"),
             ("⌘ + Mausrad", "Zoomen"),
+            ("⌘Bild auf / ⌘Bild ab", "Vorige / nächste Seite"),
             ("Rechte Maustaste / Leertaste + Ziehen", "Ansicht verschieben"),
             ("⌘⌥F", "Fokus auf Teilbaum"),
             ("F5", "Präsentation"),
@@ -93,6 +99,7 @@ pub(crate) const SHORTCUT_GROUPS: &[(&str, &[(&str, &str)])] = &[
         "Datei und Programm",
         &[
             ("⌘N / ⌘O / ⌘S", "Neu / Öffnen / Speichern"),
+            ("⇧⌘S / F12", "Speichern unter"),
             ("⌘P", "Drucken"),
             ("⌘Z / ⇧⌘Z", "Rückgängig / Wiederholen"),
             ("F1", "Bedienungshilfe"),
@@ -130,6 +137,8 @@ pub(super) fn keys_plain(s: &str) -> String {
     s.replace("⇧⌘", &format!("{cmd}{shift}"))
         .replace("⌘⌥", &format!("{cmd}Alt+"))
         .replace("⌘ +", &format!("{} +", cmd.trim_end_matches('+')))
+        // „⌘-Klick“ heißt „Strg+Klick“, „⌘-“ allein ist die Minustaste
+        .replace("⌘-)", &format!("{cmd}−)"))
         .replace("⌘-", cmd)
         .replace('⌘', cmd)
         .replace('⇧', &shift)

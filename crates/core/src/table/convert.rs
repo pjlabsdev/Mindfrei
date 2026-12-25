@@ -98,7 +98,7 @@ impl Table {
     /// Mehrere Zellen ab (r, c) füllen; die Tabelle wächst bei Bedarf nach unten und rechts.
     pub fn paste(&mut self, r: usize, c: usize, cells: &[Vec<String>]) -> Result<()> {
         let wide = cells.iter().map(Vec::len).max().unwrap_or(0);
-        if r + cells.len() > MAX_ROWS || c + wide > MAX_COLS {
+        if r.saturating_add(cells.len()) > MAX_ROWS || c.saturating_add(wide) > MAX_COLS {
             return Err(format!("höchstens {MAX_ROWS} Zeilen und {MAX_COLS} Spalten"));
         }
         while self.rows() < r + cells.len() {

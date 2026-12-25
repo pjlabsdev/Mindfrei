@@ -30,7 +30,9 @@ impl Table {
     /// Bereich verbinden; die Texte kommen (durch Leerzeichen getrennt) in die linke obere Zelle.
     /// Verbindungen ganz im Bereich gehen in der neuen auf; ragt eine hinaus, ist das ein Fehler.
     pub fn merge(&mut self, row: usize, col: usize, rows: usize, cols: usize) -> Result<()> {
-        let m = Merge { row, col, rows: rows.max(1), cols: cols.max(1) };
+        self.check_cell(row, col)?;
+        // eins mehr als die Tabelle hat, reicht für die Meldung und läuft nicht über
+        let m = Merge { row, col, rows: rows.clamp(1, self.rows() + 1), cols: cols.clamp(1, self.cols() + 1) };
         if m.rows * m.cols < 2 {
             return Err("zum Verbinden mindestens zwei Zellen wählen".into());
         }

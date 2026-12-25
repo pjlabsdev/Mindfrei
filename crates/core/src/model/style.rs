@@ -109,7 +109,7 @@ impl MapStyle {
             s.push_str(&format!(";font={}", f.replace([';', '='], "")));
         }
         if let Some(w) = &self.watermark {
-            s.push_str(&format!(";watermark={}", w.replace([';', '='], " ")));
+            s.push_str(&format!(";watermark={}", w.replace([';', '='], " ").trim()));
             if self.watermark_look != Default::default() {
                 s.push_str(&format!(";watermarkLook={}", self.watermark_look.encode()));
             }

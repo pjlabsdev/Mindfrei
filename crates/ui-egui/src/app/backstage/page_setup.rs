@@ -187,7 +187,7 @@ fn scaling(ui: &mut Ui, ps: &mut PageSetup, view: Shown) {
         })
         .response
         .tip(&text);
-        if let Some(pct) = scale_picker(ui, "pj_print_scale", ps.scale_pct) {
+        if let Some(pct) = scale_picker(ui, "pj_print_scale", free.then_some(ps.scale_pct)) {
             pick = Some(pct);
         }
     });

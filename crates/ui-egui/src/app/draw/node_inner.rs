@@ -5,7 +5,7 @@ use super::node_effects::{Body, Veil};
 
 /// Auswahlrahmen um einen Punkt: Rechteck und Rundung.
 pub fn ring(p: &Placed, r: Rect) -> (Rect, f32) {
-    (r.expand(5.0), if p.depth == 0 { (r.height() / 2.0 + 4.0).min(120.0) } else { 10.0 })
+    (r.expand(5.0), if p.depth == 0 { super::node_shape::capsule_radius(r, 0, r.height() / p.rect.h.max(1.0)) + 4.0 } else { 10.0 })
 }
 
 impl Scene<'_> {

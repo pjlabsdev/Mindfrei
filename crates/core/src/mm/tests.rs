@@ -237,3 +237,11 @@ fn typed_font_sizes() {
     assert_eq!(parse_pt("400"), Some(400.0));
     assert!(parse_pt("0").is_none() && parse_pt("401").is_none() && parse_pt("groß").is_none() && parse_pt("NaN").is_none());
 }
+
+#[test]
+fn a_damaged_file_stays_readable_after_saving() {
+    let m = parse(r#"<map><node TEXT="Mitte"><node TEXT="Ast" FREMD="1" A"B="x_T="y"/></node></map>"#).unwrap();
+    let back = parse(&write(&m)).unwrap();
+    assert_eq!(back.count(), m.count());
+    assert!(back.nodes[back.nodes[back.root].children[0]].extra_attrs.contains(&("FREMD".into(), "1".into())));
+}

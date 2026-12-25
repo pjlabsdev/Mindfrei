@@ -57,7 +57,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 };
             }
             if let Some(v) = p.get("page") {
-                st.page = v.as_str().map(String::from);
+                st.page = v.as_str().filter(|v| !v.trim().is_empty()).map(String::from);
             }
             Ok(json!({"style": st.encode()}))
         }),

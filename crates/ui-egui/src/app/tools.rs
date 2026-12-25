@@ -234,7 +234,8 @@ impl Mindfrei {
                 let any = gate(!text.trim().is_empty(), "Zuerst mindestens eine Zeile eingeben");
                 let r = Dialog::new(crate::i18n::tr("Mehrere Themen")).width(360.0).no_enter().button_if("Einfügen", Role::Default, any).button("Abbrechen", Role::Cancel).show(ctx, |ui| {
                     ui.label(crate::i18n::tr("Eine Zeile je Thema; eingerückte Zeilen werden Unterthemen."));
-                    ui.add(egui::TextEdit::multiline(text).desired_rows(8).desired_width(360.0));
+                    let field = ui.add(egui::TextEdit::multiline(text).desired_rows(8).desired_width(360.0));
+                    super::dialog::first_field(ui, &field);
                 });
                 open = !r.cancel;
                 if r.is("Einfügen") {
@@ -248,7 +249,8 @@ impl Mindfrei {
                 let any = gate(!text.trim().is_empty(), "Zuerst einen Text einfügen oder eingeben");
                 let r = Dialog::new(crate::i18n::tr("Inhalte einfügen")).width(380.0).no_enter().button_if("OK", Role::Default, any).button("Abbrechen", Role::Cancel).show(ctx, |ui| {
                     ui.label(keys("Text hier einfügen (⌘V) und die Art wählen:"));
-                    ui.add(egui::TextEdit::multiline(text).desired_rows(8).desired_width(380.0));
+                    let field = ui.add(egui::TextEdit::multiline(text).desired_rows(8).desired_width(380.0));
+                    super::dialog::first_field(ui, &field);
                     ui.add_space(4.0);
                     ui.label(RichText::new(crate::i18n::tr("Als:")).strong());
                     for (m, l) in [("outline", "Als Gliederung"), ("single", "Als ein Thema"), ("lines", "Jede Zeile ein Thema"), ("table", "Als Tabelle"), ("plain", "Nur Text in das Thema")] {
@@ -266,7 +268,7 @@ impl Mindfrei {
             }
             Dlg::Tags(list) => {
                 let mut apply: Option<(String, String)> = None;
-                let r = Dialog::new(crate::i18n::tr("Tags verwalten")).width(420.0).button("Alle Themen mit Tags auswählen", Role::Aside).button("Schließen", Role::Cancel).show(ctx, |ui| {
+                let r = Dialog::new(crate::i18n::tr("Tags verwalten")).width(420.0).button_if("Alle Themen mit Tags auswählen", Role::Aside, gate(!list.is_empty(), "Die Map hat noch keine Tags.")).button("Schließen", Role::Cancel).show(ctx, |ui| {
                     if list.is_empty() {
                         ui.label(RichText::new(crate::i18n::tr("Die Map hat noch keine Tags.")).weak());
                     }

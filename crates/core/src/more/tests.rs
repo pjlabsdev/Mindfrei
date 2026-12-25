@@ -106,7 +106,7 @@ fn tags_links_formats() {
     assert_eq!(from_km(&k).unwrap().count(), s.map.count());
     // Termine
     s.execute("node.task", json!({"find": "A", "end": "2026-12-31"})).unwrap();
-    let cal = ics(&s.map);
+    let cal = ics(&[&s.map]);
     assert!(cal.contains("DTEND;VALUE=DATE:20270101"));
     assert!(cal.contains("SUMMARY:A"));
 }
@@ -292,4 +292,15 @@ fn markdown_keeps_empty_items() {
     let back = crate::import::markdown(&crate::export::markdown(&m), "x");
     let texts: Vec<&str> = back.preorder().into_iter().map(|id| back.nodes[id].text.as_str()).collect();
     assert_eq!(texts, ["T", "A", "", "B"]);
+}
+
+#[test]
+fn json_with_several_pages_opens_again() {
+    let mut s = Session::default();
+    s.execute("page.add", json!({"title": "Zwei", "copy": true})).unwrap();
+    s.execute("node.addChild", json!({"id": s.map.root, "text": "Nur hier"})).unwrap();
+    let text = json_pages(&crate::export::pages(&s.map, crate::export::Scope::All));
+    let m = from_json_tree(&serde_json::from_str(&text).unwrap()).unwrap();
+    assert_eq!(m.page_titles(), s.map.page_titles());
+    assert_eq!((m.count(), m.pages[0].map.count()), (1, 2));
 }
