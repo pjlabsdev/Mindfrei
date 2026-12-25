@@ -50,6 +50,8 @@ impl Mindfrei {
             p.galley(pos2(at.x, y), g, ink);
             y += h + 5.0;
             for (k, (label, text)) in export::details(n).into_iter().enumerate() {
+                // Daten so, wie die Sprache sie schreibt
+                let text = if label == "Aufgabe" { text.split(" · ").map(crate::i18n::date).collect::<Vec<_>>().join(" · ") } else { text };
                 // Namen eigener Attribute bleiben, wie sie sind
                 let known = ["Notiz", "Link", "Aufgabe", "Tags", "Kommentar", "Anhang"].contains(&label.as_str());
                 let g = p.layout(if known { tr_dyn(&label) } else { label }, FontId::proportional(12.5), dim, LABEL_WIDTH - 10.0);

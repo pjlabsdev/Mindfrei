@@ -111,3 +111,18 @@ fn pages_share_one_calendar_and_one_table() {
     let csv = tasks_csv(&[&a, &b]);
     assert_eq!((csv.matches('\u{feff}').count(), csv.matches("Thema;").count(), csv.lines().count()), (1, 1, 3));
 }
+
+/// Word-Dokument und Webseite schreiben Daten wie die deutsche Beschriftung; zurück gelesen sind sie wieder gleich.
+#[test]
+fn documents_show_readable_dates() {
+    let mut s = Session::new(Map::new("Plan"));
+    s.execute("node.addMain", json!({"text": "Bau"})).unwrap();
+    s.execute("node.task", json!({"path": "0", "start": "2026-01-05", "end": "2026-02-06", "progress": 40})).unwrap();
+    let doc = |format| crate::export::document(&s.map, format, crate::export::Scope::Current, None).unwrap();
+    let html = String::from_utf8(doc("html")).unwrap();
+    assert!(html.contains("Start: 05.01.2026 · Ende: 06.02.2026 · Fortschritt: 40 %"), "{html}");
+    let back = from_docx(&doc("docx"), "Plan").unwrap();
+    let n = &back.nodes[back.nodes[back.root].children[0]];
+    let got = ["Start", "Ende", "Fortschritt"].map(|k| n.attr(k).unwrap_or("").to_string());
+    assert_eq!((n.text.as_str(), got), ("Bau", ["2026-01-05", "2026-02-06", "40"].map(String::from)));
+}

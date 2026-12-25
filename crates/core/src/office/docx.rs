@@ -31,7 +31,7 @@ pub fn docx_pages(maps: &[&Map]) -> R<Vec<u8>> {
         for &c in &map.nodes[id].children {
             let n = &map.nodes[c];
             let mut text = one_line(&n.text);
-            let task: Vec<String> = TASK_KEYS.iter().filter_map(|k| n.attr(k).map(|v| format!("{k}: {v}"))).collect();
+            let task: Vec<String> = TASK_KEYS.iter().filter_map(|k| n.attr(k).map(|v| format!("{k}: {}", crate::export::readable(k, v)))).collect();
             if !task.is_empty() {
                 text.push_str(&format!("  ({})", task.join(", ")));
             }

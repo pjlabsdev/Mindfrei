@@ -9,7 +9,7 @@ mod selection;
 mod targets;
 mod view;
 pub use gantt::{GanttLook, GanttScale, GanttSummary};
-pub use details::{details, has_details, rest};
+pub use details::{details, has_details, readable, rest};
 mod sheets;
 pub use sheets::{grid as sheet_grid, SheetPick, PER_SHEET};
 pub use selection::{Selection, Timeline, SELECTION_KEYS};
@@ -286,7 +286,7 @@ pub fn html_pages(maps: &[&Map]) -> String {
         for tg in n.tags() {
             out.push_str(&format!("<span class=\"tag\">{}</span>", escape(&tg)));
         }
-        let task: Vec<String> = crate::model::TASK_KEYS.iter().filter_map(|k| n.attr(k).map(|v| format!("{k}: {}", escape(v)))).collect();
+        let task: Vec<String> = crate::model::TASK_KEYS.iter().filter_map(|k| n.attr(k).map(|v| format!("{k}: {}", escape(&readable(k, v))))).collect();
         if !task.is_empty() {
             out.push_str(&format!("<span class=\"task\">{}</span>", task.join(" · ")));
         }
