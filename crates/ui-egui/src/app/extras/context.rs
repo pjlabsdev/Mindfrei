@@ -8,7 +8,7 @@ use crate::app::syslook::{color_item, icon_item, icon_sub, SysUi as _};
 
 impl Mindfrei {
     /// Eintrag, der einen Befehl ausführt; geht er gerade nicht, steht der Grund im Infotext.
-    fn context_run(&mut self, ui: &mut Ui, icon: Icon, label: &str, id: &str) {
+    pub(in crate::app) fn context_run(&mut self, ui: &mut Ui, icon: Icon, label: &str, id: &str) {
         self.context_run_if(ui, icon, label, id, Gate::OPEN);
     }
 

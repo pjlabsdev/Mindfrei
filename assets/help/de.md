@@ -621,6 +621,7 @@ Unter der Vorschau vergrößern und verkleinern Sie das Blatt, zeigen es in Seit
 
 - **Überprüfen › Rechtschreibung** (`F7`) prüft die ganze Map und schlägt Korrekturen vor.
 - **Beim Schreiben prüfen** unterstreicht falsch geschriebene Wörter beim Bearbeiten rot.
+- **Rechtsklick beim Schreiben** auf ein unterstrichenes Wort zeigt Vorschläge. Ein Klick darauf ersetzt das Wort. Darunter stehen **Ignorieren**, **Zum Wörterbuch hinzufügen** und die Zwischenablage.
 - Mindfrei nutzt die Wörterbücher, die auf dem System installiert sind (Hunspell, etwa von LibreOffice). Auf dem Mac geht es auch ohne: Dann prüft das System selbst, wie in Mail und Notizen. Welches Wörterbuch gilt, stellen Sie unter **Überprüfen › Sprache** ein. Wörter, die Sie hinzufügen, landen in Ihrem eigenen Wörterbuch.
 - **Wörter zählen** nennt Punkte, Wörter und Zeichen der ganzen Map oder der ausgewählten Punkte.
 

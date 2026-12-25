@@ -621,6 +621,7 @@ Sous l’aperçu, vous agrandissez et réduisez la feuille, l’affichez en larg
 
 - **Révision › Orthographe** (`F7`) vérifie toute la carte et propose des corrections.
 - **Vérifier pendant la saisie** souligne en rouge les mots mal orthographiés pendant la saisie.
+- **Un clic droit pendant la saisie** sur un mot souligné affiche des suggestions. Un clic sur l’une d’elles remplace le mot. En dessous se trouvent **Ignorer**, **Ajouter au dictionnaire** et le presse-papiers.
 - Mindfrei utilise les dictionnaires installés sur le système (Hunspell, par exemple de LibreOffice). Sur Mac, cela marche aussi sans eux : le système vérifie alors lui-même, comme dans Mail et Notes. Vous choisissez le dictionnaire sous **Révision › Langue**. Les mots que vous ajoutez vont dans votre dictionnaire personnel.
 - **Compter les mots** indique les sujets, mots et caractères de toute la carte ou des sujets sélectionnés.
 

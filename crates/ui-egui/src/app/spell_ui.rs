@@ -54,7 +54,17 @@ fn is_wrong(lang: &str, ignore: &[String], w: &str) -> Option<bool> {
     Some(v)
 }
 
-fn forget() {
+/// Falsch geschriebenes Wort an der Byte-Stelle `at` mit höchstens fünf Vorschlägen, wie in Word.
+pub(super) fn wrong_word(text: &str, at: usize, lang: &str, ignore: &[String]) -> Option<(std::ops::Range<usize>, String, Vec<String>)> {
+    let (start, w) = spell::words(text).into_iter().find(|(s, w)| (*s..=s + w.len()).contains(&at))?;
+    if is_wrong(lang, ignore, w) != Some(true) {
+        return None;
+    }
+    let found = spell::speller(lang)?.borrow().suggest(w, 5);
+    Some((start..start + w.len(), w.to_string(), found))
+}
+
+pub(super) fn forget() {
     SEEN.with(|s| s.borrow_mut().clear());
 }
 

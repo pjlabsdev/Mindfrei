@@ -234,6 +234,10 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
     ("Protokoll", log),
     ("Rechtsklick Punkt", |p| right_click(p, "A1")),
     ("Rechtsklick Aufgabe", |p| right_click(p, "B1")),
+    ("Rechtsklick beim Schreiben", |p| {
+        p.app.start_edit(p.app.s.sel, false, None);
+        right_click(p, "A1")
+    }),
     ("Rechtsklick Zentrum", |p| right_click(p, "Mitte")),
     ("Rechtsklick Fläche", |p| right_click(p, "")),
     ("Rechtsklick Menüband", |p| right_click(p, "Suchen")),

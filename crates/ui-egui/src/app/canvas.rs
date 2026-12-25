@@ -899,12 +899,14 @@ impl Mindfrei {
         let edit_fg = if t.dark { Color32::from_gray(235) } else { Color32::from_gray(20) };
         let mut finish: Option<bool> = None;
         let mut then_child = false;
+        let menu_open = self.edit_menu.is_open();
+        let mut field = None;
         let live = if self.edit.is_some() { self.spell_live() } else { None };
         if let Some(e) = &mut self.edit {
             if let Some(p) = layout.get(e.id) {
                 let r = srect(&p.rect).expand(3.0);
                 let r = Rect::from_min_size(r.min, vec2(r.width().max(140.0 * z), r.height()));
-                let enter = ui.input_mut(|i| {
+                let enter = !menu_open && ui.input_mut(|i| {
                     let mut hit = false;
                     i.events.retain(|ev| match ev {
                         egui::Event::Key { key: Key::Enter, pressed: true, modifiers, .. } if !modifiers.shift => {
@@ -915,8 +917,8 @@ impl Mindfrei {
                     });
                     hit
                 });
-                let tab = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Tab));
-                let esc = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape));
+                let tab = !menu_open && ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Tab));
+                let esc = !menu_open && ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape));
                 let (fs, k) = fonts_rt::raster_size(ui.ctx(), draw::node_font(&self.s.map, e.id, p.depth) * z);
                 let font = draw::with_node_font(&self.s.map, e.id, || FontId::new(fs, family(draw::is_bold(&self.s.map, e.id, p.depth))));
                 // falsch geschriebene Wörter rot unterstreichen
@@ -935,6 +937,8 @@ impl Mindfrei {
                         .text_color(edit_fg)
                         .layouter(&mut layouter)
                         .desired_width(r.width())
+                        // sonst deckt das Feld bei kurzem Text die Punkte darunter zu
+                        .desired_rows(1)
                         .frame(egui::Frame::new().fill(edit_bg).inner_margin(egui::Margin::same(2)).stroke(Stroke::new(1.5, t.select)).corner_radius(CornerRadius::same(6)))
                         .margin(vec2(4.0, 2.0)),
                 );
@@ -946,19 +950,21 @@ impl Mindfrei {
                     state.cursor.set_char_range(Some(egui::text::CCursorRange::one(egui::text::CCursor::new(e.text.chars().count()))));
                     state.store(ui.ctx(), out.id);
                     e.focus = false;
-                } else if out.lost_focus() && !enter && !tab && !esc {
-                    finish = Some(true);
                 }
-                if enter {
+                if enter || tab {
                     finish = Some(true);
-                }
-                if tab {
-                    finish = Some(true);
-                    then_child = true;
+                    then_child = tab;
                 }
                 if esc {
                     finish = Some(false);
                 }
+                field = Some(out);
+            }
+        }
+        if let Some(out) = field {
+            // auch wer woanders hinklickt, ist fertig; das Menü im Feld gehört aber dazu
+            if !self.edit_menu(&out) && out.lost_focus() && finish.is_none() {
+                finish = Some(true);
             }
         }
         self.finish_edit(finish, then_child);

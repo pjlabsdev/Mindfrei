@@ -621,6 +621,7 @@ Below the preview you can zoom in and out, show the page width or choose **Fit t
 
 - **Review › Spelling** (`F7`) checks the whole map and suggests corrections.
 - **Check as you type** underlines misspelled words in red while you edit.
+- **Right-click while typing** on an underlined word to see suggestions. Click one to replace the word. Below them are **Ignore**, **Add to dictionary** and the clipboard.
 - Mindfrei uses the dictionaries installed on the system (Hunspell, for example from LibreOffice). On a Mac it also works without them: the system itself then checks, as in Mail and Notes. You choose the dictionary under **Review › Language**. Words you add go into your personal dictionary.
 - **Word count** gives the topics, words and characters of the whole map or of the selected topics.
 

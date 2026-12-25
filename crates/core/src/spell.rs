@@ -291,6 +291,13 @@ pub fn speller(lang: &str) -> Option<Rc<RefCell<Speller>>> {
     made
 }
 
+/// Wörterbuch für `lang` aus Texten statt aus Dateien, nur in diesem Thread; für Tests.
+#[doc(hidden)]
+pub fn preload(lang: &str, aff: &str, dic: &str) {
+    let engine = Engine::Hunspell(Box::new(spellbook::Dictionary::new(aff, dic).expect("Wörterbuch")));
+    CACHE.with(|c| c.borrow_mut().insert(lang.into(), Some(Rc::new(RefCell::new(Speller { lang: lang.into(), engine })))));
+}
+
 /// Wörter im eigenen Wörterbuch.
 pub fn personal_words() -> Vec<String> {
     PERSONAL.get().and_then(|p| std::fs::read_to_string(p).ok()).map(|s| s.lines().map(str::trim).filter(|l| !l.is_empty()).map(String::from).collect()).unwrap_or_default()

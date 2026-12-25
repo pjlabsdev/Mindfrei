@@ -621,6 +621,7 @@ Abaixo da pré-visualização você amplia e reduz a folha, mostra a largura da 
 
 - **Revisão › Ortografia** (`F7`) verifica o mapa inteiro e sugere correções.
 - **Verificar ao digitar** sublinha em vermelho as palavras com erro durante a edição.
+- **Clicar com o botão direito ao digitar** numa palavra sublinhada mostra sugestões. Um clique numa delas substitui a palavra. Abaixo estão **Ignorar**, **Adicionar ao dicionário** e a área de transferência.
 - O Mindfrei usa os dicionários instalados no sistema (Hunspell, por exemplo do LibreOffice). No Mac também funciona sem eles: o próprio sistema verifica, como no Mail e nas Notas. O dicionário é escolhido em **Revisão › Idioma**. Palavras que você adiciona vão para o seu dicionário pessoal.
 - **Contar palavras** informa os tópicos, palavras e caracteres do mapa inteiro ou dos tópicos selecionados.
 
