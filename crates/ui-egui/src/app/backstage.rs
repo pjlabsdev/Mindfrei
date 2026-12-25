@@ -37,7 +37,7 @@ pub(crate) use pages::with_ext;
 pub(in crate::app) use pages::{section, square_button};
 pub use options::*;
 
-const NAV_W: f32 = 196.0;
+pub(super) const NAV_W: f32 = 196.0;
 const CONTENT_W: f32 = 780.0;
 /// Zeilen der linken Spalte und die Abstände dazwischen
 const NAV_ROWS: f32 = 13.0;
@@ -109,7 +109,7 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
         app.exported = None;
     }
     // die Seite schiebt sich von links herein, beim Wechsel zwischen Seiten blendet nur der Inhalt über
-    root.painter().rect_filled(root.max_rect(), 0.0, k.card);
+    root.painter().rect_filled(root.available_rect_before_wrap(), 0.0, k.card);
     let come = dialog::entering(root.ctx(), egui::Id::unique("pj_backstage"), motion::SHORT);
     let turn = motion::since(root.ctx(), egui::Id::unique("pj_backstage_page"), &page, motion::SHORT);
     let slide = (-24.0 * (1.0 - come)) as i8;
