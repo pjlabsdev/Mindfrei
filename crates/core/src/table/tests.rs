@@ -332,5 +332,14 @@ fn merging_far_outside_is_an_error() {
     for (r, c, rows, cols) in [(1, usize::MAX, 1, 4), (0, 0, usize::MAX, usize::MAX), (0, 1, 1, 2), (2, 0, 1, 2)] {
         assert!(t.merge(r, c, rows, cols).is_err(), "{r}/{c} {rows}x{cols}");
     }
+    assert!(t.paste(usize::MAX, 0, &[vec!["x".into()]]).is_err() && t.paste(0, usize::MAX, &[vec!["x".into()]]).is_err());
+    let mut s = Session::default();
+    s.execute("table.create", json!({"rows": 2, "cols": 2})).unwrap();
+    for p in [json!({"row": 0, "count": u64::MAX}), json!({"col": 0, "count": u64::MAX}), json!({"row": u64::MAX}), json!({"col": u64::MAX, "after": true})] {
+        // eine Stelle hinter dem Ende heißt „am Ende“, zu viele sind ein Fehler
+        let r = s.execute("table.insert", p.clone());
+        assert_eq!(r.is_err(), p.get("count").is_some(), "{p}: {r:?}");
+        assert!(!r.is_err_and(|e| e.contains("interner")), "{p}");
+    }
     t.merge(0, 0, 1, 2).unwrap();
 }

@@ -50,7 +50,9 @@ pub fn specs() -> Vec<CommandSpec> {
             run: |s, p| {
                 let after = usize::from(p.get("after").and_then(Json::as_bool) == Some(true));
                 let (row, col) = (usize_param(p, "row")?, usize_param(p, "col")?);
-                let count = usize_param(p, "count")?.unwrap_or(1).max(1);
+                // riesige Zahlen: eins über der Grenze reicht für die Meldung und läuft nicht über
+                let count = usize_param(p, "count")?.unwrap_or(1).clamp(1, MAX_ROWS.max(MAX_COLS) + 1);
+                let (row, col) = (row.map(|r| r.min(MAX_ROWS)), col.map(|c| c.min(MAX_COLS)));
                 with_table(s, p, |t| {
                     match (row, col) {
                         (Some(r), None) if t.rows() + count <= MAX_ROWS => (0..count).try_for_each(|_| t.insert_row_like(r + after, Some(r)))?,

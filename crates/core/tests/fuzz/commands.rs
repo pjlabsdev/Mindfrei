@@ -147,6 +147,15 @@ fn commands_survive_their_own_parameters() {
             if s.revision() == undo && s.map == before {
                 continue;
             }
+            // Rückgängig führt genau zurück, Wiederholen genau wieder hin
+            if s.revision() != undo && !id.starts_with("edit.") {
+                let after = s.map.clone();
+                let back = s.execute("edit.undo", json!({})).is_ok() && s.map == before;
+                let again = s.execute("edit.redo", json!({})).is_ok() && s.map == after;
+                if !back || !again {
+                    note(format!("Rückgängig stimmt: {back}, Wiederholen stimmt: {again}"));
+                }
+            }
             let text = mm::write(&s.map);
             match mm::parse(&text) {
                 Err(e) => note(format!("Datei unlesbar: {}", e.0)),
