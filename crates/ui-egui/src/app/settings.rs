@@ -126,6 +126,7 @@ pub(crate) const SHORTCUT_GROUPS: &[(&str, &[(&str, &str)])] = &[
             ("⌘F12 / ⇧F12 / ⇧⌘F12", "Öffnen / Speichern / Drucken"),
             ("⌘Z / ⇧⌘Z", "Rückgängig / Wiederholen"),
             ("F4 / ⌘Y", "Letzten Schritt wiederholen"),
+            ("⌘F6 / ⇧⌘F6", "Nächstes / voriges Fenster"),
             #[cfg(not(target_os = "macos"))]
             ("⌘W", "Fenster schließen"),
             ("F1", "Bedienungshilfe"),

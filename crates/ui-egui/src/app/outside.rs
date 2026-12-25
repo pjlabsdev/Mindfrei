@@ -3,14 +3,10 @@
 
 use super::*;
 use std::path::Path;
+use std::sync::PoisonError;
 
 const NO_PROGRAM: &str = "„{}“ ließ sich nicht öffnen. Vielleicht ist auf diesem Gerät kein Programm dafür eingerichtet.";
 const NO_FOLDER: &str = "Der Dateimanager ließ sich nicht öffnen.";
-
-/// Hier wartet eine Meldung auf das nächste Bild.
-fn slot() -> egui::Id {
-    egui::Id::unique("pj_outside")
-}
 
 impl Mindfrei {
     /// Öffnet `path` mit dem zugeordneten Programm.
@@ -57,19 +53,21 @@ impl Mindfrei {
     fn launch(&mut self, command: &mut std::process::Command, why: String) {
         let Ok(mut child) = command.spawn() else { return self.failed(&why) };
         let Some(ctx) = self.ctx.clone() else { return };
+        let (slot, wake) = (self.outside.clone(), windows::waker(&ctx));
         let start = std::time::Instant::now();
         std::thread::spawn(move || {
             // endet ein Betrachter erst später mit einem Fehler, war die Datei schon zu sehen
             if child.wait().is_ok_and(|s| !s.success()) && start.elapsed().as_secs() < 8 {
-                ctx.data_mut(|d| d.insert_temp(slot(), why));
-                ctx.request_repaint();
+                *slot.lock().unwrap_or_else(PoisonError::into_inner) = Some(why);
+                wake();
             }
         });
     }
 
     /// Holt ab, was seit dem letzten Bild gescheitert ist.
-    pub(super) fn take_outside(&mut self, ctx: &egui::Context) {
-        if let Some(why) = ctx.data_mut(|d| d.remove_temp::<String>(slot())) {
+    pub(super) fn take_outside(&mut self) {
+        let why = self.outside.lock().unwrap_or_else(PoisonError::into_inner).take();
+        if let Some(why) = why {
             self.failed(&why);
         }
     }
@@ -114,7 +112,7 @@ mod tests {
         // es beginnt, scheitert aber gleich
         a.launch(std::process::Command::new("sh").args(["-c", "exit 3"]), "gescheitert".into());
         for _ in 0..200 {
-            a.take_outside(&ctx);
+            a.take_outside();
             if a.notice.is_some() {
                 break;
             }

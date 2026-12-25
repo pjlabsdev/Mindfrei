@@ -121,6 +121,7 @@ environment variable. Configuration for MCP clients:
 on your `PATH`, use its full path as `command`. The AppImage runs it with `cli` as the first argument. File › Settings › Advanced shows the setup with the right path.
 The server works on the saved file. If another program (or the open app) has changed that file in the meantime,
 saving fails instead of overwriting it, unless you pass `"overwrite": true`; the app asks in the same situation.
+It can hold several mind maps at once: `open_map` and `new_map` with `"keep": true`, then `list_maps`, `switch_map` and `close_map`.
 
 ## Download
 

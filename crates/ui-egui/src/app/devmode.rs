@@ -124,6 +124,16 @@ pub(super) struct DevMode {
 }
 
 impl DevMode {
+    /// Für ein weiteres Fenster: Das Protokoll läuft schon oder ist aus.
+    pub(super) fn joined(want: &DevOptions) -> Self {
+        DevMode { applied: Some(want.clone()), ..Default::default() }
+    }
+
+    /// Ein anderes Fenster stellt das Protokoll um.
+    pub(super) fn join(&mut self, want: &DevOptions) {
+        self.applied = Some(want.clone());
+    }
+
     fn press(&mut self) -> Option<&mut Press> {
         self.act.as_mut().and_then(|a| a.press.as_mut())
     }

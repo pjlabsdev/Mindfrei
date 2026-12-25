@@ -52,13 +52,13 @@ impl SavePage {
         self.folder = folder;
         let Some(dir) = self.folder.clone() else { return };
         let slot = Arc::new(Mutex::new(None));
-        let (to, ctx) = (slot.clone(), ctx.clone());
+        let (to, wake) = (slot.clone(), crate::app::windows::waker(ctx));
         let work = std::thread::spawn(move || {
             let r = read(&dir);
             if let Ok(mut s) = to.lock() {
                 *s = Some(r);
             }
-            ctx.request_repaint();
+            wake();
         });
         // Bilder und Klicktests sollen nicht vom Tempo des Rechners abhängen
         if cfg!(test) {

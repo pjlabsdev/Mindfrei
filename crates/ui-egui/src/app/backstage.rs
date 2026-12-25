@@ -88,6 +88,8 @@ pub use crate::templates::TEMPLATES;
 struct Out {
     close: bool,
     page: Option<Page>,
+    /// das ganze Programm, mit allen Fenstern
+    #[cfg(not(target_arch = "wasm32"))]
     quit: bool,
 }
 
@@ -96,7 +98,7 @@ struct Out {
 pub(super) fn stays_for(id: &str) -> bool {
     id.starts_with("view.ui")
         || id.starts_with("dev.")
-        || ["file.print", "file.reveal", "file.copyPath", "file.autosave", "help.manual", "help.update", "view.darkMode", "window.minimize", "app.quit", "app.close"].contains(&id)
+        || ["file.print", "file.reveal", "file.copyPath", "file.autosave", "help.manual", "help.update", "view.darkMode", "window.minimize", "window.next", "window.prev", "app.quit", "app.close"].contains(&id)
 }
 
 pub fn show(app: &mut Mindfrei, root: &mut Ui) {
@@ -155,6 +157,9 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
                 out.close = true;
             }
             if nav_item(ui, &k, Icon::Close, "Schließen", false).clicked() {
+                #[cfg(not(target_arch = "wasm32"))]
+                app.close_map(ui.ctx());
+                #[cfg(target_arch = "wasm32")]
                 app.request(Pending::Template(0));
                 out.close = true;
             }
@@ -216,9 +221,10 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
     if out.close {
         app.backstage = None;
     }
+    #[cfg(not(target_arch = "wasm32"))]
     if out.quit {
         app.backstage = None;
-        root.ctx().send_viewport_cmd(egui::ViewportCommand::Close);
+        app.quit(root.ctx());
     }
 }
 
