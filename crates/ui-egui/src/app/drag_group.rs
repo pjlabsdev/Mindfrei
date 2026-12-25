@@ -86,6 +86,11 @@ impl Mindfrei {
         }
     }
 
+    /// Geht der Punkt beim Ziehen mit, selbst oder mit einem Elternpunkt?
+    pub(super) fn in_drag(&self, id: NodeId) -> bool {
+        self.drag_group.iter().any(|d| id == d.id || self.s.map.is_ancestor(d.id, id))
+    }
+
     pub(super) fn dragged(&self) -> Vec<NodeId> {
         self.drag_group.iter().map(|d| d.id).collect()
     }
@@ -119,12 +124,7 @@ impl Mindfrei {
         if now == (first.free, first.offset) {
             return false;
         }
-        let at = |free: Option<(f32, f32)>, offset: Option<(f32, f32)>| {
-            let (f, o) = (free.unwrap_or_default(), offset.unwrap_or_default());
-            (f.0 + o.0, f.1 + o.1)
-        };
-        let (a, b) = (at(first.free, first.offset), at(now.0, now.1));
-        let (dx, dy) = (b.0 - a.0, b.1 - a.1);
+        let (dx, dy) = self.dragged_by();
         self.group_back();
         if self.drag_group.len() > 1 {
             // inzwischen gesperrte bleiben liegen
@@ -141,6 +141,63 @@ impl Mindfrei {
         self.s.rec_typed("node.move", first.id, json!({"dx": dx, "dy": dy}));
         self.status = "Frei verschoben – „Lage zurücksetzen“ holt ihn zurück".into();
         true
+    }
+
+    /// Wie in Word: Mit Strg (Mac: Wahltaste) kopiert das Ziehen, statt zu verschieben. Das zentrale
+    /// Thema gibt es nur einmal.
+    pub(super) fn drag_copies(&self, m: Modifiers) -> bool {
+        let key = if cfg!(target_os = "macos") { m.alt } else { m.command };
+        key && self.drag_map.is_none() && self.drag_group.iter().any(|d| d.id != self.s.map.root)
+    }
+
+    /// Mit der Kopiertaste losgelassen: Die Originale liegen wieder, wo sie waren, die Kopien dort, wo
+    /// der Zeiger sie hingebracht hat, oder unter dem Punkt `to`. Ergebnis: ob etwas kopiert wurde.
+    pub(super) fn drop_copies(&mut self, painter: &egui::Painter, lead: NodeId, to: Option<NodeId>) -> bool {
+        let ids: Vec<NodeId> = self.dragged().into_iter().filter(|&i| i != self.s.map.root).collect();
+        let by = self.dragged_by();
+        self.group_back();
+        if ids.is_empty() || to.is_none() && by == (0.0, 0.0) {
+            return false;
+        }
+        let was = self.cached_layout(painter, self.view_root.unwrap_or(self.s.map.root)).1;
+        let places: Vec<_> = ids.iter().map(|&i| was.get(i).map(|p| p.rect.center()).map(|(x, y)| (x + by.0, y + by.1))).collect();
+        let one = |&i: &NodeId| match to {
+            Some(to) => ("node.copyInto", json!({"id": i, "to": to})),
+            None => ("edit.duplicate", json!({"id": i, "dx": by.0, "dy": by.1})),
+        };
+        let steps = ids.iter().map(one).collect();
+        let Some((out, _)) = self.steps_out("edit.duplicate", steps) else { return false };
+        if to.is_none() {
+            self.place_copies(painter, &places, &out);
+        }
+        self.pick_copies(&out, &ids, lead);
+        self.status = if ids.len() > 1 { crate::i18n::trf("{} Punkte kopiert", &[&ids.len()]) } else { "Punkt kopiert".into() };
+        true
+    }
+
+    /// Kopien in der Reihe der Geschwister rücken diese weiter: gleicht aus, was das an der Stelle
+    /// ändert, an der losgelassen wurde.
+    fn place_copies(&mut self, painter: &egui::Painter, places: &[Option<(f32, f32)>], out: &[serde_json::Value]) {
+        let now = self.cached_layout(painter, self.view_root.unwrap_or(self.s.map.root)).1;
+        for (place, v) in places.iter().zip(out) {
+            let Some(new) = v["id"].as_u64().map(|i| i as usize) else { continue };
+            let (Some(a), Some(b)) = (place, now.get(new).map(|p| p.rect.center())) else { continue };
+            if let Some((x, y)) = self.s.map.nodes[new].offset {
+                self.s.map.nodes[new].offset = Some((x + a.0 - b.0, y + a.1 - b.1));
+            }
+        }
+    }
+
+    /// Wie weit der erste mitgezogene Punkt gewandert ist.
+    fn dragged_by(&self) -> (f32, f32) {
+        let Some(first) = self.drag_group.first() else { return (0.0, 0.0) };
+        let n = &self.s.map.nodes[first.id];
+        let at = |free: Option<(f32, f32)>, offset: Option<(f32, f32)>| {
+            let (f, o) = (free.unwrap_or_default(), offset.unwrap_or_default());
+            (f.0 + o.0, f.1 + o.1)
+        };
+        let (a, b) = (at(first.free, first.offset), at(n.free, n.offset));
+        (b.0 - a.0, b.1 - a.1)
     }
 
     /// Auf einem anderen Punkt losgelassen: alles dort anhängen, in der bisherigen Reihenfolge.

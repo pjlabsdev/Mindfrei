@@ -34,6 +34,10 @@ pub(crate) const SHORTCUT_GROUPS: &[(&str, &[(&str, &str)])] = &[
             ("⇧⌘Pos1 / ⇧⌘Ende", "An den Anfang / an das Ende"),
             ("⌘⌥Pfeiltasten", "Punkt frei verschieben"),
             ("Punkt ziehen", "umhängen oder Seite wechseln"),
+            #[cfg(not(target_os = "macos"))]
+            ("Strg + Punkt ziehen", "Punkt kopieren"),
+            #[cfg(target_os = "macos")]
+            ("⌥ + Punkt ziehen", "Punkt kopieren"),
             ("Umschalt + Punkt ziehen", "Punkt frei verschieben"),
         ],
     ),
@@ -41,7 +45,9 @@ pub(crate) const SHORTCUT_GROUPS: &[(&str, &[(&str, &str)])] = &[
         "Auswählen und navigieren",
         &[
             ("Pfeiltasten", "navigieren"),
+            ("⇧Pfeiltasten", "Auswahl erweitern"),
             ("Pos1", "zum zentralen Thema"),
+            ("⌘Pos1 / ⌘Ende", "Zum Anfang / Ende der Map"),
             ("Leertaste", "ein- und ausklappen"),
             #[cfg(not(target_os = "macos"))]
             ("Umschalt+F10", "Kontextmenü öffnen"),
@@ -71,6 +77,8 @@ pub(crate) const SHORTCUT_GROUPS: &[(&str, &[(&str, &str)])] = &[
             ("⌘] / ⌘[", "Schrift um 1 pt größer / kleiner"),
             ("⌘L / ⌘E / ⌘R", "Linksbündig / Zentriert / Rechtsbündig"),
             ("⇧F3", "Groß-/Kleinschreibung ändern"),
+            ("⌘1 / ⌘5 / ⌘2", "Zeilenabstand 1 / 1,5 / 2"),
+            ("⌘⌥1 / ⌘⌥2 / ⇧⌘N", "Formatvorlage Titel / Überschrift / Standard"),
             ("⌃Leertaste", "Alle Formatierungen löschen"),
         ],
     ),
@@ -82,6 +90,7 @@ pub(crate) const SHORTCUT_GROUPS: &[(&str, &[(&str, &str)])] = &[
             ("⌘⌥M", "Kommentar"),
             ("⌘F", "Suchen"),
             ("⌘H", "Ersetzen"),
+            ("⇧F4", "Weitersuchen"),
             ("F7", "Rechtschreibung prüfen"),
         ],
     ),
@@ -116,6 +125,9 @@ pub(crate) const SHORTCUT_GROUPS: &[(&str, &[(&str, &str)])] = &[
             ("⌘P / ⌘F2", "Drucken"),
             ("⌘F12 / ⇧F12 / ⇧⌘F12", "Öffnen / Speichern / Drucken"),
             ("⌘Z / ⇧⌘Z", "Rückgängig / Wiederholen"),
+            ("F4 / ⌘Y", "Letzten Schritt wiederholen"),
+            #[cfg(not(target_os = "macos"))]
+            ("⌘W", "Fenster schließen"),
             ("F1", "Bedienungshilfe"),
             ("Alt, F10", "KeyTips"),
             ("Alt+Q", "Befehlssuche"),

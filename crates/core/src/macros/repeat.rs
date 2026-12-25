@@ -1,0 +1,125 @@
+//! „Letzten Schritt wiederholen“ wie mit F4 in Word: Die Sitzung merkt sich den letzten Befehl an
+//! einem Thema ohne dessen Nummer und führt ihn am nächsten Thema noch einmal aus.
+
+use super::*;
+use crate::engine::cmd;
+
+/// Der letzte Schritt. Ziele in den Parametern (etwa das neue Elternthema) bleiben dieselben.
+#[derive(Clone, Debug)]
+pub struct Last {
+    steps: Vec<Step>,
+    /// vom ersten Schritt angelegtes Thema: Sein erster Text gehört dazu
+    made: Option<NodeId>,
+    /// Nummern gelten nur auf ihrer Seite
+    page: usize,
+}
+
+impl Last {
+    /// Name des Schritts, wie er im Menüband steht.
+    pub fn label(&self) -> &str {
+        self.steps.first().map_or("", |s| label(&s.cmd))
+    }
+}
+
+/// Der Befehl ohne das Thema, an dem er hing; `None`, wenn er an keinem hängt oder nichts ändert.
+fn step(cmd: &str, params: &Json) -> Option<Step> {
+    if !allowed(cmd) || cmd == "edit.copy" || for_map(cmd) || own_id(cmd) {
+        return None;
+    }
+    let mut params = params.clone();
+    if let Some(o) = params.as_object_mut() {
+        for key in ["id", "ids", "path", "find"] {
+            o.remove(key);
+        }
+    }
+    Some(Step { cmd: cmd.into(), at: Way::default(), params })
+}
+
+impl Session {
+    /// Der Schritt, den `edit.repeat` wiederholt.
+    pub fn last_step(&self) -> Option<&Last> {
+        self.last.as_ref().filter(|l| l.page == self.map.page_index)
+    }
+
+    /// Führt `run` als einen Schritt aus und merkt ihn sich, wenn er gelang. Was er selbst aufruft,
+    /// gehört zu ihm.
+    pub(crate) fn noting<T>(&mut self, steps: Vec<(&str, &Json)>, run: impl FnOnce(&mut Self) -> Result<T>, made: impl FnOnce(&T) -> Option<NodeId>) -> Result<T> {
+        if self.noting {
+            return run(self);
+        }
+        let mut found: Vec<Step> = Vec::new();
+        let mut ids: Vec<&Json> = steps.iter().filter_map(|(_, p)| p.get("id")).collect();
+        ids.dedup();
+        for (cmd, params) in steps {
+            // derselbe Befehl an mehreren Themen ist ein Schritt
+            if let Some(s) = step(cmd, params).filter(|s| !found.contains(s)) {
+                found.push(s);
+            }
+        }
+        let nodes = self.map.nodes.len();
+        self.noting = true;
+        let out = run(self);
+        self.noting = false;
+        if out.is_ok() && ids.len() > 1 && found.len() > 1 {
+            // jedes Thema bekam etwas anderes: Daraus wird für ein weiteres nichts Sinnvolles
+            self.last = None;
+        } else if let (Ok(v), false) = (&out, found.is_empty()) {
+            self.last = Some(Last { steps: found, made: made(v).filter(|&id| id >= nodes), page: self.map.page_index });
+        }
+        out
+    }
+
+    /// Text oder Wert, den die Oberfläche ohne Befehl eingetragen hat.
+    pub(super) fn note_typed(&mut self, cmd: &str, id: NodeId, params: &Json) {
+        let Some(new) = step(cmd, params).filter(|_| !self.noting) else { return };
+        match self.last.as_mut().filter(|l| l.made == Some(id)) {
+            Some(l) => {
+                l.steps.retain(|s| s.cmd != new.cmd);
+                l.steps.push(new);
+            }
+            None => self.last = Some(Last { steps: vec![new], made: None, page: self.map.page_index }),
+        }
+    }
+}
+
+pub(super) fn spec() -> CommandSpec {
+    cmd!("edit.repeat", "Letzten Schritt wiederholen", ["Start", "Verlauf"], Some("F4"), "{id|path|find?: Thema, ids?: [id|path]} – den letzten Befehl an einem Thema (Format, neues Thema, Symbol …) an diesem noch einmal ausführen", can_repeat, |s, p| {
+        if s.recorder.is_some() {
+            return Err("Während der Aufnahme eines Makros lässt sich kein Schritt wiederholen".into());
+        }
+        let last = s.last_step().cloned().ok_or(NOTHING)?;
+        let starts = match p.get("ids").and_then(Json::as_array) {
+            Some(list) => list.iter().map(|v| s.node_ref(Some(v))).collect::<Result<Vec<_>>>()?,
+            None => vec![s.target(p)?],
+        };
+        let (sel, requests) = (s.sel, s.ui_requests.len());
+        // gilt bis zum Ende dieses Befehls, danach stellt `execute` den alten Zustand her
+        (s.quiet, s.bundled) = (true, true);
+        let mut focus = sel;
+        let mut topics = 0;
+        for &start in &starts {
+            // ein früherer Durchgang kann das Thema gelöscht haben
+            if !s.map.nodes[start].alive {
+                continue;
+            }
+            focus = start;
+            topics += 1;
+            for step in &last.steps {
+                focus = play::one(s, step, focus)?;
+            }
+        }
+        s.ui_requests.truncate(requests);
+        // mehrere Themen: Die Auswahl bleibt, wie sie war
+        s.sel = if starts.len() > 1 && s.map.nodes[sel].alive { sel } else { focus };
+        Ok(json!({"id": s.sel, "repeated": last.label(), "topics": topics}))
+    })
+}
+
+const NOTHING: &str = "Es gibt noch keinen Schritt, der sich wiederholen lässt";
+
+fn can_repeat(s: &Session, _: NodeId) -> Result<()> {
+    if s.last_step().is_some() { Ok(()) } else { Err(NOTHING.into()) }
+}
+
+#[cfg(test)]
+mod tests;

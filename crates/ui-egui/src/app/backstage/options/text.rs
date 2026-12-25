@@ -27,6 +27,10 @@ pub(super) fn spelling(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     } else {
         hint(ui, k, "Mindfrei nutzt installierte Hunspell-Wörterbücher, etwa von LibreOffice, auf dem Mac sonst die Rechtschreibprüfung des Systems. Eigene Wörter (Hinzufügen) gelten für alle Dateien.");
     }
+
+    band(ui, k, "AutoKorrektur");
+    check(ui, k, &mut app.beh.auto_symbols, "Zeichenfolgen durch Symbole ersetzen", Some("Beim Schreiben wird (c) zu ©, --> zu → und ... zu …. ⌘Z gleich danach stellt das Getippte wieder her."));
+    check(ui, k, &mut app.beh.auto_capitals, "Zwei Großbuchstaben am Wortanfang korrigieren", Some("Aus „ZWei“ wird „Zwei“. Abkürzungen wie „PCs“ und „MBit“ bleiben."));
 }
 
 pub(super) fn language(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {

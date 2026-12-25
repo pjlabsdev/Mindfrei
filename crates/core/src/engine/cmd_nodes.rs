@@ -267,15 +267,22 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             s.fix_selection();
             Ok(json!({}))
         }),
-        cmd!("edit.duplicate", "Duplizieren", ["Start", "Zwischenablage"], Some("Cmd+Shift+D"), "{id|path?}", not_root, |s, p| {
+        cmd!("edit.duplicate", "Duplizieren", ["Start", "Zwischenablage"], Some("Cmd+Shift+D"), "{id|path?, dx?: number, dy?: number (Abstand der Kopie zum Original)}", not_root, |s, p| {
             let id = s.target(p)?;
             let parent = s.map.nodes[id].parent.ok_or("kein Elternpunkt")?;
             let pos = s.map.nodes[parent].children.iter().position(|&c| c == id).map(|i| i + 1);
             let sub = subtree(&s.map, id);
             let nid = graft(&mut s.map, parent, &sub, pos);
             s.map.nodes[nid].side = s.map.nodes[id].side;
+            let by = |key: &str| p.get(key).and_then(Json::as_f64).map(|v| v as f32).filter(|v| v.is_finite());
+            let moved = by("dx").is_some() || by("dy").is_some();
+            let gap = if moved { 0.0 } else { 30.0 };
+            let (dx, dy) = (by("dx").unwrap_or(gap), by("dy").unwrap_or(gap));
             if let Some((x, y)) = s.map.nodes[id].free {
-                s.map.nodes[nid].free = Some((x + 30.0, y + 30.0));
+                s.map.nodes[nid].free = Some((x + dx, y + dy));
+            } else if moved {
+                let (x, y) = s.map.nodes[id].offset.unwrap_or_default();
+                s.map.nodes[nid].offset = Some((x + dx, y + dy)).filter(|(x, y)| x.abs() >= 0.5 || y.abs() >= 0.5);
             }
             s.sel = nid;
             Ok(json!({"id": nid}))

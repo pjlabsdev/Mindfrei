@@ -125,13 +125,18 @@ impl Mindfrei {
         let ids = self.top_targets();
         let steps = ids.iter().map(|i| ("edit.duplicate", json!({"id": i}))).collect();
         let Some((out, _)) = self.steps_out("edit.duplicate", steps) else { return };
+        self.pick_copies(&out, &ids, sel);
+        self.center_on = Some(self.s.sel);
+    }
+
+    /// Nach dem Kopieren von `ids` sind die Kopien ausgewählt, die von `lead` zuerst.
+    pub(in crate::app) fn pick_copies(&mut self, out: &[Value], ids: &[NodeId], lead: NodeId) {
         let copies: Vec<NodeId> = out.iter().filter_map(|v| v["id"].as_u64()).map(|i| i as usize).collect();
-        let main = ids.iter().position(|&i| i == sel).and_then(|p| copies.get(p)).or(copies.first());
+        let main = ids.iter().position(|&i| i == lead).and_then(|p| copies.get(p)).or(copies.first());
         if let Some(&main) = main {
             self.s.sel = main;
             self.multi = copies.into_iter().filter(|&c| c != main).collect();
             self.sanitize_ids();
-            self.center_on = Some(main);
         }
     }
 

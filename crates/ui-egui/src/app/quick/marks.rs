@@ -168,6 +168,7 @@ pub fn marked(id: &'static str) -> (Icon, Badge) {
         "view.uiDark" => (Icon::Ribbon, Mini(Icon::Moon)),
         "view.uiLight" => (Icon::Ribbon, Mini(Icon::Sun)),
         "view.uiSystem" => (Icon::Ribbon, Text("A")),
+        "edit.repeat" => (Icon::Redo, Mini(Icon::Plus)),
         "view.miniBarHome" => (Icon::MiniBar, Mini(Icon::Undo)),
         "view.gridSettings" => (Icon::Grid, SET),
         "grid.kind.lines" => (Icon::Grid, Mini(Icon::LineStraight)),

@@ -57,9 +57,9 @@ fn needs_topic(id: &str) -> bool {
         "node.main", "node.floating", "node.home", "node.sticky", "node.tableEdit", "dialog.mapLook", "dialog.zoom", "dialog.gantt", "dialog.fillEffects", "dialog.watermark",
         "font.allBigger", "font.allSmaller", "comment.deleteAll", "edit.addMultiple",
     ];
-    const ALSO: [&str; 23] = [
+    const ALSO: [&str; 24] = [
         "comment.reply", "comment.edit", "comment.resolve",
-        "edit.cut", "edit.copy", "edit.duplicate", "view.selection", "view.focus", "arrow.start", "slide.add", "task.milestone", "task.unlink",
+        "edit.cut", "edit.copy", "edit.duplicate", "edit.repeat", "view.selection", "view.focus", "arrow.start", "slide.add", "task.milestone", "task.unlink",
         "comment.delete", "comment.deleteTopic", "select.sameLevel", "select.nextLevel", "select.sameType", "select.branch", "select.invert",
         "menu.copy", "menu.lineSpacing", "menu.arrange", "line.reset",
     ];
@@ -110,6 +110,7 @@ impl Mindfrei {
             "view.miniBarFold" => gate(self.mini_toolbar, MINI_OFF),
             "view.miniBarHome" => gate(self.mini_toolbar, MINI_OFF).and(self.beh.mini.place.is_some(), MINI_HOME),
             "edit.undo" => gate(!self.s.undo.is_empty(), "Es gibt nichts rückgängig zu machen"),
+            "edit.repeat" => gate(self.s.last_step().is_some(), "Es gibt noch keinen Schritt, der sich wiederholen lässt"),
             "edit.redo" => gate(!self.s.redo.is_empty(), "Es gibt nichts zu wiederholen"),
             "edit.cut" => gate(!centre || self.cell_cursor().is_some(), "Das zentrale Thema lässt sich nicht ausschneiden"),
             "node.delete" => gate(!centre || relation, "Das zentrale Thema lässt sich nicht löschen"),

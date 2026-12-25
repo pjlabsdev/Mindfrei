@@ -23,7 +23,7 @@ impl Rng {
 
 const KEYS: &[Key] = &[
     Key::Enter, Key::Tab, Key::Escape, Key::Delete, Key::Backspace, Key::ArrowLeft, Key::ArrowRight, Key::ArrowUp, Key::ArrowDown, Key::Space, Key::Home, Key::End, Key::PageUp, Key::PageDown,
-    Key::F1, Key::F2, Key::F3, Key::F5, Key::F7, Key::F9, Key::F10, Key::F11, Key::F12, Key::Plus, Key::Minus, Key::Num0, Key::Num1, Key::Num2, Key::A, Key::B, Key::C, Key::D, Key::E, Key::F, Key::G, Key::H, Key::I, Key::K, Key::L, Key::M, Key::N,
+    Key::F1, Key::F2, Key::F3, Key::F4, Key::F5, Key::F7, Key::F9, Key::F10, Key::F11, Key::F12, Key::Plus, Key::Minus, Key::Num0, Key::Num1, Key::Num2, Key::Num5, Key::A, Key::B, Key::C, Key::D, Key::E, Key::F, Key::G, Key::H, Key::I, Key::K, Key::L, Key::M, Key::N,
     Key::P, Key::R, Key::T, Key::U, Key::V, Key::X, Key::Y, Key::Z,
 ];
 const TEXTS: &[&str] = &["a", "Größe", "1", "-5", "99999999999", "😀", "x\ny", "=SUM(ABOVE)", "\\frac{a}{b}", "2026-02-31", "", "http://x.y"];

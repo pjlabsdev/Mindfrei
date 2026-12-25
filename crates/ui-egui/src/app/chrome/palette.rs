@@ -34,6 +34,7 @@ pub(super) const BASE: &[(&str, &str)] = &[
     ("Duplizieren", "edit.duplicate"),
     ("Rückgängig", "edit.undo"),
     ("Wiederholen", "edit.redo"),
+    ("Letzten Schritt wiederholen", "edit.repeat"),
     ("Anordnung: Mindmap", "layout.mindmap"),
     ("Anordnung: Logisches Diagramm", "layout.logic"),
     ("Anordnung: Organigramm", "layout.org"),

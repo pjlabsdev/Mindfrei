@@ -27,9 +27,10 @@ impl Mindfrei {
         let r = Dialog::new(crate::i18n::tr("Suchen und Ersetzen"))
             .modeless()
             .width(380.0)
-            .button_if("Ersetzen", Role::Default, gate(!find.is_empty(), NO_FIND))
+            // wie in Word sucht die Eingabetaste nur weiter, sie ändert nichts
+            .button_if("Weitersuchen", Role::Default, gate(!find.is_empty(), NO_FIND))
+            .button_if("Ersetzen", Role::Plain, gate(!find.is_empty(), NO_FIND))
             .button_if("Alle ersetzen", Role::Plain, gate(!find.is_empty(), NO_FIND))
-            .button_if("Weitersuchen", Role::Plain, gate(!find.is_empty(), NO_FIND))
             .button("Schließen", Role::Cancel)
             .show(ctx, |ui| {
                 egui::Grid::new("repl").num_columns(2).spacing(vec2(10.0, 8.0)).show(ui, |ui| {
@@ -43,10 +44,14 @@ impl Mindfrei {
                 });
                 ui.add_space(4.0);
                 ui.sys_checkbox(&mut self.replace_case, crate::i18n::tr("Groß-/Kleinschreibung beachten"));
+                ui.sys_checkbox(&mut self.replace_word, crate::i18n::tr("Nur ganzes Wort suchen"));
                 ui.sys_checkbox(&mut self.replace_notes, crate::i18n::tr("Auch in Notizen"));
                 super::dialog::hint(ui, crate::i18n::tr("„Ersetzen“ ändert den ausgewählten Punkt und geht zum nächsten Treffer."));
             });
         let open = !r.cancel;
+        if !find.is_empty() {
+            self.last_find.clone_from(&find);
+        }
         if r.is("Ersetzen") {
             self.replace_here(&find, &rep);
         } else if r.is("Weitersuchen") {
@@ -59,10 +64,25 @@ impl Mindfrei {
         }
     }
 
+    fn matching(&self) -> mindfrei_core::engine::Matching {
+        mindfrei_core::engine::Matching { case: self.replace_case, word: self.replace_word }
+    }
+
+    /// Umschalt+F4 wie in Word: die letzte Suche ohne Fenster wiederholen.
+    pub(super) fn find_again(&mut self) {
+        if !self.hits.is_empty() {
+            self.next_hit();
+        } else if self.last_find.is_empty() {
+            self.refuse(Some("Weitersuchen"), NO_FIND);
+        } else {
+            self.go_to_text(&self.last_find.clone());
+        }
+    }
+
     /// Kommt `find` in diesem Punkt vor, so wie das Fenster „Suchen und Ersetzen“ sucht?
     fn holds_text(&self, id: NodeId, find: &str) -> bool {
         let n = &self.s.map.nodes[id];
-        let has = |t: &str| mindfrei_core::engine::replace_text(t, find, "", false, self.replace_case).is_some();
+        let has = |t: &str| mindfrei_core::engine::replace_text(t, find, "", false, self.matching()).is_some();
         has(&n.text) || (self.replace_notes && has(&n.note))
     }
 
@@ -92,7 +112,7 @@ impl Mindfrei {
         if here && !self.replace_text(find, rep, false) {
             return;
         }
-        let again = mindfrei_core::engine::replace_text(rep, find, "", false, self.replace_case).is_some();
+        let again = mindfrei_core::engine::replace_text(rep, find, "", false, self.matching()).is_some();
         // im selben Punkt weitere Fundstellen: dort bleiben
         if here && !again && self.holds_text(self.s.sel, find) {
             return;
@@ -104,7 +124,7 @@ impl Mindfrei {
 
     /// Ersetzen über den Befehl; `true`, wenn er ging.
     fn replace_text(&mut self, find: &str, rep: &str, all: bool) -> bool {
-        let Some(v) = self.exec("edit.replace", json!({"find": find, "replace": rep, "all": all, "matchCase": self.replace_case, "notes": self.replace_notes})) else { return false };
+        let Some(v) = self.exec("edit.replace", json!({"find": find, "replace": rep, "all": all, "matchCase": self.replace_case, "wholeWord": self.replace_word, "notes": self.replace_notes})) else { return false };
         match v["locked"].as_array().map_or(0, Vec::len) {
             0 => self.status = format!("{} ersetzt", v["replaced"]),
             n => self.tell(notice::Kind::Partly, Some("Alle ersetzen"), &crate::i18n::trf("{} ersetzt, {} gesperrte Themen ausgelassen", &[&v["replaced"], &n])),

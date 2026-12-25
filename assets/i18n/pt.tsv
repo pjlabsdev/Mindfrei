@@ -4611,3 +4611,24 @@ Alles ein- und ausklappen	Expandir e recolher tudo
 {}: Der Datenträger ist schreibgeschützt	{}: O disco está protegido contra gravação
 {}: Die Datei oder ihren Ordner gibt es nicht	{}: O arquivo ou a pasta não existe
 eingeklappt	recolhido
+Während der Aufnahme eines Makros lässt sich kein Schritt wiederholen	Não é possível repetir um passo durante a gravação de uma macro
+Es gibt noch keinen Schritt, der sich wiederholen lässt	Ainda não há nenhum passo para repetir
+Letzten Schritt wiederholen	Repetir o último passo
+Der letzte Schritt gilt hier schon	O último passo já se aplica aqui
+Wiederholt: {}	Repetido: {}
+Auswahl erweitern	Estender a seleção
+AutoKorrektur	Correção automática
+⌘Pos1 / ⌘Ende	⌘Home / ⌘End
+Formatvorlage Titel / Überschrift / Standard	Estilo Título / Cabeçalho / Padrão
+Nur ganzes Wort suchen	Localizar apenas palavras inteiras
+Punkt kopieren	Copiar o tópico
+Strg + Punkt ziehen	Ctrl + arrastar um tópico
+⌥ + Punkt ziehen	⌥ + arrastar um tópico
+Zeichenfolgen durch Symbole ersetzen	Substituir sequências de caracteres por símbolos
+Zeilenabstand 1 / 1,5 / 2	Espaçamento entre linhas 1 / 1,5 / 2
+Zum Anfang / Ende der Map	Para o início / fim do mapa
+Zwei Großbuchstaben am Wortanfang korrigieren	Corrigir duas maiúsculas iniciais
+Beim Schreiben wird (c) zu ©, --> zu → und ... zu …. ⌘Z gleich danach stellt das Getippte wieder her.	Ao digitar, (c) vira ©, --> vira → e ... vira …. ⌘Z logo em seguida restaura o que você digitou.
+Aus „ZWei“ wird „Zwei“. Abkürzungen wie „PCs“ und „MBit“ bleiben.	“DOis” vira “Dois”. Abreviaturas como “PCs” e “MBit” permanecem.
+{} Punkte kopiert	{} tópicos copiados
+Punkt kopiert	Tópico copiado

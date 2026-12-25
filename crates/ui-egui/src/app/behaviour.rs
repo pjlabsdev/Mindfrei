@@ -158,6 +158,10 @@ pub(super) struct Behaviour {
     pub(super) pane_auto_hide: bool,
     /// kleine Formatleiste (ob es sie gibt, steht in `Settings::mini_toolbar`)
     pub(super) mini: MiniBar,
+    /// beim Schreiben „(c)“ durch ©, „-->“ durch → ersetzen
+    pub(super) auto_symbols: bool,
+    /// beim Schreiben zwei Großbuchstaben am Wortanfang korrigieren
+    pub(super) auto_capitals: bool,
     /// ein PDF nach dem Erstellen gleich öffnen
     pub(super) open_pdf: bool,
     /// Ordner, in dem neue Mindmaps gespeichert werden; `None` = Dokumente
@@ -190,6 +194,8 @@ impl Default for Behaviour {
             pane_on_click: true,
             pane_auto_hide: true,
             mini: MiniBar::default(),
+            auto_symbols: true,
+            auto_capitals: true,
             open_pdf: true,
             save_dir: None,
             dev: Default::default(),

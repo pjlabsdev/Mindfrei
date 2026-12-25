@@ -15,6 +15,7 @@ use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 use views::GanttShow;
 
+mod auto_fix;
 mod backstage;
 mod chrome;
 mod clicks;
@@ -265,7 +266,10 @@ pub struct Mindfrei {
     view_root: Option<NodeId>,
     ctx: Option<egui::Context>,
     sel_arrow: Option<usize>,
+    auto_fix: auto_fix::AutoFix,
     link_from: Option<NodeId>,
+    /// Umschalt+Pfeil: die Punkte, über die die Auswahl vom Ausgangspunkt aus gewachsen ist
+    extended: Vec<NodeId>,
     view: View,
     present: Option<usize>,
     /// Zeichenwerkzeuge der Präsentation (Laserpointer, Stift, Marker, Radierer)
@@ -274,6 +278,9 @@ pub struct Mindfrei {
     focus_task: bool,
     date_typing: Option<date_field::DateTyping>,
     replace_case: bool,
+    replace_word: bool,
+    /// zuletzt gesuchter Text, für Umschalt+F4
+    last_find: String,
     replace_notes: bool,
     focus_tags: bool,
     present_fit: bool,

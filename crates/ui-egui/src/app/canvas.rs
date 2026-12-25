@@ -693,8 +693,15 @@ impl Mindfrei {
                 self.drag_pos = pointer;
             } else if let Some(id) = self.drag_node.filter(|&id| id != self.s.map.root || self.drag_moving) {
                 self.drag_pos = pointer;
+                let keys = ui.input(|i| i.modifiers);
+                let copies = self.drag_copies(keys);
+                if copies {
+                    ui.ctx().set_cursor_icon(egui::CursorIcon::Copy);
+                }
+                // Auf dem Mac kopiert die Wahltaste im Leeren und hängt über einem anderen Punkt um
+                let onto = keys.alt && (!copies || pointer.and_then(hit_node).is_some_and(|tg| !self.in_drag(tg)));
                 // Beim Umhängen darf der Zeiger auf das Ziel, der Ast bleibt an seiner Position.
-                if (self.s.map.nodes[id].free.is_some() || self.drag_moving) && (id == root || !ui.input(|i| i.modifiers.alt)) {
+                if (self.s.map.nodes[id].free.is_some() || self.drag_moving) && (id == root || !onto) {
                     let d = resp.drag_delta() / z + self.drag_snap_rest;
                     let fixed: Vec<layout::Rect> = self
                         .tb_cells
@@ -797,7 +804,9 @@ impl Mindfrei {
             let floating = self.s.map.nodes[id].free.is_some() || self.drag_moving;
             // das zentrale Thema lässt sich nicht umhängen
             let alt = id != self.s.map.root && ui.input(|i| i.modifiers.alt);
-            let target = hit_node(pos).filter(|&tg| !self.drag_group.iter().any(|d| tg == d.id || self.s.map.is_ancestor(d.id, tg)));
+            let target = hit_node(pos).filter(|&tg| !self.in_drag(tg));
+            let copies = self.drag_copies(ui.input(|i| i.modifiers));
+            let alt = alt && (!copies || target.is_some());
             if !floating || alt {
                 if let Some(tid) = target {
                     if let Some(tp) = layout.get(tid) {
@@ -821,7 +830,11 @@ impl Mindfrei {
                     self.group_back();
                 }
                 let lead = layout.get(id).map(|p| srect(&p.rect));
-                if floating && !alt {
+                if copies && !alt && (floating || target.is_some()) {
+                    if !self.drop_copies(&painter, id, target.filter(|_| !floating)) {
+                        self.stuck(lead, pos, true);
+                    }
+                } else if floating && !alt {
                     if !self.drop_moved() {
                         self.stuck(lead, pos, true);
                     }

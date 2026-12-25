@@ -305,50 +305,65 @@ pub fn change_case(t: &str, mode: &str) -> Option<String> {
     })
 }
 
-pub fn replace_text(t: &str, find: &str, rep: &str, all: bool, case: bool) -> Option<String> {
-    replace_counted(t, find, rep, all, case).map(|(text, _)| text)
+/// Wie „Suchen und Ersetzen“ vergleicht.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Matching {
+    /// Groß- und Kleinschreibung beachten
+    pub case: bool,
+    /// nur ganze Wörter
+    pub word: bool,
 }
 
-pub(super) fn replace_counted(t: &str, find: &str, rep: &str, all: bool, case: bool) -> Option<(String, usize)> {
+pub fn replace_text(t: &str, find: &str, rep: &str, all: bool, how: Matching) -> Option<String> {
+    replace_counted(t, find, rep, all, how).map(|(text, _)| text)
+}
+
+/// Steht `t[start..end]` für sich, ohne Buchstaben oder Ziffern daneben? Beginnt oder endet die Stelle
+/// selbst mit einem anderen Zeichen („C++“), gibt es auf dieser Seite kein Wort, zu dem sie gehören könnte.
+fn whole_word(t: &str, start: usize, end: usize) -> bool {
+    let word = |c: Option<char>| c.is_some_and(|c| c.is_alphanumeric() || c == '_');
+    let hit = &t[start..end];
+    !(word(t[..start].chars().next_back()) && word(hit.chars().next())) && !(word(hit.chars().next_back()) && word(t[end..].chars().next()))
+}
+
+pub(super) fn replace_counted(t: &str, find: &str, rep: &str, all: bool, how: Matching) -> Option<(String, usize)> {
     if find.is_empty() {
         return None;
     }
-    if case {
-        let n = t.matches(find).take(if all { usize::MAX } else { 1 }).count();
-        return (n != 0).then(|| (t.replacen(find, rep, n), n));
-    }
-    let fl: String = find.chars().flat_map(char::to_lowercase).collect();
-    let mut low = String::new();
+    // Suchtext und Text in gleicher Schreibweise; `back` führt jedes Byte auf seine Stelle im Original zurück
+    let fold = |c: char| -> Vec<char> { if how.case { vec![c] } else { c.to_lowercase().collect() } };
+    let needle: String = find.chars().flat_map(fold).collect();
+    let mut hay = String::new();
     let mut back: Vec<usize> = Vec::new();
     for (i, c) in t.char_indices() {
-        for lc in c.to_lowercase() {
-            for _ in 0..lc.len_utf8() {
-                back.push(i);
-            }
-            low.push(lc);
+        for x in fold(c) {
+            back.extend(std::iter::repeat_n(i, x.len_utf8()));
+            hay.push(x);
         }
     }
     let mut out = String::new();
     let mut pos = 0usize; // Byte im Original
-    let mut search = 0usize; // Byte in `low`
+    let mut search = 0usize; // Byte in `hay`
     let mut count = 0;
-    while let Some(rel) = low[search..].find(&fl) {
+    while let Some(rel) = hay[search..].find(&needle) {
         let j = search + rel;
         let start = back[j];
-        let last = back[j + fl.len() - 1];
+        let last = back[j + needle.len() - 1];
         let end = last + t[last..].chars().next().map_or(0, char::len_utf8);
         if start < pos {
-            search = j + fl.len();
+            search = j + needle.len();
+            continue;
+        }
+        if how.word && !whole_word(t, start, end) {
+            // die nächste Fundstelle kann schon ein Zeichen weiter beginnen
+            search = j + hay[j..].chars().next().map_or(1, char::len_utf8);
             continue;
         }
         out.push_str(&t[pos..start]);
         out.push_str(rep);
         pos = end;
         count += 1;
-        search = j + fl.len();
-        while search < low.len() && !low.is_char_boundary(search) {
-            search += 1;
-        }
+        search = j + needle.len();
         if !all {
             break;
         }
