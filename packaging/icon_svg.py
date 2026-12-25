@@ -10,24 +10,24 @@ Gedanken). Mittel und klein liegen auf ganzen Pixeln der Zielgröße.
 """
 from pathlib import Path
 
-PAPER = "#fdf8ee"
+PAPER = "#ffffff"
 LEAVES = [  # Farbe oben, Farbe unten (hell nach satt)
-    ("#ff8e70", "#f9633f"),  # Koralle, links oben
-    ("#ffd05c", "#f9b21f"),  # Gelb, links unten
-    ("#83d2ff", "#4db2f7"),  # Himmel, rechts oben
-    ("#93eb9c", "#5fd070"),  # Grün, rechts Mitte
-    ("#c4a3ff", "#a178f8"),  # Lila, rechts unten
+    ("#ff9478", "#ee6243"),  # Koralle, links oben
+    ("#ffcf66", "#f2ad2a"),  # Gelb, links unten
+    ("#7cc8f5", "#3f9fe0"),  # Himmel, rechts oben
+    ("#86dd94", "#4dbb66"),  # Grün, rechts Mitte
+    ("#b99cf5", "#8f6ae0"),  # Lila, rechts unten
 ]
-LIGHT = dict(bg=("#27c4b7", "#118d86", "#085e5b"), ink="#0b3a38", shadow="#00302d", rim=(.38, .04), glow=.30)
-DARK = dict(bg=("#35393b", "#1d2021", "#0e1011"), ink="#17201f", shadow="#000000", rim=(.30, .07), glow=.16)
+LIGHT = dict(bg=("#1fb0a4", "#10837d", "#0a5b59"), ink="#0f6f6a", shadow="#00302d", rim=(.42, .05), glow=.14)
+DARK = dict(bg=("#35393b", "#1d2021", "#0e1011"), ink="#0f6f6a", shadow="#000000", rim=(.30, .07), glow=.08)
 
 # Kachel je System: Rand und Eckenradius als Anteil der Fläche bzw. der Kachel.
 # Windows füllt die Fläche, Linux lässt wie die GNOME-Vorlage etwas Luft,
-# macOS hat Apples Raster (Körper 784/1024) mit Schatten.
+# macOS hat Apples Raster (Körper 824/1024, wie fast alle Programme im Dock) mit Schatten.
 SYSTEMS = {
     "windows": dict(body=1.0, radius=.185, shadow=False),
     "linux": dict(body=.9375, radius=.205, shadow=False),
-    "macos": dict(body=784 / 1024, radius=.225, shadow=True),
+    "macos": dict(body=824 / 1024, radius=.225, shadow=True),
 }
 
 
@@ -62,9 +62,9 @@ def defs(c, x, y, side, clip):
                    f'<stop offset="1" stop-color="{b}"/></linearGradient>' for i, (a, b) in enumerate(LEAVES))
     return f'''  <defs>
     <clipPath id="tile"><path d="{clip}"/></clipPath>
-    <linearGradient id="bg" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="{c['bg'][0]}"/><stop offset=".52" stop-color="{c['bg'][1]}"/><stop offset="1" stop-color="{c['bg'][2]}"/></linearGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{c['bg'][0]}"/><stop offset=".52" stop-color="{c['bg'][1]}"/><stop offset="1" stop-color="{c['bg'][2]}"/></linearGradient>
     <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="{c['rim'][0]}"/><stop offset=".45" stop-color="#fff" stop-opacity="{c['rim'][1]}"/><stop offset="1" stop-color="#fff" stop-opacity="{c['rim'][1]}"/></linearGradient>
-    <linearGradient id="core" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f3ecdd"/></linearGradient>
+    <linearGradient id="core" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e8f2f0"/></linearGradient>
     <radialGradient id="glow" cx="{x + side * .47:.2f}" cy="{y + side * .46:.2f}" r="{side * .5:.2f}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5fe3d6" stop-opacity="{c['glow']}"/><stop offset=".5" stop-color="#5fe3d6" stop-opacity="{c['glow'] * .32:.3f}"/><stop offset="1" stop-color="#5fe3d6" stop-opacity="0"/></radialGradient>
     {leaf}
 '''
@@ -72,15 +72,15 @@ def defs(c, x, y, side, clip):
 
 def large(c, x, y, side):
     """Zeichnung ab 72 px, gedacht auf einer 512er-Kachel."""
-    cx, cy = 245, 256
-    spots = [(114, 154, 41), (114, 358, 41), (394, 122, 39), (411, 256, 39), (394, 390, 39)]
+    cx, cy = 250, 256
+    spots = [(117, 152, 40), (117, 360, 40), (391, 126, 40), (407, 256, 40), (391, 386, 40)]
     o = [f'<g transform="translate({x:.2f} {y:.2f}) scale({side / 512:.5f})">', '<g filter="url(#soft)">']
-    o += [f'<path d="{branch(cx, cy, px, py, 34, 13)}" fill="{PAPER}"/>' for px, py, _ in spots]
-    o += [f'<circle cx="{px}" cy="{py}" r="{r + 5}" fill="{PAPER}"/>' for px, py, r in spots]
-    o.append(f'<rect x="{cx - 94}" y="{cy - 53}" width="188" height="106" rx="53" fill="url(#core)"/></g>')
-    o += [f'<circle cx="{px}" cy="{py}" r="{r - 6}" fill="url(#l{i})"/>' for i, (px, py, r) in enumerate(spots)]
-    o.append(f'<path d="M{cx - 47} {cy - 16}H{cx + 47}M{cx - 47} {cy + 16}H{cx + 19}" stroke="{c["ink"]}" '
-             'stroke-width="14" stroke-linecap="round"/></g>')
+    o += [f'<path d="{branch(cx, cy, px, py, 30, 14)}" fill="{PAPER}"/>' for px, py, _ in spots]
+    o += [f'<circle cx="{px}" cy="{py}" r="{r + 3}" fill="{PAPER}"/>' for px, py, r in spots]
+    o.append(f'<rect x="{cx - 90}" y="{cy - 52}" width="180" height="104" rx="52" fill="url(#core)"/></g>')
+    o += [f'<circle cx="{px}" cy="{py}" r="{r - 4}" fill="url(#l{i})"/>' for i, (px, py, r) in enumerate(spots)]
+    o.append(f'<path d="M{cx - 42} {cy - 15}H{cx + 42}M{cx - 42} {cy + 15}H{cx + 14}" stroke="{c["ink"]}" '
+             'stroke-width="12" stroke-linecap="round"/></g>')
     return "\n    ".join(o)
 
 
@@ -101,7 +101,7 @@ def pixel(c, x, y, side, px, lines):
     o = [f'<g transform="translate({x:.3f} {y:.3f}) scale({px:.5f})">']
     o += [f'<path d="{branch(cx, cy, a + d / 2, b + d / 2, w * 1.25, w * .9)}" fill="{PAPER}"/>' for a, b in tops]
     o += [f'<circle cx="{a + d / 2}" cy="{b + d / 2}" r="{d / 2}" fill="url(#l{i})"/>' for i, (a, b) in enumerate(tops)]
-    o.append(f'<rect x="{pl}" y="{(n - ph) / 2}" width="{pw}" height="{ph}" rx="{ph / 2}" fill="#fffdf8"/>')
+    o.append(f'<rect x="{pl}" y="{(n - ph) / 2}" width="{pw}" height="{ph}" rx="{ph / 2}" fill="{PAPER}"/>')
     if lines:
         t = max(1, round(n * .035))
         i = max(3, round(n * .1))
