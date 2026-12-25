@@ -15,9 +15,14 @@ mod xmind_out;
 pub use docx::*;
 pub use pptx::*;
 pub use xlsx::*;
+use xlsx::web_link;
 pub use xmind_out::*;
 
 type R<T> = Result<T, String>;
+
+/// Eintrag der Eigenschaften (siehe [`Zip::core`]) in `[Content_Types].xml` und `_rels/.rels`.
+const CORE_TYPE: &str = r#"<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>"#;
+const CORE_REL: &str = r#"<Relationship Id="rIdCore" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>"#;
 
 struct Zip {
     w: zip::ZipWriter<std::io::Cursor<Vec<u8>>>,
@@ -30,6 +35,15 @@ impl Zip {
     fn add(&mut self, name: &str, data: &[u8]) -> R<()> {
         self.w.start_file(name, SimpleFileOptions::default().compression_method(zip::CompressionMethod::Deflated)).map_err(|e| e.to_string())?;
         self.w.write_all(data).map_err(|e| e.to_string())
+    }
+    /// Eigenschaften des Dokuments: der Titel, wie ihn „Datei › Informationen“ in Office zeigt.
+    fn core(&mut self, title: &str) -> R<()> {
+        let xml = format!(
+            r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>{}</dc:title></cp:coreProperties>"#,
+            x(&one_line(title))
+        );
+        self.add("docProps/core.xml", xml.as_bytes())
     }
     fn finish(self) -> R<Vec<u8>> {
         Ok(self.w.finish().map_err(|e| e.to_string())?.into_inner())

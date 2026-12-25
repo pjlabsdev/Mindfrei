@@ -8,7 +8,7 @@ use egui::{RichText, Ui};
 
 mod outline;
 mod gantt;
-mod presentation;
+pub(super) mod presentation;
 pub use presentation::*;
 pub use gantt::{GanttShow, SummaryBars, SummaryShape};
 pub(super) use gantt::{current_day, iso_week, month_len, month_name};

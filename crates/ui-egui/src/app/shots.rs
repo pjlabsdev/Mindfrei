@@ -131,7 +131,7 @@ fn save(p: &mut Probe, name: &str) {
 }
 
 /// Alle Einträge von `list` auf vier Fäden verteilt; ein Absturz überspringt nur seinen Eintrag.
-fn each<T: Sync>(list: &[T], f: impl Fn(&T) + Sync) {
+pub(super) fn each<T: Sync>(list: &[T], f: impl Fn(&T) + Sync) {
     let next = std::sync::atomic::AtomicUsize::new(0);
     std::thread::scope(|s| {
         for _ in 0..std::thread::available_parallelism().map_or(2, |n| n.get()).min(4) {

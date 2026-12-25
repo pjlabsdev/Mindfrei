@@ -125,6 +125,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 
 - `⌘↑` and `⌘↓` move a topic up or down among its siblings.
 - `⇧⌘Home` and `⇧⌘End` move it to the start or the end.
+- As in Word’s outline: `Alt+Shift+arrow keys` change level and order, `Alt+Shift+1` to `9` show that many levels, `Alt+Shift+A` expands and collapses everything. On the Mac, use `⌃⇧` instead of `Alt+Shift`.
 - `Shift+Tab` (or `⌘←`) moves a topic one level up, `⌘→` makes it a subtopic of its previous sibling.
 - **Insert › To main branch** (also by right-click) turns the selected topic and its subtopics into a main branch of the central topic. **Insert › Main branch**, by contrast, adds a new, empty main branch.
 - With the mouse: drag the topic. When **Arrange › Free position** is on (the default), you move it freely together with its subtopics; hold `Alt` when you release it to attach it to the topic under the mouse. When “Free position” is off, dragging re-attaches the topic, and `Shift` + drag moves it freely.

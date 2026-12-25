@@ -23,6 +23,8 @@ pub(super) struct Probe {
     /// das letzte Bild, für `shots.rs`
     pub(super) shapes: Vec<egui::epaint::ClippedShape>,
     pub(super) textures: shots::Textures,
+    /// letzter Baum für Vorleseprogramme, wenn eingeschaltet
+    pub(super) tree: Option<egui::accesskit::TreeUpdate>,
 }
 
 /// Ein klickbarer Bereich und seine Ebene (Menüband oder geöffnetes Menü).
@@ -103,7 +105,7 @@ impl Probe {
             // markiert statt mit Einfügemarke: die blinkt und änderte das Ruhebild
             app.select_cells(3, (1, 0), (1, 1));
         }
-        Probe { app, ctx, time: 0.0, step: 0.25, size: vec2(W, H), outside: Vec::new(), shapes: Vec::new(), textures: Default::default() }
+        Probe { app, ctx, time: 0.0, step: 0.25, size: vec2(W, H), outside: Vec::new(), shapes: Vec::new(), textures: Default::default(), tree: None }
     }
 
     /// Ein Bild; gibt einen Fingerabdruck des Gezeichneten und alle Texte zurück.
@@ -123,6 +125,7 @@ impl Probe {
                 self.outside.push(format!("{c:?}"));
             }
         }
+        self.tree = out.platform_output.accesskit_update.take().or(self.tree.take());
         let mut h = std::collections::hash_map::DefaultHasher::new();
         let mut texts = Vec::new();
         let mut shapes = Vec::new();

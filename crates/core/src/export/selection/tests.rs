@@ -191,7 +191,8 @@ fn documents_carry_comments_attachments_and_own_attributes() {
     let texts = [
         String::from_utf8(doc("md")).unwrap(),
         String::from_utf8(doc("html")).unwrap(),
-        String::from_utf8(unzip(doc("docx"), "word/document.xml")).unwrap(),
+        // Kommentare stehen in Word am Rand
+        ["word/document.xml", "word/comments.xml"].map(|part| String::from_utf8(unzip(doc("docx"), part)).unwrap()).concat(),
         String::from_utf8(unzip(doc("xlsx"), "xl/worksheets/sheet1.xml")).unwrap(),
     ];
     for (i, t) in texts.iter().enumerate() {

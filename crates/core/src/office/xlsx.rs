@@ -18,6 +18,7 @@ mod refs;
 mod sheet;
 use book::Book;
 use refs::{put_task, Plan, Relations};
+pub(super) use sheet::web_link;
 use sheet::{col_name, Border, Sheet, Style};
 #[cfg(test)]
 mod tests;
@@ -34,7 +35,7 @@ pub fn xlsx_pages(pages: &[(String, &Map)]) -> R<Vec<u8>> {
         let sheet = list::sheet(&mut book, map, None)?;
         book.add(title, sheet);
     }
-    book.finish()
+    book.finish(pages.first().map_or("", |(_, m)| &m.nodes[m.root].text))
 }
 
 /// Arbeitsmappe mit den gewählten Ansichten: Gantt-Diagramm und Kanban-Tafel als eigene Blätter,
@@ -119,7 +120,7 @@ fn workbook_on(map: &Map, sel: &Selection, today: i64) -> R<Vec<u8>> {
     if book.is_empty() {
         return Err(if sel.view == View::Gantt { "Keine Aufgaben mit Datum in dieser Auswahl" } else { "In dieser Auswahl gibt es nichts zu zeigen" }.into());
     }
-    book.finish()
+    book.finish(&map.nodes[map.root].text)
 }
 
 /// Farben der Hauptäste festhalten: sie hängen an der Reihenfolge der Hauptäste.

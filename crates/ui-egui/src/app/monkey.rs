@@ -23,7 +23,7 @@ impl Rng {
 
 const KEYS: &[Key] = &[
     Key::Enter, Key::Tab, Key::Escape, Key::Delete, Key::Backspace, Key::ArrowLeft, Key::ArrowRight, Key::ArrowUp, Key::ArrowDown, Key::Space, Key::Home, Key::End, Key::PageUp, Key::PageDown,
-    Key::F1, Key::F2, Key::F3, Key::F5, Key::F7, Key::Plus, Key::Minus, Key::Num0, Key::Num1, Key::Num2, Key::A, Key::B, Key::C, Key::D, Key::E, Key::F, Key::G, Key::H, Key::I, Key::K, Key::L, Key::M, Key::N,
+    Key::F1, Key::F2, Key::F3, Key::F5, Key::F7, Key::F9, Key::F10, Key::F11, Key::F12, Key::Plus, Key::Minus, Key::Num0, Key::Num1, Key::Num2, Key::A, Key::B, Key::C, Key::D, Key::E, Key::F, Key::G, Key::H, Key::I, Key::K, Key::L, Key::M, Key::N,
     Key::P, Key::R, Key::T, Key::U, Key::V, Key::X, Key::Y, Key::Z,
 ];
 const TEXTS: &[&str] = &["a", "Größe", "1", "-5", "99999999999", "😀", "x\ny", "=SUM(ABOVE)", "\\frac{a}{b}", "2026-02-31", "", "http://x.y"];
@@ -49,7 +49,7 @@ fn sample() -> Map {
 
 /// Eine Handlung: die Ereignisse der aufeinanderfolgenden Bilder.
 fn action(r: &mut Rng, at: &mut Pos2, size: Vec2) -> Vec<Vec<Event>> {
-    let mods = r.of(&[Modifiers::NONE, Modifiers::NONE, Modifiers::NONE, Modifiers::COMMAND, Modifiers::SHIFT, Modifiers::ALT, Modifiers { shift: true, ..Modifiers::COMMAND }]);
+    let mods = r.of(&[Modifiers::NONE, Modifiers::NONE, Modifiers::NONE, Modifiers::COMMAND, Modifiers::SHIFT, Modifiers::ALT, Modifiers { shift: true, ..Modifiers::COMMAND }, Modifiers { shift: true, ..Modifiers::ALT }, Modifiers { alt: true, ..Modifiers::COMMAND }]);
     // meist auf der Arbeitsfläche, sonst irgendwo (Menüband, Leisten, Fenster)
     let spot = |r: &mut Rng| if r.next(3) == 0 { pos2(r.next(size.x as usize) as f32, r.next(size.y as usize) as f32) } else { pos2(size.x * 0.2 + r.next((size.x * 0.6) as usize) as f32, 180.0 + r.next((size.y - 220.0) as usize) as f32) };
     let button = |pos: Pos2, button: PointerButton, pressed: bool| Event::PointerButton { pos, button, pressed, modifiers: mods };
@@ -96,7 +96,11 @@ fn action(r: &mut Rng, at: &mut Pos2, size: Vec2) -> Vec<Vec<Event>> {
 
 fn run(seed: u64, steps: usize) {
     let ctx = egui::Context::default();
-    let mut app = Mindfrei::with_settings(&ctx, Settings { auto_update: false, ..Settings::default() });
+    // jeder Lauf mit anderen Einstellungen: Sprache, hell oder dunkel, Schriftart und Vergrößerung der Oberfläche
+    let ui_language = Some(["de", "en", "fr", "es", "pt"][seed as usize % 5].to_string());
+    let ui_mode = [UiMode::Light, UiMode::Dark][(seed / 2) as usize % 2];
+    let mut app = Mindfrei::with_settings(&ctx, Settings { auto_update: false, ui_language, ui_mode, animations: !seed.is_multiple_of(3), minimap: seed.is_multiple_of(4), ..Settings::default() });
+    ctx.set_zoom_factor([1.0, 1.5, 1.0, 0.8, 2.0, 1.0][(seed / 3) as usize % 6]);
     // jeder zweite Lauf mit eingeschaltetem Entwicklermodus
     app.beh.dev.on = seed.is_multiple_of(2);
     app.s = Session::new(sample());

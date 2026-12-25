@@ -5,6 +5,7 @@ pub mod bewegung;
 pub mod colors;
 pub mod comments;
 pub mod crypt;
+pub mod disk;
 pub mod edraw;
 pub mod effects;
 pub mod engine;
