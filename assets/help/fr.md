@@ -86,7 +86,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 - `⌘` plus la molette zoome ; sur un trackpad, vous pouvez aussi pincer avec deux doigts.
 - Faire glisser dans le vide trace un rectangle de sélection (réglable dans les paramètres pour déplacer le canevas à la place).
 - Un clic droit sur un sujet ou dans le vide ouvre un menu contextuel avec les commandes adaptées. Pour un sujet, couper, copier et coller viennent en premier, puis le texte, **Ajouter** (lien, commentaire, note …), **Police …** et **Paragraphe …** ; s’il contient une image, aussi **Changer l'image …** et **Enregistrer l’image …**.
-- Une mini barre de mise en forme avec police, taille, gras et couleur apparaît au-dessus du sujet sélectionné. Faites-la glisser par les points de son bord gauche vers un emplacement fixe ; un double-clic sur ces points la ramène au sujet. Le bouton de droite la réduit en cercle, un clic sur le cercle la déploie de nouveau. Activez-la ou désactivez-la par un clic droit sur le canevas vide (**Afficher/masquer la mini barre de mise en forme**) ou dans les paramètres, sous **Général**.
+- Une mini barre de mise en forme avec police, taille, gras et couleur apparaît au-dessus du sujet sélectionné. Faites-la glisser par les points de son bord gauche vers un emplacement fixe ; un double-clic sur ces points la ramène au sujet. Le bouton de droite la réduit en cercle, un clic sur le cercle la déploie de nouveau. Activez-la ou désactivez-la sous **Affichage › Mini barre de mise en forme**, par un clic droit sur le canevas vide (**Afficher/masquer la mini barre de mise en forme**) ou dans les paramètres, sous **Général**.
 
 ## Barre d’état et panneau latéral
 
@@ -195,6 +195,7 @@ L’interface et le canevas se règlent séparément :
 
 - **Grille :** grille en arrière-plan. L’activer ouvre l’onglet **Grille** avec tous les réglages ; si la grille est déjà active, la petite flèche en bas à droite du groupe l’ouvre (chapitre sur le design, les couleurs et la page).
 - **Vue d’ensemble :** petite vue globale en bas à droite. La grille et la vue d’ensemble n’existent que dans l’affichage Carte mentale ; dans les autres, les deux cases sont grisées.
+- **Mini barre de mise en forme :** affiche la mini barre près du sujet sélectionné ou la masque entièrement, même réduite en cercle. Elle aussi n’existe que dans l’affichage Carte mentale.
 - **Propriétés :** panneau latéral avec toutes les informations du sujet sélectionné.
 
 # Contenus des sujets {#inhalte}

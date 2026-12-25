@@ -50,14 +50,19 @@ pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         // wie Lineal, Gitternetzlinien und Navigationsbereich in Word: Kontrollkästchen; der kleine
         // Pfeil öffnet wie in PowerPoint die Einstellungen des Rasters
         column(ui, |ui| {
-            if check_if(ui, "Raster", "Raster im Hintergrund", app.s.map.style.grid, app.gate("style.grid")) {
-                app.run("style.grid");
+            if check(ui, "Eigenschaften", "Seitenleiste mit Text, Notiz, Aufgabe …", app.show_panel) {
+                app.run("view.panel");
+            }
+            if check_if(ui, "Formatleiste", "Kleine Formatleiste am ausgewählten Punkt, als Leiste oder Kreis", app.mini_toolbar, app.gate("view.miniBar")) {
+                app.run("view.miniBar");
             }
             if check_if(ui, "Übersichtskarte", "Kleine Gesamtansicht unten rechts", app.minimap, app.gate("view.minimap")) {
                 app.run("view.minimap");
             }
-            if check(ui, "Eigenschaften", "Seitenleiste mit Text, Notiz, Aufgabe …", app.show_panel) {
-                app.run("view.panel");
+        });
+        column(ui, |ui| {
+            if check_if(ui, "Raster", "Raster im Hintergrund", app.s.map.style.grid, app.gate("style.grid")) {
+                app.run("style.grid");
             }
         });
     });
@@ -103,12 +108,13 @@ pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         group(ui, k, "Gliederung", |ui| {
             column(ui, |ui| {
                 let now = app.current_level();
+                // die Zahl steht im Symbol; ohne Beschriftung passt das Register ins Standardfenster
                 for lv in 1..=3 {
                     let id = format!("view.level.{lv}");
                     // was die Map gerade zeigt, ist hervorgehoben statt ausgegraut
                     let here = now == Some(lv);
                     let on = if here { gate(true, "") } else { app.gate(&id) };
-                    if small(ui, k, Icon::Level(lv), &crate::i18n::trf("Ebene {}", &[&lv]), &crate::i18n::trf("Nur bis Ebene {} zeigen", &[&lv]), here, on).clicked() && !here {
+                    if small(ui, k, Icon::Level(lv), "", &crate::i18n::trf("Nur bis Ebene {} zeigen", &[&lv]), here, on).clicked() && !here {
                         app.run(&id);
                     }
                 }

@@ -123,6 +123,7 @@ pub const TABLE: &[(usize, &str, &str, &str)] = &[
     (5, "AA", "view.expandAll", "Alles ausklappen"),
     (5, "AK", "node.fold", "Ast einklappen"),
     (5, "PE", "view.panel", "Eigenschaften"),
+    (5, "L", "view.miniBar", "Formatleiste"),
     (5, "MB", "view.ribbon", "Menüband"),
     (5, "MA", "macro.manage", "Makros"),
     (6, "F", "slide.add", "Folie aus\nThema"),

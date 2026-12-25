@@ -333,9 +333,13 @@ mod tests {
         // Einstellungen merken Platz und Form
         let kept: Settings = serde_json::from_value(serde_json::to_value(app.current_settings()).unwrap()).unwrap();
         assert!(kept.behaviour.mini == app.beh.mini && kept.behaviour.mini.place.is_some());
+        // ausgeblendet ist beides weg, die Leiste und der Kreis
         app.run("view.miniBar");
-        frame(&mut app, vec![]);
-        frame(&mut app, vec![]);
-        assert!(bar(&app).is_none() && !app.mini_toolbar);
+        for folded in [false, true] {
+            app.beh.mini.folded = folded;
+            frame(&mut app, vec![]);
+            frame(&mut app, vec![]);
+            assert!(bar(&app).is_none() && !app.mini_toolbar);
+        }
     }
 }

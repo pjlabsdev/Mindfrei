@@ -86,7 +86,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 - `⌘` más la rueda del ratón hace zoom; en el trackpad también puede pellizcar con dos dedos.
 - Arrastrar en un espacio vacío dibuja un rectángulo de selección (en la configuración puede cambiarlo para que desplace el lienzo).
 - Un clic derecho sobre un tema o en un espacio vacío abre un menú contextual con los comandos adecuados. En un tema, cortar, copiar y pegar van primero; después, el texto, **Añadir** (enlace, comentario, nota …), **Fuente …** y **Párrafo …**; si tiene una imagen, también **Cambiar imagen …** y **Guardar imagen …**.
-- Sobre el tema seleccionado aparece una minibarra de formato con fuente, tamaño, negrita y color. Arrástrela por los puntos de su borde izquierdo a un lugar fijo; un doble clic en ellos la devuelve al tema. El botón de la derecha la contrae en un círculo y un clic en el círculo la despliega de nuevo. Se activa o desactiva con un clic derecho en el lienzo vacío (**Mostrar/ocultar la minibarra de formato**) o en la configuración, en **General**.
+- Sobre el tema seleccionado aparece una minibarra de formato con fuente, tamaño, negrita y color. Arrástrela por los puntos de su borde izquierdo a un lugar fijo; un doble clic en ellos la devuelve al tema. El botón de la derecha la contrae en un círculo y un clic en el círculo la despliega de nuevo. Se activa o desactiva en **Vista › Minibarra de formato**, con un clic derecho en el lienzo vacío (**Mostrar/ocultar la minibarra de formato**) o en la configuración, en **General**.
 
 ## Barra de estado y panel lateral
 
@@ -195,6 +195,7 @@ La interfaz y el lienzo se ajustan por separado:
 
 - **Cuadrícula:** cuadrícula en el fondo. Al activarla se abre la pestaña **Cuadrícula** con todos los ajustes; si ya está activa, la abre la flecha pequeña de la parte inferior derecha del grupo (capítulo sobre diseño, colores y página).
 - **Mapa general:** pequeña vista de conjunto abajo a la derecha. La cuadrícula y el mapa general solo existen en la vista Mapa mental; en las demás vistas ambas casillas aparecen atenuadas.
+- **Minibarra de formato:** muestra la minibarra junto al tema seleccionado o la oculta por completo, también cuando está contraída en un círculo. También existe solo en la vista Mapa mental.
 - **Propiedades:** panel lateral con todos los datos del tema seleccionado.
 
 # Contenidos de los temas {#inhalte}

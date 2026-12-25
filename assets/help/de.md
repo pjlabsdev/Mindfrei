@@ -86,7 +86,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 - `⌘` plus Mausrad zoomt, auf dem Trackpad auch das Zusammenziehen mit zwei Fingern.
 - Ziehen im Leeren zieht einen Auswahlrahmen auf (in den Einstellungen umstellbar auf Verschieben der Fläche).
 - Ein Rechtsklick auf einen Punkt oder ins Leere öffnet ein Kontextmenü mit den passenden Befehlen. Beim Punkt stehen Ausschneiden, Kopieren und Einfügen oben, darunter Text, **Hinzufügen** (Link, Kommentar, Notiz …), **Schriftart …** und **Absatz …**; hat er ein Bild, auch **Bild ändern …** und **Bild speichern …**.
-- Über dem ausgewählten Punkt erscheint eine kleine Formatleiste mit Schrift, Größe, Fett und Farbe. An den Punkten an ihrem linken Rand ziehen Sie sie an einen festen Platz, ein Doppelklick darauf holt sie zurück an den Punkt. Der Knopf rechts klappt sie auf einen Kreis ein, ein Klick auf den Kreis klappt sie wieder auf. Ein- und ausschalten lässt sie sich mit einem Rechtsklick auf die leere Arbeitsfläche (**Formatleiste ein/aus**) oder in den Einstellungen unter **Allgemein**.
+- Über dem ausgewählten Punkt erscheint eine kleine Formatleiste mit Schrift, Größe, Fett und Farbe. An den Punkten an ihrem linken Rand ziehen Sie sie an einen festen Platz, ein Doppelklick darauf holt sie zurück an den Punkt. Der Knopf rechts klappt sie auf einen Kreis ein, ein Klick auf den Kreis klappt sie wieder auf. Ein- und ausschalten lässt sie sich unter **Ansicht › Formatleiste**, mit einem Rechtsklick auf die leere Arbeitsfläche (**Formatleiste ein/aus**) oder in den Einstellungen unter **Allgemein**.
 
 ## Statusleiste und Seitenleiste
 
@@ -195,6 +195,7 @@ Oberfläche und Arbeitsfläche lassen sich getrennt einstellen:
 
 - **Raster:** Raster im Hintergrund. Beim Einschalten öffnet sich das Register **Raster** mit allen Einstellungen; ist das Raster schon an, öffnet es der kleine Pfeil rechts unten in der Gruppe **Anzeigen** (Kapitel „Design, Farben und Seite“).
 - **Übersichtskarte:** kleine Gesamtansicht unten rechts. Raster und Übersichtskarte gibt es nur in der Mindmap, in den anderen Ansichten sind beide Kästchen ausgegraut.
+- **Formatleiste:** blendet die kleine Formatleiste am ausgewählten Punkt ein oder ganz aus, auch wenn sie auf einen Kreis eingeklappt ist. Auch sie gibt es nur in der Mindmap.
 - **Eigenschaften:** Seitenleiste mit allen Angaben des ausgewählten Punkts.
 
 # Inhalte an Punkten {#inhalte}

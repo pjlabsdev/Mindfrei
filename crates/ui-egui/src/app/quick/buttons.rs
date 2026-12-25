@@ -368,6 +368,7 @@ pub(super) const BUTTONS: &[(&str, &str)] = &[
     ("Menüband minimieren", "view.ribbon"),
     ("Modi wechseln", "view.darkMode"),
     ("Übersichtskarte", "view.minimap"),
+    ("Formatleiste", "view.miniBar"),
     ("Eigenschaften", "view.panel"),
     ("Fülleffekte …", "dialog.fillEffects"),
     ("Benutzerdefiniertes Wasserzeichen …", "dialog.watermark"),
