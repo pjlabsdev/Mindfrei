@@ -76,21 +76,22 @@ pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         if big(ui, k, Icon::Zoom, "Zoom", "Zoom: feste Stufen, ganze Map, Auswahl oder eigener Wert", false, on.clone()).clicked() {
             app.run("dialog.zoom");
         }
-        if big(ui, k, Icon::Zoom100, "100 %", &crate::i18n::trf("Originalgröße (jetzt {} %)", &[&format!("{:.0}", now.unwrap_or(1.0) * 100.0)]), false, on.clone()).clicked() {
-            app.run("view.zoom100");
-        }
         column(ui, |ui| {
             if small(ui, k, Icon::Fit, "Einpassen", &keys("Ganze Map zeigen (⌘0)"), false, on.clone()).clicked() {
                 app.run("view.fit");
             }
-            if small(ui, k, Icon::Selection, "Auswahl zeigen", "Auf die ausgewählten Punkte zoomen", false, app.gate("view.selection")).clicked() {
-                app.run("view.selection");
+            if small(ui, k, Icon::Zoom100, "100 %", &crate::i18n::trf("Originalgröße (jetzt {} %)", &[&format!("{:.0}", now.unwrap_or(1.0) * 100.0)]), false, on.clone()).clicked() {
+                app.run("view.zoom100");
             }
-            // beides nur als Symbol nebeneinander, damit das Register ins Fenster passt
+            // nebeneinander und nur als Symbol, damit das Register ins Fenster passt
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 1.0;
-                for (icon, name, tip, id) in [(Icon::ZoomOut, "Verkleinern", "Verkleinern (⌘-)", "view.zoomOut"), (Icon::ZoomIn, "Vergrößern", "Vergrößern (⌘+)", "view.zoomIn")] {
-                    let b = small(ui, k, icon, "", &keys(tip), false, on.clone());
+                for (icon, name, tip, id) in [
+                    (Icon::Selection, "Auswahl zeigen", "Auf die ausgewählten Punkte zoomen", "view.selection"),
+                    (Icon::ZoomOut, "Verkleinern", "Verkleinern (⌘-)", "view.zoomOut"),
+                    (Icon::ZoomIn, "Vergrößern", "Vergrößern (⌘+)", "view.zoomIn"),
+                ] {
+                    let b = small(ui, k, icon, "", &keys(tip), false, app.gate(id));
                     // ohne Beschriftung meldet der Knopf seinen Namen nicht selbst
                     keytips::register(ui.ctx(), tr(name), b.rect);
                     if b.clicked() {
@@ -133,6 +134,9 @@ pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             });
         });
     }
+    group(ui, k, "Fenster", |ui| {
+        windows_button(app, ui, k);
+    });
     group(ui, k, "Makros", |ui| {
         macros_button(app, ui, k);
     });
@@ -153,6 +157,26 @@ pub(in crate::app) fn paper_mode_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok
             }
         }
     });
+}
+
+/// Ein neues Fenster und alle offenen; ein Klick holt eines nach vorne.
+pub(in crate::app) fn windows_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    let b = big_menu(ui, k, Icon::Windows, "Fenster\nwechseln", &keys("Mehrere Mindmaps zugleich: neues Fenster oder zu einem offenen wechseln (⌘F6)"), false, app.gate("menu.windows"));
+    #[cfg(not(target_arch = "wasm32"))]
+    crate::app::syslook::popup(&b).show(|ui| {
+        ui.set_width(260.0);
+        if office::menu_row(ui, k, Lead::Icon(Icon::Plus), tr("Neues Fenster"), "", false, true).clicked() {
+            app.run("window.new");
+        }
+        ui.separator();
+        for (i, (title, own)) in crate::app::windows::names().into_iter().enumerate() {
+            if office::menu_row(ui, k, Lead::None, &title, "", own, true).clicked() {
+                app.show_window(i);
+            }
+        }
+    });
+    #[cfg(target_arch = "wasm32")]
+    let _ = b;
 }
 
 pub(super) fn tab_slides(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {

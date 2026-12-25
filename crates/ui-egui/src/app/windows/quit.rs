@@ -1,0 +1,114 @@
+//! Fenster schließen und das Programm beenden. Beenden fragt erst in jedem Fenster mit ungespeicherten
+//! Änderungen nach und schließt dann alle auf einmal: Wer bei einem abbricht, behält alle.
+
+use super::*;
+
+/// Wie weit das Beenden ist.
+#[derive(Clone, Copy, PartialEq)]
+pub(super) enum Quit {
+    No,
+    /// verlangt, aber noch keinem Fenster gesagt
+    Wanted,
+    /// dieses Fenster soll sich schließen; `true`: es hat schon nachgefragt
+    Asked(ViewportId, bool),
+    /// alle sind einverstanden
+    Now,
+}
+
+/// Alle Fenster ohne weitere Rückfrage schließen. `false`: Es gibt keine.
+pub(in crate::app) fn leave_all(ctx: &egui::Context) -> bool {
+    if running() {
+        desk(|d| d.go(ctx));
+        return true;
+    }
+    false
+}
+
+/// Vor dem Neustart nach einem Update: Änderungen in allen anderen Fenstern sichern.
+pub(in crate::app) fn keep_all() -> bool {
+    let mut kept = true;
+    others(|a| kept &= a.keep_changes_for_restart());
+    kept
+}
+
+impl Desk {
+    fn go(&mut self, ctx: &egui::Context) {
+        self.quit = Quit::Now;
+        for a in self.slots.iter_mut().filter_map(|s| s.app.as_mut()) {
+            a.allow_close = true;
+        }
+        ctx.send_viewport_cmd_to(ViewportId::ROOT, ViewportCommand::Close);
+        refresh(ctx);
+    }
+
+    /// Nach dem Bild von `id`: Wünsche zum Schließen und Beenden erfüllen.
+    pub(super) fn after(&mut self, ctx: &egui::Context, id: ViewportId, leaving: Leaving, asking: bool) {
+        self.printing.retain_mut(|a| {
+            a.print_tick();
+            a.printing.busy()
+        });
+        match self.quit {
+            Quit::No if leaving == Leaving::Goes => self.close(ctx, id),
+            Quit::No | Quit::Now => {}
+            Quit::Wanted => self.ask_next(ctx),
+            Quit::Asked(who, asked) if who == id => match (leaving, asking) {
+                (Leaving::Goes, _) => self.ask_next(ctx),
+                (_, true) => self.quit = Quit::Asked(who, true),
+                // Rückfrage abgebrochen oder eine offene Eingabe hält das Fenster fest
+                (Leaving::Stays, false) => self.stay(),
+                (Leaving::No, false) if asked && !self.at(id).and_then(|s| s.app.as_ref()).is_some_and(|a| a.allow_close) => self.stay(),
+                _ => {}
+            },
+            Quit::Asked(..) if leaving == Leaving::Goes => self.close(ctx, id),
+            Quit::Asked(..) => {}
+        }
+        // das erste Fenster schließt eframe selbst, sobald niemand widerspricht
+        if id == ViewportId::ROOT && leaving == Leaving::Goes && matches!(self.quit, Quit::Asked(..)) {
+            ctx.send_viewport_cmd(ViewportCommand::CancelClose);
+        }
+    }
+
+    fn ask_next(&mut self, ctx: &egui::Context) {
+        let open = self.slots.iter_mut().find_map(|s| s.app.as_mut().is_some_and(|a| !a.may_leave()).then_some(s.id));
+        match open {
+            Some(id) => {
+                self.quit = Quit::Asked(id, false);
+                raise(ctx, id);
+                ctx.send_viewport_cmd_to(id, ViewportCommand::Close);
+            }
+            None => self.go(ctx),
+        }
+    }
+
+    /// Doch nicht beenden: Fenster, die schon zugestimmt haben, bleiben mit ihren Änderungen offen.
+    fn stay(&mut self) {
+        self.quit = Quit::No;
+        for a in self.slots.iter_mut().filter_map(|s| s.app.as_mut()) {
+            a.allow_close = false;
+            a.s.dirty |= std::mem::take(&mut a.discarded);
+        }
+    }
+}
+
+impl Mindfrei {
+    /// Ließe sich das Fenster ohne Rückfrage schließen?
+    fn may_leave(&mut self) -> bool {
+        self.allow_close || self.commit_document_edits() && {
+            self.post_drafts();
+            !self.s.dirty
+        }
+    }
+
+    /// Das ganze Programm beenden.
+    pub(in crate::app) fn quit(&mut self, ctx: &egui::Context) {
+        if running() {
+            desk(|d| {
+                if d.quit == Quit::No {
+                    d.quit = Quit::Wanted;
+                }
+            });
+        } else {
+            ctx.send_viewport_cmd(ViewportCommand::Close);
+        }
+    }
+}

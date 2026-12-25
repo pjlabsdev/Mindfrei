@@ -131,10 +131,10 @@ pub(super) fn preview(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, size: Vec2, page
     // ein Bild nach dem anderen: Beim Zoomen sollen sich keine Aufträge stauen
     if let (Some(cut), None, true, true) = (p.pages.get(p.at), &p.error, p.job.is_none(), p.shown.as_ref().and_then(|s| s.0) != Some(want)) {
         let (tx, rx) = channel();
-        let (cut, ctx) = (cut.clone(), ui.ctx().clone());
+        let (cut, wake) = (cut.clone(), crate::app::windows::waker(ui.ctx()));
         let _work = std::thread::spawn(move || {
             let _ = tx.send(raster(&cut.svg(), want.1));
-            ctx.request_repaint();
+            wake();
         });
         // Bilder und Klicktests sollen nicht vom Tempo des Rechners abhängen
         #[cfg(test)]
