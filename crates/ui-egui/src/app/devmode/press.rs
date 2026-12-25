@@ -9,8 +9,8 @@ use egui::PointerButton;
 
 /// so weit darf sich der Zeiger bei einem Klick bewegen (wie in egui)
 const STILL: f32 = 6.0;
-/// zweiter Klick eines Doppelklicks: höchstens so viel später (Sekunden)
-const DOUBLE: f64 = 0.4;
+/// Zeit zum Drücken selbst: `max_double_click_delay` zählt von Loslassen zu Loslassen (Sekunden)
+const HOLD: f64 = 0.1;
 
 /// Was aus dem Druck geworden ist.
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -282,7 +282,7 @@ fn spoken(ctx: &egui::Context, id: Option<egui::Id>) -> Option<egui::WidgetInfo>
 impl Press {
     /// Wäre ein Druck an dieser Stelle jetzt der zweite Klick eines Doppelklicks?
     fn follows(&self, at: Pos2, ctx: &egui::Context) -> bool {
-        self.at.distance(at) <= STILL && ctx.input(|i| i.time) - self.time < DOUBLE
+        self.at.distance(at) <= STILL && ctx.input(|i| i.time) - self.time < ctx.options(|o| o.input_options.max_double_click_delay) + HOLD
     }
 
     /// Nichts hat sich geändert, niemand hat etwas gemeldet: Was heißt das, und ist es auffällig?

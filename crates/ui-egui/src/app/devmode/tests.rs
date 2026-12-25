@@ -352,11 +352,12 @@ fn scrolling_and_zooming_are_one_line_each() {
 }
 
 #[test]
-fn holding_a_button_too_long_says_so() {
+fn holding_a_finger_too_long_says_so() {
     let mut b = Bench::on();
     let at = b.at("Duplizieren");
     let from = devlog::last_seq();
-    b.frame(vec![egui::Event::PointerMoved(at)]);
+    let finger = egui::Event::Touch { device_id: egui::TouchDeviceId(0), id: egui::TouchId(0), phase: egui::TouchPhase::Start, pos: at, force: None };
+    b.frame(vec![finger, egui::Event::PointerMoved(at)]);
     b.frame(vec![Bench::button(at, true)]);
     b.idle(12);
     b.frame(vec![Bench::button(at, false)]);

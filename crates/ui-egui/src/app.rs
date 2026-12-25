@@ -17,6 +17,7 @@ use views::GanttShow;
 
 mod backstage;
 mod chrome;
+mod clicks;
 mod date_field;
 mod date_picker;
 mod devmode;

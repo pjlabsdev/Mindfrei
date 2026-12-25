@@ -190,6 +190,32 @@ mod tests {
         }
     }
 
+    /// Ein Strich ohne Länge ist nicht zu sehen und meldet bei jedem Start einen Fehler ins Protokoll.
+    #[test]
+    fn every_line_has_a_length() {
+        fn lines(g: &usvg::Group, k: f32, w: f32, name: &str) {
+            for node in g.children() {
+                match node {
+                    usvg::Node::Group(g) => lines(g, k, w, name),
+                    usvg::Node::Path(p) if p.stroke().is_some() => {
+                        let path = p.data().clone().transform(tiny_skia::Transform::from_scale(k, k)).unwrap();
+                        let b = snapped(&path, w as u32 % 2 == 1).bounds();
+                        assert!(b.width() > 0.0 || b.height() > 0.0, "{name}: Strich ohne Länge");
+                    }
+                    _ => {}
+                }
+            }
+        }
+        for &(name, svg) in SVGS {
+            let tree = usvg::Tree::from_str(&colored(svg, Color32::BLACK, false), &usvg::Options::default()).unwrap();
+            for scale in [1.0f32, 1.25, 1.5, 2.0] {
+                for pt in [16.0f32, 20.0, 30.0] {
+                    lines(tree.root(), (pt * scale).round() / tree.size().width(), stroke_px(1.0, scale), name);
+                }
+            }
+        }
+    }
+
     /// Bogen zum Ansehen: `MINDFREI_ICON_SHEET=<Ordner>` schreibt alle Symbole hell und dunkel.
     #[test]
     fn sheet() {

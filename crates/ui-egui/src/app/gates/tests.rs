@@ -154,3 +154,20 @@ fn every_command_does_something_or_says_why() {
     let bad: Vec<_> = bad.into_iter().filter(|b| !b.starts_with("ok")).collect();
     assert!(bad.is_empty(), "{bad:#?}");
 }
+
+/// Hervorgehoben ist die Ebene, bis zu der die Map gerade genau aufgeklappt ist.
+#[test]
+fn the_shown_level_is_known() {
+    let mut p = super::super::buttons::Probe::new(5);
+    // Mitte › Ast B › B1 › B1a: drei Ebenen
+    assert_eq!(p.app.current_level(), Some(3));
+    for level in [1u8, 2, 3] {
+        p.app.run(&format!("view.level.{level}"));
+        assert_eq!(p.app.current_level(), Some(level));
+    }
+    // nur ein Ast zu: keine der Ebenen trifft zu
+    let m = &mut p.app.s.map;
+    let a = m.preorder().into_iter().find(|&i| m.nodes[i].text == "Ast A").unwrap();
+    m.nodes[a].folded = true;
+    assert_eq!(p.app.current_level(), None);
+}

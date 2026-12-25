@@ -214,6 +214,12 @@ impl Mindfrei {
         self.s.map.nodes.iter().enumerate().filter(move |(i, n)| n.alive && *i != root && !n.children.is_empty()).map(|(_, n)| n)
     }
 
+    /// Ebene, bis zu der die Map gerade genau aufgeklappt ist; die kleinste, wenn es auf mehrere zutrifft
+    pub(super) fn current_level(&self) -> Option<u8> {
+        self.branches().next()?;
+        (1..=3).find(|&l| self.level_shown(l.into()))
+    }
+
     /// Ist die Map schon genau bis Ebene `level` aufgeklappt?
     fn level_shown(&self, level: usize) -> bool {
         let m = &self.s.map;
