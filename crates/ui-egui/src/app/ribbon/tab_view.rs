@@ -75,7 +75,7 @@ pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             app.run("view.zoom100");
         }
         column(ui, |ui| {
-            if small(ui, k, Icon::Fit, "Einpassen", &keys("Ganze Map zeigen (⌘0)"), false, on.clone()).clicked() {
+            if small(ui, k, Icon::Fit, "Einpassen", &keys("Ganze Map zeigen (⌘⌥0)"), false, on.clone()).clicked() {
                 app.run("view.fit");
             }
             if small(ui, k, Icon::Selection, "Auswahl zeigen", "Auf die ausgewählten Punkte zoomen", false, app.gate("view.selection")).clicked() {

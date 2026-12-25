@@ -143,6 +143,7 @@ impl Mindfrei {
         }
         let head = self.gantt.head();
         scroll.show_viewport(ui, |ui, view| {
+            self.take_page_scroll(ui);
             let total = vec2(name_w + (days * day_w + MARGIN).max(reach), head + rows.len() as f32 * ROW_H + MARGIN);
             let (area, _) = ui.allocate_exact_size(total, Sense::hover());
             // sichtbarer Ausschnitt: hier stehen Kopf und Namensspalte

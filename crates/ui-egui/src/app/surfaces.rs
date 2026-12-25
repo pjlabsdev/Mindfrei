@@ -314,6 +314,12 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
         p.app.show_about = true;
         p.frames(vec![], 4);
     }),
+    ("Datei nicht gefunden", |p| {
+        let path = "/x/Plan.mm".to_string();
+        p.app.recent = vec![path.clone()];
+        p.app.missing = Some(path);
+        p.frames(vec![], 4);
+    }),
     ("Hilfe", |p| cmd(p, "help.manual")),
     ("Hilfe Artikel", |p| {
         cmd(p, "help.manual");

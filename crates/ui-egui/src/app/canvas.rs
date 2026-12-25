@@ -652,7 +652,10 @@ impl Mindfrei {
                     self.s.sel = id;
                     self.open_picture_tab();
                 } else {
+                    // wie in Word ist das Wort unter dem Zeiger danach ausgewählt
+                    let word = pointer.and_then(|p| self.word_under(ui, &layout, id, p));
                     self.start_edit(id, false, None);
+                    self.edit_sel = word.filter(|_| self.edit.is_some());
                 }
             } else if label_under.is_some() {
                 // das Textfeld ist seit dem ersten Klick offen
@@ -878,7 +881,7 @@ impl Mindfrei {
             self.drag_group.clear();
             self.drag_map = None;
         }
-        let dialog_open = self.password_dlg.is_some() || self.confirm || self.recovery.is_some() || self.replace.is_some() || self.show_help || self.show_about || self.palette.is_some() || self.formula_edit.is_some() || self.tbl.dlg.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.review.dialog_open() || self.img_crop.is_some() || self.crash_report.is_some() || self.sheet_dlg.is_some() || self.color_dlg.is_some() || self.quick_dlg.is_some() || self.details.is_some();
+        let dialog_open = self.password_dlg.is_some() || self.confirm || self.recovery.is_some() || self.replace.is_some() || self.show_help || self.show_about || self.missing.is_some() || self.palette.is_some() || self.formula_edit.is_some() || self.tbl.dlg.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.review.dialog_open() || self.img_crop.is_some() || self.crash_report.is_some() || self.sheet_dlg.is_some() || self.color_dlg.is_some() || self.quick_dlg.is_some() || self.details.is_some();
         if self.mini_hidden_for.is_some_and(|h| h != self.s.sel) {
             self.mini_hidden_for = None;
         }
@@ -989,7 +992,9 @@ impl Mindfrei {
                     // egui merkt sich die Schreibmarke des Felds; sie stünde noch dort, wo sie im
                     // zuvor bearbeiteten Punkt war, und „Neu“ käme als „euN“ an
                     let mut state = egui::text_edit::TextEditState::load(ui.ctx(), out.id).unwrap_or_default();
-                    state.cursor.set_char_range(Some(egui::text::CCursorRange::one(egui::text::CCursor::new(e.text.chars().count()))));
+                    let end = e.text.chars().count();
+                    let sel = self.edit_sel.take().unwrap_or(end..end);
+                    state.cursor.set_char_range(Some(egui::text::CCursorRange::two(egui::text::CCursor::new(sel.start), egui::text::CCursor::new(sel.end))));
                     state.store(ui.ctx(), out.id);
                     e.focus = false;
                 }

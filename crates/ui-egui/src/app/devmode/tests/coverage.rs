@@ -59,7 +59,7 @@ fn targets(p: &Probe) -> Vec<Target> {
         }
     });
     // was ein Menü verdeckt, lässt sich nicht anklicken; hinter einem Fenster, das alles sperrt, schon
-    all.retain(|t| p.on_top(t) || p.ctx.layer_id_at(t.rect.center()).is_some_and(|l| state::barred_by(&p.ctx, l).is_some()));
+    all.retain(|t| p.on_top(t) || dialog::layer_at(&p.ctx, t.rect.center()).is_some_and(|l| state::barred_by(&p.ctx, l).is_some()));
     all
 }
 

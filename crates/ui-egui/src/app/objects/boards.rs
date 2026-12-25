@@ -238,6 +238,7 @@ impl Mindfrei {
             let held = self.board.drag;
             let gap = held.and_then(|d| d.to.or_else(|| self.card_home(d.id)));
             egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {
+                self.take_page_scroll(ui);
                 let area = ui.clip_rect();
                 self.board.origin = ui.min_rect().min;
                 let count = if paper { usize::MAX } else { cols.iter().map(|&c| self.s.map.nodes[c].children.len()).sum() };

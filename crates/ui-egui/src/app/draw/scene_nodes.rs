@@ -215,12 +215,12 @@ impl Scene<'_> {
         let fill = des.and_then(|l| design_paint(self.map, p.id, l.fill)).unwrap_or_else(|| mix(self.theme.background, col, 0.14));
         let tcol = des.and_then(|l| design_paint(self.map, p.id, l.text)).map(|c| c.to_opaque()).unwrap_or(if des.is_some() { on(fill) } else { self.theme.text });
         // Spitze von der Kante der Blase, die dem Punkt zugewandt ist, zum Punkt
-        let near_x = |x: f32| x.clamp(b.left() + 10.0 * z, b.right() - 24.0 * z);
+        let near_x = |x: f32| x.min(b.right() - 24.0 * z).max(b.left() + 10.0 * z);
         if b.bottom() <= r.top() || b.top() >= r.bottom() {
             let above = b.bottom() <= r.top();
             let edge = if above { b.bottom() - 1.0 } else { b.top() + 1.0 };
             let tip_y = if above { r.top() } else { r.bottom() };
-            let tip_x = r.center().x.clamp(r.left() + 12.0 * z, r.right() - 12.0 * z).clamp(b.left() - 40.0 * z, b.right() + 40.0 * z);
+            let tip_x = r.center().x.clamp(b.left() - 40.0 * z, b.right() + 40.0 * z);
             let bx = near_x(tip_x - 7.0 * z);
             pen.polygon(&[pos2(bx, edge), pos2(bx + 14.0 * z, edge), pos2(tip_x, tip_y)], col);
         } else {

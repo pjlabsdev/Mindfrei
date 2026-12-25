@@ -792,7 +792,7 @@ Brain-\nstorming	Lluvia\nde ideas
 Ideen schnell sammeln und in Gruppen ziehen	Recoger ideas rápidamente y arrastrarlas a grupos
 Kanban	Kanban
 Hauptäste als Spalten, Unterpunkte als Karten	Temas principales como columnas, subtemas como tarjetas
-Ganze Map zeigen (⌘0)	Mostrar todo el mapa (⌘0)
+Ganze Map zeigen (⌘⌥0)	Mostrar todo el mapa (⌘⌥0)
 Vergrößern (⌘+)	Acercar (⌘+)
 Verkleinern (⌘-)	Alejar (⌘-)
 Originalgröße	Tamaño real
@@ -1828,7 +1828,14 @@ Ziffern und + − = ( ) hoch- oder tiefstellen	Subir o bajar cifras y + − = ( 
 Zum Zusammenführen mehrere Themen auswählen (⌘-Klick)	Selecciona varios temas para combinar (⌘-clic)
 Zurücksetzen	Restablecer
 ⇧⌘Pos1 / ⇧⌘Ende	⇧⌘Inicio / ⇧⌘Fin
-⌘Einfg	⌘Insert
+Bearbeiten beenden	Terminar de editar
+⌘Einfg / ⇧Einfg / ⇧Entf	⌘Insertar / ⇧Insertar / ⇧Supr
+Kopieren / Einfügen / Ausschneiden	Copiar / Pegar / Cortar
+Hochgestellt / Tiefgestellt	Superíndice / Subíndice
+Bild auf / Bild ab	RePág / AvPág
+Einen Bildschirm weiter	Avanzar una pantalla
+Nächster / voriger Bereich	Panel siguiente / anterior
+Mindmap / Gliederung	Mapa mental / Esquema
 ⌘M	⌘M
 Matrix (Zeilen)	Matriz (filas)
 Matrix (Spalten)	Matriz (columnas)
@@ -4183,6 +4190,8 @@ Die Datei hat kein Kennwort	El archivo no tiene contraseña
 Die Datei hat nur diese eine Seite	El archivo solo tiene esta página
 Die Datei ist gespeichert, im Versionsverlauf fehlt diese Fassung aber: {}	El archivo está guardado, pero esta versión falta en el historial de versiones: {}
 Die Datei liegt nicht mehr an dieser Stelle	El archivo ya no está en este lugar
+Datei nicht gefunden	Archivo no encontrado
+Die Datei wurde verschoben, umbenannt oder gelöscht.	El archivo se ha movido, renombrado o eliminado.
 Die Drucker werden noch gesucht	Aún se están buscando las impresoras
 Die Feldeinteilung gibt es nur beim Normrahmen (ISO 5457)	La división en zonas solo existe con el marco normalizado (ISO 5457)
 Die Felder sind schon automatisch angeordnet	Los campos ya están ordenados automáticamente

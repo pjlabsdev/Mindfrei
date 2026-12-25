@@ -14,7 +14,7 @@ pub(crate) const SHORTCUT_GROUPS: &[(&str, &[(&str, &str)])] = &[
             ("⌘⌥Enter", "Mehrere Themen"),
             ("F2, Doppelklick, lostippen", "Text bearbeiten"),
             ("Umschalt+Enter beim Bearbeiten", "neue Zeile im Text"),
-            ("Esc", "Bearbeiten abbrechen"),
+            ("Esc", "Bearbeiten beenden"),
             ("⇧⌘D", "Duplizieren"),
             ("Entf", "Punkt löschen"),
         ],
@@ -63,8 +63,11 @@ pub(crate) const SHORTCUT_GROUPS: &[(&str, &[(&str, &str)])] = &[
         "Kopieren und Einfügen",
         &[
             ("⌘C / ⌘X / ⌘V", "Kopieren / Ausschneiden / Einfügen"),
-            ("⌘⌥V", "Inhalte einfügen"),
-            ("⌘Einfg", "In Unterthema kopieren"),
+            ("⇧⌥⌘V", "Nur Text einfügen"),
+            #[cfg(target_os = "macos")]
+            ("⌃⌘V", "Inhalte einfügen"),
+            #[cfg(not(target_os = "macos"))]
+            ("⌘Einfg / ⇧Einfg / ⇧Entf", "Kopieren / Einfügen / Ausschneiden"),
             ("⇧⌘C / ⇧⌘V", "Format kopieren / einfügen"),
         ],
     ),
@@ -79,6 +82,7 @@ pub(crate) const SHORTCUT_GROUPS: &[(&str, &[(&str, &str)])] = &[
             ("⇧F3", "Groß-/Kleinschreibung ändern"),
             ("⌘1 / ⌘5 / ⌘2", "Zeilenabstand 1 / 1,5 / 2"),
             ("⌘⌥1 / ⌘⌥2 / ⇧⌘N", "Formatvorlage Titel / Überschrift / Standard"),
+            ("⇧⌘+ / ⇧⌘−", "Hochgestellt / Tiefgestellt"),
             ("⌃Leertaste", "Alle Formatierungen löschen"),
         ],
     ),
@@ -89,7 +93,10 @@ pub(crate) const SHORTCUT_GROUPS: &[(&str, &[(&str, &str)])] = &[
             ("Alt-Klick", "Link öffnen"),
             ("⌘⌥M", "Kommentar"),
             ("⌘F", "Suchen"),
+            #[cfg(not(target_os = "macos"))]
             ("⌘H", "Ersetzen"),
+            #[cfg(target_os = "macos")]
+            ("⌃H", "Ersetzen"),
             ("⇧F4", "Weitersuchen"),
             ("F7", "Rechtschreibung prüfen"),
         ],
@@ -97,10 +104,15 @@ pub(crate) const SHORTCUT_GROUPS: &[(&str, &[(&str, &str)])] = &[
     (
         "Ansicht",
         &[
-            ("⌘0", "Einpassen"),
+            ("⌘0", "Zoom 100 %"),
+            ("⌘⌥0", "Einpassen"),
             ("⌘+ / ⌘−", "Vergrößern / Verkleinern"),
             ("⌘ + Mausrad", "Zoomen"),
+            ("Bild auf / Bild ab", "Einen Bildschirm weiter"),
             ("⌘Bild auf / ⌘Bild ab", "Vorige / nächste Seite"),
+            ("F6 / ⇧F6", "Nächster / voriger Bereich"),
+            #[cfg(not(target_os = "macos"))]
+            ("⌘⌥P / ⌘⌥O", "Mindmap / Gliederung"),
             ("Rechte Maustaste / Leertaste + Ziehen", "Ansicht verschieben"),
             #[cfg(not(target_os = "macos"))]
             ("⌥⇧1 … ⌥⇧9", "Ebenen zeigen"),
@@ -156,10 +168,12 @@ pub(super) fn keys(s: &str) -> String {
 pub(super) fn keys_plain(s: &str) -> String {
     if cfg!(target_os = "macos") {
         // Word auf dem Mac: Menüband ⌥⌘R, Kommentar ⌥⌘A
-        return s.replace("⌘F1", "⌥⌘R").replace("⌘⌥M", "⌥⌘A");
+        return s.replace("⌘F1", "⌥⌘R").replace("⌘H", "⌃H").replace("⌃Home", "⌘Home").replace("⌘⌥M", "⌥⌘A");
     }
     let cmd = crate::i18n::tr(CMD);
     let shift = format!("{}+", crate::i18n::tr("Umschalt"));
+    // Word unter Windows: Format mit Strg+Alt+C und V, „Nur Text“ mit Strg+Umschalt+V
+    let s = s.replace("⇧⌘C", "⌘⌥C").replace("⇧⌘V", "⌘⌥V").replace("⇧⌥⌘V", "⇧⌘V");
     s.replace("⇧⌘", &format!("{cmd}{shift}"))
         .replace("⌘⌥", &format!("{cmd}Alt+"))
         .replace("⌘ +", &format!("{} +", cmd.trim_end_matches('+')))

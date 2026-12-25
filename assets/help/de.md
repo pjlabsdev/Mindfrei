@@ -108,9 +108,10 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 
 ## Text bearbeiten
 
-- Tippen Sie bei ausgewähltem Punkt einfach los, um den Text zu ersetzen. `F2` oder ein Doppelklick bearbeitet den vorhandenen Text.
+- Tippen Sie bei ausgewähltem Punkt einfach los, um den Text zu ersetzen. `F2` oder ein Doppelklick bearbeitet den vorhandenen Text; der Doppelklick wählt dabei das Wort unter dem Zeiger aus.
 - `Umschalt+Enter` beim Bearbeiten beginnt eine neue Zeile im Punkt.
-- `Enter` übernimmt den Text, `Esc` bricht ab.
+- `Enter` oder `Esc` beendet das Schreiben, der Text bleibt. `⌘Z` nimmt ihn zurück.
+- `⌘↑` und `⌘↓` springen beim Schreiben zum Anfang des Absatzes und zum nächsten. Unter Windows und Linux wie in Word: `Strg` mit den Pfeiltasten springt Wort für Wort, `Strg+Alt+R` schreibt ®, `Strg+Alt+T` ™, `Strg+Alt+.` … und `Strg+Umschalt+Leertaste` ein geschütztes Leerzeichen.
 - Beim Schreiben ändern `⌘B` (fett), `⌘I` (kursiv) und `⌘U` (unterstrichen) den ganzen Punkt, ohne das Schreiben zu beenden. `⌘K` übernimmt den Text und führt zum Link.
 
 ## Auswählen
@@ -140,10 +141,9 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 
 - `⌘C`, `⌘X` und `⌘V` kopieren, schneiden aus und fügen ein, jeweils mit allen Unterpunkten. Kopierte Punkte kommen auch als eingerückter Text in die Zwischenablage, so dass Sie sie in andere Programme einfügen können.
 - Text aus anderen Programmen wird beim Einfügen zur Gliederung: Jede Zeile ein Punkt, Einrückungen ergeben Unterpunkte. In den Einstellungen wählen Sie stattdessen „Als ein Punkt“ oder „Jedes Mal fragen“.
-- `⌘⌥V` (**Inhalte einfügen**) fragt, wie eingefügt wird: als Gliederung, als Tabelle, als ein einziger Punkt oder als reiner Text.
+- **Inhalte einfügen** (Start › Einfügen) fragt, wie eingefügt wird: als Gliederung, als Tabelle, als ein einziger Punkt oder als reiner Text. `⇧⌥⌘V` fügt gleich nur den Text ein.
 - **Kopieren als** und **Einfügen als** (Rechtsklick auf den Punkt oder Start › Zwischenablage, Pfeil neben dem Knopf): Kopieren Sie nur den Text, nur das Thema ohne Unterpunkte oder einen einzelnen Inhalt wie Notiz, Link, Bild oder Tabelle. Beim Einfügen behalten Sie alles bei, übernehmen das Format des Ziels, setzen nur den Text ein oder lassen die Unterpunkte weg. Was `⌘C` und `⌘V` tun, stellen Sie in den Einstellungen ein.
 - Bilder aus der Zwischenablage, etwa ein Bildschirmfoto, fügt `⌘V` in das gewählte Thema ein. Hat es schon ein Bild, entsteht ein neuer Unterpunkt.
-- `⌘Einfg` kopiert die Auswahl als Unterpunkt in den gewählten Punkt.
 - `⇧⌘D` dupliziert den Punkt mit seinem Ast.
 - `⌘D` oder `⇧⌘F` öffnet das Fenster **Schriftart**, wie in Word. Unter Windows und Linux rückt `Strg+M` den Punkt eine Ebene tiefer, `Strg+Umschalt+M` eine höher; auf dem Mac legt `⌘M` das Fenster im Dock ab.
 - **Format übertragen** (Start › Zwischenablage, `⇧⌘C` und `⇧⌘V`): Format eines Punkts aufnehmen und auf andere übertragen. Ein Doppelklick auf den Pinsel hält ihn für mehrere Ziele aktiv.
@@ -173,10 +173,11 @@ Mit einem Vorleseprogramm (VoiceOver, Sprachausgabe von Windows, NVDA, Orca) hö
 
 ## Zoom
 
-- `⌘0` (**Einpassen**) zeigt die ganze Map im Fenster.
+- `⌘0` zeigt 100 %, `⌘⌥0` (**Einpassen**) die ganze Map im Fenster.
+- **Bild auf** und **Bild ab** gehen einen Bildschirm weiter. `F6` bringt die Tastatur zum nächsten Bereich des Fensters, etwa zum Menüband oder zur Statusleiste, `⇧F6` zurück. Unter Windows und Linux blättert das Mausrad über dem Menüband durch die Register.
 - **Zoom** öffnet ein Fenster mit festen Stufen, ganzer Map, Auswahl oder eigenem Wert; ein Klick auf die Prozentzahl in der Statusleiste ebenso. **100 %** zeigt die Map in Originalgröße, **Auswahl zeigen** zoomt auf die ausgewählten Punkte.
 - **Vergrößern** und **Verkleinern** im Register Ansicht, der Regler in der Statusleiste oder `⌘` plus Mausrad.
-- In den Einstellungen legen Sie fest, ob eine Map beim Öffnen eingepasst wird. Dabei wird nur verkleinert: Kleine Maps erscheinen mit 100 %, damit Schriftgrößen so groß wirken wie in einer Textverarbeitung. `⌘0` vergrößert kleine Maps auch darüber hinaus.
+- In den Einstellungen legen Sie fest, ob eine Map beim Öffnen eingepasst wird. Dabei wird nur verkleinert: Kleine Maps erscheinen mit 100 %, damit Schriftgrößen so groß wirken wie in einer Textverarbeitung. `⌘⌥0` vergrößert kleine Maps auch darüber hinaus.
 
 ## Fokus und Zen-Modus
 
@@ -290,7 +291,7 @@ Wählen Sie einen Punkt oder eine Beziehung. Auf der Linie erscheinen runde Zieh
 
 ## Zusammenfassung
 
-**Zusammenfassung** setzt eine Klammer neben die Unterpunkte des ausgewählten Punkts und daran eine Beschriftung, die sie zusammenfasst. Klicken Sie auf die Beschriftung, um sie zu ändern; `Enter` übernimmt, `Esc` verwirft. Schriftgröße, fett, kursiv und unterstrichen stellen Sie im Eigenschaften-Bereich ein, genauso bei Callouts und der Beschriftung einer Beziehung. Ein erneuter Klick auf den Knopf entfernt die Zusammenfassung.
+**Zusammenfassung** setzt eine Klammer neben die Unterpunkte des ausgewählten Punkts und daran eine Beschriftung, die sie zusammenfasst. Klicken Sie auf die Beschriftung, um sie zu ändern; `Enter` übernimmt, `Esc` ebenso. Schriftgröße, fett, kursiv und unterstrichen stellen Sie im Eigenschaften-Bereich ein, genauso bei Callouts und der Beschriftung einer Beziehung. Ein erneuter Klick auf den Knopf entfernt die Zusammenfassung.
 
 # Text und Punkte formatieren {#format}
 
@@ -531,7 +532,7 @@ Der Bereich **Datei** (links oben) bündelt alles rund um Dateien. `Esc` kehrt z
 
 ## Öffnen und Importieren
 
-**Öffnen** (`⌘O`) öffnet eine Datei. **Datei › Start** und **Datei › Öffnen** zeigen die zuletzt geöffneten Mindmaps; ein Rechtsklick entfernt einen Eintrag oder leert die Liste. Der Stern neben einer Datei legt sie im Reiter **Favoriten** ab; dort bleibt sie auch, wenn die Liste geleert wird. Auf dem Mac steht sie auch im Menü **Ablage**, und über **⋯** kommt sie in die Symbolleiste für den Schnellzugriff. Mindfrei liest direkt:
+**Öffnen** (`⌘O`) öffnet eine Datei. **Datei › Start** und **Datei › Öffnen** zeigen die zuletzt geöffneten Mindmaps; ein Rechtsklick entfernt einen Eintrag oder leert die Liste. Gibt es eine Datei der Liste nicht mehr, sagt das ein Fenster und bietet **Aus Liste entfernen** an. Der Stern neben einer Datei legt sie im Reiter **Favoriten** ab; dort bleibt sie auch, wenn die Liste geleert wird. Auf dem Mac steht sie auch im Menü **Ablage**, und über **⋯** kommt sie in die Symbolleiste für den Schnellzugriff. Mindfrei liest direkt:
 
 - Freeplane und FreeMind (.mm), EdrawMind (.emmx), XMind (neu und alt), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km)
 - OPML, Markdown, Text, Word (.docx), HTML, JSON und Lesezeichen aus PDF-Dateien
@@ -706,7 +707,7 @@ Der Assistent arbeitet an der gespeicherten Datei, nicht im offenen Fenster. Hat
 - **Ein Knopf ist grau oder tut nichts.** Klicken Sie darauf: Ein Hinweis nennt den Grund. Erscheint keiner, schalten Sie die Hinweise unter **Datei › Einstellungen › Allgemein** ein.
 - **Ein Punkt lässt sich nicht bearbeiten oder verschieben.** Er ist vermutlich gesperrt: **Überprüfen › Schützen › Punkt entsperren** wählen.
 - **Ziehen hängt den Punkt nicht um, sondern verschiebt ihn.** „Freie Lage“ ist an. Halten Sie beim Loslassen `Alt`, oder schalten Sie **Gestalten › Freie Lage** aus.
-- **Die Map ist verschwunden.** `⌘0` passt sie wieder ins Fenster ein. Ist **Fokus** an, zeigt ein weiterer Klick darauf wieder alles.
+- **Die Map ist verschwunden.** `⌘⌥0` passt sie wieder ins Fenster ein. Ist **Fokus** an, zeigt ein weiterer Klick darauf wieder alles.
 - **Das Menüband ist weg.** Doppelklick auf ein Register oder `⌘F1`.
 - **Text ist bei dunkler Oberfläche schlecht lesbar.** Unter **Ansicht › Dunkler Modus** „Papier hell“ oder „Wie die Oberfläche“ wählen.
 - **Die Rechtschreibprüfung findet kein Wörterbuch.** Auf dem Mac prüft das System. Unter Windows und Linux installieren Sie ein Hunspell-Wörterbuch für Ihre Sprache (zum Beispiel über LibreOffice) und wählen Sie es in den Einstellungen.

@@ -133,7 +133,9 @@ fn run(seed: u64, steps: usize) {
             if trace {
                 // Speicherseiten zu 4 KB
                 let pages = std::fs::read_to_string("/proc/self/statm").ok().and_then(|t| t.split(' ').nth(1)?.parse::<u64>().ok()).unwrap_or(0);
-                eprintln!("{seed}: Schritt {step}, {} MB, Ansicht {}, Datei-Seite {}, Register {}, „{}“ {events:?}", pages / 256, app.view as u8, app.backstage.is_some(), app.ribbon_tab, app.status);
+                // Höchststand bisher: zeigt auch, was innerhalb eines Bilds kommt und geht
+                let peak = std::fs::read_to_string("/proc/self/status").ok().and_then(|t| t.lines().find(|l| l.starts_with("VmHWM"))?.split_whitespace().nth(1)?.parse::<u64>().ok()).unwrap_or(0) / 1024;
+                eprintln!("{seed}: Schritt {step}, {} MB (höchstens {peak}), Ansicht {}, Datei-Seite {}, Register {}, „{}“ {events:?}", pages / 256, app.view as u8, app.backstage.is_some(), app.ribbon_tab, app.status);
             }
             let raw = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, size)), time: Some(time), events, ..Default::default() };
             let t = std::time::Instant::now();

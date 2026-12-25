@@ -171,6 +171,9 @@ impl Dialog {
                 ui.add_space(14.0);
             }
         });
+        if let Some(r) = resp.as_ref().filter(|_| self.modal) {
+            keep_focus(ctx, self.id, r.response.layer_id);
+        }
         if let Some(r) = &resp {
             let t = entering(ctx, self.id, super::motion::SHORT);
             if t < 1.0 {
@@ -206,6 +209,27 @@ impl Dialog {
         let cancel = close || pressed.is_some_and(|p| self.buttons.iter().any(|b| b.key == p && b.role == Role::Cancel));
         Reply { pressed, cancel }
     }
+}
+
+/// Tab bleibt im Fenster `id` und in dem, was davor aufklappt. Geht es gerade auf, gibt ein Feld außerhalb von
+/// `layer` die Tastatur ab.
+fn keep_focus(ctx: &egui::Context, id: Id, layer: egui::LayerId) {
+    ctx.memory_mut(|m| m.set_modal_layer(layer));
+    let shown: Option<(u64, f64)> = ctx.data(|d| d.get_temp(id.with("pj_seit")));
+    if shown.is_some_and(|s| s.0 + 1 >= ctx.cumulative_frame_nr()) {
+        return;
+    }
+    let Some(focus) = ctx.memory(|m| m.focused()) else { return };
+    let on = ctx.viewport(|v| v.prev_pass.widgets.get(focus).map(|w| w.layer_id));
+    if on.is_some_and(|l| l != layer) {
+        ctx.memory_mut(|m| m.surrender_focus(focus));
+    }
+}
+
+/// Oberste Ebene an dieser Stelle. egui selbst nennt hinter einem sperrenden Fenster dessen Ebene
+/// statt der Sperre.
+pub fn layer_at(ctx: &egui::Context, at: Pos2) -> Option<egui::LayerId> {
+    ctx.memory(|m| m.areas().layer_id_at(at, &m.to_global))
 }
 
 /// Kennung der unsichtbaren Fläche, mit der das Fenster `id` alles hinter sich sperrt.

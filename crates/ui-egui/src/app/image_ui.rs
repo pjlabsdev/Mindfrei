@@ -198,7 +198,7 @@ impl Mindfrei {
             p.rect_filled(Rect::from_min_max(pos2(keep.right(), keep.top()), pos2(rect.right(), keep.bottom())), 0.0, shade);
             p.rect_stroke(keep, 0.0, Stroke::new(1.5, Color32::WHITE), egui::StrokeKind::Inside);
             for h in [keep.left_top(), keep.center_top(), keep.right_top(), keep.right_center(), keep.right_bottom(), keep.center_bottom(), keep.left_bottom(), keep.left_center()] {
-                let h = Rect::from_center_size(rect.shrink(4.0).clamp(h), vec2(8.0, 8.0));
+                let h = Rect::from_center_size(rect.shrink2(rect.size().min(Vec2::splat(8.0)) / 2.0).clamp(h), vec2(8.0, 8.0));
                 p.rect(h, 1.0, Color32::WHITE, Stroke::new(1.0, Color32::from_gray(60)), egui::StrokeKind::Inside);
             }
             ui.add_space(6.0);

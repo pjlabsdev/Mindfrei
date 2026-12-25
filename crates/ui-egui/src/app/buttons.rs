@@ -201,7 +201,7 @@ impl Probe {
 
     /// Liegt an dieser Stelle kein Fenster und kein Menü darüber?
     pub(super) fn on_top(&self, t: &Target) -> bool {
-        match self.ctx.layer_id_at(t.rect.center()) {
+        match dialog::layer_at(&self.ctx, t.rect.center()) {
             Some(top) => top == t.layer,
             None => t.layer.order == egui::Order::Background,
         }

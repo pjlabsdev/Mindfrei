@@ -44,6 +44,8 @@ pub(super) fn recent(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out) {
     for (i, path) in files.iter().enumerate() {
         file_row(app, ui, k, out, (i, w), path, favorites);
     }
+    // hier, weil es Esc vor dem Dateibereich bekommen muss
+    app.missing_window(ui.ctx());
 }
 
 const GONE: &str = "Die Datei liegt nicht mehr an dieser Stelle";
@@ -96,7 +98,7 @@ fn file_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out, (i, w): (us
         app.request(Pending::OpenPath(path.to_string()));
         out.close = true;
     } else if resp.clicked() {
-        app.refuse(Some("Öffnen"), GONE);
+        app.missing = Some(path.to_string());
     }
     egui::Popup::context_menu(&resp).show(|ui| {
         syslook::menu_style(ui);

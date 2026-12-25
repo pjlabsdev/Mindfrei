@@ -133,6 +133,10 @@ pub(super) fn tab_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) -> (Vec<(usize, 
             if shown.len() < all.len() {
                 more_tabs(app, ui, k, all.iter().enumerate().filter(|(i, _)| !shown.contains(i)).map(|(_, t)| t));
             }
+            if let Some(t) = turned(app, ui, row).and_then(|by| all.get(active.checked_add_signed(by)?)) {
+                pick(app, t.id);
+                ui.ctx().request_repaint();
+            }
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 ui.add_space(4.0);
                 ui.label(RichText::new(found).size(12.0).color(k.dim));
@@ -143,6 +147,28 @@ pub(super) fn tab_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) -> (Vec<(usize, 
     });
     ui.advance_cursor_after_rect(row);
     (tab_rects, file_rect)
+}
+
+/// Mausrad über dem offenen Menüband blättert wie in Word für Windows durch die Register; auf dem Mac
+/// tut Word das nicht.
+fn turned(app: &Mindfrei, ui: &Ui, row: Rect) -> Option<isize> {
+    if cfg!(target_os = "macos") || app.ribbon_collapsed || app.dragging() || app.modal_open() || egui::Popup::is_any_open(ui.ctx()) {
+        return None;
+    }
+    let over = Rect::from_min_max(row.min, pos2(row.right(), row.bottom() + CARD_GAP + CARD));
+    let at = ui.input(|i| i.pointer.hover_pos()).filter(|&p| over.contains(p))?;
+    if dialog::layer_at(ui.ctx(), at).is_some_and(|l| l != ui.layer_id()) {
+        return None;
+    }
+    // nur ein Rad mit Rasten; auf dem Tastfeld wäre ein Wisch durch alle Register zu viel
+    let turn = ui.input(|i| {
+        let wheel = |e: &egui::Event| match e {
+            egui::Event::MouseWheel { unit: egui::MouseWheelUnit::Line, delta, modifiers, .. } if modifiers.is_none() => delta.y,
+            _ => 0.0,
+        };
+        i.events.iter().map(wheel).sum::<f32>()
+    });
+    (turn != 0.0).then_some(if turn > 0.0 { -1 } else { 1 })
 }
 
 /// Ein Register; Kontext-Register sehen aus wie die festen, wie in Word ohne eigene Farbe.
@@ -248,5 +274,27 @@ mod tests {
         assert_eq!(fitting(&w, 5, 299.0), [0, 1, 2, 3, 5]);
         assert_eq!(fitting(&w, usize::MAX, 180.0), [0, 1, 2]);
         assert_eq!(fitting(&w, 3, 10.0), [3]);
+    }
+}
+
+#[cfg(all(test, not(target_os = "macos")))]
+mod wheel_tests {
+    use super::*;
+
+    #[test]
+    fn the_wheel_turns_the_tabs() {
+        let mut p = crate::app::surfaces::start(|_| {});
+        p.app.ribbon_tab = 0;
+        p.frames(vec![], 3);
+        let wheel = |y: f32| egui::Event::MouseWheel { unit: egui::MouseWheelUnit::Line, delta: vec2(0.0, y), phase: egui::TouchPhase::Move, modifiers: Modifiers::NONE, source: egui::MouseWheelSource::Unknown };
+        let mut turn = |at: Pos2, y: f32| {
+            p.frames(vec![egui::Event::PointerMoved(at)], 2);
+            p.frames(vec![wheel(y)], 3);
+            p.app.ribbon_tab
+        };
+        let over = pos2(400.0, 100.0);
+        assert_eq!((turn(over, -1.0), turn(over, -1.0), turn(over, 1.0), turn(over, 1.0), turn(over, 1.0)), (1, 2, 1, 0, 0));
+        // über der Map rollt nur die Map
+        assert_eq!(turn(pos2(700.0, 600.0), -1.0), 0);
     }
 }

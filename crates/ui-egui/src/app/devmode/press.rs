@@ -68,7 +68,7 @@ impl Press {
         // egui kennt nur, was am Ende des Bilds unter dem Zeiger liegt
         let gone = ctx.input(|i| i.pointer.interact_pos()).is_some_and(|q| q.distance(at) > STILL);
         let under = names::control_at(app, ctx, at);
-        let barred = ctx.layer_id_at(at).and_then(|l| state::barred_by(ctx, l));
+        let barred = dialog::layer_at(ctx, at).and_then(|l| state::barred_by(ctx, l));
         let (click, drag) = if gone { (under.filter(|w| w.enabled && barred.is_none()), None) } else { ctx.viewport(|v| (v.hits.click, v.hits.drag)) };
         let widget = click.filter(|w| names::is_control(app, ctx, w));
         // auch Ausgegrautes hat einen Namen

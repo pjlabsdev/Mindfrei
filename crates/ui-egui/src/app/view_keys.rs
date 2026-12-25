@@ -262,6 +262,8 @@ impl Mindfrei {
             return;
         }
         let text = text.trim().to_string();
+        // auch Esc behält, was geschrieben ist
+        let keep = keep || !text.is_empty();
         if self.s.map.nodes[id].text.is_empty() {
             self.edit = Some(Edit { id, text: text.clone(), focus: false, created: true });
             if keep && !text.is_empty() {

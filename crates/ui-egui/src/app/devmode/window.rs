@@ -45,7 +45,7 @@ pub(in crate::app) struct LogWindow {
 impl LogWindow {
     /// Liegt das Protokoll an dieser Stelle?
     pub(super) fn covers(&self, ctx: &egui::Context, at: Pos2) -> bool {
-        self.open && self.rect.is_some_and(|(l, r)| r.contains(at) && ctx.layer_id_at(at) == Some(l))
+        self.open && self.rect.is_some_and(|(l, r)| r.contains(at) && dialog::layer_at(ctx, at) == Some(l))
     }
 
     /// Die Ebene des offenen Fensters.
@@ -55,7 +55,7 @@ impl LogWindow {
 
     /// Gehört ein Klick an dieser Stelle zum Protokoll selbst?
     pub(super) fn holds(&mut self, ctx: &egui::Context, at: Pos2) -> bool {
-        let menu = self.inside && ctx.layer_id_at(at).is_some_and(|l| l.order != egui::Order::Background && state::window_title(ctx, l).is_none());
+        let menu = self.inside && dialog::layer_at(ctx, at).is_some_and(|l| l.order != egui::Order::Background && state::window_title(ctx, l).is_none());
         self.inside = self.covers(ctx, at) || (self.open && menu);
         self.inside
     }

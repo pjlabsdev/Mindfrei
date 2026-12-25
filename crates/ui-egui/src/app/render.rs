@@ -102,15 +102,13 @@ pub fn convert_image(png: &[u8], kind: &str) -> Result<Vec<u8>, String> {
     };
     let img = if kind == "jpg" || kind == "gif" {
         // JPEG kennt keine Transparenz: durchsichtige Stellen (Hintergrund „Keine Farbe“) auf Weiß legen
-        let mut rgba = img.to_rgba8();
-        for px in rgba.pixels_mut() {
-            let a = px[3] as u16;
-            for i in 0..3 {
-                px[i] = ((px[i] as u16 * a + 255 * (255 - a)) / 255) as u8;
-            }
-            px[3] = 255;
-        }
-        image::DynamicImage::ImageRgb8(image::DynamicImage::ImageRgba8(rgba).to_rgb8())
+        // (ohne zweite Kopie, große Seiten brauchen sonst fast ein Gigabyte)
+        let rgba = img.into_rgba8();
+        let on_white = |x, y| {
+            let [r, g, b, a] = rgba.get_pixel(x, y).0;
+            image::Rgb([r, g, b].map(|v| ((v as u16 * a as u16 + 255 * (255 - a as u16)) / 255) as u8))
+        };
+        image::DynamicImage::ImageRgb8(image::RgbImage::from_fn(rgba.width(), rgba.height(), on_white))
     } else {
         img
     };

@@ -35,8 +35,8 @@ fn layout_cache_follows_changes() {
     frame(&mut app);
     let during = app.last_layout.as_ref().and_then(|l| l.get(a1)).map(|p| p.rect.w).expect("A1 sichtbar");
     assert!(during > before + 40.0, "Punkt wächst beim Tippen: {before} → {during}");
-    // Esc: wieder die alte Größe
-    app.cancel_edit();
+    // verworfen: wieder die alte Größe
+    app.edit = None;
     frame(&mut app);
     let after = app.last_layout.as_ref().and_then(|l| l.get(a1)).map(|p| p.rect.w).expect("A1 sichtbar");
     assert_eq!(after, before);

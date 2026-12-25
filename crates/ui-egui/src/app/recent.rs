@@ -60,8 +60,32 @@ impl Mindfrei {
     /// Eintrag `i` aus einem Menü öffnen, mit Rückfrage bei ungespeicherten Änderungen.
     pub(super) fn open_recent(&mut self, i: usize) {
         if let Some(p) = self.recent_files().get(i).cloned() {
+            #[cfg(not(target_arch = "wasm32"))]
+            if !std::path::Path::new(&p).exists() {
+                self.missing = Some(p);
+                return;
+            }
             self.backstage = None;
             self.request(Pending::OpenPath(p));
+        }
+    }
+
+    /// Fenster wie in Word, wenn es eine Datei der Liste nicht mehr gibt; auf Wunsch verschwindet ihr
+    /// Eintrag.
+    pub(super) fn missing_window(&mut self, ctx: &egui::Context) {
+        use dialog::{Dialog, Role};
+        let Some(path) = self.missing.clone() else { return };
+        let r = Dialog::new(crate::i18n::tr("Datei nicht gefunden")).width(420.0).button("Aus Liste entfernen", Role::Plain).button("OK", Role::Default).show(ctx, |ui| {
+            ui.label(egui::RichText::new(&path).strong());
+            ui.add_space(4.0);
+            ui.label(crate::i18n::tr("Die Datei wurde verschoben, umbenannt oder gelöscht."));
+        });
+        if r.is("Aus Liste entfernen") {
+            self.favorites.retain(|p| p != &path);
+            self.forget_recent(&path);
+        }
+        if r.cancel || r.pressed.is_some() {
+            self.missing = None;
         }
     }
 

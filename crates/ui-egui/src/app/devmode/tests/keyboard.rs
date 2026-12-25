@@ -130,15 +130,15 @@ fn the_pause_that_ends_an_action_is_noticed() {
 fn a_key_without_effect_says_so() {
     let mut b = Bench::on();
     let from = devlog::last_seq();
-    b.strike(Key::PageUp, "");
+    b.strike(Key::F8, "");
     b.idle(6);
     let l = since(from);
-    assert!(l[0].1 == "Bild auf" && has(&l, Kind::Blocked, "Die Taste hat nichts Messbares ausgelöst") && !problems(from), "{l:?}");
+    assert!(l[0].1 == "F8" && has(&l, Kind::Blocked, "Die Taste hat nichts Messbares ausgelöst") && !problems(from), "{l:?}");
     // dass das offene Protokoll neue Zeilen zeigt, ist keine Wirkung
     b.app.run("dev.log");
     b.idle(6);
     let from = devlog::last_seq();
-    b.strike(Key::PageUp, "");
+    b.strike(Key::F8, "");
     b.idle(6);
     let l = since(from);
     assert!(b.app.dev.win.open && has(&l, Kind::Blocked, "Die Taste hat nichts Messbares ausgelöst"), "{l:?}");
