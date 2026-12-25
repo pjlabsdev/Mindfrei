@@ -161,3 +161,74 @@ fn a_row_in_the_outline_shows_the_pane() {
     }
     assert!(p.app.show_panel);
 }
+
+#[test]
+fn a_click_on_an_empty_spot_hides_the_pane_and_the_map_stays() {
+    let mut p = probe();
+    let (a, b) = (id(&p, "Ast A"), id(&p, "Ast B"));
+    let pos = at(&p, a);
+    click(&mut p, pos);
+    p.frames(vec![], 30);
+    assert!(p.app.show_panel);
+    let (spot, before) = (empty(&p), at(&p, a));
+    click(&mut p, spot);
+    assert!(p.app.show_panel, "erst abwarten, ob ein Doppelklick folgt");
+    p.frames(vec![], 30);
+    assert!(!p.app.show_panel);
+    assert!(at(&p, a).distance(before) < 1.0);
+    // gleich danach etwas anderes angeklickt: die Leiste bleibt durchgehend offen
+    click(&mut p, pos);
+    p.frames(vec![], 30);
+    let other = at(&p, b);
+    click(&mut p, spot);
+    click(&mut p, other);
+    for _ in 0..30 {
+        p.frame(vec![]);
+        assert!(p.app.show_panel);
+    }
+}
+
+#[test]
+fn hiding_can_be_switched_off_and_spares_a_pane_opened_by_hand() {
+    let mut p = probe();
+    p.app.beh.pane_auto_hide = false;
+    let pos = at(&p, id(&p, "Ast A"));
+    click(&mut p, pos);
+    p.frames(vec![], 30);
+    let spot = empty(&p);
+    click(&mut p, spot);
+    p.frames(vec![], 30);
+    assert!(p.app.show_panel && p.app.nothing_selected());
+    // später eingeschaltet oder ohne Auswahl selbst geöffnet: sie bleibt
+    p.app.beh.pane_auto_hide = true;
+    p.frames(vec![], 30);
+    assert!(p.app.show_panel);
+    p.app.run("view.panel");
+    p.frames(vec![], 10);
+    p.app.run("view.panel");
+    p.frames(vec![], 30);
+    assert!(p.app.show_panel);
+}
+
+#[test]
+fn leaving_a_relation_or_the_title_block_hides_the_pane() {
+    let mut p = probe();
+    p.app.show_panel = true;
+    p.app.pick_arrow(0);
+    p.frames(vec![], 30);
+    assert!(p.app.show_panel);
+    let spot = empty(&p);
+    click(&mut p, spot);
+    p.frames(vec![], 30);
+    assert!(!p.app.show_panel);
+
+    let mut p = probe();
+    p.app.deselect();
+    p.app.show_panel = true;
+    p.app.tb_tools = true;
+    p.frames(vec![], 30);
+    assert!(p.app.show_panel);
+    p.app.close_title_block();
+    p.frames(vec![], 30);
+    assert!(!p.app.show_panel);
+}

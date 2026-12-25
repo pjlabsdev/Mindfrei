@@ -1,5 +1,5 @@
 //! Eigenschaften von selbst zeigen: Ein Klick auf einen Punkt, eine Beziehung oder den Schriftkopf
-//! blendet die Seitenleiste ein. Die Map bleibt dabei liegen, statt mit der neuen Mitte zu rücken.
+//! blendet die Seitenleiste ein, ist nichts mehr ausgewählt, geht sie wieder. Die Map bleibt dabei liegen, statt mit der neuen Mitte zu rücken.
 
 use super::*;
 use crate::layout::Layout;
@@ -14,6 +14,10 @@ const WAIT: f64 = 0.3;
 pub(super) struct PaneAuto {
     /// ab dann einblenden: vorher könnte noch der zweite Klick eines Doppelklicks kommen
     due: Option<f64>,
+    /// ab dann ausblenden, wenn weiter nichts ausgewählt ist
+    leave: Option<f64>,
+    /// gab es im letzten Bild etwas, wovon die Leiste Eigenschaften zeigt?
+    had_subject: bool,
     /// war die Leiste im letzten Bild offen?
     was_open: Option<bool>,
     /// Leiste fährt gerade herein oder hinaus
@@ -26,31 +30,62 @@ struct Slide {
     moved: bool,
 }
 
+/// Zeitpunkt, ab dem kein zweiter Klick eines Doppelklicks mehr abgewartet wird.
+fn after_double_click(ctx: &egui::Context) -> f64 {
+    let wait = ctx.options(|o| o.input_options.max_double_click_delay).min(WAIT);
+    ctx.input(|i| i.time) + wait
+}
+
+/// Ist `at` erreicht? Beim Ziehen warten: sonst rutscht die Ansicht unter dem Zeiger weg.
+fn is_due(ctx: &egui::Context, at: f64) -> bool {
+    let (now, down) = ctx.input(|i| (i.time, i.pointer.any_down()));
+    if now < at {
+        ctx.request_repaint_after(std::time::Duration::from_secs_f64(at - now));
+    }
+    now >= at && !down
+}
+
 impl Mindfrei {
     /// Etwas mit Eigenschaften wurde angeklickt.
     pub(super) fn show_pane_soon(&mut self, ctx: &egui::Context) {
         if !self.beh.pane_on_click || self.show_panel || self.zen || self.present.is_some() {
             return;
         }
-        let wait = ctx.options(|o| o.input_options.max_double_click_delay).min(WAIT);
-        self.pane_auto.due = Some(ctx.input(|i| i.time) + wait);
-        ctx.request_repaint_after(std::time::Duration::from_secs_f64(wait));
+        self.pane_auto.due = Some(after_double_click(ctx));
     }
 
-    /// Vor dem Zeichnen der Seitenleiste: fällige Leiste öffnen und merken, dass sie sich bewegt.
+    /// Ist etwas ausgewählt, wovon die Seitenleiste Eigenschaften zeigt?
+    fn has_subject(&self) -> bool {
+        self.tb_tools || self.picked_arrow().is_some() || !self.no_topic()
+    }
+
+    /// Auswahl gerade aufgehoben: Leiste nach kurzem Warten schließen. Wer sie ohne Auswahl selbst
+    /// öffnet, behält sie.
+    fn hide_pane_tick(&mut self, ctx: &egui::Context) {
+        let subject = self.has_subject();
+        let lost = std::mem::replace(&mut self.pane_auto.had_subject, subject) && !subject;
+        if subject || !self.show_panel || !self.beh.pane_auto_hide {
+            self.pane_auto.leave = None;
+        } else if lost {
+            self.pane_auto.leave = Some(after_double_click(ctx));
+        }
+        if self.pane_auto.leave.is_some_and(|at| is_due(ctx, at)) {
+            self.pane_auto.leave = None;
+            self.show_panel = false;
+        }
+    }
+
+    /// Vor dem Zeichnen der Seitenleiste: fällige Leiste öffnen oder schließen und merken, dass sie sich bewegt.
     pub(super) fn pane_tick(&mut self, ctx: &egui::Context) {
         if let Some(due) = self.pane_auto.due {
-            let (now, down) = ctx.input(|i| (i.time, i.pointer.any_down()));
-            if self.show_panel || (self.no_topic() && self.sel_arrow.is_none() && !self.tb_tools) {
+            if self.show_panel || !self.has_subject() {
                 self.pane_auto.due = None;
-            } else if now < due {
-                ctx.request_repaint_after(std::time::Duration::from_secs_f64(due - now));
-            } else if !down {
-                // beim Ziehen warten: sonst rutscht die Ansicht unter dem Zeiger weg
+            } else if is_due(ctx, due) {
                 self.pane_auto.due = None;
                 self.show_panel = true;
             }
         }
+        self.hide_pane_tick(ctx);
         let was = self.pane_auto.was_open.replace(self.show_panel);
         if self.view != View::Map {
             self.pane_auto.slide = None;

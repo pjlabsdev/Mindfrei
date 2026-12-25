@@ -52,6 +52,13 @@ pub(super) fn display(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         "Seitenleiste beim Anklicken automatisch einblenden",
         Some("Ein Klick auf einen Punkt, eine Beziehung oder den Schriftkopf zeigt dessen Eigenschaften, auch wenn die Seitenleiste geschlossen ist."),
     );
+    check(
+        ui,
+        k,
+        &mut app.beh.pane_auto_hide,
+        "Seitenleiste automatisch ausblenden, wenn nichts ausgewählt ist",
+        Some("Ein Klick auf eine leere Stelle der Map hebt die Auswahl auf und schließt die Seitenleiste. Ausgeschaltet bleibt sie offen, bis Sie sie selbst schließen."),
+    );
     check(ui, k, &mut app.minimap, "Übersichtskarte unten rechts zeigen", None);
 
     band(ui, k, "Zuletzt geöffnete Mindmaps");
