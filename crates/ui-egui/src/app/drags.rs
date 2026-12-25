@@ -5,7 +5,7 @@ use super::*;
 impl Mindfrei {
     /// Wird auf der Map gerade etwas gezogen (Punkt, Linie, Auswahlrahmen)?
     pub(super) fn dragging(&self) -> bool {
-        self.drag_node.is_some() || self.drag_map.is_some() || self.drag_bend.is_some() || self.drag_part.is_some() || self.marquee.is_some()
+        self.drag_node.is_some() || self.drag_map.is_some() || self.drag_bend.is_some() || self.drag_part.is_some() || self.marquee.is_some() || self.mini_drag.is_some()
     }
 
     /// Ziehen mit Esc abgebrochen, wie in Office: Alles liegt wieder, wo es war, ohne Schritt im Verlauf.

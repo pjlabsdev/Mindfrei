@@ -335,6 +335,8 @@ pub struct Mindfrei {
     img_live: Option<(String, f64)>,
     /// kleine Formatleiste über dem ausgewählten Punkt (wie in Word und EdrawMind)
     mini_toolbar: bool,
+    /// kleine Formatleiste wird gerade verschoben
+    mini_drag: Option<extras::MiniDrag>,
     /// Formatleiste für diesen Punkt ausgeblendet (Klick ins Leere oder Esc), bis wieder ein Punkt gewählt wird
     mini_hidden_for: Option<NodeId>,
     /// Klick ins Leere: nichts ist ausgewählt, solange die Auswahl auf diesem Punkt steht

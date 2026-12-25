@@ -105,6 +105,16 @@ pub(super) enum StartWith {
     Blank,
 }
 
+/// Kleine Formatleiste: eingeklappt und wo sie steht.
+#[derive(Clone, Copy, PartialEq, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub(super) struct MiniBar {
+    /// nur ein Kreis, ein Klick darauf klappt die Leiste auf
+    pub(super) folded: bool,
+    /// fester Platz, von der linken oberen Ecke der Arbeitsfläche aus; None = am ausgewählten Punkt
+    pub(super) place: Option<(f32, f32)>,
+}
+
 /// Länge der Liste der zuletzt geöffneten Mindmaps ohne eigene Einstellung
 const RECENT_DEFAULT: usize = 8;
 
@@ -144,6 +154,8 @@ pub(super) struct Behaviour {
     pub(super) hint_secs: u32,
     /// Klick auf einen Punkt, eine Beziehung oder den Schriftkopf blendet die Seitenleiste ein
     pub(super) pane_on_click: bool,
+    /// kleine Formatleiste (ob es sie gibt, steht in `Settings::mini_toolbar`)
+    pub(super) mini: MiniBar,
     /// ein PDF nach dem Erstellen gleich öffnen
     pub(super) open_pdf: bool,
     /// Ordner, in dem neue Mindmaps gespeichert werden; `None` = Dokumente
@@ -174,6 +186,7 @@ impl Default for Behaviour {
             hints: true,
             hint_secs: notice::SECS,
             pane_on_click: true,
+            mini: MiniBar::default(),
             open_pdf: true,
             save_dir: None,
             dev: Default::default(),
@@ -194,6 +207,7 @@ impl Behaviour {
         }
         self.recent_max = self.recent_max.min(50);
         self.undo_max = self.undo_max.clamp(10, 1000);
+        self.mini.place = self.mini.place.filter(|p| p.0.is_finite() && p.1.is_finite());
         self.tip_delay = self.tip_delay.clamp(0.0, 3.0);
         if !notice::TIMES.iter().any(|t| t.0 == self.hint_secs) {
             self.hint_secs = notice::SECS;

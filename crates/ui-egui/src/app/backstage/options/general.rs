@@ -22,6 +22,15 @@ pub(super) fn general(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 
     band(ui, k, "Bedienung");
     check(ui, k, &mut app.mini_toolbar, "Kleine Formatleiste über dem ausgewählten Punkt zeigen", None);
+    Row::new("Formatleiste erscheint als:")
+        .info("Der Kreis verdeckt weniger, ein Klick darauf klappt die Leiste auf. Verschieben lässt sich beides mit der Maus: die Leiste an den Punkten links, der Kreis überall.")
+        .under(app.mini_toolbar)
+        .select(ui, k, &mut app.beh.mini.folded, &[(false, "Leiste"), (true, "Kreis")]);
+    Row::new("Platz der Formatleiste:").under(app.mini_toolbar).show(ui, k, |ui| {
+        if ui.button_if(gate(app.beh.mini.place.is_some(), crate::app::gates::MINI_HOME), "Zurück an den Punkt").clicked() {
+            app.beh.mini.place = None;
+        }
+    });
     check(ui, k, &mut app.animations, "Animationen beim Klicken zeigen", None);
     check(ui, k, &mut app.beh.tip_buttons, "Infotext über Schaltflächen mit Beschriftung zeigen", Some("Der Infotext erklärt, was eine Schaltfläche oder ein Symbol tut, sobald die Maus darüber ruht."));
     check(ui, k, &mut app.beh.tip_icons, "Infotext über Symbolen ohne Beschriftung zeigen", None);

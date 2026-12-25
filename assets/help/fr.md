@@ -86,7 +86,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 - `⌘` plus la molette zoome ; sur un trackpad, vous pouvez aussi pincer avec deux doigts.
 - Faire glisser dans le vide trace un rectangle de sélection (réglable dans les paramètres pour déplacer le canevas à la place).
 - Un clic droit sur un sujet ou dans le vide ouvre un menu contextuel avec les commandes adaptées. Pour un sujet, couper, copier et coller viennent en premier, puis le texte, **Ajouter** (lien, commentaire, note …), **Police …** et **Paragraphe …** ; s’il contient une image, aussi **Changer l'image …** et **Enregistrer l’image …**.
-- Une petite barre de mise en forme avec police, taille, gras et couleur apparaît au-dessus du sujet sélectionné (désactivable dans les paramètres).
+- Une mini barre de mise en forme avec police, taille, gras et couleur apparaît au-dessus du sujet sélectionné. Faites-la glisser par les points de son bord gauche vers un emplacement fixe ; un double-clic sur ces points la ramène au sujet. Le bouton de droite la réduit en cercle, un clic sur le cercle la déploie de nouveau. Activez-la ou désactivez-la par un clic droit sur le canevas vide (**Afficher/masquer la mini barre de mise en forme**) ou dans les paramètres, sous **Général**.
 
 ## Barre d’état et panneau latéral
 
@@ -628,7 +628,7 @@ Sous l’aperçu, vous agrandissez et réduisez la feuille, l’affichez en larg
 
 **Fichier › Paramètres** est divisé en rubriques. Les changements s’appliquent immédiatement.
 
-- **Général :** votre nom pour les commentaires ; apparence claire, sombre ou comme le système ; canevas ; couleur d’accentuation ; ce qui s’affiche au démarrage (le dernier fichier ouvert, la page de démarrage ou une carte vide) ; petite barre de mise en forme, animations et info-bulles, séparément pour les boutons avec libellé et pour les icônes, avec le délai en secondes. Sous **Messages**, choisissez si Mindfrei affiche la raison lorsqu’une fonction n’est pas disponible et combien de temps le message reste affiché.
+- **Général :** votre nom pour les commentaires ; apparence claire, sombre ou comme le système ; canevas ; couleur d’accentuation ; ce qui s’affiche au démarrage (le dernier fichier ouvert, la page de démarrage ou une carte vide) ; mini barre de mise en forme (activée ou non, barre ou cercle, position), animations et info-bulles, séparément pour les boutons avec libellé et pour les icônes, avec le délai en secondes. Sous **Messages**, choisissez si Mindfrei affiche la raison lorsqu’une fonction n’est pas disponible et combien de temps le message reste affiché.
 - **Affichage :** zoom à l’ouverture (ajuster à la fenêtre ou 100 %), panneau latéral et vue d’ensemble. Sous **Cartes mentales récentes**, activez ou désactivez la liste, fixez sa longueur (1 à 50) et videz-la.
 - **Modifier :** l’effet du glisser et du double-clic sur une zone vide, ce que déplace un sujet ou le sujet central quand on le fait glisser, ce que comprend la copie et comment les sujets, le texte d’autres programmes et les images sont collés. Ainsi que la réduction des grandes images à l’insertion (1600 pixels par défaut), l’ouverture du lien d’un clic sur le signe de lien et les étapes d’annulation (10 à 1000).
 - **Orthographe :** vérification pendant la saisie et dictionnaire.

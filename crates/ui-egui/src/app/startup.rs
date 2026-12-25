@@ -179,6 +179,7 @@ impl Mindfrei {
             img_live: None,
             mini_toolbar: settings.mini_toolbar,
             mini_hidden_for: None,
+            mini_drag: None,
             deselected: None,
             opt_cat: Default::default(),
             document: 0,

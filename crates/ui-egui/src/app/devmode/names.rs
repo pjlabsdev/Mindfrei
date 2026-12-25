@@ -226,7 +226,7 @@ pub(super) fn draft(app: &Mindfrei, p: &Press) -> String {
 }
 
 /// Schwebende Flächen, die weder Fenster noch Menü sind
-const FLOATING: [(&str, &str); 3] = [("pj_minibar", "Kleine Formatleiste"), ("pj_palette", "Befehlssuche"), ("pj_tb_editor", "Schriftkopf")];
+const FLOATING: [(&str, &str); 4] = [("pj_minibar", "Kleine Formatleiste"), ("pj_minibar_dot", "Kleine Formatleiste"), ("pj_palette", "Befehlssuche"), ("pj_tb_editor", "Schriftkopf")];
 
 /// Fenster, Menü oder Hinweis über der App an dieser Stelle.
 fn above(ctx: &egui::Context, at: Pos2) -> Option<egui::LayerId> {

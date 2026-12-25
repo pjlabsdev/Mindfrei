@@ -222,6 +222,7 @@ impl Mindfrei {
             (Icon::CollapseAll, "Alles einklappen", "view.collapseAll"),
             (Icon::ExpandAll, "Alles ausklappen", "view.expandAll"),
             (Icon::Minimap, "Übersichtskarte ein/aus", "view.minimap"),
+            (Icon::MiniBar, "Formatleiste ein/aus", "view.miniBar"),
             (Icon::Zen, "Zen-Modus", "view.zen"),
         ] {
             self.context_run(ui, icon, label, id);

@@ -309,6 +309,8 @@ pub fn icon_of(id: &str) -> Icon {
         "view.focus" => Icon::Focus,
         "view.zen" => Icon::Zen,
         "view.minimap" => Icon::Minimap,
+        "view.miniBar" => Icon::MiniBar,
+        "view.miniBarFold" => Icon::MiniBarFold,
         "slide.add" => Icon::Plus,
         "help.keys" => Icon::Keyboard,
         "help.manual" => Icon::Manual,

@@ -86,7 +86,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 - `⌘` plus the mouse wheel zooms; on a trackpad you can also pinch with two fingers.
 - Dragging on empty space draws a selection box (you can switch this to moving the canvas in the settings).
 - Right-clicking a topic or empty space opens a context menu with the matching commands. For a topic, cut, copy and paste come first, followed by text, **Add** (link, comment, note …), **Font …** and **Paragraph …**; if it has a picture, also **Change picture …** and **Save picture …**.
-- A small format bar with font, size, bold and color appears above the selected topic (it can be turned off in the settings).
+- A mini toolbar with font, size, bold and color appears above the selected topic. Drag it by the dots at its left edge to a fixed place; double-click the dots to bring it back to the topic. The button on the right collapses it to a circle, and a click on the circle expands it again. Turn it on or off by right-clicking the empty canvas (**Mini toolbar on/off**) or in the settings under **General**.
 
 ## Status bar and side panel
 
@@ -628,7 +628,7 @@ Below the preview you can zoom in and out, show the page width or choose **Fit t
 
 **File › Settings** is divided into sections. Changes apply right away.
 
-- **General:** your name for comments; light, dark or system appearance; canvas; accent color; what appears at startup (the last opened file, the start page or a blank map); small format bar, animations and tooltips, separately for buttons with a label and for icons, plus the delay in seconds. Under **Notices** you choose whether Mindfrei shows the reason when a function is not available, and how long the notice stays.
+- **General:** your name for comments; light, dark or system appearance; canvas; accent color; what appears at startup (the last opened file, the start page or a blank map); mini toolbar (on or off, toolbar or circle, position), animations and tooltips, separately for buttons with a label and for icons, plus the delay in seconds. Under **Notices** you choose whether Mindfrei shows the reason when a function is not available, and how long the notice stays.
 - **Display:** zoom when opening (fit to window or 100 %), side panel and overview map. Under **Recent mind maps** you turn the list on or off, set its length (1 to 50) and clear it.
 - **Edit:** what dragging and double-clicking an empty area do, what dragging a topic and the central topic moves, what copying includes and how topics, text from other programs and images are pasted. Also whether large images are shrunk when inserted (1600 pixels by default), whether clicking the link mark opens the link, and the undo steps (10 to 1000).
 - **Spelling:** checking as you type and the dictionary.

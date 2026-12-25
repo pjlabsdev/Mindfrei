@@ -8,7 +8,9 @@ use egui::{RichText, Ui};
 mod context;
 mod selection;
 mod recovery;
-mod node_tools;
+mod mini_bar;
+
+pub(super) use mini_bar::MiniDrag;
 
 /// Ordner für Wiederherstellungsdateien (wie die Craft-Apps: plattformüblicher Datenordner,
 /// bei der portablen Fassung der Ordner neben dem Programm).
