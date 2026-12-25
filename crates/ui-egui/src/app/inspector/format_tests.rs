@@ -29,6 +29,14 @@ fn the_command_opens_the_pane_and_tabs_switch_pages() {
 }
 
 #[test]
+fn content_is_the_first_tab_and_open_by_default() {
+    assert_eq!(Page::default(), Page::Content);
+    let mut app = start();
+    let x = ["Inhalt", "Formoptionen", "Textoptionen"].map(|t| at(&mut app, t).unwrap_or_else(|| panic!("„{t}“ fehlt")).x);
+    assert!(x[0] < x[1] && x[1] < x[2], "Reihenfolge der Reiter: {x:?}");
+}
+
+#[test]
 fn every_choice_is_one_step_for_all_selected_topics() {
     let mut app = start();
     app.pane_page = Page::Fill;
