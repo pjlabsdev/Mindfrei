@@ -29,7 +29,7 @@ fn encode_bend(b: [(f32, f32); 2]) -> String {
 }
 
 fn decode_bend(s: &str) -> Option<[(f32, f32); 2]> {
-    let v: Vec<f32> = s.split(';').filter(|x| !x.trim().is_empty()).map(|x| x.trim().parse::<f32>().ok().filter(|f| f.is_finite() && f.abs() < 1.0e6)).collect::<Option<_>>()?;
+    let v: Vec<f32> = s.split(';').filter(|x| !x.trim().is_empty()).map(|x| x.trim().parse::<f32>().ok().filter(|f| f.is_finite() && f.abs() <= 1.0e6)).collect::<Option<_>>()?;
     match v.as_slice() {
         [a, b, c, d] => Some([(*a, *b), (*c, *d)]),
         _ => None,
@@ -67,9 +67,16 @@ fn current_pages(xml: &str) -> std::borrow::Cow<'_, str> {
     out.into()
 }
 
+/// Ist das ein Name, den XML für ein Attribut erlaubt?
+fn valid_name(k: &str) -> bool {
+    k.starts_with(|c: char| c.is_alphabetic() || c == '_' || c == ':') && k.chars().all(|c| c.is_alphanumeric() || matches!(c, '_' | '-' | '.' | ':'))
+}
+
 fn attrs(e: &BytesStart) -> Vec<(String, String)> {
     e.attributes()
         .flatten()
+        // aus einer beschädigten Datei: Unter so einem Namen gespeichert, wäre sie nicht mehr lesbar
+        .filter(|a| valid_name(a.key.as_ref()))
         .map(|a| {
             let k = current_key(a.key.as_ref().to_string());
             let raw = a.value.to_string();

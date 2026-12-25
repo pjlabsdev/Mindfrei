@@ -325,3 +325,12 @@ fn split_every_cell_of_a_range() {
     assert!(t.fmt.merges.is_empty(), "{:?}", t.fmt.merges);
     assert_eq!((t.cells[0][0].as_str(), t.cells[0][3].as_str(), t.cells[2][0].as_str(), t.cells[2][3].as_str()), ("0", "1", "2", "3"));
 }
+
+#[test]
+fn merging_far_outside_is_an_error() {
+    let mut t = Table::new(2, 2);
+    for (r, c, rows, cols) in [(1, usize::MAX, 1, 4), (0, 0, usize::MAX, usize::MAX), (0, 1, 1, 2), (2, 0, 1, 2)] {
+        assert!(t.merge(r, c, rows, cols).is_err(), "{r}/{c} {rows}x{cols}");
+    }
+    t.merge(0, 0, 1, 2).unwrap();
+}

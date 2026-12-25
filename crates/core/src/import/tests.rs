@@ -214,3 +214,20 @@ fn markdown_import() {
     assert_eq!(m.nodes[m.root].text, "Plan");
     assert_eq!(m.count(), 4);
 }
+
+#[test]
+fn mindmup_with_odd_keys_opens() {
+    let ideas: Vec<String> = (0..60).map(|i| format!(r#""{}":{{"title":"P{i}"}}"#, match i % 8 {
+        0 => ["nan", "NaN", "-nan", "+nan", "NAN", "nAn", "-NaN", "+NaN"][i / 8].to_string(),
+        _ => (60 - i).to_string(),
+    })).collect();
+    let m = mup(&format!(r#"{{"ideas":{{"1":{{"title":"M","ideas":{{{}}}}}}}}}"#, ideas.join(","))).unwrap();
+    assert!(m.count() > 40);
+}
+
+#[test]
+fn a_tab_after_the_hash_is_a_heading_too() {
+    let m = markdown("#\tMitte\n## Ast\n- Blatt\n", "x");
+    assert_eq!(m.nodes[m.root].text, "Mitte");
+    assert_eq!(m.nodes[m.nodes[m.root].children[0]].text, "Ast");
+}
