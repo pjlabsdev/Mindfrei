@@ -529,7 +529,7 @@ Der Bereich **Datei** (links oben) bündelt alles rund um Dateien. `Esc` kehrt z
 
 ## Neu und Vorlagen
 
-**Neu** (`⌘N` für eine leere Map) zeigt 36 Vorlagen in sieben Gruppen mit Vorschau, in den Gruppen Grundlagen, Lernen, Besprechung, Projekt, Analyse, IT und Persönlich.
+**Neu** (`⌘N` für eine leere Map) zeigt 42 Vorlagen in sieben Gruppen mit Vorschau, in den Gruppen Grundlagen, Lernen, Besprechung, Projekt, Analyse, IT und Persönlich. Jede bringt eigene Anordnung, passendes Design und ausgearbeiteten Inhalt mit, zum Beispiel Termine ab dem nächsten Montag, Tabellen oder Kästchen zum Abhaken. Eine Notiz am zentralen Thema erklärt, wie sie gedacht ist.
 
 ## Öffnen und Importieren
 

@@ -529,7 +529,7 @@ L’espace **Fichier** (en haut à gauche) regroupe tout ce qui concerne les fic
 
 ## Nouveau et modèles
 
-**Nouveau** (`⌘N` pour une carte vide) présente 36 modèles en sept groupes avec aperçu : Bases, Apprendre, Réunion, Projet, Analyse, Informatique et Personnel.
+**Nouveau** (`⌘N` pour une carte vide) présente 42 modèles en sept groupes avec aperçu : Bases, Apprendre, Réunion, Projet, Analyse, Informatique et Personnel. Chacun a sa propre disposition, un thème assorti et un contenu élaboré, par exemple des dates à partir de lundi prochain, des tableaux ou des cases à cocher. Une note au sujet central explique comment l’utiliser.
 
 ## Ouvrir et importer
 

@@ -529,7 +529,7 @@ A área **Arquivo** (no canto superior esquerdo) reúne tudo sobre arquivos. `Es
 
 ## Novo e modelos
 
-**Novo** (`⌘N` para um mapa vazio) mostra 36 modelos em sete grupos com pré-visualização: Básicos, Aprender, Reunião, Projeto, Análise, TI e Pessoal.
+**Novo** (`⌘N` para um mapa vazio) mostra 42 modelos em sete grupos com pré-visualização: Básicos, Aprender, Reunião, Projeto, Análise, TI e Pessoal. Cada um traz a sua própria disposição, um design adequado e conteúdo elaborado, por exemplo datas a partir da próxima segunda-feira, tabelas ou caixas para marcar. Uma nota no tópico central explica como usá-lo.
 
 ## Abrir e importar
 

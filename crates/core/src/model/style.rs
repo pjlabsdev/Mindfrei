@@ -77,6 +77,26 @@ impl Default for MapStyle {
 }
 
 impl MapStyle {
+    /// Übernimmt eine Designvorlage: Formen, Linien, Farben und Schrift, samt Hintergrund.
+    pub fn set_design(&mut self, d: &crate::edraw::D) {
+        self.design = Some(d.id);
+        self.palette = None;
+        self.theme = Some(d.name.to_string());
+        self.shape = d.shape();
+        self.line = d.line();
+        self.rainbow = d.rainbow;
+        self.colored_lines = true;
+        self.font = crate::edraw::own::font(d.id).map(String::from);
+        self.background = None;
+        self.hand_drawn = d.hand_drawn();
+        self.texture = d.paper.then(|| "paper".to_string());
+        if crate::edraw::own::motif(d.id).is_some() {
+            // eigener (oder leerer) Hintergrund des Designs statt Muster und Verlauf
+            self.texture = crate::edraw::own::backdrop(d.id).then(|| "design".to_string());
+            self.gradient = None;
+        }
+    }
+
     pub fn encode(&self) -> String {
         let mut s = format!(
             "layout={};shape={};line={};numbering={};rainbow={};coloredLines={}",
