@@ -352,12 +352,12 @@ impl Check {
 /// macOS-Tastenkürzel wie „⌘Z / ⇧⌘Z“ oder „⇧⌘S / F12“.
 fn mac_keys(t: &str) -> bool {
     let function_key = |k: &str| k.strip_prefix('F').is_some_and(|n| n.parse::<u8>().is_ok());
-    t.contains('⌘') && t.split(" / ").map(|k| k.trim_start_matches(['⌘', '⇧', '⌥', '⌃'])).all(|k| k.chars().count() <= 2 || function_key(k))
+    t.contains(['⌘', '⇧', '⌥', '⌃']) && t.split(" / ").map(|k| k.trim_start_matches(['⌘', '⇧', '⌥', '⌃'])).all(|k| k.chars().count() <= 2 || function_key(k))
 }
 
 #[test]
 fn mac_shortcuts_need_no_translation() {
-    assert!(mac_keys("⌘Z / ⇧⌘Z") && mac_keys("⇧⌘S / F12"));
+    assert!(mac_keys("⌘Z / ⇧⌘Z") && mac_keys("⇧⌘S / F12") && mac_keys("F6 / ⇧F6"));
     assert!(!mac_keys("⌘Bild auf / ⌘Bild ab") && !mac_keys("F12"));
 }
 

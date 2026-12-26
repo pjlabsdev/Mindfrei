@@ -442,7 +442,7 @@ const EXPECTED_NO_EFFECT: &[&str] = &[
     // Art in der Seitenleiste: der Punkt ist schon eine Aufgabe
     "Start: Aufgabe",
     // „Thema formatieren“: Seite, Unterseite und Auswahl sind schon gewählt
-    "Start: Formoptionen",
+    "Start: Inhalt",
     "Start: Füllung und Linie",
     "Start: Automatisch",
     "Gestalten: Mindmap",
