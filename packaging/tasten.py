@@ -375,6 +375,43 @@ def ablage_tasten():
     a.ende()
 
 
+def sprach_tasten():
+    """Umlaute, Zeichen mit AltGr und Akzente, wie sie auf deutschen Tastaturen liegen."""
+    a = App("sprache")
+    if WINDOWS:
+        deutsch = user32.LoadKeyboardLayoutW("00000407", 1)
+        user32.PostMessageW(user32.GetForegroundWindow(), 0x50, 0, deutsch)
+        time.sleep(1)
+
+        def druck(ort, altgr=False):
+            code = user32.MapVirtualKeyExW(ort, 3, deutsch)
+            folge = [(0xA5, 0x38, 1)] * altgr + [(code, ort, 0)]
+            for c, o, f in folge:
+                user32.keybd_event(c, o, f, 0)
+                time.sleep(0.04)
+            for c, o, f in reversed(folge):
+                user32.keybd_event(c, o, f | 2, 0)
+                time.sleep(0.04)
+            time.sleep(0.2)
+
+        # ü, AltGr+Q, AltGr+E, Akzent und e: gleich lostippen, ohne vorher F2
+        for ort, altgr in ((0x1A, False), (0x10, True), (0x12, True), (0x0D, False), (0x12, False)):
+            druck(ort, altgr)
+        soll = "ü@€é"
+    elif MAC:
+        # Wahltaste+U ist der tote Umlaut, Wahltaste+E der tote Akzent
+        schreiben("a")
+        for t in ("alt+u", "u", "alt+e", "e"):
+            taste(t)
+        soll = "aüé"
+    else:
+        schreiben("ü@€é")
+        soll = "ü@€é"
+    taste("esc")
+    pruefen("Umlaute, AltGr und Akzente", a.texte(), ["eins", soll])
+    a.ende()
+
+
 def format_tasten():
     a = App("format")
     taste("cmd+i")
@@ -457,7 +494,7 @@ def frage_tasten():
 
 
 ZIEL.mkdir(parents=True, exist_ok=True)
-for teil in (schreib_tasten, ablage_tasten, format_tasten, ordnung_tasten, schnell_tasten, maus_klicks, frage_tasten):
+for teil in (schreib_tasten, ablage_tasten, sprach_tasten, format_tasten, ordnung_tasten, schnell_tasten, maus_klicks, frage_tasten):
     if sys.argv[3:] and teil.__name__ not in sys.argv[3:]:
         continue
     print("==", teil.__name__, flush=True)
