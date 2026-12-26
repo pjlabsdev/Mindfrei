@@ -84,12 +84,6 @@ pub(super) fn tab_insert(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             clipart_button(app, ui, k);
             icons_button(app, ui, k, "Symbole");
         });
-        #[cfg(not(target_arch = "wasm32"))]
-        column(ui, |ui| {
-            if small(ui, k, Icon::Screenshot, "Foto", "Bildschirmfoto: einen Ausschnitt des Bildschirms wählen und in den Punkt einfügen", false, app.gate("node.screenshot")).clicked() {
-                app.run("node.screenshot");
-            }
-        });
     });
     // wie „Kopf- und Fußzeile“ im Register Einfügen von Word
     group(ui, k, "Kopf- und Fußzeile", |ui| {

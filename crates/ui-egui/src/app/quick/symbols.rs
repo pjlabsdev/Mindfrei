@@ -349,7 +349,7 @@ pub fn icon_of(id: &str) -> Icon {
         "view.presentFrom" => Icon::PresentHere,
         "view.focus" => Icon::Focus,
         "view.zen" => Icon::Zen,
-        "window.new" | "window.next" | "window.prev" => Icon::Windows,
+        "window.new" | "window.twin" | "window.sideBySide" | "window.syncScroll" | "window.next" | "window.prev" => Icon::Windows,
         "view.minimap" => Icon::Minimap,
         "view.miniBar" => Icon::MiniBar,
         "view.miniBarFold" => Icon::MiniBarFold,

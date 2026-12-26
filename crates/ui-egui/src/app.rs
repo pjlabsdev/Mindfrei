@@ -310,6 +310,9 @@ pub struct Mindfrei {
     label_edit: Option<label_edit::LabelEdit>,
     pan: Vec2,
     zoom: f32,
+    /// weitere Fenster zeigen dieselbe Mindmap
+    #[cfg(not(target_arch = "wasm32"))]
+    twin: Option<windows::Twin>,
     fit_next: bool,
     /// das Einpassen wurde ausdrücklich verlangt und darf kleine Maps über 100 % vergrößern
     fit_grow: bool,

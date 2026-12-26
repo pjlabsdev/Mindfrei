@@ -81,6 +81,27 @@ impl Session {
         (self.undo.pushed(), self.redo.pushed())
     }
 
+    /// Übernimmt den Stand derselben Mindmap aus einem anderen Fenster; die Auswahl bleibt. `false`: Es ist schon
+    /// derselbe.
+    pub fn follow(&mut self, o: &Session) -> bool {
+        let same_steps = self.revision() == o.revision();
+        let same_file = self.path == o.path && self.dirty == o.dirty && self.password == o.password && self.read_only == o.read_only && self.disk == o.disk && self.recorder.is_some() == o.recorder.is_some();
+        if same_steps && same_file && self.map == o.map {
+            return false;
+        }
+        let (sel, wishes) = (self.sel, std::mem::take(&mut self.ui_requests));
+        if same_steps {
+            // mitten im Ziehen: Der Verlauf ist noch derselbe
+            self.map = o.map.clone();
+            (self.path, self.password, self.disk, self.recorder) = (o.path.clone(), o.password.clone(), o.disk.clone(), o.recorder.clone());
+            (self.dirty, self.dirty_before, self.read_only) = (o.dirty, o.dirty_before, o.read_only);
+        } else {
+            *self = o.clone();
+        }
+        (self.sel, self.ui_requests) = (sel, wishes);
+        true
+    }
+
     pub fn reset_history(&mut self) {
         self.undo.clear();
         self.redo.clear();

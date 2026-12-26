@@ -41,6 +41,15 @@ impl Mindfrei {
             }
             return;
         }
+        match id {
+            "window.twin" if running() && !resting() => {
+                self.backstage = None;
+                return open(Start::Twin);
+            }
+            "window.sideBySide" => return self.side_by_side(),
+            "window.syncScroll" => return self.scroll_together(),
+            _ => {}
+        }
         let all = names();
         let Some(own) = all.iter().position(|w| w.1).filter(|_| all.len() > 1) else {
             return self.refuse(None, crate::app::gates::ONE_WINDOW);

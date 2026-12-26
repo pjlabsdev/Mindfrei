@@ -57,7 +57,7 @@ impl Mindfrei {
                             pick = Some(id);
                         }
                     }
-                    ui.horizontal(|ui| {
+                    ui.horizontal_wrapped(|ui| {
                         if ui.small_button(tr("Zusammenführen")).clicked() {
                             merge = Some(ids.clone());
                         }

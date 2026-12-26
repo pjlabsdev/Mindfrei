@@ -66,7 +66,7 @@ impl Mindfrei {
             "find.prev" => self.prev_hit(),
             "help.palette" => self.palette = Some(String::new()),
             #[cfg(not(target_arch = "wasm32"))]
-            "window.new" | "window.next" | "window.prev" => self.window_command(id),
+            "window.new" | "window.twin" | "window.sideBySide" | "window.syncScroll" | "window.next" | "window.prev" => self.window_command(id),
             "window.minimize" => {
                 if let Some(c) = &self.ctx {
                     c.send_viewport_cmd(egui::ViewportCommand::Minimized(true));

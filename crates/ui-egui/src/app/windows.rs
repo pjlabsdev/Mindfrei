@@ -15,18 +15,24 @@ use egui::{ViewportBuilder, ViewportCommand, ViewportId};
 use std::cell::RefCell;
 use std::sync::{Mutex, PoisonError};
 
+mod pair;
 mod quit;
 mod rest;
 mod share;
 mod start;
 mod switch;
+mod twin;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod twin_tests;
+pub(super) use pair::paired;
 pub(super) use quit::{keep_all, leave_all};
 #[cfg(target_os = "macos")]
 pub(super) use rest::reopen;
 pub(super) use rest::{looked, resting};
 pub(super) use switch::{names, only_one};
+pub(super) use twin::{has_more, kept_by_another, Twin};
 
 /// So weit versetzt erscheint ein neues Fenster neben dem vorigen.
 const STEP: Vec2 = vec2(32.0, 32.0);
@@ -41,6 +47,8 @@ pub(super) enum Start {
     Recovery,
     /// Mindfrei wurde noch einmal gestartet
     Again,
+    /// ein weiteres Fenster für dieselbe Mindmap
+    Twin,
 }
 
 struct Slot {
@@ -75,11 +83,15 @@ struct Desk {
     fed_at: Option<f64>,
     /// Datei des zuletzt geschlossenen Fensters, für den nächsten Start
     last_file: Option<String>,
+    /// zwei Fenster nebeneinander
+    pair: Option<pair::Pair>,
+    /// das Fenster, das vor dem jetzigen vorne war
+    before: ViewportId,
 }
 
 thread_local! {
     // egui ruft jedes Fenster auf dem Hauptthread auf
-    static DESK: RefCell<Desk> = const { RefCell::new(Desk { slots: Vec::new(), next: 1, wanted: Vec::new(), quit: quit::Quit::No, printing: Vec::new(), stays: cfg!(target_os = "macos"), rest: rest::Rest::No, hide_at: None, fed_at: None, last_file: None }) };
+    static DESK: RefCell<Desk> = const { RefCell::new(Desk { slots: Vec::new(), next: 1, wanted: Vec::new(), quit: quit::Quit::No, printing: Vec::new(), stays: cfg!(target_os = "macos"), rest: rest::Rest::No, hide_at: None, fed_at: None, last_file: None, pair: None, before: ViewportId::ROOT }) };
 }
 
 /// Das Fenster, das zuletzt vorne war. Auch von anderen Threads gelesen.
@@ -241,7 +253,7 @@ impl Slot {
     /// Was andere Fenster von diesem wissen wollen, auch während es zeichnet.
     fn note(&mut self) {
         if let Some(a) = &self.app {
-            (self.path, self.title) = (a.s.path.clone(), a.title_text());
+            (self.path, self.title) = (a.s.path.clone(), a.window_title());
         }
     }
 }
@@ -275,6 +287,7 @@ impl Desk {
             s.note();
         }
         self.share(ctx, id);
+        self.twins(ctx, id);
     }
 
     /// Nimmt ein Fenster vom Schreibtisch; das letzte bleibt, bis eframe das Programm beendet. Auf dem Mac
@@ -303,6 +316,7 @@ impl Desk {
             }
             rest::hide_first(self, ctx);
         }
+        self.unpair(ctx, id);
         OPEN.lock().unwrap_or_else(PoisonError::into_inner).retain(|x| *x != id);
         if let Some(i) = self.slots.iter().position(|s| s.id == id) {
             let app = self.slots.remove(i).app;
@@ -323,6 +337,7 @@ impl Desk {
     /// dafür schließt dieses.
     fn move_in(&mut self, ctx: &egui::Context) {
         let Some(mut last) = self.slots.pop() else { return };
+        self.pair = None;
         OPEN.lock().unwrap_or_else(PoisonError::into_inner).retain(|x| *x != last.id);
         let old = self.at(ViewportId::ROOT).and_then(|r| r.app.take());
         self.finish(old);
@@ -356,6 +371,9 @@ fn host(ctx: &egui::Context) {
 /// Ein Bild des Fensters `id` und was danach mit den Fenstern geschieht.
 fn frame(id: ViewportId, ui: &mut egui::Ui) {
     let ctx = ui.ctx().clone();
+    if front() == id {
+        desk(|d| d.settle_twins(&ctx, id));
+    }
     let Some(mut app) = desk(|d| d.enter(&ctx, id)) else {
         // das versteckte erste Fenster endet erst mit dem Programm
         if ctx.input(|i| i.viewport().close_requested()) && desk(|d| d.quit != quit::Quit::Now) {
@@ -363,6 +381,7 @@ fn frame(id: ViewportId, ui: &mut egui::Ui) {
         }
         return;
     };
+    let before = (app.pan, app.zoom);
     app.watched_frame(ui);
     let leaving = std::mem::take(&mut app.leaving);
     let asking = app.confirm || app.disk_conflict;
@@ -375,6 +394,7 @@ fn frame(id: ViewportId, ui: &mut egui::Ui) {
     let new: Vec<Mindfrei> = wanted.into_iter().filter_map(|w| app.new_window(&ctx, w)).collect();
     desk(|d| {
         d.leave(&ctx, id, app);
+        d.scroll_along(&ctx, id, before);
         for app in new {
             d.add(&ctx, app);
         }
@@ -428,6 +448,9 @@ impl eframe::App for Windows {
         }
         // das versteckte erste Fenster hält sich noch kurz für das vorderste
         if raw.focused && desk(|d| d.at(id).is_some()) {
+            if front() != id {
+                desk(|d| d.before = front());
+            }
             set_front(id);
         }
         // die Menüleiste des Mac gilt dem Fenster, das vorne ist

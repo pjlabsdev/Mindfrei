@@ -94,7 +94,7 @@ impl Mindfrei {
     }
 
     /// Ist gerade ein Punkt, eine Beschriftung oder eine Tabellenzelle zum Schreiben offen?
-    fn writing_in_map(&self) -> bool {
+    pub(super) fn writing_in_map(&self) -> bool {
         self.edit.is_some() || self.label_edit.is_some() || self.tbl.cur.as_ref().is_some_and(|c| c.edit.is_some())
     }
 
@@ -107,7 +107,12 @@ impl Mindfrei {
         let settled = self.commit_document_edits();
         if settled {
             self.post_drafts();
-            if !self.s.dirty {
+            // ein weiteres Fenster zeigt dieselbe Mindmap und behält die Änderungen
+            #[cfg(not(target_arch = "wasm32"))]
+            let kept = windows::has_more(self.twin);
+            #[cfg(target_arch = "wasm32")]
+            let kept = false;
+            if !self.s.dirty || kept {
                 return Leaving::Goes;
             }
         }
@@ -142,9 +147,9 @@ impl Mindfrei {
         }
         // Auf dem Mac steht der Titel nur in Listen unter dem Namen des Programms (Menü Fenster, Dock)
         let title = if cfg!(target_os = "macos") {
-            self.title_text()
+            self.window_title()
         } else {
-            format!("{}{} – Mindfrei", if self.s.dirty { "● " } else { "" }, self.title_text())
+            format!("{}{} – Mindfrei", if self.s.dirty { "● " } else { "" }, self.window_title())
         };
         if self.last_title != title {
             ctx.send_viewport_cmd(egui::ViewportCommand::Title(title.clone()));

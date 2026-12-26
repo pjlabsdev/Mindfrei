@@ -104,7 +104,7 @@ pub(super) fn title_right(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, rect: Rect, 
         }
         ui.min_rect().left()
     });
-    let title = app.title_text();
+    let title = app.window_title();
     // mittig im Fenster, solange der Titel dort Platz hat, sonst mittig in der freien Lücke
     let gap = right.inner - left_end - 2.0 * TITLE_GAP;
     let centered = title_max_width(rect.center().x, left_end, right.inner);

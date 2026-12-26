@@ -747,7 +747,7 @@ impl Mindfrei {
                     let d = resp.drag_delta() / z + self.drag_snap_rest;
                     // Umschalt hält die Linie; ohne freie Lage ist die Taste schon zum Verschieben da
                     let total = self.drag_moved + d;
-                    let straight = (keys.shift && (self.free_move || self.s.map.nodes[id].free.is_some())).then(|| drags::straight(total));
+                    let straight = (keys.shift && self.free_move).then(|| drags::straight(total));
                     let d = straight.map_or(d, |s| s - self.drag_moved);
                     let fixed: Vec<layout::Rect> = self
                         .tb_cells

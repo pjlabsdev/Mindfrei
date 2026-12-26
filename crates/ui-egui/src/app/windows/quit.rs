@@ -25,9 +25,17 @@ pub(in crate::app) fn leave_all(ctx: &egui::Context) -> bool {
 }
 
 /// Vor dem Neustart nach einem Update: Änderungen in allen anderen Fenstern sichern.
-pub(in crate::app) fn keep_all() -> bool {
+pub(in crate::app) fn keep_all(own: Option<Twin>) -> bool {
     let mut kept = true;
-    others(|a| kept &= a.keep_changes_for_restart());
+    // mehrere Fenster derselben Mindmap sichern sie einmal
+    let mut done: Vec<Option<u64>> = own.map(|t| Some(t.group())).into_iter().collect();
+    others(|a| {
+        let group = a.group();
+        if group.is_none() || !done.contains(&group) {
+            kept &= a.keep_changes_for_restart();
+            done.push(group);
+        }
+    });
     kept
 }
 
@@ -89,7 +97,16 @@ impl Desk {
     }
 
     fn ask_next(&mut self, ctx: &egui::Context) {
-        let open = self.slots.iter_mut().find_map(|s| s.app.as_mut().is_some_and(|a| !a.may_leave()).then_some(s.id));
+        let mut open = None;
+        for i in 0..self.slots.len() {
+            let id = self.slots[i].id;
+            let leaves = self.twin_leaves(i) || self.slots[i].app.as_mut().is_none_or(|a| a.may_leave());
+            self.twins(ctx, id);
+            if !leaves {
+                open = Some(id);
+                break;
+            }
+        }
         match open {
             Some(id) => {
                 raise(ctx, id);
@@ -110,6 +127,7 @@ impl Desk {
             a.allow_close = false;
             a.s.dirty |= std::mem::take(&mut a.discarded);
         }
+        self.dirty_twins();
     }
 }
 

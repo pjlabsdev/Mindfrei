@@ -46,8 +46,11 @@ impl Mindfrei {
         self.commit_edit();
         let (to, answer) = channel();
         self.shooting = Some(Shooting { answer, to: self.s.sel, document: self.document });
-        let Some(ctx) = self.ctx.clone().filter(|_| !cfg!(test)) else { return };
+        let Some(ctx) = self.ctx.clone() else { return };
         ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true));
+        if cfg!(test) {
+            return;
+        }
         let wake = super::windows::waker(&ctx);
         std::thread::spawn(move || {
             let _ = to.send(take());

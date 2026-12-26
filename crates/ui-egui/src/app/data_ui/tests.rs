@@ -85,7 +85,7 @@ fn values_reach_every_selected_topic_and_the_status_line() {
     p.app.exec("sums.set", json!({"sums": [{"name": "Kosten", "unit": "€"}]}));
     p.frames(vec![], 3);
     assert!(p.app.s.map.nodes[2].attr("Kosten") == Some("20"));
-    assert!(p.shows("40 €"));
+    assert!(p.shows("Summe Kosten: 40 €"));
 }
 
 #[test]
@@ -95,7 +95,9 @@ fn sources_are_cited_with_a_click() {
     p.app.exec("source.add", json!({"title": "Ordnung", "authors": ["Berger, Kim"], "year": "2020"}));
     p.app.run("view.sources");
     p.frames(vec![], 3);
-    p.press("Ordnung");
+    let (_, texts) = p.frames(vec![], 2);
+    let row = texts.iter().find(|t| t.1.starts_with("Ordnung")).expect("Quelle in der Liste").0.center();
+    p.click(row);
     assert_eq!(mindfrei_core::sources::cites(&p.app.s.map, 1).len(), 1);
     p.app.run("source.bibliography");
     assert!(props::get(&p.app.s.map, mindfrei_core::sources::P_SOURCES).is_some());

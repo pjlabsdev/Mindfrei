@@ -151,6 +151,8 @@ impl Mindfrei {
             edit: None,
             label_edit: None,
             pan: Vec2::ZERO,
+            #[cfg(not(target_arch = "wasm32"))]
+            twin: None,
             zoom: 1.0,
             fit_next: true,
             fit_grow: false,

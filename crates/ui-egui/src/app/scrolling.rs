@@ -54,7 +54,7 @@ mod tests {
     fn scrolled(wheel: u16, pad: u16, unit: MouseWheelUnit, y: f32) -> f32 {
         let mut p = surfaces::start(|_| {});
         (p.app.beh.scroll_wheel, p.app.beh.scroll_pad) = (wheel, pad);
-        let area = p.app.canvas_rect.center();
+        let area = p.app.canvas_rect.unwrap_or(p.ctx.content_rect()).center();
         p.frames(vec![Event::PointerMoved(area)], 3);
         let before = p.app.pan.y;
         p.frames(vec![Event::MouseWheel { unit, delta: vec2(0.0, y), phase: TouchPhase::Move, source: MouseWheelSource::Unknown, modifiers: Modifiers::NONE }], 20);
