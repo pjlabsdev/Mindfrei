@@ -4274,6 +4274,16 @@ Andere Fassung zusammenführen	Combinar otra versión
 Andere Fassung zusammenführen …	Combinar otra versión …
 Änderungen aus einer Konfliktkopie oder einer weitergegebenen Kopie dieser Mindmap übernehmen	Incorporar los cambios de una copia en conflicto o de una copia compartida de este mapa mental
 Fassungen zusammenführen	Combinar versiones
+Kopie behalten	Conservar la copia
+Zu „{}“ gibt es eine zweite Fassung: „{}“.	Existe una segunda versión de «{}»: «{}».
+Meist entsteht sie, wenn zwei Personen gleichzeitig speichern. Beim Zusammenführen kommen ihre Änderungen in diese Mindmap, und die Kopie wandert in den Versionsverlauf.	Suele ocurrir cuando dos personas guardan al mismo tiempo. Al combinar, sus cambios pasan a este mapa mental y la copia se traslada al historial de versiones.
+Auch geöffnet: {}	También abierto: {}
+jemand	alguien
+Jemand	Alguien
+{} hat gespeichert	{} ha guardado
+{} hat 1 Punkt geändert	{} ha modificado 1 tema
+{} hat {} Punkte geändert	{} ha modificado {} temas
+Konfliktkopien und Mitarbeitende	Copias en conflicto y colaboradores
 Unter anderem Namen speichern	Guardar con otro nombre
 Überschreiben	Sobrescribir
 „{}“ wurde inzwischen von einem anderen Programm geändert.	Otro programa ha modificado «{}» mientras tanto.

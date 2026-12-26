@@ -595,7 +595,9 @@ Sempre que você salva, o Mindfrei guarda a versão anterior (até 50 por arquiv
 
 **Várias pessoas em um mesmo mapa mental:** Coloque o arquivo em uma pasta compartilhada na nuvem (por exemplo iCloud, OneDrive, Dropbox ou Nextcloud). Se outra pessoa o salvou nesse meio-tempo, o Mindfrei pergunta ao salvar. **Mesclar** mantém as alterações de ambos. Se ambos alteraram o mesmo texto, vale o seu, e o outro aparece como alteração em **Revisão**. Um ramo excluído permanece se outra pessoa trabalhou nele. Depois disso, `⌘Z` desfaz apenas os seus próprios passos.
 
-Se a nuvem criou uma cópia em conflito, **Informações › Mesclar outra versão** traz as alterações dela para o mapa aberto.
+Enquanto o mapa está aberto, as alterações que outras pessoas salvam chegam sozinhas em poucos segundos. Uma moldura na cor da pessoa mostra brevemente o que é novo, e a barra de status informa o nome dela. Em pastas na nuvem, ela também mostra quem está com o mapa aberto.
+
+Se a nuvem criou uma cópia em conflito, o Mindfrei oferece mesclá-la. Para fazer isso você mesmo, use **Informações › Mesclar outra versão**.
 
 **Informações › Mesclar arquivos** traz outro mapa como tópico principal ou como páginas adicionais.
 

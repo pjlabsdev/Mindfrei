@@ -4274,6 +4274,16 @@ Andere Fassung zusammenführen	Merge another version
 Andere Fassung zusammenführen …	Merge another version …
 Änderungen aus einer Konfliktkopie oder einer weitergegebenen Kopie dieser Mindmap übernehmen	Bring in the changes from a conflicted copy or a shared copy of this mind map
 Fassungen zusammenführen	Merge versions
+Kopie behalten	Keep the copy
+Zu „{}“ gibt es eine zweite Fassung: „{}“.	There is a second version of “{}”: “{}”.
+Meist entsteht sie, wenn zwei Personen gleichzeitig speichern. Beim Zusammenführen kommen ihre Änderungen in diese Mindmap, und die Kopie wandert in den Versionsverlauf.	This usually happens when two people save at the same time. Merging brings its changes into this mind map and moves the copy to the version history.
+Auch geöffnet: {}	Also open: {}
+jemand	someone
+Jemand	Someone
+{} hat gespeichert	{} has saved
+{} hat 1 Punkt geändert	{} changed 1 topic
+{} hat {} Punkte geändert	{} changed {} topics
+Konfliktkopien und Mitarbeitende	Conflicted copies and collaborators
 Unter anderem Namen speichern	Save under another name
 Überschreiben	Overwrite
 „{}“ wurde inzwischen von einem anderen Programm geändert.	“{}” has since been changed by another program.

@@ -595,7 +595,9 @@ Every time you save, Mindfrei keeps the previous version (up to 50 per file). **
 
 **Several people working on one mind map:** Put the file in a shared cloud folder (such as iCloud, OneDrive, Dropbox or Nextcloud). If someone else has saved it in the meantime, Mindfrei asks when you save. **Merge** keeps the changes from both of you. If you both changed the same text, yours applies and the other one is listed as a change under **Review**. A deleted branch stays if someone else was working in it. `⌘Z` then undoes only your own steps.
 
-If the cloud created a conflicted copy, **Info › Merge another version** brings its changes into the open mind map.
+While the mind map is open, changes that others save arrive by themselves within a few seconds. A frame in the person’s color briefly shows what is new, and the status bar gives their name. In cloud folders it also shows who has the mind map open.
+
+If the cloud created a conflicted copy, Mindfrei offers to merge it. To do it yourself, use **Info › Merge another version**.
 
 **Info › Merge files** brings in another map as a main branch or as additional pages.
 

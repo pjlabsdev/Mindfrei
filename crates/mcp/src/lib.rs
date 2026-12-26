@@ -31,7 +31,7 @@ node.comment, ändern node.commentSet, auflösen node.commentResolve, löschen n
 Fundstellen und Wortzahl (inspect.matches, inspect.words), \
 Rechtschreibung (spell.*), Makros für wiederkehrende Schritte (macro.*). Fehler der App nachgehen: read_log. Änderungen \
 landen erst mit save_map in der Datei. Arbeiten mehrere an derselben Datei (Cloud-Ordner), führt save_map mit `merge: true` die Fassungen zusammen; \
-Konfliktkopien übernimmt file.mergeVersions mit `path`. Beginnt der zweite Teil einer Antwort mit „Nichts geändert“, lief der Befehl \
+inspect.nearby nennt Konfliktkopien und wer die Datei offen hat, file.mergeVersions übernimmt eine Kopie mit `path`. Beginnt der zweite Teil einer Antwort mit „Nichts geändert“, lief der Befehl \
 ohne Wirkung; dahinter steht, warum.";
 
 pub struct Server {

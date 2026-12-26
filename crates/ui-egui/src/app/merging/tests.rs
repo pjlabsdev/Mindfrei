@@ -67,3 +67,78 @@ fn an_unrelated_file_is_not_offered() {
     }
     std::fs::remove_dir_all(d).unwrap();
 }
+
+/// Speichert jemand anders, kommt es von selbst herein, wird gezeigt und fragt nicht.
+#[test]
+fn what_others_save_comes_in_by_itself() {
+    let d = folder("selbst");
+    let f = d.join("plan.mm");
+    let mut a = headless::app(Map::new("Plan"));
+    a.exec("node.addMain", json!({"text": "Budget"}));
+    a.s.save_to(f.clone()).unwrap();
+    let mut eye = watch::TestEye::default();
+    let ctx = egui::Context::default();
+    let mut tick = |a: &mut Mindfrei| {
+        a.watch_tick(&ctx);
+        a.look_now(&mut eye);
+        a.watch_tick(&ctx);
+    };
+    tick(&mut a);
+    let mut other = Session::open(&f).unwrap();
+    other.author = "Anna".into();
+    other.execute("node.addMain", json!({"text": "von Anna"})).unwrap();
+    other.execute("file.save", json!({})).unwrap();
+    // mitten in einer Eingabe wartet es
+    a.start_edit(a.s.map.root, false, None);
+    tick(&mut a);
+    assert_eq!(texts(&a.s.map), ["Plan", "Budget"]);
+    a.commit_edit();
+    tick(&mut a);
+    assert_eq!(texts(&a.s.map), ["Plan", "Budget", "von Anna"]);
+    assert_eq!(a.status, "Anna hat 1 Punkt geändert");
+    assert!(!a.s.dirty && !a.disk_conflict);
+    // beide arbeiten: AutoSpeichern fragt nicht, danach steht alles in der Datei
+    other.execute("node.addMain", json!({"text": "noch einer"})).unwrap();
+    other.execute("file.save", json!({})).unwrap();
+    a.exec("node.addMain", json!({"text": "von mir"}));
+    assert!(!a.save_auto() && !a.disk_conflict);
+    tick(&mut a);
+    assert!(a.s.dirty && a.save_auto(), "{}", a.status);
+    assert_eq!(texts(&Session::open(&f).unwrap().map), ["Plan", "Budget", "von Anna", "noch einer", "von mir"]);
+    std::fs::remove_dir_all(d).unwrap();
+}
+
+/// Eine Konfliktkopie wird angeboten, übernommen und weggeräumt; eine gewollte zweite Datei nicht.
+#[test]
+fn a_conflict_copy_is_offered() {
+    let d = folder("Dropbox");
+    let d = { let c = d.join("Dropbox"); std::fs::create_dir(&c).unwrap(); c };
+    let f = d.join("plan.mm");
+    let mut a = headless::app(Map::new("Plan"));
+    a.s.save_to(f.clone()).unwrap();
+    std::fs::copy(&f, d.join("plan 2.mm")).unwrap();
+    let mut eye = watch::TestEye::default();
+    let ctx = egui::Context::default();
+    a.watch_tick(&ctx);
+    a.look_now(&mut eye);
+    let mut other = Session::open(&f).unwrap();
+    other.execute("node.addMain", json!({"text": "Vom Laptop"})).unwrap();
+    let copy = d.join("plan-LAPTOP.mm");
+    other.save_to(copy.clone()).unwrap();
+    let there = mindfrei_core::merge::Sign::put(&f, "Anna").unwrap();
+    a.look_now(&mut eye);
+    a.watch_tick(&ctx);
+    assert_eq!(a.conflict_copies, std::slice::from_ref(&copy));
+    assert_eq!(a.others_here().as_deref(), Some("Auch geöffnet: Anna"));
+    a.conflict_copies.clear();
+    a.merge_copy(&copy);
+    assert!(!copy.exists() && !a.s.dirty, "{}", a.status);
+    assert_eq!(texts(&Session::open(&f).unwrap().map), ["Plan", "Vom Laptop"]);
+    // mit dem Fenster verschwindet das eigene Zeichen
+    drop(there);
+    let signs = || std::fs::read_dir(&d).unwrap().flatten().filter(|e| e.file_name().to_string_lossy().starts_with('.')).count();
+    assert_eq!(signs(), 1);
+    drop(a);
+    assert_eq!(signs(), 0);
+    std::fs::remove_dir_all(d.parent().unwrap()).unwrap();
+}

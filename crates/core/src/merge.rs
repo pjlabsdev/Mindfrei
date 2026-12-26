@@ -11,11 +11,13 @@ use std::collections::{HashMap, HashSet};
 mod commands;
 mod fields;
 mod list;
+mod nearby;
 mod place;
 mod session;
 mod stand;
 mod tree;
 pub use commands::specs;
+pub use nearby::{says_conflict, shared_place, siblings, Sign, SIGN_LASTS};
 pub(crate) use session::Line;
 pub(crate) use stand::{hash, random, Stand};
 
@@ -55,6 +57,8 @@ pub struct Report {
     pub kept: usize,
     /// entfallenes Verschieben, das zwei Äste ineinander gehängt hätte
     pub unmoved: usize,
+    /// wer die andere Fassung gespeichert hat; leer ohne Namen
+    pub author: String,
     /// betroffene Punkte der aktuellen Seite
     pub nodes: Vec<NodeId>,
 }
@@ -69,7 +73,7 @@ impl Report {
     pub(crate) fn told(&self) -> serde_json::Value {
         serde_json::json!({
             "changed": self.changed, "added": self.added, "removed": self.removed,
-            "conflicts": self.conflicts, "kept": self.kept, "unmoved": self.unmoved, "ids": self.nodes,
+            "conflicts": self.conflicts, "kept": self.kept, "unmoved": self.unmoved, "author": self.author, "ids": self.nodes,
         })
     }
 }

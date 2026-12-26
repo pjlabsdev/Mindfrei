@@ -4274,6 +4274,16 @@ Andere Fassung zusammenführen	Fusionner une autre version
 Andere Fassung zusammenführen …	Fusionner une autre version …
 Änderungen aus einer Konfliktkopie oder einer weitergegebenen Kopie dieser Mindmap übernehmen	Reprendre les modifications d’une copie en conflit ou d’une copie transmise de cette carte mentale
 Fassungen zusammenführen	Fusionner les versions
+Kopie behalten	Conserver la copie
+Zu „{}“ gibt es eine zweite Fassung: „{}“.	Il existe une deuxième version de « {} » : « {} ».
+Meist entsteht sie, wenn zwei Personen gleichzeitig speichern. Beim Zusammenführen kommen ihre Änderungen in diese Mindmap, und die Kopie wandert in den Versionsverlauf.	Cela arrive en général lorsque deux personnes enregistrent en même temps. La fusion reprend ses modifications dans cette carte mentale et déplace la copie dans l’historique des versions.
+Auch geöffnet: {}	Aussi ouvert par : {}
+jemand	quelqu’un
+Jemand	Quelqu’un
+{} hat gespeichert	{} a enregistré
+{} hat 1 Punkt geändert	{} a modifié 1 sujet
+{} hat {} Punkte geändert	{} a modifié {} sujets
+Konfliktkopien und Mitarbeitende	Copies en conflit et collaborateurs
 Unter anderem Namen speichern	Enregistrer sous un autre nom
 Überschreiben	Remplacer
 „{}“ wurde inzwischen von einem anderen Programm geändert.	« {} » a été modifié entre-temps par un autre programme.

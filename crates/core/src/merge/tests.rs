@@ -505,3 +505,63 @@ fn random_edits_converge() {
         }
     }
 }
+
+/// Fremde Änderungen kommen von selbst, solange es einen gemeinsamen Stand gibt.
+#[test]
+fn news_are_taken_over() {
+    let d = Dir::new("selbst");
+    let (mut a, mut b) = pair(&d);
+    add(&mut a, "Messe", "Neu");
+    save(&mut a);
+    let data = std::fs::read(a.path.as_ref().unwrap()).unwrap();
+    assert_ne!(b.disk_print(), Some(Session::print(&data)));
+    let r = b.take_over(&data).unwrap();
+    assert_eq!((r.added, r.author.as_str(), r.nodes.len(), b.dirty), (1, "Anna", 1, false));
+    assert_eq!(b.disk_print(), Some(Session::print(&data)));
+    // halb abgeglichen oder fremd: nichts geschieht
+    let before = b.map.clone();
+    assert!(b.take_over(&data[..data.len() / 2]).is_err());
+    assert_eq!(b.take_over(b"<map version=\"1\"><node TEXT=\"Messe\"/></map>").unwrap_err(), UNRELATED);
+    assert_eq!(b.map, before);
+}
+
+#[test]
+fn conflict_copies_are_found_and_put_away() {
+    let d = Dir::new("neben");
+    let (mut a, mut b) = pair(&d);
+    let own = a.path.clone().unwrap();
+    let copy = d.file("Messe-LAPTOP.mm");
+    (b.path, b.disk) = (Some(copy.clone()), None);
+    add(&mut b, "Messe", "Vom Laptop");
+    save(&mut b);
+    Session::new(Map::new("Messe")).save_to(d.file("Messe 2.mm")).unwrap();
+    std::fs::write(d.file("Messeplan.mm"), "x").unwrap();
+    assert_eq!(siblings(&own), [d.file("Messe 2.mm"), copy.clone()]);
+    assert!(!a.has_news(&d.file("Messe 2.mm")) && a.has_news(&copy));
+    assert_eq!(run(&mut a, "inspect.nearby", json!({}))["copies"], json!([copy.to_string_lossy()]));
+    assert!(a.put_away(&copy).is_err() && copy.exists(), "noch nicht übernommen");
+    a.merge_file(&copy).unwrap();
+    assert!(a.put_away(&copy).is_err() && copy.exists(), "noch nicht gespeichert");
+    save(&mut a);
+    a.put_away(&copy).unwrap();
+    assert!(!copy.exists() && !crate::more::list_versions(&own).is_empty());
+    for (name, yes) in [("Messe (Annas Konfliktkopie 2026-12-26)", true), ("Messe.sync-conflict-20261226", true), ("Messe 2", false), ("Konflikt", false)] {
+        assert_eq!(says_conflict(&own, &d.file(&format!("{name}.mm"))), yes, "{name}");
+    }
+}
+
+#[test]
+fn signs_say_who_is_there() {
+    let d = Dir::new("zeichen");
+    let f = d.file("Messe.mm");
+    let own = Sign::put(&f, "Anna").unwrap();
+    assert!(Sign::others(&f, Some(&own)).is_empty());
+    let other = Sign::put(&f, " Ben  Berg ").unwrap();
+    Sign::put(&d.file("Anders.mm"), "Kim").map(std::mem::forget).unwrap();
+    assert_eq!(Sign::others(&f, Some(&own)), ["Ben Berg"]);
+    drop(other);
+    assert!(Sign::others(&f, Some(&own)).is_empty());
+    for (p, yes) in [("/Users/a/Library/Mobile Documents/x.mm", true), ("/home/a/Dropbox (Firma)/x.mm", true), ("/home/a/OneDrive.mm", false), ("/home/a/x.mm", false)] {
+        assert_eq!(shared_place(std::path::Path::new(p)), yes, "{p}");
+    }
+}

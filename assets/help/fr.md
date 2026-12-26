@@ -595,7 +595,9 @@ Chaque carte a sa propre fenêtre : **Nouveau** et **Ouvrir** laissent la carte 
 
 **À plusieurs sur une même carte mentale :** placez le fichier dans un dossier cloud partagé (par exemple iCloud, OneDrive, Dropbox ou Nextcloud). Si quelqu’un d’autre l’a enregistré entre-temps, Mindfrei vous interroge à l’enregistrement. **Fusionner** conserve les modifications des deux côtés. Si le même texte a été modifié des deux côtés, le vôtre s’applique et l’autre figure comme modification sous **Révision**. Une branche supprimée est conservée si quelqu’un d’autre y a travaillé. Ensuite, `⌘Z` n’annule que vos propres actions.
 
-Si le cloud a créé une copie en conflit, **Informations › Fusionner une autre version** reprend ses modifications dans la carte ouverte.
+Pendant que la carte est ouverte, les modifications enregistrées par d’autres arrivent d’elles-mêmes en quelques secondes. Un cadre à la couleur de la personne montre brièvement ce qui est nouveau, et la barre d’état indique son nom. Dans les dossiers cloud, elle indique aussi qui a la carte ouverte.
+
+Si le cloud a créé une copie en conflit, Mindfrei propose de la fusionner. Vous pouvez aussi utiliser **Informations › Fusionner une autre version**.
 
 **Informations › Fusionner des fichiers** reprend une autre carte comme sujet principal ou comme pages supplémentaires.
 

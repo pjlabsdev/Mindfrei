@@ -4274,6 +4274,16 @@ Andere Fassung zusammenführen	Mesclar outra versão
 Andere Fassung zusammenführen …	Mesclar outra versão …
 Änderungen aus einer Konfliktkopie oder einer weitergegebenen Kopie dieser Mindmap übernehmen	Trazer as alterações de uma cópia em conflito ou de uma cópia compartilhada deste mapa mental
 Fassungen zusammenführen	Mesclar versões
+Kopie behalten	Manter a cópia
+Zu „{}“ gibt es eine zweite Fassung: „{}“.	Existe uma segunda versão de “{}”: “{}”.
+Meist entsteht sie, wenn zwei Personen gleichzeitig speichern. Beim Zusammenführen kommen ihre Änderungen in diese Mindmap, und die Kopie wandert in den Versionsverlauf.	Isso costuma acontecer quando duas pessoas salvam ao mesmo tempo. Ao mesclar, as alterações dela entram neste mapa mental e a cópia vai para o histórico de versões.
+Auch geöffnet: {}	Também aberto: {}
+jemand	alguém
+Jemand	Alguém
+{} hat gespeichert	{} salvou
+{} hat 1 Punkt geändert	{} alterou 1 tópico
+{} hat {} Punkte geändert	{} alterou {} tópicos
+Konfliktkopien und Mitarbeitende	Cópias em conflito e colaboradores
 Unter anderem Namen speichern	Salvar com outro nome
 Überschreiben	Substituir
 „{}“ wurde inzwischen von einem anderen Programm geändert.	“{}” foi entretanto alterado por outro programa.

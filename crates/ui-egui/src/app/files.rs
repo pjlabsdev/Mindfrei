@@ -40,6 +40,8 @@ impl Mindfrei {
 
     pub(super) fn after_document_change(&mut self) {
         self.disk_conflict = false;
+        self.conflict_copies.clear();
+        self.fresh = Default::default();
         self.autosave_pause_until = 0.0;
         self.fit_next = true;
         self.open_fit = true;
@@ -217,7 +219,7 @@ impl Mindfrei {
     }
 
     /// Ist ein Fenster offen, dessen Eingaben erst „OK“ übernimmt?
-    fn window_edits(&self) -> bool {
+    pub(super) fn window_edits(&self) -> bool {
         self.formula_edit.is_some() || self.tbl.dlg.is_some() || matches!(&self.sheet_dlg, Some(sheet_ui::SheetDlg::Fields(f)) if f.changed())
     }
 
@@ -342,6 +344,8 @@ impl Mindfrei {
                 self.status = crate::i18n::tr("Nicht gespeichert: Die Datei liegt nicht mehr an ihrem Ort").into();
                 false
             }
+            // AutoSpeichern fragt nicht: Die fremde Fassung kommt gleich von selbst herein
+            Err(e) if e == crate::engine::CHANGED_ON_DISK && version_every > 0 && self.s.can_take_over() => false,
             Err(e) if e == crate::engine::CHANGED_ON_DISK => {
                 (self.disk_conflict, self.disk_gone, self.disk_merge) = (true, false, self.s.mergeable().is_ok());
                 self.status = crate::i18n::tr("Nicht gespeichert: Die Datei wurde von einem anderen Programm geändert").into();

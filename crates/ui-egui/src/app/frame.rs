@@ -26,6 +26,7 @@ impl Mindfrei {
         }
         self.confirm_dialog(ctx);
         self.disk_conflict_dialog(ctx);
+        self.conflict_copy_dialog(ctx);
         self.paste_ask_dialog(ctx);
         self.quick_window(ctx);
         self.details_window(ctx);
@@ -81,6 +82,7 @@ impl Mindfrei {
         self.note_view();
         #[cfg(not(target_arch = "wasm32"))]
         self.take_outside();
+        self.watch_tick(&ctx);
         // zuletzt: Der Hinweis liegt über allem und kennt jeden Klick dieses Bildes
         self.notice_ui(&ctx, area);
         self.spoken_ui(&ctx);
@@ -320,14 +322,19 @@ impl Mindfrei {
         let now = ctx.input(|i| i.time);
         // nicht während einer Rückfrage und nie über das Original einer wiederhergestellten,
         // noch nicht ausdrücklich gespeicherten Map
-        if self.autosave && !self.confirm && !self.disk_conflict && !self.allow_close && self.recovery.is_none() && self.recovery_file.is_none()
-            && self.s.dirty && self.s.path.is_some() && self.edit.is_none() && !self.writing_cell() && self.board.edit.is_none() && self.board.new_col.is_none()
-            && self.page_rename.is_none() && self.tb_edit.is_none() && self.band_draft.is_none() && !self.panel_snapshot && self.drag_node.is_none()
+        if self.autosave && self.s.dirty && self.s.path.is_some() && self.at_rest()
             && now >= self.autosave_pause_until && !self.save_auto() {
             // Schreibfehler: nicht in jedem Bild erneut versuchen
             self.autosave_pause_until = now + 30.0;
         }
         area
+    }
+
+    /// Keine Rückfrage, keine angefangene Eingabe und kein Ziehen: Speichern und Übernehmen stören nicht.
+    pub(super) fn at_rest(&self) -> bool {
+        !self.confirm && !self.disk_conflict && !self.allow_close && self.recovery.is_none() && self.recovery_file.is_none()
+            && self.edit.is_none() && !self.writing_cell() && self.board.edit.is_none() && self.board.new_col.is_none()
+            && self.page_rename.is_none() && self.tb_edit.is_none() && self.band_draft.is_none() && !self.panel_snapshot && self.drag_node.is_none()
     }
 
     /// Alle Einstellungen, wie sie gerade gelten: zum Speichern und für den Export.

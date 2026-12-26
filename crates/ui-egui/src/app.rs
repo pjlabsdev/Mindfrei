@@ -376,6 +376,12 @@ pub struct Mindfrei {
     disk_gone: bool,
     /// … oder die fremde Fassung lässt sich mit der eigenen zusammenführen
     disk_merge: bool,
+    /// sieht nach, was andere in dieselbe Datei speichern
+    watch: merging::Watch,
+    /// Konfliktkopien neben der Datei, nach denen noch zu fragen ist
+    conflict_copies: Vec<std::path::PathBuf>,
+    /// gerade von anderen geänderte Punkte
+    fresh: merging::Fresh,
     last_heartbeat: f64,
     drag_moving: bool,
     /// Ganze Map wird gezogen: bisheriger Versatz in Weltkoordinaten

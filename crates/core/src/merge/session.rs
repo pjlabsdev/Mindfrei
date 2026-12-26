@@ -25,7 +25,7 @@ pub(crate) struct Line {
     /// Name dieser Sitzung unter den Fassungen
     own: String,
     /// Fassung, von der die Map ausgeht
-    stand: Stand,
+    pub(super) stand: Stand,
     /// Inhalt dieser Fassung; `None`, wenn sie noch nie so gespeichert war
     settled: Option<Map>,
     /// Fassungen, deren Inhalt bekannt ist, älteste zuerst
@@ -136,6 +136,39 @@ impl Session {
         Ok(report)
     }
 
+    /// Übernimmt von selbst, was jemand anders gerade gespeichert hat. `data`: neuer Inhalt der eigenen
+    /// Datei. Ohne gemeinsamen Stand geschieht nichts, dann soll der Mensch entscheiden.
+    pub fn take_over(&mut self, data: &[u8]) -> Result<Report> {
+        let path = self.path.clone().ok_or("die Map ist noch nicht gespeichert")?;
+        let other = Session::from_bytes(data, self.password.as_deref())?;
+        if !self.shares_past(&other) {
+            return Err(UNRELATED.into());
+        }
+        let report = self.merge_bytes(data, true)?;
+        self.disk = Some((path, crate::engine::fingerprint(data)));
+        Ok(report)
+    }
+
+    /// Ginge [`Session::take_over`] mit dem, was jetzt in der Datei steht?
+    pub fn can_take_over(&self) -> bool {
+        let data = self.path.as_deref().and_then(|p| crate::disk::read(p).ok());
+        data.is_some_and(|d| self.clone().take_over(&d).is_ok())
+    }
+
+    /// Prüfsumme des zuletzt bekannten Inhalts der eigenen Datei, siehe [`Session::print`].
+    pub fn disk_print(&self) -> Option<u64> {
+        self.disk.as_ref().map(|d| d.1)
+    }
+
+    pub fn print(data: &[u8]) -> u64 {
+        crate::engine::fingerprint(data)
+    }
+
+    /// Sind beide aus einer Fassung entstanden, deren Inhalt hier bekannt ist?
+    pub(super) fn shares_past(&self, other: &Session) -> bool {
+        other.line.stand.within(&self.line.stand) || common(&self.line, &other.line.stand, self.path.as_deref(), self.password.as_deref()).is_some()
+    }
+
     /// Führt die offene Map mit einer anderen Fassung derselben Mindmap zusammen, etwa mit einer
     /// Konfliktkopie aus einem Cloud-Ordner.
     pub fn merge_file(&mut self, path: &Path) -> Result<Report> {
@@ -174,7 +207,8 @@ impl Session {
             theirs: By { author: stand.name().into(), date: stand.date() },
             mark: true,
         };
-        let (map, report) = merge(&self.map, base.as_ref(), &theirs, &how, None)?;
+        let (map, mut report) = merge(&self.map, base.as_ref(), &theirs, &how, None)?;
+        report.author = stand.name().into();
         self.map = map;
         self.line.stand = self.line.stand.joined(&stand);
         self.line.settled = (!unsaved).then(|| self.map.clone());
