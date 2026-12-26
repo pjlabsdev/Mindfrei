@@ -2447,7 +2447,7 @@ dependencies = [
 
 [[package]]
 name = "mindfrei"
-version = "0.6.3"
+version = "0.6.4"
 dependencies = [
  "eframe",
  "egui",
@@ -2461,7 +2461,7 @@ dependencies = [
 
 [[package]]
 name = "mindfrei-cli"
-version = "0.6.3"
+version = "0.6.4"
 dependencies = [
  "mindfrei-core",
  "mindfrei-mcp",
@@ -2471,7 +2471,7 @@ dependencies = [
 
 [[package]]
 name = "mindfrei-core"
-version = "0.6.3"
+version = "0.6.4"
 dependencies = [
  "argon2",
  "chacha20poly1305",
@@ -2494,7 +2494,7 @@ dependencies = [
 
 [[package]]
 name = "mindfrei-mcp"
-version = "0.6.3"
+version = "0.6.4"
 dependencies = [
  "mindfrei-core",
  "serde_json",
@@ -2502,7 +2502,7 @@ dependencies = [
 
 [[package]]
 name = "mindfrei-ui-egui"
-version = "0.6.3"
+version = "0.6.4"
 dependencies = [
  "chrono",
  "eframe",
