@@ -1,9 +1,9 @@
-"""Echte Tastendrücke auf einem echten System (macOS, Windows oder Linux): Verhält sich die App wie Word?
+"""Echte Tastendrücke und Mausklicks auf einem echten System (macOS, Windows oder Linux): Verhält sich die App wie Word?
 
 Die Tests im Repo geben der Oberfläche fertige Ereignisse. Hier geht jede Taste durch das System, also
 auch durch Tastaturbelegung, Menüleiste und Zwischenablage. Geprüft wird an der gespeicherten Datei.
 Aufruf: python tasten.py <Programm> <Ausgabeordner> [Teil …]
-Unter macOS wird pyobjc-framework-Quartz gebraucht, unter Linux xdotool und ein X-Server.
+Überall wird Pillow gebraucht, unter macOS pyobjc-framework-Quartz, unter Linux xdotool und ein X-Server.
 """
 import os
 import pathlib
@@ -15,6 +15,7 @@ import xml.etree.ElementTree as ET
 
 # Sekunden zwischen den Teilen eines Tastendrucks und danach; `schnell` setzt beides auf fast nichts
 TAKT = [0.03, 0.35]
+MAUS = [0, 0]
 MAC, WINDOWS = sys.platform == "darwin", sys.platform == "win32"
 PROGRAMM, ZIEL = pathlib.Path(sys.argv[1]).resolve(), pathlib.Path(sys.argv[2])
 
@@ -57,6 +58,19 @@ if MAC:
                 Quartz.CGEventPost(Quartz.kCGHIDEventTap, e)
                 time.sleep(TAKT[0])
         time.sleep(0.3)
+
+    def zeiger(x, y):
+        MAUS[:] = [x, y]
+        Quartz.CGEventPost(Quartz.kCGHIDEventTap, Quartz.CGEventCreateMouseEvent(None, Quartz.kCGEventMouseMoved, (x, y), 0))
+
+    def knopf(unten, mit=None):
+        art = Quartz.kCGEventLeftMouseDown if unten else Quartz.kCGEventLeftMouseUp
+        e = Quartz.CGEventCreateMouseEvent(None, art, tuple(MAUS), 0)
+        Quartz.CGEventSetFlags(e, ZUSATZ[mit][1] if mit else 0)
+        Quartz.CGEventPost(Quartz.kCGHIDEventTap, e)
+
+    def halten(k, unten):
+        senden(ZUSATZ[k][0], unten, ZUSATZ[k][1] if unten else 0)
 
     def nach_vorn(pid):
         import AppKit
@@ -103,6 +117,15 @@ elif WINDOWS:
             if z.isupper():
                 senden("shift", False)
         time.sleep(0.3)
+
+    def zeiger(x, y):
+        user32.SetCursorPos(int(x), int(y))
+
+    def knopf(unten, mit=None):
+        user32.mouse_event(2 if unten else 4, 0, 0, 0, 0)
+
+    def halten(k, unten):
+        senden(k, unten)
 
     def nach_vorn(pid):
         @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
@@ -154,6 +177,15 @@ else:
         subprocess.run(["xdotool", "type", "--delay", "40", text], check=True)
         time.sleep(0.3)
 
+    def zeiger(x, y):
+        subprocess.run(["xdotool", "mousemove", str(int(x)), str(int(y))], check=True)
+
+    def knopf(unten, mit=None):
+        subprocess.run(["xdotool", "mousedown" if unten else "mouseup", "1"], check=True)
+
+    def halten(k, unten):
+        subprocess.run(["xdotool", "keydown" if unten else "keyup", NAMEN.get(k, k)], check=True)
+
     def nach_vorn(pid):
         subprocess.run(["xdotool", "search", "--sync", "--onlyvisible", "--pid", str(pid), "windowactivate"], check=False)
 
@@ -175,6 +207,49 @@ def schnell(*folgen):
         taste(f)
     TAKT[:] = alt
     time.sleep(1.5)
+
+
+def klick(ort, mal=1, mit=None):
+    zeiger(*ort)
+    time.sleep(0.3)
+    if mit:
+        halten(mit, True)
+    for _ in range(mal):
+        for unten in (True, False):
+            knopf(unten, mit)
+            time.sleep(0.05)
+    if mit:
+        halten(mit, False)
+    time.sleep(0.5)
+
+
+def felder():
+    """Mitte der Punkte „eins“ (rot) und „alpha beta gamma“ (blau) auf dem Bildschirm, gesucht nach der Farbe."""
+    from PIL import Image
+
+    datei = ZIEL / "suche.png"
+    zeiger(5, 5)
+    time.sleep(0.5)
+    bild(datei.resolve())
+    b = Image.open(datei).convert("RGB")
+    datei.unlink()
+    px, orte = b.load(), []
+    for farbe in ((200, 64, 58), (45, 108, 184)):
+        treffer = []
+        for y in range(0, b.height, 3):
+            lauf = 0
+            for x in range(0, b.width, 2):
+                if sum(abs(p - q) for p, q in zip(px[x, y], farbe)) < 40:
+                    lauf += 2
+                    continue
+                if lauf >= 50:
+                    treffer.append((x - lauf, x, y))
+                lauf = 0
+        # die Zeilen über und unter der Schrift sind ganz gefüllt
+        links, rechts = min(t[0] for t in treffer), max(t[1] for t in treffer)
+        oben, unten = min(t[2] for t in treffer), max(t[2] for t in treffer)
+        orte.append(((links + rechts) / 2, (oben + unten) / 2))
+    return orte
 
 
 class App:
@@ -333,6 +408,32 @@ def schnell_tasten():
     a.ende()
 
 
+def maus_klicks():
+    a = App("maus")
+    eins, alpha = felder()
+    print("eins", eins, "alpha", alpha, flush=True)
+    klick(alpha, 2)
+    schreiben("mitte")
+    klick((alpha[0], alpha[1] + 150))
+    pruefen("Doppelklick wählt das Wort, Klick daneben übernimmt", a.texte(), ["eins", "alpha mitte gamma"])
+    taste("cmd+z")
+    klick(alpha, 3)
+    schreiben("ganz")
+    taste("esc")
+    pruefen("Dreifachklick wählt alles", a.texte(), ["eins", "ganz"])
+    taste("cmd+z")
+    klick(eins)
+    schreiben("neu")
+    taste("esc")
+    pruefen("Klick wählt aus, Lostippen ersetzt", a.texte(), ["neu", "alpha beta gamma"])
+    taste("cmd+z")
+    klick(eins)
+    klick(alpha, mit="cmd")
+    taste("delete")
+    pruefen("Klick mit Strg oder ⌘ nimmt dazu, Entf löscht beide", a.texte(), [])
+    a.ende()
+
+
 def frage_tasten():
     a = App("frage")
     schreiben("weg")
@@ -349,7 +450,7 @@ def frage_tasten():
 
 
 ZIEL.mkdir(parents=True, exist_ok=True)
-for teil in (schreib_tasten, ablage_tasten, format_tasten, ordnung_tasten, schnell_tasten, frage_tasten):
+for teil in (schreib_tasten, ablage_tasten, format_tasten, ordnung_tasten, schnell_tasten, maus_klicks, frage_tasten):
     if sys.argv[3:] and teil.__name__ not in sys.argv[3:]:
         continue
     print("==", teil.__name__, flush=True)

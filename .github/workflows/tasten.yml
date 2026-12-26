@@ -31,7 +31,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb openbox xdotool xclip imagemagick libgtk-3-dev libxkbcommon-x11-0 libgl1-mesa-dri
+          sudo apt-get install -y xvfb openbox xdotool xclip imagemagick python3-pil libgtk-3-dev libxkbcommon-x11-0 libgl1-mesa-dri
       - name: Bauen
         shell: bash
         env:
@@ -54,9 +54,10 @@ jobs:
         run: |
           case "$RUNNER_OS" in
             macOS)
-              python3 -m venv /tmp/py && /tmp/py/bin/pip -q install pyobjc-framework-Quartz
+              python3 -m venv /tmp/py && /tmp/py/bin/pip -q install pyobjc-framework-Quartz pillow
               /tmp/py/bin/python packaging/tasten.py target/release/mindfrei tasten ;;
             Windows)
+              python -m pip -q install pillow
               GALLIUM_DRIVER=llvmpipe python packaging/tasten.py target/release/mindfrei.exe tasten ;;
             *)
               export DISPLAY=:7 LIBGL_ALWAYS_SOFTWARE=1
