@@ -140,13 +140,13 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 ## Kopieren, Einfügen, Duplizieren
 
 - `⌘C`, `⌘X` und `⌘V` kopieren, schneiden aus und fügen ein, jeweils mit allen Unterpunkten. Kopierte Punkte kommen auch als eingerückter Text in die Zwischenablage, so dass Sie sie in andere Programme einfügen können.
-- Text aus anderen Programmen wird beim Einfügen zur Gliederung: Jede Zeile ein Punkt, Einrückungen ergeben Unterpunkte. In den Einstellungen wählen Sie stattdessen „Als ein Punkt“ oder „Jedes Mal fragen“.
+- Text aus anderen Programmen wird beim Einfügen zur Gliederung: Jede Zeile ein Punkt, Einrückungen ergeben Unterpunkte. In den Einstellungen wählen Sie stattdessen „Als ein Punkt“ oder „Jedes Mal fragen“. Kopierte Zellen aus Excel werden eine Tabelle in einem neuen Punkt. Eine eingefügte Webadresse wird gleich ein Link.
 - **Inhalte einfügen** (Start › Einfügen) fragt, wie eingefügt wird: als Gliederung, als Tabelle, als ein einziger Punkt oder als reiner Text. `⇧⌥⌘V` fügt gleich nur den Text ein.
 - **Kopieren als** und **Einfügen als** (Rechtsklick auf den Punkt oder Start › Zwischenablage, Pfeil neben dem Knopf): Kopieren Sie nur den Text, nur das Thema ohne Unterpunkte oder einen einzelnen Inhalt wie Notiz, Link, Bild oder Tabelle. Beim Einfügen behalten Sie alles bei, übernehmen das Format des Ziels, setzen nur den Text ein oder lassen die Unterpunkte weg. Was `⌘C` und `⌘V` tun, stellen Sie in den Einstellungen ein.
 - Bilder aus der Zwischenablage, etwa ein Bildschirmfoto, fügt `⌘V` in das gewählte Thema ein. Hat es schon ein Bild, entsteht ein neuer Unterpunkt.
 - `⇧⌘D` dupliziert den Punkt mit seinem Ast.
 - `⌘D` oder `⇧⌘F` öffnet das Fenster **Schriftart**, wie in Word. Unter Windows und Linux rückt `Strg+M` den Punkt eine Ebene tiefer, `Strg+Umschalt+M` eine höher; auf dem Mac legt `⌘M` das Fenster im Dock ab.
-- **Format übertragen** (Start › Zwischenablage, `⇧⌘C` und `⇧⌘V`): Format eines Punkts aufnehmen und auf andere übertragen. Ein Doppelklick auf den Pinsel hält ihn für mehrere Ziele aktiv.
+- **Format übertragen** (Start › Zwischenablage, `⇧⌘C` und `⇧⌘V`): Format eines Punkts aufnehmen und auf andere übertragen. Ein Doppelklick auf den Pinsel hält ihn für mehrere Ziele aktiv. **Als Standardformat festlegen** (Rechtsklick auf den Punkt) gibt allen neuen Punkten dieses Format, in dieser Map und in neuen Maps.
 
 ## Löschen, Rückgängig, Sperren
 
@@ -366,7 +366,7 @@ Beim Wechsel auf eine andere Anordnung werden freie Lagen und gebogene Äste auf
 
 ## Designs
 
-Das Register **Layout** bietet 92 Designvorlagen. 27 davon bilden die Gruppen **Kreativ** und **Business**: Sie bringen eine ganze Bildidee mit, etwa Liniennetz, Sternbild, Platine, Buntglas oder Pinnwand, für Geschäftliches etwa Geschäftsbericht, Kennzahlen, Organigramm oder Meilensteine, mit eigenem Hintergrund, eigenen Linien und passender Schrift. Zehn weitere in der Gruppe **Projektmanagement** sind bewusst sachlich gehalten, mit wenigen Farben, feinen Linien und meist leerem Hintergrund, etwa Projektstrukturplan, Phasenplan, Anlagenbau oder Maschinenbau. Ein anderes Muster oder gar keines wählen Sie unter **Seitenfarbe › Fülleffekte**; **Vom Design** holt das ursprüngliche zurück. Ein Design legt Formen, Linien, Farben und Schriften der ganzen Map fest. Fahren Sie mit der Maus über ein Design, um die Vorschau zu sehen; ein Klick wendet es an. **Alle Designs** zeigt die ganze Galerie.
+Das Register **Layout** bietet 92 Designvorlagen. 27 davon bilden die Gruppen **Kreativ** und **Business**: Sie bringen eine ganze Bildidee mit, etwa Liniennetz, Sternbild, Platine, Buntglas oder Pinnwand, für Geschäftliches etwa Geschäftsbericht, Kennzahlen, Organigramm oder Meilensteine, mit eigenem Hintergrund, eigenen Linien und passender Schrift. Zehn weitere in der Gruppe **Projektmanagement** sind bewusst sachlich gehalten, mit wenigen Farben, feinen Linien und meist leerem Hintergrund, etwa Projektstrukturplan, Phasenplan, Anlagenbau oder Maschinenbau. Ein anderes Muster oder gar keines wählen Sie unter **Seitenfarbe › Fülleffekte**; **Vom Design** holt das ursprüngliche zurück. Ein Design legt Formen, Linien, Farben und Schriften der ganzen Map fest. Fahren Sie mit der Maus über ein Design, um die Vorschau zu sehen; ein Klick wendet es an. **Alle Designs** zeigt die ganze Galerie. **Als Standard** übernimmt das Design dieser Map für alle leeren neuen Maps; zurücksetzen lässt es sich unter **Einstellungen › Schriften**.
 
 ## Farben
 
@@ -557,7 +557,7 @@ Jede Mindmap hat ihr eigenes Fenster: **Neu** und **Öffnen** lassen die bisheri
 - `⌘S` speichert, `⇧⌘S` (oder **Speichern unter**) speichert unter neuem Namen oder in einem anderen Format.
 - **Datei › Speichern unter** zeigt links die Orte (zuletzt verwendete Ordner, Dokumente, Schreibtisch, Cloud-Ordner), rechts Dateiname, Dateityp und den Inhalt des Ordners. **Neuer Ordner** legt einen Ordner an, **Durchsuchen …** öffnet das Dateifenster des Systems. Mit einem anderen Dateityp als Mindmap entsteht eine Kopie, geöffnet bleibt die Mindmap.
 - Neue Mindmaps speichert Mindfrei unter **Dokumente**. Einen anderen Ordner wählen Sie unter **Einstellungen › Speichern und Wiederherstellung**.
-- Mindfrei speichert sicher: erst in eine Zwischendatei, dann wird ersetzt. Ein Absturz beim Speichern zerstört die Datei nicht.
+- Mindfrei speichert sicher: erst in eine Zwischendatei, dann wird ersetzt. Ein Absturz beim Speichern zerstört die Datei nicht. Lässt ein Netzlaufwerk das Ersetzen nicht zu, schreibt Mindfrei direkt in die Datei und hält die alte Fassung so lange auf Ihrem Rechner bereit.
 - Mit **AutoSpeichern** in der Titelleiste wird jede Änderung sofort gespeichert.
 - Die **Absturzsicherung** legt alle paar Sekunden eine Sicherung an (Zeitabstand in den Einstellungen). Nach einem Absturz bietet Mindfrei beim nächsten Start an, die Arbeit wiederherzustellen.
 
@@ -649,10 +649,10 @@ Unter der Vorschau vergrößern und verkleinern Sie das Blatt, zeigen es in Seit
 
 - **Allgemein:** Ihr Name für Kommentare; Darstellung hell, dunkel oder wie das System; Arbeitsfläche; Akzentfarbe; was beim Start erscheint (die zuletzt geöffnete Datei, die Startseite oder eine leere Map); kleine Formatleiste (an oder aus, Leiste oder Kreis, Platz), Animationen und Infotexte, getrennt für Schaltflächen mit Beschriftung und für Symbole, dazu die Wartezeit in Sekunden. Unter **Hinweise** wählen Sie, ob Mindfrei den Grund einblendet, wenn eine Funktion gerade nicht geht, und wie lange der Hinweis stehen bleibt.
 - **Anzeige:** Zoom beim Öffnen (an Fenster anpassen oder 100 %), Seitenleiste und Übersichtskarte. Unter **Zuletzt geöffnete Mindmaps** schalten Sie die Liste ein oder aus, legen ihre Länge fest (1 bis 50) und leeren sie.
-- **Bearbeiten:** was Ziehen und Doppelklicken auf leerer Fläche tun, was Ziehen an einem Punkt und am zentralen Thema bewegt, was Kopieren übernimmt und wie Themen, Text aus anderen Programmen und Bilder eingefügt werden. Dazu, ob große Bilder beim Einfügen verkleinert werden (Standard 1600 Pixel), ob ein Klick auf das Link-Zeichen den Link öffnet, und die Schritte für Rückgängig (10 bis 1000).
+- **Bearbeiten:** was Ziehen und Doppelklicken auf leerer Fläche tun, was Ziehen an einem Punkt und am zentralen Thema bewegt, was Kopieren übernimmt und wie Themen, Text aus anderen Programmen und Bilder eingefügt werden. Dazu, ob große Bilder beim Einfügen verkleinert werden (Standard 1600 Pixel), ob ein Klick auf das Link-Zeichen den Link öffnet, und die Schritte für Rückgängig (10 bis 1000). Hier stellen Sie auch ein, ob kopierte Zellen eine Tabelle und eingefügte Webadressen Links werden.
 - **Rechtschreibung:** Prüfung beim Schreiben, Wörterbuch und AutoKorrektur.
 - **Gantt:** was die Zeitachse zeigt (Jahr, Kalenderwochen mit oder ohne „KW“, Linie beim heutigen Tag) und ob und wie Sammelbalken erscheinen (Form, Farbe, Fortschritt), dazu Basisplan und Überfälliges.
-- **Schriften:** Schrift der Oberfläche (Menüband, Menüs und Dialoge) und Standardschrift neuer Maps, mit Schriftbeispielen.
+- **Schriften:** Schrift der Oberfläche (Menüband, Menüs und Dialoge) und Standardschrift neuer Maps, mit Schriftbeispielen. Dazu, ob neue Maps mit eigenem Design und neue Punkte mit eigenem Format beginnen.
 - **Speichern:** AutoSpeichern und Zeitabstand der Absturzsicherung.
 - **Sprache:** Sprache der Oberfläche (Deutsch, Englisch, Spanisch, Portugiesisch, Französisch oder wie das System).
 - **Symbolleiste für den Schnellzugriff:** Befehle, Lage und Beschriftung der Symbolleiste.

@@ -18,6 +18,9 @@ impl Mindfrei {
             if std::env::var_os("MINDFREI_RASTER").is_none() {
                 mindfrei_core::grid::standard::set_file(dir.join("Raster.txt"));
             }
+            if std::env::var_os("MINDFREI_STANDARD").is_none() {
+                mindfrei_core::standard::set_file(dir.join("Standard.json"));
+            }
         }
         #[cfg_attr(target_arch = "wasm32", allow(unused_mut))]
         let mut settings: Settings = cc
@@ -82,6 +85,7 @@ impl Mindfrei {
             mindfrei_core::colors::set_file(own("farben"));
             mindfrei_core::macros::set_file(own("makros"));
             mindfrei_core::grid::standard::set_file(own("raster"));
+            mindfrei_core::standard::set_file(own("standard"));
         }
         // früher nur Deutsch (Standard) oder Englisch: Englisch bleibt, sonst gilt die Systemsprache
         let language = settings.ui_language.clone().or_else(|| matches!(settings.language, Some(LegacyLanguage::En)).then(|| "en".to_string()));

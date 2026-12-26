@@ -53,7 +53,8 @@ const CENTRE_STAYS: &str = "Das zentrale Thema steht immer in der Mitte und hat 
 /// Arbeitet der Befehl am ausgewählten Punkt? Dann braucht er einen.
 fn needs_topic(id: &str) -> bool {
     // legen selbst etwas an, gelten der ganzen Map oder suchen sich ihr Ziel
-    const FREE: [&str; 14] = [
+    const FREE: [&str; 15] = [
+        "format.defaultReset",
         "node.main", "node.floating", "node.home", "node.sticky", "node.tableEdit", "dialog.mapLook", "dialog.zoom", "dialog.gantt", "dialog.fillEffects", "dialog.watermark",
         "font.allBigger", "font.allSmaller", "comment.deleteAll", "edit.addMultiple",
     ];
@@ -178,6 +179,10 @@ impl Mindfrei {
             "comment.reply" | "comment.edit" => gate(n.has_comments(), NO_TOPIC_COMMENT).and(self.current_thread().is_none_or(|t| !t.resolved()), THREAD_CLOSED),
             "grid.align" => gate(!self.no_topic(), NO_TOPIC).and(self.targets().iter().any(|&i| i != m.root), "Das zentrale Thema bestimmt das Raster, ausrichten lassen sich nur die übrigen Punkte"),
             "grid.default" => gate(!self.grid_is_default(), "Neue Maps bekommen dieses Raster schon"),
+            "style.default" => gate(!self.design_is_default(), "Neue Maps bekommen dieses Design schon"),
+            "style.defaultReset" => gate(mindfrei_core::standard::load().design.is_some(), "Neue Maps bekommen schon das Design ab Werk"),
+            "format.default" => gate(one, ONE_ONLY).and(!mindfrei_core::standard::is_topic_default(&self.s, sel), "Neue Punkte bekommen dieses Format schon"),
+            "format.defaultReset" => gate(mindfrei_core::standard::load().topic.is_some() || mindfrei_core::standard::map_topic(&self.s).is_some(), "Neue Punkte bekommen schon das Format des Designs"),
             "grid.reset" => gate(!m.style.grid || m.style.grid_setup != Default::default(), "Es sind schon die Standardwerte eingestellt"),
             "grid.close" => gate(self.grid_tab_shown() || self.ribbon_tab == ribbon::GR_TAB, "Das Register „Raster“ ist gerade nicht offen"),
             "slide.clear" => gate(!mindfrei_core::slides::slides(m).is_empty(), "Es gibt keine eigenen Folien. Die Präsentation folgt gerade der Map."),

@@ -37,6 +37,7 @@ pub mod review;
 pub mod route;
 pub mod sheet;
 pub mod slides;
+pub mod standard;
 pub mod spell;
 pub mod table;
 pub mod router;
