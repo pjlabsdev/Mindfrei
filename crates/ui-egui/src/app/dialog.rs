@@ -262,10 +262,15 @@ pub fn first_field(ui: &Ui, field: &egui::Response) {
 /// Schreibmarke ins Feld, sein ganzer Text ausgewählt.
 pub fn focus_all(ctx: &egui::Context, field: &egui::Response) {
     field.request_focus();
-    let mut state = egui::text_edit::TextEditState::load(ctx, field.id).unwrap_or_default();
+    select_all(ctx, field.id);
+}
+
+/// Den ganzen Text des Felds auswählen.
+pub fn select_all(ctx: &egui::Context, id: Id) {
+    let mut state = egui::text_edit::TextEditState::load(ctx, id).unwrap_or_default();
     let (start, end) = (egui::text::CCursor::new(0), egui::text::CCursor::new(usize::MAX));
     state.cursor.set_char_range(Some(egui::text::CCursorRange::two(start, end)));
-    state.store(ctx, field.id);
+    state.store(ctx, id);
 }
 
 /// Bild eines Dialogs, damit er beim Schließen ausblenden kann.
@@ -371,7 +376,8 @@ fn title_bar(ui: &mut Ui, k: &Tok, title: &str, look: Look) -> bool {
         let r = 7.0;
         let c0 = Pos2::new(rect.left() + 9.0 + r, rect.center().y);
         let hit = Rect::from_center_size(c0, vec2(2.0 * r + 4.0, 2.0 * r + 4.0));
-        let resp = ui.interact(hit, ui.scope_id().with("schliessen"), Sense::click());
+        // hier und bei den anderen Systemen: kein Halt für den Tabulator, das erste Feld kommt zuerst
+        let resp = ui.interact(hit, ui.scope_id().with("schliessen"), Sense::CLICK);
         let group = Rect::from_min_max(Pos2::new(rect.left(), rect.top()), Pos2::new(rect.left() + 70.0, rect.bottom()));
         let near = ui.rect_contains_pointer(group);
         p.circle(c0, r, Color32::from_rgb(0xFF, 0x5F, 0x57), Stroke::new(0.5, Color32::from_rgb(0xE0, 0x44, 0x3E)));
@@ -397,7 +403,7 @@ fn title_bar(ui: &mut Ui, k: &Tok, title: &str, look: Look) -> bool {
         p.galley(Pos2::new(rect.center().x - g.size().x / 2.0, rect.center().y - g.size().y / 2.0), g, k.text);
         let r = if gnome { 12.0 } else { 9.0 };
         let c = Pos2::new(rect.right() - if gnome { 10.0 } else { 8.0 } - r, rect.center().y);
-        let resp = ui.interact(Rect::from_center_size(c, vec2(2.0 * r + 4.0, 2.0 * r + 4.0)), ui.scope_id().with("schliessen"), Sense::click());
+        let resp = ui.interact(Rect::from_center_size(c, vec2(2.0 * r + 4.0, 2.0 * r + 4.0)), ui.scope_id().with("schliessen"), Sense::CLICK);
         let hot = resp.hovered();
         let down = resp.is_pointer_button_down_on();
         let (fill, fg) = if gnome {
@@ -418,7 +424,7 @@ fn title_bar(ui: &mut Ui, k: &Tok, title: &str, look: Look) -> bool {
         p.text(Pos2::new(rect.left() + 14.0, rect.center().y), Align2::LEFT_CENTER, title, font, k.text);
         // ✕ wie in Windows: 46 breit, rot beim Darüberfahren, Ecke rechts oben mitgerundet
         let b = Rect::from_min_max(Pos2::new(rect.right() - 46.0, rect.top()), rect.right_bottom());
-        let resp = ui.interact(b, ui.scope_id().with("schliessen"), Sense::click());
+        let resp = ui.interact(b, ui.scope_id().with("schliessen"), Sense::CLICK);
         let hot = resp.hovered();
         if hot {
             let fill = if resp.is_pointer_button_down_on() { Color32::from_rgb(0xF1, 0x70, 0x7A) } else { Color32::from_rgb(0xC4, 0x2B, 0x1C) };

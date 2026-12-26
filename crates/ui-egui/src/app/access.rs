@@ -96,3 +96,37 @@ fn every_surface_is_accessible() {
         println!("{what}  [{}× {}]", at.len(), at[0]);
     }
 }
+
+/// Der Tabulator beginnt in jedem Fenster wie in Word beim ersten Bedienelement und nicht beim ×, bleibt im
+/// Fenster und fängt danach wieder vorn an.
+#[test]
+fn tab_goes_through_every_window() {
+    let failed: std::sync::Mutex<Vec<String>> = Default::default();
+    let list: Vec<_> = surfaces::SURFACES.iter().collect();
+    super::shots::each(&list, |(name, setup)| {
+        let mut p = surfaces::start(*setup);
+        p.still();
+        // „Suchen und Ersetzen“ sperrt die App dahinter nicht
+        if !p.app.modal_open() || p.app.replace.is_some() {
+            return;
+        }
+        p.ctx.enable_accesskit();
+        let mut stops: Vec<(u64, String)> = Vec::new();
+        for _ in 0..200 {
+            p.frame(vec![egui::Event::Key { key: egui::Key::Tab, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE }]);
+            p.frames(vec![], 2);
+            let t = p.tree.as_ref().unwrap();
+            let Some((id, n)) = t.nodes.iter().find(|n| n.0 == t.focus && n.1.role() != Role::Window) else { continue };
+            if stops.first().is_some_and(|s| s.0 == id.0) {
+                break;
+            }
+            stops.push((id.0, format!("{:?} „{}“", n.role(), n.label().or(n.value()).unwrap_or(""))));
+        }
+        let names: Vec<&str> = stops.iter().map(|s| s.1.as_str()).collect();
+        if names.is_empty() || names.len() > 150 || names.contains(&"Unknown „Schließen“") {
+            failed.lock().unwrap().push(format!("{name}: {names:?}"));
+        }
+    });
+    let failed = failed.into_inner().unwrap();
+    assert!(failed.is_empty(), "{}", failed.join("\n"));
+}

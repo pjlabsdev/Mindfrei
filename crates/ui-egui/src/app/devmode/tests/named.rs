@@ -60,8 +60,11 @@ fn fields_in_a_table_are_called_by_their_column() {
 
 #[test]
 fn number_fields_have_a_name_a_value_and_two_arrows() {
+    // die Spaltenanzahl ist beim Öffnen schon aktiv
+    let l = click("Tabelle einfügen", |p| right_of(p, "Zeilenanzahl:", 0));
+    called(&l, "Zahlenfeld „Zeilenanzahl“ (2) · Fenster „Tabelle einfügen“");
+    assert!(l.iter().any(|e| e.0 == Kind::Effect && e.1 == "Eingabefeld aktiv: „Spaltenanzahl“ → „Zeilenanzahl“"), "{l:?}");
     for (n, what, effect) in [
-        (0, "5", "Eingabefeld aktiv: nein → „Spaltenanzahl“"),
         (1, "Pfeil nach oben", "Die Anzeige hat sich geändert: „5“ → „6“"),
         (2, "Pfeil nach unten", "Die Anzeige hat sich geändert: „5“ → „4“"),
     ] {

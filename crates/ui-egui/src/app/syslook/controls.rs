@@ -357,23 +357,67 @@ impl<N: Numeric> Widget for Slider<'_, N> {
                 // es die ganze Seitenleiste auf
                 let size = vec2(self.value_width(ui), super::field_height(ui));
                 let (field, _) = ui.allocate_exact_size(size, Sense::hover());
-                let mut dv = super::number_field(self.value).range(N::from_f64(self.lo)..=N::from_f64(self.hi)).suffix(self.suffix.clone()).clip_text(true);
-                if let Some(d) = self.decimals {
-                    dv = dv.fixed_decimals(d);
-                }
-                if self.step > 0.0 {
-                    dv = dv.speed(self.step / 4.0);
-                }
                 let ui = &mut ui.new_child(egui::UiBuilder::new().max_rect(field).layout(egui::Layout::left_to_right(egui::Align::Center)));
                 ui.spacing_mut().interact_size = size;
                 // solange im Zahlenfeld getippt wird, zählt sein Fokus (ein Verlaufsschritt je Eingabe)
-                let n = super::menu_fields(ui, |ui| ui.add(dv));
+                let n = super::menu_fields(ui, |ui| {
+                    let step = match self.step {
+                        s if s > 0.0 => s,
+                        _ if self.hi - self.lo >= 10.0 => 1.0,
+                        _ => (self.hi - self.lo) / 100.0,
+                    };
+                    let moved = super::arrow_keys(ui, &mut *self.value, step, self.lo..=self.hi);
+                    let mut dv = super::number_field(self.value).range(N::from_f64(self.lo)..=N::from_f64(self.hi)).suffix(self.suffix.clone()).clip_text(true);
+                    if let Some(d) = self.decimals {
+                        dv = dv.fixed_decimals(d);
+                    }
+                    if self.step > 0.0 {
+                        dv = dv.speed(self.step / 4.0);
+                    }
+                    let mut r = ui.add(dv);
+                    if moved {
+                        r.mark_changed();
+                    }
+                    r
+                });
                 resp = if n.has_focus() || n.lost_focus() || n.changed() { n.union(resp) } else { resp.union(n) };
             }
             resp
         })
         .inner
     }
+}
+
+/// Zu welcher Gruppe ein Optionsfeld gehört: die Fläche und der Wert, den es setzt. Gilt nur innerhalb eines Bilds.
+type Group = (egui::Id, usize);
+
+/// Die Optionsfelder eines Bilds und dasjenige, von dem eine Pfeiltaste gerade wegführt.
+#[derive(Clone, Default)]
+struct Radios {
+    frame: u64,
+    all: Vec<(egui::Id, Group)>,
+    left: Option<Group>,
+}
+
+/// Kam der Fokus gerade mit einer Pfeiltaste von einem anderen Optionsfeld derselben Gruppe?
+fn moved_by_arrow(r: &Response, group: Group) -> bool {
+    use egui::Key;
+    let now = r.ctx.cumulative_frame_nr();
+    let focus = r.has_focus();
+    let arrow = focus && r.ctx.input(|i| [Key::ArrowUp, Key::ArrowDown, Key::ArrowLeft, Key::ArrowRight].iter().any(|k| i.key_pressed(*k)));
+    r.ctx.data_mut(|d| {
+        // dieses Bild und das davor
+        let [this, last]: &mut [Radios; 2] = d.get_temp_mut_or_default(egui::Id::unique("pj_optionsfelder"));
+        if this.frame != now {
+            *last = std::mem::take(this);
+            this.frame = now;
+        }
+        this.all.push((r.id, group));
+        if arrow {
+            this.left = Some(group);
+        }
+        focus && last.frame + 1 == now && last.left.is_some_and(|g| last.all.contains(&(r.id, g)))
+    })
 }
 
 /// Kurzaufrufe für die Bedienelemente im Systemstil.
@@ -392,7 +436,10 @@ impl SysUi for Ui {
     }
     fn sys_radio_value<V: PartialEq>(&mut self, current: &mut V, alt: V, text: impl Into<WidgetText>) -> Response {
         let mut r = self.add(Radio::new(*current == alt, text));
-        if r.clicked() && *current != alt {
+        // auf jedem System gleich: die Pfeiltasten wählen innerhalb der Gruppe gleich mit aus
+        let group = (self.scope_id(), std::ptr::from_ref(current) as usize);
+        let by_arrow = moved_by_arrow(&r, group);
+        if (r.clicked() || by_arrow) && *current != alt {
             *current = alt;
             r.mark_changed();
         }
