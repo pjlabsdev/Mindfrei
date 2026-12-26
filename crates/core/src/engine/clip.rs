@@ -225,10 +225,11 @@ pub(super) fn graft_ids(map: &mut Map, parent: NodeId, sub: &Map, index: Option<
 
 /// Liest eine eingerückte Gliederung (Tabs, Leerzeichen, „- “, „* “, „# “) als Teilbäume.
 pub fn parse_outline(text: &str) -> Vec<Map> {
-    let mut roots: Vec<Map> = Vec::new();
-    // Stapel: (Einrückung, Knoten im letzten Baum)
-    let mut stack: Vec<(usize, NodeId)> = Vec::new();
+    if let Some(list) = lists::from_text(text) {
+        return lists::grow(list);
+    }
     let mut heading_base: Option<usize> = None;
+    let mut lines = Vec::new();
     for raw in text.lines() {
         if raw.trim().is_empty() {
             continue;
@@ -250,24 +251,9 @@ pub fn parse_outline(text: &str) -> Vec<Map> {
                 indent += b + 500;
             }
         }
-        let t = t.trim_end();
-        while stack.last().is_some_and(|&(i, _)| i >= indent) {
-            stack.pop();
-        }
-        match stack.last() {
-            None => {
-                roots.push(Map::new(t));
-                stack.clear();
-                stack.push((indent, 0));
-            }
-            Some(&(_, parent)) => {
-                let m = roots.last_mut().unwrap();
-                let id = m.add_child(parent, t);
-                stack.push((indent, id));
-            }
-        }
+        lines.push(lists::Line { indent, text: t.trim_end().into(), link: None });
     }
-    roots
+    lists::grow(lines)
 }
 
 /// Dieselbe Gliederung als verschachtelte Liste in HTML, damit Textverarbeitungen echte Aufzählungen

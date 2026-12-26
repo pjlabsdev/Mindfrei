@@ -53,3 +53,27 @@ fn the_selected_topic_and_notices_are_spoken() {
     let first = status(&mut p);
     assert!(first.starts_with(&p.app.s.map.nodes[id].text) && first.contains("Ebene 1") && first.contains("Notiz"), "{first}");
 }
+
+#[test]
+fn a_new_format_is_spoken_until_another_topic_is_chosen() {
+    crate::i18n::set(Some("de"));
+    let mut p = probe();
+    let kids = p.app.s.map.nodes[p.app.s.map.root].children.clone();
+    p.app.pick_topic(kids[0]);
+    p.app.run("node.italic");
+    assert_eq!(p.app.spoken(), "Kursiv ein");
+    p.app.run("node.italic");
+    assert_eq!(p.app.spoken(), "Kursiv aus");
+    // auch beim Schreiben, wo sonst das Feld selbst spricht
+    p.app.start_edit(kids[0], false, None);
+    p.frames(vec![], 2);
+    p.app.run("node.underline");
+    assert!(p.app.spoken().starts_with("Unterstrichen ein"), "{}", p.app.spoken());
+    p.app.commit_edit();
+    p.app.exec("node.font", json!({"id": kids[0], "size": 21.5}));
+    assert_eq!(p.app.spoken(), "Schriftgröße: 21,5 Pt.");
+    p.app.exec("edit.undo", json!({}));
+    assert!(p.app.spoken().starts_with("Schriftgröße: "), "auch beim Rückgängigmachen");
+    p.app.pick_topic(kids[1]);
+    assert!(p.app.spoken().starts_with(&p.app.s.map.nodes[kids[1]].text));
+}

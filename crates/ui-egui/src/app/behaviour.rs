@@ -162,6 +162,8 @@ pub(super) struct Behaviour {
     pub(super) auto_symbols: bool,
     /// beim Schreiben zwei Großbuchstaben am Wortanfang korrigieren
     pub(super) auto_capitals: bool,
+    /// beim Schreiben gerade Anführungszeichen durch die der Sprache ersetzen
+    pub(super) auto_quotes: bool,
     /// fehlt beim Einfügen das Leerzeichen nach dem Satzende, eins ergänzen
     pub(super) paste_spacing: bool,
     /// ein PDF nach dem Erstellen gleich öffnen
@@ -200,6 +202,7 @@ impl Default for Behaviour {
             mini: MiniBar::default(),
             auto_symbols: true,
             auto_capitals: true,
+            auto_quotes: true,
             paste_spacing: true,
             open_pdf: true,
             own_window: true,

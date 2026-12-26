@@ -4662,3 +4662,11 @@ Hier neu anlegen	Create again here
 Beim Einfügen fehlendes Leerzeichen nach einem Satz ergänzen	Add a missing space after a sentence when pasting
 Gilt beim Schreiben in einem Punkt, wenn Text direkt hinter einen Punkt, ein Ausrufezeichen oder ein Fragezeichen kommt. Adressen und Zahlen bleiben unverändert.	Applies while writing in a topic, when text lands directly after a period, an exclamation mark or a question mark. Addresses and numbers stay unchanged.
 Reduziert das System Bewegungen (Bedienungshilfen), bleiben sie auch hier aus. Dann blinkt auch die Schreibmarke nicht.	If the system reduces motion (accessibility settings), animations stay off here too. The text cursor then does not blink either.
+Dateien als Unterpunkte	Files as subtopics
+{} Dateien hinzugefügt	{} files added
+Diese Bilder ließen sich nicht lesen: {}	These pictures could not be read: {}
+Gerade Anführungszeichen durch typografische ersetzen	Replace straight quotes with typographic ones
+Beim Schreiben wird "so" zu „so“ und geht's zu geht’s. Welche Zeichen es sind, richtet sich nach der Sprache des Wörterbuchs.	While typing, "so" becomes “so” and it's becomes it’s. Which characters are used depends on the language of the dictionary.
+{} ein	{} on
+{} aus	{} off
+keine Dateien	no files

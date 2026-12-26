@@ -265,6 +265,9 @@ pub(super) struct Settings {
     /// zuletzt im Fenster „Farben“ gewählte Farben (`#rrggbb`)
     #[serde(default)]
     pub(super) recent_colors: Vec<String>,
+    /// zuletzt gewählte Schriften, neueste zuerst
+    #[serde(default)]
+    pub(super) recent_fonts: Vec<String>,
     /// falsch geschriebene Wörter beim Schreiben unterstreichen
     #[serde(default = "yes")]
     pub(super) spell_check: bool,
@@ -369,6 +372,7 @@ impl Default for Settings {
             custom_keys: Vec::new(),
             designs: Vec::new(),
             recent_colors: Vec::new(),
+            recent_fonts: Vec::new(),
             spell_check: true,
             spell_lang: None,
             outline_narrow: false,

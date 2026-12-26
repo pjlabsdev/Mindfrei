@@ -133,6 +133,14 @@ pub(super) fn wake_front(ctx: &egui::Context) {
     refresh(ctx);
 }
 
+/// Aus jedem Thread: Jedes Fenster zeichnet sich neu.
+#[cfg(target_os = "linux")]
+pub(super) fn wake_all(ctx: &egui::Context) {
+    let ids = OPEN.lock().unwrap_or_else(PoisonError::into_inner).clone();
+    ids.into_iter().for_each(|id| ctx.request_repaint_of(id));
+    ctx.request_repaint_of(ViewportId::ROOT);
+}
+
 /// Lässt das erste Fenster die Liste der Fenster neu lesen, auch wenn es versteckt ist.
 fn refresh(ctx: &egui::Context) {
     ctx.send_viewport_cmd_to(ViewportId::ROOT, ViewportCommand::RequestPaintWhileHidden);
@@ -447,6 +455,8 @@ impl eframe::App for Windows {
 
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
         one_program::resign();
+        #[cfg(target_os = "linux")]
+        drops::wayland::stop();
         let (slots, printing) = desk(|d| (std::mem::take(&mut d.slots), std::mem::take(&mut d.printing)));
         for mut app in slots.into_iter().filter_map(|s| s.app).chain(printing) {
             app.finish_printing(std::time::Duration::from_secs(20));

@@ -33,6 +33,8 @@ impl Mindfrei {
         in_turn::install(&cc.egui_ctx);
         mindfrei_core::spell::warm_up();
         notch::install(&cc.egui_ctx);
+        #[cfg(target_os = "linux")]
+        drops::wayland::listen(cc);
         let mut app = Self::with_settings(&cc.egui_ctx, settings);
         // schon das Öffnen der ersten Datei gehört ins Protokoll
         app.sync_devlog();
@@ -89,6 +91,7 @@ impl Mindfrei {
         crate::i18n::set(language.as_deref());
         let themes = theme::themes();
         settings.behaviour.apply();
+        ribbon::set_recent_fonts(settings.recent_fonts.clone());
         let mut app = Self {
             s: Session::new(welcome::welcome_map()),
             beh: settings.behaviour.clone(),
@@ -154,6 +157,8 @@ impl Mindfrei {
             replace_case: false,
             replace_word: false,
             auto_fix: Default::default(),
+            dropped: Default::default(),
+            said: None,
             last_find: String::new(),
             extended: Vec::new(),
             replace_notes: false,

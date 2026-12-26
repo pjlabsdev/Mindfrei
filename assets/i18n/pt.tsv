@@ -4662,3 +4662,11 @@ Hier neu anlegen	Criar de novo aqui
 Beim Einfügen fehlendes Leerzeichen nach einem Satz ergänzen	Adicionar ao colar o espaço que falta depois de uma frase
 Gilt beim Schreiben in einem Punkt, wenn Text direkt hinter einen Punkt, ein Ausrufezeichen oder ein Fragezeichen kommt. Adressen und Zahlen bleiben unverändert.	Vale ao escrever em um tópico, quando o texto fica logo depois de um ponto, um ponto de exclamação ou de interrogação. Endereços e números não mudam.
 Reduziert das System Bewegungen (Bedienungshilfen), bleiben sie auch hier aus. Dann blinkt auch die Schreibmarke nicht.	Se o sistema reduz os movimentos (acessibilidade), as animações também ficam desativadas aqui. O cursor de texto também não pisca.
+Dateien als Unterpunkte	Arquivos como subtópicos
+{} Dateien hinzugefügt	{} arquivos adicionados
+Diese Bilder ließen sich nicht lesen: {}	Não foi possível ler estas imagens: {}
+Gerade Anführungszeichen durch typografische ersetzen	Substituir aspas retas por aspas tipográficas
+Beim Schreiben wird "so" zu „so“ und geht's zu geht’s. Welche Zeichen es sind, richtet sich nach der Sprache des Wörterbuchs.	Ao escrever, "sol" vira “sol” e d'água vira d’água. Os sinais dependem do idioma do dicionário.
+{} ein	{}: ativado
+{} aus	{}: desativado
+keine Dateien	nenhum arquivo

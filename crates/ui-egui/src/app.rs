@@ -98,6 +98,7 @@ mod measure;
 mod bend_drag;
 mod drag_group;
 mod drags;
+mod drops;
 mod canvas;
 mod still;
 mod confirm;
@@ -292,6 +293,9 @@ pub struct Mindfrei {
     ctx: Option<egui::Context>,
     sel_arrow: Option<usize>,
     auto_fix: auto_fix::AutoFix,
+    dropped: drops::Dropped,
+    /// zuletzt geändertes Format, für Vorleseprogramme
+    said: Option<(NodeId, String)>,
     link_from: Option<NodeId>,
     /// Umschalt+Pfeil: die Punkte, über die die Auswahl vom Ausgangspunkt aus gewachsen ist
     extended: Vec<NodeId>,

@@ -149,10 +149,12 @@ impl Mindfrei {
         let page_before = (self.s.map.page_index, self.s.map.page_count());
         let sel = self.s.sel;
         let own = self.names_selected(&params);
+        let format = spoken::Format::of(self);
         let ends = |app: &Self| app.sel_arrow.and_then(|i| app.s.map.arrows.get(i)).map(|a| (a.from, a.to, app.s.map.arrows.len()));
         let arrow = ends(self);
         match self.s.execute(id, params) {
             Ok(v) => {
+                self.say_format(&format);
                 // ein anderer Punkt ist ausgewählt (etwa ein neuer): alles Übrige ist es nicht mehr
                 if self.s.sel != sel {
                     self.multi.clear();

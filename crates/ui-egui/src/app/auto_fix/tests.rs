@@ -64,8 +64,24 @@ fn pasted_text_and_switched_off_rules_stay() {
     p.app.commit_edit();
     assert_eq!(p.app.s.map.nodes[id].text, "Plan ZWei --> (c)");
     let (mut p, id) = start(View::Map);
-    (p.app.beh.auto_symbols, p.app.beh.auto_capitals) = (false, false);
-    kind(&mut p, " ZWei (c)");
+    (p.app.beh.auto_symbols, p.app.beh.auto_capitals, p.app.beh.auto_quotes) = (false, false, false);
+    kind(&mut p, " ZWei (c) \"x\"");
     p.app.commit_edit();
-    assert_eq!(p.app.s.map.nodes[id].text, "Plan ZWei (c)");
+    assert_eq!(p.app.s.map.nodes[id].text, "Plan ZWei (c) \"x\"");
+}
+
+#[test]
+fn quotes_follow_the_language_of_the_dictionary() {
+    for (lang, want) in [("de_AT", "Plan „so“ geht’s"), ("en_GB", "Plan “so” geht’s"), ("fr_FR", "Plan «\u{a0}so\u{a0}» geht’s")] {
+        let (mut p, _) = start(View::Map);
+        p.app.spell_lang = Some(lang.into());
+        kind(&mut p, " \"so\" geht's");
+        assert_eq!(text(&p), want);
+    }
+    let (mut p, _) = start(View::Map);
+    p.app.spell_lang = Some("de_DE".into());
+    kind(&mut p, " \"");
+    press(&mut p, Key::Z, ctrl());
+    kind(&mut p, "x\"");
+    assert_eq!(text(&p), "Plan \"x\"", "einmal abgelehnt, bleiben sie gerade");
 }

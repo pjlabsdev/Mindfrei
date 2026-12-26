@@ -85,7 +85,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 - The map lies on a canvas that you move with the right mouse button, by holding the space bar or with the scroll bars.
 - `⌘` plus the mouse wheel zooms; on a trackpad you can also pinch with two fingers.
 - Dragging on empty space draws a selection box (you can switch this to moving the canvas in the settings).
-- Right-clicking a topic or empty space opens a context menu with the matching commands. For a topic, cut, copy and paste come first, followed by text, **Add** (link, comment, note …), **Font …** and **Paragraph …**; if it has a picture, also **Change picture …** and **Save picture …**.
+- Right-clicking a topic or empty space opens a context menu with the matching commands. For a topic, cut, copy and paste come first, followed by text, **Add** (link, comment, note …), **Font …** and **Paragraph …**; if it has a picture, also **Change picture …** and **Save picture …**. On a Mac, holding Ctrl while clicking does the same.
 - A mini toolbar with font, size, bold and color appears above the selected topic. Drag it by the dots at its left edge to a fixed place; double-click the dots to bring it back to the topic. The button on the right collapses it to a circle, and a click on the circle expands it again. Turn it on or off under **View › Mini toolbar**, by right-clicking the empty canvas (**Mini toolbar on/off**) or in the settings under **General**.
 
 ## Status bar and side panel
@@ -139,7 +139,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 
 ## Copy, paste, duplicate
 
-- `⌘C`, `⌘X` and `⌘V` copy, cut and paste, always with all subtopics. Copied topics also go to the clipboard as indented text, so you can paste them into other programs. Word processors such as Word turn it into a real bulleted list with levels.
+- `⌘C`, `⌘X` and `⌘V` copy, cut and paste, always with all subtopics. Copied topics also go to the clipboard as indented text, so you can paste them into other programs. Word processors such as Word turn it into a real bulleted list with levels. The other way round, lists from Word, LibreOffice or the browser keep their levels when pasted.
 - Text from other programs becomes an outline when pasted: every line a topic, indentation makes subtopics. In the options you can choose “As one topic” or “Ask every time” instead.
 - **Paste special** (Home › Paste) asks how to paste: as an outline, as a table, as a single topic or as plain text. `⇧⌥⌘V` pastes just the text right away.
 - **Copy as** and **Paste as** (right-click the topic, or Home › Clipboard, arrow beside the button): copy only the text, only the topic without subtopics, or a single item such as note, link, image or table. When pasting, keep everything, use the destination formatting, insert only the text or leave out the subtopics. You set what `⌘C` and `⌘V` do in the settings.
@@ -169,7 +169,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 - The `space bar` collapses or expands the branch of the selected topic. Collapsed topics show a small plus with the number of hidden topics.
 - **View › Collapse all** and **Expand all** work on the whole map; **Collapse branch** next to them affects only the selected topic.
 
-With a screen reader (VoiceOver, Windows Narrator, NVDA, Orca) you hear the selected topic with its level and number of subtopics as you move with the arrow keys, and every notice. Fields and buttons say their names.
+With a screen reader (VoiceOver, Windows Narrator, NVDA, Orca) you hear the selected topic with its level and number of subtopics as you move with the arrow keys, and every notice. Fields and buttons say their names. When you change the font, size or alignment, you hear the new format, for example “Bold on”.
 
 ## Zoom
 
@@ -216,7 +216,7 @@ A topic carries more than its text. You find everything below on the **Insert** 
 
 ## Picture and clip art
 
-- **Picture** inserts a picture into the topic. You can also simply drag an image file onto the topic.
+- **Picture** inserts a picture into the topic. You can also simply drag an image file onto the topic. Several pictures or other files dropped at once each get a subtopic of their own.
 - When a topic has an image, the button offers more tools: rotate, flip, crop, size and position of the image relative to the text.
 - While a topic with a picture is selected, the **Picture Format** tab appears at the end of the tabs; double-clicking the picture opens it. It holds brightness, contrast and saturation, color, effects and transparency, ready-made picture styles, shape, border and shadow, the alt text, the position relative to the text, rotating, flipping, cropping and the exact size in centimeters.
 - Corrections, styles and borders do not change the inserted picture: **Reset** restores it. Rotating, cropping and **Compress** change the picture data and can be undone with `⌘Z`.
@@ -298,7 +298,7 @@ Select a topic or a relationship. Round handles appear on the line; drag them to
 
 ## Font (Home tab)
 
-- Font and font size for the selected topics. Mindfrei ships 100 fonts (sans serif, serif, monospace, handwriting, headings), so maps look the same on every computer; below them are the fonts installed on your computer. The search box also finds “Calibri” or “Arial” and shows a free font with the same widths. You can type any number from 1 to 400 into the size box, including 11.5. The same box with its list is on the mini toolbar above the selected topic, in the **Font** window and in the **Properties** pane on the right.
+- Font and font size for the selected topics. Mindfrei ships 100 fonts (sans serif, serif, monospace, handwriting, headings), so maps look the same on every computer; below them are the fonts installed on your computer. The search box also finds “Calibri” or “Arial” and shows a free font with the same widths. You can type any number from 1 to 400 into the size box, including 11.5. The same box with its list is on the mini toolbar above the selected topic, in the **Font** window and in the **Properties** pane on the right. The five fonts you chose last are at the top of the list.
 - `⇧⌘>` and `⇧⌘<` make the font one step bigger or smaller; `⌘]` and `⌘[` by 1 point.
 - Bold `⌘B`, italic `⌘I`, underline `⌘U`, strikethrough.
 - Font color and highlight (fill color of the topic, also “No color”).
@@ -631,7 +631,7 @@ Below the preview you can zoom in and out, show the page width or choose **Fit t
 
 ## Find and replace
 
-- `⌘F` puts the cursor into the search box on the right of the ribbon. Matches are highlighted while you type; `Enter` jumps to the next one. The list on the left shows every match, including those in notes, tables and comments; a click takes you there.
+- `⌘F` puts the cursor into the search box on the right of the ribbon. Matches are highlighted while you type; `Enter` jumps to the next one. The list on the left shows every match, including those in notes, tables and comments; a click takes you there. Straight quotes, `'` and spaces also find their typographic form, so `"so"` also finds “so”.
 - `⌘H` opens **Find and replace**. The window stays open while you work in the map. **Find next** shows the next match, **Replace** changes the selected topic and moves on. **Find whole words only** finds “art” but not “party”. `⇧F4` finds the next match without the window.
 
 ## Spelling
@@ -641,7 +641,7 @@ Below the preview you can zoom in and out, show the page width or choose **Fit t
 - **Right-click while typing** on an underlined word to see suggestions. Click one to replace the word. Below them are **Ignore**, **Add to dictionary** and the clipboard.
 - Mindfrei uses the dictionaries installed on the system (Hunspell, for example from LibreOffice). On a Mac it also works without them: the system itself then checks, as in Mail and Notes. You choose the dictionary under **Review › Language**. Words you add go into your personal dictionary.
 - **Word count** gives the topics, words and characters of the whole map or of the selected topics.
-- **AutoCorrect:** While you type, `(c)` becomes ©, `-->` becomes → and “TWo” becomes “Two”. `⌘Z` right afterwards restores what you typed. You can switch it off under **File › Settings › Spelling**.
+- **AutoCorrect:** While you type, `(c)` becomes ©, `-->` becomes → and “TWo” becomes “Two”. Straight quotes turn into those of your dictionary’s language, so `"so"` becomes “so”. `⌘Z` right afterwards restores what you typed. You can switch it off under **File › Settings › Spelling**.
 
 # Settings {#einstellungen}
 

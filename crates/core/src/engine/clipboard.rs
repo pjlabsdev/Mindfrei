@@ -275,7 +275,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             s.clipboard = Some(Clipboard { clips, cross, part: None });
             Ok(v)
         }),
-        cmd!("edit.paste", "Einfügen", ["Start", "Zwischenablage"], Some("Cmd+V"), "{id|path?: Ziel, as?: all|target|text|topic (all: alles behalten, target: Aussehen vom Ziel, text: nur Text, topic: ohne Unterpunkte)} – kopierte Themen; oder {text: Gliederung, as?: \"outline\"|\"one\" (one: ganzer Text als ein Punkt)}", always, |s, p| {
+        cmd!("edit.paste", "Einfügen", ["Start", "Zwischenablage"], Some("Cmd+V"), "{id|path?: Ziel, as?: all|target|text|topic (all: alles behalten, target: Aussehen vom Ziel, text: nur Text, topic: ohne Unterpunkte)} – kopierte Themen; oder {text: Gliederung, as?: \"outline\"|\"one\" (one: ganzer Text als ein Punkt), html?: derselbe Inhalt als HTML, seine Listen und Überschriften geben die Ebenen vor}", always, |s, p| {
             let parent = s.target(p)?;
             let how = str_param(p, "as");
             let Some(t) = str_param(p, "text") else {
@@ -295,7 +295,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             let subs: Vec<Map> = match how {
                 Some("one") if t.trim().is_empty() => Vec::new(),
                 Some("one") => vec![Map::new(t.trim())],
-                _ => parse_outline(t),
+                _ => str_param(p, "html").and_then(lists::from_html).map_or_else(|| parse_outline(t), lists::grow),
             };
             if subs.is_empty() {
                 return Err("nichts zum Einfügen".into());

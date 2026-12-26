@@ -1,7 +1,10 @@
 //! AutoKorrektur beim Schreiben wie in Word: Zeichenfolgen werden zu Symbolen, zwei Großbuchstaben
-//! am Wortanfang zu einem.
+//! am Wortanfang zu einem, gerade Anführungszeichen zu typografischen.
 
 use std::ops::Range;
+
+mod quotes;
+pub use quotes::Quotes;
 
 /// Was ersetzt wird, längere Folgen vor kürzeren mit demselben Ende.
 const SYMBOLS: [(&str, &str); 10] = [
@@ -25,6 +28,8 @@ const TWO_CAPITALS: [&str; 18] = ["KFz", "LKw", "PKw", "KBit", "MBit", "GBit", "
 pub struct Rules {
     pub symbols: bool,
     pub capitals: bool,
+    /// Zeichen der Sprache, `None` = gerade lassen
+    pub quotes: Option<Quotes>,
 }
 
 /// Eine Ersetzung: Bytes `range` durch `with`.
@@ -49,6 +54,9 @@ pub fn after_typing(text: &str, cursor: usize, rules: Rules) -> Option<Fix> {
                 return Some(Fix { range: start..cursor, with: to.into() });
             }
         }
+    }
+    if let Some(f) = rules.quotes.and_then(|q| q.after_typing(head)) {
+        return Some(f);
     }
     // erst das Zeichen hinter dem Wort zeigt, dass es fertig ist
     let last = head.chars().next_back().filter(|c| rules.capitals && !c.is_alphanumeric() && !matches!(c, '_' | '@' | '/' | '\\'))?;
@@ -97,13 +105,13 @@ pub fn space_missing(before: &str, pasted: &str) -> bool {
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use super::*;
 
-    const ALL: Rules = Rules { symbols: true, capitals: true };
+    const ALL: Rules = Rules { symbols: true, capitals: true, quotes: None };
 
     /// Tippt den Text Zeichen für Zeichen und übernimmt ihn.
-    fn typed(text: &str, rules: Rules) -> String {
+    pub(super) fn typed(text: &str, rules: Rules) -> String {
         let mut out = String::new();
         for c in text.chars() {
             out.push(c);
@@ -125,7 +133,7 @@ mod tests {
         for same in ["(a)", "--", "----->", "=====>", "a.b", "1 < 2"] {
             assert_eq!(typed(same, ALL), same);
         }
-        assert_eq!(typed("(c) ZWei", Rules { symbols: false, capitals: false }), "(c) ZWei");
+        assert_eq!(typed("(c) ZWei", Rules { symbols: false, capitals: false, quotes: None }), "(c) ZWei");
         assert_eq!(after_typing("ä(c", 1, ALL), None, "mitten in einem Zeichen");
     }
 

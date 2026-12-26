@@ -367,6 +367,7 @@ impl Mindfrei {
             spell_lang: self.spell_lang.clone(),
             designs: self.designs.clone(),
             recent_colors: self.recent_colors.clone(),
+            recent_fonts: ribbon::recent_fonts(),
             show_panel: self.show_panel,
             pane_page: self.pane_page,
             behaviour: self.beh.clone(),
