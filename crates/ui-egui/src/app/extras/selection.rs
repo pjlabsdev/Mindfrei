@@ -5,7 +5,7 @@ use super::*;
 const OWN_FORMAT: &str = "Von diesem Punkt stammt das Format. Einen anderen Punkt nehmen.";
 
 impl Mindfrei {
-    /// Ausgewählter Punkt plus Mehrfachauswahl.
+    /// Ausgewählter Punkt plus Mehrfachauswahl, diese immer in derselben Reihenfolge.
     pub(in crate::app) fn targets(&self) -> Vec<NodeId> {
         let mut v = vec![self.s.sel];
         for &m in &self.multi {
@@ -13,6 +13,7 @@ impl Mindfrei {
                 v.push(m);
             }
         }
+        v[1..].sort_unstable();
         v
     }
 

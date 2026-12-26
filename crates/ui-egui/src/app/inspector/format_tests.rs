@@ -29,6 +29,26 @@ fn the_command_opens_the_pane_and_tabs_switch_pages() {
 }
 
 #[test]
+fn content_is_the_first_tab_and_open_by_default() {
+    assert_eq!(Page::default(), Page::Content);
+    let mut app = start();
+    let x = ["Inhalt", "Formoptionen", "Textoptionen"].map(|t| at(&mut app, t).unwrap_or_else(|| panic!("„{t}“ fehlt")).x);
+    assert!(x[0] < x[1] && x[1] < x[2], "Reihenfolge der Reiter: {x:?}");
+}
+
+/// Die Mehrfachauswahl liegt ungeordnet vor; im Kopf des Reiters „Inhalt“ stehen ihre Namen trotzdem fest.
+#[test]
+fn selected_topics_are_always_listed_in_the_same_order() {
+    let mut app = start();
+    let root = app.s.map.root;
+    let ids: Vec<_> = (0..12).map(|i| app.s.map.add_child(root, &format!("Punkt {i}"))).collect();
+    for _ in 0..5 {
+        app.multi = ids.iter().copied().collect();
+        assert_eq!(app.targets(), [&[app.s.sel], &ids[..]].concat());
+    }
+}
+
+#[test]
 fn every_choice_is_one_step_for_all_selected_topics() {
     let mut app = start();
     app.pane_page = Page::Fill;
