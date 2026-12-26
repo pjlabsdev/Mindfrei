@@ -4263,6 +4263,17 @@ Zeilenabstandsoptionen …	Options d’interligne …
 Einzug verkleinern: eine Ebene höher (⌘←)	Diminuer le retrait : un niveau plus haut (⌘←)
 Einzug vergrößern: eine Ebene tiefer (⌘→)	Augmenter le retrait : un niveau plus bas (⌘→)
 Nicht gespeichert: Die Datei wurde von einem anderen Programm geändert	Non enregistré : un autre programme a modifié le fichier
+„{}“ hat inzwischen jemand anders geändert.	Quelqu’un d’autre a modifié « {} » entre-temps.
+Beim Zusammenführen bleiben die Änderungen von beiden erhalten. Haben beide denselben Text geändert, gilt Ihrer; den anderen finden Sie unter „Überprüfen“.	La fusion conserve les modifications des deux côtés. Si le même texte a été modifié des deux côtés, le vôtre s’applique ; l’autre se trouve sous « Révision ».
+Zusammengeführt: {} geändert, {} neu, {} entfernt	Fusionné : {} modifiés, {} nouveaux, {} supprimés
+Zusammengeführt: Die andere Fassung enthielt nichts Neues	Fusionné : l’autre version ne contenait rien de nouveau
+Von beiden geändert: {}, die andere Fassung steht unter „Überprüfen“	Modifié des deux côtés : {}, l’autre version se trouve sous « Révision »
+Trotz Löschens behalten, weil daran gearbeitet wurde: {}	Conservé malgré la suppression, car quelqu’un y a travaillé : {}
+Nicht verschoben, weil beide gegensätzlich verschoben haben: {}	Non déplacé, car les deux déplacements se contredisaient : {}
+Andere Fassung zusammenführen	Fusionner une autre version
+Andere Fassung zusammenführen …	Fusionner une autre version …
+Änderungen aus einer Konfliktkopie oder einer weitergegebenen Kopie dieser Mindmap übernehmen	Reprendre les modifications d’une copie en conflit ou d’une copie transmise de cette carte mentale
+Fassungen zusammenführen	Fusionner les versions
 Unter anderem Namen speichern	Enregistrer sous un autre nom
 Überschreiben	Remplacer
 „{}“ wurde inzwischen von einem anderen Programm geändert.	« {} » a été modifié entre-temps par un autre programme.

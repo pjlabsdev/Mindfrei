@@ -6,7 +6,7 @@ use serde_json::json;
 
 /// Befehle, die selbst keine Bearbeitung sind, auch wenn sich die Map mit ihnen ändert.
 pub(crate) fn is_no_edit(id: &str) -> bool {
-    id.starts_with("track.") || matches!(id, "edit.undo" | "edit.redo" | "file.restoreVersion" | "file.embedImages")
+    id.starts_with("track.") || matches!(id, "edit.undo" | "edit.redo" | "file.restoreVersion" | "file.mergeVersions" | "file.embedImages")
 }
 
 /// Wer gerade ändert und wann.
@@ -35,11 +35,16 @@ impl Session {
         }
         let Some(old) = self.tracked.take().filter(|t| self.same_document(t)) else { return self.tracked = Some(self.map.clone()) };
         if old != self.map {
-            let author = if self.author.trim().is_empty() { "Mindfrei".into() } else { self.author.trim().to_string() };
+            let author = self.track_name();
             record(&old, &mut self.map, &Stamp { author, date: crate::comments::now() }, self.sel);
             return self.tracked = Some(self.map.clone());
         }
         self.tracked = Some(old);
+    }
+
+    /// Name an den eigenen Änderungen.
+    pub(crate) fn track_name(&self) -> String {
+        if self.author.trim().is_empty() { "Mindfrei".into() } else { self.author.trim().to_string() }
     }
 
     /// Der jetzige Stand gilt als aufgezeichnet: nach Rückgängig, Annehmen, Seitenwechsel.

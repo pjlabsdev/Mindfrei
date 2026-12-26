@@ -24,7 +24,7 @@ pub use clipboard::*;
 pub use lists::is_list;
 pub use helpers::*;
 pub use history::History;
-pub(crate) use session::node_at;
+pub(crate) use session::{fingerprint, node_at, same_file};
 /// Ergebnis eines Befehls auf einer Kopie der Map, siehe [`Session::trial`].
 pub fn trial(map: &Map, sel: NodeId, ids: &[NodeId], id: &str, params: &Json) -> Option<Map> {
     Session::trial(map, sel, ids, id, params)
@@ -141,6 +141,8 @@ pub struct Session {
     /// Datei und Prüfsumme ihres Inhalts, wie sie zuletzt gelesen oder geschrieben wurde: schützt
     /// Änderungen anderer Programme beim Speichern.
     pub disk: Option<(PathBuf, u64)>,
+    /// aus welchen Fassungen die Datei entstand und welche davon bekannt sind
+    pub(crate) line: crate::merge::Line,
     /// laufende Aufnahme eines Makros
     pub recorder: Option<crate::macros::Recorder>,
     /// letzter Schritt an einem Thema, für `edit.repeat`
@@ -207,6 +209,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
             .chain(crate::speech::specs())
             .chain(crate::comments::specs())
             .chain(crate::track::specs())
+            .chain(crate::merge::specs())
             .chain(crate::sheet::specs())
             .chain(crate::grid::specs())
             .chain(crate::standard::specs())

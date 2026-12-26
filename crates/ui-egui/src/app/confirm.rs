@@ -97,24 +97,35 @@ impl Mindfrei {
             return;
         }
         let name = self.title_text();
-        let (what, why, replace) = if self.disk_gone {
+        const MERGE: &str = "Zusammenführen";
+        const OTHER: &str = "Unter anderem Namen speichern";
+        let (what, why, first, second) = if self.disk_gone {
             (
                 crate::i18n::trf("„{}“ wurde inzwischen verschoben, umbenannt oder gelöscht.", &[&name]),
                 crate::i18n::tr("Mindfrei legt die Datei nicht von selbst neu an, denn nach einem Verschieben gäbe es sie sonst zweimal."),
+                OTHER,
                 "Hier neu anlegen",
+            )
+        } else if self.disk_merge {
+            (
+                crate::i18n::trf("„{}“ hat inzwischen jemand anders geändert.", &[&name]),
+                crate::i18n::tr("Beim Zusammenführen bleiben die Änderungen von beiden erhalten. Haben beide denselben Text geändert, gilt Ihrer; den anderen finden Sie unter „Überprüfen“."),
+                MERGE,
+                OTHER,
             )
         } else {
             (
                 crate::i18n::trf("„{}“ wurde inzwischen von einem anderen Programm geändert.", &[&name]),
                 crate::i18n::tr("Beim Überschreiben gehen die Änderungen des anderen Programms verloren. Unter anderem Namen bleiben beide Fassungen erhalten."),
+                OTHER,
                 "Überschreiben",
             )
         };
         let r = Dialog::new("Mindfrei")
             .id("dateikonflikt")
             .width(420.0)
-            .button("Unter anderem Namen speichern", Role::Default)
-            .button(replace, Role::Plain)
+            .button(first, Role::Default)
+            .button(second, Role::Plain)
             .button("Abbrechen", Role::Cancel)
             .show(ctx, |ui| {
                 ui.label(crate::app::dialog::lead(ui, what));
@@ -123,9 +134,11 @@ impl Mindfrei {
             });
         let choice = if r.cancel {
             Decision::Cancel
-        } else if r.is("Unter anderem Namen speichern") {
+        } else if r.is(OTHER) {
             Decision::Accept
-        } else if r.is(replace) {
+        } else if r.is(MERGE) {
+            Decision::Merge
+        } else if r.is(first) || r.is(second) {
             Decision::Discard
         } else {
             return;
@@ -136,11 +149,12 @@ impl Mindfrei {
         }
     }
 
-    /// Accept: unter anderem Namen, Discard: die fremde Fassung ersetzen oder die verschwundene neu
+    /// Merge: zusammenführen, Accept: unter anderem Namen, Discard: die fremde Fassung ersetzen oder die verschwundene neu
     /// anlegen, Cancel: nichts speichern.
     pub(super) fn resolve_disk_conflict(&mut self, choice: Decision) {
         self.disk_conflict = false;
         let saved = match choice {
+            Decision::Merge => self.merge_and_save(),
             Decision::Accept => self.save(true),
             Decision::Discard => {
                 // die bekannte Prüfsumme vergessen: das nächste Speichern ersetzt die Datei
@@ -168,7 +182,7 @@ impl Mindfrei {
         self.dialog_error = None;
         let pending = std::mem::replace(&mut self.pending, Pending::None);
         match choice {
-            Decision::Cancel => {}
+            Decision::Cancel | Decision::Merge => {}
             Decision::Discard if pending == Pending::Close => {
                 self.s.dirty = false;
                 self.discarded = true;

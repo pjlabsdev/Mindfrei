@@ -44,10 +44,16 @@ impl Delta {
 #[derive(Clone, Debug, Default)]
 pub struct History {
     top: Option<(String, Map)>,
+    /// so viele fremde Fassungen steckten in `top`, als es entstand
+    top_merges: usize,
     /// ältere Schritte, jeder auf den nächsten in der Liste (der letzte auf `top`) bezogen
-    older: std::collections::VecDeque<(String, Delta)>,
+    older: std::collections::VecDeque<(String, Delta, usize)>,
     /// je hinzugekommener Schritte, auch der längst wieder entfernten
     pushed: u64,
+    /// so viele fremde Fassungen stecken in der jetzigen Map ([`crate::merge`])
+    pub merges: usize,
+    /// so viele steckten im zuletzt herausgenommenen Schritt
+    pub popped_merges: usize,
 }
 
 impl History {
@@ -60,7 +66,7 @@ impl History {
     }
 
     pub fn clear(&mut self) {
-        *self = Self { pushed: self.pushed, ..Self::default() };
+        *self = Self { pushed: self.pushed, merges: self.merges, ..Self::default() };
     }
 
     /// Wie viele Schritte je hinzugekommen sind. Anders als die Länge wächst die Zahl auch dann
@@ -72,14 +78,19 @@ impl History {
     pub fn push(&mut self, step: (String, Map)) {
         self.pushed += 1;
         if let Some((label, map)) = self.top.take() {
-            self.older.push_back((label, Delta::new(map, &step.1)));
+            self.older.push_back((label, Delta::new(map, &step.1), self.top_merges));
         }
         self.top = Some(step);
+        self.top_merges = self.merges;
     }
 
     pub fn pop(&mut self) -> Option<(String, Map)> {
         let step = self.top.take()?;
-        self.top = self.older.pop_back().map(|(label, d)| (label, d.restore(&step.1)));
+        self.popped_merges = self.top_merges;
+        self.top = self.older.pop_back().map(|(label, d, merges)| {
+            self.top_merges = merges;
+            (label, d.restore(&step.1))
+        });
         Some(step)
     }
 
@@ -102,9 +113,17 @@ impl History {
         self.older.drain(..drop.min(self.older.len()));
     }
 
+    /// Vergisst Schritte, die weniger als `least` fremde Fassungen enthalten.
+    pub fn forget_before(&mut self, least: usize) {
+        if self.top.is_some() && self.top_merges < least {
+            self.clear();
+        }
+        self.older.retain(|s| s.2 >= least);
+    }
+
     /// Zahl der Punkte, die der Verlauf zusätzlich zum neuesten Stand im Speicher hält.
     #[cfg(test)]
     pub(super) fn stored_nodes(&self) -> usize {
-        self.older.iter().map(|(_, d)| d.nodes.len() + d.pages.iter().flatten().map(|p| p.map.nodes.len()).sum::<usize>()).sum()
+        self.older.iter().map(|(_, d, _)| d.nodes.len() + d.pages.iter().flatten().map(|p| p.map.nodes.len()).sum::<usize>()).sum()
     }
 }

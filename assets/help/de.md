@@ -588,6 +588,10 @@ Bei jedem Speichern hebt Mindfrei die vorige Fassung auf (bis zu 50 je Datei). *
 
 ## Zusammenführen
 
+**Mehrere arbeiten an einer Mindmap:** Legen Sie die Datei in einen gemeinsamen Cloud-Ordner (zum Beispiel iCloud, OneDrive, Dropbox oder Nextcloud). Hat jemand anders sie inzwischen gespeichert, fragt Mindfrei beim Speichern nach. **Zusammenführen** behält die Änderungen von beiden. Haben beide denselben Text geändert, gilt Ihrer, und der andere steht als Änderung unter **Überprüfen**. Ein gelöschter Ast bleibt, wenn jemand anders darin gearbeitet hat. `⌘Z` nimmt danach nur Ihre eigenen Schritte zurück.
+
+Hat die Cloud eine Konfliktkopie angelegt, holt **Informationen › Andere Fassung zusammenführen** deren Änderungen in die offene Mindmap.
+
 **Informationen › Dateien zusammenführen** übernimmt eine andere Map als Hauptast oder als weitere Seiten.
 
 ## Exportieren

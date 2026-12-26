@@ -184,6 +184,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 s.map = m;
                 s.path = None;
                 s.password = None;
+                s.line = Default::default();
                 s.undo.clear();
                 s.redo.clear();
                 s.new_document = true;
