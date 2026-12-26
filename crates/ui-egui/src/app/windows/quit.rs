@@ -72,9 +72,12 @@ impl Desk {
         let open = self.slots.iter_mut().find_map(|s| s.app.as_mut().is_some_and(|a| !a.may_leave()).then_some(s.id));
         match open {
             Some(id) => {
-                self.quit = Quit::Asked(id, false);
                 raise(ctx, id);
-                ctx.send_viewport_cmd_to(id, ViewportCommand::Close);
+                // ein Fenster, das gerade erst aufgeht, kommt nach seinem ersten Bild an die Reihe
+                self.quit = if known(id) { Quit::Asked(id, false) } else { Quit::Wanted };
+                if known(id) {
+                    ctx.send_viewport_cmd_to(id, ViewportCommand::Close);
+                }
             }
             None => self.go(ctx),
         }

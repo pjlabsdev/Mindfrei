@@ -21,7 +21,9 @@ impl Desk {
             let (Some(app), Ok(new)) = (&mut s.app, serde_json::from_str(&text)) else { continue };
             app.take_shared(new);
             s.shared = app.shared_settings();
-            ctx.request_repaint_of(s.id);
+            if known(s.id) {
+                ctx.request_repaint_of(s.id);
+            }
         }
     }
 }
