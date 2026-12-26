@@ -19,6 +19,12 @@ fn short(lang: &str) -> String {
     if (2..=3).contains(&s.len()) { s } else { "en".into() }
 }
 
+/// Wörter je Minute für ein Tempo von -10 bis 10, wie der Regler von Word: ein Drittel bis dreifach.
+#[cfg(any(not(windows), test))]
+pub fn words(rate: i32) -> u32 {
+    (175.0 * 3f64.powf(f64::from(rate) / 10.0)).round() as u32
+}
+
 /// Merkt sich ein gestartetes Programm, damit [`super::stop`] es beenden kann; `false`, wenn der Auftrag schon
 /// abgelöst ist.
 fn keep(mut child: Child, ticket: u64) -> bool {
@@ -86,10 +92,13 @@ impl Voice {
 }
 
 #[cfg(target_os = "macos")]
-pub fn open(lang: &str, mute: bool, ticket: u64) -> Result<Voice> {
+pub fn open(lang: &str, rate: i32, mute: bool, ticket: u64) -> Result<Voice> {
     let mut args = Vec::new();
     if let Some(v) = Command::new("/usr/bin/say").args(["-v", "?"]).stdin(Stdio::null()).output().ok().and_then(|o| pick(&String::from_utf8_lossy(&o.stdout), lang)) {
         args.extend(["-v".to_string(), v]);
+    }
+    if rate != 0 {
+        args.extend(["-r".to_string(), words(rate).to_string()]);
     }
     if mute {
         let to = std::env::temp_dir().join(format!("mindfrei-stumm-{}.aiff", std::process::id()));
@@ -118,14 +127,15 @@ pub fn pick(list: &str, lang: &str) -> Option<String> {
 }
 
 #[cfg(not(any(windows, target_os = "macos")))]
-pub fn open(lang: &str, mute: bool, ticket: u64) -> Result<Voice> {
+pub fn open(lang: &str, rate: i32, mute: bool, ticket: u64) -> Result<Voice> {
     let lang = short(lang);
+    let pace = words(rate).to_string();
     let way = |program: &str, args: &[&str]| (program.to_string(), args.iter().map(|a| a.to_string()).collect());
     let ways = if mute {
         // spricht nicht, dauert aber einen Augenblick
         vec![way("sh", &["-c", "sleep 0.05"])]
     } else {
-        vec![way("spd-say", &["--wait", "--language", &lang]), way("espeak-ng", &["-v", &lang]), way("espeak", &["-v", &lang])]
+        vec![way("spd-say", &["--wait", "--rate", &(rate * 10).to_string(), "--language", &lang]), way("espeak-ng", &["-s", &pace, "-v", &lang]), way("espeak", &["-s", &pace, "-v", &lang])]
     };
     Ok(Voice { ticket, ways })
 }
@@ -152,13 +162,14 @@ impl Voice {
 }
 
 #[cfg(windows)]
-pub fn open(lang: &str, mute: bool, ticket: u64) -> Result<Voice> {
+pub fn open(lang: &str, rate: i32, mute: bool, ticket: u64) -> Result<Voice> {
     use std::os::windows::process::CommandExt as _;
     // immer die PowerShell von Windows: nur sie bringt System.Speech mit
     let shell = std::path::PathBuf::from(std::env::var_os("SystemRoot").unwrap_or_else(|| r"C:\Windows".into())).join(r"System32\WindowsPowerShell\v1.0\powershell.exe");
     let script = r#"$ErrorActionPreference='Stop'
 Add-Type -AssemblyName System.Speech
 $s=New-Object System.Speech.Synthesis.SpeechSynthesizer
+$s.Rate=RATE
 if('MUTE' -eq 'True'){$s.SetOutputToNull()}
 if($s.Voice.Culture.TwoLetterISOLanguageName -ne 'LANG'){
 $v=$s.GetInstalledVoices()|Where-Object{$_.Enabled -and $_.VoiceInfo.Culture.TwoLetterISOLanguageName -eq 'LANG'}|Select-Object -First 1
@@ -167,6 +178,7 @@ while($null -ne ($l=[Console]::In.ReadLine())){
 $s.Speak([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($l)))
 [Console]::Out.WriteLine('.')}"#
         .replace("LANG", &short(lang))
+        .replace("RATE", &rate.to_string())
         .replace("MUTE", if mute { "True" } else { "False" });
     let mut c = Command::new(shell);
     c.args(["-NoProfile", "-NonInteractive", "-Command", &script]).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).creation_flags(0x0800_0000);

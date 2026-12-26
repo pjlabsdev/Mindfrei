@@ -10,6 +10,9 @@ pub(super) struct Reading {
     from: (Option<PathBuf>, usize),
     /// zuletzt vorgelesener Punkt
     last: Option<NodeId>,
+    list: Vec<(NodeId, String)>,
+    /// Tempo, mit dem die Stimme gerade spricht
+    rate: i32,
 }
 
 const NAME: &str = "Laut vorlesen";
@@ -25,22 +28,42 @@ impl Mindfrei {
             return true;
         }
         self.commit_edit();
+        self.read_out(None);
+        true
+    }
+
+    /// Beginnt vorzulesen; mit `again` geht es nach neuem Tempo bei diesem Punkt weiter.
+    fn read_out(&mut self, again: Option<Vec<(NodeId, String)>>) {
         // wie markierter Text in Word: Ist mehr als das zentrale Thema gewählt, gilt es nur dafür
         let from = if self.no_topic() { vec![self.view_root.unwrap_or(self.s.map.root)] } else { self.targets_in_order() };
+        let list = again.unwrap_or_else(|| speech::passages(&self.s.map, &from));
         let ctx = self.ctx.clone();
         let step = move || {
             if let Some(c) = &ctx {
                 c.request_repaint();
             }
         };
-        match speech::start(speech::passages(&self.s.map, &from), &self.spell_lang(), cfg!(test), step) {
+        match speech::start(list.clone(), &self.spell_lang(), self.beh.speech_rate, cfg!(test), step) {
             Ok(ticket) => {
-                self.reading = Some(Reading { ticket, from: self.read_from(), last: None });
+                self.reading = Some(Reading { ticket, from: self.read_from(), last: None, list, rate: self.beh.speech_rate });
                 self.status = "Mindfrei liest vor. Esc beendet es.".into();
             }
             Err(e) => self.refuse(Some(NAME), crate::i18n::tr_dyn(&e).as_ref()),
         }
-        true
+    }
+
+    /// Neues Tempo: Der laufende Punkt beginnt damit noch einmal, sobald der Regler losgelassen ist.
+    fn follow_rate(&mut self, ctx: &egui::Context) {
+        let Some(r) = self.reading.as_ref().filter(|r| r.rate != self.beh.speech_rate) else { return };
+        if ctx.input(|i| i.pointer.any_down()) {
+            return;
+        }
+        let from = r.last.and_then(|l| r.list.iter().position(|(id, _)| *id == l)).unwrap_or(0);
+        let (rest, last) = (r.list[from..].to_vec(), r.last);
+        self.read_out(Some(rest));
+        if let Some(r) = &mut self.reading {
+            r.last = last;
+        }
     }
 
     fn read_from(&self) -> (Option<PathBuf>, usize) {
@@ -50,6 +73,7 @@ impl Mindfrei {
     /// In jedem Bild: dem Vorlesen mit der Auswahl folgen. Wer inzwischen etwas anderes auswählt oder
     /// schreibt, wird dabei nicht gestört.
     pub(super) fn follow_speech(&mut self, ctx: &egui::Context) {
+        self.follow_rate(ctx);
         let Some(r) = &self.reading else { return };
         let (ticket, last) = (r.ticket, r.last);
         if r.from != self.read_from() {

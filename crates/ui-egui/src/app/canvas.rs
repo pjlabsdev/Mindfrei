@@ -116,7 +116,10 @@ impl Mindfrei {
             // „Einpassen“ vergrößert kleine Maps
             let max = if asked { FIT_MAX } else { 1.0 };
             let whole = (std::mem::take(&mut self.fit_sheet) && sheet.is_some()) || asked;
-            if std::mem::take(&mut self.open_fit) && !self.fit_on_open {
+            let opened = std::mem::take(&mut self.open_fit);
+            if opened && self.restore_view(content, area) {
+                // die Datei steht wieder so da wie beim letzten Mal
+            } else if opened && !self.fit_on_open {
                 // Einstellung „Zoom beim Öffnen: 100 %“
                 self.zoom = 1.0;
                 let (cx, cy) = layout.get(root).map(|p| p.rect.center()).unwrap_or((0.0, 0.0));
@@ -166,8 +169,9 @@ impl Mindfrei {
 
         // Zoom und Pan per Eingabe
         // auch über Tabellen, die eigene Klickflächen haben
-        if resp.contains_pointer() {
-            let (zoom_delta, scroll, hover) = ui.input(|i| (i.zoom_delta(), i.smooth_scroll_delta, i.pointer.hover_pos()));
+        let beside = zoom::pinch_beside(&ctx, area);
+        if resp.contains_pointer() || beside.is_some() {
+            let (zoom_delta, scroll, hover) = ui.input(|i| (i.zoom_delta(), i.smooth_scroll_delta, beside.or(i.pointer.hover_pos())));
             if zoom_delta != 1.0 {
                 let range = self.zoom_range();
                 let new = notch::zoomed(ui.ctx(), self.zoom).unwrap_or(self.zoom * zoom_delta).clamp(*range.start(), *range.end());
@@ -176,11 +180,13 @@ impl Mindfrei {
                     self.pan = h - area.center() - world * new;
                 }
                 self.zoom = new;
-            } else {
+            } else if beside.is_none() {
                 self.pan_dragging(scroll);
             }
         }
         self.scroll_at_edge(&ctx, area);
+        #[cfg(not(target_arch = "wasm32"))]
+        self.drag_outside(&ctx);
 
         // mit weniger Markierungen fehlt Gelöschtes, im Original steht alles wie zuvor
         let seen = self.seen_map();
@@ -678,10 +684,14 @@ impl Mindfrei {
         // Linke Maustaste im Leeren: Auswahlrahmen; rechte/mittlere Taste oder Leertaste: Fläche verschieben
         let (primary, space) = ui.input(|i| (i.pointer.button_down(egui::PointerButton::Primary), i.key_down(Key::Space)));
         let drag_origin = ui.input(|i| i.pointer.press_origin()).or(pointer);
-        if self.marquee_select && resp.drag_started() && self.drag_bend.is_none() && self.drag_part.is_none() && primary && !space && drag_origin.and_then(hit_node).is_none() && self.link_from.is_none() {
+        if resp.drag_started() && primary && !space && self.link_from.is_none() {
+            self.begin_sweep(drag_origin);
+        }
+        self.sweep_boxes(ui.ctx());
+        if self.sweep.is_none() && self.marquee_select && resp.drag_started() && self.drag_bend.is_none() && self.drag_part.is_none() && primary && !space && drag_origin.and_then(hit_node).is_none() && self.link_from.is_none() {
             self.marquee = drag_origin;
         }
-        if resp.drag_started() && self.marquee.is_none() && self.drag_bend.is_none() && self.drag_part.is_none() {
+        if resp.drag_started() && self.sweep.is_none() && self.marquee.is_none() && self.drag_bend.is_none() && self.drag_part.is_none() {
             if let Some(id) = drag_origin.and_then(hit_node).filter(|_| primary && !space) {
                 // gehört die Mitte zu einer Auswahl, geht sie auch dann mit, wenn sie sonst die Fläche zieht
                 let among = !self.multi.is_empty() && self.targets().contains(&id);
@@ -779,7 +789,7 @@ impl Mindfrei {
                         self.shift_dragged((dx, dy));
                     }
                 }
-            } else if self.drag_node.is_none() && self.marquee.is_none() && self.drag_bend.is_none() && self.drag_part.is_none() {
+            } else if self.sweep.is_none() && self.drag_node.is_none() && self.marquee.is_none() && self.drag_bend.is_none() && self.drag_part.is_none() {
                 self.pan += resp.drag_delta();
             }
         }
@@ -890,7 +900,7 @@ impl Mindfrei {
             self.drag_group.clear();
             self.drag_map = None;
         }
-        let dialog_open = self.password_dlg.is_some() || self.confirm || self.recovery.is_some() || self.replace.is_some() || self.show_help || self.show_about || self.missing.is_some() || self.palette.is_some() || self.formula_edit.is_some() || self.tbl.dlg.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.review.dialog_open() || self.img_crop.is_some() || self.crash_report.is_some() || self.sheet_dlg.is_some() || self.color_dlg.is_some() || self.quick_dlg.is_some() || self.details.is_some();
+        let dialog_open = self.password_dlg.is_some() || self.confirm || self.recovery.is_some() || self.replace.is_some() || self.show_help || self.show_about || self.missing.is_some() || self.risky.is_some() || self.palette.is_some() || self.formula_edit.is_some() || self.tbl.dlg.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.synonyms.dialog_open() || self.personal_dlg.is_some() || self.review.dialog_open() || self.img_crop.is_some() || self.crash_report.is_some() || self.sheet_dlg.is_some() || self.color_dlg.is_some() || self.quick_dlg.is_some() || self.details.is_some();
         if self.mini_hidden_for.is_some_and(|h| h != self.s.sel) {
             self.mini_hidden_for = None;
         }

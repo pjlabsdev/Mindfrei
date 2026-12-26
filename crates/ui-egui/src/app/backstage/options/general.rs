@@ -63,6 +63,13 @@ pub(super) fn general(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 pub(super) fn display(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     band(ui, k, "Fenster");
     Row::new("Zoom beim Öffnen:").select(ui, k, &mut app.fit_on_open, &[(true, "An Fenster anpassen"), (false, "100 %")]);
+    check(
+        ui,
+        k,
+        &mut app.beh.keep_view,
+        "Dateien an der zuletzt gezeigten Stelle öffnen",
+        Some("Mindfrei merkt sich je Datei Zoom, Ausschnitt und ausgewählten Punkt. Der Zoom beim Öffnen gilt dann nur für Dateien, die Sie zum ersten Mal öffnen. Ohne die Liste der zuletzt geöffneten Mindmaps merkt sich Mindfrei nichts."),
+    );
     check(ui, k, &mut app.show_panel, "Seitenleiste mit Text, Notiz und Aufgabe zeigen", None);
     check(
         ui,

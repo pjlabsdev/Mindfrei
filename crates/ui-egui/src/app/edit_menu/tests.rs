@@ -89,3 +89,17 @@ fn escape_closes_only_the_menu() {
     p.frames(vec![esc()], 3);
     assert!(p.app.edit.is_none());
 }
+
+#[test]
+fn a_right_word_offers_its_synonyms() {
+    let (mut p, id) = probe();
+    let menu = right_click(&mut p, id, 0.1);
+    assert!(menu.iter().any(|t| t == "Synonyme"), "{menu:?}");
+    p.frames(vec![Event::Key { key: Key::Escape, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE }], 3);
+    if p.app.edit.is_none() {
+        p.app.start_edit(id, false, None);
+        p.frames(vec![], 6);
+    }
+    let menu = right_click(&mut p, id, 0.5);
+    assert!(!menu.iter().any(|t| t == "Synonyme"), "bei einem falschen Wort stehen Vorschläge: {menu:?}");
+}

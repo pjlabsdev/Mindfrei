@@ -86,6 +86,7 @@ fn switches(l: &mut List) {
     for (label, id) in [
         ("Befehl suchen", "help.palette"),
         ("Unterpunkte A–Z sortieren", "node.sortChildren"),
+        ("Unterpunkte Z–A sortieren", "node.sortChildren.desc"),
         ("Freies Thema anhängen", "node.attach"),
         ("Als freies Thema lösen", "node.detach"),
         ("Farbige Linien ein/aus", "style.coloredLines"),

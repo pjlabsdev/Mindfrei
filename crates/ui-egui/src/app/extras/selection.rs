@@ -201,14 +201,14 @@ impl Mindfrei {
                 }
                 None => self.refuse(OPEN, "Der verlinkte Punkt ist nicht mehr in der Map"),
             },
+            Some(LinkTarget::Url(u)) if mindfrei_core::links::is_command_url(&u) => self.risky = Some(risky::RiskyLink::Url(u)),
             Some(LinkTarget::Url(u)) => {
                 self.status = crate::i18n::trf("Link geöffnet: {}", &[&u]);
                 ctx.open_url(egui::OpenUrl::new_tab(u));
             }
             Some(LinkTarget::File(p)) if p.exists() => {
-                self.status = crate::i18n::trf("Link geöffnet: {}", &[&p.display()]);
                 #[cfg(not(target_arch = "wasm32"))]
-                self.open_outside(&p);
+                self.open_with_care(p);
             }
             Some(LinkTarget::File(p)) => self.refuse(OPEN, &crate::i18n::trf("Datei nicht gefunden: {}", &[&p.display()])),
             None => self.refuse(OPEN, gates::NO_LINK),

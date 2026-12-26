@@ -263,6 +263,8 @@ impl Scene<'_> {
     }
 
     pub(super) fn draw_all(&self, pen: &mut dyn Pen) {
+        #[cfg(not(target_arch = "wasm32"))]
+        crate::app::pdf_tags::page(self.map);
         if !matches!(self.show.part, Part::Just(_)) {
             if !self.show.no_ground {
                 self.backdrop(pen, None);
@@ -288,7 +290,11 @@ impl Scene<'_> {
         }
         for p in self.layout.placed.iter().filter(|p| part.has(p.id)) {
             if self.map.nodes[p.id].callout.is_some() {
+                #[cfg(not(target_arch = "wasm32"))]
+                pen.raw(&crate::app::pdf_tags::node(p.id, true));
                 self.callout(pen, p);
+                #[cfg(not(target_arch = "wasm32"))]
+                pen.raw(&crate::app::pdf_tags::end());
             }
         }
         self.arrows(pen, false);

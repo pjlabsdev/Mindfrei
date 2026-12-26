@@ -256,6 +256,7 @@ fn color_list(app: &mut Mindfrei, ui: &mut Ui, cur: &mut Option<String>, auto: &
     syslook::chevron(p, pos2(r.right() - 12.0, r.center().y), k.text);
     syslook::popup(&resp).show(|ui| {
         match app.color_grid(ui, cur.as_deref(), colors_ui::MenuOpts { auto: Some(auto), ..Default::default() }) {
+            Some(Pick::Dropper) => app.pick_from_screen(ColorTarget::Details, false),
             Some(Pick::More) => app.open_colors(ColorTarget::Details, cur.as_deref()),
             Some(Pick::Color(c)) => *cur = Some(c),
             Some(Pick::Auto | Pick::NoColor) => *cur = None,

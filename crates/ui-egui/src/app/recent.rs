@@ -54,6 +54,7 @@ impl Mindfrei {
 
     pub(super) fn clear_recent(&mut self) {
         self.recent.clear();
+        self.returning = Default::default();
         self.prune_recent_times();
     }
 

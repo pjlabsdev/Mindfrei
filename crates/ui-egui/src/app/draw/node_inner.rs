@@ -47,6 +47,9 @@ impl Scene<'_> {
         let text_col = n.text_color.as_deref().and_then(parse_hex).map_or(text_col, |c| {
             if on_paper && mindfrei_core::edraw::mode::contrast(c, t.background) < 2.0 { text_col } else { c }
         });
+        if !n.text.trim().is_empty() {
+            super::saw(Seen { id: p.id, text: text_col, ground: base.unwrap_or(t.background), pt: fs, bold });
+        }
         let marks = self.marks(p.id);
         if let Some(m) = &marks {
             self.change_bar(pen, m, p, r);
@@ -70,7 +73,15 @@ impl Scene<'_> {
                 _ => Rect::from_center_size(pos2(r.center().x, r.top() + pad.y + size.y / 2.0), size),
             };
             let alt = mindfrei_core::imaging::alt(n);
+            #[cfg(not(target_arch = "wasm32"))]
+            let mut paused = None;
             if !alt.is_empty() {
+                #[cfg(not(target_arch = "wasm32"))]
+                {
+                    let (mark, n) = crate::app::pdf_tags::figure(alt);
+                    pen.raw(&mark);
+                    paused = n;
+                }
                 pen.alt_begin(alt);
             }
             if let Some(name) = key.strip_prefix("clip:") {
@@ -80,6 +91,8 @@ impl Scene<'_> {
             }
             if !alt.is_empty() {
                 pen.alt_end();
+                #[cfg(not(target_arch = "wasm32"))]
+                pen.raw(&crate::app::pdf_tags::resume(paused));
             }
             if self.ui {
                 ICON_HITS.with(|h| h.borrow_mut().push((ir, p.id, IMAGE_MARK.to_string())));

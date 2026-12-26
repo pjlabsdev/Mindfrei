@@ -214,6 +214,9 @@ impl Mindfrei {
                     pick = Some(Pick::NoColor);
                 }
             }
+            if icon_item(ui, Icon::Eyedropper, "Pipette", true).tip(tr("Eine Farbe von irgendwo auf dem Bildschirm übernehmen")).clicked() {
+                pick = Some(Pick::Dropper);
+            }
             if icon_item(ui, Icon::MoreColors, "Weitere Farben …", true).clicked() {
                 pick = Some(Pick::More);
             }

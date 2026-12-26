@@ -247,6 +247,7 @@ pub(super) fn spacing_menu(app: &mut Mindfrei, ui: &mut Ui, cur: f32) {
 pub(super) fn arrange_menu(app: &mut Mindfrei, ui: &mut Ui) {
     for (label, id) in [
         ("Unterpunkte A–Z sortieren", "node.sortChildren"),
+        ("Unterpunkte Z–A sortieren", "node.sortChildren.desc"),
         ("An den Anfang", "node.moveTop"),
         ("An das Ende", "node.moveBottom"),
         ("In Unterthema kopieren", "node.copyInto"),

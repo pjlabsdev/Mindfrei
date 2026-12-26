@@ -59,6 +59,31 @@ pub use image_look::*;
 pub use clipart::*;
 use clipart_more::*;
 
+/// Schrift eines Punkts und worauf sie steht, wie gezeichnet.
+#[derive(Clone, Copy, Debug)]
+pub struct Seen {
+    pub id: NodeId,
+    pub text: Color32,
+    pub ground: Color32,
+    pub pt: f32,
+    pub bold: bool,
+}
+
+thread_local! {
+    static WATCHED: std::cell::RefCell<Option<Vec<Seen>>> = const { std::cell::RefCell::new(None) };
+}
+
+/// Führt `f` aus und sammelt dabei die Farben aller gezeichneten Punkte.
+pub fn watch_colors<R>(f: impl FnOnce() -> R) -> (R, Vec<Seen>) {
+    WATCHED.set(Some(Vec::new()));
+    let r = f();
+    (r, WATCHED.take().unwrap_or_default())
+}
+
+fn saw(s: Seen) {
+    WATCHED.with_borrow_mut(|w| w.iter_mut().for_each(|w| w.push(s)));
+}
+
 // ---------- Stift ----------
 
 pub trait Pen {
@@ -85,6 +110,8 @@ pub trait Pen {
     /// Beginn einer Zeichnung mit Alternativtext (nur SVG kann ihn tragen); endet mit `alt_end`
     fn alt_begin(&mut self, _alt: &str) {}
     fn alt_end(&mut self) {}
+    /// Rohes SVG einfügen (nur [`SvgPen`]): die Marken für die Gliederung im PDF
+    fn raw(&mut self, _svg: &str) {}
     /// Sichtbare Fläche (Blatt, Bild oder Ausschnitt), falls bekannt – für Hintergründe bis zum Rand
     fn canvas(&self) -> Option<Rect> {
         None

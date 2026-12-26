@@ -151,6 +151,24 @@ pub(in crate::app) fn spell_language_button(app: &mut Mindfrei, ui: &mut Ui, k: 
     popup(&b).show(|ui| language_menu(app, ui));
 }
 
+pub(in crate::app) fn speech_rate_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    let r = small_menu(ui, k, Icon::SpeechRate, "Lesetempo", "Wie schnell vorgelesen wird", false, true);
+    egui::Popup::menu(&r).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
+        crate::app::syslook::menu_head(ui, crate::i18n::tr("Tempo beim Vorlesen"));
+        crate::app::syslook::menu_body(ui, |ui| {
+            ui.horizontal(|ui| {
+                ui.label(crate::i18n::tr("Langsam"));
+                ui.spacing_mut().slider_width = 150.0;
+                ui.add(crate::app::syslook::Slider::new(&mut app.beh.speech_rate, -10..=10).show_value(false)).accessible_name(crate::i18n::tr("Tempo beim Vorlesen"));
+                ui.label(crate::i18n::tr("Schnell"));
+            });
+            if ui.button_if(gate(app.beh.speech_rate != 0, "Das Tempo ist schon normal"), crate::i18n::tr("Normales Tempo")).clicked() {
+                app.beh.speech_rate = 0;
+            }
+        });
+    });
+}
+
 pub(in crate::app) fn comment_delete_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let b = small_menu(ui, k, Icon::CommentDelete, "Löschen", "Kommentar löschen, alle des Punkts, alle aufgelösten oder alle der Map", false, app.gate("menu.commentDelete"));
     popup(&b).show(|ui| {
@@ -168,6 +186,19 @@ pub(in crate::app) fn markup_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let name = mindfrei_core::track::MARKUPS.iter().find(|m| m.0 == app.review.markup).map_or("", |m| m.1);
     let b = small_menu(ui, k, Icon::Markup, name, "Wie viel von den Änderungen zu sehen ist", false, app.gate("menu.markup"));
     popup(&b).show(|ui| app.markup_choices(ui));
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+pub(in crate::app) fn versions_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    let b = small_menu(ui, k, Icon::Compare, "Versionen", "Frühere Stände der Datei ansehen und wiederherstellen oder den jetzigen sichern", false, app.gate("menu.versions"));
+    popup(&b).show(|ui| {
+        for (icon, label, id) in [(Icon::Compare, "Versionen anzeigen …", "file.versions"), (Icon::Save, "Version sichern", "file.backup")] {
+            if icon_item(ui, icon, label, app.gate(id)).clicked() {
+                app.run(id);
+                ui.close();
+            }
+        }
+    });
 }
 
 pub(in crate::app) fn all_changes_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {

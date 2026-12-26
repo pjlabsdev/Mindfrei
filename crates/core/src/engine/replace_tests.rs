@@ -6,8 +6,8 @@ fn text_of(t: &str, find: &str, rep: &str, all: bool, how: Matching) -> Option<S
     replace(t, find, rep, all, how).map(|r| r.0)
 }
 
-const ANY: Matching = Matching { case: false, word: false };
-const CASE: Matching = Matching { case: true, word: false };
+const ANY: Matching = Matching { case: false, word: false, pattern: false };
+const CASE: Matching = Matching { case: true, ..ANY };
 
 #[test]
 fn replace_counts_occurrences_including_notes() {
@@ -76,7 +76,7 @@ fn whole_words_only() {
     assert_eq!(all("ba a a", "a a").as_deref(), Some("ba _"), "die erste Stelle beginnt mitten im Wort");
     assert_eq!(all("C++ und C++11", "c++").as_deref(), Some("_ und _11"), "nach einem Pluszeichen endet das Wort");
     assert_eq!(all("Radweg", "rad"), None);
-    assert_eq!(text_of("Rad rad", "rad", "_", true, Matching { case: true, word: true }).as_deref(), Some("Rad _"));
+    assert_eq!(text_of("Rad rad", "rad", "_", true, Matching { case: true, word: true, ..ANY }).as_deref(), Some("Rad _"));
     let mut s = Session::new(Map::new("Rad Radweg"));
     let v = s.execute("edit.replace", json!({"find": "rad", "replace": "Bus", "wholeWord": true})).unwrap();
     assert_eq!((v["replaced"].as_u64(), s.map.nodes[s.map.root].text.as_str()), (Some(1), "Bus Radweg"));

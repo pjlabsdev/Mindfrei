@@ -21,6 +21,9 @@ impl Mindfrei {
             if std::env::var_os("MINDFREI_STANDARD").is_none() {
                 mindfrei_core::standard::set_file(dir.join("Standard.json"));
             }
+            if std::env::var_os("MINDFREI_AUTOKORREKTUR").is_none() {
+                mindfrei_core::autocorrect::own::set_file(dir.join("AutoKorrektur.json"));
+            }
         }
         #[cfg_attr(target_arch = "wasm32", allow(unused_mut))]
         let mut settings: Settings = cc
@@ -90,6 +93,7 @@ impl Mindfrei {
             mindfrei_core::macros::set_file(own("makros"));
             mindfrei_core::grid::standard::set_file(own("raster"));
             mindfrei_core::standard::set_file(own("standard"));
+            mindfrei_core::autocorrect::own::set_file(own("autokorrektur"));
         }
         // früher nur Deutsch (Standard) oder Englisch: Englisch bleibt, sonst gilt die Systemsprache
         let language = settings.ui_language.clone().or_else(|| matches!(settings.language, Some(LegacyLanguage::En)).then(|| "en".to_string()));
@@ -98,6 +102,7 @@ impl Mindfrei {
         let themes = theme::themes();
         settings.behaviour.apply();
         ribbon::set_recent_fonts(settings.recent_fonts.clone());
+        recent_icons::set(&settings.recent_icons);
         let mut app = Self {
             s: Session::new(welcome::welcome_map()),
             beh: settings.behaviour.clone(),
@@ -163,6 +168,8 @@ impl Mindfrei {
             date_typing: None,
             replace_case: false,
             replace_word: false,
+            replace_pattern: false,
+            auto_new: Default::default(),
             auto_fix: Default::default(),
             dropped: Default::default(),
             said: None,
@@ -283,6 +290,15 @@ impl Mindfrei {
             manual: Default::default(),
             show_about: false,
             missing: None,
+            synonyms: Default::default(),
+            personal_dlg: None,
+            #[cfg(not(target_arch = "wasm32"))]
+            dragged_out: None,
+            dropper: None,
+            sweep: None,
+            words_seen: None,
+            returning: returning::Returning::with(settings.file_views),
+            risky: None,
             page_scroll: 0.0,
             field_text: None,
             edit_sel: None,

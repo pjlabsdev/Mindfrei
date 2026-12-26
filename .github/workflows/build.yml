@@ -183,6 +183,10 @@ jobs:
         if: runner.os == 'macOS' && matrix.target == '' && !startsWith(github.ref, 'refs/tags/')
         timeout-minutes: 5
         run: packaging/macos/try-start.sh Mindfrei.app
+      - name: Menü im Dock ausprobieren
+        if: runner.os == 'macOS' && matrix.target == '' && !startsWith(github.ref, 'refs/tags/')
+        timeout-minutes: 5
+        run: packaging/macos/try-dock.sh Mindfrei.app
       - name: Drucken ausprobieren
         if: runner.os == 'macOS' && matrix.target == '' && !startsWith(github.ref, 'refs/tags/')
         timeout-minutes: 5

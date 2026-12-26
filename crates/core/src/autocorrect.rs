@@ -3,6 +3,7 @@
 
 use std::ops::Range;
 
+pub mod own;
 mod quotes;
 pub use quotes::Quotes;
 
@@ -25,11 +26,13 @@ const TWO_CAPITALS: [&str; 18] = ["KFz", "LKw", "PKw", "KBit", "MBit", "GBit", "
 
 /// Welche Ersetzungen gewünscht sind.
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Rules {
+pub struct Rules<'a> {
     pub symbols: bool,
     pub capitals: bool,
     /// Zeichen der Sprache, `None` = gerade lassen
     pub quotes: Option<Quotes>,
+    /// eigene Einträge und Ausnahmen
+    pub own: Option<&'a own::Own>,
 }
 
 /// Eine Ersetzung: Bytes `range` durch `with`.
@@ -41,6 +44,15 @@ pub struct Fix {
 
 /// Was nach dem Zeichen vor `cursor` (Byte) zu ersetzen ist.
 pub fn after_typing(text: &str, cursor: usize, rules: Rules) -> Option<Fix> {
+    let head = text.get(..cursor)?;
+    if let Some(f) = rules.own.and_then(|o| o.after_typing(head)) {
+        return Some(f);
+    }
+    built_in(text, cursor, rules).filter(|f| !rules.own.is_some_and(|o| o.keeps(&text[f.range.clone()])))
+}
+
+/// Was Mindfrei von sich aus ersetzt.
+fn built_in(text: &str, cursor: usize, rules: Rules) -> Option<Fix> {
     let head = text.get(..cursor)?;
     if rules.symbols {
         for (from, to) in SYMBOLS {
@@ -65,7 +77,8 @@ pub fn after_typing(text: &str, cursor: usize, rules: Rules) -> Option<Fix> {
 
 /// Beim Übernehmen: das letzte Wort, hinter dem kein Zeichen mehr kam.
 pub fn at_end(text: &str, rules: Rules) -> Option<Fix> {
-    if rules.capitals { capitals_before(text, text.len()) } else { None }
+    let own = rules.own.and_then(|o| o.ending_at(text, text.len(), true));
+    own.or_else(|| capitals_before(text, text.len()).filter(|f| rules.capitals && !rules.own.is_some_and(|o| o.keeps(&text[f.range.clone()]))))
 }
 
 /// Das Wort, das bei `end` endet, mit nur einem Großbuchstaben, falls es zwei hat.
@@ -108,7 +121,7 @@ pub fn space_missing(before: &str, pasted: &str) -> bool {
 pub(super) mod tests {
     use super::*;
 
-    const ALL: Rules = Rules { symbols: true, capitals: true, quotes: None };
+    const ALL: Rules<'static> = Rules { symbols: true, capitals: true, quotes: None, own: None };
 
     /// Tippt den Text Zeichen für Zeichen und übernimmt ihn.
     pub(super) fn typed(text: &str, rules: Rules) -> String {
@@ -133,7 +146,7 @@ pub(super) mod tests {
         for same in ["(a)", "--", "----->", "=====>", "a.b", "1 < 2"] {
             assert_eq!(typed(same, ALL), same);
         }
-        assert_eq!(typed("(c) ZWei", Rules { symbols: false, capitals: false, quotes: None }), "(c) ZWei");
+        assert_eq!(typed("(c) ZWei", Rules { symbols: false, capitals: false, quotes: None, own: None }), "(c) ZWei");
         assert_eq!(after_typing("ä(c", 1, ALL), None, "mitten in einem Zeichen");
     }
 

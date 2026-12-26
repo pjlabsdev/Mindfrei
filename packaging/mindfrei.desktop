@@ -10,6 +10,15 @@ Icon=dev.pjlabs.mindfrei
 Categories=Office;Graphics;
 Keywords=mindmap;outline;gantt;kanban;freeplane;xmind;
 MimeType=application/x-freemind;application/vnd.xmind.workbook;application/vnd.mindjet.mindmanager;application/x-edrawmind;application/x-ithoughts;application/x-simplemind;text/x-opml+xml;
+Actions=new-window;
 StartupNotify=true
 StartupWMClass=Mindfrei
 Terminal=false
+
+[Desktop Action new-window]
+Name=New Window
+Name[de]=Neues Fenster
+Name[es]=Nueva ventana
+Name[fr]=Nouvelle fenêtre
+Name[pt]=Nova janela
+Exec=mindfrei

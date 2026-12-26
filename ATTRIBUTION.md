@@ -8,6 +8,7 @@ Symbole und Vorlagen sind im Code eigens gestaltet.
 | Datei | Urheber | Quelle | Lizenz | Hinweis |
 |---|---|---|---|---|
 | `crates/core/src/bewegung.rs` | Mindfrei | eigene Kollisionsprüfung beim Verschieben | MIT OR Apache-2.0 | |
+| `crates/ui-egui/src/app/drag_out/mac.rs` | storytold (craft-libs), Mindfrei | [craft-libs](https://github.com/storytold/craft-libs), `crates/appkit/src/drag_out.rs` | MIT OR Apache-2.0 | auf eine einzelne Datei vereinfacht |
 | `assets/i18n/*.tsv` | Mindfrei | eigene Übersetzungen der Oberflächentexte | MIT OR Apache-2.0 | |
 | `assets/help/*.md` | Mindfrei | eigene Bedienungshilfe (Hilfe › Bedienungshilfe, F1) in allen Sprachen der Oberfläche | MIT OR Apache-2.0 | |
 | `assets/app-icon/mindfrei.svg`, `mindfrei-dark.svg` und alle daraus erzeugten PNG/ICO/ICNS samt einfarbigem `-symbolic.svg` | Mindfrei | eigene Gestaltung (`packaging/icon_svg.py`, `packaging/icons.py`) | MIT OR Apache-2.0 | eigene Geometrie, keine Grafik übernommen |
@@ -125,6 +126,10 @@ Die 74 Cliparts (`media::CLIPARTS`, gezeichnet in `crates/ui-egui/src/app/draw.r
 handgezeichnete Schraffur oder die Präsentation Ast für Ast sind nur als Anregung genommen.
 Die Rechtschreibprüfung nutzt die Bibliothek spellbook (MPL-2.0) und Hunspell-Wörterbücher, die
 schon auf dem Rechner liegen; Mindfrei liefert selbst kein Wörterbuch mit.
+Wortschätze für Synonyme lädt Mindfrei erst auf Wunsch aus dem LibreOffice-Projekt
+(https://github.com/LibreOffice/dictionaries): OpenThesaurus (Deutsch, LGPL), WordNet (Englisch,
+Lizenz der Princeton University), OpenThesaurus-es (Spanisch, LGPL 2.1), Thésaurus (Französisch,
+LGPL 2.1) und Onto.PT (Portugiesisch, CC BY 3.0). Mitgeliefert wird keiner davon.
 Der Import des binären .emmx-Formats (`crates/core/src/kiwi.rs`, `import.rs`) liest das offene
 Kiwi-Schemaformat von Evan Wallace (MIT); der dort hinterlegte Schlüssel zum Lesen des
 Dateischemas dient nur dem Öffnen vorhandener Dateien (Interoperabilität), es werden keine

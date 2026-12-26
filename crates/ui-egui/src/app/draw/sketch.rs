@@ -339,4 +339,7 @@ impl Pen for SketchPen<'_> {
     fn alt_end(&mut self) {
         self.inner.alt_end();
     }
+    fn raw(&mut self, svg: &str) {
+        self.inner.raw(svg);
+    }
 }
