@@ -26,8 +26,10 @@ pub(super) fn pinch_beside(ctx: &egui::Context, area: Rect) -> Option<Pos2> {
     if !pinch || notch::zoomed(ctx, 1.0).is_some() {
         return None;
     }
-    let at = ctx.input(|i| i.pointer.hover_pos())?;
-    let free = !area.contains(at) && dialog::layer_at(ctx, at).is_none_or(|l| l.order == egui::Order::Background);
+    // ohne bekannten Zeiger gilt die Geste der Ansicht
+    let free = ctx.input(|i| i.pointer.hover_pos()).is_none_or(|at| {
+        !area.contains(at) && dialog::layer_at(ctx, at).is_none_or(|l| l.order == egui::Order::Background)
+    });
     (free && ctx.memory(|m| m.top_modal_layer().is_none())).then(|| area.center())
 }
 
@@ -126,6 +128,11 @@ mod tests {
             // was in der Mitte zu sehen ist, bleibt dort
             assert!((p.app.pan - middle * 1.2).length() < 0.5, "{at:?}");
         }
+        // Zeiger unbekannt, etwa gleich nach dem Start
+        p.app.zoom = 1.0;
+        p.frames(vec![Event::PointerGone], 2);
+        p.frames(vec![Event::Zoom(1.2)], 2);
+        assert!((p.app.zoom - 1.2).abs() < 0.001, "ohne Zeiger: {}", p.app.zoom);
         // Mausrad mit Strg über dem Menüband: wie bisher nichts
         p.frames(vec![Event::PointerMoved(pos2(400.0, 130.0))], 2);
         let modifiers = Modifiers { ctrl: !cfg!(target_os = "macos"), mac_cmd: cfg!(target_os = "macos"), command: true, ..Modifiers::NONE };
@@ -144,5 +151,30 @@ mod tests {
         p.frames(vec![Event::PointerMoved(pos2(300.0, 18.0))], 3);
         p.frames(vec![Event::Zoom(1.2)], 2);
         assert!((p.app.gantt.day_w - 1.2 * DAY).abs() < 0.01, "{}", p.app.gantt.day_w);
+    }
+
+    /// Datei frisch geöffnet, gespeichert, dann zwei Finger
+    #[test]
+    fn a_pinch_works_after_opening_and_saving() {
+        use egui::Event;
+        let d = std::env::temp_dir().join(format!("mindfrei-zoom-{}", std::process::id()));
+        std::fs::create_dir_all(&d).unwrap();
+        let file = d.join("Plan.mm");
+        std::fs::write(&file, crate::mm::write(&Map::new("Plan"))).unwrap();
+        let mut p = surfaces::start(|_| {});
+        for save in [false, true] {
+            p.app.load(file.clone());
+            p.frames(vec![], 3);
+            if save {
+                p.app.s.dirty = true;
+                assert!(p.app.save(false));
+            }
+            p.frames(vec![], 3);
+            let at = p.app.canvas_rect.unwrap().center() + vec2(150.0, 90.0);
+            let before = p.app.zoom;
+            p.frames(vec![Event::PointerMoved(at), Event::Zoom(1.2)], 6);
+            assert!((p.app.zoom / before - 1.2).abs() < 0.001, "{save}: {before} {}", p.app.zoom);
+        }
+        std::fs::remove_dir_all(&d).ok();
     }
 }
