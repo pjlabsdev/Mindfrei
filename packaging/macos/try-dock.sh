@@ -11,50 +11,38 @@ export HOME
 pid=$!
 trap 'kill $pid 2> /dev/null || true' EXIT
 sleep 15
-osascript - "$pid" "${2:-}" << 'OSA'
-on entryNames(aMenu)
-  set found to {}
-  tell application "System Events" to set allNames to name of every menu item of aMenu
-  repeat with aName in allNames
-    if contents of aName is missing value then
-      set end of found to "-"
-    else
-      set end of found to contents of aName
-    end if
-  end repeat
-  return found
-end entryNames
+osascript -l JavaScript - "$pid" "${2:-}" << 'JXA'
+function run([pid, image]) {
+  const system = Application('System Events')
+  const windows = () => system.processes.whose({ unixId: Number(pid) })[0].windows.length
+  const check = (ok, what) => {
+    if (!ok) throw new Error(what)
+    console.log('ok  ' + what)
+  }
+  // Trennlinien haben keinen Namen
+  const names = (menu) => menu.menuItems.name().filter((n) => n)
 
-on asLine(aList)
-  set AppleScript's text item delimiters to " | "
-  return aList as text
-end asLine
-
-on run argv
-  set appPid to (item 1 of argv) as integer
-  set picture to item 2 of argv
-  tell application "System Events"
-    set windowsBefore to count windows of (first process whose unix id is appPid)
-    tell process "Dock" to set dockIcon to first UI element of list 1 whose name is "Mindfrei"
-    perform action "AXShowMenu" of dockIcon
-    delay 2
-    set dockMenu to menu 1 of dockIcon
-    set recentItem to menu item "Recent mind maps" of dockMenu
-    set recentMenu to menu 1 of recentItem
-  end tell
-  set dockNames to entryNames(dockMenu)
-  log "Dock: " & asLine(dockNames)
-  set recentNames to entryNames(recentMenu)
-  log "Zuletzt geöffnet: " & asLine(recentNames)
-  if picture is not "" then do shell script "screencapture -x " & quoted form of picture
-  if dockNames does not contain "New mind map" or dockNames does not contain "Open …" then error "Im Dock fehlen Einträge"
-  if recentNames does not contain "Eins.mm" or recentNames does not contain "More …" then error "Die Liste ist unvollständig"
-  tell application "System Events"
-    click menu item "New mind map" of dockMenu
-    delay 4
-    set windowsAfter to count windows of (first process whose unix id is appPid)
-  end tell
-  if windowsAfter is not windowsBefore + 1 then error "Neue Mindmap: vorher " & windowsBefore & ", nachher " & windowsAfter & " Fenster"
-  log "Neue Mindmap: ein Fenster mehr"
-end run
-OSA
+  const icons = system.processes.byName('Dock').lists[0].uiElements
+  console.log('Symbole: ' + icons.name().filter((n) => n).join(' | '))
+  const icon = icons.byName('Mindfrei')
+  const before = windows()
+  icon.actions.byName('AXShowMenu').perform()
+  delay(2)
+  const menu = icon.menus[0]
+  const top = names(menu)
+  console.log('Menü: ' + top.join(' | '))
+  const recent = names(menu.menuItems.byName('Recent mind maps').menus[0])
+  console.log('Zuletzt geöffnet: ' + recent.join(' | '))
+  if (image) {
+    const app = Application.currentApplication()
+    app.includeStandardAdditions = true
+    app.doShellScript('screencapture -x "' + image + '"')
+  }
+  check(top.includes('New mind map') && top.includes('Open …'), 'neue Mindmap und Öffnen stehen im Menü')
+  check(recent.includes('Eins.mm') && recent.includes('More …'), 'die zuletzt geöffnete Mindmap steht im Menü')
+  menu.menuItems.byName('New mind map').click()
+  delay(4)
+  const after = windows()
+  check(after === before + 1, 'neue Mindmap in eigenem Fenster (vorher ' + before + ', nachher ' + after + ')')
+}
+JXA
