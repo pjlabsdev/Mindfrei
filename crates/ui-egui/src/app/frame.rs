@@ -205,6 +205,7 @@ impl Mindfrei {
         self.spare_text(ctx);
 
         self.settle_view();
+        self.track_tick();
         let k = ribbon::Tok::of(self.theme());
         let bg = self.view_theme().background;
         if self.present.is_some() {
@@ -283,6 +284,7 @@ impl Mindfrei {
         side::Side::left("slides", 290.0).range(220.0, pane_max(root, 300.0)).show(root, self.slides.open, &k, |ui| self.slide_panel(ui, &k));
         self.comments_panel(root);
         self.review_panel(root);
+        self.changes_panel(root);
         let area = egui::CentralPanel::default()
             .frame(egui::Frame::new().fill(bg))
             .show(root, |ui| {

@@ -3257,7 +3257,7 @@ Alles zur Seite mit Vorschau: Papier, Ränder, Skalierung, Kopf- und Fußzeile, 
 Einstellungen der Rechtschreibung: Wörterbuch und AutoKorrektur	Configurações de ortografia: dicionário e correção automática
 Rechtschreibung und AutoKorrektur einstellen	Configurar ortografia e correção automática
 Unterstreichung:	Estilo de sublinhado:
-Einfach	Simples
+Zeile|Einfach	Simples
 1,5 Zeilen	1,5 linha
 Mehrfach	Múltiplos
 Maß:	Em:
@@ -5474,3 +5474,73 @@ Die Themen dieser Designvorlage sind einfarbig. Zuerst „Farbige Linien“ eins
 Themen ohne Füllung und graue Linien zeigen keine Farbe. Zuerst „Farbige Linien“ einschalten oder eine andere Form wählen.	Tópicos sem preenchimento e linhas cinza não mostram cor. Primeiro ative “Linhas coloridas” ou escolha outra forma.
 In dieser Anordnung führt keine eigene Linie zu diesem Thema, nur eine Achse, Klammer oder Zelle	Nesta organização nenhuma linha própria leva a este tópico, apenas um eixo, uma chave ou uma célula
 Diese Designvorlage zeichnet ihre Themen und Linien selbst. Handgezeichnet geht mit einem anderen Design.	Este tema de design desenha seus próprios tópicos e linhas. “Desenhado à mão” funciona com outro design.
+Änderungen	Alterações
+Änderung an Punkt {}	Alteração no tópico {}
+Alle ablehnen und Nachverfolgung beenden	Rejeitar tudo e parar o controle
+Alle annehmen und Nachverfolgung beenden	Aceitar tudo e parar o controle
+Alle Änderungen (Menü)	Todas as alterações (menu)
+Alle Änderungen ablehnen	Rejeitar todas as alterações
+Alle Änderungen annehmen	Aceitar todas as alterações
+Markup der Änderungen	Marcação das alterações
+Markup: Alle Markups	Marcação: toda a marcação
+Markup: Einfaches Markup	Marcação: marcação simples
+Markup: Kein Markup	Marcação: sem marcação
+Markup: Original	Marcação: original
+Alle Markups	Toda a marcação
+Einfaches Markup	Marcação simples
+Kein Markup	Sem marcação
+Nächste Änderung	Próxima alteração
+Vorige Änderung	Alteração anterior
+Änderung ablehnen	Rejeitar alteração
+Änderung annehmen	Aceitar alteração
+Änderungen nachverfolgen	Controlar alterações
+Änderungen auflisten	Listar alterações
+Überarbeitungsbereich	Painel de revisão
+Überarbeitungsbereich schließen	Fechar painel de revisão
+Überarbeitungen	Revisões
+Nachverfolgung	Controle
+Annehmen	Aceitar
+Ablehnen	Rejeitar
+Eingefügt	Inserido
+Gelöscht	Excluído
+Verschoben	Movido
+Text geändert	Texto alterado
+Inhalt geändert	Conteúdo alterado
+Formatiert	Formatado
+vorher unter „{}“	antes em “{}”
+vorher „{}“	antes “{}”
+dazu Punkte darunter: {}	mais tópicos abaixo: {}
+Auf anderen Seiten: {}	Em outras páginas: {}
+{} weitere Änderungen	Mais {} alterações
+(ohne Text)	(sem texto)
+Noch keine Änderungen. Ab jetzt steht hier jede Änderung an einem Punkt.	Ainda não há alterações. A partir de agora, cada alteração em um tópico aparece aqui.
+Es gibt keine offenen Änderungen.	Não há alterações pendentes.
+Es gibt keine offenen Änderungen. Zuerst „Änderungen nachverfolgen“ einschalten.	Não há alterações pendentes. Ative primeiro “Controlar alterações”.
+Markierungen zeigen nur die Ansichten Mindmap und Gliederung	Só as visualizações Mapa mental e Estrutura mostram a marcação
+Wie viel von den Änderungen zu sehen ist	Quanto das alterações fica visível
+Jede Änderung an Punkten mit Name und Datum festhalten, bis sie angenommen oder abgelehnt ist (⇧⌘E)	Registrar cada alteração nos tópicos com nome e data até ser aceita ou rejeitada (⇧⌘E)
+Alle Änderungen links als Liste zeigen	Mostrar todas as alterações como lista à esquerda
+Änderung am ausgewählten Punkt annehmen und zur nächsten gehen	Aceitar a alteração do tópico selecionado e ir para a próxima
+Änderung am ausgewählten Punkt zurücknehmen und zur nächsten gehen	Desfazer a alteração do tópico selecionado e ir para a próxima
+Zur vorigen Änderung	Ir para a alteração anterior
+Zur nächsten Änderung	Ir para a próxima alteração
+Alle Änderungen der Datei auf einmal annehmen oder ablehnen	Aceitar ou rejeitar de uma vez todas as alterações do arquivo
+Änderungen werden nachverfolgt	Alterações sendo controladas
+Nachverfolgung ausschalten	Desativar o controle
+Keine offenen Änderungen mehr	Não há mais alterações pendentes
+Angenommen: {}	Aceitas: {}
+Abgelehnt: {}	Rejeitadas: {}
+Innenabstand	Espaçamento interno
+Vorgänger	Predecessora
+an diesem Punkt gibt es keine offenen Änderungen	este tópico não tem alterações pendentes
+es gibt keine offenen Änderungen	não há alterações pendentes
+der Punkt ist schon als gelöscht markiert	o tópico já está marcado como excluído
+diese Änderung gibt es nicht mehr	esta alteração não existe mais
+den alten Platz des Punkts gibt es nicht mehr	o lugar anterior do tópico não existe mais
+Nachverfolgte Änderungen so drucken und exportieren, wie die Mindmap sie gerade zeigt	Imprimir e exportar as alterações controladas como o mapa mental as mostra agora
+Änderungen\nnachverfolgen	Controlar\nalterações
+Vorherige	Anterior
+Nächste	Próxima
+„{}“	“{}”
+Alle Änderungen	Todas as alterações
+Versionen und Schutz	Versões e proteção

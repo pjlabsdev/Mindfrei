@@ -183,6 +183,8 @@ impl Session {
         put("tags", list(tags.is_empty(), json!(tags)));
         let comments: Vec<Json> = n.comments().into_iter().map(|c| json!({"author": c.author, "date": c.date, "text": c.text, "reply": c.reply, "resolved": c.resolved})).collect();
         put("comments", list(comments.is_empty(), json!(comments)));
+        // offene Änderungen der Nachverfolgung, Einzelheiten: inspect.changes
+        put("changed", list(n.changes.is_empty(), json!(n.changes.iter().map(|c| c.kind).collect::<Vec<_>>())));
         put("task", task_json(n));
         put("remind", n.prop(P_REMIND).map(|v| json!(v)));
         let own: Object<String, Json> = n.attributes.iter().filter(|(k, _)| k != TAGS && k != COMMENT && !TASK_KEYS.contains(&k.as_str())).map(|(k, v)| (k.clone(), json!(v))).collect();

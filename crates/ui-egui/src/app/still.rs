@@ -265,9 +265,11 @@ impl Stills {
 impl Mindfrei {
     /// Wovon die Zeichnung der Arbeitsfläche abhängt; `on` ist die Fläche, auf der sie liegt.
     pub(super) fn still_key(&self, layout: &Rc<Layout>, lines: &Rc<Lines>, (area, on): (Rect, Rect), theme: &Theme, hover: Option<Pos2>, origin: Pos2) -> Key {
+        let seen = self.seen_map();
+        let map = seen.as_deref().unwrap_or(&self.s.map);
         let hover = hover.map_or(Vec::new(), |h| {
             let near = |p: &&layout::Placed| {
-                let n = &self.s.map.nodes[p.id];
+                let n = &map.nodes[p.id];
                 let r = &p.rect;
                 !n.children.is_empty() && !n.folded && p.id != layout.root && Rect::from_min_size(origin + vec2(r.x, r.y) * self.zoom, vec2(r.w, r.h) * self.zoom).expand(14.0).contains(h)
             };

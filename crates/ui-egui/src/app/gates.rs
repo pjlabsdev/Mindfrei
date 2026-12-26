@@ -26,6 +26,8 @@ pub(super) const FIXED_LOOK: &str = "Die Designvorlage bestimmt das Papier: Sie 
 pub(super) const NORM_ONLY: &str = "Die Feldeinteilung gibt es nur beim Normrahmen (ISO 5457)";
 pub(super) const FITTED: &str = "Eingepasst folgt das Blatt immer der Map. Zuerst einen festen Maßstab wählen.";
 pub(super) const NOT_FIXED: &str = "Zuerst „Blatt fixieren“ einschalten";
+pub(super) const NO_CHANGE: &str = "Es gibt keine offenen Änderungen. Zuerst „Änderungen nachverfolgen“ einschalten.";
+const MARKUP_VIEWS: &str = "Markierungen zeigen nur die Ansichten Mindmap und Gliederung";
 pub(super) const NO_COMMENT: &str = "Die Map hat keine Kommentare.";
 const NO_TOPIC_COMMENT: &str = "Der Punkt hat keinen Kommentar";
 pub(super) const THREAD_CLOSED: &str = "Der Thread ist aufgelöst. Zuerst erneut öffnen.";
@@ -184,6 +186,9 @@ impl Mindfrei {
             "comment.deleteResolved" => gate(m.nodes.iter().any(|n| n.alive && n.has_comments()), NO_COMMENT).and(m.all_threads().iter().any(|t| t.resolved()), "Die Map hat keine aufgelösten Kommentare"),
             "comment.delete" | "comment.deleteTopic" | "comment.resolve" => gate(n.has_comments(), NO_TOPIC_COMMENT),
             "comment.reply" | "comment.edit" => gate(n.has_comments(), NO_TOPIC_COMMENT).and(self.current_thread().is_none_or(|t| !t.resolved()), THREAD_CLOSED),
+            "track.accept" | "track.reject" | "track.next" | "track.prev" => gate(m.has_changes(), NO_CHANGE),
+            "track.acceptAll" | "track.rejectAll" | "track.acceptAllStop" | "track.rejectAllStop" => gate(m.has_changes() || m.changes_elsewhere() > 0, NO_CHANGE),
+            _ if id.starts_with("track.markup.") => gate(matches!(self.view, View::Map | View::Outline), MARKUP_VIEWS),
             "grid.align" => gate(!self.no_topic(), NO_TOPIC).and(self.targets().iter().any(|&i| i != m.root), "Das zentrale Thema bestimmt das Raster, ausrichten lassen sich nur die übrigen Punkte"),
             "grid.default" => gate(!self.grid_is_default(), "Neue Maps bekommen dieses Raster schon"),
             "style.default" => gate(!self.design_is_default(), "Neue Maps bekommen dieses Design schon"),

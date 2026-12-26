@@ -20,7 +20,9 @@ impl Session {
         let n = &self.map.nodes[at];
         let (kind, name) = id.split_once('.').unwrap_or((id, ""));
         let (ok, why) = match (kind, name) {
-            ("node", "delete") => (at != self.map.root, "das zentrale Thema kann nicht gelöscht werden"),
+            ("node", "delete") if at == self.map.root => (false, "das zentrale Thema kann nicht gelöscht werden"),
+            ("node", "delete") => (!(self.map.tracking() && self.map.marked_deleted(at)), crate::track::ALREADY_DELETED),
+            ("track", "accept" | "reject") => return self.map.undecidable(at),
             ("table", "fromText") if n.table.is_some() => (false, "der Punkt hat schon eine Tabelle"),
             ("table", "create" | "quick" | "fromText") | ("node", "table" | "lineSpacing") => (!n.locked(), LOCKED),
             ("table", _) if n.table.is_none() => (false, "der Punkt hat keine Tabelle"),

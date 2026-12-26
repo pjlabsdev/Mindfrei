@@ -3257,7 +3257,7 @@ Alles zur Seite mit Vorschau: Papier, Ränder, Skalierung, Kopf- und Fußzeile, 
 Einstellungen der Rechtschreibung: Wörterbuch und AutoKorrektur	Paramètres d’orthographe : dictionnaire et correction automatique
 Rechtschreibung und AutoKorrektur einstellen	Régler l’orthographe et la correction automatique
 Unterstreichung:	Style de soulignement :
-Einfach	Simple
+Zeile|Einfach	Simple
 1,5 Zeilen	1,5 ligne
 Mehrfach	Multiple
 Maß:	De :
@@ -5474,3 +5474,73 @@ Die Themen dieser Designvorlage sind einfarbig. Zuerst „Farbige Linien“ eins
 Themen ohne Füllung und graue Linien zeigen keine Farbe. Zuerst „Farbige Linien“ einschalten oder eine andere Form wählen.	Les sujets sans remplissage et les lignes grises n’affichent aucune couleur. Activez d’abord « Lignes colorées » ou choisissez une autre forme.
 In dieser Anordnung führt keine eigene Linie zu diesem Thema, nur eine Achse, Klammer oder Zelle	Dans cette disposition, aucune ligne propre ne mène à ce sujet, seulement un axe, une accolade ou une cellule
 Diese Designvorlage zeichnet ihre Themen und Linien selbst. Handgezeichnet geht mit einem anderen Design.	Ce thème de design dessine lui-même ses sujets et ses lignes. « Dessiné à la main » fonctionne avec un autre design.
+Änderungen	Modifications
+Änderung an Punkt {}	Modification sur le sujet {}
+Alle ablehnen und Nachverfolgung beenden	Tout refuser et arrêter le suivi
+Alle annehmen und Nachverfolgung beenden	Tout accepter et arrêter le suivi
+Alle Änderungen (Menü)	Toutes les modifications (menu)
+Alle Änderungen ablehnen	Refuser toutes les modifications
+Alle Änderungen annehmen	Accepter toutes les modifications
+Markup der Änderungen	Marques des modifications
+Markup: Alle Markups	Marques : toutes les marques
+Markup: Einfaches Markup	Marques : marques simples
+Markup: Kein Markup	Marques : aucune marque
+Markup: Original	Marques : original
+Alle Markups	Toutes les marques
+Einfaches Markup	Marques simples
+Kein Markup	Aucune marque
+Nächste Änderung	Modification suivante
+Vorige Änderung	Modification précédente
+Änderung ablehnen	Refuser la modification
+Änderung annehmen	Accepter la modification
+Änderungen nachverfolgen	Suivi des modifications
+Änderungen auflisten	Lister les modifications
+Überarbeitungsbereich	Volet Vérifications
+Überarbeitungsbereich schließen	Fermer le volet Vérifications
+Überarbeitungen	Révisions
+Nachverfolgung	Suivi
+Annehmen	Accepter
+Ablehnen	Refuser
+Eingefügt	Inséré
+Gelöscht	Supprimé
+Verschoben	Déplacé
+Text geändert	Texte modifié
+Inhalt geändert	Contenu modifié
+Formatiert	Mis en forme
+vorher unter „{}“	auparavant sous « {} »
+vorher „{}“	auparavant « {} »
+dazu Punkte darunter: {}	plus sujets en dessous : {}
+Auf anderen Seiten: {}	Sur d’autres pages : {}
+{} weitere Änderungen	{} autres modifications
+(ohne Text)	(sans texte)
+Noch keine Änderungen. Ab jetzt steht hier jede Änderung an einem Punkt.	Aucune modification pour l’instant. Désormais, chaque modification d’un sujet apparaît ici.
+Es gibt keine offenen Änderungen.	Il n’y a aucune modification en attente.
+Es gibt keine offenen Änderungen. Zuerst „Änderungen nachverfolgen“ einschalten.	Il n’y a aucune modification en attente. Activez d’abord « Suivi des modifications ».
+Markierungen zeigen nur die Ansichten Mindmap und Gliederung	Seules les vues Carte mentale et Plan affichent les marques
+Wie viel von den Änderungen zu sehen ist	Ce qui est visible des modifications
+Jede Änderung an Punkten mit Name und Datum festhalten, bis sie angenommen oder abgelehnt ist (⇧⌘E)	Noter chaque modification des sujets avec nom et date jusqu’à son acceptation ou son refus (⇧⌘E)
+Alle Änderungen links als Liste zeigen	Afficher toutes les modifications sous forme de liste à gauche
+Änderung am ausgewählten Punkt annehmen und zur nächsten gehen	Accepter la modification du sujet sélectionné et passer à la suivante
+Änderung am ausgewählten Punkt zurücknehmen und zur nächsten gehen	Annuler la modification du sujet sélectionné et passer à la suivante
+Zur vorigen Änderung	Aller à la modification précédente
+Zur nächsten Änderung	Aller à la modification suivante
+Alle Änderungen der Datei auf einmal annehmen oder ablehnen	Accepter ou refuser d’un coup toutes les modifications du fichier
+Änderungen werden nachverfolgt	Suivi des modifications activé
+Nachverfolgung ausschalten	Désactiver le suivi
+Keine offenen Änderungen mehr	Plus aucune modification en attente
+Angenommen: {}	Acceptées : {}
+Abgelehnt: {}	Refusées : {}
+Innenabstand	Marge intérieure
+Vorgänger	Prédécesseur
+an diesem Punkt gibt es keine offenen Änderungen	ce sujet n’a aucune modification en attente
+es gibt keine offenen Änderungen	il n’y a aucune modification en attente
+der Punkt ist schon als gelöscht markiert	le sujet est déjà marqué comme supprimé
+diese Änderung gibt es nicht mehr	cette modification n’existe plus
+den alten Platz des Punkts gibt es nicht mehr	l’ancien emplacement du sujet n’existe plus
+Nachverfolgte Änderungen so drucken und exportieren, wie die Mindmap sie gerade zeigt	Imprimer et exporter les modifications suivies comme la carte mentale les affiche actuellement
+Änderungen\nnachverfolgen	Suivi des\nmodifications
+Vorherige	Précédente
+Nächste	Suivante
+„{}“	« {} »
+Alle Änderungen	Toutes les modifications
+Versionen und Schutz	Versions et protection

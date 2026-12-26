@@ -55,7 +55,7 @@ Das Menüband bündelt alle Befehle in Registern. Jedes Register hat Gruppen, zu
 - **Einfügen:** Punkte, Verbindungen, Inhalte wie Notiz, Aufgabe oder Formel, Tabelle, Illustrationen (Bild, Clipart, Symbole), Kopf- und Fußzeile.
 - **Layout:** Designvorlagen, Farben, Schrift der Map, Seite und Papier, Seitenhintergrund.
 - **Gestalten:** Anordnung der Äste, Abstände, Form und Linienführung. Die Form gilt für alle Themen außer dem zentralen; einem einzelnen Thema geben Sie im Register **Format** eine eigene.
-- **Überprüfen:** Rechtschreibung, Wörter zählen, Kommentare, Versionen und Schutz.
+- **Überprüfen:** Rechtschreibung, Wörter zählen, Kommentare, Änderungen nachverfolgen, Versionen und Schutz.
 - **Ansicht:** Mindmap, Gliederung, Gantt, Brainstorming, Kanban, Fokus, Hell und Dunkel, Anzeigen, Zoom, Ein- und Ausklappen und Makros.
 - **Folien:** Folien anlegen, ordnen und präsentieren.
 - **Hilfe:** diese Bedienungshilfe, Tastenkürzel, Updates und Infos zum Programm.
@@ -250,6 +250,18 @@ Unter **Einfügen › Inhalt › Weitere › Erinnerung** legen Sie einen Zeitpu
 - **Auflösen:** **Auflösen** im Register **Überprüfen** oder der Haken am Kommentar schließt eine erledigte Unterhaltung ab. Sie wird grau, und die Sprechblase am Punkt zeigt nur noch einen Haken. **Erneut öffnen** macht das rückgängig.
 - **Filtern:** Der Filter oben im Bereich zeigt alle, nur offene oder nur aufgelöste Kommentare.
 - **Löschen:** Der Papierkorb am Kommentar oder **Löschen** im Register **Überprüfen** entfernt einen Kommentar mit seinen Antworten, alle des Punkts, alle aufgelösten oder alle der Map.
+
+## Änderungen nachverfolgen
+
+**Überprüfen › Änderungen nachverfolgen** (`⇧⌘E`) hält jede Änderung an Punkten mit Name, Datum und Uhrzeit fest, bis jemand sie annimmt oder ablehnt. Solange das eingeschaltet ist, steht es unten in der Statusleiste; ein Klick darauf schaltet es aus. Der Name ist derselbe wie bei Kommentaren.
+
+- **Markierungen:** Neues ist unterstrichen, Gelöschtes durchgestrichen und bleibt bis zur Entscheidung stehen, jeweils in der Farbe der Person. Ein Strich links am Punkt zeigt, dass sich dort etwas geändert hat, auch bei Verschobenem, Formatierung, Notiz, Termin oder Bild. Zeigen Sie auf den Punkt, um zu lesen, wer was wann geändert hat.
+- **Anzeige:** Unter **Markup** wählen Sie **Alle Markups**, **Einfaches Markup** (das Ergebnis mit Strichen), **Kein Markup** (das Ergebnis) oder **Original**. Ein Klick auf einen Strich wechselt zwischen einfachem und vollem Markup. Gantt, Kanban, Brainstorming und Folien zeigen immer das Ergebnis.
+- **Überarbeitungen:** listet links alle Änderungen auf. Ein Klick springt zum Punkt, die beiden Symbole rechts nehmen an oder lehnen ab.
+- **Annehmen und Ablehnen:** gilt für die Änderung am ausgewählten Punkt und geht dann zur nächsten; bei mehreren ausgewählten Punkten für alle zusammen. **Vorherige** und **Nächste** springen nur. Unter **Alle Änderungen** entscheiden Sie alles auf einmal, auf Wunsch wird die Nachverfolgung dabei beendet. Gesperrte Punkte bleiben, wie sie sind.
+- **Speichern und Weitergeben:** Die Mindmap-Datei behält offene Änderungen. Word, Excel, PowerPoint und Text bekommen das Ergebnis. Beim Drucken und bei Bildern erscheint, was die Mindmap gerade zeigt; der Haken **Markup der Änderungen** unter **Mit ausgeben** lässt die Markierungen weg.
+
+Nicht festgehalten werden die Lage von Punkten, Ein- und Ausklappen, Beziehungen, Kommentare und das Design der ganzen Map.
 
 ## Callout
 

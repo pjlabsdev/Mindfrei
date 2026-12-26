@@ -49,7 +49,7 @@ pub fn is_bold(map: &Map, id: NodeId, depth: usize) -> bool {
 
 /// Text, wie er im Punkt steht (mit Nummer, wenn eingeschaltet).
 pub fn display_text(map: &Map, id: NodeId) -> String {
-    display_text_of(map, id, &map.nodes[id].text)
+    display_text_of(map, id, super::marked_text(map, id).as_deref().unwrap_or(&map.nodes[id].text))
 }
 
 /// Wie `display_text`, aber mit einem anderen Text (z. B. dem gerade getippten).

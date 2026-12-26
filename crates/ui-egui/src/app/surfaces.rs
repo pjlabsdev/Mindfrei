@@ -392,6 +392,14 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
         cmd(p, "node.commentEdit");
         p.frames(vec![egui::Event::Text("Preis klären".into())], 4);
     }),
+    ("Überarbeitungsbereich", |p| {
+        tracked(p);
+        cmd(p, "view.changes")
+    }),
+    ("Änderungen in der Gliederung", |p| {
+        tracked(p);
+        cmd(p, "view.outline")
+    }),
     ("Trefferleiste", |p| {
         p.app.search = "A".into();
         p.app.run_search();
@@ -468,6 +476,28 @@ fn threads(p: &mut Probe) {
     p.app.s.sel = 3;
 }
 
+/// Von jeder Art eine nachverfolgte Änderung, von zwei Personen.
+fn tracked(p: &mut Probe) {
+    p.app.s.execute("track.set", json!({"on": true})).unwrap();
+    p.app.author = "Kim Berger".into();
+    p.app.track_tick();
+    let main = p.app.s.map.nodes[p.app.s.map.root].children.clone();
+    let text = p.app.s.map.nodes[main[0]].text.clone();
+    for (id, v) in [
+        ("node.edit", json!({"id": main[0], "newText": format!("{text} und mehr")})),
+        ("node.addChild", json!({"id": main[0], "text": "Neuer Punkt"})),
+        ("node.font", json!({"id": main[1], "bold": true})),
+        ("node.set", json!({"id": main[1], "note": "Bitte prüfen"})),
+    ] {
+        p.app.s.execute(id, v).unwrap();
+    }
+    p.app.author = "Alex".into();
+    p.app.track_tick();
+    let last = main[main.len() - 1];
+    p.app.s.execute("node.delete", json!({"id": last})).unwrap();
+    p.app.s.sel = main[0];
+}
+
 /// Stimmen Verlauf und Datei nach einer Handlung? `before`: Map und Schritte davor.
 fn check(p: &mut Probe, before: &(String, usize)) -> Vec<String> {
     let mut bad = Vec::new();
@@ -494,7 +524,9 @@ fn check(p: &mut Probe, before: &(String, usize)) -> Vec<String> {
         return bad;
     }
     if steps == before.1 {
-        if p.app.edit.is_none() && p.app.board.edit.is_none() {
+        // Nachverfolgen ein- und ausschalten ist wie in Word kein Schritt
+        let plain = |x: &str| x.replace(&format!(" {}=\"true\"", mindfrei_core::track::P_TRACK), "");
+        if p.app.edit.is_none() && p.app.board.edit.is_none() && plain(&now) != plain(&before.0) {
             bad.push("Änderung ohne Rückgängig-Schritt".into());
         }
         return bad;

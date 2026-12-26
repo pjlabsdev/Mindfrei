@@ -95,6 +95,8 @@ impl Mindfrei {
             "menu.placeholder" => gate(self.tb_edit.is_some() || self.picked_field().is_some(), NO_FIELD),
             "menu.fieldWidth" => gate(self.picked_field().is_some(), NO_FIELD),
             "menu.sheetBehaviour" => gate(self.page_setup().canvas, NO_PAPER),
+            "menu.markup" => self.gate("track.markup.all"),
+            "menu.allChanges" => self.gate("track.acceptAll"),
             "menu.commentDelete" => self.gate("comment.deleteAll"),
             _ => match quick::menu_of(id)?.2 {
                 "Bildformat" => self.picture_gate("remove"),

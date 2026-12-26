@@ -27,7 +27,8 @@ impl Mindfrei {
     /// Zeilen der Gantt-Ansicht (ohne laufendes Ziehen).
     /// Menüband, Tasten und Diagramm fragen in jedem Bild danach: Gerechnet wird nur nach einer Änderung.
     pub(super) fn gantt_rows(&self) -> Rc<Vec<crate::plan::Row>> {
-        let map = &self.s.map;
+        let result = self.result_map();
+        let map = result.as_deref().unwrap_or(&self.s.map);
         let closed = &self.gantt_view.closed;
         let mut memo = self.gantt_view.rows.borrow_mut();
         if let Some(m) = memo.as_ref().filter(|m| m.root == map.root && m.closed == *closed && m.nodes == map.nodes) {
@@ -57,16 +58,24 @@ impl Mindfrei {
         self.board_place(id).is_some_and(|(col, card)| card.is_none_or(|c| c == id) && (card.is_some() || col == id))
     }
 
+    /// Spalten der Tafel, ohne als gelöscht markierte.
+    pub(super) fn columns(&self) -> Vec<NodeId> {
+        let result = self.result_map();
+        let map = result.as_deref().unwrap_or(&self.s.map);
+        map.nodes[map.root].children.clone()
+    }
+
     /// Karten einer Spalte, wie sie der Filter gerade zeigt.
     pub(super) fn cards_shown(&self, col: NodeId) -> Vec<NodeId> {
         let filter = if self.view == View::Kanban { self.board.filter.trim().to_lowercase() } else { String::new() };
-        let map = &self.s.map;
+        let result = self.result_map();
+        let map = result.as_deref().unwrap_or(&self.s.map);
         map.nodes[col].children.iter().copied().filter(|&c| filter.is_empty() || objects::card_matches(&map.nodes[c], &filter)).collect()
     }
 
     /// Pfeiltasten auf der Tafel: in der Spalte auf und ab, seitlich zur Karte auf gleicher Höhe.
     pub(super) fn navigate_board(&mut self, key: Key) {
-        let cols = self.s.map.nodes[self.s.map.root].children.clone();
+        let cols = self.columns();
         let Some((col, card)) = self.board_place(self.s.sel) else {
             // das zentrale Thema steht nicht auf der Tafel
             if let Some(&c) = cols.first() {

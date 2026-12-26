@@ -3257,7 +3257,7 @@ Alles zur Seite mit Vorschau: Papier, Ränder, Skalierung, Kopf- und Fußzeile, 
 Einstellungen der Rechtschreibung: Wörterbuch und AutoKorrektur	Ajustes de ortografía: diccionario y autocorrección
 Rechtschreibung und AutoKorrektur einstellen	Configurar ortografía y autocorrección
 Unterstreichung:	Estilo de subrayado:
-Einfach	Sencillo
+Zeile|Einfach	Sencillo
 1,5 Zeilen	1,5 líneas
 Mehrfach	Múltiple
 Maß:	En:
@@ -5474,3 +5474,73 @@ Die Themen dieser Designvorlage sind einfarbig. Zuerst „Farbige Linien“ eins
 Themen ohne Füllung und graue Linien zeigen keine Farbe. Zuerst „Farbige Linien“ einschalten oder eine andere Form wählen.	Los temas sin relleno y las líneas grises no muestran color. Active primero «Líneas de color» o elija otra forma.
 In dieser Anordnung führt keine eigene Linie zu diesem Thema, nur eine Achse, Klammer oder Zelle	En esta distribución ninguna línea propia lleva a este tema, solo un eje, una llave o una celda
 Diese Designvorlage zeichnet ihre Themen und Linien selbst. Handgezeichnet geht mit einem anderen Design.	Este diseño dibuja por sí mismo sus temas y líneas. «Dibujado a mano» funciona con otro diseño.
+Änderungen	Cambios
+Änderung an Punkt {}	Cambio en el tema {}
+Alle ablehnen und Nachverfolgung beenden	Rechazar todo y detener el control
+Alle annehmen und Nachverfolgung beenden	Aceptar todo y detener el control
+Alle Änderungen (Menü)	Todos los cambios (menú)
+Alle Änderungen ablehnen	Rechazar todos los cambios
+Alle Änderungen annehmen	Aceptar todos los cambios
+Markup der Änderungen	Marcas de los cambios
+Markup: Alle Markups	Marcas: todas las revisiones
+Markup: Einfaches Markup	Marcas: revisiones simples
+Markup: Kein Markup	Marcas: ninguna revisión
+Markup: Original	Marcas: original
+Alle Markups	Todas las revisiones
+Einfaches Markup	Revisiones simples
+Kein Markup	Ninguna revisión
+Nächste Änderung	Cambio siguiente
+Vorige Änderung	Cambio anterior
+Änderung ablehnen	Rechazar cambio
+Änderung annehmen	Aceptar cambio
+Änderungen nachverfolgen	Control de cambios
+Änderungen auflisten	Enumerar cambios
+Überarbeitungsbereich	Panel de revisiones
+Überarbeitungsbereich schließen	Cerrar el panel de revisiones
+Überarbeitungen	Revisiones
+Nachverfolgung	Seguimiento
+Annehmen	Aceptar
+Ablehnen	Rechazar
+Eingefügt	Insertado
+Gelöscht	Eliminado
+Verschoben	Movido
+Text geändert	Texto cambiado
+Inhalt geändert	Contenido cambiado
+Formatiert	Con formato
+vorher unter „{}“	antes bajo «{}»
+vorher „{}“	antes «{}»
+dazu Punkte darunter: {}	más temas debajo: {}
+Auf anderen Seiten: {}	En otras páginas: {}
+{} weitere Änderungen	{} cambios más
+(ohne Text)	(sin texto)
+Noch keine Änderungen. Ab jetzt steht hier jede Änderung an einem Punkt.	Aún no hay cambios. A partir de ahora aparece aquí cada cambio en un tema.
+Es gibt keine offenen Änderungen.	No hay cambios pendientes.
+Es gibt keine offenen Änderungen. Zuerst „Änderungen nachverfolgen“ einschalten.	No hay cambios pendientes. Active primero «Control de cambios».
+Markierungen zeigen nur die Ansichten Mindmap und Gliederung	Solo las vistas Mapa mental y Esquema muestran las marcas
+Wie viel von den Änderungen zu sehen ist	Cuánto se ve de los cambios
+Jede Änderung an Punkten mit Name und Datum festhalten, bis sie angenommen oder abgelehnt ist (⇧⌘E)	Registrar cada cambio en los temas con nombre y fecha hasta que se acepte o rechace (⇧⌘E)
+Alle Änderungen links als Liste zeigen	Mostrar todos los cambios como lista a la izquierda
+Änderung am ausgewählten Punkt annehmen und zur nächsten gehen	Aceptar el cambio del tema seleccionado e ir al siguiente
+Änderung am ausgewählten Punkt zurücknehmen und zur nächsten gehen	Deshacer el cambio del tema seleccionado e ir al siguiente
+Zur vorigen Änderung	Ir al cambio anterior
+Zur nächsten Änderung	Ir al cambio siguiente
+Alle Änderungen der Datei auf einmal annehmen oder ablehnen	Aceptar o rechazar a la vez todos los cambios del archivo
+Änderungen werden nachverfolgt	Control de cambios activado
+Nachverfolgung ausschalten	Desactivar el control
+Keine offenen Änderungen mehr	No quedan cambios pendientes
+Angenommen: {}	Aceptados: {}
+Abgelehnt: {}	Rechazados: {}
+Innenabstand	Margen interior
+Vorgänger	Predecesora
+an diesem Punkt gibt es keine offenen Änderungen	este tema no tiene cambios pendientes
+es gibt keine offenen Änderungen	no hay cambios pendientes
+der Punkt ist schon als gelöscht markiert	el tema ya está marcado como eliminado
+diese Änderung gibt es nicht mehr	este cambio ya no existe
+den alten Platz des Punkts gibt es nicht mehr	el lugar anterior del tema ya no existe
+Nachverfolgte Änderungen so drucken und exportieren, wie die Mindmap sie gerade zeigt	Imprimir y exportar los cambios controlados tal como los muestra ahora el mapa mental
+Änderungen\nnachverfolgen	Control de\ncambios
+Vorherige	Anterior
+Nächste	Siguiente
+„{}“	«{}»
+Alle Änderungen	Todos los cambios
+Versionen und Schutz	Versiones y protección

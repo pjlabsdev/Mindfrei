@@ -69,6 +69,9 @@ pub(super) fn write_node(map: &Map, id: NodeId, depth: usize, s: &mut String) {
     if let Some(t) = &n.table {
         s.push_str(&format!(" MINDFREI_TABLE=\"{}\"", escape(&crate::model::encode_table(t))));
     }
+    if !n.changes.is_empty() {
+        s.push_str(&format!(" {}=\"{}\"", crate::track::FILE_KEY, escape(&crate::track::encode(&n.changes))));
+    }
     if depth == 0 && (!map.page_title.is_empty() || !map.pages.is_empty()) {
         s.push_str(&format!(" MINDFREI_PAGE=\"{}\"", escape(&map.page_title)));
         if map.page_index > 0 {

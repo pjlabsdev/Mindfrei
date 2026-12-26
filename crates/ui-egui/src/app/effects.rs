@@ -93,6 +93,7 @@ pub(super) fn snapshot(a: &Mindfrei) -> Snapshot {
         ("aufnahme", a.s.recorder.is_some().to_string()),
         ("leiste links", format!("{:?}", a.results_open())),
         ("kommentare", format!("{} {:?} {:?} {:?}", a.review.comments, a.review.filter, a.review.balloon, a.review.comment)),
+        ("änderungen", format!("{} {:?} {:?} {}", a.review.changes, a.review.markup, a.review.change, a.s.map.tracking())),
         ("export", format!("{:?} {} {} {}", a.export_choice.view.map(|v| v as usize), a.export_image, a.export_doc, a.export_choice.on_sheet)),
         ("einstellungsseite", (a.opt_cat as usize).to_string()),
     ] {

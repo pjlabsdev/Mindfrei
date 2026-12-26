@@ -55,7 +55,7 @@ Le ruban regroupe toutes les commandes en onglets. Chaque onglet comporte des gr
 - **Insertion :** sujets, liaisons, contenus comme notes, tâches ou formules, tableau, illustrations (image, clipart, icônes), en-tête et pied de page.
 - **Mise en page :** thèmes de design, couleurs, police de la carte, page et papier, arrière-plan de la page.
 - **Disposition :** agencement des branches, espacement, forme et tracé des lignes. La forme vaut pour tous les sujets sauf le sujet central ; dans l’onglet **Format**, vous donnez sa propre forme à un seul sujet.
-- **Révision :** orthographe, compter les mots, commentaires, versions et protection.
+- **Révision :** orthographe, compter les mots, commentaires, suivi des modifications, versions et protection.
 - **Affichage :** carte mentale, plan, Gantt, brainstorming, Kanban, focus, clair et sombre, options d’affichage, zoom, replier et déplier et macros.
 - **Diapositives :** créer, ordonner et présenter des diapositives.
 - **Aide :** ce guide d’utilisation, raccourcis clavier, mises à jour et informations sur le programme.
@@ -250,6 +250,18 @@ Sous **Insertion › Contenu › Plus › Rappel**, vous fixez un moment. Quand 
 - **Résoudre :** **Résoudre** dans l’onglet **Révision**, ou la coche du commentaire, clôt une conversation terminée. Elle devient grise et la bulle du sujet ne montre plus qu’une coche. **Rouvrir** annule cela.
 - **Filtrer :** Le filtre en haut du volet affiche tous les commentaires, seulement les ouverts ou seulement les résolus.
 - **Supprimer :** La corbeille du commentaire, ou **Supprimer** dans l’onglet **Révision**, retire un commentaire avec ses réponses, tous ceux du sujet, tous les résolus ou tous ceux de la carte.
+
+## Suivi des modifications
+
+**Révision › Suivi des modifications** (`⇧⌘E`) note chaque modification des sujets avec le nom, la date et l’heure jusqu’à ce que quelqu’un l’accepte ou la refuse. Tant qu’il est activé, la barre d’état l’indique en bas ; un clic à cet endroit le désactive. Le nom est le même que pour les commentaires.
+
+- **Marques :** Les ajouts sont soulignés, les suppressions barrées et conservées jusqu’à la décision, chacun dans la couleur de la personne. Un trait à gauche du sujet montre que quelque chose y a changé, y compris un déplacement, la mise en forme, la note, la date ou l’image. Pointez le sujet pour lire qui a modifié quoi et quand.
+- **Affichage :** Sous **Marques**, choisissez **Toutes les marques**, **Marques simples** (le résultat avec des traits), **Aucune marque** (le résultat) ou **Original**. Un clic sur un trait bascule entre marques simples et toutes les marques. Gantt, Kanban, le remue-méninges et les diapositives affichent toujours le résultat.
+- **Révisions :** liste à gauche toutes les modifications. Un clic mène au sujet ; les deux icônes de droite acceptent ou refusent.
+- **Accepter et Refuser :** s’appliquent à la modification du sujet sélectionné, puis passent à la suivante ; avec plusieurs sujets sélectionnés, à tous ceux-ci. **Précédente** et **Suivante** ne font que se déplacer. Sous **Toutes les modifications**, vous décidez de tout d’un coup et pouvez arrêter le suivi en même temps. Les sujets verrouillés restent inchangés.
+- **Enregistrer et partager :** Le fichier de la carte mentale conserve les modifications en attente. Word, Excel, PowerPoint et le texte reçoivent le résultat. À l’impression et dans les images apparaît ce que la carte mentale affiche actuellement ; la case **Marques des modifications** dans le choix du contenu permet d’omettre les marques.
+
+La position des sujets, le repli, les relations, les commentaires et le design de toute la carte ne sont pas notés.
 
 ## Bulle
 

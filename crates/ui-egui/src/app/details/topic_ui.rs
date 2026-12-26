@@ -54,7 +54,7 @@ impl TopicFormat {
             ui.spacing_mut().item_spacing.x = 16.0;
             below(ui, "Schriftfarbe:", |ui| color_list(app, ui, &mut self.color, "Automatisch"));
             below(ui, "Unterstreichung:", |ui| {
-                let name = |on: bool| tr(if on { "Einfach" } else { "(ohne)" });
+                let name = |on: bool| trc("Zeile", if on { "Einfach" } else { "(ohne)" });
                 syslook::combo("dlg_underline").width(130.0).selected_text(name(self.underline)).show_ui(ui, |ui| {
                     for on in [false, true] {
                         ui.selectable_value(&mut self.underline, on, name(on));
@@ -162,9 +162,9 @@ impl TopicFormat {
         let is = |s: f32| (self.spacing - s).abs() < 0.01;
         let shown = STEPS.iter().find(|s| is(s.1)).map_or("Mehrfach", |s| s.0);
         let mut to = None;
-        syslook::combo("dlg_spacing").width(110.0).selected_text(tr(shown)).show_ui(ui, |ui| {
+        syslook::combo("dlg_spacing").width(110.0).selected_text(trc("Zeile", shown)).show_ui(ui, |ui| {
             for (l, v) in STEPS {
-                if ui.selectable_label(is(v), tr(l)).clicked() {
+                if ui.selectable_label(is(v), trc("Zeile", l)).clicked() {
                     to = Some(v);
                 }
             }

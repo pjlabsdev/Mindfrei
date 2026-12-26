@@ -47,6 +47,8 @@ pub(crate) struct ExportChoice {
     pub levels: Option<usize>,
     pub unfold: bool,
     pub omit: Vec<Part>,
+    /// nachverfolgte Änderungen als Ergebnis ausgeben statt so, wie die Mindmap sie gerade zeigt
+    pub no_markup: bool,
     pub from: String,
     pub to: String,
     /// `None` = wie in der Gantt-Ansicht eingestellt
@@ -68,7 +70,7 @@ impl ExportChoice {
     pub fn pick(&mut self, v: Shown) {
         let was_all = self.view == Some(Shown::All);
         // was das Blatt betrifft, hängt nicht am Inhalt
-        let fresh = ExportChoice { timeline: self.timeline, per_sheet: self.per_sheet, on_sheet: self.on_sheet, own_setup: self.own_setup, ..Default::default() };
+        let fresh = ExportChoice { timeline: self.timeline, per_sheet: self.per_sheet, on_sheet: self.on_sheet, own_setup: self.own_setup, no_markup: self.no_markup, ..Default::default() };
         if v == Shown::All {
             *self = ExportChoice { pages: PagePick::All, unfold: true, ..fresh };
         } else if was_all {
@@ -106,6 +108,10 @@ impl Mindfrei {
         if !export::RENDERED.contains(&kind) && !matches!(sel.view, Shown::Map | Shown::Gantt) && !(kind == "xlsx" && IN_EXCEL.contains(&sel.view)) {
             sel.view = Shown::Map;
         }
+        // Dokumente haben keinen Platz für Markierungen: immer das Ergebnis, .mm behält alles
+        if !export::RENDERED.contains(&kind) {
+            sel.markup = None;
+        }
         Ok(sel)
     }
 
@@ -132,6 +138,7 @@ impl Mindfrei {
             levels: c.levels,
             unfold: c.unfold,
             omit: c.omit,
+            markup: (!c.no_markup).then_some(self.review.markup),
             from,
             to,
             same_setup: on_page && !c.only_selected && c.pages != PagePick::Current && self.s.map.page_count() > 1 && !c.own_setup,

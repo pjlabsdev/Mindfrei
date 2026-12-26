@@ -448,3 +448,21 @@ fn names_replace_rename_delete() {
     assert_eq!(std::fs::read_to_string(&f).unwrap(), "{kaputt");
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// Nachverfolgen ein- und ausschalten gehört wie in Word ins Makro und gilt danach.
+#[test]
+fn a_macro_can_switch_tracking() {
+    let (mut s, [a, ..]) = session();
+    run(&mut s, "macro.record", json!({}));
+    run(&mut s, "track.set", json!({"on": true}));
+    run(&mut s, "node.addChild", json!({"id": a, "text": "neu"}));
+    run(&mut s, "track.set", json!({"on": false}));
+    assert_eq!(run(&mut s, "macro.stop", json!({"name": "Nachverfolgen"}))["skipped"], 0);
+    for before in [false, true] {
+        let (mut t, _) = session();
+        run(&mut t, "track.set", json!({"on": before}));
+        run(&mut t, "macro.run", json!({"name": "Nachverfolgen"}));
+        assert!(!t.map.tracking(), "das Makro hat ausgeschaltet, vorher: {before}");
+        assert_eq!(t.map.changes().len(), 1, "vorher: {before}");
+    }
+}

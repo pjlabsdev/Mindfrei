@@ -163,9 +163,33 @@ pub(in crate::app) fn comment_delete_button(app: &mut Mindfrei, ui: &mut Ui, k: 
     });
 }
 
+/// Auswahl der vier Ansichten, wie „Einfaches Markup“ in Word.
+pub(in crate::app) fn markup_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    let name = mindfrei_core::track::MARKUPS.iter().find(|m| m.0 == app.review.markup).map_or("", |m| m.1);
+    let b = small_menu(ui, k, Icon::Markup, name, "Wie viel von den Änderungen zu sehen ist", false, app.gate("menu.markup"));
+    popup(&b).show(|ui| app.markup_choices(ui));
+}
+
+pub(in crate::app) fn all_changes_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
+    let b = small_menu(ui, k, Icon::ChangeAccept, "Alle Änderungen", "Alle Änderungen der Datei auf einmal annehmen oder ablehnen", false, app.gate("menu.allChanges"));
+    popup(&b).show(|ui| {
+        for (icon, label, id) in [
+            (Icon::ChangeAccept, "Alle Änderungen annehmen", "track.acceptAll"),
+            (Icon::ChangeAccept, "Alle annehmen und Nachverfolgung beenden", "track.acceptAllStop"),
+            (Icon::ChangeReject, "Alle Änderungen ablehnen", "track.rejectAll"),
+            (Icon::ChangeReject, "Alle ablehnen und Nachverfolgung beenden", "track.rejectAllStop"),
+        ] {
+            if icon_item(ui, icon, label, app.gate(id)).clicked() {
+                app.run(id);
+                ui.close();
+            }
+        }
+    });
+}
+
 pub(in crate::app) fn protect_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let locked = app.is_on("node.lock");
-    let b = big_menu(ui, k, Icon::Protect, "Schützen", "Punkte sperren oder die Datei mit einem Kennwort verschlüsseln", false, true);
+    let b = small_menu(ui, k, Icon::Protect, "Schützen", "Punkte sperren oder die Datei mit einem Kennwort verschlüsseln", false, true);
     popup(&b).show(|ui| {
         for (icon, label, id) in [
             (Icon::Lock, if locked { "Punkt entsperren" } else { "Punkt sperren" }, "node.lock"),

@@ -55,7 +55,7 @@ The ribbon groups all commands into tabs. Each tab has groups, for example “Cl
 - **Insert:** topics, connections, content such as notes, tasks or formulas, table, illustrations (picture, clip art, icons), header and footer.
 - **Layout:** design themes, colors, map font, page and paper, page background.
 - **Arrange:** arrangement of the branches, spacing, shape and line style. The shape applies to all topics except the central one; give a single topic its own shape on the **Format** tab.
-- **Review:** spelling, word count, comments, versions and protection.
+- **Review:** spelling, word count, comments, tracked changes, versions and protection.
 - **View:** mind map, outline, Gantt, brainstorming, Kanban, focus, light and dark, show settings, zoom, collapse and expand and macros.
 - **Slides:** create, arrange and present slides.
 - **Help:** this user guide, keyboard shortcuts, updates and information about the program.
@@ -250,6 +250,18 @@ Under **Insert › Content › More › Reminder** you set a point in time. When
 - **Resolve:** **Resolve** on the **Review** tab, or the check mark on the comment, closes a finished conversation. It turns gray, and the speech bubble on the topic shows only a check mark. **Reopen** undoes this.
 - **Filter:** The filter at the top of the pane shows all, only open or only resolved comments.
 - **Delete:** The bin on the comment, or **Delete** on the **Review** tab, removes a comment with its replies, all of the topic, all resolved ones or all in the map.
+
+## Track changes
+
+**Review › Track changes** (`⇧⌘E`) records every change to topics with name, date and time until someone accepts or rejects it. While it is on, the status bar at the bottom says so; click there to turn it off. The name is the same one used for comments.
+
+- **Marks:** New text is underlined, deleted text is struck through and stays until it is decided, each in the color of the person. A bar to the left of a topic shows that something has changed there, including moves, formatting, notes, dates and pictures. Point at the topic to read who changed what and when.
+- **Display:** Under **Markup** choose **All markup**, **Simple markup** (the result with bars), **No markup** (the result) or **Original**. Click a bar to switch between simple and all markup. Gantt, Kanban, brainstorming and slides always show the result.
+- **Revisions:** lists all changes on the left. Click one to go to its topic; the two icons on the right accept or reject it.
+- **Accept and Reject:** apply to the change on the selected topic and then go to the next one; with several topics selected they apply to all of them. **Previous** and **Next** only move. Under **All changes** you decide everything at once and can stop tracking at the same time. Locked topics stay as they are.
+- **Saving and sharing:** The mind map file keeps pending changes. Word, Excel, PowerPoint and text get the result. Printouts and pictures show what the mind map shows right now; the check box **Markup of changes** under **Include** leaves the marks out.
+
+The position of topics, folding, relationships, comments and the design of the whole map are not recorded.
 
 ## Callout
 

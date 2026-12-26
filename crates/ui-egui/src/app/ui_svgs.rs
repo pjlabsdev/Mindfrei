@@ -208,4 +208,11 @@ pub static SVGS: &[(&str, &str)] = &[
     ("zoom100", include_str!("../../../../assets/ui-icons/zoom100.svg")),
     ("zoomIn", include_str!("../../../../assets/ui-icons/zoomIn.svg")),
     ("zoomOut", include_str!("../../../../assets/ui-icons/zoomOut.svg")),
+    ("trackChanges", include_str!("../../../../assets/ui-icons/trackChanges.svg")),
+    ("acceptChange", include_str!("../../../../assets/ui-icons/acceptChange.svg")),
+    ("rejectChange", include_str!("../../../../assets/ui-icons/rejectChange.svg")),
+    ("nextChange", include_str!("../../../../assets/ui-icons/nextChange.svg")),
+    ("prevChange", include_str!("../../../../assets/ui-icons/prevChange.svg")),
+    ("reviewPane", include_str!("../../../../assets/ui-icons/reviewPane.svg")),
+    ("markup", include_str!("../../../../assets/ui-icons/markup.svg")),
 ];

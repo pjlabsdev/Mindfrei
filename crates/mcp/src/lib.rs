@@ -26,6 +26,8 @@ task.*, inspect.tasks), Tabellen (table.*), Bilder (image.*), Seiten (page.*), F
 (style.paper, sheet.*, inspect.page), Raster (grid.*), eigener Standard für neue Maps und Punkte (style.setDefault, format.setDefault, inspect.defaults), \
 kopierte Zellen als Tabelle (edit.paste mit `text` und `as: \"table\"`), Kommentare mit Antworten (inspect.comments; schreiben und antworten \
 node.comment, ändern node.commentSet, auflösen node.commentResolve, löschen node.commentRemove und comment.clear), \
+Änderungen nachverfolgen wie in Word (track.set schaltet die Aufzeichnung und nennt den `author`, inspect.changes liest die offenen \
+Änderungen, track.accept, track.reject, track.acceptAll und track.rejectAll entscheiden sie; Gelöschtes trägt bis dahin `changed: [\"delete\"]`), \
 Fundstellen und Wortzahl (inspect.matches, inspect.words), \
 Rechtschreibung (spell.*), Makros für wiederkehrende Schritte (macro.*). Fehler der App nachgehen: read_log. Änderungen \
 landen erst mit save_map in der Datei. Beginnt der zweite Teil einer Antwort mit „Nichts geändert“, lief der Befehl \
@@ -139,6 +141,7 @@ pub fn tool_definitions() -> Vec<Value> {
     }}));
     p.insert("onSheet".into(), json!({"type": "boolean", "description": "Bilder und SVG als ganzes Blatt mit Papierformat, Rahmen und Schriftkopf (style.paper); PDF immer"}));
     p.insert("sheets".into(), s("Nur diese Blätter: all, odd, even oder z. B. 1-3, 5"));
+    p.insert("markup".into(), names(vec!["all", "simple", "none", "original"], "Offene Änderungen der Nachverfolgung: all = Mindmap mit Markierungen, simple = Ergebnis mit einem Strich an geänderten Punkten, none = Ergebnis, als wäre alles angenommen (Standard), original = Stand vor den Änderungen; .mm behält sie immer"));
     p.insert("perSheet".into(), json!({"type": "integer", "enum": mindfrei_core::export::PER_SHEET, "description": "So viele Seiten verkleinert auf ein Blatt"}));
     p.insert("sameSetup".into(), json!({"type": "boolean", "description": "Seiteneinrichtung der aktuellen Seite für alle Seiten"}));
     p.insert("paper".into(), json!({"type": "string", "enum": ["light", "dark"], "description": "Mindmap ohne Designvorlage auf hellem oder dunklem Papier (Standard: wie die Arbeitsfläche, ohne App hell); Designvorlagen sehen immer gleich aus"}));
