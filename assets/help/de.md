@@ -407,7 +407,7 @@ Ein Klick auf **Papier** (Layout › Seite) öffnet das Register **Papierformat*
 
 Der kleine Pfeil rechts unten in der Gruppe **Anzeigen** (Register **Ansicht**) öffnet das Register **Raster**. Es erscheint auch, sobald Sie das Raster einschalten, und bleibt offen, bis Sie Esc drücken oder **Raster schließen** wählen. **Vorlagen** wie Kariert oder Millimeterpapier stellen Art, Abstand und Hauptlinien auf einmal ein. In den anderen Ansichten ist das Register ausgeblendet, zurück in der Mindmap ist es wieder da.
 
-- **Abstand** und **Hauptlinien:** Rasterweite in Millimetern und jede wievielte Linie kräftiger ist.
+- **Abstand** und **Hauptlinien:** Rasterweite in Millimetern und jede wievielte Linie kräftiger ist. Das Raster steht in jeder Zoomstufe in genau dieser Weite; sehr weit herausgezoomt blenden sich zu dichte Linien und Punkte aus.
 - **Farbe** und **Deckkraft:** passend zum Papier oder eigene Farbe. Auf Wunsch erscheint das Raster auch in Druck, PDF und Bildern.
 - **Am Raster ausrichten:** Frei verschobene Punkte rasten beim Ziehen ein. Strg bzw. ⌘ beim Ziehen setzt es aus.
 - **Jetzt ausrichten:** legt die ausgewählten Punkte oder die ganze Map auf das Raster. **Als Standard** übernimmt dieses Raster für alle neuen Maps, **Zurücksetzen** stellt die Werte ab Werk wieder her.

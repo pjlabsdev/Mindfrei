@@ -407,7 +407,7 @@ Un clic en **Papel** (Disposición › Página) abre la pestaña **Tamaño de pa
 
 La flecha pequeña de la parte inferior derecha del grupo **Mostrar** (pestaña **Vista**) abre la pestaña **Cuadrícula**. También aparece al activar la cuadrícula y permanece abierta hasta que pulse Esc o elija **Cerrar cuadrícula**. Las **plantillas**, como papel cuadriculado o milimetrado, fijan a la vez el tipo, la separación y las líneas principales. En las demás vistas la pestaña se oculta; al volver al mapa mental aparece de nuevo.
 
-- **Separación** y **Líneas principales:** ancho de la cuadrícula en milímetros y qué líneas se destacan.
+- **Separación** y **Líneas principales:** ancho de la cuadrícula en milímetros y qué líneas se destacan. La cuadrícula mantiene exactamente esta separación en cualquier nivel de zoom; al alejar mucho la vista, las líneas y los puntos demasiado densos se atenúan hasta desaparecer.
 - **Color** y **Opacidad:** según el papel o color propio. Si lo desea, la cuadrícula aparece también al imprimir, en PDF e imágenes.
 - **Ajustar a la cuadrícula:** los temas movidos libremente se ajustan al arrastrar. Ctrl o ⌘ al arrastrar lo suspende.
 - **Alinear ahora:** coloca los temas seleccionados o todo el mapa en la cuadrícula. El botón de valor predeterminado usa esta cuadrícula en todos los mapas nuevos; el de restablecer recupera los valores originales.

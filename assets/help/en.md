@@ -407,7 +407,7 @@ Clicking **Paper** (Layout › Page) opens the **Paper size** tab with all setti
 
 The small arrow at the bottom right of the **Show** group (**View** tab) opens the **Grid** tab. It also appears as soon as you switch the grid on and stays open until you press Esc or choose **Close grid**. **Templates** such as squared or graph paper set type, spacing and major lines in one go. In the other views the tab is hidden; back in the Mind map view it is there again.
 
-- **Spacing** and **Major lines:** grid width in millimeters and which lines are stronger.
+- **Spacing** and **Major lines:** grid width in millimeters and which lines are stronger. The grid keeps exactly this spacing at every zoom level; when you zoom out very far, lines and dots that would be too dense fade out.
 - **Color** and **Opacity:** match the paper or use a custom color. If you like, the grid also appears in print, PDF and images.
 - **Snap to grid:** topics you move freely snap to the grid while dragging. Ctrl or ⌘ while dragging suspends it.
 - **Align now:** places the selected topics or the whole map on the grid. **Set as default** uses this grid for all new maps, **Reset** restores the original values.
