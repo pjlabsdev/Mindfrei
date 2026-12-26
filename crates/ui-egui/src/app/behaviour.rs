@@ -26,6 +26,18 @@ pub(super) enum PasteText {
     Ask,
 }
 
+/// Wie kopierte Zellen aus einer Tabellenkalkulation eingefügt werden.
+#[derive(Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub(super) enum PasteCells {
+    /// neuer Punkt mit Tabelle
+    #[default]
+    Table,
+    /// jede Zeile ein Punkt
+    Outline,
+    /// jedes Mal fragen
+    Ask,
+}
+
 /// Was „Kopieren“ (⌘C) von einem Thema nimmt.
 #[derive(Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub(super) enum CopyWhat {
@@ -123,6 +135,9 @@ const RECENT_DEFAULT: usize = 8;
 pub(super) struct Behaviour {
     pub(super) empty_dblclick: EmptyDoubleClick,
     pub(super) paste_text: PasteText,
+    pub(super) paste_cells: PasteCells,
+    /// eingefügte Webadressen und E-Mail-Adressen werden Links
+    pub(super) paste_links: bool,
     pub(super) copy_what: CopyWhat,
     pub(super) paste_own: PasteOwn,
     pub(super) paste_image: PasteImage,
@@ -181,6 +196,8 @@ impl Default for Behaviour {
         Behaviour {
             empty_dblclick: EmptyDoubleClick::default(),
             paste_text: PasteText::default(),
+            paste_cells: PasteCells::default(),
+            paste_links: true,
             copy_what: CopyWhat::default(),
             paste_own: PasteOwn::default(),
             paste_image: PasteImage::default(),
@@ -271,36 +288,54 @@ impl Mindfrei {
         }
     }
 
-    /// Fremden Text mit der gewählten Art einfügen.
-    pub(super) fn paste_foreign(&mut self, t: String, one: bool) {
-        let params = if one { json!({"text": t, "as": "one"}) } else { json!({"text": t}) };
-        if let Some(v) = self.exec("edit.paste", params) {
-            self.status = format!("{} eingefügt", v["inserted"]);
+    /// Fremden Text einfügen, `how` wie bei `edit.paste` (outline, one, table).
+    pub(super) fn paste_foreign(&mut self, t: String, how: &str, links: bool) {
+        // größer als eine Tabelle sein darf: dann lieber als Gliederung als gar nicht
+        let fits = how != "table" || crate::model::parse_table(&crate::model::clean_text(&t)).is_ok();
+        let how = if fits { how } else { "outline" };
+        let mut p = json!({"text": t, "as": how, "links": links});
+        if let Some(html) = self.clip.html.take().filter(|_| how == "outline") {
+            p["html"] = html.into();
+        }
+        if let Some(v) = self.exec("edit.paste", p) {
+            self.status = match (how, fits) {
+                ("table", _) => crate::i18n::tr("Tabelle eingefügt").into(),
+                (_, true) => format!("{} eingefügt", v["inserted"]),
+                (_, false) => crate::i18n::tr("Zu viele Zellen für eine Tabelle, als Gliederung eingefügt").into(),
+            };
             self.center_on = Some(self.s.sel);
         }
     }
 
-    /// Rückfrage „Text einfügen“: als Gliederung oder als ein Punkt.
+    /// Rückfrage „Text einfügen“: als Gliederung oder als ein Punkt, kopierte Zellen auch als Tabelle.
     pub(super) fn paste_ask_dialog(&mut self, ctx: &egui::Context) {
         use dialog::{Dialog, Role};
         let Some(t) = self.paste_ask.clone() else { return };
+        let cells = self.pasted_cells(&t);
         let lines = t.lines().filter(|l| !l.trim().is_empty()).count();
-        let r = Dialog::new(crate::i18n::tr("Text einfügen"))
-            .id("text_einfuegen")
-            .width(400.0)
-            .button("Als Gliederung", Role::Default)
+        let mut d = Dialog::new(crate::i18n::tr("Text einfügen")).id("text_einfuegen").width(400.0);
+        if cells {
+            d = d.button("Als Tabelle", Role::Default);
+        }
+        let r = d
+            .button("Als Gliederung", if cells { Role::Plain } else { Role::Default })
             .button("Als ein Punkt", Role::Plain)
             .button("Abbrechen", Role::Cancel)
             .show(ctx, |ui| {
-                ui.label(crate::i18n::trf("Der Text hat {} Zeilen. Wie soll er eingefügt werden?", &[&lines.to_string()]));
+                if cells {
+                    ui.label(crate::i18n::tr("Die Zwischenablage enthält Zellen einer Tabelle. Wie sollen sie eingefügt werden?"));
+                } else {
+                    ui.label(crate::i18n::trf("Der Text hat {} Zeilen. Wie soll er eingefügt werden?", &[&lines.to_string()]));
+                }
                 ui.add_space(2.0);
                 dialog::hint(ui, crate::i18n::tr("Als Gliederung wird jede Zeile ein Punkt, eingerückte Zeilen werden Unterpunkte."));
             });
-        if r.cancel {
+        let how = [("Als Tabelle", "table"), ("Als Gliederung", "outline"), ("Als ein Punkt", "one")].into_iter().find(|b| r.is(b.0));
+        if r.cancel || how.is_some() {
             self.paste_ask = None;
-        } else if r.is("Als Gliederung") || r.is("Als ein Punkt") {
-            self.paste_ask = None;
-            self.paste_foreign(t, r.is("Als ein Punkt"));
+        }
+        if let Some((_, how)) = how {
+            self.paste_foreign(t, how, self.beh.paste_links);
         }
     }
 }

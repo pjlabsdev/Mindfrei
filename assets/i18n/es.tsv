@@ -4670,3 +4670,35 @@ Beim Schreiben wird "so" zu „so“ und geht's zu geht’s. Welche Zeichen es s
 {} ein	{}: activado
 {} aus	{}: desactivado
 keine Dateien	no hay archivos
+Tabelle eingefügt	Tabla pegada
+Zu viele Zellen für eine Tabelle, als Gliederung eingefügt	Demasiadas celdas para una tabla, pegado como esquema
+Die Zwischenablage enthält Zellen einer Tabelle. Wie sollen sie eingefügt werden?	El portapapeles contiene celdas de una tabla. ¿Cómo deben pegarse?
+Zellen aus einer Tabelle einfügen:	Pegar celdas de una hoja de cálculo:
+Gilt für Zellen aus Excel und anderen Tabellenprogrammen. Ist eine Tabelle im Punkt ausgewählt, kommen sie immer in deren Zellen.	Se aplica a celdas de Excel y otros programas de hojas de cálculo. Si hay una tabla seleccionada en un tema, siempre van a sus celdas.
+Eingefügte Webadressen als Link übernehmen	Convertir en enlace las direcciones web pegadas
+Gilt auch für E-Mail-Adressen, wenn ein Punkt sonst nichts enthält. Der Text bleibt stehen.	También se aplica a direcciones de correo, si el tema no contiene nada más. El texto se conserva.
+Dieses Design für alle neuen Maps verwenden	Usar este diseño para todos los mapas nuevos
+Neue Maps bekommen dieses Design	Los mapas nuevos usarán este diseño
+Neue Maps bekommen dieses Design schon	Los mapas nuevos ya usan este diseño
+Neue Maps bekommen wieder das Design ab Werk	Los mapas nuevos vuelven a usar el diseño original
+Neue Maps bekommen schon das Design ab Werk	Los mapas nuevos ya usan el diseño original
+Neue Punkte bekommen dieses Format	Los temas nuevos usarán este formato
+Neue Punkte bekommen dieses Format schon	Los temas nuevos ya usan este formato
+Neue Punkte bekommen wieder das Format des Designs	Los temas nuevos vuelven a usar el formato del diseño
+Neue Punkte bekommen schon das Format des Designs	Los temas nuevos ya usan el formato del diseño
+Design als Standard für neue Maps	Diseño como predeterminado para mapas nuevos
+Standarddesign zurücksetzen	Restablecer diseño predeterminado
+Punktformat als Standard	Formato de tema como predeterminado
+Standard-Punktformat zurücksetzen	Restablecer formato de tema predeterminado
+Als Standardformat festlegen	Establecer como formato predeterminado
+Standard für neue Maps lesen	Leer valores predeterminados de mapas nuevos
+Design neuer Maps:	Diseño de los mapas nuevos:
+Festlegen im Register Layout mit „Als Standard“. Es gilt für leere neue Maps, vorhandene bleiben.	Se define en la pestaña Disposición con «Establecer como predeterminada». Se aplica a mapas nuevos en blanco; los existentes no cambian.
+Eigenes Design	Diseño propio
+Ab Werk	Original
+Format neuer Punkte:	Formato de los temas nuevos:
+Festlegen mit Rechtsklick auf einen Punkt, „Als Standardformat festlegen“. Es gilt für neue Punkte in dieser und in neuen Maps, vorhandene bleiben.	Se define con clic derecho en un tema, «Establecer como formato predeterminado». Se aplica a temas nuevos en este mapa y en mapas nuevos; los existentes no cambian.
+Eigenes Punktformat	Formato propio
+Es gibt keinen Ordner für den eigenen Standard	No hay carpeta para sus valores predeterminados
+Das Speichern ist abgebrochen. Die vorige Fassung liegt hier: {}	Se interrumpió el guardado. La versión anterior está aquí: {}
+{}: Das Speichern ist abgebrochen. Die vorige Fassung liegt hier: {}	{}: Se interrumpió el guardado. La versión anterior está aquí: {}

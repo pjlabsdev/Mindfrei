@@ -10,7 +10,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             label: "Neu",
             menu: &["Datei"],
             shortcut: Some("Cmd+N"),
-            params: "{title?: string, template?: Nummer der Vorlage (0 = leer, siehe Datei › Neu), sheet?: bool (Standard-Normblatt aus der Verwaltung einsetzen, Vorgabe true), grid?: bool (eigenes Standardraster einsetzen, Vorgabe true)}",
+            params: "{title?: string, template?: Nummer der Vorlage (0 = leer, siehe Datei › Neu), sheet?: bool (Standard-Normblatt aus der Verwaltung einsetzen, Vorgabe true), grid?: bool (eigenes Standardraster einsetzen, Vorgabe true), defaults?: bool (nur leere Vorlage: eigenes Standarddesign und Punktformat einsetzen, Vorgabe true)}",
             enabled: always,
             run: |s, p| {
                 let t = p.get("template").and_then(Json::as_u64).unwrap_or(0) as usize;
@@ -18,6 +18,10 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                     return Err(format!("Vorlage {t} gibt es nicht (0–{})", crate::templates::TEMPLATES.len() - 1));
                 }
                 let mut map = crate::templates::template(t);
+                // eigenes Design und Punktformat (style.setDefault, format.setDefault)
+                if t == 0 && p.get("defaults").and_then(Json::as_bool).unwrap_or(true) {
+                    crate::standard::apply(&mut map, &crate::standard::load());
+                }
                 if let Some(t) = str_param(p, "title") {
                     map.nodes[map.root].text = t.into();
                 }

@@ -19,8 +19,23 @@ pub(super) fn copy(ctx: &egui::Context, text: &str, html: Option<&str>) -> bool 
     false
 }
 
+/// Der fremde Inhalt der Zwischenablage als HTML, wenn sie ihn auch so hat.
+pub(super) fn read() -> Option<String> {
+    #[cfg(test)]
+    return LAST.with(|l| l.borrow().clone());
+    #[cfg(all(not(test), not(target_arch = "wasm32")))]
+    return board(|b| b.get().html()).ok().filter(|h| !h.is_empty());
+    #[cfg(all(not(test), target_arch = "wasm32"))]
+    None
+}
+
 #[cfg(all(not(test), not(target_arch = "wasm32")))]
 fn put(text: &str, html: &str) -> Result<(), String> {
+    board(|b| b.set().html(html, Some(text)))
+}
+
+#[cfg(all(not(test), not(target_arch = "wasm32")))]
+fn board<T>(f: impl FnOnce(&mut arboard::Clipboard) -> Result<T, arboard::Error>) -> Result<T, String> {
     use std::cell::RefCell;
     thread_local! {
         // unter Linux gehört der Inhalt dem Programm: Er bleibt nur, solange es die Zwischenablage offen hält
@@ -34,11 +49,12 @@ fn put(text: &str, html: &str) -> Result<(), String> {
             *b = Some(arboard::Clipboard::new().map_err(|e| e.to_string())?);
         }
         let Some(board) = b.as_mut() else { return Err("nicht geöffnet".into()) };
-        let done = board.set().html(html, Some(text)).map_err(|e| e.to_string());
-        if done.is_err() {
+        let done = f(board);
+        // ohne HTML ist die Zwischenablage nicht kaputt
+        if done.as_ref().is_err_and(|e| !matches!(e, arboard::Error::ContentNotAvailable)) {
             *b = None;
         }
-        done
+        done.map_err(|e| e.to_string())
     })
 }
 
@@ -51,4 +67,10 @@ thread_local! {
 #[cfg(test)]
 pub(in crate::app) fn last_html() -> Option<String> {
     LAST.with(|l| l.borrow().clone())
+}
+
+/// Tests legen hier das HTML eines anderen Programms ab.
+#[cfg(test)]
+pub(in crate::app) fn set_html(html: Option<&str>) {
+    LAST.with(|l| *l.borrow_mut() = html.map(String::from));
 }

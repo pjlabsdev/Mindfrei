@@ -160,6 +160,7 @@ impl Session {
                         return Err(format!("{id}: {e}"));
                     }
                 }
+                crate::standard::after_command(&mut self.map, id, &params, nodes);
                 if let Some(places) = &places {
                     drop_stale_bends(places, &mut self.map);
                 }

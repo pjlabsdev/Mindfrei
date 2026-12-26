@@ -23,7 +23,8 @@ paste_outline (eingerückter Text oder Markdown wird zu Punkten), find_nodes, ex
 Werkzeuge gelten der gerade gewählten. Beziehungen, Gestaltung, Vorlagen und Symbole lesen: Befehle inspect.arrows, \
 inspect.style, inspect.templates, inspect.icons. Weitere Bereiche über execute_command: Aufgaben und Zeitplan (node.task, \
 task.*, inspect.tasks), Tabellen (table.*), Bilder (image.*), Seiten (page.*), Folien (slide.*), Papier, Rahmen und Schriftkopf \
-(style.paper, sheet.*, inspect.page), Raster (grid.*), Kommentare mit Antworten (inspect.comments; schreiben und antworten \
+(style.paper, sheet.*, inspect.page), Raster (grid.*), eigener Standard für neue Maps und Punkte (style.setDefault, format.setDefault, inspect.defaults), \
+kopierte Zellen als Tabelle (edit.paste mit `text` und `as: \"table\"`), Kommentare mit Antworten (inspect.comments; schreiben und antworten \
 node.comment, ändern node.commentSet, auflösen node.commentResolve, löschen node.commentRemove und comment.clear), \
 Fundstellen und Wortzahl (inspect.matches, inspect.words), \
 Rechtschreibung (spell.*), Makros für wiederkehrende Schritte (macro.*). Fehler der App nachgehen: read_log. Änderungen \

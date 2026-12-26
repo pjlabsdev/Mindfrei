@@ -8,7 +8,7 @@ use std::sync::Arc;
 
 mod rich;
 #[cfg(test)]
-pub(super) use rich::last_html;
+pub(super) use rich::{last_html, set_html};
 
 /// Bilder, die auf eine Antwort der System-Zwischenablage gewartet wird (sonst zählt die eigene).
 const WAIT_FRAMES: u8 = 3;
@@ -19,6 +19,8 @@ pub(super) struct ClipState {
     wait: Option<Wait>,
     /// Größe des zuletzt selbst kopierten Bilds: daran ist es beim Einfügen zu erkennen
     pub(super) image: Option<[usize; 2]>,
+    /// HTML zum fremden Text, der gerade eingefügt wird: Darin stehen die Ebenen einer Liste
+    pub(super) html: Option<String>,
 }
 
 /// Angeforderter Inhalt der System-Zwischenablage.
@@ -207,13 +209,33 @@ impl Mindfrei {
                     self.center_on = Some(self.s.sel);
                 }
             }
-            Some(Pasted::Text(t)) => match self.beh.paste_text {
-                behaviour::PasteText::Ask if behaviour::several_lines(&t) => self.paste_ask = Some(t),
-                behaviour::PasteText::One => self.paste_foreign(t, true),
-                _ => self.paste_foreign(t, false),
-            },
+            Some(Pasted::Text(t)) => self.paste_text_as_set(t, how == Some("text")),
             Some(Pasted::Image(img)) => self.paste_image(&img),
             None => self.refuse(gates::name_of("edit.paste"), EMPTY),
+        }
+    }
+
+    /// Ob fremder Text Zellen einer Tabelle sind; eine Liste mit Zeichen und Tabulator ist keine.
+    pub(super) fn pasted_cells(&self, t: &str) -> bool {
+        mindfrei_core::table::is_cells(t) && !mindfrei_core::engine::is_list(t, self.clip.html.as_deref())
+    }
+
+    /// Fremder Text, wie in den Einstellungen gewählt; `plain`: „Nur Text“, ohne Links und Tabelle.
+    fn paste_text_as_set(&mut self, t: String, plain: bool) {
+        use behaviour::{PasteCells, PasteText};
+        let links = self.beh.paste_links && !plain;
+        self.clip.html = if !plain && behaviour::several_lines(&t) { rich::read() } else { None };
+        if !plain && self.pasted_cells(&t) {
+            return match self.beh.paste_cells {
+                PasteCells::Table => self.paste_foreign(t, "table", links),
+                PasteCells::Outline => self.paste_foreign(t, "outline", links),
+                PasteCells::Ask => self.paste_ask = Some(t),
+            };
+        }
+        match self.beh.paste_text {
+            PasteText::Ask if behaviour::several_lines(&t) => self.paste_ask = Some(t),
+            PasteText::One => self.paste_foreign(t, "one", links),
+            _ => self.paste_foreign(t, "outline", links),
         }
     }
 

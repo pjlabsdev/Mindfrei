@@ -28,6 +28,7 @@ pub(super) struct Incoming {
     sheets: Vec<sheet::SheetTemplate>,
     default_sheet: Option<String>,
     colors: Vec<colors::SavedColor>,
+    standard: Option<mindfrei_core::standard::Standard>,
     take: [bool; 4],
 }
 
@@ -96,6 +97,7 @@ pub(super) fn read(path: &std::path::Path) -> Result<Incoming, String> {
         sheets: list("sheetTemplates").iter().filter_map(|t| sheet::SheetTemplate::from_json(t).ok()).collect(),
         default_sheet: v["defaultSheet"].as_str().map(String::from),
         colors: list("colors").into_iter().filter_map(|c| serde_json::from_value(c).ok()).collect(),
+        standard: serde_json::from_value(v["mapDefault"].clone()).ok(),
         take: [true; 4],
     })
 }
@@ -133,6 +135,7 @@ impl Mindfrei {
             "words": mindfrei_core::spell::personal_words(),
             "sheetTemplates": own.iter().map(|t| t.to_json()).collect::<Vec<_>>(),
             "defaultSheet": default,
+            "mapDefault": mindfrei_core::standard::load(),
             "colors": colors::file().and_then(|f| colors::load(&f).ok()).unwrap_or_default(),
         })
     }
@@ -214,6 +217,9 @@ impl Mindfrei {
                 if let Some(f) = mindfrei_core::grid::standard::file() {
                     errors.extend(mindfrei_core::grid::standard::store(&f, s.behaviour.grid.as_deref()).err());
                 }
+            }
+            if let Some(d) = &inc.standard {
+                errors.extend(mindfrei_core::standard::store(d).err());
             }
             self.adopt_settings(ctx, s);
             if !skipped.is_empty() {

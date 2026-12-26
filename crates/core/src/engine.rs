@@ -21,6 +21,7 @@ mod lists;
 mod helpers;
 pub use clip::*;
 pub use clipboard::*;
+pub use lists::is_list;
 pub use helpers::*;
 pub use history::History;
 pub(crate) use session::node_at;
@@ -196,6 +197,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
             .chain(crate::comments::specs())
             .chain(crate::sheet::specs())
             .chain(crate::grid::specs())
+            .chain(crate::standard::specs())
             .chain(crate::colors::specs())
             .chain(crate::imaging::specs())
             .chain(crate::plan::specs())

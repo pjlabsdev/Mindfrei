@@ -179,6 +179,16 @@ pub(super) fn from_html(html: &str) -> Option<Vec<Line>> {
     (r.ordered && !r.out.is_empty()).then_some(r.out)
 }
 
+/// Ob Text aus einem anderen Programm eine Liste ist und keine Tabelle: „1.⇥Eins“ sieht wie zwei Zellen
+/// aus. `html`: derselbe Inhalt als HTML, falls die Zwischenablage ihn hat.
+pub fn is_list(text: &str, html: Option<&str>) -> bool {
+    match html {
+        Some(h) if from_html(h).is_some() => true,
+        Some(h) if h.to_ascii_lowercase().contains("<table") => false,
+        _ => from_text(text).is_some() && text.lines().filter(|l| !l.trim().is_empty()).all(|l| marked(l, None).is_some()),
+    }
+}
+
 fn starts(t: &str, with: &str) -> bool {
     t.get(..with.len()).is_some_and(|h| h.eq_ignore_ascii_case(with))
 }

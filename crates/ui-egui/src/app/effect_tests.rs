@@ -45,7 +45,7 @@ fn a_new_topic_comes_into_view() {
     type Act = fn(&mut Mindfrei);
     let mut acts: Vec<(&str, Act)> = vec![
         ("eigenes einfügen", |a| a.paste_text(None)),
-        ("fremden Text einfügen", |a| a.paste_foreign("eins\nzwei".into(), false)),
+        ("fremden Text einfügen", |a| a.paste_foreign("eins\nzwei".into(), "outline", true)),
     ];
     // jeder Befehl, der einen Punkt anlegt und auswählt
     let mut ids = Vec::new();

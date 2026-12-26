@@ -1,6 +1,6 @@
 //! Einstellbares Verhalten: Einfügen von fremdem Text, Doppelklick ins Leere, zuletzt verwendet.
 
-use super::behaviour::{EmptyDoubleClick, PasteText};
+use super::behaviour::{EmptyDoubleClick, PasteCells, PasteText};
 use super::headless::app;
 use super::*;
 
@@ -130,4 +130,89 @@ fn fit_shows_the_whole_map() {
     assert!(far < 0.15, "{far}");
     a.run("view.zoomIn");
     assert!((a.zoom / far - 1.2).abs() < 0.001, "eine Stufe, kein Sprung: {}", a.zoom);
+}
+
+#[test]
+fn cells_and_addresses_from_other_programs() {
+    let mut a = app(Map::new("Mitte"));
+    let root = a.s.map.root;
+    let paste = |a: &mut Mindfrei, t: &str| {
+        a.s.sel = root;
+        a.paste_text(Some(t.into()));
+        a.s.map.nodes[a.s.sel].clone()
+    };
+    let cells = "Name\tPreis\r\nApfel\t2\r\n";
+    let n = paste(&mut a, cells);
+    assert_eq!(n.table.map(|t| (t.len(), t[1][1].clone())), Some((2, "2".into())));
+    a.beh.paste_cells = PasteCells::Outline;
+    assert!(paste(&mut a, cells).table.is_none());
+    a.beh.paste_cells = PasteCells::Ask;
+    paste(&mut a, cells);
+    assert_eq!(a.paste_ask.take().as_deref(), Some(cells));
+    // mehr Zeilen, als eine Tabelle haben darf: als Gliederung statt gar nicht
+    a.beh.paste_cells = PasteCells::Table;
+    let kids = a.s.map.nodes[root].children.len();
+    paste(&mut a, &"A\tB\n".repeat(mindfrei_core::table::MAX_ROWS + 1));
+    assert_eq!(a.s.map.nodes[root].children.len(), kids + mindfrei_core::table::MAX_ROWS + 1);
+
+    assert!(paste(&mut a, "https://example.com").link.is_some());
+    a.beh.paste_links = false;
+    assert!(paste(&mut a, "https://example.com").link.is_none());
+}
+
+#[test]
+fn lists_from_other_programs_keep_their_levels() {
+    let mut a = app(Map::new("Mitte"));
+    let root = a.s.map.root;
+    let html = "<ul><li>Eins<ul><li>Eins a</li></ul></li><li>Zwei</li></ul>";
+    // jede Zeile hat einen Tabulator, wie zwei Spalten einer Tabelle
+    let text = "•\tEins\no\tEins a\n•\tZwei";
+    let kids = |a: &Mindfrei| a.s.map.nodes[root].children.iter().map(|&c| (a.s.map.nodes[c].text.clone(), a.s.map.nodes[c].children.len())).collect::<Vec<_>>();
+    let want = [("Eins".to_string(), 1), ("Zwei".to_string(), 0)];
+    for h in [Some(html), None] {
+        clipboard_ui::set_html(h);
+        a.s.sel = root;
+        a.paste_text(Some(text.into()));
+        assert_eq!(kids(&a), want, "{h:?}");
+        assert!(a.clip.html.is_none());
+        a.run("edit.undo");
+        assert!(kids(&a).is_empty());
+    }
+    // nach der Rückfrage gelten die Ebenen auch
+    clipboard_ui::set_html(Some(html));
+    a.beh.paste_text = PasteText::Ask;
+    a.paste_text(Some("Eins\nEins a\nZwei".into()));
+    let t = a.paste_ask.take().unwrap();
+    a.paste_foreign(t, "outline", true);
+    assert_eq!(kids(&a), want);
+    // Zellen aus Excel kommen mit einer Tabelle als HTML
+    clipboard_ui::set_html(Some("<table><tr><td>1.</td><td>Eins</td></tr></table>"));
+    a.s.sel = root;
+    a.paste_text(Some("1.\tEins\n2.\tZwei\n".into()));
+    assert!(a.s.map.nodes[a.s.sel].table.is_some());
+    clipboard_ui::set_html(None);
+}
+
+/// Die Datei gilt für alle Tests des Programms: nur harmlos ändern und gleich zurücksetzen.
+#[test]
+fn own_design_and_format_for_new_maps() {
+    let mut a = app(Map::new("Mitte"));
+    a.run("node.child");
+    a.commit_edit();
+    let id = a.s.sel;
+    assert!(!a.command_enabled("style.default") && !a.command_enabled("format.default") && !a.command_enabled("format.defaultReset"));
+    a.exec("style.set", json!({"spacing": 1.03}));
+    a.exec("node.font", json!({"id": id, "underline": true}));
+    assert!(a.command_enabled("style.default") && a.command_enabled("format.default"));
+    a.run("style.default");
+    a.run("format.default");
+    assert!(!a.command_enabled("style.default") && !a.command_enabled("format.default"));
+    let saved = a.settings_json()["mapDefault"].clone();
+    a.do_pending(Pending::Template(0));
+    let (spacing, under) = (a.s.map.style.spacing, a.s.map.nodes.iter().skip(1).all(|n| n.underline));
+    a.run("style.defaultReset");
+    a.run("format.defaultReset");
+    assert!((spacing - 1.03).abs() < 0.001 && under);
+    assert!(saved["design"].is_string() && saved["topic"].is_object());
+    assert!(!a.command_enabled("style.defaultReset") && !a.command_enabled("format.defaultReset"));
 }

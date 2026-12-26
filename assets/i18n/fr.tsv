@@ -4670,3 +4670,35 @@ Beim Schreiben wird "so" zu „so“ und geht's zu geht’s. Welche Zeichen es s
 {} ein	{} : activé
 {} aus	{} : désactivé
 keine Dateien	aucun fichier
+Tabelle eingefügt	Tableau collé
+Zu viele Zellen für eine Tabelle, als Gliederung eingefügt	Trop de cellules pour un tableau, collé comme plan
+Die Zwischenablage enthält Zellen einer Tabelle. Wie sollen sie eingefügt werden?	Le presse-papiers contient des cellules de tableau. Comment les coller ?
+Zellen aus einer Tabelle einfügen:	Coller des cellules d’un tableur :
+Gilt für Zellen aus Excel und anderen Tabellenprogrammen. Ist eine Tabelle im Punkt ausgewählt, kommen sie immer in deren Zellen.	Concerne les cellules d’Excel et d’autres tableurs. Si un tableau est sélectionné dans un sujet, elles vont toujours dans ses cellules.
+Eingefügte Webadressen als Link übernehmen	Transformer en lien les adresses web collées
+Gilt auch für E-Mail-Adressen, wenn ein Punkt sonst nichts enthält. Der Text bleibt stehen.	Concerne aussi les adresses e-mail, si le sujet ne contient rien d’autre. Le texte reste.
+Dieses Design für alle neuen Maps verwenden	Utiliser ce design pour toutes les nouvelles cartes
+Neue Maps bekommen dieses Design	Les nouvelles cartes utiliseront ce design
+Neue Maps bekommen dieses Design schon	Les nouvelles cartes utilisent déjà ce design
+Neue Maps bekommen wieder das Design ab Werk	Les nouvelles cartes utilisent à nouveau le design d’origine
+Neue Maps bekommen schon das Design ab Werk	Les nouvelles cartes utilisent déjà le design d’origine
+Neue Punkte bekommen dieses Format	Les nouveaux sujets utiliseront cette mise en forme
+Neue Punkte bekommen dieses Format schon	Les nouveaux sujets utilisent déjà cette mise en forme
+Neue Punkte bekommen wieder das Format des Designs	Les nouveaux sujets utilisent à nouveau la mise en forme du design
+Neue Punkte bekommen schon das Format des Designs	Les nouveaux sujets utilisent déjà la mise en forme du design
+Design als Standard für neue Maps	Design par défaut pour les nouvelles cartes
+Standarddesign zurücksetzen	Réinitialiser le design par défaut
+Punktformat als Standard	Mise en forme du sujet par défaut
+Standard-Punktformat zurücksetzen	Réinitialiser la mise en forme par défaut
+Als Standardformat festlegen	Définir comme mise en forme par défaut
+Standard für neue Maps lesen	Lire les valeurs par défaut des nouvelles cartes
+Design neuer Maps:	Design des nouvelles cartes :
+Festlegen im Register Layout mit „Als Standard“. Es gilt für leere neue Maps, vorhandene bleiben.	À définir dans l’onglet Mise en page avec « Définir par défaut ». S’applique aux nouvelles cartes vides ; les cartes existantes ne changent pas.
+Eigenes Design	Design personnalisé
+Ab Werk	D’origine
+Format neuer Punkte:	Mise en forme des nouveaux sujets :
+Festlegen mit Rechtsklick auf einen Punkt, „Als Standardformat festlegen“. Es gilt für neue Punkte in dieser und in neuen Maps, vorhandene bleiben.	À définir par un clic droit sur un sujet, « Définir comme mise en forme par défaut ». S’applique aux nouveaux sujets de cette carte et des nouvelles cartes ; les sujets existants ne changent pas.
+Eigenes Punktformat	Mise en forme personnalisée
+Es gibt keinen Ordner für den eigenen Standard	Il n’y a pas de dossier pour vos valeurs par défaut
+Das Speichern ist abgebrochen. Die vorige Fassung liegt hier: {}	L’enregistrement a été interrompu. La version précédente se trouve ici : {}
+{}: Das Speichern ist abgebrochen. Die vorige Fassung liegt hier: {}	{} : L’enregistrement a été interrompu. La version précédente se trouve ici : {}
