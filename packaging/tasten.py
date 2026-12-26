@@ -249,10 +249,10 @@ def felder():
         # die Zeilen über und unter der Schrift sind ganz gefüllt
         return min(t[0] for t in treffer), max(t[1] for t in treffer), min(t[2] for t in treffer), max(t[2] for t in treffer)
 
-    links, rechts, oben, unten = flaeche((200, 64, 58), 0, 0, b.width, b.height)
+    links, rechts, oben, unten = flaeche((200, 70, 61), 0, 0, b.width, b.height)
     eins = ((links + rechts) / 2, (oben + unten) / 2)
     # der andere liegt gleich darunter; nur dort suchen, denn Blau hat auch der Schreibtisch von Windows
-    links, rechts, oben, unten = flaeche((45, 108, 184), int(links) - 20, int(unten) + 10, int(links) + 300, int(unten) + 120)
+    links, rechts, oben, unten = flaeche((47, 109, 181), int(links) - 20, int(unten) + 10, int(links) + 300, int(unten) + 120)
     return [eins, ((links + rechts) / 2, (oben + unten) / 2)]
 
 
