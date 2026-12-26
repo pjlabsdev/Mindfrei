@@ -563,7 +563,6 @@ Every mind map has its own window: **New** and **Open** keep the current one ope
 - **View › Switch Windows** lists all open mind maps and opens a **new window**. `⌘F6` brings the next window to the front, `⇧⌘F6` the previous one.
 - Settings apply to all windows immediately. You show and hide the ribbon and the side pane in each window separately.
 - Closing one window leaves the others open. On a Mac, Mindfrei keeps running without any window: click its Dock icon to see the start page, press `⌘Q` to quit. On Windows and Linux, double-clicking a file opens it in the running Mindfrei. After a crash, Mindfrei offers each unsaved mind map separately.
-- **Right-click the icon:** On a Mac, the Dock menu lists the open windows, **Recent mind maps** with **More …** for the whole list, **New mind map** and **Open …**, as in Word. On Windows, the taskbar menu shows your recent mind maps (not in the portable version). On Linux, it offers **New Window**.
 - If you would rather have a new or opened mind map replace the current one, turn off **Show new and opened mind maps in their own window** under **Settings › General**.
 
 ## Saving

@@ -7,23 +7,8 @@ thread_local! {
     static BAR: std::cell::OnceCell<Option<Menu>> = const { std::cell::OnceCell::new() };
     /// Einträge, die eine offene Mindmap brauchen, und ob sie gerade gesperrt sind
     static NEED_MAP: std::cell::RefCell<(Vec<MenuItem>, bool)> = const { std::cell::RefCell::new((Vec::new(), false)) };
-    /// Untermenüs der zuletzt geöffneten Mindmaps (Ablage und Dock) und die Dateien, die gerade darin stehen
-    static RECENT: std::cell::RefCell<(Vec<RecentMenu>, Vec<String>)> = const { std::cell::RefCell::new((Vec::new(), Vec::new())) };
-}
-
-struct RecentMenu {
-    menu: Submenu,
-    /// Anfang der Kennungen
-    ids: &'static str,
-    /// letzter Eintrag: Kennung und Text
-    last: (&'static str, &'static str),
-}
-
-/// Legt ein Untermenü der zuletzt geöffneten Mindmaps an; [`sync_recent`] füllt es.
-pub(super) fn recent_menu(ids: &'static str, last: (&'static str, &'static str)) -> Submenu {
-    let menu = Submenu::new(crate::i18n::tr("Zuletzt geöffnete Mindmaps"), false);
-    RECENT.with(|c| c.borrow_mut().0.push(RecentMenu { menu: menu.clone(), ids, last }));
-    menu
+    /// Untermenü der zuletzt geöffneten Mindmaps und die Dateien, die gerade darin stehen
+    static RECENT: std::cell::RefCell<Option<(Submenu, Vec<String>)>> = const { std::cell::RefCell::new(None) };
 }
 
 /// Gewählte Einträge, die das nächste Bild abholt
@@ -49,7 +34,12 @@ fn build() -> Option<Menu> {
                     }
                     r
                 }
-                Item::Recent => sub.append(&recent_menu("recent/", ("clear", "Liste leeren"))),
+                Item::Recent => {
+                    let list = Submenu::new(tr("Zuletzt geöffnete Mindmaps"), false);
+                    let r = sub.append(&list);
+                    RECENT.with(|c| *c.borrow_mut() = Some((list, Vec::new())));
+                    r
+                }
                 Item::Sep => sub.append(&PredefinedMenuItem::separator()),
                 Item::System(kind) => {
                     let p = match kind {
@@ -82,13 +72,9 @@ pub fn install(ctx: &egui::Context) {
     BAR.with(|b| {
         if b.get().is_none() {
             let _ = b.set(build());
-            super::dock::install();
             // jede Auswahl weckt die App, sonst wirkt sie erst bei der nächsten Mausbewegung
             let wake = ctx.clone();
             MenuEvent::set_event_handler(Some(std::sync::Arc::new(move |e: MenuEvent| {
-                if e.id().0.starts_with("dock/") {
-                    super::dock::come_forward();
-                }
                 picked().push(e.id().0.clone());
                 crate::app::windows::wake_front(&wake);
             })));
@@ -109,27 +95,25 @@ pub fn sync_resting(resting: bool) {
     });
 }
 
-/// Untermenüs an die Liste angleichen; tut nichts, solange sie gleich bleibt.
+/// Untermenü an die Liste angleichen; tut nichts, solange sie gleich bleibt.
 pub fn sync_recent(files: &[String]) {
     RECENT.with(|c| {
-        let (menus, shown) = &mut *c.borrow_mut();
+        let mut c = c.borrow_mut();
+        let Some((menu, shown)) = c.as_mut() else { return };
         if shown == files {
             return;
         }
-        let names = crate::app::recent::labels(files);
-        for RecentMenu { menu, ids, last } in menus {
-            while menu.remove_at(0).is_some() {}
-            for (i, name) in names.iter().enumerate() {
-                // „&“ kennzeichnet sonst einen Kurzbuchstaben
-                let _ = menu.append(&MenuItem::with_id(format!("{ids}{i}"), name.replace('&', "&&"), true, None));
-            }
-            if !files.is_empty() {
-                let _ = menu.append(&PredefinedMenuItem::separator());
-                let _ = menu.append(&MenuItem::with_id(format!("{ids}{}", last.0), crate::i18n::tr(last.1), true, None));
-            }
-            // ohne Hinweis: Das leere Untermenü geht auch in anderen Programmen nicht auf
-            menu.set_enabled(!files.is_empty());
+        while menu.remove_at(0).is_some() {}
+        for (i, name) in crate::app::recent::labels(files).iter().enumerate() {
+            // „&“ kennzeichnet sonst einen Kurzbuchstaben
+            let _ = menu.append(&MenuItem::with_id(format!("recent/{i}"), name.replace('&', "&&"), true, None));
         }
+        if !files.is_empty() {
+            let _ = menu.append(&PredefinedMenuItem::separator());
+            let _ = menu.append(&MenuItem::with_id("recent/clear", crate::i18n::tr("Liste leeren"), true, None));
+        }
+        // ohne Hinweis: Das leere Untermenü geht auch in anderen Programmen nicht auf
+        menu.set_enabled(!files.is_empty());
         *shown = files.to_vec();
     });
 }

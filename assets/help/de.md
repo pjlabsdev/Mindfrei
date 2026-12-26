@@ -563,7 +563,6 @@ Jede Mindmap hat ihr eigenes Fenster: **Neu** und **Öffnen** lassen die bisheri
 - **Ansicht › Fenster wechseln** zeigt alle offenen Mindmaps und öffnet ein **neues Fenster**. `⌘F6` holt das nächste Fenster nach vorne, `⇧⌘F6` das vorige.
 - Einstellungen gelten sofort in allen Fenstern. Menüband und Seitenleiste blenden Sie in jedem Fenster für sich ein und aus.
 - Beim Schließen eines Fensters bleiben die anderen offen. Auf dem Mac läuft Mindfrei auch ohne Fenster weiter: Ein Klick auf das Symbol im Dock zeigt die Startseite, `⌘Q` beendet das Programm. Unter Windows und Linux öffnet ein Doppelklick auf eine Datei sie im laufenden Mindfrei. Nach einem Absturz bietet Mindfrei jede ungesicherte Mindmap einzeln an.
-- **Rechtsklick auf das Symbol:** Auf dem Mac zeigt das Menü im Dock die offenen Fenster, **Zuletzt geöffnete Mindmaps** mit **Weitere …** für die ganze Liste, **Neue Mindmap** und **Öffnen …**, wie in Word. Unter Windows stehen in der Taskleiste die zuletzt geöffneten Mindmaps (nicht in der portablen Version). Unter Linux gibt es dort **Neues Fenster**.
 - Soll eine neue oder geöffnete Mindmap lieber die bisherige ersetzen, schalten Sie unter **Einstellungen › Allgemein** die Zeile **Neue und geöffnete Mindmaps in einem eigenen Fenster zeigen** aus.
 
 ## Speichern
