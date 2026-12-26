@@ -2499,6 +2499,7 @@ Präsentation Ast für Ast	Apresentação ramo a ramo
 {} / {}   ·   Pfeiltasten blättern, Ende zeigt alles, Esc beendet	{} / {}   ·   Setas para navegar, End mostra tudo, Esc encerra
 Ab aktueller Folie	Do slide atual
 Ast für Ast	Ramo a ramo
+Mindfrei kann kein Fenster öffnen. Aktualisiere den Grafiktreiber und starte Mindfrei neu.\n\nMeldung: {}	O Mindfrei não consegue abrir uma janela. Atualize o driver gráfico e reinicie o Mindfrei.\n\nMensagem: {}
 Mindfrei wurde unerwartet beendet	O Mindfrei foi encerrado inesperadamente
 Bericht kopieren	Copiar relatório
 Beim letzten Mal ist Mindfrei abgestürzt. Ungespeicherte Änderungen bietet Mindfrei, wenn vorhanden, zur Wiederherstellung an.	O Mindfrei travou da última vez. Se houver alterações não salvas, o Mindfrei oferece recuperá-las.

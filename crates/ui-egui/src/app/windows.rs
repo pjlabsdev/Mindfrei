@@ -71,13 +71,15 @@ struct Desk {
     rest: rest::Rest,
     /// dann verschwindet das erste Fenster
     hide_at: Option<f64>,
+    /// Zeit der letzten Eingabe für das erste Fenster, daran erkennt [`quit::postpone`] ein Bild
+    fed_at: Option<f64>,
     /// Datei des zuletzt geschlossenen Fensters, für den nächsten Start
     last_file: Option<String>,
 }
 
 thread_local! {
     // egui ruft jedes Fenster auf dem Hauptthread auf
-    static DESK: RefCell<Desk> = const { RefCell::new(Desk { slots: Vec::new(), next: 1, wanted: Vec::new(), quit: quit::Quit::No, printing: Vec::new(), stays: cfg!(target_os = "macos"), rest: rest::Rest::No, hide_at: None, last_file: None }) };
+    static DESK: RefCell<Desk> = const { RefCell::new(Desk { slots: Vec::new(), next: 1, wanted: Vec::new(), quit: quit::Quit::No, printing: Vec::new(), stays: cfg!(target_os = "macos"), rest: rest::Rest::No, hide_at: None, fed_at: None, last_file: None }) };
 }
 
 /// Das Fenster, das zuletzt vorne war. Auch von anderen Threads gelesen.
@@ -349,6 +351,10 @@ fn frame(id: ViewportId, ui: &mut egui::Ui) {
     app.watched_frame(ui);
     let leaving = std::mem::take(&mut app.leaving);
     let asking = app.confirm || app.disk_conflict;
+    if leaving == Leaving::Stays && ctx.input(|i| i.viewport().minimized == Some(true)) {
+        // die Rückfrage soll man sehen
+        raise(&ctx, id);
+    }
     // vor dem Ablegen: Ein Fenster, das nicht aufgeht, meldet sich hier
     let wanted = desk(|d| std::mem::take(&mut d.wanted));
     let new: Vec<Mindfrei> = wanted.into_iter().filter_map(|w| app.new_window(&ctx, w)).collect();
@@ -389,6 +395,7 @@ impl Windows {
 
 impl eframe::App for Windows {
     fn logic(&mut self, ctx: &egui::Context, _: &mut eframe::Frame) {
+        quit::postpone(ctx);
         rest::wake_up(ctx);
     }
 
@@ -401,6 +408,9 @@ impl eframe::App for Windows {
 
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
         let id = raw.viewport_id;
+        if id == ViewportId::ROOT {
+            desk(|d| d.fed_at = raw.time);
+        }
         // das versteckte erste Fenster hält sich noch kurz für das vorderste
         if raw.focused && desk(|d| d.at(id).is_some()) {
             set_front(id);
