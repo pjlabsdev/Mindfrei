@@ -24,7 +24,7 @@ if MAC:
 
     # Tastencodes der amerikanischen Belegung
     CODES = {"a": 0, "s": 1, "d": 2, "h": 4, "z": 6, "x": 7, "c": 8, "v": 9, "b": 11, "q": 12, "r": 15, "y": 16, "t": 17, "w": 13, "e": 14, "u": 32,
-             "0": 29, "i": 34, "n": 45, "enter": 36, "tab": 48, "space": 49, "backspace": 51, "esc": 53, "delete": 117,
+             "0": 29, "i": 34, "n": 45, "k": 40, "enter": 36, "tab": 48, "space": 49, "backspace": 51, "esc": 53, "delete": 117,
              "home": 115, "end": 119, "pageup": 116, "pagedown": 121, "left": 123, "right": 124, "down": 125, "up": 126,
              "f2": 120, "f4": 118, "f6": 97}
     ZUSATZ = {"cmd": (55, Quartz.kCGEventFlagMaskCommand), "shift": (56, Quartz.kCGEventFlagMaskShift),
@@ -267,12 +267,8 @@ class App:
         time.sleep(8)
         nach_vorn(self.lauf.pid)
         time.sleep(1)
-        if MAC and self.name in ("schreiben", "maus"):
-            subprocess.Popen(["sample", str(self.lauf.pid), "6", "-file", str((ZIEL / f"sample-{self.name}.txt").resolve())])
-            time.sleep(1)
-        print("SPUR bereit", int(time.time() * 1000) % 1000000, flush=True)
         taste("cmd+end")
-        # die erste Taste nach dem Start braucht auf den Mac-Testrechnern über drei Sekunden
+        # beim ersten ⌘-Kürzel sucht macOS die Dienste zusammen, auf den Testrechnern drei Sekunden lang
         time.sleep(4 if MAC else 0)
 
     def punkte(self):

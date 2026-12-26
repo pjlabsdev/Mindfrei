@@ -58,10 +58,6 @@ impl egui::Plugin for InTurn {
             (input.events, q.waiting) = split(events, ctx.text_edit_focused());
         }
         ctx.data_mut(|d| d.insert_temp(Id::unique(("Tasten warten", input.viewport_id)), !q.waiting.is_empty()));
-        if std::env::var_os("SPUR").is_some() && !(input.events.is_empty() && q.waiting.is_empty()) {
-            let t = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_millis() % 1_000_000;
-            eprintln!("SPUR {t} zwischen {} schreibt {} jetzt {:?} später {:?}", q.between, ctx.text_edit_focused(), input.events, q.waiting);
-        }
         if !q.waiting.is_empty() {
             ctx.request_repaint_of(input.viewport_id);
         }
