@@ -8,7 +8,7 @@ permissions:
 jobs:
   dock:
     runs-on: macos-15
-    timeout-minutes: 8
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -16,7 +16,16 @@ jobs:
           name: mindfrei-macos-arm64-app
           run-id: 51905777018
           github-token: ${{ github.token }}
-      - run: ditto -x -k mindfrei-macos-arm64-app.zip . && packaging/macos/try-dock.sh Mindfrei.app dock.png
+      - run: cargo build -p mindfrei -p mindfrei-cli
+        env:
+          CARGO_PROFILE_DEV_DEBUG: 0
+          CARGO_PROFILE_DEV_OPT_LEVEL: 1
+      - run: |
+          ditto -x -k mindfrei-macos-arm64-app.zip .
+          cp target/debug/mindfrei Mindfrei.app/Contents/MacOS/Mindfrei
+          cp target/debug/mindfrei-cli Mindfrei.app/Contents/MacOS/mindfrei-cli
+          codesign --force --deep -s - Mindfrei.app
+      - run: packaging/macos/try-dock.sh Mindfrei.app dock.png
       - if: always()
         run: screencapture -x danach.png || true
       - if: always()

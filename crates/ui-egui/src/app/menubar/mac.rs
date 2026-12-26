@@ -32,6 +32,7 @@ static PICKED: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new())
 fn build() -> Option<Menu> {
     let tr = crate::i18n::tr;
     let bar = Menu::new();
+    let mut windows = None;
     for (m, (title, items)) in MENUS.iter().enumerate() {
         let sub = Submenu::new(tr(title), true);
         for (i, it) in items.iter().enumerate() {
@@ -69,11 +70,15 @@ fn build() -> Option<Menu> {
         }
         bar.append(&sub).ok()?;
         if *title == "Fenster" {
-            // AppKit trägt unten alle offenen Fenster ein
-            sub.set_as_windows_menu_for_nsapp();
+            windows = Some(sub);
         }
     }
     bar.init_for_nsapp();
+    if let Some(sub) = windows {
+        // AppKit trägt hier unten und im Menü des Docks alle offenen Fenster ein. Geht erst, wenn die
+        // Leiste eingesetzt ist.
+        sub.set_as_windows_menu_for_nsapp();
+    }
     Some(bar)
 }
 

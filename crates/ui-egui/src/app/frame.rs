@@ -131,7 +131,12 @@ impl Mindfrei {
         if ctx.input(|i| i.viewport().close_requested()) {
             self.leaving = self.closing(ctx);
         }
-        let title = format!("{}{} – Mindfrei", if self.s.dirty { "● " } else { "" }, self.title_text());
+        // Auf dem Mac steht der Titel nur in Listen unter dem Namen des Programms (Menü Fenster, Dock)
+        let title = if cfg!(target_os = "macos") {
+            self.title_text()
+        } else {
+            format!("{}{} – Mindfrei", if self.s.dirty { "● " } else { "" }, self.title_text())
+        };
         if self.last_title != title {
             ctx.send_viewport_cmd(egui::ViewportCommand::Title(title.clone()));
             self.last_title = title;

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Probiert das Menü beim Rechtsklick auf das Symbol im echten Dock aus: zuletzt geöffnete Mindmaps samt
-# „Weitere …“, neue Mindmap, Öffnen. Braucht das Recht auf Bedienungshilfen, das die Rechner von GitHub haben.
+# „Weitere …“, neue Mindmap, Öffnen und die offenen Fenster. Braucht das Recht auf Bedienungshilfen, das die Rechner von GitHub haben.
 #   packaging/macos/try-dock.sh Mindfrei.app [Bild.png]
 set -euo pipefail
 APP=$1
@@ -25,24 +25,31 @@ function run([pid, image]) {
   const icons = system.processes.byName('Dock').lists[0].uiElements
   console.log('Symbole: ' + icons.name().filter((n) => n).join(' | '))
   const icon = icons.byName('Mindfrei')
+  const open = () => {
+    icon.actions.byName('AXShowMenu').perform()
+    delay(2)
+    const top = names(icon.menus[0])
+    console.log('Menü: ' + top.join(' | '))
+    return top
+  }
   const before = windows()
-  icon.actions.byName('AXShowMenu').perform()
-  delay(2)
+  const top = open()
   const menu = icon.menus[0]
-  const top = names(menu)
-  console.log('Menü: ' + top.join(' | '))
   const recent = names(menu.menuItems.byName('Recent mind maps').menus[0])
   console.log('Zuletzt geöffnet: ' + recent.join(' | '))
-  if (image) {
-    const app = Application.currentApplication()
-    app.includeStandardAdditions = true
-    app.doShellScript('screencapture -x "' + image + '"')
-  }
+  check(top.includes('Eins.mm'), 'das offene Fenster steht im Menü')
   check(top.includes('New mind map') && top.includes('Open …'), 'neue Mindmap und Öffnen stehen im Menü')
   check(recent.includes('Eins.mm') && recent.includes('More …'), 'die zuletzt geöffnete Mindmap steht im Menü')
   menu.menuItems.byName('New mind map').click()
   delay(4)
   const after = windows()
   check(after === before + 1, 'neue Mindmap in eigenem Fenster (vorher ' + before + ', nachher ' + after + ')')
+  const both = open()
+  if (image) {
+    const app = Application.currentApplication()
+    app.includeStandardAdditions = true
+    app.doShellScript('screencapture -x "' + image + '"')
+  }
+  check(both.indexOf('Recent mind maps') === top.indexOf('Recent mind maps') + 1, 'auch das neue Fenster steht im Menü')
 }
 JXA
