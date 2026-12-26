@@ -163,8 +163,9 @@ impl Mindfrei {
 
         // Zoom und Pan per Eingabe
         // auch über Tabellen, die eigene Klickflächen haben
-        if resp.contains_pointer() {
-            let (zoom_delta, scroll, hover) = ui.input(|i| (i.zoom_delta(), i.smooth_scroll_delta, i.pointer.hover_pos()));
+        let beside = zoom::pinch_beside(&ctx, area);
+        if resp.contains_pointer() || beside.is_some() {
+            let (zoom_delta, scroll, hover) = ui.input(|i| (i.zoom_delta(), i.smooth_scroll_delta, beside.or(i.pointer.hover_pos())));
             if zoom_delta != 1.0 {
                 let range = self.zoom_range();
                 let new = notch::zoomed(ui.ctx(), self.zoom).unwrap_or(self.zoom * zoom_delta).clamp(*range.start(), *range.end());
@@ -173,7 +174,7 @@ impl Mindfrei {
                     self.pan = h - area.center() - world * new;
                 }
                 self.zoom = new;
-            } else {
+            } else if beside.is_none() {
                 self.pan_dragging(scroll);
             }
         }
