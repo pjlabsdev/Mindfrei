@@ -357,8 +357,8 @@ Switching to another arrangement removes free positions and bent branches so tha
 ## Shape and line
 
 - **Shape** of the subtopics: underline, rounded, rectangle, capsule or no frame.
-- **Line:** line style curved, tapered, elbow, rounded elbow, arc or straight.
-- **Colored lines:** lines in the branch color instead of grey. **Rainbow:** every main branch in its own color.
+- **Line:** line style curved, tapered, elbow, rounded elbow, arc or straight. In outlines, rows, grids and other guided lines the shape shows in the corners. If a layout only has axes, brackets or cells, the button is greyed out and says why.
+- **Colored lines:** lines in the branch color instead of grey. **Rainbow:** every main branch in its own color. Both also apply with a design theme.
 - **Spacing:** compact, normal or wide between topics.
 - **Align floating topics:** select at least two floating topics and align them to an edge or center, or distribute them evenly.
 

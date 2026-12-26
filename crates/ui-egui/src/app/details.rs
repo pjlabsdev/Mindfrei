@@ -146,7 +146,7 @@ impl Mindfrei {
                 r
             }
             Details::Map(old, new) => {
-                let r = buttons(Dialog::new(tr("Form und Linie der Map")).width(400.0)).show(ctx, |ui| new.ui(ui));
+                let r = buttons(Dialog::new(tr("Form und Linie der Map")).width(400.0)).show(ctx, |ui| new.ui(self, ui));
                 if r.is("OK") {
                     if let Some(p) = new.params(old) {
                         self.apply_steps("Form und Linie der Map", &[], &[("style.set", p)]);

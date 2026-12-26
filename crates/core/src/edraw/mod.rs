@@ -262,15 +262,31 @@ impl D {
         self.rainbow.then_some(branch)
     }
 
-    /// Kennfarbe des Hauptasts Nr. `branch`: Linie zum Hauptast, sonst seine Füllung oder sein Rand.
-    pub fn branch_color(&self, pal: &Pal, branch: usize) -> Option<Color32> {
-        let s = self.shift(branch);
+    /// So viele Farben wechseln sich ab, wenn der Regenbogen an ist. Einfarbige Designs haben
+    /// keine eigene Folge und nehmen die ersten Farben ihres Farbschemas.
+    pub fn colors(&self) -> u8 {
+        if self.cycle > 1 { self.cycle } else { 6 }
+    }
+
+    /// Farbe des Hauptasts Nr. `branch` im Regenbogen, auch wenn das Design selbst keine Akzente setzt.
+    pub fn rainbow_hue(&self, pal: &Pal, branch: usize) -> Color32 {
+        self.branch_color(pal, Some(branch)).filter(|_| self.edges[0].col.is_accent() || self.levels[1].fill.is_accent()).or_else(|| P::t(3, 0, 0).resolve(pal, Some(branch), self.colors())).unwrap_or(Color32::GRAY)
+    }
+
+    /// Wechselt der Regenbogen die Farbe eines Themas bis zur Ebene `depth`, auch ohne die Linien?
+    pub fn takes_rainbow(&self, depth: usize) -> bool {
+        self.levels[1..=depth.clamp(1, 3)].iter().flat_map(|l| [l.fill, l.fill2, if l.lw > 0.0 && l.shape != 6 { l.line } else { P::NONE }, l.text]).any(P::is_accent)
+    }
+
+    /// Kennfarbe eines Hauptasts: Linie zum Hauptast, sonst seine Füllung oder sein Rand.
+    /// `rainbow`: seine Nummer im Regenbogen, siehe [`P::resolve`].
+    pub fn branch_color(&self, pal: &Pal, rainbow: Option<usize>) -> Option<Color32> {
         let m = &self.levels[1];
         [self.edges[0].col, m.fill, m.line, self.edges[1].col]
             .into_iter()
             .find(|p| p.is_accent())
             .or_else(|| [self.edges[0].col, m.fill, m.line].into_iter().find(|p| !p.is_none()))
-            .and_then(|p| p.resolve(pal, s, self.cycle))
+            .and_then(|p| p.resolve(pal, rainbow, self.colors()))
     }
 
     /// Nächstliegende Form von Mindfrei für Unterpunkte (Anschluss der Linien, Abstände).
@@ -299,7 +315,7 @@ impl D {
         let root_text = root.text.resolve(pal, rr, self.cycle).unwrap_or(ink);
         let text = self.levels[2].text.resolve(pal, None, self.cycle).unwrap_or(ink);
         let n = if self.rainbow { self.cycle.max(1) as usize } else { 1 };
-        let branches: Vec<Color32> = (0..n).map(|i| self.branch_color(pal, i).unwrap_or(ink)).collect();
+        let branches: Vec<Color32> = (0..n).map(|i| self.branch_color(pal, self.shift(i)).unwrap_or(ink)).collect();
         crate::theme::derive(self.name, dark, bg, root_fill.to_opaque(), root_text.to_opaque(), text.to_opaque(), branches)
     }
 }
@@ -421,7 +437,7 @@ mod tests {
     fn rainbow_cycles_accents() {
         let d = design_named("Standard").unwrap();
         let pal = palette(d.palette).unwrap();
-        let c: Vec<String> = (0..6).map(|i| crate::theme::to_hex(d.branch_color(pal, i).unwrap())).collect();
+        let c: Vec<String> = (0..6).map(|i| crate::theme::to_hex(d.branch_color(pal, d.shift(i)).unwrap())).collect();
         // Hauptäste: Akzent 2, 3, 4 … – nach fünf Farben wieder von vorn
         assert_eq!(c[0], "#825cf5");
         assert_eq!(c[1], "#5064ff");

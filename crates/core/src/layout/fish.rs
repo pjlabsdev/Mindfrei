@@ -23,6 +23,17 @@ const STUB: f32 = 8.0;
 /// Rückgrat hinter der letzten Gräte (Platz für die Schwanzflosse)
 const TAIL: f32 = 64.0;
 
+/// Abstände mit dem Abstandsfaktor der Map
+fn row_gap() -> f32 {
+    ROW_GAP * SPACING.with(|s| s.get())
+}
+fn rib_gap() -> f32 {
+    RIB_GAP * SPACING.with(|s| s.get())
+}
+fn rib_min() -> f32 {
+    (RIB_MIN * SPACING.with(|s| s.get())).min(RIB_EVEN)
+}
+
 /// Gelenk eines Hauptasts auf dem Rückgrat.
 pub(super) type Joints = Vec<(NodeId, (f32, f32))>;
 
@@ -79,7 +90,7 @@ fn bone(cx: &Ctx, id: NodeId, g: Grow) -> Block {
         for c in kids {
             let mut kb = crate::model::deep(|| bone(cx, c, g));
             let line = t - g.low(&kb.bbox);
-            t = line + g.high(&kb.bbox) + ROW_GAP * 0.5;
+            t = line + g.high(&kb.bbox) + row_gap() * 0.5;
             kb.shift(g.gx * (foot + g.k * line), g.gy * line);
             twigs = Some(twigs.map_or(kb.bbox, |r| union(r, kb.bbox)));
             b.absorb(kb);
@@ -122,7 +133,7 @@ struct Rib {
 impl Rib {
     fn new(cx: &Ctx, id: NodeId, g: Grow) -> Self {
         let bones: Vec<Block> = cx.kids(id).into_iter().map(|c| bone(cx, c, g)).collect();
-        let need = Self::foot(cx, id) + bones.iter().map(|b| g.high(&b.bbox) - g.low(&b.bbox) + ROW_GAP).sum::<f32>();
+        let need = Self::foot(cx, id) + bones.iter().map(|b| g.high(&b.bbox) - g.low(&b.bbox) + row_gap()).sum::<f32>();
         Rib { id, g, bones, need }
     }
 
@@ -147,7 +158,7 @@ impl Rib {
         let mut kids: Option<Rect> = None;
         for mut kb in bones {
             let line = t - g.low(&kb.bbox);
-            t = line + g.high(&kb.bbox) + ROW_GAP + spare;
+            t = line + g.high(&kb.bbox) + row_gap() + spare;
             kb.shift(g.gx * g.k * line, g.gy * line);
             kids = Some(kids.map_or(kb.bbox, |r| union(r, kb.bbox)));
             b.absorb(kb);
@@ -201,7 +212,7 @@ impl Profile {
 
     fn add(&mut self, g: Grow, rects: &[Rect], joint: f32) {
         for r in rects {
-            let far = joint + g.far(r) + RIB_GAP;
+            let far = joint + g.far(r) + rib_gap();
             for i in Self::strips(g.low(r), g.high(r)) {
                 if self.far.len() <= i {
                     self.far.resize(i + 1, self.start);
@@ -227,7 +238,7 @@ pub(super) fn fishbone(cx: &Ctx, kids: &[NodeId], kind: LayoutKind, (rw, rh): (f
         if tall { Grow { gx: turn, gy: away, k: SLOPE_TALL } } else { Grow { gx: away, gy: turn, k: SLOPE_FLAT } }
     };
     let ribs: Vec<Rib> = kids.iter().enumerate().map(|(i, &c)| Rib::new(cx, c, grow(i))).collect();
-    let even = ribs.iter().map(|r| r.need).fold(RIB_MIN, f32::max).min(RIB_EVEN);
+    let even = ribs.iter().map(|r| r.need).fold(rib_min(), f32::max).min(RIB_EVEN);
     let edge = if tall { rh } else { rw } / 2.0;
     let mut last = edge;
     let mut sides = [Profile { far: Vec::new(), start: edge + 30.0 }, Profile { far: Vec::new(), start: edge + 30.0 }];
@@ -236,7 +247,7 @@ pub(super) fn fishbone(cx: &Ctx, kids: &[NodeId], kind: LayoutKind, (rw, rh): (f
     while let Some(first) = it.next() {
         let pair: Vec<Rib> = std::iter::once(first).chain(it.next()).collect();
         // senkrecht kostet jede Gräte ihre volle Höhe: kurze Paare bleiben kürzer
-        let even = if tall { pair.iter().map(|r| r.need).fold(RIB_MIN.max(even * 0.6), f32::max).min(even) } else { even };
+        let even = if tall { pair.iter().map(|r| r.need).fold(rib_min().max(even * 0.6), f32::max).min(even) } else { even };
         let built: Vec<(NodeId, Grow, f32, Block)> = pair
             .into_iter()
             .map(|r| {
@@ -253,11 +264,11 @@ pub(super) fn fishbone(cx: &Ctx, kids: &[NodeId], kind: LayoutKind, (rw, rh): (f
                 all.absorb(b);
             }
             last = next;
-            next += high + RIB_GAP;
+            next += high + rib_gap();
         } else {
             // waagrecht: so dicht, wie es die schrägen Umrisse erlauben
             let rects: Vec<Vec<Rect>> = built.iter().map(|(id, g, len, b)| Profile::rects(b, cx.framed(*id), *g, *len)).collect();
-            let at = built.iter().zip(&rects).enumerate().map(|(s, ((_, g, _, _), r))| sides[s].joint(*g, r)).fold(last + if last > edge { RIB_GAP } else { 0.0 }, f32::max);
+            let at = built.iter().zip(&rects).enumerate().map(|(s, ((_, g, _, _), r))| sides[s].joint(*g, r)).fold(last + if last > edge { rib_gap() } else { 0.0 }, f32::max);
             for (s, ((id, g, _, mut b), r)) in built.into_iter().zip(&rects).enumerate() {
                 sides[s].add(g, r, at);
                 b.shift(away * at, 0.0);

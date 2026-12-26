@@ -4687,3 +4687,9 @@ Eigenes Punktformat	Formato propio
 Es gibt keinen Ordner für den eigenen Standard	No hay carpeta para sus valores predeterminados
 Das Speichern ist abgebrochen. Die vorige Fassung liegt hier: {}	Se interrumpió el guardado. La versión anterior está aquí: {}
 {}: Das Speichern ist abgebrochen. Die vorige Fassung liegt hier: {}	{}: Se interrumpió el guardado. La versión anterior está aquí: {}
+Diese Anordnung hat nur gerade Linien, Achsen, Klammern oder Zellen. Die Linienform wirkt zum Beispiel bei Mindmap, Rechts, Baum und Organigramm.	Esta distribución solo tiene líneas rectas, ejes, llaves o celdas. La forma de la línea funciona, por ejemplo, con Mapa mental, Derecha, Árbol y Organigrama.
+Hier gibt es nur die gemeinsame Linie des zentralen Themas. Farbige Linien erscheinen, sobald die Hauptthemen Unterthemen haben.	Aquí solo hay la línea común del tema central. Las líneas de color aparecen en cuanto los temas principales tienen subtemas.
+Die Themen dieser Designvorlage sind einfarbig. Zuerst „Farbige Linien“ einschalten oder ein anderes Design wählen.	Los temas de este diseño son de un solo color. Active primero «Líneas de color» o elija otro diseño.
+Themen ohne Füllung und graue Linien zeigen keine Farbe. Zuerst „Farbige Linien“ einschalten oder eine andere Form wählen.	Los temas sin relleno y las líneas grises no muestran color. Active primero «Líneas de color» o elija otra forma.
+In dieser Anordnung führt keine eigene Linie zu diesem Thema, nur eine Achse, Klammer oder Zelle	En esta distribución ninguna línea propia lleva a este tema, solo un eje, una llave o una celda
+Diese Designvorlage zeichnet ihre Themen und Linien selbst. Handgezeichnet geht mit einem anderen Design.	Este diseño dibuja por sí mismo sus temas y líneas. «Dibujado a mano» funciona con otro diseño.

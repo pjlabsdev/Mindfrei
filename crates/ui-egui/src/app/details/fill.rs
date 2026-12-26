@@ -193,7 +193,7 @@ impl FillLook {
     }
 
     fn sketch_tab(&mut self, app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-        ui.sys_checkbox(&mut self.hand_drawn, tr("Linien und Formen wie von Hand gezeichnet"));
+        ui.gated(app.hand_drawn_gate(), "Handgezeichnet", |ui| ui.sys_checkbox(&mut self.hand_drawn, tr("Linien und Formen wie von Hand gezeichnet")));
         ui.add_space(6.0);
         ui.label(tr("Füllung von Hand"));
         let list = SKETCHES.map(|(id, name)| (Some(id), name));

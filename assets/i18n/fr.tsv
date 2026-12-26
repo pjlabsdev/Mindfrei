@@ -4687,3 +4687,9 @@ Eigenes Punktformat	Mise en forme personnalisée
 Es gibt keinen Ordner für den eigenen Standard	Il n’y a pas de dossier pour vos valeurs par défaut
 Das Speichern ist abgebrochen. Die vorige Fassung liegt hier: {}	L’enregistrement a été interrompu. La version précédente se trouve ici : {}
 {}: Das Speichern ist abgebrochen. Die vorige Fassung liegt hier: {}	{} : L’enregistrement a été interrompu. La version précédente se trouve ici : {}
+Diese Anordnung hat nur gerade Linien, Achsen, Klammern oder Zellen. Die Linienform wirkt zum Beispiel bei Mindmap, Rechts, Baum und Organigramm.	Cette disposition n’a que des lignes droites, des axes, des accolades ou des cellules. Le tracé des lignes agit par exemple avec Carte mentale, Droite, Arbre et Organigramme.
+Hier gibt es nur die gemeinsame Linie des zentralen Themas. Farbige Linien erscheinen, sobald die Hauptthemen Unterthemen haben.	Ici, il n’y a que la ligne commune du sujet central. Les lignes colorées apparaissent dès que les sujets principaux ont des sous-sujets.
+Die Themen dieser Designvorlage sind einfarbig. Zuerst „Farbige Linien“ einschalten oder ein anderes Design wählen.	Les sujets de ce thème de design sont d’une seule couleur. Activez d’abord « Lignes colorées » ou choisissez un autre design.
+Themen ohne Füllung und graue Linien zeigen keine Farbe. Zuerst „Farbige Linien“ einschalten oder eine andere Form wählen.	Les sujets sans remplissage et les lignes grises n’affichent aucune couleur. Activez d’abord « Lignes colorées » ou choisissez une autre forme.
+In dieser Anordnung führt keine eigene Linie zu diesem Thema, nur eine Achse, Klammer oder Zelle	Dans cette disposition, aucune ligne propre ne mène à ce sujet, seulement un axe, une accolade ou une cellule
+Diese Designvorlage zeichnet ihre Themen und Linien selbst. Handgezeichnet geht mit einem anderen Design.	Ce thème de design dessine lui-même ses sujets et ses lignes. « Dessiné à la main » fonctionne avec un autre design.

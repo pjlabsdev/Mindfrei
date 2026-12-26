@@ -4687,3 +4687,9 @@ Eigenes Punktformat	Custom format
 Es gibt keinen Ordner für den eigenen Standard	There is no folder for your own defaults
 Das Speichern ist abgebrochen. Die vorige Fassung liegt hier: {}	Saving was interrupted. The previous version is here: {}
 {}: Das Speichern ist abgebrochen. Die vorige Fassung liegt hier: {}	{}: Saving was interrupted. The previous version is here: {}
+Diese Anordnung hat nur gerade Linien, Achsen, Klammern oder Zellen. Die Linienform wirkt zum Beispiel bei Mindmap, Rechts, Baum und Organigramm.	This layout only has straight lines, axes, brackets or cells. The line shape works for example with Mind map, Right, Tree and Org chart.
+Hier gibt es nur die gemeinsame Linie des zentralen Themas. Farbige Linien erscheinen, sobald die Hauptthemen Unterthemen haben.	Here there is only the shared line of the central topic. Colored lines appear as soon as the main topics have subtopics.
+Die Themen dieser Designvorlage sind einfarbig. Zuerst „Farbige Linien“ einschalten oder ein anderes Design wählen.	The topics of this design theme have a single color. First turn on “Colored lines” or choose another design.
+Themen ohne Füllung und graue Linien zeigen keine Farbe. Zuerst „Farbige Linien“ einschalten oder eine andere Form wählen.	Topics without fill and gray lines show no color. First turn on “Colored lines” or choose another shape.
+In dieser Anordnung führt keine eigene Linie zu diesem Thema, nur eine Achse, Klammer oder Zelle	In this layout no line of its own leads to this topic, only an axis, bracket or cell
+Diese Designvorlage zeichnet ihre Themen und Linien selbst. Handgezeichnet geht mit einem anderen Design.	This design theme draws its topics and lines itself. Hand-drawn works with another design.
