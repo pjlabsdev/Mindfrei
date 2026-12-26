@@ -48,6 +48,8 @@ impl Sim {
         out.textures_delta.clear();
         let mut cancelled = false;
         for (to, v) in out.viewport_output {
+            // eine Bitte an ein Fenster, das egui noch nicht kennt, ließe ein leeres aufgehen
+            assert!(to == ViewportId::ROOT || v.builder.title.is_some(), "leeres Fenster");
             for c in v.commands {
                 match c {
                     ViewportCommand::Close => self.events.entry(to).or_default().push(ViewportEvent::Close),
@@ -85,7 +87,8 @@ impl Sim {
                 ids.push(ViewportId::ROOT);
             }
             for id in ids {
-                if !self.exited {
+                // eframe zeichnet nur, was angemeldet ist
+                if !self.exited && known(id) {
                     self.pass(id);
                 }
             }
@@ -410,4 +413,31 @@ fn closing_waits_until_the_window_is_drawn() {
     sim.logic_only();
     sim.run();
     assert_eq!((sim.exited, sim.hidden, open_ones().len()), (false, true, 1));
+}
+
+/// Eine geöffnete Datei ändert die Liste der letzten Dateien in allen Fenstern, auch im neuen, das bei
+/// verstecktem erstem Fenster noch nicht angemeldet ist.
+#[test]
+fn a_new_window_is_left_alone_until_it_is_shown() {
+    let dir = std::env::temp_dir().join(format!("mindfrei-leer-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let f = dir.join("Drei.mm");
+    Session::new(Map::new("Drei")).save_to(f.clone()).unwrap();
+    let mut sim = three();
+    sim.close(ViewportId::ROOT);
+    let w = open_ones()[0];
+    dirty(w);
+    with(w, |a| a.request(Pending::OpenPath(f.to_string_lossy().into_owned())));
+    // das Fenster, aus dem es kam, zeichnet vor dem ersten noch einmal
+    sim.pass(id_of(w));
+    let new = desk(|d| d.slots.last().map(|s| s.id)).unwrap();
+    let ctx = sim.ctx.clone();
+    raise(&ctx, new);
+    wake(&ctx, new);
+    // auch nicht, um Einstellungen weiterzugeben
+    with(w, |a| a.minimap = !a.minimap);
+    sim.pass(id_of(w));
+    sim.run();
+    assert_eq!(open_ones().len(), 3);
+    std::fs::remove_dir_all(dir).unwrap();
 }
