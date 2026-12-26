@@ -108,9 +108,10 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 
 ## Editing text
 
-- With a topic selected, just start typing to replace its text. `F2` or a double-click edits the existing text.
+- With a topic selected, just start typing to replace its text. `F2` or a double-click edits the existing text; the double-click also selects the word under the pointer.
 - `Shift+Enter` while editing starts a new line inside the topic.
-- `Enter` confirms the text, `Esc` cancels.
+- `Enter` or `Esc` finishes typing and keeps the text. `⌘Z` takes it back.
+- While typing, `⌘↑` and `⌘↓` jump to the start of the paragraph and to the next one. On Windows and Linux as in Word: `Ctrl` with the arrow keys jumps word by word, `Ctrl+Alt+R` types ®, `Ctrl+Alt+T` ™, `Ctrl+Alt+.` … and `Ctrl+Shift+Space` a non-breaking space.
 - While typing, `⌘B` (bold), `⌘I` (italic) and `⌘U` (underline) change the whole topic without ending the edit. `⌘K` keeps the text and takes you to the link.
 
 ## Selecting
@@ -140,10 +141,9 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 
 - `⌘C`, `⌘X` and `⌘V` copy, cut and paste, always with all subtopics. Copied topics also go to the clipboard as indented text, so you can paste them into other programs.
 - Text from other programs becomes an outline when pasted: every line a topic, indentation makes subtopics. In the options you can choose “As one topic” or “Ask every time” instead.
-- `⌘⌥V` (**Paste special**) asks how to paste: as an outline, as a table, as a single topic or as plain text.
+- **Paste special** (Home › Paste) asks how to paste: as an outline, as a table, as a single topic or as plain text. `⇧⌥⌘V` pastes just the text right away.
 - **Copy as** and **Paste as** (right-click the topic, or Home › Clipboard, arrow beside the button): copy only the text, only the topic without subtopics, or a single item such as note, link, image or table. When pasting, keep everything, use the destination formatting, insert only the text or leave out the subtopics. You set what `⌘C` and `⌘V` do in the settings.
 - `⌘V` pastes images from the clipboard, such as a screenshot, into the selected topic. If it already has an image, a new subtopic is created.
-- `⌘Insert` copies the selection as a subtopic into the selected topic.
 - `⇧⌘D` duplicates the topic with its branch.
 - `⌘D` or `⇧⌘F` opens the **Font** window, as in Word. On Windows and Linux `Ctrl+M` moves the topic one level down and `Ctrl+Shift+M` one level up; on the Mac `⌘M` minimizes the window to the Dock.
 - **Format painter** (Home › Clipboard, `⇧⌘C` and `⇧⌘V`): pick up the format of one topic and apply it to others. Double-click the brush to keep it active for several targets.
@@ -173,10 +173,11 @@ With a screen reader (VoiceOver, Windows Narrator, NVDA, Orca) you hear the sele
 
 ## Zoom
 
-- `⌘0` (**Fit**) shows the whole map in the window.
+- `⌘0` shows 100 %, `⌘⌥0` (**Fit**) the whole map in the window.
+- **Page Up** and **Page Down** move by one screen. `F6` takes the keyboard to the next area of the window, such as the ribbon or the status bar, `⇧F6` goes back. On Windows and Linux the mouse wheel over the ribbon switches tabs.
 - **Zoom** opens a window with fixed levels, whole map, selection or your own value; so does a click on the percentage in the status bar. **100 %** shows the map at its original size, **Show selection** zooms to the selected topics.
 - **Zoom in** and **Zoom out** on the View tab, the slider in the status bar, or `⌘` plus the mouse wheel.
-- In the settings you decide whether a map is fitted to the window when it opens. This only ever reduces the zoom: small maps appear at 100 %, so font sizes look as large as in a word processor. `⌘0` can enlarge small maps beyond that.
+- In the settings you decide whether a map is fitted to the window when it opens. This only ever reduces the zoom: small maps appear at 100 %, so font sizes look as large as in a word processor. `⌘⌥0` can enlarge small maps beyond that.
 
 ## Focus and Zen mode
 
@@ -291,7 +292,7 @@ Select a topic or a relationship. Round handles appear on the line; drag them to
 
 ## Summary
 
-**Summary** puts a bracket next to the subtopics of the selected topic, with a label that sums them up. Click the label to change it; `Enter` applies, `Esc` discards. Set the font size, bold, italic and underline in the properties pane; the same goes for callouts and the label of a relationship. Another click on the button removes the summary.
+**Summary** puts a bracket next to the subtopics of the selected topic, with a label that sums them up. Click the label to change it; `Enter` applies, `Esc` too. Set the font size, bold, italic and underline in the properties pane; the same goes for callouts and the label of a relationship. Another click on the button removes the summary.
 
 # Formatting text and topics {#format}
 
@@ -532,7 +533,7 @@ The **File** area (top left) brings together everything about files. `Esc` retur
 
 ## Opening and importing
 
-**Open** (`⌘O`) opens a file. **File › Home** and **File › Open** show the recent mind maps; right-click to remove an entry or clear the list. The star next to a file adds it to the **Favorites** tab, where it stays even after you clear the list. On the Mac it is also in the **File** menu, and **⋯** adds it to the Quick Access Toolbar. Mindfrei reads directly:
+**Open** (`⌘O`) opens a file. **File › Home** and **File › Open** show the recent mind maps; right-click to remove an entry or clear the list. If a file in the list no longer exists, a window tells you and offers **Remove from list**. The star next to a file adds it to the **Favorites** tab, where it stays even after you clear the list. On the Mac it is also in the **File** menu, and **⋯** adds it to the Quick Access Toolbar. Mindfrei reads directly:
 
 - Freeplane and FreeMind (.mm), EdrawMind (.emmx), XMind (new and old), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km)
 - OPML, Markdown, text, Word (.docx), HTML, JSON and bookmarks from PDF files
@@ -716,7 +717,7 @@ The assistant works on the saved file, not in the open window. If it or another 
 - **A button is gray or does nothing.** Click it: a notice names the reason. If none appears, turn notices on under **File › Settings › General**.
 - **A topic cannot be edited or moved.** It is probably locked: choose **Review › Protect › Unlock topic**.
 - **Dragging moves the topic instead of re-attaching it.** “Free position” is on. Hold `Alt` when you release, or turn off **Arrange › Free position**.
-- **The map has disappeared.** `⌘0` fits it back into the window. If **Focus** is on, another click on it shows everything again.
+- **The map has disappeared.** `⌘⌥0` fits it back into the window. If **Focus** is on, another click on it shows everything again.
 - **The ribbon is gone.** Double-click a tab or press `⌘F1`.
 - **Text is hard to read with a dark interface.** Choose “Light paper” or “Like the interface” under **View › Dark Mode**.
 - **Spell check finds no dictionary.** On a Mac, the system checks. On Windows and Linux, install a Hunspell dictionary for your language (for example through LibreOffice) and choose it in the settings.

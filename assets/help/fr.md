@@ -108,9 +108,10 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 
 ## Modifier le texte
 
-- Sujet sélectionné, commencez à taper pour remplacer son texte. `F2` ou un double-clic modifie le texte existant.
+- Sujet sélectionné, commencez à taper pour remplacer son texte. `F2` ou un double-clic modifie le texte existant ; le double-clic sélectionne aussi le mot sous le pointeur.
 - `Maj+Enter` pendant la saisie commence une nouvelle ligne dans le sujet.
-- `Enter` valide le texte, `Esc` annule.
+- `Enter` ou `Esc` termine la saisie et garde le texte. `⌘Z` l’annule.
+- Pendant la saisie, `⌘↑` et `⌘↓` vont au début du paragraphe et au suivant. Sous Windows et Linux comme dans Word : `Ctrl` avec les flèches avance mot par mot, `Ctrl+Alt+R` écrit ®, `Ctrl+Alt+T` ™, `Ctrl+Alt+.` … et `Ctrl+Maj+Espace` une espace insécable.
 - Pendant la saisie, `⌘B` (gras), `⌘I` (italique) et `⌘U` (souligné) modifient tout le sujet sans terminer la saisie. `⌘K` conserve le texte et mène au lien.
 
 ## Sélectionner
@@ -140,10 +141,9 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 
 - `⌘C`, `⌘X` et `⌘V` copient, coupent et collent, toujours avec tous les sous-sujets. Les sujets copiés vont aussi dans le presse-papiers sous forme de texte en retrait, pour les coller dans d’autres programmes.
 - Le texte venant d’autres programmes devient un plan au collage : chaque ligne un sujet, le retrait crée des sous-sujets. Dans les paramètres, vous pouvez choisir à la place « Comme un seul sujet » ou « Demander à chaque fois ».
-- `⌘⌥V` (**Collage spécial**) demande comment coller : en plan, en tableau, en un seul sujet ou en texte brut.
+- **Collage spécial** (Accueil › Coller) demande comment coller : en plan, en tableau, en un seul sujet ou en texte brut. `⇧⌥⌘V` colle directement le texte seul.
 - **Copier comme** et **Coller comme** (clic droit sur le sujet ou Accueil › Presse-papiers, flèche à côté du bouton) : copiez uniquement le texte, uniquement le sujet sans sous-sujets ou un seul contenu comme note, lien, image ou tableau. Au collage, conservez tout, prenez la mise en forme de destination, insérez uniquement le texte ou omettez les sous-sujets. L’effet de `⌘C` et `⌘V` se règle dans les paramètres.
 - `⌘V` colle les images du presse-papiers, par exemple une capture d’écran, dans le sujet sélectionné. S’il a déjà une image, un nouveau sous-sujet est créé.
-- `⌘Inser` copie la sélection en sous-sujet dans le sujet sélectionné.
 - `⇧⌘D` duplique le sujet avec sa branche.
 - `⌘D` ou `⇧⌘F` ouvre la fenêtre **Police**, comme dans Word. Sous Windows et Linux, `Ctrl+M` descend le sujet d’un niveau et `Ctrl+Maj+M` le remonte ; sur Mac, `⌘M` réduit la fenêtre dans le Dock.
 - **Reproduire la mise en forme** (Accueil › Presse-papiers, `⇧⌘C` et `⇧⌘V`) : prendre la mise en forme d’un sujet et l’appliquer à d’autres. Un double-clic sur le pinceau le garde actif pour plusieurs cibles.
@@ -173,10 +173,11 @@ Avec un lecteur d’écran (VoiceOver, Narrateur de Windows, NVDA, Orca), vous e
 
 ## Zoom
 
-- `⌘0` (**Ajuster**) affiche toute la carte dans la fenêtre.
+- `⌘0` affiche 100 %, `⌘⌥0` (**Ajuster**) toute la carte dans la fenêtre.
+- **Pg préc** et **Pg suiv** avancent d’un écran. `F6` amène le clavier à la zone suivante de la fenêtre, par exemple le ruban ou la barre d’état, `⇧F6` revient. Sous Windows et Linux, la molette au-dessus du ruban change d’onglet.
 - **Zoom** ouvre une fenêtre avec des niveaux fixes, la carte entière, la sélection ou une valeur libre ; un clic sur le pourcentage dans la barre d’état fait de même. **100 %** affiche la carte à sa taille d’origine, **Afficher la sélection** zoome sur les sujets sélectionnés.
 - **Zoom avant** et **Zoom arrière** dans l’onglet Affichage, le curseur de la barre d’état ou `⌘` plus la molette.
-- Dans les paramètres, vous choisissez si une carte est ajustée à la fenêtre à l’ouverture. Le zoom est alors seulement réduit : les petites cartes s’affichent à 100 %, afin que les tailles de police paraissent les mêmes que dans un traitement de texte. `⌘0` peut agrandir les petites cartes au-delà.
+- Dans les paramètres, vous choisissez si une carte est ajustée à la fenêtre à l’ouverture. Le zoom est alors seulement réduit : les petites cartes s’affichent à 100 %, afin que les tailles de police paraissent les mêmes que dans un traitement de texte. `⌘⌥0` peut agrandir les petites cartes au-delà.
 
 ## Focus et mode zen
 
@@ -291,7 +292,7 @@ Sélectionnez un sujet ou une relation. Des poignées rondes apparaissent sur la
 
 ## Résumé
 
-**Résumé** place une accolade à côté des sous-sujets du sujet sélectionné, avec une étiquette qui les résume. Cliquez sur l’étiquette pour la modifier ; `Enter` valide, `Esc` annule. La taille de police, le gras, l’italique et le souligné se règlent dans le volet des propriétés, de même pour les bulles et l’étiquette d’une relation. Un nouveau clic sur le bouton retire le résumé.
+**Résumé** place une accolade à côté des sous-sujets du sujet sélectionné, avec une étiquette qui les résume. Cliquez sur l’étiquette pour la modifier ; `Enter` valide, `Esc` aussi. La taille de police, le gras, l’italique et le souligné se règlent dans le volet des propriétés, de même pour les bulles et l’étiquette d’une relation. Un nouveau clic sur le bouton retire le résumé.
 
 # Mettre en forme le texte et les sujets {#format}
 
@@ -532,7 +533,7 @@ L’espace **Fichier** (en haut à gauche) regroupe tout ce qui concerne les fic
 
 ## Ouvrir et importer
 
-**Ouvrir** (`⌘O`) ouvre un fichier. **Fichier › Accueil** et **Fichier › Ouvrir** affichent les cartes mentales récentes ; un clic droit retire une entrée ou vide la liste. L’étoile à côté d’un fichier l’ajoute à l’onglet **Favoris**, où il reste même si la liste est vidée. Sur Mac, elle figure aussi dans le menu **Fichier**, et **⋯** l’ajoute à la barre d’outils Accès rapide. Mindfrei lit directement :
+**Ouvrir** (`⌘O`) ouvre un fichier. **Fichier › Accueil** et **Fichier › Ouvrir** affichent les cartes mentales récentes ; un clic droit retire une entrée ou vide la liste. Si un fichier de la liste n’existe plus, une fenêtre l’indique et propose **Retirer de la liste**. L’étoile à côté d’un fichier l’ajoute à l’onglet **Favoris**, où il reste même si la liste est vidée. Sur Mac, elle figure aussi dans le menu **Fichier**, et **⋯** l’ajoute à la barre d’outils Accès rapide. Mindfrei lit directement :
 
 - Freeplane et FreeMind (.mm), EdrawMind (.emmx), XMind (récent et ancien), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km)
 - OPML, Markdown, texte, Word (.docx), HTML, JSON et signets de fichiers PDF
@@ -716,7 +717,7 @@ L’assistant travaille sur le fichier enregistré, pas dans la fenêtre ouverte
 - **Un bouton est gris ou ne fait rien.** Cliquez dessus : un message en donne la raison. S’il n’en apparaît aucun, activez les messages sous **Fichier › Paramètres › Général**.
 - **Un sujet ne peut être ni modifié ni déplacé.** Il est probablement verrouillé : choisissez **Révision › Protéger › Déverrouiller le sujet**.
 - **Glisser déplace le sujet au lieu de le rattacher.** « Position libre » est activée. Maintenez `Alt` en relâchant ou désactivez **Disposition › Position libre**.
-- **La carte a disparu.** `⌘0` la réajuste à la fenêtre. Si **Focus** est activé, un nouveau clic dessus réaffiche tout.
+- **La carte a disparu.** `⌘⌥0` la réajuste à la fenêtre. Si **Focus** est activé, un nouveau clic dessus réaffiche tout.
 - **Le ruban a disparu.** Double-cliquez sur un onglet ou appuyez sur `⌘F1`.
 - **Le texte est peu lisible avec une interface sombre.** Choisissez « Papier clair » ou « Comme l’interface » sous **Affichage › Mode sombre**.
 - **La vérification orthographique ne trouve aucun dictionnaire.** Sur Mac, c’est le système qui vérifie. Sous Windows et Linux, installez un dictionnaire Hunspell pour votre langue (par exemple via LibreOffice) et choisissez-le dans les paramètres.

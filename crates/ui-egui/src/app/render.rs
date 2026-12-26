@@ -55,14 +55,23 @@ fn export_fonts() -> resvg::usvg::fontdb::Database {
     db
 }
 
+/// Liest ein eben selbst erzeugtes PNG. Ohne die Grenze von 512 MB, die für fremde Bilder gilt: Sonst
+/// ginge ein großes Blatt als PNG, aber nicht als JPG oder TIFF.
+#[cfg(not(target_arch = "wasm32"))]
+fn own_png(png: &[u8]) -> Result<image::DynamicImage, String> {
+    let mut r = image::ImageReader::with_format(std::io::Cursor::new(png), image::ImageFormat::Png);
+    r.no_limits();
+    r.decode().map_err(|e| e.to_string())
+}
+
 /// PNG (doppelte Auflösung) als PostScript bzw. Encapsulated PostScript mit eingebettetem Bild.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn postscript(png: &[u8], eps: bool) -> Result<Vec<u8>, String> {
-    let img = image::load_from_memory_with_format(png, image::ImageFormat::Png).map_err(|e| e.to_string())?.to_rgba8();
+    let img = own_png(png)?.to_rgba8();
     let (w, h) = img.dimensions();
     // 2 Pixel je Punkt wie beim PNG-Export
     let (pw, ph) = ((w as f32 / 2.0).ceil() as u32, (h as f32 / 2.0).ceil() as u32);
-    let mut s = String::with_capacity((w * h * 6 + 2000) as usize);
+    let mut s = String::with_capacity(w as usize * h as usize * 6 + 2000);
     if eps {
         s.push_str("%!PS-Adobe-3.0 EPSF-3.0\n");
     } else {
@@ -92,7 +101,7 @@ pub fn postscript(png: &[u8], eps: bool) -> Result<Vec<u8>, String> {
 /// PNG in JPG, BMP, TIFF oder WebP umwandeln.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn convert_image(png: &[u8], kind: &str) -> Result<Vec<u8>, String> {
-    let img = image::load_from_memory_with_format(png, image::ImageFormat::Png).map_err(|e| e.to_string())?;
+    let img = own_png(png)?;
     let fmt = match kind {
         "jpg" => image::ImageFormat::Jpeg,
         "bmp" => image::ImageFormat::Bmp,
@@ -102,15 +111,13 @@ pub fn convert_image(png: &[u8], kind: &str) -> Result<Vec<u8>, String> {
     };
     let img = if kind == "jpg" || kind == "gif" {
         // JPEG kennt keine Transparenz: durchsichtige Stellen (Hintergrund „Keine Farbe“) auf Weiß legen
-        let mut rgba = img.to_rgba8();
-        for px in rgba.pixels_mut() {
-            let a = px[3] as u16;
-            for i in 0..3 {
-                px[i] = ((px[i] as u16 * a + 255 * (255 - a)) / 255) as u8;
-            }
-            px[3] = 255;
-        }
-        image::DynamicImage::ImageRgb8(image::DynamicImage::ImageRgba8(rgba).to_rgb8())
+        // (ohne zweite Kopie, große Seiten brauchen sonst fast ein Gigabyte)
+        let rgba = img.into_rgba8();
+        let on_white = |x, y| {
+            let [r, g, b, a] = rgba.get_pixel(x, y).0;
+            image::Rgb([r, g, b].map(|v| ((v as u16 * a as u16 + 255 * (255 - a as u16)) / 255) as u8))
+        };
+        image::DynamicImage::ImageRgb8(image::RgbImage::from_fn(rgba.width(), rgba.height(), on_white))
     } else {
         img
     };

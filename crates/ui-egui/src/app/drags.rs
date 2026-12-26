@@ -25,7 +25,12 @@ impl Mindfrei {
             return;
         }
         let Some(at) = ctx.input(|i| i.pointer.latest_pos().filter(|_| i.pointer.primary_down())) else { return };
-        let out = at - area.shrink(EDGE).clamp(at);
+        let inner = area.shrink(EDGE);
+        // im winzigen Fenster bleibt innen nichts übrig
+        if !inner.is_positive() {
+            return;
+        }
+        let out = at - inner.clamp(at);
         if out == Vec2::ZERO {
             return;
         }

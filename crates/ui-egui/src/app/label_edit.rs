@@ -14,7 +14,7 @@ pub(super) struct LabelEdit {
     pub(super) id: NodeId,
     pub(super) kind: LabelKind,
     pub(super) text: String,
-    focus: bool,
+    pub(super) focus: bool,
 }
 
 /// Beschriftung unter einer Stelle der Map (Weltkoordinaten).
@@ -101,9 +101,9 @@ impl Mindfrei {
             let end = egui::text::CCursor::new(e.text.chars().count());
             state.cursor.set_char_range(Some(egui::text::CCursorRange::two(egui::text::CCursor::new(0), end)));
             state.store(ui.ctx(), out.id);
-        } else if esc {
+        } else if esc && e.text.trim().is_empty() {
             self.label_edit = None;
-        } else if enter || out.lost_focus() {
+        } else if esc || enter || out.lost_focus() {
             self.commit_label_edit();
         }
     }

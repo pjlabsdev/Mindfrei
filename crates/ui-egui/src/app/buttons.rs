@@ -70,6 +70,8 @@ impl Probe {
     pub(super) fn undrawn(tab: usize) -> Self {
         let ctx = egui::Context::default();
         spoken::install(&ctx);
+        in_turn::install(&ctx);
+        notch::install(&ctx);
         // ohne Update-Suche: sonst öffnet ein neueres Release im Netz ein Fenster über dem Menüband
         let mut app = Mindfrei::with_settings(&ctx, Settings { auto_update: false, behaviour: Behaviour { tip_delay: 0.0, ..Default::default() }, ..shots::settings() });
         app.s = Session::new(sample());
@@ -201,7 +203,7 @@ impl Probe {
 
     /// Liegt an dieser Stelle kein Fenster und kein Menü darüber?
     pub(super) fn on_top(&self, t: &Target) -> bool {
-        match self.ctx.layer_id_at(t.rect.center()) {
+        match dialog::layer_at(&self.ctx, t.rect.center()) {
             Some(top) => top == t.layer,
             None => t.layer.order == egui::Order::Background,
         }
@@ -440,7 +442,7 @@ const EXPECTED_NO_EFFECT: &[&str] = &[
     // Art in der Seitenleiste: der Punkt ist schon eine Aufgabe
     "Start: Aufgabe",
     // „Thema formatieren“: Seite, Unterseite und Auswahl sind schon gewählt
-    "Start: Formoptionen",
+    "Start: Inhalt",
     "Start: Füllung und Linie",
     "Start: Automatisch",
     "Gestalten: Mindmap",

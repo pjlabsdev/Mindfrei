@@ -130,13 +130,16 @@ impl Scene<'_> {
             _ if centered => 1,
             _ => 0,
         };
-        for l in lines.iter() {
+        for (i, l) in lines.iter().enumerate() {
             let lw = (self.text_w)(l, fs, bold) * z;
             let lx = match align {
                 1 => tx + (tw - lw) / 2.0,
                 2 => tx + tw - lw,
                 _ => tx,
             };
+            if self.ui {
+                super::text_hits::add(Rect::from_min_size(pos2(lx, y), vec2(lw, lh)), p.id, &lines, i);
+            }
             let (pos, anchor) = match align {
                 1 => (pos2(tx + tw / 2.0, y), Align2::CENTER_TOP),
                 2 => (pos2(tx + tw, y), Align2::RIGHT_TOP),

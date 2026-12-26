@@ -108,9 +108,10 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 
 ## Editar texto
 
-- Com um tópico selecionado, basta digitar para substituir o texto. `F2` ou um clique duplo edita o texto existente.
+- Com um tópico selecionado, basta digitar para substituir o texto. `F2` ou um clique duplo edita o texto existente; o clique duplo também seleciona a palavra sob o ponteiro.
 - `Shift+Enter` durante a edição inicia uma nova linha dentro do tópico.
-- `Enter` confirma o texto, `Esc` cancela.
+- `Enter` ou `Esc` encerra a digitação e mantém o texto. `⌘Z` o desfaz.
+- Ao digitar, `⌘↑` e `⌘↓` saltam para o início do parágrafo e para o próximo. No Windows e no Linux, como no Word: `Ctrl` com as setas salta palavra por palavra, `Ctrl+Alt+R` escreve ®, `Ctrl+Alt+T` ™, `Ctrl+Alt+.` … e `Ctrl+Shift+Espaço` um espaço não separável.
 - Ao escrever, `⌘B` (negrito), `⌘I` (itálico) e `⌘U` (sublinhado) alteram o tópico inteiro sem terminar a edição. `⌘K` mantém o texto e leva ao link.
 
 ## Selecionar
@@ -140,10 +141,9 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 
 - `⌘C`, `⌘X` e `⌘V` copiam, recortam e colam, sempre com todos os subtópicos. Tópicos copiados também vão para a área de transferência como texto recuado, para colar em outros programas.
 - Texto de outros programas vira esquema ao ser colado: cada linha um tópico, o recuo cria subtópicos. Nas configurações você pode escolher em vez disso “Como um tópico” ou “Perguntar sempre”.
-- `⌘⌥V` (**Colar especial**) pergunta como colar: como esquema, como tabela, como um único tópico ou como texto simples.
+- **Colar especial** (Página Inicial › Colar) pergunta como colar: como esquema, como tabela, como um único tópico ou como texto simples. `⇧⌥⌘V` cola diretamente só o texto.
 - **Copiar como** e **Colar como** (clique direito no tópico ou Página Inicial › Área de transferência, seta ao lado do botão): copie somente o texto, somente o tópico sem subtópicos ou um único conteúdo como nota, link, imagem ou tabela. Ao colar, mantenha tudo, use a formatação de destino, insira somente o texto ou omita os subtópicos. O que `⌘C` e `⌘V` fazem é definido nas configurações.
 - `⌘V` cola imagens da área de transferência, como uma captura de tela, no tópico selecionado. Se ele já tiver uma imagem, é criado um novo subtópico.
-- `⌘Insert` copia a seleção como subtópico dentro do tópico selecionado.
 - `⇧⌘D` duplica o tópico com seu ramo.
 - `⌘D` ou `⇧⌘F` abre a janela **Fonte**, como no Word. No Windows e no Linux, `Ctrl+M` desce o tópico um nível e `Ctrl+Shift+M` o sobe; no Mac, `⌘M` minimiza a janela no Dock.
 - **Pincel de formatação** (Página Inicial › Área de transferência, `⇧⌘C` e `⇧⌘V`): copia a formatação de um tópico e aplica a outros. Um clique duplo no pincel o mantém ativo para vários destinos.
@@ -173,10 +173,11 @@ Com um leitor de tela (VoiceOver, Narrador do Windows, NVDA, Orca), ao se mover 
 
 ## Zoom
 
-- `⌘0` (**Ajustar**) mostra o mapa inteiro na janela.
+- `⌘0` mostra 100 %, `⌘⌥0` (**Ajustar**) o mapa inteiro na janela.
+- **Page Up** e **Page Down** avançam uma tela. `F6` leva o teclado à próxima área da janela, como a faixa de opções ou a barra de status, e `⇧F6` volta. No Windows e no Linux, a roda do mouse sobre a faixa de opções troca de guia.
 - **Zoom** abre uma janela com níveis fixos, mapa inteiro, seleção ou valor próprio; um clique na porcentagem da barra de status também. **100 %** mostra o mapa no tamanho original, **Mostrar seleção** aplica zoom aos tópicos selecionados.
 - **Ampliar** e **Reduzir** na guia Exibir, o controle da barra de status ou `⌘` mais a roda do mouse.
-- Nas configurações você define se o mapa é ajustado à janela ao abrir. Isso apenas reduz o zoom: mapas pequenos aparecem em 100 %, para que os tamanhos de fonte pareçam os mesmos de um editor de texto. `⌘0` pode ampliar mapas pequenos além disso.
+- Nas configurações você define se o mapa é ajustado à janela ao abrir. Isso apenas reduz o zoom: mapas pequenos aparecem em 100 %, para que os tamanhos de fonte pareçam os mesmos de um editor de texto. `⌘⌥0` pode ampliar mapas pequenos além disso.
 
 ## Foco e modo zen
 
@@ -291,7 +292,7 @@ Selecione um tópico ou uma relação. Aparecem alças redondas na linha; arrast
 
 ## Resumo
 
-**Resumo** coloca uma chave ao lado dos subtópicos do tópico selecionado, com um rótulo que os resume. Clique no rótulo para alterá-lo; `Enter` confirma, `Esc` descarta. O tamanho da fonte, negrito, itálico e sublinhado são ajustados no painel de propriedades, assim como nos balões e no rótulo de uma relação. Outro clique no botão remove o resumo.
+**Resumo** coloca uma chave ao lado dos subtópicos do tópico selecionado, com um rótulo que os resume. Clique no rótulo para alterá-lo; `Enter` confirma, `Esc` também. O tamanho da fonte, negrito, itálico e sublinhado são ajustados no painel de propriedades, assim como nos balões e no rótulo de uma relação. Outro clique no botão remove o resumo.
 
 # Formatar texto e tópicos {#format}
 
@@ -532,7 +533,7 @@ A área **Arquivo** (no canto superior esquerdo) reúne tudo sobre arquivos. `Es
 
 ## Abrir e importar
 
-**Abrir** (`⌘O`) abre um arquivo. **Arquivo › Página Inicial** e **Arquivo › Abrir** mostram os mapas mentais recentes; um clique direito remove uma entrada ou limpa a lista. A estrela ao lado de um arquivo o adiciona à guia **Favoritos**, onde ele permanece mesmo com a lista limpa. No Mac ela também está no menu **Arquivo**, e **⋯** a adiciona à barra de acesso rápido. O Mindfrei lê diretamente:
+**Abrir** (`⌘O`) abre um arquivo. **Arquivo › Página Inicial** e **Arquivo › Abrir** mostram os mapas mentais recentes; um clique direito remove uma entrada ou limpa a lista. Se um arquivo da lista não existir mais, uma janela avisa e oferece **Remover da lista**. A estrela ao lado de um arquivo o adiciona à guia **Favoritos**, onde ele permanece mesmo com a lista limpa. No Mac ela também está no menu **Arquivo**, e **⋯** a adiciona à barra de acesso rápido. O Mindfrei lê diretamente:
 
 - Freeplane e FreeMind (.mm), EdrawMind (.emmx), XMind (novo e antigo), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km)
 - OPML, Markdown, texto, Word (.docx), HTML, JSON e marcadores de arquivos PDF
@@ -716,7 +717,7 @@ O assistente trabalha no arquivo salvo, não na janela aberta. Se ele ou outro p
 - **Um botão está cinza ou não faz nada.** Clique nele: um aviso informa o motivo. Se não aparecer nenhum, ative os avisos em **Arquivo › Configurações › Geral**.
 - **Um tópico não pode ser editado nem movido.** Provavelmente está bloqueado: escolha **Revisão › Proteger › Desbloquear tópico**.
 - **Arrastar move o tópico em vez de pendurá-lo em outro lugar.** “Posição livre” está ligada. Segure `Alt` ao soltar ou desligue **Organizar › Posição livre**.
-- **O mapa sumiu.** `⌘0` o ajusta de novo à janela. Se o **Foco** estiver ligado, outro clique nele mostra tudo novamente.
+- **O mapa sumiu.** `⌘⌥0` o ajusta de novo à janela. Se o **Foco** estiver ligado, outro clique nele mostra tudo novamente.
 - **A faixa de opções sumiu.** Clique duas vezes em uma guia ou pressione `⌘F1`.
 - **O texto fica difícil de ler com a interface escura.** Escolha “Papel claro” ou “Como a interface” em **Exibir › Modo escuro**.
 - **A verificação ortográfica não encontra dicionário.** No Mac, o sistema verifica. No Windows e no Linux, instale um dicionário Hunspell para o seu idioma (por exemplo pelo LibreOffice) e escolha-o nas configurações.

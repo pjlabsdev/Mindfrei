@@ -167,7 +167,7 @@ impl Mindfrei {
             let (zoom_delta, scroll, hover) = ui.input(|i| (i.zoom_delta(), i.smooth_scroll_delta, i.pointer.hover_pos()));
             if zoom_delta != 1.0 {
                 let range = self.zoom_range();
-                let new = (self.zoom * zoom_delta).clamp(*range.start(), *range.end());
+                let new = notch::zoomed(ui.ctx(), self.zoom).unwrap_or(self.zoom * zoom_delta).clamp(*range.start(), *range.end());
                 if let Some(h) = hover {
                     let world = (h - area.center() - self.pan) / self.zoom;
                     self.pan = h - area.center() - world * new;
@@ -652,7 +652,10 @@ impl Mindfrei {
                     self.s.sel = id;
                     self.open_picture_tab();
                 } else {
+                    // wie in Word ist das Wort unter dem Zeiger danach ausgewählt
+                    let word = pointer.and_then(|p| self.word_under(ui, &layout, id, p));
                     self.start_edit(id, false, None);
+                    self.edit_sel = word.filter(|_| self.edit.is_some());
                 }
             } else if label_under.is_some() {
                 // das Textfeld ist seit dem ersten Klick offen
@@ -878,7 +881,7 @@ impl Mindfrei {
             self.drag_group.clear();
             self.drag_map = None;
         }
-        let dialog_open = self.password_dlg.is_some() || self.confirm || self.recovery.is_some() || self.replace.is_some() || self.show_help || self.show_about || self.palette.is_some() || self.formula_edit.is_some() || self.tbl.dlg.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.review.dialog_open() || self.img_crop.is_some() || self.crash_report.is_some() || self.sheet_dlg.is_some() || self.color_dlg.is_some() || self.quick_dlg.is_some() || self.details.is_some();
+        let dialog_open = self.password_dlg.is_some() || self.confirm || self.recovery.is_some() || self.replace.is_some() || self.show_help || self.show_about || self.missing.is_some() || self.palette.is_some() || self.formula_edit.is_some() || self.tbl.dlg.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.review.dialog_open() || self.img_crop.is_some() || self.crash_report.is_some() || self.sheet_dlg.is_some() || self.color_dlg.is_some() || self.quick_dlg.is_some() || self.details.is_some();
         if self.mini_hidden_for.is_some_and(|h| h != self.s.sel) {
             self.mini_hidden_for = None;
         }
@@ -971,6 +974,11 @@ impl Mindfrei {
                     };
                     fonts_rt::scaled_galley(ui.fonts_mut(|f| f.layout_job(job)), k)
                 };
+                // der Text bleibt beim Öffnen stehen, wo er im Punkt steht; der Rahmen nimmt 1,5 ein
+                let line = fs * k * 1.3;
+                let start = draw::text_place(e.id).map_or(pos2(r.left() + 12.0 * z, r.center().y - line / 2.0), |t| t.min) - r.min - vec2(1.5, 1.5);
+                let side = |v: f32, max: f32| v.clamp(2.0, (max / 2.0).clamp(2.0, 120.0)) as i8;
+                let margin = egui::Margin { left: side(start.x, r.width()), top: side(start.y, 240.0), right: 2, bottom: 2 };
                 let out = ui.put(
                     r,
                     egui::TextEdit::multiline(&mut e.text)
@@ -980,8 +988,7 @@ impl Mindfrei {
                         .desired_width(r.width())
                         // sonst deckt das Feld bei kurzem Text die Punkte darunter zu
                         .desired_rows(1)
-                        .frame(egui::Frame::new().fill(edit_bg).inner_margin(egui::Margin::same(2)).stroke(Stroke::new(1.5, t.select)).corner_radius(CornerRadius::same(6)))
-                        .margin(vec2(4.0, 2.0)),
+                        .frame(egui::Frame::new().fill(edit_bg).inner_margin(margin).stroke(Stroke::new(1.5, t.select)).corner_radius(CornerRadius::same(6))),
                 )
                 .accessible_name(crate::i18n::tr("Text"));
                 if e.focus {
@@ -989,7 +996,9 @@ impl Mindfrei {
                     // egui merkt sich die Schreibmarke des Felds; sie stünde noch dort, wo sie im
                     // zuvor bearbeiteten Punkt war, und „Neu“ käme als „euN“ an
                     let mut state = egui::text_edit::TextEditState::load(ui.ctx(), out.id).unwrap_or_default();
-                    state.cursor.set_char_range(Some(egui::text::CCursorRange::one(egui::text::CCursor::new(e.text.chars().count()))));
+                    let end = e.text.chars().count();
+                    let sel = self.edit_sel.take().unwrap_or(end..end);
+                    state.cursor.set_char_range(Some(egui::text::CCursorRange::two(egui::text::CCursor::new(sel.start), egui::text::CCursor::new(sel.end))));
                     state.store(ui.ctx(), out.id);
                     e.focus = false;
                 }
@@ -1017,5 +1026,7 @@ impl Mindfrei {
             self.minimap(ui, area, &layout, &t2);
         }
         self.last_layout = Some(resting);
+        // inzwischen kann ein eben angelegter Punkt wieder weg sein; die Pfeiltasten suchen in dieser Anordnung
+        self.sanitize_ids();
     }
 }

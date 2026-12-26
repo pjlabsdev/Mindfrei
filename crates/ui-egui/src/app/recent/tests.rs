@@ -111,3 +111,35 @@ fn the_toolbar_button_drops_the_list_down() {
     });
     assert!(shown, "Liste klappt auf");
 }
+
+#[test]
+fn a_missing_file_can_leave_the_list() {
+    let mut p = super::super::surfaces::start(|p| {
+        p.app.recent = vec!["/gibt/es/nicht.mm".into(), "/tmp/b.mm".into()];
+        p.app.favorites = vec!["/gibt/es/nicht.mm".into()];
+        p.app.open_recent(0);
+        p.frames(vec![], 4);
+    });
+    assert!(p.app.missing.is_some() && !p.app.confirm);
+    // OK lässt den Eintrag stehen
+    p.press("OK");
+    assert!(p.app.missing.is_none() && p.app.recent.len() == 2);
+    p.app.open_recent(0);
+    p.frames(vec![], 4);
+    p.press("Aus Liste entfernen");
+    assert!(p.app.missing.is_none() && p.app.recent.len() == 1 && p.app.favorites.is_empty());
+}
+
+#[test]
+fn a_click_on_a_missing_file_asks_inside_the_file_area() {
+    let mut p = super::super::surfaces::start(|p| {
+        p.app.recent = vec!["/gibt/es/nicht.mm".into(), "/tmp/b.mm".into()];
+        p.app.backstage = Some(backstage::Page::Open);
+        p.frames(vec![], 4);
+    });
+    p.press("nicht.mm");
+    assert!(p.shows("Datei nicht gefunden"));
+    // Esc schließt nur das Fenster, nicht den Dateibereich
+    p.frames(vec![egui::Event::Key { key: Key::Escape, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE }], 3);
+    assert!(p.app.missing.is_none() && p.app.backstage.is_some());
+}

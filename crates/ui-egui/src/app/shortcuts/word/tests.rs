@@ -118,7 +118,7 @@ fn shift_and_arrows_grow_and_shrink_the_selection() {
 #[test]
 fn styles_spacing_and_the_ends_of_the_map() {
     let (mut app, [a, .., b]) = plan();
-    let ctrl = Modifiers { ctrl: true, ..Modifiers::COMMAND };
+    let ctrl = Modifiers { ctrl: !cfg!(target_os = "macos"), ..Modifiers::COMMAND };
     app.s.sel = a;
     let style = |app: &Mindfrei| mindfrei_core::topic_styles::current(&app.s.map.nodes[a]).map(|s| s.id);
     press(&mut app, Key::Num1, None, ctrl | Modifiers::ALT);

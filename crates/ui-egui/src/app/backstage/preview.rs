@@ -175,7 +175,7 @@ pub(super) fn preview(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, size: Vec2, page
         // Strg bzw. ⌘ und Mausrad (oder zwei Finger) über dem Blatt
         let pinch = ui.input(|i| i.zoom_delta());
         if ui.rect_contains_pointer(area) && (pinch - 1.0).abs() > 1e-3 {
-            p.zoom_to(z / full * pinch, full);
+            p.zoom_to(crate::app::notch::zoomed(ui.ctx(), z / full).unwrap_or(z / full * pinch), full);
         }
         bar(p, ui, k, room, page, z, full);
     });

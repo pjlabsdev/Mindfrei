@@ -88,6 +88,9 @@ mod recent;
 mod output;
 mod edit_menu;
 mod editing;
+mod exact;
+mod in_turn;
+mod notch;
 mod shortcuts;
 mod inspector;
 mod measure;
@@ -252,6 +255,8 @@ pub struct Mindfrei {
     zen: bool,
     minimap: bool,
     canvas_rect: Option<Rect>,
+    /// „Bild auf/ab“: So weit rollt die gezeigte Ansicht im nächsten Bild.
+    page_scroll: f32,
     last_backup: f64,
     backup_written: bool,
     recovery: Option<String>,
@@ -462,6 +467,12 @@ pub struct Mindfrei {
     /// Bedienungshilfe (F1)
     manual: manual::Manual,
     show_about: bool,
+    /// Datei aus einer Liste, die es nicht mehr gibt: das Fenster dazu ist offen
+    missing: Option<String>,
+    /// beim Beginn des Schreibens auswählen (Doppelklick auf ein Wort)
+    edit_sel: Option<std::ops::Range<usize>>,
+    /// Feld, in dem geschrieben wird, und sein Text im letzten Bild
+    field_text: Option<(egui::Id, String)>,
     /// eigene Tastenkürzel und das Feld, in dem gerade eins aufgenommen wird
     custom_keys: Vec<(String, String)>,
     key_rec: tools::KeyRec,

@@ -5,6 +5,7 @@ use super::*;
 impl Mindfrei {
     pub(super) fn help_windows(&mut self, ctx: &egui::Context) {
         use dialog::{Dialog, Role};
+        self.missing_window(ctx);
         if self.show_help {
             let recording = self.key_rec.recording;
             // Eingabetaste gehört der Aufnahme eigener Tastenkürzel
@@ -78,7 +79,7 @@ impl Mindfrei {
         } else if r.is("Nicht speichern") {
             Some(Decision::Discard)
         } else {
-            None
+            Self::save_answer(ctx)
         };
         if let Some(c) = choice {
             self.resolve_confirmation(c);

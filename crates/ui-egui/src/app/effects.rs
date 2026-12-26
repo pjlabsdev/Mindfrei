@@ -85,7 +85,7 @@ pub(super) fn snapshot(a: &Mindfrei) -> Snapshot {
         ("normblatt", a.sheet_dlg.is_some().to_string()),
         ("feld", format!("{:?} {}", a.tb_sel, a.tb_edit.is_some())),
         ("folienleiste", a.slides.open.to_string()),
-        ("hilfe", format!("{} {} {}", a.manual.open, a.show_help, a.show_about)),
+        ("hilfe", format!("{} {} {} {:?}", a.manual.open, a.show_help, a.show_about, a.missing)),
         ("rückfrage", format!("{} {:?}", a.confirm, a.pending)),
         ("kennwort", a.password_dlg.is_some().to_string()),
         ("zuschneiden", a.img_crop.is_some().to_string()),

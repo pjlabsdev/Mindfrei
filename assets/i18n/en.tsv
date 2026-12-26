@@ -792,7 +792,7 @@ Brain-\nstorming	Brain-\nstorming
 Ideen schnell sammeln und in Gruppen ziehen	Quickly collect ideas and drag them into groups
 Kanban	Kanban
 Hauptäste als Spalten, Unterpunkte als Karten	Main topics as columns, subtopics as cards
-Ganze Map zeigen (⌘0)	Show the whole map (⌘0)
+Ganze Map zeigen (⌘⌥0)	Show the whole map (⌘⌥0)
 Vergrößern (⌘+)	Zoom in (⌘+)
 Verkleinern (⌘-)	Zoom out (⌘-)
 Originalgröße	Actual size
@@ -1828,7 +1828,14 @@ Ziffern und + − = ( ) hoch- oder tiefstellen	Raise or lower digits and + − =
 Zum Zusammenführen mehrere Themen auswählen (⌘-Klick)	Select several topics to merge (⌘-click)
 Zurücksetzen	Reset
 ⇧⌘Pos1 / ⇧⌘Ende	⇧⌘Home / ⇧⌘End
-⌘Einfg	⌘Insert
+Bearbeiten beenden	Finish editing
+⌘Einfg / ⇧Einfg / ⇧Entf	⌘Insert / ⇧Insert / ⇧Delete
+Kopieren / Einfügen / Ausschneiden	Copy / Paste / Cut
+Hochgestellt / Tiefgestellt	Superscript / Subscript
+Bild auf / Bild ab	Page Up / Page Down
+Einen Bildschirm weiter	Move by one screen
+Nächster / voriger Bereich	Next / previous pane
+Mindmap / Gliederung	Mind map / Outline
 ⌘M	⌘M
 Matrix (Zeilen)	Matrix (rows)
 Matrix (Spalten)	Matrix (columns)
@@ -4184,6 +4191,8 @@ Die Datei hat kein Kennwort	The file has no password
 Die Datei hat nur diese eine Seite	The file has only this one page
 Die Datei ist gespeichert, im Versionsverlauf fehlt diese Fassung aber: {}	The file is saved, but this version is missing from the version history: {}
 Die Datei liegt nicht mehr an dieser Stelle	The file is no longer in this place
+Datei nicht gefunden	File not found
+Die Datei wurde verschoben, umbenannt oder gelöscht.	The file was moved, renamed or deleted.
 Die Drucker werden noch gesucht	Still looking for printers
 Die Feldeinteilung gibt es nur beim Normrahmen (ISO 5457)	The grid reference is only available with the standard frame (ISO 5457)
 Die Felder sind schon automatisch angeordnet	The fields are already arranged automatically

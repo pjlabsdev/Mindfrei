@@ -251,7 +251,12 @@ impl Mindfrei {
         }
     }
 
+    /// Esc beendet das Schreiben und behält den Text, wie in Word; Strg+Z nimmt ihn zurück. Ein leeres
+    /// Feld lässt alles, wie es war.
     pub(super) fn cancel_edit(&mut self) {
+        if self.edit.as_ref().is_some_and(|e| !e.text.trim().is_empty()) {
+            return self.commit_edit();
+        }
         if let Some(e) = self.edit.take() {
             let n = &self.s.map.nodes[e.id];
             if e.created && n.text.is_empty() {

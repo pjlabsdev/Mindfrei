@@ -108,9 +108,10 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 
 ## Editar texto
 
-- Con un tema seleccionado, empiece a escribir para sustituir su texto. `F2` o un doble clic edita el texto existente.
+- Con un tema seleccionado, empiece a escribir para sustituir su texto. `F2` o un doble clic edita el texto existente; el doble clic selecciona además la palabra bajo el puntero.
 - `Mayús+Enter` durante la edición empieza una línea nueva dentro del tema.
-- `Enter` confirma el texto, `Esc` cancela.
+- `Enter` o `Esc` termina la escritura y conserva el texto. `⌘Z` lo deshace.
+- Al escribir, `⌘↑` y `⌘↓` saltan al inicio del párrafo y al siguiente. En Windows y Linux, como en Word: `Ctrl` con las flechas salta palabra por palabra, `Ctrl+Alt+R` escribe ®, `Ctrl+Alt+T` ™, `Ctrl+Alt+.` … y `Ctrl+Mayús+Espacio` un espacio de no separación.
 - Al escribir, `⌘B` (negrita), `⌘I` (cursiva) y `⌘U` (subrayado) cambian todo el tema sin terminar la edición. `⌘K` conserva el texto y lleva al enlace.
 
 ## Seleccionar
@@ -140,10 +141,9 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 
 - `⌘C`, `⌘X` y `⌘V` copian, cortan y pegan, siempre con todos los subtemas. Los temas copiados van también al portapapeles como texto con sangría, para pegarlos en otros programas.
 - El texto de otros programas se convierte en esquema al pegarlo: cada línea un tema, la sangría crea subtemas. En la configuración puede elegir en su lugar «Como un tema» o «Preguntar cada vez».
-- `⌘⌥V` (**Pegado especial**) pregunta cómo pegar: como esquema, como tabla, como un solo tema o como texto sin formato.
+- **Pegado especial** (Inicio › Pegar) pregunta cómo pegar: como esquema, como tabla, como un solo tema o como texto sin formato. `⇧⌥⌘V` pega directamente solo el texto.
 - **Copiar como** y **Pegar como** (clic derecho en el tema o Inicio › Portapapeles, flecha junto al botón): copie solo el texto, solo el tema sin subtemas o un único contenido como nota, enlace, imagen o tabla. Al pegar puede conservar todo, usar el formato de destino, insertar solo el texto u omitir los subtemas. En la configuración se ajusta lo que hacen `⌘C` y `⌘V`.
 - `⌘V` pega imágenes del portapapeles, por ejemplo una captura de pantalla, en el tema seleccionado. Si ya tiene una imagen, se crea un nuevo subtema.
-- `⌘Insert` copia la selección como subtema dentro del tema seleccionado.
 - `⇧⌘D` duplica el tema con su rama.
 - `⌘D` o `⇧⌘F` abre la ventana **Fuente**, como en Word. En Windows y Linux, `Ctrl+M` baja el tema un nivel y `Ctrl+Mayús+M` lo sube; en el Mac, `⌘M` minimiza la ventana en el Dock.
 - **Copiar formato** (Inicio › Portapapeles, `⇧⌘C` y `⇧⌘V`): toma el formato de un tema y lo aplica a otros. Un doble clic en el pincel lo mantiene activo para varios destinos.
@@ -173,10 +173,11 @@ Con un lector de pantalla (VoiceOver, Narrador de Windows, NVDA, Orca), al mover
 
 ## Zoom
 
-- `⌘0` (**Ajustar**) muestra todo el mapa en la ventana.
+- `⌘0` muestra el 100 %, `⌘⌥0` (**Ajustar**) todo el mapa en la ventana.
+- **Re Pág** y **Av Pág** avanzan una pantalla. `F6` lleva el teclado a la siguiente zona de la ventana, como la cinta de opciones o la barra de estado, y `⇧F6` vuelve. En Windows y Linux la rueda del ratón sobre la cinta cambia de pestaña.
 - **Zoom** abre una ventana con niveles fijos, todo el mapa, la selección o un valor propio; también un clic en el porcentaje de la barra de estado. **100 %** muestra el mapa a su tamaño original, **Mostrar selección** hace zoom sobre los temas seleccionados.
 - **Acercar** y **Alejar** en la pestaña Vista, el control de la barra de estado o `⌘` más la rueda del ratón.
-- En la configuración decide si un mapa se ajusta a la ventana al abrirlo. Así solo se reduce: los mapas pequeños aparecen al 100 %, para que los tamaños de letra se vean como en un procesador de textos. `⌘0` puede ampliar los mapas pequeños más allá.
+- En la configuración decide si un mapa se ajusta a la ventana al abrirlo. Así solo se reduce: los mapas pequeños aparecen al 100 %, para que los tamaños de letra se vean como en un procesador de textos. `⌘⌥0` puede ampliar los mapas pequeños más allá.
 
 ## Enfoque y modo zen
 
@@ -291,7 +292,7 @@ Seleccione un tema o una relación. En la línea aparecen tiradores redondos; ar
 
 ## Resumen
 
-**Resumen** coloca una llave junto a los subtemas del tema seleccionado, con una etiqueta que los resume. Haga clic en la etiqueta para cambiarla; `Enter` acepta, `Esc` descarta. El tamaño de fuente, la negrita, la cursiva y el subrayado se ajustan en el panel de propiedades, igual que en los globos y en la etiqueta de una relación. Otro clic en el botón quita el resumen.
+**Resumen** coloca una llave junto a los subtemas del tema seleccionado, con una etiqueta que los resume. Haga clic en la etiqueta para cambiarla; `Enter` acepta, `Esc` también. El tamaño de fuente, la negrita, la cursiva y el subrayado se ajustan en el panel de propiedades, igual que en los globos y en la etiqueta de una relación. Otro clic en el botón quita el resumen.
 
 # Formato de texto y temas {#format}
 
@@ -532,7 +533,7 @@ El área **Archivo** (arriba a la izquierda) reúne todo lo relativo a archivos.
 
 ## Abrir e importar
 
-**Abrir** (`⌘O`) abre un archivo. **Archivo › Inicio** y **Archivo › Abrir** muestran los mapas mentales recientes; con un clic derecho se quita una entrada o se vacía la lista. La estrella junto a un archivo lo añade a la pestaña **Favoritos**, donde permanece aunque se vacíe la lista. En Mac también está en el menú **Archivo**, y con **⋯** se añade a la barra de acceso rápido. Mindfrei lee directamente:
+**Abrir** (`⌘O`) abre un archivo. **Archivo › Inicio** y **Archivo › Abrir** muestran los mapas mentales recientes; con un clic derecho se quita una entrada o se vacía la lista. Si un archivo de la lista ya no existe, una ventana lo indica y ofrece **Quitar de la lista**. La estrella junto a un archivo lo añade a la pestaña **Favoritos**, donde permanece aunque se vacíe la lista. En Mac también está en el menú **Archivo**, y con **⋯** se añade a la barra de acceso rápido. Mindfrei lee directamente:
 
 - Freeplane y FreeMind (.mm), EdrawMind (.emmx), XMind (nuevo y antiguo), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km)
 - OPML, Markdown, texto, Word (.docx), HTML, JSON y marcadores de archivos PDF
@@ -716,7 +717,7 @@ El asistente trabaja con el archivo guardado, no en la ventana abierta. Si él u
 - **Un botón está gris o no hace nada.** Haga clic en él: un aviso indica el motivo. Si no aparece ninguno, active los avisos en **Archivo › Configuración › General**.
 - **Un tema no se puede editar ni mover.** Probablemente está bloqueado: elija **Revisar › Proteger › Desbloquear tema**.
 - **Al arrastrar, el tema se mueve en lugar de colgarse en otro sitio.** «Posición libre» está activada. Mantenga `Alt` al soltar o desactive **Organizar › Posición libre**.
-- **El mapa ha desaparecido.** `⌘0` lo vuelve a ajustar a la ventana. Si **Enfoque** está activado, otro clic en él muestra todo de nuevo.
+- **El mapa ha desaparecido.** `⌘⌥0` lo vuelve a ajustar a la ventana. Si **Enfoque** está activado, otro clic en él muestra todo de nuevo.
 - **La cinta ha desaparecido.** Doble clic en una pestaña o `⌘F1`.
 - **El texto se lee mal con la interfaz oscura.** Elija «Papel claro» o «Como la interfaz» en **Vista › Modo oscuro**.
 - **La revisión ortográfica no encuentra diccionario.** En Mac revisa el sistema. En Windows y Linux, instale un diccionario Hunspell para su idioma (por ejemplo mediante LibreOffice) y elíjalo en la configuración.

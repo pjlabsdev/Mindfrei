@@ -2,7 +2,9 @@
 
 use super::*;
 
+mod basic;
 mod word;
+mod writing;
 
 impl Mindfrei {
     pub(super) fn request(&mut self, p: Pending) {
@@ -113,7 +115,7 @@ impl Mindfrei {
 
     /// Ein Dialog oder eine Rückfrage ist offen: die Map dahinter nicht verändern.
     pub(super) fn modal_open(&self) -> bool {
-        self.password_dlg.is_some() || self.confirm || self.show_help || self.show_about || self.replace.is_some() || self.recovery.is_some() || self.formula_edit.is_some() || self.tbl.dlg.is_some() || self.tb_edit.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.review.dialog_open() || self.img_crop.is_some() || self.crash_report.is_some() || self.sheet_dlg.is_some() || self.color_dlg.is_some() || self.quick_dlg.is_some() || self.details.is_some() || self.settings_import_open()
+        self.password_dlg.is_some() || self.confirm || self.show_help || self.show_about || self.missing.is_some() || self.replace.is_some() || self.recovery.is_some() || self.formula_edit.is_some() || self.tbl.dlg.is_some() || self.tb_edit.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.review.dialog_open() || self.img_crop.is_some() || self.crash_report.is_some() || self.sheet_dlg.is_some() || self.color_dlg.is_some() || self.quick_dlg.is_some() || self.details.is_some() || self.settings_import_open()
     }
 
     pub(super) fn shortcuts(&mut self, ctx: &egui::Context) {
@@ -138,6 +140,8 @@ impl Mindfrei {
             ctx.copy_text(t);
         }
         self.poll_paste(ctx);
+        self.field_keys(ctx);
+        self.text_keys(ctx);
         if modal {
             return;
         }
@@ -164,7 +168,7 @@ impl Mindfrei {
             // eigene Tastenkürzel gehen den eingebauten vor
             for (combo, id) in self.custom_keys.clone() {
                 if let Some((m, k)) = tools::parse_combo(&combo) {
-                    if ctx.input_mut(|i| i.modifiers.matches_exact(m) && i.consume_key(m, k)) {
+                    if ctx.input_mut(|i| exact::take(i, m, k)) {
                         self.run(&id);
                     }
                 }
@@ -174,22 +178,20 @@ impl Mindfrei {
             // Auswählen und Ordnen wie in anderen Mindmap-Programmen (genauere Tasten zuerst)
             let cmd_alt = Modifiers::COMMAND | Modifiers::ALT;
             let ctrl_m = if cfg!(target_os = "macos") { "window.minimize" } else { "node.indent" };
-            let keys: [(Modifiers, Key, &str); 11] = [
+            let keys: [(Modifiers, Key, &str); 9] = [
                 (cmd_alt, Key::A, "select.nextLevel"),
                 (shift_cmd, Key::A, "select.sameLevel"),
                 (Modifiers::ALT, Key::A, "select.sameType"),
                 (shift_cmd, Key::Home, "node.moveTop"),
                 (shift_cmd, Key::End, "node.moveBottom"),
-                (cmd_alt, Key::V, "edit.pasteSpecial"),
                 (cmd_alt, Key::Enter, "edit.addMultiple"),
                 // wie in Word: Einzug (Windows, Linux) bzw. Fenster ablegen (Mac)
                 (shift_cmd, Key::D, "edit.duplicate"),
                 (cmd, Key::M, ctrl_m),
                 (shift_cmd, Key::M, "node.outdent"),
-                (cmd, Key::Insert, "node.copyInto"),
             ];
             for (m, k, id) in keys {
-                if ctx.input_mut(|i| i.modifiers.matches_exact(m) && i.consume_key(m, k)) {
+                if ctx.input_mut(|i| exact::take(i, m, k)) {
                     self.run(id);
                 }
             }
@@ -223,7 +225,7 @@ impl Mindfrei {
         // „Schriftart“ wie in Word, auch wenn gerade ein Feld den Tastaturfokus hat; vor ⌘F prüfen,
         // denn egui übersieht beim Vergleich eine zusätzliche Umschalttaste
         for (m, k) in [(cmd, Key::D), (shift_cmd, Key::F)] {
-            if ctx.input_mut(|i| i.modifiers.matches_exact(m) && i.consume_key(m, k)) && self.edit.is_none() {
+            if ctx.input_mut(|i| exact::take(i, m, k)) && self.edit.is_none() {
                 self.run("dialog.font");
             }
         }
@@ -242,9 +244,7 @@ impl Mindfrei {
         if consume(Modifiers::NONE, Key::F5) {
             self.run("view.present");
         }
-        if consume(cmd, Key::Num0) {
-            self.run("view.fit");
-        }
+        self.window_keys(ctx);
         if consume(cmd, Key::Equals) || consume(cmd, Key::Plus) {
             self.run("view.zoomIn");
         }
@@ -259,11 +259,12 @@ impl Mindfrei {
         if self.menu_keys(ctx) {
             return;
         }
+        self.basic_keys(ctx);
         self.word_topic_keys(ctx);
         // nur Ansichten mit Texteditor dürfen Bearbeiten auslösen
         let can_edit = matches!(self.view, View::Map | View::Outline);
         // Tasten ohne jede Zusatztaste (Umschalt+Tab ist kein Tab)
-        let plain = |k: Key| ctx.input_mut(|i| i.modifiers.is_none() && i.consume_key(Modifiers::NONE, k));
+        let plain = |k: Key| ctx.input_mut(|i| exact::take(i, Modifiers::NONE, k));
         // Zwischenablage: egui liefert Kopieren/Ausschneiden/Einfügen als eigene Ereignisse
         self.clipboard_events(ctx);
         if consume(cmd, Key::PageDown) {
@@ -288,7 +289,7 @@ impl Mindfrei {
         if consume(shift_cmd, Key::C) {
             self.run("format.copy");
         }
-        if consume(shift_cmd, Key::V) {
+        if cfg!(target_os = "macos") && consume(shift_cmd, Key::V) {
             self.run("format.paste");
         }
         if consume(shift_cmd, Key::Period) {
@@ -392,8 +393,7 @@ impl Mindfrei {
                 self.fit_next = true;
             } else {
                 self.mini_hidden_for = Some(self.s.sel);
-                self.search.clear();
-                self.run_search();
+                self.end_search();
             }
         } else {
             // Direkt lostippen ersetzt den Text des gewählten Knotens

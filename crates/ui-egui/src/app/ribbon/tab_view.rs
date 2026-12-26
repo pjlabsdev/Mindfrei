@@ -77,7 +77,7 @@ pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             app.run("dialog.zoom");
         }
         column(ui, |ui| {
-            if small(ui, k, Icon::Fit, "Einpassen", &keys("Ganze Map zeigen (⌘0)"), false, on.clone()).clicked() {
+            if small(ui, k, Icon::Fit, "Einpassen", &keys("Ganze Map zeigen (⌘⌥0)"), false, on.clone()).clicked() {
                 app.run("view.fit");
             }
             if small(ui, k, Icon::Zoom100, "100 %", &crate::i18n::trf("Originalgröße (jetzt {} %)", &[&format!("{:.0}", now.unwrap_or(1.0) * 100.0)]), false, on.clone()).clicked() {

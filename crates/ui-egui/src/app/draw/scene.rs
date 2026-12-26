@@ -88,6 +88,7 @@ impl Scene<'_> {
         if self.ui && !matches!(self.show.part, Part::Just(_)) {
             ICON_HITS.with(|h| h.borrow_mut().clear());
             TABLE_HITS.with(|h| h.borrow_mut().clear());
+            super::text_hits::clear();
         }
         self.by_hand(pen, &|pen| self.draw_all(pen));
     }

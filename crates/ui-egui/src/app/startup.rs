@@ -30,6 +30,9 @@ impl Mindfrei {
         let last_file = settings.last_file.clone().filter(|_| start == behaviour::StartWith::LastFile);
         clicks::install(&cc.egui_ctx);
         spoken::install(&cc.egui_ctx);
+        in_turn::install(&cc.egui_ctx);
+        mindfrei_core::spell::warm_up();
+        notch::install(&cc.egui_ctx);
         let mut app = Self::with_settings(&cc.egui_ctx, settings);
         // schon das Öffnen der ersten Datei gehört ins Protokoll
         app.sync_devlog();
@@ -258,6 +261,10 @@ impl Mindfrei {
             show_help: false,
             manual: Default::default(),
             show_about: false,
+            missing: None,
+            page_scroll: 0.0,
+            field_text: None,
+            edit_sel: None,
             backstage: None,
             autosave: settings.autosave,
             palette: None,

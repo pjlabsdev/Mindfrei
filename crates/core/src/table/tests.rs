@@ -200,6 +200,7 @@ fn split_a_cell_like_word() {
     assert_eq!((t.rows(), t.cols()), (3, 4));
     assert_eq!((t.fmt.span(2, 0), t.fmt.span(2, 1)), (Some((1, 1)), Some((1, 2))));
     assert!(t.split_into(0, 0, 1, MAX_COLS + 1).is_err());
+    assert!(t.split_into(0, 0, usize::MAX, 2).is_err());
 }
 
 #[test]

@@ -72,7 +72,8 @@ pub const MENUS: &[(&str, &[Item])] = &[
             Key("Ausschneiden", "Cmd+KeyX"),
             Key("Kopieren", "Cmd+KeyC"),
             Key("Einsetzen", "Cmd+KeyV"),
-            Key("Inhalte einfügen …", "Cmd+Alt+KeyV"),
+            Key("Nur Text einfügen", "Cmd+Alt+Shift+KeyV"),
+            Run("Inhalte einfügen …", "edit.pasteSpecial", None),
             Key("Format kopieren", "Cmd+Shift+KeyC"),
             Key("Format einfügen", "Cmd+Shift+KeyV"),
             Sep,
@@ -119,7 +120,8 @@ pub const MENUS: &[(&str, &[Item])] = &[
             Sep,
             Key("Vergrößern", "Cmd+Equal"),
             Key("Verkleinern", "Cmd+Minus"),
-            Key("Einpassen", "Cmd+Digit0"),
+            Key("Zoom 100 %", "Cmd+Digit0"),
+            Key("Einpassen", "Cmd+Alt+Digit0"),
             Sep,
             Key("Präsentation", "F5"),
             System("fullscreen"),
@@ -254,6 +256,32 @@ pub fn events_for(accel: &str, clipboard: impl FnOnce() -> Option<String>) -> Ve
     vec![ev(true), ev(false)]
 }
 
+/// Ordnet Kürzel aus der Menüleiste zwischen die übrigen Tasten ein. Die Leiste fängt ⌘V ab, bevor das
+/// Fenster die Taste sieht. Braucht ein Bild länger, stünde es sonst hinter dem Esc, das danach kam. Vom
+/// Kürzel bleiben im Fenster nur die Zusatztasten übrig: Dort gehört es hin, vom letzten aus gezählt.
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+fn place(events: &mut Vec<egui::Event>, held: Modifiers, picked: Vec<(Modifiers, Vec<egui::Event>)>) {
+    let same = |a: Modifiers, b: Modifiers| (a.command, a.shift, a.alt) == (b.command, b.shift, b.alt);
+    // Abschnitte mit gleichen Zusatztasten: Ende und Tasten; `None`, wenn das Fenster selbst eine bekam
+    let mut spans = vec![(0, Some(held))];
+    for (i, e) in events.iter().enumerate() {
+        match e {
+            egui::Event::ModifiersChanged(m) => spans.push((i + 1, Some(*m))),
+            egui::Event::Key { pressed: true, .. } => spans.last_mut().expect("nie leer").1 = None,
+            _ => {}
+        }
+        spans.last_mut().expect("nie leer").0 = i + 1;
+    }
+    // Das Loslassen selbst gehört schon zum nächsten Abschnitt
+    let (mut free, mut at) = (spans.len(), events.len());
+    for (mods, evs) in picked.into_iter().rev() {
+        if let Some(i) = spans[..free].iter().rposition(|s| s.1.is_some_and(|m| same(m, mods))) {
+            (free, at) = (i, spans[i].0);
+        }
+        events.splice(at..at, evs);
+    }
+}
+
 /// Eintrag zu einer Kennung „Menü/Nummer“, wie sie die Leiste meldet.
 pub fn item(id: &str) -> Option<Item> {
     let (m, i) = id.split_once('/')?;
@@ -310,6 +338,7 @@ impl super::Mindfrei {
             let picked = poll();
             let resting = super::windows::resting();
             mac::sync_resting(resting);
+            let mut keys = vec![];
             for id in picked {
                 self.wants_window |= resting && id != "recent/clear" && !item(&id).is_some_and(|i| asks_first(&i));
                 if let Some(p) = recent_pick(&id) {
@@ -323,12 +352,13 @@ impl super::Mindfrei {
                         if ev.is_empty() && accel == "Cmd+KeyV" && self.edit.is_none() && ctx.memory(|m| m.focused().is_none()) {
                             self.request_paste(None);
                         }
-                        raw.events.extend(ev);
+                        keys.push((key_of(accel).map(|k| k.1).unwrap_or_default(), ev));
                     }
                     Some(Item::Run(_, cmd, _)) => self.menu_cmds.push(cmd),
                     _ => {}
                 }
             }
+            place(&mut raw.events, ctx.input(|i| i.modifiers), keys);
             mac::sync_recent(self.recent_files());
         }
         #[cfg(not(target_os = "macos"))]
@@ -346,6 +376,14 @@ impl super::Mindfrei {
 
     /// Im Bild: Befehle aus der Menüleiste ausführen.
     pub(super) fn menubar_run(&mut self, ctx: &egui::Context) {
+        // vorher Getipptes zuerst: Sonst beendet ⌘Q die App, ohne nach dem letzten Wort zu fragen
+        if self.menu_cmds.is_empty() {
+            return;
+        }
+        if super::in_turn::typing(ctx) {
+            ctx.request_repaint();
+            return;
+        }
         for cmd in std::mem::take(&mut self.menu_cmds) {
             match cmd {
                 #[cfg(not(target_arch = "wasm32"))]
@@ -380,6 +418,33 @@ mod tests {
         );
         let asks = MENUS.iter().flat_map(|m| m.1).filter(|i| asks_first(i)).count();
         assert_eq!(asks, 3);
+    }
+
+    /// F2, ⌘A, ⌘V, Esc in einem einzigen Bild: Eingefügt wird vor dem Esc.
+    #[test]
+    fn menu_keys_keep_their_place_between_the_others() {
+        let cmd = Modifiers { mac_cmd: true, command: true, ..Modifiers::NONE };
+        let (down, up) = (egui::Event::ModifiersChanged(cmd), egui::Event::ModifiersChanged(Modifiers::NONE));
+        let key = |k| egui::Event::Key { key: k, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE };
+        let menu = |n: &str| (Modifiers::COMMAND, vec![egui::Event::Text(n.into())]);
+        let run = |mut ev: Vec<egui::Event>, held, picked| {
+            place(&mut ev, held, picked);
+            let name = |e: egui::Event| match e {
+                egui::Event::Text(t) => Some(t),
+                egui::Event::Key { key, .. } => Some(key.name().into()),
+                _ => None,
+            };
+            ev.into_iter().filter_map(name).collect::<Vec<_>>().join(" ")
+        };
+        let two = vec![key(Key::F2), down.clone(), up.clone(), down.clone(), up.clone(), key(Key::Escape)];
+        assert_eq!(run(two, Modifiers::NONE, vec![menu("a"), menu("v")]), "F2 a v Escape");
+        // ⌘Ende kam im Fenster an und zählt nicht mit
+        let own = vec![down.clone(), key(Key::End), up.clone(), key(Key::F2), down.clone(), up.clone(), key(Key::Escape)];
+        assert_eq!(run(own, Modifiers::NONE, vec![menu("v")]), "End F2 v Escape");
+        // ⌘ gehalten für zwei Kürzel, schon im Bild davor gedrückt, mit der Maus gewählt
+        assert_eq!(run(vec![down, up.clone(), key(Key::Escape)], Modifiers::NONE, vec![menu("c"), menu("v")]), "c v Escape");
+        assert_eq!(run(vec![up, key(Key::Escape)], cmd, vec![menu("v")]), "v Escape");
+        assert_eq!(run(vec![key(Key::F2)], Modifiers::NONE, vec![menu("v")]), "F2 v");
     }
 
     #[test]

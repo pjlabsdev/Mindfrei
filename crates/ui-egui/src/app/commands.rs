@@ -230,7 +230,7 @@ impl Mindfrei {
             }
             "find.replace" => {
                 if self.replace.is_none() {
-                    self.replace = Some((self.search.clone(), String::new()));
+                    self.replace = Some((self.last_search(), String::new()));
                 } else {
                     self.replace = None;
                 }

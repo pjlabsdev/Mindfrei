@@ -1,0 +1,172 @@
+//! Tasten beim Schreiben, die in Word anders wirken als in egui: Sprung zum nächsten Wort und Absatz,
+//! Wort löschen, Sonderzeichen. Dazu die Buchstaben, mit denen Word die Frage nach dem Speichern annimmt.
+
+use super::*;
+use egui::text::{CCursor, CCursorRange};
+use egui::text_edit::TextEditState;
+
+const MAC: bool = cfg!(target_os = "macos");
+
+/// Art eines Zeichens: Sprünge halten an jedem Wechsel, Leerraum gehört zum Wort davor.
+fn kind(c: char) -> u8 {
+    if c.is_whitespace() {
+        0
+    } else if c.is_alphanumeric() || matches!(c, '_' | '\'' | '’') {
+        1
+    } else {
+        2
+    }
+}
+
+/// Anfang des nächsten Worts hinter `at`; am Zeilenende die nächste Zeile.
+fn next_word(text: &[char], at: usize) -> usize {
+    let Some(&c) = text.get(at) else { return text.len() };
+    if c == '\n' {
+        return at + 1;
+    }
+    let mut i = at;
+    while i < text.len() && kind(c) != 0 && kind(text[i]) == kind(c) {
+        i += 1;
+    }
+    while i < text.len() && text[i] != '\n' && kind(text[i]) == 0 {
+        i += 1;
+    }
+    i
+}
+
+/// Das Wort an der Stelle `at`; auf Leerraum nur die Stelle selbst.
+fn word_at(text: &[char], at: usize) -> std::ops::Range<usize> {
+    let Some(k) = text.get(at).map(|&c| kind(c)).filter(|&k| k != 0) else { return at..at };
+    let start = text[..at].iter().rposition(|&c| kind(c) != k).map_or(0, |i| i + 1);
+    let end = text[at..].iter().position(|&c| kind(c) != k).map_or(text.len(), |i| at + i);
+    start..end
+}
+
+/// Anfang des Absatzes, steht die Schreibmarke schon dort, der des vorigen.
+fn paragraph_up(text: &[char], at: usize) -> usize {
+    let start = |at: usize| text[..at].iter().rposition(|&c| c == '\n').map_or(0, |i| i + 1);
+    match start(at.min(text.len())) {
+        s if s == at && at > 0 => start(at - 1),
+        s => s,
+    }
+}
+
+/// Anfang des nächsten Absatzes, im letzten das Ende.
+fn paragraph_down(text: &[char], at: usize) -> usize {
+    text.iter().skip(at).position(|&c| c == '\n').map_or(text.len(), |i| at + i + 1)
+}
+
+/// Sonderzeichen auf Strg+Alt; auf dem Mac liegen sie auf der Wahltaste und kommen vom System.
+const SIGNS: [(Key, &str); 3] = [(Key::R, "®"), (Key::T, "™"), (Key::Period, "…")];
+
+impl Mindfrei {
+    /// Wort des Punkts `id` unter dem Zeiger, als Bereich in seinem Text.
+    pub(in crate::app) fn word_under(&self, ui: &egui::Ui, layout: &Layout, id: NodeId, at: Pos2) -> Option<std::ops::Range<usize>> {
+        let map = &self.s.map;
+        let depth = layout.get(id)?.depth;
+        // die Schriftgröße kürzt sich heraus, nur das Verhältnis der Breiten zählt
+        let font = draw::with_node_font(map, id, || FontId::new(draw::node_font(map, id, depth), family(draw::is_bold(map, id, depth))));
+        let within = |line: &str, part: f32| {
+            let g = ui.painter().layout_no_wrap(line.to_string(), font.clone(), Color32::WHITE);
+            let x = part * g.size().x;
+            let ends = (0..=line.chars().count()).map(|i| g.pos_from_cursor(CCursor::new(i)).left());
+            ends.skip(1).take_while(|&end| end <= x).count()
+        };
+        let text = &map.nodes[id].text;
+        let i = draw::char_at(at, id, text, within)?;
+        Some(word_at(&text.chars().collect::<Vec<_>>(), i))
+    }
+
+    /// Am Ende jedes Bildes: Text des Felds merken, in dem geschrieben wird. egui meldet ihn beim
+    /// Betreten, beim Ändern und beim Auswählen.
+    pub(in crate::app) fn remember_field(&mut self, ctx: &egui::Context) {
+        let Some(id) = ctx.memory(|m| m.focused()) else {
+            self.field_text = None;
+            return;
+        };
+        let new = ctx.output(|o| o.events.iter().rev().find_map(|e| e.widget_info().current_text_value.clone()));
+        match (&mut self.field_text, new) {
+            (_, Some(t)) => self.field_text = Some((id, t)),
+            (Some((was, _)), None) if *was != id => self.field_text = None,
+            _ => {}
+        }
+    }
+
+    /// Vor den Feldern: Tasten, die sonst egui auf seine Art behandelt.
+    pub(super) fn text_keys(&mut self, ctx: &egui::Context) {
+        let Some(id) = ctx.memory(|m| m.focused()) else { return };
+        let text = match (&self.edit, &self.field_text) {
+            (Some(e), _) => &e.text,
+            (None, Some((f, t))) if *f == id => t,
+            _ => return,
+        };
+        let Some(mut state) = TextEditState::load(ctx, id) else { return };
+        let Some(range) = state.cursor.char_range() else { return };
+        let text: Vec<char> = text.chars().collect();
+        let at = usize::from(range.primary.index).min(text.len());
+        let mut go = None;
+        ctx.input_mut(|i| {
+            let cmd = Modifiers::COMMAND;
+            for (shift, extend) in [(Modifiers::NONE, false), (Modifiers::SHIFT, true)] {
+                // auf dem Mac geht ⌘→ zum Zeilenende, und ⌥→ hält wie überall am Mac hinter dem Wort
+                if !MAC && exact::take(i, cmd | shift, Key::ArrowRight) {
+                    go = Some((next_word(&text, at), extend));
+                }
+                if exact::take(i, cmd | shift, Key::ArrowUp) {
+                    go = Some((paragraph_up(&text, at), extend));
+                }
+                if exact::take(i, cmd | shift, Key::ArrowDown) {
+                    go = Some((paragraph_down(&text, at), extend));
+                }
+            }
+            if MAC {
+                return;
+            }
+            // Strg+Entf nimmt wie in Word auch den Leerraum bis zum nächsten Wort mit
+            if range.is_empty() && exact::take(i, cmd, Key::Delete) {
+                go = Some((next_word(&text, at), true));
+                i.events.push(egui::Event::Key { key: Key::Delete, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE });
+            }
+            for (k, sign) in SIGNS {
+                if exact::take(i, cmd | Modifiers::ALT, k) {
+                    i.events.retain(|e| !matches!(e, egui::Event::Text(_)));
+                    i.events.push(egui::Event::Text(sign.into()));
+                }
+            }
+            // geschütztes Leerzeichen
+            if exact::take(i, cmd | Modifiers::SHIFT, Key::Space) {
+                i.events.retain(|e| !matches!(e, egui::Event::Text(_)));
+                i.events.push(egui::Event::Text("\u{a0}".into()));
+            }
+        });
+        if let Some((to, extend)) = go {
+            let to = CCursor::new(to);
+            let range = if extend { CCursorRange { primary: to, ..range } } else { CCursorRange::one(to) };
+            state.cursor.set_char_range(Some(range));
+            state.store(ctx, id);
+            ctx.request_repaint();
+        }
+    }
+
+    /// „Änderungen speichern?“ mit der Tastatur: S und N, in jeder Sprache der Anfangsbuchstabe von
+    /// „Speichern“ und N; auf dem Mac ⌘D wie in Word oder ⌘⌫ wie im System für „Nicht speichern“.
+    pub(in crate::app) fn save_answer(ctx: &egui::Context) -> Option<Decision> {
+        if MAC {
+            let not = ctx.input_mut(|i| i.consume_key(Modifiers::COMMAND, Key::D) || i.consume_key(Modifiers::COMMAND, Key::Backspace));
+            return not.then_some(Decision::Discard);
+        }
+        let first = crate::i18n::tr("Speichern").chars().next().map(|c| c.to_uppercase().to_string());
+        let save = first.and_then(|c| Key::from_name(&c));
+        let pressed = |k: Key| ctx.input_mut(|i| i.consume_key(Modifiers::NONE, k) || i.consume_key(Modifiers::ALT, k));
+        if save.is_some_and(pressed) {
+            Some(Decision::Accept)
+        } else if pressed(Key::N) {
+            Some(Decision::Discard)
+        } else {
+            None
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests;

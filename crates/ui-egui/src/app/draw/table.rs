@@ -185,6 +185,7 @@ pub fn move_hits(by: egui::emath::TSTransform) {
         return;
     }
     super::shapes::ICON_HITS.with(|h| h.borrow_mut().iter_mut().for_each(|x| x.0 = by * x.0));
+    super::text_hits::shift(by);
     TABLE_HITS.with(|h| {
         for x in h.borrow_mut().iter_mut() {
             (x.origin, x.z) = (by * x.origin, x.z * by.scaling);

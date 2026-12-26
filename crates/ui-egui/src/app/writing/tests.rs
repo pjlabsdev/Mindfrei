@@ -113,6 +113,62 @@ fn the_menu_of_the_topic_opens_with_the_keyboard() {
     }
 }
 
+/// Wo die Tastatur in einem Menü steht: Ebene, Fläche und der Text darauf.
+fn at_item(p: &mut Probe) -> (egui::LayerId, Rect, String) {
+    let id = p.ctx.memory(|m| m.focused()).expect("kein Eintrag gewählt");
+    let r = p.ctx.read_response(id).unwrap();
+    let (_, texts) = p.frames(vec![], 1);
+    let text = texts.iter().rev().find(|(t, _)| r.rect.contains(t.center())).map(|t| t.1.trim().to_string()).unwrap_or_default();
+    (r.layer_id, r.rect, text)
+}
+
+/// Wie in Word: ↓ und ↑ wandern durch das Menü, → öffnet das Untermenü, ← geht zurück, Enter wählt.
+#[test]
+fn arrows_walk_through_the_menu() {
+    let (mut p, id) = writing();
+    p.app.commit_edit();
+    p.app.s.sel = id;
+    p.frames(vec![], 4);
+    plain(&mut p, Key::F10, Modifiers::SHIFT);
+    let mut go = |k| {
+        plain(&mut p, k, Modifiers::NONE);
+        at_item(&mut p)
+    };
+    let first = go(Key::ArrowDown);
+    assert_eq!((first.0.order, first.2.as_str()), (egui::Order::Foreground, "Ausschneiden"));
+    assert_eq!(go(Key::ArrowDown).2, "Kopieren");
+    assert_eq!(go(Key::ArrowUp).2, "Ausschneiden");
+    assert_eq!(go(Key::ArrowUp).2, "Löschen");
+    assert_eq!(go(Key::ArrowDown).2, "Ausschneiden");
+    let sub = (0..6).map(|_| go(Key::ArrowDown)).find(|i| i.2.starts_with("Kopieren als")).expect("Untermenü");
+    let inside = go(Key::ArrowRight);
+    assert!(inside.0 != sub.0 && inside.1.left() > sub.1.left(), "{inside:?}");
+    assert_eq!(go(Key::ArrowLeft).1, sub.1);
+    assert_eq!(p.app.s.sel, id);
+    while at_item(&mut p).2 != "Duplizieren" {
+        plain(&mut p, Key::ArrowDown, Modifiers::NONE);
+    }
+    let before = p.app.s.map.preorder().len();
+    plain(&mut p, Key::Enter, Modifiers::NONE);
+    assert_eq!((p.app.s.map.preorder().len(), egui::Popup::is_any_open(&p.ctx)), (before + 1, false));
+}
+
+/// Ebenso in den Menüs des Menübands.
+#[test]
+fn arrows_walk_through_a_ribbon_menu() {
+    let mut p = Probe::new(0);
+    let (_, texts) = p.frames(vec![], 4);
+    let at = texts.iter().find(|(_, s)| s == "Auswählen").unwrap().0.center();
+    p.click(at);
+    p.frames(vec![], 3);
+    plain(&mut p, Key::ArrowDown, Modifiers::NONE);
+    let a = at_item(&mut p);
+    plain(&mut p, Key::ArrowDown, Modifiers::NONE);
+    let b = at_item(&mut p);
+    assert_eq!((a.0.order, a.0), (egui::Order::Foreground, b.0));
+    assert!(b.1.top() >= a.1.bottom() - 1.0, "{a:?} {b:?}");
+}
+
 fn surface(name: &str) -> Probe {
     surfaces::start(surfaces::SURFACES.iter().find(|s| s.0 == name).unwrap_or_else(|| panic!("„{name}“ fehlt")).1)
 }

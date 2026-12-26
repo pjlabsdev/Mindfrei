@@ -291,3 +291,15 @@ fn a_selection_frame_grows_while_scrolling() {
     assert!(p.app.pan.y < pan.y - 20.0);
     assert!((p.app.marquee.unwrap() - from - (p.app.pan - pan)).length() < 1.0);
 }
+
+/// In einem Fenster, in dem von der Arbeitsfläche kaum etwas bleibt, stürzte das Ziehen ab.
+#[test]
+fn dragging_works_on_a_sliver_of_canvas() {
+    let mut p = probe();
+    let from = empty(&p);
+    pull(&mut p, from, from + vec2(30.0, 30.0));
+    let ctx = p.ctx.clone();
+    for (w, h) in [(20.0, 300.0), (300.0, 20.0), (4.0, 4.0), (0.0, 0.0)] {
+        p.app.scroll_at_edge(&ctx, Rect::from_min_size(from, vec2(w, h)));
+    }
+}

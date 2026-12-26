@@ -33,7 +33,7 @@ pub(super) fn is_control(app: &Mindfrei, ctx: &egui::Context, w: &egui::WidgetRe
 /// Das kleinste anklickbare Element an der Stelle, auch ein ausgegrautes oder eines, das ein
 /// Fenster davor sperrt.
 pub(super) fn control_at(app: &Mindfrei, ctx: &egui::Context, at: Pos2) -> Option<egui::WidgetRect> {
-    let layer = ctx.layer_id_at(at)?;
+    let layer = dialog::layer_at(ctx, at)?;
     let layer = if state::barred_by(ctx, layer).is_some() { egui::LayerId::background() } else { layer };
     let small = |a: &egui::WidgetRect, b: &egui::WidgetRect| a.interact_rect.area().total_cmp(&b.interact_rect.area());
     let w = ctx.viewport(|v| v.prev_pass.widgets.get_layer(layer).filter(|w| w.sense.senses_click() && w.interact_rect.contains(at)).min_by(|a, b| small(a, b)).copied())?;
@@ -230,7 +230,7 @@ const FLOATING: [(&str, &str); 4] = [("pj_minibar", "Kleine Formatleiste"), ("pj
 
 /// Fenster, Menü oder Hinweis über der App an dieser Stelle.
 fn above(ctx: &egui::Context, at: Pos2) -> Option<egui::LayerId> {
-    ctx.layer_id_at(at).filter(|l| l.order != egui::Order::Background && state::barred_by(ctx, *l).is_none())
+    dialog::layer_at(ctx, at).filter(|l| l.order != egui::Order::Background && state::barred_by(ctx, *l).is_none())
 }
 
 /// Wo im Fenster gedrückt wurde.

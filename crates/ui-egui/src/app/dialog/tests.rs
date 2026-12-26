@@ -59,3 +59,28 @@ fn escape_closes_an_open_list_before_the_window() {
         assert_eq!(b.closed, !passive);
     }
 }
+
+/// Wie in Word: Tab bleibt im Fenster, und was dahinter die Tastatur hatte, bekommt sie nicht mehr.
+#[test]
+fn tab_stays_inside_the_window() {
+    let mut p = crate::app::surfaces::start(|p| {
+        // das Suchfeld oben hat die Tastatur
+        p.app.run("find");
+        p.frames(vec![], 3);
+        assert!(p.ctx.memory(|m| m.focused()).is_some());
+        p.app.s.dirty = true;
+        p.app.confirm = true;
+        p.frames(vec![], 4);
+    });
+    assert!(p.ctx.memory(|m| m.focused()).is_none());
+    let tab = || egui::Event::Key { key: Key::Tab, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE };
+    let mut seen = std::collections::BTreeSet::new();
+    for _ in 0..8 {
+        p.frames(vec![tab()], 3);
+        let id = p.ctx.memory(|m| m.focused()).expect("etwas im Fenster hat den Fokus");
+        let layer = p.ctx.viewport(|v| v.prev_pass.widgets.get(id).map(|w| w.layer_id)).unwrap();
+        assert_eq!(Some(layer), p.ctx.memory(|m| m.areas().top_layer_id(Order::Foreground)), "Fokus hinter dem Fenster");
+        seen.insert(id.value());
+    }
+    assert!(seen.len() >= 3, "alle Schaltflächen sind erreichbar: {}", seen.len());
+}

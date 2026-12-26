@@ -792,7 +792,7 @@ Brain-\nstorming	Brain-\nstorming
 Ideen schnell sammeln und in Gruppen ziehen	Recueillir rapidement des idées et les glisser dans des groupes
 Kanban	Kanban
 Hauptäste als Spalten, Unterpunkte als Karten	Sujets principaux en colonnes, sous-sujets en cartes
-Ganze Map zeigen (⌘0)	Afficher toute la carte (⌘0)
+Ganze Map zeigen (⌘⌥0)	Afficher toute la carte (⌘⌥0)
 Vergrößern (⌘+)	Zoom avant (⌘+)
 Verkleinern (⌘-)	Zoom arrière (⌘-)
 Originalgröße	Taille réelle
@@ -1828,7 +1828,14 @@ Ziffern und + − = ( ) hoch- oder tiefstellen	Mettre chiffres et + − = ( ) en
 Zum Zusammenführen mehrere Themen auswählen (⌘-Klick)	Sélectionnez plusieurs sujets à fusionner (⌘-clic)
 Zurücksetzen	Réinitialiser
 ⇧⌘Pos1 / ⇧⌘Ende	⇧⌘Début / ⇧⌘Fin
-⌘Einfg	⌘Inser
+Bearbeiten beenden	Terminer la modification
+⌘Einfg / ⇧Einfg / ⇧Entf	⌘Inser / ⇧Inser / ⇧Suppr
+Kopieren / Einfügen / Ausschneiden	Copier / Coller / Couper
+Hochgestellt / Tiefgestellt	Exposant / Indice
+Bild auf / Bild ab	Page préc. / Page suiv.
+Einen Bildschirm weiter	Avancer d’un écran
+Nächster / voriger Bereich	Volet suivant / précédent
+Mindmap / Gliederung	Carte mentale / Plan
 ⌘M	⌘M
 Matrix (Zeilen)	Matrice (lignes)
 Matrix (Spalten)	Matrice (colonnes)
@@ -4184,6 +4191,8 @@ Die Datei hat kein Kennwort	Le fichier n’a pas de mot de passe
 Die Datei hat nur diese eine Seite	Le fichier n’a que cette page
 Die Datei ist gespeichert, im Versionsverlauf fehlt diese Fassung aber: {}	Le fichier est enregistré, mais cette version manque dans l’historique des versions : {}
 Die Datei liegt nicht mehr an dieser Stelle	Le fichier n’est plus à cet emplacement
+Datei nicht gefunden	Fichier introuvable
+Die Datei wurde verschoben, umbenannt oder gelöscht.	Le fichier a été déplacé, renommé ou supprimé.
 Die Drucker werden noch gesucht	La recherche des imprimantes est encore en cours
 Die Feldeinteilung gibt es nur beim Normrahmen (ISO 5457)	Le repérage n’existe qu’avec le cadre normalisé (ISO 5457)
 Die Felder sind schon automatisch angeordnet	Les champs sont déjà disposés automatiquement

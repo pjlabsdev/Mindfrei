@@ -130,7 +130,7 @@ fn search_box(ui: &mut Ui, k: &Tok, m: &mut Manual, width: f32) {
         let edit = egui::TextEdit::singleline(&mut m.query).id(id).frame(egui::Frame::NONE).hint_text(tr("Hilfe durchsuchen")).desired_width(field.width());
         let r = ui.put(field, edit);
         if std::mem::take(&mut m.focus_search) {
-            r.request_focus();
+            super::super::dialog::focus_all(ui.ctx(), &r);
         }
         if r.changed() {
             m.scroll_top = true;
