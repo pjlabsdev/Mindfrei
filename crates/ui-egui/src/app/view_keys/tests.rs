@@ -148,6 +148,19 @@ fn gantt_keys_add_name_and_fold_tasks() {
     assert_eq!(r.a.s.map.count(), count);
 }
 
+/// Punktnummern gelten je Seite: Zugeklapptes und der Fokus wandern nicht auf die nächste mit.
+#[test]
+fn another_page_starts_unfolded() {
+    let mut r = Rig::new(View::Gantt);
+    r.a.gantt_toggle(r.ids[0]);
+    (r.a.view_root, r.a.format_clip) = (Some(r.ids[0]), Some(r.ids[0]));
+    r.a.exec("page.add", json!({"copy": true, "source": 0}));
+    assert!(r.a.gantt_view.closed.is_empty() && r.a.view_root.is_none() && r.a.format_clip.is_none());
+    r.a.gantt_toggle(r.ids[0]);
+    r.a.after_document_change();
+    assert!(r.a.gantt_view.closed.is_empty(), "andere Datei");
+}
+
 #[test]
 fn a_click_in_the_outline_drops_an_old_selection() {
     let mut r = Rig::new(View::Outline);

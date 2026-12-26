@@ -88,6 +88,7 @@ impl Mindfrei {
         self.band_draft = None;
         self.review.forget();
         self.data.forget();
+        self.gantt_view.closed.clear();
         self.board = Default::default();
         if self.view == View::Gantt {
             self.view = View::Map;
@@ -184,6 +185,11 @@ impl Mindfrei {
                 // es ist. Befehle für die ganze Map lassen eine leere Auswahl leer.
                 if self.s.sel != sel || own && self.s.revision() != before {
                     self.deselected = None;
+                }
+                // gemerkte Punkte gehören zur Seite von vorher, hier trüge ein anderer dieselbe Nummer
+                if page_before != (self.s.map.page_index, self.s.map.page_count()) {
+                    (self.view_root, self.link_from, self.painter_from, self.format_clip, self.link_pick) = (None, None, None, None, None);
+                    self.gantt_view.closed.clear();
                 }
                 // Rückgängig über einen Seitenwechsel: Auswahl und Fenster gehören zur alten Seite
                 if matches!(id, "edit.undo" | "edit.redo") && page_before != (self.s.map.page_index, self.s.map.page_count()) {
