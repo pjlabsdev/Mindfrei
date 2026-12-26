@@ -280,6 +280,8 @@ pub(in crate::app) fn node_font_field(app: &mut Mindfrei, ui: &mut Ui, salt: &st
     quick::named(ui, "menu.font", r.response.rect);
     if let Some(choice) = r.inner {
         app.exec_sel("node.font", serde_json::json!({"family": choice}));
+    } else if let Some(f) = font_over() {
+        app.offer_sel("node.font", serde_json::json!({"family": f}));
     }
 }
 
@@ -291,6 +293,8 @@ pub(in crate::app) fn map_font_field(app: &mut Mindfrei, ui: &mut Ui, salt: &str
     if let Some(choice) = r.inner {
         let v = choice.filter(|c| c != crate::fonts::DEFAULT);
         app.exec("style.set", serde_json::json!({"font": v}));
+    } else if let Some(f) = font_over() {
+        app.offer_map("style.set", serde_json::json!({"font": Some(f).filter(|f| *f != crate::fonts::DEFAULT)}));
     }
 }
 

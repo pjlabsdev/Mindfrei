@@ -88,6 +88,27 @@ impl Mindfrei {
         if let Some(p) = self.color_grid(ui, current, opts) {
             self.apply_pick(target, current, p);
             ui.close();
+        } else if let Some(p) = menu::color_over() {
+            self.offer_color(target, p);
+        }
+    }
+
+    /// Farbe unter dem Zeiger schon an der Map zeigen.
+    fn offer_color(&mut self, target: ColorTarget, p: Pick) {
+        let color = match &p {
+            Pick::Color(c) => Some(c.as_str()),
+            Pick::NoColor => Some(theme::NO_COLOR),
+            Pick::Auto => None,
+            Pick::More => return,
+        };
+        match target {
+            ColorTarget::Sel(cmd, key) => self.offer_sel(cmd, json!({ key: color })),
+            ColorTarget::Exec(cmd, key, mut params) => {
+                params[key] = json!(color);
+                self.offer_map(cmd, params);
+            }
+            // Zellen, Stift, Entwürfe in Fenstern und die Akzentfarbe zeigen sich nicht an der Map
+            ColorTarget::Cells | ColorTarget::Pen | ColorTarget::Details | ColorTarget::Accent => {}
         }
     }
 

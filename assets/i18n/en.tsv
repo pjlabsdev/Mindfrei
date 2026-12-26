@@ -4703,3 +4703,22 @@ Eigenes Punktformat	Custom format
 Es gibt keinen Ordner für den eigenen Standard	There is no folder for your own defaults
 Das Speichern ist abgebrochen. Die vorige Fassung liegt hier: {}	Saving was interrupted. The previous version is here: {}
 {}: Das Speichern ist abgebrochen. Die vorige Fassung liegt hier: {}	{}: Saving was interrupted. The previous version is here: {}
+Das ist ein Gerät oder eine Pipe, keine Datei	This is a device or a pipe, not a file
+Livevorschau an der Map zeigen	Show live preview on the map
+Schwebt der Zeiger in einem Menü über einer Schrift, einer Farbe oder einem Design, sieht die Map schon so aus. Erst der Klick ändert sie.	When the pointer hovers over a font, a color or a design in a menu, the map already looks that way. Only the click changes it.
+Vorschaubilder zeigen	Show preview images
+Neben jeder Datei steht ein kleines Bild der Mindmap, groß beim Darüberfahren. Dateien mit Kennwort, sehr große Dateien und solche, die nur in der Cloud liegen, bekommen keines.	A small image of the mind map appears next to each file, enlarged when you hover over it. Files with a password, very large files and files stored only in the cloud do not get one.
+Sprachausgabe	Speech
+Laut vorlesen	Read aloud
+Laut\nvorlesen	Read\naloud
+Vorlesen beenden	Stop reading
+Text zum Vorlesen	Text to read aloud
+Stand des Vorlesens	Reading status
+Vorlesen beenden (Esc)	Stop reading (Esc)
+Die ausgewählten Punkte mit ihren Unterpunkten vorlesen, beim zentralen Thema die ganze Map	Read the selected topics and their subtopics aloud, or the whole map if the central topic is selected
+hier gibt es keinen Text zum Vorlesen	there is no text to read aloud here
+Auf diesem Rechner fehlt eine Stimme zum Vorlesen. Das Paket speech-dispatcher oder espeak-ng bringt sie mit.	This computer has no voice for reading aloud. The package speech-dispatcher or espeak-ng provides one.
+Auf diesem Rechner fehlt eine Stimme zum Vorlesen. In den Windows-Einstellungen unter „Zeit und Sprache“ lässt sich eine hinzufügen.	This computer has no voice for reading aloud. You can add one in Windows Settings under “Time & language”.
+Auf diesem Rechner fehlt eine Stimme zum Vorlesen. In den Systemeinstellungen unter „Bedienungshilfen“ lässt sich eine laden.	This computer has no voice for reading aloud. You can download one in System Settings under “Accessibility”.
+im Browser geht das Vorlesen nicht	reading aloud does not work in the browser
+Mindfrei liest vor. Esc beendet es.	Mindfrei is reading aloud. Press Esc to stop.

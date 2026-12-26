@@ -68,6 +68,16 @@ pub fn pressed_name(ctx: &egui::Context, by: Option<egui::Id>) -> Option<String>
 }
 
 fn show(r: egui::Response, on: bool, text: String) -> egui::Response {
+    show_with(r, on, text, |_| {})
+}
+
+/// Wie [`Tips::tip`], mit einem Bild über dem Text.
+pub fn tip_with(r: egui::Response, text: String, above: impl FnOnce(&mut egui::Ui)) -> egui::Response {
+    let on = shown(&r).0;
+    show_with(r, on, text, above)
+}
+
+fn show_with(r: egui::Response, on: bool, text: String, above: impl FnOnce(&mut egui::Ui)) -> egui::Response {
     say(&r, id(), || text.clone());
     if !on || text.is_empty() {
         return r;
@@ -79,6 +89,7 @@ fn show(r: egui::Response, on: bool, text: String) -> egui::Response {
     tip.gap(gap).show(|ui| {
         // sonst wird das Feld mit jedem kürzeren Text schmaler (egui #5167)
         ui.set_max_width(ui.spacing().tooltip_width);
+        above(ui);
         ui.label(text);
     });
     r

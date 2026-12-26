@@ -4703,3 +4703,22 @@ Eigenes Punktformat	Formatação própria
 Es gibt keinen Ordner für den eigenen Standard	Não há pasta para os seus padrões
 Das Speichern ist abgebrochen. Die vorige Fassung liegt hier: {}	O salvamento foi interrompido. A versão anterior está aqui: {}
 {}: Das Speichern ist abgebrochen. Die vorige Fassung liegt hier: {}	{}: O salvamento foi interrompido. A versão anterior está aqui: {}
+Das ist ein Gerät oder eine Pipe, keine Datei	É um dispositivo ou um pipe, não um arquivo
+Livevorschau an der Map zeigen	Mostrar visualização dinâmica no mapa
+Schwebt der Zeiger in einem Menü über einer Schrift, einer Farbe oder einem Design, sieht die Map schon so aus. Erst der Klick ändert sie.	Quando o ponteiro passa sobre uma fonte, uma cor ou um design em um menu, o mapa já aparece assim. Só o clique o altera.
+Vorschaubilder zeigen	Mostrar imagens de visualização
+Neben jeder Datei steht ein kleines Bild der Mindmap, groß beim Darüberfahren. Dateien mit Kennwort, sehr große Dateien und solche, die nur in der Cloud liegen, bekommen keines.	Ao lado de cada arquivo aparece uma pequena imagem do mapa mental, ampliada ao passar o ponteiro. Arquivos com senha, muito grandes ou que estão apenas na nuvem não têm imagem.
+Sprachausgabe	Fala
+Laut vorlesen	Ler em voz alta
+Laut\nvorlesen	Ler em\nvoz alta
+Vorlesen beenden	Parar a leitura
+Text zum Vorlesen	Texto para ler em voz alta
+Stand des Vorlesens	Estado da leitura
+Vorlesen beenden (Esc)	Parar a leitura (Esc)
+Die ausgewählten Punkte mit ihren Unterpunkten vorlesen, beim zentralen Thema die ganze Map	Ler em voz alta os tópicos selecionados com seus subtópicos, ou o mapa inteiro se o tópico central estiver selecionado
+hier gibt es keinen Text zum Vorlesen	não há texto para ler em voz alta aqui
+Auf diesem Rechner fehlt eine Stimme zum Vorlesen. Das Paket speech-dispatcher oder espeak-ng bringt sie mit.	Falta uma voz para leitura neste computador. O pacote speech-dispatcher ou espeak-ng inclui uma.
+Auf diesem Rechner fehlt eine Stimme zum Vorlesen. In den Windows-Einstellungen unter „Zeit und Sprache“ lässt sich eine hinzufügen.	Falta uma voz para leitura neste computador. Você pode adicionar uma nas Configurações do Windows, em “Hora e idioma”.
+Auf diesem Rechner fehlt eine Stimme zum Vorlesen. In den Systemeinstellungen unter „Bedienungshilfen“ lässt sich eine laden.	Falta uma voz para leitura neste computador. Você pode baixar uma nos Ajustes do Sistema, em “Acessibilidade”.
+im Browser geht das Vorlesen nicht	a leitura em voz alta não funciona no navegador
+Mindfrei liest vor. Esc beendet es.	O Mindfrei está lendo em voz alta. Esc interrompe.

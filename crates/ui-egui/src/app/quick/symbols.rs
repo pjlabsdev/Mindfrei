@@ -163,6 +163,7 @@ pub fn icon_of(id: &str) -> Icon {
         "file.versions" => Icon::Compare,
         "file.protect" => Icon::Protect,
         "words.count" => Icon::WordCount,
+        "speech.toggle" => Icon::ReadAloud,
         "view.comments" => Icon::CommentsShow,
         "comment.reply" => Icon::CommentReply,
         "comment.resolve" => Icon::CommentResolve,

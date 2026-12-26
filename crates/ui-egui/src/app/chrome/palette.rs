@@ -178,6 +178,7 @@ pub(super) const BASE: &[(&str, &str)] = &[
     ("Register Bildformat öffnen", "image.tab"),
     ("Beim Schreiben prüfen", "spell.toggle"),
     ("Wörter zählen", "words.count"),
+    ("Laut vorlesen", "speech.toggle"),
     ("Kommentare anzeigen", "view.comments"),
     ("Nächster Kommentar", "comment.next"),
     ("Voriger Kommentar", "comment.prev"),

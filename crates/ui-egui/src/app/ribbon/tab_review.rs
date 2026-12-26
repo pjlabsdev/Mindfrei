@@ -19,6 +19,12 @@ pub(super) fn tab_review(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         });
     });
+    group(ui, k, "Sprachausgabe", |ui| {
+        let tip = if app.reading.is_some() { "Vorlesen beenden (Esc)" } else { "Die ausgewählten Punkte mit ihren Unterpunkten vorlesen, beim zentralen Thema die ganze Map" };
+        if big(ui, k, Icon::ReadAloud, "Laut\nvorlesen", tip, app.reading.is_some(), true).clicked() {
+            app.run("speech.toggle");
+        }
+    });
     group(ui, k, "Kommentare", |ui| {
         if big(ui, k, Icon::Comment, "Neuer\nKommentar", "Kommentar mit Name und Datum an den ausgewählten Punkt hängen", false, app.gate("node.commentEdit")).clicked() {
             app.run("node.commentEdit");

@@ -38,6 +38,8 @@ impl Mindfrei {
         notch::install(&cc.egui_ctx);
         #[cfg(target_os = "linux")]
         drops::wayland::listen(cc);
+        #[cfg(target_os = "linux")]
+        feel::first(&cc.egui_ctx);
         let mut app = Self::with_settings(&cc.egui_ctx, settings);
         // schon das Öffnen der ersten Datei gehört ins Protokoll
         app.sync_devlog();
@@ -107,6 +109,7 @@ impl Mindfrei {
             paste_ask: None,
             last_copy: String::new(),
             clip: Default::default(),
+            glimpse: Default::default(),
             #[cfg(not(target_arch = "wasm32"))]
             settings_import: None,
             settings_note: String::new(),
@@ -175,6 +178,7 @@ impl Mindfrei {
             search: String::new(),
             hits: Vec::new(),
             review: Default::default(),
+            reading: None,
             hit_pos: 0,
             focus_search: false,
             drag_node: None,
@@ -197,6 +201,8 @@ impl Mindfrei {
             drag_part: None,
             drag_part_pos: None,
             tpl_cat: 0,
+            #[cfg(not(target_arch = "wasm32"))]
+            recent_shots: Default::default(),
             free_move: settings.free_move,
             spell_check: settings.spell_check,
             spell_lang: settings.spell_lang.clone(),
@@ -417,7 +423,7 @@ impl Mindfrei {
         match self.ui_mode {
             UiMode::Light => false,
             UiMode::Dark => true,
-            UiMode::System => self.ctx.as_ref().and_then(|c| c.system_theme()).is_some_and(|t| t == egui::Theme::Dark),
+            UiMode::System => self.ctx.as_ref().is_some_and(crate::app_icon::system_dark),
         }
     }
 

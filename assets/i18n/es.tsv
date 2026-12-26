@@ -4703,3 +4703,22 @@ Eigenes Punktformat	Formato propio
 Es gibt keinen Ordner für den eigenen Standard	No hay carpeta para sus valores predeterminados
 Das Speichern ist abgebrochen. Die vorige Fassung liegt hier: {}	Se interrumpió el guardado. La versión anterior está aquí: {}
 {}: Das Speichern ist abgebrochen. Die vorige Fassung liegt hier: {}	{}: Se interrumpió el guardado. La versión anterior está aquí: {}
+Das ist ein Gerät oder eine Pipe, keine Datei	Es un dispositivo o una tubería, no un archivo
+Livevorschau an der Map zeigen	Mostrar vista previa activa en el mapa
+Schwebt der Zeiger in einem Menü über einer Schrift, einer Farbe oder einem Design, sieht die Map schon so aus. Erst der Klick ändert sie.	Cuando el puntero pasa por una fuente, un color o un diseño de un menú, el mapa ya se ve así. Solo el clic lo cambia.
+Vorschaubilder zeigen	Mostrar imágenes de vista previa
+Neben jeder Datei steht ein kleines Bild der Mindmap, groß beim Darüberfahren. Dateien mit Kennwort, sehr große Dateien und solche, die nur in der Cloud liegen, bekommen keines.	Junto a cada archivo aparece una imagen pequeña del mapa mental, ampliada al pasar el puntero. Los archivos con contraseña, los muy grandes y los que solo están en la nube no la tienen.
+Sprachausgabe	Voz
+Laut vorlesen	Leer en voz alta
+Laut\nvorlesen	Leer en\nvoz alta
+Vorlesen beenden	Detener la lectura
+Text zum Vorlesen	Texto para leer en voz alta
+Stand des Vorlesens	Estado de la lectura
+Vorlesen beenden (Esc)	Detener la lectura (Esc)
+Die ausgewählten Punkte mit ihren Unterpunkten vorlesen, beim zentralen Thema die ganze Map	Leer en voz alta los temas seleccionados con sus subtemas, o todo el mapa si está seleccionado el tema central
+hier gibt es keinen Text zum Vorlesen	aquí no hay texto para leer en voz alta
+Auf diesem Rechner fehlt eine Stimme zum Vorlesen. Das Paket speech-dispatcher oder espeak-ng bringt sie mit.	En este equipo falta una voz para leer en voz alta. La incluye el paquete speech-dispatcher o espeak-ng.
+Auf diesem Rechner fehlt eine Stimme zum Vorlesen. In den Windows-Einstellungen unter „Zeit und Sprache“ lässt sich eine hinzufügen.	En este equipo falta una voz para leer en voz alta. Puede añadir una en la Configuración de Windows, en «Hora e idioma».
+Auf diesem Rechner fehlt eine Stimme zum Vorlesen. In den Systemeinstellungen unter „Bedienungshilfen“ lässt sich eine laden.	En este equipo falta una voz para leer en voz alta. Puede descargar una en Ajustes del Sistema, en «Accesibilidad».
+im Browser geht das Vorlesen nicht	la lectura en voz alta no funciona en el navegador
+Mindfrei liest vor. Esc beendet es.	Mindfrei está leyendo en voz alta. Esc lo detiene.

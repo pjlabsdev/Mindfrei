@@ -113,6 +113,7 @@ pub(super) fn group_icon(tab: usize, name: &str) -> Option<Icon> {
         "Seite" | "Papier" => Icon::Paper,
         "Seitenhintergrund" => Icon::Watermark,
         "Rechtschreibung" => Icon::Spelling,
+        "Sprachausgabe" => Icon::ReadAloud,
         "Kommentare" => Icon::Comment,
         "Versionen" => Icon::Compare,
         "Ansichten" => Icon::LayoutMind,

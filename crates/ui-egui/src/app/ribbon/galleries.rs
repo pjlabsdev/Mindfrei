@@ -78,7 +78,13 @@ pub(super) fn design_gallery(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     ui.separator();
     let groups: Vec<(&str, Vec<&crate::theme::Design>)> = ["Kreativ", "Business", "Projektmanagement", "Klassisch"].iter().map(|g| (*g, designs.iter().filter(|d| d.group == *g).collect())).collect();
     let all: Vec<&crate::theme::Design> = groups.iter().flat_map(|(_, v)| v.iter().copied()).collect();
-    let picked = gallery_grid(ui, k, "designs", 5, &groups, |ui, d| design_card(app, ui, k, d, cur.as_deref() == Some(d.name), GALLERY_CARD).clicked());
+    let picked = gallery_grid(ui, k, "designs", 5, &groups, |ui, d| {
+        let r = design_card(app, ui, k, d, cur.as_deref() == Some(d.name), GALLERY_CARD);
+        if r.hovered() {
+            app.offer_map("style.design", serde_json::json!({"name": d.name}));
+        }
+        r.clicked()
+    });
     if let Some(i) = picked {
         app.exec("style.design", serde_json::json!({"name": all[i].name}));
         ui.close();
@@ -125,6 +131,9 @@ pub(super) fn color_gallery(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             s2.palette = Some(p.id);
             let on = cur_pal == Some(p.id) && (design.is_some() || st.palette.is_some());
             let r = gallery_card(app, ui, k, p.name, &s2, on, GALLERY_CARD).tip(crate::i18n::trf("Farbschema „{}“", &[&crate::i18n::tr(p.name)]));
+            if r.hovered() {
+                app.offer_map("style.palette", serde_json::json!({"name": p.name}));
+            }
             if r.clicked() {
                 picked = Some(serde_json::json!({"name": p.name}));
             }
@@ -136,6 +145,9 @@ pub(super) fn color_gallery(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             s2.palette = None;
             let on = st.palette.is_none() && st.theme.as_deref() == Some(n);
             let r = gallery_card(app, ui, k, n, &s2, on, GALLERY_CARD).tip(crate::i18n::trf("Farbthema „{}“", &[&crate::i18n::tr(n)]));
+            if r.hovered() {
+                app.offer_map("style.set", serde_json::json!({"theme": n}));
+            }
             if r.clicked() {
                 picked_theme = Some(n);
             }
@@ -200,48 +212,90 @@ pub(crate) fn map_thumb(app: &Mindfrei, p: &egui::Painter, rect: Rect, m: &crate
 
 /// `ground`: nur den Hintergrund zeichnen, in natürlicher Größe.
 fn thumb(app: &Mindfrei, p: &egui::Painter, rect: Rect, m: &crate::model::Map, ground: bool) {
-    use crate::model::NodeId;
-    let theme = app.style_theme(&m.style);
-    let tw = |s: &str, size: f32, bold: bool| app.widths.width(p, s, size, bold);
-    let lines: std::collections::HashMap<NodeId, Vec<String>> = (0..m.nodes.len()).map(|i| (i, vec![m.nodes[i].text.clone()])).collect();
-    let measure = |id: NodeId, d: usize| draw::measure(m, id, d, &lines[&id], &tw, &app.images);
-    let callout_w = |s: &str| tw(s, 12.5, false);
-    let layout = crate::layout::compute_measured(m, m.root, m.style.layout, &measure, &callout_w);
-    let b = layout.bounds;
-    let pad = 6.0;
-    let z = ((rect.width() - 2.0 * pad) / b.w.max(1.0)).min((rect.height() - 2.0 * pad) / b.h.max(1.0));
-    let z = if ground { 0.6 } else { z };
-    let origin = rect.center() - vec2((b.x + b.w / 2.0) * z, (b.y + b.h / 2.0) * z);
-    let lines_fn = |id: NodeId| lines.get(&id).cloned().unwrap_or_default().into();
-    let none = std::collections::HashSet::new();
-    let p = p.with_clip_rect(rect.intersect(p.clip_rect()));
-    p.rect_filled(rect, 4.0, theme.background);
-    let scene = draw::Scene {
-        map: m,
-        layout: &layout,
-        theme: &theme,
-        lines: &lines_fn,
-        text_w: &tw,
-        z,
-        origin,
-        selected: None,
-        multi: &none,
-        images: &app.images,
-        clip: ground.then_some(rect),
-        hits: &none,
-        sel_arrow: None,
-        hover: None,
-        ui: false,
-        show: Default::default(),
-    };
-    let mut pen = draw::EguiImagePen { painter: &p, images: &app.images };
-    if ground {
-        // zarte Muster mehrfach übereinander, sonst sind sie in der kleinen Kachel kaum zu erkennen
-        for _ in 0..if m.style.gradient.is_none() { 4 } else { 1 } {
-            scene.backdrop(&mut pen, None);
+    Shot::new(app, p, m.clone()).paint(app, p, rect, ground);
+}
+
+/// Eine fertig angeordnete Map für Vorschaubilder.
+pub(crate) struct Shot {
+    map: crate::model::Map,
+    lines: std::collections::HashMap<crate::model::NodeId, Vec<String>>,
+    layout: crate::layout::Layout,
+}
+
+impl Shot {
+    pub(crate) fn new(app: &Mindfrei, p: &egui::Painter, map: crate::model::Map) -> Shot {
+        let lines = (0..map.nodes.len()).map(|i| (i, vec![map.nodes[i].text.clone()])).collect();
+        Shot::with_lines(app, p, map, lines)
+    }
+
+    /// Mit umbrochenen Texten wie auf der Arbeitsfläche, für Mindmaps mit langen Texten.
+    pub(crate) fn wrapped(app: &Mindfrei, p: &egui::Painter, map: crate::model::Map) -> Shot {
+        let mut lines = std::collections::HashMap::new();
+        let mut stack = vec![(map.root, 0)];
+        while let Some((id, d)) = stack.pop() {
+            let n = &map.nodes[id];
+            if !n.folded {
+                stack.extend(n.children.iter().map(|&c| (c, d + 1)));
+            }
+            let text = map.number(id).filter(|_| map.style.numbering).map_or_else(|| n.text.clone(), |nr| format!("{nr}  {}", n.text));
+            let (font, size, bold) = (draw::node_font_family(&map, id), draw::node_font(&map, id, d), draw::is_bold(&map, id, d));
+            lines.insert(id, draw::wrap_text(&text, draw::wrap_width(&map, id, d), &|s| app.widths.width_in(p, font, s, size, bold)));
         }
-    } else {
-        scene.draw(&mut pen);
+        Shot::with_lines(app, p, map, lines)
+    }
+
+    fn with_lines(app: &Mindfrei, p: &egui::Painter, map: crate::model::Map, lines: std::collections::HashMap<crate::model::NodeId, Vec<String>>) -> Shot {
+        use crate::model::NodeId;
+        let m = &map;
+        let tw = |s: &str, size: f32, bold: bool| app.widths.width(p, s, size, bold);
+        let none = Vec::new();
+        let measure = |id: NodeId, d: usize| draw::measure(m, id, d, lines.get(&id).unwrap_or(&none), &tw, &app.images);
+        let callout_w = |s: &str| tw(s, 12.5, false);
+        let layout = crate::layout::compute_measured(m, m.root, m.style.layout, &measure, &callout_w);
+        Shot { map, lines, layout }
+    }
+
+    /// Zeichnet die Map eingepasst in `rect`.
+    pub(crate) fn paint(&self, app: &Mindfrei, p: &egui::Painter, rect: Rect, ground: bool) {
+        let Shot { map: m, lines, layout } = self;
+        let theme = app.style_theme(&m.style);
+        let tw = |s: &str, size: f32, bold: bool| app.widths.width(p, s, size, bold);
+        let b = layout.bounds;
+        let pad = 6.0;
+        let z = ((rect.width() - 2.0 * pad) / b.w.max(1.0)).min((rect.height() - 2.0 * pad) / b.h.max(1.0));
+        let z = if ground { 0.6 } else { z };
+        let origin = rect.center() - vec2((b.x + b.w / 2.0) * z, (b.y + b.h / 2.0) * z);
+        let lines_fn = |id: crate::model::NodeId| lines.get(&id).cloned().unwrap_or_default().into();
+        let none = std::collections::HashSet::new();
+        let p = p.with_clip_rect(rect.intersect(p.clip_rect()));
+        p.rect_filled(rect, 4.0, theme.background);
+        let scene = draw::Scene {
+            map: m,
+            layout,
+            theme: &theme,
+            lines: &lines_fn,
+            text_w: &tw,
+            z,
+            origin,
+            selected: None,
+            multi: &none,
+            images: &app.images,
+            clip: ground.then_some(rect),
+            hits: &none,
+            sel_arrow: None,
+            hover: None,
+            ui: false,
+            show: Default::default(),
+        };
+        let mut pen = draw::EguiImagePen { painter: &p, images: &app.images };
+        if ground {
+            // zarte Muster mehrfach übereinander, sonst sind sie in der kleinen Kachel kaum zu erkennen
+            for _ in 0..if m.style.gradient.is_none() { 4 } else { 1 } {
+                scene.backdrop(&mut pen, None);
+            }
+        } else {
+            scene.draw(&mut pen);
+        }
     }
 }
 

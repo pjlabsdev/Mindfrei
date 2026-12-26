@@ -533,7 +533,7 @@ The **File** area (top left) brings together everything about files. `Esc` retur
 
 ## Opening and importing
 
-**Open** (`⌘O`) opens a file. **File › Home** and **File › Open** show the recent mind maps; right-click to remove an entry or clear the list. If a file in the list no longer exists, a window tells you and offers **Remove from list**. The star next to a file adds it to the **Favorites** tab, where it stays even after you clear the list. On the Mac it is also in the **File** menu, and **⋯** adds it to the Quick Access Toolbar. Mindfrei reads directly:
+**Open** (`⌘O`) opens a file. **File › Home** and **File › Open** show the recent mind maps; right-click to remove an entry or clear the list. If a file in the list no longer exists, a window tells you and offers **Remove from list**. The star next to a file adds it to the **Favorites** tab, where it stays even after you clear the list. On the Mac it is also in the **File** menu, and **⋯** adds it to the Quick Access Toolbar. A small image of the mind map appears to the left of each file, enlarged when you hover over it. Mindfrei reads directly:
 
 - Freeplane and FreeMind (.mm), EdrawMind (.emmx), XMind (new and old), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km)
 - OPML, Markdown, text, Word (.docx), HTML, JSON and bookmarks from PDF files
@@ -640,15 +640,15 @@ Below the preview you can zoom in and out, show the page width or choose **Fit t
 - **Check as you type** underlines misspelled words in red while you edit.
 - **Right-click while typing** on an underlined word to see suggestions. Click one to replace the word. Below them are **Ignore**, **Add to dictionary** and the clipboard.
 - Mindfrei uses the dictionaries installed on the system (Hunspell, for example from LibreOffice). On a Mac it also works without them: the system itself then checks, as in Mail and Notes. You choose the dictionary under **Review › Language**. Words you add go into your personal dictionary.
-- **Word count** gives the topics, words and characters of the whole map or of the selected topics.
+- **Word count** gives the topics, words and characters of the whole map or of the selected topics. **Read aloud** (`⌃⌥Space`) reads with the system voice: the whole map if the central topic is selected, otherwise the selected topics and their subtopics. Collapsed branches stay silent, the selection moves along, and `Esc` stops it. The language follows **Review › Language**. Linux needs the package speech-dispatcher or espeak-ng.
 - **AutoCorrect:** While you type, `(c)` becomes ©, `-->` becomes → and “TWo” becomes “Two”. Straight quotes turn into those of your dictionary’s language, so `"so"` becomes “so”. `⌘Z` right afterwards restores what you typed. You can switch it off under **File › Settings › Spelling**.
 
 # Settings {#einstellungen}
 
 **File › Settings** is divided into sections. Changes apply right away.
 
-- **General:** your name for comments; light, dark or system appearance; canvas; accent color; what appears at startup (the last opened file, the start page or a blank map); mini toolbar (on or off, toolbar or circle, position), animations and tooltips, separately for buttons with a label and for icons, plus the delay in seconds. If the system reduces motion, animations stay off here too. Under **Notices** you choose whether Mindfrei shows the reason when a function is not available, and how long the notice stays.
-- **Display:** zoom when opening (fit to window or 100 %), side panel and overview map. Under **Recent mind maps** you turn the list on or off, set its length (1 to 50) and clear it.
+- **General:** your name for comments; light, dark or system appearance; canvas; accent color; what appears at startup (the last opened file, the start page or a blank map); mini toolbar (on or off, toolbar or circle, position), animations and tooltips, separately for buttons with a label and for icons, plus the delay in seconds. If the system reduces motion, animations stay off here too. Under **Notices** you choose whether Mindfrei shows the reason when a function is not available, and how long the notice stays. When the pointer hovers over a font, a color or a design, the map already shows it; **Show live preview on the map** turns this off.
+- **Display:** zoom when opening (fit to window or 100 %), side panel and overview map. Under **Recent mind maps** you turn the list on or off, set its length (1 to 50) and clear it. **Show preview images** turns off the small images next to it.
 - **Edit:** what dragging and double-clicking an empty area do, what dragging a topic and the central topic moves, what copying includes and how topics, text from other programs and images are pasted. Also whether large images are shrunk when inserted (1600 pixels by default), whether clicking the link mark opens the link, and the undo steps (10 to 1000). While you are writing in a topic, Mindfrei adds a missing space after the end of a sentence when you paste; you can turn this off as well. This is also where you set whether copied cells become a table and pasted web addresses become links.
 - **Spelling:** checking as you type, the dictionary and AutoCorrect.
 - **Gantt:** what the timeline shows (year, calendar weeks with or without “W”, line at today’s date) and whether and how summary bars appear (shape, color, progress), plus baseline and overdue tasks.

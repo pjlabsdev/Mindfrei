@@ -79,7 +79,7 @@ pub(super) fn read(path: &std::path::Path) -> Result<Incoming, String> {
     if size > MAX_FILE {
         return Err("Die Datei ist zu groß für eine Einstellungsdatei".into());
     }
-    let text = std::fs::read_to_string(path).map_err(|e| e.to_string())?;
+    let text = mindfrei_core::disk::read_text(path).map_err(|e| e.to_string())?;
     let wrong = || "Das ist keine Einstellungsdatei von Mindfrei".to_string();
     if quick::import_text(&text).is_some() {
         return Err("Diese Datei enthält nur Symbolleiste und Tastenkürzel. Importieren Sie sie unter Datei › Einstellungen › Symbolleiste für den Schnellzugriff.".into());

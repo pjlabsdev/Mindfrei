@@ -203,6 +203,7 @@ pub static SVGS: &[(&str, &str)] = &[
     ("undo", include_str!("../../../../assets/ui-icons/undo.svg")),
     ("update", include_str!("../../../../assets/ui-icons/update.svg")),
     ("watermark", include_str!("../../../../assets/ui-icons/watermark.svg")),
+    ("readAloud", include_str!("../../../../assets/ui-icons/readAloud.svg")),
     ("wordCount", include_str!("../../../../assets/ui-icons/wordCount.svg")),
     ("zoom", include_str!("../../../../assets/ui-icons/zoom.svg")),
     ("zoom100", include_str!("../../../../assets/ui-icons/zoom100.svg")),

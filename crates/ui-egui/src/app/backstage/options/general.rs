@@ -40,6 +40,7 @@ pub(super) fn general(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             app.beh.mini.place = None;
         }
     });
+    check(ui, k, &mut app.beh.live_preview, "Livevorschau an der Map zeigen", Some("Schwebt der Zeiger in einem Menü über einer Schrift, einer Farbe oder einem Design, sieht die Map schon so aus. Erst der Klick ändert sie."));
     check(ui, k, &mut app.animations, "Animationen beim Klicken zeigen", Some("Reduziert das System Bewegungen (Bedienungshilfen), bleiben sie auch hier aus. Dann blinkt auch die Schreibmarke nicht."));
     check(ui, k, &mut app.beh.tip_buttons, "Infotext über Schaltflächen mit Beschriftung zeigen", Some("Der Infotext erklärt, was eine Schaltfläche oder ein Symbol tut, sobald die Maus darüber ruht."));
     check(ui, k, &mut app.beh.tip_icons, "Infotext über Symbolen ohne Beschriftung zeigen", None);
@@ -88,6 +89,13 @@ pub(super) fn display(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         Some("Ausgeschaltet verschwindet die Liste überall und neue Dateien kommen nicht dazu. „Liste leeren“ löscht auch die bisherigen Einträge, die Dateien selbst bleiben. Favoriten bleiben erhalten."),
     );
     Row::new("Anzahl der Einträge:").under(app.beh.recent_on).show(ui, k, |ui| syslook::spin(ui, &mut app.beh.recent_max, 1..=50, 1.0, 78.0, |d| d));
+    check(
+        ui,
+        k,
+        &mut app.beh.recent_previews,
+        "Vorschaubilder zeigen",
+        Some("Neben jeder Datei steht ein kleines Bild der Mindmap, groß beim Darüberfahren. Dateien mit Kennwort, sehr große Dateien und solche, die nur in der Cloud liegen, bekommen keines."),
+    );
     Row::new("Bisherige Einträge:").show(ui, k, |ui| {
         if ui.button_if(gate(!app.recent.is_empty(), "Die Liste ist schon leer"), "Liste leeren").clicked() {
             app.clear_recent();

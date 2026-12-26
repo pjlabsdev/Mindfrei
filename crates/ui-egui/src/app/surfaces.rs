@@ -160,8 +160,8 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
     ("Datei Neu", |p| page(p, backstage::Page::New)),
     ("Datei Öffnen", |p| page(p, backstage::Page::Open)),
     ("Datei Öffnen mit Liste", |p| {
-        for f in ["Urlaub.mm", "Projekt/Plan.mm", "Büro/Plan.mm"] {
-            p.app.remember(&std::env::temp_dir().join(f));
+        for f in recent_examples() {
+            p.app.remember(std::path::Path::new(&f));
         }
         page(p, backstage::Page::Open)
     }),
@@ -440,6 +440,21 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
 
 fn xml(p: &Probe) -> String {
     crate::mm::write(&p.app.s.map)
+}
+
+/// Dateien für die Liste der zuletzt geöffneten: drei Vorlagen, eine gibt es nicht mehr.
+pub(super) fn recent_examples() -> Vec<String> {
+    static FILES: std::sync::LazyLock<Vec<String>> = std::sync::LazyLock::new(|| {
+        let dir = std::env::temp_dir().join(format!("mindfrei-liste-{}", std::process::id()));
+        let _ = std::fs::create_dir_all(dir.join("Büro"));
+        let made = [(1, "Urlaub.mm"), (3, "Plan.mm"), (4, "Büro/Plan.mm")].map(|(i, name)| {
+            let to = dir.join(name);
+            engine::Session::new(crate::templates::template(i)).save_to(to.clone()).expect("Beispiel speichern");
+            to
+        });
+        made.into_iter().chain([dir.join("Weg.mm")]).map(|p| p.display().to_string()).collect()
+    });
+    FILES.clone()
 }
 
 pub(super) fn start(setup: Setup) -> Probe {

@@ -168,6 +168,24 @@ pub fn output(path: &Path, bytes: &[u8]) -> Result<()> {
     }
 }
 
+/// Kein gewöhnlicher Inhalt: ein Gerät oder eine Leitung (Pipe, Socket) zwischen Programmen
+const NO_FILE: &str = "Das ist ein Gerät oder eine Pipe, keine Datei";
+
+/// Liest eine Datei, die jemand ausgesucht hat. Ein Gerät oder eine Pipe wird abgelehnt: Darauf wartete
+/// das Programm sonst ohne Ende, oder der Speicher liefe voll.
+pub fn read(path: impl AsRef<Path>) -> Result<Vec<u8>> {
+    let path = path.as_ref();
+    if std::fs::metadata(path).is_ok_and(|m| !m.is_file() && !m.is_dir()) {
+        return Err(std::io::Error::new(ErrorKind::InvalidInput, NO_FILE));
+    }
+    std::fs::read(path)
+}
+
+/// Wie [`read`], als Text in UTF-8.
+pub fn read_text(path: impl AsRef<Path>) -> Result<String> {
+    String::from_utf8(read(path)?).map_err(|e| std::io::Error::new(ErrorKind::InvalidData, e))
+}
+
 /// Hält ein anderes Programm die Datei offen? Unter Windows sperrt zum Beispiel Excel, was es zeigt.
 fn in_use(e: &std::io::Error) -> bool {
     e.kind() == ErrorKind::ResourceBusy || cfg!(windows) && matches!(e.raw_os_error(), Some(32 | 33))
@@ -190,6 +208,21 @@ pub fn failed(path: &Path, e: &std::io::Error) -> String {
 #[cfg(all(test, unix))]
 mod tests {
     use super::*;
+
+    #[test]
+    fn devices_and_pipes_are_refused() {
+        let d = std::env::temp_dir().join(format!("mindfrei-pipe-{}", std::process::id()));
+        std::fs::create_dir_all(&d).unwrap();
+        let pipe = d.join("Plan.mm");
+        if std::process::Command::new("mkfifo").arg(&pipe).status().is_ok_and(|s| s.success()) {
+            assert!(crate::engine::Session::open(&pipe).is_err_and(|e| e.ends_with(NO_FILE)));
+            assert!(read_text(&pipe).is_err());
+        }
+        assert!(read("/dev/zero").is_err());
+        std::fs::write(d.join("a.txt"), "ä").unwrap();
+        assert_eq!(read_text(d.join("a.txt")).unwrap(), "ä");
+        std::fs::remove_dir_all(d).unwrap();
+    }
 
     #[test]
     fn a_failed_write_keeps_the_old_file() {

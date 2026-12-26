@@ -262,6 +262,7 @@ fn random_commands_keep_the_map_valid() {
                 && !c.id.contains("xport")
                 && !c.id.contains("mport")
                 && !c.id.starts_with("app.")
+                && c.id != "speech.read"
         })
         .collect();
 

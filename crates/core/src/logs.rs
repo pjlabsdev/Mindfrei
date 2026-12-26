@@ -84,7 +84,7 @@ pub fn read(dir: &Path, p: &Json) -> Result<Json> {
     let action = p.get("action").and_then(Json::as_u64).map(|n| format!("#{n}"));
     let query = text("query").map(str::to_lowercase);
     let limit = p.get("limit").and_then(Json::as_u64).unwrap_or(200).clamp(1, 5000) as usize;
-    let bytes = std::fs::read(path).map_err(|e| e.to_string())?;
+    let bytes = crate::disk::read(path).map_err(|e| e.to_string())?;
     let all = String::from_utf8_lossy(&bytes);
     let fits = |line: &&str| {
         let mut words = line.split_whitespace().skip(1);

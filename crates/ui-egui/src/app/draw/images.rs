@@ -130,7 +130,7 @@ impl ImageCache {
                     (true, Some(b)) if b.join(path).exists() => b.join(path),
                     _ => path.to_path_buf(),
                 };
-                let bytes = std::fs::read(&path).ok()?;
+                let bytes = mindfrei_core::disk::read(&path).ok()?;
                 let img = image::load_from_memory(&bytes).ok()?;
                 let mime = if key.to_lowercase().ends_with(".png") { "image/png" } else { "image/jpeg" };
                 // für SVG/PDF immer als PNG einbetten, wenn kein JPEG
