@@ -25,6 +25,13 @@ pub(super) fn svg_options_for(svg: &str) -> resvg::usvg::Options<'static> {
     resvg::usvg::Options { fontdb: db.clone(), ..Default::default() }
 }
 
+/// Das SVG, gelesen mit den Schriften des Exports.
+#[cfg(not(target_arch = "wasm32"))]
+pub(super) fn svg_tree(svg: &str) -> Result<resvg::usvg::Tree, String> {
+    let svg = fallback::one_by_one(svg);
+    resvg::usvg::Tree::from_str(&svg, &svg_options_for(&svg)).map_err(|e| e.to_string())
+}
+
 #[cfg(not(target_arch = "wasm32"))]
 fn export_fonts() -> resvg::usvg::fontdb::Database {
     use resvg::usvg::fontdb::{Database, Language, Source, Weight};
@@ -159,7 +166,7 @@ pub fn render_png(svg: &str) -> Result<Vec<u8>, String> {
 /// PNG mit `scale` Bildpunkten je Einheit; sehr große Blätter werden gröber, damit der Speicher reicht.
 #[cfg(not(target_arch = "wasm32"))]
 pub(super) fn render_png_at(svg: &str, scale: f32) -> Result<Vec<u8>, String> {
-    let tree = resvg::usvg::Tree::from_str(svg, &svg_options_for(svg)).map_err(|e| e.to_string())?;
+    let tree = svg_tree(svg)?;
     let size = tree.size();
     let most = (100.0e6 / (size.width() * size.height()).max(1.0)).sqrt();
     let scale = scale.min(16000.0 / size.width().max(size.height())).min(most.max(2.0));
@@ -240,9 +247,9 @@ pub fn render_pdf_multi(parts: &[(String, crate::page::Sheets)]) -> Result<Vec<u
     let mut chunks = Vec::new();
     let mut names: Vec<(String, Ref)> = Vec::new();
     for (k, (svg, sheets)) in parts.iter().enumerate() {
-        let tree = svg2pdf::usvg::Tree::from_str(svg, &svg_options_for(svg)).map_err(|e| e.to_string())?;
+        let tree = svg_tree(svg)?;
         let size = tree.size();
-        let (chunk, svg_ref) = svg2pdf::to_chunk(&tree, svg2pdf::ConversionOptions::default()).map_err(|e| format!("{e:?}"))?;
+        let (chunk, svg_ref) = with_any_font(|o| svg2pdf::to_chunk(&tree, o))?;
         let mut map = std::collections::HashMap::new();
         let chunk = chunk.renumber(|old| *map.entry(old).or_insert_with(|| alloc.bump()));
         let svg_id = *map.get(&svg_ref).ok_or("SVG fehlt im PDF")?;
@@ -310,8 +317,19 @@ pub(super) fn titled_pdf(pdf: Vec<u8>, title: &str, doc_props: &mindfrei_core::p
 }
 
 pub fn render_pdf(svg: &str) -> Result<Vec<u8>, String> {
-    let tree = svg2pdf::usvg::Tree::from_str(svg, &svg_options_for(svg)).map_err(|e| e.to_string())?;
-    svg2pdf::to_pdf(&tree, svg2pdf::ConversionOptions::default(), svg2pdf::PageOptions::default()).map_err(|e| format!("{e:?}"))
+    let tree = svg_tree(svg)?;
+    with_any_font(|o| svg2pdf::to_pdf(&tree, o, svg2pdf::PageOptions::default()))
+}
+
+/// Schriften des Systems, deren Zeichen Bilder sind, lassen sich nicht ins PDF einbetten. Dann
+/// kommt die Schrift als Umriss hinein, sonst gäbe es gar kein PDF.
+fn with_any_font<T>(make: impl Fn(svg2pdf::ConversionOptions) -> Result<T, svg2pdf::ConversionError>) -> Result<T, String> {
+    use svg2pdf::ConversionError::{InvalidFont, SubsetError};
+    let made = match make(svg2pdf::ConversionOptions::default()) {
+        Err(SubsetError(_) | InvalidFont(_)) => make(svg2pdf::ConversionOptions { embed_text: false, ..Default::default() }),
+        other => other,
+    };
+    made.map_err(|e| format!("{e:?}"))
 }
 
 thread_local! {

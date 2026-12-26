@@ -26,7 +26,9 @@ fn task(out: &mut String, map: &Map, id: NodeId, page: usize, stamp: &str) {
     let n = &map.nodes[id];
     let date = |key| n.attr(key).and_then(crate::model::normalize_date);
     let Some(end) = date(crate::model::TASK_END) else { return };
+    // vertauschte Angaben aus fremden Dateien: Einen Termin, der vor seinem Beginn endet, liest kein Kalender ein
     let start = date(crate::model::TASK_START).unwrap_or_else(|| end.clone());
+    let (start, end) = if start > end { (end, start) } else { (start, end) };
     let day = |iso: &str| iso.replace('-', "");
     line(out, "BEGIN:VEVENT");
     line(out, &format!("UID:{}@mindfrei", uid(map, id, page)));
