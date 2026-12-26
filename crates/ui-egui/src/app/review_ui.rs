@@ -135,7 +135,8 @@ impl Mindfrei {
         let some = !self.multi.is_empty();
         let ids = if some { self.targets() } else { self.s.map.preorder() };
         let c = self.s.map.count_words(&ids, self.review.count_notes);
-        let r = Dialog::new(tr("Wörter zählen")).width(300.0).button("Schließen", Role::Cancel).show(ctx, |ui| {
+        // wie in Word schließen Eingabetaste und Esc das Fenster
+        let r = Dialog::new(tr("Wörter zählen")).width(300.0).button("Schließen", Role::Default).show(ctx, |ui| {
             ui.label(egui::RichText::new(tr(if some { "Ausgewählte Punkte" } else { "Ganze Map" })).weak());
             ui.add_space(4.0);
             egui::Grid::new("pj_words").num_columns(2).spacing(vec2(24.0, 6.0)).show(ui, |ui| {
@@ -148,7 +149,7 @@ impl Mindfrei {
             ui.add_space(6.0);
             ui.sys_checkbox(&mut self.review.count_notes, tr("Notizen, Callouts und Kommentare mitzählen"));
         });
-        if r.cancel {
+        if r.cancel || r.pressed.is_some() {
             self.review.count = false;
         }
     }

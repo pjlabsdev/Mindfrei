@@ -3,7 +3,7 @@
 //! aus „Neu“ nur „N“ und aus dreimal Strg+Z ein Schritt. Solche Tasten warten deshalb auf das nächste Bild.
 
 use super::exact::is_modifier;
-use egui::{Context, Event, Id, Key, RawInput, Ui, ViewportId};
+use egui::{Context, Event, Id, Key, Modifiers, RawInput, Ui, ViewportId};
 use std::collections::HashMap;
 
 pub(super) fn install(ctx: &Context) {
@@ -23,6 +23,13 @@ pub(super) fn between_fields(ctx: &Context, between: bool) {
 pub(super) fn typing(ctx: &Context) -> bool {
     let id = Id::unique(("Tasten warten", ctx.viewport_id()));
     ctx.data(|d| d.get_temp(id)).unwrap_or(false) || ctx.input(|i| i.events.iter().any(pressed))
+}
+
+/// Zusatztasten, die nach allem bisher Gemeldeten gedrückt sind, auch wenn es noch wartet.
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+pub(super) fn held(ctx: &Context) -> Modifiers {
+    let id = Id::unique(("Zusatztasten warten", ctx.viewport_id()));
+    ctx.data(|d| d.get_temp::<Option<Modifiers>>(id)).flatten().unwrap_or_else(|| ctx.input(|i| i.modifiers))
 }
 
 fn pressed(e: &Event) -> bool {
@@ -58,6 +65,8 @@ impl egui::Plugin for InTurn {
             (input.events, q.waiting) = split(events, ctx.text_edit_focused());
         }
         ctx.data_mut(|d| d.insert_temp(Id::unique(("Tasten warten", input.viewport_id)), !q.waiting.is_empty()));
+        let held = q.waiting.iter().rev().find_map(|e| if let Event::ModifiersChanged(m) = e { Some(*m) } else { None });
+        ctx.data_mut(|d| d.insert_temp(Id::unique(("Zusatztasten warten", input.viewport_id)), held));
         if !q.waiting.is_empty() {
             ctx.request_repaint_of(input.viewport_id);
         }
@@ -130,7 +139,6 @@ fn acts_in_a_field(k: Key) -> bool {
 mod tests {
     use super::super::{surfaces::start, Map, Session};
     use super::*;
-    use egui::Modifiers;
 
     fn press(m: Modifiers, key: Key) -> Event {
         Event::Key { key, physical_key: Some(key), pressed: true, repeat: false, modifiers: m }
@@ -186,6 +194,17 @@ mod tests {
             p.frames([Key::Tab, back, Key::ArrowRight].map(|k| press(Modifiers::NONE, k)).to_vec(), 12);
             assert_eq!((p.app.s.map.preorder().len(), p.app.s.sel), (1, p.app.s.map.root));
         }
+    }
+
+    /// Wartet ein ⌘ noch, gilt es für das Kürzel der Mac-Menüleiste trotzdem schon als gedrückt.
+    #[test]
+    fn waiting_modifiers_count_as_held() {
+        let mut p = start(|_| {});
+        let cmd = Modifiers { mac_cmd: true, command: true, ..Modifiers::NONE };
+        p.frame(vec![press(Modifiers::NONE, Key::ArrowDown), press(Modifiers::NONE, Key::ArrowUp), Event::ModifiersChanged(cmd)]);
+        assert!(held(&p.ctx).command && !p.ctx.input(|i| i.modifiers.command));
+        p.frames(vec![Event::ModifiersChanged(Modifiers::NONE)], 4);
+        assert!(!held(&p.ctx).command);
     }
 
     #[test]
