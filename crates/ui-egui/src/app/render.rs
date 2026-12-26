@@ -288,11 +288,17 @@ pub fn render_pdf_multi(parts: &[(String, crate::page::Sheets)]) -> Result<Vec<u
 /// Gibt dem PDF Gliederung, Sprache und einen Titel, den Anzeigeprogramme statt des Dateinamens im Fenster zeigen. Gelingt das
 /// nicht, bleibt das PDF, wie es ist.
 #[cfg(not(target_arch = "wasm32"))]
-pub(super) fn titled_pdf(pdf: Vec<u8>, title: &str, tags: &[pdf_tags::Tag], lang: &str) -> Vec<u8> {
+pub(super) fn titled_pdf(pdf: Vec<u8>, title: &str, doc_props: &mindfrei_core::props::DocProps, tags: &[pdf_tags::Tag], lang: &str) -> Vec<u8> {
     use lopdf::{dictionary, text_string, Document, Object};
     let with_title = || -> lopdf::Result<Vec<u8>> {
         let mut doc = Document::load_mem(&pdf)?;
-        let info = doc.add_object(dictionary! { "Title" => text_string(title), "Creator" => text_string("Mindfrei") });
+        let mut about = dictionary! { "Title" => text_string(title), "Creator" => text_string("Mindfrei") };
+        for (key, v) in [("Author", &doc_props.author), ("Subject", &doc_props.subject), ("Keywords", &doc_props.keywords)] {
+            if !v.is_empty() {
+                about.set(key, text_string(v));
+            }
+        }
+        let info = doc.add_object(about);
         doc.trailer.set("Info", info);
         doc.catalog_mut()?.set("ViewerPreferences", dictionary! { "DisplayDocTitle" => Object::Boolean(true) });
         pdf_tags::apply(&mut doc, tags, lang)?;

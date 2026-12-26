@@ -2,6 +2,11 @@
 
 use super::*;
 
+/// Genau waagrecht oder senkrecht: der längere Teil des Wegs.
+pub(super) fn straight(way: Vec2) -> Vec2 {
+    if way.x.abs() >= way.y.abs() { vec2(way.x, 0.0) } else { vec2(0.0, way.y) }
+}
+
 impl Mindfrei {
     /// Fläche verschieben. Was gerade gezogen wird, bleibt dabei am Zeiger, der Auswahlrahmen beginnt
     /// weiter an derselben Stelle der Map.

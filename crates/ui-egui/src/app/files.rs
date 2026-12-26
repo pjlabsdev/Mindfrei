@@ -36,10 +36,15 @@ impl Mindfrei {
             n => format!("Geöffnet: {} ({} Punkte)", path.display(), n),
         };
         self.remember(path);
+        if self.s.read_only {
+            self.tell(notice::Kind::Partly, None, "Die Datei ist schreibgeschützt geöffnet. Zum Speichern unter ihrem Namen braucht es das Kennwort zum Ändern.");
+        }
     }
 
     pub(super) fn after_document_change(&mut self) {
         self.disk_conflict = false;
+        self.conflict_copies.clear();
+        self.fresh = Default::default();
         self.autosave_pause_until = 0.0;
         self.fit_next = true;
         self.open_fit = true;
@@ -208,8 +213,10 @@ impl Mindfrei {
             match r {
                 engine::UiRequest::Dialog("open") => self.request(Pending::Open),
                 engine::UiRequest::Dialog("password") => self.password_dlg = Some(protect::PasswordDlg::new(protect::PwKind::Set)),
-                engine::UiRequest::Dialog(_) => {
-                    self.save(true);
+                engine::UiRequest::Dialog(d) => {
+                    if !self.open_data_dialog(d) {
+                        self.save(true);
+                    }
                 }
                 engine::UiRequest::Edit(id) => self.start_edit(id, false, None),
             }
@@ -217,7 +224,7 @@ impl Mindfrei {
     }
 
     /// Ist ein Fenster offen, dessen Eingaben erst „OK“ übernimmt?
-    fn window_edits(&self) -> bool {
+    pub(super) fn window_edits(&self) -> bool {
         self.formula_edit.is_some() || self.tbl.dlg.is_some() || matches!(&self.sheet_dlg, Some(sheet_ui::SheetDlg::Fields(f)) if f.changed())
     }
 
@@ -286,6 +293,14 @@ impl Mindfrei {
         if !self.commit_document_edits() {
             return false;
         }
+        if self.s.read_only && !as_new && self.s.path.is_some() {
+            // AutoSpeichern bleibt still: gefragt wird, wenn jemand ausdrücklich speichert
+            if version_every == 0 {
+                self.confirm = false;
+                self.open_data_dialog("unlock");
+            }
+            return false;
+        }
         let path = if as_new || self.s.path.is_none() {
             #[cfg(not(target_arch = "wasm32"))]
             {
@@ -342,6 +357,8 @@ impl Mindfrei {
                 self.status = crate::i18n::tr("Nicht gespeichert: Die Datei liegt nicht mehr an ihrem Ort").into();
                 false
             }
+            // AutoSpeichern fragt nicht: Die fremde Fassung kommt gleich von selbst herein
+            Err(e) if e == crate::engine::CHANGED_ON_DISK && version_every > 0 && self.s.can_take_over() => false,
             Err(e) if e == crate::engine::CHANGED_ON_DISK => {
                 (self.disk_conflict, self.disk_gone, self.disk_merge) = (true, false, self.s.mergeable().is_ok());
                 self.status = crate::i18n::tr("Nicht gespeichert: Die Datei wurde von einem anderen Programm geändert").into();

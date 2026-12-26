@@ -191,6 +191,13 @@ pub(super) struct Behaviour {
     pub(super) live_preview: bool,
     /// fehlt beim Einfügen das Leerzeichen nach dem Satzende, eins ergänzen
     pub(super) paste_spacing: bool,
+    /// nach dem Einfügen den Knopf mit den Einfügeoptionen zeigen
+    pub(super) paste_button: bool,
+    /// Scrollgeschwindigkeit in Prozent
+    pub(super) scroll_wheel: u16,
+    pub(super) scroll_pad: u16,
+    /// auf dem Touchscreen schiebt ein Finger die Arbeitsfläche, statt auszuwählen
+    pub(super) finger_pans: bool,
     /// ein PDF nach dem Erstellen gleich öffnen
     pub(super) open_pdf: bool,
     /// neue und geöffnete Mindmaps bekommen ein eigenes Fenster, statt die offene zu ersetzen
@@ -236,6 +243,10 @@ impl Default for Behaviour {
             auto_quotes: true,
             live_preview: true,
             paste_spacing: true,
+            paste_button: true,
+            scroll_wheel: 100,
+            scroll_pad: 100,
+            finger_pans: true,
             open_pdf: true,
             own_window: true,
             save_dir: None,
@@ -247,6 +258,9 @@ impl Default for Behaviour {
 impl Behaviour {
     /// Zahlen in ihre Grenzen bringen (von Hand geänderte oder fremde Einstellungsdatei).
     pub(super) fn checked(mut self) -> Self {
+        for v in [&mut self.scroll_wheel, &mut self.scroll_pad] {
+            *v = (*v).clamp(*scrolling::RANGE.start(), *scrolling::RANGE.end());
+        }
         if self.image_edge > 0 {
             self.image_edge = self.image_edge.clamp(200, 8000);
         }
@@ -282,6 +296,9 @@ impl Mindfrei {
     /// Einstellungen anwenden, die außerhalb der Oberfläche wirken; in jedem Bild aufgerufen.
     pub(super) fn apply_behaviour(&mut self) {
         self.beh.apply();
+        if let Some(ctx) = &self.ctx {
+            scrolling::set(ctx, self.beh.scroll_wheel, self.beh.scroll_pad);
+        }
         self.s.trim_undo();
         self.recent.truncate(self.beh.recent_max);
     }
@@ -308,9 +325,14 @@ impl Mindfrei {
     pub(super) fn paste_foreign(&mut self, t: String, how: &str, links: bool) {
         // größer als eine Tabelle sein darf: dann lieber als Gliederung als gar nicht
         let fits = how != "table" || crate::model::parse_table(&crate::model::clean_text(&t)).is_ok();
-        let how = if fits { how } else { "outline" };
+        // „Nur Text“ ist eine Gliederung ohne Links
+        let plain = how == "plain";
+        let how = if fits && !plain { how } else { "outline" };
+        let html = self.clip.html.take();
+        let what = paste_button::What::Text(t.clone(), html.clone());
+        let into = self.s.sel;
         let mut p = json!({"text": t, "as": how, "links": links});
-        if let Some(html) = self.clip.html.take().filter(|_| how == "outline") {
+        if let Some(html) = html.filter(|_| how == "outline") {
             p["html"] = html.into();
         }
         if let Some(v) = self.exec("edit.paste", p) {
@@ -319,6 +341,7 @@ impl Mindfrei {
                 (_, true) => format!("{} eingefügt", v["inserted"]),
                 (_, false) => crate::i18n::tr("Zu viele Zellen für eine Tabelle, als Gliederung eingefügt").into(),
             };
+            self.note_paste(what, if plain { "plain" } else { how }, into);
             self.center_on = Some(self.s.sel);
         }
     }

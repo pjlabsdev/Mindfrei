@@ -251,3 +251,13 @@ fn the_center_exists_only_once() {
     drag(&mut a, root, UP, COPY, &[]);
     assert_eq!(a.s.map.preorder().len(), nodes);
 }
+
+#[test]
+fn shift_keeps_the_line() {
+    let (mut a, [one, ..]) = sample();
+    assert!(a.free_move);
+    frame(&mut a, vec![], Modifiers::NONE);
+    select(&mut a, &[one]);
+    let d = drag(&mut a, one, vec2(20.0, 130.0), Modifiers::SHIFT, &[one]);
+    assert!(d[0].x.abs() < 0.5 && d[0].y > 100.0, "{d:?}");
+}

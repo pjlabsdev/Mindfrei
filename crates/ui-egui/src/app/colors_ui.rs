@@ -33,6 +33,8 @@ pub(super) enum ColorTarget {
     Pen,
     /// Entwurf im Fenster hinter einem kleinen Pfeil des Menübands
     Details,
+    /// Farbe einer Regel (siehe data_ui), nach dem Feld
+    Rule(&'static str),
     /// Akzentfarbe der Oberfläche
     Accent,
 }
@@ -110,7 +112,7 @@ impl Mindfrei {
                 self.offer_map(cmd, params);
             }
             // Zellen, Stift, Entwürfe in Fenstern und die Akzentfarbe zeigen sich nicht an der Map
-            ColorTarget::Cells | ColorTarget::Pen | ColorTarget::Details | ColorTarget::Accent => {}
+            ColorTarget::Cells | ColorTarget::Pen | ColorTarget::Details | ColorTarget::Rule(_) | ColorTarget::Accent => {}
         }
     }
 
@@ -138,6 +140,7 @@ impl Mindfrei {
             }
             ColorTarget::Pen => self.tbl.line.color = color.filter(|c| !theme::is_no_color(Some(c))).unwrap_or("#000000").into(),
             ColorTarget::Details => self.set_details_color(color),
+            ColorTarget::Rule(what) => self.data.rule_color = Some((what, color.map(str::to_string))),
             ColorTarget::Accent => self.ui_accent = color.map(str::to_string),
         }
     }

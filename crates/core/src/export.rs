@@ -59,6 +59,9 @@ pub const DOCUMENTS: [&str; 16] = ["md", "opml", "html", "txt", "mm", "docx", "x
 pub fn document(map: &Map, format: &str, scope: Scope, pngs: Option<&[Vec<u8>]>) -> Result<Vec<u8>, String> {
     #[cfg(target_arch = "wasm32")]
     let _ = pngs;
+    // Verweise auf Quellen gehören in Dokumenten zum Text
+    let spelled = if matches!(format, "md" | "markdown" | "html" | "txt" | "outline" | "docx" | "pptx") { crate::sources::spelled_out(map) } else { None };
+    let map = spelled.as_ref().unwrap_or(map);
     let list = pages(map, scope);
     let maps: Vec<&Map> = list.iter().map(|p| p.1).collect();
     let join = |f: &dyn Fn(&Map) -> String| maps.iter().map(|m| f(m)).collect::<Vec<_>>().join("\n");
@@ -272,8 +275,15 @@ pub fn html(map: &Map) -> String {
 pub fn html_pages(maps: &[&Map]) -> String {
     let Some(map) = maps.first().copied() else { return String::new() };
     let title = escape(&map.nodes[map.root].text.replace('\n', " "));
+    let props = crate::props::DocProps::of(map);
+    let meta: String = [("author", &props.author), ("description", if props.subject.is_empty() { &props.comments } else { &props.subject }), ("keywords", &props.keywords)]
+        .iter()
+        .filter(|m| !m.1.is_empty())
+        .map(|(k, v)| format!("<meta name=\"{k}\" content=\"{}\">\n", escape(&v.replace('\n', " "))))
+        .collect();
+    let head = escape(&crate::props::DocProps::title_of(map));
     let mut s = format!(
-        "<!DOCTYPE html>\n<html lang=\"de\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>{title}</title>\n<style>\nbody{{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;max-width:860px;margin:40px auto;padding:0 20px;color:#242424;line-height:1.5}}\nh1{{color:#00838a}}details{{margin:2px 0 2px 18px}}summary{{cursor:pointer}}\n.leaf{{margin:2px 0 2px 32px}}.note{{color:#616161;font-size:.92em;margin:2px 0 4px 32px;white-space:pre-wrap}}\n.tag{{background:#ddf4f3;border-radius:8px;padding:0 7px;font-size:.8em;margin-left:6px}}.task{{color:#616161;font-size:.85em;margin-left:8px}}\n</style></head><body>\n<h1{root_anchor}>{title}</h1>\n",
+        "<!DOCTYPE html>\n<html lang=\"de\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>{head}</title>\n{meta}\n<style>\nbody{{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;max-width:860px;margin:40px auto;padding:0 20px;color:#242424;line-height:1.5}}\nh1{{color:#00838a}}details{{margin:2px 0 2px 18px}}summary{{cursor:pointer}}\n.leaf{{margin:2px 0 2px 32px}}.note{{color:#616161;font-size:.92em;margin:2px 0 4px 32px;white-space:pre-wrap}}\n.tag{{background:#ddf4f3;border-radius:8px;padding:0 7px;font-size:.8em;margin-left:6px}}.task{{color:#616161;font-size:.85em;margin-left:8px}}\n</style></head><body>\n<h1{root_anchor}>{title}</h1>\n",
         root_anchor = if map.nodes[map.root].uid.is_empty() { String::new() } else { format!(" id=\"{}\"", escape(&map.nodes[map.root].uid)) }
     );
     fn label(map: &Map, id: NodeId) -> String {

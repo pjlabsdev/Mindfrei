@@ -48,6 +48,23 @@ pub fn backup(path: &std::path::Path, keep: usize) -> Result<std::path::PathBuf>
 pub(crate) fn backup_at(path: &std::path::Path, keep: usize, stamp: &str) -> Result<std::path::PathBuf> {
     let dir = versions_dir(path);
     std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+    let target = copy_into(path, &dir, stamp)?;
+    let mut list = list_versions(path);
+    while list.len() > keep.max(1) {
+        let old = list.remove(0);
+        let _ = std::fs::remove_file(dir.join(old));
+    }
+    Ok(target)
+}
+
+/// Legt `file` als weitere Version in den Ordner `dir`, ohne ältere zu löschen.
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) fn backup_of(file: &std::path::Path, dir: &std::path::Path) -> Result<std::path::PathBuf> {
+    copy_into(file, dir, &stamp())
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn copy_into(path: &std::path::Path, dir: &std::path::Path, stamp: &str) -> Result<std::path::PathBuf> {
     let mut src = std::fs::File::open(path).map_err(|e| format!("{}: {e}", path.display()))?;
     let mut created = None;
     for n in 1..=9999u32 {
@@ -66,11 +83,6 @@ pub(crate) fn backup_at(path: &std::path::Path, keep: usize, stamp: &str) -> Res
         drop(f);
         let _ = std::fs::remove_file(&target);
         return Err(format!("{}: {e}", target.display()));
-    }
-    let mut list = list_versions(path);
-    while list.len() > keep.max(1) {
-        let old = list.remove(0);
-        let _ = std::fs::remove_file(dir.join(old));
     }
     Ok(target)
 }

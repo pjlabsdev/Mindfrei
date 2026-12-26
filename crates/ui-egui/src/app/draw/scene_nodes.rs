@@ -262,6 +262,7 @@ impl Scene<'_> {
                 continue;
             }
             let Some(path) = self.arrow_path(i) else { continue };
+            pen.fade(self.show.seen(a.from).min(self.show.seen(a.to)));
             // ohne eigene Farbe: Farbe der Beziehung aus dem Design
             let rel = design_of(self.map).map(|(d, _)| d.relation);
             let col = a.color.as_deref().and_then(parse_hex).or_else(|| rel.and_then(|r| design_paint(self.map, self.map.root, r.line))).unwrap_or(mix(self.theme.muted, self.theme.text, 0.3));

@@ -50,6 +50,7 @@ impl Scene<'_> {
             if self.clip.is_some_and(|c| !c.intersects(r)) {
                 continue;
             }
+            pen.fade(self.show.seen(p.id));
             let fill = self.panel_color(p);
             match p.ring {
                 Some(ring) => {

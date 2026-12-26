@@ -36,6 +36,7 @@ impl Session {
             ("task", "unlink") => (!crate::plan::entries(n).is_empty(), "die Aufgabe hat keinen Vorgänger"),
             ("task", "keepPlan") => (!crate::plan::tasks(&self.map).is_empty(), "noch keine Aufgaben mit Datum"),
             ("page", "delete") => (self.map.page_count() > 1, "die einzige Seite kann nicht gelöscht werden"),
+            ("inspect", "nearby") => (self.path.is_some(), "die Map ist noch nicht gespeichert"),
             ("file", "versions" | "backup" | "restoreVersion" | "mergeVersions") => (self.path.is_some(), "die Map ist noch nicht gespeichert"),
             ("macro", "stop" | "discard") => (self.recorder.is_some(), "es wird gerade kein Makro aufgezeichnet"),
             _ => return None,
@@ -176,8 +177,8 @@ mod tests {
         "edit.paste", "node.table", "node.split", "node.merge", "node.alignFree", "page.switch", "sheet.export", "spell.ignore", "table.case",
         "table.deleteCells", "table.insertCells", "table.quick", "table.sort", "text.format",
     ];
-    /// Wörterbuch und Zeichenkern gibt es im Test nicht
-    const NOT_HERE: [&str; 2] = ["grid.align", "spell.check"];
+    /// Wörterbuch, Zeichenkern und Zotero gibt es im Test nicht
+    const NOT_HERE: [&str; 3] = ["grid.align", "source.zotero", "spell.check"];
 
     /// Was die Liste ausschaltet, geht auch beim Ausführen nicht. Was sie anbietet, scheitert
     /// höchstens an einer fehlenden Angabe.

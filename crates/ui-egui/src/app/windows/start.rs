@@ -33,6 +33,7 @@ impl Mindfrei {
                     a.backstage = Some(backstage::Page::Home);
                 }
             }
+            Start::Twin => self.make_twin(&mut a),
             Start::Recovery => {
                 a.offer_recovery();
                 a.recovery.as_ref()?;

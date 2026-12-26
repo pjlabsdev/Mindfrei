@@ -13,7 +13,8 @@ mod draft;
 mod findings;
 pub mod links;
 mod pane;
-pub(super) use pane::first_line;
+pub(super) use findings::{more, row as list_row, MAX_ROWS};
+pub(super) use pane::{card, first_line};
 #[cfg(test)]
 mod change_tests;
 #[cfg(test)]
@@ -140,13 +141,13 @@ impl Mindfrei {
                 self.commit_edit();
                 self.review.count = true;
             }
-            _ => return self.run_change(id),
+            _ => return self.run_change(id) || self.run_data(id),
         }
         true
     }
 
     /// Punkt zeigen, auswählen und in die Mitte holen.
-    fn go_to(&mut self, id: NodeId) {
+    pub(super) fn go_to(&mut self, id: NodeId) {
         self.commit_edit();
         self.reveal(id);
         self.multi.clear();

@@ -31,6 +31,7 @@ pub fn xlsx(map: &Map) -> R<Vec<u8>> {
 
 /// Excel mit einem Arbeitsblatt je Seite.
 pub fn xlsx_pages(pages: &[(String, &Map)]) -> R<Vec<u8>> {
+    let Some((_, first)) = pages.first() else { return Err("keine Seite".into()) };
     let mut book = Book::default();
     // erst alle Seiten, dann die Tabellen: So behalten die Seiten ihre Namen
     for (title, _) in pages {
@@ -41,7 +42,7 @@ pub fn xlsx_pages(pages: &[(String, &Map)]) -> R<Vec<u8>> {
         let sheet = list::sheet(&mut book, map, None, &tables)?;
         book.set(i, sheet);
     }
-    book.finish(pages.first().map_or("", |(_, m)| &m.nodes[m.root].text))
+    book.finish(first)
 }
 
 /// Arbeitsmappe mit den gewählten Ansichten: Gantt-Diagramm und Kanban-Tafel als eigene Blätter,
@@ -128,7 +129,7 @@ fn workbook_on(map: &Map, sel: &Selection, today: i64) -> R<Vec<u8>> {
     if book.is_empty() {
         return Err(if sel.view == View::Gantt { "Keine Aufgaben mit Datum in dieser Auswahl" } else { "In dieser Auswahl gibt es nichts zu zeigen" }.into());
     }
-    book.finish(&map.nodes[map.root].text)
+    book.finish(&map)
 }
 
 /// Farben der Hauptäste festhalten: sie hängen an der Reihenfolge der Hauptäste.

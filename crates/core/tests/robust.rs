@@ -201,8 +201,18 @@ fn val(r: &mut R, key: &str, s: &Session) -> Value {
     }
 }
 
+/// Eigene Vorlagen, Standards und AutoKorrektur landen in einem eigenen Ordner statt in dem dieses Rechners.
+fn own_data_folder() -> std::path::PathBuf {
+    let dir = std::env::temp_dir().join(format!("mindfrei-zufall-{}", std::process::id()));
+    for name in ["HOME", "XDG_DATA_HOME", "APPDATA"] {
+        std::env::set_var(name, &dir);
+    }
+    dir
+}
+
 #[test]
 fn random_commands_keep_the_map_valid() {
+    let data = own_data_folder();
     let keys = [
         "id",
         "path",
@@ -308,6 +318,7 @@ fn random_commands_keep_the_map_valid() {
             assert!(back.is_ok(), "{} {pv}: {:?}", c.id, back.err());
         }
     }
+    let _ = std::fs::remove_dir_all(data);
     assert!(panics.is_empty(), "{panics:#?}");
 }
 

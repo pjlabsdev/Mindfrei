@@ -72,6 +72,7 @@ impl Probe {
         spoken::install(&ctx);
         in_turn::install(&ctx);
         notch::install(&ctx);
+        scrolling::install(&ctx);
         // ohne Update-Suche: sonst öffnet ein neueres Release im Netz ein Fenster über dem Menüband
         let mut app = Mindfrei::with_settings(&ctx, Settings { auto_update: false, behaviour: Behaviour { tip_delay: 0.0, ..Default::default() }, ..shots::settings() });
         app.s = Session::new(sample());

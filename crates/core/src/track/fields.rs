@@ -4,11 +4,12 @@ use super::*;
 use crate::model::{COMMENT, FONT_SCALE_MAX, FONT_SCALE_MIN};
 
 /// Eigene Eigenschaften, die zum Inhalt gehören, mit ihrem Namen
-const CONTENT_PROPS: [(&str, &str); 4] = [
+const CONTENT_PROPS: [(&str, &str); 5] = [
     (crate::model::P_ATTACH, "Anhang"),
     (crate::model::P_REMIND, "Erinnerung"),
     (crate::model::P_MILESTONE, "Meilenstein"),
     (crate::model::P_AFTER, "Vorgänger"),
+    (crate::sources::P_CITE, "Quellen"),
 ];
 
 /// Eigene Eigenschaften, die das Aussehen beschreiben, mit ihrem Namen

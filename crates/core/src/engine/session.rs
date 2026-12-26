@@ -6,7 +6,7 @@ impl Session {
     pub fn new(mut map: Map) -> Self {
         map.page_index = map.page_index.min(map.pages.len());
         let sel = map.root;
-        Session { map, path: None, dirty: false, dirty_before: false, sel, undo: History::default(), redo: History::default(), clipboard: None, ui_requests: Vec::new(), quiet: false, bundled: false, password: None, new_document: false, unchanged: None, disk: None, line: Default::default(), recorder: None, last: None, noting: false, author: String::new(), tracked: None, switched: false }
+        Session { map, path: None, dirty: false, dirty_before: false, sel, undo: History::default(), redo: History::default(), clipboard: None, ui_requests: Vec::new(), quiet: false, bundled: false, password: None, read_only: false, new_document: false, unchanged: None, disk: None, line: Default::default(), recorder: None, last: None, noting: false, author: String::new(), tracked: None, switched: false }
     }
 
     pub fn open(path: impl Into<PathBuf>) -> Result<Self> {
@@ -45,6 +45,7 @@ impl Session {
         let mut s = Session::new(map);
         s.password = password;
         s.line.opened(crate::merge::Stand::read(&text), &s.map);
+        s.read_only = crate::props::is_guarded(&s.map);
         Ok(s)
     }
 
@@ -85,6 +86,27 @@ impl Session {
     /// nachher verglichen zeigt es, ob ein Befehl etwas geändert hat.
     pub fn revision(&self) -> (u64, u64) {
         (self.undo.pushed(), self.redo.pushed())
+    }
+
+    /// Übernimmt den Stand derselben Mindmap aus einem anderen Fenster; die Auswahl bleibt. `false`: Es ist schon
+    /// derselbe.
+    pub fn follow(&mut self, o: &Session) -> bool {
+        let same_steps = self.revision() == o.revision();
+        let same_file = self.path == o.path && self.dirty == o.dirty && self.password == o.password && self.read_only == o.read_only && self.disk == o.disk && self.recorder.is_some() == o.recorder.is_some() && self.line.same(&o.line);
+        if same_steps && same_file && self.map == o.map {
+            return false;
+        }
+        let (sel, wishes) = (self.sel, std::mem::take(&mut self.ui_requests));
+        if same_steps {
+            // mitten im Ziehen: Der Verlauf ist noch derselbe
+            self.map = o.map.clone();
+            (self.path, self.password, self.disk, self.recorder) = (o.path.clone(), o.password.clone(), o.disk.clone(), o.recorder.clone());
+            (self.dirty, self.dirty_before, self.read_only, self.line) = (o.dirty, o.dirty_before, o.read_only, o.line.clone());
+        } else {
+            *self = o.clone();
+        }
+        (self.sel, self.ui_requests) = (sel, wishes);
+        true
     }
 
     pub fn reset_history(&mut self) {
@@ -479,6 +501,14 @@ impl Session {
             return Err("„Speichern unter“ schreibt .mm-Dateien – für andere Formate bitte „Exportieren“ verwenden".into());
         }
 
+        if self.read_only {
+            if self.path.as_deref().is_some_and(|own| same_file(own, &path)) {
+                return Err(crate::props::READ_ONLY.into());
+            }
+            // die Kopie gehört dem, der sie anlegt
+            crate::props::put(&mut self.map, crate::props::P_MODIFY, None);
+            self.read_only = false;
+        }
         // erst den Inhalt bilden: scheitert das, bleibt keine Zwischendatei liegen
         self.map.name_nodes();
         let stand = self.line.next(&self.map, &self.author);

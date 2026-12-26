@@ -219,6 +219,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             if i >= s.map.page_count() {
                 return Err(format!("Seite {} gibt es nicht", i.saturating_add(1)));
             }
+            crate::props::spread(&mut s.map);
             if i == at {
                 // zur Nachbarseite wechseln, dann die alte entfernen
                 let next = if at + 1 < s.map.page_count() { at + 1 } else { at - 1 };
