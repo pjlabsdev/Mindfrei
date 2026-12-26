@@ -51,6 +51,12 @@ impl Table {
             }
         }
         self.cells[m.row][m.col] = texts.join(" ");
+        if texts.len() > 1 {
+            // das nächste Rechnen würde die dazugekommenen Texte überschreiben
+            if let Some(f) = self.fmt.cells.get_mut(&(m.row, m.col)) {
+                *f = f.without_formula();
+            }
+        }
         // eine Farbe für den ganzen Bereich: die der linken oberen Zelle
         self.fmt.fills.retain(|(r, c, _)| !(m.contains(*r, *c) && (*r, *c) != (m.row, m.col)));
         self.fmt.cells.retain(|(r, c), _| !(m.contains(*r, *c) && (*r, *c) != (m.row, m.col)));

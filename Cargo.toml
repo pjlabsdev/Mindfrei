@@ -20,7 +20,7 @@ egui = { version = "0.38", features = ["monochrome_emoji_fonts"] }
 ecolor = "0.38"
 quick-xml = "0.42"
 serde = { version = "1", features = ["derive", "rc"] }
-serde_json = { version = "1", features = ["unbounded_depth"] }
+serde_json = { version = "1", features = ["unbounded_depth", "float_roundtrip"] }
 # tiefe Rekursion (Maps mit Tausenden Ebenen): Stapel bei Bedarf vergrößern
 stacker = "0.1"
 zip = { version = "2", default-features = false, features = ["deflate"] }

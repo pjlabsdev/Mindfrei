@@ -66,6 +66,7 @@ impl TableFmt {
         self.lines_h = turn(v);
         self.lines_v = turn(h);
         std::mem::swap(&mut self.widths, &mut self.heights);
+        self.flip_refs();
     }
 }
 
@@ -91,7 +92,9 @@ impl Table {
                 m.rows += 1;
             }
         }
-        self.fmt.remap(|r, c| Some((if r >= at { r + 1 } else { r }, c)));
+        let down = |(r, c): (usize, usize)| (if r >= at { r + 1 } else { r }, c);
+        self.fmt.remap(|r, c| Some(down((r, c))));
+        self.fmt.move_refs(|a| Some(down(a)), |a, b| Some((down(a), down(b))));
         self.fmt.insert_row_lines(at, rows, cols);
         for h in &mut self.fmt.heights {
             if h.0 >= at {
@@ -166,6 +169,9 @@ impl Table {
             }
         }
         self.fmt.remap(|x, c| (x != r).then_some((if x > r { x - 1 } else { x }, c)));
+        let up = |(x, c): (usize, usize)| (if x > r { x - 1 } else { x }, c);
+        // ein Bereich schrumpft um die Zeile, einer nur aus ihr fällt weg
+        self.fmt.move_refs(|a| (a.0 != r).then(|| up(a)), |a, b| (a.0 != r || b.0 != r).then(|| (up(a), if b.0 >= r { (b.0 - 1, b.1) } else { b })));
         self.fmt.delete_row_lines(r, rows);
         self.fmt.heights.retain(|h| h.0 != r);
         for h in &mut self.fmt.heights {
@@ -258,7 +264,7 @@ impl Table {
                 row.resize(cols, String::new());
             }
         }
-        self.fmt.remap(|r, c| {
+        let place = |(r, c): (usize, usize)| {
             if r < a.row || r >= a.row + a.rows || c < a.col {
                 Some((r, c))
             } else if insert {
@@ -266,6 +272,12 @@ impl Table {
             } else {
                 (c >= a.col + a.cols).then(|| (r, c - a.cols))
             }
+        };
+        self.fmt.remap(|r, c| place((r, c)));
+        // ein Bereich wandert nur mit, wenn er als Ganzes rückt
+        self.fmt.move_refs(place, |x, y| match (place(x), place(y)) {
+            (Some(p), Some(q)) if q.0 - p.0 == y.0 - x.0 && q.1.checked_sub(p.1) == Some(y.1 - x.1) => Some((p, q)),
+            _ => Some((x, y)),
         });
         Ok(())
     }

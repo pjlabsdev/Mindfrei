@@ -254,6 +254,61 @@ fn formulas_like_word() {
     assert_eq!((format_as(-0.001, "0,00", true), format_as(1234567.5, "#.##0", true), format_as(12.0, "0 %", true)), ("0,00".into(), "1.234.568".into(), "12 %".into()));
 }
 
+/// Zeilen einfügen, löschen, ordnen und spiegeln: Formeln rechnen weiter mit denselben Zellen.
+#[test]
+fn formulas_follow_their_cells() {
+    let formulas = |t: &Table| t.fmt.cells.iter().filter_map(|(k, f)| Some((cell_name(k.0, k.1), f.formula.clone()?))).collect::<Vec<_>>();
+    let is = |t: &Table, want: &[(&str, &str)]| assert_eq!(formulas(t), want.iter().map(|(a, b)| (a.to_string(), b.to_string())).collect::<Vec<_>>());
+    let mut t = Table::new(4, 4);
+    let rows: Vec<Vec<String>> = ["Posten;Menge;Preis;Betrag", "Versand;1;18", "Arbeit;8;65", "Summe"].iter().map(|l| l.split(';').map(String::from).collect()).collect();
+    t.paste(0, 0, &rows).unwrap();
+    for (r, c, f) in [(1, 3, "=B2*C2"), (2, 3, "=B3 * C3"), (3, 3, "=SUM(D2:D3)"), (3, 1, "=SUM(ABOVE)")] {
+        t.set_formula(r, c, Some(f), None).unwrap();
+    }
+    t.insert_row(1).unwrap();
+    is(&t, &[("D3", "=B3*C3"), ("D4", "=B4 * C4"), ("B5", "=SUM(ABOVE)"), ("D5", "=SUM(D3:D4)")]);
+    t.delete_row(1).unwrap();
+    t.insert_col(0).unwrap();
+    is(&t, &[("E2", "=C2*D2"), ("E3", "=C3 * D3"), ("C4", "=SUM(ABOVE)"), ("E4", "=SUM(E2:E3)")]);
+    t.delete_col(0).unwrap();
+    // nach dem Ordnen steht hinter jedem Posten weiter sein Betrag
+    t.sort(&[SortKey { col: 0, ..Default::default() }], true).unwrap();
+    assert_eq!((t.cells[1][0].as_str(), t.cells[1][3].as_str(), t.cells[3][0].as_str(), t.cells[3][3].as_str()), ("Arbeit", "520", "Versand", "18"));
+    is(&t, &[("D2", "=B2 * C2"), ("B3", "=SUM(ABOVE)"), ("D3", "=SUM(D2:D3)"), ("D4", "=B4*C4")]);
+    let mut t = Table::new(3, 2);
+    t.paste(0, 0, &[vec!["1".into()], vec!["2".into()]]).unwrap();
+    t.set_formula(2, 0, Some("=SUM(ABOVE)"), None).unwrap();
+    t.set_formula(2, 1, Some("=SUM(A1:A2)+A1"), None).unwrap();
+    t.transpose().unwrap();
+    is(&t, &[("C1", "=SUM(LEFT)"), ("C2", "=SUM(A1:B1)+A1")]);
+    assert_eq!((t.recalc(), t.cells[0][2].as_str(), t.cells[1][2].as_str()), (0, "3", "4"));
+    // eine Zelle fällt weg: Das Ergebnis bleibt stehen, die Formel geht
+    t.delete_col(0).unwrap();
+    is(&t, &[("B1", "=SUM(LEFT)")]);
+    assert_eq!(t.cells[1][1], "4");
+}
+
+#[test]
+fn chains_are_followed_and_circles_change_nothing() {
+    let mut t = Table::new(6, 1);
+    t.set_text(5, 0, "1").unwrap();
+    for r in (0..5).rev() {
+        t.set_formula(r, 0, Some(&format!("=A{}+1", r + 2)), None).unwrap();
+    }
+    t.set_text(5, 0, "10").unwrap();
+    assert_eq!((t.recalc(), t.cells[0][0].as_str()), (0, "15"));
+    t.set_formula(5, 0, Some("=A1"), None).unwrap();
+    let before = t.cells.clone();
+    assert!(t.recalc() > 0);
+    assert_eq!(t.cells, before);
+    // verbundene Texte überschreibt kein Rechnen mehr
+    let mut t = Table::new(1, 2);
+    t.set_formula(0, 0, Some("=1+1"), None).unwrap();
+    t.set_text(0, 1, "Stück").unwrap();
+    t.merge(0, 0, 1, 2).unwrap();
+    assert_eq!((t.recalc(), t.cells[0][0].as_str()), (0, "2 Stück"));
+}
+
 #[test]
 fn sort_text_numbers_and_dates() {
     let mut t = Table::new(1, 1);
