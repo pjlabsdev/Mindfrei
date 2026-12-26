@@ -76,6 +76,7 @@ fn record_the_side_panel_and_dragging() {
     });
     let mut a = app(m);
     a.s.sel = a1;
+    a.open_format_pane(crate::app::inspector::Page::Fill);
     a.mini_toolbar = false;
     let ctx = a.ctx.clone().unwrap();
     let mut time = 0.0;

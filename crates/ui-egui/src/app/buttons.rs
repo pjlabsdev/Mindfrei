@@ -469,7 +469,9 @@ const EXPECTED_NO_EFFECT: &[&str] = &[
     "Gestalten: Ausgleichen",
     "Ansicht: Papier › Papier hell",
     "Gestalten: Normal",
-    "Ansicht: Ebene 3",
+    "Ansicht: Nur bis Ebene 3 zeigen",
+    // der Griff wird gezogen, ein einfacher Klick tut nichts
+    "Ansicht: Formatleiste › Formatleiste verschieben (Doppelklick: zurück an den Punkt)",
     "Keine Kopfzeile",
     "Keine Fußzeile",
     // in den Tabellenfenstern schon gewählt; die Karte ist die Vorlage, die gerade gilt

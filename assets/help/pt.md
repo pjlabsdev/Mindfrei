@@ -86,14 +86,14 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 - `⌘` mais a roda do mouse aplica zoom; no trackpad você também pode pinçar com dois dedos.
 - Arrastar em um espaço vazio desenha um retângulo de seleção (nas configurações você pode trocar para mover a área de trabalho).
 - Um clique com o botão direito em um tópico ou no vazio abre um menu de contexto com os comandos adequados. Em um tópico, recortar, copiar e colar vêm primeiro; depois, o texto, **Adicionar** (link, comentário, nota …), **Fonte …** e **Parágrafo …**; se tiver uma imagem, também **Alterar imagem …** e **Salvar imagem …**.
-- Sobre o tópico selecionado aparece uma minibarra de formatação com fonte, tamanho, negrito e cor. Arraste-a pelos pontos na borda esquerda para um lugar fixo; um clique duplo neles a leva de volta ao tópico. O botão à direita a recolhe em um círculo, e um clique no círculo a expande de novo. Ative ou desative com um clique direito na área de trabalho vazia (**Mostrar/ocultar a minibarra de formatação**) ou nas configurações, em **Geral**.
+- Sobre o tópico selecionado aparece uma minibarra de formatação com fonte, tamanho, negrito e cor. Arraste-a pelos pontos na borda esquerda para um lugar fixo; um clique duplo neles a leva de volta ao tópico. O botão à direita a recolhe em um círculo, e um clique no círculo a expande de novo. Ative ou desative em **Exibir › Minibarra de formatação**, com um clique direito na área de trabalho vazia (**Mostrar/ocultar a minibarra de formatação**) ou nas configurações, em **Geral**.
 
 ## Barra de status e painel lateral
 
 - No canto inferior esquerdo aparecem mensagens, por exemplo quantos tópicos estão selecionados. Ao lado ficam as guias das páginas.
 - No canto inferior direito ficam **Foco**, as cinco exibições (mapa mental, esquema, Gantt, brainstorming, Kanban) e o controle de zoom com a porcentagem. Na exibição Gantt, o controle muda a escala de tempo; exibições sem zoom mostram o controle em cinza.
 - **Exibir › Propriedades** abre à direita um painel lateral onde você edita o texto, a nota, o link, a tarefa e outros dados do tópico selecionado. Um clique em um título recolhe ou expande a seção; isso fica salvo para todos os tópicos. Se estiver fechado, ele aparece sozinho assim que você clica em um tópico, em uma relação ou no carimbo. Clique em um ponto vazio do mapa e ele desaparece. Você pode desativar cada comportamento separadamente em **Arquivo › Configurações › Exibição**.
-- **Formatar tópico** no menu de contexto e no menu do Mac ou **Painel Formatar** na guia **Formatar** abrem à direita o painel de formatação, organizado como no Word e no Excel. **Opções de Forma** reúne preenchimento e linha, efeitos, e tamanho e propriedades, além das correções de imagem quando o tópico tem uma; **Opções de Texto**, fonte, preenchimento de texto e caixa de texto; **Conteúdo**, texto, nota, link e tarefa. Cada alteração vale na hora para todos os tópicos selecionados.
+- **Formatar tópico** no menu de contexto e no menu do Mac ou **Painel Formatar** na guia **Formatar** abrem à direita o painel de formatação, organizado como no Word e no Excel. **Conteúdo** reúne texto, nota, link e tarefa; **Opções de Forma**, preenchimento e linha, efeitos, e tamanho e propriedades, além das correções de imagem quando o tópico tem uma; **Opções de Texto**, fonte, preenchimento de texto e caixa de texto. Cada alteração vale na hora para todos os tópicos selecionados.
 - **Exibir › Mapa geral** mostra no canto inferior direito uma pequena visão geral; um clique nela leva até aquele ponto.
 
 # Criar e editar tópicos {#bearbeiten}
@@ -196,6 +196,7 @@ A interface e a área de trabalho são ajustadas separadamente:
 
 - **Grade:** grade no fundo. Ao ativá-la, abre-se a guia **Grade** com todas as configurações; se a grade já estiver ativa, a seta pequena no canto inferior direito do grupo abre a guia (capítulo sobre design, cores e página).
 - **Mapa geral:** pequena visão geral no canto inferior direito. A grade e o mapa geral só existem na exibição Mapa mental; nas outras exibições as duas caixas ficam esmaecidas.
+- **Minibarra de formatação:** mostra a minibarra junto ao tópico selecionado ou a oculta por completo, mesmo recolhida em um círculo. Também só existe na exibição Mapa mental.
 - **Propriedades:** painel lateral com todos os dados do tópico selecionado.
 
 # Conteúdos dos tópicos {#inhalte}

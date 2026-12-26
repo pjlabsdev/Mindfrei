@@ -86,14 +86,14 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 - `⌘` plus la molette zoome ; sur un trackpad, vous pouvez aussi pincer avec deux doigts.
 - Faire glisser dans le vide trace un rectangle de sélection (réglable dans les paramètres pour déplacer le canevas à la place).
 - Un clic droit sur un sujet ou dans le vide ouvre un menu contextuel avec les commandes adaptées. Pour un sujet, couper, copier et coller viennent en premier, puis le texte, **Ajouter** (lien, commentaire, note …), **Police …** et **Paragraphe …** ; s’il contient une image, aussi **Changer l'image …** et **Enregistrer l’image …**.
-- Une mini barre de mise en forme avec police, taille, gras et couleur apparaît au-dessus du sujet sélectionné. Faites-la glisser par les points de son bord gauche vers un emplacement fixe ; un double-clic sur ces points la ramène au sujet. Le bouton de droite la réduit en cercle, un clic sur le cercle la déploie de nouveau. Activez-la ou désactivez-la par un clic droit sur le canevas vide (**Afficher/masquer la mini barre de mise en forme**) ou dans les paramètres, sous **Général**.
+- Une mini barre de mise en forme avec police, taille, gras et couleur apparaît au-dessus du sujet sélectionné. Faites-la glisser par les points de son bord gauche vers un emplacement fixe ; un double-clic sur ces points la ramène au sujet. Le bouton de droite la réduit en cercle, un clic sur le cercle la déploie de nouveau. Activez-la ou désactivez-la sous **Affichage › Mini barre de mise en forme**, par un clic droit sur le canevas vide (**Afficher/masquer la mini barre de mise en forme**) ou dans les paramètres, sous **Général**.
 
 ## Barre d’état et panneau latéral
 
 - En bas à gauche s’affichent des messages, par exemple le nombre de sujets sélectionnés. À côté se trouvent les onglets des pages.
 - En bas à droite se trouvent **Focus**, les cinq vues (carte mentale, plan, Gantt, brainstorming, Kanban) et le curseur de zoom avec le pourcentage. Dans la vue Gantt, le curseur change l’échelle de temps ; les vues sans zoom l’affichent en gris.
 - **Affichage › Propriétés** ouvre à droite un panneau latéral où vous modifiez le texte, la note, le lien, la tâche et d’autres informations du sujet sélectionné. Un clic sur un titre plie ou déplie sa section ; ce choix est conservé pour tous les sujets. S’il est fermé, il apparaît de lui-même dès que vous cliquez sur un sujet, une relation ou le cartouche. Cliquez sur un endroit vide de la carte et il disparaît. Vous pouvez désactiver chacun de ces comportements sous **Fichier › Paramètres › Affichage**.
-- **Format** dans le menu contextuel et le menu du Mac ou **Volet Format** dans l’onglet **Format** ouvrent à droite le volet de format, organisé comme dans Word et Excel. **Options de forme** regroupe remplissage et trait, effets, taille et propriétés, ainsi que les corrections d’image si le sujet en contient une ; **Options de texte**, la police, le remplissage du texte et la zone de texte ; **Contenu**, le texte, la note, le lien et la tâche. Chaque modification s’applique aussitôt à tous les sujets sélectionnés.
+- **Format** dans le menu contextuel et le menu du Mac ou **Volet Format** dans l’onglet **Format** ouvrent à droite le volet de format, organisé comme dans Word et Excel. **Contenu** regroupe le texte, la note, le lien et la tâche ; **Options de forme**, remplissage et trait, effets, taille et propriétés, ainsi que les corrections d’image si le sujet en contient une ; **Options de texte**, la police, le remplissage du texte et la zone de texte. Chaque modification s’applique aussitôt à tous les sujets sélectionnés.
 - **Affichage › Vue d’ensemble** affiche en bas à droite une petite vue globale ; un clic dessus mène à cet endroit.
 
 # Créer et modifier des sujets {#bearbeiten}
@@ -196,6 +196,7 @@ L’interface et le canevas se règlent séparément :
 
 - **Grille :** grille en arrière-plan. L’activer ouvre l’onglet **Grille** avec tous les réglages ; si la grille est déjà active, la petite flèche en bas à droite du groupe l’ouvre (chapitre sur le design, les couleurs et la page).
 - **Vue d’ensemble :** petite vue globale en bas à droite. La grille et la vue d’ensemble n’existent que dans l’affichage Carte mentale ; dans les autres, les deux cases sont grisées.
+- **Mini barre de mise en forme :** affiche la mini barre près du sujet sélectionné ou la masque entièrement, même réduite en cercle. Elle aussi n’existe que dans l’affichage Carte mentale.
 - **Propriétés :** panneau latéral avec toutes les informations du sujet sélectionné.
 
 # Contenus des sujets {#inhalte}

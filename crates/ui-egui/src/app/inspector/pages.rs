@@ -1,4 +1,4 @@
-//! Formatbereich: Reiter „Formoptionen“, „Textoptionen“ und „Inhalt“, darunter wie in Office kleine
+//! Formatbereich: Reiter „Inhalt“, „Formoptionen“ und „Textoptionen“, darunter wie in Office kleine
 //! Symbole für die Seiten. Hier stehen auch die Zeilen, aus denen die Seiten gebaut sind.
 
 use super::*;
@@ -11,13 +11,13 @@ use serde_json::{Map as Fields, Value as Json};
 /// Seite des Formatbereichs
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub(in crate::app) enum Page {
-    #[default]
     Fill,
     Effects,
     Size,
     Picture,
     Font,
     TextBox,
+    #[default]
     Content,
 }
 
@@ -57,7 +57,7 @@ impl Mindfrei {
     /// Reiter und Seitensymbole unter dem Titel.
     pub(super) fn pane_tabs(&mut self, ui: &mut Ui) {
         let k = Tok::of(self.theme());
-        let groups = [(Page::Fill, "Formoptionen"), (Page::Font, "Textoptionen"), (Page::Content, "Inhalt")];
+        let groups = [(Page::Content, "Inhalt"), (Page::Fill, "Formoptionen"), (Page::Font, "Textoptionen")];
         // lange Übersetzungen: enger und kleiner, damit die Leiste nicht wächst
         let width = |ui: &Ui, size: f32| groups.iter().map(|g| ui.painter().layout_no_wrap(tr(g.1).into(), FontId::new(size, draw::ui_bold()), k.text).size().x).sum::<f32>();
         let room = ui.available_width();
