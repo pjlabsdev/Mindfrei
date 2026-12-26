@@ -291,6 +291,17 @@ pub fn speller(lang: &str) -> Option<Rc<RefCell<Speller>>> {
     made
 }
 
+/// Weckt die Prüfung des Systems im Hintergrund. Auf dem Mac startet sie beim ersten Wort ein eigenes
+/// Programm; ohne das stockt die App, sobald man den ersten Buchstaben tippt.
+pub fn warm_up() {
+    #[cfg(target_os = "macos")]
+    std::thread::spawn(|| {
+        if let Some(l) = system::languages().first() {
+            system::check(l, "Mindfrei");
+        }
+    });
+}
+
 /// Wörterbuch für `lang` aus Texten statt aus Dateien, nur in diesem Thread; für Tests.
 #[doc(hidden)]
 pub fn preload(lang: &str, aff: &str, dic: &str) {

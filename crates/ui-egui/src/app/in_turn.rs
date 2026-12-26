@@ -19,6 +19,16 @@ pub(super) fn between_fields(ctx: &Context, between: bool) {
     ctx.data_mut(|d| d.insert_temp(id, between));
 }
 
+/// Bringt dieses Bild Tasten mit, oder warten noch welche?
+pub(super) fn typing(ctx: &Context) -> bool {
+    let id = Id::unique(("Tasten warten", ctx.viewport_id()));
+    ctx.data(|d| d.get_temp(id)).unwrap_or(false) || ctx.input(|i| i.events.iter().any(pressed))
+}
+
+fn pressed(e: &Event) -> bool {
+    matches!(e, Event::Key { pressed: true, .. } | Event::Text(_) | Event::Copy | Event::Cut | Event::Paste(_) | Event::PasteImage(_))
+}
+
 #[derive(Default)]
 struct InTurn(HashMap<ViewportId, Queue>);
 
@@ -47,6 +57,7 @@ impl egui::Plugin for InTurn {
             q.waited = 0;
             (input.events, q.waiting) = split(events, ctx.text_edit_focused());
         }
+        ctx.data_mut(|d| d.insert_temp(Id::unique(("Tasten warten", input.viewport_id)), !q.waiting.is_empty()));
         if !q.waiting.is_empty() {
             ctx.request_repaint_of(input.viewport_id);
         }

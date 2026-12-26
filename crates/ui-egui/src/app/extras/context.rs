@@ -11,10 +11,7 @@ impl Mindfrei {
     /// gehören die Tasten ihm und nicht der Map dahinter; dann `true`. Nur Esc geht weiter.
     pub(in crate::app) fn menu_keys(&mut self, ctx: &egui::Context) -> bool {
         if egui::Popup::is_any_open(ctx) {
-            if ctx.input_mut(|i| exact::take(i, Modifiers::NONE, Key::ArrowDown)) {
-                // der erste Eintrag; von dort geht es mit den Pfeiltasten weiter
-                ctx.memory_mut(|m| m.move_focus(egui::FocusDirection::Next));
-            }
+            // durch die Einträge führt egui selbst: ↑ ↓ mit Umlauf, → ins Untermenü, ← zurück
             return !ctx.input(|i| i.key_pressed(Key::Escape));
         }
         let shift_f10 = |i: &mut egui::InputState| exact::take(i, Modifiers::SHIFT, Key::F10);
