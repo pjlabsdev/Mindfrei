@@ -158,6 +158,7 @@ impl Mindfrei {
             extended: Vec::new(),
             replace_notes: false,
             focus_tags: false,
+            focus_relation: false,
             present_fit: false,
             present_traverse: false,
             present_t0: 0.0,

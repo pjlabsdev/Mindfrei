@@ -48,7 +48,7 @@ Mindfrei ist aufgebaut wie ein Office-Programm: oben Titelleiste und Menüband, 
 
 ## Menüband und Register
 
-Das Menüband bündelt alle Befehle in Registern. Jedes Register hat Gruppen, zum Beispiel „Zwischenablage“ oder „Schriftart“. Wird das Fenster schmal, klappen Gruppen in einen Knopf mit Pfeil zusammen; nichts geht verloren. Register, die nicht mehr in die Zeile passen, stehen hinter dem Pfeil am Ende der Registerzeile. Der kleine Pfeil rechts unten in manchen Gruppen (zum Beispiel „Schriftart“, „Absatz“ und „Zoom“) öffnet ein Fenster mit allen Einstellungen der Gruppe.
+Das Menüband bündelt alle Befehle in Registern. Jedes Register hat Gruppen, zum Beispiel „Zwischenablage“ oder „Schriftart“. Wird das Fenster schmal, klappen Gruppen in einen Knopf mit Pfeil zusammen; nichts geht verloren. Register, die nicht mehr in die Zeile passen, stehen hinter dem Pfeil am Ende der Registerzeile. Der kleine Pfeil rechts unten in manchen Gruppen (zum Beispiel „Schriftart“, „Absatz“ und „Zoom“) öffnet, was über die Knöpfe hinausgeht: ein Fenster oder einen Bereich mit allen Einstellungen der Gruppe. Sie finden ihn auch bei „Rechtschreibung“ (Wörterbuch und AutoKorrektur), „Seite einrichten“ im Register **Papierformat** (alles zur Seite mit Vorschau), „Linie“ im Register **Linienformat** und „Anpassen“ im Register **Bildformat**.
 
 - **Datei:** Neu, Öffnen, Informationen, Speichern unter, Exportieren, Drucken, Einstellungen (Kapitel „Dateien, Speichern, Export und Druck“).
 - **Start:** Rückgängig, Zwischenablage, Schriftart, Absatz, Formatvorlagen und Bearbeiten.
@@ -444,7 +444,8 @@ Alle Punkte mit Start und Ende als Balken auf einer Zeitleiste, mit Verantwortli
 - **Exportieren › Als Tabelle** speichert die Aufgaben mit Zeitachse als Excel-Arbeitsmappe. In Excel wandern die Balken mit, wenn Sie Termine ändern. Verknüpfte Aufgaben rücken nach, wenn ein Vorgänger später endet; verschieben lassen sie sich dort über **Frühestens ab** und **Dauer**. Die Linie für heute und die Zeitachse laufen mit. Wahlweise gibt es CSV für andere Tabellenprogramme.
 - **Exportieren › Als PDF oder Bild** öffnet **Datei › Exportieren** mit dem Gantt-Diagramm als PDF oder Bild. Lange Pläne laufen über mehrere Blätter, die Zeitachse steht auf jedem.
 - In der Gruppe **Zeitachse** schalten Sie per Kontrollkästchen die **Heute-Linie** (rot, beim heutigen Datum), die Zeile **Jahr** und die Zeile **Kalenderwochen** (nach ISO 8601) ein und aus. Der Pfeil daneben legt fest, ob „KW“ vor der Wochenzahl steht („KW 52“ oder nur „52“); Export und Druck übernehmen das.
-- **Zeitachse und Sammelbalken einstellen:** Doppelklicken Sie oben auf die Zeitachse (Jahr, Monat, Kalenderwoche oder Tag) oder klicken Sie auf den kleinen Pfeil rechts unten in der Gruppe **Zeitachse**. Das Diagramm zeigt jede Änderung sofort, **Abbrechen** nimmt sie zurück. Dieselben Felder stehen unter **Datei › Einstellungen › Gantt** und gelten auch für Druck und Export.
+- **Zeitachse und Balken einstellen:** Doppelklicken Sie oben auf die Zeitachse (Jahr, Monat, Kalenderwoche oder Tag) oder klicken Sie auf den kleinen Pfeil rechts unten in der Gruppe **Zeitachse** oder **Balken**. Unter **Balken** stehen kritischer Pfad, Basisplan und Überfälliges sowie Form, Farbe und Fortschritt der Sammelbalken. Das Diagramm zeigt jede Änderung sofort, **Abbrechen** nimmt sie zurück. Dieselben Felder stehen unter **Datei › Einstellungen › Gantt** und gelten auch für Druck und Export.
+- Der kleine Pfeil bei **Aufgaben** zeigt rechts alle Angaben zur ausgewählten Aufgabe, der bei **Zeitskala** stellt den Zoom auf einen genauen Wert.
 
 ## Brainstorming
 

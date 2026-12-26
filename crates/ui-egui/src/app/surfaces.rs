@@ -300,7 +300,8 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
         cmd(p, "dialog.watermark")
     }),
     ("Zoom", |p| cmd(p, "dialog.zoom")),
-    ("Zeitachse und Sammelbalken", |p| cmd(p, "dialog.gantt")),
+    ("Zeitachse der Gantt-Ansicht", |p| cmd(p, "dialog.gantt")),
+    ("Balken der Gantt-Ansicht", |p| cmd(p, "dialog.ganttBars")),
     ("Weitere Befehle", |p| cmd(p, "quick.customize")),
     ("Farben", |p| {
         p.app.open_colors(colors_ui::ColorTarget::Sel("node.fill", "color"), Some("#336699"));

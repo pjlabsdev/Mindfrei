@@ -32,8 +32,8 @@ pub(super) enum Details {
     Fill(FillTab, Box<FillLook>, Box<FillLook>),
     Watermark(Box<WatermarkDraft>, Box<WatermarkDraft>),
     Zoom(ZoomTo, f32),
-    /// Zeitachse und Sammelbalken der Gantt-Ansicht: wirkt sofort, Abbrechen stellt diesen Stand wieder her
-    Gantt(GanttShow),
+    /// Zeitachse und Balken der Gantt-Ansicht: wirkt sofort, Abbrechen stellt diesen Stand wieder her
+    Gantt(GanttTab, GanttShow),
 }
 
 /// Welcher Teil des Registers Format gezeigt wird
@@ -41,6 +41,13 @@ pub(super) enum Details {
 pub(super) enum Part {
     Font,
     Paragraph,
+}
+
+/// Registerkarten im Fenster der Gantt-Ansicht; jeder kleine Pfeil öffnet seine
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub(super) enum GanttTab {
+    Axis,
+    Bars,
 }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -82,10 +89,10 @@ impl Mindfrei {
                 self.details = Some(Details::Zoom(ZoomTo::Percent, (self.view_zoom().unwrap_or(1.0) * 100.0).round()));
                 return true;
             }
-            "dialog.gantt" => {
+            "dialog.gantt" | "dialog.ganttBars" => {
                 self.commit_edit();
                 self.view = View::Gantt;
-                self.details = Some(Details::Gantt(self.gantt));
+                self.details = Some(Details::Gantt(if id == "dialog.gantt" { GanttTab::Axis } else { GanttTab::Bars }, self.gantt));
                 return true;
             }
             _ => return false,
@@ -191,14 +198,27 @@ impl Mindfrei {
                 }
                 r
             }
-            Details::Gantt(before) => {
-                let r = buttons(Dialog::new(tr("Zeitachse und Sammelbalken")).width(380.0)).show(ctx, |ui| {
-                    heading(ui, "Zeitachse");
-                    backstage::axis_fields(self, ui, backstage::DIALOG_LABEL_W);
-                    heading(ui, "Sammelbalken");
-                    backstage::summary_fields(self, ui, backstage::DIALOG_LABEL_W);
-                    heading(ui, "Soll-Ist");
-                    backstage::plan_fields(self, ui);
+            Details::Gantt(tab, before) => {
+                let r = buttons(Dialog::new(tr("Zeitachse und Balken")).width(380.0)).show(ctx, |ui| {
+                    let k = ribbon::Tok::palette(ui.visuals().dark_mode);
+                    ui.horizontal(|ui| {
+                        ui.spacing_mut().item_spacing.x = 18.0;
+                        for (t, name) in [(GanttTab::Axis, "Zeitachse"), (GanttTab::Bars, "Balken")] {
+                            if syslook::page_tab(ui, &k, *tab == t, tr(name), 13.0) {
+                                *tab = t;
+                            }
+                        }
+                    });
+                    ui.add_space(8.0);
+                    match tab {
+                        GanttTab::Axis => backstage::axis_fields(self, ui, backstage::DIALOG_LABEL_W),
+                        GanttTab::Bars => {
+                            heading(ui, "Aufgaben");
+                            backstage::plan_fields(self, ui);
+                            heading(ui, "Sammelbalken");
+                            backstage::summary_fields(self, ui, backstage::DIALOG_LABEL_W);
+                        }
+                    }
                 });
                 if r.is("OK") {
                     return;

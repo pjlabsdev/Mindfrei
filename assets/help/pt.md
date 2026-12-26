@@ -48,7 +48,7 @@ O Mindfrei é organizado como um programa de escritório: barra de título e fai
 
 ## Faixa de opções e guias
 
-A faixa de opções reúne todos os comandos em guias. Cada guia tem grupos, por exemplo “Área de transferência” ou “Fonte”. Quando a janela fica estreita, grupos se recolhem em um botão com seta; nada se perde. As guias que não cabem mais na linha ficam atrás da seta no fim da linha de guias. A pequena seta no canto inferior direito de alguns grupos (por exemplo “Fonte”, “Parágrafo” e “Zoom”) abre uma janela com todas as configurações do grupo.
+A faixa de opções reúne todos os comandos em guias. Cada guia tem grupos, por exemplo “Área de transferência” ou “Fonte”. Quando a janela fica estreita, grupos se recolhem em um botão com seta; nada se perde. As guias que não cabem mais na linha ficam atrás da seta no fim da linha de guias. A pequena seta no canto inferior direito de alguns grupos (por exemplo “Fonte”, “Parágrafo” e “Zoom”) abre o que vai além dos botões: uma janela ou um painel com todas as configurações do grupo. Ela também está em “Ortografia” (dicionário e correção automática), “Configurar página” na guia **Tamanho do papel** (tudo sobre a página com visualização), “Linha” na guia **Formato da linha** e “Ajustar” na guia **Formato de Imagem**.
 
 - **Arquivo:** Novo, Abrir, Informações, Salvar como, Exportar, Imprimir, Configurações (capítulo “Arquivos, salvamento, exportação e impressão”).
 - **Página Inicial:** Desfazer, Área de transferência, Fonte, Parágrafo, Estilos e Edição.
@@ -444,7 +444,8 @@ Todos os tópicos com início e fim como barras em uma linha do tempo, com respo
 - **Exportar › Como tabela** salva as tarefas com linha do tempo como pasta de trabalho do Excel. No Excel, as barras acompanham as datas alteradas. As tarefas vinculadas são adiadas quando uma predecessora termina mais tarde; para movê-las, altere **Frühestens ab** (início mais cedo) ou **Dauer** (duração). A linha de hoje e a linha do tempo também acompanham. CSV para outras planilhas também está disponível.
 - **Exportar › Como PDF ou imagem** abre **Arquivo › Exportar** com o diagrama de Gantt como PDF ou imagem. Planos longos ocupam várias folhas, com a linha do tempo em cada uma.
 - No grupo **Linha do tempo**, as caixas ligam e desligam a **Linha de hoje** (vermelha, na data de hoje), a linha **Ano** e a linha **Semanas do calendário** (ISO 8601). A seta ao lado define se “S” aparece antes do número da semana (“S52” ou só “52”); a exportação e a impressão seguem essa escolha.
-- **Configurar a linha do tempo e as barras de resumo:** clique duas vezes na linha do tempo, no alto (ano, mês, semana ou dia) ou clique na pequena seta no canto inferior direito do grupo **Linha do tempo**. O diagrama mostra cada mudança na hora e **Cancelar** a desfaz. Os mesmos campos ficam em **Arquivo › Configurações › Gantt** e valem também para impressão e exportação.
+- **Configurar a linha do tempo e as barras:** clique duas vezes na linha do tempo, no alto (ano, mês, semana ou dia) ou clique na pequena seta no canto inferior direito do grupo **Linha do tempo** ou **Barras**. Em **Barras** ficam o caminho crítico, a linha de base e os atrasos, além da forma, da cor e do progresso das barras de resumo. O diagrama mostra cada mudança na hora e **Cancelar** a desfaz. Os mesmos campos ficam em **Arquivo › Configurações › Gantt** e valem também para impressão e exportação.
+- A pequena seta de **Tarefas** mostra à direita todos os dados da tarefa selecionada; a de **Escala de tempo** ajusta o zoom para um valor exato.
 
 ## Brainstorming
 

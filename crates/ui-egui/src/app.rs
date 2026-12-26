@@ -307,6 +307,8 @@ pub struct Mindfrei {
     last_find: String,
     replace_notes: bool,
     focus_tags: bool,
+    /// Beschriftung der ausgewählten Beziehung in der Seitenleiste ansteuern
+    focus_relation: bool,
     present_fit: bool,
     /// Präsentation „Ast für Ast“ statt Folien
     present_traverse: bool,

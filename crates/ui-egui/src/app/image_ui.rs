@@ -37,6 +37,7 @@ impl Mindfrei {
                 let steps = self.targets().into_iter().filter_map(|i| Some(("node.image", json!({"id": i, "file": key(i)?})))).collect();
                 self.run_steps(id, steps);
             }
+            "image.format" => self.open_format_pane(inspector::Page::Picture),
             "image.copy" => self.copy_picture(),
             "image.saveAs" => self.save_picture(),
             "image.tab" => {

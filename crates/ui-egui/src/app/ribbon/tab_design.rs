@@ -68,7 +68,7 @@ pub(super) fn tab_design(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             });
         }
     });
-    let open = group_launch(ui, k, "Linie", "Form und Linie der Map: Form, Linienführung, Farben und Abstand", |ui| {
+    let open = group_launch(ui, k, "Linie", ("dialog.mapLook", "Form und Linie der Map: Form, Linienführung, Farben und Abstand"), |ui| {
         let st = app.s.map.style.clone();
         column(ui, |ui| {
             // alle Linienformen in einer Auswahl (spart Platz im Menüband)

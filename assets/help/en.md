@@ -48,7 +48,7 @@ Mindfrei is laid out like an office program: title bar and ribbon at the top, th
 
 ## Ribbon and tabs
 
-The ribbon groups all commands into tabs. Each tab has groups, for example “Clipboard” or “Font”. When the window gets narrow, groups collapse into a button with an arrow; nothing gets lost. Tabs that no longer fit in the row are behind the arrow at the end of the tab row. The small arrow at the bottom right of some groups (such as “Font”, “Paragraph” and “Zoom”) opens a window with all settings of the group.
+The ribbon groups all commands into tabs. Each tab has groups, for example “Clipboard” or “Font”. When the window gets narrow, groups collapse into a button with an arrow; nothing gets lost. Tabs that no longer fit in the row are behind the arrow at the end of the tab row. The small arrow at the bottom right of some groups (such as “Font”, “Paragraph” and “Zoom”) opens what goes beyond the buttons: a window or pane with all settings of the group. You also find it at “Spelling” (dictionary and AutoCorrect), “Page setup” in the **Paper size** tab (everything about the page with a preview), “Line” in the **Line Format** tab and “Adjust” in the **Picture Format** tab.
 
 - **File:** New, Open, Info, Save As, Export, Print, Settings (chapter “Files, saving, export and printing”).
 - **Home:** Undo, Clipboard, Font, Paragraph, Styles and Editing.
@@ -444,7 +444,8 @@ All topics with a start and end as bars on a timeline, with owner and progress. 
 - **Export › As table** saves the tasks with a timeline as an Excel workbook. In Excel the bars follow when you change dates. Linked tasks move back when a predecessor ends later; to move them there, change **Frühestens ab** (earliest start) or **Dauer** (duration). The line for today and the timeline keep up as well. CSV for other spreadsheet programs is also available.
 - **Export › As PDF or image** opens **File › Export** with the Gantt chart as PDF or image. Long plans run over several sheets, with the timeline on each of them.
 - In the **Timeline** group, checkboxes turn the **Today line** (red, at today’s date), the **Year** row and the **Calendar weeks** row (ISO 8601) on and off. The arrow next to it sets whether “W” stands before the week number (“W52” or just “52”); export and print follow this.
-- **Set up the timeline and summary bars:** double-click the timeline at the top (year, month, calendar week or day) or click the small arrow at the bottom right of the **Timeline** group. The chart shows every change at once, **Cancel** takes it back. The same fields are under **File › Settings › Gantt** and also apply to printing and export.
+- **Set up the timeline and bars:** double-click the timeline at the top (year, month, calendar week or day) or click the small arrow at the bottom right of the **Timeline** or **Bars** group. **Bars** holds the critical path, baseline and overdue tasks as well as the shape, color and progress of the summary bars. The chart shows every change at once, **Cancel** takes it back. The same fields are under **File › Settings › Gantt** and also apply to printing and export.
+- The small arrow at **Tasks** shows all details of the selected task on the right; the one at **Time scale** sets the zoom to an exact value.
 
 ## Brainstorming
 

@@ -3854,11 +3854,11 @@ Wie der Ast	Comme la branche
 Fortschritt im Sammelbalken zeigen	Afficher l’avancement dans la barre récapitulative
 Ein Sammelbalken reicht vom ersten Start bis zum letzten Ende aller Aufgaben unter einem Thema.	Une barre récapitulative va du premier début à la dernière fin de toutes les tâches d’un sujet.
 Gilt auch für Druck und Export. Ein Doppelklick auf die Zeitachse der Gantt-Ansicht öffnet dieselben Einstellungen.	S’applique aussi à l’impression et à l’export. Un double-clic sur la frise chronologique de la vue Gantt ouvre les mêmes paramètres.
-Doppelklicken, um Zeitachse und Sammelbalken einzustellen	Double-cliquez pour régler la frise chronologique et les barres récapitulatives
-Zeitachse und Sammelbalken	Frise chronologique et barres récapitulatives
-Zeitachse und Sammelbalken …	Frise chronologique et barres récapitulatives …
+Doppelklicken, um die Zeitachse einzustellen	Double-cliquez pour régler la frise chronologique
+Zeitachse und Balken	Frise chronologique et barres
+Zeitachse und Balken …	Frise chronologique et barres …
 Gantt: Sammelbalken ein/aus	Gantt : barres récapitulatives oui/non
-Gantt: Zeitachse und Sammelbalken einstellen	Gantt : régler la frise chronologique et les barres récapitulatives
+Gantt: Zeitachse einstellen	Gantt : régler la frise chronologique
 Anzeige	Affichage
 Name, Aussehen und Start von Mindfrei festlegen.	Définir votre nom, l’apparence et le démarrage de Mindfrei.
 Festlegen, was im Fenster zu sehen ist.	Choisir ce qui est affiché dans la fenêtre.
@@ -4571,7 +4571,7 @@ Zeitskala: jeder Tag einzeln	Échelle de temps : chaque jour
 Zeitskala: Wochen gut lesbar	Échelle de temps : semaines bien lisibles
 Zeitskala: viele Monate auf einen Blick	Échelle de temps : de nombreux mois en un coup d’œil
 Den ganzen Plan ins Fenster einpassen; stufenlos mit ⌘ und Mausrad	Ajuster le plan entier à la fenêtre ; en continu avec ⌘ et la molette
-Zeitachse, Sammelbalken und Soll-Ist-Vergleich im Einzelnen einstellen	Régler en détail la frise chronologique, les barres récapitulatives et la comparaison avec le plan
+Zeitachse im Einzelnen einstellen: Jahr, Kalenderwochen und Heute-Linie	Régler la frise chronologique en détail : année, semaines et ligne du jour
 Balken über zusammengehörigen Aufgaben, vom ersten Start bis zum letzten Ende	Barres au-dessus des tâches liées, du premier début à la dernière fin
 Überfälliges rot	Retards en rouge
 Aufgaben, deren Ende vorbei ist und die noch nicht fertig sind, rot zeigen	Afficher en rouge les tâches dont la fin est passée et qui ne sont pas terminées
@@ -4655,3 +4655,14 @@ Es ist nur ein Fenster offen	Une seule fenêtre est ouverte
 Im Browser gibt es nur ein Fenster	Dans le navigateur, il n’y a qu’une fenêtre
 Neue und geöffnete Mindmaps in einem eigenen Fenster zeigen	Afficher les cartes nouvelles ou ouvertes dans leur propre fenêtre
 So bleiben mehrere Mindmaps nebeneinander offen. Ausgeschaltet ersetzt eine neue oder geöffnete Mindmap die bisherige im selben Fenster.	Plusieurs cartes restent ainsi ouvertes côte à côte. Si l’option est désactivée, une carte nouvelle ou ouverte remplace la carte actuelle dans la même fenêtre.
+Gantt: Balken einstellen	Gantt : régler les barres
+Balken im Einzelnen einstellen: Form, Farbe und Fortschritt der Sammelbalken, kritischer Pfad, Überfälliges und Basisplan	Régler les barres en détail : forme, couleur et avancement des barres récapitulatives, chemin critique, retards et plan de référence
+Kritischen Pfad hervorheben	Mettre en évidence le chemin critique
+Alle Angaben zur ausgewählten Aufgabe: Termine, Verantwortlich, Fortschritt und Erinnerung	Toutes les données de la tâche sélectionnée : dates, responsable, avancement et rappel
+Zoom der Zeitskala: feste Stufen, ganzer Plan oder eigener Wert	Zoom de l’échelle de temps : niveaux fixes, plan entier ou valeur libre
+Beziehung formatieren: Beschriftung, Form, Strichart, Pfeile, Stärke und Farbe rechts im Bereich	Mettre en forme la relation : étiquette, forme, type de trait, flèches, épaisseur et couleur dans le volet de droite
+Bild formatieren	Mettre en forme l’image
+Bild formatieren: Helligkeit, Kontrast, Sättigung und Transparenz rechts im Bereich	Mettre en forme l’image : luminosité, contraste, saturation et transparence dans le volet de droite
+Alles zur Seite mit Vorschau: Papier, Ränder, Skalierung, Kopf- und Fußzeile, Rahmen und Schriftkopf	Tout sur la page avec aperçu : papier, marges, échelle, en-tête et pied de page, cadre et cartouche
+Einstellungen der Rechtschreibung: Wörterbuch und AutoKorrektur	Paramètres d’orthographe : dictionnaire et correction automatique
+Rechtschreibung und AutoKorrektur einstellen	Régler l’orthographe et la correction automatique

@@ -79,7 +79,7 @@ pub(in crate::app) fn tab_table_layout(app: &mut Mindfrei, ui: &mut Ui, k: &Tok)
             }
         });
     });
-    let open = group_launch(ui, k, "Zellengröße", "Ausrichtung, Abstände, Zeilenhöhe und Spaltenbreite", |ui| {
+    let open = group_launch(ui, k, "Zellengröße", ("table.props", "Ausrichtung, Abstände, Zeilenhöhe und Spaltenbreite"), |ui| {
         table_fit_button(app, ui, k);
         column(ui, |ui| {
             cell_size_fields(app, ui, k);

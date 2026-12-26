@@ -48,7 +48,7 @@ Mindfrei está organizado como un programa de oficina: barra de título y cinta 
 
 ## Cinta y pestañas
 
-La cinta agrupa todos los comandos en pestañas. Cada pestaña tiene grupos, por ejemplo «Portapapeles» o «Fuente». Si la ventana se estrecha, los grupos se pliegan en un botón con flecha; no se pierde nada. Las pestañas que ya no caben en la fila están tras la flecha al final de la fila de pestañas. La pequeña flecha abajo a la derecha de algunos grupos (por ejemplo «Fuente», «Párrafo» y «Zoom») abre una ventana con todos los ajustes del grupo.
+La cinta agrupa todos los comandos en pestañas. Cada pestaña tiene grupos, por ejemplo «Portapapeles» o «Fuente». Si la ventana se estrecha, los grupos se pliegan en un botón con flecha; no se pierde nada. Las pestañas que ya no caben en la fila están tras la flecha al final de la fila de pestañas. La pequeña flecha abajo a la derecha de algunos grupos (por ejemplo «Fuente», «Párrafo» y «Zoom») abre lo que va más allá de los botones: una ventana o un panel con todos los ajustes del grupo. También está en «Ortografía» (diccionario y autocorrección), «Configurar página» en la pestaña **Tamaño de papel** (todo sobre la página con vista previa), «Línea» en la pestaña **Formato de línea** y «Ajustar» en la pestaña **Formato de imagen**.
 
 - **Archivo:** Nuevo, Abrir, Información, Guardar como, Exportar, Imprimir, Configuración (capítulo «Archivos, guardado, exportación e impresión»).
 - **Inicio:** Deshacer, Portapapeles, Fuente, Párrafo, Estilos y Edición.
@@ -444,7 +444,8 @@ Todos los temas con inicio y fin como barras en una línea de tiempo, con respon
 - **Exportar › Como tabla** guarda las tareas con línea de tiempo como libro de Excel. En Excel, las barras se mueven al cambiar las fechas. Las tareas vinculadas se retrasan si una predecesora termina más tarde; para moverlas allí, cambie **Frühestens ab** (inicio más temprano) o **Dauer** (duración). La línea de hoy y la línea de tiempo también se actualizan. También se puede elegir CSV para otras hojas de cálculo.
 - **Exportar › Como PDF o imagen** abre **Archivo › Exportar** con el diagrama de Gantt como PDF o imagen. Los planes largos ocupan varias hojas, con la línea de tiempo en cada una.
 - En el grupo **Línea de tiempo**, las casillas activan y desactivan la **Línea de hoy** (roja, en la fecha de hoy), la fila **Año** y la fila **Semanas del calendario** (ISO 8601). La flecha de al lado define si aparece «S» delante del número de semana («S52» o solo «52»); la exportación y la impresión lo siguen.
-- **Configurar la línea de tiempo y las barras de resumen:** haga doble clic arriba en la línea de tiempo (año, mes, semana o día) o clic en la pequeña flecha abajo a la derecha del grupo **Línea de tiempo**. El diagrama muestra cada cambio al instante y **Cancelar** lo deshace. Los mismos campos están en **Archivo › Configuración › Gantt** y se aplican también a la impresión y la exportación.
+- **Configurar la línea de tiempo y las barras:** haga doble clic arriba en la línea de tiempo (año, mes, semana o día) o clic en la pequeña flecha abajo a la derecha del grupo **Línea de tiempo** o **Barras**. En **Barras** están la ruta crítica, la línea base y lo atrasado, así como la forma, el color y el progreso de las barras de resumen. El diagrama muestra cada cambio al instante y **Cancelar** lo deshace. Los mismos campos están en **Archivo › Configuración › Gantt** y se aplican también a la impresión y la exportación.
+- La pequeña flecha de **Tareas** muestra a la derecha todos los datos de la tarea seleccionada; la de **Escala de tiempo** ajusta el zoom a un valor exacto.
 
 ## Lluvia de ideas
 

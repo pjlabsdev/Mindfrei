@@ -450,8 +450,10 @@ const EXPECTED_NO_EFFECT: &[&str] = &[
     // gilt schon; ein Klick auf den Balken wählt die schon ausgewählte Aufgabe
     "Gantt: Gantt",
     "Gantt: Ganzer Plan",
-    "Gantt: Zeitachse, Sammelbalken und Soll-Ist-Vergleich im Einzelnen einstellen › KW 52",
-    "Gantt: Zeitachse, Sammelbalken und Soll-Ist-Vergleich im Einzelnen einstellen › Wie der Ast",
+    "Gantt: Zeitachse im Einzelnen einstellen: Jahr, Kalenderwochen und Heute-Linie › KW 52",
+    "Gantt: Zeitachse im Einzelnen einstellen: Jahr, Kalenderwochen und Heute-Linie › Zeitachse",
+    "Gantt: Balken im Einzelnen einstellen: Form, Farbe und Fortschritt der Sammelbalken, kritischer Pfad, Überfälliges und Basisplan › 18 Balken",
+    "Gantt: Balken im Einzelnen einstellen: Form, Farbe und Fortschritt der Sammelbalken, kritischer Pfad, Überfälliges und Basisplan › Wie der Ast",
     "Gantt: 05.01.2026 – 05.02.2026 · 24 AT",
     "Start: AaBb Standard",
     "Start: Zoom: feste Stufen, ganze Map, Auswahl oder eigener Wert › 100 %",

@@ -5,7 +5,7 @@ use crate::app::sheet_ui::office::{self, Lead};
 use mindfrei_core::spell::lang_name;
 
 pub(super) fn tab_review(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    group(ui, k, "Rechtschreibung", |ui| {
+    let open = group_launch(ui, k, "Rechtschreibung", ("spell.options", "Einstellungen der Rechtschreibung: Wörterbuch und AutoKorrektur"), |ui| {
         if big(ui, k, Icon::Spelling, "Recht-\nschreibung", "Rechtschreibung der ganzen Map prüfen (F7)", false, true).clicked() {
             app.run("spell.dialog");
         }
@@ -19,6 +19,9 @@ pub(super) fn tab_review(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         });
     });
+    if open {
+        app.run("spell.options");
+    }
     group(ui, k, "Kommentare", |ui| {
         if big(ui, k, Icon::Comment, "Neuer\nKommentar", "Kommentar mit Name und Datum an den ausgewählten Punkt hängen", false, app.gate("node.commentEdit")).clicked() {
             app.run("node.commentEdit");

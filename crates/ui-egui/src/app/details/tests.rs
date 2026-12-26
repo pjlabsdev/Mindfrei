@@ -165,3 +165,43 @@ fn fill_effects_and_watermark() {
     assert_eq!(app.s.map.style.watermark, None);
     assert_eq!(app.s.undo.len(), 3);
 }
+
+/// Jeder kleine Pfeil im Register Gantt öffnet seine Registerkarte; Abbrechen stellt den Stand davor her.
+#[test]
+fn gantt_arrows_open_their_page() {
+    for (cmd, page) in [("dialog.gantt", GanttTab::Axis), ("dialog.ganttBars", GanttTab::Bars)] {
+        let (mut app, ..) = sample();
+        let before = app.gantt.critical;
+        app.run(cmd);
+        assert!(matches!(&app.details, Some(Details::Gantt(p, _)) if *p == page), "{cmd}");
+        app.gantt.critical = !before;
+        let ctx = app.ctx.clone().unwrap();
+        for ev in [vec![], vec![], vec![egui::Event::Key { key: Key::Escape, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE }], vec![]] {
+            let raw = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1360.0, 850.0))), events: ev, ..Default::default() };
+            ctx.run_ui(raw, |ui| app.frame_ui(ui)).textures_delta.clear();
+        }
+        assert!(app.details.is_none() && app.gantt.critical == before, "{cmd}");
+    }
+}
+
+/// Die Pfeile bei Rechtschreibung, Beziehung und Bild führen auf die passende Seite.
+#[test]
+fn arrows_lead_to_the_right_place() {
+    let (mut app, b, c) = sample();
+    app.run("spell.options");
+    assert!(app.backstage == Some(backstage::Page::Options) && app.opt_cat == backstage::OptCat::Spelling);
+    app.backstage = None;
+    app.show_panel = false;
+    app.exec("arrow.add", json!({"from": b, "to": c}));
+    app.sel_arrow = Some(0);
+    app.run("arrow.format");
+    assert!(app.show_panel && app.pane_page == inspector::Page::Content && app.focus_relation);
+    app.sel_arrow = None;
+    app.s.sel = b;
+    app.show_panel = false;
+    app.run("image.format");
+    assert!(!app.show_panel, "ohne Bild geht es nicht");
+    app.s.map.nodes[b].image = Some(crate::app::headless::sample_picture().into());
+    app.run("image.format");
+    assert!(app.show_panel && app.pane_page == inspector::Page::Picture);
+}

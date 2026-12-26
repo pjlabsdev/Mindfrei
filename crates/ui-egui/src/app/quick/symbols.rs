@@ -327,7 +327,7 @@ pub fn icon_of(id: &str) -> Icon {
         "paper.landscape" => Icon::Landscape,
         "quick.customize" => Icon::Settings,
         "view.titleBlock" => Icon::Edit,
-        _ if starts("view.gantt") || id == "dialog.gantt" => Icon::Gantt,
+        _ if starts("view.gantt") || starts("dialog.gantt") => Icon::Gantt,
         _ if starts("kanban.sort") => Icon::Sort,
         _ if starts("file.export") || id == "view.sheetExport" => Icon::Export,
         _ if starts("select.") => Icon::Selection,

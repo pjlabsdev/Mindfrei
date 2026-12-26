@@ -28,7 +28,7 @@ pub(super) fn follow_view(app: &mut Mindfrei, ctx: &egui::Context) {
 }
 
 pub(super) fn tab_gantt(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    group(ui, k, "Aufgaben", |ui| {
+    let open = group_launch(ui, k, "Aufgaben", ("node.taskEdit", "Alle Angaben zur ausgewählten Aufgabe: Termine, Verantwortlich, Fortschritt und Erinnerung"), |ui| {
         if big(ui, k, Icon::TaskAdd, "Neue\nAufgabe", "Neue Aufgabe nach der ausgewählten anlegen (Enter)", false, app.gate("view.ganttAddTask")).clicked() {
             app.run("view.ganttAddTask");
         }
@@ -49,7 +49,15 @@ pub(super) fn tab_gantt(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         });
     });
-    group(ui, k, "Zeitskala", |ui| {
+    if open {
+        // die Auswahl kann ein Punkt sein, der hier gar nicht zu sehen ist
+        if app.gantt_rows().iter().any(|r| r.id == app.s.sel) {
+            app.run("node.taskEdit");
+        } else {
+            app.refuse(gates::name_of("node.taskEdit"), "Zuerst eine Aufgabe im Diagramm anklicken");
+        }
+    }
+    let open = group_launch(ui, k, "Zeitskala", ("dialog.zoom", "Zoom der Zeitskala: feste Stufen, ganzer Plan oder eigener Wert"), |ui| {
         let fit = app.gantt_scale_is("view.ganttScaleFit");
         let steps = [
             (Icon::ScaleDays, "Tage", "Zeitskala: jeder Tag einzeln", "view.ganttScaleDays"),
@@ -71,8 +79,11 @@ pub(super) fn tab_gantt(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             app.run("view.ganttGoToday");
         }
     });
+    if open {
+        app.run("dialog.zoom");
+    }
     let g = app.gantt;
-    let open = group_launch(ui, k, "Zeitachse", "Zeitachse, Sammelbalken und Soll-Ist-Vergleich im Einzelnen einstellen", |ui| {
+    let open = group_launch(ui, k, "Zeitachse", ("dialog.gantt", "Zeitachse im Einzelnen einstellen: Jahr, Kalenderwochen und Heute-Linie"), |ui| {
         column(ui, |ui| {
             if check(ui, "Heute-Linie", "Gantt: senkrechte rote Linie beim heutigen Datum", g.today) {
                 app.run("view.ganttToday");
@@ -92,7 +103,7 @@ pub(super) fn tab_gantt(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     if open {
         app.run("dialog.gantt");
     }
-    group(ui, k, "Balken", |ui| {
+    let open = group_launch(ui, k, "Balken", ("dialog.ganttBars", "Balken im Einzelnen einstellen: Form, Farbe und Fortschritt der Sammelbalken, kritischer Pfad, Überfälliges und Basisplan"), |ui| {
         column(ui, |ui| {
             for (label, tip, on, id) in [
                 ("Sammelbalken", "Balken über zusammengehörigen Aufgaben, vom ersten Start bis zum letzten Ende", g.summary.show, "view.ganttSummary"),
@@ -105,6 +116,9 @@ pub(super) fn tab_gantt(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         });
     });
+    if open {
+        app.run("dialog.ganttBars");
+    }
     group(ui, k, "Soll-Ist", |ui| {
         column(ui, |ui| {
             let tip = "Gantt: grauer Balken mit den ursprünglich geplanten Terminen unter jeder Aufgabe";
@@ -141,7 +155,7 @@ fn week_menu(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             app.run("view.ganttWeekLabel");
         }
         ui.separator();
-        if office::menu_row(ui, k, Lead::None, tr("Zeitachse und Sammelbalken …"), "", false, true).clicked() {
+        if office::menu_row(ui, k, Lead::None, tr("Zeitachse und Balken …"), "", false, true).clicked() {
             app.run("dialog.gantt");
         }
     });

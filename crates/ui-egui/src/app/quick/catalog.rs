@@ -123,7 +123,7 @@ pub fn tab_of(id: &str) -> Option<&'static str> {
         _ if any(&["view.level."]) => "Ansicht",
         _ if any(&["table.option.", "table.border."]) => "Tabellenentwurf",
         _ if any(&["table.quick."]) => "Einfügen",
-        "dialog.gantt" | "task.milestone" | "task.unlink" | "task.keepPlan" | "task.dropPlan" | "file.exportTasks" => "Gantt",
+        "dialog.gantt" | "dialog.ganttBars" | "task.milestone" | "task.unlink" | "task.keepPlan" | "task.dropPlan" | "file.exportTasks" => "Gantt",
         _ if any(&["view.gantt"]) => "Gantt",
         "help.manual" | "help.keys" | "help.about" | "help.update" | "dev.mode" | "dev.log" | "dev.file" => "Hilfe",
         "view.pageTools" => "Papierformat",

@@ -33,7 +33,7 @@ pub(super) fn tab_picture(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         });
     });
-    group(ui, k, "Anpassen", |ui| {
+    let open = group_launch(ui, k, "Anpassen", ("image.format", "Bild formatieren: Helligkeit, Kontrast, Sättigung und Transparenz rechts im Bereich"), |ui| {
         picture_adjust_button(app, ui, k);
         column(ui, |ui| {
             picture_color_button(app, ui, k);
@@ -48,6 +48,9 @@ pub(super) fn tab_picture(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             picture_alt_button(app, ui, k);
         });
     });
+    if open {
+        app.run("image.format");
+    }
     group(ui, k, "Bildvorlagen", |ui| {
         ui.vertical(|ui| {
             ui.spacing_mut().item_spacing = vec2(2.0, 2.0);

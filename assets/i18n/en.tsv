@@ -3854,11 +3854,11 @@ Wie der Ast	Same as branch
 Fortschritt im Sammelbalken zeigen	Show progress in the summary bar
 Ein Sammelbalken reicht vom ersten Start bis zum letzten Ende aller Aufgaben unter einem Thema.	A summary bar runs from the first start to the last end of all tasks below a topic.
 Gilt auch für Druck und Export. Ein Doppelklick auf die Zeitachse der Gantt-Ansicht öffnet dieselben Einstellungen.	Also applies to printing and export. Double-clicking the timeline in the Gantt view opens the same settings.
-Doppelklicken, um Zeitachse und Sammelbalken einzustellen	Double-click to set up the timeline and summary bars
-Zeitachse und Sammelbalken	Timeline and summary bars
-Zeitachse und Sammelbalken …	Timeline and summary bars …
+Doppelklicken, um die Zeitachse einzustellen	Double-click to set up the timeline
+Zeitachse und Balken	Timeline and bars
+Zeitachse und Balken …	Timeline and bars …
 Gantt: Sammelbalken ein/aus	Gantt: summary bars on/off
-Gantt: Zeitachse und Sammelbalken einstellen	Gantt: set up timeline and summary bars
+Gantt: Zeitachse einstellen	Gantt: set up timeline
 Anzeige	Display
 Name, Aussehen und Start von Mindfrei festlegen.	Set your name, the appearance and how Mindfrei starts.
 Festlegen, was im Fenster zu sehen ist.	Choose what is shown in the window.
@@ -4571,7 +4571,7 @@ Zeitskala: jeder Tag einzeln	Time scale: every single day
 Zeitskala: Wochen gut lesbar	Time scale: weeks easy to read
 Zeitskala: viele Monate auf einen Blick	Time scale: many months at a glance
 Den ganzen Plan ins Fenster einpassen; stufenlos mit ⌘ und Mausrad	Fit the whole plan into the window; steplessly with ⌘ and the mouse wheel
-Zeitachse, Sammelbalken und Soll-Ist-Vergleich im Einzelnen einstellen	Set up the timeline, summary bars and plan comparison in detail
+Zeitachse im Einzelnen einstellen: Jahr, Kalenderwochen und Heute-Linie	Set up the timeline in detail: year, calendar weeks and today line
 Balken über zusammengehörigen Aufgaben, vom ersten Start bis zum letzten Ende	Bars above related tasks, from the first start to the last end
 Überfälliges rot	Overdue in red
 Aufgaben, deren Ende vorbei ist und die noch nicht fertig sind, rot zeigen	Show tasks in red whose end has passed and that are not finished
@@ -4655,3 +4655,14 @@ Es ist nur ein Fenster offen	Only one window is open
 Im Browser gibt es nur ein Fenster	There is only one window in the browser
 Neue und geöffnete Mindmaps in einem eigenen Fenster zeigen	Show new and opened mind maps in their own window
 So bleiben mehrere Mindmaps nebeneinander offen. Ausgeschaltet ersetzt eine neue oder geöffnete Mindmap die bisherige im selben Fenster.	This keeps several mind maps open side by side. When turned off, a new or opened mind map replaces the current one in the same window.
+Gantt: Balken einstellen	Gantt: set up bars
+Balken im Einzelnen einstellen: Form, Farbe und Fortschritt der Sammelbalken, kritischer Pfad, Überfälliges und Basisplan	Set up the bars in detail: shape, color and progress of the summary bars, critical path, overdue tasks and baseline
+Kritischen Pfad hervorheben	Highlight critical path
+Alle Angaben zur ausgewählten Aufgabe: Termine, Verantwortlich, Fortschritt und Erinnerung	All details of the selected task: dates, owner, progress and reminder
+Zoom der Zeitskala: feste Stufen, ganzer Plan oder eigener Wert	Zoom of the time scale: fixed steps, whole plan or your own value
+Beziehung formatieren: Beschriftung, Form, Strichart, Pfeile, Stärke und Farbe rechts im Bereich	Format the relationship: label, shape, dash style, arrows, width and color in the pane on the right
+Bild formatieren	Format picture
+Bild formatieren: Helligkeit, Kontrast, Sättigung und Transparenz rechts im Bereich	Format the picture: brightness, contrast, saturation and transparency in the pane on the right
+Alles zur Seite mit Vorschau: Papier, Ränder, Skalierung, Kopf- und Fußzeile, Rahmen und Schriftkopf	Everything about the page with a preview: paper, margins, scaling, header and footer, frame and title block
+Einstellungen der Rechtschreibung: Wörterbuch und AutoKorrektur	Spelling settings: dictionary and AutoCorrect
+Rechtschreibung und AutoKorrektur einstellen	Set up spelling and AutoCorrect

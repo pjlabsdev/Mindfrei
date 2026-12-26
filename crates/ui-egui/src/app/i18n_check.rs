@@ -214,7 +214,7 @@ impl Check {
         c.app.exec("node.fill", json!({"id": id, "gradient": null, "pattern": "dots"}));
         c.app.open_format_pane(super::inspector::Page::Fill);
         c.frames("Formatbereich");
-        for id in ["dialog.font", "dialog.paragraph", "dialog.mapLook", "dialog.zoom", "dialog.gantt", "dialog.fillEffects", "dialog.watermark"] {
+        for id in ["dialog.font", "dialog.paragraph", "dialog.mapLook", "dialog.zoom", "dialog.gantt", "dialog.ganttBars", "dialog.fillEffects", "dialog.watermark"] {
             c.app.run(id);
             c.frames(id);
         }

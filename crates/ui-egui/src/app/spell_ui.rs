@@ -124,6 +124,11 @@ impl Mindfrei {
                 self.spell_check = !self.spell_check;
                 self.status = crate::i18n::tr(if self.spell_check { "Rechtschreibprüfung beim Schreiben an" } else { "Rechtschreibprüfung beim Schreiben aus" }).into();
             }
+            "spell.options" => {
+                self.commit_edit();
+                self.opt_cat = backstage::OptCat::Spelling;
+                self.backstage = Some(backstage::Page::Options);
+            }
             _ => return false,
         }
         true

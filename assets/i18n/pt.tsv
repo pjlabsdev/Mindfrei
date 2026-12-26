@@ -3854,11 +3854,11 @@ Wie der Ast	Como o ramo
 Fortschritt im Sammelbalken zeigen	Mostrar o progresso na barra de resumo
 Ein Sammelbalken reicht vom ersten Start bis zum letzten Ende aller Aufgaben unter einem Thema.	Uma barra de resumo vai do primeiro início ao último término de todas as tarefas de um tópico.
 Gilt auch für Druck und Export. Ein Doppelklick auf die Zeitachse der Gantt-Ansicht öffnet dieselben Einstellungen.	Vale também para impressão e exportação. Um clique duplo na linha do tempo do modo Gantt abre as mesmas configurações.
-Doppelklicken, um Zeitachse und Sammelbalken einzustellen	Clique duas vezes para configurar a linha do tempo e as barras de resumo
-Zeitachse und Sammelbalken	Linha do tempo e barras de resumo
-Zeitachse und Sammelbalken …	Linha do tempo e barras de resumo …
+Doppelklicken, um die Zeitachse einzustellen	Clique duas vezes para configurar a linha do tempo
+Zeitachse und Balken	Linha do tempo e barras
+Zeitachse und Balken …	Linha do tempo e barras …
 Gantt: Sammelbalken ein/aus	Gantt: barras de resumo liga/desliga
-Gantt: Zeitachse und Sammelbalken einstellen	Gantt: configurar linha do tempo e barras de resumo
+Gantt: Zeitachse einstellen	Gantt: configurar linha do tempo
 Anzeige	Exibição
 Name, Aussehen und Start von Mindfrei festlegen.	Definir seu nome, a aparência e o início do Mindfrei.
 Festlegen, was im Fenster zu sehen ist.	Escolher o que aparece na janela.
@@ -4571,7 +4571,7 @@ Zeitskala: jeder Tag einzeln	Escala de tempo: cada dia
 Zeitskala: Wochen gut lesbar	Escala de tempo: semanas bem legíveis
 Zeitskala: viele Monate auf einen Blick	Escala de tempo: muitos meses de uma vez
 Den ganzen Plan ins Fenster einpassen; stufenlos mit ⌘ und Mausrad	Ajustar o plano inteiro à janela; sem etapas com ⌘ e a roda do mouse
-Zeitachse, Sammelbalken und Soll-Ist-Vergleich im Einzelnen einstellen	Configurar em detalhe a linha do tempo, as barras de resumo e a comparação com o plano
+Zeitachse im Einzelnen einstellen: Jahr, Kalenderwochen und Heute-Linie	Configurar a linha do tempo em detalhe: ano, semanas e linha de hoje
 Balken über zusammengehörigen Aufgaben, vom ersten Start bis zum letzten Ende	Barras acima de tarefas relacionadas, do primeiro início ao último fim
 Überfälliges rot	Atrasos em vermelho
 Aufgaben, deren Ende vorbei ist und die noch nicht fertig sind, rot zeigen	Mostrar em vermelho as tarefas cujo fim passou e que não estão concluídas
@@ -4655,3 +4655,14 @@ Es ist nur ein Fenster offen	Há apenas uma janela aberta
 Im Browser gibt es nur ein Fenster	No navegador há apenas uma janela
 Neue und geöffnete Mindmaps in einem eigenen Fenster zeigen	Mostrar mapas novos e abertos em uma janela própria
 So bleiben mehrere Mindmaps nebeneinander offen. Ausgeschaltet ersetzt eine neue oder geöffnete Mindmap die bisherige im selben Fenster.	Assim, vários mapas ficam abertos lado a lado. Quando desativado, um mapa novo ou aberto substitui o atual na mesma janela.
+Gantt: Balken einstellen	Gantt: configurar barras
+Balken im Einzelnen einstellen: Form, Farbe und Fortschritt der Sammelbalken, kritischer Pfad, Überfälliges und Basisplan	Configurar as barras em detalhe: forma, cor e progresso das barras de resumo, caminho crítico, atrasos e linha de base
+Kritischen Pfad hervorheben	Destacar o caminho crítico
+Alle Angaben zur ausgewählten Aufgabe: Termine, Verantwortlich, Fortschritt und Erinnerung	Todos os dados da tarefa selecionada: datas, responsável, progresso e lembrete
+Zoom der Zeitskala: feste Stufen, ganzer Plan oder eigener Wert	Zoom da escala de tempo: níveis fixos, plano inteiro ou valor próprio
+Beziehung formatieren: Beschriftung, Form, Strichart, Pfeile, Stärke und Farbe rechts im Bereich	Formatar a relação: rótulo, forma, tipo de traço, setas, espessura e cor no painel à direita
+Bild formatieren	Formatar imagem
+Bild formatieren: Helligkeit, Kontrast, Sättigung und Transparenz rechts im Bereich	Formatar a imagem: brilho, contraste, saturação e transparência no painel à direita
+Alles zur Seite mit Vorschau: Papier, Ränder, Skalierung, Kopf- und Fußzeile, Rahmen und Schriftkopf	Tudo sobre a página com visualização: papel, margens, escala, cabeçalho e rodapé, moldura e carimbo
+Einstellungen der Rechtschreibung: Wörterbuch und AutoKorrektur	Configurações de ortografia: dicionário e correção automática
+Rechtschreibung und AutoKorrektur einstellen	Configurar ortografia e correção automática
