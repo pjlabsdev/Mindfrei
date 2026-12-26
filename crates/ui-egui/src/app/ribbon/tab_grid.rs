@@ -104,7 +104,7 @@ fn preset(ui: &mut Ui, k: &Tok, look: &GridSetup, paper: &Theme, (short, name): 
     }
     let sheet = Rect::from_min_size(pos2(rect.center().x - 32.0, rect.top() + 6.0), vec2(64.0, 40.0));
     p.rect_filled(sheet, 1.0, paper.background);
-    // Millimeterpapier näher heran, sonst blieben nur seine Hauptlinien
+    // Millimeterpapier näher heran, sonst verschwimmen seine feinen Linien
     let zoom = if look.step_mm < 2.0 { 1.5 } else { 0.6 };
     draw::paint_grid(&p.with_clip_rect(sheet.intersect(ui.clip_rect())), sheet, sheet.center(), zoom, look, paper, false);
     p.rect_stroke(sheet, 1.0, Stroke::new(1.0, k.border), StrokeKind::Middle);

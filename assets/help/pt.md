@@ -407,7 +407,7 @@ Um clique em **Papel** (Layout › Página) abre a guia **Tamanho do papel** com
 
 A seta pequena no canto inferior direito do grupo **Mostrar** (guia **Exibir**) abre a guia **Grade**. Ela também aparece assim que você ativa a grade e fica aberta até você pressionar Esc ou escolher **Fechar grade**. Os **modelos**, como papel quadriculado ou milimetrado, definem de uma vez o tipo, o espaçamento e as linhas principais. Nas outras exibições a guia fica oculta; ao voltar ao mapa mental, ela reaparece.
 
-- **Espaçamento** e **Linhas principais:** largura da grade em milímetros e quais linhas são mais fortes.
+- **Espaçamento** e **Linhas principais:** largura da grade em milímetros e quais linhas são mais fortes. A grade mantém exatamente esse espaçamento em qualquer nível de zoom; ao afastar muito a visualização, linhas e pontos densos demais somem aos poucos.
 - **Cor** e **Opacidade:** conforme o papel ou cor própria. Se quiser, a grade também aparece na impressão, no PDF e em imagens.
 - **Alinhar à grade:** tópicos movidos livremente encaixam ao arrastar. Ctrl ou ⌘ ao arrastar suspende.
 - **Alinhar agora:** coloca os tópicos selecionados ou o mapa inteiro na grade. O botão de padrão usa esta grade em todos os novos mapas; o de redefinir restaura os valores originais.
