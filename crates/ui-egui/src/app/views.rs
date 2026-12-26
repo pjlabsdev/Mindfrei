@@ -23,13 +23,15 @@ impl Mindfrei {
     pub(super) fn replace_window(&mut self, ctx: &egui::Context) {
         let Some((mut find, mut rep)) = self.replace.take() else { return };
         use super::dialog::{Dialog, Role};
+        let wrong = mindfrei_core::matching::check(&find, self.matching()).err();
+        let ready = if find.is_empty() { gate(false, NO_FIND) } else { gate(wrong.is_none(), "Das Suchmuster ist nicht vollständig") };
         // wie in Word nicht modal: die Map bleibt sichtbar und anklickbar
         let tr = crate::i18n::tr;
         let mut only = self.replace_find_only;
         // wie in Word sucht die Eingabetaste nur weiter, sie ändert nichts
-        let mut d = Dialog::new(tr("Suchen und Ersetzen")).modeless().width(440.0).button_if("Weitersuchen", Role::Default, gate(!find.is_empty(), NO_FIND));
+        let mut d = Dialog::new(tr("Suchen und Ersetzen")).modeless().width(440.0).button_if("Weitersuchen", Role::Default, ready.clone());
         if !only {
-            d = d.button_if("Ersetzen", Role::Plain, gate(!find.is_empty(), NO_FIND)).button_if("Alle ersetzen", Role::Plain, gate(!find.is_empty(), NO_FIND));
+            d = d.button_if("Ersetzen", Role::Plain, ready.clone()).button_if("Alle ersetzen", Role::Plain, ready.clone());
         }
         let r = d.button("Schließen", Role::Cancel).show(ctx, |ui| {
             super::dialog::tabs(ui, &mut only, &[(true, tr("Suchen")), (false, tr("Ersetzen"))], |ui, only| {
@@ -49,6 +51,12 @@ impl Mindfrei {
                 ui.sys_checkbox(&mut self.replace_case, tr("Groß-/Kleinschreibung beachten"));
                 ui.sys_checkbox(&mut self.replace_word, tr("Nur ganzes Wort suchen"));
                 ui.sys_checkbox(&mut self.replace_notes, tr("Auch in Notizen"));
+                ui.sys_checkbox(&mut self.replace_pattern, tr("Suchmuster verwenden (reguläre Ausdrücke)"));
+                if let Some(why) = &wrong {
+                    super::dialog::hint(ui, &crate::i18n::tr_dyn(why));
+                } else if self.replace_pattern {
+                    super::dialog::hint(ui, tr("\\d+ findet Zahlen, \\w+ Wörter, .* beliebigen Text, ^ und $ Anfang und Ende einer Zeile. $1 setzt ein, was die erste Klammer gefunden hat."));
+                }
                 if !only {
                     super::dialog::hint(ui, tr("„Ersetzen“ ändert den ausgewählten Punkt und geht zum nächsten Treffer."));
                 }
@@ -72,7 +80,7 @@ impl Mindfrei {
     }
 
     fn matching(&self) -> mindfrei_core::matching::Matching {
-        mindfrei_core::matching::Matching { case: self.replace_case, word: self.replace_word }
+        mindfrei_core::matching::Matching { case: self.replace_case, word: self.replace_word, pattern: self.replace_pattern }
     }
 
     /// Umschalt+F4 wie in Word: die letzte Suche ohne Fenster wiederholen.
@@ -119,7 +127,7 @@ impl Mindfrei {
         if here && !self.replace_text(find, rep, false) {
             return;
         }
-        let again = !mindfrei_core::matching::ranges(rep, find, self.matching()).is_empty();
+        let again = !self.replace_pattern && !mindfrei_core::matching::ranges(rep, find, self.matching()).is_empty();
         // im selben Punkt weitere Fundstellen: dort bleiben
         if here && !again && self.holds_text(self.s.sel, find) {
             return;
@@ -131,7 +139,7 @@ impl Mindfrei {
 
     /// Ersetzen über den Befehl; `true`, wenn er ging.
     fn replace_text(&mut self, find: &str, rep: &str, all: bool) -> bool {
-        let Some(v) = self.exec("edit.replace", json!({"find": find, "replace": rep, "all": all, "matchCase": self.replace_case, "wholeWord": self.replace_word, "notes": self.replace_notes})) else { return false };
+        let Some(v) = self.exec("edit.replace", json!({"find": find, "replace": rep, "all": all, "matchCase": self.replace_case, "wholeWord": self.replace_word, "regex": self.replace_pattern, "notes": self.replace_notes})) else { return false };
         match v["locked"].as_array().map_or(0, Vec::len) {
             0 => self.status = format!("{} ersetzt", v["replaced"]),
             n => self.tell(notice::Kind::Partly, Some("Alle ersetzen"), &crate::i18n::trf("{} ersetzt, {} gesperrte Themen ausgelassen", &[&v["replaced"], &n])),

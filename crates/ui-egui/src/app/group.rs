@@ -36,10 +36,12 @@ impl Mindfrei {
             "node.moveTop" | "node.moveBottom" => self.move_group_to_end(id),
             "node.indent" | "node.outdent" => self.shift_group(id),
             "node.fold" => self.fold_group(id),
-            "node.sortChildren" => {
-                let steps = self.meant(id).into_iter().map(|i| (id, json!({"id": i}))).collect();
-                if self.run_steps(id, steps) == Some(false) {
-                    self.no_change(gates::name_of(id), "Die Unterpunkte stehen schon in alphabetischer Reihenfolge");
+            "node.sortChildren" | "node.sortChildren.desc" => {
+                let down = id.ends_with(".desc");
+                let with = |i| if down { json!({"id": i, "desc": true}) } else { json!({"id": i}) };
+                let steps = self.meant(id).into_iter().map(|i| ("node.sortChildren", with(i))).collect();
+                if self.run_steps("node.sortChildren", steps) == Some(false) {
+                    self.no_change(gates::name_of(id), if down { "Die Unterpunkte stehen schon von Z bis A" } else { "Die Unterpunkte stehen schon in alphabetischer Reihenfolge" });
                 }
             }
             "edit.duplicate" => self.duplicate_group(),
@@ -67,7 +69,10 @@ impl Mindfrei {
             "node.resetPosition" => self.reset_place(false),
             "line.reset" => self.reset_lines(false),
             _ => match id.strip_prefix("node.icon.") {
-                Some(name) => self.toggle_group("node.icon", json!({"icon": name}), |n| n.icons.iter().any(|i| i == name)),
+                Some(name) => {
+                    recent_icons::remember(name);
+                    self.toggle_group("node.icon", json!({"icon": name}), |n| n.icons.iter().any(|i| i == name));
+                }
                 None => return false,
             },
         }
@@ -154,7 +159,7 @@ impl Mindfrei {
             let n = &self.s.map.nodes[i];
             match cmd {
                 "node.split" => i != self.s.map.root && n.text.lines().filter(|l| !l.trim().is_empty()).count() > 1,
-                "node.sortChildren" => n.children.len() > 1,
+                "node.sortChildren" | "node.sortChildren.desc" => n.children.len() > 1,
                 "node.summary" => !n.children.is_empty(),
                 "node.attach" => n.free.is_some(),
                 "node.clearIcons" => !n.icons.is_empty(),

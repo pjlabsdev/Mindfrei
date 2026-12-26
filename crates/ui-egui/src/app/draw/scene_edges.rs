@@ -394,6 +394,10 @@ impl Scene<'_> {
     }
 
     pub(super) fn node(&self, pen: &mut dyn Pen, p: &Placed) {
-        with_node_font(self.map, p.id, || self.node_inner(pen, p))
+        #[cfg(not(target_arch = "wasm32"))]
+        pen.raw(&crate::app::pdf_tags::node(p.id, false));
+        with_node_font(self.map, p.id, || self.node_inner(pen, p));
+        #[cfg(not(target_arch = "wasm32"))]
+        pen.raw(&crate::app::pdf_tags::end());
     }
 }

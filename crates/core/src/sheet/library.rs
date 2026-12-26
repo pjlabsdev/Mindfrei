@@ -74,7 +74,7 @@ pub fn user_templates(dir: &Path) -> Vec<SheetTemplate> {
             Some(t)
         })
         .collect();
-    out.sort_by_key(|t| t.name.to_lowercase());
+    out.sort_by_cached_key(|t| crate::sorting::key(&t.name));
     out
 }
 

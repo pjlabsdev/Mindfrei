@@ -422,6 +422,26 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
         p.frames(vec![], 3);
     }),
     ("Rechtschreibung", |p| cmd(p, "spell.dialog")),
+    ("Synonyme", |p| cmd(p, "review.synonyms")),
+    ("Synonyme mit Treffern", |p| {
+        p.app.synonyms_sample();
+        p.frames(vec![], 3);
+    }),
+    ("Barrierefreiheit", |p| {
+        p.app.exec("node.set", json!({"id": 1, "background": "#ffffff"}));
+        p.app.exec("node.font", json!({"id": 1, "color": "#eeeeee"}));
+        p.app.exec("node.font", json!({"id": 3, "scale": 0.5}));
+        cmd(p, "review.access");
+    }),
+    ("Vergleich", |p| {
+        p.app.compare_sample();
+        p.frames(vec![], 3);
+    }),
+    ("Persönliche Angaben", |p| {
+        p.app.exec("node.comment", json!({"id": 1, "text": "Stimmt das?", "author": "Kim Berger"}));
+        p.app.exec("node.set", json!({"id": 3, "note": "Nur für uns", "link": "file:///home/kim/Plan.pdf"}));
+        cmd(p, "file.inspect");
+    }),
     ("Kennwort", |p| cmd(p, "file.protect")),
     ("Bild zuschneiden", |p| {
         p.app.s.map.nodes[3].image = Some(headless::sample_picture().into());

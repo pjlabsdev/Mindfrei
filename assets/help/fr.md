@@ -55,7 +55,7 @@ Le ruban regroupe toutes les commandes en onglets. Chaque onglet comporte des gr
 - **Insertion :** sujets, liaisons, contenus comme notes, tâches ou formules, tableau, illustrations (image, clipart, icônes), en-tête et pied de page.
 - **Mise en page :** thèmes de design, couleurs, police de la carte, page et papier, arrière-plan de la page.
 - **Disposition :** agencement des branches, espacement, forme et tracé des lignes. La forme vaut pour tous les sujets sauf le sujet central ; dans l’onglet **Format**, vous donnez sa propre forme à un seul sujet.
-- **Révision :** orthographe, compter les mots, commentaires, suivi des modifications, versions et protection.
+- **Révision :** orthographe, synonymes, compter les mots, lecture à voix haute, accessibilité, commentaires, suivi des modifications, versions, comparaison et protection.
 - **Affichage :** carte mentale, plan, Gantt, brainstorming, Kanban, focus, clair et sombre, options d’affichage, zoom, replier et déplier et macros.
 - **Diapositives :** créer, ordonner et présenter des diapositives.
 - **Aide :** ce guide d’utilisation, raccourcis clavier, mises à jour et informations sur le programme.
@@ -92,6 +92,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 
 - En bas à gauche s’affichent des messages, par exemple le nombre de sujets sélectionnés. À côté se trouvent les onglets des pages.
 - En bas à droite se trouvent **Focus**, les cinq vues (carte mentale, plan, Gantt, brainstorming, Kanban) et le curseur de zoom avec le pourcentage. Dans la vue Gantt, le curseur change l’échelle de temps ; les vues sans zoom l’affichent en gris.
+- Un clic droit sur la barre d’état permet de choisir ce qu’elle affiche, par exemple les résultats de la recherche ou les mots de la carte.
 - **Affichage › Propriétés** ouvre à droite un panneau latéral où vous modifiez le texte, la note, le lien, la tâche et d’autres informations du sujet sélectionné. Un clic sur un titre plie ou déplie sa section ; ce choix est conservé pour tous les sujets. S’il est fermé, il apparaît de lui-même dès que vous cliquez sur un sujet, une relation ou le cartouche. Cliquez sur un endroit vide de la carte et il disparaît. Vous pouvez désactiver chacun de ces comportements sous **Fichier › Paramètres › Affichage**.
 - **Format** dans le menu contextuel et le menu du Mac ou **Volet Format** dans l’onglet **Format** ouvrent à droite le volet de format, organisé comme dans Word et Excel. **Contenu** regroupe le texte, la note, le lien et la tâche ; **Options de forme**, remplissage et trait, effets, taille et propriétés, ainsi que les corrections d’image si le sujet en contient une ; **Options de texte**, la police, le remplissage du texte et la zone de texte. Chaque modification s’applique aussitôt à tous les sujets sélectionnés.
 - **Affichage › Vue d’ensemble** affiche en bas à droite une petite vue globale ; un clic dessus mène à cet endroit.
@@ -112,6 +113,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 - `Maj+Enter` pendant la saisie commence une nouvelle ligne dans le sujet.
 - `Enter` ou `Esc` termine la saisie et garde le texte. `⌘Z` l’annule.
 - Pendant la saisie, `⌘↑` et `⌘↓` vont au début du paragraphe et au suivant. Sous Windows et Linux comme dans Word : `Ctrl` avec les flèches avance mot par mot, `Ctrl+Alt+R` écrit ®, `Ctrl+Alt+T` ™, `Ctrl+Alt+.` … et `Ctrl+Maj+Espace` une espace insécable.
+- `⌥X` (sur Mac `⌃X`) transforme le numéro d’un caractère, comme `20AC`, en caractère, ici €, et un caractère en son numéro.
 - Pendant la saisie, `⌘B` (gras), `⌘I` (italique) et `⌘U` (souligné) modifient tout le sujet sans terminer la saisie. `⌘K` conserve le texte et mène au lien.
 
 ## Sélectionner
@@ -158,7 +160,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 ## Autres outils pour les sujets
 
 - **Insertion › Plus** contient plusieurs sujets, pense-bêtes et détacher/rattacher. **Insertion › Contenu › Plus** contient lien vers un sujet, liens dans les deux sens, pièce jointe, rappel et gestion des étiquettes. Le collage spécial se trouve sous **Accueil › Coller** (flèche à côté de l’icône).
-- Dans la recherche de commandes, vous trouvez aussi : **Diviser le sujet** (aux sauts de ligne), **Fusionner les sujets**, **Aligner les sujets libres** et les répartir, **Trier A–Z** pour les sous-sujets et **Afficher les niveaux** pour déplier la carte jusqu’à une certaine profondeur.
+- Dans la recherche de commandes, vous trouvez aussi : **Diviser le sujet** (aux sauts de ligne), **Fusionner les sujets**, **Aligner les sujets libres** et les répartir, **Trier A–Z** pour les sous-sujets et **Afficher les niveaux** pour déplier la carte jusqu’à une certaine profondeur. Le tri suit l’ordre naturel : 2 vient avant 10 et É est classé avec E.
 
 # Navigation, zoom et affichage {#ansicht}
 
@@ -166,6 +168,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 
 - Les flèches mènent au voisin dans cette direction.
 - `Début` mène au sujet central.
+- `⌘⌥Z` revient à la dernière modification ; appuyez de nouveau pour les endroits précédents.
 - La `barre d’espace` replie ou déplie la branche du sujet sélectionné. Les sujets repliés affichent un petit plus avec le nombre de sujets masqués.
 - **Affichage › Tout replier** et **Tout déplier** agissent sur toute la carte ; **Replier la branche**, à côté, seulement sur le sujet sélectionné.
 
@@ -209,7 +212,7 @@ Un sujet porte plus que son texte. Tout ce qui suit se trouve dans l’onglet **
 
 ## Lien et pièce jointe
 
-- **Lien** enregistre une adresse web ou un fichier. Un clic sur le symbole de chaîne derrière le texte (ou un `Alt`-clic sur le sujet) l’ouvre, tout comme **Ouvrir le lien** dans le menu contextuel. `www.exemple.fr` suffit, Mindfrei ajoute `https://`. `⌘K` insère un lien.
+- **Lien** enregistre une adresse web ou un fichier. Un clic sur le symbole de chaîne derrière le texte (ou un `Alt`-clic sur le sujet) l’ouvre, tout comme **Ouvrir le lien** dans le menu contextuel. `www.exemple.fr` suffit, Mindfrei ajoute `https://`. `⌘K` insère un lien. Si un lien mène à un programme et non à un document, Mindfrei demande confirmation avant de le démarrer.
 - **Lien vers un sujet** (sous Contenu › Plus) pointe vers un autre sujet de la carte : cliquez ensuite sur le sujet cible. Un clic sur le lien y mène.
 - **Liens dans les deux sens** (sous Contenu › Plus) relie deux sujets entre eux.
 - **Pièce jointe** (sous Contenu › Plus) place un fichier directement dans le fichier de la carte, pour qu’il voyage avec elle.
@@ -225,7 +228,7 @@ Un sujet porte plus que son texte. Tout ce qui suit se trouve dans l’onglet **
 
 ## Icônes
 
-**Format › Icônes** affiche directement les icônes les plus courantes. **Plus** et **Insertion › Icônes** ouvrent la bibliothèque de plus de 150 icônes : priorité, avancement, flèches, feux tricolores, évaluations, drapeaux, industrie, sécurité au travail et plus, avec une zone de recherche. Dans les échelles comme priorité, avancement, feu tricolore ou évaluation, un sujet ne porte qu’une icône ; une autre de la même échelle la remplace (par exemple priorité 1 par priorité 2). Un clic sur une icône que le sujet a déjà la retire. **Supprimer** retire toutes les icônes du sujet.
+**Format › Icônes** affiche directement les icônes les plus courantes. **Plus** et **Insertion › Icônes** ouvrent la bibliothèque de plus de 150 icônes : priorité, avancement, flèches, feux tricolores, évaluations, drapeaux, industrie, sécurité au travail et plus, avec une zone de recherche. Dans les échelles comme priorité, avancement, feu tricolore ou évaluation, un sujet ne porte qu’une icône ; une autre de la même échelle la remplace (par exemple priorité 1 par priorité 2). Un clic sur une icône que le sujet a déjà la retire. **Supprimer** retire toutes les icônes du sujet. Tout en haut se trouvent les icônes utilisées en dernier. Si plusieurs sujets ont une case, passez dessus en maintenant le bouton de la souris pour toutes les cocher.
 
 ## Étiquettes
 
@@ -335,6 +338,7 @@ Sélectionnez un sujet ou une relation. Des poignées rondes apparaissent sur la
 
 Chaque choix de couleur se termine par la roue chromatique ou **Plus de couleurs …**. Vous y réglez n’importe quelle couleur RVB : dans le champ de couleur, par teinte, saturation et luminosité, par rouge, vert et bleu (0–255) ou par valeur hexadécimale.
 
+- **Pipette** prélève une couleur n’importe où à l’écran, même dans d’autres programmes. Sous Linux, c’est le portail de l’environnement de bureau qui s’en charge.
 - **Enregistrer comme modèle :** réglez la couleur, saisissez un nom sous « Couleurs personnalisées » et cliquez sur **Enregistrer**. La couleur est alors disponible dans chaque menu de couleurs et dans chaque carte.
 - **Renommer, remplacer, supprimer :** cliquez sur la couleur personnalisée dans la fenêtre, modifiez son nom ou sa couleur et choisissez le bouton correspondant.
 
@@ -546,7 +550,7 @@ L’espace **Fichier** (en haut à gauche) regroupe tout ce qui concerne les fic
 
 ## Ouvrir et importer
 
-**Ouvrir** (`⌘O`) ouvre un fichier. **Fichier › Accueil** et **Fichier › Ouvrir** affichent les cartes mentales récentes ; un clic droit retire une entrée ou vide la liste. Si un fichier de la liste n’existe plus, une fenêtre l’indique et propose **Retirer de la liste**. L’étoile à côté d’un fichier l’ajoute à l’onglet **Favoris**, où il reste même si la liste est vidée. Sur Mac, elle figure aussi dans le menu **Fichier**, et **⋯** l’ajoute à la barre d’outils Accès rapide. Une petite image de la carte mentale figure à gauche de chaque fichier, agrandie au survol. Mindfrei lit directement :
+**Ouvrir** (`⌘O`) ouvre un fichier. **Fichier › Accueil** et **Fichier › Ouvrir** affichent les cartes mentales récentes ; un clic droit retire une entrée ou vide la liste. Si un fichier de la liste n’existe plus, une fenêtre l’indique et propose **Retirer de la liste**. L’étoile à côté d’un fichier l’ajoute à l’onglet **Favoris**, où il reste même si la liste est vidée. Sur Mac, elle figure aussi dans le menu **Fichier**, et **⋯** l’ajoute à la barre d’outils Accès rapide. Une petite image de la carte mentale figure à gauche de chaque fichier, agrandie au survol. Mindfrei lit directement : Mindfrei ouvre chaque fichier à l’endroit et avec le zoom où vous l’avez quitté ; cela se désactive sous **Paramètres › Général**.
 
 - Freeplane et FreeMind (.mm), EdrawMind (.emmx), XMind (récent et ancien), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km)
 - OPML, Markdown, texte, Word (.docx), HTML, JSON et signets de fichiers PDF
@@ -563,6 +567,7 @@ Chaque carte a sa propre fenêtre : **Nouveau** et **Ouvrir** laissent la carte 
 - **Affichage › Changer de fenêtre** montre toutes les cartes ouvertes et ouvre une **nouvelle fenêtre**. `⌘F6` amène la fenêtre suivante au premier plan, `⇧⌘F6` la précédente.
 - Les paramètres s’appliquent aussitôt dans toutes les fenêtres. Le ruban et le volet latéral s’affichent ou se masquent séparément dans chaque fenêtre.
 - Fermer une fenêtre laisse les autres ouvertes. Sur Mac, Mindfrei reste ouvert même sans fenêtre : un clic sur son icône dans le Dock affiche la page d’accueil, `⌘Q` quitte le programme. Sous Windows et Linux, un double-clic sur un fichier l’ouvre dans le Mindfrei déjà lancé. Après un plantage, Mindfrei propose séparément chaque carte non enregistrée.
+- **Clic droit sur l’icône :** Sur Mac, le menu du Dock affiche les fenêtres ouvertes, **Cartes mentales récentes** avec **Plus …** pour la liste complète, **Nouvelle carte mentale** et **Ouvrir …**, comme dans Word. Sous Windows, le menu de la barre des tâches affiche les cartes récentes (sauf dans la version portable). Sous Linux, il propose **Nouvelle fenêtre**.
 - Si vous préférez qu’une carte nouvelle ou ouverte remplace la carte actuelle, désactivez **Afficher les cartes nouvelles ou ouvertes dans leur propre fenêtre** sous **Paramètres › Général**.
 
 ## Enregistrer
@@ -574,11 +579,11 @@ Chaque carte a sa propre fenêtre : **Nouveau** et **Ouvrir** laissent la carte 
 - Avec **Enregistrement auto** dans la barre de titre, chaque modification est enregistrée immédiatement. Si le fichier a été déplacé, renommé ou supprimé entre-temps, Mindfrei pose la question au lieu de le recréer à l’ancien emplacement.
 - La **sauvegarde de secours** est créée toutes les quelques secondes (intervalle dans les paramètres). Après un plantage, Mindfrei propose de restaurer votre travail au prochain démarrage.
 
-**Informations** montre le nom, l’emplacement et les propriétés du fichier. **Ouvrir l’emplacement du fichier** l’affiche dans le gestionnaire de fichiers, **Copier le chemin** place son chemin dans le presse-papiers.
+**Informations** montre le nom, l’emplacement et les propriétés du fichier. **Ouvrir l’emplacement du fichier** l’affiche dans le gestionnaire de fichiers, **Copier le chemin** place son chemin dans le presse-papiers. **Supprimer les informations personnelles** trouve, avant le partage du fichier, les noms, commentaires, notes, chemins et informations masquées de toutes les pages. Vous cochez ce qui doit être supprimé.
 
 ## Versions
 
-À chaque enregistrement, Mindfrei conserve la version précédente (jusqu’à 50 par fichier). **Fichier › Informations › Versions** les liste avec leur date ; vous pouvez consulter et restaurer chacune.
+À chaque enregistrement, Mindfrei conserve la version précédente (jusqu’à 50 par fichier). **Fichier › Informations › Versions** les liste avec leur date ; vous pouvez consulter et restaurer chacune. **Révision › Comparer** montre à gauche ce qui est nouveau, modifié, déplacé ou supprimé dans la carte ouverte par rapport à un autre fichier ; un clic mène au sujet.
 
 ## Mot de passe
 
@@ -594,7 +599,7 @@ Chaque carte a sa propre fenêtre : **Nouveau** et **Ouvrir** laissent la carte 
 
 **Fichier › Exporter** enregistre la carte dans d’autres formats :
 
-- **PDF :** PDF vectoriel au format de papier choisi, avec cartouche ; disposition, couleurs, polices et images sont conservées.
+- **PDF :** PDF vectoriel au format de papier choisi, avec cartouche ; disposition, couleurs, polices et images sont conservées. Titres, niveaux et textes de remplacement restent lisibles pour les lecteurs d’écran.
 - **Images :** PNG (net, avec transparence), JPEG, SVG (agrandissable à volonté), WebP, TIFF, BMP, GIF, EPS et PostScript.
 - **Office :** Word (plan avec titres, notes et tâches), Excel (liste de tous les sujets, chaque tableau sur sa propre feuille, diagramme de Gantt dont les barres suivent les dates, ou tableau Kanban), PowerPoint (diapositive de titre, image de la carte, une diapositive par sujet principal ou vos propres diapositives).
 - **Autres logiciels de cartes mentales :** XMind, MindManager, Freeplane/FreeMind, KityMinder.
@@ -602,6 +607,7 @@ Chaque carte a sa propre fenêtre : **Nouveau** et **Ouvrir** laissent la carte 
 - **Exporter la branche :** seulement les sujets sélectionnés avec leurs sous-sujets (étendue **Branche sélectionnée**).
 - **Export par lot :** plusieurs fichiers de carte d’un coup, format et contenu au choix.
 - Sous **Créer une image** et **Modifier le type de fichier**, seul le format choisi reste affiché après la sélection ; un clic dessus (**Modifier**) les affiche tous à nouveau.
+- **Glisser hors de la fenêtre (Mac) :** un sujet glissé loin hors de la fenêtre dépose sa branche en image là où vous relâchez ; le sujet central donne toute la carte.
 
 Mindfrei n’écrase jamais la carte ouverte lors d’un export. Si le fichier cible existe déjà, il demande d’abord.
 
@@ -645,16 +651,18 @@ Sous l’aperçu, vous agrandissez et réduisez la feuille, l’affichez en larg
 ## Rechercher et remplacer
 
 - `⌘F` place le curseur dans la zone de recherche à droite du ruban. Les résultats sont surlignés pendant la saisie ; `Enter` passe au suivant. La liste à gauche montre toutes les occurrences, y compris dans les notes, les tableaux et les commentaires ; un clic vous y conduit. Les guillemets droits, `'` et les espaces trouvent aussi leur forme typographique : `"port"` trouve aussi « port ».
-- `⌘H` ouvre **Rechercher et remplacer**. La fenêtre reste ouverte pendant que vous travaillez sur la carte. **Rechercher le suivant** affiche le résultat suivant, **Remplacer** modifie le sujet sélectionné et continue. **Mot entier** trouve « port », mais pas « porte ». `⇧F4` passe au résultat suivant sans la fenêtre. L’onglet **Rechercher** de la même fenêtre se contente de chercher, comme dans Word.
+- `⌘H` ouvre **Rechercher et remplacer**. La fenêtre reste ouverte pendant que vous travaillez sur la carte. **Rechercher le suivant** affiche le résultat suivant, **Remplacer** modifie le sujet sélectionné et continue. **Mot entier** trouve « port », mais pas « porte ». `⇧F4` passe au résultat suivant sans la fenêtre. Avec **Utiliser des motifs de recherche (expressions régulières)**, `\d+` trouve n’importe quel nombre et `$1` dans le remplacement insère ce que la première parenthèse a trouvé. L’onglet **Rechercher** de la même fenêtre se contente de chercher, comme dans Word.
 
 ## Orthographe
 
 - **Révision › Orthographe** (`F7`) vérifie toute la carte et propose des corrections.
-- **Vérifier pendant la saisie** souligne en rouge les mots mal orthographiés pendant la saisie.
+- **Vérifier pendant la saisie** souligne en rouge les mots mal orthographiés pendant la saisie. On l’active ou la désactive sous **Paramètres › Orthographe**, aussi avec la petite flèche du groupe.
 - **Un clic droit pendant la saisie** sur un mot souligné affiche des suggestions. Un clic sur l’une d’elles remplace le mot. En dessous se trouvent **Ignorer**, **Ajouter au dictionnaire** et le presse-papiers.
 - Mindfrei utilise les dictionnaires installés sur le système (Hunspell, par exemple de LibreOffice). Sur Mac, cela marche aussi sans eux : le système vérifie alors lui-même, comme dans Mail et Notes. Vous choisissez le dictionnaire sous **Révision › Langue**. Les mots que vous ajoutez vont dans votre dictionnaire personnel.
-- **Compter les mots** indique les sujets, mots et caractères de toute la carte ou des sujets sélectionnés. **Lecture à voix haute** (`⌃⌥Espace`) lit avec la voix du système : toute la carte si le sujet central est sélectionné, sinon les sujets sélectionnés et leurs sous-sujets. Ce qui est réduit n’est pas lu, la sélection suit la lecture et `Échap` l’arrête. La langue est celle de **Révision › Langue**. Sous Linux, il faut le paquet speech-dispatcher ou espeak-ng.
-- **Correction automatique :** pendant la saisie, `(c)` devient ©, `-->` devient → et « DEux » devient « Deux ». Les guillemets droits deviennent ceux de la langue de votre dictionnaire : `"port"` devient « port ». `⌘Z` juste après rétablit ce que vous avez tapé. Elle se désactive sous **Fichier › Paramètres › Orthographe**.
+- **Synonymes :** un clic droit sur un mot pendant la saisie montre d’autres mots de même sens ; un clic en choisit un. **Révision › Synonymes** (`⇧F7`) les montre tous. S’il manque le dictionnaire des synonymes de votre langue, téléchargez-le à cet endroit ; ensuite, Mindfrei cherche uniquement sur votre ordinateur.
+- **Compter les mots** indique les sujets, mots et caractères de toute la carte ou des sujets sélectionnés. **Lecture à voix haute** (`⌃⌥Espace`) lit avec la voix du système : toute la carte si le sujet central est sélectionné, sinon les sujets sélectionnés et leurs sous-sujets. Ce qui est réduit n’est pas lu, la sélection suit la lecture et `Échap` l’arrête. La langue est celle de **Révision › Langue**. Sous Linux, il faut le paquet speech-dispatcher ou espeak-ng. La vitesse de lecture se règle sous **Vitesse de lecture**.
+- **Correction automatique :** pendant la saisie, `(c)` devient ©, `-->` devient → et « DEux » devient « Deux ». Les guillemets droits deviennent ceux de la langue de votre dictionnaire : `"port"` devient « port ». `⌘Z` juste après rétablit ce que vous avez tapé. Elle se désactive sous **Fichier › Paramètres › Orthographe**. Vous y ajoutez aussi vos propres abréviations, comme `cdt` pour « Cordialement », et des graphies à ne jamais corriger.
+- **Vérifier l’accessibilité** (onglet Révision) liste à gauche ce que d’autres liront mal : images sans texte de remplacement, couleurs trop pâles, texte très petit et sujets vides. La liste raccourcit au fil des corrections.
 
 # Paramètres {#einstellungen}
 

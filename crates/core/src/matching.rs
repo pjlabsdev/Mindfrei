@@ -4,6 +4,9 @@
 //! Apostroph, ein Leerzeichen auch das geschützte und `-` auch den geschützten Bindestrich. Wer die typografische Form selbst
 //! eingibt, meint genau sie. Unsichtbare Zeichen wie das weiche Trennzeichen stören nicht.
 
+mod pattern;
+pub use pattern::check;
+
 /// Wie gesucht wird.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Matching {
@@ -11,6 +14,8 @@ pub struct Matching {
     pub case: bool,
     /// nur ganze Wörter
     pub word: bool,
+    /// `query` ist ein Muster (regulärer Ausdruck), kein Text
+    pub pattern: bool,
 }
 
 /// Die Taste, die für dieses Zeichen steht.
@@ -31,6 +36,9 @@ fn invisible(c: char) -> bool {
 
 /// Bytebereiche aller Fundstellen, von links nach rechts und ohne Überschneidung.
 pub fn ranges(text: &str, query: &str, how: Matching) -> Vec<(usize, usize)> {
+    if how.pattern {
+        return pattern::ranges(text, query, how);
+    }
     let fold = |c: char| {
         let low = (!how.case).then(|| c.to_lowercase());
         low.into_iter().flatten().chain(how.case.then_some(c))
@@ -70,6 +78,9 @@ pub fn contains(text: &str, query: &str) -> bool {
 
 /// Ersetzt alle oder nur die erste Fundstelle; `None`, wenn es keine gibt.
 pub fn replace(text: &str, find: &str, with: &str, all: bool, how: Matching) -> Option<(String, usize)> {
+    if how.pattern {
+        return pattern::replace(text, find, with, all, how);
+    }
     let mut hits = ranges(text, find, how);
     if !all {
         hits.truncate(1);
@@ -133,7 +144,7 @@ mod tests {
         assert_eq!(replace("„a“ und \"b\"", "\"", "*", true, any), Some(("*a* und *b*".into(), 4)));
         assert_eq!(replace("„a“ und “b”", "„", "«", true, any), Some(("«a“ und “b”".into(), 1)));
         assert_eq!(replace("geht’s", "geht's", "läuft es", false, any), Some(("läuft es".into(), 1)));
-        assert_eq!(replace("Rad’ rad’", "rad'", "x", true, Matching { case: true, word: false }), Some(("Rad’ x".into(), 1)));
+        assert_eq!(replace("Rad’ rad’", "rad'", "x", true, Matching { case: true, ..any }), Some(("Rad’ x".into(), 1)));
         assert_eq!(replace("abc", "x", "y", true, any), None);
     }
 }

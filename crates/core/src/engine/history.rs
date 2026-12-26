@@ -93,6 +93,12 @@ impl History {
         self.top.iter().map(|s| s.0.as_str()).chain(self.older.iter().rev().map(|s| s.0.as_str()))
     }
 
+    /// Ältere Schritte, neuester zuerst: Zahl der Punkte davor, ihre Seite und die geänderten Punkte
+    /// mit ihrem Stand davor.
+    pub(super) fn steps_back(&self) -> impl Iterator<Item = (usize, usize, impl Iterator<Item = (NodeId, &Node)>)> {
+        self.older.iter().rev().map(|(_, d)| (d.len, d.rest.page_index, d.nodes.iter().map(|(i, n)| (*i, &**n))))
+    }
+
     /// Behält die neuesten `max` Schritte.
     pub fn keep(&mut self, max: usize) {
         if max == 0 {

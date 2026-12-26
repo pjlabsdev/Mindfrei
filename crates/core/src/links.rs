@@ -2,6 +2,9 @@
 
 use std::path::{Path, PathBuf};
 
+mod danger;
+pub use danger::{is_command_url, is_program};
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum LinkTarget {
     /// Punkt der Map mit dieser Kennung (`#id`)

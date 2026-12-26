@@ -55,7 +55,7 @@ La cinta agrupa todos los comandos en pestañas. Cada pestaña tiene grupos, por
 - **Insertar:** temas, conexiones, contenidos como notas, tareas o fórmulas, tabla, ilustraciones (imagen, imágenes prediseñadas, iconos), encabezado y pie.
 - **Disposición:** temas de diseño, colores, fuente del mapa, página y papel, fondo de página.
 - **Organizar:** distribución de las ramas, espaciado, forma y estilo de línea. La forma vale para todos los temas excepto el central; en la ficha **Formato** puede dar a un solo tema su propia forma.
-- **Revisar:** ortografía, contar palabras, comentarios, control de cambios, versiones y protección.
+- **Revisar:** ortografía, sinónimos, contar palabras, lectura en voz alta, accesibilidad, comentarios, control de cambios, versiones, comparación y protección.
 - **Vista:** mapa mental, esquema, Gantt, lluvia de ideas, Kanban, enfoque, claro y oscuro, opciones de visualización, zoom, contraer y expandir y macros.
 - **Diapositivas:** crear, ordenar y presentar diapositivas.
 - **Ayuda:** esta guía de uso, atajos de teclado, actualizaciones e información del programa.
@@ -92,6 +92,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 
 - Abajo a la izquierda aparecen mensajes, por ejemplo cuántos temas están seleccionados. Junto a ellos están las pestañas de las páginas.
 - Abajo a la derecha están **Enfoque**, las cinco vistas (mapa mental, esquema, Gantt, lluvia de ideas, Kanban) y el control de zoom con el porcentaje. En la vista Gantt, el control cambia la escala de tiempo; las vistas sin zoom lo muestran en gris.
+- Con un clic derecho en la barra de estado se elige lo que muestra, por ejemplo los resultados de la búsqueda o las palabras del mapa.
 - **Vista › Propiedades** abre a la derecha un panel lateral donde edita el texto, la nota, el enlace, la tarea y otros datos del tema seleccionado. Un clic en un encabezado pliega o despliega su sección; se recuerda para todos los temas. Si está cerrado, aparece por sí solo en cuanto hace clic en un tema, una relación o el cajetín. Al hacer clic en un lugar vacío del mapa, vuelve a desaparecer. Puede desactivar cada comportamiento por separado en **Archivo › Configuración › Visualización**.
 - **Formato del tema** en el menú contextual y en el menú del Mac o **Panel de formato** en la pestaña **Formato** abren a la derecha el panel de formato, organizado como en Word y Excel. **Contenido** reúne texto, nota, enlace y tarea; **Opciones de forma**, relleno y línea, efectos, y tamaño y propiedades, además de las correcciones de imagen si el tema tiene una; **Opciones de texto**, fuente, relleno de texto y cuadro de texto. Cada cambio se aplica al instante a todos los temas seleccionados.
 - **Vista › Mapa general** muestra abajo a la derecha una pequeña vista de conjunto; un clic allí salta a ese lugar.
@@ -112,6 +113,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 - `Mayús+Enter` durante la edición empieza una línea nueva dentro del tema.
 - `Enter` o `Esc` termina la escritura y conserva el texto. `⌘Z` lo deshace.
 - Al escribir, `⌘↑` y `⌘↓` saltan al inicio del párrafo y al siguiente. En Windows y Linux, como en Word: `Ctrl` con las flechas salta palabra por palabra, `Ctrl+Alt+R` escribe ®, `Ctrl+Alt+T` ™, `Ctrl+Alt+.` … y `Ctrl+Mayús+Espacio` un espacio de no separación.
+- `⌥X` (en Mac `⌃X`) convierte el número de un carácter, como `20AC`, en su carácter, aquí €, y un carácter en su número.
 - Al escribir, `⌘B` (negrita), `⌘I` (cursiva) y `⌘U` (subrayado) cambian todo el tema sin terminar la edición. `⌘K` conserva el texto y lleva al enlace.
 
 ## Seleccionar
@@ -158,7 +160,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 ## Más herramientas para temas
 
 - **Insertar › Más** contiene varios temas, notas adhesivas y separar/adjuntar. **Insertar › Contenido › Más** contiene enlace a tema, enlaces en ambos sentidos, adjunto, recordatorio y administrar etiquetas. El pegado especial está en **Inicio › Pegar** (flecha junto al icono).
-- En la búsqueda de comandos encontrará además: **Dividir tema** (en los saltos de línea), **Combinar temas**, **Alinear temas libres** y distribuirlos, **Ordenar A–Z** para los subtemas y **Mostrar niveles** para expandir el mapa hasta cierta profundidad.
+- En la búsqueda de comandos encontrará además: **Dividir tema** (en los saltos de línea), **Combinar temas**, **Alinear temas libres** y distribuirlos, **Ordenar A–Z** para los subtemas y **Mostrar niveles** para expandir el mapa hasta cierta profundidad. Se ordena como se cuenta: el 2 va antes del 10 y la Á junto a la A.
 
 # Navegación, zoom y visualización {#ansicht}
 
@@ -166,6 +168,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 
 - Las flechas saltan al vecino en esa dirección.
 - `Inicio` salta al tema central.
+- `⌘⌥Z` vuelve a la última edición; al pulsarlo otra vez, a los lugares anteriores.
 - La `barra espaciadora` contrae o expande la rama del tema seleccionado. Los temas contraídos muestran un pequeño signo más con el número de temas ocultos.
 - **Vista › Contraer todo** y **Expandir todo** actúan sobre todo el mapa; **Contraer rama**, al lado, solo sobre el tema seleccionado.
 
@@ -209,7 +212,7 @@ Un tema lleva más que su texto. Todo lo que sigue está en la pestaña **Insert
 
 ## Enlace y adjunto
 
-- **Enlace** guarda una dirección web o un archivo. Un clic en el símbolo de cadena detrás del texto (o `Alt`-clic en el tema) lo abre, igual que **Abrir enlace** en el menú contextual. Basta con `www.ejemplo.es`; Mindfrei añade `https://`. `⌘K` inserta un enlace.
+- **Enlace** guarda una dirección web o un archivo. Un clic en el símbolo de cadena detrás del texto (o `Alt`-clic en el tema) lo abre, igual que **Abrir enlace** en el menú contextual. Basta con `www.ejemplo.es`; Mindfrei añade `https://`. `⌘K` inserta un enlace. Si un enlace lleva a un programa en lugar de a un documento, Mindfrei pregunta antes de iniciarlo.
 - **Enlace a tema** (en Contenido › Más) apunta a otro tema del mapa: después haga clic en el tema de destino. Un clic en el enlace salta allí.
 - **Enlaces en ambos sentidos** (en Contenido › Más) conecta dos temas entre sí.
 - **Adjunto** (en Contenido › Más) guarda un archivo dentro del archivo del mapa, para que viaje con él.
@@ -225,7 +228,7 @@ Un tema lleva más que su texto. Todo lo que sigue está en la pestaña **Insert
 
 ## Iconos
 
-**Formato › Iconos** muestra directamente los iconos más usados. **Más**, allí mismo, e **Insertar › Iconos** abren la biblioteca de iconos con más de 150 iconos: prioridad, progreso, flechas, semáforos, valoraciones, banderas, industria, seguridad laboral y más, con cuadro de búsqueda. En escalas como prioridad, progreso, semáforo o valoración, un tema lleva solo un icono; otro de la misma escala lo sustituye (por ejemplo prioridad 1 por prioridad 2). Un clic en un icono que el tema ya tiene lo quita. **Quitar** elimina todos los iconos del tema.
+**Formato › Iconos** muestra directamente los iconos más usados. **Más**, allí mismo, e **Insertar › Iconos** abren la biblioteca de iconos con más de 150 iconos: prioridad, progreso, flechas, semáforos, valoraciones, banderas, industria, seguridad laboral y más, con cuadro de búsqueda. En escalas como prioridad, progreso, semáforo o valoración, un tema lleva solo un icono; otro de la misma escala lo sustituye (por ejemplo prioridad 1 por prioridad 2). Un clic en un icono que el tema ya tiene lo quita. **Quitar** elimina todos los iconos del tema. Arriba del todo están los iconos usados por última vez. Si varios temas tienen casillas, pase por encima con el botón del ratón pulsado para marcarlas todas.
 
 ## Etiquetas
 
@@ -335,6 +338,7 @@ Seleccione un tema o una relación. En la línea aparecen tiradores redondos; ar
 
 Cada selección de color termina con la rueda de color o **Más colores …**. Allí puede ajustar cualquier color RGB: en el campo de color, como tono, saturación y brillo, como rojo, verde y azul (0–255) o como valor hexadecimal.
 
+- **Cuentagotas** toma un color de cualquier punto de la pantalla, también de otros programas. En Linux lo hace el portal del entorno de escritorio.
 - **Guardar como plantilla:** ajuste el color, escriba un nombre en «Colores propios» y haga clic en **Guardar**. El color queda disponible en todos los menús de color y en todos los mapas.
 - **Cambiar nombre, reemplazar, eliminar:** haga clic en el color propio en la ventana, cambie el nombre o el color y elija el botón correspondiente.
 
@@ -546,7 +550,7 @@ El área **Archivo** (arriba a la izquierda) reúne todo lo relativo a archivos.
 
 ## Abrir e importar
 
-**Abrir** (`⌘O`) abre un archivo. **Archivo › Inicio** y **Archivo › Abrir** muestran los mapas mentales recientes; con un clic derecho se quita una entrada o se vacía la lista. Si un archivo de la lista ya no existe, una ventana lo indica y ofrece **Quitar de la lista**. La estrella junto a un archivo lo añade a la pestaña **Favoritos**, donde permanece aunque se vacíe la lista. En Mac también está en el menú **Archivo**, y con **⋯** se añade a la barra de acceso rápido. A la izquierda de cada archivo aparece una imagen pequeña del mapa mental, ampliada al pasar el puntero. Mindfrei lee directamente:
+**Abrir** (`⌘O`) abre un archivo. **Archivo › Inicio** y **Archivo › Abrir** muestran los mapas mentales recientes; con un clic derecho se quita una entrada o se vacía la lista. Si un archivo de la lista ya no existe, una ventana lo indica y ofrece **Quitar de la lista**. La estrella junto a un archivo lo añade a la pestaña **Favoritos**, donde permanece aunque se vacíe la lista. En Mac también está en el menú **Archivo**, y con **⋯** se añade a la barra de acceso rápido. A la izquierda de cada archivo aparece una imagen pequeña del mapa mental, ampliada al pasar el puntero. Mindfrei lee directamente: Mindfrei abre cada archivo en el lugar y con el zoom en que lo dejó; se puede desactivar en **Configuración › General**.
 
 - Freeplane y FreeMind (.mm), EdrawMind (.emmx), XMind (nuevo y antiguo), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km)
 - OPML, Markdown, texto, Word (.docx), HTML, JSON y marcadores de archivos PDF
@@ -563,6 +567,7 @@ Cada mapa tiene su propia ventana: **Nuevo** y **Abrir** dejan abierto el actual
 - **Vista › Cambiar ventanas** muestra todos los mapas abiertos y abre una **nueva ventana**. `⌘F6` trae al frente la ventana siguiente y `⇧⌘F6` la anterior.
 - Los ajustes se aplican enseguida en todas las ventanas. La cinta y el panel lateral se muestran u ocultan en cada ventana por separado.
 - Al cerrar una ventana, las demás siguen abiertas. En el Mac, Mindfrei sigue abierto aunque no quede ninguna ventana: un clic en su icono del Dock muestra la página de inicio y `⌘Q` cierra el programa. En Windows y Linux, un doble clic en un archivo lo abre en el Mindfrei que ya está en marcha. Después de un fallo, Mindfrei ofrece por separado cada mapa sin guardar.
+- **Clic derecho en el icono:** En el Mac, el menú del Dock muestra las ventanas abiertas, **Mapas mentales recientes** con **Más …** para la lista completa, **Nuevo mapa mental** y **Abrir …**, como en Word. En Windows, el menú de la barra de tareas muestra los mapas recientes (no en la versión portátil). En Linux ofrece **Nueva ventana**.
 - Si prefiere que un mapa nuevo o abierto sustituya al actual, desactive **Mostrar los mapas nuevos y abiertos en su propia ventana** en **Configuración › General**.
 
 ## Guardar
@@ -574,11 +579,11 @@ Cada mapa tiene su propia ventana: **Nuevo** y **Abrir** dejan abierto el actual
 - Con **Autoguardado** en la barra de título cada cambio se guarda de inmediato. Si el archivo se ha movido, renombrado o eliminado mientras tanto, Mindfrei pregunta en lugar de crearlo de nuevo en el sitio anterior.
 - La **copia de recuperación** se crea cada pocos segundos (el intervalo está en la configuración). Tras un fallo, Mindfrei ofrece recuperar el trabajo en el siguiente inicio.
 
-**Información** muestra el nombre, la ubicación y las propiedades del archivo. **Abrir ubicación del archivo** lo muestra en el administrador de archivos, **Copiar ruta** copia su ruta en el portapapeles.
+**Información** muestra el nombre, la ubicación y las propiedades del archivo. **Abrir ubicación del archivo** lo muestra en el administrador de archivos, **Copiar ruta** copia su ruta en el portapapeles. **Quitar información personal** busca, antes de compartir el archivo, nombres, comentarios, notas, rutas y datos ocultos en todas las páginas. Usted marca lo que se elimina.
 
 ## Versiones
 
-Cada vez que guarda, Mindfrei conserva la versión anterior (hasta 50 por archivo). **Archivo › Información › Versiones** las muestra con su fecha; puede ver y restaurar cada una.
+Cada vez que guarda, Mindfrei conserva la versión anterior (hasta 50 por archivo). **Archivo › Información › Versiones** las muestra con su fecha; puede ver y restaurar cada una. **Revisar › Comparar** muestra a la izquierda qué hay de nuevo, cambiado, movido y eliminado en el mapa abierto respecto a otro archivo; un clic lleva al tema.
 
 ## Contraseña
 
@@ -594,7 +599,7 @@ Cada vez que guarda, Mindfrei conserva la versión anterior (hasta 50 por archiv
 
 **Archivo › Exportar** guarda el mapa en otros formatos:
 
-- **PDF:** PDF vectorial en el tamaño de papel elegido, con cajetín; se conservan disposición, colores, fuentes e imágenes.
+- **PDF:** PDF vectorial en el tamaño de papel elegido, con cajetín; se conservan disposición, colores, fuentes e imágenes. Los títulos, niveles y textos alternativos siguen siendo legibles para lectores de pantalla.
 - **Imágenes:** PNG (nítido, con transparencia), JPEG, SVG (ampliable sin límite), WebP, TIFF, BMP, GIF, EPS y PostScript.
 - **Office:** Word (esquema con títulos, notas y tareas), Excel (lista de todos los temas, cada tabla en su propia hoja, diagrama de Gantt con barras que siguen las fechas o tablero Kanban), PowerPoint (diapositiva de título, imagen del mapa, una diapositiva por tema principal o sus propias diapositivas).
 - **Otros programas de mapas mentales:** XMind, MindManager, Freeplane/FreeMind, KityMinder.
@@ -602,6 +607,7 @@ Cada vez que guarda, Mindfrei conserva la versión anterior (hasta 50 por archiv
 - **Exportar rama:** solo los temas seleccionados con sus subtemas (alcance **Rama seleccionada**).
 - **Exportación por lotes:** varios archivos de mapa a la vez, con formato y contenido a elegir.
 - En **Crear imagen** y **Cambiar el tipo de archivo**, tras elegir solo queda visible el formato elegido; un clic en él (**Cambiar**) vuelve a mostrar todos.
+- **Arrastrar fuera (Mac):** al arrastrar un tema fuera de la ventana, su rama se suelta como imagen donde lo deje; con el tema central, todo el mapa.
 
 Mindfrei nunca sobrescribe el mapa abierto al exportar. Si el archivo de destino ya existe, pregunta antes.
 
@@ -645,16 +651,18 @@ Debajo de la vista previa puede ampliar y reducir la hoja, mostrarla al ancho de
 ## Buscar y reemplazar
 
 - `⌘F` pone el cursor en el cuadro de búsqueda a la derecha de la cinta. Las coincidencias se resaltan mientras escribe; `Enter` salta a la siguiente. La lista de la izquierda muestra todas las coincidencias, también las de notas, tablas y comentarios; un clic lleva hasta ellas. Las comillas rectas, `'` y los espacios encuentran también su forma tipográfica: `"sol"` encuentra también «sol».
-- `⌘H` abre **Buscar y reemplazar**. La ventana sigue abierta mientras trabaja en el mapa. **Buscar siguiente** muestra la siguiente coincidencia; **Reemplazar** cambia el tema seleccionado y continúa. **Solo palabras completas** encuentra «sol», pero no «solar». `⇧F4` busca la siguiente coincidencia sin la ventana. La pestaña **Buscar** de la misma ventana solo busca, como en Word.
+- `⌘H` abre **Buscar y reemplazar**. La ventana sigue abierta mientras trabaja en el mapa. **Buscar siguiente** muestra la siguiente coincidencia; **Reemplazar** cambia el tema seleccionado y continúa. **Solo palabras completas** encuentra «sol», pero no «solar». `⇧F4` busca la siguiente coincidencia sin la ventana. Con **Usar patrones de búsqueda (expresiones regulares)**, `\d+` encuentra cualquier número y `$1` en el reemplazo inserta lo que encontró el primer paréntesis. La pestaña **Buscar** de la misma ventana solo busca, como en Word.
 
 ## Ortografía
 
 - **Revisar › Ortografía** (`F7`) revisa todo el mapa y propone correcciones.
-- **Revisar al escribir** subraya en rojo las palabras mal escritas durante la edición.
+- **Revisar al escribir** subraya en rojo las palabras mal escritas durante la edición. Se activa y desactiva en **Configuración › Ortografía**, también con la flecha pequeña del grupo.
 - **Clic derecho al escribir** sobre una palabra subrayada muestra sugerencias. Un clic en una de ellas sustituye la palabra. Debajo están **Ignorar**, **Agregar al diccionario** y el portapapeles.
 - Mindfrei usa los diccionarios instalados en el sistema (Hunspell, por ejemplo de LibreOffice). En Mac también funciona sin ellos: entonces revisa el propio sistema, como en Mail y Notas. El diccionario se elige en **Revisar › Idioma**. Las palabras que añade van a su diccionario personal.
-- **Contar palabras** indica los temas, palabras y caracteres de todo el mapa o de los temas seleccionados. **Leer en voz alta** (`⌃⌥Espacio`) lee con la voz del sistema: todo el mapa si está seleccionado el tema central; si no, los temas seleccionados con sus subtemas. Lo contraído no se lee, la selección avanza con la lectura y `Esc` la detiene. El idioma es el de **Revisar › Idioma**. En Linux hace falta el paquete speech-dispatcher o espeak-ng.
-- **Autocorrección:** al escribir, `(c)` se convierte en ©, `-->` en → y «DOs» en «Dos». Las comillas rectas pasan a ser las del idioma de su diccionario: `"sol"` se convierte en “sol”. `⌘Z` justo después restaura lo escrito. Se desactiva en **Archivo › Configuración › Ortografía**.
+- **Sinónimos:** un clic derecho en una palabra al escribir muestra otras con el mismo significado; un clic la sustituye. **Revisar › Sinónimos** (`⇧F7`) las muestra todas. Si falta el diccionario de sinónimos de su idioma, descárguelo allí; después, Mindfrei solo busca en su equipo.
+- **Contar palabras** indica los temas, palabras y caracteres de todo el mapa o de los temas seleccionados. **Leer en voz alta** (`⌃⌥Espacio`) lee con la voz del sistema: todo el mapa si está seleccionado el tema central; si no, los temas seleccionados con sus subtemas. Lo contraído no se lee, la selección avanza con la lectura y `Esc` la detiene. El idioma es el de **Revisar › Idioma**. En Linux hace falta el paquete speech-dispatcher o espeak-ng. La velocidad de lectura se ajusta en **Velocidad de lectura**.
+- **Autocorrección:** al escribir, `(c)` se convierte en ©, `-->` en → y «DOs» en «Dos». Las comillas rectas pasan a ser las del idioma de su diccionario: `"sol"` se convierte en “sol”. `⌘Z` justo después restaura lo escrito. Se desactiva en **Archivo › Configuración › Ortografía**. Allí también se añaden abreviaturas propias, como `atte` para «Atentamente», y formas que nunca se corrigen.
+- **Comprobar la accesibilidad** (pestaña Revisar) muestra a la izquierda lo que otros pueden leer mal: imágenes sin texto alternativo, colores demasiado claros, texto muy pequeño y temas vacíos. La lista se acorta a medida que lo corrige.
 
 # Configuración {#einstellungen}
 

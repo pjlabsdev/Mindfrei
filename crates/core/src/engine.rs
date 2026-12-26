@@ -174,6 +174,7 @@ macro_rules! cmd {
 pub(crate) use cmd;
 
 mod cmd_nodes;
+mod last_edits;
 mod cmd_file;
 mod cmd_objects;
 mod cmd_ideas;
@@ -210,6 +211,11 @@ pub fn command_specs() -> &'static [CommandSpec] {
             .chain(crate::sheet::specs())
             .chain(crate::grid::specs())
             .chain(crate::standard::specs())
+            .chain(crate::autocorrect::own::specs())
+            .chain(crate::charcode::specs())
+            .chain(crate::compare::specs())
+            .chain(crate::personal::specs())
+            .chain(crate::access::specs())
             .chain(crate::colors::specs())
             .chain(crate::imaging::specs())
             .chain(crate::plan::specs())

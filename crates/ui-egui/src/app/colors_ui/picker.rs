@@ -145,8 +145,18 @@ impl ColorDlg {
         });
     }
 
+    /// Knopf für die Pipette; wahr, wenn er gedrückt wurde.
+    fn values(&mut self, ui: &mut Ui) -> bool {
+        ui.vertical(|ui| {
+            self.numbers(ui);
+            ui.add_space(6.0);
+            ui.button(tr("Pipette")).tip(tr("Eine Farbe von irgendwo auf dem Bildschirm übernehmen")).clicked()
+        })
+        .inner
+    }
+
     /// Neue und bisherige Farbe übereinander, daneben die Zahlenfelder.
-    fn values(&mut self, ui: &mut Ui) {
+    fn numbers(&mut self, ui: &mut Ui) {
         ui.vertical(|ui| {
             ui.horizontal(|ui| {
                 let (r, resp) = ui.allocate_exact_size(vec2(64.0, 56.0), Sense::click());
@@ -306,6 +316,13 @@ fn chip(ui: &mut Ui, c: &SavedColor, on: bool) -> egui::Response {
 }
 
 impl Mindfrei {
+    /// Farbe der Pipette ins offene Fenster.
+    pub(in crate::app) fn color_from_screen(&mut self, rgb: [u8; 3]) {
+        if let Some(d) = &mut self.color_dlg {
+            d.set_rgb(rgb);
+        }
+    }
+
     pub(in crate::app) fn color_window(&mut self, ctx: &egui::Context) {
         let Some(mut d) = self.color_dlg.take() else { return };
         // Tabelle nicht mehr ausgewählt oder Fenster dahinter zu: nichts mehr zu färben
@@ -324,7 +341,9 @@ impl Mindfrei {
             ui.horizontal_top(|ui| {
                 d.field(ui);
                 ui.add_space(8.0);
-                d.values(ui);
+                if d.values(ui) {
+                    self.pick_from_screen(d.target.clone(), true);
+                }
             });
             ui.add_space(8.0);
             ui.horizontal_top(|ui| {

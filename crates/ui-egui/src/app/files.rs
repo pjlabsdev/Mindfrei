@@ -66,6 +66,8 @@ impl Mindfrei {
         self.flow.reset();
         self.ring = Default::default();
         self.center_on = None;
+        self.sweep = None;
+        self.prepare_view();
         // Fenster, die sich auf Punkte der alten Map beziehen, schließen
         self.formula_edit = None;
         self.tbl.cur = None;

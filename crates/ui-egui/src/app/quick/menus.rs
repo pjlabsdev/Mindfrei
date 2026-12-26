@@ -51,8 +51,11 @@ pub const MENUS: &[(&str, &str, &str)] = &[
     ("Freie Themen ausrichten", "menu.alignFree", "Gestalten"),
     ("Linienführung", "menu.line", "Gestalten"),
     ("Sprache der Rechtschreibung", "menu.language", "Überprüfen"),
+    ("Tempo beim Vorlesen", "menu.speechRate", "Überprüfen"),
     ("Kommentare löschen", "menu.commentDelete", "Überprüfen"),
     ("Markup der Änderungen", "menu.markup", "Überprüfen"),
+    #[cfg(not(target_arch = "wasm32"))]
+    ("Versionen (Menü)", "menu.versions", "Überprüfen"),
     ("Alle Änderungen (Menü)", "menu.allChanges", "Überprüfen"),
     ("Schützen", "menu.protect", "Überprüfen"),
     ("Papier hell oder dunkel", "menu.paperMode", "Ansicht"),
@@ -164,7 +167,10 @@ pub(super) fn show_menu(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, id: &str, labe
         "menu.direction" => r::direction_button(app, ui, k),
         "menu.line" => r::line_button(app, ui, k),
         "menu.language" => r::spell_language_button(app, ui, k),
+        "menu.speechRate" => r::speech_rate_button(app, ui, k),
         "menu.markup" => r::markup_button(app, ui, k),
+        #[cfg(not(target_arch = "wasm32"))]
+        "menu.versions" => r::versions_button(app, ui, k),
         "menu.allChanges" => r::all_changes_button(app, ui, k),
         "menu.commentDelete" => r::comment_delete_button(app, ui, k),
         "menu.protect" => r::protect_button(app, ui, k),

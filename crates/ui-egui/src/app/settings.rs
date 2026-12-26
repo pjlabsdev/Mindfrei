@@ -14,6 +14,10 @@ pub(crate) const SHORTCUT_GROUPS: &[(&str, &[(&str, &str)])] = &[
             ("⌘⌥Enter", "Mehrere Themen"),
             ("F2, Doppelklick, lostippen", "Text bearbeiten"),
             ("Umschalt+Enter beim Bearbeiten", "neue Zeile im Text"),
+            #[cfg(not(target_os = "macos"))]
+            ("⌥X", "Zeichencode in Zeichen umwandeln (20AC wird €)"),
+            #[cfg(target_os = "macos")]
+            ("⌃X", "Zeichencode in Zeichen umwandeln (20AC wird €)"),
             ("Esc", "Bearbeiten beenden"),
             ("⇧⌘D", "Duplizieren"),
             ("Entf", "Punkt löschen"),
@@ -48,6 +52,7 @@ pub(crate) const SHORTCUT_GROUPS: &[(&str, &[(&str, &str)])] = &[
             ("⇧Pfeiltasten", "Auswahl erweitern"),
             ("Pos1", "zum zentralen Thema"),
             ("⌘Pos1 / ⌘Ende", "Zum Anfang / Ende der Map"),
+            ("⌘⌥Z", "Zur letzten Bearbeitung"),
             ("Leertaste", "ein- und ausklappen"),
             #[cfg(not(target_os = "macos"))]
             ("Umschalt+F10", "Kontextmenü öffnen"),
@@ -99,6 +104,7 @@ pub(crate) const SHORTCUT_GROUPS: &[(&str, &[(&str, &str)])] = &[
             ("⌃H", "Ersetzen"),
             ("⇧F4", "Weitersuchen"),
             ("F7", "Rechtschreibung prüfen"),
+            ("⇧F7", "Synonyme"),
             ("⌃⌥Leertaste", "Laut vorlesen"),
         ],
     ),
@@ -198,6 +204,8 @@ pub(super) struct Settings {
     pub(super) recent: Vec<String>,
     pub(super) recent_times: std::collections::BTreeMap<String, i64>,
     pub(super) favorites: Vec<String>,
+    /// Zoom, Ausschnitt und Punkt je Datei
+    pub(super) file_views: returning::FileViews,
     pub(super) last_file: Option<String>,
     #[serde(default)]
     pub(super) ribbon_collapsed: bool,
@@ -269,6 +277,9 @@ pub(super) struct Settings {
     /// zuletzt gewählte Schriften, neueste zuerst
     #[serde(default)]
     pub(super) recent_fonts: Vec<String>,
+    /// zuletzt gesetzte Symbole, neueste zuerst
+    #[serde(default)]
+    pub(super) recent_icons: Vec<String>,
     /// falsch geschriebene Wörter beim Schreiben unterstreichen
     #[serde(default = "yes")]
     pub(super) spell_check: bool,
@@ -340,6 +351,7 @@ impl Default for Settings {
             layout: None,
             recent: Vec::new(),
             recent_times: Default::default(),
+            file_views: Default::default(),
             favorites: Vec::new(),
             last_file: None,
             ribbon_collapsed: false,
@@ -374,6 +386,7 @@ impl Default for Settings {
             designs: Vec::new(),
             recent_colors: Vec::new(),
             recent_fonts: Vec::new(),
+            recent_icons: Vec::new(),
             spell_check: true,
             spell_lang: None,
             outline_narrow: false,

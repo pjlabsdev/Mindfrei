@@ -29,7 +29,7 @@ fn it_reads_what_is_shown_in_order() {
 fn it_reads_to_the_end_and_stops_on_demand() {
     let m = map();
     // der Rechner der Prüfung hat vielleicht keine Stimme: dann sagt es das
-    let t = start(passages(&m, &[m.root]), "de", true, || {}).unwrap();
+    let t = start(passages(&m, &[m.root]), "de", 0, true, || {}).unwrap();
     let end = wait(t);
     println!("Ergebnis: {end:?}");
     assert!(end == State::Quiet || matches!(&end, State::Failed(e) if e == voice::NO_VOICE), "{end:?}");
@@ -37,14 +37,14 @@ fn it_reads_to_the_end_and_stops_on_demand() {
     assert_eq!(end, State::Quiet);
 
     let long = vec![(7, "Ein langer Satz, der nicht zu Ende gelesen wird. ".repeat(200)); 500];
-    let t = start(long.clone(), "de", true, || {}).unwrap();
+    let t = start(long.clone(), "de", 0, true, || {}).unwrap();
     assert_eq!(state(t), State::Reading(7));
-    let next = start(long, "de", true, || {}).unwrap();
+    let next = start(long, "de", 0, true, || {}).unwrap();
     assert_eq!(state(t), State::Quiet, "ein neuer Auftrag löst den alten ab");
     let begun = std::time::Instant::now();
     stop();
     assert!(state(next) == State::Quiet && begun.elapsed().as_secs() < 5);
-    assert!(start(Vec::new(), "de", true, || {}).is_err());
+    assert!(start(Vec::new(), "de", 0, true, || {}).is_err());
 }
 
 #[test]
@@ -57,4 +57,9 @@ fn the_usual_voice_of_the_language_is_chosen() {
     assert_eq!(pick("cs").as_deref(), Some("Zuzana"));
     assert_eq!(pick("ja"), None);
     assert_eq!(voice::pick("Eddy (Deutsch (Deutschland)) de_DE    # Hallo!", "de").as_deref(), Some("Eddy (Deutsch (Deutschland))"));
+}
+
+#[test]
+fn the_pace_goes_from_a_third_to_threefold() {
+    assert_eq!([-10, 0, 10].map(voice::words), [58, 175, 525]);
 }

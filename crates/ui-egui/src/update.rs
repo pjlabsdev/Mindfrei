@@ -174,6 +174,14 @@ pub fn download(rel: &Release, a: &Asset, progress: &dyn Fn(u64, u64)) -> Result
     Ok(out)
 }
 
+/// Eine Datei an fester Adresse laden, deren Größe und Prüfsumme bekannt sind.
+pub(crate) fn fetch_known(url: &str, size: u64, sha256: &str) -> Result<Vec<u8>, String> {
+    let a = Asset { name: String::new(), url: url.into(), api_url: String::new(), size, digest: None };
+    let out = fetch(&a, &|_, _| {})?;
+    check_sum(&out, &[sha256.to_string()])?;
+    Ok(out)
+}
+
 /// Eine Datei des Releases laden (mit Größenprüfung).
 fn fetch(a: &Asset, progress: &dyn Fn(u64, u64)) -> Result<Vec<u8>, String> {
     use std::io::Read;

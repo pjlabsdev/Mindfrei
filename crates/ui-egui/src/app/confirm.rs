@@ -6,6 +6,7 @@ impl Mindfrei {
     pub(super) fn help_windows(&mut self, ctx: &egui::Context) {
         use dialog::{Dialog, Role};
         self.missing_window(ctx);
+        self.risky_window(ctx);
         if self.show_help {
             let recording = self.key_rec.recording;
             // Eingabetaste gehört der Aufnahme eigener Tastenkürzel

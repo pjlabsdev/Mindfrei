@@ -154,6 +154,12 @@ pub(super) struct Behaviour {
     pub(super) recent_max: usize,
     /// kleine Vorschau der Mindmap neben jedem Eintrag
     pub(super) recent_previews: bool,
+    /// Dateien öffnen sich mit dem Zoom und Ausschnitt vom letzten Mal
+    pub(super) keep_view: bool,
+    /// Tempo beim Vorlesen, von -10 bis 10
+    pub(super) speech_rate: i32,
+    /// was die Statusleiste zeigt
+    pub(super) status: statusline::Shown,
     /// Schritte für Rückgängig (10–1000)
     pub(super) undo_max: usize,
     /// Raster neuer Maps („sichtbar|Einstellungen“); None = ab Werk. Es gilt die Datei des Kerns
@@ -212,6 +218,9 @@ impl Default for Behaviour {
             recent_on: true,
             recent_max: RECENT_DEFAULT,
             recent_previews: true,
+            keep_view: true,
+            speech_rate: 0,
+            status: Default::default(),
             undo_max: engine::MAX_UNDO,
             grid: None,
             tip_buttons: true,
@@ -249,6 +258,7 @@ impl Behaviour {
         self.recent_max = self.recent_max.min(50);
         self.undo_max = self.undo_max.clamp(10, 1000);
         self.mini.place = self.mini.place.filter(|p| p.0.is_finite() && p.1.is_finite());
+        self.speech_rate = self.speech_rate.clamp(-10, 10);
         self.tip_delay = self.tip_delay.clamp(0.0, 3.0);
         if !notice::TIMES.iter().any(|t| t.0 == self.hint_secs) {
             self.hint_secs = notice::SECS;

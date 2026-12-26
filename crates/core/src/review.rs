@@ -40,13 +40,18 @@ fn hit(id: NodeId, field: &str, text: &str, (a, b): (usize, usize)) -> Hit {
 impl Map {
     /// Alle Fundstellen in Text, Tabelle, Notiz, Callout, Kommentaren und Angaben, in Leserichtung.
     pub fn search(&self, query: &str) -> Vec<Hit> {
+        self.search_with(query, Matching::default())
+    }
+
+    /// Wie [`Map::search`], mit Groß- und Kleinschreibung, ganzen Wörtern oder einem Muster.
+    pub fn search_with(&self, query: &str, how: Matching) -> Vec<Hit> {
         let mut out = Vec::new();
         if query.is_empty() {
             return out;
         }
         for id in self.preorder() {
             let n = &self.nodes[id];
-            let mut add = |field: &str, text: &str| out.extend(ranges(text, query, Matching::default()).into_iter().map(|r| hit(id, field, text, r)));
+            let mut add = |field: &str, text: &str| out.extend(ranges(text, query, how).into_iter().map(|r| hit(id, field, text, r)));
             add("text", &n.text);
             for cell in n.table.iter().flat_map(|t| t.iter().flatten()) {
                 add("cell", cell);
@@ -114,10 +119,13 @@ fn subtree(s: &Session, p: &Json) -> Result<Vec<NodeId>> {
 
 pub fn specs() -> Vec<CommandSpec> {
     vec![
-        cmd!(query "inspect.matches", "Fundstellen", ["Start", "Suchen"], None, "{query: string, limit?: number (200)} – alle Fundstellen in Text, Tabelle (cell), Notiz (note), Callout, Kommentaren (comment) und Angaben wie Tags; Groß- und Kleinschreibung egal, \" und ' finden auch typografische Anführungszeichen und Apostrophe; liefert {count, hits: [{id, path, field, before, found, after}]}", always, |s, p| {
+        cmd!(query "inspect.matches", "Fundstellen", ["Start", "Suchen"], None, "{query: string, limit?: number (200), matchCase?: bool, wholeWord?: bool, regex?: bool (query ist ein regulärer Ausdruck)} – alle Fundstellen in Text, Tabelle (cell), Notiz (note), Callout, Kommentaren (comment) und Angaben wie Tags; sonst Groß- und Kleinschreibung egal, \" und ' finden auch typografische Anführungszeichen und Apostrophe; liefert {count, hits: [{id, path, field, before, found, after}]}", always, |s, p| {
             let q = str_param(p, "query").filter(|q| !q.is_empty()).ok_or("`query` fehlt")?;
             let limit = p.get("limit").and_then(Json::as_u64).unwrap_or(200) as usize;
-            let hits = s.map.search(q);
+            let on = |key: &str| p.get(key).and_then(Json::as_bool).unwrap_or(false);
+            let how = Matching { case: on("matchCase"), word: on("wholeWord"), pattern: on("regex") };
+            crate::matching::check(q, how)?;
+            let hits = s.map.search_with(q, how);
             let list: Vec<Json> = hits.iter().take(limit).map(|h| json!({"id": h.id, "path": s.path_of(h.id), "field": h.field, "before": h.before, "found": h.found, "after": h.after})).collect();
             Ok(json!({"count": hits.len(), "hits": list}))
         }),

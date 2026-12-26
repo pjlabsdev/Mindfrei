@@ -17,7 +17,7 @@ pub(super) const EXT: &str = "mfs";
 /// Endung bis 0.6.1; solche Dateien lassen sich weiter importieren.
 pub(super) const OLD_EXT: &str = "json";
 /// Felder, die nur diesen Rechner betreffen.
-const LOCAL: [&str; 7] = ["recent", "recent_times", "favorites", "last_file", "last_update_check", "layout", "language"];
+const LOCAL: [&str; 8] = ["recent", "recent_times", "favorites", "file_views", "last_file", "last_update_check", "layout", "language"];
 const MAX_FILE: u64 = 16 * 1024 * 1024;
 
 /// Inhalt einer gelesenen Einstellungsdatei, vor der Bestätigung.
@@ -25,6 +25,7 @@ pub(super) struct Incoming {
     name: String,
     settings: serde_json::Map<String, Value>,
     words: Vec<String>,
+    autocorrect: mindfrei_core::autocorrect::own::Own,
     sheets: Vec<sheet::SheetTemplate>,
     default_sheet: Option<String>,
     colors: Vec<colors::SavedColor>,
@@ -94,6 +95,7 @@ pub(super) fn read(path: &std::path::Path) -> Result<Incoming, String> {
         name: path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(),
         settings,
         words: list("words").iter().filter_map(|w| w.as_str().map(String::from)).collect(),
+        autocorrect: serde_json::from_value(v["autocorrect"].clone()).unwrap_or_default(),
         sheets: list("sheetTemplates").iter().filter_map(|t| sheet::SheetTemplate::from_json(t).ok()).collect(),
         default_sheet: v["defaultSheet"].as_str().map(String::from),
         colors: list("colors").into_iter().filter_map(|c| serde_json::from_value(c).ok()).collect(),
@@ -133,6 +135,7 @@ impl Mindfrei {
             "build": mindfrei_core::build::number(),
             "settings": s,
             "words": mindfrei_core::spell::personal_words(),
+            "autocorrect": *mindfrei_core::autocorrect::own::load(),
             "sheetTemplates": own.iter().map(|t| t.to_json()).collect::<Vec<_>>(),
             "defaultSheet": default,
             "mapDefault": mindfrei_core::standard::load(),
@@ -209,6 +212,10 @@ impl Mindfrei {
                     errors.push(e);
                 }
             }
+        }
+        if inc.take[0] && inc.autocorrect != Default::default() {
+            let more = inc.autocorrect.clone();
+            errors.extend(mindfrei_core::autocorrect::own::change(|o| { o.join(more); Ok(()) }).err());
         }
         if inc.take[0] {
             let (s, skipped) = merge(&self.current_settings(), &inc.settings);

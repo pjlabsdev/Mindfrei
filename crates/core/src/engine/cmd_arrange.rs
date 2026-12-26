@@ -179,9 +179,9 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             };
             Ok(json!({"style": st.encode()}))
         }),
-        cmd!("node.sortChildren", "Sortieren A–Z", ["Start", "Anordnen"], None, "{id|path|find?}", always, |s, p| {
+        cmd!("node.sortChildren", "Sortieren A–Z", ["Start", "Anordnen"], None, "{id|path|find?, desc?: bool (Z–A)} – Unterpunkte alphabetisch ordnen: Zahlen nach ihrem Wert, Umlaute beim Grundbuchstaben", always, |s, p| {
             let id = s.target(p)?;
-            s.map.sort_children(id);
+            s.map.sort_children(id, p.get("desc").and_then(Json::as_bool).unwrap_or(false));
             Ok(json!({}))
         }),
         cmd!("layout.direction", "Äste ausrichten", ["Gestalten", "Anordnung"], None, "{dir: both|right|left|vertical|down|up} – Äste links/rechts bzw. oben/unten ausrichten; Fischgräte: left = Kopf rechts, right = Kopf links, down = Kopf oben, up = Kopf unten. Eine andere Anordnung hebt freie Lagen und gebogene Äste auf", always, |s, p| {
@@ -204,12 +204,13 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             }
             Ok(json!({}))
         }),
-        cmd!("edit.replace", "Ersetzen", ["Start", "Suchen"], Some("Cmd+H"), "{find: string, replace: string, all?: bool, matchCase?: bool, wholeWord?: bool (nur ganze Wörter), notes?: bool} – gesperrte Themen bleiben unverändert (locked: ihre Kennungen)", always, |s, p| {
+        cmd!("edit.replace", "Ersetzen", ["Start", "Suchen"], Some("Cmd+H"), "{find: string, replace: string, all?: bool, matchCase?: bool, wholeWord?: bool (nur ganze Wörter), regex?: bool (find ist ein regulärer Ausdruck, $1 in replace setzt die erste Klammer ein, \\n einen Zeilenumbruch), notes?: bool} – gesperrte Themen bleiben unverändert (locked: ihre Kennungen)", always, |s, p| {
             let find = str_param(p, "find").filter(|f| !f.is_empty()).ok_or("`find` fehlt")?.to_string();
             let rep = str_param(p, "replace").unwrap_or("").to_string();
             let all = p.get("all").and_then(Json::as_bool).unwrap_or(true);
             let on = |key: &str| p.get(key).and_then(Json::as_bool).unwrap_or(false);
-            let how = Matching { case: on("matchCase"), word: on("wholeWord") };
+            let how = Matching { case: on("matchCase"), word: on("wholeWord"), pattern: on("regex") };
+            crate::matching::check(&find, how)?;
             let notes = on("notes");
             let replace_in = |t: &str| replace(t, &find, &rep, all, how);
             let mut count = 0;

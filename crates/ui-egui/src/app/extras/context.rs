@@ -180,23 +180,32 @@ impl Mindfrei {
     }
 
     fn context_symbols(&mut self, ui: &mut Ui) {
-        let k = Tok::of(self.theme());
+        let recent = recent_icons::list();
+        if !recent.is_empty() {
+            self.symbol_cells(ui, &recent);
+            ui.separator();
+        }
         for g in mindfrei_core::model::ICON_GROUPS {
             ui.menu_button(crate::i18n::tr(g.title), |ui| {
                 crate::app::syslook::menu_style(ui);
-                ui.horizontal_wrapped(|ui| {
-                    ui.set_max_width(9.0 * 23.0);
-                    for (name, _) in g.icons {
-                        let (r, resp) = ui.allocate_exact_size(vec2(22.0, 22.0), Sense::click());
-                        ribbon::paint_fill(ui, r, 4.0, &resp, &k, false, true);
-                        draw::paint_icon(&mut draw::EguiPen { painter: ui.painter() }, name, r.center(), 15.0);
-                        if resp.tip_icon(ribbon::icon_label(name)).clicked() {
-                            self.run(&format!("node.icon.{name}"));
-                        }
-                    }
-                });
+                self.symbol_cells(ui, &g.icons.iter().map(|i| i.0).collect::<Vec<_>>());
             });
         }
+    }
+
+    fn symbol_cells(&mut self, ui: &mut Ui, names: &[&'static str]) {
+        let k = Tok::of(self.theme());
+        ui.horizontal_wrapped(|ui| {
+            ui.set_max_width(9.0 * 23.0);
+            for name in names {
+                let (r, resp) = ui.allocate_exact_size(vec2(22.0, 22.0), Sense::click());
+                ribbon::paint_fill(ui, r, 4.0, &resp, &k, false, true);
+                draw::paint_icon(&mut draw::EguiPen { painter: ui.painter() }, name, r.center(), 15.0);
+                if resp.tip_icon(ribbon::icon_label(name)).clicked() {
+                    self.run(&format!("node.icon.{name}"));
+                }
+            }
+        });
     }
 
     fn context_markers(&mut self, ui: &mut Ui) {

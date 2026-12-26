@@ -36,9 +36,12 @@ impl Mindfrei {
         self.macro_window(ctx);
         self.content_windows(ctx);
         self.spell_window(ctx);
+        self.synonyms_window(ctx);
+        self.personal_window(ctx);
         self.count_window(ctx);
         self.sheet_window(ctx);
         self.crop_window(ctx);
+        self.follow_dropper();
         self.color_window(ctx);
         self.crash_window(ctx);
         self.poll_reminders(ctx);
@@ -59,6 +62,7 @@ impl eframe::App for Mindfrei {
     }
 
     fn save(&mut self, storage: &mut dyn eframe::Storage) {
+        self.keep_view();
         eframe::set_value(storage, eframe::APP_KEY, &self.current_settings());
     }
 }
@@ -74,6 +78,7 @@ impl Mindfrei {
         let area = self.frame_body(root);
         self.auto_correct(&ctx);
         self.remember_field(&ctx);
+        self.note_view();
         #[cfg(not(target_arch = "wasm32"))]
         self.take_outside();
         // zuletzt: Der Hinweis liegt über allem und kennt jeden Klick dieses Bildes
@@ -92,6 +97,7 @@ impl Mindfrei {
 
     /// Das Fenster soll zu. Laufende Eingaben zählen mit: erst übernehmen, dann nach Änderungen fragen.
     fn closing(&mut self, ctx: &egui::Context) -> Leaving {
+        self.keep_view();
         if self.allow_close {
             return Leaving::Goes;
         }
@@ -131,7 +137,12 @@ impl Mindfrei {
         if ctx.input(|i| i.viewport().close_requested()) {
             self.leaving = self.closing(ctx);
         }
-        let title = format!("{}{} – Mindfrei", if self.s.dirty { "● " } else { "" }, self.title_text());
+        // Auf dem Mac steht der Titel nur in Listen unter dem Namen des Programms (Menü Fenster, Dock)
+        let title = if cfg!(target_os = "macos") {
+            self.title_text()
+        } else {
+            format!("{}{} – Mindfrei", if self.s.dirty { "● " } else { "" }, self.title_text())
+        };
         if self.last_title != title {
             ctx.send_viewport_cmd(egui::ViewportCommand::Title(title.clone()));
             self.last_title = title;
@@ -327,6 +338,7 @@ impl Mindfrei {
             recent: self.recent.clone(),
             recent_times: self.recent_times.clone(),
             favorites: self.favorites.clone(),
+            file_views: self.returning.views.clone(),
             last_file: self.s.path.as_ref().map(|p| p.to_string_lossy().to_string()),
             ribbon_collapsed: self.ribbon_collapsed,
             autosave: self.autosave,
@@ -372,6 +384,7 @@ impl Mindfrei {
             designs: self.designs.clone(),
             recent_colors: self.recent_colors.clone(),
             recent_fonts: ribbon::recent_fonts(),
+            recent_icons: recent_icons::names(),
             show_panel: self.show_panel,
             pane_page: self.pane_page,
             behaviour: self.beh.clone(),

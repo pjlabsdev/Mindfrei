@@ -443,11 +443,18 @@ impl eframe::App for Windows {
     fn save(&mut self, storage: &mut dyn eframe::Storage) {
         let front = front();
         desk(|d| {
+            // jedes Fenster kennt die Ansicht seiner Datei, gesichert werden alle
+            let mut views = returning::FileViews::default();
+            for a in d.slots.iter_mut().filter_map(|s| s.app.as_mut()) {
+                a.keep_view();
+                returning::join(&mut views, &a.returning.views);
+            }
             let app = |s: &Slot| s.app.as_ref().map(|a| a.current_settings());
             if let Some(mut s) = d.slots.iter().find(|s| s.id == front).or(d.slots.first()).and_then(app) {
                 if d.rest == rest::Rest::Yes {
                     s.last_file.clone_from(&d.last_file);
                 }
+                s.file_views = views;
                 eframe::set_value(storage, eframe::APP_KEY, &s);
             }
         });

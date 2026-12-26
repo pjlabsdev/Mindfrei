@@ -55,7 +55,7 @@ Das Menüband bündelt alle Befehle in Registern. Jedes Register hat Gruppen, zu
 - **Einfügen:** Punkte, Verbindungen, Inhalte wie Notiz, Aufgabe oder Formel, Tabelle, Illustrationen (Bild, Clipart, Symbole), Kopf- und Fußzeile.
 - **Layout:** Designvorlagen, Farben, Schrift der Map, Seite und Papier, Seitenhintergrund.
 - **Gestalten:** Anordnung der Äste, Abstände, Form und Linienführung. Die Form gilt für alle Themen außer dem zentralen; einem einzelnen Thema geben Sie im Register **Format** eine eigene.
-- **Überprüfen:** Rechtschreibung, Wörter zählen, Kommentare, Änderungen nachverfolgen, Versionen und Schutz.
+- **Überprüfen:** Rechtschreibung, Synonyme, Wörter zählen, Vorlesen, Barrierefreiheit, Kommentare, Änderungen nachverfolgen, Versionen, Vergleich und Schutz.
 - **Ansicht:** Mindmap, Gliederung, Gantt, Brainstorming, Kanban, Fokus, Hell und Dunkel, Anzeigen, Zoom, Ein- und Ausklappen und Makros.
 - **Folien:** Folien anlegen, ordnen und präsentieren.
 - **Hilfe:** diese Bedienungshilfe, Tastenkürzel, Updates und Infos zum Programm.
@@ -92,6 +92,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 
 - Unten links stehen Meldungen, zum Beispiel wie viele Punkte ausgewählt sind. Daneben liegen die Reiter der Seiten.
 - Unten rechts stehen, wie in Word, **Fokus**, die fünf Ansichten (Mindmap, Gliederung, Gantt, Brainstorming, Kanban) und der Zoom-Regler mit Prozentanzeige. In der Gantt-Ansicht ändert der Regler die Zeitskala; Ansichten ohne Zoom zeigen ihn grau.
+- Ein Rechtsklick auf die Statusleiste legt fest, was sie zeigt, zum Beispiel Treffer der Suche oder die Wörter der Map.
 - **Ansicht › Eigenschaften** öffnet rechts eine Seitenleiste, in der Sie Text, Notiz, Link, Aufgabe und weitere Angaben des ausgewählten Punkts bearbeiten. Ein Klick auf eine Überschrift klappt den Abschnitt auf oder zu; das bleibt für alle Punkte gespeichert. Ist sie geschlossen, erscheint sie von selbst, sobald Sie einen Punkt, eine Beziehung oder den Schriftkopf anklicken. Klicken Sie auf eine leere Stelle der Map, verschwindet sie wieder. Beides lässt sich einzeln ausschalten unter **Datei › Einstellungen › Anzeige**.
 - **Thema formatieren** im Rechtsklick- und Mac-Menü oder **Formatbereich** im Register **Format** öffnen rechts den Formatbereich, aufgebaut wie in Word und Excel. **Inhalt** enthält Text, Notiz, Link und Aufgabe; **Formoptionen** Füllung und Linie, Effekte sowie Größe und Eigenschaften, bei einem Punkt mit Bild auch die Bildkorrekturen; **Textoptionen** Schrift, Textfüllung und Textfeld. Jede Änderung gilt sofort für alle ausgewählten Punkte.
 - **Ansicht › Übersichtskarte** zeigt unten rechts eine kleine Gesamtansicht; ein Klick dort springt an die Stelle.
@@ -112,6 +113,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 - `Umschalt+Enter` beim Bearbeiten beginnt eine neue Zeile im Punkt.
 - `Enter` oder `Esc` beendet das Schreiben, der Text bleibt. `⌘Z` nimmt ihn zurück.
 - `⌘↑` und `⌘↓` springen beim Schreiben zum Anfang des Absatzes und zum nächsten. Unter Windows und Linux wie in Word: `Strg` mit den Pfeiltasten springt Wort für Wort, `Strg+Alt+R` schreibt ®, `Strg+Alt+T` ™, `Strg+Alt+.` … und `Strg+Umschalt+Leertaste` ein geschütztes Leerzeichen.
+- Eine Zeichennummer wie `20AC` wird mit `⌥X` (auf dem Mac `⌃X`) zu ihrem Zeichen, hier €, und ein Zeichen zu seiner Nummer.
 - Beim Schreiben ändern `⌘B` (fett), `⌘I` (kursiv) und `⌘U` (unterstrichen) den ganzen Punkt, ohne das Schreiben zu beenden. `⌘K` übernimmt den Text und führt zum Link.
 
 ## Auswählen
@@ -158,7 +160,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 ## Weitere Werkzeuge für Punkte
 
 - **Einfügen › Weitere** enthält Mehrere Themen, Klebezettel sowie Lösen und Anhängen. **Einfügen › Inhalt › Weitere** enthält Link zu Punkt, Links in beide Richtungen, Anhang, Erinnerung und Tags verwalten. Inhalte einfügen steht unter **Start › Einfügen** (Pfeil neben dem Symbol).
-- Über die Befehlssuche finden Sie außerdem: **Thema teilen** (an Zeilenumbrüchen), **Themen zusammenführen**, **Freie Themen ausrichten** und verteilen, **Sortieren A–Z** für die Unterpunkte und **Ebenen zeigen**, um die Map bis zu einer bestimmten Tiefe aufzuklappen.
+- Über die Befehlssuche finden Sie außerdem: **Thema teilen** (an Zeilenumbrüchen), **Themen zusammenführen**, **Freie Themen ausrichten** und verteilen, **Sortieren A–Z** für die Unterpunkte und **Ebenen zeigen**, um die Map bis zu einer bestimmten Tiefe aufzuklappen. Sortiert wird, wie man zählt: 2 steht vor 10 und Ä bei A.
 
 # Navigieren, Zoom und Anzeige {#ansicht}
 
@@ -166,6 +168,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 
 - Die Pfeiltasten springen zum Nachbarn in der jeweiligen Richtung.
 - `Pos1` springt zum zentralen Thema.
+- `⌘⌥Z` springt zur letzten Bearbeitung zurück, noch einmal gedrückt zu den Stellen davor.
 - Die `Leertaste` klappt den Ast des ausgewählten Punkts ein oder aus. Eingeklappte Punkte zeigen ein kleines Plus mit der Zahl der versteckten Punkte.
 - **Ansicht › Alles einklappen** und **Alles ausklappen** wirken auf die ganze Map, **Ast einklappen** daneben nur auf den ausgewählten Punkt.
 
@@ -209,7 +212,7 @@ Ein Punkt trägt mehr als seinen Text. Alles Folgende finden Sie im Register **E
 
 ## Link und Anhang
 
-- **Link** hinterlegt eine Webadresse oder eine Datei. Ein Klick auf das Kettensymbol hinter dem Text (oder ein `Alt`-Klick auf den Punkt) öffnet sie, ebenso **Link öffnen** im Kontextmenü. `www.beispiel.de` genügt, `https://` ergänzt Mindfrei. `⌘K` fügt einen Link ein.
+- **Link** hinterlegt eine Webadresse oder eine Datei. Ein Klick auf das Kettensymbol hinter dem Text (oder ein `Alt`-Klick auf den Punkt) öffnet sie, ebenso **Link öffnen** im Kontextmenü. `www.beispiel.de` genügt, `https://` ergänzt Mindfrei. `⌘K` fügt einen Link ein. Führt ein Link zu einem Programm statt zu einem Dokument, fragt Mindfrei vor dem Start nach.
 - **Link zu Punkt** (unter Inhalt › Weitere) verweist auf einen anderen Punkt der Map: danach den Zielpunkt anklicken. Ein Klick auf den Link springt dorthin.
 - **Links in beide Richtungen** (unter Inhalt › Weitere) verbindet zwei Punkte gegenseitig.
 - **Anhang** (unter Inhalt › Weitere) legt eine Datei direkt in die Map-Datei, so dass sie überall mitkommt.
@@ -225,7 +228,7 @@ Ein Punkt trägt mehr als seinen Text. Alles Folgende finden Sie im Register **E
 
 ## Symbole
 
-Im Register **Format › Symbole** stehen die häufigsten Symbole direkt. **Weitere** dort und **Einfügen › Symbole** öffnen die Symbolbibliothek mit über 150 Symbolen: Priorität, Fortschritt, Pfeile, Ampeln, Bewertungen, Flaggen, Industrie, Arbeitsschutz und mehr, mit Suchfeld. In Skalen wie Priorität, Fortschritt, Ampel oder Bewertung trägt ein Punkt nur ein Symbol; ein weiteres aus derselben Skala ersetzt es (zum Beispiel Priorität 1 durch Priorität 2). Ein Klick auf ein Symbol, das der Punkt schon hat, nimmt es wieder weg. **Entfernen** nimmt alle Symbole vom Punkt.
+Im Register **Format › Symbole** stehen die häufigsten Symbole direkt. **Weitere** dort und **Einfügen › Symbole** öffnen die Symbolbibliothek mit über 150 Symbolen: Priorität, Fortschritt, Pfeile, Ampeln, Bewertungen, Flaggen, Industrie, Arbeitsschutz und mehr, mit Suchfeld. In Skalen wie Priorität, Fortschritt, Ampel oder Bewertung trägt ein Punkt nur ein Symbol; ein weiteres aus derselben Skala ersetzt es (zum Beispiel Priorität 1 durch Priorität 2). Ein Klick auf ein Symbol, das der Punkt schon hat, nimmt es wieder weg. **Entfernen** nimmt alle Symbole vom Punkt. Ganz oben stehen die zuletzt benutzten Symbole. Sind Kästchen an mehreren Punkten, hakt ein Strich mit gedrückter Maustaste alle ab, über die er führt.
 
 ## Tags
 
@@ -335,6 +338,7 @@ Wählen Sie einen Punkt oder eine Beziehung. Auf der Linie erscheinen runde Zieh
 
 Jede Farbauswahl endet mit dem Farbrad bzw. **Weitere Farben …**. Dort stellen Sie jede RGB-Farbe ein: im Farbfeld, als Farbton, Sättigung und Helligkeit, als Rot, Grün und Blau (0–255) oder als Hex-Wert.
 
+- **Pipette** übernimmt eine Farbe von irgendwo auf dem Bildschirm, auch aus anderen Programmen. Unter Linux wählt sie das Portal der Arbeitsumgebung.
 - **Als Vorlage speichern:** Farbe einstellen, unter „Eigene Farben“ einen Namen eingeben und **Speichern** klicken. Die Farbe steht dann in jeder Farbauswahl und in jeder Map bereit.
 - **Umbenennen, ersetzen, löschen:** die eigene Farbe im Fenster anklicken, dann Name oder Farbe ändern und den passenden Knopf wählen.
 
@@ -546,7 +550,7 @@ Der Bereich **Datei** (links oben) bündelt alles rund um Dateien. `Esc` kehrt z
 
 ## Öffnen und Importieren
 
-**Öffnen** (`⌘O`) öffnet eine Datei. **Datei › Start** und **Datei › Öffnen** zeigen die zuletzt geöffneten Mindmaps; ein Rechtsklick entfernt einen Eintrag oder leert die Liste. Gibt es eine Datei der Liste nicht mehr, sagt das ein Fenster und bietet **Aus Liste entfernen** an. Der Stern neben einer Datei legt sie im Reiter **Favoriten** ab; dort bleibt sie auch, wenn die Liste geleert wird. Auf dem Mac steht sie auch im Menü **Ablage**, und über **⋯** kommt sie in die Symbolleiste für den Schnellzugriff. Links neben jeder Datei steht ein kleines Bild der Mindmap, groß beim Darüberfahren. Mindfrei liest direkt:
+**Öffnen** (`⌘O`) öffnet eine Datei. **Datei › Start** und **Datei › Öffnen** zeigen die zuletzt geöffneten Mindmaps; ein Rechtsklick entfernt einen Eintrag oder leert die Liste. Gibt es eine Datei der Liste nicht mehr, sagt das ein Fenster und bietet **Aus Liste entfernen** an. Der Stern neben einer Datei legt sie im Reiter **Favoriten** ab; dort bleibt sie auch, wenn die Liste geleert wird. Auf dem Mac steht sie auch im Menü **Ablage**, und über **⋯** kommt sie in die Symbolleiste für den Schnellzugriff. Links neben jeder Datei steht ein kleines Bild der Mindmap, groß beim Darüberfahren. Mindfrei liest direkt: Mindfrei öffnet jede Datei an der Stelle und mit dem Zoom, wo Sie zuletzt waren; ausschalten lässt sich das unter **Einstellungen › Allgemein**.
 
 - Freeplane und FreeMind (.mm), EdrawMind (.emmx), XMind (neu und alt), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km)
 - OPML, Markdown, Text, Word (.docx), HTML, JSON und Lesezeichen aus PDF-Dateien
@@ -563,6 +567,7 @@ Jede Mindmap hat ihr eigenes Fenster: **Neu** und **Öffnen** lassen die bisheri
 - **Ansicht › Fenster wechseln** zeigt alle offenen Mindmaps und öffnet ein **neues Fenster**. `⌘F6` holt das nächste Fenster nach vorne, `⇧⌘F6` das vorige.
 - Einstellungen gelten sofort in allen Fenstern. Menüband und Seitenleiste blenden Sie in jedem Fenster für sich ein und aus.
 - Beim Schließen eines Fensters bleiben die anderen offen. Auf dem Mac läuft Mindfrei auch ohne Fenster weiter: Ein Klick auf das Symbol im Dock zeigt die Startseite, `⌘Q` beendet das Programm. Unter Windows und Linux öffnet ein Doppelklick auf eine Datei sie im laufenden Mindfrei. Nach einem Absturz bietet Mindfrei jede ungesicherte Mindmap einzeln an.
+- **Rechtsklick auf das Symbol:** Auf dem Mac zeigt das Menü im Dock die offenen Fenster, **Zuletzt geöffnete Mindmaps** mit **Weitere …** für die ganze Liste, **Neue Mindmap** und **Öffnen …**, wie in Word. Unter Windows stehen in der Taskleiste die zuletzt geöffneten Mindmaps (nicht in der portablen Version). Unter Linux gibt es dort **Neues Fenster**.
 - Soll eine neue oder geöffnete Mindmap lieber die bisherige ersetzen, schalten Sie unter **Einstellungen › Allgemein** die Zeile **Neue und geöffnete Mindmaps in einem eigenen Fenster zeigen** aus.
 
 ## Speichern
@@ -574,11 +579,11 @@ Jede Mindmap hat ihr eigenes Fenster: **Neu** und **Öffnen** lassen die bisheri
 - Mit **AutoSpeichern** in der Titelleiste wird jede Änderung sofort gespeichert. Wurde die Datei inzwischen verschoben, umbenannt oder gelöscht, fragt Mindfrei, statt sie am alten Ort neu anzulegen.
 - Die **Absturzsicherung** legt alle paar Sekunden eine Sicherung an (Zeitabstand in den Einstellungen). Nach einem Absturz bietet Mindfrei beim nächsten Start an, die Arbeit wiederherzustellen.
 
-**Informationen** zeigt Name, Ort und Eigenschaften der Datei. **Dateispeicherort öffnen** zeigt sie im Dateimanager, **Pfad kopieren** legt ihren Pfad in die Zwischenablage.
+**Informationen** zeigt Name, Ort und Eigenschaften der Datei. **Dateispeicherort öffnen** zeigt sie im Dateimanager, **Pfad kopieren** legt ihren Pfad in die Zwischenablage. **Persönliche Angaben entfernen** findet vor dem Weitergeben Namen, Kommentare, Notizen, Dateipfade und verborgene Angaben in allen Seiten. Sie kreuzen an, was gelöscht wird.
 
 ## Versionen
 
-Bei jedem Speichern hebt Mindfrei die vorige Fassung auf (bis zu 50 je Datei). **Datei › Informationen › Versionen** zeigt sie mit Datum; Sie können jede ansehen und wiederherstellen.
+Bei jedem Speichern hebt Mindfrei die vorige Fassung auf (bis zu 50 je Datei). **Datei › Informationen › Versionen** zeigt sie mit Datum; Sie können jede ansehen und wiederherstellen. **Überprüfen › Vergleichen** zeigt links, was die geöffnete Mindmap gegenüber einer anderen Datei Neues, Geändertes, Verschobenes und Gelöschtes hat; ein Klick führt zum Punkt.
 
 ## Kennwort
 
@@ -594,7 +599,7 @@ Bei jedem Speichern hebt Mindfrei die vorige Fassung auf (bis zu 50 je Datei). *
 
 **Datei › Exportieren** speichert die Map in anderen Formaten:
 
-- **PDF:** Vektor-PDF im eingestellten Papierformat, mit Schriftkopf; Layout, Farben, Schriften und Bilder bleiben erhalten.
+- **PDF:** Vektor-PDF im eingestellten Papierformat, mit Schriftkopf; Layout, Farben, Schriften und Bilder bleiben erhalten. Überschriften, Ebenen und Alternativtexte bleiben für Vorleseprogramme lesbar.
 - **Bilder:** PNG (scharf, mit Transparenz), JPEG, SVG (beliebig vergrößerbar), WebP, TIFF, BMP, GIF, EPS und PostScript.
 - **Office:** Word (Gliederung mit Überschriften, Notizen und Aufgaben), Excel (Liste aller Punkte, jede Tabelle auf einem eigenen Blatt, Gantt-Diagramm mit Balken, die den Terminen folgen, oder Kanban-Tafel), PowerPoint (Titelfolie, Bild der Map, eine Folie je Hauptast bzw. Ihre Folien).
 - **Andere Mindmap-Programme:** XMind, MindManager, Freeplane/FreeMind, KityMinder.
@@ -602,6 +607,7 @@ Bei jedem Speichern hebt Mindfrei die vorige Fassung auf (bis zu 50 je Datei). *
 - **Ast exportieren:** nur die ausgewählten Punkte mit ihren Unterpunkten (Umfang **Ausgewählter Ast**).
 - **Stapelexport:** mehrere Map-Dateien auf einmal, Format und Inhalt wählbar.
 - Unter **Bild erstellen** und **Dateityp ändern** bleibt nach der Wahl nur das gewählte Format stehen; ein Klick darauf (**Ändern**) zeigt wieder alle.
+- **Herausziehen (Mac):** Einen Punkt weit aus dem Fenster ziehen legt seinen Ast als Bild dort ab, wo Sie loslassen, das zentrale Thema die ganze Map.
 
 Mindfrei überschreibt beim Export nie die geöffnete Map. Gibt es die Zieldatei schon, fragt es nach.
 
@@ -645,16 +651,18 @@ Unter der Vorschau vergrößern und verkleinern Sie das Blatt, zeigen es in Seit
 ## Suchen und Ersetzen
 
 - `⌘F` setzt den Cursor in das Suchfeld rechts im Menüband. Schon beim Tippen werden die Treffer markiert; `Enter` springt zum nächsten. Links steht die Liste aller Fundstellen, auch aus Notizen, Tabellen und Kommentaren; ein Klick geht dorthin. Gerade Anführungszeichen, `'` und Leerzeichen finden auch ihre typografische Form, `"so"` also auch „so“.
-- `⌘H` öffnet **Suchen und Ersetzen**. Das Fenster bleibt offen, während Sie in der Map arbeiten. **Weitersuchen** zeigt den nächsten Treffer, **Ersetzen** ändert den ausgewählten Punkt und geht weiter. **Nur ganzes Wort suchen** findet „Rad“, aber nicht „Radweg“. `⇧F4` sucht ohne Fenster weiter. Die Registerkarte **Suchen** im selben Fenster sucht nur, wie in Word.
+- `⌘H` öffnet **Suchen und Ersetzen**. Das Fenster bleibt offen, während Sie in der Map arbeiten. **Weitersuchen** zeigt den nächsten Treffer, **Ersetzen** ändert den ausgewählten Punkt und geht weiter. **Nur ganzes Wort suchen** findet „Rad“, aber nicht „Radweg“. `⇧F4` sucht ohne Fenster weiter. Mit **Suchmuster verwenden (reguläre Ausdrücke)** findet `\d+` jede Zahl, und `$1` im Ersatz setzt ein, was die erste Klammer gefunden hat. Die Registerkarte **Suchen** im selben Fenster sucht nur, wie in Word.
 
 ## Rechtschreibung
 
 - **Überprüfen › Rechtschreibung** (`F7`) prüft die ganze Map und schlägt Korrekturen vor.
-- **Beim Schreiben prüfen** unterstreicht falsch geschriebene Wörter beim Bearbeiten rot.
+- **Beim Schreiben prüfen** unterstreicht falsch geschriebene Wörter beim Bearbeiten rot. Ein- und ausschalten lässt sich das unter **Einstellungen › Rechtschreibung**, auch über den kleinen Pfeil an der Gruppe.
 - **Rechtsklick beim Schreiben** auf ein unterstrichenes Wort zeigt Vorschläge. Ein Klick darauf ersetzt das Wort. Darunter stehen **Ignorieren**, **Zum Wörterbuch hinzufügen** und die Zwischenablage.
 - Mindfrei nutzt die Wörterbücher, die auf dem System installiert sind (Hunspell, etwa von LibreOffice). Auf dem Mac geht es auch ohne: Dann prüft das System selbst, wie in Mail und Notizen. Welches Wörterbuch gilt, stellen Sie unter **Überprüfen › Sprache** ein. Wörter, die Sie hinzufügen, landen in Ihrem eigenen Wörterbuch.
-- **Wörter zählen** nennt Punkte, Wörter und Zeichen der ganzen Map oder der ausgewählten Punkte. **Laut vorlesen** (`⌃⌥Leertaste`) liest mit der Stimme des Systems vor: beim zentralen Thema die ganze Map, sonst die ausgewählten Punkte mit ihren Unterpunkten. Eingeklapptes bleibt still, die Auswahl wandert mit, `Esc` beendet es. Die Sprache folgt **Überprüfen › Sprache**. Unter Linux braucht es das Paket speech-dispatcher oder espeak-ng.
-- **AutoKorrektur:** Beim Schreiben wird `(c)` zu ©, `-->` zu → und „ZWei“ zu „Zwei“. Gerade Anführungszeichen werden zu denen der Sprache Ihres Wörterbuchs, `"so"` also zu „so“. `⌘Z` gleich danach stellt das Getippte wieder her. Ausschalten lässt sie sich unter **Datei › Einstellungen › Rechtschreibung**.
+- **Synonyme:** Ein Rechtsklick beim Schreiben auf ein Wort zeigt andere Wörter mit derselben Bedeutung, ein Klick setzt eines ein. **Überprüfen › Synonyme** (`⇧F7`) zeigt alle. Fehlt der Wortschatz für Ihre Sprache, laden Sie ihn dort herunter; danach sucht Mindfrei nur auf Ihrem Rechner.
+- **Wörter zählen** nennt Punkte, Wörter und Zeichen der ganzen Map oder der ausgewählten Punkte. **Laut vorlesen** (`⌃⌥Leertaste`) liest mit der Stimme des Systems vor: beim zentralen Thema die ganze Map, sonst die ausgewählten Punkte mit ihren Unterpunkten. Eingeklapptes bleibt still, die Auswahl wandert mit, `Esc` beendet es. Die Sprache folgt **Überprüfen › Sprache**. Unter Linux braucht es das Paket speech-dispatcher oder espeak-ng. Wie schnell gelesen wird, stellen Sie unter **Lesetempo** ein.
+- **AutoKorrektur:** Beim Schreiben wird `(c)` zu ©, `-->` zu → und „ZWei“ zu „Zwei“. Gerade Anführungszeichen werden zu denen der Sprache Ihres Wörterbuchs, `"so"` also zu „so“. `⌘Z` gleich danach stellt das Getippte wieder her. Ausschalten lässt sie sich unter **Datei › Einstellungen › Rechtschreibung**. Dort legen Sie auch eigene Kürzel an, etwa `mfg` für „Mit freundlichen Grüßen“, und Schreibweisen, die nie korrigiert werden.
+- **Barrierefreiheit prüfen** (Register Überprüfen) listet links auf, was andere schlecht lesen können: Bilder ohne Alternativtext, zu blasse Farben, sehr kleine Schrift und leere Punkte. Die Liste wird kürzer, sobald Sie etwas beheben.
 
 # Einstellungen {#einstellungen}
 

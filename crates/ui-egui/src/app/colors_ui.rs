@@ -48,6 +48,8 @@ pub(super) enum Pick {
     NoColor,
     /// Fenster „Farben“ öffnen
     More,
+    /// eine Farbe vom Bildschirm
+    Dropper,
 }
 
 /// Eigene Farben im Speicher, höchstens eine Sekunde alt (auch CLI und MCP ändern die Datei).
@@ -99,7 +101,7 @@ impl Mindfrei {
             Pick::Color(c) => Some(c.as_str()),
             Pick::NoColor => Some(theme::NO_COLOR),
             Pick::Auto => None,
-            Pick::More => return,
+            Pick::More | Pick::Dropper => return,
         };
         match target {
             ColorTarget::Sel(cmd, key) => self.offer_sel(cmd, json!({ key: color })),
@@ -115,13 +117,14 @@ impl Mindfrei {
     pub(super) fn apply_pick(&mut self, target: ColorTarget, current: Option<&str>, p: Pick) {
         match p {
             Pick::More => self.open_colors(target, current),
+            Pick::Dropper => self.pick_from_screen(target, false),
             Pick::Color(c) => self.apply_color(target, Some(&c)),
             Pick::NoColor => self.apply_color(target, Some(theme::NO_COLOR)),
             Pick::Auto => self.apply_color(target, None),
         }
     }
 
-    fn apply_color(&mut self, target: ColorTarget, color: Option<&str>) {
+    pub(super) fn apply_color(&mut self, target: ColorTarget, color: Option<&str>) {
         match target {
             ColorTarget::Sel(cmd, key) => self.exec_sel(cmd, json!({ key: color })),
             ColorTarget::Exec(cmd, key, mut params) => {
@@ -139,7 +142,7 @@ impl Mindfrei {
         }
     }
 
-    fn remember_color(&mut self, hex: &str) {
+    pub(super) fn remember_color(&mut self, hex: &str) {
         self.recent_colors.retain(|c| !c.eq_ignore_ascii_case(hex));
         self.recent_colors.insert(0, hex.to_string());
         self.recent_colors.truncate(RECENT_MAX);

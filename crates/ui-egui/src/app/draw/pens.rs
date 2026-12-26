@@ -328,6 +328,9 @@ impl Pen for SvgPen<'_> {
     fn alt_end(&mut self) {
         self.out.push_str("</g>\n");
     }
+    fn raw(&mut self, svg: &str) {
+        self.out.push_str(svg);
+    }
 }
 
 /// Gestrichelte Linie mit den Strichen, die in den Ausschnitt von `painter` fallen.

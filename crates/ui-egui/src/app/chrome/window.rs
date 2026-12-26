@@ -142,9 +142,13 @@ pub fn status_bar(app: &mut Mindfrei, root: &mut Ui) {
             let text = |ui: &mut Ui, s: String| {
                 ui.add(egui::Label::new(RichText::new(s).size(12.5).color(k.dim)).selectable(false));
             };
+            // unter allem anderen: Ein Rechtsklick auf eine freie Stelle öffnet das Menü
+            let bar = ui.interact(ui.max_rect(), egui::Id::unique("pj_status_bar"), Sense::click());
+            app.status_menu(&bar);
+            let shown = app.beh.status;
             ui.horizontal_centered(|ui| {
                 // schmales Fenster: bei Makro-Aufnahme und Nachverfolgung brauchen die Seiten den Platz
-                if (app.s.recorder.is_none() && !app.s.map.tracking()) || ui.available_width() > 860.0 {
+                if shown.mode && ((app.s.recorder.is_none() && !app.s.map.tracking()) || ui.available_width() > 860.0) {
                     text(ui, crate::i18n::tr(if app.edit.is_some() { "Bearbeiten" } else { "Bereit" }).into());
                     ui.add_space(12.0);
                 }
@@ -177,8 +181,10 @@ pub fn status_bar(app: &mut Mindfrei, root: &mut Ui) {
                 }
                 let left_end = ui.min_rect().right();
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    zoom_tools(app, ui, &k);
-                    ui.add_space(10.0);
+                    if shown.zoom {
+                        zoom_tools(app, ui, &k);
+                        ui.add_space(10.0);
+                    }
                     // wie Drucklayout, Weblayout, Gliederung und Entwurf in Word: die Ansichten
                     for (icon, tip, view, cmd) in [
                         (Icon::Kanban, "Kanban", View::Kanban, "view.kanban"),
@@ -186,29 +192,22 @@ pub fn status_bar(app: &mut Mindfrei, root: &mut Ui) {
                         (Icon::Gantt, "Gantt", View::Gantt, "view.gantt"),
                         (Icon::Outline, "Gliederung", View::Outline, "view.outline"),
                         (Icon::LayoutMind, "Mindmap", View::Map, "view.map"),
-                    ] {
+                    ]
+                    .into_iter()
+                    .filter(|_| shown.views)
+                    {
                         if status_button(ui, &k, icon, None, app.view == view).tip_icon(crate::i18n::tr(tip)).clicked() {
                             app.run(cmd);
                         }
                     }
                     ui.add_space(8.0);
-                    if status_button(ui, &k, Icon::Focus, Some("Fokus"), app.view_root.is_some()).tip(crate::i18n::tr("Nur den ausgewählten Teilbaum zeigen")).clicked() {
+                    if shown.focus && status_button(ui, &k, Icon::Focus, Some("Fokus"), app.view_root.is_some()).tip(crate::i18n::tr("Nur den ausgewählten Teilbaum zeigen")).clicked() {
                         app.run("view.focus");
                     }
                     let used = ui.max_rect().right() - ui.min_rect().left();
                     ui.ctx().data_mut(|d| d.insert_temp(right_id, used));
                     ui.add_space(16.0);
-                    let id = app.s.sel;
-                    let d = app.s.map.depth(id);
-                    let n = &app.s.map.nodes[id];
-                    use crate::i18n::trf;
-                    let mut parts = vec![trf("Punkte: {}", &[&app.s.map.count()])];
-                    if !app.no_topic() {
-                        parts.splice(0..0, [trf("Ebene: {}", &[&d]), trf("Unterpunkte: {}", &[&n.children.len()])]);
-                    }
-                    if !app.review.found.is_empty() {
-                        parts.insert(0, trf("Treffer: {}", &[&app.review.found.len()]));
-                    }
+                    let parts = app.status_parts();
                     for p in parts.into_iter().rev() {
                         // schmales Fenster: die Angaben weichen den Schaltflächen
                         let w = ui.painter().layout_no_wrap(p.clone(), FontId::proportional(12.5), k.dim).size().x;

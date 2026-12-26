@@ -89,7 +89,7 @@ pub fn save(file: &Path, name: &str, steps: Vec<Step>, replace: bool) -> Result<
         None if list.len() >= MAX_MACROS => return Err(format!("höchstens {MAX_MACROS} Makros")),
         None => list.push(m.clone()),
     }
-    list.sort_by_key(|m| m.name.to_lowercase());
+    list.sort_by_cached_key(|m| crate::sorting::key(&m.name));
     store(file, &list)?;
     Ok(m)
 }
@@ -112,7 +112,7 @@ pub fn rename(file: &Path, name: &str, to: &str) -> Result<Macro> {
     }
     list[i].name = to;
     let m = list[i].clone();
-    list.sort_by_key(|m| m.name.to_lowercase());
+    list.sort_by_cached_key(|m| crate::sorting::key(&m.name));
     store(file, &list)?;
     Ok(m)
 }

@@ -18,6 +18,8 @@ pub struct EditMenu {
     /// falsch geschriebenes Wort unter dem Zeiger (Byte-Lage) mit Vorschlägen
     word: Option<(Range<usize>, String, Vec<String>)>,
     open: bool,
+    /// richtig geschriebenes Wort unter dem Zeiger mit Synonymen
+    near: Option<synonyms_ui::Near>,
 }
 
 impl EditMenu {
@@ -68,7 +70,7 @@ impl Mindfrei {
     /// Rechte Taste gedrückt: Die Schreibmarke steht schon an der Stelle. Lag sie in der Auswahl,
     /// bleibt diese; sonst gilt das Wort dort.
     fn aim(&mut self, ctx: &egui::Context, field: egui::Id, now: Option<CCursorRange>) {
-        (self.edit_menu.word, self.edit_menu.sel) = (None, now);
+        (self.edit_menu.word, self.edit_menu.sel, self.edit_menu.near) = (None, now, None);
         let Some(at) = now.map(|r| r.primary.index) else { return };
         if let Some(old) = self.edit_menu.before.filter(|r| !r.is_empty()) {
             let r = old.as_sorted_char_range();
@@ -77,9 +79,14 @@ impl Mindfrei {
                 self.edit_menu.sel = Some(old);
             }
         }
-        let Some((lang, ignore)) = self.spell_live() else { return };
         let Some(text) = self.edit.as_ref().map(|e| e.text.as_str()) else { return };
-        self.edit_menu.word = spell_ui::wrong_word(text, byte_at(text, at.into()), &lang, &ignore);
+        let byte = byte_at(text, at.into());
+        if let Some((lang, ignore)) = self.spell_live() {
+            self.edit_menu.word = spell_ui::wrong_word(text, byte, &lang, &ignore);
+        }
+        if self.edit_menu.word.is_none() {
+            self.edit_menu.near = self.near_word(text, byte);
+        }
     }
 
     fn edit_entries(&mut self, ui: &mut Ui, field: egui::Id) -> bool {
@@ -104,6 +111,13 @@ impl Mindfrei {
             if icon_item(ui, icons::Icon::Plus, "Zum Wörterbuch hinzufügen", true).clicked() {
                 self.exec("spell.learn", json!({"word": word}));
                 spell_ui::forget();
+                acted = true;
+            }
+            ui.separator();
+        }
+        if let Some(near) = self.edit_menu.near.clone() {
+            if let Some((range, with)) = self.synonym_menu(ui, &near) {
+                self.put_text(&ctx, field, range, &with);
                 acted = true;
             }
             ui.separator();

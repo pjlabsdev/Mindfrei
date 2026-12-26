@@ -209,6 +209,17 @@ pub fn icon_library(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     }
     egui::ScrollArea::vertical().max_height(520.0).show(ui, |ui| {
         crate::app::syslook::menu_body(ui, |ui| {
+            let recent = if q.is_empty() { crate::app::recent_icons::list() } else { Vec::new() };
+            if !recent.is_empty() {
+                ui.label(RichText::new(crate::i18n::tr("Zuletzt verwendet")).size(11.5).color(k.dim));
+                ui.horizontal(|ui| {
+                    ui.spacing_mut().item_spacing.x = 1.0;
+                    for name in recent {
+                        icon_cell(app, ui, k, name);
+                    }
+                });
+                ui.add_space(4.0);
+            }
             egui::Grid::new("icon_library").spacing(vec2(18.0, 4.0)).show(ui, |ui| {
                 for (i, (title, names)) in groups.iter().enumerate() {
                     ui.vertical(|ui| {

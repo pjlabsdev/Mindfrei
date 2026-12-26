@@ -10,8 +10,8 @@ pub(super) fn tab_review(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             app.run("spell.dialog");
         }
         column(ui, |ui| {
-            if check(ui, "Beim Schreiben prüfen", "Falsch geschriebene Wörter beim Bearbeiten rot unterstreichen", app.spell_check) {
-                app.run("spell.toggle");
+            if small(ui, k, Icon::Synonyms, "Synonyme", "Andere Wörter mit derselben Bedeutung suchen (⇧F7)", false, true).clicked() {
+                app.run("review.synonyms");
             }
             spell_language_button(app, ui, k);
             if small(ui, k, Icon::WordCount, "Wörter zählen", "Punkte, Wörter und Zeichen der Map oder der Auswahl zählen", false, true).clicked() {
@@ -22,11 +22,18 @@ pub(super) fn tab_review(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     if open {
         app.run("spell.options");
     }
-    group(ui, k, "Sprachausgabe", |ui| {
-        let tip = if app.reading.is_some() { "Vorlesen beenden (Esc)" } else { "Die ausgewählten Punkte mit ihren Unterpunkten vorlesen, beim zentralen Thema die ganze Map" };
-        if big(ui, k, Icon::ReadAloud, "Laut\nvorlesen", tip, app.reading.is_some(), true).clicked() {
-            app.run("speech.toggle");
-        }
+    group(ui, k, "Lesen", |ui| {
+        column(ui, |ui| {
+            let tip = if app.reading.is_some() { "Vorlesen beenden (Esc)" } else { "Die ausgewählten Punkte mit ihren Unterpunkten vorlesen, beim zentralen Thema die ganze Map" };
+            if small(ui, k, Icon::ReadAloud, "Laut vorlesen", tip, app.reading.is_some(), true).clicked() {
+                app.run("speech.toggle");
+            }
+            speech_rate_button(app, ui, k);
+            let tip = "Prüfen, ob alle die Mindmap gut lesen können, auch mit einem Vorleseprogramm: Bilder ohne Alternativtext, schwer lesbare Farben, kleine Schrift";
+            if small(ui, k, Icon::Accessibility, "Barrierefreiheit", tip, app.access_open(), true).clicked() {
+                app.run("review.access");
+            }
+        });
     });
     group(ui, k, "Kommentare", |ui| {
         if big(ui, k, Icon::Comment, "Neuer\nKommentar", "Kommentar mit Name und Datum an den ausgewählten Punkt hängen", false, app.gate("node.commentEdit")).clicked() {
@@ -83,11 +90,9 @@ pub(super) fn tab_review(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         column(ui, |ui| {
             #[cfg(not(target_arch = "wasm32"))]
             {
-                if small(ui, k, Icon::Compare, "Versionen", "Frühere Stände der Datei ansehen und wiederherstellen", false, app.gate("file.versions")).clicked() {
-                    app.run("file.versions");
-                }
-                if small(ui, k, Icon::Save, "Version sichern", "Jetzigen Stand der Datei als Version behalten", false, app.gate("file.backup")).clicked() {
-                    app.run("file.backup");
+                versions_button(app, ui, k);
+                if small(ui, k, Icon::CompareMaps, "Vergleichen", "Zeigen, was gegenüber einer anderen Datei neu, geändert, verschoben oder gelöscht ist", false, true).clicked() {
+                    app.run("review.compare");
                 }
             }
             protect_button(app, ui, k);

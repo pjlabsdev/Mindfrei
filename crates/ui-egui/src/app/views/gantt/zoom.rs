@@ -67,7 +67,7 @@ impl Mindfrei {
     /// linke Rand des Diagramms, `scroll` die Rollposition des letzten Bilds.
     pub(super) fn gantt_wheel(&mut self, ui: &Ui, over: Rect, left: f32, scroll: f32) {
         let (f, at) = ui.input(|i| (i.zoom_delta(), i.pointer.hover_pos()));
-        let Some(at) = at.filter(|p| f != 1.0 && over.contains(*p) && ui.ui_contains_pointer()) else { return };
+        let Some(at) = at.filter(|p| f != 1.0 && over.contains(*p) && ui.ui_contains_pointer()).or_else(|| crate::app::zoom::pinch_beside(ui.ctx(), over)) else { return };
         let old = self.gantt_view.day_w.max(0.1);
         self.gantt_view.run = None;
         self.gantt_zoom(f);

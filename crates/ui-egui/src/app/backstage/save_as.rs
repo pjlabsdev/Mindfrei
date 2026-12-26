@@ -88,7 +88,7 @@ fn read(dir: &Path) -> Listing {
             (!name.starts_with(['.', '$']) && !hidden(&meta)).then_some(Entry { name, dir: meta.is_dir(), changed })
         })
         .collect();
-    v.sort_by_key(|e| (!e.dir, e.name.to_lowercase()));
+    v.sort_by_cached_key(|e| (!e.dir, mindfrei_core::sorting::key(&e.name)));
     Ok(v)
 }
 
