@@ -154,8 +154,13 @@ impl Mindfrei {
     /// Kopieren, Ausschneiden und Einfügen über die Tastatur.
     pub(super) fn clipboard_events(&mut self, ctx: &egui::Context) {
         let (mut copy, mut cut) = (false, false);
+        // markierten Text eines Kommentars kopiert egui selbst
+        let text = self.comment_text_marked(ctx);
         ctx.input_mut(|i| {
             i.events.retain(|e| {
+                if text && matches!(e, egui::Event::Copy) {
+                    return true;
+                }
                 copy |= matches!(e, egui::Event::Copy);
                 cut |= matches!(e, egui::Event::Cut);
                 !matches!(e, egui::Event::Copy | egui::Event::Cut)

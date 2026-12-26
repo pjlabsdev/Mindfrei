@@ -135,7 +135,8 @@ impl Mindfrei {
             for t in &threads {
                 let Some(c) = t.entries.first() else { continue };
                 let color = if t.resolved() { k.dim } else { k.text };
-                let line = format!("{}: {}", c.author, c.text.lines().next().unwrap_or(""));
+                let when = if c.date.is_empty() { String::new() } else { format!(" ({})", crate::i18n::date(&c.date)) };
+                let line = format!("{}{when}: {}", c.author, c.text.lines().next().unwrap_or(""));
                 let label = egui::Label::new(RichText::new(line).color(color)).truncate().sense(Sense::click());
                 if ui.add(label).means(|| crate::i18n::trf("Kommentar an Punkt {}", &[&id])).clicked() {
                     self.open_thread(id, t.index);

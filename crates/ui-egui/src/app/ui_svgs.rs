@@ -156,7 +156,6 @@ pub static SVGS: &[(&str, &str)] = &[
     ("filterComments", include_str!("../../../../assets/ui-icons/filterComments.svg")),
     ("replyComment", include_str!("../../../../assets/ui-icons/replyComment.svg")),
     ("resolveComment", include_str!("../../../../assets/ui-icons/resolveComment.svg")),
-    ("sendComment", include_str!("../../../../assets/ui-icons/sendComment.svg")),
     ("showComments", include_str!("../../../../assets/ui-icons/showComments.svg")),
     ("shrink", include_str!("../../../../assets/ui-icons/shrink.svg")),
     ("size", include_str!("../../../../assets/ui-icons/size.svg")),

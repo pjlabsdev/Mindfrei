@@ -387,6 +387,10 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
         p.frames(vec![], 10);
     }),
     ("Neuer Kommentar", |p| cmd(p, "node.commentEdit")),
+    ("Kommentar-Entwurf", |p| {
+        cmd(p, "node.commentEdit");
+        p.frames(vec![egui::Event::Text("Preis klären".into())], 4);
+    }),
     ("Trefferleiste", |p| {
         p.app.search = "A".into();
         p.app.run_search();

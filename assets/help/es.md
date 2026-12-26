@@ -241,15 +241,15 @@ En **Insertar › Contenido › Más › Recordatorio** fija un momento. Cuando 
 
 ## Comentario
 
-**Comentario** (`⌘⌥M`) abre a la derecha el panel de comentarios con un campo para el tema seleccionado. `⌘Enter` o el avión de papel envía el comentario con su nombre, la fecha y la hora. El nombre se define en la configuración.
+**Comentario** (`⌘⌥M`) abre a la derecha el panel de comentarios con un campo para el tema seleccionado. **Comentar** o `⌘Enter` lo envía con su nombre, la fecha y la hora; hasta entonces aparece como **Borrador**. El nombre se define en la configuración.
 
 - **Leer:** Los temas con comentarios llevan un bocadillo. Al hacer clic en él, los comentarios aparecen justo al lado. En la pestaña **Revisar**, **Mostrar comentarios** enumera a la derecha todos los comentarios del mapa; **Anterior** y **Siguiente** pasan de uno a otro.
 - **Relacionar:** Con el panel abierto, una línea une cada comentario abierto con su tema. En el comentario seleccionado y en el que está bajo el puntero, la línea es continua y el tema aparece enmarcado. A la inversa, un clic en el tema resalta su comentario.
 - **Responder:** Haga clic en un comentario y escriba en el campo **Responder**.
 - **Editar:** El lápiz de un comentario o una respuesta cambia el texto.
-- **Resolver:** **Resolver** en la pestaña **Revisar**, o **Resolver hilo** en el menú **…** del comentario, cierra una conversación terminada. Se vuelve gris y el bocadillo del tema muestra solo una marca. **Reabrir** lo deshace.
+- **Resolver:** **Resolver** en la pestaña **Revisar**, o la marca de verificación del comentario, cierra una conversación terminada. Se vuelve gris y el bocadillo del tema muestra solo una marca. **Reabrir** lo deshace.
 - **Filtrar:** El filtro de la parte superior del panel muestra todos los comentarios, solo los abiertos o solo los resueltos.
-- **Eliminar:** borra un comentario con sus respuestas, todos los del tema, todos los resueltos o todos los del mapa.
+- **Eliminar:** La papelera del comentario, o **Eliminar** en la pestaña **Revisar**, borra un comentario con sus respuestas, todos los del tema, todos los resueltos o todos los del mapa.
 
 ## Globo
 

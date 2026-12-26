@@ -311,7 +311,8 @@ fn input_fields_are_named_by_their_label() {
     let label = b.texts.iter().find(|t| t.1 == "Name für Kommentare:").unwrap_or_else(|| panic!("{:?}", b.texts.iter().map(|t| &t.1).collect::<Vec<_>>())).0;
     let from = devlog::last_seq();
     b.click(pos2(label.left() + 330.0, label.center().y));
-    let l = since(from);
+    // ein ausgelasteter Rechner meldet dazwischen langsame Bilder
+    let l: Vec<_> = since(from).into_iter().filter(|e| e.0 != Kind::System).collect();
     assert!(l[0].1.starts_with("Eingabefeld „Name für Kommentare“ · Datei › Einstellungen › Allgemein"), "{l:?}");
     assert!(has(&l, Kind::Effect, "Eingabefeld aktiv: nein → „Name für Kommentare“") && !l.iter().any(|e| e.0 == Kind::Blocked), "{l:?}");
 }
