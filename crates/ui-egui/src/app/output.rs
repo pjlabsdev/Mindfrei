@@ -191,13 +191,15 @@ impl Mindfrei {
             let (map, scope) = sel.for_document(kind).apply(&self.s.map, true)?;
             return Ok(vec![export::document(&map, kind, scope, pngs.as_deref())?]);
         }
-        let svgs = self.drawn(sel, kind == "pdf" || sel.on_sheet)?;
         if kind == "pdf" {
+            let (svgs, tags) = pdf_tags::collect(|| self.drawn(sel, true));
+            let svgs = svgs?;
             let parts: Vec<(String, crate::page::Sheets)> = svgs.into_iter().filter_map(|(s, sh)| sh.map(|sh| (s, sh))).collect();
             let topic = self.s.map.nodes[self.s.map.root].text.split_whitespace().collect::<Vec<_>>().join(" ");
             let title = if topic.is_empty() { self.doc_name() } else { topic };
-            return Ok(vec![titled_pdf(render_pdf_multi(&parts)?, &title)]);
+            return Ok(vec![titled_pdf(render_pdf_multi(&parts)?, &title, &tags, &self.spell_lang())]);
         }
+        let svgs = self.drawn(sel, sel.on_sheet)?;
         // ein ganzes Blatt soll sich drucken lassen; PostScript rechnet fest mit zwei Punkten je Einheit
         let dpi = if sel.on_sheet && !matches!(kind, "eps" | "ps") { SHEET_DPI / 72.0 } else { 2.0 };
         // jedes Blatt eine eigene Datei
@@ -378,7 +380,7 @@ impl Mindfrei {
     }
 
     /// Map als SVG, `paged` auf ihren Blättern; sonst der Grund, warum es nicht geht.
-    fn svg_build(&mut self, paged: bool) -> Result<Drawn, String> {
+    pub(super) fn svg_build(&mut self, paged: bool) -> Result<Drawn, String> {
         let ctx = self.ctx.clone().ok_or("keine Ansicht")?;
         let painter = egui::Painter::new(ctx, egui::LayerId::background(), Rect::EVERYTHING);
         let saved = self.view_root.take();

@@ -888,7 +888,7 @@ fn the_pdf_carries_the_title() {
         assert_eq!(doc.get_pages().len(), 1);
     }
     // was sich nicht lesen lässt, bleibt unverändert
-    assert_eq!(titled_pdf(b"kein PDF".to_vec(), "x"), b"kein PDF");
+    assert_eq!(titled_pdf(b"kein PDF".to_vec(), "x", &[], "de"), b"kein PDF");
 }
 
 /// Im Dateimanager verschoben oder gelöscht: fragen, statt am alten Ort eine zweite Datei anzulegen.

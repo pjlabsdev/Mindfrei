@@ -6,6 +6,7 @@ use super::*;
 use crate::app::syslook::SysUi as _;
 
 mod advanced;
+mod autocorrect;
 mod developer;
 mod editing;
 mod general;

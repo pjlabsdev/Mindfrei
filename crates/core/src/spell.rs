@@ -12,6 +12,7 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 use std::rc::Rc;
 
+pub mod synonyms;
 #[cfg(target_os = "macos")]
 mod system;
 
@@ -428,6 +429,7 @@ fn node_param(s: &crate::engine::Session, p: &Json) -> Result<NodeId, String> {
 
 pub fn specs() -> Vec<CommandSpec> {
     vec![
+        synonyms::spec(),
         CommandSpec {
             id: "spell.languages",
             label: "Wörterbücher auflisten",

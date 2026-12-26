@@ -85,7 +85,7 @@ mod tests {
     use super::*;
 
     fn write(lang: &str, text: &str) -> String {
-        typed(text, Rules { symbols: false, capitals: false, quotes: Some(Quotes::of(lang)) })
+        typed(text, Rules { symbols: false, capitals: false, quotes: Some(Quotes::of(lang)), own: None })
     }
 
     #[test]

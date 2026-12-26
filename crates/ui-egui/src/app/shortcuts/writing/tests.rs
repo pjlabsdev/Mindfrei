@@ -152,3 +152,16 @@ fn typing_after_a_double_click_replaces_the_word() {
     p.frames(vec![egui::Event::Text("Hof".into())], 2);
     assert_eq!(text(&p), "Hof");
 }
+
+#[test]
+fn a_number_becomes_its_character_and_back() {
+    let mut p = writing("Preis 20AC");
+    // die Tastenfolge selbst, am Mac ⌃X statt Alt+X
+    let code = |p: &mut Probe| {
+        p.frames(vec![egui::Event::ModifiersChanged(CODE), egui::Event::Key { key: Key::X, physical_key: Some(Key::X), pressed: true, repeat: false, modifiers: CODE }], 1);
+        p.frames(vec![egui::Event::ModifiersChanged(Modifiers::NONE)], 2);
+        p.app.edit.as_ref().unwrap().text.clone()
+    };
+    assert_eq!(code(&mut p), "Preis €");
+    assert_eq!(code(&mut p), "Preis 20AC");
+}

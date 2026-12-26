@@ -21,6 +21,9 @@ pub(crate) struct Stand {
     pub author: String,
 }
 
+/// Steht statt eines Namens, wenn die persönlichen Angaben entfernt wurden.
+const NAMELESS: &str = "-";
+
 /// Prüfsumme, die auf jedem Rechner dieselbe ist (FNV-1a).
 pub(crate) fn hash(parts: &[&[u8]]) -> u64 {
     parts.iter().flat_map(|p| p.iter().chain(&[0xff])).fold(0xcbf2_9ce4_8422_2325, |h, b| (h ^ u64::from(*b)).wrapping_mul(0x0100_0000_01b3))
@@ -64,6 +67,20 @@ impl Stand {
         Some(Stand { seen, time, author: mm::unescape(parts.next().unwrap_or_default().trim()) }).filter(|s| !s.seen.is_empty())
     }
 
+    /// Wer sie gespeichert hat; leer, wenn die Datei keine Namen nennen soll.
+    pub fn name(&self) -> &str {
+        if self.nameless() { "" } else { &self.author }
+    }
+
+    fn nameless(&self) -> bool {
+        self.author == NAMELESS
+    }
+
+    /// Ab jetzt nennt die Datei keine Namen mehr, auch nicht nach späterem Speichern.
+    pub fn forget_name(&mut self) {
+        self.author = NAMELESS.into();
+    }
+
     /// Schreibt die Angabe vor das zentrale Thema.
     pub fn write_into(&self, xml: &mut String) {
         let seen = self.seen.iter().map(|(k, n)| format!("{k}:{n}")).collect::<Vec<_>>().join(" ");
@@ -103,7 +120,8 @@ impl Stand {
         let mut seen = vec![(session.to_string(), n)];
         seen.extend(self.seen.iter().filter(|s| s.0 != session).cloned());
         seen.truncate(MOST);
-        Stand { seen, time: seconds(), author: author.trim().to_string() }
+        let author = if self.nameless() || author.trim() == NAMELESS { NAMELESS } else { author.trim() };
+        Stand { seen, time: seconds(), author: author.to_string() }
     }
 
     /// Beide Stände zusammen.
@@ -115,7 +133,8 @@ impl Stand {
         let mut seen: Vec<(String, u64)> = new.seen.iter().map(|(k, n)| (k.clone(), (*n).max(old.count(k)))).collect();
         seen.extend(old.seen.iter().filter(|s| new.count(&s.0) == 0).cloned());
         seen.truncate(MOST);
-        Stand { seen, time: new.time, author: new.author.clone() }
+        let author = if old.nameless() { &old.author } else { &new.author };
+        Stand { seen, time: new.time, author: author.clone() }
     }
 
     /// Zeitpunkt wie an nachverfolgten Änderungen, in Ortszeit.

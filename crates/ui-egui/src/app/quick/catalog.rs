@@ -78,7 +78,7 @@ impl Source {
             Source::All => everything().collect(),
             Source::Tab(t) => everything().filter(|id| tab_of(id) == Some(t)).collect(),
         };
-        v.sort_by_cached_key(|id| name_of(id).to_lowercase());
+        v.sort_by_cached_key(|id| mindfrei_core::sorting::key(&name_of(id)));
         v.dedup();
         v
     }
@@ -95,7 +95,7 @@ pub fn tab_of(id: &str) -> Option<&'static str> {
         "view.titleBlock" | "node.tagsEdit" | "node.taskEdit" | "node.before" | "node.parent" | "node.child" | "node.sibling" | "node.main" | "node.makeMain" | "node.floating" | "node.sticky" | "node.boundary" | "node.summary"
         | "node.callout" | "node.note" | "node.link" | "node.linkPick" | "node.linkBoth" | "node.imagePick" | "node.commentEdit" | "node.attachment" | "node.remindEdit" | "node.formulaEdit"
         | "table.insertDialog" | "table.fromTextDialog" | "edit.addMultiple" | "arrow.start" | "paper.headerDefault" | "paper.headerNone" | "paper.footerDefault" | "paper.footerNone" | "paper.pageNumber" | "paper.pageNumberNone" => "Einfügen",
-        "words.count" | "speech.toggle" | "node.lock" | "view.comments" | "view.changes" | "file.versions" | "file.mergeVersions" | "file.backup" | "file.protect" => "Überprüfen",
+        "words.count" | "review.synonyms" | "review.access" | "review.compare" | "file.inspect" | "speech.toggle" | "node.lock" | "view.comments" | "view.changes" | "file.versions" | "file.mergeVersions" | "file.backup" | "file.protect" => "Überprüfen",
         _ if id.starts_with("arrow.") && id != "arrow.start" => "Linienformat",
         "node.clearIcons" | "node.shadow" | "dialog.topic" => "Format",
         "layout.balance" | "layout.freeMove" | "node.resetPosition" | "line.reset" | "dialog.mapLook" => "Gestalten",
@@ -105,11 +105,11 @@ pub fn tab_of(id: &str) -> Option<&'static str> {
         | "find" | "find.replace" => "Start",
         "view.sheetManager" | "view.sheetFields" | "view.sheetSave" | "view.sheetImport" | "view.sheetExport" => "Schriftkopf",
         "view.collapseAll" | "view.expandAll" | "node.fold" | "view.paperLight" | "view.paperDark" | "view.paperUi" | "style.grid" | "view.map" | "view.outline" | "view.gantt" | "view.brainstorm" | "view.kanban" | "view.focus" | "view.zen" | "view.ribbon" | "view.darkMode" | "view.minimap" | "view.miniBar" | "view.miniBarFold" | "view.miniBarHome" | "view.panel"
-        | "window.new" | "window.next" | "window.prev" | "view.zoom100" | "view.fit" | "view.selection" | "view.zoomIn" | "view.zoomOut" | "dialog.zoom" => "Ansicht",
+        | "window.new" | "window.next" | "window.prev" | "view.zoom100" | "view.fit" | "view.selection" | "view.lastEdit" | "view.zoomIn" | "view.zoomOut" | "dialog.zoom" => "Ansicht",
         "edit.duplicate" | "edit.cut" | "edit.copy" | "edit.paste" | "edit.pasteSpecial" | "edit.undo" | "edit.redo" | "edit.repeat" | "edit.selectAll" => "Start",
         // steht in der Titelleiste
         "file.autosave" | "help.palette" => return None,
-        "node.sortChildren" => "Start",
+        "node.sortChildren" | "node.sortChildren.desc" => "Start",
         "node.attach" | "node.detach" => "Einfügen",
         "style.coloredLines" | "style.rainbow" => "Gestalten",
         "style.handDrawn" => "Layout",

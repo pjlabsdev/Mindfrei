@@ -390,7 +390,7 @@ impl Mindfrei {
                         let _ = std::fs::create_dir_all(&dir);
                         let to = dir.join(sanitize(&n));
                         if self.exec("node.attachment", json!({"id": id, "save": n, "to": to.to_string_lossy()})).is_some() {
-                            self.open_outside(&to);
+                            self.open_with_care(to);
                         }
                     }
                     _ => {}

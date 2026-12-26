@@ -63,6 +63,15 @@ impl Line {
         self.taken.is_empty().then(|| maps.flat_map(|m| m.nodes.iter().map(|n| n.uid.as_str())).collect())
     }
 
+    /// Name, der in der Datei als letzter Verfasser steht.
+    pub fn author(&self) -> &str {
+        self.stand.name()
+    }
+
+    pub fn forget_name(&mut self) {
+        self.stand.forget_name();
+    }
+
     pub fn saved(&mut self, stand: Stand, map: &Map) {
         self.remember(stand.clone(), map.clone());
         self.settled = Some(map.clone());
@@ -161,8 +170,8 @@ impl Session {
         let how = How {
             mine_newer,
             mine_first: !mine_newer,
-            mine: if unsaved { By { author: self.track_name(), date: crate::comments::now() } } else { By { author: self.line.stand.author.clone(), date: self.line.stand.date() } },
-            theirs: By { author: stand.author.clone(), date: stand.date() },
+            mine: if unsaved { By { author: self.track_name(), date: crate::comments::now() } } else { By { author: self.line.stand.name().into(), date: self.line.stand.date() } },
+            theirs: By { author: stand.name().into(), date: stand.date() },
             mark: true,
         };
         let (map, report) = merge(&self.map, base.as_ref(), &theirs, &how, None)?;
@@ -230,12 +239,5 @@ impl Map {
                 self.nodes[id].uid.clone_from(uid);
             }
         }
-    }
-}
-
-#[cfg(test)]
-impl Session {
-    pub(super) fn line_author(&self) -> &str {
-        &self.line.stand.author
     }
 }

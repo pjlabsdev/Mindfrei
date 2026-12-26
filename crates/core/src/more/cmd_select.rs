@@ -26,7 +26,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             }
             _ => s.map.attached_children(s.map.root),
         };
-        let key = |m: &Map, id: NodeId| -> (i64, String) {
+        let key = |m: &Map, id: NodeId| -> (i64, crate::sorting::Key) {
             let n = &m.nodes[id];
             let num = match by.as_str() {
                 "due" => n.attr(crate::model::TASK_END).or(n.attr(crate::model::TASK_START)).and_then(crate::model::date_day).unwrap_or(i64::MAX),
@@ -34,7 +34,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 "priority" => n.icons.iter().find_map(|i| i.strip_prefix("full-").and_then(|x| x.parse::<i64>().ok())).unwrap_or(99),
                 _ => 0,
             };
-            (num, n.text.to_lowercase())
+            (num, crate::sorting::key(&n.text))
         };
         if !matches!(by.as_str(), "text" | "due" | "progress" | "priority") {
             return Err("by: text, due, progress oder priority".into());

@@ -94,14 +94,14 @@ pub fn passages(map: &Map, from: &[NodeId]) -> Vec<(NodeId, String)> {
 }
 
 /// Beginnt im Hintergrund vorzulesen und gibt den Auftrag zurück. `lang` ist ein Kürzel wie `de` oder
-/// `en_GB`; `step` wird bei jedem neuen Punkt und am Ende gerufen; `mute` spricht ins Leere (Tests).
-pub fn start(list: Vec<(NodeId, String)>, lang: &str, mute: bool, step: impl Fn() + Send + 'static) -> Result<u64> {
+/// `en_GB`, `rate` das Tempo von -10 (ein Drittel) bis 10 (dreifach); `step` wird bei jedem neuen Punkt und am Ende gerufen; `mute` spricht ins Leere (Tests).
+pub fn start(list: Vec<(NodeId, String)>, lang: &str, rate: i32, mute: bool, step: impl Fn() + Send + 'static) -> Result<u64> {
     if list.is_empty() {
         return Err("hier gibt es keinen Text zum Vorlesen".into());
     }
     #[cfg(target_arch = "wasm32")]
     {
-        let _ = (lang, mute, step);
+        let _ = (lang, rate, mute, step);
         Err("im Browser geht das Vorlesen nicht".into())
     }
     #[cfg(not(target_arch = "wasm32"))]
@@ -115,7 +115,7 @@ pub fn start(list: Vec<(NodeId, String)>, lang: &str, mute: bool, step: impl Fn(
         });
         let lang = lang.to_string();
         let work = move || {
-            let result = voice::open(&lang, mute, ticket).and_then(|mut voice| {
+            let result = voice::open(&lang, rate.clamp(-10, 10), mute, ticket).and_then(|mut voice| {
                 for (id, text) in &list {
                     if !with(|n| n.ticket == ticket && { n.state = State::Reading(*id); true }) {
                         return Ok(());
@@ -157,11 +157,12 @@ pub fn specs() -> Vec<CommandSpec> {
             let all = list(s, p)?;
             Ok(json!({"count": all.len(), "passages": all.iter().map(|(id, t)| json!({"id": id, "text": t})).collect::<Vec<_>>()}))
         }),
-        cmd!(query "speech.read", "Laut vorlesen", ["Überprüfen", "Sprachausgabe"], None, "{id|path|find?: nur dieser Teilbaum, lang?: Sprache der Stimme (de, en_GB …), wait?: bool (erst antworten, wenn alles gelesen ist)} – liest die Map auf diesem Rechner mit der Stimme des Systems vor; liefert {count}", always, |s, p| {
+        cmd!(query "speech.read", "Laut vorlesen", ["Überprüfen", "Sprachausgabe"], None, "{id|path|find?: nur dieser Teilbaum, lang?: Sprache der Stimme (de, en_GB …), rate?: Tempo von -10 (langsam) bis 10 (schnell), 0 = normal, wait?: bool (erst antworten, wenn alles gelesen ist)} – liest die Map auf diesem Rechner mit der Stimme des Systems vor; liefert {count}", always, |s, p| {
             let all = list(s, p)?;
             let count = all.len();
             let lang = str_param(p, "lang").map_or_else(crate::spell::default_lang, str::to_string);
-            let ticket = start(all, &lang, cfg!(test), || {})?;
+            let rate = p.get("rate").and_then(Json::as_i64).unwrap_or(0).clamp(-10, 10) as i32;
+            let ticket = start(all, &lang, rate, cfg!(test), || {})?;
             if p.get("wait").and_then(Json::as_bool) == Some(true) {
                 if let State::Failed(e) = wait(ticket) {
                     return Err(e);

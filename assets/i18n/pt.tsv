@@ -4532,6 +4532,7 @@ Formatvorlage|Zitat	Citação
 Formatvorlage|Eingerahmt	Com moldura
 Formatvorlage|Erledigt	Concluído
 Zuletzt geöffnete Mindmaps	Mapas mentais recentes
+Weitere …	Mais …
 Zuletzt geöffnete Mindmaps merken und anzeigen	Lembrar e mostrar os mapas mentais recentes
 Liste leeren	Limpar lista
 Aus Liste entfernen	Remover da lista
@@ -5575,3 +5576,132 @@ Auf diesem Rechner fehlt eine Stimme zum Vorlesen. In den Windows-Einstellungen 
 Auf diesem Rechner fehlt eine Stimme zum Vorlesen. In den Systemeinstellungen unter „Bedienungshilfen“ lässt sich eine laden.	Falta uma voz para leitura neste computador. Você pode baixar uma nos Ajustes do Sistema, em “Acessibilidade”.
 im Browser geht das Vorlesen nicht	a leitura em voz alta não funciona no navegador
 Mindfrei liest vor. Esc beendet es.	O Mindfrei está lendo em voz alta. Esc interrompe.
+Bilder ohne Alternativtext	Imagens sem texto alternativo
+Schwer lesbare Farben	Cores difíceis de ler
+Sehr kleine Schrift	Texto muito pequeno
+Leere Punkte	Tópicos vazios
+Vorleseprogramme nennen statt des Bilds den Alternativtext. Er beschreibt in einem Satz, was zu sehen ist.	Os leitores de tela leem o texto alternativo em vez da imagem. Descreve em uma frase o que se vê.
+Schrift und Hintergrund liegen zu nah beieinander. Eine dunklere oder hellere Schriftfarbe hilft.	O texto e o fundo são demasiado parecidos. Uma cor de texto mais escura ou mais clara ajuda.
+Schrift unter 9 Punkt ist auf Papier und Bildschirm schwer zu lesen.	Texto com menos de 9 pontos é difícil de ler em papel e na tela.
+Ein Vorleseprogramm hat hier nichts zu sagen. Text ergänzen oder den Punkt löschen.	Um leitor de tela não tem aqui nada para ler. Adicione texto ou exclua o tópico.
+Barrierefreiheit	Acessibilidade
+Barrierefreiheit\nprüfen	Verificar\nacessibilidade
+Prüfung schließen	Fechar verificação
+Prüfen, ob alle die Mindmap gut lesen können, auch mit einem Vorleseprogramm: Bilder ohne Alternativtext, schwer lesbare Farben, kleine Schrift	Verificar se todos conseguem ler bem o mapa mental, também com um leitor de tela: imagens sem texto alternativo, cores difíceis de ler, texto pequeno
+Keine Probleme gefunden. Die Mindmap ist gut lesbar, auch mit einem Vorleseprogramm.	Não foram encontrados problemas. O mapa mental lê-se bem, também com um leitor de tela.
+{} weitere Einträge	mais {} entradas
+Mindmaps vergleichen	Comparar mapas mentais
+Mindmaps vergleichen …	Comparar mapas mentais…
+Mindmaps\nvergleichen	Comparar\nmapas mentais
+Vergleich	Comparação
+Vergleich schließen	Fechar comparação
+Zeigen, was gegenüber einer anderen Datei neu, geändert, verschoben oder gelöscht ist	Mostrar o que é novo, foi alterado, movido ou excluído em relação a outro arquivo
+Geändert	Alterado
+Attribute	Atributos
+vorher: {}	antes: {}
+vorher unter: {}	antes em: {}
+mit {} Unterpunkten	com {} subtópicos
+Diese Mindmap gegenüber „{}“	Este mapa mental em relação a “{}”
+Keine Unterschiede.	Sem diferenças.
+im Browser nicht möglich	não é possível no navegador
+Kürzel und Text dürfen nicht leer sein	A abreviatura e o texto não podem estar vazios
+Das Kürzel darf keine Leerzeichen enthalten	A abreviatura não pode conter espaços
+Der Eintrag ist zu lang	A entrada é demasiado longa
+Die Liste ist voll	A lista está cheia
+Die Ausnahme ist leer oder zu lang	A exceção está vazia ou é demasiado longa
+Es gibt keinen Ordner für die AutoKorrektur	Não existe pasta para a correção automática
+diesen Eintrag gibt es nicht	esta entrada não existe
+AutoKorrektur-Einträge	Entradas de correção automática
+AutoKorrektur-Eintrag anlegen	Adicionar entrada de correção automática
+AutoKorrektur-Eintrag löschen	Excluir entrada de correção automática
+Zeichencode	Código de caractere
+das ist weder die Nummer eines Zeichens noch ein einzelnes Zeichen	isto não é o número de um caractere nem um único caractere
+Vor der Schreibmarke steht kein Zeichen und keine Nummer wie 20AC	Antes do cursor não há nenhum caractere nem número como 20AC
+Zeichencode in Zeichen umwandeln (20AC wird €)	Converter um código no caractere (20AC passa a €)
+Letzte Bearbeitungen	Últimas edições
+Zur letzten Bearbeitung	Ir para a última edição
+In dieser Map wurde noch nichts geändert	Nada foi alterado neste mapa ainda
+Zuletzt bearbeitet: {}	Última edição: {}
+Das Muster ist zu groß	O padrão é demasiado grande
+Das Muster ist nicht vollständig, zum Beispiel fehlt eine Klammer	O padrão está incompleto, falta por exemplo um parêntese
+Das Suchmuster ist nicht vollständig	O padrão de pesquisa está incompleto
+Suchmuster verwenden (reguläre Ausdrücke)	Usar padrões de pesquisa (expressões regulares)
+\d+ findet Zahlen, \w+ Wörter, .* beliebigen Text, ^ und $ Anfang und Ende einer Zeile. $1 setzt ein, was die erste Klammer gefunden hat.	\d+ encontra números, \w+ palavras, .* qualquer texto, ^ e $ o início e o fim de uma linha. $1 insere o que o primeiro parêntese encontrou.
+Namen in Kommentaren und Änderungen	Nomes em comentários e alterações
+Verantwortliche in Aufgaben	Responsáveis pelas tarefas
+Erinnerungen	Lembretes
+Angaben im Schriftkopf, in Kopf- und Fußzeile	Dados no carimbo, no cabeçalho e no rodapé
+Links zu Dateien auf diesem Rechner	Links para arquivos deste computador
+Angehängte Dateien	Arquivos anexados
+Verborgene Angaben (ignorierte Wörter, Daten anderer Programme)	Dados ocultos (palavras ignoradas, dados de outros programas)
+Persönliche Angaben	Informações pessoais
+Persönliche Angaben suchen	Procurar informações pessoais
+Persönliche Angaben entfernen	Remover informações pessoais
+Persönliche Angaben entfernen …	Remover informações pessoais…
+Namen, Kommentare, Notizen und Dateipfade finden und löschen, bevor die Datei weitergegeben wird	Encontrar e excluir nomes, comentários, notas e caminhos antes de compartilhar o arquivo
+Zuerst ankreuzen, was weg soll	Marque primeiro o que quer remover
+Die Mindmap enthält keine persönlichen Angaben.	O mapa mental não contém informações pessoais.
+Das steckt in allen Seiten dieser Mindmap. Angekreuztes wird entfernt, „Rückgängig“ holt es zurück.	Isto está em todas as páginas deste mapa mental. O que estiver marcado é removido, “Desfazer” recupera-o.
+{} Angaben entfernt	{} dados removidos
+Synonyme	Sinônimos
+Synonyme …	Sinônimos…
+Oberbegriff	termo genérico
+Hauptform	forma principal
+Andere Wörter mit derselben Bedeutung suchen (⇧F7)	Procurar outras palavras com o mesmo significado (⇧F7)
+Der Wortschatz ist zu groß	O dicionário de sinônimos é demasiado grande
+Kein Wortschatz mit Synonymen für „{}“ gefunden	Não foi encontrado um dicionário de sinônimos para “{}”
+word fehlt	falta word
+Keine Synonyme gefunden	Não foram encontrados sinônimos
+Alle anzeigen …	Mostrar todos…
+Zuerst ein Synonym auswählen	Selecione primeiro um sinônimo
+Das Wort steht nicht im ausgewählten Punkt	A palavra não está no tópico selecionado
+Wort	Palavra
+Für {} liegt kein Wortschatz auf diesem Rechner.	Não há dicionário de sinônimos para {} neste computador.
+Wird geladen …	Baixando…
+Herunterladen ({} MB)	Baixar ({} MB)
+Freier Wortschatz aus dem LibreOffice-Projekt. Danach sucht Mindfrei nur auf diesem Rechner.	Dicionário livre do projeto LibreOffice. Depois, o Mindfrei procura apenas neste computador.
+Synonyme für {} sind da	Os sinônimos para {} estão prontos
+Es gibt keinen Ordner für eigene Daten	Não existe pasta para os seus dados
+Eigenes Kürzel ersetzen:	Substituir abreviatura própria:
+Beim Schreiben wird das Kürzel durch den Text ersetzt, sobald danach ein Leerzeichen oder Satzzeichen kommt. „Mfg“ am Satzanfang wird auch groß ersetzt. Die Einträge gelten für alle Mindmaps.	Ao escrever, a abreviatura é substituída pelo texto assim que se segue um espaço ou sinal de pontuação. No início de uma frase, o texto também começa com maiúscula. As entradas valem para todos os mapas mentais.
+mfg	att
+Mit freundlichen Grüßen	Atenciosamente
+Zuerst Kürzel und Text eingeben	Introduza primeiro a abreviatura e o texto
+Nie korrigieren:	Nunca corrigir:
+Diese Schreibweise bleibt beim Schreiben stehen, zum Beispiel „ZWei“ oder „(c)“.	Esta grafia fica como foi escrita, por exemplo “DOis” ou “(c)”.
+Zuerst die Schreibweise eingeben	Introduza primeiro a grafia
+Noch keine eigenen Einträge.	Ainda não há entradas próprias.
+Dateien an der zuletzt gezeigten Stelle öffnen	Abrir arquivos no último local mostrado
+Mindfrei merkt sich je Datei Zoom, Ausschnitt und ausgewählten Punkt. Der Zoom beim Öffnen gilt dann nur für Dateien, die Sie zum ersten Mal öffnen. Ohne die Liste der zuletzt geöffneten Mindmaps merkt sich Mindfrei nichts.	O Mindfrei memoriza por arquivo o zoom, a parte visível e o tópico selecionado. O zoom ao abrir aplica-se então apenas a arquivos abertos pela primeira vez. Sem a lista de mapas recentes, o Mindfrei não memoriza nada.
+Unterpunkte Z–A sortieren	Ordenar subtópicos Z–A
+Die Unterpunkte stehen schon von Z bis A	Os subtópicos já estão ordenados de Z a A
+Pipette	Conta-gotas
+Eine Farbe von irgendwo auf dem Bildschirm übernehmen	Obter uma cor de qualquer ponto da tela
+Die Pipette gibt es auf diesem System nicht	O conta-gotas não está disponível neste sistema
+Die Pipette braucht das Desktop-Portal (xdg-desktop-portal), das hier keine Farbe wählen kann	O conta-gotas precisa do portal da área de trabalho (xdg-desktop-portal), que aqui não consegue escolher cores
+Der Bildschirm lässt sich nicht lesen	Não é possível ler a tela
+Herausziehen	Arrastar para fora
+Es gibt nichts zu exportieren	Não há nada para exportar
+Das System hat das Ziehen nicht angenommen	O sistema não aceitou o arrasto
+Wie schnell vorgelesen wird	A que velocidade se lê em voz alta
+Tempo beim Vorlesen	Velocidade de leitura
+Langsam	Lento
+Schnell	Rápido
+Normales Tempo	Velocidade normal
+Das Tempo ist schon normal	A velocidade já é normal
+Programm starten?	Iniciar o programa?
+Trotzdem öffnen	Abrir mesmo assim
+Nicht öffnen	Não abrir
+Dieser Link öffnet kein Dokument, sondern startet ein Programm. Es kann Ihren Computer verändern oder beschädigen. Öffnen Sie es nur, wenn Sie der Herkunft der Map vertrauen.	Este link não abre um documento, inicia um programa. Pode alterar ou danificar o seu computador. Abra-o apenas se confiar na origem do mapa.
+Wörter: {}	Palavras: {}
+Statusleiste anpassen	Personalizar barra de status
+Modus (Bereit, Bearbeiten)	Modo (Pronto, Editar)
+Treffer der Suche	Resultados da pesquisa
+Ebene	Nível
+Zahl der Unterpunkte	Número de subtópicos
+Zahl der Punkte	Número de tópicos
+Wörter der Map	Palavras do mapa
+Lesetempo	Velocidade de leitura
+Versionen anzeigen …	Mostrar versões…
+Versionen (Menü)	Versões (menu)
+Frühere Stände der Datei ansehen und wiederherstellen oder den jetzigen sichern	Ver e restaurar estados anteriores do arquivo ou guardar o atual

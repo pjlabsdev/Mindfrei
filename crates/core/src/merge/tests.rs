@@ -393,7 +393,7 @@ fn saving_without_a_change_keeps_the_file() {
     add(&mut a, "Messe", "Neu");
     save(&mut a);
     let s = Session::open(&f).unwrap();
-    assert_eq!(s.line_author(), "Anna -- <b> & Söhne-->");
+    assert_eq!(s.line.author(), "Anna -- <b> & Söhne-->");
 }
 
 /// Gespeichert und danach rückgängig gemacht: Es bleibt derselbe Punkt, auch für die anderen.

@@ -18,6 +18,21 @@ pub(super) fn whole(content: Rect, area: Rect) -> f32 {
     (room.x / content.width().max(1.0)).min(room.y / content.height().max(1.0)).max(0.001)
 }
 
+/// Zwei Finger auf dem Trackpad, während der Zeiger neben der Ansicht `area` steht, etwa noch auf
+/// „Speichern“: Sie zoomen die Ansicht um ihre Mitte. Über Menüs und Fenstern nicht, und das Mausrad gilt
+/// immer nur der Stelle unter dem Zeiger.
+pub(super) fn pinch_beside(ctx: &egui::Context, area: Rect) -> Option<Pos2> {
+    let pinch = ctx.input(|i| i.events.iter().any(|e| matches!(e, egui::Event::Zoom(_))));
+    if !pinch || notch::zoomed(ctx, 1.0).is_some() {
+        return None;
+    }
+    // ohne bekannten Zeiger gilt die Geste der Ansicht
+    let free = ctx.input(|i| i.pointer.hover_pos()).is_none_or(|at| {
+        !area.contains(at) && dialog::layer_at(ctx, at).is_none_or(|l| l.order == egui::Order::Background)
+    });
+    (free && ctx.memory(|m| m.top_modal_layer().is_none())).then(|| area.center())
+}
+
 /// Befehle, die den Zoom ändern
 pub(super) const ZOOM: [&str; 6] = ["view.fit", "view.zoom100", "view.zoomIn", "view.zoomOut", "view.selection", "dialog.zoom"];
 
@@ -95,5 +110,71 @@ mod tests {
         assert_eq!(a.gantt.day_w, 60.0);
         a.run("view.map");
         assert!((a.view_zoom().unwrap() - 1.3).abs() < 0.001);
+    }
+
+    #[test]
+    fn a_pinch_works_wherever_the_pointer_rests() {
+        use egui::Event;
+        let mut p = surfaces::start(|_| {});
+        p.frames(vec![], 4);
+        let area = p.app.canvas_rect.unwrap();
+        // auf der Symbolleiste, dem Menüband und der Fußzeile, etwa nach einem Klick auf „Speichern“
+        for at in [pos2(300.0, 18.0), pos2(400.0, 130.0), pos2(area.center().x, area.bottom() + 12.0), area.center()] {
+            p.app.zoom = 1.0;
+            p.frames(vec![Event::PointerMoved(at)], 2);
+            let middle = p.app.pan;
+            p.frames(vec![Event::Zoom(1.2)], 2);
+            assert!((p.app.zoom - 1.2).abs() < 0.001, "{at:?}: {}", p.app.zoom);
+            // was in der Mitte zu sehen ist, bleibt dort
+            assert!((p.app.pan - middle * 1.2).length() < 0.5, "{at:?}");
+        }
+        // Zeiger unbekannt, etwa gleich nach dem Start
+        p.app.zoom = 1.0;
+        p.frames(vec![Event::PointerGone], 2);
+        p.frames(vec![Event::Zoom(1.2)], 2);
+        assert!((p.app.zoom - 1.2).abs() < 0.001, "ohne Zeiger: {}", p.app.zoom);
+        // Mausrad mit Strg über dem Menüband: wie bisher nichts
+        p.frames(vec![Event::PointerMoved(pos2(400.0, 130.0))], 2);
+        let modifiers = Modifiers { ctrl: !cfg!(target_os = "macos"), mac_cmd: cfg!(target_os = "macos"), command: true, ..Modifiers::NONE };
+        p.frames(vec![Event::MouseWheel { unit: egui::MouseWheelUnit::Line, delta: vec2(0.0, 1.0), phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Wheel, modifiers }], 12);
+        assert!((p.app.zoom - 1.2).abs() < 0.001, "{}", p.app.zoom);
+        // ein Fenster davor hält die Ansicht an
+        p.app.run("dialog.font");
+        p.frames(vec![Event::PointerMoved(pos2(400.0, 130.0))], 4);
+        p.frames(vec![Event::Zoom(1.2)], 2);
+        assert!((p.app.zoom - 1.2).abs() < 0.001, "{}", p.app.zoom);
+        p.app.details = None;
+        // ebenso die Zeitskala
+        p.app.run("view.gantt");
+        p.frames(vec![], 4);
+        p.app.run("view.zoom100");
+        p.frames(vec![Event::PointerMoved(pos2(300.0, 18.0))], 3);
+        p.frames(vec![Event::Zoom(1.2)], 2);
+        assert!((p.app.gantt.day_w - 1.2 * DAY).abs() < 0.01, "{}", p.app.gantt.day_w);
+    }
+
+    /// Datei frisch geöffnet, gespeichert, dann zwei Finger
+    #[test]
+    fn a_pinch_works_after_opening_and_saving() {
+        use egui::Event;
+        let d = std::env::temp_dir().join(format!("mindfrei-zoom-{}", std::process::id()));
+        std::fs::create_dir_all(&d).unwrap();
+        let file = d.join("Plan.mm");
+        std::fs::write(&file, crate::mm::write(&Map::new("Plan"))).unwrap();
+        let mut p = surfaces::start(|_| {});
+        for save in [false, true] {
+            p.app.load(file.clone());
+            p.frames(vec![], 3);
+            if save {
+                p.app.s.dirty = true;
+                assert!(p.app.save(false));
+            }
+            p.frames(vec![], 3);
+            let at = p.app.canvas_rect.unwrap().center() + vec2(150.0, 90.0);
+            let before = p.app.zoom;
+            p.frames(vec![Event::PointerMoved(at), Event::Zoom(1.2)], 6);
+            assert!((p.app.zoom / before - 1.2).abs() < 0.001, "{save}: {before} {}", p.app.zoom);
+        }
+        std::fs::remove_dir_all(&d).ok();
     }
 }

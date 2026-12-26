@@ -6,6 +6,8 @@ use egui::text::{CCursor, CCursorRange};
 use egui::text_edit::TextEditState;
 
 const MAC: bool = cfg!(target_os = "macos");
+/// Zeichencode wie mit Alt+X in Word; auf dem Mac schreibt ⌥X ein Zeichen, dort ist es ⌃X
+const CODE: Modifiers = if MAC { Modifiers { ctrl: true, ..Modifiers::NONE } } else { Modifiers::ALT };
 
 /// Art eines Zeichens: Sprünge halten an jedem Wechsel, Leerraum gehört zum Wort davor.
 fn kind(c: char) -> u8 {
@@ -139,6 +141,11 @@ impl Mindfrei {
                 i.events.push(egui::Event::Text("\u{a0}".into()));
             }
         });
+        if self.edit.is_some() && ctx.input_mut(|i| exact::take(i, CODE, Key::X)) {
+            ctx.input_mut(|i| i.events.retain(|e| !matches!(e, egui::Event::Text(_))));
+            self.swap_code(ctx, id, range);
+            return;
+        }
         if let Some((to, extend)) = go {
             let to = CCursor::new(to);
             let range = if extend { CCursorRange { primary: to, ..range } } else { CCursorRange::one(to) };
@@ -146,6 +153,21 @@ impl Mindfrei {
             state.store(ctx, id);
             ctx.request_repaint();
         }
+    }
+
+    /// Alt+X wie in Word: Nummer vor der Schreibmarke (oder Auswahl) in ihr Zeichen und zurück.
+    fn swap_code(&mut self, ctx: &egui::Context, field: egui::Id, range: CCursorRange) {
+        use mindfrei_core::charcode;
+        let Some(e) = &self.edit else { return };
+        let byte = |n: usize| e.text.char_indices().nth(n).map_or(e.text.len(), |(i, _)| i);
+        let chars = range.as_sorted_char_range();
+        let (from, to) = (byte(chars.start.into()), byte(chars.end.into()));
+        let fix = if from == to { charcode::before(&e.text, to).map(|f| (f.range, f.with)) } else { charcode::swapped(&e.text[from..to]).map(|w| (from..to, w)) };
+        let Some((at, with)) = fix else { return self.refuse(Some("Zeichencode"), "Vor der Schreibmarke steht kein Zeichen und keine Nummer wie 20AC") };
+        let mut text = e.text.clone();
+        let cursor = text[..at.start].chars().count() + with.chars().count();
+        text.replace_range(at, &with);
+        self.put_whole(ctx, field, text, cursor);
     }
 
     /// „Änderungen speichern?“ mit der Tastatur: S und N, in jeder Sprache der Anfangsbuchstabe von

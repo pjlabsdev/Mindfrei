@@ -20,6 +20,10 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             }
             Ok(v)
         }),
+        cmd!(query "inspect.lastEdits", "Letzte Bearbeitungen", [], None, "{max?: Zahl der Stellen (Standard 3)} – Punkte, an denen zuletzt etwas geändert wurde, neueste Stelle zuerst", always, |s, p| {
+            let max = p.get("max").and_then(Json::as_u64).map_or(3, |n| n.clamp(1, 100) as usize);
+            Ok(json!(s.last_edits(max).into_iter().map(|i| json!({"id": i, "text": s.map.nodes[i].text})).collect::<Vec<_>>()))
+        }),
         cmd!(query "inspect.arrows", "Beziehungen auflisten", [], None, "{} – alle Beziehungen der Seite mit index (für arrow.set, arrow.style, arrow.remove), Anfang, Ende, Beschriftung und Aussehen", always, |s, _| {
             Ok(json!(s.map.arrows.iter().enumerate().map(|(i, a)| arrow_json(s, i, a)).collect::<Vec<_>>()))
         }),

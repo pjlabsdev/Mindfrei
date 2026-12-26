@@ -10,8 +10,10 @@ mod changes;
 mod changes_pane;
 mod comments;
 mod draft;
+mod findings;
 pub mod links;
 mod pane;
+pub(super) use pane::first_line;
 #[cfg(test)]
 mod change_tests;
 #[cfg(test)]
@@ -70,6 +72,8 @@ pub struct Review {
     /// Fenster „Wörter zählen“ offen
     count: bool,
     count_notes: bool,
+    /// Vergleich oder Barrierefreiheit im Bereich links
+    findings: Option<findings::Findings>,
 }
 
 impl Review {
@@ -127,6 +131,11 @@ impl Mindfrei {
             "comment.prev" => self.step_comment(false),
             "comment.delete" => self.delete_comment(),
             "comment.deleteTopic" | "comment.deleteResolved" | "comment.deleteAll" => self.clear_comments(id),
+            synonyms_ui::ID => self.synonyms_for(None),
+            personal_ui::ID => self.open_personal(),
+            "review.access" => self.open_access(),
+            #[cfg(not(target_arch = "wasm32"))]
+            "review.compare" => self.open_compare(),
             "words.count" => {
                 self.commit_edit();
                 self.review.count = true;

@@ -685,7 +685,7 @@ fn every_button_does_something() {
 /// Stelle an, die ihn ausführt.
 #[test]
 fn every_palette_command_is_known() {
-    let skip = ["file.open", "file.save", "file.saveAs", "file.import", "file.print", "help.update", "node.imagePick", "image.saveAs", "node.attach", "file.embedImages", "file.merge", "file.mergePages", "file.mergeVersions", "file.importFolder", "style.bgImage"];
+    let skip = ["file.open", "file.save", "file.saveAs", "file.import", "file.print", "help.update", "node.imagePick", "image.saveAs", "node.attach", "file.embedImages", "file.merge", "file.mergePages", "file.mergeVersions", "file.importFolder", "style.bgImage", "review.compare"];
     let mut unknown = Vec::new();
     for (_, id) in chrome::COMMANDS.iter() {
         if skip.contains(id) || id.starts_with("file.export") || id.starts_with("file.batch") {

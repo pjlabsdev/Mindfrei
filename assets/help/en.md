@@ -55,7 +55,7 @@ The ribbon groups all commands into tabs. Each tab has groups, for example “Cl
 - **Insert:** topics, connections, content such as notes, tasks or formulas, table, illustrations (picture, clip art, icons), header and footer.
 - **Layout:** design themes, colors, map font, page and paper, page background.
 - **Arrange:** arrangement of the branches, spacing, shape and line style. The shape applies to all topics except the central one; give a single topic its own shape on the **Format** tab.
-- **Review:** spelling, word count, comments, tracked changes, versions and protection.
+- **Review:** spelling, synonyms, word count, reading aloud, accessibility, comments, tracked changes, versions, comparison and protection.
 - **View:** mind map, outline, Gantt, brainstorming, Kanban, focus, light and dark, show settings, zoom, collapse and expand and macros.
 - **Slides:** create, arrange and present slides.
 - **Help:** this user guide, keyboard shortcuts, updates and information about the program.
@@ -92,6 +92,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 
 - Messages appear at the bottom left, for example how many topics are selected. Next to them are the page tabs.
 - At the bottom right you find **Focus**, the five views (mind map, outline, Gantt, brainstorming, Kanban) and the zoom slider with the percentage. In the Gantt view the slider changes the time scale; views without zoom show it greyed out.
+- Right-click the status bar to choose what it shows, for example the search results or the words of the map.
 - **View › Properties** opens a side panel on the right where you edit the text, note, link, task and other details of the selected topic. Click a heading to fold or unfold its section; this is remembered for all topics. If it is closed, it appears by itself as soon as you click a topic, a relationship or the title block. Click an empty spot of the map and it disappears again. You can turn each of these off under **File › Settings › Display**.
 - **Format Topic** in the right-click and Mac menus or **Format Pane** on the **Format** tab opens the format pane on the right, laid out as in Word and Excel. **Content** holds text, note, link and task; **Shape Options** holds fill and line, effects, and size and properties, plus picture corrections for a topic with a picture; **Text Options** holds font, text fill and text box. Every change applies at once to all selected topics.
 - **View › Overview map** shows a small overview at the bottom right; a click there jumps to that spot.
@@ -112,6 +113,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 - `Shift+Enter` while editing starts a new line inside the topic.
 - `Enter` or `Esc` finishes typing and keeps the text. `⌘Z` takes it back.
 - While typing, `⌘↑` and `⌘↓` jump to the start of the paragraph and to the next one. On Windows and Linux as in Word: `Ctrl` with the arrow keys jumps word by word, `Ctrl+Alt+R` types ®, `Ctrl+Alt+T` ™, `Ctrl+Alt+.` … and `Ctrl+Shift+Space` a non-breaking space.
+- `⌥X` (`⌃X` on a Mac) turns a character number such as `20AC` into its character, here €, and a character into its number.
 - While typing, `⌘B` (bold), `⌘I` (italic) and `⌘U` (underline) change the whole topic without ending the edit. `⌘K` keeps the text and takes you to the link.
 
 ## Selecting
@@ -158,7 +160,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 ## More tools for topics
 
 - **Insert › More** contains multiple topics, sticky notes and detach/attach. **Insert › Content › More** contains link to topic, two-way links, attachment, reminder and manage tags. Paste special is under **Home › Paste** (arrow next to the icon).
-- In the command search you also find: **Split topic** (at line breaks), **Merge topics**, **Align floating topics** and distribute them, **Sort A–Z** for the subtopics and **Show levels** to expand the map down to a certain depth.
+- In the command search you also find: **Split topic** (at line breaks), **Merge topics**, **Align floating topics** and distribute them, **Sort A–Z** for the subtopics and **Show levels** to expand the map down to a certain depth. Sorting follows normal counting: 2 comes before 10, and Ä is sorted with A.
 
 # Navigation, zoom and display {#ansicht}
 
@@ -166,6 +168,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 
 - The arrow keys jump to the neighbor in that direction.
 - `Home` jumps to the central topic.
+- `⌘⌥Z` jumps back to your last edit; press it again for the places before that.
 - The `space bar` collapses or expands the branch of the selected topic. Collapsed topics show a small plus with the number of hidden topics.
 - **View › Collapse all** and **Expand all** work on the whole map; **Collapse branch** next to them affects only the selected topic.
 
@@ -209,7 +212,7 @@ A topic carries more than its text. You find everything below on the **Insert** 
 
 ## Link and attachment
 
-- **Link** stores a web address or a file. Click the chain symbol behind the text (or `Alt`-click the topic) to open it, or choose **Open link** in the context menu. `www.example.com` is enough, Mindfrei adds `https://`. `⌘K` inserts a link.
+- **Link** stores a web address or a file. Click the chain symbol behind the text (or `Alt`-click the topic) to open it, or choose **Open link** in the context menu. `www.example.com` is enough, Mindfrei adds `https://`. `⌘K` inserts a link. If a link leads to a program instead of a document, Mindfrei asks before starting it.
 - **Link to topic** (under Content › More) points to another topic of the map: then click the target topic. Clicking the link jumps there.
 - **Two-way links** (under Content › More) connects two topics with each other.
 - **Attachment** (under Content › More) puts a file right into the map file, so it travels with the map.
@@ -225,7 +228,7 @@ A topic carries more than its text. You find everything below on the **Insert** 
 
 ## Symbols
 
-**Format › Icons** shows the most common symbols directly. **More** there and **Insert › Icons** open the symbol library with more than 150 symbols: priority, progress, arrows, traffic lights, ratings, flags, industry, workplace safety and more, with a search box. In scales such as priority, progress, traffic light or rating, a topic carries only one symbol; another one from the same scale replaces it (for example priority 1 with priority 2). Clicking a symbol the topic already has removes it again. **Remove** takes all symbols off the topic.
+**Format › Icons** shows the most common symbols directly. **More** there and **Insert › Icons** open the symbol library with more than 150 symbols: priority, progress, arrows, traffic lights, ratings, flags, industry, workplace safety and more, with a search box. In scales such as priority, progress, traffic light or rating, a topic carries only one symbol; another one from the same scale replaces it (for example priority 1 with priority 2). Clicking a symbol the topic already has removes it again. **Remove** takes all symbols off the topic. The icons you used last are at the very top. If several topics have checkboxes, drag across them with the mouse button held down to tick them all.
 
 ## Tags
 
@@ -335,6 +338,7 @@ Select a topic or a relationship. Round handles appear on the line; drag them to
 
 Every color choice ends with the color wheel or **More colors …**. There you can set any RGB color: in the color field, as hue, saturation and brightness, as red, green and blue (0–255) or as a hex value.
 
+- **Eyedropper** picks a color from anywhere on the screen, also from other programs. On Linux the portal of the desktop environment does this.
 - **Save as a template:** set the color, enter a name under “Custom colors” and click **Save**. The color is then available in every color menu and in every map.
 - **Rename, replace, delete:** click the custom color in the window, change its name or color and choose the matching button.
 
@@ -546,7 +550,7 @@ The **File** area (top left) brings together everything about files. `Esc` retur
 
 ## Opening and importing
 
-**Open** (`⌘O`) opens a file. **File › Home** and **File › Open** show the recent mind maps; right-click to remove an entry or clear the list. If a file in the list no longer exists, a window tells you and offers **Remove from list**. The star next to a file adds it to the **Favorites** tab, where it stays even after you clear the list. On the Mac it is also in the **File** menu, and **⋯** adds it to the Quick Access Toolbar. A small image of the mind map appears to the left of each file, enlarged when you hover over it. Mindfrei reads directly:
+**Open** (`⌘O`) opens a file. **File › Home** and **File › Open** show the recent mind maps; right-click to remove an entry or clear the list. If a file in the list no longer exists, a window tells you and offers **Remove from list**. The star next to a file adds it to the **Favorites** tab, where it stays even after you clear the list. On the Mac it is also in the **File** menu, and **⋯** adds it to the Quick Access Toolbar. A small image of the mind map appears to the left of each file, enlarged when you hover over it. Mindfrei reads directly: Mindfrei opens every file at the place and with the zoom where you left off; you can turn this off under **Settings › General**.
 
 - Freeplane and FreeMind (.mm), EdrawMind (.emmx), XMind (new and old), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km)
 - OPML, Markdown, text, Word (.docx), HTML, JSON and bookmarks from PDF files
@@ -563,6 +567,7 @@ Every mind map has its own window: **New** and **Open** keep the current one ope
 - **View › Switch Windows** lists all open mind maps and opens a **new window**. `⌘F6` brings the next window to the front, `⇧⌘F6` the previous one.
 - Settings apply to all windows immediately. You show and hide the ribbon and the side pane in each window separately.
 - Closing one window leaves the others open. On a Mac, Mindfrei keeps running without any window: click its Dock icon to see the start page, press `⌘Q` to quit. On Windows and Linux, double-clicking a file opens it in the running Mindfrei. After a crash, Mindfrei offers each unsaved mind map separately.
+- **Right-click the icon:** On a Mac, the Dock menu lists the open windows, **Recent mind maps** with **More …** for the whole list, **New mind map** and **Open …**, as in Word. On Windows, the taskbar menu shows your recent mind maps (not in the portable version). On Linux, it offers **New Window**.
 - If you would rather have a new or opened mind map replace the current one, turn off **Show new and opened mind maps in their own window** under **Settings › General**.
 
 ## Saving
@@ -574,11 +579,11 @@ Every mind map has its own window: **New** and **Open** keep the current one ope
 - With **AutoSave** in the title bar every change is saved immediately. If the file has since been moved, renamed or deleted, Mindfrei asks instead of creating it again in the old place.
 - **Crash recovery** keeps a backup every few seconds (the interval is in the settings). After a crash, Mindfrei offers to restore your work the next time it starts.
 
-**Info** shows the name, location and properties of the file. **Open file location** shows it in the file manager, **Copy path** puts its path on the clipboard.
+**Info** shows the name, location and properties of the file. **Open file location** shows it in the file manager, **Copy path** puts its path on the clipboard. **Remove personal information** finds names, comments, notes, file paths and hidden details on all pages before you share the file. You tick what is to be deleted.
 
 ## Versions
 
-Every time you save, Mindfrei keeps the previous version (up to 50 per file). **File › Info › Versions** lists them with their date; you can view and restore each one.
+Every time you save, Mindfrei keeps the previous version (up to 50 per file). **File › Info › Versions** lists them with their date; you can view and restore each one. **Review › Compare** shows on the left what is new, changed, moved and deleted in the open mind map compared with another file; a click takes you to the topic.
 
 ## Password
 
@@ -598,7 +603,7 @@ If the cloud created a conflicted copy, **Info › Merge another version** bring
 
 **File › Export** saves the map in other formats:
 
-- **PDF:** vector PDF in the chosen paper size, with title block; layout, colors, fonts and images are kept.
+- **PDF:** vector PDF in the chosen paper size, with title block; layout, colors, fonts and images are kept. Headings, levels and alt texts stay readable for screen readers.
 - **Images:** PNG (sharp, with transparency), JPEG, SVG (scales to any size), WebP, TIFF, BMP, GIF, EPS and PostScript.
 - **Office:** Word (outline with headings, notes and tasks), Excel (list of all topics, every table on its own sheet, Gantt chart with bars that follow the dates, or Kanban board), PowerPoint (title slide, picture of the map, one slide per main branch or your own slides).
 - **Other mind-map programs:** XMind, MindManager, Freeplane/FreeMind, KityMinder.
@@ -606,6 +611,7 @@ If the cloud created a conflicted copy, **Info › Merge another version** bring
 - **Export branch:** only the selected topics with their subtopics (scope **Selected branch**).
 - **Batch export:** several map files at once, with a choice of format and content.
 - Under **Create image** and **Change file type**, only the chosen format stays visible once you pick it; click it (**Change**) to show all of them again.
+- **Dragging out (Mac):** drag a topic well outside the window to drop its branch as a picture where you let go; the central topic gives the whole map.
 
 Mindfrei never overwrites the open map when exporting. If the target file already exists, it asks first.
 
@@ -649,16 +655,18 @@ Below the preview you can zoom in and out, show the page width or choose **Fit t
 ## Find and replace
 
 - `⌘F` puts the cursor into the search box on the right of the ribbon. Matches are highlighted while you type; `Enter` jumps to the next one. The list on the left shows every match, including those in notes, tables and comments; a click takes you there. Straight quotes, `'` and spaces also find their typographic form, so `"so"` also finds “so”.
-- `⌘H` opens **Find and replace**. The window stays open while you work in the map. **Find next** shows the next match, **Replace** changes the selected topic and moves on. **Find whole words only** finds “art” but not “party”. `⇧F4` finds the next match without the window. The **Find** tab in the same window only searches, as in Word.
+- `⌘H` opens **Find and replace**. The window stays open while you work in the map. **Find next** shows the next match, **Replace** changes the selected topic and moves on. **Find whole words only** finds “art” but not “party”. `⇧F4` finds the next match without the window. With **Use search patterns (regular expressions)**, `\d+` finds any number, and `$1` in the replacement inserts what the first bracket found. The **Find** tab in the same window only searches, as in Word.
 
 ## Spelling
 
 - **Review › Spelling** (`F7`) checks the whole map and suggests corrections.
-- **Check as you type** underlines misspelled words in red while you edit.
+- **Check as you type** underlines misspelled words in red while you edit. You can switch it on and off under **Settings › Spelling**, also with the small arrow at the corner of the group.
 - **Right-click while typing** on an underlined word to see suggestions. Click one to replace the word. Below them are **Ignore**, **Add to dictionary** and the clipboard.
 - Mindfrei uses the dictionaries installed on the system (Hunspell, for example from LibreOffice). On a Mac it also works without them: the system itself then checks, as in Mail and Notes. You choose the dictionary under **Review › Language**. Words you add go into your personal dictionary.
-- **Word count** gives the topics, words and characters of the whole map or of the selected topics. **Read aloud** (`⌃⌥Space`) reads with the system voice: the whole map if the central topic is selected, otherwise the selected topics and their subtopics. Collapsed branches stay silent, the selection moves along, and `Esc` stops it. The language follows **Review › Language**. Linux needs the package speech-dispatcher or espeak-ng.
-- **AutoCorrect:** While you type, `(c)` becomes ©, `-->` becomes → and “TWo” becomes “Two”. Straight quotes turn into those of your dictionary’s language, so `"so"` becomes “so”. `⌘Z` right afterwards restores what you typed. You can switch it off under **File › Settings › Spelling**.
+- **Synonyms:** right-click a word while typing to see other words with the same meaning; click one to use it. **Review › Synonyms** (`⇧F7`) shows them all. If the thesaurus for your language is missing, download it there; after that Mindfrei only searches on your computer.
+- **Word count** gives the topics, words and characters of the whole map or of the selected topics. **Read aloud** (`⌃⌥Space`) reads with the system voice: the whole map if the central topic is selected, otherwise the selected topics and their subtopics. Collapsed branches stay silent, the selection moves along, and `Esc` stops it. The language follows **Review › Language**. Linux needs the package speech-dispatcher or espeak-ng. Set the reading speed under **Reading speed**.
+- **AutoCorrect:** While you type, `(c)` becomes ©, `-->` becomes → and “TWo” becomes “Two”. Straight quotes turn into those of your dictionary’s language, so `"so"` becomes “so”. `⌘Z` right afterwards restores what you typed. You can switch it off under **File › Settings › Spelling**. There you can also add abbreviations of your own, such as `brb` for “Be right back”, and spellings that are never corrected.
+- **Check accessibility** (Review tab) lists on the left what others may find hard to read: pictures without alt text, colors that are too faint, very small text and empty topics. The list gets shorter as you fix things.
 
 # Settings {#einstellungen}
 

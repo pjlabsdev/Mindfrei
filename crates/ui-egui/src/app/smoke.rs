@@ -56,7 +56,7 @@ fn word_style_commands() {
 
 #[test]
 fn every_command_every_view() {
-    let skip = ["file.open", "file.save", "file.saveAs", "file.import", "file.print", "help.update", "node.imagePick", "image.saveAs", "node.attach", "file.embedImages", "file.merge", "file.mergePages", "file.mergeVersions", "file.importFolder", "style.bgImage"];
+    let skip = ["file.open", "file.save", "file.saveAs", "file.import", "file.print", "help.update", "node.imagePick", "image.saveAs", "node.attach", "file.embedImages", "file.merge", "file.mergePages", "file.mergeVersions", "file.importFolder", "style.bgImage", "review.compare"];
     let ids: Vec<&str> = chrome::COMMANDS.iter().map(|(_, id)| *id).filter(|id| !skip.contains(id) && !id.starts_with("file.export")).collect();
     // Symbole, Cliparts, Farbschemata und Designs laufen alle über denselben Weg: davon reicht eine Auswahl
     let alike = |id: &str| ["node.icon.", "node.clipart.", "palette.", "design."].iter().any(|p| id.starts_with(p));

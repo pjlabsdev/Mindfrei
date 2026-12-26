@@ -4532,6 +4532,7 @@ Formatvorlage|Zitat	Quote
 Formatvorlage|Eingerahmt	Framed
 Formatvorlage|Erledigt	Done
 Zuletzt geöffnete Mindmaps	Recent mind maps
+Weitere …	More …
 Zuletzt geöffnete Mindmaps merken und anzeigen	Remember and show recent mind maps
 Liste leeren	Clear list
 Aus Liste entfernen	Remove from list
@@ -5575,3 +5576,132 @@ Auf diesem Rechner fehlt eine Stimme zum Vorlesen. In den Windows-Einstellungen 
 Auf diesem Rechner fehlt eine Stimme zum Vorlesen. In den Systemeinstellungen unter „Bedienungshilfen“ lässt sich eine laden.	This computer has no voice for reading aloud. You can download one in System Settings under “Accessibility”.
 im Browser geht das Vorlesen nicht	reading aloud does not work in the browser
 Mindfrei liest vor. Esc beendet es.	Mindfrei is reading aloud. Press Esc to stop.
+Bilder ohne Alternativtext	Pictures without alt text
+Schwer lesbare Farben	Hard-to-read colors
+Sehr kleine Schrift	Very small text
+Leere Punkte	Empty topics
+Vorleseprogramme nennen statt des Bilds den Alternativtext. Er beschreibt in einem Satz, was zu sehen ist.	Screen readers say the alt text instead of the picture. It describes in one sentence what can be seen.
+Schrift und Hintergrund liegen zu nah beieinander. Eine dunklere oder hellere Schriftfarbe hilft.	Text and background are too similar. A darker or lighter text color helps.
+Schrift unter 9 Punkt ist auf Papier und Bildschirm schwer zu lesen.	Text below 9 points is hard to read on paper and on screen.
+Ein Vorleseprogramm hat hier nichts zu sagen. Text ergänzen oder den Punkt löschen.	A screen reader has nothing to say here. Add text or delete the topic.
+Barrierefreiheit	Accessibility
+Barrierefreiheit\nprüfen	Check\naccessibility
+Prüfung schließen	Close check
+Prüfen, ob alle die Mindmap gut lesen können, auch mit einem Vorleseprogramm: Bilder ohne Alternativtext, schwer lesbare Farben, kleine Schrift	Check whether everyone can read the mind map well, also with a screen reader: pictures without alt text, hard-to-read colors, small text
+Keine Probleme gefunden. Die Mindmap ist gut lesbar, auch mit einem Vorleseprogramm.	No problems found. The mind map is easy to read, also with a screen reader.
+{} weitere Einträge	{} more entries
+Mindmaps vergleichen	Compare mind maps
+Mindmaps vergleichen …	Compare Mind Maps…
+Mindmaps\nvergleichen	Compare\nmind maps
+Vergleich	Comparison
+Vergleich schließen	Close comparison
+Zeigen, was gegenüber einer anderen Datei neu, geändert, verschoben oder gelöscht ist	Show what is new, changed, moved or deleted compared with another file
+Geändert	Changed
+Attribute	Attributes
+vorher: {}	before: {}
+vorher unter: {}	before under: {}
+mit {} Unterpunkten	with {} subtopics
+Diese Mindmap gegenüber „{}“	This mind map compared with “{}”
+Keine Unterschiede.	No differences.
+im Browser nicht möglich	not possible in the browser
+Kürzel und Text dürfen nicht leer sein	Abbreviation and text must not be empty
+Das Kürzel darf keine Leerzeichen enthalten	The abbreviation must not contain spaces
+Der Eintrag ist zu lang	The entry is too long
+Die Liste ist voll	The list is full
+Die Ausnahme ist leer oder zu lang	The exception is empty or too long
+Es gibt keinen Ordner für die AutoKorrektur	There is no folder for AutoCorrect
+diesen Eintrag gibt es nicht	this entry does not exist
+AutoKorrektur-Einträge	AutoCorrect entries
+AutoKorrektur-Eintrag anlegen	Add AutoCorrect entry
+AutoKorrektur-Eintrag löschen	Delete AutoCorrect entry
+Zeichencode	Character code
+das ist weder die Nummer eines Zeichens noch ein einzelnes Zeichen	this is neither the number of a character nor a single character
+Vor der Schreibmarke steht kein Zeichen und keine Nummer wie 20AC	There is no character and no number such as 20AC before the cursor
+Zeichencode in Zeichen umwandeln (20AC wird €)	Turn a character code into its character (20AC becomes €)
+Letzte Bearbeitungen	Recent edits
+Zur letzten Bearbeitung	Go to last edit
+In dieser Map wurde noch nichts geändert	Nothing has been changed in this map yet
+Zuletzt bearbeitet: {}	Last edited: {}
+Das Muster ist zu groß	The pattern is too large
+Das Muster ist nicht vollständig, zum Beispiel fehlt eine Klammer	The pattern is incomplete, for example a bracket is missing
+Das Suchmuster ist nicht vollständig	The search pattern is incomplete
+Suchmuster verwenden (reguläre Ausdrücke)	Use search patterns (regular expressions)
+\d+ findet Zahlen, \w+ Wörter, .* beliebigen Text, ^ und $ Anfang und Ende einer Zeile. $1 setzt ein, was die erste Klammer gefunden hat.	\d+ finds numbers, \w+ words, .* any text, ^ and $ the start and end of a line. $1 inserts what the first bracket found.
+Namen in Kommentaren und Änderungen	Names in comments and changes
+Verantwortliche in Aufgaben	People responsible for tasks
+Erinnerungen	Reminders
+Angaben im Schriftkopf, in Kopf- und Fußzeile	Details in title block, header and footer
+Links zu Dateien auf diesem Rechner	Links to files on this computer
+Angehängte Dateien	Attached files
+Verborgene Angaben (ignorierte Wörter, Daten anderer Programme)	Hidden details (ignored words, data from other programs)
+Persönliche Angaben	Personal information
+Persönliche Angaben suchen	Find personal information
+Persönliche Angaben entfernen	Remove personal information
+Persönliche Angaben entfernen …	Remove Personal Information…
+Namen, Kommentare, Notizen und Dateipfade finden und löschen, bevor die Datei weitergegeben wird	Find and delete names, comments, notes and file paths before you share the file
+Zuerst ankreuzen, was weg soll	First check what should go
+Die Mindmap enthält keine persönlichen Angaben.	The mind map contains no personal information.
+Das steckt in allen Seiten dieser Mindmap. Angekreuztes wird entfernt, „Rückgängig“ holt es zurück.	This was found on all pages of this mind map. Checked items are removed, Undo brings them back.
+{} Angaben entfernt	{} items removed
+Synonyme	Synonyms
+Synonyme …	Synonyms…
+Oberbegriff	broader term
+Hauptform	main form
+Andere Wörter mit derselben Bedeutung suchen (⇧F7)	Find other words with the same meaning (⇧F7)
+Der Wortschatz ist zu groß	The thesaurus is too large
+Kein Wortschatz mit Synonymen für „{}“ gefunden	No thesaurus found for “{}”
+word fehlt	word is missing
+Keine Synonyme gefunden	No synonyms found
+Alle anzeigen …	Show All…
+Zuerst ein Synonym auswählen	First select a synonym
+Das Wort steht nicht im ausgewählten Punkt	The word is not in the selected topic
+Wort	Word
+Für {} liegt kein Wortschatz auf diesem Rechner.	There is no thesaurus for {} on this computer.
+Wird geladen …	Downloading…
+Herunterladen ({} MB)	Download ({} MB)
+Freier Wortschatz aus dem LibreOffice-Projekt. Danach sucht Mindfrei nur auf diesem Rechner.	Free thesaurus from the LibreOffice project. After that, Mindfrei only searches on this computer.
+Synonyme für {} sind da	Synonyms for {} are ready
+Es gibt keinen Ordner für eigene Daten	There is no folder for your data
+Eigenes Kürzel ersetzen:	Replace your own abbreviation:
+Beim Schreiben wird das Kürzel durch den Text ersetzt, sobald danach ein Leerzeichen oder Satzzeichen kommt. „Mfg“ am Satzanfang wird auch groß ersetzt. Die Einträge gelten für alle Mindmaps.	While you type, the abbreviation is replaced by the text as soon as a space or punctuation mark follows. At the start of a sentence the text is capitalized too. The entries apply to all mind maps.
+mfg	brb
+Mit freundlichen Grüßen	Be right back
+Zuerst Kürzel und Text eingeben	First enter abbreviation and text
+Nie korrigieren:	Never correct:
+Diese Schreibweise bleibt beim Schreiben stehen, zum Beispiel „ZWei“ oder „(c)“.	This spelling stays as typed, for example “TWo” or “(c)”.
+Zuerst die Schreibweise eingeben	First enter the spelling
+Noch keine eigenen Einträge.	No entries of your own yet.
+Dateien an der zuletzt gezeigten Stelle öffnen	Open files at the place last shown
+Mindfrei merkt sich je Datei Zoom, Ausschnitt und ausgewählten Punkt. Der Zoom beim Öffnen gilt dann nur für Dateien, die Sie zum ersten Mal öffnen. Ohne die Liste der zuletzt geöffneten Mindmaps merkt sich Mindfrei nichts.	For each file, Mindfrei remembers the zoom, the visible part and the selected topic. The zoom on opening then only applies to files you open for the first time. Without the list of recent mind maps, Mindfrei remembers nothing.
+Unterpunkte Z–A sortieren	Sort subtopics Z–A
+Die Unterpunkte stehen schon von Z bis A	The subtopics are already sorted from Z to A
+Pipette	Eyedropper
+Eine Farbe von irgendwo auf dem Bildschirm übernehmen	Pick a color from anywhere on the screen
+Die Pipette gibt es auf diesem System nicht	The eyedropper is not available on this system
+Die Pipette braucht das Desktop-Portal (xdg-desktop-portal), das hier keine Farbe wählen kann	The eyedropper needs the desktop portal (xdg-desktop-portal), which cannot pick colors here
+Der Bildschirm lässt sich nicht lesen	The screen cannot be read
+Herausziehen	Drag out
+Es gibt nichts zu exportieren	There is nothing to export
+Das System hat das Ziehen nicht angenommen	The system did not accept the drag
+Wie schnell vorgelesen wird	How fast the text is read aloud
+Tempo beim Vorlesen	Reading speed
+Langsam	Slow
+Schnell	Fast
+Normales Tempo	Normal speed
+Das Tempo ist schon normal	The speed is already normal
+Programm starten?	Start program?
+Trotzdem öffnen	Open Anyway
+Nicht öffnen	Don’t Open
+Dieser Link öffnet kein Dokument, sondern startet ein Programm. Es kann Ihren Computer verändern oder beschädigen. Öffnen Sie es nur, wenn Sie der Herkunft der Map vertrauen.	This link does not open a document but starts a program. It can change or damage your computer. Only open it if you trust where the map came from.
+Wörter: {}	Words: {}
+Statusleiste anpassen	Customize Status Bar
+Modus (Bereit, Bearbeiten)	Mode (Ready, Edit)
+Treffer der Suche	Search results
+Ebene	Level
+Zahl der Unterpunkte	Number of subtopics
+Zahl der Punkte	Number of topics
+Wörter der Map	Words in the map
+Lesetempo	Reading speed
+Versionen anzeigen …	Show Versions…
+Versionen (Menü)	Versions (menu)
+Frühere Stände der Datei ansehen und wiederherstellen oder den jetzigen sichern	View and restore earlier states of the file or save the current one

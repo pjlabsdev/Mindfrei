@@ -183,7 +183,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 }
             }
         }
-        v.sort_by_key(|a| a.0.to_lowercase());
+        v.sort_by_cached_key(|a| crate::sorting::key(&a.0));
         Ok(json!(v.into_iter().map(|(t, n)| json!({"tag": t, "count": n})).collect::<Vec<_>>()))
     }),
     cmd!("tags.rename", "Tag umbenennen", ["Einfügen", "Tags"], None, "{from: Tag, to: Tag (leer = löschen)} – in der ganzen Map", always, |s, p| {

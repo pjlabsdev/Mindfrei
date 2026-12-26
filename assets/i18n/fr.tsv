@@ -4532,6 +4532,7 @@ Formatvorlage|Zitat	Citation
 Formatvorlage|Eingerahmt	Encadré
 Formatvorlage|Erledigt	Terminé
 Zuletzt geöffnete Mindmaps	Cartes mentales récentes
+Weitere …	Plus …
 Zuletzt geöffnete Mindmaps merken und anzeigen	Mémoriser et afficher les cartes mentales récentes
 Liste leeren	Vider la liste
 Aus Liste entfernen	Retirer de la liste
@@ -5575,3 +5576,132 @@ Auf diesem Rechner fehlt eine Stimme zum Vorlesen. In den Windows-Einstellungen 
 Auf diesem Rechner fehlt eine Stimme zum Vorlesen. In den Systemeinstellungen unter „Bedienungshilfen“ lässt sich eine laden.	Aucune voix de lecture n’est installée sur cet ordinateur. Vous pouvez en télécharger une dans les Réglages Système, sous « Accessibilité ».
 im Browser geht das Vorlesen nicht	la lecture à voix haute ne fonctionne pas dans le navigateur
 Mindfrei liest vor. Esc beendet es.	Mindfrei lit à voix haute. Échap arrête la lecture.
+Bilder ohne Alternativtext	Images sans texte de remplacement
+Schwer lesbare Farben	Couleurs peu lisibles
+Sehr kleine Schrift	Texte très petit
+Leere Punkte	Sujets vides
+Vorleseprogramme nennen statt des Bilds den Alternativtext. Er beschreibt in einem Satz, was zu sehen ist.	Les lecteurs d’écran lisent le texte de remplacement à la place de l’image. Il décrit en une phrase ce que l’on voit.
+Schrift und Hintergrund liegen zu nah beieinander. Eine dunklere oder hellere Schriftfarbe hilft.	Le texte et le fond sont trop proches. Une couleur de texte plus foncée ou plus claire aide.
+Schrift unter 9 Punkt ist auf Papier und Bildschirm schwer zu lesen.	Un texte de moins de 9 points est difficile à lire sur papier et à l’écran.
+Ein Vorleseprogramm hat hier nichts zu sagen. Text ergänzen oder den Punkt löschen.	Un lecteur d’écran n’a rien à lire ici. Ajoutez du texte ou supprimez le sujet.
+Barrierefreiheit	Accessibilité
+Barrierefreiheit\nprüfen	Vérifier\nl’accessibilité
+Prüfung schließen	Fermer la vérification
+Prüfen, ob alle die Mindmap gut lesen können, auch mit einem Vorleseprogramm: Bilder ohne Alternativtext, schwer lesbare Farben, kleine Schrift	Vérifier que tout le monde peut bien lire la carte mentale, même avec un lecteur d’écran : images sans texte de remplacement, couleurs peu lisibles, petit texte
+Keine Probleme gefunden. Die Mindmap ist gut lesbar, auch mit einem Vorleseprogramm.	Aucun problème trouvé. La carte mentale est bien lisible, même avec un lecteur d’écran.
+{} weitere Einträge	{} autres entrées
+Mindmaps vergleichen	Comparer des cartes mentales
+Mindmaps vergleichen …	Comparer des cartes mentales…
+Mindmaps\nvergleichen	Comparer des\ncartes mentales
+Vergleich	Comparaison
+Vergleich schließen	Fermer la comparaison
+Zeigen, was gegenüber einer anderen Datei neu, geändert, verschoben oder gelöscht ist	Montrer ce qui est nouveau, modifié, déplacé ou supprimé par rapport à un autre fichier
+Geändert	Modifié
+Attribute	Attributs
+vorher: {}	avant : {}
+vorher unter: {}	avant sous : {}
+mit {} Unterpunkten	avec {} sous-sujets
+Diese Mindmap gegenüber „{}“	Cette carte mentale par rapport à « {} »
+Keine Unterschiede.	Aucune différence.
+im Browser nicht möglich	impossible dans le navigateur
+Kürzel und Text dürfen nicht leer sein	L’abréviation et le texte ne peuvent pas être vides
+Das Kürzel darf keine Leerzeichen enthalten	L’abréviation ne peut pas contenir d’espaces
+Der Eintrag ist zu lang	L’entrée est trop longue
+Die Liste ist voll	La liste est pleine
+Die Ausnahme ist leer oder zu lang	L’exception est vide ou trop longue
+Es gibt keinen Ordner für die AutoKorrektur	Il n’y a pas de dossier pour la correction automatique
+diesen Eintrag gibt es nicht	cette entrée n’existe pas
+AutoKorrektur-Einträge	Entrées de correction automatique
+AutoKorrektur-Eintrag anlegen	Ajouter une entrée de correction automatique
+AutoKorrektur-Eintrag löschen	Supprimer une entrée de correction automatique
+Zeichencode	Code de caractère
+das ist weder die Nummer eines Zeichens noch ein einzelnes Zeichen	ce n’est ni le numéro d’un caractère ni un caractère seul
+Vor der Schreibmarke steht kein Zeichen und keine Nummer wie 20AC	Devant le curseur, il n’y a ni caractère ni numéro comme 20AC
+Zeichencode in Zeichen umwandeln (20AC wird €)	Convertir un code en caractère (20AC devient €)
+Letzte Bearbeitungen	Dernières modifications
+Zur letzten Bearbeitung	Aller à la dernière modification
+In dieser Map wurde noch nichts geändert	Rien n’a encore été modifié dans cette carte
+Zuletzt bearbeitet: {}	Dernière modification : {}
+Das Muster ist zu groß	Le motif est trop grand
+Das Muster ist nicht vollständig, zum Beispiel fehlt eine Klammer	Le motif est incomplet, il manque par exemple une parenthèse
+Das Suchmuster ist nicht vollständig	Le motif de recherche est incomplet
+Suchmuster verwenden (reguläre Ausdrücke)	Utiliser des motifs de recherche (expressions régulières)
+\d+ findet Zahlen, \w+ Wörter, .* beliebigen Text, ^ und $ Anfang und Ende einer Zeile. $1 setzt ein, was die erste Klammer gefunden hat.	\d+ trouve des nombres, \w+ des mots, .* n’importe quel texte, ^ et $ le début et la fin d’une ligne. $1 insère ce que la première parenthèse a trouvé.
+Namen in Kommentaren und Änderungen	Noms dans les commentaires et les modifications
+Verantwortliche in Aufgaben	Responsables des tâches
+Erinnerungen	Rappels
+Angaben im Schriftkopf, in Kopf- und Fußzeile	Informations du cartouche, de l’en-tête et du pied de page
+Links zu Dateien auf diesem Rechner	Liens vers des fichiers de cet ordinateur
+Angehängte Dateien	Fichiers joints
+Verborgene Angaben (ignorierte Wörter, Daten anderer Programme)	Informations masquées (mots ignorés, données d’autres programmes)
+Persönliche Angaben	Informations personnelles
+Persönliche Angaben suchen	Rechercher les informations personnelles
+Persönliche Angaben entfernen	Supprimer les informations personnelles
+Persönliche Angaben entfernen …	Supprimer les informations personnelles…
+Namen, Kommentare, Notizen und Dateipfade finden und löschen, bevor die Datei weitergegeben wird	Trouver et supprimer noms, commentaires, notes et chemins avant de partager le fichier
+Zuerst ankreuzen, was weg soll	Cochez d’abord ce qui doit disparaître
+Die Mindmap enthält keine persönlichen Angaben.	La carte mentale ne contient aucune information personnelle.
+Das steckt in allen Seiten dieser Mindmap. Angekreuztes wird entfernt, „Rückgängig“ holt es zurück.	Voici ce que contiennent toutes les pages de cette carte mentale. Les éléments cochés sont supprimés, « Annuler » les rétablit.
+{} Angaben entfernt	{} informations supprimées
+Synonyme	Synonymes
+Synonyme …	Synonymes…
+Oberbegriff	terme générique
+Hauptform	forme principale
+Andere Wörter mit derselben Bedeutung suchen (⇧F7)	Chercher d’autres mots de même sens (⇧F7)
+Der Wortschatz ist zu groß	Le dictionnaire des synonymes est trop volumineux
+Kein Wortschatz mit Synonymen für „{}“ gefunden	Aucun dictionnaire des synonymes trouvé pour « {} »
+word fehlt	word manque
+Keine Synonyme gefunden	Aucun synonyme trouvé
+Alle anzeigen …	Tout afficher…
+Zuerst ein Synonym auswählen	Sélectionnez d’abord un synonyme
+Das Wort steht nicht im ausgewählten Punkt	Le mot ne figure pas dans le sujet sélectionné
+Wort	Mot
+Für {} liegt kein Wortschatz auf diesem Rechner.	Il n’y a pas de dictionnaire des synonymes pour {} sur cet ordinateur.
+Wird geladen …	Téléchargement…
+Herunterladen ({} MB)	Télécharger ({} Mo)
+Freier Wortschatz aus dem LibreOffice-Projekt. Danach sucht Mindfrei nur auf diesem Rechner.	Dictionnaire libre du projet LibreOffice. Ensuite, Mindfrei cherche uniquement sur cet ordinateur.
+Synonyme für {} sind da	Les synonymes pour {} sont prêts
+Es gibt keinen Ordner für eigene Daten	Il n’y a pas de dossier pour vos données
+Eigenes Kürzel ersetzen:	Remplacer une abréviation :
+Beim Schreiben wird das Kürzel durch den Text ersetzt, sobald danach ein Leerzeichen oder Satzzeichen kommt. „Mfg“ am Satzanfang wird auch groß ersetzt. Die Einträge gelten für alle Mindmaps.	Pendant la saisie, l’abréviation est remplacée par le texte dès qu’un espace ou un signe de ponctuation suit. En début de phrase, le texte prend aussi une majuscule. Les entrées valent pour toutes les cartes mentales.
+mfg	cdt
+Mit freundlichen Grüßen	Cordialement
+Zuerst Kürzel und Text eingeben	Saisissez d’abord l’abréviation et le texte
+Nie korrigieren:	Ne jamais corriger :
+Diese Schreibweise bleibt beim Schreiben stehen, zum Beispiel „ZWei“ oder „(c)“.	Cette graphie reste telle quelle, par exemple « DEux » ou « (c) ».
+Zuerst die Schreibweise eingeben	Saisissez d’abord la graphie
+Noch keine eigenen Einträge.	Aucune entrée personnelle pour l’instant.
+Dateien an der zuletzt gezeigten Stelle öffnen	Ouvrir les fichiers au dernier endroit affiché
+Mindfrei merkt sich je Datei Zoom, Ausschnitt und ausgewählten Punkt. Der Zoom beim Öffnen gilt dann nur für Dateien, die Sie zum ersten Mal öffnen. Ohne die Liste der zuletzt geöffneten Mindmaps merkt sich Mindfrei nichts.	Mindfrei retient pour chaque fichier le zoom, la partie visible et le sujet sélectionné. Le zoom à l’ouverture ne vaut alors que pour les fichiers ouverts pour la première fois. Sans la liste des cartes récentes, Mindfrei ne retient rien.
+Unterpunkte Z–A sortieren	Trier les sous-sujets Z–A
+Die Unterpunkte stehen schon von Z bis A	Les sous-sujets sont déjà triés de Z à A
+Pipette	Pipette
+Eine Farbe von irgendwo auf dem Bildschirm übernehmen	Prélever une couleur n’importe où à l’écran
+Die Pipette gibt es auf diesem System nicht	La pipette n’existe pas sur ce système
+Die Pipette braucht das Desktop-Portal (xdg-desktop-portal), das hier keine Farbe wählen kann	La pipette a besoin du portail de bureau (xdg-desktop-portal), qui ne peut pas choisir de couleur ici
+Der Bildschirm lässt sich nicht lesen	L’écran ne peut pas être lu
+Herausziehen	Glisser hors de la fenêtre
+Es gibt nichts zu exportieren	Il n’y a rien à exporter
+Das System hat das Ziehen nicht angenommen	Le système n’a pas accepté le glissement
+Wie schnell vorgelesen wird	À quelle vitesse la lecture se fait
+Tempo beim Vorlesen	Vitesse de lecture
+Langsam	Lent
+Schnell	Rapide
+Normales Tempo	Vitesse normale
+Das Tempo ist schon normal	La vitesse est déjà normale
+Programm starten?	Démarrer le programme ?
+Trotzdem öffnen	Ouvrir quand même
+Nicht öffnen	Ne pas ouvrir
+Dieser Link öffnet kein Dokument, sondern startet ein Programm. Es kann Ihren Computer verändern oder beschädigen. Öffnen Sie es nur, wenn Sie der Herkunft der Map vertrauen.	Ce lien n’ouvre pas un document, il démarre un programme. Celui-ci peut modifier ou endommager votre ordinateur. Ne l’ouvrez que si vous faites confiance à l’origine de la carte.
+Wörter: {}	Mots : {}
+Statusleiste anpassen	Personnaliser la barre d’état
+Modus (Bereit, Bearbeiten)	Mode (Prêt, Modifier)
+Treffer der Suche	Résultats de la recherche
+Ebene	Niveau
+Zahl der Unterpunkte	Nombre de sous-sujets
+Zahl der Punkte	Nombre de sujets
+Wörter der Map	Mots de la carte
+Lesetempo	Vitesse de lecture
+Versionen anzeigen …	Afficher les versions…
+Versionen (Menü)	Versions (menu)
+Frühere Stände der Datei ansehen und wiederherstellen oder den jetzigen sichern	Afficher et rétablir des états antérieurs du fichier ou enregistrer l’état actuel

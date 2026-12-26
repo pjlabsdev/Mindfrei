@@ -6,7 +6,7 @@ use serde_json::json;
 
 /// Befehle, die selbst keine Bearbeitung sind, auch wenn sich die Map mit ihnen ändert.
 pub(crate) fn is_no_edit(id: &str) -> bool {
-    id.starts_with("track.") || matches!(id, "edit.undo" | "edit.redo" | "file.restoreVersion" | "file.mergeVersions" | "file.embedImages")
+    id.starts_with("track.") || matches!(id, "edit.undo" | "edit.redo" | "file.restoreVersion" | "file.mergeVersions" | "file.embedImages" | "file.removePersonal")
 }
 
 /// Wer gerade ändert und wann.

@@ -341,10 +341,14 @@ impl Map {
         }
     }
 
-    /// Sortiert die Unterpunkte alphabetisch.
-    pub fn sort_children(&mut self, id: NodeId) {
+    /// Sortiert die Unterpunkte alphabetisch, mit `desc` von Z bis A.
+    pub fn sort_children(&mut self, id: NodeId, desc: bool) {
         let mut ch = self.nodes[id].children.clone();
-        ch.sort_by_key(|&c| self.nodes[c].text.to_lowercase());
+        if desc {
+            ch.sort_by_cached_key(|&c| std::cmp::Reverse(crate::sorting::key(&self.nodes[c].text)));
+        } else {
+            ch.sort_by_cached_key(|&c| crate::sorting::key(&self.nodes[c].text));
+        }
         self.nodes[id].children = ch;
     }
 

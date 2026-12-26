@@ -87,6 +87,18 @@ mod places;
 #[cfg(test)]
 mod saving_tests;
 mod recent;
+mod risky;
+mod returning;
+mod recent_icons;
+mod statusline;
+mod sweep;
+mod eyedropper;
+mod personal_ui;
+mod synonyms_ui;
+#[cfg(not(target_arch = "wasm32"))]
+mod pdf_tags;
+#[cfg(not(target_arch = "wasm32"))]
+mod drag_out;
 mod output;
 mod edit_menu;
 mod editing;
@@ -320,6 +332,9 @@ pub struct Mindfrei {
     date_typing: Option<date_field::DateTyping>,
     replace_case: bool,
     replace_word: bool,
+    replace_pattern: bool,
+    /// noch nicht hinzugefügter Eintrag der AutoKorrektur: Kürzel, Text, Ausnahme
+    auto_new: [String; 3],
     /// zuletzt gesuchter Text, für Umschalt+F4
     last_find: String,
     replace_notes: bool,
@@ -501,6 +516,21 @@ pub struct Mindfrei {
     show_about: bool,
     /// Datei aus einer Liste, die es nicht mehr gibt: das Fenster dazu ist offen
     missing: Option<String>,
+    synonyms: synonyms_ui::Synonyms,
+    personal_dlg: Option<personal_ui::PersonalDlg>,
+    /// zuletzt aus dem Fenster gezogenes Bild
+    #[cfg(not(target_arch = "wasm32"))]
+    dragged_out: Option<PathBuf>,
+    /// Pipette, auf deren Farbe gewartet wird
+    dropper: Option<eyedropper::Dropper>,
+    /// Kästchen, die gerade mit gedrückter Maustaste überstrichen werden
+    sweep: Option<sweep::Sweep>,
+    /// Wörter der Map und der Stand, zu dem sie gehören
+    words_seen: Option<statusline::Seen>,
+    /// Ansicht je Datei und letzte Bearbeitung
+    returning: returning::Returning,
+    /// Link auf ein Programm: das Fenster dazu ist offen
+    risky: Option<risky::RiskyLink>,
     /// beim Beginn des Schreibens auswählen (Doppelklick auf ein Wort)
     edit_sel: Option<std::ops::Range<usize>>,
     /// Feld, in dem geschrieben wird, und sein Text im letzten Bild

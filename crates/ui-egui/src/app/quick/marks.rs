@@ -116,6 +116,7 @@ pub fn marked(id: &'static str) -> (Icon, Badge) {
         "tags.manage" => (Icon::Tag, SET),
         "tags.groupsEdit" => (Icon::Tag, Mini(Icon::Duplicate)),
         "node.sortChildren" => (Icon::Sort, Mini(Icon::Child)),
+        "node.sortChildren.desc" => (Icon::Sort, Down),
         "comment.edit" => (Icon::Comment, Mini(Icon::Edit)),
         "comment.deleteResolved" => (Icon::CommentDelete, Check),
         "comment.deleteTopic" => (Icon::CommentDelete, TOPIC),
@@ -163,6 +164,7 @@ pub fn marked(id: &'static str) -> (Icon, Badge) {
         "select.with.boundary" => (Icon::Selection, Mini(Icon::Boundary)),
         "select.with.summary" => (Icon::Selection, Mini(Icon::Summary)),
         "view.selection" => (Icon::Selection, Mini(Icon::Zoom)),
+        "view.lastEdit" => (Icon::Recent, Mini(Icon::Edit)),
         // Map und Ansicht
         "direction.both" => (Icon::LayoutLogic, Horizontal),
         "direction.vertical" => (Icon::LayoutLogic, Vertical),

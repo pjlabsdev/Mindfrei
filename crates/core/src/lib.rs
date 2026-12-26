@@ -3,8 +3,11 @@
 
 pub mod autocorrect;
 pub mod bewegung;
+pub mod access;
+pub mod charcode;
 pub mod colors;
 pub mod comments;
+pub mod compare;
 pub mod crypt;
 pub mod disk;
 pub mod edraw;
@@ -34,9 +37,11 @@ pub mod textfmt;
 pub mod content;
 pub mod office;
 pub mod page;
+pub mod personal;
 pub mod plan;
 pub mod portable;
 pub mod review;
+pub mod sorting;
 pub mod speech;
 pub mod route;
 pub mod sheet;

@@ -4532,6 +4532,7 @@ Formatvorlage|Zitat	Cita
 Formatvorlage|Eingerahmt	Con marco
 Formatvorlage|Erledigt	Hecho
 Zuletzt geöffnete Mindmaps	Mapas mentales recientes
+Weitere …	Más …
 Zuletzt geöffnete Mindmaps merken und anzeigen	Recordar y mostrar los mapas mentales recientes
 Liste leeren	Vaciar lista
 Aus Liste entfernen	Quitar de la lista
@@ -5575,3 +5576,132 @@ Auf diesem Rechner fehlt eine Stimme zum Vorlesen. In den Windows-Einstellungen 
 Auf diesem Rechner fehlt eine Stimme zum Vorlesen. In den Systemeinstellungen unter „Bedienungshilfen“ lässt sich eine laden.	En este equipo falta una voz para leer en voz alta. Puede descargar una en Ajustes del Sistema, en «Accesibilidad».
 im Browser geht das Vorlesen nicht	la lectura en voz alta no funciona en el navegador
 Mindfrei liest vor. Esc beendet es.	Mindfrei está leyendo en voz alta. Esc lo detiene.
+Bilder ohne Alternativtext	Imágenes sin texto alternativo
+Schwer lesbare Farben	Colores difíciles de leer
+Sehr kleine Schrift	Texto muy pequeño
+Leere Punkte	Temas vacíos
+Vorleseprogramme nennen statt des Bilds den Alternativtext. Er beschreibt in einem Satz, was zu sehen ist.	Los lectores de pantalla leen el texto alternativo en lugar de la imagen. Describe en una frase lo que se ve.
+Schrift und Hintergrund liegen zu nah beieinander. Eine dunklere oder hellere Schriftfarbe hilft.	El texto y el fondo se parecen demasiado. Ayuda un color de texto más oscuro o más claro.
+Schrift unter 9 Punkt ist auf Papier und Bildschirm schwer zu lesen.	El texto de menos de 9 puntos cuesta leerlo en papel y en pantalla.
+Ein Vorleseprogramm hat hier nichts zu sagen. Text ergänzen oder den Punkt löschen.	Aquí un lector de pantalla no tiene nada que leer. Añada texto o elimine el tema.
+Barrierefreiheit	Accesibilidad
+Barrierefreiheit\nprüfen	Comprobar\naccesibilidad
+Prüfung schließen	Cerrar comprobación
+Prüfen, ob alle die Mindmap gut lesen können, auch mit einem Vorleseprogramm: Bilder ohne Alternativtext, schwer lesbare Farben, kleine Schrift	Comprobar si todos pueden leer bien el mapa mental, también con un lector de pantalla: imágenes sin texto alternativo, colores difíciles de leer, texto pequeño
+Keine Probleme gefunden. Die Mindmap ist gut lesbar, auch mit einem Vorleseprogramm.	No se han encontrado problemas. El mapa mental se lee bien, también con un lector de pantalla.
+{} weitere Einträge	{} entradas más
+Mindmaps vergleichen	Comparar mapas mentales
+Mindmaps vergleichen …	Comparar mapas mentales…
+Mindmaps\nvergleichen	Comparar\nmapas mentales
+Vergleich	Comparación
+Vergleich schließen	Cerrar comparación
+Zeigen, was gegenüber einer anderen Datei neu, geändert, verschoben oder gelöscht ist	Mostrar qué es nuevo, ha cambiado, se ha movido o se ha eliminado respecto a otro archivo
+Geändert	Cambiado
+Attribute	Atributos
+vorher: {}	antes: {}
+vorher unter: {}	antes en: {}
+mit {} Unterpunkten	con {} subtemas
+Diese Mindmap gegenüber „{}“	Este mapa mental frente a «{}»
+Keine Unterschiede.	Sin diferencias.
+im Browser nicht möglich	no es posible en el navegador
+Kürzel und Text dürfen nicht leer sein	La abreviatura y el texto no pueden estar vacíos
+Das Kürzel darf keine Leerzeichen enthalten	La abreviatura no puede contener espacios
+Der Eintrag ist zu lang	La entrada es demasiado larga
+Die Liste ist voll	La lista está llena
+Die Ausnahme ist leer oder zu lang	La excepción está vacía o es demasiado larga
+Es gibt keinen Ordner für die AutoKorrektur	No hay ninguna carpeta para la autocorrección
+diesen Eintrag gibt es nicht	esta entrada no existe
+AutoKorrektur-Einträge	Entradas de autocorrección
+AutoKorrektur-Eintrag anlegen	Añadir entrada de autocorrección
+AutoKorrektur-Eintrag löschen	Eliminar entrada de autocorrección
+Zeichencode	Código de carácter
+das ist weder die Nummer eines Zeichens noch ein einzelnes Zeichen	no es ni el número de un carácter ni un solo carácter
+Vor der Schreibmarke steht kein Zeichen und keine Nummer wie 20AC	Delante del cursor no hay ningún carácter ni número como 20AC
+Zeichencode in Zeichen umwandeln (20AC wird €)	Convertir un código en su carácter (20AC pasa a ser €)
+Letzte Bearbeitungen	Últimas ediciones
+Zur letzten Bearbeitung	Ir a la última edición
+In dieser Map wurde noch nichts geändert	Aún no se ha cambiado nada en este mapa
+Zuletzt bearbeitet: {}	Última edición: {}
+Das Muster ist zu groß	El patrón es demasiado grande
+Das Muster ist nicht vollständig, zum Beispiel fehlt eine Klammer	El patrón está incompleto, por ejemplo falta un paréntesis
+Das Suchmuster ist nicht vollständig	El patrón de búsqueda está incompleto
+Suchmuster verwenden (reguläre Ausdrücke)	Usar patrones de búsqueda (expresiones regulares)
+\d+ findet Zahlen, \w+ Wörter, .* beliebigen Text, ^ und $ Anfang und Ende einer Zeile. $1 setzt ein, was die erste Klammer gefunden hat.	\d+ busca números, \w+ palabras, .* cualquier texto, ^ y $ el principio y el final de una línea. $1 inserta lo que encontró el primer paréntesis.
+Namen in Kommentaren und Änderungen	Nombres en comentarios y cambios
+Verantwortliche in Aufgaben	Responsables de las tareas
+Erinnerungen	Recordatorios
+Angaben im Schriftkopf, in Kopf- und Fußzeile	Datos del cajetín, el encabezado y el pie de página
+Links zu Dateien auf diesem Rechner	Enlaces a archivos de este equipo
+Angehängte Dateien	Archivos adjuntos
+Verborgene Angaben (ignorierte Wörter, Daten anderer Programme)	Datos ocultos (palabras omitidas, datos de otros programas)
+Persönliche Angaben	Información personal
+Persönliche Angaben suchen	Buscar información personal
+Persönliche Angaben entfernen	Quitar información personal
+Persönliche Angaben entfernen …	Quitar información personal…
+Namen, Kommentare, Notizen und Dateipfade finden und löschen, bevor die Datei weitergegeben wird	Buscar y eliminar nombres, comentarios, notas y rutas antes de compartir el archivo
+Zuerst ankreuzen, was weg soll	Primero marque lo que quiere quitar
+Die Mindmap enthält keine persönlichen Angaben.	El mapa mental no contiene información personal.
+Das steckt in allen Seiten dieser Mindmap. Angekreuztes wird entfernt, „Rückgängig“ holt es zurück.	Esto contienen todas las páginas de este mapa mental. Lo marcado se quita, «Deshacer» lo recupera.
+{} Angaben entfernt	{} datos quitados
+Synonyme	Sinónimos
+Synonyme …	Sinónimos…
+Oberbegriff	término general
+Hauptform	forma principal
+Andere Wörter mit derselben Bedeutung suchen (⇧F7)	Buscar otras palabras con el mismo significado (⇧F7)
+Der Wortschatz ist zu groß	El diccionario de sinónimos es demasiado grande
+Kein Wortschatz mit Synonymen für „{}“ gefunden	No se ha encontrado ningún diccionario de sinónimos para «{}»
+word fehlt	falta word
+Keine Synonyme gefunden	No se han encontrado sinónimos
+Alle anzeigen …	Mostrar todos…
+Zuerst ein Synonym auswählen	Seleccione primero un sinónimo
+Das Wort steht nicht im ausgewählten Punkt	La palabra no está en el tema seleccionado
+Wort	Palabra
+Für {} liegt kein Wortschatz auf diesem Rechner.	En este equipo no hay diccionario de sinónimos para {}.
+Wird geladen …	Descargando…
+Herunterladen ({} MB)	Descargar ({} MB)
+Freier Wortschatz aus dem LibreOffice-Projekt. Danach sucht Mindfrei nur auf diesem Rechner.	Diccionario libre del proyecto LibreOffice. Después, Mindfrei solo busca en este equipo.
+Synonyme für {} sind da	Los sinónimos para {} están listos
+Es gibt keinen Ordner für eigene Daten	No hay ninguna carpeta para sus datos
+Eigenes Kürzel ersetzen:	Reemplazar abreviatura propia:
+Beim Schreiben wird das Kürzel durch den Text ersetzt, sobald danach ein Leerzeichen oder Satzzeichen kommt. „Mfg“ am Satzanfang wird auch groß ersetzt. Die Einträge gelten für alle Mindmaps.	Al escribir, la abreviatura se reemplaza por el texto en cuanto sigue un espacio o un signo de puntuación. Al principio de una frase, el texto también empieza con mayúscula. Las entradas valen para todos los mapas mentales.
+mfg	atte
+Mit freundlichen Grüßen	Atentamente
+Zuerst Kürzel und Text eingeben	Introduzca primero la abreviatura y el texto
+Nie korrigieren:	No corregir nunca:
+Diese Schreibweise bleibt beim Schreiben stehen, zum Beispiel „ZWei“ oder „(c)“.	Esta forma se conserva al escribir, por ejemplo «DOs» o «(c)».
+Zuerst die Schreibweise eingeben	Introduzca primero la forma escrita
+Noch keine eigenen Einträge.	Aún no hay entradas propias.
+Dateien an der zuletzt gezeigten Stelle öffnen	Abrir los archivos en el último lugar mostrado
+Mindfrei merkt sich je Datei Zoom, Ausschnitt und ausgewählten Punkt. Der Zoom beim Öffnen gilt dann nur für Dateien, die Sie zum ersten Mal öffnen. Ohne die Liste der zuletzt geöffneten Mindmaps merkt sich Mindfrei nichts.	Mindfrei recuerda de cada archivo el zoom, la parte visible y el tema seleccionado. El zoom al abrir solo se aplica entonces a los archivos que abre por primera vez. Sin la lista de mapas recientes, Mindfrei no recuerda nada.
+Unterpunkte Z–A sortieren	Ordenar subtemas Z–A
+Die Unterpunkte stehen schon von Z bis A	Los subtemas ya están ordenados de la Z a la A
+Pipette	Cuentagotas
+Eine Farbe von irgendwo auf dem Bildschirm übernehmen	Tomar un color de cualquier punto de la pantalla
+Die Pipette gibt es auf diesem System nicht	El cuentagotas no está disponible en este sistema
+Die Pipette braucht das Desktop-Portal (xdg-desktop-portal), das hier keine Farbe wählen kann	El cuentagotas necesita el portal de escritorio (xdg-desktop-portal), que aquí no puede elegir colores
+Der Bildschirm lässt sich nicht lesen	No se puede leer la pantalla
+Herausziehen	Arrastrar fuera
+Es gibt nichts zu exportieren	No hay nada que exportar
+Das System hat das Ziehen nicht angenommen	El sistema no ha aceptado el arrastre
+Wie schnell vorgelesen wird	A qué velocidad se lee en voz alta
+Tempo beim Vorlesen	Velocidad de lectura
+Langsam	Lento
+Schnell	Rápido
+Normales Tempo	Velocidad normal
+Das Tempo ist schon normal	La velocidad ya es normal
+Programm starten?	¿Iniciar el programa?
+Trotzdem öffnen	Abrir de todos modos
+Nicht öffnen	No abrir
+Dieser Link öffnet kein Dokument, sondern startet ein Programm. Es kann Ihren Computer verändern oder beschädigen. Öffnen Sie es nur, wenn Sie der Herkunft der Map vertrauen.	Este enlace no abre un documento, sino que inicia un programa. Puede modificar o dañar su equipo. Ábralo solo si confía en el origen del mapa.
+Wörter: {}	Palabras: {}
+Statusleiste anpassen	Personalizar barra de estado
+Modus (Bereit, Bearbeiten)	Modo (Listo, Editar)
+Treffer der Suche	Resultados de búsqueda
+Ebene	Nivel
+Zahl der Unterpunkte	Número de subtemas
+Zahl der Punkte	Número de temas
+Wörter der Map	Palabras del mapa
+Lesetempo	Velocidad de lectura
+Versionen anzeigen …	Mostrar versiones…
+Versionen (Menü)	Versiones (menú)
+Frühere Stände der Datei ansehen und wiederherstellen oder den jetzigen sichern	Ver y restaurar estados anteriores del archivo o guardar el actual

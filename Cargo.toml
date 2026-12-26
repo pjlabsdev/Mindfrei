@@ -34,6 +34,8 @@ chacha20poly1305 = "0.10"
 getrandom = "0.2"
 # Rechtschreibprüfung mit Hunspell-Wörterbüchern des Systems (reines Rust)
 spellbook = "0.4"
+# Suchen mit Mustern (reguläre Ausdrücke)
+regex = "1"
 ureq = { version = "3", default-features = false, features = ["rustls", "gzip", "platform-verifier"] }
 
 # Schlüsselableitung ist absichtlich teuer: auch in Debug-Bauten (Tests) optimiert

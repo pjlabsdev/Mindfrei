@@ -78,11 +78,6 @@ fn date_key(s: &str) -> Option<i64> {
     ((1..=12).contains(&m) && (1..=31).contains(&d) && (0..10_000).contains(&y)).then_some(y * 10_000 + m * 100 + d)
 }
 
-/// Text für die alphabetische Reihenfolge: Groß/klein egal, Umlaute beim Grundbuchstaben.
-fn text_key(s: &str) -> String {
-    s.trim().to_lowercase().replace('ä', "a").replace('ö', "o").replace('ü', "u").replace('ß', "ss")
-}
-
 /// Trennzeichen beim Umwandeln
 pub fn separator(id: &str) -> Option<String> {
     Some(match id {
@@ -188,11 +183,11 @@ impl Table {
                     _ => parse_number(s).map(|n| n.0),
                 };
                 let o = match k.kind {
-                    SortKind::Text => text_key(x).cmp(&text_key(y)),
+                    SortKind::Text => crate::sorting::key(x).cmp(&crate::sorting::key(y)),
                     // Text ohne Zahl bzw. Datum vor die Zahlen, wie in Word
                     _ => match (num(x), num(y)) {
                         (Some(p), Some(q)) => p.total_cmp(&q),
-                        (p, q) => p.is_some().cmp(&q.is_some()).then_with(|| text_key(x).cmp(&text_key(y))),
+                        (p, q) => p.is_some().cmp(&q.is_some()).then_with(|| crate::sorting::key(x).cmp(&crate::sorting::key(y))),
                     },
                 };
                 let o = if k.desc { o.reverse() } else { o };
