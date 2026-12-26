@@ -140,13 +140,13 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 ## Copier, coller, dupliquer
 
 - `⌘C`, `⌘X` et `⌘V` copient, coupent et collent, toujours avec tous les sous-sujets. Les sujets copiés vont aussi dans le presse-papiers sous forme de texte en retrait, pour les coller dans d’autres programmes.
-- Le texte venant d’autres programmes devient un plan au collage : chaque ligne un sujet, le retrait crée des sous-sujets. Dans les paramètres, vous pouvez choisir à la place « Comme un seul sujet » ou « Demander à chaque fois ».
+- Le texte venant d’autres programmes devient un plan au collage : chaque ligne un sujet, le retrait crée des sous-sujets. Dans les paramètres, vous pouvez choisir à la place « Comme un seul sujet » ou « Demander à chaque fois ». Les cellules copiées d’Excel deviennent un tableau dans un nouveau sujet. Une adresse web collée devient aussitôt un lien.
 - **Collage spécial** (Accueil › Coller) demande comment coller : en plan, en tableau, en un seul sujet ou en texte brut. `⇧⌥⌘V` colle directement le texte seul.
 - **Copier comme** et **Coller comme** (clic droit sur le sujet ou Accueil › Presse-papiers, flèche à côté du bouton) : copiez uniquement le texte, uniquement le sujet sans sous-sujets ou un seul contenu comme note, lien, image ou tableau. Au collage, conservez tout, prenez la mise en forme de destination, insérez uniquement le texte ou omettez les sous-sujets. L’effet de `⌘C` et `⌘V` se règle dans les paramètres.
 - `⌘V` colle les images du presse-papiers, par exemple une capture d’écran, dans le sujet sélectionné. S’il a déjà une image, un nouveau sous-sujet est créé.
 - `⇧⌘D` duplique le sujet avec sa branche.
 - `⌘D` ou `⇧⌘F` ouvre la fenêtre **Police**, comme dans Word. Sous Windows et Linux, `Ctrl+M` descend le sujet d’un niveau et `Ctrl+Maj+M` le remonte ; sur Mac, `⌘M` réduit la fenêtre dans le Dock.
-- **Reproduire la mise en forme** (Accueil › Presse-papiers, `⇧⌘C` et `⇧⌘V`) : prendre la mise en forme d’un sujet et l’appliquer à d’autres. Un double-clic sur le pinceau le garde actif pour plusieurs cibles.
+- **Reproduire la mise en forme** (Accueil › Presse-papiers, `⇧⌘C` et `⇧⌘V`) : prendre la mise en forme d’un sujet et l’appliquer à d’autres. Un double-clic sur le pinceau le garde actif pour plusieurs cibles. **Définir comme mise en forme par défaut** (clic droit sur le sujet) donne cette mise en forme à tous les nouveaux sujets, dans cette carte et dans les nouvelles.
 
 ## Supprimer, annuler, verrouiller
 
@@ -366,7 +366,7 @@ Passer à une autre disposition annule les positions libres et les branches cour
 
 ## Designs
 
-L’onglet **Mise en page** propose 92 thèmes de design, dont 27 dans les groupes **Créatif** et **Business** : chacun développe une idée visuelle complète, comme un plan de métro, une constellation, un circuit imprimé, un vitrail ou un tableau d’affichage, ou, pour l’entreprise, un rapport annuel, des chiffres clés, un organigramme ou des jalons, avec son arrière-plan, ses lignes et une police assortie. Dix autres, dans le groupe **Gestion de projet**, sont volontairement sobres, avec peu de couleurs, des lignes fines et le plus souvent un arrière-plan vide, comme le découpage du projet, le plan des phases, l’ingénierie industrielle ou la construction mécanique. Choisissez un autre motif ou aucun sous **Couleur de page › Effets de remplissage** ; **Du design** rétablit celui d’origine. Un design définit les formes, lignes, couleurs et polices de toute la carte. Survolez un design pour l’aperçu ; un clic l’applique. **Tous les designs** affiche toute la galerie.
+L’onglet **Mise en page** propose 92 thèmes de design, dont 27 dans les groupes **Créatif** et **Business** : chacun développe une idée visuelle complète, comme un plan de métro, une constellation, un circuit imprimé, un vitrail ou un tableau d’affichage, ou, pour l’entreprise, un rapport annuel, des chiffres clés, un organigramme ou des jalons, avec son arrière-plan, ses lignes et une police assortie. Dix autres, dans le groupe **Gestion de projet**, sont volontairement sobres, avec peu de couleurs, des lignes fines et le plus souvent un arrière-plan vide, comme le découpage du projet, le plan des phases, l’ingénierie industrielle ou la construction mécanique. Choisissez un autre motif ou aucun sous **Couleur de page › Effets de remplissage** ; **Du design** rétablit celui d’origine. Un design définit les formes, lignes, couleurs et polices de toute la carte. Survolez un design pour l’aperçu ; un clic l’applique. **Tous les designs** affiche toute la galerie. **Définir par défaut** utilise le design de cette carte pour toutes les nouvelles cartes vides ; il se réinitialise sous **Paramètres › Polices**.
 
 ## Couleurs
 
@@ -558,7 +558,7 @@ Chaque carte a sa propre fenêtre : **Nouveau** et **Ouvrir** laissent la carte 
 - `⌘S` enregistre, `⇧⌘S` (ou **Enregistrer sous**) enregistre sous un autre nom ou dans un autre format.
 - **Fichier › Enregistrer sous** montre à gauche les emplacements (dossiers récents, Documents, Bureau, dossiers cloud) et à droite le nom, le type de fichier et le contenu du dossier. **Nouveau dossier** crée un dossier, **Parcourir …** ouvre la boîte de dialogue de fichiers du système. Un autre type de fichier que la carte mentale crée une copie ; la carte mentale reste ouverte.
 - Mindfrei enregistre les nouvelles cartes mentales dans **Documents**. Vous pouvez choisir un autre dossier dans les paramètres, à la page consacrée à l’enregistrement et à la récupération.
-- Mindfrei enregistre en toute sécurité : d’abord dans un fichier temporaire, qui remplace ensuite l’ancien. Un plantage pendant l’enregistrement ne détruit jamais le fichier.
+- Mindfrei enregistre en toute sécurité : d’abord dans un fichier temporaire, qui remplace ensuite l’ancien. Un plantage pendant l’enregistrement ne détruit jamais le fichier. Si un lecteur réseau n’autorise pas le remplacement, Mindfrei écrit directement dans le fichier et garde entre-temps l’ancienne version sur votre ordinateur.
 - Avec **Enregistrement auto** dans la barre de titre, chaque modification est enregistrée immédiatement.
 - La **sauvegarde de secours** est créée toutes les quelques secondes (intervalle dans les paramètres). Après un plantage, Mindfrei propose de restaurer votre travail au prochain démarrage.
 
@@ -650,10 +650,10 @@ Sous l’aperçu, vous agrandissez et réduisez la feuille, l’affichez en larg
 
 - **Général :** votre nom pour les commentaires ; apparence claire, sombre ou comme le système ; canevas ; couleur d’accentuation ; ce qui s’affiche au démarrage (le dernier fichier ouvert, la page de démarrage ou une carte vide) ; mini barre de mise en forme (activée ou non, barre ou cercle, position), animations et info-bulles, séparément pour les boutons avec libellé et pour les icônes, avec le délai en secondes. Sous **Messages**, choisissez si Mindfrei affiche la raison lorsqu’une fonction n’est pas disponible et combien de temps le message reste affiché.
 - **Affichage :** zoom à l’ouverture (ajuster à la fenêtre ou 100 %), panneau latéral et vue d’ensemble. Sous **Cartes mentales récentes**, activez ou désactivez la liste, fixez sa longueur (1 à 50) et videz-la.
-- **Modifier :** l’effet du glisser et du double-clic sur une zone vide, ce que déplace un sujet ou le sujet central quand on le fait glisser, ce que comprend la copie et comment les sujets, le texte d’autres programmes et les images sont collés. Ainsi que la réduction des grandes images à l’insertion (1600 pixels par défaut), l’ouverture du lien d’un clic sur le signe de lien et les étapes d’annulation (10 à 1000).
+- **Modifier :** l’effet du glisser et du double-clic sur une zone vide, ce que déplace un sujet ou le sujet central quand on le fait glisser, ce que comprend la copie et comment les sujets, le texte d’autres programmes et les images sont collés. Ainsi que la réduction des grandes images à l’insertion (1600 pixels par défaut), l’ouverture du lien d’un clic sur le signe de lien et les étapes d’annulation (10 à 1000). C’est aussi ici que vous choisissez si les cellules copiées deviennent un tableau et les adresses web collées des liens.
 - **Orthographe :** vérification pendant la saisie, dictionnaire et correction automatique.
 - **Gantt :** ce que montre la frise chronologique (année, semaines avec ou sans « S », ligne à la date du jour) et si et comment apparaissent les barres récapitulatives (forme, couleur, avancement), ainsi que le plan de référence et les retards.
-- **Polices :** police de l’interface (ruban, menus et boîtes de dialogue) et police par défaut des nouvelles cartes, avec des exemples.
+- **Polices :** police de l’interface (ruban, menus et boîtes de dialogue) et police par défaut des nouvelles cartes, avec des exemples. Ainsi que le design personnalisé des nouvelles cartes et la mise en forme personnalisée des nouveaux sujets.
 - **Enregistrer :** enregistrement auto et intervalle de la sauvegarde de secours.
 - **Langue :** langue de l’interface (allemand, anglais, espagnol, portugais, français ou celle du système).
 - **Barre d’outils Accès rapide :** commandes, position et libellés de la barre.

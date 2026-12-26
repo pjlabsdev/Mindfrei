@@ -344,3 +344,13 @@ fn merging_far_outside_is_an_error() {
     }
     t.merge(0, 0, 1, 2).unwrap();
 }
+
+#[test]
+fn copied_cells_are_told_from_outlines() {
+    for t in ["Name\tPreis\r\nApfel\t2\r\n", "\tJan\tFeb\nUmsatz\t1\t2", "A\tB", "A\t\"zwei\nZeilen\"\nC\tD", "A\t\n\tB"] {
+        assert!(is_cells(t), "{t:?}");
+    }
+    for t in ["", "A", "A\nB", "A\n\tB\n\tC", "A\n\tB\n\t\tC", "\tA\n\tB", "A\tB\nC", "A\tB\n\nC\tD", "A\t\nB\t", "A\t\"offen"] {
+        assert!(!is_cells(t), "{t:?}");
+    }
+}

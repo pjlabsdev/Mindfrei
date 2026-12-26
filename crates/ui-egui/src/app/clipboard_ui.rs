@@ -199,13 +199,27 @@ impl Mindfrei {
                     self.center_on = Some(self.s.sel);
                 }
             }
-            Some(Pasted::Text(t)) => match self.beh.paste_text {
-                behaviour::PasteText::Ask if behaviour::several_lines(&t) => self.paste_ask = Some(t),
-                behaviour::PasteText::One => self.paste_foreign(t, true),
-                _ => self.paste_foreign(t, false),
-            },
+            Some(Pasted::Text(t)) => self.paste_text_as_set(t, how == Some("text")),
             Some(Pasted::Image(img)) => self.paste_image(&img),
             None => self.refuse(gates::name_of("edit.paste"), EMPTY),
+        }
+    }
+
+    /// Fremder Text, wie in den Einstellungen gewählt; `plain`: „Nur Text“, ohne Links und Tabelle.
+    fn paste_text_as_set(&mut self, t: String, plain: bool) {
+        use behaviour::{PasteCells, PasteText};
+        let links = self.beh.paste_links && !plain;
+        if !plain && mindfrei_core::table::is_cells(&t) {
+            return match self.beh.paste_cells {
+                PasteCells::Table => self.paste_foreign(t, "table", links),
+                PasteCells::Outline => self.paste_foreign(t, "outline", links),
+                PasteCells::Ask => self.paste_ask = Some(t),
+            };
+        }
+        match self.beh.paste_text {
+            PasteText::Ask if behaviour::several_lines(&t) => self.paste_ask = Some(t),
+            PasteText::One => self.paste_foreign(t, "one", links),
+            _ => self.paste_foreign(t, "outline", links),
         }
     }
 

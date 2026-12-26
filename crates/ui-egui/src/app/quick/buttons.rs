@@ -96,6 +96,7 @@ fn menu_button(tab: usize, plain: &str, icon: Icon) -> Option<&'static str> {
         (2, "Alle Designs") => "menu.designs",
         (2, "Farben") => "menu.colors",
         (2, "Seitenfarbe") => "menu.background",
+        (2, "Als Standard") => "style.default",
         (2, "Wasserzeichen") => "menu.watermark",
         (2, _) if icon == Paper => "view.pageTools",
         (2, _) if matches!(icon, AutoOrient | Portrait | Landscape) => "menu.orientation",

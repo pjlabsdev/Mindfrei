@@ -112,6 +112,9 @@ pub(super) fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         column(ui, |ui| {
             designs_button(app, ui, k, false);
             colors_button(app, ui, k, false);
+            if small(ui, k, Icon::Save, "Als Standard", "Dieses Design für alle neuen Maps verwenden", false, app.gate("style.default")).clicked() {
+                app.run("style.default");
+            }
         });
     });
     group(ui, k, "Text", |ui| {

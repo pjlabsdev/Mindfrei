@@ -72,6 +72,7 @@ pub const TABLE: &[(usize, &str, &str, &str)] = &[
     (super::ribbon::PP_TAB, "H", "paper.portrait", "Hochformat"),
     (super::ribbon::PP_TAB, "Q", "paper.landscape", "Querformat"),
     (super::ribbon::PP_TAB, "A", "paper.auto", "Automatisch"),
+    (2, "ST", "style.default", "Als Standard"),
     (super::ribbon::GR_TAB, "P", "grid.kind.dots", "Punktraster"),
     (super::ribbon::GR_TAB, "L", "grid.kind.lines", "Linienraster"),
     (super::ribbon::GR_TAB, "K", "grid.kind.crosses", "Kreuzraster"),

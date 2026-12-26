@@ -75,6 +75,7 @@ mod clipboard_ui;
 #[cfg(not(target_arch = "wasm32"))]
 mod settings_io;
 use behaviour::Behaviour;
+mod standards;
 mod startup;
 mod commands;
 mod commands_view;
