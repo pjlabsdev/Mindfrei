@@ -230,7 +230,7 @@ fn found_text(app: &Mindfrei) -> String {
 fn search(app: &mut Mindfrei, ui: &mut Ui) {
     let r = ui.add(egui::TextEdit::singleline(&mut app.search).hint_text(keys("Suchen (⌘F)")).desired_width(SEARCH_W).margin(vec2(8.0, 4.0)));
     if app.focus_search {
-        r.request_focus();
+        super::super::dialog::focus_all(ui.ctx(), &r);
         app.focus_search = false;
     }
     if r.changed() {

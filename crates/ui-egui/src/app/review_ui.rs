@@ -65,10 +65,27 @@ impl Mindfrei {
         !self.search.is_empty() && !self.review.results_closed
     }
 
-    /// Suchfeld ansteuern, wie ⌘F.
+    /// Suchfeld ansteuern, wie ⌘F. Das zuletzt Gesuchte steht wie in Word ausgewählt darin.
     pub(super) fn open_search(&mut self) {
         self.focus_search = true;
+        if self.search.is_empty() && !self.last_find.is_empty() {
+            self.search.clone_from(&self.last_find);
+            self.run_search();
+        }
         self.review.results_closed = false;
+    }
+
+    /// Suche beenden, das Gesuchte aber merken.
+    pub(super) fn end_search(&mut self) {
+        if !self.search.is_empty() {
+            self.last_find = std::mem::take(&mut self.search);
+        }
+        self.run_search();
+    }
+
+    /// Womit das Fenster „Ersetzen“ anfängt.
+    pub(super) fn last_search(&self) -> String {
+        if self.search.is_empty() { &self.last_find } else { &self.search }.clone()
     }
 
     /// Befehle dieses Registers; `true`, wenn `id` hierher gehört.

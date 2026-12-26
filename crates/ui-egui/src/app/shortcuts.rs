@@ -393,8 +393,7 @@ impl Mindfrei {
                 self.fit_next = true;
             } else {
                 self.mini_hidden_for = Some(self.s.sel);
-                self.search.clear();
-                self.run_search();
+                self.end_search();
             }
         } else {
             // Direkt lostippen ersetzt den Text des gewählten Knotens

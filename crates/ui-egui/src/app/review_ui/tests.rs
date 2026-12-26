@@ -116,6 +116,31 @@ fn comments_and_results_are_open_together() {
     assert!(!app.review.comments);
 }
 
+/// Strg+F bietet das zuletzt Gesuchte ausgewählt an: Lostippen ersetzt es, Ersetzen fängt damit an.
+#[test]
+fn the_last_search_comes_back_selected() {
+    let (mut app, ..) = sample();
+    let write = |app: &mut Mindfrei, t: &str| {
+        frame(app, vec![]);
+        frame(app, vec![egui::Event::Text(t.into())]);
+    };
+    key(&mut app, Key::F, Modifiers::COMMAND);
+    write(&mut app, "budget");
+    key(&mut app, Key::F, Modifiers::COMMAND);
+    write(&mut app, "plan");
+    assert_eq!(app.search, "plan");
+    // Esc verlässt erst das Feld und beendet dann die Suche
+    for _ in 0..4 {
+        key(&mut app, Key::Escape, Modifiers::NONE);
+        frame(&mut app, vec![]);
+    }
+    assert_eq!(app.search, "");
+    app.run("find.replace");
+    assert_eq!(app.replace.take().map(|r| r.0).as_deref(), Some("plan"));
+    key(&mut app, Key::F, Modifiers::COMMAND);
+    assert_eq!(app.search, "plan");
+}
+
 #[test]
 fn shortcuts_follow_word() {
     let (mut app, a, b) = sample();

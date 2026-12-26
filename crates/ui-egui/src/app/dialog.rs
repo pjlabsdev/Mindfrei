@@ -256,6 +256,11 @@ pub fn first_field(ui: &Ui, field: &egui::Response) {
     if last.is_some_and(|l| l + 1 >= frame) {
         return;
     }
+    focus_all(ctx, field);
+}
+
+/// Schreibmarke ins Feld, sein ganzer Text ausgewählt.
+pub fn focus_all(ctx: &egui::Context, field: &egui::Response) {
     field.request_focus();
     let mut state = egui::text_edit::TextEditState::load(ctx, field.id).unwrap_or_default();
     let (start, end) = (egui::text::CCursor::new(0), egui::text::CCursor::new(usize::MAX));
