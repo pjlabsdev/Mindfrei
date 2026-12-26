@@ -5544,3 +5544,22 @@ Nächste	Suivante
 „{}“	« {} »
 Alle Änderungen	Toutes les modifications
 Versionen und Schutz	Versions et protection
+Das ist ein Gerät oder eine Pipe, keine Datei	C’est un périphérique ou un tube, pas un fichier
+Livevorschau an der Map zeigen	Afficher l’aperçu instantané sur la carte
+Schwebt der Zeiger in einem Menü über einer Schrift, einer Farbe oder einem Design, sieht die Map schon so aus. Erst der Klick ändert sie.	Quand le pointeur survole une police, une couleur ou un design dans un menu, la carte prend déjà cet aspect. Seul le clic la modifie.
+Vorschaubilder zeigen	Afficher les aperçus
+Neben jeder Datei steht ein kleines Bild der Mindmap, groß beim Darüberfahren. Dateien mit Kennwort, sehr große Dateien und solche, die nur in der Cloud liegen, bekommen keines.	Une petite image de la carte mentale figure à côté de chaque fichier, agrandie au survol. Les fichiers protégés par mot de passe, très volumineux ou stockés uniquement dans le cloud n’en ont pas.
+Sprachausgabe	Voix
+Laut vorlesen	Lecture à voix haute
+Laut\nvorlesen	Lecture à\nvoix haute
+Vorlesen beenden	Arrêter la lecture
+Text zum Vorlesen	Texte à lire à voix haute
+Stand des Vorlesens	État de la lecture
+Vorlesen beenden (Esc)	Arrêter la lecture (Échap)
+Die ausgewählten Punkte mit ihren Unterpunkten vorlesen, beim zentralen Thema die ganze Map	Lire à voix haute les sujets sélectionnés et leurs sous-sujets, ou toute la carte si le sujet central est sélectionné
+hier gibt es keinen Text zum Vorlesen	il n’y a pas de texte à lire ici
+Auf diesem Rechner fehlt eine Stimme zum Vorlesen. Das Paket speech-dispatcher oder espeak-ng bringt sie mit.	Aucune voix de lecture n’est installée sur cet ordinateur. Le paquet speech-dispatcher ou espeak-ng en fournit une.
+Auf diesem Rechner fehlt eine Stimme zum Vorlesen. In den Windows-Einstellungen unter „Zeit und Sprache“ lässt sich eine hinzufügen.	Aucune voix de lecture n’est installée sur cet ordinateur. Vous pouvez en ajouter une dans les Paramètres Windows, sous « Heure et langue ».
+Auf diesem Rechner fehlt eine Stimme zum Vorlesen. In den Systemeinstellungen unter „Bedienungshilfen“ lässt sich eine laden.	Aucune voix de lecture n’est installée sur cet ordinateur. Vous pouvez en télécharger une dans les Réglages Système, sous « Accessibilité ».
+im Browser geht das Vorlesen nicht	la lecture à voix haute ne fonctionne pas dans le navigateur
+Mindfrei liest vor. Esc beendet es.	Mindfrei lit à voix haute. Échap arrête la lecture.

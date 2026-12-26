@@ -233,6 +233,10 @@ impl Mindfrei {
         if consume(Modifiers::SHIFT, Key::F5) {
             self.run("view.presentFrom");
         }
+        // wie in Word, auch auf dem Mac mit Ctrl
+        if consume(Modifiers::CTRL | Modifiers::ALT, Key::Space) {
+            self.run("speech.toggle");
+        }
         if consume(Modifiers::NONE, Key::F7) {
             self.run("spell.dialog");
         }

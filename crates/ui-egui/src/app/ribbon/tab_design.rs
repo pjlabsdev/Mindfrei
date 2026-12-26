@@ -105,6 +105,9 @@ pub(super) fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         for d in shown {
             let r = design_card(app, ui, k, d, cur.as_deref() == Some(d.name), vec2(72.0, BIG_H));
             quick::named(ui, &format!("design.{}", d.name), r.rect);
+            if r.hovered() {
+                app.offer_map("style.design", serde_json::json!({"name": d.name}));
+            }
             if r.clicked() {
                 app.exec("style.design", serde_json::json!({"name": d.name}));
             }

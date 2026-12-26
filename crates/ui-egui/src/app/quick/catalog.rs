@@ -95,7 +95,7 @@ pub fn tab_of(id: &str) -> Option<&'static str> {
         "view.titleBlock" | "node.tagsEdit" | "node.taskEdit" | "node.before" | "node.parent" | "node.child" | "node.sibling" | "node.main" | "node.makeMain" | "node.floating" | "node.sticky" | "node.boundary" | "node.summary"
         | "node.callout" | "node.note" | "node.link" | "node.linkPick" | "node.linkBoth" | "node.imagePick" | "node.commentEdit" | "node.attachment" | "node.remindEdit" | "node.formulaEdit"
         | "table.insertDialog" | "table.fromTextDialog" | "edit.addMultiple" | "arrow.start" | "paper.headerDefault" | "paper.headerNone" | "paper.footerDefault" | "paper.footerNone" | "paper.pageNumber" | "paper.pageNumberNone" => "Einfügen",
-        "words.count" | "node.lock" | "view.comments" | "view.changes" | "file.versions" | "file.backup" | "file.protect" => "Überprüfen",
+        "words.count" | "speech.toggle" | "node.lock" | "view.comments" | "view.changes" | "file.versions" | "file.backup" | "file.protect" => "Überprüfen",
         _ if id.starts_with("arrow.") && id != "arrow.start" => "Linienformat",
         "node.clearIcons" | "node.shadow" | "dialog.topic" => "Format",
         "layout.balance" | "layout.freeMove" | "node.resetPosition" | "line.reset" | "dialog.mapLook" => "Gestalten",

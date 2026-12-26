@@ -31,6 +31,9 @@ pub(super) fn style_group(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 for s in shown {
                     let r = tile(ui, k, s, now == Some(s), &g);
                     quick::named(ui, &format!("format.style.{}", s.id), r.rect);
+                    if r.hovered() && on {
+                        app.offer_sel("format.style", serde_json::json!({"style": s.id}));
+                    }
                     if r.clicked() {
                         pick = Some(s.id);
                     }
@@ -96,7 +99,11 @@ fn all_styles(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, now: Option<&TopicStyle>
     for row in STYLES.chunks(5) {
         ui.horizontal(|ui| {
             for s in row {
-                if tile(ui, k, s, now == Some(s), &Gate::OPEN).clicked() {
+                let r = tile(ui, k, s, now == Some(s), &Gate::OPEN);
+                if r.hovered() {
+                    app.offer_sel("format.style", serde_json::json!({"style": s.id}));
+                }
+                if r.clicked() {
                     app.exec_sel("format.style", serde_json::json!({"style": s.id}));
                     ui.close();
                 }

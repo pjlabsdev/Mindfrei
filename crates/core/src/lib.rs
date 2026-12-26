@@ -36,6 +36,7 @@ pub mod page;
 pub mod plan;
 pub mod portable;
 pub mod review;
+pub mod speech;
 pub mod route;
 pub mod sheet;
 pub mod slides;

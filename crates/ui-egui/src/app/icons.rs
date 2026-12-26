@@ -143,6 +143,7 @@ pub enum Icon {
     PageNumber,
     Language,
     WordCount,
+    ReadAloud,
     /// zuletzt geöffnete Mindmaps: Uhr
     Recent,
     Favorite,
@@ -503,6 +504,7 @@ pub(super) fn svg_name(icon: Icon) -> Option<&'static str> {
         Icon::PageNumber => "pageNumber",
         Icon::Language => "language",
         Icon::WordCount => "wordCount",
+        Icon::ReadAloud => "readAloud",
         Icon::Recent => "recent",
         Icon::Favorite => "favorite",
         Icon::FavoriteOn => "favoriteOn",

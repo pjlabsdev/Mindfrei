@@ -102,7 +102,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
         {
             let file = versions_dir(&path).join(name);
             // Sicherungen geschützter Maps sind verschlüsselt wie die Datei selbst
-            let data = std::fs::read(&file).map_err(|e| format!("{}: {e}", file.display()))?;
+            let data = crate::disk::read(&file).map_err(|e| format!("{}: {e}", file.display()))?;
             let m = Session::from_bytes(&data, s.password.as_deref())?.map;
             // steht in beiden dasselbe, gibt es nichts wiederherzustellen
             if crate::mm::write(&m) != crate::mm::write(&s.map) {

@@ -10,10 +10,12 @@ const FIT_MAX: f32 = 1.4;
 impl Mindfrei {
     pub(super) fn canvas(&mut self, ui: &mut egui::Ui) {
         // Vorschau aus dem Raster „Tabelle“: nur für dieses Bild in der Map
+        let real = self.show_glimpse(ui.ctx());
         let preview = self.show_preview();
         self.canvas_now(ui);
         self.glide_end();
         self.hide_preview(preview);
+        self.hide_glimpse(real);
     }
 
     fn canvas_now(&mut self, ui: &mut egui::Ui) {
@@ -69,8 +71,9 @@ impl Mindfrei {
         if let Some(sh) = sheet.as_ref().filter(|s| s.new_pin) {
             self.s.map.style.page = Some(sh.setup.encode());
         }
-        // Blatt ein- oder ausgeschaltet (Papier, Schriftkopf, Maßstab …): ganze Seite zeigen
-        {
+        // Blatt ein- oder ausgeschaltet (Papier, Schriftkopf, Maßstab …): ganze Seite zeigen; eine
+        // Vorschau aus einem Menü lässt die Ansicht, wie sie ist
+        if !self.glimpse.on {
             let key = egui::Id::unique("pj_sheet_shown");
             // fixiertes Blatt: neue Blätter am Rand (Zweig hinausgezogen) springen die Ansicht nicht um
             let on = sheet.as_ref().map(|s| {

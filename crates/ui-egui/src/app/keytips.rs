@@ -104,6 +104,7 @@ pub const TABLE: &[(usize, &str, &str, &str)] = &[
     (super::ribbon::GA_TAB, "D", "file.exportPage", "Als PDF\noder Bild"),
     (4, "R", "spell.dialog", "Recht-\nschreibung"),
     (4, "C", "words.count", "Wörter zählen"),
+    (4, "L", "speech.toggle", "Laut\nvorlesen"),
     (4, "K", "node.commentEdit", "Neuer\nKommentar"),
     (4, "E", "comment.resolve", "Auflösen"),
     (4, "Z", "comment.prev", "Vorheriger"),

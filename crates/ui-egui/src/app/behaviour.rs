@@ -152,6 +152,8 @@ pub(super) struct Behaviour {
     pub(super) recent_on: bool,
     /// Einträge unter „Zuletzt verwendet“ (1–50)
     pub(super) recent_max: usize,
+    /// kleine Vorschau der Mindmap neben jedem Eintrag
+    pub(super) recent_previews: bool,
     /// Schritte für Rückgängig (10–1000)
     pub(super) undo_max: usize,
     /// Raster neuer Maps („sichtbar|Einstellungen“); None = ab Werk. Es gilt die Datei des Kerns
@@ -179,6 +181,8 @@ pub(super) struct Behaviour {
     pub(super) auto_capitals: bool,
     /// beim Schreiben gerade Anführungszeichen durch die der Sprache ersetzen
     pub(super) auto_quotes: bool,
+    /// Schrift, Farbe und Design beim Darüberfahren schon an der Map zeigen
+    pub(super) live_preview: bool,
     /// fehlt beim Einfügen das Leerzeichen nach dem Satzende, eins ergänzen
     pub(super) paste_spacing: bool,
     /// ein PDF nach dem Erstellen gleich öffnen
@@ -207,6 +211,7 @@ impl Default for Behaviour {
             link_mark_opens: true,
             recent_on: true,
             recent_max: RECENT_DEFAULT,
+            recent_previews: true,
             undo_max: engine::MAX_UNDO,
             grid: None,
             tip_buttons: true,
@@ -220,6 +225,7 @@ impl Default for Behaviour {
             auto_symbols: true,
             auto_capitals: true,
             auto_quotes: true,
+            live_preview: true,
             paste_spacing: true,
             open_pdf: true,
             own_window: true,

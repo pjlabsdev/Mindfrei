@@ -157,6 +157,7 @@ pub const MENUS: &[(&str, &[Item])] = &[
             Run("Rechtschreibung …", "spell.dialog", None),
             Run("Beim Schreiben prüfen", "spell.toggle", None),
             Run("Wörter zählen …", "words.count", None),
+            Run("Laut vorlesen", "speech.toggle", None),
             Sep,
             Run("Kommentar", "node.commentEdit", None),
             Run("Kommentare anzeigen", "view.comments", None),

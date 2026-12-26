@@ -9,6 +9,16 @@ const TILE: f32 = 16.0;
 const GAP: f32 = 5.0;
 const COLS: usize = 10;
 const INSET: f32 = 6.0;
+thread_local! {
+    /// Farbe unter dem Zeiger, für die Vorschau an der Map
+    static OVER: std::cell::RefCell<Option<Pick>> = const { std::cell::RefCell::new(None) };
+}
+
+/// Wahl, über der im zuletzt gezeichneten Farbmenü der Zeiger steht.
+pub(super) fn color_over() -> Option<Pick> {
+    OVER.take()
+}
+
 const GRID_W: f32 = COLS as f32 * (TILE + GAP) - GAP + 2.0 * INSET;
 
 /// Standardfarben: kräftige Grundfarben unabhängig vom Design
@@ -61,7 +71,11 @@ pub(super) fn tiles(ui: &mut Ui, list: &[(String, String)], current: Option<&str
             ui.set_height(TILE);
             for (hex, tip) in row {
                 let c = parse_hex(hex).unwrap_or(Color32::GRAY);
-                if tile(ui, c, same_color(current, hex), tip).clicked() {
+                let r = tile(ui, c, same_color(current, hex), tip);
+                if r.hovered() {
+                    OVER.set(Some(Pick::Color(hex.clone())));
+                }
+                if r.clicked() {
                     hit = Some(hex.clone());
                 }
             }
@@ -140,10 +154,15 @@ impl Mindfrei {
     /// Raster mit allen schnell erreichbaren Farben; gibt die Wahl zurück.
     pub(in crate::app) fn color_grid(&mut self, ui: &mut Ui, current: Option<&str>, opts: MenuOpts) -> Option<Pick> {
         let mut pick = None;
+        OVER.set(None);
         ui.scope(|ui| {
             ui.spacing_mut().item_spacing.y = GAP;
             if let Some(l) = opts.auto {
-                if color_choice(ui, None, l, current.is_none()).clicked() {
+                let r = color_choice(ui, None, l, current.is_none());
+                if r.hovered() {
+                    OVER.set(Some(Pick::Auto));
+                }
+                if r.clicked() {
                     pick = Some(Pick::Auto);
                 }
             }
@@ -188,6 +207,9 @@ impl Mindfrei {
             if opts.none {
                 let r = color_choice(ui, Some(theme::NO_COLOR), "Keine Farbe", theme::is_no_color(current));
                 let r = if opts.page { r.tip(tr("Durchsichtig: Bild-Export ohne Hintergrundfläche")) } else { r };
+                if r.hovered() {
+                    OVER.set(Some(Pick::NoColor));
+                }
                 if r.clicked() {
                     pick = Some(Pick::NoColor);
                 }

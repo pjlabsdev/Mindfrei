@@ -25,6 +25,10 @@ pub use lists::is_list;
 pub use helpers::*;
 pub use history::History;
 pub(crate) use session::node_at;
+/// Ergebnis eines Befehls auf einer Kopie der Map, siehe [`Session::trial`].
+pub fn trial(map: &Map, sel: NodeId, ids: &[NodeId], id: &str, params: &Json) -> Option<Map> {
+    Session::trial(map, sel, ids, id, params)
+}
 pub use session::{CHANGED_ON_DISK, GONE_FROM_DISK};
 
 /// Rückgängig-Schritte, wenn nichts anderes eingestellt ist.
@@ -200,6 +204,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
             .chain(crate::slides::specs())
             .chain(crate::spell::specs())
             .chain(crate::review::specs())
+            .chain(crate::speech::specs())
             .chain(crate::comments::specs())
             .chain(crate::track::specs())
             .chain(crate::sheet::specs())

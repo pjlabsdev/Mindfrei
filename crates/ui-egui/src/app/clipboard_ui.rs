@@ -109,7 +109,7 @@ impl Mindfrei {
             None => {
                 let p = std::path::Path::new(key);
                 let dir = self.s.path.as_deref().and_then(std::path::Path::parent);
-                std::fs::read(dir.filter(|_| p.is_relative()).map_or_else(|| p.to_path_buf(), |d| d.join(p))).ok()?
+                mindfrei_core::disk::read(dir.filter(|_| p.is_relative()).map_or_else(|| p.to_path_buf(), |d| d.join(p))).ok()?
             }
         };
         let img = image::load_from_memory(&bytes).ok()?.to_rgba8();

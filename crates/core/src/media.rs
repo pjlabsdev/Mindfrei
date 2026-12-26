@@ -104,7 +104,7 @@ pub fn embed_bytes(bytes: &[u8]) -> Result<String, String> {
 /// Bilddatei lesen und einbetten.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn embed_file(path: &std::path::Path) -> Result<String, String> {
-    let bytes = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let bytes = crate::disk::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
     embed_bytes(&bytes)
 }
 

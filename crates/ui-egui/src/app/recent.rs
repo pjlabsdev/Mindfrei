@@ -7,6 +7,8 @@ use super::*;
 
 #[cfg(not(target_arch = "wasm32"))]
 pub(super) mod there;
+#[cfg(not(target_arch = "wasm32"))]
+pub(super) mod previews;
 
 impl Mindfrei {
     /// Datei oben in die Liste setzen; ausgeschaltet merkt sich Mindfrei nichts.
