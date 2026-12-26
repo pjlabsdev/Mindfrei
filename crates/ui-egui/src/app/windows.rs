@@ -73,13 +73,15 @@ struct Desk {
     hide_at: Option<f64>,
     /// Zeit der letzten Eingabe für das erste Fenster, daran erkennt [`quit::postpone`] ein Bild
     fed_at: Option<f64>,
+    /// Das Fenster, das zuletzt gezeichnet hat
+    drawn: ViewportId,
     /// Datei des zuletzt geschlossenen Fensters, für den nächsten Start
     last_file: Option<String>,
 }
 
 thread_local! {
     // egui ruft jedes Fenster auf dem Hauptthread auf
-    static DESK: RefCell<Desk> = const { RefCell::new(Desk { slots: Vec::new(), next: 1, wanted: Vec::new(), quit: quit::Quit::No, printing: Vec::new(), stays: cfg!(target_os = "macos"), rest: rest::Rest::No, hide_at: None, fed_at: None, last_file: None }) };
+    static DESK: RefCell<Desk> = const { RefCell::new(Desk { slots: Vec::new(), next: 1, wanted: Vec::new(), quit: quit::Quit::No, printing: Vec::new(), stays: cfg!(target_os = "macos"), rest: rest::Rest::No, hide_at: None, fed_at: None, drawn: ViewportId::ROOT, last_file: None }) };
 }
 
 /// Das Fenster, das zuletzt vorne war. Auch von anderen Threads gelesen.
@@ -265,6 +267,11 @@ impl Desk {
     fn enter(&mut self, ctx: &egui::Context, id: ViewportId) -> Option<Box<Mindfrei>> {
         let app = self.at(id)?.app.take()?;
         self.swap(ctx, id);
+        // egui führt laufende Bewegungen für alle Fenster gemeinsam. Mit denen des anderen zögen beide
+        // hin und her und kämen nie an; so steht hier alles gleich am Ziel.
+        if std::mem::replace(&mut self.drawn, id) != id {
+            ctx.clear_animations();
+        }
         Some(app)
     }
 
