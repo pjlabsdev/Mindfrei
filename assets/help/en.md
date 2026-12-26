@@ -241,15 +241,15 @@ Under **Insert › Content › More › Reminder** you set a point in time. When
 
 ## Comment
 
-**Comment** (`⌘⌥M`) opens the comments pane on the right with a box for the selected topic. `⌘Enter` or the paper plane posts the comment with your name, the date and the time. You set the name in the settings.
+**Comment** (`⌘⌥M`) opens the comments pane on the right with a box for the selected topic. **Comment** or `⌘Enter` posts it with your name, the date and the time; until then it is marked **Draft**. You set the name in the settings.
 
 - **Read:** Topics with comments carry a speech bubble. Click it to see the comments right beside the topic. On the **Review** tab, **Show comments** lists all comments in the map on the right; **Previous** and **Next** go from one to another.
 - **Match:** While the pane is open, a line leads from every open comment to its topic. For the selected comment and the one under the pointer the line is solid and the topic is framed. The other way round, clicking the topic highlights its comment.
 - **Reply:** Click a comment and write in the **Reply** box.
 - **Edit:** The pencil on a comment or reply changes its text.
-- **Resolve:** **Resolve** on the **Review** tab, or **Resolve thread** in the comment’s **…** menu, closes a finished conversation. It turns gray, and the speech bubble on the topic shows only a check mark. **Reopen** undoes this.
+- **Resolve:** **Resolve** on the **Review** tab, or the check mark on the comment, closes a finished conversation. It turns gray, and the speech bubble on the topic shows only a check mark. **Reopen** undoes this.
 - **Filter:** The filter at the top of the pane shows all, only open or only resolved comments.
-- **Delete:** removes a comment with its replies, all of the topic, all resolved ones or all in the map.
+- **Delete:** The bin on the comment, or **Delete** on the **Review** tab, removes a comment with its replies, all of the topic, all resolved ones or all in the map.
 
 ## Callout
 

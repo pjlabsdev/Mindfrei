@@ -241,15 +241,15 @@ Unter **Einfügen › Inhalt › Weitere › Erinnerung** legen Sie einen Zeitpu
 
 ## Kommentar
 
-**Kommentar** (`⌘⌥M`) öffnet rechts den Kommentarbereich und dort ein Feld für den ausgewählten Punkt. `⌘Enter` oder das Papierflugzeug sendet den Kommentar mit Ihrem Namen, Datum und Uhrzeit. Den Namen legen Sie in den Einstellungen fest.
+**Kommentar** (`⌘⌥M`) öffnet rechts den Kommentarbereich und dort ein Feld für den ausgewählten Punkt. **Kommentieren** oder `⌘Enter` schickt ihn mit Ihrem Namen, Datum und Uhrzeit ab; bis dahin steht **Entwurf** darüber. Den Namen legen Sie in den Einstellungen fest.
 
 - **Lesen:** Punkte mit Kommentaren tragen eine Sprechblase. Ein Klick darauf zeigt die Kommentare direkt daneben. Unter **Überprüfen** zeigt **Kommentare anzeigen** alle Kommentare der Map rechts als Liste; **Vorheriger** und **Nächster** springen von einem zum andern.
 - **Zuordnen:** Bei offenem Bereich führt eine Linie von jedem offenen Kommentar zu seinem Punkt. Beim gewählten Kommentar und bei dem unter dem Zeiger ist sie durchgezogen und der Punkt eingerahmt. Umgekehrt hebt ein Klick auf den Punkt seinen Kommentar hervor.
 - **Antworten:** Einen Kommentar anklicken und in das Feld **Antworten** schreiben.
 - **Bearbeiten:** Der Stift an einem Kommentar oder einer Antwort ändert den Text.
-- **Auflösen:** **Auflösen** im Register **Überprüfen** oder **Thread auflösen** im Menü **…** des Kommentars schließt eine erledigte Unterhaltung ab. Sie wird grau, und die Sprechblase am Punkt zeigt nur noch einen Haken. **Erneut öffnen** macht das rückgängig.
+- **Auflösen:** **Auflösen** im Register **Überprüfen** oder der Haken am Kommentar schließt eine erledigte Unterhaltung ab. Sie wird grau, und die Sprechblase am Punkt zeigt nur noch einen Haken. **Erneut öffnen** macht das rückgängig.
 - **Filtern:** Der Filter oben im Bereich zeigt alle, nur offene oder nur aufgelöste Kommentare.
-- **Löschen:** entfernt einen Kommentar mit seinen Antworten, alle des Punkts, alle aufgelösten oder alle der Map.
+- **Löschen:** Der Papierkorb am Kommentar oder **Löschen** im Register **Überprüfen** entfernt einen Kommentar mit seinen Antworten, alle des Punkts, alle aufgelösten oder alle der Map.
 
 ## Callout
 

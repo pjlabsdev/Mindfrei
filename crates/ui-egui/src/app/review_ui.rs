@@ -42,6 +42,8 @@ pub struct Review {
     focus: Option<(NodeId, draft::Slot)>,
     /// den gewählten Kommentar ins Bild rollen
     scroll: bool,
+    /// Text eines Kommentars mit der Maus markiert: ⌘C kopiert ihn statt des Punkts
+    marked: bool,
     /// Karten im Bild, von denen eine Linie zu ihrem Punkt führt
     links: Vec<links::Link>,
     /// Punkt unter dem Zeiger: seine Karten sind mit hervorgehoben
@@ -63,6 +65,11 @@ impl Mindfrei {
     /// Zeigt der Bereich links gerade Suchergebnisse?
     pub(super) fn results_open(&self) -> bool {
         !self.search.is_empty() && !self.review.results_closed
+    }
+
+    /// Ist gerade Text in einem Kommentar markiert?
+    pub(super) fn comment_text_marked(&self, ctx: &egui::Context) -> bool {
+        self.review.marked && (self.review.comments || self.review.balloon.is_some()) && ctx.plugin::<egui::text_selection::LabelSelectionState>().lock().has_selection()
     }
 
     /// Suchfeld ansteuern, wie ⌘F. Das zuletzt Gesuchte steht wie in Word ausgewählt darin.

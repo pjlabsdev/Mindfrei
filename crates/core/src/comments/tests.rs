@@ -29,7 +29,9 @@ fn replies_belong_to_their_thread_and_survive_the_file() {
     let t = &back.threads(back.root)[0];
     assert!(t.resolved() && t.entries[2].reply && t.entries[2].text == "mehrere\nZeilen: ja");
     // das heutige Datum steht so da, wie es die Oberfläche umrechnen kann
-    assert!(normalize_date(&t.entries[2].date).as_deref() == Some(t.entries[2].date.as_str()), "{}", t.entries[2].date);
+    // ohne Angabe: jetzt, mit Uhrzeit
+    let (day, time) = t.entries[2].date.split_once(' ').expect("Datum und Uhrzeit");
+    assert!(crate::model::normalize_date(day).as_deref() == Some(day) && time.len() == 5, "{}", t.entries[2].date);
 }
 
 #[test]
