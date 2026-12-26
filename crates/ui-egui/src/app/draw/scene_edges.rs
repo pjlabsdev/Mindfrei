@@ -118,7 +118,7 @@ impl Scene<'_> {
             let bent = self.map.nodes[p.id].bend.is_some();
             let path: Option<Vec<[Pos2; 4]>> = self.layout.path(p.id).map(|v| v.iter().map(|c| c.map(|(x, y)| self.s(x, y))).collect());
             let curve = self.layout.curve(p.id);
-            let Some((a, b)) = edge_points(pp, p, self.map.style.shape) else { continue };
+            let Some((a, b)) = edge_points(pp, p, &self.map.style) else { continue };
             let (a, b) = (self.s(a.0, a.1), self.s(b.0, b.1));
             let curve = curve.map(|c| c.map(|(x, y)| self.s(x, y)));
             match p.dir {

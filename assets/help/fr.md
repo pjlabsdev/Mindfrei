@@ -54,7 +54,7 @@ Le ruban regroupe toutes les commandes en onglets. Chaque onglet comporte des gr
 - **Accueil :** Annuler, Presse-papiers, Police, Paragraphe, Styles et Modification.
 - **Insertion :** sujets, liaisons, contenus comme notes, tâches ou formules, tableau, illustrations (image, clipart, icônes), en-tête et pied de page.
 - **Mise en page :** thèmes de design, couleurs, police de la carte, page et papier, arrière-plan de la page.
-- **Disposition :** agencement des branches, espacement, forme et tracé des lignes.
+- **Disposition :** agencement des branches, espacement, forme et tracé des lignes. La forme vaut pour tous les sujets sauf le sujet central ; dans l’onglet **Format**, vous donnez sa propre forme à un seul sujet.
 - **Révision :** orthographe, compter les mots, commentaires, versions et protection.
 - **Affichage :** carte mentale, plan, Gantt, brainstorming, Kanban, focus, clair et sombre, options d’affichage, zoom, replier et déplier et macros.
 - **Diapositives :** créer, ordonner et présenter des diapositives.
@@ -407,7 +407,7 @@ Un clic sur **Papier** (Mise en page › Page) ouvre l’onglet **Format du papi
 
 La petite flèche en bas à droite du groupe **Afficher** (onglet **Affichage**) ouvre l’onglet **Grille**. Il apparaît aussi dès que vous activez la grille et reste ouvert jusqu’à ce que vous appuyiez sur Échap ou choisissiez **Fermer la grille**. Les **modèles**, comme le papier quadrillé ou millimétré, règlent d’un coup le type, l’espacement et les lignes principales. Dans les autres affichages, l’onglet est masqué ; il réapparaît de retour dans la carte mentale.
 
-- **Espacement** et **Lignes principales :** pas de la grille en millimètres et lignes plus marquées.
+- **Espacement** et **Lignes principales :** pas de la grille en millimètres et lignes plus marquées. La grille garde exactement ce pas à tous les niveaux de zoom ; en zoom arrière très poussé, les lignes et points trop serrés s’estompent.
 - **Couleur** et **Opacité :** assortie au papier ou personnalisée. Au choix, la grille apparaît aussi à l’impression, en PDF et dans les images.
 - **Aligner sur la grille :** les sujets déplacés librement s’alignent pendant le déplacement. Ctrl ou ⌘ le suspend.
 - **Aligner maintenant :** place les sujets sélectionnés ou toute la carte sur la grille. Le bouton de valeur par défaut applique cette grille à toutes les nouvelles cartes ; celui de réinitialisation rétablit les valeurs d’origine.

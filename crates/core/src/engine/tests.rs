@@ -430,3 +430,25 @@ fn review_source() {
     std::fs::remove_dir_all(d).unwrap();
     assert!(same && valid,"{r:?}, valid={valid}");
 }
+
+/// Die Form der Map gilt für Haupt- und Unterthemen und bleibt beim Speichern erhalten; ein Design setzt sie zurück.
+#[test]
+fn map_shape_covers_main_topics() {
+    use crate::model::{MapStyle, Shape};
+    let mut s = Session::new(Map::new("Mitte"));
+    assert_eq!((s.map.style.main_shape, s.map.style.one_shape()), (None, None));
+    assert!(!s.map.style.underlined(1) && s.map.style.underlined(2));
+    s.execute("style.set", json!({"shape": "underline"})).unwrap();
+    assert_eq!(s.map.style.one_shape(), Some(Shape::Underline));
+    assert!(s.map.style.underlined(1) && !s.map.style.underlined(0));
+    assert_eq!(MapStyle::decode(&s.map.style.encode()), s.map.style);
+    s.execute("style.set", json!({"mainShape": "capsule"})).unwrap();
+    assert_eq!((s.map.style.shape, s.map.style.main_shape), (Shape::Underline, Some(Shape::Capsule)));
+    assert!(s.execute("style.set", json!({"mainShape": "stern"})).is_err());
+    s.execute("style.set", json!({"mainShape": null})).unwrap();
+    assert_eq!(s.map.style.main_shape, None);
+    s.execute("style.set", json!({"shape": "rect"})).unwrap();
+    let name = crate::theme::designs()[0].name;
+    s.execute("style.design", json!({"name": name})).unwrap();
+    assert_eq!(s.map.style.main_shape, None);
+}

@@ -93,7 +93,7 @@ fn style_json(map: &Map) -> Json {
     let st = &map.style;
     let (x, y) = map.shift();
     json!({
-        "layout": st.layout.id(), "direction": st.layout.direction().map(|d| d.id()), "shape": st.shape.id(), "line": st.line.id(),
+        "layout": st.layout.id(), "direction": st.layout.direction().map(|d| d.id()), "shape": st.shape.id(), "mainShape": st.main_shape.map(|m| m.id()), "line": st.line.id(),
         "design": st.design.and_then(crate::edraw::design).map(|d| d.name), "palette": st.palette.and_then(crate::edraw::palette).map(|p| p.name),
         "theme": st.theme, "font": st.font, "spacing": st.spacing, "numbering": st.numbering, "rainbow": st.rainbow, "coloredLines": st.colored_lines,
         "watermark": st.watermark, "watermarkLook": st.watermark.as_ref().map(|_| st.watermark_look.json()), "grid": st.grid, "background": st.background, "gradient": st.gradient, "texture": st.texture,

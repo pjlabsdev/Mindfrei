@@ -2,8 +2,8 @@
 
 use super::*;
 
-pub fn fold_button_pos(p: &Placed, r: Rect, shape: Shape) -> Pos2 {
-    let y = if p.depth >= 2 && shape == Shape::Underline { r.bottom() } else { r.center().y };
+pub fn fold_button_pos(p: &Placed, r: Rect, style: &crate::model::MapStyle) -> Pos2 {
+    let y = if style.underlined(p.depth) { r.bottom() } else { r.center().y };
     match p.dir {
         Dir::Right | Dir::Free | Dir::Spine => pos2(r.right() + 9.0, y),
         Dir::Left => pos2(r.left() - 9.0, y),

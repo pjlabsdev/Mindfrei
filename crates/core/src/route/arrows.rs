@@ -65,7 +65,7 @@ pub(super) fn drawn(layout: &Layout, map: &Map, edges: &[EdgeMemo]) -> Vec<Drawn
             push(Some((par, p.id)), trace(path));
         } else if let (Dir::List | Dir::ListUp, Some(pp)) = (p.dir, layout.get(par)) {
             // der Stamm ist allen Unterpunkten gemeinsam: jeder trägt nur sein Stück ab dem vorigen bei
-            if let Some((a, b)) = edge_points(pp, p, map.style.shape) {
+            if let Some((a, b)) = edge_points(pp, p, &map.style) {
                 let up = p.dir == Dir::ListUp;
                 let to = trunk.entry((par, up)).or_insert(a.1);
                 if (*to < b.1) != up {

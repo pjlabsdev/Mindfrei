@@ -4,7 +4,6 @@ use super::*;
 
 /// Führt alle Linien; mit `prev` (Stand davor, siehe [`Memo::start`]) nur die, deren Umgebung sich geändert hat.
 pub(super) fn route_memo(layout: &Layout, map: &Map, prev: Option<&Start>, key: u64, sig: u64, quick: bool) -> Memo {
-    let shape = map.style.shape;
     let n = layout.placed.len();
     let rects: Vec<(Rect, Option<Rect>)> = layout.placed.iter().map(|p| (p.rect, p.callout)).collect();
     let extras = extras(layout);
@@ -15,7 +14,7 @@ pub(super) fn route_memo(layout: &Layout, map: &Map, prev: Option<&Start>, key: 
         }
         let Some(par) = map.nodes[p.id].parent else { continue };
         let Some(pp) = layout.get(par) else { continue };
-        let Some((a, b)) = edge_points(pp, p, shape) else { continue };
+        let Some((a, b)) = edge_points(pp, p, &map.style) else { continue };
         let vertical = matches!(p.dir, Dir::Down | Dir::Up);
         let bend = map.nodes[p.id].bend;
         edges[i].ends = Some((par, a, b, vertical));

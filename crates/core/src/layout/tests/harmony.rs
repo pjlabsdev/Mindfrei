@@ -38,7 +38,7 @@ fn middle_branch_leaves_straight() {
                 assert!((mid.rect.center().1 - l.get(b).unwrap().rect.center().1).abs() < 0.01, "{kind:?}");
                 continue;
             }
-            let (p, q) = crate::route::edge_points(l.get(b).unwrap(), mid, m.style.shape).unwrap();
+            let (p, q) = crate::route::edge_points(l.get(b).unwrap(), mid, &m.style).unwrap();
             let off = if matches!(mid.dir, Dir::Down | Dir::Up) { p.0 - q.0 } else { p.1 - q.1 };
             assert!(off.abs() < 0.01, "{kind:?}: Ast mit {} Punkten knickt um {off}", kids.len());
         }
