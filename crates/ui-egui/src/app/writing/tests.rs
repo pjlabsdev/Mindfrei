@@ -199,6 +199,14 @@ fn a_table_is_inserted_by_typing_its_size() {
     assert!(sizes.contains(&(3, 5)), "{sizes:?}");
 }
 
+#[test]
+fn enter_closes_the_word_count() {
+    let mut p = surface("Wörter zählen");
+    assert!(p.app.modal_open());
+    plain(&mut p, Key::Enter, Modifiers::NONE);
+    assert!(!p.app.modal_open() && !p.app.s.dirty);
+}
+
 /// Optionsfelder: ↓ geht zum nächsten und wählt es, Tab geht nur weiter.
 #[test]
 fn arrow_keys_choose_an_option() {

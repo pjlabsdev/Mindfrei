@@ -3751,6 +3751,7 @@ Formatvorlage|Zitat	Quote
 Formatvorlage|Eingerahmt	Framed
 Formatvorlage|Erledigt	Done
 Zuletzt geöffnete Mindmaps	Recent mind maps
+Weitere …	More …
 Zuletzt geöffnete Mindmaps merken und anzeigen	Remember and show recent mind maps
 Liste leeren	Clear list
 Aus Liste entfernen	Remove from list
@@ -4655,4 +4656,35 @@ Es ist nur ein Fenster offen	Only one window is open
 Im Browser gibt es nur ein Fenster	There is only one window in the browser
 Neue und geöffnete Mindmaps in einem eigenen Fenster zeigen	Show new and opened mind maps in their own window
 So bleiben mehrere Mindmaps nebeneinander offen. Ausgeschaltet ersetzt eine neue oder geöffnete Mindmap die bisherige im selben Fenster.	This keeps several mind maps open side by side. When turned off, a new or opened mind map replaces the current one in the same window.
-Weitere …	More …
+Tabelle eingefügt	Table pasted
+Zu viele Zellen für eine Tabelle, als Gliederung eingefügt	Too many cells for a table, pasted as an outline
+Die Zwischenablage enthält Zellen einer Tabelle. Wie sollen sie eingefügt werden?	The clipboard contains table cells. How should they be pasted?
+Zellen aus einer Tabelle einfügen:	Paste cells from a spreadsheet:
+Gilt für Zellen aus Excel und anderen Tabellenprogrammen. Ist eine Tabelle im Punkt ausgewählt, kommen sie immer in deren Zellen.	Applies to cells from Excel and other spreadsheet programs. If a table in a topic is selected, they always go into its cells.
+Eingefügte Webadressen als Link übernehmen	Turn pasted web addresses into links
+Gilt auch für E-Mail-Adressen, wenn ein Punkt sonst nichts enthält. Der Text bleibt stehen.	Also applies to email addresses, if a topic contains nothing else. The text stays.
+Dieses Design für alle neuen Maps verwenden	Use this design for all new maps
+Neue Maps bekommen dieses Design	New maps will use this design
+Neue Maps bekommen dieses Design schon	New maps already use this design
+Neue Maps bekommen wieder das Design ab Werk	New maps use the original design again
+Neue Maps bekommen schon das Design ab Werk	New maps already use the original design
+Neue Punkte bekommen dieses Format	New topics will use this format
+Neue Punkte bekommen dieses Format schon	New topics already use this format
+Neue Punkte bekommen wieder das Format des Designs	New topics use the design’s format again
+Neue Punkte bekommen schon das Format des Designs	New topics already use the design’s format
+Design als Standard für neue Maps	Set design as default for new maps
+Standarddesign zurücksetzen	Reset default design
+Punktformat als Standard	Set topic format as default
+Standard-Punktformat zurücksetzen	Reset default topic format
+Als Standardformat festlegen	Set as default format
+Standard für neue Maps lesen	Read defaults for new maps
+Design neuer Maps:	Design of new maps:
+Festlegen im Register Layout mit „Als Standard“. Es gilt für leere neue Maps, vorhandene bleiben.	Set it on the Layout tab with “Set as default”. It applies to new blank maps; existing ones stay as they are.
+Eigenes Design	Custom design
+Ab Werk	Original
+Format neuer Punkte:	Format of new topics:
+Festlegen mit Rechtsklick auf einen Punkt, „Als Standardformat festlegen“. Es gilt für neue Punkte in dieser und in neuen Maps, vorhandene bleiben.	Set it by right-clicking a topic, “Set as default format”. It applies to new topics in this map and in new maps; existing ones stay as they are.
+Eigenes Punktformat	Custom format
+Es gibt keinen Ordner für den eigenen Standard	There is no folder for your own defaults
+Das Speichern ist abgebrochen. Die vorige Fassung liegt hier: {}	Saving was interrupted. The previous version is here: {}
+{}: Das Speichern ist abgebrochen. Die vorige Fassung liegt hier: {}	{}: Saving was interrupted. The previous version is here: {}

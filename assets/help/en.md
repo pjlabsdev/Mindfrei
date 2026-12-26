@@ -140,13 +140,13 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 ## Copy, paste, duplicate
 
 - `⌘C`, `⌘X` and `⌘V` copy, cut and paste, always with all subtopics. Copied topics also go to the clipboard as indented text, so you can paste them into other programs.
-- Text from other programs becomes an outline when pasted: every line a topic, indentation makes subtopics. In the options you can choose “As one topic” or “Ask every time” instead.
+- Text from other programs becomes an outline when pasted: every line a topic, indentation makes subtopics. In the options you can choose “As one topic” or “Ask every time” instead. Cells copied from Excel become a table in a new topic. A pasted web address becomes a link right away.
 - **Paste special** (Home › Paste) asks how to paste: as an outline, as a table, as a single topic or as plain text. `⇧⌥⌘V` pastes just the text right away.
 - **Copy as** and **Paste as** (right-click the topic, or Home › Clipboard, arrow beside the button): copy only the text, only the topic without subtopics, or a single item such as note, link, image or table. When pasting, keep everything, use the destination formatting, insert only the text or leave out the subtopics. You set what `⌘C` and `⌘V` do in the settings.
 - `⌘V` pastes images from the clipboard, such as a screenshot, into the selected topic. If it already has an image, a new subtopic is created.
 - `⇧⌘D` duplicates the topic with its branch.
 - `⌘D` or `⇧⌘F` opens the **Font** window, as in Word. On Windows and Linux `Ctrl+M` moves the topic one level down and `Ctrl+Shift+M` one level up; on the Mac `⌘M` minimizes the window to the Dock.
-- **Format painter** (Home › Clipboard, `⇧⌘C` and `⇧⌘V`): pick up the format of one topic and apply it to others. Double-click the brush to keep it active for several targets.
+- **Format painter** (Home › Clipboard, `⇧⌘C` and `⇧⌘V`): pick up the format of one topic and apply it to others. Double-click the brush to keep it active for several targets. **Set as default format** (right-click the topic) gives this format to all new topics, in this map and in new maps.
 
 ## Delete, undo, lock
 
@@ -366,7 +366,7 @@ Switching to another arrangement removes free positions and bent branches so tha
 
 ## Designs
 
-The **Layout** tab offers 92 design themes, 27 of them in the **Creative** and **Business** groups: each carries a complete visual idea, such as a transit map, a constellation, a circuit board, stained glass or a pinboard, or for business an annual report, key figures, an org chart or milestones, with its own background, lines and a matching font. Ten more in the **Project management** group are deliberately plain, with few colors, fine lines and mostly an empty background, such as work breakdown, phase plan, plant engineering or mechanical engineering. Choose another pattern or none under **Page color › Fill effects**; **From the design** brings the original back. A design sets the shapes, lines, colors and fonts of the whole map. Move the mouse over a design to preview it; a click applies it. **All designs** shows the whole gallery.
+The **Layout** tab offers 92 design themes, 27 of them in the **Creative** and **Business** groups: each carries a complete visual idea, such as a transit map, a constellation, a circuit board, stained glass or a pinboard, or for business an annual report, key figures, an org chart or milestones, with its own background, lines and a matching font. Ten more in the **Project management** group are deliberately plain, with few colors, fine lines and mostly an empty background, such as work breakdown, phase plan, plant engineering or mechanical engineering. Choose another pattern or none under **Page color › Fill effects**; **From the design** brings the original back. A design sets the shapes, lines, colors and fonts of the whole map. Move the mouse over a design to preview it; a click applies it. **All designs** shows the whole gallery. **Set as default** uses the design of this map for all new blank maps; you can reset it under **Settings › Fonts**.
 
 ## Colors
 
@@ -558,7 +558,7 @@ Every mind map has its own window: **New** and **Open** keep the current one ope
 - `⌘S` saves, `⇧⌘S` (or **Save As**) saves under a new name or in another format.
 - **File › Save as** shows the locations on the left (recent folders, Documents, Desktop, cloud folders) and the file name, file type and contents of the folder on the right. **New folder** creates a folder, **Browse …** opens the system's file dialog. Any file type other than mind map creates a copy; the mind map stays open.
 - Mindfrei saves new mind maps in **Documents**. You can choose another folder under **Settings › Saving and recovery**.
-- Mindfrei saves safely: first into a temporary file, which then replaces the old one. A crash while saving never destroys the file.
+- Mindfrei saves safely: first into a temporary file, which then replaces the old one. A crash while saving never destroys the file. If a network drive does not allow replacing, Mindfrei writes directly into the file and keeps the old version on your computer in the meantime.
 - With **AutoSave** in the title bar every change is saved immediately.
 - **Crash recovery** keeps a backup every few seconds (the interval is in the settings). After a crash, Mindfrei offers to restore your work the next time it starts.
 
@@ -650,10 +650,10 @@ Below the preview you can zoom in and out, show the page width or choose **Fit t
 
 - **General:** your name for comments; light, dark or system appearance; canvas; accent color; what appears at startup (the last opened file, the start page or a blank map); mini toolbar (on or off, toolbar or circle, position), animations and tooltips, separately for buttons with a label and for icons, plus the delay in seconds. Under **Notices** you choose whether Mindfrei shows the reason when a function is not available, and how long the notice stays.
 - **Display:** zoom when opening (fit to window or 100 %), side panel and overview map. Under **Recent mind maps** you turn the list on or off, set its length (1 to 50) and clear it.
-- **Edit:** what dragging and double-clicking an empty area do, what dragging a topic and the central topic moves, what copying includes and how topics, text from other programs and images are pasted. Also whether large images are shrunk when inserted (1600 pixels by default), whether clicking the link mark opens the link, and the undo steps (10 to 1000).
+- **Edit:** what dragging and double-clicking an empty area do, what dragging a topic and the central topic moves, what copying includes and how topics, text from other programs and images are pasted. Also whether large images are shrunk when inserted (1600 pixels by default), whether clicking the link mark opens the link, and the undo steps (10 to 1000). This is also where you set whether copied cells become a table and pasted web addresses become links.
 - **Spelling:** checking as you type, the dictionary and AutoCorrect.
 - **Gantt:** what the timeline shows (year, calendar weeks with or without “W”, line at today’s date) and whether and how summary bars appear (shape, color, progress), plus baseline and overdue tasks.
-- **Fonts:** interface font (ribbon, menus and dialogs) and default font for new maps, with samples.
+- **Fonts:** interface font (ribbon, menus and dialogs) and default font for new maps, with samples. Also whether new maps start with your own design and new topics with your own format.
 - **Save:** AutoSave and the crash recovery interval.
 - **Language:** interface language (German, English, Spanish, Portuguese, French or as the system).
 - **Quick Access Toolbar:** commands, position and labels of the toolbar.

@@ -3751,6 +3751,7 @@ Formatvorlage|Zitat	Citação
 Formatvorlage|Eingerahmt	Com moldura
 Formatvorlage|Erledigt	Concluído
 Zuletzt geöffnete Mindmaps	Mapas mentais recentes
+Weitere …	Mais …
 Zuletzt geöffnete Mindmaps merken und anzeigen	Lembrar e mostrar os mapas mentais recentes
 Liste leeren	Limpar lista
 Aus Liste entfernen	Remover da lista
@@ -4655,4 +4656,35 @@ Es ist nur ein Fenster offen	Há apenas uma janela aberta
 Im Browser gibt es nur ein Fenster	No navegador há apenas uma janela
 Neue und geöffnete Mindmaps in einem eigenen Fenster zeigen	Mostrar mapas novos e abertos em uma janela própria
 So bleiben mehrere Mindmaps nebeneinander offen. Ausgeschaltet ersetzt eine neue oder geöffnete Mindmap die bisherige im selben Fenster.	Assim, vários mapas ficam abertos lado a lado. Quando desativado, um mapa novo ou aberto substitui o atual na mesma janela.
-Weitere …	Mais …
+Tabelle eingefügt	Tabela colada
+Zu viele Zellen für eine Tabelle, als Gliederung eingefügt	Células demais para uma tabela, colado como estrutura
+Die Zwischenablage enthält Zellen einer Tabelle. Wie sollen sie eingefügt werden?	A área de transferência contém células de uma tabela. Como devem ser coladas?
+Zellen aus einer Tabelle einfügen:	Colar células de uma planilha:
+Gilt für Zellen aus Excel und anderen Tabellenprogrammen. Ist eine Tabelle im Punkt ausgewählt, kommen sie immer in deren Zellen.	Vale para células do Excel e de outros programas de planilha. Se uma tabela estiver selecionada em um tópico, elas sempre vão para as células dela.
+Eingefügte Webadressen als Link übernehmen	Transformar endereços da web colados em links
+Gilt auch für E-Mail-Adressen, wenn ein Punkt sonst nichts enthält. Der Text bleibt stehen.	Vale também para endereços de e-mail, se o tópico não tiver mais nada. O texto permanece.
+Dieses Design für alle neuen Maps verwenden	Usar este design em todos os novos mapas
+Neue Maps bekommen dieses Design	Novos mapas usarão este design
+Neue Maps bekommen dieses Design schon	Novos mapas já usam este design
+Neue Maps bekommen wieder das Design ab Werk	Novos mapas voltam a usar o design original
+Neue Maps bekommen schon das Design ab Werk	Novos mapas já usam o design original
+Neue Punkte bekommen dieses Format	Novos tópicos usarão esta formatação
+Neue Punkte bekommen dieses Format schon	Novos tópicos já usam esta formatação
+Neue Punkte bekommen wieder das Format des Designs	Novos tópicos voltam a usar a formatação do design
+Neue Punkte bekommen schon das Format des Designs	Novos tópicos já usam a formatação do design
+Design als Standard für neue Maps	Design como padrão para novos mapas
+Standarddesign zurücksetzen	Redefinir design padrão
+Punktformat als Standard	Formatação do tópico como padrão
+Standard-Punktformat zurücksetzen	Redefinir formatação padrão do tópico
+Als Standardformat festlegen	Definir como formatação padrão
+Standard für neue Maps lesen	Ler padrões de novos mapas
+Design neuer Maps:	Design de novos mapas:
+Festlegen im Register Layout mit „Als Standard“. Es gilt für leere neue Maps, vorhandene bleiben.	Defina na guia Layout com “Definir como padrão”. Vale para novos mapas em branco; os existentes não mudam.
+Eigenes Design	Design próprio
+Ab Werk	Original
+Format neuer Punkte:	Formatação de novos tópicos:
+Festlegen mit Rechtsklick auf einen Punkt, „Als Standardformat festlegen“. Es gilt für neue Punkte in dieser und in neuen Maps, vorhandene bleiben.	Defina clicando com o botão direito em um tópico, “Definir como formatação padrão”. Vale para novos tópicos neste mapa e em novos mapas; os existentes não mudam.
+Eigenes Punktformat	Formatação própria
+Es gibt keinen Ordner für den eigenen Standard	Não há pasta para os seus padrões
+Das Speichern ist abgebrochen. Die vorige Fassung liegt hier: {}	O salvamento foi interrompido. A versão anterior está aqui: {}
+{}: Das Speichern ist abgebrochen. Die vorige Fassung liegt hier: {}	{}: O salvamento foi interrompido. A versão anterior está aqui: {}

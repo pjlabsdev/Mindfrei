@@ -140,13 +140,13 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 ## Copiar, colar, duplicar
 
 - `⌘C`, `⌘X` e `⌘V` copiam, recortam e colam, sempre com todos os subtópicos. Tópicos copiados também vão para a área de transferência como texto recuado, para colar em outros programas.
-- Texto de outros programas vira esquema ao ser colado: cada linha um tópico, o recuo cria subtópicos. Nas configurações você pode escolher em vez disso “Como um tópico” ou “Perguntar sempre”.
+- Texto de outros programas vira esquema ao ser colado: cada linha um tópico, o recuo cria subtópicos. Nas configurações você pode escolher em vez disso “Como um tópico” ou “Perguntar sempre”. Células copiadas do Excel viram uma tabela em um novo tópico. Um endereço da web colado vira link na hora.
 - **Colar especial** (Página Inicial › Colar) pergunta como colar: como esquema, como tabela, como um único tópico ou como texto simples. `⇧⌥⌘V` cola diretamente só o texto.
 - **Copiar como** e **Colar como** (clique direito no tópico ou Página Inicial › Área de transferência, seta ao lado do botão): copie somente o texto, somente o tópico sem subtópicos ou um único conteúdo como nota, link, imagem ou tabela. Ao colar, mantenha tudo, use a formatação de destino, insira somente o texto ou omita os subtópicos. O que `⌘C` e `⌘V` fazem é definido nas configurações.
 - `⌘V` cola imagens da área de transferência, como uma captura de tela, no tópico selecionado. Se ele já tiver uma imagem, é criado um novo subtópico.
 - `⇧⌘D` duplica o tópico com seu ramo.
 - `⌘D` ou `⇧⌘F` abre a janela **Fonte**, como no Word. No Windows e no Linux, `Ctrl+M` desce o tópico um nível e `Ctrl+Shift+M` o sobe; no Mac, `⌘M` minimiza a janela no Dock.
-- **Pincel de formatação** (Página Inicial › Área de transferência, `⇧⌘C` e `⇧⌘V`): copia a formatação de um tópico e aplica a outros. Um clique duplo no pincel o mantém ativo para vários destinos.
+- **Pincel de formatação** (Página Inicial › Área de transferência, `⇧⌘C` e `⇧⌘V`): copia a formatação de um tópico e aplica a outros. Um clique duplo no pincel o mantém ativo para vários destinos. **Definir como formatação padrão** (clique com o botão direito no tópico) dá esta formatação a todos os novos tópicos, neste mapa e em novos mapas.
 
 ## Excluir, desfazer, bloquear
 
@@ -366,7 +366,7 @@ Ao mudar para outro layout, as posições livres e os ramos curvados são desfei
 
 ## Designs
 
-A guia **Layout** oferece 92 temas de design, 27 deles nos grupos **Criativos** e **Negócios**: cada um traz uma ideia visual completa, como um mapa do metrô, uma constelação, uma placa de circuito, um vitral ou um quadro de cortiça, ou, para negócios, um relatório anual, indicadores, um organograma ou marcos, com fundo e linhas próprios e uma fonte combinando. Outros dez, no grupo **Gestão de projetos**, são propositalmente sóbrios, com poucas cores, linhas finas e quase sempre fundo vazio, como estrutura analítica, plano de fases, engenharia de plantas ou engenharia mecânica. Escolha outro padrão ou nenhum em **Cor da página › Efeitos de preenchimento**; **Do design** traz o original de volta. Um design define formas, linhas, cores e fontes do mapa inteiro. Passe o mouse sobre um design para ver a prévia; um clique o aplica. **Todos os designs** mostra a galeria completa.
+A guia **Layout** oferece 92 temas de design, 27 deles nos grupos **Criativos** e **Negócios**: cada um traz uma ideia visual completa, como um mapa do metrô, uma constelação, uma placa de circuito, um vitral ou um quadro de cortiça, ou, para negócios, um relatório anual, indicadores, um organograma ou marcos, com fundo e linhas próprios e uma fonte combinando. Outros dez, no grupo **Gestão de projetos**, são propositalmente sóbrios, com poucas cores, linhas finas e quase sempre fundo vazio, como estrutura analítica, plano de fases, engenharia de plantas ou engenharia mecânica. Escolha outro padrão ou nenhum em **Cor da página › Efeitos de preenchimento**; **Do design** traz o original de volta. Um design define formas, linhas, cores e fontes do mapa inteiro. Passe o mouse sobre um design para ver a prévia; um clique o aplica. **Todos os designs** mostra a galeria completa. **Definir como padrão** usa o design deste mapa em todos os novos mapas em branco; para redefinir, vá a **Configurações › Fontes**.
 
 ## Cores
 
@@ -558,7 +558,7 @@ Cada mapa tem sua própria janela: **Novo** e **Abrir** mantêm o atual aberto. 
 - `⌘S` salva, `⇧⌘S` (ou **Salvar como**) salva com outro nome ou em outro formato.
 - **Arquivo › Salvar como** mostra à esquerda os locais (pastas recentes, Documentos, Área de Trabalho, pastas na nuvem) e à direita o nome, o tipo de arquivo e o conteúdo da pasta. **Nova pasta** cria uma pasta, **Procurar …** abre a caixa de arquivos do sistema. Um tipo diferente de mapa mental cria uma cópia; o mapa mental continua aberto.
 - O Mindfrei salva novos mapas mentais em **Documentos**. Você pode escolher outra pasta nas configurações, na página de salvamento e recuperação.
-- O Mindfrei salva com segurança: primeiro em um arquivo temporário, que depois substitui o anterior. Uma falha durante o salvamento nunca destrói o arquivo.
+- O Mindfrei salva com segurança: primeiro em um arquivo temporário, que depois substitui o anterior. Uma falha durante o salvamento nunca destrói o arquivo. Se uma unidade de rede não permitir a substituição, o Mindfrei grava diretamente no arquivo e guarda enquanto isso a versão antiga no seu computador.
 - Com o **Salvamento automático** na barra de título, cada alteração é salva imediatamente.
 - A **cópia de recuperação** é criada a cada poucos segundos (o intervalo fica nas configurações). Após uma falha, o Mindfrei oferece restaurar o trabalho na próxima inicialização.
 
@@ -650,10 +650,10 @@ Abaixo da pré-visualização você amplia e reduz a folha, mostra a largura da 
 
 - **Geral:** seu nome para comentários; aparência clara, escura ou do sistema; área de trabalho; cor de destaque; o que aparece ao iniciar (o último arquivo aberto, a página inicial ou um mapa vazio); minibarra de formatação (ativada ou não, barra ou círculo, posição), animações e dicas de tela, separadamente para botões com texto e para ícones, além do tempo de espera em segundos. Em **Avisos** você escolhe se o Mindfrei mostra o motivo quando uma função não está disponível e por quanto tempo o aviso fica na tela.
 - **Exibição:** zoom ao abrir (ajustar à janela ou 100 %), painel lateral e mapa geral. Em **Mapas mentais recentes** você ativa ou desativa a lista, define o tamanho (1 a 50) e a limpa.
-- **Editar:** o que arrastar e clicar duas vezes em uma área vazia fazem, o que arrastar um tópico e o tópico central move, o que copiar inclui e como tópicos, texto de outros programas e imagens são colados. Além disso, se imagens grandes são reduzidas ao inserir (1600 pixels por padrão), se clicar no sinal de link abre o link e as etapas para desfazer (10 a 1000).
+- **Editar:** o que arrastar e clicar duas vezes em uma área vazia fazem, o que arrastar um tópico e o tópico central move, o que copiar inclui e como tópicos, texto de outros programas e imagens são colados. Além disso, se imagens grandes são reduzidas ao inserir (1600 pixels por padrão), se clicar no sinal de link abre o link e as etapas para desfazer (10 a 1000). Aqui você também define se células copiadas viram tabela e endereços da web colados viram links.
 - **Ortografia:** verificação ao digitar, dicionário e correção automática.
 - **Gantt:** o que a linha do tempo mostra (ano, semanas com ou sem “S”, linha no dia de hoje) e se e como as barras de resumo aparecem (forma, cor, progresso), além da linha de base e dos atrasos.
-- **Fontes:** fonte da interface (faixa de opções, menus e caixas de diálogo) e fonte padrão de novos mapas, com amostras.
+- **Fontes:** fonte da interface (faixa de opções, menus e caixas de diálogo) e fonte padrão de novos mapas, com amostras. Além disso, se novos mapas começam com um design próprio e novos tópicos com uma formatação própria.
 - **Salvar:** salvamento automático e intervalo da cópia de recuperação.
 - **Idioma:** idioma da interface (alemão, inglês, espanhol, português, francês ou o do sistema).
 - **Barra de acesso rápido:** comandos, posição e textos da barra.

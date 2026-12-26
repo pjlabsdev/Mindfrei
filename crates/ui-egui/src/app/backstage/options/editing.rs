@@ -2,7 +2,7 @@
 
 use super::rows::check;
 use super::*;
-use crate::app::behaviour::{CopyWhat, EmptyDoubleClick, PasteImage, PasteOwn, PasteText, RootDrag};
+use crate::app::behaviour::{CopyWhat, EmptyDoubleClick, PasteCells, PasteImage, PasteOwn, PasteText, RootDrag};
 use crate::app::syslook;
 
 pub(super) fn editing(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
@@ -33,6 +33,9 @@ pub(super) fn editing(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     Row::new("Text aus anderen Programmen einfügen:")
         .info("Als Gliederung wird jede Zeile ein Punkt, eingerückte Zeilen werden Unterpunkte. Text aus Mindfrei selbst behält immer seine Punkte.")
         .select(ui, k, &mut app.beh.paste_text, &[(PasteText::Outline, "Als Gliederung"), (PasteText::One, "Als ein Punkt"), (PasteText::Ask, "Jedes Mal fragen")]);
+    Row::new("Zellen aus einer Tabelle einfügen:")
+        .info("Gilt für Zellen aus Excel und anderen Tabellenprogrammen. Ist eine Tabelle im Punkt ausgewählt, kommen sie immer in deren Zellen.")
+        .select(ui, k, &mut app.beh.paste_cells, &[(PasteCells::Table, "Als Tabelle"), (PasteCells::Outline, "Als Gliederung"), (PasteCells::Ask, "Jedes Mal fragen")]);
     Row::new("Bild aus der Zwischenablage einfügen:").select(ui, k, &mut app.beh.paste_image, &[(PasteImage::Topic, "In das gewählte Thema"), (PasteImage::Child, "Als neuer Unterpunkt")]);
 
     band(ui, k, "Bilder und Links");
@@ -49,6 +52,7 @@ pub(super) fn editing(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         }
         ui.label(crate::i18n::tr("Pixel"));
     });
+    check(ui, k, &mut app.beh.paste_links, "Eingefügte Webadressen als Link übernehmen", Some("Gilt auch für E-Mail-Adressen, wenn ein Punkt sonst nichts enthält. Der Text bleibt stehen."));
     check(ui, k, &mut app.beh.link_mark_opens, "Klick auf das Link-Zeichen öffnet den Link", Some("Alt-Klick auf den Punkt öffnet den Link immer."));
 
     band(ui, k, "Rückgängig");
