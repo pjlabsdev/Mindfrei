@@ -43,7 +43,7 @@ fn hidden_attr(key: &str) -> bool {
 /// verraten nichts.
 fn local(link: &str) -> bool {
     match resolve(link, None) {
-        Some(LinkTarget::File(p)) => p.is_absolute() || link.starts_with('~') || link.as_bytes().get(1) == Some(&b':'),
+        Some(LinkTarget::File(p)) => p.has_root() || link.starts_with('~') || link.as_bytes().get(1) == Some(&b':'),
         _ => false,
     }
 }
