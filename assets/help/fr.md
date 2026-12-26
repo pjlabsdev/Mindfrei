@@ -593,6 +593,10 @@ Chaque carte a sa propre fenêtre : **Nouveau** et **Ouvrir** laissent la carte 
 
 ## Fusionner
 
+**À plusieurs sur une même carte mentale :** placez le fichier dans un dossier cloud partagé (par exemple iCloud, OneDrive, Dropbox ou Nextcloud). Si quelqu’un d’autre l’a enregistré entre-temps, Mindfrei vous interroge à l’enregistrement. **Fusionner** conserve les modifications des deux côtés. Si le même texte a été modifié des deux côtés, le vôtre s’applique et l’autre figure comme modification sous **Révision**. Une branche supprimée est conservée si quelqu’un d’autre y a travaillé. Ensuite, `⌘Z` n’annule que vos propres actions.
+
+Si le cloud a créé une copie en conflit, **Informations › Fusionner une autre version** reprend ses modifications dans la carte ouverte.
+
 **Informations › Fusionner des fichiers** reprend une autre carte comme sujet principal ou comme pages supplémentaires.
 
 ## Exporter

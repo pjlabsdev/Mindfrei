@@ -593,6 +593,10 @@ Cada vez que guarda, Mindfrei conserva la versión anterior (hasta 50 por archiv
 
 ## Combinar
 
+**Varias personas en un mismo mapa mental:** Guarde el archivo en una carpeta compartida en la nube (por ejemplo iCloud, OneDrive, Dropbox o Nextcloud). Si otra persona lo ha guardado mientras tanto, Mindfrei pregunta al guardar. **Combinar** conserva los cambios de ambos. Si ambos han modificado el mismo texto, vale el suyo y el otro aparece como cambio en **Revisar**. Una rama eliminada se conserva si otra persona ha trabajado en ella. Después, `⌘Z` deshace solo sus propios pasos.
+
+Si la nube ha creado una copia en conflicto, **Información › Combinar otra versión** incorpora sus cambios al mapa abierto.
+
 **Información › Combinar archivos** incorpora otro mapa como tema principal o como páginas adicionales.
 
 ## Exportar

@@ -164,7 +164,7 @@ pub fn icon_of(id: &str) -> Icon {
         "file.options" => Icon::Settings,
         "file.import" | "file.importFolder" | "file.merge" | "file.mergePages" | "view.sheetImport" => Icon::Import,
         "file.embedImages" => Icon::Embed,
-        "file.versions" => Icon::Compare,
+        "file.versions" | "file.mergeVersions" => Icon::Compare,
         "file.protect" => Icon::Protect,
         "words.count" => Icon::WordCount,
         "review.synonyms" => Icon::Synonyms,

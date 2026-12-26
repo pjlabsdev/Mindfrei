@@ -4263,6 +4263,17 @@ Zeilenabstandsoptionen …	Line spacing options …
 Einzug verkleinern: eine Ebene höher (⌘←)	Decrease indent: one level up (⌘←)
 Einzug vergrößern: eine Ebene tiefer (⌘→)	Increase indent: one level down (⌘→)
 Nicht gespeichert: Die Datei wurde von einem anderen Programm geändert	Not saved: another program has changed the file
+„{}“ hat inzwischen jemand anders geändert.	Someone else has changed “{}” in the meantime.
+Beim Zusammenführen bleiben die Änderungen von beiden erhalten. Haben beide denselben Text geändert, gilt Ihrer; den anderen finden Sie unter „Überprüfen“.	Merging keeps the changes from both of you. If you both changed the same text, yours applies; you will find the other one under “Review”.
+Zusammengeführt: {} geändert, {} neu, {} entfernt	Merged: {} changed, {} new, {} removed
+Zusammengeführt: Die andere Fassung enthielt nichts Neues	Merged: the other version contained nothing new
+Von beiden geändert: {}, die andere Fassung steht unter „Überprüfen“	Changed by both: {}, the other version is under “Review”
+Trotz Löschens behalten, weil daran gearbeitet wurde: {}	Kept despite deletion because someone was working on it: {}
+Nicht verschoben, weil beide gegensätzlich verschoben haben: {}	Not moved because both moved in opposite ways: {}
+Andere Fassung zusammenführen	Merge another version
+Andere Fassung zusammenführen …	Merge another version …
+Änderungen aus einer Konfliktkopie oder einer weitergegebenen Kopie dieser Mindmap übernehmen	Bring in the changes from a conflicted copy or a shared copy of this mind map
+Fassungen zusammenführen	Merge versions
 Unter anderem Namen speichern	Save under another name
 Überschreiben	Overwrite
 „{}“ wurde inzwischen von einem anderen Programm geändert.	“{}” has since been changed by another program.

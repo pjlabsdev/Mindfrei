@@ -45,7 +45,7 @@ impl Thread {
 }
 
 impl Comment {
-    fn parse(v: &str) -> Self {
+    pub(crate) fn parse(v: &str) -> Self {
         let (reply, v) = v.strip_prefix(REPLY).map_or((false, v), |v| (true, v));
         let (resolved, v) = v.strip_prefix(RESOLVED).map_or((false, v), |v| (true, v));
         let (head, text) = v.split_once(": ").unwrap_or(("", v));
@@ -116,10 +116,25 @@ fn named(s: &Session, p: &Json, key: &str) -> Result<(NodeId, Thread, usize)> {
     Ok((id, t, i))
 }
 
+/// Datum und Uhrzeit, wie sie an Kommentaren und Änderungen stehen.
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) fn stamp(t: chrono::DateTime<chrono::Local>) -> String {
+    t.format("%Y-%m-%d %H:%M").to_string()
+}
+
+/// Woran ein gespeicherter Eintrag zu erkennen ist, auch wenn sein Text oder Zustand sich ändert.
+pub(crate) fn identity(v: &str) -> String {
+    let c = Comment::parse(v);
+    if c.author.is_empty() && c.date.is_empty() {
+        return v.into();
+    }
+    format!("{} {} {}", c.reply, c.date, c.author)
+}
+
 /// Datum und Uhrzeit dieses Rechners.
 pub(crate) fn now() -> String {
     #[cfg(not(target_arch = "wasm32"))]
-    return chrono::Local::now().format("%Y-%m-%d %H:%M").to_string();
+    return stamp(chrono::Local::now());
     #[cfg(target_arch = "wasm32")]
     {
         let t = crate::engine::today_string();

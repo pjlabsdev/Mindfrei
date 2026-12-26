@@ -173,6 +173,8 @@ impl Mindfrei {
             },
             "node.attachment" => self.tools.dlg = Some(Dlg::Attach),
             #[cfg(not(target_arch = "wasm32"))]
+            "file.mergeVersions" => self.pick_version_to_merge(),
+            #[cfg(not(target_arch = "wasm32"))]
             "file.merge" | "file.mergePages" => {
                 self.commit_edit();
                 if let Some(p) = native::FileDlg::new().add_filter(crate::i18n::tr("Alle Mindmaps"), crate::import::IMPORT_EXT).pick_file() {

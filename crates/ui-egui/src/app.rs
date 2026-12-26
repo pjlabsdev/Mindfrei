@@ -117,6 +117,7 @@ mod drops;
 mod canvas;
 mod still;
 mod confirm;
+mod merging;
 #[cfg(not(target_arch = "wasm32"))]
 mod native;
 #[cfg(not(target_arch = "wasm32"))]
@@ -165,6 +166,8 @@ enum Decision {
     Accept,
     Discard,
     Cancel,
+    /// die fremde Fassung mit der eigenen zusammenführen (nur beim Konflikt mit der Datei)
+    Merge,
 }
 
 #[derive(PartialEq, Debug)]
@@ -371,6 +374,8 @@ pub struct Mindfrei {
     disk_conflict: bool,
     /// … und zwar, weil sie nicht mehr an ihrem Ort liegt
     disk_gone: bool,
+    /// … oder die fremde Fassung lässt sich mit der eigenen zusammenführen
+    disk_merge: bool,
     last_heartbeat: f64,
     drag_moving: bool,
     /// Ganze Map wird gezogen: bisheriger Versatz in Weltkoordinaten

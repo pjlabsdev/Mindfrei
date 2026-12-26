@@ -17,7 +17,7 @@ impl Mindfrei {
     pub(super) fn open_personal(&mut self) {
         self.commit_edit();
         // Kommentare und Notizen sind Inhalt: nur auf ausdrücklichen Wunsch
-        let found = personal::find(&self.s.map).into_iter().map(|f| { let on = !matches!(f.kind, "comments" | "notes"); (f, on) }).collect();
+        let found = personal::find_in(&self.s).into_iter().map(|f| { let on = !matches!(f.kind, "comments" | "notes"); (f, on) }).collect();
         self.personal_dlg = Some(PersonalDlg { found });
     }
 

@@ -66,7 +66,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             label: "Speichern",
             menu: &["Datei"],
             shortcut: Some("Cmd+S"),
-            params: "{overwrite?: bool} – hat ein anderes Programm die Datei seit dem Öffnen geändert, verschoben oder gelöscht, wird nur mit overwrite gespeichert",
+            params: "{merge?: bool, overwrite?: bool} – hat jemand die Datei seit dem Öffnen geändert, wird nur mit merge (beide Fassungen zusammenführen, siehe file.mergeVersions) oder overwrite (fremde Änderungen gehen verloren) gespeichert; ist sie verschoben oder gelöscht, nur mit overwrite",
             enabled: always,
             run: |s, p| {
                 let Some(path) = s.path.clone() else {
@@ -76,7 +76,15 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 if p.get("overwrite").and_then(Json::as_bool) == Some(true) {
                     s.save_over(path)?;
                 } else {
-                    s.save_to(path)?;
+                    let merge = p.get("merge").and_then(Json::as_bool) == Some(true);
+                    match s.save_to(path.clone()) {
+                        Err(e) if merge && e == super::CHANGED_ON_DISK => {
+                            let r = s.merge_from_disk()?;
+                            s.save_to(path)?;
+                            return Ok(json!({"path": s.path.as_ref().map(|p| p.display().to_string()), "merged": r.told()}));
+                        }
+                        other => other?,
+                    }
                 }
                 Ok(json!({"path": s.path.as_ref().map(|p| p.display().to_string())}))
             },

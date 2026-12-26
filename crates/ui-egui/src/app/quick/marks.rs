@@ -59,6 +59,7 @@ pub fn marked(id: &'static str) -> (Icon, Badge) {
         "file.printPage" => (Icon::Print, Mini(Icon::Paper)),
         "page.printColor" => (Icon::Print, Dot(0xE0503C, 0x3F8FD9)),
         "file.merge" => (Icon::Import, MAP),
+        "file.mergeVersions" => (Icon::Compare, Plus),
         "file.mergePages" => (Icon::Import, Mini(Icon::Paper)),
         "file.importFolder" => (Icon::Import, Mini(Icon::Open)),
         "file.exportBranch" => (Icon::Export, Mini(Icon::Child)),

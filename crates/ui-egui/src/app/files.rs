@@ -313,6 +313,8 @@ impl Mindfrei {
         if path.extension().is_none() {
             path.set_extension("mm");
         }
+        // steht als Verfasser der Fassung in der Datei
+        self.s.author = self.comment_author();
         let saved = if replace { self.s.save_over(path.clone()) } else { self.s.save_to(path.clone()) };
         match saved {
             Ok(()) => {
@@ -336,12 +338,12 @@ impl Mindfrei {
                 true
             }
             Err(e) if e == crate::engine::GONE_FROM_DISK => {
-                (self.disk_conflict, self.disk_gone) = (true, true);
+                (self.disk_conflict, self.disk_gone, self.disk_merge) = (true, true, false);
                 self.status = crate::i18n::tr("Nicht gespeichert: Die Datei liegt nicht mehr an ihrem Ort").into();
                 false
             }
             Err(e) if e == crate::engine::CHANGED_ON_DISK => {
-                (self.disk_conflict, self.disk_gone) = (true, false);
+                (self.disk_conflict, self.disk_gone, self.disk_merge) = (true, false, self.s.mergeable().is_ok());
                 self.status = crate::i18n::tr("Nicht gespeichert: Die Datei wurde von einem anderen Programm geändert").into();
                 false
             }

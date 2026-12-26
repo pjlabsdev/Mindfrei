@@ -200,7 +200,7 @@ impl Mindfrei {
             "slide.clear" => gate(!mindfrei_core::slides::slides(m).is_empty(), "Es gibt keine eigenen Folien. Die Präsentation folgt gerade der Map."),
             "file.recent" => gate(self.beh.recent_on, "Die Liste ist ausgeschaltet (Datei › Einstellungen › Anzeige)"),
             "file.embedImages" => gate(self.linked_pictures(), "Die Map hat keine verknüpften Bilder, alle sind schon eingebettet"),
-            "file.reveal" | "file.copyPath" | "file.versions" | "file.backup" => gate(self.s.path.is_some(), NOT_SAVED),
+            "file.reveal" | "file.copyPath" | "file.versions" | "file.mergeVersions" | "file.backup" => gate(self.s.path.is_some(), NOT_SAVED),
             "page.next" | "page.prev" | "page.delete" => gate(m.page_count() > 1, "Die Datei hat nur diese eine Seite"),
             "task.dropPlan" => gate(m.nodes.iter().any(|n| n.alive && n.prop(crate::model::P_BASELINE).is_some()), "Es ist kein Plan festgehalten"),
             "view.ganttLink" if self.gantt_links.by_click => Gate::OPEN,

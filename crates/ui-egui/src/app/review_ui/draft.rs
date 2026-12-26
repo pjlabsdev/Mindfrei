@@ -143,7 +143,7 @@ impl Mindfrei {
     }
 
     /// Name unter neuen Kommentaren (Datei › Einstellungen › Allgemein).
-    pub(super) fn comment_author(&self) -> String {
+    pub(in crate::app) fn comment_author(&self) -> String {
         let name = self.author.trim();
         if name.is_empty() { crate::i18n::tr("Ich").into() } else { name.into() }
     }

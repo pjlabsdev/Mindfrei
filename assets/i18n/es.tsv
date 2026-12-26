@@ -4263,6 +4263,17 @@ Zeilenabstandsoptionen …	Opciones de interlineado …
 Einzug verkleinern: eine Ebene höher (⌘←)	Disminuir sangría: un nivel más arriba (⌘←)
 Einzug vergrößern: eine Ebene tiefer (⌘→)	Aumentar sangría: un nivel más abajo (⌘→)
 Nicht gespeichert: Die Datei wurde von einem anderen Programm geändert	No se guardó: otro programa ha modificado el archivo
+„{}“ hat inzwischen jemand anders geändert.	Otra persona ha modificado «{}» mientras tanto.
+Beim Zusammenführen bleiben die Änderungen von beiden erhalten. Haben beide denselben Text geändert, gilt Ihrer; den anderen finden Sie unter „Überprüfen“.	Al combinar se conservan los cambios de ambos. Si ambos han modificado el mismo texto, vale el suyo; el otro lo encontrará en «Revisar».
+Zusammengeführt: {} geändert, {} neu, {} entfernt	Combinado: {} modificados, {} nuevos, {} eliminados
+Zusammengeführt: Die andere Fassung enthielt nichts Neues	Combinado: la otra versión no contenía nada nuevo
+Von beiden geändert: {}, die andere Fassung steht unter „Überprüfen“	Modificado por ambos: {}, la otra versión está en «Revisar»
+Trotz Löschens behalten, weil daran gearbeitet wurde: {}	Conservado pese a la eliminación porque se trabajó en ello: {}
+Nicht verschoben, weil beide gegensätzlich verschoben haben: {}	No se movió porque ambos movieron en sentido contrario: {}
+Andere Fassung zusammenführen	Combinar otra versión
+Andere Fassung zusammenführen …	Combinar otra versión …
+Änderungen aus einer Konfliktkopie oder einer weitergegebenen Kopie dieser Mindmap übernehmen	Incorporar los cambios de una copia en conflicto o de una copia compartida de este mapa mental
+Fassungen zusammenführen	Combinar versiones
 Unter anderem Namen speichern	Guardar con otro nombre
 Überschreiben	Sobrescribir
 „{}“ wurde inzwischen von einem anderen Programm geändert.	Otro programa ha modificado «{}» mientras tanto.

@@ -301,20 +301,44 @@ impl Map {
         Some(parts.iter().map(|n| n.to_string()).collect::<Vec<_>>().join("."))
     }
 
-    /// Eindeutige Kennung für die Datei (ID_…), bei Bedarf neu vergeben.
+    /// Eindeutige Kennung für die Datei (ID_…), bei Bedarf neu vergeben. Sie hängt an einer Zufallszahl
+    /// dieses Programmlaufs: Zwei Rechner vergeben nie dieselbe für verschiedene Punkte.
     pub fn ensure_uid(&mut self, id: NodeId) -> String {
         if self.nodes[id].uid.is_empty() {
-            let mut n = id + 1;
-            loop {
-                let cand = format!("ID_{}", 100000 + n);
-                if !self.nodes.iter().any(|x| x.uid == cand) {
-                    self.nodes[id].uid = cand;
-                    break;
-                }
-                n += 7919;
-            }
+            let salt = run_salt();
+            let uid = (0..).map(|n| self.uid_for(id, salt, n)).find(|c| !self.nodes.iter().any(|x| x.uid == *c));
+            self.nodes[id].uid = uid.unwrap_or_default();
         }
         self.nodes[id].uid.clone()
+    }
+
+    fn uid_for(&self, id: NodeId, salt: u64, n: u64) -> String {
+        let above = self.nodes[id].parent.map_or("", |p| self.nodes[p].uid.as_str());
+        let h = crate::merge::hash(&[&salt.to_le_bytes(), &(id as u64).to_le_bytes(), &n.to_le_bytes(), above.as_bytes(), self.nodes[id].text.as_bytes()]);
+        // Freeplane vergibt Zahlen; so viele Stellen liest auch jedes andere Programm genau
+        format!("ID_{}", h >> 11)
+    }
+
+    /// Gibt jedem Punkt aller Seiten eine eigene Kennung.
+    pub fn name_nodes(&mut self) {
+        self.fill_uids(run_salt());
+    }
+
+    /// Wie [`Map::name_nodes`], mit vorgegebener Zahl: Dieselbe Datei ergibt überall dieselben Kennungen.
+    pub(crate) fn fill_uids(&mut self, salt: u64) {
+        let mut used: std::collections::HashSet<String> = std::collections::HashSet::new();
+        // auch entfernte Punkte tragen ihre Kennung weiter, Rückgängig holt sie zurück
+        let gone: std::collections::HashSet<String> = self.nodes.iter().filter(|n| !n.alive).map(|n| n.uid.clone()).collect();
+        for id in self.preorder() {
+            if self.nodes[id].uid.is_empty() || used.contains(&self.nodes[id].uid) {
+                let uid = (0..).map(|n| self.uid_for(id, salt, n)).find(|c| !used.contains(c) && !gone.contains(c));
+                self.nodes[id].uid = uid.unwrap_or_default();
+            }
+            used.insert(self.nodes[id].uid.clone());
+        }
+        for (i, p) in self.pages.iter_mut().enumerate() {
+            p.map.fill_uids(salt.wrapping_add(i as u64 + 1));
+        }
     }
 
     /// Sortiert die Unterpunkte alphabetisch, mit `desc` von Z bis A.
@@ -351,6 +375,12 @@ impl Map {
         ids.dedup();
         ids
     }
+}
+
+/// Zufallszahl dieses Programmlaufs
+fn run_salt() -> u64 {
+    static SALT: std::sync::OnceLock<u64> = std::sync::OnceLock::new();
+    *SALT.get_or_init(crate::merge::random)
 }
 
 /// Größte Verschiebung der ganzen Map

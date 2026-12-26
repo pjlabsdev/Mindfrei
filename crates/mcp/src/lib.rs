@@ -30,7 +30,8 @@ node.comment, ändern node.commentSet, auflösen node.commentResolve, löschen n
 Änderungen, track.accept, track.reject, track.acceptAll und track.rejectAll entscheiden sie; Gelöschtes trägt bis dahin `changed: [\"delete\"]`), \
 Fundstellen und Wortzahl (inspect.matches, inspect.words), \
 Rechtschreibung (spell.*), Makros für wiederkehrende Schritte (macro.*). Fehler der App nachgehen: read_log. Änderungen \
-landen erst mit save_map in der Datei. Beginnt der zweite Teil einer Antwort mit „Nichts geändert“, lief der Befehl \
+landen erst mit save_map in der Datei. Arbeiten mehrere an derselben Datei (Cloud-Ordner), führt save_map mit `merge: true` die Fassungen zusammen; \
+Konfliktkopien übernimmt file.mergeVersions mit `path`. Beginnt der zweite Teil einer Antwort mit „Nichts geändert“, lief der Befehl \
 ohne Wirkung; dahinter steht, warum.";
 
 pub struct Server {
@@ -83,8 +84,9 @@ pub fn tool_definitions() -> Vec<Value> {
     v.extend(maps::tools());
     let mut p = serde_json::Map::new();
     p.insert("path".into(), s("Zielpfad; ohne Angabe die geöffnete Datei"));
+    p.insert("merge".into(), json!({"type": "boolean", "description": "Hat inzwischen jemand anders die geöffnete Datei geändert: beide Fassungen zusammenführen und speichern (nur ohne `path`)"}));
     p.insert("overwrite".into(), json!({"type": "boolean", "description": "Auch speichern, wenn ein anderes Programm die Datei seit dem Öffnen geändert hat oder am Zielpfad schon eine andere Datei liegt – deren Inhalt geht verloren"}));
-    v.push(tool("save_map", "Speichern", "Speichert die Mindmap als .mm. Wurde die Datei inzwischen anderswo geändert (z. B. im geöffneten Programm), kommt ein Fehler statt sie zu überschreiben.", p, &[], false));
+    v.push(tool("save_map", "Speichern", "Speichert die Mindmap als .mm. Wurde die Datei inzwischen anderswo geändert (z. B. im geöffneten Programm), kommt ein Fehler statt sie zu überschreiben; mit `merge: true` werden beide Fassungen zusammengeführt.", p, &[], false));
     let mut p = target_props();
     p.remove("find");
     v.push(tool("read_map", "Map lesen", "Gibt den Baum (oder einen Teilbaum) als JSON zurück: Texte, Notizen, Links, Pfade und alle gesetzten Eigenschaften (Symbole, Tags, Kommentare, Aufgabe, Schrift, Form …).", p, &[], true));
@@ -192,7 +194,7 @@ impl Server {
             "close_map" => self.close_map(a),
             "save_map" => match a.get("path") {
                 Some(_) => self.exec("file.saveAs", pick(a, &["path", "overwrite"])),
-                None => self.exec("file.save", pick(a, &["overwrite"])),
+                None => self.exec("file.save", pick(a, &["merge", "overwrite"])),
             },
             "read_map" => self.exec("inspect.map", pick(a, &["id", "path"])),
             "add_node" => {
