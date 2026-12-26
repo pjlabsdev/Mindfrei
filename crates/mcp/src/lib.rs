@@ -35,7 +35,7 @@ doppelte Punkte (inspect.duplicates, node.mergeDuplicates), Verweise auf einen P
 eigene Vorlagen (template.save, öffnen mit file.new und `own`), Dokumenteigenschaften (file.properties), Kennwort nur zum Ändern (file.protectChanges, file.unlock), \
 Quellen und Literaturverzeichnis (source.*, node.cite, inspect.sources). Fehler der App nachgehen: read_log. Änderungen \
 landen erst mit save_map in der Datei. Arbeiten mehrere an derselben Datei (Cloud-Ordner), führt save_map mit `merge: true` die Fassungen zusammen; \
-inspect.nearby nennt Konfliktkopien und wer die Datei offen hat, file.mergeVersions übernimmt eine Kopie mit `path`. Beginnt der zweite Teil einer Antwort mit „Nichts geändert“, lief der Befehl \
+inspect.nearby nennt Konfliktkopien und wer die Datei offen hat, file.mergeVersions übernimmt eine Kopie mit `path`, file.putAwayCopy räumt sie nach dem Speichern in den Versionsverlauf. Beginnt der zweite Teil einer Antwort mit „Nichts geändert“, lief der Befehl \
 ohne Wirkung; dahinter steht, warum.";
 
 pub struct Server {

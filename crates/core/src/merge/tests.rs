@@ -543,7 +543,8 @@ fn conflict_copies_are_found_and_put_away() {
     a.merge_file(&copy).unwrap();
     assert!(a.put_away(&copy).is_err() && copy.exists(), "noch nicht gespeichert");
     save(&mut a);
-    a.put_away(&copy).unwrap();
+    assert_eq!(run(&mut a, "inspect.nearby", json!({}))["spent"], json!([]), "der Name verrät nichts");
+    run(&mut a, "file.putAwayCopy", json!({"path": copy.to_string_lossy()}));
     assert!(!copy.exists() && !crate::more::list_versions(&own).is_empty());
     for (name, yes) in [("Messe (Annas Konfliktkopie 2026-12-26)", true), ("Messe.sync-conflict-20261226", true), ("Messe 2", false), ("Konflikt", false)] {
         assert_eq!(says_conflict(&own, &d.file(&format!("{name}.mm")), Some("Annas-Mac")), yes, "{name}");
