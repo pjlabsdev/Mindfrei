@@ -2,6 +2,39 @@
 
 use super::*;
 
+/// Zellen aus einer Tabellenkalkulation: Jede Zeile hat gleich viele Tabulatoren, mindestens einen.
+/// Eingerückte Gliederungen haben das nie, ihre Zeilen beginnen verschieden weit rechts.
+pub fn is_cells(text: &str) -> bool {
+    let text = text.trim_end_matches(['\r', '\n']);
+    // Tabulatoren je Zeile, ob die erste Spalte und ob eine andere etwas enthält
+    let (mut tabs, mut want) = (0usize, None);
+    let (mut first, mut other) = (false, false);
+    let (mut quoted, mut empty) = (false, true);
+    let mut it = text.chars().chain(std::iter::once('\n')).peekable();
+    while let Some(c) = it.next() {
+        match c {
+            '"' if quoted && it.peek() == Some(&'"') => _ = it.next(),
+            '"' if quoted || empty => (quoted, empty) = (!quoted, false),
+            '\t' if !quoted => (tabs, empty) = (tabs + 1, true),
+            '\n' if !quoted => {
+                if tabs == 0 || want.is_some_and(|w| w != tabs) {
+                    return false;
+                }
+                want = Some(tabs);
+                (tabs, empty) = (0, true);
+            }
+            '\r' => {}
+            _ => {
+                empty = false;
+                if !c.is_whitespace() {
+                    *(if tabs == 0 { &mut first } else { &mut other }) = true;
+                }
+            }
+        }
+    }
+    !quoted && first && other
+}
+
 /// Wonach „Sortieren“ eine Spalte ordnet.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum SortKind {

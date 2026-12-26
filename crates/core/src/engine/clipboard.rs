@@ -263,7 +263,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             s.clipboard = Some(Clipboard { clips, cross, part: None });
             Ok(json!({"text": text, "count": count}))
         }),
-        cmd!("edit.paste", "Einfügen", ["Start", "Zwischenablage"], Some("Cmd+V"), "{id|path?: Ziel, as?: all|target|text|topic (all: alles behalten, target: Aussehen vom Ziel, text: nur Text, topic: ohne Unterpunkte)} – kopierte Themen; oder {text: Gliederung, as?: \"outline\"|\"one\" (one: ganzer Text als ein Punkt)}", always, |s, p| {
+        cmd!("edit.paste", "Einfügen", ["Start", "Zwischenablage"], Some("Cmd+V"), "{id|path?: Ziel, as?: all|target|text|topic (all: alles behalten, target: Aussehen vom Ziel, text: nur Text, topic: ohne Unterpunkte)} – kopierte Themen; oder {text: Gliederung, as?: \"outline\"|\"one\"|\"table\" (one: ganzer Text als ein Punkt, table: kopierte Zellen als Tabelle), links?: bool (Webadressen und E-Mail-Adressen werden Links, Standard true)}", always, |s, p| {
             let parent = s.target(p)?;
             let how = str_param(p, "as");
             let Some(t) = str_param(p, "text") else {
@@ -280,13 +280,23 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 s.sel = last;
                 return Ok(json!({"inserted": board.clips.len(), "id": last}));
             };
-            let subs: Vec<Map> = match how {
+            let mut subs: Vec<Map> = match how {
+                Some("table") => {
+                    let mut m = Map::new("");
+                    m.nodes[0].table = Some(crate::model::parse_table(&crate::model::clean_text(t))?);
+                    vec![m]
+                }
                 Some("one") if t.trim().is_empty() => Vec::new(),
                 Some("one") => vec![Map::new(t.trim())],
                 _ => parse_outline(t),
             };
             if subs.is_empty() {
                 return Err("nichts zum Einfügen".into());
+            }
+            if p.get("links").and_then(Json::as_bool).unwrap_or(true) {
+                for n in subs.iter_mut().flat_map(|m| m.nodes.iter_mut()).filter(|n| n.link.is_none()) {
+                    n.link = crate::links::pasted_link(&n.text).map(String::from);
+                }
             }
             let mut last = parent;
             for sub in &subs {

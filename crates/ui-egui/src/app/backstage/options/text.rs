@@ -3,7 +3,7 @@
 use super::rows::{check, FIELD_W};
 use super::*;
 use crate::app::ribbon::font_picker;
-use crate::app::syslook;
+use crate::app::syslook::{self, Gated as _};
 use crate::i18n::{tr, trf};
 use mindfrei_core::spell::lang_name;
 
@@ -73,9 +73,26 @@ pub(super) fn fonts(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     }
 
     band(ui, k, "Neue Maps");
-    let cur = app.default_font.clone().unwrap_or_else(|| crate::fonts::DEFAULT.to_string());
+    let own = mindfrei_core::standard::load();
+    let cur = app.new_map_font().unwrap_or_else(|| crate::fonts::DEFAULT.to_string());
     if let Some(c) = Row::new("Standardschrift neuer Maps:").show(ui, k, |ui| font_picker(ui, "opt_default_font", &cur, false, false, true)) {
-        app.default_font = c.filter(|c| c != crate::fonts::DEFAULT);
+        // ein eigenes Standarddesign bringt seine Schrift mit: dann zählt auch die Wahl der üblichen
+        app.default_font = c.filter(|c| own.design.is_some() || c != crate::fonts::DEFAULT);
+    }
+    let mut run = None;
+    for (label, about, id, on, has, none) in [
+        ("Design neuer Maps:", "Festlegen im Register Layout mit „Als Standard“. Es gilt für leere neue Maps, vorhandene bleiben.", "style.defaultReset", own.design.is_some(), "Eigenes Design", "Ab Werk"),
+        ("Format neuer Punkte:", "Festlegen mit Rechtsklick auf einen Punkt, „Als Standardformat festlegen“. Es gilt für neue Punkte in dieser und in neuen Maps, vorhandene bleiben.", "format.defaultReset", own.topic.is_some(), "Eigenes Punktformat", "Wie das Design"),
+    ] {
+        Row::new(label).info(about).show(ui, k, |ui| {
+            if ui.button_if(app.gate(id), tr("Zurücksetzen")).clicked() {
+                run = Some(id);
+            }
+            ui.label(tr(if on { has } else { none }));
+        });
+    }
+    if let Some(id) = run {
+        app.run(id);
     }
 
     band(ui, k, "Mitgelieferte Schriften ansehen");

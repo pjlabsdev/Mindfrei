@@ -140,13 +140,13 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 ## Copiar, pegar, duplicar
 
 - `⌘C`, `⌘X` y `⌘V` copian, cortan y pegan, siempre con todos los subtemas. Los temas copiados van también al portapapeles como texto con sangría, para pegarlos en otros programas.
-- El texto de otros programas se convierte en esquema al pegarlo: cada línea un tema, la sangría crea subtemas. En la configuración puede elegir en su lugar «Como un tema» o «Preguntar cada vez».
+- El texto de otros programas se convierte en esquema al pegarlo: cada línea un tema, la sangría crea subtemas. En la configuración puede elegir en su lugar «Como un tema» o «Preguntar cada vez». Las celdas copiadas de Excel se convierten en una tabla en un tema nuevo. Una dirección web pegada se convierte directamente en enlace.
 - **Pegado especial** (Inicio › Pegar) pregunta cómo pegar: como esquema, como tabla, como un solo tema o como texto sin formato. `⇧⌥⌘V` pega directamente solo el texto.
 - **Copiar como** y **Pegar como** (clic derecho en el tema o Inicio › Portapapeles, flecha junto al botón): copie solo el texto, solo el tema sin subtemas o un único contenido como nota, enlace, imagen o tabla. Al pegar puede conservar todo, usar el formato de destino, insertar solo el texto u omitir los subtemas. En la configuración se ajusta lo que hacen `⌘C` y `⌘V`.
 - `⌘V` pega imágenes del portapapeles, por ejemplo una captura de pantalla, en el tema seleccionado. Si ya tiene una imagen, se crea un nuevo subtema.
 - `⇧⌘D` duplica el tema con su rama.
 - `⌘D` o `⇧⌘F` abre la ventana **Fuente**, como en Word. En Windows y Linux, `Ctrl+M` baja el tema un nivel y `Ctrl+Mayús+M` lo sube; en el Mac, `⌘M` minimiza la ventana en el Dock.
-- **Copiar formato** (Inicio › Portapapeles, `⇧⌘C` y `⇧⌘V`): toma el formato de un tema y lo aplica a otros. Un doble clic en el pincel lo mantiene activo para varios destinos.
+- **Copiar formato** (Inicio › Portapapeles, `⇧⌘C` y `⇧⌘V`): toma el formato de un tema y lo aplica a otros. Un doble clic en el pincel lo mantiene activo para varios destinos. **Establecer como formato predeterminado** (clic derecho en el tema) da este formato a todos los temas nuevos, en este mapa y en los mapas nuevos.
 
 ## Eliminar, deshacer, bloquear
 
@@ -366,7 +366,7 @@ Al cambiar a otra disposición se anulan las posiciones libres y las ramas curva
 
 ## Diseños
 
-La pestaña **Disposición** ofrece 92 temas de diseño, 27 de ellos en los grupos **Creativos** y **Negocios**: cada uno desarrolla una idea visual completa, como un plano de metro, una constelación, una placa de circuito, una vidriera o un tablón de corcho, o, para los negocios, un informe anual, indicadores, un organigrama o hitos, con fondo y líneas propios y una fuente a juego. Otros diez, en el grupo **Gestión de proyectos**, son deliberadamente sobrios, con pocos colores, líneas finas y casi siempre un fondo vacío, como desglose del trabajo, plan de fases, ingeniería de plantas o ingeniería mecánica. En **Color de página › Efectos de relleno** puede elegir otro patrón o ninguno; **Del diseño** recupera el original. Un diseño define las formas, líneas, colores y fuentes de todo el mapa. Pase el ratón sobre un diseño para verlo en vista previa; un clic lo aplica. **Todos los diseños** muestra la galería completa.
+La pestaña **Disposición** ofrece 92 temas de diseño, 27 de ellos en los grupos **Creativos** y **Negocios**: cada uno desarrolla una idea visual completa, como un plano de metro, una constelación, una placa de circuito, una vidriera o un tablón de corcho, o, para los negocios, un informe anual, indicadores, un organigrama o hitos, con fondo y líneas propios y una fuente a juego. Otros diez, en el grupo **Gestión de proyectos**, son deliberadamente sobrios, con pocos colores, líneas finas y casi siempre un fondo vacío, como desglose del trabajo, plan de fases, ingeniería de plantas o ingeniería mecánica. En **Color de página › Efectos de relleno** puede elegir otro patrón o ninguno; **Del diseño** recupera el original. Un diseño define las formas, líneas, colores y fuentes de todo el mapa. Pase el ratón sobre un diseño para verlo en vista previa; un clic lo aplica. **Todos los diseños** muestra la galería completa. **Establecer como predeterminada** usa el diseño de este mapa en todos los mapas nuevos en blanco; se restablece en **Configuración › Fuentes**.
 
 ## Colores
 
@@ -557,7 +557,7 @@ Cada mapa tiene su propia ventana: **Nuevo** y **Abrir** dejan abierto el actual
 - `⌘S` guarda, `⇧⌘S` (o **Guardar como**) guarda con otro nombre o en otro formato.
 - **Archivo › Guardar como** muestra a la izquierda las ubicaciones (carpetas recientes, Documentos, Escritorio, carpetas en la nube) y a la derecha el nombre, el tipo de archivo y el contenido de la carpeta. **Nueva carpeta** crea una carpeta, **Examinar …** abre el cuadro de archivos del sistema. Con un tipo distinto de mapa mental se crea una copia; el mapa mental sigue abierto.
 - Mindfrei guarda los mapas mentales nuevos en **Documentos**. Puede elegir otra carpeta en **Configuración**, en la página de guardado y recuperación.
-- Mindfrei guarda de forma segura: primero en un archivo temporal que luego sustituye al anterior. Un fallo al guardar nunca destruye el archivo.
+- Mindfrei guarda de forma segura: primero en un archivo temporal que luego sustituye al anterior. Un fallo al guardar nunca destruye el archivo. Si una unidad de red no permite sustituirlo, Mindfrei escribe directamente en el archivo y conserva mientras tanto la versión anterior en su equipo.
 - Con **Autoguardado** en la barra de título cada cambio se guarda de inmediato.
 - La **copia de recuperación** se crea cada pocos segundos (el intervalo está en la configuración). Tras un fallo, Mindfrei ofrece recuperar el trabajo en el siguiente inicio.
 
@@ -649,10 +649,10 @@ Debajo de la vista previa puede ampliar y reducir la hoja, mostrarla al ancho de
 
 - **General:** su nombre para los comentarios; aspecto claro, oscuro o del sistema; lienzo; color de énfasis; qué aparece al iniciar (el último archivo abierto, la página de inicio o un mapa vacío); minibarra de formato (activada o no, barra o círculo, posición), animaciones e información emergente, por separado para botones con texto y para iconos, además del tiempo de espera en segundos. En **Avisos** se elige si Mindfrei muestra el motivo cuando una función no está disponible y cuánto tiempo permanece el aviso.
 - **Visualización:** zoom al abrir (ajustar a la ventana o 100 %), panel lateral y mapa general. En **Mapas mentales recientes** se activa o desactiva la lista, se fija su longitud (1 a 50) y se vacía.
-- **Editar:** qué hacen arrastrar y el doble clic en una zona vacía, qué mueve arrastrar un tema y el tema central, qué incluye copiar y cómo se pegan los temas, el texto de otros programas y las imágenes. Además, si las imágenes grandes se reducen al insertarlas (1600 píxeles de forma predeterminada), si un clic en la marca de enlace abre el enlace y los pasos para deshacer (10 a 1000).
+- **Editar:** qué hacen arrastrar y el doble clic en una zona vacía, qué mueve arrastrar un tema y el tema central, qué incluye copiar y cómo se pegan los temas, el texto de otros programas y las imágenes. Además, si las imágenes grandes se reducen al insertarlas (1600 píxeles de forma predeterminada), si un clic en la marca de enlace abre el enlace y los pasos para deshacer (10 a 1000). Aquí también se define si las celdas copiadas se convierten en tabla y las direcciones web pegadas en enlaces.
 - **Ortografía:** revisión al escribir, diccionario y autocorrección.
 - **Gantt:** qué muestra la línea de tiempo (año, semanas con o sin «S», línea en el día de hoy) y si aparecen las barras de resumen y cómo (forma, color, progreso), además de la línea base y lo atrasado.
-- **Fuentes:** fuente de la interfaz (cinta, menús y diálogos) y fuente predeterminada de los mapas nuevos, con muestras.
+- **Fuentes:** fuente de la interfaz (cinta, menús y diálogos) y fuente predeterminada de los mapas nuevos, con muestras. Además, si los mapas nuevos empiezan con un diseño propio y los temas nuevos con un formato propio.
 - **Guardar:** autoguardado e intervalo de la copia de recuperación.
 - **Idioma:** idioma de la interfaz (alemán, inglés, español, portugués, francés o el del sistema).
 - **Barra de acceso rápido:** comandos, posición y textos de la barra.
