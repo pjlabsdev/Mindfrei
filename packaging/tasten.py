@@ -405,7 +405,11 @@ def sprach_tasten():
             taste(t)
         soll = "aüé"
     else:
-        schreiben("ü@€é")
+        # Zeichen, die der Belegung fehlen, legt xdotool nur für einen Augenblick an: daher deutsch
+        subprocess.run(["setxkbmap", "de"], check=True)
+        schreiben("ü@€")
+        taste("dead_acute")
+        taste("e")
         soll = "ü@€é"
     taste("esc")
     pruefen("Umlaute, AltGr und Akzente", a.texte(), ["eins", soll])
