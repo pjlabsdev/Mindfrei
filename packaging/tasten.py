@@ -233,23 +233,27 @@ def felder():
     bild(datei.resolve())
     b = Image.open(datei).convert("RGB")
     datei.unlink()
-    px, orte = b.load(), []
-    for farbe in ((200, 64, 58), (45, 108, 184)):
+    px = b.load()
+
+    def flaeche(farbe, x0, y0, x1, y1):
         treffer = []
-        for y in range(0, b.height, 3):
+        for y in range(y0, y1, 2):
             lauf = 0
-            for x in range(0, b.width, 2):
-                if sum(abs(p - q) for p, q in zip(px[x, y], farbe)) < 40:
+            for x in range(x0, x1, 2):
+                if sum(abs(p - q) for p, q in zip(px[x, y], farbe)) < 30:
                     lauf += 2
                     continue
                 if lauf >= 50:
                     treffer.append((x - lauf, x, y))
                 lauf = 0
         # die Zeilen über und unter der Schrift sind ganz gefüllt
-        links, rechts = min(t[0] for t in treffer), max(t[1] for t in treffer)
-        oben, unten = min(t[2] for t in treffer), max(t[2] for t in treffer)
-        orte.append(((links + rechts) / 2, (oben + unten) / 2))
-    return orte
+        return min(t[0] for t in treffer), max(t[1] for t in treffer), min(t[2] for t in treffer), max(t[2] for t in treffer)
+
+    links, rechts, oben, unten = flaeche((200, 64, 58), 0, 0, b.width, b.height)
+    eins = ((links + rechts) / 2, (oben + unten) / 2)
+    # der andere liegt gleich darunter; nur dort suchen, denn Blau hat auch der Schreibtisch von Windows
+    links, rechts, oben, unten = flaeche((45, 108, 184), int(links) - 20, int(unten) + 10, int(links) + 300, int(unten) + 120)
+    return [eins, ((links + rechts) / 2, (oben + unten) / 2)]
 
 
 class App:

@@ -274,7 +274,8 @@ impl Table {
     /// verbundene Zelle nicht, kommen Spalten bzw. Zeilen dazu, über die sich die Nachbarn erstrecken.
     pub fn split_into(&mut self, r: usize, c: usize, rows: usize, cols: usize) -> Result<()> {
         self.check_cell(r, c)?;
-        let (rows, cols) = (rows.max(1), cols.max(1));
+        // eine übergroße Zahl von außen soll nur abgelehnt werden, nicht überlaufen
+        let (rows, cols) = (rows.clamp(1, MAX_ROWS + 1), cols.clamp(1, MAX_COLS + 1));
         if rows * cols < 2 {
             return self.split(r, c);
         }
