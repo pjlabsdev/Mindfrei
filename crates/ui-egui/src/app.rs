@@ -359,6 +359,8 @@ pub struct Mindfrei {
     drag_part_pos: Option<Pos2>,
     /// gewählte Kategorie der Vorlagengalerie (0 = alle)
     pub(crate) tpl_cat: usize,
+    /// angeordnete Vorschaubilder der Vorlagen je Sprache und Nummer
+    pub(crate) tpl_shots: std::collections::HashMap<(&'static str, usize), std::sync::Arc<ribbon::Shot>>,
     /// Ziehen verschiebt Punkte frei statt sie umzuhängen
     free_move: bool,
     /// Rechtschreibung beim Schreiben unterstreichen

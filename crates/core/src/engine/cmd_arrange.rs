@@ -165,23 +165,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             let name = str_param(p, "name").ok_or("`name` fehlt")?;
             let d = crate::edraw::design_named(name).ok_or_else(|| format!("unbekanntes Design „{name}“"))?;
             let st = &mut s.map.style;
-            st.design = Some(d.id);
-            st.palette = None;
-            st.theme = Some(d.name.to_string());
-            st.shape = d.shape();
-            st.main_shape = None;
-            st.line = d.line();
-            st.rainbow = d.rainbow;
-            st.colored_lines = true;
-            st.font = crate::edraw::own::font(d.id).map(String::from);
-            st.background = None;
-            st.hand_drawn = d.hand_drawn();
-            st.texture = d.paper.then(|| "paper".to_string());
-            if crate::edraw::own::motif(d.id).is_some() {
-                // eigener (oder leerer) Hintergrund des Designs statt Muster und Verlauf
-                st.texture = crate::edraw::own::backdrop(d.id).then(|| "design".to_string());
-                st.gradient = None;
-            }
+            st.set_design(d);
             Ok(json!({"style": st.encode()}))
         }),
         cmd!("style.palette", "Farben", ["Design", "Design"], None, "{name: Farbschema (Name oder Nummer, inspect.palettes) | null = das des Designs} – nur die Farben wechseln, Formen und Linien bleiben", always, |s, p| {

@@ -199,6 +199,7 @@ impl Mindfrei {
             drag_part: None,
             drag_part_pos: None,
             tpl_cat: 0,
+            tpl_shots: Default::default(),
             free_move: settings.free_move,
             spell_check: settings.spell_check,
             spell_lang: settings.spell_lang.clone(),

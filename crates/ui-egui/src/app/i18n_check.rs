@@ -453,3 +453,16 @@ fn quick_access_names_are_translated() {
     }
     assert!(missing.is_empty(), "{} Namen ohne Übersetzung:\n{}", missing.len(), missing.into_iter().collect::<Vec<_>>().join("\n"));
 }
+
+/// Vorlagen unter „Neu“ öffnen sich in der Sprache der Oberfläche: Namen, Punkte, Notizen, Tabellen.
+#[test]
+fn templates_are_translated() {
+    use crate::templates::{template, texts, CATEGORIES, TEMPLATES};
+    let mut all: std::collections::BTreeSet<String> = TEMPLATES.iter().flat_map(|t| [t.name, t.desc]).chain(CATEGORIES).map(String::from).collect();
+    all.extend((0..TEMPLATES.len()).flat_map(|i| texts(&template(i))));
+    // Zahlen, Jahre und Beträge sind in jeder Sprache gleich
+    all.retain(|t| t.chars().any(char::is_alphabetic));
+    let langs = crate::i18n::languages().iter().filter(|l| l.code != "de");
+    let missing: Vec<String> = langs.flat_map(|l| all.iter().filter(|t| !l.has(t)).map(|t| format!("{}: {t}", l.code))).collect();
+    assert!(missing.is_empty(), "{} Texte der Vorlagen ohne Übersetzung:\n{}", missing.len(), missing.join("\n"));
+}

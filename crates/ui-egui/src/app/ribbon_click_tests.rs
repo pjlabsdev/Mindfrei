@@ -259,6 +259,8 @@ fn drawn(app: &mut Mindfrei, id: NodeId) -> String {
         let inside = |b: Rect| at.expand(4.0).contains_rect(b);
         match s {
             egui::Shape::Rect(x) if inside(x.rect) => to.push(format!("Kasten {:?} {:?} {:?}", x.corner_radius, x.fill, x.stroke)),
+            // kurzes Ende eines Astes neben dem Thema
+            egui::Shape::Path(x) if x.points.len() == 2 && x.points[0].distance(x.points[1]) < at.width() / 4.0 => {}
             egui::Shape::Path(x) if inside(s.visual_bounding_rect()) => to.push(format!("Linie {} {:?}", x.points.len(), x.stroke)),
             egui::Shape::LineSegment { stroke, .. } if inside(s.visual_bounding_rect()) => to.push(format!("Linie {stroke:?}")),
             egui::Shape::Vec(v) => v.iter().for_each(|s| look(s, at, to)),
@@ -278,6 +280,11 @@ fn every_shape_changes_every_topic_of_every_template() {
     app.mini_toolbar = false;
     for i in 1..crate::templates::TEMPLATES.len() {
         app.s.execute("file.new", json!({"template": i})).unwrap();
+        // Symbole, Termine, Notizen und Tabellen haben eigene Striche; hier zählt nur die Form
+        for n in app.s.map.nodes.iter_mut() {
+            *n = crate::model::Node { icons: vec![], attributes: vec![], note: String::new(), table: None, callout: None, summary: None, ..n.clone() };
+        }
+        app.s.map.arrows.clear();
         app.ribbon_tab = 3;
         app.deselected = Some(app.s.sel);
         for _ in 0..3 {

@@ -19,6 +19,7 @@ use page_setup::page_setup;
 #[cfg(not(target_arch = "wasm32"))]
 use preview::preview;
 mod pages;
+mod templates;
 mod recent_list;
 mod info;
 #[cfg(not(target_arch = "wasm32"))]
@@ -28,6 +29,7 @@ mod options_gantt;
 pub(in crate::app) use options_gantt::{axis_fields, plan_fields, summary_fields, DIALOG_LABEL_W};
 pub use print_export::*;
 use pages::*;
+use templates::templates;
 use info::info;
 pub use save_as::SavePage;
 pub(in crate::app) use save_as::type_name;
@@ -177,8 +179,9 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
         ui.multiply_opacity(come.min(turn));
         egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
             egui::Frame::NONE.inner_margin(egui::Margin { left: 44 + slide, right: 32 - slide, top: 26, bottom: 32 }).show(ui, |ui| {
-                // Drucken und Exportieren nutzen die ganze Breite für die Vorschau, Einstellungen teilen sie selbst auf
-                if !matches!(page, Page::Print | Page::Export | Page::Options | Page::SaveAs | Page::Info) {
+                // Drucken und Exportieren nutzen die ganze Breite für die Vorschau, Neu für die Vorlagen,
+                // Einstellungen teilen sie selbst auf
+                if !matches!(page, Page::New | Page::Print | Page::Export | Page::Options | Page::SaveAs | Page::Info) {
                     ui.set_max_width(CONTENT_W.min(ui.available_width()));
                 }
                 let heading = if page == Page::Home { greeting() } else { crate::i18n::tr(page.label()).to_string() };

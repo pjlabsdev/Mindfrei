@@ -24,7 +24,7 @@ Verwendung:
                                                 slides, details oder all (alles, auch alle Seiten)
                                                 --options: weitere Angaben von file.export, z. B.
                                                 '{\"branches\":[\"0\"],\"levels\":2,\"omit\":[\"notes\"]}'
-  mindfrei-cli new <datei.mm> [titel] [vorlage 0-35] [--force]
+  mindfrei-cli new <datei.mm> [titel] [vorlage 0-41] [--force]
   mindfrei-cli update-check                     auf GitHub nach einer neuen Version suchen
   mindfrei-cli mcp [datei.mm]                   MCP-Server über stdio (für KI-Agenten)
 
