@@ -52,11 +52,12 @@ pub(in crate::app) struct Props {
 }
 
 /// Zahlenfeld mit Beschriftung links, die Felder stehen untereinander.
-pub(super) fn number(ui: &mut Ui, label: &str, v: &mut usize, max: usize) {
+pub(super) fn number(ui: &mut Ui, label: &str, v: &mut usize, max: usize) -> egui::Response {
     crate::app::syslook::field_row(ui, |ui| {
         crate::app::syslook::field_label(ui, 150.0, tr(label));
-        crate::app::syslook::spin(ui, v, 1..=max, 1.0, 70.0, |d| d);
-    });
+        crate::app::syslook::spin(ui, v, 1..=max, 1.0, 70.0, |d| d)
+    })
+    .inner
 }
 
 pub(super) fn heading(ui: &mut Ui, text: &str) {
@@ -103,7 +104,8 @@ impl Mindfrei {
         let (mut cols, mut rows) = size;
         let r = Dialog::new(tr("Tabelle einfügen")).width(300.0).button("OK", Role::Default).button("Abbrechen", Role::Cancel).show(ctx, |ui| {
             heading(ui, "Tabellengröße");
-            number(ui, "Spaltenanzahl:", &mut cols, MAX_COLS);
+            let first = number(ui, "Spaltenanzahl:", &mut cols, MAX_COLS);
+            crate::app::dialog::first_field(ui, &first);
             number(ui, "Zeilenanzahl:", &mut rows, MAX_ROWS);
             heading(ui, "Einstellung für optimale Breite");
             crate::app::syslook::field_row(ui, |ui| {
@@ -162,7 +164,8 @@ impl Mindfrei {
     fn split_dialog(&mut self, ctx: &egui::Context, size: (usize, usize), mut merge: bool, several: bool) -> Option<TableDlg> {
         let (mut cols, mut rows) = size;
         let r = Dialog::new(tr("Zellen teilen")).width(270.0).button("OK", Role::Default).button("Abbrechen", Role::Cancel).show(ctx, |ui| {
-            number(ui, "Spaltenanzahl:", &mut cols, MAX_COLS);
+            let first = number(ui, "Spaltenanzahl:", &mut cols, MAX_COLS);
+            crate::app::dialog::first_field(ui, &first);
             number(ui, "Zeilenanzahl:", &mut rows, MAX_ROWS);
             ui.add_space(4.0);
             ui.gated(gate(several, "Dafür mehrere Zellen markieren"), "Zellen vor dem Teilen zusammenführen", |ui| ui.sys_checkbox(&mut merge, tr("Zellen vor dem Teilen zusammenführen")));

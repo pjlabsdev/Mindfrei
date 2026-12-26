@@ -16,6 +16,37 @@ fn small_chevron(p: &Painter, c: Pos2, up: bool, color: Color32) {
     p.add(Shape::line(vec![c + vec2(-2.8, -h), c + vec2(0.0, h), c + vec2(2.8, -h)], Stroke::new(1.2, color)));
 }
 
+/// Einen Schritt weiter, auf ganze Schritte: aus 3,17 cm werden 3,2 cm. `true`, wenn sich der Wert ändert.
+fn step_to<N: Numeric>(v: &mut N, step: f64, up: bool, lo: f64, hi: f64) -> bool {
+    let n = v.to_f64() / step;
+    let n = if up { (n + 1e-6).floor() + 1.0 } else { (n - 1e-6).ceil() - 1.0 };
+    let new = (n * step).clamp(lo, hi);
+    let changed = new != v.to_f64();
+    if changed {
+        *v = N::from_f64(new);
+    }
+    changed
+}
+
+/// ↑ und ↓ gehen wie in Word einen ganzen Schritt weiter, nicht nur den Bruchteil, der für das Ziehen mit
+/// der Maus gilt. Gleich vor dem Zahlenfeld aufrufen. `true`, wenn sich der Wert ändert.
+pub fn arrow_keys<N: Numeric>(ui: &Ui, v: &mut N, step: f64, range: RangeInclusive<f64>) -> bool {
+    let id = ui.next_auto_id();
+    if !ui.is_enabled() || !ui.memory(|m| m.has_focus(id)) {
+        return false;
+    }
+    let mut changed = false;
+    for (key, up) in [(egui::Key::ArrowUp, true), (egui::Key::ArrowDown, false)] {
+        for _ in 0..ui.input_mut(|i| i.count_and_consume_key(egui::Modifiers::NONE, key)) {
+            changed |= step_to(v, step, up, *range.start(), *range.end());
+        }
+    }
+    if changed {
+        crate::app::dialog::select_all(ui.ctx(), id);
+    }
+    changed
+}
+
 /// Zahlenfeld mit Pfeilen. `step` ist der Schritt der Pfeile, `width` die ganze Breite;
 /// `setup` legt Einheit, Nachkommastellen usw. fest.
 pub fn spin<N: Numeric>(ui: &mut Ui, v: &mut N, range: RangeInclusive<N>, step: f64, width: f32, setup: impl for<'a> FnOnce(DragValue<'a>) -> DragValue<'a>) -> Response {
@@ -26,9 +57,11 @@ pub fn spin<N: Numeric>(ui: &mut Ui, v: &mut N, range: RangeInclusive<N>, step: 
     let frame = ui.painter().add(Shape::Noop);
     let (lo, hi) = (range.start().to_f64(), range.end().to_f64());
     let field = Rect::from_min_max(rect.min, pos2(rect.right() - ARROWS, rect.bottom()));
+    let mut changed = false;
     // eigene Fläche: die Marke der Zeile bleibt hinter dem ganzen Feld samt Pfeilen
     let mut resp = {
         let ui = &mut ui.new_child(egui::UiBuilder::new().max_rect(field).layout(Layout::left_to_right(Align::Center).with_main_align(Align::Min)));
+        changed |= arrow_keys(ui, v, step, lo..=hi);
         // den Rahmen zeichnet das ganze Feld, nicht der Text darin
         ui.spacing_mut().interact_size = field.size();
         ui.spacing_mut().button_padding = vec2(7.0, 0.0);
@@ -43,12 +76,11 @@ pub fn spin<N: Numeric>(ui: &mut Ui, v: &mut N, range: RangeInclusive<N>, step: 
         let field = DragValue::new(v).custom_formatter(|v, places| crate::i18n::number(v, *places.end() as i32)).custom_parser(crate::i18n::parse_number);
         ui.add(setup(field.range(range).speed(step / 5.0)))
     };
-    let mut changed = false;
     for up in [true, false] {
         let half = Rect::from_min_size(pos2(field.right(), if up { rect.top() } else { rect.center().y }), vec2(ARROWS, h / 2.0));
-        // am Anschlag ist der Pfeil grau und reagiert nicht
+        // kein Halt für den Tabulator, wie in Word; am Anschlag ist der Pfeil grau und reagiert nicht
         let on = enabled && if up { v.to_f64() < hi } else { v.to_f64() > lo };
-        let r = ui.interact(half, resp.id.with(("spin", up)), if on { Sense::click() } else { Sense::hover() });
+        let r = ui.interact(half, resp.id.with(("spin", up)), if on { Sense::CLICK } else { Sense::hover() });
         let name = crate::i18n::tr(if up { "Pfeil nach oben" } else { "Pfeil nach unten" });
         r.widget_info(|| egui::WidgetInfo { label: Some(name.into()), ..egui::WidgetInfo::new(egui::Role::SpinButton) });
         if r.hovered() && on {
@@ -56,14 +88,11 @@ pub fn spin<N: Numeric>(ui: &mut Ui, v: &mut N, range: RangeInclusive<N>, step: 
         }
         small_chevron(ui.painter(), half.center() + vec2(-1.0, if up { 1.0 } else { -1.0 }), up, if on { k.text } else { k.disabled });
         if r.clicked() {
-            // auf ganze Schritte, damit aus 3,17 cm 3,2 cm werden
-            let n = v.to_f64() / step;
-            let n = if up { (n + 1e-6).floor() + 1.0 } else { (n - 1e-6).ceil() - 1.0 };
-            let new = (n * step).clamp(lo, hi);
-            if new != v.to_f64() {
-                *v = N::from_f64(new);
-                changed = true;
-            }
+            changed |= step_to(v, step, up, lo, hi);
+        }
+        // wer gerade im Feld schreibt, bleibt beim Klick auf den Pfeil darin
+        if r.clicked() && ui.memory(|m| m.had_focus_last_frame(resp.id)) {
+            crate::app::dialog::focus_all(ui.ctx(), &resp);
         }
     }
     let (focus, hot) = (resp.has_focus(), resp.hovered() && enabled);

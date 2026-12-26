@@ -181,6 +181,79 @@ fn dialogs_open_with_the_cursor_in_the_first_field() {
     }
 }
 
+/// „Tabelle einfügen“ wie in Word nur mit der Tastatur: Spalten, Tabulator, Zeilen, Eingabetaste.
+#[test]
+fn a_table_is_inserted_by_typing_its_size() {
+    let mut p = surface("Tabelle einfügen");
+    p.frames(vec![], 2);
+    p.frames(vec![Event::Text("3".into())], 2);
+    plain(&mut p, Key::Tab, Modifiers::NONE);
+    // die kleinen Pfeile am Feld sind kein eigener Halt, ↑ und ↓ gehen eine ganze Zeile weiter
+    p.frames(vec![Event::Text("4".into())], 2);
+    plain(&mut p, Key::ArrowUp, Modifiers::NONE);
+    plain(&mut p, Key::ArrowUp, Modifiers::NONE);
+    plain(&mut p, Key::ArrowDown, Modifiers::NONE);
+    plain(&mut p, Key::Enter, Modifiers::NONE);
+    p.frames(vec![], 4);
+    let sizes: Vec<_> = p.app.s.map.nodes.iter().filter_map(|n| n.table.as_ref()).map(|t| (t[0].len(), t.len())).collect();
+    assert!(sizes.contains(&(3, 5)), "{sizes:?}");
+}
+
+/// Optionsfelder: ↓ geht zum nächsten und wählt es, Tab geht nur weiter.
+#[test]
+fn arrow_keys_choose_an_option() {
+    let mut p = surface("Tabelle in Text");
+    let picked = |p: &mut Probe| match &p.app.tbl.dlg {
+        Some(table_ui::TableDlg::ToText { sep, .. }) => *sep,
+        _ => panic!("Fenster fehlt"),
+    };
+    let start = picked(&mut p);
+    plain(&mut p, Key::Tab, Modifiers::NONE);
+    plain(&mut p, Key::Tab, Modifiers::NONE);
+    assert_eq!(picked(&mut p), start);
+    plain(&mut p, Key::ArrowDown, Modifiers::NONE);
+    let after = picked(&mut p);
+    assert_ne!(after, start);
+    plain(&mut p, Key::ArrowUp, Modifiers::NONE);
+    assert_ne!(picked(&mut p), after);
+}
+
+/// Zahlen im Fenster „Farben“ und das Feld neben einem Regler: ↑ und ↓ gehen einen ganzen Schritt.
+#[test]
+fn arrow_keys_step_every_number_field() {
+    let mut p = surface("Farben");
+    let near = |p: &mut Probe| {
+        let texts = p.frames(vec![], 1).1;
+        let label = texts.iter().find(|t| t.1 == "Rot").unwrap().0;
+        let field = texts.iter().filter(|t| t.0.left() > label.right() && t.0.y_range().contains(label.center().y)).min_by(|a, b| a.0.left().total_cmp(&b.0.left())).unwrap();
+        (field.0.center(), field.1.parse::<i32>().unwrap())
+    };
+    let (at, before) = near(&mut p);
+    p.click(at);
+    let (key, step) = if before < 255 { (Key::ArrowUp, 1) } else { (Key::ArrowDown, -1) };
+    plain(&mut p, key, Modifiers::NONE);
+    assert_eq!(near(&mut p).1, before + step);
+
+    let ctx = egui::Context::default();
+    let (mut v, mut field) = (40.0f32, None);
+    let frame = |events: Vec<Event>, v: &mut f32| {
+        let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(400.0, 200.0))), events, ..Default::default() };
+        let mut changed = false;
+        ctx.run_ui(input, |ui| changed = ui.add(syslook::Slider::new(v, 0.0..=100.0).step_by(5.0)).changed()).textures_delta.clear();
+        changed
+    };
+    for _ in 0..8 {
+        let key = |key| Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE };
+        frame(vec![key(Key::Tab)], &mut v);
+        frame(vec![], &mut v);
+        if ctx.text_edit_focused() {
+            field = Some(frame(vec![key(Key::ArrowUp)], &mut v));
+            break;
+        }
+    }
+    assert_eq!((field, v), (Some(true), 45.0));
+}
+
 /// Ist das Bild selbst 3:2, passt auch der ganze Ausschnitt zu 3:2; gewählt ist trotzdem nur eines.
 #[test]
 fn only_one_aspect_ratio_is_chosen() {

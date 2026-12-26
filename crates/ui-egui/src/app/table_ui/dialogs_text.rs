@@ -199,7 +199,8 @@ impl Mindfrei {
         let ok = separator(&separator_id(sep, &other)).is_some();
         let r = Dialog::new(tr("Text in Tabelle umwandeln")).width(280.0).button_if("OK", Role::Default, gate(ok, NO_SEPARATOR)).button("Abbrechen", Role::Cancel).show(ctx, |ui| {
             heading(ui, "Tabellengröße");
-            number(ui, "Spaltenanzahl:", &mut cols, MAX_COLS);
+            let first = number(ui, "Spaltenanzahl:", &mut cols, MAX_COLS);
+            crate::app::dialog::first_field(ui, &first);
             heading(ui, "Text trennen bei");
             separator_choice(ui, &mut sep, &mut other);
         });

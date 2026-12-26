@@ -49,9 +49,11 @@ impl Mindfrei {
         #[cfg(target_arch = "wasm32")]
         let arg = None;
         app.auto_opened = arg.is_none();
+        // verschoben oder gelöscht: ohne Fehlermeldung zur Startseite, dort stehen die übrigen Dateien
+        let (last_file, gone) = still_there(last_file);
         match arg.or(last_file) {
             Some(p) => app.load(PathBuf::from(p)),
-            None if start == behaviour::StartWith::StartPage => app.backstage = Some(backstage::Page::Home),
+            None if gone || start == behaviour::StartWith::StartPage => app.backstage = Some(backstage::Page::Home),
             None if start == behaviour::StartWith::Blank => app.request(Pending::Template(0)),
             None => {}
         }
@@ -465,5 +467,27 @@ impl Mindfrei {
             .and_then(|p| p.file_name())
             .map(|n| n.to_string_lossy().to_string())
             .unwrap_or_else(|| format!("{}.mm", sanitize(&self.s.map.nodes[self.s.map.root].text)))
+    }
+}
+
+/// Die zuletzt geöffnete Datei, falls es sie noch gibt, und ob sie fehlt.
+fn still_there(last: Option<String>) -> (Option<String>, bool) {
+    match last {
+        Some(p) if cfg!(target_arch = "wasm32") || std::path::Path::new(&p).exists() => (Some(p), false),
+        Some(_) => (None, true),
+        None => (None, false),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::still_there;
+
+    #[test]
+    fn a_last_file_that_is_gone_leads_to_the_start_page() {
+        let here = env!("CARGO_MANIFEST_DIR").to_string();
+        assert_eq!(still_there(Some(here.clone())), (Some(here), false));
+        assert_eq!(still_there(Some("/gibt/es/nicht.mm".into())), (None, true));
+        assert_eq!(still_there(None), (None, false));
     }
 }
