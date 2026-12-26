@@ -157,6 +157,7 @@ impl Mindfrei {
             last_find: String::new(),
             extended: Vec::new(),
             replace_notes: false,
+            replace_find_only: false,
             focus_tags: false,
             focus_relation: false,
             present_fit: false,

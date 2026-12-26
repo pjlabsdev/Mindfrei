@@ -1,10 +1,10 @@
 //! Dialoge für Tabellen: einfügen, Zellen einfügen, löschen und teilen, Eigenschaften.
 
-use super::super::dialog::{Dialog, Role};
+use super::super::dialog::{heading, label_width, lead, section, tabs, Dialog, Role};
 use super::super::syslook::SysUi as _;
 use super::*;
 use crate::i18n::tr;
-use egui::{RichText, Ui};
+use egui::Ui;
 use mindfrei_core::table::{HAlign, VAlign, HEIGHT_RANGE, MAX_COLS, MAX_ROWS, WIDTH_RANGE};
 
 /// Offener Dialog mit seinen Eingaben.
@@ -51,18 +51,17 @@ pub(in crate::app) struct Props {
     valign: VAlign,
 }
 
-/// Zahlenfeld mit Beschriftung links, die Felder stehen untereinander.
+/// Beschriftungen vor [`number`]: gleich breit, damit die Felder untereinander stehen.
+const NUMBERS: [&str; 2] = ["Spaltenanzahl:", "Zeilenanzahl:"];
+
+/// Zahlenfeld mit Beschriftung links.
 pub(super) fn number(ui: &mut Ui, label: &str, v: &mut usize, max: usize) -> egui::Response {
     crate::app::syslook::field_row(ui, |ui| {
-        crate::app::syslook::field_label(ui, 150.0, tr(label));
+        let w = label_width(ui, &NUMBERS);
+        crate::app::syslook::field_label(ui, w, tr(label));
         crate::app::syslook::spin(ui, v, 1..=max, 1.0, 70.0, |d| d)
     })
     .inner
-}
-
-pub(super) fn heading(ui: &mut Ui, text: &str) {
-    ui.add_space(4.0);
-    ui.label(RichText::new(tr(text)).strong().size(12.5));
 }
 
 fn size_field(ui: &mut Ui, label: &str, v: &mut Option<f32>, range: (f32, f32), default: f32) {
@@ -189,28 +188,22 @@ impl Mindfrei {
     fn props_dialog(&mut self, ctx: &egui::Context, mut p: Props) -> Option<TableDlg> {
         let before = p.clone();
         let (id, a) = self.table_target()?;
-        let r = Dialog::new(tr("Tabelleneigenschaften")).width(360.0).button("OK", Role::Default).button("Abbrechen", Role::Cancel).show(ctx, |ui| {
-            let k = super::super::ribbon::Tok::palette(ui.visuals().dark_mode);
-            ui.horizontal(|ui| {
-                ui.spacing_mut().item_spacing.x = 18.0;
-                for (i, l) in ["Tabelle", "Zeile", "Spalte", "Zelle"].iter().enumerate() {
-                    if super::super::syslook::page_tab(ui, &k, p.page == i, tr(l), 13.0) {
-                        p.page = i;
-                    }
-                }
-            });
-            ui.add_space(8.0);
-            ui.allocate_ui(vec2(360.0, 150.0), |ui| {
-                ui.set_min_height(150.0);
-                match p.page {
+        let r = Dialog::new(tr("Tabelleneigenschaften")).width(400.0).button("OK", Role::Default).button("Abbrechen", Role::Cancel).show(ctx, |ui| {
+            let names = [tr("Tabelle"), tr("Zeile"), tr("Spalte"), tr("Zelle")];
+            let mut page = p.page;
+            tabs(ui, &mut page, &[(0, names[0]), (1, names[1]), (2, names[2]), (3, names[3])], |ui, page| {
+                ui.set_min_height(170.0);
+                match page {
                     0 => {
                         heading(ui, "Ausrichtung im Thema");
                         ui.horizontal(|ui| {
                             for (l, v) in [("Automatisch", None), ("Links", Some(HAlign::Left)), ("Zentriert", Some(HAlign::Center)), ("Rechts", Some(HAlign::Right))] {
-                                ui.sys_radio_value(&mut p.align, v, tr(l));
+                                if super::align_tile::show(ui, p.align == v, v, tr(l)).clicked() {
+                                    p.align = v;
+                                }
                             }
                         });
-                        heading(ui, "Standardmäßige Zellenbegrenzungen");
+                        section(ui, "Standardmäßige Zellenbegrenzungen");
                         let mut own = p.margin.is_some();
                         if ui.sys_checkbox(&mut own, tr("Eigene Abstände")).changed() {
                             p.margin = own.then_some((7.0, 2.4));
@@ -219,7 +212,8 @@ impl Mindfrei {
                         ui.gated(gate(own, gates::UNDER), "Eigene Abstände", |ui| {
                             for (l, v) in [("Links und rechts:", &mut m.0), ("Oben und unten:", &mut m.1)] {
                                 crate::app::syslook::field_row(ui, |ui| {
-                                    crate::app::syslook::field_label(ui, 120.0, tr(l));
+                                    let w = label_width(ui, &["Links und rechts:", "Oben und unten:"]);
+                                    crate::app::syslook::field_label(ui, w, tr(l));
                                     crate::app::syslook::cm_field(ui, v, 0.0..=60.0);
                                 });
                             }
@@ -227,11 +221,13 @@ impl Mindfrei {
                         p.margin = own.then_some(m);
                     }
                     1 => {
-                        ui.label(if a.0 == a.2 { crate::i18n::trf("Zeile {}", &[&(a.0 + 1)]) } else { crate::i18n::trf("Zeilen {} bis {}", &[&(a.0 + 1), &(a.2 + 1)]) });
+                        let head = if a.0 == a.2 { crate::i18n::trf("Zeile {}", &[&(a.0 + 1)]) } else { crate::i18n::trf("Zeilen {} bis {}", &[&(a.0 + 1), &(a.2 + 1)]) };
+                        ui.label(lead(ui, head));
                         size_field(ui, "Mindesthöhe festlegen:", &mut p.height, HEIGHT_RANGE, 24.0);
                     }
                     2 => {
-                        ui.label(if a.1 == a.3 { crate::i18n::trf("Spalte {}", &[&(a.1 + 1)]) } else { crate::i18n::trf("Spalten {} bis {}", &[&(a.1 + 1), &(a.3 + 1)]) });
+                        let head = if a.1 == a.3 { crate::i18n::trf("Spalte {}", &[&(a.1 + 1)]) } else { crate::i18n::trf("Spalten {} bis {}", &[&(a.1 + 1), &(a.3 + 1)]) };
+                        ui.label(lead(ui, head));
                         size_field(ui, "Bevorzugte Breite:", &mut p.width, WIDTH_RANGE, 100.0);
                     }
                     _ => {
@@ -242,6 +238,7 @@ impl Mindfrei {
                     }
                 }
             });
+            p.page = page;
         });
         if !r.is("OK") {
             return (!r.cancel).then_some(TableDlg::Props(p));

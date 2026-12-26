@@ -30,7 +30,7 @@ impl Batch {
             ui.add_space(8.0);
             egui::Grid::new("pj_batch").num_columns(2).spacing(vec2(12.0, 9.0)).show(ui, |ui| {
                 let all = || std::iter::once(("pdf", "PDF-Dokument")).chain(IMAGE_TYPES.iter().map(|t| (t.0, t.1))).chain(FILE_TYPES.iter().flat_map(|g| g.1).map(|t| (t.0, t.1)));
-                ui.label(tr("Format"));
+                ui.label(tr("Format:"));
                 let now = all().find(|t| t.0 == self.format).map_or(String::new(), |t| with_ext(t.0, t.1));
                 crate::app::syslook::combo("pj_batch_fmt").width(240.0).selected_text(now).show_ui(ui, |ui| {
                     for (ext, name) in all() {
@@ -38,7 +38,7 @@ impl Batch {
                     }
                 });
                 ui.end_row();
-                ui.label(tr("Inhalt"));
+                ui.label(tr("Inhalt:"));
                 ui.gated(gate(self.drawn(), "Dieses Dateiformat enthält immer alle Punkte"), "Inhalt", |ui| {
                     let shown = if self.drawn() { self.view } else { Shown::Map };
                     crate::app::syslook::combo("pj_batch_view").width(240.0).selected_text(tr(if self.drawn() { shown.name() } else { "Alle Punkte" })).show_ui(ui, |ui| {
@@ -48,7 +48,7 @@ impl Batch {
                     });
                 });
                 ui.end_row();
-                ui.label(tr("Seiten"));
+                ui.label(tr("Seiten:"));
                 ui.horizontal(|ui| {
                     ui.sys_radio_value(&mut self.current_only, false, tr("Alle"));
                     ui.sys_radio_value(&mut self.current_only, true, tr("Nur die zuletzt gezeigte"));

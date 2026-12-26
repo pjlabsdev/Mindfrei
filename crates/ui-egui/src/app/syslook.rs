@@ -67,12 +67,11 @@ impl Look {
         }
     }
 
-    /// Rundung von Schaltflächen bei Höhe `h`
-    pub fn button_radius(self, h: f32) -> CornerRadius {
+    /// Rundung der Schaltflächen in Dialogen
+    pub fn button_radius(self) -> CornerRadius {
         CornerRadius::same(match self {
-            Look::Mac => (h / 2.0) as u8,
+            Look::Mac | Look::Gnome => 6,
             Look::Windows => 4,
-            Look::Gnome => 6,
             Look::Kde => 3,
         })
     }

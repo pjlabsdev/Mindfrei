@@ -9,6 +9,7 @@ use draw::TableHit;
 use mindfrei_core::table::{fmt_of, LineKind, Look, Table};
 use serde_json::Value as Json;
 
+mod align_tile;
 mod canvas;
 mod cells;
 mod dialogs;

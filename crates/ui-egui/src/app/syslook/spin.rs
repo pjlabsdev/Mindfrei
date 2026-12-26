@@ -10,6 +10,8 @@ use std::ops::RangeInclusive;
 pub const CM: f32 = 2.54 / 72.0;
 /// Breite der Spalte mit den beiden Pfeilen
 const ARROWS: f32 = 15.0;
+/// In Dialogen auf dem Mac stehen die Pfeile neben dem Feld: Breite und Abstand
+const STEPPER: (f32, f32) = (18.0, 5.0);
 
 fn small_chevron(p: &Painter, c: Pos2, up: bool, color: Color32) {
     let h = if up { -1.4 } else { 1.4 };
@@ -53,10 +55,18 @@ pub fn spin<N: Numeric>(ui: &mut Ui, v: &mut N, range: RangeInclusive<N>, step: 
     let k = Tok::palette(ui.visuals().dark_mode);
     let h = super::field_height(ui);
     let enabled = ui.is_enabled();
-    let (rect, _) = ui.allocate_exact_size(vec2(width, h), Sense::hover());
+    let beside = crate::app::dialog::mac_style(ui);
+    let (arrows, gap) = if beside { STEPPER } else { (ARROWS, 0.0) };
+    let (all, _) = ui.allocate_exact_size(vec2(width + if beside { gap + 4.0 } else { 0.0 }, h), Sense::hover());
+    let steps = Rect::from_min_max(pos2(all.right() - arrows, all.top()), all.max);
+    let rect = if beside { Rect::from_min_max(all.min, pos2(steps.left() - gap, all.bottom())) } else { all };
+    if beside {
+        let fill = if k.dark { Color32::from_white_alpha(26) } else { k.card };
+        ui.painter().rect(steps, 5.0, fill, if k.dark { Stroke::NONE } else { Stroke::new(1.0, k.input_border) }, StrokeKind::Inside);
+    }
     let frame = ui.painter().add(Shape::Noop);
     let (lo, hi) = (range.start().to_f64(), range.end().to_f64());
-    let field = Rect::from_min_max(rect.min, pos2(rect.right() - ARROWS, rect.bottom()));
+    let field = Rect::from_min_max(rect.min, pos2(if beside { rect.right() } else { steps.left() }, rect.bottom()));
     let mut changed = false;
     // eigene Fläche: die Marke der Zeile bleibt hinter dem ganzen Feld samt Pfeilen
     let mut resp = {
@@ -77,7 +87,7 @@ pub fn spin<N: Numeric>(ui: &mut Ui, v: &mut N, range: RangeInclusive<N>, step: 
         ui.add(setup(field.range(range).speed(step / 5.0)))
     };
     for up in [true, false] {
-        let half = Rect::from_min_size(pos2(field.right(), if up { rect.top() } else { rect.center().y }), vec2(ARROWS, h / 2.0));
+        let half = Rect::from_min_size(pos2(steps.left(), if up { rect.top() } else { rect.center().y }), vec2(arrows, h / 2.0));
         // kein Halt für den Tabulator, wie in Word; am Anschlag ist der Pfeil grau und reagiert nicht
         let on = enabled && if up { v.to_f64() < hi } else { v.to_f64() > lo };
         let r = ui.interact(half, resp.id.with(("spin", up)), if on { Sense::CLICK } else { Sense::hover() });
@@ -86,7 +96,7 @@ pub fn spin<N: Numeric>(ui: &mut Ui, v: &mut N, range: RangeInclusive<N>, step: 
         if r.hovered() && on {
             ui.painter().rect_filled(half.shrink(1.0), 2.0, k.hover);
         }
-        small_chevron(ui.painter(), half.center() + vec2(-1.0, if up { 1.0 } else { -1.0 }), up, if on { k.text } else { k.disabled });
+        small_chevron(ui.painter(), half.center() + vec2(if beside { 0.0 } else { -1.0 }, if up { 1.0 } else { -1.0 }), up, if on { k.text } else { k.disabled });
         if r.clicked() {
             changed |= step_to(v, step, up, lo, hi);
         }

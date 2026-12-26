@@ -32,7 +32,10 @@ fn indented(ui: &mut Ui, label_w: f32, label: &str, add: impl FnOnce(&mut Ui)) {
     field_row(ui, |ui| {
         let gap = std::mem::take(&mut ui.spacing_mut().item_spacing.x);
         ui.add_space(INDENT);
-        field_label(ui, label_w - INDENT, tr(label));
+        // rechtsbündig braucht die Beschriftung Abstand zum Feld
+        let air = if crate::app::dialog::mac_style(ui) { 8.0 } else { 0.0 };
+        field_label(ui, label_w - INDENT - air, tr(label));
+        ui.add_space(air);
         ui.spacing_mut().item_spacing.x = gap;
         add(ui);
     });

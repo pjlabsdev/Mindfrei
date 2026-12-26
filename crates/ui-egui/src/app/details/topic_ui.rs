@@ -1,13 +1,10 @@
 //! Seiten „Schriftart“ und „Absatz“.
 
 use super::*;
+use crate::app::dialog::label_width;
 
 fn some(s: &str) -> Option<String> {
     Some(s.to_string())
-}
-
-fn grid(ui: &mut Ui, id: &str, add: impl FnOnce(&mut Ui)) {
-    egui::Grid::new(id).num_columns(2).spacing(vec2(14.0, 8.0)).min_col_width(110.0).show(ui, add);
 }
 
 /// Kontrollkästchen mit Zahlenfeld: aus = wie das Design
@@ -36,32 +33,39 @@ impl TopicFormat {
     }
 
     fn font_ui(&mut self, app: &mut Mindfrei, ui: &mut Ui) {
-        grid(ui, "dlg_font", |ui| {
-            ui.label(tr("Schriftart:"));
-            let shown = self.font.clone().unwrap_or_else(|| self.map_font.clone());
-            if let Some(f) = ribbon::font_picker(ui, "dlg_font_family", &shown, self.font.is_none(), true, true) {
-                self.font = f;
-            }
-            ui.end_row();
-            ui.label(tr("Schriftschnitt:"));
-            self.style_choice(ui);
-            ui.end_row();
-            ui.label(tr("Schriftgrad:"));
-            // gilt schon beim Tippen, damit ein Klick auf OK die Größe übernimmt
-            if let Some(v) = syslook::size_box(ui, (), self.size, syslook::Take::Typing) {
-                self.size = v;
-            }
-            ui.end_row();
-            ui.label(tr("Schriftfarbe:"));
-            color_list(app, ui, &mut self.color, "Automatisch");
-            ui.end_row();
+        ui.horizontal_top(|ui| {
+            ui.spacing_mut().item_spacing.x = 16.0;
+            below(ui, "Schriftart:", |ui| {
+                let shown = self.font.clone().unwrap_or_else(|| self.map_font.clone());
+                if let Some(f) = ribbon::font_picker(ui, "dlg_font_family", &shown, self.font.is_none(), true, true) {
+                    self.font = f;
+                }
+            });
+            below(ui, "Schriftschnitt:", |ui| self.style_choice(ui));
+            below(ui, "Schriftgrad:", |ui| {
+                // gilt schon beim Tippen, damit ein Klick auf OK die Größe übernimmt
+                if let Some(v) = syslook::size_box(ui, (), self.size, syslook::Take::Typing) {
+                    self.size = v;
+                }
+            });
         });
-        heading(ui, "Effekte");
+        ui.add_space(4.0);
+        ui.horizontal_top(|ui| {
+            ui.spacing_mut().item_spacing.x = 16.0;
+            below(ui, "Schriftfarbe:", |ui| color_list(app, ui, &mut self.color, "Automatisch"));
+            below(ui, "Unterstreichung:", |ui| {
+                let name = |on: bool| tr(if on { "Einfach" } else { "(ohne)" });
+                syslook::combo("dlg_underline").width(130.0).selected_text(name(self.underline)).show_ui(ui, |ui| {
+                    for on in [false, true] {
+                        ui.selectable_value(&mut self.underline, on, name(on));
+                    }
+                });
+            });
+        });
+        section(ui, "Effekte");
         // zwei Spalten wie in Word
         egui::Grid::new("dlg_font_effects").num_columns(2).min_col_width(170.0).show(ui, |ui| {
-            ui.sys_checkbox(&mut self.underline, tr("Unterstrichen"));
             ui.sys_checkbox(&mut self.strike, tr("Durchgestrichen"));
-            ui.end_row();
             // höchstens eins von beiden, wie in Word; in Tabellenzellen gibt es sie nicht
             for (mode, label) in [("super", "Hochgestellt"), ("sub", "Tiefgestellt")] {
                 let mut on = self.script == mode;
@@ -70,9 +74,13 @@ impl TopicFormat {
                     self.script = if on { mode } else { "normal" };
                 }
                 r.tip(tr("Ziffern und + − = ( ) hoch- oder tiefstellen"));
+                ui.end_row();
+                if mode == "super" {
+                    ui.label("");
+                }
             }
         });
-        heading(ui, "Vorschau");
+        section(ui, "Vorschau");
         self.preview(ui);
     }
 
@@ -84,7 +92,7 @@ impl TopicFormat {
         let mut cur = (self.bold || self.always_bold, self.italic);
         let shown = items.iter().find(|s| s.1 == cur).map_or("–", |s| crate::i18n::trc("Schriftschnitt", s.0));
         let before = cur;
-        let r = syslook::combo("dlg_font_style").width(158.0).selected_text(shown).show_ui(ui, |ui| {
+        let r = syslook::combo("dlg_font_style").width(130.0).selected_text(shown).show_ui(ui, |ui| {
             for (l, v) in items {
                 ui.selectable_value(&mut cur, v, crate::i18n::trc("Schriftschnitt", l));
             }
@@ -115,34 +123,93 @@ impl TopicFormat {
         let mut job = egui::text::LayoutJob::single_section(text, format);
         job.wrap = egui::text::TextWrapping::truncate_at_width(r.width() - 16.0);
         let g = p.layout_job(job);
-        p.galley(r.center() - g.size() / 2.0, g, color);
+        let at = Rect::from_center_size(r.center(), g.size());
+        // Grundlinie links und rechts vom Text, wie in Word
+        let y = at.top() + g.rows.first().map_or(at.height() * 0.8, |row| row.pos.y + row.glyphs.first().map_or(at.height() * 0.8, |g| g.pos.y));
+        let ink = Stroke::new(1.0, Color32::from_gray(0x24));
+        let len = (at.left() - 14.0 - r.left()).min(90.0);
+        if len > 8.0 {
+            p.hline(r.left() + 2.0..=r.left() + len, y, ink);
+            p.hline(r.right() - len..=r.right() - 2.0, y, ink);
+        }
+        p.galley(at.min, g, color);
     }
 
     fn paragraph_ui(&mut self, ui: &mut Ui) {
-        grid(ui, "dlg_par", |ui| {
-            ui.label(tr("Ausrichtung:"));
+        let w = label_width(ui, &["Ausrichtung:", "Zeilenabstand:"]);
+        heading(ui, "Allgemein");
+        syslook::field_row(ui, |ui| {
+            syslook::field_label(ui, w, tr("Ausrichtung:"));
             choice(ui, "dlg_align", &mut self.align, &[("Automatisch", None), ("Linksbündig", some("left")), ("Zentriert", some("center")), ("Rechtsbündig", some("right"))]);
-            ui.end_row();
-            ui.label(tr("Zeilenabstand:"));
-            syslook::field_row(ui, |ui| {
-                syslook::spin(ui, &mut self.spacing, 0.8..=3.0, 0.05, 70.0, |d| d.max_decimals(2));
-                for v in mindfrei_core::look::LINE_SPACINGS {
-                    if ui.selectable_label((self.spacing - v).abs() < 0.01, crate::i18n::number(f64::from(v), 2)).clicked() {
-                        self.spacing = v;
-                    }
-                }
-            });
-            ui.end_row();
         });
-        heading(ui, "Größe");
+        section(ui, "Abstand");
+        syslook::field_row(ui, |ui| {
+            syslook::field_label(ui, w, tr("Zeilenabstand:"));
+            self.spacing_choice(ui);
+            ui.add_space(8.0);
+            ui.label(tr("Maß:"));
+            syslook::spin(ui, &mut self.spacing, 0.8..=3.0, 0.05, 66.0, |d| d.max_decimals(2));
+        });
+        section(ui, "Größe");
         self.size_rows(ui);
+        section(ui, "Vorschau");
+        self.paragraph_preview(ui);
+    }
+
+    /// Zeilenabstand als Liste wie in Word; „Mehrfach“ steht für jedes andere Maß.
+    fn spacing_choice(&mut self, ui: &mut Ui) {
+        const STEPS: [(&str, f32); 3] = [("Einfach", 1.0), ("1,5 Zeilen", 1.5), ("Doppelt", 2.0)];
+        let is = |s: f32| (self.spacing - s).abs() < 0.01;
+        let shown = STEPS.iter().find(|s| is(s.1)).map_or("Mehrfach", |s| s.0);
+        let mut to = None;
+        syslook::combo("dlg_spacing").width(110.0).selected_text(tr(shown)).show_ui(ui, |ui| {
+            for (l, v) in STEPS {
+                if ui.selectable_label(is(v), tr(l)).clicked() {
+                    to = Some(v);
+                }
+            }
+            if ui.selectable_label(shown == "Mehrfach", tr("Mehrfach")).clicked() && shown != "Mehrfach" {
+                to = Some(1.15);
+            }
+        });
+        self.spacing = to.unwrap_or(self.spacing);
     }
 
     fn size_rows(&mut self, ui: &mut Ui) {
-        grid(ui, "dlg_size", |ui| {
+        egui::Grid::new("dlg_size").num_columns(2).spacing(vec2(14.0, 6.0)).min_col_width(110.0).show(ui, |ui| {
             optional(ui, "Textbreite", &mut self.width, 160.0, 20.0..=2000.0);
             optional(ui, "Mindesthöhe", &mut self.height, 40.0, 8.0..=2000.0);
             optional(ui, "Innenrand", &mut self.padding, 10.0, 0.0..=80.0);
         });
+    }
+
+    /// Ausrichtung und Zeilenabstand an einem kleinen Absatz, davor ein blasser zum Vergleich
+    fn paragraph_preview(&self, ui: &mut Ui) {
+        let (r, _) = ui.allocate_exact_size(vec2(ui.available_width(), 92.0), Sense::hover());
+        let p = ui.painter().with_clip_rect(r);
+        p.rect(r, 2.0, Color32::WHITE, Stroke::new(1.0, ui.visuals().widgets.noninteractive.bg_stroke.color), StrokeKind::Inside);
+        let halign = match self.align.as_deref() {
+            Some("center") => egui::Align::Center,
+            Some("right") => egui::Align::Max,
+            _ => egui::Align::Min,
+        };
+        let inner = r.shrink2(vec2(22.0, 8.0));
+        let mut top = inner.top();
+        for (key, n, grey, spacing) in [("Vorhergehender Absatz", 5, 0xB4, 1.0), ("Beispieltext", 14, 0x24, self.spacing)] {
+            let color = Color32::from_gray(grey);
+            let text = vec![tr(key); n].join(" ");
+            let format = egui::TextFormat { font_id: FontId::proportional(9.0), color, line_height: Some(11.0 * spacing), ..Default::default() };
+            let mut job = egui::text::LayoutJob::single_section(text, format);
+            (job.wrap.max_width, job.halign) = (inner.width(), halign);
+            let g = p.layout_job(job);
+            let x = match halign {
+                egui::Align::Min => inner.left(),
+                egui::Align::Center => inner.center().x,
+                egui::Align::Max => inner.right(),
+            };
+            let h = g.size().y;
+            p.galley(pos2(x, top), g, color);
+            top += h + 2.0;
+        }
     }
 }

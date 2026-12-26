@@ -252,7 +252,7 @@ impl Mindfrei {
                     let field = ui.add(egui::TextEdit::multiline(text).desired_rows(8).desired_width(380.0));
                     super::dialog::first_field(ui, &field);
                     ui.add_space(4.0);
-                    ui.label(RichText::new(crate::i18n::tr("Als:")).strong());
+                    ui.label(crate::app::dialog::lead(ui, crate::i18n::tr("Als:")));
                     for (m, l) in [("outline", "Als Gliederung"), ("single", "Als ein Thema"), ("lines", "Jede Zeile ein Thema"), ("table", "Als Tabelle"), ("plain", "Nur Text in das Thema")] {
                         ui.sys_radio_value(mode, m, crate::i18n::tr(l));
                     }

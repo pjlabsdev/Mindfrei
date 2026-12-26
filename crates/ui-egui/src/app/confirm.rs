@@ -19,7 +19,7 @@ impl Mindfrei {
                         }
                     });
                     ui.separator();
-                    ui.label(egui::RichText::new(crate::i18n::tr("Eigene Tastenkürzel")).strong());
+                    ui.label(crate::app::dialog::lead(ui, crate::i18n::tr("Eigene Tastenkürzel")));
                     self.custom_keys_ui(ui);
                 });
             });
@@ -63,7 +63,7 @@ impl Mindfrei {
             .button("Nicht speichern", Role::Plain)
             .button("Abbrechen", Role::Cancel)
             .show(ctx, |ui| {
-                ui.label(egui::RichText::new(crate::i18n::trf("Möchten Sie die Änderungen an „{}“ speichern?", &[&name])).strong());
+                ui.label(crate::app::dialog::lead(ui, crate::i18n::trf("Möchten Sie die Änderungen an „{}“ speichern?", &[&name])));
                 ui.add_space(2.0);
                 dialog::hint(ui, crate::i18n::tr("Wenn Sie nicht speichern, gehen Ihre Änderungen verloren."));
                 if let Some(e) = &error {
@@ -104,7 +104,7 @@ impl Mindfrei {
             .button("Überschreiben", Role::Plain)
             .button("Abbrechen", Role::Cancel)
             .show(ctx, |ui| {
-                ui.label(egui::RichText::new(crate::i18n::trf("„{}“ wurde inzwischen von einem anderen Programm geändert.", &[&name])).strong());
+                ui.label(crate::app::dialog::lead(ui, crate::i18n::trf("„{}“ wurde inzwischen von einem anderen Programm geändert.", &[&name])));
                 ui.add_space(2.0);
                 dialog::hint(ui, crate::i18n::tr("Beim Überschreiben gehen die Änderungen des anderen Programms verloren. Unter anderem Namen bleiben beide Fassungen erhalten."));
             });

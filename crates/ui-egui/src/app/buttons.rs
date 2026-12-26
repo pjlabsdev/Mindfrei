@@ -452,7 +452,7 @@ const EXPECTED_NO_EFFECT: &[&str] = &[
     "Gantt: Ganzer Plan",
     "Gantt: Zeitachse im Einzelnen einstellen: Jahr, Kalenderwochen und Heute-Linie › KW 52",
     "Gantt: Zeitachse im Einzelnen einstellen: Jahr, Kalenderwochen und Heute-Linie › Zeitachse",
-    "Gantt: Balken im Einzelnen einstellen: Form, Farbe und Fortschritt der Sammelbalken, kritischer Pfad, Überfälliges und Basisplan › 18 Balken",
+    "Gantt: Balken im Einzelnen einstellen: Form, Farbe und Fortschritt der Sammelbalken, kritischer Pfad, Überfälliges und Basisplan › 22 23 Balken",
     "Gantt: Balken im Einzelnen einstellen: Form, Farbe und Fortschritt der Sammelbalken, kritischer Pfad, Überfälliges und Basisplan › Wie der Ast",
     "Gantt: 05.01.2026 – 05.02.2026 · 24 AT",
     "Start: AaBb Standard",

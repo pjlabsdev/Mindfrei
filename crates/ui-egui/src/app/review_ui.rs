@@ -137,15 +137,31 @@ impl Mindfrei {
         let c = self.s.map.count_words(&ids, self.review.count_notes);
         // wie in Word schließen Eingabetaste und Esc das Fenster
         let r = Dialog::new(tr("Wörter zählen")).width(300.0).button("Schließen", Role::Default).show(ctx, |ui| {
-            ui.label(egui::RichText::new(tr(if some { "Ausgewählte Punkte" } else { "Ganze Map" })).weak());
-            ui.add_space(4.0);
-            egui::Grid::new("pj_words").num_columns(2).spacing(vec2(24.0, 6.0)).show(ui, |ui| {
-                for (name, n) in [("Punkte", c.topics), ("Wörter", c.words), ("Zeichen (ohne Leerzeichen)", c.chars), ("Zeichen (mit Leerzeichen)", c.chars_with_spaces)] {
-                    ui.label(tr(name));
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| ui.label(egui::RichText::new(n.to_string()).strong()));
-                    ui.end_row();
-                }
-            });
+            ui.label(crate::i18n::trf("Statistik ({}):", &[&tr(if some { "Ausgewählte Punkte" } else { "Ganze Map" })]));
+            let rows = [("Punkte", c.topics), ("Wörter", c.words), ("Zeichen (ohne Leerzeichen)", c.chars), ("Zeichen (mit Leerzeichen)", c.chars_with_spaces)];
+            if super::dialog::mac_style(ui) {
+                // Kasten mit den Namen rechtsbündig vor den Zahlen
+                let w = super::dialog::label_width(ui, &rows.map(|r| r.0)) + 40.0;
+                let k = ribbon::Tok::palette(ui.visuals().dark_mode);
+                egui::Frame::new().fill(k.input_bg).stroke(Stroke::new(1.0, k.input_border)).inner_margin(8.0).show(ui, |ui| {
+                    ui.set_min_width(ui.available_width());
+                    ui.spacing_mut().item_spacing.y = 0.0;
+                    for (name, n) in rows {
+                        ui.horizontal(|ui| {
+                            super::syslook::field_label(ui, w, tr(name));
+                            ui.label(n.to_string());
+                        });
+                    }
+                });
+            } else {
+                egui::Grid::new("pj_words").num_columns(2).spacing(vec2(24.0, 6.0)).show(ui, |ui| {
+                    for (name, n) in rows {
+                        ui.label(tr(name));
+                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| ui.label(n.to_string()));
+                        ui.end_row();
+                    }
+                });
+            }
             ui.add_space(6.0);
             ui.sys_checkbox(&mut self.review.count_notes, tr("Notizen, Callouts und Kommentare mitzählen"));
         });

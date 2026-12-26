@@ -215,7 +215,7 @@ impl ColorDlg {
     /// Eigene Farben: anklicken übernimmt, darunter speichern, umbenennen, löschen.
     fn own(&mut self, app: &mut Mindfrei, ui: &mut Ui) {
         let list = app.own_colors(ui.ctx());
-        ui.label(RichText::new(tr("Eigene Farben")).strong());
+        ui.label(crate::app::dialog::lead(ui, tr("Eigene Farben")));
         if list.is_empty() {
             crate::app::dialog::hint(ui, tr("Noch keine. Farbe einstellen, benennen und speichern: Sie steht dann in jeder Farbauswahl."));
         } else {

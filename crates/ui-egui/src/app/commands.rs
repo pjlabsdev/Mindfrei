@@ -235,6 +235,7 @@ impl Mindfrei {
             "find.replace" => {
                 if self.replace.is_none() {
                     self.replace = Some((self.last_search(), String::new()));
+                    self.replace_find_only = false;
                 } else {
                     self.replace = None;
                 }

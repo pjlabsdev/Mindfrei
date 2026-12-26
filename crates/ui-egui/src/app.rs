@@ -306,6 +306,8 @@ pub struct Mindfrei {
     /// zuletzt gesuchter Text, für Umschalt+F4
     last_find: String,
     replace_notes: bool,
+    /// Fenster „Suchen und Ersetzen“: Registerkarte „Suchen“
+    replace_find_only: bool,
     focus_tags: bool,
     /// Beschriftung der ausgewählten Beziehung in der Seitenleiste ansteuern
     focus_relation: bool,

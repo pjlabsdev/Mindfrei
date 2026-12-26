@@ -633,7 +633,7 @@ Below the preview you can zoom in and out, show the page width or choose **Fit t
 ## Find and replace
 
 - `⌘F` puts the cursor into the search box on the right of the ribbon. Matches are highlighted while you type; `Enter` jumps to the next one. The list on the left shows every match, including those in notes, tables and comments; a click takes you there.
-- `⌘H` opens **Find and replace**. The window stays open while you work in the map. **Find next** shows the next match, **Replace** changes the selected topic and moves on. **Find whole words only** finds “art” but not “party”. `⇧F4` finds the next match without the window.
+- `⌘H` opens **Find and replace**. The window stays open while you work in the map. **Find next** shows the next match, **Replace** changes the selected topic and moves on. **Find whole words only** finds “art” but not “party”. `⇧F4` finds the next match without the window. The **Find** tab in the same window only searches, as in Word.
 
 ## Spelling
 

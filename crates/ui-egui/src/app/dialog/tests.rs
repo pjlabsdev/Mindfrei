@@ -84,3 +84,20 @@ fn tab_stays_inside_the_window() {
     }
     assert!(seen.len() >= 3, "alle Schaltflächen sind erreichbar: {}", seen.len());
 }
+
+/// Registerkarten in einem Fenster wechseln mit einem Klick; Felder dort erkennen, dass sie in einem Dialog stehen.
+#[test]
+fn a_click_changes_the_tab() {
+    let mut p = crate::app::surfaces::start(|p| {
+        p.app.run("find.replace");
+        p.frames(vec![], 3);
+    });
+    assert!(!p.app.replace_find_only);
+    assert!(p.shows("Alle ersetzen"));
+    // auch oben im Menüband steht „Suchen“: das Fenster kommt zuletzt
+    let (_, texts) = p.frames(vec![], 2);
+    let tab = texts.iter().rev().find(|t| t.1 == "Suchen").expect("Registerkarte Suchen").0.center();
+    p.click(tab);
+    assert!(p.app.replace_find_only && p.app.replace.is_some());
+    assert!(!p.shows("Alle ersetzen"));
+}

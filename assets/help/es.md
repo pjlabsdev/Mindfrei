@@ -633,7 +633,7 @@ Debajo de la vista previa puede ampliar y reducir la hoja, mostrarla al ancho de
 ## Buscar y reemplazar
 
 - `⌘F` pone el cursor en el cuadro de búsqueda a la derecha de la cinta. Las coincidencias se resaltan mientras escribe; `Enter` salta a la siguiente. La lista de la izquierda muestra todas las coincidencias, también las de notas, tablas y comentarios; un clic lleva hasta ellas.
-- `⌘H` abre **Buscar y reemplazar**. La ventana sigue abierta mientras trabaja en el mapa. **Buscar siguiente** muestra la siguiente coincidencia; **Reemplazar** cambia el tema seleccionado y continúa. **Solo palabras completas** encuentra «sol», pero no «solar». `⇧F4` busca la siguiente coincidencia sin la ventana.
+- `⌘H` abre **Buscar y reemplazar**. La ventana sigue abierta mientras trabaja en el mapa. **Buscar siguiente** muestra la siguiente coincidencia; **Reemplazar** cambia el tema seleccionado y continúa. **Solo palabras completas** encuentra «sol», pero no «solar». `⇧F4` busca la siguiente coincidencia sin la ventana. La pestaña **Buscar** de la misma ventana solo busca, como en Word.
 
 ## Ortografía
 

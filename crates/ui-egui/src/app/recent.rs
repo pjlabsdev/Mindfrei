@@ -76,7 +76,7 @@ impl Mindfrei {
         use dialog::{Dialog, Role};
         let Some(path) = self.missing.clone() else { return };
         let r = Dialog::new(crate::i18n::tr("Datei nicht gefunden")).width(420.0).button("Aus Liste entfernen", Role::Plain).button("OK", Role::Default).show(ctx, |ui| {
-            ui.label(egui::RichText::new(&path).strong());
+            ui.label(crate::app::dialog::lead(ui, &path));
             ui.add_space(4.0);
             ui.label(crate::i18n::tr("Die Datei wurde verschoben, umbenannt oder gelöscht."));
         });
