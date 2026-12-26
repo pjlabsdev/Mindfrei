@@ -166,3 +166,30 @@ fn windows_side_by_side_scroll_together() {
 fn id_of_window(w: u64) -> ViewportId {
     if w == 0 { ViewportId::ROOT } else { viewport(w) }
 }
+
+/// Speichert jemand anders, bekommen beide Fenster die Änderung. Speichern und Rückgängig gehen danach aus
+/// jedem von ihnen.
+#[test]
+fn what_others_save_reaches_both_windows() {
+    let (mut sim, b) = two();
+    let f = std::env::temp_dir().join(format!("mindfrei-zwei-fenster-{}.mm", std::process::id()));
+    dirty(0);
+    with(0, |a| a.s.save_over(f.clone()).unwrap());
+    sim.run();
+    let mut other = Session::open(&f).unwrap();
+    other.execute("node.addMain", json!({"text": "von außen"})).unwrap();
+    other.execute("file.save", json!({})).unwrap();
+    with(0, |a| a.take_over(&egui::Context::default(), &std::fs::read(&f).unwrap()));
+    sim.run();
+    assert!(texts(b).contains(&"von außen".to_string()));
+    // das andere Fenster kennt die Fassung: Es speichert ohne Rückfrage und nimmt nur Eigenes zurück
+    with(b, |a| a.run("edit.undo"));
+    sim.run();
+    assert!(!texts(b).contains(&"neu".to_string()) && texts(b).contains(&"von außen".to_string()), "{:?}", texts(b));
+    assert!(with(b, |a| a.save(false) && !a.disk_conflict));
+    assert_eq!(texts(0), texts(b));
+    // nur eines sieht nach der Datei, sonst stünde man selbst unter „Auch geöffnet“
+    sim.run();
+    assert_eq!([0, b].map(|w| with(w, |a| a.watch.is_on())), [true, false]);
+    std::fs::remove_file(f).unwrap();
+}

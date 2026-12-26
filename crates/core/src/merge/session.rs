@@ -41,6 +41,11 @@ impl Line {
         self.saved(stand, map);
     }
 
+    /// Dieselbe Fassung mit denselben übernommenen?
+    pub fn same(&self, o: &Line) -> bool {
+        self.stand == o.stand && self.own == o.own && self.taken.len() + self.forgotten == o.taken.len() + o.forgotten
+    }
+
     /// Fassung, die beim Speichern entsteht. Ohne Änderung bleibt es dieselbe.
     pub fn next(&mut self, map: &Map, author: &str) -> Stand {
         if self.settled.as_ref() == Some(map) {

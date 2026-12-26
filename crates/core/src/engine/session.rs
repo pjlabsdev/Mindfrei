@@ -92,7 +92,7 @@ impl Session {
     /// derselbe.
     pub fn follow(&mut self, o: &Session) -> bool {
         let same_steps = self.revision() == o.revision();
-        let same_file = self.path == o.path && self.dirty == o.dirty && self.password == o.password && self.read_only == o.read_only && self.disk == o.disk && self.recorder.is_some() == o.recorder.is_some();
+        let same_file = self.path == o.path && self.dirty == o.dirty && self.password == o.password && self.read_only == o.read_only && self.disk == o.disk && self.recorder.is_some() == o.recorder.is_some() && self.line.same(&o.line);
         if same_steps && same_file && self.map == o.map {
             return false;
         }
@@ -101,7 +101,7 @@ impl Session {
             // mitten im Ziehen: Der Verlauf ist noch derselbe
             self.map = o.map.clone();
             (self.path, self.password, self.disk, self.recorder) = (o.path.clone(), o.password.clone(), o.disk.clone(), o.recorder.clone());
-            (self.dirty, self.dirty_before, self.read_only) = (o.dirty, o.dirty_before, o.read_only);
+            (self.dirty, self.dirty_before, self.read_only, self.line) = (o.dirty, o.dirty_before, o.read_only, o.line.clone());
         } else {
             *self = o.clone();
         }

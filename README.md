@@ -36,10 +36,14 @@ One map, many views: mind map, outline, Gantt, Kanban, brainstorming and present
 ## Features
 
 - **Office-style interface:** title bar with AutoSave, quick access and undo history, ribbon
-  (Home, Insert, Layout, Arrange, Review, View, Slides, Help, plus Format for the selected topics and Gantt in the Gantt view), backstage under "File", KeyTips
+  (Home, Insert, Layout, Arrange, Data, Review, View, Slides, Help, plus Format for the selected topics and Gantt in the Gantt view), backstage under "File", KeyTips
   (Alt or F10), command search (Alt+Q), status bar with zoom, light and dark mode
 - **31 layouts:** mind map, right, left, org chart, tree, timeline, fishbone, matrix in rows or
   columns, tree table, four corners, sunburst, bubbles and more
+- **Several windows:** every mind map in its own window, the same map twice with different views, or two
+  maps side by side that scroll together
+- **Working together:** put the file in a shared cloud folder; changes from others appear in the open map,
+  and Mindfrei merges both versions, including conflicted copies, instead of overwriting one
 - **Free positioning:** drag any topic with its branch, nudge with Ctrl+Alt+arrows, reset the
   position; double-click empty space for a floating topic; floating topics move out of the way
 - **92 design themes and 88 color schemes** (27 of them complete visual ideas, from a transit map or stained glass to an annual report, plus 10 restrained ones for project management), which look the same on screen, in print and in exports, in light and in dark mode, rainbow branches, numbering, backgrounds with
@@ -66,11 +70,12 @@ One map, many views: mind map, outline, Gantt, Kanban, brainstorming and present
 - **42 templates** in 7 categories, each worked out with its own layout, design and content
 - **Data:** filter by tag, icon, assignee or progress, rules that color topics automatically, totals of costs
   or hours on every branch, saved views, continued series, duplicate topics, sources and bibliography (also from Zotero)
-- **Review:** comments with replies, resolving and filters, a list of all search matches, word count
+- **Review:** tracked changes to accept or reject, comments with replies, comparison of two maps, synonyms,
+  accessibility check, reading aloud, a list of all search matches, word count
 - **Spell check** (F7) with the Hunspell dictionaries installed on the system (on macOS otherwise the
-  system spell checker), a personal dictionary and AutoCorrect while typing
+  system spell checker), a personal dictionary and AutoCorrect with your own entries
 - **Versions:** a backup on every save, view and restore earlier versions; merge files, export a
-  single branch, batch export to any format; password protection
+  single branch, batch export to any format; password for opening or only for changing, removal of personal information
 - **Pages:** A0–A5, B0–B5, Letter, Legal, Tabloid, Executive, ANSI C–E or custom, portrait or
   landscape, with header and footer
 - **Screen readers:** works with VoiceOver, Windows Narrator, NVDA and Orca
@@ -122,7 +127,7 @@ environment variable. Configuration for MCP clients:
 `mindfrei-cli` ships next to the app (on macOS in `/Applications/Mindfrei.app/Contents/MacOS/`); if it is not
 on your `PATH`, use its full path as `command`. The AppImage runs it with `cli` as the first argument. File › Settings › Advanced shows the setup with the right path.
 The server works on the saved file. If another program (or the open app) has changed that file in the meantime,
-saving fails instead of overwriting it, unless you pass `"overwrite": true`; the app asks in the same situation.
+saving fails instead of overwriting it, unless you pass `"merge": true` or `"overwrite": true`; the app asks in the same situation.
 It can hold several mind maps at once: `open_map` and `new_map` with `"keep": true`, then `list_maps`, `switch_map` and `close_map`.
 
 ## Download

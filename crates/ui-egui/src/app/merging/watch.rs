@@ -53,6 +53,11 @@ impl Watch {
         (s.path, s.sign) = (None, None);
     }
 
+    #[cfg(test)]
+    pub(in crate::app) fn is_on(&self) -> bool {
+        self.lock().path.is_some()
+    }
+
     fn start(&mut self, ctx: &egui::Context) {
         // Tests sehen selbst nach, sonst hinge ihr Ergebnis an der Uhr
         if self.started || cfg!(any(test, target_arch = "wasm32")) {
@@ -185,7 +190,7 @@ impl Mindfrei {
     }
 
     /// Übernimmt eine Fassung, die jemand anders gerade in dieselbe Datei gespeichert hat.
-    pub(super) fn take_over(&mut self, ctx: &egui::Context, data: &[u8]) {
+    pub(in crate::app) fn take_over(&mut self, ctx: &egui::Context, data: &[u8]) {
         self.s.author = self.comment_author();
         // halb abgeglichen, fremd oder ohne gemeinsamen Stand: beim Speichern fragt Mindfrei
         let Ok(r) = self.s.take_over(data) else { return };

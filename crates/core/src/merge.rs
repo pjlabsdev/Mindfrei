@@ -11,6 +11,7 @@ use std::collections::{HashMap, HashSet};
 mod commands;
 mod fields;
 mod list;
+mod named;
 mod nearby;
 mod place;
 mod session;

@@ -22,6 +22,9 @@ pub(super) fn merge(out: &mut Node, mine: &Node, base: Option<&Node>, theirs: &N
             None => groups.push((kind, group, vec![key])),
         }
     }
+    let (done, some) = named::merge(out, mine, base, theirs, newer);
+    changed |= some;
+    seen.extend(done.into_iter().map(|k| format!("prop:{k}")));
     for n in [mine, theirs] {
         for (k, _) in &n.extra_attrs {
             let key = format!("prop:{k}");

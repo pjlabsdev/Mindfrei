@@ -565,3 +565,62 @@ fn signs_say_who_is_there() {
         assert_eq!(shared_place(std::path::Path::new(p)), yes, "{p}");
     }
 }
+
+/// Quellen, Ansichten, Regeln, Summen und Eigenschaften stehen als Listen am Hauptthema.
+#[test]
+fn lists_of_the_whole_map() {
+    let d = Dir::new("listen");
+    let (mut a, mut b) = pair(&d);
+    run(&mut a, "source.add", json!({"title": "Alt", "authors": ["Roy, Cy"], "year": "2019"}));
+    run(&mut a, "view.save", json!({"name": "Alles"}));
+    round(&mut a, &mut b);
+    for (s, n) in [(&mut a, "Anna"), (&mut b, "Ben")] {
+        run(s, "source.add", json!({"title": format!("Buch von {n}"), "authors": [format!("{n}, X")], "year": "2020"}));
+        run(s, "view.save", json!({"name": format!("Sicht {n}")}));
+        run(s, "sums.set", json!({"sums": [{"name": n}]}));
+    }
+    run(&mut a, "rules.add", json!({"preset": "done"}));
+    run(&mut b, "rules.add", json!({"preset": "overdue"}));
+    run(&mut a, "file.properties", json!({"author": "Anna"}));
+    run(&mut b, "file.properties", json!({"subject": "Messe"}));
+    round(&mut a, &mut b);
+    for s in [&a, &b] {
+        let m = &s.map;
+        let mut titles: Vec<String> = crate::sources::Library::of(m).list.into_iter().map(|x| x.title).collect();
+        titles.sort();
+        assert_eq!(titles, ["Alt", "Buch von Anna", "Buch von Ben"]);
+        assert_eq!(crate::views::of(m).len(), 3);
+        assert_eq!(crate::rules::of(m).len(), 2);
+        assert_eq!(crate::rollup::of(m).len(), 2);
+        let doc = m.nodes[m.root].prop(crate::props::P_DOC).unwrap();
+        assert!(doc.contains("Anna") && doc.contains("Messe"), "{doc}");
+    }
+    // Gelöschtes bleibt gelöscht, wenn die andere Seite etwas anderes tut
+    run(&mut a, "rules.clear", json!({}));
+    run(&mut b, "source.add", json!({"title": "Neu", "authors": ["Lee, Jo"], "year": "2021"}));
+    round(&mut a, &mut b);
+    assert!(crate::rules::of(&b.map).is_empty());
+    assert_eq!(crate::sources::Library::of(&a.map).list.len(), 4);
+}
+
+/// Das zweite Fenster derselben Mindmap kennt nach dem Speichern auch die neue Fassung.
+#[test]
+fn a_second_window_knows_the_versions() {
+    let d = Dir::new("fenster");
+    let (mut a, mut b) = pair(&d);
+    let mut twin = a.clone();
+    add(&mut a, "Werbung", "Radio");
+    twin.follow(&a);
+    save(&mut a);
+    twin.follow(&a);
+    assert!(!twin.follow(&a), "beide gleich");
+    add(&mut b, "Werbung", "Kino");
+    b.merge_from_disk().unwrap();
+    save(&mut b);
+    add(&mut twin, "Werbung", "Anzeige");
+    twin.merge_from_disk().unwrap();
+    let all = outline(&twin.map);
+    assert!(["Radio", "Kino", "Anzeige"].iter().all(|t| all.matches(t).count() == 1), "{all}");
+    a.follow(&twin);
+    assert_eq!(outline(&a.map), all);
+}
