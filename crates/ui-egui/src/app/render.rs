@@ -229,6 +229,21 @@ pub fn render_pdf_pages(svg: &str, sheets: &crate::page::Sheets) -> Result<Vec<u
     render_pdf_multi(&[(svg.to_string(), *sheets)])
 }
 
+/// Stelle der Matrix, mit der `svg2pdf` die Zeichnung `id` auf 1 × 1 verkleinert. Chrome und Edge
+/// lassen in so kleinen Zeichnungen schmale Buchstaben aus: Suchen und Kopieren fänden kaum etwas.
+#[cfg(not(target_arch = "wasm32"))]
+fn unit_matrix(chunk: &[u8], id: pdf_writer::Ref) -> Option<std::ops::Range<usize>> {
+    let find = |from: usize, what: &[u8]| chunk[from..].windows(what.len()).position(|w| w == what).map(|p| from + p);
+    let head = format!("{} 0 obj\n<<", id.get());
+    let object = if chunk.starts_with(head.as_bytes()) { 0 } else { find(0, format!("\n{head}").as_bytes())? };
+    let start = find(object, b"/Matrix [")? + b"/Matrix [".len();
+    // sie muss noch zu diesem Objekt gehören
+    if find(object, b"stream\n")? < start {
+        return None;
+    }
+    Some(start..find(start, b"]")?)
+}
+
 /// Ein PDF aus mehreren Mindmap-Seiten, jede auf ihren Blättern.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn render_pdf_multi(parts: &[(String, crate::page::Sheets)]) -> Result<Vec<u8>, String> {
@@ -244,7 +259,9 @@ pub fn render_pdf_multi(parts: &[(String, crate::page::Sheets)]) -> Result<Vec<u
     /// (Seite, Inhalt, Name des SVG, Transformation, Seitengröße)
     type PdfPage = (Ref, Ref, String, [f32; 6], (f32, f32));
     let mut pages: Vec<PdfPage> = Vec::new();
+    // jede Zeichnung und die Stelle ihrer Matrix, die gleich durch die volle Größe ersetzt wird
     let mut chunks = Vec::new();
+    const FULL: &[u8] = b"1 0 0 1 0 0";
     let mut names: Vec<(String, Ref)> = Vec::new();
     for (k, (svg, sheets)) in parts.iter().enumerate() {
         let tree = svg_tree(svg)?;
@@ -255,10 +272,12 @@ pub fn render_pdf_multi(parts: &[(String, crate::page::Sheets)]) -> Result<Vec<u
         let svg_id = *map.get(&svg_ref).ok_or("SVG fehlt im PDF")?;
         let name = format!("S{}", k + 1);
         names.push((name.clone(), svg_id));
-        chunks.push(chunk);
+        let matrix = unit_matrix(chunk.as_bytes(), svg_id).filter(|m| m.len() >= FULL.len());
+        let unit = if matrix.is_some() { (size.width(), size.height()) } else { (1.0, 1.0) };
+        chunks.push((chunk, matrix));
         if sheets.count() <= 1 {
             let (w, h) = (size.width(), size.height());
-            pages.push((alloc.bump(), alloc.bump(), name, [w, 0.0, 0.0, h, 0.0, 0.0], (w, h)));
+            pages.push((alloc.bump(), alloc.bump(), name, [w / unit.0, 0.0, 0.0, h / unit.1, 0.0, 0.0], (w, h)));
             continue;
         }
         let (pw, ph) = sheets.page;
@@ -267,7 +286,7 @@ pub fn render_pdf_multi(parts: &[(String, crate::page::Sheets)]) -> Result<Vec<u
             for c in 0..sheets.cols {
                 // PDF zählt von unten: Zeile 0 ist die oberste
                 let dy = -((sheets.rows - 1 - r) as f32) * ph;
-                pages.push((alloc.bump(), alloc.bump(), name.clone(), [w, 0.0, 0.0, h, -(c as f32) * pw, dy], (pw, ph)));
+                pages.push((alloc.bump(), alloc.bump(), name.clone(), [w / unit.0, 0.0, 0.0, h / unit.1, -(c as f32) * pw, dy], (pw, ph)));
             }
         }
     }
@@ -286,10 +305,18 @@ pub fn render_pdf_multi(parts: &[(String, crate::page::Sheets)]) -> Result<Vec<u
         content.transform(*tf).x_object(Name(name.as_bytes()));
         pdf.stream(*content_id, &content.finish());
     }
-    for chunk in &chunks {
+    let mut at = Vec::new();
+    for (chunk, matrix) in &chunks {
+        at.extend(matrix.as_ref().map(|m| pdf.len() + m.start..pdf.len() + m.end));
         pdf.extend(chunk);
     }
-    Ok(pdf.finish())
+    let mut out = pdf.finish();
+    // gleich lang, damit das Verzeichnis der Objekte stimmt
+    for m in at {
+        let full = FULL.iter().copied().chain(std::iter::repeat(b' '));
+        out[m].iter_mut().zip(full).for_each(|(to, b)| *to = b);
+    }
+    Ok(out)
 }
 
 /// Gibt dem PDF Gliederung, Sprache und einen Titel, den Anzeigeprogramme statt des Dateinamens im Fenster zeigen. Gelingt das
