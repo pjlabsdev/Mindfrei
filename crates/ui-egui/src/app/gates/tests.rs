@@ -97,9 +97,9 @@ fn nothing_is_greyed_out_without_a_gate() {
 }
 
 /// Auswahl aus einer Galerie oder Liste: Ist der Wert schon gewählt, zeigt das die Galerie.
-const CHOICES: [&str; 17] = [
+const CHOICES: [&str; 18] = [
     "view.ui", "view.paper", "view.map", "style.shape.", "style.line.", "style.texture.", "layout.", "node.shape.", "format.marker.", "format.style.",
-    "format.lineSpacing.", "arrow.", "node.home", "grid.preset.", "grid.kind.", "grid.major.", "grid.anchor.",
+    "format.lineSpacing.", "arrow.", "node.home", "grid.preset.", "grid.kind.", "grid.major.", "grid.anchor.", "track.markup.",
 ];
 
 #[test]

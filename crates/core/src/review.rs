@@ -81,14 +81,28 @@ impl Map {
     }
 
     /// Wörter und Zeichen der Punkte in `ids`; `extra` zählt Notizen, Callouts und Kommentare mit.
+    /// Als gelöscht Markiertes zählt wie in Word nicht.
     pub fn count_words(&self, ids: &[NodeId], extra: bool) -> Counts {
+        // `false`: der Punkt oder einer darüber ist als gelöscht markiert
+        let stays = |mut id: NodeId| loop {
+            let n = &self.nodes[id];
+            if n.has_change(crate::track::Kind::Delete) {
+                break false;
+            }
+            match n.parent {
+                Some(p) => id = p,
+                None => break true,
+            }
+        };
+        let marked = self.has_changes();
+        let ids: Vec<NodeId> = ids.iter().copied().filter(|&i| self.nodes.get(i).is_some() && (!marked || stays(i))).collect();
         let mut c = Counts { topics: ids.len(), ..Default::default() };
         let mut add = |t: &str| {
             c.words += t.split_whitespace().filter(|w| w.chars().any(char::is_alphanumeric)).count();
             c.chars += t.chars().filter(|c| !c.is_whitespace()).count();
             c.chars_with_spaces += t.chars().filter(|c| !matches!(c, '\n' | '\r')).count();
         };
-        for n in ids.iter().filter_map(|&id| self.nodes.get(id)) {
+        for n in ids.iter().map(|&id| &self.nodes[id]) {
             add(&n.text);
             for cell in n.table.iter().flat_map(|t| t.iter().flatten()) {
                 add(cell);
@@ -181,10 +195,18 @@ mod tests {
 
     #[test]
     fn words_are_counted_like_in_a_text_program() {
-        let s = session();
+        let mut s = session();
         let root = s.map.root;
         let c = s.map.count_words(&[root], false);
         assert_eq!((c.topics, c.words, c.chars, c.chars_with_spaces), (1, 4, 19, 22));
         assert_eq!(s.map.count_words(&[root], true).words, 4 + 5 + 2 + 1);
+        // als gelöscht Markiertes zählt nicht mehr, auch nicht, was darunter hängt
+        let a = s.map.add_child(root, "eins zwei");
+        let b = s.map.add_child(a, "drei");
+        let all = s.map.count_words(&[root, a, b], false);
+        s.execute("track.set", json!({"on": true})).unwrap();
+        s.execute("node.delete", json!({"id": a})).unwrap();
+        let now = s.map.count_words(&[root, a, b], false);
+        assert_eq!((now.words + 3, now.topics + 2), (all.words, all.topics));
     }
 }

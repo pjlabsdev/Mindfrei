@@ -212,7 +212,8 @@ impl Mindfrei {
                 let start = if id == "view.presentTraverse" {
                     0
                 } else if id == "view.presentFrom" {
-                    let list = mindfrei_core::slides::shown(&self.s.map);
+                    let result = self.result_map();
+                    let list = mindfrei_core::slides::shown(result.as_deref().unwrap_or(&self.s.map));
                     mindfrei_core::slides::slide_of(&self.s.map, &list, self.s.sel).unwrap_or(0)
                 } else {
                     0

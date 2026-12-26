@@ -143,12 +143,18 @@ impl Mindfrei {
     /// Eine einzelne Ansicht gezeichnet; leer, wenn sie nichts zu zeigen hat.
     #[cfg(not(target_arch = "wasm32"))]
     fn drawn_view(&mut self, sel: &Selection, paged: bool) -> Result<Vec<Drawn>, String> {
-        if sel.view == export::View::Map && sel.keeps_map() {
-            return self.map_svgs(sel.scope, paged);
+        if sel.view == export::View::Map && sel.keeps_map(&self.s.map) {
+            // Markierungen so, wie sie verlangt sind, nicht wie die Arbeitsfläche sie zeigt
+            let markup = std::mem::replace(&mut self.review.markup, sel.markup.unwrap_or_default());
+            let out = self.map_svgs(sel.scope, paged);
+            self.review.markup = markup;
+            return out;
         }
         fonts_rt::with_own_fonts(|| {
             let (mut app, scope) = self.paper_app(sel)?;
             if sel.view == export::View::Map {
+                // Original und Ergebnis sind schon entschieden, da gibt es nichts mehr zu zeigen
+                app.review.markup = sel.markup.unwrap_or_default();
                 app.map_svgs(scope, paged)
             } else {
                 app.view_svgs(sel, scope, paged)
@@ -182,7 +188,7 @@ impl Mindfrei {
         }
         if !export::RENDERED.contains(&kind) {
             let pngs = if kind == "pptx" { Some(self.export_pages("png", &sel.one_per_page())?) } else { None };
-            let (map, scope) = sel.apply(&self.s.map, true)?;
+            let (map, scope) = sel.for_document(kind).apply(&self.s.map, true)?;
             return Ok(vec![export::document(&map, kind, scope, pngs.as_deref())?]);
         }
         let svgs = self.drawn(sel, kind == "pdf" || sel.on_sheet)?;
@@ -335,8 +341,9 @@ impl Mindfrei {
         let lines_fn = |id: NodeId| lines.get(&id).cloned().unwrap_or_default();
         let tw = |s: &str, size: f32, bold: bool| fonts_rt::text_width(painter, s, size, bold);
         let none = std::collections::HashSet::new();
+        let seen = self.seen_map();
         draw::Scene {
-            map: &self.s.map,
+            map: seen.as_deref().unwrap_or(&self.s.map),
             layout,
             theme: &theme,
             lines: &lines_fn,
@@ -383,7 +390,8 @@ impl Mindfrei {
         let tw = |s: &str, size: f32, bold: bool| fonts_rt::text_width(&painter, s, size, bold);
         let hits = std::collections::HashSet::new();
         let empty_set = std::collections::HashSet::new();
-        let mut map = std::borrow::Cow::Borrowed(&self.s.map);
+        let seen = self.seen_map();
+        let mut map = std::borrow::Cow::Borrowed(seen.as_deref().unwrap_or(&self.s.map));
         // Blätter ohne Hintergrundfarbe bekommen auch den Hintergrund eines Designs nicht
         let bare = paged && map.style.page.as_deref().is_some_and(|p| !crate::page::PageSetup::decode(p).background);
         if bare && map.style.texture.as_deref() == Some("design") {
@@ -413,7 +421,7 @@ impl Mindfrei {
                 sel_arrow: None,
                 hover: None,
                 ui: false,
-                show: Default::default(),
+                show: draw::Show { markup: Some(self.review.markup), ..Default::default() },
             };
             let mut pen = draw::SvgPen { out: String::new(), images: &self.images, size: Some(size) };
             scene.svg(&mut pen, size, &paper);
@@ -438,7 +446,7 @@ impl Mindfrei {
                 sel_arrow: None,
                 hover: None,
                 ui: false,
-                show: Default::default(),
+                show: draw::Show { markup: Some(self.review.markup), ..Default::default() },
             };
             let e = probe.extent();
             if e.is_positive() {

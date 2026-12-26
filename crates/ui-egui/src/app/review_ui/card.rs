@@ -33,25 +33,15 @@ pub struct Cards<'a> {
     pub act: Option<Act>,
 }
 
-/// Farben der Namensbilder; weiße Schrift ist auf allen zu lesen.
-const FACES: [u32; 8] = [0x1E6FD9, 0xA4373A, 0x2E7D4F, 0x8A3D9B, 0xA85A00, 0x0B7285, 0x5C5FC4, 0xB0306A];
-
 fn initials(name: &str) -> String {
     let mut words = name.split_whitespace().filter_map(|w| w.chars().find(|c| c.is_alphanumeric()));
     let first = words.next();
     first.into_iter().chain(words.next_back()).flat_map(char::to_uppercase).collect()
 }
 
-/// Farbe eines Verfassers: sein Namensbild und die Linie zum Punkt.
-fn face_color(name: &str) -> Color32 {
-    let sum = name.bytes().fold(7u32, |h, b| h.wrapping_mul(31).wrapping_add(u32::from(b)));
-    let c = FACES[(sum ^ (sum >> 13)) as usize % FACES.len()];
-    Color32::from_rgb((c >> 16) as u8, (c >> 8) as u8, c as u8)
-}
-
-fn face(ui: &mut Ui, name: &str, size: f32) {
+pub(super) fn face(ui: &mut Ui, name: &str, size: f32) {
     let (r, _) = ui.allocate_exact_size(vec2(size, size), Sense::hover());
-    ui.painter().circle_filled(r.center(), size / 2.0, face_color(name));
+    ui.painter().circle_filled(r.center(), size / 2.0, draw::author_color(name));
     ui.painter().text(r.center(), egui::Align2::CENTER_CENTER, initials(name), FontId::proportional(size * 0.42), Color32::WHITE);
 }
 
@@ -82,7 +72,7 @@ impl Cards<'_> {
         let seen = ui.clip_rect().intersect(card);
         if seen.height() > 8.0 {
             let y = (card.top() + 20.0).clamp(seen.top() + 4.0, seen.bottom() - 4.0);
-            self.review.links.push(links::Link { id, from: pos2(card.left(), y), color: face_color(author), strong });
+            self.review.links.push(links::Link { id, from: pos2(card.left(), y), color: draw::author_color(author), strong });
         }
     }
 

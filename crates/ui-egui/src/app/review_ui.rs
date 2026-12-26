@@ -1,14 +1,19 @@
-//! Register „Überprüfen“ in der Oberfläche: links die Suchergebnisse, rechts die Kommentare (wie
+//! Register „Überprüfen“ in der Oberfläche: links die Suchergebnisse und Überarbeitungen, rechts die Kommentare (wie
 //! Navigationsbereich und Kommentarbereich in Word), Wörter zählen.
 
 use super::*;
 use mindfrei_core::review::Hit;
+use mindfrei_core::track::Markup;
 
 mod card;
+mod changes;
+mod changes_pane;
 mod comments;
 mod draft;
 pub mod links;
 mod pane;
+#[cfg(test)]
+mod change_tests;
 #[cfg(test)]
 mod link_tests;
 #[cfg(test)]
@@ -50,6 +55,18 @@ pub struct Review {
     pub over: Option<NodeId>,
     /// Auswahl, der der Kommentarbereich zuletzt gefolgt ist
     followed: Option<NodeId>,
+    /// was von den nachverfolgten Änderungen zu sehen ist
+    pub markup: Markup,
+    /// Überarbeitungsbereich offen
+    pub changes: bool,
+    /// gewählte Änderung: Punkt und Nummer an diesem Punkt
+    pub change: Option<(NodeId, usize)>,
+    /// die gewählte Änderung ins Bild rollen
+    scroll_change: bool,
+    /// Zahl der Markierungen im letzten Bild, solange das Original zu sehen ist
+    marks_seen: Option<crate::model::Nodes>,
+    /// abgeleitete Map der eingestellten Ansicht
+    shown: changes::Memo,
     /// Fenster „Wörter zählen“ offen
     count: bool,
     count_notes: bool,
@@ -114,7 +131,7 @@ impl Mindfrei {
                 self.commit_edit();
                 self.review.count = true;
             }
-            _ => return false,
+            _ => return self.run_change(id),
         }
         true
     }

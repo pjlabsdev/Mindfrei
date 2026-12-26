@@ -180,6 +180,7 @@ fn apply_node_attrs(n: &mut Node, list: Vec<(String, String)>) {
             "MINDFREI_FORMULA" => n.formula = Some(v).filter(|f| !f.trim().is_empty()),
             "MINDFREI_TABLE" => n.table = crate::model::decode_table(&v),
             "MINDFREI_BEND" => n.bend = decode_bend(&v),
+            crate::track::FILE_KEY => n.changes = crate::track::decode(&v),
             "MINDFREI_ALIGN" => n.align = Some(v.to_lowercase()).filter(|a| matches!(a.as_str(), "left" | "center" | "right")),
             _ if KNOWN.contains(&k.as_str()) => {}
             _ => n.extra_attrs.push((k, v)),

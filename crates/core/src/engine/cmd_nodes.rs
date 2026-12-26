@@ -135,6 +135,9 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             if id == s.map.root {
                 return Err("das zentrale Thema kann nicht gelöscht werden".into());
             }
+            if s.map.tracking() && s.map.marked_deleted(id) {
+                return Err(crate::track::ALREADY_DELETED.into());
+            }
             let next = s.map.remove(id).unwrap_or(s.map.root);
             s.sel = next;
             Ok(json!({"selected": next}))

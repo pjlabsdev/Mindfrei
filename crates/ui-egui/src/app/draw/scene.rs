@@ -40,6 +40,8 @@ pub struct Show<'a> {
     pub no_ring: Option<NodeId>,
     /// Hintergrund (Bild, Verlauf, Muster) ist schon gezeichnet, siehe `Scene::ground`
     pub no_ground: bool,
+    /// so stehen nachverfolgte Änderungen da; ohne Angabe sind sie nicht zu sehen
+    pub markup: Option<mindfrei_core::track::Markup>,
 }
 
 #[derive(Clone, Copy)]

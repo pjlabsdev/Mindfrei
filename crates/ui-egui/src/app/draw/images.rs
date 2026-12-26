@@ -243,7 +243,7 @@ pub fn standalone_svg(map: &Map, theme: &Theme, images: &dyn Images) -> String {
         sel_arrow: None,
         hover: None,
         ui: false,
-        show: Default::default(),
+        show: Show { markup: Some(Default::default()), ..Default::default() },
     };
     let mut framed = layout.clone();
     let e = scene(Pos2::ZERO, 1.0).extent();

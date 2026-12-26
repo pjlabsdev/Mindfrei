@@ -49,12 +49,19 @@ pub(super) fn subtree_ids(map: &Map, id: NodeId) -> (Map, Vec<Option<NodeId>>) {
         out.nodes[0].offset = None;
         out.nodes[0].set_prop(crate::model::P_MAP_SHIFT, None);
     }
+    // eine Kopie beginnt ohne offene Änderungen, als gelöscht Markiertes bleibt zurück
+    out.nodes[0].changes.clear();
+    out.nodes[0].set_prop(crate::track::P_TRACK, None);
     out.nodes[0].parent = None;
     out.nodes[0].children.clear();
     ids[id] = Some(0);
     fn copy(map: &Map, from: NodeId, out: &mut Map, to: NodeId, ids: &mut Vec<Option<NodeId>>) {
         for &c in &map.nodes[from].children {
+            if map.nodes[c].has_change(crate::track::Kind::Delete) {
+                continue;
+            }
             let mut n = map.nodes[c].clone();
+            n.changes.clear();
             n.parent = Some(to);
             n.children.clear();
             out.nodes.push(n);
@@ -115,7 +122,8 @@ pub fn paste_clip(map: &mut Map, parent: NodeId, clip: &Clip, index: Option<usiz
 /// Wie [`paste_clip`], liefert die Zuordnung Index in `clip.map` → neuer Index.
 pub(super) fn paste_clip_ids(map: &mut Map, parent: NodeId, clip: &Clip, index: Option<usize>) -> Vec<NodeId> {
     let root_uid = &clip.map.nodes[clip.map.root].uid;
-    let alive = |map: &Map, uid: &str| map.nodes.iter().position(|n| n.alive && n.uid == uid);
+    // nur noch als gelöscht markiert ist beim Nachverfolgen auch weg
+    let alive = |map: &Map, uid: &str| (0..map.nodes.len()).find(|&i| map.nodes[i].alive && map.nodes[i].uid == uid && !map.marked_deleted(i));
     let moving = clip.cut && !root_uid.is_empty() && alive(map, root_uid).is_none();
     let ids = graft_ids(map, parent, &clip.map, index, moving);
     if moving {
@@ -170,7 +178,7 @@ pub(super) fn graft_ids(map: &mut Map, parent: NodeId, sub: &Map, index: Option<
     if keep_uids {
         for (sid, &nid) in ids.iter().enumerate() {
             let uid = &sub.nodes[sid].uid;
-            if nid != usize::MAX && !uid.is_empty() && !map.nodes.iter().any(|n| n.alive && n.uid == *uid) {
+            if nid != usize::MAX && !uid.is_empty() && !(0..map.nodes.len()).any(|i| map.nodes[i].alive && map.nodes[i].uid == *uid && !map.marked_deleted(i)) {
                 map.nodes[nid].uid = uid.clone();
             }
         }

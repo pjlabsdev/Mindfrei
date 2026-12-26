@@ -6,7 +6,7 @@ impl Mindfrei {
     /// Eine Karte zeichnen; gibt ihr Rechteck zurück.
     #[allow(clippy::too_many_arguments)]
     pub(super) fn card(&mut self, ui: &mut Ui, k: &Tok, t: &Theme, id: NodeId, col: Color32, w: f32, sticky: bool, act: &mut Vec<(&'static str, serde_json::Value)>, select: &mut Option<NodeId>) -> Rect {
-        let n = self.s.map.nodes[id].clone();
+        let n = self.result_map().as_deref().unwrap_or(&self.s.map).nodes[id].clone();
         let inner = w - 20.0;
         let editing = self.board.edit.as_ref().is_some_and(|e| e.0 == id);
         let g = ui.painter().layout(if n.text.is_empty() { " ".into() } else { n.text.clone() }, FontId::proportional(14.0), k.text, inner);

@@ -225,8 +225,8 @@ pub fn from_html(html: &str, title: &str) -> Map {
                 i = lower[i..].find("-->").map_or(b.len(), |e| i + e + 3);
                 continue;
             }
-            let end = lower[i..].find('>').map_or(b.len(), |e| i + e + 1);
-            let tag = &lower[i + 1..end.saturating_sub(1).max(i + 1)];
+            // abgeschnittene Datei: das letzte Tag hat kein Ende
+            let (end, tag) = lower[i..].find('>').map_or((b.len(), &lower[i + 1..]), |e| (i + e + 1, &lower[i + 1..i + e]));
             let name: String = tag.trim_start_matches('/').chars().take_while(|c| c.is_ascii_alphanumeric()).collect();
             let closing = tag.starts_with('/');
             if name == "script" || name == "style" {

@@ -4688,3 +4688,73 @@ Eigenes Punktformat	Custom format
 Es gibt keinen Ordner für den eigenen Standard	There is no folder for your own defaults
 Das Speichern ist abgebrochen. Die vorige Fassung liegt hier: {}	Saving was interrupted. The previous version is here: {}
 {}: Das Speichern ist abgebrochen. Die vorige Fassung liegt hier: {}	{}: Saving was interrupted. The previous version is here: {}
+Änderungen	Changes
+Änderung an Punkt {}	Change on topic {}
+Alle ablehnen und Nachverfolgung beenden	Reject all and stop tracking
+Alle annehmen und Nachverfolgung beenden	Accept all and stop tracking
+Alle Änderungen (Menü)	All changes (menu)
+Alle Änderungen ablehnen	Reject all changes
+Alle Änderungen annehmen	Accept all changes
+Markup der Änderungen	Markup of changes
+Markup: Alle Markups	Markup: All markup
+Markup: Einfaches Markup	Markup: Simple markup
+Markup: Kein Markup	Markup: No markup
+Markup: Original	Markup: Original
+Alle Markups	All markup
+Einfaches Markup	Simple markup
+Kein Markup	No markup
+Nächste Änderung	Next change
+Vorige Änderung	Previous change
+Änderung ablehnen	Reject change
+Änderung annehmen	Accept change
+Änderungen nachverfolgen	Track changes
+Änderungen auflisten	List changes
+Überarbeitungsbereich	Reviewing pane
+Überarbeitungsbereich schließen	Close reviewing pane
+Überarbeitungen	Revisions
+Nachverfolgung	Tracking
+Annehmen	Accept
+Ablehnen	Reject
+Eingefügt	Inserted
+Gelöscht	Deleted
+Verschoben	Moved
+Text geändert	Text changed
+Inhalt geändert	Content changed
+Formatiert	Formatted
+vorher unter „{}“	previously under “{}”
+vorher „{}“	previously “{}”
+dazu Punkte darunter: {}	plus topics below: {}
+Auf anderen Seiten: {}	On other pages: {}
+{} weitere Änderungen	{} more changes
+(ohne Text)	(no text)
+Noch keine Änderungen. Ab jetzt steht hier jede Änderung an einem Punkt.	No changes yet. From now on, every change to a topic is listed here.
+Es gibt keine offenen Änderungen.	There are no pending changes.
+Es gibt keine offenen Änderungen. Zuerst „Änderungen nachverfolgen“ einschalten.	There are no pending changes. Turn on “Track changes” first.
+Markierungen zeigen nur die Ansichten Mindmap und Gliederung	Only the mind map and outline views show markup
+Wie viel von den Änderungen zu sehen ist	How much of the changes is visible
+Jede Änderung an Punkten mit Name und Datum festhalten, bis sie angenommen oder abgelehnt ist (⇧⌘E)	Record every change to topics with name and date until it is accepted or rejected (⇧⌘E)
+Alle Änderungen links als Liste zeigen	Show all changes as a list on the left
+Änderung am ausgewählten Punkt annehmen und zur nächsten gehen	Accept the change on the selected topic and go to the next one
+Änderung am ausgewählten Punkt zurücknehmen und zur nächsten gehen	Undo the change on the selected topic and go to the next one
+Zur vorigen Änderung	Go to the previous change
+Zur nächsten Änderung	Go to the next change
+Alle Änderungen der Datei auf einmal annehmen oder ablehnen	Accept or reject all changes in the file at once
+Änderungen werden nachverfolgt	Changes are being tracked
+Nachverfolgung ausschalten	Turn off tracking
+Keine offenen Änderungen mehr	No more pending changes
+Angenommen: {}	Accepted: {}
+Abgelehnt: {}	Rejected: {}
+Innenabstand	Padding
+Vorgänger	Predecessor
+an diesem Punkt gibt es keine offenen Änderungen	this topic has no pending changes
+es gibt keine offenen Änderungen	there are no pending changes
+der Punkt ist schon als gelöscht markiert	the topic is already marked as deleted
+diese Änderung gibt es nicht mehr	this change no longer exists
+den alten Platz des Punkts gibt es nicht mehr	the previous place of the topic no longer exists
+Nachverfolgte Änderungen so drucken und exportieren, wie die Mindmap sie gerade zeigt	Print and export tracked changes the way the mind map shows them right now
+Änderungen\nnachverfolgen	Track\nchanges
+Vorherige	Previous
+Nächste	Next
+„{}“	“{}”
+Alle Änderungen	All changes
+Versionen und Schutz	Versions and protection

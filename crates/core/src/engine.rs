@@ -141,6 +141,12 @@ pub struct Session {
     pub(crate) last: Option<crate::macros::Last>,
     /// ein Schritt läuft gerade: was er selbst aufruft, gehört zu ihm
     pub(crate) noting: bool,
+    /// Name an den Änderungen der Nachverfolgung (leer = „Mindfrei“)
+    pub author: String,
+    /// Stand nach dem letzten aufgezeichneten Schritt, solange Änderungen nachverfolgt werden
+    pub(crate) tracked: Option<Map>,
+    /// in diesem Schritt wurde das Nachverfolgen ein- oder ausgeschaltet
+    pub(crate) switched: bool,
 }
 
 impl Default for Session {
@@ -193,6 +199,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
             .chain(crate::spell::specs())
             .chain(crate::review::specs())
             .chain(crate::comments::specs())
+            .chain(crate::track::specs())
             .chain(crate::sheet::specs())
             .chain(crate::grid::specs())
             .chain(crate::standard::specs())

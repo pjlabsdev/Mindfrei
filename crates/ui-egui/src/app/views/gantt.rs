@@ -39,7 +39,9 @@ impl Mindfrei {
         self.gantt_link_keys(ui);
         self.gantt_progress_cancel(ui);
         let drag = self.gantt_drag;
-        let map = &self.s.map;
+        // als gelöscht Markiertes gehört nicht mehr zum Plan
+        let result = self.result_map();
+        let map = result.as_deref().unwrap_or(&self.s.map);
         let links = crate::plan::links(map);
         // beim Ziehen: die neuen Daten des Balkens und seiner nachrückenden Nachfolger
         let preview: HashMap<NodeId, crate::plan::Dates> = drag.map(|d| std::iter::once((d.id, d.dates())).chain(d.pushed(map, &links)).collect()).unwrap_or_default();

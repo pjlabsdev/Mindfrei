@@ -242,6 +242,7 @@ impl State {
             ("Menü offen", yes_no(app.dev.menu)),
             ("Im Gantt zugeklappt", if closed.is_empty() { "–".into() } else { list(&closed) }),
             ("Suche", typed(&app.search)),
+            ("Änderungen", format!("{} · {}", yes_no(app.s.map.tracking()), app.review.markup.id())),
             ("Kommentar", app.review.comment.map_or_else(|| "–".into(), |(id, n)| format!("{} ({})", trf("Punkt {}", &[&id]), n + 1))),
             ("Export", format!("{} {}", app.export_image, app.export_doc)),
             ("Makro-Aufnahme", yes_no(app.s.recorder.is_some())),

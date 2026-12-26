@@ -54,6 +54,19 @@ fn steps() -> Vec<(&'static str, Act)> {
         ("dunkel", |p| { p.app.run("view.paperDark"); vec![] }),
         ("große neue Schrift", |p| { p.app.zoom *= 2.4; vec![] }),
         ("Menü darüber", |p| { p.app.ribbon_tab = 2; vec![] }),
+        ("Änderungen", |p| {
+            p.app.author = "Kim".into();
+            p.app.run("track.set");
+            p.app.exec("node.edit", json!({"id": 2, "newText": "Žluťoučký anders"}));
+            p.app.exec("node.addChild", json!({"id": 1, "text": "eingefügt"}));
+            p.app.exec("node.delete", json!({"id": 3}));
+            vec![]
+        }),
+        ("Änderungen verschoben", |p| { p.app.pan += vec2(14.0, 5.0); vec![] }),
+        ("Änderungen einfach", |p| { p.app.run("track.markup.simple"); vec![] }),
+        ("Änderungen ohne", |p| { p.app.run("track.markup.none"); vec![] }),
+        ("Änderungen Original", |p| { p.app.run("track.markup.original"); vec![] }),
+        ("Änderungen wieder alle", |p| { p.app.run("track.markup.all"); vec![] }),
         ("Gliederung", |p| { p.app.run("view.outline"); vec![] }),
         ("wieder Map", |p| { p.app.run("view.map"); vec![] }),
     ]

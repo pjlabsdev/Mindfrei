@@ -1,4 +1,4 @@
-//! Register Überprüfen, aufgebaut wie in Word: Rechtschreibung, Kommentare, Versionen, Schützen.
+//! Register Überprüfen, aufgebaut wie in Word: Rechtschreibung, Kommentare, Nachverfolgung, Versionen, Schützen.
 
 use super::*;
 use crate::app::sheet_ui::office::{self, Lead};
@@ -42,17 +42,47 @@ pub(super) fn tab_review(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             app.run("view.comments");
         }
     });
-    #[cfg(not(target_arch = "wasm32"))]
-    group(ui, k, "Versionen", |ui| {
-        if big(ui, k, Icon::Compare, "Versionen", "Frühere Stände der Datei ansehen und wiederherstellen", false, app.gate("file.versions")).clicked() {
-            app.run("file.versions");
+    group(ui, k, "Nachverfolgung", |ui| {
+        if big(ui, k, Icon::TrackChanges, "Änderungen\nnachverfolgen", "Jede Änderung an Punkten mit Name und Datum festhalten, bis sie angenommen oder abgelehnt ist (⇧⌘E)", app.is_on("track.set"), true).clicked() {
+            app.run("track.set");
         }
-        if big(ui, k, Icon::Save, "Version\nsichern", "Jetzigen Stand der Datei als Version behalten", false, app.gate("file.backup")).clicked() {
-            app.run("file.backup");
-        }
+        column(ui, |ui| {
+            markup_button(app, ui, k);
+            if small(ui, k, Icon::ReviewPane, "Überarbeitungen", "Alle Änderungen links als Liste zeigen", app.review.changes, true).clicked() {
+                app.run("view.changes");
+            }
+            all_changes_button(app, ui, k);
+        });
     });
-    group(ui, k, "Schützen", |ui| {
-        protect_button(app, ui, k);
+    group(ui, k, "Änderungen", |ui| {
+        if big(ui, k, Icon::ChangeAccept, "Annehmen", "Änderung am ausgewählten Punkt annehmen und zur nächsten gehen", false, app.gate("track.accept")).clicked() {
+            app.run("track.accept");
+        }
+        column(ui, |ui| {
+            if small(ui, k, Icon::ChangeReject, "Ablehnen", "Änderung am ausgewählten Punkt zurücknehmen und zur nächsten gehen", false, app.gate("track.reject")).clicked() {
+                app.run("track.reject");
+            }
+            if small(ui, k, Icon::ChangePrev, "Vorherige", "Zur vorigen Änderung", false, app.gate("track.prev")).clicked() {
+                app.run("track.prev");
+            }
+            if small(ui, k, Icon::ChangeNext, "Nächste", "Zur nächsten Änderung", false, app.gate("track.next")).clicked() {
+                app.run("track.next");
+            }
+        });
+    });
+    group(ui, k, "Versionen und Schutz", |ui| {
+        column(ui, |ui| {
+            #[cfg(not(target_arch = "wasm32"))]
+            {
+                if small(ui, k, Icon::Compare, "Versionen", "Frühere Stände der Datei ansehen und wiederherstellen", false, app.gate("file.versions")).clicked() {
+                    app.run("file.versions");
+                }
+                if small(ui, k, Icon::Save, "Version sichern", "Jetzigen Stand der Datei als Version behalten", false, app.gate("file.backup")).clicked() {
+                    app.run("file.backup");
+                }
+            }
+            protect_button(app, ui, k);
+        });
     });
 }
 

@@ -1,12 +1,13 @@
 //! Textumbruch und Anordnung mit Zwischenspeicher.
 
 use super::*;
+use mindfrei_core::track::Markup;
 
 impl Mindfrei {
     /// Umbrochene Zeilen jedes sichtbaren Punkts (zwischengespeichert).
     pub(super) fn compute_lines(&mut self, painter: &egui::Painter) -> Lines {
         let ppp = painter.ctx().pixels_per_point();
-        let around = Around { style: self.s.map.style.clone(), ppp, images: self.images.entries.borrow().len(), language: crate::i18n::current().code };
+        let around = Around { style: self.s.map.style.clone(), ppp, images: self.images.entries.borrow().len(), language: crate::i18n::current().code, markup: self.review.markup };
         if self.around.0 != around {
             if self.around.0.ppp != ppp {
                 self.lines_memo.clear();
@@ -14,7 +15,9 @@ impl Mindfrei {
             self.around = (around, self.around.1 + 1);
         }
         let era = self.around.1;
-        let map = &self.s.map;
+        let marked = self.review.markup == Markup::All;
+        let seen = self.seen_map();
+        let map = seen.as_deref().unwrap_or(&self.s.map);
         if self.lines_memo.len() < map.nodes.len() {
             self.lines_memo.resize_with(map.nodes.len(), || None);
         }
@@ -41,7 +44,9 @@ impl Mindfrei {
             let bold = draw::is_bold(map, id, d);
             let fs = draw::node_font(map, id, d);
             let wrap = draw::wrap_width(map, id, d);
-            let raw = typed.unwrap_or(&n.text);
+            // mit allen Markierungen steht der alte Text durchgestrichen neben dem neuen
+            let both = if marked && typed.is_none() && !n.changes.is_empty() { draw::marked_text(map, id) } else { None };
+            let raw = typed.or(both.as_deref()).unwrap_or(&n.text);
             // Nummerierung setzt etwas vor den Text; sonst ohne Kopie vergleichen
             let numbered = if map.style.numbering { map.number(id).map(|n| format!("{n}  {raw}")) } else { None };
             let text = numbered.as_deref().unwrap_or(raw);
@@ -69,8 +74,10 @@ impl Mindfrei {
         let images = self.images.entries.borrow().len();
         // Map unverändert (z. B. beim Tippen ändert sich nur der Bearbeitungstext): Kopie behalten
         let mut same_map = false;
-        if let Some(c) = &mut self.layout_cache {
-            let m = &self.s.map;
+        let markup = self.review.markup;
+        let seen = self.seen_map();
+        if let Some(c) = self.layout_cache.as_mut().filter(|c| c.markup == markup) {
+            let m = seen.as_deref().unwrap_or(&self.s.map);
             // nur wer nicht mehr geteilt ist, kann sich geändert haben. Biegungen dabei übernehmen: so
             // reicht ein Durchgang, um „gleich“ und „nur Linien gebogen“ zu unterscheiden
             let mut bent = false;
@@ -139,7 +146,7 @@ impl Mindfrei {
                 }
             }
         }
-        let relayout = self.layout_cache.as_ref().is_some_and(|c| c.map.style.layout != self.s.map.style.layout);
+        let relayout = self.layout_cache.as_ref().is_some_and(|c| c.map.style.layout != self.s.map.style.layout || c.markup != markup);
         let kept = if same_map { self.layout_cache.take().map(|c| c.map) } else { None };
         let lines = Rc::new(self.compute_lines(painter));
         // Änderungen gehen sofort auf den Bildschirm; Umwege der Linien folgen, sobald Ruhe ist.
@@ -151,26 +158,27 @@ impl Mindfrei {
         let was = route::set_quick(true);
         let mut layout = Rc::new(self.make_layout(painter, &lines, root));
         route::set_quick(was);
-        if relayout && layout.provisional && exact_routing(&mut self.routing, self.routing_wait, painter.ctx(), &layout, &self.s.map) {
-            layout::reroute(Rc::make_mut(&mut layout), &self.s.map);
+        if relayout && layout.provisional && exact_routing(&mut self.routing, self.routing_wait, painter.ctx(), &layout, seen.as_deref().unwrap_or(&self.s.map)) {
+            layout::reroute(Rc::make_mut(&mut layout), seen.as_deref().unwrap_or(&self.s.map));
         }
         if layout.provisional {
             painter.ctx().request_repaint_after(std::time::Duration::from_secs_f64(QUIET_ROUTING));
         }
         // Bilder werden beim ersten Messen geladen; danach zählt der geladene Stand
         let images = self.images.entries.borrow().len();
-        let m = &self.s.map;
+        let m = seen.as_deref().unwrap_or(&self.s.map);
         let map = kept.unwrap_or_else(|| Map { nodes: m.nodes.clone(), root: m.root, arrows: m.arrows.clone(), style: m.style.clone(), page_title: String::new(), pages: Vec::new(), page_index: 0 });
         let edit = self.edit.as_ref().map(|e| (e.id, e.text.clone()));
         // was eben noch zu sehen war, blendet die Bewegung aus
         self.flow.before = if motion::on() { self.layout_cache.take() } else { None };
-        self.layout_cache = Some(LayoutCache { map, edit, root, view_root: self.view_root, ppp, images, lines: lines.clone(), layout: layout.clone(), changed_at: now });
+        self.layout_cache = Some(LayoutCache { map, markup, edit, root, view_root: self.view_root, ppp, images, lines: lines.clone(), layout: layout.clone(), changed_at: now });
         (lines, layout)
     }
 
     /// Layout der aktuellen Ansicht (ganze Map oder Fokus).
     pub(super) fn make_layout(&self, painter: &egui::Painter, lines: &Lines, root: NodeId) -> Layout {
-        let map = &self.s.map;
+        let seen = self.seen_map();
+        let map = seen.as_deref().unwrap_or(&self.s.map);
         let tw = |s: &str, size: f32, bold: bool| self.widths.width(painter, s, size, bold);
         let empty = Vec::new();
         let era = self.around.1;
@@ -214,6 +222,7 @@ pub(super) struct Around {
     /// geladene Bilder: ihre Größe steht erst danach fest
     images: usize,
     language: &'static str,
+    markup: Markup,
 }
 
 /// Umbruch eines Punkts und wovon er abhängt.
@@ -234,6 +243,7 @@ pub(super) struct LineMemo {
 /// Zwischengespeicherte Anordnung mit dem Stand, aus dem sie entstand.
 pub(super) struct LayoutCache {
     pub(super) map: Map,
+    pub(super) markup: Markup,
     pub(super) edit: Option<(NodeId, String)>,
     pub(super) root: NodeId,
     pub(super) view_root: Option<NodeId>,

@@ -100,6 +100,9 @@ pub struct Node {
     /// von Hand gebogener Ast zum Elternpunkt: Ziehpunkte relativ zu Anfang und Ende der Linie
     #[serde(default)]
     pub bend: Option<[(f32, f32); 2]>,
+    /// offene Änderungen der Nachverfolgung, älteste zuerst (siehe [`crate::track`])
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub changes: Vec<crate::track::Change>,
     pub alive: bool,
 }
 
@@ -138,6 +141,7 @@ impl Node {
             formula: None,
             table: None,
             bend: None,
+            changes: Vec::new(),
             alive: true,
         }
     }

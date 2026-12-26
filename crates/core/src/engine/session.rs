@@ -6,7 +6,7 @@ impl Session {
     pub fn new(mut map: Map) -> Self {
         map.page_index = map.page_index.min(map.pages.len());
         let sel = map.root;
-        Session { map, path: None, dirty: false, dirty_before: false, sel, undo: History::default(), redo: History::default(), clipboard: None, ui_requests: Vec::new(), quiet: false, bundled: false, password: None, new_document: false, unchanged: None, disk: None, recorder: None, last: None, noting: false }
+        Session { map, path: None, dirty: false, dirty_before: false, sel, undo: History::default(), redo: History::default(), clipboard: None, ui_requests: Vec::new(), quiet: false, bundled: false, password: None, new_document: false, unchanged: None, disk: None, recorder: None, last: None, noting: false, author: String::new(), tracked: None, switched: false }
     }
 
     pub fn open(path: impl Into<PathBuf>) -> Result<Self> {
@@ -168,7 +168,7 @@ impl Session {
                 let changed = before.as_ref().is_some_and(|(map, _, _)| *map != self.map);
                 let same_file = self.path == path_before && !self.new_document;
                 self.unchanged = (before.is_some() && !changed && same_file).then_some((spec.id, target));
-                self.rec_done(ticket, &v, changed || id == "edit.copy");
+                self.rec_done(ticket, &v, changed || crate::macros::NO_STEP.contains(&id));
                 crate::watch::idle(self.unchanged.is_some(), self.idle_reason(id, target));
                 if let Some((map, _, dirty)) = before.filter(|_| changed) {
                     self.dirty = true;

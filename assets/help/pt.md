@@ -55,7 +55,7 @@ A faixa de opções reúne todos os comandos em guias. Cada guia tem grupos, por
 - **Inserir:** tópicos, ligações, conteúdos como notas, tarefas ou fórmulas, tabela, ilustrações (imagem, clip-art, ícones), cabeçalho e rodapé.
 - **Layout:** temas de design, cores, fonte do mapa, página e papel, plano de fundo da página.
 - **Organizar:** organização dos ramos, espaçamento, forma e estilo das linhas. A forma vale para todos os tópicos, exceto o central; na guia **Formatar**, você dá a um único tópico uma forma própria.
-- **Revisão:** ortografia, contar palavras, comentários, versões e proteção.
+- **Revisão:** ortografia, contar palavras, comentários, controle de alterações, versões e proteção.
 - **Exibir:** mapa mental, esquema, Gantt, brainstorming, Kanban, foco, claro e escuro, opções de exibição, zoom, recolher e expandir e macros.
 - **Slides:** criar, ordenar e apresentar slides.
 - **Ajuda:** este guia de uso, atalhos de teclado, atualizações e informações sobre o programa.
@@ -246,10 +246,22 @@ Em **Inserir › Conteúdo › Mais › Lembrete** você define um momento. Quan
 - **Ler:** Tópicos com comentários têm um balão. Um clique nele mostra os comentários bem ao lado. Na guia **Revisão**, **Mostrar comentários** lista à direita todos os comentários do mapa; **Anterior** e **Próximo** passam de um para outro.
 - **Relacionar:** Com o painel aberto, uma linha liga cada comentário aberto ao seu tópico. No comentário selecionado e no que está sob o ponteiro, a linha é contínua e o tópico fica emoldurado. No sentido inverso, um clique no tópico destaca seu comentário.
 - **Responder:** Clique em um comentário e escreva no campo **Responder**.
-- **Editar:** O lápiz de um comentário ou de uma resposta altera o texto.
+- **Editar:** O lápis de um comentário ou de uma resposta altera o texto.
 - **Resolver:** **Resolver** na guia **Revisão**, ou a marca de seleção no comentário, encerra uma conversa concluída. Ela fica cinza e o balão do tópico mostra só uma marca de seleção. **Reabrir** desfaz isso.
 - **Filtrar:** O filtro no alto do painel mostra todos os comentários, só os abertos ou só os resolvidos.
 - **Excluir:** A lixeira no comentário, ou **Excluir** na guia **Revisão**, remove um comentário com suas respostas, todos os do tópico, todos os resolvidos ou todos os do mapa.
+
+## Controlar alterações
+
+**Revisão › Controlar alterações** (`⇧⌘E`) registra cada alteração nos tópicos com nome, data e hora até que alguém a aceite ou rejeite. Enquanto está ativado, a barra de status embaixo mostra isso; um clique ali o desativa. O nome é o mesmo dos comentários.
+
+- **Marcação:** O que é novo aparece sublinhado, o que foi excluído aparece tachado e permanece até a decisão, cada um na cor da pessoa. Um traço à esquerda do tópico mostra que algo mudou ali, também em caso de movimentação, formatação, nota, data ou imagem. Aponte para o tópico para ler quem alterou o quê e quando.
+- **Exibição:** Em **Marcação**, escolha **Toda a marcação**, **Marcação simples** (o resultado com traços), **Sem marcação** (o resultado) ou **Original**. Um clique em um traço alterna entre a marcação simples e toda a marcação. Gantt, Kanban, brainstorming e slides mostram sempre o resultado.
+- **Revisões:** lista à esquerda todas as alterações. Um clique leva ao tópico; os dois ícones à direita aceitam ou rejeitam.
+- **Aceitar e Rejeitar:** valem para a alteração do tópico selecionado e passam para a próxima; com vários tópicos selecionados, para todos eles. **Anterior** e **Próxima** apenas se deslocam. Em **Todas as alterações**, você decide tudo de uma vez e pode parar o controle ao mesmo tempo. Tópicos bloqueados ficam como estão.
+- **Salvar e compartilhar:** O arquivo do mapa mental mantém as alterações pendentes. Word, Excel, PowerPoint e texto recebem o resultado. Na impressão e nas imagens aparece o que o mapa mental mostra no momento; a caixa **Marcação das alterações** na escolha do conteúdo permite omitir a marcação.
+
+Não são registrados a posição dos tópicos, recolher e expandir, as relações, os comentários e o design do mapa inteiro.
 
 ## Balão
 

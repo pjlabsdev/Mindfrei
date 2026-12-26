@@ -55,7 +55,7 @@ La cinta agrupa todos los comandos en pestañas. Cada pestaña tiene grupos, por
 - **Insertar:** temas, conexiones, contenidos como notas, tareas o fórmulas, tabla, ilustraciones (imagen, imágenes prediseñadas, iconos), encabezado y pie.
 - **Disposición:** temas de diseño, colores, fuente del mapa, página y papel, fondo de página.
 - **Organizar:** distribución de las ramas, espaciado, forma y estilo de línea. La forma vale para todos los temas excepto el central; en la ficha **Formato** puede dar a un solo tema su propia forma.
-- **Revisar:** ortografía, contar palabras, comentarios, versiones y protección.
+- **Revisar:** ortografía, contar palabras, comentarios, control de cambios, versiones y protección.
 - **Vista:** mapa mental, esquema, Gantt, lluvia de ideas, Kanban, enfoque, claro y oscuro, opciones de visualización, zoom, contraer y expandir y macros.
 - **Diapositivas:** crear, ordenar y presentar diapositivas.
 - **Ayuda:** esta guía de uso, atajos de teclado, actualizaciones e información del programa.
@@ -250,6 +250,18 @@ En **Insertar › Contenido › Más › Recordatorio** fija un momento. Cuando 
 - **Resolver:** **Resolver** en la pestaña **Revisar**, o la marca de verificación del comentario, cierra una conversación terminada. Se vuelve gris y el bocadillo del tema muestra solo una marca. **Reabrir** lo deshace.
 - **Filtrar:** El filtro de la parte superior del panel muestra todos los comentarios, solo los abiertos o solo los resueltos.
 - **Eliminar:** La papelera del comentario, o **Eliminar** en la pestaña **Revisar**, borra un comentario con sus respuestas, todos los del tema, todos los resueltos o todos los del mapa.
+
+## Control de cambios
+
+**Revisar › Control de cambios** (`⇧⌘E`) registra cada cambio en los temas con nombre, fecha y hora hasta que alguien lo acepta o lo rechaza. Mientras está activado, se indica abajo en la barra de estado; un clic allí lo desactiva. El nombre es el mismo que en los comentarios.
+
+- **Marcas:** Lo nuevo aparece subrayado y lo eliminado, tachado, y permanece hasta que se decida, cada uno en el color de la persona. Una línea a la izquierda del tema indica que allí ha cambiado algo, también si se movió o si cambió el formato, la nota, la fecha o la imagen. Señale el tema para leer quién cambió qué y cuándo.
+- **Presentación:** En **Marcas** puede elegir **Todas las revisiones**, **Revisiones simples** (el resultado con líneas), **Ninguna revisión** (el resultado) u **Original**. Un clic en una línea cambia entre revisiones simples y todas. Gantt, Kanban, la lluvia de ideas y las diapositivas muestran siempre el resultado.
+- **Revisiones:** enumera a la izquierda todos los cambios. Un clic lleva al tema; los dos iconos de la derecha aceptan o rechazan.
+- **Aceptar y Rechazar:** se aplican al cambio del tema seleccionado y pasan al siguiente; con varios temas seleccionados, a todos ellos. **Anterior** y **Siguiente** solo se desplazan. En **Todos los cambios** decide todo de una vez y, si quiere, detiene el control. Los temas bloqueados quedan como están.
+- **Guardar y compartir:** El archivo del mapa mental conserva los cambios pendientes. Word, Excel, PowerPoint y el texto reciben el resultado. Al imprimir y en las imágenes aparece lo que muestra ahora el mapa mental; la casilla **Marcas de los cambios** del apartado de contenido permite omitir las marcas.
+
+No se registran la posición de los temas, el plegado, las relaciones, los comentarios ni el diseño de todo el mapa.
 
 ## Globo
 

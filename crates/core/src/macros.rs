@@ -49,21 +49,24 @@ fn empty(v: &Json) -> bool {
     v.is_null() || v.as_object().is_some_and(|o| o.is_empty())
 }
 
-/// Darf ein Befehl in einem Makro stehen? Nur, was die Map ändert (dazu Kopieren); nichts, was
+/// Gehören in ein Makro, obwohl sie kein Schritt im Verlauf sind
+pub(crate) const NO_STEP: [&str; 2] = ["edit.copy", "track.set"];
+
+/// Darf ein Befehl in einem Makro stehen? Nur, was die Map ändert (dazu [`NO_STEP`]); nichts, was
 /// Dateien öffnet oder speichert, kein weiteres Makro und kein „Wiederholen“.
 pub fn allowed(cmd: &str) -> bool {
     if cmd.starts_with("file.") || cmd.starts_with("macro.") || cmd == "edit.repeat" {
         return false;
     }
-    cmd == "edit.copy" || find_command(cmd).is_some_and(|c| c.undoable)
+    NO_STEP.contains(&cmd) || find_command(cmd).is_some_and(|c| c.undoable)
 }
 
 /// Befehle für die ganze Map oder mit eigenem Ziel: Sie hängen an keinem Thema.
 fn for_map(cmd: &str) -> bool {
     const PREFIXES: [&str; 7] = ["style.", "page.", "map.", "view.", "tags.", "layout.", "sheet."];
-    const IDS: [&str; 20] = [
+    const IDS: [&str; 23] = [
         "arrow.add", "arrow.set", "arrow.remove", "arrow.style", "task.keepPlan", "task.dropPlan", "node.addFloating", "node.addMain", "node.sticky", "grid.set", "edit.replace",
-        "brainstorm.idea", "kanban.sort", "comment.clear", "spell.ignore", "slide.auto", "slide.set", "slide.move", "slide.remove", "slide.clear",
+        "brainstorm.idea", "kanban.sort", "comment.clear", "track.set", "track.acceptAll", "track.rejectAll", "spell.ignore", "slide.auto", "slide.set", "slide.move", "slide.remove", "slide.clear",
     ];
     IDS.contains(&cmd) || PREFIXES.iter().any(|p| cmd.starts_with(p))
 }

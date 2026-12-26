@@ -134,7 +134,8 @@ impl Mindfrei {
         if self.board.edit.as_ref().is_some_and(|e| !self.alive(e.0)) {
             self.board.edit = None;
         }
-        let cols: Vec<NodeId> = self.s.map.nodes[root].children.clone();
+        let result = self.result_map();
+        let cols = self.columns();
         let mut act: Vec<(&'static str, serde_json::Value)> = Vec::new();
         let mut select: Option<NodeId> = None;
         egui::Frame::NONE.fill(k.window).inner_margin(egui::Margin::same(14)).show(ui, |ui| {
@@ -241,13 +242,13 @@ impl Mindfrei {
                 self.take_page_scroll(ui);
                 let area = ui.clip_rect();
                 self.board.origin = ui.min_rect().min;
-                let count = if paper { usize::MAX } else { cols.iter().map(|&c| self.s.map.nodes[c].children.len()).sum() };
+                let count = if paper { usize::MAX } else { cols.iter().map(|&c| result.as_deref().unwrap_or(&self.s.map).nodes[c].children.len()).sum() };
                 self.board.slots.begin(ui.ctx(), (brainstorm, self.document), count, held.is_some());
                 let board = ui.horizontal_top(|ui| {
                     ui.spacing_mut().item_spacing = vec2(12.0, 8.0);
                     for &c in &cols {
                         let col = draw::branch_color(&self.s.map, &t, c);
-                        let cards: Vec<NodeId> = self.s.map.nodes[c].children.clone();
+                        let cards: Vec<NodeId> = result.as_deref().unwrap_or(&self.s.map).nodes[c].children.clone();
                         let frame = egui::Frame::new().fill(k.card).stroke(Stroke::new(1.0, k.border)).corner_radius(10).inner_margin(egui::Margin::same(10));
                         let fr = frame.show(ui, |ui| ui.vertical(|ui| {
                             ui.set_width(col_w);
