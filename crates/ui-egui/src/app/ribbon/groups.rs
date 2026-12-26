@@ -14,15 +14,18 @@ pub fn take_too_tall() -> Vec<String> {
     TOO_TALL.with(|t| std::mem::take(&mut *t.borrow_mut()))
 }
 
+/// Befehl hinter dem kleinen Pfeil und sein Infotext
+pub(in crate::app) type Launch<'a> = (&'a str, &'a str);
+
 /// Eine Gruppe mit Namen am unteren Rand und Trennlinie rechts.
 pub(in crate::app) fn group(ui: &mut Ui, k: &Tok, name: &str, add: impl FnOnce(&mut Ui)) {
     group_with(ui, k, name, None, add);
 }
 
 /// Wie `group`, mit dem kleinen Pfeil rechts unten (Startprogramm für das Dialogfeld in Office).
-/// `tip` sagt, welches Fenster er öffnet; gibt `true` zurück, wenn er geklickt wurde.
-pub(in crate::app) fn group_launch(ui: &mut Ui, k: &Tok, name: &str, tip: &str, add: impl FnOnce(&mut Ui)) -> bool {
-    group_with(ui, k, name, Some(tip), add)
+/// `launch`: Befehl, den er ausführt, und sein Infotext; gibt `true` zurück, wenn er geklickt wurde.
+pub(in crate::app) fn group_launch(ui: &mut Ui, k: &Tok, name: &str, launch: Launch, add: impl FnOnce(&mut Ui)) -> bool {
+    group_with(ui, k, name, Some(launch), add)
 }
 
 /// Breite des kleinen Pfeils rechts unten in der Gruppe
@@ -33,7 +36,7 @@ pub(super) fn group_name(key: &str) -> &str {
     crate::i18n::trc("Gruppe", key)
 }
 
-fn group_with(ui: &mut Ui, k: &Tok, name: &str, launch: Option<&str>, add: impl FnOnce(&mut Ui)) -> bool {
+fn group_with(ui: &mut Ui, k: &Tok, name: &str, launch: Option<Launch>, add: impl FnOnce(&mut Ui)) -> bool {
     let x0 = ui.cursor().min.x;
     let top = ui.cursor().min.y;
     let level = begin_group(ui, name);
@@ -47,7 +50,7 @@ fn group_with(ui: &mut Ui, k: &Tok, name: &str, launch: Option<&str>, add: impl 
 }
 
 /// Inhalt und Name einer Gruppe; `true`, wenn der kleine Pfeil geklickt wurde.
-fn body(ui: &mut Ui, k: &Tok, key: &str, launch: Option<&str>, add: impl FnOnce(&mut Ui)) -> bool {
+fn body(ui: &mut Ui, k: &Tok, key: &str, launch: Option<Launch>, add: impl FnOnce(&mut Ui)) -> bool {
     let name = group_name(key);
     let top = ui.cursor().min.y;
     let inner = ui.allocate_ui_with_layout(vec2(0.0, BIG_H + 2.0), Layout::left_to_right(Align::Min), |ui| {
@@ -71,13 +74,13 @@ fn body(ui: &mut Ui, k: &Tok, key: &str, launch: Option<&str>, add: impl FnOnce(
     }
     ui.painter().text(pos2(r.center().x, label_y), Align2::CENTER_CENTER, name, font, k.dim);
     let arrow = Rect::from_center_size(pos2(r.right() - LAUNCH / 2.0 + 3.0, label_y), vec2(LAUNCH, LAUNCH));
-    if let Some(id) = launch.and_then(|_| quick::launched(key)) {
+    if let Some((id, _)) = launch {
         quick::named(ui, id, arrow);
         if let Some(label) = crate::app::chrome::label_of(id) {
             keytips::register(ui.ctx(), crate::i18n::tr(label), arrow);
         }
     }
-    let clicked = launch.is_some_and(|tip| launcher(ui, k, arrow, name, tip));
+    let clicked = launch.is_some_and(|(_, tip)| launcher(ui, k, arrow, name, tip));
     if clicked {
         command_done();
     }

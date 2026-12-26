@@ -120,6 +120,11 @@ fn since(after: u64) -> Vec<(Kind, String)> {
     e.iter().map(|e| (e.kind, e.text.clone())).collect()
 }
 
+/// Erster Eintrag; auf einem langsamen Rechner steht davor der Hinweis auf ein langsames Bild.
+fn first(l: &[(Kind, String)]) -> &(Kind, String) {
+    l.iter().find(|e| e.0 != Kind::System || !e.1.starts_with("Langsam: ")).unwrap_or_else(|| panic!("{l:?}"))
+}
+
 fn has(l: &[(Kind, String)], kind: Kind, part: &str) -> bool {
     l.iter().any(|(k, t)| *k == kind && t.contains(part))
 }
@@ -140,7 +145,7 @@ fn a_ribbon_button_is_logged_with_its_effect() {
     let from = devlog::last_seq();
     b.click_on("Duplizieren");
     let l = since(from);
-    assert!(l[0].0 == Kind::Click && l[0].1.contains("„Duplizieren“") && l[0].1.contains("Register Start"), "{l:?}");
+    assert!(first(&l).0 == Kind::Click && first(&l).1.contains("„Duplizieren“") && first(&l).1.contains("Register Start"), "{l:?}");
     assert!(has(&l, Kind::Command, "edit.duplicate") && has(&l, Kind::Effect, "Schritte für Rückgängig: 0 → 1"), "{l:?}");
     assert!(has(&l, Kind::State, "Punkte: 2 · Beziehungen: 0 · Seite 1 von 1") && has(&l, Kind::State, "Punkt 1 (Ebene 1, 0 Unterpunkte)"), "{l:?}");
     // alles unter einer Nummer
@@ -234,7 +239,7 @@ fn clicks_on_the_map_say_what_was_selected() {
     let from = devlog::last_seq();
     b.click(at);
     let l = since(from);
-    assert!(l[0].1.contains("Mindmap") && !l[0].1.contains("Mitte") && has(&l, Kind::Effect, "Auswahl: Punkt 1 → Punkt 0"), "{l:?}");
+    assert!(first(&l).1.contains("Mindmap") && !first(&l).1.contains("Mitte") && has(&l, Kind::Effect, "Auswahl: Punkt 1 → Punkt 0"), "{l:?}");
 }
 
 /// Ein Klick auf eine Zeile zeigt nur noch die Handlung, zu der sie gehört.
@@ -263,7 +268,7 @@ fn a_grey_button_is_logged_with_its_reason() {
         let at = b.texts.iter().find(|t| t.1 == "Wieder-").unwrap().0.center();
         b.click(at);
         let l = since(from);
-        assert!(l[0].0 == Kind::Click && l[0].1.contains("Ausgegraute Schaltfläche „Wiederholen“"), "{l:?}");
+        assert!(first(&l).0 == Kind::Click && first(&l).1.contains("Ausgegraute Schaltfläche „Wiederholen“"), "{l:?}");
         let why: Vec<_> = l.iter().filter(|e| matches!(e.0, Kind::Blocked | Kind::Message | Kind::Error)).collect();
         assert!(why.len() == 1 && why[0].0 == Kind::Blocked && why[0].1.contains("„Wiederholen“: "), "{l:?}");
         devlog::stop();
@@ -277,7 +282,7 @@ fn a_tap_within_one_frame_has_its_name() {
     let from = devlog::last_seq();
     b.tap(b.at("Duplizieren"));
     let l = since(from);
-    assert!(l[0].0 == Kind::Click && l[0].1.starts_with("„Duplizieren“ · Register Start"), "{l:?}");
+    assert!(first(&l).0 == Kind::Click && first(&l).1.starts_with("„Duplizieren“ · Register Start"), "{l:?}");
     assert!(has(&l, Kind::Command, "edit.duplicate") && actions(from).len() == 1, "{l:?}");
     // zweimal schnell hintereinander: Der erste Klick löst nichts aus und ist trotzdem nicht auffällig
     let at = b.app.dev.title.unwrap().1.center();
@@ -311,9 +316,8 @@ fn input_fields_are_named_by_their_label() {
     let label = b.texts.iter().find(|t| t.1 == "Name für Kommentare:").unwrap_or_else(|| panic!("{:?}", b.texts.iter().map(|t| &t.1).collect::<Vec<_>>())).0;
     let from = devlog::last_seq();
     b.click(pos2(label.left() + 330.0, label.center().y));
-    // ein ausgelasteter Rechner meldet dazwischen langsame Bilder
-    let l: Vec<_> = since(from).into_iter().filter(|e| e.0 != Kind::System).collect();
-    assert!(l[0].1.starts_with("Eingabefeld „Name für Kommentare“ · Datei › Einstellungen › Allgemein"), "{l:?}");
+    let l = since(from);
+    assert!(first(&l).1.starts_with("Eingabefeld „Name für Kommentare“ · Datei › Einstellungen › Allgemein"), "{l:?}");
     assert!(has(&l, Kind::Effect, "Eingabefeld aktiv: nein → „Name für Kommentare“") && !l.iter().any(|e| e.0 == Kind::Blocked), "{l:?}");
 }
 
@@ -325,7 +329,7 @@ fn dragging_a_topic_is_one_action() {
     let from = devlog::last_seq();
     b.drag(at, at + vec2(60.0, 180.0));
     let l = since(from);
-    assert!(l[0].0 == Kind::Drag && l[0].1.starts_with("Punkt 1 · Mindmap"), "{l:?}");
+    assert!(first(&l).0 == Kind::Drag && first(&l).1.starts_with("Punkt 1 · Mindmap"), "{l:?}");
     assert!(has(&l, Kind::Drag, "losgelassen bei") && has(&l, Kind::Effect, "Schritte für Rückgängig") && actions(from).len() == 1, "{l:?}");
 }
 
@@ -342,14 +346,14 @@ fn scrolling_and_zooming_are_one_line_each() {
     assert!(since(from).is_empty());
     b.idle(8);
     let l = since(from);
-    assert!(l.len() == 1 && l[0].0 == Kind::Scroll && l[0].1.starts_with("Mindmap · Zoom: 100 % → 128 %"), "{l:?}");
+    assert!(l.len() == 1 && first(&l).0 == Kind::Scroll && first(&l).1.starts_with("Mindmap · Zoom: 100 % → 128 %"), "{l:?}");
     // ein Klick wartet nicht auf das Ende, und die Zeile steht vor ihm
     let wheel = egui::Event::MouseWheel { unit: egui::MouseWheelUnit::Point, delta: vec2(0.0, 90.0), phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Wheel, modifiers: Modifiers::NONE };
     let from = devlog::last_seq();
     b.frame(vec![wheel]);
     b.click(at);
     let l = since(from);
-    assert!(l[0].0 == Kind::Scroll && l[0].1.starts_with("Mindmap · Ausschnitt: ") && l[1].0 == Kind::Click, "{l:?}");
+    assert!(first(&l).0 == Kind::Scroll && first(&l).1.starts_with("Mindmap · Ausschnitt: ") && l[1].0 == Kind::Click, "{l:?}");
 }
 
 #[test]
@@ -364,7 +368,7 @@ fn holding_a_finger_too_long_says_so() {
     b.frame(vec![Bench::button(at, false)]);
     b.idle(6);
     let l = since(from);
-    assert!(l[0].1.starts_with("Lange gedrückt: „Duplizieren“") && has(&l, Kind::Blocked, "Zu lange gedrückt (1,3 s)"), "{l:?}");
+    assert!(first(&l).1.starts_with("Lange gedrückt: „Duplizieren“") && has(&l, Kind::Blocked, "Zu lange gedrückt (1,3 s)"), "{l:?}");
 }
 
 /// Die Titelleiste führt ab dem Ziehen das System; sie ist keine Schaltfläche.
@@ -380,7 +384,7 @@ fn the_title_bar_moves_the_window() {
     let from = devlog::last_seq();
     b.drag(at, at + vec2(80.0, 40.0));
     let l = since(from);
-    assert!(l[0].0 == Kind::Drag && l[0].1.starts_with("Titelleiste · x=") && has(&l, Kind::Effect, "Programmfenster verschieben"), "{l:?}");
+    assert!(first(&l).0 == Kind::Drag && first(&l).1.starts_with("Titelleiste · x=") && has(&l, Kind::Effect, "Programmfenster verschieben"), "{l:?}");
 }
 
 /// Stürzt Mindfrei mitten im Klick ab, steht er trotzdem im Protokoll.

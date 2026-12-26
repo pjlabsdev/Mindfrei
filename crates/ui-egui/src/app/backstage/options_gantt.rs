@@ -1,5 +1,5 @@
-//! Einstellungen der Gantt-Ansicht: Zeitachse, Sammelbalken und Soll-Ist-Vergleich. Dieselben Felder stehen auf der Seite
-//! „Gantt“ und im Fenster, das ein Doppelklick auf die Zeitachse öffnet.
+//! Einstellungen der Gantt-Ansicht: Zeitachse, Balken der Aufgaben und Sammelbalken. Dieselben Felder stehen auf der Seite
+//! „Gantt“ und im Fenster, das die kleinen Pfeile im Register Gantt öffnen.
 
 use super::options::rows::{band, hint};
 use super::*;
@@ -18,11 +18,11 @@ pub(super) fn opt_gantt(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     band(ui, k, "Zeitachse");
     let label_w = super::options::rows::label_width(ui) + 8.0;
     axis_fields(app, ui, label_w);
+    band(ui, k, "Aufgaben");
+    plan_fields(app, ui);
     band(ui, k, "Sammelbalken");
     summary_fields(app, ui, label_w);
     hint(ui, k, "Ein Sammelbalken reicht vom ersten Start bis zum letzten Ende aller Aufgaben unter einem Thema.");
-    band(ui, k, "Soll-Ist");
-    plan_fields(app, ui);
     ui.add_space(8.0);
     hint(ui, k, "Gilt auch für Druck und Export. Ein Doppelklick auf die Zeitachse der Gantt-Ansicht öffnet dieselben Einstellungen.");
 }
@@ -32,7 +32,10 @@ fn indented(ui: &mut Ui, label_w: f32, label: &str, add: impl FnOnce(&mut Ui)) {
     field_row(ui, |ui| {
         let gap = std::mem::take(&mut ui.spacing_mut().item_spacing.x);
         ui.add_space(INDENT);
-        field_label(ui, label_w - INDENT, tr(label));
+        // rechtsbündig braucht die Beschriftung Abstand zum Feld
+        let air = if crate::app::dialog::mac_style(ui) { 8.0 } else { 0.0 };
+        field_label(ui, label_w - INDENT - air, tr(label));
+        ui.add_space(air);
         ui.spacing_mut().item_spacing.x = gap;
         add(ui);
     });
@@ -52,8 +55,9 @@ pub(in crate::app) fn axis_fields(app: &mut Mindfrei, ui: &mut Ui, label_w: f32)
     ui.sys_checkbox(&mut g.today, tr("Linie beim heutigen Tag zeigen"));
 }
 
-/// Vergleich mit dem festgehaltenen Plan.
+/// Was die Balken der Aufgaben zeigen.
 pub(in crate::app) fn plan_fields(app: &mut Mindfrei, ui: &mut Ui) {
+    ui.sys_checkbox(&mut app.gantt.critical, tr("Kritischen Pfad hervorheben"));
     ui.sys_checkbox(&mut app.gantt.baseline, tr("Basisplan zeigen"));
     ui.sys_checkbox(&mut app.gantt.overdue, tr("Überfälliges rot zeigen"));
 }

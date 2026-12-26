@@ -2,7 +2,7 @@
 
 use super::super::keyboard::{read, Keys};
 use super::super::*;
-use super::{actions, has, problems, since, Bench};
+use super::{actions, has, first, problems, since, Bench};
 
 impl Bench {
     /// Eine Taste drücken und loslassen; `text` ist, was sie schreibt.
@@ -25,7 +25,7 @@ fn a_shortcut_is_logged_with_its_command() {
     let from = devlog::last_seq();
     b.key(Key::B, Modifiers::COMMAND);
     let l = since(from);
-    assert!(l[0].0 == Kind::Key && l[0].1.ends_with('B') && has(&l, Kind::Command, "node.font"), "{l:?}");
+    assert!(first(&l).0 == Kind::Key && first(&l).1.ends_with('B') && has(&l, Kind::Command, "node.font"), "{l:?}");
 }
 
 /// Tippen ist eine Handlung bis zur Pause und nennt, wohin geschrieben wurde, nie den Text.
@@ -133,7 +133,7 @@ fn a_key_without_effect_says_so() {
     b.strike(Key::F8, "");
     b.idle(6);
     let l = since(from);
-    assert!(l[0].1 == "F8" && has(&l, Kind::Blocked, "Die Taste hat nichts Messbares ausgelöst") && !problems(from), "{l:?}");
+    assert!(first(&l).1 == "F8" && has(&l, Kind::Blocked, "Die Taste hat nichts Messbares ausgelöst") && !problems(from), "{l:?}");
     // dass das offene Protokoll neue Zeilen zeigt, ist keine Wirkung
     b.app.run("dev.log");
     b.idle(6);

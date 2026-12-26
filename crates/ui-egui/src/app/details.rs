@@ -3,7 +3,7 @@
 //! nur, was geändert wurde: bei mehreren ausgewählten Punkten bleibt alles andere je Punkt gleich.
 
 use super::colors_ui::{ColorTarget, Pick};
-use super::dialog::{Dialog, Role};
+use super::dialog::{below, heading, section, Dialog, Role};
 use super::syslook::{Slider, SysUi as _};
 use super::*;
 use crate::i18n::{tr, trc};
@@ -32,8 +32,8 @@ pub(super) enum Details {
     Fill(FillTab, Box<FillLook>, Box<FillLook>),
     Watermark(Box<WatermarkDraft>, Box<WatermarkDraft>),
     Zoom(ZoomTo, f32),
-    /// Zeitachse und Sammelbalken der Gantt-Ansicht: wirkt sofort, Abbrechen stellt diesen Stand wieder her
-    Gantt(GanttShow),
+    /// Zeitachse und Balken der Gantt-Ansicht: wirkt sofort, Abbrechen stellt diesen Stand wieder her
+    Gantt(GanttTab, GanttShow),
 }
 
 /// Welcher Teil des Registers Format gezeigt wird
@@ -41,6 +41,13 @@ pub(super) enum Details {
 pub(super) enum Part {
     Font,
     Paragraph,
+}
+
+/// Registerkarten im Fenster der Gantt-Ansicht; jeder kleine Pfeil öffnet seine
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub(super) enum GanttTab {
+    Axis,
+    Bars,
 }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -82,10 +89,10 @@ impl Mindfrei {
                 self.details = Some(Details::Zoom(ZoomTo::Percent, (self.view_zoom().unwrap_or(1.0) * 100.0).round()));
                 return true;
             }
-            "dialog.gantt" => {
+            "dialog.gantt" | "dialog.ganttBars" => {
                 self.commit_edit();
                 self.view = View::Gantt;
-                self.details = Some(Details::Gantt(self.gantt));
+                self.details = Some(Details::Gantt(if id == "dialog.gantt" { GanttTab::Axis } else { GanttTab::Bars }, self.gantt));
                 return true;
             }
             _ => return false,
@@ -146,7 +153,7 @@ impl Mindfrei {
                 r
             }
             Details::Map(old, new) => {
-                let r = buttons(Dialog::new(tr("Form und Linie der Map")).width(400.0)).show(ctx, |ui| new.ui(ui));
+                let r = buttons(Dialog::new(tr("Form und Linie der Map")).width(400.0)).show(ctx, |ui| new.ui(self, ui));
                 if r.is("OK") {
                     if let Some(p) = new.params(old) {
                         self.apply_steps("Form und Linie der Map", &[], &[("style.set", p)]);
@@ -156,7 +163,7 @@ impl Mindfrei {
                 r
             }
             Details::Fill(tab, old, new) => {
-                let r = buttons(Dialog::new(tr("Fülleffekte")).width(530.0)).show(ctx, |ui| new.ui(self, ui, tab));
+                let r = buttons(Dialog::new(tr("Fülleffekte")).width(562.0)).show(ctx, |ui| new.ui(self, ui, tab));
                 if r.is("OK") {
                     if let Some(p) = new.params(old) {
                         self.apply_steps("Fülleffekte", &[], &[("style.canvas", p)]);
@@ -191,14 +198,18 @@ impl Mindfrei {
                 }
                 r
             }
-            Details::Gantt(before) => {
-                let r = buttons(Dialog::new(tr("Zeitachse und Sammelbalken")).width(380.0)).show(ctx, |ui| {
-                    heading(ui, "Zeitachse");
-                    backstage::axis_fields(self, ui, backstage::DIALOG_LABEL_W);
-                    heading(ui, "Sammelbalken");
-                    backstage::summary_fields(self, ui, backstage::DIALOG_LABEL_W);
-                    heading(ui, "Soll-Ist");
-                    backstage::plan_fields(self, ui);
+            Details::Gantt(tab, before) => {
+                let r = buttons(Dialog::new(tr("Zeitachse und Balken")).width(410.0)).show(ctx, |ui| {
+                    let names = [(GanttTab::Axis, tr("Zeitachse")), (GanttTab::Bars, tr("Balken"))];
+                    super::dialog::tabs(ui, tab, &names, |ui, tab| match tab {
+                        GanttTab::Axis => backstage::axis_fields(self, ui, backstage::DIALOG_LABEL_W),
+                        GanttTab::Bars => {
+                            heading(ui, "Aufgaben");
+                            backstage::plan_fields(self, ui);
+                            section(ui, "Sammelbalken");
+                            backstage::summary_fields(self, ui, backstage::DIALOG_LABEL_W);
+                        }
+                    });
                 });
                 if r.is("OK") {
                     return;
@@ -213,18 +224,6 @@ impl Mindfrei {
             self.details = Some(d);
         }
     }
-}
-
-/// Überschrift eines Abschnitts mit Linie, wie in den Word-Dialogen
-fn heading(ui: &mut Ui, text: &str) {
-    ui.add_space(6.0);
-    ui.horizontal(|ui| {
-        ui.label(RichText::new(tr(text)).strong());
-        let r = ui.available_rect_before_wrap();
-        ui.painter().hline(r.x_range(), r.center().y, ui.visuals().widgets.noninteractive.bg_stroke);
-        ui.allocate_space(vec2(r.width(), 1.0));
-    });
-    ui.add_space(2.0);
 }
 
 /// Auswahlliste mit übersetzten Einträgen (Text, Wert), mit Vorrang für die Bedeutung bei Füllungen (Punkte = Muster, nicht Themen).
@@ -243,7 +242,7 @@ fn color_list(app: &mut Mindfrei, ui: &mut Ui, cur: &mut Option<String>, auto: &
     let k = ribbon::Tok::palette(ui.visuals().dark_mode);
     let (r, resp) = ui.allocate_exact_size(vec2(158.0, syslook::field_height(ui)), Sense::click());
     let p = ui.painter();
-    p.rect(r, 4.0, k.input_bg, Stroke::new(1.0, if resp.hovered() { k.dim } else { k.input_border }), StrokeKind::Inside);
+    p.rect(r, 4.0, ui.visuals().widgets.inactive.weak_bg_fill, Stroke::new(1.0, if resp.hovered() { k.dim } else { k.input_border }), StrokeKind::Inside);
     let left = r.left_center() + vec2(8.0, 0.0);
     match cur.as_deref().and_then(parse_hex) {
         Some(c) => {

@@ -259,7 +259,7 @@ impl Mindfrei {
             .button("Verwerfen", Role::Plain)
             .button("Später", Role::Cancel)
             .show(ctx, |ui| {
-                ui.label(RichText::new(crate::i18n::tr("Mindfrei wurde zuletzt mit ungespeicherten Änderungen beendet.")).strong());
+                ui.label(crate::app::dialog::lead(ui, crate::i18n::tr("Mindfrei wurde zuletzt mit ungespeicherten Änderungen beendet.")));
                 if !orig.is_empty() {
                     super::super::dialog::hint(ui, &crate::i18n::trf("Datei: {}", &[&orig]));
                 }

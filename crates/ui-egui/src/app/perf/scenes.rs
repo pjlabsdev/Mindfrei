@@ -1,7 +1,7 @@
 //! Zeiten der ganzen Oberfläche bei jeder alltäglichen Bedienung. Messung, kein Prüfstein:
 //! `cargo test --release -p mindfrei-ui-egui everyday_times -- --ignored --nocapture`
 //! `PERF_SCENE=Tippen` misst nur diese Bedienung, `PERF_MAP=groß|klein` nur eine Map, mit callgrind dazu
-//! `--collect-atstart=no --toggle-collect=*scene_frame*`.
+//! `--collect-atstart=no --toggle-collect=*scene_frame*`. `PERF_TRACK=1`: Änderungen nachverfolgen.
 
 use super::*;
 
@@ -103,6 +103,7 @@ fn everyday_times() {
         app.routing_wait = std::time::Duration::from_millis(12);
         app.show_panel = true;
         app.stills.on = true;
+        app.s.map.set_tracking(std::env::var_os("PERF_TRACK").is_some());
         let mut b = Bench { app, time: 0.0, size };
         let (f, g, _) = b.frame(0.02, vec![], false);
         println!("{size:<6} Aufbau der App {start:.1} ms, erstes Bild {:.1} ms", f + g);

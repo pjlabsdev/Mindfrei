@@ -87,6 +87,10 @@ impl Mindfrei {
                 self.link_from = if self.link_from.is_some() { None } else { Some(self.s.sel) };
             }
             "arrow.front" | "arrow.back" => self.layer_arrow(id),
+            "arrow.format" => {
+                self.open_format_pane(inspector::Page::Content);
+                self.focus_relation = true;
+            }
             "node.linkPick" => {
                 self.view = View::Map;
                 self.link_pick = if self.link_pick.is_some() { None } else { Some(self.s.sel) };
@@ -212,7 +216,8 @@ impl Mindfrei {
                 let start = if id == "view.presentTraverse" {
                     0
                 } else if id == "view.presentFrom" {
-                    let list = mindfrei_core::slides::shown(&self.s.map);
+                    let result = self.result_map();
+                    let list = mindfrei_core::slides::shown(result.as_deref().unwrap_or(&self.s.map));
                     mindfrei_core::slides::slide_of(&self.s.map, &list, self.s.sel).unwrap_or(0)
                 } else {
                     0
@@ -231,6 +236,7 @@ impl Mindfrei {
             "find.replace" => {
                 if self.replace.is_none() {
                     self.replace = Some((self.last_search(), String::new()));
+                    self.replace_find_only = false;
                 } else {
                     self.replace = None;
                 }

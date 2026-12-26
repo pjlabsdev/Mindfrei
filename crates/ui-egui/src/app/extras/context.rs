@@ -131,6 +131,10 @@ impl Mindfrei {
                 self.context_run(ui, Icon::CommentDelete, "Kommentar löschen", "comment.delete");
             });
         }
+        if self.s.map.decided_at(self.s.sel).is_some() {
+            self.context_run(ui, Icon::ChangeAccept, "Änderung annehmen", "track.accept");
+            self.context_run(ui, Icon::ChangeReject, "Änderung ablehnen", "track.reject");
+        }
         ui.separator();
         self.context_run(ui, Icon::TextColor, "Schriftart …", "dialog.font");
         self.context_run(ui, Icon::LineSpacing, "Absatz …", "dialog.paragraph");

@@ -48,6 +48,7 @@ mod content_ui;
 mod colors_ui;
 mod spell_ui;
 mod review_ui;
+mod speech_ui;
 mod side;
 mod sheet_insert;
 mod sheet_ui;
@@ -91,6 +92,7 @@ mod edit_menu;
 mod editing;
 mod exact;
 mod feel;
+mod glimpse;
 mod in_turn;
 mod notch;
 mod shortcuts;
@@ -181,6 +183,11 @@ pub enum UiMode {
     Dark,
 }
 
+/// Hell oder dunkel, wie es das System unter Linux nennt; `None` = anderswo oder unbekannt.
+pub(crate) fn system_says_dark() -> Option<bool> {
+    feel::now().dark
+}
+
 /// Ein Feld des Schriftkopfs in Bearbeitung (Bezeichnung so, wie sie angezeigt wird).
 struct TbEdit {
     field: usize,
@@ -244,6 +251,7 @@ pub struct Mindfrei {
     last_copy: String,
     /// Austausch mit der Zwischenablage des Systems
     clip: clipboard_ui::ClipState,
+    glimpse: glimpse::Glimpse,
     /// gelesene Einstellungsdatei, wartet auf Bestätigung
     #[cfg(not(target_arch = "wasm32"))]
     settings_import: Option<settings_io::Incoming>,
@@ -312,7 +320,11 @@ pub struct Mindfrei {
     /// zuletzt gesuchter Text, für Umschalt+F4
     last_find: String,
     replace_notes: bool,
+    /// Fenster „Suchen und Ersetzen“: Registerkarte „Suchen“
+    replace_find_only: bool,
     focus_tags: bool,
+    /// Beschriftung der ausgewählten Beziehung in der Seitenleiste ansteuern
+    focus_relation: bool,
     present_fit: bool,
     /// Präsentation „Ast für Ast“ statt Folien
     present_traverse: bool,
@@ -324,6 +336,8 @@ pub struct Mindfrei {
     hits: Vec<NodeId>,
     /// Suchergebnisse, Kommentare und Wörter zählen
     review: review_ui::Review,
+    /// laufendes Vorlesen
+    reading: Option<speech_ui::Reading>,
     hit_pos: usize,
     focus_search: bool,
     drag_node: Option<NodeId>,
@@ -355,6 +369,11 @@ pub struct Mindfrei {
     drag_part_pos: Option<Pos2>,
     /// gewählte Kategorie der Vorlagengalerie (0 = alle)
     pub(crate) tpl_cat: usize,
+    /// angeordnete Vorschaubilder der Vorlagen je Sprache und Nummer
+    pub(crate) tpl_shots: std::collections::HashMap<(&'static str, usize), std::sync::Arc<ribbon::Shot>>,
+    /// angeordnete Vorschaubilder der zuletzt geöffneten Mindmaps
+    #[cfg(not(target_arch = "wasm32"))]
+    recent_shots: recent::previews::Shots,
     /// Ziehen verschiebt Punkte frei statt sie umzuhängen
     free_move: bool,
     /// Rechtschreibung beim Schreiben unterstreichen
@@ -580,6 +599,8 @@ mod task_date_tests;
 mod date_picker_tests;
 #[cfg(test)]
 mod ribbon_click_tests;
+#[cfg(test)]
+mod switch_tests;
 
 #[cfg(test)]
 mod perf;

@@ -71,7 +71,7 @@ impl Mindfrei {
                 }
                 ui.add_space(8.0);
                 egui::Grid::new("kennwort").num_columns(2).spacing(vec2(10.0, 6.0)).show(ui, |ui| {
-                    ui.label(tr("Kennwort"));
+                    ui.label(tr("Kennwort:"));
                     let r = ui.add(egui::TextEdit::singleline(&mut dlg.pw).password(true).desired_width(220.0));
                     if dlg.focus {
                         r.request_focus();
@@ -79,7 +79,7 @@ impl Mindfrei {
                     }
                     ui.end_row();
                     if set {
-                        ui.label(tr("Kennwort bestätigen"));
+                        ui.label(tr("Kennwort bestätigen:"));
                         ui.add(egui::TextEdit::singleline(&mut dlg.pw2).password(true).desired_width(220.0));
                         ui.end_row();
                     }

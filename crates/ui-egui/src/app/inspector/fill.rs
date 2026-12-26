@@ -133,11 +133,13 @@ impl Mindfrei {
         let color = self.s.map.nodes[branch].color.clone();
         let hue = draw::branch_color(&self.s.map, self.theme(), id);
         self.color_field(ui, "Farbe", ColorTarget::Sel("format.branchColor", "color"), color.as_deref(), hue, MenuOpts { auto: Some("Automatisch"), none: true, ..Default::default() });
-        self.stroke_rows(ui, "node.line", &look);
-        let mut arrow = kv_get(&look, "arrow") == Some("true");
-        if ui.sys_checkbox(&mut arrow, tr("Pfeil am Ende")).changed() {
-            self.exec_sel("node.line", json!({"arrow": arrow}));
-        }
+        ui.gated(self.gate("node.line"), "Astlinie", |ui| {
+            self.stroke_rows(ui, "node.line", &look);
+            let mut arrow = kv_get(&look, "arrow") == Some("true");
+            if ui.sys_checkbox(&mut arrow, tr("Pfeil am Ende")).changed() {
+                self.exec_sel("node.line", json!({"arrow": arrow}));
+            }
+        });
     }
 
     /// Breite und Strichart für Rand oder Astlinie.

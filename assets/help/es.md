@@ -48,14 +48,14 @@ Mindfrei está organizado como un programa de oficina: barra de título y cinta 
 
 ## Cinta y pestañas
 
-La cinta agrupa todos los comandos en pestañas. Cada pestaña tiene grupos, por ejemplo «Portapapeles» o «Fuente». Si la ventana se estrecha, los grupos se pliegan en un botón con flecha; no se pierde nada. Las pestañas que ya no caben en la fila están tras la flecha al final de la fila de pestañas. La pequeña flecha abajo a la derecha de algunos grupos (por ejemplo «Fuente», «Párrafo» y «Zoom») abre una ventana con todos los ajustes del grupo.
+La cinta agrupa todos los comandos en pestañas. Cada pestaña tiene grupos, por ejemplo «Portapapeles» o «Fuente». Si la ventana se estrecha, los grupos se pliegan en un botón con flecha; no se pierde nada. Las pestañas que ya no caben en la fila están tras la flecha al final de la fila de pestañas. La pequeña flecha abajo a la derecha de algunos grupos (por ejemplo «Fuente», «Párrafo» y «Zoom») abre lo que va más allá de los botones: una ventana o un panel con todos los ajustes del grupo. También está en «Ortografía» (diccionario y autocorrección), «Configurar página» en la pestaña **Tamaño de papel** (todo sobre la página con vista previa), «Línea» en la pestaña **Formato de línea** y «Ajustar» en la pestaña **Formato de imagen**.
 
 - **Archivo:** Nuevo, Abrir, Información, Guardar como, Exportar, Imprimir, Configuración (capítulo «Archivos, guardado, exportación e impresión»).
 - **Inicio:** Deshacer, Portapapeles, Fuente, Párrafo, Estilos y Edición.
 - **Insertar:** temas, conexiones, contenidos como notas, tareas o fórmulas, tabla, ilustraciones (imagen, imágenes prediseñadas, iconos), encabezado y pie.
 - **Disposición:** temas de diseño, colores, fuente del mapa, página y papel, fondo de página.
 - **Organizar:** distribución de las ramas, espaciado, forma y estilo de línea. La forma vale para todos los temas excepto el central; en la ficha **Formato** puede dar a un solo tema su propia forma.
-- **Revisar:** ortografía, contar palabras, comentarios, versiones y protección.
+- **Revisar:** ortografía, contar palabras, comentarios, control de cambios, versiones y protección.
 - **Vista:** mapa mental, esquema, Gantt, lluvia de ideas, Kanban, enfoque, claro y oscuro, opciones de visualización, zoom, contraer y expandir y macros.
 - **Diapositivas:** crear, ordenar y presentar diapositivas.
 - **Ayuda:** esta guía de uso, atajos de teclado, actualizaciones e información del programa.
@@ -243,13 +243,25 @@ En **Insertar › Contenido › Más › Recordatorio** fija un momento. Cuando 
 
 **Comentario** (`⌘⌥M`) abre a la derecha el panel de comentarios con un campo para el tema seleccionado. **Comentar** o `⌘Enter` lo envía con su nombre, la fecha y la hora; hasta entonces aparece como **Borrador**. El nombre se define en la configuración.
 
-- **Leer:** Los temas con comentarios llevan un bocadillo. Al hacer clic en él, los comentarios aparecen justo al lado. En la pestaña **Revisar**, **Mostrar comentarios** enumera a la derecha todos los comentarios del mapa; **Anterior** y **Siguiente** pasan de uno a otro.
+- **Leer:** Los temas con comentarios llevan un bocadillo. Al hacer clic en él, los comentarios aparecen justo al lado. En la pestaña **Revisar**, **Mostrar todos** enumera a la derecha todos los comentarios del mapa; **Anterior** y **Siguiente** pasan de uno a otro.
 - **Relacionar:** Con el panel abierto, una línea une cada comentario abierto con su tema. En el comentario seleccionado y en el que está bajo el puntero, la línea es continua y el tema aparece enmarcado. A la inversa, un clic en el tema resalta su comentario.
 - **Responder:** Haga clic en un comentario y escriba en el campo **Responder**.
 - **Editar:** El lápiz de un comentario o una respuesta cambia el texto.
 - **Resolver:** **Resolver** en la pestaña **Revisar**, o la marca de verificación del comentario, cierra una conversación terminada. Se vuelve gris y el bocadillo del tema muestra solo una marca. **Reabrir** lo deshace.
 - **Filtrar:** El filtro de la parte superior del panel muestra todos los comentarios, solo los abiertos o solo los resueltos.
 - **Eliminar:** La papelera del comentario, o **Eliminar** en la pestaña **Revisar**, borra un comentario con sus respuestas, todos los del tema, todos los resueltos o todos los del mapa.
+
+## Control de cambios
+
+**Revisar › Control de cambios** (`⇧⌘E`) registra cada cambio en los temas con nombre, fecha y hora hasta que alguien lo acepta o lo rechaza. Mientras está activado, se indica abajo en la barra de estado; un clic allí lo desactiva. El nombre es el mismo que en los comentarios.
+
+- **Marcas:** Lo nuevo aparece subrayado y lo eliminado, tachado, y permanece hasta que se decida, cada uno en el color de la persona. Una línea a la izquierda del tema indica que allí ha cambiado algo, también si se movió o si cambió el formato, la nota, la fecha o la imagen. Señale el tema para leer quién cambió qué y cuándo.
+- **Presentación:** En **Marcas** puede elegir **Todas las revisiones**, **Revisiones simples** (el resultado con líneas), **Ninguna revisión** (el resultado) u **Original**. Un clic en una línea cambia entre revisiones simples y todas. Gantt, Kanban, la lluvia de ideas y las diapositivas muestran siempre el resultado.
+- **Revisiones:** enumera a la izquierda todos los cambios. Un clic lleva al tema; los dos iconos de la derecha aceptan o rechazan.
+- **Aceptar y Rechazar:** se aplican al cambio del tema seleccionado y pasan al siguiente; con varios temas seleccionados, a todos ellos. **Anterior** y **Siguiente** solo se desplazan. En **Todos los cambios** decide todo de una vez y, si quiere, detiene el control. Los temas bloqueados quedan como están.
+- **Guardar y compartir:** El archivo del mapa mental conserva los cambios pendientes. Word, Excel, PowerPoint y el texto reciben el resultado. Al imprimir y en las imágenes aparece lo que muestra ahora el mapa mental; la casilla **Marcas de los cambios** del apartado de contenido permite omitir las marcas.
+
+No se registran la posición de los temas, el plegado, las relaciones, los comentarios ni el diseño de todo el mapa.
 
 ## Globo
 
@@ -357,8 +369,8 @@ Al cambiar a otra disposición se anulan las posiciones libres y las ramas curva
 ## Forma y línea
 
 - **Forma** de los subtemas: subrayado, redondeado, rectángulo, cápsula o sin marco.
-- **Línea:** estilo curvo, afilado, en ángulo, en ángulo redondeado, arco o recto.
-- **Líneas de color:** líneas del color de la rama en lugar de gris. **Arcoíris:** cada tema principal en su propio color.
+- **Línea:** estilo curvo, afilado, en ángulo, en ángulo redondeado, arco o recto. En el esquema, las filas, la cuadrícula y otras líneas guiadas, la forma se ve en las esquinas. Si una distribución solo tiene ejes, llaves o celdas, el botón está atenuado e indica el motivo.
+- **Líneas de color:** líneas del color de la rama en lugar de gris. **Arcoíris:** cada tema principal en su propio color. Ambos valen también con un diseño.
 - **Espaciado:** compacto, normal o amplio entre los temas.
 - **Alinear temas libres:** seleccione al menos dos temas libres y alinéelos a un borde o al centro, o distribúyalos por igual.
 
@@ -444,7 +456,8 @@ Todos los temas con inicio y fin como barras en una línea de tiempo, con respon
 - **Exportar › Como tabla** guarda las tareas con línea de tiempo como libro de Excel. En Excel, las barras se mueven al cambiar las fechas. Las tareas vinculadas se retrasan si una predecesora termina más tarde; para moverlas allí, cambie **Frühestens ab** (inicio más temprano) o **Dauer** (duración). La línea de hoy y la línea de tiempo también se actualizan. También se puede elegir CSV para otras hojas de cálculo.
 - **Exportar › Como PDF o imagen** abre **Archivo › Exportar** con el diagrama de Gantt como PDF o imagen. Los planes largos ocupan varias hojas, con la línea de tiempo en cada una.
 - En el grupo **Línea de tiempo**, las casillas activan y desactivan la **Línea de hoy** (roja, en la fecha de hoy), la fila **Año** y la fila **Semanas del calendario** (ISO 8601). La flecha de al lado define si aparece «S» delante del número de semana («S52» o solo «52»); la exportación y la impresión lo siguen.
-- **Configurar la línea de tiempo y las barras de resumen:** haga doble clic arriba en la línea de tiempo (año, mes, semana o día) o clic en la pequeña flecha abajo a la derecha del grupo **Línea de tiempo**. El diagrama muestra cada cambio al instante y **Cancelar** lo deshace. Los mismos campos están en **Archivo › Configuración › Gantt** y se aplican también a la impresión y la exportación.
+- **Configurar la línea de tiempo y las barras:** haga doble clic arriba en la línea de tiempo (año, mes, semana o día) o clic en la pequeña flecha abajo a la derecha del grupo **Línea de tiempo** o **Barras**. En **Barras** están la ruta crítica, la línea base y lo atrasado, así como la forma, el color y el progreso de las barras de resumen. El diagrama muestra cada cambio al instante y **Cancelar** lo deshace. Los mismos campos están en **Archivo › Configuración › Gantt** y se aplican también a la impresión y la exportación.
+- La pequeña flecha de **Tareas** muestra a la derecha todos los datos de la tarea seleccionada; la de **Escala de tiempo** ajusta el zoom a un valor exacto.
 
 ## Lluvia de ideas
 
@@ -529,11 +542,11 @@ El área **Archivo** (arriba a la izquierda) reúne todo lo relativo a archivos.
 
 ## Nuevo y plantillas
 
-**Nuevo** (`⌘N` para un mapa vacío) muestra 36 plantillas en siete grupos con vista previa: Básicas, Aprender, Reunión, Proyecto, Análisis, TI y Personal.
+**Nuevo** (`⌘N` para un mapa vacío) muestra 42 plantillas en siete grupos con vista previa: Básicas, Aprender, Reunión, Proyecto, Análisis, TI y Personal. Cada una trae su propia disposición, un diseño adecuado y contenido elaborado, por ejemplo fechas desde el próximo lunes, tablas o casillas para marcar. Una nota en el tema central explica cómo usarla.
 
 ## Abrir e importar
 
-**Abrir** (`⌘O`) abre un archivo. **Archivo › Inicio** y **Archivo › Abrir** muestran los mapas mentales recientes; con un clic derecho se quita una entrada o se vacía la lista. Si un archivo de la lista ya no existe, una ventana lo indica y ofrece **Quitar de la lista**. La estrella junto a un archivo lo añade a la pestaña **Favoritos**, donde permanece aunque se vacíe la lista. En Mac también está en el menú **Archivo**, y con **⋯** se añade a la barra de acceso rápido. Mindfrei lee directamente:
+**Abrir** (`⌘O`) abre un archivo. **Archivo › Inicio** y **Archivo › Abrir** muestran los mapas mentales recientes; con un clic derecho se quita una entrada o se vacía la lista. Si un archivo de la lista ya no existe, una ventana lo indica y ofrece **Quitar de la lista**. La estrella junto a un archivo lo añade a la pestaña **Favoritos**, donde permanece aunque se vacíe la lista. En Mac también está en el menú **Archivo**, y con **⋯** se añade a la barra de acceso rápido. A la izquierda de cada archivo aparece una imagen pequeña del mapa mental, ampliada al pasar el puntero. Mindfrei lee directamente:
 
 - Freeplane y FreeMind (.mm), EdrawMind (.emmx), XMind (nuevo y antiguo), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km)
 - OPML, Markdown, texto, Word (.docx), HTML, JSON y marcadores de archivos PDF
@@ -632,7 +645,7 @@ Debajo de la vista previa puede ampliar y reducir la hoja, mostrarla al ancho de
 ## Buscar y reemplazar
 
 - `⌘F` pone el cursor en el cuadro de búsqueda a la derecha de la cinta. Las coincidencias se resaltan mientras escribe; `Enter` salta a la siguiente. La lista de la izquierda muestra todas las coincidencias, también las de notas, tablas y comentarios; un clic lleva hasta ellas. Las comillas rectas, `'` y los espacios encuentran también su forma tipográfica: `"sol"` encuentra también «sol».
-- `⌘H` abre **Buscar y reemplazar**. La ventana sigue abierta mientras trabaja en el mapa. **Buscar siguiente** muestra la siguiente coincidencia; **Reemplazar** cambia el tema seleccionado y continúa. **Solo palabras completas** encuentra «sol», pero no «solar». `⇧F4` busca la siguiente coincidencia sin la ventana.
+- `⌘H` abre **Buscar y reemplazar**. La ventana sigue abierta mientras trabaja en el mapa. **Buscar siguiente** muestra la siguiente coincidencia; **Reemplazar** cambia el tema seleccionado y continúa. **Solo palabras completas** encuentra «sol», pero no «solar». `⇧F4` busca la siguiente coincidencia sin la ventana. La pestaña **Buscar** de la misma ventana solo busca, como en Word.
 
 ## Ortografía
 
@@ -640,15 +653,15 @@ Debajo de la vista previa puede ampliar y reducir la hoja, mostrarla al ancho de
 - **Revisar al escribir** subraya en rojo las palabras mal escritas durante la edición.
 - **Clic derecho al escribir** sobre una palabra subrayada muestra sugerencias. Un clic en una de ellas sustituye la palabra. Debajo están **Ignorar**, **Agregar al diccionario** y el portapapeles.
 - Mindfrei usa los diccionarios instalados en el sistema (Hunspell, por ejemplo de LibreOffice). En Mac también funciona sin ellos: entonces revisa el propio sistema, como en Mail y Notas. El diccionario se elige en **Revisar › Idioma**. Las palabras que añade van a su diccionario personal.
-- **Contar palabras** indica los temas, palabras y caracteres de todo el mapa o de los temas seleccionados.
+- **Contar palabras** indica los temas, palabras y caracteres de todo el mapa o de los temas seleccionados. **Leer en voz alta** (`⌃⌥Espacio`) lee con la voz del sistema: todo el mapa si está seleccionado el tema central; si no, los temas seleccionados con sus subtemas. Lo contraído no se lee, la selección avanza con la lectura y `Esc` la detiene. El idioma es el de **Revisar › Idioma**. En Linux hace falta el paquete speech-dispatcher o espeak-ng.
 - **Autocorrección:** al escribir, `(c)` se convierte en ©, `-->` en → y «DOs» en «Dos». Las comillas rectas pasan a ser las del idioma de su diccionario: `"sol"` se convierte en “sol”. `⌘Z` justo después restaura lo escrito. Se desactiva en **Archivo › Configuración › Ortografía**.
 
 # Configuración {#einstellungen}
 
 **Archivo › Configuración** se divide en secciones. Los cambios se aplican al instante.
 
-- **General:** su nombre para los comentarios; aspecto claro, oscuro o del sistema; lienzo; color de énfasis; qué aparece al iniciar (el último archivo abierto, la página de inicio o un mapa vacío); minibarra de formato (activada o no, barra o círculo, posición), animaciones e información emergente, por separado para botones con texto y para iconos, además del tiempo de espera en segundos. Si el sistema reduce el movimiento, aquí tampoco hay animaciones. En **Avisos** se elige si Mindfrei muestra el motivo cuando una función no está disponible y cuánto tiempo permanece el aviso.
-- **Visualización:** zoom al abrir (ajustar a la ventana o 100 %), panel lateral y mapa general. En **Mapas mentales recientes** se activa o desactiva la lista, se fija su longitud (1 a 50) y se vacía.
+- **General:** su nombre para los comentarios; aspecto claro, oscuro o del sistema; lienzo; color de énfasis; qué aparece al iniciar (el último archivo abierto, la página de inicio o un mapa vacío); minibarra de formato (activada o no, barra o círculo, posición), animaciones e información emergente, por separado para botones con texto y para iconos, además del tiempo de espera en segundos. Si el sistema reduce el movimiento, aquí tampoco hay animaciones. En **Avisos** se elige si Mindfrei muestra el motivo cuando una función no está disponible y cuánto tiempo permanece el aviso. Cuando el puntero pasa por una fuente, un color o un diseño, el mapa ya lo muestra; **Mostrar vista previa activa en el mapa** lo desactiva.
+- **Visualización:** zoom al abrir (ajustar a la ventana o 100 %), panel lateral y mapa general. En **Mapas mentales recientes** se activa o desactiva la lista, se fija su longitud (1 a 50) y se vacía. **Mostrar imágenes de vista previa** desactiva las imágenes pequeñas de al lado.
 - **Editar:** qué hacen arrastrar y el doble clic en una zona vacía, qué mueve arrastrar un tema y el tema central, qué incluye copiar y cómo se pegan los temas, el texto de otros programas y las imágenes. Además, si las imágenes grandes se reducen al insertarlas (1600 píxeles de forma predeterminada), si un clic en la marca de enlace abre el enlace y los pasos para deshacer (10 a 1000). Mientras escribe en un tema, Mindfrei añade al pegar el espacio que falta después de una frase; esto también se puede desactivar. Aquí también se define si las celdas copiadas se convierten en tabla y las direcciones web pegadas en enlaces.
 - **Ortografía:** revisión al escribir, diccionario y autocorrección.
 - **Gantt:** qué muestra la línea de tiempo (año, semanas con o sin «S», línea en el día de hoy) y si aparecen las barras de resumen y cómo (forma, color, progreso), además de la línea base y lo atrasado.

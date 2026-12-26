@@ -31,7 +31,7 @@ pub fn import_file(path: &std::path::Path) -> Result<Map, String> {
 
 /// Liest eine Textdatei: UTF-8 (ohne BOM), sonst als Latin-1/Windows-1252 von älteren Programmen.
 fn read_text(path: &std::path::Path) -> Result<String, String> {
-    let b = std::fs::read(path).map_err(|e| e.to_string())?;
+    let b = crate::disk::read(path).map_err(|e| e.to_string())?;
     let b = b.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(&b);
     Ok(match std::str::from_utf8(b) {
         Ok(t) => t.to_string(),
@@ -44,7 +44,7 @@ fn import_file_inner(path: &std::path::Path) -> Result<Map, String> {
     let name = path.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_else(|| "Import".into());
     match ext.as_str() {
         "mm" => {
-            if std::fs::read(path).is_ok_and(|b| crate::crypt::is_encrypted(&b)) {
+            if crate::disk::read(path).is_ok_and(|b| crate::crypt::is_encrypted(&b)) {
                 return Err(crate::crypt::NEEDS_PASSWORD.into());
             }
             let t = read_text(path)?;
@@ -54,15 +54,15 @@ fn import_file_inner(path: &std::path::Path) -> Result<Map, String> {
         "md" | "markdown" => Ok(markdown(&read_text(path)?, &name)),
         "txt" => Ok(outline(&read_text(path)?, &name)),
         #[cfg(not(target_arch = "wasm32"))]
-        "xmind" => xmind(&std::fs::read(path).map_err(|e| e.to_string())?),
+        "xmind" => xmind(&crate::disk::read(path).map_err(|e| e.to_string())?),
         #[cfg(not(target_arch = "wasm32"))]
-        "emmx" | "emm" | "edmx" => emmx(&std::fs::read(path).map_err(|e| e.to_string())?, &name),
+        "emmx" | "emm" | "edmx" => emmx(&crate::disk::read(path).map_err(|e| e.to_string())?, &name),
         #[cfg(not(target_arch = "wasm32"))]
-        "mmap" => mmap(&std::fs::read(path).map_err(|e| e.to_string())?),
+        "mmap" => mmap(&crate::disk::read(path).map_err(|e| e.to_string())?),
         #[cfg(not(target_arch = "wasm32"))]
-        "itmz" => itmz(&std::fs::read(path).map_err(|e| e.to_string())?),
+        "itmz" => itmz(&crate::disk::read(path).map_err(|e| e.to_string())?),
         #[cfg(not(target_arch = "wasm32"))]
-        "smmx" => smmx(&std::fs::read(path).map_err(|e| e.to_string())?),
+        "smmx" => smmx(&crate::disk::read(path).map_err(|e| e.to_string())?),
         "mup" | "mindmup" => mup(&read_text(path)?),
         "mindnode" => mindnode(path),
         "json" | "km" => {
@@ -79,9 +79,9 @@ fn import_file_inner(path: &std::path::Path) -> Result<Map, String> {
         }
         "html" | "htm" => Ok(crate::more::from_html(&read_text(path)?, &name)),
         #[cfg(not(target_arch = "wasm32"))]
-        "docx" => crate::more::from_docx(&std::fs::read(path).map_err(|e| e.to_string())?, &name),
+        "docx" => crate::more::from_docx(&crate::disk::read(path).map_err(|e| e.to_string())?, &name),
         #[cfg(not(target_arch = "wasm32"))]
-        "pdf" => crate::formats::pdf_bookmarks(&std::fs::read(path).map_err(|e| e.to_string())?, &name),
+        "pdf" => crate::formats::pdf_bookmarks(&crate::disk::read(path).map_err(|e| e.to_string())?, &name),
         #[cfg(not(target_arch = "wasm32"))]
         "" if path.is_dir() => crate::more::folder(path, 2000),
         other => Err(format!(

@@ -49,9 +49,11 @@ fn new_maps_and_topics_start_with_the_own_default() {
     assert!(same(&s, id) && same(&s, s.map.nodes[id].children[0]));
 
     // andere Vorlagen und `defaults: false` bleiben, wie sie sind
-    for p in [json!({"template": 1}), json!({"defaults": false})] {
+    for (p, i) in [(json!({"template": 1}), 1), (json!({"defaults": false}), 0)] {
         s.execute("file.new", p).unwrap();
-        assert!(s.map.style.design.is_none() && s.map.nodes.iter().all(|n| !n.bold));
+        let fresh = mindfrei_core::templates::template(i);
+        assert_eq!((s.map.style.design, &s.map.style.font), (fresh.style.design, &fresh.style.font));
+        assert!(s.map.nodes.iter().all(|n| !n.bold));
     }
     s.execute("style.setDefault", json!({"reset": true})).unwrap();
     s.execute("format.setDefault", json!({"reset": true})).unwrap();

@@ -22,7 +22,8 @@ const DARK: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/256x256/app
 /// Ist das System dunkel? Unbekannt (manche Linux-Desktops) gilt als hell.
 /// Mindfrei setzt kein Fenster-Theme, deshalb meldet egui hier das Erscheinungsbild des Systems.
 pub fn system_dark(ctx: &egui::Context) -> bool {
-    ctx.system_theme() == Some(egui::Theme::Dark)
+    // unter Linux weiß egui es nicht
+    ctx.system_theme().map(|t| t == egui::Theme::Dark).or(crate::app::system_says_dark()).unwrap_or(false)
 }
 
 /// PNG-Daten des Icons für das helle bzw. dunkle System.

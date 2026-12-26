@@ -312,7 +312,8 @@ fn fingerprint(s: &egui::Shape, h: &mut impl Hasher, texts: &mut Vec<(Rect, Stri
         egui::Shape::Vec(v) => v.iter().for_each(|s| fingerprint(s, h, texts)),
         egui::Shape::Text(t) => {
             t.galley.job.text.hash(h);
-            let r = Rect::from_min_size(t.pos, t.galley.size());
+            // rechtsbündige und mittige Texte beginnen links von ihrem Bezugspunkt
+            let r = t.galley.rect.translate(t.pos.to_vec2());
             (r.min.x.round() as i32, r.min.y.round() as i32).hash(h);
             texts.push((r, t.galley.job.text.clone()));
         }
@@ -450,8 +451,11 @@ const EXPECTED_NO_EFFECT: &[&str] = &[
     // gilt schon; ein Klick auf den Balken wählt die schon ausgewählte Aufgabe
     "Gantt: Gantt",
     "Gantt: Ganzer Plan",
-    "Gantt: Zeitachse, Sammelbalken und Soll-Ist-Vergleich im Einzelnen einstellen › KW 52",
-    "Gantt: Zeitachse, Sammelbalken und Soll-Ist-Vergleich im Einzelnen einstellen › Wie der Ast",
+    "Gantt: Zeitachse im Einzelnen einstellen: Jahr, Kalenderwochen und Heute-Linie › KW 52",
+    "Gantt: Zeitachse im Einzelnen einstellen: Jahr, Kalenderwochen und Heute-Linie › Zeitachse",
+    "Gantt: Balken im Einzelnen einstellen: Form, Farbe und Fortschritt der Sammelbalken, kritischer Pfad, Überfälliges und Basisplan › 22 23 Balken",
+    "Gantt: Balken im Einzelnen einstellen: Form, Farbe und Fortschritt der Sammelbalken, kritischer Pfad, Überfälliges und Basisplan › Balken",
+    "Gantt: Balken im Einzelnen einstellen: Form, Farbe und Fortschritt der Sammelbalken, kritischer Pfad, Überfälliges und Basisplan › Wie der Ast",
     "Gantt: 05.01.2026 – 05.02.2026 · 24 AT",
     "Start: AaBb Standard",
     "Start: Zoom: feste Stufen, ganze Map, Auswahl oder eigener Wert › 100 %",

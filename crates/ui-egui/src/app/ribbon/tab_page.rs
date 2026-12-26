@@ -35,7 +35,7 @@ pub(super) fn tab_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             scale_button(app, ui, k, &ps);
         });
     });
-    group(ui, k, "Seite einrichten", |ui| {
+    let open = group_launch(ui, k, "Seite einrichten", ("file.printPage", "Alles zur Seite mit Vorschau: Papier, Ränder, Skalierung, Kopf- und Fußzeile, Rahmen und Schriftkopf"), |ui| {
         margins_button(app, ui, k, &ps);
         column(ui, |ui| {
             color_button(app, ui, k);
@@ -45,6 +45,9 @@ pub(super) fn tab_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             behaviour_button(app, ui, k, &ps);
         });
     });
+    if open {
+        app.run("file.printPage");
+    }
     group(ui, k, "Hilfslinien", |ui| {
         let g = ps.guides;
         column(ui, |ui| {

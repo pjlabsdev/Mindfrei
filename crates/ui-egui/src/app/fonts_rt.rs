@@ -171,6 +171,9 @@ impl Mindfrei {
     /// Nach einem Schriftwechsel alles neu messen und anordnen.
     pub(super) fn forget_text_sizes(&mut self) {
         self.widths.clear();
+        self.tpl_shots.clear();
+        #[cfg(not(target_arch = "wasm32"))]
+        self.recent_shots.clear();
         self.lines_memo.clear();
         self.sizes.get_mut().clear();
         self.layout_cache = None;

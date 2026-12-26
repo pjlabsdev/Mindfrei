@@ -24,30 +24,37 @@ impl Mindfrei {
         let Some((mut find, mut rep)) = self.replace.take() else { return };
         use super::dialog::{Dialog, Role};
         // wie in Word nicht modal: die Map bleibt sichtbar und anklickbar
-        let r = Dialog::new(crate::i18n::tr("Suchen und Ersetzen"))
-            .modeless()
-            .width(380.0)
-            // wie in Word sucht die Eingabetaste nur weiter, sie ändert nichts
-            .button_if("Weitersuchen", Role::Default, gate(!find.is_empty(), NO_FIND))
-            .button_if("Ersetzen", Role::Plain, gate(!find.is_empty(), NO_FIND))
-            .button_if("Alle ersetzen", Role::Plain, gate(!find.is_empty(), NO_FIND))
-            .button("Schließen", Role::Cancel)
-            .show(ctx, |ui| {
-                egui::Grid::new("repl").num_columns(2).spacing(vec2(10.0, 8.0)).show(ui, |ui| {
-                    ui.label(crate::i18n::tr("Suchen nach:"));
+        let tr = crate::i18n::tr;
+        let mut only = self.replace_find_only;
+        // wie in Word sucht die Eingabetaste nur weiter, sie ändert nichts
+        let mut d = Dialog::new(tr("Suchen und Ersetzen")).modeless().width(440.0).button_if("Weitersuchen", Role::Default, gate(!find.is_empty(), NO_FIND));
+        if !only {
+            d = d.button_if("Ersetzen", Role::Plain, gate(!find.is_empty(), NO_FIND)).button_if("Alle ersetzen", Role::Plain, gate(!find.is_empty(), NO_FIND));
+        }
+        let r = d.button("Schließen", Role::Cancel).show(ctx, |ui| {
+            super::dialog::tabs(ui, &mut only, &[(true, tr("Suchen")), (false, tr("Ersetzen"))], |ui, only| {
+                let w = super::dialog::label_width(ui, &["Suchen nach:", "Ersetzen durch:"]);
+                syslook::field_row(ui, |ui| {
+                    syslook::field_label(ui, w, tr("Suchen nach:"));
                     let field = ui.add(egui::TextEdit::singleline(&mut find).desired_width(260.0));
                     super::dialog::first_field(ui, &field);
-                    ui.end_row();
-                    ui.label(crate::i18n::tr("Ersetzen durch:"));
-                    ui.add(egui::TextEdit::singleline(&mut rep).desired_width(260.0));
-                    ui.end_row();
                 });
+                if !only {
+                    syslook::field_row(ui, |ui| {
+                        syslook::field_label(ui, w, tr("Ersetzen durch:"));
+                        ui.add(egui::TextEdit::singleline(&mut rep).desired_width(260.0));
+                    });
+                }
                 ui.add_space(4.0);
-                ui.sys_checkbox(&mut self.replace_case, crate::i18n::tr("Groß-/Kleinschreibung beachten"));
-                ui.sys_checkbox(&mut self.replace_word, crate::i18n::tr("Nur ganzes Wort suchen"));
-                ui.sys_checkbox(&mut self.replace_notes, crate::i18n::tr("Auch in Notizen"));
-                super::dialog::hint(ui, crate::i18n::tr("„Ersetzen“ ändert den ausgewählten Punkt und geht zum nächsten Treffer."));
+                ui.sys_checkbox(&mut self.replace_case, tr("Groß-/Kleinschreibung beachten"));
+                ui.sys_checkbox(&mut self.replace_word, tr("Nur ganzes Wort suchen"));
+                ui.sys_checkbox(&mut self.replace_notes, tr("Auch in Notizen"));
+                if !only {
+                    super::dialog::hint(ui, tr("„Ersetzen“ ändert den ausgewählten Punkt und geht zum nächsten Treffer."));
+                }
             });
+        });
+        self.replace_find_only = only;
         let open = !r.cancel;
         if !find.is_empty() {
             self.last_find.clone_from(&find);

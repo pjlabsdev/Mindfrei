@@ -3,7 +3,6 @@
 
 use crate::app::syslook::SysUi as _;
 use super::{windows, Mindfrei};
-use egui::RichText;
 use std::sync::{Arc, Mutex};
 
 #[derive(Clone, Debug, Default)]
@@ -134,10 +133,10 @@ impl Mindfrei {
                     });
                 }
                 UpdState::UpToDate => {
-                    ui.label(RichText::new(crate::i18n::tr("Mindfrei ist auf dem neuesten Stand.")).strong());
+                    ui.label(crate::app::dialog::lead(ui, crate::i18n::tr("Mindfrei ist auf dem neuesten Stand.")));
                 }
                 UpdState::Available(rel) => {
-                    ui.label(RichText::new(crate::i18n::trf("Version {} ist verfügbar.", &[&rel.version])).strong());
+                    ui.label(crate::app::dialog::lead(ui, crate::i18n::trf("Version {} ist verfügbar.", &[&rel.version])));
                     if !rel.notes.trim().is_empty() {
                         egui::ScrollArea::vertical().max_height(180.0).show(ui, |ui| {
                             ui.label(rel.notes.trim());
@@ -155,11 +154,11 @@ impl Mindfrei {
                     super::progress::download(ui, *a, *b);
                 }
                 UpdState::Installed(_) => {
-                    ui.label(RichText::new(crate::i18n::tr("Die neue Version ist installiert.")).strong());
+                    ui.label(crate::app::dialog::lead(ui, crate::i18n::tr("Die neue Version ist installiert.")));
                     ui.label(crate::i18n::tr("Ungespeicherte Änderungen werden vor dem Neustart gespeichert."));
                 }
                 UpdState::Failed(e) => {
-                    ui.label(RichText::new(crate::i18n::tr("Aktualisierung nicht möglich")).strong());
+                    ui.label(crate::app::dialog::lead(ui, crate::i18n::tr("Aktualisierung nicht möglich")));
                     ui.label(crate::i18n::tr_dyn(e));
                 }
             }

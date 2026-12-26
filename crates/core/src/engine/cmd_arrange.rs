@@ -6,7 +6,7 @@ use crate::matching::{replace, Matching};
 pub(super) fn specs() -> Vec<CommandSpec> {
     vec![
         // ----- Gestalten und Ordnen -----
-        cmd!("style.set", "Gestaltung", ["Gestalten"], None, "{theme?: Name|null, font?: Schriftname|null, watermark?: Text|null, watermarkLook?: {layout?: diagonal|horizontal|tiled (wiederholt), size?: pt|null (null = so groß wie das Blatt), color?: \"#rrggbb\"|null, solid?: bool (nicht halbtransparent)}|null, spacing?: 0.4–3, grid?: bool, background?: \"#rrggbb\"|\"none\"|null, page?: \"A4|…|auto|10|true\", layout?: mindmap|right|left|org|tree|timeline|fishbone|… (alle: inspect.layouts; eine andere Anordnung hebt freie Lagen und gebogene Äste auf), shape?: underline|rounded|rect|capsule|plain (alle Themen außer der Mitte), mainShape?: wie shape|null (nur Hauptthemen und freie Themen; null = gefüllte Blöcke), line?: curve|taper|elbow|straight, numbering?: bool, rainbow?: bool, coloredLines?: bool}", always, |s, p| {
+        cmd!("style.set", "Gestaltung", ["Gestalten"], None, "{theme?: Name|null, font?: Schriftname|null, watermark?: Text|null, watermarkLook?: {layout?: diagonal|horizontal|tiled (wiederholt), size?: pt|null (null = so groß wie das Blatt), color?: \"#rrggbb\"|null, solid?: bool (nicht halbtransparent)}|null, spacing?: 0.4–3, grid?: bool, background?: \"#rrggbb\"|\"none\"|null, page?: \"A4|…|auto|10|true\", layout?: mindmap|right|left|org|tree|timeline|fishbone|… (alle: inspect.layouts; eine andere Anordnung hebt freie Lagen und gebogene Äste auf), shape?: underline|rounded|rect|capsule|plain (alle Themen außer der Mitte), mainShape?: wie shape|null (nur Hauptthemen und freie Themen; null = gefüllte Blöcke), line?: curve|taper|elbow|roundElbow|arc|straight (Achsen, Klammern, Zellen und gerade Speichen bleiben, wie die Anordnung sie zeichnet), numbering?: bool, rainbow?: bool, coloredLines?: bool}", always, |s, p| {
             let st = &mut s.map.style;
             if let Some(v) = str_param(p, "layout") {
                 st.layout = LayoutKind::parse(v).ok_or_else(|| format!("unbekanntes Layout „{v}“"))?;
@@ -165,23 +165,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             let name = str_param(p, "name").ok_or("`name` fehlt")?;
             let d = crate::edraw::design_named(name).ok_or_else(|| format!("unbekanntes Design „{name}“"))?;
             let st = &mut s.map.style;
-            st.design = Some(d.id);
-            st.palette = None;
-            st.theme = Some(d.name.to_string());
-            st.shape = d.shape();
-            st.main_shape = None;
-            st.line = d.line();
-            st.rainbow = d.rainbow;
-            st.colored_lines = true;
-            st.font = crate::edraw::own::font(d.id).map(String::from);
-            st.background = None;
-            st.hand_drawn = d.hand_drawn();
-            st.texture = d.paper.then(|| "paper".to_string());
-            if crate::edraw::own::motif(d.id).is_some() {
-                // eigener (oder leerer) Hintergrund des Designs statt Muster und Verlauf
-                st.texture = crate::edraw::own::backdrop(d.id).then(|| "design".to_string());
-                st.gradient = None;
-            }
+            st.set_design(d);
             Ok(json!({"style": st.encode()}))
         }),
         cmd!("style.palette", "Farben", ["Design", "Design"], None, "{name: Farbschema (Name oder Nummer, inspect.palettes) | null = das des Designs} – nur die Farben wechseln, Formen und Linien bleiben", always, |s, p| {

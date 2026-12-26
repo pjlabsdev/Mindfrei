@@ -106,35 +106,29 @@ impl FillLook {
 
     pub(super) fn ui(&mut self, app: &mut Mindfrei, ui: &mut Ui, tab: &mut FillTab) {
         let k = Tok::palette(ui.visuals().dark_mode);
-        ui.horizontal(|ui| {
-            ui.spacing_mut().item_spacing.x = 18.0;
-            for (t, name) in FillTab::ALL {
-                if syslook::page_tab(ui, &k, *tab == t, crate::i18n::trc("Füllung", name), 13.0) {
-                    *tab = t;
-                }
-            }
-        });
-        ui.add_space(10.0);
-        ui.horizontal_top(|ui| {
-            ui.allocate_ui_with_layout(vec2(LEFT_W, 262.0), egui::Layout::top_down(egui::Align::Min), |ui| {
-                ui.set_min_size(vec2(LEFT_W, 262.0));
-                match tab {
-                    FillTab::Gradient => self.gradient_tab(app, ui, &k),
-                    FillTab::Texture => self.pattern_tab(app, ui, &k, &TEXTURES),
-                    FillTab::Pattern => self.pattern_tab(app, ui, &k, &PATTERNS),
-                    FillTab::Picture => self.picture_tab(app, ui, &k),
-                    FillTab::Sketch => self.sketch_tab(app, ui, &k),
-                }
-            });
-            ui.add_space(12.0);
-            ui.vertical(|ui| {
-                ui.label(tr("Beispiel:"));
-                let (r, _) = ui.allocate_exact_size(vec2(220.0, 160.0), Sense::hover());
-                let mut m = sample_map(&self.style(&app.s.map.style));
-                let root = m.root;
-                m.nodes[root].set_prop(P_BG_IMAGE, self.image.as_deref());
-                map_thumb(app, ui.painter(), r, &m);
-                ui.painter().rect_stroke(r, 4.0, Stroke::new(1.0, k.border), StrokeKind::Outside);
+        let names = FillTab::ALL.map(|(t, name)| (t, crate::i18n::trc("Füllung", name)));
+        crate::app::dialog::tabs(ui, tab, &names, |ui, tab| {
+            ui.horizontal_top(|ui| {
+                ui.allocate_ui_with_layout(vec2(LEFT_W, 262.0), egui::Layout::top_down(egui::Align::Min), |ui| {
+                    ui.set_min_size(vec2(LEFT_W, 262.0));
+                    match tab {
+                        FillTab::Gradient => self.gradient_tab(app, ui, &k),
+                        FillTab::Texture => self.pattern_tab(app, ui, &k, &TEXTURES),
+                        FillTab::Pattern => self.pattern_tab(app, ui, &k, &PATTERNS),
+                        FillTab::Picture => self.picture_tab(app, ui, &k),
+                        FillTab::Sketch => self.sketch_tab(app, ui, &k),
+                    }
+                });
+                ui.add_space(12.0);
+                ui.vertical(|ui| {
+                    ui.label(tr("Beispiel:"));
+                    let (r, _) = ui.allocate_exact_size(vec2(220.0, 160.0), Sense::hover());
+                    let mut m = sample_map(&self.style(&app.s.map.style));
+                    let root = m.root;
+                    m.nodes[root].set_prop(P_BG_IMAGE, self.image.as_deref());
+                    map_thumb(app, ui.painter(), r, &m);
+                    ui.painter().rect_stroke(r, 4.0, Stroke::new(1.0, k.border), StrokeKind::Outside);
+                });
             });
         });
     }
@@ -193,7 +187,7 @@ impl FillLook {
     }
 
     fn sketch_tab(&mut self, app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-        ui.sys_checkbox(&mut self.hand_drawn, tr("Linien und Formen wie von Hand gezeichnet"));
+        ui.gated(app.hand_drawn_gate(), "Handgezeichnet", |ui| ui.sys_checkbox(&mut self.hand_drawn, tr("Linien und Formen wie von Hand gezeichnet")));
         ui.add_space(6.0);
         ui.label(tr("Füllung von Hand"));
         let list = SKETCHES.map(|(id, name)| (Some(id), name));

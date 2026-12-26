@@ -49,10 +49,13 @@ pub fn field_row<R>(ui: &mut Ui, add: impl FnOnce(&mut Ui) -> R) -> egui::InnerR
     ui.allocate_ui_with_layout(size, layout, add)
 }
 
-/// Beschriftung fester Breite in einer [`field_row`]: linksbündig, die Felder stehen untereinander.
+/// Beschriftung fester Breite in einer [`field_row`], die Felder stehen untereinander: linksbündig, in
+/// Dialogen auf dem Mac wie dort üblich rechtsbündig.
 pub fn field_label(ui: &mut Ui, width: f32, text: &str) {
     let size = egui::vec2(width, field_height(ui));
-    ui.allocate_ui_with_layout(size, egui::Layout::left_to_right(egui::Align::Center), |ui| {
+    let right = crate::app::dialog::mac_style(ui);
+    let layout = if right { egui::Layout::right_to_left(egui::Align::Center) } else { egui::Layout::left_to_right(egui::Align::Center) };
+    ui.allocate_ui_with_layout(size, layout, |ui| {
         ui.set_min_width(width);
         ui.label(text);
     });
@@ -80,7 +83,16 @@ pub fn menu_fields<R>(ui: &mut Ui, add: impl FnOnce(&mut Ui) -> R) -> R {
 pub fn combo<'a>(id: impl egui::AsIdSalt) -> egui::ComboBox<'a> {
     egui::ComboBox::from_id_salt(id).popup_style(office_style.into()).icon(|ui, rect, _, _| {
         let k = Tok::palette(ui.visuals().dark_mode);
-        chevron(ui.painter(), rect.center(), if ui.is_enabled() { k.text } else { k.disabled });
+        let color = if ui.is_enabled() { k.text } else { k.disabled };
+        if crate::app::dialog::mac_style(ui) {
+            // Auswahlfeld des Macs: Winkel nach oben und nach unten
+            let c = rect.center();
+            for d in [-1.0, 1.0] {
+                ui.painter().add(egui::Shape::line(vec![c + vec2(-3.0, 2.0 * d), c + vec2(0.0, 5.0 * d), c + vec2(3.0, 2.0 * d)], Stroke::new(1.2, color)));
+            }
+        } else {
+            chevron(ui.painter(), rect.center(), color);
+        }
     })
 }
 

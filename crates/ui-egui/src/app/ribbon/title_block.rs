@@ -81,7 +81,7 @@ pub(super) fn tab_title_block(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         });
     });
 
-    let open = group_launch(ui, k, "Felder", "Alle Felder als Tabelle bearbeiten: Bezeichnung, Inhalt, Breite, Größe, Reihenfolge", |ui| {
+    let open = group_launch(ui, k, "Felder", ("view.sheetFields", "Alle Felder als Tabelle bearbeiten: Bezeichnung, Inhalt, Breite, Größe, Reihenfolge"), |ui| {
         if big(ui, k, Icon::Plus, "Feld\nhinzufügen", "Neues Feld hinter dem gewählten Feld (oder am Ende) und gleich beschriften", false, app.gate("titleBlock.fieldAdd")).clicked() {
             app.field_step("Add");
         }

@@ -195,6 +195,8 @@ impl Mindfrei {
         {
             self.manual.open = false;
         }
+        self.follow_speech(ctx);
+        self.speech_esc(ctx);
         if !self.keytips.active() && self.palette.is_none() && self.present.is_none() && self.backstage.is_none() {
             self.shortcuts(ctx);
         } else if self.backstage.is_some() && self.palette.is_none() && ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::F1)) {
@@ -205,6 +207,7 @@ impl Mindfrei {
         self.spare_text(ctx);
 
         self.settle_view();
+        self.track_tick();
         let k = ribbon::Tok::of(self.theme());
         let bg = self.view_theme().background;
         if self.present.is_some() {
@@ -283,6 +286,7 @@ impl Mindfrei {
         side::Side::left("slides", 290.0).range(220.0, pane_max(root, 300.0)).show(root, self.slides.open, &k, |ui| self.slide_panel(ui, &k));
         self.comments_panel(root);
         self.review_panel(root);
+        self.changes_panel(root);
         let area = egui::CentralPanel::default()
             .frame(egui::Frame::new().fill(bg))
             .show(root, |ui| {

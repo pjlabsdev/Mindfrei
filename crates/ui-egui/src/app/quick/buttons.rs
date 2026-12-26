@@ -114,6 +114,8 @@ fn menu_button(tab: usize, plain: &str, icon: Icon) -> Option<&'static str> {
         (4, "Sprache") => "menu.language",
         (4, "Löschen") => "menu.commentDelete",
         (4, "Schützen") => "menu.protect",
+        (4, "Alle Änderungen") => "menu.allChanges",
+        (4, _) if icon == Markup => "menu.markup",
         (5, "Menüband") => "view.ribbon",
         (5, "Papier") => "menu.paperMode",
         (5, "Fenster wechseln") => "menu.windows",
@@ -134,23 +136,6 @@ fn menu_button(tab: usize, plain: &str, icon: Icon) -> Option<&'static str> {
         (ribbon::PT_TAB, "Astfarbe") => "menu.branchColor",
         (ribbon::PT_TAB, "Weitere") => "menu.icons",
         (ribbon::PT_TAB, "Entfernen") => "node.clearIcons",
-        _ => return None,
-    })
-}
-
-/// Fenster hinter dem kleinen Pfeil rechts unten an einer Gruppe
-pub fn launched(group: &str) -> Option<&'static str> {
-    Some(match group {
-        "Zwischenablage" => "edit.pasteSpecial",
-        "Schriftart" => "dialog.font",
-        "Absatz" => "dialog.paragraph",
-        "Themenform" => "dialog.topic",
-        "Linie" => "dialog.mapLook",
-        "Zoom" => "dialog.zoom",
-        "Zeitachse" => "dialog.gantt",
-        "Anzeigen" => "view.gridSettings",
-        "Felder" => "view.sheetFields",
-        "Zellengröße" => "table.props",
         _ => return None,
     })
 }
@@ -240,7 +225,7 @@ pub(super) const GANTT_BUTTONS: &[(&str, &str)] = &[
     ("Jahr", "view.ganttYear"),
     ("Kalenderwochen", "view.ganttWeeks"),
     ("„KW“ vor der Wochenzahl", "view.ganttWeekLabel"),
-    ("Zeitachse und Sammelbalken …", "dialog.gantt"),
+    ("Zeitachse und Balken …", "dialog.gantt"),
     ("Sammelbalken", "view.ganttSummary"),
     ("Kritischer Pfad", "view.ganttCritical"),
     ("Überfälliges rot", "view.ganttOverdue"),
@@ -341,7 +326,13 @@ pub(super) const BUTTONS: &[(&str, &str)] = &[
     ("Auflösen", "comment.resolve"),
     ("Vorheriger", "comment.prev"),
     ("Nächster", "comment.next"),
+    ("Alle anzeigen", "view.comments"),
     ("Schützen", "node.lock"),
+    ("Überarbeitungen", "view.changes"),
+    ("Annehmen", "track.accept"),
+    ("Ablehnen", "track.reject"),
+    ("Vorherige", "track.prev"),
+    ("Nächste", "track.next"),
     ("Seitenzahl", "paper.pageNumber"),
     ("Fußzeile", "paper.footerDefault"),
     ("Kopfzeile", "paper.headerDefault"),

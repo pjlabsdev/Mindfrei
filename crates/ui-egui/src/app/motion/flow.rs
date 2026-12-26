@@ -145,6 +145,8 @@ impl Mindfrei {
     pub(in crate::app) fn flow(&mut self, ctx: &Context, layout: &Rc<Layout>) -> Option<Now> {
         let edit = self.edit.as_ref().map(|e| e.id);
         let place = Some((layout.root, self.s.map.page_index, self.s.map.pages.len()));
+        let seen = self.seen_map();
+        let map = seen.as_deref().unwrap_or(&self.s.map);
         let f = &mut self.flow;
         let same = f.last.as_ref().is_some_and(|l| Rc::ptr_eq(l, layout));
         if !same {
@@ -157,7 +159,7 @@ impl Mindfrei {
             match known {
                 Some(old) if !hand || old.placed.len() != layout.placed.len() => {
                     let now = ctx.input(|i| i.time);
-                    f.begin(&old, layout, &self.s.map, now, if f.running() { t } else { 1.0 });
+                    f.begin(&old, layout, map, now, if f.running() { t } else { 1.0 });
                 }
                 Some(_) if edit.is_some() => {}
                 _ => f.settle(),
@@ -173,7 +175,7 @@ impl Mindfrei {
             f.settle();
             return None;
         }
-        let moved = if f.shift.is_empty() { layout.clone() } else { Rc::new(layout.moved(&self.s.map, &|id| f.at(id, t))) };
+        let moved = if f.shift.is_empty() { layout.clone() } else { Rc::new(layout.moved(map, &|id| f.at(id, t))) };
         Some(Now { layout: moved, t })
     }
 }

@@ -41,7 +41,7 @@ const CELL_GAP: f32 = 6.0;
 /// Die Mitte steht als Titel über der Tabelle, bei Spalten links daneben.
 pub(super) fn table_layout(cx: &Ctx, root: NodeId, kids: &[NodeId], kind: LayoutKind, (rw, rh): (f32, f32)) -> (Block, Vec<Panel>) {
     // Umrandungen der Zeilen bzw. Spalten liegen innerhalb der Zellen
-    let pad = 14.0 + cx.frame_room(kids);
+    let pad = 14.0 * SPACING.with(|s| s.get()) + cx.frame_room(kids);
     // Zelle: Punkt mit seinen Unterpunkten als eingerückte Liste, ohne Linie zum Kopf
     let cell = |id: NodeId| -> Block {
         let mut b = cx.block(id, Dir::List);

@@ -28,11 +28,13 @@ impl Mindfrei {
     /// Ausgewählte Beziehung.
     pub(super) fn arrow_section(&mut self, ui: &mut Ui) {
         let Some(i) = self.sel_arrow.filter(|&i| i < self.s.map.arrows.len()) else { return };
-        section(ui, "Beziehung", Sec::open(), |ui| {
+        let focus = std::mem::take(&mut self.focus_relation);
+        section(ui, "Beziehung", Sec { reveal: focus, ..Sec::open() }, |ui| {
             let a = self.s.map.arrows[i].clone();
             ui.label(format!("{}  →  {}", self.first_line(a.from), self.first_line(a.to)));
             let mut label = a.label.clone();
             let r = ui.add(TextEdit::singleline(&mut label).hint_text(tr("Beschriftung")).desired_width(f32::INFINITY));
+            parts::land(ui, &r, focus, 0.0);
             self.panel_snap(&r);
             if r.changed() {
                 self.s.map.arrows[i].label.clone_from(&label);

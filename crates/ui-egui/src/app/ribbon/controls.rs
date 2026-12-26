@@ -8,7 +8,7 @@ use crate::app::inspector::{shadow_preset, Page, GLOWS, SHADOWS};
 pub(super) fn topic_group(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     // Sperren steht unter Überprüfen › Schützen, Hochgestellt unter Start › Schriftart
     let mut toggle = false;
-    let open = group_launch(ui, k, "Themenform", "Thema formatieren: Form, Füllung, Linie, Effekte, Größe und Text", |ui| {
+    let open = group_launch(ui, k, "Themenform", ("dialog.topic", "Thema formatieren: Form, Füllung, Linie, Effekte, Größe und Text"), |ui| {
         if big(ui, k, Icon::FormatPane, "Format-\nbereich", "Formatbereich rechts öffnen: Füllung, Linie, Effekte, Größe und Text im Einzelnen einstellen", app.format_pane_open(), app.gate("dialog.topic")).clicked() {
             toggle = true;
         }

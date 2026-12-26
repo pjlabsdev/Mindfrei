@@ -8,13 +8,16 @@ pub(super) fn tab_line(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let Some(i) = app.picked_arrow() else { return };
     let lk = ArrowLook::of(&app.s.map.arrows[i]);
 
-    group(ui, k, "Linie", |ui| {
+    let open = group_launch(ui, k, "Linie", ("arrow.format", "Beziehung formatieren: Beschriftung, Form, Strichart, Pfeile, Stärke und Farbe rechts im Bereich"), |ui| {
         column(ui, |ui| {
             line_shape_button(app, ui, k);
             line_color_button(app, ui, k);
             line_width_button(app, ui, k);
         });
     });
+    if open {
+        app.run("arrow.format");
+    }
     group(ui, k, "Pfeile", |ui| {
         column(ui, |ui| {
             for (label, key, on) in [("Anfang", "start", lk.start), ("Ende", "end", lk.end)] {

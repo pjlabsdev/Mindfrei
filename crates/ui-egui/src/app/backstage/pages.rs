@@ -1,4 +1,4 @@
-//! Bausteine der Seiten, Vorlagen und Informationen.
+//! Bausteine der Seiten und Informationen.
 
 use super::*;
 
@@ -213,58 +213,6 @@ pub(in crate::app) fn tile_row_text(ui: &mut Ui, k: &Tok, icon: Icon, title: &st
     } else {
         resp
     }
-}
-
-pub(super) fn templates(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, _t: &Theme, out: &mut Out, n: usize) {
-    use crate::templates::CATEGORIES;
-    // Kategorien als Reiter, nur auf der Seite „Neu“ (dort werden alle gezeigt)
-    let all = n >= TEMPLATES.len();
-    if all {
-        ui.horizontal_wrapped(|ui| {
-            grey_choice(ui, k);
-            ui.spacing_mut().item_spacing = vec2(6.0, 6.0);
-            for (i, label) in std::iter::once("Alle").chain(CATEGORIES).enumerate() {
-                if ui.selectable_label(app.tpl_cat == i, crate::i18n::tr(label)).clicked() {
-                    app.tpl_cat = i;
-                }
-            }
-        });
-        ui.add_space(12.0);
-    }
-    let cat = (all && app.tpl_cat > 0).then(|| CATEGORIES[app.tpl_cat - 1]);
-    ui.horizontal_wrapped(|ui| {
-        ui.spacing_mut().item_spacing = vec2(14.0, 14.0);
-        for (i, tp) in TEMPLATES.iter().enumerate().take(n).filter(|(_, tp)| cat.is_none_or(|c| tp.category == c)) {
-            let (r, resp) = ui.allocate_exact_size(vec2(168.0, 144.0), Sense::click());
-            if !ui.is_rect_visible(r) {
-                continue;
-            }
-            let thumb = Rect::from_min_size(r.min, vec2(168.0, 104.0));
-            let mut m = crate::templates::template(i);
-            for nd in m.nodes.iter_mut() {
-                nd.text = crate::i18n::tr(&nd.text).to_string();
-            }
-            super::super::ribbon::map_thumb(app, ui.painter(), thumb, &m);
-            let p = ui.painter();
-            p.rect_stroke(
-                thumb,
-                8.0,
-                Stroke::new(if resp.hovered() { 2.0 } else { 1.0 }, if resp.hovered() { k.accent } else { k.border }),
-                StrokeKind::Inside,
-            );
-            // wie in Word: der Name mittig unter dem Bild, höchstens zwei Zeilen; mehr steht im Infotext
-            let mut job = egui::text::LayoutJob::simple(crate::i18n::tr(tp.name).into(), FontId::proportional(13.0), k.text, r.width());
-            job.halign = egui::Align::Center;
-            job.wrap.max_rows = 2;
-            let g = p.layout_job(job);
-            p.galley(pos2(r.center().x, thumb.bottom() + 8.0), g, k.text);
-            let tip = format!("{}\n{}", crate::i18n::trf("Neue Mindmap: {}", &[&crate::i18n::tr(tp.name)]), crate::i18n::tr(tp.desc));
-            if resp.tip(tip).clicked() {
-                app.request(Pending::Template(i));
-                out.close = true;
-            }
-        }
-    });
 }
 
 /// Name eines Dateityps mit Endung, z. B. „PNG-Bild (.png)“; die Endung steht nur einmal da.

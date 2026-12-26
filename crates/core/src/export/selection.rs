@@ -6,6 +6,7 @@
 use super::{GanttLook, Part, Scope, SheetPick, View, PER_SHEET};
 use crate::engine::{Result, Session};
 use crate::model::{Map, NodeId, Page, COMMENT, P_ATTACH, P_MILESTONE, P_REMIND, TAGS, TASK_END, TASK_KEYS, TASK_START};
+use crate::track::{Markup, Verdict};
 use serde_json::Value as Json;
 
 /// Zusätze der Zeitachse im Gantt-Diagramm.
@@ -52,6 +53,9 @@ pub struct Selection {
     pub sheets: SheetPick,
     /// so viele Seiten verkleinert auf ein Blatt (0 und 1 = eine)
     pub per_sheet: u8,
+    /// Offene Änderungen der Nachverfolgung: `All` zeichnet die Mindmap mit Markierungen, `Original`
+    /// nimmt den Stand davor; sonst gilt das Ergebnis, als wäre alles angenommen
+    pub markup: Option<Markup>,
     /// Papier von Bildern und PDF hell oder dunkel; `None` = wie die Arbeitsfläche
     pub dark: Option<bool>,
 }
@@ -63,7 +67,7 @@ impl From<Scope> for Selection {
 }
 
 /// Parameter von `file.export`, die eine [`Selection`] beschreiben (auch für das MCP-Werkzeug).
-pub const SELECTION_KEYS: [&str; 15] = ["view", "pages", "branches", "levels", "unfold", "omit", "from", "to", "timeline", "gantt", "sameSetup", "onSheet", "sheets", "perSheet", "paper"];
+pub const SELECTION_KEYS: [&str; 16] = ["view", "pages", "branches", "levels", "unfold", "omit", "from", "to", "timeline", "gantt", "sameSetup", "onSheet", "sheets", "perSheet", "paper", "markup"];
 
 impl Selection {
     /// Liest die Auswahl aus Befehlsparametern; `all` = Vorgabe für die Seiten.
@@ -146,6 +150,7 @@ impl Selection {
             Some("dark") => Some(true),
             Some(v) => return Err(format!("unbekanntes Papier „{v}“ (light, dark)")),
         };
+        sel.markup = text("markup")?.map(|v| Markup::parse(v).ok_or_else(|| format!("unbekanntes Markup „{v}“ (all, simple, none, original)"))).transpose()?;
         for t in list("omit")?.unwrap_or_default() {
             let part = Part::parse(&t).ok_or_else(|| format!("unbekannter Bestandteil „{t}“ ({})", Part::ALL.map(|p| p.1).join(", ")))?;
             if !sel.omit.contains(&part) {
@@ -206,13 +211,37 @@ impl Selection {
     }
 
     /// Bleibt die Map, wie sie ist (nur Ansicht und `scope` gelten)?
-    pub fn keeps_map(&self) -> bool {
+    pub fn keeps_map(&self, map: &Map) -> bool {
+        !self.settles(map) && self.keeps_all()
+    }
+
+    fn keeps_all(&self) -> bool {
         !self.same_setup && self.pages.is_none() && self.branches.is_empty() && self.levels.is_none() && !self.unfold && self.omit.is_empty()
+    }
+
+    /// Sind vorher Änderungen zu entscheiden? Markierungen zeigt nur die gezeichnete Mindmap.
+    fn settles(&self, map: &Map) -> bool {
+        (!matches!(self.markup, Some(Markup::All | Markup::Simple)) || self.view != View::Map) && map.any_changes()
+    }
+
+    /// Auswahl für ein nicht gezeichnetes Format: Die .mm-Datei behält offene Änderungen, alle
+    /// anderen haben keinen Platz dafür und bekommen das Ergebnis.
+    pub fn for_document(&self, format: &str) -> Selection {
+        let mut s = self.clone();
+        match (format, s.markup) {
+            ("mm", None) => s.markup = Some(Markup::All),
+            ("mm", _) => {}
+            (_, Some(Markup::All | Markup::Simple)) => s.markup = None,
+            _ => {}
+        }
+        s
     }
 
     /// Map mit nur dem Gewählten und die Seiten, die davon exportiert werden.
     /// `tasks_only`: beim Gantt-Diagramm nur Aufgaben (mit den Punkten darüber) behalten.
     pub fn apply(&self, map: &Map, tasks_only: bool) -> Result<(Map, Scope)> {
+        let settled = self.settles(map).then(|| map.settled(if self.markup == Some(Markup::Original) { Verdict::Reject } else { Verdict::Accept }));
+        let map = settled.as_ref().unwrap_or(map);
         let (mut out, scope) = match &self.pages {
             Some(list) => (only_pages(map, list)?, Scope::All),
             None => (map.clone(), self.scope),
@@ -231,7 +260,7 @@ impl Selection {
             out = b;
         }
         let tasks_only = tasks_only && self.view == View::Gantt;
-        if !self.keeps_map() || tasks_only {
+        if !self.keeps_all() || tasks_only {
             self.trim(&mut out, tasks_only);
             for p in &mut out.pages {
                 self.trim(&mut p.map, tasks_only);

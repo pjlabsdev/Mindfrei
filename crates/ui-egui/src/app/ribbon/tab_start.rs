@@ -14,7 +14,7 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             app.redo();
         }
     });
-    let open = group_launch(ui, k, "Zwischenablage", "Inhalte einfügen: Text einfügen und die Art wählen", |ui| {
+    let open = group_launch(ui, k, "Zwischenablage", ("edit.pasteSpecial", "Inhalte einfügen: Text einfügen und die Art wählen"), |ui| {
         // wie in Word: das Symbol fügt ein, der Winkel daneben und die Beschriftung öffnen die Einfügeoptionen
         let r = big_menu(ui, k, Icon::Paste, "Einfügen", &keys("Einfügen (⌘V): Punkte oder Text als Gliederung – Pfeil: Inhalte einfügen"), false, true);
         let lower = r.interact_pointer_pos().is_some_and(|p| p.y > r.rect.top() + 36.0 || p.x > r.rect.center().x + 10.0);
@@ -59,7 +59,7 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     if open {
         app.run("edit.pasteSpecial");
     }
-    let open = group_launch(ui, k, "Schriftart", "Schriftart: Schrift, Schnitt, Größe, Farbe und Effekte mit Vorschau", |ui| {
+    let open = group_launch(ui, k, "Schriftart", ("dialog.font", "Schriftart: Schrift, Schnitt, Größe, Farbe und Effekte mit Vorschau"), |ui| {
         let n = app.format_node();
         column(ui, |ui| {
             // zwei Reihen auf die Höhe von dreien verteilt, mit Luft dazwischen wie in Word
@@ -119,7 +119,7 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     }
     // wie „Absatz“ in Word: Einzug, Reihenfolge, Sortieren, Ausrichtung, Zeilenabstand; Ein- und
     // Ausklappen steht unter Ansicht › Gliederung
-    let open = group_launch(ui, k, "Absatz", "Absatz: Ausrichtung, Zeilenabstand, Textbreite und Innenrand", |ui| {
+    let open = group_launch(ui, k, "Absatz", ("dialog.paragraph", "Absatz: Ausrichtung, Zeilenabstand, Textbreite und Innenrand"), |ui| {
         column(ui, |ui| {
             // zwei Reihen wie bei „Schriftart“: Einzug und Reihenfolge, darunter Ausrichtung und Abstand
             ui.spacing_mut().item_spacing.y = 11.0;

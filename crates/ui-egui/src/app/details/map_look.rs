@@ -42,22 +42,22 @@ impl MapLook {
         (!p.is_empty()).then_some(Json::Object(p))
     }
 
-    pub(super) fn ui(&mut self, ui: &mut Ui) {
+    pub(super) fn ui(&mut self, app: &Mindfrei, ui: &mut Ui) {
         heading(ui, "Form");
         ui.horizontal_wrapped(|ui| {
             for s in Shape::ALL {
                 ui.sys_radio_value(&mut self.shape, Some(s), tr(s.label()));
             }
         });
-        heading(ui, "Linie");
+        section(ui, "Linie");
         egui::Grid::new("map_look").num_columns(2).spacing(vec2(14.0, 8.0)).show(ui, |ui| {
             ui.label(tr("Linienführung:"));
-            choice(ui, "map_line", &mut self.line, &LINES.map(|l| (l.label(), l)));
+            ui.gated(app.line_form_gate(), "Linienführung", |ui| choice(ui, "map_line", &mut self.line, &LINES.map(|l| (l.label(), l))));
             ui.end_row();
         });
-        ui.sys_checkbox(&mut self.colored, tr("Linien in Astfarbe statt grau"));
-        ui.sys_checkbox(&mut self.rainbow, tr("Jeder Hauptast in eigener Farbe"));
-        heading(ui, "Abstand");
+        ui.gated(app.line_color_gate(), "Farbige Linien", |ui| ui.sys_checkbox(&mut self.colored, tr("Linien in Astfarbe statt grau")));
+        ui.gated(app.rainbow_gate(), "Regenbogen", |ui| ui.sys_checkbox(&mut self.rainbow, tr("Jeder Hauptast in eigener Farbe")));
+        section(ui, "Abstand");
         syslook::field_row(ui, |ui| {
             ui.label(tr("Abstand zwischen den Punkten"));
             ui.add(Slider::new(&mut self.spacing, 40.0..=300.0).integer().suffix(" %"));

@@ -40,7 +40,7 @@ fn default_keeps_everything() {
     let s = sample();
     let d = sel(&s, json!({})).unwrap();
     assert_eq!(d, Selection::default());
-    assert!(d.keeps_map());
+    assert!(d.keeps_map(&Map::new("")));
     assert_eq!(texts(&s, json!({})), ["Plan", "A", "A1", "A1a", "A2", "B", "B1"]);
 }
 

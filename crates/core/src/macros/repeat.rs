@@ -50,6 +50,7 @@ impl Session {
         let mut found: Vec<Step> = Vec::new();
         let mut ids: Vec<&Json> = steps.iter().filter_map(|(_, p)| p.get("id")).collect();
         ids.dedup();
+        let names: Vec<&str> = steps.iter().map(|s| s.0).collect();
         for (cmd, params) in steps {
             // derselbe Befehl an mehreren Themen ist ein Schritt
             if let Some(s) = step(cmd, params).filter(|s| !found.contains(s)) {
@@ -57,8 +58,9 @@ impl Session {
             }
         }
         let nodes = self.map.nodes.len();
+        let skip = names.iter().any(|n| crate::track::is_no_edit(n));
         self.noting = true;
-        let out = run(self);
+        let out = self.tracked_step(skip, run);
         self.noting = false;
         if out.is_ok() && ids.len() > 1 && found.len() > 1 {
             // jedes Thema bekam etwas anderes: Daraus wird für ein weiteres nichts Sinnvolles

@@ -7,6 +7,8 @@ use crate::app::fonts_rt;
 const RECENT_MAX: usize = 5;
 
 thread_local! {
+    /// Schrift unter dem Zeiger, für die Vorschau an der Map
+    static OVER: std::cell::Cell<Option<&'static str>> = const { std::cell::Cell::new(None) };
     /// zuletzt gewählte Schriften, neueste zuerst; gilt für alle Fenster
     static RECENT: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
 }
@@ -25,6 +27,11 @@ fn remember(name: &str) {
     fonts.retain(|f| f != name);
     fonts.insert(0, name.into());
     set_recent_fonts(fonts);
+}
+
+/// Schrift, über der in der zuletzt gezeichneten Liste der Zeiger steht.
+pub(in crate::app) fn font_over() -> Option<&'static str> {
+    OVER.take()
 }
 
 /// Zeile der Liste: Überschrift einer Gruppe oder eine Schrift.
@@ -71,6 +78,7 @@ fn rows(search: &str, installed: bool) -> Vec<Row> {
 /// Rückgabe: Some(None) = Standard/„wie die Map“, Some(Some(name)) = Schrift gewählt.
 pub fn font_picker(ui: &mut egui::Ui, id: &str, shown: &str, inherited: bool, with_inherit: bool, installed: bool) -> Option<Option<String>> {
     let mut out = None;
+    OVER.set(None);
     let label = if inherited && with_inherit { format!("{shown} ({})", crate::i18n::tr("Map")) } else { shown.to_string() };
     let face = |name: &str| fonts_rt::family_of(crate::fonts::resolve(name).unwrap_or(crate::fonts::DEFAULT), false);
     let search_id = ui.make_persistent_id((id, "search"));
@@ -135,6 +143,9 @@ pub fn font_picker(ui: &mut egui::Ui, id: &str, shown: &str, inherited: bool, wi
                                 Some(s) => r.tip(crate::i18n::trf("Freie Schrift im Stil von {}", &[&s.0])),
                                 None => r,
                             };
+                            if r.hovered() {
+                                OVER.set(Some(name));
+                            }
                             if r.clicked() {
                                 out = Some(Some(name.to_string()));
                             }

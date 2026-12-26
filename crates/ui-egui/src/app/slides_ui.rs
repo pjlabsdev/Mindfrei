@@ -60,7 +60,7 @@ impl Mindfrei {
     fn slide_indices(&self) -> Vec<usize> {
         let own = slides::slides(&self.s.map);
         if own.is_empty() {
-            (0..slides::shown(&self.s.map).len()).collect()
+            (0..slides::shown(self.result_map().as_deref().unwrap_or(&self.s.map)).len()).collect()
         } else {
             own.iter().enumerate().filter(|(_, s)| slides::node_of(&self.s.map, &s.node).is_some()).map(|(i, _)| i).collect()
         }
@@ -68,7 +68,7 @@ impl Mindfrei {
 
     /// Folienleiste: Liste der Folien mit Werkzeugen.
     pub(super) fn slide_panel(&mut self, ui: &mut Ui, k: &Tok) {
-        let list = slides::shown(&self.s.map);
+        let list = slides::shown(self.result_map().as_deref().unwrap_or(&self.s.map));
         let own = !slides::slides(&self.s.map).is_empty();
         let idx = self.slide_indices();
         if syslook::pane_title(ui, "Folien", Some(list.len()), "Folienleiste schließen", |_, _| {}) {
@@ -157,7 +157,7 @@ impl Mindfrei {
         ui.painter().text(pos2(all.left() + SIDE - 7.0, all.top() + 1.0), Align2::RIGHT_TOP, (i + 1).to_string(), FontId::proportional(12.0), if on { k.accent } else { k.dim });
         if ui.is_rect_visible(r) {
             let painter = ui.painter().clone();
-            self.slide_thumb(&painter, r, sl);
+            self.with_result(|app| app.slide_thumb(&painter, r, sl));
         }
         let line = if on { Stroke::new(2.0, k.accent) } else { Stroke::new(1.0, if resp.hovered() { k.accent } else { k.border }) };
         ui.painter().rect_stroke(r, 2.0, line, StrokeKind::Outside);

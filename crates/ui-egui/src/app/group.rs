@@ -98,6 +98,7 @@ impl Mindfrei {
             "node.italic" => all(&|_, n| n.italic),
             "node.underline" => all(&|_, n| n.underline),
             "node.strike" => all(&|_, n| n.strike),
+            "track.set" => m.tracking(),
             "node.lock" => all(&|_, n| n.locked()),
             "node.shadow" => all(&|_, n| n.prop(crate::model::P_SHADOW) == Some("true")),
             "node.boundary" => all(&|_, n| n.boundary.is_some()),

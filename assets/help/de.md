@@ -48,14 +48,14 @@ Mindfrei ist aufgebaut wie ein Office-Programm: oben Titelleiste und Menüband, 
 
 ## Menüband und Register
 
-Das Menüband bündelt alle Befehle in Registern. Jedes Register hat Gruppen, zum Beispiel „Zwischenablage“ oder „Schriftart“. Wird das Fenster schmal, klappen Gruppen in einen Knopf mit Pfeil zusammen; nichts geht verloren. Register, die nicht mehr in die Zeile passen, stehen hinter dem Pfeil am Ende der Registerzeile. Der kleine Pfeil rechts unten in manchen Gruppen (zum Beispiel „Schriftart“, „Absatz“ und „Zoom“) öffnet ein Fenster mit allen Einstellungen der Gruppe.
+Das Menüband bündelt alle Befehle in Registern. Jedes Register hat Gruppen, zum Beispiel „Zwischenablage“ oder „Schriftart“. Wird das Fenster schmal, klappen Gruppen in einen Knopf mit Pfeil zusammen; nichts geht verloren. Register, die nicht mehr in die Zeile passen, stehen hinter dem Pfeil am Ende der Registerzeile. Der kleine Pfeil rechts unten in manchen Gruppen (zum Beispiel „Schriftart“, „Absatz“ und „Zoom“) öffnet, was über die Knöpfe hinausgeht: ein Fenster oder einen Bereich mit allen Einstellungen der Gruppe. Sie finden ihn auch bei „Rechtschreibung“ (Wörterbuch und AutoKorrektur), „Seite einrichten“ im Register **Papierformat** (alles zur Seite mit Vorschau), „Linie“ im Register **Linienformat** und „Anpassen“ im Register **Bildformat**.
 
 - **Datei:** Neu, Öffnen, Informationen, Speichern unter, Exportieren, Drucken, Einstellungen (Kapitel „Dateien, Speichern, Export und Druck“).
 - **Start:** Rückgängig, Zwischenablage, Schriftart, Absatz, Formatvorlagen und Bearbeiten.
 - **Einfügen:** Punkte, Verbindungen, Inhalte wie Notiz, Aufgabe oder Formel, Tabelle, Illustrationen (Bild, Clipart, Symbole), Kopf- und Fußzeile.
 - **Layout:** Designvorlagen, Farben, Schrift der Map, Seite und Papier, Seitenhintergrund.
 - **Gestalten:** Anordnung der Äste, Abstände, Form und Linienführung. Die Form gilt für alle Themen außer dem zentralen; einem einzelnen Thema geben Sie im Register **Format** eine eigene.
-- **Überprüfen:** Rechtschreibung, Wörter zählen, Kommentare, Versionen und Schutz.
+- **Überprüfen:** Rechtschreibung, Wörter zählen, Kommentare, Änderungen nachverfolgen, Versionen und Schutz.
 - **Ansicht:** Mindmap, Gliederung, Gantt, Brainstorming, Kanban, Fokus, Hell und Dunkel, Anzeigen, Zoom, Ein- und Ausklappen und Makros.
 - **Folien:** Folien anlegen, ordnen und präsentieren.
 - **Hilfe:** diese Bedienungshilfe, Tastenkürzel, Updates und Infos zum Programm.
@@ -243,13 +243,25 @@ Unter **Einfügen › Inhalt › Weitere › Erinnerung** legen Sie einen Zeitpu
 
 **Kommentar** (`⌘⌥M`) öffnet rechts den Kommentarbereich und dort ein Feld für den ausgewählten Punkt. **Kommentieren** oder `⌘Enter` schickt ihn mit Ihrem Namen, Datum und Uhrzeit ab; bis dahin steht **Entwurf** darüber. Den Namen legen Sie in den Einstellungen fest.
 
-- **Lesen:** Punkte mit Kommentaren tragen eine Sprechblase. Ein Klick darauf zeigt die Kommentare direkt daneben. Unter **Überprüfen** zeigt **Kommentare anzeigen** alle Kommentare der Map rechts als Liste; **Vorheriger** und **Nächster** springen von einem zum andern.
+- **Lesen:** Punkte mit Kommentaren tragen eine Sprechblase. Ein Klick darauf zeigt die Kommentare direkt daneben. Unter **Überprüfen** zeigt **Alle anzeigen** alle Kommentare der Map rechts als Liste; **Vorheriger** und **Nächster** springen von einem zum andern.
 - **Zuordnen:** Bei offenem Bereich führt eine Linie von jedem offenen Kommentar zu seinem Punkt. Beim gewählten Kommentar und bei dem unter dem Zeiger ist sie durchgezogen und der Punkt eingerahmt. Umgekehrt hebt ein Klick auf den Punkt seinen Kommentar hervor.
 - **Antworten:** Einen Kommentar anklicken und in das Feld **Antworten** schreiben.
 - **Bearbeiten:** Der Stift an einem Kommentar oder einer Antwort ändert den Text.
 - **Auflösen:** **Auflösen** im Register **Überprüfen** oder der Haken am Kommentar schließt eine erledigte Unterhaltung ab. Sie wird grau, und die Sprechblase am Punkt zeigt nur noch einen Haken. **Erneut öffnen** macht das rückgängig.
 - **Filtern:** Der Filter oben im Bereich zeigt alle, nur offene oder nur aufgelöste Kommentare.
 - **Löschen:** Der Papierkorb am Kommentar oder **Löschen** im Register **Überprüfen** entfernt einen Kommentar mit seinen Antworten, alle des Punkts, alle aufgelösten oder alle der Map.
+
+## Änderungen nachverfolgen
+
+**Überprüfen › Änderungen nachverfolgen** (`⇧⌘E`) hält jede Änderung an Punkten mit Name, Datum und Uhrzeit fest, bis jemand sie annimmt oder ablehnt. Solange das eingeschaltet ist, steht es unten in der Statusleiste; ein Klick darauf schaltet es aus. Der Name ist derselbe wie bei Kommentaren.
+
+- **Markierungen:** Neues ist unterstrichen, Gelöschtes durchgestrichen und bleibt bis zur Entscheidung stehen, jeweils in der Farbe der Person. Ein Strich links am Punkt zeigt, dass sich dort etwas geändert hat, auch bei Verschobenem, Formatierung, Notiz, Termin oder Bild. Zeigen Sie auf den Punkt, um zu lesen, wer was wann geändert hat.
+- **Anzeige:** Unter **Markup** wählen Sie **Alle Markups**, **Einfaches Markup** (das Ergebnis mit Strichen), **Kein Markup** (das Ergebnis) oder **Original**. Ein Klick auf einen Strich wechselt zwischen einfachem und vollem Markup. Gantt, Kanban, Brainstorming und Folien zeigen immer das Ergebnis.
+- **Überarbeitungen:** listet links alle Änderungen auf. Ein Klick springt zum Punkt, die beiden Symbole rechts nehmen an oder lehnen ab.
+- **Annehmen und Ablehnen:** gilt für die Änderung am ausgewählten Punkt und geht dann zur nächsten; bei mehreren ausgewählten Punkten für alle zusammen. **Vorherige** und **Nächste** springen nur. Unter **Alle Änderungen** entscheiden Sie alles auf einmal, auf Wunsch wird die Nachverfolgung dabei beendet. Gesperrte Punkte bleiben, wie sie sind.
+- **Speichern und Weitergeben:** Die Mindmap-Datei behält offene Änderungen. Word, Excel, PowerPoint und Text bekommen das Ergebnis. Beim Drucken und bei Bildern erscheint, was die Mindmap gerade zeigt; der Haken **Markup der Änderungen** unter **Mit ausgeben** lässt die Markierungen weg.
+
+Nicht festgehalten werden die Lage von Punkten, Ein- und Ausklappen, Beziehungen, Kommentare und das Design der ganzen Map.
 
 ## Callout
 
@@ -357,8 +369,8 @@ Beim Wechsel auf eine andere Anordnung werden freie Lagen und gebogene Äste auf
 ## Form und Linie
 
 - **Form** der Unterpunkte: unterstrichen, abgerundet, Rechteck, Kapsel oder ohne Rahmen.
-- **Linie:** Linienführung als Kurve, verjüngt, Winkel, Winkel abgerundet, Bogen oder gerade.
-- **Farbige Linien:** Linien in der Astfarbe statt grau. **Regenbogen:** jeder Hauptast in einer eigenen Farbe.
+- **Linie:** Linienführung als Kurve, verjüngt, Winkel, Winkel abgerundet, Bogen oder gerade. Bei Gliederung, Zeilen, Raster und anderen geführten Linien zeigt sich die Form in den Ecken. Hat eine Anordnung nur Achsen, Klammern oder Zellen, ist der Knopf grau und nennt den Grund.
+- **Farbige Linien:** Linien in der Astfarbe statt grau. **Regenbogen:** jeder Hauptast in einer eigenen Farbe. Beides gilt auch mit einer Designvorlage.
 - **Abstand:** Kompakt, Normal oder Weit zwischen den Punkten.
 - **Freie Themen ausrichten:** mindestens zwei freie Themen auswählen und an einer Kante oder Mitte ausrichten oder gleichmäßig verteilen.
 
@@ -444,7 +456,8 @@ Alle Punkte mit Start und Ende als Balken auf einer Zeitleiste, mit Verantwortli
 - **Exportieren › Als Tabelle** speichert die Aufgaben mit Zeitachse als Excel-Arbeitsmappe. In Excel wandern die Balken mit, wenn Sie Termine ändern. Verknüpfte Aufgaben rücken nach, wenn ein Vorgänger später endet; verschieben lassen sie sich dort über **Frühestens ab** und **Dauer**. Die Linie für heute und die Zeitachse laufen mit. Wahlweise gibt es CSV für andere Tabellenprogramme.
 - **Exportieren › Als PDF oder Bild** öffnet **Datei › Exportieren** mit dem Gantt-Diagramm als PDF oder Bild. Lange Pläne laufen über mehrere Blätter, die Zeitachse steht auf jedem.
 - In der Gruppe **Zeitachse** schalten Sie per Kontrollkästchen die **Heute-Linie** (rot, beim heutigen Datum), die Zeile **Jahr** und die Zeile **Kalenderwochen** (nach ISO 8601) ein und aus. Der Pfeil daneben legt fest, ob „KW“ vor der Wochenzahl steht („KW 52“ oder nur „52“); Export und Druck übernehmen das.
-- **Zeitachse und Sammelbalken einstellen:** Doppelklicken Sie oben auf die Zeitachse (Jahr, Monat, Kalenderwoche oder Tag) oder klicken Sie auf den kleinen Pfeil rechts unten in der Gruppe **Zeitachse**. Das Diagramm zeigt jede Änderung sofort, **Abbrechen** nimmt sie zurück. Dieselben Felder stehen unter **Datei › Einstellungen › Gantt** und gelten auch für Druck und Export.
+- **Zeitachse und Balken einstellen:** Doppelklicken Sie oben auf die Zeitachse (Jahr, Monat, Kalenderwoche oder Tag) oder klicken Sie auf den kleinen Pfeil rechts unten in der Gruppe **Zeitachse** oder **Balken**. Unter **Balken** stehen kritischer Pfad, Basisplan und Überfälliges sowie Form, Farbe und Fortschritt der Sammelbalken. Das Diagramm zeigt jede Änderung sofort, **Abbrechen** nimmt sie zurück. Dieselben Felder stehen unter **Datei › Einstellungen › Gantt** und gelten auch für Druck und Export.
+- Der kleine Pfeil bei **Aufgaben** zeigt rechts alle Angaben zur ausgewählten Aufgabe, der bei **Zeitskala** stellt den Zoom auf einen genauen Wert.
 
 ## Brainstorming
 
@@ -529,11 +542,11 @@ Der Bereich **Datei** (links oben) bündelt alles rund um Dateien. `Esc` kehrt z
 
 ## Neu und Vorlagen
 
-**Neu** (`⌘N` für eine leere Map) zeigt 36 Vorlagen in sieben Gruppen mit Vorschau, in den Gruppen Grundlagen, Lernen, Besprechung, Projekt, Analyse, IT und Persönlich.
+**Neu** (`⌘N` für eine leere Map) zeigt 42 Vorlagen in sieben Gruppen mit Vorschau, in den Gruppen Grundlagen, Lernen, Besprechung, Projekt, Analyse, IT und Persönlich. Jede bringt eigene Anordnung, passendes Design und ausgearbeiteten Inhalt mit, zum Beispiel Termine ab dem nächsten Montag, Tabellen oder Kästchen zum Abhaken. Eine Notiz am zentralen Thema erklärt, wie sie gedacht ist.
 
 ## Öffnen und Importieren
 
-**Öffnen** (`⌘O`) öffnet eine Datei. **Datei › Start** und **Datei › Öffnen** zeigen die zuletzt geöffneten Mindmaps; ein Rechtsklick entfernt einen Eintrag oder leert die Liste. Gibt es eine Datei der Liste nicht mehr, sagt das ein Fenster und bietet **Aus Liste entfernen** an. Der Stern neben einer Datei legt sie im Reiter **Favoriten** ab; dort bleibt sie auch, wenn die Liste geleert wird. Auf dem Mac steht sie auch im Menü **Ablage**, und über **⋯** kommt sie in die Symbolleiste für den Schnellzugriff. Mindfrei liest direkt:
+**Öffnen** (`⌘O`) öffnet eine Datei. **Datei › Start** und **Datei › Öffnen** zeigen die zuletzt geöffneten Mindmaps; ein Rechtsklick entfernt einen Eintrag oder leert die Liste. Gibt es eine Datei der Liste nicht mehr, sagt das ein Fenster und bietet **Aus Liste entfernen** an. Der Stern neben einer Datei legt sie im Reiter **Favoriten** ab; dort bleibt sie auch, wenn die Liste geleert wird. Auf dem Mac steht sie auch im Menü **Ablage**, und über **⋯** kommt sie in die Symbolleiste für den Schnellzugriff. Links neben jeder Datei steht ein kleines Bild der Mindmap, groß beim Darüberfahren. Mindfrei liest direkt:
 
 - Freeplane und FreeMind (.mm), EdrawMind (.emmx), XMind (neu und alt), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km)
 - OPML, Markdown, Text, Word (.docx), HTML, JSON und Lesezeichen aus PDF-Dateien
@@ -632,7 +645,7 @@ Unter der Vorschau vergrößern und verkleinern Sie das Blatt, zeigen es in Seit
 ## Suchen und Ersetzen
 
 - `⌘F` setzt den Cursor in das Suchfeld rechts im Menüband. Schon beim Tippen werden die Treffer markiert; `Enter` springt zum nächsten. Links steht die Liste aller Fundstellen, auch aus Notizen, Tabellen und Kommentaren; ein Klick geht dorthin. Gerade Anführungszeichen, `'` und Leerzeichen finden auch ihre typografische Form, `"so"` also auch „so“.
-- `⌘H` öffnet **Suchen und Ersetzen**. Das Fenster bleibt offen, während Sie in der Map arbeiten. **Weitersuchen** zeigt den nächsten Treffer, **Ersetzen** ändert den ausgewählten Punkt und geht weiter. **Nur ganzes Wort suchen** findet „Rad“, aber nicht „Radweg“. `⇧F4` sucht ohne Fenster weiter.
+- `⌘H` öffnet **Suchen und Ersetzen**. Das Fenster bleibt offen, während Sie in der Map arbeiten. **Weitersuchen** zeigt den nächsten Treffer, **Ersetzen** ändert den ausgewählten Punkt und geht weiter. **Nur ganzes Wort suchen** findet „Rad“, aber nicht „Radweg“. `⇧F4` sucht ohne Fenster weiter. Die Registerkarte **Suchen** im selben Fenster sucht nur, wie in Word.
 
 ## Rechtschreibung
 
@@ -640,15 +653,15 @@ Unter der Vorschau vergrößern und verkleinern Sie das Blatt, zeigen es in Seit
 - **Beim Schreiben prüfen** unterstreicht falsch geschriebene Wörter beim Bearbeiten rot.
 - **Rechtsklick beim Schreiben** auf ein unterstrichenes Wort zeigt Vorschläge. Ein Klick darauf ersetzt das Wort. Darunter stehen **Ignorieren**, **Zum Wörterbuch hinzufügen** und die Zwischenablage.
 - Mindfrei nutzt die Wörterbücher, die auf dem System installiert sind (Hunspell, etwa von LibreOffice). Auf dem Mac geht es auch ohne: Dann prüft das System selbst, wie in Mail und Notizen. Welches Wörterbuch gilt, stellen Sie unter **Überprüfen › Sprache** ein. Wörter, die Sie hinzufügen, landen in Ihrem eigenen Wörterbuch.
-- **Wörter zählen** nennt Punkte, Wörter und Zeichen der ganzen Map oder der ausgewählten Punkte.
+- **Wörter zählen** nennt Punkte, Wörter und Zeichen der ganzen Map oder der ausgewählten Punkte. **Laut vorlesen** (`⌃⌥Leertaste`) liest mit der Stimme des Systems vor: beim zentralen Thema die ganze Map, sonst die ausgewählten Punkte mit ihren Unterpunkten. Eingeklapptes bleibt still, die Auswahl wandert mit, `Esc` beendet es. Die Sprache folgt **Überprüfen › Sprache**. Unter Linux braucht es das Paket speech-dispatcher oder espeak-ng.
 - **AutoKorrektur:** Beim Schreiben wird `(c)` zu ©, `-->` zu → und „ZWei“ zu „Zwei“. Gerade Anführungszeichen werden zu denen der Sprache Ihres Wörterbuchs, `"so"` also zu „so“. `⌘Z` gleich danach stellt das Getippte wieder her. Ausschalten lässt sie sich unter **Datei › Einstellungen › Rechtschreibung**.
 
 # Einstellungen {#einstellungen}
 
 **Datei › Einstellungen** ist in Bereiche geteilt. Änderungen gelten sofort.
 
-- **Allgemein:** Ihr Name für Kommentare; Darstellung hell, dunkel oder wie das System; Arbeitsfläche; Akzentfarbe; was beim Start erscheint (die zuletzt geöffnete Datei, die Startseite oder eine leere Map); kleine Formatleiste (an oder aus, Leiste oder Kreis, Platz), Animationen und Infotexte, getrennt für Schaltflächen mit Beschriftung und für Symbole, dazu die Wartezeit in Sekunden. Reduziert das System Bewegungen, bleiben auch hier die Animationen aus. Unter **Hinweise** wählen Sie, ob Mindfrei den Grund einblendet, wenn eine Funktion gerade nicht geht, und wie lange der Hinweis stehen bleibt.
-- **Anzeige:** Zoom beim Öffnen (an Fenster anpassen oder 100 %), Seitenleiste und Übersichtskarte. Unter **Zuletzt geöffnete Mindmaps** schalten Sie die Liste ein oder aus, legen ihre Länge fest (1 bis 50) und leeren sie.
+- **Allgemein:** Ihr Name für Kommentare; Darstellung hell, dunkel oder wie das System; Arbeitsfläche; Akzentfarbe; was beim Start erscheint (die zuletzt geöffnete Datei, die Startseite oder eine leere Map); kleine Formatleiste (an oder aus, Leiste oder Kreis, Platz), Animationen und Infotexte, getrennt für Schaltflächen mit Beschriftung und für Symbole, dazu die Wartezeit in Sekunden. Reduziert das System Bewegungen, bleiben auch hier die Animationen aus. Unter **Hinweise** wählen Sie, ob Mindfrei den Grund einblendet, wenn eine Funktion gerade nicht geht, und wie lange der Hinweis stehen bleibt. Schwebt der Zeiger über einer Schrift, einer Farbe oder einem Design, zeigt die Map das schon; mit **Livevorschau an der Map zeigen** schalten Sie das ab.
+- **Anzeige:** Zoom beim Öffnen (an Fenster anpassen oder 100 %), Seitenleiste und Übersichtskarte. Unter **Zuletzt geöffnete Mindmaps** schalten Sie die Liste ein oder aus, legen ihre Länge fest (1 bis 50) und leeren sie. **Vorschaubilder zeigen** schaltet die kleinen Bilder daneben ab.
 - **Bearbeiten:** was Ziehen und Doppelklicken auf leerer Fläche tun, was Ziehen an einem Punkt und am zentralen Thema bewegt, was Kopieren übernimmt und wie Themen, Text aus anderen Programmen und Bilder eingefügt werden. Dazu, ob große Bilder beim Einfügen verkleinert werden (Standard 1600 Pixel), ob ein Klick auf das Link-Zeichen den Link öffnet, und die Schritte für Rückgängig (10 bis 1000). Schreiben Sie gerade in einem Punkt, ergänzt Mindfrei beim Einfügen ein fehlendes Leerzeichen nach dem Satzende; auch das lässt sich ausschalten. Hier stellen Sie auch ein, ob kopierte Zellen eine Tabelle und eingefügte Webadressen Links werden.
 - **Rechtschreibung:** Prüfung beim Schreiben, Wörterbuch und AutoKorrektur.
 - **Gantt:** was die Zeitachse zeigt (Jahr, Kalenderwochen mit oder ohne „KW“, Linie beim heutigen Tag) und ob und wie Sammelbalken erscheinen (Form, Farbe, Fortschritt), dazu Basisplan und Überfälliges.

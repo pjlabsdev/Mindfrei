@@ -455,6 +455,7 @@ impl eframe::App for Windows {
 
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
         one_program::resign();
+        mindfrei_core::speech::stop();
         #[cfg(target_os = "linux")]
         drops::wayland::stop();
         let (slots, printing) = desk(|d| (std::mem::take(&mut d.slots), std::mem::take(&mut d.printing)));

@@ -211,7 +211,12 @@ impl Mindfrei {
         v
     }
 
+    /// Vorgeführt wird das Ergebnis: ohne Markierungen und ohne als gelöscht Markiertes.
     pub(in crate::app) fn presentation(&mut self, ui: &mut Ui) {
+        self.with_result(|app| app.present_now(ui));
+    }
+
+    fn present_now(&mut self, ui: &mut Ui) {
         if self.present_traverse {
             return self.presentation_traverse(ui);
         }

@@ -143,3 +143,18 @@ fn a_click_on_a_missing_file_asks_inside_the_file_area() {
     p.frames(vec![egui::Event::Key { key: Key::Escape, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE }], 3);
     assert!(p.app.missing.is_none() && p.app.backstage.is_some());
 }
+
+#[test]
+fn the_list_shows_a_picture_of_each_file() {
+    let mut p = super::super::surfaces::start(|p| {
+        p.app.recent = super::super::surfaces::recent_examples();
+        p.app.backstage = Some(backstage::Page::Open);
+        p.frames(vec![], 6);
+    });
+    let there = p.app.recent.iter().filter(|f| std::path::Path::new(f).exists()).count();
+    assert!(there >= 3 && p.app.recent_shots.len() == there, "{} von {there}", p.app.recent_shots.len());
+    p.app.beh.recent_previews = false;
+    p.app.recent_shots.clear();
+    p.frames(vec![], 2);
+    assert!(p.app.recent_shots.is_empty(), "ausgeschaltet");
+}

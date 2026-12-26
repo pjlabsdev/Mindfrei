@@ -49,7 +49,7 @@ pub fn is_bold(map: &Map, id: NodeId, depth: usize) -> bool {
 
 /// Text, wie er im Punkt steht (mit Nummer, wenn eingeschaltet).
 pub fn display_text(map: &Map, id: NodeId) -> String {
-    display_text_of(map, id, &map.nodes[id].text)
+    display_text_of(map, id, super::marked_text(map, id).as_deref().unwrap_or(&map.nodes[id].text))
 }
 
 /// Wie `display_text`, aber mit einem anderen Text (z. B. dem gerade getippten).
@@ -251,17 +251,36 @@ pub fn branch_color(map: &Map, t: &Theme, id: NodeId) -> Color32 {
         }
         None => {}
     }
-    let Some(b) = map.branch_of(id) else { return t.root_fill };
+    if map.branch_of(id).is_none() {
+        return t.root_fill;
+    }
+    let idx = branch_index(map, id);
+    if let Some((d, pal)) = design_of(map).filter(|_| rainbow_switched(map)) {
+        // das Farbthema des Designs kennt nur dessen eigene Farbfolge
+        let c = if map.style.rainbow { Some(d.rainbow_hue(pal, idx)) } else { d.branch_color(pal, None) };
+        if let Some(c) = c {
+            return c.to_opaque();
+        }
+    }
     if !map.style.rainbow {
         return t.branches[0];
     }
-    let idx = map.nodes[map.root].children.iter().position(|&c| c == b).unwrap_or(0);
     t.branches[idx % t.branches.len()]
 }
 
 /// Designvorlage der Map samt Farbschema, wenn die Map eine hat.
 pub fn design_of(map: &Map) -> Option<(&'static mindfrei_core::edraw::D, &'static mindfrei_core::edraw::Pal)> {
     mindfrei_core::edraw::mode::of_style(&map.style)
+}
+
+/// Nummer des Hauptasts, zu dem ein Punkt gehört.
+pub(super) fn branch_index(map: &Map, id: NodeId) -> usize {
+    map.branch_of(id).and_then(|b| map.nodes[map.root].children.iter().position(|&c| c == b)).unwrap_or(0)
+}
+
+/// Hat jemand den Regenbogen anders gestellt, als die Designvorlage ihn mitbringt?
+pub(super) fn rainbow_switched(map: &Map) -> bool {
+    design_of(map).is_some_and(|(d, _)| d.rainbow != map.style.rainbow)
 }
 
 /// Farbe eines Designs für einen Punkt: Akzentfarben wechseln je Hauptast (Regenbogen),
@@ -278,10 +297,10 @@ pub fn design_paint(map: &Map, id: NodeId, paint: mindfrei_core::edraw::P) -> Op
             }
         }
     }
-    let b = map.branch_of(id).and_then(|b| map.nodes[map.root].children.iter().position(|&c| c == b)).unwrap_or(0);
+    let b = branch_index(map, id);
     // die Mitte behält ihre Farben, nur die Äste wechseln im Regenbogen
-    let rainbow = if map.depth(id) >= 1 { d.shift(b) } else { d.rainbow.then_some(mindfrei_core::edraw::ROOT) };
-    paint.resolve(pal, rainbow, d.cycle)
+    let rainbow = if map.depth(id) >= 1 { map.style.rainbow.then_some(b) } else { d.rainbow.then_some(mindfrei_core::edraw::ROOT) };
+    paint.resolve(pal, rainbow, d.colors())
 }
 
 pub fn mix(a: Color32, b: Color32, f: f32) -> Color32 {

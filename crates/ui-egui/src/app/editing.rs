@@ -187,6 +187,7 @@ impl Mindfrei {
             "find" | "help.manual" | "comment.next" | "comment.prev" => false,
             "node.commentEdit" | "comment.reply" | "comment.edit" => false,
             "view.comments" => self.review.comments,
+            "view.changes" => self.review.changes,
             "view.slides" => self.slides.open,
             "view.panel" => self.show_panel,
             _ => return false,
@@ -425,12 +426,14 @@ impl Mindfrei {
 
     /// Sichtbare Punkte in Lesereihenfolge (für Gliederung und Tastatur).
     pub(super) fn visible_order(&self) -> Vec<NodeId> {
+        let seen = self.seen_map();
+        let map = seen.as_deref().unwrap_or(&self.s.map);
         let mut out = Vec::new();
-        let mut stack = vec![self.view_root.unwrap_or(self.s.map.root)];
+        let mut stack = vec![self.view_root.unwrap_or(map.root)];
         while let Some(n) = stack.pop() {
             out.push(n);
-            if !self.s.map.nodes[n].folded {
-                for &c in self.s.map.nodes[n].children.iter().rev() {
+            if !map.nodes[n].folded {
+                for &c in map.nodes[n].children.iter().rev() {
                     stack.push(c);
                 }
             }

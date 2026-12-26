@@ -48,14 +48,14 @@ Mindfrei is laid out like an office program: title bar and ribbon at the top, th
 
 ## Ribbon and tabs
 
-The ribbon groups all commands into tabs. Each tab has groups, for example “Clipboard” or “Font”. When the window gets narrow, groups collapse into a button with an arrow; nothing gets lost. Tabs that no longer fit in the row are behind the arrow at the end of the tab row. The small arrow at the bottom right of some groups (such as “Font”, “Paragraph” and “Zoom”) opens a window with all settings of the group.
+The ribbon groups all commands into tabs. Each tab has groups, for example “Clipboard” or “Font”. When the window gets narrow, groups collapse into a button with an arrow; nothing gets lost. Tabs that no longer fit in the row are behind the arrow at the end of the tab row. The small arrow at the bottom right of some groups (such as “Font”, “Paragraph” and “Zoom”) opens what goes beyond the buttons: a window or pane with all settings of the group. You also find it at “Spelling” (dictionary and AutoCorrect), “Page setup” in the **Paper size** tab (everything about the page with a preview), “Line” in the **Line Format** tab and “Adjust” in the **Picture Format** tab.
 
 - **File:** New, Open, Info, Save As, Export, Print, Settings (chapter “Files, saving, export and printing”).
 - **Home:** Undo, Clipboard, Font, Paragraph, Styles and Editing.
 - **Insert:** topics, connections, content such as notes, tasks or formulas, table, illustrations (picture, clip art, icons), header and footer.
 - **Layout:** design themes, colors, map font, page and paper, page background.
 - **Arrange:** arrangement of the branches, spacing, shape and line style. The shape applies to all topics except the central one; give a single topic its own shape on the **Format** tab.
-- **Review:** spelling, word count, comments, versions and protection.
+- **Review:** spelling, word count, comments, tracked changes, versions and protection.
 - **View:** mind map, outline, Gantt, brainstorming, Kanban, focus, light and dark, show settings, zoom, collapse and expand and macros.
 - **Slides:** create, arrange and present slides.
 - **Help:** this user guide, keyboard shortcuts, updates and information about the program.
@@ -243,13 +243,25 @@ Under **Insert › Content › More › Reminder** you set a point in time. When
 
 **Comment** (`⌘⌥M`) opens the comments pane on the right with a box for the selected topic. **Comment** or `⌘Enter` posts it with your name, the date and the time; until then it is marked **Draft**. You set the name in the settings.
 
-- **Read:** Topics with comments carry a speech bubble. Click it to see the comments right beside the topic. On the **Review** tab, **Show comments** lists all comments in the map on the right; **Previous** and **Next** go from one to another.
+- **Read:** Topics with comments carry a speech bubble. Click it to see the comments right beside the topic. On the **Review** tab, **Show all** lists all comments in the map on the right; **Previous** and **Next** go from one to another.
 - **Match:** While the pane is open, a line leads from every open comment to its topic. For the selected comment and the one under the pointer the line is solid and the topic is framed. The other way round, clicking the topic highlights its comment.
 - **Reply:** Click a comment and write in the **Reply** box.
 - **Edit:** The pencil on a comment or reply changes its text.
 - **Resolve:** **Resolve** on the **Review** tab, or the check mark on the comment, closes a finished conversation. It turns gray, and the speech bubble on the topic shows only a check mark. **Reopen** undoes this.
 - **Filter:** The filter at the top of the pane shows all, only open or only resolved comments.
 - **Delete:** The bin on the comment, or **Delete** on the **Review** tab, removes a comment with its replies, all of the topic, all resolved ones or all in the map.
+
+## Track changes
+
+**Review › Track changes** (`⇧⌘E`) records every change to topics with name, date and time until someone accepts or rejects it. While it is on, the status bar at the bottom says so; click there to turn it off. The name is the same one used for comments.
+
+- **Marks:** New text is underlined, deleted text is struck through and stays until it is decided, each in the color of the person. A bar to the left of a topic shows that something has changed there, including moves, formatting, notes, dates and pictures. Point at the topic to read who changed what and when.
+- **Display:** Under **Markup** choose **All markup**, **Simple markup** (the result with bars), **No markup** (the result) or **Original**. Click a bar to switch between simple and all markup. Gantt, Kanban, brainstorming and slides always show the result.
+- **Revisions:** lists all changes on the left. Click one to go to its topic; the two icons on the right accept or reject it.
+- **Accept and Reject:** apply to the change on the selected topic and then go to the next one; with several topics selected they apply to all of them. **Previous** and **Next** only move. Under **All changes** you decide everything at once and can stop tracking at the same time. Locked topics stay as they are.
+- **Saving and sharing:** The mind map file keeps pending changes. Word, Excel, PowerPoint and text get the result. Printouts and pictures show what the mind map shows right now; the check box **Markup of changes** under **Include** leaves the marks out.
+
+The position of topics, folding, relationships, comments and the design of the whole map are not recorded.
 
 ## Callout
 
@@ -357,8 +369,8 @@ Switching to another arrangement removes free positions and bent branches so tha
 ## Shape and line
 
 - **Shape** of the subtopics: underline, rounded, rectangle, capsule or no frame.
-- **Line:** line style curved, tapered, elbow, rounded elbow, arc or straight.
-- **Colored lines:** lines in the branch color instead of grey. **Rainbow:** every main branch in its own color.
+- **Line:** line style curved, tapered, elbow, rounded elbow, arc or straight. In outlines, rows, grids and other guided lines the shape shows in the corners. If a layout only has axes, brackets or cells, the button is greyed out and says why.
+- **Colored lines:** lines in the branch color instead of grey. **Rainbow:** every main branch in its own color. Both also apply with a design theme.
 - **Spacing:** compact, normal or wide between topics.
 - **Align floating topics:** select at least two floating topics and align them to an edge or center, or distribute them evenly.
 
@@ -444,7 +456,8 @@ All topics with a start and end as bars on a timeline, with owner and progress. 
 - **Export › As table** saves the tasks with a timeline as an Excel workbook. In Excel the bars follow when you change dates. Linked tasks move back when a predecessor ends later; to move them there, change **Frühestens ab** (earliest start) or **Dauer** (duration). The line for today and the timeline keep up as well. CSV for other spreadsheet programs is also available.
 - **Export › As PDF or image** opens **File › Export** with the Gantt chart as PDF or image. Long plans run over several sheets, with the timeline on each of them.
 - In the **Timeline** group, checkboxes turn the **Today line** (red, at today’s date), the **Year** row and the **Calendar weeks** row (ISO 8601) on and off. The arrow next to it sets whether “W” stands before the week number (“W52” or just “52”); export and print follow this.
-- **Set up the timeline and summary bars:** double-click the timeline at the top (year, month, calendar week or day) or click the small arrow at the bottom right of the **Timeline** group. The chart shows every change at once, **Cancel** takes it back. The same fields are under **File › Settings › Gantt** and also apply to printing and export.
+- **Set up the timeline and bars:** double-click the timeline at the top (year, month, calendar week or day) or click the small arrow at the bottom right of the **Timeline** or **Bars** group. **Bars** holds the critical path, baseline and overdue tasks as well as the shape, color and progress of the summary bars. The chart shows every change at once, **Cancel** takes it back. The same fields are under **File › Settings › Gantt** and also apply to printing and export.
+- The small arrow at **Tasks** shows all details of the selected task on the right; the one at **Time scale** sets the zoom to an exact value.
 
 ## Brainstorming
 
@@ -529,11 +542,11 @@ The **File** area (top left) brings together everything about files. `Esc` retur
 
 ## New and templates
 
-**New** (`⌘N` for an empty map) shows 36 templates in seven groups with previews: Basics, Learning, Meeting, Project, Analysis, IT and Personal.
+**New** (`⌘N` for an empty map) shows 42 templates in seven groups with previews: Basics, Learning, Meeting, Project, Analysis, IT and Personal. Each comes with its own layout, a matching design and worked-out content, for example dates from next Monday, tables or boxes to check off. A note on the central topic explains how it is meant to be used.
 
 ## Opening and importing
 
-**Open** (`⌘O`) opens a file. **File › Home** and **File › Open** show the recent mind maps; right-click to remove an entry or clear the list. If a file in the list no longer exists, a window tells you and offers **Remove from list**. The star next to a file adds it to the **Favorites** tab, where it stays even after you clear the list. On the Mac it is also in the **File** menu, and **⋯** adds it to the Quick Access Toolbar. Mindfrei reads directly:
+**Open** (`⌘O`) opens a file. **File › Home** and **File › Open** show the recent mind maps; right-click to remove an entry or clear the list. If a file in the list no longer exists, a window tells you and offers **Remove from list**. The star next to a file adds it to the **Favorites** tab, where it stays even after you clear the list. On the Mac it is also in the **File** menu, and **⋯** adds it to the Quick Access Toolbar. A small image of the mind map appears to the left of each file, enlarged when you hover over it. Mindfrei reads directly:
 
 - Freeplane and FreeMind (.mm), EdrawMind (.emmx), XMind (new and old), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km)
 - OPML, Markdown, text, Word (.docx), HTML, JSON and bookmarks from PDF files
@@ -632,7 +645,7 @@ Below the preview you can zoom in and out, show the page width or choose **Fit t
 ## Find and replace
 
 - `⌘F` puts the cursor into the search box on the right of the ribbon. Matches are highlighted while you type; `Enter` jumps to the next one. The list on the left shows every match, including those in notes, tables and comments; a click takes you there. Straight quotes, `'` and spaces also find their typographic form, so `"so"` also finds “so”.
-- `⌘H` opens **Find and replace**. The window stays open while you work in the map. **Find next** shows the next match, **Replace** changes the selected topic and moves on. **Find whole words only** finds “art” but not “party”. `⇧F4` finds the next match without the window.
+- `⌘H` opens **Find and replace**. The window stays open while you work in the map. **Find next** shows the next match, **Replace** changes the selected topic and moves on. **Find whole words only** finds “art” but not “party”. `⇧F4` finds the next match without the window. The **Find** tab in the same window only searches, as in Word.
 
 ## Spelling
 
@@ -640,15 +653,15 @@ Below the preview you can zoom in and out, show the page width or choose **Fit t
 - **Check as you type** underlines misspelled words in red while you edit.
 - **Right-click while typing** on an underlined word to see suggestions. Click one to replace the word. Below them are **Ignore**, **Add to dictionary** and the clipboard.
 - Mindfrei uses the dictionaries installed on the system (Hunspell, for example from LibreOffice). On a Mac it also works without them: the system itself then checks, as in Mail and Notes. You choose the dictionary under **Review › Language**. Words you add go into your personal dictionary.
-- **Word count** gives the topics, words and characters of the whole map or of the selected topics.
+- **Word count** gives the topics, words and characters of the whole map or of the selected topics. **Read aloud** (`⌃⌥Space`) reads with the system voice: the whole map if the central topic is selected, otherwise the selected topics and their subtopics. Collapsed branches stay silent, the selection moves along, and `Esc` stops it. The language follows **Review › Language**. Linux needs the package speech-dispatcher or espeak-ng.
 - **AutoCorrect:** While you type, `(c)` becomes ©, `-->` becomes → and “TWo” becomes “Two”. Straight quotes turn into those of your dictionary’s language, so `"so"` becomes “so”. `⌘Z` right afterwards restores what you typed. You can switch it off under **File › Settings › Spelling**.
 
 # Settings {#einstellungen}
 
 **File › Settings** is divided into sections. Changes apply right away.
 
-- **General:** your name for comments; light, dark or system appearance; canvas; accent color; what appears at startup (the last opened file, the start page or a blank map); mini toolbar (on or off, toolbar or circle, position), animations and tooltips, separately for buttons with a label and for icons, plus the delay in seconds. If the system reduces motion, animations stay off here too. Under **Notices** you choose whether Mindfrei shows the reason when a function is not available, and how long the notice stays.
-- **Display:** zoom when opening (fit to window or 100 %), side panel and overview map. Under **Recent mind maps** you turn the list on or off, set its length (1 to 50) and clear it.
+- **General:** your name for comments; light, dark or system appearance; canvas; accent color; what appears at startup (the last opened file, the start page or a blank map); mini toolbar (on or off, toolbar or circle, position), animations and tooltips, separately for buttons with a label and for icons, plus the delay in seconds. If the system reduces motion, animations stay off here too. Under **Notices** you choose whether Mindfrei shows the reason when a function is not available, and how long the notice stays. When the pointer hovers over a font, a color or a design, the map already shows it; **Show live preview on the map** turns this off.
+- **Display:** zoom when opening (fit to window or 100 %), side panel and overview map. Under **Recent mind maps** you turn the list on or off, set its length (1 to 50) and clear it. **Show preview images** turns off the small images next to it.
 - **Edit:** what dragging and double-clicking an empty area do, what dragging a topic and the central topic moves, what copying includes and how topics, text from other programs and images are pasted. Also whether large images are shrunk when inserted (1600 pixels by default), whether clicking the link mark opens the link, and the undo steps (10 to 1000). While you are writing in a topic, Mindfrei adds a missing space after the end of a sentence when you paste; you can turn this off as well. This is also where you set whether copied cells become a table and pasted web addresses become links.
 - **Spelling:** checking as you type, the dictionary and AutoCorrect.
 - **Gantt:** what the timeline shows (year, calendar weeks with or without “W”, line at today’s date) and whether and how summary bars appear (shape, color, progress), plus baseline and overdue tasks.

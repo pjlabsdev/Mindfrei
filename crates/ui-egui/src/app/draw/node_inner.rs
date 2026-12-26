@@ -47,6 +47,11 @@ impl Scene<'_> {
         let text_col = n.text_color.as_deref().and_then(parse_hex).map_or(text_col, |c| {
             if on_paper && mindfrei_core::edraw::mode::contrast(c, t.background) < 2.0 { text_col } else { c }
         });
+        let marks = self.marks(p.id);
+        if let Some(m) = &marks {
+            self.change_bar(pen, m, p, r);
+        }
+        let hand = super::changes::Hand { size: fs, bold, italic: n.italic, color: text_col, ground: base.unwrap_or(t.background) };
         // Formen mit Rand um den Text (Raute, Ellipse …): Inhalt im inneren Rechteck
         let outer = r;
         let framed = frame_shape(map, p.id, d);
@@ -144,7 +149,9 @@ impl Scene<'_> {
                 2 => (pos2(tx + tw, y), Align2::RIGHT_TOP),
                 _ => (pos2(tx, y), Align2::LEFT_TOP),
             };
-            if n.italic {
+            if let Some(m) = &marks {
+                self.marked_line(pen, m, &lines, i, pos2(lx, y), &hand);
+            } else if n.italic {
                 pen.text_italic(pos, anchor, l, fs * z, bold, text_col);
             } else {
                 pen.text(pos, anchor, l, fs * z, bold, text_col);

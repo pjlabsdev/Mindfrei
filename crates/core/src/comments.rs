@@ -117,7 +117,7 @@ fn named(s: &Session, p: &Json, key: &str) -> Result<(NodeId, Thread, usize)> {
 }
 
 /// Datum und Uhrzeit dieses Rechners.
-fn now() -> String {
+pub(crate) fn now() -> String {
     #[cfg(not(target_arch = "wasm32"))]
     return chrono::Local::now().format("%Y-%m-%d %H:%M").to_string();
     #[cfg(target_arch = "wasm32")]

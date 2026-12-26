@@ -160,8 +160,8 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
     ("Datei Neu", |p| page(p, backstage::Page::New)),
     ("Datei Öffnen", |p| page(p, backstage::Page::Open)),
     ("Datei Öffnen mit Liste", |p| {
-        for f in ["Urlaub.mm", "Projekt/Plan.mm", "Büro/Plan.mm"] {
-            p.app.remember(&std::env::temp_dir().join(f));
+        for f in recent_examples() {
+            p.app.remember(std::path::Path::new(&f));
         }
         page(p, backstage::Page::Open)
     }),
@@ -300,7 +300,8 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
         cmd(p, "dialog.watermark")
     }),
     ("Zoom", |p| cmd(p, "dialog.zoom")),
-    ("Zeitachse und Sammelbalken", |p| cmd(p, "dialog.gantt")),
+    ("Zeitachse der Gantt-Ansicht", |p| cmd(p, "dialog.gantt")),
+    ("Balken der Gantt-Ansicht", |p| cmd(p, "dialog.ganttBars")),
     ("Weitere Befehle", |p| cmd(p, "quick.customize")),
     ("Farben", |p| {
         p.app.open_colors(colors_ui::ColorTarget::Sel("node.fill", "color"), Some("#336699"));
@@ -391,6 +392,14 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
         cmd(p, "node.commentEdit");
         p.frames(vec![egui::Event::Text("Preis klären".into())], 4);
     }),
+    ("Überarbeitungsbereich", |p| {
+        tracked(p);
+        cmd(p, "view.changes")
+    }),
+    ("Änderungen in der Gliederung", |p| {
+        tracked(p);
+        cmd(p, "view.outline")
+    }),
     ("Trefferleiste", |p| {
         p.app.search = "A".into();
         p.app.run_search();
@@ -442,6 +451,21 @@ fn xml(p: &Probe) -> String {
     crate::mm::write(&p.app.s.map)
 }
 
+/// Dateien für die Liste der zuletzt geöffneten: drei Vorlagen, eine gibt es nicht mehr.
+pub(super) fn recent_examples() -> Vec<String> {
+    static FILES: std::sync::LazyLock<Vec<String>> = std::sync::LazyLock::new(|| {
+        let dir = std::env::temp_dir().join(format!("mindfrei-liste-{}", std::process::id()));
+        let _ = std::fs::create_dir_all(dir.join("Büro"));
+        let made = [(1, "Urlaub.mm"), (3, "Plan.mm"), (4, "Büro/Plan.mm")].map(|(i, name)| {
+            let to = dir.join(name);
+            engine::Session::new(crate::templates::template(i)).save_to(to.clone()).expect("Beispiel speichern");
+            to
+        });
+        made.into_iter().chain([dir.join("Weg.mm")]).map(|p| p.display().to_string()).collect()
+    });
+    FILES.clone()
+}
+
 pub(super) fn start(setup: Setup) -> Probe {
     let mut p = Probe::new(0);
     setup(&mut p);
@@ -465,6 +489,28 @@ fn threads(p: &mut Probe) {
     }
     p.app.s.execute("node.commentResolve", json!({"id": 3, "index": 2})).unwrap();
     p.app.s.sel = 3;
+}
+
+/// Von jeder Art eine nachverfolgte Änderung, von zwei Personen.
+fn tracked(p: &mut Probe) {
+    p.app.s.execute("track.set", json!({"on": true})).unwrap();
+    p.app.author = "Kim Berger".into();
+    p.app.track_tick();
+    let main = p.app.s.map.nodes[p.app.s.map.root].children.clone();
+    let text = p.app.s.map.nodes[main[0]].text.clone();
+    for (id, v) in [
+        ("node.edit", json!({"id": main[0], "newText": format!("{text} und mehr")})),
+        ("node.addChild", json!({"id": main[0], "text": "Neuer Punkt"})),
+        ("node.font", json!({"id": main[1], "bold": true})),
+        ("node.set", json!({"id": main[1], "note": "Bitte prüfen"})),
+    ] {
+        p.app.s.execute(id, v).unwrap();
+    }
+    p.app.author = "Alex".into();
+    p.app.track_tick();
+    let last = main[main.len() - 1];
+    p.app.s.execute("node.delete", json!({"id": last})).unwrap();
+    p.app.s.sel = main[0];
 }
 
 /// Stimmen Verlauf und Datei nach einer Handlung? `before`: Map und Schritte davor.
@@ -493,7 +539,9 @@ fn check(p: &mut Probe, before: &(String, usize)) -> Vec<String> {
         return bad;
     }
     if steps == before.1 {
-        if p.app.edit.is_none() && p.app.board.edit.is_none() {
+        // Nachverfolgen ein- und ausschalten ist wie in Word kein Schritt
+        let plain = |x: &str| x.replace(&format!(" {}=\"true\"", mindfrei_core::track::P_TRACK), "");
+        if p.app.edit.is_none() && p.app.board.edit.is_none() && plain(&now) != plain(&before.0) {
             bad.push("Änderung ohne Rückgängig-Schritt".into());
         }
         return bad;

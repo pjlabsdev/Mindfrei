@@ -201,7 +201,7 @@ impl Editor {
         use crate::app::settings_io::{is_settings, EXT, OLD_EXT};
         use crate::i18n::tr;
         let Some(p) = native::FileDlg::new().add_filter(tr("Mindfrei-Anpassung"), &[EXT, OLD_EXT]).pick_file() else { return };
-        let text = std::fs::read_to_string(&p).unwrap_or_default();
+        let text = mindfrei_core::disk::read_text(&p).unwrap_or_default();
         self.msg = match import_text(&text) {
             Some((q, keys)) => {
                 self.draft = q;

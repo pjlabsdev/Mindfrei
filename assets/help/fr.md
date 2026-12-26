@@ -48,14 +48,14 @@ Mindfrei est organisé comme une suite bureautique : barre de titre et ruban en 
 
 ## Ruban et onglets
 
-Le ruban regroupe toutes les commandes en onglets. Chaque onglet comporte des groupes, par exemple « Presse-papiers » ou « Police ». Si la fenêtre devient étroite, des groupes se replient en un bouton avec une flèche ; rien ne se perd. Les onglets qui ne tiennent plus sur la ligne se trouvent derrière la flèche au bout de la ligne des onglets. La petite flèche en bas à droite de certains groupes (par exemple « Police », « Paragraphe » et « Zoom ») ouvre une fenêtre avec tous les réglages du groupe.
+Le ruban regroupe toutes les commandes en onglets. Chaque onglet comporte des groupes, par exemple « Presse-papiers » ou « Police ». Si la fenêtre devient étroite, des groupes se replient en un bouton avec une flèche ; rien ne se perd. Les onglets qui ne tiennent plus sur la ligne se trouvent derrière la flèche au bout de la ligne des onglets. La petite flèche en bas à droite de certains groupes (par exemple « Police », « Paragraphe » et « Zoom ») ouvre ce qui va au-delà des boutons : une fenêtre ou un volet avec tous les réglages du groupe. Elle se trouve aussi dans « Orthographe » (dictionnaire et correction automatique), « Mise en page » de l’onglet **Format du papier** (tout sur la page avec aperçu), « Ligne » de l’onglet **Format de la ligne** et « Ajuster » de l’onglet **Format de l'image**.
 
 - **Fichier :** Nouveau, Ouvrir, Informations, Enregistrer sous, Exporter, Imprimer, Paramètres (chapitre « Fichiers, enregistrement, export et impression »).
 - **Accueil :** Annuler, Presse-papiers, Police, Paragraphe, Styles et Modification.
 - **Insertion :** sujets, liaisons, contenus comme notes, tâches ou formules, tableau, illustrations (image, clipart, icônes), en-tête et pied de page.
 - **Mise en page :** thèmes de design, couleurs, police de la carte, page et papier, arrière-plan de la page.
 - **Disposition :** agencement des branches, espacement, forme et tracé des lignes. La forme vaut pour tous les sujets sauf le sujet central ; dans l’onglet **Format**, vous donnez sa propre forme à un seul sujet.
-- **Révision :** orthographe, compter les mots, commentaires, versions et protection.
+- **Révision :** orthographe, compter les mots, commentaires, suivi des modifications, versions et protection.
 - **Affichage :** carte mentale, plan, Gantt, brainstorming, Kanban, focus, clair et sombre, options d’affichage, zoom, replier et déplier et macros.
 - **Diapositives :** créer, ordonner et présenter des diapositives.
 - **Aide :** ce guide d’utilisation, raccourcis clavier, mises à jour et informations sur le programme.
@@ -243,13 +243,25 @@ Sous **Insertion › Contenu › Plus › Rappel**, vous fixez un moment. Quand 
 
 **Commentaire** (`⌘⌥M`) ouvre à droite le volet des commentaires avec un champ pour le sujet sélectionné. **Commenter** ou `⌘Enter` l’envoie avec votre nom, la date et l’heure ; d’ici là, il porte la mention **Brouillon**. Le nom se règle dans les paramètres.
 
-- **Lire :** Les sujets commentés portent une bulle. Un clic dessus affiche les commentaires juste à côté. Dans l’onglet **Révision**, **Afficher les commentaires** liste à droite tous les commentaires de la carte ; **Précédent** et **Suivant** passent de l’un à l’autre.
+- **Lire :** Les sujets commentés portent une bulle. Un clic dessus affiche les commentaires juste à côté. Dans l’onglet **Révision**, **Tout afficher** liste à droite tous les commentaires de la carte ; **Précédent** et **Suivant** passent de l’un à l’autre.
 - **Relier :** Quand le volet est ouvert, une ligne relie chaque commentaire ouvert à son sujet. Pour le commentaire sélectionné et celui sous le pointeur, la ligne est continue et le sujet encadré. Inversement, un clic sur le sujet met son commentaire en évidence.
 - **Répondre :** Cliquez sur un commentaire et écrivez dans le champ **Répondre**.
 - **Modifier :** Le crayon d’un commentaire ou d’une réponse change le texte.
 - **Résoudre :** **Résoudre** dans l’onglet **Révision**, ou la coche du commentaire, clôt une conversation terminée. Elle devient grise et la bulle du sujet ne montre plus qu’une coche. **Rouvrir** annule cela.
 - **Filtrer :** Le filtre en haut du volet affiche tous les commentaires, seulement les ouverts ou seulement les résolus.
 - **Supprimer :** La corbeille du commentaire, ou **Supprimer** dans l’onglet **Révision**, retire un commentaire avec ses réponses, tous ceux du sujet, tous les résolus ou tous ceux de la carte.
+
+## Suivi des modifications
+
+**Révision › Suivi des modifications** (`⇧⌘E`) note chaque modification des sujets avec le nom, la date et l’heure jusqu’à ce que quelqu’un l’accepte ou la refuse. Tant qu’il est activé, la barre d’état l’indique en bas ; un clic à cet endroit le désactive. Le nom est le même que pour les commentaires.
+
+- **Marques :** Les ajouts sont soulignés, les suppressions barrées et conservées jusqu’à la décision, chacun dans la couleur de la personne. Un trait à gauche du sujet montre que quelque chose y a changé, y compris un déplacement, la mise en forme, la note, la date ou l’image. Pointez le sujet pour lire qui a modifié quoi et quand.
+- **Affichage :** Sous **Marques**, choisissez **Toutes les marques**, **Marques simples** (le résultat avec des traits), **Aucune marque** (le résultat) ou **Original**. Un clic sur un trait bascule entre marques simples et toutes les marques. Gantt, Kanban, le remue-méninges et les diapositives affichent toujours le résultat.
+- **Révisions :** liste à gauche toutes les modifications. Un clic mène au sujet ; les deux icônes de droite acceptent ou refusent.
+- **Accepter et Refuser :** s’appliquent à la modification du sujet sélectionné, puis passent à la suivante ; avec plusieurs sujets sélectionnés, à tous ceux-ci. **Précédente** et **Suivante** ne font que se déplacer. Sous **Toutes les modifications**, vous décidez de tout d’un coup et pouvez arrêter le suivi en même temps. Les sujets verrouillés restent inchangés.
+- **Enregistrer et partager :** Le fichier de la carte mentale conserve les modifications en attente. Word, Excel, PowerPoint et le texte reçoivent le résultat. À l’impression et dans les images apparaît ce que la carte mentale affiche actuellement ; la case **Marques des modifications** dans le choix du contenu permet d’omettre les marques.
+
+La position des sujets, le repli, les relations, les commentaires et le design de toute la carte ne sont pas notés.
 
 ## Bulle
 
@@ -357,8 +369,8 @@ Passer à une autre disposition annule les positions libres et les branches cour
 ## Forme et ligne
 
 - **Forme** des sous-sujets : souligné, arrondi, rectangle, capsule ou sans cadre.
-- **Ligne :** tracé courbe, effilé, coudé, coudé arrondi, arc ou droit.
-- **Lignes colorées :** lignes de la couleur de la branche au lieu du gris. **Arc-en-ciel :** chaque sujet principal dans sa propre couleur.
+- **Ligne :** tracé courbe, effilé, coudé, coudé arrondi, arc ou droit. Dans le plan, les lignes, la grille et les autres tracés guidés, la forme se voit dans les angles. Si une disposition n’a que des axes, des accolades ou des cellules, le bouton est grisé et indique la raison.
+- **Lignes colorées :** lignes de la couleur de la branche au lieu du gris. **Arc-en-ciel :** chaque sujet principal dans sa propre couleur. Les deux valent aussi avec un thème de design.
 - **Espacement :** compact, normal ou large entre les sujets.
 - **Aligner les sujets libres :** sélectionnez au moins deux sujets libres et alignez-les sur un bord ou au centre, ou répartissez-les uniformément.
 
@@ -444,7 +456,8 @@ Tous les sujets avec début et fin sous forme de barres sur une frise, avec resp
 - **Exporter › Comme tableau** enregistre les tâches avec un axe temporel dans un classeur Excel. Dans Excel, les barres suivent les dates modifiées. Les tâches liées reculent si un prédécesseur se termine plus tard ; pour les déplacer, modifiez **Frühestens ab** (début au plus tôt) ou **Dauer** (durée). La ligne du jour et l’axe temporel suivent aussi. Le format CSV pour d’autres tableurs est aussi proposé.
 - **Exporter › En PDF ou image** ouvre **Fichier › Exporter** avec le diagramme de Gantt en PDF ou en image. Les longs plannings s’étendent sur plusieurs feuilles, avec l’échelle de temps sur chacune.
 - Dans le groupe **Frise chronologique**, les cases affichent ou masquent la **Ligne d’aujourd’hui** (rouge, à la date du jour), la ligne **Année** et la ligne **Semaines calendaires** (ISO 8601). La flèche à côté définit si « S » précède le numéro de semaine (« S52 » ou seulement « 52 ») ; l’export et l’impression suivent ce choix.
-- **Régler la frise chronologique et les barres récapitulatives :** double-cliquez en haut sur la frise (année, mois, semaine ou jour) ou cliquez sur la petite flèche en bas à droite du groupe **Frise chronologique**. Le diagramme montre chaque changement aussitôt, **Annuler** le retire. Les mêmes champs se trouvent sous **Fichier › Paramètres › Gantt** et valent aussi pour l’impression et l’export.
+- **Régler la frise chronologique et les barres :** double-cliquez en haut sur la frise (année, mois, semaine ou jour) ou cliquez sur la petite flèche en bas à droite du groupe **Frise chronologique** ou **Barres**. Sous **Barres** se trouvent le chemin critique, le plan de référence et les retards, ainsi que la forme, la couleur et l’avancement des barres récapitulatives. Le diagramme montre chaque changement aussitôt, **Annuler** le retire. Les mêmes champs se trouvent sous **Fichier › Paramètres › Gantt** et valent aussi pour l’impression et l’exportation.
+- La petite flèche de **Tâches** affiche à droite toutes les données de la tâche sélectionnée ; celle de **Échelle de temps** règle le zoom sur une valeur exacte.
 
 ## Brainstorming
 
@@ -529,11 +542,11 @@ L’espace **Fichier** (en haut à gauche) regroupe tout ce qui concerne les fic
 
 ## Nouveau et modèles
 
-**Nouveau** (`⌘N` pour une carte vide) présente 36 modèles en sept groupes avec aperçu : Bases, Apprendre, Réunion, Projet, Analyse, Informatique et Personnel.
+**Nouveau** (`⌘N` pour une carte vide) présente 42 modèles en sept groupes avec aperçu : Bases, Apprendre, Réunion, Projet, Analyse, Informatique et Personnel. Chacun a sa propre disposition, un thème assorti et un contenu élaboré, par exemple des dates à partir de lundi prochain, des tableaux ou des cases à cocher. Une note au sujet central explique comment l’utiliser.
 
 ## Ouvrir et importer
 
-**Ouvrir** (`⌘O`) ouvre un fichier. **Fichier › Accueil** et **Fichier › Ouvrir** affichent les cartes mentales récentes ; un clic droit retire une entrée ou vide la liste. Si un fichier de la liste n’existe plus, une fenêtre l’indique et propose **Retirer de la liste**. L’étoile à côté d’un fichier l’ajoute à l’onglet **Favoris**, où il reste même si la liste est vidée. Sur Mac, elle figure aussi dans le menu **Fichier**, et **⋯** l’ajoute à la barre d’outils Accès rapide. Mindfrei lit directement :
+**Ouvrir** (`⌘O`) ouvre un fichier. **Fichier › Accueil** et **Fichier › Ouvrir** affichent les cartes mentales récentes ; un clic droit retire une entrée ou vide la liste. Si un fichier de la liste n’existe plus, une fenêtre l’indique et propose **Retirer de la liste**. L’étoile à côté d’un fichier l’ajoute à l’onglet **Favoris**, où il reste même si la liste est vidée. Sur Mac, elle figure aussi dans le menu **Fichier**, et **⋯** l’ajoute à la barre d’outils Accès rapide. Une petite image de la carte mentale figure à gauche de chaque fichier, agrandie au survol. Mindfrei lit directement :
 
 - Freeplane et FreeMind (.mm), EdrawMind (.emmx), XMind (récent et ancien), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km)
 - OPML, Markdown, texte, Word (.docx), HTML, JSON et signets de fichiers PDF
@@ -632,7 +645,7 @@ Sous l’aperçu, vous agrandissez et réduisez la feuille, l’affichez en larg
 ## Rechercher et remplacer
 
 - `⌘F` place le curseur dans la zone de recherche à droite du ruban. Les résultats sont surlignés pendant la saisie ; `Enter` passe au suivant. La liste à gauche montre toutes les occurrences, y compris dans les notes, les tableaux et les commentaires ; un clic vous y conduit. Les guillemets droits, `'` et les espaces trouvent aussi leur forme typographique : `"port"` trouve aussi « port ».
-- `⌘H` ouvre **Rechercher et remplacer**. La fenêtre reste ouverte pendant que vous travaillez sur la carte. **Rechercher le suivant** affiche le résultat suivant, **Remplacer** modifie le sujet sélectionné et continue. **Mot entier** trouve « port », mais pas « porte ». `⇧F4` passe au résultat suivant sans la fenêtre.
+- `⌘H` ouvre **Rechercher et remplacer**. La fenêtre reste ouverte pendant que vous travaillez sur la carte. **Rechercher le suivant** affiche le résultat suivant, **Remplacer** modifie le sujet sélectionné et continue. **Mot entier** trouve « port », mais pas « porte ». `⇧F4` passe au résultat suivant sans la fenêtre. L’onglet **Rechercher** de la même fenêtre se contente de chercher, comme dans Word.
 
 ## Orthographe
 
@@ -640,15 +653,15 @@ Sous l’aperçu, vous agrandissez et réduisez la feuille, l’affichez en larg
 - **Vérifier pendant la saisie** souligne en rouge les mots mal orthographiés pendant la saisie.
 - **Un clic droit pendant la saisie** sur un mot souligné affiche des suggestions. Un clic sur l’une d’elles remplace le mot. En dessous se trouvent **Ignorer**, **Ajouter au dictionnaire** et le presse-papiers.
 - Mindfrei utilise les dictionnaires installés sur le système (Hunspell, par exemple de LibreOffice). Sur Mac, cela marche aussi sans eux : le système vérifie alors lui-même, comme dans Mail et Notes. Vous choisissez le dictionnaire sous **Révision › Langue**. Les mots que vous ajoutez vont dans votre dictionnaire personnel.
-- **Compter les mots** indique les sujets, mots et caractères de toute la carte ou des sujets sélectionnés.
+- **Compter les mots** indique les sujets, mots et caractères de toute la carte ou des sujets sélectionnés. **Lecture à voix haute** (`⌃⌥Espace`) lit avec la voix du système : toute la carte si le sujet central est sélectionné, sinon les sujets sélectionnés et leurs sous-sujets. Ce qui est réduit n’est pas lu, la sélection suit la lecture et `Échap` l’arrête. La langue est celle de **Révision › Langue**. Sous Linux, il faut le paquet speech-dispatcher ou espeak-ng.
 - **Correction automatique :** pendant la saisie, `(c)` devient ©, `-->` devient → et « DEux » devient « Deux ». Les guillemets droits deviennent ceux de la langue de votre dictionnaire : `"port"` devient « port ». `⌘Z` juste après rétablit ce que vous avez tapé. Elle se désactive sous **Fichier › Paramètres › Orthographe**.
 
 # Paramètres {#einstellungen}
 
 **Fichier › Paramètres** est divisé en rubriques. Les changements s’appliquent immédiatement.
 
-- **Général :** votre nom pour les commentaires ; apparence claire, sombre ou comme le système ; canevas ; couleur d’accentuation ; ce qui s’affiche au démarrage (le dernier fichier ouvert, la page de démarrage ou une carte vide) ; mini barre de mise en forme (activée ou non, barre ou cercle, position), animations et info-bulles, séparément pour les boutons avec libellé et pour les icônes, avec le délai en secondes. Si le système réduit les animations, elles restent désactivées ici aussi. Sous **Messages**, choisissez si Mindfrei affiche la raison lorsqu’une fonction n’est pas disponible et combien de temps le message reste affiché.
-- **Affichage :** zoom à l’ouverture (ajuster à la fenêtre ou 100 %), panneau latéral et vue d’ensemble. Sous **Cartes mentales récentes**, activez ou désactivez la liste, fixez sa longueur (1 à 50) et videz-la.
+- **Général :** votre nom pour les commentaires ; apparence claire, sombre ou comme le système ; canevas ; couleur d’accentuation ; ce qui s’affiche au démarrage (le dernier fichier ouvert, la page de démarrage ou une carte vide) ; mini barre de mise en forme (activée ou non, barre ou cercle, position), animations et info-bulles, séparément pour les boutons avec libellé et pour les icônes, avec le délai en secondes. Si le système réduit les animations, elles restent désactivées ici aussi. Sous **Messages**, choisissez si Mindfrei affiche la raison lorsqu’une fonction n’est pas disponible et combien de temps le message reste affiché. Quand le pointeur survole une police, une couleur ou un design, la carte le montre déjà ; **Afficher l’aperçu instantané sur la carte** désactive cela.
+- **Affichage :** zoom à l’ouverture (ajuster à la fenêtre ou 100 %), panneau latéral et vue d’ensemble. Sous **Cartes mentales récentes**, activez ou désactivez la liste, fixez sa longueur (1 à 50) et videz-la. **Afficher les aperçus** désactive les petites images à côté.
 - **Modifier :** l’effet du glisser et du double-clic sur une zone vide, ce que déplace un sujet ou le sujet central quand on le fait glisser, ce que comprend la copie et comment les sujets, le texte d’autres programmes et les images sont collés. Ainsi que la réduction des grandes images à l’insertion (1600 pixels par défaut), l’ouverture du lien d’un clic sur le signe de lien et les étapes d’annulation (10 à 1000). Pendant la saisie dans un sujet, Mindfrei ajoute au collage l’espace manquante après une phrase ; cela aussi peut être désactivé. C’est aussi ici que vous choisissez si les cellules copiées deviennent un tableau et les adresses web collées des liens.
 - **Orthographe :** vérification pendant la saisie, dictionnaire et correction automatique.
 - **Gantt :** ce que montre la frise chronologique (année, semaines avec ou sans « S », ligne à la date du jour) et si et comment apparaissent les barres récapitulatives (forme, couleur, avancement), ainsi que le plan de référence et les retards.

@@ -25,6 +25,7 @@ impl Mindfrei {
     pub(in crate::app) fn outline_view(&mut self, ui: &mut Ui) {
         let (t, k) = self.ui_theme();
         let rows = self.visible_order();
+        let (derived, markup) = (self.seen_map(), self.review.markup);
         let mut finish: Option<bool> = None;
         let mut then_child = false;
         let narrow = self.outline_narrow;
@@ -53,7 +54,8 @@ impl Mindfrei {
                 let mut skipped = 0.0;
                 for &id in &rows {
                     let d = self.depth_rel(id);
-                    let n = &self.s.map.nodes[id];
+                    let map = derived.as_deref().unwrap_or(&self.s.map);
+                    let n = &map.nodes[id];
                     let detail = n.has_task() || !n.tags().is_empty();
                     let selected = self.s.sel == id || self.multi.contains(&id);
                     let fs = match d {
@@ -62,13 +64,17 @@ impl Mindfrei {
                         _ => 14.0,
                     };
                     // langer Text bricht um wie in Word; die weiteren Zeilen machen die Zeile höher
-                    let bold = draw::is_bold(&self.s.map, id, d);
-                    let color = if d == 1 { legible(draw::branch_color(&self.s.map, &t, id), k.card) } else { t.text };
-                    let number = self.s.map.style.numbering.then(|| self.s.map.number(id)).flatten().map(|num| ui.painter().layout_no_wrap(num, FontId::new(fs * 0.9, family(false)), k.dim));
-                    let icons = draw::icons_of(&self.s.map, id);
+                    let bold = draw::is_bold(map, id, d);
+                    let color = if d == 1 { legible(draw::branch_color(map, &t, id), k.card) } else { t.text };
+                    let number = map.style.numbering.then(|| map.number(id)).flatten().map(|num| ui.painter().layout_no_wrap(num, FontId::new(fs * 0.9, family(false)), k.dim));
+                    let icons = draw::icons_of(map, id);
                     let before = 36.0 + d as f32 * 26.0 + number.as_ref().map_or(0.0, |g| g.size().x + 8.0) + icons.len() as f32 * 21.0;
                     let room = (wide - before - 40.0).max(120.0);
-                    let long = long_text(ui, &n.text, FontId::new(fs, family(bold)), color, room);
+                    let marked = draw::marked_job(map, id, markup, FontId::new(fs, family(bold)), color, k.card);
+                    let long = match &marked {
+                        Some(job) => Some(ui.painter().layout_job(egui::text::LayoutJob { wrap: egui::text::TextWrapping::wrap_at_width(room), ..job.clone() })).filter(|g| g.rows.len() > 1),
+                        None => long_text(ui, &n.text, FontId::new(fs, family(bold)), color, room),
+                    };
                     let more = long.as_ref().map_or(0.0, |g| g.size().y - g.rows.first().map_or(0.0, |r| r.height()));
                     let h = (fs * 1.55 + more + if detail { 16.0 } else { 0.0 }).round_ui();
                     let editing = self.edit.as_ref().is_some_and(|e| e.id == id);
@@ -93,7 +99,8 @@ impl Mindfrei {
                     if away && !editing && self.paper.is_none() {
                         continue;
                     }
-                    let n = &self.s.map.nodes[id];
+                    let map = derived.as_deref().unwrap_or(&self.s.map);
+                    let n = &map.nodes[id];
                     let parent = !n.children.is_empty();
                     let mut painter = ui.painter().clone();
                     painter.multiply_opacity(seen.alpha);
@@ -108,7 +115,10 @@ impl Mindfrei {
                     }
                     let x0 = row.left() + 36.0 + d as f32 * 26.0;
                     let cy = row.top() + fs * 0.78;
-                    let col = legible(draw::branch_color(&self.s.map, &t, id), k.card);
+                    let col = legible(draw::branch_color(map, &t, id), k.card);
+                    if let Some(c) = draw::bar_color(map, id, markup, k.dim) {
+                        p.vline(row.left() + 17.0, row.y_range(), Stroke::new(2.5, c));
+                    }
                     // Aufklapp-Dreieck
                     let tri = Rect::from_center_size(pos2(x0 - 14.0, cy), vec2(16.0, 16.0));
                     let on_tri = parent && resp.interact_pointer_pos().is_some_and(|q| tri.expand(4.0).contains(q));
@@ -157,7 +167,7 @@ impl Mindfrei {
                             finish = Some(false);
                         }
                     } else {
-                        let g = long.unwrap_or_else(|| p.layout_no_wrap(one_line(&n.text), FontId::new(fs, family(bold)), color));
+                        let g = long.or_else(|| marked.map(|j| p.layout_job(j))).unwrap_or_else(|| p.layout_no_wrap(one_line(&n.text), FontId::new(fs, family(bold)), color));
                         let w = g.size().x;
                         // Notiz und Link stehen hinter dem letzten Wort
                         let (first, last) = (g.rows.first().map_or(0.0, |r| r.height()), g.rows.last().map_or(w, |r| r.rect().right()));
@@ -191,8 +201,9 @@ impl Mindfrei {
                         }
                     }
                     if detail {
-                        let mut parts = self.s.map.nodes[id].tags().into_iter().map(|tg| format!("#{tg}")).collect::<Vec<_>>();
-                        if let Some(tl) = draw::task_line(&self.s.map, id) {
+                        let map = derived.as_deref().unwrap_or(&self.s.map);
+                        let mut parts = map.nodes[id].tags().into_iter().map(|tg| format!("#{tg}")).collect::<Vec<_>>();
+                        if let Some(tl) = draw::task_line(map, id) {
                             parts.push(tl);
                         }
                         end = end.max(p.text(pos2(x, row.top() + fs * 1.45 + more), Align2::LEFT_TOP, parts.join("   "), FontId::proportional(11.5), k.dim).right());

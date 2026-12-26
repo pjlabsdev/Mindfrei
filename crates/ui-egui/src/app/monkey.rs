@@ -113,7 +113,13 @@ fn run(seed: u64, steps: usize) {
     ctx.set_zoom_factor([1.0, 1.5, 1.0, 0.8, 2.0, 1.0][(seed / 3) as usize % 6]);
     // jeder zweite Lauf mit eingeschaltetem Entwicklermodus
     app.beh.dev.on = seed.is_multiple_of(2);
-    app.s = Session::new(sample());
+    // in zwei von drei Läufen werden Änderungen nachverfolgt, wechselnd angezeigt
+    let start = || {
+        let mut m = sample();
+        m.set_tracking(!seed.is_multiple_of(3));
+        Session::new(m)
+    };
+    app.s = start();
     let mut r = Rng(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1);
     let (mut time, mut at) = (0.0, pos2(700.0, 500.0));
     let mut slowest = (0.0f64, 0);
@@ -127,10 +133,11 @@ fn run(seed: u64, steps: usize) {
             // fast alles gelöscht: mit frischem Inhalt weiter, sonst gibt es nichts mehr zu treffen
             if app.s.map.preorder().len() < 6 {
                 app.edit = None;
-                app.s = Session::new(sample());
+                app.s = start();
             }
             app.run(r.of(VIEWS));
             app.ribbon_tab = r.next(8);
+            app.run(r.of(&["track.markup.all", "track.markup.all", "track.markup.simple", "track.markup.none", "track.markup.original"]));
         }
         if r.next(15) == 0 {
             let (_, id) = r.of(&chrome::COMMANDS);
@@ -161,6 +168,14 @@ fn run(seed: u64, steps: usize) {
         let order = m.preorder();
         assert!(m.nodes.get(app.s.sel).is_some() && order.contains(&app.s.sel), "Schritt {step}: Auswahl zeigt ins Leere");
         assert!(m.arrows.iter().all(|a| order.contains(&a.from) && order.contains(&a.to)), "Schritt {step}: Beziehung ins Leere");
+        if step % 40 == 39 && m.has_changes() {
+            // offene Änderungen überstehen Speichern und Öffnen, und beide Entscheidungen gehen auf
+            let marks = |m: &Map| m.changes().into_iter().map(|e| (e.change, e.below)).collect::<Vec<_>>();
+            assert_eq!(marks(m), marks(&crate::mm::parse(&crate::mm::write(m)).unwrap()), "Schritt {step}: gespeicherte Änderungen");
+            for v in [mindfrei_core::track::Verdict::Accept, mindfrei_core::track::Verdict::Reject] {
+                assert!(!m.settled(v).any_changes(), "Schritt {step}: bleibt offen nach {v:?}");
+            }
+        }
     }
     println!("{seed}: {} Punkte, längstes Bild {:.0} ms in Schritt {}", app.s.map.preorder().len(), slowest.0, slowest.1);
 }

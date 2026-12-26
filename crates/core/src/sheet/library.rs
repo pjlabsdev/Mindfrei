@@ -49,7 +49,7 @@ pub fn read_file(path: &Path) -> Result<SheetTemplate, String> {
     if meta.len() > MAX_FILE {
         return Err(format!("{}: Datei zu groß für eine Vorlage", path.display()));
     }
-    let text = std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let text = crate::disk::read_text(path).map_err(|e| format!("{}: {e}", path.display()))?;
     let v: Json = serde_json::from_str(&text).map_err(|e| format!("{}: kein gültiges JSON ({e})", path.display()))?;
     SheetTemplate::from_json(&v).map_err(|e| format!("{}: {e}", path.display()))
 }

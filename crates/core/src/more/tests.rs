@@ -233,6 +233,15 @@ fn html_entities_and_comments() {
 }
 
 /// Der eigene HTML-Export lässt sich mit allen Ebenen wieder öffnen.
+/// Mitten in einem Tag abgeschnitten, das letzte Zeichen ist länger als ein Byte.
+#[test]
+fn a_cut_off_html_file_is_read_as_far_as_it_goes() {
+    for tail in ["<", "<ul class=\"Ý", "<ü", "<!-- ä"] {
+        let m = from_html(&format!("<h1>Plan</h1><ul><li>Eins</li>{tail}"), "x");
+        assert!(m.preorder().iter().any(|&i| m.nodes[i].text == "Eins"), "{tail}");
+    }
+}
+
 #[test]
 fn html_export_comes_back() {
     let mut m = Map::new("Mitte");

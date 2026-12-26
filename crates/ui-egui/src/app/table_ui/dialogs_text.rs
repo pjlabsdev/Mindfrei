@@ -1,8 +1,8 @@
 //! Dialoge für Inhalte: Sortieren, Formel, Tabelle in Text und Text in Tabelle.
 
-use super::super::dialog::{hint, Dialog, Role};
+use super::super::dialog::{heading, hint, section, Dialog, Role};
 use super::super::syslook::SysUi as _;
-use super::dialogs::{heading, number};
+use super::dialogs::number;
 use super::*;
 use crate::i18n::tr;
 use egui::Ui;
@@ -70,17 +70,23 @@ impl Mindfrei {
                                 ui.selectable_value(col, Some(c), name(c, s.header));
                             }
                         });
+                        ui.add_space(4.0);
+                        ui.label(tr("Typ:"));
                         crate::app::syslook::combo(("pj_sort_kind", i)).width(80.0).selected_text(tr(KINDS[*kind].1)).show_ui(ui, |ui| {
                             for (k, (_, l)) in KINDS.iter().enumerate() {
                                 ui.selectable_value(kind, k, tr(l));
                             }
                         }).response.accessible_name(tr("Art"));
-                        ui.sys_radio_value(desc, false, tr("Aufsteigend"));
-                        ui.sys_radio_value(desc, true, tr("Absteigend"));
+                        ui.add_space(8.0);
+                        ui.vertical(|ui| {
+                            ui.spacing_mut().item_spacing.y = 2.0;
+                            ui.sys_radio_value(desc, false, tr("Aufsteigend"));
+                            ui.sys_radio_value(desc, true, tr("Absteigend"));
+                        });
                     });
                 });
             }
-            heading(ui, "Liste enthält");
+            section(ui, "Liste enthält");
             ui.horizontal(|ui| {
                 ui.sys_radio_value(&mut s.header, true, crate::i18n::trc("Sortieren", "Überschrift"));
                 ui.sys_radio_value(&mut s.header, false, tr("Keine Überschrift"));

@@ -46,7 +46,7 @@ pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         }
         paper_mode_button(app, ui, k);
     });
-    let open = group_launch(ui, k, "Anzeigen", GRID_TIP, |ui| {
+    let open = group_launch(ui, k, "Anzeigen", ("view.gridSettings", GRID_TIP), |ui| {
         // wie Lineal, Gitternetzlinien und Navigationsbereich in Word: Kontrollkästchen; der kleine
         // Pfeil öffnet wie in PowerPoint die Einstellungen des Rasters
         column(ui, |ui| {
@@ -69,7 +69,7 @@ pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     if open {
         app.run("view.gridSettings");
     }
-    let open = group_launch(ui, k, "Zoom", "Zoom: feste Stufen, ganze Map, Auswahl oder eigener Wert", |ui| {
+    let open = group_launch(ui, k, "Zoom", ("dialog.zoom", "Zoom: feste Stufen, ganze Map, Auswahl oder eigener Wert"), |ui| {
         // Gliederung, Kanban und Brainstorming haben keinen Zoom
         let now = app.view_zoom();
         let on = app.gate("dialog.zoom");

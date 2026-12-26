@@ -227,6 +227,7 @@ impl Mindfrei {
             other if self.run_content(other) => {}
             other if self.run_spell(other) => {}
             other if self.run_review(other) => {}
+            other if self.run_speech(other) => {}
             other if self.run_image(other) => {}
             other => {
                 const KNOWN: [&str; 7] = ["theme.", "design.", "direction.", "paper.", "style.spacing.", "view.titleBlock", "view.sheet"];

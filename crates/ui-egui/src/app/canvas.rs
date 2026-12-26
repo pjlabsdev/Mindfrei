@@ -10,10 +10,12 @@ const FIT_MAX: f32 = 1.4;
 impl Mindfrei {
     pub(super) fn canvas(&mut self, ui: &mut egui::Ui) {
         // Vorschau aus dem Raster „Tabelle“: nur für dieses Bild in der Map
+        let real = self.show_glimpse(ui.ctx());
         let preview = self.show_preview();
         self.canvas_now(ui);
         self.glide_end();
         self.hide_preview(preview);
+        self.hide_glimpse(real);
     }
 
     fn canvas_now(&mut self, ui: &mut egui::Ui) {
@@ -69,8 +71,9 @@ impl Mindfrei {
         if let Some(sh) = sheet.as_ref().filter(|s| s.new_pin) {
             self.s.map.style.page = Some(sh.setup.encode());
         }
-        // Blatt ein- oder ausgeschaltet (Papier, Schriftkopf, Maßstab …): ganze Seite zeigen
-        {
+        // Blatt ein- oder ausgeschaltet (Papier, Schriftkopf, Maßstab …): ganze Seite zeigen; eine
+        // Vorschau aus einem Menü lässt die Ansicht, wie sie ist
+        if !self.glimpse.on {
             let key = egui::Id::unique("pj_sheet_shown");
             // fixiertes Blatt: neue Blätter am Rand (Zweig hinausgezogen) springen die Ansicht nicht um
             let on = sheet.as_ref().map(|s| {
@@ -179,6 +182,9 @@ impl Mindfrei {
         }
         self.scroll_at_edge(&ctx, area);
 
+        // mit weniger Markierungen fehlt Gelöschtes, im Original steht alles wie zuvor
+        let seen = self.seen_map();
+        let markup = self.review.markup;
         // Punkte unterwegs an ihren neuen Platz: gezeichnet und angeklickt wird, was zu sehen ist
         let resting = layout.clone();
         let flow = self.flow(&ctx, &resting);
@@ -343,7 +349,7 @@ impl Mindfrei {
         let hits: std::collections::HashSet<NodeId> = self.hits.iter().copied().collect();
         let ring = self.ring_flow(&ctx, &layout, origin, z);
         let scene = draw::Scene {
-            map: &self.s.map,
+            map: seen.as_deref().unwrap_or(&self.s.map),
             layout: &layout,
             theme: &t,
             lines: &lines_fn,
@@ -359,7 +365,7 @@ impl Mindfrei {
             sel_arrow: self.sel_arrow,
             hover: resp.hover_pos(),
             ui: true,
-            show: draw::Show { part: if flow.is_some() { draw::Part::Without(&self.flow.fresh) } else { draw::Part::All }, no_ring: ring.as_ref().map(|_| self.s.sel), no_ground: true },
+            show: draw::Show { part: if flow.is_some() { draw::Part::Without(&self.flow.fresh) } else { draw::Part::All }, no_ring: ring.as_ref().map(|_| self.s.sel), no_ground: true, markup: self.s.map.has_changes().then_some(markup) },
         };
         // was sich seit dem letzten Bild nicht geändert hat, kommt fertig (unterwegs ändert sich alles)
         let key = (flow.is_none() && ring.is_none()).then(|| self.still_key(&layout, &lines, (area, area), &t, resp.hover_pos(), origin));
@@ -503,7 +509,8 @@ impl Mindfrei {
         let link_opens = self.beh.link_mark_opens;
         let link_hit = |pos: Pos2| -> Option<NodeId> { draw::icon_hit(pos).filter(|(_, n)| link_opens && n == draw::LINK_MARK).map(|(i, _)| i) };
         let comment_hit = |pos: Pos2| -> Option<NodeId> { draw::icon_hit(pos).filter(|(_, n)| n == draw::COMMENT_MARK).map(|(i, _)| i) };
-        if self.edit.is_none() && resp.hover_pos().is_some_and(|p| link_hit(p).or_else(|| comment_hit(p)).is_some()) {
+        let change_hit = |pos: Pos2| -> Option<NodeId> { draw::icon_hit(pos).filter(|(_, n)| n == draw::CHANGE_MARK).map(|(i, _)| i) };
+        if self.edit.is_none() && resp.hover_pos().is_some_and(|p| link_hit(p).or_else(|| comment_hit(p)).or_else(|| change_hit(p)).is_some()) {
             ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
         }
         // fürs Protokoll: was ein Druck hier träfe
@@ -545,6 +552,8 @@ impl Mindfrei {
                     self.commit_edit();
                     let next = if icon == "todo-done" { "todo-open" } else { "todo-done" };
                     self.exec("node.icon", json!({"id": id, "icon": next}));
+                } else if change_hit(pos).is_some() && hit_node(pos).is_none() {
+                    self.change_mark();
                 } else if let Some(id) = hit_node(pos) {
                     let (cmd, shift, alt) = ui.input(|i| (i.modifiers.command, i.modifiers.shift, i.modifiers.alt));
                     if self.edit.as_ref().map(|e| e.id) != Some(id) {
@@ -916,8 +925,15 @@ impl Mindfrei {
                 // aufgelöste Threads sind erledigt und stehen nur noch im Kommentarbereich
                 let threads: Vec<_> = self.s.map.threads(id).into_iter().filter(|t| !t.resolved()).collect();
                 let comments: Vec<_> = threads.iter().flat_map(|t| &t.entries).collect();
-                if !n.note.is_empty() || n.link.is_some() || !comments.is_empty() {
-                    let mut tip = n.note.clone();
+                let changed = self.change_tip(id);
+                if !n.note.is_empty() || n.link.is_some() || !comments.is_empty() || !changed.is_empty() {
+                    let mut tip = changed;
+                    if !n.note.is_empty() {
+                        if !tip.is_empty() {
+                            tip.push_str("\n\n");
+                        }
+                        tip.push_str(&n.note);
+                    }
                     for c in &comments {
                         if !tip.is_empty() {
                             tip.push_str(if c.reply { "\n" } else { "\n\n" });

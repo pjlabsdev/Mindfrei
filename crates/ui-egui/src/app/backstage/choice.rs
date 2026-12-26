@@ -159,6 +159,13 @@ pub(super) fn content_choice(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, title: &s
                 }
             }
         });
+        // nur die gezeichnete Mindmap kennt Markierungen
+        if drawn && matches!(view, Shown::Map | Shown::All) && app.s.map.any_changes() {
+            ui.add_space(5.0);
+            let mut on = !c.no_markup;
+            ui.add(Check::new(&mut on, tr("Markup der Änderungen"))).on_hover_text(tr("Nachverfolgte Änderungen so drucken und exportieren, wie die Mindmap sie gerade zeigt"));
+            c.no_markup = !on;
+        }
     }
     if let Err(e) = app.export_selection() {
         ui.add_space(4.0);

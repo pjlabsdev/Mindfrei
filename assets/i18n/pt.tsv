@@ -1397,6 +1397,7 @@ Schrift um 1 pt kleiner	Fonte 1 pt menor
 Format kopieren	Copiar formatação
 Format einfügen	Colar formatação
 ⌃Leertaste	⌃Espaço
+⌃⌥Leertaste	⌃⌥Espaço
 Format kopiert – Format einfügen (⇧⌘V) überträgt es auf die Auswahl	Formatação copiada – Colar formatação (⇧⌘V) aplica-a à seleção
 Zuerst ein Format kopieren (⇧⌘C)	Copie primeiro uma formatação (⇧⌘C)
 Anzeigen	Mostrar
@@ -2078,6 +2079,747 @@ Fertigung	Fabricação
 Bauprojekt	Projeto de construção
 Energie und Umwelt	Energia e meio ambiente
 Leitstand	Sala de controle
+# Inhalt der Vorlagen unter „Neu“
+1. Beobachten	1. Observar
+11:00 Ideen sammeln	11:00 Reunir ideias
+12:30 Mittagspause	12:30 Pausa para almoço
+13:30 Auswählen	13:30 Escolher
+14:15 Ausarbeiten	14:15 Detalhar
+15:30 Abschluss	15:30 Encerramento
+180 Beschäftigte	180 funcionários
+2. Nachstellen	2. Reproduzir
+2011 bis 2014: Lehre	2011 a 2014: curso técnico
+2014 bis 2017: Studium	2014 a 2017: faculdade
+2017 bis 2022: Fachkraft	2017 a 2022: especialista
+25 Beschäftigte	25 funcionários
+25 Minuten lernen, 5 Minuten Pause	25 minutos de estudo, 5 de pausa
+3. Eingrenzen	3. Isolar
+4. Beheben	4. Corrigir
+5. Vorbeugen	5. Prevenir
+80 % finden es ohne Hilfe	80% encontram sem ajuda
+95 % pünktliche Lieferungen	95% de entregas no prazo
+9:00 Ankommen	9:00 Chegada
+9:45 Verstehen	9:45 Compreender
+Abbau	Desmontagem
+Abend	Noite
+Abhängig von einem Lieferanten	Dependência de um só fornecedor
+Ablage und Post	Arquivo e correspondência
+Abnahme planen	Planejar o aceite
+Abnahme unterschrieben	Aceite assinado
+Absichern	Proteger
+Abstimmungen	Votações
+Adresse	Endereço
+Adresse und Telefon	Endereço e telefone
+Alle Punkte haben Start und Ende, gerechnet ab dem nächsten Montag. Ansicht › Gantt zeigt denselben Plan als Balken.	Todos os itens têm início e fim, contados a partir da próxima segunda-feira. Exibir › Gantt mostra o mesmo plano em barras.
+Alle setzen gleichzeitig denselben Hut auf, etwa fünf Minuten je Farbe. Blau eröffnet und schließt die Runde.	Todos usam o mesmo chapéu ao mesmo tempo, cerca de cinco minutos por cor. O azul abre e encerra a rodada.
+Als PDF ausgeben	Exportar como PDF
+Als Team wachsen	Crescer como equipe
+Alte Dateien öffnen	Abrir arquivos antigos
+Alte Freunde anrufen	Ligar para velhos amigos
+Alte Prüfungen	Provas anteriores
+Alte Rundmails lesen	Ler circulares antigas
+Alternde Bevölkerung	População envelhecida
+Am Tag selbst	No próprio dia
+Am Umzugstag	No dia da mudança
+An Land	Em terra
+Angaben zur Sitzung	Dados da reunião
+Angebot einholen	Pedir um orçamento
+Angebot heute abgeben	Entregar a proposta hoje
+Angebote einholen	Pedir propostas
+Ankunft ab 15 Uhr	Chegada a partir das 15h
+Ankündigung verschicken	Enviar o anúncio
+Anlass und Ziel	Motivo e objetivo
+Anmelden	Entrar na conta
+Anmeldung	Autenticação
+Anrufe erledigen	Fazer ligações
+Ansprechpersonen	Pessoas de contato
+Antrag	Proposta
+Antrieb	Transmissão
+Antwort in unter 4 Stunden	Resposta em menos de 4 horas
+Antwort in unter einer Sekunde	Resposta em menos de um segundo
+Anweisung veraltet	Instrução desatualizada
+Anwendungen	Aplicações
+Anwesend und entschuldigt	Presentes e ausências justificadas
+Anzeige oder Empfehlung	Anúncio ou recomendação
+Arbeiten von überall	Trabalho de qualquer lugar
+Arbeitsanweisungen	Instruções de trabalho
+Arzttermin	Consulta médica
+Assistenz	Assistência
+Auf See	No mar
+Auf jedem System starten	Iniciar em cada sistema
+Aufbau	Montagem
+Aufgaben üben	Praticar exercícios
+Aufmerksam werden	Descobrir
+Auftakt	Início
+Auftakttreffen	Reunião de abertura
+Auftrag freigegeben	Projeto autorizado
+Auftrag klären	Esclarecer o escopo
+Aufwand schätzen	Estimar o esforço
+Aus Sicht einer echten Person beschreiben, nicht aus Sicht der Abteilungen. Schlechte Stationen zuerst verbessern.	Descrever do ponto de vista de uma pessoa real, não dos departamentos. Melhorar primeiro as etapas ruins.
+Ausflug	Passeio
+Ausgehen 80 €	Saídas 80 €
+Ausklang	Confraternização
+Ausliefern	Publicar
+Ausschlafen	Dormir até tarde
+Aussortieren	Separar o que sai
+Ausstattung	Equipamento
+Auswahl treffen	Fazer a escolha
+Ausweis	Documento de identidade
+Automatische Tests	Testes automáticos
+Automatisierung	Automação
+Autorin oder Autor	Autora ou autor
+Außendienst	Vendas externas
+Barrierefrei	Acessível
+Batterien	Baterias
+Bedarf klären	Esclarecer a necessidade
+Bedeutung	Significado
+Bedienbar ohne Maus	Utilizável sem mouse
+Begriff 1	Termo 1
+Begriff 2	Termo 2
+Begriffe erklären	Explicar os termos
+Begründung	Justificativa
+Begründung in einem Satz	Motivo em uma frase
+Beispiel	Exemplo
+Beispiel aus dem Buch	Exemplo do livro
+Belege und Zahlen	Provas e números
+Beleuchtung	Iluminação
+Benachrichtigungen	Notificações
+Benutzen	Usar
+Beobachten	Acompanhar
+Bericht verschicken	Enviar o relatório
+Berichte	Relatórios
+Beruf und Schwerpunkt in einem Satz	Profissão e especialidade em uma frase
+Berät	Aconselha
+Beschluss: angenommen	Decisão: aprovada
+Beschluss: vertagt	Decisão: adiada
+Bestellung in drei Schritten	Pedido em três passos
+Bestellungen	Pedidos
+Bewertung (1 bis 5)	Avaliação (1 a 5)
+Bewertung schreiben	Escrever uma avaliação
+Bezahlt	Pago
+Bild oder kurze Geschichte	Imagem ou história curta
+Bildnachweise	Créditos das imagens
+Bis wann?	Até quando?
+Blumen gießen lassen	Pedir para regar as plantas
+Bremsen	Freios
+Bremshebel	Manete de freio
+Bremsscheibe	Disco de freio
+Buchhaltung	Contabilidade
+Buchtitel	Título do livro
+Budget erhöhen	Aumentar o orçamento
+Budget im Monat	Orçamento mensal
+Bücher	Livros
+Checkliste vom letzten Test bis zur Nachlese	Lista do último teste até o balanço
+Checkliste von der Kündigung bis zum Einzug	Lista do aviso prévio até a entrada
+Danach	Depois
+Danach entscheiden	Depois, decidir
+Danke an	Obrigado a
+Das Buch in einem Satz	O livro em uma frase
+Dateiablage	Armazenamento de arquivos
+Daten werden doppelt erfasst	Os dados são digitados duas vezes
+Datenschutz	Proteção de dados
+Datensicherheit	Segurança dos dados
+Datensicherung	Backup
+Datum und Uhrzeit	Data e hora
+Datum, Beginn, Ende	Data, início, fim
+Datum, Ort und Motto	Data, local e tema
+Dauerhaft lösen	Resolver de vez
+Dauerlauf	Ensaio de resistência
+Der Ablauf von links nach rechts, geplant für 15 Minuten. Die Präsentation führt Thema für Thema durch den Vortrag.	O percurso da esquerda para a direita, previsto para 15 minutos. A apresentação percorre a fala tema por tema.
+Der Lernplan hat Termine ab dem nächsten Montag. Die Balken zeigen, wie sicher ein Thema schon sitzt.	O plano de estudo tem datas a partir da próxima segunda-feira. As barras mostram o domínio de cada tema.
+Der Projektauftrag auf einen Blick. Die Aufgaben haben schon Termine: Ansicht › Gantt zeigt sie als Zeitplan.	O projeto em um relance. As tarefas já têm datas: Exibir › Gantt mostra o cronograma.
+Die Hauptäste folgen dem Kalender. Erledigtes abhaken: ein Klick auf das Kästchen genügt.	Os tópicos principais seguem o calendário. Para marcar o que está feito, basta um clique na caixa.
+Die Maschine steht still	A máquina parou
+Die gestrichelten Linien zeigen, wer mit wem spricht. Je Baustein eine Aufgabe und eine zuständige Person festhalten.	As linhas tracejadas mostram quem fala com quem. Anotar uma função e uma pessoa responsável por componente.
+Diskussion	Discussão
+Dokumentation	Documentação
+Drei Favoriten	Três favoritas
+Drei Monate testen	Testar por três meses
+Drei Monate vorher	Três meses antes
+Drei Standorte	Três unidades
+Drei Ziele genügen. Jedes Ergebnis ist eine Zahl mit Ausgangswert und Zielwert.	Três metas bastam. Cada resultado é um número com valor inicial e valor desejado.
+Dreimal in der Woche bewegen	Exercitar-me três vezes por semana
+Dritte These	Terceira tese
+Drogerie 45 €	Higiene 45 €
+Dunkle Ansicht	Modo escuro
+Durchlaufzeit von 12 auf 7 Tage	Prazo de 12 para 7 dias
+E-Mail-Versand	Envio de e-mails
+Eckdaten	Dados básicos
+Ehrenamt	Voluntariado
+Eigene App fürs Telefon	App próprio para celular
+Ein Gegenargument	Um contra-argumento
+Ein Instrument spielen	Tocar um instrumento
+Ein Leitbild, daraus Ziele mit messbaren Ergebnissen	Uma visão e metas com resultados mensuráveis
+Ein Monat vorher	Um mês antes
+Ein Tag von 9 bis 16 Uhr. Nach jeder Phase steht ein greifbares Ergebnis an der Wand.	Um dia das 9h às 16h. Depois de cada fase há um resultado concreto na parede.
+Ein Wochenende in den Bergen	Um fim de semana na serra
+Ein Wort als Motto	Uma palavra como lema
+Ein Zertifikat machen	Obter um certificado
+Ein gemeinsamer Abend je Woche	Uma noite juntos por semana
+Einarbeitung neuer Leute	Integração de novas pessoas
+Einarbeitung zu kurz	Treinamento inicial curto demais
+Eine Sprache auffrischen	Reativar um idioma
+Eine Woche vorher	Uma semana antes
+Eine neue Aufgabe übernehmen	Assumir uma nova função
+Einfach	Fácil
+Einfachheit	Facilidade de uso
+Einkauf	Compras
+Einkaufen	Fazer compras
+Einladungen	Convites
+Einlass	Abertura das portas
+Einmal in der Woche aktualisieren. Was blockiert ist, braucht immer einen Namen und einen nächsten Schritt.	Atualizar uma vez por semana. O que está bloqueado sempre precisa de um nome e de um próximo passo.
+Einnahmen	Receitas
+Einstieg (1 Min.)	Abertura (1 min)
+Einweihung feiern	Festa de inauguração
+Elektronik	Eletrônicos
+Empfang	Recepção
+Empfehlungen	Indicações
+Energie	Energia
+Energiequellen	Fontes de energia
+Englisch	Inglês
+Enthaltung	Abstenção
+Entscheidet	Decide
+Entschuldigt	Ausência justificada
+Entwickeln	Desenvolver
+Entwurf abgenommen	Projeto aprovado
+Entwurf überarbeiten	Revisar o rascunho
+Erdgas	Gás natural
+Erdwärme	Geotérmica
+Erdöl	Petróleo
+Erfahrenes Team	Equipe experiente
+Erhalten	Receber
+Erneuerbar	Renováveis
+Erschienen	Publicação
+Erst für 10 % freigeben	Liberar primeiro para 10%
+Erste Kunden in Übersee	Primeiros clientes no exterior
+Erste These	Primeira tese
+Erste eigene Halle	Primeiro galpão próprio
+Erster Abschnitt	Primeira etapa
+Erster Schritt	Primeiro passo
+Erwartungen auf Karten	Expectativas em cartões
+Eselsbrücke	Truque de memória
+Essen	Comida
+Essen 380 €	Alimentação 380 €
+Essen für alle Helfenden	Comida para quem ajuda
+Externe Partner	Parceiros externos
+Externe Systeme	Sistemas externos
+Fachbereich	Departamento
+Fachhandel	Lojas especializadas
+Fahrkarten	Passagens
+Fahrrad 15 €	Bicicleta 15 €
+Fahrt	Transporte
+Falsch gelagert	Mal armazenado
+Falsche Freunde	Falsos cognatos
+Fazit in einem Satz	Conclusão em uma frase
+Feedback	Feedback
+Fehler beheben	Corrigir erros
+Fehlermeldungen	Relatos de erro
+Felge	Aro
+Fertig	Pronto
+Feste Schuhe	Calçado resistente
+Formeln und Regeln	Fórmulas e regras
+Fossil	Fósseis
+Frage an die Klasse	Pergunta à turma
+Fragen sofort stellen	Perguntar logo
+Fragen zum Preis	Dúvidas sobre o preço
+Fragerunde (2 Min.)	Perguntas (2 min)
+Freigabe fehlt	Falta aprovação
+Freunde treffen	Encontrar amigos
+Früh getestet	Testes desde cedo
+Früh schlafen gehen	Dormir cedo
+Frühstück inbegriffen?	Café da manhã incluído?
+Förderprogramme	Programas de incentivo
+Förderungen	Subsídios
+Führt aus	Executa
+Für alle freigeben	Liberar para todos
+Für wen arbeiten wir?	Para quem trabalhamos?
+Gabel	Garfo
+Geburtsdatum und Ort	Data e local de nascimento
+Gemeinsames Essen	Refeição em conjunto
+Genehmigung des letzten Protokolls	Aprovação da ata anterior
+Geparkt	Para depois
+Gesamtlage	Situação geral
+Geschäftsmodell	Modelo de negócio
+Gespräche führen	Fazer entrevistas
+Getränke	Bebidas
+Gewählte Option	Opção escolhida
+Großer Umfang	Oferta ampla
+Grundbegriffe	Conceitos básicos
+Grundlagen lernen	Aprender o básico
+Größte Schwäche	Maior fraqueza
+Größte Stärke	Maior força
+Größter Erfolg	Maior sucesso
+Gründung in einer Garage	Fundação em uma garagem
+Gut für Einteilungen: oben der Oberbegriff, darunter die Gruppen mit ihren Beispielen.	Bom para classificar: em cima o termo geral, embaixo os grupos com seus exemplos.
+Gute Verpackung	Boa embalagem
+Gutschein für Freunde	Vale para amigos
+Gästeliste	Lista de convidados
+Günstiger	Mais barata
+HTTPS	HTTPS
+Halb so viele Anfragen	Metade dos chamados
+Halb so viele Rückfragen	Metade das dúvidas
+Handelsabkommen	Acordos comerciais
+Hauptgedanke	Ideia principal
+Hauptrahmen	Quadro principal
+Hauptteil (9 Min.)	Parte principal (9 min)
+Haushalt	Tarefas da casa
+Haushaltsbudget	Orçamento doméstico
+Herstellen	Produzir
+Hier brechen viele ab	Muitos desistem aqui
+Hilfe am Telefon	Ajuda por telefone
+Hindernisse	Obstáculos
+Hinfahrt	Ida
+Homeoffice einführen	Adotar o home office
+Hält länger	Dura mais
+Ich hätte gern ein Zimmer.	Eu gostaria de um quarto.
+Ideen vorstellen	Apresentar ideias
+In diesem Monat	Neste mês
+In drei Sätzen	Em três frases
+Innen die Bereiche, außen die Posten. Beträge anpassen, neue Posten als Unterpunkt anlegen.	Dentro as áreas, fora os itens. Ajustar os valores e adicionar novos itens como subtópicos.
+Innendienst	Vendas internas
+Internet 35 €	Internet 35 €
+Jahresplanung	Planejamento anual
+Je Kasten eine Stelle: oben die Funktion, darunter der Name. Unbesetzte Stellen mit der roten Flagge kennzeichnen.	Um cargo por caixa: em cima a função, embaixo o nome. Marcar os cargos vagos com a bandeira vermelha.
+Jede Anforderung aus Sicht der Nutzenden schreiben: Als … möchte ich …, damit …	Escrever cada requisito do ponto de vista do usuário: Como … quero … para …
+Jede Antwort wird zur nächsten Frage. Aufhören, sobald eine Ursache gefunden ist, die sich dauerhaft abstellen lässt.	Cada resposta vira a próxima pergunta. Parar ao encontrar uma causa que possa ser eliminada de vez.
+Jede Aufgabe hat eine Vertretung	Cada tarefa tem substituto
+Jeden Montag: Stand eintragen	Toda segunda: registrar o andamento
+Jeder Hauptast ist ein Zeitpunkt, die Unterpunkte erzählen, was geschah.	Cada tópico principal é um momento; os subtópicos contam o que aconteceu.
+Jedes Paket so klein schneiden, dass eine Person es verantworten und in höchstens zwei Wochen abschließen kann.	Cortar cada pacote pequeno o bastante para que uma pessoa responda por ele e o conclua em até duas semanas.
+Jemandem erklären	Explicar para alguém
+Kapitel 3	Capítulo 3
+Karteikarten	Cartões de estudo
+Kartons besorgen	Arranjar caixas
+Kaufen	Comprar
+Kaufkraft	Poder de compra
+Kernfrage	Questão central
+Kernfusion	Fusão nuclear
+Kernkraft	Nuclear
+Kernspaltung	Fissão nuclear
+Kernzeit von 10 bis 15 Uhr	Horário comum das 10h às 15h
+Kette	Corrente
+Kino	Cinema
+Kisten beschriften	Etiquetar as caixas
+Klare Aufgaben	Tarefas claras
+Kleidung 60 €	Roupas 60 €
+Kleine Betriebe	Pequenas empresas
+Kleine Gruppen	Grupos pequenos
+Kleine Schritte sind schneller fertig	Passos pequenos terminam antes
+Kleinstes Beispiel	Menor exemplo
+Klimaneutral	Neutralidade de carbono
+Klingel	Campainha
+Kochen mit Freunden	Cozinhar com amigos
+Kohle	Carvão
+Konstruktion	Projeto técnico
+Konzentriert arbeiten	Trabalho focado
+Konzept freigegeben	Conceito aprovado
+Konzerne	Grandes empresas
+Kopfhörer	Fones de ouvido
+Kostenplan	Plano de custos
+Kritik	Crítica
+Kunden	Clientes
+Kunden begeistern	Encantar os clientes
+Kunden, Nutzen, Einnahmen und Kosten auf einer Seite	Clientes, valor, receitas e custos em uma página
+Kundenbeschwerde klären	Resolver reclamação de cliente
+Kundenbeziehung	Relação com o cliente
+Kundendienst	Atendimento ao cliente
+Kundenkonto	Conta do cliente
+Kundennutzen	Valor para o cliente
+Kundenreise	Jornada do cliente
+Kurbel	Pedivela
+Kurze Anleitung	Guia rápido
+Kurzer Spaziergang	Caminhada curta
+Kühlschrank abtauen	Descongelar a geladeira
+Künstliche Intelligenz	Inteligência artificial
+Ladegerät	Carregador
+Lager schmieren	Lubrificar o rolamento
+Lange Einführung	Implantação demorada
+Lastenheft	Caderno de encargos
+Laufräder	Rodas
+Leben	Dia a dia
+Leihräder	Bicicletas alugadas
+Leitung	Direção
+Leitung und Protokoll	Condução e ata
+Lesbarkeit	Legibilidade
+Lesen	Leitura
+Lieferanten	Fornecedores
+Lieferung kommt zu spät	A entrega atrasa
+Links stehen Stichworte und Fragen, rechts die Notizen. Am Ende den Text mit eigenen Worten zusammenfassen.	À esquerda, palavras-chave e perguntas; à direita, as notas. No fim, resumir o texto com as próprias palavras.
+Längere Einführung	Implantação mais longa
+Lässt sich erweitern	Pode ser ampliada
+Löhne	Salários
+Lösung entwerfen	Projetar a solução
+Lücken schließen	Preencher lacunas
+Marke	Marca
+Mehr Bewerbungen	Mais candidatos
+Mehr Umweltbewusstsein	Mais consciência ambiental
+Mein Jahr	Meu ano
+Merkmal	Característica
+Messgerät nicht kalibriert	Instrumento não calibrado
+Miete	Aluguel
+Miete 850 €	Aluguel 850 €
+Mit den Kunden und ihrem Nutzen beginnen, die Kosten kommen zuletzt. Je Feld genügen wenige Stichworte.	Começar pelos clientes e pelo valor para eles; os custos vêm por último. Poucas palavras por campo bastam.
+Mit einem Team beginnen	Começar com uma equipe
+Mit welcher Begründung?	Por qual motivo?
+Mobile App	App móvel
+Monatliche Ausgaben als Ringe	Gastos mensais em anéis
+Monatskarte 49 €	Passe mensal 49 €
+Monatsmitte: Ziele prüfen	Meio do mês: revisar metas
+Muster bauen	Construir protótipos
+Muttersprache	Língua materna
+Mögliche Fragen vorbereiten	Preparar possíveis perguntas
+Nachlese im Team	Balanço em equipe
+Nachmittag	Tarde
+Nachricht zur Lieferung	Aviso de entrega
+Nachsendeauftrag	Redirecionar a correspondência
+Namen an die Klingel	Nome na campainha
+Namensschilder	Crachás
+Neue Gesetze	Novas leis
+Neue Märkte	Novos mercados
+Neue Nutzende	Novos usuários
+Neue Vorschriften	Novas normas
+Neuen Termin anfragen	Pedir nova data
+Neuer Termin	Nova data
+Neues Werk	Nova fábrica
+Nicht Teil des Projekts	Fora do projeto
+Niedriger Preis	Preço baixo
+Noch in der Forschung	Ainda em pesquisa
+Notebook und Bildschirm	Notebook e monitor
+Notgroschen aufbauen	Criar uma reserva de emergência
+Nur E-Mail	Só e-mail
+Nur eintragen, was sich in den nächsten drei bis fünf Jahren ändert. Der Pfeil zeigt, ob es uns hilft oder schadet.	Anotar só o que vai mudar nos próximos três a cinco anos. A seta mostra se isso ajuda ou prejudica.
+Nutzen	Utilidade
+Nächste Sitzung	Próxima sessão
+Oben das Wichtige, links das Dringende. Aufgaben mit der Maus von einem Feld ins andere ziehen.	Em cima o importante, à esquerda o urgente. Arrastar as tarefas de um campo para outro com o mouse.
+Offenes abschließen	Concluir pendências
+Onlineshop	Loja virtual
+Optional	Opcional
+Partner	Parceiros
+Pause	Intervalo
+Personal	Pessoal
+Persönliche Beratung	Atendimento pessoal
+Pflicht	Obrigatório
+Plakate	Cartazes
+Post abbestellen	Suspender a correspondência
+Preis für gutes Design	Prêmio de bom design
+Preis im Monat	Preço por mês
+Privatleute	Pessoas físicas
+Probeprüfung	Simulado
+Programmieren	Programação
+Protokoll sichern	Salvar o log
+Protokoll verschicken	Enviar a ata
+Protokollierung	Registro de eventos
+Prüfen	Verificar
+Prüfschritt fehlt	Falta uma etapa de inspeção
+Pumpspeicher	Bombeamento hidráulico
+Punkte kleben	Votar com adesivos
+Quartalsende: auswerten und neu setzen	Fim do trimestre: avaliar e redefinir
+Rahmen und Gabel	Quadro e garfo
+Raum	Sala
+Raum buchen	Reservar uma sala
+Raum oder Link	Sala ou link
+Rechenaufgaben	Exercícios de cálculo
+Rechts steht das Problem, an den Gräten die möglichen Ursachen. Bei jeder Ursache weiterfragen: Warum ist das so?	À direita está o problema; nas espinhas, as possíveis causas. Em cada causa, continuar perguntando: por quê?
+Reflektoren	Refletores
+Regeln	Regras
+Regenjacke	Capa de chuva
+Reifen	Pneu
+Reserve	Reserva
+Ressourcen	Recursos
+Restaurants	Restaurantes
+Rollen und Rechte	Papéis e permissões
+Ruhiges Arbeiten	Trabalho tranquilo
+Rund um die Uhr	24 horas por dia
+Rückblick	Retrospectiva
+Rückblick auf offene Aufgaben (5 Min.)	Revisão das tarefas abertas (5 min)
+Rückfahrt	Volta
+Rückmeldungen sammeln	Coletar feedback
+Rückweg testen	Testar a reversão
+Sattelstütze	Canote do selim
+Schalthebel	Alavanca de câmbio
+Schaltung	Câmbio
+Schaltwerk	Câmbio traseiro
+Schlechtes Licht	Má iluminação
+Schluss (2 Min.)	Conclusão (2 min)
+Schlüssel übergeben	Entregar as chaves
+Schlüsselperson fällt aus	Pessoa-chave se ausenta
+Schnelle Hilfe untereinander	Ajuda rápida entre todos
+Schneller liefern	Entregar mais rápido
+Schnittstelle	API
+Schritte aufschreiben	Anotar os passos
+Schulungsunterlagen	Material de treinamento
+Schwankende Qualität	Qualidade variável
+Schwierig	Difícil
+Schwierige Wörter	Palavras difíceis
+Sehr einfach	Muito fácil
+Seit 2022: Teamleitung	Desde 2022: liderança de equipe
+Seit wann und wie oft?	Desde quando e com que frequência?
+Seitenzahl hier in der Notiz festhalten.	Anotar aqui na nota o número da página.
+Serienfertigung	Produção em série
+Sicherer Zugang	Acesso seguro
+Sicherung jede Nacht	Backup toda noite
+Sicherung tauschen	Trocar o fusível
+Sieb einbauen	Instalar um filtro
+Sieben Stunden Schlaf	Sete horas de sono
+Sofort	Imediatamente
+Sofort helfen	Solução imediata
+Sofort verfügbar	Disponível de imediato
+Software-Veröffentlichung	Lançamento de software
+Soziale Medien	Redes sociais
+Spanisch	Espanhol
+Sparen 250 €	Poupança 250 €
+Speichen	Raios
+Speicher	Armazenamento
+Sport	Esporte
+Sport 30 €	Esporte 30 €
+Späte Änderungen	Mudanças de última hora
+Standort in Spanien	Unidade na Espanha
+Statistik zusammenstellen	Compilar estatísticas
+Steigende Preise	Preços em alta
+Stelle offen	Vaga aberta
+Steuerung	Controle
+Stifte und Taschenrechner	Canetas e calculadora
+Stilles Schreiben	Escrita silenciosa
+Stimmung	Clima
+Stimmung im Team	Clima da equipe
+Strom	Eletricidade
+Strom 60 €	Energia 60 €
+Strom und Internet ummelden	Transferir luz e internet
+Stärken und Schwächen liegen im eigenen Haus, Chancen und Risiken kommen von außen. Danach verbinden: Welche Stärke nutzt welche Chance?	Forças e fraquezas são internas; oportunidades e riscos vêm de fora. Depois ligar: qual força aproveita qual oportunidade?
+Suche findet zu wenig	A busca encontra pouco
+Suchen und filtern	Buscar e filtrar
+Tabellenkalkulation	Planilhas
+Tag 1: Altstadt	Dia 1: centro histórico
+Tag 2: Wanderung	Dia 2: caminhada
+Tag 3: Museum bei Regen	Dia 3: museu se chover
+Tageskarte	Passe diário
+Tageszeit	Período do dia
+Team und Wissen	Equipe e conhecimento
+Team zusammenstellen	Montar a equipe
+Telefon und E-Mail	Telefone e e-mail
+Temperatur in der Halle	Temperatura no galpão
+Tempo	Ritmo
+Termin und Ausweichtermin	Data e data alternativa
+Termine und Reisen	Compromissos e viagens
+Test schreiben, der fehlschlägt	Escrever um teste que falhe
+Testen und verbessern	Testar e melhorar
+Testumgebung	Ambiente de testes
+Textaufgaben	Problemas com enunciado
+Thema 1: Stand der Dinge (15 Min.)	Tema 1: situação atual (15 min)
+Thema 2: Entscheidung (20 Min.)	Tema 2: decisão (20 min)
+Thema und Zielgruppe	Tema e público
+Themen für später	Temas para mais tarde
+Themen ordnen	Organizar os temas
+Ton und Licht	Som e iluminação
+Treue Stammkunden	Clientes fiéis
+Tägliche Nutzende	Usuários diários
+Tätigkeiten	Atividades
+Umfang einfrieren	Congelar o escopo
+Umsetzen	Implementar
+Umstellung auf Ökostrom	Mudança para energia verde
+Umzug	Mudança
+Umzugsfirma anfragen	Consultar empresa de mudança
+Unklare Versandkosten	Frete pouco claro
+Unser Thema	Nosso tema
+Unser Umfeld	Nosso ambiente
+Unsere Firmengeschichte	História da nossa empresa
+Unsere Reise	Nossa viagem
+Unter jedes Wort die Übersetzung schreiben und zuklappen: So wird die Mindmap zur Karteikarte.	Escrever a tradução sob cada palavra e recolhê-la: assim o mapa mental vira um cartão de estudo.
+Unterlagen verteilen	Distribuir os documentos
+Unterwegs	Transporte
+Unverträglichkeiten	Intolerâncias
+Urlaub 100 €	Férias 100 €
+Urlaub eintragen	Marcar folga
+Ursache suchen	Buscar a causa
+Ursache ändern	Corrigir a causa
+Vegetarisch und vegan	Vegetariano e vegano
+Verantwortung für acht Personen	Responsável por oito pessoas
+Vergleichen	Comparar
+Verkauf	Venda
+Verkaufen	Vender
+Vermutung prüfen	Verificar a hipótese
+Versanddienst	Transportadora
+Verschiedenes (5 Min.)	Outros assuntos (5 min)
+Verschlüsselung	Criptografia
+Versicherung 90 €	Seguros 90 €
+Versicherungskarte	Cartão do seguro
+Version 2.0	Versão 2.0
+Version und System	Versão e sistema
+Versionsnummer setzen	Definir o número da versão
+Vertrauliche Unterlagen	Documentos confidenciais
+Vertretung benennen	Indicar um substituto
+Verträge prüfen	Revisar contratos
+Vier Schulungstage je Person	Quatro dias de treinamento por pessoa
+Vier Wochen ohne Stillstand	Quatro semanas sem paradas
+Vom ersten Kontakt bis zur Empfehlung	Do primeiro contato à recomendação
+Von links nach rechts abhaken. Ohne geprüften Rückweg geht nichts live.	Marcar da esquerda para a direita. Nada vai ao ar sem uma reversão testada.
+Von links nach rechts lesen: vom Thema über die Gründe bis zu den Folgen.	Ler da esquerda para a direita: do tema aos motivos e às consequências.
+Von oben nach unten vorgehen. Erst beheben, wenn der Fehler sich zuverlässig nachstellen lässt.	Seguir de cima para baixo. Só corrigir quando o erro puder ser reproduzido com segurança.
+Vor Ort unterwegs	Circular no local
+Vor der Abreise	Antes de partir
+Vorbereiten	Preparar
+Vorgehen	Procedimento
+Vormittag	Manhã
+Vorname Nachname	Nome Sobrenome
+Vorschlag in zwei Wochen	Sugestão: em duas semanas
+Vorsorge	Previdência
+Vorsorgetermin	Check-up médico
+Vorstellungsrunde	Rodada de apresentações
+Vorträge	Palestras
+Vorwissen	Conhecimentos prévios
+Wann prüfen wir nach?	Quando reavaliamos?
+Warten auf Lieferung	Aguardando entrega
+Wartung überfällig	Manutenção atrasada
+Wartungsvertrag	Contrato de manutenção
+Warum	Por quê
+Warum ist es wichtig?	Por que é importante?
+Warum? Das Lager war überlastet.	Por quê? O rolamento estava sobrecarregado.
+Warum? Die Sicherung ist durchgebrannt.	Por quê? O fusível queimou.
+Warum? Die Ölpumpe fördert zu wenig.	Por quê? A bomba de óleo fornece pouco.
+Warum? Es wurde nicht geschmiert.	Por quê? Ele não foi lubrificado.
+Warum? Im Ansaugrohr fehlt ein Sieb.	Por quê? Falta um filtro no tubo de sucção.
+Was es braucht	O que é preciso
+Was fehlt?	O que falta?
+Was geht noch schief?	O que ainda dá errado?
+Was habe ich nicht verstanden?	O que não entendi?
+Was hat mich überrascht?	O que me surpreendeu?
+Was hat positiv überrascht?	Qual foi a boa surpresa?
+Was ist der beste Fall?	Qual é o melhor cenário?
+Was ist passiert?	O que aconteceu?
+Was ist unsere Frage?	Qual é a nossa pergunta?
+Was ist zu entscheiden?	O que há para decidir?
+Was kann schiefgehen?	O que pode dar errado?
+Was können wir besser als andere?	O que fazemos melhor que os outros?
+Was könnte geprüft werden?	O que pode cair na prova?
+Was könnte uns schaden?	O que pode nos prejudicar?
+Was lässt sich verbinden?	O que dá para combinar?
+Was macht Freude oder Angst?	O que dá alegria ou medo?
+Was macht uns einzigartig?	O que nos torna únicos?
+Was nehmen wir mit?	O que levamos daqui?
+Was passiert dann?	O que acontece então?
+Was sagt das Bauchgefühl?	O que diz a intuição?
+Was schwierig wird	O que será difícil
+Was sehe ich anders?	O que vejo de outra forma?
+Was spricht dagegen?	O que há contra?
+Was wissen wir sicher?	O que sabemos com certeza?
+Was wurde entschieden?	O que foi decidido?
+Was wurde zuletzt geändert?	O que mudou por último?
+Was wäre ganz anders?	O que seria totalmente diferente?
+Was zuerst?	O que vem primeiro?
+Was ändert sich zu unseren Gunsten?	O que muda a nosso favor?
+Was überzeugt?	O que convence?
+Wasser	Água
+Wasserkraft	Hidrelétrica
+Wasserstoff	Hidrogênio
+Web-App	Aplicativo web
+Webseiten mit Datum	Páginas da web com data
+Website	Site
+Website und Bewertungen	Site e avaliações
+Wechselnde Schichten	Turnos alternados
+Wege zum Kunden	Canais
+Weiterbildung	Capacitação
+Weiterbildungen	Cursos
+Weitersagen	Recomendar
+Welche Option wählen wir?	Qual opção escolhemos?
+Welche Vorgaben gelten?	Quais regras se aplicam?
+Welche Zahlen fehlen?	Que números faltam?
+Welches Problem lösen wir?	Que problema resolvemos?
+Welches Problem wird gelöst?	Que problema será resolvido?
+Wem nützt es?	Quem se beneficia?
+Wenig bekannt	Pouco conhecidos
+Wenige Funktionen	Poucos recursos
+Weniger Pendelzeit	Menos deslocamento
+Weniger Spielraum	Menos flexibilidade
+Weniger als 2 % Kündigungen	Menos de 2% de cancelamentos
+Wer bezahlt?	Quem paga?
+Wer entscheidet?	Quem decide?
+Wer hat geholfen?	Quem ajudou?
+Wer ist betroffen?	Quem é afetado?
+Wer kann entscheiden?	Quem pode decidir?
+Wer kann helfen?	Quem pode ajudar?
+Wer macht was	Quem faz o quê
+Wer macht was?	Quem faz o quê?
+Wer nimmt das Ergebnis ab?	Quem aprova o resultado?
+Werkzeug abgenutzt	Ferramenta desgastada
+Werkzeuge	Ferramentas
+Wichtige Namen	Nomes importantes
+Wichtigste Aufgabe	Principal responsabilidade
+Wind	Vento
+Wird informiert	É informado
+Wirkung prüfen	Verificar o efeito
+Wissen teilen	Compartilhar o aprendizado
+Wo fährt der Zug ab?	De onde sai o trem?
+Wo lese ich weiter?	Onde continuo lendo?
+Wo verlieren wir Zeit oder Geld?	Onde perdemos tempo ou dinheiro?
+Woche planen	Planejar a semana
+Woche vorbereiten	Preparar a semana
+Wocheneinkauf	Compras da semana
+Wohin, wann, mit wem?	Para onde, quando, com quem?
+Wohnen	Moradia
+Wohnsitz ummelden	Atualizar o endereço
+Wohnung kündigen	Avisar o fim do aluguel
+Woran messen wir den Erfolg?	Como medimos o sucesso?
+Wortschatz: Reisen	Vocabulário: viagens
+Worum geht es?	Do que se trata?
+Wärme	Calor
+Zahlen als Diagramm	Números em um gráfico
+Zahlungsanbieter	Provedor de pagamentos
+Zeichnungen	Desenhos
+Zeilen sind Aufgaben, Spalten sind Rollen. Je Aufgabe genau eine Person, die entscheidet.	Linhas são tarefas, colunas são papéis. Em cada tarefa, exatamente uma pessoa decide.
+Zerlegt ein Ganzes in seine Teile, von der Baugruppe bis zum Einzelteil.	Divide um todo em suas partes, do conjunto à peça.
+Ziel des Tages	Objetivo do dia
+Ziel: Was soll am Ende entschieden sein?	Objetivo: o que deve ficar decidido?
+Ziele für das Quartal	Metas do trimestre
+Ziele und Kennzahlen	Metas e indicadores
+Zinsen und Inflation	Juros e inflação
+Zu kleine Stichprobe	Amostra pequena demais
+Zu viel Ausschuss	Refugo demais
+Zu viele Unterbrechungen	Interrupções demais
+Zuerst sammelt jede Person still für sich, dann wird gemeinsam geordnet. Höchstens drei Maßnahmen mitnehmen.	Primeiro cada pessoa anota em silêncio, depois todos organizam juntos. Levar no máximo três ações.
+Zufriedenheit von 7,8 auf 9,0	Satisfação de 7,8 para 9,0
+Zukaufteile	Peças compradas
+Zum Mitschreiben von oben nach unten. Beschlüsse im Wortlaut festhalten, Aufgaben immer mit Name und Termin.	Para anotar de cima para baixo. Registrar as decisões palavra por palavra e as tarefas sempre com nome e data.
+Zusagen	Confirmações
+Zusammenarbeit	Colaboração
+Zwei Argumente	Dois argumentos
+Zwei Leute, ein Auftrag	Duas pessoas, uma encomenda
+Zwei Stunden am Tag ohne Termine	Duas horas por dia sem reuniões
+Zwei feste Bürotage	Dois dias fixos no escritório
+Zwei neue Fachkräfte	Dois novos especialistas
+Zweite These	Segunda tese
+Zweiten Anbieter anfragen	Consultar um segundo fornecedor
+Zweiter Abschnitt	Segunda etapa
+Zweites Paar Augen	Revisão por outra pessoa
+Zwischenspeicher	Cache
+Zwischenstand zeigen	Mostrar o andamento
+Zwölf Bücher	Doze livros
+Zählerstände notieren	Anotar os medidores
+ankommen	chegar
+buchen	reservar
+der Bahnhof	a estação
+der Koffer	a mala
+die Fahrkarte	a passagem
+günstig	barato
+liest und schreibt	lê e grava
+pünktlich	pontual
+umsteigen	fazer baldeação
+Ähnliche Stellen suchen	Procurar casos semelhantes
+Änderungen beschreiben	Descrever as mudanças
+Änderungen nur bis Mittwoch	Mudanças só até quarta-feira
+Ölpumpe in den Wartungsplan aufnehmen	Incluir a bomba de óleo no plano de manutenção
+Über das Buch	Sobre o livro
+Überblick	Visão geral
+Überblick (1 Min.)	Visão geral (1 min)
+Überblick verschaffen	Ter uma visão geral
+Übergabe vorbereiten	Preparar a entrega
+Übergeben	Entregar
+Übersetzung	Tradução
+Überwachung	Monitoramento
+Überwachung ergänzen	Ampliar o monitoramento
+„Das könnte mir helfen.“	“Isso pode me ajudar.”
+„Der wichtigste Satz“	“A frase mais importante”
+„Ein Satz zum Nachdenken“	“Uma frase para refletir”
+
 # Dialogfenster wie in Office
 OK	OK
 Nicht speichern	Não salvar
@@ -2499,6 +3241,34 @@ Bildposition|Rechts	Direita
 Der Ausschnitt ist zu klein.	A seleção é muito pequena.
 Nur eingebettete Bilder lassen sich zuschneiden (Datei › Informationen › Bilder einbetten)	Só imagens incorporadas podem ser recortadas (Arquivo › Informações › Incorporar imagens)
 Bild in den Punkt einfügen (oder Datei auf den Punkt ziehen); mit Bild: drehen, spiegeln, zuschneiden, Größe, Lage	Inserir uma imagem no tópico (ou arrastar um arquivo); com imagem: girar, espelhar, recortar, tamanho, posição
+Doppelklicken, um die Zeitachse einzustellen	Clique duas vezes para configurar a linha do tempo
+Zeitachse und Balken	Linha do tempo e barras
+Zeitachse und Balken …	Linha do tempo e barras …
+Gantt: Zeitachse einstellen	Gantt: configurar linha do tempo
+Zeitachse im Einzelnen einstellen: Jahr, Kalenderwochen und Heute-Linie	Configurar a linha do tempo em detalhe: ano, semanas e linha de hoje
+Gantt: Balken einstellen	Gantt: configurar barras
+Balken im Einzelnen einstellen: Form, Farbe und Fortschritt der Sammelbalken, kritischer Pfad, Überfälliges und Basisplan	Configurar as barras em detalhe: forma, cor e progresso das barras de resumo, caminho crítico, atrasos e linha de base
+Kritischen Pfad hervorheben	Destacar o caminho crítico
+Alle Angaben zur ausgewählten Aufgabe: Termine, Verantwortlich, Fortschritt und Erinnerung	Todos os dados da tarefa selecionada: datas, responsável, progresso e lembrete
+Zoom der Zeitskala: feste Stufen, ganzer Plan oder eigener Wert	Zoom da escala de tempo: níveis fixos, plano inteiro ou valor próprio
+Beziehung formatieren: Beschriftung, Form, Strichart, Pfeile, Stärke und Farbe rechts im Bereich	Formatar a relação: rótulo, forma, tipo de traço, setas, espessura e cor no painel à direita
+Bild formatieren	Formatar imagem
+Bild formatieren: Helligkeit, Kontrast, Sättigung und Transparenz rechts im Bereich	Formatar a imagem: brilho, contraste, saturação e transparência no painel à direita
+Alles zur Seite mit Vorschau: Papier, Ränder, Skalierung, Kopf- und Fußzeile, Rahmen und Schriftkopf	Tudo sobre a página com visualização: papel, margens, escala, cabeçalho e rodapé, moldura e carimbo
+Einstellungen der Rechtschreibung: Wörterbuch und AutoKorrektur	Configurações de ortografia: dicionário e correção automática
+Rechtschreibung und AutoKorrektur einstellen	Configurar ortografia e correção automática
+Unterstreichung:	Estilo de sublinhado:
+Zeile|Einfach	Simples
+1,5 Zeilen	1,5 linha
+Mehrfach	Múltiplos
+Maß:	Em:
+Vorhergehender Absatz	Parágrafo anterior
+Typ:	Tipo:
+Statistik ({}):	Estatísticas ({}):
+Kennwort:	Senha:
+Kennwort bestätigen:	Confirmar senha:
+Format:	Formato:
+Inhalt:	Conteúdo:
 Linienführung: Kurve, verjüngt, Winkel, Winkel abgerundet, Bogen, gerade	Traçado: curva, afunilada, cotovelo, cotovelo arredondado, arco, reta
 Ast für\nAst	Ramo a\nramo
 Die Map wächst Punkt für Punkt in Leserichtung, mit Zeitnehmer	O mapa cresce tópico a tópico na ordem de leitura, com cronômetro
@@ -3683,7 +4453,6 @@ Fenster im Dock oder in der Taskleiste ablegen	Minimizar a janela para o Dock ou
 Recht-\nschreibung	Ortografia
 Neuer Kommentar	Novo comentário
 Neuer\nKommentar	Novo\ncomentário
-Kommentare\nanzeigen	Mostrar\ncomentários
 Version\nsichern	Guardar\nversão
 Thema formatieren …	Formatar tópico …
 Form und Linie der Map …	Forma e linhas do mapa …
@@ -3731,6 +4500,7 @@ Fenster „Schriftart“	Janela «Fonte»
 ⌘⌥Enter	⌘⌥Enter
 ⌘M / ⇧⌘M	⌘M / ⇧⌘M
 eine Ebene tiefer / höher	um nível abaixo / acima
+Alle anzeigen	Mostrar todos
 Vorheriger	Anterior
 Nächster	Próximo
 Seite {seite} von {seiten}	Página {seite} de {seiten}
@@ -3854,11 +4624,7 @@ Wie der Ast	Como o ramo
 Fortschritt im Sammelbalken zeigen	Mostrar o progresso na barra de resumo
 Ein Sammelbalken reicht vom ersten Start bis zum letzten Ende aller Aufgaben unter einem Thema.	Uma barra de resumo vai do primeiro início ao último término de todas as tarefas de um tópico.
 Gilt auch für Druck und Export. Ein Doppelklick auf die Zeitachse der Gantt-Ansicht öffnet dieselben Einstellungen.	Vale também para impressão e exportação. Um clique duplo na linha do tempo do modo Gantt abre as mesmas configurações.
-Doppelklicken, um Zeitachse und Sammelbalken einzustellen	Clique duas vezes para configurar a linha do tempo e as barras de resumo
-Zeitachse und Sammelbalken	Linha do tempo e barras de resumo
-Zeitachse und Sammelbalken …	Linha do tempo e barras de resumo …
 Gantt: Sammelbalken ein/aus	Gantt: barras de resumo liga/desliga
-Gantt: Zeitachse und Sammelbalken einstellen	Gantt: configurar linha do tempo e barras de resumo
 Anzeige	Exibição
 Name, Aussehen und Start von Mindfrei festlegen.	Definir seu nome, a aparência e o início do Mindfrei.
 Festlegen, was im Fenster zu sehen ist.	Escolher o que aparece na janela.
@@ -4572,7 +5338,6 @@ Zeitskala: jeder Tag einzeln	Escala de tempo: cada dia
 Zeitskala: Wochen gut lesbar	Escala de tempo: semanas bem legíveis
 Zeitskala: viele Monate auf einen Blick	Escala de tempo: muitos meses de uma vez
 Den ganzen Plan ins Fenster einpassen; stufenlos mit ⌘ und Mausrad	Ajustar o plano inteiro à janela; sem etapas com ⌘ e a roda do mouse
-Zeitachse, Sammelbalken und Soll-Ist-Vergleich im Einzelnen einstellen	Configurar em detalhe a linha do tempo, as barras de resumo e a comparação com o plano
 Balken über zusammengehörigen Aufgaben, vom ersten Start bis zum letzten Ende	Barras acima de tarefas relacionadas, do primeiro início ao último fim
 Überfälliges rot	Atrasos em vermelho
 Aufgaben, deren Ende vorbei ist und die noch nicht fertig sind, rot zeigen	Mostrar em vermelho as tarefas cujo fim passou e que não estão concluídas
@@ -4703,3 +5468,99 @@ Eigenes Punktformat	Formatação própria
 Es gibt keinen Ordner für den eigenen Standard	Não há pasta para os seus padrões
 Das Speichern ist abgebrochen. Die vorige Fassung liegt hier: {}	O salvamento foi interrompido. A versão anterior está aqui: {}
 {}: Das Speichern ist abgebrochen. Die vorige Fassung liegt hier: {}	{}: O salvamento foi interrompido. A versão anterior está aqui: {}
+Diese Anordnung hat nur gerade Linien, Achsen, Klammern oder Zellen. Die Linienform wirkt zum Beispiel bei Mindmap, Rechts, Baum und Organigramm.	Esta organização só tem linhas retas, eixos, chaves ou células. A forma da linha funciona, por exemplo, com Mapa mental, Direita, Árvore e Organograma.
+Hier gibt es nur die gemeinsame Linie des zentralen Themas. Farbige Linien erscheinen, sobald die Hauptthemen Unterthemen haben.	Aqui há apenas a linha comum do tópico central. As linhas coloridas aparecem assim que os tópicos principais têm subtópicos.
+Die Themen dieser Designvorlage sind einfarbig. Zuerst „Farbige Linien“ einschalten oder ein anderes Design wählen.	Os tópicos deste tema de design têm uma só cor. Primeiro ative “Linhas coloridas” ou escolha outro design.
+Themen ohne Füllung und graue Linien zeigen keine Farbe. Zuerst „Farbige Linien“ einschalten oder eine andere Form wählen.	Tópicos sem preenchimento e linhas cinza não mostram cor. Primeiro ative “Linhas coloridas” ou escolha outra forma.
+In dieser Anordnung führt keine eigene Linie zu diesem Thema, nur eine Achse, Klammer oder Zelle	Nesta organização nenhuma linha própria leva a este tópico, apenas um eixo, uma chave ou uma célula
+Diese Designvorlage zeichnet ihre Themen und Linien selbst. Handgezeichnet geht mit einem anderen Design.	Este tema de design desenha seus próprios tópicos e linhas. “Desenhado à mão” funciona com outro design.
+Das Sonnendiagramm hat mit dieser Designvorlage keine Linien, die sich von Hand zeichnen ließen. Handgezeichnet geht mit einer anderen Anordnung.	Com este design, o diagrama solar não tem linhas que possam ser desenhadas à mão. “Desenhado à mão” funciona com outra organização.
+Änderungen	Alterações
+Änderung an Punkt {}	Alteração no tópico {}
+Alle ablehnen und Nachverfolgung beenden	Rejeitar tudo e parar o controle
+Alle annehmen und Nachverfolgung beenden	Aceitar tudo e parar o controle
+Alle Änderungen (Menü)	Todas as alterações (menu)
+Alle Änderungen ablehnen	Rejeitar todas as alterações
+Alle Änderungen annehmen	Aceitar todas as alterações
+Markup der Änderungen	Marcação das alterações
+Markup: Alle Markups	Marcação: toda a marcação
+Markup: Einfaches Markup	Marcação: marcação simples
+Markup: Kein Markup	Marcação: sem marcação
+Markup: Original	Marcação: original
+Alle Markups	Toda a marcação
+Einfaches Markup	Marcação simples
+Kein Markup	Sem marcação
+Nächste Änderung	Próxima alteração
+Vorige Änderung	Alteração anterior
+Änderung ablehnen	Rejeitar alteração
+Änderung annehmen	Aceitar alteração
+Änderungen nachverfolgen	Controlar alterações
+Änderungen auflisten	Listar alterações
+Überarbeitungsbereich	Painel de revisão
+Überarbeitungsbereich schließen	Fechar painel de revisão
+Überarbeitungen	Revisões
+Nachverfolgung	Controle
+Annehmen	Aceitar
+Ablehnen	Rejeitar
+Eingefügt	Inserido
+Gelöscht	Excluído
+Verschoben	Movido
+Text geändert	Texto alterado
+Inhalt geändert	Conteúdo alterado
+Formatiert	Formatado
+vorher unter „{}“	antes em “{}”
+vorher „{}“	antes “{}”
+dazu Punkte darunter: {}	mais tópicos abaixo: {}
+Auf anderen Seiten: {}	Em outras páginas: {}
+{} weitere Änderungen	Mais {} alterações
+(ohne Text)	(sem texto)
+Noch keine Änderungen. Ab jetzt steht hier jede Änderung an einem Punkt.	Ainda não há alterações. A partir de agora, cada alteração em um tópico aparece aqui.
+Es gibt keine offenen Änderungen.	Não há alterações pendentes.
+Es gibt keine offenen Änderungen. Zuerst „Änderungen nachverfolgen“ einschalten.	Não há alterações pendentes. Ative primeiro “Controlar alterações”.
+Markierungen zeigen nur die Ansichten Mindmap und Gliederung	Só as visualizações Mapa mental e Estrutura mostram a marcação
+Wie viel von den Änderungen zu sehen ist	Quanto das alterações fica visível
+Jede Änderung an Punkten mit Name und Datum festhalten, bis sie angenommen oder abgelehnt ist (⇧⌘E)	Registrar cada alteração nos tópicos com nome e data até ser aceita ou rejeitada (⇧⌘E)
+Alle Änderungen links als Liste zeigen	Mostrar todas as alterações como lista à esquerda
+Änderung am ausgewählten Punkt annehmen und zur nächsten gehen	Aceitar a alteração do tópico selecionado e ir para a próxima
+Änderung am ausgewählten Punkt zurücknehmen und zur nächsten gehen	Desfazer a alteração do tópico selecionado e ir para a próxima
+Zur vorigen Änderung	Ir para a alteração anterior
+Zur nächsten Änderung	Ir para a próxima alteração
+Alle Änderungen der Datei auf einmal annehmen oder ablehnen	Aceitar ou rejeitar de uma vez todas as alterações do arquivo
+Änderungen werden nachverfolgt	Alterações sendo controladas
+Nachverfolgung ausschalten	Desativar o controle
+Keine offenen Änderungen mehr	Não há mais alterações pendentes
+Angenommen: {}	Aceitas: {}
+Abgelehnt: {}	Rejeitadas: {}
+Innenabstand	Espaçamento interno
+Vorgänger	Predecessora
+an diesem Punkt gibt es keine offenen Änderungen	este tópico não tem alterações pendentes
+es gibt keine offenen Änderungen	não há alterações pendentes
+der Punkt ist schon als gelöscht markiert	o tópico já está marcado como excluído
+diese Änderung gibt es nicht mehr	esta alteração não existe mais
+den alten Platz des Punkts gibt es nicht mehr	o lugar anterior do tópico não existe mais
+Nachverfolgte Änderungen so drucken und exportieren, wie die Mindmap sie gerade zeigt	Imprimir e exportar as alterações controladas como o mapa mental as mostra agora
+Änderungen\nnachverfolgen	Controlar\nalterações
+Vorherige	Anterior
+Nächste	Próxima
+„{}“	“{}”
+Alle Änderungen	Todas as alterações
+Versionen und Schutz	Versões e proteção
+Das ist ein Gerät oder eine Pipe, keine Datei	É um dispositivo ou um pipe, não um arquivo
+Livevorschau an der Map zeigen	Mostrar visualização dinâmica no mapa
+Schwebt der Zeiger in einem Menü über einer Schrift, einer Farbe oder einem Design, sieht die Map schon so aus. Erst der Klick ändert sie.	Quando o ponteiro passa sobre uma fonte, uma cor ou um design em um menu, o mapa já aparece assim. Só o clique o altera.
+Vorschaubilder zeigen	Mostrar imagens de visualização
+Neben jeder Datei steht ein kleines Bild der Mindmap, groß beim Darüberfahren. Dateien mit Kennwort, sehr große Dateien und solche, die nur in der Cloud liegen, bekommen keines.	Ao lado de cada arquivo aparece uma pequena imagem do mapa mental, ampliada ao passar o ponteiro. Arquivos com senha, muito grandes ou que estão apenas na nuvem não têm imagem.
+Sprachausgabe	Fala
+Laut vorlesen	Ler em voz alta
+Laut\nvorlesen	Ler em\nvoz alta
+Vorlesen beenden	Parar a leitura
+Text zum Vorlesen	Texto para ler em voz alta
+Stand des Vorlesens	Estado da leitura
+Vorlesen beenden (Esc)	Parar a leitura (Esc)
+Die ausgewählten Punkte mit ihren Unterpunkten vorlesen, beim zentralen Thema die ganze Map	Ler em voz alta os tópicos selecionados com seus subtópicos, ou o mapa inteiro se o tópico central estiver selecionado
+hier gibt es keinen Text zum Vorlesen	não há texto para ler em voz alta aqui
+Auf diesem Rechner fehlt eine Stimme zum Vorlesen. Das Paket speech-dispatcher oder espeak-ng bringt sie mit.	Falta uma voz para leitura neste computador. O pacote speech-dispatcher ou espeak-ng inclui uma.
+Auf diesem Rechner fehlt eine Stimme zum Vorlesen. In den Windows-Einstellungen unter „Zeit und Sprache“ lässt sich eine hinzufügen.	Falta uma voz para leitura neste computador. Você pode adicionar uma nas Configurações do Windows, em “Hora e idioma”.
+Auf diesem Rechner fehlt eine Stimme zum Vorlesen. In den Systemeinstellungen unter „Bedienungshilfen“ lässt sich eine laden.	Falta uma voz para leitura neste computador. Você pode baixar uma nos Ajustes do Sistema, em “Acessibilidade”.
+im Browser geht das Vorlesen nicht	a leitura em voz alta não funciona no navegador
+Mindfrei liest vor. Esc beendet es.	O Mindfrei está lendo em voz alta. Esc interrompe.

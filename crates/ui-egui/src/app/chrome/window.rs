@@ -143,12 +143,18 @@ pub fn status_bar(app: &mut Mindfrei, root: &mut Ui) {
                 ui.add(egui::Label::new(RichText::new(s).size(12.5).color(k.dim)).selectable(false));
             };
             ui.horizontal_centered(|ui| {
-                // schmales Fenster: während einer Makro-Aufnahme brauchen die Seiten den Platz
-                if app.s.recorder.is_none() || ui.available_width() > 860.0 {
+                // schmales Fenster: bei Makro-Aufnahme und Nachverfolgung brauchen die Seiten den Platz
+                if (app.s.recorder.is_none() && !app.s.map.tracking()) || ui.available_width() > 860.0 {
                     text(ui, crate::i18n::tr(if app.edit.is_some() { "Bearbeiten" } else { "Bereit" }).into());
                     ui.add_space(12.0);
                 }
                 app.macro_status(ui, &k);
+                // im schmalen Fenster nur als Symbol
+                if ui.available_width() > 860.0 {
+                    app.track_status(ui, &k);
+                } else if app.s.map.tracking() && status_button(ui, &k, Icon::TrackChanges, None, true).tip(crate::i18n::tr("Nachverfolgung ausschalten")).clicked() {
+                    app.run("track.set");
+                }
                 app.dev_status(ui, &k);
                 // Platz für die Schaltflächen rechts, im letzten Bild gemessen
                 let right_id = egui::Id::unique("pj_status_right");

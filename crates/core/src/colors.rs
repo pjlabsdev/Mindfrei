@@ -74,7 +74,7 @@ pub fn load(file: &Path) -> Result<Vec<SavedColor>> {
     if meta.len() > MAX_FILE {
         return Err(format!("{}: Datei zu groß", file.display()));
     }
-    let text = std::fs::read_to_string(file).map_err(|e| format!("{}: {e}", file.display()))?;
+    let text = crate::disk::read_text(file).map_err(|e| format!("{}: {e}", file.display()))?;
     let list: Vec<SavedColor> = serde_json::from_str(&text).map_err(|e| format!("{}: kein gültiges JSON ({e})", file.display()))?;
     let mut out: Vec<SavedColor> = Vec::new();
     for c in list {

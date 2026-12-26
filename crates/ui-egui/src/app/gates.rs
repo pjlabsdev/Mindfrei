@@ -5,6 +5,7 @@
 use super::*;
 use mindfrei_core::look::ArrowLook;
 
+mod lines;
 mod objects;
 pub(super) use objects::linked;
 
@@ -25,6 +26,8 @@ pub(super) const FIXED_LOOK: &str = "Die Designvorlage bestimmt das Papier: Sie 
 pub(super) const NORM_ONLY: &str = "Die Feldeinteilung gibt es nur beim Normrahmen (ISO 5457)";
 pub(super) const FITTED: &str = "Eingepasst folgt das Blatt immer der Map. Zuerst einen festen Maßstab wählen.";
 pub(super) const NOT_FIXED: &str = "Zuerst „Blatt fixieren“ einschalten";
+pub(super) const NO_CHANGE: &str = "Es gibt keine offenen Änderungen. Zuerst „Änderungen nachverfolgen“ einschalten.";
+const MARKUP_VIEWS: &str = "Markierungen zeigen nur die Ansichten Mindmap und Gliederung";
 pub(super) const NO_COMMENT: &str = "Die Map hat keine Kommentare.";
 const NO_TOPIC_COMMENT: &str = "Der Punkt hat keinen Kommentar";
 pub(super) const THREAD_CLOSED: &str = "Der Thread ist aufgelöst. Zuerst erneut öffnen.";
@@ -48,14 +51,15 @@ pub(super) const TWO: &str = "Genau zwei Themen auswählen (⌘-Klick)";
 pub(super) const TOP_LEVEL: &str = "Der Punkt hängt schon direkt am zentralen Thema";
 const FREE_TOPIC: &str = "Freie Themen haben keine Reihenfolge, sie lassen sich mit der Maus verschieben";
 const CENTRE_SIBLING: &str = "Das zentrale Thema hat keine Nachbarpunkte. „Unterpunkt“ legt einen neuen Hauptast an.";
+const NO_BRANCH: &str = "Das zentrale Thema hat keine Astlinie";
 const CENTRE_STAYS: &str = "Das zentrale Thema steht immer in der Mitte und hat keine Reihenfolge";
 
 /// Arbeitet der Befehl am ausgewählten Punkt? Dann braucht er einen.
 fn needs_topic(id: &str) -> bool {
     // legen selbst etwas an, gelten der ganzen Map oder suchen sich ihr Ziel
-    const FREE: [&str; 15] = [
+    const FREE: [&str; 16] = [
         "format.defaultReset",
-        "node.main", "node.floating", "node.home", "node.sticky", "node.tableEdit", "dialog.mapLook", "dialog.zoom", "dialog.gantt", "dialog.fillEffects", "dialog.watermark",
+        "node.main", "node.floating", "node.home", "node.sticky", "node.tableEdit", "dialog.mapLook", "dialog.zoom", "dialog.gantt", "dialog.ganttBars", "dialog.fillEffects", "dialog.watermark",
         "font.allBigger", "font.allSmaller", "comment.deleteAll", "edit.addMultiple",
     ];
     const ALSO: [&str; 24] = [
@@ -152,10 +156,15 @@ impl Mindfrei {
             "node.detach" => gate(!centre, "Das zentrale Thema lässt sich nicht lösen").and(self.targets().iter().any(|&i| i != m.root && m.nodes[i].free.is_none()), "Der Punkt ist schon ein freies Thema"),
             "node.clearIcons" => gate(self.targets().iter().any(|&i| !m.nodes[i].icons.is_empty()), "Der Punkt hat keine Symbole"),
             "node.resetPosition" => gate(self.moved(false), "Der Punkt liegt schon an seiner üblichen Stelle"),
+            "style.coloredLines" => self.line_color_gate(),
+            "style.rainbow" => self.rainbow_gate(),
+            _ if id.starts_with("style.line.") => self.line_form_gate(),
             "line.reset" => gate(self.bent(false), "Die Linie ist nicht von Hand gebogen"),
             "layout.balance" => gate(m.style.layout.two_sided(), "Das geht nur, wenn die Äste auf beiden Seiten der Mitte liegen").and(!m.balanced(), "Die Hauptäste sind schon gleichmäßig verteilt"),
             "format.paste" => gate(self.format_clip.is_some(), NO_FORMAT),
-            "format.branchColor" | "menu.branchColor" | "menu.branchLine" | "node.line" => gate(self.targets().iter().any(|&i| m.depth(i) >= 1), "Das zentrale Thema hat keine Astlinie"),
+            "format.branchColor" | "menu.branchColor" => self.branch_color_gate(),
+            "menu.branchLine" | "node.line" => self.branch_line_gate(),
+            "style.handDrawn" => self.hand_drawn_gate(),
             _ if id.starts_with("format.script.") => gate(self.cell_cursor().is_none(), NO_SCRIPT)
                 .and(self.targets().iter().any(|&i| crate::more::scriptable(&m.nodes[i].text)), NOTHING_TO_SCRIPT),
             "menu.lineSpacing" | "menu.topicStyles" => gate(self.cell_cursor().is_none(), WHOLE_TOPIC),
@@ -177,6 +186,9 @@ impl Mindfrei {
             "comment.deleteResolved" => gate(m.nodes.iter().any(|n| n.alive && n.has_comments()), NO_COMMENT).and(m.all_threads().iter().any(|t| t.resolved()), "Die Map hat keine aufgelösten Kommentare"),
             "comment.delete" | "comment.deleteTopic" | "comment.resolve" => gate(n.has_comments(), NO_TOPIC_COMMENT),
             "comment.reply" | "comment.edit" => gate(n.has_comments(), NO_TOPIC_COMMENT).and(self.current_thread().is_none_or(|t| !t.resolved()), THREAD_CLOSED),
+            "track.accept" | "track.reject" | "track.next" | "track.prev" => gate(m.has_changes(), NO_CHANGE),
+            "track.acceptAll" | "track.rejectAll" | "track.acceptAllStop" | "track.rejectAllStop" => gate(m.has_changes() || m.changes_elsewhere() > 0, NO_CHANGE),
+            _ if id.starts_with("track.markup.") => gate(matches!(self.view, View::Map | View::Outline), MARKUP_VIEWS),
             "grid.align" => gate(!self.no_topic(), NO_TOPIC).and(self.targets().iter().any(|&i| i != m.root), "Das zentrale Thema bestimmt das Raster, ausrichten lassen sich nur die übrigen Punkte"),
             "grid.default" => gate(!self.grid_is_default(), "Neue Maps bekommen dieses Raster schon"),
             "style.default" => gate(!self.design_is_default(), "Neue Maps bekommen dieses Design schon"),

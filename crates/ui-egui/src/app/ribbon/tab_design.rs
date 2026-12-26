@@ -68,15 +68,15 @@ pub(super) fn tab_design(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             });
         }
     });
-    let open = group_launch(ui, k, "Linie", "Form und Linie der Map: Form, Linienführung, Farben und Abstand", |ui| {
+    let open = group_launch(ui, k, "Linie", ("dialog.mapLook", "Form und Linie der Map: Form, Linienführung, Farben und Abstand"), |ui| {
         let st = app.s.map.style.clone();
         column(ui, |ui| {
             // alle Linienformen in einer Auswahl (spart Platz im Menüband)
             line_button(app, ui, k);
-            if small(ui, k, Icon::ColoredLines, "Farbige Linien", "Linien in Astfarbe statt grau", st.colored_lines, true).clicked() {
+            if small(ui, k, Icon::ColoredLines, "Farbige Linien", "Linien in Astfarbe statt grau", st.colored_lines, app.gate("style.coloredLines")).clicked() {
                 app.exec("style.set", serde_json::json!({"coloredLines": !st.colored_lines}));
             }
-            if small(ui, k, Icon::Rainbow, "Regenbogen", "Jeder Hauptast in eigener Farbe", st.rainbow, true).clicked() {
+            if small(ui, k, Icon::Rainbow, "Regenbogen", "Jeder Hauptast in eigener Farbe", st.rainbow, app.gate("style.rainbow")).clicked() {
                 app.exec("style.set", serde_json::json!({"rainbow": !st.rainbow}));
             }
         });
@@ -105,6 +105,9 @@ pub(super) fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         for d in shown {
             let r = design_card(app, ui, k, d, cur.as_deref() == Some(d.name), vec2(72.0, BIG_H));
             quick::named(ui, &format!("design.{}", d.name), r.rect);
+            if r.hovered() {
+                app.offer_map("style.design", serde_json::json!({"name": d.name}));
+            }
             if r.clicked() {
                 app.exec("style.design", serde_json::json!({"name": d.name}));
             }

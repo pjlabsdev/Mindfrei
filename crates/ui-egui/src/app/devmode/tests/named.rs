@@ -3,7 +3,7 @@
 
 use super::super::super::buttons::Probe;
 use super::super::*;
-use super::{actions, has, since, Bench};
+use super::{actions, has, first, since, Bench};
 
 type Lines = Vec<(Kind, String)>;
 
@@ -38,7 +38,7 @@ fn click(surface: &str, find: impl Fn(&mut Probe) -> Pos2) -> Lines {
 
 #[track_caller]
 fn called(l: &Lines, name: &str) {
-    assert!(l[0].0 == Kind::Click && l[0].1.starts_with(name), "erwartet: {name}\n{l:?}");
+    assert!(first(l).0 == Kind::Click && first(l).1.starts_with(name), "erwartet: {name}\n{l:?}");
 }
 
 /// In einer Tabelle steht die Beschriftung nur über der ersten Zeile.
@@ -218,6 +218,6 @@ fn dragging_a_slider_is_one_action() {
     let from = devlog::last_seq();
     b.drag(at, at + vec2(30.0, 0.0));
     let l = since(from);
-    assert!(l[0].0 == Kind::Drag && l[0].1.starts_with("Regler „Zoom“ · Statusleiste"), "{l:?}");
+    assert!(first(&l).0 == Kind::Drag && first(&l).1.starts_with("Regler „Zoom“ · Statusleiste"), "{l:?}");
     assert!(has(&l, Kind::Effect, "Zoom: 100 % → ") && actions(from).len() == 1, "{l:?}");
 }

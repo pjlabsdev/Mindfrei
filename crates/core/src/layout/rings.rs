@@ -70,7 +70,7 @@ fn seat(cx: &Ctx, root: NodeId, order: &[(NodeId, usize)], need: &dyn Fn(NodeId)
 
 /// Blasen füllen ihren Abschnitt nicht: Ring `d` so eng ziehen, wie seine Punkte nebeneinander
 /// Platz haben (`wide` ist der Radius, bei dem jeder in seinen Abschnitt passt).
-fn snug(spots: &[Spot], d: usize, inner: f32, wide: f32) -> f32 {
+fn snug(spots: &[Spot], d: usize, inner: f32, wide: f32, space: f32) -> f32 {
     let mut ring: Vec<&Spot> = spots.iter().filter(|s| s.d == d).collect();
     ring.sort_by(|a, b| a.mid().total_cmp(&b.mid()));
     let least = ring.iter().map(|s| inner + s.size.0 / 2.0).fold(0.0, f32::max).min(wide);
@@ -82,7 +82,7 @@ fn snug(spots: &[Spot], d: usize, inner: f32, wide: f32) -> f32 {
         (0..n).all(|i| {
             (1..n).map(|k| (ring[i], ring[(i + k) % n])).map(|(a, b)| (a, b, (b.mid() - a.mid()).rem_euclid(TAU))).take_while(|t| t.2 < TAU / 4.0 && r * t.2 < 4.0 * most + 40.0).all(|(a, b, turn)| {
                 // Abstand der beiden Strahlen auf dem Ring gegen die halben Breiten
-                let need = (a.size.1 + b.size.1) / 2.0 * (turn / 2.0).cos() + (a.size.0 + b.size.0) / 2.0 * (turn / 2.0).sin() + 14.0;
+                let need = (a.size.1 + b.size.1) / 2.0 * (turn / 2.0).cos() + (a.size.0 + b.size.0) / 2.0 * (turn / 2.0).sin() + 14.0 * space;
                 2.0 * r * (turn / 2.0).sin() >= need
             })
         })
@@ -127,7 +127,8 @@ pub(super) fn rings(cx: &Ctx, root: NodeId, root_rect: Rect, sunburst: bool) -> 
     }
     let max_d = spots.iter().map(|n| n.d).max().unwrap_or(0);
     // Blasen brauchen Weg für ihre Äste, Ringe nur Luft um den Text
-    let gap = if sunburst { 18.0 } else { 34.0 };
+    let space = SPACING.with(|s| s.get());
+    let gap = if sunburst { 18.0 } else { 34.0 } * space;
     let mut radius = vec![0.0f32; max_d + 1];
     // Rand der Punkte je Ring: innen und außen
     let mut edge = vec![(0.0f32, root_rect.w.hypot(root_rect.h) / 2.0); max_d + 1];
@@ -140,16 +141,17 @@ pub(super) fn rings(cx: &Ctx, root: NodeId, root_rect: Rect, sunburst: bool) -> 
             r = r.max(inner + gap + deep / 2.0);
             let tan = half.min(TAU / 4.0 - 0.02).tan();
             if tan > 1e-5 {
-                r = r.max(deep / 2.0 + (wide / 2.0 + 8.0) / tan);
+                r = r.max(deep / 2.0 + (wide / 2.0 + 8.0 * space) / tan);
             }
             if s.framed {
                 // die innere Kante des Umrisses bleibt außerhalb der Punkte weiter innen
                 r = r.max((inner + deep / 2.0 + gap / 2.0) / half.min(TAU / 6.0).cos());
             }
         }
-        radius[d] = r.min(1.0e5);
+        // „Weit“ rückt die Ringe auch dort auseinander, wo die Texte den Platz bestimmen
+        radius[d] = (r * (1.0 + (space - 1.0).max(0.0) * 0.4)).min(1.0e5);
         if !sunburst && !spots.iter().any(|s| s.framed) {
-            radius[d] = snug(&spots, d, inner + gap, radius[d]);
+            radius[d] = snug(&spots, d, inner + gap, radius[d], space);
         }
         for s in spots.iter().filter(|s| s.d == d) {
             let (lo, hi) = (radius[d] - s.size.0 / 2.0, (radius[d] + s.size.0 / 2.0).hypot(s.size.1 / 2.0));

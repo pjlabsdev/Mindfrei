@@ -6,7 +6,7 @@ impl Session {
     pub fn new(mut map: Map) -> Self {
         map.page_index = map.page_index.min(map.pages.len());
         let sel = map.root;
-        Session { map, path: None, dirty: false, dirty_before: false, sel, undo: History::default(), redo: History::default(), clipboard: None, ui_requests: Vec::new(), quiet: false, bundled: false, password: None, new_document: false, unchanged: None, disk: None, recorder: None, last: None, noting: false }
+        Session { map, path: None, dirty: false, dirty_before: false, sel, undo: History::default(), redo: History::default(), clipboard: None, ui_requests: Vec::new(), quiet: false, bundled: false, password: None, new_document: false, unchanged: None, disk: None, recorder: None, last: None, noting: false, author: String::new(), tracked: None, switched: false }
     }
 
     pub fn open(path: impl Into<PathBuf>) -> Result<Self> {
@@ -24,7 +24,7 @@ impl Session {
         if !path.extension().is_some_and(|e| e.eq_ignore_ascii_case("mm")) {
             return Self::open(path);
         }
-        let data = std::fs::read(&path).map_err(|e| crate::disk::failed(&path, &e))?;
+        let data = crate::disk::read(&path).map_err(|e| crate::disk::failed(&path, &e))?;
         let mut s = Self::from_bytes(&data, password)?;
         s.disk = Some((path.clone(), fingerprint(&data)));
         s.path = Some(path);
@@ -168,7 +168,7 @@ impl Session {
                 let changed = before.as_ref().is_some_and(|(map, _, _)| *map != self.map);
                 let same_file = self.path == path_before && !self.new_document;
                 self.unchanged = (before.is_some() && !changed && same_file).then_some((spec.id, target));
-                self.rec_done(ticket, &v, changed || id == "edit.copy");
+                self.rec_done(ticket, &v, changed || crate::macros::NO_STEP.contains(&id));
                 crate::watch::idle(self.unchanged.is_some(), self.idle_reason(id, target));
                 if let Some((map, _, dirty)) = before.filter(|_| changed) {
                     self.dirty = true;
@@ -204,6 +204,17 @@ impl Session {
     /// (ein Regler wird gezogen) ohne eigenen.
     pub fn execute_many(&mut self, ids: &[NodeId], id: &str, params: Json) -> Result<usize> {
         self.execute_each(ids, id, params).map(|r| r.0)
+    }
+
+    /// Was ein Befehl aus der Map machen würde, ohne sie anzurühren: für die Vorschau beim Darüberfahren.
+    /// `ids` leer: Befehl für die ganze Map. `None`, wenn er nicht ginge oder nichts änderte.
+    pub(super) fn trial(map: &Map, sel: NodeId, ids: &[NodeId], id: &str, params: &Json) -> Option<Map> {
+        // nur, was sich zurücknehmen lässt: Andere Befehle wirken auch außerhalb der Map
+        find_command(id).filter(|c| c.undoable)?;
+        let mut s = Session::new(map.clone());
+        s.sel = sel;
+        let ran = crate::watch::unwatched(|| if ids.is_empty() { s.execute(id, params.clone()).is_ok() } else { s.execute_each(ids, id, params.clone()).is_ok() });
+        (ran && s.map != *map).then_some(s.map)
     }
 
     /// Wie `execute_many`, dazu der Grund, wenn es bei einem Teil der Punkte nicht ging.
@@ -430,14 +441,14 @@ impl Session {
 
     /// Merkt sich den jetzigen Inhalt der eigenen Datei als bekannt.
     pub(super) fn remember_disk(&mut self) {
-        self.disk = self.path.clone().and_then(|p| std::fs::read(&p).ok().map(|b| (p, fingerprint(&b))));
+        self.disk = self.path.clone().and_then(|p| crate::disk::read(&p).ok().map(|b| (p, fingerprint(&b))));
     }
 
     /// Steht in der Datei etwas anderes, als diese Sitzung zuletzt gelesen oder geschrieben hat?
     pub fn changed_on_disk(&self, path: &std::path::Path) -> bool {
         match &self.disk {
             // eine gelöschte oder unlesbare Datei hat keinen Inhalt, der verloren gehen könnte
-            Some((known, print)) if same_file(known, path) => std::fs::read(path).is_ok_and(|b| fingerprint(&b) != *print),
+            Some((known, print)) if same_file(known, path) => crate::disk::read(path).is_ok_and(|b| fingerprint(&b) != *print),
             _ => false,
         }
     }

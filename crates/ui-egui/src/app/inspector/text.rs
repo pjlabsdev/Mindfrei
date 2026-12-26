@@ -29,6 +29,8 @@ impl Mindfrei {
         let picked = pages::field(ui, tr("Schriftart"), 130.0, |ui| ribbon::font_picker(ui, "pj_pane_font", &family, n.font.is_none(), true, true));
         if let Some(f) = picked {
             self.exec_sel("node.font", json!({"family": f}));
+        } else if let Some(f) = ribbon::font_over() {
+            self.offer_sel("node.font", json!({"family": f}));
         }
         let pt = crate::model::base_font_size(self.s.map.depth(id)) * n.font_scale.unwrap_or(1.0);
         if let Some(pt) = pages::field(ui, tr("Schriftgröße"), 60.0, |ui| size_box(ui, id, pt, Take::Leave)) {
