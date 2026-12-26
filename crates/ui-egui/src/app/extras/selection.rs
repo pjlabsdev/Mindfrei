@@ -185,22 +185,11 @@ impl Mindfrei {
         let Some(l) = self.s.map.nodes.get(id).and_then(|n| n.link.clone()) else { return self.refuse(OPEN, gates::NO_LINK) };
         let base = self.s.path.as_deref().and_then(std::path::Path::parent);
         match resolve(&l, base) {
-            Some(LinkTarget::Topic(uid)) => match self.s.map.nodes.iter().position(|n| n.alive && n.uid == uid) {
-                Some(t) => {
-                    self.commit_edit();
-                    self.multi.clear();
-                    self.sel_arrow = None;
-                    self.deselected = None;
-                    // liegt das Ziel außerhalb des Fokus, den Fokus beenden – sonst bliebe es unsichtbar
-                    if self.view_root.is_some_and(|r| r != t && !self.s.map.is_ancestor(r, t)) {
-                        self.view_root = None;
-                    }
-                    self.reveal(t);
-                    self.s.sel = t;
-                    self.center_on = Some(t);
+            Some(LinkTarget::Topic(uid)) => {
+                if !self.jump_to_uid(&uid) {
+                    self.refuse(OPEN, "Der verlinkte Punkt ist nicht mehr in der Map");
                 }
-                None => self.refuse(OPEN, "Der verlinkte Punkt ist nicht mehr in der Map"),
-            },
+            }
             Some(LinkTarget::Url(u)) if mindfrei_core::links::is_command_url(&u) => self.risky = Some(risky::RiskyLink::Url(u)),
             Some(LinkTarget::Url(u)) => {
                 self.status = crate::i18n::trf("Link geöffnet: {}", &[&u]);

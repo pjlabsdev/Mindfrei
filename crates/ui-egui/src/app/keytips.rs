@@ -5,9 +5,9 @@
 use super::ribbon::{Tok, TABS};
 use super::*;
 
-/// Registerbuchstaben: Datei, Start, Einfügen, Layout, Gestalten, Überprüfen, Ansicht, Folien, Hilfe und das
+/// Registerbuchstaben: Datei, Start, Einfügen, Layout, Gestalten, Überprüfen, Ansicht, Folien, Hilfe, Daten und das
 /// Kontext-Register Format, Bildformat, Papierformat, Tabelle, Linienformat, Raster und Gantt.
-pub const TAB_KEYS: [(&str, Option<usize>); 17] = [("D", None), ("R", Some(0)), ("F", Some(1)), ("O", Some(2)), ("G", Some(3)), ("E", Some(4)), ("W", Some(5)), ("L", Some(6)), ("H", Some(7)), ("P", Some(super::ribbon::PT_TAB)), ("B", Some(super::ribbon::IM_TAB)), ("S", Some(super::ribbon::PP_TAB)), ("T", Some(super::ribbon::TD_TAB)), ("Y", Some(super::ribbon::TL_TAB)), ("V", Some(super::ribbon::LN_TAB)), ("A", Some(super::ribbon::GR_TAB)), ("N", Some(super::ribbon::GA_TAB))];
+pub const TAB_KEYS: [(&str, Option<usize>); 18] = [("D", None), ("R", Some(0)), ("F", Some(1)), ("O", Some(2)), ("G", Some(3)), ("E", Some(4)), ("W", Some(5)), ("L", Some(6)), ("H", Some(7)), ("U", Some(super::ribbon::DATA_TAB)), ("P", Some(super::ribbon::PT_TAB)), ("B", Some(super::ribbon::IM_TAB)), ("S", Some(super::ribbon::PP_TAB)), ("T", Some(super::ribbon::TD_TAB)), ("Y", Some(super::ribbon::TL_TAB)), ("V", Some(super::ribbon::LN_TAB)), ("A", Some(super::ribbon::GR_TAB)), ("N", Some(super::ribbon::GA_TAB))];
 
 /// (Register, Folge, Befehl, Beschriftung des Knopfs im Menüband)
 pub const TABLE: &[(usize, &str, &str, &str)] = &[
@@ -102,6 +102,24 @@ pub const TABLE: &[(usize, &str, &str, &str)] = &[
     (super::ribbon::GA_TAB, "X", "task.dropPlan", "Plan löschen"),
     (super::ribbon::GA_TAB, "A", "file.exportTasks", "Als\nTabelle"),
     (super::ribbon::GA_TAB, "D", "file.exportPage", "Als PDF\noder Bild"),
+    (super::ribbon::DATA_TAB, "F", "view.filter", "Filter"),
+    (super::ribbon::DATA_TAB, "T", "filter.select", "Treffer auswählen"),
+    (super::ribbon::DATA_TAB, "X", "filter.clear", "Filter aufheben"),
+    (super::ribbon::DATA_TAB, "A", "view.save", "Ansicht speichern"),
+    (super::ribbon::DATA_TAB, "R", "view.rules", "Regeln"),
+    (super::ribbon::DATA_TAB, "H", "dialog.sums", "Hochrechnen"),
+    (super::ribbon::DATA_TAB, "W", "node.valueEdit", "Wert eintragen"),
+    (super::ribbon::DATA_TAB, "E", "edit.series", "Reihe\nfortsetzen"),
+    (super::ribbon::DATA_TAB, "D", "review.duplicates", "Doppelte Punkte"),
+    (super::ribbon::DATA_TAB, "V", "review.backlinks", "Verweise hierher"),
+    (super::ribbon::DATA_TAB, "Z", "view.back", "Zurück"),
+    (super::ribbon::DATA_TAB, "Q", "view.sources", "Quellen"),
+    (super::ribbon::DATA_TAB, "N", "source.add", "Neue Quelle"),
+    (super::ribbon::DATA_TAB, "L", "source.bibliography", "Literaturverzeichnis"),
+    #[cfg(not(target_arch = "wasm32"))]
+    (super::ribbon::DATA_TAB, "O", "source.zotero", "Aus Zotero"),
+    #[cfg(not(target_arch = "wasm32"))]
+    (super::ribbon::DATA_TAB, "I", "source.import", "Aus Datei"),
     (4, "R", "spell.dialog", "Recht-\nschreibung"),
     (4, "C", "words.count", "Wörter zählen"),
     (4, "Y", "review.synonyms", "Synonyme"),

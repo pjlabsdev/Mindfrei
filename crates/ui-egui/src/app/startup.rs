@@ -39,6 +39,7 @@ impl Mindfrei {
         in_turn::install(&cc.egui_ctx);
         mindfrei_core::spell::warm_up();
         notch::install(&cc.egui_ctx);
+        scrolling::install(&cc.egui_ctx);
         #[cfg(target_os = "linux")]
         drops::wayland::listen(cc);
         #[cfg(target_os = "linux")]
@@ -292,6 +293,13 @@ impl Mindfrei {
             missing: None,
             synonyms: Default::default(),
             personal_dlg: None,
+            data: Default::default(),
+            places: Default::default(),
+            #[cfg(not(target_arch = "wasm32"))]
+            shooting: None,
+            pasted: None,
+            paste_menu_due: false,
+            drag_moved: Vec2::ZERO,
             #[cfg(not(target_arch = "wasm32"))]
             dragged_out: None,
             dropper: None,

@@ -39,6 +39,7 @@ impl Mindfrei {
                 self.gantt_view.glide = true;
                 self.gantt_zoom(if id == "view.zoomIn" { 1.25 } else { 0.8 });
             }
+            link_back::ID => self.go_back(),
             returning::LAST_EDIT => self.go_to_last_edit(),
             "view.fit" => (self.fit_next, self.fit_grow) = (true, true),
             "view.zoomIn" | "view.zoomOut" => {

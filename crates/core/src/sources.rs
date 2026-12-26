@@ -379,7 +379,11 @@ pub fn specs() -> Vec<CommandSpec> {
             s.sel = id;
             Ok(json!({"id": id, "entries": s.map.nodes[id].children.len()}))
         }),
-        cmd!("source.import", "Quellen einlesen", ["Einfügen", "Quellen"], None, "{text?: Inhalt oder path?: Datei – BibTeX (.bib), RIS (.ris) oder CSL-JSON (.json), wie Zotero, Citavi und Mendeley sie ausgeben} – {added, known, keys}", always, |s, p| {
+        cmd!("source.import", "Quellen einlesen", ["Einfügen", "Quellen"], None, "{text?: Inhalt, path?: Datei oder sources?: [Angaben wie bei source.add] – BibTeX (.bib), RIS (.ris) oder CSL-JSON (.json), wie Zotero, Citavi und Mendeley sie ausgeben} – {added, known, keys}", always, |s, p| {
+            if let Some(list) = p.get("sources").and_then(Json::as_array) {
+                let list = list.iter().map(source_param).collect::<Result<Vec<_>>>()?;
+                return take_in(s, list);
+            }
             let text = match (str_param(p, "text"), str_param(p, "path")) {
                 (Some(t), _) => t.to_string(),
                 (None, Some(f)) => {

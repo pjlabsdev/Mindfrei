@@ -112,6 +112,8 @@ fn menu_button(tab: usize, plain: &str, icon: Icon) -> Option<&'static str> {
         (3, "Regenbogen") => "style.rainbow",
         (3, _) if line => "menu.line",
         (4, "Sprache") => "menu.language",
+        (ribbon::DATA_TAB, "Ansichten") => "menu.views",
+        (ribbon::DATA_TAB, "Zitierweise") => "menu.citeStyle",
         (4, "Barrierefreiheit") => "review.access",
         (4, "Lesetempo") => "menu.speechRate",
         (4, "Vergleichen") => "review.compare",

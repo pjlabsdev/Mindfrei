@@ -77,7 +77,7 @@ pub fn set(m: &mut Map, rules: &[Rule]) {
 }
 
 impl Look {
-    fn is_empty(&self) -> bool {
+    pub fn is_empty(&self) -> bool {
         *self == Look::default()
     }
 
@@ -138,6 +138,17 @@ pub fn hits(m: &Map, r: &Rule, today: i64) -> Vec<NodeId> {
         }
     }
     out
+}
+
+/// Kann [`dressed`] überhaupt etwas ändern? Schnell genug für jedes Bild.
+pub fn may_dress(m: &Map) -> bool {
+    let n = &m.nodes[m.root];
+    [P_RULES, crate::rollup::P_SUMS, crate::sources::P_SOURCES].iter().any(|k| n.prop(k).is_some())
+}
+
+/// Zeigen beide Stände dieselben Verweise auf Quellen? Deren Nummern hängen an allen Seiten.
+pub fn same_sources(a: &Map, b: &Map) -> bool {
+    b.nodes[b.root].prop(crate::sources::P_SOURCES).is_none() || a.pages == b.pages
 }
 
 /// Die Seite mit angewandten Regeln und den Summen an den Ästen ([`crate::rollup`]); `None`, wenn

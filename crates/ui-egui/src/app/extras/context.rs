@@ -109,6 +109,8 @@ impl Mindfrei {
                 (Icon::Note, "Notiz", "node.note"),
                 (Icon::Link, "Link zu Punkt …", "node.linkPick"),
                 (Icon::Image, "Bild …", "node.imagePick"),
+                #[cfg(not(target_arch = "wasm32"))]
+                (Icon::Screenshot, "Bildschirmfoto …", "node.screenshot"),
                 (Icon::Callout, "Callout", "node.callout"),
                 (Icon::Task, "Aufgabe", "node.taskEdit"),
                 (Icon::Tag, "Tags", "node.tagsEdit"),

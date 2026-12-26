@@ -4,14 +4,16 @@
 
 use super::*;
 use crate::i18n::{tr, trf};
+use mindfrei_core::rules;
 use mindfrei_core::track::{field_label, Entry, Kind, Verdict};
 use std::cell::RefCell;
 
 /// Abgeleitete Map einer Ansicht und woraus sie entstand.
 pub(super) struct Shown {
     markup: Markup,
+    day: i64,
     base: Map,
-    out: Rc<Map>,
+    out: Option<Rc<Map>>,
 }
 
 pub(super) type Memo = RefCell<Option<Shown>>;
@@ -56,23 +58,26 @@ impl Mindfrei {
         }
     }
 
-    /// Die Map, wie sie die Ansicht `m` zeigt; `None`, wenn das die Map selbst ist.
+    /// Die Map, wie sie die Ansicht `m` zeigt, samt Regeln, Summen und Verweisen auf Quellen;
+    /// `None`, wenn das die Map selbst ist.
     pub(in crate::app) fn map_in(&self, m: Markup) -> Option<Rc<Map>> {
         let map = &self.s.map;
-        if m == Markup::All {
-            return None;
-        }
-        if !map.has_changes() {
+        let (marked, dressed) = (m != Markup::All && map.has_changes(), rules::may_dress(map));
+        if !marked && !dressed {
             self.review.shown.take();
             return None;
         }
+        // was überfällig ist, hängt am Tag
+        let day = crate::model::today_day();
         let mut memo = self.review.shown.borrow_mut();
-        let fresh = memo.as_ref().is_some_and(|s| s.markup == m && s.base.root == map.root && s.base.nodes == map.nodes && s.base.arrows == map.arrows && s.base.style == map.style && s.base.page_index == map.page_index);
+        let fresh = memo.as_ref().is_some_and(|s| s.markup == m && s.day == day && s.base.root == map.root && s.base.nodes == map.nodes && s.base.arrows == map.arrows && s.base.style == map.style && s.base.page_index == map.page_index && rules::same_sources(&s.base, map));
         if !fresh {
-            let out = Rc::new(map.in_markup(m)?);
-            *memo = Some(Shown { markup: m, base: Map { pages: Vec::new(), ..map.clone() }, out });
+            // die Nummern der Quellen zählen über alle Seiten
+            let base = if marked { map.in_markup(m).map(|b| Map { pages: map.pages.clone(), ..b }) } else { None };
+            let out = rules::dressed(base.as_ref().unwrap_or(map), day).or(base).map(|out| Rc::new(Map { pages: Vec::new(), ..out }));
+            *memo = Some(Shown { markup: m, day, base: map.clone(), out });
         }
-        memo.as_ref().map(|s| s.out.clone())
+        memo.as_ref().and_then(|s| s.out.clone())
     }
 
     /// Die Map der eingestellten Ansicht, für Mindmap und Gliederung.

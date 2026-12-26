@@ -62,7 +62,8 @@ fn needs_topic(id: &str) -> bool {
         "node.main", "node.floating", "node.home", "node.sticky", "node.tableEdit", "dialog.mapLook", "dialog.zoom", "dialog.gantt", "dialog.ganttBars", "dialog.fillEffects", "dialog.watermark",
         "font.allBigger", "font.allSmaller", "comment.deleteAll", "edit.addMultiple",
     ];
-    const ALSO: [&str; 24] = [
+    const ALSO: [&str; 25] = [
+        "edit.series",
         "comment.reply", "comment.edit", "comment.resolve",
         "edit.cut", "edit.copy", "edit.duplicate", "edit.repeat", "view.selection", "view.focus", "arrow.start", "slide.add", "task.milestone", "task.unlink",
         "comment.delete", "comment.deleteTopic", "select.sameLevel", "select.nextLevel", "select.sameType", "select.branch", "select.invert",
@@ -121,7 +122,12 @@ impl Mindfrei {
         // mehrere ausgewählt: es genügt, wenn der Befehl für einen davon geht
         let one = self.multi.is_empty();
         let centre = one && sel == m.root;
+        if let Some(g) = self.data_gate(id) {
+            return g;
+        }
         match id {
+            paste_button::ID => gate(self.can_change_paste(), paste_button::NOTHING),
+            link_back::ID => gate(self.can_go_back(), link_back::NOWHERE),
             "view.miniBarFold" => gate(self.mini_toolbar, MINI_OFF),
             "view.miniBarHome" => gate(self.mini_toolbar, MINI_OFF).and(self.beh.mini.place.is_some(), MINI_HOME),
             "edit.undo" => gate(!self.s.undo.is_empty(), "Es gibt nichts rückgängig zu machen"),

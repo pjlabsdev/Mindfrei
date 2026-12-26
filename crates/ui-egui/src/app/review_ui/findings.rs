@@ -20,7 +20,7 @@ pub enum Findings {
     Access { list: Vec<(NodeId, Issue)>, seen: Option<Stand> },
 }
 
-const MAX_ROWS: usize = 300;
+pub(in crate::app) const MAX_ROWS: usize = 300;
 const GREEN: Color32 = Color32::from_rgb(0x2E, 0x8B, 0x57);
 const RED: Color32 = Color32::from_rgb(0xC4, 0x3E, 0x3E);
 const AMBER: Color32 = Color32::from_rgb(0xB7, 0x79, 0x1F);
@@ -34,7 +34,7 @@ fn kind_look(k: Kind) -> (&'static str, Color32) {
     }
 }
 
-fn row(k: &Tok, head: Option<(&str, Color32)>, text: &str, below: &str) -> LayoutJob {
+pub(in crate::app) fn row(k: &Tok, head: Option<(&str, Color32)>, text: &str, below: &str) -> LayoutJob {
     let plain = TextFormat { font_id: FontId::proportional(13.0), color: k.text, ..Default::default() };
     let mut job = LayoutJob::default();
     if let Some((h, c)) = head {
@@ -76,6 +76,9 @@ impl Mindfrei {
 
     /// Die Suche hätte sonst Vorrang im selben Bereich.
     fn show_findings(&mut self) {
+        if self.review.findings.is_some() {
+            self.data.pane = None;
+        }
         if self.review.findings.is_some() && self.results_open() {
             self.review.results_closed = true;
         }
@@ -224,7 +227,7 @@ impl Mindfrei {
     }
 }
 
-fn more(ui: &mut Ui, k: &Tok, n: usize) {
+pub(in crate::app) fn more(ui: &mut Ui, k: &Tok, n: usize) {
     if n > MAX_ROWS {
         ui.label(RichText::new(trf("{} weitere Einträge", &[&(n - MAX_ROWS)])).color(k.dim));
     }

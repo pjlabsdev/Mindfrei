@@ -88,7 +88,7 @@ impl Mindfrei {
     }
 
     /// Farbknopf mit Farbmenü. `shown`: Farbe, die gerade gilt.
-    pub(super) fn color_field(&mut self, ui: &mut Ui, label: &str, target: colors_ui::ColorTarget, current: Option<&str>, shown: Color32, opts: colors_ui::MenuOpts) {
+    pub(in crate::app) fn color_field(&mut self, ui: &mut Ui, label: &str, target: colors_ui::ColorTarget, current: Option<&str>, shown: Color32, opts: colors_ui::MenuOpts) {
         let b = field(ui, tr(label), COLOR, |ui| color_button(ui, current, shown, tr(label)));
         popup(&b).show(|ui| self.color_menu(ui, target, current, opts));
     }

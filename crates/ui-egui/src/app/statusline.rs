@@ -19,38 +19,88 @@ pub(super) struct Shown {
     pub(super) focus: bool,
     pub(super) views: bool,
     pub(super) zoom: bool,
+    /// Anzahl und Summe der ausgewählten Punkte
+    selection: bool,
+    filter: bool,
+}
+
+/// Was ein Klick auf eine Angabe tut.
+pub(super) enum Click {
+    /// kopiert den Wert
+    Copy(String),
+    Run(&'static str),
 }
 
 impl Default for Shown {
     fn default() -> Self {
-        Shown { mode: true, hits: true, level: true, children: true, topics: true, words: false, focus: true, views: true, zoom: true }
+        Shown { mode: true, hits: true, level: true, children: true, topics: true, words: false, focus: true, views: true, zoom: true, selection: true, filter: true }
     }
 }
 
 impl Mindfrei {
     /// Angaben zur Map und zum ausgewählten Punkt, von links nach rechts.
-    pub(super) fn status_parts(&mut self) -> Vec<String> {
+    pub(super) fn status_parts(&mut self) -> Vec<(String, Option<Click>)> {
         let s = self.beh.status;
         let mut out = Vec::new();
         if s.hits && !self.review.found.is_empty() {
-            out.push(trf("Treffer: {}", &[&self.review.found.len()]));
+            out.push((trf("Treffer: {}", &[&self.review.found.len()]), None));
+        }
+        if self.s.read_only {
+            out.push((tr("Schreibgeschützt").into(), Some(Click::Run("file.unlock"))));
+        }
+        if let Some(n) = self.filter_hits().filter(|_| s.filter) {
+            out.push((trf("Gefiltert: {} von {}", &[&n, &self.s.map.count()]), Some(Click::Run("view.filter"))));
+        }
+        if s.selection && !self.multi.is_empty() {
+            let ids = self.targets();
+            out.push((trf("Ausgewählt: {}", &[&ids.len()]), Some(Click::Copy(ids.len().to_string()))));
+            for (name, sum, n, unit) in mindfrei_core::rollup::of_selection(&self.s.map, &ids).into_iter().filter(|x| x.2 > 0) {
+                let value = if unit.is_empty() { mindfrei_core::rollup::shown(sum) } else { format!("{} {unit}", mindfrei_core::rollup::shown(sum)) };
+                let name = if name.is_empty() { tr("Summe").to_string() } else { trf("Summe {}", &[&name]) };
+                out.push((format!("{name}: {value}"), Some(Click::Copy(mindfrei_core::rollup::shown(sum)))));
+                if n > 1 {
+                    let avg = mindfrei_core::rollup::shown(sum / n as f64);
+                    out.push((trf("Mittelwert: {}", &[&avg]), Some(Click::Copy(avg))));
+                }
+            }
         }
         if !self.no_topic() {
             let id = self.s.sel;
             if s.level {
-                out.push(trf("Ebene: {}", &[&self.s.map.depth(id)]));
+                out.push((trf("Ebene: {}", &[&self.s.map.depth(id)]), None));
             }
             if s.children {
-                out.push(trf("Unterpunkte: {}", &[&self.s.map.nodes[id].children.len()]));
+                out.push((trf("Unterpunkte: {}", &[&self.s.map.nodes[id].children.len()]), None));
             }
         }
         if s.topics {
-            out.push(trf("Punkte: {}", &[&self.s.map.count()]));
+            out.push((trf("Punkte: {}", &[&self.s.map.count()]), None));
         }
         if s.words {
-            out.push(trf("Wörter: {}", &[&self.word_total()]));
+            out.push((trf("Wörter: {}", &[&self.word_total()]), None));
         }
         out
+    }
+
+    /// Anklickbare Angabe: kopiert ihren Wert wie die Statusleiste von Excel oder öffnet etwas.
+    pub(super) fn status_click(&mut self, ui: &mut egui::Ui, text: String, c: Click) {
+        let k = ribbon::Tok::palette(ui.visuals().dark_mode);
+        let r = ui.add(egui::Label::new(egui::RichText::new(&text).size(12.5).color(k.dim)).selectable(false).sense(Sense::click()));
+        let r = r.on_hover_cursor(egui::CursorIcon::PointingHand);
+        match c {
+            Click::Copy(v) => {
+                if r.tip(tr("Klick kopiert den Wert")).clicked() {
+                    self.status = trf("„{}“ kopiert", &[&v]);
+                    ui.ctx().copy_text(v);
+                }
+            }
+            Click::Run(id) => {
+                let tip = if id == "file.unlock" { "Das Kennwort zum Ändern eingeben" } else { "Filter ansehen und ändern" };
+                if r.tip(tr(tip)).clicked() {
+                    self.run(id);
+                }
+            }
+        }
     }
 
     /// Wörter der ganzen Map; gezählt wird nur nach einer Änderung.
@@ -77,6 +127,8 @@ impl Mindfrei {
                     (&mut s.children, "Zahl der Unterpunkte"),
                     (&mut s.topics, "Zahl der Punkte"),
                     (&mut s.words, "Wörter der Map"),
+                    (&mut s.selection, "Anzahl und Summe der Auswahl"),
+                    (&mut s.filter, "Filter"),
                     (&mut s.focus, "Fokus"),
                     (&mut s.views, "Ansichten"),
                     (&mut s.zoom, "Zoom"),

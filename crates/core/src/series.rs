@@ -251,10 +251,9 @@ pub fn members(s: &Session, ids: &[NodeId]) -> Result<Vec<NodeId>> {
     let mut from = at;
     while from > 0 {
         let texts: Vec<&str> = (from - 1..=at).map(text).collect();
-        // gehört der davor noch dazu? Dann sagt er den jeweils nächsten richtig voraus
-        if next(&texts[..texts.len() - 1], 1).is_some_and(|n| texts.len() > 2 || n[0] == texts[1]) && next(&texts, 1).is_some() {
-            from -= 1;
-        } else if texts.len() == 2 && next(&texts, 1).is_some() && shape(texts[0]) == shape(texts[1]) {
+        // zwei Texte bilden von selbst nur eine Reihe, wenn der eine den anderen voraussagt oder ihm gleicht
+        let pair = || shape(texts[0]) == shape(texts[1]) || next(&texts[..1], 1).is_some_and(|n| n[0] == texts[1]);
+        if next(&texts, 1).is_some() && (texts.len() > 2 || pair()) {
             from -= 1;
         } else {
             break;

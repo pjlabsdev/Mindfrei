@@ -195,9 +195,10 @@ impl Mindfrei {
             let (svgs, tags) = pdf_tags::collect(|| self.drawn(sel, true));
             let svgs = svgs?;
             let parts: Vec<(String, crate::page::Sheets)> = svgs.into_iter().filter_map(|(s, sh)| sh.map(|sh| (s, sh))).collect();
-            let topic = self.s.map.nodes[self.s.map.root].text.split_whitespace().collect::<Vec<_>>().join(" ");
+            let about = mindfrei_core::props::DocProps::of(&self.s.map);
+            let topic = mindfrei_core::props::DocProps::title_of(&self.s.map).split_whitespace().collect::<Vec<_>>().join(" ");
             let title = if topic.is_empty() { self.doc_name() } else { topic };
-            return Ok(vec![titled_pdf(render_pdf_multi(&parts)?, &title, &tags, &self.spell_lang())]);
+            return Ok(vec![titled_pdf(render_pdf_multi(&parts)?, &title, &about, &tags, &self.spell_lang())]);
         }
         let svgs = self.drawn(sel, sel.on_sheet)?;
         // ein ganzes Blatt soll sich drucken lassen; PostScript rechnet fest mit zwei Punkten je Einheit

@@ -38,10 +38,13 @@ impl Mindfrei {
         self.spell_window(ctx);
         self.synonyms_window(ctx);
         self.personal_window(ctx);
+        self.data_windows(ctx);
         self.count_window(ctx);
         self.sheet_window(ctx);
         self.crop_window(ctx);
         self.follow_dropper();
+        #[cfg(not(target_arch = "wasm32"))]
+        self.follow_screenshot(ctx);
         self.color_window(ctx);
         self.crash_window(ctx);
         self.poll_reminders(ctx);
@@ -321,7 +324,7 @@ impl Mindfrei {
         // nicht während einer Rückfrage und nie über das Original einer wiederhergestellten,
         // noch nicht ausdrücklich gespeicherten Map
         if self.autosave && !self.confirm && !self.disk_conflict && !self.allow_close && self.recovery.is_none() && self.recovery_file.is_none()
-            && self.s.dirty && self.s.path.is_some() && self.edit.is_none() && !self.writing_cell() && self.board.edit.is_none() && self.board.new_col.is_none()
+            && self.s.dirty && !self.s.read_only && self.s.path.is_some() && self.edit.is_none() && !self.writing_cell() && self.board.edit.is_none() && self.board.new_col.is_none()
             && self.page_rename.is_none() && self.tb_edit.is_none() && self.band_draft.is_none() && !self.panel_snapshot && self.drag_node.is_none()
             && now >= self.autosave_pause_until && !self.save_auto() {
             // Schreibfehler: nicht in jedem Bild erneut versuchen

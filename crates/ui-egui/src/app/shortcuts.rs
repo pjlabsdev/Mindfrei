@@ -82,6 +82,14 @@ impl Mindfrei {
                     }
                 }
             }
+            Pending::Own(name) => {
+                if let Err(e) = self.s.execute("file.new", json!({"own": name})) {
+                    return self.failed(&e);
+                }
+                self.clear_saved_backups();
+                self.after_document_change();
+                self.status = crate::i18n::trf("Neue Mindmap: {}", &[&name]);
+            }
             Pending::Template(i) => {
                 if let Err(e) = self.s.execute("file.new", json!({"template": i})) {
                     return self.failed(&e);
@@ -110,7 +118,7 @@ impl Mindfrei {
 
     /// Ein Dialog oder eine Rückfrage ist offen: die Map dahinter nicht verändern.
     pub(super) fn modal_open(&self) -> bool {
-        self.password_dlg.is_some() || self.confirm || self.show_help || self.show_about || self.missing.is_some() || self.risky.is_some() || self.replace.is_some() || self.recovery.is_some() || self.formula_edit.is_some() || self.tbl.dlg.is_some() || self.tb_edit.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.synonyms.dialog_open() || self.personal_dlg.is_some() || self.review.dialog_open() || self.img_crop.is_some() || self.crash_report.is_some() || self.sheet_dlg.is_some() || self.color_dlg.is_some() || self.quick_dlg.is_some() || self.details.is_some() || self.settings_import_open()
+        self.password_dlg.is_some() || self.confirm || self.show_help || self.show_about || self.missing.is_some() || self.risky.is_some() || self.replace.is_some() || self.recovery.is_some() || self.formula_edit.is_some() || self.tbl.dlg.is_some() || self.tb_edit.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.synonyms.dialog_open() || self.personal_dlg.is_some() || self.data.dialog_open() || self.review.dialog_open() || self.img_crop.is_some() || self.crash_report.is_some() || self.sheet_dlg.is_some() || self.color_dlg.is_some() || self.quick_dlg.is_some() || self.details.is_some() || self.settings_import_open()
     }
 
     pub(super) fn shortcuts(&mut self, ctx: &egui::Context) {
@@ -173,9 +181,10 @@ impl Mindfrei {
             // Auswählen und Ordnen wie in anderen Mindmap-Programmen (genauere Tasten zuerst)
             let cmd_alt = Modifiers::COMMAND | Modifiers::ALT;
             let ctrl_m = if cfg!(target_os = "macos") { "window.minimize" } else { "node.indent" };
-            let keys: [(Modifiers, Key, &str); 10] = [
+            let keys: [(Modifiers, Key, &str); 11] = [
                 // wie „Zurück“ in Word
                 (cmd_alt, Key::Z, returning::LAST_EDIT),
+                (Modifiers::ALT, Key::ArrowLeft, link_back::ID),
                 (cmd_alt, Key::A, "select.nextLevel"),
                 (shift_cmd, Key::A, "select.sameLevel"),
                 (Modifiers::ALT, Key::A, "select.sameType"),

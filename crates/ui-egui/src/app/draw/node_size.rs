@@ -94,6 +94,13 @@ pub fn task_line(map: &Map, id: NodeId) -> Option<String> {
     (!parts.is_empty()).then(|| parts.join("  ·  "))
 }
 
+/// Zeile unter dem Text: Aufgabe, hochgerechnete Zahlen und Verweise auf Quellen.
+pub fn info_line(map: &Map, id: NodeId) -> Option<String> {
+    let own = |key: &str| map.nodes[id].prop(key).map(str::to_string);
+    let parts: Vec<String> = [task_line(map, id), own(mindfrei_core::rollup::P_LABEL), own(mindfrei_core::sources::P_CITE_LABEL)].into_iter().flatten().collect();
+    (!parts.is_empty()).then(|| parts.join("  ·  "))
+}
+
 /// Datum als „TT.MM.“; akzeptiert JJJJ-MM-TT und TT.MM.JJJJ.
 pub fn parse_date(s: &str) -> Option<(i32, u32, u32)> {
     let s = s.trim();
@@ -140,7 +147,7 @@ pub(super) fn row2_width(map: &Map, id: NodeId, text_w: &dyn Fn(&str, f32, bool)
     for t in n.tags() {
         w += text_w(&t, 11.0, false) + 14.0;
     }
-    if let Some(tl) = task_line(map, id) {
+    if let Some(tl) = info_line(map, id) {
         w += text_w(&tl, 11.5, false) + 4.0;
     }
     w

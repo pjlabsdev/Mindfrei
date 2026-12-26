@@ -203,7 +203,7 @@ impl Mindfrei {
                     if detail {
                         let map = derived.as_deref().unwrap_or(&self.s.map);
                         let mut parts = map.nodes[id].tags().into_iter().map(|tg| format!("#{tg}")).collect::<Vec<_>>();
-                        if let Some(tl) = draw::task_line(map, id) {
+                        if let Some(tl) = draw::info_line(map, id) {
                             parts.push(tl);
                         }
                         end = end.max(p.text(pos2(x, row.top() + fs * 1.45 + more), Align2::LEFT_TOP, parts.join("   "), FontId::proportional(11.5), k.dim).right());

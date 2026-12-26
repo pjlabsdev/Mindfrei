@@ -171,7 +171,7 @@ impl Mindfrei {
         // auch über Tabellen, die eigene Klickflächen haben
         let beside = zoom::pinch_beside(&ctx, area);
         if resp.contains_pointer() || beside.is_some() {
-            let (zoom_delta, scroll, hover) = ui.input(|i| (i.zoom_delta(), i.smooth_scroll_delta, beside.or(i.pointer.hover_pos())));
+            let (zoom_delta, scroll, hover) = ui.input(|i| (i.zoom_delta(), i.smooth_scroll_delta, beside.or(i.multi_touch().map(|t| t.center_pos)).or(i.pointer.hover_pos())));
             if zoom_delta != 1.0 {
                 let range = self.zoom_range();
                 let new = notch::zoomed(ui.ctx(), self.zoom).unwrap_or(self.zoom * zoom_delta).clamp(*range.start(), *range.end());
@@ -354,6 +354,7 @@ impl Mindfrei {
         // Map zeichnen
         let hits: std::collections::HashSet<NodeId> = self.hits.iter().copied().collect();
         let ring = self.ring_flow(&ctx, &layout, origin, z);
+        let dim = self.faded();
         let scene = draw::Scene {
             map: seen.as_deref().unwrap_or(&self.s.map),
             layout: &layout,
@@ -371,7 +372,7 @@ impl Mindfrei {
             sel_arrow: self.sel_arrow,
             hover: resp.hover_pos(),
             ui: true,
-            show: draw::Show { part: if flow.is_some() { draw::Part::Without(&self.flow.fresh) } else { draw::Part::All }, no_ring: ring.as_ref().map(|_| self.s.sel), no_ground: true, markup: self.s.map.has_changes().then_some(markup) },
+            show: draw::Show { part: if flow.is_some() { draw::Part::Without(&self.flow.fresh) } else { draw::Part::All }, no_ring: ring.as_ref().map(|_| self.s.sel), no_ground: true, markup: self.s.map.has_changes().then_some(markup), dim: dim.as_deref() },
         };
         // was sich seit dem letzten Bild nicht geändert hat, kommt fertig (unterwegs ändert sich alles)
         let key = (flow.is_none() && ring.is_none()).then(|| self.still_key(&layout, &lines, (area, area), &t, resp.hover_pos(), origin));
@@ -684,6 +685,9 @@ impl Mindfrei {
         // Linke Maustaste im Leeren: Auswahlrahmen; rechte/mittlere Taste oder Leertaste: Fläche verschieben
         let (primary, space) = ui.input(|i| (i.pointer.button_down(egui::PointerButton::Primary), i.key_down(Key::Space)));
         let drag_origin = ui.input(|i| i.pointer.press_origin()).or(pointer);
+        // mit dem Finger schieben: Nur ein schon ausgewählter Punkt geht mit, wie auf dem Tablet üblich
+        let finger = self.beh.finger_pans && ui.input(|i| i.any_touches());
+        let space = space || finger && !drag_origin.and_then(hit_node).is_some_and(|id| !self.no_topic() && self.targets().contains(&id));
         if resp.drag_started() && primary && !space && self.link_from.is_none() {
             self.begin_sweep(drag_origin);
         }
@@ -704,7 +708,7 @@ impl Mindfrei {
                 } else if id != root {
                     self.commit_edit();
                     self.grab(id);
-                    self.drag_snap_rest = Vec2::ZERO;
+                    (self.drag_snap_rest, self.drag_moved) = (Vec2::ZERO, Vec2::ZERO);
                     self.drag_moving = self.free_move || ui.input(|i| i.modifiers.shift);
                     self.start_group(&layout, id);
                 } else if center {
@@ -715,7 +719,7 @@ impl Mindfrei {
                     let swap = self.free_move && shift;
                     let alone = layout.kind.center_moves_alone() && ((self.beh.root_drag != behaviour::RootDrag::Map) != swap);
                     self.grab(id);
-                    self.drag_snap_rest = Vec2::ZERO;
+                    (self.drag_snap_rest, self.drag_moved) = (Vec2::ZERO, Vec2::ZERO);
                     self.drag_moving = moving;
                     self.start_group(&layout, id);
                     self.drag_map = (moving && !alone).then_some(Vec2::ZERO);
@@ -741,6 +745,10 @@ impl Mindfrei {
                 // Beim Umhängen darf der Zeiger auf das Ziel, der Ast bleibt an seiner Position.
                 if (self.s.map.nodes[id].free.is_some() || self.drag_moving) && (id == root || !onto) {
                     let d = resp.drag_delta() / z + self.drag_snap_rest;
+                    // Umschalt hält die Linie; ohne freie Lage ist die Taste schon zum Verschieben da
+                    let total = self.drag_moved + d;
+                    let straight = (keys.shift && (self.free_move || self.s.map.nodes[id].free.is_some())).then(|| drags::straight(total));
+                    let d = straight.map_or(d, |s| s - self.drag_moved);
                     let fixed: Vec<layout::Rect> = self
                         .tb_cells
                         .iter()
@@ -785,12 +793,19 @@ impl Mindfrei {
                             }
                         }
                     }
+                    let (dx, dy) = straight.map_or((dx, dy), |s| if s.y == 0.0 { (dx, d.y) } else { (d.x, dy) });
                     if (dx, dy) != (0.0, 0.0) {
                         self.shift_dragged((dx, dy));
+                        self.drag_moved += vec2(dx, dy);
+                    }
+                    if straight.is_some() {
+                        // ohne Umschalt liegt der Punkt wieder am Zeiger
+                        self.drag_snap_rest = total - self.drag_moved;
                     }
                 }
             } else if self.sweep.is_none() && self.drag_node.is_none() && self.marquee.is_none() && self.drag_bend.is_none() && self.drag_part.is_none() {
-                self.pan += resp.drag_delta();
+                // zwei Finger: Die Mitte zwischen ihnen führt, nicht der erste
+                self.pan += ui.input(|i| i.multi_touch()).map_or(resp.drag_delta(), |t| t.translation_delta);
             }
         }
         if let Some(start) = self.marquee {
@@ -900,7 +915,7 @@ impl Mindfrei {
             self.drag_group.clear();
             self.drag_map = None;
         }
-        let dialog_open = self.password_dlg.is_some() || self.confirm || self.recovery.is_some() || self.replace.is_some() || self.show_help || self.show_about || self.missing.is_some() || self.risky.is_some() || self.palette.is_some() || self.formula_edit.is_some() || self.tbl.dlg.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.synonyms.dialog_open() || self.personal_dlg.is_some() || self.review.dialog_open() || self.img_crop.is_some() || self.crash_report.is_some() || self.sheet_dlg.is_some() || self.color_dlg.is_some() || self.quick_dlg.is_some() || self.details.is_some();
+        let dialog_open = self.password_dlg.is_some() || self.confirm || self.recovery.is_some() || self.replace.is_some() || self.show_help || self.show_about || self.missing.is_some() || self.risky.is_some() || self.palette.is_some() || self.formula_edit.is_some() || self.tbl.dlg.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.synonyms.dialog_open() || self.personal_dlg.is_some() || self.data.dialog_open() || self.review.dialog_open() || self.img_crop.is_some() || self.crash_report.is_some() || self.sheet_dlg.is_some() || self.color_dlg.is_some() || self.quick_dlg.is_some() || self.details.is_some();
         if self.mini_hidden_for.is_some_and(|h| h != self.s.sel) {
             self.mini_hidden_for = None;
         }
@@ -915,6 +930,11 @@ impl Mindfrei {
                 if self.beh.mini.place.is_some() || area.contains_rect(r.expand(2.0)) {
                     self.mini_bar(ui.ctx(), r, area);
                 }
+            }
+        }
+        if !dialog_open && self.edit.is_none() && self.drag_node.is_none() {
+            if let Some(p) = layout.get(self.s.sel) {
+                self.paste_button(ui.ctx(), srect(&p.rect), area);
             }
         }
         if self.link_from.is_some() {

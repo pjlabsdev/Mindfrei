@@ -35,6 +35,7 @@ mod tab_view;
 mod controls;
 mod tab_line;
 mod tab_picture;
+mod tab_data;
 mod tab_review;
 mod font_picker;
 mod style_gallery;
@@ -66,6 +67,8 @@ use tab_picture::*;
 pub(crate) use galleries::*;
 pub use layout_gallery::*;
 pub use tab_view::*;
+use tab_data::tab_data;
+pub(super) use tab_data::{cite_style_button, views_button};
 use tab_review::*;
 use controls::*;
 pub(in crate::app) use style_gallery::*;
@@ -97,7 +100,11 @@ pub fn set_ui_dark(dark: bool) {
 
 /// Layout enthält das Aussehen der ganzen Map (Design, Text, Seite, Seitenhintergrund); das Aussehen
 /// der ausgewählten Punkte steht im Kontext-Register Format.
-pub const TABS: [&str; 8] = ["Start", "Einfügen", "Layout", "Gestalten", "Überprüfen", "Ansicht", "Folien", "Hilfe"];
+pub const TABS: [&str; 9] = ["Start", "Einfügen", "Layout", "Gestalten", "Überprüfen", "Ansicht", "Folien", "Hilfe", "Daten"];
+/// Reihenfolge in der Registerzeile: „Daten“ steht wie in Excel vor „Überprüfen“
+pub const TAB_ORDER: [usize; 9] = [0, 1, 2, 3, DATA_TAB, 4, 5, 6, 7];
+/// Register „Daten“
+pub const DATA_TAB: usize = 8;
 
 /// Kontext-Register „Schriftkopf“: steht hinter den festen Registern, nur solange der
 /// Schriftkopf gewählt ist (wie die Kopf- und Fußzeilentools in Office).
