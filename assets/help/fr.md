@@ -85,7 +85,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 - La carte repose sur un canevas que vous déplacez avec le bouton droit de la souris, en maintenant la barre d’espace ou avec les barres de défilement.
 - `⌘` plus la molette zoome ; sur un trackpad, vous pouvez aussi pincer avec deux doigts.
 - Faire glisser dans le vide trace un rectangle de sélection (réglable dans les paramètres pour déplacer le canevas à la place).
-- Un clic droit sur un sujet ou dans le vide ouvre un menu contextuel avec les commandes adaptées. Pour un sujet, couper, copier et coller viennent en premier, puis le texte, **Ajouter** (lien, commentaire, note …), **Police …** et **Paragraphe …** ; s’il contient une image, aussi **Changer l'image …** et **Enregistrer l’image …**.
+- Un clic droit sur un sujet ou dans le vide ouvre un menu contextuel avec les commandes adaptées. Pour un sujet, couper, copier et coller viennent en premier, puis le texte, **Ajouter** (lien, commentaire, note …), **Police …** et **Paragraphe …** ; s’il contient une image, aussi **Changer l'image …** et **Enregistrer l’image …**. Sur Mac, un clic avec la touche Ctrl enfoncée fait de même.
 - Une mini barre de mise en forme avec police, taille, gras et couleur apparaît au-dessus du sujet sélectionné. Faites-la glisser par les points de son bord gauche vers un emplacement fixe ; un double-clic sur ces points la ramène au sujet. Le bouton de droite la réduit en cercle, un clic sur le cercle la déploie de nouveau. Activez-la ou désactivez-la sous **Affichage › Mini barre de mise en forme**, par un clic droit sur le canevas vide (**Afficher/masquer la mini barre de mise en forme**) ou dans les paramètres, sous **Général**.
 
 ## Barre d’état et panneau latéral
@@ -139,7 +139,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 
 ## Copier, coller, dupliquer
 
-- `⌘C`, `⌘X` et `⌘V` copient, coupent et collent, toujours avec tous les sous-sujets. Les sujets copiés vont aussi dans le presse-papiers sous forme de texte en retrait, pour les coller dans d’autres programmes.
+- `⌘C`, `⌘X` et `⌘V` copient, coupent et collent, toujours avec tous les sous-sujets. Les sujets copiés vont aussi dans le presse-papiers sous forme de texte en retrait, pour les coller dans d’autres programmes. Les traitements de texte comme Word en font une vraie liste à puces à plusieurs niveaux. Inversement, les listes de Word, de LibreOffice ou du navigateur gardent leurs niveaux au collage.
 - Le texte venant d’autres programmes devient un plan au collage : chaque ligne un sujet, le retrait crée des sous-sujets. Dans les paramètres, vous pouvez choisir à la place « Comme un seul sujet » ou « Demander à chaque fois ». Les cellules copiées d’Excel deviennent un tableau dans un nouveau sujet. Une adresse web collée devient aussitôt un lien.
 - **Collage spécial** (Accueil › Coller) demande comment coller : en plan, en tableau, en un seul sujet ou en texte brut. `⇧⌥⌘V` colle directement le texte seul.
 - **Copier comme** et **Coller comme** (clic droit sur le sujet ou Accueil › Presse-papiers, flèche à côté du bouton) : copiez uniquement le texte, uniquement le sujet sans sous-sujets ou un seul contenu comme note, lien, image ou tableau. Au collage, conservez tout, prenez la mise en forme de destination, insérez uniquement le texte ou omettez les sous-sujets. L’effet de `⌘C` et `⌘V` se règle dans les paramètres.
@@ -169,7 +169,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 - La `barre d’espace` replie ou déplie la branche du sujet sélectionné. Les sujets repliés affichent un petit plus avec le nombre de sujets masqués.
 - **Affichage › Tout replier** et **Tout déplier** agissent sur toute la carte ; **Replier la branche**, à côté, seulement sur le sujet sélectionné.
 
-Avec un lecteur d’écran (VoiceOver, Narrateur de Windows, NVDA, Orca), vous entendez en vous déplaçant avec les flèches le sujet sélectionné, son niveau et le nombre de ses sous-sujets, ainsi que chaque message. Les champs et les boutons annoncent leur nom.
+Avec un lecteur d’écran (VoiceOver, Narrateur de Windows, NVDA, Orca), vous entendez en vous déplaçant avec les flèches le sujet sélectionné, son niveau et le nombre de ses sous-sujets, ainsi que chaque message. Les champs et les boutons annoncent leur nom. Quand vous changez la police, la taille ou l’alignement, vous entendez le nouveau format, par exemple « Gras : activé ».
 
 ## Zoom
 
@@ -216,7 +216,7 @@ Un sujet porte plus que son texte. Tout ce qui suit se trouve dans l’onglet **
 
 ## Image et clipart
 
-- **Image** insère une image dans le sujet. Vous pouvez aussi faire glisser un fichier image sur le sujet.
+- **Image** insère une image dans le sujet. Vous pouvez aussi faire glisser un fichier image sur le sujet. Plusieurs images ou autres fichiers déposés en une fois reçoivent chacun leur propre sous-sujet.
 - Quand un sujet a une image, le bouton propose d’autres outils : faire pivoter, retourner, rogner, taille et position de l’image par rapport au texte.
 - Tant qu’un sujet avec image est sélectionné, l’onglet **Format de l'image** apparaît après tous les autres ; un double-clic sur l’image l’ouvre. Il réunit luminosité, contraste et saturation, couleur, effets et transparence, des styles d’images prêts à l’emploi, forme, bordure et ombre, le texte de remplacement, la position par rapport au texte, la rotation, le retournement, le rognage et la taille exacte en centimètres.
 - Corrections, styles et bordures ne modifient pas l’image insérée : **Réinitialiser** la rétablit. La rotation, le rognage et **Compresser** modifient les données de l’image et s’annulent avec `⌘Z`.
@@ -298,7 +298,7 @@ Sélectionnez un sujet ou une relation. Des poignées rondes apparaissent sur la
 
 ## Police (onglet Accueil)
 
-- Police et taille de police des sujets sélectionnés. Mindfrei fournit 100 polices (sans empattement, avec empattement, chasse fixe, manuscrite, titres), pour que les cartes aient le même aspect sur tous les ordinateurs ; les polices installées sur votre ordinateur figurent en dessous. Le champ de recherche trouve aussi « Calibri » ou « Arial » et propose une police libre de mêmes largeurs. Dans le champ de taille, saisissez n’importe quel nombre de 1 à 400, y compris 11,5. Le même champ avec sa liste se trouve dans la mini-barre au-dessus du sujet sélectionné, dans la fenêtre **Police** et dans le volet **Propriétés** à droite.
+- Police et taille de police des sujets sélectionnés. Mindfrei fournit 100 polices (sans empattement, avec empattement, chasse fixe, manuscrite, titres), pour que les cartes aient le même aspect sur tous les ordinateurs ; les polices installées sur votre ordinateur figurent en dessous. Le champ de recherche trouve aussi « Calibri » ou « Arial » et propose une police libre de mêmes largeurs. Dans le champ de taille, saisissez n’importe quel nombre de 1 à 400, y compris 11,5. Le même champ avec sa liste se trouve dans la mini-barre au-dessus du sujet sélectionné, dans la fenêtre **Police** et dans le volet **Propriétés** à droite. Les cinq dernières polices choisies se trouvent en haut de la liste.
 - `⇧⌘>` et `⇧⌘<` agrandissent ou réduisent la police d’un cran ; `⌘]` et `⌘[` d’un point.
 - Gras `⌘B`, italique `⌘I`, souligné `⌘U`, barré.
 - Couleur de police et surlignage (couleur de remplissage du sujet, aussi « Aucune couleur »).
@@ -559,7 +559,7 @@ Chaque carte a sa propre fenêtre : **Nouveau** et **Ouvrir** laissent la carte 
 - **Fichier › Enregistrer sous** montre à gauche les emplacements (dossiers récents, Documents, Bureau, dossiers cloud) et à droite le nom, le type de fichier et le contenu du dossier. **Nouveau dossier** crée un dossier, **Parcourir …** ouvre la boîte de dialogue de fichiers du système. Un autre type de fichier que la carte mentale crée une copie ; la carte mentale reste ouverte.
 - Mindfrei enregistre les nouvelles cartes mentales dans **Documents**. Vous pouvez choisir un autre dossier dans les paramètres, à la page consacrée à l’enregistrement et à la récupération.
 - Mindfrei enregistre en toute sécurité : d’abord dans un fichier temporaire, qui remplace ensuite l’ancien. Un plantage pendant l’enregistrement ne détruit jamais le fichier. Si un lecteur réseau n’autorise pas le remplacement, Mindfrei écrit directement dans le fichier et garde entre-temps l’ancienne version sur votre ordinateur.
-- Avec **Enregistrement auto** dans la barre de titre, chaque modification est enregistrée immédiatement.
+- Avec **Enregistrement auto** dans la barre de titre, chaque modification est enregistrée immédiatement. Si le fichier a été déplacé, renommé ou supprimé entre-temps, Mindfrei pose la question au lieu de le recréer à l’ancien emplacement.
 - La **sauvegarde de secours** est créée toutes les quelques secondes (intervalle dans les paramètres). Après un plantage, Mindfrei propose de restaurer votre travail au prochain démarrage.
 
 **Informations** montre le nom, l’emplacement et les propriétés du fichier. **Ouvrir l’emplacement du fichier** l’affiche dans le gestionnaire de fichiers, **Copier le chemin** place son chemin dans le presse-papiers.
@@ -632,7 +632,7 @@ Sous l’aperçu, vous agrandissez et réduisez la feuille, l’affichez en larg
 
 ## Rechercher et remplacer
 
-- `⌘F` place le curseur dans la zone de recherche à droite du ruban. Les résultats sont surlignés pendant la saisie ; `Enter` passe au suivant. La liste à gauche montre toutes les occurrences, y compris dans les notes, les tableaux et les commentaires ; un clic vous y conduit.
+- `⌘F` place le curseur dans la zone de recherche à droite du ruban. Les résultats sont surlignés pendant la saisie ; `Enter` passe au suivant. La liste à gauche montre toutes les occurrences, y compris dans les notes, les tableaux et les commentaires ; un clic vous y conduit. Les guillemets droits, `'` et les espaces trouvent aussi leur forme typographique : `"port"` trouve aussi « port ».
 - `⌘H` ouvre **Rechercher et remplacer**. La fenêtre reste ouverte pendant que vous travaillez sur la carte. **Rechercher le suivant** affiche le résultat suivant, **Remplacer** modifie le sujet sélectionné et continue. **Mot entier** trouve « port », mais pas « porte ». `⇧F4` passe au résultat suivant sans la fenêtre. L’onglet **Rechercher** de la même fenêtre se contente de chercher, comme dans Word.
 
 ## Orthographe
@@ -642,15 +642,15 @@ Sous l’aperçu, vous agrandissez et réduisez la feuille, l’affichez en larg
 - **Un clic droit pendant la saisie** sur un mot souligné affiche des suggestions. Un clic sur l’une d’elles remplace le mot. En dessous se trouvent **Ignorer**, **Ajouter au dictionnaire** et le presse-papiers.
 - Mindfrei utilise les dictionnaires installés sur le système (Hunspell, par exemple de LibreOffice). Sur Mac, cela marche aussi sans eux : le système vérifie alors lui-même, comme dans Mail et Notes. Vous choisissez le dictionnaire sous **Révision › Langue**. Les mots que vous ajoutez vont dans votre dictionnaire personnel.
 - **Compter les mots** indique les sujets, mots et caractères de toute la carte ou des sujets sélectionnés.
-- **Correction automatique :** pendant la saisie, `(c)` devient ©, `-->` devient → et « DEux » devient « Deux ». `⌘Z` juste après rétablit ce que vous avez tapé. Elle se désactive sous **Fichier › Paramètres › Orthographe**.
+- **Correction automatique :** pendant la saisie, `(c)` devient ©, `-->` devient → et « DEux » devient « Deux ». Les guillemets droits deviennent ceux de la langue de votre dictionnaire : `"port"` devient « port ». `⌘Z` juste après rétablit ce que vous avez tapé. Elle se désactive sous **Fichier › Paramètres › Orthographe**.
 
 # Paramètres {#einstellungen}
 
 **Fichier › Paramètres** est divisé en rubriques. Les changements s’appliquent immédiatement.
 
-- **Général :** votre nom pour les commentaires ; apparence claire, sombre ou comme le système ; canevas ; couleur d’accentuation ; ce qui s’affiche au démarrage (le dernier fichier ouvert, la page de démarrage ou une carte vide) ; mini barre de mise en forme (activée ou non, barre ou cercle, position), animations et info-bulles, séparément pour les boutons avec libellé et pour les icônes, avec le délai en secondes. Sous **Messages**, choisissez si Mindfrei affiche la raison lorsqu’une fonction n’est pas disponible et combien de temps le message reste affiché.
+- **Général :** votre nom pour les commentaires ; apparence claire, sombre ou comme le système ; canevas ; couleur d’accentuation ; ce qui s’affiche au démarrage (le dernier fichier ouvert, la page de démarrage ou une carte vide) ; mini barre de mise en forme (activée ou non, barre ou cercle, position), animations et info-bulles, séparément pour les boutons avec libellé et pour les icônes, avec le délai en secondes. Si le système réduit les animations, elles restent désactivées ici aussi. Sous **Messages**, choisissez si Mindfrei affiche la raison lorsqu’une fonction n’est pas disponible et combien de temps le message reste affiché.
 - **Affichage :** zoom à l’ouverture (ajuster à la fenêtre ou 100 %), panneau latéral et vue d’ensemble. Sous **Cartes mentales récentes**, activez ou désactivez la liste, fixez sa longueur (1 à 50) et videz-la.
-- **Modifier :** l’effet du glisser et du double-clic sur une zone vide, ce que déplace un sujet ou le sujet central quand on le fait glisser, ce que comprend la copie et comment les sujets, le texte d’autres programmes et les images sont collés. Ainsi que la réduction des grandes images à l’insertion (1600 pixels par défaut), l’ouverture du lien d’un clic sur le signe de lien et les étapes d’annulation (10 à 1000). C’est aussi ici que vous choisissez si les cellules copiées deviennent un tableau et les adresses web collées des liens.
+- **Modifier :** l’effet du glisser et du double-clic sur une zone vide, ce que déplace un sujet ou le sujet central quand on le fait glisser, ce que comprend la copie et comment les sujets, le texte d’autres programmes et les images sont collés. Ainsi que la réduction des grandes images à l’insertion (1600 pixels par défaut), l’ouverture du lien d’un clic sur le signe de lien et les étapes d’annulation (10 à 1000). Pendant la saisie dans un sujet, Mindfrei ajoute au collage l’espace manquante après une phrase ; cela aussi peut être désactivé. C’est aussi ici que vous choisissez si les cellules copiées deviennent un tableau et les adresses web collées des liens.
 - **Orthographe :** vérification pendant la saisie, dictionnaire et correction automatique.
 - **Gantt :** ce que montre la frise chronologique (année, semaines avec ou sans « S », ligne à la date du jour) et si et comment apparaissent les barres récapitulatives (forme, couleur, avancement), ainsi que le plan de référence et les retards.
 - **Polices :** police de l’interface (ruban, menus et boîtes de dialogue) et police par défaut des nouvelles cartes, avec des exemples. Ainsi que le design personnalisé des nouvelles cartes et la mise en forme personnalisée des nouveaux sujets.

@@ -81,6 +81,12 @@ fn file_url_path(rest: &str) -> PathBuf {
     percent_decode(&rest).map(PathBuf::from).unwrap_or(plain)
 }
 
+/// Dateien aus einer Liste von Adressen, wie sie andere Programme beim Ziehen und Kopieren schicken
+/// (`text/uri-list`): eine je Zeile, `#` leitet eine Bemerkung ein. Webadressen sind keine Dateien.
+pub fn uri_list(text: &str) -> Vec<PathBuf> {
+    text.lines().filter_map(|l| l.trim().strip_prefix("file:")).map(file_url_path).collect()
+}
+
 fn percent_decode(s: &str) -> Option<String> {
     let b = s.as_bytes();
     let mut out = Vec::with_capacity(b.len());
@@ -185,6 +191,13 @@ mod tests {
         std::fs::write(dir.join("notiz.de"), "x").unwrap();
         assert_eq!(resolve("notiz.de", Some(&dir)), Some(LinkTarget::File(dir.join("notiz.de"))));
         std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn a_list_of_addresses_names_files() {
+        let text = "# Auswahl\r\nfile:///tmp/Pl%C3%A4ne%20neu/a%25.png\r\nhttps://example.org/x\r\nfile://localhost/tmp/b.pdf\r\n";
+        assert_eq!(uri_list(text), [PathBuf::from("/tmp/Pläne neu/a%.png"), PathBuf::from("/tmp/b.pdf")]);
+        assert!(uri_list("").is_empty());
     }
 
     #[test]

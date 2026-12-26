@@ -89,30 +89,43 @@ impl Mindfrei {
         }
     }
 
-    /// Die Datei hat inzwischen jemand anders geändert (z. B. ein Assistent über MCP): nicht still
-    /// überschreiben, sondern fragen.
+    /// Die Datei hat inzwischen jemand anders geändert (z. B. ein Assistent über MCP), verschoben oder
+    /// gelöscht: nicht still überschreiben oder neu anlegen, sondern fragen.
     pub(super) fn disk_conflict_dialog(&mut self, ctx: &egui::Context) {
         use dialog::{Dialog, Role};
         if !self.disk_conflict {
             return;
         }
         let name = self.title_text();
+        let (what, why, replace) = if self.disk_gone {
+            (
+                crate::i18n::trf("„{}“ wurde inzwischen verschoben, umbenannt oder gelöscht.", &[&name]),
+                crate::i18n::tr("Mindfrei legt die Datei nicht von selbst neu an, denn nach einem Verschieben gäbe es sie sonst zweimal."),
+                "Hier neu anlegen",
+            )
+        } else {
+            (
+                crate::i18n::trf("„{}“ wurde inzwischen von einem anderen Programm geändert.", &[&name]),
+                crate::i18n::tr("Beim Überschreiben gehen die Änderungen des anderen Programms verloren. Unter anderem Namen bleiben beide Fassungen erhalten."),
+                "Überschreiben",
+            )
+        };
         let r = Dialog::new("Mindfrei")
             .id("dateikonflikt")
             .width(420.0)
             .button("Unter anderem Namen speichern", Role::Default)
-            .button("Überschreiben", Role::Plain)
+            .button(replace, Role::Plain)
             .button("Abbrechen", Role::Cancel)
             .show(ctx, |ui| {
-                ui.label(crate::app::dialog::lead(ui, crate::i18n::trf("„{}“ wurde inzwischen von einem anderen Programm geändert.", &[&name])));
+                ui.label(crate::app::dialog::lead(ui, what));
                 ui.add_space(2.0);
-                dialog::hint(ui, crate::i18n::tr("Beim Überschreiben gehen die Änderungen des anderen Programms verloren. Unter anderem Namen bleiben beide Fassungen erhalten."));
+                dialog::hint(ui, why);
             });
         let choice = if r.cancel {
             Decision::Cancel
         } else if r.is("Unter anderem Namen speichern") {
             Decision::Accept
-        } else if r.is("Überschreiben") {
+        } else if r.is(replace) {
             Decision::Discard
         } else {
             return;
@@ -123,7 +136,8 @@ impl Mindfrei {
         }
     }
 
-    /// Accept: unter anderem Namen, Discard: die fremde Fassung ersetzen, Cancel: nichts speichern.
+    /// Accept: unter anderem Namen, Discard: die fremde Fassung ersetzen oder die verschwundene neu
+    /// anlegen, Cancel: nichts speichern.
     pub(super) fn resolve_disk_conflict(&mut self, choice: Decision) {
         self.disk_conflict = false;
         let saved = match choice {

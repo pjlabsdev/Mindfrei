@@ -51,7 +51,7 @@ pub(super) fn view_name(v: View) -> &'static str {
 }
 
 /// Einstellungen, die sich von selbst ändern oder unten eigens stehen
-const SKIP: &[&str] = &["recent", "recent_times", "last_file", "last_update_check", "recent_colors"];
+const SKIP: &[&str] = &["recent", "recent_times", "last_file", "last_update_check", "recent_colors", "recent_fonts"];
 
 pub(super) struct State {
     /// Name (deutsch) und Wert

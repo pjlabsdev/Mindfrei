@@ -285,6 +285,23 @@ pub fn render_pdf_multi(parts: &[(String, crate::page::Sheets)]) -> Result<Vec<u
     Ok(pdf.finish())
 }
 
+/// Gibt dem PDF einen Titel, den Anzeigeprogramme statt des Dateinamens im Fenster zeigen. Gelingt das
+/// nicht, bleibt das PDF, wie es ist.
+#[cfg(not(target_arch = "wasm32"))]
+pub(super) fn titled_pdf(pdf: Vec<u8>, title: &str) -> Vec<u8> {
+    use lopdf::{dictionary, text_string, Document, Object};
+    let with_title = || -> lopdf::Result<Vec<u8>> {
+        let mut doc = Document::load_mem(&pdf)?;
+        let info = doc.add_object(dictionary! { "Title" => text_string(title), "Creator" => text_string("Mindfrei") });
+        doc.trailer.set("Info", info);
+        doc.catalog_mut()?.set("ViewerPreferences", dictionary! { "DisplayDocTitle" => Object::Boolean(true) });
+        let mut out = Vec::with_capacity(pdf.len() + 512);
+        doc.save_to(&mut out)?;
+        Ok(out)
+    };
+    with_title().unwrap_or(pdf)
+}
+
 pub fn render_pdf(svg: &str) -> Result<Vec<u8>, String> {
     let tree = svg2pdf::usvg::Tree::from_str(svg, &svg_options_for(svg)).map_err(|e| e.to_string())?;
     svg2pdf::to_pdf(&tree, svg2pdf::ConversionOptions::default(), svg2pdf::PageOptions::default()).map_err(|e| format!("{e:?}"))

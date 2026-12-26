@@ -1,4 +1,4 @@
-//! Ablegen von Dateien, Sicherungen und Wiederherstellung nach Absturz.
+//! Sicherungen und Wiederherstellung nach Absturz.
 
 use super::*;
 
@@ -124,43 +124,6 @@ pub(super) fn orphaned_backups() -> Vec<PathBuf> {
 }
 
 impl Mindfrei {
-    /// Dateien aus dem Finder/Explorer: Bilder auf Punkte, Mindmaps öffnen, sonst als Anhang.
-    pub(in crate::app) fn handle_drops(&mut self, ctx: &egui::Context) {
-        let files = ctx.input(|i| i.raw.dropped_files.clone());
-        if files.is_empty() {
-            return;
-        }
-        let pos = ctx.input(|i| i.pointer.hover_pos());
-        let target = pos.and_then(|p| {
-            let l = self.last_layout.as_ref()?;
-            let area = self.canvas_rect?;
-            let origin = area.center() + self.pan;
-            let w = (p - origin) / self.zoom;
-            l.hit(w.x, w.y)
-        });
-        for f in files {
-            let path = f.path().to_path_buf();
-            if path.as_os_str().is_empty() {
-                continue;
-            }
-            let ext = path.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
-            let p = path.to_string_lossy().to_string();
-            if IMAGE_EXT.contains(&ext.as_str()) {
-                let id = target.unwrap_or(self.s.sel);
-                self.exec("node.image", json!({"id": id, "file": p}));
-                self.pick_topic(id);
-            } else if target.is_none() && MAP_EXT.contains(&ext.as_str()) {
-                self.request(Pending::OpenPath(p));
-            } else {
-                let id = target.unwrap_or(self.s.sel);
-                // Anhang: Link auf die Datei, Text bleibt
-                self.exec("node.set", json!({"id": id, "link": p}));
-                self.exec("node.icon", json!({"id": id, "icon": "attach"}));
-                self.pick_topic(id);
-            }
-        }
-    }
-
     /// Minütliche Sicherungskopie; beim Speichern bzw. Beenden ohne Änderungen wird sie gelöscht.
     pub(in crate::app) fn backup_tick(&mut self, ctx: &egui::Context) {
         let Some((mm, meta)) = recovery_paths(self.window) else { return };

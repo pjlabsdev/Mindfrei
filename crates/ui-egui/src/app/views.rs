@@ -71,8 +71,8 @@ impl Mindfrei {
         }
     }
 
-    fn matching(&self) -> mindfrei_core::engine::Matching {
-        mindfrei_core::engine::Matching { case: self.replace_case, word: self.replace_word }
+    fn matching(&self) -> mindfrei_core::matching::Matching {
+        mindfrei_core::matching::Matching { case: self.replace_case, word: self.replace_word }
     }
 
     /// Umschalt+F4 wie in Word: die letzte Suche ohne Fenster wiederholen.
@@ -89,7 +89,7 @@ impl Mindfrei {
     /// Kommt `find` in diesem Punkt vor, so wie das Fenster „Suchen und Ersetzen“ sucht?
     fn holds_text(&self, id: NodeId, find: &str) -> bool {
         let n = &self.s.map.nodes[id];
-        let has = |t: &str| mindfrei_core::engine::replace_text(t, find, "", false, self.matching()).is_some();
+        let has = |t: &str| !mindfrei_core::matching::ranges(t, find, self.matching()).is_empty();
         has(&n.text) || (self.replace_notes && has(&n.note))
     }
 
@@ -119,7 +119,7 @@ impl Mindfrei {
         if here && !self.replace_text(find, rep, false) {
             return;
         }
-        let again = mindfrei_core::engine::replace_text(rep, find, "", false, self.matching()).is_some();
+        let again = !mindfrei_core::matching::ranges(rep, find, self.matching()).is_empty();
         // im selben Punkt weitere Fundstellen: dort bleiben
         if here && !again && self.holds_text(self.s.sel, find) {
             return;

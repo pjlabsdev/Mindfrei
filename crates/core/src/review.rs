@@ -1,6 +1,7 @@
 //! Überprüfen: Fundstellen einer Suche mit Umgebung, Wörter zählen.
 
 use crate::engine::{always, cmd, str_param, CommandSpec, Result, Session};
+use crate::matching::{ranges, Matching};
 use crate::model::{Map, NodeId, COMMENT};
 use serde_json::{json, Value as Json};
 
@@ -28,27 +29,6 @@ pub struct Counts {
     pub chars_with_spaces: usize,
 }
 
-/// Bytebereiche aller Fundstellen, ohne Rücksicht auf Groß- und Kleinschreibung.
-fn ranges(text: &str, query: &str) -> Vec<(usize, usize)> {
-    let q: Vec<char> = query.chars().flat_map(char::to_lowercase).collect();
-    if q.is_empty() {
-        return Vec::new();
-    }
-    // kleingeschriebene Zeichen mit ihrer Stelle im Original („İ“ wird zu zwei Zeichen)
-    let low: Vec<(char, usize, usize)> = text.char_indices().flat_map(|(i, c)| c.to_lowercase().map(move |l| (l, i, i + c.len_utf8()))).collect();
-    let mut out = Vec::new();
-    let mut i = 0;
-    while i + q.len() <= low.len() {
-        if low[i..i + q.len()].iter().zip(&q).all(|(a, b)| a.0 == *b) {
-            out.push((low[i].1, low[i + q.len() - 1].2));
-            i += q.len();
-        } else {
-            i += 1;
-        }
-    }
-    out
-}
-
 fn hit(id: NodeId, field: &str, text: &str, (a, b): (usize, usize)) -> Hit {
     let flat = |s: &str| s.replace(['\n', '\t', '\u{2028}'], " ");
     let from = text[..a].char_indices().rev().nth(AROUND - 1).map_or(0, |(i, _)| i);
@@ -66,7 +46,7 @@ impl Map {
         }
         for id in self.preorder() {
             let n = &self.nodes[id];
-            let mut add = |field: &str, text: &str| out.extend(ranges(text, query).into_iter().map(|r| hit(id, field, text, r)));
+            let mut add = |field: &str, text: &str| out.extend(ranges(text, query, Matching::default()).into_iter().map(|r| hit(id, field, text, r)));
             add("text", &n.text);
             for cell in n.table.iter().flat_map(|t| t.iter().flatten()) {
                 add("cell", cell);
@@ -120,7 +100,7 @@ fn subtree(s: &Session, p: &Json) -> Result<Vec<NodeId>> {
 
 pub fn specs() -> Vec<CommandSpec> {
     vec![
-        cmd!(query "inspect.matches", "Fundstellen", ["Start", "Suchen"], None, "{query: string, limit?: number (200)} – alle Fundstellen in Text, Tabelle (cell), Notiz (note), Callout, Kommentaren (comment) und Angaben wie Tags; Groß- und Kleinschreibung egal; liefert {count, hits: [{id, path, field, before, found, after}]}", always, |s, p| {
+        cmd!(query "inspect.matches", "Fundstellen", ["Start", "Suchen"], None, "{query: string, limit?: number (200)} – alle Fundstellen in Text, Tabelle (cell), Notiz (note), Callout, Kommentaren (comment) und Angaben wie Tags; Groß- und Kleinschreibung egal, \" und ' finden auch typografische Anführungszeichen und Apostrophe; liefert {count, hits: [{id, path, field, before, found, after}]}", always, |s, p| {
             let q = str_param(p, "query").filter(|q| !q.is_empty()).ok_or("`query` fehlt")?;
             let limit = p.get("limit").and_then(Json::as_u64).unwrap_or(200) as usize;
             let hits = s.map.search(q);
@@ -157,9 +137,9 @@ mod tests {
         assert_eq!(hits[2].before, "erste Zeile zweite ");
         assert!(s.map.search("").is_empty() && s.map.search("gibt es nicht").is_empty());
         // Zeichen, die klein geschrieben länger werden, verschieben die Fundstelle nicht
-        assert_eq!(ranges("İİabc", "abc"), [(4, 7)]);
+        assert_eq!(ranges("İİabc", "abc", Matching::default()), [(4, 7)]);
         let long = "x".repeat(60) + "ziel" + &"y".repeat(60);
-        let h = hit(0, "text", &long, ranges(&long, "ziel")[0]);
+        let h = hit(0, "text", &long, ranges(&long, "ziel", Matching::default())[0]);
         assert_eq!(h.before.chars().count(), AROUND + 1);
         assert!(h.before.starts_with('…') && h.after.ends_with('…'));
     }

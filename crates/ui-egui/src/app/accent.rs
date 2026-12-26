@@ -122,7 +122,7 @@ fn fallback() -> u32 {
     }
 }
 
-fn kde() -> bool {
+pub(super) fn kde() -> bool {
     std::env::var("XDG_CURRENT_DESKTOP").map(|d| d.to_ascii_uppercase().contains("KDE")).unwrap_or(false)
 }
 
@@ -146,11 +146,17 @@ fn read_system() -> Option<Color32> {
     Some(Color32::from_rgb(v as u8, (v >> 8) as u8, (v >> 16) as u8))
 }
 
+/// Einstellungen von KDE Plasma.
+#[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
+pub(super) fn kdeglobals() -> Option<String> {
+    let dir = std::env::var_os("XDG_CONFIG_HOME").map(std::path::PathBuf::from).or_else(|| std::env::var_os("HOME").map(|h| std::path::Path::new(&h).join(".config")))?;
+    std::fs::read_to_string(dir.join("kdeglobals")).ok()
+}
+
 #[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
 fn read_system() -> Option<Color32> {
     if kde() {
-        let path = std::env::var_os("XDG_CONFIG_HOME").map(std::path::PathBuf::from).or_else(|| std::env::var_os("HOME").map(|h| std::path::Path::new(&h).join(".config")))?.join("kdeglobals");
-        let text = std::fs::read_to_string(path).ok()?;
+        let text = kdeglobals()?;
         let v = text.lines().find_map(|l| l.strip_prefix("AccentColor="))?;
         let n: Vec<u8> = v.split(',').filter_map(|x| x.trim().parse().ok()).collect();
         return (n.len() >= 3).then(|| Color32::from_rgb(n[0], n[1], n[2]));

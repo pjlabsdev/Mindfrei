@@ -99,6 +99,64 @@ fn beside<'a>(b: Bounds, labels: impl Iterator<Item = (Bounds, &'a str)>) -> Opt
     best.map(|(_, t)| t.to_string())
 }
 
+/// Aussehen des Texts im gewählten Punkt.
+#[derive(Clone, PartialEq)]
+pub(super) struct Format {
+    id: NodeId,
+    marks: [bool; 4],
+    font: String,
+    /// Punkt
+    size: f32,
+    align: Option<String>,
+    color: Option<String>,
+}
+
+impl Format {
+    pub(super) fn of(app: &Mindfrei) -> Format {
+        let (m, id) = (&app.s.map, app.s.sel);
+        let Some(n) = m.nodes.get(id).filter(|n| n.alive) else { return Format { id, marks: [false; 4], font: String::new(), size: 0.0, align: None, color: None } };
+        let depth = m.depth(id);
+        Format {
+            id,
+            marks: [m.is_bold(id, depth), n.italic, n.underline, n.strike],
+            font: n.font.clone().or_else(|| m.style.font.clone()).unwrap_or_else(|| crate::fonts::DEFAULT.into()),
+            size: crate::model::base_font_size(depth) * n.font_scale.unwrap_or(1.0),
+            align: n.align.clone(),
+            color: n.text_color.clone(),
+        }
+    }
+
+    /// „Fett ein, Schriftgröße: 14 Pt.“
+    fn changed(&self, before: &Format) -> Option<(NodeId, String)> {
+        use crate::i18n::{tr, trf};
+        let mut said = Vec::new();
+        for (i, name) in ["Fett", "Kursiv", "Unterstrichen", "Durchgestrichen"].into_iter().enumerate() {
+            if self.marks[i] != before.marks[i] {
+                said.push(trf(if self.marks[i] { "{} ein" } else { "{} aus" }, &[&tr(name)]));
+            }
+        }
+        if self.font != before.font {
+            said.push(format!("{} {}", tr("Schriftart:"), self.font));
+        }
+        if (self.size - before.size).abs() > 0.05 {
+            said.push(format!("{}: {}", tr("Schriftgröße"), trf("{} Pt.", &[&crate::i18n::localized(((self.size * 10.0).round() / 10.0).to_string())])));
+        }
+        if self.align != before.align {
+            let how = match self.align.as_deref() {
+                Some("left") => "Linksbündig",
+                Some("center") => "Zentriert",
+                Some("right") => "Rechtsbündig",
+                _ => "Automatisch",
+            };
+            said.push(format!("{} {}", tr("Ausrichtung:"), tr(how)));
+        }
+        if self.color != before.color {
+            said.push(format!("{} {}", tr("Schriftfarbe:"), self.color.as_deref().unwrap_or(tr("Automatisch"))));
+        }
+        (!said.is_empty()).then(|| (self.id, said.join(", ")))
+    }
+}
+
 /// Hört ein Vorleseprogramm mit?
 pub(super) fn listening(ctx: &egui::Context) -> bool {
     let mut on = false;
@@ -121,9 +179,18 @@ impl Mindfrei {
         }
     }
 
+    /// Merkt sich, was ein Befehl am Aussehen des gewählten Punkts geändert hat, damit es vorgelesen wird.
+    pub(super) fn say_format(&mut self, before: &Format) {
+        let now = Format::of(self);
+        self.said = if now.id == before.id { now.changed(before) } else { None };
+    }
+
     pub(super) fn spoken(&self) -> String {
         if let Some(n) = &self.notice {
             return format!("{} {}", n.head, n.why).trim().to_string();
+        }
+        if let Some((_, t)) = self.said.as_ref().filter(|s| s.0 == self.s.sel && self.backstage.is_none()) {
+            return t.clone();
         }
         // im Dateibereich und beim Schreiben spricht das Feld selbst
         let id = self.s.sel;

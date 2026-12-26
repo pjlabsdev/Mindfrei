@@ -2499,6 +2499,34 @@ Bildposition|Rechts	Droite
 Der Ausschnitt ist zu klein.	La sélection est trop petite.
 Nur eingebettete Bilder lassen sich zuschneiden (Datei › Informationen › Bilder einbetten)	Seules les images incorporées peuvent être rognées (Fichier › Informations › Incorporer les images)
 Bild in den Punkt einfügen (oder Datei auf den Punkt ziehen); mit Bild: drehen, spiegeln, zuschneiden, Größe, Lage	Insérer une image dans la rubrique (ou y glisser un fichier) ; avec image : pivoter, retourner, rogner, taille, position
+Doppelklicken, um die Zeitachse einzustellen	Double-cliquez pour régler la frise chronologique
+Zeitachse und Balken	Frise chronologique et barres
+Zeitachse und Balken …	Frise chronologique et barres …
+Gantt: Zeitachse einstellen	Gantt : régler la frise chronologique
+Zeitachse im Einzelnen einstellen: Jahr, Kalenderwochen und Heute-Linie	Régler la frise chronologique en détail : année, semaines et ligne du jour
+Gantt: Balken einstellen	Gantt : régler les barres
+Balken im Einzelnen einstellen: Form, Farbe und Fortschritt der Sammelbalken, kritischer Pfad, Überfälliges und Basisplan	Régler les barres en détail : forme, couleur et avancement des barres récapitulatives, chemin critique, retards et plan de référence
+Kritischen Pfad hervorheben	Mettre en évidence le chemin critique
+Alle Angaben zur ausgewählten Aufgabe: Termine, Verantwortlich, Fortschritt und Erinnerung	Toutes les données de la tâche sélectionnée : dates, responsable, avancement et rappel
+Zoom der Zeitskala: feste Stufen, ganzer Plan oder eigener Wert	Zoom de l’échelle de temps : niveaux fixes, plan entier ou valeur libre
+Beziehung formatieren: Beschriftung, Form, Strichart, Pfeile, Stärke und Farbe rechts im Bereich	Mettre en forme la relation : étiquette, forme, type de trait, flèches, épaisseur et couleur dans le volet de droite
+Bild formatieren	Mettre en forme l’image
+Bild formatieren: Helligkeit, Kontrast, Sättigung und Transparenz rechts im Bereich	Mettre en forme l’image : luminosité, contraste, saturation et transparence dans le volet de droite
+Alles zur Seite mit Vorschau: Papier, Ränder, Skalierung, Kopf- und Fußzeile, Rahmen und Schriftkopf	Tout sur la page avec aperçu : papier, marges, échelle, en-tête et pied de page, cadre et cartouche
+Einstellungen der Rechtschreibung: Wörterbuch und AutoKorrektur	Paramètres d’orthographe : dictionnaire et correction automatique
+Rechtschreibung und AutoKorrektur einstellen	Régler l’orthographe et la correction automatique
+Unterstreichung:	Style de soulignement :
+Einfach	Simple
+1,5 Zeilen	1,5 ligne
+Mehrfach	Multiple
+Maß:	De :
+Vorhergehender Absatz	Paragraphe précédent
+Typ:	Type :
+Statistik ({}):	Statistiques ({}) :
+Kennwort:	Mot de passe :
+Kennwort bestätigen:	Confirmer le mot de passe :
+Format:	Format :
+Inhalt:	Contenu :
 Linienführung: Kurve, verjüngt, Winkel, Winkel abgerundet, Bogen, gerade	Tracé : courbe, effilée, coude, coude arrondi, arc, droite
 Ast für\nAst	Branche par\nbranche
 Die Map wächst Punkt für Punkt in Leserichtung, mit Zeitnehmer	La carte se construit rubrique par rubrique dans l'ordre de lecture, avec chronomètre
@@ -3854,11 +3882,7 @@ Wie der Ast	Comme la branche
 Fortschritt im Sammelbalken zeigen	Afficher l’avancement dans la barre récapitulative
 Ein Sammelbalken reicht vom ersten Start bis zum letzten Ende aller Aufgaben unter einem Thema.	Une barre récapitulative va du premier début à la dernière fin de toutes les tâches d’un sujet.
 Gilt auch für Druck und Export. Ein Doppelklick auf die Zeitachse der Gantt-Ansicht öffnet dieselben Einstellungen.	S’applique aussi à l’impression et à l’export. Un double-clic sur la frise chronologique de la vue Gantt ouvre les mêmes paramètres.
-Doppelklicken, um die Zeitachse einzustellen	Double-cliquez pour régler la frise chronologique
-Zeitachse und Balken	Frise chronologique et barres
-Zeitachse und Balken …	Frise chronologique et barres …
 Gantt: Sammelbalken ein/aus	Gantt : barres récapitulatives oui/non
-Gantt: Zeitachse einstellen	Gantt : régler la frise chronologique
 Anzeige	Affichage
 Name, Aussehen und Start von Mindfrei festlegen.	Définir votre nom, l’apparence et le démarrage de Mindfrei.
 Festlegen, was im Fenster zu sehen ist.	Choisir ce qui est affiché dans la fenêtre.
@@ -4572,7 +4596,6 @@ Zeitskala: jeder Tag einzeln	Échelle de temps : chaque jour
 Zeitskala: Wochen gut lesbar	Échelle de temps : semaines bien lisibles
 Zeitskala: viele Monate auf einen Blick	Échelle de temps : de nombreux mois en un coup d’œil
 Den ganzen Plan ins Fenster einpassen; stufenlos mit ⌘ und Mausrad	Ajuster le plan entier à la fenêtre ; en continu avec ⌘ et la molette
-Zeitachse im Einzelnen einstellen: Jahr, Kalenderwochen und Heute-Linie	Régler la frise chronologique en détail : année, semaines et ligne du jour
 Balken über zusammengehörigen Aufgaben, vom ersten Start bis zum letzten Ende	Barres au-dessus des tâches liées, du premier début à la dernière fin
 Überfälliges rot	Retards en rouge
 Aufgaben, deren Ende vorbei ist und die noch nicht fertig sind, rot zeigen	Afficher en rouge les tâches dont la fin est passée et qui ne sont pas terminées
@@ -4656,29 +4679,21 @@ Es ist nur ein Fenster offen	Une seule fenêtre est ouverte
 Im Browser gibt es nur ein Fenster	Dans le navigateur, il n’y a qu’une fenêtre
 Neue und geöffnete Mindmaps in einem eigenen Fenster zeigen	Afficher les cartes nouvelles ou ouvertes dans leur propre fenêtre
 So bleiben mehrere Mindmaps nebeneinander offen. Ausgeschaltet ersetzt eine neue oder geöffnete Mindmap die bisherige im selben Fenster.	Plusieurs cartes restent ainsi ouvertes côte à côte. Si l’option est désactivée, une carte nouvelle ou ouverte remplace la carte actuelle dans la même fenêtre.
-Gantt: Balken einstellen	Gantt : régler les barres
-Balken im Einzelnen einstellen: Form, Farbe und Fortschritt der Sammelbalken, kritischer Pfad, Überfälliges und Basisplan	Régler les barres en détail : forme, couleur et avancement des barres récapitulatives, chemin critique, retards et plan de référence
-Kritischen Pfad hervorheben	Mettre en évidence le chemin critique
-Alle Angaben zur ausgewählten Aufgabe: Termine, Verantwortlich, Fortschritt und Erinnerung	Toutes les données de la tâche sélectionnée : dates, responsable, avancement et rappel
-Zoom der Zeitskala: feste Stufen, ganzer Plan oder eigener Wert	Zoom de l’échelle de temps : niveaux fixes, plan entier ou valeur libre
-Beziehung formatieren: Beschriftung, Form, Strichart, Pfeile, Stärke und Farbe rechts im Bereich	Mettre en forme la relation : étiquette, forme, type de trait, flèches, épaisseur et couleur dans le volet de droite
-Bild formatieren	Mettre en forme l’image
-Bild formatieren: Helligkeit, Kontrast, Sättigung und Transparenz rechts im Bereich	Mettre en forme l’image : luminosité, contraste, saturation et transparence dans le volet de droite
-Alles zur Seite mit Vorschau: Papier, Ränder, Skalierung, Kopf- und Fußzeile, Rahmen und Schriftkopf	Tout sur la page avec aperçu : papier, marges, échelle, en-tête et pied de page, cadre et cartouche
-Einstellungen der Rechtschreibung: Wörterbuch und AutoKorrektur	Paramètres d’orthographe : dictionnaire et correction automatique
-Rechtschreibung und AutoKorrektur einstellen	Régler l’orthographe et la correction automatique
-Unterstreichung:	Style de soulignement :
-Einfach	Simple
-1,5 Zeilen	1,5 ligne
-Mehrfach	Multiple
-Maß:	De :
-Vorhergehender Absatz	Paragraphe précédent
-Typ:	Type :
-Statistik ({}):	Statistiques ({}) :
-Kennwort:	Mot de passe :
-Kennwort bestätigen:	Confirmer le mot de passe :
-Format:	Format :
-Inhalt:	Contenu :
+Nicht gespeichert: Die Datei liegt nicht mehr an ihrem Ort	Non enregistré : le fichier n’est plus à son emplacement
+„{}“ wurde inzwischen verschoben, umbenannt oder gelöscht.	« {} » a été déplacé, renommé ou supprimé entre-temps.
+Mindfrei legt die Datei nicht von selbst neu an, denn nach einem Verschieben gäbe es sie sonst zweimal.	Mindfrei ne recrée pas le fichier de lui-même : après un déplacement, il existerait sinon en double.
+Hier neu anlegen	Recréer ici
+Beim Einfügen fehlendes Leerzeichen nach einem Satz ergänzen	Ajouter au collage l’espace manquante après une phrase
+Gilt beim Schreiben in einem Punkt, wenn Text direkt hinter einen Punkt, ein Ausrufezeichen oder ein Fragezeichen kommt. Adressen und Zahlen bleiben unverändert.	S’applique pendant la saisie dans un sujet, lorsque le texte arrive juste après un point, un point d’exclamation ou un point d’interrogation. Les adresses et les nombres restent inchangés.
+Reduziert das System Bewegungen (Bedienungshilfen), bleiben sie auch hier aus. Dann blinkt auch die Schreibmarke nicht.	Si le système réduit les animations (accessibilité), elles restent désactivées ici aussi. Le curseur de texte ne clignote alors pas non plus.
+Dateien als Unterpunkte	Fichiers en sous-sujets
+{} Dateien hinzugefügt	{} fichiers ajoutés
+Diese Bilder ließen sich nicht lesen: {}	Ces images n’ont pas pu être lues : {}
+Gerade Anführungszeichen durch typografische ersetzen	Remplacer les guillemets droits par des guillemets typographiques
+Beim Schreiben wird "so" zu „so“ und geht's zu geht’s. Welche Zeichen es sind, richtet sich nach der Sprache des Wörterbuchs.	Pendant la saisie, "port" devient « port » et l'eau devient l’eau. Les signes dépendent de la langue du dictionnaire.
+{} ein	{} : activé
+{} aus	{} : désactivé
+keine Dateien	aucun fichier
 Tabelle eingefügt	Tableau collé
 Zu viele Zellen für eine Tabelle, als Gliederung eingefügt	Trop de cellules pour un tableau, collé comme plan
 Die Zwischenablage enthält Zellen einer Tabelle. Wie sollen sie eingefügt werden?	Le presse-papiers contient des cellules de tableau. Comment les coller ?

@@ -2499,6 +2499,34 @@ Bildposition|Rechts	Derecha
 Der Ausschnitt ist zu klein.	La selección es demasiado pequeña.
 Nur eingebettete Bilder lassen sich zuschneiden (Datei › Informationen › Bilder einbetten)	Solo se pueden recortar imágenes incrustadas (Archivo › Información › Incrustar imágenes)
 Bild in den Punkt einfügen (oder Datei auf den Punkt ziehen); mit Bild: drehen, spiegeln, zuschneiden, Größe, Lage	Insertar una imagen en el tema (o arrastrar un archivo); con imagen: girar, voltear, recortar, tamaño, posición
+Doppelklicken, um die Zeitachse einzustellen	Doble clic para configurar la línea de tiempo
+Zeitachse und Balken	Línea de tiempo y barras
+Zeitachse und Balken …	Línea de tiempo y barras …
+Gantt: Zeitachse einstellen	Gantt: configurar línea de tiempo
+Zeitachse im Einzelnen einstellen: Jahr, Kalenderwochen und Heute-Linie	Configurar en detalle la línea de tiempo: año, semanas y línea de hoy
+Gantt: Balken einstellen	Gantt: configurar barras
+Balken im Einzelnen einstellen: Form, Farbe und Fortschritt der Sammelbalken, kritischer Pfad, Überfälliges und Basisplan	Configurar las barras en detalle: forma, color y progreso de las barras de resumen, ruta crítica, tareas atrasadas y línea base
+Kritischen Pfad hervorheben	Resaltar la ruta crítica
+Alle Angaben zur ausgewählten Aufgabe: Termine, Verantwortlich, Fortschritt und Erinnerung	Todos los datos de la tarea seleccionada: fechas, responsable, progreso y recordatorio
+Zoom der Zeitskala: feste Stufen, ganzer Plan oder eigener Wert	Zoom de la escala de tiempo: niveles fijos, plan completo o valor propio
+Beziehung formatieren: Beschriftung, Form, Strichart, Pfeile, Stärke und Farbe rechts im Bereich	Dar formato a la relación: etiqueta, forma, tipo de trazo, flechas, grosor y color en el panel derecho
+Bild formatieren	Dar formato a la imagen
+Bild formatieren: Helligkeit, Kontrast, Sättigung und Transparenz rechts im Bereich	Dar formato a la imagen: brillo, contraste, saturación y transparencia en el panel derecho
+Alles zur Seite mit Vorschau: Papier, Ränder, Skalierung, Kopf- und Fußzeile, Rahmen und Schriftkopf	Todo sobre la página con vista previa: papel, márgenes, escala, encabezado y pie, marco y cajetín
+Einstellungen der Rechtschreibung: Wörterbuch und AutoKorrektur	Ajustes de ortografía: diccionario y autocorrección
+Rechtschreibung und AutoKorrektur einstellen	Configurar ortografía y autocorrección
+Unterstreichung:	Estilo de subrayado:
+Einfach	Sencillo
+1,5 Zeilen	1,5 líneas
+Mehrfach	Múltiple
+Maß:	En:
+Vorhergehender Absatz	Párrafo anterior
+Typ:	Tipo:
+Statistik ({}):	Estadísticas ({}):
+Kennwort:	Contraseña:
+Kennwort bestätigen:	Confirmar contraseña:
+Format:	Formato:
+Inhalt:	Contenido:
 Linienführung: Kurve, verjüngt, Winkel, Winkel abgerundet, Bogen, gerade	Trazado: curva, afilada, ángulo, ángulo redondeado, arco, recta
 Ast für\nAst	Rama por\nrama
 Die Map wächst Punkt für Punkt in Leserichtung, mit Zeitnehmer	El mapa crece tema a tema en orden de lectura, con cronómetro
@@ -3854,11 +3882,7 @@ Wie der Ast	Como la rama
 Fortschritt im Sammelbalken zeigen	Mostrar el progreso en la barra de resumen
 Ein Sammelbalken reicht vom ersten Start bis zum letzten Ende aller Aufgaben unter einem Thema.	Una barra de resumen va del primer inicio al último fin de todas las tareas de un tema.
 Gilt auch für Druck und Export. Ein Doppelklick auf die Zeitachse der Gantt-Ansicht öffnet dieselben Einstellungen.	También se aplica a la impresión y la exportación. Un doble clic en la línea de tiempo de la vista Gantt abre la misma configuración.
-Doppelklicken, um die Zeitachse einzustellen	Doble clic para configurar la línea de tiempo
-Zeitachse und Balken	Línea de tiempo y barras
-Zeitachse und Balken …	Línea de tiempo y barras …
 Gantt: Sammelbalken ein/aus	Gantt: barras de resumen sí/no
-Gantt: Zeitachse einstellen	Gantt: configurar línea de tiempo
 Anzeige	Visualización
 Name, Aussehen und Start von Mindfrei festlegen.	Definir su nombre, el aspecto y el inicio de Mindfrei.
 Festlegen, was im Fenster zu sehen ist.	Elegir qué se muestra en la ventana.
@@ -4572,7 +4596,6 @@ Zeitskala: jeder Tag einzeln	Escala de tiempo: cada día
 Zeitskala: Wochen gut lesbar	Escala de tiempo: semanas bien legibles
 Zeitskala: viele Monate auf einen Blick	Escala de tiempo: muchos meses de un vistazo
 Den ganzen Plan ins Fenster einpassen; stufenlos mit ⌘ und Mausrad	Ajustar todo el plan a la ventana; sin pasos con ⌘ y la rueda del ratón
-Zeitachse im Einzelnen einstellen: Jahr, Kalenderwochen und Heute-Linie	Configurar en detalle la línea de tiempo: año, semanas y línea de hoy
 Balken über zusammengehörigen Aufgaben, vom ersten Start bis zum letzten Ende	Barras sobre tareas relacionadas, del primer inicio al último fin
 Überfälliges rot	Atrasos en rojo
 Aufgaben, deren Ende vorbei ist und die noch nicht fertig sind, rot zeigen	Mostrar en rojo las tareas cuyo fin ha pasado y que no están terminadas
@@ -4656,29 +4679,21 @@ Es ist nur ein Fenster offen	Solo hay una ventana abierta
 Im Browser gibt es nur ein Fenster	En el navegador solo hay una ventana
 Neue und geöffnete Mindmaps in einem eigenen Fenster zeigen	Mostrar los mapas nuevos y abiertos en su propia ventana
 So bleiben mehrere Mindmaps nebeneinander offen. Ausgeschaltet ersetzt eine neue oder geöffnete Mindmap die bisherige im selben Fenster.	Así quedan abiertos varios mapas a la vez. Si está desactivado, un mapa nuevo o abierto sustituye al actual en la misma ventana.
-Gantt: Balken einstellen	Gantt: configurar barras
-Balken im Einzelnen einstellen: Form, Farbe und Fortschritt der Sammelbalken, kritischer Pfad, Überfälliges und Basisplan	Configurar las barras en detalle: forma, color y progreso de las barras de resumen, ruta crítica, tareas atrasadas y línea base
-Kritischen Pfad hervorheben	Resaltar la ruta crítica
-Alle Angaben zur ausgewählten Aufgabe: Termine, Verantwortlich, Fortschritt und Erinnerung	Todos los datos de la tarea seleccionada: fechas, responsable, progreso y recordatorio
-Zoom der Zeitskala: feste Stufen, ganzer Plan oder eigener Wert	Zoom de la escala de tiempo: niveles fijos, plan completo o valor propio
-Beziehung formatieren: Beschriftung, Form, Strichart, Pfeile, Stärke und Farbe rechts im Bereich	Dar formato a la relación: etiqueta, forma, tipo de trazo, flechas, grosor y color en el panel derecho
-Bild formatieren	Dar formato a la imagen
-Bild formatieren: Helligkeit, Kontrast, Sättigung und Transparenz rechts im Bereich	Dar formato a la imagen: brillo, contraste, saturación y transparencia en el panel derecho
-Alles zur Seite mit Vorschau: Papier, Ränder, Skalierung, Kopf- und Fußzeile, Rahmen und Schriftkopf	Todo sobre la página con vista previa: papel, márgenes, escala, encabezado y pie, marco y cajetín
-Einstellungen der Rechtschreibung: Wörterbuch und AutoKorrektur	Ajustes de ortografía: diccionario y autocorrección
-Rechtschreibung und AutoKorrektur einstellen	Configurar ortografía y autocorrección
-Unterstreichung:	Estilo de subrayado:
-Einfach	Sencillo
-1,5 Zeilen	1,5 líneas
-Mehrfach	Múltiple
-Maß:	En:
-Vorhergehender Absatz	Párrafo anterior
-Typ:	Tipo:
-Statistik ({}):	Estadísticas ({}):
-Kennwort:	Contraseña:
-Kennwort bestätigen:	Confirmar contraseña:
-Format:	Formato:
-Inhalt:	Contenido:
+Nicht gespeichert: Die Datei liegt nicht mehr an ihrem Ort	No se guardó: el archivo ya no está en su sitio
+„{}“ wurde inzwischen verschoben, umbenannt oder gelöscht.	«{}» se ha movido, renombrado o eliminado mientras tanto.
+Mindfrei legt die Datei nicht von selbst neu an, denn nach einem Verschieben gäbe es sie sonst zweimal.	Mindfrei no vuelve a crear el archivo por su cuenta: si solo se movió, habría dos.
+Hier neu anlegen	Crear de nuevo aquí
+Beim Einfügen fehlendes Leerzeichen nach einem Satz ergänzen	Añadir al pegar el espacio que falta después de una frase
+Gilt beim Schreiben in einem Punkt, wenn Text direkt hinter einen Punkt, ein Ausrufezeichen oder ein Fragezeichen kommt. Adressen und Zahlen bleiben unverändert.	Se aplica al escribir en un tema, cuando el texto queda justo detrás de un punto, un signo de exclamación o de interrogación. Las direcciones y los números no cambian.
+Reduziert das System Bewegungen (Bedienungshilfen), bleiben sie auch hier aus. Dann blinkt auch die Schreibmarke nicht.	Si el sistema reduce el movimiento (accesibilidad), aquí tampoco hay animaciones. Entonces tampoco parpadea el cursor de texto.
+Dateien als Unterpunkte	Archivos como subtemas
+{} Dateien hinzugefügt	{} archivos añadidos
+Diese Bilder ließen sich nicht lesen: {}	No se pudieron leer estas imágenes: {}
+Gerade Anführungszeichen durch typografische ersetzen	Reemplazar las comillas rectas por tipográficas
+Beim Schreiben wird "so" zu „so“ und geht's zu geht’s. Welche Zeichen es sind, richtet sich nach der Sprache des Wörterbuchs.	Al escribir, "sol" pasa a ser “sol” y l'Hospitalet pasa a ser l’Hospitalet. Los signos dependen del idioma del diccionario.
+{} ein	{}: activado
+{} aus	{}: desactivado
+keine Dateien	no hay archivos
 Tabelle eingefügt	Tabla pegada
 Zu viele Zellen für eine Tabelle, als Gliederung eingefügt	Demasiadas celdas para una tabla, pegado como esquema
 Die Zwischenablage enthält Zellen einer Tabelle. Wie sollen sie eingefügt werden?	El portapapeles contiene celdas de una tabla. ¿Cómo deben pegarse?

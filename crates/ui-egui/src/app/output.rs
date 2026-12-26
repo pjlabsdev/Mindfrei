@@ -188,7 +188,9 @@ impl Mindfrei {
         let svgs = self.drawn(sel, kind == "pdf" || sel.on_sheet)?;
         if kind == "pdf" {
             let parts: Vec<(String, crate::page::Sheets)> = svgs.into_iter().filter_map(|(s, sh)| sh.map(|sh| (s, sh))).collect();
-            return Ok(vec![render_pdf_multi(&parts)?]);
+            let topic = self.s.map.nodes[self.s.map.root].text.split_whitespace().collect::<Vec<_>>().join(" ");
+            let title = if topic.is_empty() { self.doc_name() } else { topic };
+            return Ok(vec![titled_pdf(render_pdf_multi(&parts)?, &title)]);
         }
         // ein ganzes Blatt soll sich drucken lassen; PostScript rechnet fest mit zwei Punkten je Einheit
         let dpi = if sel.on_sheet && !matches!(kind, "eps" | "ps") { SHEET_DPI / 72.0 } else { 2.0 };

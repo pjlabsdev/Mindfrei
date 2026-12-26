@@ -33,6 +33,7 @@ impl Mindfrei {
         if self.edit.is_none() {
             return;
         }
+        self.space_before_paste(ctx);
         // gilt dem, was die AutoKorrektur eben ersetzt hat; sonst gehört Strg+Z dem Textfeld
         if ctx.input(|i| i.modifiers.matches_exact(Modifiers::COMMAND) && i.key_pressed(Key::Z)) && self.undo_auto_fix(ctx) {
             ctx.input_mut(|i| i.consume_key(Modifiers::COMMAND, Key::Z));
@@ -42,6 +43,24 @@ impl Mindfrei {
                 self.run_while_writing(id);
             }
         }
+    }
+
+    /// Ergänzt vor eingefügtem Text das Leerzeichen, das hinter dem Satzende davor fehlt.
+    fn space_before_paste(&self, ctx: &egui::Context) {
+        let Some(e) = self.edit.as_ref().filter(|_| self.beh.paste_spacing) else { return };
+        if !ctx.input(|i| i.events.iter().any(|e| matches!(e, egui::Event::Paste(_)))) {
+            return;
+        }
+        let state = ctx.memory(|m| m.focused()).and_then(|f| egui::text_edit::TextEditState::load(ctx, f));
+        let Some(at) = state.and_then(|s| s.cursor.char_range()).map(|r| usize::from(r.primary.index).min(usize::from(r.secondary.index))) else { return };
+        let before: String = e.text.chars().take(at).collect();
+        ctx.input_mut(|i| {
+            if let Some(egui::Event::Paste(t)) = i.events.iter_mut().find(|e| matches!(e, egui::Event::Paste(_))) {
+                if mindfrei_core::autocorrect::space_missing(&before, t) {
+                    t.insert(0, ' ');
+                }
+            }
+        });
     }
 
     fn run_while_writing(&mut self, id: &str) {

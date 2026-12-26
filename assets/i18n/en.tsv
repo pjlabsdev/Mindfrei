@@ -2499,6 +2499,34 @@ Bildposition|Rechts	Right
 Der Ausschnitt ist zu klein.	The selection is too small.
 Nur eingebettete Bilder lassen sich zuschneiden (Datei › Informationen › Bilder einbetten)	Only embedded pictures can be cropped (File › Info › Embed pictures)
 Bild in den Punkt einfügen (oder Datei auf den Punkt ziehen); mit Bild: drehen, spiegeln, zuschneiden, Größe, Lage	Insert a picture into the topic (or drag a file onto it); with a picture: rotate, flip, crop, size, position
+Doppelklicken, um die Zeitachse einzustellen	Double-click to set up the timeline
+Zeitachse und Balken	Timeline and bars
+Zeitachse und Balken …	Timeline and bars …
+Gantt: Zeitachse einstellen	Gantt: set up timeline
+Zeitachse im Einzelnen einstellen: Jahr, Kalenderwochen und Heute-Linie	Set up the timeline in detail: year, calendar weeks and today line
+Gantt: Balken einstellen	Gantt: set up bars
+Balken im Einzelnen einstellen: Form, Farbe und Fortschritt der Sammelbalken, kritischer Pfad, Überfälliges und Basisplan	Set up the bars in detail: shape, color and progress of the summary bars, critical path, overdue tasks and baseline
+Kritischen Pfad hervorheben	Highlight critical path
+Alle Angaben zur ausgewählten Aufgabe: Termine, Verantwortlich, Fortschritt und Erinnerung	All details of the selected task: dates, owner, progress and reminder
+Zoom der Zeitskala: feste Stufen, ganzer Plan oder eigener Wert	Zoom of the time scale: fixed steps, whole plan or your own value
+Beziehung formatieren: Beschriftung, Form, Strichart, Pfeile, Stärke und Farbe rechts im Bereich	Format the relationship: label, shape, dash style, arrows, width and color in the pane on the right
+Bild formatieren	Format picture
+Bild formatieren: Helligkeit, Kontrast, Sättigung und Transparenz rechts im Bereich	Format the picture: brightness, contrast, saturation and transparency in the pane on the right
+Alles zur Seite mit Vorschau: Papier, Ränder, Skalierung, Kopf- und Fußzeile, Rahmen und Schriftkopf	Everything about the page with a preview: paper, margins, scaling, header and footer, frame and title block
+Einstellungen der Rechtschreibung: Wörterbuch und AutoKorrektur	Spelling settings: dictionary and AutoCorrect
+Rechtschreibung und AutoKorrektur einstellen	Set up spelling and AutoCorrect
+Unterstreichung:	Underline style:
+Einfach	Single
+1,5 Zeilen	1.5 lines
+Mehrfach	Multiple
+Maß:	At:
+Vorhergehender Absatz	Previous paragraph
+Typ:	Type:
+Statistik ({}):	Statistics ({}):
+Kennwort:	Password:
+Kennwort bestätigen:	Confirm password:
+Format:	Format:
+Inhalt:	Content:
 Linienführung: Kurve, verjüngt, Winkel, Winkel abgerundet, Bogen, gerade	Line routing: curve, tapered, elbow, rounded elbow, arc, straight
 Ast für\nAst	Branch by\nbranch
 Die Map wächst Punkt für Punkt in Leserichtung, mit Zeitnehmer	The map grows topic by topic in reading order, with a timer
@@ -3854,11 +3882,7 @@ Wie der Ast	Same as branch
 Fortschritt im Sammelbalken zeigen	Show progress in the summary bar
 Ein Sammelbalken reicht vom ersten Start bis zum letzten Ende aller Aufgaben unter einem Thema.	A summary bar runs from the first start to the last end of all tasks below a topic.
 Gilt auch für Druck und Export. Ein Doppelklick auf die Zeitachse der Gantt-Ansicht öffnet dieselben Einstellungen.	Also applies to printing and export. Double-clicking the timeline in the Gantt view opens the same settings.
-Doppelklicken, um die Zeitachse einzustellen	Double-click to set up the timeline
-Zeitachse und Balken	Timeline and bars
-Zeitachse und Balken …	Timeline and bars …
 Gantt: Sammelbalken ein/aus	Gantt: summary bars on/off
-Gantt: Zeitachse einstellen	Gantt: set up timeline
 Anzeige	Display
 Name, Aussehen und Start von Mindfrei festlegen.	Set your name, the appearance and how Mindfrei starts.
 Festlegen, was im Fenster zu sehen ist.	Choose what is shown in the window.
@@ -4572,7 +4596,6 @@ Zeitskala: jeder Tag einzeln	Time scale: every single day
 Zeitskala: Wochen gut lesbar	Time scale: weeks easy to read
 Zeitskala: viele Monate auf einen Blick	Time scale: many months at a glance
 Den ganzen Plan ins Fenster einpassen; stufenlos mit ⌘ und Mausrad	Fit the whole plan into the window; steplessly with ⌘ and the mouse wheel
-Zeitachse im Einzelnen einstellen: Jahr, Kalenderwochen und Heute-Linie	Set up the timeline in detail: year, calendar weeks and today line
 Balken über zusammengehörigen Aufgaben, vom ersten Start bis zum letzten Ende	Bars above related tasks, from the first start to the last end
 Überfälliges rot	Overdue in red
 Aufgaben, deren Ende vorbei ist und die noch nicht fertig sind, rot zeigen	Show tasks in red whose end has passed and that are not finished
@@ -4656,29 +4679,21 @@ Es ist nur ein Fenster offen	Only one window is open
 Im Browser gibt es nur ein Fenster	There is only one window in the browser
 Neue und geöffnete Mindmaps in einem eigenen Fenster zeigen	Show new and opened mind maps in their own window
 So bleiben mehrere Mindmaps nebeneinander offen. Ausgeschaltet ersetzt eine neue oder geöffnete Mindmap die bisherige im selben Fenster.	This keeps several mind maps open side by side. When turned off, a new or opened mind map replaces the current one in the same window.
-Gantt: Balken einstellen	Gantt: set up bars
-Balken im Einzelnen einstellen: Form, Farbe und Fortschritt der Sammelbalken, kritischer Pfad, Überfälliges und Basisplan	Set up the bars in detail: shape, color and progress of the summary bars, critical path, overdue tasks and baseline
-Kritischen Pfad hervorheben	Highlight critical path
-Alle Angaben zur ausgewählten Aufgabe: Termine, Verantwortlich, Fortschritt und Erinnerung	All details of the selected task: dates, owner, progress and reminder
-Zoom der Zeitskala: feste Stufen, ganzer Plan oder eigener Wert	Zoom of the time scale: fixed steps, whole plan or your own value
-Beziehung formatieren: Beschriftung, Form, Strichart, Pfeile, Stärke und Farbe rechts im Bereich	Format the relationship: label, shape, dash style, arrows, width and color in the pane on the right
-Bild formatieren	Format picture
-Bild formatieren: Helligkeit, Kontrast, Sättigung und Transparenz rechts im Bereich	Format the picture: brightness, contrast, saturation and transparency in the pane on the right
-Alles zur Seite mit Vorschau: Papier, Ränder, Skalierung, Kopf- und Fußzeile, Rahmen und Schriftkopf	Everything about the page with a preview: paper, margins, scaling, header and footer, frame and title block
-Einstellungen der Rechtschreibung: Wörterbuch und AutoKorrektur	Spelling settings: dictionary and AutoCorrect
-Rechtschreibung und AutoKorrektur einstellen	Set up spelling and AutoCorrect
-Unterstreichung:	Underline style:
-Einfach	Single
-1,5 Zeilen	1.5 lines
-Mehrfach	Multiple
-Maß:	At:
-Vorhergehender Absatz	Previous paragraph
-Typ:	Type:
-Statistik ({}):	Statistics ({}):
-Kennwort:	Password:
-Kennwort bestätigen:	Confirm password:
-Format:	Format:
-Inhalt:	Content:
+Nicht gespeichert: Die Datei liegt nicht mehr an ihrem Ort	Not saved: the file is no longer in its place
+„{}“ wurde inzwischen verschoben, umbenannt oder gelöscht.	“{}” has since been moved, renamed or deleted.
+Mindfrei legt die Datei nicht von selbst neu an, denn nach einem Verschieben gäbe es sie sonst zweimal.	Mindfrei does not create the file again by itself, because after a move there would otherwise be two of it.
+Hier neu anlegen	Create again here
+Beim Einfügen fehlendes Leerzeichen nach einem Satz ergänzen	Add a missing space after a sentence when pasting
+Gilt beim Schreiben in einem Punkt, wenn Text direkt hinter einen Punkt, ein Ausrufezeichen oder ein Fragezeichen kommt. Adressen und Zahlen bleiben unverändert.	Applies while writing in a topic, when text lands directly after a period, an exclamation mark or a question mark. Addresses and numbers stay unchanged.
+Reduziert das System Bewegungen (Bedienungshilfen), bleiben sie auch hier aus. Dann blinkt auch die Schreibmarke nicht.	If the system reduces motion (accessibility settings), animations stay off here too. The text cursor then does not blink either.
+Dateien als Unterpunkte	Files as subtopics
+{} Dateien hinzugefügt	{} files added
+Diese Bilder ließen sich nicht lesen: {}	These pictures could not be read: {}
+Gerade Anführungszeichen durch typografische ersetzen	Replace straight quotes with typographic ones
+Beim Schreiben wird "so" zu „so“ und geht's zu geht’s. Welche Zeichen es sind, richtet sich nach der Sprache des Wörterbuchs.	While typing, "so" becomes “so” and it's becomes it’s. Which characters are used depends on the language of the dictionary.
+{} ein	{} on
+{} aus	{} off
+keine Dateien	no files
 Tabelle eingefügt	Table pasted
 Zu viele Zellen für eine Tabelle, als Gliederung eingefügt	Too many cells for a table, pasted as an outline
 Die Zwischenablage enthält Zellen einer Tabelle. Wie sollen sie eingefügt werden?	The clipboard contains table cells. How should they be pasted?
