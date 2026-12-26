@@ -9,7 +9,7 @@ type Seat = (Option<NodeId>, Dir, usize, bool);
 /// Aufbau, zu dem eine Führung gehört: Punkte (Reihenfolge wie `layout.placed`) und Beziehungen.
 #[derive(Clone)]
 pub(super) struct Form {
-    shape: Shape,
+    shape: (Shape, Option<Shape>),
     seats: Vec<(NodeId, Seat)>,
     arrows: Vec<(NodeId, NodeId)>,
 }
@@ -17,7 +17,7 @@ pub(super) struct Form {
 impl Form {
     pub(super) fn of(layout: &Layout, map: &Map) -> Form {
         Form {
-            shape: map.style.shape,
+            shape: (map.style.shape, map.style.main_shape),
             seats: layout.placed.iter().map(|p| (p.id, (map.nodes[p.id].parent, p.dir, p.depth, layout.link(p.id).is_some()))).collect(),
             arrows: map.arrows.iter().map(|a| (a.from, a.to)).collect(),
         }

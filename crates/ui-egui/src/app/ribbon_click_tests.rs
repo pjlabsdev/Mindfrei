@@ -245,3 +245,85 @@ fn current_design_is_shown_in_the_ribbon() {
     p.app.exec("style.design", json!({"name": name}));
     assert!(shows(&mut p));
 }
+
+/// Umriss eines Themas im Bild: Rechtecke (Größe, Rundung, Füllung, Rand) und Linien an seinem Platz.
+fn drawn(app: &mut Mindfrei, id: NodeId) -> String {
+    let ctx = app.ctx.clone().unwrap();
+    let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, SCREEN)), ..Default::default() };
+    let mut out = ctx.run_ui(input, |ui| app.frame_ui(ui));
+    out.textures_delta.clear();
+    let area = app.canvas_rect.unwrap();
+    let r = app.last_layout.as_ref().unwrap().get(id).unwrap().rect;
+    let at = Rect::from_min_size(area.center() + app.pan + vec2(r.x, r.y) * app.zoom, vec2(r.w, r.h) * app.zoom);
+    fn look(s: &egui::Shape, at: Rect, to: &mut Vec<String>) {
+        let inside = |b: Rect| at.expand(4.0).contains_rect(b);
+        match s {
+            egui::Shape::Rect(x) if inside(x.rect) => to.push(format!("Kasten {:?} {:?} {:?}", x.corner_radius, x.fill, x.stroke)),
+            egui::Shape::Path(x) if inside(s.visual_bounding_rect()) => to.push(format!("Linie {} {:?}", x.points.len(), x.stroke)),
+            egui::Shape::LineSegment { stroke, .. } if inside(s.visual_bounding_rect()) => to.push(format!("Linie {stroke:?}")),
+            egui::Shape::Vec(v) => v.iter().for_each(|s| look(s, at, to)),
+            _ => {}
+        }
+    }
+    let mut to = Vec::new();
+    out.shapes.iter().for_each(|s| look(&s.shape, at, &mut to));
+    to.join("\n")
+}
+
+/// Neu › Vorlage, dann im Register Gestalten jede Form anklicken: Jedes Thema außer der Mitte sieht
+/// danach anders aus, auch wenn die Vorlage nur Hauptthemen hat.
+#[test]
+fn every_shape_changes_every_topic_of_every_template() {
+    let mut app = app(Map::new("Mitte"));
+    app.mini_toolbar = false;
+    for i in 1..crate::templates::TEMPLATES.len() {
+        app.s.execute("file.new", json!({"template": i})).unwrap();
+        app.ribbon_tab = 3;
+        app.deselected = Some(app.s.sel);
+        for _ in 0..3 {
+            frame(&mut app, vec![], Modifiers::NONE);
+        }
+        app.run("view.fit");
+        for _ in 0..3 {
+            frame(&mut app, vec![], Modifiers::NONE);
+        }
+        // alles im Bild, und in jedem Durchgang derselbe Zoom: sonst unterschieden sich schon die Strichstärken
+        app.zoom *= 0.7;
+        app.pan *= 0.7;
+        let zoom = app.zoom;
+        let ids: Vec<NodeId> = app.s.map.preorder().into_iter().filter(|&n| n != app.s.map.root).collect();
+        let mut seen: Vec<Vec<String>> = vec![ids.iter().map(|&n| drawn(&mut app, n)).collect()];
+        for shape in crate::model::Shape::ALL {
+            let at = text_pos(&mut app, shape.label()).unwrap_or_else(|| panic!("Schaltfläche {}", shape.label()));
+            click(&mut app, at);
+            assert_eq!(app.s.map.style.one_shape(), Some(shape), "Vorlage {i}");
+            let now: Vec<String> = ids.iter().map(|&n| drawn(&mut app, n)).collect();
+            assert_eq!(app.zoom, zoom);
+            for (k, id) in ids.iter().enumerate() {
+                // Hauptthemen sind anfangs gefüllte Blöcke, Unterpunkte unterstrichen
+                let same = seen.iter().enumerate().skip(1).any(|(_, was)| was[k] == now[k]);
+                assert_eq!(now[k].is_empty(), shape == crate::model::Shape::Plain, "Vorlage {i}, {}: Thema {id}\n{}", shape.label(), now[k]);
+                assert!(!same, "Vorlage {i}, {}: Thema {id} sieht aus wie zuvor\n{}", shape.label(), now[k]);
+            }
+            seen.push(now);
+        }
+    }
+}
+
+/// Auch das zentrale Thema nimmt jede eigene Form an; ohne Kasten bleibt sein Text lesbar.
+#[test]
+fn the_center_takes_every_own_shape() {
+    let mut app = app(Map::new("Mitte"));
+    app.mini_toolbar = false;
+    let root = app.s.map.root;
+    let mut seen = Vec::new();
+    for shape in crate::model::Shape::ALL {
+        app.exec("node.shape", json!({"id": root, "shape": shape.id()}));
+        for _ in 0..3 {
+            frame(&mut app, vec![], Modifiers::NONE);
+        }
+        let now = drawn(&mut app, root);
+        assert!(!seen.contains(&now), "{}: {now}", shape.label());
+        seen.push(now);
+    }
+}

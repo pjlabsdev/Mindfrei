@@ -5,7 +5,8 @@ use crate::model::{LineStyle, MapStyle, Shape};
 
 #[derive(Clone, PartialEq, Debug)]
 pub(in crate::app) struct MapLook {
-    pub shape: Shape,
+    /// None = Haupt- und Unterthemen verschieden
+    pub shape: Option<Shape>,
     pub line: LineStyle,
     pub colored: bool,
     pub rainbow: bool,
@@ -18,14 +19,14 @@ const LINES: [LineStyle; 6] = [LineStyle::Curve, LineStyle::Taper, LineStyle::El
 
 impl MapLook {
     pub fn of(st: &MapStyle) -> Self {
-        MapLook { shape: st.shape, line: st.line, colored: st.colored_lines, rainbow: st.rainbow, numbering: st.numbering, spacing: (st.spacing * 100.0).round() }
+        MapLook { shape: st.one_shape(), line: st.line, colored: st.colored_lines, rainbow: st.rainbow, numbering: st.numbering, spacing: (st.spacing * 100.0).round() }
     }
 
     /// Parameter für `style.set`: nur Geändertes (eine eigene Form löst z. B. das Design).
     pub fn params(&self, old: &MapLook) -> Option<Json> {
         let mut p = serde_json::Map::new();
-        if self.shape != old.shape {
-            p.insert("shape".into(), json!(self.shape.id()));
+        if let Some(s) = self.shape.filter(|_| self.shape != old.shape) {
+            p.insert("shape".into(), json!(s.id()));
         }
         if self.line != old.line {
             p.insert("line".into(), json!(self.line.id()));
@@ -45,7 +46,7 @@ impl MapLook {
         heading(ui, "Form");
         ui.horizontal_wrapped(|ui| {
             for s in Shape::ALL {
-                ui.sys_radio_value(&mut self.shape, s, tr(s.label()));
+                ui.sys_radio_value(&mut self.shape, Some(s), tr(s.label()));
             }
         });
         section(ui, "Linie");

@@ -54,7 +54,7 @@ Das Menüband bündelt alle Befehle in Registern. Jedes Register hat Gruppen, zu
 - **Start:** Rückgängig, Zwischenablage, Schriftart, Absatz, Formatvorlagen und Bearbeiten.
 - **Einfügen:** Punkte, Verbindungen, Inhalte wie Notiz, Aufgabe oder Formel, Tabelle, Illustrationen (Bild, Clipart, Symbole), Kopf- und Fußzeile.
 - **Layout:** Designvorlagen, Farben, Schrift der Map, Seite und Papier, Seitenhintergrund.
-- **Gestalten:** Anordnung der Äste, Abstände, Form und Linienführung.
+- **Gestalten:** Anordnung der Äste, Abstände, Form und Linienführung. Die Form gilt für alle Themen außer dem zentralen; einem einzelnen Thema geben Sie im Register **Format** eine eigene.
 - **Überprüfen:** Rechtschreibung, Wörter zählen, Kommentare, Versionen und Schutz.
 - **Ansicht:** Mindmap, Gliederung, Gantt, Brainstorming, Kanban, Fokus, Hell und Dunkel, Anzeigen, Zoom, Ein- und Ausklappen und Makros.
 - **Folien:** Folien anlegen, ordnen und präsentieren.
@@ -407,7 +407,7 @@ Ein Klick auf **Papier** (Layout › Seite) öffnet das Register **Papierformat*
 
 Der kleine Pfeil rechts unten in der Gruppe **Anzeigen** (Register **Ansicht**) öffnet das Register **Raster**. Es erscheint auch, sobald Sie das Raster einschalten, und bleibt offen, bis Sie Esc drücken oder **Raster schließen** wählen. **Vorlagen** wie Kariert oder Millimeterpapier stellen Art, Abstand und Hauptlinien auf einmal ein. In den anderen Ansichten ist das Register ausgeblendet, zurück in der Mindmap ist es wieder da.
 
-- **Abstand** und **Hauptlinien:** Rasterweite in Millimetern und jede wievielte Linie kräftiger ist.
+- **Abstand** und **Hauptlinien:** Rasterweite in Millimetern und jede wievielte Linie kräftiger ist. Das Raster steht in jeder Zoomstufe in genau dieser Weite; sehr weit herausgezoomt blenden sich zu dichte Linien und Punkte aus.
 - **Farbe** und **Deckkraft:** passend zum Papier oder eigene Farbe. Auf Wunsch erscheint das Raster auch in Druck, PDF und Bildern.
 - **Am Raster ausrichten:** Frei verschobene Punkte rasten beim Ziehen ein. Strg bzw. ⌘ beim Ziehen setzt es aus.
 - **Jetzt ausrichten:** legt die ausgewählten Punkte oder die ganze Map auf das Raster. **Als Standard** übernimmt dieses Raster für alle neuen Maps, **Zurücksetzen** stellt die Werte ab Werk wieder her.

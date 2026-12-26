@@ -6,7 +6,11 @@ use super::*;
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct MapStyle {
     pub layout: LayoutKind,
+    /// Form der Unterpunkte (ab Ebene 2)
     pub shape: Shape,
+    /// Form der Hauptthemen und freien Themen; None = gefüllte Blöcke
+    #[serde(default)]
+    pub main_shape: Option<Shape>,
     pub line: LineStyle,
     /// Hauptäste und Unterpunkte durchnummerieren (1., 1.1 …)
     pub numbering: bool,
@@ -72,11 +76,25 @@ pub(super) fn yes() -> bool {
 
 impl Default for MapStyle {
     fn default() -> Self {
-        MapStyle { layout: LayoutKind::Mindmap, shape: Shape::Underline, line: LineStyle::Curve, numbering: false, rainbow: true, colored_lines: true, theme: None, page: None, spacing: 1.0, grid: true, grid_setup: Default::default(), background: None, font: None, watermark: None, watermark_look: Default::default(), hand_drawn: false, texture: None, sketch_fill: None, gradient: None, design: None, palette: None }
+        MapStyle { layout: LayoutKind::Mindmap, shape: Shape::Underline, main_shape: None, line: LineStyle::Curve, numbering: false, rainbow: true, colored_lines: true, theme: None, page: None, spacing: 1.0, grid: true, grid_setup: Default::default(), background: None, font: None, watermark: None, watermark_look: Default::default(), hand_drawn: false, texture: None, sketch_fill: None, gradient: None, design: None, palette: None }
     }
 }
 
 impl MapStyle {
+    /// Form, die alle Themen außer der Mitte haben; None = Haupt- und Unterthemen verschieden
+    pub fn one_shape(&self) -> Option<Shape> {
+        self.main_shape.filter(|m| *m == self.shape && self.design.is_none())
+    }
+
+    /// Sitzt die Linie eines Punkts dieser Ebene am unteren Rand (Unterstrich)?
+    pub fn underlined(&self, depth: usize) -> bool {
+        match depth {
+            0 => false,
+            1 => self.main_shape == Some(Shape::Underline),
+            _ => self.shape == Shape::Underline,
+        }
+    }
+
     pub fn encode(&self) -> String {
         let mut s = format!(
             "layout={};shape={};line={};numbering={};rainbow={};coloredLines={}",
@@ -87,6 +105,9 @@ impl MapStyle {
             self.rainbow,
             self.colored_lines
         );
+        if let Some(m) = self.main_shape {
+            s.push_str(&format!(";mainShape={}", m.id()));
+        }
         if let Some(t) = &self.theme {
             s.push_str(&format!(";theme={}", t.replace([';', '='], "")));
         }
@@ -141,6 +162,7 @@ impl MapStyle {
             match k.trim() {
                 "layout" => st.layout = LayoutKind::parse(v).unwrap_or(st.layout),
                 "shape" => st.shape = Shape::parse(v).unwrap_or(st.shape),
+                "mainShape" => st.main_shape = Shape::parse(v),
                 "line" => st.line = LineStyle::parse(v).unwrap_or(st.line),
                 "numbering" => st.numbering = v.trim() == "true",
                 "rainbow" => st.rainbow = v.trim() != "false",
