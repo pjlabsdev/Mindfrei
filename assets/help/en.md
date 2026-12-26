@@ -86,7 +86,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 - `⌘` plus the mouse wheel zooms; on a trackpad you can also pinch with two fingers.
 - Dragging on empty space draws a selection box (you can switch this to moving the canvas in the settings).
 - Right-clicking a topic or empty space opens a context menu with the matching commands. For a topic, cut, copy and paste come first, followed by text, **Add** (link, comment, note …), **Font …** and **Paragraph …**; if it has a picture, also **Change picture …** and **Save picture …**.
-- A mini toolbar with font, size, bold and color appears above the selected topic. Drag it by the dots at its left edge to a fixed place; double-click the dots to bring it back to the topic. The button on the right collapses it to a circle, and a click on the circle expands it again. Turn it on or off by right-clicking the empty canvas (**Mini toolbar on/off**) or in the settings under **General**.
+- A mini toolbar with font, size, bold and color appears above the selected topic. Drag it by the dots at its left edge to a fixed place; double-click the dots to bring it back to the topic. The button on the right collapses it to a circle, and a click on the circle expands it again. Turn it on or off under **View › Mini toolbar**, by right-clicking the empty canvas (**Mini toolbar on/off**) or in the settings under **General**.
 
 ## Status bar and side panel
 
@@ -195,6 +195,7 @@ The interface and the canvas can be set separately:
 
 - **Grid:** grid in the background. Switching it on opens the **Grid** tab with all settings; if the grid is already on, the small arrow at the bottom right of the group opens it (chapter “Design, colors and page”).
 - **Overview map:** small overview at the bottom right. Grid and overview map exist only in the Mind map view; in the other views both check boxes are grayed out.
+- **Mini toolbar:** shows the mini toolbar at the selected topic or hides it completely, even when it is collapsed to a circle. It also exists only in the Mind map view.
 - **Properties:** side panel with all details of the selected topic.
 
 # Content on topics {#inhalte}
