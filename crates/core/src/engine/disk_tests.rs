@@ -57,7 +57,7 @@ fn save_as_asks_before_replacing_another_file() {
 }
 
 #[test]
-fn protected_and_deleted_files_still_save() {
+fn protected_files_still_save() {
     let d = folder("schutz");
     let f = d.join("plan.mm");
     let mut s = Session { password: Some("geheim".into()), ..Default::default() };
@@ -67,9 +67,30 @@ fn protected_and_deleted_files_still_save() {
     let mut o = Session::open_with(&f, Some("geheim")).unwrap();
     o.save_to(f.clone()).unwrap();
     assert_eq!(s.save_to(f.clone()).unwrap_err(), CHANGED_ON_DISK);
-    std::fs::remove_file(&f).unwrap();
-    s.save_to(f.clone()).unwrap();
     std::fs::remove_dir_all(d).unwrap();
+}
+
+/// Verschoben oder gelöscht: Am alten Ort entsteht keine zweite Fassung, solange es niemand verlangt.
+#[test]
+fn a_moved_file_does_not_come_back_by_itself() {
+    let d = folder("verschoben");
+    let (f, moved) = (d.join("plan.mm"), d.join("woanders.mm"));
+    let mut s = Session::default();
+    s.save_to(f.clone()).unwrap();
+    std::fs::rename(&f, &moved).unwrap();
+    s.execute("node.addMain", json!({"text": "neu"})).unwrap();
+    assert!(s.execute("file.save", json!({})).unwrap_err().ends_with(GONE_FROM_DISK));
+    assert!(!f.exists() && s.dirty && mains(&moved).is_empty());
+    s.execute("file.save", json!({"overwrite": true})).unwrap();
+    assert_eq!(mains(&f), ["neu"]);
+    // danach ist die Datei wieder bekannt
+    s.execute("file.save", json!({})).unwrap();
+    // ein anderer Ort war nie bekannt und geht ohne Rückfrage
+    std::fs::remove_file(&f).unwrap();
+    s.execute("file.saveAs", json!({"path": d.join("neu.mm").to_string_lossy()})).unwrap();
+    // fehlt der ganze Ordner (Laufwerk getrennt), nennt die Meldung den Ordner
+    std::fs::remove_dir_all(&d).unwrap();
+    assert!(s.execute("file.save", json!({})).unwrap_err().contains("ihren Ordner gibt es nicht"));
 }
 
 #[test]

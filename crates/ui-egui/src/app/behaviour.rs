@@ -162,6 +162,8 @@ pub(super) struct Behaviour {
     pub(super) auto_symbols: bool,
     /// beim Schreiben zwei Großbuchstaben am Wortanfang korrigieren
     pub(super) auto_capitals: bool,
+    /// fehlt beim Einfügen das Leerzeichen nach dem Satzende, eins ergänzen
+    pub(super) paste_spacing: bool,
     /// ein PDF nach dem Erstellen gleich öffnen
     pub(super) open_pdf: bool,
     /// neue und geöffnete Mindmaps bekommen ein eigenes Fenster, statt die offene zu ersetzen
@@ -198,6 +200,7 @@ impl Default for Behaviour {
             mini: MiniBar::default(),
             auto_symbols: true,
             auto_capitals: true,
+            paste_spacing: true,
             open_pdf: true,
             own_window: true,
             save_dir: None,

@@ -331,8 +331,13 @@ impl Mindfrei {
                 }
                 true
             }
+            Err(e) if e == crate::engine::GONE_FROM_DISK => {
+                (self.disk_conflict, self.disk_gone) = (true, true);
+                self.status = crate::i18n::tr("Nicht gespeichert: Die Datei liegt nicht mehr an ihrem Ort").into();
+                false
+            }
             Err(e) if e == crate::engine::CHANGED_ON_DISK => {
-                self.disk_conflict = true;
+                (self.disk_conflict, self.disk_gone) = (true, false);
                 self.status = crate::i18n::tr("Nicht gespeichert: Die Datei wurde von einem anderen Programm geändert").into();
                 false
             }

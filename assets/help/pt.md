@@ -139,7 +139,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 
 ## Copiar, colar, duplicar
 
-- `⌘C`, `⌘X` e `⌘V` copiam, recortam e colam, sempre com todos os subtópicos. Tópicos copiados também vão para a área de transferência como texto recuado, para colar em outros programas.
+- `⌘C`, `⌘X` e `⌘V` copiam, recortam e colam, sempre com todos os subtópicos. Tópicos copiados também vão para a área de transferência como texto recuado, para colar em outros programas. Processadores de texto como o Word os transformam em uma lista com marcadores e níveis.
 - Texto de outros programas vira esquema ao ser colado: cada linha um tópico, o recuo cria subtópicos. Nas configurações você pode escolher em vez disso “Como um tópico” ou “Perguntar sempre”.
 - **Colar especial** (Página Inicial › Colar) pergunta como colar: como esquema, como tabela, como um único tópico ou como texto simples. `⇧⌥⌘V` cola diretamente só o texto.
 - **Copiar como** e **Colar como** (clique direito no tópico ou Página Inicial › Área de transferência, seta ao lado do botão): copie somente o texto, somente o tópico sem subtópicos ou um único conteúdo como nota, link, imagem ou tabela. Ao colar, mantenha tudo, use a formatação de destino, insira somente o texto ou omita os subtópicos. O que `⌘C` e `⌘V` fazem é definido nas configurações.
@@ -558,7 +558,7 @@ Cada mapa tem sua própria janela: **Novo** e **Abrir** mantêm o atual aberto. 
 - **Arquivo › Salvar como** mostra à esquerda os locais (pastas recentes, Documentos, Área de Trabalho, pastas na nuvem) e à direita o nome, o tipo de arquivo e o conteúdo da pasta. **Nova pasta** cria uma pasta, **Procurar …** abre a caixa de arquivos do sistema. Um tipo diferente de mapa mental cria uma cópia; o mapa mental continua aberto.
 - O Mindfrei salva novos mapas mentais em **Documentos**. Você pode escolher outra pasta nas configurações, na página de salvamento e recuperação.
 - O Mindfrei salva com segurança: primeiro em um arquivo temporário, que depois substitui o anterior. Uma falha durante o salvamento nunca destrói o arquivo.
-- Com o **Salvamento automático** na barra de título, cada alteração é salva imediatamente.
+- Com o **Salvamento automático** na barra de título, cada alteração é salva imediatamente. Se o arquivo foi movido, renomeado ou excluído nesse meio-tempo, o Mindfrei pergunta em vez de recriá-lo no lugar antigo.
 - A **cópia de recuperação** é criada a cada poucos segundos (o intervalo fica nas configurações). Após uma falha, o Mindfrei oferece restaurar o trabalho na próxima inicialização.
 
 **Informações** mostra o nome, o local e as propriedades do arquivo. **Abrir local do arquivo** mostra o arquivo no gerenciador de arquivos, **Copiar caminho** copia o caminho para a área de transferência.
@@ -647,9 +647,9 @@ Abaixo da pré-visualização você amplia e reduz a folha, mostra a largura da 
 
 **Arquivo › Configurações** é dividido em seções. As alterações valem na hora.
 
-- **Geral:** seu nome para comentários; aparência clara, escura ou do sistema; área de trabalho; cor de destaque; o que aparece ao iniciar (o último arquivo aberto, a página inicial ou um mapa vazio); minibarra de formatação (ativada ou não, barra ou círculo, posição), animações e dicas de tela, separadamente para botões com texto e para ícones, além do tempo de espera em segundos. Em **Avisos** você escolhe se o Mindfrei mostra o motivo quando uma função não está disponível e por quanto tempo o aviso fica na tela.
+- **Geral:** seu nome para comentários; aparência clara, escura ou do sistema; área de trabalho; cor de destaque; o que aparece ao iniciar (o último arquivo aberto, a página inicial ou um mapa vazio); minibarra de formatação (ativada ou não, barra ou círculo, posição), animações e dicas de tela, separadamente para botões com texto e para ícones, além do tempo de espera em segundos. Se o sistema reduz os movimentos, as animações também ficam desativadas aqui. Em **Avisos** você escolhe se o Mindfrei mostra o motivo quando uma função não está disponível e por quanto tempo o aviso fica na tela.
 - **Exibição:** zoom ao abrir (ajustar à janela ou 100 %), painel lateral e mapa geral. Em **Mapas mentais recentes** você ativa ou desativa a lista, define o tamanho (1 a 50) e a limpa.
-- **Editar:** o que arrastar e clicar duas vezes em uma área vazia fazem, o que arrastar um tópico e o tópico central move, o que copiar inclui e como tópicos, texto de outros programas e imagens são colados. Além disso, se imagens grandes são reduzidas ao inserir (1600 pixels por padrão), se clicar no sinal de link abre o link e as etapas para desfazer (10 a 1000).
+- **Editar:** o que arrastar e clicar duas vezes em uma área vazia fazem, o que arrastar um tópico e o tópico central move, o que copiar inclui e como tópicos, texto de outros programas e imagens são colados. Além disso, se imagens grandes são reduzidas ao inserir (1600 pixels por padrão), se clicar no sinal de link abre o link e as etapas para desfazer (10 a 1000). Enquanto você escreve em um tópico, o Mindfrei adiciona ao colar o espaço que falta depois de uma frase; isso também pode ser desativado.
 - **Ortografia:** verificação ao digitar, dicionário e correção automática.
 - **Gantt:** o que a linha do tempo mostra (ano, semanas com ou sem “S”, linha no dia de hoje) e se e como as barras de resumo aparecem (forma, cor, progresso), além da linha de base e dos atrasos.
 - **Fontes:** fonte da interface (faixa de opções, menus e caixas de diálogo) e fonte padrão de novos mapas, com amostras.

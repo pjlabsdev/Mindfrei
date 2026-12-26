@@ -2504,6 +2504,7 @@ dependencies = [
 name = "mindfrei-ui-egui"
 version = "0.6.3"
 dependencies = [
+ "arboard",
  "chrono",
  "eframe",
  "egui",

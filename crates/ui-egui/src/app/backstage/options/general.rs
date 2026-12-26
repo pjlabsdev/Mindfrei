@@ -40,7 +40,7 @@ pub(super) fn general(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             app.beh.mini.place = None;
         }
     });
-    check(ui, k, &mut app.animations, "Animationen beim Klicken zeigen", None);
+    check(ui, k, &mut app.animations, "Animationen beim Klicken zeigen", Some("Reduziert das System Bewegungen (Bedienungshilfen), bleiben sie auch hier aus. Dann blinkt auch die Schreibmarke nicht."));
     check(ui, k, &mut app.beh.tip_buttons, "Infotext über Schaltflächen mit Beschriftung zeigen", Some("Der Infotext erklärt, was eine Schaltfläche oder ein Symbol tut, sobald die Maus darüber ruht."));
     check(ui, k, &mut app.beh.tip_icons, "Infotext über Symbolen ohne Beschriftung zeigen", None);
     Row::new("Infotext erscheint nach:").under(app.beh.tip_buttons || app.beh.tip_icons).show(ui, k, |ui| {

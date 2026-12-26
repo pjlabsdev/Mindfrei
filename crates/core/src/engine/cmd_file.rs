@@ -62,7 +62,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             label: "Speichern",
             menu: &["Datei"],
             shortcut: Some("Cmd+S"),
-            params: "{overwrite?: bool} – hat ein anderes Programm die Datei seit dem Öffnen geändert, wird nur mit overwrite gespeichert",
+            params: "{overwrite?: bool} – hat ein anderes Programm die Datei seit dem Öffnen geändert, verschoben oder gelöscht, wird nur mit overwrite gespeichert",
             enabled: always,
             run: |s, p| {
                 let Some(path) = s.path.clone() else {

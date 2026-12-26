@@ -23,7 +23,7 @@ pub use clipboard::*;
 pub use helpers::*;
 pub use history::History;
 pub(crate) use session::node_at;
-pub use session::CHANGED_ON_DISK;
+pub use session::{CHANGED_ON_DISK, GONE_FROM_DISK};
 
 /// Rückgängig-Schritte, wenn nichts anderes eingestellt ist.
 pub const MAX_UNDO: usize = 200;

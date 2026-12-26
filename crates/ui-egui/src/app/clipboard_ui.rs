@@ -6,6 +6,10 @@ use crate::app::{icons::Icon, syslook::icon_item};
 use mindfrei_core::engine::Part;
 use std::sync::Arc;
 
+mod rich;
+#[cfg(test)]
+pub(super) use rich::last_html;
+
 /// Bilder, die auf eine Antwort der System-Zwischenablage gewartet wird (sonst zählt die eigene).
 const WAIT_FRAMES: u8 = 3;
 const EMPTY: &str = "Die Zwischenablage ist leer";
@@ -69,6 +73,7 @@ impl Mindfrei {
         if !self.multi.is_empty() {
             params["ids"] = json!(self.targets());
         }
+        params["html"] = json!(true);
         let Some(v) = self.exec(cmd, params) else { return false };
         self.clip.image = None;
         self.status = if cmd == "edit.cut" { "Ausgeschnitten".into() } else { "Kopiert".into() };
@@ -84,7 +89,10 @@ impl Mindfrei {
         if let Some(t) = v["text"].as_str() {
             self.last_copy = t.to_string();
             if let Some(ctx) = &self.ctx {
-                ctx.copy_text(t.to_string());
+                if rich::copy(ctx, t, v["html"].as_str()) && crate::devlog::on() {
+                    // egui weiß davon nichts, das Protokoll sieht sonst nur dessen Aufträge
+                    devmode::note_copied(self, t);
+                }
             }
         }
         true

@@ -194,13 +194,16 @@ pub fn window() -> ViewportBuilder {
     }
 }
 
-/// Ein Fenster wie das gezeigte, ein Stück versetzt.
+/// Ein Fenster wie das gezeigte, ein Stück versetzt; aus einem maximierten wieder ein maximiertes.
 fn beside(ctx: &egui::Context) -> ViewportBuilder {
-    let (inner, outer, screen, whole) = ctx.input(|i| {
+    let (inner, outer, screen, maximized, whole) = ctx.input(|i| {
         let v = i.viewport();
-        (v.inner_rect, v.outer_rect, v.monitor_size, v.maximized == Some(true) || v.fullscreen == Some(true))
+        (v.inner_rect, v.outer_rect, v.monitor_size, v.maximized == Some(true), v.fullscreen == Some(true))
     });
     let w = window();
+    if maximized && !whole {
+        return w.with_maximized(true);
+    }
     let Some(size) = inner.map(|r| r.size()).filter(|s| !whole && s.x >= 760.0 && s.y >= 500.0) else { return w };
     let w = w.with_inner_size(size);
     let at = outer.map(|r| r.min + STEP);
@@ -213,7 +216,11 @@ fn beside(ctx: &egui::Context) -> ViewportBuilder {
 
 /// Wayland kann Fenster nicht verstecken.
 fn cannot_hide() -> bool {
-    cfg!(target_os = "linux") && ["WAYLAND_DISPLAY", "WAYLAND_SOCKET"].iter().any(|v| std::env::var_os(v).is_some_and(|v| !v.is_empty()))
+    cfg!(target_os = "linux") && on_wayland()
+}
+
+pub(super) fn on_wayland() -> bool {
+    ["WAYLAND_DISPLAY", "WAYLAND_SOCKET"].iter().any(|v| std::env::var_os(v).is_some_and(|v| !v.is_empty()))
 }
 
 impl Slot {

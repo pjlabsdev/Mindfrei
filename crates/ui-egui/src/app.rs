@@ -89,6 +89,7 @@ mod output;
 mod edit_menu;
 mod editing;
 mod exact;
+mod feel;
 mod in_turn;
 mod notch;
 mod shortcuts;
@@ -334,6 +335,8 @@ pub struct Mindfrei {
     autosave_pause_until: f64,
     /// Speichern ist gescheitert, weil ein anderes Programm die Datei geändert hat: Rückfrage offen
     disk_conflict: bool,
+    /// … und zwar, weil sie nicht mehr an ihrem Ort liegt
+    disk_gone: bool,
     last_heartbeat: f64,
     drag_moving: bool,
     /// Ganze Map wird gezogen: bisheriger Versatz in Weltkoordinaten

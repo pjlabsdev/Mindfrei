@@ -4655,3 +4655,10 @@ Es ist nur ein Fenster offen	Only one window is open
 Im Browser gibt es nur ein Fenster	There is only one window in the browser
 Neue und geöffnete Mindmaps in einem eigenen Fenster zeigen	Show new and opened mind maps in their own window
 So bleiben mehrere Mindmaps nebeneinander offen. Ausgeschaltet ersetzt eine neue oder geöffnete Mindmap die bisherige im selben Fenster.	This keeps several mind maps open side by side. When turned off, a new or opened mind map replaces the current one in the same window.
+Nicht gespeichert: Die Datei liegt nicht mehr an ihrem Ort	Not saved: the file is no longer in its place
+„{}“ wurde inzwischen verschoben, umbenannt oder gelöscht.	“{}” has since been moved, renamed or deleted.
+Mindfrei legt die Datei nicht von selbst neu an, denn nach einem Verschieben gäbe es sie sonst zweimal.	Mindfrei does not create the file again by itself, because after a move there would otherwise be two of it.
+Hier neu anlegen	Create again here
+Beim Einfügen fehlendes Leerzeichen nach einem Satz ergänzen	Add a missing space after a sentence when pasting
+Gilt beim Schreiben in einem Punkt, wenn Text direkt hinter einen Punkt, ein Ausrufezeichen oder ein Fragezeichen kommt. Adressen und Zahlen bleiben unverändert.	Applies while writing in a topic, when text lands directly after a period, an exclamation mark or a question mark. Addresses and numbers stay unchanged.
+Reduziert das System Bewegungen (Bedienungshilfen), bleiben sie auch hier aus. Dann blinkt auch die Schreibmarke nicht.	If the system reduces motion (accessibility settings), animations stay off here too. The text cursor then does not blink either.

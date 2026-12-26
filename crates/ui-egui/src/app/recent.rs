@@ -5,6 +5,9 @@
 
 use super::*;
 
+#[cfg(not(target_arch = "wasm32"))]
+pub(super) mod there;
+
 impl Mindfrei {
     /// Datei oben in die Liste setzen; ausgeschaltet merkt sich Mindfrei nichts.
     pub(super) fn remember(&mut self, path: &std::path::Path) {

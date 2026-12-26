@@ -270,6 +270,47 @@ pub fn parse_outline(text: &str) -> Vec<Map> {
     roots
 }
 
+/// Dieselbe Gliederung als verschachtelte Liste in HTML, damit Textverarbeitungen echte Aufzählungen
+/// daraus machen; ein einzelnes Thema bleibt Text (`None`).
+pub fn outline_html(clips: &[Clip]) -> Option<String> {
+    fn esc(t: &str) -> String {
+        t.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;")
+    }
+    fn walk(map: &Map, id: NodeId, out: &mut String) {
+        let n = &map.nodes[id];
+        out.push_str("<li>");
+        // nur Webadressen und E-Mail: andere Ziele gibt es im fremden Dokument nicht
+        let link = n.link.as_deref().filter(|l| ["http://", "https://", "mailto:"].iter().any(|p| l.starts_with(p)));
+        if let Some(l) = link {
+            out.push_str(&format!("<a href=\"{}\">", esc(l)));
+        }
+        let marks: Vec<&str> = [(n.bold, "b"), (n.italic, "i"), (n.underline, "u"), (n.strike, "s")].iter().filter(|m| m.0).map(|m| m.1).collect();
+        marks.iter().for_each(|m| out.push_str(&format!("<{m}>")));
+        out.push_str(&esc(n.text.trim_end()).replace('\n', "<br>"));
+        marks.iter().rev().for_each(|m| out.push_str(&format!("</{m}>")));
+        if link.is_some() {
+            out.push_str("</a>");
+        }
+        if !n.children.is_empty() {
+            out.push_str("<ul>");
+            for &c in &n.children {
+                crate::model::deep(|| walk(map, c, out));
+            }
+            out.push_str("</ul>");
+        }
+        out.push_str("</li>");
+    }
+    if let [c] = clips {
+        if c.map.nodes[c.map.root].children.is_empty() {
+            return None;
+        }
+    }
+    let mut s = String::from("<ul>");
+    clips.iter().for_each(|c| walk(&c.map, c.map.root, &mut s));
+    s.push_str("</ul>");
+    Some(s)
+}
+
 /// Gliederung als Text, zwei Leerzeichen pro Ebene – für die System-Zwischenablage.
 pub fn outline_text(map: &Map, id: NodeId) -> String {
     fn walk(map: &Map, id: NodeId, d: usize, out: &mut String) {

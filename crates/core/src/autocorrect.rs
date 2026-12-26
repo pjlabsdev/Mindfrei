@@ -83,6 +83,19 @@ fn one_capital(word: &str) -> Option<String> {
     Some(std::iter::once(c[0]).chain(c[1].to_lowercase()).chain(c[2..].iter().copied()).collect())
 }
 
+/// Fehlt beim Einfügen von `pasted` hinter `before` das Leerzeichen nach dem Satzende? Adressen,
+/// Dateinamen und Zahlen („example.“ + „com“, „3.“ + „14“) bleiben, wie sie sind.
+pub fn space_missing(before: &str, pasted: &str) -> bool {
+    let Some(first) = pasted.chars().next() else { return false };
+    let Some(word) = before.split_whitespace().next_back().filter(|_| before.ends_with(['.', '!', '?'])) else { return false };
+    // Chinesisch, Japanisch und Thailändisch setzen dort keins
+    let spaced = !matches!(first as u32, 0x0E00..=0x0EFF | 0x2E80..=0x9FFF | 0xF900..=0xFAFF | 0x20000..=0x3FFFF);
+    let sentence = first.is_uppercase() || (first.is_alphabetic() && pasted.trim().contains(char::is_whitespace));
+    let body = word.trim_end_matches(['.', '!', '?']);
+    let address = body.contains(['.', '/', '\\', '@']) && !pasted.trim().contains(char::is_whitespace);
+    spaced && sentence && body.chars().any(char::is_alphanumeric) && !address
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -123,6 +136,30 @@ mod tests {
         }
         for same in ["PCs", "KFz", "MBit/s", "USA", "PDFs", "EU", "iPhone", "GmbH", "H2O", "http://x.de/ABc", "a_ABc", "x@ABcd.de"] {
             assert_eq!(typed(same, ALL), same);
+        }
+    }
+
+    #[test]
+    fn pasting_after_a_sentence_needs_a_space() {
+        for (before, pasted) in [("Satz eins.", "Satz zwei."), ("Geht das?", "Ja"), ("Halt!", "und weiter geht es"), ("Kapitel 3.", "Übersicht"), ("Siehe example.org.", "Das ist neu")] {
+            assert!(space_missing(before, pasted), "{before}|{pasted}");
+        }
+        for (before, pasted) in [
+            ("Satz eins. ", "Satz zwei."),
+            ("Satz eins.", " Satz zwei."),
+            ("Satz eins", "Satz zwei."),
+            ("", "Satz"),
+            ("Satz.", ""),
+            ("example.", "com"),
+            ("www.example.", "COM"),
+            ("plan.", "txt"),
+            ("3.", "14"),
+            ("...", "Ende"),
+            ("https://example.org/a?", "Name=1"),
+            ("Satz.", "日本語です"),
+            ("Satz.", ", und"),
+        ] {
+            assert!(!space_missing(before, pasted), "{before}|{pasted}");
         }
     }
 }

@@ -139,7 +139,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 
 ## Copy, paste, duplicate
 
-- `⌘C`, `⌘X` and `⌘V` copy, cut and paste, always with all subtopics. Copied topics also go to the clipboard as indented text, so you can paste them into other programs.
+- `⌘C`, `⌘X` and `⌘V` copy, cut and paste, always with all subtopics. Copied topics also go to the clipboard as indented text, so you can paste them into other programs. Word processors such as Word turn it into a real bulleted list with levels.
 - Text from other programs becomes an outline when pasted: every line a topic, indentation makes subtopics. In the options you can choose “As one topic” or “Ask every time” instead.
 - **Paste special** (Home › Paste) asks how to paste: as an outline, as a table, as a single topic or as plain text. `⇧⌥⌘V` pastes just the text right away.
 - **Copy as** and **Paste as** (right-click the topic, or Home › Clipboard, arrow beside the button): copy only the text, only the topic without subtopics, or a single item such as note, link, image or table. When pasting, keep everything, use the destination formatting, insert only the text or leave out the subtopics. You set what `⌘C` and `⌘V` do in the settings.
@@ -558,7 +558,7 @@ Every mind map has its own window: **New** and **Open** keep the current one ope
 - **File › Save as** shows the locations on the left (recent folders, Documents, Desktop, cloud folders) and the file name, file type and contents of the folder on the right. **New folder** creates a folder, **Browse …** opens the system's file dialog. Any file type other than mind map creates a copy; the mind map stays open.
 - Mindfrei saves new mind maps in **Documents**. You can choose another folder under **Settings › Saving and recovery**.
 - Mindfrei saves safely: first into a temporary file, which then replaces the old one. A crash while saving never destroys the file.
-- With **AutoSave** in the title bar every change is saved immediately.
+- With **AutoSave** in the title bar every change is saved immediately. If the file has since been moved, renamed or deleted, Mindfrei asks instead of creating it again in the old place.
 - **Crash recovery** keeps a backup every few seconds (the interval is in the settings). After a crash, Mindfrei offers to restore your work the next time it starts.
 
 **Info** shows the name, location and properties of the file. **Open file location** shows it in the file manager, **Copy path** puts its path on the clipboard.
@@ -647,9 +647,9 @@ Below the preview you can zoom in and out, show the page width or choose **Fit t
 
 **File › Settings** is divided into sections. Changes apply right away.
 
-- **General:** your name for comments; light, dark or system appearance; canvas; accent color; what appears at startup (the last opened file, the start page or a blank map); mini toolbar (on or off, toolbar or circle, position), animations and tooltips, separately for buttons with a label and for icons, plus the delay in seconds. Under **Notices** you choose whether Mindfrei shows the reason when a function is not available, and how long the notice stays.
+- **General:** your name for comments; light, dark or system appearance; canvas; accent color; what appears at startup (the last opened file, the start page or a blank map); mini toolbar (on or off, toolbar or circle, position), animations and tooltips, separately for buttons with a label and for icons, plus the delay in seconds. If the system reduces motion, animations stay off here too. Under **Notices** you choose whether Mindfrei shows the reason when a function is not available, and how long the notice stays.
 - **Display:** zoom when opening (fit to window or 100 %), side panel and overview map. Under **Recent mind maps** you turn the list on or off, set its length (1 to 50) and clear it.
-- **Edit:** what dragging and double-clicking an empty area do, what dragging a topic and the central topic moves, what copying includes and how topics, text from other programs and images are pasted. Also whether large images are shrunk when inserted (1600 pixels by default), whether clicking the link mark opens the link, and the undo steps (10 to 1000).
+- **Edit:** what dragging and double-clicking an empty area do, what dragging a topic and the central topic moves, what copying includes and how topics, text from other programs and images are pasted. Also whether large images are shrunk when inserted (1600 pixels by default), whether clicking the link mark opens the link, and the undo steps (10 to 1000). While you are writing in a topic, Mindfrei adds a missing space after the end of a sentence when you paste; you can turn this off as well.
 - **Spelling:** checking as you type, the dictionary and AutoCorrect.
 - **Gantt:** what the timeline shows (year, calendar weeks with or without “W”, line at today’s date) and whether and how summary bars appear (shape, color, progress), plus baseline and overdue tasks.
 - **Fonts:** interface font (ribbon, menus and dialogs) and default font for new maps, with samples.

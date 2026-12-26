@@ -415,8 +415,12 @@ impl Session {
 
     /// Speichert ohne die Arena umzubauen – alle gemerkten ids bleiben gültig.
     /// Hat ein anderes Programm die Datei seit dem letzten Lesen oder Schreiben geändert,
-    /// bleibt sie unberührt ([`CHANGED_ON_DISK`]).
+    /// bleibt sie unberührt ([`CHANGED_ON_DISK`]). Liegt sie nicht mehr an ihrem Ort, entsteht sie
+    /// dort nicht still ein zweites Mal ([`GONE_FROM_DISK`]).
     pub fn save_to(&mut self, path: PathBuf) -> Result<()> {
+        if self.gone_from_disk(&path) {
+            return Err(GONE_FROM_DISK.into());
+        }
         if self.changed_on_disk(&path) {
             return Err(CHANGED_ON_DISK.into());
         }
@@ -437,7 +441,16 @@ impl Session {
         }
     }
 
-    /// Wie [`Session::save_to`], ersetzt aber auch eine inzwischen geänderte Datei.
+    /// Hat jemand die Datei dieser Sitzung verschoben, umbenannt oder gelöscht? Fehlt schon ihr Ordner,
+    /// etwa auf einem getrennten Laufwerk, sagt das Speichern das selbst.
+    pub fn gone_from_disk(&self, path: &std::path::Path) -> bool {
+        let known = self.disk.as_ref().is_some_and(|(known, _)| known == path);
+        let missing = || matches!(std::fs::metadata(path), Err(e) if e.kind() == std::io::ErrorKind::NotFound);
+        known && missing() && path.parent().is_some_and(|d| d.as_os_str().is_empty() || d.is_dir())
+    }
+
+    /// Wie [`Session::save_to`], ersetzt aber auch eine inzwischen geänderte Datei und legt eine
+    /// verschwundene neu an.
     pub fn save_over(&mut self, mut path: PathBuf) -> Result<()> {
         // Gilt auch für direkte Aufrufe aus dem nativen Speicherdialog.
         if path.extension().is_none() {
@@ -458,6 +471,9 @@ impl Session {
         Ok(())
     }
 }
+
+/// Meldung von [`Session::save_to`], wenn die Datei nicht mehr an ihrem Ort liegt.
+pub const GONE_FROM_DISK: &str = "Die Datei wurde inzwischen verschoben, umbenannt oder gelöscht und deshalb nicht neu angelegt – unter anderem Namen speichern (file.saveAs) oder mit `overwrite: true` hier neu anlegen";
 
 /// Meldung, wenn die Datei seit dem Öffnen von anderer Stelle geändert wurde.
 pub const CHANGED_ON_DISK: &str = "Die Datei wurde inzwischen von einem anderen Programm geändert und deshalb nicht überschrieben – neu öffnen (file.open), unter anderem Namen speichern (file.saveAs) oder mit `overwrite: true` ersetzen";

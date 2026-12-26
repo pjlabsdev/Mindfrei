@@ -303,3 +303,17 @@ fn key_names_keep_the_minus_key() {
         assert_eq!(settings::keys("⌘-Klick / Umschalt-Klick"), "Strg+Klick / Umschalt-Klick");
     }
 }
+
+/// Wie in Word: Hinter dem Satzende kommt beim Einfügen ein Leerzeichen dazu, abschaltbar.
+#[test]
+fn pasting_after_a_sentence_adds_the_space() {
+    let paste = |on: bool| {
+        let (mut p, _) = writing();
+        p.app.beh.paste_spacing = on;
+        p.frames(vec![Event::Text(".".into())], 2);
+        p.frames(vec![Event::Paste("Noch ein Satz.".into())], 3);
+        p.app.edit.as_ref().unwrap().text.clone()
+    };
+    assert_eq!(paste(true), "Mein Text. Noch ein Satz.");
+    assert_eq!(paste(false), "Mein Text.Noch ein Satz.");
+}

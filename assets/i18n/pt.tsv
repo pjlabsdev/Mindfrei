@@ -4655,3 +4655,10 @@ Es ist nur ein Fenster offen	Há apenas uma janela aberta
 Im Browser gibt es nur ein Fenster	No navegador há apenas uma janela
 Neue und geöffnete Mindmaps in einem eigenen Fenster zeigen	Mostrar mapas novos e abertos em uma janela própria
 So bleiben mehrere Mindmaps nebeneinander offen. Ausgeschaltet ersetzt eine neue oder geöffnete Mindmap die bisherige im selben Fenster.	Assim, vários mapas ficam abertos lado a lado. Quando desativado, um mapa novo ou aberto substitui o atual na mesma janela.
+Nicht gespeichert: Die Datei liegt nicht mehr an ihrem Ort	Não salvo: o arquivo não está mais no seu lugar
+„{}“ wurde inzwischen verschoben, umbenannt oder gelöscht.	“{}” foi entretanto movido, renomeado ou excluído.
+Mindfrei legt die Datei nicht von selbst neu an, denn nach einem Verschieben gäbe es sie sonst zweimal.	O Mindfrei não recria o arquivo por conta própria: se ele só foi movido, haveria dois.
+Hier neu anlegen	Criar de novo aqui
+Beim Einfügen fehlendes Leerzeichen nach einem Satz ergänzen	Adicionar ao colar o espaço que falta depois de uma frase
+Gilt beim Schreiben in einem Punkt, wenn Text direkt hinter einen Punkt, ein Ausrufezeichen oder ein Fragezeichen kommt. Adressen und Zahlen bleiben unverändert.	Vale ao escrever em um tópico, quando o texto fica logo depois de um ponto, um ponto de exclamação ou de interrogação. Endereços e números não mudam.
+Reduziert das System Bewegungen (Bedienungshilfen), bleiben sie auch hier aus. Dann blinkt auch die Schreibmarke nicht.	Se o sistema reduz os movimentos (acessibilidade), as animações também ficam desativadas aqui. O cursor de texto também não pisca.
