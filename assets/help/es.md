@@ -551,6 +551,7 @@ Cada mapa tiene su propia ventana: **Nuevo** y **Abrir** dejan abierto el actual
 - **Vista › Cambiar ventanas** muestra todos los mapas abiertos y abre una **nueva ventana**. `⌘F6` trae al frente la ventana siguiente y `⇧⌘F6` la anterior.
 - Los ajustes se aplican enseguida en todas las ventanas. La cinta y el panel lateral se muestran u ocultan en cada ventana por separado.
 - Al cerrar una ventana, las demás siguen abiertas. En el Mac, Mindfrei sigue abierto aunque no quede ninguna ventana: un clic en su icono del Dock muestra la página de inicio y `⌘Q` cierra el programa. En Windows y Linux, un doble clic en un archivo lo abre en el Mindfrei que ya está en marcha. Después de un fallo, Mindfrei ofrece por separado cada mapa sin guardar.
+- **Clic derecho en el icono:** En el Mac, el menú del Dock muestra las ventanas abiertas, **Mapas mentales recientes** con **Más …** para la lista completa, **Nuevo mapa mental** y **Abrir …**, como en Word. En Windows, el menú de la barra de tareas muestra los mapas recientes (no en la versión portátil). En Linux ofrece **Nueva ventana**.
 - Si prefiere que un mapa nuevo o abierto sustituya al actual, desactive **Mostrar los mapas nuevos y abiertos en su propia ventana** en **Configuración › General**.
 
 ## Guardar

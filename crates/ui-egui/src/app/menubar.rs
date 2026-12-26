@@ -217,6 +217,10 @@ pub const MENUS: &[(&str, &[Item])] = &[
     ),
 ];
 
+/// Menü beim Rechtsklick auf das Symbol im Dock, wie bei Word: Die offenen Fenster darüber und Optionen,
+/// Ausblenden und Beenden darunter trägt macOS selbst ein.
+pub const DOCK: &[Item] = &[Recent, Sep, Run("Neue Mindmap", "window.new", None), Run("Öffnen …", "file.open", None)];
+
 /// Tastendruck zu einem Kürzel (wie es die Menüleiste meldet).
 pub fn key_of(accel: &str) -> Option<(Key, Modifiers)> {
     let mut m = Modifiers::NONE;
@@ -285,13 +289,13 @@ fn place(events: &mut Vec<egui::Event>, held: Modifiers, picked: Vec<(Modifiers,
 /// Eintrag zu einer Kennung „Menü/Nummer“, wie sie die Leiste meldet.
 pub fn item(id: &str) -> Option<Item> {
     let (m, i) = id.split_once('/')?;
-    let menu = MENUS.get(m.parse::<usize>().ok()?)?;
-    menu.1.get(i.parse::<usize>().ok()?).copied()
+    let items = if m == "dock" { DOCK } else { MENUS.get(m.parse::<usize>().ok()?)?.1 };
+    items.get(i.parse::<usize>().ok()?).copied()
 }
 
 /// Fragt erst nach einer Datei: Wer abbricht, braucht kein Fenster.
 fn asks_first(it: &Item) -> bool {
-    matches!(it, Item::Key("Öffnen …", _) | Item::Run(_, "file.import" | "app.quit", _))
+    matches!(it, Item::Key("Öffnen …", _) | Item::Run(_, "file.import" | "file.open" | "app.quit", _))
 }
 
 /// Geht der Eintrag auch, wenn auf dem Mac keine Mindmap offen ist?
@@ -307,19 +311,26 @@ pub fn without_map(menu: &str, it: &Item) -> bool {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RecentPick {
     Open(usize),
+    /// die ganze Liste auf der Seite Öffnen
+    More,
     Clear,
 }
 
-/// Kennung „recent/Nummer“ oder „recent/clear“ aus der Leiste.
+/// Kennung „recent/Nummer“, „recent/more“ oder „recent/clear“ aus der Leiste.
 pub fn recent_pick(id: &str) -> Option<RecentPick> {
     match id.strip_prefix("recent/")? {
+        "more" => Some(RecentPick::More),
         "clear" => Some(RecentPick::Clear),
         n => n.parse().ok().map(RecentPick::Open),
     }
 }
 
 #[cfg(target_os = "macos")]
+mod dock;
+#[cfg(target_os = "macos")]
 mod mac;
+#[cfg(windows)]
+mod taskbar;
 #[cfg(target_os = "macos")]
 pub use mac::{install, poll, waiting};
 /// Nur macOS hat die Leiste.
@@ -340,6 +351,16 @@ impl super::Mindfrei {
             mac::sync_resting(resting);
             let mut keys = vec![];
             for id in picked {
+                if id.starts_with("dock/") && !resting && (id.ends_with("/more") || !self.beh.own_window || self.modal_open()) {
+                    // es geht in diesem Fenster weiter, und das kann im Dock liegen
+                    for cmd in [egui::ViewportCommand::Minimized(false), egui::ViewportCommand::Focus] {
+                        ctx.send_viewport_cmd_to(raw.viewport_id, cmd);
+                    }
+                }
+                let id = match id.strip_prefix("dock/recent/") {
+                    Some(rest) => format!("recent/{rest}"),
+                    None => id,
+                };
                 self.wants_window |= resting && id != "recent/clear" && !item(&id).is_some_and(|i| asks_first(&i));
                 if let Some(p) = recent_pick(&id) {
                     self.menu_recent(p);
@@ -361,6 +382,11 @@ impl super::Mindfrei {
             place(&mut raw.events, super::in_turn::held(ctx), keys);
             mac::sync_recent(self.recent_files());
         }
+        #[cfg(windows)]
+        if super::windows::running() {
+            taskbar::removed().iter().for_each(|p| self.forget_recent(p));
+            taskbar::sync(self.recent_files());
+        }
         #[cfg(not(target_os = "macos"))]
         let _ = (ctx, raw);
     }
@@ -370,6 +396,7 @@ impl super::Mindfrei {
         match p {
             _ if self.modal_open() => {}
             RecentPick::Open(i) => self.open_recent(i),
+            RecentPick::More => self.run("file.recent"),
             RecentPick::Clear => self.clear_recent(),
         }
     }
@@ -451,8 +478,8 @@ mod tests {
     fn every_menu_entry_works() {
         let known: Vec<&str> = crate::app::chrome::COMMANDS.iter().map(|c| c.1).collect();
         let extra = ["app.quit", "app.close", "help.about", "help.keys", "file.backstage", "find.replace", "spell.dialog", "view.map", "view.outline", "view.gantt", "view.slides", "view.titleBlock", "node.imagePick", "file.import", "help.update", "file.versions", "help.palette"];
-        for (_, items) in MENUS {
-            for it in *items {
+        for items in MENUS.iter().map(|m| m.1).chain([DOCK]) {
+            for it in items {
                 match it {
                     Item::Key(label, accel) => assert!(key_of(accel).is_some(), "{label}: {accel}"),
                     Item::Run(label, cmd, accel) => {
@@ -471,8 +498,21 @@ mod tests {
     fn recent_entries_open_and_clear() {
         assert_eq!(recent_pick("recent/2"), Some(RecentPick::Open(2)));
         assert_eq!(recent_pick("recent/clear"), Some(RecentPick::Clear));
+        assert_eq!(recent_pick("recent/more"), Some(RecentPick::More));
         assert!(recent_pick("1/2").is_none() && recent_pick("recent/x").is_none());
         assert!(item("recent/2").is_none());
+    }
+
+    /// Im Dock lässt sich alles auch ohne offene Mindmap wählen.
+    #[test]
+    fn the_dock_menu_offers_recent_new_and_open() {
+        assert!(matches!(item("dock/0"), Some(Item::Recent)));
+        assert!(matches!(item("dock/2"), Some(Item::Run(_, "window.new", _))));
+        assert!(item("dock/3").is_some_and(|i| asks_first(&i)) && item("dock/4").is_none());
+        let mut a = crate::app::headless::app(mindfrei_core::model::Map::new("Mitte"));
+        a.remember(std::path::Path::new("/tmp/a.mm"));
+        a.menu_recent(RecentPick::More);
+        assert!(a.backstage == Some(crate::app::backstage::Page::Open));
     }
 
     #[test]
