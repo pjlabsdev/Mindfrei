@@ -186,14 +186,14 @@ mod tests {
     /// Jedes Emoji hat ein Zeichen aus einer Schrift, die sich ins PDF einbetten lässt, auch neben zusammengesetzten.
     #[test]
     fn joined_emoji_are_drawn_like_on_the_screen() {
-        for (t, n) in [("Plan 😀 fertig", 13), ("Team 👩\u{200D}👩\u{200D}👧 ok 😀", 13), ("👍🏽 1️⃣ 2 ❤️", 7)] {
+        for (t, n) in [("Plan 😀 fertig", 13), ("Team \u{1F469}\u{200D}\u{1F469}\u{200D}\u{1F467} ok 😀", 13), ("👍\u{1F3FD} 1️\u{20E3} 2 ❤️", 7)] {
             let svg = format!("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400\" height=\"40\"><text x=\"5\" y=\"20\" font-family=\"Fira Sans\" font-weight=\"600\" font-size=\"14\">{t}</text></svg>");
             let (tree, mut out) = (crate::app::render::svg_tree(&svg).unwrap(), vec![]);
             fonts(tree.root(), &mut out);
             assert_eq!(out[0].len(), n, "{t}: {:?}", out[0]);
             assert!(!missing(tree.root()) && !out[0].iter().any(|f| f.contains("Color")), "{t}: {:?}", out[0]);
         }
-        assert_eq!(super::one_by_one("क्\u{200D}ष"), "क्\u{200D}ष");
+        assert_eq!(super::one_by_one("\u{915}\u{94D}\u{200D}\u{937}"), "\u{915}\u{94D}\u{200D}\u{937}");
     }
 
     fn missing(g: &resvg::usvg::Group) -> bool {
@@ -210,7 +210,7 @@ mod tests {
 
     #[test]
     fn any_character_reaches_the_pdf() {
-        for t in ["Plan 😀 fertig", "👍🏽 🇩🇪 1️⃣", "日本語 مرحبا ✓"] {
+        for t in ["Plan 😀 fertig", "👍\u{1F3FD} \u{1F1E9}\u{1F1EA} 1️\u{20E3}", "日本語 \u{645}\u{631}\u{62D}\u{628}\u{627} ✓"] {
             let svg = format!("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400\" height=\"40\"><text x=\"5\" y=\"20\" font-size=\"14\">{t}</text></svg>");
             let pdf = crate::app::render::render_pdf_multi(&[(svg, one_sheet())]).unwrap_or_else(|e| panic!("{t}: {e}"));
             assert!(pdf.starts_with(b"%PDF"));
