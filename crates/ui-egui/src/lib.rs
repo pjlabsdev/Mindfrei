@@ -9,6 +9,8 @@ mod devlog;
 pub mod app_icon;
 pub mod i18n;
 #[cfg(not(target_arch = "wasm32"))]
+mod launch;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod printer;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod ui_font;
@@ -22,3 +24,5 @@ pub use app::register_renderer;
 pub use app::install_crash_log;
 #[cfg(not(target_arch = "wasm32"))]
 pub use app::{handed_over, listen_for_files, window, Windows};
+#[cfg(not(target_arch = "wasm32"))]
+pub use launch::run;

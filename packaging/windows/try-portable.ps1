@@ -27,17 +27,18 @@ try {
   $app = Start-Process "$Dir\mindfrei.exe" -PassThru
   Start-Sleep 5
   if ($app.HasExited) {
-    # Ohne Grafikkarte darf sich das Fenster beschweren, aber keine Bibliothek darf fehlen
-    Write-Output "mindfrei.exe endete mit $('0x{0:X}' -f $app.ExitCode)"
-    Check 'keine fehlende Bibliothek' ($app.ExitCode -notin -1073741515, -1073741511)
+    # Auch ohne Grafikkarte muss das Fenster aufgehen (Direct3D 12 mit WARP, siehe launch.rs)
+    Check "mindfrei.exe läuft weiter (endete mit $('0x{0:X}' -f $app.ExitCode))" $false
   } else {
+    $drawing = @($app.Modules.ModuleName | Where-Object { $_ -match '^(opengl32|d3d12|d3d10warp)\.dll$' })
+    Write-Output "Fenster: '$($app.MainWindowTitle)', gezeichnet mit: $($drawing -join ', ')"
     # Fenster schließen: erst dann schreibt Mindfrei die Einstellungen sicher
     [void] $app.CloseMainWindow()
     if ($app.WaitForExit(15000)) {
       Check 'Einstellungen liegen neben dem Programm' (Test-Path "$Dir\Data\app.ron")
     } else {
-      Write-Output 'das Fenster ließ sich nicht schließen'
       $app.Kill()
+      Check 'das Fenster lässt sich schließen' $false
     }
   }
   Get-ChildItem "$Dir\Data" | Format-Table Name, Length

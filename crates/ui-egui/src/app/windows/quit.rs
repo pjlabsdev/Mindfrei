@@ -31,6 +31,26 @@ pub(in crate::app) fn keep_all() -> bool {
     kept
 }
 
+/// Ein Fenster soll zu, das gerade nicht gezeichnet wird: Es ist verkleinert, oder der Rechner kommt mit
+/// dem Zeichnen nicht nach. Dann ruft eframe nur [`eframe::App::logic`] auf und beendete das Programm, wenn es
+/// das erste Fenster ist, ohne Rückfrage und samt allen anderen. Darum entscheidet erst sein nächstes Bild.
+pub(super) fn postpone(ctx: &egui::Context) {
+    let (time, closing): (f64, Vec<(ViewportId, bool)>) = ctx.input(|i| {
+        (i.time, i.raw.viewports.iter().filter(|(_, v)| v.close_requested()).map(|(id, v)| (*id, v.visible() == Some(false))).collect())
+    });
+    let drawing = desk(|d| d.fed_at == Some(time));
+    for (id, unseen) in closing {
+        if id == ViewportId::ROOT && !drawing {
+            ctx.send_viewport_cmd_to(id, ViewportCommand::CancelClose);
+            ctx.send_viewport_cmd_to(id, ViewportCommand::Close);
+            refresh(ctx);
+        } else if id != ViewportId::ROOT && unseen && known(id) {
+            ctx.send_viewport_cmd_to(id, ViewportCommand::RequestPaintWhileHidden);
+            ctx.request_repaint_of(id);
+        }
+    }
+}
+
 impl Desk {
     fn go(&mut self, ctx: &egui::Context) {
         self.quit = Quit::Now;

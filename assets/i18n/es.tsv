@@ -2506,6 +2506,7 @@ Präsentation Ast für Ast	Presentación rama por rama
 {} / {}   ·   Pfeiltasten blättern, Ende zeigt alles, Esc beendet	{} / {}   ·   Flechas para avanzar, Fin muestra todo, Esc termina
 Ab aktueller Folie	Desde la diapositiva actual
 Ast für Ast	Rama por rama
+Mindfrei kann kein Fenster öffnen. Aktualisiere den Grafiktreiber und starte Mindfrei neu.\n\nMeldung: {}	Mindfrei no puede abrir una ventana. Actualiza el controlador gráfico y reinicia Mindfrei.\n\nMensaje: {}
 Mindfrei wurde unerwartet beendet	Mindfrei se cerró inesperadamente
 Bericht kopieren	Copiar informe
 Beim letzten Mal ist Mindfrei abgestürzt. Ungespeicherte Änderungen bietet Mindfrei, wenn vorhanden, zur Wiederherstellung an.	Mindfrei falló la última vez. Si hay cambios sin guardar, Mindfrei ofrece recuperarlos.

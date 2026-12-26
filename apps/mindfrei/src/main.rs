@@ -13,7 +13,7 @@ fn main() -> eframe::Result {
     // Portable Fassung: auch die Einstellungen bleiben neben dem Programm
     let persistence_path = mindfrei_core::portable::data_dir().map(|d| d.join("app.ron"));
     let options = eframe::NativeOptions { viewport: mindfrei_ui_egui::window(), persistence_path, ..Default::default() };
-    eframe::run_native("Mindfrei", options, Box::new(|cc| Ok(Box::new(mindfrei_ui_egui::Windows::new(cc)))))
+    mindfrei_ui_egui::run(options)
 }
 
 #[cfg(target_arch = "wasm32")]
