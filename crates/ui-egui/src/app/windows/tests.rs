@@ -10,6 +10,8 @@ pub(super) struct Sim {
     pub(super) events: BTreeMap<ViewportId, Vec<ViewportEvent>>,
     pub(super) hidden: bool,
     pub(super) exited: bool,
+    /// was das letzte Bild gezeichnet hat
+    shapes: Vec<egui::epaint::ClippedShape>,
 }
 
 impl Sim {
@@ -22,7 +24,7 @@ impl Sim {
             // die Tests laufen auf jedem System gleich
             d.stays = false;
         });
-        let mut sim = Sim { ctx, events: BTreeMap::new(), hidden: false, exited: false };
+        let mut sim = Sim { ctx, events: BTreeMap::new(), hidden: false, exited: false, shapes: Vec::new() };
         sim.pass(ViewportId::ROOT);
         sim
     }
@@ -46,6 +48,7 @@ impl Sim {
             }
         });
         out.textures_delta.clear();
+        self.shapes = std::mem::take(&mut out.shapes);
         let mut cancelled = false;
         for (to, v) in out.viewport_output {
             // eine Bitte an ein Fenster, das egui noch nicht kennt, ließe ein leeres aufgehen
@@ -466,4 +469,56 @@ fn a_new_window_is_as_big_as_the_current_one() {
 
 fn at_step(x: f32, y: f32) -> Pos2 {
     pos2(x, y) + STEP
+}
+
+/// Linie unter dem offenen Register im zuletzt gezeichneten Bild
+fn tab_line(sim: &Sim) -> Rect {
+    let mut lines = sim.shapes.iter().filter_map(|s| match &s.shape {
+        egui::Shape::Rect(r) if r.rect.height() == 2.0 && r.rect.width() > 10.0 && r.rect.top() < 100.0 => Some(r.rect),
+        _ => None,
+    });
+    let line = lines.next().expect("Linie unter dem Register");
+    assert_eq!(lines.next(), None, "nur eine Linie");
+    line
+}
+
+/// egui führt laufende Bewegungen für alle Fenster gemeinsam: Mit verschiedenen Registern blieb die
+/// Linie in beiden Fenstern auf halbem Weg stehen.
+#[test]
+fn the_tab_line_stays_under_its_tab_in_every_window() {
+    let mut sim = Sim::new();
+    with(0, |a| a.request(Pending::Template(0)));
+    sim.run();
+    with(0, |a| a.request(Pending::Template(0)));
+    sim.run();
+    let ids = [id_of(0), id_of(open_ones()[1])];
+    let set = |sim: &mut Sim, on: bool, rounds: usize| {
+        for (i, w) in open_ones().into_iter().enumerate() {
+            with(w, |a| (a.animations, a.ribbon_tab) = (on, 3 + i));
+        }
+        let mut lines = Vec::new();
+        for _ in 0..rounds {
+            lines = ids
+                .iter()
+                .map(|&id| {
+                    sim.pass(id);
+                    tab_line(sim)
+                })
+                .collect();
+        }
+        lines
+    };
+    let still = set(&mut sim, false, 3);
+    assert_ne!(still[0], still[1]);
+    assert_eq!(set(&mut sim, true, 8), still);
+
+    // in einem Fenster allein gleitet sie weiter
+    sim.pass(ids[0]);
+    with(0, |a| a.ribbon_tab = 0);
+    sim.pass(ids[0]);
+    let away = tab_line(&sim);
+    for _ in 0..4 {
+        sim.pass(ids[0]);
+    }
+    assert!(tab_line(&sim).left() < away.left(), "unterwegs zum neuen Register");
 }
