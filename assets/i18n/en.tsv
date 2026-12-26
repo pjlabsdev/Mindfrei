@@ -406,6 +406,8 @@ Geöffnet: {} ({} Punkte)	Opened: {} ({} topics)
 Konnte die Datei nicht öffnen: {}	Could not open the file: {}
 Mindmap (Freeplane/FreeMind)	Mind map (Freeplane/FreeMind)
 Gespeichert: {}	Saved: {}
+Zusammenführen fehlgeschlagen: {}	Merging failed: {}
+Zusammengeführt, aber die Kopie liegt noch im Ordner: {}	Merged, but the copy is still in the folder: {}
 Speichern fehlgeschlagen: {}	Saving failed: {}
 keine Ansicht	no view
 unbekanntes Format {}	unknown format {}
@@ -4284,6 +4286,9 @@ Jemand	Someone
 {} hat 1 Punkt geändert	{} changed 1 topic
 {} hat {} Punkte geändert	{} changed {} topics
 Konfliktkopien und Mitarbeitende	Conflicted copies and collaborators
+die Kopie enthält noch Änderungen, die hier fehlen	the copy still contains changes that are missing here
+zuerst speichern	save first
+{}: Kopie unvollständig	{}: copy incomplete
 Unter anderem Namen speichern	Save under another name
 Überschreiben	Overwrite
 „{}“ wurde inzwischen von einem anderen Programm geändert.	“{}” has since been changed by another program.

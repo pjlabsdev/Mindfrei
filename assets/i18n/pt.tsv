@@ -406,6 +406,8 @@ Geöffnet: {} ({} Punkte)	Aberto: {} ({} tópicos)
 Konnte die Datei nicht öffnen: {}	Não foi possível abrir o arquivo: {}
 Mindmap (Freeplane/FreeMind)	Mapa mental (Freeplane/FreeMind)
 Gespeichert: {}	Salvo: {}
+Zusammenführen fehlgeschlagen: {}	Falha ao mesclar: {}
+Zusammengeführt, aber die Kopie liegt noch im Ordner: {}	Mesclado, mas a cópia ainda está na pasta: {}
 Speichern fehlgeschlagen: {}	Falha ao salvar: {}
 keine Ansicht	sem vista
 unbekanntes Format {}	formato desconhecido {}
@@ -4284,6 +4286,9 @@ Jemand	Alguém
 {} hat 1 Punkt geändert	{} alterou 1 tópico
 {} hat {} Punkte geändert	{} alterou {} tópicos
 Konfliktkopien und Mitarbeitende	Cópias em conflito e colaboradores
+die Kopie enthält noch Änderungen, die hier fehlen	a cópia ainda contém alterações que faltam aqui
+zuerst speichern	salve primeiro
+{}: Kopie unvollständig	{}: cópia incompleta
 Unter anderem Namen speichern	Salvar com outro nome
 Überschreiben	Substituir
 „{}“ wurde inzwischen von einem anderen Programm geändert.	“{}” foi entretanto alterado por outro programa.

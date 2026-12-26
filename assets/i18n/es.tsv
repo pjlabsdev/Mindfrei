@@ -406,6 +406,8 @@ Geöffnet: {} ({} Punkte)	Abierto: {} ({} temas)
 Konnte die Datei nicht öffnen: {}	No se pudo abrir el archivo: {}
 Mindmap (Freeplane/FreeMind)	Mapa mental (Freeplane/FreeMind)
 Gespeichert: {}	Guardado: {}
+Zusammenführen fehlgeschlagen: {}	Error al combinar: {}
+Zusammengeführt, aber die Kopie liegt noch im Ordner: {}	Combinado, pero la copia sigue en la carpeta: {}
 Speichern fehlgeschlagen: {}	Error al guardar: {}
 keine Ansicht	sin vista
 unbekanntes Format {}	formato desconocido {}
@@ -4284,6 +4286,9 @@ Jemand	Alguien
 {} hat 1 Punkt geändert	{} ha modificado 1 tema
 {} hat {} Punkte geändert	{} ha modificado {} temas
 Konfliktkopien und Mitarbeitende	Copias en conflicto y colaboradores
+die Kopie enthält noch Änderungen, die hier fehlen	la copia aún contiene cambios que faltan aquí
+zuerst speichern	guarde primero
+{}: Kopie unvollständig	{}: copia incompleta
 Unter anderem Namen speichern	Guardar con otro nombre
 Überschreiben	Sobrescribir
 „{}“ wurde inzwischen von einem anderen Programm geändert.	Otro programa ha modificado «{}» mientras tanto.

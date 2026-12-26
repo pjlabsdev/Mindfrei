@@ -406,6 +406,8 @@ Geöffnet: {} ({} Punkte)	Ouvert : {} ({} sujets)
 Konnte die Datei nicht öffnen: {}	Impossible d’ouvrir le fichier : {}
 Mindmap (Freeplane/FreeMind)	Carte mentale (Freeplane/FreeMind)
 Gespeichert: {}	Enregistré : {}
+Zusammenführen fehlgeschlagen: {}	Échec de la fusion : {}
+Zusammengeführt, aber die Kopie liegt noch im Ordner: {}	Fusionné, mais la copie se trouve encore dans le dossier : {}
 Speichern fehlgeschlagen: {}	Échec de l’enregistrement : {}
 keine Ansicht	aucune vue
 unbekanntes Format {}	format inconnu {}
@@ -4284,6 +4286,9 @@ Jemand	Quelqu’un
 {} hat 1 Punkt geändert	{} a modifié 1 sujet
 {} hat {} Punkte geändert	{} a modifié {} sujets
 Konfliktkopien und Mitarbeitende	Copies en conflit et collaborateurs
+die Kopie enthält noch Änderungen, die hier fehlen	la copie contient encore des modifications absentes ici
+zuerst speichern	enregistrez d’abord
+{}: Kopie unvollständig	{} : copie incomplète
 Unter anderem Namen speichern	Enregistrer sous un autre nom
 Überschreiben	Remplacer
 „{}“ wurde inzwischen von einem anderen Programm geändert.	« {} » a été modifié entre-temps par un autre programme.
