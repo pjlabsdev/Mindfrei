@@ -2,7 +2,7 @@
 //! ausweichen, und von Hand gebogene Linien (Ziehpunkte relativ zu Anfang und Ende).
 
 use crate::layout::{Dir, Layout, Placed, Rect};
-use crate::model::{Map, NodeId, Shape};
+use crate::model::{Map, MapStyle, NodeId, Shape};
 use std::collections::HashMap;
 
 mod align;
@@ -59,8 +59,8 @@ pub fn pull(c: &Curve, t: f32, through: P) -> Curve {
 }
 
 /// Liegt die Kante am unteren Rand (unterstrichene Punkte) oder in der Mitte?
-fn anchor_y(p: &Placed, shape: Shape) -> f32 {
-    if p.depth >= 2 && shape == Shape::Underline {
+fn anchor_y(p: &Placed, style: &MapStyle) -> f32 {
+    if style.underlined(p.depth) {
         p.rect.bottom()
     } else {
         p.rect.center().1
@@ -68,12 +68,12 @@ fn anchor_y(p: &Placed, shape: Shape) -> f32 {
 }
 
 /// Anschlusspunkte einer Kante (Weltkoordinaten); `None` für freie Themen.
-pub fn edge_points(parent: &Placed, child: &Placed, shape: Shape) -> Option<(P, P)> {
+pub fn edge_points(parent: &Placed, child: &Placed, style: &MapStyle) -> Option<(P, P)> {
     let pr = parent.rect;
     let cr = child.rect;
     Some(match child.dir {
-        Dir::Right => ((pr.right(), anchor_y(parent, shape)), (cr.x, anchor_y(child, shape))),
-        Dir::Left => ((pr.x, anchor_y(parent, shape)), (cr.right(), anchor_y(child, shape))),
+        Dir::Right => ((pr.right(), anchor_y(parent, style)), (cr.x, anchor_y(child, style))),
+        Dir::Left => ((pr.x, anchor_y(parent, style)), (cr.right(), anchor_y(child, style))),
         Dir::Down => ((pr.center().0, pr.bottom()), (cr.center().0, cr.y)),
         Dir::Up => ((pr.center().0, pr.y), (cr.center().0, cr.bottom())),
         Dir::List => ((pr.x + 12.0, pr.bottom()), (cr.x, cr.center().1)),

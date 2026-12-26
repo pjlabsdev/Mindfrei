@@ -54,7 +54,7 @@ A faixa de opções reúne todos os comandos em guias. Cada guia tem grupos, por
 - **Página Inicial:** Desfazer, Área de transferência, Fonte, Parágrafo, Estilos e Edição.
 - **Inserir:** tópicos, ligações, conteúdos como notas, tarefas ou fórmulas, tabela, ilustrações (imagem, clip-art, ícones), cabeçalho e rodapé.
 - **Layout:** temas de design, cores, fonte do mapa, página e papel, plano de fundo da página.
-- **Organizar:** organização dos ramos, espaçamento, forma e estilo das linhas.
+- **Organizar:** organização dos ramos, espaçamento, forma e estilo das linhas. A forma vale para todos os tópicos, exceto o central; na guia **Formatar**, você dá a um único tópico uma forma própria.
 - **Revisão:** ortografia, contar palavras, comentários, versões e proteção.
 - **Exibir:** mapa mental, esquema, Gantt, brainstorming, Kanban, foco, claro e escuro, opções de exibição, zoom, recolher e expandir e macros.
 - **Slides:** criar, ordenar e apresentar slides.

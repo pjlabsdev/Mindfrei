@@ -239,7 +239,7 @@ impl Ctx<'_> {
     /// Höhe der Astlinie über (−) bzw. unter (+) der Mitte des Punkts: unterstrichene Punkte
     /// tragen sie am unteren Rand. Klammern setzen immer in der Mitte an.
     pub(super) fn line_off(&self, id: NodeId) -> f32 {
-        let under = self.depth(id) >= 2 && self.map.style.shape == crate::model::Shape::Underline;
+        let under = self.map.style.underlined(self.depth(id));
         if under && !self.kind.brackets() { self.size(id).1 / 2.0 } else { 0.0 }
     }
 

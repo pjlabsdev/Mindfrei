@@ -54,7 +54,7 @@ La cinta agrupa todos los comandos en pestañas. Cada pestaña tiene grupos, por
 - **Inicio:** Deshacer, Portapapeles, Fuente, Párrafo, Estilos y Edición.
 - **Insertar:** temas, conexiones, contenidos como notas, tareas o fórmulas, tabla, ilustraciones (imagen, imágenes prediseñadas, iconos), encabezado y pie.
 - **Disposición:** temas de diseño, colores, fuente del mapa, página y papel, fondo de página.
-- **Organizar:** distribución de las ramas, espaciado, forma y estilo de línea.
+- **Organizar:** distribución de las ramas, espaciado, forma y estilo de línea. La forma vale para todos los temas excepto el central; en la ficha **Formato** puede dar a un solo tema su propia forma.
 - **Revisar:** ortografía, contar palabras, comentarios, versiones y protección.
 - **Vista:** mapa mental, esquema, Gantt, lluvia de ideas, Kanban, enfoque, claro y oscuro, opciones de visualización, zoom, contraer y expandir y macros.
 - **Diapositivas:** crear, ordenar y presentar diapositivas.
