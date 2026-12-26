@@ -40,6 +40,10 @@ pub const LOCK_GUARDED: &[&str] = &[
     // node.merge prüft selbst alle beteiligten Themen (nicht die Auswahl)
     "edit.cut",
     "node.changeCase",
+    "node.table",
+    "node.clipart",
+    "node.formula",
+    "kanban.move",
     "format.script",
 ];
 

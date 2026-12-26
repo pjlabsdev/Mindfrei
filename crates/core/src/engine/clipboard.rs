@@ -67,8 +67,8 @@ impl Part {
             Part::Link => n.link = src.link.clone(),
             Part::Image => {
                 n.image = src.image.clone();
-                // Größe und Lage des Bilds stehen in eigenen Eigenschaften
-                for k in [crate::imaging::P_IMG_SCALE, crate::imaging::P_IMG_POS] {
+                // Größe, Lage, Korrekturen und Rahmen des Bilds stehen in eigenen Eigenschaften
+                for k in [crate::imaging::P_IMG_SCALE, crate::imaging::P_IMG_POS, crate::imaging::P_IMG_FX, crate::imaging::P_IMG_FRAME, crate::imaging::P_IMG_ALT] {
                     n.set_prop(k, src.prop(k));
                 }
             }
@@ -81,7 +81,10 @@ impl Part {
             Part::Tags => n.set_attr(TAGS, src.attr(TAGS)),
             Part::Task => TASK_KEYS.iter().for_each(|k| n.set_attr(k, src.attr(k))),
             Part::Comments => n.attributes.extend(src.attributes.iter().filter(|(k, _)| k == COMMENT).cloned()),
-            Part::Callout => n.callout = src.callout.clone(),
+            Part::Callout => {
+                n.callout = src.callout.clone();
+                n.set_prop(crate::textfmt::P_CALLOUT_FMT, src.prop(crate::textfmt::P_CALLOUT_FMT));
+            }
         }
     }
 }
@@ -282,6 +285,9 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 let how = PasteAs::parse(how.unwrap_or("all"))?;
                 let board = s.clipboard.clone().filter(|b| !b.clips.is_empty()).ok_or("nichts zum Einfügen")?;
                 if let Some(part) = board.part {
+                    if s.map.nodes[parent].locked() {
+                        return Err(LOCKED.into());
+                    }
                     let src = &board.clips[0].map;
                     part.apply(&src.nodes[src.root], &mut s.map.nodes[parent]);
                     s.sel = parent;

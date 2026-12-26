@@ -34,6 +34,9 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 return Err("nichts zum Einfügen".into());
             }
             let mode = str_param(p, "as").unwrap_or("outline");
+            if mode == "plain" && s.map.nodes[target].locked() {
+                return Err(crate::engine::LOCKED.into());
+            }
             let ids: Vec<NodeId> = match mode {
                 "outline" => parse_outline(&text).iter().map(|m| graft(&mut s.map, target, m, None)).collect(),
                 "single" => vec![s.map.add_child(target, text.trim())],

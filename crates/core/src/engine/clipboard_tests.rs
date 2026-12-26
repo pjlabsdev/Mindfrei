@@ -137,3 +137,41 @@ fn copying_gives_a_nested_list_on_request() {
     assert!(s.execute("edit.copy", json!({"id": b, "html": true})).unwrap().get("html").is_none());
     assert_eq!(s.execute("edit.cut", json!({"id": a, "ids": [a, b], "html": true})).unwrap()["html"], list);
 }
+
+/// Einfügen und Kanban ändern gesperrte Themen so wenig wie das Bearbeiten.
+#[test]
+fn locked_topics_take_no_pasted_content() {
+    let (mut s, a, a1, b) = sample();
+    s.map.nodes[a].note = "Notiz".into();
+    s.execute("node.lock", json!({"id": b})).unwrap();
+    s.execute("node.lock", json!({"id": a1})).unwrap();
+    s.execute("edit.copy", json!({"id": a, "what": "note"})).unwrap();
+    let was = s.map.clone();
+    for (id, p) in [
+        ("edit.paste", json!({"id": b})),
+        ("edit.pasteSpecial", json!({"id": b, "text": "x", "as": "plain"})),
+        ("node.table", json!({"id": b, "rows": 2, "cols": 2})),
+        ("node.clipart", json!({"id": b, "name": "star"})),
+        ("node.formula", json!({"id": b, "tex": "x^2"})),
+        ("kanban.move", json!({"id": a1, "column": b})),
+    ] {
+        assert!(s.execute(id, p).unwrap_err().contains("gesperrt"), "{id}");
+    }
+    assert!(s.map == was);
+}
+
+/// Ein kopiertes Bild bringt Korrekturen und Rahmen mit, ein kopiertes Callout seine Schrift.
+#[test]
+fn a_single_content_keeps_its_look() {
+    let (mut s, a, _, b) = sample();
+    s.map.nodes[a].set_prop(crate::imaging::P_IMG_FRAME, Some("round"));
+    s.map.nodes[b].set_prop(crate::imaging::P_IMG_FX, Some("alt"));
+    s.map.nodes[a].callout = Some("Hinweis".into());
+    s.map.nodes[a].set_prop(crate::textfmt::P_CALLOUT_FMT, Some("b"));
+    for what in ["image", "callout"] {
+        s.execute("edit.copy", json!({"id": a, "what": what})).unwrap();
+        s.execute("edit.paste", json!({"id": b})).unwrap();
+    }
+    let n = &s.map.nodes[b];
+    assert_eq!((n.prop(crate::imaging::P_IMG_FRAME), n.prop(crate::imaging::P_IMG_FX), n.prop(crate::textfmt::P_CALLOUT_FMT)), (Some("round"), None, Some("b")));
+}
