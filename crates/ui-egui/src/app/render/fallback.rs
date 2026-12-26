@@ -204,11 +204,15 @@ mod tests {
         })
     }
 
+    fn one_sheet() -> crate::page::Sheets {
+        crate::page::PageSetup::default().sheets((0.0, 0.0, 400.0, 200.0))
+    }
+
     #[test]
     fn any_character_reaches_the_pdf() {
         for t in ["Plan 😀 fertig", "👍🏽 🇩🇪 1️⃣", "日本語 مرحبا ✓"] {
             let svg = format!("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400\" height=\"40\"><text x=\"5\" y=\"20\" font-size=\"14\">{t}</text></svg>");
-            let pdf = crate::app::render::render_pdf(&svg).unwrap_or_else(|e| panic!("{t}: {e}"));
+            let pdf = crate::app::render::render_pdf_multi(&[(svg, one_sheet())]).unwrap_or_else(|e| panic!("{t}: {e}"));
             assert!(pdf.starts_with(b"%PDF"));
         }
     }
@@ -217,12 +221,14 @@ mod tests {
     #[test]
     fn drawings_keep_their_size_in_the_pdf() {
         let svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400\" height=\"200\"><text x=\"5\" y=\"20\" font-family=\"Fira Sans\" font-size=\"14\">Titel</text></svg>".to_string();
-        let sheets = crate::page::PageSetup::default().sheets((0.0, 0.0, 400.0, 200.0));
-        let pdf = crate::app::render::render_pdf_multi(&[(svg.clone(), sheets), (svg, sheets)]).unwrap();
-        let doc = lopdf::Document::load_mem(&pdf).unwrap();
-        let forms: Vec<_> = doc.objects.values().filter_map(|o| o.as_stream().ok()?.dict.get(b"Matrix").ok()?.as_array().ok()).collect();
-        assert_eq!((doc.get_pages().len(), forms.len()), (2, 2));
-        assert!(forms.iter().all(|m| m.iter().map(|v| v.as_float().unwrap()).eq([1.0, 0.0, 0.0, 1.0, 0.0, 0.0])), "{forms:?}");
+        // auch ein einzelnes Blatt: Ohne die Hülle lesen beide die Buchstaben untereinander
+        for n in [1, 2] {
+            let pdf = crate::app::render::render_pdf_multi(&vec![(svg.clone(), one_sheet()); n]).unwrap();
+            let doc = lopdf::Document::load_mem(&pdf).unwrap();
+            let forms: Vec<_> = doc.objects.values().filter_map(|o| o.as_stream().ok()?.dict.get(b"Matrix").ok()?.as_array().ok()).collect();
+            assert_eq!((doc.get_pages().len(), forms.len()), (n, n));
+            assert!(forms.iter().all(|m| m.iter().map(|v| v.as_float().unwrap()).eq([1.0, 0.0, 0.0, 1.0, 0.0, 0.0])), "{forms:?}");
+        }
     }
 
     #[test]

@@ -248,10 +248,8 @@ fn unit_matrix(chunk: &[u8], id: pdf_writer::Ref) -> Option<std::ops::Range<usiz
 #[cfg(not(target_arch = "wasm32"))]
 pub fn render_pdf_multi(parts: &[(String, crate::page::Sheets)]) -> Result<Vec<u8>, String> {
     use pdf_writer::{Content, Finish, Name, Pdf, Rect as PRect, Ref};
-    match parts {
-        [] => return Err("nichts zu exportieren".into()),
-        [(svg, sheets)] if sheets.count() <= 1 => return render_pdf(svg),
-        _ => {}
+    if parts.is_empty() {
+        return Err("nichts zu exportieren".into());
     }
     let mut alloc = Ref::new(1);
     let catalog = alloc.bump();
@@ -341,11 +339,6 @@ pub(super) fn titled_pdf(pdf: Vec<u8>, title: &str, doc_props: &mindfrei_core::p
         Ok(out)
     };
     with_title().unwrap_or(pdf)
-}
-
-pub fn render_pdf(svg: &str) -> Result<Vec<u8>, String> {
-    let tree = svg_tree(svg)?;
-    with_any_font(|o| svg2pdf::to_pdf(&tree, o, svg2pdf::PageOptions::default()))
 }
 
 /// Schriften des Systems, deren Zeichen Bilder sind, lassen sich nicht ins PDF einbetten. Dann
