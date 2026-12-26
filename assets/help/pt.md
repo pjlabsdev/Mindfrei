@@ -55,6 +55,7 @@ A faixa de opções reúne todos os comandos em guias. Cada guia tem grupos, por
 - **Inserir:** tópicos, ligações, conteúdos como notas, tarefas ou fórmulas, tabela, ilustrações (imagem, clip-art, ícones), cabeçalho e rodapé.
 - **Layout:** temas de design, cores, fonte do mapa, página e papel, plano de fundo da página.
 - **Organizar:** organização dos ramos, espaçamento, forma e estilo das linhas. A forma vale para todos os tópicos, exceto o central; na guia **Formatar**, você dá a um único tópico uma forma própria.
+- **Dados:** filtro, visualizações salvas, regras de aparência, totais, séries, tópicos duplicados, links para um tópico e fontes (capítulo “Trabalhar com dados”).
 - **Revisão:** ortografia, sinônimos, contar palavras, leitura em voz alta, acessibilidade, comentários, controle de alterações, versões, comparação e proteção.
 - **Exibir:** mapa mental, esquema, Gantt, brainstorming, Kanban, foco, claro e escuro, opções de exibição, zoom, recolher e expandir e macros.
 - **Slides:** criar, ordenar e apresentar slides.
@@ -93,6 +94,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 - No canto inferior esquerdo aparecem mensagens, por exemplo quantos tópicos estão selecionados. Ao lado ficam as guias das páginas.
 - No canto inferior direito ficam **Foco**, as cinco exibições (mapa mental, esquema, Gantt, brainstorming, Kanban) e o controle de zoom com a porcentagem. Na exibição Gantt, o controle muda a escala de tempo; exibições sem zoom mostram o controle em cinza.
 - Um clique com o botão direito na barra de status define o que ela mostra, por exemplo os resultados da pesquisa ou as palavras do mapa.
+- Com vários tópicos selecionados, a barra de status mostra quantos são e a soma de seus números, como no Excel. Um clique copia o valor.
 - **Exibir › Propriedades** abre à direita um painel lateral onde você edita o texto, a nota, o link, a tarefa e outros dados do tópico selecionado. Um clique em um título recolhe ou expande a seção; isso fica salvo para todos os tópicos. Se estiver fechado, ele aparece sozinho assim que você clica em um tópico, em uma relação ou no carimbo. Clique em um ponto vazio do mapa e ele desaparece. Você pode desativar cada comportamento separadamente em **Arquivo › Configurações › Exibição**.
 - **Formatar tópico** no menu de contexto e no menu do Mac ou **Painel Formatar** na guia **Formatar** abrem à direita o painel de formatação, organizado como no Word e no Excel. **Conteúdo** reúne texto, nota, link e tarefa; **Opções de Forma**, preenchimento e linha, efeitos, e tamanho e propriedades, além das correções de imagem quando o tópico tem uma; **Opções de Texto**, fonte, preenchimento de texto e caixa de texto. Cada alteração vale na hora para todos os tópicos selecionados.
 - **Exibir › Mapa geral** mostra no canto inferior direito uma pequena visão geral; um clique nela leva até aquele ponto.
@@ -133,6 +135,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 - `Shift+Tab` (ou `⌘←`) sobe um tópico um nível, `⌘→` o torna subtópico do irmão anterior.
 - **Inserir › Virar principal** (também com o botão direito) transforma o tópico selecionado e seus subtópicos em tópico principal do tópico central. **Inserir › Tópico principal**, por outro lado, adiciona um novo e vazio.
 - Com o mouse: arraste o tópico. Se **Organizar › Posição livre** estiver ligada (padrão), você o move livremente com os subtópicos; segure `Alt` ao soltar para pendurá-lo no tópico sob o mouse. Se “Posição livre” estiver desligada, arrastar pendura o tópico em outro lugar e `Shift` + arrastar move livremente.
+- Mantenha `Shift` ao mover livremente e o tópico fica exatamente na horizontal ou na vertical em relação à posição anterior.
 - Se vários tópicos estiverem selecionados e você arrastar um deles, toda a seleção vai junto e mantém as distâncias. Isso também vale ao pendurar em outro lugar. Tópicos bloqueados ficam onde estão.
 - O tópico central: arrastar move somente esse tópico; ramos, folha e área de trabalho ficam no lugar. Com `Shift` você arrasta o mapa inteiro. Nas configurações, em **Editar**, você escolhe o que vale sem tecla, inclusive mover a área de trabalho como antes. Com “Posição livre” desativada, ele fica fixo; então só `Shift` + arrastar o move.
 - Ao arrastar com `Ctrl` (Mac: `⌥`), você cria uma cópia e o original fica no lugar. Se a posição livre estiver desligada, solte-a sobre outro tópico.
@@ -145,6 +148,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 - Texto de outros programas vira esquema ao ser colado: cada linha um tópico, o recuo cria subtópicos. Nas configurações você pode escolher em vez disso “Como um tópico” ou “Perguntar sempre”. Células copiadas do Excel viram uma tabela em um novo tópico. Um endereço da web colado vira link na hora.
 - **Colar especial** (Página Inicial › Colar) pergunta como colar: como esquema, como tabela, como um único tópico ou como texto simples. `⇧⌥⌘V` cola diretamente só o texto.
 - **Copiar como** e **Colar como** (clique direito no tópico ou Página Inicial › Área de transferência, seta ao lado do botão): copie somente o texto, somente o tópico sem subtópicos ou um único conteúdo como nota, link, imagem ou tabela. Ao colar, mantenha tudo, use a formatação de destino, insira somente o texto ou omita os subtópicos. O que `⌘C` e `⌘V` fazem é definido nas configurações.
+- Depois de colar, um pequeno botão aparece no novo tópico. Com ele você muda depois, por exemplo, para “Somente texto”. Ele pode ser desativado nas configurações, na parte de edição.
 - `⌘V` cola imagens da área de transferência, como uma captura de tela, no tópico selecionado. Se ele já tiver uma imagem, é criado um novo subtópico.
 - `⇧⌘D` duplica o tópico com seu ramo.
 - `⌘D` ou `⇧⌘F` abre a janela **Fonte**, como no Word. No Windows e no Linux, `Ctrl+M` desce o tópico um nível e `Ctrl+Shift+M` o sobe; no Mac, `⌘M` minimiza a janela no Dock.
@@ -180,6 +184,7 @@ Com um leitor de tela (VoiceOver, Narrador do Windows, NVDA, Orca), ao se mover 
 - **Page Up** e **Page Down** avançam uma tela. `F6` leva o teclado à próxima área da janela, como a faixa de opções ou a barra de status, e `⇧F6` volta. No Windows e no Linux, a roda do mouse sobre a faixa de opções troca de guia.
 - **Zoom** abre uma janela com níveis fixos, mapa inteiro, seleção ou valor próprio; um clique na porcentagem da barra de status também. **100 %** mostra o mapa no tamanho original, **Mostrar seleção** aplica zoom aos tópicos selecionados.
 - **Ampliar** e **Reduzir** na guia Exibir, o controle da barra de status ou `⌘` mais a roda do mouse.
+- A **velocidade de rolagem** do mouse e do trackpad e **Mover com um dedo na tela sensível ao toque** são definidas nas configurações, na parte de edição. Com dois dedos você aplica zoom na tela sensível ao toque.
 - Nas configurações você define se o mapa é ajustado à janela ao abrir. Isso apenas reduz o zoom: mapas pequenos aparecem em 100 %, para que os tamanhos de fonte pareçam os mesmos de um editor de texto. `⌘⌥0` pode ampliar mapas pequenos além disso.
 
 ## Foco e modo zen
@@ -215,6 +220,7 @@ Um tópico leva mais do que o texto. Tudo o que segue está na guia **Inserir**.
 - **Link** guarda um endereço web ou um arquivo. Um clique no símbolo de corrente atrás do texto (ou `Alt`-clique no tópico) o abre, assim como **Abrir link** no menu de contexto. Basta `www.exemplo.com.br`; o Mindfrei acrescenta `https://`. `⌘K` insere um link. Se um link levar a um programa em vez de a um documento, o Mindfrei pergunta antes de iniciá-lo.
 - **Link para tópico** (em Conteúdo › Mais) aponta para outro tópico do mapa: depois clique no tópico de destino. Um clique no link leva até lá.
 - **Links nos dois sentidos** (em Conteúdo › Mais) liga dois tópicos entre si.
+- **Voltar** (guia Dados, `Alt+←`) retorna ao ponto de partida após seguir um link. **Links para cá** lista todos os links e relações que apontam para o tópico selecionado.
 - **Anexo** (em Conteúdo › Mais) coloca um arquivo dentro do arquivo do mapa, para que ele vá junto.
 
 ## Imagem e clip-art
@@ -224,6 +230,7 @@ Um tópico leva mais do que o texto. Tudo o que segue está na guia **Inserir**.
 - Enquanto um tópico com imagem estiver selecionado, a guia **Formato de Imagem** aparece depois de todas as outras; um clique duplo na imagem a abre. Ela reúne brilho, contraste e saturação, cor, efeitos e transparência, estilos de imagem prontos, forma, borda e sombra, o texto alternativo, a posição em relação ao texto, girar, espelhar, recortar e o tamanho exato em centímetros.
 - Correções, estilos e bordas não alteram a imagem inserida: **Redefinir** a recupera. Girar, recortar e **Compactar** alteram os dados da imagem e podem ser desfeitos com `⌘Z`.
 - **Clip-art** oferece imagens incluídas em grupos, por exemplo ideia, estrela, foguete ou equipe.
+- **Imagem › Captura de tela** captura uma parte da tela e a coloca no tópico selecionado. O Mindfrei sai da frente por um instante. No Mac, o sistema pede permissão para gravar a tela na primeira vez.
 - **Incorporar imagens** (Arquivo › Informações, visível quando há imagens vinculadas) copia as imagens vinculadas para dentro do arquivo do mapa, para que apareçam também em outros computadores.
 
 ## Ícones
@@ -548,6 +555,8 @@ A área **Arquivo** (no canto superior esquerdo) reúne tudo sobre arquivos. `Es
 
 **Novo** (`⌘N` para um mapa vazio) mostra 42 modelos em sete grupos com pré-visualização: Básicos, Aprender, Reunião, Projeto, Análise, TI e Pessoal. Cada um traz a sua própria disposição, um design adequado e conteúdo elaborado, por exemplo datas a partir da próxima segunda-feira, tabelas ou caixas para marcar. Uma nota no tópico central explica como usá-lo.
 
+**Informações › Salvar como modelo** guarda o mapa aberto com seu conteúdo e aparência como modelo próprio. Depois ele aparece em **Novo**, em **Modelos próprios**; um clique com o botão direito o exclui.
+
 ## Abrir e importar
 
 **Abrir** (`⌘O`) abre um arquivo. **Arquivo › Página Inicial** e **Arquivo › Abrir** mostram os mapas mentais recentes; um clique direito remove uma entrada ou limpa a lista. Se um arquivo da lista não existir mais, uma janela avisa e oferece **Remover da lista**. A estrela ao lado de um arquivo o adiciona à guia **Favoritos**, onde ele permanece mesmo com a lista limpa. No Mac ela também está no menu **Arquivo**, e **⋯** a adiciona à barra de acesso rápido. À esquerda de cada arquivo aparece uma pequena imagem do mapa mental, ampliada ao passar o ponteiro. O Mindfrei lê diretamente: O Mindfrei abre cada arquivo no ponto e com o zoom em que você parou; isso pode ser desligado em **Configurações › Geral**.
@@ -566,6 +575,8 @@ Cada mapa tem sua própria janela: **Novo** e **Abrir** mantêm o atual aberto. 
 
 - **Exibir › Alternar janelas** mostra todos os mapas abertos e abre uma **nova janela**. `⌘F6` traz a próxima janela para a frente, `⇧⌘F6` a anterior.
 - As configurações valem imediatamente em todas as janelas. A faixa de opções e o painel lateral são exibidos ou ocultados em cada janela separadamente.
+- **Exibir › Alternar janelas › Nova janela para este mapa** mostra o mesmo mapa uma segunda vez, com zoom, seleção e modo de exibição próprios, por exemplo o mapa à esquerda e o gráfico de Gantt à direita. As alterações aparecem na hora nas duas janelas.
+- **Exibir lado a lado**, no mesmo menu, divide a tela entre duas janelas. As duas rolam e aplicam zoom juntas até você desativar **Rolagem sincronizada**. No Linux com Wayland, organize as janelas você mesmo.
 - Ao fechar uma janela, as outras continuam abertas. No Mac, o Mindfrei continua em execução mesmo sem janelas: um clique no ícone do Dock mostra a página inicial e `⌘Q` encerra o programa. No Windows e no Linux, um clique duplo em um arquivo o abre no Mindfrei já em execução. Depois de uma falha, o Mindfrei oferece separadamente cada mapa não salvo.
 - **Clique com o botão direito no ícone:** No Mac, o menu do Dock mostra as janelas abertas, **Mapas mentais recentes** com **Mais …** para a lista completa, **Novo mapa mental** e **Abrir …**, como no Word. No Windows, o menu da barra de tarefas mostra os mapas recentes (não na versão portátil). No Linux, ele oferece **Nova janela**.
 - Se preferir que um mapa novo ou aberto substitua o atual, desative **Mostrar mapas novos e abertos em uma janela própria** em **Configurações › Geral**.
@@ -581,6 +592,8 @@ Cada mapa tem sua própria janela: **Novo** e **Abrir** mantêm o atual aberto. 
 
 **Informações** mostra o nome, o local e as propriedades do arquivo. **Abrir local do arquivo** mostra o arquivo no gerenciador de arquivos, **Copiar caminho** copia o caminho para a área de transferência. **Remover informações pessoais** encontra, antes de compartilhar o arquivo, nomes, comentários, notas, caminhos e dados ocultos em todas as páginas. Você marca o que será excluído.
 
+**Propriedades do documento** (Arquivo › Informações) guarda título, autor, assunto, palavras-chave, categoria, empresa e comentários. Os dados também aparecem nos arquivos Word, Excel, PowerPoint, PDF e HTML exportados.
+
 ## Versões
 
 Sempre que você salva, o Mindfrei guarda a versão anterior (até 50 por arquivo). **Arquivo › Informações › Versões** as lista com a data; você pode ver e restaurar cada uma. **Revisão › Comparar** mostra à esquerda o que há de novo, alterado, movido e excluído no mapa aberto em relação a outro arquivo; um clique leva ao tópico.
@@ -590,6 +603,8 @@ Sempre que você salva, o Mindfrei guarda a versão anterior (até 50 por arquiv
 **Informações › Proteger com senha** criptografa o arquivo ao salvar. Depois ele só abre com a senha. Enquanto houver uma senha, o Mindfrei não guarda versões novas; as versões antigas não são criptografadas, exclua-as se necessário.
 
 > Atenção: ninguém consegue recuperar uma senha esquecida, nem o Mindfrei.
+
+**Senha somente para alterações** permite que todos abram o arquivo, mas apenas para leitura. Quem conhece a senha clica em **Somente leitura** na barra de status e a digita. O conteúdo não é criptografado; isso protege contra alterações acidentais, não contra olhares alheios.
 
 ## Mesclar
 
@@ -664,6 +679,41 @@ Abaixo da pré-visualização você amplia e reduz a folha, mostra a largura da 
 - **Correção automática:** ao digitar, `(c)` vira ©, `-->` vira → e “DOis” vira “Dois”. Aspas retas viram as do idioma do seu dicionário: `"sol"` vira “sol”. `⌘Z` logo em seguida restaura o que você digitou. Ela pode ser desligada em **Arquivo › Configurações › Ortografia**. Ali você também adiciona abreviaturas próprias, como `att` para “Atenciosamente”, e grafias que nunca são corrigidas.
 - **Verificar a acessibilidade** (guia Revisão) lista à esquerda o que outros podem ler mal: imagens sem texto alternativo, cores claras demais, texto muito pequeno e tópicos vazios. A lista diminui conforme você corrige.
 
+# Trabalhar com dados {#daten}
+
+A guia **Dados** ajuda com mapas grandes: encontrar, somar, organizar e citar.
+
+## Filtrar
+
+- **Filtro** abre um painel à direita. Marque etiquetas, ícones, responsáveis ou o progresso, ou procure um texto. O que não corresponde fica esmaecido, mas permanece no lugar.
+- Várias opções do mesmo tipo são alternativas; os tipos diferentes precisam ser todos atendidos.
+- **Selecionar resultados** seleciona todos os tópicos correspondentes, **Limpar filtro** mostra tudo de novo. A barra de status informa o número de resultados.
+
+## Salvar visualizações
+
+**Salvar visualização** guarda com um nome o zoom, a posição, os ramos recolhidos e o filtro. O botão ao lado mostra a lista; um clique restaura tudo. As visualizações ficam no arquivo e vão junto com ele.
+
+## Regras de aparência
+
+As **Regras** colorem sozinhas os tópicos correspondentes, por exemplo tarefas atrasadas em vermelho e concluídas em cinza. Regras prontas estão em **Nova regra**; as suas são compostas de uma condição e uma aparência. Se várias servirem, vale a de cima. Quando uma tarefa muda, sua aparência muda na hora.
+
+## Totalizar números
+
+- **Inserir valor** dá um número aos tópicos selecionados, como custos ou horas. Um número no fim do texto também conta, por exemplo “Aluguel 800 €”.
+- **Totalizar** mostra em cada ramo o resultado de seus subtópicos: soma, média, menor ou maior valor, ou quantidade.
+
+## Séries e tópicos duplicados
+
+- **Continuar série** transforma “Semana 1, Semana 2” nos próximos tópicos, e faz o mesmo com meses, dias da semana, datas e números. Uma prévia mostra o que será adicionado.
+- **Tópicos duplicados** lista os tópicos com o mesmo texto. **Mesclar** mantém o primeiro e lhe dá os subtópicos, etiquetas, notas e links dos outros.
+
+## Fontes e bibliografia
+
+- **Fontes** reúne livros, artigos e páginas da web. Um clique em uma fonte a cita no tópico selecionado; você pode indicar o trecho, como “p. 12”.
+- **Do Zotero** importa fontes do Zotero (versão 7 ou posterior) aberto neste computador. Nele, em Configurações › Avançado, é preciso permitir que outros aplicativos se comuniquem com o Zotero. **De arquivo** lê BibTeX, RIS e CSL JSON.
+- **Estilo de citação** permite escolher entre APA, Harvard, Chicago, MLA e IEEE.
+- **Bibliografia** cria um ramo com todas as fontes citadas. Ele se mantém atualizado sozinho.
+
 # Configurações {#einstellungen}
 
 **Arquivo › Configurações** é dividido em seções. As alterações valem na hora.
@@ -728,6 +778,8 @@ Os tópicos são indicados por `id`, `path` (`"2/0"` é o primeiro subtópico do
 `mindfrei-cli mcp plan.mm` inicia um servidor MCP pela entrada e saída padrão. Assim, assistentes de IA compatíveis com o Model Context Protocol podem ler e editar mapas.
 
 O assistente vê todas as propriedades dos tópicos, as relações e o design. Se um comando não for possível ou não mudar nada, o assistente recebe o motivo. A configuração pronta para copiar está na página **Avançado** das configurações. Os recursos mais recentes também estão disponíveis, por exemplo o cronograma, a moldura e o carimbo, as tabelas, a ortografia e as macros. Ao exportar o diagrama de Gantt, ele pode escolher a escala de tempo, o caminho crítico e as barras de resumo. Ele pode manter vários mapas abertos ao mesmo tempo e alternar entre eles.
+
+Tudo na guia **Dados** também está aberto ao assistente: filtrar, regras, totalizar números, continuar séries, mesclar tópicos duplicados, salvar visualizações e modelos, propriedades do documento, inserir e citar fontes.
 
 O assistente trabalha no arquivo salvo, não na janela aberta. Se ele ou outro programa alterou o arquivo enquanto ele está aberto aqui, o Mindfrei pergunta ao salvar: **Salvar com outro nome** mantém as duas versões, **Substituir** troca a outra. Da mesma forma, o assistente não substitui suas alterações sem avisar.
 

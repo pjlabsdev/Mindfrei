@@ -55,6 +55,7 @@ Le ruban regroupe toutes les commandes en onglets. Chaque onglet comporte des gr
 - **Insertion :** sujets, liaisons, contenus comme notes, tâches ou formules, tableau, illustrations (image, clipart, icônes), en-tête et pied de page.
 - **Mise en page :** thèmes de design, couleurs, police de la carte, page et papier, arrière-plan de la page.
 - **Disposition :** agencement des branches, espacement, forme et tracé des lignes. La forme vaut pour tous les sujets sauf le sujet central ; dans l’onglet **Format**, vous donnez sa propre forme à un seul sujet.
+- **Données :** filtre, vues enregistrées, règles d’apparence, totaux, séries, sujets en double, liens vers un sujet et sources (chapitre « Exploiter les données »).
 - **Révision :** orthographe, synonymes, compter les mots, lecture à voix haute, accessibilité, commentaires, suivi des modifications, versions, comparaison et protection.
 - **Affichage :** carte mentale, plan, Gantt, brainstorming, Kanban, focus, clair et sombre, options d’affichage, zoom, replier et déplier et macros.
 - **Diapositives :** créer, ordonner et présenter des diapositives.
@@ -93,6 +94,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 - En bas à gauche s’affichent des messages, par exemple le nombre de sujets sélectionnés. À côté se trouvent les onglets des pages.
 - En bas à droite se trouvent **Focus**, les cinq vues (carte mentale, plan, Gantt, brainstorming, Kanban) et le curseur de zoom avec le pourcentage. Dans la vue Gantt, le curseur change l’échelle de temps ; les vues sans zoom l’affichent en gris.
 - Un clic droit sur la barre d’état permet de choisir ce qu’elle affiche, par exemple les résultats de la recherche ou les mots de la carte.
+- Lorsque plusieurs sujets sont sélectionnés, la barre d’état affiche leur nombre et la somme de leurs valeurs, comme dans Excel. Un clic copie la valeur.
 - **Affichage › Propriétés** ouvre à droite un panneau latéral où vous modifiez le texte, la note, le lien, la tâche et d’autres informations du sujet sélectionné. Un clic sur un titre plie ou déplie sa section ; ce choix est conservé pour tous les sujets. S’il est fermé, il apparaît de lui-même dès que vous cliquez sur un sujet, une relation ou le cartouche. Cliquez sur un endroit vide de la carte et il disparaît. Vous pouvez désactiver chacun de ces comportements sous **Fichier › Paramètres › Affichage**.
 - **Format** dans le menu contextuel et le menu du Mac ou **Volet Format** dans l’onglet **Format** ouvrent à droite le volet de format, organisé comme dans Word et Excel. **Contenu** regroupe le texte, la note, le lien et la tâche ; **Options de forme**, remplissage et trait, effets, taille et propriétés, ainsi que les corrections d’image si le sujet en contient une ; **Options de texte**, la police, le remplissage du texte et la zone de texte. Chaque modification s’applique aussitôt à tous les sujets sélectionnés.
 - **Affichage › Vue d’ensemble** affiche en bas à droite une petite vue globale ; un clic dessus mène à cet endroit.
@@ -133,6 +135,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 - `Maj+Tab` (ou `⌘←`) remonte un sujet d’un niveau, `⌘→` en fait un sous-sujet de son voisin précédent.
 - **Insertion › En sujet principal** (aussi par clic droit) fait du sujet sélectionné et de ses sous-sujets un sujet principal du sujet central. **Insertion › Sujet principal**, en revanche, en ajoute un nouveau, vide.
 - À la souris : faites glisser le sujet. Si **Disposition › Position libre** est activée (par défaut), vous le déplacez librement avec ses sous-sujets ; maintenez `Alt` en relâchant pour le rattacher au sujet sous la souris. Si « Position libre » est désactivée, glisser rattache le sujet ailleurs et `Maj` + glisser le déplace librement.
+- Maintenez `Maj` pendant un déplacement libre : le sujet reste exactement à l’horizontale ou à la verticale de sa position d’origine.
 - Si plusieurs sujets sont sélectionnés et que vous en faites glisser un, toute la sélection suit et garde ses écarts. Cela vaut aussi pour le rattachement. Les sujets verrouillés restent en place.
 - Le sujet central : le faire glisser ne déplace que ce sujet ; branches, feuille et canevas restent en place. Avec `Maj`, vous déplacez toute la carte. Dans les paramètres, sous **Modifier**, vous choisissez ce qui vaut sans touche, y compris déplacer le canevas comme avant. Si « Position libre » est désactivée, il reste fixe ; seul `Maj` + glisser le déplace alors.
 - En faisant glisser avec `Ctrl` (Mac : `⌥`), vous créez une copie et l’original reste en place. Si la position libre est désactivée, déposez-la sur un autre sujet.
@@ -145,6 +148,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 - Le texte venant d’autres programmes devient un plan au collage : chaque ligne un sujet, le retrait crée des sous-sujets. Dans les paramètres, vous pouvez choisir à la place « Comme un seul sujet » ou « Demander à chaque fois ». Les cellules copiées d’Excel deviennent un tableau dans un nouveau sujet. Une adresse web collée devient aussitôt un lien.
 - **Collage spécial** (Accueil › Coller) demande comment coller : en plan, en tableau, en un seul sujet ou en texte brut. `⇧⌥⌘V` colle directement le texte seul.
 - **Copier comme** et **Coller comme** (clic droit sur le sujet ou Accueil › Presse-papiers, flèche à côté du bouton) : copiez uniquement le texte, uniquement le sujet sans sous-sujets ou un seul contenu comme note, lien, image ou tableau. Au collage, conservez tout, prenez la mise en forme de destination, insérez uniquement le texte ou omettez les sous-sujets. L’effet de `⌘C` et `⌘V` se règle dans les paramètres.
+- Après un collage, un petit bouton apparaît sur le nouveau sujet. Il permet de changer d’avis, par exemple pour « Texte seul ». Vous pouvez le désactiver dans les paramètres, dans la partie consacrée à la modification.
 - `⌘V` colle les images du presse-papiers, par exemple une capture d’écran, dans le sujet sélectionné. S’il a déjà une image, un nouveau sous-sujet est créé.
 - `⇧⌘D` duplique le sujet avec sa branche.
 - `⌘D` ou `⇧⌘F` ouvre la fenêtre **Police**, comme dans Word. Sous Windows et Linux, `Ctrl+M` descend le sujet d’un niveau et `Ctrl+Maj+M` le remonte ; sur Mac, `⌘M` réduit la fenêtre dans le Dock.
@@ -180,6 +184,7 @@ Avec un lecteur d’écran (VoiceOver, Narrateur de Windows, NVDA, Orca), vous e
 - **Pg préc** et **Pg suiv** avancent d’un écran. `F6` amène le clavier à la zone suivante de la fenêtre, par exemple le ruban ou la barre d’état, `⇧F6` revient. Sous Windows et Linux, la molette au-dessus du ruban change d’onglet.
 - **Zoom** ouvre une fenêtre avec des niveaux fixes, la carte entière, la sélection ou une valeur libre ; un clic sur le pourcentage dans la barre d’état fait de même. **100 %** affiche la carte à sa taille d’origine, **Afficher la sélection** zoome sur les sujets sélectionnés.
 - **Zoom avant** et **Zoom arrière** dans l’onglet Affichage, le curseur de la barre d’état ou `⌘` plus la molette.
+- La **vitesse de défilement** de la souris et du pavé tactile ainsi que **Déplacer la vue avec un doigt sur l’écran tactile** se règlent dans les paramètres, dans la partie consacrée à la modification. Deux doigts servent au zoom sur l’écran tactile.
 - Dans les paramètres, vous choisissez si une carte est ajustée à la fenêtre à l’ouverture. Le zoom est alors seulement réduit : les petites cartes s’affichent à 100 %, afin que les tailles de police paraissent les mêmes que dans un traitement de texte. `⌘⌥0` peut agrandir les petites cartes au-delà.
 
 ## Focus et mode zen
@@ -215,6 +220,7 @@ Un sujet porte plus que son texte. Tout ce qui suit se trouve dans l’onglet **
 - **Lien** enregistre une adresse web ou un fichier. Un clic sur le symbole de chaîne derrière le texte (ou un `Alt`-clic sur le sujet) l’ouvre, tout comme **Ouvrir le lien** dans le menu contextuel. `www.exemple.fr` suffit, Mindfrei ajoute `https://`. `⌘K` insère un lien. Si un lien mène à un programme et non à un document, Mindfrei demande confirmation avant de le démarrer.
 - **Lien vers un sujet** (sous Contenu › Plus) pointe vers un autre sujet de la carte : cliquez ensuite sur le sujet cible. Un clic sur le lien y mène.
 - **Liens dans les deux sens** (sous Contenu › Plus) relie deux sujets entre eux.
+- **Retour** (onglet Données, `Alt+←`) ramène au point de départ après un lien. **Liens vers ce sujet** liste tous les liens et relations qui renvoient au sujet sélectionné.
 - **Pièce jointe** (sous Contenu › Plus) place un fichier directement dans le fichier de la carte, pour qu’il voyage avec elle.
 
 ## Image et clipart
@@ -224,6 +230,7 @@ Un sujet porte plus que son texte. Tout ce qui suit se trouve dans l’onglet **
 - Tant qu’un sujet avec image est sélectionné, l’onglet **Format de l'image** apparaît après tous les autres ; un double-clic sur l’image l’ouvre. Il réunit luminosité, contraste et saturation, couleur, effets et transparence, des styles d’images prêts à l’emploi, forme, bordure et ombre, le texte de remplacement, la position par rapport au texte, la rotation, le retournement, le rognage et la taille exacte en centimètres.
 - Corrections, styles et bordures ne modifient pas l’image insérée : **Réinitialiser** la rétablit. La rotation, le rognage et **Compresser** modifient les données de l’image et s’annulent avec `⌘Z`.
 - **Clipart** propose des images intégrées par groupes, par exemple idée, étoile, fusée ou équipe.
+- **Image › Capture d’écran** capture une partie de l’écran et la place dans le sujet sélectionné. Mindfrei s’efface un instant. Sur Mac, le système demande la première fois l’autorisation d’enregistrer l’écran.
 - **Incorporer les images** (Fichier › Informations, visible s’il y a des images liées) copie les fichiers image liés dans le fichier de la carte, pour qu’ils s’affichent aussi sur d’autres ordinateurs.
 
 ## Icônes
@@ -548,6 +555,8 @@ L’espace **Fichier** (en haut à gauche) regroupe tout ce qui concerne les fic
 
 **Nouveau** (`⌘N` pour une carte vide) présente 42 modèles en sept groupes avec aperçu : Bases, Apprendre, Réunion, Projet, Analyse, Informatique et Personnel. Chacun a sa propre disposition, un thème assorti et un contenu élaboré, par exemple des dates à partir de lundi prochain, des tableaux ou des cases à cocher. Une note au sujet central explique comment l’utiliser.
 
+**Informations › Enregistrer comme modèle** conserve la carte ouverte avec son contenu et son apparence comme modèle personnel. Il figure ensuite sous **Nouveau**, dans **Modèles personnels** ; un clic droit le supprime.
+
 ## Ouvrir et importer
 
 **Ouvrir** (`⌘O`) ouvre un fichier. **Fichier › Accueil** et **Fichier › Ouvrir** affichent les cartes mentales récentes ; un clic droit retire une entrée ou vide la liste. Si un fichier de la liste n’existe plus, une fenêtre l’indique et propose **Retirer de la liste**. L’étoile à côté d’un fichier l’ajoute à l’onglet **Favoris**, où il reste même si la liste est vidée. Sur Mac, elle figure aussi dans le menu **Fichier**, et **⋯** l’ajoute à la barre d’outils Accès rapide. Une petite image de la carte mentale figure à gauche de chaque fichier, agrandie au survol. Mindfrei lit directement : Mindfrei ouvre chaque fichier à l’endroit et avec le zoom où vous l’avez quitté ; cela se désactive sous **Paramètres › Général**.
@@ -566,6 +575,8 @@ Chaque carte a sa propre fenêtre : **Nouveau** et **Ouvrir** laissent la carte 
 
 - **Affichage › Changer de fenêtre** montre toutes les cartes ouvertes et ouvre une **nouvelle fenêtre**. `⌘F6` amène la fenêtre suivante au premier plan, `⇧⌘F6` la précédente.
 - Les paramètres s’appliquent aussitôt dans toutes les fenêtres. Le ruban et le volet latéral s’affichent ou se masquent séparément dans chaque fenêtre.
+- **Affichage › Changer de fenêtre › Nouvelle fenêtre pour cette carte** montre la même carte une seconde fois, avec son propre zoom, sa sélection et sa vue, par exemple la carte à gauche et le diagramme de Gantt à droite. Les modifications apparaissent aussitôt dans les deux fenêtres.
+- **Afficher côte à côte**, dans le même menu, partage l’écran entre deux fenêtres. Toutes deux défilent et zooment ensemble jusqu’à ce que vous désactiviez **Défilement synchrone**. Sous Linux avec Wayland, disposez les fenêtres vous-même.
 - Fermer une fenêtre laisse les autres ouvertes. Sur Mac, Mindfrei reste ouvert même sans fenêtre : un clic sur son icône dans le Dock affiche la page d’accueil, `⌘Q` quitte le programme. Sous Windows et Linux, un double-clic sur un fichier l’ouvre dans le Mindfrei déjà lancé. Après un plantage, Mindfrei propose séparément chaque carte non enregistrée.
 - **Clic droit sur l’icône :** Sur Mac, le menu du Dock affiche les fenêtres ouvertes, **Cartes mentales récentes** avec **Plus …** pour la liste complète, **Nouvelle carte mentale** et **Ouvrir …**, comme dans Word. Sous Windows, le menu de la barre des tâches affiche les cartes récentes (sauf dans la version portable). Sous Linux, il propose **Nouvelle fenêtre**.
 - Si vous préférez qu’une carte nouvelle ou ouverte remplace la carte actuelle, désactivez **Afficher les cartes nouvelles ou ouvertes dans leur propre fenêtre** sous **Paramètres › Général**.
@@ -581,6 +592,8 @@ Chaque carte a sa propre fenêtre : **Nouveau** et **Ouvrir** laissent la carte 
 
 **Informations** montre le nom, l’emplacement et les propriétés du fichier. **Ouvrir l’emplacement du fichier** l’affiche dans le gestionnaire de fichiers, **Copier le chemin** place son chemin dans le presse-papiers. **Supprimer les informations personnelles** trouve, avant le partage du fichier, les noms, commentaires, notes, chemins et informations masquées de toutes les pages. Vous cochez ce qui doit être supprimé.
 
+**Propriétés du document** (Fichier › Informations) contient titre, auteur, objet, mots-clés, catégorie, société et commentaires. Ces informations figurent aussi dans les fichiers Word, Excel, PowerPoint, PDF et HTML exportés.
+
 ## Versions
 
 À chaque enregistrement, Mindfrei conserve la version précédente (jusqu’à 50 par fichier). **Fichier › Informations › Versions** les liste avec leur date ; vous pouvez consulter et restaurer chacune. **Révision › Comparer** montre à gauche ce qui est nouveau, modifié, déplacé ou supprimé dans la carte ouverte par rapport à un autre fichier ; un clic mène au sujet.
@@ -590,6 +603,8 @@ Chaque carte a sa propre fenêtre : **Nouveau** et **Ouvrir** laissent la carte 
 **Informations › Protéger par mot de passe** chiffre le fichier à l’enregistrement. Il ne s’ouvre ensuite qu’avec le mot de passe. Tant qu’un mot de passe est défini, Mindfrei ne conserve aucune nouvelle version ; les anciennes versions restent non chiffrées, supprimez-les si nécessaire.
 
 > Attention : personne ne peut récupérer un mot de passe oublié, pas même Mindfrei.
+
+**Mot de passe pour modifier seulement** permet à tous d’ouvrir le fichier, mais en lecture seule. Qui connaît le mot de passe clique sur **Lecture seule** dans la barre d’état et le saisit. Le contenu n’est pas chiffré ; cela protège des modifications accidentelles, pas des regards indiscrets.
 
 ## Fusionner
 
@@ -664,6 +679,41 @@ Sous l’aperçu, vous agrandissez et réduisez la feuille, l’affichez en larg
 - **Correction automatique :** pendant la saisie, `(c)` devient ©, `-->` devient → et « DEux » devient « Deux ». Les guillemets droits deviennent ceux de la langue de votre dictionnaire : `"port"` devient « port ». `⌘Z` juste après rétablit ce que vous avez tapé. Elle se désactive sous **Fichier › Paramètres › Orthographe**. Vous y ajoutez aussi vos propres abréviations, comme `cdt` pour « Cordialement », et des graphies à ne jamais corriger.
 - **Vérifier l’accessibilité** (onglet Révision) liste à gauche ce que d’autres liront mal : images sans texte de remplacement, couleurs trop pâles, texte très petit et sujets vides. La liste raccourcit au fil des corrections.
 
+# Exploiter les données {#daten}
+
+L’onglet **Données** aide avec les grandes cartes : trouver, additionner, ordonner et citer.
+
+## Filtrer
+
+- **Filtre** ouvre un volet à droite. Cochez des étiquettes, des icônes, des responsables ou l’avancement, ou cherchez un texte. Ce qui ne correspond pas est estompé, mais reste à sa place.
+- Plusieurs choix du même type sont des alternatives ; les différents types doivent tous être remplis.
+- **Sélectionner les résultats** sélectionne tous les sujets correspondants, **Effacer le filtre** affiche de nouveau tout. La barre d’état indique le nombre de résultats.
+
+## Enregistrer des vues
+
+**Enregistrer la vue** conserve sous un nom le zoom, la position, les branches réduites et le filtre. **Vues** affiche la liste ; un clic rétablit le tout. Les vues sont enregistrées dans le fichier et l’accompagnent.
+
+## Règles d’apparence
+
+Les **Règles** colorent d’elles-mêmes les sujets correspondants, par exemple les tâches en retard en rouge et les terminées en gris. Des règles prêtes à l’emploi se trouvent sous **Nouvelle règle** ; les vôtres se composent d’une condition et d’une apparence. Si plusieurs conviennent, la première s’applique. Quand une tâche change, son apparence change aussitôt.
+
+## Totaliser les nombres
+
+- **Saisir une valeur** attribue un nombre aux sujets sélectionnés, par exemple un coût ou des heures. Un nombre à la fin du texte compte aussi, par exemple « Loyer 800 € ».
+- **Totaliser** affiche sur chaque branche le résultat de ses sous-sujets : somme, moyenne, valeur minimale ou maximale, ou nombre.
+
+## Séries et sujets en double
+
+- **Poursuivre la série** crée les sujets suivants à partir de « Semaine 1, Semaine 2 », ainsi que de mois, de jours, de dates et de nombres. Un aperçu montre ce qui sera ajouté.
+- **Sujets en double** liste les sujets au texte identique. **Fusionner** garde le premier et lui donne les sous-sujets, étiquettes, notes et liens des autres.
+
+## Sources et bibliographie
+
+- **Sources** rassemble des livres, des articles et des pages web. Un clic sur une source la cite dans le sujet sélectionné ; vous pouvez préciser le passage, par exemple « p. 12 ».
+- **Depuis Zotero** importe des sources de Zotero (version 7 ou ultérieure) ouvert sur cet ordinateur. Il faut y autoriser, sous Paramètres › Avancées, les autres applications à communiquer avec Zotero. **Depuis un fichier** lit BibTeX, RIS et CSL JSON.
+- **Style de citation** permet de choisir entre APA, Harvard, Chicago, MLA et IEEE.
+- **Bibliographie** crée une branche avec toutes les sources citées. Elle se met à jour d’elle-même.
+
 # Paramètres {#einstellungen}
 
 **Fichier › Paramètres** est divisé en rubriques. Les changements s’appliquent immédiatement.
@@ -728,6 +778,8 @@ Les sujets sont désignés par `id`, `path` (`"2/0"` est le premier sous-sujet d
 `mindfrei-cli mcp plan.mm` démarre un serveur MCP sur l’entrée et la sortie standard. Les assistants d’IA compatibles avec le Model Context Protocol peuvent alors lire et modifier des cartes.
 
 L’assistant voit toutes les propriétés des sujets, les relations et la mise en forme. Si une commande est impossible ou ne change rien, l’assistant en reçoit la raison. Le réglage prêt à copier se trouve à la page **Avancé** des paramètres. Les fonctions plus récentes lui sont aussi ouvertes, par exemple le planning, le cadre et le cartouche, les tableaux, l’orthographe et les macros. À l’export du diagramme de Gantt, il peut choisir l’échelle de temps, le chemin critique et les barres récapitulatives. Il peut garder plusieurs cartes ouvertes à la fois et passer de l’une à l’autre.
+
+Tout l’onglet **Données** est aussi accessible à l’assistant : filtrer, règles, totaliser, poursuivre des séries, fusionner les sujets en double, enregistrer des vues et des modèles, propriétés du document, saisir et citer des sources.
 
 L’assistant travaille sur le fichier enregistré, pas dans la fenêtre ouverte. Si lui ou un autre programme a modifié le fichier pendant qu’il est ouvert ici, Mindfrei pose la question à l’enregistrement : **Enregistrer sous un autre nom** conserve les deux versions, **Remplacer** écrase l’autre. De même, l’assistant n’écrase pas vos modifications sans prévenir.
 

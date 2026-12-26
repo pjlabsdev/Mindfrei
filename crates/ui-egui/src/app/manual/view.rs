@@ -33,6 +33,7 @@ fn icon(id: &str) -> Icon {
         "schriftkopf" => Icon::Frame,
         "dateien" => Icon::Save,
         "suchen" => Icon::Search,
+        "daten" => Icon::Filter,
         "einstellungen" => Icon::Settings,
         "tasten" => Icon::Keyboard,
         "kommandozeile" => Icon::Command,

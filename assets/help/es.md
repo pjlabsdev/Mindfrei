@@ -55,6 +55,7 @@ La cinta agrupa todos los comandos en pestañas. Cada pestaña tiene grupos, por
 - **Insertar:** temas, conexiones, contenidos como notas, tareas o fórmulas, tabla, ilustraciones (imagen, imágenes prediseñadas, iconos), encabezado y pie.
 - **Disposición:** temas de diseño, colores, fuente del mapa, página y papel, fondo de página.
 - **Organizar:** distribución de las ramas, espaciado, forma y estilo de línea. La forma vale para todos los temas excepto el central; en la ficha **Formato** puede dar a un solo tema su propia forma.
+- **Datos:** filtro, vistas guardadas, reglas de aspecto, sumas por ramas, series, temas duplicados, enlaces entrantes y fuentes (capítulo «Trabajar con datos»).
 - **Revisar:** ortografía, sinónimos, contar palabras, lectura en voz alta, accesibilidad, comentarios, control de cambios, versiones, comparación y protección.
 - **Vista:** mapa mental, esquema, Gantt, lluvia de ideas, Kanban, enfoque, claro y oscuro, opciones de visualización, zoom, contraer y expandir y macros.
 - **Diapositivas:** crear, ordenar y presentar diapositivas.
@@ -93,6 +94,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 - Abajo a la izquierda aparecen mensajes, por ejemplo cuántos temas están seleccionados. Junto a ellos están las pestañas de las páginas.
 - Abajo a la derecha están **Enfoque**, las cinco vistas (mapa mental, esquema, Gantt, lluvia de ideas, Kanban) y el control de zoom con el porcentaje. En la vista Gantt, el control cambia la escala de tiempo; las vistas sin zoom lo muestran en gris.
 - Con un clic derecho en la barra de estado se elige lo que muestra, por ejemplo los resultados de la búsqueda o las palabras del mapa.
+- Con varios temas seleccionados, la barra de estado muestra cuántos son y la suma de sus números, como en Excel. Un clic copia el valor.
 - **Vista › Propiedades** abre a la derecha un panel lateral donde edita el texto, la nota, el enlace, la tarea y otros datos del tema seleccionado. Un clic en un encabezado pliega o despliega su sección; se recuerda para todos los temas. Si está cerrado, aparece por sí solo en cuanto hace clic en un tema, una relación o el cajetín. Al hacer clic en un lugar vacío del mapa, vuelve a desaparecer. Puede desactivar cada comportamiento por separado en **Archivo › Configuración › Visualización**.
 - **Formato del tema** en el menú contextual y en el menú del Mac o **Panel de formato** en la pestaña **Formato** abren a la derecha el panel de formato, organizado como en Word y Excel. **Contenido** reúne texto, nota, enlace y tarea; **Opciones de forma**, relleno y línea, efectos, y tamaño y propiedades, además de las correcciones de imagen si el tema tiene una; **Opciones de texto**, fuente, relleno de texto y cuadro de texto. Cada cambio se aplica al instante a todos los temas seleccionados.
 - **Vista › Mapa general** muestra abajo a la derecha una pequeña vista de conjunto; un clic allí salta a ese lugar.
@@ -133,6 +135,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 - `Mayús+Tab` (o `⌘←`) sube un tema un nivel, `⌘→` lo convierte en subtema de su hermano anterior.
 - **Insertar › A tema principal** (también con clic derecho) convierte el tema seleccionado y sus subtemas en tema principal del tema central. **Insertar › Tema principal**, en cambio, añade uno nuevo y vacío.
 - Con el ratón: arrastre el tema. Si **Organizar › Posición libre** está activada (valor predeterminado), lo mueve libremente junto con sus subtemas; mantenga `Alt` al soltar para colgarlo del tema que está bajo el ratón. Si «Posición libre» está desactivada, arrastrar cuelga el tema en otro sitio y `Mayús` + arrastrar lo mueve libremente.
+- Si mantiene `Mayús` al mover libremente, el tema queda exactamente en horizontal o en vertical respecto a su posición anterior.
 - Si hay varios temas seleccionados y arrastra uno de ellos, toda la selección se mueve con él y conserva sus distancias. También al colgarlos en otro sitio. Los temas bloqueados se quedan en su lugar.
 - El tema central: al arrastrarlo se mueve solo ese tema; las ramas, la hoja y el lienzo no se mueven. Con `Mayús` arrastra todo el mapa. En la configuración, en **Editar**, elige qué se aplica sin tecla, también mover el lienzo como antes. Si «Posición libre» está desactivada, queda fijo; entonces solo `Mayús` + arrastrar lo mueve.
 - Al arrastrar con `Ctrl` (Mac: `⌥`) se crea una copia y el original se queda en su sitio. Si la posición libre está desactivada, suéltela sobre otro tema.
@@ -145,6 +148,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 - El texto de otros programas se convierte en esquema al pegarlo: cada línea un tema, la sangría crea subtemas. En la configuración puede elegir en su lugar «Como un tema» o «Preguntar cada vez». Las celdas copiadas de Excel se convierten en una tabla en un tema nuevo. Una dirección web pegada se convierte directamente en enlace.
 - **Pegado especial** (Inicio › Pegar) pregunta cómo pegar: como esquema, como tabla, como un solo tema o como texto sin formato. `⇧⌥⌘V` pega directamente solo el texto.
 - **Copiar como** y **Pegar como** (clic derecho en el tema o Inicio › Portapapeles, flecha junto al botón): copie solo el texto, solo el tema sin subtemas o un único contenido como nota, enlace, imagen o tabla. Al pegar puede conservar todo, usar el formato de destino, insertar solo el texto u omitir los subtemas. En la configuración se ajusta lo que hacen `⌘C` y `⌘V`.
+- Después de pegar aparece un pequeño botón en el tema nuevo. Con él puede cambiar a posteriori, por ejemplo a «Solo texto». Se desactiva en la configuración, en la sección de edición.
 - `⌘V` pega imágenes del portapapeles, por ejemplo una captura de pantalla, en el tema seleccionado. Si ya tiene una imagen, se crea un nuevo subtema.
 - `⇧⌘D` duplica el tema con su rama.
 - `⌘D` o `⇧⌘F` abre la ventana **Fuente**, como en Word. En Windows y Linux, `Ctrl+M` baja el tema un nivel y `Ctrl+Mayús+M` lo sube; en el Mac, `⌘M` minimiza la ventana en el Dock.
@@ -180,6 +184,7 @@ Con un lector de pantalla (VoiceOver, Narrador de Windows, NVDA, Orca), al mover
 - **Re Pág** y **Av Pág** avanzan una pantalla. `F6` lleva el teclado a la siguiente zona de la ventana, como la cinta de opciones o la barra de estado, y `⇧F6` vuelve. En Windows y Linux la rueda del ratón sobre la cinta cambia de pestaña.
 - **Zoom** abre una ventana con niveles fijos, todo el mapa, la selección o un valor propio; también un clic en el porcentaje de la barra de estado. **100 %** muestra el mapa a su tamaño original, **Mostrar selección** hace zoom sobre los temas seleccionados.
 - **Acercar** y **Alejar** en la pestaña Vista, el control de la barra de estado o `⌘` más la rueda del ratón.
+- La **velocidad de desplazamiento** del ratón y del panel táctil y **Desplazar con un dedo en la pantalla táctil** se ajustan en la configuración, en la sección de edición. Con dos dedos se hace zoom en la pantalla táctil.
 - En la configuración decide si un mapa se ajusta a la ventana al abrirlo. Así solo se reduce: los mapas pequeños aparecen al 100 %, para que los tamaños de letra se vean como en un procesador de textos. `⌘⌥0` puede ampliar los mapas pequeños más allá.
 
 ## Enfoque y modo zen
@@ -215,6 +220,7 @@ Un tema lleva más que su texto. Todo lo que sigue está en la pestaña **Insert
 - **Enlace** guarda una dirección web o un archivo. Un clic en el símbolo de cadena detrás del texto (o `Alt`-clic en el tema) lo abre, igual que **Abrir enlace** en el menú contextual. Basta con `www.ejemplo.es`; Mindfrei añade `https://`. `⌘K` inserta un enlace. Si un enlace lleva a un programa en lugar de a un documento, Mindfrei pregunta antes de iniciarlo.
 - **Enlace a tema** (en Contenido › Más) apunta a otro tema del mapa: después haga clic en el tema de destino. Un clic en el enlace salta allí.
 - **Enlaces en ambos sentidos** (en Contenido › Más) conecta dos temas entre sí.
+- **Atrás** (pestaña Datos, `Alt+←`) regresa al punto de partida tras seguir un enlace. **Enlaces entrantes** enumera todos los enlaces y relaciones que apuntan al tema seleccionado.
 - **Adjunto** (en Contenido › Más) guarda un archivo dentro del archivo del mapa, para que viaje con él.
 
 ## Imagen e imágenes prediseñadas
@@ -224,6 +230,7 @@ Un tema lleva más que su texto. Todo lo que sigue está en la pestaña **Insert
 - Mientras haya seleccionado un tema con imagen, aparece al final la pestaña **Formato de imagen**; un doble clic en la imagen la abre. Contiene brillo, contraste y saturación, color, efectos y transparencia, estilos de imagen listos para usar, forma, borde y sombra, el texto alternativo, la posición respecto al texto, girar, voltear, recortar y el tamaño exacto en centímetros.
 - Las correcciones, los estilos y los bordes no modifican la imagen insertada: **Restablecer** la recupera. Girar, recortar y **Comprimir** cambian los datos de la imagen y se pueden deshacer con `⌘Z`.
 - **Imágenes prediseñadas** ofrece imágenes incluidas en grupos, por ejemplo idea, estrella, cohete o equipo.
+- **Imagen › Captura de pantalla** captura una parte de la pantalla y la coloca en el tema seleccionado. Mindfrei se aparta un momento. En el Mac, el sistema pide permiso para grabar la pantalla la primera vez.
 - **Incrustar imágenes** (Archivo › Información, visible si hay imágenes vinculadas) copia las imágenes vinculadas dentro del archivo del mapa para que se vean también en otros equipos.
 
 ## Iconos
@@ -548,6 +555,8 @@ El área **Archivo** (arriba a la izquierda) reúne todo lo relativo a archivos.
 
 **Nuevo** (`⌘N` para un mapa vacío) muestra 42 plantillas en siete grupos con vista previa: Básicas, Aprender, Reunión, Proyecto, Análisis, TI y Personal. Cada una trae su propia disposición, un diseño adecuado y contenido elaborado, por ejemplo fechas desde el próximo lunes, tablas o casillas para marcar. Una nota en el tema central explica cómo usarla.
 
+**Información › Guardar como plantilla** guarda el mapa abierto con su contenido y aspecto como plantilla propia. Después aparece en **Nuevo**, en **Plantillas propias**; un clic derecho la elimina.
+
 ## Abrir e importar
 
 **Abrir** (`⌘O`) abre un archivo. **Archivo › Inicio** y **Archivo › Abrir** muestran los mapas mentales recientes; con un clic derecho se quita una entrada o se vacía la lista. Si un archivo de la lista ya no existe, una ventana lo indica y ofrece **Quitar de la lista**. La estrella junto a un archivo lo añade a la pestaña **Favoritos**, donde permanece aunque se vacíe la lista. En Mac también está en el menú **Archivo**, y con **⋯** se añade a la barra de acceso rápido. A la izquierda de cada archivo aparece una imagen pequeña del mapa mental, ampliada al pasar el puntero. Mindfrei lee directamente: Mindfrei abre cada archivo en el lugar y con el zoom en que lo dejó; se puede desactivar en **Configuración › General**.
@@ -566,6 +575,8 @@ Cada mapa tiene su propia ventana: **Nuevo** y **Abrir** dejan abierto el actual
 
 - **Vista › Cambiar ventanas** muestra todos los mapas abiertos y abre una **nueva ventana**. `⌘F6` trae al frente la ventana siguiente y `⇧⌘F6` la anterior.
 - Los ajustes se aplican enseguida en todas las ventanas. La cinta y el panel lateral se muestran u ocultan en cada ventana por separado.
+- **Vista › Cambiar ventanas › Nueva ventana para este mapa** muestra el mismo mapa por segunda vez, con su propio zoom, selección y vista, por ejemplo el mapa a la izquierda y el diagrama de Gantt a la derecha. Los cambios aparecen al instante en ambas ventanas.
+- **Ver en paralelo**, en el mismo menú, reparte la pantalla entre dos ventanas. Ambas se desplazan y amplían a la vez hasta que desactive **Desplazamiento sincrónico**. En Linux con Wayland debe colocar las ventanas usted mismo.
 - Al cerrar una ventana, las demás siguen abiertas. En el Mac, Mindfrei sigue abierto aunque no quede ninguna ventana: un clic en su icono del Dock muestra la página de inicio y `⌘Q` cierra el programa. En Windows y Linux, un doble clic en un archivo lo abre en el Mindfrei que ya está en marcha. Después de un fallo, Mindfrei ofrece por separado cada mapa sin guardar.
 - **Clic derecho en el icono:** En el Mac, el menú del Dock muestra las ventanas abiertas, **Mapas mentales recientes** con **Más …** para la lista completa, **Nuevo mapa mental** y **Abrir …**, como en Word. En Windows, el menú de la barra de tareas muestra los mapas recientes (no en la versión portátil). En Linux ofrece **Nueva ventana**.
 - Si prefiere que un mapa nuevo o abierto sustituya al actual, desactive **Mostrar los mapas nuevos y abiertos en su propia ventana** en **Configuración › General**.
@@ -581,6 +592,8 @@ Cada mapa tiene su propia ventana: **Nuevo** y **Abrir** dejan abierto el actual
 
 **Información** muestra el nombre, la ubicación y las propiedades del archivo. **Abrir ubicación del archivo** lo muestra en el administrador de archivos, **Copiar ruta** copia su ruta en el portapapeles. **Quitar información personal** busca, antes de compartir el archivo, nombres, comentarios, notas, rutas y datos ocultos en todas las páginas. Usted marca lo que se elimina.
 
+**Propiedades del documento** (Archivo › Información) recoge título, autor, asunto, palabras clave, categoría, empresa y comentarios. Los datos también figuran en los archivos exportados de Word, Excel, PowerPoint, PDF y HTML.
+
 ## Versiones
 
 Cada vez que guarda, Mindfrei conserva la versión anterior (hasta 50 por archivo). **Archivo › Información › Versiones** las muestra con su fecha; puede ver y restaurar cada una. **Revisar › Comparar** muestra a la izquierda qué hay de nuevo, cambiado, movido y eliminado en el mapa abierto respecto a otro archivo; un clic lleva al tema.
@@ -590,6 +603,8 @@ Cada vez que guarda, Mindfrei conserva la versión anterior (hasta 50 por archiv
 **Información › Proteger con contraseña** cifra el archivo al guardarlo. Después solo se abre con la contraseña. Mientras haya una contraseña, Mindfrei no guarda versiones nuevas; las versiones anteriores no se cifran, elimínelas si hace falta.
 
 > Atención: nadie puede recuperar una contraseña olvidada, tampoco Mindfrei.
+
+**Contraseña solo para cambios** permite que todos abran el archivo, pero solo para lectura. Quien conozca la contraseña hace clic en **Solo lectura** en la barra de estado y la introduce. El contenido no se cifra; esto protege de cambios accidentales, no de miradas ajenas.
 
 ## Combinar
 
@@ -664,6 +679,41 @@ Debajo de la vista previa puede ampliar y reducir la hoja, mostrarla al ancho de
 - **Autocorrección:** al escribir, `(c)` se convierte en ©, `-->` en → y «DOs» en «Dos». Las comillas rectas pasan a ser las del idioma de su diccionario: `"sol"` se convierte en “sol”. `⌘Z` justo después restaura lo escrito. Se desactiva en **Archivo › Configuración › Ortografía**. Allí también se añaden abreviaturas propias, como `atte` para «Atentamente», y formas que nunca se corrigen.
 - **Comprobar la accesibilidad** (pestaña Revisar) muestra a la izquierda lo que otros pueden leer mal: imágenes sin texto alternativo, colores demasiado claros, texto muy pequeño y temas vacíos. La lista se acorta a medida que lo corrige.
 
+# Trabajar con datos {#daten}
+
+La pestaña **Datos** ayuda con mapas grandes: encontrar, sumar, ordenar y documentar.
+
+## Filtrar
+
+- **Filtro** abre un panel a la derecha. Marque etiquetas, iconos, responsables o el avance, o busque un texto. Lo que no coincide se atenúa, pero permanece en su sitio.
+- Varias opciones del mismo tipo son alternativas; los distintos tipos deben cumplirse todos.
+- **Seleccionar resultados** selecciona todos los temas que coinciden, **Quitar filtro** vuelve a mostrar todo. La barra de estado indica el número de resultados.
+
+## Guardar vistas
+
+**Guardar vista** conserva con un nombre el zoom, la posición, las ramas contraídas y el filtro. **Vistas** muestra la lista; un clic lo restablece todo. Las vistas se guardan en el archivo y viajan con él.
+
+## Reglas de aspecto
+
+Las **Reglas** colorean solas los temas que coinciden, por ejemplo las tareas atrasadas en rojo y las completadas en gris. En **Nueva regla** hay reglas listas para usar; las propias se componen de una condición y un aspecto. Si coinciden varias, se aplica la superior. Cuando cambia una tarea, su aspecto cambia al instante.
+
+## Sumar por ramas
+
+- **Introducir valor** da un número a los temas seleccionados, como costes u horas. También cuenta un número al final del texto, por ejemplo «Alquiler 800 €».
+- **Sumar** muestra en cada rama el resultado de sus subtemas: suma, promedio, valor mínimo o máximo, o cantidad.
+
+## Series y temas duplicados
+
+- **Continuar serie** convierte «Semana 1, Semana 2» en los temas siguientes, y lo mismo con meses, días de la semana, fechas y números. Una vista previa muestra lo que se añadirá.
+- **Temas duplicados** enumera los temas con el mismo texto. **Combinar** conserva el primero y le da los subtemas, etiquetas, notas y enlaces de los demás.
+
+## Fuentes y bibliografía
+
+- **Fuentes** reúne libros, artículos y páginas web. Un clic en una fuente la cita en el tema seleccionado; puede indicar la ubicación, como «p. 12».
+- **De Zotero** importa fuentes de Zotero (versión 7 o posterior) abierto en este equipo. Allí debe permitirse, en Configuración › Avanzado, que otras aplicaciones se comuniquen con Zotero. **De archivo** lee BibTeX, RIS y CSL JSON.
+- **Estilo de cita** permite elegir entre APA, Harvard, Chicago, MLA e IEEE.
+- **Bibliografía** crea una rama con todas las fuentes citadas. Se mantiene al día sola.
+
 # Configuración {#einstellungen}
 
 **Archivo › Configuración** se divide en secciones. Los cambios se aplican al instante.
@@ -728,6 +778,8 @@ Los temas se indican con `id`, `path` (`"2/0"` es el primer subtema del tercer t
 `mindfrei-cli mcp plan.mm` inicia un servidor MCP por la entrada y salida estándar. Así los asistentes de IA compatibles con el Model Context Protocol pueden leer y editar mapas.
 
 El asistente ve todas las propiedades de los temas, las relaciones y el diseño. Si un comando no es posible o no cambia nada, el asistente recibe el motivo. La configuración lista para copiar está en la página **Avanzado** de la configuración. También puede usar las funciones más recientes, por ejemplo la planificación, el marco y el cajetín, las tablas, la ortografía y las macros. Al exportar el diagrama de Gantt puede elegir la escala de tiempo, la ruta crítica y las barras de resumen. Puede tener varios mapas abiertos a la vez y cambiar entre ellos.
+
+Todo lo de la pestaña **Datos** también está al alcance del asistente: filtrar, reglas, sumar por ramas, continuar series, combinar temas duplicados, guardar vistas y plantillas, propiedades del documento, introducir y citar fuentes.
 
 El asistente trabaja con el archivo guardado, no en la ventana abierta. Si él u otro programa ha modificado el archivo mientras está abierto aquí, Mindfrei pregunta al guardar: **Guardar con otro nombre** conserva ambas versiones, **Sobrescribir** reemplaza la otra. Del mismo modo, el asistente no sobrescribe sin más sus cambios.
 

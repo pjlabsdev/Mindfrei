@@ -5694,3 +5694,313 @@ Lesetempo	Vitesse de lecture
 Versionen anzeigen …	Afficher les versions…
 Versionen (Menü)	Versions (menu)
 Frühere Stände der Datei ansehen und wiederherstellen oder den jetzigen sichern	Afficher et rétablir des états antérieurs du fichier ou enregistrer l’état actuel
+Nicht begonnen	Non commencé
+Überfällig	En retard
+In den nächsten 7 Tagen fällig	À échéance dans les 7 prochains jours
+größer als	supérieur à
+höchstens	au plus
+Bedingung: {}	Condition : {}
+die Punkte liegen untereinander und lassen sich so nicht zusammenführen	les sujets sont imbriqués et ne peuvent pas être fusionnés ainsi
+Beziehung von	Relation depuis
+Beziehung zu	Relation vers
+Aufgabe danach	Tâche suivante
+Doppelte Punkte suchen	Chercher les sujets en double
+Prüfung	Vérification
+Doppelte zusammenführen	Fusionner les doublons
+Was verweist hierher?	Qu’est-ce qui renvoie ici ?
+Filtern	Filtrer
+Filter aufheben	Effacer le filtre
+Filter lesen	Lire le filtre
+mindestens eine Angabe fehlt; aufheben mit filter.clear	il manque au moins un critère ; effacer avec filter.clear
+Verfasser und Firma in den Dokumenteigenschaften	Auteur et société dans les propriétés du document
+Die Datei ist zum Ändern mit einem Kennwort geschützt und schreibgeschützt geöffnet	Le fichier est protégé contre les modifications par un mot de passe et ouvert en lecture seule
+Verfasser	Auteur
+Stichwörter	Mots-clés
+Kategorie	Catégorie
+die Datei ist nicht schreibgeschützt geöffnet	le fichier n’est pas ouvert en lecture seule
+Dokumenteigenschaften	Propriétés du document
+Dokumenteigenschaften lesen	Lire les propriétés du document
+Kennwort zum Ändern	Mot de passe pour la modification
+Ändern erlauben	Autoriser les modifications
+Das Kennwort ist falsch	Le mot de passe est incorrect
+schreibgeschützt	lecture seule
+Zahl im Text	Nombre dans le texte
+Zahlen hochrechnen	Totaliser les nombres
+Hochrechnen ausschalten	Désactiver les totaux
+Hochgerechnete Zahlen	Nombres totalisés
+Auswahl zusammenzählen	Additionner la sélection
+Überfällige rot	En retard en rouge
+Bald fällige gelb	Bientôt à échéance en jaune
+Erledigte grau	Terminées en gris
+Begonnene blau	Commencées en bleu
+Regel: {}	Règle : {}
+keine Regel mit der Nummer {} (siehe inspect.rules)	aucune règle portant le numéro {} (voir inspect.rules)
+diese Regel gibt es schon	cette règle existe déjà
+Regel hinzufügen	Ajouter une règle
+Regeln fürs Aussehen	Règles d’apparence
+Regel entfernen	Supprimer la règle
+Alle Regeln entfernen	Supprimer toutes les règles
+Regeln lesen	Lire les règles
+die Punkte müssen unter demselben Punkt liegen	les sujets doivent dépendre du même sujet
+das zentrale Thema hat keine Reihe	le sujet central n’a pas de série
+hier ist keine Reihe zu erkennen, etwa „Woche 1“, „Montag“, „Jänner“, „Q1“ oder ein Datum	aucune série reconnue ici, par exemple « Semaine 1 », « Lundi », « Janvier », « Q1 » ou une date
+Reihe fortsetzen	Poursuivre la série
+Kapitel in einem Buch	Chapitre d’un livre
+Artikel in einer Zeitschrift	Article de revue
+Hochschulschrift	Thèse ou mémoire
+Konferenzbeitrag	Communication de conférence
+Quelle: {}	Source : {}
+Quelle hinzufügen	Ajouter une source
+Quelle ändern	Modifier la source
+die Quelle „{}“ gibt es nicht (siehe inspect.sources)	la source « {} » n’existe pas (voir inspect.sources)
+Quelle löschen	Supprimer la source
+Zitierweise	Style de citation
+Quelle zitieren	Citer la source
+Literaturverzeichnis	Bibliographie
+Quellen einlesen	Importer des sources
+Quellen lesen	Lire les sources
+Aus Zotero übernehmen	Importer depuis Zotero
+Darin stehen keine Quellen, die Mindfrei lesen kann (BibTeX, RIS oder CSL-JSON)	Il ne contient aucune source lisible par Mindfrei (BibTeX, RIS ou CSL JSON)
+kein gültiges JSON ({})	JSON non valide ({})
+APA (7. Auflage)	APA (7e édition)
+Chicago (Autor und Jahr)	Chicago (auteur-date)
+MLA (9. Auflage)	MLA (9e édition)
+Zotero antwortet nicht. Läuft Zotero (ab Version 7) auf diesem Rechner?	Zotero ne répond pas. Zotero (version 7 ou ultérieure) est-il ouvert sur cet ordinateur ?
+Zotero lässt andere Programme nicht zu. In Zotero unter Einstellungen › Erweitert erlauben, dass andere Anwendungen auf diesem Rechner mit Zotero kommunizieren	Zotero n’autorise pas les autres programmes. Dans Zotero, sous Paramètres › Avancées, autorisez les autres applications de cet ordinateur à communiquer avec Zotero
+Dieses Zotero ist zu alt: Es braucht Version 7 oder neuer	Ce Zotero est trop ancien : il faut la version 7 ou ultérieure
+Zotero meldet einen Fehler ({})	Zotero signale une erreur ({})
+Die Antwort von Zotero ist unlesbar	La réponse de Zotero est illisible
+der Datenordner ist nicht bekannt	le dossier de données est inconnu
+die eigene Vorlage „{}“ gibt es nicht (siehe inspect.templates)	le modèle personnel « {} » n’existe pas (voir inspect.templates)
+Eigene Vorlage löschen	Supprimer le modèle personnel
+die Ansicht „{}“ gibt es nicht (siehe inspect.views)	la vue « {} » n’existe pas (voir inspect.views)
+die Ansicht „{}“ gibt es schon	la vue « {} » existe déjà
+Ansicht speichern	Enregistrer la vue
+Ansicht zeigen	Afficher la vue
+Ansicht löschen	Supprimer la vue
+Ansicht umbenennen	Renommer la vue
+Gespeicherte Ansichten	Vues enregistrées
+Ändern erlauben …	Autoriser les modifications …
+Die Datei ist schreibgeschützt geöffnet. Mit dem Kennwort lässt sie sich wieder unter ihrem Namen speichern.	Le fichier est ouvert en lecture seule. Avec le mot de passe, il peut de nouveau être enregistré sous son nom.
+Kennwort zum Ändern ändern oder aufheben …	Changer ou supprimer le mot de passe pour la modification …
+Andere können die Datei öffnen, aber nur mit Kennwort unter ihrem Namen speichern	Les autres peuvent ouvrir le fichier, mais il faut le mot de passe pour l’enregistrer sous son nom
+Kennwort nur zum Ändern …	Mot de passe pour modifier seulement …
+Dokumenteigenschaften …	Propriétés du document …
+Titel, Verfasser, Thema und Stichwörter, auch für Word, PDF und andere Exporte	Titre, auteur, objet et mots-clés, aussi pour Word, PDF et les autres exports
+Als Vorlage speichern …	Enregistrer comme modèle …
+Die Mindmap mit Inhalt und Aussehen unter „Neu“ ablegen	Placer la carte avec son contenu et son apparence sous « Nouveau »
+schreibgeschützt geöffnet	ouvert en lecture seule
+Auf dem Touchscreen mit einem Finger schieben	Déplacer la vue avec un doigt sur l’écran tactile
+Ein Finger verschiebt die Arbeitsfläche, statt einen Auswahlrahmen zu ziehen. Ein ausgewählter Punkt geht weiter mit dem Finger mit, zwei Finger zoomen.	Un doigt déplace la zone de travail au lieu de tracer un cadre de sélection. Un sujet sélectionné suit toujours le doigt, deux doigts servent au zoom.
+Scrollgeschwindigkeit der Maus:	Vitesse de défilement de la souris :
+Gilt für das Mausrad auf der Arbeitsfläche und in allen Listen. 100 % ist die Geschwindigkeit des Systems.	S’applique à la molette sur la zone de travail et dans toutes les listes. 100 % correspond à la vitesse du système.
+Scrollgeschwindigkeit des Trackpads:	Vitesse de défilement du pavé tactile :
+Gilt für zwei Finger auf dem Trackpad, auch auf der Magic Mouse. 100 % ist die Geschwindigkeit des Systems.	S’applique à deux doigts sur le pavé tactile, ainsi qu’à la Magic Mouse. 100 % correspond à la vitesse du système.
+Nach dem Einfügen die Einfügeoptionen anbieten	Proposer les options de collage après le collage
+Ein kleiner Knopf am eingefügten Punkt wechselt nachträglich zwischen „Nur Text“ und „Mit Format“.	Un petit bouton sur le sujet collé permet ensuite de passer de « Texte seul » à « Avec mise en forme ».
+Noch keine eigene Vorlage. Die offene Mindmap wird unter Informationen › „Als Vorlage speichern …“ zu einer.	Aucun modèle personnel pour l’instant. La carte ouverte en devient un sous Informations › « Enregistrer comme modèle … ».
+Eigene Vorlage, Rechtsklick zum Löschen	Modèle personnel, clic droit pour supprimer
+Vorlage löschen …	Supprimer le modèle …
+Einfügeoptionen nach dem Einfügen	Options de collage après le collage
+Bildschirmfoto einfügen	Insérer une capture d’écran
+Filter	Filtre
+Treffer des Filters auswählen	Sélectionner les résultats du filtre
+Hochrechnen beenden	Arrêter les totaux
+Wert eintragen	Saisir une valeur
+Doppelte Punkte finden	Trouver les sujets en double
+Verweise hierher	Liens vers ce sujet
+Zurück nach einem Link	Revenir après un lien
+Neue Quelle	Nouvelle source
+Quellen aus Zotero übernehmen	Importer des sources depuis Zotero
+Quellen aus Datei einlesen	Importer des sources depuis un fichier
+Neues Fenster für diese Mindmap	Nouvelle fenêtre pour cette carte
+Nebeneinander anzeigen	Afficher côte à côte
+Gemeinsam scrollen	Défilement synchrone
+Die Fenster scrollen jetzt gemeinsam. Nebeneinander stellen lassen sie sich hier nur von Hand.	Les fenêtres défilent maintenant ensemble. Ici, elles ne peuvent être placées côte à côte qu’à la main.
+Es ist kein Filter gesetzt	Aucun filtre n’est défini
+Es wird noch nichts hochgerechnet	Rien n’est encore totalisé
+Das zentrale Thema hat keine Reihe. Zuerst einen anderen Punkt auswählen.	Le sujet central n’a pas de série. Sélectionnez d’abord un autre sujet.
+Es gibt noch keine Regeln	Il n’y a pas encore de règles
+Es gibt noch keine Quellen	Il n’y a pas encore de sources
+Die Datei ist schreibgeschützt geöffnet. Zuerst das Ändern erlauben.	Le fichier est ouvert en lecture seule. Autorisez d’abord les modifications.
+Die Datei ist nicht schreibgeschützt geöffnet	Le fichier n’est pas ouvert en lecture seule
+Der Filter passt auf keinen Punkt	Le filtre ne correspond à aucun sujet
+Ansicht „{}“	Vue « {} »
+Aktuelle Ansicht speichern …	Enregistrer la vue actuelle …
+Ansichten verwalten …	Gérer les vues …
+Text enthält:	Le texte contient :
+Text oder Notiz	Texte ou note
+Tags, Symbole und Verantwortliche erscheinen hier, sobald die Mindmap welche hat.	Les étiquettes, icônes et responsables apparaissent ici dès que la carte en contient.
+Keine Angabe	Aucun critère
+Ansicht {}	Vue {}
+Alle entfernen	Tout supprimer
+An jedem Ast steht, was seine Unterpunkte zusammen ergeben. Die Zahlen kommen aus einem Wert der Punkte oder stehen am Ende ihres Texts, etwa „Miete 800 €“.	Chaque branche affiche le total de ses sous-sujets. Les nombres proviennent d’une valeur des sujets ou figurent à la fin de leur texte, par exemple « Loyer 800 € ».
+Zahl:	Nombre :
+Rechenart:	Calcul :
+Einheit:	Unité :
+Nur an Punkten mit Unterpunkten zeigen	Afficher seulement sur les sujets ayant des sous-sujets
+Höchstens acht Zahlen	Huit nombres au maximum
+Weitere Zahl	Autre nombre
+Wert für {} Punkte	Valeur pour {} sujets
+Zuerst einen Namen eingeben, etwa „Kosten“	Saisissez d’abord un nom, par exemple « Coûts »
+Wert:	Valeur :
+Vorhandene Namen	Noms existants
+Leer entfernt den Wert. Als Summe am Ast erscheint er mit „Hochrechnen“.	Vide supprime la valeur. « Totaliser » l’affiche comme total sur la branche.
+Anzahl:	Nombre :
+Es kommen dazu:	Seront ajoutés :
+{} Punkte angefügt	{} sujets ajoutés
+Hält Zoom, Ausschnitt, eingeklappte Äste, Fokus und Filter fest.	Conserve le zoom, la position, les branches réduites, le focus et le filtre.
+Die Ansicht gibt es schon. „OK“ ersetzt sie.	La vue existe déjà. « OK » la remplace.
+Ansicht „{}“ gespeichert	Vue « {} » enregistrée
+Es ist noch keine Ansicht gespeichert.	Aucune vue n’est encore enregistrée.
+Die Mindmap steht danach mit Inhalt und Aussehen unter Datei › Neu.	La carte figurera ensuite avec son contenu et son apparence sous Fichier › Nouveau.
+Die Vorlage gibt es schon. „Speichern“ ersetzt sie.	Le modèle existe déjà. « Enregistrer » le remplace.
+Vorlage „{}“ gespeichert	Modèle « {} » enregistré
+Die Vorlage „{}“ endgültig löschen?	Supprimer définitivement le modèle « {} » ?
+Diese Angaben stehen auch in exportierten Word-, Excel-, PowerPoint-, PDF- und HTML-Dateien.	Ces informations figurent aussi dans les fichiers Word, Excel, PowerPoint, PDF et HTML exportés.
+Die Datei hat kein Kennwort zum Ändern	Le fichier n’a pas de mot de passe pour la modification
+Andere können die Datei öffnen, aber nur mit dem Kennwort unter ihrem Namen speichern. Der Inhalt wird dabei nicht verschlüsselt.	Les autres peuvent ouvrir le fichier, mais il faut le mot de passe pour l’enregistrer sous son nom. Le contenu n’est pas chiffré.
+Kennwort zum Ändern gesetzt, es gilt ab dem nächsten Speichern	Mot de passe pour la modification défini, il s’appliquera au prochain enregistrement
+Kennwort zum Ändern aufgehoben, wirksam ab dem nächsten Speichern	Mot de passe pour la modification supprimé, effectif au prochain enregistrement
+Die Datei ist zum Ändern mit einem Kennwort geschützt. Ohne Kennwort lässt sie sich nur unter anderem Namen speichern.	Le fichier est protégé contre les modifications par un mot de passe. Sans celui-ci, il ne peut être enregistré que sous un autre nom.
+Die Datei lässt sich jetzt ändern und speichern	Le fichier peut maintenant être modifié et enregistré
+Filter schließen	Fermer le filtre
+{} von {} Punkten passen, der Rest tritt zurück.	{} sujets sur {} correspondent, le reste est estompé.
+Zeigt nur Punkte, die zu allem Angekreuzten passen. Der Rest tritt zurück.	Affiche seulement les sujets qui correspondent à tout ce qui est coché. Le reste est estompé.
+Aufheben	Effacer
+Wieder alles zeigen	Tout afficher de nouveau
+Treffer auswählen	Sélectionner les résultats
+Alle passenden Punkte auswählen	Sélectionner tous les sujets correspondants
+Doppelte Punkte	Sujets en double
+Doppelte Punkte schließen	Fermer les sujets en double
+Nur unter demselben Punkt	Seulement sous le même sujet
+Kein Text kommt zweimal vor.	Aucun texte n’apparaît deux fois.
+Alle zusammenführen	Tout fusionner
+Der erste Punkt jeder Gruppe bleibt und bekommt Unterpunkte, Tags, Notizen und Links der anderen	Le premier sujet de chaque groupe reste et reçoit les sous-sujets, étiquettes, notes et liens des autres
+{} Punkte zusammengeführt	{} sujets fusionnés
+unter „{}“	sous « {} »
+Übrige löschen	Supprimer les autres
+Nur der erste Punkt bleibt, die anderen verschwinden samt Unterpunkten	Seul le premier sujet reste, les autres disparaissent avec leurs sous-sujets
+Verweise schließen	Fermer les liens
+Alles, was auf „{}“ zeigt	Tout ce qui renvoie à « {} »
+Kein Link und keine Beziehung führt zu diesem Punkt.	Aucun lien ni aucune relation ne mène à ce sujet.
+Seite „{}“	Page « {} »
+Eine Regel braucht eine Bedingung und ein Aussehen	Une règle nécessite une condition et une apparence
+Regel ohne Namen	Règle sans nom
+Regeln schließen	Fermer les règles
+Regeln ändern das Aussehen passender Punkte von selbst, etwa überfällige Aufgaben rot. Die oberste Regel hat Vorrang.	Les règles modifient d’elles-mêmes l’apparence des sujets correspondants, par exemple les tâches en retard en rouge. La première règle est prioritaire.
+Neue Regel	Nouvelle règle
+Diese Regel gibt es schon	Cette règle existe déjà
+Aus dem Filter	À partir du filtre
+Eigene Regel	Règle personnelle
+Regel „{}“	Règle « {} »
+Regel löschen	Supprimer la règle
+Regel nach unten	Descendre la règle
+Die Regel steht schon ganz unten	La règle est déjà tout en bas
+Regel nach oben	Monter la règle
+Die Regel steht schon ganz oben	La règle est déjà tout en haut
+Regel ansehen und ändern	Voir et modifier la règle
+Wie am Punkt	Comme sur le sujet
+Ast	Branche
+Kein Symbol	Aucune icône
+Auch alle Unterpunkte	Tous les sous-sujets aussi
+Gilt für Punkte	S’applique aux sujets
+Verlag:	Éditeur :
+Ort:	Lieu :
+Auflage:	Édition :
+DOI:	DOI :
+Adresse:	Adresse :
+Buch:	Livre :
+Herausgeber:	Éditeurs scientifiques :
+Zeitschrift:	Revue :
+Band:	Volume :
+Heft:	Numéro :
+Website:	Site web :
+Abgerufen am:	Consulté le :
+Tagungsband:	Actes :
+Einrichtung:	Établissement :
+Literaturangaben	Références
+{} Quellen übernommen, {} waren schon da	{} sources importées, {} existaient déjà
+Quellen schließen	Fermer les sources
+Aus Zotero …	Depuis Zotero …
+Aus einer Datei …	Depuis un fichier …
+BibTeX, RIS oder CSL-JSON, wie Zotero, Citavi und Mendeley sie speichern	BibTeX, RIS ou CSL JSON, tels que les enregistrent Zotero, Citavi et Mendeley
+Hier stehen Bücher, Artikel und Webseiten, auf die sich Punkte beziehen. Ein Klick hängt die Quelle an den ausgewählten Punkt.	Ici figurent les livres, articles et pages web auxquels les sujets se réfèrent. Un clic rattache la source au sujet sélectionné.
+Quelle suchen	Rechercher une source
+Ein Klick hängt die Quelle an den ausgewählten Punkt oder nimmt sie wieder weg.	Un clic rattache la source au sujet sélectionné ou la retire.
+Keine Quelle passt zur Suche.	Aucune source ne correspond à la recherche.
+Zitiert	Citée
+Bearbeiten …	Modifier …
+Stelle:	Passage :
+etwa S. 12	par ex. p. 12
+Quelle bearbeiten	Modifier la source
+Zuerst einen Titel eingeben	Saisissez d’abord un titre
+Art:	Type :
+Titel:	Titre :
+Verfasser:	Auteur :
+Jahr:	Année :
+Nachname, Vorname (eine Zeile je Person)	Nom, prénom (une ligne par personne)
+JJJJ-MM-TT	AAAA-MM-JJ
+Zuerst Quellen ankreuzen	Cochez d’abord des sources
+Titel, Name oder Jahr	Titre, nom ou année
+Die Suche läuft noch	La recherche est encore en cours
+Zotero wird gefragt …	Interrogation de Zotero …
+Zotero hat dazu nichts gefunden.	Zotero n’a rien trouvé.
+Bildschirmfoto …	Capture d’écran …
+Bildschirmfoto	Capture d’écran
+Die Datei ist schreibgeschützt geöffnet. Zum Speichern unter ihrem Namen braucht es das Kennwort zum Ändern.	Le fichier est ouvert en lecture seule. Pour l’enregistrer sous son nom, il faut le mot de passe pour la modification.
+Zuerst zwei Fenster nebeneinander anzeigen	Affichez d’abord deux fenêtres côte à côte
+Hochrechnen	Totaliser
+Reihe\nfortsetzen	Poursuivre\nla série
+Aus Zotero	Depuis Zotero
+Aus Datei	Depuis un fichier
+Aus Datei …	Depuis un fichier …
+Hier ist noch kein Link gefolgt worden	Aucun lien n’a encore été suivi ici
+Filter …	Filtre …
+Regeln fürs Aussehen …	Règles d’apparence …
+Zahlen hochrechnen …	Totaliser les nombres …
+Reihe fortsetzen …	Poursuivre la série …
+Doppelte Punkte finden …	Trouver les sujets en double …
+Quellen …	Sources …
+Dafür zuerst etwas einfügen	Collez d’abord quelque chose
+Nur Text, ohne Links	Texte seul, sans liens
+Einfügeoptionen: wie der Inhalt eingefügt wird	Options de collage : façon de coller le contenu
+So ist es schon eingefügt	C’est déjà collé ainsi
+Auswerten	Analyser
+Nur Punkte mit bestimmtem Tag, Symbol, Verantwortlichen oder Fortschritt zeigen, der Rest tritt zurück	Afficher seulement les sujets ayant une étiquette, une icône, un responsable ou un avancement donné, le reste est estompé
+Alle Punkte auswählen, die zum Filter passen	Sélectionner tous les sujets qui correspondent au filtre
+Zoom, Ausschnitt, eingeklappte Äste und Filter unter einem Namen ablegen	Enregistrer le zoom, la position, les branches réduites et le filtre sous un nom
+Aussehen nach Bedingung, etwa überfällige Aufgaben automatisch rot und erledigte grau	Apparence selon des conditions, par exemple les tâches en retard en rouge et les terminées en gris automatiquement
+Kosten, Stunden oder andere Zahlen der Unterpunkte am Ast als Summe zeigen	Afficher sur la branche le total des coûts, heures ou autres nombres des sous-sujets
+Den ausgewählten Punkten eine Zahl geben, etwa Kosten oder Stunden	Attribuer un nombre aux sujets sélectionnés, par exemple un coût ou des heures
+Aus „Woche 1, Woche 2“ die nächsten Punkte machen, ebenso Monate, Tage und Zahlen	Créer les sujets suivants à partir de « Semaine 1, Semaine 2 », ainsi que des mois, jours et nombres
+Punkte mit gleichem Text finden und zusammenführen oder löschen	Trouver les sujets au texte identique et les fusionner ou les supprimer
+Alle Links und Beziehungen auflisten, die auf den ausgewählten Punkt zeigen	Lister tous les liens et relations qui renvoient au sujet sélectionné
+Nach einem Link wieder an die Ausgangsstelle (⌥←)	Revenir au point de départ après un lien (⌥←)
+Bücher, Artikel und Webseiten sammeln und an Punkten zitieren	Rassembler des livres, articles et pages web et les citer dans les sujets
+Eine Quelle von Hand eintragen	Saisir une source à la main
+Einen Ast mit allen zitierten Quellen anlegen, der sich selbst aktuell hält	Créer une branche avec toutes les sources citées, qui se met à jour d’elle-même
+Quellen aus dem laufenden Zotero auf diesem Rechner übernehmen	Importer des sources depuis Zotero ouvert sur cet ordinateur
+Quellen aus BibTeX, RIS oder CSL-JSON einlesen, etwa aus Citavi oder Mendeley	Importer des sources BibTeX, RIS ou CSL JSON, par exemple de Citavi ou Mendeley
+Gespeicherte Ansichten zeigen und verwalten	Afficher et gérer les vues enregistrées
+Form der Verweise und des Literaturverzeichnisses, etwa APA oder MLA	Forme des citations et de la bibliographie, par exemple APA ou MLA
+Bildschirmfotos gibt es auf diesem System nicht	Les captures d’écran ne sont pas disponibles sur ce système
+Den Punkt dafür gibt es nicht mehr	Le sujet concerné n’existe plus
+Bildschirmfotos brauchen das Desktop-Portal (xdg-desktop-portal), das hier keins aufnehmen kann	Les captures d’écran nécessitent le portail de bureau (xdg-desktop-portal), qui ne peut pas en faire ici
+Bildschirmfoto: {}	Capture d’écran : {}
+Bildschirmfoto fehlgeschlagen: {}	Échec de la capture d’écran : {}
+Das Snipping Tool ist auf diesem Rechner nicht verfügbar	L’outil Capture d’écran n’est pas disponible sur cet ordinateur
+Schreibgeschützt	Lecture seule
+Gefiltert: {} von {}	Filtré : {} sur {}
+Ausgewählt: {}	Sélectionnés : {}
+Summe {}	Somme de {}
+Mittelwert: {}	Moyenne : {}
+Klick kopiert den Wert	Cliquer pour copier la valeur
+„{}“ kopiert	« {} » copié
+Das Kennwort zum Ändern eingeben	Saisir le mot de passe pour la modification
+Filter ansehen und ändern	Voir et modifier le filtre
+Anzahl und Summe der Auswahl	Nombre et somme de la sélection
+höchstens {} Zahlen	{} nombres au maximum
+höchstens {} Regeln	{} règles au maximum
+höchstens {} Quellen	{} sources au maximum
+höchstens {} Ansichten	{} vues au maximum

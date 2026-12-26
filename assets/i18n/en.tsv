@@ -5694,3 +5694,313 @@ Lesetempo	Reading speed
 Versionen anzeigen …	Show Versions…
 Versionen (Menü)	Versions (menu)
 Frühere Stände der Datei ansehen und wiederherstellen oder den jetzigen sichern	View and restore earlier states of the file or save the current one
+Nicht begonnen	Not started
+Überfällig	Overdue
+In den nächsten 7 Tagen fällig	Due in the next 7 days
+größer als	greater than
+höchstens	at most
+Bedingung: {}	Condition: {}
+die Punkte liegen untereinander und lassen sich so nicht zusammenführen	the topics lie beneath one another and cannot be merged this way
+Beziehung von	Relationship from
+Beziehung zu	Relationship to
+Aufgabe danach	Following task
+Doppelte Punkte suchen	Search for duplicate topics
+Prüfung	Check
+Doppelte zusammenführen	Merge duplicates
+Was verweist hierher?	What links here?
+Filtern	Filter
+Filter aufheben	Clear filter
+Filter lesen	Read filter
+mindestens eine Angabe fehlt; aufheben mit filter.clear	at least one criterion is missing; clear with filter.clear
+Verfasser und Firma in den Dokumenteigenschaften	Author and company in the document properties
+Die Datei ist zum Ändern mit einem Kennwort geschützt und schreibgeschützt geöffnet	The file is protected against changes with a password and is open read-only
+Verfasser	Author
+Stichwörter	Keywords
+Kategorie	Category
+die Datei ist nicht schreibgeschützt geöffnet	the file is not open read-only
+Dokumenteigenschaften	Document properties
+Dokumenteigenschaften lesen	Read document properties
+Kennwort zum Ändern	Password to modify
+Ändern erlauben	Allow changes
+Das Kennwort ist falsch	The password is incorrect
+schreibgeschützt	read-only
+Zahl im Text	Number in the text
+Zahlen hochrechnen	Roll up numbers
+Hochrechnen ausschalten	Turn off roll-up
+Hochgerechnete Zahlen	Rolled-up numbers
+Auswahl zusammenzählen	Add up selection
+Überfällige rot	Overdue in red
+Bald fällige gelb	Due soon in yellow
+Erledigte grau	Completed in gray
+Begonnene blau	Started in blue
+Regel: {}	Rule: {}
+keine Regel mit der Nummer {} (siehe inspect.rules)	no rule with number {} (see inspect.rules)
+diese Regel gibt es schon	this rule already exists
+Regel hinzufügen	Add rule
+Regeln fürs Aussehen	Appearance rules
+Regel entfernen	Remove rule
+Alle Regeln entfernen	Remove all rules
+Regeln lesen	Read rules
+die Punkte müssen unter demselben Punkt liegen	the topics must be under the same topic
+das zentrale Thema hat keine Reihe	the central topic has no series
+hier ist keine Reihe zu erkennen, etwa „Woche 1“, „Montag“, „Jänner“, „Q1“ oder ein Datum	no series found here, such as “Week 1”, “Monday”, “January”, “Q1” or a date
+Reihe fortsetzen	Continue series
+Kapitel in einem Buch	Chapter in a book
+Artikel in einer Zeitschrift	Article in a journal
+Hochschulschrift	Thesis
+Konferenzbeitrag	Conference paper
+Quelle: {}	Source: {}
+Quelle hinzufügen	Add source
+Quelle ändern	Change source
+die Quelle „{}“ gibt es nicht (siehe inspect.sources)	the source “{}” does not exist (see inspect.sources)
+Quelle löschen	Delete source
+Zitierweise	Citation style
+Quelle zitieren	Cite source
+Literaturverzeichnis	Bibliography
+Quellen einlesen	Import sources
+Quellen lesen	Read sources
+Aus Zotero übernehmen	Import from Zotero
+Darin stehen keine Quellen, die Mindfrei lesen kann (BibTeX, RIS oder CSL-JSON)	It contains no sources Mindfrei can read (BibTeX, RIS or CSL JSON)
+kein gültiges JSON ({})	not valid JSON ({})
+APA (7. Auflage)	APA (7th edition)
+Chicago (Autor und Jahr)	Chicago (author-date)
+MLA (9. Auflage)	MLA (9th edition)
+Zotero antwortet nicht. Läuft Zotero (ab Version 7) auf diesem Rechner?	Zotero is not responding. Is Zotero (version 7 or later) running on this computer?
+Zotero lässt andere Programme nicht zu. In Zotero unter Einstellungen › Erweitert erlauben, dass andere Anwendungen auf diesem Rechner mit Zotero kommunizieren	Zotero does not allow other programs. In Zotero, under Settings › Advanced, allow other applications on this computer to communicate with Zotero
+Dieses Zotero ist zu alt: Es braucht Version 7 oder neuer	This Zotero is too old: version 7 or later is needed
+Zotero meldet einen Fehler ({})	Zotero reports an error ({})
+Die Antwort von Zotero ist unlesbar	Zotero’s reply is unreadable
+der Datenordner ist nicht bekannt	the data folder is unknown
+die eigene Vorlage „{}“ gibt es nicht (siehe inspect.templates)	the custom template “{}” does not exist (see inspect.templates)
+Eigene Vorlage löschen	Delete custom template
+die Ansicht „{}“ gibt es nicht (siehe inspect.views)	the view “{}” does not exist (see inspect.views)
+die Ansicht „{}“ gibt es schon	the view “{}” already exists
+Ansicht speichern	Save view
+Ansicht zeigen	Show view
+Ansicht löschen	Delete view
+Ansicht umbenennen	Rename view
+Gespeicherte Ansichten	Saved views
+Ändern erlauben …	Allow changes …
+Die Datei ist schreibgeschützt geöffnet. Mit dem Kennwort lässt sie sich wieder unter ihrem Namen speichern.	The file is open read-only. With the password it can be saved under its name again.
+Kennwort zum Ändern ändern oder aufheben …	Change or remove password to modify …
+Andere können die Datei öffnen, aber nur mit Kennwort unter ihrem Namen speichern	Others can open the file but need the password to save it under its name
+Kennwort nur zum Ändern …	Password for changes only …
+Dokumenteigenschaften …	Document properties …
+Titel, Verfasser, Thema und Stichwörter, auch für Word, PDF und andere Exporte	Title, author, subject and keywords, also for Word, PDF and other exports
+Als Vorlage speichern …	Save as template …
+Die Mindmap mit Inhalt und Aussehen unter „Neu“ ablegen	Add the mind map with its content and look under “New”
+schreibgeschützt geöffnet	open read-only
+Auf dem Touchscreen mit einem Finger schieben	Pan with one finger on the touchscreen
+Ein Finger verschiebt die Arbeitsfläche, statt einen Auswahlrahmen zu ziehen. Ein ausgewählter Punkt geht weiter mit dem Finger mit, zwei Finger zoomen.	One finger pans the canvas instead of drawing a selection box. A selected topic still follows the finger, two fingers zoom.
+Scrollgeschwindigkeit der Maus:	Mouse scroll speed:
+Gilt für das Mausrad auf der Arbeitsfläche und in allen Listen. 100 % ist die Geschwindigkeit des Systems.	Applies to the mouse wheel on the canvas and in all lists. 100% is the system speed.
+Scrollgeschwindigkeit des Trackpads:	Trackpad scroll speed:
+Gilt für zwei Finger auf dem Trackpad, auch auf der Magic Mouse. 100 % ist die Geschwindigkeit des Systems.	Applies to two fingers on the trackpad, also on the Magic Mouse. 100% is the system speed.
+Nach dem Einfügen die Einfügeoptionen anbieten	Offer paste options after pasting
+Ein kleiner Knopf am eingefügten Punkt wechselt nachträglich zwischen „Nur Text“ und „Mit Format“.	A small button at the pasted topic switches between “Text only” and “With formatting” afterwards.
+Noch keine eigene Vorlage. Die offene Mindmap wird unter Informationen › „Als Vorlage speichern …“ zu einer.	No custom templates yet. Turn the open mind map into one under Info › “Save as template …”.
+Eigene Vorlage, Rechtsklick zum Löschen	Custom template, right-click to delete
+Vorlage löschen …	Delete template …
+Einfügeoptionen nach dem Einfügen	Paste options after pasting
+Bildschirmfoto einfügen	Insert screenshot
+Filter	Filter
+Treffer des Filters auswählen	Select filter matches
+Hochrechnen beenden	Stop roll-up
+Wert eintragen	Enter value
+Doppelte Punkte finden	Find duplicate topics
+Verweise hierher	Links to here
+Zurück nach einem Link	Back after a link
+Neue Quelle	New source
+Quellen aus Zotero übernehmen	Import sources from Zotero
+Quellen aus Datei einlesen	Import sources from file
+Neues Fenster für diese Mindmap	New Window for This Mind Map
+Nebeneinander anzeigen	View Side by Side
+Gemeinsam scrollen	Synchronous Scrolling
+Die Fenster scrollen jetzt gemeinsam. Nebeneinander stellen lassen sie sich hier nur von Hand.	The windows now scroll together. Here you can only place them side by side by hand.
+Es ist kein Filter gesetzt	No filter is set
+Es wird noch nichts hochgerechnet	Nothing is rolled up yet
+Das zentrale Thema hat keine Reihe. Zuerst einen anderen Punkt auswählen.	The central topic has no series. Select another topic first.
+Es gibt noch keine Regeln	There are no rules yet
+Es gibt noch keine Quellen	There are no sources yet
+Die Datei ist schreibgeschützt geöffnet. Zuerst das Ändern erlauben.	The file is open read-only. Allow changes first.
+Die Datei ist nicht schreibgeschützt geöffnet	The file is not open read-only
+Der Filter passt auf keinen Punkt	The filter matches no topic
+Ansicht „{}“	View “{}”
+Aktuelle Ansicht speichern …	Save current view …
+Ansichten verwalten …	Manage views …
+Text enthält:	Text contains:
+Text oder Notiz	Text or note
+Tags, Symbole und Verantwortliche erscheinen hier, sobald die Mindmap welche hat.	Tags, icons and assignees appear here once the mind map has any.
+Keine Angabe	No criterion
+Ansicht {}	View {}
+Alle entfernen	Remove all
+An jedem Ast steht, was seine Unterpunkte zusammen ergeben. Die Zahlen kommen aus einem Wert der Punkte oder stehen am Ende ihres Texts, etwa „Miete 800 €“.	Each branch shows what its subtopics add up to. The numbers come from a value of the topics or stand at the end of their text, such as “Rent $800”.
+Zahl:	Number:
+Rechenart:	Calculation:
+Einheit:	Unit:
+Nur an Punkten mit Unterpunkten zeigen	Show only on topics with subtopics
+Höchstens acht Zahlen	At most eight numbers
+Weitere Zahl	Another number
+Wert für {} Punkte	Value for {} topics
+Zuerst einen Namen eingeben, etwa „Kosten“	Enter a name first, such as “Cost”
+Wert:	Value:
+Vorhandene Namen	Existing names
+Leer entfernt den Wert. Als Summe am Ast erscheint er mit „Hochrechnen“.	Leave empty to remove the value. “Roll up” shows it as a total on the branch.
+Anzahl:	Count:
+Es kommen dazu:	To be added:
+{} Punkte angefügt	{} topics added
+Hält Zoom, Ausschnitt, eingeklappte Äste, Fokus und Filter fest.	Remembers zoom, position, collapsed branches, focus and filter.
+Die Ansicht gibt es schon. „OK“ ersetzt sie.	The view already exists. “OK” replaces it.
+Ansicht „{}“ gespeichert	View “{}” saved
+Es ist noch keine Ansicht gespeichert.	No view has been saved yet.
+Die Mindmap steht danach mit Inhalt und Aussehen unter Datei › Neu.	The mind map is then available with its content and look under File › New.
+Die Vorlage gibt es schon. „Speichern“ ersetzt sie.	The template already exists. “Save” replaces it.
+Vorlage „{}“ gespeichert	Template “{}” saved
+Die Vorlage „{}“ endgültig löschen?	Permanently delete the template “{}”?
+Diese Angaben stehen auch in exportierten Word-, Excel-, PowerPoint-, PDF- und HTML-Dateien.	This information is also written to exported Word, Excel, PowerPoint, PDF and HTML files.
+Die Datei hat kein Kennwort zum Ändern	The file has no password to modify
+Andere können die Datei öffnen, aber nur mit dem Kennwort unter ihrem Namen speichern. Der Inhalt wird dabei nicht verschlüsselt.	Others can open the file but need the password to save it under its name. The content is not encrypted.
+Kennwort zum Ändern gesetzt, es gilt ab dem nächsten Speichern	Password to modify set, it takes effect the next time you save
+Kennwort zum Ändern aufgehoben, wirksam ab dem nächsten Speichern	Password to modify removed, effective the next time you save
+Die Datei ist zum Ändern mit einem Kennwort geschützt. Ohne Kennwort lässt sie sich nur unter anderem Namen speichern.	The file is protected against changes with a password. Without it, the file can only be saved under another name.
+Die Datei lässt sich jetzt ändern und speichern	The file can now be changed and saved
+Filter schließen	Close filter
+{} von {} Punkten passen, der Rest tritt zurück.	{} of {} topics match, the rest is dimmed.
+Zeigt nur Punkte, die zu allem Angekreuzten passen. Der Rest tritt zurück.	Shows only topics that match everything checked. The rest is dimmed.
+Aufheben	Clear
+Wieder alles zeigen	Show everything again
+Treffer auswählen	Select matches
+Alle passenden Punkte auswählen	Select all matching topics
+Doppelte Punkte	Duplicate topics
+Doppelte Punkte schließen	Close duplicate topics
+Nur unter demselben Punkt	Only under the same topic
+Kein Text kommt zweimal vor.	No text occurs twice.
+Alle zusammenführen	Merge all
+Der erste Punkt jeder Gruppe bleibt und bekommt Unterpunkte, Tags, Notizen und Links der anderen	The first topic of each group stays and receives the subtopics, tags, notes and links of the others
+{} Punkte zusammengeführt	{} topics merged
+unter „{}“	under “{}”
+Übrige löschen	Delete others
+Nur der erste Punkt bleibt, die anderen verschwinden samt Unterpunkten	Only the first topic stays, the others are deleted with their subtopics
+Verweise schließen	Close links
+Alles, was auf „{}“ zeigt	Everything that points to “{}”
+Kein Link und keine Beziehung führt zu diesem Punkt.	No link or relationship leads to this topic.
+Seite „{}“	Page “{}”
+Eine Regel braucht eine Bedingung und ein Aussehen	A rule needs a condition and a look
+Regel ohne Namen	Unnamed rule
+Regeln schließen	Close rules
+Regeln ändern das Aussehen passender Punkte von selbst, etwa überfällige Aufgaben rot. Die oberste Regel hat Vorrang.	Rules change the look of matching topics automatically, such as overdue tasks in red. The top rule takes precedence.
+Neue Regel	New rule
+Diese Regel gibt es schon	This rule already exists
+Aus dem Filter	From the filter
+Eigene Regel	Custom rule
+Regel „{}“	Rule “{}”
+Regel löschen	Delete rule
+Regel nach unten	Move rule down
+Die Regel steht schon ganz unten	The rule is already at the bottom
+Regel nach oben	Move rule up
+Die Regel steht schon ganz oben	The rule is already at the top
+Regel ansehen und ändern	View and change rule
+Wie am Punkt	As on the topic
+Ast	Branch
+Kein Symbol	No icon
+Auch alle Unterpunkte	All subtopics too
+Gilt für Punkte	Applies to topics
+Verlag:	Publisher:
+Ort:	Place:
+Auflage:	Edition:
+DOI:	DOI:
+Adresse:	Address:
+Buch:	Book:
+Herausgeber:	Editors:
+Zeitschrift:	Journal:
+Band:	Volume:
+Heft:	Issue:
+Website:	Website:
+Abgerufen am:	Accessed on:
+Tagungsband:	Proceedings:
+Einrichtung:	Institution:
+Literaturangaben	References
+{} Quellen übernommen, {} waren schon da	{} sources imported, {} already existed
+Quellen schließen	Close sources
+Aus Zotero …	From Zotero …
+Aus einer Datei …	From a file …
+BibTeX, RIS oder CSL-JSON, wie Zotero, Citavi und Mendeley sie speichern	BibTeX, RIS or CSL JSON, as saved by Zotero, Citavi and Mendeley
+Hier stehen Bücher, Artikel und Webseiten, auf die sich Punkte beziehen. Ein Klick hängt die Quelle an den ausgewählten Punkt.	Books, articles and web pages that topics refer to are listed here. A click attaches the source to the selected topic.
+Quelle suchen	Search sources
+Ein Klick hängt die Quelle an den ausgewählten Punkt oder nimmt sie wieder weg.	A click attaches the source to the selected topic or removes it again.
+Keine Quelle passt zur Suche.	No source matches the search.
+Zitiert	Cited
+Bearbeiten …	Edit …
+Stelle:	Location:
+etwa S. 12	such as p. 12
+Quelle bearbeiten	Edit source
+Zuerst einen Titel eingeben	Enter a title first
+Art:	Type:
+Titel:	Title:
+Verfasser:	Author:
+Jahr:	Year:
+Nachname, Vorname (eine Zeile je Person)	Last name, first name (one line per person)
+JJJJ-MM-TT	YYYY-MM-DD
+Zuerst Quellen ankreuzen	Check sources first
+Titel, Name oder Jahr	Title, name or year
+Die Suche läuft noch	The search is still running
+Zotero wird gefragt …	Asking Zotero …
+Zotero hat dazu nichts gefunden.	Zotero found nothing for this.
+Bildschirmfoto …	Screenshot …
+Bildschirmfoto	Screenshot
+Die Datei ist schreibgeschützt geöffnet. Zum Speichern unter ihrem Namen braucht es das Kennwort zum Ändern.	The file is open read-only. Saving it under its name requires the password to modify.
+Zuerst zwei Fenster nebeneinander anzeigen	View two windows side by side first
+Hochrechnen	Roll up
+Reihe\nfortsetzen	Continue\nSeries
+Aus Zotero	From Zotero
+Aus Datei	From File
+Aus Datei …	From file …
+Hier ist noch kein Link gefolgt worden	No link has been followed here yet
+Filter …	Filter …
+Regeln fürs Aussehen …	Appearance rules …
+Zahlen hochrechnen …	Roll up numbers …
+Reihe fortsetzen …	Continue series …
+Doppelte Punkte finden …	Find duplicate topics …
+Quellen …	Sources …
+Dafür zuerst etwas einfügen	Paste something first
+Nur Text, ohne Links	Text only, without links
+Einfügeoptionen: wie der Inhalt eingefügt wird	Paste options: how the content is pasted
+So ist es schon eingefügt	It is already pasted this way
+Auswerten	Analyze
+Nur Punkte mit bestimmtem Tag, Symbol, Verantwortlichen oder Fortschritt zeigen, der Rest tritt zurück	Show only topics with a certain tag, icon, assignee or progress, the rest is dimmed
+Alle Punkte auswählen, die zum Filter passen	Select all topics that match the filter
+Zoom, Ausschnitt, eingeklappte Äste und Filter unter einem Namen ablegen	Save zoom, position, collapsed branches and filter under a name
+Aussehen nach Bedingung, etwa überfällige Aufgaben automatisch rot und erledigte grau	Look based on conditions, such as overdue tasks automatically red and completed ones gray
+Kosten, Stunden oder andere Zahlen der Unterpunkte am Ast als Summe zeigen	Show costs, hours or other numbers of the subtopics as a total on the branch
+Den ausgewählten Punkten eine Zahl geben, etwa Kosten oder Stunden	Give the selected topics a number, such as cost or hours
+Aus „Woche 1, Woche 2“ die nächsten Punkte machen, ebenso Monate, Tage und Zahlen	Create the next topics from “Week 1, Week 2”, also months, days and numbers
+Punkte mit gleichem Text finden und zusammenführen oder löschen	Find topics with the same text and merge or delete them
+Alle Links und Beziehungen auflisten, die auf den ausgewählten Punkt zeigen	List all links and relationships that point to the selected topic
+Nach einem Link wieder an die Ausgangsstelle (⌥←)	Return to where you were after following a link (⌥←)
+Bücher, Artikel und Webseiten sammeln und an Punkten zitieren	Collect books, articles and web pages and cite them on topics
+Eine Quelle von Hand eintragen	Enter a source by hand
+Einen Ast mit allen zitierten Quellen anlegen, der sich selbst aktuell hält	Create a branch with all cited sources that keeps itself up to date
+Quellen aus dem laufenden Zotero auf diesem Rechner übernehmen	Import sources from Zotero running on this computer
+Quellen aus BibTeX, RIS oder CSL-JSON einlesen, etwa aus Citavi oder Mendeley	Import sources from BibTeX, RIS or CSL JSON, such as from Citavi or Mendeley
+Gespeicherte Ansichten zeigen und verwalten	Show and manage saved views
+Form der Verweise und des Literaturverzeichnisses, etwa APA oder MLA	Style of citations and bibliography, such as APA or MLA
+Bildschirmfotos gibt es auf diesem System nicht	Screenshots are not available on this system
+Den Punkt dafür gibt es nicht mehr	The topic for it no longer exists
+Bildschirmfotos brauchen das Desktop-Portal (xdg-desktop-portal), das hier keins aufnehmen kann	Screenshots need the desktop portal (xdg-desktop-portal), which cannot take any here
+Bildschirmfoto: {}	Screenshot: {}
+Bildschirmfoto fehlgeschlagen: {}	Screenshot failed: {}
+Das Snipping Tool ist auf diesem Rechner nicht verfügbar	The Snipping Tool is not available on this computer
+Schreibgeschützt	Read-only
+Gefiltert: {} von {}	Filtered: {} of {}
+Ausgewählt: {}	Selected: {}
+Summe {}	Sum of {}
+Mittelwert: {}	Average: {}
+Klick kopiert den Wert	Click to copy the value
+„{}“ kopiert	“{}” copied
+Das Kennwort zum Ändern eingeben	Enter the password to modify
+Filter ansehen und ändern	View and change filter
+Anzahl und Summe der Auswahl	Count and sum of the selection
+höchstens {} Zahlen	at most {} numbers
+höchstens {} Regeln	at most {} rules
+höchstens {} Quellen	at most {} sources
+höchstens {} Ansichten	at most {} views

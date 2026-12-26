@@ -55,6 +55,7 @@ Das Menüband bündelt alle Befehle in Registern. Jedes Register hat Gruppen, zu
 - **Einfügen:** Punkte, Verbindungen, Inhalte wie Notiz, Aufgabe oder Formel, Tabelle, Illustrationen (Bild, Clipart, Symbole), Kopf- und Fußzeile.
 - **Layout:** Designvorlagen, Farben, Schrift der Map, Seite und Papier, Seitenhintergrund.
 - **Gestalten:** Anordnung der Äste, Abstände, Form und Linienführung. Die Form gilt für alle Themen außer dem zentralen; einem einzelnen Thema geben Sie im Register **Format** eine eigene.
+- **Daten:** Filter, gespeicherte Ansichten, Regeln fürs Aussehen, Zahlen hochrechnen, Reihen fortsetzen, doppelte Punkte, Verweise und Quellen (Kapitel „Daten auswerten“).
 - **Überprüfen:** Rechtschreibung, Synonyme, Wörter zählen, Vorlesen, Barrierefreiheit, Kommentare, Änderungen nachverfolgen, Versionen, Vergleich und Schutz.
 - **Ansicht:** Mindmap, Gliederung, Gantt, Brainstorming, Kanban, Fokus, Hell und Dunkel, Anzeigen, Zoom, Ein- und Ausklappen und Makros.
 - **Folien:** Folien anlegen, ordnen und präsentieren.
@@ -93,6 +94,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 - Unten links stehen Meldungen, zum Beispiel wie viele Punkte ausgewählt sind. Daneben liegen die Reiter der Seiten.
 - Unten rechts stehen, wie in Word, **Fokus**, die fünf Ansichten (Mindmap, Gliederung, Gantt, Brainstorming, Kanban) und der Zoom-Regler mit Prozentanzeige. In der Gantt-Ansicht ändert der Regler die Zeitskala; Ansichten ohne Zoom zeigen ihn grau.
 - Ein Rechtsklick auf die Statusleiste legt fest, was sie zeigt, zum Beispiel Treffer der Suche oder die Wörter der Map.
+- Sind mehrere Punkte ausgewählt, zeigt die Statusleiste ihre Anzahl und die Summe ihrer Zahlen, wie in Excel. Ein Klick darauf kopiert den Wert.
 - **Ansicht › Eigenschaften** öffnet rechts eine Seitenleiste, in der Sie Text, Notiz, Link, Aufgabe und weitere Angaben des ausgewählten Punkts bearbeiten. Ein Klick auf eine Überschrift klappt den Abschnitt auf oder zu; das bleibt für alle Punkte gespeichert. Ist sie geschlossen, erscheint sie von selbst, sobald Sie einen Punkt, eine Beziehung oder den Schriftkopf anklicken. Klicken Sie auf eine leere Stelle der Map, verschwindet sie wieder. Beides lässt sich einzeln ausschalten unter **Datei › Einstellungen › Anzeige**.
 - **Thema formatieren** im Rechtsklick- und Mac-Menü oder **Formatbereich** im Register **Format** öffnen rechts den Formatbereich, aufgebaut wie in Word und Excel. **Inhalt** enthält Text, Notiz, Link und Aufgabe; **Formoptionen** Füllung und Linie, Effekte sowie Größe und Eigenschaften, bei einem Punkt mit Bild auch die Bildkorrekturen; **Textoptionen** Schrift, Textfüllung und Textfeld. Jede Änderung gilt sofort für alle ausgewählten Punkte.
 - **Ansicht › Übersichtskarte** zeigt unten rechts eine kleine Gesamtansicht; ein Klick dort springt an die Stelle.
@@ -133,6 +135,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 - `Umschalt+Tab` (oder `⌘←`) hebt einen Punkt eine Ebene höher, `⌘→` macht ihn zum Unterpunkt seines vorigen Nachbarn.
 - **Einfügen › Zum Hauptast** (auch per Rechtsklick) macht den ausgewählten Punkt samt seinen Unterpunkten zum Hauptast am zentralen Thema. **Einfügen › Hauptast** legt dagegen einen neuen, leeren Hauptast an.
 - Mit der Maus: Ziehen Sie den Punkt. Ist **Gestalten › Freie Lage** an (Standard), verschieben Sie ihn frei samt seinen Unterpunkten; halten Sie beim Loslassen `Alt`, wird er an den Punkt unter der Maus gehängt. Ist „Freie Lage“ aus, hängt Ziehen den Punkt um, und `Umschalt` + Ziehen verschiebt frei.
+- Halten Sie beim freien Verschieben `Umschalt`, bleibt der Punkt genau waagrecht oder senkrecht zu seiner alten Stelle.
 - Sind mehrere Punkte ausgewählt und Sie ziehen einen davon, geht die ganze Auswahl mit und behält ihre Abstände. Das gilt auch beim Umhängen. Gesperrte Punkte bleiben liegen.
 - Das zentrale Thema: Ziehen verschiebt nur dieses Thema; Äste, Blatt und Arbeitsfläche bleiben liegen. Mit `Umschalt` ziehen Sie die ganze Map. Was ohne Taste gilt, wählen Sie in den Einstellungen unter **Bearbeiten**, auch das Verschieben der Arbeitsfläche wie früher. Ist „Freie Lage“ aus, bleibt es fest; dann verschiebt nur `Umschalt` + Ziehen.
 - Mit `Strg` (Mac: `⌥`) gezogen, entsteht eine Kopie, und das Original bleibt liegen. Ist die freie Lage aus, lassen Sie dafür auf einem anderen Punkt los.
@@ -145,6 +148,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 - Text aus anderen Programmen wird beim Einfügen zur Gliederung: Jede Zeile ein Punkt, Einrückungen ergeben Unterpunkte. In den Einstellungen wählen Sie stattdessen „Als ein Punkt“ oder „Jedes Mal fragen“. Kopierte Zellen aus Excel werden eine Tabelle in einem neuen Punkt. Eine eingefügte Webadresse wird gleich ein Link.
 - **Inhalte einfügen** (Start › Einfügen) fragt, wie eingefügt wird: als Gliederung, als Tabelle, als ein einziger Punkt oder als reiner Text. `⇧⌥⌘V` fügt gleich nur den Text ein.
 - **Kopieren als** und **Einfügen als** (Rechtsklick auf den Punkt oder Start › Zwischenablage, Pfeil neben dem Knopf): Kopieren Sie nur den Text, nur das Thema ohne Unterpunkte oder einen einzelnen Inhalt wie Notiz, Link, Bild oder Tabelle. Beim Einfügen behalten Sie alles bei, übernehmen das Format des Ziels, setzen nur den Text ein oder lassen die Unterpunkte weg. Was `⌘C` und `⌘V` tun, stellen Sie in den Einstellungen ein.
+- Nach dem Einfügen erscheint am neuen Punkt ein kleiner Knopf. Damit wechseln Sie nachträglich, zum Beispiel zu „Nur Text“. Ausschalten lässt er sich unter **Einstellungen › Bearbeiten**.
 - Bilder aus der Zwischenablage, etwa ein Bildschirmfoto, fügt `⌘V` in das gewählte Thema ein. Hat es schon ein Bild, entsteht ein neuer Unterpunkt.
 - `⇧⌘D` dupliziert den Punkt mit seinem Ast.
 - `⌘D` oder `⇧⌘F` öffnet das Fenster **Schriftart**, wie in Word. Unter Windows und Linux rückt `Strg+M` den Punkt eine Ebene tiefer, `Strg+Umschalt+M` eine höher; auf dem Mac legt `⌘M` das Fenster im Dock ab.
@@ -180,6 +184,7 @@ Mit einem Vorleseprogramm (VoiceOver, Sprachausgabe von Windows, NVDA, Orca) hö
 - **Bild auf** und **Bild ab** gehen einen Bildschirm weiter. `F6` bringt die Tastatur zum nächsten Bereich des Fensters, etwa zum Menüband oder zur Statusleiste, `⇧F6` zurück. Unter Windows und Linux blättert das Mausrad über dem Menüband durch die Register.
 - **Zoom** öffnet ein Fenster mit festen Stufen, ganzer Map, Auswahl oder eigenem Wert; ein Klick auf die Prozentzahl in der Statusleiste ebenso. **100 %** zeigt die Map in Originalgröße, **Auswahl zeigen** zoomt auf die ausgewählten Punkte.
 - **Vergrößern** und **Verkleinern** im Register Ansicht, der Regler in der Statusleiste oder `⌘` plus Mausrad.
+- **Scrollgeschwindigkeit** für Maus und Trackpad und **Auf dem Touchscreen mit einem Finger schieben** stellen Sie unter **Datei › Einstellungen › Bearbeiten** ein. Mit zwei Fingern zoomen Sie auf dem Touchscreen.
 - In den Einstellungen legen Sie fest, ob eine Map beim Öffnen eingepasst wird. Dabei wird nur verkleinert: Kleine Maps erscheinen mit 100 %, damit Schriftgrößen so groß wirken wie in einer Textverarbeitung. `⌘⌥0` vergrößert kleine Maps auch darüber hinaus.
 
 ## Fokus und Zen-Modus
@@ -215,6 +220,7 @@ Ein Punkt trägt mehr als seinen Text. Alles Folgende finden Sie im Register **E
 - **Link** hinterlegt eine Webadresse oder eine Datei. Ein Klick auf das Kettensymbol hinter dem Text (oder ein `Alt`-Klick auf den Punkt) öffnet sie, ebenso **Link öffnen** im Kontextmenü. `www.beispiel.de` genügt, `https://` ergänzt Mindfrei. `⌘K` fügt einen Link ein. Führt ein Link zu einem Programm statt zu einem Dokument, fragt Mindfrei vor dem Start nach.
 - **Link zu Punkt** (unter Inhalt › Weitere) verweist auf einen anderen Punkt der Map: danach den Zielpunkt anklicken. Ein Klick auf den Link springt dorthin.
 - **Links in beide Richtungen** (unter Inhalt › Weitere) verbindet zwei Punkte gegenseitig.
+- **Zurück** (Register Daten, `Alt+←`) führt nach einem Link wieder an die Stelle, von der Sie kamen. **Verweise hierher** listet alle Links und Beziehungen auf, die auf den ausgewählten Punkt zeigen.
 - **Anhang** (unter Inhalt › Weitere) legt eine Datei direkt in die Map-Datei, so dass sie überall mitkommt.
 
 ## Bild und Clipart
@@ -224,6 +230,7 @@ Ein Punkt trägt mehr als seinen Text. Alles Folgende finden Sie im Register **E
 - Ist ein Punkt mit Bild ausgewählt, steht am Schluss der Register zusätzlich **Bildformat**; ein Doppelklick auf das Bild öffnet es. Dort finden Sie Helligkeit, Kontrast und Sättigung, Farbe, Effekte und Transparenz, fertige Bildvorlagen, Form, Rahmen und Schatten, den Alternativtext, die Lage zum Text, Drehen, Spiegeln, Zuschneiden und die genaue Größe in Zentimetern.
 - Korrekturen, Vorlagen und Rahmen verändern das eingefügte Bild nicht: **Zurücksetzen** stellt es wieder her. Drehen, Zuschneiden und **Komprimieren** ändern die Bilddaten und lassen sich mit `⌘Z` zurücknehmen.
 - **Clipart** bietet eingebaute Bilder in Gruppen, zum Beispiel Idee, Stern, Rakete oder Team.
+- **Bild › Bildschirmfoto** nimmt einen Ausschnitt des Bildschirms auf und setzt ihn in den ausgewählten Punkt. Mindfrei tritt dafür kurz zur Seite. Auf dem Mac fragt das System beim ersten Mal nach der Erlaubnis zur Bildschirmaufnahme.
 - **Bilder einbetten** (Datei › Informationen, sichtbar bei verknüpften Bildern) übernimmt verknüpfte Bilddateien in die Map-Datei, damit sie auch auf anderen Rechnern erscheinen.
 
 ## Symbole
@@ -548,6 +555,8 @@ Der Bereich **Datei** (links oben) bündelt alles rund um Dateien. `Esc` kehrt z
 
 **Neu** (`⌘N` für eine leere Map) zeigt 42 Vorlagen in sieben Gruppen mit Vorschau, in den Gruppen Grundlagen, Lernen, Besprechung, Projekt, Analyse, IT und Persönlich. Jede bringt eigene Anordnung, passendes Design und ausgearbeiteten Inhalt mit, zum Beispiel Termine ab dem nächsten Montag, Tabellen oder Kästchen zum Abhaken. Eine Notiz am zentralen Thema erklärt, wie sie gedacht ist.
 
+**Informationen › Als Vorlage speichern** legt die offene Mindmap mit Inhalt und Aussehen als eigene Vorlage ab. Sie steht danach unter **Neu** bei **Eigene Vorlagen**; ein Rechtsklick löscht sie.
+
 ## Öffnen und Importieren
 
 **Öffnen** (`⌘O`) öffnet eine Datei. **Datei › Start** und **Datei › Öffnen** zeigen die zuletzt geöffneten Mindmaps; ein Rechtsklick entfernt einen Eintrag oder leert die Liste. Gibt es eine Datei der Liste nicht mehr, sagt das ein Fenster und bietet **Aus Liste entfernen** an. Der Stern neben einer Datei legt sie im Reiter **Favoriten** ab; dort bleibt sie auch, wenn die Liste geleert wird. Auf dem Mac steht sie auch im Menü **Ablage**, und über **⋯** kommt sie in die Symbolleiste für den Schnellzugriff. Links neben jeder Datei steht ein kleines Bild der Mindmap, groß beim Darüberfahren. Mindfrei liest direkt: Mindfrei öffnet jede Datei an der Stelle und mit dem Zoom, wo Sie zuletzt waren; ausschalten lässt sich das unter **Einstellungen › Allgemein**.
@@ -566,6 +575,8 @@ Jede Mindmap hat ihr eigenes Fenster: **Neu** und **Öffnen** lassen die bisheri
 
 - **Ansicht › Fenster wechseln** zeigt alle offenen Mindmaps und öffnet ein **neues Fenster**. `⌘F6` holt das nächste Fenster nach vorne, `⇧⌘F6` das vorige.
 - Einstellungen gelten sofort in allen Fenstern. Menüband und Seitenleiste blenden Sie in jedem Fenster für sich ein und aus.
+- **Ansicht › Fenster wechseln › Neues Fenster für diese Mindmap** zeigt dieselbe Mindmap ein zweites Mal, mit eigenem Zoom, eigener Auswahl und eigener Ansicht, etwa links die Mindmap und rechts das Gantt-Diagramm. Änderungen erscheinen sofort in beiden Fenstern.
+- **Nebeneinander anzeigen** im selben Menü teilt den Bildschirm zwischen zwei Fenstern auf. Dabei scrollen und zoomen beide gemeinsam, bis Sie **Gemeinsam scrollen** ausschalten. Unter Linux mit Wayland ordnen Sie die Fenster selbst an.
 - Beim Schließen eines Fensters bleiben die anderen offen. Auf dem Mac läuft Mindfrei auch ohne Fenster weiter: Ein Klick auf das Symbol im Dock zeigt die Startseite, `⌘Q` beendet das Programm. Unter Windows und Linux öffnet ein Doppelklick auf eine Datei sie im laufenden Mindfrei. Nach einem Absturz bietet Mindfrei jede ungesicherte Mindmap einzeln an.
 - **Rechtsklick auf das Symbol:** Auf dem Mac zeigt das Menü im Dock die offenen Fenster, **Zuletzt geöffnete Mindmaps** mit **Weitere …** für die ganze Liste, **Neue Mindmap** und **Öffnen …**, wie in Word. Unter Windows stehen in der Taskleiste die zuletzt geöffneten Mindmaps (nicht in der portablen Version). Unter Linux gibt es dort **Neues Fenster**.
 - Soll eine neue oder geöffnete Mindmap lieber die bisherige ersetzen, schalten Sie unter **Einstellungen › Allgemein** die Zeile **Neue und geöffnete Mindmaps in einem eigenen Fenster zeigen** aus.
@@ -581,6 +592,8 @@ Jede Mindmap hat ihr eigenes Fenster: **Neu** und **Öffnen** lassen die bisheri
 
 **Informationen** zeigt Name, Ort und Eigenschaften der Datei. **Dateispeicherort öffnen** zeigt sie im Dateimanager, **Pfad kopieren** legt ihren Pfad in die Zwischenablage. **Persönliche Angaben entfernen** findet vor dem Weitergeben Namen, Kommentare, Notizen, Dateipfade und verborgene Angaben in allen Seiten. Sie kreuzen an, was gelöscht wird.
 
+**Dokumenteigenschaften** (Datei › Informationen) nimmt Titel, Verfasser, Thema, Stichwörter, Kategorie, Firma und Kommentar auf. Die Angaben stehen auch in exportierten Dateien für Word, Excel, PowerPoint, PDF und HTML.
+
 ## Versionen
 
 Bei jedem Speichern hebt Mindfrei die vorige Fassung auf (bis zu 50 je Datei). **Datei › Informationen › Versionen** zeigt sie mit Datum; Sie können jede ansehen und wiederherstellen. **Überprüfen › Vergleichen** zeigt links, was die geöffnete Mindmap gegenüber einer anderen Datei Neues, Geändertes, Verschobenes und Gelöschtes hat; ein Klick führt zum Punkt.
@@ -590,6 +603,8 @@ Bei jedem Speichern hebt Mindfrei die vorige Fassung auf (bis zu 50 je Datei). *
 **Informationen › Mit Kennwort schützen** verschlüsselt die Datei beim Speichern. Sie lässt sich dann nur mit dem Kennwort öffnen. Solange ein Kennwort gesetzt ist, legt Mindfrei keine neuen Versionen an; ältere Versionen bleiben unverschlüsselt, löschen Sie sie bei Bedarf.
 
 > Achtung: Ein vergessenes Kennwort kann niemand wiederherstellen, auch Mindfrei nicht.
+
+**Kennwort nur zum Ändern** lässt alle die Datei öffnen, aber nur schreibgeschützt. Wer das Kennwort kennt, klickt in der Statusleiste auf **Schreibgeschützt** und gibt es ein. Der Inhalt wird dabei nicht verschlüsselt; das schützt vor versehentlichen Änderungen, nicht vor fremden Blicken.
 
 ## Zusammenführen
 
@@ -664,6 +679,41 @@ Unter der Vorschau vergrößern und verkleinern Sie das Blatt, zeigen es in Seit
 - **AutoKorrektur:** Beim Schreiben wird `(c)` zu ©, `-->` zu → und „ZWei“ zu „Zwei“. Gerade Anführungszeichen werden zu denen der Sprache Ihres Wörterbuchs, `"so"` also zu „so“. `⌘Z` gleich danach stellt das Getippte wieder her. Ausschalten lässt sie sich unter **Datei › Einstellungen › Rechtschreibung**. Dort legen Sie auch eigene Kürzel an, etwa `mfg` für „Mit freundlichen Grüßen“, und Schreibweisen, die nie korrigiert werden.
 - **Barrierefreiheit prüfen** (Register Überprüfen) listet links auf, was andere schlecht lesen können: Bilder ohne Alternativtext, zu blasse Farben, sehr kleine Schrift und leere Punkte. Die Liste wird kürzer, sobald Sie etwas beheben.
 
+# Daten auswerten {#daten}
+
+Das Register **Daten** hilft bei großen Mindmaps: finden, zusammenzählen, ordnen und belegen.
+
+## Filtern
+
+- **Filter** öffnet rechts einen Bereich. Kreuzen Sie Tags, Symbole, Verantwortliche oder den Fortschritt an, oder suchen Sie nach Text. Was nicht passt, tritt zurück, bleibt aber an seinem Platz.
+- Mehrere Angaben derselben Art gelten wahlweise, verschiedene Arten müssen alle zutreffen.
+- **Treffer auswählen** wählt alle passenden Punkte aus, **Filter aufheben** zeigt wieder alles. Die Statusleiste nennt die Zahl der Treffer.
+
+## Ansichten speichern
+
+**Ansicht speichern** hält Zoom, Ausschnitt, eingeklappte Äste und den Filter unter einem Namen fest. **Ansichten** zeigt die Liste; ein Klick stellt alles wieder her. Die Ansichten stehen in der Datei und gehen mit ihr mit.
+
+## Regeln fürs Aussehen
+
+**Regeln** färben passende Punkte von selbst, zum Beispiel überfällige Aufgaben rot und erledigte grau. Fertige Regeln wählen Sie unter **Neue Regel**, eigene bauen Sie aus Bedingung und Aussehen. Passen mehrere, gilt die oberste. Ändert sich eine Aufgabe, ändert sich das Aussehen sofort mit.
+
+## Zahlen hochrechnen
+
+- **Wert eintragen** gibt den ausgewählten Punkten eine Zahl, etwa Kosten oder Stunden. Es zählt auch eine Zahl am Ende des Texts, zum Beispiel „Miete 800 €“.
+- **Hochrechnen** zeigt an jedem Ast, was seine Unterpunkte zusammen ergeben: Summe, Mittelwert, kleinster oder größter Wert oder Anzahl.
+
+## Reihen und doppelte Punkte
+
+- **Reihe fortsetzen** macht aus „Woche 1, Woche 2“ die nächsten Punkte, ebenso aus Monaten, Wochentagen, Daten und Zahlen. Eine Vorschau zeigt, was dazukommt.
+- **Doppelte Punkte** listet Punkte mit gleichem Text auf. **Zusammenführen** behält den ersten und gibt ihm Unterpunkte, Tags, Notizen und Links der anderen.
+
+## Quellen und Literaturverzeichnis
+
+- **Quellen** sammelt Bücher, Artikel und Webseiten. Ein Klick auf eine Quelle zitiert sie am ausgewählten Punkt; dazu lässt sich die Stelle angeben, etwa „S. 12“.
+- **Aus Zotero** übernimmt Quellen aus dem laufenden Zotero (ab Version 7) auf diesem Rechner. Dort muss unter Einstellungen › Erweitert erlaubt sein, dass andere Anwendungen mit Zotero kommunizieren. **Aus Datei** liest BibTeX, RIS und CSL-JSON.
+- **Zitierweise** wählt zwischen APA, Harvard, Chicago, MLA und IEEE.
+- **Literaturverzeichnis** legt einen Ast mit allen zitierten Quellen an. Er hält sich selbst aktuell.
+
 # Einstellungen {#einstellungen}
 
 **Datei › Einstellungen** ist in Bereiche geteilt. Änderungen gelten sofort.
@@ -728,6 +778,8 @@ Punkte werden über `id`, `path` (`"2/0"` ist der erste Unterpunkt des dritten H
 `mindfrei-cli mcp plan.mm` startet einen MCP-Server über die Standardein- und -ausgabe. So können KI-Assistenten, die das Model Context Protocol unterstützen, Maps lesen und bearbeiten.
 
 Der Assistent sieht alle Eigenschaften der Punkte, Beziehungen und die Gestaltung. Geht ein Befehl nicht oder ändert er nichts, bekommt der Assistent den Grund genannt. Die fertige Einstellung zum Kopieren steht unter **Datei › Einstellungen › Erweitert**. Auch neuere Funktionen stehen ihm offen, zum Beispiel Zeitplan, Rahmen und Schriftkopf, Tabellen, Rechtschreibung und Makros. Beim Export des Gantt-Diagramms kann er Zeitskala, kritischen Pfad und Sammelbalken selbst wählen. Er kann mehrere Mindmaps zugleich offen halten und zwischen ihnen wechseln.
+
+Auch alles im Register **Daten** steht dem Assistenten offen: filtern, Regeln, Zahlen hochrechnen, Reihen fortsetzen, doppelte Punkte zusammenführen, Ansichten und Vorlagen speichern, Dokumenteigenschaften, Quellen eintragen und zitieren.
 
 Der Assistent arbeitet an der gespeicherten Datei, nicht im offenen Fenster. Hat er oder ein anderes Programm die Datei geändert, während sie hier offen ist, fragt Mindfrei beim Speichern: **Unter anderem Namen speichern** behält beide Fassungen, **Überschreiben** ersetzt die fremde. Umgekehrt überschreibt auch der Assistent Ihre Änderungen nicht ohne Weiteres.
 

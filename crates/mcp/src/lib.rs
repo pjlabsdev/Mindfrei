@@ -29,7 +29,11 @@ node.comment, ändern node.commentSet, auflösen node.commentResolve, löschen n
 Änderungen nachverfolgen wie in Word (track.set schaltet die Aufzeichnung und nennt den `author`, inspect.changes liest die offenen \
 Änderungen, track.accept, track.reject, track.acceptAll und track.rejectAll entscheiden sie; Gelöschtes trägt bis dahin `changed: [\"delete\"]`), \
 Fundstellen und Wortzahl (inspect.matches, inspect.words), \
-Rechtschreibung (spell.*), Makros für wiederkehrende Schritte (macro.*). Fehler der App nachgehen: read_log. Änderungen \
+Rechtschreibung (spell.*), Makros für wiederkehrende Schritte (macro.*). Auswerten: Filter (filter.set, inspect.filter liefert die Treffer), \
+Regeln fürs Aussehen (rules.*), Zahlen am Ast hochrechnen (sums.set, inspect.sums, inspect.selection für einzelne Punkte), Reihen fortsetzen (edit.series), \
+doppelte Punkte (inspect.duplicates, node.mergeDuplicates), Verweise auf einen Punkt (inspect.backlinks), gespeicherte Ansichten (view.save, view.apply, inspect.views), \
+eigene Vorlagen (template.save, öffnen mit file.new und `own`), Dokumenteigenschaften (file.properties), Kennwort nur zum Ändern (file.protectChanges, file.unlock), \
+Quellen und Literaturverzeichnis (source.*, node.cite, inspect.sources). Fehler der App nachgehen: read_log. Änderungen \
 landen erst mit save_map in der Datei. Beginnt der zweite Teil einer Antwort mit „Nichts geändert“, lief der Befehl \
 ohne Wirkung; dahinter steht, warum.";
 
