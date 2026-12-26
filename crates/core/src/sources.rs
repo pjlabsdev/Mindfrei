@@ -113,9 +113,8 @@ impl Library {
 
     /// Dieselbe Quelle, auch wenn sie unter einem anderen Schlüssel kommt.
     fn known(&self, s: &Source) -> Option<usize> {
-        let plain = |t: &str| t.to_lowercase().chars().filter(|c| c.is_alphanumeric()).collect::<String>();
         self.list.iter().position(|o| {
-            if !o.doi.is_empty() && !s.doi.is_empty() { plain(&o.doi) == plain(&s.doi) } else { plain(&o.title) == plain(&s.title) && o.year == s.year && o.authors == s.authors }
+            if !o.doi.is_empty() && !s.doi.is_empty() { alike(&o.doi, &s.doi) } else { o.year == s.year && o.authors == s.authors && alike(&o.title, &s.title) }
         })
     }
 
@@ -135,6 +134,15 @@ impl Library {
         self.list.push(s);
         (key, true)
     }
+}
+
+/// Gleich bis auf Groß- und Kleinschreibung, Leerraum und Satzzeichen. Ohne Zwischentexte, denn beim
+/// Einlesen trifft jede Quelle auf alle davor.
+fn alike(a: &str, b: &str) -> bool {
+    fn plain(t: &str) -> impl Iterator<Item = char> + '_ {
+        t.chars().flat_map(char::to_lowercase).filter(|c| c.is_alphanumeric())
+    }
+    plain(a).eq(plain(b))
 }
 
 impl Source {

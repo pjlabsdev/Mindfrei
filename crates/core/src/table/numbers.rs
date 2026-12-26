@@ -3,7 +3,10 @@
 /// Zahl aus einer Zelle: erlaubt „12.400“, „1.234,5“, „1,5“, „3.25“, „-7“, „12 %“, „€ 30“.
 /// Zweiter Wert: deutsche Schreibweise (Komma oder Tausenderpunkt) erkannt.
 pub fn parse_number(s: &str) -> Option<(f64, bool)> {
-    let t: String = s.trim().chars().filter(|c| !c.is_whitespace() && !matches!(c, '€' | '$' | '%' | '£' | '\u{a0}' | '\'')).collect();
+    // „100.-“ und „30,- €“ sind ganze Beträge, „−7“ trägt das Minuszeichen aus der Typografie
+    let s = s.trim().trim_end_matches(['€', '$', '£', '\u{a0}', ' ']);
+    let s = [",-", ",–", ",—", ".-", ".–", ".—"].iter().find_map(|e| s.strip_suffix(e)).unwrap_or(s);
+    let t: String = s.chars().map(|c| if c == '−' { '-' } else { c }).filter(|c| !c.is_whitespace() && !matches!(c, '€' | '$' | '%' | '£' | '\u{a0}' | '\'')).collect();
     if t.is_empty() || !t.chars().any(|c| c.is_ascii_digit()) {
         return None;
     }
@@ -20,6 +23,8 @@ pub fn parse_number(s: &str) -> Option<(f64, bool)> {
                 (t.replace(',', ""), false)
             }
         }
+        // „1,234,567“: mehrere Kommas trennen nur Tausender
+        (true, false) if t.matches(',').count() > 1 && thousands_dots(&t.replace(',', ".")) => (t.replace(',', ""), false),
         (true, false) => (t.replace(',', "."), true),
         (false, true) if thousands_dots(&t) => (t.replace('.', ""), true),
         _ => (t.clone(), false),
@@ -32,9 +37,9 @@ pub fn parse_number(s: &str) -> Option<(f64, bool)> {
 pub fn format_number(v: f64, de: bool) -> String {
     let neg = v < 0.0;
     let r = (v.abs() * 100.0).round() / 100.0;
-    let int = r.trunc() as u64;
+    let int = r.trunc();
     let frac = ((r - r.trunc()) * 100.0).round() as u64;
-    let digits = int.to_string();
+    let digits = format!("{int:.0}");
     let mut grouped = String::new();
     for (i, ch) in digits.chars().enumerate() {
         if de && i > 0 && (digits.len() - i).is_multiple_of(3) {
@@ -42,7 +47,7 @@ pub fn format_number(v: f64, de: bool) -> String {
         }
         grouped.push(ch);
     }
-    let mut s = if neg && (int > 0 || frac > 0) { format!("-{grouped}") } else { grouped };
+    let mut s = if neg && (int > 0.0 || frac > 0) { format!("-{grouped}") } else { grouped };
     if frac > 0 {
         let f = format!("{frac:02}");
         let f = f.trim_end_matches('0');

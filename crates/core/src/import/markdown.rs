@@ -2,50 +2,105 @@
 
 use super::*;
 
-/// Eingerückter Text oder Markdown; mehrere oberste Punkte bekommen ein gemeinsames Thema.
+/// Link im Text: `[Text](Ziel)` oder als Bild `![Text](Ziel)`.
+struct Found<'a> {
+    from: usize,
+    to: usize,
+    text: &'a str,
+    target: String,
+}
+
+/// Erster Link ab `start`. Maskierte Klammern gehören zum Text, Klammern im Ziel zählen paarweise.
+fn first_link(t: &str, start: usize) -> Option<Found<'_>> {
+    // offene Klammern, die ein Link sein können
+    let mut open: Vec<usize> = Vec::new();
+    let mut esc = false;
+    for (i, c) in t[start..].char_indices().map(|(i, c)| (start + i, c)) {
+        match c {
+            _ if esc => esc = false,
+            '\\' => esc = true,
+            '[' => open.push(i),
+            ']' => {
+                let Some(from) = open.pop() else { continue };
+                let Some((target, len)) = t[i + 1..].strip_prefix('(').and_then(link_target) else { continue };
+                let image = t[start..from].ends_with('!');
+                return Some(Found { from: from - image as usize, to: i + 2 + len, text: &t[from + 1..i], target });
+            }
+            _ => {}
+        }
+    }
+    None
+}
+
+/// Ziel eines Links nach der öffnenden Klammer und wie viele Bytes es samt der schließenden belegt.
+fn link_target(rest: &str) -> Option<(String, usize)> {
+    if let Some(inner) = rest.strip_prefix('<') {
+        let end = inner.find(">)")?;
+        return Some((inner[..end].to_string(), end + 3));
+    }
+    let mut depth = 0;
+    for (i, c) in rest.char_indices() {
+        match c {
+            '(' => depth += 1,
+            ')' if depth == 0 => return Some((rest[..i].trim().to_string(), i + 1)),
+            ')' => depth -= 1,
+            _ => {}
+        }
+    }
+    None
+}
+
+/// Inhalt, wenn `mark` den ganzen Text umschließt und darin nicht noch einmal vorkommt: In
+/// „**a** und **b**“ ist nicht alles fett.
+fn wrapped<'a>(t: &'a str, mark: &str) -> Option<&'a str> {
+    let inner = t.strip_prefix(mark)?.strip_suffix(mark).filter(|i| !i.is_empty())?;
+    let mut esc = false;
+    for (i, c) in inner.char_indices() {
+        if esc {
+            esc = false;
+        } else if c == '\\' {
+            esc = true;
+        } else if inner[i..].starts_with(mark) {
+            return None;
+        }
+    }
+    // das letzte Zeichen ist maskiert und damit Text
+    (!esc).then_some(inner)
+}
+
 /// Text eines Markdown-Punkts: Fett, Kursiv, Durchgestrichen und Link übernehmen, Maskierungen auflösen.
 pub(super) fn md_inline(raw: &str) -> (String, bool, bool, bool, Option<String>) {
     let mut t = raw.trim().to_string();
     let (mut bold, mut italic, mut strike, mut link) = (false, false, false, None);
     // ganzer Text als Link: [Text](Ziel) oder [Text](<Ziel mit Leerzeichen>)
-    if t.starts_with('[') && t.ends_with(')') {
-        if let Some(mid) = t.find("](") {
-            let text = t[1..mid].to_string();
-            let target = t[mid + 2..t.len() - 1].trim().trim_start_matches('<').trim_end_matches('>').to_string();
-            if !text.contains("](") {
-                link = Some(target);
-                t = text;
-            }
-        }
+    if let Some(l) = first_link(&t, 0).filter(|l| l.from == 0 && l.to == t.len()) {
+        link = Some(l.target);
+        t = l.text.to_string();
     }
     loop {
-        if t.len() > 4 && ((t.starts_with("**") && t.ends_with("**")) || (t.starts_with("__") && t.ends_with("__"))) {
-            t = t[2..t.len() - 2].to_string();
+        t = if let Some(x) = wrapped(&t, "**").or_else(|| wrapped(&t, "__")) {
             bold = true;
-        } else if t.len() > 4 && t.starts_with("~~") && t.ends_with("~~") {
-            t = t[2..t.len() - 2].to_string();
+            x.to_string()
+        } else if let Some(x) = wrapped(&t, "~~") {
             strike = true;
-        } else if t.len() > 2 && ((t.starts_with('*') && t.ends_with('*')) || (t.starts_with('_') && t.ends_with('_'))) && !t[1..t.len() - 1].contains(['*', '_']) {
-            t = t[1..t.len() - 1].to_string();
+            x.to_string()
+        } else if let Some(x) = wrapped(&t, "*").or_else(|| wrapped(&t, "_")) {
             italic = true;
+            x.to_string()
         } else {
             break;
-        }
+        };
     }
     // Links mitten im Text: Text behalten, erstes Ziel merken
     let mut out = String::new();
-    let mut rest = t.as_str();
-    while let Some(open) = rest.find('[') {
-        let Some(mid) = rest[open..].find("](").map(|m| open + m) else { break };
-        let Some(close) = rest[mid..].find(')').map(|c| mid + c) else { break };
-        out.push_str(&rest[..open]);
-        out.push_str(&rest[open + 1..mid]);
-        if link.is_none() {
-            link = Some(rest[mid + 2..close].trim_start_matches('<').trim_end_matches('>').to_string());
-        }
-        rest = &rest[close + 1..];
+    let mut at = 0;
+    while let Some(l) = first_link(&t, at) {
+        out.push_str(&t[at..l.from]);
+        out.push_str(l.text);
+        link.get_or_insert(l.target);
+        at = l.to;
     }
-    out.push_str(rest);
+    out.push_str(&t[at..]);
     // Maskierungen \* \_ \[ … auflösen
     let mut plain = String::with_capacity(out.len());
     let mut esc = false;
@@ -239,6 +294,7 @@ pub fn markdown(text: &str, title: &str) -> Map {
     m
 }
 
+/// Eingerückter Text; mehrere oberste Punkte bekommen ein gemeinsames Thema.
 pub fn outline(text: &str, title: &str) -> Map {
     let mut subs = parse_outline(text);
     if subs.len() == 1 {

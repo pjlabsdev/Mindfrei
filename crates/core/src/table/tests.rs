@@ -27,6 +27,10 @@ fn numbers() {
     assert_eq!(format_number(23701.5, true), "23.701,5");
     assert_eq!(format_number(1234.0, false), "1234");
     assert_eq!(format_number(-0.333, false), "-0.33");
+    assert_eq!(format_number(2.5e19, true), "25.000.000.000.000.000.000");
+    for (t, v) in [("1,234,567", 1_234_567.0), ("30,- €", 30.0), ("CHF100", f64::NAN), ("100.-", 100.0), ("−7", -7.0), ("- 5", -5.0)] {
+        assert_eq!(parse_number(t).map(|n| n.0), Some(v).filter(|v| !v.is_nan()), "{t}");
+    }
 }
 
 #[test]

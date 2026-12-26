@@ -1,7 +1,7 @@
 //! Doppelte Punkte finden und zusammenführen, und nachsehen, was auf einen Punkt verweist.
 
 use crate::engine::{always, cmd, CommandSpec, Result, Session, LOCKED};
-use crate::model::{Map, NodeId, COMMENT, P_AFTER, TAGS};
+use crate::model::{Map, Node, NodeId, COMMENT, P_AFTER, TAGS};
 use serde_json::{json, Value as Json};
 use std::collections::HashMap;
 
@@ -29,6 +29,11 @@ pub fn find(m: &Map, siblings: bool) -> Vec<Vec<NodeId>> {
     }
     out.retain(|g| g.len() > 1);
     out
+}
+
+/// Führt der Link dieses Punkts zum Punkt mit der Kennung `uid`?
+fn points_to(n: &Node, uid: &str) -> bool {
+    n.link.as_deref().and_then(|l| l.trim().strip_prefix('#')) == Some(uid)
 }
 
 /// Führt `other` in `keep` zusammen: Unterpunkte, Tags, Symbole, Notiz, Kommentare, Angaben,
@@ -83,14 +88,17 @@ fn join(m: &mut Map, keep: NodeId, other: NodeId) {
     // Links und Vorgänger auf den verschwundenen Punkt führen jetzt zum gebliebenen
     if !from.uid.is_empty() {
         let new = m.ensure_uid(keep);
-        let old = format!("#{}", from.uid);
         let renamed = HashMap::from([(from.uid.clone(), new.clone())]);
-        m.nodes.change(|n| n.link.as_deref() == Some(&old) || n.prop(P_AFTER).is_some_and(|v| v.contains(&from.uid)), |n| {
-            if n.link.as_deref() == Some(&old) {
+        m.nodes.change(|n| points_to(n, &from.uid) || n.prop(P_AFTER).is_some_and(|v| v.contains(&from.uid)), |n| {
+            if points_to(n, &from.uid) {
                 n.link = Some(format!("#{new}"));
             }
             crate::plan::rename_uids(n, &renamed);
         });
+        // auch Links von anderen Seiten, außer dort trägt ein eigener Punkt dieselbe Kennung
+        for p in m.pages.iter_mut().filter(|p| !p.map.nodes.iter().any(|n| n.alive && n.uid == from.uid)) {
+            p.map.nodes.change(|n| points_to(n, &from.uid), |n| n.link = Some(format!("#{new}")));
+        }
     }
     m.remove(other);
 }
@@ -169,7 +177,7 @@ pub fn backlinks(m: &Map, id: NodeId) -> Vec<Backlink> {
             }
             for o in page.preorder() {
                 let n = &page.nodes[o];
-                if n.link.as_deref().and_then(|l| l.trim().strip_prefix('#')) == Some(uid) {
+                if points_to(n, uid) {
                     out.push(Backlink { page: i, id: o, kind: Kind::Link, label: String::new() });
                 }
                 if here && crate::plan::after_uids(n).iter().any(|u| u == uid) {
@@ -262,6 +270,18 @@ mod tests {
         assert_eq!((s.map.arrows.len(), s.map.arrows[0].to), (1, a));
         s.execute("edit.undo", json!({})).unwrap();
         assert_eq!(find(&s.map, false).len(), 2);
+    }
+
+    #[test]
+    fn links_from_other_pages_follow_the_merged_topic() {
+        let mut s = sample();
+        let (a, b) = (s.resolve_path("0").unwrap(), s.resolve_path("1/0").unwrap());
+        let uid = s.map.ensure_uid(b);
+        s.execute("page.add", json!({"title": "Zwei"})).unwrap();
+        s.execute("node.set", json!({"path": "", "link": format!("#{uid}")})).unwrap();
+        s.execute("page.switch", json!({"index": 0})).unwrap();
+        s.execute("node.mergeDuplicates", json!({"ids": [a, b]})).unwrap();
+        assert_eq!(backlinks(&s.map, a).iter().map(|l| (l.page, l.kind)).collect::<Vec<_>>(), [(1, Kind::Link)]);
     }
 
     #[test]

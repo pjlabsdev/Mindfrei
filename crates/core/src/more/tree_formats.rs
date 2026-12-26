@@ -184,7 +184,26 @@ pub fn folder(path: &std::path::Path, max: usize) -> Result<Map> {
     Ok(m)
 }
 
-/// Text in eine Map: Überschriften und Listen aus HTML.
+/// Wert einer Angabe in einem Tag, mit oder ohne Anführungszeichen.
+fn tag_value<'a>(tag: &'a str, name: &str) -> Option<&'a str> {
+    let lower = tag.to_ascii_lowercase();
+    let mut at = 0;
+    while let Some(i) = lower[at..].find(name).map(|i| at + i) {
+        at = i + name.len();
+        let rest = tag[at..].trim_start();
+        // „data-href“ ist eine andere Angabe
+        if let Some(v) = rest.strip_prefix('=').map(str::trim_start).filter(|_| tag[..i].ends_with(char::is_whitespace)) {
+            return match v.chars().next().filter(|c| matches!(c, '"' | '\'')) {
+                Some(q) => v[1..].split(q).next(),
+                None => v.split(|c: char| c.is_whitespace() || c == '>').next(),
+            };
+        }
+    }
+    None
+}
+
+/// Text in eine Map: Überschriften und Listen aus HTML; Absätze und Tabellen werden zur Notiz des
+/// Punkts davor.
 pub fn from_html(html: &str, title: &str) -> Map {
     const NOTE: &str = "> ";
     // Überschriften und Listenpunkte als eingerückte Gliederung, dann wie Markdown
@@ -201,6 +220,15 @@ pub fn from_html(html: &str, title: &str) -> Map {
     let link = std::cell::RefCell::new(None::<String>);
     let flush = |out: &mut String, prefix: &mut Option<String>, text: &mut String| {
         let link = link.take();
+        if prefix.is_none() {
+            // Absatz: gehört zur Notiz des Punkts davor
+            let t = text.split_whitespace().collect::<Vec<_>>().join(" ");
+            let t = decode_entities(t.trim_matches(['|', ' ']));
+            // die Fußzeile des eigenen Exports gehört zu keinem Punkt
+            if !t.trim().is_empty() && t != crate::export::HTML_FOOT {
+                out.push_str(&format!("{NOTE}{t}\n"));
+            }
+        }
         if let Some(p) = prefix.take() {
             // Notizen behalten ihre Zeilen, alles andere ist eine Zeile
             if p == NOTE {
@@ -229,7 +257,7 @@ pub fn from_html(html: &str, title: &str) -> Map {
             let (end, tag) = lower[i..].find('>').map_or((b.len(), &lower[i + 1..]), |e| (i + e + 1, &lower[i + 1..i + e]));
             let name: String = tag.trim_start_matches('/').chars().take_while(|c| c.is_ascii_alphanumeric()).collect();
             let closing = tag.starts_with('/');
-            if name == "script" || name == "style" {
+            if matches!(name.as_str(), "script" | "style" | "title" | "template" | "noscript") {
                 if !closing {
                     let close = format!("</{name}");
                     i = lower[end..].find(&close).map_or(b.len(), |e| end + e);
@@ -250,8 +278,7 @@ pub fn from_html(html: &str, title: &str) -> Map {
                 }
             } else if name == "a" && !closing {
                 if prefix.is_some() && text.trim().is_empty() {
-                    let href = lower[i..end].find("href=\"").map(|h| i + h + 6);
-                    let target = href.and_then(|h| Some(decode_entities(&html[h..h + html[h..end].find('"')?])));
+                    let target = tag_value(&html[i..end], "href").map(decode_entities);
                     *link.borrow_mut() = target.filter(|l| crate::export::safe_link(l).is_some());
                 }
             } else if name == "details" {
@@ -270,13 +297,15 @@ pub fn from_html(html: &str, title: &str) -> Map {
                 prefix = Some(NOTE.into());
             } else if name == "span" && (tag.contains("\"tag\"") || tag.contains("\"task\"")) {
                 text.push(' ');
-            } else if name == "title" && !closing {
-                flush(&mut out, &mut prefix, &mut text);
-            } else if matches!(name.as_str(), "p" | "br" | "div" | "tr") {
-                if prefix.is_some() && name != "br" && !closing {
+            } else if matches!(name.as_str(), "p" | "div" | "tr" | "table" | "blockquote" | "pre" | "section" | "article" | "dt" | "dd") {
+                // „<li><p>Text</p></li>“: solange noch nichts dasteht, gehört der Absatz zum Punkt
+                if !text.trim().is_empty() {
                     flush(&mut out, &mut prefix, &mut text);
                 }
+            } else if name == "br" {
                 text.push(' ');
+            } else if matches!(name.as_str(), "td" | "th") && !closing && !text.trim().is_empty() {
+                text.push_str(" | ");
             }
             i = end;
         } else {

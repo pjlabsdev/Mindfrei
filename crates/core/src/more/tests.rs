@@ -120,6 +120,24 @@ fn html_import() {
     assert!(!texts.iter().any(|t| t.contains('x') && t.len() == 1));
 }
 
+/// Seiten aus anderen Programmen: Absätze in Listenpunkten, Fließtext und Tabellen gehen nicht verloren.
+#[test]
+fn html_from_other_programs_keeps_all_text() {
+    let show = |html: &str| {
+        let m = from_html(html, "Datei");
+        m.preorder().into_iter().map(|i| (m.depth(i), m.nodes[i].text.clone(), m.nodes[i].note.clone(), m.nodes[i].link.clone().unwrap_or_default())).collect::<Vec<_>>()
+    };
+    let row = |d: usize, t: &str, n: &str, l: &str| (d, t.to_string(), n.to_string(), l.to_string());
+    assert_eq!(show("<ul><li><p>Eins</p></li><li>\n<p>Zwei</p><p>mehr dazu</p><ul><li><div>Drei</div></li></ul></li></ul>"), [row(0, "Datei", "", ""), row(1, "Eins", "", ""), row(1, "Zwei", "mehr dazu", ""), row(2, "Drei", "", "")]);
+    assert_eq!(show("<head><title>Name</title></head><h1>T</h1><p>Absatz <b>eins</b></p><p>zwei</p><h2>U</h2><table><tr><td>a</td><td>b</td></tr><tr><td>1</td><td>2</td></tr></table>"), [row(0, "T", "Absatz eins\nzwei", ""), row(1, "U", "a | b\n1 | 2", "")]);
+    assert_eq!(show("nur Text"), [row(0, "Datei", "nur Text", "")]);
+    assert_eq!(show("<ul><li><a data-href=x href='http://a.de/?b=1&amp;c'>A</a></li><li><a href=http://b.de>B</a></li></ul>")[1..], [row(1, "A", "", "http://a.de/?b=1&c"), row(1, "B", "", "http://b.de")]);
+    // die Fußzeile des eigenen Exports wird keine Notiz
+    let mut m = Map::new("Mitte");
+    m.add_child(m.root, "Blatt");
+    assert_eq!(show(&crate::export::html(&m)), [row(0, "Mitte", "", ""), row(1, "Blatt", "", "")]);
+}
+
 #[test]
 fn align_free_topics() {
     let mut s = Session::default();

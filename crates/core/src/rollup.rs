@@ -54,17 +54,34 @@ pub fn set(m: &mut Map, sums: &[Sum]) {
 
 /// Zahl am Ende eines Texts, mit oder ohne Einheit dahinter: „Miete 800 €“, „Aufbau: 3,5 h“, „120“.
 pub fn number_in(text: &str) -> Option<f64> {
-    let words: Vec<&str> = text.split_whitespace().collect();
+    let words: Vec<&str> = text.split_whitespace().map(|w| w.trim_start_matches('(')).collect();
     let digit = |w: &str| w.chars().any(|c| c.is_ascii_digit());
     let (&last, before) = words.split_last()?;
     if digit(last) {
-        // „30€“ und „3h“ ohne Leerzeichen; „A4“ oder „Woche2“ sind keine Zahlen
+        // „30€“ und „3h“ ohne Leerzeichen; „A4“ oder „Woche2“ sind keine Zahlen, „12.05.“ ist ein Tag
         let core = last.trim_end_matches(|c: char| c.is_alphabetic() || matches!(c, '.' | ';' | ')' | '!'));
-        return parse_number(core).map(|v| v.0);
+        let day = last.ends_with('.') && core.split_once('.').is_some_and(|(d, m)| [d, m].iter().all(|x| (1..=2).contains(&x.len()) && x.chars().all(|c| c.is_ascii_digit())));
+        return if day { None } else { grouped(before, core) };
     }
-    let &w = before.last()?;
+    let (&w, before) = before.split_last()?;
     let unit = last.chars().count() <= 4;
-    (unit && digit(w)).then(|| parse_number(w)).flatten().map(|v| v.0)
+    (unit && digit(w)).then(|| grouped(before, w)).flatten()
+}
+
+/// Zahl in `last`, samt den Tausendern davor: „1 000 000“ besteht aus drei Wörtern.
+fn grouped(before: &[&str], last: &str) -> Option<f64> {
+    let three = |w: &str| w.len() == 3 && w.chars().all(|c| c.is_ascii_digit());
+    let mut all = last.to_string();
+    let mut group = last.split([',', '.']).next().is_some_and(three);
+    for w in before.iter().rev() {
+        let digits = w.trim_start_matches(['-', '−', '+', '€', '$', '£']);
+        if !group || digits.is_empty() || digits.len() > 3 || digits.starts_with('0') && digits.len() < 3 || !digits.chars().all(|c| c.is_ascii_digit()) {
+            break;
+        }
+        group = three(w);
+        all.insert_str(0, w);
+    }
+    parse_number(&all).map(|v| v.0)
 }
 
 impl Sum {
@@ -215,10 +232,10 @@ mod tests {
 
     #[test]
     fn numbers_at_the_end_of_a_text() {
-        for (t, v) in [("Miete 800 €", 800.0), ("120", 120.0), ("Aufbau: 3,5 h", 3.5), ("Strom 30€", 30.0), ("Kosten 1.250,50 EUR", 1250.5), ("Rabatt -20", -20.0)] {
+        for (t, v) in [("Miete 800 €", 800.0), ("120", 120.0), ("Aufbau: 3,5 h", 3.5), ("Strom 30€", 30.0), ("Kosten 1.250,50 EUR", 1250.5), ("Rabatt -20", -20.0), ("Miete 1 000 €", 1000.0), ("Umsatz 1 250 000,50 €", 1_250_000.5), ("Bau 1\u{202f}000\u{202f}000", 1e6), ("Woche 12 80 €", 80.0), ("Rabatt −20 €", -20.0), ("Miete (30 €)", 30.0), ("Fahrt 30,- €", 30.0), ("Raum 100.-", 100.0), ("Total 1,234,567", 1_234_567.0)] {
             assert_eq!(number_in(t), Some(v), "{t}");
         }
-        for t in ["Woche", "", "2026 geht es weiter", "am 12.05.2026", "Blatt A4"] {
+        for t in ["Woche", "", "2026 geht es weiter", "am 12.05.2026", "Abgabe 12.05.", "Blatt A4"] {
             assert_eq!(number_in(t), None, "{t}");
         }
     }

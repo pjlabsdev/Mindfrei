@@ -6,7 +6,7 @@ impl Session {
     pub fn new(mut map: Map) -> Self {
         map.page_index = map.page_index.min(map.pages.len());
         let sel = map.root;
-        Session { map, path: None, dirty: false, dirty_before: false, sel, undo: History::default(), redo: History::default(), clipboard: None, ui_requests: Vec::new(), quiet: false, bundled: false, password: None, read_only: false, new_document: false, unchanged: None, disk: None, line: Default::default(), recorder: None, last: None, noting: false, author: String::new(), tracked: None, switched: false }
+        Session { map, path: None, dirty: false, dirty_before: false, sel, undo: History::default(), redo: History::default(), clipboard: None, ui_requests: Vec::new(), quiet: false, bundled: false, password: None, read_only: false, shed_guard: None, new_document: false, unchanged: None, disk: None, line: Default::default(), recorder: None, last: None, noting: false, author: String::new(), tracked: None, switched: false }
     }
 
     pub fn open(path: impl Into<PathBuf>) -> Result<Self> {
@@ -102,6 +102,7 @@ impl Session {
             self.map = o.map.clone();
             (self.path, self.password, self.disk, self.recorder) = (o.path.clone(), o.password.clone(), o.disk.clone(), o.recorder.clone());
             (self.dirty, self.dirty_before, self.read_only, self.line) = (o.dirty, o.dirty_before, o.read_only, o.line.clone());
+            self.shed_guard.clone_from(&o.shed_guard);
         } else {
             *self = o.clone();
         }
@@ -501,19 +502,24 @@ impl Session {
             return Err("„Speichern unter“ schreibt .mm-Dateien – für andere Formate bitte „Exportieren“ verwenden".into());
         }
 
+        let guarded = self.read_only.then(|| self.map.clone());
         if self.read_only {
             if self.path.as_deref().is_some_and(|own| same_file(own, &path)) {
                 return Err(crate::props::READ_ONLY.into());
             }
             // die Kopie gehört dem, der sie anlegt
             crate::props::put(&mut self.map, crate::props::P_MODIFY, None);
-            self.read_only = false;
         }
-        // erst den Inhalt bilden: scheitert das, bleibt keine Zwischendatei liegen
-        self.map.name_nodes();
-        let stand = self.line.next(&self.map, &self.author);
-        let bytes = self.bytes_as(&stand)?;
-        crate::disk::replace(&path, &bytes).map_err(|e| crate::disk::failed(&path, &e))?;
+        let written = self.write_file(&path);
+        if let (Err(_), Some(map)) = (&written, &guarded) {
+            // die geschützte Datei ist noch offen, also gilt auch ihr Schutz weiter
+            self.map.clone_from(map);
+        }
+        let (stand, bytes) = written?;
+        if let Some(map) = guarded {
+            self.read_only = false;
+            self.shed_guard = crate::props::get(&map, crate::props::P_MODIFY).map(String::from);
+        }
         self.line.saved(stand, &self.map);
         self.disk = Some((path.clone(), fingerprint(&bytes)));
         self.path = Some(path);
@@ -521,6 +527,16 @@ impl Session {
         // von jetzt an weicht jede Änderung, auch das Zurücknehmen, von der Datei ab
         self.dirty_before = true;
         Ok(())
+    }
+
+    /// Schreibt die Datei und gibt zurück, welche Fassung mit welchem Inhalt jetzt darin steht.
+    fn write_file(&mut self, path: &std::path::Path) -> Result<(crate::merge::Stand, Vec<u8>)> {
+        // erst den Inhalt bilden: scheitert das, bleibt keine Zwischendatei liegen
+        self.map.name_nodes();
+        let stand = self.line.next(&self.map, &self.author);
+        let bytes = self.bytes_as(&stand)?;
+        crate::disk::replace(path, &bytes).map_err(|e| crate::disk::failed(path, &e))?;
+        Ok((stand, bytes))
     }
 }
 

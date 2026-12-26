@@ -231,3 +231,43 @@ fn a_tab_after_the_hash_is_a_heading_too() {
     assert_eq!(m.nodes[m.root].text, "Mitte");
     assert_eq!(m.nodes[m.nodes[m.root].children[0]].text, "Ast");
 }
+
+/// Auszeichnung gilt nur für einen ganzen Punkt, Links stehen auch neben Klammern und haben Klammern im Ziel.
+#[test]
+fn markdown_marks_and_links_inside_a_line() {
+    let show = |t: &str| {
+        let (text, bold, italic, strike, link) = super::markdown::md_inline(t);
+        (text, [bold, italic, strike].map(|b| b as u8), link.unwrap_or_default())
+    };
+    for (from, text, marks, link) in [
+        ("**a** und **b**", "**a** und **b**", [0, 0, 0], ""),
+        ("~~a~~ b ~~c~~", "~~a~~ b ~~c~~", [0, 0, 0], ""),
+        ("***alles***", "alles", [1, 1, 0], ""),
+        ("~~**weg**~~", "weg", [1, 0, 1], ""),
+        ("Punkt [1] siehe [Link](http://x.de)", "Punkt [1] siehe Link", [0, 0, 0], "http://x.de"),
+        ("[Wiki](https://x.de/A_(B))", "Wiki", [0, 0, 0], "https://x.de/A_(B)"),
+        ("[a [b] c](<http://x/a b>)", "a [b] c", [0, 0, 0], "http://x/a b"),
+        ("![Bild](b.png) Text", "Bild Text", [0, 0, 0], "b.png"),
+        ("\\[x\\](y)", "[x](y)", [0, 0, 0], ""),
+        ("\\~\\~s\\~\\~", "~~s~~", [0, 0, 0], ""),
+        ("offen [x", "offen [x", [0, 0, 0], ""),
+        ("[ü](", "[ü](", [0, 0, 0], ""),
+        ("**", "**", [0, 0, 0], ""),
+    ] {
+        assert_eq!(show(from), (text.to_string(), marks, link.to_string()), "{from}");
+    }
+}
+
+/// Text mit Zeichen, die in Markdown und HTML etwas bedeuten, kommt nach Export und Import gleich zurück.
+#[test]
+fn odd_text_survives_markdown_and_html() {
+    let texts = ["**a** und **b**", "[x](y)", "Punkt [1] (2)", "~~s~~", "_x_", "a\\b", "`x`", "<b>", "C#", "![x](y)", "a * b"];
+    let mut m = Map::new("Mitte");
+    for t in texts {
+        m.add_child(m.root, t);
+    }
+    for back in [markdown(&crate::export::markdown(&m), "x"), crate::more::from_html(&crate::export::html(&m), "x")] {
+        let got: Vec<&str> = back.nodes[back.root].children.iter().map(|&c| back.nodes[c].text.as_str()).collect();
+        assert_eq!(got, texts);
+    }
+}

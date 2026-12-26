@@ -137,6 +137,8 @@ pub struct Session {
     /// Die Datei hat ein Kennwort zum Ändern, das niemand eingegeben hat: Unter ihrem Namen lässt sie
     /// sich nicht speichern (siehe [`crate::props`]).
     pub read_only: bool,
+    /// Kennwort zum Ändern, das eine Kopie nicht übernommen hat: Rückgängig bringt es nicht zurück
+    pub(crate) shed_guard: Option<String>,
     /// Ein Befehl hat ein neues Dokument begonnen: die alte Map kommt nicht in den Verlauf.
     pub new_document: bool,
     /// Der letzte Befehl sollte etwas ändern und hat es nicht getan: seine Kennung und sein Punkt

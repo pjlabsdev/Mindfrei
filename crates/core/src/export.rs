@@ -137,7 +137,7 @@ pub fn safe_link(l: &str) -> Option<&str> {
 pub(crate) fn md_escape(t: &str) -> String {
     let mut o = String::with_capacity(t.len());
     for c in t.chars() {
-        if matches!(c, '\\' | '*' | '_' | '[' | ']' | '`' | '<' | '>' | '#') {
+        if matches!(c, '\\' | '*' | '_' | '[' | ']' | '`' | '<' | '>' | '#' | '~') {
             o.push('\\');
         }
         o.push(c);
@@ -271,6 +271,9 @@ pub fn html(map: &Map) -> String {
     html_pages(&[map])
 }
 
+/// Fußzeile der HTML-Seite.
+pub(crate) const HTML_FOOT: &str = "Erstellt mit Mindfrei";
+
 /// HTML-Seite mit allen angegebenen Mindmap-Seiten untereinander.
 pub fn html_pages(maps: &[&Map]) -> String {
     let Some(map) = maps.first().copied() else { return String::new() };
@@ -331,7 +334,7 @@ pub fn html_pages(maps: &[&Map]) -> String {
         s.push_str(&rest_html(root));
         walk(map, map.root, &mut s);
     }
-    s.push_str("<p style=\"color:#b0b0b0;font-size:.8em;margin-top:40px\">Erstellt mit Mindfrei</p>\n</body></html>\n");
+    s.push_str(&format!("<p style=\"color:#b0b0b0;font-size:.8em;margin-top:40px\">{HTML_FOOT}</p>\n</body></html>\n"));
     s
 }
 
