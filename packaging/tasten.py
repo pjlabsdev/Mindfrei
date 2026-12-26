@@ -273,8 +273,15 @@ class App:
 
     def punkte(self):
         """Speichern und die Punkte lesen: Text, fett, Ebene."""
+        vorher, start = self.datei.stat().st_mtime_ns, time.time()
         taste("cmd+s")
         time.sleep(1)
+        # ein ausgelasteter Rechner braucht länger; der alte Stand der Datei sagt nichts über die Tasten
+        while self.datei.stat().st_mtime_ns == vorher and time.time() - start < 8:
+            time.sleep(0.1)
+        if time.time() - start > 2.5:
+            print(f"       (gespeichert nach {time.time() - start:.1f} s)", flush=True)
+            time.sleep(0.3)
         out = []
 
         def weiter(n, ebene):

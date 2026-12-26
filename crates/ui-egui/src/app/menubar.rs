@@ -358,7 +358,7 @@ impl super::Mindfrei {
                     _ => {}
                 }
             }
-            place(&mut raw.events, ctx.input(|i| i.modifiers), keys);
+            place(&mut raw.events, super::in_turn::held(ctx), keys);
             mac::sync_recent(self.recent_files());
         }
         #[cfg(not(target_os = "macos"))]
