@@ -612,7 +612,9 @@ Sempre que você salva, o Mindfrei guarda a versão anterior (até 50 por arquiv
 
 Enquanto o mapa está aberto, as alterações que outras pessoas salvam chegam sozinhas em poucos segundos. Uma moldura na cor da pessoa mostra brevemente o que é novo, e a barra de status informa o nome dela. Em pastas na nuvem, ela também mostra quem está com o mapa aberto.
 
-Se a nuvem criou uma cópia em conflito, o Mindfrei oferece mesclá-la. Para fazer isso você mesmo, use **Informações › Mesclar outra versão**.
+Se outras pessoas alteraram algo enquanto o mapa estava aberto ou fechado no seu computador, a barra de status mostra, por exemplo, **5 novidades de outros**. Um clique abre à esquerda a lista **Alterações de outros**, e um clique em uma entrada leva ao tópico.
+
+Se a nuvem criou uma cópia em conflito, o Mindfrei oferece mesclá-la. Se o **Salvamento automático** estiver ativado e o nome da cópia for inequívoco, isso acontece sem perguntar. No Mac, isso vale também para as versões que o iCloud mantém ocultas. Depois, a cópia fica no histórico de versões. Para fazer isso você mesmo, use **Informações › Mesclar outra versão**.
 
 **Informações › Mesclar arquivos** traz outro mapa como tópico principal ou como páginas adicionais.
 

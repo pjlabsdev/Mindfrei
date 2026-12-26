@@ -160,6 +160,11 @@ impl Session {
         data.is_some_and(|d| self.clone().take_over(&d).is_ok())
     }
 
+    /// Wer die Datei zuletzt gespeichert hat; leer ohne Namen.
+    pub fn last_author(&self) -> &str {
+        self.line.author()
+    }
+
     /// Prüfsumme des zuletzt bekannten Inhalts der eigenen Datei, siehe [`Session::print`].
     pub fn disk_print(&self) -> Option<u64> {
         self.disk.as_ref().map(|d| d.1)

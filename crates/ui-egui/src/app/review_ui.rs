@@ -135,6 +135,7 @@ impl Mindfrei {
             synonyms_ui::ID => self.synonyms_for(None),
             personal_ui::ID => self.open_personal(),
             "review.access" => self.open_access(),
+            "review.others" => self.open_others(),
             #[cfg(not(target_arch = "wasm32"))]
             "review.compare" => self.open_compare(),
             "words.count" => {

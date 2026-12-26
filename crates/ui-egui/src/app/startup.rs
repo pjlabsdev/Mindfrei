@@ -209,6 +209,7 @@ impl Mindfrei {
             watch: Default::default(),
             conflict_copies: Vec::new(),
             fresh: Default::default(),
+            news: Default::default(),
             last_heartbeat: -100.0,
             drag_moving: false,
             drag_map: None,

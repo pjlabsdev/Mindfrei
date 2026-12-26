@@ -174,4 +174,6 @@ pub(crate) fn merge(live: &Map, base: Option<&Map>, theirs: &Map, how: &How, num
 }
 
 #[cfg(test)]
+mod cloud_tests;
+#[cfg(test)]
 mod tests;

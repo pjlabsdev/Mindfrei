@@ -45,6 +45,7 @@ impl Mindfrei {
         self.disk_conflict = false;
         self.conflict_copies.clear();
         self.fresh = Default::default();
+        self.news = Default::default();
         self.autosave_pause_until = 0.0;
         self.fit_next = true;
         self.open_fit = true;

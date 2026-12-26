@@ -97,7 +97,7 @@ pub fn tab_of(id: &str) -> Option<&'static str> {
         | "table.insertDialog" | "table.fromTextDialog" | "edit.addMultiple" | "arrow.start" | "paper.headerDefault" | "paper.headerNone" | "paper.footerDefault" | "paper.footerNone" | "paper.pageNumber" | "paper.pageNumberNone" => "Einfügen",
         "view.filter" | "view.save" | "view.rules" | "dialog.sums" | "sums.clear" | "rules.clear" | "node.valueEdit" | "edit.series" | "review.duplicates" | "review.backlinks" | "view.back" | "view.sources" => "Daten",
         _ if any(&["filter.", "source."]) => "Daten",
-        "words.count" | "review.synonyms" | "review.access" | "review.compare" | "file.inspect" | "speech.toggle" | "node.lock" | "view.comments" | "view.changes" | "file.versions" | "file.mergeVersions" | "file.backup" | "file.protect" => "Überprüfen",
+        "words.count" | "review.synonyms" | "review.access" | "review.others" | "review.compare" | "file.inspect" | "speech.toggle" | "node.lock" | "view.comments" | "view.changes" | "file.versions" | "file.mergeVersions" | "file.backup" | "file.protect" => "Überprüfen",
         _ if id.starts_with("arrow.") && id != "arrow.start" => "Linienformat",
         "node.clearIcons" | "node.shadow" | "dialog.topic" => "Format",
         "layout.balance" | "layout.freeMove" | "node.resetPosition" | "line.reset" | "dialog.mapLook" => "Gestalten",

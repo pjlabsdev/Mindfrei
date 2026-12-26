@@ -29,11 +29,16 @@ pub fn siblings(path: &Path) -> Vec<PathBuf> {
     all
 }
 
-/// Nennt sich die Datei selbst eine Konfliktkopie von `path`?
-pub fn says_conflict(path: &Path, copy: &Path) -> bool {
+/// Nennt sich die Datei selbst eine Konfliktkopie von `path`? OneDrive hängt dafür nur den Namen des
+/// Rechners an: „Plan-LAPTOP.mm“. `computer`: Name dieses Rechners.
+pub fn says_conflict(path: &Path, copy: &Path, computer: Option<&str>) -> bool {
     let name = |p: &Path| p.file_stem().map(|s| s.to_string_lossy().to_lowercase()).unwrap_or_default();
     let (own, copy) = (name(path), name(copy));
-    copy.strip_prefix(own.as_str()).is_some_and(|rest| CONFLICT.iter().any(|w| rest.contains(w)))
+    copy.strip_prefix(own.as_str()).is_some_and(|rest| {
+        // „-LAPTOP“, beim zweiten Mal „-LAPTOP-2“
+        let named = |pc: &str| rest.strip_prefix('-').and_then(|r| r.strip_prefix(pc)).is_some_and(|r| r.trim_start_matches('-').chars().all(|c| c.is_ascii_digit()));
+        CONFLICT.iter().any(|w| rest.contains(w)) || computer.map(str::to_lowercase).is_some_and(|pc| !pc.is_empty() && named(&pc))
+    })
 }
 
 impl Session {
@@ -41,6 +46,12 @@ impl Session {
     pub fn has_news(&self, copy: &Path) -> bool {
         let Some(other) = crate::disk::read(copy).ok().and_then(|d| Session::from_bytes(&d, self.password.as_deref()).ok()) else { return false };
         !other.line.stand.within(&self.line.stand) && self.shares_past(&other)
+    }
+
+    /// Steht alles aus `copy` schon in der gespeicherten Mindmap? Dann liegt die Konfliktkopie nur noch im Weg.
+    pub fn is_spent(&self, copy: &Path) -> bool {
+        let Some(other) = crate::disk::read(copy).ok().and_then(|d| Session::from_bytes(&d, self.password.as_deref()).ok()) else { return false };
+        !self.dirty && other.line.stand.within(&self.line.stand)
     }
 
     /// Räumt eine übernommene Konfliktkopie weg: Sie liegt danach im Versionsverlauf dieser Mindmap.
@@ -68,7 +79,7 @@ impl Session {
 
 /// Liegt die Datei in einem Ordner, den ein Cloud-Dienst abgleicht, oder auf einem Netzlaufwerk?
 pub fn shared_place(path: &Path) -> bool {
-    const CLOUD: [&str; 12] = ["mobile documents", "cloudstorage", "icloud", "onedrive", "dropbox", "google drive", "googledrive", "nextcloud", "owncloud", "pcloud", "syncthing", "sharepoint"];
+    const CLOUD: [&str; 24] = ["mobile documents", "cloudstorage", "icloud", "onedrive", "dropbox", "google drive", "googledrive", "nextcloud", "owncloud", "pcloud", "syncthing", "sharepoint", "proton drive", "synologydrive", "kdrive", "tresorit", "magentacloud", "hidrive", "box sync", "my drive", "meine ablage", "mi unidad", "mon drive", "gvfs"];
     let full = path.to_string_lossy().to_lowercase();
     full.starts_with("\\\\") || full.starts_with("/volumes/") || path.parent().is_some_and(|d| d.iter().any(|c| CLOUD.iter().any(|w| c.to_string_lossy().to_lowercase().starts_with(w))))
 }
@@ -80,8 +91,10 @@ pub struct Sign {
 }
 
 impl Sign {
-    pub fn put(path: &Path, name: &str) -> std::io::Result<Self> {
-        let file = path.with_file_name(format!("{}{}.{SIGN}", start(path), stand::session_name()));
+    /// `place`: Kennzeichen dieses Rechners. Bleibt nach einem Absturz ein Zeichen liegen, übernimmt es das
+    /// nächste Fenster, und niemand sieht sich selbst.
+    pub fn put(path: &Path, name: &str, place: &str) -> std::io::Result<Self> {
+        let file = path.with_file_name(format!("{}{:012x}.{SIGN}", start(path), hash(&[place.as_bytes()]) >> 16));
         let s = Sign { file };
         s.renew(name)?;
         Ok(s)

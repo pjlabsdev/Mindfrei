@@ -35,6 +35,10 @@ impl Lang {
     pub fn has(&self, key: &str) -> bool {
         self.texts.contains_key(key)
     }
+    /// Übersetzung dieses deutschen Textes.
+    pub fn text(&self, key: &str) -> Option<&'static str> {
+        self.texts.get(key).copied()
+    }
     /// Wird ein fertig zusammengesetzter Text ganz übersetzt? (für Prüfungen)
     #[cfg(test)]
     pub fn covers(&self, s: &str) -> bool {

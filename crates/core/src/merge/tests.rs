@@ -4,17 +4,17 @@ use crate::track::Kind;
 use serde_json::{json, Value};
 use std::path::PathBuf;
 
-struct Dir(PathBuf);
+pub(super) struct Dir(pub PathBuf);
 
 impl Dir {
-    fn new(name: &str) -> Self {
+    pub fn new(name: &str) -> Self {
         let d = std::env::temp_dir().join(format!("mindfrei-fassungen-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
         Dir(d)
     }
 
-    fn file(&self, name: &str) -> PathBuf {
+    pub fn file(&self, name: &str) -> PathBuf {
         self.0.join(name)
     }
 }
@@ -25,11 +25,11 @@ impl Drop for Dir {
     }
 }
 
-fn run(s: &mut Session, id: &str, p: Value) -> Value {
+pub(super) fn run(s: &mut Session, id: &str, p: Value) -> Value {
     s.execute(id, p.clone()).unwrap_or_else(|e| panic!("{id} {p}: {e}"))
 }
 
-fn id(s: &Session, text: &str) -> NodeId {
+pub(super) fn id(s: &Session, text: &str) -> NodeId {
     s.map.preorder().into_iter().find(|&i| s.map.nodes[i].text == text).unwrap_or_else(|| panic!("„{text}“ fehlt in {}", outline(&s.map)))
 }
 
@@ -54,7 +54,7 @@ fn attach(s: &mut Session, at: &str, parent: &str) {
 }
 
 /// „Messe(Budget,Werbung(Flyer))“
-fn outline(m: &Map) -> String {
+pub(super) fn outline(m: &Map) -> String {
     fn go(m: &Map, i: NodeId) -> String {
         let kids: Vec<String> = m.nodes[i].children.iter().map(|&c| go(m, c)).collect();
         if kids.is_empty() { m.nodes[i].text.clone() } else { format!("{}({})", m.nodes[i].text, kids.join(",")) }
@@ -63,7 +63,7 @@ fn outline(m: &Map) -> String {
 }
 
 /// Eltern und Kinder passen zusammen, keine Kennung fehlt oder steht doppelt.
-fn sound(m: &Map) {
+pub(super) fn sound(m: &Map) {
     // neue Punkte bekommen ihre Kennung erst beim Speichern
     let mut m = m.clone();
     m.name_nodes();
@@ -79,7 +79,7 @@ fn sound(m: &Map) {
 }
 
 /// Anna und Ben haben dieselbe Datei offen.
-fn pair(d: &Dir) -> (Session, Session) {
+pub(super) fn pair(d: &Dir) -> (Session, Session) {
     let f = d.file("Messe.mm");
     let mut s = Session::new(Map::new("Messe"));
     for t in ["Budget", "Werbung", "Termin"] {
@@ -93,7 +93,7 @@ fn pair(d: &Dir) -> (Session, Session) {
     (a, b)
 }
 
-fn save(s: &mut Session) {
+pub(super) fn save(s: &mut Session) {
     s.save_to(s.path.clone().unwrap()).unwrap();
 }
 
@@ -546,7 +546,7 @@ fn conflict_copies_are_found_and_put_away() {
     a.put_away(&copy).unwrap();
     assert!(!copy.exists() && !crate::more::list_versions(&own).is_empty());
     for (name, yes) in [("Messe (Annas Konfliktkopie 2026-12-26)", true), ("Messe.sync-conflict-20261226", true), ("Messe 2", false), ("Konflikt", false)] {
-        assert_eq!(says_conflict(&own, &d.file(&format!("{name}.mm"))), yes, "{name}");
+        assert_eq!(says_conflict(&own, &d.file(&format!("{name}.mm")), Some("Annas-Mac")), yes, "{name}");
     }
 }
 
@@ -554,12 +554,15 @@ fn conflict_copies_are_found_and_put_away() {
 fn signs_say_who_is_there() {
     let d = Dir::new("zeichen");
     let f = d.file("Messe.mm");
-    let own = Sign::put(&f, "Anna").unwrap();
+    let own = Sign::put(&f, "Anna", "Mac").unwrap();
     assert!(Sign::others(&f, Some(&own)).is_empty());
-    let other = Sign::put(&f, " Ben  Berg ").unwrap();
-    Sign::put(&d.file("Anders.mm"), "Kim").map(std::mem::forget).unwrap();
+    let other = Sign::put(&f, " Ben  Berg ", "Laptop").unwrap();
+    Sign::put(&d.file("Anders.mm"), "Kim", "Mac").map(std::mem::forget).unwrap();
     assert_eq!(Sign::others(&f, Some(&own)), ["Ben Berg"]);
     drop(other);
+    // nach einem Absturz liegt das eigene Zeichen noch da
+    std::mem::forget(own);
+    let own = Sign::put(&f, "Anna", "Mac").unwrap();
     assert!(Sign::others(&f, Some(&own)).is_empty());
     for (p, yes) in [("/Users/a/Library/Mobile Documents/x.mm", true), ("/home/a/Dropbox (Firma)/x.mm", true), ("/home/a/OneDrive.mm", false), ("/home/a/x.mm", false)] {
         assert_eq!(shared_place(std::path::Path::new(p)), yes, "{p}");

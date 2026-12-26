@@ -437,6 +437,10 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
         p.app.compare_sample();
         p.frames(vec![], 3);
     }),
+    ("Änderungen anderer", |p| {
+        p.app.others_sample();
+        p.frames(vec![], 3);
+    }),
     ("Persönliche Angaben", |p| {
         p.app.exec("node.comment", json!({"id": 1, "text": "Stimmt das?", "author": "Kim Berger"}));
         p.app.exec("node.set", json!({"id": 3, "note": "Nur für uns", "link": "file:///home/kim/Plan.pdf"}));

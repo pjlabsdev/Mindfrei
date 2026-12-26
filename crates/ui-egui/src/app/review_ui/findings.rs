@@ -18,6 +18,8 @@ type Stand = (u32, (u64, u64));
 pub enum Findings {
     Compare { name: String, old: Box<Map>, list: Vec<Change>, seen: Option<Stand> },
     Access { list: Vec<(NodeId, Issue)>, seen: Option<Stand> },
+    /// Änderungen anderer; die Liste steht in `Mindfrei::news`
+    Others,
 }
 
 pub(in crate::app) const MAX_ROWS: usize = 300;
@@ -71,6 +73,14 @@ impl Mindfrei {
         self.commit_edit();
         let open = self.access_open();
         self.review.findings = (!open).then_some(Findings::Access { list: vec![], seen: None });
+        self.show_findings();
+    }
+
+    /// Was andere geändert haben.
+    pub(super) fn open_others(&mut self) {
+        self.commit_edit();
+        let open = matches!(self.review.findings, Some(Findings::Others));
+        self.review.findings = (!open).then_some(Findings::Others);
         self.show_findings();
     }
 
@@ -153,6 +163,10 @@ impl Mindfrei {
         let (title, n, close) = match &f {
             Findings::Compare { list, .. } => ("Vergleich", list.len(), "Vergleich schließen"),
             Findings::Access { list, .. } => ("Barrierefreiheit", list.len(), "Prüfung schließen"),
+            Findings::Others => {
+                self.news.unseen = 0;
+                ("Änderungen anderer", self.news.list.iter().map(|s| s.changes.len()).sum(), "Liste schließen")
+            }
         };
         let closed = pane_title(ui, title, (n > 0).then_some(n), close, |_, _| {});
         ui.add_space(6.0);
@@ -160,6 +174,7 @@ impl Mindfrei {
         match &f {
             Findings::Compare { name, list, .. } => pick = self.compare_rows(ui, k, name, list),
             Findings::Access { list, .. } => pick = self.access_rows(ui, k, list).or(pick),
+            Findings::Others => pick = self.others_rows(ui, k),
         }
         if !closed {
             self.review.findings = Some(f);
@@ -168,8 +183,50 @@ impl Mindfrei {
             if page != self.s.map.page_index {
                 self.exec("page.switch", json!({"index": page}));
             }
-            self.go_to(id);
+            // inzwischen gelöscht: dann bleibt die Auswahl, wo sie ist
+            if self.s.map.nodes.get(id).is_some_and(|n| n.alive) {
+                self.go_to(id);
+            }
         }
+    }
+
+    fn others_rows(&self, ui: &mut Ui, k: &Tok) -> Option<(usize, NodeId)> {
+        if self.author.trim().is_empty() {
+            ui.label(RichText::new(tr("Tragen Sie unter Datei › Einstellungen › Allgemein Ihren Namen ein. Dann sehen die anderen, was von Ihnen kommt.")).size(12.0).color(k.dim));
+            ui.add_space(6.0);
+        }
+        if self.news.list.is_empty() {
+            ui.label(RichText::new(tr("Noch nichts. Liegt die Mindmap in einem gemeinsamen Ordner, steht hier, was andere daran ändern.")).color(k.dim));
+            return None;
+        }
+        let mut pick = None;
+        egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+            ui.spacing_mut().item_spacing.y = 2.0;
+            for s in &self.news.list {
+                ui.add_space(6.0);
+                ui.label(RichText::new(&s.title).strong());
+                ui.push_id(ui.next_auto_id(), |ui| pick = self.change_rows(ui, k, &s.changes).or(pick));
+                more(ui, k, s.changes.len());
+            }
+        });
+        pick
+    }
+
+    fn change_rows(&self, ui: &mut Ui, k: &Tok, list: &[Change]) -> Option<(usize, NodeId)> {
+        let (mut pick, titles, mut page) = (None, self.s.map.page_titles(), None);
+        for c in list.iter().take(MAX_ROWS) {
+            if titles.len() > 1 && page != Some(c.page) {
+                page = Some(c.page);
+                ui.add_space(4.0);
+                ui.label(RichText::new(titles.get(c.page).cloned().unwrap_or_default()).strong());
+            }
+            let job = row(k, Some(kind_look(c.kind)).map(|(n, c)| (tr(n), c)), &first_line(&c.text), &detail(c));
+            let on = c.page == self.s.map.page_index && c.id == self.s.sel && !self.no_topic();
+            if card(ui, k, on, job).clicked() {
+                pick = Some((c.page, c.id));
+            }
+        }
+        pick
     }
 
     fn compare_rows(&self, ui: &mut Ui, k: &Tok, name: &str, list: &[Change]) -> Option<(usize, NodeId)> {
@@ -179,21 +236,10 @@ impl Mindfrei {
             ui.label(RichText::new(tr("Keine Unterschiede.")).color(k.dim));
             return None;
         }
-        let (mut pick, titles, mut page) = (None, self.s.map.page_titles(), None);
+        let mut pick = None;
         egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
             ui.spacing_mut().item_spacing.y = 2.0;
-            for c in list.iter().take(MAX_ROWS) {
-                if titles.len() > 1 && page != Some(c.page) {
-                    page = Some(c.page);
-                    ui.add_space(4.0);
-                    ui.label(RichText::new(titles.get(c.page).cloned().unwrap_or_default()).strong());
-                }
-                let job = row(k, Some(kind_look(c.kind)).map(|(n, c)| (tr(n), c)), &first_line(&c.text), &detail(c));
-                let on = c.page == self.s.map.page_index && c.id == self.s.sel && !self.no_topic();
-                if card(ui, k, on, job).clicked() {
-                    pick = Some((c.page, c.id));
-                }
-            }
+            pick = self.change_rows(ui, k, list);
             more(ui, k, list.len());
         });
         pick
@@ -235,6 +281,15 @@ pub(in crate::app) fn more(ui: &mut Ui, k: &Tok, n: usize) {
 
 #[cfg(test)]
 impl Mindfrei {
+    /// Als hätte Anna etwas geändert.
+    pub(in crate::app) fn others_sample(&mut self) {
+        let before = self.s.map.clone();
+        self.exec("node.addChild", json!({"id": self.s.map.root, "text": "Ganz neu"}));
+        self.exec("node.edit", json!({"id": 1, "newText": "Geändert"}));
+        self.note_news("Anna", &before);
+        self.run("review.others");
+    }
+
     /// Vergleich mit einem früheren Stand für die Bilder und Klicktests.
     pub(in crate::app) fn compare_sample(&mut self) {
         let old = Box::new(self.s.map.clone());

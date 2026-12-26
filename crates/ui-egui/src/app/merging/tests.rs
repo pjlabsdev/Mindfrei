@@ -125,7 +125,7 @@ fn a_conflict_copy_is_offered() {
     other.execute("node.addMain", json!({"text": "Vom Laptop"})).unwrap();
     let copy = d.join("plan-LAPTOP.mm");
     other.save_to(copy.clone()).unwrap();
-    let there = mindfrei_core::merge::Sign::put(&f, "Anna").unwrap();
+    let there = mindfrei_core::merge::Sign::put(&f, "Anna", "anderer Rechner").unwrap();
     a.look_now(&mut eye);
     a.watch_tick(&ctx);
     assert_eq!(a.conflict_copies, std::slice::from_ref(&copy));
@@ -140,5 +140,121 @@ fn a_conflict_copy_is_offered() {
     assert_eq!(signs(), 1);
     drop(a);
     assert_eq!(signs(), 0);
+    std::fs::remove_dir_all(d.parent().unwrap()).unwrap();
+}
+
+/// Eine Mindmap in einem Cloud-Ordner, die Ben offen hat, und Anna mit derselben Datei.
+fn in_the_cloud(name: &str) -> (std::path::PathBuf, std::path::PathBuf, Mindfrei, Session) {
+    let d = folder(name).join("Dropbox");
+    std::fs::create_dir(&d).unwrap();
+    let f = d.join("plan.mm");
+    let mut a = headless::app(Map::new("Plan"));
+    a.author = "Ben".into();
+    a.exec("node.addMain", json!({"text": "Budget"}));
+    a.s.save_to(f.clone()).unwrap();
+    let mut anna = Session::open(&f).unwrap();
+    anna.author = "Anna".into();
+    (d, f, a, anna)
+}
+
+fn look(a: &mut Mindfrei, eye: &mut watch::TestEye) {
+    let ctx = egui::Context::default();
+    a.watch_tick(&ctx);
+    a.look_now(eye);
+    a.watch_tick(&ctx);
+}
+
+/// War die Mindmap zu, zeigt Mindfrei beim Öffnen, was andere inzwischen geändert haben. Eigenes nicht.
+#[test]
+fn opening_tells_what_others_did_meanwhile() {
+    let (d, f, mut a, mut anna) = in_the_cloud("inzwischen");
+    look(&mut a, &mut Default::default());
+    a.exec("node.addMain", json!({"text": "zuletzt von mir"}));
+    assert!(a.save(false));
+    // das Fenster geht zu, ehe der Thread noch einmal nachsieht
+    a.watch_tick(&egui::Context::default());
+    drop(a);
+    anna.merge_from_disk().unwrap();
+    for t in ["Halle", "Stand"] {
+        anna.execute("node.addMain", json!({"text": t})).unwrap();
+    }
+    anna.execute("file.save", json!({})).unwrap();
+    let open = || {
+        let mut a = headless::app(Map::new("leer"));
+        a.author = "Ben".into();
+        a.s = Session::open(&f).unwrap();
+        look(&mut a, &mut Default::default());
+        a
+    };
+    let mut a = open();
+    let told: Vec<&str> = a.news.list.iter().flat_map(|s| &s.changes).map(|c| c.text.as_str()).collect();
+    assert_eq!((told, a.news.unseen), (vec!["Halle", "Stand"], 2));
+    assert_eq!(a.status, "Seit dem letzten Öffnen: 2 Änderungen");
+    assert!(a.news.list[0].title.ends_with("von Anna"));
+    look(&mut a, &mut Default::default());
+    drop(a);
+    assert!(open().news.list.is_empty(), "schon gesehen");
+    // an einem anderen Rechner selbst gespeichert
+    let mut own = Session::open(&f).unwrap();
+    own.author = "Ben".into();
+    own.execute("node.addMain", json!({"text": "unterwegs"})).unwrap();
+    own.execute("file.save", json!({})).unwrap();
+    assert!(open().news.list.is_empty());
+    std::fs::remove_dir_all(d.parent().unwrap()).unwrap();
+}
+
+/// Mit AutoSpeichern kommt eine eindeutige Konfliktkopie ohne Rückfrage herein. Was schon übernommen ist,
+/// räumt Mindfrei auf, und eine gewollte Kopie bleibt ohne neue Frage liegen.
+#[test]
+fn clear_conflict_copies_need_no_question() {
+    let (d, f, mut a, mut anna) = in_the_cloud("ohne-frage");
+    let mut eye = watch::TestEye::default();
+    a.autosave = true;
+    look(&mut a, &mut eye);
+    anna.execute("node.addMain", json!({"text": "von Anna"})).unwrap();
+    let copy = d.join("plan (Annas Konfliktkopie).mm");
+    anna.save_to(copy.clone()).unwrap();
+    let data = std::fs::read(&copy).unwrap();
+    // mit ungesicherten Eingaben wartet es, bis AutoSpeichern gespeichert hat
+    a.exec("node.addMain", json!({"text": "von mir"}));
+    look(&mut a, &mut eye);
+    assert!(copy.exists() && a.conflict_copies.is_empty());
+    assert!(a.save_auto());
+    look(&mut a, &mut eye);
+    assert!(!copy.exists() && a.conflict_copies.is_empty() && !a.s.dirty, "{}", a.status);
+    assert_eq!(texts(&Session::open(&f).unwrap().map), ["Plan", "Budget", "von Anna", "von mir"]);
+    assert_eq!((a.news.unseen, a.news.list[0].title.starts_with("Anna, ")), (1, true));
+    // dieselbe Kopie kommt vom Dienst noch einmal, darin steht nichts Neues
+    std::fs::write(&copy, data).unwrap();
+    look(&mut a, &mut eye);
+    look(&mut a, &mut eye);
+    assert!(!copy.exists() && a.news.unseen == 1);
+    // ein Name, der nichts verrät: fragen, und nach „Kopie behalten“ nicht wieder
+    anna.execute("node.addMain", json!({"text": "Variante"})).unwrap();
+    let own = d.join("plan 2.mm");
+    anna.save_to(own.clone()).unwrap();
+    look(&mut a, &mut eye);
+    assert_eq!(a.conflict_copies, std::slice::from_ref(&own));
+    a.conflict_copies.clear();
+    copies::keep(&own);
+    a.sort_copies(vec![own.clone()]);
+    assert!(a.conflict_copies.is_empty() && own.exists());
+    std::fs::remove_dir_all(d.parent().unwrap()).unwrap();
+}
+
+/// Wer keinen Namen eingetragen hat, heißt bei sich „Ich“, bei den anderen aber nicht.
+#[test]
+fn nobody_else_is_called_me() {
+    let (d, _, mut a, mut other) = in_the_cloud("ohne-namen");
+    let mut eye = watch::TestEye::default();
+    look(&mut a, &mut eye);
+    for (name, told) in [("Me", "Jemand hat 1 Punkt geändert"), ("Anna", "Anna hat 1 Punkt geändert")] {
+        other.author = name.into();
+        other.execute("node.addMain", json!({"text": name})).unwrap();
+        other.execute("file.save", json!({})).unwrap();
+        look(&mut a, &mut eye);
+        assert_eq!(a.status, told);
+    }
+    assert!(a.news.list[1].title.starts_with("Jemand, "));
     std::fs::remove_dir_all(d.parent().unwrap()).unwrap();
 }

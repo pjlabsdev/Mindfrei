@@ -132,7 +132,7 @@ pub(crate) fn identity(v: &str) -> String {
 }
 
 /// Datum und Uhrzeit dieses Rechners.
-pub(crate) fn now() -> String {
+pub fn now() -> String {
     #[cfg(not(target_arch = "wasm32"))]
     return stamp(chrono::Local::now());
     #[cfg(target_arch = "wasm32")]

@@ -393,6 +393,8 @@ pub struct Mindfrei {
     conflict_copies: Vec<std::path::PathBuf>,
     /// gerade von anderen geänderte Punkte
     fresh: merging::Fresh,
+    /// was andere geändert haben
+    news: merging::News,
     last_heartbeat: f64,
     drag_moving: bool,
     /// Ganze Map wird gezogen: bisheriger Versatz in Weltkoordinaten
