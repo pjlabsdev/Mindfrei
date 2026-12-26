@@ -2475,6 +2475,7 @@ version = "0.6.3"
 dependencies = [
  "argon2",
  "chacha20poly1305",
+ "chrono",
  "ecolor",
  "fontdb",
  "getrandom 0.2.17",
@@ -2504,6 +2505,7 @@ dependencies = [
 name = "mindfrei-ui-egui"
 version = "0.6.3"
 dependencies = [
+ "arboard",
  "chrono",
  "eframe",
  "egui",
@@ -2518,14 +2520,17 @@ dependencies = [
  "objc2-app-kit 0.3.2",
  "objc2-foundation 0.3.2",
  "pdf-writer",
+ "raw-window-handle",
  "resvg",
  "rfd",
+ "rustix 1.1.6",
  "serde",
  "serde_json",
  "sha2",
  "svg2pdf",
  "sys-locale",
  "ureq",
+ "wayland-client",
  "wgpu",
  "windows",
  "windows-sys 0.61.2",

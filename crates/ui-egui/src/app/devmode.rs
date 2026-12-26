@@ -20,6 +20,7 @@ mod wheel;
 mod window;
 use press::Press;
 pub(super) use state::window_shown;
+pub(super) use system::note_copied;
 
 /// Wie viel im Protokoll steht.
 #[derive(Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, Debug)]

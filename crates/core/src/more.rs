@@ -6,9 +6,12 @@ use crate::engine::{always, cmd, color_param, graft, not_root, parse_outline, st
 use crate::model::{Map, NodeId, P_ATTACH, P_BORDER, P_FILL, P_HEIGHT, P_LINE, P_LOCKED, P_MILESTONE, P_PADDING, P_SHADOW, P_SHAPE, P_WIDTH, TAGS};
 use serde_json::{json, Value as Json};
 
+mod add_files;
+pub use add_files::is_image;
 mod versions;
 mod calendar;
 mod tree_formats;
+pub(crate) use tree_formats::decode_entities;
 #[cfg(not(target_arch = "wasm32"))]
 mod docx_in;
 #[cfg(not(target_arch = "wasm32"))]
@@ -326,6 +329,7 @@ pub fn specs() -> Vec<CommandSpec> {
         .chain(cmd_tools::specs())
         .chain(cmd_insert::specs())
         .chain(cmd_file::specs())
+        .chain(add_files::specs())
         .collect()
 }
 

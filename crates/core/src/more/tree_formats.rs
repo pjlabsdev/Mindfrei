@@ -289,7 +289,7 @@ pub fn from_html(html: &str, title: &str) -> Map {
     crate::import::markdown(&out, title)
 }
 
-pub(super) fn decode_entities(t: &str) -> String {
+pub(crate) fn decode_entities(t: &str) -> String {
     let mut out = String::with_capacity(t.len());
     let mut rest = t;
     while let Some(a) = rest.find('&') {

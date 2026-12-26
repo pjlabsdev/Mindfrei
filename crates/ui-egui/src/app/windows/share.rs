@@ -42,7 +42,7 @@ impl Mindfrei {
         let Settings {
             theme, layout: _, recent, recent_times, favorites, last_file: _, ribbon_collapsed: _, autosave, last_light, ui_mode, canvas_mode, minimap, author, auto_update, mini_toolbar, language: _,
             ui_language, fit_on_open, animations, marquee_select, backup_secs, default_font, ui_font, ui_accent, last_update_check, free_move, printer, print_sides, print_paper, print_fit, custom_keys,
-            designs, recent_colors, spell_check, spell_lang, outline_narrow, gantt_today, gantt_year, gantt_weeks, gantt_week_label, show_panel: _, pane_page: _, gantt_critical, gantt_baseline,
+            designs, recent_colors, recent_fonts, spell_check, spell_lang, outline_narrow, gantt_today, gantt_year, gantt_weeks, gantt_week_label, show_panel: _, pane_page: _, gantt_critical, gantt_baseline,
             gantt_overdue, gantt_summary, gantt_day_w, behaviour, quick,
         } = s;
         (self.theme, self.last_light, self.ui_mode, self.canvas_mode) = (theme, last_light, ui_mode, canvas_mode);
@@ -57,6 +57,7 @@ impl Mindfrei {
             self.forget_text_sizes();
         }
         self.printing.choose(printer, print_sides, print_paper.as_deref(), print_fit);
+        ribbon::set_recent_fonts(recent_fonts);
         (self.custom_keys, self.designs, self.recent_colors, self.quick) = (custom_keys, designs, recent_colors, quick);
         (self.spell_check, self.spell_lang, self.outline_narrow) = (spell_check, spell_lang, outline_narrow);
         self.gantt = GanttShow {

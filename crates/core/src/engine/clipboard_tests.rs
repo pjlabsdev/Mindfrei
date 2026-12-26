@@ -113,3 +113,27 @@ fn image_goes_into_the_topic_or_a_child() {
     assert_eq!(s.map.nodes[id].parent, Some(a), "das vorhandene Bild bleibt");
     assert_eq!(s.map.nodes[a].image.as_deref(), Some("clip:rocket"));
 }
+
+/// Andere Programme bekommen eine verschachtelte Liste; der Text daneben bleibt derselbe.
+#[test]
+fn copying_gives_a_nested_list_on_request() {
+    let mut s = Session::default();
+    let root = s.map.root;
+    let a = s.map.add_child(root, "A & <B>\nzweite Zeile");
+    let a1 = s.map.add_child(a, "Seite");
+    let b = s.map.add_child(root, "Ende");
+    s.map.nodes[a].bold = true;
+    s.map.nodes[a1].link = Some("https://example.org/?a=1&b=\"2\"".into());
+    let plain = s.execute("edit.copy", json!({"id": a, "ids": [a, b]})).unwrap();
+    assert!(plain.get("html").is_none(), "nur auf Wunsch");
+    let v = s.execute("edit.copy", json!({"id": a, "ids": [a, b], "html": true})).unwrap();
+    assert_eq!(v["text"], plain["text"]);
+    let list = "<ul><li><b>A &amp; &lt;B&gt;<br>zweite Zeile</b><ul><li><a href=\"https://example.org/?a=1&amp;b=&quot;2&quot;\">Seite</a></li></ul></li><li>Ende</li></ul>";
+    assert_eq!(v["html"], list);
+    // nur die Texte: ohne Schrift und Links
+    let v = s.execute("edit.copy", json!({"id": a, "what": "text", "html": true})).unwrap();
+    assert_eq!(v["html"], "<ul><li>A &amp; &lt;B&gt;<br>zweite Zeile<ul><li>Seite</li></ul></li></ul>");
+    // ein einzelnes Wort soll im fremden Satz nicht zur Aufzählung werden
+    assert!(s.execute("edit.copy", json!({"id": b, "html": true})).unwrap().get("html").is_none());
+    assert_eq!(s.execute("edit.cut", json!({"id": a, "ids": [a, b], "html": true})).unwrap()["html"], list);
+}

@@ -4,7 +4,7 @@
 use super::*;
 use egui::text::{CCursor, CCursorRange};
 use egui::text_edit::TextEditState;
-use mindfrei_core::autocorrect::{after_typing, at_end, Rules};
+use mindfrei_core::autocorrect::{after_typing, at_end, Quotes, Rules};
 
 /// So viele Zeichen in einem Bild gelten noch als getippt, nicht als eingefügt.
 const TYPED: usize = 3;
@@ -28,7 +28,7 @@ fn byte_at(text: &str, chars: usize) -> usize {
 
 impl Mindfrei {
     fn auto_rules(&self) -> Rules {
-        Rules { symbols: self.beh.auto_symbols, capitals: self.beh.auto_capitals }
+        Rules { symbols: self.beh.auto_symbols, capitals: self.beh.auto_capitals, quotes: self.beh.auto_quotes.then(|| Quotes::of(&self.spell_lang())) }
     }
 
     /// Am Ende jedes Bildes: Kam gerade ein Zeichen dazu, die Stelle davor prüfen.

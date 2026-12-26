@@ -6,6 +6,10 @@ use crate::app::{icons::Icon, syslook::icon_item};
 use mindfrei_core::engine::Part;
 use std::sync::Arc;
 
+mod rich;
+#[cfg(test)]
+pub(super) use rich::{last_html, set_html};
+
 /// Bilder, die auf eine Antwort der System-Zwischenablage gewartet wird (sonst zählt die eigene).
 const WAIT_FRAMES: u8 = 3;
 const EMPTY: &str = "Die Zwischenablage ist leer";
@@ -15,6 +19,8 @@ pub(super) struct ClipState {
     wait: Option<Wait>,
     /// Größe des zuletzt selbst kopierten Bilds: daran ist es beim Einfügen zu erkennen
     pub(super) image: Option<[usize; 2]>,
+    /// HTML zum fremden Text, der gerade eingefügt wird: Darin stehen die Ebenen einer Liste
+    pub(super) html: Option<String>,
 }
 
 /// Angeforderter Inhalt der System-Zwischenablage.
@@ -69,6 +75,7 @@ impl Mindfrei {
         if !self.multi.is_empty() {
             params["ids"] = json!(self.targets());
         }
+        params["html"] = json!(true);
         let Some(v) = self.exec(cmd, params) else { return false };
         self.clip.image = None;
         self.status = if cmd == "edit.cut" { "Ausgeschnitten".into() } else { "Kopiert".into() };
@@ -84,7 +91,10 @@ impl Mindfrei {
         if let Some(t) = v["text"].as_str() {
             self.last_copy = t.to_string();
             if let Some(ctx) = &self.ctx {
-                ctx.copy_text(t.to_string());
+                if rich::copy(ctx, t, v["html"].as_str()) && crate::devlog::on() {
+                    // egui weiß davon nichts, das Protokoll sieht sonst nur dessen Aufträge
+                    devmode::note_copied(self, t);
+                }
             }
         }
         true
@@ -154,8 +164,13 @@ impl Mindfrei {
     /// Kopieren, Ausschneiden und Einfügen über die Tastatur.
     pub(super) fn clipboard_events(&mut self, ctx: &egui::Context) {
         let (mut copy, mut cut) = (false, false);
+        // markierten Text eines Kommentars kopiert egui selbst
+        let text = self.comment_text_marked(ctx);
         ctx.input_mut(|i| {
             i.events.retain(|e| {
+                if text && matches!(e, egui::Event::Copy) {
+                    return true;
+                }
                 copy |= matches!(e, egui::Event::Copy);
                 cut |= matches!(e, egui::Event::Cut);
                 !matches!(e, egui::Event::Copy | egui::Event::Cut)
@@ -205,11 +220,17 @@ impl Mindfrei {
         }
     }
 
+    /// Ob fremder Text Zellen einer Tabelle sind; eine Liste mit Zeichen und Tabulator ist keine.
+    pub(super) fn pasted_cells(&self, t: &str) -> bool {
+        mindfrei_core::table::is_cells(t) && !mindfrei_core::engine::is_list(t, self.clip.html.as_deref())
+    }
+
     /// Fremder Text, wie in den Einstellungen gewählt; `plain`: „Nur Text“, ohne Links und Tabelle.
     fn paste_text_as_set(&mut self, t: String, plain: bool) {
         use behaviour::{PasteCells, PasteText};
         let links = self.beh.paste_links && !plain;
-        if !plain && mindfrei_core::table::is_cells(&t) {
+        self.clip.html = if !plain && behaviour::several_lines(&t) { rich::read() } else { None };
+        if !plain && self.pasted_cells(&t) {
             return match self.beh.paste_cells {
                 PasteCells::Table => self.paste_foreign(t, "table", links),
                 PasteCells::Outline => self.paste_foreign(t, "outline", links),

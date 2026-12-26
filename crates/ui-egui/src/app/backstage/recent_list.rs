@@ -41,6 +41,8 @@ pub(super) fn recent(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out) {
     ui.painter().line_segment([h.left_bottom(), h.right_bottom()], Stroke::new(1.0, k.border));
     ui.add_space(4.0);
     ui.spacing_mut().item_spacing.y = 0.0;
+    #[cfg(not(target_arch = "wasm32"))]
+    crate::app::recent::there::ask(ui.ctx(), &files);
     for (i, path) in files.iter().enumerate() {
         file_row(app, ui, k, out, (i, w), path, favorites);
     }
@@ -55,7 +57,7 @@ fn file_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out, (i, w): (us
     let name = pb.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or(path.to_string());
     let dir = pb.parent().map(|d| d.display().to_string()).unwrap_or_default();
     #[cfg(not(target_arch = "wasm32"))]
-    let (exists, when) = (pb.exists(), app.recent_times.get(path).map(|t| crate::app::recent::opened_at(*t, chrono::Local::now().naive_local())).unwrap_or_default());
+    let (exists, when) = (crate::app::recent::there::there(path), app.recent_times.get(path).map(|t| crate::app::recent::opened_at(*t, chrono::Local::now().naive_local())).unwrap_or_default());
     #[cfg(target_arch = "wasm32")]
     let (exists, when) = (true, String::new());
     let (r, resp) = ui.allocate_exact_size(vec2(w, 46.0), Sense::click());
@@ -94,6 +96,9 @@ fn file_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out, (i, w): (us
         app.toggle_favorite(path);
     }
     let resp = resp.tip(path);
+    // beim Öffnen zählt, was jetzt gilt, nicht die letzte Antwort
+    #[cfg(not(target_arch = "wasm32"))]
+    let exists = if resp.clicked() { pb.exists() } else { exists };
     if resp.clicked() && exists {
         app.request(Pending::OpenPath(path.to_string()));
         out.close = true;

@@ -85,7 +85,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 - O mapa fica sobre uma área de trabalho que você move com o botão direito do mouse, segurando a barra de espaço ou com as barras de rolagem.
 - `⌘` mais a roda do mouse aplica zoom; no trackpad você também pode pinçar com dois dedos.
 - Arrastar em um espaço vazio desenha um retângulo de seleção (nas configurações você pode trocar para mover a área de trabalho).
-- Um clique com o botão direito em um tópico ou no vazio abre um menu de contexto com os comandos adequados. Em um tópico, recortar, copiar e colar vêm primeiro; depois, o texto, **Adicionar** (link, comentário, nota …), **Fonte …** e **Parágrafo …**; se tiver uma imagem, também **Alterar imagem …** e **Salvar imagem …**.
+- Um clique com o botão direito em um tópico ou no vazio abre um menu de contexto com os comandos adequados. Em um tópico, recortar, copiar e colar vêm primeiro; depois, o texto, **Adicionar** (link, comentário, nota …), **Fonte …** e **Parágrafo …**; se tiver uma imagem, também **Alterar imagem …** e **Salvar imagem …**. No Mac, um clique com a tecla Ctrl pressionada faz o mesmo.
 - Sobre o tópico selecionado aparece uma minibarra de formatação com fonte, tamanho, negrito e cor. Arraste-a pelos pontos na borda esquerda para um lugar fixo; um clique duplo neles a leva de volta ao tópico. O botão à direita a recolhe em um círculo, e um clique no círculo a expande de novo. Ative ou desative em **Exibir › Minibarra de formatação**, com um clique direito na área de trabalho vazia (**Mostrar/ocultar a minibarra de formatação**) ou nas configurações, em **Geral**.
 
 ## Barra de status e painel lateral
@@ -139,7 +139,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 
 ## Copiar, colar, duplicar
 
-- `⌘C`, `⌘X` e `⌘V` copiam, recortam e colam, sempre com todos os subtópicos. Tópicos copiados também vão para a área de transferência como texto recuado, para colar em outros programas.
+- `⌘C`, `⌘X` e `⌘V` copiam, recortam e colam, sempre com todos os subtópicos. Tópicos copiados também vão para a área de transferência como texto recuado, para colar em outros programas. Processadores de texto como o Word os transformam em uma lista com marcadores e níveis. No sentido inverso, listas do Word, do LibreOffice ou do navegador mantêm seus níveis ao colar.
 - Texto de outros programas vira esquema ao ser colado: cada linha um tópico, o recuo cria subtópicos. Nas configurações você pode escolher em vez disso “Como um tópico” ou “Perguntar sempre”. Células copiadas do Excel viram uma tabela em um novo tópico. Um endereço da web colado vira link na hora.
 - **Colar especial** (Página Inicial › Colar) pergunta como colar: como esquema, como tabela, como um único tópico ou como texto simples. `⇧⌥⌘V` cola diretamente só o texto.
 - **Copiar como** e **Colar como** (clique direito no tópico ou Página Inicial › Área de transferência, seta ao lado do botão): copie somente o texto, somente o tópico sem subtópicos ou um único conteúdo como nota, link, imagem ou tabela. Ao colar, mantenha tudo, use a formatação de destino, insira somente o texto ou omita os subtópicos. O que `⌘C` e `⌘V` fazem é definido nas configurações.
@@ -169,7 +169,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 - A `barra de espaço` recolhe ou expande o ramo do tópico selecionado. Tópicos recolhidos mostram um pequeno sinal de mais com o número de tópicos ocultos.
 - **Exibir › Recolher tudo** e **Expandir tudo** valem para o mapa inteiro; **Recolher ramo**, ao lado, só para o tópico selecionado.
 
-Com um leitor de tela (VoiceOver, Narrador do Windows, NVDA, Orca), ao se mover com as setas você ouve o tópico selecionado com seu nível e o número de subtópicos, além de cada aviso. Campos e botões dizem seu nome.
+Com um leitor de tela (VoiceOver, Narrador do Windows, NVDA, Orca), ao se mover com as setas você ouve o tópico selecionado com seu nível e o número de subtópicos, além de cada aviso. Campos e botões dizem seu nome. Ao mudar a fonte, o tamanho ou o alinhamento, você ouve o novo formato, por exemplo “Negrito: ativado”.
 
 ## Zoom
 
@@ -216,7 +216,7 @@ Um tópico leva mais do que o texto. Tudo o que segue está na guia **Inserir**.
 
 ## Imagem e clip-art
 
-- **Imagem** insere uma imagem no tópico. Você também pode arrastar um arquivo de imagem para o tópico.
+- **Imagem** insere uma imagem no tópico. Você também pode arrastar um arquivo de imagem para o tópico. Várias imagens ou outros arquivos arrastados de uma vez recebem cada um o seu próprio subtópico.
 - Quando o tópico tem imagem, o botão oferece mais ferramentas: girar, espelhar, cortar, tamanho e posição da imagem em relação ao texto.
 - Enquanto um tópico com imagem estiver selecionado, a guia **Formato de Imagem** aparece depois de todas as outras; um clique duplo na imagem a abre. Ela reúne brilho, contraste e saturação, cor, efeitos e transparência, estilos de imagem prontos, forma, borda e sombra, o texto alternativo, a posição em relação ao texto, girar, espelhar, recortar e o tamanho exato em centímetros.
 - Correções, estilos e bordas não alteram a imagem inserida: **Redefinir** a recupera. Girar, recortar e **Compactar** alteram os dados da imagem e podem ser desfeitos com `⌘Z`.
@@ -241,15 +241,15 @@ Em **Inserir › Conteúdo › Mais › Lembrete** você define um momento. Quan
 
 ## Comentário
 
-**Comentário** (`⌘⌥M`) abre à direita o painel de comentários com um campo para o tópico selecionado. `⌘Enter` ou o avião de papel envia o comentário com seu nome, a data e a hora. O nome é definido nas configurações.
+**Comentário** (`⌘⌥M`) abre à direita o painel de comentários com um campo para o tópico selecionado. **Comentar** ou `⌘Enter` o envia com seu nome, a data e a hora; até lá, ele aparece como **Rascunho**. O nome é definido nas configurações.
 
 - **Ler:** Tópicos com comentários têm um balão. Um clique nele mostra os comentários bem ao lado. Na guia **Revisão**, **Mostrar comentários** lista à direita todos os comentários do mapa; **Anterior** e **Próximo** passam de um para outro.
 - **Relacionar:** Com o painel aberto, uma linha liga cada comentário aberto ao seu tópico. No comentário selecionado e no que está sob o ponteiro, a linha é contínua e o tópico fica emoldurado. No sentido inverso, um clique no tópico destaca seu comentário.
 - **Responder:** Clique em um comentário e escreva no campo **Responder**.
 - **Editar:** O lápiz de um comentário ou de uma resposta altera o texto.
-- **Resolver:** **Resolver** na guia **Revisão**, ou **Resolver conversa** no menu **…** do comentário, encerra uma conversa concluída. Ela fica cinza e o balão do tópico mostra só uma marca de seleção. **Reabrir** desfaz isso.
+- **Resolver:** **Resolver** na guia **Revisão**, ou a marca de seleção no comentário, encerra uma conversa concluída. Ela fica cinza e o balão do tópico mostra só uma marca de seleção. **Reabrir** desfaz isso.
 - **Filtrar:** O filtro no alto do painel mostra todos os comentários, só os abertos ou só os resolvidos.
-- **Excluir:** remove um comentário com suas respostas, todos os do tópico, todos os resolvidos ou todos os do mapa.
+- **Excluir:** A lixeira no comentário, ou **Excluir** na guia **Revisão**, remove um comentário com suas respostas, todos os do tópico, todos os resolvidos ou todos os do mapa.
 
 ## Balão
 
@@ -298,7 +298,7 @@ Selecione um tópico ou uma relação. Aparecem alças redondas na linha; arrast
 
 ## Fonte (guia Página Inicial)
 
-- Fonte e tamanho da fonte dos tópicos selecionados. O Mindfrei traz 100 fontes (sem serifa, com serifa, monoespaçada, manuscrita, títulos), para que os mapas tenham a mesma aparência em qualquer computador; abaixo delas aparecem as fontes instaladas no seu computador. O campo de pesquisa também encontra “Calibri” ou “Arial” e mostra uma fonte livre com as mesmas larguras. No campo de tamanho, digite qualquer número de 1 a 400, inclusive 11,5. O mesmo campo com a lista está na minibarra acima do tópico selecionado, na janela **Fonte** e no painel **Propriedades** à direita.
+- Fonte e tamanho da fonte dos tópicos selecionados. O Mindfrei traz 100 fontes (sem serifa, com serifa, monoespaçada, manuscrita, títulos), para que os mapas tenham a mesma aparência em qualquer computador; abaixo delas aparecem as fontes instaladas no seu computador. O campo de pesquisa também encontra “Calibri” ou “Arial” e mostra uma fonte livre com as mesmas larguras. No campo de tamanho, digite qualquer número de 1 a 400, inclusive 11,5. O mesmo campo com a lista está na minibarra acima do tópico selecionado, na janela **Fonte** e no painel **Propriedades** à direita. No topo da lista estão as cinco fontes escolhidas por último.
 - `⇧⌘>` e `⇧⌘<` aumentam ou diminuem a fonte um passo; `⌘]` e `⌘[` em 1 ponto.
 - Negrito `⌘B`, itálico `⌘I`, sublinhado `⌘U`, tachado.
 - Cor da fonte e realce (cor de preenchimento do tópico, também “Sem cor”).
@@ -559,7 +559,7 @@ Cada mapa tem sua própria janela: **Novo** e **Abrir** mantêm o atual aberto. 
 - **Arquivo › Salvar como** mostra à esquerda os locais (pastas recentes, Documentos, Área de Trabalho, pastas na nuvem) e à direita o nome, o tipo de arquivo e o conteúdo da pasta. **Nova pasta** cria uma pasta, **Procurar …** abre a caixa de arquivos do sistema. Um tipo diferente de mapa mental cria uma cópia; o mapa mental continua aberto.
 - O Mindfrei salva novos mapas mentais em **Documentos**. Você pode escolher outra pasta nas configurações, na página de salvamento e recuperação.
 - O Mindfrei salva com segurança: primeiro em um arquivo temporário, que depois substitui o anterior. Uma falha durante o salvamento nunca destrói o arquivo. Se uma unidade de rede não permitir a substituição, o Mindfrei grava diretamente no arquivo e guarda enquanto isso a versão antiga no seu computador.
-- Com o **Salvamento automático** na barra de título, cada alteração é salva imediatamente.
+- Com o **Salvamento automático** na barra de título, cada alteração é salva imediatamente. Se o arquivo foi movido, renomeado ou excluído nesse meio-tempo, o Mindfrei pergunta em vez de recriá-lo no lugar antigo.
 - A **cópia de recuperação** é criada a cada poucos segundos (o intervalo fica nas configurações). Após uma falha, o Mindfrei oferece restaurar o trabalho na próxima inicialização.
 
 **Informações** mostra o nome, o local e as propriedades do arquivo. **Abrir local do arquivo** mostra o arquivo no gerenciador de arquivos, **Copiar caminho** copia o caminho para a área de transferência.
@@ -632,7 +632,7 @@ Abaixo da pré-visualização você amplia e reduz a folha, mostra a largura da 
 
 ## Localizar e substituir
 
-- `⌘F` coloca o cursor na caixa de pesquisa à direita da faixa de opções. As ocorrências são destacadas enquanto você digita; `Enter` vai para a próxima. A lista à esquerda mostra todas as ocorrências, também as de notas, tabelas e comentários; um clique leva até elas.
+- `⌘F` coloca o cursor na caixa de pesquisa à direita da faixa de opções. As ocorrências são destacadas enquanto você digita; `Enter` vai para a próxima. A lista à esquerda mostra todas as ocorrências, também as de notas, tabelas e comentários; um clique leva até elas. Aspas retas, `'` e espaços encontram também a forma tipográfica: `"sol"` encontra também “sol”.
 - `⌘H` abre **Localizar e substituir**. A janela continua aberta enquanto você trabalha no mapa. **Localizar seguinte** mostra o próximo resultado; **Substituir** altera o tópico selecionado e continua. **Localizar apenas palavras inteiras** encontra “sol”, mas não “solar”. `⇧F4` vai para o próximo resultado sem a janela.
 
 ## Ortografia
@@ -642,15 +642,15 @@ Abaixo da pré-visualização você amplia e reduz a folha, mostra a largura da 
 - **Clicar com o botão direito ao digitar** numa palavra sublinhada mostra sugestões. Um clique numa delas substitui a palavra. Abaixo estão **Ignorar**, **Adicionar ao dicionário** e a área de transferência.
 - O Mindfrei usa os dicionários instalados no sistema (Hunspell, por exemplo do LibreOffice). No Mac também funciona sem eles: o próprio sistema verifica, como no Mail e nas Notas. O dicionário é escolhido em **Revisão › Idioma**. Palavras que você adiciona vão para o seu dicionário pessoal.
 - **Contar palavras** informa os tópicos, palavras e caracteres do mapa inteiro ou dos tópicos selecionados.
-- **Correção automática:** ao digitar, `(c)` vira ©, `-->` vira → e “DOis” vira “Dois”. `⌘Z` logo em seguida restaura o que você digitou. Ela pode ser desligada em **Arquivo › Configurações › Ortografia**.
+- **Correção automática:** ao digitar, `(c)` vira ©, `-->` vira → e “DOis” vira “Dois”. Aspas retas viram as do idioma do seu dicionário: `"sol"` vira “sol”. `⌘Z` logo em seguida restaura o que você digitou. Ela pode ser desligada em **Arquivo › Configurações › Ortografia**.
 
 # Configurações {#einstellungen}
 
 **Arquivo › Configurações** é dividido em seções. As alterações valem na hora.
 
-- **Geral:** seu nome para comentários; aparência clara, escura ou do sistema; área de trabalho; cor de destaque; o que aparece ao iniciar (o último arquivo aberto, a página inicial ou um mapa vazio); minibarra de formatação (ativada ou não, barra ou círculo, posição), animações e dicas de tela, separadamente para botões com texto e para ícones, além do tempo de espera em segundos. Em **Avisos** você escolhe se o Mindfrei mostra o motivo quando uma função não está disponível e por quanto tempo o aviso fica na tela.
+- **Geral:** seu nome para comentários; aparência clara, escura ou do sistema; área de trabalho; cor de destaque; o que aparece ao iniciar (o último arquivo aberto, a página inicial ou um mapa vazio); minibarra de formatação (ativada ou não, barra ou círculo, posição), animações e dicas de tela, separadamente para botões com texto e para ícones, além do tempo de espera em segundos. Se o sistema reduz os movimentos, as animações também ficam desativadas aqui. Em **Avisos** você escolhe se o Mindfrei mostra o motivo quando uma função não está disponível e por quanto tempo o aviso fica na tela.
 - **Exibição:** zoom ao abrir (ajustar à janela ou 100 %), painel lateral e mapa geral. Em **Mapas mentais recentes** você ativa ou desativa a lista, define o tamanho (1 a 50) e a limpa.
-- **Editar:** o que arrastar e clicar duas vezes em uma área vazia fazem, o que arrastar um tópico e o tópico central move, o que copiar inclui e como tópicos, texto de outros programas e imagens são colados. Além disso, se imagens grandes são reduzidas ao inserir (1600 pixels por padrão), se clicar no sinal de link abre o link e as etapas para desfazer (10 a 1000). Aqui você também define se células copiadas viram tabela e endereços da web colados viram links.
+- **Editar:** o que arrastar e clicar duas vezes em uma área vazia fazem, o que arrastar um tópico e o tópico central move, o que copiar inclui e como tópicos, texto de outros programas e imagens são colados. Além disso, se imagens grandes são reduzidas ao inserir (1600 pixels por padrão), se clicar no sinal de link abre o link e as etapas para desfazer (10 a 1000). Enquanto você escreve em um tópico, o Mindfrei adiciona ao colar o espaço que falta depois de uma frase; isso também pode ser desativado. Aqui você também define se células copiadas viram tabela e endereços da web colados viram links.
 - **Ortografia:** verificação ao digitar, dicionário e correção automática.
 - **Gantt:** o que a linha do tempo mostra (ano, semanas com ou sem “S”, linha no dia de hoje) e se e como as barras de resumo aparecem (forma, cor, progresso), além da linha de base e dos atrasos.
 - **Fontes:** fonte da interface (faixa de opções, menus e caixas de diálogo) e fonte padrão de novos mapas, com amostras. Além disso, se novos mapas começam com um design próprio e novos tópicos com uma formatação própria.

@@ -199,6 +199,9 @@ impl Mindfrei {
     /// Karten zeichnen und danach ausführen, was angeklickt wurde.
     fn cards(&mut self, ui: &mut Ui, draw: impl FnOnce(&mut Cards, &mut Ui)) {
         let active = self.picked_thread();
+        if ui.input(|i| i.pointer.primary_pressed()) {
+            self.review.marked = false;
+        }
         let mut review = std::mem::take(&mut self.review);
         let mut c = Cards { review: &mut review, map: &self.s.map, author: self.comment_author(), k: Tok::of(self.theme()), active, act: None };
         draw(&mut c, ui);

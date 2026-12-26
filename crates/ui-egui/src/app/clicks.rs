@@ -1,6 +1,6 @@
 //! Wann etwas als Klick und als Doppelklick zählt: wie in den übrigen Programmen des Systems.
 
-use egui::Context;
+use egui::{Context, Event, PointerButton, RawInput};
 
 /// Abstand zweier Klicks, wenn das System keinen nennt (Sekunden): Vorgabe von Windows und macOS
 const DOUBLE: f64 = 0.5;
@@ -11,6 +11,41 @@ const LONG_TOUCH: f64 = 0.8;
 pub(super) fn install(ctx: &Context) {
     let delay = system_delay().filter(|s| (0.1..=5.0).contains(s)).unwrap_or(DOUBLE);
     set_delay(ctx, delay);
+    ctx.add_plugin(CtrlClick::default());
+}
+
+/// Auf dem Mac ist ein Klick mit gedrückter Ctrl-Taste ein Rechtsklick; gemeldet wird er als linker.
+#[derive(Default)]
+struct CtrlClick {
+    /// der Klick läuft noch: Auch sein Loslassen gehört zur rechten Taste
+    held: bool,
+}
+
+impl CtrlClick {
+    fn translate(&mut self, events: &mut [Event]) {
+        for e in events {
+            let Event::PointerButton { button: button @ PointerButton::Primary, pressed, modifiers, .. } = e else { continue };
+            if *pressed {
+                self.held = modifiers.ctrl && !modifiers.mac_cmd;
+            }
+            if self.held {
+                *button = PointerButton::Secondary;
+                self.held = *pressed;
+            }
+        }
+    }
+}
+
+impl egui::Plugin for CtrlClick {
+    fn debug_name(&self) -> &'static str {
+        "Ctrl-Klick"
+    }
+
+    fn input_hook(&mut self, _: &Context, input: &mut RawInput) {
+        if cfg!(target_os = "macos") {
+            self.translate(&mut input.events);
+        }
+    }
 }
 
 pub(super) fn set_delay(ctx: &Context, seconds: f64) {
@@ -49,7 +84,7 @@ fn system_delay() -> Option<f64> {
 mod tests {
     use super::super::buttons::Probe;
     use super::*;
-    use egui::{pos2, Event, Modifiers, PointerButton, Pos2};
+    use egui::{pos2, Modifiers, Pos2};
 
     fn button(pos: Pos2, pressed: bool) -> Event {
         Event::PointerButton { pos, button: PointerButton::Primary, pressed, modifiers: Modifiers::NONE }
@@ -79,6 +114,18 @@ mod tests {
         p.frame(vec![button(at, true)]);
         p.frame(vec![button(at, false)]);
         p.frames(vec![], 10);
+    }
+
+    #[test]
+    fn ctrl_makes_it_a_right_click_until_it_is_released() {
+        let ctrl = Modifiers { ctrl: true, ..Modifiers::NONE };
+        let click = |pressed, modifiers| Event::PointerButton { pos: pos2(1.0, 1.0), button: PointerButton::Primary, pressed, modifiers };
+        let mut c = CtrlClick::default();
+        // Ctrl wird vor der Maustaste losgelassen, danach folgt ein gewöhnlicher Klick
+        let mut events = [click(true, ctrl), click(false, Modifiers::NONE), click(true, Modifiers::NONE), click(false, ctrl)];
+        c.translate(&mut events);
+        let buttons = events.map(|e| if let Event::PointerButton { button, .. } = e { button } else { unreachable!() });
+        assert_eq!(buttons, [PointerButton::Secondary, PointerButton::Secondary, PointerButton::Primary, PointerButton::Primary]);
     }
 
     #[test]

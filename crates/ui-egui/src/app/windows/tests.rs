@@ -441,3 +441,28 @@ fn a_new_window_is_left_alone_until_it_is_shown() {
     assert_eq!(open_ones().len(), 3);
     std::fs::remove_dir_all(dir).unwrap();
 }
+
+/// Neben einem maximierten Fenster geht wieder ein maximiertes auf, neben einem kleinen ein versetztes.
+#[test]
+fn a_new_window_is_as_big_as_the_current_one() {
+    let next_to = |maximized: bool, fullscreen: bool| {
+        let ctx = egui::Context::default();
+        let mut raw = egui::RawInput::default();
+        let at = Rect::from_min_size(pos2(100.0, 80.0), vec2(1000.0, 700.0));
+        let info = egui::ViewportInfo { inner_rect: Some(at), outer_rect: Some(at), monitor_size: Some(vec2(1920.0, 1080.0)), maximized: Some(maximized), fullscreen: Some(fullscreen), ..Default::default() };
+        raw.viewports.insert(ViewportId::ROOT, info);
+        let mut builder = None;
+        ctx.run_ui(raw, |ui| builder = Some(beside(ui.ctx()))).textures_delta.clear();
+        builder.unwrap()
+    };
+    let big = next_to(true, false);
+    assert_eq!((big.maximized, big.position, big.inner_size), (Some(true), None, window().inner_size));
+    let small = next_to(false, false);
+    assert_eq!((small.maximized, small.position, small.inner_size), (None, Some(at_step(100.0, 80.0)), Some(vec2(1000.0, 700.0))));
+    // Vollbild und auf dem Mac auch der Zustand beider zugleich: ein gewöhnliches Fenster
+    assert_eq!(next_to(true, true).maximized, None);
+}
+
+fn at_step(x: f32, y: f32) -> Pos2 {
+    pos2(x, y) + STEP
+}

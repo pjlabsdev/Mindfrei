@@ -149,10 +149,12 @@ impl Mindfrei {
         let page_before = (self.s.map.page_index, self.s.map.page_count());
         let sel = self.s.sel;
         let own = self.names_selected(&params);
+        let format = spoken::Format::of(self);
         let ends = |app: &Self| app.sel_arrow.and_then(|i| app.s.map.arrows.get(i)).map(|a| (a.from, a.to, app.s.map.arrows.len()));
         let arrow = ends(self);
         match self.s.execute(id, params) {
             Ok(v) => {
+                self.say_format(&format);
                 // ein anderer Punkt ist ausgewählt (etwa ein neuer): alles Übrige ist es nicht mehr
                 if self.s.sel != sel {
                     self.multi.clear();
@@ -331,8 +333,13 @@ impl Mindfrei {
                 }
                 true
             }
+            Err(e) if e == crate::engine::GONE_FROM_DISK => {
+                (self.disk_conflict, self.disk_gone) = (true, true);
+                self.status = crate::i18n::tr("Nicht gespeichert: Die Datei liegt nicht mehr an ihrem Ort").into();
+                false
+            }
             Err(e) if e == crate::engine::CHANGED_ON_DISK => {
-                self.disk_conflict = true;
+                (self.disk_conflict, self.disk_gone) = (true, false);
                 self.status = crate::i18n::tr("Nicht gespeichert: Die Datei wurde von einem anderen Programm geändert").into();
                 false
             }

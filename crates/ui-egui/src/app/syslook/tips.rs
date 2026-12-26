@@ -72,8 +72,52 @@ fn show(r: egui::Response, on: bool, text: String) -> egui::Response {
     if !on || text.is_empty() {
         return r;
     }
+    describe(&r, &text);
+    let gap = clear_of_pointer(&r);
     // auch auf ausgegrauten Schaltflächen erklären, wozu sie da sind
-    r.on_hover_text(text.as_str()).on_disabled_hover_text(text)
+    let tip = if r.enabled() { egui::Tooltip::for_enabled(&r) } else { egui::Tooltip::for_disabled(&r) };
+    tip.gap(gap).show(|ui| {
+        // sonst wird das Feld mit jedem kürzeren Text schmaler (egui #5167)
+        ui.set_max_width(ui.spacing().tooltip_width);
+        ui.label(text);
+    });
+    r
+}
+
+/// Üblicher Abstand zwischen Bedienelement und Infotext
+const GAP: f32 = 4.0;
+/// So weit reicht der Mauszeiger unter die Stelle, auf die er zeigt
+const POINTER: f32 = 20.0;
+
+/// Abstand, mit dem der Infotext unter dem Mauszeiger beginnt, statt von ihm verdeckt zu werden. Er
+/// steht fest, sobald der Text erscheint, und wandert dann nicht mit der Maus.
+fn clear_of_pointer(r: &egui::Response) -> f32 {
+    if !r.contains_pointer() {
+        return GAP;
+    }
+    let key = r.id.with("tip_gap");
+    if let Some(g) = r.ctx.data(|d| d.get_temp(key)).filter(|_| r.is_tooltip_open()) {
+        return g;
+    }
+    let gap = r.ctx.input(|i| i.pointer.hover_pos()).map_or(GAP, |p| (p.y + POINTER - r.rect.bottom()).max(GAP));
+    r.ctx.data_mut(|d| d.insert_temp(key, gap));
+    gap
+}
+
+/// Infotext als Beschreibung für Vorleseprogramme, bei Symbolen ohne Namen auch als Name; wie
+/// `Response::on_hover_text`.
+fn describe(r: &egui::Response, text: &str) {
+    if !r.ctx.has_accesskit_node(r.id) {
+        return;
+    }
+    r.ctx.accesskit_node_builder(r.id, |node| {
+        if node.description().is_none() {
+            node.set_description(text);
+        }
+        if node.role() != egui::accesskit::Role::Label && node.labelled_by().is_empty() && node.label().is_none_or(str::is_empty) {
+            node.set_label(text);
+        }
+    });
 }
 
 pub trait Tips {
@@ -129,6 +173,36 @@ mod tests {
             found = out.shapes.iter().any(|s| matches!(&s.shape, egui::Shape::Text(t) if t.galley.text().contains("Erklärung")));
         }
         found
+    }
+
+    /// Der Text beginnt unter dem Mauszeiger, egal wo auf der Schaltfläche er steht, und bleibt dort.
+    #[test]
+    fn the_pointer_does_not_cover_the_tip() {
+        for (y, dy) in [(8.0, 0.0), (33.0, 0.0), (33.0, -20.0)] {
+            let ctx = egui::Context::default();
+            let mut tops = Vec::new();
+            for i in 0..14 {
+                let at = pos2(20.0, if i < 10 { y } else { y + dy });
+                let raw = egui::RawInput {
+                    screen_rect: Some(Rect::from_min_size(pos2(0.0, 0.0), vec2(400.0, 300.0))),
+                    time: Some(i as f64 * 0.1),
+                    events: if i == 0 || i == 10 { vec![egui::Event::PointerMoved(at)] } else { vec![] },
+                    ..Default::default()
+                };
+                let mut out = ctx.run_ui(raw, |ui| {
+                    set_tips(ui.ctx(), true, true, 0.3);
+                    ui.put(Rect::from_min_size(pos2(5.0, 5.0), vec2(60.0, 30.0)), egui::Button::new("A")).tip("Erklärung");
+                });
+                out.textures_delta.clear();
+                tops.extend(out.shapes.iter().filter_map(|s| match &s.shape {
+                    egui::Shape::Text(t) if t.galley.text().contains("Erklärung") => Some(t.pos.y),
+                    _ => None,
+                }));
+            }
+            let first = *tops.first().unwrap();
+            assert!(first >= (y + POINTER).max(35.0 + GAP), "{first} bei Maus {y}");
+            assert!(tops.len() > 3 && tops.iter().all(|t| (t - first).abs() < 0.5), "{tops:?}");
+        }
     }
 
     #[test]

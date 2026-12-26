@@ -3,6 +3,30 @@
 use super::*;
 use crate::app::fonts_rt;
 
+/// So viele zuletzt gewählte Schriften stehen oben.
+const RECENT_MAX: usize = 5;
+
+thread_local! {
+    /// zuletzt gewählte Schriften, neueste zuerst; gilt für alle Fenster
+    static RECENT: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+pub(in crate::app) fn recent_fonts() -> Vec<String> {
+    RECENT.with_borrow(Clone::clone)
+}
+
+pub(in crate::app) fn set_recent_fonts(mut fonts: Vec<String>) {
+    fonts.truncate(RECENT_MAX);
+    RECENT.set(fonts);
+}
+
+fn remember(name: &str) {
+    let mut fonts = recent_fonts();
+    fonts.retain(|f| f != name);
+    fonts.insert(0, name.into());
+    set_recent_fonts(fonts);
+}
+
 /// Zeile der Liste: Überschrift einer Gruppe oder eine Schrift.
 enum Row {
     Group(&'static str),
@@ -32,6 +56,14 @@ fn rows(search: &str, installed: bool) -> Vec<Row> {
     }
     #[cfg(target_arch = "wasm32")]
     let _ = installed;
+    // wer sucht, will die Treffer sehen; sonst nur, was die Liste auch weiter unten zeigt
+    if q.is_empty() {
+        let there = |name: &String| out.iter().find_map(|r| matches!(r, Row::Font(f) if f == name).then(|| if let Row::Font(f) = r { *f } else { "" }));
+        let recent: Vec<Row> = recent_fonts().iter().filter_map(there).map(Row::Font).collect();
+        if !recent.is_empty() {
+            out.splice(0..0, std::iter::once(Row::Group("Zuletzt verwendet")).chain(recent));
+        }
+    }
     out
 }
 
@@ -110,7 +142,10 @@ pub fn font_picker(ui: &mut egui::Ui, id: &str, shown: &str, inherited: bool, wi
                     }
                 }
             });
-            if out.is_some() {
+            if let Some(choice) = &out {
+                if let Some(name) = choice {
+                    remember(name);
+                }
                 ui.close();
             }
         });
@@ -132,5 +167,22 @@ mod tests {
         assert_eq!(names("calibri"), ["Carlito"]);
         assert_eq!(names("").len(), crate::fonts::FONTS.len());
         assert!(names("gibtesnicht").is_empty());
+    }
+
+    #[test]
+    fn recent_fonts_come_first() {
+        let all: Vec<&str> = crate::fonts::FONTS.iter().map(|f| f.0).collect();
+        for n in [&all[..], &[all[3]]].concat() {
+            remember(n);
+        }
+        set_recent_fonts([recent_fonts(), vec!["zu viel".into()]].concat());
+        assert_eq!((recent_fonts().len(), recent_fonts()[0].as_str()), (RECENT_MAX, all[3]));
+        let shown = |q: &str| rows(q, false).into_iter().filter_map(|r| if let Row::Font(n) = r { Some(n) } else { None }).collect::<Vec<_>>();
+        assert_eq!(shown("")[0], all[3]);
+        assert_eq!(shown("").len(), all.len() + RECENT_MAX);
+        assert_eq!(shown(all[3]).iter().filter(|n| **n == all[3]).count(), 1, "beim Suchen nur die Treffer");
+        // eine Schrift, die es hier nicht gibt, fehlt
+        set_recent_fonts(vec!["Gibt es nicht".into()]);
+        assert_eq!(shown("").len(), all.len());
     }
 }

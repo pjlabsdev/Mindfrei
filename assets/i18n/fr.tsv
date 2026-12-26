@@ -4491,6 +4491,7 @@ Thread auflösen	Résoudre le fil
 Thread löschen	Supprimer le fil
 Antwort löschen	Supprimer la réponse
 Erneut öffnen	Rouvrir
+Kommentieren	Commenter
 Antworten	Répondre
 Aufgelöst	Résolu
 Senden (⌘Enter)	Envoyer (⌘Enter)
@@ -4656,6 +4657,21 @@ Es ist nur ein Fenster offen	Une seule fenêtre est ouverte
 Im Browser gibt es nur ein Fenster	Dans le navigateur, il n’y a qu’une fenêtre
 Neue und geöffnete Mindmaps in einem eigenen Fenster zeigen	Afficher les cartes nouvelles ou ouvertes dans leur propre fenêtre
 So bleiben mehrere Mindmaps nebeneinander offen. Ausgeschaltet ersetzt eine neue oder geöffnete Mindmap die bisherige im selben Fenster.	Plusieurs cartes restent ainsi ouvertes côte à côte. Si l’option est désactivée, une carte nouvelle ou ouverte remplace la carte actuelle dans la même fenêtre.
+Nicht gespeichert: Die Datei liegt nicht mehr an ihrem Ort	Non enregistré : le fichier n’est plus à son emplacement
+„{}“ wurde inzwischen verschoben, umbenannt oder gelöscht.	« {} » a été déplacé, renommé ou supprimé entre-temps.
+Mindfrei legt die Datei nicht von selbst neu an, denn nach einem Verschieben gäbe es sie sonst zweimal.	Mindfrei ne recrée pas le fichier de lui-même : après un déplacement, il existerait sinon en double.
+Hier neu anlegen	Recréer ici
+Beim Einfügen fehlendes Leerzeichen nach einem Satz ergänzen	Ajouter au collage l’espace manquante après une phrase
+Gilt beim Schreiben in einem Punkt, wenn Text direkt hinter einen Punkt, ein Ausrufezeichen oder ein Fragezeichen kommt. Adressen und Zahlen bleiben unverändert.	S’applique pendant la saisie dans un sujet, lorsque le texte arrive juste après un point, un point d’exclamation ou un point d’interrogation. Les adresses et les nombres restent inchangés.
+Reduziert das System Bewegungen (Bedienungshilfen), bleiben sie auch hier aus. Dann blinkt auch die Schreibmarke nicht.	Si le système réduit les animations (accessibilité), elles restent désactivées ici aussi. Le curseur de texte ne clignote alors pas non plus.
+Dateien als Unterpunkte	Fichiers en sous-sujets
+{} Dateien hinzugefügt	{} fichiers ajoutés
+Diese Bilder ließen sich nicht lesen: {}	Ces images n’ont pas pu être lues : {}
+Gerade Anführungszeichen durch typografische ersetzen	Remplacer les guillemets droits par des guillemets typographiques
+Beim Schreiben wird "so" zu „so“ und geht's zu geht’s. Welche Zeichen es sind, richtet sich nach der Sprache des Wörterbuchs.	Pendant la saisie, "port" devient « port » et l'eau devient l’eau. Les signes dépendent de la langue du dictionnaire.
+{} ein	{} : activé
+{} aus	{} : désactivé
+keine Dateien	aucun fichier
 Tabelle eingefügt	Tableau collé
 Zu viele Zellen für eine Tabelle, als Gliederung eingefügt	Trop de cellules pour un tableau, collé comme plan
 Die Zwischenablage enthält Zellen einer Tabelle. Wie sollen sie eingefügt werden?	Le presse-papiers contient des cellules de tableau. Comment les coller ?

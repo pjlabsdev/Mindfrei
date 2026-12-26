@@ -4,6 +4,11 @@
 use super::*;
 use egui::{OutputCommand, ViewportCommand};
 
+/// Kopie, die an egui vorbei in die Zwischenablage ging.
+pub(in crate::app) fn note_copied(app: &Mindfrei, text: &str) {
+    devlog::add(Level::Info, Kind::Effect, trf("Text in der Zwischenablage: {}", &[&app.written(text)]));
+}
+
 impl Mindfrei {
     /// Schreibt die Aufträge dieses Bilds ins Protokoll.
     pub(super) fn dev_orders(&self, ctx: &egui::Context) {

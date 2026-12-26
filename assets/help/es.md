@@ -85,7 +85,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 - El mapa está sobre un lienzo que se desplaza con el botón derecho del ratón, manteniendo pulsada la barra espaciadora o con las barras de desplazamiento.
 - `⌘` más la rueda del ratón hace zoom; en el trackpad también puede pellizcar con dos dedos.
 - Arrastrar en un espacio vacío dibuja un rectángulo de selección (en la configuración puede cambiarlo para que desplace el lienzo).
-- Un clic derecho sobre un tema o en un espacio vacío abre un menú contextual con los comandos adecuados. En un tema, cortar, copiar y pegar van primero; después, el texto, **Añadir** (enlace, comentario, nota …), **Fuente …** y **Párrafo …**; si tiene una imagen, también **Cambiar imagen …** y **Guardar imagen …**.
+- Un clic derecho sobre un tema o en un espacio vacío abre un menú contextual con los comandos adecuados. En un tema, cortar, copiar y pegar van primero; después, el texto, **Añadir** (enlace, comentario, nota …), **Fuente …** y **Párrafo …**; si tiene una imagen, también **Cambiar imagen …** y **Guardar imagen …**. En Mac también sirve un clic con la tecla Ctrl pulsada.
 - Sobre el tema seleccionado aparece una minibarra de formato con fuente, tamaño, negrita y color. Arrástrela por los puntos de su borde izquierdo a un lugar fijo; un doble clic en ellos la devuelve al tema. El botón de la derecha la contrae en un círculo y un clic en el círculo la despliega de nuevo. Se activa o desactiva en **Vista › Minibarra de formato**, con un clic derecho en el lienzo vacío (**Mostrar/ocultar la minibarra de formato**) o en la configuración, en **General**.
 
 ## Barra de estado y panel lateral
@@ -139,7 +139,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 
 ## Copiar, pegar, duplicar
 
-- `⌘C`, `⌘X` y `⌘V` copian, cortan y pegan, siempre con todos los subtemas. Los temas copiados van también al portapapeles como texto con sangría, para pegarlos en otros programas.
+- `⌘C`, `⌘X` y `⌘V` copian, cortan y pegan, siempre con todos los subtemas. Los temas copiados van también al portapapeles como texto con sangría, para pegarlos en otros programas. Los procesadores de texto como Word los convierten en una lista con viñetas y niveles. A la inversa, las listas de Word, LibreOffice o el navegador conservan sus niveles al pegarlas.
 - El texto de otros programas se convierte en esquema al pegarlo: cada línea un tema, la sangría crea subtemas. En la configuración puede elegir en su lugar «Como un tema» o «Preguntar cada vez». Las celdas copiadas de Excel se convierten en una tabla en un tema nuevo. Una dirección web pegada se convierte directamente en enlace.
 - **Pegado especial** (Inicio › Pegar) pregunta cómo pegar: como esquema, como tabla, como un solo tema o como texto sin formato. `⇧⌥⌘V` pega directamente solo el texto.
 - **Copiar como** y **Pegar como** (clic derecho en el tema o Inicio › Portapapeles, flecha junto al botón): copie solo el texto, solo el tema sin subtemas o un único contenido como nota, enlace, imagen o tabla. Al pegar puede conservar todo, usar el formato de destino, insertar solo el texto u omitir los subtemas. En la configuración se ajusta lo que hacen `⌘C` y `⌘V`.
@@ -169,7 +169,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 - La `barra espaciadora` contrae o expande la rama del tema seleccionado. Los temas contraídos muestran un pequeño signo más con el número de temas ocultos.
 - **Vista › Contraer todo** y **Expandir todo** actúan sobre todo el mapa; **Contraer rama**, al lado, solo sobre el tema seleccionado.
 
-Con un lector de pantalla (VoiceOver, Narrador de Windows, NVDA, Orca), al moverse con las flechas se oye el tema seleccionado con su nivel y el número de subtemas, así como cada aviso. Los campos y botones dicen su nombre.
+Con un lector de pantalla (VoiceOver, Narrador de Windows, NVDA, Orca), al moverse con las flechas se oye el tema seleccionado con su nivel y el número de subtemas, así como cada aviso. Los campos y botones dicen su nombre. Al cambiar la fuente, el tamaño o la alineación se oye el nuevo formato, por ejemplo «Negrita: activado».
 
 ## Zoom
 
@@ -216,7 +216,7 @@ Un tema lleva más que su texto. Todo lo que sigue está en la pestaña **Insert
 
 ## Imagen e imágenes prediseñadas
 
-- **Imagen** inserta una imagen en el tema. También puede arrastrar un archivo de imagen sobre el tema.
+- **Imagen** inserta una imagen en el tema. También puede arrastrar un archivo de imagen sobre el tema. Si arrastra varias imágenes u otros archivos a la vez, cada uno recibe su propio subtema.
 - Si un tema tiene imagen, el botón ofrece más herramientas: girar, voltear, recortar, tamaño y posición de la imagen respecto al texto.
 - Mientras haya seleccionado un tema con imagen, aparece al final la pestaña **Formato de imagen**; un doble clic en la imagen la abre. Contiene brillo, contraste y saturación, color, efectos y transparencia, estilos de imagen listos para usar, forma, borde y sombra, el texto alternativo, la posición respecto al texto, girar, voltear, recortar y el tamaño exacto en centímetros.
 - Las correcciones, los estilos y los bordes no modifican la imagen insertada: **Restablecer** la recupera. Girar, recortar y **Comprimir** cambian los datos de la imagen y se pueden deshacer con `⌘Z`.
@@ -241,15 +241,15 @@ En **Insertar › Contenido › Más › Recordatorio** fija un momento. Cuando 
 
 ## Comentario
 
-**Comentario** (`⌘⌥M`) abre a la derecha el panel de comentarios con un campo para el tema seleccionado. `⌘Enter` o el avión de papel envía el comentario con su nombre, la fecha y la hora. El nombre se define en la configuración.
+**Comentario** (`⌘⌥M`) abre a la derecha el panel de comentarios con un campo para el tema seleccionado. **Comentar** o `⌘Enter` lo envía con su nombre, la fecha y la hora; hasta entonces aparece como **Borrador**. El nombre se define en la configuración.
 
 - **Leer:** Los temas con comentarios llevan un bocadillo. Al hacer clic en él, los comentarios aparecen justo al lado. En la pestaña **Revisar**, **Mostrar comentarios** enumera a la derecha todos los comentarios del mapa; **Anterior** y **Siguiente** pasan de uno a otro.
 - **Relacionar:** Con el panel abierto, una línea une cada comentario abierto con su tema. En el comentario seleccionado y en el que está bajo el puntero, la línea es continua y el tema aparece enmarcado. A la inversa, un clic en el tema resalta su comentario.
 - **Responder:** Haga clic en un comentario y escriba en el campo **Responder**.
 - **Editar:** El lápiz de un comentario o una respuesta cambia el texto.
-- **Resolver:** **Resolver** en la pestaña **Revisar**, o **Resolver hilo** en el menú **…** del comentario, cierra una conversación terminada. Se vuelve gris y el bocadillo del tema muestra solo una marca. **Reabrir** lo deshace.
+- **Resolver:** **Resolver** en la pestaña **Revisar**, o la marca de verificación del comentario, cierra una conversación terminada. Se vuelve gris y el bocadillo del tema muestra solo una marca. **Reabrir** lo deshace.
 - **Filtrar:** El filtro de la parte superior del panel muestra todos los comentarios, solo los abiertos o solo los resueltos.
-- **Eliminar:** borra un comentario con sus respuestas, todos los del tema, todos los resueltos o todos los del mapa.
+- **Eliminar:** La papelera del comentario, o **Eliminar** en la pestaña **Revisar**, borra un comentario con sus respuestas, todos los del tema, todos los resueltos o todos los del mapa.
 
 ## Globo
 
@@ -298,7 +298,7 @@ Seleccione un tema o una relación. En la línea aparecen tiradores redondos; ar
 
 ## Fuente (pestaña Inicio)
 
-- Fuente y tamaño de fuente de los temas seleccionados. Mindfrei incluye 100 fuentes (sin serifa, con serifa, monoespaciada, manuscrita, títulos), para que los mapas se vean igual en cualquier equipo; debajo aparecen las fuentes instaladas en su equipo. El cuadro de búsqueda también encuentra «Calibri» o «Arial» y muestra una fuente libre con los mismos anchos. En el cuadro de tamaño puede escribir cualquier número de 1 a 400, también 11,5. El mismo cuadro con su lista está en la minibarra sobre el tema seleccionado, en la ventana **Fuente** y en el panel **Propiedades** de la derecha.
+- Fuente y tamaño de fuente de los temas seleccionados. Mindfrei incluye 100 fuentes (sin serifa, con serifa, monoespaciada, manuscrita, títulos), para que los mapas se vean igual en cualquier equipo; debajo aparecen las fuentes instaladas en su equipo. El cuadro de búsqueda también encuentra «Calibri» o «Arial» y muestra una fuente libre con los mismos anchos. En el cuadro de tamaño puede escribir cualquier número de 1 a 400, también 11,5. El mismo cuadro con su lista está en la minibarra sobre el tema seleccionado, en la ventana **Fuente** y en el panel **Propiedades** de la derecha. Al principio de la lista están las cinco fuentes elegidas más recientemente.
 - `⇧⌘>` y `⇧⌘<` agrandan o reducen la fuente un paso; `⌘]` y `⌘[` en 1 punto.
 - Negrita `⌘B`, cursiva `⌘I`, subrayado `⌘U`, tachado.
 - Color de fuente y resaltado (color de relleno del tema, también «Sin color»).
@@ -559,7 +559,7 @@ Cada mapa tiene su propia ventana: **Nuevo** y **Abrir** dejan abierto el actual
 - **Archivo › Guardar como** muestra a la izquierda las ubicaciones (carpetas recientes, Documentos, Escritorio, carpetas en la nube) y a la derecha el nombre, el tipo de archivo y el contenido de la carpeta. **Nueva carpeta** crea una carpeta, **Examinar …** abre el cuadro de archivos del sistema. Con un tipo distinto de mapa mental se crea una copia; el mapa mental sigue abierto.
 - Mindfrei guarda los mapas mentales nuevos en **Documentos**. Puede elegir otra carpeta en **Configuración**, en la página de guardado y recuperación.
 - Mindfrei guarda de forma segura: primero en un archivo temporal que luego sustituye al anterior. Un fallo al guardar nunca destruye el archivo. Si una unidad de red no permite sustituirlo, Mindfrei escribe directamente en el archivo y conserva mientras tanto la versión anterior en su equipo.
-- Con **Autoguardado** en la barra de título cada cambio se guarda de inmediato.
+- Con **Autoguardado** en la barra de título cada cambio se guarda de inmediato. Si el archivo se ha movido, renombrado o eliminado mientras tanto, Mindfrei pregunta en lugar de crearlo de nuevo en el sitio anterior.
 - La **copia de recuperación** se crea cada pocos segundos (el intervalo está en la configuración). Tras un fallo, Mindfrei ofrece recuperar el trabajo en el siguiente inicio.
 
 **Información** muestra el nombre, la ubicación y las propiedades del archivo. **Abrir ubicación del archivo** lo muestra en el administrador de archivos, **Copiar ruta** copia su ruta en el portapapeles.
@@ -632,7 +632,7 @@ Debajo de la vista previa puede ampliar y reducir la hoja, mostrarla al ancho de
 
 ## Buscar y reemplazar
 
-- `⌘F` pone el cursor en el cuadro de búsqueda a la derecha de la cinta. Las coincidencias se resaltan mientras escribe; `Enter` salta a la siguiente. La lista de la izquierda muestra todas las coincidencias, también las de notas, tablas y comentarios; un clic lleva hasta ellas.
+- `⌘F` pone el cursor en el cuadro de búsqueda a la derecha de la cinta. Las coincidencias se resaltan mientras escribe; `Enter` salta a la siguiente. La lista de la izquierda muestra todas las coincidencias, también las de notas, tablas y comentarios; un clic lleva hasta ellas. Las comillas rectas, `'` y los espacios encuentran también su forma tipográfica: `"sol"` encuentra también «sol».
 - `⌘H` abre **Buscar y reemplazar**. La ventana sigue abierta mientras trabaja en el mapa. **Buscar siguiente** muestra la siguiente coincidencia; **Reemplazar** cambia el tema seleccionado y continúa. **Solo palabras completas** encuentra «sol», pero no «solar». `⇧F4` busca la siguiente coincidencia sin la ventana.
 
 ## Ortografía
@@ -642,15 +642,15 @@ Debajo de la vista previa puede ampliar y reducir la hoja, mostrarla al ancho de
 - **Clic derecho al escribir** sobre una palabra subrayada muestra sugerencias. Un clic en una de ellas sustituye la palabra. Debajo están **Ignorar**, **Agregar al diccionario** y el portapapeles.
 - Mindfrei usa los diccionarios instalados en el sistema (Hunspell, por ejemplo de LibreOffice). En Mac también funciona sin ellos: entonces revisa el propio sistema, como en Mail y Notas. El diccionario se elige en **Revisar › Idioma**. Las palabras que añade van a su diccionario personal.
 - **Contar palabras** indica los temas, palabras y caracteres de todo el mapa o de los temas seleccionados.
-- **Autocorrección:** al escribir, `(c)` se convierte en ©, `-->` en → y «DOs» en «Dos». `⌘Z` justo después restaura lo escrito. Se desactiva en **Archivo › Configuración › Ortografía**.
+- **Autocorrección:** al escribir, `(c)` se convierte en ©, `-->` en → y «DOs» en «Dos». Las comillas rectas pasan a ser las del idioma de su diccionario: `"sol"` se convierte en “sol”. `⌘Z` justo después restaura lo escrito. Se desactiva en **Archivo › Configuración › Ortografía**.
 
 # Configuración {#einstellungen}
 
 **Archivo › Configuración** se divide en secciones. Los cambios se aplican al instante.
 
-- **General:** su nombre para los comentarios; aspecto claro, oscuro o del sistema; lienzo; color de énfasis; qué aparece al iniciar (el último archivo abierto, la página de inicio o un mapa vacío); minibarra de formato (activada o no, barra o círculo, posición), animaciones e información emergente, por separado para botones con texto y para iconos, además del tiempo de espera en segundos. En **Avisos** se elige si Mindfrei muestra el motivo cuando una función no está disponible y cuánto tiempo permanece el aviso.
+- **General:** su nombre para los comentarios; aspecto claro, oscuro o del sistema; lienzo; color de énfasis; qué aparece al iniciar (el último archivo abierto, la página de inicio o un mapa vacío); minibarra de formato (activada o no, barra o círculo, posición), animaciones e información emergente, por separado para botones con texto y para iconos, además del tiempo de espera en segundos. Si el sistema reduce el movimiento, aquí tampoco hay animaciones. En **Avisos** se elige si Mindfrei muestra el motivo cuando una función no está disponible y cuánto tiempo permanece el aviso.
 - **Visualización:** zoom al abrir (ajustar a la ventana o 100 %), panel lateral y mapa general. En **Mapas mentales recientes** se activa o desactiva la lista, se fija su longitud (1 a 50) y se vacía.
-- **Editar:** qué hacen arrastrar y el doble clic en una zona vacía, qué mueve arrastrar un tema y el tema central, qué incluye copiar y cómo se pegan los temas, el texto de otros programas y las imágenes. Además, si las imágenes grandes se reducen al insertarlas (1600 píxeles de forma predeterminada), si un clic en la marca de enlace abre el enlace y los pasos para deshacer (10 a 1000). Aquí también se define si las celdas copiadas se convierten en tabla y las direcciones web pegadas en enlaces.
+- **Editar:** qué hacen arrastrar y el doble clic en una zona vacía, qué mueve arrastrar un tema y el tema central, qué incluye copiar y cómo se pegan los temas, el texto de otros programas y las imágenes. Además, si las imágenes grandes se reducen al insertarlas (1600 píxeles de forma predeterminada), si un clic en la marca de enlace abre el enlace y los pasos para deshacer (10 a 1000). Mientras escribe en un tema, Mindfrei añade al pegar el espacio que falta después de una frase; esto también se puede desactivar. Aquí también se define si las celdas copiadas se convierten en tabla y las direcciones web pegadas en enlaces.
 - **Ortografía:** revisión al escribir, diccionario y autocorrección.
 - **Gantt:** qué muestra la línea de tiempo (año, semanas con o sin «S», línea en el día de hoy) y si aparecen las barras de resumen y cómo (forma, color, progreso), además de la línea base y lo atrasado.
 - **Fuentes:** fuente de la interfaz (cinta, menús y diálogos) y fuente predeterminada de los mapas nuevos, con muestras. Además, si los mapas nuevos empiezan con un diseño propio y los temas nuevos con un formato propio.

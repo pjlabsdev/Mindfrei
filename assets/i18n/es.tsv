@@ -4491,6 +4491,7 @@ Thread auflösen	Resolver hilo
 Thread löschen	Eliminar hilo
 Antwort löschen	Eliminar respuesta
 Erneut öffnen	Reabrir
+Kommentieren	Comentar
 Antworten	Responder
 Aufgelöst	Resuelto
 Senden (⌘Enter)	Enviar (⌘Enter)
@@ -4656,6 +4657,21 @@ Es ist nur ein Fenster offen	Solo hay una ventana abierta
 Im Browser gibt es nur ein Fenster	En el navegador solo hay una ventana
 Neue und geöffnete Mindmaps in einem eigenen Fenster zeigen	Mostrar los mapas nuevos y abiertos en su propia ventana
 So bleiben mehrere Mindmaps nebeneinander offen. Ausgeschaltet ersetzt eine neue oder geöffnete Mindmap die bisherige im selben Fenster.	Así quedan abiertos varios mapas a la vez. Si está desactivado, un mapa nuevo o abierto sustituye al actual en la misma ventana.
+Nicht gespeichert: Die Datei liegt nicht mehr an ihrem Ort	No se guardó: el archivo ya no está en su sitio
+„{}“ wurde inzwischen verschoben, umbenannt oder gelöscht.	«{}» se ha movido, renombrado o eliminado mientras tanto.
+Mindfrei legt die Datei nicht von selbst neu an, denn nach einem Verschieben gäbe es sie sonst zweimal.	Mindfrei no vuelve a crear el archivo por su cuenta: si solo se movió, habría dos.
+Hier neu anlegen	Crear de nuevo aquí
+Beim Einfügen fehlendes Leerzeichen nach einem Satz ergänzen	Añadir al pegar el espacio que falta después de una frase
+Gilt beim Schreiben in einem Punkt, wenn Text direkt hinter einen Punkt, ein Ausrufezeichen oder ein Fragezeichen kommt. Adressen und Zahlen bleiben unverändert.	Se aplica al escribir en un tema, cuando el texto queda justo detrás de un punto, un signo de exclamación o de interrogación. Las direcciones y los números no cambian.
+Reduziert das System Bewegungen (Bedienungshilfen), bleiben sie auch hier aus. Dann blinkt auch die Schreibmarke nicht.	Si el sistema reduce el movimiento (accesibilidad), aquí tampoco hay animaciones. Entonces tampoco parpadea el cursor de texto.
+Dateien als Unterpunkte	Archivos como subtemas
+{} Dateien hinzugefügt	{} archivos añadidos
+Diese Bilder ließen sich nicht lesen: {}	No se pudieron leer estas imágenes: {}
+Gerade Anführungszeichen durch typografische ersetzen	Reemplazar las comillas rectas por tipográficas
+Beim Schreiben wird "so" zu „so“ und geht's zu geht’s. Welche Zeichen es sind, richtet sich nach der Sprache des Wörterbuchs.	Al escribir, "sol" pasa a ser “sol” y l'Hospitalet pasa a ser l’Hospitalet. Los signos dependen del idioma del diccionario.
+{} ein	{}: activado
+{} aus	{}: desactivado
+keine Dateien	no hay archivos
 Tabelle eingefügt	Tabla pegada
 Zu viele Zellen für eine Tabelle, als Gliederung eingefügt	Demasiadas celdas para una tabla, pegado como esquema
 Die Zwischenablage enthält Zellen einer Tabelle. Wie sollen sie eingefügt werden?	El portapapeles contiene celdas de una tabla. ¿Cómo deben pegarse?
