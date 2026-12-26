@@ -134,6 +134,9 @@ pub struct Session {
     pub(crate) bundled: bool,
     /// Kennwort, mit dem die Datei verschlüsselt gespeichert wird (`None` = ungeschützt)
     pub password: Option<String>,
+    /// Die Datei hat ein Kennwort zum Ändern, das niemand eingegeben hat: Unter ihrem Namen lässt sie
+    /// sich nicht speichern (siehe [`crate::props`]).
+    pub read_only: bool,
     /// Ein Befehl hat ein neues Dokument begonnen: die alte Map kommt nicht in den Verlauf.
     pub new_document: bool,
     /// Der letzte Befehl sollte etwas ändern und hat es nicht getan: seine Kennung und sein Punkt
@@ -216,6 +219,15 @@ pub fn command_specs() -> &'static [CommandSpec] {
             .chain(crate::compare::specs())
             .chain(crate::personal::specs())
             .chain(crate::access::specs())
+            .chain(crate::filter::specs())
+            .chain(crate::rules::specs())
+            .chain(crate::rollup::specs())
+            .chain(crate::views::specs())
+            .chain(crate::props::specs())
+            .chain(crate::templates::own::specs())
+            .chain(crate::series::specs())
+            .chain(crate::duplicates::specs())
+            .chain(crate::sources::specs())
             .chain(crate::colors::specs())
             .chain(crate::imaging::specs())
             .chain(crate::plan::specs())

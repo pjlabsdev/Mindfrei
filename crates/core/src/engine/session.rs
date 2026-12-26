@@ -6,7 +6,7 @@ impl Session {
     pub fn new(mut map: Map) -> Self {
         map.page_index = map.page_index.min(map.pages.len());
         let sel = map.root;
-        Session { map, path: None, dirty: false, dirty_before: false, sel, undo: History::default(), redo: History::default(), clipboard: None, ui_requests: Vec::new(), quiet: false, bundled: false, password: None, new_document: false, unchanged: None, disk: None, recorder: None, last: None, noting: false, author: String::new(), tracked: None, switched: false }
+        Session { map, path: None, dirty: false, dirty_before: false, sel, undo: History::default(), redo: History::default(), clipboard: None, ui_requests: Vec::new(), quiet: false, bundled: false, password: None, read_only: false, new_document: false, unchanged: None, disk: None, recorder: None, last: None, noting: false, author: String::new(), tracked: None, switched: false }
     }
 
     pub fn open(path: impl Into<PathBuf>) -> Result<Self> {
@@ -43,6 +43,7 @@ impl Session {
         let map = mm::parse(&text).map_err(|e| e.0)?;
         let mut s = Session::new(map);
         s.password = password;
+        s.read_only = crate::props::is_guarded(&s.map);
         Ok(s)
     }
 
@@ -472,6 +473,14 @@ impl Session {
             return Err("„Speichern unter“ schreibt .mm-Dateien – für andere Formate bitte „Exportieren“ verwenden".into());
         }
 
+        if self.read_only {
+            if self.path.as_deref().is_some_and(|own| same_file(own, &path)) {
+                return Err(crate::props::READ_ONLY.into());
+            }
+            // die Kopie gehört dem, der sie anlegt
+            crate::props::put(&mut self.map, crate::props::P_MODIFY, None);
+            self.read_only = false;
+        }
         // erst den Inhalt bilden: scheitert das, bleibt keine Zwischendatei liegen
         let bytes = self.file_bytes()?;
         crate::disk::replace(&path, &bytes).map_err(|e| crate::disk::failed(&path, &e))?;

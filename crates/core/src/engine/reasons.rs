@@ -176,8 +176,8 @@ mod tests {
         "edit.paste", "node.table", "node.split", "node.merge", "node.alignFree", "page.switch", "sheet.export", "spell.ignore", "table.case",
         "table.deleteCells", "table.insertCells", "table.quick", "table.sort", "text.format",
     ];
-    /// Wörterbuch und Zeichenkern gibt es im Test nicht
-    const NOT_HERE: [&str; 2] = ["grid.align", "spell.check"];
+    /// Wörterbuch, Zeichenkern und Zotero gibt es im Test nicht
+    const NOT_HERE: [&str; 3] = ["grid.align", "source.zotero", "spell.check"];
 
     /// Was die Liste ausschaltet, geht auch beim Ausführen nicht. Was sie anbietet, scheitert
     /// höchstens an einer fehlenden Angabe.

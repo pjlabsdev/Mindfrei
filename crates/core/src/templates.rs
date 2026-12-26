@@ -13,6 +13,7 @@ mod it;
 mod learning;
 mod meeting;
 mod outline;
+pub mod own;
 mod personal;
 mod project;
 #[cfg(test)]
