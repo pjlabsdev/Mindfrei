@@ -18,6 +18,8 @@ pub(super) struct Grid {
     pub(super) head: Vec<u32>,
     /// je Eintrag: Wert und nächster Eintrag derselben Zelle
     pub(super) entries: Vec<(u32, u32)>,
+    /// nur mit [`Grid::insert_grouped`]: je Eintrag der nächste derselben Zelle aus einer anderen Gruppe
+    pub(super) skips: Vec<u32>,
     pub(super) cells: HashMap<(i32, i32), Vec<u32>, BuildCellHash>,
 }
 
@@ -128,7 +130,7 @@ impl Grid {
         // nur sinnvolle Größen dicht anlegen (NaN, riesige Bereiche: alles in die Streutabelle)
         let dense = area.w.is_finite() && area.h.is_finite() && cols > 0 && rows > 0 && cols * rows <= 1 << 20;
         let (cols, rows) = if dense { (cols as i32, rows as i32) } else { (0, 0) };
-        Self { inv, origin: (x0, y0), cols, rows, head: vec![NONE; (cols * rows) as usize], entries: Vec::new(), cells: HashMap::with_hasher(BuildCellHash) }
+        Self { inv, origin: (x0, y0), cols, rows, head: vec![NONE; (cols * rows) as usize], entries: Vec::new(), skips: Vec::new(), cells: HashMap::with_hasher(BuildCellHash) }
     }
     pub(super) fn slot(&self, gx: i32, gy: i32) -> Option<usize> {
         let (dx, dy) = (gx.wrapping_sub(self.origin.0), gy.wrapping_sub(self.origin.1));
@@ -148,6 +150,33 @@ impl Grid {
         (u64::from(x0.abs_diff(x1)) + 1).saturating_mul(u64::from(y0.abs_diff(y1)) + 1) <= 4096
     }
     pub(super) fn insert(&mut self, r: Rect, v: u32) {
+        self.put(r, v, None::<fn(u32) -> bool>);
+    }
+    /// Wie `insert`; `same` sagt, ob ein früherer Eintrag zur selben Gruppe gehört. [`Grid::each_other`]
+    /// überspringt eine Gruppe dann als Ganzes: Unter einem Punkt mit Tausenden Unterpunkten laufen
+    /// deren Linien alle durch dieselben Zellen.
+    pub(super) fn insert_grouped(&mut self, r: Rect, v: u32, same: impl Fn(u32) -> bool) {
+        self.put(r, v, Some(same));
+    }
+    /// Einträge einer Zelle ohne die Gruppe, zu der `skip` gehört.
+    pub(super) fn each_other<'a>(&'a self, gx: i32, gy: i32, skip: impl Fn(u32) -> bool + 'a) -> impl Iterator<Item = u32> + 'a {
+        let (mut at, mut rest) = match self.cell(gx, gy) {
+            CellIter::Chain(_, at) => (at, [].iter()),
+            CellIter::Slice(it) => (NONE, it),
+        };
+        std::iter::from_fn(move || {
+            while let Some(&(v, next)) = self.entries.get(at as usize) {
+                if skip(v) {
+                    at = self.skips[at as usize];
+                } else {
+                    at = next;
+                    return Some(v);
+                }
+            }
+            rest.find(|&&v| !skip(v)).copied()
+        })
+    }
+    fn put(&mut self, r: Rect, v: u32, same: Option<impl Fn(u32) -> bool>) {
         let (x0, y0) = self.key(r.x, r.y);
         let (x1, y1) = self.key(r.right(), r.bottom());
         // riesige Rechtecke (seltene Ausreißer) nicht in tausende Zellen eintragen
@@ -158,7 +187,12 @@ impl Grid {
             for gy in y0..=y1 {
                 match self.slot(gx, gy) {
                     Some(i) => {
-                        self.entries.push((v, self.head[i]));
+                        let head = self.head[i];
+                        if let Some(same) = &same {
+                            let joined = self.entries.get(head as usize).is_some_and(|e| same(e.0));
+                            self.skips.push(if joined { self.skips[head as usize] } else { head });
+                        }
+                        self.entries.push((v, head));
                         self.head[i] = (self.entries.len() - 1) as u32;
                     }
                     None => self.cells.entry((gx, gy)).or_default().push(v),
@@ -215,7 +249,8 @@ impl Obstacles {
     pub(super) fn add_curve(&mut self, parent: NodeId, child: NodeId, c: &Curve) {
         let pts = sample(c, SAMPLES);
         for w in pts.windows(2) {
-            self.seg_grid.insert(seg_rect(w[0], w[1]), self.segs.len() as u32);
+            let segs = &self.segs;
+            self.seg_grid.insert_grouped(seg_rect(w[0], w[1]), segs.len() as u32, |other| segs[other as usize].0 == parent);
             self.segs.push((parent, child, w[0], w[1]));
         }
     }
@@ -266,10 +301,10 @@ impl Obstacles {
             let (s0, s1) = (self.seg_grid.key(a.0.min(b.0), a.1.min(b.1)), self.seg_grid.key(a.0.max(b.0), a.1.max(b.1)));
             for gx in s0.0..=s1.0 {
                 for gy in s0.1..=s1.1 {
-                    for si in self.seg_grid.cell(gx, gy) {
+                    for si in self.seg_grid.each_other(gx, gy, |si| self.segs[si as usize].0 == parent) {
                         let (sp, sc, c0, c1) = self.segs[si as usize];
-                        // Linien desselben Elternpunkts beginnen gemeinsam; Kette Eltern–Kind berührt sich am Punkt
-                        if sp == parent || sc == child || sc == parent || sp == child || !cross(a, b, c0, c1) || hit_segs.contains(&si) {
+                        // Linien desselben Elternpunkts beginnen gemeinsam und fehlen hier; Kette Eltern–Kind berührt sich am Punkt
+                        if sc == child || sc == parent || sp == child || !cross(a, b, c0, c1) || hit_segs.contains(&si) {
                             continue;
                         }
                         // Unterpunkte des Kindes hängen am Kind – keine Kreuzung

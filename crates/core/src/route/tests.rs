@@ -11,6 +11,42 @@ fn extreme_grid_spans_are_bounded_on_both_axes() {
     assert!(grid.cells.is_empty() && grid.entries.is_empty());
 }
 
+/// Gruppen als Ganzes zu überspringen lässt genau dieselben Einträge übrig, in derselben Reihenfolge.
+#[test]
+fn skipping_a_group_keeps_the_others() {
+    // zwei Zeilen im dichten Bereich, eine weit draußen in der Streutabelle
+    for y in [0.0, 90.0, 5000.0] {
+        let mut grid = Grid::new(60.0, r(0.0, 0.0, 600.0, 200.0));
+        let groups = [1, 1, 2, 1, 3, 3, 3, 1, 1];
+        for (v, g) in groups.iter().enumerate() {
+            let same = |other: u32| groups[other as usize] == *g;
+            grid.insert_grouped(r(v as f32 * 20.0, y, 100.0, 1.0), v as u32, same);
+        }
+        for x in 0..6 {
+            let at = (x, floor_i32(y / 60.0));
+            for g in 0..4 {
+                let of = |v: u32| groups[v as usize] == g;
+                let want: Vec<u32> = grid.cell(at.0, at.1).filter(|&v| !of(v)).collect();
+                assert_eq!(grid.each_other(at.0, at.1, of).collect::<Vec<_>>(), want, "Zelle {at:?}, Gruppe {g}");
+            }
+        }
+    }
+}
+
+/// Tausende Unterpunkte an einem Ast: Jede Linie prüfte früher alle anderen, das dauerte Minuten.
+#[test]
+fn thousands_of_children_share_one_branch() {
+    let mut m = Map::new("Mitte");
+    let hub = m.add_child(m.root, "Liste");
+    for i in 0..4000 {
+        m.add_child(hub, &format!("Eintrag {i}"));
+    }
+    let start = std::time::Instant::now();
+    let l = crate::layout::compute(&m, m.style.layout, &|_, _| (80.0, 30.0));
+    assert_eq!(l.placed.len(), 4002);
+    assert!(start.elapsed().as_secs() < 20, "{:?}", start.elapsed());
+}
+
 fn r(x: f32, y: f32, w: f32, h: f32) -> Rect {
     Rect { x, y, w, h }
 }
