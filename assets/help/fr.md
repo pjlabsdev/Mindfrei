@@ -357,8 +357,8 @@ Passer à une autre disposition annule les positions libres et les branches cour
 ## Forme et ligne
 
 - **Forme** des sous-sujets : souligné, arrondi, rectangle, capsule ou sans cadre.
-- **Ligne :** tracé courbe, effilé, coudé, coudé arrondi, arc ou droit.
-- **Lignes colorées :** lignes de la couleur de la branche au lieu du gris. **Arc-en-ciel :** chaque sujet principal dans sa propre couleur.
+- **Ligne :** tracé courbe, effilé, coudé, coudé arrondi, arc ou droit. Dans le plan, les lignes, la grille et les autres tracés guidés, la forme se voit dans les angles. Si une disposition n’a que des axes, des accolades ou des cellules, le bouton est grisé et indique la raison.
+- **Lignes colorées :** lignes de la couleur de la branche au lieu du gris. **Arc-en-ciel :** chaque sujet principal dans sa propre couleur. Les deux valent aussi avec un thème de design.
 - **Espacement :** compact, normal ou large entre les sujets.
 - **Aligner les sujets libres :** sélectionnez au moins deux sujets libres et alignez-les sur un bord ou au centre, ou répartissez-les uniformément.
 

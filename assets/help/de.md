@@ -357,8 +357,8 @@ Beim Wechsel auf eine andere Anordnung werden freie Lagen und gebogene Äste auf
 ## Form und Linie
 
 - **Form** der Unterpunkte: unterstrichen, abgerundet, Rechteck, Kapsel oder ohne Rahmen.
-- **Linie:** Linienführung als Kurve, verjüngt, Winkel, Winkel abgerundet, Bogen oder gerade.
-- **Farbige Linien:** Linien in der Astfarbe statt grau. **Regenbogen:** jeder Hauptast in einer eigenen Farbe.
+- **Linie:** Linienführung als Kurve, verjüngt, Winkel, Winkel abgerundet, Bogen oder gerade. Bei Gliederung, Zeilen, Raster und anderen geführten Linien zeigt sich die Form in den Ecken. Hat eine Anordnung nur Achsen, Klammern oder Zellen, ist der Knopf grau und nennt den Grund.
+- **Farbige Linien:** Linien in der Astfarbe statt grau. **Regenbogen:** jeder Hauptast in einer eigenen Farbe. Beides gilt auch mit einer Designvorlage.
 - **Abstand:** Kompakt, Normal oder Weit zwischen den Punkten.
 - **Freie Themen ausrichten:** mindestens zwei freie Themen auswählen und an einer Kante oder Mitte ausrichten oder gleichmäßig verteilen.
 

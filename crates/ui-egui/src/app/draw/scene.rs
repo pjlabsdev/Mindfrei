@@ -74,14 +74,25 @@ impl Scene<'_> {
         Rect::from_min_size(self.s(r.x, r.y), vec2(r.w, r.h) * self.z)
     }
     pub(super) fn line_color(&self, id: NodeId) -> Color32 {
-        if let Some((d, _)) = design_of(self.map) {
-            return design_paint(self.map, id, d.edge(self.map.depth(id)).col).unwrap_or(Color32::TRANSPARENT);
+        if let Some((d, pal)) = design_of(self.map) {
+            // ohne Linie bleibt ohne Linie, auch wenn die Linien grau sein sollen
+            let paint = d.edge(self.map.depth(id)).col;
+            let own = branch_raw(self.map, id).is_some();
+            return match design_paint(self.map, id, paint) {
+                Some(_) if !self.map.style.colored_lines => self.grey_line(),
+                // eigene Astfarbe: auch in einem Design mit einfarbigen Linien
+                Some(c) if own && !paint.is_accent() => branch_raw(self.map, id).and_then(parse_hex).unwrap_or(c),
+                // eingeschalteter Regenbogen in einem Design mit einfarbigen Linien
+                Some(_) if self.map.style.rainbow && !d.rainbow && !paint.is_accent() => d.rainbow_hue(pal, branch_index(self.map, id)),
+                c => c.unwrap_or(Color32::TRANSPARENT),
+            };
         }
-        if self.map.style.colored_lines {
-            branch_color(self.map, self.theme, id)
-        } else {
-            mix(self.theme.muted, self.theme.background, 0.35)
-        }
+        if self.map.style.colored_lines { branch_color(self.map, self.theme, id) } else { self.grey_line() }
+    }
+
+    /// Farbe aller Äste, wenn „Farbige Linien“ aus ist.
+    fn grey_line(&self) -> Color32 {
+        mix(self.theme.muted, self.theme.background, 0.35)
     }
 
     pub fn draw(&self, pen: &mut dyn Pen) {

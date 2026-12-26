@@ -48,7 +48,7 @@ pub(in crate::app) fn line_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let cur = app.s.map.style.line;
     let lines = [(LineStyle::Curve, Icon::LineCurve), (LineStyle::Taper, Icon::LineTaper), (LineStyle::Elbow, Icon::LineElbow), (LineStyle::RoundElbow, Icon::LineRoundElbow), (LineStyle::Arc, Icon::LineArc), (LineStyle::Straight, Icon::LineStraight)];
     let icon = lines.iter().find(|(l, _)| *l == cur).map_or(Icon::LineCurve, |(_, i)| *i);
-    let b = small_menu(ui, k, icon, cur.label(), "Linienführung: Kurve, verjüngt, Winkel, Winkel abgerundet, Bogen, gerade", false, true);
+    let b = small_menu(ui, k, icon, cur.label(), "Linienführung: Kurve, verjüngt, Winkel, Winkel abgerundet, Bogen, gerade", false, app.line_form_gate());
     crate::app::syslook::popup(&b).show(|ui| {
         for (ls, icon) in lines {
             if small(ui, k, icon, ls.label(), "Linienführung", cur == ls, true).clicked() {

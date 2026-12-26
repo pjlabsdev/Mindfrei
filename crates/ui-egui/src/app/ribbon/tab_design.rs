@@ -73,10 +73,10 @@ pub(super) fn tab_design(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         column(ui, |ui| {
             // alle Linienformen in einer Auswahl (spart Platz im Menüband)
             line_button(app, ui, k);
-            if small(ui, k, Icon::ColoredLines, "Farbige Linien", "Linien in Astfarbe statt grau", st.colored_lines, true).clicked() {
+            if small(ui, k, Icon::ColoredLines, "Farbige Linien", "Linien in Astfarbe statt grau", st.colored_lines, app.gate("style.coloredLines")).clicked() {
                 app.exec("style.set", serde_json::json!({"coloredLines": !st.colored_lines}));
             }
-            if small(ui, k, Icon::Rainbow, "Regenbogen", "Jeder Hauptast in eigener Farbe", st.rainbow, true).clicked() {
+            if small(ui, k, Icon::Rainbow, "Regenbogen", "Jeder Hauptast in eigener Farbe", st.rainbow, app.gate("style.rainbow")).clicked() {
                 app.exec("style.set", serde_json::json!({"rainbow": !st.rainbow}));
             }
         });

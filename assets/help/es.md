@@ -357,8 +357,8 @@ Al cambiar a otra disposición se anulan las posiciones libres y las ramas curva
 ## Forma y línea
 
 - **Forma** de los subtemas: subrayado, redondeado, rectángulo, cápsula o sin marco.
-- **Línea:** estilo curvo, afilado, en ángulo, en ángulo redondeado, arco o recto.
-- **Líneas de color:** líneas del color de la rama en lugar de gris. **Arcoíris:** cada tema principal en su propio color.
+- **Línea:** estilo curvo, afilado, en ángulo, en ángulo redondeado, arco o recto. En el esquema, las filas, la cuadrícula y otras líneas guiadas, la forma se ve en las esquinas. Si una distribución solo tiene ejes, llaves o celdas, el botón está atenuado e indica el motivo.
+- **Líneas de color:** líneas del color de la rama en lugar de gris. **Arcoíris:** cada tema principal en su propio color. Ambos valen también con un diseño.
 - **Espaciado:** compacto, normal o amplio entre los temas.
 - **Alinear temas libres:** seleccione al menos dos temas libres y alinéelos a un borde o al centro, o distribúyalos por igual.
 

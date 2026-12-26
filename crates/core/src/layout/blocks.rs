@@ -323,7 +323,7 @@ impl Ctx<'_> {
             Dir::List | Dir::ListUp => {
                 let up = dir == Dir::ListUp;
                 // Hauptäste einer Gliederung stehen als Gruppen mit mehr Luft
-                let gap = if d == 0 { 20.0 } else { list_gap(false) };
+                let gap = if d == 0 { 20.0 * SPACING.with(|s| s.get()) } else { list_gap(false) };
                 let mut cursor = if up { -h - gap } else { h + gap };
                 let (mut y0, mut y1) = (f32::MAX, f32::MIN);
                 let mut right = w;

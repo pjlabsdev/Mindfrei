@@ -117,8 +117,11 @@ impl Scene<'_> {
             pen.polyline(&pts, step * 0.8, f, false);
         }
         let plain = if map.nodes[p.id].link.is_some() { self.theme.link } else { self.theme.text };
+        // Farben, die das Design nicht vorsieht: Schrift, die sich nicht abhebt, wechselt
+        let lost = |ground: Color32| rainbow_switched(map) && paint(lk.text).is_some_and(|c| !super::motif::readable(ground, c));
         Some(match fill_text {
-            Some(f) if bg.is_some() => on(f),
+            Some(f) if bg.is_some() || lost(f) => on(f),
+            None if lost(self.theme.background) => plain,
             f => paint(lk.text).map(|c| c.to_opaque()).unwrap_or_else(|| f.map_or(plain, on)),
         })
     }

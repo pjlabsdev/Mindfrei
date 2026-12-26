@@ -24,6 +24,13 @@ pub(crate) fn brace(a: f32, b: f32, mid: f32, r: f32) -> impl Iterator<Item = (f
     bow(a, 1.0, -1.0).chain(back(mid, -1.0, 1.0)).chain(bow(mid, 1.0, 1.0)).chain(back(b, -1.0, -1.0))
 }
 
+/// Stärke einer geführten Linie: gemeinsamer Stamm und das eigene Stück zum Punkt
+#[derive(Clone, Copy)]
+struct Width {
+    trunk: f32,
+    own: f32,
+}
+
 impl Scene<'_> {
     pub(super) fn edges(&self, pen: &mut dyn Pen) {
         let z = self.z;
@@ -77,11 +84,17 @@ impl Scene<'_> {
             let mut dash_pen = super::node_effects::dash_pen(&mut *pen, &lp);
             let pen: &mut dyn Pen = &mut dash_pen;
             let des = design_of(self.map).map(|(d, _)| d.edge(p.depth));
-            let w = crate::more::kv_get(&lp, "width").and_then(|v| v.parse::<f32>().ok()).or(des.map(|e| e.w.max(0.5))).unwrap_or(match p.depth {
+            let own_w = crate::more::kv_get(&lp, "width").and_then(|v| v.parse::<f32>().ok()).map(|w| w * z.sqrt());
+            let usual = des.map(|e| e.w.max(0.5)).unwrap_or(match p.depth {
                 1 => 4.0,
                 2 => 2.2,
                 _ => 1.4,
             }) * z.sqrt();
+            let w = own_w.unwrap_or(usual);
+            // geführte Linien sind schmaler; der gemeinsame Stamm bleibt es auch bei eigener Stärke
+            let thin = |most: f32| Width { trunk: usual.min(most * z.sqrt()), own: own_w.unwrap_or(usual.min(most * z.sqrt())) };
+            // geführte Linien (Listen, Stämme) sehen in jedem Design gleich aus
+            let own = if des.is_some() { LineStyle::Curve } else { style };
             let style = des.map_or(style, mindfrei_core::edraw::line_style);
             let arrow = crate::more::kv_get(&lp, "arrow") == Some("true");
             let head = |pen: &mut dyn Pen, from: Pos2, to: Pos2| {
@@ -102,7 +115,7 @@ impl Scene<'_> {
                     }
                     continue;
                 }
-                self.stem(pen, p, &pts, if kind.fishbone() { 6.0 } else { 12.0 }, w.min(3.0 * z.sqrt()), col, dashed);
+                self.stem(pen, p, &pts, own, if kind.fishbone() { 6.0 } else { 12.0 }, thin(3.0), col, dashed);
                 if let [.., a, b] = pts.as_slice() {
                     head(pen, *a, *b);
                 }
@@ -129,7 +142,7 @@ impl Scene<'_> {
                     head(pen, pos2(a.x, b.y), b);
                 }
                 Dir::List | Dir::ListUp => {
-                    self.stem(pen, p, &[a, pos2(a.x, b.y), b], 7.0, w.min(2.0 * z.sqrt()), col, dashed);
+                    self.stem(pen, p, &[a, pos2(a.x, b.y), b], own, 7.0, thin(2.0), col, dashed);
                     head(pen, pos2(a.x, b.y), b);
                 }
                 _ => {
@@ -246,19 +259,22 @@ impl Scene<'_> {
 
     /// Winkel mit runden Ecken vom Elternpunkt zu `p`. Den Stamm teilen sich alle Hauptäste:
     /// er trägt die Farbe der Mitte, erst das letzte Stück die des Asts.
+    /// Die Linienform der Map zeigt sich in den Ecken, siehe `stems.rs`.
     #[allow(clippy::too_many_arguments)]
-    fn stem(&self, pen: &mut dyn Pen, p: &Placed, pts: &[Pos2], radius: f32, w: f32, col: Color32, dashed: bool) {
-        let round = round_corners(pts, radius * self.z);
+    fn stem(&self, pen: &mut dyn Pen, p: &Placed, pts: &[Pos2], style: LineStyle, radius: f32, w: Width, col: Color32, dashed: bool) {
+        let (round, last) = super::stems::corners(pts, style, radius * self.z);
         let shared = self.map.nodes[p.id].parent == Some(self.layout.root) && pts.len() > 2 && !self.layout.kind.fishbone();
-        if !shared || dashed {
-            pen.polyline(&round, w, col, dashed);
+        if style == LineStyle::Taper && !dashed && pts.len() > 2 {
+            let from = if shared { (w.trunk, self.trunk()) } else { (w.own, col) };
+            super::stems::tapered(pen, &round, last, from, (w.own, col), 16.0 * self.z);
             return;
         }
-        pen.polyline(&round, w, self.trunk(), false);
-        if let [.., a, b] = pts {
-            let l = (*b - *a).length().max(1.0);
-            pen.polyline(&[*a + (*b - *a) * (radius * self.z / l).min(0.5), *b], w, col, false);
+        if !shared || dashed {
+            pen.polyline(&round, w.own, col, dashed);
+            return;
         }
+        pen.polyline(&round, w.trunk, self.trunk(), false);
+        pen.polyline(&round[last..], w.own, col, false);
     }
 
     /// Rückgrat der Fischgräte: wird zum Kopf hin kräftiger, mit Spitze am Kopf und Flosse am Schwanz.

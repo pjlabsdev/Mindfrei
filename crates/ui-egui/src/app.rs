@@ -586,6 +586,8 @@ mod task_date_tests;
 mod date_picker_tests;
 #[cfg(test)]
 mod ribbon_click_tests;
+#[cfg(test)]
+mod switch_tests;
 
 #[cfg(test)]
 mod perf;

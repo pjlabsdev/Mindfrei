@@ -357,8 +357,8 @@ Ao mudar para outro layout, as posições livres e os ramos curvados são desfei
 ## Forma e linha
 
 - **Forma** dos subtópicos: sublinhado, arredondado, retângulo, cápsula ou sem moldura.
-- **Linha:** estilo curvo, afunilado, em ângulo, em ângulo arredondado, arco ou reto.
-- **Linhas coloridas:** linhas na cor do ramo em vez de cinza. **Arco-íris:** cada tópico principal com sua própria cor.
+- **Linha:** estilo curvo, afunilado, em ângulo, em ângulo arredondado, arco ou reto. No esquema, nas linhas, na grade e em outras linhas guiadas, a forma aparece nos cantos. Se uma organização só tem eixos, chaves ou células, o botão fica cinza e diz o motivo.
+- **Linhas coloridas:** linhas na cor do ramo em vez de cinza. **Arco-íris:** cada tópico principal com sua própria cor. Ambos valem também com um tema de design.
 - **Espaçamento:** compacto, normal ou amplo entre os tópicos.
 - **Alinhar tópicos livres:** selecione pelo menos dois tópicos livres e alinhe-os a uma borda ou ao centro, ou distribua-os uniformemente.
 
