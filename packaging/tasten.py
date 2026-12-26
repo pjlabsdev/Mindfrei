@@ -263,8 +263,13 @@ class App:
         time.sleep(8)
         nach_vorn(self.lauf.pid)
         time.sleep(1)
+        if MAC and self.name in ("schreiben", "maus"):
+            subprocess.Popen(["sample", str(self.lauf.pid), "6", "-file", str((ZIEL / f"sample-{self.name}.txt").resolve())])
+            time.sleep(1)
         print("SPUR bereit", int(time.time() * 1000) % 1000000, flush=True)
         taste("cmd+end")
+        # die erste Taste nach dem Start braucht auf den Mac-Testrechnern über drei Sekunden
+        time.sleep(4 if MAC else 0)
 
     def punkte(self):
         """Speichern und die Punkte lesen: Text, fett, Ebene."""
@@ -405,6 +410,8 @@ def schnell_tasten():
     pruefen("Schnell getippt geht nichts verloren", [(t, e) for t, _, e in a.punkte()[1:]], [("eins", 1), ("neu", 1), ("zwei", 1), ("drei", 2)])
     schnell(*["cmd+z"] * 3)
     pruefen("Dreimal Rückgängig nimmt drei Schritte zurück", a.texte(), ["eins", "alpha beta gamma"])
+    schnell("cmd+end", *"kurz", "esc")
+    pruefen("Schnell getippt und gleich Esc", a.texte(), ["eins", "kurz"])
     a.ende()
 
 

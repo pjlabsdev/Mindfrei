@@ -100,7 +100,9 @@ fn split(events: Vec<Event>, writing: bool) -> (Vec<Event>, Vec<Event>) {
             Event::Copy | Event::Cut | Event::Paste(_) | Event::PasteImage(_) => true,
             _ => false,
         };
-        if !later.is_empty() || acted && next {
+        // Esc nimmt dem Feld die Schreibmarke schon vor dem Bild, davor Getipptes ginge verloren
+        let leaves = writing && matches!(e, Event::Key { key: Key::Escape, pressed: true, .. }) && now.iter().any(pressed);
+        if !later.is_empty() || acted && next || leaves {
             later.push(e);
             continue;
         }
@@ -160,6 +162,11 @@ mod tests {
         let texts = |id: usize| map.nodes[id].children.iter().map(|c| map.nodes[*c].text.clone()).collect::<Vec<_>>();
         assert_eq!(texts(map.root), ["Neu", "Zwei"]);
         assert_eq!(texts(map.nodes[map.root].children[1]), ["Drei"]);
+        // auch mit Esc am Ende, das Getippte bleibt
+        p.frames([typed("Vier"), vec![press(Modifiers::NONE, Key::Escape)]].concat(), 12);
+        assert_eq!(p.app.s.map.nodes[p.app.s.sel].text, "Vier");
+        p.app.run("edit.undo");
+        p.frames(vec![], 2);
         // dreimal Strg+Z sind drei Schritte
         let before = p.app.s.sel;
         p.app.s.sel = p.app.s.map.root;
@@ -194,6 +201,7 @@ mod tests {
         assert_eq!(n(typed("Neu"), false), (2, 4));
         assert_eq!(n(typed("Neu"), true), (6, 0));
         assert_eq!(n([typed("ab"), vec![press(Modifiers::NONE, Key::Enter)], typed("c")].concat(), true), (5, 2));
+        assert_eq!(n([typed("ab"), vec![press(Modifiers::NONE, Key::Escape)]].concat(), true), (4, 1));
         // eine gehaltene Taste staut sich nicht
         let held = Event::Key { key: Key::ArrowDown, physical_key: None, pressed: true, repeat: true, modifiers: Modifiers::NONE };
         assert_eq!(n(vec![held.clone(), held.clone(), held], false), (3, 0));
