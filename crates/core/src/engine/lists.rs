@@ -243,7 +243,8 @@ impl Reader {
                 if !self.now.text.is_empty() && !self.now.text.ends_with([' ', '\n']) {
                     self.now.text.push(' ');
                 }
-            } else {
+            } else if !c.is_control() && !matches!(c, '\u{feff}' | '\u{200b}') {
+                // LibreOffice beendet den Inhalt mit einem Nullzeichen
                 self.now.text.push(c);
             }
         }

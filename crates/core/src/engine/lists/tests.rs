@@ -84,3 +84,16 @@ fn pasting_takes_the_levels_from_html() {
     s.execute("edit.paste", json!({"text": text, "html": "<p>ohne Liste</p>"})).unwrap();
     assert_eq!(shape(std::slice::from_ref(&s.map)), ["Plan", ".Eins", ".Zwei"]);
 }
+
+#[test]
+fn invisible_signs_make_no_topic() {
+    let lines = from_html("\u{feff}<ul><li>Eins</li>\u{200b}</ul></html>\0").unwrap();
+    assert_eq!(lines.iter().map(|l| l.text.as_str()).collect::<Vec<_>>(), ["Eins"]);
+}
+
+#[test]
+fn a_numbered_list_is_no_table() {
+    assert!(is_list("1.\tEins\n2.\tZwei", None));
+    assert!(!is_list("1.\tEins\n2.\tZwei", Some("<TABLE><tr><td>1.</td></tr></TABLE>")));
+    assert!(!is_list("Name\tPreis\n1.\tApfel", None));
+}
