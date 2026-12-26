@@ -103,3 +103,33 @@ fn sources_are_cited_with_a_click() {
     assert!(props::get(&p.app.s.map, mindfrei_core::sources::P_SOURCES).is_some());
     assert!(p.app.s.map.nodes.iter().any(|n| n.alive && n.text.contains("Berger")));
 }
+
+/// Eine aufgeklappte Regel hält ihren Entwurf nicht gegen die Mindmap durch.
+#[test]
+fn an_open_rule_follows_the_map() {
+    let mut p = probe();
+    p.app.exec("rules.add", json!({"preset": "done"}));
+    p.app.run("view.rules");
+    p.press(&format!("{} (0)", tr("Erledigte grau")));
+    assert!(p.shows(tr("Auch alle Unterpunkte")), "aufgeklappt");
+    let steps = p.app.s.undo.len();
+    p.press(tr("Auch alle Unterpunkte"));
+    assert!(rules::of(&p.app.s.map)[0].below && p.app.s.undo.len() == steps + 1);
+    // Rückgängig bleibt zurückgenommen
+    p.app.exec("edit.undo", json!({}));
+    p.frames(vec![], 4);
+    assert!(!rules::of(&p.app.s.map)[0].below && !p.app.s.redo.is_empty());
+    // von anderswo ausgeschaltet
+    let mut all = rules::of(&p.app.s.map);
+    all[0].off = true;
+    p.app.exec("rules.set", json!({"rules": all}));
+    p.frames(vec![], 4);
+    assert!(rules::of(&p.app.s.map)[0].off);
+    // eine andere Mindmap behält ihre Regel
+    let mut other = Session::new(Map::new("Andere"));
+    other.execute("rules.add", json!({"preset": "overdue"})).unwrap();
+    let theirs = rules::of(&other.map);
+    p.app.opened(other, std::path::Path::new("Andere.mm"));
+    p.frames(vec![], 4);
+    assert_eq!(rules::of(&p.app.s.map), theirs);
+}

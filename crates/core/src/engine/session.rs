@@ -474,6 +474,11 @@ impl Session {
         self.disk = self.path.clone().and_then(|p| crate::disk::read(&p).ok().map(|b| (p, fingerprint(&b))));
     }
 
+    /// Eine Sicherung wird fortgesetzt: Diese Prüfsumme hatte die Datei, als die alte Sitzung sie zuletzt sah.
+    pub fn last_knew(&mut self, path: PathBuf, print: u64) {
+        self.disk = Some((path, print));
+    }
+
     /// Steht in der Datei etwas anderes, als diese Sitzung zuletzt gelesen oder geschrieben hat?
     pub fn changed_on_disk(&self, path: &std::path::Path) -> bool {
         match &self.disk {

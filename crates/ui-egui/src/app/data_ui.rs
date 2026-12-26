@@ -48,6 +48,15 @@ impl Data {
     pub(super) fn dialog_open(&self) -> bool {
         self.dlg.is_some()
     }
+
+    /// Eine andere Mindmap oder Seite ist offen: Entwürfe und Fenster gehörten zur alten.
+    pub(super) fn forget(&mut self) {
+        self.dlg = None;
+        self.rule_color = None;
+        if let Some(Pane::Rules(e)) = &mut self.pane {
+            *e = Default::default();
+        }
+    }
 }
 
 const NO_FILTER: &str = "Es ist kein Filter gesetzt";

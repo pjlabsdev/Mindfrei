@@ -12,6 +12,8 @@ use mindfrei_core::rules::Rule;
 pub(in crate::app) struct Editor {
     /// aufgeklappte Regel und ihr Entwurf; ohne Nummer ist sie noch neu
     open: Option<(Option<usize>, Rule)>,
+    /// So stand die aufgeklappte Regel in der Mindmap, als der Entwurf entstand
+    base: Option<Rule>,
 }
 
 const INCOMPLETE: &str = "Eine Regel braucht eine Bedingung und ein Aussehen";
@@ -118,15 +120,19 @@ impl Mindfrei {
                         });
                     });
                     if let Some((Some(j), mut draft)) = e.open.take_if(|o| o.0 == Some(i)) {
+                        // anders als beim Aufklappen (Kästchen, Rückgängig, andere Datei): Die Mindmap gilt, nicht der Entwurf
+                        if e.base.as_ref() != Some(r) {
+                            draft = r.clone();
+                            e.base = Some(r.clone());
+                        }
                         egui::Frame::new().inner_margin(egui::Margin { left: 12, ..Default::default() }).show(ui, |ui| {
-                            if self.rule_editor(ui, k, "offen", &mut draft, &ch) || draft != *r {
-                                if draft.when.is_empty() || draft.look.is_empty() {
-                                    ui.label(RichText::new(tr(INCOMPLETE)).color(k.dim));
-                                } else {
-                                    let mut v = all.clone();
-                                    v[i] = draft.clone();
-                                    change = Some(v);
-                                }
+                            let edited = self.rule_editor(ui, k, "offen", &mut draft, &ch);
+                            if draft.when.is_empty() || draft.look.is_empty() {
+                                ui.label(RichText::new(tr(INCOMPLETE)).color(k.dim));
+                            } else if edited {
+                                let mut v = all.clone();
+                                v[i] = draft.clone();
+                                change = Some(v);
                             }
                         });
                         e.open = Some((Some(j), draft));
