@@ -6,7 +6,7 @@
 //! [`RESOLVED`]. So bleiben alte Dateien lesbar, und andere Programme zeigen den Wortlaut.
 
 use crate::engine::{always, cmd, str_param, CommandSpec, Result, Session};
-use crate::model::{normalize_date, Map, Node, NodeId, COMMENT};
+use crate::model::{Map, Node, NodeId, COMMENT};
 use serde_json::{json, Value as Json};
 
 const REPLY: &str = "↳ ";
@@ -116,6 +116,17 @@ fn named(s: &Session, p: &Json, key: &str) -> Result<(NodeId, Thread, usize)> {
     Ok((id, t, i))
 }
 
+/// Datum und Uhrzeit dieses Rechners.
+fn now() -> String {
+    #[cfg(not(target_arch = "wasm32"))]
+    return chrono::Local::now().format("%Y-%m-%d %H:%M").to_string();
+    #[cfg(target_arch = "wasm32")]
+    {
+        let t = crate::engine::today_string();
+        crate::model::normalize_date(&t).unwrap_or(t)
+    }
+}
+
 fn text_of(p: &Json) -> Result<&str> {
     Ok(str_param(p, "text").filter(|t| !t.trim().is_empty()).ok_or("`text` fehlt")?)
 }
@@ -130,14 +141,10 @@ fn put(s: &mut Session, id: NodeId, index: usize, c: &Comment) {
 
 pub fn specs() -> Vec<CommandSpec> {
     vec![
-        cmd!("node.comment", "Kommentar", ["Einfügen", "Kommentar"], None, "{id|path|find?, text: string, author?: string, date?: string (JJJJ-MM-TT HH:MM), replyTo?: number (index eines Kommentars dieses Punkts: als Antwort in seinen Thread)} – liefert {comments: Anzahl, index}", always, |s, p| {
+        cmd!("node.comment", "Kommentar", ["Einfügen", "Kommentar"], None, "{id|path|find?, text: string, author?: string, date?: string (JJJJ-MM-TT HH:MM, Standard: jetzt), replyTo?: number (index eines Kommentars dieses Punkts: als Antwort in seinen Thread)} – liefert {comments: Anzahl, index}", always, |s, p| {
             let text = text_of(p)?.to_string();
             let author = str_param(p, "author").filter(|a| !a.trim().is_empty()).unwrap_or("Mindfrei").to_string();
-            let today = || {
-                let t = crate::engine::today_string();
-                normalize_date(&t).unwrap_or(t)
-            };
-            let date = str_param(p, "date").map_or_else(today, String::from);
+            let date = str_param(p, "date").map_or_else(now, String::from);
             let reply = p.get("replyTo").is_some_and(|v| !v.is_null());
             let c = Comment { author, date, text, reply, resolved: false };
             let (id, index) = if reply {

@@ -241,15 +241,15 @@ Sous **Insertion › Contenu › Plus › Rappel**, vous fixez un moment. Quand 
 
 ## Commentaire
 
-**Commentaire** (`⌘⌥M`) ouvre à droite le volet des commentaires avec un champ pour le sujet sélectionné. `⌘Enter` ou l’avion en papier envoie le commentaire avec votre nom, la date et l’heure. Le nom se règle dans les paramètres.
+**Commentaire** (`⌘⌥M`) ouvre à droite le volet des commentaires avec un champ pour le sujet sélectionné. **Commenter** ou `⌘Enter` l’envoie avec votre nom, la date et l’heure ; d’ici là, il porte la mention **Brouillon**. Le nom se règle dans les paramètres.
 
 - **Lire :** Les sujets commentés portent une bulle. Un clic dessus affiche les commentaires juste à côté. Dans l’onglet **Révision**, **Afficher les commentaires** liste à droite tous les commentaires de la carte ; **Précédent** et **Suivant** passent de l’un à l’autre.
 - **Relier :** Quand le volet est ouvert, une ligne relie chaque commentaire ouvert à son sujet. Pour le commentaire sélectionné et celui sous le pointeur, la ligne est continue et le sujet encadré. Inversement, un clic sur le sujet met son commentaire en évidence.
 - **Répondre :** Cliquez sur un commentaire et écrivez dans le champ **Répondre**.
 - **Modifier :** Le crayon d’un commentaire ou d’une réponse change le texte.
-- **Résoudre :** **Résoudre** dans l’onglet **Révision**, ou **Résoudre le fil** dans le menu **…** du commentaire, clôt une conversation terminée. Elle devient grise et la bulle du sujet ne montre plus qu’une coche. **Rouvrir** annule cela.
+- **Résoudre :** **Résoudre** dans l’onglet **Révision**, ou la coche du commentaire, clôt une conversation terminée. Elle devient grise et la bulle du sujet ne montre plus qu’une coche. **Rouvrir** annule cela.
 - **Filtrer :** Le filtre en haut du volet affiche tous les commentaires, seulement les ouverts ou seulement les résolus.
-- **Supprimer :** retire un commentaire avec ses réponses, tous ceux du sujet, tous les résolus ou tous ceux de la carte.
+- **Supprimer :** La corbeille du commentaire, ou **Supprimer** dans l’onglet **Révision**, retire un commentaire avec ses réponses, tous ceux du sujet, tous les résolus ou tous ceux de la carte.
 
 ## Bulle
 

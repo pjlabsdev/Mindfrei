@@ -6,7 +6,7 @@ use super::*;
 use crate::app::icons::{self, Icon};
 use crate::app::inspector::land;
 use crate::app::ribbon::{small, Tok};
-use crate::app::syslook::{gate, icon_item, pane_button, popup};
+use crate::app::syslook::{gate, icon_item, pane_button, popup, Gated as _, Tips as _};
 use crate::i18n::{tr, trf};
 use egui::{Label, RichText, Sense, TextEdit, Ui};
 use mindfrei_core::comments::{Comment, Thread};
@@ -92,9 +92,9 @@ impl Cards<'_> {
             if t.resolved() && !on {
                 return c.folded(ui, t);
             }
-            let tools = on || ui.response().contains_pointer();
+            let hot = on || ui.response().contains_pointer();
             for (i, x) in t.entries.iter().enumerate() {
-                c.entry(ui, t, t.index + i, x, tools);
+                c.entry(ui, t, t.index + i, x, hot);
                 ui.add_space(2.0);
             }
             if t.resolved() {
@@ -127,18 +127,25 @@ impl Cards<'_> {
         ui.add(Label::new(RichText::new(tr("Aufgelöst")).size(12.0).color(self.k.dim)).selectable(false));
     }
 
-    /// Aufgelöster Thread: zwei Zeilen, bis man ihn anklickt.
+    fn date(&self, ui: &mut Ui, date: &str) {
+        if !date.is_empty() {
+            ui.add(Label::new(RichText::new(crate::i18n::date(date)).size(11.5).color(self.k.dim)).truncate().selectable(false));
+        }
+    }
+
+    /// Aufgelöster Thread: drei Zeilen, bis man ihn anklickt.
     fn folded(&self, ui: &mut Ui, t: &Thread) {
         let Some(c) = t.entries.first() else { return };
         ui.horizontal(|ui| {
             self.resolved_mark(ui);
             ui.add(Label::new(bold(&c.author, 12.0, self.k.dim)).truncate().selectable(false));
         });
+        self.date(ui, &c.date);
         ui.add(Label::new(RichText::new(c.text.lines().next().unwrap_or("")).color(self.k.dim)).truncate().selectable(false));
     }
 
     /// Ein Kommentar oder eine Antwort, Antworten eingerückt.
-    fn entry(&mut self, ui: &mut Ui, t: &Thread, index: usize, c: &Comment, tools: bool) {
+    fn entry(&mut self, ui: &mut Ui, t: &Thread, index: usize, c: &Comment, hot: bool) {
         let k = self.k;
         let root = index == t.index;
         let color = if t.resolved() { k.dim } else { k.text };
@@ -151,28 +158,36 @@ impl Cards<'_> {
                 ui.spacing_mut().item_spacing.y = 1.0;
                 ui.allocate_ui_with_layout(vec2(ui.available_width(), 24.0), egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     ui.spacing_mut().item_spacing.x = 2.0;
-                    if tools {
-                        self.tools(ui, t, index);
-                    }
+                    self.tools(ui, t, index, hot);
                     ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| ui.add(Label::new(bold(&c.author, 13.0, color)).truncate().selectable(false)));
                 });
-                if !c.date.is_empty() {
-                    ui.add(Label::new(RichText::new(crate::i18n::date(&c.date)).size(11.5).color(k.dim)).selectable(false));
-                }
+                self.date(ui, &c.date);
                 ui.add_space(3.0);
                 if self.review.draft(t.id, Slot::Edit(index)).is_some() && !t.resolved() {
                     self.field(ui, t.id, Slot::Edit(index), "Kommentar schreiben …");
                 } else {
-                    ui.add(Label::new(RichText::new(&c.text).size(13.0).color(color)).wrap().selectable(false));
+                    // lässt sich markieren und kopieren; ein Klick wählt wie sonst die Karte
+                    let r = ui.add(Label::new(RichText::new(&c.text).size(13.0).color(color)).wrap().selectable(true)).means(|| trf("Kommentar an Punkt {}", &[&t.id]));
+                    if r.dragged() || r.double_clicked() || r.triple_clicked() {
+                        self.review.marked = true;
+                    }
+                    if r.clicked() && self.active != Some((t.id, t.index)) {
+                        self.act = Some(Act::Pick(t.id, t.index));
+                    }
                 }
             });
         });
     }
 
-    /// Stift und „…“ rechts oben.
-    fn tools(&mut self, ui: &mut Ui, t: &Thread, index: usize) {
+    /// Rechts oben: Auflösen und Löschen stehen am Kommentar immer da, alles andere erscheint an der
+    /// gewählten Karte und unter dem Zeiger (`hot`).
+    fn tools(&mut self, ui: &mut Ui, t: &Thread, index: usize, hot: bool) {
         let k = self.k;
         let (id, root, closed) = (t.id, index == t.index, t.resolved());
+        if !root && !hot {
+            return;
+        }
+        let delete = if root { "Thread löschen" } else { "Antwort löschen" };
         let more = small(ui, &k, Icon::More, "", "Weitere Befehle", false, true);
         popup(&more).show(|ui| {
             let mut item = |ui: &mut Ui, icon, label, ok, act| {
@@ -187,9 +202,15 @@ impl Cards<'_> {
             } else if root {
                 item(ui, Icon::CommentResolve, "Thread auflösen", true, Act::Resolve(id, index, true));
             }
-            item(ui, Icon::CommentDelete, if root { "Thread löschen" } else { "Antwort löschen" }, true, Act::Remove(id, index));
+            item(ui, Icon::CommentDelete, delete, true, Act::Remove(id, index));
         });
-        if !closed && small(ui, &k, Icon::Edit, "", "Kommentar bearbeiten", false, true).clicked() {
+        if small(ui, &k, Icon::Delete, "", delete, false, true).clicked() {
+            self.act = Some(Act::Remove(id, index));
+        }
+        if root && !closed && small(ui, &k, Icon::CommentResolve, "", "Thread auflösen", false, true).clicked() {
+            self.act = Some(Act::Resolve(id, index, true));
+        }
+        if !closed && hot && small(ui, &k, Icon::Edit, "", "Kommentar bearbeiten", false, true).clicked() {
             self.act = Some(Act::Edit(id, index));
         }
     }
@@ -200,14 +221,20 @@ impl Cards<'_> {
         let r = self.frame(ui, id, Slot::New, true, |c, ui| {
             ui.horizontal(|ui| {
                 face(ui, &author, 24.0);
-                ui.add(Label::new(bold(&author, 13.0, c.k.text)).truncate().selectable(false));
+                ui.vertical(|ui| {
+                    ui.spacing_mut().item_spacing.y = 1.0;
+                    ui.add(Label::new(bold(&author, 13.0, c.k.text)).truncate().selectable(false));
+                    // noch nicht abgeschickt: sieht sonst aus wie ein fertiger Kommentar
+                    let now = crate::i18n::date(&content_ui::local_now());
+                    ui.add(Label::new(RichText::new(format!("{} · {now}", tr("Entwurf"))).size(11.5).color(c.k.dim)).truncate().selectable(false));
+                });
             });
             c.field(ui, id, Slot::New, "Kommentar schreiben …");
         });
         self.link(ui, r.rect, id, &author, true);
     }
 
-    /// Textfeld mit „Senden“ und „Verwerfen“; ⌘Enter sendet, Esc verlässt es.
+    /// Textfeld mit „Kommentieren“ (oder „Antworten“, „Speichern“) und „Abbrechen“; ⌘Enter sendet, Esc verlässt es.
     fn field(&mut self, ui: &mut Ui, id: NodeId, slot: Slot, hint: &str) {
         let key = egui::Id::unique(("pj_comment", id, slot));
         let mut text = self.review.draft(id, slot).unwrap_or_default().to_string();
@@ -234,10 +261,18 @@ impl Cards<'_> {
         }
         let k = self.k;
         ui.allocate_ui_with_layout(vec2(ui.available_width(), 24.0), egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            if small(ui, &k, Icon::CommentSend, "", &crate::app::settings::keys("Senden (⌘Enter)"), false, gate(!blank, "Zuerst den Kommentar schreiben")).clicked() {
+            let label = match slot {
+                Slot::New => "Kommentieren",
+                Slot::Reply(_) => "Antworten",
+                Slot::Edit(_) => "Speichern",
+            };
+            let (fill, fg) = if blank { (k.card, k.disabled) } else { (k.accent, k.on_accent) };
+            let send = egui::Button::new(RichText::new(tr(label)).size(13.0).color(fg)).fill(fill).min_size(vec2(0.0, 24.0));
+            let r = ui.add_gated(gate(!blank, "Zuerst den Kommentar schreiben"), label, send);
+            if if blank { r } else { r.tip(crate::app::settings::keys(tr("Senden (⌘Enter)"))) }.clicked() {
                 self.act = Some(Act::Post(id, slot));
             }
-            if small(ui, &k, Icon::Close, "", "Verwerfen", false, true).clicked() {
+            if pane_button(ui, None, tr("Abbrechen")).clicked() {
                 self.act = Some(Act::Cancel(id, slot));
             }
         });

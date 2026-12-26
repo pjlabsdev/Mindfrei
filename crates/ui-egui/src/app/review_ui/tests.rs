@@ -339,3 +339,75 @@ fn the_filter_hides_and_steps_over_threads() {
     app.run("comment.deleteResolved");
     assert_eq!((texts(&app, a), texts(&app, b)), (vec![vec!["eins".to_string()]], vec![vec!["drei".to_string()]]));
 }
+
+/// Der getippte Text ist als Entwurf zu erkennen; abgeschickt trägt er Datum und Uhrzeit, und
+/// Auflösen und Löschen stehen ohne Umweg an der Karte.
+#[test]
+fn a_draft_is_marked_and_a_comment_shows_date_and_tools() {
+    let (mut app, a, _) = sample();
+    app.s.sel = a;
+    app.run("node.commentEdit");
+    frame(&mut app, vec![]);
+    frame(&mut app, vec![egui::Event::Text("Preis klären".into())]);
+    let all = frame(&mut app, vec![]);
+    assert!(all.iter().any(|t| t.1.starts_with("Entwurf · ")));
+    let send = all.iter().find(|t| t.1 == "Kommentieren").expect("Schaltfläche").0;
+    click(&mut app, send.center());
+    let c = app.s.map.nodes[a].comments().remove(0);
+    assert_eq!((c.text.as_str(), c.date.len()), ("Preis klären", 16));
+    let date = crate::i18n::date(&c.date);
+    // auch wenn weder die Karte gewählt noch der Zeiger darüber ist
+    app.s.sel = app.s.map.root;
+    app.review.comment = None;
+    frame(&mut app, vec![egui::Event::PointerMoved(pos2(5.0, 400.0))]);
+    let all = frame(&mut app, vec![]);
+    assert!(!all.iter().any(|t| t.1.starts_with("Entwurf")));
+    let line = all.iter().find(|t| t.1 == date).expect("Datum und Uhrzeit").0;
+    // Schaltflächen in der Zeile mit dem Namen, von rechts: „…“, Papierkorb, Haken
+    let mut row: Vec<Rect> = app.ctx.clone().unwrap().viewport(|v| {
+        let all = v.prev_pass.widgets.layers().flat_map(|(_, w)| w).map(|w| w.rect);
+        all.filter(|r| r.width() < 40.0 && r.height() < 40.0 && r.left() > line.left() && (line.top() - 24.0..line.top()).contains(&r.center().y)).collect()
+    });
+    row.sort_by(|a, b| b.left().total_cmp(&a.left()));
+    row.dedup();
+    let done = row.get(2).expect("Haken").center();
+    click(&mut app, done);
+    assert!(app.s.map.threads(a)[0].resolved());
+    assert!(frame(&mut app, vec![]).iter().any(|t| t.1 == date), "auch aufgelöst mit Datum");
+}
+
+/// Kommentartext lässt sich markieren und kopieren; sonst kopiert ⌘C weiter den Punkt.
+#[test]
+fn marked_comment_text_is_copied() {
+    let (mut app, a, b) = sample();
+    app.exec("node.comment", json!({"id": a, "text": "Preis bitte klären"}));
+    app.run("view.comments");
+    frame(&mut app, vec![]);
+    let at = |app: &mut Mindfrei| frame(app, vec![]).iter().find(|t| t.1 == "Preis bitte klären").expect("Text").0;
+    let copied = |app: &mut Mindfrei| {
+        let ctx = app.ctx.clone().unwrap();
+        let raw = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1360.0, 850.0))), time: Some(ctx.input(|i| i.time) + 0.3), events: vec![egui::Event::Copy], ..Default::default() };
+        let mut out = ctx.run_ui(raw, |ui| app.frame_ui(ui));
+        out.textures_delta.clear();
+        out.platform_output.commands.into_iter().find_map(|c| if let egui::OutputCommand::CopyText(t) = c { Some(t) } else { None }).unwrap_or_default()
+    };
+    // ein Klick wählt die Karte, markiert ist damit nichts
+    app.s.sel = b;
+    let r = at(&mut app);
+    click(&mut app, r.center());
+    assert_eq!(app.review.comment, Some((a, 0)));
+    assert!(copied(&mut app).starts_with("Budget planen"));
+    // von links nach rechts gezogen
+    let r = at(&mut app);
+    let press = |pos, pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
+    let (from, to) = (r.left_center() + vec2(1.0, 0.0), r.right_center() - vec2(0.5, 0.0));
+    for e in [egui::Event::PointerMoved(from), press(from, true), egui::Event::PointerMoved(r.center()), egui::Event::PointerMoved(to), press(to, false)] {
+        frame(&mut app, vec![e]);
+    }
+    assert_eq!(copied(&mut app), "Preis bitte klären");
+    // woanders hingeklickt: wieder der Punkt
+    click(&mut app, pos2(40.0, 700.0));
+    app.s.sel = b;
+    app.deselected = None;
+    assert!(copied(&mut app).starts_with("Angebote zum Budget"));
+}

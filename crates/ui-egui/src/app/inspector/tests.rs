@@ -90,11 +90,11 @@ fn empty_comments_stay_folded_until_there_is_one() {
     let mut app = start();
     let id = app.s.sel;
     assert!(at(&mut app, "Kommentare").is_some() && at(&mut app, "Neuer Kommentar").is_none());
-    app.exec("node.comment", json!({"id": id, "text": "Hallo", "author": "Ben"}));
+    app.exec("node.comment", json!({"id": id, "text": "Hallo", "author": "Ben", "date": "2026-01-05 09:12"}));
     // Platz schaffen: der Bereich rollt sonst
     let p = at(&mut app, "Text und Notiz").unwrap();
     click(&mut app, p);
-    assert!(at(&mut app, "Ben: Hallo").is_some() && at(&mut app, "Neuer Kommentar").is_some());
+    assert!(at(&mut app, "Ben (05.01.2026 09:12): Hallo").is_some() && at(&mut app, "Neuer Kommentar").is_some());
 }
 
 #[test]
