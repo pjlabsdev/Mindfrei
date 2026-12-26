@@ -12,6 +12,32 @@ pub fn fold_button_pos(p: &Placed, r: Rect, style: &crate::model::MapStyle) -> P
     }
 }
 
+/// Zerlegt ein Stück ohne Leerzeichen, das weit über die Zeile hinausgeht, etwa eine lange Adresse oder einen
+/// japanischen Satz. Lange Wörter bleiben ganz, der Punkt wird dafür etwas breiter.
+fn cut_long(line: String, max: f32, width: &dyn Fn(&str) -> f32, out: &mut Vec<String>) {
+    if line.contains(' ') || line.chars().nth(40).is_none() || width(&line) <= 2.0 * max {
+        return out.push(line);
+    }
+    let sticks = |c: char| matches!(c, '\u{300}'..='\u{36F}' | '\u{200D}' | '\u{FE0E}' | '\u{FE0F}' | '\u{20E3}' | '\u{1F3FB}'..='\u{1F3FF}');
+    let mut buf = [0u8; 4];
+    // Anfang der Zeile, beste Stelle zum Trennen und Breiten bis hier und bis dorthin
+    let (mut start, mut good, mut w, mut good_w, mut last) = (0, 0, 0.0, 0.0, ' ');
+    for (i, c) in line.char_indices() {
+        let cw = width(c.encode_utf8(&mut buf));
+        if w + cw > max && i > start && !sticks(c) && last != '\u{200D}' {
+            let (at, at_w) = if good_w > 0.6 * max { (good, good_w) } else { (i, w) };
+            out.push(line[start..at].to_string());
+            (start, w, good_w) = (at, w - at_w, 0.0);
+        }
+        w += cw;
+        last = c;
+        if matches!(c, '/' | '?' | '&' | '=' | '-' | '_' | '.' | ',' | ';' | ':' | '、' | '。') {
+            (good, good_w) = (i + c.len_utf8(), w);
+        }
+    }
+    out.push(line[start..].to_string());
+}
+
 /// Bricht Text an Wortgrenzen um. Harte Zeilenumbrüche bleiben erhalten.
 pub fn wrap_text(text: &str, max: f32, width: &dyn Fn(&str) -> f32) -> Vec<String> {
     let mut out = Vec::new();
@@ -19,7 +45,7 @@ pub fn wrap_text(text: &str, max: f32, width: &dyn Fn(&str) -> f32) -> Vec<Strin
         // passt der ganze Absatz, gilt das auch für jeden Anfang davon: eine Messung statt einer je Wort
         // (führende Leerzeichen fallen beim Umbruch weg, daher dort wortweise)
         if !para.contains(' ') || (!para.starts_with(' ') && width(para) <= max) {
-            out.push(para.to_string());
+            cut_long(para.to_string(), max, width, &mut out);
             continue;
         }
         // Breite eines Zeilenanfangs aus Wortbreiten schätzen (die werden über alle Punkte
@@ -46,7 +72,7 @@ pub fn wrap_text(text: &str, max: f32, width: &dyn Fn(&str) -> f32) -> Vec<Strin
                 (guess > max, guess)
             };
             if wide {
-                out.push(std::mem::replace(&mut line, word.to_string()));
+                cut_long(std::mem::replace(&mut line, word.to_string()), max, width, &mut out);
                 est = width(word);
                 words = 1;
             } else {
@@ -55,7 +81,7 @@ pub fn wrap_text(text: &str, max: f32, width: &dyn Fn(&str) -> f32) -> Vec<Strin
                 words += 1;
             }
         }
-        out.push(line);
+        cut_long(line, max, width, &mut out);
     }
     if out.is_empty() {
         out.push(String::new());
