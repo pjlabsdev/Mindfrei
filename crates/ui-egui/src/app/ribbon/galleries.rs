@@ -269,6 +269,7 @@ pub(super) fn design_style(base: &crate::model::MapStyle, d: &crate::theme::Desi
     st.palette = None;
     st.theme = Some(d.theme.to_string());
     st.shape = d.shape;
+    st.main_shape = None;
     st.line = d.line;
     st.rainbow = d.rainbow;
     st.colored_lines = d.colored_lines;

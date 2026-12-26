@@ -54,7 +54,7 @@ Le ruban regroupe toutes les commandes en onglets. Chaque onglet comporte des gr
 - **Accueil :** Annuler, Presse-papiers, Police, Paragraphe, Styles et Modification.
 - **Insertion :** sujets, liaisons, contenus comme notes, tâches ou formules, tableau, illustrations (image, clipart, icônes), en-tête et pied de page.
 - **Mise en page :** thèmes de design, couleurs, police de la carte, page et papier, arrière-plan de la page.
-- **Disposition :** agencement des branches, espacement, forme et tracé des lignes.
+- **Disposition :** agencement des branches, espacement, forme et tracé des lignes. La forme vaut pour tous les sujets sauf le sujet central ; dans l’onglet **Format**, vous donnez sa propre forme à un seul sujet.
 - **Révision :** orthographe, compter les mots, commentaires, versions et protection.
 - **Affichage :** carte mentale, plan, Gantt, brainstorming, Kanban, focus, clair et sombre, options d’affichage, zoom, replier et déplier et macros.
 - **Diapositives :** créer, ordonner et présenter des diapositives.

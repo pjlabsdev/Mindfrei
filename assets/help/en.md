@@ -54,7 +54,7 @@ The ribbon groups all commands into tabs. Each tab has groups, for example “Cl
 - **Home:** Undo, Clipboard, Font, Paragraph, Styles and Editing.
 - **Insert:** topics, connections, content such as notes, tasks or formulas, table, illustrations (picture, clip art, icons), header and footer.
 - **Layout:** design themes, colors, map font, page and paper, page background.
-- **Arrange:** arrangement of the branches, spacing, shape and line style.
+- **Arrange:** arrangement of the branches, spacing, shape and line style. The shape applies to all topics except the central one; give a single topic its own shape on the **Format** tab.
 - **Review:** spelling, word count, comments, versions and protection.
 - **View:** mind map, outline, Gantt, brainstorming, Kanban, focus, light and dark, show settings, zoom, collapse and expand and macros.
 - **Slides:** create, arrange and present slides.

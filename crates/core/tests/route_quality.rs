@@ -122,7 +122,7 @@ fn branches(m: &Map, l: &Layout) -> Vec<(NodeId, NodeId, Vec<P>)> {
         } else if let Some(path) = l.path(p.id) {
             out.push((par, p.id, points(path)));
         } else if let (Dir::List | Dir::ListUp, Some(pp)) = (p.dir, l.get(par)) {
-            if let Some((a, b)) = route::edge_points(pp, p, m.style.shape) {
+            if let Some((a, b)) = route::edge_points(pp, p, &m.style) {
                 // gemeinsamer Stamm der Liste: je Unterpunkt nur das Stück ab dem vorigen
                 let up = p.dir == Dir::ListUp;
                 let from = trunk.iter().filter(|t| t.0 == par && t.1 == up).map(|t| t.2).fold(a.1, |m, y| if up { m.min(y) } else { m.max(y) });

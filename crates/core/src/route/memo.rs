@@ -128,7 +128,7 @@ pub(super) fn route_keys(layout: &Layout, map: &Map) -> (u64, u64) {
     // schneller Hash (in jedem Bild über alle Punkte); Kollisionen sind bei 64 Bit praktisch ausgeschlossen
     let mut k = FastHash(0);
     let mut s = FastHash(0);
-    (map.style.shape as u8, layout.placed.len(), map.arrows.len()).hash(&mut s);
+    (map.style.shape as u8, map.style.main_shape.map(|m| m as u8), layout.placed.len(), map.arrows.len()).hash(&mut s);
     for p in &layout.placed {
         let n = &map.nodes[p.id];
         (p.id, n.parent, p.dir as u8, p.depth, layout.link(p.id).is_some()).hash(&mut s);

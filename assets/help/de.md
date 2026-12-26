@@ -54,7 +54,7 @@ Das Menüband bündelt alle Befehle in Registern. Jedes Register hat Gruppen, zu
 - **Start:** Rückgängig, Zwischenablage, Schriftart, Absatz, Formatvorlagen und Bearbeiten.
 - **Einfügen:** Punkte, Verbindungen, Inhalte wie Notiz, Aufgabe oder Formel, Tabelle, Illustrationen (Bild, Clipart, Symbole), Kopf- und Fußzeile.
 - **Layout:** Designvorlagen, Farben, Schrift der Map, Seite und Papier, Seitenhintergrund.
-- **Gestalten:** Anordnung der Äste, Abstände, Form und Linienführung.
+- **Gestalten:** Anordnung der Äste, Abstände, Form und Linienführung. Die Form gilt für alle Themen außer dem zentralen; einem einzelnen Thema geben Sie im Register **Format** eine eigene.
 - **Überprüfen:** Rechtschreibung, Wörter zählen, Kommentare, Versionen und Schutz.
 - **Ansicht:** Mindmap, Gliederung, Gantt, Brainstorming, Kanban, Fokus, Hell und Dunkel, Anzeigen, Zoom, Ein- und Ausklappen und Makros.
 - **Folien:** Folien anlegen, ordnen und präsentieren.

@@ -16,7 +16,7 @@ impl Scene<'_> {
 
     /// Weder eigene Form noch Design noch Ebene geben dem Thema eine Füllung.
     pub(super) fn unfilled(&self, p: &Placed) -> bool {
-        node_shape(self.map, &self.map.nodes[p.id]).is_none() && design_of(self.map).map_or(p.depth >= 2, |(x, _)| x.level(p.depth, p.dir == Dir::Free).fill.is_none())
+        node_shape(self.map, &self.map.nodes[p.id], p.depth).is_none() && design_of(self.map).map_or(p.depth >= 2, |(x, _)| x.level(p.depth, p.dir == Dir::Free).fill.is_none())
     }
 
     /// Fläche und Umriss nach eigener Form, Design oder Ebene; liefert die Textfarbe dazu.
@@ -33,12 +33,17 @@ impl Scene<'_> {
         let no_fill = crate::theme::is_no_color(n.background.as_deref());
         let bg = self.own_fill(p);
         let plain_text = if n.link.is_some() { t.link } else { t.text };
-        let own_shape = node_shape(map, n);
+        let own_shape = node_shape(map, n, d);
         let outline = own_shape.and_then(|k| shape_outline(k, r));
-        let own = own_shape.filter(|_| d > 0 || outline.is_some()).map(|k| {
+        let own = own_shape.map(|k| {
             // eigene Form: Füllung wie Hauptthemen (bzw. Hintergrundfarbe), Rand in Astfarbe
-            let fill = if no_fill { Color32::TRANSPARENT } else { bg.unwrap_or(if d <= 1 || free { col } else { mix(t.background, col, if t.dark { 0.22 } else { 0.12 }) }) };
+            let fill = if no_fill || (d == 1 && bg.is_none() && branch_uncolored(map, p.id)) { Color32::TRANSPARENT } else { bg.unwrap_or(if d <= 1 || free { col } else { mix(t.background, col, if t.dark { 0.22 } else { 0.12 }) }) };
             let lw = 1.6 * z.sqrt();
+            // ohne Kasten: nur eine selbst gewählte Farbe liegt hinter dem Text
+            let bare = matches!(k, "underline" | "plain");
+            if let Some(b) = bg.filter(|_| bare) {
+                pen.rect(r, 4.0 * z, b, None);
+            }
             match (&outline, k) {
                 (Some(pts), k) => {
                     if convex(k) {
@@ -64,7 +69,7 @@ impl Scene<'_> {
                 }
                 _ => pen.rect(r, 7.0 * z, fill, Some((lw, col))),
             }
-            if fill.a() == 0 { plain_text } else { on(fill) }
+            if fill.a() == 0 || (bare && bg.is_none()) { plain_text } else { on(fill) }
         });
         if let Some(c) = own {
             c
@@ -94,7 +99,7 @@ impl Scene<'_> {
             }
         } else {
             let tint = mix(t.background, col, if t.dark { 0.22 } else { 0.12 });
-            let fill = if no_fill { Color32::TRANSPARENT } else { bg.unwrap_or(tint) };
+            let fill = if no_fill || (d == 1 && bg.is_none() && branch_uncolored(map, p.id)) { Color32::TRANSPARENT } else { bg.unwrap_or(tint) };
             let lw = (if d == 2 { 2.0 } else { 1.4 }) * z.sqrt();
             match shape {
                 Shape::Underline => {
@@ -124,7 +129,7 @@ impl Scene<'_> {
     pub(super) fn node_outline(&self, p: &Placed, r: Rect) -> (f32, Option<Vec<Pos2>>) {
         let z = self.z;
         let round = r.height() / 2.0;
-        if let Some(k) = node_shape(self.map, &self.map.nodes[p.id]) {
+        if let Some(k) = node_shape(self.map, &self.map.nodes[p.id], p.depth) {
             let corner = match k {
                 "capsule" => capsule_radius(r, p.depth, z),
                 "rect" => 1.5 * z,

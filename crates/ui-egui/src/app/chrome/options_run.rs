@@ -243,7 +243,7 @@ impl Mindfrei {
                     || ends("grid.kind.", st.grid_setup.kind.id())
                     || ends("grid.anchor.", st.grid_setup.anchor.id())
                     || ends("grid.major.", &st.grid_setup.major.to_string())
-                    || ends("style.shape.", st.shape.id()) || ends("style.line.", st.line.id()) || ends("layout.kind.", st.layout.id()) || ends("style.texture.", st.texture.as_deref().unwrap_or("-"))
+                    || ends("style.shape.", st.one_shape().map_or("-", |s| s.id())) || ends("style.line.", st.line.id()) || ends("layout.kind.", st.layout.id()) || ends("style.texture.", st.texture.as_deref().unwrap_or("-"))
             }
         }
     }

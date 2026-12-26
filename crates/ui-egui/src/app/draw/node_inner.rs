@@ -19,7 +19,6 @@ impl Scene<'_> {
         let d = p.depth;
         let bold = is_bold(map, p.id, d);
         let fs = node_font(map, p.id, d);
-        let shape = map.style.shape;
         let free = p.dir == Dir::Free;
 
         if self.hits.contains(&p.id) {
@@ -279,7 +278,7 @@ impl Scene<'_> {
         }
         // Einklapp-Knopf
         if !n.children.is_empty() && p.id != self.layout.root {
-            let c = fold_button_pos(p, r, shape);
+            let c = fold_button_pos(p, r, &map.style);
             if n.folded {
                 pen.circle(c, 9.0 * z.sqrt(), col, None);
                 pen.text(c, Align2::CENTER_CENTER, &n.children.len().to_string(), 10.0 * z.sqrt(), true, Color32::WHITE);
