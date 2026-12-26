@@ -68,4 +68,25 @@ mod tests {
         assert!((scrolled(200, 100, MouseWheelUnit::Line, 1.0) - 2.0 * line).abs() < 0.5);
         assert!((scrolled(200, 50, MouseWheelUnit::Point, 30.0) - 15.0).abs() < 0.5);
     }
+
+    /// Mit einem Finger über die leere Fläche oder einen nicht ausgewählten Punkt.
+    #[test]
+    fn one_finger_pans_when_wanted() {
+        for on in [true, false] {
+            let mut p = surfaces::start(|_| {});
+            p.app.beh.finger_pans = on;
+            p.frames(vec![], 2);
+            let at = p.app.canvas_rect.unwrap_or(p.ctx.content_rect()).left_top() + vec2(300.0, 40.0);
+            let touch = |phase, pos| Event::Touch { device_id: egui::TouchDeviceId(1), id: egui::TouchId(1), phase, pos, force: None };
+            let button = |pos, pressed| Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Modifiers::NONE };
+            let before = p.app.pan;
+            p.frames(vec![touch(TouchPhase::Start, at), Event::PointerMoved(at), button(at, true)], 1);
+            for i in 1..5 {
+                let to = at + vec2(10.0, 15.0) * i as f32;
+                p.frames(vec![touch(TouchPhase::Move, to), Event::PointerMoved(to)], 1);
+            }
+            assert_eq!((p.app.pan - before).length() > 30.0, on, "{:?}", p.app.pan - before);
+            assert_eq!(p.app.marquee.is_some(), !on);
+        }
+    }
 }

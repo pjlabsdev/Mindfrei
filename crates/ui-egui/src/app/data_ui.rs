@@ -29,7 +29,7 @@ struct Faded {
 /// Bereich links neben der Arbeitsfläche.
 pub(super) enum Pane {
     Filter,
-    Rules(rule_list::Editor),
+    Rules(Box<rule_list::Editor>),
     Duplicates(lists::Duplicates),
     Backlinks,
     Sources(String),
