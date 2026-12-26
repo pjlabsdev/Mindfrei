@@ -133,6 +133,14 @@ pub(super) fn wake_front(ctx: &egui::Context) {
     refresh(ctx);
 }
 
+/// Aus jedem Thread: Jedes Fenster zeichnet sich neu.
+#[cfg(target_os = "linux")]
+pub(super) fn wake_all(ctx: &egui::Context) {
+    let ids = OPEN.lock().unwrap_or_else(PoisonError::into_inner).clone();
+    ids.into_iter().for_each(|id| ctx.request_repaint_of(id));
+    ctx.request_repaint_of(ViewportId::ROOT);
+}
+
 /// Lässt das erste Fenster die Liste der Fenster neu lesen, auch wenn es versteckt ist.
 fn refresh(ctx: &egui::Context) {
     ctx.send_viewport_cmd_to(ViewportId::ROOT, ViewportCommand::RequestPaintWhileHidden);
@@ -194,13 +202,16 @@ pub fn window() -> ViewportBuilder {
     }
 }
 
-/// Ein Fenster wie das gezeigte, ein Stück versetzt.
+/// Ein Fenster wie das gezeigte, ein Stück versetzt; aus einem maximierten wieder ein maximiertes.
 fn beside(ctx: &egui::Context) -> ViewportBuilder {
-    let (inner, outer, screen, whole) = ctx.input(|i| {
+    let (inner, outer, screen, maximized, whole) = ctx.input(|i| {
         let v = i.viewport();
-        (v.inner_rect, v.outer_rect, v.monitor_size, v.maximized == Some(true) || v.fullscreen == Some(true))
+        (v.inner_rect, v.outer_rect, v.monitor_size, v.maximized == Some(true), v.fullscreen == Some(true))
     });
     let w = window();
+    if maximized && !whole {
+        return w.with_maximized(true);
+    }
     let Some(size) = inner.map(|r| r.size()).filter(|s| !whole && s.x >= 760.0 && s.y >= 500.0) else { return w };
     let w = w.with_inner_size(size);
     let at = outer.map(|r| r.min + STEP);
@@ -213,7 +224,11 @@ fn beside(ctx: &egui::Context) -> ViewportBuilder {
 
 /// Wayland kann Fenster nicht verstecken.
 fn cannot_hide() -> bool {
-    cfg!(target_os = "linux") && ["WAYLAND_DISPLAY", "WAYLAND_SOCKET"].iter().any(|v| std::env::var_os(v).is_some_and(|v| !v.is_empty()))
+    cfg!(target_os = "linux") && on_wayland()
+}
+
+pub(super) fn on_wayland() -> bool {
+    ["WAYLAND_DISPLAY", "WAYLAND_SOCKET"].iter().any(|v| std::env::var_os(v).is_some_and(|v| !v.is_empty()))
 }
 
 impl Slot {
@@ -440,6 +455,8 @@ impl eframe::App for Windows {
 
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
         one_program::resign();
+        #[cfg(target_os = "linux")]
+        drops::wayland::stop();
         let (slots, printing) = desk(|d| (std::mem::take(&mut d.slots), std::mem::take(&mut d.printing)));
         for mut app in slots.into_iter().filter_map(|s| s.app).chain(printing) {
             app.finish_printing(std::time::Duration::from_secs(20));

@@ -31,6 +31,7 @@ pub(super) fn spelling(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     band(ui, k, "AutoKorrektur");
     check(ui, k, &mut app.beh.auto_symbols, "Zeichenfolgen durch Symbole ersetzen", Some("Beim Schreiben wird (c) zu ©, --> zu → und ... zu …. ⌘Z gleich danach stellt das Getippte wieder her."));
     check(ui, k, &mut app.beh.auto_capitals, "Zwei Großbuchstaben am Wortanfang korrigieren", Some("Aus „ZWei“ wird „Zwei“. Abkürzungen wie „PCs“ und „MBit“ bleiben."));
+    check(ui, k, &mut app.beh.auto_quotes, "Gerade Anführungszeichen durch typografische ersetzen", Some("Beim Schreiben wird \"so\" zu „so“ und geht's zu geht’s. Welche Zeichen es sind, richtet sich nach der Sprache des Wörterbuchs."));
 }
 
 pub(super) fn language(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {

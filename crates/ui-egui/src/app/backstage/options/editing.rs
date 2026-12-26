@@ -37,6 +37,13 @@ pub(super) fn editing(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         .info("Gilt für Zellen aus Excel und anderen Tabellenprogrammen. Ist eine Tabelle im Punkt ausgewählt, kommen sie immer in deren Zellen.")
         .select(ui, k, &mut app.beh.paste_cells, &[(PasteCells::Table, "Als Tabelle"), (PasteCells::Outline, "Als Gliederung"), (PasteCells::Ask, "Jedes Mal fragen")]);
     Row::new("Bild aus der Zwischenablage einfügen:").select(ui, k, &mut app.beh.paste_image, &[(PasteImage::Topic, "In das gewählte Thema"), (PasteImage::Child, "Als neuer Unterpunkt")]);
+    check(
+        ui,
+        k,
+        &mut app.beh.paste_spacing,
+        "Beim Einfügen fehlendes Leerzeichen nach einem Satz ergänzen",
+        Some("Gilt beim Schreiben in einem Punkt, wenn Text direkt hinter einen Punkt, ein Ausrufezeichen oder ein Fragezeichen kommt. Adressen und Zahlen bleiben unverändert."),
+    );
 
     band(ui, k, "Bilder und Links");
     let mut shrink = app.beh.image_edge > 0;

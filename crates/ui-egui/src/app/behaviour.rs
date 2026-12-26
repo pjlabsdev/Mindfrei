@@ -177,6 +177,10 @@ pub(super) struct Behaviour {
     pub(super) auto_symbols: bool,
     /// beim Schreiben zwei Großbuchstaben am Wortanfang korrigieren
     pub(super) auto_capitals: bool,
+    /// beim Schreiben gerade Anführungszeichen durch die der Sprache ersetzen
+    pub(super) auto_quotes: bool,
+    /// fehlt beim Einfügen das Leerzeichen nach dem Satzende, eins ergänzen
+    pub(super) paste_spacing: bool,
     /// ein PDF nach dem Erstellen gleich öffnen
     pub(super) open_pdf: bool,
     /// neue und geöffnete Mindmaps bekommen ein eigenes Fenster, statt die offene zu ersetzen
@@ -215,6 +219,8 @@ impl Default for Behaviour {
             mini: MiniBar::default(),
             auto_symbols: true,
             auto_capitals: true,
+            auto_quotes: true,
+            paste_spacing: true,
             open_pdf: true,
             own_window: true,
             save_dir: None,
@@ -287,7 +293,11 @@ impl Mindfrei {
         // größer als eine Tabelle sein darf: dann lieber als Gliederung als gar nicht
         let fits = how != "table" || crate::model::parse_table(&crate::model::clean_text(&t)).is_ok();
         let how = if fits { how } else { "outline" };
-        if let Some(v) = self.exec("edit.paste", json!({"text": t, "as": how, "links": links})) {
+        let mut p = json!({"text": t, "as": how, "links": links});
+        if let Some(html) = self.clip.html.take().filter(|_| how == "outline") {
+            p["html"] = html.into();
+        }
+        if let Some(v) = self.exec("edit.paste", p) {
             self.status = match (how, fits) {
                 ("table", _) => crate::i18n::tr("Tabelle eingefügt").into(),
                 (_, true) => format!("{} eingefügt", v["inserted"]),
@@ -301,7 +311,7 @@ impl Mindfrei {
     pub(super) fn paste_ask_dialog(&mut self, ctx: &egui::Context) {
         use dialog::{Dialog, Role};
         let Some(t) = self.paste_ask.clone() else { return };
-        let cells = mindfrei_core::table::is_cells(&t);
+        let cells = self.pasted_cells(&t);
         let lines = t.lines().filter(|l| !l.trim().is_empty()).count();
         let mut d = Dialog::new(crate::i18n::tr("Text einfügen")).id("text_einfuegen").width(400.0);
         if cells {

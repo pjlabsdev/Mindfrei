@@ -872,6 +872,45 @@ fn a_file_changed_elsewhere_is_not_overwritten_silently() {
     std::fs::remove_dir_all(dir).unwrap();
 }
 
+/// Anzeigeprogramme zeigen im Fenster den Titel der Mindmap statt des Dateinamens.
+#[test]
+fn the_pdf_carries_the_title() {
+    let mut a = app(sample_map(LayoutKind::Mindmap));
+    let root = a.s.map.root;
+    for (topic, title) in [("Übersicht\n2026 (Entwurf)", "Übersicht 2026 (Entwurf)"), ("Plan", "Plan")] {
+        a.s.map.nodes[root].text = topic.into();
+        let pdf = a.export_pages("pdf", &Default::default()).unwrap().remove(0);
+        let doc = lopdf::Document::load_mem(&pdf).unwrap();
+        let info = doc.trailer.get(b"Info").and_then(|i| doc.dereference(i)).unwrap().1.as_dict().unwrap();
+        assert_eq!(lopdf::decode_text_string(info.get(b"Title").unwrap()).unwrap(), title);
+        let shown = doc.catalog().unwrap().get(b"ViewerPreferences").unwrap().as_dict().unwrap().get(b"DisplayDocTitle").unwrap();
+        assert!(shown.as_bool().unwrap());
+        assert_eq!(doc.get_pages().len(), 1);
+    }
+    // was sich nicht lesen lässt, bleibt unverändert
+    assert_eq!(titled_pdf(b"kein PDF".to_vec(), "x"), b"kein PDF");
+}
+
+/// Im Dateimanager verschoben oder gelöscht: fragen, statt am alten Ort eine zweite Datei anzulegen.
+#[test]
+fn a_file_moved_elsewhere_does_not_come_back_silently() {
+    let dir = std::env::temp_dir().join(format!("mindfrei-verschoben-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir(&dir).unwrap();
+    let f = dir.join("plan.mm");
+    let mut a = app(Map::new("Plan"));
+    a.s.save_to(f.clone()).unwrap();
+    std::fs::rename(&f, dir.join("woanders.mm")).unwrap();
+    a.exec("node.addMain", json!({"text": "Neu"}));
+    assert!(!a.save(false) && a.disk_conflict && a.disk_gone && a.s.dirty && !f.exists());
+    a.resolve_disk_conflict(Decision::Cancel);
+    assert!(!f.exists() && a.s.dirty && a.autosave_pause_until.is_infinite());
+    assert!(!a.save(false) && a.disk_gone);
+    a.resolve_disk_conflict(Decision::Discard);
+    assert!(f.exists() && !a.s.dirty && a.autosave_pause_until == 0.0);
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
 /// Neues Thema mit Esc abbrechen, während die Übersichtskarte offen ist: sie zeichnete den
 /// zurückgenommenen Punkt noch und stürzte ab.
 #[test]

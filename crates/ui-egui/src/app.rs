@@ -90,6 +90,7 @@ mod output;
 mod edit_menu;
 mod editing;
 mod exact;
+mod feel;
 mod in_turn;
 mod notch;
 mod shortcuts;
@@ -98,6 +99,7 @@ mod measure;
 mod bend_drag;
 mod drag_group;
 mod drags;
+mod drops;
 mod canvas;
 mod still;
 mod confirm;
@@ -292,6 +294,9 @@ pub struct Mindfrei {
     ctx: Option<egui::Context>,
     sel_arrow: Option<usize>,
     auto_fix: auto_fix::AutoFix,
+    dropped: drops::Dropped,
+    /// zuletzt geändertes Format, für Vorleseprogramme
+    said: Option<(NodeId, String)>,
     link_from: Option<NodeId>,
     /// Umschalt+Pfeil: die Punkte, über die die Auswahl vom Ausgangspunkt aus gewachsen ist
     extended: Vec<NodeId>,
@@ -335,6 +340,8 @@ pub struct Mindfrei {
     autosave_pause_until: f64,
     /// Speichern ist gescheitert, weil ein anderes Programm die Datei geändert hat: Rückfrage offen
     disk_conflict: bool,
+    /// … und zwar, weil sie nicht mehr an ihrem Ort liegt
+    disk_gone: bool,
     last_heartbeat: f64,
     drag_moving: bool,
     /// Ganze Map wird gezogen: bisheriger Versatz in Weltkoordinaten

@@ -1,4 +1,10 @@
 use super::*;
+use crate::matching::{replace, Matching};
+
+/// Text nach dem Ersetzen; `None`, wenn nichts zu ersetzen war
+fn text_of(t: &str, find: &str, rep: &str, all: bool, how: Matching) -> Option<String> {
+    replace(t, find, rep, all, how).map(|r| r.0)
+}
 
 const ANY: Matching = Matching { case: false, word: false };
 const CASE: Matching = Matching { case: true, word: false };
@@ -13,7 +19,7 @@ fn replace_counts_occurrences_including_notes() {
     assert_eq!(s.map.nodes[id].text, "İ aa aa aa");
     assert_eq!(s.map.nodes[id].note, "aa aa");
     assert_eq!(s.undo.len(), 1);
-    assert_eq!(replace_counted("AAa", "A", "A", true, CASE).unwrap().1, 2);
+    assert_eq!(replace("AAa", "A", "A", true, CASE).unwrap().1, 2);
 }
 
 #[test]
@@ -38,10 +44,10 @@ fn table_paste_preserves_quotes_and_rolls_back_invalid_input() {
 
 #[test]
 fn unicode_replace() {
-    assert_eq!(replace_text("İstanbul x", "x", "y", true, ANY).as_deref(), Some("İstanbul y"));
-    assert_eq!(replace_text("ẞtraße groß", "groß", "klein", true, ANY).as_deref(), Some("ẞtraße klein"));
-    assert_eq!(replace_text("Kelvin K k", "k", "_", true, ANY).as_deref(), Some("_elvin _ _"));
-    assert_eq!(replace_text("aXbXc", "x", "-", false, ANY).as_deref(), Some("a-bXc"));
+    assert_eq!(text_of("İstanbul x", "x", "y", true, ANY).as_deref(), Some("İstanbul y"));
+    assert_eq!(text_of("ẞtraße groß", "groß", "klein", true, ANY).as_deref(), Some("ẞtraße klein"));
+    assert_eq!(text_of("Kelvin K k", "k", "_", true, ANY).as_deref(), Some("_elvin _ _"));
+    assert_eq!(text_of("aXbXc", "x", "-", false, ANY).as_deref(), Some("a-bXc"));
 }
 
 #[test]
@@ -64,13 +70,13 @@ fn bad_ids_are_errors() {
 #[test]
 fn whole_words_only() {
     let word = Matching { word: true, ..ANY };
-    let all = |t: &str, find: &str| replace_text(t, find, "_", true, word);
+    let all = |t: &str, find: &str| text_of(t, find, "_", true, word);
     assert_eq!(all("Rad, Radweg, Fahrrad, rad", "rad").as_deref(), Some("_, Radweg, Fahrrad, _"));
     assert_eq!(all("Übung übungen", "übung").as_deref(), Some("_ übungen"));
     assert_eq!(all("ba a a", "a a").as_deref(), Some("ba _"), "die erste Stelle beginnt mitten im Wort");
     assert_eq!(all("C++ und C++11", "c++").as_deref(), Some("_ und _11"), "nach einem Pluszeichen endet das Wort");
     assert_eq!(all("Radweg", "rad"), None);
-    assert_eq!(replace_text("Rad rad", "rad", "_", true, Matching { case: true, word: true }).as_deref(), Some("Rad _"));
+    assert_eq!(text_of("Rad rad", "rad", "_", true, Matching { case: true, word: true }).as_deref(), Some("Rad _"));
     let mut s = Session::new(Map::new("Rad Radweg"));
     let v = s.execute("edit.replace", json!({"find": "rad", "replace": "Bus", "wholeWord": true})).unwrap();
     assert_eq!((v["replaced"].as_u64(), s.map.nodes[s.map.root].text.as_str()), (Some(1), "Bus Radweg"));

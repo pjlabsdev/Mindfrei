@@ -149,13 +149,19 @@ impl Mindfrei {
             accent::set_base(accent::resolve(self.ui_accent.as_deref()));
             self.style_dirty = true;
         }
+        if regain || self.applied_accent.is_none() {
+            feel::refresh(ctx);
+        }
         self.applied_accent = Some((self.ui_accent.clone(), focused));
         syslook::set_tips(ctx, self.beh.tip_buttons, self.beh.tip_icons, self.beh.tip_delay);
-        motion::set(self.animations);
-        if self.applied_anim != Some(self.animations) {
-            let t = if self.animations { 0.12 } else { 0.0 };
+        // wer im System Bewegungen reduziert, sieht auch hier keine
+        let feel = feel::now();
+        let moving = self.animations && !feel.calm;
+        motion::set(moving);
+        if self.applied_anim != Some(moving) {
+            let t = if moving { 0.12 } else { 0.0 };
             ctx.all_styles_mut(|s| s.animation_time = t);
-            self.applied_anim = Some(self.animations);
+            self.applied_anim = Some(moving);
         }
         if self.style_dirty || self.applied_dark != Some(dark) {
             self.apply_style(ctx);
@@ -163,6 +169,7 @@ impl Mindfrei {
             self.applied_anim = None;
             self.style_dirty = false;
         }
+        feel::apply(ctx, feel);
         // Das Programm-Icon folgt nur dem System (hell/dunkel), nie der Einstellung der Oberfläche.
         // Ab dem zweiten Bild, damit eframe sein Start-Icon schon gesetzt hat.
         #[cfg(not(target_arch = "wasm32"))]
@@ -360,6 +367,7 @@ impl Mindfrei {
             spell_lang: self.spell_lang.clone(),
             designs: self.designs.clone(),
             recent_colors: self.recent_colors.clone(),
+            recent_fonts: ribbon::recent_fonts(),
             show_panel: self.show_panel,
             pane_page: self.pane_page,
             behaviour: self.beh.clone(),

@@ -1,6 +1,7 @@
 //! Befehle zum Gestalten und Ordnen sowie Abfragen.
 
 use super::*;
+use crate::matching::{replace, Matching};
 
 pub(super) fn specs() -> Vec<CommandSpec> {
     vec![
@@ -226,7 +227,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             let on = |key: &str| p.get(key).and_then(Json::as_bool).unwrap_or(false);
             let how = Matching { case: on("matchCase"), word: on("wholeWord") };
             let notes = on("notes");
-            let replace_in = |t: &str| replace_counted(t, &find, &rep, all, how);
+            let replace_in = |t: &str| replace(t, &find, &rep, all, how);
             let mut count = 0;
             // gesperrte Treffer bleiben unverändert und werden gemeldet
             let mut locked = Vec::new();

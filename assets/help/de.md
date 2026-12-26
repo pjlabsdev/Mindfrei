@@ -85,7 +85,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 - Die Map liegt auf einer Arbeitsfläche, die Sie mit der rechten Maustaste, mit gedrückter Leertaste oder mit den Scrollbalken verschieben.
 - `⌘` plus Mausrad zoomt, auf dem Trackpad auch das Zusammenziehen mit zwei Fingern.
 - Ziehen im Leeren zieht einen Auswahlrahmen auf (in den Einstellungen umstellbar auf Verschieben der Fläche).
-- Ein Rechtsklick auf einen Punkt oder ins Leere öffnet ein Kontextmenü mit den passenden Befehlen. Beim Punkt stehen Ausschneiden, Kopieren und Einfügen oben, darunter Text, **Hinzufügen** (Link, Kommentar, Notiz …), **Schriftart …** und **Absatz …**; hat er ein Bild, auch **Bild ändern …** und **Bild speichern …**.
+- Ein Rechtsklick auf einen Punkt oder ins Leere öffnet ein Kontextmenü mit den passenden Befehlen. Beim Punkt stehen Ausschneiden, Kopieren und Einfügen oben, darunter Text, **Hinzufügen** (Link, Kommentar, Notiz …), **Schriftart …** und **Absatz …**; hat er ein Bild, auch **Bild ändern …** und **Bild speichern …**. Auf dem Mac geht es auch mit gedrückter Ctrl-Taste und einem Klick.
 - Über dem ausgewählten Punkt erscheint eine kleine Formatleiste mit Schrift, Größe, Fett und Farbe. An den Punkten an ihrem linken Rand ziehen Sie sie an einen festen Platz, ein Doppelklick darauf holt sie zurück an den Punkt. Der Knopf rechts klappt sie auf einen Kreis ein, ein Klick auf den Kreis klappt sie wieder auf. Ein- und ausschalten lässt sie sich unter **Ansicht › Formatleiste**, mit einem Rechtsklick auf die leere Arbeitsfläche (**Formatleiste ein/aus**) oder in den Einstellungen unter **Allgemein**.
 
 ## Statusleiste und Seitenleiste
@@ -139,7 +139,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 
 ## Kopieren, Einfügen, Duplizieren
 
-- `⌘C`, `⌘X` und `⌘V` kopieren, schneiden aus und fügen ein, jeweils mit allen Unterpunkten. Kopierte Punkte kommen auch als eingerückter Text in die Zwischenablage, so dass Sie sie in andere Programme einfügen können.
+- `⌘C`, `⌘X` und `⌘V` kopieren, schneiden aus und fügen ein, jeweils mit allen Unterpunkten. Kopierte Punkte kommen auch als eingerückter Text in die Zwischenablage, so dass Sie sie in andere Programme einfügen können. Textverarbeitungen wie Word machen daraus eine echte Aufzählung mit Ebenen. Umgekehrt behalten Listen aus Word, LibreOffice oder dem Browser beim Einfügen ihre Ebenen.
 - Text aus anderen Programmen wird beim Einfügen zur Gliederung: Jede Zeile ein Punkt, Einrückungen ergeben Unterpunkte. In den Einstellungen wählen Sie stattdessen „Als ein Punkt“ oder „Jedes Mal fragen“. Kopierte Zellen aus Excel werden eine Tabelle in einem neuen Punkt. Eine eingefügte Webadresse wird gleich ein Link.
 - **Inhalte einfügen** (Start › Einfügen) fragt, wie eingefügt wird: als Gliederung, als Tabelle, als ein einziger Punkt oder als reiner Text. `⇧⌥⌘V` fügt gleich nur den Text ein.
 - **Kopieren als** und **Einfügen als** (Rechtsklick auf den Punkt oder Start › Zwischenablage, Pfeil neben dem Knopf): Kopieren Sie nur den Text, nur das Thema ohne Unterpunkte oder einen einzelnen Inhalt wie Notiz, Link, Bild oder Tabelle. Beim Einfügen behalten Sie alles bei, übernehmen das Format des Ziels, setzen nur den Text ein oder lassen die Unterpunkte weg. Was `⌘C` und `⌘V` tun, stellen Sie in den Einstellungen ein.
@@ -169,7 +169,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 - Die `Leertaste` klappt den Ast des ausgewählten Punkts ein oder aus. Eingeklappte Punkte zeigen ein kleines Plus mit der Zahl der versteckten Punkte.
 - **Ansicht › Alles einklappen** und **Alles ausklappen** wirken auf die ganze Map, **Ast einklappen** daneben nur auf den ausgewählten Punkt.
 
-Mit einem Vorleseprogramm (VoiceOver, Sprachausgabe von Windows, NVDA, Orca) hören Sie beim Wandern mit den Pfeiltasten den gewählten Punkt mit seiner Ebene und der Zahl seiner Unterpunkte, dazu jeden Hinweis. Felder und Schaltflächen nennen ihren Namen.
+Mit einem Vorleseprogramm (VoiceOver, Sprachausgabe von Windows, NVDA, Orca) hören Sie beim Wandern mit den Pfeiltasten den gewählten Punkt mit seiner Ebene und der Zahl seiner Unterpunkte, dazu jeden Hinweis. Felder und Schaltflächen nennen ihren Namen. Ändern Sie Schrift, Größe oder Ausrichtung, hören Sie das neue Format, zum Beispiel „Fett ein“.
 
 ## Zoom
 
@@ -216,7 +216,7 @@ Ein Punkt trägt mehr als seinen Text. Alles Folgende finden Sie im Register **E
 
 ## Bild und Clipart
 
-- **Bild** fügt ein Bild in den Punkt ein. Sie können eine Bilddatei auch einfach auf den Punkt ziehen.
+- **Bild** fügt ein Bild in den Punkt ein. Sie können eine Bilddatei auch einfach auf den Punkt ziehen. Mehrere Bilder oder andere Dateien auf einmal bekommen je einen eigenen Unterpunkt.
 - Hat ein Punkt ein Bild, bietet der Knopf weitere Werkzeuge: drehen, spiegeln, zuschneiden, Größe und Lage des Bilds zum Text.
 - Ist ein Punkt mit Bild ausgewählt, steht am Schluss der Register zusätzlich **Bildformat**; ein Doppelklick auf das Bild öffnet es. Dort finden Sie Helligkeit, Kontrast und Sättigung, Farbe, Effekte und Transparenz, fertige Bildvorlagen, Form, Rahmen und Schatten, den Alternativtext, die Lage zum Text, Drehen, Spiegeln, Zuschneiden und die genaue Größe in Zentimetern.
 - Korrekturen, Vorlagen und Rahmen verändern das eingefügte Bild nicht: **Zurücksetzen** stellt es wieder her. Drehen, Zuschneiden und **Komprimieren** ändern die Bilddaten und lassen sich mit `⌘Z` zurücknehmen.
@@ -298,7 +298,7 @@ Wählen Sie einen Punkt oder eine Beziehung. Auf der Linie erscheinen runde Zieh
 
 ## Schrift (Register Start)
 
-- Schriftart und Schriftgröße für die ausgewählten Punkte. Mindfrei bringt 100 Schriften mit (serifenlos, mit Serifen, Schreibmaschine, Handschrift, Überschriften), so dass Maps auf jedem Rechner gleich aussehen; darunter stehen die Schriften, die auf Ihrem Computer installiert sind. Das Suchfeld findet auch „Calibri“ oder „Arial“ und zeigt dafür eine freie Schrift mit gleichen Breiten. In das Größenfeld können Sie jede Zahl von 1 bis 400 eintippen, auch 11,5. Dasselbe Feld mit Liste steht in der Minileiste über dem ausgewählten Punkt, im Fenster **Schriftart** und in den **Eigenschaften** rechts.
+- Schriftart und Schriftgröße für die ausgewählten Punkte. Mindfrei bringt 100 Schriften mit (serifenlos, mit Serifen, Schreibmaschine, Handschrift, Überschriften), so dass Maps auf jedem Rechner gleich aussehen; darunter stehen die Schriften, die auf Ihrem Computer installiert sind. Das Suchfeld findet auch „Calibri“ oder „Arial“ und zeigt dafür eine freie Schrift mit gleichen Breiten. In das Größenfeld können Sie jede Zahl von 1 bis 400 eintippen, auch 11,5. Dasselbe Feld mit Liste steht in der Minileiste über dem ausgewählten Punkt, im Fenster **Schriftart** und in den **Eigenschaften** rechts. Ganz oben in der Liste stehen die fünf zuletzt gewählten Schriften.
 - `⇧⌘>` und `⇧⌘<` machen die Schrift eine Stufe größer oder kleiner; `⌘]` und `⌘[` um 1 Punkt.
 - Fett `⌘B`, kursiv `⌘I`, unterstrichen `⌘U`, durchgestrichen.
 - Schriftfarbe und Hervorhebung (Füllfarbe des Punkts, auch „Keine Farbe“).
@@ -558,7 +558,7 @@ Jede Mindmap hat ihr eigenes Fenster: **Neu** und **Öffnen** lassen die bisheri
 - **Datei › Speichern unter** zeigt links die Orte (zuletzt verwendete Ordner, Dokumente, Schreibtisch, Cloud-Ordner), rechts Dateiname, Dateityp und den Inhalt des Ordners. **Neuer Ordner** legt einen Ordner an, **Durchsuchen …** öffnet das Dateifenster des Systems. Mit einem anderen Dateityp als Mindmap entsteht eine Kopie, geöffnet bleibt die Mindmap.
 - Neue Mindmaps speichert Mindfrei unter **Dokumente**. Einen anderen Ordner wählen Sie unter **Einstellungen › Speichern und Wiederherstellung**.
 - Mindfrei speichert sicher: erst in eine Zwischendatei, dann wird ersetzt. Ein Absturz beim Speichern zerstört die Datei nicht. Lässt ein Netzlaufwerk das Ersetzen nicht zu, schreibt Mindfrei direkt in die Datei und hält die alte Fassung so lange auf Ihrem Rechner bereit.
-- Mit **AutoSpeichern** in der Titelleiste wird jede Änderung sofort gespeichert.
+- Mit **AutoSpeichern** in der Titelleiste wird jede Änderung sofort gespeichert. Wurde die Datei inzwischen verschoben, umbenannt oder gelöscht, fragt Mindfrei, statt sie am alten Ort neu anzulegen.
 - Die **Absturzsicherung** legt alle paar Sekunden eine Sicherung an (Zeitabstand in den Einstellungen). Nach einem Absturz bietet Mindfrei beim nächsten Start an, die Arbeit wiederherzustellen.
 
 **Informationen** zeigt Name, Ort und Eigenschaften der Datei. **Dateispeicherort öffnen** zeigt sie im Dateimanager, **Pfad kopieren** legt ihren Pfad in die Zwischenablage.
@@ -631,7 +631,7 @@ Unter der Vorschau vergrößern und verkleinern Sie das Blatt, zeigen es in Seit
 
 ## Suchen und Ersetzen
 
-- `⌘F` setzt den Cursor in das Suchfeld rechts im Menüband. Schon beim Tippen werden die Treffer markiert; `Enter` springt zum nächsten. Links steht die Liste aller Fundstellen, auch aus Notizen, Tabellen und Kommentaren; ein Klick geht dorthin.
+- `⌘F` setzt den Cursor in das Suchfeld rechts im Menüband. Schon beim Tippen werden die Treffer markiert; `Enter` springt zum nächsten. Links steht die Liste aller Fundstellen, auch aus Notizen, Tabellen und Kommentaren; ein Klick geht dorthin. Gerade Anführungszeichen, `'` und Leerzeichen finden auch ihre typografische Form, `"so"` also auch „so“.
 - `⌘H` öffnet **Suchen und Ersetzen**. Das Fenster bleibt offen, während Sie in der Map arbeiten. **Weitersuchen** zeigt den nächsten Treffer, **Ersetzen** ändert den ausgewählten Punkt und geht weiter. **Nur ganzes Wort suchen** findet „Rad“, aber nicht „Radweg“. `⇧F4` sucht ohne Fenster weiter.
 
 ## Rechtschreibung
@@ -641,15 +641,15 @@ Unter der Vorschau vergrößern und verkleinern Sie das Blatt, zeigen es in Seit
 - **Rechtsklick beim Schreiben** auf ein unterstrichenes Wort zeigt Vorschläge. Ein Klick darauf ersetzt das Wort. Darunter stehen **Ignorieren**, **Zum Wörterbuch hinzufügen** und die Zwischenablage.
 - Mindfrei nutzt die Wörterbücher, die auf dem System installiert sind (Hunspell, etwa von LibreOffice). Auf dem Mac geht es auch ohne: Dann prüft das System selbst, wie in Mail und Notizen. Welches Wörterbuch gilt, stellen Sie unter **Überprüfen › Sprache** ein. Wörter, die Sie hinzufügen, landen in Ihrem eigenen Wörterbuch.
 - **Wörter zählen** nennt Punkte, Wörter und Zeichen der ganzen Map oder der ausgewählten Punkte.
-- **AutoKorrektur:** Beim Schreiben wird `(c)` zu ©, `-->` zu → und „ZWei“ zu „Zwei“. `⌘Z` gleich danach stellt das Getippte wieder her. Ausschalten lässt sie sich unter **Datei › Einstellungen › Rechtschreibung**.
+- **AutoKorrektur:** Beim Schreiben wird `(c)` zu ©, `-->` zu → und „ZWei“ zu „Zwei“. Gerade Anführungszeichen werden zu denen der Sprache Ihres Wörterbuchs, `"so"` also zu „so“. `⌘Z` gleich danach stellt das Getippte wieder her. Ausschalten lässt sie sich unter **Datei › Einstellungen › Rechtschreibung**.
 
 # Einstellungen {#einstellungen}
 
 **Datei › Einstellungen** ist in Bereiche geteilt. Änderungen gelten sofort.
 
-- **Allgemein:** Ihr Name für Kommentare; Darstellung hell, dunkel oder wie das System; Arbeitsfläche; Akzentfarbe; was beim Start erscheint (die zuletzt geöffnete Datei, die Startseite oder eine leere Map); kleine Formatleiste (an oder aus, Leiste oder Kreis, Platz), Animationen und Infotexte, getrennt für Schaltflächen mit Beschriftung und für Symbole, dazu die Wartezeit in Sekunden. Unter **Hinweise** wählen Sie, ob Mindfrei den Grund einblendet, wenn eine Funktion gerade nicht geht, und wie lange der Hinweis stehen bleibt.
+- **Allgemein:** Ihr Name für Kommentare; Darstellung hell, dunkel oder wie das System; Arbeitsfläche; Akzentfarbe; was beim Start erscheint (die zuletzt geöffnete Datei, die Startseite oder eine leere Map); kleine Formatleiste (an oder aus, Leiste oder Kreis, Platz), Animationen und Infotexte, getrennt für Schaltflächen mit Beschriftung und für Symbole, dazu die Wartezeit in Sekunden. Reduziert das System Bewegungen, bleiben auch hier die Animationen aus. Unter **Hinweise** wählen Sie, ob Mindfrei den Grund einblendet, wenn eine Funktion gerade nicht geht, und wie lange der Hinweis stehen bleibt.
 - **Anzeige:** Zoom beim Öffnen (an Fenster anpassen oder 100 %), Seitenleiste und Übersichtskarte. Unter **Zuletzt geöffnete Mindmaps** schalten Sie die Liste ein oder aus, legen ihre Länge fest (1 bis 50) und leeren sie.
-- **Bearbeiten:** was Ziehen und Doppelklicken auf leerer Fläche tun, was Ziehen an einem Punkt und am zentralen Thema bewegt, was Kopieren übernimmt und wie Themen, Text aus anderen Programmen und Bilder eingefügt werden. Dazu, ob große Bilder beim Einfügen verkleinert werden (Standard 1600 Pixel), ob ein Klick auf das Link-Zeichen den Link öffnet, und die Schritte für Rückgängig (10 bis 1000). Hier stellen Sie auch ein, ob kopierte Zellen eine Tabelle und eingefügte Webadressen Links werden.
+- **Bearbeiten:** was Ziehen und Doppelklicken auf leerer Fläche tun, was Ziehen an einem Punkt und am zentralen Thema bewegt, was Kopieren übernimmt und wie Themen, Text aus anderen Programmen und Bilder eingefügt werden. Dazu, ob große Bilder beim Einfügen verkleinert werden (Standard 1600 Pixel), ob ein Klick auf das Link-Zeichen den Link öffnet, und die Schritte für Rückgängig (10 bis 1000). Schreiben Sie gerade in einem Punkt, ergänzt Mindfrei beim Einfügen ein fehlendes Leerzeichen nach dem Satzende; auch das lässt sich ausschalten. Hier stellen Sie auch ein, ob kopierte Zellen eine Tabelle und eingefügte Webadressen Links werden.
 - **Rechtschreibung:** Prüfung beim Schreiben, Wörterbuch und AutoKorrektur.
 - **Gantt:** was die Zeitachse zeigt (Jahr, Kalenderwochen mit oder ohne „KW“, Linie beim heutigen Tag) und ob und wie Sammelbalken erscheinen (Form, Farbe, Fortschritt), dazu Basisplan und Überfälliges.
 - **Schriften:** Schrift der Oberfläche (Menüband, Menüs und Dialoge) und Standardschrift neuer Maps, mit Schriftbeispielen. Dazu, ob neue Maps mit eigenem Design und neue Punkte mit eigenem Format beginnen.

@@ -18,6 +18,8 @@ log = { version = "0.4", features = ["std"] }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 rfd.workspace = true
+# Kopieren mit Text und HTML zugleich (egui kann nur Text; ist über egui ohnehin dabei)
+arboard = { version = "3.7", default-features = false }
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 resvg.workspace = true
 svg2pdf.workspace = true
@@ -33,17 +35,23 @@ sys-locale = "0.3"
 notify-rust = "4.19"
 eframe = { workspace = true, features = ["wayland", "x11"] }
 
+[target.'cfg(target_os = "linux")'.dependencies]
+# Dateien ins Fenster ziehen unter Wayland; alles davon bringt winit ohnehin mit
+raw-window-handle = "0.6"
+rustix = { version = "1", features = ["event"] }
+wayland-client = { version = "0.31", features = ["system"] }
+
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2 = "0.6"
-objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSAppleEventDescriptor", "NSAppleEventManager", "NSGeometry", "NSNotification", "NSString", "NSURL"] }
-objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSApplication", "NSBitmapImageRep", "NSEvent", "NSGraphics", "NSImage", "NSImageRep", "NSResponder", "NSColor", "NSColorSpace", "objc2-core-foundation", "NSPasteboard", "NSButton", "NSControl", "NSView", "NSWindow"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSAppleEventDescriptor", "NSAppleEventManager", "NSGeometry", "NSNotification", "NSString", "NSURL", "NSUserDefaults"] }
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSAccessibility", "NSApplication", "NSBitmapImageRep", "NSEvent", "NSGraphics", "NSImage", "NSImageRep", "NSResponder", "NSScreen", "NSColor", "NSColorSpace", "objc2-core-foundation", "NSPasteboard", "NSButton", "NSControl", "NSView", "NSWindow", "NSWorkspace"] }
 muda = { version = "0.22", default-features = false }
 
 [target.'cfg(windows)'.dependencies]
 # Drucken über die Warteschlange von Windows (BSD-3-Clause)
 winprint = { version = "0.4.2", default-features = false }
 # Icon der Titelleiste und Taskleiste in passender Größe setzen
-windows-sys = { version = "0.61", features = ["Win32_Graphics_Gdi", "Win32_UI_HiDpi", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_WindowsAndMessaging"] }
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_UI_HiDpi", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_WindowsAndMessaging"] }
 # Ausweg ohne brauchbares OpenGL (virtuelle Maschinen, Remotedesktop): Direct3D 12, siehe launch.rs
 eframe = { workspace = true, features = ["wgpu_no_default_features"] }
 wgpu = { version = "30", default-features = false, features = ["std", "parking_lot", "dx12", "wgsl"] }

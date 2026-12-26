@@ -51,6 +51,7 @@ fn copy_and_paste_follow_the_settings() {
     let root = a.s.map.root;
     let text = copied(&keys(&mut a, egui::Event::Copy)).expect("Text in der Zwischenablage");
     assert_eq!(text.trim_end(), "Eins\n  Zwei");
+    assert_eq!(super::clipboard_ui::last_html().as_deref(), Some("<ul><li><b>Eins</b><ul><li>Zwei</li></ul></li></ul>"));
     a.s.sel = root;
     keys(&mut a, egui::Event::Paste(text.clone()));
     let n = last_child(&a);

@@ -225,10 +225,11 @@ pub(super) fn graft_ids(map: &mut Map, parent: NodeId, sub: &Map, index: Option<
 
 /// Liest eine eingerückte Gliederung (Tabs, Leerzeichen, „- “, „* “, „# “) als Teilbäume.
 pub fn parse_outline(text: &str) -> Vec<Map> {
-    let mut roots: Vec<Map> = Vec::new();
-    // Stapel: (Einrückung, Knoten im letzten Baum)
-    let mut stack: Vec<(usize, NodeId)> = Vec::new();
+    if let Some(list) = lists::from_text(text) {
+        return lists::grow(list);
+    }
     let mut heading_base: Option<usize> = None;
+    let mut lines = Vec::new();
     for raw in text.lines() {
         if raw.trim().is_empty() {
             continue;
@@ -250,24 +251,50 @@ pub fn parse_outline(text: &str) -> Vec<Map> {
                 indent += b + 500;
             }
         }
-        let t = t.trim_end();
-        while stack.last().is_some_and(|&(i, _)| i >= indent) {
-            stack.pop();
+        lines.push(lists::Line { indent, text: t.trim_end().into(), link: None });
+    }
+    lists::grow(lines)
+}
+
+/// Dieselbe Gliederung als verschachtelte Liste in HTML, damit Textverarbeitungen echte Aufzählungen
+/// daraus machen; ein einzelnes Thema bleibt Text (`None`).
+pub fn outline_html(clips: &[Clip]) -> Option<String> {
+    fn esc(t: &str) -> String {
+        t.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;")
+    }
+    fn walk(map: &Map, id: NodeId, out: &mut String) {
+        let n = &map.nodes[id];
+        out.push_str("<li>");
+        // nur Webadressen und E-Mail: andere Ziele gibt es im fremden Dokument nicht
+        let link = n.link.as_deref().filter(|l| ["http://", "https://", "mailto:"].iter().any(|p| l.starts_with(p)));
+        if let Some(l) = link {
+            out.push_str(&format!("<a href=\"{}\">", esc(l)));
         }
-        match stack.last() {
-            None => {
-                roots.push(Map::new(t));
-                stack.clear();
-                stack.push((indent, 0));
+        let marks: Vec<&str> = [(n.bold, "b"), (n.italic, "i"), (n.underline, "u"), (n.strike, "s")].iter().filter(|m| m.0).map(|m| m.1).collect();
+        marks.iter().for_each(|m| out.push_str(&format!("<{m}>")));
+        out.push_str(&esc(n.text.trim_end()).replace('\n', "<br>"));
+        marks.iter().rev().for_each(|m| out.push_str(&format!("</{m}>")));
+        if link.is_some() {
+            out.push_str("</a>");
+        }
+        if !n.children.is_empty() {
+            out.push_str("<ul>");
+            for &c in &n.children {
+                crate::model::deep(|| walk(map, c, out));
             }
-            Some(&(_, parent)) => {
-                let m = roots.last_mut().unwrap();
-                let id = m.add_child(parent, t);
-                stack.push((indent, id));
-            }
+            out.push_str("</ul>");
+        }
+        out.push_str("</li>");
+    }
+    if let [c] = clips {
+        if c.map.nodes[c.map.root].children.is_empty() {
+            return None;
         }
     }
-    roots
+    let mut s = String::from("<ul>");
+    clips.iter().for_each(|c| walk(&c.map, c.map.root, &mut s));
+    s.push_str("</ul>");
+    Some(s)
 }
 
 /// Gliederung als Text, zwei Leerzeichen pro Ebene – für die System-Zwischenablage.

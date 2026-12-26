@@ -1,7 +1,7 @@
 //! Zwischenablage: ganze Zweige, einzelne Themen, nur Text oder ein einzelner Inhalt
 //! (Notiz, Bild, Tabelle …), und die Arten, sie wieder einzufügen.
 
-use super::clip::{cut_subtree, paste_clip_ids, subtree_ids};
+use super::clip::{cut_subtree, outline_html, paste_clip_ids, subtree_ids};
 use super::*;
 use crate::model::{Node, COMMENT, P_BORDER, P_FILL, P_HEIGHT, P_LINE, P_LINE_SPACING, P_GLOW, P_PADDING, P_SHADOW, P_SHADOW_LOOK, P_SHAPE, P_WIDTH, TASK_KEYS};
 
@@ -183,6 +183,17 @@ fn sources(s: &Session, p: &Json) -> Result<Vec<NodeId>> {
     Ok(s.map.preorder().into_iter().filter(|&i| set.contains(&i) && !below(i)).collect())
 }
 
+/// Antwort auf Kopieren und Ausschneiden, auf Wunsch (`html`) auch als Liste in HTML.
+fn copied(text: String, clips: &[Clip], p: &Json) -> Json {
+    let mut v = json!({"text": text, "count": clips.len()});
+    if p.get("html").and_then(Json::as_bool) == Some(true) {
+        if let Some(h) = outline_html(clips) {
+            v["html"] = json!(h);
+        }
+    }
+    v
+}
+
 /// Beziehungen zwischen verschiedenen der Teilbäume `ids`.
 fn cross_arrows(map: &Map, ids: &[NodeId]) -> Vec<CrossArrow> {
     if ids.len() < 2 || map.arrows.is_empty() {
@@ -217,7 +228,7 @@ fn paste_board(map: &mut Map, parent: NodeId, board: &Clipboard, how: PasteAs) -
 
 pub(super) fn specs() -> Vec<CommandSpec> {
     vec![
-        cmd!(query "edit.copy", "Kopieren", ["Start", "Zwischenablage"], Some("Cmd+C"), "{id|path?, ids?: [id|path] (mehrere Themen), what?: all|topic|text|note|link|image|table|formula|icons|tags|task|comments|callout} – all: mit Unterpunkten (Standard), topic: ohne Unterpunkte, text: nur die Texte, sonst nur dieser Inhalt des Themas", always, |s, p| {
+        cmd!(query "edit.copy", "Kopieren", ["Start", "Zwischenablage"], Some("Cmd+C"), "{id|path?, ids?: [id|path] (mehrere Themen), what?: all|topic|text|note|link|image|table|formula|icons|tags|task|comments|callout} – all: mit Unterpunkten (Standard), topic: ohne Unterpunkte, text: nur die Texte, sonst nur dieser Inhalt des Themas; html?: true gibt die Gliederung zusätzlich als verschachtelte Liste in HTML zurück", always, |s, p| {
             let ids = sources(s, p)?;
             let what = str_param(p, "what").unwrap_or("all");
             if let Some(part) = Part::parse(what) {
@@ -240,10 +251,11 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             let clips: Vec<Clip> = ids.iter().map(|&i| how.convert(&Clip::copy(subtree(&s.map, i)))).collect();
             let text: String = clips.iter().map(|c| outline_text(&c.map, c.map.root)).collect();
             let cross = if how == PasteAs::All { cross_arrows(&s.map, &ids) } else { Vec::new() };
+            let v = copied(text, &clips, p);
             s.clipboard = Some(Clipboard { clips, cross, part: None });
-            Ok(json!({"text": text, "count": ids.len()}))
+            Ok(v)
         }),
-        cmd!("edit.cut", "Ausschneiden", ["Start", "Zwischenablage"], Some("Cmd+X"), "{id|path?, ids?: [id|path] (mehrere Themen)}", not_root, |s, p| {
+        cmd!("edit.cut", "Ausschneiden", ["Start", "Zwischenablage"], Some("Cmd+X"), "{id|path?, ids?: [id|path] (mehrere Themen), html?: true (Gliederung zusätzlich als Liste in HTML)}", not_root, |s, p| {
             let ids = sources(s, p)?;
             if ids.contains(&s.map.root) {
                 return Err("das zentrale Thema kann nicht ausgeschnitten werden".into());
@@ -259,11 +271,11 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 clips.push(clip);
                 s.sel = next;
             }
-            let count = clips.len();
+            let v = copied(text, &clips, p);
             s.clipboard = Some(Clipboard { clips, cross, part: None });
-            Ok(json!({"text": text, "count": count}))
+            Ok(v)
         }),
-        cmd!("edit.paste", "Einfügen", ["Start", "Zwischenablage"], Some("Cmd+V"), "{id|path?: Ziel, as?: all|target|text|topic (all: alles behalten, target: Aussehen vom Ziel, text: nur Text, topic: ohne Unterpunkte)} – kopierte Themen; oder {text: Gliederung, as?: \"outline\"|\"one\"|\"table\" (one: ganzer Text als ein Punkt, table: kopierte Zellen als Tabelle), links?: bool (Webadressen und E-Mail-Adressen werden Links, Standard true)}", always, |s, p| {
+        cmd!("edit.paste", "Einfügen", ["Start", "Zwischenablage"], Some("Cmd+V"), "{id|path?: Ziel, as?: all|target|text|topic (all: alles behalten, target: Aussehen vom Ziel, text: nur Text, topic: ohne Unterpunkte)} – kopierte Themen; oder {text: Gliederung, as?: \"outline\"|\"one\"|\"table\" (one: ganzer Text als ein Punkt, table: kopierte Zellen als Tabelle), links?: bool (Webadressen und E-Mail-Adressen werden Links, Standard true), html?: derselbe Inhalt als HTML, seine Listen und Überschriften geben die Ebenen vor}", always, |s, p| {
             let parent = s.target(p)?;
             let how = str_param(p, "as");
             let Some(t) = str_param(p, "text") else {
@@ -288,7 +300,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 }
                 Some("one") if t.trim().is_empty() => Vec::new(),
                 Some("one") => vec![Map::new(t.trim())],
-                _ => parse_outline(t),
+                _ => str_param(p, "html").and_then(lists::from_html).map_or_else(|| parse_outline(t), lists::grow),
             };
             if subs.is_empty() {
                 return Err("nichts zum Einfügen".into());

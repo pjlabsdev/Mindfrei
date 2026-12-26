@@ -1,4 +1,4 @@
-//! Mehrfachauswahl, Format übertragen, Kontextmenü, Übersichtskarte, Drag & Drop,
+//! Mehrfachauswahl, Format übertragen, Kontextmenü, Übersichtskarte,
 //! Absturzsicherung und die zusätzlichen Felder der Seitenleiste.
 
 use super::ribbon::Tok;
@@ -17,9 +17,6 @@ pub(super) use mini_bar::MiniDrag;
 pub fn data_dir() -> Option<PathBuf> {
     mindfrei_core::portable::app_data_dir()
 }
-
-const IMAGE_EXT: [&str; 7] = ["png", "jpg", "jpeg", "gif", "bmp", "webp", "tif"];
-const MAP_EXT: [&str; 11] = ["mm", "emmx", "xmind", "mmap", "itmz", "smmx", "mindnode", "mup", "opml", "md", "txt"];
 
 
 // ---------- Absturzprotokoll ----------

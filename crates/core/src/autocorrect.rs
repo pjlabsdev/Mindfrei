@@ -1,7 +1,10 @@
 //! AutoKorrektur beim Schreiben wie in Word: Zeichenfolgen werden zu Symbolen, zwei Großbuchstaben
-//! am Wortanfang zu einem.
+//! am Wortanfang zu einem, gerade Anführungszeichen zu typografischen.
 
 use std::ops::Range;
+
+mod quotes;
+pub use quotes::Quotes;
 
 /// Was ersetzt wird, längere Folgen vor kürzeren mit demselben Ende.
 const SYMBOLS: [(&str, &str); 10] = [
@@ -25,6 +28,8 @@ const TWO_CAPITALS: [&str; 18] = ["KFz", "LKw", "PKw", "KBit", "MBit", "GBit", "
 pub struct Rules {
     pub symbols: bool,
     pub capitals: bool,
+    /// Zeichen der Sprache, `None` = gerade lassen
+    pub quotes: Option<Quotes>,
 }
 
 /// Eine Ersetzung: Bytes `range` durch `with`.
@@ -49,6 +54,9 @@ pub fn after_typing(text: &str, cursor: usize, rules: Rules) -> Option<Fix> {
                 return Some(Fix { range: start..cursor, with: to.into() });
             }
         }
+    }
+    if let Some(f) = rules.quotes.and_then(|q| q.after_typing(head)) {
+        return Some(f);
     }
     // erst das Zeichen hinter dem Wort zeigt, dass es fertig ist
     let last = head.chars().next_back().filter(|c| rules.capitals && !c.is_alphanumeric() && !matches!(c, '_' | '@' | '/' | '\\'))?;
@@ -83,14 +91,27 @@ fn one_capital(word: &str) -> Option<String> {
     Some(std::iter::once(c[0]).chain(c[1].to_lowercase()).chain(c[2..].iter().copied()).collect())
 }
 
+/// Fehlt beim Einfügen von `pasted` hinter `before` das Leerzeichen nach dem Satzende? Adressen,
+/// Dateinamen und Zahlen („example.“ + „com“, „3.“ + „14“) bleiben, wie sie sind.
+pub fn space_missing(before: &str, pasted: &str) -> bool {
+    let Some(first) = pasted.chars().next() else { return false };
+    let Some(word) = before.split_whitespace().next_back().filter(|_| before.ends_with(['.', '!', '?'])) else { return false };
+    // Chinesisch, Japanisch und Thailändisch setzen dort keins
+    let spaced = !matches!(first as u32, 0x0E00..=0x0EFF | 0x2E80..=0x9FFF | 0xF900..=0xFAFF | 0x20000..=0x3FFFF);
+    let sentence = first.is_uppercase() || (first.is_alphabetic() && pasted.trim().contains(char::is_whitespace));
+    let body = word.trim_end_matches(['.', '!', '?']);
+    let address = body.contains(['.', '/', '\\', '@']) && !pasted.trim().contains(char::is_whitespace);
+    spaced && sentence && body.chars().any(char::is_alphanumeric) && !address
+}
+
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use super::*;
 
-    const ALL: Rules = Rules { symbols: true, capitals: true };
+    const ALL: Rules = Rules { symbols: true, capitals: true, quotes: None };
 
     /// Tippt den Text Zeichen für Zeichen und übernimmt ihn.
-    fn typed(text: &str, rules: Rules) -> String {
+    pub(super) fn typed(text: &str, rules: Rules) -> String {
         let mut out = String::new();
         for c in text.chars() {
             out.push(c);
@@ -112,7 +133,7 @@ mod tests {
         for same in ["(a)", "--", "----->", "=====>", "a.b", "1 < 2"] {
             assert_eq!(typed(same, ALL), same);
         }
-        assert_eq!(typed("(c) ZWei", Rules { symbols: false, capitals: false }), "(c) ZWei");
+        assert_eq!(typed("(c) ZWei", Rules { symbols: false, capitals: false, quotes: None }), "(c) ZWei");
         assert_eq!(after_typing("ä(c", 1, ALL), None, "mitten in einem Zeichen");
     }
 
@@ -123,6 +144,30 @@ mod tests {
         }
         for same in ["PCs", "KFz", "MBit/s", "USA", "PDFs", "EU", "iPhone", "GmbH", "H2O", "http://x.de/ABc", "a_ABc", "x@ABcd.de"] {
             assert_eq!(typed(same, ALL), same);
+        }
+    }
+
+    #[test]
+    fn pasting_after_a_sentence_needs_a_space() {
+        for (before, pasted) in [("Satz eins.", "Satz zwei."), ("Geht das?", "Ja"), ("Halt!", "und weiter geht es"), ("Kapitel 3.", "Übersicht"), ("Siehe example.org.", "Das ist neu")] {
+            assert!(space_missing(before, pasted), "{before}|{pasted}");
+        }
+        for (before, pasted) in [
+            ("Satz eins. ", "Satz zwei."),
+            ("Satz eins.", " Satz zwei."),
+            ("Satz eins", "Satz zwei."),
+            ("", "Satz"),
+            ("Satz.", ""),
+            ("example.", "com"),
+            ("www.example.", "COM"),
+            ("plan.", "txt"),
+            ("3.", "14"),
+            ("...", "Ende"),
+            ("https://example.org/a?", "Name=1"),
+            ("Satz.", "日本語です"),
+            ("Satz.", ", und"),
+        ] {
+            assert!(!space_missing(before, pasted), "{before}|{pasted}");
         }
     }
 }

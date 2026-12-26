@@ -309,9 +309,8 @@ pub(super) fn lerp_color(a: Color32, b: Color32, t: f32) -> Color32 {
     Color32::from_rgb(m(a.r(), b.r()), m(a.g(), b.g()), m(a.b(), b.b()))
 }
 
-/// Karte passt zum Filter: Text, Notiz, Tags oder Attribute enthalten den Suchtext (klein geschrieben).
+/// Karte passt zum Filter: Text, Notiz, Tags oder Attribute enthalten den Suchtext.
 pub(in crate::app) fn card_matches(n: &crate::model::Node, filter: &str) -> bool {
-    n.text.to_lowercase().contains(filter)
-        || n.note.to_lowercase().contains(filter)
-        || n.attributes.iter().any(|(k, v)| k.to_lowercase().contains(filter) || v.to_lowercase().contains(filter))
+    use mindfrei_core::matching::contains;
+    contains(&n.text, filter) || contains(&n.note, filter) || n.attributes.iter().any(|(k, v)| contains(k, filter) || contains(v, filter))
 }
