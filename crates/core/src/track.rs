@@ -206,6 +206,19 @@ fn same_step(a: &Change, b: &Change) -> bool {
     a.kind == Kind::Insert && b.kind == Kind::Insert && a.author == b.author && a.date == b.date
 }
 
+/// Worin sich zwei Stände eines Punkts unterscheiden: Art, Gruppe und Feld (ohne Lage und Kommentare).
+pub(crate) fn differences(a: &Node, b: &Node) -> Vec<(Kind, String, String)> {
+    fields::diff(a, b)
+}
+
+pub(crate) fn read_field(n: &Node, field: &str) -> Json {
+    fields::get(n, field)
+}
+
+pub(crate) fn write_field(n: &mut Node, field: &str, v: &Json) {
+    fields::set(n, field, v)
+}
+
 /// Änderungen, wie sie in der Datei stehen.
 pub(crate) fn encode(list: &[Change]) -> String {
     serde_json::to_string(list).unwrap_or_default()

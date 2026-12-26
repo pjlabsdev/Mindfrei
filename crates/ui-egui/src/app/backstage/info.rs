@@ -99,6 +99,7 @@ fn tasks(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     for (icon, title, desc, cmd) in [
         (Icon::InspectDoc, "Persönliche Angaben entfernen …", "Namen, Kommentare, Notizen und Dateipfade finden und löschen, bevor die Datei weitergegeben wird", "file.inspect"),
         (Icon::Compare, "Versionen …", "Frühere gespeicherte Fassungen ansehen und wiederherstellen", "file.versions"),
+        (Icon::Compare, "Andere Fassung zusammenführen …", "Änderungen aus einer Konfliktkopie oder einer weitergegebenen Kopie dieser Mindmap übernehmen", "file.mergeVersions"),
         (Icon::Import, "Dateien zusammenführen …", "Eine andere Mindmap als Hauptast oder als weitere Seiten übernehmen", "file.merge"),
         (Icon::Folder, "Ordnerstruktur importieren …", "Ordner und Dateien als Ast einfügen", "file.importFolder"),
     ] {

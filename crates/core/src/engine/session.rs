@@ -6,7 +6,7 @@ impl Session {
     pub fn new(mut map: Map) -> Self {
         map.page_index = map.page_index.min(map.pages.len());
         let sel = map.root;
-        Session { map, path: None, dirty: false, dirty_before: false, sel, undo: History::default(), redo: History::default(), clipboard: None, ui_requests: Vec::new(), quiet: false, bundled: false, password: None, new_document: false, unchanged: None, disk: None, recorder: None, last: None, noting: false, author: String::new(), tracked: None, switched: false }
+        Session { map, path: None, dirty: false, dirty_before: false, sel, undo: History::default(), redo: History::default(), clipboard: None, ui_requests: Vec::new(), quiet: false, bundled: false, password: None, new_document: false, unchanged: None, disk: None, line: Default::default(), recorder: None, last: None, noting: false, author: String::new(), tracked: None, switched: false }
     }
 
     pub fn open(path: impl Into<PathBuf>) -> Result<Self> {
@@ -40,15 +40,22 @@ impl Session {
             (data.to_vec(), None)
         };
         let text = String::from_utf8(text).map_err(|_| "Die Datei ist kein gültiges UTF-8".to_string())?;
-        let map = mm::parse(&text).map_err(|e| e.0)?;
+        let mut map = mm::parse(&text).map_err(|e| e.0)?;
+        map.fill_uids(crate::merge::hash(&[text.as_bytes()]));
         let mut s = Session::new(map);
         s.password = password;
+        s.line.opened(crate::merge::Stand::read(&text), &s.map);
         Ok(s)
     }
 
     /// Inhalt der .mm-Datei, wie er gespeichert wird – mit Kennwort verschlüsselt.
     pub fn file_bytes(&self) -> Result<Vec<u8>> {
-        let xml = mm::write(&self.map);
+        self.bytes_as(&self.line.copy(&self.map, &self.author))
+    }
+
+    fn bytes_as(&self, stand: &crate::merge::Stand) -> Result<Vec<u8>> {
+        let mut xml = mm::write(&self.map);
+        stand.write_into(&mut xml);
         match self.password.as_deref() {
             Some(pw) => crate::crypt::encrypt(xml.as_bytes(), pw),
             None => Ok(xml.into_bytes()),
@@ -473,8 +480,11 @@ impl Session {
         }
 
         // erst den Inhalt bilden: scheitert das, bleibt keine Zwischendatei liegen
-        let bytes = self.file_bytes()?;
+        self.map.name_nodes();
+        let stand = self.line.next(&self.map, &self.author);
+        let bytes = self.bytes_as(&stand)?;
         crate::disk::replace(&path, &bytes).map_err(|e| crate::disk::failed(&path, &e))?;
+        self.line.saved(stand, &self.map);
         self.disk = Some((path.clone(), fingerprint(&bytes)));
         self.path = Some(path);
         self.dirty = false;
@@ -488,10 +498,10 @@ impl Session {
 pub const GONE_FROM_DISK: &str = "Die Datei wurde inzwischen verschoben, umbenannt oder gelöscht und deshalb nicht neu angelegt – unter anderem Namen speichern (file.saveAs) oder mit `overwrite: true` hier neu anlegen";
 
 /// Meldung, wenn die Datei seit dem Öffnen von anderer Stelle geändert wurde.
-pub const CHANGED_ON_DISK: &str = "Die Datei wurde inzwischen von einem anderen Programm geändert und deshalb nicht überschrieben – neu öffnen (file.open), unter anderem Namen speichern (file.saveAs) oder mit `overwrite: true` ersetzen";
+pub const CHANGED_ON_DISK: &str = "Die Datei wurde inzwischen von einem anderen Programm geändert und deshalb nicht überschrieben – beide Fassungen zusammenführen (file.mergeVersions oder `merge: true`), neu öffnen (file.open), unter anderem Namen speichern (file.saveAs) oder mit `overwrite: true` ersetzen";
 
 /// Prüfsumme des Dateiinhalts (nur innerhalb eines Programmlaufs verglichen).
-fn fingerprint(data: &[u8]) -> u64 {
+pub(crate) fn fingerprint(data: &[u8]) -> u64 {
     use std::hash::Hasher;
     let mut h = std::collections::hash_map::DefaultHasher::new();
     h.write(data);
@@ -499,7 +509,7 @@ fn fingerprint(data: &[u8]) -> u64 {
 }
 
 /// Meinen beide Pfade dieselbe Datei (auch relativ, über Verknüpfungen …)?
-pub(super) fn same_file(a: &std::path::Path, b: &std::path::Path) -> bool {
+pub(crate) fn same_file(a: &std::path::Path, b: &std::path::Path) -> bool {
     a == b || matches!((a.canonicalize(), b.canonicalize()), (Ok(x), Ok(y)) if x == y)
 }
 

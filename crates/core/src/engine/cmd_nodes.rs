@@ -250,6 +250,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             let n = p.get("steps").and_then(Json::as_u64).unwrap_or(1).max(1);
             for _ in 0..n {
                 let Some((label, m)) = s.undo.pop() else { break };
+                let m = s.caught_up(m, s.undo.popped_merges);
                 let cur = std::mem::replace(&mut s.map, m);
                 s.redo.push((label, cur));
                 s.rec_undo();
@@ -262,6 +263,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             let n = p.get("steps").and_then(Json::as_u64).unwrap_or(1).max(1);
             for _ in 0..n {
                 let Some((label, m)) = s.redo.pop() else { break };
+                let m = s.caught_up(m, s.redo.popped_merges);
                 let cur = std::mem::replace(&mut s.map, m);
                 s.undo.push((label, cur));
                 s.rec_redo();

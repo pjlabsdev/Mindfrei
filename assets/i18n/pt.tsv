@@ -4263,6 +4263,17 @@ Zeilenabstandsoptionen …	Opções de espaçamento entre linhas …
 Einzug verkleinern: eine Ebene höher (⌘←)	Diminuir recuo: um nível acima (⌘←)
 Einzug vergrößern: eine Ebene tiefer (⌘→)	Aumentar recuo: um nível abaixo (⌘→)
 Nicht gespeichert: Die Datei wurde von einem anderen Programm geändert	Não salvo: outro programa alterou o arquivo
+„{}“ hat inzwischen jemand anders geändert.	Outra pessoa alterou “{}” nesse meio-tempo.
+Beim Zusammenführen bleiben die Änderungen von beiden erhalten. Haben beide denselben Text geändert, gilt Ihrer; den anderen finden Sie unter „Überprüfen“.	Ao mesclar, as alterações de ambos são mantidas. Se ambos alteraram o mesmo texto, vale o seu; o outro está em “Revisão”.
+Zusammengeführt: {} geändert, {} neu, {} entfernt	Mesclado: {} alterados, {} novos, {} removidos
+Zusammengeführt: Die andere Fassung enthielt nichts Neues	Mesclado: a outra versão não continha nada de novo
+Von beiden geändert: {}, die andere Fassung steht unter „Überprüfen“	Alterado por ambos: {}, a outra versão está em “Revisão”
+Trotz Löschens behalten, weil daran gearbeitet wurde: {}	Mantido apesar da exclusão, porque alguém trabalhou nele: {}
+Nicht verschoben, weil beide gegensätzlich verschoben haben: {}	Não movido porque os dois movimentos se contradiziam: {}
+Andere Fassung zusammenführen	Mesclar outra versão
+Andere Fassung zusammenführen …	Mesclar outra versão …
+Änderungen aus einer Konfliktkopie oder einer weitergegebenen Kopie dieser Mindmap übernehmen	Trazer as alterações de uma cópia em conflito ou de uma cópia compartilhada deste mapa mental
+Fassungen zusammenführen	Mesclar versões
 Unter anderem Namen speichern	Salvar com outro nome
 Überschreiben	Substituir
 „{}“ wurde inzwischen von einem anderen Programm geändert.	“{}” foi entretanto alterado por outro programa.

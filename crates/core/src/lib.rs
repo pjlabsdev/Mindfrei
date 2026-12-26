@@ -26,6 +26,7 @@ pub mod links;
 pub mod macros;
 pub mod matching;
 pub mod media;
+pub mod merge;
 pub mod mm;
 pub mod model;
 pub mod more;

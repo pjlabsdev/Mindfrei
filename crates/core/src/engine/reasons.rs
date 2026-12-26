@@ -36,7 +36,7 @@ impl Session {
             ("task", "unlink") => (!crate::plan::entries(n).is_empty(), "die Aufgabe hat keinen Vorgänger"),
             ("task", "keepPlan") => (!crate::plan::tasks(&self.map).is_empty(), "noch keine Aufgaben mit Datum"),
             ("page", "delete") => (self.map.page_count() > 1, "die einzige Seite kann nicht gelöscht werden"),
-            ("file", "versions" | "backup" | "restoreVersion") => (self.path.is_some(), "die Map ist noch nicht gespeichert"),
+            ("file", "versions" | "backup" | "restoreVersion" | "mergeVersions") => (self.path.is_some(), "die Map ist noch nicht gespeichert"),
             ("macro", "stop" | "discard") => (self.recorder.is_some(), "es wird gerade kein Makro aufgezeichnet"),
             _ => return None,
         };

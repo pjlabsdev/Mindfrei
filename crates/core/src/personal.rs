@@ -1,7 +1,7 @@
 //! Persönliche Angaben vor dem Weitergeben finden und entfernen, wie die Dokumentprüfung in Word.
 
 use crate::comments::Comment;
-use crate::engine::{always, cmd, CommandSpec};
+use crate::engine::{always, cmd, CommandSpec, Session};
 use crate::links::{resolve, LinkTarget};
 use crate::model::{Map, Node, COMMENT, P_ATTACH, P_REMIND, TASK_OWNER};
 use crate::page::PageSetup;
@@ -131,6 +131,24 @@ pub fn find(m: &Map) -> Vec<Found> {
         .collect()
 }
 
+/// Wie [`find`], dazu der Name, der in der Datei selbst als letzter Verfasser steht.
+pub fn find_in(s: &Session) -> Vec<Found> {
+    let mut all = find(&s.map);
+    let name = s.line.author();
+    if !name.is_empty() {
+        match all.iter_mut().find(|f| f.kind == KINDS[0].0) {
+            Some(f) => {
+                f.count += 1;
+                if f.examples.len() < EXAMPLES && !f.examples.iter().any(|e| e == name) {
+                    f.examples.push(name.into());
+                }
+            }
+            None => all.insert(0, Found { kind: KINDS[0].0, name: KINDS[0].1, count: 1, examples: vec![name.into()] }),
+        }
+    }
+    all
+}
+
 fn clean_node(n: &mut Node, kinds: &[String]) {
     let on = |k: &str| kinds.iter().any(|x| x == k);
     n.changes.retain(|c| !kinds.iter().any(|k| old_value(k, c).is_some()));
@@ -185,7 +203,7 @@ fn clean(m: &mut Map, kinds: &[String]) {
 pub fn specs() -> Vec<CommandSpec> {
     vec![
         cmd!(query "inspect.personal", "Persönliche Angaben suchen", ["Datei", "Informationen"], None, "{} – was vor dem Weitergeben auffällt, in allen Seiten: {found: [{kind, name, count, examples}]}", always, |s, _| {
-            Ok(json!({"found": find(&s.map).iter().map(|f| json!({"kind": f.kind, "name": f.name, "count": f.count, "examples": f.examples})).collect::<Vec<_>>()}))
+            Ok(json!({"found": find_in(s).iter().map(|f| json!({"kind": f.kind, "name": f.name, "count": f.count, "examples": f.examples})).collect::<Vec<_>>()}))
         }),
         cmd!("file.removePersonal", "Persönliche Angaben entfernen", ["Datei", "Informationen"], None, "{kinds?: [authors|comments|notes|owners|reminders|titleBlock|paths|attachments|hidden] (Standard: alle außer comments und notes)} – in allen Seiten entfernen; liefert {removed: Anzahl}", always, |s, p| {
             let kinds: Vec<String> = match p.get("kinds").and_then(Json::as_array) {
@@ -195,8 +213,12 @@ pub fn specs() -> Vec<CommandSpec> {
             if let Some(k) = kinds.iter().find(|k| !KINDS.iter().any(|x| x.0 == **k)) {
                 return Err(format!("unbekannte Art „{k}“"));
             }
-            let removed: usize = find(&s.map).iter().filter(|f| kinds.iter().any(|k| k == f.kind)).map(|f| f.count).sum();
+            let removed: usize = find_in(s).iter().filter(|f| kinds.iter().any(|k| k == f.kind)).map(|f| f.count).sum();
             clean(&mut s.map, &kinds);
+            if kinds.iter().any(|k| k == "authors") {
+                s.dirty |= !s.line.author().is_empty();
+                s.line.forget_name();
+            }
             Ok(json!({"removed": removed}))
         }),
     ]
@@ -205,7 +227,6 @@ pub fn specs() -> Vec<CommandSpec> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::engine::Session;
 
     fn sample() -> Session {
         let mut s = Session::new(Map::new("Plan"));
@@ -253,6 +274,27 @@ mod tests {
         // das Entfernen selbst hinterlässt keine Spur, die Textänderung bleibt ohne Namen
         assert!(find(&s.map).is_empty(), "{:?}", find(&s.map));
         assert!(s.map.tracking() && s.map.changes().iter().any(|e| e.change.old_text() == Some("A")));
+    }
+
+    /// Auch der Name am Kopf der Datei geht, und späteres Speichern bringt ihn nicht zurück.
+    #[test]
+    fn the_file_forgets_who_saved_it() {
+        let f = std::env::temp_dir().join(format!("mindfrei-namenlos-{}.mm", std::process::id()));
+        let mut s = Session::new(Map::new("Plan"));
+        s.author = "Kim Berger".into();
+        s.save_to(f.clone()).unwrap();
+        let named = |f: &std::path::Path| std::fs::read_to_string(f).unwrap().contains("Kim Berger");
+        assert!(named(&f) && find_in(&s)[0].examples == ["Kim Berger"]);
+        s.execute("file.removePersonal", json!({})).unwrap();
+        assert!(s.dirty && find_in(&s).is_empty());
+        s.save_to(f.clone()).unwrap();
+        assert!(!named(&f));
+        let mut s = Session::open(&f).unwrap();
+        s.author = "Kim Berger".into();
+        s.execute("node.addMain", json!({"text": "Neu"})).unwrap();
+        s.save_to(f.clone()).unwrap();
+        assert!(!named(&f));
+        std::fs::remove_file(f).unwrap();
     }
 
     #[test]

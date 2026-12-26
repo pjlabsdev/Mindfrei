@@ -253,6 +253,7 @@ pub(super) const BASE: &[(&str, &str)] = &[
     ("Stapelexport", "file.exportBatch"),
     ("Versionen", "file.versions"),
     ("Version sichern", "file.backup"),
+    ("Andere Fassung zusammenführen", "file.mergeVersions"),
     ("Thema davor einfügen", "node.before"),
     ("Elternthema einfügen", "node.parent"),
     ("Beziehung zeichnen", "arrow.start"),

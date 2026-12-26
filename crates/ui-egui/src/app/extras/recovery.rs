@@ -317,7 +317,7 @@ impl Mindfrei {
                 self.recovery_file = None;
             }
             // Sicherung behalten und beim nächsten Start wieder fragen
-            Decision::Cancel => self.recovery_file = None,
+            Decision::Cancel | Decision::Merge => self.recovery_file = None,
         }
         self.recovery = None;
         self.dialog_error = None;
