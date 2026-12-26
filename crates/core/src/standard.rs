@@ -84,7 +84,7 @@ impl TopicLook {
         (self != TopicLook::default()).then_some(self)
     }
 
-    fn put(&self, n: &mut Node) {
+    pub(crate) fn put(&self, n: &mut Node) {
         n.background = self.fill.clone();
         n.text_color = self.text_color.clone();
         n.font = self.font.clone();

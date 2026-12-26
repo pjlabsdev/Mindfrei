@@ -154,8 +154,9 @@ impl Eye {
 impl Mindfrei {
     /// Einmal je Bild: dem Thread sagen, was offen ist, und übernehmen, was er gefunden hat.
     pub(in crate::app) fn watch_tick(&mut self, ctx: &egui::Context) {
-        // eine wiederhergestellte Mindmap gehört noch zu keiner Datei
-        let path = self.s.path.clone().filter(|_| self.recovery_file.is_none());
+        // eine wiederhergestellte Mindmap gehört noch zu keiner Datei; von mehreren Fenstern derselben Mindmap
+        // sieht nur eines nach, die anderen bekommen den Stand von ihm
+        let path = self.s.path.clone().filter(|_| self.recovery_file.is_none() && !windows::kept_by_another(self.twin, self.window));
         if path.is_some() {
             self.watch.start(ctx);
         }
@@ -178,7 +179,8 @@ impl Mindfrei {
             self.take_over(ctx, &data);
         }
         let asked = &self.conflict_copies;
-        let copies: Vec<PathBuf> = copies.into_iter().filter(|c| !asked.contains(c) && self.s.has_news(c)).collect();
+        // schreibgeschützt geöffnet: Das Ergebnis ließe sich nicht speichern
+        let copies: Vec<PathBuf> = copies.into_iter().filter(|c| !self.s.read_only && !asked.contains(c) && self.s.has_news(c)).collect();
         self.conflict_copies.extend(copies);
     }
 

@@ -10,16 +10,20 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             label: "Neu",
             menu: &["Datei"],
             shortcut: Some("Cmd+N"),
-            params: "{title?: string, template?: Nummer der Vorlage (0 = leer, siehe Datei › Neu), sheet?: bool (Standard-Normblatt aus der Verwaltung einsetzen, Vorgabe true), grid?: bool (eigenes Standardraster einsetzen, Vorgabe true), defaults?: bool (nur leere Vorlage: eigenes Standarddesign und Punktformat einsetzen, Vorgabe true)}",
+            params: "{title?: string, template?: Nummer der Vorlage (0 = leer, siehe Datei › Neu), own?: Name einer eigenen Vorlage (template.save), sheet?: bool (Standard-Normblatt aus der Verwaltung einsetzen, Vorgabe true), grid?: bool (eigenes Standardraster einsetzen, Vorgabe true), defaults?: bool (nur leere Vorlage: eigenes Standarddesign und Punktformat einsetzen, Vorgabe true)}",
             enabled: always,
             run: |s, p| {
                 let t = p.get("template").and_then(Json::as_u64).unwrap_or(0) as usize;
                 if t >= crate::templates::TEMPLATES.len() {
                     return Err(format!("Vorlage {t} gibt es nicht (0–{})", crate::templates::TEMPLATES.len() - 1));
                 }
-                let mut map = crate::templates::template(t);
+                let own = str_param(p, "own");
+                let mut map = match own {
+                    Some(name) => crate::templates::own::load(&crate::templates::own::dir().ok_or("der Datenordner ist nicht bekannt")?, name)?,
+                    None => crate::templates::template(t),
+                };
                 // eigenes Design und Punktformat (style.setDefault, format.setDefault)
-                if t == 0 && p.get("defaults").and_then(Json::as_bool).unwrap_or(true) {
+                if t == 0 && own.is_none() && p.get("defaults").and_then(Json::as_bool).unwrap_or(true) {
                     crate::standard::apply(&mut map, &crate::standard::load());
                 }
                 if let Some(t) = str_param(p, "title") {
@@ -27,13 +31,13 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 }
                 *s = Session::new(map);
                 // eigenes Raster für neue Maps (grid.setDefault)
-                if p.get("grid").and_then(Json::as_bool).unwrap_or(true) {
+                if p.get("grid").and_then(Json::as_bool).unwrap_or(own.is_none()) {
                     if let Some(g) = crate::grid::standard::file().and_then(|f| crate::grid::standard::load(&f)) {
                         crate::grid::standard::apply(&mut s.map, &g);
                     }
                 }
                 // Standard-Normblatt aus der Verwaltung (gleich in App, CLI und MCP)
-                if p.get("sheet").and_then(Json::as_bool).unwrap_or(true) {
+                if p.get("sheet").and_then(Json::as_bool).unwrap_or(own.is_none()) {
                     let dir = crate::sheet::library_dir();
                     if let Some(t) = dir.as_deref().and_then(crate::sheet::default_template).and_then(|id| crate::sheet::find_template(dir.as_deref(), &id)) {
                         crate::sheet::apply_template(s, &t, &Json::Null);

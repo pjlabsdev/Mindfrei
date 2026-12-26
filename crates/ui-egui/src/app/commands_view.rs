@@ -39,6 +39,7 @@ impl Mindfrei {
                 self.gantt_view.glide = true;
                 self.gantt_zoom(if id == "view.zoomIn" { 1.25 } else { 0.8 });
             }
+            link_back::ID => self.go_back(),
             returning::LAST_EDIT => self.go_to_last_edit(),
             "view.fit" => (self.fit_next, self.fit_grow) = (true, true),
             "view.zoomIn" | "view.zoomOut" => {
@@ -65,7 +66,7 @@ impl Mindfrei {
             "find.prev" => self.prev_hit(),
             "help.palette" => self.palette = Some(String::new()),
             #[cfg(not(target_arch = "wasm32"))]
-            "window.new" | "window.next" | "window.prev" => self.window_command(id),
+            "window.new" | "window.twin" | "window.sideBySide" | "window.syncScroll" | "window.next" | "window.prev" => self.window_command(id),
             "window.minimize" => {
                 if let Some(c) = &self.ctx {
                     c.send_viewport_cmd(egui::ViewportCommand::Minimized(true));

@@ -30,8 +30,8 @@ pub(super) fn specs() -> Vec<CommandSpec> {
         cmd!(query "inspect.style", "Gestaltung lesen", [], None, "{} – Anordnung, Design, Farben, Linien und Hintergrund der Map (Namen wie bei style.set und style.canvas); Papier: inspect.page, Raster: inspect.grid", always, |s, _| {
             Ok(style_json(&s.map))
         }),
-        cmd!(query "inspect.templates", "Vorlagen", [], None, "{} – alle Vorlagen mit Nummer (für file.new template)", always, |_, _| {
-            Ok(json!(crate::templates::TEMPLATES.iter().enumerate().map(|(i, t)| json!({"template": i, "name": t.name, "description": t.desc, "category": t.category})).collect::<Vec<_>>()))
+        cmd!(query "inspect.templates", "Vorlagen", [], None, "{} – alle Vorlagen mit Nummer (für file.new template), dahinter die eigenen mit ihrem Namen (für file.new own)", always, |_, _| {
+            Ok(json!(crate::templates::TEMPLATES.iter().enumerate().map(|(i, t)| json!({"template": i, "name": t.name, "description": t.desc, "category": t.category})).chain(crate::templates::own::list().into_iter().map(|t| json!({"own": t.name, "name": t.name, "category": "Eigene"}))).collect::<Vec<_>>()))
         }),
         cmd!(query "inspect.log", "Protokoll lesen", [], None, "{file?, level?: \"error\"|\"warn\"|\"info\"|\"debug\", action?, query?, limit?} – Logdatei des Entwicklermodus, ohne file die neueste; level: diese Stufe und schlimmere, action: nur die Handlung #n, limit: letzte Zeilen (Standard 200)", has_log, |_, p| {
             crate::logs::read(&crate::logs::folder().ok_or(crate::logs::NONE)?, p)
@@ -194,6 +194,8 @@ impl Session {
         let own: Object<String, Json> = n.attributes.iter().filter(|(k, _)| k != TAGS && k != COMMENT && !TASK_KEYS.contains(&k.as_str())).map(|(k, v)| (k.clone(), json!(v))).collect();
         put("attributes", list(own.is_empty(), Json::Object(own)));
         let files: Vec<String> = crate::more::attachments(n).into_iter().map(|a| a.0).collect();
+        let cites = crate::sources::cites(&self.map, id);
+        put("cites", list(cites.is_empty(), json!(cites)));
         put("attachments", list(files.is_empty(), json!(files)));
         put("boundary", n.boundary.as_ref().map(|c| json!(c)));
         if let Some(t) = &n.summary {

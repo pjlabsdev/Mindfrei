@@ -208,15 +208,21 @@ impl Mindfrei {
             };
         match p {
             _ if own => {
-                let how = how.unwrap_or(self.beh.paste_own.id());
-                if let Some(v) = self.exec("edit.paste", json!({"as": how})) {
-                    self.status = format!("{} eingefügt", v["inserted"]);
-                    self.center_on = Some(self.s.sel);
-                }
+                let how = how.unwrap_or(self.beh.paste_own.id()).to_string();
+                self.paste_own(&how);
             }
             Some(Pasted::Text(t)) => self.paste_text_as_set(t, how == Some("text")),
             Some(Pasted::Image(img)) => self.paste_image(&img),
             None => self.refuse(gates::name_of("edit.paste"), EMPTY),
+        }
+    }
+
+    pub(super) fn paste_own(&mut self, how: &str) {
+        let into = self.s.sel;
+        if let Some(v) = self.exec("edit.paste", json!({"as": how})) {
+            self.status = format!("{} eingefügt", v["inserted"]);
+            self.center_on = Some(self.s.sel);
+            self.note_paste(paste_button::What::Own, how, into);
         }
     }
 
@@ -259,19 +265,25 @@ impl Mindfrei {
                 .ok_or_else(|| "Bild nicht lesbar".to_string())
                 .and_then(|i| i.write_to(&mut png, image::ImageFormat::Png).map_err(|e| e.to_string()))
                 .and_then(|_| crate::media::embed_bytes(png.get_ref()));
-            match made {
-                Ok(uri) => {
-                    let child = self.beh.paste_image == behaviour::PasteImage::Child;
-                    if self.exec("edit.pasteImage", json!({"file": uri, "child": child})).is_some() {
-                        self.status = "Bild eingefügt".into();
-                        self.center_on = Some(self.s.sel);
-                    }
-                }
-                Err(e) => self.failed(&e),
-            }
+            self.insert_image(made);
         }
         #[cfg(target_arch = "wasm32")]
         let _ = img;
+    }
+
+    /// Eingebettetes Bild an den ausgewählten Punkt hängen, wie in den Einstellungen gewählt.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(super) fn insert_image(&mut self, made: Result<String, String>) {
+        match made {
+            Ok(uri) => {
+                let child = self.beh.paste_image == behaviour::PasteImage::Child;
+                if self.exec("edit.pasteImage", json!({"file": uri, "child": child})).is_some() {
+                    self.status = "Bild eingefügt".into();
+                    self.center_on = Some(self.s.sel);
+                }
+            }
+            Err(e) => self.failed(&e),
+        }
     }
 
     /// Einträge „Kopieren als“: nur Text, nur das Thema und jeder Inhalt, den das Thema hat.

@@ -104,6 +104,7 @@ fn run(seed: u64, steps: usize) {
     let ctx = egui::Context::default();
     in_turn::install(&ctx);
     notch::install(&ctx);
+    scrolling::install(&ctx);
     // jeder Lauf mit anderen Einstellungen: Sprache, hell oder dunkel, Schriftart und Vergrößerung der Oberfläche
     let ui_language = Some(["de", "en", "fr", "es", "pt"][seed as usize % 5].to_string());
     let ui_mode = [UiMode::Light, UiMode::Dark][(seed / 2) as usize % 2];
@@ -136,7 +137,7 @@ fn run(seed: u64, steps: usize) {
                 app.s = start();
             }
             app.run(r.of(VIEWS));
-            app.ribbon_tab = r.next(8);
+            app.ribbon_tab = r.next(9);
             app.run(r.of(&["track.markup.all", "track.markup.all", "track.markup.simple", "track.markup.none", "track.markup.original"]));
         }
         if r.next(15) == 0 {

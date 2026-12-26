@@ -73,6 +73,7 @@ pub(super) fn draw_tab(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, tab: usize) {
         5 => tab_view(app, ui, k),
         6 => tab_slides(app, ui, k),
         7 => tab_help(app, ui, k),
+        DATA_TAB => tab_data(app, ui, k),
         PT_TAB => tab_format(app, ui, k),
         IM_TAB => tab_picture(app, ui, k),
         TD_TAB => crate::app::table_ui::tab_table_design(app, ui, k),

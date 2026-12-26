@@ -8,6 +8,7 @@ use egui::{pos2, vec2, Align2, Color32, Pos2, Rect};
 use std::collections::HashSet;
 
 mod pens;
+mod fade;
 mod shapes;
 mod edraw_shape;
 mod edraw_geo;
@@ -112,6 +113,8 @@ pub trait Pen {
     fn alt_end(&mut self) {}
     /// Rohes SVG einfügen (nur [`SvgPen`]): die Marken für die Gliederung im PDF
     fn raw(&mut self, _svg: &str) {}
+    /// Alles Folgende tritt zurück (1 = voll da), nur [`fade::FadePen`] kann das
+    fn fade(&mut self, _seen: f32) {}
     /// Sichtbare Fläche (Blatt, Bild oder Ausschnitt), falls bekannt – für Hintergründe bis zum Rand
     fn canvas(&self) -> Option<Rect> {
         None

@@ -42,6 +42,15 @@ pub struct Show<'a> {
     pub no_ground: bool,
     /// so stehen nachverfolgte Änderungen da; ohne Angabe sind sie nicht zu sehen
     pub markup: Option<mindfrei_core::track::Markup>,
+    /// Punkte, die der Filter zurücktreten lässt, und wie deutlich sie bleiben
+    pub dim: Option<&'a std::collections::HashMap<NodeId, f32>>,
+}
+
+impl Show<'_> {
+    /// So deutlich steht der Punkt da (1 = voll)
+    pub(super) fn seen(&self, id: NodeId) -> f32 {
+        self.dim.and_then(|d| d.get(&id)).copied().unwrap_or(1.0)
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -103,7 +112,13 @@ impl Scene<'_> {
             TABLE_HITS.with(|h| h.borrow_mut().clear());
             super::text_hits::clear();
         }
-        self.by_hand(pen, &|pen| self.draw_all(pen));
+        self.by_hand(pen, &|pen| {
+            if self.show.dim.is_some() {
+                self.draw_all(&mut super::fade::FadePen { inner: pen, ground: self.theme.background, seen: 1.0 });
+            } else {
+                self.draw_all(pen);
+            }
+        });
     }
 
     /// Nur Hintergrundbild, Verlauf und Muster auf der Fläche `area`, von der `seen` zu sehen ist.
@@ -286,18 +301,21 @@ impl Scene<'_> {
                     continue;
                 }
             }
+            pen.fade(self.show.seen(p.id));
             self.node(pen, p);
         }
         for p in self.layout.placed.iter().filter(|p| part.has(p.id)) {
             if self.map.nodes[p.id].callout.is_some() {
                 #[cfg(not(target_arch = "wasm32"))]
                 pen.raw(&crate::app::pdf_tags::node(p.id, true));
+                pen.fade(self.show.seen(p.id));
                 self.callout(pen, p);
                 #[cfg(not(target_arch = "wasm32"))]
                 pen.raw(&crate::app::pdf_tags::end());
             }
         }
         self.arrows(pen, false);
+        pen.fade(1.0);
         if self.ui {
             self.bend_handles(pen);
         }
@@ -306,6 +324,7 @@ impl Scene<'_> {
     /// Umrandungen: Flächen aus der Anordnung (dort von allem Fremden freigehalten).
     pub(super) fn boundaries(&self, pen: &mut dyn Pen) {
         for f in self.layout.frames.iter().filter(|f| self.show.part.has(f.id)) {
+            pen.fade(self.show.seen(f.id));
             let Some(own) = self.map.nodes[f.id].boundary.as_deref().map(parse_hex) else { continue };
             let r = self.r(&f.rect);
             // Umrandung nach dem Design (Füllung, Farbe, Strich wie in EdrawMind)

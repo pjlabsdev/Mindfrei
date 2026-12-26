@@ -180,7 +180,7 @@ impl Mindfrei {
             }
             Some(2) => {
                 if let UpdState::Installed(p) = &state {
-                    if !self.keep_changes_for_restart() || !windows::keep_all() {
+                    if !self.keep_changes_for_restart() || !windows::keep_all(self.twin) {
                         self.refuse(Some("Jetzt neu starten"), "Bitte zuerst speichern");
                     } else if let Err(e) = restart(p) {
                         self.failed(&format!("Neustart fehlgeschlagen: {e}"));

@@ -128,8 +128,13 @@ impl Mindfrei {
     pub(in crate::app) fn backup_tick(&mut self, ctx: &egui::Context) {
         let Some((mm, meta)) = recovery_paths(self.window) else { return };
         let now = ctx.input(|i| i.time);
+        // mehrere Fenster derselben Mindmap: Das erste sichert sie
+        #[cfg(not(target_arch = "wasm32"))]
+        let dirty = self.s.dirty && !windows::kept_by_another(self.twin, self.window);
+        #[cfg(target_arch = "wasm32")]
+        let dirty = self.s.dirty;
         // auch ohne Mausbewegung rechtzeitig sichern (egui zeichnet im Leerlauf nicht neu)
-        if self.s.dirty {
+        if dirty {
             ctx.request_repaint_after(std::time::Duration::from_secs_f64((self.backup_secs as f64 - (now - self.last_backup)).clamp(1.0, 900.0)));
         }
         // Lebenszeichen, solange eine Sicherung existiert
@@ -137,7 +142,7 @@ impl Mindfrei {
             self.last_heartbeat = now;
             let _ = std::fs::write(lock_path(&mm), std::process::id().to_string());
         }
-        if !self.s.dirty {
+        if !dirty {
             if self.backup_written {
                 let _ = std::fs::remove_file(&mm);
                 let _ = std::fs::remove_file(&meta);

@@ -404,6 +404,7 @@ fn only_branches(map: &Map, ids: &[NodeId]) -> Option<Map> {
     let mut out;
     if let [one] = ids[..] {
         out = crate::engine::subtree(map, one);
+        crate::props::carry(map, &mut out);
         out.style = map.style.clone();
         out.page_title = map.page_title.clone();
         let root = &mut out.nodes[0];
