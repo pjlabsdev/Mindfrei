@@ -44,7 +44,7 @@ pub(super) fn postpone(ctx: &egui::Context) {
             ctx.send_viewport_cmd_to(id, ViewportCommand::CancelClose);
             ctx.send_viewport_cmd_to(id, ViewportCommand::Close);
             refresh(ctx);
-        } else if id != ViewportId::ROOT && unseen {
+        } else if id != ViewportId::ROOT && unseen && known(id) {
             ctx.send_viewport_cmd_to(id, ViewportCommand::RequestPaintWhileHidden);
             ctx.request_repaint_of(id);
         }
