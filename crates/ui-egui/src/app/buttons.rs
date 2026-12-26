@@ -312,7 +312,8 @@ fn fingerprint(s: &egui::Shape, h: &mut impl Hasher, texts: &mut Vec<(Rect, Stri
         egui::Shape::Vec(v) => v.iter().for_each(|s| fingerprint(s, h, texts)),
         egui::Shape::Text(t) => {
             t.galley.job.text.hash(h);
-            let r = Rect::from_min_size(t.pos, t.galley.size());
+            // rechtsbündige und mittige Texte beginnen links von ihrem Bezugspunkt
+            let r = t.galley.rect.translate(t.pos.to_vec2());
             (r.min.x.round() as i32, r.min.y.round() as i32).hash(h);
             texts.push((r, t.galley.job.text.clone()));
         }
