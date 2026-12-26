@@ -102,6 +102,7 @@ impl Desk {
             }
             for s in self.slots.iter_mut() {
                 let Some(a) = s.app.as_mut().filter(|a| a.belongs_to(t.group) && app.twin.is_some()) else { continue };
+                a.hear_from(&app);
                 if a.take_twin(&app.s, &app.recovery_file) {
                     s.note();
                     if known(s.id) {

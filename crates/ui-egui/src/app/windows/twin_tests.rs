@@ -191,5 +191,6 @@ fn what_others_save_reaches_both_windows() {
     // nur eines sieht nach der Datei, sonst stünde man selbst unter „Auch geöffnet“
     sim.run();
     assert_eq!([0, b].map(|w| with(w, |a| a.watch.is_on())), [true, false]);
+    assert_eq!([0, b].map(|w| with(w, |a| a.news.unseen)), [1, 1]);
     std::fs::remove_file(f).unwrap();
 }

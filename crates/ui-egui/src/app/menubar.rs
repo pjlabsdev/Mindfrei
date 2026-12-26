@@ -161,6 +161,7 @@ pub const MENUS: &[(&str, &[Item])] = &[
             Run("Synonyme …", "review.synonyms", None),
             Run("Barrierefreiheit prüfen", "review.access", None),
             Run("Mindmaps vergleichen …", "review.compare", None),
+            Run("Änderungen anderer", "review.others", None),
             Run("Laut vorlesen", "speech.toggle", None),
             Sep,
             Run("Filter …", "view.filter", None),

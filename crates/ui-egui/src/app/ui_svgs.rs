@@ -208,6 +208,7 @@ pub static SVGS: &[(&str, &str)] = &[
     ("eyedropper", include_str!("../../../../assets/ui-icons/eyedropper.svg")),
     ("inspectDoc", include_str!("../../../../assets/ui-icons/inspectDoc.svg")),
     ("compareMaps", include_str!("../../../../assets/ui-icons/compareMaps.svg")),
+    ("othersChanges", include_str!("../../../../assets/ui-icons/othersChanges.svg")),
     ("accessibility", include_str!("../../../../assets/ui-icons/accessibility.svg")),
     ("synonyms", include_str!("../../../../assets/ui-icons/synonyms.svg")),
     ("filter", include_str!("../../../../assets/ui-icons/filter.svg")),

@@ -612,7 +612,9 @@ Bei jedem Speichern hebt Mindfrei die vorige Fassung auf (bis zu 50 je Datei). *
 
 Arbeiten Sie gerade in der Mindmap, kommen gespeicherte Änderungen anderer nach wenigen Sekunden von selbst herein. Ein Rahmen in der Farbe der Person zeigt kurz, was neu ist, und die Statusleiste nennt ihren Namen. In Cloud-Ordnern steht dort auch, wer die Mindmap gerade offen hat.
 
-Hat die Cloud eine Konfliktkopie angelegt, bietet Mindfrei an, sie zu übernehmen. Von Hand geht es mit **Informationen › Andere Fassung zusammenführen**.
+Haben andere etwas geändert, während die Mindmap bei Ihnen offen oder geschlossen war, steht in der Statusleiste zum Beispiel **5 neu von anderen**. Ein Klick darauf öffnet links die Liste **Änderungen anderer**, und ein Klick auf einen Eintrag führt zum Punkt.
+
+Hat die Cloud eine Konfliktkopie angelegt, bietet Mindfrei an, sie zu übernehmen. Ist **AutoSpeichern** an und der Name der Kopie eindeutig, geschieht das ohne Rückfrage. Am Mac gilt das auch für Fassungen, die iCloud verborgen hält. Die Kopie liegt danach im Versionsverlauf. Von Hand geht es mit **Informationen › Andere Fassung zusammenführen**.
 
 **Informationen › Dateien zusammenführen** übernimmt eine andere Map als Hauptast oder als weitere Seiten.
 

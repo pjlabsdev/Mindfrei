@@ -183,6 +183,7 @@ pub(super) const BASE: &[(&str, &str)] = &[
     ("Synonyme", "review.synonyms"),
     ("Barrierefreiheit prüfen", "review.access"),
     #[cfg(not(target_arch = "wasm32"))]
+    ("Änderungen anderer zeigen", "review.others"),
     ("Mindmaps vergleichen", "review.compare"),
     ("Persönliche Angaben entfernen", "file.inspect"),
     ("Einfügeoptionen nach dem Einfügen", "edit.pasteOptions"),

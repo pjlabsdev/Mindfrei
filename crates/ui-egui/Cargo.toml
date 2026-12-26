@@ -43,10 +43,14 @@ zbus = { version = "6.7", default-features = false, features = ["default-rt", "p
 rustix = { version = "1", features = ["event"] }
 wayland-client = { version = "0.31", features = ["system"] }
 
+[target.'cfg(unix)'.dependencies]
+# Name des Rechners, wie ihn Cloud-Dienste an Konfliktkopien hängen
+gethostname = "1"
+
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2 = "0.6"
 block2 = "0.6"
-objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSAppleEventDescriptor", "NSAppleEventManager", "NSArray", "NSGeometry", "NSNotification", "NSObject", "NSProcessInfo", "NSString", "NSURL", "NSUserDefaults"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSAppleEventDescriptor", "NSAppleEventManager", "NSArray", "NSError", "NSFileVersion", "NSGeometry", "NSNotification", "NSObject", "NSProcessInfo", "NSString", "NSURL", "NSUserDefaults"] }
 objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSAccessibility", "NSApplication", "NSBitmapImageRep", "NSEvent", "NSGraphics", "NSGraphicsContext", "NSImage", "NSImageRep", "NSResponder", "NSScreen", "NSColor", "NSColorSampler", "NSColorSpace", "NSDragging", "NSDraggingItem", "NSDraggingSession", "block2", "objc2-core-foundation", "NSPasteboard", "NSButton", "NSControl", "NSView", "NSWindow", "NSWorkspace"] }
 muda = { version = "0.22", default-features = false }
 

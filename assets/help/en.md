@@ -612,7 +612,9 @@ Every time you save, Mindfrei keeps the previous version (up to 50 per file). **
 
 While the mind map is open, changes that others save arrive by themselves within a few seconds. A frame in the person’s color briefly shows what is new, and the status bar gives their name. In cloud folders it also shows who has the mind map open.
 
-If the cloud created a conflicted copy, Mindfrei offers to merge it. To do it yourself, use **Info › Merge another version**.
+If others changed something while the mind map was open or closed on your computer, the status bar shows, for example, **5 new from others**. Click it to open the list **Changes by others** on the left, and click an entry to go to the topic.
+
+If the cloud created a conflicted copy, Mindfrei offers to merge it. If **AutoSave** is on and the name of the copy is unambiguous, this happens without asking. On a Mac, this also applies to versions that iCloud keeps hidden. The copy is then kept in the version history. To do it yourself, use **Info › Merge another version**.
 
 **Info › Merge files** brings in another map as a main branch or as additional pages.
 

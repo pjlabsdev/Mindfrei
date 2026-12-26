@@ -612,7 +612,9 @@ Cada vez que guarda, Mindfrei conserva la versión anterior (hasta 50 por archiv
 
 Mientras el mapa está abierto, los cambios que guardan otras personas llegan por sí solos en pocos segundos. Un marco del color de la persona muestra brevemente lo nuevo, y la barra de estado indica su nombre. En carpetas en la nube también se ve quién tiene abierto el mapa.
 
-Si la nube ha creado una copia en conflicto, Mindfrei ofrece combinarla. También puede hacerlo con **Información › Combinar otra versión**.
+Si otras personas han cambiado algo mientras el mapa estaba abierto o cerrado en su equipo, la barra de estado muestra, por ejemplo, **5 nuevos de otros**. Al hacer clic se abre a la izquierda la lista **Cambios de otros**, y un clic en una entrada lleva al tema.
+
+Si la nube ha creado una copia en conflicto, Mindfrei ofrece combinarla. Si el **Autoguardado** está activado y el nombre de la copia es inequívoco, lo hace sin preguntar. En el Mac esto vale también para las versiones que iCloud mantiene ocultas. Después, la copia queda en el historial de versiones. También puede hacerlo con **Información › Combinar otra versión**.
 
 **Información › Combinar archivos** incorpora otro mapa como tema principal o como páginas adicionales.
 

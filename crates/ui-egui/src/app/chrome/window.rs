@@ -160,6 +160,14 @@ pub fn status_bar(app: &mut Mindfrei, root: &mut Ui) {
                     app.run("track.set");
                 }
                 app.dev_status(ui, &k);
+                if app.news.unseen > 0 {
+                    let n = crate::i18n::trf("{} neu von anderen", &[&app.news.unseen]);
+                    let label = (ui.available_width() > 860.0).then_some(n.as_str());
+                    if status_button(ui, &k, Icon::OthersChanges, label, false).tip(crate::i18n::tr("Zeigen, was andere geändert haben")).clicked() {
+                        app.run("review.others");
+                    }
+                    ui.add_space(8.0);
+                }
                 if let Some(who) = app.others_here().filter(|_| ui.available_width() > 860.0) {
                     text(ui, who);
                     ui.add_space(12.0);

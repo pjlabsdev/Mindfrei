@@ -612,7 +612,9 @@ Chaque carte a sa propre fenêtre : **Nouveau** et **Ouvrir** laissent la carte 
 
 Pendant que la carte est ouverte, les modifications enregistrées par d’autres arrivent d’elles-mêmes en quelques secondes. Un cadre à la couleur de la personne montre brièvement ce qui est nouveau, et la barre d’état indique son nom. Dans les dossiers cloud, elle indique aussi qui a la carte ouverte.
 
-Si le cloud a créé une copie en conflit, Mindfrei propose de la fusionner. Vous pouvez aussi utiliser **Informations › Fusionner une autre version**.
+Si d’autres ont modifié quelque chose pendant que la carte était ouverte ou fermée chez vous, la barre d’état affiche par exemple **5 nouveautés des autres**. Un clic ouvre à gauche la liste **Modifications des autres**, et un clic sur une entrée mène au sujet.
+
+Si le cloud a créé une copie en conflit, Mindfrei propose de la fusionner. Si **Enregistrement auto** est activé et que le nom de la copie est sans ambiguïté, cela se fait sans question. Sur Mac, cela vaut aussi pour les versions qu’iCloud garde cachées. La copie se trouve ensuite dans l’historique des versions. Vous pouvez aussi utiliser **Informations › Fusionner une autre version**.
 
 **Informations › Fusionner des fichiers** reprend une autre carte comme sujet principal ou comme pages supplémentaires.
 

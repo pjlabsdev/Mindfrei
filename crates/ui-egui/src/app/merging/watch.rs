@@ -26,8 +26,19 @@ struct Shared {
     news: Option<(PathBuf, Vec<u8>)>,
     /// mögliche Konfliktkopien, die das Fenster noch nicht angesehen hat
     copies: Vec<PathBuf>,
+    /// wie die Datei aussah, als sie hier zuletzt offen war, falls sie sich seitdem geändert hat
+    seen: Option<Vec<u8>>,
     others: Vec<String>,
     sign: Option<Sign>,
+}
+
+impl Shared {
+    /// Beim Verlassen: So hat man die Mindmap zuletzt gesehen.
+    fn remember(&self) {
+        if let (Some(path), Some(print)) = (self.path.as_deref().filter(|p| shared_place(p)), self.print) {
+            news::remember(path, print);
+        }
+    }
 }
 
 #[derive(Default)]
@@ -50,6 +61,7 @@ impl Watch {
     /// Nimmt das eigene Zeichen weg, auch beim Beenden der App.
     pub(in crate::app) fn leave(&self) {
         let mut s = self.lock();
+        s.remember();
         (s.path, s.sign) = (None, None);
     }
 
@@ -84,6 +96,8 @@ struct Eye {
     renewed: Option<Instant>,
     /// Kopien mit ihrem Stand, die schon gemeldet sind oder beim Öffnen schon da lagen
     known: Vec<(PathBuf, Option<SystemTime>)>,
+    /// Prüfsumme des Inhalts, der als zuletzt gesehen gemerkt ist
+    kept: Option<u64>,
 }
 
 impl Eye {
@@ -94,11 +108,21 @@ impl Eye {
         let (path, print, name) = { let s = lock(); (s.path.clone(), s.print, s.name.clone()) };
         if path != self.path {
             *self = Eye { path: path.clone(), ..Eye::default() };
+            let old = path.as_deref().filter(|p| shared_place(p)).and_then(news::last_seen);
             let mut s = lock();
             s.others.clear();
             s.sign = None;
+            if s.path == path {
+                s.seen = old.filter(|o| print.is_some_and(|p| p != Session::print(o)));
+                if s.seen.is_some() {
+                    wake();
+                }
+            }
         }
         let Some(path) = path else { return true };
+        if print.is_some() && print != self.kept && shared_place(&path) && print.is_some_and(|p| news::remember(&path, p)) {
+            self.kept = print;
+        }
         let mark = std::fs::metadata(&path).ok().map(|m| (m.modified().ok(), m.len()));
         if mark.is_some() && mark != self.seen {
             if let Ok(data) = mindfrei_core::disk::read(&path) {
@@ -118,14 +142,18 @@ impl Eye {
     fn look_around<'a>(&mut self, path: &Path, name: &str, lock: &dyn Fn() -> MutexGuard<'a, Shared>, wake: &dyn Fn()) {
         let first = self.folder.is_none();
         self.folder = Some(Instant::now());
-        for c in siblings(path) {
+        #[cfg_attr(not(target_os = "macos"), allow(unused_mut))]
+        let mut all = siblings(path);
+        #[cfg(target_os = "macos")]
+        all.extend(icloud::conflicts(path));
+        for c in all {
             let changed = std::fs::metadata(&c).and_then(|m| m.modified()).ok();
             let entry = (c, changed);
             if self.known.contains(&entry) {
                 continue;
             }
             // „Plan 2.mm“ kann auch eine gewollte Kopie sein: nur melden, wenn sie jetzt erst auftaucht
-            if !first || says_conflict(path, &entry.0) {
+            if !first || says_conflict(path, &entry.0, copies::computer()) {
                 lock().copies.push(entry.0.clone());
                 wake();
             }
@@ -143,7 +171,7 @@ impl Eye {
                 match &s.sign {
                     Some(sign) => _ = sign.renew(name),
                     // ohne Schreibrecht im Ordner eben ohne Zeichen
-                    None => s.sign = Sign::put(path, name).ok(),
+                    None => s.sign = Sign::put(path, name, &news::place()).ok(),
                 }
             }
         }
@@ -165,34 +193,38 @@ impl Mindfrei {
         if path.is_some() {
             self.watch.start(ctx);
         }
-        let (print, name) = (self.s.disk_print(), self.comment_author());
+        let (print, name) = (self.s.disk_print(), self.author.trim().to_string());
         // auch offene Fenster mit eigenen Eingaben und das Verschieben von Linien warten lassen
         let resting = self.at_rest() && !self.window_edits() && self.label_edit.is_none() && self.drag_bend.is_none() && self.drag_map.is_none() && self.marquee.is_none();
-        let (news, copies) = {
+        let (seen, news, copies) = {
             let mut s = self.watch.lock();
             if s.path != path {
+                s.remember();
                 *s = Shared { path: path.clone(), ..Shared::default() };
             }
             (s.print, s.name) = (print, name);
             // mitten in einer Eingabe oder beim Ziehen warten
-            if !resting || s.news.is_none() && s.copies.is_empty() {
+            if !resting || s.news.is_none() && s.copies.is_empty() && s.seen.is_none() {
                 return;
             }
-            (s.news.take(), std::mem::take(&mut s.copies))
+            // Kopien erst ansehen, wenn AutoSpeichern den eigenen Stand gesichert hat
+            let later = self.autosave && self.s.dirty && !self.s.read_only;
+            (s.seen.take(), s.news.take(), if later { Vec::new() } else { std::mem::take(&mut s.copies) })
         };
+        if let Some(old) = seen {
+            self.welcome_back(ctx, &old);
+        }
         if let Some((_, data)) = news.filter(|n| Some(&n.0) == path.as_ref() && print != Some(Session::print(&n.1))) {
             self.take_over(ctx, &data);
         }
-        let asked = &self.conflict_copies;
-        // schreibgeschützt geöffnet: Das Ergebnis ließe sich nicht speichern
-        let copies: Vec<PathBuf> = copies.into_iter().filter(|c| !self.s.read_only && !asked.contains(c) && self.s.has_news(c)).collect();
-        self.conflict_copies.extend(copies);
+        self.sort_copies(copies);
     }
 
     /// Übernimmt eine Fassung, die jemand anders gerade in dieselbe Datei gespeichert hat.
     pub(in crate::app) fn take_over(&mut self, ctx: &egui::Context, data: &[u8]) {
         self.s.author = self.comment_author();
         // halb abgeglichen, fremd oder ohne gemeinsamen Stand: beim Speichern fragt Mindfrei
+        let before = self.s.map.clone();
         let Ok(r) = self.s.take_over(data) else { return };
         self.merged();
         self.autosave_pause_until = 0.0;
@@ -200,12 +232,31 @@ impl Mindfrei {
             return;
         }
         self.status = who_changed(&r);
-        self.fresh = Fresh { nodes: r.nodes, color: draw::author_color(&r.author), since: ctx.input(|i| i.time) };
+        self.note_news(&r.author, &before);
+        self.show_fresh(ctx, r.nodes, &r.author);
+    }
+
+    /// Rahmen um Punkte, die gerade von `who` kamen.
+    pub(super) fn show_fresh(&mut self, ctx: &egui::Context, nodes: Vec<NodeId>, who: &str) {
+        self.fresh = Fresh { nodes, color: draw::author_color(who), since: ctx.input(|i| i.time) };
+    }
+
+    /// Ein anderes Fenster derselben Mindmap sieht nach der Datei: Von ihm kommt, was andere tun.
+    pub(in crate::app) fn hear_from(&mut self, o: &Mindfrei) {
+        if o.watch.lock().path.is_none() {
+            return;
+        }
+        let others = o.watch.lock().others.clone();
+        self.watch.lock().others = others;
+        if self.news.list.len() != o.news.list.len() || self.news.list.first().map(|s| &s.title) != o.news.list.first().map(|s| &s.title) {
+            self.news = o.news.clone();
+            self.fresh = o.fresh.clone();
+        }
     }
 
     /// Namen der anderen, die dieselbe Mindmap offen haben, für die Statusleiste.
     pub(in crate::app) fn others_here(&self) -> Option<String> {
-        let names: Vec<String> = self.watch.lock().others.iter().map(|n| if n.is_empty() { crate::i18n::tr("jemand").to_string() } else { n.clone() }).collect();
+        let names: Vec<String> = self.watch.lock().others.iter().map(|n| if news::known(n).is_empty() { crate::i18n::tr("jemand").to_string() } else { n.clone() }).collect();
         (!names.is_empty()).then(|| crate::i18n::trf("Auch geöffnet: {}", &[&names.join(", ")]))
     }
 }
@@ -213,7 +264,10 @@ impl Mindfrei {
 /// „Anna hat 2 Punkte geändert“
 fn who_changed(r: &mindfrei_core::merge::Report) -> String {
     use crate::i18n::{tr, trf};
-    let who = if r.author.is_empty() { tr("Jemand").to_string() } else { r.author.clone() };
+    let who = match news::known(&r.author) {
+        "" => tr("Jemand"),
+        who => who,
+    };
     let mut told = match r.changed + r.added + r.removed {
         0 => trf("{} hat gespeichert", &[&who]),
         1 => trf("{} hat 1 Punkt geändert", &[&who]),
@@ -226,7 +280,7 @@ fn who_changed(r: &mindfrei_core::merge::Report) -> String {
 }
 
 /// Punkte, die gerade von jemand anderem kamen: Ein Rahmen in dessen Farbe zeigt sie eine Weile.
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub(in crate::app) struct Fresh {
     nodes: Vec<NodeId>,
     color: Color32,

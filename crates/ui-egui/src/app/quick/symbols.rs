@@ -192,6 +192,7 @@ pub fn icon_of(id: &str) -> Icon {
         "file.protectChanges" | "file.unlock" => Icon::Protect,
         "template.save" => Icon::Save,
         "review.access" => Icon::Accessibility,
+        "review.others" => Icon::OthersChanges,
         "review.compare" => Icon::CompareMaps,
         "file.inspect" => Icon::InspectDoc,
         "speech.toggle" => Icon::ReadAloud,
