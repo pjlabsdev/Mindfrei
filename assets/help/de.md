@@ -243,7 +243,7 @@ Unter **Einfügen › Inhalt › Weitere › Erinnerung** legen Sie einen Zeitpu
 
 **Kommentar** (`⌘⌥M`) öffnet rechts den Kommentarbereich und dort ein Feld für den ausgewählten Punkt. **Kommentieren** oder `⌘Enter` schickt ihn mit Ihrem Namen, Datum und Uhrzeit ab; bis dahin steht **Entwurf** darüber. Den Namen legen Sie in den Einstellungen fest.
 
-- **Lesen:** Punkte mit Kommentaren tragen eine Sprechblase. Ein Klick darauf zeigt die Kommentare direkt daneben. Unter **Überprüfen** zeigt **Kommentare anzeigen** alle Kommentare der Map rechts als Liste; **Vorheriger** und **Nächster** springen von einem zum andern.
+- **Lesen:** Punkte mit Kommentaren tragen eine Sprechblase. Ein Klick darauf zeigt die Kommentare direkt daneben. Unter **Überprüfen** zeigt **Alle anzeigen** alle Kommentare der Map rechts als Liste; **Vorheriger** und **Nächster** springen von einem zum andern.
 - **Zuordnen:** Bei offenem Bereich führt eine Linie von jedem offenen Kommentar zu seinem Punkt. Beim gewählten Kommentar und bei dem unter dem Zeiger ist sie durchgezogen und der Punkt eingerahmt. Umgekehrt hebt ein Klick auf den Punkt seinen Kommentar hervor.
 - **Antworten:** Einen Kommentar anklicken und in das Feld **Antworten** schreiben.
 - **Bearbeiten:** Der Stift an einem Kommentar oder einer Antwort ändert den Text.

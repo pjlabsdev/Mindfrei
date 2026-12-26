@@ -4452,7 +4452,6 @@ Fenster im Dock oder in der Taskleiste ablegen	Minimizar a janela para o Dock ou
 Recht-\nschreibung	Ortografia
 Neuer Kommentar	Novo comentário
 Neuer\nKommentar	Novo\ncomentário
-Kommentare\nanzeigen	Mostrar\ncomentários
 Version\nsichern	Guardar\nversão
 Thema formatieren …	Formatar tópico …
 Form und Linie der Map …	Forma e linhas do mapa …
@@ -4500,6 +4499,7 @@ Fenster „Schriftart“	Janela «Fonte»
 ⌘⌥Enter	⌘⌥Enter
 ⌘M / ⇧⌘M	⌘M / ⇧⌘M
 eine Ebene tiefer / höher	um nível abaixo / acima
+Alle anzeigen	Mostrar todos
 Vorheriger	Anterior
 Nächster	Próximo
 Seite {seite} von {seiten}	Página {seite} de {seiten}
@@ -5474,6 +5474,7 @@ Die Themen dieser Designvorlage sind einfarbig. Zuerst „Farbige Linien“ eins
 Themen ohne Füllung und graue Linien zeigen keine Farbe. Zuerst „Farbige Linien“ einschalten oder eine andere Form wählen.	Tópicos sem preenchimento e linhas cinza não mostram cor. Primeiro ative “Linhas coloridas” ou escolha outra forma.
 In dieser Anordnung führt keine eigene Linie zu diesem Thema, nur eine Achse, Klammer oder Zelle	Nesta organização nenhuma linha própria leva a este tópico, apenas um eixo, uma chave ou uma célula
 Diese Designvorlage zeichnet ihre Themen und Linien selbst. Handgezeichnet geht mit einem anderen Design.	Este tema de design desenha seus próprios tópicos e linhas. “Desenhado à mão” funciona com outro design.
+Das Sonnendiagramm hat mit dieser Designvorlage keine Linien, die sich von Hand zeichnen ließen. Handgezeichnet geht mit einer anderen Anordnung.	Com este design, o diagrama solar não tem linhas que possam ser desenhadas à mão. “Desenhado à mão” funciona com outra organização.
 Änderungen	Alterações
 Änderung an Punkt {}	Alteração no tópico {}
 Alle ablehnen und Nachverfolgung beenden	Rejeitar tudo e parar o controle

@@ -4452,7 +4452,6 @@ Fenster im Dock oder in der Taskleiste ablegen	Minimise the window to the Dock o
 Recht-\nschreibung	Spelling
 Neuer Kommentar	New comment
 Neuer\nKommentar	New\ncomment
-Kommentare\nanzeigen	Show\ncomments
 Version\nsichern	Save\nversion
 Thema formatieren …	Format topic …
 Form und Linie der Map …	Map shape and lines …
@@ -4500,6 +4499,7 @@ Fenster „Schriftart“	“Font” window
 ⌘⌥Enter	⌘⌥Enter
 ⌘M / ⇧⌘M	⌘M / ⇧⌘M
 eine Ebene tiefer / höher	one level down / up
+Alle anzeigen	Show all
 Vorheriger	Previous
 Nächster	Next
 Seite {seite} von {seiten}	Page {seite} of {seiten}
@@ -5474,6 +5474,7 @@ Die Themen dieser Designvorlage sind einfarbig. Zuerst „Farbige Linien“ eins
 Themen ohne Füllung und graue Linien zeigen keine Farbe. Zuerst „Farbige Linien“ einschalten oder eine andere Form wählen.	Topics without fill and gray lines show no color. First turn on “Colored lines” or choose another shape.
 In dieser Anordnung führt keine eigene Linie zu diesem Thema, nur eine Achse, Klammer oder Zelle	In this layout no line of its own leads to this topic, only an axis, bracket or cell
 Diese Designvorlage zeichnet ihre Themen und Linien selbst. Handgezeichnet geht mit einem anderen Design.	This design theme draws its topics and lines itself. Hand-drawn works with another design.
+Das Sonnendiagramm hat mit dieser Designvorlage keine Linien, die sich von Hand zeichnen ließen. Handgezeichnet geht mit einer anderen Anordnung.	With this design theme, the sunburst has no lines that could be drawn by hand. Hand-drawn works with another layout.
 Änderungen	Changes
 Änderung an Punkt {}	Change on topic {}
 Alle ablehnen und Nachverfolgung beenden	Reject all and stop tracking

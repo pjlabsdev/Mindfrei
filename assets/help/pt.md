@@ -243,7 +243,7 @@ Em **Inserir › Conteúdo › Mais › Lembrete** você define um momento. Quan
 
 **Comentário** (`⌘⌥M`) abre à direita o painel de comentários com um campo para o tópico selecionado. **Comentar** ou `⌘Enter` o envia com seu nome, a data e a hora; até lá, ele aparece como **Rascunho**. O nome é definido nas configurações.
 
-- **Ler:** Tópicos com comentários têm um balão. Um clique nele mostra os comentários bem ao lado. Na guia **Revisão**, **Mostrar comentários** lista à direita todos os comentários do mapa; **Anterior** e **Próximo** passam de um para outro.
+- **Ler:** Tópicos com comentários têm um balão. Um clique nele mostra os comentários bem ao lado. Na guia **Revisão**, **Mostrar todos** lista à direita todos os comentários do mapa; **Anterior** e **Próximo** passam de um para outro.
 - **Relacionar:** Com o painel aberto, uma linha liga cada comentário aberto ao seu tópico. No comentário selecionado e no que está sob o ponteiro, a linha é contínua e o tópico fica emoldurado. No sentido inverso, um clique no tópico destaca seu comentário.
 - **Responder:** Clique em um comentário e escreva no campo **Responder**.
 - **Editar:** O lápis de um comentário ou de uma resposta altera o texto.

@@ -4452,7 +4452,6 @@ Fenster im Dock oder in der Taskleiste ablegen	Réduire la fenêtre dans le Dock
 Recht-\nschreibung	Orthographe
 Neuer Kommentar	Nouveau commentaire
 Neuer\nKommentar	Nouveau\ncommentaire
-Kommentare\nanzeigen	Afficher les\ncommentaires
 Version\nsichern	Enregistrer\nla version
 Thema formatieren …	Mettre en forme le sujet …
 Form und Linie der Map …	Forme et lignes de la carte …
@@ -4500,6 +4499,7 @@ Fenster „Schriftart“	Fenêtre « Police »
 ⌘⌥Enter	⌘⌥Entrée
 ⌘M / ⇧⌘M	⌘M / ⇧⌘M
 eine Ebene tiefer / höher	un niveau plus bas / plus haut
+Alle anzeigen	Tout afficher
 Vorheriger	Précédent
 Nächster	Suivant
 Seite {seite} von {seiten}	Page {seite} sur {seiten}
@@ -5474,6 +5474,7 @@ Die Themen dieser Designvorlage sind einfarbig. Zuerst „Farbige Linien“ eins
 Themen ohne Füllung und graue Linien zeigen keine Farbe. Zuerst „Farbige Linien“ einschalten oder eine andere Form wählen.	Les sujets sans remplissage et les lignes grises n’affichent aucune couleur. Activez d’abord « Lignes colorées » ou choisissez une autre forme.
 In dieser Anordnung führt keine eigene Linie zu diesem Thema, nur eine Achse, Klammer oder Zelle	Dans cette disposition, aucune ligne propre ne mène à ce sujet, seulement un axe, une accolade ou une cellule
 Diese Designvorlage zeichnet ihre Themen und Linien selbst. Handgezeichnet geht mit einem anderen Design.	Ce thème de design dessine lui-même ses sujets et ses lignes. « Dessiné à la main » fonctionne avec un autre design.
+Das Sonnendiagramm hat mit dieser Designvorlage keine Linien, die sich von Hand zeichnen ließen. Handgezeichnet geht mit einer anderen Anordnung.	Avec ce thème de design, le diagramme en soleil n’a pas de lignes à tracer à la main. « Dessiné à la main » fonctionne avec une autre disposition.
 Änderungen	Modifications
 Änderung an Punkt {}	Modification sur le sujet {}
 Alle ablehnen und Nachverfolgung beenden	Tout refuser et arrêter le suivi

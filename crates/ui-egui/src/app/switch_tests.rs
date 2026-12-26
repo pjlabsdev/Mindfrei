@@ -11,6 +11,16 @@ const LINES: [LineStyle; 6] = [LineStyle::Curve, LineStyle::Taper, LineStyle::El
 /// Vorlagen unter Datei › Neu: nur Hauptthemen, Hauptthemen mit Unterthemen
 const TEMPLATES: [usize; 2] = [1, 16];
 
+/// Die Vorlage ohne Symbole, Notizen, Termine, Links und Tabellen: Deren kleine Zeichen nehmen immer die Farbe
+/// des Asts an und wackeln handgezeichnet mit, hier geht es um Themen und Linien.
+fn template(t: usize) -> Map {
+    let mut m = crate::templates::template(t);
+    for n in &mut m.nodes {
+        (n.note, n.icons, n.attributes, n.table, n.link) = Default::default();
+    }
+    m
+}
+
 struct Look {
     app: Mindfrei,
     plain: Theme,
@@ -101,12 +111,15 @@ fn every_switch_works_in_every_layout_or_says_why() {
     let mut cases = Vec::new();
     for t in TEMPLATES {
         for kind in LayoutKind::ALL {
-            let mut m = crate::templates::template(t);
+            let mut m = template(t);
             m.style.layout = kind;
+            let mut bare = m.clone();
+            (bare.style.design, bare.style.theme) = (None, None);
             cases.push((format!("Vorlage {t}, {}", kind.label()), m));
+            cases.push((format!("Vorlage {t}, {}, ohne Design", kind.label()), bare));
         }
         for shape in Shape::ALL {
-            let mut m = crate::templates::template(t);
+            let mut m = template(t);
             m.style.colored_lines = false;
             (m.style.shape, m.style.main_shape) = (shape, Some(shape));
             cases.push((format!("Vorlage {t}, graue Linien, {}", shape.label()), m));
@@ -120,7 +133,7 @@ fn every_switch_works_in_every_design_or_says_why() {
     let mut cases = Vec::new();
     for t in TEMPLATES {
         for d in crate::theme::designs() {
-            let mut s = Session::new(crate::templates::template(t));
+            let mut s = Session::new(template(t));
             s.execute("style.design", json!({"name": d.name})).expect("Design");
             let mut grey = s.map.clone();
             grey.style.colored_lines = false;

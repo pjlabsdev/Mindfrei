@@ -273,9 +273,9 @@ impl D {
         self.branch_color(pal, Some(branch)).filter(|_| self.edges[0].col.is_accent() || self.levels[1].fill.is_accent()).or_else(|| P::t(3, 0, 0).resolve(pal, Some(branch), self.colors())).unwrap_or(Color32::GRAY)
     }
 
-    /// Wechselt der Regenbogen die Farbe eines Themas bis zur Ebene `depth`, auch ohne die Linien?
-    pub fn takes_rainbow(&self, depth: usize) -> bool {
-        self.levels[1..=depth.clamp(1, 3)].iter().flat_map(|l| [l.fill, l.fill2, if l.lw > 0.0 && l.shape != 6 { l.line } else { P::NONE }, l.text]).any(P::is_accent)
+    /// Wechselt der Regenbogen die Farbe eines Themas der Ebenen `from` bis `depth`, auch ohne die Linien?
+    pub fn takes_rainbow(&self, from: usize, depth: usize) -> bool {
+        self.levels.iter().take(depth.clamp(1, 3) + 1).skip(from).flat_map(|l| [l.fill, l.fill2, if l.lw > 0.0 && l.shape != 6 { l.line } else { P::NONE }, l.text]).any(P::is_accent)
     }
 
     /// Kennfarbe eines Hauptasts: Linie zum Hauptast, sonst seine Füllung oder sein Rand.

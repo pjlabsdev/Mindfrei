@@ -243,7 +243,7 @@ Under **Insert › Content › More › Reminder** you set a point in time. When
 
 **Comment** (`⌘⌥M`) opens the comments pane on the right with a box for the selected topic. **Comment** or `⌘Enter` posts it with your name, the date and the time; until then it is marked **Draft**. You set the name in the settings.
 
-- **Read:** Topics with comments carry a speech bubble. Click it to see the comments right beside the topic. On the **Review** tab, **Show comments** lists all comments in the map on the right; **Previous** and **Next** go from one to another.
+- **Read:** Topics with comments carry a speech bubble. Click it to see the comments right beside the topic. On the **Review** tab, **Show all** lists all comments in the map on the right; **Previous** and **Next** go from one to another.
 - **Match:** While the pane is open, a line leads from every open comment to its topic. For the selected comment and the one under the pointer the line is solid and the topic is framed. The other way round, clicking the topic highlights its comment.
 - **Reply:** Click a comment and write in the **Reply** box.
 - **Edit:** The pencil on a comment or reply changes its text.

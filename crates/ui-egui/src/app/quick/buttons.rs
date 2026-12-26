@@ -326,6 +326,7 @@ pub(super) const BUTTONS: &[(&str, &str)] = &[
     ("Auflösen", "comment.resolve"),
     ("Vorheriger", "comment.prev"),
     ("Nächster", "comment.next"),
+    ("Alle anzeigen", "view.comments"),
     ("Schützen", "node.lock"),
     ("Überarbeitungen", "view.changes"),
     ("Annehmen", "track.accept"),

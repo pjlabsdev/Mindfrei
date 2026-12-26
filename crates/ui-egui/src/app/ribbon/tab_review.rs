@@ -46,10 +46,10 @@ pub(super) fn tab_review(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             if small(ui, k, Icon::CommentNext, "Nächster", "Zum nächsten Kommentar", false, app.gate("comment.next")).clicked() {
                 app.run("comment.next");
             }
+            if small(ui, k, Icon::CommentsShow, "Alle anzeigen", "Alle Kommentare der Map rechts als Liste zeigen", app.review.comments, true).clicked() {
+                app.run("view.comments");
+            }
         });
-        if big(ui, k, Icon::CommentsShow, "Kommentare\nanzeigen", "Alle Kommentare der Map rechts als Liste zeigen", app.review.comments, true).clicked() {
-            app.run("view.comments");
-        }
     });
     group(ui, k, "Nachverfolgung", |ui| {
         if big(ui, k, Icon::TrackChanges, "Änderungen\nnachverfolgen", "Jede Änderung an Punkten mit Name und Datum festhalten, bis sie angenommen oder abgelehnt ist (⇧⌘E)", app.is_on("track.set"), true).clicked() {

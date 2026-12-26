@@ -243,7 +243,7 @@ En **Insertar › Contenido › Más › Recordatorio** fija un momento. Cuando 
 
 **Comentario** (`⌘⌥M`) abre a la derecha el panel de comentarios con un campo para el tema seleccionado. **Comentar** o `⌘Enter` lo envía con su nombre, la fecha y la hora; hasta entonces aparece como **Borrador**. El nombre se define en la configuración.
 
-- **Leer:** Los temas con comentarios llevan un bocadillo. Al hacer clic en él, los comentarios aparecen justo al lado. En la pestaña **Revisar**, **Mostrar comentarios** enumera a la derecha todos los comentarios del mapa; **Anterior** y **Siguiente** pasan de uno a otro.
+- **Leer:** Los temas con comentarios llevan un bocadillo. Al hacer clic en él, los comentarios aparecen justo al lado. En la pestaña **Revisar**, **Mostrar todos** enumera a la derecha todos los comentarios del mapa; **Anterior** y **Siguiente** pasan de uno a otro.
 - **Relacionar:** Con el panel abierto, una línea une cada comentario abierto con su tema. En el comentario seleccionado y en el que está bajo el puntero, la línea es continua y el tema aparece enmarcado. A la inversa, un clic en el tema resalta su comentario.
 - **Responder:** Haga clic en un comentario y escriba en el campo **Responder**.
 - **Editar:** El lápiz de un comentario o una respuesta cambia el texto.

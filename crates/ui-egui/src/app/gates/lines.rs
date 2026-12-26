@@ -11,6 +11,8 @@ const NOTHING_COLORED: &str = "Themen ohne Füllung und graue Linien zeigen kein
 const NO_OWN_LINE: &str = "In dieser Anordnung führt keine eigene Linie zu diesem Thema, nur eine Achse, Klammer oder Zelle";
 const OWN_DRAWING: &str = "Diese Designvorlage zeichnet ihre Themen und Linien selbst. Handgezeichnet geht mit einem anderen Design.";
 
+const ONLY_CELLS: &str = "Das Sonnendiagramm hat mit dieser Designvorlage keine Linien, die sich von Hand zeichnen ließen. Handgezeichnet geht mit einer anderen Anordnung.";
+
 impl Mindfrei {
     /// Die gezeichnete Anordnung, solange sie zur Map passt
     fn shown_layout(&self) -> Option<&crate::layout::Layout> {
@@ -34,7 +36,10 @@ impl Mindfrei {
     pub(in crate::app) fn hand_drawn_gate(&self) -> Gate {
         use mindfrei_core::edraw::own::{motif, Motif};
         let m = &self.s.map.style;
-        gate(m.hand_drawn || !matches!(m.design.and_then(motif), Some(Motif::Folded | Motif::Pixel)), OWN_DRAWING)
+        // ohne Schraffur ändern sich nur Linien und Ränder, die Zellen des Sonnendiagramms haben
+        // mit einem Design keine
+        let cells = m.design.is_some() && m.layout == crate::model::LayoutKind::Sunburst && m.sketch_fill.as_deref().is_none_or(|f| f == "solid");
+        gate(m.hand_drawn || !matches!(m.design.and_then(motif), Some(Motif::Folded | Motif::Pixel)), OWN_DRAWING).and(m.hand_drawn || !cells, ONLY_CELLS)
     }
 
     pub(in crate::app) fn line_form_gate(&self) -> Gate {
@@ -45,13 +50,13 @@ impl Mindfrei {
         gate(self.line_use().is_none_or(|u| u.color), ONE_COLOR)
     }
 
-    /// Farbe eines Asts; ein Thema mit eigener Form oder eigenem Bild zeigt sie immer.
+    /// Farbe eines Asts; ein Thema mit eigener Form, eigenem Bild oder einer Tabelle zeigt sie immer.
     pub(super) fn branch_color_gate(&self) -> Gate {
         let (m, ids) = (&self.s.map, self.targets());
         if !ids.iter().any(|&i| m.depth(i) >= 1) {
             return Gate::closed(NO_BRANCH);
         }
-        let own = |i: &NodeId| m.nodes[*i].prop(crate::model::P_SHAPE).is_some() || m.nodes[*i].image.is_some();
+        let own = |i: &NodeId| m.nodes[*i].prop(crate::model::P_SHAPE).is_some() || m.nodes[*i].image.is_some() || (m.depth(*i) >= 2 && m.nodes[*i].table.is_some());
         if ids.iter().any(own) { Gate::OPEN } else { self.rainbow_gate() }
     }
 
@@ -65,7 +70,11 @@ impl Mindfrei {
             Some((d, _)) => {
                 let m = &self.s.map;
                 let deepest = m.nodes.iter().enumerate().filter(|(_, n)| n.alive).map(|(i, _)| m.depth(i)).max().unwrap_or(0);
-                gate(st.colored_lines && !d.edges[0].col.is_none() || d.takes_rainbow(deepest), DESIGN_COLORS)
+                // eine für die Map gewählte Form ersetzt die Hauptthemen des Designs und nimmt die Farbe
+                // ihres Asts; ohne Kasten bleibt nur, was die Unterthemen zeigen
+                let shaped = st.main_shape.is_some_and(|s| s != Shape::Plain);
+                let from = if st.main_shape.is_some() { 2 } else { 1 };
+                gate(shaped || st.colored_lines && !d.edges[0].col.is_none() || d.takes_rainbow(from, deepest), DESIGN_COLORS)
             }
             None => gate(st.colored_lines || st.one_shape() != Some(Shape::Plain), NOTHING_COLORED),
         }
