@@ -40,6 +40,7 @@ impl Scene<'_> {
         let shown = |id: &NodeId| self.layout.get(*id).is_some() && self.map.nodes[*id].children.iter().any(|&c| self.layout.get(c).is_some());
         let lines: Vec<NodeId> = if kind == LayoutKind::Rows { self.map.nodes[self.layout.root].children.iter().copied().filter(|c| self.map.nodes[*c].free.is_none()).filter(shown).collect() } else { Vec::new() };
         // Achsen der Anordnung (Zeitachsen, Zeilen, Rückgrat der Fischgräte)
+        pen.fade(1.0);
         for (i, axis) in self.layout.axes.iter().enumerate().filter(|_| !matches!(self.show.part, Part::Just(_))) {
             let pts: Vec<Pos2> = axis.iter().map(|&(x, y)| self.s(x, y)).collect();
             if kind.fishbone() {
@@ -59,6 +60,7 @@ impl Scene<'_> {
                 }
             }
         }
+        pen.fade(1.0);
         let brackets = kind.brackets();
         if brackets {
             self.brackets(pen);
@@ -78,6 +80,7 @@ impl Scene<'_> {
                     continue;
                 }
             }
+            pen.fade(self.show.seen(p.id));
             let col = self.line_color(p.id);
             let lp = crate::more::kv(self.map.nodes[p.id].prop(crate::model::P_LINE));
             let dashed = dashed_prop(&lp);
@@ -307,6 +310,7 @@ impl Scene<'_> {
             for side in [Dir::Right, Dir::Left] {
                 let kids: Vec<&Placed> = n.children.iter().filter_map(|&c| self.layout.get(c)).filter(|c| c.dir == side && self.layout.link(c.id).is_none()).collect();
                 let Some(first) = kids.first() else { continue };
+                pen.fade(kids.iter().map(|c| self.show.seen(c.id)).fold(0.0, f32::max));
                 // die Klammer der Mitte gehört allen Hauptästen
                 let col = if pp.depth == 0 && kids.len() > 1 { self.trunk() } else { self.line_color(first.id) };
                 let w = if pp.depth == 0 { 2.6 } else { 1.6 } * z.sqrt();
@@ -334,6 +338,7 @@ impl Scene<'_> {
     pub(super) fn summaries(&self, pen: &mut dyn Pen) {
         let z = self.z;
         for sm in self.layout.summaries.iter().filter(|s| self.show.part.has(s.id)) {
+            pen.fade(self.show.seen(sm.id));
             let des = design_of(self.map).map(|(d, _)| d);
             let col = des.and_then(|d| design_paint(self.map, sm.id, d.sum_line.line)).unwrap_or_else(|| self.line_color(sm.id));
             let (s0, s1) = sm.span;

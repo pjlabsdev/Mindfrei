@@ -129,7 +129,7 @@ impl Scene<'_> {
         };
         // neben einem Bild steht der Text senkrecht in der Mitte
         // in Formen wie dem Kreis steht reiner Text senkrecht in der Mitte
-        let only_text = framed.is_some() && img_h == 0.0 && n.formula.is_none() && n.table.is_none() && n.tags().is_empty() && task_line(map, p.id).is_none();
+        let only_text = framed.is_some() && img_h == 0.0 && n.formula.is_none() && n.table.is_none() && n.tags().is_empty() && info_line(map, p.id).is_none();
         let top = if side_img || only_text { (r.center().y - lines.len().max(1) as f32 * lh / 2.0).max(r.top() + pad.y) } else { r.top() + pad.y + img_h };
         for (i, ic) in icons.iter().enumerate() {
             let at = pos2(x0 + (i as f32 + 0.5) * ICON * z - 0.5 * z, top + lh / 2.0);
@@ -268,7 +268,7 @@ impl Scene<'_> {
 
         // Zweite Zeile: Tags und Aufgabe
         let tags = n.tags();
-        let task = task_line(map, p.id);
+        let task = info_line(map, p.id);
         if !tags.is_empty() || task.is_some() {
             let w2 = row2_width(map, p.id, self.text_w) * z;
             let mut x = if centered {
@@ -308,6 +308,7 @@ impl Scene<'_> {
             }
         }
         if (self.selected == Some(p.id) && self.show.no_ring != Some(p.id)) || self.multi.contains(&p.id) {
+            pen.fade(1.0);
             let (r, rad) = ring(p, outer);
             pen.rect(r, rad, Color32::TRANSPARENT, Some((2.0, t.select)));
         }

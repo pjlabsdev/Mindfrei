@@ -19,6 +19,12 @@ mod auto_fix;
 mod backstage;
 mod chrome;
 mod clicks;
+mod data_ui;
+mod link_back;
+mod paste_button;
+#[cfg(not(target_arch = "wasm32"))]
+mod screenshot;
+mod scrolling;
 mod date_field;
 mod date_picker;
 mod devmode;
@@ -174,6 +180,8 @@ enum Pending {
     OpenPath(String),
     Close,
     Template(usize),
+    /// eigene Vorlage mit diesem Namen
+    Own(String),
     Import,
 }
 
@@ -302,6 +310,9 @@ pub struct Mindfrei {
     label_edit: Option<label_edit::LabelEdit>,
     pan: Vec2,
     zoom: f32,
+    /// weitere Fenster zeigen dieselbe Mindmap
+    #[cfg(not(target_arch = "wasm32"))]
+    twin: Option<windows::Twin>,
     fit_next: bool,
     /// das Einpassen wurde ausdrücklich verlangt und darf kleine Maps über 100 % vergrößern
     fit_grow: bool,
@@ -513,6 +524,17 @@ pub struct Mindfrei {
     missing: Option<String>,
     synonyms: synonyms_ui::Synonyms,
     personal_dlg: Option<personal_ui::PersonalDlg>,
+    /// Register Daten: Filter, Regeln, Summen, Ansichten, Quellen und ihre Fenster
+    data: data_ui::Data,
+    places: link_back::Places,
+    #[cfg(not(target_arch = "wasm32"))]
+    shooting: Option<screenshot::Shooting>,
+    /// letztes Einfügen, für den Knopf danach
+    pasted: Option<paste_button::Done>,
+    /// das Menü dieses Knopfs soll aufgehen
+    paste_menu_due: bool,
+    /// seit Beginn des Ziehens zurückgelegt, für „gerade ziehen“
+    drag_moved: Vec2,
     /// zuletzt aus dem Fenster gezogenes Bild
     #[cfg(not(target_arch = "wasm32"))]
     dragged_out: Option<PathBuf>,

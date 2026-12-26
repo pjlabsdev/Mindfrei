@@ -55,6 +55,7 @@ The ribbon groups all commands into tabs. Each tab has groups, for example “Cl
 - **Insert:** topics, connections, content such as notes, tasks or formulas, table, illustrations (picture, clip art, icons), header and footer.
 - **Layout:** design themes, colors, map font, page and paper, page background.
 - **Arrange:** arrangement of the branches, spacing, shape and line style. The shape applies to all topics except the central one; give a single topic its own shape on the **Format** tab.
+- **Data:** filter, saved views, appearance rules, rolling up numbers, continuing series, duplicate topics, links to a topic and sources (chapter “Working with data”).
 - **Review:** spelling, synonyms, word count, reading aloud, accessibility, comments, tracked changes, versions, comparison and protection.
 - **View:** mind map, outline, Gantt, brainstorming, Kanban, focus, light and dark, show settings, zoom, collapse and expand and macros.
 - **Slides:** create, arrange and present slides.
@@ -93,6 +94,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 - Messages appear at the bottom left, for example how many topics are selected. Next to them are the page tabs.
 - At the bottom right you find **Focus**, the five views (mind map, outline, Gantt, brainstorming, Kanban) and the zoom slider with the percentage. In the Gantt view the slider changes the time scale; views without zoom show it greyed out.
 - Right-click the status bar to choose what it shows, for example the search results or the words of the map.
+- When several topics are selected, the status bar shows how many there are and the sum of their numbers, as in Excel. A click copies the value.
 - **View › Properties** opens a side panel on the right where you edit the text, note, link, task and other details of the selected topic. Click a heading to fold or unfold its section; this is remembered for all topics. If it is closed, it appears by itself as soon as you click a topic, a relationship or the title block. Click an empty spot of the map and it disappears again. You can turn each of these off under **File › Settings › Display**.
 - **Format Topic** in the right-click and Mac menus or **Format Pane** on the **Format** tab opens the format pane on the right, laid out as in Word and Excel. **Content** holds text, note, link and task; **Shape Options** holds fill and line, effects, and size and properties, plus picture corrections for a topic with a picture; **Text Options** holds font, text fill and text box. Every change applies at once to all selected topics.
 - **View › Overview map** shows a small overview at the bottom right; a click there jumps to that spot.
@@ -133,6 +135,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 - `Shift+Tab` (or `⌘←`) moves a topic one level up, `⌘→` makes it a subtopic of its previous sibling.
 - **Insert › To main branch** (also by right-click) turns the selected topic and its subtopics into a main branch of the central topic. **Insert › Main branch**, by contrast, adds a new, empty main branch.
 - With the mouse: drag the topic. When **Arrange › Free position** is on (the default), you move it freely together with its subtopics; hold `Alt` when you release it to attach it to the topic under the mouse. When “Free position” is off, dragging re-attaches the topic, and `Shift` + drag moves it freely.
+- Hold `Shift` while moving freely and the topic stays exactly horizontal or vertical to where it was.
 - When several topics are selected and you drag one of them, the whole selection moves along and keeps its spacing. This also applies to re-attaching. Locked topics stay where they are.
 - The central topic: dragging moves only this topic; branches, sheet and canvas stay where they are. Hold `Shift` to drag the whole map. In the settings under **Edit** you choose what applies without a key, including moving the canvas as before. When “Free position” is off, it stays fixed; then only `Shift` + drag moves it.
 - Drag with `Ctrl` (Mac: `⌥`) to make a copy; the original stays where it is. If free positioning is off, drop it on another topic.
@@ -145,6 +148,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 - Text from other programs becomes an outline when pasted: every line a topic, indentation makes subtopics. In the options you can choose “As one topic” or “Ask every time” instead. Cells copied from Excel become a table in a new topic. A pasted web address becomes a link right away.
 - **Paste special** (Home › Paste) asks how to paste: as an outline, as a table, as a single topic or as plain text. `⇧⌥⌘V` pastes just the text right away.
 - **Copy as** and **Paste as** (right-click the topic, or Home › Clipboard, arrow beside the button): copy only the text, only the topic without subtopics, or a single item such as note, link, image or table. When pasting, keep everything, use the destination formatting, insert only the text or leave out the subtopics. You set what `⌘C` and `⌘V` do in the settings.
+- After pasting, a small button appears at the new topic. Use it to change your mind, for example to “Text only”. You can turn it off under **Settings › Edit**.
 - `⌘V` pastes images from the clipboard, such as a screenshot, into the selected topic. If it already has an image, a new subtopic is created.
 - `⇧⌘D` duplicates the topic with its branch.
 - `⌘D` or `⇧⌘F` opens the **Font** window, as in Word. On Windows and Linux `Ctrl+M` moves the topic one level down and `Ctrl+Shift+M` one level up; on the Mac `⌘M` minimizes the window to the Dock.
@@ -180,6 +184,7 @@ With a screen reader (VoiceOver, Windows Narrator, NVDA, Orca) you hear the sele
 - **Page Up** and **Page Down** move by one screen. `F6` takes the keyboard to the next area of the window, such as the ribbon or the status bar, `⇧F6` goes back. On Windows and Linux the mouse wheel over the ribbon switches tabs.
 - **Zoom** opens a window with fixed levels, whole map, selection or your own value; so does a click on the percentage in the status bar. **100 %** shows the map at its original size, **Show selection** zooms to the selected topics.
 - **Zoom in** and **Zoom out** on the View tab, the slider in the status bar, or `⌘` plus the mouse wheel.
+- Set the **scroll speed** for mouse and trackpad and **Pan with one finger on the touchscreen** under **File › Settings › Edit**. Two fingers zoom on the touchscreen.
 - In the settings you decide whether a map is fitted to the window when it opens. This only ever reduces the zoom: small maps appear at 100 %, so font sizes look as large as in a word processor. `⌘⌥0` can enlarge small maps beyond that.
 
 ## Focus and Zen mode
@@ -215,6 +220,7 @@ A topic carries more than its text. You find everything below on the **Insert** 
 - **Link** stores a web address or a file. Click the chain symbol behind the text (or `Alt`-click the topic) to open it, or choose **Open link** in the context menu. `www.example.com` is enough, Mindfrei adds `https://`. `⌘K` inserts a link. If a link leads to a program instead of a document, Mindfrei asks before starting it.
 - **Link to topic** (under Content › More) points to another topic of the map: then click the target topic. Clicking the link jumps there.
 - **Two-way links** (under Content › More) connects two topics with each other.
+- **Back** (Data tab, `Alt+←`) returns to where you were after following a link. **Links to here** lists all links and relationships that point to the selected topic.
 - **Attachment** (under Content › More) puts a file right into the map file, so it travels with the map.
 
 ## Picture and clip art
@@ -224,6 +230,7 @@ A topic carries more than its text. You find everything below on the **Insert** 
 - While a topic with a picture is selected, the **Picture Format** tab appears at the end of the tabs; double-clicking the picture opens it. It holds brightness, contrast and saturation, color, effects and transparency, ready-made picture styles, shape, border and shadow, the alt text, the position relative to the text, rotating, flipping, cropping and the exact size in centimeters.
 - Corrections, styles and borders do not change the inserted picture: **Reset** restores it. Rotating, cropping and **Compress** change the picture data and can be undone with `⌘Z`.
 - **Clip art** offers built-in pictures in groups, for example idea, star, rocket or team.
+- **Picture › Screenshot** captures part of the screen and puts it into the selected topic. Mindfrei steps aside for a moment. On the Mac, the system asks for permission to record the screen the first time.
 - **Embed images** (File › Info, shown when there are linked images) copies linked image files into the map file so they show up on other computers too.
 
 ## Symbols
@@ -548,6 +555,8 @@ The **File** area (top left) brings together everything about files. `Esc` retur
 
 **New** (`⌘N` for an empty map) shows 42 templates in seven groups with previews: Basics, Learning, Meeting, Project, Analysis, IT and Personal. Each comes with its own layout, a matching design and worked-out content, for example dates from next Monday, tables or boxes to check off. A note on the central topic explains how it is meant to be used.
 
+**Info › Save as template** keeps the open mind map with its content and look as your own template. It then appears under **New** in **Custom templates**; a right-click deletes it.
+
 ## Opening and importing
 
 **Open** (`⌘O`) opens a file. **File › Home** and **File › Open** show the recent mind maps; right-click to remove an entry or clear the list. If a file in the list no longer exists, a window tells you and offers **Remove from list**. The star next to a file adds it to the **Favorites** tab, where it stays even after you clear the list. On the Mac it is also in the **File** menu, and **⋯** adds it to the Quick Access Toolbar. A small image of the mind map appears to the left of each file, enlarged when you hover over it. Mindfrei reads directly: Mindfrei opens every file at the place and with the zoom where you left off; you can turn this off under **Settings › General**.
@@ -566,6 +575,8 @@ Every mind map has its own window: **New** and **Open** keep the current one ope
 
 - **View › Switch Windows** lists all open mind maps and opens a **new window**. `⌘F6` brings the next window to the front, `⇧⌘F6` the previous one.
 - Settings apply to all windows immediately. You show and hide the ribbon and the side pane in each window separately.
+- **View › Switch Windows › New Window for This Mind Map** shows the same mind map a second time, with its own zoom, selection and view, for example the mind map on the left and the Gantt chart on the right. Changes appear in both windows at once.
+- **View Side by Side** in the same menu splits the screen between two windows. Both scroll and zoom together until you turn off **Synchronous Scrolling**. On Linux with Wayland, arrange the windows yourself.
 - Closing one window leaves the others open. On a Mac, Mindfrei keeps running without any window: click its Dock icon to see the start page, press `⌘Q` to quit. On Windows and Linux, double-clicking a file opens it in the running Mindfrei. After a crash, Mindfrei offers each unsaved mind map separately.
 - **Right-click the icon:** On a Mac, the Dock menu lists the open windows, **Recent mind maps** with **More …** for the whole list, **New mind map** and **Open …**, as in Word. On Windows, the taskbar menu shows your recent mind maps (not in the portable version). On Linux, it offers **New Window**.
 - If you would rather have a new or opened mind map replace the current one, turn off **Show new and opened mind maps in their own window** under **Settings › General**.
@@ -581,6 +592,8 @@ Every mind map has its own window: **New** and **Open** keep the current one ope
 
 **Info** shows the name, location and properties of the file. **Open file location** shows it in the file manager, **Copy path** puts its path on the clipboard. **Remove personal information** finds names, comments, notes, file paths and hidden details on all pages before you share the file. You tick what is to be deleted.
 
+**Document properties** (File › Info) holds title, author, subject, keywords, category, company and comments. The details are also written to exported Word, Excel, PowerPoint, PDF and HTML files.
+
 ## Versions
 
 Every time you save, Mindfrei keeps the previous version (up to 50 per file). **File › Info › Versions** lists them with their date; you can view and restore each one. **Review › Compare** shows on the left what is new, changed, moved and deleted in the open mind map compared with another file; a click takes you to the topic.
@@ -590,6 +603,8 @@ Every time you save, Mindfrei keeps the previous version (up to 50 per file). **
 **Info › Protect with password** encrypts the file when it is saved. It can then only be opened with the password. While a password is set, Mindfrei keeps no new versions; older versions stay unencrypted, so delete them if needed.
 
 > Caution: nobody can recover a forgotten password, not even Mindfrei.
+
+**Password for changes only** lets everyone open the file, but read-only. Anyone who knows the password clicks **Read-only** in the status bar and enters it. The content is not encrypted; this guards against accidental changes, not against prying eyes.
 
 ## Merging
 
@@ -664,6 +679,41 @@ Below the preview you can zoom in and out, show the page width or choose **Fit t
 - **AutoCorrect:** While you type, `(c)` becomes ©, `-->` becomes → and “TWo” becomes “Two”. Straight quotes turn into those of your dictionary’s language, so `"so"` becomes “so”. `⌘Z` right afterwards restores what you typed. You can switch it off under **File › Settings › Spelling**. There you can also add abbreviations of your own, such as `brb` for “Be right back”, and spellings that are never corrected.
 - **Check accessibility** (Review tab) lists on the left what others may find hard to read: pictures without alt text, colors that are too faint, very small text and empty topics. The list gets shorter as you fix things.
 
+# Working with data {#daten}
+
+The **Data** tab helps with large mind maps: finding, adding up, organizing and citing.
+
+## Filtering
+
+- **Filter** opens a pane on the right. Check tags, icons, assignees or progress, or search for text. Whatever does not match is dimmed but stays in place.
+- Several choices of the same kind are alternatives; different kinds must all apply.
+- **Select matches** selects all matching topics, **Clear filter** shows everything again. The status bar tells you the number of matches.
+
+## Saving views
+
+**Save view** keeps zoom, position, collapsed branches and the filter under a name. **Views** shows the list; one click restores everything. The views are stored in the file and travel with it.
+
+## Appearance rules
+
+**Rules** color matching topics automatically, for example overdue tasks red and completed ones gray. Choose ready-made rules under **New rule**, or build your own from a condition and a look. If several match, the top one applies. When a task changes, its look changes right away.
+
+## Rolling up numbers
+
+- **Enter value** gives the selected topics a number, such as cost or hours. A number at the end of the text counts too, for example “Rent $800”.
+- **Roll up** shows on every branch what its subtopics add up to: sum, average, smallest or largest value, or count.
+
+## Series and duplicate topics
+
+- **Continue series** turns “Week 1, Week 2” into the next topics, and does the same with months, weekdays, dates and numbers. A preview shows what will be added.
+- **Duplicate topics** lists topics with the same text. **Merge** keeps the first one and gives it the subtopics, tags, notes and links of the others.
+
+## Sources and bibliography
+
+- **Sources** collects books, articles and web pages. Click a source to cite it on the selected topic; you can add the location, such as “p. 12”.
+- **From Zotero** imports sources from Zotero (version 7 or later) running on this computer. There, Settings › Advanced must allow other applications to communicate with Zotero. **From File** reads BibTeX, RIS and CSL JSON.
+- **Citation style** switches between APA, Harvard, Chicago, MLA and IEEE.
+- **Bibliography** creates a branch with all cited sources. It keeps itself up to date.
+
 # Settings {#einstellungen}
 
 **File › Settings** is divided into sections. Changes apply right away.
@@ -728,6 +778,8 @@ Topics are addressed by `id`, `path` (`"2/0"` is the first subtopic of the third
 `mindfrei-cli mcp plan.mm` starts an MCP server over standard input and output. AI assistants that support the Model Context Protocol can then read and edit maps.
 
 The assistant sees all properties of the topics, the relationships and the design. If a command is not possible or changes nothing, the assistant is told why. The ready-made setup to copy is under **File › Settings › Advanced**. Newer features are open to it as well, such as the schedule, frame and title block, tables, spell check and macros. When it exports the Gantt chart, it can choose the time scale, critical path and summary bars itself. It can keep several mind maps open at once and switch between them.
+
+Everything on the **Data** tab is open to the assistant too: filtering, rules, rolling up numbers, continuing series, merging duplicate topics, saving views and templates, document properties, entering and citing sources.
 
 The assistant works on the saved file, not in the open window. If it or another program has changed the file while it is open here, Mindfrei asks when saving: **Save under another name** keeps both versions, **Overwrite** replaces the other one. Likewise, the assistant does not simply overwrite your changes.
 

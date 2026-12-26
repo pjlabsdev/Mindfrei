@@ -36,12 +36,18 @@ impl Zip {
         self.w.start_file(name, SimpleFileOptions::default().compression_method(zip::CompressionMethod::Deflated)).map_err(|e| e.to_string())?;
         self.w.write_all(data).map_err(|e| e.to_string())
     }
-    /// Eigenschaften des Dokuments: der Titel, wie ihn „Datei › Informationen“ in Office zeigt.
-    fn core(&mut self, title: &str) -> R<()> {
+    /// Eigenschaften des Dokuments, wie sie „Datei › Informationen“ in Office zeigt.
+    fn core(&mut self, map: &Map) -> R<()> {
+        let p = crate::props::DocProps::of(map);
+        let fields: String = [("dc:subject", &p.subject), ("dc:creator", &p.author), ("cp:keywords", &p.keywords), ("dc:description", &p.comments), ("cp:category", &p.category)]
+            .iter()
+            .filter(|f| !f.1.is_empty())
+            .map(|(tag, v)| format!("<{tag}>{}</{tag}>", x(v)))
+            .collect();
         let xml = format!(
             r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>{}</dc:title></cp:coreProperties>"#,
-            x(&one_line(title))
+<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>{}</dc:title>{fields}</cp:coreProperties>"#,
+            x(&crate::props::DocProps::title_of(map))
         );
         self.add("docProps/core.xml", xml.as_bytes())
     }

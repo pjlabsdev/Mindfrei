@@ -64,6 +64,8 @@ One map, many views: mind map, outline, Gantt, Kanban, brainstorming and present
   presentation (F5, from the current slide Shift+F5) with laser pointer, pen, highlighter and
   eraser, or branch by branch with a timer; PowerPoint export follows the slides
 - **42 templates** in 7 categories, each worked out with its own layout, design and content
+- **Data:** filter by tag, icon, assignee or progress, rules that color topics automatically, totals of costs
+  or hours on every branch, saved views, continued series, duplicate topics, sources and bibliography (also from Zotero)
 - **Review:** comments with replies, resolving and filters, a list of all search matches, word count
 - **Spell check** (F7) with the Hunspell dictionaries installed on the system (on macOS otherwise the
   system spell checker), a personal dictionary and AutoCorrect while typing

@@ -31,6 +31,8 @@ pub(super) struct Key {
     language: &'static str,
     /// Fälligkeiten hängen am Tag
     day: i64,
+    /// was der Filter zurücktreten lässt
+    dim: Option<Rc<std::collections::HashMap<NodeId, f32>>>,
 }
 
 /// Was gezeichnet ist.
@@ -289,6 +291,7 @@ impl Mindfrei {
             images: self.images_now(),
             language: crate::i18n::current().code,
             day: crate::model::today_day(),
+            dim: self.faded(),
         }
     }
 
@@ -309,6 +312,7 @@ impl Mindfrei {
             images: self.images_now(),
             language: "",
             day: 0,
+            dim: None,
         }
     }
 

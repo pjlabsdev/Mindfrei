@@ -54,7 +54,7 @@ pub enum Source {
 impl Source {
     pub fn all() -> Vec<Source> {
         let mut v = vec![Source::Popular, Source::NotInRibbon, Source::All, Source::Tab("Datei")];
-        v.extend(ribbon::TABS.iter().map(|t| Source::Tab(t)));
+        v.extend(ribbon::TAB_ORDER.iter().map(|&t| Source::Tab(ribbon::TABS[t])));
         v.extend(["Format", "Linienformat"].map(Source::Tab));
         v.extend(["Schriftkopf", "Papierformat", "Raster", "Gantt", "Bildformat", "Tabellenentwurf", "Tabellenlayout"].map(Source::Tab));
         v
@@ -93,8 +93,10 @@ pub fn tab_of(id: &str) -> Option<&'static str> {
     Some(match id {
         "view.presentFrom" | "view.present" | "view.presentTraverse" | "view.slides" | "file.export.pptx" => "Folien",
         "view.titleBlock" | "node.tagsEdit" | "node.taskEdit" | "node.before" | "node.parent" | "node.child" | "node.sibling" | "node.main" | "node.makeMain" | "node.floating" | "node.sticky" | "node.boundary" | "node.summary"
-        | "node.callout" | "node.note" | "node.link" | "node.linkPick" | "node.linkBoth" | "node.imagePick" | "node.commentEdit" | "node.attachment" | "node.remindEdit" | "node.formulaEdit"
+        | "node.callout" | "node.note" | "node.link" | "node.linkPick" | "node.linkBoth" | "node.imagePick" | "node.screenshot" | "node.commentEdit" | "node.attachment" | "node.remindEdit" | "node.formulaEdit"
         | "table.insertDialog" | "table.fromTextDialog" | "edit.addMultiple" | "arrow.start" | "paper.headerDefault" | "paper.headerNone" | "paper.footerDefault" | "paper.footerNone" | "paper.pageNumber" | "paper.pageNumberNone" => "Einfügen",
+        "view.filter" | "view.save" | "view.rules" | "dialog.sums" | "sums.clear" | "rules.clear" | "node.valueEdit" | "edit.series" | "review.duplicates" | "review.backlinks" | "view.back" | "view.sources" => "Daten",
+        _ if any(&["filter.", "source."]) => "Daten",
         "words.count" | "review.synonyms" | "review.access" | "review.compare" | "file.inspect" | "speech.toggle" | "node.lock" | "view.comments" | "view.changes" | "file.versions" | "file.backup" | "file.protect" => "Überprüfen",
         _ if id.starts_with("arrow.") && id != "arrow.start" => "Linienformat",
         "node.clearIcons" | "node.shadow" | "dialog.topic" => "Format",
@@ -105,7 +107,7 @@ pub fn tab_of(id: &str) -> Option<&'static str> {
         | "find" | "find.replace" => "Start",
         "view.sheetManager" | "view.sheetFields" | "view.sheetSave" | "view.sheetImport" | "view.sheetExport" => "Schriftkopf",
         "view.collapseAll" | "view.expandAll" | "node.fold" | "view.paperLight" | "view.paperDark" | "view.paperUi" | "style.grid" | "view.map" | "view.outline" | "view.gantt" | "view.brainstorm" | "view.kanban" | "view.focus" | "view.zen" | "view.ribbon" | "view.darkMode" | "view.minimap" | "view.miniBar" | "view.miniBarFold" | "view.miniBarHome" | "view.panel"
-        | "window.new" | "window.next" | "window.prev" | "view.zoom100" | "view.fit" | "view.selection" | "view.lastEdit" | "view.zoomIn" | "view.zoomOut" | "dialog.zoom" => "Ansicht",
+        | "window.new" | "window.twin" | "window.sideBySide" | "window.syncScroll" | "window.next" | "window.prev" | "view.zoom100" | "view.fit" | "view.selection" | "view.lastEdit" | "view.zoomIn" | "view.zoomOut" | "dialog.zoom" => "Ansicht",
         "edit.duplicate" | "edit.cut" | "edit.copy" | "edit.paste" | "edit.pasteSpecial" | "edit.undo" | "edit.redo" | "edit.repeat" | "edit.selectAll" => "Start",
         // steht in der Titelleiste
         "file.autosave" | "help.palette" => return None,

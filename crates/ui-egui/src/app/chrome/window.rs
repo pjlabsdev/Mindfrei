@@ -208,13 +208,16 @@ pub fn status_bar(app: &mut Mindfrei, root: &mut Ui) {
                     ui.ctx().data_mut(|d| d.insert_temp(right_id, used));
                     ui.add_space(16.0);
                     let parts = app.status_parts();
-                    for p in parts.into_iter().rev() {
+                    for (p, click) in parts.into_iter().rev() {
                         // schmales Fenster: die Angaben weichen den Schaltflächen
                         let w = ui.painter().layout_no_wrap(p.clone(), FontId::proportional(12.5), k.dim).size().x;
                         if ui.min_rect().left() - w - 30.0 < left_end {
                             break;
                         }
-                        text(ui, p);
+                        match click {
+                            Some(c) => app.status_click(ui, p, c),
+                            None => text(ui, p),
+                        }
                         ui.add_space(10.0);
                     }
                 });

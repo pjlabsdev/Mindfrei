@@ -55,7 +55,7 @@ fn tabs(app: &Mindfrei, ui: &Ui, k: &Tok) -> Vec<Tab> {
         TB_TAB => app.tb_tab_shown(),
         _ => app.im_tab_shown(),
     };
-    let fixed = TABS.iter().enumerate().map(|(i, n)| (i, *n, None));
+    let fixed = TAB_ORDER.iter().map(|&i| (i, TABS[i], None));
     let context = CONTEXT.iter().filter(|c| shown(c.0)).map(|&(i, n, t)| (i, n, Some(t)));
     fixed
         .chain(context)

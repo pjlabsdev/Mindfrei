@@ -80,12 +80,27 @@ pub(in crate::app) fn picture_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let n = app.s.map.nodes[app.s.sel].clone();
     const TIP: &str = "Bild in den Punkt einfügen (oder Datei auf den Punkt ziehen); mit Bild: drehen, spiegeln, zuschneiden, Größe, Lage";
     let g = app.gate("node.imagePick");
-    let ib = if n.image.is_some() { small_menu(ui, k, Icon::Image, "Bild", TIP, true, g) } else { small(ui, k, Icon::Image, "Bild", TIP, false, g) };
     if n.image.is_some() {
+        let ib = small_menu(ui, k, Icon::Image, "Bild", TIP, true, g);
         crate::app::syslook::popup(&ib).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| app.image_menu(ui));
-    } else if ib.clicked() {
-        app.run("node.imagePick");
+        return;
     }
+    // im Browser gibt es kein Bildschirmfoto
+    if cfg!(target_arch = "wasm32") {
+        if small(ui, k, Icon::Image, "Bild", TIP, false, g).clicked() {
+            app.run("node.imagePick");
+        }
+        return;
+    }
+    let ib = small_menu(ui, k, Icon::Image, "Bild", TIP, false, g);
+    crate::app::syslook::popup(&ib).show(|ui| {
+        for (icon, label, id) in [(Icon::Image, "Aus Datei …", "node.imagePick"), (Icon::Screenshot, "Bildschirmfoto …", "node.screenshot")] {
+            if crate::app::syslook::icon_item(ui, icon, label, app.gate(id)).clicked() {
+                app.run(id);
+                ui.close();
+            }
+        }
+    });
 }
 
 pub(in crate::app) fn content_more_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {

@@ -38,10 +38,13 @@ impl Mindfrei {
         self.spell_window(ctx);
         self.synonyms_window(ctx);
         self.personal_window(ctx);
+        self.data_windows(ctx);
         self.count_window(ctx);
         self.sheet_window(ctx);
         self.crop_window(ctx);
         self.follow_dropper();
+        #[cfg(not(target_arch = "wasm32"))]
+        self.follow_screenshot(ctx);
         self.color_window(ctx);
         self.crash_window(ctx);
         self.poll_reminders(ctx);
@@ -91,7 +94,7 @@ impl Mindfrei {
     }
 
     /// Ist gerade ein Punkt, eine Beschriftung oder eine Tabellenzelle zum Schreiben offen?
-    fn writing_in_map(&self) -> bool {
+    pub(super) fn writing_in_map(&self) -> bool {
         self.edit.is_some() || self.label_edit.is_some() || self.tbl.cur.as_ref().is_some_and(|c| c.edit.is_some())
     }
 
@@ -104,7 +107,12 @@ impl Mindfrei {
         let settled = self.commit_document_edits();
         if settled {
             self.post_drafts();
-            if !self.s.dirty {
+            // ein weiteres Fenster zeigt dieselbe Mindmap und behält die Änderungen
+            #[cfg(not(target_arch = "wasm32"))]
+            let kept = windows::has_more(self.twin);
+            #[cfg(target_arch = "wasm32")]
+            let kept = false;
+            if !self.s.dirty || kept {
                 return Leaving::Goes;
             }
         }
@@ -139,9 +147,9 @@ impl Mindfrei {
         }
         // Auf dem Mac steht der Titel nur in Listen unter dem Namen des Programms (Menü Fenster, Dock)
         let title = if cfg!(target_os = "macos") {
-            self.title_text()
+            self.window_title()
         } else {
-            format!("{}{} – Mindfrei", if self.s.dirty { "● " } else { "" }, self.title_text())
+            format!("{}{} – Mindfrei", if self.s.dirty { "● " } else { "" }, self.window_title())
         };
         if self.last_title != title {
             ctx.send_viewport_cmd(egui::ViewportCommand::Title(title.clone()));
@@ -321,7 +329,7 @@ impl Mindfrei {
         // nicht während einer Rückfrage und nie über das Original einer wiederhergestellten,
         // noch nicht ausdrücklich gespeicherten Map
         if self.autosave && !self.confirm && !self.disk_conflict && !self.allow_close && self.recovery.is_none() && self.recovery_file.is_none()
-            && self.s.dirty && self.s.path.is_some() && self.edit.is_none() && !self.writing_cell() && self.board.edit.is_none() && self.board.new_col.is_none()
+            && self.s.dirty && !self.s.read_only && self.s.path.is_some() && self.edit.is_none() && !self.writing_cell() && self.board.edit.is_none() && self.board.new_col.is_none()
             && self.page_rename.is_none() && self.tb_edit.is_none() && self.band_draft.is_none() && !self.panel_snapshot && self.drag_node.is_none()
             && now >= self.autosave_pause_until && !self.save_auto() {
             // Schreibfehler: nicht in jedem Bild erneut versuchen

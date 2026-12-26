@@ -62,7 +62,8 @@ fn needs_topic(id: &str) -> bool {
         "node.main", "node.floating", "node.home", "node.sticky", "node.tableEdit", "dialog.mapLook", "dialog.zoom", "dialog.gantt", "dialog.ganttBars", "dialog.fillEffects", "dialog.watermark",
         "font.allBigger", "font.allSmaller", "comment.deleteAll", "edit.addMultiple",
     ];
-    const ALSO: [&str; 24] = [
+    const ALSO: [&str; 25] = [
+        "edit.series",
         "comment.reply", "comment.edit", "comment.resolve",
         "edit.cut", "edit.copy", "edit.duplicate", "edit.repeat", "view.selection", "view.focus", "arrow.start", "slide.add", "task.milestone", "task.unlink",
         "comment.delete", "comment.deleteTopic", "select.sameLevel", "select.nextLevel", "select.sameType", "select.branch", "select.invert",
@@ -121,7 +122,12 @@ impl Mindfrei {
         // mehrere ausgewählt: es genügt, wenn der Befehl für einen davon geht
         let one = self.multi.is_empty();
         let centre = one && sel == m.root;
+        if let Some(g) = self.data_gate(id) {
+            return g;
+        }
         match id {
+            paste_button::ID => gate(self.can_change_paste(), paste_button::NOTHING),
+            link_back::ID => gate(self.can_go_back(), link_back::NOWHERE),
             "view.miniBarFold" => gate(self.mini_toolbar, MINI_OFF),
             "view.miniBarHome" => gate(self.mini_toolbar, MINI_OFF).and(self.beh.mini.place.is_some(), MINI_HOME),
             "edit.undo" => gate(!self.s.undo.is_empty(), "Es gibt nichts rückgängig zu machen"),
@@ -174,9 +180,11 @@ impl Mindfrei {
             _ if id.starts_with("view.level.") => gate(self.branches().next().is_some(), "Die Map hat keine Äste zum Einklappen")
                 .and(!id["view.level.".len()..].parse().is_ok_and(|l| self.level_shown(l)), "Die Map zeigt schon genau diese Ebenen"),
             _ if id == "menu.alignFree" || id.starts_with("node.alignFree.") => gate(self.targets().iter().filter(|&&i| m.nodes[i].free.is_some()).count() >= 2, "Dafür mindestens zwei freie Themen auswählen"),
-            "window.next" | "window.prev" => gate(!Self::one_window(), ONE_WINDOW),
+            "window.next" | "window.prev" | "window.sideBySide" => gate(!Self::one_window(), ONE_WINDOW),
+            #[cfg(not(target_arch = "wasm32"))]
+            "window.syncScroll" => gate(windows::paired().is_some(), "Zuerst zwei Fenster nebeneinander anzeigen"),
             #[cfg(target_arch = "wasm32")]
-            "window.new" | "menu.windows" => gate(false, "Im Browser gibt es nur ein Fenster"),
+            "window.new" | "window.twin" | "window.syncScroll" | "menu.windows" => gate(false, "Im Browser gibt es nur ein Fenster"),
             "view.paperToggle" | "view.paperLight" | "view.paperDark" | "view.paperUi" | "menu.paperMode" => gate(self.paper_counts(), FIXED_LOOK),
             "view.selection" => gate(self.view == View::Map, MAP_ONLY),
             _ if zoom::ZOOM.contains(&id) => gate(self.view_zoom().is_some(), "Diese Ansicht hat keinen Zoom. Er wirkt in den Ansichten Mindmap und Gantt."),

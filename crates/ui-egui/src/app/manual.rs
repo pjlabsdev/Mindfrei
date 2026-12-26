@@ -92,6 +92,7 @@ pub fn chapter_for(tab: usize, view: super::View, backstage: bool) -> &'static s
         4 => "suchen",
         super::ribbon::GA_TAB => "ansichten",
         5 => "ansicht",
+        super::ribbon::DATA_TAB => "daten",
         6 => "folien",
         super::ribbon::TB_TAB => "schriftkopf",
         super::ribbon::PT_TAB => "format",

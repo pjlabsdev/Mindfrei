@@ -52,6 +52,8 @@ impl Mindfrei {
                 let every_row = self.paper.is_some() || spoken::listening(ui.ctx());
                 let (wide, gap) = (ui.available_width(), ui.spacing().item_spacing.y);
                 let mut skipped = 0.0;
+                // wie auf der Arbeitsfläche tritt zurück, was nicht zum Filter passt
+                let dim = self.faded();
                 for &id in &rows {
                     let d = self.depth_rel(id);
                     let map = derived.as_deref().unwrap_or(&self.s.map);
@@ -103,7 +105,7 @@ impl Mindfrei {
                     let n = &map.nodes[id];
                     let parent = !n.children.is_empty();
                     let mut painter = ui.painter().clone();
-                    painter.multiply_opacity(seen.alpha);
+                    painter.multiply_opacity(seen.alpha * dim.as_ref().and_then(|d| d.get(&id)).copied().unwrap_or(1.0));
                     let p = &painter;
                     if let Some(pv) = &mut self.paper {
                         pv.breaks.push(row.top());
@@ -203,7 +205,7 @@ impl Mindfrei {
                     if detail {
                         let map = derived.as_deref().unwrap_or(&self.s.map);
                         let mut parts = map.nodes[id].tags().into_iter().map(|tg| format!("#{tg}")).collect::<Vec<_>>();
-                        if let Some(tl) = draw::task_line(map, id) {
+                        if let Some(tl) = draw::info_line(map, id) {
                             parts.push(tl);
                         }
                         end = end.max(p.text(pos2(x, row.top() + fs * 1.45 + more), Align2::LEFT_TOP, parts.join("   "), FontId::proportional(11.5), k.dim).right());

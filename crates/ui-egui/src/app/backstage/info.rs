@@ -96,7 +96,17 @@ fn tasks(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     if tile_row(ui, k, Icon::Protect, title, desc).clicked() {
         app.password_dlg = Some(crate::app::protect::PasswordDlg::new(crate::app::protect::PwKind::Set));
     }
+    let guard = if app.s.read_only {
+        (Icon::Protect, "Ändern erlauben …", "Die Datei ist schreibgeschützt geöffnet. Mit dem Kennwort lässt sie sich wieder unter ihrem Namen speichern.", "file.unlock")
+    } else if mindfrei_core::props::is_guarded(&app.s.map) {
+        (Icon::Protect, "Kennwort zum Ändern ändern oder aufheben …", "Andere können die Datei öffnen, aber nur mit Kennwort unter ihrem Namen speichern", "file.protectChanges")
+    } else {
+        (Icon::Protect, "Kennwort nur zum Ändern …", "Andere können die Datei öffnen, aber nur mit Kennwort unter ihrem Namen speichern", "file.protectChanges")
+    };
     for (icon, title, desc, cmd) in [
+        guard,
+        (Icon::Edit, "Dokumenteigenschaften …", "Titel, Verfasser, Thema und Stichwörter, auch für Word, PDF und andere Exporte", "file.properties"),
+        (Icon::Save, "Als Vorlage speichern …", "Die Mindmap mit Inhalt und Aussehen unter „Neu“ ablegen", "template.save"),
         (Icon::InspectDoc, "Persönliche Angaben entfernen …", "Namen, Kommentare, Notizen und Dateipfade finden und löschen, bevor die Datei weitergegeben wird", "file.inspect"),
         (Icon::Compare, "Versionen …", "Frühere gespeicherte Fassungen ansehen und wiederherstellen", "file.versions"),
         (Icon::Import, "Dateien zusammenführen …", "Eine andere Mindmap als Hauptast oder als weitere Seiten übernehmen", "file.merge"),
@@ -117,13 +127,19 @@ fn properties(app: &Mindfrei, ui: &mut Ui, k: &Tok) {
     let ids = m.preorder();
     let count = |f: &dyn Fn(&crate::model::Node) -> bool| ids.iter().filter(|&&i| f(&m.nodes[i])).count().to_string();
     let meta = app.s.path.as_ref().and_then(|p| std::fs::metadata(p).ok());
-    let mut rows = vec![("Titel", m.nodes[m.root].text.replace('\n', " "))];
+    let doc = mindfrei_core::props::DocProps::of(m);
+    let mut rows = vec![("Titel", mindfrei_core::props::DocProps::title_of(m))];
+    for (name, v) in [("Verfasser", doc.author), ("Thema", doc.subject), ("Stichwörter", doc.keywords), ("Kategorie", doc.category), ("Firma", doc.company)] {
+        if !v.is_empty() {
+            rows.push((name, v));
+        }
+    }
     if let Some(f) = &meta {
         rows.push(("Größe", size_text(f.len())));
     }
     rows.extend([
         ("Zustand", tr(save_state(app.s.path.is_some(), app.s.dirty)).to_string()),
-        ("Schutz", tr(if app.s.password.is_some() { "mit Kennwort verschlüsselt" } else { "kein Kennwort" }).to_string()),
+        ("Schutz", tr(if app.s.password.is_some() { "mit Kennwort verschlüsselt" } else if app.s.read_only { "schreibgeschützt geöffnet" } else if mindfrei_core::props::is_guarded(m) { "Kennwort zum Ändern" } else { "kein Kennwort" }).to_string()),
         ("Seiten", m.page_count().to_string()),
         ("Punkte", ids.len().to_string()),
         ("Hauptäste", m.nodes[m.root].children.len().to_string()),

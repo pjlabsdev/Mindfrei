@@ -36,6 +36,9 @@ impl Mindfrei {
             n => format!("Geöffnet: {} ({} Punkte)", path.display(), n),
         };
         self.remember(path);
+        if self.s.read_only {
+            self.tell(notice::Kind::Partly, None, "Die Datei ist schreibgeschützt geöffnet. Zum Speichern unter ihrem Namen braucht es das Kennwort zum Ändern.");
+        }
     }
 
     pub(super) fn after_document_change(&mut self) {
@@ -208,8 +211,10 @@ impl Mindfrei {
             match r {
                 engine::UiRequest::Dialog("open") => self.request(Pending::Open),
                 engine::UiRequest::Dialog("password") => self.password_dlg = Some(protect::PasswordDlg::new(protect::PwKind::Set)),
-                engine::UiRequest::Dialog(_) => {
-                    self.save(true);
+                engine::UiRequest::Dialog(d) => {
+                    if !self.open_data_dialog(d) {
+                        self.save(true);
+                    }
                 }
                 engine::UiRequest::Edit(id) => self.start_edit(id, false, None),
             }
@@ -284,6 +289,14 @@ impl Mindfrei {
 
     fn save_with(&mut self, as_new: bool, version_every: u64) -> bool {
         if !self.commit_document_edits() {
+            return false;
+        }
+        if self.s.read_only && !as_new && self.s.path.is_some() {
+            // AutoSpeichern bleibt still: gefragt wird, wenn jemand ausdrücklich speichert
+            if version_every == 0 {
+                self.confirm = false;
+                self.open_data_dialog("unlock");
+            }
             return false;
         }
         let path = if as_new || self.s.path.is_none() {

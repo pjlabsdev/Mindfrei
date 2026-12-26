@@ -61,6 +61,27 @@ pub fn decrypt(data: &[u8], password: &str) -> Result<Vec<u8>, String> {
     cipher.decrypt(XNonce::from_slice(nonce), ct).map_err(|_| WRONG_PASSWORD.to_string())
 }
 
+fn hex(b: &[u8]) -> String {
+    b.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+/// Prüfwert eines Kennworts: Salz und Argon2id-Schlüssel. Das Kennwort selbst steht nirgends.
+pub fn seal(password: &str) -> Result<String, String> {
+    if password.is_empty() {
+        return Err("Das Kennwort darf nicht leer sein".into());
+    }
+    let mut salt = [0u8; SALT];
+    getrandom::getrandom(&mut salt).map_err(|e| e.to_string())?;
+    Ok(format!("{}${}", hex(&salt), hex(&key(password, &salt)?)))
+}
+
+/// Gehört das Kennwort zu dem Prüfwert aus [`seal`]?
+pub fn fits(password: &str, sealed: &str) -> bool {
+    let Some((salt, want)) = sealed.split_once('$') else { return false };
+    let bytes: Option<Vec<u8>> = (0..salt.len()).step_by(2).map(|i| salt.get(i..i + 2).and_then(|h| u8::from_str_radix(h, 16).ok())).collect();
+    bytes.filter(|b| b.len() == SALT).and_then(|b| key(password, &b).ok()).is_some_and(|k| hex(&k) == want)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -81,5 +102,12 @@ mod tests {
         assert!(decrypt(&bad, "richtig").is_err());
         assert!(decrypt(&c[..MAGIC.len() + 10], "richtig").is_err());
         assert!(encrypt(b"x", "").is_err());
+    }
+
+    #[test]
+    fn a_sealed_password_only_says_whether_it_fits() {
+        let v = seal("auf").unwrap();
+        assert!(fits("auf", &v) && !fits("zu", &v) && !v.contains("auf"));
+        assert!(!fits("auf", "") && !fits("auf", "xyz$00") && !fits("", &v) && seal("").is_err());
     }
 }

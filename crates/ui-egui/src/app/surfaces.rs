@@ -443,6 +443,41 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
         cmd(p, "file.inspect");
     }),
     ("Kennwort", |p| cmd(p, "file.protect")),
+    ("Filter", |p| {
+        p.app.exec("filter.set", json!({"text": "a", "tags": ["Fehlt"]}));
+        cmd(p, "view.filter");
+    }),
+    ("Regeln", |p| {
+        p.app.exec("rules.set", json!({"rules": [{"when": {"text": "a"}, "look": {"fill": "#ffdddd"}}, {"when": {"text": "b"}, "look": {"bold": true}}]}));
+        cmd(p, "view.rules");
+    }),
+    ("Doppelte Punkte", |p| {
+        p.app.exec("node.addChild", json!({"id": 1, "text": "Zweimal"}));
+        p.app.exec("node.addChild", json!({"id": 3, "text": "Zweimal"}));
+        cmd(p, "review.duplicates");
+    }),
+    ("Verweise hierher", |p| {
+        p.app.exec("arrow.add", json!({"from": 3, "to": 1}));
+        p.app.s.sel = 1;
+        cmd(p, "review.backlinks");
+    }),
+    ("Quellen", |p| {
+        p.app.exec("source.add", json!({"title": "Ordnung im Kopf", "authors": ["Berger, Kim"], "year": "2020"}));
+        p.app.exec("node.cite", json!({"id": 1, "key": "berger2020"}));
+        p.app.s.sel = 1;
+        cmd(p, "view.sources");
+    }),
+    ("Neue Quelle", |p| cmd(p, "source.add")),
+    ("Zahlen hochrechnen", |p| cmd(p, "dialog.sums")),
+    ("Wert eintragen", |p| cmd(p, "node.valueEdit")),
+    ("Reihe fortsetzen", |p| {
+        p.app.exec("node.addChild", json!({"id": 1, "text": "Woche 1"}));
+        cmd(p, "edit.series");
+    }),
+    ("Ansicht speichern", |p| cmd(p, "view.save")),
+    ("Dokumenteigenschaften", |p| cmd(p, "file.properties")),
+    ("Kennwort zum Ändern", |p| cmd(p, "file.protectChanges")),
+    ("Als Vorlage speichern", |p| cmd(p, "template.save")),
     ("Bild zuschneiden", |p| {
         p.app.s.map.nodes[3].image = Some(headless::sample_picture().into());
         cmd(p, "image.cropEdit")

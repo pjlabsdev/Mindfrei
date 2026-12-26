@@ -23,6 +23,14 @@ pub(super) fn editing(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         .info("Mit Umschalt gilt das jeweils andere: Thema oder ganze Map. Blatt und Raster bleiben dabei liegen. Bei Zeitachse, Fischgräte, Tabelle und Ringen bewegt sich immer die ganze Map. Hängt Ziehen Punkte um, statt sie frei zu verschieben, bleibt das Thema fest und nur Umschalt + Ziehen verschiebt es.")
         .select(ui, k, &mut app.beh.root_drag, &[(RootDrag::Topic, "Nur das Thema verschieben"), (RootDrag::Map, "Ganze Map verschieben"), (RootDrag::Canvas, "Arbeitsfläche verschieben")]);
 
+    check(ui, k, &mut app.beh.finger_pans, "Auf dem Touchscreen mit einem Finger schieben", Some("Ein Finger verschiebt die Arbeitsfläche, statt einen Auswahlrahmen zu ziehen. Ein ausgewählter Punkt geht weiter mit dem Finger mit, zwei Finger zoomen."));
+    for (label, v, about) in [
+        ("Scrollgeschwindigkeit der Maus:", &mut app.beh.scroll_wheel, "Gilt für das Mausrad auf der Arbeitsfläche und in allen Listen. 100 % ist die Geschwindigkeit des Systems."),
+        ("Scrollgeschwindigkeit des Trackpads:", &mut app.beh.scroll_pad, "Gilt für zwei Finger auf dem Trackpad, auch auf der Magic Mouse. 100 % ist die Geschwindigkeit des Systems."),
+    ] {
+        Row::new(label).info(about).show(ui, k, |ui| syslook::spin(ui, v, crate::app::scrolling::RANGE, 25.0, 78.0, |d| d.suffix(" %")));
+    }
+
     band(ui, k, "Kopieren und Einfügen");
     Row::new("Beim Kopieren übernehmen:")
         .info("Gilt für ⌘C. Für einen einzelnen Vorgang: „Kopieren als“ im Kontextmenü oder unter Start › Zwischenablage.")
@@ -37,6 +45,7 @@ pub(super) fn editing(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         .info("Gilt für Zellen aus Excel und anderen Tabellenprogrammen. Ist eine Tabelle im Punkt ausgewählt, kommen sie immer in deren Zellen.")
         .select(ui, k, &mut app.beh.paste_cells, &[(PasteCells::Table, "Als Tabelle"), (PasteCells::Outline, "Als Gliederung"), (PasteCells::Ask, "Jedes Mal fragen")]);
     Row::new("Bild aus der Zwischenablage einfügen:").select(ui, k, &mut app.beh.paste_image, &[(PasteImage::Topic, "In das gewählte Thema"), (PasteImage::Child, "Als neuer Unterpunkt")]);
+    check(ui, k, &mut app.beh.paste_button, "Nach dem Einfügen die Einfügeoptionen anbieten", Some("Ein kleiner Knopf am eingefügten Punkt wechselt nachträglich zwischen „Nur Text“ und „Mit Format“."));
     check(
         ui,
         k,

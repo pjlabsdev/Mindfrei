@@ -4,18 +4,18 @@ use super::*;
 use egui::ViewportEvent;
 use std::collections::BTreeMap;
 
-struct Sim {
-    ctx: egui::Context,
+pub(super) struct Sim {
+    pub(super) ctx: egui::Context,
     /// Ereignisse je Fenster, die das nächste Bild sieht
-    events: BTreeMap<ViewportId, Vec<ViewportEvent>>,
-    hidden: bool,
-    exited: bool,
+    pub(super) events: BTreeMap<ViewportId, Vec<ViewportEvent>>,
+    pub(super) hidden: bool,
+    pub(super) exited: bool,
     /// was das letzte Bild gezeichnet hat
     shapes: Vec<egui::epaint::ClippedShape>,
 }
 
 impl Sim {
-    fn new() -> Self {
+    pub(super) fn new() -> Self {
         let ctx = egui::Context::default();
         ctx.set_embed_viewports(false);
         let app = Mindfrei::with_settings(&ctx, Settings { auto_update: false, ..Default::default() });
@@ -29,7 +29,7 @@ impl Sim {
         sim
     }
 
-    fn pass(&mut self, id: ViewportId) {
+    pub(super) fn pass(&mut self, id: ViewportId) {
         let mut raw = egui::RawInput { viewport_id: id, screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1360.0, 860.0))), ..Default::default() };
         let events = self.events.remove(&id).unwrap_or_default();
         let closing = events.contains(&ViewportEvent::Close);
@@ -83,7 +83,7 @@ impl Sim {
     }
 
     /// Ein paar Bilder für jedes offene Fenster.
-    fn run(&mut self) {
+    pub(super) fn run(&mut self) {
         for _ in 0..3 {
             let mut ids: Vec<ViewportId> = desk(|d| d.slots.iter().map(|s| s.id).collect());
             if !ids.contains(&ViewportId::ROOT) {
@@ -98,23 +98,23 @@ impl Sim {
         }
     }
 
-    fn close(&mut self, id: ViewportId) {
+    pub(super) fn close(&mut self, id: ViewportId) {
         self.events.entry(id).or_default().push(ViewportEvent::Close);
         self.run();
     }
 }
 
 /// Nummern der offenen Fenster.
-fn open_ones() -> Vec<u64> {
+pub(super) fn open_ones() -> Vec<u64> {
     desk(|d| d.slots.iter().filter_map(|s| s.app.as_ref().map(|a| a.window)).collect())
 }
 
-fn id_of(window: u64) -> ViewportId {
+pub(super) fn id_of(window: u64) -> ViewportId {
     desk(|d| d.slots.iter().find(|s| s.app.as_ref().is_some_and(|a| a.window == window)).map(|s| s.id)).expect("Fenster offen")
 }
 
 /// Zwischen zwei Bildern etwas mit der App eines Fensters tun, wie es sonst in seinem Bild geschieht.
-fn with<R>(window: u64, f: impl FnOnce(&mut Mindfrei) -> R) -> R {
+pub(super) fn with<R>(window: u64, f: impl FnOnce(&mut Mindfrei) -> R) -> R {
     let id = id_of(window);
     let mut app = desk(|d| d.at(id).and_then(|s| s.app.take())).expect("App im Fenster");
     let r = f(&mut app);
@@ -122,12 +122,13 @@ fn with<R>(window: u64, f: impl FnOnce(&mut Mindfrei) -> R) -> R {
         if let Some(s) = d.at(id) {
             s.app = Some(app);
         }
+        d.twins(&egui::Context::default(), id);
     });
     r
 }
 
 /// Erstes Fenster mit eigener Mindmap und zwei weitere.
-fn three() -> Sim {
+pub(super) fn three() -> Sim {
     let mut sim = Sim::new();
     with(0, |a| a.request(Pending::Template(0)));
     sim.run();
@@ -140,7 +141,7 @@ fn three() -> Sim {
     sim
 }
 
-fn dirty(window: u64) {
+pub(super) fn dirty(window: u64) {
     with(window, |a| {
         a.exec("node.addMain", json!({"text": "neu"}));
         assert!(a.s.dirty);

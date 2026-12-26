@@ -5694,3 +5694,313 @@ Lesetempo	Velocidad de lectura
 Versionen anzeigen …	Mostrar versiones…
 Versionen (Menü)	Versiones (menú)
 Frühere Stände der Datei ansehen und wiederherstellen oder den jetzigen sichern	Ver y restaurar estados anteriores del archivo o guardar el actual
+Nicht begonnen	Sin empezar
+Überfällig	Atrasada
+In den nächsten 7 Tagen fällig	Vence en los próximos 7 días
+größer als	mayor que
+höchstens	como máximo
+Bedingung: {}	Condición: {}
+die Punkte liegen untereinander und lassen sich so nicht zusammenführen	los temas están uno debajo de otro y no se pueden combinar así
+Beziehung von	Relación desde
+Beziehung zu	Relación hacia
+Aufgabe danach	Tarea siguiente
+Doppelte Punkte suchen	Buscar temas duplicados
+Prüfung	Comprobación
+Doppelte zusammenführen	Combinar duplicados
+Was verweist hierher?	¿Qué enlaza aquí?
+Filtern	Filtrar
+Filter aufheben	Quitar filtro
+Filter lesen	Leer filtro
+mindestens eine Angabe fehlt; aufheben mit filter.clear	falta al menos un criterio; quitar con filter.clear
+Verfasser und Firma in den Dokumenteigenschaften	Autor y empresa en las propiedades del documento
+Die Datei ist zum Ändern mit einem Kennwort geschützt und schreibgeschützt geöffnet	El archivo está protegido contra cambios con una contraseña y abierto como solo lectura
+Verfasser	Autor
+Stichwörter	Palabras clave
+Kategorie	Categoría
+die Datei ist nicht schreibgeschützt geöffnet	el archivo no está abierto como solo lectura
+Dokumenteigenschaften	Propiedades del documento
+Dokumenteigenschaften lesen	Leer propiedades del documento
+Kennwort zum Ändern	Contraseña de escritura
+Ändern erlauben	Permitir cambios
+Das Kennwort ist falsch	La contraseña es incorrecta
+schreibgeschützt	solo lectura
+Zahl im Text	Número en el texto
+Zahlen hochrechnen	Sumar por ramas
+Hochrechnen ausschalten	Desactivar totales
+Hochgerechnete Zahlen	Totales por rama
+Auswahl zusammenzählen	Sumar selección
+Überfällige rot	Atrasadas en rojo
+Bald fällige gelb	Próximas a vencer en amarillo
+Erledigte grau	Completadas en gris
+Begonnene blau	Empezadas en azul
+Regel: {}	Regla: {}
+keine Regel mit der Nummer {} (siehe inspect.rules)	no hay ninguna regla con el número {} (véase inspect.rules)
+diese Regel gibt es schon	esta regla ya existe
+Regel hinzufügen	Añadir regla
+Regeln fürs Aussehen	Reglas de aspecto
+Regel entfernen	Quitar regla
+Alle Regeln entfernen	Quitar todas las reglas
+Regeln lesen	Leer reglas
+die Punkte müssen unter demselben Punkt liegen	los temas deben estar bajo el mismo tema
+das zentrale Thema hat keine Reihe	el tema central no tiene serie
+hier ist keine Reihe zu erkennen, etwa „Woche 1“, „Montag“, „Jänner“, „Q1“ oder ein Datum	aquí no se reconoce ninguna serie, como «Semana 1», «Lunes», «Enero», «Q1» o una fecha
+Reihe fortsetzen	Continuar serie
+Kapitel in einem Buch	Capítulo de un libro
+Artikel in einer Zeitschrift	Artículo de revista
+Hochschulschrift	Tesis
+Konferenzbeitrag	Ponencia de congreso
+Quelle: {}	Fuente: {}
+Quelle hinzufügen	Añadir fuente
+Quelle ändern	Modificar fuente
+die Quelle „{}“ gibt es nicht (siehe inspect.sources)	la fuente «{}» no existe (véase inspect.sources)
+Quelle löschen	Eliminar fuente
+Zitierweise	Estilo de cita
+Quelle zitieren	Citar fuente
+Literaturverzeichnis	Bibliografía
+Quellen einlesen	Importar fuentes
+Quellen lesen	Leer fuentes
+Aus Zotero übernehmen	Importar de Zotero
+Darin stehen keine Quellen, die Mindfrei lesen kann (BibTeX, RIS oder CSL-JSON)	No contiene fuentes que Mindfrei pueda leer (BibTeX, RIS o CSL JSON)
+kein gültiges JSON ({})	JSON no válido ({})
+APA (7. Auflage)	APA (7.ª edición)
+Chicago (Autor und Jahr)	Chicago (autor-fecha)
+MLA (9. Auflage)	MLA (9.ª edición)
+Zotero antwortet nicht. Läuft Zotero (ab Version 7) auf diesem Rechner?	Zotero no responde. ¿Está abierto Zotero (versión 7 o posterior) en este equipo?
+Zotero lässt andere Programme nicht zu. In Zotero unter Einstellungen › Erweitert erlauben, dass andere Anwendungen auf diesem Rechner mit Zotero kommunizieren	Zotero no admite otros programas. En Zotero, en Configuración › Avanzado, permita que otras aplicaciones de este equipo se comuniquen con Zotero
+Dieses Zotero ist zu alt: Es braucht Version 7 oder neuer	Este Zotero es demasiado antiguo: se necesita la versión 7 o posterior
+Zotero meldet einen Fehler ({})	Zotero informa de un error ({})
+Die Antwort von Zotero ist unlesbar	La respuesta de Zotero es ilegible
+der Datenordner ist nicht bekannt	se desconoce la carpeta de datos
+die eigene Vorlage „{}“ gibt es nicht (siehe inspect.templates)	la plantilla propia «{}» no existe (véase inspect.templates)
+Eigene Vorlage löschen	Eliminar plantilla propia
+die Ansicht „{}“ gibt es nicht (siehe inspect.views)	la vista «{}» no existe (véase inspect.views)
+die Ansicht „{}“ gibt es schon	la vista «{}» ya existe
+Ansicht speichern	Guardar vista
+Ansicht zeigen	Mostrar vista
+Ansicht löschen	Eliminar vista
+Ansicht umbenennen	Cambiar nombre de la vista
+Gespeicherte Ansichten	Vistas guardadas
+Ändern erlauben …	Permitir cambios …
+Die Datei ist schreibgeschützt geöffnet. Mit dem Kennwort lässt sie sich wieder unter ihrem Namen speichern.	El archivo está abierto como solo lectura. Con la contraseña se puede volver a guardar con su nombre.
+Kennwort zum Ändern ändern oder aufheben …	Cambiar o quitar la contraseña de escritura …
+Andere können die Datei öffnen, aber nur mit Kennwort unter ihrem Namen speichern	Otros pueden abrir el archivo, pero solo guardarlo con su nombre mediante contraseña
+Kennwort nur zum Ändern …	Contraseña solo para cambios …
+Dokumenteigenschaften …	Propiedades del documento …
+Titel, Verfasser, Thema und Stichwörter, auch für Word, PDF und andere Exporte	Título, autor, asunto y palabras clave, también para Word, PDF y otras exportaciones
+Als Vorlage speichern …	Guardar como plantilla …
+Die Mindmap mit Inhalt und Aussehen unter „Neu“ ablegen	Dejar el mapa con su contenido y aspecto en «Nuevo»
+schreibgeschützt geöffnet	abierto como solo lectura
+Auf dem Touchscreen mit einem Finger schieben	Desplazar con un dedo en la pantalla táctil
+Ein Finger verschiebt die Arbeitsfläche, statt einen Auswahlrahmen zu ziehen. Ein ausgewählter Punkt geht weiter mit dem Finger mit, zwei Finger zoomen.	Un dedo desplaza el lienzo en lugar de dibujar un recuadro de selección. Un tema seleccionado sigue acompañando al dedo; con dos dedos se hace zoom.
+Scrollgeschwindigkeit der Maus:	Velocidad de desplazamiento del ratón:
+Gilt für das Mausrad auf der Arbeitsfläche und in allen Listen. 100 % ist die Geschwindigkeit des Systems.	Se aplica a la rueda del ratón en el lienzo y en todas las listas. 100 % es la velocidad del sistema.
+Scrollgeschwindigkeit des Trackpads:	Velocidad de desplazamiento del panel táctil:
+Gilt für zwei Finger auf dem Trackpad, auch auf der Magic Mouse. 100 % ist die Geschwindigkeit des Systems.	Se aplica a dos dedos en el panel táctil, también en el Magic Mouse. 100 % es la velocidad del sistema.
+Nach dem Einfügen die Einfügeoptionen anbieten	Ofrecer opciones de pegado después de pegar
+Ein kleiner Knopf am eingefügten Punkt wechselt nachträglich zwischen „Nur Text“ und „Mit Format“.	Un pequeño botón en el tema pegado cambia después entre «Solo texto» y «Con formato».
+Noch keine eigene Vorlage. Die offene Mindmap wird unter Informationen › „Als Vorlage speichern …“ zu einer.	Todavía no hay plantillas propias. El mapa abierto se convierte en una en Información › «Guardar como plantilla …».
+Eigene Vorlage, Rechtsklick zum Löschen	Plantilla propia, clic derecho para eliminar
+Vorlage löschen …	Eliminar plantilla …
+Einfügeoptionen nach dem Einfügen	Opciones de pegado después de pegar
+Bildschirmfoto einfügen	Insertar captura de pantalla
+Filter	Filtro
+Treffer des Filters auswählen	Seleccionar resultados del filtro
+Hochrechnen beenden	Terminar totales
+Wert eintragen	Introducir valor
+Doppelte Punkte finden	Buscar temas duplicados
+Verweise hierher	Enlaces entrantes
+Zurück nach einem Link	Volver tras un enlace
+Neue Quelle	Nueva fuente
+Quellen aus Zotero übernehmen	Importar fuentes de Zotero
+Quellen aus Datei einlesen	Importar fuentes de un archivo
+Neues Fenster für diese Mindmap	Nueva ventana para este mapa
+Nebeneinander anzeigen	Ver en paralelo
+Gemeinsam scrollen	Desplazamiento sincrónico
+Die Fenster scrollen jetzt gemeinsam. Nebeneinander stellen lassen sie sich hier nur von Hand.	Las ventanas ahora se desplazan juntas. Aquí solo se pueden colocar en paralelo a mano.
+Es ist kein Filter gesetzt	No hay ningún filtro activo
+Es wird noch nichts hochgerechnet	Todavía no se suma nada
+Das zentrale Thema hat keine Reihe. Zuerst einen anderen Punkt auswählen.	El tema central no tiene serie. Seleccione primero otro tema.
+Es gibt noch keine Regeln	Todavía no hay reglas
+Es gibt noch keine Quellen	Todavía no hay fuentes
+Die Datei ist schreibgeschützt geöffnet. Zuerst das Ändern erlauben.	El archivo está abierto como solo lectura. Permita primero los cambios.
+Die Datei ist nicht schreibgeschützt geöffnet	El archivo no está abierto como solo lectura
+Der Filter passt auf keinen Punkt	El filtro no coincide con ningún tema
+Ansicht „{}“	Vista «{}»
+Aktuelle Ansicht speichern …	Guardar la vista actual …
+Ansichten verwalten …	Administrar vistas …
+Text enthält:	El texto contiene:
+Text oder Notiz	Texto o nota
+Tags, Symbole und Verantwortliche erscheinen hier, sobald die Mindmap welche hat.	Las etiquetas, los iconos y los responsables aparecen aquí en cuanto el mapa los tenga.
+Keine Angabe	Sin criterio
+Ansicht {}	Vista {}
+Alle entfernen	Quitar todos
+An jedem Ast steht, was seine Unterpunkte zusammen ergeben. Die Zahlen kommen aus einem Wert der Punkte oder stehen am Ende ihres Texts, etwa „Miete 800 €“.	Cada rama muestra lo que suman sus subtemas. Los números proceden de un valor de los temas o están al final de su texto, como «Alquiler 800 €».
+Zahl:	Número:
+Rechenart:	Cálculo:
+Einheit:	Unidad:
+Nur an Punkten mit Unterpunkten zeigen	Mostrar solo en temas con subtemas
+Höchstens acht Zahlen	Ocho números como máximo
+Weitere Zahl	Otro número
+Wert für {} Punkte	Valor para {} temas
+Zuerst einen Namen eingeben, etwa „Kosten“	Introduzca primero un nombre, como «Costes»
+Wert:	Valor:
+Vorhandene Namen	Nombres existentes
+Leer entfernt den Wert. Als Summe am Ast erscheint er mit „Hochrechnen“.	Vacío quita el valor. Con «Sumar» aparece como total en la rama.
+Anzahl:	Cantidad:
+Es kommen dazu:	Se añadirán:
+{} Punkte angefügt	{} temas añadidos
+Hält Zoom, Ausschnitt, eingeklappte Äste, Fokus und Filter fest.	Conserva el zoom, la posición, las ramas contraídas, el enfoque y el filtro.
+Die Ansicht gibt es schon. „OK“ ersetzt sie.	La vista ya existe. «Aceptar» la sustituye.
+Ansicht „{}“ gespeichert	Vista «{}» guardada
+Es ist noch keine Ansicht gespeichert.	Todavía no hay ninguna vista guardada.
+Die Mindmap steht danach mit Inhalt und Aussehen unter Datei › Neu.	El mapa aparecerá con su contenido y aspecto en Archivo › Nuevo.
+Die Vorlage gibt es schon. „Speichern“ ersetzt sie.	La plantilla ya existe. «Guardar» la sustituye.
+Vorlage „{}“ gespeichert	Plantilla «{}» guardada
+Die Vorlage „{}“ endgültig löschen?	¿Eliminar definitivamente la plantilla «{}»?
+Diese Angaben stehen auch in exportierten Word-, Excel-, PowerPoint-, PDF- und HTML-Dateien.	Estos datos también figuran en los archivos de Word, Excel, PowerPoint, PDF y HTML exportados.
+Die Datei hat kein Kennwort zum Ändern	El archivo no tiene contraseña de escritura
+Andere können die Datei öffnen, aber nur mit dem Kennwort unter ihrem Namen speichern. Der Inhalt wird dabei nicht verschlüsselt.	Otros pueden abrir el archivo, pero solo guardarlo con su nombre mediante la contraseña. El contenido no se cifra.
+Kennwort zum Ändern gesetzt, es gilt ab dem nächsten Speichern	Contraseña de escritura establecida; se aplicará la próxima vez que guarde
+Kennwort zum Ändern aufgehoben, wirksam ab dem nächsten Speichern	Contraseña de escritura eliminada; se aplicará la próxima vez que guarde
+Die Datei ist zum Ändern mit einem Kennwort geschützt. Ohne Kennwort lässt sie sich nur unter anderem Namen speichern.	El archivo está protegido contra cambios con una contraseña. Sin ella solo se puede guardar con otro nombre.
+Die Datei lässt sich jetzt ändern und speichern	Ahora se puede modificar y guardar el archivo
+Filter schließen	Cerrar filtro
+{} von {} Punkten passen, der Rest tritt zurück.	Coinciden {} de {} temas; el resto se atenúa.
+Zeigt nur Punkte, die zu allem Angekreuzten passen. Der Rest tritt zurück.	Muestra solo los temas que cumplen todo lo marcado. El resto se atenúa.
+Aufheben	Quitar
+Wieder alles zeigen	Volver a mostrar todo
+Treffer auswählen	Seleccionar resultados
+Alle passenden Punkte auswählen	Seleccionar todos los temas que coinciden
+Doppelte Punkte	Temas duplicados
+Doppelte Punkte schließen	Cerrar temas duplicados
+Nur unter demselben Punkt	Solo bajo el mismo tema
+Kein Text kommt zweimal vor.	Ningún texto aparece dos veces.
+Alle zusammenführen	Combinar todos
+Der erste Punkt jeder Gruppe bleibt und bekommt Unterpunkte, Tags, Notizen und Links der anderen	El primer tema de cada grupo se conserva y recibe los subtemas, etiquetas, notas y enlaces de los demás
+{} Punkte zusammengeführt	{} temas combinados
+unter „{}“	bajo «{}»
+Übrige löschen	Eliminar los demás
+Nur der erste Punkt bleibt, die anderen verschwinden samt Unterpunkten	Solo queda el primer tema; los demás se eliminan con sus subtemas
+Verweise schließen	Cerrar enlaces
+Alles, was auf „{}“ zeigt	Todo lo que apunta a «{}»
+Kein Link und keine Beziehung führt zu diesem Punkt.	Ningún enlace ni relación lleva a este tema.
+Seite „{}“	Página «{}»
+Eine Regel braucht eine Bedingung und ein Aussehen	Una regla necesita una condición y un aspecto
+Regel ohne Namen	Regla sin nombre
+Regeln schließen	Cerrar reglas
+Regeln ändern das Aussehen passender Punkte von selbst, etwa überfällige Aufgaben rot. Die oberste Regel hat Vorrang.	Las reglas cambian solas el aspecto de los temas que coinciden, como las tareas atrasadas en rojo. La regla superior tiene prioridad.
+Neue Regel	Nueva regla
+Diese Regel gibt es schon	Esta regla ya existe
+Aus dem Filter	A partir del filtro
+Eigene Regel	Regla propia
+Regel „{}“	Regla «{}»
+Regel löschen	Eliminar regla
+Regel nach unten	Bajar regla
+Die Regel steht schon ganz unten	La regla ya está al final
+Regel nach oben	Subir regla
+Die Regel steht schon ganz oben	La regla ya está al principio
+Regel ansehen und ändern	Ver y modificar regla
+Wie am Punkt	Como en el tema
+Ast	Rama
+Kein Symbol	Sin icono
+Auch alle Unterpunkte	También todos los subtemas
+Gilt für Punkte	Se aplica a temas
+Verlag:	Editorial:
+Ort:	Lugar:
+Auflage:	Edición:
+DOI:	DOI:
+Adresse:	Dirección:
+Buch:	Libro:
+Herausgeber:	Editores:
+Zeitschrift:	Revista:
+Band:	Volumen:
+Heft:	Número:
+Website:	Sitio web:
+Abgerufen am:	Consultado el:
+Tagungsband:	Actas:
+Einrichtung:	Institución:
+Literaturangaben	Referencias
+{} Quellen übernommen, {} waren schon da	{} fuentes importadas, {} ya existían
+Quellen schließen	Cerrar fuentes
+Aus Zotero …	De Zotero …
+Aus einer Datei …	De un archivo …
+BibTeX, RIS oder CSL-JSON, wie Zotero, Citavi und Mendeley sie speichern	BibTeX, RIS o CSL JSON, como los guardan Zotero, Citavi y Mendeley
+Hier stehen Bücher, Artikel und Webseiten, auf die sich Punkte beziehen. Ein Klick hängt die Quelle an den ausgewählten Punkt.	Aquí figuran los libros, artículos y páginas web a los que se refieren los temas. Un clic añade la fuente al tema seleccionado.
+Quelle suchen	Buscar fuente
+Ein Klick hängt die Quelle an den ausgewählten Punkt oder nimmt sie wieder weg.	Un clic añade la fuente al tema seleccionado o la quita.
+Keine Quelle passt zur Suche.	Ninguna fuente coincide con la búsqueda.
+Zitiert	Citada
+Bearbeiten …	Editar …
+Stelle:	Ubicación:
+etwa S. 12	p. ej., p. 12
+Quelle bearbeiten	Editar fuente
+Zuerst einen Titel eingeben	Introduzca primero un título
+Art:	Tipo:
+Titel:	Título:
+Verfasser:	Autor:
+Jahr:	Año:
+Nachname, Vorname (eine Zeile je Person)	Apellido, nombre (una línea por persona)
+JJJJ-MM-TT	AAAA-MM-DD
+Zuerst Quellen ankreuzen	Marque primero las fuentes
+Titel, Name oder Jahr	Título, nombre o año
+Die Suche läuft noch	La búsqueda sigue en curso
+Zotero wird gefragt …	Consultando Zotero …
+Zotero hat dazu nichts gefunden.	Zotero no ha encontrado nada.
+Bildschirmfoto …	Captura de pantalla …
+Bildschirmfoto	Captura de pantalla
+Die Datei ist schreibgeschützt geöffnet. Zum Speichern unter ihrem Namen braucht es das Kennwort zum Ändern.	El archivo está abierto como solo lectura. Para guardarlo con su nombre se necesita la contraseña de escritura.
+Zuerst zwei Fenster nebeneinander anzeigen	Muestre primero dos ventanas en paralelo
+Hochrechnen	Sumar
+Reihe\nfortsetzen	Continuar\nserie
+Aus Zotero	De Zotero
+Aus Datei	De archivo
+Aus Datei …	De archivo …
+Hier ist noch kein Link gefolgt worden	Todavía no se ha seguido ningún enlace aquí
+Filter …	Filtro …
+Regeln fürs Aussehen …	Reglas de aspecto …
+Zahlen hochrechnen …	Sumar por ramas …
+Reihe fortsetzen …	Continuar serie …
+Doppelte Punkte finden …	Buscar temas duplicados …
+Quellen …	Fuentes …
+Dafür zuerst etwas einfügen	Pegue algo primero
+Nur Text, ohne Links	Solo texto, sin enlaces
+Einfügeoptionen: wie der Inhalt eingefügt wird	Opciones de pegado: cómo se pega el contenido
+So ist es schon eingefügt	Ya está pegado así
+Auswerten	Analizar
+Nur Punkte mit bestimmtem Tag, Symbol, Verantwortlichen oder Fortschritt zeigen, der Rest tritt zurück	Mostrar solo los temas con cierta etiqueta, icono, responsable o avance; el resto se atenúa
+Alle Punkte auswählen, die zum Filter passen	Seleccionar todos los temas que coinciden con el filtro
+Zoom, Ausschnitt, eingeklappte Äste und Filter unter einem Namen ablegen	Guardar el zoom, la posición, las ramas contraídas y el filtro con un nombre
+Aussehen nach Bedingung, etwa überfällige Aufgaben automatisch rot und erledigte grau	Aspecto según condiciones, como tareas atrasadas en rojo y completadas en gris automáticamente
+Kosten, Stunden oder andere Zahlen der Unterpunkte am Ast als Summe zeigen	Mostrar en la rama la suma de costes, horas u otros números de los subtemas
+Den ausgewählten Punkten eine Zahl geben, etwa Kosten oder Stunden	Dar un número a los temas seleccionados, como costes u horas
+Aus „Woche 1, Woche 2“ die nächsten Punkte machen, ebenso Monate, Tage und Zahlen	Crear los temas siguientes a partir de «Semana 1, Semana 2», también meses, días y números
+Punkte mit gleichem Text finden und zusammenführen oder löschen	Buscar temas con el mismo texto y combinarlos o eliminarlos
+Alle Links und Beziehungen auflisten, die auf den ausgewählten Punkt zeigen	Enumerar todos los enlaces y relaciones que apuntan al tema seleccionado
+Nach einem Link wieder an die Ausgangsstelle (⌥←)	Volver al punto de partida tras seguir un enlace (⌥←)
+Bücher, Artikel und Webseiten sammeln und an Punkten zitieren	Reunir libros, artículos y páginas web y citarlos en los temas
+Eine Quelle von Hand eintragen	Introducir una fuente a mano
+Einen Ast mit allen zitierten Quellen anlegen, der sich selbst aktuell hält	Crear una rama con todas las fuentes citadas que se mantiene al día sola
+Quellen aus dem laufenden Zotero auf diesem Rechner übernehmen	Importar fuentes de Zotero abierto en este equipo
+Quellen aus BibTeX, RIS oder CSL-JSON einlesen, etwa aus Citavi oder Mendeley	Importar fuentes de BibTeX, RIS o CSL JSON, por ejemplo de Citavi o Mendeley
+Gespeicherte Ansichten zeigen und verwalten	Mostrar y administrar vistas guardadas
+Form der Verweise und des Literaturverzeichnisses, etwa APA oder MLA	Forma de las citas y la bibliografía, como APA o MLA
+Bildschirmfotos gibt es auf diesem System nicht	Las capturas de pantalla no están disponibles en este sistema
+Den Punkt dafür gibt es nicht mehr	El tema de destino ya no existe
+Bildschirmfotos brauchen das Desktop-Portal (xdg-desktop-portal), das hier keins aufnehmen kann	Las capturas necesitan el portal de escritorio (xdg-desktop-portal), que aquí no puede hacer ninguna
+Bildschirmfoto: {}	Captura de pantalla: {}
+Bildschirmfoto fehlgeschlagen: {}	Error en la captura de pantalla: {}
+Das Snipping Tool ist auf diesem Rechner nicht verfügbar	La herramienta Recortes no está disponible en este equipo
+Schreibgeschützt	Solo lectura
+Gefiltert: {} von {}	Filtrado: {} de {}
+Ausgewählt: {}	Seleccionados: {}
+Summe {}	Suma de {}
+Mittelwert: {}	Promedio: {}
+Klick kopiert den Wert	Haga clic para copiar el valor
+„{}“ kopiert	«{}» copiado
+Das Kennwort zum Ändern eingeben	Introducir la contraseña de escritura
+Filter ansehen und ändern	Ver y modificar el filtro
+Anzahl und Summe der Auswahl	Cantidad y suma de la selección
+höchstens {} Zahlen	{} números como máximo
+höchstens {} Regeln	{} reglas como máximo
+höchstens {} Quellen	{} fuentes como máximo
+höchstens {} Ansichten	{} vistas como máximo

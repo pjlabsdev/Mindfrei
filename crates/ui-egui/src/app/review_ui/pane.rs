@@ -32,7 +32,7 @@ pub(in crate::app) fn first_line(text: &str) -> String {
 }
 
 /// Anklickbarer Eintrag über die ganze Breite; der ausgewählte ist getönt.
-pub(super) fn card(ui: &mut Ui, k: &Tok, on: bool, mut job: LayoutJob) -> egui::Response {
+pub(in crate::app) fn card(ui: &mut Ui, k: &Tok, on: bool, mut job: LayoutJob) -> egui::Response {
     let w = ui.available_width();
     job.wrap.max_width = w - 16.0;
     let text = ui.painter().layout_job(job);
@@ -48,8 +48,10 @@ impl Mindfrei {
     pub(in crate::app) fn review_panel(&mut self, root: &mut Ui) {
         let k = Tok::of(self.theme());
         let max = frame::pane_max(root, 260.0);
-        side::Side::left("review", 260.0).range(200.0, max).show(root, self.results_open() || self.findings_open(), &k, |ui| {
-            if self.results_open() || !self.findings_open() {
+        side::Side::left("review", 260.0).range(200.0, max).show(root, self.results_open() || self.findings_open() || self.data.pane.is_some(), &k, |ui| {
+            if self.data.pane.is_some() && !self.results_open() {
+                self.data_pane(ui, &k);
+            } else if self.results_open() || !self.findings_open() {
                 self.results_list(ui, &k);
             } else {
                 self.findings_list(ui, &k);

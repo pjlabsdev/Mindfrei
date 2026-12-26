@@ -168,6 +168,16 @@ pub(in crate::app) fn windows_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         if office::menu_row(ui, k, Lead::Icon(Icon::Plus), tr("Neues Fenster"), "", false, true).clicked() {
             app.run("window.new");
         }
+        if office::menu_row(ui, k, Lead::None, tr("Neues Fenster für diese Mindmap"), "", false, app.gate("window.twin")).clicked() {
+            app.run("window.twin");
+        }
+        ui.separator();
+        let pair = crate::app::windows::paired();
+        for (label, id, on) in [("Nebeneinander anzeigen", "window.sideBySide", pair.is_some()), ("Gemeinsam scrollen", "window.syncScroll", pair == Some(true))] {
+            if office::menu_row(ui, k, Lead::None, tr(label), "", on, app.gate(id)).clicked() {
+                app.run(id);
+            }
+        }
         ui.separator();
         for (i, (title, own)) in crate::app::windows::names().into_iter().enumerate() {
             if office::menu_row(ui, k, Lead::None, &title, "", own, true).clicked() {
