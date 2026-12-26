@@ -220,6 +220,7 @@ impl Mindfrei {
             other if self.run_quick(other) => {}
             other if self.run_details(other) => {}
             other if self.run_slides(other) => {}
+            "style.default" | "style.defaultReset" | "format.default" | "format.defaultReset" => _ = self.run_standard(id),
             other if self.run_page_tools(other) => {}
             other if self.run_tool(other) => {}
             other if self.run_macro(other) => {}

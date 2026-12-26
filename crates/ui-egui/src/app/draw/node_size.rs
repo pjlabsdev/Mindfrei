@@ -193,12 +193,20 @@ pub(super) fn measure_inner(map: &Map, id: NodeId, depth: usize, lines: &[String
 /// Umrissform für Größe und Textfläche: eigene Form, sonst die Form der Designvorlage.
 pub fn frame_shape(map: &Map, id: NodeId, depth: usize) -> Option<&str> {
     let n = &map.nodes[id];
-    node_shape(map, n).or_else(|| design_of(map).and_then(|(d, _)| design_kind(d.level(depth, n.free.is_some()).shape)))
+    node_shape(map, n, depth).or_else(|| design_of(map).and_then(|(d, _)| design_kind(d.level(depth, n.free.is_some()).shape)))
 }
 
-/// Eigene Form eines Punkts; in der Blasen-Anordnung sind alle Punkte ohne eigene Form Ellipsen.
-pub fn node_shape<'a>(map: &Map, n: &'a crate::model::Node) -> Option<&'a str> {
-    n.prop(crate::model::P_SHAPE).or(if map.style.layout == LayoutKind::Bubble { Some("ellipse") } else { None })
+/// Form eines Punkts der Ebene `depth`: seine eigene, sonst die für die Map gewählte. In der
+/// Blasen-Anordnung sind Punkte ohne gewählte Form Ellipsen. None = wie Design und Ebene es vorgeben.
+pub fn node_shape<'a>(map: &Map, n: &'a crate::model::Node, depth: usize) -> Option<&'a str> {
+    let bubble = map.style.layout == LayoutKind::Bubble;
+    let chosen = match (depth, map.style.main_shape) {
+        (0, _) | (_, None) => None,
+        (1, main) => main,
+        (_, main) if n.free.is_some() => main,
+        _ => bubble.then_some(map.style.shape),
+    };
+    n.prop(crate::model::P_SHAPE).or(chosen.map(Shape::id)).or(bubble.then_some("ellipse"))
 }
 
 pub(super) fn markers_w(n: &crate::model::Node) -> f32 {

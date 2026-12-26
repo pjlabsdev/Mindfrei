@@ -160,7 +160,7 @@ pub fn layout_thumb(p: &egui::Painter, r: Rect, kind: LayoutKind, accent: Color3
         if let Some(pts) = l.link(q.id) {
             path(pts, 10.0, st);
         } else if !kind.brackets() && q.dir != Dir::Spine {
-            let Some((a, c)) = draw::edge_points(pp, q, m.style.shape) else { continue };
+            let Some((a, c)) = draw::edge_points(pp, q, &m.style) else { continue };
             if matches!(q.dir, Dir::List | Dir::ListUp) {
                 path(&[a, (a.0, c.1), c], 6.0, st);
             } else {

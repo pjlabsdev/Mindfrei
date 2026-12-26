@@ -452,7 +452,7 @@ impl Mindfrei {
         }
 
         // Interaktion
-        let shape = self.s.map.style.shape;
+        let style = self.s.map.style.clone();
         let handle = self.table_handle();
         let on_handle = |pos: Pos2| handle.filter(|h| h.1.contains(pos)).map(|h| h.0);
         let hit_node = |pos: Pos2| -> Option<NodeId> {
@@ -486,7 +486,7 @@ impl Mindfrei {
                 if n.children.is_empty() || p.id == layout.root {
                     return None;
                 }
-                let c = draw::fold_button_pos(p, srect(&p.rect), shape);
+                let c = draw::fold_button_pos(p, srect(&p.rect), &style);
                 (c.distance(pos) <= 10.0 * z.sqrt().max(1.0)).then_some(p.id)
             })
         };

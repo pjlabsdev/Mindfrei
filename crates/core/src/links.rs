@@ -101,6 +101,20 @@ fn percent_decode(s: &str) -> Option<String> {
     String::from_utf8(out).ok()
 }
 
+/// Ist der ganze Text eine Adresse, die beim Einfügen zum Link wird? Nur eindeutige Schreibweisen
+/// (`https://…`, `www.…`, `name@beispiel.de`): „Node.js“ und „Plan.md“ bleiben Text.
+pub fn pasted_link(t: &str) -> Option<&str> {
+    let t = t.trim();
+    if t.contains(char::is_whitespace) {
+        return None;
+    }
+    let low = t.to_ascii_lowercase();
+    let web = ["https://", "http://"].iter().any(|s| low.strip_prefix(s).is_some_and(|r| r.starts_with(char::is_alphanumeric) || r.starts_with('[')));
+    let www = low.starts_with("www.") && is_web(t);
+    let mail = low.strip_prefix("mailto:").map_or_else(|| is_mail(t), is_mail);
+    (web || www || mail).then_some(t)
+}
+
 fn is_mail(l: &str) -> bool {
     l.split_once('@').is_some_and(|(name, host)| !name.is_empty() && !l.contains(['/', '\\', ' ']) && !host.contains('@') && is_host(host))
 }
@@ -171,5 +185,15 @@ mod tests {
         std::fs::write(dir.join("notiz.de"), "x").unwrap();
         assert_eq!(resolve("notiz.de", Some(&dir)), Some(LinkTarget::File(dir.join("notiz.de"))));
         std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn only_clear_addresses_become_links() {
+        for t in ["https://a.de/x?y=1", " HTTP://localhost:8080 ", "www.beispiel.de/seite", "name@beispiel.de", "mailto:name@beispiel.de"] {
+            assert_eq!(pasted_link(t), Some(t.trim()), "{t}");
+        }
+        for t in ["", "Node.js", "beispiel.de", "Plan.md", "https://", "siehe https://a.de", "a@b", "www.", "file:///etc/passwd", "javascript:alert(1)"] {
+            assert_eq!(pasted_link(t), None, "{t}");
+        }
     }
 }

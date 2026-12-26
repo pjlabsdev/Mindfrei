@@ -50,7 +50,7 @@ pub(super) fn tab_design(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         });
     });
     group(ui, k, "Form", |ui| {
-        let cur = app.s.map.style.shape;
+        let cur = app.s.map.style.one_shape();
         let shapes = [
             (Shape::Underline, Icon::ShapeUnderline),
             (Shape::Rounded, Icon::ShapeRounded),
@@ -61,7 +61,7 @@ pub(super) fn tab_design(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         for chunk in shapes.chunks(3) {
             column(ui, |ui| {
                 for (sh, icon) in chunk {
-                    if small(ui, k, *icon, sh.label(), "Form der Unterpunkte", cur == *sh, true).clicked() {
+                    if small(ui, k, *icon, sh.label(), "Form aller Themen der Map außer dem zentralen", cur == Some(*sh), true).clicked() {
                         app.exec("style.set", serde_json::json!({"shape": sh.id()}));
                     }
                 }
@@ -112,6 +112,9 @@ pub(super) fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         column(ui, |ui| {
             designs_button(app, ui, k, false);
             colors_button(app, ui, k, false);
+            if small(ui, k, Icon::Save, "Als Standard", "Dieses Design für alle neuen Maps verwenden", false, app.gate("style.default")).clicked() {
+                app.run("style.default");
+            }
         });
     });
     group(ui, k, "Text", |ui| {

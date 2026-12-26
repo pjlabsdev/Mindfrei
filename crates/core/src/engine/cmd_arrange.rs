@@ -5,14 +5,22 @@ use super::*;
 pub(super) fn specs() -> Vec<CommandSpec> {
     vec![
         // ----- Gestalten und Ordnen -----
-        cmd!("style.set", "Gestaltung", ["Gestalten"], None, "{theme?: Name|null, font?: Schriftname|null, watermark?: Text|null, watermarkLook?: {layout?: diagonal|horizontal|tiled (wiederholt), size?: pt|null (null = so groß wie das Blatt), color?: \"#rrggbb\"|null, solid?: bool (nicht halbtransparent)}|null, spacing?: 0.4–3, grid?: bool, background?: \"#rrggbb\"|\"none\"|null, page?: \"A4|…|auto|10|true\", layout?: mindmap|right|left|org|tree|timeline|fishbone|… (alle: inspect.layouts; eine andere Anordnung hebt freie Lagen und gebogene Äste auf), shape?: underline|rounded|rect|capsule|plain, line?: curve|taper|elbow|straight, numbering?: bool, rainbow?: bool, coloredLines?: bool}", always, |s, p| {
+        cmd!("style.set", "Gestaltung", ["Gestalten"], None, "{theme?: Name|null, font?: Schriftname|null, watermark?: Text|null, watermarkLook?: {layout?: diagonal|horizontal|tiled (wiederholt), size?: pt|null (null = so groß wie das Blatt), color?: \"#rrggbb\"|null, solid?: bool (nicht halbtransparent)}|null, spacing?: 0.4–3, grid?: bool, background?: \"#rrggbb\"|\"none\"|null, page?: \"A4|…|auto|10|true\", layout?: mindmap|right|left|org|tree|timeline|fishbone|… (alle: inspect.layouts; eine andere Anordnung hebt freie Lagen und gebogene Äste auf), shape?: underline|rounded|rect|capsule|plain (alle Themen außer der Mitte), mainShape?: wie shape|null (nur Hauptthemen und freie Themen; null = gefüllte Blöcke), line?: curve|taper|elbow|straight, numbering?: bool, rainbow?: bool, coloredLines?: bool}", always, |s, p| {
             let st = &mut s.map.style;
             if let Some(v) = str_param(p, "layout") {
                 st.layout = LayoutKind::parse(v).ok_or_else(|| format!("unbekanntes Layout „{v}“"))?;
             }
             if let Some(v) = str_param(p, "shape") {
                 st.shape = Shape::parse(v).ok_or_else(|| format!("unbekannte Form „{v}“"))?;
+                st.main_shape = Some(st.shape);
                 // eigene Form bzw. Linie: Farben des Designs bleiben, seine Formen nicht
+                st.design = None;
+            }
+            if let Some(v) = p.get("mainShape") {
+                st.main_shape = match v.as_str() {
+                    Some(v) => Some(Shape::parse(v).ok_or_else(|| format!("unbekannte Form „{v}“"))?),
+                    None => None,
+                };
                 st.design = None;
             }
             if let Some(v) = str_param(p, "line") {

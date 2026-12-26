@@ -45,7 +45,11 @@ pub fn node_pad(map: &Map, id: NodeId, depth: usize) -> egui::Vec2 {
         Some(p) => vec2(p, (p * 0.6).max(2.0)),
         None => match design_of(map) {
             Some((d, _)) => design_padding(d.level(depth, map.nodes[id].free.is_some()).shape, depth),
-            None => padding(depth, map.style.shape),
+            None => match map.style.main_shape.filter(|_| depth == 1) {
+                // ohne Kasten steht der Text dicht am Unterstrich bzw. an der Linie
+                Some(Shape::Underline | Shape::Plain) => vec2(8.0, 5.0),
+                _ => padding(depth, map.style.shape),
+            },
         },
     }
 }

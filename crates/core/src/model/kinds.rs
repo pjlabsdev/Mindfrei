@@ -305,7 +305,7 @@ impl LayoutKind {
     }
 }
 
-/// Form der Unterpunkte (ab Ebene 2).
+/// Form der Themen einer Map.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Shape {
     Underline,
