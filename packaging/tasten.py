@@ -188,6 +188,7 @@ class App:
         time.sleep(8)
         nach_vorn(self.lauf.pid)
         time.sleep(1)
+        print("SPUR bereit", int(time.time() * 1000) % 1000000, flush=True)
         taste("cmd+end")
 
     def punkte(self):

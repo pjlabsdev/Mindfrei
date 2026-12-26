@@ -50,6 +50,7 @@ jobs:
         shell: bash
         env:
           PYTHONUTF8: "1"
+          SPUR: "1"
         run: |
           case "$RUNNER_OS" in
             macOS)
