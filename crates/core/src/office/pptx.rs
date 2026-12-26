@@ -131,8 +131,9 @@ pub fn pptx_pages(pages: &[(&Map, Option<&[u8]>)]) -> R<Vec<u8>> {
         let title = one_line(&map.nodes[map.root].text);
         slides.push(Slide::new(at, Some(map.root), title.clone()));
         if let Some(png) = png {
-            let img = image::load_from_memory(png).map_err(|e| e.to_string())?;
-            let (iw, ih) = (img.width() as f64, img.height() as f64);
+            // nur die Größe lesen: das ganze Bild auszupacken scheitert bei einem sehr großen Blatt am Speicher
+            let size = image::ImageReader::with_format(std::io::Cursor::new(png), image::ImageFormat::Png).into_dimensions().map_err(|e| e.to_string())?;
+            let (iw, ih) = (size.0 as f64, size.1 as f64);
             let s = (880.0 / iw).min(460.0 / ih);
             let (w, h) = ((iw * s) as i64 * EMU, (ih * s) as i64 * EMU);
             let pic = format!(
