@@ -66,7 +66,7 @@ fn file_path(l: &str, base: Option<&Path>) -> PathBuf {
 }
 
 /// Pfad aus dem Teil nach `file:` – mit `%20` und Ähnlichem oder unverändert geschrieben.
-fn file_url_path(rest: &str) -> PathBuf {
+pub(crate) fn file_url_path(rest: &str) -> PathBuf {
     let rest = match rest.strip_prefix("//") {
         Some(r) if r.starts_with("localhost/") => r["localhost".len()..].to_string(),
         // Netzwerkfreigabe: file://server/freigabe/… (nicht file:///… und nicht file://C:\…)
@@ -90,7 +90,7 @@ pub fn uri_list(text: &str) -> Vec<PathBuf> {
     text.lines().filter_map(|l| l.trim().strip_prefix("file:")).map(file_url_path).collect()
 }
 
-fn percent_decode(s: &str) -> Option<String> {
+pub(crate) fn percent_decode(s: &str) -> Option<String> {
     let b = s.as_bytes();
     let mut out = Vec::with_capacity(b.len());
     let mut i = 0;

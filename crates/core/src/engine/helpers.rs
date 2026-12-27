@@ -179,7 +179,8 @@ pub(super) fn column_ref(s: &mut Session, v: Option<&Json>, default: &str) -> Re
 pub(crate) fn embed_image(s: &Session, file: &str) -> Result<String> {
     #[cfg(not(target_arch = "wasm32"))]
     {
-        let path = std::path::Path::new(file.trim_start_matches("file:"));
+        let given = file.strip_prefix("file:").map_or_else(|| file.into(), crate::links::file_url_path);
+        let path = given.as_path();
         let path = match (path.is_relative(), s.path.as_ref().and_then(|p| p.parent())) {
             (true, Some(dir)) if dir.join(path).exists() => dir.join(path),
             _ => path.to_path_buf(),

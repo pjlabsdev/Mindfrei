@@ -188,6 +188,30 @@ fn apply_node_attrs(n: &mut Node, list: Vec<(String, String)>) {
     }
 }
 
+/// Bildverweis aus der Datei: andere Programme schreiben Leerzeichen und Umlaute als `%20`.
+fn picture_from_uri(uri: String) -> String {
+    match uri.strip_prefix("file:") {
+        Some(rest) => crate::links::file_url_path(rest).to_string_lossy().into_owned(),
+        None if uri.contains("://") || crate::media::is_embedded(&uri) || uri.starts_with("clip:") => uri,
+        None => crate::links::percent_decode(&uri).unwrap_or(uri),
+    }
+}
+
+/// Gegenstück zu [`picture_from_uri`]. Neben der Mindmap liegende Bilder ohne `file:`, sonst sucht
+/// Freeplane sie nicht dort.
+fn picture_to_uri(key: &str) -> String {
+    if key.contains("://") || crate::media::is_embedded(key) || crate::media::is_clipart(key) {
+        return key.to_string();
+    }
+    let path = key.replace('%', "%25").replace(' ', "%20").replace('#', "%23");
+    let drive = path.as_bytes().get(1) == Some(&b':');
+    match drive {
+        true => format!("file:/{}", path.replace('\\', "/")),
+        false if path.starts_with(['/', '\\', '~']) => format!("file:{path}"),
+        false => path,
+    }
+}
+
 /// Wandelt HTML-Inhalt einer Notiz grob in Text um.
 fn html_to_text(html: &str) -> String {
     let mut out = String::new();
@@ -195,13 +219,15 @@ fn html_to_text(html: &str) -> String {
     let mut tag = String::new();
     // Zeilenumbrüche im HTML sind nur Formatierung: samt folgender Einrückung überspringen
     let mut skip_ws = false;
+    // Gestaltungsangaben sind kein Text; in reinem Text (Freeplane: Markdown) zählt jeder Umbruch
+    let (mut hidden, mut plain) = (false, false);
     for c in html.chars() {
         if skip_ws && !in_tag && (c == ' ' || c == '\t' || c == '\n' || c == '\r') {
             continue;
         }
         skip_ws = false;
         match c {
-            '\n' | '\r' if !in_tag => skip_ws = true,
+            '\n' | '\r' if !in_tag && !plain => skip_ws = true,
             '<' => {
                 in_tag = true;
                 tag.clear();
@@ -209,11 +235,19 @@ fn html_to_text(html: &str) -> String {
             '>' => {
                 in_tag = false;
                 let t = tag.to_lowercase();
-                if t.starts_with("/p") || t.starts_with("br") || t.starts_with("/li") || t.starts_with("/div") {
+                match t.as_str() {
+                    "style" | "script" | "title" => hidden = true,
+                    "/style" | "/script" | "/title" => hidden = false,
+                    "text" | "pre" => plain = true,
+                    "/text" | "/pre" => plain = false,
+                    _ => {}
+                }
+                if t.starts_with("/p") || t.starts_with("br") || t.starts_with("/li") || t.starts_with("/div") || t.starts_with("/tr") || matches!(t.as_bytes(), [b'/', b'h', b'1'..=b'6']) {
                     out.push('\n');
                 }
             }
             _ if in_tag => tag.push(c),
+            _ if hidden => {}
             _ => out.push(c),
         }
     }

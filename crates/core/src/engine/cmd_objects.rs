@@ -9,6 +9,9 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             let id = s.target(p)?;
             s.map.nodes[id].image = match p.get("file") {
                 Some(Json::String(f)) if !f.is_empty() => {
+                    // file:///… ist eine Datei wie jede andere, keine Webadresse
+                    let local = f.strip_prefix("file:").map(|r| crate::links::file_url_path(r).to_string_lossy().into_owned());
+                    let f = local.as_ref().unwrap_or(f);
                     let embed = p.get("embed").and_then(Json::as_bool).unwrap_or(true);
                     if f.starts_with("data:") || f.starts_with("clip:") || f.contains("://") || !embed {
                         if f.starts_with("clip:") && !crate::media::is_clipart(f) {

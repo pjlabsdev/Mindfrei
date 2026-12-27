@@ -2,6 +2,14 @@
 
 use super::*;
 
+/// Merkt sich eine Angabe, die nur andere Programme auswerten, damit sie das Speichern übersteht.
+fn keep(n: &mut Node, key: &str, a: &[(String, String)], usual: &str) {
+    let name = key.split(':').next_back().unwrap_or(key);
+    if let Some((_, v)) = a.iter().find(|(k, v)| k == name && v != usual) {
+        n.extra_attrs.push((key.into(), v.clone()));
+    }
+}
+
 pub(super) fn parse_page(xml: &str) -> Result<Map, MmError> {
     let mut reader = Reader::from_str(xml);
     let mut map = Map { nodes: Default::default(), root: 0, arrows: Vec::new(), style: Default::default(), page_title: String::new(), pages: Vec::new(), page_index: 0 };
@@ -177,8 +185,9 @@ pub(super) fn parse_page(xml: &str) -> Result<Map, MmError> {
                         if a.iter().any(|(k, v)| k == "NAME" && v == "ExternalObject") {
                             if let Some(&cur) = stack.last() {
                                 if let Some((_, uri)) = a.iter().find(|(k, _)| k == "URI") {
-                                    map.nodes[cur].image = Some(uri.trim_start_matches("file:").into());
+                                    map.nodes[cur].image = Some(picture_from_uri(uri.clone()).into());
                                 }
+                                keep(&mut map.nodes[cur], "hook:SIZE", &a, "1.0");
                             }
                             if !empty {
                                 skip = Some((before, 0, None));
@@ -208,7 +217,9 @@ pub(super) fn parse_page(xml: &str) -> Result<Map, MmError> {
                     }
                     "cloud" => {
                         if let Some(&cur) = stack.last() {
-                            let c = attrs(e).into_iter().find(|(k, _)| k == "COLOR").map(|(_, v)| v);
+                            let a = attrs(e);
+                            keep(&mut map.nodes[cur], "cloud:SHAPE", &a, "ROUND_RECT");
+                            let c = a.into_iter().find(|(k, _)| k == "COLOR").map(|(_, v)| v);
                             map.nodes[cur].boundary = Some(c.unwrap_or_else(|| "#d8e7f8".into()));
                         }
                     }

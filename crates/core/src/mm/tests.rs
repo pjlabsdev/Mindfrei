@@ -245,3 +245,39 @@ fn a_damaged_file_stays_readable_after_saving() {
     assert_eq!(back.count(), m.count());
     assert!(back.nodes[back.nodes[back.root].children[0]].extra_attrs.contains(&("FREMD".into(), "1".into())));
 }
+
+#[test]
+fn freeplane_details_survive_opening_and_saving() {
+    let xml = r##"<map version="freeplane 1.11.5"><attribute_registry SHOW_ATTRIBUTES="hide"/><node TEXT="Mitte">
+<node ID="A"><cloud COLOR="#f0f0f0" SHAPE="ARC"/><hook NAME="ExternalObject" URI="bild%20eins%C3%BC.png" SIZE="0.5"/>
+<richcontent TYPE="NODE"><html><head><style>p { margin: 0 }</style><title/></head><body><h1>Titel</h1><p>Text</p></body></html></richcontent>
+<richcontent TYPE="NOTE" CONTENT-TYPE="plain/markdown"><text># Notiz
+  *kursiv*
+
+Ende</text></richcontent></node></node></map>"##;
+    let m = parse(xml).unwrap();
+    let a = &m.nodes[m.nodes[m.root].children[0]];
+    assert_eq!(a.text, "Titel\nText", "Gestaltungsangaben sind kein Text");
+    assert_eq!(a.note, "# Notiz\n  *kursiv*\n\nEnde");
+    assert_eq!(a.image.as_deref(), Some("bild einsü.png"));
+    let out = write(&m);
+    assert!(out.contains(r#"URI="bild%20einsü.png" SIZE="0.5""#), "{out}");
+    assert!(out.contains(r##"COLOR="#f0f0f0" SHAPE="ARC""##));
+    assert!(out.find("<attribute_registry") < out.find("<node"), "gehört neben das zentrale Thema");
+    let b = parse(&out).unwrap();
+    assert_eq!(write(&b), out);
+    let mut s = crate::engine::Session::default();
+    s.map.pages.push(crate::model::Page { title: "Zwei".into(), map: m });
+    let pages = write(&s.map);
+    assert!(pages.contains("<attribute_registry"), "auch auf weiteren Seiten");
+    assert_eq!(write(&parse(&pages).unwrap()), pages);
+}
+
+#[test]
+fn picture_addresses_come_back_as_paths() {
+    for p in ["bild.png", "Ordner/100 % #1.png", "/home/x/a b.png", "C:/Bilder/a b.png", "//server/freigabe/a.png", "https://example.org/a%20b.png", "clip:star"] {
+        assert_eq!(picture_from_uri(picture_to_uri(p)), p);
+    }
+    assert_eq!(picture_from_uri("file:bild.png".into()), "bild.png", "so schrieb Mindfrei es früher");
+    assert_eq!(picture_from_uri("file:///C:/a%20b.png".into()), "C:/a b.png");
+}
