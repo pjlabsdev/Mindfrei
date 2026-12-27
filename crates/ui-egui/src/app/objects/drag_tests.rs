@@ -146,3 +146,30 @@ fn enter_adds_the_named_column() {
     assert!(b.a.page_rename.is_none());
     assert_eq!(b.a.s.map.page_titles()[0], "Plan");
 }
+
+/// „Rückgängig“ im Menüband nimmt den eben getippten Namen zurück, nicht den Schritt davor.
+#[test]
+fn undo_takes_back_the_name_just_typed() {
+    for what in 0..3 {
+        let mut b = Board3::new();
+        let (root, card) = (b.a.s.map.root, b.cards[0]);
+        b.a.exec("node.edit", json!({"id": root, "newText": "Vorher"}));
+        match what {
+            0 => b.a.page_rename = Some((0, "Plan".into())),
+            1 => b.a.board.new_col = Some("Prüfen".into()),
+            _ => b.a.board.edit = Some((card, "Neu".into(), true)),
+        }
+        for _ in 0..3 {
+            b.frame(vec![]);
+        }
+        let undo = b.frame(vec![]).into_iter().find(|(p, s)| p.y < 200.0 && s.contains("gängig")).unwrap().0 + vec2(4.0, 4.0);
+        b.frame(vec![egui::Event::PointerMoved(undo)]);
+        b.frame(vec![button(undo, true)]);
+        b.frame(vec![button(undo, false)]);
+        b.frame(vec![]);
+        let m = &b.a.s.map;
+        assert!(b.a.page_rename.is_none() && b.a.board.new_col.is_none() && b.a.board.edit.is_none(), "{what}");
+        assert_eq!((m.nodes[root].text.as_str(), m.nodes[root].children.len(), m.nodes[card].text.as_str()), ("Vorher", 2, "Karte eins"), "{what}");
+        assert_eq!((b.a.s.undo.len(), b.a.s.redo.len()), (1, 1), "{what}");
+    }
+}
