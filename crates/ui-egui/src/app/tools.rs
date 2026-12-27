@@ -278,7 +278,8 @@ impl Mindfrei {
                         egui::Grid::new("tags").num_columns(4).spacing(vec2(8.0, 6.0)).show(ui, |ui| {
                             for (old, new, n) in list.iter_mut() {
                                 ui.label(format!("{old} ({n})"));
-                                ui.add(egui::TextEdit::singleline(new).desired_width(160.0));
+                                // im Gitter gäbe es sonst nur die Mindestbreite einer Spalte
+                                ui.add_sized(vec2(160.0, ui.spacing().interact_size.y), egui::TextEdit::singleline(new));
                                 if ui.button(crate::i18n::tr("Umbenennen")).clicked() && new.trim() != old.as_str() {
                                     apply = Some((old.clone(), new.clone()));
                                 }

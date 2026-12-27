@@ -160,16 +160,16 @@ fn menus_in_a_folded_group_stay_open_while_typing() {
     assert_eq!((shows(&mut p, "Keine Kopfzeile"), shows(&mut p, "Seitenzahl")), (false, false));
 }
 
-/// Ein Platzhalter landet im zuletzt gewählten Feld, ohne Auswahl rechts.
+/// Ein Platzhalter landet im zuletzt gewählten Feld, ohne Auswahl in der ersten Zeile: Dort steht die Schreibmarke.
 #[test]
 fn placeholder_goes_to_the_last_field() {
     let mut p = probe(SMALL, None);
     press(&mut p, "Kopfzeile");
     press(&mut p, "{seite}");
-    assert_eq!(p.app.page_setup().header, ["", "", "{seite}"]);
+    assert_eq!(p.app.page_setup().header, ["{seite}", "", ""]);
     // das leere Feld „Mitte“ zeigt {datum} als Beispiel
     press(&mut p, "{datum}");
     press(&mut p, "{titel}");
     press(&mut p, "{datei}");
-    assert_eq!(p.app.page_setup().header, ["{datei}", "", "{seite}"]);
+    assert_eq!(p.app.page_setup().header, ["{seite}", "{titel}{datei}", ""]);
 }

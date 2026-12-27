@@ -101,3 +101,18 @@ fn a_click_changes_the_tab() {
     assert!(p.app.replace_find_only && p.app.replace.is_some());
     assert!(!p.shows("Alle ersetzen"));
 }
+
+#[test]
+fn inserting_replaces_the_selection_and_counts_letters() {
+    use egui::text::{CCursor, CCursorRange};
+    let ctx = egui::Context::default();
+    let id = Id::unique("feld");
+    let mut text = "Größe über".to_string();
+    insert_at_cursor(&ctx, id, &mut text, "!");
+    assert_eq!(text, "Größe über!", "ohne Schreibmarke ans Ende");
+    let mut state = egui::text_edit::TextEditState::default();
+    state.cursor.set_char_range(Some(CCursorRange::two(CCursor::new(5), CCursor::new(2))));
+    state.store(&ctx, id);
+    insert_at_cursor(&ctx, id, &mut text, "ün");
+    assert_eq!(text, "Grün über!");
+}

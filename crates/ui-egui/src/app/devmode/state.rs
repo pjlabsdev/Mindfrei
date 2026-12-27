@@ -241,6 +241,7 @@ impl State {
             ("Eingabefeld aktiv", field),
             ("Menü offen", yes_no(app.dev.menu)),
             ("Im Gantt zugeklappt", if closed.is_empty() { "–".into() } else { list(&closed) }),
+            ("Zeitachse", format!("{:.0}", app.gantt_view.seen_x.0)),
             ("Suche", typed(&app.search)),
             ("Änderungen", format!("{} · {}", yes_no(app.s.map.tracking()), app.review.markup.id())),
             ("Kommentar", app.review.comment.map_or_else(|| "–".into(), |(id, n)| format!("{} ({})", trf("Punkt {}", &[&id]), n + 1))),

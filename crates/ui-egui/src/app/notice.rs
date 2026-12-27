@@ -295,7 +295,8 @@ fn button(ui: &mut Ui, k: &Tok, icon: Icon, tip: &str) -> bool {
     ribbon::paint_fill(ui, r, 4.0, &resp, k, false, true);
     icons::paint(ui.painter(), r.shrink(3.0), icon, k.dim, k.dim);
     resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, tr(tip)));
-    resp.tip_icon(tr(tip)).clicked()
+    // der Hinweis selbst steht nicht im Protokoll: Ihn zu schließen ist dort kein Klick ohne Wirkung
+    resp.means(|| format!("„{}“", tr(tip))).tip_icon(tr(tip)).clicked()
 }
 
 #[cfg(test)]

@@ -272,6 +272,8 @@ impl Mindfrei {
         let Some(orig) = self.recovery.clone() else { return };
         use super::super::dialog::{Dialog, Role};
         let error = self.dialog_error.clone();
+        // mehrere Sicherungen fragen nacheinander: Am Zeitpunkt sieht man, dass es die nächste ist
+        let saved = self.recovery_file.as_ref().and_then(|f| super::super::backstage::when(std::fs::metadata(f).and_then(|m| m.modified())));
         let r = Dialog::new(crate::i18n::tr("Dokumentwiederherstellung"))
             .width(380.0)
             .button("Wiederherstellen", Role::Default)
@@ -281,6 +283,9 @@ impl Mindfrei {
                 ui.label(crate::app::dialog::lead(ui, crate::i18n::tr("Mindfrei wurde zuletzt mit ungespeicherten Änderungen beendet.")));
                 if !orig.is_empty() {
                     super::super::dialog::hint(ui, &crate::i18n::trf("Datei: {}", &[&orig]));
+                }
+                if let Some(at) = &saved {
+                    super::super::dialog::hint(ui, &crate::i18n::trf("Gesichert: {}", &[at]));
                 }
                 super::super::dialog::hint(ui, crate::i18n::tr("Mit „Später“ bleibt die Sicherung bis zum nächsten Start erhalten."));
                 if let Some(e) = &error {

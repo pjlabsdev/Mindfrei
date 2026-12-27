@@ -254,20 +254,46 @@ pub fn entering(ctx: &egui::Context, id: Id, secs: f32) -> f32 {
 
 /// Erstes Feld eines Dialogs: Beim Öffnen steht die Schreibmarke darin, der Text ist wie in Word ausgewählt.
 pub fn first_field(ui: &Ui, field: &egui::Response) {
+    if just_opened(ui, field) {
+        focus_all(ui.ctx(), field);
+    }
+}
+
+/// War das Feld im letzten Bild noch nicht zu sehen?
+pub fn just_opened(ui: &Ui, field: &egui::Response) -> bool {
     let (ctx, key) = (ui.ctx(), field.id.with("pj_erstes_feld"));
     let frame = ctx.cumulative_frame_nr();
     let last: Option<u64> = ctx.data(|d| d.get_temp(key));
     ctx.data_mut(|d| d.insert_temp(key, frame));
-    if last.is_some_and(|l| l + 1 >= frame) {
-        return;
-    }
-    focus_all(ctx, field);
+    last.is_none_or(|l| l + 1 < frame)
 }
 
 /// Schreibmarke ins Feld, sein ganzer Text ausgewählt.
 pub fn focus_all(ctx: &egui::Context, field: &egui::Response) {
     field.request_focus();
     select_all(ctx, field.id);
+}
+
+/// Was im Feld `id` ausgewählt ist, als Stelle in `text`; ohne Schreibmarke das Ende.
+pub fn cursor_in(ctx: &egui::Context, id: Id, text: &str) -> std::ops::Range<usize> {
+    let byte = |n: usize| text.char_indices().nth(n).map_or(text.len(), |(i, _)| i);
+    let range = egui::text_edit::TextEditState::load(ctx, id).and_then(|s| s.cursor.char_range());
+    range.map_or(text.len()..text.len(), |r| {
+        let (a, b) = (byte(r.primary.index.0), byte(r.secondary.index.0));
+        a.min(b)..a.max(b)
+    })
+}
+
+/// Fügt `what` ein, wo im Feld `id` zuletzt geschrieben wurde; Ausgewähltes ersetzt es wie beim Tippen.
+/// Danach geht das Schreiben gleich dahinter weiter.
+pub fn insert_at_cursor(ctx: &egui::Context, id: Id, text: &mut String, what: &str) {
+    let mut state = egui::text_edit::TextEditState::load(ctx, id).unwrap_or_default();
+    let at = cursor_in(ctx, id, text);
+    let end = egui::text::CCursor::new(text[..at.start].chars().count() + what.chars().count());
+    text.replace_range(at, what);
+    state.cursor.set_char_range(Some(egui::text::CCursorRange::one(end)));
+    state.store(ctx, id);
+    ctx.memory_mut(|m| m.request_focus(id));
 }
 
 /// Den ganzen Text des Felds auswählen.
