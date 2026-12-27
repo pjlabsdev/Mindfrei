@@ -736,7 +736,7 @@ Les **Règles** colorent d’elles-mêmes les sujets correspondants, par exemple
 - **Langue :** langue de l’interface (allemand, anglais, espagnol, portugais, français ou celle du système).
 - **Barre d’outils Accès rapide :** commandes, position et libellés de la barre.
 - **Raccourcis clavier :** vos propres raccourcis pour chaque commande, puis tous les raccourcis par thème.
-- **Mises à jour :** rechercher les mises à jour une fois par jour au démarrage, rechercher maintenant, version installée.
+- **Mises à jour :** quand et à quelle fréquence Mindfrei recherche les mises à jour, rechercher maintenant, version installée.
 - **Avancé :** le réglage à copier pour les assistants IA compatibles MCP. **Exporter les paramètres** enregistre tous les paramètres avec vos raccourcis, thèmes, couleurs, mots et modèles de feuille normalisée dans un fichier portant l’extension `.mfs` ; **Importer les paramètres** les applique, y compris sur un autre ordinateur.
 - **Développeur :** Le **mode développeur** écrit dans un fichier journal quel bouton et quel raccourci a été utilisé et quand, ce qui a été déclenché, ce qui ne l’a pas été et pourquoi, ainsi que tous les messages d’erreur. Les clics droits, les glissements et le défilement y figurent aussi ; pour la saisie, le champ, mais jamais le texte. **Afficher le journal** ouvre le journal en cours avec filtre et recherche ; vous pouvez aussi y placer un repère pour retrouver un endroit. Tout ce qu’un clic déclenche porte le même numéro (par exemple #12). Les textes des cartes n’y figurent que si vous l’activez, et le journal reste sur votre ordinateur. Sous **Fichier journal**, **Parcourir …** permet de choisir un autre dossier. Avant une action, le journal note aussi l’état (affichage, taille de la carte, sélection, fenêtre) et, au début, la version et le numéro de build. Les assistants IA lisent le journal par MCP avec `read_log`.
 
@@ -815,6 +815,12 @@ L’assistant travaille sur le fichier enregistré, pas dans la fenêtre ouverte
 
 ## Mises à jour
 
-**Aide › Mises à jour** recherche une nouvelle version sur GitHub et l’installe. Dans les paramètres, vous pouvez activer la recherche au démarrage (une fois par jour).
+**Aide › Mises à jour** recherche une nouvelle version sur GitHub et l’installe. Mindfrei recherche aussi de lui-même à chaque démarrage et ne se manifeste que s’il existe une nouvelle version.
+
+Sous **Fichier › Paramètres › Mises à jour**, vous choisissez quand Mindfrei recherche de lui-même :
+
+- **Au démarrage de Mindfrei** (activé), **À la fermeture d’une fenêtre**, **En quittant Mindfrei**. En quittant, Mindfrei attend la réponse quelques secondes au plus ; vous pouvez alors installer aussitôt la nouvelle version.
+- **Fréquence :** à chaque fois ou au plus une fois par jour, par semaine ou par mois.
+- **Pendant le travail :** toutes les heures, toutes les 4 heures ou une fois par jour, sans redémarrer Mindfrei.
 
 Avant l’installation, Mindfrei compare le téléchargement avec la somme de contrôle publiée. Si elle ne correspond pas, rien ne change. Si vous avez installé Mindfrei sous Linux comme paquet deb ou rpm, la fenêtre annonce seulement la nouvelle version : téléchargez le paquet depuis la page des versions.

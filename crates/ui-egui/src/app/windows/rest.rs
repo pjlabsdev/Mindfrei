@@ -123,15 +123,16 @@ fn lie_down(ctx: &egui::Context, id: ViewportId) {
         d.finish(Some(old));
         d.slots.push(Slot::new(ViewportId::ROOT, a, ViewportBuilder::default(), IdTypeMap::default()));
         (d.rest, d.last_file) = (Rest::Yes, last_file);
+        set_front(ViewportId::ROOT);
+        d.look_after_close(ctx);
     });
-    set_front(ViewportId::ROOT);
     refresh(ctx);
 }
 
 impl Mindfrei {
     /// Ist seit dem Schließen etwas geschehen, das ein Fenster braucht? Ein abgebrochenes „Öffnen“ nicht.
     fn has_something_to_show(&self) -> bool {
-        self.document != 0 || self.backstage.is_some() || self.wants_window || self.notice.is_some() || self.modal_open()
+        self.document != 0 || self.backstage.is_some() || self.wants_window || self.notice.is_some() || self.updates.show || self.modal_open()
     }
 
     /// Datei › Schließen: das Fenster, wenn das Programm danach weiterläuft, sonst nur die Mindmap.

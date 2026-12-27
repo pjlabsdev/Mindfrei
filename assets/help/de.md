@@ -736,7 +736,7 @@ Das Register **Daten** hilft bei großen Mindmaps: finden, zusammenzählen, ordn
 - **Sprache:** Sprache der Oberfläche (Deutsch, Englisch, Spanisch, Portugiesisch, Französisch oder wie das System).
 - **Symbolleiste für den Schnellzugriff:** Befehle, Lage und Beschriftung der Symbolleiste.
 - **Tastenkürzel:** eigene Tastenkürzel für jeden Befehl, darunter alle Kürzel nach Themen.
-- **Updates:** beim Start einmal täglich nach Updates suchen, jetzt suchen, installierte Version.
+- **Updates:** wann und wie oft Mindfrei nach Updates sucht, jetzt suchen, installierte Version.
 - **Erweitert:** Einstellung für MCP-fähige KI-Assistenten zum Kopieren. **Einstellungen exportieren** sichert alle Einstellungen samt eigenen Tastenkürzeln, Designs, Farben, Wörtern und Normblatt-Vorlagen in einer Datei mit der Endung `.mfs`; **Einstellungen importieren** übernimmt sie, auch auf einem anderen Rechner.
 - **Entwickler:** Der **Entwicklermodus** schreibt in eine Logdatei, welche Schaltfläche und welches Tastenkürzel wann gedrückt wurde, was dadurch ausgelöst wurde, was nicht und warum, dazu alle Fehlermeldungen. Auch Rechtsklicks, Ziehen und Scrollen stehen darin, und beim Tippen das Feld, aber nie der Text. **Protokoll anzeigen** öffnet das laufende Protokoll mit Filter und Suche; dort lässt sich auch eine Markierung setzen, um eine Stelle wiederzufinden. Alles, was ein Klick auslöst, trägt dieselbe Nummer (zum Beispiel #12). Texte aus Mindmaps stehen nur darin, wenn Sie es einschalten, und das Protokoll bleibt auf Ihrem Rechner. Unter **Logdatei** wählen Sie mit **Durchsuchen …** einen anderen Ordner dafür. Vor einer Handlung steht außerdem der Zustand darin (Ansicht, Größe der Map, Auswahl, Fenster), am Anfang Version und Buildnummer. KI-Assistenten lesen das Protokoll über MCP mit `read_log`.
 
@@ -815,6 +815,12 @@ Der Assistent arbeitet an der gespeicherten Datei, nicht im offenen Fenster. Hat
 
 ## Updates
 
-**Hilfe › Nach Updates** sucht auf GitHub nach einer neuen Version und installiert sie. In den Einstellungen lässt sich die Suche beim Start einschalten (einmal täglich).
+**Hilfe › Nach Updates** sucht auf GitHub nach einer neuen Version und installiert sie. Mindfrei sucht außerdem bei jedem Start von selbst und meldet sich nur, wenn es eine neue Version gibt.
+
+Unter **Datei › Einstellungen › Updates** legen Sie fest, wann Mindfrei von selbst sucht:
+
+- **Beim Starten von Mindfrei** (eingeschaltet), **Beim Schließen eines Fensters**, **Beim Beenden von Mindfrei**. Beim Beenden wartet Mindfrei höchstens ein paar Sekunden auf die Antwort; eine neue Version lässt sich dann gleich noch installieren.
+- **Wie oft:** jedes Mal oder höchstens einmal täglich, pro Woche oder im Monat.
+- **Während der Arbeit:** jede Stunde, alle 4 Stunden oder einmal täglich, ohne dass Sie Mindfrei neu starten.
 
 Vor dem Installieren vergleicht Mindfrei den Download mit der veröffentlichten Prüfsumme. Stimmt sie nicht, bleibt alles, wie es ist. Haben Sie Mindfrei unter Linux als deb- oder rpm-Paket installiert, zeigt das Fenster nur die neue Version an: Das Paket laden Sie von der Release-Seite.

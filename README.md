@@ -93,8 +93,8 @@ One map, many views: mind map, outline, Gantt, Kanban, brainstorming and present
   PDF bookmarks, folder structures
 - **Safe:** atomic saving, crash recovery per window, crash report; Freeplane content Mindfrei
   does not know (styles, unknown elements) is kept when saving
-- **Updates:** Help › Check for updates (GitHub releases), optionally once a day at startup; every
-  download is compared with its published SHA-256 checksum before it is installed
+- **Updates:** Help › Check for updates (GitHub releases), automatically at every start; when
+  and how often is up to you (start, closing a window, quitting, while working). Every download is compared with its published SHA-256 checksum before it is installed
 
 ## Engine, command line and MCP
 

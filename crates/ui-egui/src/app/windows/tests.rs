@@ -331,7 +331,7 @@ fn same_names_get_a_number() {
 }
 
 /// Wie auf dem Mac: Das letzte Fenster schließt, das Programm läuft weiter.
-fn resting_sim(first_is_last: bool) -> Sim {
+pub(super) fn resting_sim(first_is_last: bool) -> Sim {
     let mut sim = three();
     desk(|d| d.stays = true);
     let mut all = open_ones();

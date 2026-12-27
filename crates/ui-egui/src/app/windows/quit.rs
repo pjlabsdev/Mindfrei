@@ -2,6 +2,7 @@
 //! Änderungen nach und schließt dann alle auf einmal: Wer bei einem abbricht, behält alle.
 
 use super::*;
+use updates::When;
 
 /// Wie weit das Beenden ist.
 #[derive(Clone, Copy, PartialEq)]
@@ -11,7 +12,9 @@ pub(super) enum Quit {
     Wanted,
     /// dieses Fenster soll sich schließen; `true`: es hat schon nachgefragt
     Asked(ViewportId, bool),
-    /// alle sind einverstanden
+    /// alle sind einverstanden, erst wird noch nach Updates gesucht
+    Looking,
+    /// jetzt schließen
     Now,
 }
 
@@ -43,6 +46,7 @@ pub(in crate::app) fn keep_all(own: Option<Twin>) -> bool {
 /// dem Zeichnen nicht nach. Dann ruft eframe nur [`eframe::App::logic`] auf und beendete das Programm, wenn es
 /// das erste Fenster ist, ohne Rückfrage und samt allen anderen. Darum entscheidet erst sein nächstes Bild.
 pub(super) fn postpone(ctx: &egui::Context) {
+    desk(|d| d.go_after_look(ctx));
     let (time, closing): (f64, Vec<(ViewportId, bool)>) = ctx.input(|i| {
         (i.time, i.raw.viewports.iter().filter(|(_, v)| v.close_requested()).map(|(id, v)| (*id, v.visible() == Some(false))).collect())
     });
@@ -75,7 +79,12 @@ impl Desk {
             a.print_tick();
             a.printing.busy()
         });
+        if self.quit == Quit::Looking && leaving == Leaving::Goes {
+            // noch einmal geschlossen: nicht länger warten
+            return self.go(ctx);
+        }
         match self.quit {
+            Quit::Looking => self.go_after_look(ctx),
             Quit::No if leaving == Leaving::Goes => self.close(ctx, id),
             Quit::No | Quit::Now => {}
             Quit::Wanted => self.ask_next(ctx),
@@ -91,7 +100,7 @@ impl Desk {
             Quit::Asked(..) => {}
         }
         // das erste Fenster schließt eframe selbst, sobald niemand widerspricht
-        if id == ViewportId::ROOT && leaving == Leaving::Goes && matches!(self.quit, Quit::Asked(..)) {
+        if id == ViewportId::ROOT && leaving == Leaving::Goes && matches!(self.quit, Quit::Asked(..) | Quit::Looking) {
             ctx.send_viewport_cmd(ViewportCommand::CancelClose);
         }
     }
@@ -116,7 +125,52 @@ impl Desk {
                     ctx.send_viewport_cmd_to(id, ViewportCommand::Close);
                 }
             }
+            None if self.look_first(ctx, When::Quit) => {}
             None => self.go(ctx),
+        }
+    }
+
+    /// Das vorderste Fenster, das gerade nicht zeichnet.
+    fn front_app(&mut self) -> Option<(ViewportId, &mut Mindfrei)> {
+        let front = front();
+        let i = self.slots.iter().position(|s| s.id == front && s.app.is_some()).or_else(|| self.slots.iter().rposition(|s| s.app.is_some()))?;
+        let s = &mut self.slots[i];
+        Some((s.id, s.app.as_deref_mut()?))
+    }
+
+    /// Das Programm soll enden: vorher nach Updates suchen, wenn das so eingestellt ist. `true`: Es wartet.
+    pub(super) fn look_first(&mut self, ctx: &egui::Context, why: When) -> bool {
+        // ein Update läuft schon oder ist gerade eingesetzt
+        if self.slots.iter().filter_map(|s| s.app.as_ref()).any(|a| a.updates.busy()) {
+            return false;
+        }
+        let hidden = self.rest == rest::Rest::Yes;
+        let Some((id, app)) = self.front_app() else { return false };
+        // das letzte Fenster zu schließen beendet das Programm: beide Einstellungen gelten
+        if !(app.wants_look(When::Quit) || why == When::Close && app.wants_look(When::Close)) {
+            return false;
+        }
+        app.updates.look_before_quitting(!hidden, waker_of(ctx, id));
+        self.quit = Quit::Looking;
+        if hidden {
+            refresh(ctx);
+        } else {
+            raise(ctx, id);
+        }
+        true
+    }
+
+    /// Beendet das Programm, sobald die Suche davor erledigt ist.
+    fn go_after_look(&mut self, ctx: &egui::Context) {
+        if self.quit == Quit::Looking && self.slots.iter_mut().filter_map(|s| s.app.as_mut()).any(|a| a.done_before_quitting()) {
+            self.go(ctx);
+        }
+    }
+
+    /// Ein Fenster ist zu, das Programm läuft weiter: Im vordersten still suchen, wenn das so eingestellt ist.
+    pub(super) fn look_after_close(&mut self, ctx: &egui::Context) {
+        if let Some((id, app)) = self.front_app().filter(|(_, a)| a.wants_look(When::Close)) {
+            app.updates.look_quietly(When::Close, waker_of(ctx, id));
         }
     }
 
@@ -148,6 +202,8 @@ impl Mindfrei {
                     d.quit = Quit::Wanted;
                 }
             });
+            // zum zweiten Mal verlangt: nicht länger auf die Suche nach Updates warten
+            self.updates.stop_waiting();
         } else {
             ctx.send_viewport_cmd(ViewportCommand::Close);
         }

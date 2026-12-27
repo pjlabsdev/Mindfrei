@@ -736,7 +736,7 @@ Las **Reglas** colorean solas los temas que coinciden, por ejemplo las tareas at
 - **Idioma:** idioma de la interfaz (alemán, inglés, español, portugués, francés o el del sistema).
 - **Barra de acceso rápido:** comandos, posición y textos de la barra.
 - **Atajos de teclado:** atajos propios para cualquier comando y, debajo, todos los atajos por temas.
-- **Actualizaciones:** buscar actualizaciones una vez al día al iniciar, buscar ahora, versión instalada.
+- **Actualizaciones:** cuándo y con qué frecuencia busca Mindfrei actualizaciones, buscar ahora, versión instalada.
 - **Avanzado:** la configuración para copiar en asistentes de IA compatibles con MCP. **Exportar configuración** guarda toda la configuración con sus atajos, diseños, colores, palabras y plantillas de hoja normalizada en un archivo con la extensión `.mfs`; **Importar configuración** la aplica, también en otro equipo.
 - **Desarrollador:** El **modo de desarrollador** escribe en un archivo de registro qué botón y qué atajo se pulsó y cuándo, qué se ejecutó, qué no y por qué, además de todos los mensajes de error. También se anotan los clics derechos, los arrastres y el desplazamiento y, al escribir, el campo, pero nunca el texto. **Mostrar registro** abre el registro en curso con filtro y búsqueda; allí también se puede poner una marca para volver a encontrar un punto. Todo lo que provoca un clic lleva el mismo número (por ejemplo, #12). Los textos de los mapas solo se incluyen si lo activa, y el registro permanece en su equipo. En **Archivo de registro**, **Examinar …** permite elegir otra carpeta para él. Antes de cada acción figura además el estado (vista, tamaño del mapa, selección, ventana) y, al principio, la versión y el número de compilación. Los asistentes de IA leen el registro por MCP con `read_log`.
 
@@ -815,6 +815,12 @@ El asistente trabaja con el archivo guardado, no en la ventana abierta. Si él u
 
 ## Actualizaciones
 
-**Ayuda › Buscar actualizaciones** busca una versión nueva en GitHub y la instala. En la configuración puede activar la búsqueda al iniciar (una vez al día).
+**Ayuda › Buscar actualizaciones** busca una versión nueva en GitHub y la instala. Además, Mindfrei busca por sí mismo cada vez que se inicia y solo avisa si hay una versión nueva.
+
+En **Archivo › Configuración › Actualizaciones** elige cuándo busca Mindfrei por sí mismo:
+
+- **Al iniciar Mindfrei** (activado), **Al cerrar una ventana**, **Al salir de Mindfrei**. Al salir, Mindfrei espera la respuesta unos segundos como máximo; entonces puede instalar la versión nueva enseguida.
+- **Frecuencia:** cada vez o como máximo una vez al día, por semana o al mes.
+- **Mientras trabaja:** cada hora, cada 4 horas o una vez al día, sin reiniciar Mindfrei.
 
 Antes de instalar, Mindfrei compara la descarga con la suma de verificación publicada. Si no coincide, todo queda como está. Si instaló Mindfrei en Linux como paquete deb o rpm, la ventana solo anuncia la versión nueva: descargue el paquete de la página de versiones.

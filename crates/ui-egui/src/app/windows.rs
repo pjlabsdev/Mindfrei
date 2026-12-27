@@ -25,6 +25,8 @@ mod twin;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]
+mod look_tests;
+#[cfg(test)]
 mod twin_tests;
 pub(super) use pair::paired;
 pub(super) use quit::{keep_all, leave_all};
@@ -123,6 +125,15 @@ pub(super) fn running() -> bool {
 pub(super) fn waker(ctx: &egui::Context) -> impl Fn() + Send + Clone + 'static {
     let (ctx, id) = (ctx.clone(), ctx.viewport_id());
     move || wake(&ctx, id)
+}
+
+/// Wie [`waker`] für ein bestimmtes Fenster, auch wenn es gerade versteckt ist.
+fn waker_of(ctx: &egui::Context, id: ViewportId) -> impl Fn() + Send + Clone + 'static {
+    let ctx = ctx.clone();
+    move || {
+        wake(&ctx, id);
+        refresh(&ctx);
+    }
 }
 
 /// Hat [`host`] das Fenster schon angemeldet? Vorher und nach dem Schließen darf es niemand ansprechen.
@@ -309,6 +320,9 @@ impl Desk {
             return;
         }
         if self.slots.len() < 2 {
+            if self.look_first(ctx, updates::When::Close) {
+                return;
+            }
             if id != ViewportId::ROOT {
                 self.quit = quit::Quit::Now;
                 ctx.send_viewport_cmd_to(ViewportId::ROOT, ViewportCommand::Close);
@@ -332,6 +346,7 @@ impl Desk {
         if let Some(next) = self.slots.last().map(|s| s.id).filter(|_| front() == id) {
             set_front(next);
         }
+        self.look_after_close(ctx);
         refresh(ctx);
     }
 
@@ -359,6 +374,7 @@ impl Desk {
             root.note();
         }
         set_front(ViewportId::ROOT);
+        self.look_after_close(ctx);
         ctx.request_repaint();
     }
 }

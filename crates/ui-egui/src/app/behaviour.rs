@@ -117,6 +117,63 @@ pub(super) enum StartWith {
     Blank,
 }
 
+/// Wie oft Mindfrei beim Starten, Schließen und Beenden höchstens nach Updates sucht.
+#[derive(Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub(super) enum Often {
+    #[default]
+    Always,
+    Day,
+    Week,
+    Month,
+}
+
+impl Often {
+    /// Mindestabstand in Sekunden. Vier Stunden weniger als die volle Zeit: Wer jeden Morgen startet,
+    /// soll auch dann suchen, wenn es heute etwas früher ist.
+    pub(super) fn secs(self) -> u64 {
+        const HOUR: u64 = 3600;
+        match self {
+            Often::Always => 0,
+            Often::Day => 20 * HOUR,
+            Often::Week => (7 * 24 - 4) * HOUR,
+            Often::Month => (30 * 24 - 4) * HOUR,
+        }
+    }
+}
+
+/// In welchem Abstand Mindfrei während der Arbeit nach Updates sucht.
+#[derive(Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub(super) enum During {
+    #[default]
+    Never,
+    Hour,
+    FourHours,
+    Day,
+}
+
+impl During {
+    pub(super) fn secs(self) -> Option<u64> {
+        match self {
+            During::Never => None,
+            During::Hour => Some(3600),
+            During::FourHours => Some(4 * 3600),
+            During::Day => Some(24 * 3600),
+        }
+    }
+}
+
+/// Wann Mindfrei von selbst nach Updates sucht (beim Starten: `Settings::auto_update`).
+#[derive(Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub(super) struct UpdateLook {
+    /// wenn ein Fenster schließt
+    pub(super) on_close: bool,
+    /// bevor das Programm endet
+    pub(super) on_quit: bool,
+    pub(super) often: Often,
+    pub(super) during: During,
+}
+
 /// Kleine Formatleiste: eingeklappt und wo sie steht.
 #[derive(Clone, Copy, PartialEq, Default, Serialize, Deserialize)]
 #[serde(default)]
@@ -204,6 +261,8 @@ pub(super) struct Behaviour {
     pub(super) own_window: bool,
     /// Ordner, in dem neue Mindmaps gespeichert werden; `None` = Dokumente
     pub(super) save_dir: Option<PathBuf>,
+    /// wann Mindfrei von selbst nach Updates sucht
+    pub(super) updates: UpdateLook,
     /// Entwicklermodus mit Protokoll
     pub(super) dev: devmode::DevOptions,
 }
@@ -250,6 +309,7 @@ impl Default for Behaviour {
             open_pdf: true,
             own_window: true,
             save_dir: None,
+            updates: UpdateLook::default(),
             dev: Default::default(),
         }
     }

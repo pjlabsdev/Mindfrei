@@ -43,8 +43,18 @@ pub(super) fn saving(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 }
 
 pub(super) fn updates(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    band(ui, k, "Neue Versionen");
-    check(ui, k, &mut app.auto_update, "Beim Start nach Updates suchen (einmal täglich)", None);
+    use crate::app::behaviour::{During, Often};
+    band(ui, k, "Automatisch nach Updates suchen");
+    check(ui, k, &mut app.auto_update, "Beim Starten von Mindfrei", None);
+    let look = &mut app.beh.updates;
+    check(ui, k, &mut look.on_close, "Beim Schließen eines Fensters", None);
+    check(ui, k, &mut look.on_quit, "Beim Beenden von Mindfrei", Some("Mindfrei wartet dann höchstens ein paar Sekunden auf die Antwort. Gibt es eine neue Version, lässt sie sich vor dem Beenden installieren."));
+    let any = app.auto_update || look.on_close || look.on_quit;
+    const OFTEN: [(Often, &str); 4] = [(Often::Always, "Jedes Mal"), (Often::Day, "Höchstens einmal täglich"), (Often::Week, "Höchstens einmal pro Woche"), (Often::Month, "Höchstens einmal im Monat")];
+    Row::new("Wie oft:").info("Gilt für das Starten, Schließen und Beenden. Es zählt jede Suche, die eine Antwort bekommen hat.").under(any).select(ui, k, &mut look.often, &OFTEN);
+    const DURING: [(During, &str); 4] = [(During::Never, "Nicht suchen"), (During::Hour, "Jede Stunde"), (During::FourHours, "Alle 4 Stunden"), (During::Day, "Einmal täglich")];
+    Row::new("Während der Arbeit:").info("Eine neue Version meldet Mindfrei erst, wenn Sie gerade nicht schreiben oder präsentieren.").select(ui, k, &mut look.during, &DURING);
+    band(ui, k, "Version");
     Row::new("Installierte Version:").show(ui, k, |ui| {
         ui.label(mindfrei_core::build::VERSION);
         #[cfg(not(target_arch = "wasm32"))]
