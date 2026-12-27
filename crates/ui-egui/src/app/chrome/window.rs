@@ -168,9 +168,13 @@ pub fn status_bar(app: &mut Mindfrei, root: &mut Ui) {
                     }
                     ui.add_space(8.0);
                 }
-                if let Some(who) = app.others_here().filter(|_| ui.available_width() > 860.0) {
-                    text(ui, who);
-                    ui.add_space(12.0);
+                app.people_status(ui, &k);
+                if app.others_wait() {
+                    let label = (ui.available_width() > 860.0).then_some("AutoSpeichern ist aus");
+                    if status_button(ui, &k, Icon::Save, label, false).tip(crate::i18n::tr("Die anderen sehen Ihre Änderungen erst, wenn Sie speichern. Klicken schaltet AutoSpeichern ein.")).clicked() {
+                        app.run("file.autosave");
+                    }
+                    ui.add_space(8.0);
                 }
                 // Platz für die Schaltflächen rechts, im letzten Bild gemessen
                 let right_id = egui::Id::unique("pj_status_right");

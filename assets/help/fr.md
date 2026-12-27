@@ -610,7 +610,9 @@ Chaque carte a sa propre fenêtre : **Nouveau** et **Ouvrir** laissent la carte 
 
 **À plusieurs sur une même carte mentale :** placez le fichier dans un dossier cloud partagé (par exemple iCloud, OneDrive, Dropbox ou Nextcloud). Si quelqu’un d’autre l’a enregistré entre-temps, Mindfrei vous interroge à l’enregistrement. **Fusionner** conserve les modifications des deux côtés. Si le même texte a été modifié des deux côtés, le vôtre s’applique et l’autre figure comme modification sous **Révision**. Une branche supprimée est conservée si quelqu’un d’autre y a travaillé. Ensuite, `⌘Z` n’annule que vos propres actions.
 
-Pendant que la carte est ouverte, les modifications enregistrées par d’autres arrivent d’elles-mêmes en quelques secondes. Un cadre à la couleur de la personne montre brièvement ce qui est nouveau, et la barre d’état indique son nom. Dans les dossiers cloud, elle indique aussi qui a la carte ouverte.
+Pendant que la carte est ouverte, les modifications enregistrées par d’autres arrivent d’elles-mêmes en quelques secondes. Un cadre à la couleur de la personne montre brièvement ce qui est nouveau, et la barre d’état indique son nom. Dans les dossiers cloud, vous voyez aussi qui a la carte ouverte et sur quoi la personne travaille : un cadre portant son nom entoure le sujet, et **écrit …** signifie qu’elle y écrit. Un clic sur le nom dans la barre d’état y mène.
+
+**La rapidité** dépend du service cloud : il transfère le fichier vers l’autre ordinateur en quelques secondes ou minutes, selon le service. Mindfrei le reprend dès qu’il est arrivé. Activez tous **Enregistrement auto**, sinon les autres ne voient vos modifications qu’après l’enregistrement.
 
 Si d’autres ont modifié quelque chose pendant que la carte était ouverte ou fermée chez vous, la barre d’état affiche par exemple **5 nouveautés des autres**. Un clic ouvre à gauche la liste **Modifications des autres**, et un clic sur une entrée mène au sujet.
 

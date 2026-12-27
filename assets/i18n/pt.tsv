@@ -4278,8 +4278,6 @@ Fassungen zusammenführen	Mesclar versões
 Kopie behalten	Manter a cópia
 Zu „{}“ gibt es eine zweite Fassung: „{}“.	Existe uma segunda versão de “{}”: “{}”.
 Meist entsteht sie, wenn zwei Personen gleichzeitig speichern. Beim Zusammenführen kommen ihre Änderungen in diese Mindmap, und die Kopie wandert in den Versionsverlauf.	Isso costuma acontecer quando duas pessoas salvam ao mesmo tempo. Ao mesclar, as alterações dela entram neste mapa mental e a cópia vai para o histórico de versões.
-Auch geöffnet: {}	Também aberto: {}
-jemand	alguém
 Jemand	Alguém
 {} hat gespeichert	{} salvou
 {} hat 1 Punkt geändert	{} alterou 1 tópico
@@ -6096,3 +6094,11 @@ Bitte die Datei „{}“ anhängen.	Anexe o arquivo “{}”.
 Das E-Mail-Programm hat den Anhang nicht übernommen. Bitte „{}“ aus dem Ordner in die Nachricht ziehen.	O programa de e-mail não aceitou o anexo. Arraste “{}” da pasta para a mensagem.
 Anhang für das E-Mail-Programm: {}	Anexo para o programa de e-mail: {}
 Protokolle packen	Compactar registros
+{} schreibt …	{} está escrevendo …
+{} schreibt gerade an „{}“	{} está escrevendo em “{}”
+{} ist gerade bei „{}“	{} está em “{}”
+{} hat diese Mindmap offen	{} tem este mapa mental aberto
+Klicken zeigt den Punkt	Clique para mostrar o tópico
+Dieser Punkt ist hier noch nicht angekommen	Este tópico ainda não chegou aqui
+Die anderen sehen Ihre Änderungen erst, wenn Sie speichern. Klicken schaltet AutoSpeichern ein.	Os outros só veem suas alterações depois que você salva. Clique para ativar o salvamento automático.
+Person in der Statusleiste	Pessoa na barra de status

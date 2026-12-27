@@ -3,14 +3,22 @@
 
 use super::*;
 use crate::engine::Session;
-use mindfrei_core::merge::{says_conflict, shared_place, siblings, Sign};
+use mindfrei_core::merge::{says_conflict, shared_place, siblings, Person, Sign, Spot};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 use std::time::{Duration, Instant, SystemTime};
 
-/// So oft wird nach der Datei gesehen.
-const LOOK: Duration = Duration::from_secs(2);
-/// So oft wird der Ordner durchgesehen: Konfliktkopien und wer noch da ist.
+/// So oft wird nach der Datei gesehen, zu zweit öfter.
+const LOOK: Duration = Duration::from_secs(1);
+const LOOK_TOGETHER: Duration = Duration::from_millis(500);
+/// So oft wird nach den anderen gesehen, ebenso.
+const MEET: Duration = Duration::from_secs(4);
+const MEET_TOGETHER: Duration = Duration::from_secs(1);
+/// Ein langsames Netzlaufwerk bekommt Pausen: so viel mal so lang, wie das Nachsehen gedauert hat.
+const BREATH: u32 = 5;
+/// Höchstens so oft geht hinaus, an welchem Punkt man ist: Der Cloud-Dienst gleicht jedes Mal ab.
+const SPOT: Duration = Duration::from_secs(2);
+/// So oft wird der Ordner nach Konfliktkopien durchgesehen.
 const FOLDER: Duration = Duration::from_secs(10);
 /// So oft wird das eigene Zeichen erneuert. Jede Erneuerung gleicht der Cloud-Dienst ab.
 const RENEW: Duration = Duration::from_secs(5 * 60);
@@ -28,7 +36,9 @@ struct Shared {
     copies: Vec<PathBuf>,
     /// wie die Datei aussah, als sie hier zuletzt offen war, falls sie sich seitdem geändert hat
     seen: Option<Vec<u8>>,
-    others: Vec<String>,
+    others: Vec<Person>,
+    /// wo man selbst gerade ist
+    here: Spot,
     sign: Option<Sign>,
 }
 
@@ -65,6 +75,10 @@ impl Watch {
         (s.path, s.sign) = (None, None);
     }
 
+    pub(super) fn is_alone(&self) -> bool {
+        self.lock().others.is_empty()
+    }
+
     #[cfg(test)]
     pub(in crate::app) fn is_on(&self) -> bool {
         self.lock().path.is_some()
@@ -79,8 +93,8 @@ impl Watch {
         let (shared, wake) = (Arc::downgrade(&self.shared), windows::waker(ctx));
         std::thread::spawn(move || {
             let mut eye = Eye::default();
-            while eye.look(&shared, &wake) {
-                std::thread::sleep(LOOK);
+            while let Some(pause) = eye.look(&shared, &wake) {
+                std::thread::sleep(pause);
             }
         });
     }
@@ -93,6 +107,10 @@ struct Eye {
     /// Zeit und Größe beim letzten Lesen
     seen: Option<(Option<SystemTime>, u64)>,
     folder: Option<Instant>,
+    /// wann zuletzt nach den anderen gesehen wurde, und wie lange es dauerte
+    met: Option<(Instant, Duration)>,
+    /// zuletzt gezeigte eigene Stelle und wann
+    shown: Option<(Spot, Instant)>,
     renewed: Option<Instant>,
     /// Kopien mit ihrem Stand, die schon gemeldet sind oder beim Öffnen schon da lagen
     known: Vec<(PathBuf, Option<SystemTime>)>,
@@ -101,9 +119,10 @@ struct Eye {
 }
 
 impl Eye {
-    /// `false`: Das Fenster gibt es nicht mehr.
-    fn look(&mut self, shared: &Weak<Mutex<Shared>>, wake: &dyn Fn()) -> bool {
-        let Some(shared) = shared.upgrade() else { return false };
+    /// Sieht nach und sagt, wie lange bis zum nächsten Mal. `None`: Das Fenster gibt es nicht mehr.
+    fn look(&mut self, shared: &Weak<Mutex<Shared>>, wake: &dyn Fn()) -> Option<Duration> {
+        let shared = shared.upgrade()?;
+        let begun = Instant::now();
         let lock = || shared.lock().unwrap_or_else(PoisonError::into_inner);
         let (path, print, name) = { let s = lock(); (s.path.clone(), s.print, s.name.clone()) };
         if path != self.path {
@@ -119,7 +138,7 @@ impl Eye {
                 }
             }
         }
-        let Some(path) = path else { return true };
+        let Some(path) = path else { return Some(LOOK) };
         if print.is_some() && print != self.kept && shared_place(&path) && print.is_some_and(|p| news::remember(&path, p)) {
             self.kept = print;
         }
@@ -135,12 +154,16 @@ impl Eye {
             }
         }
         if self.folder.is_none_or(|t| t.elapsed() >= FOLDER) {
-            self.look_around(&path, &name, &lock, wake);
+            self.look_around(&path, &lock, wake);
         }
-        true
+        if shared_place(&path) {
+            self.meet(&path, &name, &lock, wake);
+        }
+        let usual = if lock().others.is_empty() { LOOK } else { LOOK_TOGETHER };
+        Some(usual.max(begun.elapsed() * BREATH))
     }
 
-    fn look_around<'a>(&mut self, path: &Path, name: &str, lock: &dyn Fn() -> MutexGuard<'a, Shared>, wake: &dyn Fn()) {
+    fn look_around<'a>(&mut self, path: &Path, lock: &dyn Fn() -> MutexGuard<'a, Shared>, wake: &dyn Fn()) {
         let first = self.folder.is_none();
         self.folder = Some(Instant::now());
         #[cfg_attr(not(target_os = "macos"), allow(unused_mut))]
@@ -162,9 +185,10 @@ impl Eye {
             self.known.retain(|k| k.0 != entry.0);
             self.known.push(entry);
         }
-        if !shared_place(path) {
-            return;
-        }
+    }
+
+    /// Zeigt den anderen, dass man da ist und an welchem Punkt, und sieht nach ihnen.
+    fn meet<'a>(&mut self, path: &Path, name: &str, lock: &dyn Fn() -> MutexGuard<'a, Shared>, wake: &dyn Fn()) {
         if self.renewed.is_none_or(|t| t.elapsed() >= RENEW) {
             self.renewed = Some(Instant::now());
             let mut s = lock();
@@ -177,11 +201,25 @@ impl Eye {
                 }
             }
         }
-        let mut s = lock();
-        let others = Sign::others(path, s.sign.as_ref());
-        if s.others != others {
-            s.others = others;
-            wake();
+        let every = if lock().others.is_empty() { MEET } else { MEET_TOGETHER };
+        if self.met.is_none_or(|(at, took)| at.elapsed() >= every.max(took * BREATH)) {
+            let begun = Instant::now();
+            // Lesen kann dauern: das Fenster nicht so lange aussperren
+            let own = lock().sign.as_ref().map(|s| s.file().to_path_buf());
+            let others = Sign::others(path, own.as_deref());
+            self.met = Some((begun, begun.elapsed()));
+            let mut s = lock();
+            if s.path.as_deref() == Some(path) && s.others != others {
+                s.others = others;
+                wake();
+            }
+        }
+        // allein stört nur, was der Dienst dafür abgleichen müsste
+        let s = lock();
+        let due = self.shown.as_ref().is_none_or(|(spot, at)| *spot != s.here && at.elapsed() >= SPOT);
+        if let Some(sign) = s.sign.as_ref().filter(|_| due && !s.others.is_empty() && s.path.as_deref() == Some(path)) {
+            _ = sign.show_spot(&s.here);
+            self.shown = Some((s.here.clone(), Instant::now()));
         }
     }
 }
@@ -195,6 +233,7 @@ impl Mindfrei {
         if path.is_some() {
             self.watch.start(ctx);
         }
+        let here = self.spot();
         let (print, name) = (self.s.disk_print(), self.author.trim().to_string());
         // auch offene Fenster mit eigenen Eingaben und das Verschieben von Linien warten lassen
         let resting = self.at_rest() && !self.window_edits() && self.label_edit.is_none() && self.drag_bend.is_none() && self.drag_map.is_none() && self.marquee.is_none();
@@ -204,7 +243,7 @@ impl Mindfrei {
                 s.remember();
                 *s = Shared { path: path.clone(), ..Shared::default() };
             }
-            (s.print, s.name) = (print, name);
+            (s.print, s.name, s.here) = (print, name, here);
             // mitten in einer Eingabe oder beim Ziehen warten
             if !resting || s.news.is_none() && s.copies.is_empty() && s.seen.is_none() {
                 return;
@@ -256,10 +295,13 @@ impl Mindfrei {
         }
     }
 
-    /// Namen der anderen, die dieselbe Mindmap offen haben, für die Statusleiste.
-    pub(in crate::app) fn others_here(&self) -> Option<String> {
-        let names: Vec<String> = self.watch.lock().others.iter().map(|n| if news::known(n).is_empty() { crate::i18n::tr("jemand").to_string() } else { n.clone() }).collect();
-        (!names.is_empty()).then(|| crate::i18n::trf("Auch geöffnet: {}", &[&names.join(", ")]))
+    /// Die anderen, die dieselbe Mindmap offen haben. Ohne Namen heißen sie „Jemand“.
+    pub(in crate::app) fn people(&self) -> Vec<Person> {
+        let mut all = self.watch.lock().others.clone();
+        for p in all.iter_mut().filter(|p| news::known(&p.name).is_empty()) {
+            p.name = crate::i18n::tr("Jemand").to_string();
+        }
+        all
     }
 }
 
@@ -323,7 +365,10 @@ impl Mindfrei {
     /// Ein Blick des Threads, im Test von Hand.
     pub(super) fn look_now(&self, eye: &mut TestEye) {
         eye.0.look(&Arc::downgrade(&self.watch.shared), &|| {});
-        eye.0.folder = eye.0.folder.map(|_| Instant::now() - FOLDER);
+        let past = Instant::now() - FOLDER;
+        eye.0.folder = eye.0.folder.map(|_| past);
+        eye.0.met = eye.0.met.map(|_| (past, Duration::ZERO));
+        eye.0.shown = eye.0.shown.take().map(|(spot, _)| (spot, past));
     }
 }
 

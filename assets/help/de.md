@@ -610,7 +610,9 @@ Bei jedem Speichern hebt Mindfrei die vorige Fassung auf (bis zu 50 je Datei). *
 
 **Mehrere arbeiten an einer Mindmap:** Legen Sie die Datei in einen gemeinsamen Cloud-Ordner (zum Beispiel iCloud, OneDrive, Dropbox oder Nextcloud). Hat jemand anders sie inzwischen gespeichert, fragt Mindfrei beim Speichern nach. **Zusammenführen** behält die Änderungen von beiden. Haben beide denselben Text geändert, gilt Ihrer, und der andere steht als Änderung unter **Überprüfen**. Ein gelöschter Ast bleibt, wenn jemand anders darin gearbeitet hat. `⌘Z` nimmt danach nur Ihre eigenen Schritte zurück.
 
-Arbeiten Sie gerade in der Mindmap, kommen gespeicherte Änderungen anderer nach wenigen Sekunden von selbst herein. Ein Rahmen in der Farbe der Person zeigt kurz, was neu ist, und die Statusleiste nennt ihren Namen. In Cloud-Ordnern steht dort auch, wer die Mindmap gerade offen hat.
+Arbeiten Sie gerade in der Mindmap, kommen gespeicherte Änderungen anderer nach wenigen Sekunden von selbst herein. Ein Rahmen in der Farbe der Person zeigt kurz, was neu ist, und die Statusleiste nennt ihren Namen. In Cloud-Ordnern sehen Sie auch, wer die Mindmap gerade offen hat und woran die Person arbeitet: Ein Rahmen mit ihrem Namen steht um den Punkt, und **schreibt …** heißt, dass sie gerade darin tippt. In der Statusleiste führt ein Klick auf den Namen dorthin.
+
+**Wie schnell das geht**, bestimmt der Cloud-Dienst: Er überträgt die Datei zum anderen Rechner, je nach Dienst in Sekunden oder Minuten. Mindfrei übernimmt sie, sobald sie dort liegt. Schalten Sie alle **AutoSpeichern** ein, sonst sehen die anderen Ihre Änderungen erst nach dem Speichern.
 
 Haben andere etwas geändert, während die Mindmap bei Ihnen offen oder geschlossen war, steht in der Statusleiste zum Beispiel **5 neu von anderen**. Ein Klick darauf öffnet links die Liste **Änderungen anderer**, und ein Klick auf einen Eintrag führt zum Punkt.
 

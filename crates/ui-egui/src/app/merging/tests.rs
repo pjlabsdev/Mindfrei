@@ -129,7 +129,7 @@ fn a_conflict_copy_is_offered() {
     a.look_now(&mut eye);
     a.watch_tick(&ctx);
     assert_eq!(a.conflict_copies, std::slice::from_ref(&copy));
-    assert_eq!(a.others_here().as_deref(), Some("Auch geöffnet: Anna"));
+    assert_eq!(a.people().iter().map(|p| p.name.as_str()).collect::<Vec<_>>(), ["Anna"]);
     a.conflict_copies.clear();
     a.merge_copy(&copy);
     assert!(!copy.exists() && !a.s.dirty, "{}", a.status);
@@ -137,7 +137,7 @@ fn a_conflict_copy_is_offered() {
     // mit dem Fenster verschwindet das eigene Zeichen
     drop(there);
     let signs = || std::fs::read_dir(&d).unwrap().flatten().filter(|e| e.file_name().to_string_lossy().starts_with('.')).count();
-    assert_eq!(signs(), 1);
+    assert_eq!(signs(), 2, "da und an welchem Punkt");
     drop(a);
     assert_eq!(signs(), 0);
     std::fs::remove_dir_all(d.parent().unwrap()).unwrap();
@@ -256,5 +256,73 @@ fn nobody_else_is_called_me() {
         assert_eq!(a.status, told);
     }
     assert!(a.news.list[1].title.starts_with("Jemand, "));
+    std::fs::remove_dir_all(d.parent().unwrap()).unwrap();
+}
+
+/// Beide sehen, an welchem Punkt der andere ist und ob er schreibt. Allein geht nichts hinaus.
+#[test]
+fn everyone_sees_where_the_others_are() {
+    use mindfrei_core::merge::{Person, Sign, Spot};
+    let (d, f, mut a, anna) = in_the_cloud("stelle");
+    let mut eye = watch::TestEye::default();
+    let budget = anna.resolve_path("0").unwrap();
+    let uid = anna.map.nodes[budget].uid.clone();
+    a.s.sel = budget;
+    look(&mut a, &mut eye);
+    look(&mut a, &mut eye);
+    let spots = || std::fs::read_dir(&d).unwrap().flatten().filter(|e| e.file_name().to_string_lossy().ends_with(".mindfrei-stelle")).count();
+    assert_eq!(spots(), 0, "allein gibt es nichts abzugleichen");
+    let sign = Sign::put(&f, "Anna", "anderer Rechner").unwrap();
+    sign.show_spot(&Spot { uid: uid.clone(), writing: true }).unwrap();
+    look(&mut a, &mut eye);
+    let seen = |by: &Sign| Sign::others(&f, Some(by.file()));
+    assert_eq!(seen(&sign), [Person { name: "Ben".into(), spot: Spot { uid: uid.clone(), writing: false } }]);
+    let people = a.people();
+    assert_eq!(a.where_is(&people[0]), "Anna schreibt gerade an „Budget“");
+    a.start_edit(budget, false, None);
+    look(&mut a, &mut eye);
+    assert!(seen(&sign)[0].spot.writing);
+    a.commit_edit();
+    // der Klick auf den Namen führt hin, auch von einer anderen Stelle
+    a.s.sel = a.s.map.root;
+    assert!(a.jump_to_uid(&people[0].spot.uid) && a.s.sel == budget);
+    // ohne AutoSpeichern warten die anderen, das sagt die Statusleiste
+    assert!(a.others_wait());
+    a.autosave = true;
+    assert!(!a.others_wait());
+    drop(sign);
+    look(&mut a, &mut eye);
+    a.autosave = false;
+    assert!(a.people().is_empty() && !a.others_wait());
+    std::fs::remove_dir_all(d.parent().unwrap()).unwrap();
+}
+
+/// Rahmen und Name stehen auf der Arbeitsfläche, auch wenn der Punkt in einem zugeklappten Ast liegt.
+#[test]
+fn a_frame_shows_the_others_topic() {
+    use mindfrei_core::merge::{Sign, Spot};
+    let (d, f, mut a, _) = in_the_cloud("rahmen");
+    a.exec("node.addChild", json!({"path": "0", "text": "Miete"}));
+    assert!(a.save(false));
+    let i = a.s.resolve_path("0.0").unwrap();
+    let sign = Sign::put(&f, "Anna", "anderer Rechner").unwrap();
+    sign.show_spot(&Spot { uid: a.s.map.nodes[i].uid.clone(), writing: true }).unwrap();
+    look(&mut a, &mut Default::default());
+    let budget = a.s.resolve_path("0").unwrap();
+    let ctx = egui::Context::default();
+    let drawn = |shown: &[NodeId]| {
+        let mut out = ctx.run_ui(Default::default(), |ui| a.paint_people(ui.painter(), |n| shown.contains(&n).then(|| Rect::from_min_size(pos2(n as f32 * 100.0, 50.0), vec2(80.0, 30.0)))));
+        out.textures_delta.clear();
+        out.shapes.into_iter().filter_map(|s| match s.shape {
+            egui::Shape::Text(t) => Some((t.galley.text().to_string(), t.pos.x)),
+            _ => None,
+        }).collect::<Vec<_>>()
+    };
+    let open = drawn(&[budget, i]);
+    assert_eq!((open.len(), open[0].0.as_str()), (1, "Anna schreibt …"));
+    assert_eq!(open[0].1, i as f32 * 100.0);
+    assert_eq!(drawn(&[budget])[0].1, budget as f32 * 100.0, "am sichtbaren Punkt darüber");
+    assert!(drawn(&[]).is_empty());
+    drop(sign);
     std::fs::remove_dir_all(d.parent().unwrap()).unwrap();
 }

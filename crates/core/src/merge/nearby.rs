@@ -9,6 +9,8 @@ use std::path::{Path, PathBuf};
 const CONFLICT: [&str; 6] = ["conflict", "konflikt", "conflit", "conflicto", "conflito", "conflitto"];
 /// Endung der Zeichen „hat die Mindmap offen“
 const SIGN: &str = "mindfrei-offen";
+/// Endung der Datei daneben: an welchem Punkt. Für sich, denn Mindfrei 0.7 liest das ganze Zeichen als Namen.
+const SPOT: &str = "mindfrei-stelle";
 /// So lange gilt ein Zeichen, das niemand erneuert (Sekunden).
 pub const SIGN_LASTS: u64 = 15 * 60;
 /// Reste eines Absturzes räumt nach dieser Zeit weg, wer sie findet (Sekunden).
@@ -89,6 +91,23 @@ pub fn shared_place(path: &Path) -> bool {
     full.starts_with("\\\\") || full.starts_with("/volumes/") || path.parent().is_some_and(|d| d.iter().any(|c| CLOUD.iter().any(|w| c.to_string_lossy().to_lowercase().starts_with(w))))
 }
 
+/// Wo jemand gerade ist.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Spot {
+    /// Kennung des Punktes, leer: an keinem
+    pub uid: String,
+    /// schreibt gerade darin
+    pub writing: bool,
+}
+
+/// Jemand, der dieselbe Mindmap offen hat.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Person {
+    /// leer: kein Name eingetragen
+    pub name: String,
+    pub spot: Spot,
+}
+
 /// Zeichen im Ordner der Mindmap: Hier hat sie jemand offen. Es verschwindet mit dem Wert.
 #[derive(Debug)]
 pub struct Sign {
@@ -110,35 +129,58 @@ impl Sign {
         std::fs::write(&self.file, name.trim())
     }
 
-    /// Namen der anderen, die `path` offen haben. Leer steht für jemanden ohne Namen.
-    pub fn others(path: &Path, own: Option<&Sign>) -> Vec<String> {
+    /// Zeigt, an welchem Punkt man gerade ist. Darin steht nur dessen Kennung, kein Text.
+    pub fn show_spot(&self, spot: &Spot) -> std::io::Result<()> {
+        std::fs::write(self.file.with_extension(SPOT), format!("{}\n{}", spot.uid, if spot.writing { "schreibt" } else { "" }))
+    }
+
+    pub fn file(&self) -> &Path {
+        &self.file
+    }
+
+    /// Die anderen, die `path` offen haben. `own`: Datei des eigenen Zeichens.
+    pub fn others(path: &Path, own: Option<&Path>) -> Vec<Person> {
         let begins = start(path);
         let Some(dir) = path.parent() else { return Vec::new() };
-        let mut names = Vec::new();
+        let mut all = Vec::new();
         for f in std::fs::read_dir(dir).into_iter().flatten().flatten().map(|e| e.path()) {
             let name = f.file_name().map(plain).unwrap_or_default();
-            if !name.starts_with(&begins) || f.extension().is_none_or(|e| e != SIGN) || own.is_some_and(|o| o.file == f) {
+            if !name.starts_with(&begins) || f.extension().is_none_or(|e| e != SIGN) || own.is_some_and(|o| o == f) {
                 continue;
             }
             let age = std::fs::metadata(&f).and_then(|m| m.modified()).ok().and_then(|t| t.elapsed().ok()).map_or(0, |a| a.as_secs());
             if age > SIGN_LEFT {
-                let _ = std::fs::remove_file(&f);
+                remove(&f);
             } else if age <= SIGN_LASTS {
-                let who: String = std::fs::read_to_string(&f).unwrap_or_default().split_whitespace().collect::<Vec<_>>().join(" ").chars().take(60).collect();
-                if !names.contains(&who) {
-                    names.push(who);
+                let name: String = std::fs::read_to_string(&f).unwrap_or_default().split_whitespace().collect::<Vec<_>>().join(" ").chars().take(60).collect();
+                let person = Person { name, spot: read_spot(&f.with_extension(SPOT)) };
+                if !all.contains(&person) {
+                    all.push(person);
                 }
             }
         }
-        names.sort();
-        names
+        all.sort_by(|a, b| (&a.name, &a.spot.uid).cmp(&(&b.name, &b.spot.uid)));
+        all
     }
 }
 
 impl Drop for Sign {
     fn drop(&mut self) {
-        let _ = std::fs::remove_file(&self.file);
+        remove(&self.file);
     }
+}
+
+fn remove(sign: &Path) {
+    let _ = std::fs::remove_file(sign.with_extension(SPOT));
+    let _ = std::fs::remove_file(sign);
+}
+
+/// Halb abgeglichen oder von einer älteren Version: eben ohne Stelle.
+fn read_spot(file: &Path) -> Spot {
+    let text = std::fs::read_to_string(file).unwrap_or_default();
+    let mut lines = text.lines().map(str::trim);
+    let uid = lines.next().unwrap_or_default().chars().take(80).collect();
+    Spot { uid, writing: lines.next() == Some("schreibt") }
 }
 
 /// So beginnen die Namen der Zeichen zu dieser Datei. Der Punkt versteckt sie auf Mac und Linux.

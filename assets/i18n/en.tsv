@@ -4278,8 +4278,6 @@ Fassungen zusammenführen	Merge versions
 Kopie behalten	Keep the copy
 Zu „{}“ gibt es eine zweite Fassung: „{}“.	There is a second version of “{}”: “{}”.
 Meist entsteht sie, wenn zwei Personen gleichzeitig speichern. Beim Zusammenführen kommen ihre Änderungen in diese Mindmap, und die Kopie wandert in den Versionsverlauf.	This usually happens when two people save at the same time. Merging brings its changes into this mind map and moves the copy to the version history.
-Auch geöffnet: {}	Also open: {}
-jemand	someone
 Jemand	Someone
 {} hat gespeichert	{} has saved
 {} hat 1 Punkt geändert	{} changed 1 topic
@@ -6096,3 +6094,11 @@ Bitte die Datei „{}“ anhängen.	Please attach the file “{}”.
 Das E-Mail-Programm hat den Anhang nicht übernommen. Bitte „{}“ aus dem Ordner in die Nachricht ziehen.	Your email program did not accept the attachment. Please drag “{}” from the folder into the message.
 Anhang für das E-Mail-Programm: {}	Attachment for the email program: {}
 Protokolle packen	Pack logs
+{} schreibt …	{} is typing …
+{} schreibt gerade an „{}“	{} is typing in “{}”
+{} ist gerade bei „{}“	{} is at “{}”
+{} hat diese Mindmap offen	{} has this mind map open
+Klicken zeigt den Punkt	Click to show the topic
+Dieser Punkt ist hier noch nicht angekommen	This topic has not arrived here yet
+Die anderen sehen Ihre Änderungen erst, wenn Sie speichern. Klicken schaltet AutoSpeichern ein.	Others see your changes only after you save. Click to turn on AutoSave.
+Person in der Statusleiste	Person in the status bar

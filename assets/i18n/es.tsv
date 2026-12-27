@@ -4278,8 +4278,6 @@ Fassungen zusammenführen	Combinar versiones
 Kopie behalten	Conservar la copia
 Zu „{}“ gibt es eine zweite Fassung: „{}“.	Existe una segunda versión de «{}»: «{}».
 Meist entsteht sie, wenn zwei Personen gleichzeitig speichern. Beim Zusammenführen kommen ihre Änderungen in diese Mindmap, und die Kopie wandert in den Versionsverlauf.	Suele ocurrir cuando dos personas guardan al mismo tiempo. Al combinar, sus cambios pasan a este mapa mental y la copia se traslada al historial de versiones.
-Auch geöffnet: {}	También abierto: {}
-jemand	alguien
 Jemand	Alguien
 {} hat gespeichert	{} ha guardado
 {} hat 1 Punkt geändert	{} ha modificado 1 tema
@@ -6096,3 +6094,11 @@ Bitte die Datei „{}“ anhängen.	Adjunte el archivo «{}».
 Das E-Mail-Programm hat den Anhang nicht übernommen. Bitte „{}“ aus dem Ordner in die Nachricht ziehen.	El programa de correo no aceptó el adjunto. Arrastre «{}» desde la carpeta al mensaje.
 Anhang für das E-Mail-Programm: {}	Adjunto para el programa de correo: {}
 Protokolle packen	Comprimir registros
+{} schreibt …	{} está escribiendo …
+{} schreibt gerade an „{}“	{} está escribiendo en «{}»
+{} ist gerade bei „{}“	{} está en «{}»
+{} hat diese Mindmap offen	{} tiene abierto este mapa mental
+Klicken zeigt den Punkt	Haga clic para mostrar el tema
+Dieser Punkt ist hier noch nicht angekommen	Este tema aún no ha llegado aquí
+Die anderen sehen Ihre Änderungen erst, wenn Sie speichern. Klicken schaltet AutoSpeichern ein.	Los demás solo ven sus cambios cuando guarda. Haga clic para activar el autoguardado.
+Person in der Statusleiste	Persona en la barra de estado

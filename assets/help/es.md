@@ -610,7 +610,9 @@ Cada vez que guarda, Mindfrei conserva la versión anterior (hasta 50 por archiv
 
 **Varias personas en un mismo mapa mental:** Guarde el archivo en una carpeta compartida en la nube (por ejemplo iCloud, OneDrive, Dropbox o Nextcloud). Si otra persona lo ha guardado mientras tanto, Mindfrei pregunta al guardar. **Combinar** conserva los cambios de ambos. Si ambos han modificado el mismo texto, vale el suyo y el otro aparece como cambio en **Revisar**. Una rama eliminada se conserva si otra persona ha trabajado en ella. Después, `⌘Z` deshace solo sus propios pasos.
 
-Mientras el mapa está abierto, los cambios que guardan otras personas llegan por sí solos en pocos segundos. Un marco del color de la persona muestra brevemente lo nuevo, y la barra de estado indica su nombre. En carpetas en la nube también se ve quién tiene abierto el mapa.
+Mientras el mapa está abierto, los cambios que guardan otras personas llegan por sí solos en pocos segundos. Un marco del color de la persona muestra brevemente lo nuevo, y la barra de estado indica su nombre. En carpetas en la nube también se ve quién tiene abierto el mapa y en qué trabaja: un marco con su nombre rodea el tema, y **está escribiendo …** significa que escribe en él. Un clic en el nombre en la barra de estado lleva hasta allí.
+
+**La rapidez** depende del servicio en la nube: transfiere el archivo al otro equipo en segundos o minutos, según el servicio. Mindfrei lo incorpora en cuanto llega. Conviene que todos activen **Autoguardado**; si no, los demás solo ven sus cambios cuando guarda.
 
 Si otras personas han cambiado algo mientras el mapa estaba abierto o cerrado en su equipo, la barra de estado muestra, por ejemplo, **5 nuevos de otros**. Al hacer clic se abre a la izquierda la lista **Cambios de otros**, y un clic en una entrada lleva al tema.
 

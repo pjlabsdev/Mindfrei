@@ -389,6 +389,7 @@ impl Mindfrei {
         }
         review_ui::links::paint_ends(&painter, &wires);
         self.fresh.paint(&painter, |id| layout.get(id).map(|p| srect(&p.rect)));
+        self.paint_people(&painter, |id| layout.get(id).map(|p| srect(&p.rect)));
         let pointer = resp.interact_pointer_pos().or(resp.hover_pos());
         let arrow_under = pointer.and_then(|p| scene.hit_arrow(p));
         // Ziehpunkte der ausgewählten Linie (Ast oder Beziehung)

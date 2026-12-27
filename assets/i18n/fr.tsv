@@ -4278,8 +4278,6 @@ Fassungen zusammenführen	Fusionner les versions
 Kopie behalten	Conserver la copie
 Zu „{}“ gibt es eine zweite Fassung: „{}“.	Il existe une deuxième version de « {} » : « {} ».
 Meist entsteht sie, wenn zwei Personen gleichzeitig speichern. Beim Zusammenführen kommen ihre Änderungen in diese Mindmap, und die Kopie wandert in den Versionsverlauf.	Cela arrive en général lorsque deux personnes enregistrent en même temps. La fusion reprend ses modifications dans cette carte mentale et déplace la copie dans l’historique des versions.
-Auch geöffnet: {}	Aussi ouvert par : {}
-jemand	quelqu’un
 Jemand	Quelqu’un
 {} hat gespeichert	{} a enregistré
 {} hat 1 Punkt geändert	{} a modifié 1 sujet
@@ -6096,3 +6094,11 @@ Bitte die Datei „{}“ anhängen.	Veuillez joindre le fichier « {} ».
 Das E-Mail-Programm hat den Anhang nicht übernommen. Bitte „{}“ aus dem Ordner in die Nachricht ziehen.	Votre messagerie n’a pas accepté la pièce jointe. Faites glisser « {} » du dossier vers le message.
 Anhang für das E-Mail-Programm: {}	Pièce jointe pour la messagerie : {}
 Protokolle packen	Compresser les journaux
+{} schreibt …	{} écrit …
+{} schreibt gerade an „{}“	{} écrit dans « {} »
+{} ist gerade bei „{}“	{} est sur « {} »
+{} hat diese Mindmap offen	{} a ouvert cette carte mentale
+Klicken zeigt den Punkt	Cliquez pour afficher le sujet
+Dieser Punkt ist hier noch nicht angekommen	Ce sujet n’est pas encore arrivé ici
+Die anderen sehen Ihre Änderungen erst, wenn Sie speichern. Klicken schaltet AutoSpeichern ein.	Les autres ne voient vos modifications qu’après l’enregistrement. Cliquez pour activer l’enregistrement automatique.
+Person in der Statusleiste	Personne dans la barre d’état
