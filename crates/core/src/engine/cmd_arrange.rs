@@ -262,6 +262,8 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 if path.to_lowercase().ends_with(".mm") {
                     s.path = Some(path.into());
                     s.remember_disk();
+                } else {
+                    s.came_from = std::path::Path::new(path).parent().map(PathBuf::from);
                 }
                 Ok(json!({"nodes": s.map.count()}))
             },
@@ -283,7 +285,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             use crate::links::{resolve, LinkTarget};
             let id = s.target(p)?;
             let link = s.map.nodes[id].link.clone().ok_or("der Punkt hat keinen Link")?;
-            Ok(match resolve(&link, s.path.as_deref().and_then(std::path::Path::parent)).ok_or("der Link ist leer")? {
+            Ok(match resolve(&link, s.folder().as_deref()).ok_or("der Link ist leer")? {
                 LinkTarget::Topic(uid) => {
                     let t = s.map.nodes.iter().position(|n| n.alive && n.uid == uid).ok_or("der verlinkte Punkt ist nicht mehr in der Map")?;
                     json!({"kind": "topic", "target": t, "path": s.path_of(t)})

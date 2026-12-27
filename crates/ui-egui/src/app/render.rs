@@ -220,7 +220,7 @@ pub(super) fn with_headless<R>(s: &Session, f: impl FnOnce(&mut Mindfrei, &egui:
         let mut out = ctx.run_ui(egui::RawInput::default(), |_| {});
         out.textures_delta.clear();
         app.s = s.clone();
-        *app.images.base.borrow_mut() = s.path.as_ref().and_then(|p| p.parent()).map(PathBuf::from);
+        *app.images.base.borrow_mut() = s.folder();
         app.load_map_fonts_now(&ctx);
         f(&mut app, &ctx)
     });

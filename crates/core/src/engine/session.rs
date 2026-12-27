@@ -6,16 +6,23 @@ impl Session {
     pub fn new(mut map: Map) -> Self {
         map.page_index = map.page_index.min(map.pages.len());
         let sel = map.root;
-        Session { map, path: None, dirty: false, dirty_before: false, sel, undo: History::default(), redo: History::default(), clipboard: None, ui_requests: Vec::new(), quiet: false, bundled: false, password: None, read_only: false, shed_guard: None, new_document: false, unchanged: None, disk: None, line: Default::default(), recorder: None, last: None, noting: false, author: String::new(), tracked: None, switched: false }
+        Session { map, path: None, came_from: None, homes: Vec::new(), dirty: false, dirty_before: false, sel, undo: History::default(), redo: History::default(), clipboard: None, ui_requests: Vec::new(), quiet: false, bundled: false, password: None, read_only: false, shed_guard: None, new_document: false, unchanged: None, disk: None, line: Default::default(), recorder: None, last: None, noting: false, author: String::new(), tracked: None, switched: false }
     }
 
     pub fn open(path: impl Into<PathBuf>) -> Result<Self> {
         let path = path.into();
         if !path.extension().is_some_and(|e| e.eq_ignore_ascii_case("mm")) {
             // fremde Formate einlesen; gespeichert wird dann als neue .mm-Datei
-            return Ok(Session::new(crate::import::import_file(&path)?));
+            let mut s = Session::new(crate::import::import_file(&path)?);
+            s.came_from = path.parent().map(PathBuf::from);
+            return Ok(s);
         }
         Self::open_with(path, None)
+    }
+
+    /// Ordner, von dem aus relative Pfade von Bildern und Links gelten: der der Datei.
+    pub fn folder(&self) -> Option<PathBuf> {
+        self.path.as_ref().and_then(|p| p.parent()).map(PathBuf::from).or_else(|| self.came_from.clone())
     }
 
     /// Öffnet eine .mm-Datei, auch eine mit Kennwort geschützte.
@@ -515,10 +522,15 @@ impl Session {
             // die Kopie gehört dem, der sie anlegt
             crate::props::put(&mut self.map, crate::props::P_MODIFY, None);
         }
+        // in einem anderen Ordner fänden Bilder und Links mit relativem Pfad ihr Ziel nicht mehr
+        let left = self.folder().filter(|old| path.parent().is_some_and(|new| old != new && !same_file(old, new)));
+        let before = left.as_deref().and_then(|old| crate::links::rehome(&mut self.map, old, path.parent()));
         let written = self.write_file(&path);
-        if let (Err(_), Some(map)) = (&written, &guarded) {
-            // die geschützte Datei ist noch offen, also gilt auch ihr Schutz weiter
-            self.map.clone_from(map);
+        if written.is_err() {
+            // die bisherige Datei ist noch offen, also gelten auch ihre Pfade und ihr Schutz weiter
+            if let Some(map) = guarded.as_ref().or(before.as_ref()) {
+                self.map.clone_from(map);
+            }
         }
         let (stand, bytes) = written?;
         if let Some(map) = guarded {
@@ -528,6 +540,7 @@ impl Session {
         self.line.saved(stand, &self.map);
         self.disk = Some((path.clone(), fingerprint(&bytes)));
         self.path = Some(path);
+        self.homes.extend(left);
         self.dirty = false;
         // von jetzt an weicht jede Änderung, auch das Zurücknehmen, von der Datei ab
         self.dirty_before = true;

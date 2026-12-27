@@ -1,5 +1,6 @@
 //! Ziel eines Links am Punkt: anderer Punkt, Adresse im Netz oder Datei.
 
+use crate::model::{Map, NodeId};
 use std::path::{Path, PathBuf};
 
 mod danger;
@@ -152,6 +153,43 @@ fn is_web(l: &str) -> bool {
     }
     let ext = name.rsplit('.').next().unwrap_or("").to_ascii_lowercase();
     is_host(name) && (name.to_ascii_lowercase().starts_with("www.") || host.len() < l.len() || !FILE_EXT.contains(&ext.as_str()))
+}
+
+/// Die Mindmap zieht aus dem Ordner `from` in den Ordner `to` (`None`: noch unbekannt). Bilder und
+/// Links mit relativem Pfad, deren Datei nur dort liegt, bekommen den vollen Pfad. Gibt den Stand
+/// davor zurück, wenn es etwas zu ändern gab.
+pub(crate) fn rehome(map: &mut Map, from: &Path, to: Option<&Path>) -> Option<Map> {
+    let from = if from.as_os_str().is_empty() { std::env::current_dir().ok()? } else { std::path::absolute(from).ok()? };
+    let moved = |l: &str| {
+        let l = l.trim();
+        if l.is_empty() || l.starts_with(['#', '~']) || l.contains("://") || crate::media::is_embedded(l) || crate::media::is_clipart(l) || Path::new(l).is_absolute() {
+            return None;
+        }
+        let path = from.join(l);
+        (path.exists() && !to.is_some_and(|d| d.join(l).exists())).then(|| path.display().to_string())
+    };
+    let found = |m: &Map| {
+        let one = |id: NodeId| (moved(m.nodes[id].image.as_deref().unwrap_or("")), moved(m.nodes[id].link.as_deref().unwrap_or("")));
+        (0..m.nodes.len()).map(|id| (id, one(id))).filter(|(_, f)| f.0.is_some() || f.1.is_some()).collect::<Vec<_>>()
+    };
+    let lists: Vec<_> = std::iter::once(&*map).chain(map.pages.iter().map(|p| &p.map)).map(found).collect();
+    if lists.iter().all(Vec::is_empty) {
+        return None;
+    }
+    let before = map.clone();
+    let mut lists = lists.into_iter();
+    let set = |m: &mut Map, list: Vec<(NodeId, (Option<String>, Option<String>))>| {
+        for (id, (image, link)) in list {
+            let n = &mut m.nodes[id];
+            n.image = image.map(Into::into).or_else(|| n.image.take());
+            n.link = link.or_else(|| n.link.take());
+        }
+    };
+    set(map, lists.next().unwrap_or_default());
+    for (p, list) in map.pages.iter_mut().zip(lists) {
+        set(&mut p.map, list);
+    }
+    Some(before)
 }
 
 #[cfg(test)]

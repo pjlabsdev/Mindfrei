@@ -181,7 +181,7 @@ pub(crate) fn embed_image(s: &Session, file: &str) -> Result<String> {
     {
         let given = file.strip_prefix("file:").map_or_else(|| file.into(), crate::links::file_url_path);
         let path = given.as_path();
-        let path = match (path.is_relative(), s.path.as_ref().and_then(|p| p.parent())) {
+        let path = match (path.is_relative(), s.folder()) {
             (true, Some(dir)) if dir.join(path).exists() => dir.join(path),
             _ => path.to_path_buf(),
         };

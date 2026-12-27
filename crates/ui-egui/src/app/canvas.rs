@@ -36,7 +36,7 @@ impl Mindfrei {
             (self.sel_arrow, self.deselected) = (None, None);
         }
         {
-            let base = self.s.path.as_ref().and_then(|p| p.parent()).map(|p| p.to_path_buf());
+            let base = self.s.folder();
             if *self.images.base.borrow() != base {
                 *self.images.base.borrow_mut() = base;
                 self.images.entries.borrow_mut().clear();

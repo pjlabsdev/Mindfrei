@@ -256,6 +256,9 @@ impl Session {
                 map = m;
             }
         }
+        for old in &self.homes {
+            crate::links::rehome(&mut map, old, self.folder().as_deref());
+        }
         map
     }
 }

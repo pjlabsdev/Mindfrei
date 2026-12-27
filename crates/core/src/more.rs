@@ -175,24 +175,11 @@ pub fn script_mode(t: &str) -> &'static str {
     }
 }
 
-/// Tabelle aus Text mit Tabulatoren, Semikolons oder Kommas (erste Zeile = Kopf).
+/// Tabelle aus Text mit Tabulatoren, Semikolons oder Kommas (erste Zeile = Kopf), ohne leere Zeilen.
 pub fn parse_table(t: &str) -> Option<Vec<Vec<String>>> {
-    let lines: Vec<&str> = t.lines().filter(|l| !l.trim().is_empty()).collect();
-    let first = lines.first()?;
-    let sep = ['\t', ';', ','].into_iter().find(|c| first.contains(*c))?;
-    let rows: Vec<Vec<String>> = lines
-        .iter()
-        .map(|l| l.split(sep).map(|c| c.trim().trim_matches('"').to_string()).collect())
-        .collect();
-    let w = rows.iter().map(Vec::len).max()?;
-    (w >= 2).then(|| {
-        rows.into_iter()
-            .map(|mut r| {
-                r.resize(w, String::new());
-                r
-            })
-            .collect()
-    })
+    let mut rows = crate::model::parse_table(t).ok()?;
+    rows.retain(|r| r.iter().any(|c| !c.is_empty()));
+    rows.first().is_some_and(|r| r.len() >= 2).then_some(rows)
 }
 
 /// Ein Wert als Zahl in einem Bereich oder `null` (löschen).
@@ -288,7 +275,7 @@ fn edit_kv(s: &mut Session, id: NodeId, prop: &str, p: &Json, keys: &[(&str, &st
 #[cfg(not(target_arch = "wasm32"))]
 fn read_attachment(s: &Session, file: &str) -> Result<(String, Vec<u8>)> {
     let path = std::path::Path::new(file);
-    let path = match (path.is_relative(), s.path.as_ref().and_then(|p| p.parent())) {
+    let path = match (path.is_relative(), s.folder()) {
         (true, Some(dir)) if dir.join(path).exists() => dir.join(path),
         _ => path.to_path_buf(),
     };

@@ -120,7 +120,7 @@ impl Mindfrei {
         let (map, scope) = sel.apply(&map, false)?;
         app.s = Session::new(map);
         app.s.path = self.s.path.clone();
-        *app.images.base.borrow_mut() = self.s.path.as_ref().and_then(|p| p.parent()).map(PathBuf::from);
+        *app.images.base.borrow_mut() = self.s.folder();
         app.load_map_fonts_now(&ctx);
         Ok((app, scope))
     }
@@ -189,7 +189,7 @@ impl Mindfrei {
         if !export::RENDERED.contains(&kind) {
             let pngs = if kind == "pptx" { Some(self.export_pages("png", &sel.one_per_page())?) } else { None };
             let (map, scope) = sel.for_document(kind).apply(&self.s.map, true)?;
-            return Ok(vec![export::document(&map, kind, scope, pngs.as_deref())?]);
+            return Ok(vec![export::document(&mindfrei_core::engine::with_pictures(&self.s, map, kind), kind, scope, pngs.as_deref())?]);
         }
         if kind == "pdf" {
             let (svgs, tags) = pdf_tags::collect(|| self.drawn(sel, true));
