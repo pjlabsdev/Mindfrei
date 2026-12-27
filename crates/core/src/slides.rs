@@ -168,7 +168,7 @@ fn living(map: &Map) -> Vec<Slide> {
 }
 
 fn list_json(map: &Map) -> Json {
-    let own = !slides(map).is_empty();
+    let own = !living(map).is_empty();
     json!({
         "own": own,
         "slides": shown(map).iter().map(|s| json!({"id": s.node, "title": s.title, "levels": s.levels})).collect::<Vec<_>>(),

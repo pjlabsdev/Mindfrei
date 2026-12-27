@@ -5,9 +5,22 @@ use crate::model::{Map, Node, NodeId, COMMENT, P_AFTER, TAGS};
 use serde_json::{json, Value as Json};
 use std::collections::HashMap;
 
-/// Text zum Vergleichen: ohne Groß- und Kleinschreibung, Leerraum und Satzzeichen am Rand.
+/// Satzzeichen und Klammern am Rand ändern nichts am Sinn, andere Zeichen schon: „C“, „C++“ und
+/// „C#“ sind dreierlei, ebenso „50 %“ und „50 €“ oder „5“ und „-5“.
+fn around(c: char) -> bool {
+    c.is_whitespace() || ".,;:!?…\"'„“”‚‘’«»‹›()[]{}*•·–—".contains(c)
+}
+
+/// Text zum Vergleichen: ohne Groß- und Kleinschreibung, Leerraum und Satzzeichen am Rand. Leer,
+/// wenn weder Buchstabe noch Ziffer darin steht.
 fn plain(t: &str) -> String {
-    t.split_whitespace().collect::<Vec<_>>().join(" ").trim_matches(|c: char| !c.is_alphanumeric()).to_lowercase()
+    if !t.contains(char::is_alphanumeric) {
+        return String::new();
+    }
+    let t = t.split_whitespace().collect::<Vec<_>>().join(" ");
+    let t = t.trim_matches(around);
+    // der Strich einer Aufzählung, nicht das Vorzeichen
+    t.strip_prefix("- ").unwrap_or(t).trim_end_matches(" -").to_lowercase()
 }
 
 /// Gruppen gleicher Punkte in der Reihenfolge der Gliederung. `siblings`: nur unter demselben Punkt.
@@ -270,6 +283,17 @@ mod tests {
         assert_eq!((s.map.arrows.len(), s.map.arrows[0].to), (1, a));
         s.execute("edit.undo", json!({})).unwrap();
         assert_eq!(find(&s.map, false).len(), 2);
+    }
+
+    #[test]
+    fn signs_that_mean_something_are_no_punctuation() {
+        for (a, b) in [("Kosten", " „kosten“: "), ("- Miete", "Miete!"), ("(Strom)", "strom …"), ("50 %", "50  %.")] {
+            assert_eq!(plain(a), plain(b), "{a}|{b}");
+        }
+        for (a, b) in [("C", "C++"), ("C#", "C++"), ("Note A+", "Note A-"), ("50 %", "50 €"), ("5", "-5"), ("5", "5°")] {
+            assert_ne!(plain(a), plain(b), "{a}|{b}");
+        }
+        assert_eq!((plain("👍"), plain("--")), (String::new(), String::new()));
     }
 
     #[test]

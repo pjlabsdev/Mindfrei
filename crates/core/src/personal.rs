@@ -93,8 +93,17 @@ fn clear_sheet(p: &mut PageSetup) {
     }
 }
 
+/// Verknüpftes Bild an einem festen Ort auf einem Rechner; eingebettete und Cliparts verraten nichts.
+fn local_picture(key: &str) -> bool {
+    !crate::media::is_embedded(key) && !crate::media::is_clipart(key) && local(key)
+}
+
 /// Früherer Wert einer Art, den eine noch offene Änderung aufhebt.
 fn old_value<'a>(kind: &str, c: &'a Change) -> Option<&'a str> {
+    let picture = c.old.get("image").and_then(Json::as_str).filter(|v| kind == "paths" && local_picture(v));
+    if picture.is_some() {
+        return picture;
+    }
     let key = match kind {
         "notes" => "note".to_string(),
         "paths" => "link".to_string(),
@@ -120,7 +129,7 @@ fn now(kind: &str, n: &Node) -> Vec<String> {
         "notes" => (!n.note.trim().is_empty()).then(|| n.note.clone()).into_iter().collect(),
         "owners" => n.attr(TASK_OWNER).map(String::from).into_iter().collect(),
         "reminders" => n.prop(P_REMIND).map(String::from).into_iter().collect(),
-        "paths" => n.link.iter().filter(|l| local(l)).cloned().collect(),
+        "paths" => n.link.iter().filter(|l| local(l)).cloned().chain(n.image.iter().filter(|i| local_picture(i)).map(|i| i.to_string())).collect(),
         "attachments" => crate::more::attachments(n).into_iter().map(|a| a.0).collect(),
         "hidden" => n.extra_attrs.iter().filter(|(k, v)| hidden_attr(k) && !v.is_empty()).map(|(k, v)| if k == P_IGNORE { v.clone() } else { format!("{k}: {v}") }).chain(n.raw_xml.iter().cloned()).collect(),
         _ => Vec::new(),
@@ -208,6 +217,15 @@ fn clean_node(n: &mut Node, kinds: &[String]) {
     }
     if on("paths") && n.link.as_deref().is_some_and(local) {
         n.link = None;
+    }
+    // das Bild selbst bleibt und liegt danach in der Datei; fehlt es, bleibt nur sein Name
+    if let Some(i) = n.image.as_deref().filter(|i| on("paths") && local_picture(i)) {
+        let file = match resolve(i, None) {
+            Some(LinkTarget::File(p)) => p,
+            _ => i.into(),
+        };
+        let name = || i.rsplit(['/', '\\']).next().unwrap_or_default().to_string();
+        n.image = Some(crate::media::embed_file(&file).unwrap_or_else(|_| name()).into());
     }
     if on("attachments") {
         n.set_prop(P_ATTACH, None);
@@ -307,6 +325,26 @@ mod tests {
         s.execute("edit.undo", json!({})).unwrap();
         assert_eq!(kinds(&s).len(), 4);
         assert!(s.execute("file.removePersonal", json!({"kinds": ["x"]})).is_err());
+    }
+
+    /// Auch der Pfad eines verknüpften Bilds nennt den Rechner; das Bild soll dabei nicht verloren gehen.
+    #[test]
+    fn linked_pictures_move_into_the_file() {
+        let f = std::env::temp_dir().join(format!("mindfrei-bildpfad-{}.png", std::process::id()));
+        image::RgbaImage::from_pixel(4, 4, image::Rgba([9, 9, 9, 255])).save(&f).unwrap();
+        let mut s = Session::new(Map::new("Plan"));
+        for (i, image) in [f.display().to_string(), "/Users/kim/weg.png".into(), "bild.png".into(), "clip:star".into()].into_iter().enumerate() {
+            s.execute("node.addChild", json!({"path": "", "text": "A"})).unwrap();
+            let id = s.resolve_path(&i.to_string()).unwrap();
+            s.map.nodes[id].image = Some(image.into());
+        }
+        assert_eq!(kinds(&s), [("paths", 2)]);
+        s.execute("file.removePersonal", json!({})).unwrap();
+        assert!(find(&s.map).is_empty());
+        let image = |i: usize| s.map.nodes[s.resolve_path(&i.to_string()).unwrap()].image.as_deref().unwrap().to_string();
+        assert!(crate::media::is_embedded(&image(0)));
+        assert_eq!([image(1), image(2), image(3)], ["weg.png", "bild.png", "clip:star"]);
+        std::fs::remove_file(f).unwrap();
     }
 
     #[test]

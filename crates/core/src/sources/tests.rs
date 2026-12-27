@@ -30,6 +30,20 @@ fn bibtex_with_accents_words_and_institutions() {
 }
 
 #[test]
+fn addresses_keep_their_own_signs() {
+    let of = |f: &str| parse(&format!("@misc{{a, title={{T}}, {f}}}")).unwrap().remove(0);
+    for (field, url) in [
+        ("url = {https://uni.at/~kim/a--b_c?x=1\\&y=2\\%20z}", "https://uni.at/~kim/a--b_c?x=1&y=2%20z"),
+        ("howpublished = {\\url{https://uni.at/\\~{}kim}}", "https://uni.at/~kim"),
+        ("url = \"https://uni.at/{\\textasciitilde}kim\"", "https://uni.at/~kim"),
+    ] {
+        assert_eq!(of(field).url, url);
+    }
+    assert_eq!(of("doi = {DOI: 10.1007/978-3-540\\_1--2}").doi, "10.1007/978-3-540_1--2");
+    assert_eq!(of("doi = {https://dx.doi.org/10.1/x}").doi, "10.1/x");
+}
+
+#[test]
 fn ris_and_csl_json_give_the_same_source() {
     let ris = parse("TY  - JOUR\nAU  - Lee, Ann\nTI  - Maps\nT2  - J. Ideas\nPY  - 2019/03/01\nVL  - 12\nIS  - 3\nSP  - 1\nEP  - 20\nDO  - 10.1000/x1\nER  - \n").unwrap();
     let csl = parse(r#"[{"id": "x", "type": "article-journal", "title": "Maps", "author": [{"family": "Lee", "given": "Ann"}], "container-title": "J. Ideas", "issued": {"date-parts": [[2019, 3]]}, "volume": 12, "issue": "3", "page": "1-20", "DOI": "10.1000/x1"}]"#).unwrap();
