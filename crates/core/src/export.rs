@@ -147,6 +147,11 @@ pub(crate) fn md_escape(t: &str) -> String {
     o
 }
 
+/// Inhalt einer Zelle in einer Zeile mit `|`.
+pub(crate) fn md_cell(t: &str) -> String {
+    md_escape(t).replace('|', "\\|").replace('\n', "<br>")
+}
+
 pub fn markdown(map: &Map) -> String {
     /// Notiz und alles, was in Markdown keinen eigenen Platz hat, als Zitat unter dem Punkt.
     fn quoted(n: &crate::model::Node, pad: &str, s: &mut String) {
@@ -187,7 +192,7 @@ pub fn markdown(map: &Map) -> String {
                 s.push_str(&format!("{pad}${}$\n", f.replace('$', "\\$")));
             }
             if let Some(t) = &n.table {
-                let cell = |c: &String| md_escape(c).replace('|', "\\|").replace('\n', "<br>");
+                let cell = |c: &String| md_cell(c);
                 for (i, row) in t.iter().enumerate() {
                     s.push_str(&format!("{pad}| {} |\n", row.iter().map(cell).collect::<Vec<_>>().join(" | ")));
                     if i == 0 {

@@ -10,14 +10,16 @@ mod add_files;
 pub use add_files::is_image;
 mod versions;
 mod calendar;
+mod html_in;
 mod tree_formats;
-pub(crate) use tree_formats::decode_entities;
+pub(crate) use html_in::decode_entities;
 #[cfg(not(target_arch = "wasm32"))]
 mod docx_in;
 #[cfg(not(target_arch = "wasm32"))]
 pub use docx_in::from_docx;
 pub use versions::*;
 pub use calendar::ics;
+pub use html_in::from_html;
 pub use tree_formats::*;
 
 /// Befehle, die ein gesperrtes Thema nicht ändern dürfen.
