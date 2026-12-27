@@ -261,7 +261,7 @@ fn back_home(map: &Map, id: NodeId, c: &Change) -> bool {
 }
 
 /// Die wenigsten Punkte, die umgestellt wurden, damit aus der Reihe `before` die Reihe `after` wird.
-fn out_of_order(before: &[NodeId], after: &[NodeId], hint: NodeId) -> Vec<NodeId> {
+pub(crate) fn out_of_order(before: &[NodeId], after: &[NodeId], hint: NodeId) -> Vec<NodeId> {
     if before == after {
         return Vec::new();
     }
@@ -308,6 +308,10 @@ fn bring_back(old: &Map, new: &mut Map, by: &Stamp) {
             parent = p;
         }
         let mut n = old.nodes[id].clone();
+        // eben erst vergeben: Daran findet ein Unterpunkt, der vorher auszog, wieder heim
+        if n.uid.is_empty() {
+            n.uid = std::mem::take(&mut new.nodes[id].uid);
+        }
         n.parent = Some(parent);
         n.children.clear();
         if !old.marked_deleted(id) && !back[parent] {

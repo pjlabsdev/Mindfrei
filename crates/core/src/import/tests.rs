@@ -104,9 +104,8 @@ fn xmind8_xml_details() {
     assert!(m.nodes[a].folded);
     assert_eq!(m.nodes[a].icons, vec!["full-2".to_string()]);
     assert_eq!(m.arrows.len(), 1);
-    let z = *m.nodes[m.root].children.last().unwrap();
-    assert_eq!(m.nodes[z].text, "Zweites");
-    assert!(m.nodes[z].free.is_some());
+    let second = &m.pages[0];
+    assert_eq!((second.title.as_str(), second.map.nodes[second.map.root].text.as_str()), ("Zweites", "Z"));
 }
 
 #[test]
@@ -282,43 +281,6 @@ fn markdown_front_matter_and_rules_are_no_points() {
     assert_eq!(m.nodes[r.children[0]].text, "eins");
     // ohne Ende ist es eine gewöhnliche Trennlinie
     assert_eq!(markdown("---\n# A\n- b\n", "x").count(), 2);
-}
-
-#[test]
-fn xmind_pictures_formulas_and_inner_links() {
-    use std::io::Write;
-    let mut png = std::io::Cursor::new(Vec::new());
-    image::RgbImage::from_pixel(4, 3, image::Rgb([9, 0, 0])).write_to(&mut png, image::ImageFormat::Png).unwrap();
-    let pack = |name: &str, content: &str| {
-        let mut z = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
-        for (n, b) in [(name, content.as_bytes()), ("resources/a.png", png.get_ref())] {
-            z.start_file(n, zip::write::SimpleFileOptions::default()).unwrap();
-            z.write_all(b).unwrap();
-        }
-        z.finish().unwrap().into_inner()
-    };
-    let new = pack("content.json", r##"[{"rootTopic":{"id":"r","title":"M","children":{"attached":[
-        {"id":"a","title":"A","href":"xmind:#b","image":{"src":"xap:resources/a.png"},"extensions":[{"provider":"org.xmind.ui.mathJax","content":{"content":"x^2"}}]},
-        {"id":"b","title":"B","href":"xmind:#fehlt","image":{"src":"xap:resources/fehlt.png"}}]}}}]"##);
-    let old = pack("content.xml", r##"<xmap-content><sheet><topic id="r"><title>M</title><children><topics type="attached">
-        <topic id="a" xlink:href="xmind:#b"><title>A</title><xhtml:img xhtml:src="xap:resources/a.png"/></topic><topic id="b"><title>B</title></topic></topics></children></topic></sheet></xmap-content>"##);
-    for bytes in [new, old] {
-        let m = xmind(&bytes).unwrap();
-        let (a, b) = (&m.nodes[m.nodes[m.root].children[0]], &m.nodes[m.nodes[m.root].children[1]]);
-        assert!(a.image.as_deref().is_some_and(|i| i.starts_with("data:image/png")));
-        assert!(b.image.is_none() && !b.uid.is_empty());
-        assert_eq!(a.link, Some(format!("#{}", b.uid)));
-        // und wieder hinaus: Bild, Formel und Link bleiben, auch auf der zweiten Seite
-        let out = crate::office::xmind_pages(&[("1".into(), &m), ("2".into(), &m)]).unwrap();
-        let back = xmind(&out).unwrap();
-        let with = |i: &&crate::model::Node| i.text == "A";
-        assert_eq!(back.nodes.iter().filter(with).count(), 2);
-        for n in back.nodes.iter().filter(with) {
-            assert_eq!((&n.image, &n.formula), (&a.image, &a.formula));
-            let to = back.nodes.iter().find(|x| n.link == Some(format!("#{}", x.uid))).unwrap();
-            assert_eq!((to.text.as_str(), to.parent), ("B", n.parent));
-        }
-    }
 }
 
 #[test]

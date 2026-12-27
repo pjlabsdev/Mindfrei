@@ -85,6 +85,9 @@ fn data_table(html: &str, lower: &str) -> Option<(Vec<Vec<String>>, usize)> {
 /// Punkts davor, eine Tabelle zu seiner.
 pub fn from_html(html: &str, title: &str) -> Map {
     const NOTE: &str = "> ";
+    // Trennzeichen vor Aufgabe und Tags, in keinem Text aus einer Datei enthalten
+    const EXTRA: char = '\u{1}';
+    const EXTRA_TAG: char = '\u{2}';
     // Überschriften und Listenpunkte als eingerückte Gliederung, dann wie Markdown
     let mut out = String::new();
     // Tiefe in Listen und in aufklappbaren Abschnitten (<details>, so exportiert auch Mindfrei)
@@ -97,6 +100,8 @@ pub fn from_html(html: &str, title: &str) -> Map {
     let lower = html.to_ascii_lowercase();
     // Ziel, wenn der Punkt mit einem Link beginnt
     let link = std::cell::RefCell::new(None::<String>);
+    // eingebettete Bilder, sie kommen unter ihren Punkt
+    let pictures = std::cell::RefCell::new(Vec::<String>::new());
     let flush = |out: &mut String, prefix: &mut Option<String>, text: &mut String| {
         let link = link.take();
         if prefix.is_none() {
@@ -113,17 +118,31 @@ pub fn from_html(html: &str, title: &str) -> Map {
             if p == NOTE {
                 decode_entities(text.trim()).lines().for_each(|l| out.push_str(&format!("{p}{}\n", l.trim_end())));
             } else {
-                let t = decode_entities(&text.split_whitespace().collect::<Vec<_>>().join(" "));
+                // Tags und Aufgabe stehen im eigenen Export hinter dem Text
+                let mut parts = text.split(EXTRA);
+                let t = decode_entities(&parts.next().unwrap_or_default().split_whitespace().collect::<Vec<_>>().join(" "));
                 if !t.is_empty() {
                     // Sternchen und Klammern sind hier Text, keine Auszeichnung
                     let t = crate::export::md_escape(&t);
-                    out.push_str(&match link.filter(|l| !l.contains(['<', '>', '\n', ')'])) {
+                    out.push_str(&match link.filter(|l| !l.contains(['<', '>', '\n'])) {
                         Some(l) => format!("{p}[{t}](<{l}>)\n"),
                         None => format!("{p}{t}\n"),
                     });
+                    let mut tags = Vec::new();
+                    for x in parts {
+                        let x = decode_entities(&x.split_whitespace().collect::<Vec<_>>().join(" "));
+                        match x.strip_prefix(EXTRA_TAG) {
+                            Some(tag) => tags.push(tag.to_string()),
+                            None => x.split(" · ").for_each(|l| out.push_str(&format!("{NOTE}{l}\n"))),
+                        }
+                    }
+                    if !tags.is_empty() {
+                        out.push_str(&format!("{NOTE}{}: {}\n", crate::model::TAGS, tags.join(", ")));
+                    }
                 }
             }
         }
+        pictures.take().iter().for_each(|p| out.push_str(&format!("![]({p})\n")));
         text.clear();
     };
     while i < b.len() {
@@ -175,6 +194,20 @@ pub fn from_html(html: &str, title: &str) -> Map {
                     let target = tag_value(&html[i..end], "href").map(decode_entities);
                     *link.borrow_mut() = target.filter(|l| crate::export::safe_link(l).is_some());
                 }
+            } else if name == "img" {
+                let source = tag_value(&html[i..end], "src").filter(|s| s.starts_with("data:image/") && !s.contains([')', '\n']));
+                pictures.borrow_mut().extend(source.map(String::from));
+            } else if name == "div" && tag.contains("class=\"leaf\"") && !tag.contains(" title=") {
+                flush(&mut out, &mut prefix, &mut text);
+                prefix = Some(format!("{}- ", "  ".repeat(depth_details + depth_list)));
+            } else if name == "div" && tag.contains("class=\"leaf\"") {
+                // so schreibt der eigene Export eine Formel, lesbar und im Titel als TeX
+                flush(&mut out, &mut prefix, &mut text);
+                if let Some(f) = tag_value(&html[i..end], "title").map(decode_entities).filter(|f| !f.contains('\n')) {
+                    out.push_str(&format!("${}$\n", f.replace('$', "\\$")));
+                }
+                i = lower[end..].find("</div").map_or(b.len(), |e| end + e);
+                continue;
             } else if name == "details" {
                 flush(&mut out, &mut prefix, &mut text);
                 depth_details = if closing { depth_details.saturating_sub(1) } else { depth_details + 1 };
@@ -183,14 +216,17 @@ pub fn from_html(html: &str, title: &str) -> Map {
                 if !closing {
                     prefix = Some(format!("{}- ", "  ".repeat(depth_details.saturating_sub(1) + depth_list)));
                 }
-            } else if name == "div" && tag.contains("class=\"leaf\"") && !tag.contains(" title=") {
-                flush(&mut out, &mut prefix, &mut text);
-                prefix = Some(format!("{}- ", "  ".repeat(depth_details + depth_list)));
             } else if tag.contains("class=\"note\"") {
                 flush(&mut out, &mut prefix, &mut text);
                 prefix = Some(NOTE.into());
             } else if name == "span" && (tag.contains("\"tag\"") || tag.contains("\"task\"")) {
-                text.push(' ');
+                // in einem Punkt eine eigene Angabe, sonst nur ein Wort
+                if prefix.as_deref().is_some_and(|p| p != NOTE) && !closing {
+                    text.push(EXTRA);
+                    text.extend(tag.contains("\"tag\"").then_some(EXTRA_TAG));
+                } else {
+                    text.push(' ');
+                }
             } else if matches!(name.as_str(), "p" | "div" | "tr" | "table" | "blockquote" | "pre" | "section" | "article" | "dd") {
                 // „<li><p>Text</p></li>“: solange noch nichts dasteht, gehört der Absatz zum Punkt
                 if !text.trim().is_empty() {

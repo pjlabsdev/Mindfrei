@@ -362,6 +362,9 @@ fn whole_map_steps_stay_whole() {
     run(&mut s, "macro.record", json!({}));
     run(&mut s, "comment.clear", json!({}));
     run(&mut s, "sheet.apply", json!({"id": "iso7200"}));
+    run(&mut s, "source.add", json!({"title": "Handbuch"}));
+    run(&mut s, "rules.add", json!({"name": "Eilig", "when": {"tags": ["eilig"]}, "look": {"fill": "#ff0000"}}));
+    run(&mut s, "filter.set", json!({"tags": ["eilig"]}));
     run(&mut s, "macro.stop", json!({"name": "Aufräumen"}));
     assert!(s.map.all_threads().is_empty() && s.map.style.page.is_some());
     run(&mut again, "macro.run", json!({"name": "Aufräumen"}));

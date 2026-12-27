@@ -590,7 +590,7 @@ Every mind map has its own window: **New** and **Open** keep the current one ope
 - With **AutoSave** in the title bar every change is saved immediately. If the file has since been moved, renamed or deleted, Mindfrei asks instead of creating it again in the old place.
 - **Crash recovery** keeps a backup every few seconds (the interval is in the settings). After a crash, Mindfrei offers to restore your work the next time it starts.
 
-**Info** shows the name, location and properties of the file. **Open file location** shows it in the file manager, **Copy path** puts its path on the clipboard. **Remove personal information** finds names, comments, notes, file paths and hidden details on all pages before you share the file. You tick what is to be deleted.
+**Info** shows the name, location and properties of the file. **Open file location** shows it in the file manager, **Copy path** puts its path on the clipboard. **Remove personal information** finds names, comments, notes, file paths, where photos were taken and hidden details on all pages before you share the file. You tick what is to be deleted.
 
 **Document properties** (File › Info) holds title, author, subject, keywords, category, company and comments. The details are also written to exported Word, Excel, PowerPoint, PDF and HTML files.
 

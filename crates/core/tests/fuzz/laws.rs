@@ -1,0 +1,235 @@
+//! Regeln, die für jeden Befehl gelten müssen: Nachverfolgen, Vergleichen und Makros sehen dasselbe wie der Befehl.
+
+use super::commands::{all_specs, any_step};
+use super::*;
+use mindfrei_core::macros::{Macro, Recorder};
+use mindfrei_core::model::{Map, COMMENT};
+use mindfrei_core::track::Verdict;
+use serde_json::Value;
+use std::collections::BTreeMap;
+
+/// Felder, die zum Inhalt oder Aussehen eines Punkts gehören.
+const FIELDS: [&str; 20] = [
+    "text", "note", "link", "image", "formula", "table", "callout", "summary", "icons", "background", "color", "bold", "not_bold", "italic", "underline", "strike", "font", "font_scale", "text_color", "align",
+];
+
+/// Inhalt in Leserichtung, ohne Kennungen und innere Nummern. `all`: auch, was die Nachverfolgung nicht aufzeichnet.
+fn content(m: &Map, all: bool) -> Vec<String> {
+    let mut out: Vec<String> = m
+        .preorder()
+        .into_iter()
+        .map(|id| {
+            let n = &m.nodes[id];
+            let mut v = serde_json::to_value(n).unwrap();
+            // ein Link in der Kopie führt zu ihrem eigenen Punkt
+            if n.link.as_deref().is_some_and(|l| l.starts_with("#ID_")) {
+                v["link"] = json!("#");
+            }
+            let mut line = format!("{} ", m.depth(id));
+            for f in FIELDS {
+                if v[f] != Value::Null && v[f] != json!(false) && v[f] != json!("") && v[f] != json!([]) {
+                    line.push_str(&format!("{f}={} ", v[f]));
+                }
+            }
+            let mut attrs: Vec<_> = n.attributes.iter().filter(|a| all || a.0 != COMMENT).collect();
+            attrs.sort();
+            line.push_str(&format!("{attrs:?}"));
+            if all {
+                let mut own = n.extra_attrs.clone();
+                own.sort();
+                line.push_str(&format!("{own:?} {:?} {:?}", n.boundary, n.free.is_some()));
+            }
+            line
+        })
+        .collect();
+    if all {
+        let place: BTreeMap<usize, usize> = m.preorder().into_iter().enumerate().map(|(i, id)| (id, i)).collect();
+        out.extend(m.arrows.iter().map(|a| format!("{:?} -> {:?} {:?}", place.get(&a.from), place.get(&a.to), a.label)));
+    }
+    out
+}
+
+fn first_difference(a: &[String], b: &[String]) -> String {
+    let i = a.iter().zip(b).take_while(|(x, y)| x == y).count();
+    let short = |v: &[String]| v.get(i).map_or("–".to_string(), |l| l.chars().take(260).collect());
+    format!("{} statt {} Zeilen; {} | {}", b.len(), a.len(), short(a), short(b))
+}
+
+#[test]
+fn every_way_sees_the_same_change() {
+    let specs = all_specs();
+    let file = std::env::temp_dir().join(format!("mindfrei-fuzz-makro-{}.json", std::process::id()));
+    mindfrei_core::macros::set_file(file.clone());
+    let mut wrong = BTreeMap::<String, String>::new();
+    let from = setting("FUZZ_SEED", 1);
+    for seed in from..from + setting("FUZZ_COUNT", 12) {
+        let mut r = R(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1);
+        for _ in 0..40 {
+            let start = sample();
+            let mut plain = start.clone();
+            let (id, p) = any_step(&mut r, &specs, &start);
+            // eine Beziehung heißt nach ihrer Nummer, ein Objekt an ihrer Stelle gibt es nicht
+            if p["index"].is_object() || p["indices"].is_array() || id.starts_with("track.") || id.starts_with("edit.") || id.starts_with("page.") || plain.execute(id, p.clone()).is_err() || plain.map == start.map {
+                continue;
+            }
+            let note = |wrong: &mut BTreeMap<String, String>, what: &str, a: &[String], b: &[String]| {
+                if a != b {
+                    wrong.entry(format!("{id}: {what}")).or_insert_with(|| format!("Startwert {seed}: {p:.300}\n     {}", first_difference(a, b)));
+                }
+            };
+            let (before, after) = (content(&start.map, true), content(&plain.map, true));
+            // Nachverfolgung: ablehnen ist wie nie getan, annehmen wie ohne sie
+            let mut s = start.clone();
+            s.author = "Kim".into();
+            s.execute("track.set", json!({"on": true})).unwrap();
+            if s.execute(id, p.clone()).is_ok() {
+                note(&mut wrong, "abgelehnt", &content(&start.map, false), &content(&s.map.settled(Verdict::Reject), false));
+                note(&mut wrong, "angenommen", &content(&plain.map, false), &content(&s.map.settled(Verdict::Accept), false));
+            }
+            // Vergleichen findet jede Änderung und sonst nichts
+            let found = mindfrei_core::compare::compare(&start.map, &plain.map);
+            if found.is_empty() != (before == after) {
+                note(&mut wrong, &format!("Vergleich findet {}", found.len()), &before, &after);
+                if before == after {
+                    note(&mut wrong, &format!("Vergleich findet {found:?}"), &[], &[String::new()]);
+                }
+            }
+            // für mehrere Punkte auf einmal wie für jeden einzeln
+            let ids: Vec<usize> = (0..3).map(|_| r.of(&start.map.preorder())).collect();
+            let (mut one, mut many) = (start.clone(), start.clone());
+            let each = ids.iter().filter(|&&i| {
+                let mut p = p.clone();
+                p["id"] = json!(i);
+                one.map.nodes[i].alive && one.execute(id, p).is_ok()
+            });
+            if each.count() > 0 {
+                match many.execute_many(&ids, id, p.clone()) {
+                    Ok(_) => note(&mut wrong, "für mehrere", &content(&one.map, true), &content(&many.map, true)),
+                    Err(e) => note(&mut wrong, "für mehrere", &[], &[e]),
+                }
+            }
+            // kopiert und eingefügt ist es noch einmal dasselbe
+            let from = r.of(&plain.map.preorder());
+            let mut c = plain.clone();
+            // eingefügt hängt auch ein freies Thema am Ziel
+            c.map.nodes[from].free = None;
+            let place = c.map.add_child(c.map.root, "Ziel");
+            let depth = c.map.depth(from).saturating_sub(1);
+            if from != c.map.root && c.execute("edit.copy", json!({"id": from})).is_ok() {
+                match c.execute("edit.paste", json!({"id": place})) {
+                    Err(e) => note(&mut wrong, "kopiert", &[], &[e]),
+                    Ok(_) => {
+                        let branch = |top: usize, less: usize| {
+                            let mut m = c.map.clone();
+                            m.arrows.clear();
+                            let all = m.preorder();
+                            let lines = content(&m, true);
+                            let of = |i: usize| i == top || m.is_ancestor(top, i);
+                            all.into_iter().zip(lines).filter(|(i, _)| of(*i)).map(|(i, l)| format!("{} {}", m.depth(i) - less, l.split_once(' ').unwrap().1)).collect::<Vec<_>>()
+                        };
+                        note(&mut wrong, "kopiert", &branch(from, depth), &branch(c.map.nodes[place].children[0], 1));
+                    }
+                }
+            }
+            // auch nach mehreren Schritten und einmal Speichern führt Ablehnen zum Anfang zurück
+            let mut did = Vec::new();
+            for _ in 0..4 {
+                let (id, p) = any_step(&mut r, &specs, &s);
+                if !["track.", "edit.", "page."].iter().any(|x| id.starts_with(x)) && s.execute(id, p.clone()).is_ok() {
+                    did.push(format!("{id} {p:.120}"));
+                }
+            }
+            let saved = mindfrei_core::mm::parse(&mindfrei_core::mm::write(&s.map)).unwrap();
+            let (old, new) = (content(&start.map, false), content(&saved.settled(Verdict::Reject), false));
+            if old != new {
+                wrong.entry(format!("mehrere Schritte abgelehnt, zuletzt {}", did.last().map_or("", |d| d.split(' ').next().unwrap_or("")))).or_insert_with(|| format!("Startwert {seed}: {id} {p:.120}; {}\n     {}", did.join("; "), first_difference(&old, &new)));
+            }
+            // Makro: aufgezeichnet und noch einmal abgespielt
+            let mut s = start.clone();
+            s.recorder = Some(Recorder::new(&s));
+            if s.execute(id, p.clone()).is_ok() {
+                let rec = s.recorder.take().unwrap();
+                if rec.skipped() == 0 && !rec.is_empty() {
+                    let m = Macro { name: "x".into(), steps: rec.steps() };
+                    let _ = std::fs::remove_file(&file);
+                    mindfrei_core::macros::save(&file, &m.name, m.steps, true).unwrap();
+                    let mut t = start.clone();
+                    match t.execute("macro.run", json!({"name": "x", "id": start.sel})) {
+                        Ok(_) => note(&mut wrong, "als Makro", &content(&s.map, true), &content(&t.map, true)),
+                        Err(e) => note(&mut wrong, "als Makro", &[String::new()], &[e]),
+                    }
+                }
+            }
+        }
+    }
+    let _ = std::fs::remove_file(file);
+    for (what, how) in &wrong {
+        println!("FUND {what}\n     {how}");
+    }
+    assert!(wrong.is_empty(), "{} Funde", wrong.len());
+}
+
+/// Was ein Format einmal gelesen hat, übersteht jedes weitere Schreiben und Lesen unverändert.
+#[test]
+fn a_second_trip_changes_nothing() {
+    use mindfrei_core::{export, import};
+    let odd = [
+        "a*b_c", "1. Punkt", "- Strich", "# Raute", "> Zitat", "[x](y)", "`Code`", "a\\nb", "C:\\neu", "a|b", "<b>fett</b>", "&amp;", "x  y", " vorn", "hinten ", "Zeile 1\nZeile 2", "z\n\nz", "- a\n- b", "=1+1", "\"Zitat\"", "ä€😀", "$x^2$", "~~weg~~",
+        "http://a.de/?a=1&b=2", "Ende: 2026-01-05", "Kommentar: x", "---", "[ ] offen", "[x] fertig", "***", "+ plus", "a: b", "(Start: 1)", "Tags: a", "| a | b |", "```", "!", "![x](y)", "a\tb",
+    ];
+    let dir = std::env::temp_dir().join(format!("mindfrei-fuzz-reisen-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let mut wrong = BTreeMap::<String, String>::new();
+    let from = setting("FUZZ_SEED", 1);
+    for seed in from..from + setting("FUZZ_COUNT", 12) {
+        let mut r = R(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1);
+        let mut s = sample();
+        for id in s.map.preorder() {
+            for _ in 0..r.u(3) {
+                let t = r.of(&odd).to_string();
+                let n = &mut s.map.nodes[id];
+                match r.u(6) {
+                    0..=2 => n.text = t,
+                    // eine Notiz „Tags: a“ ist von echten Tags nicht zu unterscheiden
+                    3 | 4 if t != "Tags: a" => n.note = t,
+                    3 | 4 => {}
+                    _ => n.link = Some("https://a.de/b(c)?d=1&e=\"2\"".into()),
+                }
+            }
+        }
+        for ext in ["opml", "html", "docx", "xmind", "mmap", "km", "md", "txt", "json"] {
+            let trip = |m: &Map| -> Result<Map, String> {
+                let path = dir.join(format!("Mitte.{ext}"));
+                std::fs::write(&path, export::document(m, ext, export::Scope::Current, None)?).unwrap();
+                import::import_file(&path)
+            };
+            let told = match trip(&s.map) {
+                Err(e) => format!("erste Reise: {e}"),
+                Ok(once) => {
+                    let texts = |m: &Map| m.preorder().into_iter().map(|i| format!("{} {:?}", m.depth(i), m.nodes[i].text.split_whitespace().collect::<Vec<_>>().join(" "))).collect::<Vec<_>>();
+                    // wie breit ein Tabulator ist, sagt Markdown
+                    let flat = |m: &Map| content(m, true).iter().map(|l| l.split_whitespace().collect::<Vec<_>>().join(" ")).collect::<Vec<_>>();
+                    let (a, b) = (texts(&s.map), texts(&once));
+                    match trip(&once) {
+                        Err(e) => format!("zweite Reise: {e}"),
+                        Ok(twice) if flat(&once) != flat(&twice) => first_difference(&flat(&once), &flat(&twice)),
+                        // reiner Text kennt keine Maskierung, und in OPML ist „<b>“ eine Auszeichnung
+                        Ok(_) if a != b && ext != "txt" && !(ext == "opml" && a.iter().any(|t| t.contains("<b>"))) => format!("Texte: {}", first_difference(&a, &b)),
+                        Ok(_) => continue,
+                    }
+                }
+            };
+            for part in [told] {
+                let n = wrong.keys().filter(|k| k.starts_with(ext)).count();
+                if n < 12 {
+                    wrong.entry(format!("{ext}: {part}")).or_insert(format!("Startwert {seed}"));
+                }
+            }
+        }
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+    for (what, how) in &wrong {
+        println!("FUND {what}\n     {how}");
+    }
+    assert!(wrong.is_empty(), "{} Funde", wrong.len());
+}

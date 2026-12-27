@@ -6,7 +6,7 @@
 use crate::engine::{always, cmd, str_param, CommandSpec};
 use crate::model::{Map, Node, NodeId, COMMENT, TAGS, TASK_KEYS};
 use serde_json::{json, Value as Json};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
@@ -36,7 +36,8 @@ pub struct Change {
     /// Punkt der neuen Fassung; bei Gelöschtem der Punkt, unter dem es stand
     pub id: NodeId,
     pub text: String,
-    /// bisheriger Text, wenn er sich geändert hat, bei Verschobenem der frühere Elternpunkt
+    /// bisheriger Text, wenn er sich geändert hat, bei Verschobenem der frühere Elternpunkt; ohne ihn steht
+    /// der Punkt nur an anderer Stelle unter demselben
     pub before: Option<String>,
     /// was sich geändert hat (deutsche Namen: Text, Notiz, Format …)
     pub fields: Vec<&'static str>,
@@ -154,6 +155,8 @@ impl<'a> Pairs<'a> {
 
     fn changes(&self, page: usize) -> Vec<Change> {
         let mut out = Vec::new();
+        // Unterpunkte, die unter demselben Punkt an einer anderen Stelle stehen
+        let mut turned: HashSet<NodeId> = HashSet::new();
         for id in self.new.preorder() {
             let n = &self.new.nodes[id];
             let Some(&o) = self.from.get(&id) else {
@@ -164,11 +167,19 @@ impl<'a> Pairs<'a> {
                 continue;
             };
             let was = &self.old.nodes[o];
-            let fields = differences(was, n);
+            let mut fields = differences(was, n);
+            if self.relations(o, id) {
+                fields.push("Beziehungen");
+            }
+            let before: Vec<NodeId> = was.children.iter().filter_map(|c| self.to.get(c).copied()).filter(|&c| self.new.nodes[c].parent == Some(id)).collect();
+            let after: Vec<NodeId> = n.children.iter().copied().filter(|c| before.contains(c)).collect();
+            turned.extend(crate::track::out_of_order(&before, &after, NodeId::MAX));
             let moved = was.parent.map(|p| self.to.get(&p).copied()) != n.parent.map(Some);
             if moved {
                 let place = was.parent.map(|p| self.old.nodes[p].text.clone());
                 out.push(Change { kind: Kind::Moved, page, id, text: n.text.clone(), before: place, fields: fields.clone(), below: 0 });
+            } else if turned.contains(&id) || was.free.is_some() != n.free.is_some() {
+                out.push(Change { kind: Kind::Moved, page, id, text: n.text.clone(), before: None, fields, below: 0 });
             } else if !fields.is_empty() {
                 let before = (was.text != n.text).then(|| was.text.clone());
                 out.push(Change { kind: Kind::Changed, page, id, text: n.text.clone(), before, fields, below: 0 });
@@ -178,6 +189,16 @@ impl<'a> Pairs<'a> {
             }
         }
         out
+    }
+
+    /// Gehen von dem Punkt andere Beziehungen aus als bisher?
+    fn relations(&self, o: NodeId, n: NodeId) -> bool {
+        let list = |m: &'a Map, id: NodeId, to: &dyn Fn(NodeId) -> Option<NodeId>| {
+            let mut v: Vec<(Option<NodeId>, &str)> = m.arrows.iter().filter(|a| a.from == id).map(|a| (to(a.to), a.label.as_str())).collect();
+            v.sort();
+            v
+        };
+        list(self.old, o, &|t| self.to.get(&t).copied()) != list(self.new, n, &Some)
     }
 
     /// Unterpunkte von `id` ohne Gegenstück.
@@ -306,6 +327,17 @@ mod tests {
             [(Kind::Changed, "Planung", 0), (Kind::Removed, "Kosten", 0), (Kind::Changed, "Termine neu festlegen", 0), (Kind::Moved, "Material", 0), (Kind::Added, "Abnahme", 1)]
         );
         assert_eq!((c[0].fields.as_slice(), c[2].before.as_deref(), c[3].before.as_deref()), (&["Notiz"][..], Some("Termine festlegen"), Some("Bauen")));
+    }
+
+    #[test]
+    fn order_and_relations_count_too() {
+        let old = sample().map;
+        let mut s = sample();
+        s.execute("node.moveUp", json!({"path": "1"})).unwrap();
+        s.execute("arrow.add", json!({"from": 2, "to": 3, "label": "vor"})).unwrap();
+        let c = compare(&old, &s.map);
+        assert_eq!(brief(&c), [(Kind::Moved, "Umsetzung", 0), (Kind::Changed, "Termine festlegen", 0)]);
+        assert_eq!((c[0].before.as_deref(), c[1].fields.as_slice()), (None, &["Beziehungen"][..]));
     }
 
     #[test]

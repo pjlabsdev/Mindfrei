@@ -2,7 +2,7 @@
 
 use super::*;
 
-/// Aufgaben mit Ende und Erinnerungen aller Seiten in einem Kalender: Outlook liest nur den ersten
+/// Aufgaben mit Beginn oder Ende und Erinnerungen aller Seiten in einem Kalender: Outlook liest nur den ersten
 /// einer Datei.
 pub fn ics(maps: &[&Map]) -> String {
     let stamp = now();
@@ -25,9 +25,10 @@ pub fn ics(maps: &[&Map]) -> String {
 fn task(out: &mut String, map: &Map, id: NodeId, page: usize, stamp: &str) {
     let n = &map.nodes[id];
     let date = |key| n.attr(key).and_then(crate::model::normalize_date);
-    let Some(end) = date(crate::model::TASK_END) else { return };
+    // nur eines von beiden: ein Termin von einem Tag
+    let (start, end) = (date(crate::model::TASK_START), date(crate::model::TASK_END));
+    let Some((start, end)) = start.clone().or(end.clone()).zip(end.or(start)) else { return };
     // vertauschte Angaben aus fremden Dateien: Einen Termin, der vor seinem Beginn endet, liest kein Kalender ein
-    let start = date(crate::model::TASK_START).unwrap_or_else(|| end.clone());
     let (start, end) = if start > end { (end, start) } else { (start, end) };
     let day = |iso: &str| iso.replace('-', "");
     line(out, "BEGIN:VEVENT");

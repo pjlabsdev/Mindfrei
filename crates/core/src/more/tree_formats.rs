@@ -91,11 +91,12 @@ fn from_one_page(v: &Json) -> Result<Map> {
         }
         n.attributes.extend(v["comments"].as_array().into_iter().flatten().filter_map(|c| Some((crate::model::COMMENT.to_string(), c.as_str()?.to_string()))));
         n.color = v["color"].as_str().and_then(crate::theme::valid_color);
-        n.folded = v["folded"].as_bool().unwrap_or(false);
         for c in v["children"].as_array().into_iter().flatten() {
             let k = m.add_child(id, &plain(&c["text"]));
             crate::model::deep(|| fill(m, k, c));
         }
+        // erst jetzt: Ein neuer Unterpunkt klappt den Punkt darüber auf
+        m.nodes[id].folded = v["folded"].as_bool().unwrap_or(false);
     }
     let r = m.root;
     fill(&mut m, r, root);
@@ -116,6 +117,20 @@ pub fn km(map: &Map) -> String {
         }
         if let Some(c) = &n.background {
             data.insert("background".into(), json!(c));
+        }
+        // Wichtigkeit 1 bis 9, Fortschritt in Achteln (1 = nichts, 9 = fertig), Tags
+        if let Some(p) = n.icons.iter().find_map(|i| i.strip_prefix("full-")?.parse::<u8>().ok()) {
+            data.insert("priority".into(), json!(p));
+        }
+        if let Some(p) = n.attr(crate::model::TASK_PROGRESS).and_then(|p| p.trim_end_matches('%').trim().parse::<f64>().ok()) {
+            data.insert("progress".into(), json!((p.clamp(0.0, 100.0) / 12.5).round() as u8 + 1));
+        }
+        let tags = n.tags();
+        if !tags.is_empty() {
+            data.insert("resource".into(), json!(tags));
+        }
+        if n.folded && !n.children.is_empty() {
+            data.insert("expandState".into(), json!("collapse"));
         }
         let kids: Vec<Json> = n.children.iter().map(|&c| crate::model::deep(|| node(map, c))).collect();
         json!({"data": data, "children": kids})
@@ -143,10 +158,19 @@ pub fn from_km(v: &Json) -> Result<Map> {
         if let Some(pr) = d["priority"].as_u64().filter(|p| (1..=9).contains(p)) {
             n.icons.push(format!("full-{pr}"));
         }
+        if let Some(p) = d["progress"].as_u64().filter(|p| (1..=9).contains(p)) {
+            n.set_attr(crate::model::TASK_PROGRESS, Some(&((p - 1) as f32 * 12.5).round().to_string()));
+        }
+        let tags: Vec<&str> = d["resource"].as_array().into_iter().flatten().filter_map(Json::as_str).filter(|t| !t.trim().is_empty()).collect();
+        if !tags.is_empty() {
+            n.set_attr(crate::model::TAGS, Some(&tags.join(", ")));
+        }
+        n.image = d["image"].as_str().filter(|i| i.starts_with("data:image/")).map(Into::into);
         for c in v["children"].as_array().into_iter().flatten() {
             let k = m.add_child(id, c["data"]["text"].as_str().unwrap_or(""));
             crate::model::deep(|| fill(m, k, c));
         }
+        m.nodes[id].folded = d["expandState"].as_str() == Some("collapse") && id != m.root && !m.nodes[id].children.is_empty();
     }
     let r = m.root;
     fill(&mut m, r, root);
