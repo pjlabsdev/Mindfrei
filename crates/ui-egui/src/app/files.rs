@@ -121,7 +121,7 @@ impl Mindfrei {
         self.review.found.retain(|h| ok(h.id));
         if self.edit.as_ref().is_some_and(|e| !ok(e.id)) {
             self.edit = None;
-        self.label_edit = None;
+            self.label_edit = None;
         }
         if self.sel_arrow.is_some_and(|i| i >= m.arrows.len()) {
             self.sel_arrow = None;

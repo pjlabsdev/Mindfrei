@@ -590,7 +590,7 @@ Chaque carte a sa propre fenêtre : **Nouveau** et **Ouvrir** laissent la carte 
 - Avec **Enregistrement auto** dans la barre de titre, chaque modification est enregistrée immédiatement. Si le fichier a été déplacé, renommé ou supprimé entre-temps, Mindfrei pose la question au lieu de le recréer à l’ancien emplacement.
 - La **sauvegarde de secours** est créée toutes les quelques secondes (intervalle dans les paramètres). Après un plantage, Mindfrei propose de restaurer votre travail au prochain démarrage.
 
-**Informations** montre le nom, l’emplacement et les propriétés du fichier. **Ouvrir l’emplacement du fichier** l’affiche dans le gestionnaire de fichiers, **Copier le chemin** place son chemin dans le presse-papiers. **Supprimer les informations personnelles** trouve, avant le partage du fichier, les noms, commentaires, notes, chemins et informations masquées de toutes les pages. Vous cochez ce qui doit être supprimé.
+**Informations** montre le nom, l’emplacement et les propriétés du fichier. **Ouvrir l’emplacement du fichier** l’affiche dans le gestionnaire de fichiers, **Copier le chemin** place son chemin dans le presse-papiers. **Supprimer les informations personnelles** trouve, avant le partage du fichier, les noms, commentaires, notes, chemins, lieux de prise de vue des photos et informations masquées de toutes les pages. Vous cochez ce qui doit être supprimé.
 
 **Propriétés du document** (Fichier › Informations) contient titre, auteur, objet, mots-clés, catégorie, société et commentaires. Ces informations figurent aussi dans les fichiers Word, Excel, PowerPoint, PDF et HTML exportés.
 

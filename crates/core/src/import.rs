@@ -5,10 +5,12 @@ use crate::model::{Map, NodeId};
 use quick_xml::events::Event;
 use quick_xml::Reader;
 
+mod details;
 mod markdown;
 pub(crate) mod marks;
 mod opml;
 mod xmind;
+mod xmind_task;
 mod xml;
 mod emmx;
 mod emmx_xml;
@@ -100,3 +102,5 @@ fn json_value(s: &str) -> Result<serde_json::Value, String> {
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod archive_tests;

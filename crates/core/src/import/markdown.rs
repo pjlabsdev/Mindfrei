@@ -73,12 +73,33 @@ fn wrapped<'a>(t: &'a str, mark: &str) -> Option<&'a str> {
     (!esc).then_some(inner)
 }
 
+#[cfg(not(target_arch = "wasm32"))]
+fn embedded(uri: &str) -> Option<String> {
+    crate::media::embed_bytes(&crate::media::data_uri_bytes(uri)?.0).ok()
+}
+
+#[cfg(target_arch = "wasm32")]
+fn embedded(uri: &str) -> Option<String> {
+    uri.starts_with("data:image/").then(|| uri.to_string())
+}
+
+/// Formel, die für sich in einer Zeile steht: `$x^2$` oder `$$x^2$$`.
+fn formula(t: &str) -> Option<String> {
+    let inner = t.strip_prefix("$$").and_then(|r| r.strip_suffix("$$")).or_else(|| t.strip_prefix('$')?.strip_suffix('$'))?;
+    let tex = inner.replace("\\$", "$").trim().to_string();
+    (!tex.is_empty() && crate::formula::parse(&tex).is_ok()).then_some(tex)
+}
+
 /// Bilddatei neben der Markdown-Datei, wenn der erste Link in `t` ein Bild ist. Bilder im Netz bleiben Links.
 fn picture(t: &str) -> Option<String> {
     let target = match t.split_once("![[") {
         Some((_, r)) => r.split([']', '|']).next()?.trim().to_string(),
         None => first_link(t, 0).filter(|l| t[l.from..].starts_with('!'))?.target,
     };
+    // in der Datei selbst, etwa aus einer Webseite
+    if crate::media::is_embedded(&target) {
+        return embedded(&target);
+    }
     let ext = std::path::Path::new(&target).extension()?.to_str()?.to_ascii_lowercase();
     let local = !target.contains("://") && matches!(ext.as_str(), "png" | "jpg" | "jpeg" | "gif" | "webp" | "bmp");
     local.then(|| crate::mm::picture_from_uri(target))
@@ -311,7 +332,12 @@ pub fn markdown(text: &str, title: &str) -> Map {
         }
         let indent = expanded.len() - expanded.trim_start().len();
         if let Some(q) = t.strip_prefix('>') {
-            add_note(&mut m, last, q.strip_prefix(' ').unwrap_or(q));
+            let q = q.strip_prefix(' ').unwrap_or(q);
+            // Aufgabe, Tags und Kommentare schreibt der eigene Export unter die Notiz
+            let n = &mut m.nodes[last];
+            if !super::details::take(n, q) && !super::details::go_on(n, q) {
+                add_note(&mut m, last, q);
+            }
             continue;
         }
         // Listenpunkt: -, *, +, •, 1. oder 1); ein Zeichen allein ist ein leerer Punkt
@@ -355,6 +381,10 @@ pub fn markdown(text: &str, title: &str) -> Map {
         let alone = t.starts_with('!') && t.ends_with([')', ']']) && m.nodes[last].image.is_none();
         if let Some(p) = alone.then(|| picture(t)).flatten() {
             m.nodes[last].image = Some(p.into());
+            continue;
+        }
+        if let Some(f) = formula(t).filter(|_| m.nodes[last].formula.is_none()) {
+            m.nodes[last].formula = Some(f);
             continue;
         }
         // Absatz: Notiz des letzten Punkts

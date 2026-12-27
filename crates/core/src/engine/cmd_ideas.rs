@@ -249,7 +249,13 @@ pub(super) fn specs() -> Vec<CommandSpec> {
         }),
         cmd!("node.attribute", "Attribut", [], None, "{id|path|find?, name: string, value?: string}", always, |s, p| {
             let id = s.target(p)?;
-            let name = str_param(p, "name").ok_or("`name` fehlt")?;
+            let given = str_param(p, "name").ok_or("`name` fehlt")?;
+            // ohne Steuerzeichen und Leerraum am Rand, außer eine fremde Datei hat genau diesen Namen
+            let clean = crate::model::clean_text(given);
+            let name = if s.map.nodes[id].attr(given).is_some() { given } else { clean.trim() };
+            if name.is_empty() {
+                return Err("`name` fehlt".into());
+            }
             s.map.nodes[id].set_attr(name, str_param(p, "value"));
             Ok(json!({}))
         }),

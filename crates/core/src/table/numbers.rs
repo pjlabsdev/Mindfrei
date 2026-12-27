@@ -13,7 +13,8 @@ pub fn parse_number(s: &str) -> Option<(f64, bool)> {
     let (comma, dot) = (t.contains(','), t.contains('.'));
     let thousands_dots = |x: &str| {
         let parts: Vec<&str> = x.trim_start_matches(['-', '+']).split('.').collect();
-        parts.len() > 1 && !parts[0].is_empty() && parts[0].len() <= 3 && parts[1..].iter().all(|p| p.len() == 3)
+        // „0.125“ ist ein Achtel
+        parts.len() > 1 && !parts[0].is_empty() && !parts[0].starts_with('0') && parts[0].len() <= 3 && parts[1..].iter().all(|p| p.len() == 3)
     };
     let (norm, de) = match (comma, dot) {
         (true, true) => {

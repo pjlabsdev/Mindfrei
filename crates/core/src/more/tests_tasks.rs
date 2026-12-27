@@ -112,6 +112,15 @@ fn pages_share_one_calendar_and_one_table() {
     assert_eq!((csv.matches('\u{feff}').count(), csv.matches("Thema;").count(), csv.lines().count()), (1, 1, 3));
 }
 
+/// Auch wer nur den Beginn einträgt, findet die Aufgabe im Kalender.
+#[test]
+fn a_task_with_only_a_start_is_an_appointment() {
+    let mut m = Map::new("Plan");
+    m.nodes[m.root].set_attr(crate::model::TASK_START, Some("2026-12-31"));
+    let cal = ics(&[&m]);
+    assert!(cal.contains("DTSTART;VALUE=DATE:20261231\r\n") && cal.contains("DTEND;VALUE=DATE:20270101\r\n"), "{cal}");
+}
+
 /// Dateien anderer Programme nennen manchmal erst das Ende und dann den Beginn.
 #[test]
 fn swapped_dates_still_make_an_appointment() {
@@ -135,4 +144,62 @@ fn documents_show_readable_dates() {
     let n = &back.nodes[back.nodes[back.root].children[0]];
     let got = ["Start", "Ende", "Fortschritt"].map(|k| n.attr(k).unwrap_or("").to_string());
     assert_eq!((n.text.as_str(), got), ("Bau", ["2026-01-05", "2026-02-06", "40"].map(String::from)));
+}
+
+/// Webseite und Markdown schreiben Aufgabe, Tags und Kommentare in Worten; beim Öffnen sind es wieder Angaben.
+#[test]
+fn web_pages_and_markdown_bring_tasks_back() {
+    let mut m = Map::new("Plan");
+    let id = m.add_child(m.root, "Bau");
+    let leaf = m.add_child(id, "Keller");
+    for i in [m.root, id, leaf] {
+        let n = &mut m.nodes[i];
+        n.note = "Start: Montag\nZweite Zeile".into();
+        n.link = Some("https://a.de/x_(y)".into());
+        for (k, v) in [(crate::model::TASK_START, "2026-01-05"), (crate::model::TASK_END, "2026-02-06"), (crate::model::TASK_OWNER, "Kim"), (crate::model::TASK_PROGRESS, "40"), (crate::model::TAGS, "eilig, groß")] {
+            n.set_attr(k, Some(v));
+        }
+        n.attributes.push((crate::model::COMMENT.into(), "Kim (2026-12-27 06:13): Stimmt das?\nWirklich?".into()));
+        n.attributes.push(("Raum".into(), "12".into()));
+    }
+    m.nodes[leaf].formula = Some("\\frac{a}{2}".into());
+    let doc = |format| String::from_utf8(crate::export::document(&m, format, crate::export::Scope::Current, None).unwrap()).unwrap();
+    for back in [from_html(&doc("html"), "x"), crate::import::markdown(&doc("md"), "x")] {
+        assert_eq!(back.count(), 3);
+        for (n, was) in back.nodes.iter().zip(&m.nodes) {
+            assert_eq!((&n.text, &n.link), (&was.text, &was.link));
+            assert_eq!(n.note, "Start: Montag\nZweite Zeile\nRaum: 12");
+            let sorted = |n: &crate::model::Node| {
+                let mut a = n.attributes.clone();
+                a.retain(|x| x.0 != "Raum");
+                a.sort();
+                a
+            };
+            assert_eq!((sorted(n), &n.formula), (sorted(was), &was.formula));
+        }
+    }
+    // die Webseite trägt auch das Bild in sich
+    m.nodes[id].image = Some(crate::media::embed_bytes(&crate::media::photo()).unwrap().into());
+    let page = String::from_utf8(crate::export::document(&m, "html", crate::export::Scope::Current, None).unwrap()).unwrap();
+    assert_eq!(from_html(&page, "x").nodes[id].image, m.nodes[id].image);
+    let back = from_docx(&crate::export::document(&m, "docx", crate::export::Scope::Current, None).unwrap(), "x").unwrap();
+    assert_eq!(back.nodes.iter().find(|n| n.text == "Keller").unwrap().tags(), m.nodes[leaf].tags());
+}
+
+/// Was KityMinder und das eigene JSON kennen, kommt aus ihnen auch wieder zurück.
+#[test]
+fn json_formats_keep_what_they_know() {
+    let mut m = Map::new("Plan");
+    let id = m.add_child(m.root, "Bau");
+    m.add_child(id, "Keller");
+    let n = &mut m.nodes[id];
+    n.icons = vec!["full-2".into()];
+    n.folded = true;
+    n.set_attr(crate::model::TASK_PROGRESS, Some("50"));
+    n.set_attr(crate::model::TAGS, Some("eilig, groß"));
+    let km = from_km(&serde_json::from_str(&km(&m)).unwrap()).unwrap();
+    for back in [km, from_json_tree(&json_tree(&m)).unwrap()] {
+        let (n, was) = (&back.nodes[id], &m.nodes[id]);
+        assert_eq!((&n.icons, n.folded, n.tags(), n.attr(crate::model::TASK_PROGRESS)), (&was.icons, true, was.tags(), Some("50")));
+    }
 }

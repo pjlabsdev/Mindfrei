@@ -10,7 +10,7 @@ use crate::track::Change;
 use serde_json::{json, Value as Json};
 
 /// Was gesucht wird: Kennung für Befehle und deutscher Name.
-pub const KINDS: [(&str, &str); 10] = [
+pub const KINDS: [(&str, &str); 11] = [
     ("authors", "Namen in Kommentaren und Änderungen"),
     ("comments", "Kommentare"),
     ("notes", "Notizen"),
@@ -19,6 +19,7 @@ pub const KINDS: [(&str, &str); 10] = [
     ("document", "Verfasser und Firma in den Dokumenteigenschaften"),
     ("titleBlock", "Angaben im Schriftkopf, in Kopf- und Fußzeile"),
     ("paths", "Links zu Dateien auf diesem Rechner"),
+    ("photos", "Aufnahmeort und Kameradaten in Bildern"),
     ("attachments", "Angehängte Dateien"),
     ("hidden", "Verborgene Angaben (ignorierte Wörter, Daten anderer Programme)"),
 ];
@@ -98,9 +99,20 @@ fn local_picture(key: &str) -> bool {
     !crate::media::is_embedded(key) && !crate::media::is_clipart(key) && local(key)
 }
 
+/// Eingebettete Bilder eines Punkts, auch die in seinen Eigenschaften (Hintergrund der Seite).
+fn pictures(n: &Node) -> impl Iterator<Item = &str> {
+    n.image.as_deref().into_iter().chain(n.extra_attrs.iter().map(|a| a.1.as_str())).filter(|v| crate::media::is_embedded(v))
+}
+
+/// Trägt das Bild Angaben der Kamera? Der Fund nennt nur seine Art, nicht seinen Inhalt.
+fn photo(key: &str) -> Option<String> {
+    crate::media::clean_uri(key)?;
+    key.strip_prefix("data:image/")?.split([';', ',']).next().map(str::to_uppercase)
+}
+
 /// Früherer Wert einer Art, den eine noch offene Änderung aufhebt.
 fn old_value<'a>(kind: &str, c: &'a Change) -> Option<&'a str> {
-    let picture = c.old.get("image").and_then(Json::as_str).filter(|v| kind == "paths" && local_picture(v));
+    let picture = c.old.get("image").and_then(Json::as_str).filter(|v| (kind == "paths" && local_picture(v)) || (kind == "photos" && photo(v).is_some()));
     if picture.is_some() {
         return picture;
     }
@@ -118,7 +130,8 @@ fn old_value<'a>(kind: &str, c: &'a Change) -> Option<&'a str> {
 /// Funde einer Art an einem Punkt, auch in dem, was offene Änderungen aufheben.
 fn at_node(kind: &str, n: &Node) -> Vec<String> {
     let mut all = now(kind, n);
-    all.extend(n.changes.iter().filter_map(|c| old_value(kind, c)).map(String::from));
+    let old = n.changes.iter().filter_map(|c| old_value(kind, c));
+    all.extend(old.map(|v| if kind == "photos" { photo(v).unwrap_or_default() } else { v.to_string() }));
     all
 }
 
@@ -130,6 +143,7 @@ fn now(kind: &str, n: &Node) -> Vec<String> {
         "owners" => n.attr(TASK_OWNER).map(String::from).into_iter().collect(),
         "reminders" => n.prop(P_REMIND).map(String::from).into_iter().collect(),
         "paths" => n.link.iter().filter(|l| local(l)).cloned().chain(n.image.iter().filter(|i| local_picture(i)).map(|i| i.to_string())).collect(),
+        "photos" => pictures(n).filter_map(photo).collect(),
         "attachments" => crate::more::attachments(n).into_iter().map(|a| a.0).collect(),
         "hidden" => n.extra_attrs.iter().filter(|(k, v)| hidden_attr(k) && !v.is_empty()).map(|(k, v)| if k == P_IGNORE { v.clone() } else { format!("{k}: {v}") }).chain(n.raw_xml.iter().cloned()).collect(),
         _ => Vec::new(),
@@ -227,6 +241,16 @@ fn clean_node(n: &mut Node, kinds: &[String]) {
         let name = || i.rsplit(['/', '\\']).next().unwrap_or_default().to_string();
         n.image = Some(crate::media::embed_file(&file).unwrap_or_else(|_| name()).into());
     }
+    if on("photos") {
+        if let Some(bare) = n.image.as_deref().and_then(crate::media::clean_uri) {
+            n.image = Some(bare.into());
+        }
+        for (_, v) in &mut n.extra_attrs {
+            if let Some(bare) = crate::media::clean_uri(v) {
+                *v = bare;
+            }
+        }
+    }
     if on("attachments") {
         n.set_prop(P_ATTACH, None);
     }
@@ -272,7 +296,7 @@ pub fn specs() -> Vec<CommandSpec> {
         cmd!(query "inspect.personal", "Persönliche Angaben suchen", ["Datei", "Informationen"], None, "{} – was vor dem Weitergeben auffällt, in allen Seiten: {found: [{kind, name, count, examples}]}", always, |s, _| {
             Ok(json!({"found": find_in(s).iter().map(|f| json!({"kind": f.kind, "name": f.name, "count": f.count, "examples": f.examples})).collect::<Vec<_>>()}))
         }),
-        cmd!("file.removePersonal", "Persönliche Angaben entfernen", ["Datei", "Informationen"], None, "{kinds?: [authors|comments|notes|owners|reminders|document|titleBlock|paths|attachments|hidden] (Standard: alle außer comments und notes)} – in allen Seiten entfernen; liefert {removed: Anzahl}", always, |s, p| {
+        cmd!("file.removePersonal", "Persönliche Angaben entfernen", ["Datei", "Informationen"], None, "{kinds?: [authors|comments|notes|owners|reminders|document|titleBlock|paths|photos|attachments|hidden] (Standard: alle außer comments und notes)} – in allen Seiten entfernen; liefert {removed: Anzahl}", always, |s, p| {
             let kinds: Vec<String> = match p.get("kinds").and_then(Json::as_array) {
                 Some(l) => l.iter().filter_map(|k| k.as_str().map(String::from)).collect(),
                 None => KINDS.iter().map(|k| k.0.to_string()).filter(|k| k != "comments" && k != "notes").collect(),
@@ -345,6 +369,23 @@ mod tests {
         assert!(crate::media::is_embedded(&image(0)));
         assert_eq!([image(1), image(2), image(3)], ["weg.png", "bild.png", "clip:star"]);
         std::fs::remove_file(f).unwrap();
+    }
+
+    /// Mindmaps aus früheren Versionen enthalten Fotos noch mit Aufnahmeort.
+    #[test]
+    fn photos_forget_where_they_were_taken() {
+        let old = format!("data:image/jpeg;base64,{}", crate::media::base64_encode(&crate::media::photo()));
+        let mut s = Session::new(Map::new("Plan"));
+        let root = s.map.root;
+        s.map.nodes[root].image = Some(old.clone().into());
+        s.map.nodes[root].set_prop(crate::model::P_BG_IMAGE, Some(&old));
+        assert_eq!(kinds(&s), [("photos", 2)]);
+        assert_eq!(find(&s.map)[0].examples, ["JPEG"]);
+        s.execute("file.removePersonal", json!({})).unwrap();
+        assert!(find(&s.map).is_empty() && s.map.nodes[root].image.as_deref().is_some_and(|i| i.len() > 200 && i.len() < old.len()));
+        // neu eingefügt kommen sie gar nicht erst mit
+        let new = crate::media::embed_bytes(&crate::media::photo()).unwrap();
+        assert!(crate::media::clean_uri(&new).is_none());
     }
 
     #[test]

@@ -65,6 +65,16 @@ fn a_folded_topic_is_represented_by_the_one_above() {
     assert_eq!(app.comment_wires(area, false, |_| Some(at.translate(vec2(-900.0, 0.0)))).len(), 1);
 }
 
+/// Ein Klick im selben Bild beginnt eine andere Mindmap: Die Karten zeigen auf Punkte, die es nicht mehr gibt.
+#[test]
+fn cards_of_a_map_that_is_gone_have_no_line() {
+    let (mut app, _, b) = commented();
+    app.review.links = vec![links::Link { id: b, from: pos2(820.0, 300.0), color: Color32::RED, strong: true }];
+    app.s = Session::new(Map::new("Neu"));
+    let area = Rect::from_min_size(Pos2::ZERO, vec2(800.0, 600.0));
+    assert!(app.comment_wires(area, false, |_| Some(area)).is_empty());
+}
+
 /// Die gezeichnete Linie reicht wirklich vom Punkt bis in den Kommentarbereich.
 #[test]
 fn the_line_is_painted() {

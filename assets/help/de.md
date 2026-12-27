@@ -590,7 +590,7 @@ Jede Mindmap hat ihr eigenes Fenster: **Neu** und **Öffnen** lassen die bisheri
 - Mit **AutoSpeichern** in der Titelleiste wird jede Änderung sofort gespeichert. Wurde die Datei inzwischen verschoben, umbenannt oder gelöscht, fragt Mindfrei, statt sie am alten Ort neu anzulegen.
 - Die **Absturzsicherung** legt alle paar Sekunden eine Sicherung an (Zeitabstand in den Einstellungen). Nach einem Absturz bietet Mindfrei beim nächsten Start an, die Arbeit wiederherzustellen.
 
-**Informationen** zeigt Name, Ort und Eigenschaften der Datei. **Dateispeicherort öffnen** zeigt sie im Dateimanager, **Pfad kopieren** legt ihren Pfad in die Zwischenablage. **Persönliche Angaben entfernen** findet vor dem Weitergeben Namen, Kommentare, Notizen, Dateipfade und verborgene Angaben in allen Seiten. Sie kreuzen an, was gelöscht wird.
+**Informationen** zeigt Name, Ort und Eigenschaften der Datei. **Dateispeicherort öffnen** zeigt sie im Dateimanager, **Pfad kopieren** legt ihren Pfad in die Zwischenablage. **Persönliche Angaben entfernen** findet vor dem Weitergeben Namen, Kommentare, Notizen, Dateipfade, den Aufnahmeort von Fotos und verborgene Angaben in allen Seiten. Sie kreuzen an, was gelöscht wird.
 
 **Dokumenteigenschaften** (Datei › Informationen) nimmt Titel, Verfasser, Thema, Stichwörter, Kategorie, Firma und Kommentar auf. Die Angaben stehen auch in exportierten Dateien für Word, Excel, PowerPoint, PDF und HTML.
 

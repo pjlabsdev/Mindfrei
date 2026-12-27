@@ -19,7 +19,7 @@ mod sheet;
 mod table;
 use book::Book;
 use refs::{put_task, Plan, Relations};
-pub(super) use sheet::web_link;
+pub(crate) use sheet::web_link;
 use sheet::{col_name, Border, Sheet, Style};
 #[cfg(test)]
 mod tests;

@@ -4,7 +4,7 @@
 use mindfrei_core::engine::{command_specs, Session};
 use mindfrei_mcp as mcp;
 use serde_json::{json, Value};
-use std::io::{BufRead, Read};
+use std::io::{BufRead, Read, Write};
 use std::process::ExitCode;
 
 const HELP: &str = "Mindfrei-Kommandozeile
@@ -71,10 +71,17 @@ fn params(s: Option<&String>) -> Result<Value, String> {
     }
 }
 
+/// Schreibt auf die Ausgabe. Liest dort niemand mehr mit (`… | head`), ist das kein Fehler:
+/// Der Befehl läuft zu Ende und speichert.
+fn say(text: &str) {
+    let mut out = std::io::stdout().lock();
+    let _ = out.write_all(text.as_bytes()).and_then(|()| out.flush());
+}
+
 fn print(v: &Value) {
     match v.get("content").and_then(Value::as_str) {
-        Some(c) if v.as_object().is_some_and(|o| o.len() == 1) => print!("{c}"),
-        _ => println!("{}", serde_json::to_string_pretty(v).unwrap_or_default()),
+        Some(c) if v.as_object().is_some_and(|o| o.len() == 1) => say(c),
+        _ => say(&format!("{}\n", serde_json::to_string_pretty(v).unwrap_or_default())),
     }
 }
 
@@ -103,7 +110,7 @@ fn run(args: &[String]) -> Result<(), String> {
     let file = args.get(1);
     let need_file = || file.ok_or_else(|| "Datei fehlt".to_string());
     match cmd {
-        "help" | "-h" | "--help" => println!("{HELP}"),
+        "help" | "-h" | "--help" => say(&format!("{HELP}\n")),
         "-V" | "--version" => println!("mindfrei-cli {}", mindfrei_core::build::full()),
         "update-check" => match mindfrei_ui_egui::update::check()? {
             Some(r) => println!("Neue Version {} verfügbar: {}", r.version, r.page),
@@ -112,7 +119,7 @@ fn run(args: &[String]) -> Result<(), String> {
         "commands" => {
             for c in command_specs() {
                 let sc = c.shortcut.map(|s| format!("  [{s}]")).unwrap_or_default();
-                println!("{:<20} {}{}\n{:<20} {}", c.id, c.label, sc, "", c.params);
+                say(&format!("{:<20} {}{}\n{:<20} {}\n", c.id, c.label, sc, "", c.params));
             }
         }
         "show" => {
@@ -152,12 +159,13 @@ fn run(args: &[String]) -> Result<(), String> {
                 if let Some(why) = s.why_unchanged() {
                     eprintln!("Zeile {}: {id} hat nichts geändert: {why}", n + 1);
                 }
-                replaced |= replaces_session(id);
+                // mit file.saveAs hat das Ergebnis seinen eigenen Platz, die Ausgangsdatei bleibt, wie sie ist
+                replaced = replaces_session(id) || replaced && id != "file.saveAs";
             }
             if s.dirty || replaced {
                 save_if_changed(&mut s, need_file()?, replaced)?;
             }
-            println!("{} Punkte", s.map.count());
+            say(&format!("{} Punkte\n", s.map.count()));
         }
         "export" => {
             let mut s = open(need_file()?)?;
@@ -188,20 +196,20 @@ fn run(args: &[String]) -> Result<(), String> {
         }
         "new" => {
             let path = need_file()?;
-            if std::path::Path::new(path).exists() && !args.iter().any(|a| a == "--force") {
-                return Err(format!("{path} gibt es schon – mit --force überschreiben"));
-            }
+            let force = args.iter().any(|a| a == "--force");
             let mut s = Session::default();
             let mut p = json!({});
-            if let Some(t) = args.get(2).filter(|a| *a != "--force") {
+            let rest: Vec<&String> = args.iter().skip(2).filter(|a| *a != "--force").collect();
+            if let Some(t) = rest.first() {
                 p["title"] = json!(t);
             }
-            if let Some(t) = args.get(3).filter(|a| *a != "--force") {
+            if let Some(t) = rest.get(1) {
                 p["template"] = json!(t.parse::<u64>().map_err(|_| "Vorlage: Nummer ab 0")?);
             }
             s.execute_headless("file.new", p)?;
-            s.execute_headless("file.saveAs", json!({"path": path, "overwrite": true}))?;
-            println!("angelegt: {path}");
+            // der Befehl ergänzt „.mm“ und sieht erst dann nach, ob es die Datei schon gibt
+            let r = s.execute_headless("file.saveAs", json!({"path": path, "overwrite": force})).map_err(|e| e.replace("mit `overwrite: true`", "mit --force"))?;
+            say(&format!("angelegt: {}\n", r["path"].as_str().unwrap_or(path)));
         }
         "mcp" => {
             let session = match file {
