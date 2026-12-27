@@ -31,6 +31,7 @@ pub use print_export::*;
 use pages::*;
 use templates::templates;
 use info::info;
+pub(super) use info::when;
 pub use save_as::SavePage;
 pub(in crate::app) use save_as::type_name;
 use recent_list::recent;

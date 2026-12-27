@@ -44,10 +44,11 @@ impl Mindfrei {
                 ui.horizontal_wrapped(|ui| {
                     for (name, s) in FORMULA_SAMPLES {
                         if ui.button(crate::i18n::tr(name)).tip(*s).clicked() {
-                            if !tex.trim().is_empty() {
-                                tex.push(' ');
-                            }
-                            tex.push_str(s);
+                            // „\pi“ und „a“ hintereinander wären sonst ein anderer Befehl
+                            let at = super::super::dialog::cursor_in(ui.ctx(), r.id, &tex);
+                            let gap = |c: Option<char>| if c.is_some_and(char::is_alphanumeric) { " " } else { "" };
+                            let s = format!("{}{s}{}", gap(tex[..at.start].chars().last()), gap(tex[at.end..].chars().next()));
+                            super::super::dialog::insert_at_cursor(ui.ctx(), r.id, &mut tex, &s);
                         }
                     }
                 });

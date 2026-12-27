@@ -120,9 +120,9 @@ fn since(after: u64) -> Vec<(Kind, String)> {
     e.iter().map(|e| (e.kind, e.text.clone())).collect()
 }
 
-/// Erster Eintrag; auf einem langsamen Rechner steht davor der Hinweis auf ein langsames Bild.
+/// Erster Eintrag.
 fn first(l: &[(Kind, String)]) -> &(Kind, String) {
-    l.iter().find(|e| e.0 != Kind::System || !e.1.starts_with("Langsam: ")).unwrap_or_else(|| panic!("{l:?}"))
+    l.first().expect("nichts im Protokoll")
 }
 
 fn has(l: &[(Kind, String)], kind: Kind, part: &str) -> bool {

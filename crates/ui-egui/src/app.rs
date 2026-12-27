@@ -665,6 +665,8 @@ mod date_picker_tests;
 #[cfg(test)]
 mod ribbon_click_tests;
 #[cfg(test)]
+mod insert_menu_tests;
+#[cfg(test)]
 mod switch_tests;
 
 #[cfg(test)]

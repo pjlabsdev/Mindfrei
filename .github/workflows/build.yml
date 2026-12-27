@@ -39,8 +39,8 @@ jobs:
             cli: mindfrei-cli.exe
     runs-on: ${{ matrix.os }}
     container: ${{ matrix.container }}
-    # der Intel-Mac braucht je nach Rechner 30 bis über 40 Minuten
-    timeout-minutes: 60
+    # der Intel-Mac braucht je nach Rechner 45 bis über 60 Minuten
+    timeout-minutes: 90
     steps:
       # Der Container bringt fast nichts mit; git muss vor dem Auschecken da sein
       - name: Linux-Abhängigkeiten

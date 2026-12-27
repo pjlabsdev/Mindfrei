@@ -168,15 +168,17 @@ pub(super) fn tab_format(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 }
 
 /// Ein Symbol im Menüband; Klick schaltet es am ausgewählten Punkt um.
-pub(super) fn icon_cell(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, name: &str) {
+pub(super) fn icon_cell(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, name: &str) -> egui::Response {
     let (r, resp) = ui.allocate_exact_size(vec2(21.0, 21.0), Sense::click());
     let id = format!("node.icon.{name}");
     paint_fill(ui, r, 4.0, &resp, k, app.is_on(&id), true);
     draw::paint_icon(&mut draw::EguiPen { painter: ui.painter() }, name, r.center(), 15.0);
     quick::named(ui, &id, r);
-    if resp.tip_icon(icon_label(name)).clicked() {
+    let resp = resp.tip_icon(icon_label(name));
+    if resp.clicked() {
         app.run(&id);
     }
+    resp
 }
 
 pub fn icon_label(name: &str) -> String {
@@ -187,10 +189,14 @@ pub fn icon_label(name: &str) -> String {
 pub fn icon_library(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let id = egui::Id::unique("icon_library_search");
     let mut q: String = ui.data_mut(|d| d.get_temp(id).unwrap_or_default());
+    let mut down = false;
     ui.horizontal(|ui| {
         crate::app::syslook::menu_head(ui, crate::i18n::tr("Symbolbibliothek"));
         ui.add_space(12.0);
-        crate::app::syslook::menu_fields(ui, |ui| ui.add(egui::TextEdit::singleline(&mut q).hint_text(crate::i18n::tr("Symbol suchen …")).desired_width(170.0)));
+        let field = crate::app::syslook::menu_fields(ui, |ui| ui.add(egui::TextEdit::singleline(&mut q).hint_text(crate::i18n::tr("Symbol suchen …")).desired_width(170.0)));
+        // gleich lostippen; Pfeil nach unten führt zum ersten Treffer
+        crate::app::dialog::first_field(ui, &field);
+        down = field.has_focus() && ui.input(|i| i.key_pressed(egui::Key::ArrowDown));
     });
     ui.data_mut(|d| d.insert_temp(id, q.clone()));
     let q = q.trim().to_lowercase();
@@ -215,7 +221,10 @@ pub fn icon_library(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 ui.horizontal(|ui| {
                     ui.spacing_mut().item_spacing.x = 1.0;
                     for name in recent {
-                        icon_cell(app, ui, k, name);
+                        let cell = icon_cell(app, ui, k, name);
+                        if std::mem::take(&mut down) {
+                            cell.request_focus();
+                        }
                     }
                 });
                 ui.add_space(4.0);
@@ -228,7 +237,10 @@ pub fn icon_library(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                             ui.set_max_width(9.0 * 22.0);
                             ui.spacing_mut().item_spacing = vec2(1.0, 1.0);
                             for name in names {
-                                icon_cell(app, ui, k, name);
+                                let cell = icon_cell(app, ui, k, name);
+                                if std::mem::take(&mut down) {
+                                    cell.request_focus();
+                                }
                             }
                         });
                     });

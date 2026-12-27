@@ -101,11 +101,12 @@ impl Mindfrei {
         if let Some(mut at) = self.content.edit.take() {
             let when = |at: &str| mindfrei_core::content::parse_when_after(at, &local_now());
             let valid = when(&at).is_some();
+            let set = self.targets().iter().any(|&i| self.s.map.nodes[i].prop(crate::model::P_REMIND).is_some());
             let r = Dialog::new(tr("Erinnerung"))
                 .width(320.0)
                 .button_if("OK", Role::Default, gate(valid, "Bitte als TT.MM.JJJJ HH:MM eingeben"))
                 .button("Abbrechen", Role::Cancel)
-                .button("Erinnerung löschen", Role::Aside)
+                .button_if("Erinnerung löschen", Role::Aside, gate(set, "Der Punkt hat noch keine Erinnerung"))
                 .show(ctx, |ui| {
                     ui.label(tr("Wann soll Mindfrei an diesen Punkt erinnern?"));
                     ui.horizontal(|ui| {
@@ -152,8 +153,13 @@ impl Mindfrei {
                 let mut remove = None;
                 egui::Grid::new("tag_groups").num_columns(3).spacing(vec2(6.0, 4.0)).show(ui, |ui| {
                     for (i, (name, tags)) in groups.iter_mut().enumerate() {
-                        ui.add(egui::TextEdit::singleline(name).hint_text(tr("Gruppe")).desired_width(110.0));
-                        ui.add(egui::TextEdit::singleline(tags).hint_text(tr("Tags, mit Komma trennen")).desired_width(240.0));
+                        // im Gitter gäbe es sonst nur die Mindestbreite einer Spalte
+                        let row = ui.spacing().interact_size.y;
+                        let first = ui.add_sized(vec2(110.0, row), egui::TextEdit::singleline(name).hint_text(tr("Gruppe")));
+                        if i == 0 {
+                            super::dialog::first_field(ui, &first);
+                        }
+                        ui.add_sized(vec2(240.0, row), egui::TextEdit::singleline(tags).hint_text(tr("Tags, mit Komma trennen")));
                         if pane_button(ui, Icon::Close, "").tip_icon(tr("Löschen")).clicked() {
                             remove = Some(i);
                         }

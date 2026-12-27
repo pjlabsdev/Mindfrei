@@ -217,7 +217,8 @@ impl Mindfrei {
             // ein Dateifenster des Systems hält das Bild an, solange es offen ist
             let asked = native::take_asked();
             let ms = start.elapsed().as_millis();
-            if ms > SLOW_MS && !asked {
+            // Prüfrechner sind manchmal so langsam: Im Test stünde die Zeile zufällig zwischen den geprüften
+            if ms > SLOW_MS && !asked && !cfg!(test) {
                 devlog::add(Level::Warn, Kind::System, trf("Langsam: Ein Bild hat {} ms gedauert", &[&ms]));
             }
         }

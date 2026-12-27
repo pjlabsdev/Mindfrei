@@ -34,7 +34,7 @@ pub(in crate::app) struct GanttView {
     /// Zeilen und Balken unterwegs an ihren neuen Platz
     pub(super) slots: motion::slots::Slots,
     /// Rollposition und Platz der Zeitachse im letzten Bild
-    pub(super) seen_x: (f32, f32),
+    pub(in crate::app) seen_x: (f32, f32),
     /// die nächste Zeitskala wird angefahren; Skala am Anfang und Beginn
     pub glide: bool,
     run: Option<(f32, f64)>,

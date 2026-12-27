@@ -25,7 +25,8 @@ pub(super) fn size_text(bytes: u64) -> String {
     }
 }
 
-fn when(t: std::io::Result<std::time::SystemTime>) -> Option<String> {
+/// Zeitpunkt für Menschen: „heute 14:05“, „26.12.2026 13:39“.
+pub(in crate::app) fn when(t: std::io::Result<std::time::SystemTime>) -> Option<String> {
     let secs = t.ok()?.duration_since(std::time::UNIX_EPOCH).ok()?.as_secs();
     Some(crate::app::recent::opened_at(i64::try_from(secs).ok()?, chrono::Local::now().naive_local()))
 }
