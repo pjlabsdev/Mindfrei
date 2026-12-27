@@ -168,9 +168,10 @@ pub(crate) fn rehome(map: &mut Map, from: &Path, to: Option<&Path>) -> Option<Ma
         let path = from.join(l);
         (path.exists() && !to.is_some_and(|d| d.join(l).exists())).then(|| path.display().to_string())
     };
-    let found = |m: &Map| {
+    type Found = Vec<(NodeId, (Option<String>, Option<String>))>;
+    let found = |m: &Map| -> Found {
         let one = |id: NodeId| (moved(m.nodes[id].image.as_deref().unwrap_or("")), moved(m.nodes[id].link.as_deref().unwrap_or("")));
-        (0..m.nodes.len()).map(|id| (id, one(id))).filter(|(_, f)| f.0.is_some() || f.1.is_some()).collect::<Vec<_>>()
+        (0..m.nodes.len()).map(|id| (id, one(id))).filter(|(_, f)| *f != (None, None)).collect()
     };
     let lists: Vec<_> = std::iter::once(&*map).chain(map.pages.iter().map(|p| &p.map)).map(found).collect();
     if lists.iter().all(Vec::is_empty) {
@@ -178,7 +179,7 @@ pub(crate) fn rehome(map: &mut Map, from: &Path, to: Option<&Path>) -> Option<Ma
     }
     let before = map.clone();
     let mut lists = lists.into_iter();
-    let set = |m: &mut Map, list: Vec<(NodeId, (Option<String>, Option<String>))>| {
+    let set = |m: &mut Map, list: Found| {
         for (id, (image, link)) in list {
             let n = &mut m.nodes[id];
             n.image = image.map(Into::into).or_else(|| n.image.take());

@@ -14,7 +14,7 @@ fn windows_1252(b: &[u8]) -> String {
 /// UTF-8 und, mit Kennung am Anfang, UTF-16; `None` bei allem anderen.
 fn unicode(b: &[u8]) -> Option<String> {
     let wide = |b: &[u8], unit: fn([u8; 2]) -> u16| {
-        let units = b.chunks_exact(2).map(|c| unit([c[0], c[1]]));
+        let units = b.as_chunks::<2>().0.iter().map(|c| unit(*c));
         char::decode_utf16(units).map(|c| c.unwrap_or(char::REPLACEMENT_CHARACTER)).collect()
     };
     match b {

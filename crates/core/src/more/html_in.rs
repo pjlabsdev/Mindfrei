@@ -70,7 +70,7 @@ fn data_table(html: &str, lower: &str) -> Option<(Vec<Vec<String>>, usize)> {
     }
     rows.retain(|r| !r.is_empty());
     let width = rows.iter().map(Vec::len).max()?;
-    if width < 2 || width > crate::table::MAX_COLS || rows.len() > crate::table::MAX_ROWS {
+    if !(2..=crate::table::MAX_COLS).contains(&width) || rows.len() > crate::table::MAX_ROWS {
         return None;
     }
     for r in &mut rows {

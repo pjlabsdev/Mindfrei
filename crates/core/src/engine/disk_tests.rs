@@ -151,12 +151,13 @@ fn pictures_and_links_survive_another_folder() {
     assert!(s.save_to(d.join("fehlt/plan.mm")).is_err());
     assert_eq!(s.map.nodes[ids[0]].image.as_deref(), Some("bild.png"));
     s.save_to(new.join("plan.mm")).unwrap();
-    let there = old.join("bild.png").display().to_string();
+    let there = old.join("bild.png");
     let check = |s: &Session| {
         let n = |i: usize| &s.map.nodes[ids[i]];
-        assert_eq!(n(0).image.as_deref(), Some(there.as_str()));
+        // unter Windows steht in der Datei `/` statt `\\`
+        assert_eq!(n(0).image.as_deref().map(std::path::Path::new), Some(there.as_path()));
         assert_eq!(n(0).link.as_deref(), Some("beides.pdf"), "liegt auch im neuen Ordner");
-        assert_eq!(n(1).link.as_deref(), Some(there.as_str()));
+        assert_eq!(n(1).link.as_deref().map(std::path::Path::new), Some(there.as_path()));
         assert_eq!(n(2).link.as_deref(), Some("beispiel.de"));
     };
     check(&s);

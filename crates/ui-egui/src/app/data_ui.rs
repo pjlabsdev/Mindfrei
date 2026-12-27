@@ -54,7 +54,7 @@ impl Data {
         self.dlg = None;
         self.rule_color = None;
         if let Some(Pane::Rules(e)) = &mut self.pane {
-            *e = Default::default();
+            **e = Default::default();
         }
     }
 }
