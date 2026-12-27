@@ -104,3 +104,5 @@ fn json_value(s: &str) -> Result<serde_json::Value, String> {
 mod tests;
 #[cfg(test)]
 mod archive_tests;
+#[cfg(test)]
+mod own_formats_tests;

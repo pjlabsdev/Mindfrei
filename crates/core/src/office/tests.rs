@@ -59,7 +59,7 @@ fn exports_carry_relationships_and_tasks() {
     assert!(back.nodes[fr].free.is_some_and(|(x, _)| (x - 300.0).abs() < 1.0));
     let pp = pptx(&m, None).unwrap();
     let z = zip::ZipArchive::new(std::io::Cursor::new(pp)).unwrap();
-    assert_eq!(z.file_names().filter(|f| f.starts_with("ppt/slides/slide") && f.ends_with(".xml")).count(), 4);
+    assert_eq!(z.file_names().flatten().filter(|f| f.starts_with("ppt/slides/slide") && f.ends_with(".xml")).count(), 4);
 }
 
 #[test]
@@ -132,7 +132,7 @@ fn part(file: &[u8], name: &str) -> String {
 }
 
 fn has(file: &[u8], name: &str) -> bool {
-    zip::ZipArchive::new(std::io::Cursor::new(file)).unwrap().file_names().any(|n| n == name)
+    zip::ZipArchive::new(std::io::Cursor::new(file)).unwrap().file_names().flatten().any(|n| n == name)
 }
 
 /// Map mit einem Ast „Ziele“ (Unterpunkt „Umsatz“) und einem Ast „Risiken“.

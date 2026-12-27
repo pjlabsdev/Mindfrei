@@ -41,7 +41,7 @@ fn damage_inside(r: &mut R, zipped: &[u8]) -> Option<Vec<u8>> {
     let mut to = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
     for i in 0..from.len() {
         let mut part = from.by_index(i).ok()?;
-        let name = part.name().to_string();
+        let name = part.name().unwrap().to_string();
         let mut data = Vec::new();
         part.read_to_end(&mut data).ok()?;
         if i == hit {
@@ -186,7 +186,7 @@ fn odd_maps_export_to_valid_files() {
             if let Ok(mut z) = zip::ZipArchive::new(std::io::Cursor::new(&data)) {
                 for i in 0..z.len() {
                     let mut part = z.by_index(i).unwrap();
-                    let name = part.name().to_string();
+                    let name = part.name().unwrap().to_string();
                     if name.ends_with(".xml") || name.ends_with(".rels") {
                         let mut text = String::new();
                         part.read_to_string(&mut text).unwrap();

@@ -38,13 +38,13 @@ pub(super) fn fill_node(m: &mut Map, n: NodeId, o: &serde_json::Value, resource:
             node.set_attr(crate::model::TASK_END, Some(&kw_date(s)));
         }
         if let Some(p) = t.get("percent").and_then(Value::as_f64).filter(|p| *p > 0.0) {
-            node.set_attr(crate::model::TASK_PROGRESS, Some(&format!("{}", (p * 100.0).round() as u32)));
+            node.set_attr(crate::model::TASK_PROGRESS, Some(&format!("{}", (p.min(1.0) * 100.0).round() as u32)));
         }
     }
     if let Some(tb) = o.get("table") {
         let cells = tb.get("cells").and_then(Value::as_array).cloned().unwrap_or_default();
-        let rows = cells.iter().filter_map(|c| c.get("rowNum").and_then(Value::as_i64)).max().unwrap_or(-1) + 1;
-        let cols = cells.iter().filter_map(|c| c.get("colNum").and_then(Value::as_i64)).max().unwrap_or(-1) + 1;
+        let rows = cells.iter().filter_map(|c| c.get("rowNum").and_then(Value::as_i64)).max().map_or(0, |n| n.saturating_add(1));
+        let cols = cells.iter().filter_map(|c| c.get("colNum").and_then(Value::as_i64)).max().map_or(0, |n| n.saturating_add(1));
         if rows > 0 && cols > 0 && rows <= crate::table::MAX_ROWS as i64 && cols <= crate::table::MAX_COLS as i64 {
             let mut t = vec![vec![String::new(); cols as usize]; rows as usize];
             for c in &cells {
