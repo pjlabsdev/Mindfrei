@@ -6,12 +6,15 @@ use quick_xml::events::Event;
 use quick_xml::Reader;
 
 mod markdown;
+pub(crate) mod marks;
+mod opml;
 mod xmind;
 mod xml;
 mod emmx;
 mod emmx_xml;
 mod other_apps;
 pub use markdown::*;
+pub use opml::*;
 pub use xmind::*;
 pub use xml::*;
 pub use emmx::*;

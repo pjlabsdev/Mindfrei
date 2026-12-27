@@ -189,7 +189,7 @@ fn apply_node_attrs(n: &mut Node, list: Vec<(String, String)>) {
 }
 
 /// Bildverweis aus der Datei: andere Programme schreiben Leerzeichen und Umlaute als `%20`.
-fn picture_from_uri(uri: String) -> String {
+pub(crate) fn picture_from_uri(uri: String) -> String {
     match uri.strip_prefix("file:") {
         Some(rest) => crate::links::file_url_path(rest).to_string_lossy().into_owned(),
         None if uri.contains("://") || crate::media::is_embedded(&uri) || uri.starts_with("clip:") => uri,

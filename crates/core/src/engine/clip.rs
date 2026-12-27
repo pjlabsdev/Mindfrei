@@ -245,6 +245,7 @@ pub fn parse_outline(text: &str) -> Vec<Map> {
         let expanded = raw.replace('\t', "    ");
         let mut indent = expanded.len() - expanded.trim_start().len();
         let mut t = expanded.trim_start();
+        let mut boxed = lists::checkbox(t).filter(|_| t.starts_with(['☐', '☑', '☒']));
         if let Some(h) = t.strip_prefix('#') {
             let level = 1 + h.chars().take_while(|&c| c == '#').count();
             indent = (level - 1) * 1000;
@@ -253,13 +254,16 @@ pub fn parse_outline(text: &str) -> Vec<Map> {
         } else {
             if let Some(r) = t.strip_prefix("- ").or_else(|| t.strip_prefix("* ")).or_else(|| t.strip_prefix("• ")) {
                 t = r;
+                boxed = lists::checkbox(t);
             }
             // Listen unter einer Überschrift gehören zu ihr
             if let Some(b) = heading_base {
                 indent += b + 500;
             }
         }
-        lines.push(lists::Line { indent, text: t.trim_end().into(), link: None });
+        let done = boxed.map(|b| b.0);
+        let t = boxed.map_or(t, |b| b.1);
+        lines.push(lists::Line { indent, text: crate::import::marks::without_stars(t.trim_end()), link: None, done });
     }
     lists::grow(lines)
 }

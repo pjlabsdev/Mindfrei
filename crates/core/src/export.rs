@@ -136,8 +136,10 @@ pub fn safe_link(l: &str) -> Option<&str> {
 
 pub(crate) fn md_escape(t: &str) -> String {
     let mut o = String::with_capacity(t.len());
-    for c in t.chars() {
-        if matches!(c, '\\' | '*' | '_' | '[' | ']' | '`' | '<' | '>' | '#' | '~') {
+    for (i, c) in t.char_indices() {
+        // „&amp;“ im Wortlaut wäre in Markdown ein „&“
+        let entity = c == '&' && t[i..].find(';').is_some_and(|e| e < 12 && crate::mm::unescape(&t[i..=i + e]) != t[i..=i + e]);
+        if entity || matches!(c, '\\' | '*' | '_' | '[' | ']' | '`' | '<' | '>' | '#' | '~') {
             o.push('\\');
         }
         o.push(c);
@@ -225,6 +227,9 @@ pub fn opml_pages(maps: &[&Map]) -> String {
         }
         if let Some(l) = n.link.as_deref().and_then(safe_link) {
             s.push_str(&format!(" url=\"{}\"", escape(l)));
+        }
+        if n.attr(crate::model::TASK_PROGRESS) == Some("100") {
+            s.push_str(" _complete=\"true\"");
         }
         if n.children.is_empty() {
             s.push_str("/>\n");

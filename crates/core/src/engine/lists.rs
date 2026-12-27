@@ -12,6 +12,8 @@ pub(super) struct Line {
     pub indent: usize,
     pub text: String,
     pub link: Option<String>,
+    /// Kästchen davor: abgehakt oder offen
+    pub done: Option<bool>,
 }
 
 /// Teilbäume aus eingerückten Zeilen.
@@ -33,9 +35,17 @@ pub(super) fn grow(lines: impl IntoIterator<Item = Line>) -> Vec<Map> {
         stack.push((l.indent, id));
         if let Some(m) = roots.last_mut() {
             m.nodes[id].link = l.link;
+            if let Some(d) = l.done {
+                m.nodes[id].set_attr(crate::model::TASK_PROGRESS, Some(if d { "100" } else { "0" }));
+            }
         }
     }
     roots
+}
+
+/// Kästchen am Anfang eines Punkts („[x] “, „☐ “): ob es abgehakt ist, und der Text dahinter.
+pub(super) fn checkbox(t: &str) -> Option<(bool, &str)> {
+    [("[ ] ", false), ("[x] ", true), ("[X] ", true), ("☐ ", false), ("☑ ", true), ("☒ ", true)].iter().find_map(|(p, d)| t.strip_prefix(p).map(|r| (*d, r)))
 }
 
 /// Art eines Aufzählungszeichens; gleiche Art heißt gleiche Ebene.
@@ -121,7 +131,7 @@ pub(super) fn from_text(text: &str) -> Option<Vec<Line>> {
     for (l, m) in lines.iter().zip(marks) {
         let Some((mark, text)) = m else {
             open.clear();
-            out.push(Line { indent: if indented { deep(l) } else { 0 }, text: l.trim().into(), link: None });
+            out.push(Line { indent: if indented { deep(l) } else { 0 }, text: l.trim().into(), link: None, done: None });
             continue;
         };
         let level = match (mark, open.iter().position(|o| *o == mark)) {
@@ -134,7 +144,7 @@ pub(super) fn from_text(text: &str) -> Option<Vec<Line>> {
         };
         open.truncate(level);
         open.push(mark);
-        out.push(Line { indent: if indented { deep(l) } else { level.min(DEEPEST) }, text: text.into(), link: None });
+        out.push(Line { indent: if indented { deep(l) } else { level.min(DEEPEST) }, text: text.into(), link: None, done: None });
     }
     out.retain(|l| !l.text.is_empty());
     (!out.is_empty()).then_some(out)
