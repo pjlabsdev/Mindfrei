@@ -7,6 +7,7 @@ mod copies;
 #[cfg(target_os = "macos")]
 mod icloud;
 mod news;
+mod people;
 mod watch;
 pub(super) use news::News;
 pub(super) use watch::{Fresh, Watch};

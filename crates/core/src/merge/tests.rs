@@ -556,18 +556,38 @@ fn signs_say_who_is_there() {
     let d = Dir::new("zeichen");
     let f = d.file("Messe.mm");
     let own = Sign::put(&f, "Anna", "Mac").unwrap();
-    assert!(Sign::others(&f, Some(&own)).is_empty());
+    assert!(Sign::others(&f, Some(own.file())).is_empty());
     let other = Sign::put(&f, " Ben  Berg ", "Laptop").unwrap();
     Sign::put(&d.file("Anders.mm"), "Kim", "Mac").map(std::mem::forget).unwrap();
-    assert_eq!(Sign::others(&f, Some(&own)), ["Ben Berg"]);
+    let person = |uid: &str, writing| Person { name: "Ben Berg".into(), spot: Spot { uid: uid.into(), writing } };
+    assert_eq!(Sign::others(&f, Some(own.file())), [person("", false)]);
+    other.show_spot(&Spot { uid: "abc".into(), writing: true }).unwrap();
+    assert_eq!(Sign::others(&f, Some(own.file())), [person("abc", true)]);
+    let first = std::fs::read_dir(&d.0).unwrap().flatten().filter(|e| e.path().extension().is_some_and(|x| x == "mindfrei-offen")).filter(|e| std::fs::read_to_string(e.path()).unwrap().contains("Ben"));
+    assert_eq!(first.map(|e| std::fs::read_to_string(e.path()).unwrap()).collect::<Vec<_>>(), ["Ben  Berg"], "Mindfrei 0.7 liest das ganze Zeichen als Namen");
     drop(other);
+    assert!(!std::fs::read_dir(&d.0).unwrap().flatten().any(|e| e.path().extension().is_some_and(|x| x == "mindfrei-stelle")));
     // nach einem Absturz liegt das eigene Zeichen noch da
     std::mem::forget(own);
     let own = Sign::put(&f, "Anna", "Mac").unwrap();
-    assert!(Sign::others(&f, Some(&own)).is_empty());
+    assert!(Sign::others(&f, Some(own.file())).is_empty());
     for (p, yes) in [("/Users/a/Library/Mobile Documents/x.mm", true), ("/home/a/Dropbox (Firma)/x.mm", true), ("/home/a/OneDrive.mm", false), ("/home/a/x.mm", false)] {
         assert_eq!(shared_place(std::path::Path::new(p)), yes, "{p}");
     }
+}
+
+/// Per Befehl: wer da ist und an welchem Punkt.
+#[test]
+fn people_are_told_with_their_topic() {
+    let d = Dir::new("stelle");
+    let (mut a, _b) = pair(&d);
+    let f = a.path.clone().unwrap();
+    let i = a.resolve_path("0").unwrap();
+    let ben = Sign::put(&f, "Ben", "Laptop").unwrap();
+    ben.show_spot(&Spot { uid: a.map.nodes[i].uid.clone(), writing: true }).unwrap();
+    let r = run(&mut a, "inspect.nearby", json!({}));
+    assert_eq!(r["open"], json!(["Ben"]));
+    assert_eq!(r["people"], json!([{"name": "Ben", "node": "0", "text": a.map.nodes[i].text, "writing": true}]));
 }
 
 /// Quellen, Ansichten, Regeln, Summen und Eigenschaften stehen als Listen am Hauptthema.
