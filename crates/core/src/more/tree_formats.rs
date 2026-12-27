@@ -57,6 +57,15 @@ pub fn json_pages(pages: &[(String, &Map)]) -> String {
     serde_json::to_string_pretty(&v).unwrap_or_default()
 }
 
+/// Wert einer Angabe: Von Hand oder von Programmen geschrieben steht dort oft eine Zahl ohne Anführungszeichen.
+fn plain(v: &Json) -> String {
+    match v {
+        Json::String(s) => s.clone(),
+        Json::Null => String::new(),
+        v => v.to_string(),
+    }
+}
+
 /// Map aus dem eigenen JSON-Baum.
 pub fn from_json_tree(v: &Json) -> Result<Map> {
     if let Some(pages) = v["pages"].as_array().filter(|p| !p.is_empty()) {
@@ -68,7 +77,7 @@ pub fn from_json_tree(v: &Json) -> Result<Map> {
 
 fn from_one_page(v: &Json) -> Result<Map> {
     let root = v.get("root").ok_or("kein `root` im JSON")?;
-    let mut m = Map::new(root["text"].as_str().unwrap_or(""));
+    let mut m = Map::new(&plain(&root["text"]));
     fn fill(m: &mut Map, id: NodeId, v: &Json) {
         let n = &mut m.nodes[id];
         n.note = v["note"].as_str().unwrap_or("").into();
@@ -78,13 +87,13 @@ fn from_one_page(v: &Json) -> Result<Map> {
             .map(|a| a.iter().filter_map(|x| x.as_str().map(String::from)).collect())
             .unwrap_or_default();
         if let Some(o) = v["attributes"].as_object() {
-            n.attributes = o.iter().map(|(k, x)| (k.clone(), x.as_str().unwrap_or("").to_string())).collect();
+            n.attributes = o.iter().map(|(k, x)| (k.clone(), plain(x))).collect();
         }
         n.attributes.extend(v["comments"].as_array().into_iter().flatten().filter_map(|c| Some((crate::model::COMMENT.to_string(), c.as_str()?.to_string()))));
         n.color = v["color"].as_str().and_then(crate::theme::valid_color);
         n.folded = v["folded"].as_bool().unwrap_or(false);
         for c in v["children"].as_array().into_iter().flatten() {
-            let k = m.add_child(id, c["text"].as_str().unwrap_or(""));
+            let k = m.add_child(id, &plain(&c["text"]));
             crate::model::deep(|| fill(m, k, c));
         }
     }

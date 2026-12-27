@@ -53,6 +53,8 @@ pub fn parse_when(s: &str) -> Option<String> {
     let s = s.trim().replace('T', " ");
     let (d, t) = s.split_once(' ').unwrap_or((&s, "09:00"));
     let dp: Vec<u32> = d.split('-').map(|x| x.parse().ok()).collect::<Option<_>>()?;
+    // den 31. Februar gibt es nicht
+    crate::model::date_day(d)?;
     let tp: Vec<u32> = t.split(':').take(2).map(|x| x.parse().ok()).collect::<Option<_>>()?;
     match (dp.as_slice(), tp.as_slice()) {
         ([y, m, d], [h, mi]) if (1..=12).contains(m) && (1..=31).contains(d) && *h < 24 && *mi < 60 && *y > 1900 => Some(format!("{y:04}-{m:02}-{d:02} {h:02}:{mi:02}")),

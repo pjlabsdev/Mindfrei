@@ -51,7 +51,7 @@ fn points_to(n: &Node, uid: &str) -> bool {
 
 /// Führt `other` in `keep` zusammen: Unterpunkte, Tags, Symbole, Notiz, Kommentare, Angaben,
 /// Beziehungen und Links wandern mit, der Text bleibt einmal stehen.
-fn join(m: &mut Map, keep: NodeId, other: NodeId) {
+pub(crate) fn join(m: &mut Map, keep: NodeId, other: NodeId) {
     let from = m.nodes[other].clone();
     for c in from.children.clone() {
         m.reparent(c, keep);

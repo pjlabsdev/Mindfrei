@@ -2,6 +2,43 @@
 
 use super::*;
 
+/// Filter, Regeln, Ansichten und Tag-Gruppen meinen nach dem Umbenennen dasselbe Tag wie vorher.
+fn rename_in_conditions(m: &mut Map, from: &str, to: &str) {
+    fn walk(v: &mut Json, from: &str, to: &str) {
+        match v {
+            Json::Object(o) => o.iter_mut().for_each(|(k, v)| match v {
+                Json::Array(tags) if k == "tags" => {
+                    for t in tags.iter_mut().filter(|t| t.as_str().is_some_and(|t| t.eq_ignore_ascii_case(from))) {
+                        *t = json!(to);
+                    }
+                }
+                v => walk(v, from, to),
+            }),
+            Json::Array(l) => l.iter_mut().for_each(|v| walk(v, from, to)),
+            _ => {}
+        }
+    }
+    let root = m.root;
+    for key in [crate::filter::P_FILTER, crate::rules::P_RULES, crate::views::P_VIEWS] {
+        let Some(old) = m.nodes[root].prop(key).and_then(|t| serde_json::from_str::<Json>(t).ok()) else { continue };
+        let mut new = old.clone();
+        walk(&mut new, from, to);
+        if new != old {
+            m.nodes[root].set_prop(key, Some(&new.to_string()));
+        }
+    }
+    let mut groups = crate::content::tag_groups(m);
+    let mut changed = false;
+    for t in groups.iter_mut().flat_map(|g| &mut g.1).filter(|t| t.eq_ignore_ascii_case(from)) {
+        *t = to.replace([';', '=', ','], " ");
+        changed = true;
+    }
+    if changed {
+        let v: Vec<String> = groups.iter().map(|(n, t)| format!("{n}={}", t.join(","))).collect();
+        m.nodes[root].set_prop(crate::content::P_TAG_GROUPS, Some(&v.join(";")));
+    }
+}
+
 pub(super) fn specs() -> Vec<CommandSpec> {
     vec![
     // ----- Einfügen -----
@@ -210,6 +247,9 @@ pub(super) fn specs() -> Vec<CommandSpec> {
         }
         if count == 0 {
             return Err(format!("kein Punkt mit dem Tag „{from}“"));
+        }
+        if !to.is_empty() {
+            rename_in_conditions(&mut s.map, &from, &to);
         }
         Ok(json!({"changed": count}))
     }),

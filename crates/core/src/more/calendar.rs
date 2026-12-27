@@ -56,7 +56,7 @@ fn reminder(out: &mut String, map: &Map, id: NodeId, page: usize, stamp: &str) {
     line(out, &format!("UID:{}-erinnerung@mindfrei", uid(map, id, page)));
     line(out, &format!("DTSTAMP:{stamp}"));
     line(out, &format!("DTSTART:{at}"));
-    line(out, &format!("DTEND:{at}"));
+    // ohne Ende: Der Termin dauert keine Zeit, und gleich dem Beginn darf das Ende nicht sein
     line(out, &format!("SUMMARY:{}", esc(&n.text)));
     alarm(out, "PT0M");
     line(out, "END:VEVENT");

@@ -54,7 +54,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
         }
         Ok(json!({"ids": ids}))
     }),
-    cmd!("node.merge", "Themen zusammenführen", ["Start", "Punkte"], None, "{ids: [erster, weitere …], sep?: Text (Standard Zeilenumbruch)} – Text und Unterpunkte der weiteren kommen zum ersten, die weiteren entfallen", always, |s, p| {
+    cmd!("node.merge", "Themen zusammenführen", ["Start", "Punkte"], None, "{ids: [erster, weitere …], sep?: Text (Standard Zeilenumbruch)} – Text, Unterpunkte, Notizen, Tags, Kommentare und Links der weiteren kommen zum ersten, die weiteren entfallen", always, |s, p| {
         let ids = ids_param(s, p)?;
         if ids.len() < 2 {
             return Err("mindestens zwei Punkte".into());
@@ -74,7 +74,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             }
         }
         for &o in &ids[1..] {
-            if !s.map.nodes[o].alive || s.map.is_ancestor(first, o) && s.map.nodes[o].parent.is_none() {
+            if o == first || !s.map.nodes[o].alive {
                 continue;
             }
             let t = s.map.nodes[o].text.clone();
@@ -85,33 +85,8 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 }
                 cur.push_str(&t);
             }
-            let note = s.map.nodes[o].note.clone();
-            if !note.trim().is_empty() {
-                let n = &mut s.map.nodes[first].note;
-                if !n.is_empty() {
-                    n.push('\n');
-                }
-                n.push_str(&note);
-            }
-            for c in s.map.nodes[o].children.clone() {
-                if s.map.is_ancestor(c, first) || c == first {
-                    continue;
-                }
-                s.map.reparent(c, first);
-            }
-            // Beziehungen umhängen
-            for a in s.map.arrows.iter_mut() {
-                if a.from == o {
-                    a.from = first;
-                }
-                if a.to == o {
-                    a.to = first;
-                }
-            }
-            s.map.arrows.retain(|a| a.from != a.to);
-            if !s.map.is_ancestor(o, first) {
-                s.map.remove(o);
-            }
+            // Notiz, Tags, Kommentare, Bild, Beziehungen und Links wandern mit
+            crate::duplicates::join(&mut s.map, first, o);
         }
         s.sel = first;
         Ok(json!({"id": first}))
