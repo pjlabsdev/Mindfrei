@@ -157,3 +157,23 @@ pub(crate) fn command<R>(id: &str, params: Json, count: usize, part: bool, run: 
     BLOCKED.set(false);
     r
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Die eigene Zeit enthält nicht, was in inneren Schritten verging; Summen stimmen auch auf einem langsamen Rechner.
+    #[test]
+    fn inner_steps_are_not_counted_twice() {
+        let nap = || std::thread::sleep(Duration::from_millis(3));
+        let mut inner = Vec::new();
+        let ((), own, took) = measured(|| {
+            for _ in 0..2 {
+                inner.push(measured(nap));
+            }
+        });
+        let sum: Duration = inner.iter().map(|i| i.2).sum();
+        assert!(inner.iter().all(|i| i.1 == i.2 && i.2 >= Duration::from_millis(3)), "{inner:?}");
+        assert_eq!(own, took - sum);
+    }
+}

@@ -248,23 +248,23 @@ fn the_same_reason_is_written_once_per_action() {
 /// Der Kern misst, das Protokoll nennt die Dauer; ein Schritt im anderen zählt nicht doppelt.
 #[test]
 fn steps_add_up_to_the_frame() {
-    use mindfrei_core::watch::{step, task, NAMES};
+    use mindfrei_core::watch::{step, Step, NAMES};
     use std::time::Duration;
     install();
     start(None, Level::Debug);
     timed(true);
     let nap = |ms| std::thread::sleep(Duration::from_millis(ms));
     let from = last_seq();
+    // feste Zeiten: Auf einem ausgelasteten Prüfrechner dauert Warten beliebig lang
+    let done = |name, own, took, bytes: Option<usize>| times::step(&Step { name, own: Duration::from_millis(own), took: Duration::from_millis(took), single: bytes.is_some(), bytes });
     begin_frame();
-    step("Anordnung", || {
-        nap(4);
-        step("Linienführung", || nap(12));
-    });
-    task("Datei lesen", || nap(2), |()| Some(1_500_000));
+    done("Linienführung", 12, 12, None);
+    done("Anordnung", 4, 16, None);
+    done("Datei lesen", 2, 2, Some(1_500_000));
     let t = end_frame(Duration::from_millis(40), false);
     let parts = t.parts(false);
     let at = |name: &str| parts.find(name).unwrap_or_else(|| panic!("„{name}“ fehlt: {parts}"));
-    assert!(at("Oberfläche") < at("Anordnung") && at("Linienführung") < at("Anordnung"), "{parts}");
+    assert!(at("Oberfläche 22 ms") < at("Linienführung 12 ms") && at("Linienführung") < at("Anordnung 4 ms"), "{parts}");
     let line = t.of_action().unwrap();
     assert!(line.starts_with("1 Bild, 40 ms: "), "{line}");
     // einzelne Arbeiten haben eine eigene Zeile, Teile eines Bilds nicht
