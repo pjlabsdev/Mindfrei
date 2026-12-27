@@ -213,13 +213,23 @@ pub fn default_lang() -> String {
     ["LC_ALL", "LC_MESSAGES", "LANG"].iter().filter_map(|v| std::env::var(v).ok()).find(|v| !v.is_empty() && v != "C" && v != "POSIX").unwrap_or_else(|| "de".into())
 }
 
-/// Liest eine Wörterbuchdatei; ältere Wörterbücher sind in ISO-8859-1 gespeichert.
-fn read_text(p: &std::path::Path) -> Option<String> {
-    let bytes = std::fs::read(p).ok()?;
-    Some(match String::from_utf8(bytes) {
-        Ok(s) => s,
-        Err(e) => e.into_bytes().into_iter().map(char::from).collect(),
-    })
+/// Zeichensatz eines Wörterbuchs, wie ihn die Zeile `SET` der aff-Datei nennt; ohne sie ISO-8859-1.
+fn charset(aff: &[u8]) -> &'static encoding_rs::Encoding {
+    let name = aff.split(|b| *b == b'\n').find_map(|l| l.strip_prefix(b"SET ")).unwrap_or_default();
+    let name = String::from_utf8_lossy(name).trim().to_lowercase().replace("microsoft-", "");
+    encoding_rs::Encoding::for_label(name.as_bytes()).unwrap_or(encoding_rs::WINDOWS_1252)
+}
+
+/// Text einer Wörterbuchdatei: UTF-8, ältere Wörterbücher in ihrem eigenen Zeichensatz.
+fn text_of(bytes: Vec<u8>, set: &'static encoding_rs::Encoding) -> String {
+    String::from_utf8(bytes).unwrap_or_else(|e| set.decode_without_bom_handling(e.as_bytes()).0.into_owned())
+}
+
+/// Regeln und Wörter eines Wörterbuchs.
+fn read_files(aff: &std::path::Path, dic: &std::path::Path) -> Option<(String, String)> {
+    let (aff, dic) = (std::fs::read(aff).ok()?, std::fs::read(dic).ok()?);
+    let set = charset(&aff);
+    Some((text_of(aff, set), text_of(dic, set)))
 }
 
 pub struct Speller {
@@ -276,7 +286,10 @@ pub fn speller(lang: &str) -> Option<Rc<RefCell<Speller>>> {
     }
     let made = pick(lang, &available()).and_then(|d| {
         let engine = match &d.source {
-            Source::Files { aff, dic } => Engine::Hunspell(Box::new(spellbook::Dictionary::new(&read_text(aff)?, &read_text(dic)?).ok()?)),
+            Source::Files { aff, dic } => {
+                let (aff, dic) = read_files(aff, dic)?;
+                Engine::Hunspell(Box::new(spellbook::Dictionary::new(&aff, &dic).ok()?))
+            }
             #[cfg(target_os = "macos")]
             Source::System => Engine::System(Default::default()),
             #[cfg(not(target_os = "macos"))]
@@ -339,6 +352,9 @@ pub fn learn(word: &str) -> Result<(), String> {
     Ok(())
 }
 
+/// Trennstelle, die nur am Zeilenende zu sehen ist
+const SOFT_HYPHEN: char = '\u{ad}';
+
 /// Wörter eines Textes mit Byte-Lage. Zahlen, Adressen und Wörter mit Ziffern bleiben außen vor;
 /// Bindestrich-Wörter werden in ihre Teile zerlegt.
 pub fn words(text: &str) -> Vec<(usize, &str)> {
@@ -347,7 +363,7 @@ pub fn words(text: &str) -> Vec<(usize, &str)> {
         if token.contains("://") || token.contains('@') || token.starts_with("www.") {
             continue;
         }
-        for (s, w) in split_keep(token, |c: char| !(c.is_alphanumeric() || c == '\'' || c == '’')) {
+        for (s, w) in split_keep(token, |c: char| !(c.is_alphanumeric() || matches!(c, '\'' | '’' | SOFT_HYPHEN | '\u{300}'..='\u{36f}'))) {
             let w = w.trim_matches(|c| c == '\'' || c == '’');
             let s2 = s + token[s..].find(w).unwrap_or(0);
             if w.chars().count() < 2 || w.chars().any(|c| c.is_numeric()) {
@@ -391,7 +407,8 @@ pub fn wrong(sp: &Speller, ignore: &[String], w: &str) -> bool {
     if letters.len() > 1 && letters.iter().all(|c| c.is_uppercase()) {
         return false;
     }
-    !sp.check(w)
+    // das Wörterbuch kennt weder Trennstellen noch Buchstaben aus zwei Zeichen
+    !sp.check(&crate::model::composed(&w.replace(SOFT_HYPHEN, "")))
 }
 
 /// Fundstelle: Punkt, Feld (text/note), Wort und Vorschläge.

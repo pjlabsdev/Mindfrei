@@ -11,6 +11,21 @@ fn parses_common_formulas() {
     assert!(parse("a}").is_err());
     assert!(parse("\\nichtda").is_err());
     assert_eq!(to_text("\\frac{1}{2} \\pi r^2"), "(1)/(2)πr^2");
+    for (tex, text) in [
+        ("\\text{Umsatz pro Jahr} \\cdot 2", "Umsatz pro Jahr·2"),
+        ("\\text{Kosten-Plan}", "Kosten-Plan"),
+        ("\\sqrt[3]{x}", "³√(x)"),
+        ("\\sqrt[n]{a+b}", "ⁿ√(a+b)"),
+        ("x^{a+b}", "x^(a+b)"),
+        ("x_{10}", "x_10"),
+        ("\\sum_{i=1}^{n} i", "∑_(i=1)^n i"),
+        ("50\\,\\% \\& \\text{H}_2\\text{O}", "50 %&H_2O"),
+    ] {
+        assert_eq!(to_text(tex), text, "{tex}");
+    }
+    for bad in ["\\sqrt[3", "\\sqrt[3]", "\\text{a", "\\text"] {
+        assert!(parse(bad).is_err(), "{bad}");
+    }
 }
 
 #[test]

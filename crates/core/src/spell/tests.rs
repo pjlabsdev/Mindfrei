@@ -10,6 +10,29 @@ fn splits_words() {
     }
 }
 
+/// Trennstellen und Buchstaben aus zwei Zeichen, wie sie Text aus PDFs und vom Mac mitbringt.
+#[test]
+fn soft_hyphens_and_split_letters_are_no_mistakes() {
+    let dict = spellbook::Dictionary::new("SET UTF-8\n", "2\nMüller\nGarten\n").expect("Wörterbuch");
+    let sp = Speller { lang: "xx".into(), engine: Engine::Hunspell(Box::new(dict)) };
+    let t = "Mu\u{308}ller Gar\u{ad}ten Gar\u{ad}tne";
+    let bad: Vec<&str> = words(t).into_iter().map(|w| w.1).filter(|w| wrong(&sp, &[], w)).collect();
+    assert_eq!(bad, ["Gar\u{ad}tne"]);
+}
+
+#[test]
+fn old_dictionaries_name_their_letters() {
+    let dir = std::env::temp_dir().join(format!("mindfrei-woerter-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let (aff, dic) = (dir.join("x.aff"), dir.join("x.dic"));
+    for (set, word, want) in [("SET ISO8859-2\r\n", b"1\n\xb3ata".as_slice(), "łata"), ("", b"1\nGr\xfc\xdfe", "Grüße"), ("SET microsoft-cp1251\n", b"1\n\xe4\xee\xec", "дом"), ("SET UTF-8\n", "1\nGrüße".as_bytes(), "Grüße")] {
+        std::fs::write(&aff, set).unwrap();
+        std::fs::write(&dic, word).unwrap();
+        assert_eq!(read_files(&aff, &dic).unwrap().1.lines().nth(1), Some(want));
+    }
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
 #[test]
 fn picks_dictionary() {
     let d = |l: &str| Dict { lang: l.into(), source: Source::System };

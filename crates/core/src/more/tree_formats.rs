@@ -158,7 +158,7 @@ pub fn folder(path: &std::path::Path, max: usize) -> Result<Map> {
             return;
         };
         let mut entries: Vec<_> = rd.flatten().filter(|e| !e.file_name().to_string_lossy().starts_with('.')).collect();
-        entries.sort_by_key(|e| (!e.path().is_dir(), e.file_name()));
+        entries.sort_by_cached_key(|e| (!e.path().is_dir(), crate::sorting::key(&crate::model::composed(&e.file_name().to_string_lossy()))));
         for e in entries {
             if *count >= max {
                 return;

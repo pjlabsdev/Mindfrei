@@ -198,3 +198,23 @@ fn documents_carry_linked_pictures() {
     assert!(!s.dirty);
     std::fs::remove_dir_all(d).unwrap();
 }
+
+/// Der Mac setzt „ä“ in Dateinamen oft aus zwei Zeichen zusammen, die Cloud reicht sie so weiter.
+#[test]
+fn names_from_a_mac_are_ordinary_text() {
+    let d = folder("mac-namen");
+    for n in ["Pla\u{308}ne 10.txt", "pläne 2.txt", "Zeit.mm"] {
+        std::fs::write(d.join(n), "x").unwrap();
+    }
+    let mut s = Session::new(Map::new("M"));
+    s.execute("file.importFolder", json!({"path": d.join(""), "as": "branch"})).unwrap();
+    let names: Vec<&str> = s.map.preorder().into_iter().map(|i| s.map.nodes[i].text.as_str()).filter(|t| t.contains('.')).collect();
+    assert_eq!(names, ["pläne 2.txt", "Pläne 10.txt", "Zeit.mm"], "nach dem Wert der Zahl geordnet");
+    assert_eq!(s.map.search("PLÄNE").len(), 2);
+    let copy = d.join("Pla\u{308}ne (Konfliktkopie).mm");
+    std::fs::write(&copy, "x").unwrap();
+    let own = d.join("Pläne.mm");
+    assert_eq!(crate::merge::siblings(&own), [copy.clone()]);
+    assert!(crate::merge::says_conflict(&own, &copy, None));
+    let _ = std::fs::remove_dir_all(d);
+}

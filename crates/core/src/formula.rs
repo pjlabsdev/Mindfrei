@@ -42,7 +42,9 @@ const SYMBOLS: &[(&str, &str)] = &[
     ("degree", "°"), ("circ", "∘"), ("prime", "′"), ("angle", "∠"), ("perp", "⊥"), ("parallel", "∥"), ("hbar", "ħ"), ("ell", "ℓ"),
     ("mathbb{R}", "ℝ"), ("quad", "  "), ("qquad", "    "), (",", " "), (";", " "), ("!", ""), (" ", " "), ("{", "{"), ("}", "}"), ("%", "%"),
     ("langle", "⟨"), ("rangle", "⟩"), ("lfloor", "⌊"), ("rfloor", "⌋"), ("lceil", "⌈"), ("rceil", "⌉"), ("|", "‖"),
+    ("_", "_"), ("&", "&"), ("#", "#"), ("$", "$"), (":", " "), ("ast", "∗"), ("colon", ":"), ("gg", "≫"), ("ll", "≪"), ("mid", "|"), ("implies", "⇒"), ("iff", "⇔"),
     ("sin", "sin"), ("cos", "cos"), ("tan", "tan"), ("log", "log"), ("ln", "ln"), ("exp", "exp"), ("lim", "lim"), ("max", "max"), ("min", "min"),
+    ("cot", "cot"), ("arcsin", "arcsin"), ("arccos", "arccos"), ("arctan", "arctan"), ("sinh", "sinh"), ("cosh", "cosh"), ("tanh", "tanh"), ("lg", "lg"), ("det", "det"), ("dim", "dim"), ("gcd", "gcd"),
 ];
 const BIG: &[(&str, &str)] = &[("sum", "∑"), ("prod", "∏"), ("int", "∫"), ("iint", "∬"), ("oint", "∮"), ("bigcup", "⋃"), ("bigcap", "⋂")];
 
@@ -88,6 +90,39 @@ impl P<'_> {
             None => Err("Argument fehlt".into()),
         }
     }
+    /// Text in Klammern Zeichen für Zeichen, mit seinen Leerzeichen: `\text{pro Jahr}`.
+    fn words(&mut self, depth: usize) -> Result<Math, String> {
+        while self.peek() == Some(' ') {
+            self.i += 1;
+        }
+        let Some(rest) = self.s.get(self.i + 1..).filter(|_| self.peek() == Some('{')) else { return self.arg(depth).map(upright) };
+        let end = rest.iter().position(|c| *c == '}').ok_or("„{“ ohne „}“")?;
+        let inner = &rest[..end];
+        // Befehle darin versteht nur die Formel
+        if inner.iter().any(|c| matches!(c, '\\' | '{' | '^' | '_' | '$')) {
+            return self.arg(depth).map(upright);
+        }
+        self.i += end + 2;
+        Ok(Math::Text(inner.iter().collect(), false))
+    }
+    /// Wurzel, auch mit Exponent davor: `\sqrt[3]{x}`.
+    fn root(&mut self, depth: usize) -> Result<Math, String> {
+        while self.peek() == Some(' ') {
+            self.i += 1;
+        }
+        let mut degree = None;
+        if self.peek() == Some('[') {
+            let end = self.s[self.i..].iter().position(|c| *c == ']').ok_or("„[“ ohne „]“")?;
+            let mut inner = P { s: &self.s[self.i + 1..self.i + end], i: 0 };
+            degree = Some(inner.row(depth + 1, false)?);
+            self.i += end + 1;
+        }
+        let root = Math::Sqrt(Box::new(self.arg(depth)?));
+        Ok(match degree {
+            Some(d) => Math::Row(vec![Math::Scripts { base: Box::new(Math::Text(String::new(), false)), sub: None, sup: Some(Box::new(d)) }, root]),
+            None => root,
+        })
+    }
     fn atom(&mut self, depth: usize) -> Result<Math, String> {
         if depth > 40 {
             return Err("Formel zu tief verschachtelt".into());
@@ -103,11 +138,8 @@ impl P<'_> {
                         let b = self.arg(depth)?;
                         Math::Frac(Box::new(a), Box::new(b))
                     }
-                    "sqrt" => Math::Sqrt(Box::new(self.arg(depth)?)),
-                    "text" | "mathrm" | "textrm" | "operatorname" => {
-                        let a = self.arg(depth)?;
-                        upright(a)
-                    }
+                    "sqrt" => self.root(depth)?,
+                    "text" | "mathrm" | "textrm" | "operatorname" => self.words(depth)?,
                     "mathbf" | "mathit" | "boldsymbol" => self.arg(depth)?,
                     "mathbb" => {
                         let a = self.arg(depth)?;
@@ -329,8 +361,27 @@ fn place(out: &mut Vec<Piece>, pieces: Vec<Piece>, dx: f32, dy: f32) {
     }
 }
 
+/// Kleine Ziffern oben, wo es sie als Zeichen gibt: „³“ vor einer Wurzel, „¹⁴“ vor einem Element.
+fn raised(m: &Math) -> Option<String> {
+    const UP: [char; 10] = ['⁰', '¹', '²', '³', '⁴', '⁵', '⁶', '⁷', '⁸', '⁹'];
+    let t = plain(m);
+    t.chars().map(|c| if c == 'n' { Some('ⁿ') } else { c.to_digit(10).map(|d| UP[d as usize]) }).collect::<Option<String>>().filter(|t| !t.is_empty())
+}
+
 /// Formel als lesbarer Text (für Export in Textformate).
 pub fn to_text(tex: &str) -> String {
+    /// Hoch- oder Tiefgestelltes; mehrere Teile brauchen Klammern: „x^(a+b)“ ist nicht „x^a+b“.
+    fn script(sign: char, m: &Math, out: &mut String) {
+        out.push(sign);
+        let one = !matches!(m, Math::Row(v) if v.len() > 1);
+        if !one {
+            out.push('(');
+        }
+        walk(m, out);
+        if !one {
+            out.push(')');
+        }
+    }
     fn walk(m: &Math, out: &mut String) {
         match m {
             Math::Row(v) => v.iter().for_each(|c| walk(c, out)),
@@ -348,25 +399,24 @@ pub fn to_text(tex: &str) -> String {
                 out.push(')');
             }
             Math::Scripts { base, sub, sup } => {
+                if let (true, None, Some(t)) = (plain(base).is_empty() && matches!(**base, Math::Text(..)), sub, sup.as_deref().and_then(raised)) {
+                    return out.push_str(&t);
+                }
                 walk(base, out);
                 if let Some(s) = sub {
-                    out.push('_');
-                    walk(s, out);
+                    script('_', s, out);
                 }
                 if let Some(s) = sup {
-                    out.push('^');
-                    walk(s, out);
+                    script('^', s, out);
                 }
             }
             Math::Big { op, sub, sup } => {
                 out.push_str(op);
                 if let Some(s) = sub {
-                    out.push('_');
-                    walk(s, out);
+                    script('_', s, out);
                 }
                 if let Some(s) = sup {
-                    out.push('^');
-                    walk(s, out);
+                    script('^', s, out);
                 }
                 out.push(' ');
             }

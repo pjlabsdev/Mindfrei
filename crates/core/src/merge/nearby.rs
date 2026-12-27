@@ -14,12 +14,17 @@ pub const SIGN_LASTS: u64 = 15 * 60;
 /// Reste eines Absturzes räumt nach dieser Zeit weg, wer sie findet (Sekunden).
 const SIGN_LEFT: u64 = 24 * 3600;
 
+/// Name zum Vergleichen: Mac und Windows schreiben „ä“ in Dateinamen verschieden.
+fn plain(name: &std::ffi::OsStr) -> String {
+    crate::model::composed(&name.to_string_lossy()).into_owned()
+}
+
 /// Dateien, die dem Namen nach Kopien von `path` sind („Plan-LAPTOP.mm“, „Plan 2.mm“,
 /// „Plan (Konfliktkopie).mm“).
 pub fn siblings(path: &Path) -> Vec<PathBuf> {
-    let (Some(stem), Some(dir)) = (path.file_stem().map(|s| s.to_string_lossy().to_string()), path.parent()) else { return Vec::new() };
+    let (Some(stem), Some(dir)) = (path.file_stem().map(plain), path.parent()) else { return Vec::new() };
     let copy = |p: &PathBuf| {
-        let name = p.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
+        let name = p.file_stem().map(plain).unwrap_or_default();
         let rest = name.strip_prefix(stem.as_str()).and_then(|r| r.chars().next());
         p.extension().is_some_and(|e| e.eq_ignore_ascii_case("mm")) && rest.is_some_and(|c| !c.is_alphanumeric())
     };
@@ -32,7 +37,7 @@ pub fn siblings(path: &Path) -> Vec<PathBuf> {
 /// Nennt sich die Datei selbst eine Konfliktkopie von `path`? OneDrive hängt dafür nur den Namen des
 /// Rechners an: „Plan-LAPTOP.mm“. `computer`: Name dieses Rechners.
 pub fn says_conflict(path: &Path, copy: &Path, computer: Option<&str>) -> bool {
-    let name = |p: &Path| p.file_stem().map(|s| s.to_string_lossy().to_lowercase()).unwrap_or_default();
+    let name = |p: &Path| p.file_stem().map(|s| plain(s).to_lowercase()).unwrap_or_default();
     let (own, copy) = (name(path), name(copy));
     copy.strip_prefix(own.as_str()).is_some_and(|rest| {
         // „-LAPTOP“, beim zweiten Mal „-LAPTOP-2“
@@ -111,7 +116,7 @@ impl Sign {
         let Some(dir) = path.parent() else { return Vec::new() };
         let mut names = Vec::new();
         for f in std::fs::read_dir(dir).into_iter().flatten().flatten().map(|e| e.path()) {
-            let name = f.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+            let name = f.file_name().map(plain).unwrap_or_default();
             if !name.starts_with(&begins) || f.extension().is_none_or(|e| e != SIGN) || own.is_some_and(|o| o.file == f) {
                 continue;
             }
@@ -138,5 +143,5 @@ impl Drop for Sign {
 
 /// So beginnen die Namen der Zeichen zu dieser Datei. Der Punkt versteckt sie auf Mac und Linux.
 fn start(path: &Path) -> String {
-    format!(".{}.", path.file_name().unwrap_or_default().to_string_lossy())
+    format!(".{}.", plain(path.file_name().unwrap_or_default()))
 }
