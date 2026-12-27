@@ -146,3 +146,14 @@ fn kept_plan_shows_delay() {
     s.execute("task.dropPlan", json!({})).unwrap();
     assert!(baseline(&s.map.nodes[i[0]]).is_none());
 }
+
+#[test]
+fn a_mistyped_year_does_not_stall_the_plan() {
+    let day = |d: &str| crate::model::date_day(d);
+    let mut tasks: Vec<(usize, Dates)> = (1..2000).map(|i| (i, (day("2027-01-04"), day("2027-01-08")))).collect();
+    tasks.push((0, (day("2027-01-04"), day("2199-12-31"))));
+    let began = std::time::Instant::now();
+    let left = slack(&tasks, &[]);
+    assert_eq!((left[&0], left[&1]), (0, workdays_after(day("2027-01-08").unwrap(), day("2199-12-31").unwrap())));
+    assert!(left[&1] > 40_000 && began.elapsed().as_secs() < 2);
+}

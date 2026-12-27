@@ -64,6 +64,11 @@ fn span((s, e): Dates) -> Option<(i64, i64)> {
     Some((s.or(e)?, e.or(s)?))
 }
 
+/// Arbeitstage nach `day` bis einschließlich `last`.
+fn workdays_after(day: i64, last: i64) -> i64 {
+    if last > day { workdays(day + 1, last) } else { 0 }
+}
+
 /// Ursprünglicher Plan einer Aufgabe: erster und letzter Tag.
 pub fn baseline(n: &Node) -> Option<(i64, i64)> {
     let (s, e) = n.prop(P_BASELINE)?.split_once('/')?;
@@ -75,8 +80,7 @@ pub fn baseline(n: &Node) -> Option<(i64, i64)> {
 pub fn delay(n: &Node) -> Option<i64> {
     let (_, planned) = baseline(n)?;
     let (_, end) = span(dates_of(n))?;
-    let between = |a: i64, b: i64| (a + 1..=b).filter(|&d| is_workday(d)).count() as i64;
-    Some(between(planned, end) - between(end, planned))
+    Some(workdays_after(planned, end) - workdays_after(end, planned))
 }
 
 /// Tag des `n`-ten Arbeitstags ab `day` (einschließlich) in Richtung `step`.
@@ -281,7 +285,7 @@ pub fn slack(tasks: &[(NodeId, Dates)], links: &[Link]) -> HashMap<NodeId, i64> 
         }
         latest.insert(i, lf.max(end));
     }
-    spans.into_iter().map(|(i, (_, e))| (i, (e + 1..=latest[&i]).filter(|&d| is_workday(d)).count() as i64)).collect()
+    spans.into_iter().map(|(i, (_, e))| (i, workdays_after(e, latest[&i]))).collect()
 }
 
 /// Alle Aufgaben mit Datum.

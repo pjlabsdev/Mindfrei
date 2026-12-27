@@ -6,7 +6,7 @@ use super::*;
 #[cfg(target_os = "linux")]
 pub(super) mod wayland;
 
-const MAP_EXT: [&str; 11] = ["mm", "emmx", "xmind", "mmap", "itmz", "smmx", "mindnode", "mup", "opml", "md", "txt"];
+const MAP_EXT: [&str; 13] = ["mm", "emmx", "xmind", "mmap", "itmz", "smmx", "mindnode", "mup", "km", "opml", "md", "markdown", "txt"];
 /// So lange wird darauf gewartet, dass das System sagt, wo der Zeiger beim Loslassen war (Sekunden).
 const WAIT: f64 = 0.3;
 

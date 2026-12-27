@@ -229,25 +229,43 @@ impl Mindfrei {
     }
 }
 
+/// Zelle in Anführungszeichen am Anfang von `rest`: ihr Text und wo sie endet. Tabellenprogramme
+/// setzen die Zeichen nur um Umbrüche und Tabulatoren; ein einzelnes `"` am Anfang ist Text.
+fn quoted_cell(rest: &str) -> Option<(String, usize)> {
+    let body = rest.strip_prefix('"')?;
+    let mut out = String::new();
+    let mut at = 0;
+    while let Some(i) = body[at..].find('"') {
+        out.push_str(&body[at..at + i]);
+        at += i + 1;
+        if !body[at..].starts_with('"') {
+            return (body.len() == at || body[at..].starts_with(['\t', '\n'])).then_some((out, at + 1));
+        }
+        out.push('"');
+        at += 1;
+    }
+    None
+}
+
 /// Text aus der Zwischenablage in Zellen zerlegen (Tab, Zeilenumbruch, Anführungszeichen).
 pub(super) fn split_cells(text: &str) -> Vec<Vec<String>> {
-    let mut rows = vec![vec![String::new()]];
-    let mut quoted = false;
-    let mut it = text.trim_end_matches(['\r', '\n']).chars().filter(|c| *c != '\r').peekable();
-    while let Some(ch) = it.next() {
-        let Some(row) = rows.last_mut() else { break };
-        let Some(cell) = row.last_mut() else { break };
-        match ch {
-            '"' if quoted && it.peek() == Some(&'"') => {
-                it.next();
-                cell.push('"');
-            }
-            '"' if quoted => quoted = false,
-            '"' if cell.is_empty() => quoted = true,
-            '\t' if !quoted => row.push(String::new()),
-            '\n' if !quoted => rows.push(vec![String::new()]),
-            c => cell.push(c),
+    let text = text.replace('\r', "");
+    let mut rest = text.trim_end_matches('\n');
+    let mut rows = vec![Vec::new()];
+    loop {
+        let (cell, end) = quoted_cell(rest).unwrap_or_else(|| {
+            let end = rest.find(['\t', '\n']).unwrap_or(rest.len());
+            (rest[..end].to_string(), end)
+        });
+        if let Some(row) = rows.last_mut() {
+            row.push(cell);
         }
+        let mut left = rest[end..].chars();
+        match left.next() {
+            Some('\n') => rows.push(Vec::new()),
+            Some(_) => {}
+            None => return rows,
+        }
+        rest = left.as_str();
     }
-    rows
 }

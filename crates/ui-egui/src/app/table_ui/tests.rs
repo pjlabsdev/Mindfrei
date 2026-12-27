@@ -323,3 +323,12 @@ fn font_window_formats_the_marked_cells() {
     u.app.run("dialog.paragraph");
     assert!(u.app.details.is_none() && u.app.tbl.dlg.is_some());
 }
+
+#[test]
+fn cells_from_the_clipboard_keep_their_quotes() {
+    let cells = |t: &str| super::cells::split_cells(t);
+    assert_eq!(cells("\"Zoll\tB\nC\tD\n"), [["\"Zoll", "B"], ["C", "D"]], "ein einzelnes Zeichen am Anfang ist Text");
+    assert_eq!(cells("\"zwei\r\nZeilen\"\t\"er sagte \"\"ja\"\"\""), [["zwei\nZeilen", "er sagte \"ja\""]]);
+    assert_eq!(cells("5\"\t\"A\" und B\t"), [["5\"", "\"A\" und B", ""]]);
+    assert_eq!(cells("a\n\nb"), [["a"], [""], ["b"]]);
+}

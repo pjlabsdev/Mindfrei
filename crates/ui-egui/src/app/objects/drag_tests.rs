@@ -118,3 +118,31 @@ fn small_move_and_escape_change_nothing() {
     assert!(b.a.view == View::Kanban);
     assert_eq!(b.a.s.undo.len(), undo, "kein leerer Schritt im Verlauf");
 }
+
+#[test]
+fn enter_adds_the_named_column() {
+    let mut b = Board3::new();
+    let plus = b.at(crate::i18n::tr("+ Spalte")) + vec2(8.0, 6.0);
+    b.frame(vec![egui::Event::PointerMoved(plus)]);
+    b.frame(vec![button(plus, true)]);
+    b.frame(vec![button(plus, false)]);
+    b.frame(vec![]);
+    b.frame(vec![egui::Event::Text("Prüfen".into())]);
+    let enter = |pressed| egui::Event::Key { key: Key::Enter, physical_key: None, pressed, repeat: false, modifiers: Modifiers::NONE };
+    b.frame(vec![enter(true)]);
+    b.frame(vec![enter(false)]);
+    let m = &b.a.s.map;
+    assert_eq!(m.nodes[*m.nodes[m.root].children.last().unwrap()].text, "Prüfen");
+    assert!(b.a.board.new_col.is_none());
+    // ebenso der Name einer Seite: ein Klick daneben übernimmt ihn
+    b.a.page_rename = Some((0, "Plan".into()));
+    b.frame(vec![]);
+    b.frame(vec![]);
+    let away = pos2(900.0, 700.0);
+    b.frame(vec![egui::Event::PointerMoved(away)]);
+    b.frame(vec![button(away, true)]);
+    b.frame(vec![button(away, false)]);
+    b.frame(vec![]);
+    assert!(b.a.page_rename.is_none());
+    assert_eq!(b.a.s.map.page_titles()[0], "Plan");
+}

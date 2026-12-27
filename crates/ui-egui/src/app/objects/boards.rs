@@ -2,6 +2,16 @@
 
 use super::*;
 
+/// Hält ein eben gezeigtes Feld im Fokus. `true`: Enter oder ein Klick daneben hat es verlassen.
+/// Erst fragen, dann anfordern: Mit neuem Fokus gälte es nie als verlassen.
+fn keep_focus(r: &egui::Response) -> bool {
+    let left = r.lost_focus();
+    if !left && !r.has_focus() {
+        r.request_focus();
+    }
+    left
+}
+
 impl Mindfrei {
     // ---------- Seiten ----------
 
@@ -14,12 +24,12 @@ impl Mindfrei {
             if let Some((ri, name)) = &mut self.page_rename {
                 if *ri == i {
                     let r = ui.add(egui::TextEdit::singleline(name).desired_width(110.0).font(FontId::proportional(12.5)));
-                    r.request_focus();
+                    let left = keep_focus(&r);
                     let enter = ui.input(|inp| inp.key_pressed(Key::Enter));
                     let esc = ui.input(|inp| inp.key_pressed(Key::Escape));
                     if esc {
                         self.page_rename = None;
-                    } else if enter || r.lost_focus() {
+                    } else if enter || left {
                         action = Some(("page.rename", json!({"index": i, "title": name.clone()})));
                         self.page_rename = None;
                     }
@@ -332,10 +342,9 @@ impl Mindfrei {
                         ui.set_width(col_w * 0.8);
                         if let Some(name) = &mut self.board.new_col {
                             let r = ui.add(egui::TextEdit::singleline(name).hint_text(crate::i18n::tr("Name")).desired_width(col_w * 0.8));
-                            r.request_focus();
                             if ui.input(|i| i.key_pressed(Key::Escape)) {
                                 self.board.new_col = None;
-                            } else if r.lost_focus() {
+                            } else if keep_focus(&r) {
                                 if !name.trim().is_empty() {
                                     act.push(("node.addMain", json!({"text": name.trim()})));
                                 }
