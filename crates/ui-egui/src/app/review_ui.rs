@@ -35,6 +35,8 @@ pub enum Filter {
 pub struct Review {
     /// Fundstellen der laufenden Suche
     pub found: Vec<Hit>,
+    /// wonach `found` sucht; leer nach dem Wechsel des Dokuments
+    pub searched: String,
     /// Ergebnisse geschlossen: bleiben zu bis zur nächsten Suche
     pub results_closed: bool,
     /// Kommentarbereich offen

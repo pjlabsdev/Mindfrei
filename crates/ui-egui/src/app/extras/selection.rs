@@ -183,8 +183,8 @@ impl Mindfrei {
         use mindfrei_core::links::{resolve, LinkTarget};
         const OPEN: Option<&str> = Some("Link öffnen");
         let Some(l) = self.s.map.nodes.get(id).and_then(|n| n.link.clone()) else { return self.refuse(OPEN, gates::NO_LINK) };
-        let base = self.s.path.as_deref().and_then(std::path::Path::parent);
-        match resolve(&l, base) {
+        let base = self.s.folder();
+        match resolve(&l, base.as_deref()) {
             Some(LinkTarget::Topic(uid)) => {
                 if !self.jump_to_uid(&uid) {
                     self.refuse(OPEN, "Der verlinkte Punkt ist nicht mehr in der Map");

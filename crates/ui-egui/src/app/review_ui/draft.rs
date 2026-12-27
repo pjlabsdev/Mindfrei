@@ -48,6 +48,7 @@ impl Review {
         self.focus = None;
         self.balloon = None;
         self.comment = None;
+        self.searched.clear();
     }
 
     pub(super) fn draft(&self, id: NodeId, slot: Slot) -> Option<&str> {

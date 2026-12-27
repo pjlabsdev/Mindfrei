@@ -218,4 +218,32 @@ mod tests {
         assert!(Session::open(&file).unwrap().read_only, "das Kennwort bleibt");
         std::fs::remove_dir_all(&dir).unwrap();
     }
+
+    /// Scheitert „Speichern unter“, ist die geschützte Datei noch offen: Sie bleibt schreibgeschützt
+    /// und behält ihr Kennwort. Gelingt es, holt auch Rückgängig das Kennwort nicht in die Kopie.
+    #[test]
+    fn a_failed_copy_keeps_the_guard_and_undo_does_not_bring_it_to_a_copy() {
+        let dir = std::env::temp_dir().join(format!("mindfrei-schutz-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let (file, copy) = (dir.join("Plan.mm"), dir.join("Kopie.mm"));
+        let mut s = Session::new(Map::new("Plan"));
+        s.execute("file.protectChanges", json!({"password": "auf"})).unwrap();
+        s.execute("file.saveAs", json!({"path": file})).unwrap();
+        let mut o = Session::open(&file).unwrap();
+        o.execute("node.addChild", json!({"path": "", "text": "Neu"})).unwrap();
+        assert!(o.execute("file.saveAs", json!({"path": dir.join("fehlt").join("Kopie.mm")})).is_err());
+        assert!(o.read_only && is_guarded(&o.map));
+        assert!(o.execute("file.save", json!({"overwrite": true})).unwrap_err().contains("schreibgeschützt"));
+        o.execute("file.saveAs", json!({"path": copy})).unwrap();
+        for back in ["edit.undo", "edit.redo"] {
+            o.execute(back, json!({})).unwrap();
+            assert!(!is_guarded(&o.map), "{back}");
+        }
+        o.execute("file.protectChanges", json!({"password": "neu"})).unwrap();
+        o.execute("edit.undo", json!({})).unwrap();
+        o.execute("edit.redo", json!({})).unwrap();
+        assert!(is_guarded(&o.map), "ein neues Kennwort der Kopie bleibt");
+        assert!(Session::open(&file).unwrap().read_only);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 }

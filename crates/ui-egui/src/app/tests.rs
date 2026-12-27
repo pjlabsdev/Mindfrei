@@ -9,6 +9,20 @@ fn wrap_breaks_on_words() {
     assert_eq!(l, vec!["a", "b"]);
 }
 
+/// Eine lange Adresse oder ein Satz ohne Leerzeichen macht den Punkt nicht beliebig breit.
+#[test]
+fn wrap_cuts_what_has_no_spaces() {
+    let w = |s: &str| s.chars().count() as f32 * 10.0;
+    let address = "https://example.org/ordner/unterordner/noch-einer/seite.html?name=wert&zweiter=wert";
+    let l = draw::wrap_text(&format!("Siehe {address} dort"), 230.0, &w);
+    assert_eq!(l, ["Siehe", "https://example.org/", "ordner/unterordner/", "noch-einer/seite.html?", "name=wert&zweiter=wert", "dort"]);
+    let l = draw::wrap_text(&"日本語".repeat(20), 230.0, &w);
+    assert!(l.len() == 3 && l.concat() == "日本語".repeat(20) && l.iter().all(|x| w(x) <= 230.0), "{l:?}");
+    // ein langes Wort bleibt ganz
+    let word = "Donaudampfschifffahrtsgesellschaft";
+    assert_eq!(draw::wrap_text(word, 230.0, &w), [word]);
+}
+
 /// Der schnelle Umbruch (Wortbreiten schätzen, nur nahe der Grenze genau messen) bricht mit
 /// der echten Schrift genau wie das Messen jedes Zeilenanfangs.
 #[test]

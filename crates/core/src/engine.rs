@@ -118,6 +118,10 @@ pub enum UiRequest {
 pub struct Session {
     pub map: Map,
     pub path: Option<PathBuf>,
+    /// Ordner einer eingelesenen fremden Datei, solange die Mindmap noch keine eigene hat
+    pub(crate) came_from: Option<PathBuf>,
+    /// Ordner, neben denen die Datei vor „Speichern unter“ lag: ältere Stände meinen Bilder und Links dort
+    pub(crate) homes: Vec<PathBuf>,
     pub dirty: bool,
     /// war die Map vor dem jüngsten Verlaufsschritt schon ungespeichert geändert?
     pub dirty_before: bool,
@@ -137,6 +141,8 @@ pub struct Session {
     /// Die Datei hat ein Kennwort zum Ändern, das niemand eingegeben hat: Unter ihrem Namen lässt sie
     /// sich nicht speichern (siehe [`crate::props`]).
     pub read_only: bool,
+    /// Kennwort zum Ändern, das eine Kopie nicht übernommen hat: Rückgängig bringt es nicht zurück
+    pub(crate) shed_guard: Option<String>,
     /// Ein Befehl hat ein neues Dokument begonnen: die alte Map kommt nicht in den Verlauf.
     pub new_document: bool,
     /// Der letzte Befehl sollte etwas ändern und hat es nicht getan: seine Kennung und sein Punkt
@@ -186,7 +192,7 @@ mod cmd_ideas;
 mod cmd_arrange;
 mod cmd_inspect;
 mod exporting;
-pub use exporting::{export_parts, write_parts};
+pub use exporting::{export_parts, with_pictures, write_parts};
 pub(crate) use exporting::{is_text, norm_format};
 
 pub fn command_specs() -> &'static [CommandSpec] {

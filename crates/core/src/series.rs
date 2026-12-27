@@ -2,8 +2,11 @@
 //! Wochentagen, Daten, Quartalen und Buchstaben.
 
 use crate::engine::{cmd, CommandSpec, Result, Session};
-use crate::model::{date_day, NodeId};
+use crate::model::NodeId;
 use serde_json::{json, Value as Json};
+
+mod dates;
+use dates::{dates, dates_within, times};
 
 /// Namen in allen Sprachen der Oberfläche: Monate, dann Wochentage, jeweils lang und kurz.
 const NAMES: &[&[&str]] = &[
@@ -24,6 +27,8 @@ const NAMES: &[&[&str]] = &[
     &["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
 ];
 pub const MAX_COUNT: usize = 100;
+/// So viele Punkte davor zählen höchstens zur Reihe.
+const MAX_BACK: usize = 50;
 
 /// Text, in dem genau eine Stelle weiterzählt.
 struct Slot {
@@ -44,7 +49,7 @@ pub fn next(texts: &[&str], count: usize) -> Option<Vec<String>> {
         return None;
     }
     let count = count.min(MAX_COUNT);
-    dates(&texts, count).or_else(|| names(&texts, count)).or_else(|| quarters(&texts, count)).or_else(|| numbers(&texts, count)).or_else(|| letters(&texts, count))
+    dates(&texts, count).or_else(|| dates_within(&texts, count)).or_else(|| times(&texts, count)).or_else(|| names(&texts, count)).or_else(|| quarters(&texts, count)).or_else(|| numbers(&texts, count)).or_else(|| letters(&texts, count))
 }
 
 /// Gleichbleibender Abstand; ein einzelner Wert zählt um eins weiter.
@@ -57,39 +62,6 @@ fn step(v: &[i64]) -> Option<i64> {
 fn go_on(v: &[i64], count: usize) -> Option<Vec<i64>> {
     let (d, last) = (step(v)?, *v.last()?);
     (1..=count as i64).map(|i| d.checked_mul(i).and_then(|x| last.checked_add(x))).collect()
-}
-
-fn dates(texts: &[&str], count: usize) -> Option<Vec<String>> {
-    // nur ausgeschriebene Daten: „2026“ oder „0112“ ist eine Zahl
-    let iso = texts[0].contains('-');
-    if texts.iter().any(|t| !t.contains(['.', '-', '/']) || t.contains('-') != iso) {
-        return None;
-    }
-    let days: Vec<i64> = texts.iter().map(|t| date_day(t)).collect::<Option<_>>()?;
-    let parts = |day: i64| -> Option<(i64, i64, i64)> {
-        let t = crate::plan::day_iso(day);
-        let mut p = t.split('-').map(|x| x.parse().ok());
-        Some((p.next()??, p.next()??, p.next()??))
-    };
-    let ymd: Vec<(i64, i64, i64)> = days.iter().map(|&d| parts(d)).collect::<Option<_>>()?;
-    let months: Vec<i64> = ymd.iter().map(|p| p.0 * 12 + p.1 - 1).collect();
-    let show = |(y, m, d): (i64, i64, i64)| {
-        let short = texts[0].rsplit(['.', '/', '-']).next().is_some_and(|x| x.len() == 2) && !iso;
-        let year = if short { format!("{:02}", y.rem_euclid(100)) } else { format!("{y:04}") };
-        let sep = if texts[0].contains('/') { "/" } else { "." };
-        let zero = !texts.iter().any(|t| t.split(['.', '/']).take(2).any(|p| p.trim().len() == 1));
-        match (iso, zero) {
-            (true, _) => format!("{y:04}-{m:02}-{d:02}"),
-            (_, true) => format!("{d:02}{sep}{m:02}{sep}{year}"),
-            _ => format!("{d}{sep}{m}{sep}{year}"),
-        }
-    };
-    // immer derselbe Tag im Monat: monatlich weiter, am Monatsende der letzte
-    if texts.len() > 1 && ymd.iter().all(|p| p.2 == ymd[0].2) && step(&months).is_some() {
-        let last = |y: i64, m: i64| (28..=31).rev().find(|d| date_day(&format!("{y:04}-{m:02}-{d:02}")).is_some()).unwrap_or(28);
-        return Some(go_on(&months, count)?.into_iter().map(|n| (n.div_euclid(12), n.rem_euclid(12) + 1)).map(|(y, m)| show((y, m, ymd[0].2.min(last(y, m))))).collect());
-    }
-    go_on(&days, count)?.into_iter().map(|d| parts(d).map(show)).collect()
 }
 
 /// Wort im Text, das in einer Liste von Namen steht: Stelle und Nummer.
@@ -110,6 +82,9 @@ fn names(texts: &[&str], count: usize) -> Option<Vec<String>> {
     NAMES.iter().find_map(|list| {
         let found: Vec<(Slot, i64)> = texts.iter().map(|t| word_in(t, list)).collect::<Option<_>>()?;
         let (n, last) = (list.len() as i64, found.last()?);
+        let year = |s: &Slot| number_in(&s.after).filter(|y| n == 12 && (1000..=9999).contains(&y.1));
+        // steht überall ein Jahr dabei, zählen Jahr und Monat zusammen
+        let years: Option<Vec<i64>> = found.iter().map(|(s, _)| year(s).map(|y| y.1)).collect();
         // über das Ende der Woche oder des Jahres hinaus weiterzählen
         let mut v: Vec<i64> = Vec::new();
         for (_, i) in &found {
@@ -123,13 +98,16 @@ fn names(texts: &[&str], count: usize) -> Option<Vec<String>> {
         if back {
             v = found.iter().map(|f| f.1).collect();
         }
+        if let Some(years) = years {
+            v = found.iter().zip(years).map(|(f, y)| y * 12 + f.1).collect();
+        }
         // eine kurze Angabe mitten im Satz („Do it“) ist kein Wochentag
         let short = list[0].chars().count() <= 3;
         if short && found.iter().any(|(s, _)| s.before.chars().chain(s.after.chars()).any(char::is_alphabetic)) {
             return None;
         }
         let upper = texts[0][found[0].0.before.len()..].chars().next().is_some_and(char::is_uppercase);
-        let year = number_in(&last.0.after).filter(|y| n == 12 && (1000..=9999).contains(&y.1));
+        let year = year(&last.0);
         let turn = v.last()?.div_euclid(n);
         let next = go_on(&v, count)?;
         Some(next.into_iter().map(|i| {
@@ -247,9 +225,11 @@ pub fn members(s: &Session, ids: &[NodeId]) -> Result<Vec<NodeId>> {
         return Ok(row.iter().copied().filter(|c| ids.contains(c)).collect());
     }
     let at = row.iter().position(|&c| c == first).unwrap_or(0);
+    // für den Abstand reichen wenige Glieder; unter Tausenden Punkten wäre die ganze Reihe zu teuer
+    let start = at.saturating_sub(MAX_BACK);
     let text = |i: usize| s.map.nodes[row[i]].text.as_str();
     let mut from = at;
-    while from > 0 {
+    while from > start {
         let texts: Vec<&str> = (from - 1..=at).map(text).collect();
         // zwei Texte bilden von selbst nur eine Reihe, wenn der eine den anderen voraussagt oder ihm gleicht
         let pair = || shape(texts[0]) == shape(texts[1]) || next(&texts[..1], 1).is_some_and(|n| n[0] == texts[1]);
@@ -333,6 +313,16 @@ mod tests {
             (&["31.1.2027", "31.3.2027"], &["31.5.2027", "31.7.2027"]),
             (&["2026-12-26"], &["2026-12-27", "2026-12-28"]),
             (&["01.11.26", "01.12.26"], &["01.01.27", "01.02.27"]),
+            (&["Januar 2026", "Januar 2028"], &["Januar 2030", "Januar 2032"]),
+            (&["März 2026", "März 2025"], &["März 2024", "März 2023"]),
+            (&["Mo 5.1.2026"], &["Di 6.1.2026", "Mi 7.1.2026"]),
+            (&["Montag, 05.01.2026", "Montag, 12.01.2026"], &["Montag, 19.01.2026", "Montag, 26.01.2026"]),
+            (&["Treffen 31.12.2026, 10 Uhr"], &["Treffen 01.01.2027, 10 Uhr", "Treffen 02.01.2027, 10 Uhr"]),
+            (&["23:00"], &["00:00", "01:00"]),
+            (&["8:00 Uhr", "8:30 Uhr"], &["9:00 Uhr", "9:30 Uhr"]),
+            (&["08:00–10:00 Aufbau"], &["10:00–12:00 Aufbau", "12:00–14:00 Aufbau"]),
+            (&["10:00", "09:00"], &["08:00", "07:00"]),
+            (&["Plan 1:50"], &["Plan 1:51", "Plan 1:52"]),
             (&["Phase A", "Phase B"], &["Phase C", "Phase D"]),
             (&["3", "2"], &["1", "0"]),
         ] {
@@ -341,6 +331,18 @@ mod tests {
         for no in [&["Idee"][..], &["", "1"], &["Woche 1", "Teil 2"], &["1", "2", "4"], &[], &["Do it now"], &["1", "0"], &["9223372036854775807"]] {
             assert_eq!(next(no, 2), None, "{no:?}");
         }
+    }
+
+    #[test]
+    fn long_lists_are_read_from_the_end_only() {
+        let mut m = Map::new("Plan");
+        for i in 1..=3000 {
+            m.add_child(m.root, &format!("Woche {i}"));
+        }
+        let s = Session::new(m);
+        let last = *s.map.nodes[s.map.root].children.last().unwrap();
+        assert_eq!(members(&s, &[last]).unwrap().len(), MAX_BACK + 1);
+        assert_eq!(preview(&s, &[last], 1).unwrap().1, ["Woche 3001"]);
     }
 
     #[test]

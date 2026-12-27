@@ -34,6 +34,21 @@ fn of_session(mm: &std::path::Path) -> bool {
     mm.file_name().is_some_and(|n| n.to_string_lossy().starts_with("sitzung-"))
 }
 
+/// Inhalt der Begleitdatei: das Original und die Prüfsumme des Inhalts, den die Sitzung darin zuletzt kannte.
+fn meta_text(orig: &str, print: Option<u64>) -> String {
+    print.map_or(orig.to_string(), |p| format!("{orig}\n{p:016x}"))
+}
+
+fn read_meta(mm: &std::path::Path) -> (String, Option<u64>) {
+    let text = std::fs::read_to_string(mm.with_extension("txt")).unwrap_or_default();
+    let print = text.rsplit_once('\n').filter(|(_, p)| p.len() == 16).and_then(|(orig, p)| Some((orig.to_string(), u64::from_str_radix(p, 16).ok()?)));
+    match print {
+        Some((orig, p)) => (orig, Some(p)),
+        // Sicherungen älterer Versionen
+        None => (text, None),
+    }
+}
+
 thread_local! {
     /// Sicherungen, nach denen dieser Lauf schon gefragt hat
     static ASKED: std::cell::RefCell<Vec<PathBuf>> = const { std::cell::RefCell::new(Vec::new()) };
@@ -162,7 +177,7 @@ impl Mindfrei {
         let written = self.s.file_bytes().and_then(|b| std::fs::write(&tmp, b).and_then(|()| std::fs::rename(&tmp, &mm)).map_err(|e| e.to_string()));
         if crate::devlog::check("Sicherungskopie", written).is_some() {
             let orig = self.s.path.as_ref().map(|p| p.to_string_lossy().to_string()).unwrap_or_default();
-            crate::devlog::check("Sicherungskopie", std::fs::write(&meta, orig));
+            crate::devlog::check("Sicherungskopie", std::fs::write(&meta, meta_text(&orig, self.s.disk_print())));
             self.backup_written = true;
         }
     }
@@ -248,8 +263,7 @@ impl Mindfrei {
             Some(mm)
         });
         if let Some(mm) = next {
-            let orig = std::fs::read_to_string(mm.with_extension("txt")).unwrap_or_default();
-            self.recovery = Some(orig);
+            self.recovery = Some(read_meta(&mm).0);
             self.recovery_file = Some(mm);
         }
     }
@@ -370,6 +384,10 @@ impl Mindfrei {
         self.s = s;
         self.s.path = if orig.is_empty() { None } else { Some(PathBuf::from(orig)) };
         self.s.dirty = true;
+        // hat inzwischen jemand anders in die Datei gespeichert, fragt Mindfrei beim Speichern
+        if let (Some(path), Some(print)) = (self.s.path.clone(), self.recovery_file.as_deref().and_then(|mm| read_meta(mm).1)) {
+            self.s.last_knew(path, print);
+        }
         self.after_document_change();
         self.status = "Wiederhergestellt – bitte speichern".into();
     }
@@ -396,6 +414,34 @@ mod tests {
             assert_eq!(of_session(std::path::Path::new(&name)), name.starts_with("sitzung"));
         }
         assert_eq!(pid_of(std::path::Path::new("Plan.mm")), None);
+    }
+
+    #[test]
+    fn a_restored_backup_does_not_overwrite_what_others_saved() {
+        let d = std::env::temp_dir().join(format!("mindfrei-fortsetzen-{}", std::process::id()));
+        std::fs::create_dir_all(&d).unwrap();
+        let (file, mm) = (d.join("Plan.mm"), d.join("sicherung.mm"));
+        let mut mine = Session::new(Map::new("Plan"));
+        mine.save_to(file.clone()).unwrap();
+        let mut theirs = Session::open(&file).unwrap();
+        mine.execute("node.addMain", json!({"text": "von mir"})).unwrap();
+        std::fs::write(&mm, mine.file_bytes().unwrap()).unwrap();
+        std::fs::write(mm.with_extension("txt"), meta_text(&file.to_string_lossy(), mine.disk_print())).unwrap();
+        theirs.execute("node.addMain", json!({"text": "von Anna"})).unwrap();
+        theirs.save_to(file.clone()).unwrap();
+
+        let mut a = super::super::super::headless::app(Map::new("Leer"));
+        let (orig, print) = read_meta(&mm);
+        assert_eq!((orig.as_str(), print), (&*file.to_string_lossy(), mine.disk_print()));
+        a.recovery = Some(orig);
+        a.recovery_file = Some(mm.clone());
+        a.resolve_recovery(Decision::Accept);
+        assert!(!a.save(false) && a.disk_conflict && a.disk_merge, "erst fragen, Zusammenführen geht");
+        assert_eq!(Session::open(&file).unwrap().map, theirs.map);
+        // Begleitdatei einer älteren Version: nur der Pfad
+        std::fs::write(mm.with_extension("txt"), "/x/Plan.mm").unwrap();
+        assert_eq!(read_meta(&mm), ("/x/Plan.mm".to_string(), None));
+        std::fs::remove_dir_all(d).unwrap();
     }
 
     #[test]

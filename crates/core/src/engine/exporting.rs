@@ -22,10 +22,26 @@ pub fn export_parts(s: &Session, fmt: &str, sel: &export::Selection) -> Result<V
         // PowerPoint zeigt ein Bild der gewählten Ansicht, wenn ein Zeichenkern da ist
         let pngs = if fmt == "pptx" { renderer().and_then(|r| r(s, "png", &sel.one_per_page()).ok()) } else { None };
         let (map, scope) = sel.for_document(fmt).apply(&s.map, true)?;
-        Ok(vec![export::document(&map, fmt, scope, pngs.as_deref())?])
+        Ok(vec![export::document(&with_pictures(s, map, fmt), fmt, scope, pngs.as_deref())?])
     } else {
         Err(format!("unbekanntes Format „{fmt}“ (md, opml, html, mm, txt, docx, xlsx, pptx, xmind, mmap, json, km, ics, csv, enex, png, jpg, bmp, tiff, webp, gif, svg, pdf, eps, ps)"))
     }
+}
+
+/// Word, XMind und HTML tragen ihre Bilder in sich: verknüpfte Bilddateien werden dafür eingelesen.
+/// Eine, die es nicht mehr gibt, fehlt dort.
+pub fn with_pictures(s: &Session, mut map: Map, fmt: &str) -> Map {
+    if matches!(fmt, "docx" | "xmind" | "html") {
+        let mut read: std::collections::HashMap<String, Option<std::sync::Arc<str>>> = Default::default();
+        let pages = map.pages.iter_mut().flat_map(|p| p.map.nodes.iter_mut());
+        for n in map.nodes.iter_mut().chain(pages) {
+            let Some(key) = n.image.as_deref().filter(|k| !k.contains("://") && !crate::media::is_embedded(k) && !crate::media::is_clipart(k)) else { continue };
+            if let Some(data) = read.entry(key.to_string()).or_insert_with_key(|k| embed_image(s, k).ok().map(Into::into)) {
+                n.image = Some(data.clone());
+            }
+        }
+    }
+    map
 }
 
 /// Fertige Inhalte unter `path` ablegen (bei mehreren Teilen `-1`, `-2` …). Die eigene Datei der

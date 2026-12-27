@@ -37,18 +37,7 @@ pub(in crate::app) fn month_name(m: u32) -> &'static str {
     crate::i18n::tr(["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"][(m.max(1) - 1) as usize % 12])
 }
 
+/// Heute nach der Uhr dieses Rechners.
 pub(in crate::app) fn today_days() -> Option<i64> {
-    #[cfg(not(target_arch = "wasm32"))]
-    {
-        let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).ok()?.as_secs() as i64;
-        // Ortszeit Mitteleuropa grob: Winter +1 h, Sommer +2 h (genügt für die Heute-Linie)
-        let day = secs / 86400;
-        let (_, m, _) = civil(day);
-        let off = if (4..=9).contains(&m) { 7200 } else { 3600 };
-        Some((secs + off) / 86400)
-    }
-    #[cfg(target_arch = "wasm32")]
-    {
-        None
-    }
+    Some(crate::model::today_day()).filter(|d| *d > 0)
 }

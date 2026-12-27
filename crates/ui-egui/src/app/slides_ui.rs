@@ -55,22 +55,18 @@ impl Mindfrei {
         true
     }
 
-    /// Indizes der eigenen Folien, die gezeigt werden (Thema gibt es noch); ohne eigene Folien
-    /// die automatische Folge 0, 1, 2 …
-    fn slide_indices(&self) -> Vec<usize> {
-        let own = slides::slides(&self.s.map);
-        if own.is_empty() {
-            (0..slides::shown(self.result_map().as_deref().unwrap_or(&self.s.map)).len()).collect()
-        } else {
-            own.iter().enumerate().filter(|(_, s)| slides::node_of(&self.s.map, &s.node).is_some()).map(|(i, _)| i).collect()
-        }
+    /// Nummern der gezeigten Folien für die Befehle `slide.*`. Ohne Markierungen fehlen Folien, deren
+    /// Thema als gelöscht markiert ist; die Befehle zählen sie noch mit.
+    fn slide_indices(&self, list: &[slides::Shown]) -> Vec<usize> {
+        let mut all = slides::shown(&self.s.map).into_iter().enumerate();
+        list.iter().map_while(|x| all.find(|(_, y)| x == y).map(|(i, _)| i)).collect()
     }
 
     /// Folienleiste: Liste der Folien mit Werkzeugen.
     pub(super) fn slide_panel(&mut self, ui: &mut Ui, k: &Tok) {
         let list = slides::shown(self.result_map().as_deref().unwrap_or(&self.s.map));
         let own = !slides::slides(&self.s.map).is_empty();
-        let idx = self.slide_indices();
+        let idx = self.slide_indices(&list);
         if syslook::pane_title(ui, "Folien", Some(list.len()), "Folienleiste schließen", |_, _| {}) {
             self.slides.open = false;
         }

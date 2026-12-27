@@ -243,6 +243,9 @@ impl Session {
     /// Ein Stand aus dem Verlauf, ergänzt um alles, was seitdem von anderen kam: Rückgängig nimmt nur
     /// eigene Schritte zurück. `merges`: so viele fremde Fassungen enthält er schon.
     pub(crate) fn caught_up(&self, mut map: Map, merges: usize) -> Map {
+        if self.shed_guard.is_some() && crate::props::get(&map, crate::props::P_MODIFY) == self.shed_guard.as_deref() {
+            crate::props::put(&mut map, crate::props::P_MODIFY, None);
+        }
         map.adopt_uids(&self.map, &self.line);
         // was sich im eigenen Schritt und in der fremden Fassung geändert hat, gilt wie dort
         let mut how = How { mine_newer: false, mine_first: false, mine: By::default(), theirs: By::default(), mark: false };
@@ -252,6 +255,9 @@ impl Session {
             if let Ok((m, _)) = merge(&map, t.base.as_ref(), &t.theirs, &how, Some(&self.map)) {
                 map = m;
             }
+        }
+        for old in &self.homes {
+            crate::links::rehome(&mut map, old, self.folder().as_deref());
         }
         map
     }

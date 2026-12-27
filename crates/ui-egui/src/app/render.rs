@@ -12,6 +12,13 @@ pub(super) const FONT_SYMBOLS: &[u8] = include_bytes!("../../../../assets/fonts/
 
 #[cfg(not(target_arch = "wasm32"))]
 mod fallback;
+#[cfg(not(target_arch = "wasm32"))]
+mod pdf;
+
+#[cfg(not(target_arch = "wasm32"))]
+pub(super) use pdf::{render_pdf_multi, titled_pdf};
+#[cfg(all(test, not(target_arch = "wasm32")))]
+pub(super) use pdf::render_pdf_pages;
 
 /// Schriften und Regeln, um dieses SVG umzuwandeln.
 #[cfg(not(target_arch = "wasm32"))]
@@ -23,6 +30,13 @@ pub(super) fn svg_options_for(svg: &str) -> resvg::usvg::Options<'static> {
         return fallback::options(db);
     }
     resvg::usvg::Options { fontdb: db.clone(), ..Default::default() }
+}
+
+/// Das SVG, gelesen mit den Schriften des Exports.
+#[cfg(not(target_arch = "wasm32"))]
+pub(super) fn svg_tree(svg: &str) -> Result<resvg::usvg::Tree, String> {
+    let svg = fallback::one_by_one(svg);
+    resvg::usvg::Tree::from_str(&svg, &svg_options_for(&svg)).map_err(|e| e.to_string())
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -159,7 +173,7 @@ pub fn render_png(svg: &str) -> Result<Vec<u8>, String> {
 /// PNG mit `scale` Bildpunkten je Einheit; sehr große Blätter werden gröber, damit der Speicher reicht.
 #[cfg(not(target_arch = "wasm32"))]
 pub(super) fn render_png_at(svg: &str, scale: f32) -> Result<Vec<u8>, String> {
-    let tree = resvg::usvg::Tree::from_str(svg, &svg_options_for(svg)).map_err(|e| e.to_string())?;
+    let tree = svg_tree(svg)?;
     let size = tree.size();
     let most = (100.0e6 / (size.width() * size.height()).max(1.0)).sqrt();
     let scale = scale.min(16000.0 / size.width().max(size.height())).min(most.max(2.0));
@@ -206,112 +220,13 @@ pub(super) fn with_headless<R>(s: &Session, f: impl FnOnce(&mut Mindfrei, &egui:
         let mut out = ctx.run_ui(egui::RawInput::default(), |_| {});
         out.textures_delta.clear();
         app.s = s.clone();
-        *app.images.base.borrow_mut() = s.path.as_ref().and_then(|p| p.parent()).map(PathBuf::from);
+        *app.images.base.borrow_mut() = s.folder();
         app.load_map_fonts_now(&ctx);
         f(&mut app, &ctx)
     });
     // die Hilfs-App stellt die Sprache auf die des Systems – die gewählte wiederherstellen
     crate::i18n::set(Some(lang));
     r
-}
-
-/// PDF mit einer Seite je Blatt: das SVG über alle Blätter wird einmal eingebettet und auf jeder
-/// Seite passend verschoben gezeigt.
-#[cfg(not(target_arch = "wasm32"))]
-pub fn render_pdf_pages(svg: &str, sheets: &crate::page::Sheets) -> Result<Vec<u8>, String> {
-    render_pdf_multi(&[(svg.to_string(), *sheets)])
-}
-
-/// Ein PDF aus mehreren Mindmap-Seiten, jede auf ihren Blättern.
-#[cfg(not(target_arch = "wasm32"))]
-pub fn render_pdf_multi(parts: &[(String, crate::page::Sheets)]) -> Result<Vec<u8>, String> {
-    use pdf_writer::{Content, Finish, Name, Pdf, Rect as PRect, Ref};
-    match parts {
-        [] => return Err("nichts zu exportieren".into()),
-        [(svg, sheets)] if sheets.count() <= 1 => return render_pdf(svg),
-        _ => {}
-    }
-    let mut alloc = Ref::new(1);
-    let catalog = alloc.bump();
-    let tree_id = alloc.bump();
-    /// (Seite, Inhalt, Name des SVG, Transformation, Seitengröße)
-    type PdfPage = (Ref, Ref, String, [f32; 6], (f32, f32));
-    let mut pages: Vec<PdfPage> = Vec::new();
-    let mut chunks = Vec::new();
-    let mut names: Vec<(String, Ref)> = Vec::new();
-    for (k, (svg, sheets)) in parts.iter().enumerate() {
-        let tree = svg2pdf::usvg::Tree::from_str(svg, &svg_options_for(svg)).map_err(|e| e.to_string())?;
-        let size = tree.size();
-        let (chunk, svg_ref) = svg2pdf::to_chunk(&tree, svg2pdf::ConversionOptions::default()).map_err(|e| format!("{e:?}"))?;
-        let mut map = std::collections::HashMap::new();
-        let chunk = chunk.renumber(|old| *map.entry(old).or_insert_with(|| alloc.bump()));
-        let svg_id = *map.get(&svg_ref).ok_or("SVG fehlt im PDF")?;
-        let name = format!("S{}", k + 1);
-        names.push((name.clone(), svg_id));
-        chunks.push(chunk);
-        if sheets.count() <= 1 {
-            let (w, h) = (size.width(), size.height());
-            pages.push((alloc.bump(), alloc.bump(), name, [w, 0.0, 0.0, h, 0.0, 0.0], (w, h)));
-            continue;
-        }
-        let (pw, ph) = sheets.page;
-        let (w, h) = (sheets.cols as f32 * pw, sheets.rows as f32 * ph);
-        for r in 0..sheets.rows {
-            for c in 0..sheets.cols {
-                // PDF zählt von unten: Zeile 0 ist die oberste
-                let dy = -((sheets.rows - 1 - r) as f32) * ph;
-                pages.push((alloc.bump(), alloc.bump(), name.clone(), [w, 0.0, 0.0, h, -(c as f32) * pw, dy], (pw, ph)));
-            }
-        }
-    }
-    let mut pdf = Pdf::new();
-    pdf.catalog(catalog).pages(tree_id);
-    pdf.pages(tree_id).kids(pages.iter().map(|p| p.0)).count(pages.len() as i32);
-    for (page_id, content_id, name, tf, (pw, ph)) in &pages {
-        let svg_id = names.iter().find(|(n, _)| n == name).map(|x| x.1).ok_or("SVG fehlt im PDF")?;
-        let mut page = pdf.page(*page_id);
-        page.media_box(PRect::new(0.0, 0.0, *pw, *ph));
-        page.parent(tree_id);
-        page.contents(*content_id);
-        page.resources().x_objects().pair(Name(name.as_bytes()), svg_id);
-        page.finish();
-        let mut content = Content::new();
-        content.transform(*tf).x_object(Name(name.as_bytes()));
-        pdf.stream(*content_id, &content.finish());
-    }
-    for chunk in &chunks {
-        pdf.extend(chunk);
-    }
-    Ok(pdf.finish())
-}
-
-/// Gibt dem PDF Gliederung, Sprache und einen Titel, den Anzeigeprogramme statt des Dateinamens im Fenster zeigen. Gelingt das
-/// nicht, bleibt das PDF, wie es ist.
-#[cfg(not(target_arch = "wasm32"))]
-pub(super) fn titled_pdf(pdf: Vec<u8>, title: &str, doc_props: &mindfrei_core::props::DocProps, tags: &[pdf_tags::Tag], lang: &str) -> Vec<u8> {
-    use lopdf::{dictionary, text_string, Document, Object};
-    let with_title = || -> lopdf::Result<Vec<u8>> {
-        let mut doc = Document::load_mem(&pdf)?;
-        let mut about = dictionary! { "Title" => text_string(title), "Creator" => text_string("Mindfrei") };
-        for (key, v) in [("Author", &doc_props.author), ("Subject", &doc_props.subject), ("Keywords", &doc_props.keywords)] {
-            if !v.is_empty() {
-                about.set(key, text_string(v));
-            }
-        }
-        let info = doc.add_object(about);
-        doc.trailer.set("Info", info);
-        doc.catalog_mut()?.set("ViewerPreferences", dictionary! { "DisplayDocTitle" => Object::Boolean(true) });
-        pdf_tags::apply(&mut doc, tags, lang)?;
-        let mut out = Vec::with_capacity(pdf.len() + 512);
-        doc.save_to(&mut out)?;
-        Ok(out)
-    };
-    with_title().unwrap_or(pdf)
-}
-
-pub fn render_pdf(svg: &str) -> Result<Vec<u8>, String> {
-    let tree = svg2pdf::usvg::Tree::from_str(svg, &svg_options_for(svg)).map_err(|e| e.to_string())?;
-    svg2pdf::to_pdf(&tree, svg2pdf::ConversionOptions::default(), svg2pdf::PageOptions::default()).map_err(|e| format!("{e:?}"))
 }
 
 thread_local! {

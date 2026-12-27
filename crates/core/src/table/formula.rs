@@ -19,7 +19,7 @@ pub fn cell_name(r: usize, c: usize) -> String {
     format!("{s}{}", r + 1)
 }
 
-fn parse_cell(s: &str) -> Option<(usize, usize)> {
+pub(super) fn parse_cell(s: &str) -> Option<(usize, usize)> {
     let split = s.find(|c: char| c.is_ascii_digit())?;
     let (l, d) = s.split_at(split);
     if l.is_empty() || l.len() > 2 || !l.chars().all(|c| c.is_ascii_uppercase()) {
@@ -30,7 +30,7 @@ fn parse_cell(s: &str) -> Option<(usize, usize)> {
 }
 
 /// Zeile und Spalte
-type At = (usize, usize);
+pub(super) type At = (usize, usize);
 
 struct Parser<'a> {
     src: Vec<char>,
@@ -315,14 +315,24 @@ impl Table {
     pub fn recalc(&mut self) -> usize {
         let all: Vec<((usize, usize), String, Option<String>)> = self.fmt.cells.iter().filter_map(|(k, f)| f.formula.clone().map(|x| (*k, x, f.number.clone()))).collect();
         let mut failed = 0;
-        // zweimal, damit Formeln auch Ergebnisse weiter unten verwenden können
-        for _ in 0..2 {
+        let before = self.cells.clone();
+        // so oft, bis sich nichts mehr ändert: Formeln können Ergebnisse weiter unten verwenden
+        for turn in 0.. {
+            let old = self.cells.clone();
             failed = 0;
             for ((r, c), f, n) in &all {
                 match eval(self, (*r, *c), f) {
                     Ok((v, de)) => self.cells[*r][*c] = format_as(v, n.as_deref().unwrap_or(""), de),
                     Err(_) => failed += 1,
                 }
+            }
+            if self.cells == old {
+                break;
+            }
+            if turn > all.len() {
+                // sie rechnen im Kreis: dann bleibt alles, wie es war
+                self.cells = before;
+                return all.len();
             }
         }
         failed

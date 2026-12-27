@@ -136,13 +136,20 @@ pub fn safe_link(l: &str) -> Option<&str> {
 
 pub(crate) fn md_escape(t: &str) -> String {
     let mut o = String::with_capacity(t.len());
-    for c in t.chars() {
-        if matches!(c, '\\' | '*' | '_' | '[' | ']' | '`' | '<' | '>' | '#') {
+    for (i, c) in t.char_indices() {
+        // „&amp;“ im Wortlaut wäre in Markdown ein „&“
+        let entity = c == '&' && t[i..].find(';').is_some_and(|e| e < 12 && crate::mm::unescape(&t[i..=i + e]) != t[i..=i + e]);
+        if entity || matches!(c, '\\' | '*' | '_' | '[' | ']' | '`' | '<' | '>' | '#' | '~') {
             o.push('\\');
         }
         o.push(c);
     }
     o
+}
+
+/// Inhalt einer Zelle in einer Zeile mit `|`.
+pub(crate) fn md_cell(t: &str) -> String {
+    md_escape(t).replace('|', "\\|").replace('\n', "<br>")
 }
 
 pub fn markdown(map: &Map) -> String {
@@ -185,7 +192,7 @@ pub fn markdown(map: &Map) -> String {
                 s.push_str(&format!("{pad}${}$\n", f.replace('$', "\\$")));
             }
             if let Some(t) = &n.table {
-                let cell = |c: &String| md_escape(c).replace('|', "\\|").replace('\n', "<br>");
+                let cell = |c: &String| md_cell(c);
                 for (i, row) in t.iter().enumerate() {
                     s.push_str(&format!("{pad}| {} |\n", row.iter().map(cell).collect::<Vec<_>>().join(" | ")));
                     if i == 0 {
@@ -225,6 +232,9 @@ pub fn opml_pages(maps: &[&Map]) -> String {
         }
         if let Some(l) = n.link.as_deref().and_then(safe_link) {
             s.push_str(&format!(" url=\"{}\"", escape(l)));
+        }
+        if n.attr(crate::model::TASK_PROGRESS) == Some("100") {
+            s.push_str(" _complete=\"true\"");
         }
         if n.children.is_empty() {
             s.push_str("/>\n");
@@ -270,6 +280,9 @@ fn rest_html(n: &crate::model::Node) -> String {
 pub fn html(map: &Map) -> String {
     html_pages(&[map])
 }
+
+/// Fußzeile der HTML-Seite.
+pub(crate) const HTML_FOOT: &str = "Erstellt mit Mindfrei";
 
 /// HTML-Seite mit allen angegebenen Mindmap-Seiten untereinander.
 pub fn html_pages(maps: &[&Map]) -> String {
@@ -331,7 +344,7 @@ pub fn html_pages(maps: &[&Map]) -> String {
         s.push_str(&rest_html(root));
         walk(map, map.root, &mut s);
     }
-    s.push_str("<p style=\"color:#b0b0b0;font-size:.8em;margin-top:40px\">Erstellt mit Mindfrei</p>\n</body></html>\n");
+    s.push_str(&format!("<p style=\"color:#b0b0b0;font-size:.8em;margin-top:40px\">{HTML_FOOT}</p>\n</body></html>\n"));
     s
 }
 

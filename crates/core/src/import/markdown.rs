@@ -1,72 +1,150 @@
-//! Einlesen von Markdown, Gliederungstext und OPML.
+//! Einlesen von Markdown und Gliederungstext.
 
 use super::*;
 
-/// Eingerückter Text oder Markdown; mehrere oberste Punkte bekommen ein gemeinsames Thema.
-/// Text eines Markdown-Punkts: Fett, Kursiv, Durchgestrichen und Link übernehmen, Maskierungen auflösen.
-pub(super) fn md_inline(raw: &str) -> (String, bool, bool, bool, Option<String>) {
-    let mut t = raw.trim().to_string();
-    let (mut bold, mut italic, mut strike, mut link) = (false, false, false, None);
-    // ganzer Text als Link: [Text](Ziel) oder [Text](<Ziel mit Leerzeichen>)
-    if t.starts_with('[') && t.ends_with(')') {
-        if let Some(mid) = t.find("](") {
-            let text = t[1..mid].to_string();
-            let target = t[mid + 2..t.len() - 1].trim().trim_start_matches('<').trim_end_matches('>').to_string();
-            if !text.contains("](") {
-                link = Some(target);
-                t = text;
-            }
-        }
-    }
-    loop {
-        if t.len() > 4 && ((t.starts_with("**") && t.ends_with("**")) || (t.starts_with("__") && t.ends_with("__"))) {
-            t = t[2..t.len() - 2].to_string();
-            bold = true;
-        } else if t.len() > 4 && t.starts_with("~~") && t.ends_with("~~") {
-            t = t[2..t.len() - 2].to_string();
-            strike = true;
-        } else if t.len() > 2 && ((t.starts_with('*') && t.ends_with('*')) || (t.starts_with('_') && t.ends_with('_'))) && !t[1..t.len() - 1].contains(['*', '_']) {
-            t = t[1..t.len() - 1].to_string();
-            italic = true;
-        } else {
-            break;
-        }
-    }
-    // Links mitten im Text: Text behalten, erstes Ziel merken
-    let mut out = String::new();
-    let mut rest = t.as_str();
-    while let Some(open) = rest.find('[') {
-        let Some(mid) = rest[open..].find("](").map(|m| open + m) else { break };
-        let Some(close) = rest[mid..].find(')').map(|c| mid + c) else { break };
-        out.push_str(&rest[..open]);
-        out.push_str(&rest[open + 1..mid]);
-        if link.is_none() {
-            link = Some(rest[mid + 2..close].trim_start_matches('<').trim_end_matches('>').to_string());
-        }
-        rest = &rest[close + 1..];
-    }
-    out.push_str(rest);
-    // Maskierungen \* \_ \[ … auflösen
-    let mut plain = String::with_capacity(out.len());
+/// Link im Text: `[Text](Ziel)` oder als Bild `![Text](Ziel)`.
+struct Found<'a> {
+    from: usize,
+    to: usize,
+    text: &'a str,
+    target: String,
+}
+
+/// Erster Link ab `start`. Maskierte Klammern gehören zum Text, Klammern im Ziel zählen paarweise.
+fn first_link(t: &str, start: usize) -> Option<Found<'_>> {
+    // offene Klammern, die ein Link sein können
+    let mut open: Vec<usize> = Vec::new();
     let mut esc = false;
-    for c in out.chars() {
-        if esc {
-            // nur Satzzeichen lassen sich maskieren: in „C:\Daten“ gehört der Strich zum Text
-            if !c.is_ascii_punctuation() {
-                plain.push('\\');
+    for (i, c) in t[start..].char_indices().map(|(i, c)| (start + i, c)) {
+        match c {
+            _ if esc => esc = false,
+            '\\' => esc = true,
+            '[' => open.push(i),
+            ']' => {
+                let Some(from) = open.pop() else { continue };
+                let Some((target, len)) = t[i + 1..].strip_prefix('(').and_then(link_target) else { continue };
+                let image = t[start..from].ends_with('!');
+                return Some(Found { from: from - image as usize, to: i + 2 + len, text: &t[from + 1..i], target });
             }
-            plain.push(c);
+            _ => {}
+        }
+    }
+    None
+}
+
+/// Ziel eines Links nach der öffnenden Klammer und wie viele Bytes es samt der schließenden belegt.
+fn link_target(rest: &str) -> Option<(String, usize)> {
+    if let Some(inner) = rest.strip_prefix('<') {
+        let end = inner.find(">)")?;
+        return Some((inner[..end].to_string(), end + 3));
+    }
+    let mut depth = 0;
+    for (i, c) in rest.char_indices() {
+        match c {
+            '(' => depth += 1,
+            ')' if depth == 0 => {
+                // hinter dem Ziel kann in Anführungszeichen ein Hinweis stehen
+                let all = rest[..i].trim();
+                let goal = all.split_once([' ', '\t']).filter(|(_, t)| t.trim_start().starts_with(['"', '\'']) && all.ends_with(['"', '\''])).map_or(all, |p| p.0);
+                return Some((goal.to_string(), i + 1));
+            }
+            ')' => depth -= 1,
+            _ => {}
+        }
+    }
+    None
+}
+
+/// Inhalt, wenn `mark` den ganzen Text umschließt und darin nicht noch einmal vorkommt: In
+/// „**a** und **b**“ ist nicht alles fett.
+fn wrapped<'a>(t: &'a str, mark: &str) -> Option<&'a str> {
+    let inner = t.strip_prefix(mark)?.strip_suffix(mark).filter(|i| !i.is_empty())?;
+    let mut esc = false;
+    for (i, c) in inner.char_indices() {
+        if esc {
             esc = false;
         } else if c == '\\' {
             esc = true;
-        } else {
-            plain.push(c);
+        } else if inner[i..].starts_with(mark) {
+            return None;
         }
     }
-    if esc {
-        plain.push('\\');
+    // das letzte Zeichen ist maskiert und damit Text
+    (!esc).then_some(inner)
+}
+
+/// Bilddatei neben der Markdown-Datei, wenn der erste Link in `t` ein Bild ist. Bilder im Netz bleiben Links.
+fn picture(t: &str) -> Option<String> {
+    let target = match t.split_once("![[") {
+        Some((_, r)) => r.split([']', '|']).next()?.trim().to_string(),
+        None => first_link(t, 0).filter(|l| t[l.from..].starts_with('!'))?.target,
+    };
+    let ext = std::path::Path::new(&target).extension()?.to_str()?.to_ascii_lowercase();
+    let local = !target.contains("://") && matches!(ext.as_str(), "png" | "jpg" | "jpeg" | "gif" | "webp" | "bmp");
+    local.then(|| crate::mm::picture_from_uri(target))
+}
+
+/// Verweise wie `[[Seite|Anzeige]]` durch das ersetzen, was dort zu lesen ist.
+fn wiki(t: &str) -> String {
+    let mut out = String::new();
+    let mut rest = t;
+    while let Some((from, end)) = rest.find("[[").and_then(|i| rest[i..].find("]]").map(|e| (i, i + e))) {
+        let inner = &rest[from + 2..end];
+        let image = rest[..from].ends_with('!');
+        if inner.is_empty() || inner.contains(['[', ']', '\\']) || rest[end + 2..].starts_with('(') {
+            out.push_str(&rest[..from + 2]);
+            rest = &rest[from + 2..];
+            continue;
+        }
+        out.push_str(&rest[..from - usize::from(image)]);
+        if !image {
+            out.push_str(inner.rsplit('|').next().unwrap_or(inner));
+        }
+        rest = &rest[end + 2..];
     }
-    (plain, bold, italic, strike, link)
+    out + rest
+}
+
+/// Text eines Markdown-Punkts: Fett, Kursiv, Durchgestrichen und Link übernehmen, wenn sie für
+/// den ganzen Punkt gelten.
+pub(super) fn md_inline(raw: &str) -> (String, bool, bool, bool, Option<String>) {
+    let mut t = wiki(raw.trim()).trim().to_string();
+    let (mut bold, mut italic, mut strike, mut link) = (false, false, false, None);
+    // ganzer Text als Link: [Text](Ziel) oder [Text](<Ziel mit Leerzeichen>)
+    if let Some(l) = first_link(&t, 0).filter(|l| l.from == 0 && l.to == t.len()) {
+        link = Some(l.target);
+        t = l.text.to_string();
+    }
+    loop {
+        t = if let Some(x) = wrapped(&t, "**").or_else(|| wrapped(&t, "__")) {
+            bold = true;
+            x.to_string()
+        } else if let Some(x) = wrapped(&t, "~~") {
+            strike = true;
+            x.to_string()
+        } else if let Some(x) = wrapped(&t, "*").or_else(|| wrapped(&t, "_")) {
+            italic = true;
+            x.to_string()
+        } else {
+            break;
+        };
+    }
+    // Links mitten im Text: Text behalten, erstes Ziel merken
+    let mut out = String::new();
+    let mut at = 0;
+    while let Some(l) = first_link(&t, at) {
+        out.push_str(&t[at..l.from]);
+        out.push_str(l.text);
+        link.get_or_insert(l.target);
+        at = l.to;
+    }
+    out.push_str(&t[at..]);
+    (marks::plain(&out), bold, italic, strike, link)
+}
+
+/// Trennlinie: mindestens drei `-`, `*` oder `_`, auch mit Leerzeichen dazwischen.
+fn rule(t: &str) -> bool {
+    ['-', '*', '_'].iter().any(|m| t.chars().filter(|c| c == m).count() >= 3 && t.chars().all(|c| c == *m || c == ' '))
 }
 
 /// Zeilen für den Markdown-Import: unterstrichene Überschriften (`Titel` + `===`/`---`) werden zu
@@ -76,6 +154,14 @@ pub(super) fn md_normalize(text: &str) -> Vec<String> {
     let mut out: Vec<String> = Vec::with_capacity(raw.len());
     let mut fence = false;
     let mut i = 0;
+    // Angaben am Anfang (`---` … `---`, etwa aus Obsidian) gehören als Notiz zum zentralen Thema
+    if raw.first().is_some_and(|l| l.trim_end() == "---") {
+        if let Some(end) = raw.iter().skip(1).position(|l| matches!(l.trim_end(), "---" | "...")) {
+            out.extend(raw[1..end + 1].iter().map(|l| format!("> {l}")));
+            out.push(String::new());
+            i = end + 2;
+        }
+    }
     while i < raw.len() {
         let l = raw[i];
         let t = l.trim();
@@ -100,7 +186,7 @@ pub(super) fn md_normalize(text: &str) -> Vec<String> {
                 let d = t.chars().take_while(|c| c.is_ascii_digit()).count();
                 d > 0 && (t[d..].starts_with(". ") || t[d..].starts_with(") "))
             }
-            && out.last().is_none_or(|p| p.trim().is_empty() || p.trim_start().starts_with('#'));
+            && out.last().is_none_or(|p| p.trim().is_empty() || p.trim_start().starts_with('#') || rule(p.trim()));
         if let (Some(n), true) = (level, plain) {
             out.push(format!("{} {}", "#".repeat(n), t));
             i += 2;
@@ -110,6 +196,11 @@ pub(super) fn md_normalize(text: &str) -> Vec<String> {
         i += 1;
     }
     out
+}
+
+/// Endet die Zeile mit einem gewollten Umbruch (zwei Leerzeichen oder `\\`)?
+fn breaks(raw: &str) -> bool {
+    raw.ends_with("  ") || raw.ends_with('\\')
 }
 
 /// Markdown: Überschriften bilden die Ebenen, Listen hängen unter der Überschrift, Absätze und Zitate
@@ -151,6 +242,9 @@ pub fn markdown(text: &str, title: &str) -> Map {
     let mut list: Vec<(usize, crate::model::NodeId)> = Vec::new(); // (Einrückung, Punkt)
     let mut last = root;
     let mut in_code = false;
+    // Punkt der Zeile davor, solange sein Satz weitergehen kann, und ob sie mit einem Umbruch endet
+    let mut flowing: Option<(crate::model::NodeId, bool)> = None;
+    let mut rows: Vec<&str> = Vec::new();
     let add_note = |m: &mut Map, id: crate::model::NodeId, l: &str| {
         let n = &mut m.nodes[id].note;
         if !n.is_empty() {
@@ -165,13 +259,27 @@ pub fn markdown(text: &str, title: &str) -> Map {
         n.bold = b;
         n.italic = i;
         n.strike = st;
-        if link.is_some() {
+        n.image = picture(raw).map(Into::into);
+        if link.is_some() && n.image.is_none() {
             n.link = link;
         }
     };
-    for raw in &lines {
+    for raw in lines.iter().map(String::as_str).chain([""]) {
         let expanded = raw.replace('\t', "    ");
         let t = expanded.trim();
+        let flow = flowing.take();
+        if !in_code && t.starts_with('|') {
+            rows.push(raw.trim());
+            continue;
+        }
+        if !rows.is_empty() {
+            let n = &mut m.nodes[last];
+            match marks::table(&rows).filter(|_| n.table.is_none()) {
+                Some(t) => n.table = Some(t),
+                None => rows.iter().for_each(|r| add_note(&mut m, last, r)),
+            }
+            rows.clear();
+        }
         if t.starts_with("```") || t.starts_with("~~~") {
             in_code = !in_code;
             continue;
@@ -180,7 +288,7 @@ pub fn markdown(text: &str, title: &str) -> Map {
             add_note(&mut m, last, expanded.trim_end());
             continue;
         }
-        if t.is_empty() || t == "---" || t == "***" {
+        if t.is_empty() || rule(t) {
             continue;
         }
         if let Some((n, h)) = heading(&expanded) {
@@ -228,10 +336,29 @@ pub fn markdown(text: &str, title: &str) -> Map {
             }
             list.push((indent, id));
             last = id;
+            flowing = Some((id, breaks(raw)));
+            continue;
+        }
+        // ein umbrochener Satz geht im Punkt weiter
+        if let Some((id, new_line)) = flow.filter(|_| !t.starts_with(['$', '!', '<'])) {
+            let more = marks::plain(t.trim_end_matches('\\'));
+            let n = &mut m.nodes[id].text;
+            if new_line && n.ends_with('\\') {
+                n.pop();
+            }
+            n.push(if new_line { '\n' } else { ' ' });
+            n.push_str(&more);
+            flowing = Some((id, breaks(raw)));
+            continue;
+        }
+        // ein Bild für sich gehört an den Punkt davor
+        let alone = t.starts_with('!') && t.ends_with([')', ']']) && m.nodes[last].image.is_none();
+        if let Some(p) = alone.then(|| picture(t)).flatten() {
+            m.nodes[last].image = Some(p.into());
             continue;
         }
         // Absatz: Notiz des letzten Punkts
-        add_note(&mut m, last, t);
+        add_note(&mut m, last, &marks::plain(t));
     }
     if m.nodes[root].text.is_empty() {
         m.nodes[root].text = title.to_string();
@@ -239,6 +366,7 @@ pub fn markdown(text: &str, title: &str) -> Map {
     m
 }
 
+/// Eingerückter Text; mehrere oberste Punkte bekommen ein gemeinsames Thema.
 pub fn outline(text: &str, title: &str) -> Map {
     let mut subs = parse_outline(text);
     if subs.len() == 1 {
@@ -250,81 +378,4 @@ pub fn outline(text: &str, title: &str) -> Map {
         graft(&mut m, r, s, None);
     }
     m
-}
-
-pub fn opml(xml: &str) -> Result<Map, String> {
-    let mut r = Reader::from_str(xml);
-    let mut map: Option<Map> = None;
-    let mut stack: Vec<usize> = Vec::new();
-    let mut title = String::from("Import");
-    let mut in_title = false;
-    loop {
-        match r.read_event().map_err(|e| e.to_string())? {
-            Event::Start(e) if e.name().as_ref() == "title" => {
-                in_title = true;
-            }
-            Event::Empty(e) if e.name().as_ref() == "title" => {}
-            Event::Text(t) if in_title => {
-                if title == "Import" {
-                    title.clear();
-                }
-                title.push_str(&crate::mm::unescape(t.as_ref()));
-            }
-            Event::GeneralRef(g) if in_title => {
-                if title == "Import" {
-                    title.clear();
-                }
-                title.push_str(&crate::mm::unescape(&format!("&{};", g.as_ref())));
-            }
-            Event::End(e) if e.name().as_ref() == "title" => {
-                in_title = false;
-            }
-            ev @ (Event::Start(_) | Event::Empty(_)) => {
-                let (e, empty) = match &ev {
-                    Event::Start(e) => (e.clone(), false),
-                    Event::Empty(e) => (e.clone(), true),
-                    _ => unreachable!(),
-                };
-                if e.name().as_ref() != "outline" {
-                    continue;
-                }
-                let mut text = String::new();
-                let mut note = String::new();
-                let mut link = None;
-                for a in e.attributes().flatten() {
-                    let v = crate::mm::unescape(&a.value);
-                    match a.key.as_ref() {
-                        "text" | "title" if text.is_empty() => text = v,
-                        "_note" => note = v,
-                        "url" | "htmlUrl" | "xmlUrl" if link.is_none() && !v.is_empty() => link = Some(v),
-                        _ => {}
-                    }
-                }
-                let m = map.get_or_insert_with(|| Map::new(&title));
-                let parent = stack.last().copied().unwrap_or(m.root);
-                let id = m.add_child(parent, &text);
-                m.nodes[id].note = note;
-                m.nodes[id].link = link;
-                if !empty {
-                    stack.push(id);
-                    if stack.len() > crate::model::MAX_DEPTH + 2 {
-                        return Err(format!("Die Gliederung ist zu tief verschachtelt – Mindfrei verarbeitet höchstens {} Ebenen.", crate::model::MAX_DEPTH));
-                    }
-                }
-            }
-            Event::End(e) if e.name().as_ref() == "outline" => {
-                stack.pop();
-            }
-            Event::Eof => break,
-            _ => {}
-        }
-    }
-    let mut m = map.ok_or("keine Gliederung gefunden")?;
-    // nur ein oberster Punkt: der wird zum zentralen Thema
-    let top = m.nodes[m.root].children.clone();
-    if top.len() == 1 {
-        let sub = crate::engine::subtree(&m, top[0]);
-        m = sub;
-    }
-    Ok(m)
 }

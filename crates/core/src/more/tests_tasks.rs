@@ -112,6 +112,16 @@ fn pages_share_one_calendar_and_one_table() {
     assert_eq!((csv.matches('\u{feff}').count(), csv.matches("Thema;").count(), csv.lines().count()), (1, 1, 3));
 }
 
+/// Dateien anderer Programme nennen manchmal erst das Ende und dann den Beginn.
+#[test]
+fn swapped_dates_still_make_an_appointment() {
+    let mut m = Map::new("Plan");
+    m.nodes[m.root].set_attr(crate::model::TASK_START, Some("2026-12-31"));
+    m.nodes[m.root].set_attr(crate::model::TASK_END, Some("2026-12-28"));
+    let cal = ics(&[&m]);
+    assert!(cal.contains("DTSTART;VALUE=DATE:20261228\r\n") && cal.contains("DTEND;VALUE=DATE:20270101\r\n"), "{cal}");
+}
+
 /// Word-Dokument und Webseite schreiben Daten wie die deutsche Beschriftung; zurück gelesen sind sie wieder gleich.
 #[test]
 fn documents_show_readable_dates() {

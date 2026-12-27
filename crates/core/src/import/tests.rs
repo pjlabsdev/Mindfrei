@@ -162,7 +162,7 @@ fn markdown_roundtrip_and_structure() {
     assert_eq!(k, vec!["Kapitel 1", "Kapitel 2"]);
     let k1 = m.nodes[m.root].children[0];
     let names: Vec<_> = m.nodes[k1].children.iter().map(|&c| m.nodes[c].text.clone()).collect();
-    assert_eq!(names, vec!["Punkt **a**", "Nummer", "Plus", "Unterkapitel"]);
+    assert_eq!(names, vec!["Punkt a", "Nummer", "Plus", "Unterkapitel"]);
     let uk = *m.nodes[k1].children.last().unwrap();
     let l = m.nodes[uk].children[0];
     assert_eq!((m.nodes[l].text.as_str(), m.nodes[l].link.as_deref()), ("Link", Some("https://x.org")));
@@ -230,4 +230,154 @@ fn a_tab_after_the_hash_is_a_heading_too() {
     let m = markdown("#\tMitte\n## Ast\n- Blatt\n", "x");
     assert_eq!(m.nodes[m.root].text, "Mitte");
     assert_eq!(m.nodes[m.nodes[m.root].children[0]].text, "Ast");
+}
+
+/// Auszeichnung gilt nur für einen ganzen Punkt, Links stehen auch neben Klammern und haben Klammern im Ziel.
+#[test]
+fn markdown_marks_and_links_inside_a_line() {
+    let show = |t: &str| {
+        let (text, bold, italic, strike, link) = super::markdown::md_inline(t);
+        (text, [bold, italic, strike].map(|b| b as u8), link.unwrap_or_default())
+    };
+    for (from, text, marks, link) in [
+        ("**a** und **b**", "a und b", [0, 0, 0], ""),
+        ("~~a~~ b ~~c~~", "a b c", [0, 0, 0], ""),
+        ("***alles***", "alles", [1, 1, 0], ""),
+        ("~~**weg**~~", "weg", [1, 0, 1], ""),
+        ("Punkt [1] siehe [Link](http://x.de)", "Punkt [1] siehe Link", [0, 0, 0], "http://x.de"),
+        ("[Wiki](https://x.de/A_(B))", "Wiki", [0, 0, 0], "https://x.de/A_(B)"),
+        ("[a [b] c](<http://x/a b>)", "a [b] c", [0, 0, 0], "http://x/a b"),
+        ("![Bild](b.png) Text", "Bild Text", [0, 0, 0], "b.png"),
+        ("\\[x\\](y)", "[x](y)", [0, 0, 0], ""),
+        ("\\~\\~s\\~\\~", "~~s~~", [0, 0, 0], ""),
+        ("offen [x", "offen [x", [0, 0, 0], ""),
+        ("[ü](", "[ü](", [0, 0, 0], ""),
+        ("**", "**", [0, 0, 0], ""),
+    ] {
+        assert_eq!(show(from), (text.to_string(), marks, link.to_string()), "{from}");
+    }
+}
+
+/// Text mit Zeichen, die in Markdown und HTML etwas bedeuten, kommt nach Export und Import gleich zurück.
+#[test]
+fn odd_text_survives_markdown_and_html() {
+    let texts = ["**a** und **b**", "[x](y)", "Punkt [1] (2)", "~~s~~", "_x_", "a\\b", "`x`", "<b>", "C#", "![x](y)", "a * b"];
+    let mut m = Map::new("Mitte");
+    for t in texts {
+        m.add_child(m.root, t);
+    }
+    for back in [markdown(&crate::export::markdown(&m), "x"), crate::more::from_html(&crate::export::html(&m), "x")] {
+        let got: Vec<&str> = back.nodes[back.root].children.iter().map(|&c| back.nodes[c].text.as_str()).collect();
+        assert_eq!(got, texts);
+    }
+}
+
+#[test]
+fn markdown_front_matter_and_rules_are_no_points() {
+    let m = markdown("---\ntitle: Vorspann\ntags:\n  - a\n---\nPlan\n====\n\nText\n\n* * *\n- eins\n\n___\n", "x");
+    let r = &m.nodes[m.root];
+    assert_eq!(r.text, "Plan");
+    assert_eq!(r.note, "title: Vorspann\ntags:\n  - a\nText");
+    assert_eq!(r.children.len(), 1);
+    assert_eq!(m.nodes[r.children[0]].text, "eins");
+    // ohne Ende ist es eine gewöhnliche Trennlinie
+    assert_eq!(markdown("---\n# A\n- b\n", "x").count(), 2);
+}
+
+#[test]
+fn xmind_pictures_formulas_and_inner_links() {
+    use std::io::Write;
+    let mut png = std::io::Cursor::new(Vec::new());
+    image::RgbImage::from_pixel(4, 3, image::Rgb([9, 0, 0])).write_to(&mut png, image::ImageFormat::Png).unwrap();
+    let pack = |name: &str, content: &str| {
+        let mut z = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+        for (n, b) in [(name, content.as_bytes()), ("resources/a.png", png.get_ref())] {
+            z.start_file(n, zip::write::SimpleFileOptions::default()).unwrap();
+            z.write_all(b).unwrap();
+        }
+        z.finish().unwrap().into_inner()
+    };
+    let new = pack("content.json", r##"[{"rootTopic":{"id":"r","title":"M","children":{"attached":[
+        {"id":"a","title":"A","href":"xmind:#b","image":{"src":"xap:resources/a.png"},"extensions":[{"provider":"org.xmind.ui.mathJax","content":{"content":"x^2"}}]},
+        {"id":"b","title":"B","href":"xmind:#fehlt","image":{"src":"xap:resources/fehlt.png"}}]}}}]"##);
+    let old = pack("content.xml", r##"<xmap-content><sheet><topic id="r"><title>M</title><children><topics type="attached">
+        <topic id="a" xlink:href="xmind:#b"><title>A</title><xhtml:img xhtml:src="xap:resources/a.png"/></topic><topic id="b"><title>B</title></topic></topics></children></topic></sheet></xmap-content>"##);
+    for bytes in [new, old] {
+        let m = xmind(&bytes).unwrap();
+        let (a, b) = (&m.nodes[m.nodes[m.root].children[0]], &m.nodes[m.nodes[m.root].children[1]]);
+        assert!(a.image.as_deref().is_some_and(|i| i.starts_with("data:image/png")));
+        assert!(b.image.is_none() && !b.uid.is_empty());
+        assert_eq!(a.link, Some(format!("#{}", b.uid)));
+        // und wieder hinaus: Bild, Formel und Link bleiben, auch auf der zweiten Seite
+        let out = crate::office::xmind_pages(&[("1".into(), &m), ("2".into(), &m)]).unwrap();
+        let back = xmind(&out).unwrap();
+        let with = |i: &&crate::model::Node| i.text == "A";
+        assert_eq!(back.nodes.iter().filter(with).count(), 2);
+        for n in back.nodes.iter().filter(with) {
+            assert_eq!((&n.image, &n.formula), (&a.image, &a.formula));
+            let to = back.nodes.iter().find(|x| n.link == Some(format!("#{}", x.uid))).unwrap();
+            assert_eq!((to.text.as_str(), to.parent), ("B", n.parent));
+        }
+    }
+}
+
+#[test]
+fn markdown_written_elsewhere_reads_like_text() {
+    let md = "# Plan\n\nMit **fett** und `code`.\n\n- **Titel:** ein langer Satz, der\n  hier *weitergeht*\n- [Seite](https://a.de \"Hinweis\") und mehr\n- eins  \n  zwei\n- drei\\\n  vier\n\n  ein Absatz\n\n## Zahlen\n\n| A | **B** |\n|---|:-:|\n| 1 | 2 \\| 3 |\n| 4 |\n\n| kein | Kopf |\n\nEnde\n";
+    let m = markdown(md, "x");
+    let n = |id: usize| &m.nodes[id];
+    assert_eq!(n(m.root).note, "Mit fett und code.");
+    let top = &n(m.root).children;
+    let texts: Vec<&str> = top.iter().map(|&c| n(c).text.as_str()).collect();
+    assert_eq!(texts, ["Titel: ein langer Satz, der hier weitergeht", "Seite und mehr", "eins\nzwei", "drei\nvier", "Zahlen"]);
+    assert_eq!(n(top[1]).link.as_deref(), Some("https://a.de"));
+    assert_eq!(n(top[3]).note, "ein Absatz");
+    assert_eq!(n(top[4]).table, Some(vec![vec!["A".into(), "B".into()], vec!["1".into(), "2 | 3".into()], vec!["4".into(), String::new()]]));
+    assert_eq!(n(top[4]).note, "| kein | Kopf |\nEnde");
+}
+
+#[test]
+fn own_markdown_keeps_tables_and_entities() {
+    let mut m = Map::new("A &amp; B, R&D; <br>");
+    let r = m.root;
+    let a = m.add_child(r, "**nicht fett** `x` \\");
+    let b = m.add_child(a, "Tabelle");
+    m.nodes[b].table = Some(vec![vec!["Kopf".into(), String::new()], vec!["eins\nzwei".into(), "a|b *c* \\".into()]]);
+    let c = m.add_child(b, "| kein Kopf | \\");
+    let back = markdown(&crate::export::markdown(&m), "x");
+    assert_eq!(back.nodes[back.root].text, m.nodes[r].text);
+    for id in [a, b, c] {
+        assert_eq!((&back.nodes[id].text, &back.nodes[id].table), (&m.nodes[id].text, &m.nodes[id].table));
+    }
+}
+
+#[test]
+fn opml_from_outliners_has_no_tags_and_keeps_ticks() {
+    let m = opml(r#"<opml><body><outline text="&lt;b&gt;A&lt;/b&gt; &amp;amp; B" _note="x &lt;a href=&quot;https://a.de&quot;&gt;y&lt;/a&gt;"><outline text="fertig" _complete="true"/><outline text="1 &lt; 2"/></outline></body></opml>"#).unwrap();
+    let kids = &m.nodes[m.root].children;
+    assert_eq!((m.nodes[m.root].text.as_str(), m.nodes[m.root].note.as_str()), ("A & B", "x y"));
+    assert_eq!((m.nodes[kids[0]].attr(crate::model::TASK_PROGRESS), m.nodes[kids[1]].text.as_str()), (Some("100"), "1 < 2"));
+    let again = opml(&crate::export::opml(&m)).unwrap();
+    assert_eq!(again.nodes[kids[0]].attr(crate::model::TASK_PROGRESS), Some("100"));
+}
+
+#[test]
+fn pasted_checkboxes_become_tasks() {
+    let list = crate::engine::parse_outline("- [ ] offen\n- [x] **fertig:** ja\n\u{2611} auch\n[x] kein Punkt");
+    let got: Vec<_> = list.iter().map(|m| (m.nodes[0].text.as_str(), m.nodes[0].attr(crate::model::TASK_PROGRESS))).collect();
+    assert_eq!(got, [("offen", Some("0")), ("fertig: ja", Some("100")), ("auch", Some("100")), ("[x] kein Punkt", None)]);
+}
+
+#[test]
+fn markdown_brings_its_pictures() {
+    let m = markdown("# M\n\n![Logo](bilder/mein%20logo.png)\n\n- ![Foto](foto.JPG) Text\n- [[Seite|Anzeige]] und [[Zwei]]\n- ![[skizze.png|300]]\n- ![Netz](https://a.de/b.png)\n- [a [[b]] c\n", "x");
+    let n: Vec<_> = m.preorder().into_iter().map(|i| (m.nodes[i].text.as_str(), m.nodes[i].image.as_deref(), m.nodes[i].link.as_deref())).collect();
+    assert_eq!(n, [
+        ("M", Some("bilder/mein logo.png"), None),
+        ("Foto Text", Some("foto.JPG"), None),
+        ("Anzeige und Zwei", None, None),
+        ("", Some("skizze.png"), None),
+        ("Netz", None, Some("https://a.de/b.png")),
+        ("[a b c", None, None),
+    ]);
 }

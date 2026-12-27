@@ -243,14 +243,21 @@ pub fn parse_table(input: &str) -> Result<Vec<Vec<String>>, String> {
     }
     let mut quoted = false;
     let mut sep = ',';
+    let mut before = sep;
     for ch in input.chars() {
         match ch {
-            '"' => quoted = !quoted,
+            // nur am Anfang einer Zelle öffnet es: In „Rohr 5"“ gehört es zum Text
+            '"' if quoted || matches!(before, ',' | ';' | '"') => quoted = !quoted,
+            '"' => {
+                before = ' ';
+                continue;
+            }
             '\r' | '\n' if !quoted => break,
             '\t' if !quoted => { sep = '\t'; break; }
             ';' if !quoted => sep = ';',
             _ => {}
         }
+        before = ch;
     }
     let mut rows = Vec::new();
     let mut row = Vec::new();

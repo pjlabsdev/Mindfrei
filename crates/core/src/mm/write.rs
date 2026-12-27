@@ -12,7 +12,7 @@ pub fn write(map: &Map) -> String {
     let map = &map;
     let mut s = String::from("<map version=\"freeplane 1.9.13\">\n");
     s.push_str("<!--Erstellt mit Mindfrei. Zum Ansehen in Freeplane oder Mindfrei öffnen.-->\n");
-    write_node(map, map.root, 0, &mut s);
+    write_tree(map, &mut s);
     // weitere Seiten: eigene Bäume in einem Element, das Freeplane überspringt
     for p in &map.pages {
         let mut pm = p.map.clone();
@@ -22,11 +22,29 @@ pub fn write(map: &Map) -> String {
             pm.ensure_uid(a.from);
         }
         s.push_str(&format!("<mindfrei_page TITLE=\"{}\">\n", escape(&p.title)));
-        write_node(&pm, pm.root, 0, &mut s);
+        write_tree(&pm, &mut s);
         s.push_str("</mindfrei_page>\n");
     }
     s.push_str("</map>\n");
     s
+}
+
+fn write_tree(map: &Map, s: &mut String) {
+    for raw in map.nodes[map.root].raw_xml.iter().filter(|r| beside_root(r)) {
+        s.push_str(raw.trim());
+        s.push('\n');
+    }
+    write_node(map, map.root, 0, s);
+}
+
+/// Freeplane erwartet diese Angaben vor dem zentralen Thema, nicht darin.
+fn beside_root(raw: &str) -> bool {
+    raw.starts_with("<attribute_registry") || raw.starts_with("<bookmarks")
+}
+
+/// Angabe eines anderen Programms, siehe `keep` beim Lesen.
+fn kept<'a>(n: &'a Node, key: &str, usual: &'a str) -> &'a str {
+    n.extra_attrs.iter().find(|(k, _)| k == key).map_or(usual, |(_, v)| v)
 }
 
 pub(super) fn write_node(map: &Map, id: NodeId, depth: usize, s: &mut String) {
@@ -145,14 +163,13 @@ pub(super) fn write_node(map: &Map, id: NodeId, depth: usize, s: &mut String) {
         s.push_str("/>\n");
     }
     if let Some(img) = &n.image {
-        let uri = if img.contains("://") || crate::media::is_embedded(img) || crate::media::is_clipart(img) { img.to_string() } else { format!("file:{img}") };
-        s.push_str(&format!("{ind}  <hook NAME=\"ExternalObject\" URI=\"{}\" SIZE=\"1.0\"/>\n", escape(&uri)));
+        s.push_str(&format!("{ind}  <hook NAME=\"ExternalObject\" URI=\"{}\" SIZE=\"{}\"/>\n", escape(&picture_to_uri(img)), escape(kept(n, "hook:SIZE", "1.0"))));
     }
     for i in &n.icons {
         s.push_str(&format!("{ind}  <icon BUILTIN=\"{}\"/>\n", escape(i)));
     }
     if let Some(c) = &n.boundary {
-        s.push_str(&format!("{ind}  <cloud COLOR=\"{}\" SHAPE=\"ROUND_RECT\"/>\n", escape(c)));
+        s.push_str(&format!("{ind}  <cloud COLOR=\"{}\" SHAPE=\"{}\"/>\n", escape(c), escape(kept(n, "cloud:SHAPE", "ROUND_RECT"))));
     }
     for (k, v) in &n.attributes {
         s.push_str(&format!("{ind}  <attribute NAME=\"{}\" VALUE=\"{}\"/>\n", escape(k), escape(v)));
@@ -195,7 +212,7 @@ pub(super) fn write_node(map: &Map, id: NodeId, depth: usize, s: &mut String) {
         }
         s.push_str("</body></html></richcontent>\n");
     }
-    for raw in &n.raw_xml {
+    for raw in n.raw_xml.iter().filter(|r| depth > 0 || !beside_root(r)) {
         s.push_str(&ind);
         s.push_str("  ");
         s.push_str(raw.trim());

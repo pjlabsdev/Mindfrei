@@ -120,6 +120,26 @@ fn html_import() {
     assert!(!texts.iter().any(|t| t.contains('x') && t.len() == 1));
 }
 
+/// Seiten aus anderen Programmen: Absätze in Listenpunkten, Fließtext und Tabellen gehen nicht verloren.
+#[test]
+fn html_from_other_programs_keeps_all_text() {
+    let show = |html: &str| {
+        let m = from_html(html, "Datei");
+        m.preorder().into_iter().map(|i| (m.depth(i), m.nodes[i].text.clone(), m.nodes[i].note.clone(), m.nodes[i].link.clone().unwrap_or_default())).collect::<Vec<_>>()
+    };
+    let row = |d: usize, t: &str, n: &str, l: &str| (d, t.to_string(), n.to_string(), l.to_string());
+    assert_eq!(show("<ul><li><p>Eins</p></li><li>\n<p>Zwei</p><p>mehr dazu</p><ul><li><div>Drei</div></li></ul></li></ul>"), [row(0, "Datei", "", ""), row(1, "Eins", "", ""), row(1, "Zwei", "mehr dazu", ""), row(2, "Drei", "", "")]);
+    assert_eq!(show("<head><title>Name</title></head><h1>T</h1><p>Absatz <b>eins</b></p><p>zwei</p><h2>U</h2><table><tr><td>a</td><td>b</td></tr><tr><td>1</td><td>2</td></tr></table>"), [row(0, "T", "Absatz eins\nzwei", ""), row(1, "U", "", "")]);
+    let table = |html: &str| from_html(html, "x").nodes.iter().find_map(|n| n.table.clone()).map(|t| t.concat().join(" "));
+    assert_eq!(table("<h2>U</h2><table><tr><td>a</td><td>b</td></tr><tr><td>1</td><td>2</td></tr></table>").as_deref(), Some("a b 1 2"));
+    assert_eq!(show("nur Text"), [row(0, "Datei", "nur Text", "")]);
+    assert_eq!(show("<ul><li><a data-href=x href='http://a.de/?b=1&amp;c'>A</a></li><li><a href=http://b.de>B</a></li></ul>")[1..], [row(1, "A", "", "http://a.de/?b=1&c"), row(1, "B", "", "http://b.de")]);
+    // die Fußzeile des eigenen Exports wird keine Notiz
+    let mut m = Map::new("Mitte");
+    m.add_child(m.root, "Blatt");
+    assert_eq!(show(&crate::export::html(&m)), [row(0, "Mitte", "", ""), row(1, "Blatt", "", "")]);
+}
+
 #[test]
 fn align_free_topics() {
     let mut s = Session::default();
@@ -312,4 +332,21 @@ fn json_with_several_pages_opens_again() {
     let m = from_json_tree(&serde_json::from_str(&text).unwrap()).unwrap();
     assert_eq!(m.page_titles(), s.map.page_titles());
     assert_eq!((m.count(), m.pages[0].map.count()), (1, 2));
+}
+
+#[test]
+fn html_brings_bookmarks_and_tables() {
+    let marks = "<!DOCTYPE NETSCAPE-Bookmark-file-1><TITLE>B</TITLE><H1>Lesezeichen</H1><DL><p><DT><H3 ADD_DATE=\"1\">Leiste</H3><DL><p><DT><A HREF=\"https://a.de/\">A &amp; B</A><DD>dazu<DT><H3>Unter</H3><DL><p><DT><A HREF=\"https://b.de/\">B</A></DL><p></DL><p><DT><A HREF=\"https://c.de/\">C</A></DL><p>";
+    let m = from_html(marks, "x");
+    let got: Vec<_> = m.preorder().into_iter().map(|i| (m.depth(i), m.nodes[i].text.as_str(), m.nodes[i].link.as_deref().unwrap_or(""), m.nodes[i].note.as_str())).collect();
+    assert_eq!(got, [(0, "Lesezeichen", "", ""), (1, "Leiste", "", ""), (2, "A & B", "https://a.de/", "dazu"), (2, "Unter", "", ""), (3, "B", "https://b.de/", ""), (1, "C", "https://c.de/", "")]);
+    let page = "<h1>T</h1><h2>Zahlen</h2><table class=x><thead><tr><th colspan=2>K <b>L</b> M<th>N</thead><tr><td><p>1</p><td>a|b<td> x<br>y </tr></table><p>danach</p><table><tr><td><ul><li>Punkt</ul><td>x</table>";
+    let m = from_html(page, "x");
+    let n = &m.nodes[m.nodes[m.root].children[0]];
+    let want = [["K L M", "", "N"], ["1", "a|b", "x\ny"]].map(|r| r.map(String::from).to_vec()).to_vec();
+    assert_eq!((n.table.as_ref(), n.note.as_str()), (Some(&want), "danach"));
+    assert_eq!((m.nodes[n.children[0]].text.as_str(), m.nodes[n.children[0]].note.as_str()), ("Punkt", "x"));
+    for cut in 0..page.len() {
+        from_html(&page[..cut], "x");
+    }
 }

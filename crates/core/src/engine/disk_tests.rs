@@ -125,3 +125,76 @@ fn saving_keeps_links_and_permissions() {
     assert_eq!(std::fs::metadata(&real).unwrap().permissions().mode() & 0o777, 0o600);
     std::fs::remove_dir_all(d).unwrap();
 }
+
+fn tiny_png(path: &std::path::Path) {
+    image::RgbImage::from_pixel(4, 3, image::Rgb([200, 10, 10])).save(path).unwrap();
+}
+
+#[test]
+fn pictures_and_links_survive_another_folder() {
+    let d = folder("umzug");
+    let (old, new) = (d.join("alt"), d.join("neu"));
+    std::fs::create_dir_all(&old).unwrap();
+    std::fs::create_dir_all(&new).unwrap();
+    tiny_png(&old.join("bild.png"));
+    for dir in [&old, &new] {
+        std::fs::write(dir.join("beides.pdf"), "x").unwrap();
+    }
+    let text = r#"<map version="freeplane 1.9.13"><node TEXT="M"><node TEXT="a" LINK="beides.pdf"><hook NAME="ExternalObject" URI="bild.png"/></node><node TEXT="b" LINK="bild.png"/><node TEXT="c" LINK="beispiel.de"/></node></map>"#;
+    std::fs::write(old.join("plan.mm"), text).unwrap();
+    let mut s = Session::open(old.join("plan.mm")).unwrap();
+    let ids = s.map.nodes[s.map.root].children.clone();
+    s.execute("node.edit", json!({"id": ids[2], "newText": "c2"})).unwrap();
+    s.execute("file.save", json!({})).unwrap();
+    assert_eq!(s.map.nodes[ids[0]].image.as_deref(), Some("bild.png"), "im selben Ordner bleibt der kurze Pfad");
+    // scheitert das Speichern, gelten die alten Pfade weiter
+    assert!(s.save_to(d.join("fehlt/plan.mm")).is_err());
+    assert_eq!(s.map.nodes[ids[0]].image.as_deref(), Some("bild.png"));
+    s.save_to(new.join("plan.mm")).unwrap();
+    let there = old.join("bild.png");
+    let check = |s: &Session| {
+        let n = |i: usize| &s.map.nodes[ids[i]];
+        // unter Windows steht in der Datei `/` statt `\\`
+        assert_eq!(n(0).image.as_deref().map(std::path::Path::new), Some(there.as_path()));
+        assert_eq!(n(0).link.as_deref(), Some("beides.pdf"), "liegt auch im neuen Ordner");
+        assert_eq!(n(1).link.as_deref().map(std::path::Path::new), Some(there.as_path()));
+        assert_eq!(n(2).link.as_deref(), Some("beispiel.de"));
+    };
+    check(&s);
+    check(&Session::open(new.join("plan.mm")).unwrap());
+    s.execute("edit.undo", json!({})).unwrap();
+    assert_eq!(s.map.nodes[ids[2]].text, "c");
+    check(&s);
+    std::fs::remove_dir_all(d).unwrap();
+}
+
+#[test]
+fn an_imported_file_finds_its_neighbours() {
+    let d = folder("nachbarn");
+    std::fs::write(d.join("plan.pdf"), "x").unwrap();
+    std::fs::write(d.join("liste.md"), "# M\n- [Plan](plan.pdf)\n").unwrap();
+    let mut s = Session::open(d.join("liste.md")).unwrap();
+    let id = s.map.nodes[s.map.root].children[0];
+    let r = s.execute("node.openLink", json!({"id": id})).unwrap();
+    assert_eq!(r["exists"], true, "{r}");
+    s.save_to(d.join("liste.mm")).unwrap();
+    assert_eq!(s.map.nodes[id].link.as_deref(), Some("plan.pdf"));
+    std::fs::remove_dir_all(d).unwrap();
+}
+
+#[test]
+fn documents_carry_linked_pictures() {
+    let d = folder("bilder");
+    tiny_png(&d.join("bild.png"));
+    std::fs::write(d.join("plan.mm"), r#"<map version="freeplane 1.9.13"><node TEXT="M"><node TEXT="a"><hook NAME="ExternalObject" URI="bild.png"/></node><node TEXT="b"><hook NAME="ExternalObject" URI="weg.png"/></node></node></map>"#).unwrap();
+    let mut s = Session::open(d.join("plan.mm")).unwrap();
+    s.execute("file.export", json!({"path": d.join("o.html").display().to_string()})).unwrap();
+    assert!(std::fs::read_to_string(d.join("o.html")).unwrap().contains("data:image/png"));
+    for f in ["o.docx", "o.xmind"] {
+        s.execute("file.export", json!({"path": d.join(f).display().to_string()})).unwrap();
+        let zip = zip::ZipArchive::new(std::fs::File::open(d.join(f)).unwrap()).unwrap();
+        assert!(zip.file_names().any(|n| n.ends_with(".png")), "{f}");
+    }
+    assert!(!s.dirty);
+    std::fs::remove_dir_all(d).unwrap();
+}

@@ -12,8 +12,8 @@ pub struct Content {
     checked: f64,
     /// Bis wann Erinnerungen schon gemeldet sind (JJJJ-MM-TT HH:MM)
     seen: Option<String>,
-    /// Fällige Erinnerungen: (Punkt, Text, Zeitpunkt)
-    alerts: Vec<(NodeId, String, String)>,
+    /// Fällige Erinnerungen: (Seite und Punkt, Text, Zeitpunkt)
+    alerts: Vec<((usize, NodeId), String, String)>,
     /// Offenes Fenster „Erinnerung“ mit dem eingegebenen Zeitpunkt
     pub(super) edit: Option<String>,
     /// Offenes Fenster „Tag-Gruppen“: (Name, Tags mit Komma)
@@ -87,7 +87,8 @@ impl Mindfrei {
             for d in due {
                 let text = d["text"].as_str().unwrap_or("").lines().next().unwrap_or("").to_string();
                 super::notify::send(crate::i18n::tr("Erinnerung").to_string(), text.clone());
-                self.content.alerts.push((d["id"].as_u64().unwrap_or(0) as NodeId, text, d["at"].as_str().unwrap_or("").to_string()));
+                let at = (d["page"].as_u64().unwrap_or(0) as usize, d["id"].as_u64().unwrap_or(0) as NodeId);
+                self.content.alerts.push((at, text, d["at"].as_str().unwrap_or("").to_string()));
             }
         }
         self.content.seen = Some(now);
@@ -184,27 +185,45 @@ impl Mindfrei {
             let mut go = None;
             // wie die Erinnerungen in Outlook: nicht modal, rechts unten
             let r = Dialog::new(tr("Fällige Erinnerungen")).modeless().width(300.0).corner(egui::Align2::RIGHT_BOTTOM, vec2(-16.0, -40.0)).button("Schließen", Role::Cancel).show(ctx, |ui| {
-                for (id, text, at) in &self.content.alerts {
+                for (i, (_, text, at)) in self.content.alerts.iter().enumerate() {
                     ui.horizontal(|ui| {
                         ui.label(egui::RichText::new(crate::i18n::date(at)).small());
                         if ui.link(text).clicked() {
-                            go = Some(*id);
+                            go = Some(i);
                         }
                     });
                 }
             });
             let mut close = r.cancel;
-            if let Some(id) = go.filter(|&i| i < self.s.map.nodes.len() && self.s.map.nodes[i].alive) {
-                self.reveal(id);
-                self.pick_topic(id);
-                self.deselected = None;
-                self.center_on = Some(id);
+            if let Some((was, text, when)) = go.and_then(|i| self.content.alerts.get(i)).cloned() {
+                match self.reminded(was, &text, &when) {
+                    Some((page, id)) => {
+                        if page != self.s.map.page_index {
+                            self.run_page("page.switch", json!({"index": page}));
+                        }
+                        if page == self.s.map.page_index {
+                            self.go_to(id);
+                        }
+                    }
+                    None => self.refuse(Some("Erinnerung"), "Den Punkt dafür gibt es nicht mehr"),
+                }
                 close = true;
             }
             if close {
                 self.content.alerts.clear();
             }
         }
+    }
+
+    /// Seite und Punkt einer gemeldeten Erinnerung. Inzwischen können Seiten verschoben oder eine andere
+    /// Datei geöffnet sein: Zeitpunkt und Text müssen noch passen.
+    fn reminded(&self, was: (usize, NodeId), text: &str, when: &str) -> Option<(usize, NodeId)> {
+        let pages = crate::export::pages(&self.s.map, crate::export::Scope::All);
+        let fits = |n: &crate::model::Node| n.alive && n.prop(crate::model::P_REMIND) == Some(when) && n.text.lines().next().unwrap_or("") == text;
+        if pages.get(was.0).and_then(|p| p.1.nodes.get(was.1)).is_some_and(fits) {
+            return Some(was);
+        }
+        pages.iter().enumerate().find_map(|(i, p)| Some((i, p.1.nodes.iter().position(fits)?)))
     }
 
     /// Menü „Nach Tag“: alle Tags der Map, Klick wählt die Punkte aus.
@@ -220,5 +239,28 @@ impl Mindfrei {
                 ui.close();
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_reminder_on_another_page_leads_there() {
+        let mut p = surfaces::start(|_| {});
+        let id = p.app.exec("node.addMain", json!({"text": "Rechnung"})).unwrap()["id"].as_u64().unwrap() as NodeId;
+        p.app.exec("node.remind", json!({"ids": [id], "at": "2026-01-05 09:00"}));
+        p.app.exec("page.add", json!({"title": "Zwei"}));
+        p.app.content.seen = Some("2026-01-05 08:59".into());
+        p.app.content.checked = 0.0;
+        p.frames(vec![], 1);
+        let alert = p.app.content.alerts.first().cloned().expect("gemeldet");
+        assert_eq!((alert.0, alert.1.as_str()), ((0, id), "Rechnung"));
+        // Seiten getauscht: der Punkt wird trotzdem gefunden, nach einer anderen Mindmap nicht mehr
+        p.app.exec("page.move", json!({"to": 0}));
+        assert_eq!(p.app.reminded(alert.0, &alert.1, &alert.2), Some((1, id)));
+        p.app.exec("file.new", json!({}));
+        assert_eq!(p.app.reminded(alert.0, &alert.1, &alert.2), None);
     }
 }

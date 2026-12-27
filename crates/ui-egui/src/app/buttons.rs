@@ -530,7 +530,7 @@ const EXPECTED_NO_EFFECT: &[&str] = &[
 ];
 
 /// Regler für Helligkeit, Kontrast und Sättigung stehen schon auf 0: der Klick trifft genau die Mitte.
-const CENTERED_SLIDERS: &str = "Bildformat: Korrek- turen › (ohne Text";
+const CENTERED_SLIDERS: [&str; 2] = ["Bildformat: Korrek- turen › (ohne Text", "Überprüfen: Lesetempo › (ohne Text"];
 
 /// Name ohne angehängtes Tastenkürzel: „Start: Rückgängig (Strg+Z)“ bzw. „(⌘Z)“ → „Start: Rückgängig“.
 fn plain(name: &str) -> &str {
@@ -678,7 +678,7 @@ fn every_button_does_something() {
     for c in &crashed {
         eprintln!("FEHLER {c}");
     }
-    let dead: Vec<&String> = dead.iter().filter(|d| !d.starts_with(CENTERED_SLIDERS) && !EXPECTED_NO_EFFECT.iter().any(|e| plain(d) == *e || plain(d).ends_with(&format!(" {e}")))).collect();
+    let dead: Vec<&String> = dead.iter().filter(|d| !CENTERED_SLIDERS.iter().any(|s| d.starts_with(s)) && !EXPECTED_NO_EFFECT.iter().any(|e| plain(d) == *e || plain(d).ends_with(&format!(" {e}")))).collect();
     assert!(dead.is_empty() && crashed.is_empty(), "ohne Wirkung: {dead:?}\nFehler: {crashed:?}");
 }
 

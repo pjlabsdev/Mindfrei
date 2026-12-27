@@ -214,6 +214,9 @@ impl Table {
             h.0 = to.get(h.0).copied().unwrap_or(h.0);
         }
         self.fmt.cells = std::mem::take(&mut self.fmt.cells).into_iter().map(|((r, c), f)| ((to.get(r).copied().unwrap_or(r), c), f)).collect();
+        // eine Formel rechnet weiter mit den Zellen, die mit ihr gewandert sind
+        let moved = |(r, c): (usize, usize)| (to.get(r).copied().filter(|_| r >= from).unwrap_or(r), c);
+        self.fmt.move_refs(|a| Some(moved(a)), |a, b| Some(if a.0 == b.0 { (moved(a), moved(b)) } else { (a, b) }));
         self.recalc();
         Ok(())
     }

@@ -288,18 +288,20 @@ pub fn specs() -> Vec<CommandSpec> {
             label: "Fällige Erinnerungen",
             menu: &[],
             shortcut: None,
-            params: "{now: \"JJJJ-MM-TT HH:MM\", after?: \"JJJJ-MM-TT HH:MM\"} – Punkte mit Erinnerung bis now (und nach after)",
+            params: "{now: \"JJJJ-MM-TT HH:MM\", after?: \"JJJJ-MM-TT HH:MM\"} – Punkte aller Seiten mit Erinnerung bis now (und nach after); `page` ist die Seite, auf der `id` gilt",
             enabled: always,
             undoable: false,
             run: |s, p| {
                 let now = parse_when(str_param(p, "now").ok_or("`now` fehlt")?).ok_or("now: JJJJ-MM-TT HH:MM")?;
                 let after = str_param(p, "after").and_then(parse_when);
-                let due: Vec<Json> = (0..s.map.nodes.len())
-                    .filter(|&i| s.map.nodes[i].alive)
-                    .filter_map(|i| s.map.nodes[i].prop(P_REMIND).map(|t| (i, t.to_string())))
-                    .filter(|(_, t)| *t <= now && after.as_ref().is_none_or(|a| t > a))
-                    .map(|(i, t)| json!({"id": i, "at": t, "text": s.map.nodes[i].text}))
-                    .collect();
+                let mut due: Vec<Json> = Vec::new();
+                for (page, (_, map)) in crate::export::pages(&s.map, crate::export::Scope::All).into_iter().enumerate() {
+                    for (i, n) in map.nodes.iter().enumerate().filter(|(_, n)| n.alive) {
+                        if let Some(t) = n.prop(P_REMIND).filter(|t| **t <= *now && after.as_ref().is_none_or(|a| **t > **a)) {
+                            due.push(json!({"id": i, "page": page, "at": t, "text": n.text}));
+                        }
+                    }
+                }
                 Ok(json!(due))
             },
         },
@@ -360,6 +362,10 @@ mod tests {
         assert_eq!(s.execute("reminders.due", json!({"now": "2026-12-24 17:59"})).unwrap(), json!([]));
         assert_eq!(s.execute("reminders.due", json!({"now": "2026-12-24 18:00"})).unwrap()[0]["id"], json!(a));
         assert_eq!(s.execute("reminders.due", json!({"now": "2026-12-25 08:00", "after": "2026-12-24 18:00"})).unwrap(), json!([]));
+        // auch auf einer Seite, die gerade nicht offen ist
+        s.execute("page.add", json!({"title": "Zwei"})).unwrap();
+        let due = s.execute("reminders.due", json!({"now": "2026-12-24 18:00"})).unwrap();
+        assert_eq!((&due[0]["id"], &due[0]["page"]), (&json!(a), &json!(0)));
         assert_eq!(parse_when("2026-1-5 9:5").as_deref(), Some("2026-01-05 09:05"));
         // ohne Jahr: das nächste Mal
         let near = |t| parse_when_after(t, "2026-12-22 18:44");

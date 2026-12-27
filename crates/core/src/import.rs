@@ -6,12 +6,15 @@ use quick_xml::events::Event;
 use quick_xml::Reader;
 
 mod markdown;
+pub(crate) mod marks;
+mod opml;
 mod xmind;
 mod xml;
 mod emmx;
 mod emmx_xml;
 mod other_apps;
 pub use markdown::*;
+pub use opml::*;
 pub use xmind::*;
 pub use xml::*;
 pub use emmx::*;
@@ -29,14 +32,9 @@ pub fn import_file(path: &std::path::Path) -> Result<Map, String> {
     Ok(m)
 }
 
-/// Liest eine Textdatei: UTF-8 (ohne BOM), sonst als Latin-1/Windows-1252 von älteren Programmen.
+/// Liest eine Textdatei: UTF-8 oder UTF-16, sonst Windows-1252 von älteren Programmen.
 fn read_text(path: &std::path::Path) -> Result<String, String> {
-    let b = crate::disk::read(path).map_err(|e| e.to_string())?;
-    let b = b.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(&b);
-    Ok(match std::str::from_utf8(b) {
-        Ok(t) => t.to_string(),
-        Err(_) => b.iter().map(|&c| c as char).collect(),
-    })
+    crate::disk::read(path).map(|b| crate::disk::decode(&b)).map_err(|e| e.to_string())
 }
 
 fn import_file_inner(path: &std::path::Path) -> Result<Map, String> {

@@ -73,6 +73,7 @@ impl Mindfrei {
             self.s.sel = new.sel;
             self.multi.clear();
             (self.view_root, self.last_layout, self.edit, self.label_edit) = (None, None, None, None);
+            self.gantt_view.closed.clear();
             self.fit_next = true;
         }
         self.s.fix_selection();

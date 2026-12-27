@@ -411,3 +411,26 @@ fn marked_comment_text_is_copied() {
     app.deselected = None;
     assert!(copied(&mut app).starts_with("Angebote zum Budget"));
 }
+
+#[test]
+fn a_command_keeps_the_place_in_the_search() {
+    let mut m = Map::new("Mitte");
+    let ids: Vec<NodeId> = (1..=4).map(|i| m.add_child(m.root, &format!("Rohr {i}"))).collect();
+    let mut app = app(m);
+    app.search = "rohr".into();
+    app.run_search();
+    app.next_hit();
+    app.next_hit();
+    assert_eq!(app.s.sel, ids[1]);
+    app.exec("format.bold", json!({"id": ids[1]}));
+    app.next_hit();
+    assert_eq!(app.s.sel, ids[2]);
+    // der gezeigte Treffer ist keiner mehr: weiter mit dem danach
+    app.exec("node.edit", json!({"id": ids[2], "newText": "Ventil"}));
+    app.next_hit();
+    assert_eq!(app.s.sel, ids[3]);
+    app.search = "roh".into();
+    app.run_search();
+    app.next_hit();
+    assert_eq!(app.s.sel, ids[0]);
+}

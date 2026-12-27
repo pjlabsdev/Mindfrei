@@ -149,14 +149,22 @@ fn levels_param(p: &Json) -> Result<Option<Option<u32>>> {
 }
 
 /// Eigene Folien; gibt es keine, erst die automatische Folge übernehmen, damit Ändern nichts
-/// Sichtbares verliert.
+/// Sichtbares verliert. Folien, deren Thema gelöscht ist, fallen weg: Die Nummern in den Befehlen
+/// zählen, was [`shown`] zeigt.
 fn own_or_auto(s: &mut Session) -> Vec<Slide> {
-    let v = slides(&s.map);
+    let v = living(&s.map);
     if v.is_empty() {
         auto(&mut s.map, None)
     } else {
         v
     }
+}
+
+/// Eigene Folien, deren Thema es noch gibt.
+fn living(map: &Map) -> Vec<Slide> {
+    let mut v = slides(map);
+    v.retain(|s| node_of(map, &s.node).is_some());
+    v
 }
 
 fn list_json(map: &Map) -> Json {
@@ -197,7 +205,7 @@ pub fn specs() -> Vec<CommandSpec> {
             undoable: true,
             run: |s, p| {
                 let id = s.target(p)?;
-                let mut v = slides(&s.map);
+                let mut v = living(&s.map);
                 if v.len() >= MAX_SLIDES {
                     return Err(format!("höchstens {MAX_SLIDES} Folien"));
                 }
@@ -361,6 +369,10 @@ mod tests {
         let team1 = v[0].node;
         s.execute("node.delete", json!({"id": team1})).unwrap();
         assert_eq!(titles(&s), ["Zeitplan"]);
+        // und die Nummern zählen ab der ersten gezeigten
+        s.execute("slide.set", json!({"index": 0, "title": "Termine"})).unwrap();
+        assert_eq!(titles(&s), ["Termine"]);
+        assert!(s.execute("slide.remove", json!({"index": 1})).is_err());
         s.execute("slide.clear", json!({})).unwrap();
         assert_eq!(titles(&s).len(), 4);
     }

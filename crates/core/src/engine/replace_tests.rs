@@ -36,6 +36,8 @@ fn table_paste_preserves_quotes_and_rolls_back_invalid_input() {
     }
     let rows = crate::model::parse_table("A\tB\r\n\"a\nb\"\tc\r\n").unwrap();
     assert_eq!(rows[1], ["a\nb", "c"]);
+    let rows = crate::model::parse_table("Rohr 5\";Preis, netto\n\"a;\"\"b\"\"\";2").unwrap();
+    assert_eq!(rows, [["Rohr 5\"", "Preis, netto"], ["a;\"b\"", "2"]], "Zeichen mitten in der Zelle ist Text");
     s.execute("node.table", json!({"cells":[["A"],[""]]})).unwrap();
     assert_eq!(s.map.nodes[s.map.root].table.as_ref().unwrap().len(), 2);
     let saved = crate::mm::parse(&crate::mm::write(&s.map)).unwrap();
