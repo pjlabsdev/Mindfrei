@@ -27,6 +27,7 @@ const KEYS: &[Key] = &[
     Key::P, Key::R, Key::T, Key::U, Key::V, Key::X, Key::Y, Key::Z,
 ];
 const TEXTS: &[&str] = &["a", "Größe", "1", "-5", "99999999999", "😀", "x\ny", "=SUM(ABOVE)", "\\frac{a}{b}", "2026-02-31", "", "http://x.y"];
+const PANES: &[&str] = &["view.comments", "view.changes", "view.filter", "view.rules", "view.sources", "view.slides", "view.selection", "view.panel", "review.duplicates", "review.backlinks", "review.others", "view.focus", "view.minimap"];
 const VIEWS: &[&str] = &["view.map", "view.outline", "view.gantt", "view.kanban", "view.brainstorm"];
 
 fn sample() -> Map {
@@ -169,6 +170,10 @@ fn run(seed: u64, steps: usize) {
                 (first, pushed) = (plain(&app.s.map), 0);
             }
             app.run(r.of(VIEWS));
+            // die Bereiche daneben zeigen auf Punkte, die der nächste Schritt vielleicht wegnimmt
+            for _ in 0..r.next(3) {
+                app.run(r.of(PANES));
+            }
             app.ribbon_tab = r.next(9);
             app.run(r.of(&["track.markup.all", "track.markup.all", "track.markup.simple", "track.markup.none", "track.markup.original"]));
         }
