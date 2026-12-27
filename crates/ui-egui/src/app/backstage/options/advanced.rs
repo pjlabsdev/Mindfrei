@@ -54,7 +54,7 @@ pub(super) fn updates(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     Row::new("Wie oft:").info("Gilt für das Starten, Schließen und Beenden. Es zählt jede Suche, die eine Antwort bekommen hat.").under(any).select(ui, k, &mut look.often, &OFTEN);
     const DURING: [(During, &str); 4] = [(During::Never, "Nicht suchen"), (During::Hour, "Jede Stunde"), (During::FourHours, "Alle 4 Stunden"), (During::Day, "Einmal täglich")];
     Row::new("Während der Arbeit:").info("Eine neue Version meldet Mindfrei erst, wenn Sie gerade nicht schreiben oder präsentieren.").select(ui, k, &mut look.during, &DURING);
-    band(ui, k, "Installierte Version");
+    band(ui, k, "Version");
     Row::new("Installierte Version:").show(ui, k, |ui| {
         ui.label(mindfrei_core::build::VERSION);
         #[cfg(not(target_arch = "wasm32"))]
