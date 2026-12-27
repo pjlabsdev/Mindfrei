@@ -181,16 +181,25 @@ pub fn load() -> Arc<Own> {
 
 /// Ändert die Liste in der Datei.
 pub fn change<T>(f: impl FnOnce(&mut Own) -> Result<T>) -> Result<T> {
-    let file = file().ok_or("Es gibt keinen Ordner für die AutoKorrektur")?;
-    let mut o = read(&file);
-    let out = f(&mut o)?;
-    if let Some(d) = file.parent() {
-        std::fs::create_dir_all(d).map_err(|e| crate::disk::failed(d, &e))?;
-    }
-    let text = serde_json::to_string_pretty(&o).unwrap_or_default() + "\n";
-    crate::disk::replace(&file, text.as_bytes()).map_err(|e| crate::disk::failed(&file, &e))?;
+    let (out, o) = change_in(&file().ok_or("Es gibt keinen Ordner für die AutoKorrektur")?, f)?;
     *SEEN.lock().unwrap_or_else(|e| e.into_inner()) = Some((Instant::now(), Arc::new(o)));
     Ok(out)
+}
+
+/// Bleibt alles, wie es war, wird nichts geschrieben: Auf einem ausgelasteten Datenträger dauert das
+/// Sekunden.
+fn change_in<T>(file: &Path, f: impl FnOnce(&mut Own) -> Result<T>) -> Result<(T, Own)> {
+    let old = read(file);
+    let mut o = old.clone();
+    let out = f(&mut o)?;
+    if o != old {
+        if let Some(d) = file.parent() {
+            std::fs::create_dir_all(d).map_err(|e| crate::disk::failed(d, &e))?;
+        }
+        let text = serde_json::to_string_pretty(&o).unwrap_or_default() + "\n";
+        crate::disk::replace(file, text.as_bytes()).map_err(|e| crate::disk::failed(file, &e))?;
+    }
+    Ok((out, o))
 }
 
 pub(crate) fn specs() -> Vec<CommandSpec> {
@@ -274,5 +283,17 @@ mod tests {
         let bad: Own = serde_json::from_str(r#"{"entries": [{"from": "a b", "to": "x"}, {"from": "ok", "to": "gut"}], "exceptions": ["", "X"]}"#).unwrap();
         let bad = bad.checked();
         assert_eq!((bad.entries.len(), bad.exceptions), (1, vec!["X".to_string()]));
+    }
+
+    #[test]
+    fn nothing_changed_writes_nothing() {
+        let f = std::env::temp_dir().join(format!("mindfrei-autokorrektur-{}.json", std::process::id()));
+        let text = r#"{"entries": [{"from": "ok", "to": "gut"}]}"#;
+        std::fs::write(&f, text).unwrap();
+        assert!(!change_in(&f, |o| Ok(o.remove("fehlt"))).unwrap().0);
+        assert_eq!(std::fs::read_to_string(&f).unwrap(), text);
+        assert!(change_in(&f, |o| Ok(o.remove("ok"))).unwrap().0);
+        assert!(read(&f).entries.is_empty());
+        std::fs::remove_file(f).unwrap();
     }
 }
