@@ -47,6 +47,34 @@ fn sample() -> Map {
     m
 }
 
+/// Der Inhalt, wie er gespeichert würde. Ohne eigenen Schritt gehen Aufklappen (auch durch die Suche) und
+/// das Einschalten der Nachverfolgung.
+fn plain(m: &Map) -> String {
+    crate::mm::write(m).replace(" FOLDED=\"true\"", "").replace(" MINDFREI_TRACK=\"true\"", "")
+}
+
+/// Alles rückgängig ergibt den Anfang, alles wiederholt den jetzigen Stand.
+fn back_and_forth(s: &Session, start: &str) -> Result<(), String> {
+    let same = |m: &Map, want: &str, what: &str| {
+        let is = plain(m);
+        let (a, b) = is.lines().zip(want.lines()).find(|(a, b)| a != b).unwrap_or(("", ""));
+        if is == want { Ok(()) } else { Err(format!("{what}:\n  ist  {a:.600}\n  soll {b:.600}")) }
+    };
+    let mut t = s.clone();
+    t.recorder = None;
+    t.track();
+    let steps: Vec<String> = t.undo.labels().map(String::from).collect();
+    let now = plain(&t.map);
+    for l in &steps {
+        t.execute("edit.undo", json!({})).map_err(|e| format!("Rückgängig „{l}“: {e}"))?;
+    }
+    same(&t.map, start, "Rückgängig")?;
+    for l in &steps {
+        t.execute("edit.redo", json!({})).map_err(|e| format!("Wiederholen „{l}“: {e}"))?;
+    }
+    same(&t.map, &now, "Wiederholen")
+}
+
 /// Eine Handlung: die Ereignisse der aufeinanderfolgenden Bilder.
 fn action(r: &mut Rng, at: &mut Pos2, size: Vec2) -> Vec<Vec<Event>> {
     let mods = r.of(&[Modifiers::NONE, Modifiers::NONE, Modifiers::NONE, Modifiers::COMMAND, Modifiers::SHIFT, Modifiers::ALT, Modifiers { shift: true, ..Modifiers::COMMAND }, Modifiers { shift: true, ..Modifiers::ALT }, Modifiers { alt: true, ..Modifiers::COMMAND }]);
@@ -121,6 +149,9 @@ fn run(seed: u64, steps: usize) {
         Session::new(m)
     };
     app.s = start();
+    let (mut first, mut pushed) = (plain(&app.s.map), 0);
+    // mit MONKEY_UNDO=1 nach jedem Schritt bis zum Anfang zurück: zeigt, welcher Schritt nicht aufgeht
+    let every = if std::env::var_os("MONKEY_UNDO").is_some() { 1 } else { 40 };
     let mut r = Rng(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1);
     let (mut time, mut at) = (0.0, pos2(700.0, 500.0));
     let mut slowest = (0.0f64, 0);
@@ -135,6 +166,7 @@ fn run(seed: u64, steps: usize) {
             if app.s.map.preorder().len() < 6 {
                 app.edit = None;
                 app.s = start();
+                (first, pushed) = (plain(&app.s.map), 0);
             }
             app.run(r.of(VIEWS));
             app.ribbon_tab = r.next(9);
@@ -158,11 +190,26 @@ fn run(seed: u64, steps: usize) {
             let mut out = ctx.run_ui(raw, |ui| app.watched_frame(ui));
             out.textures_delta.clear();
             let ms = t.elapsed().as_secs_f64() * 1e3;
+            // eine andere Mindmap wurde geöffnet oder begonnen: Jetzt zählt deren Anfang
+            let n = app.s.revision().0;
+            if n < pushed || n == 0 && !ctx.input(|i| i.pointer.any_down()) {
+                first = plain(&app.s.map);
+            }
+            pushed = n;
             if ms > slow {
                 println!("{seed}: Schritt {step} {ms:.0} ms, Ansicht {}, Datei-Seite {}, Register {}, „{}“", app.view as u8, app.backstage.is_some(), app.ribbon_tab, app.status);
             }
             if ms > slowest.0 {
                 slowest = (ms, step);
+            }
+        }
+        if app.s.undo.len() >= mindfrei_core::engine::undo_limit() {
+            app.s.reset_history();
+            first = plain(&app.s.map);
+        }
+        if step % every == every - 1 {
+            if let Err(e) = back_and_forth(&app.s, &first) {
+                panic!("Schritt {step}: {e}\nSchritte: {:?}", app.s.undo.labels().take(8).collect::<Vec<_>>());
             }
         }
         let m = &app.s.map;

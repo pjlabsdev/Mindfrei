@@ -20,6 +20,7 @@ fn numbers() {
     assert_eq!(parse_number("1.234,5"), Some((1234.5, true)));
     assert_eq!(parse_number("1,5"), Some((1.5, true)));
     assert_eq!(parse_number("3.25"), Some((3.25, false)));
+    assert_eq!((parse_number("0.125"), parse_number("-0.500")), (Some((0.125, false)), Some((-0.5, false))));
     assert_eq!(parse_number("1,234.5"), Some((1234.5, false)));
     assert_eq!(parse_number("-7 €"), Some((-7.0, false)));
     assert_eq!(parse_number("12 %"), Some((12.0, false)));

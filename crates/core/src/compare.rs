@@ -333,10 +333,10 @@ mod tests {
     fn order_and_relations_count_too() {
         let old = sample().map;
         let mut s = sample();
-        s.execute("node.moveUp", json!({"path": "1"})).unwrap();
-        s.execute("arrow.add", json!({"from": 2, "to": 3, "label": "vor"})).unwrap();
+        s.execute("node.moveUp", json!({"path": "0.1"})).unwrap();
+        s.execute("arrow.add", json!({"from": 5, "to": 6, "label": "vor"})).unwrap();
         let c = compare(&old, &s.map);
-        assert_eq!(brief(&c), [(Kind::Moved, "Umsetzung", 0), (Kind::Changed, "Termine festlegen", 0)]);
+        assert_eq!(brief(&c), [(Kind::Moved, "Kosten", 0), (Kind::Changed, "Bauen", 0)]);
         assert_eq!((c[0].before.as_deref(), c[1].fields.as_slice()), (None, &["Beziehungen"][..]));
     }
 

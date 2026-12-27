@@ -219,11 +219,8 @@ fn a_second_trip_changes_nothing() {
                     }
                 }
             };
-            for part in [told] {
-                let n = wrong.keys().filter(|k| k.starts_with(ext)).count();
-                if n < 12 {
-                    wrong.entry(format!("{ext}: {part}")).or_insert(format!("Startwert {seed}"));
-                }
+            if wrong.keys().filter(|k| k.starts_with(ext)).count() < 12 {
+                wrong.entry(format!("{ext}: {told}")).or_insert(format!("Startwert {seed}"));
             }
         }
     }
@@ -232,4 +229,38 @@ fn a_second_trip_changes_nothing() {
         println!("FUND {what}\n     {how}");
     }
     assert!(wrong.is_empty(), "{} Funde", wrong.len());
+}
+
+/// Zwei Fenster derselben Mindmap: Nach jedem Schritt im einen zeigt das andere dasselbe, auch nach Rückgängig.
+#[test]
+fn two_windows_show_the_same() {
+    let specs = all_specs();
+    let from = setting("FUZZ_SEED", 1);
+    for seed in from..from + setting("FUZZ_COUNT", 12) {
+        let mut r = R(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1);
+        let mut w = [sample(), Session::default()];
+        w[1] = w[0].clone();
+        for step in 0..40 {
+            let k = r.u(2);
+            let (id, p) = any_step(&mut r, &specs, &w[k]);
+            // eine neue Mindmap bekommt ihr eigenes Fenster
+            if id == "file.new" || id.starts_with("macro.") {
+                continue;
+            }
+            let [a, b] = &mut w;
+            let (a, b) = if k == 0 { (a, b) } else { (b, a) };
+            let _ = a.execute(id, p.clone());
+            let page = b.map.page_index;
+            b.follow(a);
+            // wie das Fenster selbst: Auf einer anderen Seite gilt deren Auswahl
+            if b.map.page_index != page {
+                b.sel = a.sel;
+            }
+            b.fix_selection();
+            assert!(a.map == b.map && a.dirty == b.dirty && a.undo.len() == b.undo.len() && a.redo.len() == b.redo.len(), "Startwert {seed}, Schritt {step}: {id} {p:.300}");
+            assert!(!b.follow(a), "Startwert {seed}, Schritt {step}: {id} {p:.300}: noch einmal");
+            let (a, b) = (mindfrei_core::mm::write(&a.map), mindfrei_core::mm::write(&b.map));
+            assert!(a == b);
+        }
+    }
 }

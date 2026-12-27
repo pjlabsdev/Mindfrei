@@ -590,7 +590,7 @@ Cada mapa tem sua própria janela: **Novo** e **Abrir** mantêm o atual aberto. 
 - Com o **Salvamento automático** na barra de título, cada alteração é salva imediatamente. Se o arquivo foi movido, renomeado ou excluído nesse meio-tempo, o Mindfrei pergunta em vez de recriá-lo no lugar antigo.
 - A **cópia de recuperação** é criada a cada poucos segundos (o intervalo fica nas configurações). Após uma falha, o Mindfrei oferece restaurar o trabalho na próxima inicialização.
 
-**Informações** mostra o nome, o local e as propriedades do arquivo. **Abrir local do arquivo** mostra o arquivo no gerenciador de arquivos, **Copiar caminho** copia o caminho para a área de transferência. **Remover informações pessoais** encontra, antes de compartilhar o arquivo, nomes, comentários, notas, caminhos e dados ocultos em todas as páginas. Você marca o que será excluído.
+**Informações** mostra o nome, o local e as propriedades do arquivo. **Abrir local do arquivo** mostra o arquivo no gerenciador de arquivos, **Copiar caminho** copia o caminho para a área de transferência. **Remover informações pessoais** encontra, antes de compartilhar o arquivo, nomes, comentários, notas, caminhos, o local em que as fotos foram tiradas e dados ocultos em todas as páginas. Você marca o que será excluído.
 
 **Propriedades do documento** (Arquivo › Informações) guarda título, autor, assunto, palavras-chave, categoria, empresa e comentários. Os dados também aparecem nos arquivos Word, Excel, PowerPoint, PDF e HTML exportados.
 
