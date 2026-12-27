@@ -24,8 +24,22 @@ pub(super) fn xmind_inner(pages: &[(String, &Map)]) -> R<Vec<u8>> {
     let mut z = Zip::new();
     z.add("content.json", serde_json::to_string(&content).map_err(|e| e.to_string())?.as_bytes())?;
     z.add("metadata.json", format!(r#"{{"creator":{{"name":"Mindfrei","version":"{}"}}}}"#, env!("CARGO_PKG_VERSION")).as_bytes())?;
-    z.add("manifest.json", br#"{"file-entries":{"content.json":{},"metadata.json":{}}}"#)?;
+    let mut entries = serde_json::json!({"content.json": {}, "metadata.json": {}});
+    for key in pages.iter().flat_map(|(_, m)| m.nodes.iter()).filter(|n| n.alive).filter_map(|n| n.image.as_deref()) {
+        let Some((name, (bytes, _))) = picture_name(key).zip(crate::media::data_uri_bytes(key)) else { continue };
+        if entries.get(&name).is_none() {
+            z.add(&name, &bytes)?;
+            entries[&name] = serde_json::json!({});
+        }
+    }
+    z.add("manifest.json", serde_json::json!({"file-entries": entries}).to_string().as_bytes())?;
     z.finish()
+}
+
+/// Name eines eingebetteten Bilds im Archiv; gleiche Bilder teilen sich eine Datei.
+fn picture_name(key: &str) -> Option<String> {
+    let ext = key.strip_prefix("data:image/")?.split([';', ',', '+']).next()?;
+    Some(format!("resources/{:016x}.{}", crate::merge::hash(&[key.as_bytes()]), if ext == "jpeg" { "jpg" } else { ext }))
 }
 
 /// Ein XMind-Blatt; `k` macht die Kennungen über alle Blätter eindeutig.
@@ -75,7 +89,19 @@ pub(super) fn xmind_sheet(map: &Map, title: &str, k: usize) -> serde_json::Value
             t["notes"] = serde_json::json!({"plain": {"content": n.note}});
         }
         if let Some(l) = &n.link {
-            t["href"] = serde_json::json!(l);
+            // Link auf einen anderen Punkt derselben Mindmap
+            let inner = l.strip_prefix('#').and_then(|uid| map.nodes.iter().position(|n| n.alive && n.uid == uid));
+            t["href"] = inner.map_or_else(|| serde_json::json!(l), |to| serde_json::json!(format!("xmind:#mindfrei-{to}")));
+        }
+        if let Some(name) = n.image.as_deref().and_then(picture_name) {
+            t["image"] = serde_json::json!({"src": format!("xap:{name}")});
+        }
+        if let Some(f) = &n.formula {
+            let math = serde_json::json!({"provider": "org.xmind.ui.mathJax", "content": {"content": f}});
+            match t.get_mut("extensions").and_then(|e| e.as_array_mut()) {
+                Some(e) => e.push(math),
+                None => t["extensions"] = serde_json::json!([math]),
+            }
         }
         let tags = n.tags();
         if !tags.is_empty() {
@@ -140,6 +166,9 @@ pub(super) fn prefix_ids(v: &mut serde_json::Value, pre: &str) {
                     if let Some(s) = o.get(key).and_then(|x| x.as_str()).and_then(|s| s.strip_prefix("mindfrei-")).map(|r| format!("mindfrei-{pre}{r}")) {
                         o.insert(key.into(), serde_json::json!(s));
                     }
+                }
+                if let Some(to) = o.get("href").and_then(|x| x.as_str()).and_then(|s| s.strip_prefix("xmind:#mindfrei-")).map(|r| format!("xmind:#mindfrei-{pre}{r}")) {
+                    o.insert("href".into(), serde_json::json!(to));
                 }
                 stack.extend(o.values_mut());
             }

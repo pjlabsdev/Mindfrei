@@ -124,6 +124,11 @@ pub(super) fn md_inline(raw: &str) -> (String, bool, bool, bool, Option<String>)
     (plain, bold, italic, strike, link)
 }
 
+/// Trennlinie: mindestens drei `-`, `*` oder `_`, auch mit Leerzeichen dazwischen.
+fn rule(t: &str) -> bool {
+    ['-', '*', '_'].iter().any(|m| t.chars().filter(|c| c == m).count() >= 3 && t.chars().all(|c| c == *m || c == ' '))
+}
+
 /// Zeilen für den Markdown-Import: unterstrichene Überschriften (`Titel` + `===`/`---`) werden zu
 /// `#`/`##`; Codeblöcke bleiben unverändert.
 pub(super) fn md_normalize(text: &str) -> Vec<String> {
@@ -131,6 +136,14 @@ pub(super) fn md_normalize(text: &str) -> Vec<String> {
     let mut out: Vec<String> = Vec::with_capacity(raw.len());
     let mut fence = false;
     let mut i = 0;
+    // Angaben am Anfang (`---` … `---`, etwa aus Obsidian) gehören als Notiz zum zentralen Thema
+    if raw.first().is_some_and(|l| l.trim_end() == "---") {
+        if let Some(end) = raw.iter().skip(1).position(|l| matches!(l.trim_end(), "---" | "...")) {
+            out.extend(raw[1..end + 1].iter().map(|l| format!("> {l}")));
+            out.push(String::new());
+            i = end + 2;
+        }
+    }
     while i < raw.len() {
         let l = raw[i];
         let t = l.trim();
@@ -155,7 +168,7 @@ pub(super) fn md_normalize(text: &str) -> Vec<String> {
                 let d = t.chars().take_while(|c| c.is_ascii_digit()).count();
                 d > 0 && (t[d..].starts_with(". ") || t[d..].starts_with(") "))
             }
-            && out.last().is_none_or(|p| p.trim().is_empty() || p.trim_start().starts_with('#'));
+            && out.last().is_none_or(|p| p.trim().is_empty() || p.trim_start().starts_with('#') || rule(p.trim()));
         if let (Some(n), true) = (level, plain) {
             out.push(format!("{} {}", "#".repeat(n), t));
             i += 2;
@@ -235,7 +248,7 @@ pub fn markdown(text: &str, title: &str) -> Map {
             add_note(&mut m, last, expanded.trim_end());
             continue;
         }
-        if t.is_empty() || t == "---" || t == "***" {
+        if t.is_empty() || rule(t) {
             continue;
         }
         if let Some((n, h)) = heading(&expanded) {

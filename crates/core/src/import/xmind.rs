@@ -37,6 +37,21 @@ pub(super) fn zip_names(bytes: &[u8]) -> Vec<String> {
     zip::ZipArchive::new(std::io::Cursor::new(bytes)).map(|z| z.file_names().map(String::from).collect()).unwrap_or_default()
 }
 
+/// Bild eines Themas (`xap:resources/…`) aus dem Archiv, als eingebettetes Bild.
+#[cfg(not(target_arch = "wasm32"))]
+fn picture(bytes: &[u8], src: &str) -> Option<String> {
+    crate::media::embed_bytes(&zip_bytes(bytes, src.strip_prefix("xap:")?)?).ok()
+}
+
+/// Links auf andere Themen (`xmind:#Kennung`) zeigen danach auf deren Punkt.
+fn inner_links(m: &mut Map, ids: &std::collections::HashMap<String, usize>) {
+    for i in 0..m.nodes.len() {
+        if let Some(&to) = m.nodes[i].link.as_deref().and_then(|l| l.strip_prefix("xmind:#")).and_then(|l| ids.get(l)) {
+            m.nodes[i].link = Some(format!("#{}", m.ensure_uid(to)));
+        }
+    }
+}
+
 /// XMind: neues Format (content.json) und altes (content.xml).
 #[cfg(not(target_arch = "wasm32"))]
 pub fn xmind(bytes: &[u8]) -> Result<Map, String> {
@@ -45,7 +60,7 @@ pub fn xmind(bytes: &[u8]) -> Result<Map, String> {
         Some((_, s)) => s.clone(),
         None => {
             let (_, xml) = files.into_iter().next().ok_or("keine XMind-Inhalte gefunden")?;
-            return xmind_xml(&xml);
+            return xmind_old(&xml, &|src| picture(bytes, src));
         }
     };
     // XMind verschachtelt je Ebene vier JSON-Stufen: Tiefe vorab prüfen, dann ohne Grenze einlesen
@@ -83,7 +98,7 @@ pub fn xmind(bytes: &[u8]) -> Result<Map, String> {
     let root = &sheet["rootTopic"];
     let mut m = Map::new(root["title"].as_str().unwrap_or("XMind"));
     let mut ids: std::collections::HashMap<String, usize> = Default::default();
-    fn walk(m: &mut Map, parent: usize, t: &serde_json::Value, ids: &mut std::collections::HashMap<String, usize>) {
+    fn walk(m: &mut Map, parent: usize, t: &serde_json::Value, ids: &mut std::collections::HashMap<String, usize>, bytes: &[u8]) {
         if let Some(i) = t["id"].as_str() {
             ids.insert(i.to_string(), parent);
         }
@@ -92,6 +107,9 @@ pub fn xmind(bytes: &[u8]) -> Result<Map, String> {
         }
         if let Some(l) = t["href"].as_str() {
             m.nodes[parent].link = Some(l.to_string());
+        }
+        if let Some(p) = t["image"]["src"].as_str().and_then(|src| picture(bytes, src)) {
+            m.nodes[parent].image = Some(p.into());
         }
         if let Some(labels) = t["labels"].as_array() {
             let tags: Vec<&str> = labels.iter().filter_map(|l| l.as_str()).collect();
@@ -105,6 +123,8 @@ pub fn xmind(bytes: &[u8]) -> Result<Map, String> {
             }
         }
         if let Some(ext) = t["extensions"].as_array() {
+            let formula = ext.iter().filter(|e| e["provider"].as_str() == Some("org.xmind.ui.mathJax")).find_map(|e| e["content"]["content"].as_str());
+            m.nodes[parent].formula = formula.map(|f| f.trim().to_string()).filter(|f| !f.is_empty() && crate::formula::parse(f).is_ok());
             for e in ext.iter().filter(|e| e["provider"].as_str() == Some("org.xmind.ui.task")) {
                 let c = &e["content"];
                 let n = &mut m.nodes[parent];
@@ -146,7 +166,7 @@ pub fn xmind(bytes: &[u8]) -> Result<Map, String> {
                         };
                         m.nodes[id].free = Some(at);
                     }
-                    crate::model::deep(|| walk(m, id, k, ids));
+                    crate::model::deep(|| walk(m, id, k, ids, bytes));
                 }
             }
         }
@@ -155,15 +175,16 @@ pub fn xmind(bytes: &[u8]) -> Result<Map, String> {
         }
     }
     let r = m.root;
-    walk(&mut m, r, root, &mut ids);
+    walk(&mut m, r, root, &mut ids, bytes);
     // weitere Blätter: je ein freies Thema mit dem ganzen Blatt darunter
     for (i, sh) in sheets.iter().enumerate().skip(1) {
         let t = &sh["rootTopic"];
         let title = sh["title"].as_str().filter(|s| !s.is_empty()).or(t["title"].as_str()).unwrap_or("Blatt");
         let id = m.add_child(r, title);
         m.nodes[id].free = Some((0.0, 420.0 + 360.0 * (i - 1) as f32));
-        walk(&mut m, id, t, &mut ids);
+        walk(&mut m, id, t, &mut ids, bytes);
     }
+    inner_links(&mut m, &ids);
     for sh in sheets {
         for rel in sh["relationships"].as_array().into_iter().flatten() {
             if let (Some(a), Some(b)) = (rel["end1Id"].as_str().and_then(|x| ids.get(x)), rel["end2Id"].as_str().and_then(|x| ids.get(x))) {
@@ -228,7 +249,13 @@ pub(super) fn pj_icon(marker: &str) -> Option<&'static str> {
 
 // ---------- altes XMind ----------
 
+#[cfg(test)]
 pub fn xmind_xml(xml: &str) -> Result<Map, String> {
+    xmind_old(xml, &|_| None)
+}
+
+/// `picture` liefert ein Bild aus dem Archiv, siehe [`picture`].
+fn xmind_old(xml: &str, picture: &dyn Fn(&str) -> Option<String>) -> Result<Map, String> {
     let doc = parse_xml(xml)?;
     let mut all = Vec::new();
     doc.descendants(&mut all);
@@ -238,7 +265,7 @@ pub fn xmind_xml(xml: &str) -> Result<Map, String> {
     fn title(t: &El) -> String {
         t.child("title").map(|x| x.all_text()).unwrap_or_default()
     }
-    fn walk(t: &El, m: &mut Map, id: usize, ids: &mut std::collections::HashMap<String, usize>) {
+    fn walk(t: &El, m: &mut Map, id: usize, ids: &mut std::collections::HashMap<String, usize>, picture: &dyn Fn(&str) -> Option<String>) {
         if let Some(i) = t.attr("id") {
             ids.insert(i.to_string(), id);
         }
@@ -247,6 +274,9 @@ pub fn xmind_xml(xml: &str) -> Result<Map, String> {
         }
         if let Some(h) = t.attr("href") {
             m.nodes[id].link = Some(h.into());
+        }
+        if let Some(p) = t.child("img").and_then(|i| i.attr("xhtml:src").or(i.attr("src"))).and_then(picture) {
+            m.nodes[id].image = Some(p.into());
         }
         if let Some(mr) = t.child("marker-refs") {
             for x in mr.children.iter().filter_map(|c| c.attr("marker-id")) {
@@ -275,7 +305,7 @@ pub fn xmind_xml(xml: &str) -> Result<Map, String> {
                         };
                         m.nodes[k].free = Some(at);
                     }
-                    crate::model::deep(|| walk(c, m, k, ids));
+                    crate::model::deep(|| walk(c, m, k, ids, picture));
                 }
             }
         }
@@ -287,16 +317,17 @@ pub fn xmind_xml(xml: &str) -> Result<Map, String> {
     let mut m = Map::new(&title(root));
     let r = m.root;
     let mut ids = std::collections::HashMap::new();
-    walk(root, &mut m, r, &mut ids);
+    walk(root, &mut m, r, &mut ids, picture);
     // weitere Blätter als freie Themen
     for (i, sh) in sheets.iter().enumerate().skip(1) {
         if let Some(t) = sh.child("topic") {
             let name = sh.child("title").map(|x| x.all_text()).filter(|s| !s.is_empty()).unwrap_or_else(|| title(t));
             let id = m.add_child(r, &name);
             m.nodes[id].free = Some((0.0, 420.0 + 360.0 * (i - 1) as f32));
-            walk(t, &mut m, id, &mut ids);
+            walk(t, &mut m, id, &mut ids, picture);
         }
     }
+    inner_links(&mut m, &ids);
     // Beziehungen
     for rel in all.iter().filter(|e| e.local() == "relationship") {
         if let (Some(a), Some(b)) = (rel.attr("end1").and_then(|x| ids.get(x)), rel.attr("end2").and_then(|x| ids.get(x))) {
