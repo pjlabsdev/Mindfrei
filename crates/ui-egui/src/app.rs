@@ -377,6 +377,7 @@ pub struct Mindfrei {
     #[cfg(not(target_arch = "wasm32"))]
     updates: updates::Updates,
     auto_update: bool,
+    last_update_check: u64,
     update_checked: bool,
     recovery_file: Option<std::path::PathBuf>,
     autosave_pause_until: f64,

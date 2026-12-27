@@ -37,7 +37,6 @@ Automatisch	Automático
 Bearbeiten	Editar
 Beenden	Sair
 Ungespeicherte Änderungen werden vor dem Neustart gespeichert.	As alterações não salvas são salvas antes de reiniciar.
-Bei jedem Start nach Updates suchen	Verificar atualizações a cada início
 Beziehung	Relação
 Bild	Imagem
 Bild in den Punkt einfügen (oder Datei auf den Punkt ziehen)	Inserir uma imagem no tópico (ou arrastar um arquivo até ele)
@@ -4696,7 +4695,6 @@ Längste Seite höchstens:	Lado maior no máximo:
 Mindmaps speichern	Salvar mapas mentais
 Nach einem Absturz wiederherstellen	Recuperar após uma falha
 Sicherung anlegen alle:	Criar um backup a cada:
-Neue Versionen	Novas versões
 Installierte Version:	Versão instalada:
 Tasten aufnehmen, Befehl wählen, „Hinzufügen“ klicken.	Grave as teclas, escolha um comando e clique em “Adicionar”.
 KI-Assistenten (MCP)	Assistentes de IA (MCP)
@@ -6045,3 +6043,23 @@ Seit dem letzten Öffnen: 1 Änderung	Desde a última abertura: 1 alteração
 Seit dem letzten Öffnen: {} Änderungen	Desde a última abertura: {} alterações
 Tragen Sie unter Datei › Einstellungen › Allgemein Ihren Namen ein. Dann sehen die anderen, was von Ihnen kommt.	Informe seu nome em Arquivo › Configurações › Geral. Assim os outros veem o que vem de você.
 Konfliktkopie aufräumen	Arrumar a cópia em conflito
+Automatisch nach Updates suchen	Verificar atualizações automaticamente
+Beim Starten von Mindfrei	Ao iniciar o Mindfrei
+Beim Schließen eines Fensters	Ao fechar uma janela
+Beim Beenden von Mindfrei	Ao sair do Mindfrei
+Mindfrei wartet dann höchstens ein paar Sekunden auf die Antwort. Gibt es eine neue Version, lässt sie sich vor dem Beenden installieren.	O Mindfrei espera então a resposta por alguns segundos, no máximo. Se houver uma nova versão, é possível instalá-la antes de sair.
+Wie oft:	Frequência:
+Gilt für das Starten, Schließen und Beenden. Es zählt jede Suche, die eine Antwort bekommen hat.	Vale ao iniciar, fechar e sair. Conta cada verificação que obteve resposta.
+Jedes Mal	Todas as vezes
+Höchstens einmal täglich	No máximo uma vez por dia
+Höchstens einmal pro Woche	No máximo uma vez por semana
+Höchstens einmal im Monat	No máximo uma vez por mês
+Während der Arbeit:	Durante o trabalho:
+Eine neue Version meldet Mindfrei erst, wenn Sie gerade nicht schreiben oder präsentieren.	O Mindfrei só avisa sobre uma nova versão quando você não está escrevendo nem apresentando.
+Nicht suchen	Não verificar
+Jede Stunde	A cada hora
+Alle 4 Stunden	A cada 4 horas
+Einmal täglich	Uma vez por dia
+Installierte Version	Versão instalada
+Danach wird Mindfrei beendet.	Depois, o Mindfrei será encerrado.
+Beim Starten nach Updates suchen	Verificar atualizações ao iniciar

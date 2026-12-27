@@ -5,6 +5,11 @@ use crate::app::syslook::SysUi as _;
 use super::{windows, Mindfrei};
 use std::sync::{Arc, Mutex};
 
+mod when;
+#[cfg(test)]
+mod tests;
+pub(super) use when::When;
+
 #[derive(Clone, Debug, Default)]
 pub enum UpdState {
     #[default]
@@ -23,6 +28,12 @@ pub struct Updates {
     pub show: bool,
     /// still geprüft (beim Start): nur melden, wenn es etwas Neues gibt
     pub quiet: bool,
+    /// was die laufende oder letzte Suche ausgelöst hat
+    why: When,
+    /// Antwort dieser Suche schon als „zuletzt gesucht“ vermerkt
+    counted: bool,
+    /// Suche vor dem Beenden
+    bye: when::Bye,
 }
 
 impl Updates {
@@ -44,6 +55,10 @@ impl Updates {
     }
 
     pub fn check(&mut self, ctx: &egui::Context, quiet: bool) {
+        self.look(quiet, When::Start, windows::waker(ctx));
+    }
+
+    fn look(&mut self, quiet: bool, why: When, wake: impl Fn() + Send + 'static) {
         if !quiet {
             // auch während einer stillen Prüfung oder eines Downloads das Fenster zeigen
             self.show = true;
@@ -52,12 +67,17 @@ impl Updates {
         if matches!(self.get(), UpdState::Checking | UpdState::Downloading(..)) {
             return;
         }
-        self.quiet = quiet;
+        (self.quiet, self.why, self.counted) = (quiet, why, false);
         Self::set(&self.state, UpdState::Checking);
+        when::note_try();
+        // Tests fragen nie im Netz nach, sie setzen die Antwort selbst
+        if cfg!(test) {
+            return;
+        }
         let st = self.state.clone();
-        let wake = windows::waker(ctx);
+        let secs = if why == When::Quit { when::PATIENCE } else { 30 };
         std::thread::spawn(move || {
-            let r = match crate::update::check() {
+            let r = match crate::update::check_within(secs) {
                 Ok(Some(rel)) => UpdState::Available(Box::new(rel)),
                 Ok(None) => UpdState::UpToDate,
                 Err(e) => UpdState::Failed(e),
@@ -98,18 +118,21 @@ impl Updates {
 
 impl Mindfrei {
     pub(super) fn update_window(&mut self, ctx: &egui::Context) {
+        self.note_answer();
         let state = self.updates.get();
         // deb und rpm gehören der Paketverwaltung: dort nur auf die neue Version hinweisen
         let by_system = matches!(state, UpdState::Available(_)) && crate::update::this_install() == Some(crate::update::Install::System);
         // stille Prüfung: Fenster nur, wenn es etwas Neues gibt
-        if self.updates.quiet && matches!(state, UpdState::Available(_)) {
-            self.updates.show = true;
-            self.updates.quiet = false;
+        if let UpdState::Available(rel) = &state {
+            if self.updates.quiet {
+                self.report(ctx, &rel.version);
+            }
         }
         if !self.updates.show {
             return;
         }
         use super::dialog::{Dialog, Role};
+        let leaving = self.updates.leaving();
         // Schaltflächen unten rechts wie in Office: Aktion des Zustands + Schließen
         let main = match &state {
             UpdState::Available(_) if by_system => None,
@@ -122,7 +145,7 @@ impl Mindfrei {
         if let Some(m) = main {
             d = d.button(m, Role::Default);
         }
-        let r = d.button("Schließen", Role::Cancel).show(ctx, |ui| {
+        let r = d.button(if leaving { "Beenden" } else { "Schließen" }, Role::Cancel).show(ctx, |ui| {
             ui.label(crate::i18n::trf("Installiert: Mindfrei {}", &[&mindfrei_core::build::full()]));
             ui.add_space(6.0);
             match &state {
@@ -131,6 +154,9 @@ impl Mindfrei {
                         super::syslook::spinner(ui, 16.0);
                         ui.label(crate::i18n::tr("Suche auf GitHub nach einer neuen Version …"));
                     });
+                    if leaving {
+                        super::dialog::hint(ui, crate::i18n::tr("Danach wird Mindfrei beendet."));
+                    }
                 }
                 UpdState::UpToDate => {
                     ui.label(crate::app::dialog::lead(ui, crate::i18n::tr("Mindfrei ist auf dem neuesten Stand.")));
@@ -162,8 +188,11 @@ impl Mindfrei {
                     ui.label(crate::i18n::tr_dyn(e));
                 }
             }
+            if leaving {
+                return;
+            }
             ui.add_space(6.0);
-            ui.sys_checkbox(&mut self.auto_update, crate::i18n::tr("Bei jedem Start nach Updates suchen"));
+            ui.sys_checkbox(&mut self.auto_update, crate::i18n::tr("Beim Starten nach Updates suchen"));
         });
         let open = !r.cancel;
         let action: Option<u8> = match r.pressed {
@@ -196,24 +225,8 @@ impl Mindfrei {
             _ => {}
         }
         if !open {
-            self.updates.show = false;
+            self.updates.close();
         }
-    }
-
-    /// Bei jedem Start einmal still prüfen.
-    pub(super) fn auto_update_tick(&mut self, ctx: &egui::Context) {
-        // Reste früherer Updates auch ohne automatische Prüfung entfernen
-        static CLEANUP: std::sync::Once = std::sync::Once::new();
-        CLEANUP.call_once(crate::update::cleanup);
-        // Tests fragen nie im Netz nach: ein gefundenes Update öffnete sonst mitten im Test sein Fenster
-        if self.start_check_due() && !cfg!(test) {
-            self.updates.check(ctx, true);
-        }
-    }
-
-    /// Steht die Prüfung dieses Starts noch aus? Danach gilt sie als erledigt.
-    fn start_check_due(&mut self) -> bool {
-        self.auto_update && !std::mem::replace(&mut self.update_checked, true)
     }
 }
 
@@ -221,23 +234,4 @@ impl Mindfrei {
 fn restart(new: &std::path::Path) -> Result<(), String> {
     super::one_program::resign();
     crate::update::relaunch(new).inspect_err(|_| super::one_program::stay())
-}
-
-#[cfg(test)]
-mod tests {
-    use super::super::settings::Settings;
-    use super::*;
-
-    #[test]
-    fn every_start_looks_for_updates_once() {
-        let ctx = egui::Context::default();
-        let mut app = Mindfrei::with_settings(&ctx, Settings::default());
-        assert!(app.start_check_due());
-        assert!(!app.start_check_due(), "nur einmal je Start");
-        // gleich danach neu gestartet, mit den gespeicherten Einstellungen
-        let mut again = Mindfrei::with_settings(&ctx, app.current_settings());
-        assert!(again.start_check_due());
-        let mut off = Mindfrei::with_settings(&ctx, Settings { auto_update: false, ..Settings::default() });
-        assert!(!off.start_check_due());
-    }
 }

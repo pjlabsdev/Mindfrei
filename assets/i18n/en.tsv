@@ -37,7 +37,6 @@ Automatisch	Automatic
 Bearbeiten	Edit
 Beenden	Quit
 Ungespeicherte Änderungen werden vor dem Neustart gespeichert.	Unsaved changes are saved before restarting.
-Bei jedem Start nach Updates suchen	Check for updates at every start
 Beziehung	Relationship
 Bild	Picture
 Bild in den Punkt einfügen (oder Datei auf den Punkt ziehen)	Insert a picture into the topic (or drop a file on it)
@@ -4696,7 +4695,6 @@ Längste Seite höchstens:	Longest side at most:
 Mindmaps speichern	Save mind maps
 Nach einem Absturz wiederherstellen	Recover after a crash
 Sicherung anlegen alle:	Make a backup every:
-Neue Versionen	New versions
 Installierte Version:	Installed version:
 Tasten aufnehmen, Befehl wählen, „Hinzufügen“ klicken.	Record keys, choose a command, click “Add”.
 KI-Assistenten (MCP)	AI assistants (MCP)
@@ -6045,3 +6043,23 @@ Seit dem letzten Öffnen: 1 Änderung	Since you last opened it: 1 change
 Seit dem letzten Öffnen: {} Änderungen	Since you last opened it: {} changes
 Tragen Sie unter Datei › Einstellungen › Allgemein Ihren Namen ein. Dann sehen die anderen, was von Ihnen kommt.	Enter your name under File › Settings › General so that others can see which changes are yours.
 Konfliktkopie aufräumen	Clear away conflicted copy
+Automatisch nach Updates suchen	Check for updates automatically
+Beim Starten von Mindfrei	When Mindfrei starts
+Beim Schließen eines Fensters	When a window is closed
+Beim Beenden von Mindfrei	When Mindfrei quits
+Mindfrei wartet dann höchstens ein paar Sekunden auf die Antwort. Gibt es eine neue Version, lässt sie sich vor dem Beenden installieren.	Mindfrei then waits a few seconds at most for the answer. If there is a new version, you can install it before quitting.
+Wie oft:	How often:
+Gilt für das Starten, Schließen und Beenden. Es zählt jede Suche, die eine Antwort bekommen hat.	Applies to starting, closing and quitting. Every check that got an answer counts.
+Jedes Mal	Every time
+Höchstens einmal täglich	At most once a day
+Höchstens einmal pro Woche	At most once a week
+Höchstens einmal im Monat	At most once a month
+Während der Arbeit:	While you work:
+Eine neue Version meldet Mindfrei erst, wenn Sie gerade nicht schreiben oder präsentieren.	Mindfrei only announces a new version when you are not typing or presenting.
+Nicht suchen	Do not check
+Jede Stunde	Every hour
+Alle 4 Stunden	Every 4 hours
+Einmal täglich	Once a day
+Installierte Version	Installed version
+Danach wird Mindfrei beendet.	Mindfrei will quit afterwards.
+Beim Starten nach Updates suchen	Check for updates at start

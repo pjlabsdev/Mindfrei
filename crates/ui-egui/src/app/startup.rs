@@ -199,6 +199,7 @@ impl Mindfrei {
             #[cfg(not(target_arch = "wasm32"))]
             updates: Default::default(),
             auto_update: settings.auto_update,
+            last_update_check: settings.last_update_check,
             update_checked: false,
             recovery_file: None,
             autosave_pause_until: 0.0,

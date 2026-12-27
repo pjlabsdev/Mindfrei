@@ -37,7 +37,6 @@ Automatisch	Automatique
 Bearbeiten	Modifier
 Beenden	Quitter
 Ungespeicherte Änderungen werden vor dem Neustart gespeichert.	Les modifications non enregistrées sont enregistrées avant le redémarrage.
-Bei jedem Start nach Updates suchen	Rechercher des mises à jour à chaque démarrage
 Beziehung	Relation
 Bild	Image
 Bild in den Punkt einfügen (oder Datei auf den Punkt ziehen)	Insérer une image dans le sujet (ou y déposer un fichier)
@@ -4696,7 +4695,6 @@ Längste Seite höchstens:	Plus grand côté au maximum :
 Mindmaps speichern	Enregistrer les cartes mentales
 Nach einem Absturz wiederherstellen	Récupérer après un plantage
 Sicherung anlegen alle:	Créer une sauvegarde toutes les :
-Neue Versionen	Nouvelles versions
 Installierte Version:	Version installée :
 Tasten aufnehmen, Befehl wählen, „Hinzufügen“ klicken.	Enregistrez les touches, choisissez une commande, cliquez sur « Ajouter ».
 KI-Assistenten (MCP)	Assistants IA (MCP)
@@ -6045,3 +6043,23 @@ Seit dem letzten Öffnen: 1 Änderung	Depuis la dernière ouverture : 1 modifica
 Seit dem letzten Öffnen: {} Änderungen	Depuis la dernière ouverture : {} modifications
 Tragen Sie unter Datei › Einstellungen › Allgemein Ihren Namen ein. Dann sehen die anderen, was von Ihnen kommt.	Indiquez votre nom sous Fichier › Paramètres › Général. Les autres verront alors ce qui vient de vous.
 Konfliktkopie aufräumen	Ranger la copie en conflit
+Automatisch nach Updates suchen	Rechercher automatiquement les mises à jour
+Beim Starten von Mindfrei	Au démarrage de Mindfrei
+Beim Schließen eines Fensters	À la fermeture d’une fenêtre
+Beim Beenden von Mindfrei	En quittant Mindfrei
+Mindfrei wartet dann höchstens ein paar Sekunden auf die Antwort. Gibt es eine neue Version, lässt sie sich vor dem Beenden installieren.	Mindfrei attend alors la réponse quelques secondes au plus. S’il existe une nouvelle version, vous pouvez l’installer avant de quitter.
+Wie oft:	Fréquence :
+Gilt für das Starten, Schließen und Beenden. Es zählt jede Suche, die eine Antwort bekommen hat.	S’applique au démarrage, à la fermeture et en quittant. Chaque recherche ayant obtenu une réponse compte.
+Jedes Mal	À chaque fois
+Höchstens einmal täglich	Au plus une fois par jour
+Höchstens einmal pro Woche	Au plus une fois par semaine
+Höchstens einmal im Monat	Au plus une fois par mois
+Während der Arbeit:	Pendant le travail :
+Eine neue Version meldet Mindfrei erst, wenn Sie gerade nicht schreiben oder präsentieren.	Mindfrei n’annonce une nouvelle version que lorsque vous n’écrivez pas et ne présentez pas.
+Nicht suchen	Ne pas rechercher
+Jede Stunde	Toutes les heures
+Alle 4 Stunden	Toutes les 4 heures
+Einmal täglich	Une fois par jour
+Installierte Version	Version installée
+Danach wird Mindfrei beendet.	Mindfrei sera ensuite quitté.
+Beim Starten nach Updates suchen	Rechercher des mises à jour au démarrage

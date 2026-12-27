@@ -140,8 +140,13 @@ fn agent(limit_secs: u64) -> ureq::Agent {
 
 /// Neueste Version abfragen; `Ok(None)` = schon aktuell.
 pub fn check() -> Result<Option<Release>, String> {
+    check_within(30)
+}
+
+/// Wie [`check`], gibt aber nach so vielen Sekunden auf.
+pub(crate) fn check_within(secs: u64) -> Result<Option<Release>, String> {
     let url = format!("https://api.github.com/repos/{REPO}/releases/latest");
-    let mut req = agent(30).get(&url).header("Accept", "application/vnd.github+json");
+    let mut req = agent(secs).get(&url).header("Accept", "application/vnd.github+json");
     if let Some(t) = token() {
         req = req.header("Authorization", &format!("Bearer {t}"));
     }

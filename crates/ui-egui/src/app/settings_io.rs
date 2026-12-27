@@ -17,7 +17,7 @@ pub(super) const EXT: &str = "mfs";
 /// Endung bis 0.6.1; solche Dateien lassen sich weiter importieren.
 pub(super) const OLD_EXT: &str = "json";
 /// Felder, die nur diesen Rechner betreffen.
-const LOCAL: [&str; 7] = ["recent", "recent_times", "favorites", "file_views", "last_file", "layout", "language"];
+const LOCAL: [&str; 8] = ["recent", "recent_times", "favorites", "file_views", "last_file", "last_update_check", "layout", "language"];
 const MAX_FILE: u64 = 16 * 1024 * 1024;
 
 /// Inhalt einer gelesenen Einstellungsdatei, vor der Bestätigung.
