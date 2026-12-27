@@ -1,6 +1,7 @@
 //! Befehle für Einfügen, Format und Tags.
 
 use super::*;
+use crate::condition::same;
 
 /// Filter, Regeln, Ansichten und Tag-Gruppen meinen nach dem Umbenennen dasselbe Tag wie vorher.
 fn rename_in_conditions(m: &mut Map, from: &str, to: &str) {
@@ -8,7 +9,7 @@ fn rename_in_conditions(m: &mut Map, from: &str, to: &str) {
         match v {
             Json::Object(o) => o.iter_mut().for_each(|(k, v)| match v {
                 Json::Array(tags) if k == "tags" => {
-                    for t in tags.iter_mut().filter(|t| t.as_str().is_some_and(|t| t.eq_ignore_ascii_case(from))) {
+                    for t in tags.iter_mut().filter(|t| t.as_str().is_some_and(|t| same(t, from))) {
                         *t = json!(to);
                     }
                 }
@@ -29,7 +30,7 @@ fn rename_in_conditions(m: &mut Map, from: &str, to: &str) {
     }
     let mut groups = crate::content::tag_groups(m);
     let mut changed = false;
-    for t in groups.iter_mut().flat_map(|g| &mut g.1).filter(|t| t.eq_ignore_ascii_case(from)) {
+    for t in groups.iter_mut().flat_map(|g| &mut g.1).filter(|t| same(t, from)) {
         *t = to.replace([';', '=', ','], " ");
         changed = true;
     }
@@ -217,7 +218,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
         let mut v: Vec<(String, usize)> = Vec::new();
         for i in s.map.preorder() {
             for t in s.map.nodes[i].tags() {
-                match v.iter_mut().find(|(a, _)| a.eq_ignore_ascii_case(&t)) {
+                match v.iter_mut().find(|(a, _)| same(a, &t)) {
                     Some(e) => e.1 += 1,
                     None => v.push((t, 1)),
                 }
@@ -232,14 +233,14 @@ pub(super) fn specs() -> Vec<CommandSpec> {
         let mut count = 0;
         for i in s.map.preorder() {
             let tags = s.map.nodes[i].tags();
-            if !tags.iter().any(|t| t.eq_ignore_ascii_case(&from)) {
+            if !tags.iter().any(|t| same(t, &from)) {
                 continue;
             }
             count += 1;
             let mut new: Vec<String> = Vec::new();
             for t in tags {
-                let t = if t.eq_ignore_ascii_case(&from) { to.clone() } else { t };
-                if !t.is_empty() && !new.iter().any(|x| x.eq_ignore_ascii_case(&t)) {
+                let t = if same(&t, &from) { to.clone() } else { t };
+                if !t.is_empty() && !new.iter().any(|x| same(x, &t)) {
                     new.push(t);
                 }
             }

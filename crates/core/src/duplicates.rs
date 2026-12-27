@@ -59,7 +59,7 @@ pub(crate) fn join(m: &mut Map, keep: NodeId, other: NodeId) {
     {
         let to = &mut m.nodes[keep];
         let mut tags = to.tags();
-        tags.extend(from.tags().into_iter().filter(|t| !to.tags().contains(t)));
+        tags.extend(from.tags().into_iter().filter(|t| !to.tags().iter().any(|x| crate::condition::same(x, t))));
         if !tags.is_empty() {
             to.set_attr(TAGS, Some(&tags.join(", ")));
         }

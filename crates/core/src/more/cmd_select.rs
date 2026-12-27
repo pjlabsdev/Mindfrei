@@ -134,7 +134,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 "attachment" => n.prop(P_ATTACH).is_some(),
                 "locked" => n.locked(),
                 "arrow" => m.arrows.iter().any(|a| a.from == i || a.to == i),
-                t => t.strip_prefix("tag:").is_some_and(|tag| n.tags().iter().any(|x| x.eq_ignore_ascii_case(tag.trim()))),
+                t => t.strip_prefix("tag:").is_some_and(|tag| n.tags().iter().any(|x| crate::condition::same(x, tag.trim()))),
             }
         };
         let ids: Vec<NodeId> = m.preorder().into_iter().filter(|&i| has(i)).collect();

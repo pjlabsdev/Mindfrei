@@ -2,6 +2,7 @@
 //! (Kennung der Vorlage für neue Maps).
 
 use super::*;
+use crate::condition::same;
 use std::path::{Path, PathBuf};
 
 static DIR: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
@@ -91,7 +92,7 @@ pub fn all_templates(dir: Option<&Path>) -> Vec<SheetTemplate> {
 pub fn find_template(dir: Option<&Path>, key: &str) -> Option<SheetTemplate> {
     let all = all_templates(dir);
     let k = key.trim();
-    all.iter().find(|t| t.id.eq_ignore_ascii_case(k)).or_else(|| all.iter().find(|t| t.name.eq_ignore_ascii_case(k))).cloned()
+    all.iter().find(|t| t.id.eq_ignore_ascii_case(k)).or_else(|| all.iter().find(|t| same(&t.name, k))).cloned()
 }
 
 /// Dateiname aus dem Namen: Buchstaben, Ziffern, Leerzeichen, - und _; sonst „-“.
@@ -133,11 +134,11 @@ pub fn save_template(dir: &Path, t: &SheetTemplate, overwrite: bool) -> Result<S
     if t.name.trim().is_empty() {
         return Err("Name der Vorlage fehlt".into());
     }
-    if builtin().iter().any(|b| b.name.eq_ignore_ascii_case(t.name.trim())) {
+    if builtin().iter().any(|b| same(&b.name, t.name.trim())) {
         return Err(format!("„{}“ heißt schon eine mitgelieferte Vorlage", t.name.trim()));
     }
     std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
-    let existing = user_templates(dir).into_iter().find(|u| u.name.eq_ignore_ascii_case(t.name.trim()));
+    let existing = user_templates(dir).into_iter().find(|u| same(&u.name, t.name.trim()));
     let path = match existing {
         Some(u) if overwrite => user_path(dir, &u.id)?,
         Some(_) => return Err(format!("Vorlage „{}“ gibt es schon", t.name.trim())),
@@ -178,7 +179,7 @@ pub fn rename_template(dir: &Path, id: &str, name: &str) -> Result<(), String> {
         return Err("Name der Vorlage fehlt".into());
     }
     let p = user_path(dir, id)?;
-    if all_templates(Some(dir)).iter().any(|t| t.id != id && t.name.eq_ignore_ascii_case(&name)) {
+    if all_templates(Some(dir)).iter().any(|t| t.id != id && same(&t.name, &name)) {
         return Err(format!("Vorlage „{name}“ gibt es schon"));
     }
     let mut t = read_file(&p)?;

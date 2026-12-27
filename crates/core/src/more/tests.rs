@@ -419,3 +419,17 @@ fn sentences_end_where_a_reader_ends_them() {
         assert_eq!(split_text(text, Some("sentences")), want, "{text}");
     }
 }
+
+/// Umlaute machen keinen Unterschied: „Überfällig“ und „überfällig“ sind derselbe Tag.
+#[test]
+fn tags_with_umlauts_ignore_case() {
+    let mut s = Session::new(Map::new("M"));
+    for (t, tag) in [("A", "Überfällig"), ("B", "überfällig")] {
+        s.execute("node.addMain", json!({"text": t})).unwrap();
+        let path = (s.map.nodes[s.map.root].children.len() - 1).to_string();
+        s.execute("node.tags", json!({"path": path, "tags": tag})).unwrap();
+    }
+    let list = s.execute("inspect.tags", json!({})).unwrap();
+    assert_eq!((list.as_array().unwrap().len(), list[0]["count"].as_u64()), (1, Some(2)));
+    assert_eq!(s.execute("tags.rename", json!({"from": "ÜBERFÄLLIG", "to": "Eilig"})).unwrap()["changed"], 2);
+}
