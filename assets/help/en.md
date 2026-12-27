@@ -736,7 +736,7 @@ The **Data** tab helps with large mind maps: finding, adding up, organizing and 
 - **Language:** interface language (German, English, Spanish, Portuguese, French or as the system).
 - **Quick Access Toolbar:** commands, position and labels of the toolbar.
 - **Keyboard shortcuts:** your own shortcuts for every command, followed by all shortcuts by topic.
-- **Updates:** check for updates once a day at startup, check now, installed version.
+- **Updates:** check for updates at every start, check now, installed version.
 - **Advanced:** the setting for MCP-capable AI assistants to copy. **Export settings** saves all settings with your own shortcuts, themes, colors, words and standard sheet templates to one file with the extension `.mfs`; **Import settings** applies them, also on another computer.
 - **Developer:** **Developer mode** writes to a log file which button and which shortcut was pressed when, what it triggered, what it did not trigger and why, plus all error messages. Right-clicks, dragging and scrolling are recorded as well, and for typing the field but never the text. **Show log** opens the running log with filter and search; you can also set a marker there to find a spot again. Everything triggered by one click carries the same number (for example #12). Text from mind maps is included only if you turn it on, and the log stays on your computer. Under **Log file**, **Browse …** lets you choose a different folder for it. Before an action, the log also notes the state (view, size of the map, selection, window), and at the top the version and build number. AI assistants read the log through MCP with `read_log`.
 
@@ -815,6 +815,6 @@ The assistant works on the saved file, not in the open window. If it or another 
 
 ## Updates
 
-**Help › Check for updates** looks for a new version on GitHub and installs it. In the settings you can turn on the check at startup (once a day).
+**Help › Check for updates** looks for a new version on GitHub and installs it. Mindfrei also checks by itself at every start and only speaks up when there is a new version. You can turn this off in the settings.
 
 Before installing, Mindfrei compares the download with the published checksum. If it does not match, everything stays as it is. If you installed Mindfrei as a deb or rpm package on Linux, the window only announces the new version: download the package from the release page.

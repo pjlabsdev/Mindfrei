@@ -375,7 +375,6 @@ impl Mindfrei {
             default_font: self.default_font.clone(),
             ui_font: self.ui_font.clone(),
             ui_accent: self.ui_accent.clone(),
-            last_update_check: self.last_update_check,
             free_move: self.free_move,
             #[cfg(not(target_arch = "wasm32"))]
             printer: self.printing.printer.clone(),

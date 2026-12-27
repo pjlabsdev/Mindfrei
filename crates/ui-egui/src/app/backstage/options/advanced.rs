@@ -44,7 +44,7 @@ pub(super) fn saving(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 
 pub(super) fn updates(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     band(ui, k, "Neue Versionen");
-    check(ui, k, &mut app.auto_update, "Beim Start nach Updates suchen (einmal täglich)", None);
+    check(ui, k, &mut app.auto_update, "Bei jedem Start nach Updates suchen", None);
     Row::new("Installierte Version:").show(ui, k, |ui| {
         ui.label(mindfrei_core::build::VERSION);
         #[cfg(not(target_arch = "wasm32"))]

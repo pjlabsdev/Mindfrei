@@ -41,7 +41,7 @@ impl Mindfrei {
     pub(super) fn take_shared(&mut self, s: Settings) {
         let Settings {
             theme, layout: _, recent, recent_times, favorites, file_views, last_file: _, ribbon_collapsed: _, autosave, last_light, ui_mode, canvas_mode, minimap, author, auto_update, mini_toolbar, language: _,
-            ui_language, fit_on_open, animations, marquee_select, backup_secs, default_font, ui_font, ui_accent, last_update_check, free_move, printer, print_sides, print_paper, print_fit, custom_keys,
+            ui_language, fit_on_open, animations, marquee_select, backup_secs, default_font, ui_font, ui_accent, free_move, printer, print_sides, print_paper, print_fit, custom_keys,
             designs, recent_colors, recent_fonts, recent_icons, spell_check, spell_lang, outline_narrow, gantt_today, gantt_year, gantt_weeks, gantt_week_label, show_panel: _, pane_page: _, gantt_critical, gantt_baseline,
             gantt_overdue, gantt_summary, gantt_day_w, behaviour, quick,
         } = s;
@@ -50,7 +50,7 @@ impl Mindfrei {
         (self.autosave, self.minimap, self.auto_update, self.mini_toolbar) = (autosave, minimap, auto_update, mini_toolbar);
         self.author = author.unwrap_or_default();
         (self.language, self.fit_on_open, self.animations, self.marquee_select, self.backup_secs) = (ui_language, fit_on_open, animations, marquee_select, backup_secs);
-        (self.default_font, self.ui_accent, self.last_update_check, self.free_move) = (default_font, ui_accent, last_update_check, free_move);
+        (self.default_font, self.ui_accent, self.free_move) = (default_font, ui_accent, free_move);
         if self.ui_font != ui_font {
             // die Schrift selbst hat das andere Fenster schon geladen
             self.ui_font = ui_font;

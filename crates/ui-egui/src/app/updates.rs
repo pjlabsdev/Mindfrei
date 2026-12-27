@@ -163,7 +163,7 @@ impl Mindfrei {
                 }
             }
             ui.add_space(6.0);
-            ui.sys_checkbox(&mut self.auto_update, crate::i18n::tr("Beim Start nach Updates suchen (einmal täglich)"));
+            ui.sys_checkbox(&mut self.auto_update, crate::i18n::tr("Bei jedem Start nach Updates suchen"));
         });
         let open = !r.cancel;
         let action: Option<u8> = match r.pressed {
@@ -200,22 +200,20 @@ impl Mindfrei {
         }
     }
 
-    /// Beim Start: höchstens einmal am Tag still prüfen.
+    /// Bei jedem Start einmal still prüfen.
     pub(super) fn auto_update_tick(&mut self, ctx: &egui::Context) {
         // Reste früherer Updates auch ohne automatische Prüfung entfernen
         static CLEANUP: std::sync::Once = std::sync::Once::new();
         CLEANUP.call_once(crate::update::cleanup);
         // Tests fragen nie im Netz nach: ein gefundenes Update öffnete sonst mitten im Test sein Fenster
-        if cfg!(test) || !self.auto_update || self.update_checked {
-            return;
+        if self.start_check_due() && !cfg!(test) {
+            self.updates.check(ctx, true);
         }
-        self.update_checked = true;
-        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
-        if now.saturating_sub(self.last_update_check) < 86_400 {
-            return;
-        }
-        self.last_update_check = now;
-        self.updates.check(ctx, true);
+    }
+
+    /// Steht die Prüfung dieses Starts noch aus? Danach gilt sie als erledigt.
+    fn start_check_due(&mut self) -> bool {
+        self.auto_update && !std::mem::replace(&mut self.update_checked, true)
     }
 }
 
@@ -223,4 +221,23 @@ impl Mindfrei {
 fn restart(new: &std::path::Path) -> Result<(), String> {
     super::one_program::resign();
     crate::update::relaunch(new).inspect_err(|_| super::one_program::stay())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::settings::Settings;
+    use super::*;
+
+    #[test]
+    fn every_start_looks_for_updates_once() {
+        let ctx = egui::Context::default();
+        let mut app = Mindfrei::with_settings(&ctx, Settings::default());
+        assert!(app.start_check_due());
+        assert!(!app.start_check_due(), "nur einmal je Start");
+        // gleich danach neu gestartet, mit den gespeicherten Einstellungen
+        let mut again = Mindfrei::with_settings(&ctx, app.current_settings());
+        assert!(again.start_check_due());
+        let mut off = Mindfrei::with_settings(&ctx, Settings { auto_update: false, ..Settings::default() });
+        assert!(!off.start_check_due());
+    }
 }

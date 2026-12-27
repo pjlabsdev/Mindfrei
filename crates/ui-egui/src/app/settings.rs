@@ -247,8 +247,6 @@ pub(super) struct Settings {
     /// Akzentfarbe der Oberfläche: `None` = wie das System, `"mindfrei"` = Türkis, sonst `#RRGGBB`
     #[serde(default)]
     pub(super) ui_accent: Option<String>,
-    #[serde(default)]
-    pub(super) last_update_check: u64,
     /// Ziehen verschiebt Punkte frei (Grundeinstellung: an)
     #[serde(default = "yes")]
     pub(super) free_move: bool,
@@ -372,7 +370,6 @@ impl Default for Settings {
             default_font: None,
             ui_font: None,
             ui_accent: None,
-            last_update_check: 0,
             free_move: true,
             #[cfg(not(target_arch = "wasm32"))]
             printer: None,
