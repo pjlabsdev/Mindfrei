@@ -34,7 +34,7 @@ struct Style {
 }
 
 enum Block {
-    Para { kind: Kind, text: String, link: Option<String>, pictures: Vec<String>, notes: Vec<String> },
+    Para { kind: Kind, text: String, link: Option<String>, pictures: Vec<String>, notes: Vec<String>, feet: Vec<String> },
     Table(Table),
 }
 
@@ -44,6 +44,8 @@ struct Doc {
     rels: HashMap<String, String>,
     /// Kommentare: Kennung → Wortlaut wie am Punkt
     notes: HashMap<String, String>,
+    /// Fuß- und Endnoten: Art und Kennung → Text
+    feet: HashMap<String, String>,
 }
 
 /// Inhalt eines Absatzes neben seinem Text.
@@ -53,6 +55,8 @@ struct Found {
     pictures: Vec<String>,
     /// Kennungen der Kommentare
     notes: Vec<String>,
+    /// Wortlaut der Fuß- und Endnoten
+    feet: Vec<String>,
 }
 
 fn part(z: &mut Zip, name: &str) -> Option<Vec<u8>> {
@@ -101,7 +105,7 @@ impl Doc {
             .flat_map(|r| &r.children)
             .filter_map(|r| Some((r.attr("Id")?.to_string(), r.attr("Target")?.to_string())))
             .collect();
-        Doc { styles, rels, notes: notes::read(z) }
+        Doc { styles, rels, notes: notes::read(z), feet: notes::feet(z) }
     }
 
     /// Rolle nach der Vorlage: eingebaute Vorlagen heißen in jeder Sprache von Word gleich („heading 1“).
@@ -171,6 +175,9 @@ impl Doc {
                 "pPr" | "rPr" | "sectPr" | "tcPr" | "del" | "moveFrom" | "delText" | "instrText" | "Fallback" => {}
                 "blip" => found.pictures.extend(c.attr("embed").and_then(|id| self.rels.get(id)).cloned()),
                 "commentReference" => found.notes.extend(c.attr("id").map(String::from)),
+                kind @ ("footnoteReference" | "endnoteReference") => {
+                    found.feet.extend(c.attr("id").and_then(|id| self.feet.get(&format!("{}{id}", &kind[..3]))).cloned());
+                }
                 name => {
                     if name == "p" && !text.is_empty() {
                         text.push('\n');
@@ -194,7 +201,7 @@ impl Doc {
                     let kind = self.kind(c);
                     if kind != Kind::Toc && !(text.is_empty() && found.pictures.is_empty()) {
                         let notes = found.notes.iter().filter_map(|id| self.notes.get(id)).cloned().collect();
-                        out.push(Block::Para { kind, text, link: found.link, pictures: found.pictures, notes });
+                        out.push(Block::Para { kind, text, link: found.link, pictures: found.pictures, notes, feet: found.feet });
                     }
                 }
                 "tbl" => out.extend(self.table(c).into_iter().map(Block::Table)),
@@ -220,7 +227,11 @@ impl Doc {
                     break;
                 }
                 let mut text = String::new();
-                self.inline(tc, &mut text, &mut Found::default());
+                let mut found = Found::default();
+                self.inline(tc, &mut text, &mut found);
+                for t in found.feet {
+                    text.push_str(&format!(" ({t})"));
+                }
                 spans.push((r, row.len(), cols, down));
                 row.push(text.trim().to_string());
                 row.resize(row.len() + cols - 1, String::new());
@@ -259,6 +270,10 @@ fn split_task(text: &str) -> Option<(&str, Vec<(&str, &str)>)> {
 }
 
 fn note(m: &mut Map, id: NodeId, t: &str) {
+    // Tags schreibt der eigene Export als Absatz unter den Punkt
+    if let Some(tags) = t.strip_prefix("Tags: ").filter(|v| !v.contains('\n') && m.nodes[id].tags().is_empty()) {
+        return m.nodes[id].set_attr(crate::model::TAGS, Some(tags.trim()));
+    }
     let n = &mut m.nodes[id].note;
     if !n.is_empty() {
         n.push('\n');
@@ -293,7 +308,7 @@ pub fn from_docx(bytes: &[u8], title: &str) -> Result<Map> {
     let mut last = m.root;
     for b in blocks {
         match b {
-            Block::Para { kind, text, link, pictures, notes } => {
+            Block::Para { kind, text, link, pictures, notes, feet } => {
                 let id = match kind {
                     _ if text.is_empty() => None,
                     Kind::Title | Kind::Heading(_) => {
@@ -344,7 +359,9 @@ pub fn from_docx(bytes: &[u8], title: &str) -> Result<Map> {
                         last = id;
                     }
                     None if !text.is_empty() => {
-                        // der eigene Export schreibt den Link als eigene Zeile: sie ist keine Notiz
+                        // der eigene Export schreibt den Link als eigene Zeile: sie ist keine Notiz. Als Ziel sind
+                        // Umlaute und Leerzeichen darin umschrieben, der Text zeigt ihn, wie er war
+                        let link = link.map(|l| if crate::office::web_link(&text).as_deref() == Some(l.trim()) { text.trim().to_string() } else { l });
                         if m.nodes[last].link.is_some() || link.as_deref().map(str::trim) != Some(text.trim()) {
                             note(&mut m, last, &text);
                         }
@@ -356,6 +373,10 @@ pub fn from_docx(bytes: &[u8], title: &str) -> Result<Map> {
                     None => {}
                 }
                 m.nodes[last].attributes.extend(notes.into_iter().map(|c| (crate::model::COMMENT.to_string(), c)));
+                // die Fußnoten eines Absatzes stehen in der Notiz, unter seinem Text
+                for t in feet {
+                    note(&mut m, last, &t);
+                }
                 for p in pictures {
                     let name = if let Some(abs) = p.strip_prefix('/') { abs.to_string() } else { format!("word/{p}") };
                     let Some(uri) = part(&mut z, &name).and_then(|b| crate::media::embed_bytes(&b).ok()) else { continue };

@@ -104,12 +104,32 @@ fn keeps_a_list(id: &str) -> bool {
     matches!(id, "autocorrect.add" | "autocorrect.remove")
 }
 
+/// Ein Befehl mit den Namen und Auswahlwerten seiner Parameter.
+pub(super) type Spec = (&'static str, Vec<(String, Vec<String>)>);
+
+pub(super) fn all_specs() -> Vec<Spec> {
+    command_specs().iter().filter(|c| !touches_disk(c.id, c.params)).map(|c| (c.id, named(c.params))).collect()
+}
+
+/// Ein zufälliger Befehl mit zufälligen Werten.
+pub(super) fn any_step(r: &mut R, specs: &[Spec], s: &Session) -> (&'static str, Value) {
+    let (id, names) = &specs[r.u(specs.len())];
+    let mut p = serde_json::Map::new();
+    for (name, choices) in names {
+        if r.u(3) > 0 || name == "id" {
+            let v = if name == "id" && r.u(8) > 0 { json!(point(r, id, s)) } else { value(r, name, choices, s, 0) };
+            p.insert(name.clone(), v);
+        }
+    }
+    (id, Value::Object(p))
+}
+
 #[test]
 fn commands_survive_their_own_parameters() {
     // nie die AutoKorrektur dessen, der die Tests startet
     let list = std::env::temp_dir().join(format!("mindfrei-fuzz-{}.json", std::process::id()));
     mindfrei_core::autocorrect::own::set_file(list.clone());
-    let specs: Vec<_> = command_specs().iter().filter(|c| !touches_disk(c.id, c.params)).map(|c| (c.id, named(c.params))).collect();
+    let specs = all_specs();
     let mut wrong = BTreeMap::<String, String>::new();
     // je Befehl: gelaufen und davon mit einer Änderung
     let mut runs = BTreeMap::<&str, (u32, u32)>::new();
@@ -118,15 +138,7 @@ fn commands_survive_their_own_parameters() {
         let mut r = R(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1);
         let mut s = sample();
         for step in 0..250 {
-            let (id, names) = &specs[r.u(specs.len())];
-            let mut p = serde_json::Map::new();
-            for (name, choices) in names {
-                if r.u(3) > 0 || name == "id" {
-                    let v = if name == "id" && r.u(8) > 0 { json!(point(&mut r, id, &s)) } else { value(&mut r, name, choices, &s, 0) };
-                    p.insert(name.clone(), v);
-                }
-            }
-            let p = Value::Object(p);
+            let (id, p) = any_step(&mut r, &specs, &s);
             let short = |p: &Value| p.to_string().chars().take(400).collect::<String>();
             let began = std::time::Instant::now();
             let undo = s.revision();

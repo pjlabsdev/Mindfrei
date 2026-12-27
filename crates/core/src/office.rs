@@ -15,7 +15,7 @@ mod xmind_out;
 pub use docx::*;
 pub use pptx::*;
 pub use xlsx::*;
-use xlsx::web_link;
+pub(crate) use xlsx::web_link;
 pub use xmind_out::*;
 
 type R<T> = Result<T, String>;

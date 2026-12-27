@@ -16,7 +16,15 @@ pub fn mmap(bytes: &[u8]) -> Result<Map, String> {
     fn text(t: &El) -> String {
         t.child("Text").and_then(|x| x.attr("PlainText")).unwrap_or("").to_string()
     }
-    fn walk(t: &El, m: &mut Map, id: usize, oids: &mut std::collections::HashMap<String, usize>) {
+    // Bilder liegen unter Nummern im Archiv: <OneImage><Image><ImageData><Uri>mmarch://bin/….bin
+    let picture = |t: &El| {
+        let mut inside = Vec::new();
+        t.child("OneImage")?.descendants(&mut inside);
+        let name = inside.iter().find(|e| e.local() == "Uri")?.all_text();
+        crate::media::embed_bytes(&zip_bytes(bytes, name.trim().strip_prefix("mmarch://")?)?).ok()
+    };
+    fn walk(t: &El, m: &mut Map, id: usize, oids: &mut std::collections::HashMap<String, usize>, picture: &dyn Fn(&El) -> Option<String>) {
+        m.nodes[id].image = picture(t).map(Into::into);
         if let Some(o) = t.attr("OId") {
             oids.insert(o.to_string(), id);
         }
@@ -65,7 +73,7 @@ pub fn mmap(bytes: &[u8]) -> Result<Map, String> {
                         };
                         m.nodes[n].free = Some(at);
                     }
-                    crate::model::deep(|| walk(c, m, n, oids));
+                    crate::model::deep(|| walk(c, m, n, oids, picture));
                 }
             }
         }
@@ -73,7 +81,7 @@ pub fn mmap(bytes: &[u8]) -> Result<Map, String> {
     let mut m = Map::new(&text(root));
     let r = m.root;
     let mut oids = std::collections::HashMap::new();
-    walk(root, &mut m, r, &mut oids);
+    walk(root, &mut m, r, &mut oids, &picture);
     // Beziehungen: zwei Verbindungsgruppen mit Verweis auf die Themen-OId
     for rel in all.iter().filter(|e| e.local() == "Relationship") {
         let ends: Vec<usize> = rel

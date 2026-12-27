@@ -136,10 +136,12 @@ pub fn safe_link(l: &str) -> Option<&str> {
 
 pub(crate) fn md_escape(t: &str) -> String {
     let mut o = String::with_capacity(t.len());
+    // nur Striche wären eine Trennlinie
+    let line = t.find('-').filter(|_| t.chars().all(|c| c == '-' || c.is_whitespace()));
     for (i, c) in t.char_indices() {
         // „&amp;“ im Wortlaut wäre in Markdown ein „&“
         let entity = c == '&' && t[i..].find(';').is_some_and(|e| e < 12 && crate::mm::unescape(&t[i..=i + e]) != t[i..=i + e]);
-        if entity || matches!(c, '\\' | '*' | '_' | '[' | ']' | '`' | '<' | '>' | '#' | '~') {
+        if entity || line == Some(i) || matches!(c, '\\' | '*' | '_' | '[' | ']' | '`' | '<' | '>' | '#' | '~') {
             o.push('\\');
         }
         o.push(c);
@@ -165,7 +167,15 @@ pub fn markdown(map: &Map) -> String {
         }
     }
     let root = &map.nodes[map.root];
-    let mut s = format!("# {}\n\n", md_escape(&root.text.replace('\n', " ")));
+    fn label(n: &crate::model::Node) -> String {
+        let text = md_escape(&n.text.replace('\n', " "));
+        match n.link.as_deref().and_then(safe_link) {
+            Some(l) if l.contains([' ', '(', ')']) => format!("[{text}](<{l}>)"),
+            Some(l) => format!("[{text}]({l})"),
+            None => text,
+        }
+    }
+    let mut s = format!("# {}\n\n", label(root));
     let before = s.len();
     quoted(root, "", &mut s);
     if s.len() > before {
@@ -174,12 +184,7 @@ pub fn markdown(map: &Map) -> String {
     fn walk(map: &Map, id: NodeId, level: usize, s: &mut String) {
         for &c in &map.nodes[id].children {
             let n = &map.nodes[c];
-            let text = md_escape(&n.text.replace('\n', " "));
-            let text = match n.link.as_deref().and_then(safe_link) {
-                Some(l) if l.contains([' ', '(', ')']) => format!("[{text}](<{l}>)"),
-                Some(l) => format!("[{text}]({l})"),
-                None => text,
-            };
+            let text = label(n);
             if level == 0 {
                 s.push_str(&format!("## {text}\n\n"));
             } else {
@@ -287,7 +292,6 @@ pub(crate) const HTML_FOOT: &str = "Erstellt mit Mindfrei";
 /// HTML-Seite mit allen angegebenen Mindmap-Seiten untereinander.
 pub fn html_pages(maps: &[&Map]) -> String {
     let Some(map) = maps.first().copied() else { return String::new() };
-    let title = escape(&map.nodes[map.root].text.replace('\n', " "));
     let props = crate::props::DocProps::of(map);
     let meta: String = [("author", &props.author), ("description", if props.subject.is_empty() { &props.comments } else { &props.subject }), ("keywords", &props.keywords)]
         .iter()
@@ -296,7 +300,8 @@ pub fn html_pages(maps: &[&Map]) -> String {
         .collect();
     let head = escape(&crate::props::DocProps::title_of(map));
     let mut s = format!(
-        "<!DOCTYPE html>\n<html lang=\"de\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>{head}</title>\n{meta}\n<style>\nbody{{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;max-width:860px;margin:40px auto;padding:0 20px;color:#242424;line-height:1.5}}\nh1{{color:#00838a}}details{{margin:2px 0 2px 18px}}summary{{cursor:pointer}}\n.leaf{{margin:2px 0 2px 32px}}.note{{color:#616161;font-size:.92em;margin:2px 0 4px 32px;white-space:pre-wrap}}\n.tag{{background:#ddf4f3;border-radius:8px;padding:0 7px;font-size:.8em;margin-left:6px}}.task{{color:#616161;font-size:.85em;margin-left:8px}}\n</style></head><body>\n<h1{root_anchor}>{title}</h1>\n",
+        "<!DOCTYPE html>\n<html lang=\"de\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>{head}</title>\n{meta}\n<style>\nbody{{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;max-width:860px;margin:40px auto;padding:0 20px;color:#242424;line-height:1.5}}\nh1{{color:#00838a}}details{{margin:2px 0 2px 18px}}summary{{cursor:pointer}}\n.leaf{{margin:2px 0 2px 32px}}.note{{color:#616161;font-size:.92em;margin:2px 0 4px 32px;white-space:pre-wrap}}\n.tag{{background:#ddf4f3;border-radius:8px;padding:0 7px;font-size:.8em;margin-left:6px}}.task{{color:#616161;font-size:.85em;margin-left:8px}}\n</style></head><body>\n<h1{root_anchor}>{root_label}</h1>\n",
+        root_label = label(map, map.root),
         root_anchor = if map.nodes[map.root].uid.is_empty() { String::new() } else { format!(" id=\"{}\"", escape(&map.nodes[map.root].uid)) }
     );
     fn label(map: &Map, id: NodeId) -> String {
@@ -335,13 +340,14 @@ pub fn html_pages(maps: &[&Map]) -> String {
     for (i, map) in maps.iter().enumerate() {
         if i > 0 {
             let anchor = if map.nodes[map.root].uid.is_empty() { String::new() } else { format!(" id=\"{}\"", escape(&map.nodes[map.root].uid)) };
-            s.push_str(&format!("<h1{anchor}>{}</h1>\n", escape(&map.nodes[map.root].text.replace('\n', " "))));
+            s.push_str(&format!("<h1{anchor}>{}</h1>\n", label(map, map.root)));
         }
         let root = &map.nodes[map.root];
         if !root.note.is_empty() {
             s.push_str(&format!("<p class=\"note\">{}</p>\n", escape(&root.note)));
         }
         s.push_str(&rest_html(root));
+        s.push_str(&objects_html(root));
         walk(map, map.root, &mut s);
     }
     s.push_str(&format!("<p style=\"color:#b0b0b0;font-size:.8em;margin-top:40px\">{HTML_FOOT}</p>\n</body></html>\n"));

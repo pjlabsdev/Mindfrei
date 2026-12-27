@@ -1,5 +1,10 @@
 //! Eingebettete Bilder (data:-Adressen), Base64 und die eingebauten Cliparts.
 
+mod traces;
+#[cfg(all(test, not(target_arch = "wasm32")))]
+pub(crate) use traces::tests::photo;
+pub use traces::{clean_uri, without_traces};
+
 /// Base64 (Standardalphabet, mit Auffüllung).
 pub fn base64_encode(data: &[u8]) -> String {
     const T: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
@@ -108,7 +113,8 @@ pub fn embed_edge() -> u32 {
     EMBED_EDGE.load(std::sync::atomic::Ordering::Relaxed)
 }
 
-/// Bilddaten als data:-Adresse; große Bilder werden verkleinert, Fremdformate als PNG.
+/// Bilddaten als data:-Adresse; große Bilder werden verkleinert, Fremdformate als PNG. Aufnahmeort und
+/// Kameradaten kommen nicht mit in die Mindmap.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn embed_bytes(bytes: &[u8]) -> Result<String, String> {
     let turned = turned(bytes);
@@ -117,9 +123,10 @@ pub fn embed_bytes(bytes: &[u8]) -> Result<String, String> {
     let img = image::load_from_memory(bytes).map_err(|e| format!("Bild nicht lesbar: {e}"))?;
     let edge = embed_edge();
     let big = edge > 0 && (img.width() > edge || img.height() > edge);
+    let bare = || without_traces(bytes).unwrap_or_else(|| bytes.to_vec());
     let (out, mime) = match fmt {
-        image::ImageFormat::Png if !big => (bytes.to_vec(), "image/png"),
-        image::ImageFormat::Jpeg if !big => (bytes.to_vec(), "image/jpeg"),
+        image::ImageFormat::Png if !big => (bare(), "image/png"),
+        image::ImageFormat::Jpeg if !big => (bare(), "image/jpeg"),
         _ => {
             let img = if big { img.thumbnail(edge, edge) } else { img };
             let mut buf = std::io::Cursor::new(Vec::new());

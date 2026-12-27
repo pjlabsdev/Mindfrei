@@ -27,3 +27,15 @@ fn rejects_bad_input() {
     assert_eq!(s.map.nodes[n].icons, vec!["idea", "light-green", "star-half", "flag", "flag-blue"]);
     assert!(s.execute("file.new", json!({"template": crate::templates::TEMPLATES.len()})).is_err());
 }
+
+#[test]
+fn attribute_names_are_tidy() {
+    let mut s = Session::default();
+    let id = s.map.root;
+    assert!(s.execute("node.attribute", json!({"id": id, "name": "\t\n", "value": "x"})).is_err());
+    s.execute("track.set", json!({"on": true})).unwrap();
+    s.execute("node.attribute", json!({"id": id, "name": " Ka\u{308}ufer\r", "value": "x"})).unwrap();
+    assert_eq!(s.map.nodes[id].attr("Käufer"), Some("x"));
+    s.execute("track.rejectAll", json!({})).unwrap();
+    assert!(s.map.nodes[id].attributes.is_empty());
+}

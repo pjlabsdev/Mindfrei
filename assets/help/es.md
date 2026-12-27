@@ -590,7 +590,7 @@ Cada mapa tiene su propia ventana: **Nuevo** y **Abrir** dejan abierto el actual
 - Con **Autoguardado** en la barra de título cada cambio se guarda de inmediato. Si el archivo se ha movido, renombrado o eliminado mientras tanto, Mindfrei pregunta en lugar de crearlo de nuevo en el sitio anterior.
 - La **copia de recuperación** se crea cada pocos segundos (el intervalo está en la configuración). Tras un fallo, Mindfrei ofrece recuperar el trabajo en el siguiente inicio.
 
-**Información** muestra el nombre, la ubicación y las propiedades del archivo. **Abrir ubicación del archivo** lo muestra en el administrador de archivos, **Copiar ruta** copia su ruta en el portapapeles. **Quitar información personal** busca, antes de compartir el archivo, nombres, comentarios, notas, rutas y datos ocultos en todas las páginas. Usted marca lo que se elimina.
+**Información** muestra el nombre, la ubicación y las propiedades del archivo. **Abrir ubicación del archivo** lo muestra en el administrador de archivos, **Copiar ruta** copia su ruta en el portapapeles. **Quitar información personal** busca, antes de compartir el archivo, nombres, comentarios, notas, rutas, el lugar donde se tomaron las fotos y datos ocultos en todas las páginas. Usted marca lo que se elimina.
 
 **Propiedades del documento** (Archivo › Información) recoge título, autor, asunto, palabras clave, categoría, empresa y comentarios. Los datos también figuran en los archivos exportados de Word, Excel, PowerPoint, PDF y HTML.
 

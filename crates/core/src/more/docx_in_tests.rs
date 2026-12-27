@@ -3,12 +3,17 @@ use super::*;
 const NS: &str = r#"xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships""#;
 
 fn docx(body: &str, styles: &str, rels: &str) -> Vec<u8> {
+    docx_with(body, styles, rels, "")
+}
+
+fn docx_with(body: &str, styles: &str, rels: &str, footnotes: &str) -> Vec<u8> {
     use std::io::Write;
     let mut z = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
     for (name, text) in [
         ("word/document.xml", format!("<w:document {NS}><w:body>{body}</w:body></w:document>")),
         ("word/styles.xml", format!("<w:styles {NS}>{styles}</w:styles>")),
         ("word/_rels/document.xml.rels", format!("<Relationships>{rels}</Relationships>")),
+        ("word/footnotes.xml", format!("<w:footnotes {NS}>{footnotes}</w:footnotes>")),
     ] {
         z.start_file(name, zip::write::SimpleFileOptions::default()).unwrap();
         z.write_all(text.as_bytes()).unwrap();
@@ -28,6 +33,22 @@ fn tree(m: &Map) -> Vec<String> {
     let mut out = Vec::new();
     walk(m, m.root, 0, &mut out);
     out
+}
+
+#[test]
+fn footnotes_stand_below_their_paragraph() {
+    let foot = |id: i32, t: &str| format!("<w:footnote w:id=\"{id}\"><w:p><w:r><w:footnoteRef/></w:r><w:r><w:t xml:space=\"preserve\"> {t}</w:t></w:r></w:p></w:footnote>");
+    let at = |t: &str, id: i32| format!("<w:r><w:t>{t}</w:t></w:r><w:r><w:footnoteReference w:id=\"{id}\"/></w:r>");
+    let body = format!(
+        "<w:p><w:pPr><w:pStyle w:val=\"Heading1\"/></w:pPr>{}</w:p><w:p>{}</w:p><w:tbl><w:tr><w:tc><w:p>{}</w:p></w:tc></w:tr></w:tbl>{}",
+        at("Kosten", 1), at("Rund zehn.", 2), at("Summe", 3), p("", "Ende.")
+    );
+    let notes = ["<w:footnote w:type=\"separator\" w:id=\"-1\"><w:p><w:r><w:separator/></w:r></w:p></w:footnote>".to_string(), foot(1, "Ohne Steuer."), foot(2, "Geschätzt."), foot(3, "Gerundet.")].concat();
+    let m = from_docx(&docx_with(&body, "", "", &notes), "Datei").unwrap();
+    let n = &m.nodes[m.root];
+    assert_eq!((n.text.as_str(), n.note.as_str()), ("Kosten", "Ohne Steuer.\nRund zehn.\nGeschätzt.\nEnde."));
+    let t = m.nodes.iter().find_map(crate::table::Table::of).unwrap();
+    assert_eq!(t.cells[0][0], "Summe (Gerundet.)");
 }
 
 /// Fließtext unter einer Überschrift ist ihre Notiz, nicht ein weiteres Thema.

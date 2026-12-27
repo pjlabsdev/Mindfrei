@@ -18,6 +18,7 @@ mod decide;
 mod diff;
 mod fields;
 mod record;
+pub(crate) use record::out_of_order;
 mod view;
 pub use commands::specs;
 pub use decide::Verdict;

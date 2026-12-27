@@ -3,6 +3,12 @@
 use super::{go_on, step, word_in, Slot, NAMES};
 use crate::model::date_day;
 
+/// Datum mit zwei- oder vierstelligem Jahr; „1.2.3“ ist eine Versionsnummer.
+fn day_in(t: &str) -> Option<i64> {
+    let year = t.trim().rsplit(['.', '-', '/']).next().is_some_and(|y| y.len() >= 2);
+    year.then(|| date_day(t)).flatten()
+}
+
 /// Ein Datum je Text: täglich, im gleichen Abstand oder monatlich am selben Tag.
 pub(super) fn dates(texts: &[&str], count: usize) -> Option<Vec<String>> {
     // nur ausgeschriebene Daten: „2026“ oder „0112“ ist eine Zahl
@@ -10,7 +16,7 @@ pub(super) fn dates(texts: &[&str], count: usize) -> Option<Vec<String>> {
     if texts.iter().any(|t| !t.contains(['.', '-', '/']) || t.contains('-') != iso) {
         return None;
     }
-    let days: Vec<i64> = texts.iter().map(|t| date_day(t)).collect::<Option<_>>()?;
+    let days: Vec<i64> = texts.iter().map(|t| day_in(t)).collect::<Option<_>>()?;
     let parts = |day: i64| -> Option<(i64, i64, i64)> {
         let t = crate::plan::day_iso(day);
         let mut p = t.split('-').map(|x| x.parse().ok());
@@ -48,7 +54,7 @@ pub(super) fn dates_within(texts: &[&str], count: usize) -> Option<Vec<String>> 
             let from = at + run.len() - run.trim_start_matches(['.', '-', '/']).len();
             let word = run.trim_matches(['.', '-', '/']);
             at += run.len() + t[at + run.len()..].chars().next().map_or(0, char::len_utf8);
-            if word.contains(['.', '-', '/']) && date_day(word).is_some() && found.replace((from, from + word.len())).is_some() {
+            if word.contains(['.', '-', '/']) && day_in(word).is_some() && found.replace((from, from + word.len())).is_some() {
                 return None;
             }
         }

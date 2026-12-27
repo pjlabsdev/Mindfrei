@@ -53,8 +53,11 @@ impl Mindfrei {
     /// eingeklappter Punkt wird durch den nächsten sichtbaren darüber vertreten.
     pub(in crate::app) fn comment_wires(&mut self, area: Rect, dark: bool, place: impl Fn(NodeId) -> Option<Rect>) -> Vec<Wire> {
         let links = std::mem::take(&mut self.review.links);
+        let alive = |id: NodeId| self.s.map.nodes.get(id).is_some_and(|n| n.alive);
         let mut wires: Vec<Wire> = links
             .into_iter()
+            // die Karten entstanden vor einem Seitenwechsel oder einer neuen Mindmap im selben Bild
+            .filter(|l| alive(l.id))
             .filter_map(|l| {
                 let node = std::iter::successors(Some(l.id), |&i| self.s.map.nodes[i].parent).find_map(&place)?;
                 // außerhalb des Fensters zeigt nur die feste Linie noch die Richtung

@@ -94,10 +94,9 @@ pub fn xmind(bytes: &[u8]) -> Result<Map, String> {
     }
     let v = json_value(&s)?;
     let sheets = v.as_array().ok_or("leere XMind-Datei")?;
-    let sheet = sheets.first().ok_or("leere XMind-Datei")?;
-    let root = &sheet["rootTopic"];
-    let mut m = Map::new(root["title"].as_str().unwrap_or("XMind"));
-    let mut ids: std::collections::HashMap<String, usize> = Default::default();
+    if sheets.is_empty() {
+        return Err("leere XMind-Datei".into());
+    }
     fn walk(m: &mut Map, parent: usize, t: &serde_json::Value, ids: &mut std::collections::HashMap<String, usize>, bytes: &[u8]) {
         if let Some(i) = t["id"].as_str() {
             ids.insert(i.to_string(), parent);
@@ -125,21 +124,8 @@ pub fn xmind(bytes: &[u8]) -> Result<Map, String> {
         if let Some(ext) = t["extensions"].as_array() {
             let formula = ext.iter().filter(|e| e["provider"].as_str() == Some("org.xmind.ui.mathJax")).find_map(|e| e["content"]["content"].as_str());
             m.nodes[parent].formula = formula.map(|f| f.trim().to_string()).filter(|f| !f.is_empty() && crate::formula::parse(f).is_ok());
-            for e in ext.iter().filter(|e| e["provider"].as_str() == Some("org.xmind.ui.task")) {
-                let c = &e["content"];
-                let n = &mut m.nodes[parent];
-                if let Some(v) = c["start"].as_str() {
-                    n.set_attr(crate::model::TASK_START, Some(v));
-                }
-                if let Some(v) = c["due"].as_str() {
-                    n.set_attr(crate::model::TASK_END, Some(v));
-                }
-                if let Some(v) = c["assignee"].as_str() {
-                    n.set_attr(crate::model::TASK_OWNER, Some(v));
-                }
-                if let Some(v) = c["progress"].as_f64() {
-                    n.set_attr(crate::model::TASK_PROGRESS, Some(&((v * 100.0).round() as i64).to_string()));
-                }
+            for e in ext {
+                super::xmind_task::read(&mut m.nodes[parent], e);
             }
         }
         if let Some(c) = t["children"]["callout"].as_array().and_then(|a| a.first()).and_then(|c| c["title"].as_str()) {
@@ -174,25 +160,30 @@ pub fn xmind(bytes: &[u8]) -> Result<Map, String> {
             m.nodes[parent].folded = true;
         }
     }
-    let r = m.root;
-    walk(&mut m, r, root, &mut ids, bytes);
-    // weitere Blätter: je ein freies Thema mit dem ganzen Blatt darunter
-    for (i, sh) in sheets.iter().enumerate().skip(1) {
-        let t = &sh["rootTopic"];
-        let title = sh["title"].as_str().filter(|s| !s.is_empty()).or(t["title"].as_str()).unwrap_or("Blatt");
-        let id = m.add_child(r, title);
-        m.nodes[id].free = Some((0.0, 420.0 + 360.0 * (i - 1) as f32));
-        walk(&mut m, id, t, &mut ids, bytes);
-    }
-    inner_links(&mut m, &ids);
+    let mut pages = Vec::new();
     for sh in sheets {
+        let root = &sh["rootTopic"];
+        let mut m = Map::new(root["title"].as_str().unwrap_or("XMind"));
+        let mut ids = std::collections::HashMap::new();
+        let r = m.root;
+        walk(&mut m, r, root, &mut ids, bytes);
+        inner_links(&mut m, &ids);
         for rel in sh["relationships"].as_array().into_iter().flatten() {
             if let (Some(a), Some(b)) = (rel["end1Id"].as_str().and_then(|x| ids.get(x)), rel["end2Id"].as_str().and_then(|x| ids.get(x))) {
                 m.arrows.push(crate::model::Arrow { from: *a, to: *b, label: rel["title"].as_str().unwrap_or("").to_string(), color: None, bend: None, look: None });
             }
         }
+        pages.push((sh["title"].as_str().unwrap_or("").to_string(), m));
     }
-    Ok(m)
+    Ok(sheets_as_pages(pages))
+}
+
+/// Jedes Blatt wird eine Seite. Den Namen eines einzigen Blatts („Map 1“) vergibt XMind selbst.
+fn sheets_as_pages(mut pages: Vec<(String, Map)>) -> Map {
+    if let [one] = &mut pages[..] {
+        one.0.clear();
+    }
+    join_pages(pages)
 }
 
 /// XMind-Marker → Mindfrei-Symbol.
@@ -260,8 +251,9 @@ fn xmind_old(xml: &str, picture: &dyn Fn(&str) -> Option<String>) -> Result<Map,
     let mut all = Vec::new();
     doc.descendants(&mut all);
     let sheets: Vec<&&El> = all.iter().filter(|e| e.local() == "sheet").collect();
-    let sheet = *sheets.first().ok_or("kein Blatt")?;
-    let root = sheet.child("topic").ok_or("kein Hauptthema")?;
+    if sheets.is_empty() {
+        return Err("kein Blatt".into());
+    }
     fn title(t: &El) -> String {
         t.child("title").map(|x| x.all_text()).unwrap_or_default()
     }
@@ -291,6 +283,11 @@ fn xmind_old(xml: &str, picture: &dyn Fn(&str) -> Option<String>) -> Result<Map,
                 m.nodes[id].set_attr(crate::model::TAGS, Some(&tags.join(", ")));
             }
         }
+        for e in t.child("extensions").iter().flat_map(|x| &x.children).filter(|e| e.attr("provider") == Some("org.xmind.ui.taskInfo")) {
+            for v in e.child("content").iter().flat_map(|c| &c.children) {
+                super::xmind_task::set(&mut m.nodes[id], v.local(), &v.all_text());
+            }
+        }
         if let Some(ch) = t.child("children") {
             for tops in ch.children.iter().filter(|c| c.local() == "topics") {
                 let detached = tops.attr("type") == Some("detached");
@@ -314,26 +311,26 @@ fn xmind_old(xml: &str, picture: &dyn Fn(&str) -> Option<String>) -> Result<Map,
             m.nodes[id].folded = true;
         }
     }
-    let mut m = Map::new(&title(root));
-    let r = m.root;
-    let mut ids = std::collections::HashMap::new();
-    walk(root, &mut m, r, &mut ids, picture);
-    // weitere Blätter als freie Themen
-    for (i, sh) in sheets.iter().enumerate().skip(1) {
-        if let Some(t) = sh.child("topic") {
-            let name = sh.child("title").map(|x| x.all_text()).filter(|s| !s.is_empty()).unwrap_or_else(|| title(t));
-            let id = m.add_child(r, &name);
-            m.nodes[id].free = Some((0.0, 420.0 + 360.0 * (i - 1) as f32));
-            walk(t, &mut m, id, &mut ids, picture);
+    let mut pages = Vec::new();
+    for sh in sheets {
+        let Some(root) = sh.child("topic") else { continue };
+        let mut m = Map::new(&title(root));
+        let r = m.root;
+        let mut ids = std::collections::HashMap::new();
+        walk(root, &mut m, r, &mut ids, picture);
+        inner_links(&mut m, &ids);
+        let mut inside = Vec::new();
+        sh.descendants(&mut inside);
+        for rel in inside.iter().filter(|e| e.local() == "relationship") {
+            if let (Some(a), Some(b)) = (rel.attr("end1").and_then(|x| ids.get(x)), rel.attr("end2").and_then(|x| ids.get(x))) {
+                let label = rel.child("title").map(|x| x.all_text()).unwrap_or_default();
+                m.arrows.push(crate::model::Arrow { from: *a, to: *b, label, color: None, bend: None, look: None });
+            }
         }
+        pages.push((title(sh), m));
     }
-    inner_links(&mut m, &ids);
-    // Beziehungen
-    for rel in all.iter().filter(|e| e.local() == "relationship") {
-        if let (Some(a), Some(b)) = (rel.attr("end1").and_then(|x| ids.get(x)), rel.attr("end2").and_then(|x| ids.get(x))) {
-            let label = rel.child("title").map(|x| x.all_text()).unwrap_or_default();
-            m.arrows.push(crate::model::Arrow { from: *a, to: *b, label, color: None, bend: None, look: None });
-        }
+    if pages.is_empty() {
+        return Err("kein Hauptthema".into());
     }
-    Ok(m)
+    Ok(sheets_as_pages(pages))
 }

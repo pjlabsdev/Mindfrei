@@ -1,4 +1,4 @@
-//! Kommentare aus einem Word-Dokument.
+//! Kommentare, Fuß- und Endnoten aus einem Word-Dokument.
 
 use super::*;
 
@@ -11,7 +11,7 @@ pub(super) fn read(z: &mut Zip) -> HashMap<String, String> {
             threads.insert(id.to_string(), (e.attr("paraIdParent").is_some(), matches!(e.attr("done"), Some("1" | "true"))));
         }
     }
-    let empty = Doc { styles: HashMap::new(), rels: HashMap::new(), notes: HashMap::new() };
+    let empty = Doc { styles: HashMap::new(), rels: HashMap::new(), notes: HashMap::new(), feet: HashMap::new() };
     let mut out = HashMap::new();
     for c in xml_part(z, "word/comments.xml").iter().flat_map(|r| &r.children).flat_map(|r| &r.children).filter(|c| c.local() == "comment") {
         let mut text = String::new();
@@ -27,6 +27,22 @@ pub(super) fn read(z: &mut Zip) -> HashMap<String, String> {
         };
         if let Some(id) = c.attr("id").filter(|_| !note.text.is_empty()) {
             out.insert(id.to_string(), note.encode());
+        }
+    }
+    out
+}
+
+/// Fuß- und Endnoten; die Trennstriche, die Word daneben ablegt, haben keinen Text.
+pub(super) fn feet(z: &mut Zip) -> HashMap<String, String> {
+    let empty = Doc { styles: HashMap::new(), rels: HashMap::new(), notes: HashMap::new(), feet: HashMap::new() };
+    let mut out = HashMap::new();
+    for (file, kind) in [("word/footnotes.xml", "footnote"), ("word/endnotes.xml", "endnote")] {
+        for n in xml_part(z, file).iter().flat_map(|r| &r.children).flat_map(|r| &r.children).filter(|n| n.local() == kind) {
+            let mut text = String::new();
+            empty.inline(n, &mut text, &mut Found::default());
+            if let Some(id) = n.attr("id").filter(|_| !text.trim().is_empty()) {
+                out.insert(format!("{}{id}", &kind[..3]), text.trim().to_string());
+            }
         }
     }
     out
