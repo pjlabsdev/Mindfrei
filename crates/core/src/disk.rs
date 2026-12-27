@@ -4,6 +4,9 @@ use std::io::{ErrorKind, Result, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
+mod decode;
+pub use decode::{decode, decode_xml};
+
 /// Nebendatei im Zielordner. Exklusiv angelegt: Parallele Speichervorgänge dürfen weder dieselbe
 /// Zwischendatei beschreiben noch fremde Dateien löschen.
 fn stage(target: &Path) -> Result<(PathBuf, std::fs::File)> {

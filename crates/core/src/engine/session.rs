@@ -39,7 +39,7 @@ impl Session {
         } else {
             (data.to_vec(), None)
         };
-        let text = String::from_utf8(text).map_err(|_| "Die Datei ist kein gültiges UTF-8".to_string())?;
+        let text = crate::disk::decode_xml(&text).ok_or("Die Datei ist kein gültiges UTF-8")?;
         let mut map = mm::parse(&text).map_err(|e| e.0)?;
         map.fill_uids(crate::merge::hash(&[text.as_bytes()]));
         let mut s = Session::new(map);

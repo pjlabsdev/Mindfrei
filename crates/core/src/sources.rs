@@ -396,7 +396,7 @@ pub fn specs() -> Vec<CommandSpec> {
                 (Some(t), _) => t.to_string(),
                 (None, Some(f)) => {
                     let f = std::path::Path::new(f);
-                    crate::disk::read_text(f).map_err(|e| crate::disk::failed(f, &e))?
+                    crate::disk::read(f).map(|b| crate::disk::decode(&b)).map_err(|e| crate::disk::failed(f, &e))?
                 }
                 _ => {
                     s.ui_requests.push(crate::engine::UiRequest::Dialog("sources"));
