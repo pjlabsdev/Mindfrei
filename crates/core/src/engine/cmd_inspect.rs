@@ -33,8 +33,14 @@ pub(super) fn specs() -> Vec<CommandSpec> {
         cmd!(query "inspect.templates", "Vorlagen", [], None, "{} – alle Vorlagen mit Nummer (für file.new template), dahinter die eigenen mit ihrem Namen (für file.new own)", always, |_, _| {
             Ok(json!(crate::templates::TEMPLATES.iter().enumerate().map(|(i, t)| json!({"template": i, "name": t.name, "description": t.desc, "category": t.category})).chain(crate::templates::own::list().into_iter().map(|t| json!({"own": t.name, "name": t.name, "category": "Eigene"}))).collect::<Vec<_>>()))
         }),
-        cmd!(query "inspect.log", "Protokoll lesen", [], None, "{file?, level?: \"error\"|\"warn\"|\"info\"|\"debug\", action?, query?, limit?} – Logdatei des Entwicklermodus, ohne file die neueste; level: diese Stufe und schlimmere, action: nur die Handlung #n, limit: letzte Zeilen (Standard 200)", has_log, |_, p| {
+        cmd!(query "inspect.log", "Protokoll lesen", [], None, "{file?, level?: \"error\"|\"warn\"|\"info\"|\"debug\", action?, before?, query?, context?, since?, limit?, summary?} – Logdatei des Entwicklermodus, ohne file die neueste; summary: true zuerst nehmen (gleiche Probleme zusammengefasst, langsame Stellen, Tempo je Minute); level: diese Stufe und schlimmere, action: nur die Handlung #n, before: auch so viele Handlungen davor (Weg zum Fehler), context: Zeilen rund um jeden Treffer, since: ab diesem Zeitpunkt wie in den Zeilen, limit: letzte Treffer (Standard 200)", has_log, |_, p| {
             crate::logs::read(&crate::logs::folder().ok_or(crate::logs::NONE)?, p)
+        }),
+        #[cfg(not(target_arch = "wasm32"))]
+        cmd!(query "inspect.logArchive", "Protokolle packen", [], None, "{path?} – alle Protokolle und Absturzberichte in eine Zip-Datei, ohne path in den Ordner der Protokolle", has_log, |_, p| {
+            let to = p.get("path").and_then(Json::as_str).filter(|s| !s.is_empty()).map(std::path::PathBuf::from);
+            let done = crate::logs::pack(&crate::logs::folder().ok_or(crate::logs::NONE)?, &crate::logs::crash_reports(), to.as_deref())?;
+            Ok(json!({"path": done.path.to_string_lossy(), "files": done.files, "left_out": done.left_out, "bytes": done.bytes}))
         }),
         cmd!(query "inspect.version", "Version", [], None, "{} – Version, Buildnummer und Commit", always, |_, _| {
             Ok(json!({"version": crate::build::VERSION, "build": crate::build::NUMBER, "commit": crate::build::COMMIT}))

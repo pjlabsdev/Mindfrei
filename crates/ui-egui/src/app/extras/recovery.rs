@@ -174,7 +174,8 @@ impl Mindfrei {
             crate::devlog::check("Sicherungskopie", std::fs::create_dir_all(dir));
         }
         let tmp = mm.with_extension("tmp");
-        let written = self.s.file_bytes().and_then(|b| std::fs::write(&tmp, b).and_then(|()| std::fs::rename(&tmp, &mm)).map_err(|e| e.to_string()));
+        let write = || self.s.file_bytes().and_then(|b| std::fs::write(&tmp, b).and_then(|()| std::fs::rename(&tmp, &mm)).map_err(|e| e.to_string()));
+        let written = mindfrei_core::watch::task("Sicherungskopie", write, |_| None);
         if crate::devlog::check("Sicherungskopie", written).is_some() {
             let orig = self.s.path.as_ref().map(|p| p.to_string_lossy().to_string()).unwrap_or_default();
             crate::devlog::check("Sicherungskopie", std::fs::write(&meta, meta_text(&orig, self.s.disk_print())));

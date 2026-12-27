@@ -21,8 +21,7 @@ pub fn data_dir() -> Option<PathBuf> {
 
 // ---------- Absturzprotokoll ----------
 
-const CRASH_FILE: &str = "Absturzbericht.txt";
-const CRASH_SEEN: &str = "Absturzbericht (gelesen).txt";
+use mindfrei_core::logs::{CRASH as CRASH_FILE, CRASH_SEEN};
 
 /// Schreibt bei einem Absturz einen Bericht (Meldung, Stelle, Aufrufstapel, Version, System)
 /// in den Datenordner; beim nächsten Start zeigt Mindfrei ihn an.

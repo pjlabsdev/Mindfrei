@@ -18,6 +18,7 @@ fn event(e: &Event) {
         Event::Command(r) if r.id == "reminders.due" && r.error.is_none() => {}
         Event::Direct(label) => add_repeating(Level::Info, Kind::Command, &format!("direkt {label}"), || trf("Map direkt geändert: {}", &[&tr(label)])),
         Event::Command(r) => command(r),
+        Event::Step(s) => times::step(s),
     }
 }
 

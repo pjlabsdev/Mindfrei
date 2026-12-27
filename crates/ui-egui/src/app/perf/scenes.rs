@@ -1,7 +1,8 @@
 //! Zeiten der ganzen Oberfläche bei jeder alltäglichen Bedienung. Messung, kein Prüfstein:
 //! `cargo test --release -p mindfrei-ui-egui everyday_times -- --ignored --nocapture`
 //! `PERF_SCENE=Tippen` misst nur diese Bedienung, `PERF_MAP=groß|klein` nur eine Map, mit callgrind dazu
-//! `--collect-atstart=no --toggle-collect=*scene_frame*`. `PERF_TRACK=1`: Änderungen nachverfolgen.
+//! `--collect-atstart=no --toggle-collect=*scene_frame*`. `PERF_TRACK=1`: Änderungen nachverfolgen,
+//! `PERF_LOG=Ordner`: mit Protokoll des Entwicklermodus.
 
 use super::*;
 
@@ -32,7 +33,7 @@ fn large() -> Map {
 #[inline(never)]
 fn scene_frame(app: &mut Mindfrei, raw: egui::RawInput) -> egui::FullOutput {
     let ctx = app.ctx.clone().expect("ctx");
-    ctx.run_ui(raw, |ui| app.frame_ui(ui))
+    ctx.run_ui(raw, |ui| app.watched_frame(ui))
 }
 
 struct Bench {
@@ -47,7 +48,7 @@ impl Bench {
         let raw = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1600.0, 1000.0))), time: Some(self.time), events, ..Default::default() };
         let ctx = self.app.ctx.clone().expect("ctx");
         let t = std::time::Instant::now();
-        let mut out = if count { scene_frame(&mut self.app, raw) } else { ctx.run_ui(raw, |ui| self.app.frame_ui(ui)) };
+        let mut out = if count { scene_frame(&mut self.app, raw) } else { ctx.run_ui(raw, |ui| self.app.watched_frame(ui)) };
         let built = t.elapsed().as_secs_f64() * 1e3;
         out.textures_delta.clear();
         let wait = out.viewport_output.values().map(|v| v.repaint_delay).min().unwrap_or_default();
@@ -104,6 +105,10 @@ fn everyday_times() {
         app.show_panel = true;
         app.stills.on = true;
         app.s.map.set_tracking(std::env::var_os("PERF_TRACK").is_some());
+        if let Some(d) = std::env::var_os("PERF_LOG") {
+            (app.beh.dev.on, app.beh.dev.dir) = (true, Some(d.into()));
+            crate::devlog::timed(true);
+        }
         let mut b = Bench { app, time: 0.0, size };
         let (f, g, _) = b.frame(0.02, vec![], false);
         println!("{size:<6} Aufbau der App {start:.1} ms, erstes Bild {:.1} ms", f + g);

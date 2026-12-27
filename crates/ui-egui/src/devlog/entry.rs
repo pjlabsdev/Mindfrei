@@ -40,6 +40,10 @@ pub(crate) enum Kind {
     /// Zustand der App, bevor eine Handlung etwas ändert
     State,
     Mark,
+    /// wie lange etwas gedauert hat
+    Time,
+    /// was Mindfrei von selbst tut, ohne Klick oder Taste
+    Background,
 }
 
 impl Kind {
@@ -60,6 +64,8 @@ impl Kind {
             Kind::System => "System",
             Kind::State => "Zustand",
             Kind::Mark => "Markierung",
+            Kind::Time => "Dauer",
+            Kind::Background => "Hintergrund",
         }
     }
 }
@@ -76,7 +82,11 @@ pub(crate) struct Entry {
     /// Nummer der Handlung, zu der die Zeile gehört
     pub(crate) action: Option<u64>,
     pub(crate) text: String,
+    /// Stelle im Quelltext, von der ein Fehler oder eine Absage kommt
+    pub(crate) at: Option<Place>,
 }
+
+pub(crate) type Place = &'static std::panic::Location<'static>;
 
 impl Entry {
     /// Uhrzeit ohne Datum und Zeitzone
@@ -86,7 +96,8 @@ impl Entry {
 
     pub(crate) fn line(&self) -> String {
         let action = self.action.map_or("-".into(), |n| format!("#{n}"));
-        format!("{} {:<5} {action:<5} {:<15} {}", self.time, self.level.name(), tr(self.kind.name()), self.text)
+        let at = self.at.map_or(String::new(), |l| format!(" [{}:{}]", l.file().replace('\\', "/"), l.line()));
+        format!("{} {:<5} {action:<5} {:<15} {}{at}", self.time, self.level.name(), tr(self.kind.name()), self.text)
     }
 }
 

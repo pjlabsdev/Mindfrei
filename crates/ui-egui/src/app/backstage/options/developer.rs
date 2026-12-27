@@ -13,7 +13,7 @@ pub(super) fn developer(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         k,
         &mut app.beh.dev.on,
         "Entwicklermodus einschalten",
-        Some("Schreibt in eine Logdatei, welche Schaltfläche und welches Tastenkürzel wann gedrückt wurde, was dadurch ausgelöst wurde, was nicht und warum, dazu alle Fehlermeldungen und Abstürze."),
+        Some("Schreibt in eine Logdatei, welche Schaltfläche und welches Tastenkürzel wann gedrückt wurde, was dadurch ausgelöst wurde, was nicht und warum, dazu alle Fehlermeldungen und Abstürze, die Dauer der großen Schritte (Anordnung, Linien, Zeichnen, Öffnen, Speichern, Export), Arbeiten im Hintergrund und den Speicherverbrauch."),
     );
     let on = app.beh.dev.on;
     Row::new("Umfang:")
@@ -26,7 +26,7 @@ pub(super) fn developer(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             check(ui, k, &mut app.beh.dev.content, "Texte aus Mindmaps mitschreiben", Some("Aus: Statt der Texte steht nur ihre Länge im Protokoll. Dateinamen stehen immer darin, Kennwörter nie."));
         });
     });
-    hint(ui, k, "Das Protokoll bleibt auf diesem Rechner. Mindfrei verschickt es nicht.");
+    hint(ui, k, "Das Protokoll bleibt auf diesem Rechner, bis Sie es selbst per E-Mail senden.");
 
     band(ui, k, "Protokoll");
     if ui.button(tr("Protokoll anzeigen")).clicked() {
@@ -91,6 +91,10 @@ fn log_files(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         }
         if ui.button_if(gate(count > 0, "Es gibt noch kein Protokoll"), "Ordner öffnen").clicked() {
             app.open_outside(&dir);
+        }
+        let mail = ui.button_if(gate(count > 0, "Es gibt noch kein Protokoll"), "Protokolle per E-Mail senden");
+        if mail.tip(trf("Packt alle Protokolle in eine Zip-Datei und öffnet damit eine fertige E-Mail an {}", &[&crate::app::mail::TO])).clicked() {
+            app.run("dev.mail");
         }
         if ui.button_if(gate(count > usize::from(current.is_some()), "Es gibt keine alten Protokolle"), "Alte Protokolle löschen").clicked() {
             devlog::clear_old(&dir, current.as_deref());

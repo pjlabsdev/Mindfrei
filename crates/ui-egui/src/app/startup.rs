@@ -277,6 +277,8 @@ impl Mindfrei {
             auto_opened: false,
             wants_window: false,
             outside: Default::default(),
+            #[cfg(not(target_arch = "wasm32"))]
+            mail: Default::default(),
             panel_snapshot: false,
             last_layout: None,
             ribbon_tab: 0,

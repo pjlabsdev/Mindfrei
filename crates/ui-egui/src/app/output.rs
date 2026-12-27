@@ -129,6 +129,11 @@ impl Mindfrei {
     /// sonst ein Bild je Seite.
     #[cfg(not(target_arch = "wasm32"))]
     pub(super) fn drawn(&mut self, sel: &Selection, paged: bool) -> Result<Vec<Drawn>, String> {
+        mindfrei_core::watch::step("Zeichnen", || self.drawn_views(sel, paged))
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    fn drawn_views(&mut self, sel: &Selection, paged: bool) -> Result<Vec<Drawn>, String> {
         let mut out = Vec::new();
         // bei „Alles“ fallen Ansichten ohne Inhalt weg
         for one in sel.singles() {
@@ -179,6 +184,11 @@ impl Mindfrei {
     /// Inhalt der Exportdateien: PDF und Dokumente eine Datei, Bilder und SVG eine je Seite.
     #[cfg(not(target_arch = "wasm32"))]
     pub(crate) fn export_pages(&mut self, kind: &str, sel: &Selection) -> Result<Vec<Vec<u8>>, String> {
+        mindfrei_core::watch::task("Export berechnen", || self.export_parts(kind, sel), |r| r.as_ref().ok().map(|v| v.iter().map(Vec::len).sum()))
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    fn export_parts(&mut self, kind: &str, sel: &Selection) -> Result<Vec<Vec<u8>>, String> {
         let kind = if kind == "jpeg" { "jpg" } else { kind };
         if kind == "xlsx" {
             // Balken und Karten in den Farben, die gerade zu sehen sind

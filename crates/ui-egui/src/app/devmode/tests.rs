@@ -430,3 +430,34 @@ fn another_folder_applies_at_once() {
     devlog::stop();
     let _ = std::fs::remove_dir_all(base);
 }
+
+/// Fehler nennen die Stelle im Quelltext, die sie meldet: in der Datei, nicht im Fenster.
+#[test]
+fn errors_name_their_place() {
+    let mut b = Bench::on();
+    let from = devlog::last_seq();
+    b.app.failed("Platte voll");
+    let place = format!("[{}:{}]", file!(), line!() - 1).replace('\\', "/");
+    let e = devlog::entries(from);
+    assert!(e.iter().any(|e| e.kind == Kind::Error && !e.text.contains(".rs") && e.line().ends_with(&place)), "{place} {:?}", e.iter().map(|e| e.line()).collect::<Vec<_>>());
+}
+
+/// Eine Handlung endet mit ihrer Dauer, und der Überblick nennt Größe der Mindmap und Speicher.
+#[test]
+fn an_action_tells_how_long_it_took() {
+    let mut b = Bench::on();
+    devlog::timed(true);
+    let from = devlog::last_seq();
+    for _ in 0..3000 {
+        b.app.s.map.add_child(1, "Punkt");
+    }
+    b.key(Key::Tab, Modifiers::NONE);
+    let l = since(from);
+    let (_, took) = l.iter().find(|(k, t)| *k == Kind::Time && t.contains("Bilder, zusammen")).expect("keine Dauer");
+    assert!(took.contains("Anordnung ") && took.contains("Oberfläche "), "{took}");
+    b.app.close_devlog_times();
+    let l = since(from);
+    let (_, all) = l.last().unwrap();
+    assert!(all.starts_with("Überblick: ") && all.contains("Punkte: 300") && all.contains("Arbeitsspeicher: "), "{all}");
+    devlog::timed(false);
+}

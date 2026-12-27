@@ -136,7 +136,7 @@ impl Mindfrei {
         }
         let mut win = std::mem::take(&mut self.dev.win);
         win.update();
-        let (mut run, mut folder) = (None, None);
+        let (mut run, mut folder, mut mail) = (None, None, false);
         let size = ctx.content_rect().size();
         let width = (size.x - 80.0).clamp(300.0, 780.0);
         let r = Dialog::new(tr("Protokoll")).id("devlog").modeless().no_enter().width(width).button("Kopieren", Role::Aside).button("Schließen", Role::Cancel).show(ctx, |ui| {
@@ -156,6 +156,7 @@ impl Mindfrei {
                     if ui.button(tr("Ordner öffnen")).clicked() {
                         folder = Some(p);
                     }
+                    mail = ui.button(tr("Per E-Mail senden")).tip(trf("Packt alle Protokolle in eine Zip-Datei und öffnet damit eine fertige E-Mail an {}", &[&mail::TO])).clicked();
                 }
             });
             ui.add_space(4.0);
@@ -197,7 +198,11 @@ impl Mindfrei {
         if let Some(p) = folder {
             self.show_in_folder(&p);
         }
+        #[cfg(not(target_arch = "wasm32"))]
+        if mail {
+            self.run("dev.mail");
+        }
         #[cfg(target_arch = "wasm32")]
-        let _: (Option<PathBuf>, Option<PathBuf>) = (run, folder);
+        let _: (Option<PathBuf>, Option<PathBuf>, bool) = (run, folder, mail);
     }
 }

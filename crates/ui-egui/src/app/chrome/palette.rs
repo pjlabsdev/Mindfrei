@@ -417,6 +417,7 @@ pub(super) const BASE: &[(&str, &str)] = &[
     ("Entwicklermodus ein/aus", "dev.mode"),
     ("Protokoll anzeigen", "dev.log"),
     ("Logdatei öffnen", "dev.file"),
+    ("Protokolle per E-Mail senden", "dev.mail"),
     ("Seitenansicht und Drucken", "file.printPage"),
     ("Neu aus Vorlage", "file.newPage"),
     ("Durchgestrichen", "node.strike"),

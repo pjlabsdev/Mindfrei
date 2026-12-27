@@ -112,6 +112,8 @@ fn log_texts_are_translated() {
         c.next().is_some_and(char::is_uppercase) && c.next().is_some_and(char::is_lowercase)
     };
     let mut all = BTreeMap::new();
+    // Namen von Systemen bleiben, wie sie sind
+    files.retain(|(place, _)| place != "machine.rs");
     for (place, text) in files {
         let given = ["tr(", "trf("].iter().flat_map(|mark| text.match_indices(mark)).filter_map(|(i, m)| literal(&text[i + m.len()..]));
         let named = text.match_indices('"').filter_map(|(i, _)| literal(&text[i..])).filter(|t| word(t));

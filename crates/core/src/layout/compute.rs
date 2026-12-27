@@ -14,6 +14,10 @@ pub fn compute_from(map: &Map, root: NodeId, kind: LayoutKind, measure: &Measure
 
 /// Ordnet den Teilbaum ab `root` an (Fokusansicht, Präsentation); `text_w` misst Sprechblasentext.
 pub fn compute_measured(map: &Map, root: NodeId, kind: LayoutKind, measure: &Measure, text_w: &TextWidth) -> Layout {
+    crate::watch::step("Anordnung", || arranged(map, root, kind, measure, text_w))
+}
+
+fn arranged(map: &Map, root: NodeId, kind: LayoutKind, measure: &Measure, text_w: &TextWidth) -> Layout {
     SPACING.with(|s| s.set(map.style.spacing.clamp(0.4, 3.0)));
     let cx = Ctx::new(map, root, kind, measure, text_w);
     let (rw, rh) = cx.size(root);

@@ -127,7 +127,7 @@ pub fn tab_of(id: &str) -> Option<&'static str> {
         _ if any(&["table.quick."]) => "Einfügen",
         "dialog.gantt" | "dialog.ganttBars" | "task.milestone" | "task.unlink" | "task.keepPlan" | "task.dropPlan" | "file.exportTasks" => "Gantt",
         _ if any(&["view.gantt"]) => "Gantt",
-        "help.manual" | "help.keys" | "help.about" | "help.update" | "dev.mode" | "dev.log" | "dev.file" => "Hilfe",
+        "help.manual" | "help.keys" | "help.about" | "help.update" | "dev.mode" | "dev.log" | "dev.file" | "dev.mail" => "Hilfe",
         "view.pageTools" => "Papierformat",
         "view.gridSettings" => "Ansicht",
         "style.gridSnap" => "Raster",

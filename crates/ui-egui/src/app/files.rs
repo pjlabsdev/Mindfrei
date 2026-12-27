@@ -238,6 +238,7 @@ impl Mindfrei {
 
     /// Speichern, Öffnen oder Schließen ging nicht: In einer offenen Rückfrage steht der Grund dort,
     /// sonst als Hinweis.
+    #[track_caller]
     fn not_saved(&mut self, why: String) {
         if self.confirm {
             self.dialog_error = Some(crate::i18n::tr_dyn(&why).to_string());

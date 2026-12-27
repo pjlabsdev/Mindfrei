@@ -147,6 +147,7 @@ impl Eye {
             if let Ok(data) = mindfrei_core::disk::read(&path) {
                 self.seen = mark;
                 if print.is_some_and(|p| p != Session::print(&data)) {
+                    crate::devlog::background(crate::i18n::trf("Datei von außen geändert: {}, {}", &[&path.display(), &crate::devlog::mb(data.len() as u64)]));
                     lock().news = Some((path.clone(), data));
                     wake();
                 }
@@ -177,6 +178,7 @@ impl Eye {
             }
             // „Plan 2.mm“ kann auch eine gewollte Kopie sein: nur melden, wenn sie jetzt erst auftaucht
             if !first || says_conflict(path, &entry.0, copies::computer()) {
+                crate::devlog::background(crate::i18n::trf("Mögliche Konfliktkopie gefunden: {}", &[&entry.0.display()]));
                 lock().copies.push(entry.0.clone());
                 wake();
             }
