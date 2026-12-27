@@ -4279,8 +4279,6 @@ Fassungen zusammenführen	Mesclar versões
 Kopie behalten	Manter a cópia
 Zu „{}“ gibt es eine zweite Fassung: „{}“.	Existe uma segunda versão de “{}”: “{}”.
 Meist entsteht sie, wenn zwei Personen gleichzeitig speichern. Beim Zusammenführen kommen ihre Änderungen in diese Mindmap, und die Kopie wandert in den Versionsverlauf.	Isso costuma acontecer quando duas pessoas salvam ao mesmo tempo. Ao mesclar, as alterações dela entram neste mapa mental e a cópia vai para o histórico de versões.
-Auch geöffnet: {}	Também aberto: {}
-jemand	alguém
 Jemand	Alguém
 {} hat gespeichert	{} salvou
 {} hat 1 Punkt geändert	{} alterou 1 tópico
@@ -6063,3 +6061,11 @@ Alle 4 Stunden	A cada 4 horas
 Einmal täglich	Uma vez por dia
 Danach wird Mindfrei beendet.	Depois, o Mindfrei será encerrado.
 Beim Starten nach Updates suchen	Verificar atualizações ao iniciar
+{} schreibt …	{} está escrevendo …
+{} schreibt gerade an „{}“	{} está escrevendo em “{}”
+{} ist gerade bei „{}“	{} está em “{}”
+{} hat diese Mindmap offen	{} tem este mapa mental aberto
+Klicken zeigt den Punkt	Clique para mostrar o tópico
+Dieser Punkt ist hier noch nicht angekommen	Este tópico ainda não chegou aqui
+Die anderen sehen Ihre Änderungen erst, wenn Sie speichern. Klicken schaltet AutoSpeichern ein.	Os outros só veem suas alterações depois que você salva. Clique para ativar o salvamento automático.
+Person in der Statusleiste	Pessoa na barra de status

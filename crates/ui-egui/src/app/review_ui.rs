@@ -6,6 +6,7 @@ use mindfrei_core::review::Hit;
 use mindfrei_core::track::Markup;
 
 mod card;
+pub(super) use card::paint_face;
 mod changes;
 mod changes_pane;
 mod comments;

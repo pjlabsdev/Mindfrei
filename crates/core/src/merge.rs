@@ -18,7 +18,7 @@ mod session;
 mod stand;
 mod tree;
 pub use commands::specs;
-pub use nearby::{says_conflict, shared_place, siblings, Sign, SIGN_LASTS};
+pub use nearby::{says_conflict, shared_place, siblings, Person, Sign, Spot, SIGN_LASTS};
 pub(crate) use session::Line;
 pub(crate) use stand::{hash, random, Stand};
 

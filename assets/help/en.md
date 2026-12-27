@@ -610,7 +610,9 @@ Every time you save, Mindfrei keeps the previous version (up to 50 per file). **
 
 **Several people working on one mind map:** Put the file in a shared cloud folder (such as iCloud, OneDrive, Dropbox or Nextcloud). If someone else has saved it in the meantime, Mindfrei asks when you save. **Merge** keeps the changes from both of you. If you both changed the same text, yours applies and the other one is listed as a change under **Review**. A deleted branch stays if someone else was working in it. `⌘Z` then undoes only your own steps.
 
-While the mind map is open, changes that others save arrive by themselves within a few seconds. A frame in the person’s color briefly shows what is new, and the status bar gives their name. In cloud folders it also shows who has the mind map open.
+While the mind map is open, changes that others save arrive by themselves within a few seconds. A frame in the person’s color briefly shows what is new, and the status bar gives their name. In cloud folders you also see who has the mind map open and what they are working on: a frame with their name surrounds the topic, and **is typing …** means they are writing in it. Click the name in the status bar to go there.
+
+**How fast this is** depends on the cloud service: it transfers the file to the other computer, in seconds or minutes depending on the service. Mindfrei picks it up as soon as it is there. Everyone should turn on **AutoSave**, otherwise others see your changes only after you save.
 
 If others changed something while the mind map was open or closed on your computer, the status bar shows, for example, **5 new from others**. Click it to open the list **Changes by others** on the left, and click an entry to go to the topic.
 

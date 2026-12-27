@@ -41,8 +41,13 @@ fn initials(name: &str) -> String {
 
 pub(super) fn face(ui: &mut Ui, name: &str, size: f32) {
     let (r, _) = ui.allocate_exact_size(vec2(size, size), Sense::hover());
-    ui.painter().circle_filled(r.center(), size / 2.0, draw::author_color(name));
-    ui.painter().text(r.center(), egui::Align2::CENTER_CENTER, initials(name), FontId::proportional(size * 0.42), Color32::WHITE);
+    paint_face(ui.painter(), r.center(), size, name);
+}
+
+/// Namensbild an einer festen Stelle.
+pub(in crate::app) fn paint_face(painter: &egui::Painter, at: Pos2, size: f32, name: &str) {
+    painter.circle_filled(at, size / 2.0, draw::author_color(name));
+    painter.text(at, egui::Align2::CENTER_CENTER, initials(name), FontId::proportional(size * 0.42), Color32::WHITE);
 }
 
 fn bold(text: impl Into<String>, size: f32, color: Color32) -> RichText {
