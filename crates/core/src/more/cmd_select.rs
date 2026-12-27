@@ -26,13 +26,14 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             }
             _ => s.map.attached_children(s.map.root),
         };
-        let key = |m: &Map, id: NodeId| -> (i64, crate::sorting::Key) {
+        // ohne Datum, Fortschritt oder Priorität: immer ans Ende, auch absteigend
+        let key = |m: &Map, id: NodeId| -> (Option<i64>, crate::sorting::Key) {
             let n = &m.nodes[id];
             let num = match by.as_str() {
-                "due" => n.attr(crate::model::TASK_END).or(n.attr(crate::model::TASK_START)).and_then(crate::model::date_day).unwrap_or(i64::MAX),
-                "progress" => n.attr(crate::model::TASK_PROGRESS).and_then(|v| v.trim_end_matches('%').trim().parse::<f64>().ok()).map_or(-1, |v| v as i64),
-                "priority" => n.icons.iter().find_map(|i| i.strip_prefix("full-").and_then(|x| x.parse::<i64>().ok())).unwrap_or(99),
-                _ => 0,
+                "due" => n.attr(crate::model::TASK_END).or(n.attr(crate::model::TASK_START)).and_then(crate::model::date_day),
+                "progress" => crate::condition::progress(n).map(|v| v as i64),
+                "priority" => n.icons.iter().find_map(|i| i.strip_prefix("full-").and_then(|x| x.parse::<i64>().ok())),
+                _ => Some(0),
             };
             (num, crate::sorting::key(&n.text))
         };
@@ -41,12 +42,13 @@ pub(super) fn specs() -> Vec<CommandSpec> {
         }
         let mut moved = 0;
         for c in cols {
-            let mut kids = s.map.nodes[c].children.clone();
-            let before = kids.clone();
-            kids.sort_by(|&a, &b| {
-                let o = key(&s.map, a).cmp(&key(&s.map, b));
-                if desc { o.reverse() } else { o }
+            let before = s.map.nodes[c].children.clone();
+            let mut keyed: Vec<_> = before.iter().map(|&k| (key(&s.map, k), k)).collect();
+            keyed.sort_by(|(a, _), (b, _)| {
+                let o = if desc { b.cmp(a) } else { a.cmp(b) };
+                a.0.is_none().cmp(&b.0.is_none()).then(o)
             });
+            let kids: Vec<NodeId> = keyed.into_iter().map(|k| k.1).collect();
             if kids != before {
                 moved += 1;
                 s.map.nodes[c].children = kids;
@@ -132,7 +134,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 "attachment" => n.prop(P_ATTACH).is_some(),
                 "locked" => n.locked(),
                 "arrow" => m.arrows.iter().any(|a| a.from == i || a.to == i),
-                t => t.strip_prefix("tag:").is_some_and(|tag| n.tags().iter().any(|x| x.eq_ignore_ascii_case(tag.trim()))),
+                t => t.strip_prefix("tag:").is_some_and(|tag| n.tags().iter().any(|x| crate::condition::same(x, tag.trim()))),
             }
         };
         let ids: Vec<NodeId> = m.preorder().into_iter().filter(|&i| has(i)).collect();

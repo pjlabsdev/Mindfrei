@@ -137,6 +137,7 @@ impl Mindfrei {
         self.sync_fonts(ctx);
         self.flush_left_date(ctx);
         self.flush_closed_band(ctx);
+        self.leave_fields(ctx);
         self.menubar_run(ctx);
         #[cfg(not(target_arch = "wasm32"))]
         self.take_opened_files(ctx);
@@ -295,6 +296,7 @@ impl Mindfrei {
         self.export_preview = Default::default();
         ribbon::show(self, root);
         quick::below_bar(self, root);
+        objects::bars_end(root);
         chrome::status_bar(self, root);
         // Hilfebereich ganz rechts, wie in Word
         self.manual_pane(root);

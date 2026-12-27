@@ -108,8 +108,10 @@ pub struct Node {
 
 impl Node {
     pub fn new(text: impl Into<String>) -> Self {
+        let text = text.into();
+        let text = if text.is_ascii() { text } else { composed(&text).into_owned() };
         Self {
-            text: text.into(),
+            text,
             note: String::new(),
             link: None,
             background: None,

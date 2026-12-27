@@ -75,7 +75,8 @@ pub fn people(owner: &str) -> impl Iterator<Item = &str> {
     owner.split([',', ';']).map(str::trim).filter(|p| !p.is_empty())
 }
 
-fn same(a: &str, b: &str) -> bool {
+/// Gleiche Namen, auch in anderer Groß- und Kleinschreibung: „Überfällig“ und „überfällig“.
+pub(crate) fn same(a: &str, b: &str) -> bool {
     a.eq_ignore_ascii_case(b) || a.to_lowercase() == b.to_lowercase()
 }
 

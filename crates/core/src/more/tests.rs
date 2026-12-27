@@ -350,3 +350,86 @@ fn html_brings_bookmarks_and_tables() {
         from_html(&page[..cut], "x");
     }
 }
+
+/// Nach dem Umbenennen eines Tags filtern und färben Filter und Regeln weiter dieselben Punkte.
+#[test]
+fn a_renamed_tag_stays_in_filters_rules_and_groups() {
+    let mut s = Session::new(Map::new("M"));
+    s.execute("node.addChild", json!({"text": "A"})).unwrap();
+    s.execute("tags.groups", json!({"groups": [{"name": "Stand", "tags": ["rot", "blau"]}]})).unwrap();
+    s.execute("node.tags", json!({"path": "0", "tags": "rot"})).unwrap();
+    s.execute("filter.set", json!({"tags": ["Rot", "blau"]})).unwrap();
+    s.execute("rules.add", json!({"when": {"tags": ["rot"]}, "look": {"bold": true}})).unwrap();
+    s.execute("tags.rename", json!({"from": "rot", "to": "grün"})).unwrap();
+    assert_eq!(crate::filter::of(&s.map).unwrap().tags, ["grün", "blau"]);
+    assert_eq!(crate::rules::of(&s.map)[0].when.tags, ["grün"]);
+    assert_eq!(crate::content::tag_groups(&s.map)[0].1, ["grün", "blau"]);
+}
+
+#[test]
+fn merged_topics_keep_what_they_carry() {
+    let mut s = Session::new(Map::new("M"));
+    for t in ["A", "B", "C"] {
+        s.execute("node.addMain", json!({"text": t})).unwrap();
+    }
+    s.execute("node.tags", json!({"path": "1", "tags": "wichtig"})).unwrap();
+    s.execute("node.comment", json!({"path": "1", "text": "Stimmt das?", "author": "Kim"})).unwrap();
+    s.execute("node.addChild", json!({"path": "1", "text": "B1"})).unwrap();
+    s.execute("node.linkTo", json!({"path": "2", "target": "1"})).unwrap();
+    s.execute("node.merge", json!({"ids": ["0", "1"], "sep": " "})).unwrap();
+    let a = s.resolve_path("0").unwrap();
+    let n = &s.map.nodes[a];
+    assert_eq!((n.text.as_str(), n.tags(), n.comments().len(), n.children.len()), ("A B", vec!["wichtig".to_string()], 1, 1));
+    assert_eq!(s.map.nodes[s.resolve_path("1").unwrap()].link, Some(format!("#{}", n.uid)));
+}
+
+#[test]
+fn cards_without_a_date_come_last_in_both_directions() {
+    let mut s = Session::new(Map::new("M"));
+    s.execute("node.addMain", json!({"text": "Spalte"})).unwrap();
+    for (t, end) in [("ohne", None), ("spät", Some("2027-05-01")), ("früh", Some("2027-01-01"))] {
+        s.execute("node.addChild", json!({"path": "0", "text": t})).unwrap();
+        if let Some(e) = end {
+            s.execute("node.task", json!({"id": s.sel, "end": e})).unwrap();
+        }
+    }
+    for (desc, want) in [(false, ["früh", "spät", "ohne"]), (true, ["spät", "früh", "ohne"])] {
+        s.execute("kanban.sort", json!({"by": "due", "desc": desc})).unwrap();
+        let col = s.resolve_path("0").unwrap();
+        assert_eq!(s.map.nodes[col].children.iter().map(|&c| s.map.nodes[c].text.as_str()).collect::<Vec<_>>(), want);
+    }
+}
+
+#[test]
+fn json_with_bare_numbers() {
+    let m = from_json_tree(&json!({"root": {"text": 2027, "attributes": {"Kosten": 1200.5, "fertig": true}, "children": [{"text": "A"}]}})).unwrap();
+    assert_eq!((m.nodes[0].text.as_str(), m.nodes[0].attr("Kosten"), m.nodes[0].attr("fertig")), ("2027", Some("1200.5"), Some("true")));
+}
+
+#[test]
+fn sentences_end_where_a_reader_ends_them() {
+    for (text, want) in [
+        ("Erster Satz. Zweiter! Dritter? Rest", &["Erster Satz.", "Zweiter!", "Dritter?", "Rest"][..]),
+        ("Kosten 3.5 Mio. Euro bis 30.12.2026. Siehe www.example.org.", &["Kosten 3.5 Mio. Euro bis 30.12.2026.", "Siehe www.example.org."]),
+        ("Am 3. Oktober z. B. mit Dr. Berger. Ende", &["Am 3. Oktober z. B. mit Dr. Berger.", "Ende"]),
+        ("Wirklich?! Er sagt „Halt!“ Gut... Weiter", &["Wirklich?!", "Er sagt „Halt!“", "Gut...", "Weiter"]),
+        ("eins; zwei\ndrei", &["eins;", "zwei", "drei"]),
+        ("ohne Ende", &["ohne Ende"]),
+    ] {
+        assert_eq!(split_text(text, Some("sentences")), want, "{text}");
+    }
+}
+
+/// Umlaute machen keinen Unterschied: „Überfällig“ und „überfällig“ sind derselbe Tag.
+#[test]
+fn tags_with_umlauts_ignore_case() {
+    let mut s = Session::new(Map::new("M"));
+    for (t, tag) in [("A", "Überfällig"), ("B", "überfällig")] {
+        s.execute("node.addMain", json!({"text": t})).unwrap();
+        let path = (s.map.nodes[s.map.root].children.len() - 1).to_string();
+        s.execute("node.tags", json!({"path": path, "tags": tag})).unwrap();
+    }
+    let list = s.execute("inspect.tags", json!({})).unwrap();
+    assert_eq!((list.as_array().unwrap().len(), list[0]["count"].as_u64()), (1, Some(2)));
+    assert_eq!(s.execute("tags.rename", json!({"from": "ÜBERFÄLLIG", "to": "Eilig"})).unwrap()["changed"], 2);
+}

@@ -184,9 +184,17 @@ pub const FONT_SCALE_MAX: f32 = FONT_PT_MAX / 14.0;
 
 pub const FONT_SIZES: [f32; 16] = [8.0, 9.0, 10.0, 11.0, 12.0, 14.0, 16.0, 18.0, 20.0, 22.0, 24.0, 26.0, 28.0, 36.0, 48.0, 72.0];
 
+/// Ein Zeichen je Buchstabe: Dateinamen vom Mac und Text aus manchen PDFs setzen „ü“ aus „u“ und zwei
+/// Punkten zusammen. So sähe es falsch aus, und weder Suche noch Rechtschreibung fänden das Wort.
+pub fn composed(s: &str) -> std::borrow::Cow<'_, str> {
+    use unicode_normalization::{is_nfc, UnicodeNormalization};
+    if s.is_ascii() || is_nfc(s) { s.into() } else { s.nfc().collect::<String>().into() }
+}
+
 /// Entfernt Steuerzeichen, die in XML nicht erlaubt sind (aus Word/PowerPoint eingefügt).
 /// Weicher Zeilenumbruch (U+000B) wird zum Zeilenumbruch, Tab bleibt.
 pub fn clean_text(s: &str) -> String {
+    let s = &*composed(s);
     if !s.chars().any(|c| ((c as u32) < 0x20 && c != '\n' && c != '\t') || matches!(c, '\u{fffe}' | '\u{ffff}')) {
         return s.to_string();
     }

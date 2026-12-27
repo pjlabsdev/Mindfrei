@@ -267,6 +267,7 @@ fn quote_end(t: &str) -> usize {
 
 fn entry(kind: &str, key: &str, f: &[(String, String)]) -> Source {
     let get = |names: &[&str]| names.iter().find_map(|n| f.iter().find(|x| x.0 == *n)).map(|x| detex(&x.1)).unwrap_or_default();
+    let raw = |names: &[&str]| names.iter().find_map(|n| f.iter().find(|x| x.0 == *n)).map(|x| address(&x.1)).unwrap_or_default();
     let people = |n: &str| -> Vec<String> {
         let raw = f.iter().find(|x| x.0 == n).map(|x| x.1.split_whitespace().collect::<Vec<_>>().join(" ")).unwrap_or_default();
         raw.split(" and ").map(str::trim).filter(|p| !p.is_empty() && *p != "others").map(name).collect()
@@ -296,8 +297,8 @@ fn entry(kind: &str, key: &str, f: &[(String, String)]) -> Source {
         volume: get(&["volume"]),
         issue: get(&["number", "issue"]),
         pages: get(&["pages"]).replace("--", "-"),
-        doi: get(&["doi"]),
-        url: get(&["url", "howpublished"]),
+        doi: raw(&["doi"]),
+        url: raw(&["url", "howpublished"]),
         accessed: crate::model::normalize_date(&get(&["urldate"])).unwrap_or_default(),
     }
 }
@@ -315,6 +316,13 @@ fn name(t: &str) -> String {
     // „von“, „van der“ und Ähnliches gehören zum Nachnamen
     let at = words.iter().position(|w| w.chars().next().is_some_and(char::is_lowercase)).filter(|&i| i > 0).unwrap_or(words.len().saturating_sub(1));
     if at == 0 { t } else { format!("{}, {}", words[at..].join(" "), words[..at].join(" ")) }
+}
+
+/// Adresse ohne die Schreibweisen von TeX. Anders als im Text sind `~` und `--` hier Zeichen der Adresse.
+fn address(t: &str) -> String {
+    let mut out = t.replace("\\url", "").replace("\\textasciitilde", "~").replace("\\string", "");
+    out.retain(|c| !matches!(c, '{' | '}' | '\\'));
+    out.trim().to_string()
 }
 
 /// Akzente und Sonderzeichen von TeX in gewöhnliche Schrift.

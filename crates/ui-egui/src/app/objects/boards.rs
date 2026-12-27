@@ -23,15 +23,14 @@ impl Mindfrei {
         for (i, title) in titles.iter().enumerate() {
             if let Some((ri, name)) = &mut self.page_rename {
                 if *ri == i {
-                    let r = ui.add(egui::TextEdit::singleline(name).desired_width(110.0).font(FontId::proportional(12.5)));
+                    let r = ui.add(egui::TextEdit::singleline(name).id(rename_field()).desired_width(110.0).font(FontId::proportional(12.5)));
                     let left = keep_focus(&r);
                     let enter = ui.input(|inp| inp.key_pressed(Key::Enter));
                     let esc = ui.input(|inp| inp.key_pressed(Key::Escape));
                     if esc {
                         self.page_rename = None;
                     } else if enter || left {
-                        action = Some(("page.rename", json!({"index": i, "title": name.clone()})));
-                        self.page_rename = None;
+                        self.commit_page_rename();
                     }
                     continue;
                 }
@@ -341,7 +340,7 @@ impl Mindfrei {
                     ui.vertical(|ui| {
                         ui.set_width(col_w * 0.8);
                         if let Some(name) = &mut self.board.new_col {
-                            let r = ui.add(egui::TextEdit::singleline(name).hint_text(crate::i18n::tr("Name")).desired_width(col_w * 0.8));
+                            let r = ui.add(egui::TextEdit::singleline(name).id(new_col_field()).hint_text(crate::i18n::tr("Name")).desired_width(col_w * 0.8));
                             if ui.input(|i| i.key_pressed(Key::Escape)) {
                                 self.board.new_col = None;
                             } else if keep_focus(&r) {

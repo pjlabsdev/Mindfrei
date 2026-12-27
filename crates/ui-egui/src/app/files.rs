@@ -264,18 +264,8 @@ impl Mindfrei {
         self.commit_tb_edit();
         self.commit_band();
         self.finish_card(true);
-        if let Some(name) = self.board.new_col.take() {
-            if !name.trim().is_empty() {
-                self.exec("node.addMain", json!({"text": name.trim()}));
-            }
-        }
-        if let Some((index, title)) = self.page_rename.take() {
-            let title = title.trim();
-            if !title.is_empty() && self.s.map.page_titles().get(index).is_some_and(|old| old != title) && self.exec("page.rename", json!({"index": index, "title": title})).is_none() {
-                return false;
-            }
-        }
-        true
+        self.commit_new_col();
+        self.commit_page_rename()
     }
 
     pub(super) fn save(&mut self, as_new: bool) -> bool {

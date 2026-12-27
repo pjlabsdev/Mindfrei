@@ -933,6 +933,7 @@ Argument fehlt	argument manquant
 unerwartetes Ende	fin inattendue
 „}“ ohne „{“	« } » sans « { »
 „{“ ohne „}“	« { » sans « } »
+„[“ ohne „]“	« [ » sans « ] »
 Formel zu lang (höchstens 2000 Zeichen)	formule trop longue (2000 caractères au maximum)
 Formel: {}	Formule : {}
 Dateityp „.{}“ wird nicht unterstützt (mm, emmx, xmind, mmap, itmz, smmx, mindnode, mup, km, json, opml, md, txt, html, docx, pdf)	le type de fichier « .{} » n’est pas pris en charge (mm, emmx, xmind, mmap, itmz, smmx, mindnode, mup, km, json, opml, md, txt, html, docx, pdf)

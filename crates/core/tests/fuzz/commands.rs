@@ -99,8 +99,16 @@ fn touches_disk(id: &str, params: &str) -> bool {
     store.iter().any(|p| id.starts_with(p)) || ["xport", "mport", "save", "ompress"].iter().any(|w| id.contains(w)) || params.contains("atei")
 }
 
+/// Schreibt eine kleine Liste auf den Datenträger: Wie lange das dauert, liegt am Rechner.
+fn keeps_a_list(id: &str) -> bool {
+    matches!(id, "autocorrect.add" | "autocorrect.remove")
+}
+
 #[test]
 fn commands_survive_their_own_parameters() {
+    // nie die AutoKorrektur dessen, der die Tests startet
+    let list = std::env::temp_dir().join(format!("mindfrei-fuzz-{}.json", std::process::id()));
+    mindfrei_core::autocorrect::own::set_file(list.clone());
     let specs: Vec<_> = command_specs().iter().filter(|c| !touches_disk(c.id, c.params)).map(|c| (c.id, named(c.params))).collect();
     let mut wrong = BTreeMap::<String, String>::new();
     // je Befehl: gelaufen und davon mit einer Änderung
@@ -133,7 +141,7 @@ fn commands_survive_their_own_parameters() {
             if ran.is_err() && s.map != before {
                 note("Fehler, aber die Map ist geändert".into());
             }
-            if began.elapsed().as_secs_f32() > 3.0 {
+            if began.elapsed().as_secs_f32() > 3.0 && !keeps_a_list(id) {
                 note(format!("langsam, {:.1} s", began.elapsed().as_secs_f32()));
             }
             if let Err(e) = &ran {
@@ -173,6 +181,7 @@ fn commands_survive_their_own_parameters() {
             }
         }
     }
+    let _ = std::fs::remove_file(list);
     for (id, (ran, changed)) in &runs {
         println!("{id}: {ran} gelaufen, {changed} mit Änderung");
     }

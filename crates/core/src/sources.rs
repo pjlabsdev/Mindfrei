@@ -165,9 +165,9 @@ impl Source {
         for l in [&mut self.authors, &mut self.editors] {
             *l = l.iter().map(|a| one(a)).filter(|a| !a.is_empty()).take(200).collect();
         }
-        for p in ["https://doi.org/", "http://dx.doi.org/", "http://doi.org/", "doi:"] {
-            if let Some(d) = self.doi.strip_prefix(p) {
-                self.doi = d.trim().to_string();
+        for p in ["https://doi.org/", "https://dx.doi.org/", "http://dx.doi.org/", "http://doi.org/", "doi:"] {
+            if self.doi.get(..p.len()).is_some_and(|d| d.eq_ignore_ascii_case(p)) {
+                self.doi = self.doi[p.len()..].trim().to_string();
             }
         }
         if !KINDS.iter().any(|k| k.0 == self.kind) {

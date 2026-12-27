@@ -492,7 +492,8 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
         p.frames(vec![], 4);
     }),
     ("Seite umbenennen", |p| {
-        p.app.page_rename = Some((0, "Eins".into()));
+        // der bisherige Name: Ein Klick daneben übernimmt ihn, auch auf einem grauen Knopf
+        p.app.page_rename = Some((0, p.app.s.map.title_of_page().to_string()));
         p.frames(vec![], 4);
     }),
     ("Kleine Formatleiste", |p| {

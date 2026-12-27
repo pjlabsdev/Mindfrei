@@ -127,21 +127,41 @@ fn selection(s: &mut Session, ids: Vec<NodeId>) -> Result<Json> {
     Ok(json!({"ids": ids, "count": ids.len()}))
 }
 
+/// Abkürzungen, nach deren Punkt der Satz weitergeht.
+const SHORT: [&str; 22] = ["dr", "prof", "mag", "ing", "nr", "st", "ca", "mio", "mrd", "bzw", "inkl", "exkl", "evtl", "ggf", "vgl", "max", "min", "tel", "str", "mr", "mrs", "vs"];
+
+/// Text in Sätze teilen. Punkte in Zahlen, Daten, Adressen und Abkürzungen („3.5“, „30. Dezember“,
+/// „z. B.“) beenden keinen.
+fn sentences(t: &str) -> Vec<String> {
+    let c: Vec<char> = t.chars().collect();
+    let (mut out, mut from) = (Vec::new(), 0);
+    for i in 0..c.len() {
+        let stop = matches!(c[i], '.' | '!' | '?' | ';' | '…') || c[i] == '\n';
+        // „?!“ und „Halt!“ mit dem Zeichen danach
+        let end = i + 1 + c[i + 1..].iter().take_while(|c| matches!(c, '.' | '!' | '?' | '…' | '“' | '”' | '"' | '»' | ')')).count();
+        if !stop || end <= from || c[i] != '\n' && c.get(end).is_some_and(|c| !c.is_whitespace()) {
+            continue;
+        }
+        if c[i] == '.' && end == i + 1 {
+            let before: Vec<char> = c[from..i].iter().rev().take_while(|c| c.is_alphanumeric()).copied().collect();
+            let word: String = before.iter().rev().collect::<String>().to_lowercase();
+            let goes_on = c[end..].iter().find(|c| !c.is_whitespace()).is_some_and(|c| c.is_lowercase());
+            let number = !word.is_empty() && word.chars().all(|c| c.is_ascii_digit()) && word.len() <= 2;
+            if end < c.len() && (goes_on || number || before.len() == 1 || SHORT.contains(&word.as_str())) {
+                continue;
+            }
+        }
+        out.push(c[from..end].iter().collect());
+        from = end;
+    }
+    out.push(c[from..].iter().collect());
+    out
+}
+
 /// Text an Zeilen oder an einem Trennzeichen teilen.
 fn split_text(t: &str, sep: Option<&str>) -> Vec<String> {
     let parts: Vec<String> = match sep {
-        Some("sentences") => {
-            let mut out = Vec::new();
-            let mut cur = String::new();
-            for c in t.chars() {
-                cur.push(c);
-                if matches!(c, '.' | '!' | '?' | ';') {
-                    out.push(std::mem::take(&mut cur));
-                }
-            }
-            out.push(cur);
-            out
-        }
+        Some("sentences") => sentences(t),
         Some(sep) if !sep.is_empty() && sep != "lines" => t.split(sep).map(String::from).collect(),
         _ => t.lines().map(String::from).collect(),
     };

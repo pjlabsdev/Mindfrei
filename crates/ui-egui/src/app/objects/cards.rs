@@ -273,7 +273,7 @@ impl Mindfrei {
         let Some((id, text, focus)) = &mut self.board.edit else { return };
         let enter = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Enter));
         let esc = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape));
-        let out = ui.put(r, egui::TextEdit::multiline(text).desired_rows(1).min_size(r.size()).desired_width(r.width()).font(FontId::proportional(14.0)));
+        let out = ui.put(r, egui::TextEdit::multiline(text).id(card_field()).desired_rows(1).min_size(r.size()).desired_width(r.width()).font(FontId::proportional(14.0)));
         if std::mem::take(focus) {
             out.request_focus();
             // die Karte ist jetzt so hoch wie das Feld: noch einmal ganz ins Bild rollen

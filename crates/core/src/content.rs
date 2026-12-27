@@ -53,6 +53,8 @@ pub fn parse_when(s: &str) -> Option<String> {
     let s = s.trim().replace('T', " ");
     let (d, t) = s.split_once(' ').unwrap_or((&s, "09:00"));
     let dp: Vec<u32> = d.split('-').map(|x| x.parse().ok()).collect::<Option<_>>()?;
+    // den 31. Februar gibt es nicht
+    crate::model::date_day(d)?;
     let tp: Vec<u32> = t.split(':').take(2).map(|x| x.parse().ok()).collect::<Option<_>>()?;
     match (dp.as_slice(), tp.as_slice()) {
         ([y, m, d], [h, mi]) if (1..=12).contains(m) && (1..=31).contains(d) && *h < 24 && *mi < 60 && *y > 1900 => Some(format!("{y:04}-{m:02}-{d:02} {h:02}:{mi:02}")),
@@ -104,8 +106,46 @@ fn letters(mut n: usize) -> String {
     v.iter().rev().collect()
 }
 
-/// Vorhandenes Aufzählungszeichen am Zeilenanfang (Länge in Bytes, mit Leerzeichen danach).
-fn list_prefix(line: &str) -> usize {
+/// Beginnt die Zeile mit einer Abkürzung („z. B.“) oder einem Tag („3. Oktober“)? Das ist Text.
+fn starts_with_text(tok: &str, rest: &str) -> bool {
+    let mut next = rest.chars();
+    let single = tok.len() == 1 && next.next().is_some_and(char::is_alphabetic) && next.next() == Some('.');
+    let word = rest.split(|c: char| !c.is_alphabetic()).next().unwrap_or_default();
+    single || tok.bytes().all(|b| b.is_ascii_digit()) && crate::series::is_month(word)
+}
+
+/// Zählen die Buchstaben vor den Zeilen von „a“ oder „i“ an aufwärts? Sonst sind es Anfänge von
+/// Namen und Ähnliches („K. Berger“).
+fn lettered(text: &str) -> bool {
+    let marks: Vec<String> = text.lines().filter_map(|l| mark_of(l).map(|m| m.0.to_lowercase())).filter(|m| !m.bytes().all(|b| b.is_ascii_digit())).collect();
+    let rising = |name: fn(usize) -> String| {
+        let at: Option<Vec<usize>> = marks.iter().map(|m| (1..=text.lines().count().max(26)).find(|&i| name(i).to_lowercase() == *m)).collect();
+        at.is_some_and(|v| v.first() == Some(&1) && v.windows(2).all(|w| w[0] < w[1]))
+    };
+    rising(letters) || rising(roman)
+}
+
+/// Nummer oder Buchstabe am Zeilenanfang und die Länge samt Leerzeichen danach.
+fn mark_of(line: &str) -> Option<(&str, usize)> {
+    let t = line.trim_start();
+    let (body, open) = t.strip_prefix('(').map_or((t, false), |r| (r, true));
+    let tok = &body[..body.bytes().take_while(u8::is_ascii_alphanumeric).count()];
+    if tok.is_empty() || tok.len() > 6 {
+        return None;
+    }
+    let numeric = tok.bytes().all(|c| c.is_ascii_digit());
+    let romanish = tok.chars().all(|c| "IVXLCDMivxlcdm".contains(c));
+    let letter = tok.len() <= 2 && tok.bytes().all(|c| c.is_ascii_alphabetic());
+    let rest = &body[tok.len()..];
+    let point = rest.starts_with('.') && !open;
+    let rest = if point { &rest[1..] } else { rest.strip_prefix(')')? }.strip_prefix(' ')?;
+    let mark = (numeric || romanish || letter) && !(point && starts_with_text(tok, rest));
+    mark.then_some((tok, line.len() - rest.len()))
+}
+
+/// Vorhandenes Aufzählungszeichen am Zeilenanfang (Länge in Bytes, mit Leerzeichen danach);
+/// `lettered`: auch Buchstaben zählen hier auf.
+fn list_prefix(line: &str, lettered: bool) -> usize {
     let t = line.trim_start();
     let lead = line.len() - t.len();
     for b in ["• ", "- ", "– ", "* ", "☐ ", "☑ ", "✓ "] {
@@ -113,38 +153,20 @@ fn list_prefix(line: &str) -> usize {
             return lead + b.len();
         }
     }
-    let (body, open) = match t.strip_prefix('(') {
-        Some(r) => (r, true),
-        None => (t, false),
-    };
-    let tok: String = body.chars().take_while(|c| c.is_ascii_alphanumeric()).collect();
-    if tok.is_empty() || tok.len() > 6 {
-        return 0;
-    }
-    let numeric = tok.chars().all(|c| c.is_ascii_digit());
-    let romanish = tok.chars().all(|c| "IVXLCDMivxlcdm".contains(c));
-    let letter = tok.len() <= 2 && tok.chars().all(|c| c.is_ascii_alphabetic());
-    if !(numeric || romanish || letter) {
-        return 0;
-    }
-    let rest = &body[tok.len()..];
-    let close = if open { rest.strip_prefix(')') } else { rest.strip_prefix('.').or_else(|| rest.strip_prefix(')')) };
-    match close.and_then(|r| r.strip_prefix(' ')) {
-        Some(r) => line.len() - r.len(),
-        None => 0,
-    }
+    mark_of(line).filter(|m| lettered || m.0.bytes().all(|b| b.is_ascii_digit())).map_or(0, |m| m.1)
 }
 
 /// Setzt ein Aufzählungsformat auf alle nicht leeren Zeilen eines Texts (Einrückung bleibt).
 pub fn list_format(text: &str, style: &str) -> String {
     let mut i = 0;
+    let lettered = lettered(text);
     text.lines()
         .map(|line| {
             if line.trim().is_empty() {
                 return line.to_string();
             }
             let indent: String = line.chars().take_while(|c| c.is_whitespace()).collect();
-            let body = &line[list_prefix(line)..];
+            let body = &line[list_prefix(line, lettered)..];
             let body = body.trim_start();
             i += 1;
             let mark = match style {
@@ -323,7 +345,11 @@ mod list_tests {
         assert_eq!(letters(27), "AA");
         assert_eq!(roman(1994), "MCMXCIV");
         // Text, der nur so aussieht, bleibt
-        assert_eq!(list_format("Ich gehe", "dash"), "– Ich gehe");
+        for t in ["Ich gehe", "z. B. Strom", "i. d. R. offen", "3. Oktober feiern", "K. Berger\nA. Maier", "Dr. Berger"] {
+            assert_eq!(list_format(&list_format(t, "dash"), "none"), t);
+        }
+        assert_eq!(list_format("a) Eins\nohne\nc) Drei", "dash"), "– Eins\n– ohne\n– Drei");
+        assert_eq!(list_format("(1) Eins\n12. Zwei", "none"), "Eins\nZwei");
     }
 }
 

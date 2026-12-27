@@ -55,14 +55,37 @@ pub(crate) fn pages(m: &Map) -> Vec<&Map> {
 pub fn compare(old: &Map, new: &Map) -> Vec<Change> {
     let (a, b) = (pages(old), pages(new));
     let mut out = Vec::new();
+    let same = same_pages(&a, &b);
     for (page, m) in b.iter().enumerate() {
-        match a.get(page) {
-            Some(o) => out.extend(Pairs::of(o, m).changes(page)),
+        match same[page] {
+            Some(o) => out.extend(Pairs::of(a[o], m).changes(page)),
             None => out.push(whole(Kind::Added, page, m, m.root)),
         }
     }
-    let last = b.len().saturating_sub(1);
-    out.extend(a.iter().skip(b.len()).map(|o| whole(Kind::Removed, last, o, b[last].root)));
+    for (i, o) in a.iter().enumerate().filter(|(i, _)| !same.contains(&Some(*i))) {
+        let near = i.min(b.len()).saturating_sub(1);
+        out.push(whole(Kind::Removed, near, o, b[near].root));
+    }
+    out
+}
+
+/// Welche alte Seite jede neue ist: dieselbe Kennung, derselbe Text in der Mitte, sonst dieselbe Stelle.
+/// Eine davor eingefügte Seite macht so nicht alle folgenden neu.
+fn same_pages(a: &[&Map], b: &[&Map]) -> Vec<Option<usize>> {
+    let mut out: Vec<Option<usize>> = vec![None; b.len()];
+    let root = |m: &Map| m.nodes[m.root].clone();
+    for same in [same_uid as fn(&Node, &Node) -> bool, |x, y| !x.text.trim().is_empty() && same_text(x, y)] {
+        for (page, m) in b.iter().enumerate() {
+            if out[page].is_none() {
+                out[page] = (0..a.len()).find(|&i| !out.contains(&Some(i)) && same(&root(a[i]), &root(m)));
+            }
+        }
+    }
+    for page in 0..b.len() {
+        if out[page].is_none() && page < a.len() && !out.contains(&Some(page)) {
+            out[page] = Some(page);
+        }
+    }
     out
 }
 
@@ -291,6 +314,17 @@ mod tests {
         let mut s = sample();
         s.execute("page.add", json!({"title": "Zweite"})).unwrap();
         assert_eq!(compare(&one, &s.map).iter().map(|c| c.kind).collect::<Vec<_>>(), [Kind::Added]);
+        assert_eq!(compare(&s.map, &one).iter().map(|c| c.kind).collect::<Vec<_>>(), [Kind::Removed]);
+    }
+
+    #[test]
+    fn a_page_put_in_front_leaves_the_others_alone() {
+        let one = sample().map;
+        let mut s = sample();
+        s.execute("page.add", json!({"title": "Vorne"})).unwrap();
+        s.execute("page.move", json!({"index": 1, "to": 0})).unwrap();
+        let c = compare(&one, &s.map);
+        assert_eq!(c.iter().map(|c| (c.kind, c.page)).collect::<Vec<_>>(), [(Kind::Added, 0)]);
         assert_eq!(compare(&s.map, &one).iter().map(|c| c.kind).collect::<Vec<_>>(), [Kind::Removed]);
     }
 
