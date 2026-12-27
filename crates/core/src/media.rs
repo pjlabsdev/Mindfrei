@@ -58,7 +58,39 @@ pub fn data_uri_bytes(key: &str) -> Option<(Vec<u8>, String)> {
     if !head.ends_with(";base64") {
         return None;
     }
-    Some((base64_decode(data)?, mime))
+    let data = base64_decode(data)?;
+    // Mindmaps aus früheren Versionen enthalten gedreht aufgenommene Fotos noch, wie die Kamera sie ablegt
+    #[cfg(not(target_arch = "wasm32"))]
+    if let Some((turned, mime)) = turned(&data) {
+        return Some((turned, mime.into()));
+    }
+    Some((data, mime))
+}
+
+/// Fotos aus Handy und Kamera liegen oft quer in der Datei und sagen nur dazu, wie sie zu drehen
+/// sind. `None`, wenn nichts zu drehen ist.
+#[cfg(not(target_arch = "wasm32"))]
+fn turned(bytes: &[u8]) -> Option<(Vec<u8>, &'static str)> {
+    use image::{metadata::Orientation, ImageDecoder};
+    let mut decoder = image::ImageReader::new(std::io::Cursor::new(bytes)).with_guessed_format().ok()?.into_decoder().ok()?;
+    let how = decoder.orientation().ok().filter(|o| *o != Orientation::NoTransforms)?;
+    let mut img = image::DynamicImage::from_decoder(decoder).ok()?;
+    img.apply_orientation(how);
+    let mut out = std::io::Cursor::new(Vec::new());
+    let mime = if image::guess_format(bytes).ok()? == image::ImageFormat::Jpeg {
+        img.to_rgb8().write_with_encoder(image::codecs::jpeg::JpegEncoder::new_with_quality(&mut out, 92)).ok()?;
+        "image/jpeg"
+    } else {
+        img.write_to(&mut out, image::ImageFormat::Png).ok()?;
+        "image/png"
+    };
+    Some((out.into_inner(), mime))
+}
+
+/// Bilddaten aus einer Datei, aufrecht gedreht.
+#[cfg(not(target_arch = "wasm32"))]
+pub fn upright(bytes: Vec<u8>) -> Vec<u8> {
+    turned(&bytes).map_or(bytes, |t| t.0)
 }
 
 /// Größte Kantenlänge eingebetteter Bilder (größere werden verkleinert), wenn nichts anderes eingestellt ist.
@@ -79,6 +111,8 @@ pub fn embed_edge() -> u32 {
 /// Bilddaten als data:-Adresse; große Bilder werden verkleinert, Fremdformate als PNG.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn embed_bytes(bytes: &[u8]) -> Result<String, String> {
+    let turned = turned(bytes);
+    let bytes = turned.as_ref().map_or(bytes, |t| &t.0);
     let fmt = image::guess_format(bytes).map_err(|_| "kein lesbares Bild".to_string())?;
     let img = image::load_from_memory(bytes).map_err(|e| format!("Bild nicht lesbar: {e}"))?;
     let edge = embed_edge();
@@ -247,5 +281,27 @@ mod tests {
         assert_eq!(mime, "image/png");
         let back = image::load_from_memory(&bytes).unwrap();
         assert_eq!(back.width(), MAX_EMBED_EDGE);
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn photos_from_a_phone_stand_upright() {
+        // quer gespeichert, links rot und rechts blau, mit der Angabe „um 90° nach rechts drehen“
+        let img = image::RgbImage::from_fn(40, 20, |x, _| if x < 20 { image::Rgb([250, 0, 0]) } else { image::Rgb([0, 0, 250]) });
+        let mut jpg = std::io::Cursor::new(Vec::new());
+        img.write_to(&mut jpg, image::ImageFormat::Jpeg).unwrap();
+        let mut bytes = jpg.into_inner();
+        let exif = b"\xFF\xE1\x00\x22Exif\0\0MM\0\x2A\0\0\0\x08\0\x01\x01\x12\0\x03\0\0\0\x01\0\x06\0\0\0\0\0\0";
+        bytes.splice(2..2, exif.iter().copied());
+        let old = format!("data:image/jpeg;base64,{}", base64_encode(&bytes));
+        for uri in [embed_bytes(&bytes).unwrap(), old] {
+            let (b, mime) = data_uri_bytes(&uri).unwrap();
+            assert_eq!(mime, "image/jpeg");
+            let up = image::load_from_memory(&b).unwrap().to_rgb8();
+            assert_eq!(up.dimensions(), (20, 40));
+            assert!(up.get_pixel(10, 5)[0] > 200 && up.get_pixel(10, 35)[2] > 200, "oben rot, unten blau");
+            assert!(turned(&b).is_none(), "nicht noch einmal drehen");
+        }
+        assert_eq!(upright(b"kein Bild".to_vec()), b"kein Bild");
     }
 }

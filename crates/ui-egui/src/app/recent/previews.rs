@@ -153,7 +153,7 @@ fn small(key: &str, dir: Option<&Path>) -> Option<String> {
         None => {
             let path = dir.map_or_else(|| PathBuf::from(key), |d| d.join(key));
             stamp(&path)?;
-            mindfrei_core::disk::read(&path).ok()?
+            mindfrei_core::media::upright(mindfrei_core::disk::read(&path).ok()?)
         }
     };
     let img = image::load_from_memory(&bytes).ok()?;
