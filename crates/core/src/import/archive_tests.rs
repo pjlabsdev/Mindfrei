@@ -76,3 +76,39 @@ fn mindmanager_pictures_come_along() {
     let image = |i: usize| m.nodes[m.nodes[m.root].children[i]].image.as_deref();
     assert!(image(0).is_some_and(|i| i.starts_with("data:image/png")) && image(1).is_none() && m.nodes[m.root].image.is_none());
 }
+
+#[test]
+fn odd_numbers_in_edraw_pages_do_no_harm() {
+    let topic = |id: u64, more: serde_json::Value| {
+        let mut o = serde_json::json!({"id": id, "type": 26 + id, "superID": 1});
+        o.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+        o
+    };
+    let page = serde_json::json!({"children": [
+        topic(1, serde_json::json!({})),
+        topic(2, serde_json::json!({"taskInfo": {"percent": 40.0}, "table": {"cells": [{"rowNum": i64::MAX, "colNum": i64::MAX, "text": "x"}]}})),
+    ]});
+    let m = emmx::emmx_page(&page, "T", &|_| None).unwrap();
+    let n = &m.nodes[m.nodes[m.root].children[0]];
+    assert_eq!(n.attr(crate::model::TASK_PROGRESS), Some("100"));
+    assert!(n.table.is_none());
+}
+
+#[test]
+fn every_icon_survives_an_xmind_file() {
+    for icon in crate::model::icons() {
+        let mut m = Map::new("T");
+        let a = m.add_child(m.root, "A");
+        m.nodes[a].icons.push(icon.to_string());
+        let bytes = crate::office::xmind(&m).unwrap();
+        let back = xmind(&bytes).unwrap();
+        let got = &back.nodes[back.nodes[back.root].children[0]].icons;
+        let want = match icon {
+            // „erledigt“ und „100 %“ sind in XMind dasselbe Zeichen, eine rosa Flagge fehlt dort
+            "button_ok" => "100%",
+            "flag-pink" => "flag-purple",
+            icon => icon,
+        };
+        assert_eq!(got, &[want.to_string()], "{icon}");
+    }
+}

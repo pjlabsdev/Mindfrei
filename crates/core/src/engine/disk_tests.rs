@@ -193,7 +193,7 @@ fn documents_carry_linked_pictures() {
     for f in ["o.docx", "o.xmind"] {
         s.execute("file.export", json!({"path": d.join(f).display().to_string()})).unwrap();
         let zip = zip::ZipArchive::new(std::fs::File::open(d.join(f)).unwrap()).unwrap();
-        assert!(zip.file_names().any(|n| n.ends_with(".png")), "{f}");
+        assert!(zip.file_names().flatten().any(|n| n.ends_with(".png")), "{f}");
     }
     assert!(!s.dirty);
     std::fs::remove_dir_all(d).unwrap();

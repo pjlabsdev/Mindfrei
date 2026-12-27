@@ -13,7 +13,7 @@ pub(super) fn zip_read(bytes: &[u8], want: &dyn Fn(&str) -> bool) -> Result<Vec<
     let mut total = 0u64;
     for i in 0..z.len() {
         let f = z.by_index(i).map_err(|e| e.to_string())?;
-        let name = f.name().to_string();
+        let name = f.name().map_or_else(|_| String::from_utf8_lossy(f.name_raw()).into_owned(), |n| n.into_owned());
         if f.is_file() && want(&name) {
             // Schutz vor ZIP-Bomben: höchstens 64 MB je Datei, 256 MB insgesamt entpacken
             let mut buf = Vec::new();
@@ -34,7 +34,7 @@ pub(super) fn zip_read(bytes: &[u8], want: &dyn Fn(&str) -> bool) -> Result<Vec<
 /// Namen aller Einträge eines ZIP-Archivs.
 #[cfg(not(target_arch = "wasm32"))]
 pub(super) fn zip_names(bytes: &[u8]) -> Vec<String> {
-    zip::ZipArchive::new(std::io::Cursor::new(bytes)).map(|z| z.file_names().map(String::from).collect()).unwrap_or_default()
+    zip::ZipArchive::new(std::io::Cursor::new(bytes)).map(|z| z.file_names().flatten().map(|n| n.into_owned()).collect()).unwrap_or_default()
 }
 
 /// Bild eines Themas (`xap:resources/…`) aus dem Archiv, als eingebettetes Bild.
@@ -221,7 +221,7 @@ pub(super) fn pj_icon(marker: &str) -> Option<&'static str> {
         "flag-yellow" => "flag-yellow",
         "flag-green" => "flag-green",
         "flag-blue" => "flag-blue",
-        "flag-purple" => "flag-pink",
+        "flag-purple" => "flag-purple",
         "symbol-right" => "yes",
         "symbol-question" => "help",
         "symbol-idea" => "idea",
@@ -233,8 +233,8 @@ pub(super) fn pj_icon(marker: &str) -> Option<&'static str> {
         "smiley-boring" => "smiley-neutral",
         "smiley-surprise" => "smiley-surprise",
         "smiley-cry" => "smily_bad",
-        "smiley-angry" => "smiley-angry",
-        _ => return None,
+        // Symbole, die XMind nicht hat, stehen in unseren Dateien unter ihrem eigenen Namen
+        own => return crate::model::icons().find(|i| *i == own),
     })
 }
 

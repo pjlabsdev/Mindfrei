@@ -48,7 +48,7 @@ pub fn mmap(bytes: &[u8]) -> Result<Map, String> {
         }
         if let Some(ig) = t.child("IconsGroup").and_then(|g| g.child("Icons")) {
             for ic in ig.children.iter().filter_map(|c| c.attr("IconType")) {
-                if let Some(pj) = crate::model::icons().find(|i| crate::office::mm_icon(i) == Some(ic)) {
+                if let Some(pj) = crate::model::icons().find(|i| crate::office::mm_icon(i) == Some(ic) && *i != "flag-pink") {
                     if !m.nodes[id].icons.iter().any(|x| x == pj) {
                         m.nodes[id].icons.push(pj.to_string());
                     }

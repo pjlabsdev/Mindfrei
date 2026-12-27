@@ -251,11 +251,11 @@ pub fn unzip(bytes: &[u8], dest: &Path) -> Result<(), String> {
     let mut z = zip::ZipArchive::new(std::io::Cursor::new(bytes)).map_err(|e| e.to_string())?;
     for i in 0..z.len() {
         let mut f = z.by_index(i).map_err(|e| e.to_string())?;
-        let Some(rel) = f.enclosed_name() else { return Err(format!("unsicherer Pfad im Paket: {}", f.name())) };
+        let Some(rel) = f.enclosed_name() else { return Err(format!("unsicherer Pfad im Paket: {}", String::from_utf8_lossy(f.name_raw()))) };
         let out = dest.join(rel);
         // nie durch einen zuvor entpackten Link hindurch schreiben
         if through_link(dest, &out) {
-            return Err(format!("unsicherer Pfad im Paket: {}", f.name()));
+            return Err(format!("unsicherer Pfad im Paket: {}", String::from_utf8_lossy(f.name_raw())));
         }
         if f.is_dir() {
             std::fs::create_dir_all(&out).map_err(|e| e.to_string())?;
@@ -285,7 +285,7 @@ pub fn unzip(bytes: &[u8], dest: &Path) -> Result<(), String> {
                 f.read_to_string(&mut target).map_err(|e| e.to_string())?;
                 let inside = out.parent().and_then(|p| normalize(&p.join(&target))).is_some_and(|t| t.starts_with(dest) && t != dest);
                 if target.starts_with('/') || !inside {
-                    return Err(format!("unsicherer Link im Paket: {}", f.name()));
+                    return Err(format!("unsicherer Link im Paket: {}", String::from_utf8_lossy(f.name_raw())));
                 }
                 std::os::unix::fs::symlink(&target, &out).map_err(|e| e.to_string())?;
             }
