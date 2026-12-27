@@ -26,6 +26,13 @@ const NAMES: &[&[&str]] = &[
     &["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"],
     &["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
 ];
+
+/// Ist das Wort ein Monat in einer Sprache der Oberfläche?
+pub(crate) fn is_month(word: &str) -> bool {
+    let word = word.to_lowercase();
+    NAMES.iter().filter(|l| l.len() == 12).any(|l| l.iter().any(|n| n.to_lowercase() == word))
+}
+
 pub const MAX_COUNT: usize = 100;
 /// So viele Punkte davor zählen höchstens zur Reihe.
 const MAX_BACK: usize = 50;
