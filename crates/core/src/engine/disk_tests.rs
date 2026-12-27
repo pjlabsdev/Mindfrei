@@ -214,7 +214,7 @@ fn names_from_a_mac_are_ordinary_text() {
     let copy = d.join("Pla\u{308}ne (Konfliktkopie).mm");
     std::fs::write(&copy, "x").unwrap();
     let own = d.join("Pläne.mm");
-    assert_eq!(crate::merge::siblings(&own), [copy.clone()]);
+    assert_eq!(crate::merge::siblings(&own), std::slice::from_ref(&copy));
     assert!(crate::merge::says_conflict(&own, &copy, None));
     let _ = std::fs::remove_dir_all(d);
 }
