@@ -323,10 +323,15 @@ impl Mindfrei {
     }
 
     pub(super) fn run_search(&mut self) {
+        // dieselbe Suche nach einem Befehl: Der nächste Treffer bleibt der nächste
+        let old = if self.review.searched == self.search { self.hit_pos } else { 0 };
+        let shown = old.checked_sub(1).and_then(|i| self.hits.get(i)).copied();
+        self.review.searched.clone_from(&self.search);
         self.review.found = self.s.map.search(&self.search);
         self.hits = self.review.found.iter().map(|h| h.id).collect();
         self.hits.dedup();
-        self.hit_pos = 0;
+        // ist der gezeigte keiner mehr, rückt der nächste an seine Stelle
+        self.hit_pos = shown.map_or(0, |id| self.hits.iter().position(|&h| h == id).map_or(old - 1, |i| i + 1).min(self.hits.len()));
     }
 
     pub(super) fn next_hit(&mut self) {

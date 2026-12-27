@@ -93,10 +93,9 @@ impl Mindfrei {
         file.filter(|n| !n.is_empty()).unwrap_or_else(|| sanitize(&self.s.map.nodes[self.s.map.root].text))
     }
 
-    /// Ordner, in dem Speichern und Exportieren beginnen: neben der Datei, sonst der eingestellte.
+    /// Ordner, in dem Speichern und Exportieren beginnen: neben der Datei, auch einer eingelesenen, sonst der eingestellte.
     pub(super) fn save_dir(&self) -> Option<PathBuf> {
-        let own = self.s.path.as_ref().and_then(|p| p.parent()).map(PathBuf::from);
-        own.into_iter().chain(self.beh.save_dir.clone()).find(|d| d.is_dir()).or_else(documents)
+        self.s.folder().into_iter().chain(self.beh.save_dir.clone()).find(|d| d.is_dir()).or_else(documents)
     }
 
     #[cfg(not(target_arch = "wasm32"))]
