@@ -334,5 +334,10 @@ mod tests {
         let r = s.execute("inspect.backlinks", json!({"path": "0"})).unwrap();
         let kinds: Vec<(&str, u64, &str)> = r["backlinks"].as_array().unwrap().iter().map(|b| (b["kind"].as_str().unwrap(), b["page"].as_u64().unwrap(), b["text"].as_str().unwrap())).collect();
         assert_eq!(kinds, [("link", 0, "Zeit"), ("link", 1, "Zwei"), ("arrowTo", 0, " kosten: ")]);
+        // Aufgaben, die warten, zählen dazu, Beziehungen zu Gelöschtem nicht
+        let (other, wait) = (s.resolve_path("1/0").unwrap(), s.resolve_path("0/0").unwrap());
+        s.map.nodes[wait].set_prop(P_AFTER, Some(&uid));
+        s.map.nodes[other].alive = false;
+        assert_eq!(backlinks(&s.map, id).iter().map(|b| (b.page, b.kind)).collect::<Vec<_>>(), [(0, Kind::After), (0, Kind::Link), (1, Kind::Link)]);
     }
 }

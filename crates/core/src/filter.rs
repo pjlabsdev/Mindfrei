@@ -143,4 +143,20 @@ mod tests {
         s.execute("edit.undo", json!({})).unwrap();
         assert!(of(&s.map).is_some());
     }
+
+    #[test]
+    fn what_can_be_filtered_comes_with_its_number() {
+        let mut m = Map::new("Plan");
+        for (tags, owner, cost) in [("wichtig, neu", "Kim", "800 €"), ("Wichtig", "Kim, Ada", "1.200 €"), ("wichtig", "", "offen")] {
+            let i = m.add_child(m.root, "x");
+            m.nodes[i].set_attr(crate::model::TAGS, Some(tags));
+            m.nodes[i].set_attr(TASK_OWNER, Some(owner).filter(|o| !o.is_empty()));
+            m.nodes[i].set_attr("Kosten", Some(cost));
+            m.nodes[i].icons.push("idea".into());
+        }
+        let c = choices(&m);
+        let named = |v: &[(String, usize)]| v.iter().map(|(n, k)| format!("{n} {k}")).collect::<Vec<_>>();
+        assert_eq!((named(&c.tags), named(&c.icons)), (vec!["neu 1".to_string(), "wichtig 3".into()], vec!["idea 3".to_string()]));
+        assert_eq!((named(&c.owners), named(&c.numbers)), (vec!["Ada 1".to_string(), "Kim 2".into()], vec!["Kosten 2".to_string()]));
+    }
 }
