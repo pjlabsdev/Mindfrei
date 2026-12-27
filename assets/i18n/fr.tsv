@@ -1440,14 +1440,14 @@ Logdatei öffnen	Ouvrir le fichier journal
 Protokoll	Journal
 Entwicklermodus	Mode développeur
 Entwicklermodus einschalten	Activer le mode développeur
-Schreibt in eine Logdatei, welche Schaltfläche und welches Tastenkürzel wann gedrückt wurde, was dadurch ausgelöst wurde, was nicht und warum, dazu alle Fehlermeldungen und Abstürze.	Écrit dans un fichier journal quel bouton et quel raccourci a été utilisé et quand, ce qui a été déclenché, ce qui ne l’a pas été et pourquoi, ainsi que tous les messages d’erreur et plantages.
+Schreibt in eine Logdatei, welche Schaltfläche und welches Tastenkürzel wann gedrückt wurde, was dadurch ausgelöst wurde, was nicht und warum, dazu alle Fehlermeldungen und Abstürze, die Dauer der großen Schritte (Anordnung, Linien, Zeichnen, Öffnen, Speichern, Export), Arbeiten im Hintergrund und den Speicherverbrauch.	Écrit dans un fichier journal quel bouton et quel raccourci a été utilisé et quand, ce qui a été déclenché, ce qui ne l’a pas été et pourquoi, ainsi que tous les messages d’erreur et plantages, la durée des grandes étapes (disposition, lignes, dessin, ouverture, enregistrement, exportation), les travaux en arrière-plan et la mémoire utilisée.
 Umfang:	Niveau de détail :
 „Alles“ enthält auch Abfragen, Zwischenschritte und Meldungen der verwendeten Bibliotheken. „Nur Probleme“ enthält Fehler und alles, was nicht ausgelöst wurde.	« Tout » comprend aussi les requêtes, les étapes intermédiaires et les messages des bibliothèques utilisées. « Problèmes uniquement » contient les erreurs et tout ce qui n’a pas été déclenché.
 Bedienung und Befehle	Actions et commandes
 Nur Probleme	Problèmes uniquement
 Texte aus Mindmaps mitschreiben	Inclure les textes des cartes mentales
 Aus: Statt der Texte steht nur ihre Länge im Protokoll. Dateinamen stehen immer darin, Kennwörter nie.	Désactivé : le journal ne contient que la longueur des textes. Les noms de fichiers y figurent toujours, les mots de passe jamais.
-Das Protokoll bleibt auf diesem Rechner. Mindfrei verschickt es nicht.	Le journal reste sur cet ordinateur. Mindfrei ne l’envoie pas.
+Das Protokoll bleibt auf diesem Rechner, bis Sie es selbst per E-Mail senden.	Le journal reste sur cet ordinateur jusqu’à ce que vous l’envoyiez vous-même par e-mail.
 Logdatei:	Fichier journal :
 Gespeicherte Protokolle:	Journaux enregistrés :
 Je Start entsteht hier eine Datei. Ein anderer Ordner gilt sofort, vorhandene Protokolle bleiben im bisherigen.	Chaque démarrage crée un fichier ici. Un autre dossier s’applique aussitôt ; les journaux existants restent dans le précédent.
@@ -1458,7 +1458,6 @@ Mindfrei behält die 20 neuesten.	Mindfrei conserve les 20 plus récents.
 Ordner öffnen	Ouvrir le dossier
 Alte Protokolle löschen	Supprimer les anciens journaux
 Die Logdatei lässt sich nicht schreiben: {}	Impossible d’écrire le fichier journal : {}
-Langsam: Ein Bild hat {} ms gedauert	Lent : une image a pris {} ms
 Doppelklick	Double-clic
 Doppelt	Double
 Klick	Clic
@@ -6063,3 +6062,37 @@ Alle 4 Stunden	Toutes les 4 heures
 Einmal täglich	Une fois par jour
 Danach wird Mindfrei beendet.	Mindfrei sera ensuite quitté.
 Beim Starten nach Updates suchen	Rechercher des mises à jour au démarrage
+Befehle	Commandes
+Textumbruch	Retour à la ligne du texte
+Datei lesen	Lire le fichier
+Mindmap aufbauen	Construire la carte mentale
+Mindmap zum Speichern aufbereiten	Préparer la carte mentale pour l’enregistrement
+Datei schreiben	Écrire le fichier
+Wörterbuch laden	Charger le dictionnaire
+Export berechnen	Calculer l’exportation
+Export schreiben	Écrire l’exportation
+längstens	au plus
+1 Bild, {}	1 image, {}
+{} Bilder, zusammen {}, längstens {}	{} images, {} au total, {} au plus
+Überblick: {} Bilder, im Mittel {}, längstens {}	Vue d’ensemble : {} images, {} en moyenne, {} au plus
+Langsam: Ein Bild hat {} gedauert	Lent : une image a pris {}
+Rechner: {}, {} Prozessorkerne, Mindfrei belegt {}	Ordinateur : {}, {} cœurs de processeur, Mindfrei occupe {}
+Arbeitsspeicher	Mémoire
+AutoSpeichern: nicht gespeichert, nächster Versuch in 30 s	Enregistrement automatique : non enregistré, prochain essai dans 30 s
+Suche nach Updates beginnt	Début de la recherche de mises à jour
+Suche nach Updates, {}: {}	Recherche de mises à jour, {} : {}
+Update laden und einsetzen, {}: {}	Télécharger et installer la mise à jour, {} : {}
+Datei von außen geändert: {}, {}	Fichier modifié de l’extérieur : {}, {}
+Mögliche Konfliktkopie gefunden: {}	Copie en conflit possible trouvée : {}
+Protokolle per E-Mail senden	Envoyer les journaux par e-mail
+Per E-Mail senden	Envoyer par e-mail
+Packt alle Protokolle in eine Zip-Datei und öffnet damit eine fertige E-Mail an {}	Regroupe tous les journaux dans un fichier zip et ouvre un e-mail prêt à envoyer à {}
+Protokolle werden gepackt …	Compression des journaux …
+E-Mail mit {} Dateien ({}) vorbereitet: im E-Mail-Programm auf „Senden“ klicken	E-mail avec {} fichiers ({}) préparé : cliquez sur « Envoyer » dans votre messagerie
+Der Anhang wäre zu groß geworden: Die {} ältesten Protokolle fehlen darin.	La pièce jointe aurait été trop volumineuse : les {} journaux les plus anciens n’y figurent pas.
+Protokolle von Mindfrei {}	Journaux de Mindfrei {}
+Was ist passiert, und was hätte passieren sollen?	Que s’est-il passé, et qu’aurait-il dû se passer ?
+Bitte die Datei „{}“ anhängen.	Veuillez joindre le fichier « {} ».
+Das E-Mail-Programm hat den Anhang nicht übernommen. Bitte „{}“ aus dem Ordner in die Nachricht ziehen.	Votre messagerie n’a pas accepté la pièce jointe. Faites glisser « {} » du dossier vers le message.
+Anhang für das E-Mail-Programm: {}	Pièce jointe pour la messagerie : {}
+Protokolle packen	Compresser les journaux

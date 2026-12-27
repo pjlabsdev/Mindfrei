@@ -98,6 +98,10 @@ pub fn existing(targets: &[PathBuf]) -> Vec<PathBuf> {
 /// damit eine inzwischen entstandene Datei unberührt bleibt; bei einem Fehler werden die in
 /// diesem Aufruf neu angelegten Dateien wieder entfernt.
 pub fn write(targets: &[PathBuf], parts: &[Vec<u8>], mode: Overwrite) -> Result<(), String> {
+    crate::watch::task("Export schreiben", || put(targets, parts, mode), |_| Some(parts.iter().map(Vec::len).sum()))
+}
+
+fn put(targets: &[PathBuf], parts: &[Vec<u8>], mode: Overwrite) -> Result<(), String> {
     use std::io::Write;
     let replace = replaceable(mode, parts.len());
     let mut created: Vec<&PathBuf> = Vec::new();

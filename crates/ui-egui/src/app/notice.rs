@@ -80,27 +80,32 @@ pub(super) fn split_error(e: &str) -> (Option<&'static str>, &str) {
 impl Mindfrei {
     /// `what` (Name der Funktion) geht gerade nicht, `why` sagt, warum. Beides deutsche Schlüssel
     /// oder schon übersetzt.
+    #[track_caller]
     pub(super) fn refuse(&mut self, what: Option<&str>, why: &str) {
         self.tell(Kind::Blocked, what, why);
     }
 
     /// `what` geht zwar, ändert hier aber nichts.
+    #[track_caller]
     pub(super) fn no_change(&mut self, what: Option<&str>, why: &str) {
         self.tell(Kind::Same, what, why);
     }
 
     /// `what` ging bei `n` von `all` ausgewählten Punkten nicht.
+    #[track_caller]
     pub(super) fn left_out(&mut self, what: &str, n: usize, all: usize, why: &str) {
         self.tell(Kind::Partly, Some(what), &trf("Bei {} von {} Punkten ging es nicht: {}", &[&n, &all, &tr_dyn(why)]));
     }
 
     /// Etwas ist fehlgeschlagen; Meldungen des Kerns beginnen mit der Kennung des Befehls.
+    #[track_caller]
     pub(super) fn failed(&mut self, e: &str) {
         let (what, why) = split_error(e);
         let kind = if what.is_some() { Kind::Blocked } else { Kind::Failed };
         self.tell(kind, what, why);
     }
 
+    #[track_caller]
     pub(super) fn tell(&mut self, kind: Kind, what: Option<&str>, why: &str) {
         // Tasten heißen auf jedem System anders
         let why = settings::keys_plain(&tr_dyn(why));

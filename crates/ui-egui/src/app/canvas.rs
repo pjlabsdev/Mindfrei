@@ -376,8 +376,10 @@ impl Mindfrei {
         };
         // was sich seit dem letzten Bild nicht geändert hat, kommt fertig (unterwegs ändert sich alles)
         let key = (flow.is_none() && ring.is_none()).then(|| self.still_key(&layout, &lines, (area, area), &t, resp.hover_pos(), origin));
-        self.stills.paint(&painter, still::Part::Map, key, (scene.origin, z), true, &|painter, clip| {
-            draw::Scene { clip: Some(clip), ..scene }.draw(&mut draw::EguiImagePen { painter, images: &self.images });
+        mindfrei_core::watch::step("Zeichnen", || {
+            self.stills.paint(&painter, still::Part::Map, key, (scene.origin, z), true, &|painter, clip| {
+                draw::Scene { clip: Some(clip), ..scene }.draw(&mut draw::EguiImagePen { painter, images: &self.images });
+            });
         });
         if let Some(f) = &flow {
             self.draw_coming_and_going(&scene, &painter, f);

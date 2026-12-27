@@ -70,6 +70,7 @@ pub fn marked(id: &'static str) -> (Icon, Badge) {
         "dev.mode" => (Icon::Macro, Check),
         "dev.log" => (Icon::Macro, Mini(Icon::Search)),
         "dev.file" => (Icon::Macro, Mini(Icon::Open)),
+        "dev.mail" => (Icon::Macro, Right),
         "help.palette" => (Icon::Search, Mini(Icon::Command)),
         "window.minimize" => (Icon::Minus, None),
         "window.new" => (Icon::Windows, Plus),

@@ -333,7 +333,8 @@ impl Mindfrei {
         // nicht während einer Rückfrage und nie über das Original einer wiederhergestellten,
         // noch nicht ausdrücklich gespeicherten Map
         if self.autosave && self.s.dirty && !self.s.read_only && self.s.path.is_some() && self.at_rest()
-            && now >= self.autosave_pause_until && !self.save_auto() {
+            && now >= self.autosave_pause_until && !mindfrei_core::watch::task("AutoSpeichern", || self.save_auto(), |_| None) {
+            crate::devlog::background(crate::i18n::tr("AutoSpeichern: nicht gespeichert, nächster Versuch in 30 s"));
             // Schreibfehler: nicht in jedem Bild erneut versuchen
             self.autosave_pause_until = now + 30.0;
         }

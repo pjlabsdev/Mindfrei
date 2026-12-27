@@ -284,7 +284,13 @@ pub fn speller(lang: &str) -> Option<Rc<RefCell<Speller>>> {
     if let Some(s) = CACHE.with(|c| c.borrow().get(lang).cloned()) {
         return s;
     }
-    let made = pick(lang, &available()).and_then(|d| {
+    let made = crate::watch::task("Wörterbuch laden", || load(lang), |_| None);
+    CACHE.with(|c| c.borrow_mut().insert(lang.to_string(), made.clone()));
+    made
+}
+
+fn load(lang: &str) -> Option<Rc<RefCell<Speller>>> {
+    pick(lang, &available()).and_then(|d| {
         let engine = match &d.source {
             Source::Files { aff, dic } => {
                 let (aff, dic) = read_files(aff, dic)?;
@@ -300,9 +306,7 @@ pub fn speller(lang: &str) -> Option<Rc<RefCell<Speller>>> {
             sp.add(&w);
         }
         Some(Rc::new(RefCell::new(sp)))
-    });
-    CACHE.with(|c| c.borrow_mut().insert(lang.to_string(), made.clone()));
-    made
+    })
 }
 
 /// Weckt die Prüfung des Systems im Hintergrund. Auf dem Mac startet sie beim ersten Wort ein eigenes
@@ -413,6 +417,10 @@ pub fn wrong(sp: &Speller, ignore: &[String], w: &str) -> bool {
 
 /// Fundstelle: Punkt, Feld (text/note), Wort und Vorschläge.
 pub fn check_map(map: &Map, sp: &Speller, notes: bool, suggestions: usize) -> Vec<Json> {
+    crate::watch::task("Rechtschreibung prüfen", || findings(map, sp, notes, suggestions), |_| None)
+}
+
+fn findings(map: &Map, sp: &Speller, notes: bool, suggestions: usize) -> Vec<Json> {
     let ignore = ignored(map);
     let mut out = Vec::new();
     for id in map.preorder() {

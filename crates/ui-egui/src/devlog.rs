@@ -15,20 +15,26 @@ use std::sync::Arc;
 mod bridge;
 mod entry;
 mod file;
+mod machine;
 mod mask;
 #[cfg(not(target_arch = "wasm32"))]
 mod pulse;
 #[cfg(test)]
 mod tests;
+mod times;
 
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) use bridge::panicked;
 pub(crate) use bridge::install;
 pub(crate) use entry::{Entry, Kind, Level, Tally};
 pub(crate) use file::{clear_old, folder_size};
+pub(crate) use machine::memory;
 pub(crate) use mask::{hidden, params, scrub};
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) use pulse::busy;
+#[cfg(test)]
+pub(crate) use times::timed;
+pub(crate) use times::{add_time, begin_frame, end_frame, mb, ms, Minute, Times};
 
 /// Zeilen, die das Fenster „Protokoll“ zeigt; ältere stehen nur noch in der Datei.
 const KEEP: usize = 5000;
@@ -109,7 +115,11 @@ pub(crate) fn start(dir: Option<&Path>, level: Level) {
         pulse::watch();
     }
     let system = format!("{} {}", std::env::consts::OS, std::env::consts::ARCH);
-    write(Level::Info, Kind::Program, trf("Protokoll beginnt: Mindfrei {}, {}, Sprache {}, Prozess {}", &[&mindfrei_core::build::full(), &system, &crate::i18n::current().code, &std::process::id()]));
+    let begins = trf("Protokoll beginnt: Mindfrei {}, {}, Sprache {}, Prozess {}", &[&mindfrei_core::build::full(), &system, &crate::i18n::current().code, &std::process::id()]);
+    let cores = std::thread::available_parallelism().map_or(0, usize::from);
+    let used = memory().map_or("–".into(), mb);
+    let machine = trf("Rechner: {}, {} Prozessorkerne, Mindfrei belegt {}", &[&machine::system().unwrap_or(system), &cores, &used]);
+    write(Level::Info, Kind::Program, format!("{begins} · {machine}"));
 }
 
 pub(crate) fn set_level(level: Level) {
@@ -167,13 +177,28 @@ fn now() -> String {
 }
 
 /// Schreibt eine Zeile. `text` ist schon übersetzt; Zeilenumbrüche und der Benutzername im Pfad
-/// kommen nicht in die Datei.
+/// kommen nicht in die Datei. Bei Fehlern und Absagen steht dabei, welche Stelle im Quelltext sie meldet.
+#[track_caller]
 pub(crate) fn add(level: Level, kind: Kind, text: impl Into<String>) {
     if wanted(level) {
-        write(level, kind, text.into());
+        write_at(level, kind, text.into(), Some(std::panic::Location::caller()));
     } else {
         left_out(level, kind);
     }
+}
+
+/// Was Mindfrei von selbst tut: gehört zu keiner Handlung, auch wenn gerade eine läuft.
+pub(crate) fn background(text: impl Into<String>) {
+    if !wanted(Level::Debug) {
+        return;
+    }
+    let text = scrub(&text.into());
+    with(|l| {
+        let Some(l) = l else { return };
+        l.flush_repeat();
+        let e = Entry { action: None, ..l.entry(Level::Debug, Kind::Background, text) };
+        l.take(e);
+    });
 }
 
 /// Was die eingestellte Stufe auslässt, ist trotzdem geschehen.
@@ -223,11 +248,13 @@ pub(crate) fn add_repeating(level: Level, kind: Kind, key: &str, text: impl FnOn
     }
 }
 
+#[track_caller]
 pub(crate) fn error(text: impl Into<String>) {
     add(Level::Error, Kind::Error, text);
 }
 
 /// Fehler, die Mindfrei sonst übergeht: Ergebnis weiterreichen und den Grund mitschreiben.
+#[track_caller]
 pub(crate) fn check<T, E: std::fmt::Display>(what: &str, r: Result<T, E>) -> Option<T> {
     match r {
         Ok(v) => Some(v),
@@ -241,6 +268,12 @@ pub(crate) fn check<T, E: std::fmt::Display>(what: &str, r: Result<T, E>) -> Opt
 }
 
 fn write(level: Level, kind: Kind, text: String) {
+    write_at(level, kind, text, None);
+}
+
+fn write_at(level: Level, kind: Kind, text: String, at: Option<entry::Place>) {
+    // das Protokoll selbst reicht nur weiter, was woanders geschah
+    let at = at.filter(|l| level <= Level::Warn && matches!(kind, Kind::Blocked | Kind::Error) && !["devlog.rs", "bridge.rs", "devmode.rs", "press.rs"].iter().any(|own| l.file().ends_with(own)));
     let text = scrub(&text);
     with(|l| {
         let Some(l) = l else { return };
@@ -254,7 +287,8 @@ fn write(level: Level, kind: Kind, text: String) {
                 l.said.push((level, text.clone()));
             }
         }
-        l.push(level, kind, text);
+        let e = Entry { at, ..l.entry(level, kind, text) };
+        l.take(e);
     });
 }
 
@@ -279,11 +313,15 @@ impl Log {
     }
 
     fn entry(&self, level: Level, kind: Kind, text: String) -> Entry {
-        Entry { seq: 0, time: now(), level, kind, action: self.open.then_some(self.action), text }
+        Entry { seq: 0, time: now(), level, kind, action: self.open.then_some(self.action), text, at: None }
     }
 
     fn push(&mut self, level: Level, kind: Kind, text: String) {
         let e = self.entry(level, kind, text);
+        self.take(e);
+    }
+
+    fn take(&mut self, e: Entry) {
         match &mut self.waiting {
             Some(w) => {
                 w.1.push(e);

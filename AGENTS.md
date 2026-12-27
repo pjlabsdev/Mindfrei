@@ -21,3 +21,17 @@
 - Keine Zuschreibungen an KI-Werkzeuge in Commits, PR-Texten, Merge-Nachrichten, Release-Texten,
   Kommentaren oder Dateien: keine `Co-Authored-By`-Zeilen für Agenten, keine Sitzungs-Links,
   kein „Generated with …“. Einzige Ausnahme ist der Satz im Abschnitt „Development“ der README.
+
+# Fehler mit dem Protokoll finden
+
+Der Entwicklermodus der App schreibt mit, was gedrückt wurde, was daraus wurde und wie lange es dauerte
+(`devlog`, `app/devmode`). Gelesen wird es mit `inspect.log` (MCP: `read_log`) oder als Datei, etwa aus einer E-Mail:
+
+1. `{"summary": true}`: gleiche Probleme zusammengefasst, langsame Stellen, Tempo und Speicher. Die erste Zeile nennt
+   Version und Commit: zuerst genau diesen Stand ansehen.
+2. `{"action": 12, "before": 5}`: der Weg zum Fehler, mit Zustand, Befehlen und Parametern zum Nachstellen.
+3. Fehler und Absagen enden mit der Stelle im Quelltext: `[crates/…/datei.rs:123]`.
+4. Nach der Änderung denselben Weg gehen und mit `{"summary": true, "since": "…"}` vergleichen.
+
+Große neue Schritte mit `mindfrei_core::watch::step` (Teil eines Bilds) oder `task` (einzelne Arbeit, eigene Zeile)
+messen, nie einzelne Punkte oder Linien; der Name kommt in `watch::NAMES`. Was von selbst läuft, meldet `devlog::background`.

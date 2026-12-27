@@ -17,6 +17,8 @@ pub(crate) enum Kind {
     Open,
     /// im Dateimanager zeigen
     Folder,
+    /// als Anhang ins E-Mail-Programm
+    Mail,
 }
 
 /// Eine aufgezeichnete Anfrage (nur in Tests gelesen).
@@ -205,7 +207,11 @@ fn with_extension(path: &std::path::Path, usual: Option<&str>, known: &[String])
 /// öffnet sich nichts.
 pub(crate) fn record(kind: Kind, path: &std::path::Path) -> bool {
     use crate::devlog::{add, Kind as Line, Level};
-    let what = if kind == Kind::Folder { "Zeigen im Dateimanager: {}" } else { "Öffnen im zugeordneten Programm: {}" };
+    let what = match kind {
+        Kind::Folder => "Zeigen im Dateimanager: {}",
+        Kind::Mail => "Anhang für das E-Mail-Programm: {}",
+        _ => "Öffnen im zugeordneten Programm: {}",
+    };
     add(Level::Info, Line::Effect, crate::i18n::trf(what, &[&path.display()]));
     #[cfg(test)]
     LOG.with(|l| l.borrow_mut().push(Request { kind: Some(kind), file_name: path.display().to_string(), ..Default::default() }));

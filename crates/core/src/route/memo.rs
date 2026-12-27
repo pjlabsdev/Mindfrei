@@ -48,6 +48,10 @@ pub type Curves = std::sync::Arc<Vec<Option<std::sync::Arc<Path>>>>;
 /// Vorläufige Ergebnisse dienen nie als Grundlage der genauen Führung: diese vergleicht immer mit
 /// der letzten genauen.
 pub fn route_all(layout: &Layout, map: &Map) -> (Curves, Paths, bool) {
+    crate::watch::step("Linienführung", || routed(layout, map))
+}
+
+fn routed(layout: &Layout, map: &Map) -> (Curves, Paths, bool) {
     let (key, sig) = route_keys(layout, map);
     let quick = QUICK.with(std::cell::Cell::get);
     MEMO.with(|m| {
@@ -105,6 +109,10 @@ impl Job {
     }
 
     pub fn run(self) -> Routed {
+        crate::watch::step("Linienführung", || self.routed())
+    }
+
+    fn routed(self) -> Routed {
         let (key, sig) = route_keys(&self.layout, &self.map);
         let start = self.prev.as_deref().and_then(|memo| memo.start(&self.layout, &self.map, sig, false));
         Routed(Arc::new(route_memo(&self.layout, &self.map, start.as_ref(), key, sig, false)))

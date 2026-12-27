@@ -110,6 +110,10 @@ fn takes_theirs<T: PartialEq>(base: Option<&T>, mine: &T, theirs: &T, mine_newer
 /// geändert hat. Die Nummern der Punkte von `live` bleiben gültig; neue Punkte bekommen, wo es geht,
 /// die Nummer, die sie in `numbers` haben.
 pub(crate) fn merge(live: &Map, base: Option<&Map>, theirs: &Map, how: &How, numbers: Option<&Map>) -> Result<(Map, Report), String> {
+    crate::watch::task("Fassungen zusammenführen", || merged(live, base, theirs, how, numbers), |_| None)
+}
+
+fn merged(live: &Map, base: Option<&Map>, theirs: &Map, how: &How, numbers: Option<&Map>) -> Result<(Map, Report), String> {
     let mine = as_saved(live)?;
     let base = base.map(as_saved).transpose()?;
     let (m, t, b, l) = (sheets(&mine), sheets(theirs), base.as_ref().map(sheets), sheets(live));

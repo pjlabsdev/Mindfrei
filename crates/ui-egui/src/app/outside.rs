@@ -70,6 +70,7 @@ impl Mindfrei {
         if let Some(why) = why {
             self.failed(&why);
         }
+        self.mail_tick();
     }
 }
 

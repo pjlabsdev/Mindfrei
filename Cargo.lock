@@ -2514,6 +2514,7 @@ dependencies = [
  "gethostname",
  "getrandom 0.2.17",
  "image",
+ "libc",
  "log",
  "lopdf",
  "mindfrei-core",

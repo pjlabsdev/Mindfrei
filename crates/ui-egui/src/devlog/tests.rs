@@ -244,3 +244,49 @@ fn the_same_reason_is_written_once_per_action() {
     assert_eq!(n, 3);
     stop();
 }
+
+/// Der Kern misst, das Protokoll nennt die Dauer; ein Schritt im anderen zählt nicht doppelt.
+#[test]
+fn steps_add_up_to_the_frame() {
+    use mindfrei_core::watch::{step, task, NAMES};
+    use std::time::Duration;
+    install();
+    start(None, Level::Debug);
+    timed(true);
+    let nap = |ms| std::thread::sleep(Duration::from_millis(ms));
+    let from = last_seq();
+    begin_frame();
+    step("Anordnung", || {
+        nap(4);
+        step("Linienführung", || nap(12));
+    });
+    task("Datei lesen", || nap(2), |()| Some(1_500_000));
+    let t = end_frame(Duration::from_millis(40), false);
+    let parts = t.parts(false);
+    let at = |name: &str| parts.find(name).unwrap_or_else(|| panic!("„{name}“ fehlt: {parts}"));
+    assert!(at("Oberfläche") < at("Anordnung") && at("Linienführung") < at("Anordnung"), "{parts}");
+    let line = t.of_action().unwrap();
+    assert!(line.starts_with("1 Bild, 40 ms: "), "{line}");
+    // einzelne Arbeiten haben eine eigene Zeile, Teile eines Bilds nicht
+    let e = entries(from);
+    assert_eq!(e.len(), 1, "{e:?}");
+    assert!(e[0].kind == Kind::Time && e[0].text.starts_with("Datei lesen: ") && e[0].text.ends_with(", 1,5 MB"), "{e:?}");
+    // ein Bild, das auf ein Dateifenster wartete, zählt nicht
+    begin_frame();
+    assert!(end_frame(Duration::from_secs(60), true).of_action().is_none());
+    // außerhalb eines Bilds: was von selbst läuft, gehört zu keiner Handlung
+    begin_action(Kind::Click, "„Fett“");
+    step("Linienführung", || nap(8));
+    name_action(Kind::Click, "„Fett“");
+    let last = entries(from).last().cloned().unwrap();
+    assert_eq!((last.kind, last.action), (Kind::Background, None));
+    let mut m = Minute::default();
+    assert!(m.add(&t).is_none() && m.finish().unwrap().starts_with("Überblick: 1 Bilder"));
+    timed(false);
+    stop();
+    // jeder Name und „Dauer“, an der der Überblick die Zeilen erkennt, in jeder Sprache
+    for l in crate::i18n::languages().iter().filter(|l| l.code != "de") {
+        assert!(NAMES.iter().all(|n| l.has(n)), "{}: {:?}", l.code, NAMES.iter().filter(|n| !l.has(n)).collect::<Vec<_>>());
+        assert!(mindfrei_core::logs::TIME.contains(&l.text("Dauer").unwrap()), "{}", l.code);
+    }
+}

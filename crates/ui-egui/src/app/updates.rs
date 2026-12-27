@@ -76,12 +76,20 @@ impl Updates {
         }
         let st = self.state.clone();
         let secs = if why == When::Quit { when::PATIENCE } else { 30 };
+        let start = std::time::Instant::now();
+        crate::devlog::background(crate::i18n::tr("Suche nach Updates beginnt"));
         std::thread::spawn(move || {
             let r = match crate::update::check_within(secs) {
                 Ok(Some(rel)) => UpdState::Available(Box::new(rel)),
                 Ok(None) => UpdState::UpToDate,
                 Err(e) => UpdState::Failed(e),
             };
+            let found = match &r {
+                UpdState::Available(rel) => crate::i18n::trf("Version {} ist verfügbar.", &[&rel.version]),
+                UpdState::Failed(e) => crate::i18n::tr_dyn(e).to_string(),
+                _ => crate::i18n::tr("Mindfrei ist auf dem neuesten Stand.").to_string(),
+            };
+            crate::devlog::background(crate::i18n::trf("Suche nach Updates, {}: {}", &[&crate::devlog::ms(start.elapsed()), &found]));
             Self::set(&st, r);
             wake();
         });
@@ -99,6 +107,7 @@ impl Updates {
         Self::set(&self.state, UpdState::Downloading(0, asset.size));
         let st = self.state.clone();
         let wake = windows::waker(ctx);
+        let start = std::time::Instant::now();
         std::thread::spawn(move || {
             let st2 = st.clone();
             let woken = wake.clone();
@@ -107,6 +116,8 @@ impl Updates {
                 woken();
             };
             let r = crate::update::download(&rel, &asset, &progress).and_then(|bytes| crate::update::install(&bytes, &place));
+            let how = r.as_ref().map_or_else(|e| crate::i18n::tr_dyn(e).to_string(), |_| crate::i18n::tr("Die neue Version ist installiert.").to_string());
+            crate::devlog::background(crate::i18n::trf("Update laden und einsetzen, {}: {}", &[&crate::devlog::ms(start.elapsed()), &how]));
             Self::set(&st, match r {
                 Ok(p) => UpdState::Installed(p),
                 Err(e) => UpdState::Failed(e),

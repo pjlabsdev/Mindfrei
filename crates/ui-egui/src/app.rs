@@ -127,6 +127,8 @@ mod merging;
 #[cfg(not(target_arch = "wasm32"))]
 mod native;
 #[cfg(not(target_arch = "wasm32"))]
+mod mail;
+#[cfg(not(target_arch = "wasm32"))]
 mod outside;
 #[cfg(not(target_arch = "wasm32"))]
 mod one_program;
@@ -504,6 +506,9 @@ pub struct Mindfrei {
     wants_window: bool,
     /// Meldung eines gescheiterten fremden Programms, die das nächste Bild abholt
     outside: std::sync::Arc<std::sync::Mutex<Option<String>>>,
+    /// Protokolle auf dem Weg ins E-Mail-Programm
+    #[cfg(not(target_arch = "wasm32"))]
+    mail: mail::Mail,
     panel_snapshot: bool,
     last_layout: Option<Rc<Layout>>,
     ribbon_tab: usize,

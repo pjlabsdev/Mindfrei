@@ -6,6 +6,10 @@ use mindfrei_core::track::Markup;
 impl Mindfrei {
     /// Umbrochene Zeilen jedes sichtbaren Punkts (zwischengespeichert).
     pub(super) fn compute_lines(&mut self, painter: &egui::Painter) -> Lines {
+        mindfrei_core::watch::step("Textumbruch", || self.wrapped_lines(painter))
+    }
+
+    fn wrapped_lines(&mut self, painter: &egui::Painter) -> Lines {
         let ppp = painter.ctx().pixels_per_point();
         let around = Around { style: self.s.map.style.clone(), ppp, images: self.images.entries.borrow().len(), language: crate::i18n::current().code, markup: self.review.markup };
         if self.around.0 != around {

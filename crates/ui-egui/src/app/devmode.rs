@@ -10,6 +10,7 @@ use crate::i18n::{tr, trf};
 mod errors;
 mod keyboard;
 mod names;
+mod pace;
 mod painted;
 mod press;
 mod state;
@@ -61,8 +62,6 @@ pub(super) const LOG_OFF: &str = "Es läuft kein Protokoll: zuerst den Entwickle
 /// Bilder, nach denen feststeht, was ein Klick ausgelöst hat: Menüs und Fenster erscheinen erst im
 /// Bild danach.
 const SETTLE: u32 = 4;
-/// ab dieser Dauer steht ein Bild als langsam im Protokoll
-const SLOW_MS: u128 = 250;
 
 /// Eine Handlung, deren Wirkung noch aussteht.
 struct Act {
@@ -77,6 +76,7 @@ struct Act {
     before: state::State,
     /// was davor zu lesen war
     painted: painted::Painted,
+    times: devlog::Times,
 }
 
 impl Act {
@@ -122,6 +122,10 @@ pub(super) struct DevMode {
     pub(super) title: Option<(egui::Id, Rect)>,
     /// was auf der Arbeitsfläche unter dem Zeiger liegt („Punkt 3“)
     pub(super) under: Option<String>,
+    /// Bilder seit dem letzten Überblick
+    minute: devlog::Minute,
+    /// wann zuletzt Einzelheiten zu einem langsamen Bild kamen (egui-Zeit)
+    slow_at: Option<f64>,
 }
 
 impl DevMode {
@@ -210,17 +214,15 @@ impl Mindfrei {
         let start = std::time::Instant::now();
         #[cfg(not(target_arch = "wasm32"))]
         devlog::busy(true);
+        devlog::begin_frame();
         self.frame_ui(root);
         #[cfg(not(target_arch = "wasm32"))]
         {
             devlog::busy(false);
             // ein Dateifenster des Systems hält das Bild an, solange es offen ist
             let asked = native::take_asked();
-            let ms = start.elapsed().as_millis();
-            // Prüfrechner sind manchmal so langsam: Im Test stünde die Zeile zufällig zwischen den geprüften
-            if ms > SLOW_MS && !asked && !cfg!(test) {
-                devlog::add(Level::Warn, Kind::System, trf("Langsam: Ein Bild hat {} ms gedauert", &[&ms]));
-            }
+            let took = start.elapsed();
+            self.dev_times(&ctx, took, &devlog::end_frame(took, asked), asked);
         }
         self.dev_after(&ctx);
     }
@@ -250,7 +252,7 @@ impl Mindfrei {
             devlog::add_state(&now);
             self.dev.state = now;
         }
-        self.dev.act = Some(Act { press, key: false, run: None, age: 0, before: state::State::of(self, ctx), painted: self.dev.painted.clone() });
+        self.dev.act = Some(Act { press, key: false, run: None, age: 0, before: state::State::of(self, ctx), painted: self.dev.painted.clone(), times: Default::default() });
     }
 
     fn dev_after(&mut self, ctx: &egui::Context) {
@@ -296,6 +298,9 @@ impl Mindfrei {
                 devlog::add(Level::Info, Kind::Effect, if read.is_empty() { text.into() } else { format!("{text}: {}", read.join(", ")) });
             }
         }
+        if let Some(t) = a.times.of_action() {
+            devlog::add_time(Level::Debug, t);
+        }
         devlog::end_action();
     }
 
@@ -315,6 +320,7 @@ impl Mindfrei {
     }
 
     /// Hinweis, warum etwas nicht ging ([`Mindfrei::tell`]), auch wenn Hinweise abgeschaltet sind.
+    #[track_caller]
     pub(super) fn dev_told(&mut self, kind: notice::Kind, what: Option<&str>, why: &str) {
         if !devlog::on() {
             return;
@@ -342,6 +348,7 @@ impl Mindfrei {
     /// Beim Beenden: letzte Zeilen schreiben.
     pub(super) fn close_devlog(&mut self) {
         if self.dev.applied.take().is_some_and(|a| a.on) {
+            self.close_devlog_times();
             devlog::stop();
         }
     }
@@ -362,6 +369,8 @@ impl Mindfrei {
                 Some(p) => self.open_outside(&p),
                 None => self.refuse(Some("Logdatei öffnen"), LOG_OFF),
             },
+            #[cfg(not(target_arch = "wasm32"))]
+            "dev.mail" => self.mail_logs(),
             _ => return false,
         }
         true

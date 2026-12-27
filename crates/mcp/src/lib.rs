@@ -156,11 +156,15 @@ pub fn tool_definitions() -> Vec<Value> {
     v.push(tool("redo", "Wiederholen", "Wiederholt einen rückgängig gemachten Schritt.", serde_json::Map::new(), &[], false));
     let mut p = serde_json::Map::new();
     p.insert("level".into(), json!({"type": "string", "enum": ["error", "warn", "info", "debug"], "description": "Diese Stufe und schlimmere; warn: nur Fehler und nicht Ausgelöstes"}));
+    p.insert("summary".into(), json!({"type": "boolean", "description": "Zuerst nehmen: Überblick statt Zeilen, gleiche Probleme zusammengefasst mit Stelle im Quelltext und Nummern der Handlungen, langsame Stellen, Tempo und Speicher je Minute"}));
     p.insert("action".into(), n("Nur diese Handlung: Alles, was ein Klick ausgelöst hat, trägt dieselbe Nummer #n"));
+    p.insert("before".into(), n("Mit action: auch so viele Handlungen davor, der Weg zum Fehler"));
+    p.insert("context".into(), n("So viele Zeilen rund um jeden Treffer"));
+    p.insert("since".into(), s("Ab diesem Zeitpunkt, geschrieben wie in den Zeilen, z. B. 2026-12-27T14:05"));
     p.insert("query".into(), s("Suchtext"));
     p.insert("limit".into(), n("Höchstens so viele der letzten Zeilen (Standard 200)"));
     p.insert("file".into(), s("Name einer älteren Logdatei; ohne Angabe die neueste"));
-    v.push(tool("read_log", "Protokoll lesen", "Liest das Protokoll des Entwicklermodus der App: Klicks, was sie ausgelöst haben, was nicht und warum, alle Fehler. Eingeschaltet wird es in der App unter Datei › Einstellungen › Entwickler.", p, &[], true));
+    v.push(tool("read_log", "Protokoll lesen", "Liest das Protokoll des Entwicklermodus der App: Klicks, was sie ausgelöst haben, was nicht und warum, alle Fehler, Dauer der großen Schritte und Speicher. Mit summary beginnen. Eingeschaltet wird es in der App unter Datei › Einstellungen › Entwickler.", p, &[], true));
     v.push(tool("list_commands", "Befehle", "Alle Engine-Befehle mit id, Bezeichnung, Menüplatz, Tastenkürzel und Parametern. `enabled`: ob ein Befehl für den angegebenen Punkt gerade geht (ohne Angabe: für den zuletzt bearbeiteten), `disabled_reason`: warum nicht.", target_props(), &[], true));
     let mut p = serde_json::Map::new();
     p.insert("command".into(), s("Befehls-id, z. B. node.addChild"));
@@ -248,7 +252,7 @@ impl Server {
             }
             "undo" => self.exec("edit.undo", json!({})),
             "redo" => self.exec("edit.redo", json!({})),
-            "read_log" => self.exec("inspect.log", pick(a, &["level", "action", "query", "limit", "file"])),
+            "read_log" => self.exec("inspect.log", pick(a, &["summary", "level", "action", "before", "query", "context", "since", "limit", "file"])),
             "list_commands" => self.exec("inspect.commands", pick(a, &T)),
             "execute_command" => {
                 let cmd = a.get("command").and_then(Value::as_str).ok_or("`command` fehlt")?;

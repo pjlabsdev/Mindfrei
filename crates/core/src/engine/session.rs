@@ -13,7 +13,8 @@ impl Session {
         let path = path.into();
         if !path.extension().is_some_and(|e| e.eq_ignore_ascii_case("mm")) {
             // fremde Formate einlesen; gespeichert wird dann als neue .mm-Datei
-            let mut s = Session::new(crate::import::import_file(&path)?);
+            let map = crate::watch::task("Importieren", || crate::import::import_file(&path), |_| None)?;
+            let mut s = Session::new(map);
             s.came_from = path.parent().map(PathBuf::from);
             return Ok(s);
         }
@@ -31,8 +32,8 @@ impl Session {
         if !path.extension().is_some_and(|e| e.eq_ignore_ascii_case("mm")) {
             return Self::open(path);
         }
-        let data = crate::disk::read(&path).map_err(|e| crate::disk::failed(&path, &e))?;
-        let mut s = Self::from_bytes(&data, password)?;
+        let data = crate::watch::task("Datei lesen", || crate::disk::read(&path), |r| r.as_ref().ok().map(Vec::len)).map_err(|e| crate::disk::failed(&path, &e))?;
+        let mut s = crate::watch::task("Mindmap aufbauen", || Self::from_bytes(&data, password), |_| None)?;
         s.disk = Some((path.clone(), fingerprint(&data)));
         s.path = Some(path);
         Ok(s)
@@ -62,6 +63,10 @@ impl Session {
     }
 
     fn bytes_as(&self, stand: &crate::merge::Stand) -> Result<Vec<u8>> {
+        crate::watch::task("Mindmap zum Speichern aufbereiten", || self.packed(stand), |r| r.as_ref().ok().map(Vec::len))
+    }
+
+    fn packed(&self, stand: &crate::merge::Stand) -> Result<Vec<u8>> {
         let mut xml = mm::write(&self.map);
         stand.write_into(&mut xml);
         match self.password.as_deref() {
@@ -553,7 +558,7 @@ impl Session {
         self.map.name_nodes();
         let stand = self.line.next(&self.map, &self.author);
         let bytes = self.bytes_as(&stand)?;
-        crate::disk::replace(path, &bytes).map_err(|e| crate::disk::failed(path, &e))?;
+        crate::watch::task("Datei schreiben", || crate::disk::replace(path, &bytes), |_| Some(bytes.len())).map_err(|e| crate::disk::failed(path, &e))?;
         Ok((stand, bytes))
     }
 }
