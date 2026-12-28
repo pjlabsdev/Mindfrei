@@ -113,7 +113,7 @@ fn font_size_is_picked_from_the_list() {
 }
 
 #[test]
-fn dragging_a_number_is_one_step() {
+fn dragging_a_number_does_not_change_it() {
     let mut app = start();
     let (from, to) = (app.s.map.root, app.s.sel);
     app.exec("arrow.add", json!({"from": from, "to": to}));
@@ -130,8 +130,11 @@ fn dragging_a_number_is_one_step() {
     }
     frame(&mut app, vec![button(p + vec2(50.0, 0.0), false)]);
     frame(&mut app, vec![]);
-    assert!(width(&app) > before + 1.0, "{}", width(&app));
-    assert_eq!(app.s.undo.len(), steps + 1);
+    assert_eq!((width(&app), app.s.undo.len()), (before, steps));
+    // die Zahl ist jetzt ausgewählt: Tippen ersetzt sie, in einem Schritt
+    frame(&mut app, vec![egui::Event::Text("5".into())]);
+    frame(&mut app, vec![]);
+    assert_eq!((width(&app), app.s.undo.len()), (5.0, steps + 1));
 }
 
 #[test]

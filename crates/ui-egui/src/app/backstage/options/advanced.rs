@@ -13,7 +13,7 @@ pub(super) fn saving(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     Row::new("Sicherung anlegen alle:")
         .info("Ungespeicherte Änderungen werden in diesem Abstand zur Wiederherstellung nach einem Absturz gesichert.")
         .show(ui, k, |ui| {
-            syslook::spin_typed(ui, &mut app.backup_secs, 15..=900, 15.0, 78.0, |d| d);
+            syslook::spin(ui, &mut app.backup_secs, 15..=900, 15.0, 78.0, |d| d);
             ui.label(tr("Sekunden"));
         });
 

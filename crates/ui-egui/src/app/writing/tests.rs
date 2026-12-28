@@ -298,6 +298,49 @@ fn dragging_does_not_change_a_setting() {
     assert_eq!(p.app.backup_secs, 120);
 }
 
+/// Auch im Fenster „Farben“ und neben einem Regler: Ziehen lässt die Zahl stehen und setzt die Schreibmarke hinein.
+#[test]
+fn dragging_changes_no_other_number_field_either() {
+    let button = |pos, pressed| Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Modifiers::NONE };
+    let mut p = surface("Farben");
+    let texts = p.frames(vec![], 1).1;
+    for name in ["Rot", "Farbton"] {
+        let label = texts.iter().find(|t| t.1 == name).unwrap().0;
+        let row = |t: &&(Rect, String)| t.0.left() > label.right() && t.0.y_range().contains(label.center().y);
+        let (rect, before) = texts.iter().filter(row).min_by(|a, b| a.0.left().total_cmp(&b.0.left())).unwrap().clone();
+        let at = rect.center();
+        p.frames(vec![Event::PointerMoved(at)], 1);
+        p.frames(vec![button(at, true)], 1);
+        for by in [vec2(20.0, 0.0), vec2(45.0, 0.0), vec2(-45.0, 0.0)] {
+            p.frames(vec![Event::PointerMoved(at + by)], 1);
+        }
+        let texts = p.frames(vec![button(at - vec2(45.0, 0.0), false)], 2).1;
+        assert!(texts.iter().any(|t| t.1 == before && t.0.expand(12.0).contains(at)), "{name}: {before}");
+        assert!(p.ctx.text_edit_focused(), "{name}");
+    }
+
+    let ctx = egui::Context::default();
+    let mut v = 40.0f32;
+    let mut frame = |events: Vec<Event>| {
+        let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(400.0, 200.0))), events, ..Default::default() };
+        let mut out = None;
+        ctx.run_ui(input, |ui| out = Some(ui.add(syslook::Slider::new(&mut v, 0.0..=100.0).step_by(5.0)))).textures_delta.clear();
+        let r = out.unwrap();
+        (r.rect, r.changed(), v)
+    };
+    frame(vec![]);
+    let all = frame(vec![]).0;
+    let at = pos2(all.right() - 15.0, all.center().y);
+    frame(vec![Event::PointerMoved(at)]);
+    frame(vec![button(at, true)]);
+    for dx in [15.0, 60.0, -30.0] {
+        let (_, changed, v) = frame(vec![Event::PointerMoved(at + vec2(dx, 0.0))]);
+        assert_eq!((changed, v), (false, 40.0));
+    }
+    frame(vec![button(at, false)]);
+    assert!(ctx.text_edit_focused());
+}
+
 /// Ist das Bild selbst 3:2, passt auch der ganze Ausschnitt zu 3:2; gewählt ist trotzdem nur eines.
 #[test]
 fn only_one_aspect_ratio_is_chosen() {
