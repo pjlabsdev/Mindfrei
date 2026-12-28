@@ -96,7 +96,7 @@ pub fn task<R>(name: &'static str, f: impl FnOnce() -> R, bytes: impl FnOnce(&R)
 
 /// Alle Namen für [`step`] und [`task`]; die Oberfläche braucht für jeden eine Übersetzung.
 pub const NAMES: &[&str] = &[
-    "Befehle", "Textumbruch", "Anordnung", "Linienführung", "Zeichnen", "Rechtschreibung", "Oberfläche", "Importieren", "Datei lesen", "Mindmap aufbauen", "Mindmap zum Speichern aufbereiten", "Datei schreiben",
+    "Befehle", "Textumbruch", "Anordnung", "Linienführung", "Zeichnen", "Rechtschreibung", "Oberfläche", "Abfragen beim System", "Importieren", "Datei lesen", "Mindmap aufbauen", "Mindmap zum Speichern aufbereiten", "Datei schreiben",
     "Fassungen zusammenführen", "Wörterbuch laden", "Rechtschreibung prüfen", "Export berechnen", "Export schreiben", "AutoSpeichern", "Sicherungskopie",
 ];
 

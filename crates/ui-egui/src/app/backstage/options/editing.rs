@@ -28,7 +28,7 @@ pub(super) fn editing(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         ("Scrollgeschwindigkeit der Maus:", &mut app.beh.scroll_wheel, "Gilt für das Mausrad auf der Arbeitsfläche und in allen Listen. 100 % ist die Geschwindigkeit des Systems."),
         ("Scrollgeschwindigkeit des Trackpads:", &mut app.beh.scroll_pad, "Gilt für zwei Finger auf dem Trackpad, auch auf der Magic Mouse. 100 % ist die Geschwindigkeit des Systems."),
     ] {
-        Row::new(label).info(about).show(ui, k, |ui| syslook::spin(ui, v, crate::app::scrolling::RANGE, 25.0, 78.0, |d| d.suffix(" %")));
+        Row::new(label).info(about).show(ui, k, |ui| syslook::spin_typed(ui, v, crate::app::scrolling::RANGE, 25.0, 78.0, |d| d.suffix(" %")));
     }
 
     band(ui, k, "Kopieren und Einfügen");
@@ -63,7 +63,7 @@ pub(super) fn editing(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     Row::new("Längste Seite höchstens:").under(shrink).show(ui, k, |ui| {
         // ausgeschaltet steht hier grau der Wert, der beim Einschalten gilt
         let mut edge = if shrink { app.beh.image_edge } else { crate::media::MAX_EMBED_EDGE };
-        if syslook::spin(ui, &mut edge, 200..=8000, 100.0, 78.0, |d| d).changed() && shrink {
+        if syslook::spin_typed(ui, &mut edge, 200..=8000, 100.0, 78.0, |d| d).changed() && shrink {
             app.beh.image_edge = edge;
         }
         ui.label(crate::i18n::tr("Pixel"));
@@ -74,5 +74,5 @@ pub(super) fn editing(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     band(ui, k, "Rückgängig");
     Row::new("Schritte für Rückgängig:")
         .info("Mehr Schritte für Rückgängig brauchen bei großen Maps mehr Arbeitsspeicher.")
-        .show(ui, k, |ui| syslook::spin(ui, &mut app.beh.undo_max, 10..=1000, 10.0, 78.0, |d| d));
+        .show(ui, k, |ui| syslook::spin_typed(ui, &mut app.beh.undo_max, 10..=1000, 10.0, 78.0, |d| d));
 }

@@ -23,6 +23,28 @@ const FOLDER: Duration = Duration::from_secs(10);
 /// So oft wird das eigene Zeichen erneuert. Jede Erneuerung gleicht der Cloud-Dienst ab.
 const RENEW: Duration = Duration::from_secs(5 * 60);
 
+/// So lange wartet das Fenster beim Verlassen darauf, dass das eigene Zeichen verschwindet.
+const GOODBYE: Duration = Duration::from_secs(1);
+
+/// Das Fenster fragt `told` in jedem Bild ab: Solange der Thread liest oder schreibt, hält er es nie fest.
+/// Sonst friert Mindfrei ein, bis ein langsamer Ordner antwortet.
+#[derive(Default)]
+struct Desk {
+    told: Mutex<Shared>,
+    /// eigenes Zeichen im Ordner. Wer beides braucht, nimmt zuerst dieses.
+    sign: Mutex<Option<Sign>>,
+}
+
+impl Desk {
+    fn lock(&self) -> MutexGuard<'_, Shared> {
+        self.told.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn sign(&self) -> MutexGuard<'_, Option<Sign>> {
+        self.sign.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+}
+
 /// Was Fenster und Thread einander sagen.
 #[derive(Default)]
 struct Shared {
@@ -39,7 +61,6 @@ struct Shared {
     others: Vec<Person>,
     /// wo man selbst gerade ist
     here: Spot,
-    sign: Option<Sign>,
 }
 
 impl Shared {
@@ -53,7 +74,7 @@ impl Shared {
 
 #[derive(Default)]
 pub(in crate::app) struct Watch {
-    shared: Arc<Mutex<Shared>>,
+    shared: Arc<Desk>,
     started: bool,
 }
 
@@ -65,14 +86,27 @@ impl Drop for Watch {
 
 impl Watch {
     fn lock(&self) -> MutexGuard<'_, Shared> {
-        self.shared.lock().unwrap_or_else(PoisonError::into_inner)
+        self.shared.lock()
     }
 
     /// Nimmt das eigene Zeichen weg, auch beim Beenden der App.
     pub(in crate::app) fn leave(&self) {
-        let mut s = self.lock();
-        s.remember();
-        (s.path, s.sign) = (None, None);
+        {
+            let mut s = self.lock();
+            s.remember();
+            s.path = None;
+        }
+        // schreibt der Thread gerade, gibt es vielleicht gleich eines
+        if self.shared.sign.try_lock().is_ok_and(|s| s.is_none()) {
+            return;
+        }
+        // der Ordner kann warten lassen, das Fenster nicht
+        let (desk, (done, gone)) = (self.shared.clone(), std::sync::mpsc::channel());
+        std::thread::spawn(move || {
+            *desk.sign() = None;
+            _ = done.send(());
+        });
+        _ = gone.recv_timeout(GOODBYE);
     }
 
     pub(super) fn is_alone(&self) -> bool {
@@ -120,17 +154,17 @@ struct Eye {
 
 impl Eye {
     /// Sieht nach und sagt, wie lange bis zum nächsten Mal. `None`: Das Fenster gibt es nicht mehr.
-    fn look(&mut self, shared: &Weak<Mutex<Shared>>, wake: &dyn Fn()) -> Option<Duration> {
-        let shared = shared.upgrade()?;
+    fn look(&mut self, shared: &Weak<Desk>, wake: &dyn Fn()) -> Option<Duration> {
+        let desk = shared.upgrade()?;
         let begun = Instant::now();
-        let lock = || shared.lock().unwrap_or_else(PoisonError::into_inner);
+        let lock = || desk.lock();
         let (path, print, name) = { let s = lock(); (s.path.clone(), s.print, s.name.clone()) };
         if path != self.path {
             *self = Eye { path: path.clone(), ..Eye::default() };
             let old = path.as_deref().filter(|p| shared_place(p)).and_then(news::last_seen);
+            *desk.sign() = None;
             let mut s = lock();
             s.others.clear();
-            s.sign = None;
             if s.path == path {
                 s.seen = old.filter(|o| print.is_some_and(|p| p != Session::print(o)));
                 if s.seen.is_some() {
@@ -157,7 +191,7 @@ impl Eye {
             self.look_around(&path, &lock, wake);
         }
         if shared_place(&path) {
-            self.meet(&path, &name, &lock, wake);
+            self.meet(&path, &name, &desk, wake);
         }
         let usual = if lock().others.is_empty() { LOOK } else { LOOK_TOGETHER };
         Some(usual.max(begun.elapsed() * BREATH))
@@ -188,38 +222,38 @@ impl Eye {
     }
 
     /// Zeigt den anderen, dass man da ist und an welchem Punkt, und sieht nach ihnen.
-    fn meet<'a>(&mut self, path: &Path, name: &str, lock: &dyn Fn() -> MutexGuard<'a, Shared>, wake: &dyn Fn()) {
+    fn meet(&mut self, path: &Path, name: &str, desk: &Desk, wake: &dyn Fn()) {
         if self.renewed.is_none_or(|t| t.elapsed() >= RENEW) {
             self.renewed = Some(Instant::now());
-            let mut s = lock();
+            let mut sign = desk.sign();
             // inzwischen eine andere Datei offen?
-            if s.path.as_deref() == Some(path) {
-                match &s.sign {
-                    Some(sign) => _ = sign.renew(name),
-                    // ohne Schreibrecht im Ordner eben ohne Zeichen
-                    None => s.sign = Sign::put(path, name, &news::place()).ok(),
-                }
+            let here = desk.lock().path.as_deref() == Some(path);
+            match &*sign {
+                _ if !here => {}
+                Some(s) => _ = s.renew(name),
+                // ohne Schreibrecht im Ordner eben ohne Zeichen
+                None => *sign = Sign::put(path, name, &news::place()).ok(),
             }
         }
-        let every = if lock().others.is_empty() { MEET } else { MEET_TOGETHER };
+        let every = if desk.lock().others.is_empty() { MEET } else { MEET_TOGETHER };
         if self.met.is_none_or(|(at, took)| at.elapsed() >= every.max(took * BREATH)) {
             let begun = Instant::now();
-            // Lesen kann dauern: das Fenster nicht so lange aussperren
-            let own = lock().sign.as_ref().map(|s| s.file().to_path_buf());
+            let own = desk.sign().as_ref().map(|s| s.file().to_path_buf());
             let others = Sign::others(path, own.as_deref());
             self.met = Some((begun, begun.elapsed()));
-            let mut s = lock();
+            let mut s = desk.lock();
             if s.path.as_deref() == Some(path) && s.others != others {
                 s.others = others;
                 wake();
             }
         }
         // allein stört nur, was der Dienst dafür abgleichen müsste
-        let s = lock();
-        let due = self.shown.as_ref().is_none_or(|(spot, at)| *spot != s.here && at.elapsed() >= SPOT);
-        if let Some(sign) = s.sign.as_ref().filter(|_| due && !s.others.is_empty() && s.path.as_deref() == Some(path)) {
-            _ = sign.show_spot(&s.here);
-            self.shown = Some((s.here.clone(), Instant::now()));
+        let sign = desk.sign();
+        let here = { let s = desk.lock(); (!s.others.is_empty() && s.path.as_deref() == Some(path)).then(|| s.here.clone()) };
+        let due = |spot: &Spot| self.shown.as_ref().is_none_or(|(old, at)| old != spot && at.elapsed() >= SPOT);
+        if let (Some(sign), Some(here)) = (sign.as_ref(), here.filter(due)) {
+            _ = sign.show_spot(&here);
+            self.shown = Some((here, Instant::now()));
         }
     }
 }
@@ -369,6 +403,25 @@ impl Mindfrei {
         eye.0.folder = eye.0.folder.map(|_| past);
         eye.0.met = eye.0.met.map(|_| (past, Duration::ZERO));
         eye.0.shown = eye.0.shown.take().map(|(spot, _)| (spot, past));
+    }
+}
+
+#[cfg(all(test, unix))]
+impl Mindfrei {
+    /// Der Thread erneuert das eigene Zeichen, und der Ordner antwortet nicht: Die Datei des Zeichens ist
+    /// eine Leitung, die niemand liest. Ergebnis: diese Datei und der wartende Thread.
+    pub(super) fn look_at_stuck_folder(&self, mut eye: TestEye) -> (PathBuf, std::thread::JoinHandle<()>) {
+        let file = self.watch.shared.sign().as_ref().unwrap().file().to_path_buf();
+        std::fs::remove_file(&file).unwrap();
+        assert!(std::process::Command::new("mkfifo").arg(&file).status().unwrap().success());
+        eye.0.renewed = None;
+        let desk = Arc::downgrade(&self.watch.shared);
+        let stuck = std::thread::spawn(move || _ = eye.0.look(&desk, &|| {}));
+        while self.watch.shared.sign.try_lock().is_ok() {
+            assert!(!stuck.is_finished());
+            std::thread::yield_now();
+        }
+        (file, stuck)
     }
 }
 

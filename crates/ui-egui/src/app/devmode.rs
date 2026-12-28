@@ -286,11 +286,15 @@ impl Mindfrei {
     /// Schreibt, was die letzte Handlung ausgelöst hat, sobald es feststeht (`now`: jetzt sofort).
     fn settle(&mut self, ctx: &egui::Context, now: bool) {
         let Some(a) = self.dev.act.take_if(|a| now || a.age >= SETTLE) else { return };
-        let changes = a.before.changes(&state::State::of(self, ctx));
+        let mut changes = a.before.changes(&state::State::of(self, ctx));
+        // hinter einem Fenster nimmt der Klick nur dessen Feld die Schreibmarke
+        let (all, open) = (changes.len(), a.press.as_ref().is_none_or(|p| p.barred.is_none()));
+        changes.retain(|c| open || !c.starts_with(tr("Eingabefeld aktiv")));
+        let left = changes.len() < all;
         if !changes.is_empty() {
             devlog::add(Level::Info, Kind::Effect, changes.join("; "));
         } else if let Some((level, kind, text)) = a.verdict().filter(|_| a.age > 1 && devlog::tally() == devlog::Tally::default()) {
-            if a.painted.hash() == self.dev.painted.hash() {
+            if left || a.painted.hash() == self.dev.painted.hash() {
                 devlog::add(level, kind, text);
             } else {
                 let read = a.painted.changes(&self.dev.painted, |t| names::reading(self, t));
