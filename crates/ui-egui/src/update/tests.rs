@@ -112,6 +112,22 @@ fn appimage_is_replaced_in_place() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
+/// Am Mac darf die neue Fassung erst starten, wenn die alte beendet ist, sonst stehen zwei Symbole im Dock.
+#[cfg(unix)]
+#[test]
+fn new_version_starts_after_the_old_one_is_gone() {
+    let f = std::env::temp_dir().join(format!("mindfrei-neu start-{}", std::process::id()));
+    let _ = std::fs::remove_file(&f);
+    let mut old = std::process::Command::new("sleep").arg("60").spawn().unwrap();
+    let mut wait = when_gone(old.id(), "touch", &[f.as_os_str()]).spawn().unwrap();
+    std::thread::sleep(std::time::Duration::from_millis(700));
+    assert!(!f.exists() && wait.try_wait().unwrap().is_none(), "die alte läuft noch");
+    old.kill().unwrap();
+    old.wait().unwrap();
+    assert!(wait.wait().unwrap().success() && f.exists());
+    let _ = std::fs::remove_file(&f);
+}
+
 #[test]
 fn unzip_rejects_escape() {
     use std::io::Write;
