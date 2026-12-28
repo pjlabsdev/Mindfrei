@@ -1,6 +1,7 @@
 //! Wie diese Kopie installiert ist, und wie eine neue Version an ihre Stelle kommt.
 
 use super::*;
+use std::ffi::OsStr;
 
 /// Diese Datei legt der Windows-Installer neben das Programm.
 pub const MSI_MARKER: &str = "installed-by-msi.txt";
@@ -184,15 +185,24 @@ fn run_msi(bytes: &[u8], exe: &Path) -> Result<PathBuf, String> {
 /// Neue Version starten (die laufende beendet sich danach selbst).
 pub fn relaunch(target: &Path) -> Result<(), String> {
     let mut cmd = if cfg!(target_os = "macos") && target.extension().is_some_and(|e| e == "app") {
-        let mut c = std::process::Command::new("open");
-        c.arg("-n").arg(target);
-        c
+        when_gone(std::process::id(), "open", &[OsStr::new("-n"), target.as_os_str()])
     } else {
         std::process::Command::new(target)
     };
     // das neue AppImage setzt seine Variablen selbst
     cmd.env_remove("APPIMAGE").env_remove("APPDIR");
     cmd.spawn().map(|_| ()).map_err(|e| e.to_string())
+}
+
+/// Wartet, bis das Programm `pid` beendet ist, höchstens eine Minute, und führt dann `program` aus.
+/// Liefen am Mac beide Fassungen zugleich, stünden zwei Symbole im Dock: Das feste gehört noch zur alten.
+pub(super) fn when_gone(pid: u32, program: &str, args: &[&OsStr]) -> std::process::Command {
+    const WAIT: &str = r#"n=0
+while kill -0 "$0" 2>/dev/null && [ $n -lt 600 ]; do sleep 0.1; n=$((n+1)); done
+"$@" || { sleep 1; "$@"; }"#;
+    let mut c = std::process::Command::new("/bin/sh");
+    c.arg("-c").arg(WAIT).arg(pid.to_string()).arg(program).args(args);
+    c
 }
 
 /// Reste eines früheren Updates (.old-Dateien) aufräumen.
