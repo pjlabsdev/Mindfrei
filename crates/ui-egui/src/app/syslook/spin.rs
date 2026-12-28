@@ -1,5 +1,5 @@
 //! Zahlenfeld wie in Word: Wert mit Einheit links, rechts zwei kleine Pfeile zum Erhöhen und
-//! Verringern. Eintippen und Ziehen mit der Maus gehen wie bei jedem Zahlenfeld.
+//! Verringern. Verstellt wird durch Eintippen, Pfeile und Pfeiltasten, nicht durch Ziehen mit der Maus.
 
 use crate::app::ribbon::Tok;
 use egui::emath::Numeric;
@@ -30,8 +30,8 @@ fn step_to<N: Numeric>(v: &mut N, step: f64, up: bool, lo: f64, hi: f64) -> bool
     changed
 }
 
-/// ↑ und ↓ gehen wie in Word einen ganzen Schritt weiter, nicht nur den Bruchteil, der für das Ziehen mit
-/// der Maus gilt. Gleich vor dem Zahlenfeld aufrufen. `true`, wenn sich der Wert ändert.
+/// ↑ und ↓ gehen wie in Word einen ganzen Schritt weiter, nicht nur den Bruchteil, den `DragValue` nähme.
+/// Gleich vor dem Zahlenfeld aufrufen. `true`, wenn sich der Wert ändert.
 pub fn arrow_keys<N: Numeric>(ui: &Ui, v: &mut N, step: f64, range: RangeInclusive<f64>) -> bool {
     let id = ui.next_auto_id();
     if !ui.is_enabled() || !ui.memory(|m| m.has_focus(id)) {
@@ -49,19 +49,25 @@ pub fn arrow_keys<N: Numeric>(ui: &Ui, v: &mut N, step: f64, range: RangeInclusi
     changed
 }
 
-/// Wie [`spin`], aber Ziehen verstellt nichts, wie in Word. Für Einstellungen: Sie gelten sofort und kennen
-/// kein Rückgängig, wer beim Klicken verrutscht, hätte sonst unbemerkt einen anderen Wert.
-pub fn spin_typed<N: Numeric>(ui: &mut Ui, v: &mut N, range: RangeInclusive<N>, step: f64, width: f32, setup: impl for<'a> FnOnce(DragValue<'a>) -> DragValue<'a>) -> Response {
-    spin_field(ui, v, range, step, width, false, setup)
+/// Jedes Zahlenfeld geht hier durch: Ziehen verstellt nichts, wie in Word. Wer beim Klicken verrutscht,
+/// hätte sonst unbemerkt einen anderen Wert; so steht die Schreibmarke im Feld, der Wert ist ausgewählt.
+pub fn typed<N: Numeric>(ui: &mut Ui, v: &mut N, field: impl for<'a> FnOnce(&'a mut N) -> DragValue<'a>) -> Response {
+    let (writing, before) = (ui.memory(|m| m.has_focus(ui.next_auto_id())), *v);
+    let mut r = ui.add(field(v));
+    if !writing && r.dragged() {
+        *v = before;
+        r.flags.remove(egui::response::Flags::CHANGED);
+        crate::app::dialog::focus_all(ui.ctx(), &r);
+    }
+    if ui.is_enabled() && (r.hovered() || r.dragged()) {
+        ui.set_cursor_icon(egui::CursorIcon::Text);
+    }
+    r
 }
 
 /// Zahlenfeld mit Pfeilen. `step` ist der Schritt der Pfeile, `width` die ganze Breite;
 /// `setup` legt Einheit, Nachkommastellen usw. fest.
 pub fn spin<N: Numeric>(ui: &mut Ui, v: &mut N, range: RangeInclusive<N>, step: f64, width: f32, setup: impl for<'a> FnOnce(DragValue<'a>) -> DragValue<'a>) -> Response {
-    spin_field(ui, v, range, step, width, true, setup)
-}
-
-fn spin_field<N: Numeric>(ui: &mut Ui, v: &mut N, range: RangeInclusive<N>, step: f64, width: f32, drag: bool, setup: impl for<'a> FnOnce(DragValue<'a>) -> DragValue<'a>) -> Response {
     let k = Tok::palette(ui.visuals().dark_mode);
     let h = super::field_height(ui);
     let enabled = ui.is_enabled();
@@ -92,19 +98,11 @@ fn spin_field<N: Numeric>(ui: &mut Ui, v: &mut N, range: RangeInclusive<N>, step
         vis.extreme_bg_color = Color32::TRANSPARENT;
         vis.text_edit_bg_color = Some(Color32::TRANSPARENT);
         vis.selection.stroke = Stroke::new(0.0, k.text);
-        let (writing, before) = (ui.memory(|m| m.has_focus(ui.next_auto_id())), *v);
         // ohne Nullen am Ende: 22 statt 22,0
-        let field = DragValue::new(v).custom_formatter(|v, places| crate::i18n::number(v, *places.end() as i32)).custom_parser(crate::i18n::parse_number);
-        let mut r = ui.add(setup(field.range(range).speed(step / 5.0)));
-        if !drag && !writing && r.dragged() {
-            *v = before;
-            r.flags.remove(egui::response::Flags::CHANGED);
-            crate::app::dialog::focus_all(ui.ctx(), &r);
-        }
-        if !drag && enabled && (r.hovered() || r.dragged()) {
-            ui.set_cursor_icon(egui::CursorIcon::Text);
-        }
-        r
+        typed(ui, v, |v| {
+            let field = DragValue::new(v).custom_formatter(|v, places| crate::i18n::number(v, *places.end() as i32)).custom_parser(crate::i18n::parse_number);
+            setup(field.range(range).speed(step / 5.0))
+        })
     };
     for up in [true, false] {
         let half = Rect::from_min_size(pos2(steps.left(), if up { rect.top() } else { rect.center().y }), vec2(arrows, h / 2.0));

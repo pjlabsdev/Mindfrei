@@ -183,7 +183,7 @@ impl ColorDlg {
                     ui.label(tr(name));
                     let mut v = (self.hsv[i] * max).round();
                     let moved = crate::app::syslook::arrow_keys(ui, &mut v, 1.0, 0.0..=max as f64);
-                    if ui.add(egui::DragValue::new(&mut v).range(0.0..=max).max_decimals(0).suffix(unit)).changed() || moved {
+                    if crate::app::syslook::typed(ui, &mut v, |v| egui::DragValue::new(v).range(0.0..=max).max_decimals(0).suffix(unit)).changed() || moved {
                         let mut h = self.hsv;
                         h[i] = v / max;
                         self.set_hsv(h);
@@ -191,7 +191,7 @@ impl ColorDlg {
                     ui.label(tr(["Rot", "Grün", "Blau"][i]));
                     let mut c = self.rgb;
                     let moved = crate::app::syslook::arrow_keys(ui, &mut c[i], 1.0, 0.0..=255.0);
-                    if ui.add(egui::DragValue::new(&mut c[i]).range(0..=255)).changed() || moved {
+                    if crate::app::syslook::typed(ui, &mut c[i], |v| egui::DragValue::new(v).range(0..=255)).changed() || moved {
                         self.set_rgb(c);
                     }
                     ui.end_row();

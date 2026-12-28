@@ -45,7 +45,7 @@ pub(super) fn general(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     check(ui, k, &mut app.beh.tip_buttons, "Infotext über Schaltflächen mit Beschriftung zeigen", Some("Der Infotext erklärt, was eine Schaltfläche oder ein Symbol tut, sobald die Maus darüber ruht."));
     check(ui, k, &mut app.beh.tip_icons, "Infotext über Symbolen ohne Beschriftung zeigen", None);
     Row::new("Infotext erscheint nach:").under(app.beh.tip_buttons || app.beh.tip_icons).show(ui, k, |ui| {
-        syslook::spin_typed(ui, &mut app.beh.tip_delay, 0.0..=3.0, 0.1, 78.0, |d| d.max_decimals(1));
+        syslook::spin(ui, &mut app.beh.tip_delay, 0.0..=3.0, 0.1, 78.0, |d| d.max_decimals(1));
         ui.label(crate::i18n::tr("Sekunden"));
     });
 
@@ -95,7 +95,7 @@ pub(super) fn display(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         "Zuletzt geöffnete Mindmaps merken und anzeigen",
         Some("Ausgeschaltet verschwindet die Liste überall und neue Dateien kommen nicht dazu. „Liste leeren“ löscht auch die bisherigen Einträge, die Dateien selbst bleiben. Favoriten bleiben erhalten."),
     );
-    Row::new("Anzahl der Einträge:").under(app.beh.recent_on).show(ui, k, |ui| syslook::spin_typed(ui, &mut app.beh.recent_max, 1..=50, 1.0, 78.0, |d| d));
+    Row::new("Anzahl der Einträge:").under(app.beh.recent_on).show(ui, k, |ui| syslook::spin(ui, &mut app.beh.recent_max, 1..=50, 1.0, 78.0, |d| d));
     check(
         ui,
         k,

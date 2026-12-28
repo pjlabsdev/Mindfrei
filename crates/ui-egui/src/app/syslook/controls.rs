@@ -367,14 +367,17 @@ impl<N: Numeric> Widget for Slider<'_, N> {
                         _ => (self.hi - self.lo) / 100.0,
                     };
                     let moved = super::arrow_keys(ui, &mut *self.value, step, self.lo..=self.hi);
-                    let mut dv = super::number_field(self.value).range(N::from_f64(self.lo)..=N::from_f64(self.hi)).suffix(self.suffix.clone()).clip_text(true);
-                    if let Some(d) = self.decimals {
-                        dv = dv.fixed_decimals(d);
-                    }
-                    if self.step > 0.0 {
-                        dv = dv.speed(self.step / 4.0);
-                    }
-                    let mut r = ui.add(dv);
+                    let (lo, hi, by, decimals, suffix) = (self.lo, self.hi, self.step, self.decimals, self.suffix.clone());
+                    let mut r = super::typed(ui, &mut *self.value, |v| {
+                        let mut dv = super::number_field(v).range(N::from_f64(lo)..=N::from_f64(hi)).suffix(suffix).clip_text(true);
+                        if let Some(d) = decimals {
+                            dv = dv.fixed_decimals(d);
+                        }
+                        if by > 0.0 {
+                            dv = dv.speed(by / 4.0);
+                        }
+                        dv
+                    });
                     if moved {
                         r.mark_changed();
                     }
