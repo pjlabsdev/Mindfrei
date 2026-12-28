@@ -259,6 +259,30 @@ fn nobody_else_is_called_me() {
     std::fs::remove_dir_all(d.parent().unwrap()).unwrap();
 }
 
+/// Antwortet ein Cloud-Ordner nicht, geht es im Fenster trotzdem weiter.
+#[cfg(unix)]
+#[test]
+fn a_stuck_folder_does_not_stop_the_window() {
+    let (d, _, mut a, _) = in_the_cloud("haengt");
+    let mut eye = watch::TestEye::default();
+    look(&mut a, &mut eye);
+    let (file, stuck) = a.look_at_stuck_folder(eye);
+    // stünde das Fenster doch, löst sich der Ordner nach einer Weile, damit der Test endet
+    let (done, wait) = std::sync::mpsc::channel();
+    let free = std::thread::spawn(move || {
+        let in_time = wait.recv_timeout(std::time::Duration::from_secs(60)).is_ok();
+        _ = std::fs::read(file);
+        in_time
+    });
+    a.watch_tick(&egui::Context::default());
+    assert!(a.people().is_empty() && a.watch.is_on());
+    a.watch.leave();
+    done.send(()).unwrap();
+    assert!(free.join().unwrap(), "das Fenster hat auf den Ordner gewartet");
+    stuck.join().unwrap();
+    std::fs::remove_dir_all(d.parent().unwrap()).unwrap();
+}
+
 /// Beide sehen, an welchem Punkt der andere ist und ob er schreibt. Allein geht nichts hinaus.
 #[test]
 fn everyone_sees_where_the_others_are() {

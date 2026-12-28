@@ -199,6 +199,19 @@ fn a_table_is_inserted_by_typing_its_size() {
     assert!(sizes.contains(&(3, 5)), "{sizes:?}");
 }
 
+/// „Zoom“ wie in Word nur mit der Tastatur: Prozent tippen, Eingabetaste.
+#[test]
+fn a_zoom_is_typed_right_away() {
+    let mut p = surface("Zoom");
+    p.frames(vec![], 2);
+    for c in ["1", "5", "0"] {
+        p.frames(vec![Event::Text(c.into())], 2);
+    }
+    plain(&mut p, Key::Enter, Modifiers::NONE);
+    p.frames(vec![], 60);
+    assert!(!p.app.modal_open() && (p.app.zoom - 1.5).abs() < 0.001, "{}", p.app.zoom);
+}
+
 #[test]
 fn enter_closes_the_word_count() {
     let mut p = surface("Wörter zählen");
@@ -260,6 +273,29 @@ fn arrow_keys_step_every_number_field() {
         }
     }
     assert_eq!((field, v), (Some(true), 45.0));
+}
+
+/// Wer in den Einstellungen beim Klicken in ein Zahlenfeld verrutscht, verstellt es nicht, sondern schreibt darin.
+#[test]
+fn dragging_does_not_change_a_setting() {
+    let mut p = Probe::new(0);
+    p.app.backstage = Some(backstage::Page::Options);
+    p.app.opt_cat = backstage::OptCat::Saving;
+    p.app.backup_secs = 60;
+    let texts = p.frames(vec![], 6).1;
+    let at = texts.iter().find(|t| t.1 == "60").unwrap().0.center();
+    let button = |pos, pressed| Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Modifiers::NONE };
+    p.frames(vec![Event::PointerMoved(at)], 1);
+    p.frames(vec![button(at, true)], 1);
+    for dx in [8.0, 25.0, 49.0] {
+        p.frames(vec![Event::PointerMoved(at - vec2(dx, 0.0))], 1);
+        assert_eq!(p.app.backup_secs, 60);
+    }
+    p.frames(vec![button(at - vec2(49.0, 0.0), false)], 2);
+    plain(&mut p, Key::A, Modifiers::COMMAND);
+    p.frames(vec![Event::Text("120".into())], 2);
+    plain(&mut p, Key::Enter, Modifiers::NONE);
+    assert_eq!(p.app.backup_secs, 120);
 }
 
 /// Ist das Bild selbst 3:2, passt auch der ganze Ausschnitt zu 3:2; gewählt ist trotzdem nur eines.

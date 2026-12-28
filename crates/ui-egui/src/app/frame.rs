@@ -142,7 +142,7 @@ impl Mindfrei {
         #[cfg(not(target_arch = "wasm32"))]
         self.take_opened_files(ctx);
         #[cfg(target_os = "macos")]
-        chrome::lights::center(ctx);
+        mindfrei_core::watch::step("Abfragen beim System", || chrome::lights::center(ctx));
         #[cfg(not(target_arch = "wasm32"))]
         self.print_tick();
         if ctx.input(|i| i.viewport().close_requested()) {
@@ -167,13 +167,16 @@ impl Mindfrei {
         // (die Farbe im System kann sich inzwischen geändert haben)
         let focused = ctx.input(|i| i.viewport().focused.unwrap_or(true));
         let regain = matches!(&self.applied_accent, Some((_, false))) && focused;
-        if regain || self.applied_accent.as_ref().map(|a| &a.0) != Some(&self.ui_accent) {
-            accent::set_base(accent::resolve(self.ui_accent.as_deref()));
-            self.style_dirty = true;
-        }
-        if regain || self.applied_accent.is_none() {
-            feel::refresh(ctx);
-        }
+        // antwortet das System nicht, soll das Protokoll zeigen, woran es lag
+        mindfrei_core::watch::step("Abfragen beim System", || {
+            if regain || self.applied_accent.as_ref().map(|a| &a.0) != Some(&self.ui_accent) {
+                accent::set_base(accent::resolve(self.ui_accent.as_deref()));
+                self.style_dirty = true;
+            }
+            if regain || self.applied_accent.is_none() {
+                feel::refresh(ctx);
+            }
+        });
         self.applied_accent = Some((self.ui_accent.clone(), focused));
         syslook::set_tips(ctx, self.beh.tip_buttons, self.beh.tip_icons, self.beh.tip_delay);
         // wer im System Bewegungen reduziert, sieht auch hier keine
