@@ -60,7 +60,6 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         app.run("edit.pasteSpecial");
     }
     let open = group_launch(ui, k, "Schriftart", ("dialog.font", "Schriftart: Schrift, Schnitt, Größe, Farbe und Effekte mit Vorschau"), |ui| {
-        let n = app.format_node();
         column(ui, |ui| {
             // zwei Reihen auf die Höhe von dreien verteilt, mit Luft dazwischen wie in Word
             ui.spacing_mut().item_spacing.y = 11.0;
@@ -101,7 +100,7 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                         app.run(id);
                     }
                 }
-                let script = crate::more::script_mode(&n.text);
+                let script = app.shown_script();
                 for (icon, m, tip) in [(Icon::Subscript, "sub", "Tiefgestellt: Ziffern und + − = ( )"), (Icon::Superscript, "super", "Hochgestellt: Ziffern und + − = ( )")] {
                     let id = format!("format.script.{m}");
                     if small(ui, k, icon, "", tip, script == m, app.gate(&id)).clicked() {
@@ -231,7 +230,11 @@ pub(super) fn select_menu(app: &mut Mindfrei, ui: &mut Ui) {
 pub(super) fn spacing_menu(app: &mut Mindfrei, ui: &mut Ui, cur: f32) {
     for v in [1.0f32, 1.15, 1.5, 2.0, 2.5, 3.0] {
         let text = crate::i18n::localized(if v == 1.15 { "1.15".into() } else { format!("{v:.1}") });
-        if ui.selectable_label((cur - v).abs() < 0.01, text).clicked() {
+        let r = ui.selectable_label((cur - v).abs() < 0.01, text);
+        if r.hovered() {
+            app.offer_sel("node.lineSpacing", serde_json::json!({"value": v}));
+        }
+        if r.clicked() {
             app.exec_sel("node.lineSpacing", serde_json::json!({"value": v}));
             ui.close();
         }

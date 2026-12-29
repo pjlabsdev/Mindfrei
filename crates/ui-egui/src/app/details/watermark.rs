@@ -85,7 +85,7 @@ impl WatermarkDraft {
         });
         syslook::field_row(ui, |ui| {
             syslook::field_label(ui, LABEL_W, tr("Farbe:"));
-            color_list(app, ui, &mut self.look.color, "Automatisch");
+            color_list(app, ui, &mut self.look.color, "Automatisch", false);
         });
         ui.horizontal(|ui| {
             syslook::field_label(ui, LABEL_W, tr("Layout:"));

@@ -149,16 +149,17 @@ pub fn base_font_size(depth: usize) -> f32 {
     }
 }
 
-/// Schriftgrößen der Auswahlliste (wie im Menüband von GridCraft/Excel).
 /// Nächste Größe der Liste (`delta` > 0 größer, sonst kleiner), wie „Schrift vergrößern“ in
-/// Office; jenseits der Liste 96 bzw. 6 pt.
+/// Word: über 72 geht es in Zehnern weiter, unter 8 Punkt für Punkt.
 pub fn font_step(cur: f32, delta: i64) -> f32 {
     let mut v = cur;
     for _ in 0..delta.unsigned_abs().min(20) {
         v = if delta > 0 {
-            FONT_SIZES.iter().copied().find(|&x| x > v + 0.25).unwrap_or(v.clamp(96.0, FONT_PT_MAX))
+            FONT_SIZES.iter().copied().find(|&x| x > v + 0.25).unwrap_or_else(|| (((v + 0.25) / 10.0).floor() * 10.0 + 10.0).min(FONT_PT_MAX).max(v))
+        } else if v > 80.25 {
+            ((v - 0.25) / 10.0).floor() * 10.0
         } else {
-            FONT_SIZES.iter().rev().copied().find(|&x| x < v - 0.25).unwrap_or(v.min(6.0))
+            FONT_SIZES.iter().rev().copied().find(|&x| x < v - 0.25).unwrap_or_else(|| ((v - 0.25).ceil() - 1.0).max(FONT_PT_MIN).min(v))
         };
     }
     v
@@ -182,6 +183,7 @@ pub const FONT_SCALE_MIN: f32 = FONT_PT_MIN / 22.0;
 
 pub const FONT_SCALE_MAX: f32 = FONT_PT_MAX / 14.0;
 
+/// Schriftgrößen der Auswahlliste, wie in Word.
 pub const FONT_SIZES: [f32; 16] = [8.0, 9.0, 10.0, 11.0, 12.0, 14.0, 16.0, 18.0, 20.0, 22.0, 24.0, 26.0, 28.0, 36.0, 48.0, 72.0];
 
 /// Ein Zeichen je Buchstabe: Dateinamen vom Mac und Text aus manchen PDFs setzen „ü“ aus „u“ und zwei

@@ -8,12 +8,17 @@ const TILE: Vec2 = vec2(60.0, 58.0);
 /// So viele Kacheln stehen im Menüband, der Rest im Menü.
 const SHOWN: usize = 2;
 
+/// Vorlage, die für die ganze Auswahl gilt
+fn current(app: &Mindfrei) -> Option<&'static TopicStyle> {
+    app.common(|a, i| topic_styles::current(&a.s.map.nodes[i])).flatten()
+}
+
 pub(super) fn style_group(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     group(ui, k, "Formatvorlagen", |ui| {
         // Vorlagen gelten für ganze Punkte, nicht für einzelne Zellen
         let g = app.gate("menu.topicStyles");
         let on = g.open();
-        let now = topic_styles::current(&app.s.map.nodes[app.s.sel]).filter(|_| on);
+        let now = current(app).filter(|_| on);
         let mut pick = None;
         if icons_only(ui) {
             styles_button(app, ui, k, true);
@@ -119,6 +124,6 @@ fn all_styles(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, now: Option<&TopicStyle>
 pub(in crate::app) fn styles_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, large: bool) {
     let button = if large { big_menu } else { small_menu };
     let b = button(ui, k, Icon::TextColor, "Formatvorlagen", "Alle Formatvorlagen: Schrift, Größe, Farben und Rahmen mit einem Klick", false, app.gate("menu.topicStyles"));
-    let now = topic_styles::current(&app.s.map.nodes[app.s.sel]);
+    let now = current(app);
     crate::app::syslook::popup(&b).show(|ui| all_styles(app, ui, k, now));
 }

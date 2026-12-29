@@ -146,7 +146,7 @@ impl Mindfrei {
             _ if id.starts_with("format.script.") => {
                 // noch einmal gedrückt hebt es wieder auf, wie x² und x₂ in Word
                 let want = id.trim_start_matches("format.script.");
-                let on = crate::more::script_mode(&self.s.map.nodes[self.s.sel].text) == want;
+                let on = self.shown_script() == want;
                 self.exec_sel("format.script", json!({"mode": if on { "normal" } else { want }}));
             }
             _ if id.starts_with("node.shape.") => {

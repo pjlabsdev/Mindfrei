@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::app::colors_ui::{ColorTarget, MenuOpts};
-use crate::app::syslook::{pane_toggle_icon, size_box, SysUi as _, Take};
+use crate::app::syslook::{pane_toggle_icon, size_box, size_over, SysUi as _, Take};
 use crate::i18n::tr;
 use egui::Ui;
 
@@ -24,17 +24,18 @@ impl Mindfrei {
     }
 
     fn font_rows(&mut self, ui: &mut Ui, id: NodeId) {
-        let n = self.format_node();
-        let family = n.font.clone().or_else(|| self.s.map.style.font.clone()).unwrap_or_else(|| crate::fonts::DEFAULT.into());
-        let picked = pages::field(ui, tr("Schriftart"), 130.0, |ui| ribbon::font_picker(ui, "pj_pane_font", &family, n.font.is_none(), true, true));
+        let (family, inherited) = self.shown_font();
+        let picked = pages::field(ui, tr("Schriftart"), 130.0, |ui| ribbon::font_picker(ui, "pj_pane_font", &family, inherited, true, true));
         if let Some(f) = picked {
             self.exec_sel("node.font", json!({"family": f}));
         } else if let Some(f) = ribbon::font_over() {
             self.offer_sel("node.font", json!({"family": f}));
         }
-        let pt = crate::model::base_font_size(self.s.map.depth(id)) * n.font_scale.unwrap_or(1.0);
+        let pt = self.shown_size();
         if let Some(pt) = pages::field(ui, tr("Schriftgröße"), 60.0, |ui| size_box(ui, id, pt, Take::Leave)) {
             self.exec_sel("node.font", json!({"size": pt}));
+        } else if let Some(pt) = size_over() {
+            self.offer_sel("node.font", json!({"size": pt}));
         }
         ui.add_space(2.0);
         ui.horizontal(|ui| {

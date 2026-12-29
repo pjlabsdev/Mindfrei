@@ -205,3 +205,28 @@ fn arrows_lead_to_the_right_place() {
     app.run("image.format");
     assert!(app.show_panel && app.pane_page == inspector::Page::Picture);
 }
+
+/// Verschiedene Punkte ausgewählt: Was sie unterscheidet, bleibt offen. Wer den Wert des ersten
+/// wählt, gibt ihn allen; bisher galt das als „nicht geändert“.
+#[test]
+fn different_topics_stay_open_until_chosen() {
+    let (mut app, b, c) = sample();
+    app.s.map.nodes[c].font_scale = Some(2.0);
+    app.s.map.nodes[c].align = Some("right".into());
+    app.multi.insert(c);
+    app.run("dialog.font");
+    let Some(Details::Topic(_, _, f)) = &app.details else { panic!("Fenster zu") };
+    assert_eq!(f.mixed, ["align", "italic", "size"]);
+    enter(&mut app);
+    assert!(app.details.is_none() && app.s.undo.is_empty(), "nichts gewählt, nichts geändert");
+    app.run("dialog.font");
+    if let Some(Details::Topic(_, _, f)) = &mut app.details {
+        assert_eq!((f.size, f.italic), (14.0, false));
+        f.settle("size");
+        f.settle("italic");
+    }
+    enter(&mut app);
+    let f = |id| TopicFormat::of(&app.s.map, id);
+    assert_eq!((f(b).size, f(c).size, f(c).italic, f(c).align.as_deref()), (14.0, 14.0, false, Some("right")));
+    assert_eq!(app.s.undo.len(), 1);
+}

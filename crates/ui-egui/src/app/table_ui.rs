@@ -241,6 +241,31 @@ impl Mindfrei {
         Some(t.fmt.look(r, c, t.rows(), t.cols()))
     }
 
+    /// Was alle markierten Zellen gemeinsam haben; `None`, wenn sie sich unterscheiden.
+    pub(in crate::app) fn cell_common<T: PartialEq>(&self, f: impl Fn(&Look) -> T) -> Option<T> {
+        let (id, a) = self.table_target()?;
+        let t = self.table_of(id)?;
+        let mut all = (a.0..=a.2).flat_map(|r| (a.1..=a.3).map(move |c| (r, c))).map(|(r, c)| {
+            let (r, c) = t.fmt.anchor(r, c);
+            f(&t.fmt.look(r, c, t.rows(), t.cols()))
+        });
+        let first = all.next()?;
+        all.all(|v| v == first).then_some(first)
+    }
+
+    /// Worin sich die markierten Zellen unterscheiden, Namen wie in `table.format`.
+    pub(in crate::app) fn mixed_cells(&self) -> Vec<String> {
+        let same = [
+            ("size", self.cell_common(|l| l.size).is_some()),
+            ("bold", self.cell_common(|l| l.bold).is_some()),
+            ("italic", self.cell_common(|l| l.italic).is_some()),
+            ("underline", self.cell_common(|l| l.underline).is_some()),
+            ("strike", self.cell_common(|l| l.strike).is_some()),
+            ("color", self.cell_common(|l| l.color).is_some()),
+        ];
+        same.into_iter().filter(|s| !s.1).map(|s| s.0.into()).collect()
+    }
+
     /// Der ausgewählte Punkt, wie ihn das Register Start zeigen soll: steht die Einfügemarke in
     /// einer Tabelle, mit Schrift und Ausrichtung der Zelle.
     pub(in crate::app) fn format_node(&self) -> crate::model::Node {

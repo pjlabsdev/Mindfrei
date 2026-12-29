@@ -24,11 +24,7 @@ impl Mindfrei {
         if self.cell_cursor().is_none() {
             return false;
         }
-        let Some(l) = self.cell_look() else { return false };
         match id {
-            "node.bold" => drop(self.exec_cells("table.format", json!({"bold": !l.bold}))),
-            "node.italic" => drop(self.exec_cells("table.format", json!({"italic": !l.italic}))),
-            "node.underline" => drop(self.exec_cells("table.format", json!({"underline": !l.underline}))),
             "align.left" | "align.center" | "align.right" => drop(self.exec_cells("table.format", json!({"align": &id["align.".len()..]}))),
             "font.bigger" => self.cells_or(id, "table.fontStep", json!({"delta": 1}), gates::BIGGEST),
             "font.smaller" => self.cells_or(id, "table.fontStep", json!({"delta": -1}), gates::SMALLEST),

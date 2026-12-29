@@ -106,14 +106,8 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 with_table(s, p, |t| {
                     let a = clip(t, a)?;
                     t.format(a, |f| {
-                        let mut v = f.size.unwrap_or(CELL_SIZE);
-                        for _ in 0..delta.unsigned_abs().min(20) {
-                            v = match (points, delta > 0) {
-                                (true, up) => v + if up { 1.0 } else { -1.0 },
-                                (_, true) => crate::model::FONT_SIZES.iter().copied().find(|s| *s > v + 0.05).unwrap_or(v + 8.0),
-                                _ => crate::model::FONT_SIZES.iter().rev().copied().find(|s| *s < v - 0.05).unwrap_or(v - 1.0),
-                            };
-                        }
+                        let v = f.size.unwrap_or(CELL_SIZE);
+                        let v = if points { v + delta.clamp(-20, 20) as f32 } else { crate::model::font_step(v, delta) };
                         f.size = Some(v.clamp(MIN_SIZE, MAX_SIZE));
                     });
                     Ok(json!({}))

@@ -430,3 +430,20 @@ fn rows_and_columns_are_marked_by_key() {
     u.key(Key::Home, Modifiers::ALT | Modifiers::SHIFT);
     assert_eq!(u.app.cell_range().map(|r| r.1), Some((0, 0, 2, 1)));
 }
+
+/// Verschieden formatierte Zellen: Der Schalter ist erst an, wenn alle fett sind, wie in Word.
+#[test]
+fn marked_cells_answer_together() {
+    let mut u = Ui::new(two());
+    u.drag(u.cell(0, 0), u.cell(0, 0) + vec2(1.0, 0.0));
+    u.click(u.cell(0, 0));
+    u.app.run("node.italic");
+    u.app.exec_sel("node.font", json!({"size": 20}));
+    u.drag(u.cell(0, 0), u.cell(0, 1));
+    assert!(!u.app.is_on("node.italic") && u.app.shown_size().is_nan());
+    assert_eq!(u.app.mixed_cells(), ["size", "italic"]);
+    u.app.run("node.italic");
+    assert!(u.app.is_on("node.italic"), "erst alle an");
+    u.app.run("node.italic");
+    assert!(!u.app.cell_look().unwrap().italic, "dann alle aus");
+}
