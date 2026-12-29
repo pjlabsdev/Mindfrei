@@ -361,12 +361,12 @@ mod tests {
 
     #[test]
     fn all_designs_and_palettes() {
-        assert_eq!((own::designs().count(), data::DESIGNS.len()), (37, 55));
-        assert_eq!((own::palettes().count(), data::PALETTES.len()), (37, 51));
+        assert_eq!((own::designs().count(), data::DESIGNS.len()), (41, 55));
+        assert_eq!((own::palettes().count(), data::PALETTES.len()), (41, 51));
         let mut names: Vec<&str> = designs().iter().map(|d| d.name).collect();
         names.sort();
         names.dedup();
-        assert_eq!(names.len(), 92, "Namen eindeutig");
+        assert_eq!(names.len(), 96, "Namen eindeutig");
         for d in designs() {
             assert!(palette(d.palette).is_some(), "{}", d.name);
             for t in crate::theme::themes() {
@@ -395,7 +395,7 @@ mod tests {
                 }
             }
         }
-        assert!(own::motif(88).is_none() && own::motif(1000).is_none() && own::motif(1038).is_none());
+        assert!(own::motif(88).is_none() && own::motif(1000).is_none() && own::motif(1042).is_none());
     }
 
     /// Die Designs für Projektmanagement sind für Ausdruck und Beamer gedacht: Schrift hat auf

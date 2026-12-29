@@ -392,11 +392,11 @@ Passer à une autre disposition annule les positions libres et les branches cour
 
 ## Designs
 
-L’onglet **Mise en page** propose 92 thèmes de design, dont 27 dans les groupes **Créatif** et **Business** : chacun développe une idée visuelle complète, comme un plan de métro, une constellation, un circuit imprimé, un vitrail ou un tableau d’affichage, ou, pour l’entreprise, un rapport annuel, des chiffres clés, un organigramme ou des jalons, avec son arrière-plan, ses lignes et une police assortie. Dix autres, dans le groupe **Gestion de projet**, sont volontairement sobres, avec peu de couleurs, des lignes fines et le plus souvent un arrière-plan vide, comme le découpage du projet, le plan des phases, l’ingénierie industrielle ou la construction mécanique. Choisissez un autre motif ou aucun sous **Couleur de page › Effets de remplissage** ; **Du design** rétablit celui d’origine. Un design définit les formes, lignes, couleurs et polices de toute la carte. Survolez un design pour l’aperçu ; un clic l’applique. **Tous les designs** affiche toute la galerie. **Définir par défaut** utilise le design de cette carte pour toutes les nouvelles cartes vides ; il se réinitialise sous **Paramètres › Polices**.
+L’onglet **Mise en page** propose 96 thèmes de design, dont 31 dans les groupes **Créatif** et **Business** : chacun développe une idée visuelle complète, comme un plan de métro, une constellation, un circuit imprimé, un vitrail ou un tableau d’affichage, pour l’alimentation Temps des récoltes, Fraîcheur d’agrumes, Ardoise de bistrot ou Table dressée, ou, pour l’entreprise, un rapport annuel, des chiffres clés, un organigramme ou des jalons, avec son arrière-plan, ses lignes et une police assortie. Dix autres, dans le groupe **Gestion de projet**, sont volontairement sobres, avec peu de couleurs, des lignes fines et le plus souvent un arrière-plan vide, comme le découpage du projet, le plan des phases, l’ingénierie industrielle ou la construction mécanique. Choisissez un autre motif ou aucun sous **Couleur de page › Effets de remplissage** ; **Du design** rétablit celui d’origine. Un design définit les formes, lignes, couleurs et polices de toute la carte. Survolez un design pour l’aperçu ; un clic l’applique. **Tous les designs** affiche toute la galerie. **Définir par défaut** utilise le design de cette carte pour toutes les nouvelles cartes vides ; il se réinitialise sous **Paramètres › Polices**.
 
 ## Couleurs
 
-**Couleurs** change uniquement le jeu de couleurs (88 au choix) ; formes et lignes restent.
+**Couleurs** change uniquement le jeu de couleurs (92 au choix) ; formes et lignes restent.
 
 ## Texte de toute la carte
 
