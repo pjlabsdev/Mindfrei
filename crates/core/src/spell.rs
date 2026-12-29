@@ -436,8 +436,22 @@ fn findings(map: &Map, sp: &Speller, notes: bool, suggestions: usize) -> Vec<Jso
                 }
             }
         }
+        let Some(t) = crate::table::Table::of(n) else { continue };
+        for (row, col, text) in own_cells(&t) {
+            for (at, w) in words(text) {
+                if wrong(sp, &ignore, w) {
+                    out.push(json!({"id": id, "field": "cell", "row": row, "col": col, "at": at, "word": w, "suggestions": sp.suggest(w, suggestions)}));
+                }
+            }
+        }
     }
     out
+}
+
+/// Zellen mit eigenem Text; was eine Formel ausgerechnet hat, gehört nicht dazu.
+fn own_cells(t: &crate::table::Table) -> impl Iterator<Item = (usize, usize, &str)> {
+    let cells = t.cells.iter().enumerate().flat_map(|(r, row)| row.iter().enumerate().map(move |(c, s)| (r, c, s.as_str())));
+    cells.filter(|(r, c, _)| t.fmt.cells.get(&(*r, *c)).is_none_or(|f| f.formula.is_none()))
 }
 
 fn lang_param(p: &Json) -> String {
@@ -473,7 +487,7 @@ pub fn specs() -> Vec<CommandSpec> {
             label: "Rechtschreibung prüfen",
             menu: &["Überprüfen", "Rechtschreibung"],
             shortcut: None,
-            params: "{lang?: string (z. B. de, de_AT, en_US; sonst Sprache der Umgebung), notes?: bool, suggestions?: number (Vorschläge je Wort, 5)} – liefert {lang, words: [{id, field, at, word, suggestions}]}",
+            params: "{lang?: string (z. B. de, de_AT, en_US; sonst Sprache der Umgebung), notes?: bool, suggestions?: number (Vorschläge je Wort, 5)} – liefert {lang, words: [{id, field: text|note|cell, row?, col?, at, word, suggestions}]}",
             enabled: always,
             undoable: false,
             run: |s, p| {
@@ -490,7 +504,7 @@ pub fn specs() -> Vec<CommandSpec> {
             label: "Wort ersetzen",
             menu: &["Überprüfen", "Rechtschreibung"],
             shortcut: None,
-            params: "{id?: Punkt, field?: text|note, at: number (Byte-Lage), word: string, with: string}",
+            params: "{id?: Punkt, field?: text|note|cell, row?, col? (Zelle bei cell), at: number (Byte-Lage), word: string, with: string}",
             enabled: always,
             undoable: true,
             run: |s, p| {
@@ -502,12 +516,71 @@ pub fn specs() -> Vec<CommandSpec> {
                     return Err(crate::engine::LOCKED.into());
                 }
                 let n = &mut s.map.nodes[id];
-                let t = if str_param(p, "field") == Some("note") { &mut n.note } else { &mut n.text };
-                if t.get(at..at.saturating_add(word.len())) != Some(word) {
-                    return Err("das Wort steht dort nicht mehr".into());
+                let put = |t: &mut String| {
+                    if t.get(at..at.saturating_add(word.len())) != Some(word) {
+                        return Err("das Wort steht dort nicht mehr".to_string());
+                    }
+                    t.replace_range(at..at + word.len(), with);
+                    Ok(json!({}))
+                };
+                match str_param(p, "field") {
+                    Some("cell") => {
+                        let place = |key: &str| p.get(key).and_then(Json::as_u64).map(|n| n as usize);
+                        let mut t = crate::table::Table::of(n).ok_or("der Punkt hat keine Tabelle")?;
+                        let cell = place("row").zip(place("col")).and_then(|(r, c)| t.cells.get_mut(r)?.get_mut(c));
+                        put(cell.ok_or("das Wort steht dort nicht mehr")?)?;
+                        t.store(n);
+                        Ok(json!({}))
+                    }
+                    Some("note") => put(&mut n.note),
+                    _ => put(&mut n.text),
                 }
-                t.replace_range(at..at + word.len(), with);
-                Ok(json!({}))
+            },
+        },
+        CommandSpec {
+            id: "spell.replaceAll",
+            label: "Wort überall ersetzen",
+            menu: &["Überprüfen", "Rechtschreibung"],
+            shortcut: None,
+            params: "{word: string, with: string} – ersetzt das Wort in allen Punkten, Notizen und Tabellen; liefert {replaced, topics, locked}: ersetzte Stellen, geänderte Punkte und übergangene gesperrte",
+            enabled: always,
+            undoable: true,
+            run: |s, p| {
+                let word = str_param(p, "word").map(str::trim).filter(|w| !w.is_empty()).ok_or("`word` fehlt")?;
+                let with = str_param(p, "with").ok_or("`with` fehlt")?;
+                let (mut replaced, mut topics, mut locked) = (0, 0, 0);
+                for id in s.map.preorder() {
+                    let shut = s.map.nodes[id].locked();
+                    let n = &mut s.map.nodes[id];
+                    let mut hits = 0;
+                    let mut change = |t: &mut String| {
+                        let at: Vec<usize> = words(t).into_iter().filter(|(_, w)| *w == word).map(|(at, _)| at).collect();
+                        hits += at.len();
+                        for at in at.iter().rev().filter(|_| !shut) {
+                            t.replace_range(*at..at + word.len(), with);
+                        }
+                        !at.is_empty() && !shut
+                    };
+                    change(&mut n.text);
+                    change(&mut n.note);
+                    if let Some(mut t) = crate::table::Table::of(n) {
+                        let own: Vec<(usize, usize)> = own_cells(&t).map(|(r, c, _)| (r, c)).collect();
+                        // jede Zelle, nicht nur bis zur ersten geänderten
+                        if own.into_iter().filter(|&(r, c)| change(&mut t.cells[r][c])).count() > 0 {
+                            t.store(n);
+                        }
+                    }
+                    match (hits, shut) {
+                        (0, _) => {}
+                        (_, true) => locked += 1,
+                        (_, false) => (replaced, topics) = (replaced + hits, topics + 1),
+                    }
+                }
+                match (replaced, locked) {
+                    (0, 0) => Err("das Wort kommt nicht vor".into()),
+                    (0, _) => Err(crate::engine::LOCKED.into()),
+                    _ => Ok(json!({"replaced": replaced, "topics": topics, "locked": locked})),
+                }
             },
         },
         CommandSpec {

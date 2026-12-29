@@ -3,7 +3,7 @@
 use super::*;
 
 mod basic;
-mod word;
+pub(super) mod word;
 mod writing;
 
 impl Mindfrei {

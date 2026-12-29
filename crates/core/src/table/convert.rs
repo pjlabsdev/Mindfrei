@@ -202,11 +202,18 @@ impl Table {
         let mut rest: Vec<Option<Vec<String>>> = rows.into_iter().map(Some).collect();
         out.extend(order.iter().filter_map(|&o| rest[o - from].take()));
         self.cells = out;
-        // Zellformat und Höhe wandern mit ihrer Zeile
         let mut to = vec![0usize; self.rows()];
         for (new, &old) in order.iter().enumerate() {
             to[old] = new + from;
         }
+        self.carry_rows(&to, from);
+        self.recalc();
+        Ok(())
+    }
+
+    /// Zellformat, Höhe und Formeln wandern mit ihrer Zeile; `to[alt]` ist die neue Zeile. Zeilen vor
+    /// `from` bleiben stehen.
+    fn carry_rows(&mut self, to: &[usize], from: usize) {
         for f in &mut self.fmt.fills {
             f.0 = to.get(f.0).copied().unwrap_or(f.0);
         }
@@ -217,8 +224,35 @@ impl Table {
         // eine Formel rechnet weiter mit den Zellen, die mit ihr gewandert sind
         let moved = |(r, c): (usize, usize)| (to.get(r).copied().filter(|_| r >= from).unwrap_or(r), c);
         self.fmt.move_refs(|a| Some(moved(a)), |a, b| Some(if a.0 == b.0 { (moved(a), moved(b)) } else { (a, b) }));
+    }
+
+    /// `rows` Zeilen ab `row` mit der Zeile darüber oder darunter tauschen; verbundene Zellen
+    /// bleiben dabei ganz. Liefert die neue erste Zeile, am Rand der Tabelle die alte.
+    pub fn move_rows(&mut self, row: usize, rows: usize, up: bool) -> Result<usize> {
+        let (n, last) = (self.rows(), row.saturating_add(rows.max(1)) - 1);
+        self.check_cell(last, 0)?;
+        let whole = |a: usize, b: usize| {
+            let (a, _, b, _) = self.fmt.grow((a, 0, b, self.cols() - 1));
+            (a, b + 1)
+        };
+        let (start, end) = whole(row, last);
+        if start != row || end != last + 1 || if up { start == 0 } else { end == n } {
+            return if start == row && end == last + 1 { Ok(row) } else { self.move_rows(start, end - start, up).map(|to| to + row - start) };
+        }
+        // die beiden Blöcke, die ihren Platz tauschen
+        let (a, b, c) = if up { (whole(start - 1, start - 1).0, start, end) } else { (start, end, whole(end, end).1) };
+        let mut to: Vec<usize> = (0..n).collect();
+        for (old, new) in to.iter_mut().enumerate().take(c).skip(a) {
+            *new = if old < b { old + (c - b) } else { old - (b - a) };
+        }
+        self.cells[a..c].rotate_left(b - a);
+        for m in &mut self.fmt.merges {
+            m.row = to[m.row];
+        }
+        self.fmt.lines_v = std::mem::take(&mut self.fmt.lines_v).into_iter().map(|((r, c), l)| ((to.get(r).copied().unwrap_or(r), c), l)).collect();
+        self.carry_rows(&to, 0);
         self.recalc();
-        Ok(())
+        Ok(to[start])
     }
 
     /// Tabelle als Text: Zellen durch `sep`, Zeilen durch Zeilenumbruch getrennt.

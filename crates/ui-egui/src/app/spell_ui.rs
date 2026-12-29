@@ -6,12 +6,22 @@ use mindfrei_core::spell;
 use std::cell::RefCell;
 use std::collections::HashMap;
 
+/// Wo ein Wort steht: im Punkt, in seiner Notiz oder in einer Zelle seiner Tabelle.
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+enum Place {
+    Text,
+    Note,
+    Cell(usize, usize),
+}
+
 /// Eine Fundstelle aus `spell::check_map`.
 #[derive(Clone)]
 struct Finding {
     id: NodeId,
-    note: bool,
+    place: Place,
     at: usize,
+    /// das wievielte Vorkommen dieses Wortes im Text, ab 0
+    nth: usize,
     word: String,
     sugg: Vec<String>,
 }
@@ -21,8 +31,14 @@ struct Finding {
 pub struct Spell {
     /// Fenster offen mit diesen Fundstellen (leer = keine Fehler)
     found: Option<Vec<Finding>>,
-    /// gewählter Vorschlag
-    pick: usize,
+    /// was für das Wort eingesetzt wird: ein Vorschlag oder selbst getippt
+    with: String,
+    /// das Feld dafür ist noch neu und bekommt die Schreibmarke
+    fresh: bool,
+    /// einmal ignorierte Stellen (Punkt, Ort, Vorkommen, Wort), bis das Fenster zugeht
+    skipped: Vec<(NodeId, Place, usize, String)>,
+    /// selbst getippte Wörter: Sie werden bis zum Schließen nicht gleich wieder beanstandet
+    typed: Vec<String>,
     /// verwendetes Wörterbuch bzw. Fehlermeldung
     lang: String,
     /// kein Wörterbuch da, also auch nichts geprüft
@@ -32,6 +48,10 @@ pub struct Spell {
 impl Spell {
     pub fn dialog_open(&self) -> bool {
         self.found.is_some()
+    }
+
+    fn skips(&self, f: &Finding) -> bool {
+        self.typed.contains(&f.word) || self.skipped.iter().any(|(id, place, nth, w)| (*id, *place, *nth) == (f.id, f.place, f.nth) && *w == f.word)
     }
 }
 
@@ -70,13 +90,17 @@ pub(super) fn forget() {
 
 /// Textaufbau für ein Eingabefeld mit roter Linie unter falsch geschriebenen Wörtern.
 pub(super) fn underline_job(text: &str, font: FontId, color: Color32, lang: &str, ignore: &[String], wrap: f32) -> LayoutJob {
-    mindfrei_core::watch::step("Rechtschreibung", || underlined(text, font, color, lang, ignore, wrap))
+    underline_format(text, TextFormat { font_id: font, color, ..Default::default() }, lang, ignore, wrap)
 }
 
-fn underlined(text: &str, font: FontId, color: Color32, lang: &str, ignore: &[String], wrap: f32) -> LayoutJob {
+/// Wie `underline_job` für Text mit eigener Gestaltung.
+pub(super) fn underline_format(text: &str, plain: TextFormat, lang: &str, ignore: &[String], wrap: f32) -> LayoutJob {
+    mindfrei_core::watch::step("Rechtschreibung", || underlined(text, plain, lang, ignore, wrap))
+}
+
+fn underlined(text: &str, plain: TextFormat, lang: &str, ignore: &[String], wrap: f32) -> LayoutJob {
     let mut job = LayoutJob::default();
-    let plain = TextFormat { font_id: font.clone(), color, ..Default::default() };
-    let bad = TextFormat { font_id: font, color, underline: Stroke::new(1.5, Color32::from_rgb(220, 40, 40)), ..Default::default() };
+    let bad = TextFormat { underline: Stroke::new(1.5, Color32::from_rgb(220, 40, 40)), ..plain.clone() };
     let mut pos = 0;
     for (at, w) in spell::words(text) {
         if is_wrong(lang, ignore, w) != Some(true) {
@@ -123,7 +147,10 @@ impl Mindfrei {
     /// Befehle der Oberfläche zur Rechtschreibung; `true`, wenn `id` hierher gehört.
     pub(super) fn run_spell(&mut self, id: &str) -> bool {
         match id {
-            "spell.dialog" => self.spell_scan(),
+            "spell.dialog" => {
+                self.spell = Spell::default();
+                self.spell_scan();
+            }
             "spell.toggle" => {
                 self.spell_check = !self.spell_check;
                 self.status = crate::i18n::tr(if self.spell_check { "Rechtschreibprüfung beim Schreiben an" } else { "Rechtschreibprüfung beim Schreiben aus" }).into();
@@ -153,17 +180,29 @@ impl Mindfrei {
         self.spell.unchecked = false;
         self.spell.lang = spell::lang_name(&sp.lang);
         let list = spell::check_map(&self.s.map, &sp, true, 6);
+        let mut seen: HashMap<(NodeId, Place, String), usize> = HashMap::new();
         let mut found: Vec<Finding> = list
             .iter()
             .filter_map(|j| {
+                let n = |key: &str| j[key].as_u64().map(|n| n as usize);
+                let place = match j["field"].as_str()? {
+                    "cell" => Place::Cell(n("row")?, n("col")?),
+                    "note" => Place::Note,
+                    _ => Place::Text,
+                };
+                let (id, word) = (n("id")?, j["word"].as_str()?.to_string());
+                let next = seen.entry((id, place, word.clone())).or_default();
+                *next += 1;
                 Some(Finding {
-                    id: j["id"].as_u64()? as usize,
-                    note: j["field"] == "note",
+                    id,
+                    place,
                     at: j["at"].as_u64()? as usize,
-                    word: j["word"].as_str()?.to_string(),
+                    nth: *next - 1,
+                    word,
                     sugg: j["suggestions"].as_array()?.iter().filter_map(|s| s.as_str().map(String::from)).collect(),
                 })
             })
+            .filter(|f| !self.spell.skips(f))
             .collect();
         if !self.no_topic() {
             let rank: HashMap<NodeId, usize> = self.s.map.preorder().into_iter().enumerate().map(|(i, id)| (id, i)).collect();
@@ -171,8 +210,10 @@ impl Mindfrei {
             let first = found.partition_point(|f| rank.get(&f.id).copied().unwrap_or(0) < here);
             found.rotate_left(first);
         }
+        // ohne Vorschlag steht das Wort selbst da und lässt sich verbessern
+        self.spell.with = found.first().map(|f| f.sugg.first().unwrap_or(&f.word).clone()).unwrap_or_default();
+        self.spell.fresh = true;
         self.spell.found = Some(found);
-        self.spell.pick = 0;
         if let Some(f) = self.spell.found.as_ref().and_then(|f| f.first()) {
             let id = f.id;
             self.reveal(id);
@@ -191,19 +232,26 @@ impl Mindfrei {
         let has = cur.is_some();
         let unchecked = self.spell.unchecked;
         let found_one = || gate(has, if unchecked { "Kein Wörterbuch gefunden" } else { "Keine Rechtschreibfehler gefunden." });
-        let can_change = found_one().and(cur.as_ref().is_some_and(|f| !f.sugg.is_empty()), "Für dieses Wort gibt es keinen Vorschlag");
-        let mut pick = self.spell.pick;
+        let mut with = std::mem::take(&mut self.spell.with);
         // ↑ und ↓ wählen den Vorschlag, ein Doppelklick übernimmt ihn gleich, wie in Word
-        if let Some(last) = cur.as_ref().and_then(|f| f.sugg.len().checked_sub(1)) {
+        if let Some(f) = cur.as_ref().filter(|f| !f.sugg.is_empty()) {
             let (up, down) = ctx.input_mut(|i| (i.count_and_consume_key(Modifiers::NONE, Key::ArrowUp), i.count_and_consume_key(Modifiers::NONE, Key::ArrowDown)));
-            pick = (pick + down).saturating_sub(up).min(last);
+            if up + down > 0 {
+                let to = match f.sugg.iter().position(|s| *s == with) {
+                    Some(i) => (i + down).saturating_sub(up),
+                    None => 0,
+                };
+                with = f.sugg[to.min(f.sugg.len() - 1)].clone();
+            }
         }
-        let mut taken = false;
+        let fresh = std::mem::take(&mut self.spell.fresh);
+        let mut act = None;
+        let better = cur.as_ref().is_some_and(|f| !with.trim().is_empty() && with.trim() != f.word);
+        let can_change = || found_one().and(better, "Tippen Sie zuerst, wie das Wort richtig heißt");
         let r = Dialog::new(tr("Rechtschreibung"))
-            .width(380.0)
-            .button_if("Ändern", if has { Role::Default } else { Role::Plain }, can_change)
-            .button_if("Ignorieren", Role::Plain, found_one())
-            .button_if("Hinzufügen", Role::Plain, found_one())
+            .width(480.0)
+            .button_if("Ändern", if has { Role::Default } else { Role::Plain }, can_change())
+            .button_if("Alle ändern", Role::Plain, can_change())
             // nichts (mehr) zu tun: Dann schließt auch die Eingabetaste
             .button("Schließen", if has { Role::Cancel } else { Role::Default })
             .show(ctx, |ui| {
@@ -218,59 +266,148 @@ impl Mindfrei {
                         ui.label(tr("Keine Rechtschreibfehler gefunden."));
                     }
                     Some(f) => {
-                        let ctx_text = if f.note { &self.s.map.nodes[f.id].note } else { &self.s.map.nodes[f.id].text };
-                        ui.label(crate::i18n::trf("Nicht im Wörterbuch ({} gefunden):", &[&found.len().to_string()]));
-                        ui.horizontal_wrapped(|ui| {
-                            let start = ctx_text[..f.at.min(ctx_text.len())].char_indices().rev().nth(30).map_or(0, |(i, _)| i);
-                            let end_at = (f.at + f.word.len()).min(ctx_text.len());
-                            let end = ctx_text[end_at..].char_indices().nth(30).map_or(ctx_text.len(), |(i, _)| end_at + i);
-                            ui.spacing_mut().item_spacing.x = 0.0;
-                            if ctx_text.is_char_boundary(start) && ctx_text.is_char_boundary(f.at) && ctx_text.is_char_boundary(end_at) && ctx_text.is_char_boundary(end) {
-                                ui.label(&ctx_text[start..f.at.min(ctx_text.len())]);
-                                ui.label(egui::RichText::new(&f.word).strong().color(ui.visuals().error_fg_color).underline());
-                                ui.label(&ctx_text[end_at..end]);
-                            } else {
-                                ui.label(egui::RichText::new(&f.word).strong());
-                            }
-                        });
-                        ui.add_space(6.0);
-                        ui.label(tr("Vorschläge:"));
-                        if f.sugg.is_empty() {
-                            ui.label(egui::RichText::new(tr("keine Vorschläge")).weak());
-                        }
-                        egui::Frame::group(ui.style()).show(ui, |ui| {
-                            ui.set_min_width(340.0);
-                            for (i, s) in f.sugg.iter().enumerate() {
-                                let r = ui.selectable_label(pick == i, s);
-                                if r.clicked() {
-                                    pick = i;
+                        let n = &self.s.map.nodes[f.id];
+                        let ctx_text = match f.place {
+                            Place::Text => n.text.as_str(),
+                            Place::Note => n.note.as_str(),
+                            Place::Cell(r, c) => n.table.as_ref().and_then(|t| t.get(r)?.get(c)).map_or("", String::as_str),
+                        };
+                        let side = |ui: &mut egui::Ui, act: &mut Option<Act>, list: &[(&'static str, Act)]| {
+                            ui.vertical(|ui| {
+                                for (label, a) in list {
+                                    if ui.add(egui::Button::new(tr(label)).min_size(vec2(SIDE, 26.0))).clicked() {
+                                        *act = Some(*a);
+                                    }
                                 }
-                                taken |= r.double_clicked();
-                            }
+                            });
+                        };
+                        ui.label(crate::i18n::trf("Nicht im Wörterbuch ({} gefunden):", &[&found.len().to_string()]));
+                        ui.horizontal_top(|ui| {
+                            ui.vertical(|ui| {
+                                ui.set_width(LEFT);
+                                sentence(ui, ctx_text, f);
+                                ui.add_space(6.0);
+                                ui.label(tr("Ändern in:"));
+                                let field = ui.add(egui::TextEdit::singleline(&mut with).desired_width(LEFT));
+                                if fresh {
+                                    super::dialog::focus_all(ui.ctx(), &field);
+                                }
+                                ui.add_space(6.0);
+                                ui.label(tr("Vorschläge:"));
+                                if f.sugg.is_empty() {
+                                    ui.label(egui::RichText::new(tr("keine Vorschläge")).weak());
+                                    return;
+                                }
+                                egui::Frame::group(ui.style()).show(ui, |ui| {
+                                    ui.set_width(LEFT - 14.0);
+                                    for s in &f.sugg {
+                                        let r = ui.selectable_label(with == *s, s);
+                                        if r.clicked() {
+                                            with = s.clone();
+                                        }
+                                        if r.double_clicked() {
+                                            act = Some(Act::Change);
+                                        }
+                                    }
+                                });
+                            });
+                            ui.add_space(8.0);
+                            side(ui, &mut act, &[("Einmal ignorieren", Act::Skip), ("Alle ignorieren", Act::Ignore), ("Hinzufügen", Act::Learn)]);
                         });
                     }
                 }
             });
-        self.spell.pick = pick;
+        let act = match () {
+            _ if r.is("Ändern") => Some(Act::Change),
+            _ if r.is("Alle ändern") => Some(Act::ChangeAll),
+            _ => act,
+        };
+        self.spell.with = with;
         if r.cancel || r.is("Schließen") {
-            self.spell.found = None;
+            self.spell = Spell::default();
             return;
         }
-        let Some(f) = cur else { return };
-        if r.is("Ändern") || taken {
-            if let Some(with) = f.sugg.get(pick).or(f.sugg.first()).cloned() {
-                self.exec("spell.replace", json!({"id": f.id, "field": if f.note { "note" } else { "text" }, "at": f.at, "word": f.word, "with": with}));
-            }
-            self.spell_scan();
-        } else if r.is("Ignorieren") {
-            self.exec("spell.ignore", json!({"word": f.word}));
-            self.spell_scan();
-        } else if r.is("Hinzufügen") {
-            self.exec("spell.learn", json!({"word": f.word}));
-            forget();
-            self.spell_scan();
+        if let (Some(f), Some(act)) = (cur, act) {
+            self.spell_act(&f, act);
         }
     }
+
+    /// Führt eine Schaltfläche des Fensters aus und sucht die nächste Stelle.
+    fn spell_act(&mut self, f: &Finding, act: Act) {
+        let with = self.spell.with.trim().to_string();
+        let done = match act {
+            Act::Change => {
+                let mut p = json!({"id": f.id, "at": f.at, "word": f.word, "with": with});
+                match f.place {
+                    Place::Text => {}
+                    Place::Note => p["field"] = json!("note"),
+                    Place::Cell(r, c) => (p["field"], p["row"], p["col"]) = (json!("cell"), json!(r), json!(c)),
+                }
+                self.exec("spell.replace", p).is_some()
+            }
+            Act::ChangeAll => {
+                let out = self.exec("spell.replaceAll", json!({"word": f.word, "with": with}));
+                let count = |key: &str| out.as_ref().and_then(|o| o[key].as_u64()).unwrap_or(0) as usize;
+                if count("locked") > 0 {
+                    self.left_out("Alle ändern", count("locked"), count("locked") + count("topics"), gates::LOCKED);
+                }
+                out.is_some()
+            }
+            Act::Skip => {
+                self.spell.skipped.push((f.id, f.place, f.nth, f.word.clone()));
+                false
+            }
+            Act::Ignore => {
+                self.exec("spell.ignore", json!({"word": f.word}));
+                false
+            }
+            Act::Learn => {
+                self.exec("spell.learn", json!({"word": f.word}));
+                forget();
+                false
+            }
+        };
+        if done {
+            // die übrigen Vorkommen rücken auf
+            for s in &mut self.spell.skipped {
+                if (s.0, s.1, &s.3) == (f.id, f.place, &f.word) && s.2 > f.nth {
+                    s.2 -= 1;
+                }
+            }
+            if !f.sugg.contains(&with) {
+                self.spell.typed.extend(spell::words(&with).into_iter().map(|(_, w)| w.to_string()));
+            }
+        }
+        self.spell_scan();
+    }
+}
+
+/// Breite links (Satz, Feld, Vorschläge) und der Schaltflächen rechts daneben
+const LEFT: f32 = 320.0;
+const SIDE: f32 = 130.0;
+
+/// Was im Fenster mit dem gefundenen Wort geschieht.
+#[derive(Clone, Copy)]
+enum Act {
+    Change,
+    ChangeAll,
+    Skip,
+    Ignore,
+    Learn,
+}
+
+/// Die Fundstelle mit etwas Text davor und dahinter, das Wort hervorgehoben. Hat sich der Text
+/// inzwischen geändert (andere Person, MCP), steht nur das Wort da.
+fn sentence(ui: &mut egui::Ui, text: &str, f: &Finding) {
+    let (before, after) = text.get(..f.at).zip(text.get(f.at + f.word.len()..)).unwrap_or_default();
+    let start = before.char_indices().rev().nth(30).map_or(0, |(i, _)| i);
+    let end = after.char_indices().nth(30).map_or(after.len(), |(i, _)| i);
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing.x = 0.0;
+        ui.label(&before[start..]);
+        ui.label(egui::RichText::new(&f.word).strong().color(ui.visuals().error_fg_color).underline());
+        ui.label(&after[..end]);
+    });
 }
 
 #[cfg(test)]

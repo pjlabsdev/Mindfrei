@@ -188,6 +188,20 @@ pub fn specs() -> Vec<CommandSpec> {
             },
         },
         CommandSpec {
+            id: "table.moveRows",
+            label: "Zeilen verschieben",
+            menu: &["Tabelle"],
+            shortcut: None,
+            params: "{id|path|find?, row, rows?: n (Standard 1), up?: bool (sonst nach unten)} – tauscht mit der Nachbarzeile; liefert {row}: die neue erste Zeile, am Rand der Tabelle die alte",
+            enabled: always,
+            undoable: true,
+            run: |s, p| {
+                let (row, rows) = (need(p, "row")?, usize_param(p, "rows")?.unwrap_or(1));
+                let up = p.get("up").and_then(Json::as_bool) == Some(true);
+                with_table(s, p, |t| Ok(json!({"row": t.move_rows(row, rows, up)?})))
+            },
+        },
+        CommandSpec {
             id: "table.transpose",
             label: "Zeilen und Spalten tauschen",
             menu: &["Tabelle"],

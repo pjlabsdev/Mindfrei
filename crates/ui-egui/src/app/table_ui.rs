@@ -106,6 +106,11 @@ pub(in crate::app) struct PenLine {
 /// Zustand der Tabellenbearbeitung.
 pub(in crate::app) struct TableUi {
     pub cur: Option<Cursor>,
+    /// Menütaste gedrückt: das Rechtsklickmenü öffnet sich an der Zelle
+    pub(super) menu_key: bool,
+    pub(super) menu_at: Option<Pos2>,
+    /// falsch geschriebenes Wort, für das das Rechtsklickmenü offen ist, mit Vorschlägen
+    pub(super) menu_word: Option<(std::ops::Range<usize>, String, Vec<String>)>,
     pub(super) drag: Option<Drag>,
     pub dlg: Option<TableDlg>,
     /// fehlende Rahmenlinien gestrichelt zeigen (Gitternetzlinien anzeigen)
@@ -127,6 +132,9 @@ impl Default for TableUi {
     fn default() -> Self {
         TableUi {
             cur: None,
+            menu_key: false,
+            menu_at: None,
+            menu_word: None,
             drag: None,
             dlg: None,
             gridlines: true,

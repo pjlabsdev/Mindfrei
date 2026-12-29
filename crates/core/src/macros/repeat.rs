@@ -21,6 +21,28 @@ impl Last {
     }
 }
 
+/// Derselbe Schritt für andere Zellen: `cells` nennt die Zellen, die an die Stelle der alten treten.
+fn at_cells(step: &Step, cells: &Json) -> Step {
+    let mut step = step.clone();
+    if !step.cmd.starts_with("table.") {
+        return step;
+    }
+    if let Some(o) = step.params.as_object_mut() {
+        // „darunter“ und „rechts“ gelten hinter der letzten Zelle
+        let after = o.get("after").and_then(Json::as_bool) == Some(true);
+        let n = |key: &str| cells.get(key).and_then(Json::as_u64);
+        for (key, size) in [("row", "rows"), ("col", "cols")] {
+            if let (true, Some(at)) = (o.contains_key(key), n(key)) {
+                o.insert(key.into(), json!(if after { at + n(size).unwrap_or(1).max(1) - 1 } else { at }));
+            }
+            if let (true, Some(size_now)) = (o.contains_key(size), n(size)) {
+                o.insert(size.into(), json!(size_now));
+            }
+        }
+    }
+    step
+}
+
 /// Der Befehl ohne das Thema, an dem er hing; `None`, wenn er an keinem hängt oder nichts ändert.
 fn step(cmd: &str, params: &Json) -> Option<Step> {
     if !allowed(cmd) || cmd == "edit.copy" || for_map(cmd) || own_id(cmd) {
@@ -85,7 +107,7 @@ impl Session {
 }
 
 pub(super) fn spec() -> CommandSpec {
-    cmd!("edit.repeat", "Letzten Schritt wiederholen", ["Start", "Verlauf"], Some("F4"), "{id|path|find?: Thema, ids?: [id|path]} – den letzten Befehl an einem Thema (Format, neues Thema, Symbol …) an diesem noch einmal ausführen", can_repeat, |s, p| {
+    cmd!("edit.repeat", "Letzten Schritt wiederholen", ["Start", "Verlauf"], Some("F4"), "{id|path|find?: Thema, ids?: [id|path], cells?: {row, col, rows?, cols?} (Zellen einer Tabelle statt der vorigen)} – den letzten Befehl an einem Thema (Format, neues Thema, Symbol …) an diesem noch einmal ausführen", can_repeat, |s, p| {
         if s.recorder.is_some() {
             return Err("Während der Aufnahme eines Makros lässt sich kein Schritt wiederholen".into());
         }
@@ -107,7 +129,8 @@ pub(super) fn spec() -> CommandSpec {
             focus = start;
             topics += 1;
             for step in &last.steps {
-                focus = play::one(s, step, focus)?;
+                let moved = p.get("cells").map(|c| at_cells(step, c));
+                focus = play::one(s, moved.as_ref().unwrap_or(step), focus)?;
             }
         }
         s.ui_requests.truncate(requests);

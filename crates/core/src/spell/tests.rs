@@ -75,6 +75,41 @@ fn replace_and_ignore_commands() {
 }
 
 #[test]
+fn a_word_is_replaced_everywhere_in_one_step() {
+    let mut s = crate::engine::Session::new(Map::new("Tset"));
+    let r = s.map.root;
+    let a = s.map.add_child(r, "Tset und Tsetreihe, Tset");
+    let b = s.map.add_child(r, "Tset");
+    s.map.nodes[a].note = "ein Tset".into();
+    s.execute("node.lock", json!({"id": b})).unwrap();
+    let steps = s.undo.len();
+    let out = s.execute("spell.replaceAll", json!({"word": "Tset", "with": "Test"})).unwrap();
+    assert_eq!(out, json!({"replaced": 4, "topics": 2, "locked": 1}));
+    assert_eq!((s.map.nodes[r].text.as_str(), s.map.nodes[a].text.as_str(), s.map.nodes[a].note.as_str()), ("Test", "Test und Tsetreihe, Test", "ein Test"));
+    assert_eq!((s.map.nodes[b].text.as_str(), s.undo.len()), ("Tset", steps + 1));
+    assert!(s.execute("spell.replaceAll", json!({"word": "Tset", "with": "Test"})).is_err(), "nur noch gesperrt");
+    assert!(s.execute("spell.replaceAll", json!({"word": "fehlt", "with": "da"})).is_err());
+}
+
+/// Tabellen gehören zur Map; Ergebnisse von Formeln prüft niemand.
+#[test]
+fn cells_are_checked_and_changed() {
+    preload("zz", "SET UTF-8\nTRY et\n", "3\nMitte\nTest\nein\n");
+    let mut s = crate::engine::Session::new(Map::new("Mitte"));
+    let id = s.map.add_child(s.map.root, "ein Test");
+    s.execute("node.table", json!({"id": id, "cells": [["Test", "ein Tset"], ["Tset", "3"]]})).unwrap();
+    let found = s.execute("spell.check", json!({"lang": "zz"})).unwrap()["words"].clone();
+    let list = found.as_array().unwrap();
+    assert_eq!(list.len(), 2, "{found}");
+    let f = &list[0];
+    assert_eq!((&f["field"], &f["row"], &f["col"], &f["at"]), (&json!("cell"), &json!(0), &json!(1), &json!(4)));
+    s.execute("spell.replace", json!({"id": id, "field": "cell", "row": 0, "col": 1, "at": 4, "word": "Tset", "with": "Test"})).unwrap();
+    assert!(s.execute("spell.replace", json!({"id": id, "field": "cell", "row": 9, "col": 1, "at": 4, "word": "Tset", "with": "Test"})).is_err());
+    assert_eq!(s.execute("spell.replaceAll", json!({"word": "Tset", "with": "Test"})).unwrap()["replaced"], 1);
+    assert_eq!(s.map.nodes[id].table.clone().unwrap(), [["Test", "ein Test"], ["Test", "3"]]);
+}
+
+#[test]
 fn dictionaries_have_readable_names() {
     for (code, name) in [
         ("de_AT", "Deutsch (Österreich)"),

@@ -48,6 +48,8 @@ struct Inner {
     at: usize,
     /// Punkte des Bildschirms je Einheit des Blatts; `None` = an das Fenster angepasst
     zoom: Option<f32>,
+    /// Rest des Mausrads bis zum nächsten Blatt
+    wheel: f32,
     /// letztes fertiges Bild; bleibt stehen, bis das nächste fertig ist
     shown: Option<(Option<Shot>, egui::TextureHandle)>,
     job: Option<(Shot, Receiver<Option<egui::ColorImage>>)>,
@@ -79,6 +81,9 @@ fn raster(svg: &str, room: (u32, u32)) -> Option<egui::ColorImage> {
 /// Kleinster und größter Zoom der Vorschau (1 = Originalgröße)
 #[cfg(not(target_arch = "wasm32"))]
 const ZOOM: std::ops::RangeInclusive<f32> = 0.1..=5.0;
+/// So weit dreht das Mausrad je Blatt; eine Raste sind meist 40 bis 50 Punkte
+#[cfg(not(target_arch = "wasm32"))]
+const WHEEL: f32 = 40.0;
 /// Freier Streifen um das Blatt
 #[cfg(not(target_arch = "wasm32"))]
 const AIR: f32 = 24.0;
@@ -99,7 +104,7 @@ pub(super) fn preview(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, size: Vec2, page
         let p = &mut app.export_preview.inner;
         // das alte Bild bleibt stehen, bis das neue fertig ist
         let shown = p.shown.take().map(|(_, t)| (None, t));
-        *p = Inner { key, at: p.at.min(Vec::len(&pages).saturating_sub(1)), zoom: p.zoom, shown: shown.filter(|_| error.is_none()), error, pages, job: None };
+        *p = Inner { key, at: p.at.min(Vec::len(&pages).saturating_sub(1)), zoom: p.zoom, wheel: 0.0, shown: shown.filter(|_| error.is_none()), error, pages, job: None };
     }
     let p = &mut app.export_preview.inner;
     let room = size - vec2(0.0, 32.0);
@@ -177,6 +182,7 @@ pub(super) fn preview(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, size: Vec2, page
         if ui.rect_contains_pointer(area) && (pinch - 1.0).abs() > 1e-3 {
             p.zoom_to(crate::app::notch::zoomed(ui.ctx(), z / full).unwrap_or(z / full * pinch), full);
         }
+        p.turn(ui, area);
         bar(p, ui, k, room, page, z, full);
     });
 }
@@ -185,6 +191,33 @@ pub(super) fn preview(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, size: Vec2, page
 impl Inner {
     fn zoom_to(&mut self, z: f32, full: f32) {
         self.zoom = Some(z.clamp(*ZOOM.start(), *ZOOM.end()) * full);
+    }
+
+    /// Blättern wie in Word: Bild auf/ab, Strg+Pos1/Ende und das Mausrad über dem ganzen Blatt.
+    fn turn(&mut self, ui: &Ui, area: Rect) {
+        let last = self.pages.len().saturating_sub(1);
+        if last == 0 || ui.ctx().text_edit_focused() || egui::Popup::is_any_open(ui.ctx()) {
+            return;
+        }
+        let hit = |m, k| ui.input_mut(|i| i.consume_key(m, k));
+        if hit(Modifiers::NONE, Key::PageDown) {
+            self.at += 1;
+        } else if hit(Modifiers::NONE, Key::PageUp) {
+            self.at = self.at.saturating_sub(1);
+        } else if hit(Modifiers::COMMAND, Key::Home) {
+            self.at = 0;
+        } else if hit(Modifiers::COMMAND, Key::End) {
+            self.at = last;
+        }
+        // vergrößert verschiebt das Mausrad das Blatt
+        if self.zoom.is_none() && ui.rect_contains_pointer(area) {
+            self.wheel += ui.input_mut(|i| std::mem::take(&mut i.smooth_scroll_delta.y));
+            while self.wheel.abs() >= WHEEL {
+                self.at = if self.wheel < 0.0 { self.at + 1 } else { self.at.saturating_sub(1) };
+                self.wheel -= WHEEL.copysign(self.wheel);
+            }
+        }
+        self.at = self.at.min(last);
     }
 }
 
@@ -203,7 +236,12 @@ fn bar(p: &mut Inner, ui: &mut Ui, k: &Tok, room: Vec2, page: Vec2, z: f32, full
             if small(ui, k, Icon::Previous, "", "Vorige Seite", false, gate(p.at > 0, "Das ist die erste Seite")).clicked() {
                 p.at -= 1;
             }
-            ui.label(RichText::new(crate::i18n::trf("{} von {}", &[&(p.at + 1), &n])).size(13.0).color(k.text));
+            // die Zahl lässt sich wie in Word auch eintippen
+            let mut at = p.at + 1;
+            let r = crate::app::syslook::spin(ui, &mut at, 1..=n, 1.0, 52.0, |d| d);
+            r.accessible_name(tr("Seite"));
+            p.at = at.clamp(1, n) - 1;
+            ui.label(RichText::new(crate::i18n::trf("von {}", &[&n])).size(13.0).color(k.text));
             if small(ui, k, Icon::Next, "", "Nächste Seite", false, gate(p.at + 1 < n, "Das ist die letzte Seite")).clicked() {
                 p.at += 1;
             }

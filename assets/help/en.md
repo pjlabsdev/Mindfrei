@@ -286,6 +286,7 @@ A **callout** is a speech bubble on the topic for short remarks. Callouts get th
 - **Resizing:** drag the lines between rows or columns. Double-click a column line to fit the width to the contents.
 - **Inserting and deleting:** the ⊕ at the edge of the table, a right-click or the **Table layout** tab. Backspace deletes selected entire rows or columns, `Delete` only clears the cells.
 - **Formatting:** while a table is selected, the **Table design** tab offers styles, shading and borders. Bold, italic, underline, font size, colour and alignment on the Home tab apply to the selected cells.
+- **Moving rows:** `Alt+Shift+↑` and `Alt+Shift+↓` (Mac: `⌃⇧↑`, `⌃⇧↓`) move the current row or the selected rows up or down. `F4` repeats the last step on the cells you are in. `Shift+Page Down` selects to the end of the column, `Alt+Shift+End` to the end of the row. A misspelled word in a cell is underlined in red; right-click it or press `Shift+F10` for suggestions.
 - **Calculating:** **Table layout › Formula**, for example `=SUM(ABOVE)` or `=B2*C2`. `F9` recalculates.
 
 > `Esc` leaves the table and selects the topic again.
@@ -659,11 +660,11 @@ For PDF, for printing and for images with **As a whole sheet with paper size, fr
 - **Drawing frame** and **title block:** template, fields, position and sheets, as for the mind map.
 - **The same for all pages of the file:** when cleared, each page of the file keeps its own setup.
 
-Below the preview you can zoom in and out, show the page width or choose **Fit to window**. `⌘` and the mouse wheel zoom as well.
+Below the preview you can zoom in and out, show the page width or choose **Fit to window**. `⌘` and the mouse wheel zoom as well. With several sheets, turn the pages with the mouse wheel, with `Page Up` and `Page Down`, or type the page number.
 
 ## Printing
 
-**File › Print** (`⌘P`) shows what is printed, along with paper size, orientation, margin, scale, background, title block and frame with a preview. **Print** sends the pages straight to the chosen printer; the number of **Copies** is next to it. Under **Print job** you set two-sided printing, collation, color or black and white, and the paper in the printer; **Printer properties** opens the system's settings. Under **Page size** you choose whether pages that are too large are scaled down, all pages are fitted to the paper, or everything is printed at actual size.
+**File › Print** (`⌘P`) shows what is printed, along with paper size, orientation, margin, scale, background, title block and frame with a preview. **Print** sends the pages straight to the chosen printer; the number of **Copies** is next to it. Under **Print job** you set two-sided printing, collation, color or black and white, and the paper in the printer; **Printer properties** opens the system's settings. Under **Page size** you choose whether pages that are too large are scaled down, all pages are fitted to the paper, or everything is printed at actual size. After `⌘P`, `Enter` is enough to print.
 
 **Open in the PDF viewer …** shows the pages in the system's program, where all settings of the printer are available. `⌘P` does the same when the print page is already open.
 
@@ -680,9 +681,9 @@ Below the preview you can zoom in and out, show the page width or choose **Fit t
 
 ## Spelling
 
-- **Review › Spelling** (`F7`) checks the whole map and suggests corrections.
+- **Review › Spelling** (`F7`) checks the whole map and suggests corrections. In the window, correct the word yourself or pick a suggestion with `↑` and `↓`. **Change** applies to this place, **Change all** to the whole map including notes. **Ignore once** skips only this place, **Ignore all** the word in this file.
 - **Check as you type** underlines misspelled words in red while you edit. You can switch it on and off under **Settings › Spelling**, also with the small arrow at the corner of the group.
-- **Right-click while typing** on an underlined word to see suggestions. Click one to replace the word. Below them are **Ignore**, **Add to dictionary** and the clipboard.
+- **Right-click while typing** on an underlined word to see suggestions. Click one to replace the word. Below them are **Ignore all**, **Add to dictionary** and the clipboard.
 - Mindfrei uses the dictionaries installed on the system (Hunspell, for example from LibreOffice). On a Mac it also works without them: the system itself then checks, as in Mail and Notes. You choose the dictionary under **Review › Language**. Words you add go into your personal dictionary.
 - **Synonyms:** right-click a word while typing to see other words with the same meaning; click one to use it. **Review › Synonyms** (`⇧F7`) shows them all. If the thesaurus for your language is missing, download it there; after that Mindfrei only searches on your computer.
 - **Word count** gives the topics, words and characters of the whole map or of the selected topics. **Read aloud** (`⌃⌥Space`) reads with the system voice: the whole map if the central topic is selected, otherwise the selected topics and their subtopics. Collapsed branches stay silent, the selection moves along, and `Esc` stops it. The language follows **Review › Language**. Linux needs the package speech-dispatcher or espeak-ng. Set the reading speed under **Reading speed**.

@@ -173,9 +173,9 @@ mod tests {
     }
 
     /// Diese nennen im Fehler, was sie außer dem Punkt noch brauchen
-    const NEED_MORE: [&str; 14] = [
-        "edit.paste", "node.table", "node.split", "node.merge", "node.alignFree", "page.switch", "sheet.export", "spell.ignore", "table.case",
-        "table.deleteCells", "table.insertCells", "table.quick", "table.sort", "text.format",
+    const NEED_MORE: [&str; 16] = [
+        "edit.paste", "node.table", "node.split", "node.merge", "node.alignFree", "page.switch", "sheet.export", "spell.ignore", "spell.replaceAll", "table.case",
+        "table.deleteCells", "table.insertCells", "table.moveRows", "table.quick", "table.sort", "text.format",
     ];
     /// Wörterbuch, Zeichenkern und Zotero gibt es im Test nicht
     const NOT_HERE: [&str; 3] = ["grid.align", "source.zotero", "spell.check"];

@@ -91,6 +91,8 @@ pub use crate::templates::TEMPLATES;
 struct Out {
     close: bool,
     page: Option<Page>,
+    /// Seite gerade erst geöffnet und noch nichts angesteuert: das wichtigste Feld bekommt den Fokus
+    fresh: bool,
     /// das ganze Programm, mit allen Fenstern
     #[cfg(not(target_arch = "wasm32"))]
     quit: bool,
@@ -104,12 +106,35 @@ pub(super) fn stays_for(id: &str) -> bool {
         || ["file.print", "file.reveal", "file.copyPath", "file.autosave", "help.manual", "help.update", "view.darkMode", "window.minimize", "window.next", "window.prev", "app.quit", "app.close"].contains(&id)
 }
 
+/// Zeigt dieses Bild die Seite zum ersten Mal, seit sie offen ist?
+fn just_opened(ctx: &egui::Context, page: Page) -> bool {
+    let (id, now) = (egui::Id::unique("pj_backstage_open"), ctx.cumulative_frame_nr());
+    ctx.data_mut(|d| {
+        let last: Option<(Page, u64, u64)> = d.get_temp(id);
+        let since = last.filter(|l| l.0 == page && l.1 + 1 >= now).map_or(now, |l| l.2);
+        d.insert_temp(id, (page, now, since));
+        since == now
+    })
+}
+
+/// Rahmen um das mit Tabulator oder Pfeiltasten angesteuerte Element: Zeilen, Kacheln und
+/// Vorschaubilder malen sich hier selbst und zeigten sonst nicht, was die Eingabetaste auslöst.
+fn focus_ring(root: &Ui, k: &Tok) {
+    let ctx = root.ctx();
+    let Some(id) = ctx.memory(|m| m.focused().filter(|_| m.focused_via().is_some_and(|d| d != egui::FocusDirection::None))) else { return };
+    if ctx.text_edit_focused() {
+        return;
+    }
+    let Some(r) = ctx.viewport(|v| v.this_pass.widgets.get(id).filter(|w| w.layer_id == root.layer_id()).map(|w| w.interact_rect)) else { return };
+    ctx.layer_painter(root.layer_id()).rect_stroke(r.shrink(1.0), 5.0, Stroke::new(2.0, k.text), StrokeKind::Inside);
+}
+
 pub fn show(app: &mut Mindfrei, root: &mut Ui) {
     let Some(page) = app.backstage else { return };
     let list = egui::Popup::is_any_open(root.ctx());
     let k = Tok::of(app.theme());
     let t = app.theme().clone();
-    let mut out = Out::default();
+    let mut out = Out { fresh: just_opened(root.ctx(), page) && !ui_has_focus(root), ..Default::default() };
     if page != Page::Export {
         app.exported = None;
     }
@@ -215,6 +240,7 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
         });
     });
 
+    focus_ring(root, &k);
     if !ui_has_focus(root) && root.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape)) {
         // eine offene Liste schließt zuerst, die Seite erst beim nächsten Mal
         out.close |= !list;
@@ -232,3 +258,5 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
     }
 }
 
+#[cfg(test)]
+mod tests;

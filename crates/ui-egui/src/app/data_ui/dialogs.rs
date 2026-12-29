@@ -365,7 +365,7 @@ impl Mindfrei {
                     let hint = if *key == "title" { placeholder.as_str() } else { "" };
                     let edit = if *key == "comments" { TextEdit::multiline(f).desired_rows(3) } else { TextEdit::singleline(f) };
                     let r = ui.add(edit.hint_text(hint).desired_width(300.0).char_limit(2000));
-                    if *key == "author" {
+                    if *key == "title" {
                         dialog::first_field(ui, &r);
                     }
                 });

@@ -286,6 +286,7 @@ Um **balão** é um balão de fala junto ao tópico para observações curtas. B
 - **Redimensionar:** arraste as linhas entre linhas ou colunas. Um clique duplo na linha de uma coluna ajusta a largura ao conteúdo.
 - **Inserir e excluir:** o ⊕ na borda da tabela, um clique com o botão direito ou a guia **Layout da tabela**. Backspace exclui as linhas ou colunas inteiras selecionadas, `Delete` apenas esvazia as células.
 - **Formatar:** enquanto uma tabela está selecionada, a guia **Design da tabela** oferece estilos, sombreamento e bordas. Negrito, itálico, sublinhado, tamanho, cor e alinhamento da guia Início valem para as células selecionadas.
+- **Mover linhas:** `Alt+Shift+↑` e `Alt+Shift+↓` (Mac: `⌃⇧↑`, `⌃⇧↓`) movem para cima ou para baixo a linha atual ou as linhas selecionadas. `F4` repete o último passo nas células em que você está. `Shift+Page Down` seleciona até o fim da coluna, `Alt+Shift+End` até o fim da linha. Uma palavra com erro em uma célula aparece sublinhada em vermelho; o clique direito ou `Shift+F10` mostra sugestões.
 - **Calcular:** **Layout da tabela › Fórmula**, por exemplo `=SUM(ABOVE)` ou `=B2*C2`. `F9` recalcula.
 
 > `Esc` sai da tabela e seleciona o tópico novamente.
@@ -659,11 +660,11 @@ No PDF, na impressão e em imagens com **Como folha inteira com tamanho de papel
 - **Moldura e carimbo:** modelo, campos, posição e folhas, como no mapa mental.
 - **Igual para todas as páginas do arquivo:** desativado, cada página do arquivo mantém a própria configuração.
 
-Abaixo da pré-visualização você amplia e reduz a folha, mostra a largura da página ou escolhe **Ajustar à janela**. `⌘` e a roda do mouse também mudam o zoom.
+Abaixo da pré-visualização você amplia e reduz a folha, mostra a largura da página ou escolhe **Ajustar à janela**. `⌘` e a roda do mouse também mudam o zoom. Com várias folhas, vire as páginas com a roda do mouse, com `Page Up` e `Page Down`, ou digite o número da página.
 
 ## Imprimir
 
-**Arquivo › Imprimir** (`⌘P`) mostra o que será impresso, além de tamanho do papel, orientação, margem, escala, fundo, carimbo e moldura com pré-visualização. **Imprimir** envia as páginas diretamente para a impressora escolhida; ao lado fica o número de **Cópias**. Em **Trabalho de impressão** você ajusta a impressão frente e verso, o agrupamento, cores ou preto e branco e o papel na impressora; **Propriedades da impressora** abre as configurações do sistema. Em **Tamanho da página** você escolhe se páginas grandes demais são reduzidas, se todas são ajustadas ao papel ou se são impressas em tamanho real.
+**Arquivo › Imprimir** (`⌘P`) mostra o que será impresso, além de tamanho do papel, orientação, margem, escala, fundo, carimbo e moldura com pré-visualização. **Imprimir** envia as páginas diretamente para a impressora escolhida; ao lado fica o número de **Cópias**. Em **Trabalho de impressão** você ajusta a impressão frente e verso, o agrupamento, cores ou preto e branco e o papel na impressora; **Propriedades da impressora** abre as configurações do sistema. Em **Tamanho da página** você escolhe se páginas grandes demais são reduzidas, se todas são ajustadas ao papel ou se são impressas em tamanho real. Depois de `⌘P`, basta `Enter` para imprimir.
 
 **Abrir no leitor de PDF …** mostra as páginas no programa do sistema, onde estão todas as configurações da impressora. `⌘P` faz o mesmo quando a página de impressão já está aberta.
 
@@ -680,9 +681,9 @@ Abaixo da pré-visualização você amplia e reduz a folha, mostra a largura da 
 
 ## Ortografia
 
-- **Revisão › Ortografia** (`F7`) verifica o mapa inteiro e sugere correções.
+- **Revisão › Ortografia** (`F7`) verifica o mapa inteiro e sugere correções. Na janela, corrija a palavra você mesmo ou escolha uma sugestão com `↑` e `↓`. **Alterar** vale para este lugar, **Alterar todas** para o mapa inteiro, incluindo as notas. **Ignorar uma vez** pula só este lugar, **Ignorar todas** a palavra neste arquivo.
 - **Verificar ao digitar** sublinha em vermelho as palavras com erro durante a edição. Pode ser ligado e desligado em **Configurações › Ortografia**, também pela seta pequena do grupo.
-- **Clicar com o botão direito ao digitar** numa palavra sublinhada mostra sugestões. Um clique numa delas substitui a palavra. Abaixo estão **Ignorar**, **Adicionar ao dicionário** e a área de transferência.
+- **Clicar com o botão direito ao digitar** numa palavra sublinhada mostra sugestões. Um clique numa delas substitui a palavra. Abaixo estão **Ignorar todas**, **Adicionar ao dicionário** e a área de transferência.
 - O Mindfrei usa os dicionários instalados no sistema (Hunspell, por exemplo do LibreOffice). No Mac também funciona sem eles: o próprio sistema verifica, como no Mail e nas Notas. O dicionário é escolhido em **Revisão › Idioma**. Palavras que você adiciona vão para o seu dicionário pessoal.
 - **Sinônimos:** clicar com o botão direito numa palavra ao digitar mostra outras com o mesmo significado; um clique a substitui. **Revisão › Sinônimos** (`⇧F7`) mostra todas. Se faltar o dicionário de sinônimos do seu idioma, baixe-o ali; depois, o Mindfrei procura apenas no seu computador.
 - **Contar palavras** informa os tópicos, palavras e caracteres do mapa inteiro ou dos tópicos selecionados. **Ler em voz alta** (`⌃⌥Espaço`) lê com a voz do sistema: o mapa inteiro se o tópico central estiver selecionado; caso contrário, os tópicos selecionados com seus subtópicos. O que está recolhido não é lido, a seleção acompanha a leitura e `Esc` a interrompe. O idioma é o de **Revisão › Idioma**. No Linux é preciso o pacote speech-dispatcher ou espeak-ng. A velocidade de leitura é ajustada em **Velocidade de leitura**.

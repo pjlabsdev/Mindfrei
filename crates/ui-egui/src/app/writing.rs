@@ -77,7 +77,7 @@ impl Mindfrei {
         });
     }
 
-    fn run_while_writing(&mut self, id: &str) {
+    pub(super) fn run_while_writing(&mut self, id: &str) {
         let Some(Edit { id: node, text, created, .. }) = self.edit.as_ref().filter(|_| id != "node.link") else {
             self.commit_edit();
             return self.run(id);

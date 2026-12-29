@@ -53,8 +53,12 @@ impl Mindfrei {
             strikethrough: if look.strike { line } else { Stroke::NONE },
             ..Default::default()
         };
+        let live = self.spell_live();
         let mut layouter = |ui: &egui::Ui, buf: &dyn egui::TextBuffer, wrap: f32| {
-            let mut job = egui::text::LayoutJob::single_section(buf.as_str().to_string(), format.clone());
+            let mut job = match &live {
+                Some((lang, ignore)) => spell_ui::underline_format(buf.as_str(), format.clone(), lang, ignore, wrap),
+                None => egui::text::LayoutJob::single_section(buf.as_str().to_string(), format.clone()),
+            };
             job.wrap.max_width = wrap + 0.6 * z;
             job.halign = align.x();
             job.keep_trailing_whitespace = true;

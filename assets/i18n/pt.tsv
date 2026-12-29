@@ -3219,7 +3219,13 @@ Nicht im Wörterbuch ({} gefunden):	Fora do dicionário ({} encontradas):
 Vorschläge:	Sugestões:
 keine Vorschläge	sem sugestões
 Ändern	Alterar
-Ignorieren	Ignorar
+Ändern in:	Alterar para:
+Alle ändern	Alterar todas
+Einmal ignorieren	Ignorar uma vez
+Alle ignorieren	Ignorar todas
+Tippen Sie zuerst, wie das Wort richtig heißt	Digite primeiro a grafia correta
+Wort überall ersetzen	Substituir palavra em todo lugar
+das Wort kommt nicht vor	a palavra não ocorre
 Bild bearbeiten	Editar imagem
 Bildgröße	Tamanho da imagem
 Bildposition	Posição da imagem
@@ -3831,6 +3837,7 @@ PDF-Dokument	Documento PDF
 Nur die zuletzt gezeigte	Somente a última exibida
 Zielordner für den Stapelexport	Pasta de destino da exportação em lote
 {} von {}	{} de {}
+von {}	de {}
 bis	até
 Beginn	Início
 GIF-Bild	Imagem GIF
@@ -5031,7 +5038,6 @@ Es ist nichts ausgewählt. Zuerst einen Punkt anklicken.	Nada está selecionado.
 Es ist noch kein Datum eingetragen	Nenhuma data foi informada ainda
 Es ist noch kein Schritt aufgezeichnet	Nenhum passo foi gravado ainda
 Freie Themen haben keine Reihenfolge, sie lassen sich mit der Maus verschieben	Tópicos flutuantes não têm ordem, mova-os com o mouse
-Für dieses Wort gibt es keinen Vorschlag	Não há sugestão para esta palavra
 Gerade läuft eine Aufnahme. Zuerst die Aufnahme beenden.	Há uma gravação em andamento. Pare primeiro a gravação.
 Geteilt wird über der Zeile mit der Einfügemarke. Dafür eine Zelle ab der zweiten Zeile anklicken.	A tabela é dividida acima da linha do cursor. Clique em uma célula a partir da segunda linha.
 Größer geht es nicht	Não é possível aumentar mais
@@ -5258,6 +5264,9 @@ Alle Ergebnisse stimmen schon	Todos os resultados já estão corretos
 Eine Formel lässt sich nicht ausrechnen	Uma fórmula não pode ser calculada
 {} Formeln lassen sich nicht ausrechnen	{} fórmulas não podem ser calculadas
 Vertauscht sieht die Tabelle genauso aus	Transposta, a tabela fica igual
+Zeilen verschieben	Mover linhas
+Das ist schon die erste Zeile	Esta já é a primeira linha
+Das ist schon die letzte Zeile	Esta já é a última linha
 Die Linien sind schon wie in der Formatvorlage	As linhas já são como no estilo
 Die Spalten haben schon feste Breiten	As colunas já têm larguras fixas
 Die Tabelle füllt das Fenster schon aus	A tabela já preenche a janela
