@@ -116,8 +116,8 @@ impl Scene<'_> {
         let lh = fs * 1.3 * z * mindfrei_core::look::line_spacing(n);
         let icons = icons_of(map, p.id);
         let icons_w = icons_width(icons.len()) * z;
-        let spacing = node_spacing(map, p.id, d);
-        let spaced = Spaced::new(spacing);
+        let lettering = node_lettering(map, p.id, d);
+        let spaced = Spaced::new(lettering);
         let tw = lines.iter().map(|l| (self.text_w)(l, fs, bold)).fold(0.0f32, f32::max) * z;
         drop(spaced);
         let markers = markers_w(n) * z;
@@ -144,7 +144,7 @@ impl Scene<'_> {
         let tx = x0 + icons_w;
         let mut y = top;
         let line_kind = mindfrei_core::look::underline(n);
-        let spaced = Spaced::new(spacing);
+        let spaced = Spaced::new(lettering);
         let align = match n.align.as_deref() {
             Some("left") => 0,
             Some("center") => 1,
@@ -163,8 +163,8 @@ impl Scene<'_> {
                 super::text_hits::add(Rect::from_min_size(pos2(lx, y), vec2(lw, lh)), p.id, &lines, i);
             }
             let (pos, anchor) = match align {
-                // Programme zählen den Abstand hinter dem letzten Zeichen verschieden: von links setzen
-                _ if spacing != 0.0 => (pos2(lx, y), Align2::LEFT_TOP),
+                // Programme zählen den Abstand hinter dem letzten Zeichen verschieden und messen Kapitälchen selbst: von links setzen
+                _ if lettering != Lettering::default() => (pos2(lx, y), Align2::LEFT_TOP),
                 1 => (pos2(tx + tw / 2.0, y), Align2::CENTER_TOP),
                 2 => (pos2(tx + tw, y), Align2::RIGHT_TOP),
                 _ => (pos2(tx, y), Align2::LEFT_TOP),
@@ -176,7 +176,6 @@ impl Scene<'_> {
             } else {
                 pen.text(pos, anchor, l, fs * z, bold, text_col);
             }
-            let th = (fs * z / 14.0).max(0.8);
             if let Some(u) = line_kind {
                 let uy = y + fs * z * 1.12;
                 let spans = if u == mindfrei_core::look::Underline::Words { word_spans(l, &|s| (self.text_w)(s, fs, bold) * z) } else { vec![(0.0, lw)] };
@@ -184,9 +183,8 @@ impl Scene<'_> {
                     paint_underline(pen, u, (lx + a, lx + b), uy, fs * z, text_col);
                 }
             }
-            if n.strike {
-                let sy = y + fs * z * 0.62;
-                pen.polyline(&[pos2(lx, sy), pos2(lx + lw, sy)], th, text_col, false);
+            if let Some(s) = mindfrei_core::look::strike(n) {
+                paint_strike(pen, s, (lx, lx + lw), y, fs * z, text_col);
             }
             y += lh;
         }

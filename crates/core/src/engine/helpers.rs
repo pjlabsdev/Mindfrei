@@ -29,9 +29,9 @@ pub(super) fn copy_format(map: &mut Map, from: NodeId, to: NodeId, palette: &[St
     };
     // sichtbar fett: Hauptthemen sind es von sich aus
     let bold_src = map.is_bold(from, fd);
-    let (underline, spacing) = (crate::look::underline(src), crate::look::letter_spacing(src));
-    let (font, bold, italic, strike, text_color, background) =
-        (src.font.clone(), bold_src, src.italic, src.strike, src.text_color.clone(), src.background.clone());
+    let (underline, strike, caps, spacing) = (crate::look::underline(src), crate::look::strike(src), crate::look::caps(src), crate::look::letter_spacing(src));
+    let (font, bold, italic, text_color, background) =
+        (src.font.clone(), bold_src, src.italic, src.text_color.clone(), src.background.clone());
     // automatische Farbe eines Hauptasts aus der Farbreihe des Designs
     let auto = |m: &Map, b: NodeId| -> Option<String> {
         let idx = if m.style.rainbow { m.nodes[m.root].children.iter().position(|&c| c == b).unwrap_or(0) } else { 0 };
@@ -58,7 +58,8 @@ pub(super) fn copy_format(map: &mut Map, from: NodeId, to: NodeId, palette: &[St
     n.italic = italic;
     crate::look::set_underline(n, underline);
     crate::look::set_letter_spacing(n, spacing);
-    n.strike = strike;
+    crate::look::set_strike(n, strike);
+    crate::look::set_caps(n, caps);
     n.align = align;
     n.text_color = text_color;
     n.background = background;

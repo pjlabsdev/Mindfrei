@@ -6143,3 +6143,9 @@ Nur Wörter unterstreichen	Underline words only
 In Tabellenzellen gibt es nur die einfache Linie	Table cells only have the single line
 Formatierung aus anderen Programmen behalten	Keep formatting from other programs
 Fett, Kursiv, Unterstreichung, Farbe, Schrift und Größe gelten für den Punkt, wenn die ganze Zeile so formatiert ist.	Bold, italic, underline, color, font and size apply to the topic when the whole line is formatted that way.
+Kapitälchen	Small caps
+Großbuchstaben	All caps
+Doppelt durchgestrichen	Double strikethrough
+In Tabellenzellen gibt es keine Kapitälchen und Großbuchstaben	Table cells have no small caps or all caps
+`strike` muss true, false, single oder double sein	`strike` must be true, false, single or double
+`caps` muss small, all oder null sein	`caps` must be small, all or null

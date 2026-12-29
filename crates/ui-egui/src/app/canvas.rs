@@ -1016,8 +1016,9 @@ impl Mindfrei {
                 let esc = !menu_open && ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape));
                 let (fs, k) = fonts_rt::raster_size(ui.ctx(), draw::node_font(&self.s.map, e.id, p.depth) * z);
                 let font = draw::with_node_font(&self.s.map, e.id, || FontId::new(fs, family(draw::is_bold(&self.s.map, e.id, p.depth))));
+                let lettering = draw::node_lettering(&self.s.map, e.id, p.depth);
                 // falsch geschriebene Wörter rot unterstreichen
-                let plain = egui::TextFormat { font_id: font.clone(), color: edit_fg, extra_letter_spacing: draw::node_spacing(&self.s.map, e.id, p.depth) * fs, ..Default::default() };
+                let plain = egui::TextFormat { font_id: font.clone(), color: edit_fg, extra_letter_spacing: lettering.spacing * fs, ..Default::default() };
                 let mut layouter = move |ui: &egui::Ui, buf: &dyn egui::TextBuffer, wrap: f32| {
                     let job = match &live {
                         Some((lang, ignore)) => spell_ui::underline_format(buf.as_str(), plain.clone(), lang, ignore, wrap / k),
@@ -1027,6 +1028,7 @@ impl Mindfrei {
                             job
                         }
                     };
+                    let job = draw::with_caps(ui.ctx(), job, lettering.caps);
                     fonts_rt::scaled_galley(ui.fonts_mut(|f| f.layout_job(job)), k)
                 };
                 // der Text bleibt beim Öffnen stehen, wo er im Punkt steht; der Rahmen nimmt 1,5 ein

@@ -209,7 +209,7 @@ impl Images for ImageCache {
 
 /// Ganze Map als SVG ohne Bildschirm (Tests, Kommandozeile): Textbreiten geschätzt.
 pub fn standalone_svg(map: &Map, theme: &Theme, images: &dyn Images) -> String {
-    let tw = |s: &str, size: f32, bold: bool| s.chars().count() as f32 * size * (if bold { 0.58 } else { 0.54 } + current_spacing());
+    let tw = |s: &str, size: f32, bold: bool| s.chars().count() as f32 * size * (if bold { 0.58 } else { 0.54 } * if current_lettering().caps == Some(mindfrei_core::look::Caps::All) { 1.2 } else { 1.0 } + current_spacing());
     let lines: std::collections::HashMap<NodeId, Vec<String>> = map
         .nodes
         .iter()
@@ -219,7 +219,7 @@ pub fn standalone_svg(map: &Map, theme: &Theme, images: &dyn Images) -> String {
             let d = map.depth(id);
             let fs = node_font(map, id, d);
             let bold = is_bold(map, id, d);
-            let _spaced = Spaced::new(node_spacing(map, id, d));
+            let _spaced = Spaced::new(node_lettering(map, id, d));
             (id, wrap_text(&display_text(map, id), wrap_width(map, id, d), &|s| tw(s, fs, bold)))
         })
         .collect();

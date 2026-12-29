@@ -6143,3 +6143,9 @@ Nur Wörter unterstreichen	Subrayar solo palabras
 In Tabellenzellen gibt es nur die einfache Linie	Las celdas de tabla solo admiten la línea simple
 Formatierung aus anderen Programmen behalten	Conservar el formato de otros programas
 Fett, Kursiv, Unterstreichung, Farbe, Schrift und Größe gelten für den Punkt, wenn die ganze Zeile so formatiert ist.	Negrita, cursiva, subrayado, color, fuente y tamaño se aplican al tema cuando toda la línea tiene ese formato.
+Kapitälchen	Versalitas
+Großbuchstaben	Todo en mayúsculas
+Doppelt durchgestrichen	Doble tachado
+In Tabellenzellen gibt es keine Kapitälchen und Großbuchstaben	Las celdas de tabla no tienen versalitas ni todo en mayúsculas
+`strike` muss true, false, single oder double sein	`strike` debe ser true, false, single o double
+`caps` muss small, all oder null sein	`caps` debe ser small, all o null

@@ -319,6 +319,10 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
         p.app.exec("node.font", json!({"id": 3, "underline": "wavy", "letterSpacing": 2.5, "size": 24}));
         cmd(p, "dialog.font")
     }),
+    ("Schriftart, Kapitälchen und doppelt durchgestrichen", |p| {
+        p.app.exec("node.font", json!({"id": 3, "caps": "small", "strike": "double", "size": 24}));
+        cmd(p, "dialog.font")
+    }),
     ("Schriftart, verschiedene Punkte", |p| different(p, "dialog.font")),
     ("Absatz, verschiedene Punkte", |p| different(p, "dialog.paragraph")),
     ("Formatbereich Füllung, verschiedene Punkte", |p| differs(p, inspector::Page::Fill)),

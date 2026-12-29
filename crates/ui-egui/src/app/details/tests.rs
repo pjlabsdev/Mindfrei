@@ -55,7 +55,8 @@ fn every_property_round_trips() {
         italic: true,
         underline: Some(mindfrei_core::look::Underline::Wavy),
         letters: -0.5,
-        strike: true,
+        strike: Some(mindfrei_core::look::Strike::Double),
+        caps: Some(mindfrei_core::look::Caps::Small),
         color: s("#c42b1c"),
         align: s("center"),
         spacing: 1.5,
@@ -69,6 +70,25 @@ fn every_property_round_trips() {
     app.apply_steps("Test", &[b], &old.steps(&new));
     assert_eq!(TopicFormat::of(&app.s.map, b), old, "{}", app.status);
     assert!(old.steps(&old).is_empty());
+}
+
+/// Wie in Word: höchstens eins von „Kapitälchen“ und „Großbuchstaben“, der Text bleibt.
+#[test]
+fn caps_are_chosen_in_the_window() {
+    use mindfrei_core::look::{caps, strike, Caps, Strike};
+    let mut p = crate::app::surfaces::start(|p| p.app.run("dialog.font"));
+    let id = p.app.s.sel;
+    let text = p.app.s.map.nodes[id].text.clone();
+    for name in ["Kapitälchen", "Großbuchstaben", "Durchgestrichen", "Doppelt durchgestrichen", "OK"] {
+        p.press(name);
+    }
+    let n = &p.app.s.map.nodes[id];
+    assert_eq!((caps(n), strike(n), &n.text), (Some(Caps::All), Some(Strike::Double), &text), "{}", p.app.status);
+    p.app.run("dialog.font");
+    p.frames(vec![], 3);
+    p.press("Großbuchstaben");
+    p.press("OK");
+    assert_eq!(caps(&p.app.s.map.nodes[id]), None);
 }
 
 #[test]

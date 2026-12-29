@@ -39,7 +39,7 @@ pub const STYLES: [TopicStyle; 10] = [
 
 /// Welche Vorlage der Punkt gerade zeigt; `None`, wenn er von Hand anders formatiert ist.
 pub fn current(n: &Node) -> Option<&'static TopicStyle> {
-    if n.underline || n.not_bold {
+    if n.underline || n.not_bold || crate::look::caps(n).is_some() || n.prop(crate::model::P_STRIKE).is_some() {
         return None;
     }
     let same = |a: Option<&str>, b: Option<&str>| a.map(str::to_lowercase).as_deref() == b;
@@ -54,7 +54,9 @@ pub fn current(n: &Node) -> Option<&'static TopicStyle> {
 
 /// Setzt die Vorlage; alles, was sie nicht nennt, geht auf das Design der Map zurück.
 fn apply(n: &mut Node, s: &TopicStyle) {
-    (n.bold, n.not_bold, n.italic, n.strike) = (s.bold, false, s.italic, s.strike);
+    (n.bold, n.not_bold, n.italic) = (s.bold, false, s.italic);
+    crate::look::set_strike(n, s.strike.then_some(crate::look::Strike::Single));
+    crate::look::set_caps(n, None);
     crate::look::set_underline(n, None);
     n.font_scale = s.scale;
     n.text_color = s.text.map(String::from);

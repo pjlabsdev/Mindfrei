@@ -287,13 +287,21 @@ pub fn outline_html(clips: &[Clip]) -> Option<String> {
         if spacing != 0.0 {
             out.push_str(&format!("<span style=\"letter-spacing:{spacing}pt\">"));
         }
+        let caps = crate::look::caps(n);
+        if let Some(c) = caps {
+            out.push_str(if c == crate::look::Caps::Small { "<span style=\"font-variant:small-caps\">" } else { "<span style=\"text-transform:uppercase\">" });
+        }
         let line = crate::look::underline(n).and_then(crate::look::Underline::css);
         marks.iter().for_each(|m| match line {
+            _ if *m == "s" && crate::look::strike(n) == Some(crate::look::Strike::Double) => out.push_str("<s style=\"text-decoration-style:double;text-line-through:double\">"),
             Some(l) if *m == "u" => out.push_str(&format!("<u style=\"text-decoration-style:{l}\">")),
             _ => out.push_str(&format!("<{m}>")),
         });
         out.push_str(&esc(n.text.trim_end()).replace('\n', "<br>"));
         marks.iter().rev().for_each(|m| out.push_str(&format!("</{m}>")));
+        if caps.is_some() {
+            out.push_str("</span>");
+        }
         if spacing != 0.0 {
             out.push_str("</span>");
         }

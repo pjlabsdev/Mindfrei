@@ -283,13 +283,20 @@ impl Pen for SvgPen<'_> {
         // Schrift ohne fetten Schnitt: Umriss in Schriftfarbe wie am Bildschirm
         let outline = if crate::app::fonts_rt::faux_bold(font, bold) { format!(" stroke=\"{}\" stroke-width=\"{:.2}\"", rgba(c), size * 0.035) } else { String::new() };
         let spacing = if current_spacing() == 0.0 { String::new() } else { format!(" letter-spacing=\"{:.2}\"", current_spacing() * size) };
+        let shown = match current_lettering().caps {
+            None => esc(s),
+            Some(caps) => {
+                let small = |t: &str| format!("<tspan font-size=\"{:.2}\">{}</tspan>", size * mindfrei_core::look::Caps::SMALL, esc(t));
+                caps.pieces(s).iter().map(|(t, is_small)| if *is_small { small(t) } else { esc(t) }).collect()
+            }
+        };
         self.out.push_str(&format!(
             "<text x=\"{:.1}\" y=\"{y:.1}\" font-family=\"{}\" font-size=\"{size:.1}\" font-weight=\"{}\" fill=\"{}\"{outline}{spacing} text-anchor=\"{ta}\">{}</text>\n",
             p.x,
             svg_family(font),
             if bold { 600 } else { 400 },
             rgba(c),
-            esc(s)
+            shown
         ));
     }
     fn text_italic(&mut self, p: Pos2, anchor: Align2, s: &str, size: f32, bold: bool, c: Color32) {

@@ -64,7 +64,7 @@ fn escape_closes_and_changes_nothing() {
 fn odd(p: &mut Probe) {
     let id = p.app.s.sel;
     for (cmd, params) in [
-        ("node.font", json!({"id": id, "size": 13.37, "family": "Lato", "underline": "dotDash", "letterSpacing": 0.37, "align": "center", "color": "#123456"})),
+        ("node.font", json!({"id": id, "size": 13.37, "family": "Lato", "underline": "dotDash", "letterSpacing": 0.37, "strike": "double", "caps": "small", "align": "center", "color": "#123456"})),
         ("node.lineSpacing", json!({"id": id, "value": 1.234})),
         ("node.size", json!({"id": id, "width": 123.456, "height": 45.678, "padding": 7.77})),
         ("node.fill", json!({"id": id, "color": "#abcdef", "gradient": "vertical", "transparency": 33.3})),

@@ -172,8 +172,8 @@ pub fn family(bold: bool) -> egui::FontFamily {
 
 /// Gemessene Textbreiten der Map-Schriften. Beim Tippen in großen Maps wird jedes Bild neu
 /// angeordnet; ohne diesen Speicher ginge jede Zeile jedes Punkts erneut durch die Textsatz-Engine.
-/// Schrift, fett, Größe und Zeichenabstand (Bits)
-type WidthKey = (Option<&'static str>, bool, u32, u32);
+/// Schrift, fett, Größe und Zeichenabstand (Bits), Großbuchstaben
+type WidthKey = (Option<&'static str>, bool, u32, u32, Option<mindfrei_core::look::Caps>);
 
 #[derive(Default)]
 pub struct WidthCache {
@@ -195,7 +195,7 @@ impl WidthCache {
             self.ppp.set(ppp);
             all.clear();
         }
-        let known = all.entry((font, bold, size.to_bits(), current_spacing().to_bits())).or_default();
+        let known = all.entry((font, bold, size.to_bits(), current_spacing().to_bits(), current_lettering().caps)).or_default();
         if let Some(&w) = known.get(s) {
             return w;
         }

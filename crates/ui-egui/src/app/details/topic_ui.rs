@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::app::dialog::label_width;
-use mindfrei_core::look::{self, Underline};
+use mindfrei_core::look::{self, Caps, Strike, Underline};
 
 fn underline_name(u: Option<Underline>) -> &'static str {
     let name = match u {
@@ -99,12 +99,25 @@ impl TopicFormat {
         section(ui, "Effekte");
         // zwei Spalten wie in Word
         egui::Grid::new("dlg_font_effects").num_columns(2).min_col_width(170.0).show(ui, |ui| {
-            let open = self.is_mixed("strike");
-            if ui.add(syslook::Check::new(&mut self.strike, tr("Durchgestrichen")).mixed(open)).changed() {
-                self.settle("strike");
+            // je Spalte höchstens eins von zweien, wie in Word; in Tabellenzellen gibt es nur die einfache Linie
+            for (line, strike, caps, name) in [(Strike::Single, "Durchgestrichen", Caps::Small, "Kapitälchen"), (Strike::Double, "Doppelt durchgestrichen", Caps::All, "Großbuchstaben")] {
+                let mut on = self.strike == Some(line);
+                let gate = if self.in_cell && line == Strike::Double { Gate::closed(gates::ONE_LINE) } else { Gate::OPEN };
+                let open = self.is_mixed("strike");
+                if ui.gated(gate, strike, |ui| ui.add(syslook::Check::new(&mut on, tr(strike)).mixed(open))).inner.changed() {
+                    self.strike = on.then_some(line);
+                    self.settle("strike");
+                }
+                let mut on = self.caps == Some(caps);
+                let gate = if self.in_cell { Gate::closed(gates::NO_CAPS) } else { Gate::OPEN };
+                let open = self.is_mixed("caps");
+                if ui.gated(gate, name, |ui| ui.add(syslook::Check::new(&mut on, tr(name)).mixed(open))).inner.changed() {
+                    self.caps = on.then_some(caps);
+                    self.settle("caps");
+                }
+                ui.end_row();
             }
             let open = self.is_mixed("mode");
-            // höchstens eins von beiden, wie in Word; in Tabellenzellen gibt es sie nicht
             for (mode, label) in [("super", "Hochgestellt"), ("sub", "Tiefgestellt")] {
                 let mut on = self.script == mode;
                 let r = ui.gated(self.no_script.map_or(Gate::OPEN, Gate::closed), label, |ui| ui.add(syslook::Check::new(&mut on, tr(label)).mixed(open))).inner;
@@ -114,9 +127,6 @@ impl TopicFormat {
                 }
                 r.tip(tr("Ziffern und + − = ( ) hoch- oder tiefstellen"));
                 ui.end_row();
-                if mode == "super" {
-                    ui.label("");
-                }
             }
         });
         section(ui, "Zeichenabstand");
@@ -190,14 +200,13 @@ impl TopicFormat {
         let paper = Color32::WHITE;
         p.rect(r, 2.0, paper, Stroke::new(1.0, ui.visuals().widgets.noninteractive.bg_stroke.color), StrokeKind::Inside);
         let color = self.color.as_deref().and_then(parse_hex).unwrap_or(Color32::from_gray(0x24));
-        let line = |on: bool| if on { Stroke::new(1.2, color) } else { Stroke::NONE };
         let name = self.font.as_deref().unwrap_or(&self.map_font);
         let family = fonts_rt::family_of(crate::fonts::resolve(name).unwrap_or(crate::fonts::DEFAULT), self.bold);
-        let format = egui::TextFormat { font_id: FontId::new(self.size.min(48.0), family), color, italics: self.italic, extra_letter_spacing: self.letters.max(-0.25 * self.size) * self.size.min(48.0) / self.size.max(1.0), strikethrough: line(self.strike), ..Default::default() };
+        let format = egui::TextFormat { font_id: FontId::new(self.size.min(48.0), family), color, italics: self.italic, extra_letter_spacing: self.letters.max(-0.25 * self.size) * self.size.min(48.0) / self.size.max(1.0), ..Default::default() };
         let text = if self.sample.trim().is_empty() { tr("Beispieltext").to_string() } else { crate::more::script_text(&self.sample, self.script).unwrap_or_else(|| self.sample.clone()) };
         let mut job = egui::text::LayoutJob::single_section(text, format);
         job.wrap = egui::text::TextWrapping::truncate_at_width(r.width() - 16.0);
-        let g = p.layout_job(job);
+        let g = p.layout_job(draw::with_caps(ui.ctx(), job, self.caps));
         let at = Rect::from_center_size(r.center(), g.size());
         // Grundlinie links und rechts vom Text, wie in Word
         let y = at.top() + g.rows.first().map_or(at.height() * 0.8, |row| row.pos.y + row.glyphs.first().map_or(at.height() * 0.8, |g| g.pos.y));
@@ -216,7 +225,12 @@ impl TopicFormat {
                 draw::paint_underline(&mut draw::EguiPen { painter: &p }, u, (a.max(at.left()), b), y + size * 0.16, size, color);
             }
         }
+        let size = self.size.min(48.0);
+        let end = at.right();
         p.galley(at.min, g, color);
+        if let Some(s) = self.strike {
+            draw::paint_strike(&mut draw::EguiPen { painter: &p }, s, (at.left(), end), y - size * 0.93, size, color);
+        }
     }
 
     fn paragraph_ui(&mut self, ui: &mut Ui) {
@@ -309,7 +323,7 @@ impl TopicFormat {
             let format = egui::TextFormat { font_id: FontId::proportional(9.0), color, line_height: Some(11.0 * spacing), ..Default::default() };
             let mut job = egui::text::LayoutJob::single_section(text, format);
             (job.wrap.max_width, job.halign) = (inner.width(), halign);
-            let g = p.layout_job(job);
+            let g = p.layout_job(draw::with_caps(ui.ctx(), job, self.caps));
             let x = match halign {
                 egui::Align::Min => inner.left(),
                 egui::Align::Center => inner.center().x,
