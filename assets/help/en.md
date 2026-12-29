@@ -568,7 +568,7 @@ The **File** area (top left) brings together everything about files. `Esc` retur
 - OPML, Markdown, text, Word (.docx), HTML, JSON and bookmarks from PDF files
 - folder structures (**Info › Import folder structure**)
 
-When you open a Word file, headings and lists become topics, and normal paragraphs become the note of the topic above. Tables, pictures and links are kept.
+When you open a Word file, headings and lists become topics, and normal paragraphs become the note of the topic above. Tables, pictures and links are kept. If a whole paragraph is bold, italic, underlined, colored or in another font or size, the topic looks that way too; single words and the styles of Word do not count.
 
 You can also drag files onto the window.
 

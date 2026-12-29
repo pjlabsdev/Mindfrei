@@ -2,13 +2,17 @@
 //! Übernommen wird, was in einer Zeile durchgehend gilt, nicht ein einzelnes fettes Wort.
 
 use super::{value, Line};
-use crate::look::{set_caps, set_strike, set_underline, Caps, Strike, Underline};
+use crate::look::{set_caps, set_letter_spacing, set_strike, set_underline, Caps, Strike, Underline};
 use crate::model::Node;
+
+mod word;
 
 /// Aussehen einer Stelle im Text; leer = wie der Grundtext.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(crate) struct Look {
     bold: bool,
+    /// ausdrücklich nicht fett, nur aus Word-Dateien
+    light: bool,
     italic: bool,
     strike: Option<Strike>,
     caps: Option<Caps>,
@@ -17,12 +21,15 @@ pub(crate) struct Look {
     fill: Option<String>,
     font: Option<&'static str>,
     pt: Option<f32>,
+    /// zusätzlicher Abstand der Zeichen in Punkt
+    spacing: Option<f32>,
 }
 
 impl Look {
     /// Nur, was an beiden Stellen gilt.
     fn common(&mut self, o: &Look) {
         self.bold &= o.bold;
+        self.light &= o.light;
         self.italic &= o.italic;
         if self.strike != o.strike {
             self.strike = None;
@@ -44,6 +51,9 @@ impl Look {
         }
         if self.pt != o.pt {
             self.pt = None;
+        }
+        if self.spacing != o.spacing {
+            self.spacing = None;
         }
     }
 
@@ -119,12 +129,13 @@ impl Look {
             "background" | "background-color" | "mso-highlight" => self.fill = color(&low),
             "font-family" => self.font = font(v),
             "font-size" => self.pt = size(&low),
+            "letter-spacing" => self.spacing = low.strip_suffix("pt").and_then(|v| v.trim().parse().ok()).filter(|v| crate::look::LETTER_SPACING.contains(v)),
             _ => {}
         }
     }
 
     /// Am Thema; `base`: Größe des Grundtexts in Punkt, die Größe gilt im Verhältnis dazu.
-    pub(super) fn apply(&self, n: &mut Node, base: f32) {
+    pub(crate) fn apply(&self, n: &mut Node, base: f32) {
         n.bold |= self.bold;
         n.italic |= self.italic;
         if self.strike.is_some() {
@@ -135,6 +146,9 @@ impl Look {
         }
         if self.underline.is_some() {
             set_underline(n, self.underline);
+        }
+        if let Some(s) = self.spacing {
+            set_letter_spacing(n, s);
         }
         n.text_color = self.color.clone().or(n.text_color.take());
         n.background = self.fill.clone().or(n.background.take());
@@ -179,7 +193,7 @@ fn color(v: &str) -> Option<String> {
             _ => return None,
         }
     };
-    (r.max(g).max(b) - r.min(g).min(b) > 24).then(|| format!("#{r:02x}{g:02x}{b:02x}"))
+    (r.max(g).max(b) - r.min(g).min(b) > 16).then(|| format!("#{r:02x}{g:02x}{b:02x}"))
 }
 
 /// Erste Schrift der Aufzählung, wenn es sie hier gibt.
@@ -229,7 +243,7 @@ impl Open {
 }
 
 /// Aussehen einer Stelle zu dem der Zeile nehmen.
-pub(super) fn add(line: &mut Option<Look>, look: Look) {
+pub(crate) fn add(line: &mut Option<Look>, look: Look) {
     match line {
         Some(l) => l.common(&look),
         None => *line = Some(look),

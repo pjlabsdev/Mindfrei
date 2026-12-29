@@ -2,7 +2,7 @@ use super::*;
 
 const NS: &str = r#"xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships""#;
 
-fn docx(body: &str, styles: &str, rels: &str) -> Vec<u8> {
+pub(super) fn docx(body: &str, styles: &str, rels: &str) -> Vec<u8> {
     docx_with(body, styles, rels, "")
 }
 

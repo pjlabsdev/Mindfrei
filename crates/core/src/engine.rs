@@ -18,6 +18,7 @@ mod history;
 mod clip;
 mod clipboard;
 mod lists;
+pub(crate) use lists::{add_look, Look};
 mod helpers;
 pub use clip::*;
 pub use clipboard::*;
