@@ -138,7 +138,10 @@ impl Mindfrei {
         true
     }
 
+    /// Prüft wie Word ab der Stelle, an der man ist, und am Ende weiter von vorn.
     fn spell_scan(&mut self) {
+        // was gerade geschrieben wird, gehört dazu
+        self.commit_edit();
         let lang = self.spell_lang();
         let Some(sp) = spell::speller(&lang) else {
             self.spell.lang = crate::i18n::trf("Kein Wörterbuch für „{}“ gefunden. Mindfrei nutzt Hunspell-Wörterbücher des Systems oder von LibreOffice.", &[&spell::lang_name(&lang)]);
@@ -150,19 +153,25 @@ impl Mindfrei {
         self.spell.unchecked = false;
         self.spell.lang = spell::lang_name(&sp.lang);
         let list = spell::check_map(&self.s.map, &sp, true, 6);
-        self.spell.found = Some(
-            list.iter()
-                .filter_map(|j| {
-                    Some(Finding {
-                        id: j["id"].as_u64()? as usize,
-                        note: j["field"] == "note",
-                        at: j["at"].as_u64()? as usize,
-                        word: j["word"].as_str()?.to_string(),
-                        sugg: j["suggestions"].as_array()?.iter().filter_map(|s| s.as_str().map(String::from)).collect(),
-                    })
+        let mut found: Vec<Finding> = list
+            .iter()
+            .filter_map(|j| {
+                Some(Finding {
+                    id: j["id"].as_u64()? as usize,
+                    note: j["field"] == "note",
+                    at: j["at"].as_u64()? as usize,
+                    word: j["word"].as_str()?.to_string(),
+                    sugg: j["suggestions"].as_array()?.iter().filter_map(|s| s.as_str().map(String::from)).collect(),
                 })
-                .collect(),
-        );
+            })
+            .collect();
+        if !self.no_topic() {
+            let rank: HashMap<NodeId, usize> = self.s.map.preorder().into_iter().enumerate().map(|(i, id)| (id, i)).collect();
+            let here = rank.get(&self.s.sel).copied().unwrap_or(0);
+            let first = found.partition_point(|f| rank.get(&f.id).copied().unwrap_or(0) < here);
+            found.rotate_left(first);
+        }
+        self.spell.found = Some(found);
         self.spell.pick = 0;
         if let Some(f) = self.spell.found.as_ref().and_then(|f| f.first()) {
             let id = f.id;
@@ -184,12 +193,19 @@ impl Mindfrei {
         let found_one = || gate(has, if unchecked { "Kein Wörterbuch gefunden" } else { "Keine Rechtschreibfehler gefunden." });
         let can_change = found_one().and(cur.as_ref().is_some_and(|f| !f.sugg.is_empty()), "Für dieses Wort gibt es keinen Vorschlag");
         let mut pick = self.spell.pick;
+        // ↑ und ↓ wählen den Vorschlag, ein Doppelklick übernimmt ihn gleich, wie in Word
+        if let Some(last) = cur.as_ref().and_then(|f| f.sugg.len().checked_sub(1)) {
+            let (up, down) = ctx.input_mut(|i| (i.count_and_consume_key(Modifiers::NONE, Key::ArrowUp), i.count_and_consume_key(Modifiers::NONE, Key::ArrowDown)));
+            pick = (pick + down).saturating_sub(up).min(last);
+        }
+        let mut taken = false;
         let r = Dialog::new(tr("Rechtschreibung"))
             .width(380.0)
-            .button_if("Ändern", Role::Default, can_change)
+            .button_if("Ändern", if has { Role::Default } else { Role::Plain }, can_change)
             .button_if("Ignorieren", Role::Plain, found_one())
             .button_if("Hinzufügen", Role::Plain, found_one())
-            .button("Schließen", Role::Cancel)
+            // nichts (mehr) zu tun: Dann schließt auch die Eingabetaste
+            .button("Schließen", if has { Role::Cancel } else { Role::Default })
             .show(ctx, |ui| {
                 // ohne Wörterbuch steht hier schon der ganze Satz, warum
                 let from = if unchecked { self.spell.lang.clone() } else { crate::i18n::trf("Wörterbuch: {}", &[&self.spell.lang]) };
@@ -225,21 +241,23 @@ impl Mindfrei {
                         egui::Frame::group(ui.style()).show(ui, |ui| {
                             ui.set_min_width(340.0);
                             for (i, s) in f.sugg.iter().enumerate() {
-                                if ui.selectable_label(pick == i, s).clicked() {
+                                let r = ui.selectable_label(pick == i, s);
+                                if r.clicked() {
                                     pick = i;
                                 }
+                                taken |= r.double_clicked();
                             }
                         });
                     }
                 }
             });
         self.spell.pick = pick;
-        if r.cancel {
+        if r.cancel || r.is("Schließen") {
             self.spell.found = None;
             return;
         }
         let Some(f) = cur else { return };
-        if r.is("Ändern") {
+        if r.is("Ändern") || taken {
             if let Some(with) = f.sugg.get(pick).or(f.sugg.first()).cloned() {
                 self.exec("spell.replace", json!({"id": f.id, "field": if f.note { "note" } else { "text" }, "at": f.at, "word": f.word, "with": with}));
             }
@@ -254,3 +272,6 @@ impl Mindfrei {
         }
     }
 }
+
+#[cfg(test)]
+mod tests;

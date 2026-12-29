@@ -97,6 +97,7 @@ pub(crate) const SHORTCUT_GROUPS: &[(&str, &[(&str, &str)])] = &[
             ("⌘K", "Link einfügen"),
             ("Alt-Klick", "Link öffnen"),
             ("⌘⌥M", "Kommentar"),
+            ("⇧⌘E", "Änderungen nachverfolgen"),
             ("⌘F", "Suchen"),
             #[cfg(not(target_os = "macos"))]
             ("⌘H", "Ersetzen"),
@@ -175,8 +176,8 @@ pub(super) fn keys(s: &str) -> String {
 /// Wie [`keys`], für schon übersetzten Text (z. B. aus der Bedienungshilfe).
 pub(super) fn keys_plain(s: &str) -> String {
     if cfg!(target_os = "macos") {
-        // Word auf dem Mac: Menüband ⌥⌘R, Kommentar ⌥⌘A
-        return s.replace("⌘F1", "⌥⌘R").replace("⌘H", "⌃H").replace("⌃Home", "⌘Home").replace("⌘⌥M", "⌥⌘A");
+        // Word auf dem Mac: Menüband ⌥⌘R, Kommentar ⌥⌘A; die nächste Ebene weicht auf ⌃⌘A aus
+        return s.replace("⌘F1", "⌥⌘R").replace("⌘H", "⌃H").replace("⌃Home", "⌘Home").replace("⌘⌥A", "⌃⌘A").replace("⌘⌥M", "⌥⌘A");
     }
     let cmd = crate::i18n::tr(CMD);
     let shift = format!("{}+", crate::i18n::tr("Umschalt"));
