@@ -9,7 +9,7 @@ use std::io::Write;
 use zip::write::SimpleFileOptions;
 
 mod docx;
-mod letters;
+pub(crate) mod letters;
 mod pptx;
 mod xlsx;
 mod xmind_out;

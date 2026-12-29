@@ -1,4 +1,4 @@
-//! Textformat eines Punkts für Word und PowerPoint: nur, was am Punkt selbst eingestellt ist. Alles
+//! Textformat eines Punkts für Word, PowerPoint und die Zwischenablage: nur, was am Punkt selbst eingestellt ist. Alles
 //! andere bestimmen die Vorlagen des Dokuments.
 
 use super::*;
@@ -9,7 +9,7 @@ use ecolor::Color32;
 /// Weiße Fläche, auf der der Text im Dokument steht
 const PAPER: Color32 = Color32::WHITE;
 
-pub(super) struct Letters {
+pub(crate) struct Letters {
     bold: Option<bool>,
     italic: bool,
     underline: Option<Underline>,
@@ -47,6 +47,19 @@ impl Letters {
             fill,
             scale: n.font_scale.unwrap_or(1.0),
         }
+    }
+
+    /// Farben, Schrift und Größe als CSS; `base`: übliche Größe in Punkt.
+    pub fn css(&self, base: f32) -> String {
+        let mut s = Vec::new();
+        s.extend(self.color.map(|c| format!("color:#{}", rgb(c))));
+        s.extend(self.fill.map(|c| format!("background:#{}", rgb(c))));
+        // Anführungszeichen hat kein Schriftname, sie beendeten hier die Angabe
+        s.extend(self.font.as_ref().map(|f| format!("font-family:'{}'", xa(&f.replace(['\'', ';'], "")))));
+        if self.scale != 1.0 {
+            s.push(format!("font-size:{}pt", (base * self.scale * 10.0).round() / 10.0));
+        }
+        s.join(";")
     }
 
     pub fn filled(&self) -> bool {

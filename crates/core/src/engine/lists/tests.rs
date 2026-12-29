@@ -170,3 +170,24 @@ fn one_line_keeps_what_differs_from_the_normal_style() {
     let n = one("<meta charset='utf-8'><span style=\"font-size: 14px; font-family: Arial; font-style: italic\">Eins</span>", true);
     assert!(n.italic && n.font.is_none() && n.font_scale.is_none());
 }
+
+/// Kopierte Punkte bringen Farben, Schrift und Größe mit, und sie lassen sich genauso wieder lesen.
+#[test]
+fn copied_topics_carry_colors_font_and_size() {
+    let mut m = parse_outline("A\n  B\n    C\n  D").remove(0);
+    let at = |m: &Map, t: &str| m.nodes.iter().position(|n| n.text == t).unwrap();
+    let (b, c, d) = (at(&m, "B"), at(&m, "C"), at(&m, "D"));
+    m.nodes[b].text_color = Some("#c00000".into());
+    m.nodes[b].font = Some("Lato".into());
+    m.nodes[b].font_scale = Some(1.5);
+    m.nodes[c].background = Some("#1f3a93".into());
+    m.nodes[d].text_color = Some("#ffffff".into());
+    let html = crate::engine::outline_html(&[crate::engine::Clip::copy(m)]).unwrap();
+    assert!(html.contains("<span style=\"color:#C00000;font-family:'Lato';font-size:18pt\">B</span>"), "{html}");
+    // auf dunkler Füllung ist die Schrift hell, Weiß auf Weiß gibt es nicht
+    assert!(html.contains("<span style=\"color:#FFFFFF;background:#1F3A93\">C</span>") && html.contains("<li>D</li>"), "{html}");
+    let back = grow(from_html(&html).unwrap()).remove(0);
+    let n = &back.nodes[at(&back, "B")];
+    assert_eq!((n.text_color.as_deref(), n.font.as_deref(), n.font_scale), (Some("#c00000"), Some("Lato"), Some(1.5)));
+    assert_eq!(back.nodes[at(&back, "C")].background.as_deref(), Some("#1f3a93"));
+}

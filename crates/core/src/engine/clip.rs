@@ -283,6 +283,10 @@ pub fn outline_html(clips: &[Clip]) -> Option<String> {
             out.push_str(&format!("<a href=\"{}\">", esc(l)));
         }
         let marks: Vec<&str> = [(n.bold, "b"), (n.italic, "i"), (n.underline, "u"), (n.strike, "s")].iter().filter(|m| m.0).map(|m| m.1).collect();
+        let css = crate::office::letters::Letters::of(n).css(lists::BASE_PT);
+        if !css.is_empty() {
+            out.push_str(&format!("<span style=\"{css}\">"));
+        }
         let spacing = crate::look::letter_spacing(n);
         if spacing != 0.0 {
             out.push_str(&format!("<span style=\"letter-spacing:{spacing}pt\">"));
@@ -303,6 +307,9 @@ pub fn outline_html(clips: &[Clip]) -> Option<String> {
             out.push_str("</span>");
         }
         if spacing != 0.0 {
+            out.push_str("</span>");
+        }
+        if !css.is_empty() {
             out.push_str("</span>");
         }
         if link.is_some() {
