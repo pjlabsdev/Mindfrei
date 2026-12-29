@@ -209,3 +209,24 @@ fn center_stays_without_free_position() {
     let (root, _, pan, _) = drag_center(RootDrag::Canvas, false, Modifiers::NONE, false);
     assert!(near(root, 0.0, 0.0) && near(pan, -125.0, 100.0), "{root:?} {pan:?}");
 }
+
+/// Text aus Word behält sein Aussehen; „Nur Text“ und die Einstellung lassen es weg.
+#[test]
+fn text_from_other_programs_keeps_its_look() {
+    let mut a = app(Map::new("Mitte"));
+    let root = a.s.map.root;
+    let paste = |a: &mut Mindfrei| {
+        clipboard_ui::set_html(Some("<p class=MsoNormal><b><span style='color:red'>Wichtig</span></b></p>"));
+        a.s.sel = root;
+        a.paste_text(Some("Wichtig".into()));
+        a.s.map.nodes[last_child(a)].clone()
+    };
+    let n = paste(&mut a);
+    assert!(n.bold && n.text_color.as_deref() == Some("#ff0000") && n.text == "Wichtig");
+    a.paste_again("plain");
+    let n = a.s.map.nodes[last_child(&a)].clone();
+    assert!(!n.bold && n.text_color.is_none() && n.text == "Wichtig");
+    a.beh.paste_format = false;
+    assert!(!paste(&mut a).bold);
+    clipboard_ui::set_html(None);
+}

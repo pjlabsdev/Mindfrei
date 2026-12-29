@@ -263,7 +263,7 @@ pub fn parse_outline(text: &str) -> Vec<Map> {
         }
         let done = boxed.map(|b| b.0);
         let t = boxed.map_or(t, |b| b.1);
-        lines.push(lists::Line { indent, text: crate::import::marks::without_stars(t.trim_end()), link: None, done });
+        lines.push(lists::Line { indent, text: crate::import::marks::without_stars(t.trim_end()), link: None, done, look: None });
     }
     lists::grow(lines)
 }

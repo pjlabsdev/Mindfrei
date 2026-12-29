@@ -68,6 +68,7 @@ pub(super) fn editing(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         }
         ui.label(crate::i18n::tr("Pixel"));
     });
+    check(ui, k, &mut app.beh.paste_format, "Formatierung aus anderen Programmen behalten", Some("Fett, Kursiv, Unterstreichung, Farbe, Schrift und Größe gelten für den Punkt, wenn die ganze Zeile so formatiert ist."));
     check(ui, k, &mut app.beh.paste_links, "Eingefügte Webadressen als Link übernehmen", Some("Gilt auch für E-Mail-Adressen, wenn ein Punkt sonst nichts enthält. Der Text bleibt stehen."));
     check(ui, k, &mut app.beh.link_mark_opens, "Klick auf das Link-Zeichen öffnet den Link", Some("Alt-Klick auf den Punkt öffnet den Link immer."));
 

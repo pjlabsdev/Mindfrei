@@ -195,6 +195,8 @@ pub(super) struct Behaviour {
     pub(super) paste_cells: PasteCells,
     /// eingefügte Webadressen und E-Mail-Adressen werden Links
     pub(super) paste_links: bool,
+    /// Text aus anderen Programmen behält Fett, Farbe, Schrift und Größe
+    pub(super) paste_format: bool,
     pub(super) copy_what: CopyWhat,
     pub(super) paste_own: PasteOwn,
     pub(super) paste_image: PasteImage,
@@ -274,6 +276,7 @@ impl Default for Behaviour {
             paste_text: PasteText::default(),
             paste_cells: PasteCells::default(),
             paste_links: true,
+            paste_format: true,
             copy_what: CopyWhat::default(),
             paste_own: PasteOwn::default(),
             paste_image: PasteImage::default(),
@@ -394,6 +397,7 @@ impl Mindfrei {
         let mut p = json!({"text": t, "as": how, "links": links});
         if let Some(html) = html.filter(|_| how == "outline") {
             p["html"] = html.into();
+            p["format"] = self.beh.paste_format.into();
         }
         if let Some(v) = self.exec("edit.paste", p) {
             self.status = match (how, fits) {

@@ -235,7 +235,7 @@ impl Mindfrei {
     fn paste_text_as_set(&mut self, t: String, plain: bool) {
         use behaviour::{PasteCells, PasteText};
         let links = self.beh.paste_links && !plain;
-        self.clip.html = if !plain && behaviour::several_lines(&t) { rich::read() } else { None };
+        self.clip.html = if plain { None } else { rich::read() };
         if !plain && self.pasted_cells(&t) {
             return match self.beh.paste_cells {
                 PasteCells::Table => self.paste_foreign(t, "table", links),

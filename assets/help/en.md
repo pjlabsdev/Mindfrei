@@ -144,7 +144,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 
 ## Copy, paste, duplicate
 
-- `⌘C`, `⌘X` and `⌘V` copy, cut and paste, always with all subtopics. Copied topics also go to the clipboard as indented text, so you can paste them into other programs. Word processors such as Word turn it into a real bulleted list with levels. The other way round, lists from Word, LibreOffice or the browser keep their levels when pasted.
+- `⌘C`, `⌘X` and `⌘V` copy, cut and paste, always with all subtopics. Copied topics also go to the clipboard as indented text, so you can paste them into other programs. Word processors such as Word turn it into a real bulleted list with levels. The other way round, lists from Word, LibreOffice or the browser keep their levels when pasted. Bold, italic, underline, color, font and size come along when a whole line is formatted that way; you can turn this off in the options.
 - Text from other programs becomes an outline when pasted: every line a topic, indentation makes subtopics. In the options you can choose “As one topic” or “Ask every time” instead. Cells copied from Excel become a table in a new topic. A pasted web address becomes a link right away.
 - **Paste special** (Home › Paste) asks how to paste: as an outline, as a table, as a single topic or as plain text. `⇧⌥⌘V` pastes just the text right away.
 - **Copy as** and **Paste as** (right-click the topic, or Home › Clipboard, arrow beside the button): copy only the text, only the topic without subtopics, or a single item such as note, link, image or table. When pasting, keep everything, use the destination formatting, insert only the text or leave out the subtopics. You set what `⌘C` and `⌘V` do in the settings.

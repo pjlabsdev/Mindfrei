@@ -278,7 +278,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             s.clipboard = Some(Clipboard { clips, cross, part: None });
             Ok(v)
         }),
-        cmd!("edit.paste", "Einfügen", ["Start", "Zwischenablage"], Some("Cmd+V"), "{id|path?: Ziel, as?: all|target|text|topic (all: alles behalten, target: Aussehen vom Ziel, text: nur Text, topic: ohne Unterpunkte)} – kopierte Themen; oder {text: Gliederung, as?: \"outline\"|\"one\"|\"table\" (one: ganzer Text als ein Punkt, table: kopierte Zellen als Tabelle), links?: bool (Webadressen und E-Mail-Adressen werden Links, Standard true), html?: derselbe Inhalt als HTML, seine Listen und Überschriften geben die Ebenen vor}", always, |s, p| {
+        cmd!("edit.paste", "Einfügen", ["Start", "Zwischenablage"], Some("Cmd+V"), "{id|path?: Ziel, as?: all|target|text|topic (all: alles behalten, target: Aussehen vom Ziel, text: nur Text, topic: ohne Unterpunkte)} – kopierte Themen; oder {text: Gliederung, as?: \"outline\"|\"one\"|\"table\" (one: ganzer Text als ein Punkt, table: kopierte Zellen als Tabelle), links?: bool (Webadressen und E-Mail-Adressen werden Links, Standard true), html?: derselbe Inhalt als HTML, seine Listen und Überschriften geben die Ebenen vor, format?: bool (Fett, Farbe, Schrift und Größe aus dem HTML, wenn die ganze Zeile so ist, Standard true)}", always, |s, p| {
             let parent = s.target(p)?;
             let how = str_param(p, "as");
             let Some(t) = str_param(p, "text") else {
@@ -306,7 +306,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 }
                 Some("one") if t.trim().is_empty() => Vec::new(),
                 Some("one") => vec![Map::new(t.trim())],
-                _ => str_param(p, "html").and_then(lists::from_html).map_or_else(|| parse_outline(t), lists::grow),
+                _ => str_param(p, "html").map_or_else(|| parse_outline(t), |html| lists::grow_html(t, html, p.get("format").and_then(Json::as_bool).unwrap_or(true))),
             };
             if subs.is_empty() {
                 return Err("nichts zum Einfügen".into());
