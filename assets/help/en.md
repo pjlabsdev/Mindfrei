@@ -556,7 +556,7 @@ The **File** area (top left) brings together everything about files. `Esc` retur
 
 ## New and templates
 
-**New** (`⌘N` for an empty map) shows 42 templates in seven groups with previews: Basics, Learning, Meeting, Project, Analysis, IT and Personal. Each comes with its own layout, a matching design and worked-out content, for example dates from next Monday, tables or boxes to check off. A note on the central topic explains how it is meant to be used.
+**New** (`⌘N` for an empty map) shows 43 templates in seven groups with previews: Basics, Learning, Meeting, Project, Analysis, IT and Personal. Each comes with its own layout, a matching design and worked-out content, for example dates from next Monday, tables or boxes to check off. A note on the central topic explains how it is meant to be used.
 
 **Info › Save as template** keeps the open mind map with its content and look as your own template. It then appears under **New** in **Custom templates**; a right-click deletes it.
 

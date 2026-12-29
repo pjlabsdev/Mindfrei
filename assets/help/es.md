@@ -556,7 +556,7 @@ El área **Archivo** (arriba a la izquierda) reúne todo lo relativo a archivos.
 
 ## Nuevo y plantillas
 
-**Nuevo** (`⌘N` para un mapa vacío) muestra 42 plantillas en siete grupos con vista previa: Básicas, Aprender, Reunión, Proyecto, Análisis, TI y Personal. Cada una trae su propia disposición, un diseño adecuado y contenido elaborado, por ejemplo fechas desde el próximo lunes, tablas o casillas para marcar. Una nota en el tema central explica cómo usarla.
+**Nuevo** (`⌘N` para un mapa vacío) muestra 43 plantillas en siete grupos con vista previa: Básicas, Aprender, Reunión, Proyecto, Análisis, TI y Personal. Cada una trae su propia disposición, un diseño adecuado y contenido elaborado, por ejemplo fechas desde el próximo lunes, tablas o casillas para marcar. Una nota en el tema central explica cómo usarla.
 
 **Información › Guardar como plantilla** guarda el mapa abierto con su contenido y aspecto como plantilla propia. Después aparece en **Nuevo**, en **Plantillas propias**; un clic derecho la elimina.
 

@@ -556,7 +556,7 @@ Der Bereich **Datei** (links oben) bündelt alles rund um Dateien. `Esc` kehrt z
 
 ## Neu und Vorlagen
 
-**Neu** (`⌘N` für eine leere Map) zeigt 42 Vorlagen in sieben Gruppen mit Vorschau, in den Gruppen Grundlagen, Lernen, Besprechung, Projekt, Analyse, IT und Persönlich. Jede bringt eigene Anordnung, passendes Design und ausgearbeiteten Inhalt mit, zum Beispiel Termine ab dem nächsten Montag, Tabellen oder Kästchen zum Abhaken. Eine Notiz am zentralen Thema erklärt, wie sie gedacht ist.
+**Neu** (`⌘N` für eine leere Map) zeigt 43 Vorlagen in sieben Gruppen mit Vorschau, in den Gruppen Grundlagen, Lernen, Besprechung, Projekt, Analyse, IT und Persönlich. Jede bringt eigene Anordnung, passendes Design und ausgearbeiteten Inhalt mit, zum Beispiel Termine ab dem nächsten Montag, Tabellen oder Kästchen zum Abhaken. Eine Notiz am zentralen Thema erklärt, wie sie gedacht ist.
 
 **Informationen › Als Vorlage speichern** legt die offene Mindmap mit Inhalt und Aussehen als eigene Vorlage ab. Sie steht danach unter **Neu** bei **Eigene Vorlagen**; ein Rechtsklick löscht sie.
 

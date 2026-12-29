@@ -67,7 +67,7 @@ One map, many views: mind map, outline, Gantt, Kanban, brainstorming and present
 - **Slides:** create slides from topics or automatically, reorder them in the slide panel;
   presentation (F5, from the current slide Shift+F5) with laser pointer, pen, highlighter and
   eraser, or branch by branch with a timer; PowerPoint export follows the slides
-- **42 templates** in 7 categories, each worked out with its own layout, design and content
+- **43 templates** in 7 categories, each worked out with its own layout, design and content
 - **Data:** filter by tag, icon, assignee or progress, rules that color topics automatically, totals of costs
   or hours on every branch, saved views, continued series, duplicate topics, sources and bibliography (also from Zotero)
 - **Review:** tracked changes to accept or reject, comments with replies, comparison of two maps, synonyms,
