@@ -37,18 +37,19 @@ impl TaskDate {
     }
 
     /// Parameter für `node.task`; `None` löscht das Datum.
-    fn params(self, id: NodeId, day: Option<&str>) -> serde_json::Value {
+    fn params(self, day: Option<&str>) -> serde_json::Value {
         match self {
-            TaskDate::Start => json!({"id": id, "start": day}),
-            TaskDate::End => json!({"id": id, "end": day}),
-            TaskDate::Milestone => json!({"id": id, "start": day, "end": day}),
+            TaskDate::Start => json!({"start": day}),
+            TaskDate::End => json!({"end": day}),
+            TaskDate::Milestone => json!({"start": day, "end": day}),
         }
     }
 }
 
 /// Datum einer Aufgabe, das gerade getippt wird und noch nicht übernommen ist.
 pub(super) struct DateTyping {
-    id: NodeId,
+    /// alle ausgewählten Punkte, der erste zuerst
+    ids: Vec<NodeId>,
     what: TaskDate,
     text: String,
     field: egui::Id,
@@ -57,9 +58,13 @@ pub(super) struct DateTyping {
 impl Mindfrei {
     /// Datumsfeld einer Aufgabe mit Kalender-Knopf.
     pub(super) fn task_date_field(&mut self, ui: &mut egui::Ui, id: NodeId, what: TaskDate, focus: bool) {
-        let typed = self.date_typing.as_ref().filter(|t| t.id == id && t.what == what).map(|t| t.text.clone());
+        let ids = self.targets();
+        let typed = self.date_typing.as_ref().filter(|t| t.ids == ids && t.what == what).map(|t| t.text.clone());
+        // verschiedene Daten: Das Feld bleibt leer, eine Eingabe gilt für alle
+        let common = self.common(|a, i| what.stored(&a.s.map.nodes[i]).unwrap_or("").to_string());
+        let hint = crate::i18n::tr(if common.is_some() { "TT.MM.JJJJ" } else { "verschieden" });
         let n = &self.s.map.nodes[id];
-        let mut v = typed.unwrap_or_else(|| crate::i18n::date(what.stored(n).unwrap_or("")));
+        let mut v = typed.unwrap_or_else(|| crate::i18n::date(&common.unwrap_or_default()));
         let day = what.complete(n, &v);
         let salt = match what {
             TaskDate::Start => crate::model::TASK_START,
@@ -68,7 +73,7 @@ impl Mindfrei {
         };
         let edit = egui::TextEdit::singleline(&mut v)
             .id(ui.make_persistent_id(("pj_task_date", id, salt)))
-            .hint_text(crate::i18n::tr("TT.MM.JJJJ"))
+            .hint_text(hint)
             .desired_width(ui.available_width() - BUTTON_W);
         let other = match what {
             TaskDate::Start => TaskDate::End.stored(n),
@@ -90,8 +95,8 @@ impl Mindfrei {
             self.date_typing = None;
             // Ein vollständig getipptes Datum gleich übernehmen, alles andere beim Verlassen des Feldes
             let end_of_text = egui::TextEdit::load_state(ui.ctx(), r.id).and_then(|s| s.cursor.char_range()).is_none_or(|c| c.primary.index.0 >= v.chars().count());
-            if !date_complete(&v, end_of_text) || self.exec("node.task", what.params(id, Some(&v))).is_none() {
-                self.date_typing = Some(DateTyping { id, what, text: v, field: r.id });
+            if !date_complete(&v, end_of_text) || !self.exec_for(&ids, "node.task", what.params(Some(&v))) {
+                self.date_typing = Some(DateTyping { ids, what, text: v, field: r.id });
             }
         }
         if r.lost_focus() {
@@ -101,22 +106,26 @@ impl Mindfrei {
             // der Kalender ersetzt, was gerade getippt wird
             self.date_typing = None;
             let day = if let Picked::Day(d) = p { Some(d) } else { None };
-            self.exec("node.task", what.params(id, day.as_deref()));
+            let ids = self.targets();
+            self.exec_for(&ids, "node.task", what.params(day.as_deref()));
         }
     }
 
     /// Getipptes Datum übernehmen; bei einem Fehler nennt die Statuszeile den Grund (ungültig, Ende
     /// vor Start).
     pub(super) fn flush_date(&mut self) {
+        self.flush_shared();
         let Some(t) = self.date_typing.take() else { return };
-        let Some(n) = self.s.map.nodes.get(t.id).filter(|n| n.alive) else { return };
+        let ids: Vec<NodeId> = t.ids.into_iter().filter(|&i| self.s.map.nodes.get(i).is_some_and(|n| n.alive)).collect();
+        let Some(n) = ids.first().map(|&i| &self.s.map.nodes[i]) else { return };
         // beim Meilenstein gilt das blass gezeigte Jahr für Start und Ende
         let full = if t.what == TaskDate::Milestone { t.what.complete(n, &t.text) } else { None };
-        self.exec("node.task", t.what.params(t.id, Some(full.as_deref().unwrap_or(&t.text))));
+        self.exec_for(&ids, "node.task", t.what.params(Some(full.as_deref().unwrap_or(&t.text))));
     }
 
     /// Ist das Feld nicht mehr aktiv (anderer Punkt gewählt, Seitenleiste zu), gilt das Getippte.
     pub(super) fn flush_left_date(&mut self, ctx: &egui::Context) {
+        self.flush_left_shared(ctx);
         if self.date_typing.as_ref().is_some_and(|t| !ctx.memory(|m| m.has_focus(t.field))) {
             self.flush_date();
         }

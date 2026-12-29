@@ -1,6 +1,5 @@
 //! Menüs für Thema, Linie, Füllung, Größe.
 
-use crate::app::syslook::SysUi as _;
 use super::*;
 use crate::app::inspector::{shadow_preset, Page, GLOWS, SHADOWS};
 
@@ -42,27 +41,27 @@ fn more_options(app: &mut Mindfrei, ui: &mut Ui, page: Page) {
 
 /// Formeffekte: Schatten und Leuchten als Voreinstellungen.
 pub(super) fn effects_menu(app: &mut Mindfrei, ui: &mut Ui) {
-    let n = &app.s.map.nodes[app.s.sel];
-    let (shadow, glow) = (mindfrei_core::effects::Shadow::of(n), mindfrei_core::effects::Glow::of(n));
+    // `None`: nur manche haben ihn, dann ist nichts hervorgehoben
+    let (shadow, glow) = (app.shared_shadow(), app.shared_glow());
     syslook::menu_head(ui, crate::i18n::tr("Schatten"));
-    if ui.selectable_label(shadow.is_none(), crate::i18n::tr("Kein Schatten")).clicked() {
+    if ui.selectable_label(shadow == Some(None), crate::i18n::tr("Kein Schatten")).clicked() {
         app.exec_sel("node.shadow", serde_json::json!({"shadow": false}));
         ui.close();
     }
     for (i, (label, angle, distance)) in SHADOWS.into_iter().enumerate() {
-        let on = shadow.as_ref().is_some_and(|s| s.angle == angle && s.distance == distance);
+        let on = shadow.iter().flatten().any(|s| s.angle == angle && s.distance == distance);
         if ui.selectable_label(on, crate::i18n::trc("Formatbereich", label)).clicked() {
             app.exec_sel("node.shadow", shadow_preset(i));
             ui.close();
         }
     }
     syslook::menu_head(ui, crate::i18n::tr("Leuchten"));
-    if ui.selectable_label(glow.is_none(), crate::i18n::tr("Kein Leuchten")).clicked() {
+    if ui.selectable_label(glow == Some(None), crate::i18n::tr("Kein Leuchten")).clicked() {
         app.exec_sel("node.glow", serde_json::json!({"size": null}));
         ui.close();
     }
     for (label, size) in GLOWS {
-        if ui.selectable_label(glow.as_ref().is_some_and(|g| g.size == size), crate::i18n::trc("Formatbereich", label)).clicked() {
+        if ui.selectable_label(glow.iter().flatten().any(|g| g.size == size), crate::i18n::trc("Formatbereich", label)).clicked() {
             app.exec_sel("node.glow", serde_json::json!({"size": size}));
             ui.close();
         }
@@ -120,7 +119,7 @@ const FILL_TO: [&str; 6] = ["#ffffff", "#000000", "#fff2a8", "#cfe8ff", "#d9f2e3
 /// Füllung wie „Fülleffekt“ in Word: zuerst die Farben, darunter Verlauf mit zweiter Farbe und Muster.
 pub(super) fn fill_menu(app: &mut Mindfrei, ui: &mut Ui, cur: &[(String, String)]) {
     let get = |k: &str| crate::more::kv_get(cur, k).map(String::from);
-    let fill = app.s.map.nodes[app.s.sel].background.clone();
+    let fill = app.shared_node().background;
     app.color_menu(ui, ColorTarget::Sel("node.fill", "color"), fill.as_deref(), MenuOpts { auto: Some("Wie das Design"), none: true, ..Default::default() });
     ui.separator();
     crate::app::syslook::menu_head(ui, crate::i18n::trc("Füllung", "Verlauf"));
@@ -165,10 +164,11 @@ pub(super) fn size_menu(app: &mut Mindfrei, ui: &mut Ui, n: &crate::model::Node)
         ("Innenrand", "padding", crate::model::P_PADDING, 0.0, 60.0),
     ] {
         crate::app::syslook::field_row(ui, |ui| {
-            let cur = n.prop_f32(prop);
+            let mixed = n.prop(prop) == Some(crate::app::shared_look::MIXED);
+            let cur = if mixed { Some(f32::NAN) } else { n.prop_f32(prop) };
             let mut on = cur.is_some();
-            if ui.sys_checkbox(&mut on, crate::i18n::tr(label)).changed() {
-                let v = if on { serde_json::json!(cur.unwrap_or(if key == "padding" { 10.0 } else { lo * 4.0 })) } else { serde_json::Value::Null };
+            if ui.add(syslook::Check::new(&mut on, crate::i18n::tr(label)).mixed(mixed)).changed() {
+                let v = if on { serde_json::json!(cur.filter(|v| !v.is_nan()).unwrap_or(if key == "padding" { 10.0 } else { lo * 4.0 })) } else { serde_json::Value::Null };
                 app.exec_sel("node.size", serde_json::json!({ key: v }));
             }
             if let Some(mut v) = cur {
@@ -181,7 +181,7 @@ pub(super) fn size_menu(app: &mut Mindfrei, ui: &mut Ui, n: &crate::model::Node)
     ui.separator();
     crate::app::syslook::field_row(ui, |ui| {
         ui.label(crate::i18n::tr("Zeilenabstand"));
-        let cur = mindfrei_core::look::line_spacing(n);
+        let cur = app.shared_spacing();
         for v in mindfrei_core::look::LINE_SPACINGS {
             if ui.selectable_label((cur - v).abs() < 0.01, crate::i18n::number(f64::from(v), 2)).clicked() {
                 app.exec_sel("node.lineSpacing", serde_json::json!({"value": v}));

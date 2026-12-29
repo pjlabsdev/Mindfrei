@@ -125,7 +125,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 - `⌘A` wählt alles, `⇧⌘A` alle Punkte der gleichen Ebene, `⌘⌥A` die nächste Ebene, `⌥A` alle Punkte des gleichen Typs.
 - `⇧` plus Pfeiltasten erweitert die Auswahl Punkt für Punkt, ein Schritt zurück nimmt den letzten wieder heraus. `⌘Pos1` geht zum zentralen Thema, `⌘Ende` zum letzten Punkt.
 - **Start › Auswählen** bietet außerdem: Ast auswählen, Auswahl umkehren, alle freien Themen, alle Punkte mit Umrandung, Zusammenfassung, Callout, Notiz und mehr.
-- Was Sie mit mehreren ausgewählten Punkten tun (Schrift, Farbe, Löschen …), wirkt auf alle gleichzeitig.
+- Was Sie mit mehreren ausgewählten Punkten tun (Schrift, Farbe, Löschen …), wirkt auf alle gleichzeitig. Das gilt auch für Termine, Verantwortliche, Fortschritt und Tags in den **Eigenschaften**: Was sich unterscheidet, steht dort als „verschieden“, eine Eingabe gilt für alle. Text, Notiz und Link hat jeder Punkt für sich. **Thema formatieren** und die Menüs für Farbe, Linie, Effekte und Größe zeigen nur, was alle gemeinsam haben; Verschiedenes bleibt leer, bis Sie dort etwas wählen.
 
 ## Verschieben und Umhängen
 
@@ -183,7 +183,7 @@ Mit einem Vorleseprogramm (VoiceOver, Sprachausgabe von Windows, NVDA, Orca) hö
 - `⌘0` zeigt 100 %, `⌘⌥0` (**Einpassen**) die ganze Map im Fenster.
 - **Bild auf** und **Bild ab** gehen einen Bildschirm weiter. `F6` bringt die Tastatur zum nächsten Bereich des Fensters, etwa zum Menüband oder zur Statusleiste, `⇧F6` zurück. Unter Windows und Linux blättert das Mausrad über dem Menüband durch die Register.
 - **Zoom** öffnet ein Fenster mit festen Stufen, ganzer Map, Auswahl oder eigenem Wert; ein Klick auf die Prozentzahl in der Statusleiste ebenso. **100 %** zeigt die Map in Originalgröße, **Auswahl zeigen** zoomt auf die ausgewählten Punkte.
-- **Vergrößern** und **Verkleinern** im Register Ansicht, der Regler in der Statusleiste oder `⌘` plus Mausrad.
+- **Vergrößern** und **Verkleinern** im Register Ansicht, der Regler in der Statusleiste oder `⌘` plus Mausrad. Alle gehen in Zehnerschritten: von 87 % auf 90 %, dann auf 100 %.
 - **Scrollgeschwindigkeit** für Maus und Trackpad und **Auf dem Touchscreen mit einem Finger schieben** stellen Sie unter **Datei › Einstellungen › Bearbeiten** ein. Mit zwei Fingern zoomen Sie auf dem Touchscreen.
 - In den Einstellungen legen Sie fest, ob eine Map beim Öffnen eingepasst wird. Dabei wird nur verkleinert: Kleine Maps erscheinen mit 100 %, damit Schriftgrößen so groß wirken wie in einer Textverarbeitung. `⌘⌥0` vergrößert kleine Maps auch darüber hinaus.
 
@@ -686,7 +686,7 @@ Unter der Vorschau vergrößern und verkleinern Sie das Blatt, zeigen es in Seit
 - **Rechtsklick beim Schreiben** auf ein unterstrichenes Wort zeigt Vorschläge. Ein Klick darauf ersetzt das Wort. Darunter stehen **Alle ignorieren**, **Zum Wörterbuch hinzufügen** und die Zwischenablage.
 - Mindfrei nutzt die Wörterbücher, die auf dem System installiert sind (Hunspell, etwa von LibreOffice). Auf dem Mac geht es auch ohne: Dann prüft das System selbst, wie in Mail und Notizen. Welches Wörterbuch gilt, stellen Sie unter **Überprüfen › Sprache** ein. Wörter, die Sie hinzufügen, landen in Ihrem eigenen Wörterbuch.
 - **Synonyme:** Ein Rechtsklick beim Schreiben auf ein Wort zeigt andere Wörter mit derselben Bedeutung, ein Klick setzt eines ein. **Überprüfen › Synonyme** (`⇧F7`) zeigt alle. Fehlt der Wortschatz für Ihre Sprache, laden Sie ihn dort herunter; danach sucht Mindfrei nur auf Ihrem Rechner.
-- **Wörter zählen** nennt Punkte, Wörter und Zeichen der ganzen Map oder der ausgewählten Punkte. **Laut vorlesen** (`⌃⌥Leertaste`) liest mit der Stimme des Systems vor: beim zentralen Thema die ganze Map, sonst die ausgewählten Punkte mit ihren Unterpunkten. Eingeklapptes bleibt still, die Auswahl wandert mit, `Esc` beendet es. Die Sprache folgt **Überprüfen › Sprache**. Unter Linux braucht es das Paket speech-dispatcher oder espeak-ng. Wie schnell gelesen wird, stellen Sie unter **Lesetempo** ein.
+- **Wörter zählen** (`⇧⌘G`) nennt Punkte, Wörter und Zeichen der ganzen Map oder der ausgewählten Punkte. Beim Schreiben markierter Text und markierte Tabellenzellen zählen für sich. **Laut vorlesen** (`⌃⌥Leertaste`) liest mit der Stimme des Systems vor: beim zentralen Thema die ganze Map, sonst die ausgewählten Punkte mit ihren Unterpunkten. Eingeklapptes bleibt still, die Auswahl wandert mit, `Esc` beendet es. Die Sprache folgt **Überprüfen › Sprache**. Unter Linux braucht es das Paket speech-dispatcher oder espeak-ng. Wie schnell gelesen wird, stellen Sie unter **Lesetempo** ein.
 - **AutoKorrektur:** Beim Schreiben wird `(c)` zu ©, `-->` zu → und „ZWei“ zu „Zwei“. Gerade Anführungszeichen werden zu denen der Sprache Ihres Wörterbuchs, `"so"` also zu „so“. `⌘Z` gleich danach stellt das Getippte wieder her. Ausschalten lässt sie sich unter **Datei › Einstellungen › Rechtschreibung**. Dort legen Sie auch eigene Kürzel an, etwa `mfg` für „Mit freundlichen Grüßen“, und Schreibweisen, die nie korrigiert werden.
 - **Barrierefreiheit prüfen** (Register Überprüfen) listet links auf, was andere schlecht lesen können: Bilder ohne Alternativtext, zu blasse Farben, sehr kleine Schrift und leere Punkte. Die Liste wird kürzer, sobald Sie etwas beheben.
 

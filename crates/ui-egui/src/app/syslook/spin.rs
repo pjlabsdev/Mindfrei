@@ -19,8 +19,9 @@ fn small_chevron(p: &Painter, c: Pos2, up: bool, color: Color32) {
 }
 
 /// Einen Schritt weiter, auf ganze Schritte: aus 3,17 cm werden 3,2 cm. `true`, wenn sich der Wert ändert.
+/// Aus einem leeren Feld geht es vom kleinsten Wert aus weiter.
 fn step_to<N: Numeric>(v: &mut N, step: f64, up: bool, lo: f64, hi: f64) -> bool {
-    let n = v.to_f64() / step;
+    let n = if v.to_f64().is_nan() { lo } else { v.to_f64() } / step;
     let n = if up { (n + 1e-6).floor() + 1.0 } else { (n - 1e-6).ceil() - 1.0 };
     let new = (n * step).clamp(lo, hi);
     let changed = new != v.to_f64();
@@ -65,7 +66,38 @@ pub fn typed<N: Numeric>(ui: &mut Ui, v: &mut N, field: impl for<'a> FnOnce(&'a 
     r
 }
 
-/// Zahlenfeld mit Pfeilen. `step` ist der Schritt der Pfeile, `width` die ganze Breite;
+/// Leeres Zahlenfeld für eine Auswahl mit verschiedenen Werten; `v` bekommt nur, was eingetippt wird.
+pub(super) fn blank<N: Numeric>(ui: &mut Ui, v: &mut N, lo: f64, field: impl for<'a> FnOnce(DragValue<'a>) -> DragValue<'a>) -> Response {
+    let writing = ui.memory(|m| m.has_focus(ui.next_auto_id()));
+    let mut got = None;
+    // ohne Zahl auch keine Einheit; `DragValue` zeichnet sie sonst allein
+    let color = ui.visuals().override_text_color;
+    if !writing {
+        ui.visuals_mut().override_text_color = Some(Color32::TRANSPARENT);
+    }
+    let mut r = ui.add(
+        field(DragValue::from_get_set(|new| {
+            got = new.or(got);
+            got.unwrap_or(lo)
+        }))
+        .custom_formatter(|_, _| String::new()),
+    );
+    ui.visuals_mut().override_text_color = color;
+    if !writing && r.dragged() {
+        got = None;
+        crate::app::dialog::focus_all(ui.ctx(), &r);
+    }
+    if ui.is_enabled() && (r.hovered() || r.dragged()) {
+        ui.set_cursor_icon(egui::CursorIcon::Text);
+    }
+    r.flags.set(egui::response::Flags::CHANGED, got.is_some());
+    if let Some(n) = got {
+        *v = N::from_f64(n);
+    }
+    r
+}
+
+/// Zahlenfeld mit Pfeilen. Ist der Wert NaN, bleibt das Feld leer. `step` ist der Schritt der Pfeile, `width` die ganze Breite;
 /// `setup` legt Einheit, Nachkommastellen usw. fest.
 pub fn spin<N: Numeric>(ui: &mut Ui, v: &mut N, range: RangeInclusive<N>, step: f64, width: f32, setup: impl for<'a> FnOnce(DragValue<'a>) -> DragValue<'a>) -> Response {
     let k = Tok::palette(ui.visuals().dark_mode);
@@ -99,15 +131,19 @@ pub fn spin<N: Numeric>(ui: &mut Ui, v: &mut N, range: RangeInclusive<N>, step: 
         vis.text_edit_bg_color = Some(Color32::TRANSPARENT);
         vis.selection.stroke = Stroke::new(0.0, k.text);
         // ohne Nullen am Ende: 22 statt 22,0
-        typed(ui, v, |v| {
-            let field = DragValue::new(v).custom_formatter(|v, places| crate::i18n::number(v, *places.end() as i32)).custom_parser(crate::i18n::parse_number);
-            setup(field.range(range).speed(step / 5.0))
-        })
+        if v.to_f64().is_nan() {
+            blank(ui, v, lo, |field| setup(field.custom_parser(crate::i18n::parse_number).range(range).speed(step / 5.0)))
+        } else {
+            typed(ui, v, |v| {
+                let field = DragValue::new(v).custom_formatter(|v, places| crate::i18n::number(v, *places.end() as i32)).custom_parser(crate::i18n::parse_number);
+                setup(field.range(range).speed(step / 5.0))
+            })
+        }
     };
     for up in [true, false] {
         let half = Rect::from_min_size(pos2(steps.left(), if up { rect.top() } else { rect.center().y }), vec2(arrows, h / 2.0));
         // kein Halt für den Tabulator, wie in Word; am Anschlag ist der Pfeil grau und reagiert nicht
-        let on = enabled && if up { v.to_f64() < hi } else { v.to_f64() > lo };
+        let on = enabled && (v.to_f64().is_nan() || if up { v.to_f64() < hi } else { v.to_f64() > lo });
         let r = ui.interact(half, resp.id.with(("spin", up)), if on { Sense::CLICK } else { Sense::hover() });
         let name = crate::i18n::tr(if up { "Pfeil nach oben" } else { "Pfeil nach unten" });
         r.widget_info(|| egui::WidgetInfo { label: Some(name.into()), ..egui::WidgetInfo::new(egui::Role::SpinButton) });

@@ -180,9 +180,9 @@ pub(super) fn tab_start(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 }
 
 pub(super) fn marker_row(app: &mut Mindfrei, ui: &mut Ui) {
-    let id = app.s.sel;
+    let now = app.shared_node().background;
     for (i, (name, col)) in MARKERS.into_iter().enumerate() {
-        let current = app.s.map.nodes[id].background.as_deref() == col;
+        let current = now.as_deref() == col;
         let r = swatch_value(ui, col, current, &crate::i18n::trf("Markierung {}", &[&crate::i18n::tr(name)]));
         quick::named(ui, &format!("format.marker.{i}"), r.rect);
         if r.clicked() {

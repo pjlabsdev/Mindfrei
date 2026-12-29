@@ -1,6 +1,7 @@
 //! Menü-Knöpfe des Registers Bildformat, im Menüband und im Schnellzugriff.
 
 use super::*;
+use crate::app::shared_look::MIXED;
 use crate::app::sheet_ui::office::{self, Lead};
 use mindfrei_core::imaging::{self, Frame, Fx};
 use serde_json::json;
@@ -107,7 +108,7 @@ pub(in crate::app) fn picture_size_button(app: &mut Mindfrei, ui: &mut Ui, k: &T
 }
 
 /// Was die Menüs über das Bild am ausgewählten Punkt wissen müssen.
-pub(super) struct Picture {
+pub(in crate::app) struct Picture {
     pub fx: Fx,
     pub fr: Frame,
     pub pos: &'static str,
@@ -115,8 +116,34 @@ pub(super) struct Picture {
 }
 
 impl Picture {
-    pub(super) fn of(app: &Mindfrei) -> Self {
+    pub(in crate::app) fn of(app: &Mindfrei) -> Self {
         let n = &app.s.map.nodes[app.s.sel];
-        Picture { fx: Fx::of(n), fr: Frame::of(n), pos: imaging::position(n), has_alt: !imaging::alt(n).is_empty() }
+        let mut p = Picture { fx: Fx::of(n), fr: Frame::of(n), pos: imaging::position(n), has_alt: !imaging::alt(n).is_empty() };
+        if app.multi.is_empty() {
+            return p;
+        }
+        // mehrere Bilder: nur, was alle gemeinsam haben
+        let num = |f: fn(&Fx) -> f32| Self::shared(app, |n| f(&Fx::of(n))).unwrap_or(f32::NAN);
+        let word = |f: fn(&Fx) -> &'static str| Self::shared(app, |n| f(&Fx::of(n))).unwrap_or(MIXED);
+        p.fx.brightness = num(|f| f.brightness);
+        p.fx.contrast = num(|f| f.contrast);
+        p.fx.saturation = num(|f| f.saturation);
+        p.fx.transparency = num(|f| f.transparency);
+        p.fx.soft = num(|f| f.soft);
+        p.fx.color = word(|f| f.color);
+        p.fx.filter = word(|f| f.filter);
+        p.fx.shape = word(|f| f.shape);
+        p.fr.width = Self::shared(app, |n| Frame::of(n).width).unwrap_or(f32::NAN);
+        p.fr.color = Self::shared(app, |n| Frame::of(n).color).unwrap_or_else(|| MIXED.into());
+        p.fr.dash = Self::shared(app, |n| Frame::of(n).dash).unwrap_or_else(|| MIXED.into());
+        p.pos = Self::shared(app, imaging::position).unwrap_or(MIXED);
+        p
+    }
+
+    /// Was alle Bilder der Auswahl gemeinsam haben; Punkte ohne Bild zählen nicht.
+    pub(in crate::app) fn shared<T: PartialEq>(app: &Mindfrei, f: impl Fn(&crate::model::Node) -> T) -> Option<T> {
+        let mut all = app.targets().into_iter().map(|i| &app.s.map.nodes[i]).filter(|n| n.image.is_some()).map(f);
+        let first = all.next()?;
+        all.all(|v| v == first).then_some(first)
     }
 }

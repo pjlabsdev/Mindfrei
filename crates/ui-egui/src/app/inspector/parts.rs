@@ -233,7 +233,7 @@ pub(super) fn number(ui: &mut Ui, id: &str, now: f32, range: std::ops::RangeIncl
         return None;
     }
     ui.data_mut(|d| d.remove_temp::<f32>(key));
-    ((r.drag_stopped() || r.changed()) && (v - now).abs() > 0.01).then_some(v)
+    ((r.drag_stopped() || r.changed()) && (now.is_nan() || (v - now).abs() > 0.01)).then_some(v)
 }
 
 /// Für Tests: alle Abschnitte aufklappen, damit jeder Text zu sehen ist.
@@ -242,4 +242,17 @@ pub(in crate::app) fn open_all(ctx: &egui::Context) {
     for t in ["Beziehung", "Füllung", "Linie", "Astlinie", "Schatten", "Leuchten", "Größe", "Eigenschaften", "Bildkorrekturen", "Schrift", "Textfüllung", "Textfeld", "Text und Notiz", "Aufgabe", "Tags", "Symbole", "Zusammenfassung", "Umrandung", "Beziehungen", "Freies Thema", "Bild", "Callout", "Kommentare"] {
         ctx.data_mut(|d| d.insert_persisted(key(t), true));
     }
+}
+
+/// Regler für den Fortschritt samt Zahl, so breit wie die Felder. Das zweite Ergebnis: Er wurde gesetzt;
+/// ein Klick bei 0 zählt auch dann, wenn vorher keiner da war (`had`).
+pub(super) fn progress_slider(ui: &mut Ui, p: &mut f32, had: bool) -> (egui::Response, bool) {
+    let slider = crate::app::syslook::Slider::new(p, 0.0..=100.0).step_by(5.0).fixed_decimals(0).suffix(" %");
+    let track = (ui.available_width() - slider.value_width(ui) - ui.spacing().item_spacing.x).max(40.0);
+    ui.spacing_mut().slider_width = track;
+    // nebeneinander auch dort, wo sonst alles untereinander steht
+    let r = ui.horizontal(|ui| ui.add(slider)).inner;
+    let on_track = r.clicked() && ui.input(|i| i.pointer.interact_pos()).is_some_and(|p| p.x <= r.rect.left() + track);
+    let set = r.changed() || (on_track && !had);
+    (r, set)
 }

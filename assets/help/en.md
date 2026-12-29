@@ -125,7 +125,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 - `⌘A` selects everything, `⇧⌘A` all topics on the same level, `⌘⌥A` the next level, `⌥A` all topics of the same type.
 - `⇧` plus the arrow keys extends the selection topic by topic; one step back removes the last one again. `⌘Home` goes to the central topic, `⌘End` to the last topic.
 - **Home › Select** also offers: select branch, invert selection, all floating topics, all topics with a boundary, summary, callout, note and more.
-- Whatever you do with several selected topics (font, color, delete …) applies to all of them at once.
+- Whatever you do with several selected topics (font, color, delete …) applies to all of them at once. This includes dates, assignee, progress and tags in the **Properties** pane: values that differ show as “varies”, and what you enter applies to all. Text, note and link belong to each topic on its own. **Format topic** and the menus for color, line, effects and size show only what all of them share; whatever differs stays empty until you choose something there.
 
 ## Moving and re-attaching
 
@@ -183,7 +183,7 @@ With a screen reader (VoiceOver, Windows Narrator, NVDA, Orca) you hear the sele
 - `⌘0` shows 100 %, `⌘⌥0` (**Fit**) the whole map in the window.
 - **Page Up** and **Page Down** move by one screen. `F6` takes the keyboard to the next area of the window, such as the ribbon or the status bar, `⇧F6` goes back. On Windows and Linux the mouse wheel over the ribbon switches tabs.
 - **Zoom** opens a window with fixed levels, whole map, selection or your own value; so does a click on the percentage in the status bar. **100 %** shows the map at its original size, **Show selection** zooms to the selected topics.
-- **Zoom in** and **Zoom out** on the View tab, the slider in the status bar, or `⌘` plus the mouse wheel.
+- **Zoom in** and **Zoom out** on the View tab, the slider in the status bar, or `⌘` plus the mouse wheel. They all move in steps of ten: from 87 % to 90 %, then to 100 %.
 - Set the **scroll speed** for mouse and trackpad and **Pan with one finger on the touchscreen** under **File › Settings › Edit**. Two fingers zoom on the touchscreen.
 - In the settings you decide whether a map is fitted to the window when it opens. This only ever reduces the zoom: small maps appear at 100 %, so font sizes look as large as in a word processor. `⌘⌥0` can enlarge small maps beyond that.
 
@@ -686,7 +686,7 @@ Below the preview you can zoom in and out, show the page width or choose **Fit t
 - **Right-click while typing** on an underlined word to see suggestions. Click one to replace the word. Below them are **Ignore all**, **Add to dictionary** and the clipboard.
 - Mindfrei uses the dictionaries installed on the system (Hunspell, for example from LibreOffice). On a Mac it also works without them: the system itself then checks, as in Mail and Notes. You choose the dictionary under **Review › Language**. Words you add go into your personal dictionary.
 - **Synonyms:** right-click a word while typing to see other words with the same meaning; click one to use it. **Review › Synonyms** (`⇧F7`) shows them all. If the thesaurus for your language is missing, download it there; after that Mindfrei only searches on your computer.
-- **Word count** gives the topics, words and characters of the whole map or of the selected topics. **Read aloud** (`⌃⌥Space`) reads with the system voice: the whole map if the central topic is selected, otherwise the selected topics and their subtopics. Collapsed branches stay silent, the selection moves along, and `Esc` stops it. The language follows **Review › Language**. Linux needs the package speech-dispatcher or espeak-ng. Set the reading speed under **Reading speed**.
+- **Word count** (`⇧⌘G`) gives the topics, words and characters of the whole map or of the selected topics. Text marked while typing and marked table cells are counted on their own. **Read aloud** (`⌃⌥Space`) reads with the system voice: the whole map if the central topic is selected, otherwise the selected topics and their subtopics. Collapsed branches stay silent, the selection moves along, and `Esc` stops it. The language follows **Review › Language**. Linux needs the package speech-dispatcher or espeak-ng. Set the reading speed under **Reading speed**.
 - **AutoCorrect:** While you type, `(c)` becomes ©, `-->` becomes → and “TWo” becomes “Two”. Straight quotes turn into those of your dictionary’s language, so `"so"` becomes “so”. `⌘Z` right afterwards restores what you typed. You can switch it off under **File › Settings › Spelling**. There you can also add abbreviations of your own, such as `brb` for “Be right back”, and spellings that are never corrected.
 - **Check accessibility** (Review tab) lists on the left what others may find hard to read: pictures without alt text, colors that are too faint, very small text and empty topics. The list gets shorter as you fix things.
 

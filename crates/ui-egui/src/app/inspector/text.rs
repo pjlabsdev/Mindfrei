@@ -10,10 +10,12 @@ impl Mindfrei {
     pub(super) fn text_page(&mut self, ui: &mut Ui, id: NodeId) {
         section(ui, "Schrift", Sec::open(), |ui| self.font_rows(ui, id));
         section(ui, "Textfüllung", Sec::open(), |ui| {
-            let color = self.format_node().text_color;
+            let color = self.shared_node().text_color;
+            // alle haben eine eigene Farbe, wenn auch verschiedene
+            let owned = if self.cell_cursor().is_some() { self.cell_common(|l| l.color).map(|_| color.is_some()) } else { self.common(|a, i| a.s.map.nodes[i].text_color.is_some()) };
             let shown = color.as_deref().and_then(parse_hex).unwrap_or(self.theme().text);
             for (own, name) in [(false, "Automatisch"), (true, "Einfarbige Füllung")] {
-                if ui.sys_radio(color.is_some() == own, tr(name)).clicked() && color.is_some() != own {
+                if ui.sys_radio(owned == Some(own), tr(name)).clicked() && owned != Some(own) {
                     self.exec_sel("node.font", json!({"color": own.then(|| to_hex(shown))}));
                     return;
                 }

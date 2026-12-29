@@ -115,10 +115,11 @@ fn view_travels_to_its_goal_and_yields_to_the_hand() {
     assert_eq!(f.a.zoom, goal, "außerhalb des Bilds gilt das Ziel");
     // eine zweite Stufe zählt vom Ziel aus, nicht vom Zwischenstand
     f.a.run("view.zoomIn");
-    assert!((f.a.zoom - goal * 1.2).abs() < 1e-4);
+    let second = f.a.zoom;
+    assert!((second - goal - 0.1).abs() < 1e-4, "{goal} → {second}");
     f.frame(0.02);
     f.frame(0.5);
-    assert!((f.a.zoom - goal * 1.2).abs() < 1e-4);
+    assert_eq!(f.a.zoom, second);
 }
 
 /// Zoomstufen behalten, was in der Mitte des Fensters steht, auch in einer verschobenen Ansicht.

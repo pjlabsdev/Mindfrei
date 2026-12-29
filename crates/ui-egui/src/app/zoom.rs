@@ -69,13 +69,19 @@ impl Mindfrei {
         }
     }
 
-    /// Nächste runde Stufe in Zehnerschritten wie mit + und − in der Statusleiste von Word.
+    /// Nächste runde Stufe in Zehnerschritten wie mit + und − in der Statusleiste von Word. Unter 20 %
+    /// wären zehn Prozent ein Sprung auf das Doppelte; dort wächst jede Stufe um ein Fünftel.
     pub(super) fn step_view_zoom(&mut self, up: bool) {
         let Some(z) = self.view_zoom() else { return };
         let tens = (z * 100.0).round() / 10.0;
         self.glide.want();
         self.gantt_view.glide = true;
-        self.set_view_zoom(if up { tens.floor() + 1.0 } else { tens.ceil() - 1.0 } / 10.0);
+        self.set_view_zoom(match up {
+            true if z < 0.195 => (z * 1.2).min(0.2),
+            false if z < 0.205 => z / 1.2,
+            true => (tens.floor() + 1.0) / 10.0,
+            false => (tens.ceil() - 1.0) / 10.0,
+        });
     }
 }
 
@@ -89,7 +95,14 @@ mod tests {
         a.zoom = 1.0;
         a.run("view.zoomIn");
         a.step_view_zoom(true);
-        assert!((a.zoom - 1.3).abs() < 0.001, "{}", a.zoom);
+        assert!((a.zoom - 1.2).abs() < 0.001, "{}", a.zoom);
+        // Menüband, Tasten und Statusleiste gehen dieselben Stufen; ganz klein ohne Sprung
+        for (from, up, to) in [(0.87, "view.zoomIn", 0.9), (0.87, "view.zoomOut", 0.8), (0.3, "view.zoomOut", 0.2), (0.19, "view.zoomIn", 0.2), (0.15, "view.zoomIn", 0.18), (0.2, "view.zoomOut", 0.2 / 1.2)] {
+            a.zoom = from;
+            a.run(up);
+            assert!((a.zoom - to).abs() < 0.001, "{up} von {from}: {}", a.zoom);
+        }
+        a.zoom = 1.2;
         // ohne eigenen Zoom bleibt der Zoom der Map, wie er war
         for v in ["view.outline", "view.kanban", "view.brainstorm"] {
             a.run(v);
@@ -109,7 +122,7 @@ mod tests {
         a.set_view_zoom(100.0);
         assert_eq!(a.gantt.day_w, 60.0);
         a.run("view.map");
-        assert!((a.view_zoom().unwrap() - 1.3).abs() < 0.001);
+        assert!((a.view_zoom().unwrap() - 1.2).abs() < 0.001);
     }
 
     #[test]

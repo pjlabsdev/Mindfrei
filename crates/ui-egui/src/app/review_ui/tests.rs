@@ -434,3 +434,59 @@ fn a_command_keeps_the_place_in_the_search() {
     app.next_hit();
     assert_eq!(app.s.sel, ids[0]);
 }
+
+/// Wie in Word zählt markierter Text für sich, auch wenn der Knopf im Menüband das Schreiben beendet.
+#[test]
+fn marked_text_and_cells_are_counted_on_their_own() {
+    let numbers = |app: &mut Mindfrei| {
+        frame(app, vec![]);
+        let all: Vec<String> = frame(app, vec![]).into_iter().map(|t| t.1).collect();
+        let at = |name: &str| all.iter().position(|t| t == name).and_then(|i| all.get(i + 1)).cloned();
+        app.review.count = false;
+        frame(app, vec![]);
+        (all.iter().find(|t| t.starts_with("Statistik")).cloned().unwrap_or_default(), at("Punkte"), at("Wörter"))
+    };
+    let some = |s: &str| Some(s.to_string());
+    let shift_cmd = Modifiers { ctrl: !cfg!(target_os = "macos"), mac_cmd: cfg!(target_os = "macos"), ..Modifiers::COMMAND | Modifiers::SHIFT };
+    let (mut app, a, _) = sample();
+    app.s.sel = a;
+    for click_it in [false, true] {
+        app.start_edit(a, false, None);
+        app.edit_sel = Some(7..13);
+        for _ in 0..3 {
+            frame(&mut app, vec![]);
+        }
+        if click_it {
+            app.ribbon_tab = 4;
+            let all = frame(&mut app, vec![]);
+            let at = all.iter().find(|t| t.1 == "Wörter zählen").expect("Knopf").0.center();
+            click(&mut app, at);
+        } else {
+            key(&mut app, Key::G, shift_cmd);
+        }
+        assert_eq!(numbers(&mut app), ("Statistik (Markierter Text):".into(), None, some("1")), "Klick: {click_it}");
+    }
+    // ohne Markierung die ganze Map
+    app.run("words.count");
+    assert_eq!(numbers(&mut app), ("Statistik (Ganze Map):".into(), some("3"), some("6")));
+    // markierte Zellen
+    app.s.map.nodes[a].table = Some(vec![vec!["eins zwei".into(), "drei".into()], vec!["vier".into(), "fünf".into()]]);
+    app.select_cells(a, (0, 0), (0, 1));
+    frame(&mut app, vec![]);
+    app.run("words.count");
+    assert_eq!(numbers(&mut app), ("Statistik (Markierte Zellen):".into(), None, some("3")));
+}
+
+/// „Alle Kommentare am Punkt löschen“ geht auch, wenn nur ein anderer der ausgewählten Punkte einen hat.
+#[test]
+fn comments_of_any_selected_topic_can_be_deleted() {
+    let (mut app, a, b) = sample();
+    app.exec("node.comment", json!({"id": a, "text": "Hallo"}));
+    assert!(app.s.map.nodes[a].has_comments());
+    app.s.sel = b;
+    assert!(!app.gate("comment.deleteTopic").open());
+    app.multi = [a, b].into_iter().collect();
+    assert!(app.gate("comment.deleteTopic").open());
+    app.run("comment.deleteTopic");
+    assert!(!app.s.map.nodes[a].has_comments());
+}

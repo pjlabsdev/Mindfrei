@@ -10,8 +10,7 @@ use serde_json::json;
 use crate::app::syslook::CM;
 
 pub(super) fn tab_picture(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let n = &app.s.map.nodes[app.s.sel];
-    let style = imaging::style_of(n);
+    let style = Picture::shared(app, imaging::style_of).flatten();
 
     group(ui, k, "Bild", |ui| {
         if big(ui, k, Icon::Image, "Bild\nändern …", "Anderes Bild einsetzen; Größe, Vorlage und Korrekturen bleiben", false, true).clicked() {
@@ -168,7 +167,8 @@ pub(super) fn frame_menu(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, fr: &Frame) {
         app.exec_sel("image.frame", json!({"width": 0}));
     }
     ui.separator();
-    let on = fr.width > 0.0;
+    // NaN: verschieden breite
+    let on = fr.width != 0.0;
     crate::app::syslook::menu_head(ui, crate::i18n::tr("Farbe"));
     app.color_menu(ui, ColorTarget::Sel("image.frame", "color"), on.then_some(fr.color.as_str()), MenuOpts::default());
     ui.separator();

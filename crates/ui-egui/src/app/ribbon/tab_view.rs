@@ -121,7 +121,7 @@ pub(super) fn tab_view(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 }
             });
             column(ui, |ui| {
-                let folded = app.s.map.nodes[app.s.sel].folded;
+                let folded = app.common(|a, i| a.s.map.nodes[i].folded) == Some(true);
                 for (icon, label, tip, on, id) in [
                     (Icon::Fold, "Ast einklappen", "Unterpunkte ein- oder ausblenden (Leertaste)", folded, "node.fold"),
                     (Icon::CollapseAll, "Alles einklappen", "Alle Äste der Map einklappen", false, "view.collapseAll"),

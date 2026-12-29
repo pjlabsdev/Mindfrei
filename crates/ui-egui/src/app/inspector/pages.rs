@@ -87,7 +87,7 @@ impl Mindfrei {
         });
     }
 
-    /// Farbknopf mit Farbmenü. `shown`: Farbe, die gerade gilt.
+    /// Farbknopf mit Farbmenü. `shown`: Farbe, die gerade gilt; bei verschiedenen bleibt das Feld leer.
     pub(in crate::app) fn color_field(&mut self, ui: &mut Ui, label: &str, target: colors_ui::ColorTarget, current: Option<&str>, shown: Color32, opts: colors_ui::MenuOpts) {
         let b = field(ui, tr(label), COLOR, |ui| color_button(ui, current, shown, tr(label)));
         popup(&b).show(|ui| self.color_menu(ui, target, current, opts));
@@ -110,7 +110,7 @@ impl Mindfrei {
             .inner
                 || changed
         });
-        if changed && (v - now).abs() > 0.01 {
+        if changed && (now.is_nan() || (v - now).abs() > 0.01) {
             let mut p = Fields::new();
             p.insert(cmd.1.into(), json!(v));
             self.exec_picture(ui, cmd.0, Json::Object(p));
@@ -158,7 +158,12 @@ fn color_button(ui: &mut Ui, current: Option<&str>, shown: Color32, name: &str) 
     p.rect_filled(r, 4.0, ribbon::button_fill(ui, &resp, &k, false, true));
     let chip = Rect::from_min_size(r.min + vec2(7.0, 6.0), vec2(22.0, 14.0));
     let none = theme::is_no_color(current);
-    p.rect(chip, 2.0, if none { Color32::WHITE } else { shown }, Stroke::new(1.0, k.input_border), egui::StrokeKind::Inside);
+    let fill = match current {
+        _ if none => Color32::WHITE,
+        Some(shared_look::MIXED) => Color32::TRANSPARENT,
+        _ => shown,
+    };
+    p.rect(chip, 2.0, fill, Stroke::new(1.0, k.input_border), egui::StrokeKind::Inside);
     if none {
         p.line_segment([chip.left_bottom(), chip.right_top()], Stroke::new(1.4, Color32::from_rgb(0xd1, 0x34, 0x38)));
     }

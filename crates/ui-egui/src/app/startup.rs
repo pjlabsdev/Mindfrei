@@ -169,6 +169,7 @@ impl Mindfrei {
             replace: None,
             focus_task: false,
             date_typing: None,
+            shared_draft: None,
             replace_case: false,
             replace_word: false,
             replace_pattern: false,
