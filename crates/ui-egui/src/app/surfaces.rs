@@ -8,6 +8,16 @@ use super::*;
 
 pub(super) type Setup = fn(&mut Probe);
 
+/// Fenster für zwei Punkte, die sich in allem unterscheiden.
+fn different(p: &mut Probe, id: &str) {
+    let other = p.app.s.map.root;
+    p.app.multi.insert(other);
+    for (cmd, params) in [("node.font", json!({"id": other, "size": 40, "family": "Lato", "italic": true, "underline": true, "strike": true, "align": "right", "color": "#c42b1c"})), ("node.lineSpacing", json!({"id": other, "value": 2.0})), ("node.size", json!({"id": other, "width": 200.0, "height": 60.0, "padding": 12.0}))] {
+        p.app.exec(cmd, params);
+    }
+    cmd(p, id);
+}
+
 fn cmd(p: &mut Probe, id: &str) {
     p.app.run(id);
     p.frames(vec![], 3);
@@ -274,6 +284,8 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
     }),
     ("Schriftart", |p| cmd(p, "dialog.font")),
     ("Absatz", |p| cmd(p, "dialog.paragraph")),
+    ("Schriftart, verschiedene Punkte", |p| different(p, "dialog.font")),
+    ("Absatz, verschiedene Punkte", |p| different(p, "dialog.paragraph")),
     ("Formatbereich Füllung und Linie", |p| format_pane(p, inspector::Page::Fill)),
     ("Formatbereich Verlauf", |p| {
         let id = p.app.s.sel;

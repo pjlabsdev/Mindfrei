@@ -22,7 +22,8 @@ impl Mindfrei {
         match id {
             "align.left" | "align.center" | "align.right" => {
                 // wie in Word: noch einmal drücken stellt die übliche Ausrichtung wieder her
-                let v = if self.is_on(id) { Value::Null } else { json!(&id["align.".len()..]) };
+                let to = &id["align.".len()..];
+                let v = if self.targets().into_iter().all(|i| self.s.map.nodes[i].align.as_deref() == Some(to)) { Value::Null } else { json!(to) };
                 self.exec_sel("node.font", json!({"align": v}));
             }
             "node.lock" | "node.shadow" => {
@@ -86,13 +87,14 @@ impl Mindfrei {
             return false;
         }
         let align = id.strip_prefix("align.");
-        if let Some(l) = self.cell_cursor().and_then(|_| self.cell_look()) {
+        if self.cell_cursor().is_some() {
+            let cells = |f: &dyn Fn(&mindfrei_core::table::Look) -> bool| self.cell_common(|l| f(l)) == Some(true);
             match id {
-                "node.bold" => return l.bold,
-                "node.italic" => return l.italic,
-                "node.underline" => return l.underline,
-                "node.strike" => return l.strike,
-                _ if align.is_some() => return align == Some(l.h.id()),
+                "node.bold" => return cells(&|l| l.bold),
+                "node.italic" => return cells(&|l| l.italic),
+                "node.underline" => return cells(&|l| l.underline),
+                "node.strike" => return cells(&|l| l.strike),
+                _ if align.is_some() => return cells(&|l| align == Some(l.h.id())),
                 _ => {}
             }
         }
@@ -112,11 +114,54 @@ impl Mindfrei {
             "task.milestone" => all(&|_, n| crate::more::is_milestone(n)),
             "image.shadow" => self.meant(id).into_iter().all(|i| mindfrei_core::imaging::Frame::of(&m.nodes[i]).shadow),
             _ => match (align, id.strip_prefix("node.icon.")) {
-                (Some(a), _) => all(&|_, n| n.align.as_deref() == Some(a)),
+                (Some(a), _) => all(&|i, n| n.align.as_deref().unwrap_or(if self.centered(i) { "center" } else { "left" }) == a),
                 (_, Some(name)) => all(&|_, n| n.icons.iter().any(|i| i == name)),
                 _ => false,
             },
         }
+    }
+
+    /// Steht der Text von sich aus mittig? So zeichnet ihn `draw/node_inner.rs`.
+    fn centered(&self, id: NodeId) -> bool {
+        use crate::layout::Dir;
+        let m = &self.s.map;
+        let dir = || self.layout_cache.as_ref().and_then(|c| c.layout.get(id)).map(|p| p.dir);
+        m.depth(id) <= 1 || m.nodes[id].free.is_some() || matches!(dir(), Some(Dir::Down | Dir::Up | Dir::Spine))
+    }
+
+    /// Was alle ausgewählten Punkte gemeinsam haben; `None`, wenn sie sich unterscheiden.
+    pub(super) fn common<T: PartialEq>(&self, f: impl Fn(&Self, NodeId) -> T) -> Option<T> {
+        let mut ids = self.targets().into_iter();
+        let first = f(self, ids.next()?);
+        ids.all(|i| f(self, i) == first).then_some(first)
+    }
+
+    /// Schriftgröße (pt) der Auswahl für Größenfelder; NaN bei verschiedenen: Das Feld bleibt
+    /// dann leer, wie in Word.
+    pub(super) fn shown_size(&self) -> f32 {
+        let tenth = |v: f32| (v * 10.0).round() / 10.0;
+        let size = if self.cell_cursor().is_some() {
+            self.cell_common(|l| tenth(l.size.unwrap_or(mindfrei_core::table::CELL_SIZE)))
+        } else {
+            self.common(|a, i| tenth(crate::model::base_font_size(a.s.map.depth(i)) * a.s.map.nodes[i].font_scale.unwrap_or(1.0)))
+        };
+        size.unwrap_or(f32::NAN)
+    }
+
+    /// `super` oder `sub`, wenn alles Hoch- und Tiefstellbare in der Auswahl so steht, sonst `normal`.
+    pub(super) fn shown_script(&self) -> &'static str {
+        let texts = self.targets().into_iter().map(|i| self.s.map.nodes[i].text.as_str());
+        let mut modes = texts.filter(|t| crate::more::scriptable(t)).map(crate::more::script_mode);
+        let first = modes.next().unwrap_or("normal");
+        if modes.all(|m| m == first) { first } else { "normal" }
+    }
+
+    /// Schriftart der Auswahl und ob sie die der Map ist; leer bei verschiedenen.
+    pub(super) fn shown_font(&self) -> (String, bool) {
+        let map = self.s.map.style.font.as_deref().unwrap_or(crate::fonts::DEFAULT);
+        let own = |a: &Self, i: NodeId| a.s.map.nodes[i].font.clone();
+        let name = self.common(|a, i| own(a, i).unwrap_or_else(|| map.into())).unwrap_or_default();
+        (name, self.common(|a, i| own(a, i).is_none()) == Some(true))
     }
 
     /// Ausgewählte Punkte in der Reihenfolge der Map

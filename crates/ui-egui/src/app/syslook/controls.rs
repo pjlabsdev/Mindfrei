@@ -99,11 +99,17 @@ pub struct Check<'a> {
     on: &'a mut bool,
     text: WidgetText,
     grey: bool,
+    mixed: bool,
 }
 
 impl<'a> Check<'a> {
     pub fn new(on: &'a mut bool, text: impl Into<WidgetText>) -> Self {
-        Check { on, text: text.into(), grey: false }
+        Check { on, text: text.into(), grey: false, mixed: false }
+    }
+    /// Die Auswahl ist sich nicht einig: Strich statt Haken, ein Klick schaltet für alle ein.
+    pub fn mixed(mut self, mixed: bool) -> Self {
+        self.mixed = mixed;
+        self
     }
     /// Ohne Akzentfarbe wie im Menüband von Word: graues Kästchen mit Haken in der Textfarbe.
     pub fn grey(mut self) -> Self {
@@ -119,11 +125,16 @@ impl Widget for Check<'_> {
         let label = self.text.text().to_string();
         let (mut resp, b, _) = layout(ui, self.text, if self.grey { RIBBON } else { sizes(look) });
         if resp.clicked() {
-            *self.on = !*self.on;
+            *self.on = self.mixed || !*self.on;
             resp.mark_changed();
         }
-        let on = *self.on;
-        resp.widget_info(|| WidgetInfo::selected(egui::Role::CheckBox, ui.is_enabled(), on, &label));
+        let mixed = self.mixed && !resp.clicked();
+        let on = *self.on && !mixed;
+        resp.widget_info(|| {
+            let mut info = WidgetInfo::selected(egui::Role::CheckBox, ui.is_enabled(), on, &label);
+            info.selected = (!mixed).then_some(on);
+            info
+        });
         let hot = resp.hovered();
         let t = motion::flag(ui.ctx(), resp.id.with("pj_on"), on, motion::SHORT);
         let r = CornerRadius::same(match look {
@@ -163,6 +174,9 @@ impl Widget for Check<'_> {
             if t > 0.0 {
                 tick(ui, b.shrink(1.0), dim(k.accent), 1.8, t);
             }
+        }
+        if mixed {
+            ui.painter().hline(b.shrink(b.width() * 0.25).x_range(), b.center().y, Stroke::new(1.8, dim(k.text)));
         }
         resp
     }

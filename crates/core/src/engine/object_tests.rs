@@ -81,14 +81,14 @@ fn font_step_keeps_proportions() {
     assert_eq!(undone, before);
     s.execute("node.fontStep", json!({"id": a, "delta": -1})).unwrap();
     assert_eq!(size(&s, a), 14.0);
-    // am Ende der Liste bleibt es stehen
+    // unter 8 Punkt für Punkt, über 72 in Zehnern, wie in Word
     for _ in 0..30 {
         s.execute("node.fontStep", json!({"id": a, "delta": -1})).unwrap();
     }
-    assert_eq!(size(&s, a), 6.0);
+    assert_eq!(size(&s, a), 1.0);
     // um einen Punkt (Strg+] / Strg+[)
     s.execute("node.fontStep", json!({"id": a, "delta": 1, "points": true})).unwrap();
-    assert_eq!(size(&s, a), 7.0);
+    assert_eq!(size(&s, a), 2.0);
     s.execute("node.font", json!({"id": a, "size": 400})).unwrap();
     s.execute("node.fontStep", json!({"id": a, "delta": 1, "points": true})).unwrap();
     assert_eq!(size(&s, a), 400.0);

@@ -106,10 +106,17 @@ impl Mindfrei {
                     self.run("table.props");
                     return true;
                 }
-                Part::Font => now.use_cell(&self.format_node(), self.s.map.depth(self.s.sel)),
+                Part::Font => {
+                    now.use_cell(&self.format_node(), self.s.map.depth(self.s.sel));
+                    now.mixed = self.mixed_cells();
+                }
             }
-        } else if self.targets().iter().any(|&i| crate::more::scriptable(&self.s.map.nodes[i].text)) {
-            now.no_script = None;
+        } else {
+            let ids = self.targets();
+            now.compare(ids.iter().map(|&i| TopicFormat::of(&self.s.map, i)));
+            if ids.iter().any(|&i| crate::more::scriptable(&self.s.map.nodes[i].text)) {
+                now.no_script = None;
+            }
         }
         self.details = Some(Details::Topic(part, now.clone(), now));
         true
@@ -237,14 +244,15 @@ fn choice<T: PartialEq + Clone>(ui: &mut Ui, id: &str, cur: &mut T, items: &[(&s
 }
 
 /// Farbe als Auswahlliste wie im Fenster „Schriftart“ von Word: Farbfeld bzw. `auto` („Automatisch“)
-/// mit Winkel, darunter das gemeinsame Farbmenü.
-fn color_list(app: &mut Mindfrei, ui: &mut Ui, cur: &mut Option<String>, auto: &'static str) {
+/// mit Winkel, darunter das gemeinsame Farbmenü. `true`: hier wurde gewählt.
+fn color_list(app: &mut Mindfrei, ui: &mut Ui, cur: &mut Option<String>, auto: &'static str, mixed: bool) -> bool {
     let k = ribbon::Tok::palette(ui.visuals().dark_mode);
     let (r, resp) = ui.allocate_exact_size(vec2(158.0, syslook::field_height(ui)), Sense::click());
     let p = ui.painter();
     p.rect(r, 4.0, ui.visuals().widgets.inactive.weak_bg_fill, Stroke::new(1.0, if resp.hovered() { k.dim } else { k.input_border }), StrokeKind::Inside);
     let left = r.left_center() + vec2(8.0, 0.0);
     match cur.as_deref().and_then(parse_hex) {
+        _ if mixed => {}
         Some(c) => {
             let chip = Rect::from_min_max(pos2(left.x, r.top() + 5.0), pos2(r.right() - 24.0, r.bottom() - 5.0));
             p.rect(chip, 2.0, c, Stroke::new(1.0, k.input_border), StrokeKind::Inside);
@@ -254,16 +262,25 @@ fn color_list(app: &mut Mindfrei, ui: &mut Ui, cur: &mut Option<String>, auto: &
         }
     }
     syslook::chevron(p, pos2(r.right() - 12.0, r.center().y), k.text);
+    let mut picked = false;
     syslook::popup(&resp).show(|ui| {
         match app.color_grid(ui, cur.as_deref(), colors_ui::MenuOpts { auto: Some(auto), ..Default::default() }) {
-            Some(Pick::Dropper) => app.pick_from_screen(ColorTarget::Details, false),
-            Some(Pick::More) => app.open_colors(ColorTarget::Details, cur.as_deref()),
+            Some(Pick::Dropper) => {
+                app.pick_from_screen(ColorTarget::Details, false);
+                return ui.close();
+            }
+            Some(Pick::More) => {
+                app.open_colors(ColorTarget::Details, cur.as_deref());
+                return ui.close();
+            }
             Some(Pick::Color(c)) => *cur = Some(c),
             Some(Pick::Auto | Pick::NoColor) => *cur = None,
             None => return,
         }
+        picked = true;
         ui.close();
     });
+    picked
 }
 
 impl Mindfrei {
@@ -271,7 +288,10 @@ impl Mindfrei {
     pub(super) fn set_details_color(&mut self, color: Option<&str>) {
         let color = color.map(str::to_string);
         match &mut self.details {
-            Some(Details::Topic(_, _, draft)) => draft.color = color,
+            Some(Details::Topic(_, _, draft)) => {
+                draft.color = color;
+                draft.settle("color");
+            }
             Some(Details::Fill(_, _, draft)) => draft.gradient = color,
             Some(Details::Watermark(_, draft)) => (draft.look.color, draft.on) = (color, true),
             _ => {}

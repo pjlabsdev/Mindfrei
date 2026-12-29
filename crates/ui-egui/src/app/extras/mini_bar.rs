@@ -72,7 +72,6 @@ impl Mindfrei {
         }
         let id = self.s.sel;
         let n = self.s.map.nodes[id].clone();
-        let depth = self.s.map.depth(id);
         let mut run: Option<&'static str> = None;
         let mut size: Option<f32> = None;
         let mut marker: Option<Option<&'static str>> = None;
@@ -109,8 +108,11 @@ impl Mindfrei {
                         if b(ui, Icon::Underline, "Unterstrichen", self.is_on("node.underline")).clicked() {
                             run = Some("node.underline");
                         }
-                        let pt = crate::model::base_font_size(depth) * n.font_scale.unwrap_or(1.0);
+                        let pt = self.shown_size();
                         size = super::super::syslook::size_box(ui, id, pt, super::super::syslook::Take::Leave);
+                        if let Some(v) = super::super::syslook::size_over() {
+                            self.offer_sel("node.font", serde_json::json!({"size": v}));
+                        }
                         if b(ui, Icon::FontBigger, "Schrift größer", false).clicked() {
                             run = Some("font.bigger");
                         }

@@ -28,6 +28,9 @@ pub(in crate::app) struct TopicFormat {
     /// Beispieltext für die Vorschau
     pub sample: String,
     pub map_font: String,
+    /// Worin sich die ausgewählten Punkte oder Zellen unterscheiden (Namen wie in den Befehlen):
+    /// Das Fenster lässt es offen, bis jemand etwas wählt, dann gilt es für alle.
+    pub mixed: Vec<String>,
 }
 
 impl TopicFormat {
@@ -52,7 +55,34 @@ impl TopicFormat {
             padding: n.prop_f32(P_PADDING),
             sample: n.text.lines().next().unwrap_or_default().chars().take(40).collect(),
             map_font: map.style.font.clone().unwrap_or_else(|| crate::fonts::DEFAULT.into()),
+            mixed: Vec::new(),
         }
+    }
+
+    /// Merkt sich, worin andere aus der Auswahl von diesem Stand abweichen.
+    pub fn compare(&mut self, others: impl Iterator<Item = TopicFormat>) {
+        for o in others {
+            self.always_bold &= o.always_bold;
+            for (cmd, p) in o.steps(self) {
+                // Text, der sich gar nicht hoch- oder tiefstellen lässt, zählt nicht mit
+                if cmd == "format.script" && o.no_script.is_some() {
+                    continue;
+                }
+                let keys = p.as_object().into_iter().flat_map(|p| p.keys().cloned());
+                self.mixed.extend(keys);
+            }
+        }
+        self.mixed.sort_unstable();
+        self.mixed.dedup();
+    }
+
+    pub fn is_mixed(&self, key: &str) -> bool {
+        self.mixed.iter().any(|k| k == key)
+    }
+
+    /// Hier wurde gewählt: gilt für die ganze Auswahl.
+    pub fn settle(&mut self, key: &str) {
+        self.mixed.retain(|k| k != key);
     }
 
     /// Schrift einer Tabellenzelle statt der des Themas; `n` = `format_node()`.
@@ -65,8 +95,9 @@ impl TopicFormat {
 
     /// Befehle, die aus `old` diesen Stand machen.
     pub fn steps(&self, old: &TopicFormat) -> Vec<(&'static str, Json)> {
-        fn put<T: PartialEq + Serialize>(p: &mut serde_json::Map<String, Json>, key: &str, new: &T, old: &T) {
-            if new != old {
+        let chosen = |key: &str| old.is_mixed(key) && !self.is_mixed(key);
+        fn put<T: PartialEq + Serialize>(p: &mut serde_json::Map<String, Json>, key: &str, new: &T, old: &T, chosen: bool) {
+            if chosen || new != old {
                 p.insert(key.into(), json!(new));
             }
         }
@@ -79,21 +110,21 @@ impl TopicFormat {
             }
         };
         add("node.font", &|p| {
-            put(p, "family", &self.font, &old.font);
-            put(p, "size", &self.size, &old.size);
-            put(p, "bold", &self.bold, &old.bold);
-            put(p, "italic", &self.italic, &old.italic);
-            put(p, "underline", &self.underline, &old.underline);
-            put(p, "strike", &self.strike, &old.strike);
-            put(p, "color", &self.color, &old.color);
-            put(p, "align", &self.align, &old.align);
+            put(p, "family", &self.font, &old.font, chosen("family"));
+            put(p, "size", &self.size, &old.size, chosen("size"));
+            put(p, "bold", &self.bold, &old.bold, chosen("bold"));
+            put(p, "italic", &self.italic, &old.italic, chosen("italic"));
+            put(p, "underline", &self.underline, &old.underline, chosen("underline"));
+            put(p, "strike", &self.strike, &old.strike, chosen("strike"));
+            put(p, "color", &self.color, &old.color, chosen("color"));
+            put(p, "align", &self.align, &old.align, chosen("align"));
         });
-        add("format.script", &|p| put(p, "mode", &self.script, &old.script));
-        add("node.lineSpacing", &|p| put(p, "value", &self.spacing, &old.spacing));
+        add("format.script", &|p| put(p, "mode", &self.script, &old.script, chosen("mode")));
+        add("node.lineSpacing", &|p| put(p, "value", &self.spacing, &old.spacing, chosen("value")));
         add("node.size", &|p| {
-            put(p, "width", &self.width, &old.width);
-            put(p, "height", &self.height, &old.height);
-            put(p, "padding", &self.padding, &old.padding);
+            put(p, "width", &self.width, &old.width, chosen("width"));
+            put(p, "height", &self.height, &old.height, chosen("height"));
+            put(p, "padding", &self.padding, &old.padding, chosen("padding"));
         });
         out
     }

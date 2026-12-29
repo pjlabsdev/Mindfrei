@@ -36,9 +36,9 @@ pub(in crate::app) fn text_color_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok
 }
 
 pub(in crate::app) fn line_spacing_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let n = app.format_node();
+    let now = app.common(|a, i| mindfrei_core::look::line_spacing(&a.s.map.nodes[i])).unwrap_or(f32::NAN);
     let sp = small_menu(ui, k, Icon::LineSpacing, "", "Zeilenabstand", false, app.gate("menu.lineSpacing"));
-    crate::app::syslook::popup(&sp).show(|ui| spacing_menu(app, ui, mindfrei_core::look::line_spacing(&n)));
+    crate::app::syslook::popup(&sp).show(|ui| spacing_menu(app, ui, now));
 }
 
 pub(in crate::app) fn arrange_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
@@ -289,9 +289,8 @@ pub(in crate::app) fn branch_color_button(app: &mut Mindfrei, ui: &mut Ui, k: &T
 
 /// Auswahlfeld der Schriftart für die ausgewählten Punkte.
 pub(in crate::app) fn node_font_field(app: &mut Mindfrei, ui: &mut Ui, salt: &str) {
-    let n = app.format_node();
-    let shown = n.font.clone().or(app.s.map.style.font.clone()).unwrap_or_else(|| crate::fonts::DEFAULT.to_string());
-    let r = ui.gated(app.gate("menu.font"), "Schriftart", |ui| font_picker(ui, salt, &shown, n.font.is_none(), true, true));
+    let (shown, inherited) = app.shown_font();
+    let r = ui.gated(app.gate("menu.font"), "Schriftart", |ui| font_picker(ui, salt, &shown, inherited, true, true));
     quick::named(ui, "menu.font", r.response.rect);
     if let Some(choice) = r.inner {
         app.exec_sel("node.font", serde_json::json!({"family": choice}));
@@ -315,10 +314,12 @@ pub(in crate::app) fn map_font_field(app: &mut Mindfrei, ui: &mut Ui, salt: &str
 
 /// Feld mit Liste für die Schriftgröße der ausgewählten Punkte oder Zellen.
 pub(in crate::app) fn node_size_field(app: &mut Mindfrei, ui: &mut Ui, salt: &str) {
-    let pt = crate::model::base_font_size(app.s.map.depth(app.s.sel)) * app.format_node().font_scale.unwrap_or(1.0);
+    let pt = app.shown_size();
     let r = ui.gated(app.gate("menu.fontSize"), "Schriftgröße", |ui| crate::app::syslook::size_box(ui, salt, pt, crate::app::syslook::Take::Keys));
     quick::named(ui, "menu.fontSize", r.response.rect);
     if let Some(v) = r.inner {
         app.exec_sel("node.font", serde_json::json!({"size": v}));
+    } else if let Some(v) = crate::app::syslook::size_over() {
+        app.offer_sel("node.font", serde_json::json!({"size": v}));
     }
 }

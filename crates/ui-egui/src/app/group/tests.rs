@@ -245,3 +245,51 @@ fn keys_nudge_the_whole_selection() {
     let off = |i: NodeId| app.s.map.nodes[i].offset;
     assert!(off(main[0]).is_some() && off(main[1]).is_some() && off(sub[0]).is_none());
 }
+
+/// Verschiedene Größen und Schriften: Die Felder bleiben leer, wie in Word, statt so zu tun, als
+/// gälte der Wert des ersten Punkts für alle.
+#[test]
+fn fields_stay_empty_for_different_topics() {
+    let (mut app, _, sub) = sample();
+    choose(&mut app, &sub[..1]);
+    app.exec_sel("node.font", json!({"size": 20, "family": "Lato"}));
+    assert_eq!((app.shown_size(), app.shown_font()), (20.0, ("Lato".into(), false)));
+    choose(&mut app, &sub[..2]);
+    assert!(app.shown_size().is_nan());
+    assert_eq!(app.shown_font(), (String::new(), false));
+    app.exec_sel("node.font", json!({"size": 18, "family": null}));
+    assert_eq!((app.shown_size(), app.shown_font()), (18.0, (crate::fonts::DEFAULT.into(), true)));
+}
+
+/// Die geltende Ausrichtung ist immer hervorgehoben, auch wenn niemand sie gewählt hat.
+#[test]
+fn the_usual_alignment_shows_as_on() {
+    let (mut app, main, sub) = sample();
+    let on = |app: &Mindfrei| ["align.left", "align.center", "align.right"].map(|a| app.is_on(a));
+    choose(&mut app, &main[..1]);
+    assert_eq!(on(&app), [false, true, false], "Hauptthema");
+    choose(&mut app, &sub[..1]);
+    assert_eq!(on(&app), [true, false, false], "Unterpunkt");
+    choose(&mut app, &[main[0], sub[0]]);
+    assert_eq!(on(&app), [false; 3], "beides zusammen");
+    choose(&mut app, &sub[..1]);
+    app.run("align.right");
+    assert_eq!(on(&app), [false, false, true]);
+    app.run("align.right");
+    assert_eq!((on(&app), app.s.map.nodes[sub[0]].align.clone()), ([true, false, false], None));
+}
+
+/// Hochstellen gilt erst als an, wenn alle Ziffern der Auswahl hochstehen; reiner Text zählt nicht mit.
+#[test]
+fn script_answers_for_the_whole_selection() {
+    let (mut app, _, sub) = sample();
+    for (id, t) in sub.into_iter().zip(["m²", "x3", "abc"]) {
+        app.s.map.nodes[id].text = t.into();
+    }
+    choose(&mut app, &sub[..3]);
+    let now = |app: &Mindfrei| sub[..3].iter().map(|&i| app.s.map.nodes[i].text.clone()).collect::<Vec<_>>().join(" ");
+    app.run("format.script.super");
+    assert_eq!((now(&app).as_str(), app.shown_script()), ("m² x³ abc", "super"));
+    app.run("format.script.super");
+    assert_eq!((now(&app).as_str(), app.shown_script()), ("m2 x3 abc", "normal"));
+}

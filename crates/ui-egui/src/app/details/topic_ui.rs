@@ -7,21 +7,24 @@ fn some(s: &str) -> Option<String> {
     Some(s.to_string())
 }
 
-/// Kontrollkästchen mit Zahlenfeld: aus = wie das Design
-fn optional(ui: &mut Ui, label: &str, v: &mut Option<f32>, start: f32, range: std::ops::RangeInclusive<f32>) {
+/// Kontrollkästchen mit Zahlenfeld: aus = wie das Design. `true`: hier wurde etwas geändert.
+fn optional(ui: &mut Ui, label: &str, v: &mut Option<f32>, start: f32, range: std::ops::RangeInclusive<f32>, mixed: bool) -> bool {
     let mut on = v.is_some();
-    if ui.sys_checkbox(&mut on, tr(label)).changed() {
-        *v = on.then_some(start);
+    let mut changed = ui.add(syslook::Check::new(&mut on, tr(label)).mixed(mixed)).changed();
+    if changed {
+        *v = on.then(|| v.unwrap_or(start));
     }
     match v {
-        Some(x) => {
-            syslook::cm_field(ui, x, range);
+        _ if mixed => {
+            ui.label("");
         }
+        Some(x) => changed |= syslook::cm_field(ui, x, range).changed(),
         None => {
             ui.label(RichText::new(tr("Automatisch")).weak());
         }
     }
     ui.end_row();
+    changed
 }
 
 impl TopicFormat {
@@ -36,28 +39,41 @@ impl TopicFormat {
         ui.horizontal_top(|ui| {
             ui.spacing_mut().item_spacing.x = 16.0;
             below(ui, "Schriftart:", |ui| {
-                let shown = self.font.clone().unwrap_or_else(|| self.map_font.clone());
-                if let Some(f) = ribbon::font_picker(ui, "dlg_font_family", &shown, self.font.is_none(), true, true) {
+                let open = self.is_mixed("family");
+                let shown = if open { String::new() } else { self.font.clone().unwrap_or_else(|| self.map_font.clone()) };
+                if let Some(f) = ribbon::font_picker(ui, "dlg_font_family", &shown, self.font.is_none() && !open, true, true) {
                     self.font = f;
+                    self.settle("family");
                 }
             });
             below(ui, "Schriftschnitt:", |ui| self.style_choice(ui));
             below(ui, "Schriftgrad:", |ui| {
                 // gilt schon beim Tippen, damit ein Klick auf OK die Größe übernimmt
-                if let Some(v) = syslook::size_box(ui, (), self.size, syslook::Take::Typing) {
+                let shown = if self.is_mixed("size") { f32::NAN } else { self.size };
+                if let Some(v) = syslook::size_box(ui, (), shown, syslook::Take::Typing) {
                     self.size = v;
+                    self.settle("size");
                 }
             });
         });
         ui.add_space(4.0);
         ui.horizontal_top(|ui| {
             ui.spacing_mut().item_spacing.x = 16.0;
-            below(ui, "Schriftfarbe:", |ui| color_list(app, ui, &mut self.color, "Automatisch"));
+            below(ui, "Schriftfarbe:", |ui| {
+                let open = self.is_mixed("color");
+                if color_list(app, ui, &mut self.color, "Automatisch", open) {
+                    self.settle("color");
+                }
+            });
             below(ui, "Unterstreichung:", |ui| {
                 let name = |on: bool| trc("Zeile", if on { "Einfach" } else { "(ohne)" });
-                syslook::combo("dlg_underline").width(130.0).selected_text(name(self.underline)).show_ui(ui, |ui| {
+                let open = self.is_mixed("underline");
+                syslook::combo("dlg_underline").width(130.0).selected_text(if open { "" } else { name(self.underline) }).show_ui(ui, |ui| {
                     for on in [false, true] {
-                        ui.selectable_value(&mut self.underline, on, name(on));
+                        if ui.selectable_label(!open && self.underline == on, name(on)).clicked() {
+                            self.underline = on;
+                            self.settle("underline");
+                        }
                     }
                 });
             });
@@ -65,13 +81,18 @@ impl TopicFormat {
         section(ui, "Effekte");
         // zwei Spalten wie in Word
         egui::Grid::new("dlg_font_effects").num_columns(2).min_col_width(170.0).show(ui, |ui| {
-            ui.sys_checkbox(&mut self.strike, tr("Durchgestrichen"));
+            let open = self.is_mixed("strike");
+            if ui.add(syslook::Check::new(&mut self.strike, tr("Durchgestrichen")).mixed(open)).changed() {
+                self.settle("strike");
+            }
+            let open = self.is_mixed("mode");
             // höchstens eins von beiden, wie in Word; in Tabellenzellen gibt es sie nicht
             for (mode, label) in [("super", "Hochgestellt"), ("sub", "Tiefgestellt")] {
                 let mut on = self.script == mode;
-                let r = ui.gated(self.no_script.map_or(Gate::OPEN, Gate::closed), label, |ui| ui.sys_checkbox(&mut on, tr(label))).inner;
+                let r = ui.gated(self.no_script.map_or(Gate::OPEN, Gate::closed), label, |ui| ui.add(syslook::Check::new(&mut on, tr(label)).mixed(open))).inner;
                 if r.changed() {
                     self.script = if on { mode } else { "normal" };
+                    self.settle("mode");
                 }
                 r.tip(tr("Ziffern und + − = ( ) hoch- oder tiefstellen"));
                 ui.end_row();
@@ -90,18 +111,23 @@ impl TopicFormat {
         // Zentrales Thema und Hauptthemen sind immer fett: nur die fetten Schnitte anbieten
         let items: Vec<_> = STYLES.into_iter().filter(|s| s.1.0 || !self.always_bold).collect();
         let mut cur = (self.bold || self.always_bold, self.italic);
+        let open = self.is_mixed("bold") || self.is_mixed("italic");
         let shown = items.iter().find(|s| s.1 == cur).map_or("–", |s| crate::i18n::trc("Schriftschnitt", s.0));
-        let before = cur;
-        let r = syslook::combo("dlg_font_style").width(130.0).selected_text(shown).show_ui(ui, |ui| {
+        let mut picked = false;
+        let r = syslook::combo("dlg_font_style").width(130.0).selected_text(if open { "" } else { shown }).show_ui(ui, |ui| {
             for (l, v) in items {
-                ui.selectable_value(&mut cur, v, crate::i18n::trc("Schriftschnitt", l));
+                if ui.selectable_label(!open && cur == v, crate::i18n::trc("Schriftschnitt", l)).clicked() {
+                    (cur, picked) = (v, true);
+                }
             }
         });
         if self.always_bold {
             r.response.tip(tr("Zentrales Thema und Hauptthemen sind immer fett"));
         }
-        if cur != before {
+        if picked {
             self.italic = cur.1;
+            self.settle("italic");
+            self.settle("bold");
             if !self.always_bold {
                 self.bold = cur.0;
             }
@@ -140,15 +166,27 @@ impl TopicFormat {
         heading(ui, "Allgemein");
         syslook::field_row(ui, |ui| {
             syslook::field_label(ui, w, tr("Ausrichtung:"));
-            choice(ui, "dlg_align", &mut self.align, &[("Automatisch", None), ("Linksbündig", some("left")), ("Zentriert", some("center")), ("Rechtsbündig", some("right"))]);
+            // verschieden ausgerichtet: „–“, bis jemand wählt
+            let mut to = if self.is_mixed("align") { some("") } else { self.align.clone() };
+            choice(ui, "dlg_align", &mut to, &[("Automatisch", None), ("Linksbündig", some("left")), ("Zentriert", some("center")), ("Rechtsbündig", some("right"))]);
+            if to != some("") {
+                self.align = to;
+                self.settle("align");
+            }
         });
         section(ui, "Abstand");
         syslook::field_row(ui, |ui| {
             syslook::field_label(ui, w, tr("Zeilenabstand:"));
             self.spacing_choice(ui);
+            // verschieden: erst die Liste, sonst stünde hier das Maß des ersten Punkts
+            if self.is_mixed("value") {
+                return;
+            }
             ui.add_space(8.0);
             ui.label(tr("Maß:"));
-            syslook::spin(ui, &mut self.spacing, 0.8..=3.0, 0.05, 66.0, |d| d.max_decimals(2));
+            if syslook::spin(ui, &mut self.spacing, 0.8..=3.0, 0.05, 66.0, |d| d.max_decimals(2)).changed() {
+                self.settle("value");
+            }
         });
         section(ui, "Größe");
         self.size_rows(ui);
@@ -159,8 +197,9 @@ impl TopicFormat {
     /// Zeilenabstand als Liste wie in Word; „Mehrfach“ steht für jedes andere Maß.
     fn spacing_choice(&mut self, ui: &mut Ui) {
         const STEPS: [(&str, f32); 3] = [("Einfach", 1.0), ("1,5 Zeilen", 1.5), ("Doppelt", 2.0)];
-        let is = |s: f32| (self.spacing - s).abs() < 0.01;
-        let shown = STEPS.iter().find(|s| is(s.1)).map_or("Mehrfach", |s| s.0);
+        let open = self.is_mixed("value");
+        let is = |s: f32| !open && (self.spacing - s).abs() < 0.01;
+        let shown = if open { "–" } else { STEPS.iter().find(|s| is(s.1)).map_or("Mehrfach", |s| s.0) };
         let mut to = None;
         syslook::combo("dlg_spacing").width(110.0).selected_text(trc("Zeile", shown)).show_ui(ui, |ui| {
             for (l, v) in STEPS {
@@ -172,14 +211,25 @@ impl TopicFormat {
                 to = Some(1.15);
             }
         });
-        self.spacing = to.unwrap_or(self.spacing);
+        if let Some(v) = to {
+            self.spacing = v;
+            self.settle("value");
+        }
     }
 
     fn size_rows(&mut self, ui: &mut Ui) {
         egui::Grid::new("dlg_size").num_columns(2).spacing(vec2(14.0, 6.0)).min_col_width(110.0).show(ui, |ui| {
-            optional(ui, "Textbreite", &mut self.width, 160.0, 20.0..=2000.0);
-            optional(ui, "Mindesthöhe", &mut self.height, 40.0, 8.0..=2000.0);
-            optional(ui, "Innenrand", &mut self.padding, 10.0, 0.0..=80.0);
+            for (key, label, start, range) in [("width", "Textbreite", 160.0, 20.0..=2000.0), ("height", "Mindesthöhe", 40.0, 8.0..=2000.0), ("padding", "Innenrand", 10.0, 0.0..=80.0)] {
+                let open = self.is_mixed(key);
+                let v = match key {
+                    "width" => &mut self.width,
+                    "height" => &mut self.height,
+                    _ => &mut self.padding,
+                };
+                if optional(ui, label, v, start, range, open) {
+                    self.settle(key);
+                }
+            }
         });
     }
 
