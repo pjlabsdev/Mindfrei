@@ -149,6 +149,7 @@ impl Mindfrei {
             keytips: Default::default(),
             pending_copy: None,
             edit: None,
+            born: None,
             label_edit: None,
             pan: Vec2::ZERO,
             #[cfg(not(target_arch = "wasm32"))]

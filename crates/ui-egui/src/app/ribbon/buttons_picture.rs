@@ -57,7 +57,8 @@ pub(in crate::app) fn picture_alt_button(app: &mut Mindfrei, ui: &mut Ui, k: &To
     let b = small_menu(ui, k, Icon::AltText, "Alternativtext", "Beschreibung des Bilds für Vorlesehilfen; steht auch im HTML- und SVG-Export", has_alt, app.gate("menu.pictureAlt"));
     popup(&b, |ui| {
         ui.label(crate::i18n::tr("Was ist auf dem Bild zu sehen?"));
-        let mut text = imaging::alt(&app.s.map.nodes[app.s.sel]).to_string();
+        // mehrere Bilder mit verschiedenen Texten: leer
+        let mut text = Picture::shared(app, |n| imaging::alt(n).to_string()).unwrap_or_default();
         if crate::app::syslook::menu_fields(ui, |ui| ui.add(egui::TextEdit::multiline(&mut text).desired_rows(3).desired_width(f32::INFINITY))).changed() {
             app.exec_picture(ui, "image.alt", json!({"text": text}));
         }

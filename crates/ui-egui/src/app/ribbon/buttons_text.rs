@@ -137,9 +137,11 @@ pub(in crate::app) fn table_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 }
 
 pub(in crate::app) fn clipart_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let n = app.s.map.nodes[app.s.sel].clone();
-    let is_clip = n.image.as_deref().is_some_and(|i| i.starts_with("clip:"));
-    let cb = small_menu(ui, k, Icon::Clipart, "Clipart", "Eingebaute Bilder: Idee, Stern, Rakete, Team …", is_clip, app.gate("menu.contents"));
+    let clip = |a: &Mindfrei, i: NodeId| a.s.map.nodes[i].image.as_deref().and_then(|i| i.strip_prefix("clip:")).map(String::from);
+    let clips: Vec<NodeId> = app.targets().into_iter().filter(|&i| clip(app, i).is_some()).collect();
+    // mehrere Punkte: hervorgehoben ist nur, was alle tragen
+    let shared = app.common(clip).flatten();
+    let cb = small_menu(ui, k, Icon::Clipart, "Clipart", "Eingebaute Bilder: Idee, Stern, Rakete, Team …", clips.len() == app.targets().len(), app.gate("menu.contents"));
     crate::app::syslook::popup(&cb).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
         crate::app::syslook::menu_head(ui, crate::i18n::tr("Clipart"));
         crate::app::syslook::menu_body(ui, |ui| {
@@ -159,7 +161,7 @@ pub(in crate::app) fn clipart_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 for (i, name) in names.iter().enumerate() {
                     let label = crate::media::CLIPARTS.iter().find(|(c, _)| c == name).map_or(*name, |(_, l)| *l);
                     let (r, resp) = ui.allocate_exact_size(vec2(40.0, 40.0), Sense::click());
-                    let on = n.image.as_deref() == Some(&format!("clip:{name}"));
+                    let on = shared.as_deref() == Some(*name);
                     paint_fill(ui, r, 5.0, &resp, k, on, true);
                     draw::clipart(&mut draw::EguiPen { painter: ui.painter() }, r.shrink(5.0), name, k.accent, k.dark);
                     if resp.tip_icon(crate::i18n::tr(label)).clicked() {
@@ -171,8 +173,9 @@ pub(in crate::app) fn clipart_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 }
             });
         });
-        if is_clip && ui.button(crate::i18n::tr("Clipart entfernen")).clicked() {
-            app.exec_sel("node.clipart", serde_json::json!({"name": null}));
+        if !clips.is_empty() && ui.button(crate::i18n::tr("Clipart entfernen")).clicked() {
+            // Fotos an anderen ausgewählten Punkten bleiben stehen
+            app.exec_for(&clips, "node.clipart", serde_json::json!({"name": null}));
         }
     });
 }

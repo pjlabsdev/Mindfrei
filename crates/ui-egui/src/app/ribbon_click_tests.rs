@@ -334,3 +334,73 @@ fn the_center_takes_every_own_shape() {
         seen.push(now);
     }
 }
+
+/// Mehrere Punkte: „Clipart entfernen“ lässt das Foto an einem anderen ausgewählten Punkt stehen,
+/// und das Fenster „Erinnerung“ gibt nicht ungesehen allen die Zeit des ersten.
+#[test]
+fn menus_for_several_topics_touch_only_what_they_name() {
+    let mut m = Map::new("Mitte");
+    let [a, b] = ["A", "B"].map(|t| m.add_child(m.root, t));
+    m.nodes[a].image = Some("clip:star".into());
+    m.nodes[b].image = Some("data:image/png;base64,AAAA".into());
+    let mut app = app(m);
+    app.s.sel = a;
+    app.multi = [b].into();
+    app.ribbon_tab = 1;
+    for _ in 0..3 {
+        frame(&mut app, vec![], Modifiers::NONE);
+    }
+    let at = text_pos(&mut app, "Clipart").expect("Schaltfläche");
+    click(&mut app, at);
+    let at = text_pos(&mut app, "Clipart entfernen").expect("ein Clipart ist dabei");
+    click(&mut app, at);
+    let image = |app: &Mindfrei, i: NodeId| app.s.map.nodes[i].image.as_deref().map(String::from);
+    assert_eq!(image(&app, a), None);
+    assert!(image(&app, b).is_some());
+    app.exec("node.remind", json!({"ids": [a], "at": "2099-05-10 14:30"}));
+    app.run_content("node.remindEdit");
+    assert_eq!(app.content.edit.as_deref(), Some(""));
+    app.exec("node.remind", json!({"ids": [a, b], "at": "2099-05-10 14:30"}));
+    app.run_content("node.remindEdit");
+    assert_eq!(app.content.edit.as_deref(), Some("10.05.2099 14:30"));
+}
+
+/// Äste in verschiedenen Farben: Im Menüband ist nichts hervorgehoben.
+#[test]
+fn branch_color_shows_what_all_share() {
+    let mut m = Map::new("Mitte");
+    let [a, b] = ["A", "B"].map(|t| m.add_child(m.root, t));
+    m.nodes[b].color = Some("#336699".into());
+    let mut app = app(m);
+    app.s.sel = b;
+    assert_eq!(app.shared_branch_color().as_deref(), Some("#336699"));
+    app.multi = [a].into();
+    assert_eq!(app.shared_branch_color().as_deref(), Some(shared_look::MIXED));
+}
+
+/// Verschieden große Bilder: Höhe und Breite sind leer; eine Zahl macht alle gleich breit.
+#[test]
+fn picture_size_goes_to_every_picture() {
+    let mut m = Map::new("Mitte");
+    let [a, b] = ["A", "B"].map(|t| m.add_child(m.root, t));
+    for i in [a, b] {
+        m.nodes[i].image = Some("clip:star".into());
+    }
+    let mut app = app(m);
+    app.s.sel = a;
+    app.exec("image.scale", json!({"ids": [b], "value": 2.0}));
+    app.multi = [b].into();
+    app.ribbon_tab = ribbon::IM_TAB;
+    for _ in 0..3 {
+        frame(&mut app, vec![], Modifiers::NONE);
+    }
+    assert_eq!(app.ribbon_tab, ribbon::IM_TAB);
+    let at = text_pos(&mut app, "Breite").expect("Feld") + vec2(60.0, 0.0);
+    click(&mut app, at);
+    let key = |key| egui::Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE };
+    frame(&mut app, vec![egui::Event::Text("1,8".into())], Modifiers::NONE);
+    frame(&mut app, vec![key(egui::Key::Enter)], Modifiers::NONE);
+    frame(&mut app, vec![], Modifiers::NONE);
+    let wide = [a, b].map(|i| draw::image_box(&app.s.map, i, &app.images).unwrap().0);
+    assert!((wide[0] - wide[1]).abs() < 0.5 && (wide[0] - 1.8 / 2.54 * 72.0).abs() < 0.5, "{wide:?}");
+}

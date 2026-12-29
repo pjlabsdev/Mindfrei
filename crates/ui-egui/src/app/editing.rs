@@ -58,6 +58,7 @@ impl Mindfrei {
     }
 
     pub(super) fn start_edit(&mut self, id: NodeId, created: bool, initial: Option<String>) {
+        self.born = None;
         self.deselected = None;
         self.commit_edit();
         if !self.editable(id) {
@@ -263,8 +264,9 @@ impl Mindfrei {
             if e.created && n.text.is_empty() {
                 // eben angelegt und nichts eingegeben: den Schritt „Anlegen“ ganz zurücknehmen
                 let was_new = self.s.undo.last().is_some_and(|(_, m)| m.nodes.len() <= e.id || !m.nodes[e.id].alive);
-                // zurück zum Punkt, von dem aus angelegt wurde: eingerahmter Unterpunkt, sonst Elternpunkt
-                let back_to = n.children.first().copied().or(n.parent).unwrap_or(self.s.map.root);
+                // zurück zum Punkt, von dem aus angelegt wurde
+                let from = self.born.take().filter(|b| b.0 == e.id).map(|b| b.1).filter(|&i| self.alive(i));
+                let back_to = from.or(n.children.first().copied()).or(n.parent).unwrap_or(self.s.map.root);
                 if was_new {
                     if let Some((_, m)) = self.s.undo.pop() {
                         self.s.map = m;

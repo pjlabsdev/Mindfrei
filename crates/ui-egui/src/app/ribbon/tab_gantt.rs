@@ -33,7 +33,7 @@ pub(super) fn tab_gantt(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             app.run("view.ganttAddTask");
         }
         column(ui, |ui| {
-            let diamond = app.alive(app.s.sel) && crate::more::is_milestone(&app.s.map.nodes[app.s.sel]);
+            let diamond = app.is_on("task.milestone");
             let linking = app.gantt_links.by_click;
             // die Auswahl kann ein Punkt sein, der hier gar nicht zu sehen ist
             let rows = app.gantt_rows();

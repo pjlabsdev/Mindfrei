@@ -237,11 +237,10 @@ impl Mindfrei {
     }
 
     /// Farbrad für die Farbe des Hauptasts `branch`.
-    pub(in crate::app) fn branch_wheel(&mut self, ui: &mut Ui, branch: NodeId) {
-        let cur = self.s.map.nodes[branch].color.clone();
+    pub(in crate::app) fn branch_wheel(&mut self, ui: &mut Ui, cur: Option<&str>) {
         let quick: Vec<String> = self.branch_choices().into_iter().map(to_hex).collect();
         let quick: Vec<&str> = quick.iter().map(String::as_str).collect();
-        self.color_wheel(ui, ColorTarget::Sel("format.branchColor", "color"), cur.as_deref(), &quick, MenuOpts { auto: Some("Automatisch"), none: true, ..Default::default() });
+        self.color_wheel(ui, ColorTarget::Sel("format.branchColor", "color"), cur, &quick, MenuOpts { auto: Some("Automatisch"), none: true, ..Default::default() });
     }
 
     /// Wie [`Self::color_wheel`], öffnet aber gleich das Fenster (in Menüs, die sich beim
