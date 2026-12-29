@@ -165,12 +165,14 @@ fn flush(t: &TextShape, run: Option<(usize, Pos2, String)>, out: &mut String) {
     }
     let deco = if deco.is_empty() { String::new() } else { format!(" text-decoration=\"{}\"", deco.join(" ")) };
     out.push_str(&format!(
-        "<text x=\"{:.2}\" y=\"{:.2}\" font-family=\"{}\" font-size=\"{:.2}\" font-weight=\"{weight}\"{} fill=\"{}\"{deco} xml:space=\"preserve\">{}</text>\n",
+        "<text x=\"{:.2}\" y=\"{:.2}\" font-family=\"{}\" font-size=\"{:.2}\" font-weight=\"{weight}\"{}{} fill=\"{}\"{deco} xml:space=\"preserve\">{}</text>\n",
         p.x,
         p.y,
         svg_family(name),
         f.font_id.size,
-        if f.italics { " font-style=\"italic\"" } else { "" },
+        // ohne kursiven Schnitt schräg gestellt wie in der Mindmap (`text_italic`)
+        if f.italics { format!(" transform=\"matrix(1 0 -0.25 1 {:.2} 0)\"", 0.25 * p.y) } else { String::new() },
+        if f.extra_letter_spacing == 0.0 { String::new() } else { format!(" letter-spacing=\"{:.2}\"", f.extra_letter_spacing) },
         rgba(color),
         esc(&text)
     ));

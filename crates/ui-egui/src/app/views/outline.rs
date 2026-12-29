@@ -77,7 +77,7 @@ impl Mindfrei {
                     let marked = draw::marked_job(map, id, markup, FontId::new(fs, family(bold)), color, k.card);
                     let long = match &marked {
                         Some(job) => Some(ui.painter().layout_job(egui::text::LayoutJob { wrap: egui::text::TextWrapping::wrap_at_width(room), ..job.clone() })).filter(|g| g.rows.len() > 1),
-                        None => long_text(ui, &n.text, FontId::new(fs, family(bold)), color, room),
+                        None => long_text(ui, map, id, (d, fs, color), room),
                     };
                     let more = long.as_ref().map_or(0.0, |g| g.size().y - g.rows.first().map_or(0.0, |r| r.height()));
                     let h = (fs * 1.55 + more + if detail { 16.0 } else { 0.0 }).round_ui();
@@ -175,11 +175,17 @@ impl Mindfrei {
                             finish = Some(false);
                         }
                     } else {
-                        let g = long.or_else(|| marked.map(|j| p.layout_job(j))).unwrap_or_else(|| p.layout_no_wrap(one_line(&n.text), FontId::new(fs, family(bold)), color));
+                        // im Änderungsmodus gehören die Linien den Änderungen
+                        let plain = marked.is_none();
+                        let g = long.or_else(|| marked.map(|j| p.layout_job(j))).unwrap_or_else(|| p.layout_job(topic_job(ui.ctx(), map, id, d, fs, color)));
                         let w = g.size().x;
                         // Notiz und Link stehen hinter dem letzten Wort
                         let (first, last) = (g.rows.first().map_or(0.0, |r| r.height()), g.rows.last().map_or(w, |r| r.rect().right()));
-                        p.galley(pos2(x, cy - first / 2.0), g, color);
+                        let at = pos2(x, cy - first / 2.0);
+                        if plain {
+                            text_lines(p, n, &g, at, fs, color);
+                        }
+                        p.galley(at, g, color);
                         let cy = cy + more;
                         let mut mx = x + last + 10.0;
                         end = x + w;
@@ -288,17 +294,50 @@ impl Mindfrei {
     }
 }
 
-/// Der Text eines Punkts in einer Zeile.
-fn one_line(text: &str) -> String {
-    text.replace('\n', " ")
+/// Der Text eines Punkts in einer Zeile: fett, kursiv, Zeichenabstand und Großbuchstaben wie am Punkt.
+/// Schriftart, Größe und Farbe bleiben die der Gliederung.
+fn topic_job(ctx: &egui::Context, map: &Map, id: NodeId, depth: usize, size: f32, color: Color32) -> egui::text::LayoutJob {
+    let look = draw::node_lettering(map, id, depth);
+    let n = &map.nodes[id];
+    let format = egui::TextFormat { font_id: FontId::new(size, family(draw::is_bold(map, id, depth))), color, italics: n.italic, extra_letter_spacing: look.spacing * size, ..Default::default() };
+    draw::with_caps(ctx, egui::text::LayoutJob::single_section(n.text.replace('\n', " "), format), look.caps)
+}
+
+/// Unterstreichung und Durchstreichung des Punkts, Zeile für Zeile.
+fn text_lines(p: &egui::Painter, n: &mindfrei_core::model::Node, g: &egui::Galley, at: Pos2, size: f32, color: Color32) {
+    use mindfrei_core::look::{strike, underline, Underline};
+    let (under, through) = (underline(n), strike(n));
+    if under.is_none() && through.is_none() {
+        return;
+    }
+    let pen = &mut draw::EguiPen { painter: p };
+    for row in &g.rows {
+        let r = row.rect().translate(at.to_vec2());
+        // ohne das Leerzeichen, an dem die Zeile umbricht
+        let spots: Vec<_> = row.glyphs.iter().map(|c| (c.chr.is_whitespace(), r.left() + c.pos.x, r.left() + c.pos.x + c.advance_width)).collect();
+        let Some(last) = spots.iter().rposition(|s| !s.0) else { continue };
+        let (whole, top) = ((spots[0].1, spots[last].2), r.bottom() - size * 1.2);
+        if let Some(u) = under {
+            let words = spots.split(|s| s.0).filter_map(|w| Some((w.first()?.1, w.last()?.2)));
+            let spans: Vec<_> = if u == Underline::Words { words.collect() } else { vec![whole] };
+            for x in spans {
+                draw::paint_underline(pen, u, x, top + size * 1.12, size, color);
+            }
+        }
+        if let Some(s) = through {
+            draw::paint_strike(pen, s, whole, top, size, color);
+        }
+    }
 }
 
 /// Umbrochener Text, wenn er nicht in eine Zeile passt. Kurze Texte messen sich nicht erst: Die
 /// Höhe jeder Zeile wird in jedem Bild gebraucht, auch außerhalb des Fensters.
-fn long_text(ui: &Ui, text: &str, font: FontId, color: Color32, room: f32) -> Option<std::sync::Arc<egui::Galley>> {
-    if text.chars().count() as f32 * font.size * 1.1 < room {
+fn long_text(ui: &Ui, map: &Map, id: NodeId, (depth, size, color): (usize, f32, Color32), room: f32) -> Option<std::sync::Arc<egui::Galley>> {
+    let n = &map.nodes[id];
+    if n.text.chars().count() as f32 * (size * 1.1 + mindfrei_core::look::letter_spacing(n).max(0.0) * 2.0) < room {
         return None;
     }
-    let g = ui.painter().layout(one_line(text), font, color, room);
+    let job = topic_job(ui.ctx(), map, id, depth, size, color);
+    let g = ui.painter().layout_job(egui::text::LayoutJob { wrap: egui::text::TextWrapping::wrap_at_width(room), ..job });
     (g.rows.len() > 1).then_some(g)
 }
