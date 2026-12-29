@@ -54,6 +54,49 @@ fn undoing_bold_keeps_the_text_of_a_new_topic() {
     assert_eq!(p.app.s.map.nodes[id].text, "Neu");
 }
 
+fn press_with(p: &mut Probe, key: Key, more: Modifiers, text: Option<&str>) {
+    let modifiers = Modifiers::COMMAND | more | if cfg!(target_os = "macos") { Modifiers::MAC_CMD } else { Modifiers::CTRL };
+    let mut events = vec![Event::ModifiersChanged(modifiers), Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers }];
+    events.extend(text.map(|t| Event::Text(t.into())));
+    p.frame(events);
+    p.frames(vec![Event::ModifiersChanged(Modifiers::NONE)], 3);
+}
+
+/// ⇧⌘E schaltet wie in Word die Nachverfolgung um und zentriert nicht, auch mitten im Schreiben.
+#[test]
+fn changes_are_tracked_by_key() {
+    let (mut p, id) = writing();
+    p.frames(vec![Event::Text("e".into())], 2);
+    let align = p.app.s.map.nodes[id].clone();
+    press_with(&mut p, Key::E, Modifiers::SHIFT, None);
+    assert!(p.app.s.map.tracking() && p.app.edit.is_some());
+    assert!(!p.app.s.map.has_changes(), "vor dem Einschalten geschrieben");
+    p.frames(vec![Event::Text("!".into())], 2);
+    p.app.commit_edit();
+    p.frames(vec![], 2);
+    assert_eq!(p.app.s.map.nodes[id].text, "Mein Texte!");
+    assert!(p.app.s.map.has_changes());
+    press_with(&mut p, Key::E, Modifiers::SHIFT, None);
+    assert!(!p.app.s.map.tracking());
+    let now = mindfrei_core::model::Node { text: align.text.clone(), changes: align.changes.clone(), ..p.app.s.map.nodes[id].clone() };
+    assert!(now == align, "sonst ist nichts geändert");
+}
+
+/// Strg+Alt+M (Mac: ⌥⌘A) schreibt auch mitten im Text einen Kommentar; AltGr+M bleibt ein Zeichen.
+#[test]
+fn a_comment_starts_while_writing() {
+    let mac = cfg!(target_os = "macos");
+    let (mut p, id) = writing();
+    if !mac {
+        press_with(&mut p, Key::M, Modifiers::ALT, Some("µ"));
+        assert_eq!(p.app.edit.as_ref().map(|e| e.text.as_str()), Some("Mein Textµ"));
+    }
+    press_with(&mut p, if mac { Key::A } else { Key::M }, Modifiers::ALT, None);
+    assert!(p.app.edit.is_none() && p.app.review.comments);
+    p.frames(vec![Event::Text("Hallo".into())], 2);
+    assert_eq!(p.app.new_comment_text(id), "Hallo");
+}
+
 #[test]
 fn link_key_keeps_the_text_and_leads_to_the_link() {
     let (mut p, id) = writing();
@@ -395,4 +438,16 @@ fn pasting_after_a_sentence_adds_the_space() {
     };
     assert_eq!(paste(true), "Mein Text. Noch ein Satz.");
     assert_eq!(paste(false), "Mein Text.Noch ein Satz.");
+}
+
+/// Jede Taste steht nur einmal in der Übersicht; auf dem Mac hießen Kommentar und „Nächste Ebene“ beide ⌥⌘A.
+#[test]
+fn no_shortcut_is_listed_twice() {
+    let mut seen = std::collections::HashMap::new();
+    for (list, what) in settings::shortcuts() {
+        for key in list.split(" / ").map(settings::keys_plain) {
+            let other = seen.insert(key.clone(), what);
+            assert!(other.is_none(), "{key}: {other:?} und {what}");
+        }
+    }
 }

@@ -8,7 +8,7 @@ use super::*;
 const DELETING: [Key; 3] = [Key::U, Key::K, Key::W];
 
 /// Dieselben Tasten wie bei einem ausgewählten Punkt.
-const KEYS: [(Modifiers, Key, &str); 11] = {
+const KEYS: [(Modifiers, Key, &str); 12] = {
     let cmd = Modifiers::COMMAND;
     let shift_cmd = Modifiers { shift: true, ..Modifiers::COMMAND };
     [
@@ -23,8 +23,17 @@ const KEYS: [(Modifiers, Key, &str); 11] = {
         (cmd, Key::L, "align.left"),
         (cmd, Key::E, "align.center"),
         (cmd, Key::R, "align.right"),
+        (shift_cmd, Key::E, "track.set"),
     ]
 };
+
+const MAC: bool = cfg!(target_os = "macos");
+
+/// Neuer Kommentar: Strg+Alt+M, auf dem Mac wie in Word auch ⌥⌘A.
+pub(super) fn comment_key(ctx: &egui::Context) -> bool {
+    let m = Modifiers::COMMAND | Modifiers::ALT;
+    ctx.input_mut(|i| exact::take(i, m, Key::M) || (MAC && exact::take(i, m, Key::A)))
+}
 
 impl Mindfrei {
     /// Während im Punkt geschrieben wird: Schrift ändern, ohne das Schreiben zu beenden; ⌘K
@@ -42,6 +51,11 @@ impl Mindfrei {
             if ctx.input_mut(|i| exact::take(i, m, k)) {
                 self.run_while_writing(id);
             }
+        }
+        // AltGr meldet Windows als Strg+Alt: AltGr+M schreibt auf deutschen Tastaturen ein µ
+        let types = ctx.input(|i| i.events.iter().any(|e| matches!(e, egui::Event::Text(_))));
+        if (MAC || !types) && comment_key(ctx) {
+            self.run("node.commentEdit");
         }
     }
 
@@ -69,8 +83,9 @@ impl Mindfrei {
             return self.run(id);
         };
         let (node, text, created) = (*node, text.clone(), *created);
-        if created {
-            // sonst nähme das Zurücknehmen der Schrift den eben getippten Text mit
+        if created || id == "track.set" {
+            // sonst nähme das Zurücknehmen der Schrift den eben getippten Text mit, und die Nachverfolgung
+            // hielte fest, was vor dem Einschalten geschrieben war
             self.commit_edit();
         }
         // Befehle übernehmen sonst zuerst den Text und beenden damit das Schreiben

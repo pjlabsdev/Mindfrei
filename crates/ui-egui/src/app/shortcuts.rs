@@ -190,16 +190,19 @@ impl Mindfrei {
             // Auswählen und Ordnen wie in anderen Mindmap-Programmen (genauere Tasten zuerst)
             let cmd_alt = Modifiers::COMMAND | Modifiers::ALT;
             let ctrl_m = if cfg!(target_os = "macos") { "window.minimize" } else { "node.indent" };
-            let keys: [(Modifiers, Key, &str); 11] = [
+            // ⌥⌘A ist auf dem Mac wie in Word der Kommentar
+            let next_level = if cfg!(target_os = "macos") { cmd | Modifiers::CTRL } else { cmd_alt };
+            let keys: [(Modifiers, Key, &str); 12] = [
                 // wie „Zurück“ in Word
                 (cmd_alt, Key::Z, returning::LAST_EDIT),
                 (Modifiers::ALT, Key::ArrowLeft, link_back::ID),
-                (cmd_alt, Key::A, "select.nextLevel"),
+                (next_level, Key::A, "select.nextLevel"),
                 (shift_cmd, Key::A, "select.sameLevel"),
                 (Modifiers::ALT, Key::A, "select.sameType"),
                 (shift_cmd, Key::Home, "node.moveTop"),
                 (shift_cmd, Key::End, "node.moveBottom"),
                 (cmd_alt, Key::Enter, "edit.addMultiple"),
+                (shift_cmd, Key::E, "track.set"),
                 // wie in Word: Einzug (Windows, Linux) bzw. Fenster ablegen (Mac)
                 (shift_cmd, Key::D, "edit.duplicate"),
                 (cmd, Key::M, ctrl_m),
@@ -341,7 +344,7 @@ impl Mindfrei {
         if consume(cmd, Key::K) {
             self.run("node.link");
         }
-        if consume(cmd | Modifiers::ALT, Key::M) || (cfg!(target_os = "macos") && consume(cmd | Modifiers::ALT, Key::A)) {
+        if super::writing::comment_key(ctx) {
             self.run("node.commentEdit");
         }
         // Strg+Alt+Pfeil: gewählten Punkt frei verschieben (10 px) – vor Strg+Pfeil prüfen,
