@@ -2,6 +2,9 @@
 //! in dem Aufzählungszeichen und Nummern stehen, aber keine Einrückung.
 
 use crate::model::{Map, NodeId};
+use look::Look;
+
+mod look;
 
 /// Tiefere Ebenen gibt es in keiner Textverarbeitung, nur in kaputten Dateien.
 const DEEPEST: usize = 100;
@@ -14,10 +17,17 @@ pub(super) struct Line {
     pub link: Option<String>,
     /// Kästchen davor: abgehakt oder offen
     pub done: Option<bool>,
+    /// Aussehen, das für die ganze Zeile gilt
+    pub look: Option<Look>,
 }
 
 /// Teilbäume aus eingerückten Zeilen.
 pub(super) fn grow(lines: impl IntoIterator<Item = Line>) -> Vec<Map> {
+    grow_from(lines, 12.0)
+}
+
+/// `base`: Größe des Grundtexts in Punkt.
+fn grow_from(lines: impl IntoIterator<Item = Line>, base: f32) -> Vec<Map> {
     let mut roots: Vec<Map> = Vec::new();
     // Stapel: (Einrückung, Knoten im letzten Baum)
     let mut stack: Vec<(usize, NodeId)> = Vec::new();
@@ -35,6 +45,9 @@ pub(super) fn grow(lines: impl IntoIterator<Item = Line>) -> Vec<Map> {
         stack.push((l.indent, id));
         if let Some(m) = roots.last_mut() {
             m.nodes[id].link = l.link;
+            if let Some(look) = l.look {
+                look.apply(&mut m.nodes[id], base);
+            }
             if let Some(d) = l.done {
                 m.nodes[id].set_attr(crate::model::TASK_PROGRESS, Some(if d { "100" } else { "0" }));
             }
@@ -131,7 +144,7 @@ pub(super) fn from_text(text: &str) -> Option<Vec<Line>> {
     for (l, m) in lines.iter().zip(marks) {
         let Some((mark, text)) = m else {
             open.clear();
-            out.push(Line { indent: if indented { deep(l) } else { 0 }, text: l.trim().into(), link: None, done: None });
+            out.push(Line { indent: if indented { deep(l) } else { 0 }, text: l.trim().into(), link: None, done: None, look: None });
             continue;
         };
         let level = match (mark, open.iter().position(|o| *o == mark)) {
@@ -144,7 +157,7 @@ pub(super) fn from_text(text: &str) -> Option<Vec<Line>> {
         };
         open.truncate(level);
         open.push(mark);
-        out.push(Line { indent: if indented { deep(l) } else { level.min(DEEPEST) }, text: text.into(), link: None, done: None });
+        out.push(Line { indent: if indented { deep(l) } else { level.min(DEEPEST) }, text: text.into(), link: None, done: None, look: None });
     }
     out.retain(|l| !l.text.is_empty());
     (!out.is_empty()).then_some(out)
@@ -156,6 +169,34 @@ const STEP: usize = 1000;
 /// Liest Listen, Überschriften und Absätze aus dem HTML der Zwischenablage (Word, LibreOffice, Google
 /// Docs, Browser). `None`, wenn darin keine Liste und keine Überschrift steht oder wenn es eine Tabelle ist.
 pub(super) fn from_html(html: &str) -> Option<Vec<Line>> {
+    read(html).filter(|r| r.ordered && !r.out.is_empty()).map(|r| r.out)
+}
+
+/// Teilbäume aus fremdem Text: Ebenen aus dem HTML, wenn es Listen oder Überschriften hat, und mit
+/// `format` das Aussehen der Zeilen.
+pub(super) fn grow_html(text: &str, html: &str, format: bool) -> Vec<Map> {
+    let Some(mut r) = read(html) else { return super::clip::parse_outline(text) };
+    let base = look::base(&mut r.out, html);
+    if !format {
+        r.out.iter_mut().for_each(|l| l.look = None);
+    }
+    if r.ordered && !r.out.is_empty() {
+        return grow_from(r.out, base);
+    }
+    let mut subs = super::clip::parse_outline(text);
+    // nur Absätze: Ebenen und Wortlaut kommen aus dem Text, das Aussehen aus dem HTML
+    let same = |a: &str, b: &str| a.split_whitespace().eq(b.split_whitespace());
+    if subs.len() == r.out.len() && subs.iter().zip(&r.out).all(|(m, l)| m.count() == 1 && same(&m.nodes[m.root].text, &l.text)) {
+        for (m, look) in subs.iter_mut().zip(r.out).filter_map(|(m, l)| Some((m, l.look?))) {
+            let root = m.root;
+            look.apply(&mut m.nodes[root], base);
+        }
+    }
+    subs
+}
+
+/// Liest alle Zeilen; `None` bei einer Tabelle.
+fn read(html: &str) -> Option<Reader> {
     let mut r = Reader::default();
     let mut rest = html;
     while let Some(at) = rest.find('<') {
@@ -186,7 +227,7 @@ pub(super) fn from_html(html: &str) -> Option<Vec<Line>> {
     }
     r.text(rest);
     r.flush();
-    (r.ordered && !r.out.is_empty()).then_some(r.out)
+    Some(r)
 }
 
 /// Ob Text aus einem anderen Programm eine Liste ist und keine Tabelle: „1.⇥Eins“ sieht wie zwei Zellen
@@ -239,6 +280,7 @@ struct Reader {
     headings: Vec<usize>,
     /// Es gab eine Liste oder Überschrift
     ordered: bool,
+    open: look::Open,
 }
 
 impl Reader {
@@ -247,6 +289,7 @@ impl Reader {
     }
 
     fn text(&mut self, t: &str) {
+        let before = self.now.text.len();
         for c in crate::more::decode_entities(t).chars() {
             // Umbrüche im Quelltext sind Leerzeichen, geschützte bleiben
             if matches!(c, ' ' | '\n' | '\r' | '\t') {
@@ -257,6 +300,9 @@ impl Reader {
                 // LibreOffice beendet den Inhalt mit einem Nullzeichen
                 self.now.text.push(c);
             }
+        }
+        if !self.now.text.get(before..).unwrap_or_default().trim().is_empty() {
+            look::add(&mut self.now.look, self.open.now());
         }
     }
 
@@ -270,6 +316,11 @@ impl Reader {
     }
 
     fn tag(&mut self, name: &str, tag: &str) {
+        self.block(name, tag);
+        self.open.tag(name, tag);
+    }
+
+    fn block(&mut self, name: &str, tag: &str) {
         let shut = tag.starts_with('/');
         match name {
             "ul" | "ol" => {

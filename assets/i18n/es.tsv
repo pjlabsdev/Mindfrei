@@ -6141,3 +6141,5 @@ unbekannte Unterstreichung „{}“	subrayado desconocido «{}»
 Zeichenabstand von -10 bis 100 Punkt	Espaciado entre caracteres de -10 a 100 puntos
 Nur Wörter unterstreichen	Subrayar solo palabras
 In Tabellenzellen gibt es nur die einfache Linie	Las celdas de tabla solo admiten la línea simple
+Formatierung aus anderen Programmen behalten	Conservar el formato de otros programas
+Fett, Kursiv, Unterstreichung, Farbe, Schrift und Größe gelten für den Punkt, wenn die ganze Zeile so formatiert ist.	Negrita, cursiva, subrayado, color, fuente y tamaño se aplican al tema cuando toda la línea tiene ese formato.

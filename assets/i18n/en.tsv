@@ -6141,3 +6141,5 @@ unbekannte Unterstreichung „{}“	unknown underline “{}”
 Zeichenabstand von -10 bis 100 Punkt	Character spacing from -10 to 100 points
 Nur Wörter unterstreichen	Underline words only
 In Tabellenzellen gibt es nur die einfache Linie	Table cells only have the single line
+Formatierung aus anderen Programmen behalten	Keep formatting from other programs
+Fett, Kursiv, Unterstreichung, Farbe, Schrift und Größe gelten für den Punkt, wenn die ganze Zeile so formatiert ist.	Bold, italic, underline, color, font and size apply to the topic when the whole line is formatted that way.
