@@ -289,11 +289,6 @@ impl Scene<'_> {
 }
 
 impl Plate {
-    /// Punkt auf der Seite, an der die Linie von der Mitte ankommt, um `d` nach innen versetzt.
-    fn stem(&self, d: f32) -> Pos2 {
-        if self.left { self.r.right_center() - vec2(d, 0.0) } else { self.r.left_center() + vec2(d, 0.0) }
-    }
-
     /// Hat der Punkt die runden Ecken eines Brettchens (Hauptast, freies Thema)?
     fn board(&self) -> bool {
         self.stroke.is_none()

@@ -23,6 +23,7 @@ impl Scene<'_> {
             Motif::Office(o) => self.office_backdrop(pen, o, area),
             Motif::Plan(o) => self.plan_backdrop(pen, o, area),
             Motif::Food(o) => self.food_backdrop(pen, o, area),
+            Motif::Animals(o) => self.animal_backdrop(pen, o, area),
         }
     }
 

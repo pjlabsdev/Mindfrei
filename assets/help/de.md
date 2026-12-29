@@ -392,11 +392,11 @@ Beim Wechsel auf eine andere Anordnung werden freie Lagen und gebogene Äste auf
 
 ## Designs
 
-Das Register **Layout** bietet 96 Designvorlagen. 31 davon bilden die Gruppen **Kreativ** und **Business**: Sie bringen eine ganze Bildidee mit, etwa Liniennetz, Sternbild, Platine, Buntglas oder Pinnwand, für Lebensmittel und Ernährung Erntezeit, Zitrusfrisch, Bistrotafel oder Gedeckter Tisch, für Geschäftliches etwa Geschäftsbericht, Kennzahlen, Organigramm oder Meilensteine, mit eigenem Hintergrund, eigenen Linien und passender Schrift. Zehn weitere in der Gruppe **Projektmanagement** sind bewusst sachlich gehalten, mit wenigen Farben, feinen Linien und meist leerem Hintergrund, etwa Projektstrukturplan, Phasenplan, Anlagenbau oder Maschinenbau. Ein anderes Muster oder gar keines wählen Sie unter **Seitenfarbe › Fülleffekte**; **Vom Design** holt das ursprüngliche zurück. Ein Design legt Formen, Linien, Farben und Schriften der ganzen Map fest. Fahren Sie mit der Maus über ein Design, um die Vorschau zu sehen; ein Klick wendet es an. **Alle Designs** zeigt die ganze Galerie. **Als Standard** übernimmt das Design dieser Map für alle leeren neuen Maps; zurücksetzen lässt es sich unter **Einstellungen › Schriften**.
+Das Register **Layout** bietet 100 Designvorlagen. 35 davon bilden die Gruppen **Kreativ** und **Business**: Sie bringen eine ganze Bildidee mit, etwa Liniennetz, Sternbild, Platine, Buntglas oder Pinnwand, für Lebensmittel und Ernährung Erntezeit, Zitrusfrisch, Bistrotafel oder Gedeckter Tisch, mit Tieren Hühnerhof, Glücksschwein, Almwiese oder Bauernhof, für Geschäftliches etwa Geschäftsbericht, Kennzahlen, Organigramm oder Meilensteine, mit eigenem Hintergrund, eigenen Linien und passender Schrift. Zehn weitere in der Gruppe **Projektmanagement** sind bewusst sachlich gehalten, mit wenigen Farben, feinen Linien und meist leerem Hintergrund, etwa Projektstrukturplan, Phasenplan, Anlagenbau oder Maschinenbau. Ein anderes Muster oder gar keines wählen Sie unter **Seitenfarbe › Fülleffekte**; **Vom Design** holt das ursprüngliche zurück. Ein Design legt Formen, Linien, Farben und Schriften der ganzen Map fest. Fahren Sie mit der Maus über ein Design, um die Vorschau zu sehen; ein Klick wendet es an. **Alle Designs** zeigt die ganze Galerie. **Als Standard** übernimmt das Design dieser Map für alle leeren neuen Maps; zurücksetzen lässt es sich unter **Einstellungen › Schriften**.
 
 ## Farben
 
-**Farben** wechselt nur das Farbschema (92 zur Auswahl), Formen und Linien bleiben.
+**Farben** wechselt nur das Farbschema (96 zur Auswahl), Formen und Linien bleiben.
 
 ## Text der ganzen Map
 

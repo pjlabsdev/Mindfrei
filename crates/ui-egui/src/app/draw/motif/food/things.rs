@@ -3,17 +3,6 @@
 use super::*;
 use std::f32::consts::TAU;
 
-/// Punkte aus eigenen Maßen (x längs `d`, y quer dazu, Einheit `s`) um `c`.
-fn put(c: Pos2, d: egui::Vec2, s: f32, pts: &[(f32, f32)]) -> Vec<Pos2> {
-    let d = d.normalized();
-    pts.iter().map(|(x, y)| c + (d * *x + normal(d) * *y) * s).collect()
-}
-
-fn ellipse(c: Pos2, d: egui::Vec2, a: f32, b: f32) -> Vec<Pos2> {
-    let (d, n) = (d.normalized() * a, normal(d.normalized()) * b);
-    (0..20).map(|k| k as f32 / 20.0 * TAU).map(|t| c + d * t.cos() + n * t.sin()).collect()
-}
-
 /// Gabel mit Mitte `c`, Länge `l`; die Zinken zeigen nach `d`.
 pub(super) fn fork(pen: &mut dyn Pen, c: Pos2, d: egui::Vec2, l: f32, col: Color32) {
     pen.polyline(&put(c, d, l, &[(-0.46, 0.0), (0.16, 0.0)]), l * 0.052, col, false);
@@ -38,14 +27,6 @@ pub(super) fn drop(pen: &mut dyn Pen, c: Pos2, d: egui::Vec2, r: f32, col: Color
     pen.polygon(&put(c, d, r, &[(-1.9, 0.0), (-0.45, -0.87), (0.0, -0.95), (0.0, 0.95), (-0.45, 0.87)]), col);
     pen.circle(c, r, col, None);
     pen.circle(c + vec2(-0.25, -0.35) * r, r * 0.26, Color32::from_white_alpha(190), None);
-}
-
-/// Großes Blatt mit glatter Kante.
-pub(super) fn smooth_leaf(pen: &mut dyn Pen, a: Pos2, b: Pos2, w: f32, col: Color32) {
-    let n = normal((b - a).normalized()) * w * 1.35;
-    let mut v = bezier_points([a, a.lerp(b, 0.2) + n, a.lerp(b, 0.62) + n, b], 18);
-    v.extend(bezier_points([b, a.lerp(b, 0.62) - n, a.lerp(b, 0.2) - n, a], 18).into_iter().skip(1).take(17));
-    pen.polygon(&v, col);
 }
 
 /// Zitrusscheibe mit `n` Spalten, Farbe des Fruchtfleischs `col`.
