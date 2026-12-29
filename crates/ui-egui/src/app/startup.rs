@@ -38,6 +38,7 @@ impl Mindfrei {
         spoken::install(&cc.egui_ctx);
         in_turn::install(&cc.egui_ctx);
         mindfrei_core::spell::warm_up();
+        mindfrei_core::fonts::warm_up();
         notch::install(&cc.egui_ctx);
         scrolling::install(&cc.egui_ctx);
         #[cfg(target_os = "linux")]

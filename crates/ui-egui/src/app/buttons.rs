@@ -462,8 +462,6 @@ const EXPECTED_NO_EFFECT: &[&str] = &[
     "Start: Zoom: feste Stufen, ganze Map, Auswahl oder eigener Wert › 100 %",
     "Start: Alle Formatierungen löschen",
     "Format: Automatisch",
-    // Format löschen in der Seitenleiste: der Punkt hat noch keins
-    "Start: Größe, Farbe, kursiv und unterstrichen wieder wie im Design",
     // „A“ in der Seitenleiste: Farbe automatisch
     "Start: A",
     // Seitenleiste: der Punkt ist schon eine Aufgabe, kein Meilenstein

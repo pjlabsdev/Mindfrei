@@ -39,7 +39,7 @@ pub const STYLES: [TopicStyle; 10] = [
 
 /// Welche Vorlage der Punkt gerade zeigt; `None`, wenn er von Hand anders formatiert ist.
 pub fn current(n: &Node) -> Option<&'static TopicStyle> {
-    if n.underline || n.not_bold || crate::look::caps(n).is_some() || n.prop(crate::model::P_STRIKE).is_some() {
+    if n.underline || n.not_bold || crate::look::caps(n).is_some() || n.prop(crate::model::P_STRIKE).is_some() || crate::look::letter_spacing(n) != 0.0 {
         return None;
     }
     let same = |a: Option<&str>, b: Option<&str>| a.map(str::to_lowercase).as_deref() == b;
@@ -58,6 +58,7 @@ fn apply(n: &mut Node, s: &TopicStyle) {
     crate::look::set_strike(n, s.strike.then_some(crate::look::Strike::Single));
     crate::look::set_caps(n, None);
     crate::look::set_underline(n, None);
+    crate::look::set_letter_spacing(n, 0.0);
     n.font_scale = s.scale;
     n.text_color = s.text.map(String::from);
     n.background = s.fill.map(String::from);
@@ -101,6 +102,7 @@ mod tests {
         s.execute("node.font", json!({"id": a, "family": "Lato", "align": "right", "underline": true})).unwrap();
         assert_eq!(current(&s.map.nodes[a]), None);
         for st in &STYLES {
+            s.execute("node.font", json!({"id": a, "spacing": 2, "caps": "small"})).unwrap();
             s.execute("format.style", json!({"id": a, "style": st.id})).unwrap();
             assert_eq!(current(&s.map.nodes[a]), Some(st));
             let back = crate::mm::parse(&crate::mm::write(&s.map)).unwrap();
