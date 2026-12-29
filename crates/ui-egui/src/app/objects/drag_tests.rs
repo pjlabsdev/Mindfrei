@@ -45,7 +45,7 @@ impl Board3 {
     fn at(&mut self, text: &str) -> Pos2 {
         // weit rechts liegt der Eigenschaftenbereich, der denselben Text zeigen kann
         let all = self.frame(vec![]);
-        all.iter().find(|(p, s)| s == text && p.y > 150.0 && p.x < 1000.0).unwrap_or_else(|| panic!("{text} fehlt")).0
+        all.iter().find(|(p, s)| s.trim() == text && p.y > 150.0 && p.x < 1000.0).unwrap_or_else(|| panic!("{text} fehlt")).0
     }
 
     /// Karte greifen und in Schritten zum Ziel führen, ohne loszulassen.
@@ -172,4 +172,27 @@ fn undo_takes_back_the_name_just_typed() {
         assert_eq!((m.nodes[root].text.as_str(), m.nodes[root].children.len(), m.nodes[card].text.as_str()), ("Vorher", 2, "Karte eins"), "{what}");
         assert_eq!((b.a.s.undo.len(), b.a.s.redo.len()), (1, 1), "{what}");
     }
+}
+
+/// Rechtsklick auf eine von mehreren markierten Karten: „Löschen“ gilt allen, in einem Schritt.
+#[test]
+fn the_card_menu_deletes_every_marked_card() {
+    let mut b = Board3::new();
+    b.a.s.sel = b.cards[0];
+    b.a.multi.insert(b.cards[1]);
+    let at = b.at("Karte zwei") + vec2(4.0, 4.0);
+    let right = |pressed| egui::Event::PointerButton { pos: at, button: egui::PointerButton::Secondary, pressed, modifiers: Modifiers::NONE };
+    b.frame(vec![egui::Event::PointerMoved(at)]);
+    b.frame(vec![right(true)]);
+    b.frame(vec![right(false)]);
+    for _ in 0..3 {
+        b.frame(vec![]);
+    }
+    let entry = b.at("2 Punkte löschen") + vec2(4.0, 4.0);
+    b.frame(vec![egui::Event::PointerMoved(entry)]);
+    b.frame(vec![button(entry, true)]);
+    b.frame(vec![button(entry, false)]);
+    let map = &b.a.s.map;
+    assert_eq!(map.nodes[b.cols[0]].children, vec![b.cards[2]]);
+    assert_eq!(b.a.s.undo.len(), 1);
 }

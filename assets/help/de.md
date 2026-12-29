@@ -217,7 +217,7 @@ Ein Punkt trägt mehr als seinen Text. Alles Folgende finden Sie im Register **E
 
 ## Link und Anhang
 
-- **Link** hinterlegt eine Webadresse oder eine Datei. Ein Klick auf das Kettensymbol hinter dem Text (oder ein `Alt`-Klick auf den Punkt) öffnet sie, ebenso **Link öffnen** im Kontextmenü. `www.beispiel.de` genügt, `https://` ergänzt Mindfrei. `⌘K` fügt einen Link ein. Führt ein Link zu einem Programm statt zu einem Dokument, fragt Mindfrei vor dem Start nach.
+- **Link** hinterlegt eine Webadresse oder eine Datei. Ein Klick auf das Kettensymbol hinter dem Text (oder ein `Alt`-Klick auf den Punkt) öffnet sie, ebenso **Link öffnen** im Kontextmenü. Dort stehen auch **Link bearbeiten**, **Link kopieren** und **Link entfernen**; Entfernen gilt für alle ausgewählten Punkte. `www.beispiel.de` genügt, `https://` ergänzt Mindfrei. `⌘K` fügt einen Link ein. Führt ein Link zu einem Programm statt zu einem Dokument, fragt Mindfrei vor dem Start nach.
 - **Link zu Punkt** (unter Inhalt › Weitere) verweist auf einen anderen Punkt der Map: danach den Zielpunkt anklicken. Ein Klick auf den Link springt dorthin.
 - **Links in beide Richtungen** (unter Inhalt › Weitere) verbindet zwei Punkte gegenseitig.
 - **Zurück** (Register Daten, `Alt+←`) führt nach einem Link wieder an die Stelle, von der Sie kamen. **Verweise hierher** listet alle Links und Beziehungen auf, die auf den ausgewählten Punkt zeigen.
@@ -492,7 +492,7 @@ Mit dem Register **Folien** wird die Map zur Präsentation.
 
 ## Folienübersicht
 
-**Folienübersicht** öffnet links die Folienleiste mit einem Vorschaubild jeder Folie. Ein Klick zeigt das Thema der Folie, ein Doppelklick benennt sie um, Ziehen ordnet die Folien. Unter der ausgewählten Folie wählen Sie die Tiefe, schieben sie nach vorn oder hinten, starten die Präsentation ab hier oder löschen sie.
+**Folienübersicht** öffnet links die Folienleiste mit einem Vorschaubild jeder Folie. Ein Klick zeigt das Thema der Folie, ein Doppelklick benennt sie um, Ziehen ordnet die Folien. Unter der ausgewählten Folie wählen Sie die Tiefe, schieben sie nach vorn oder hinten, starten die Präsentation ab hier oder löschen sie. Ein Rechtsklick auf die Folie bietet Umbenennen, Verschieben, Präsentation ab hier und Löschen als Menü.
 
 ## Präsentieren
 

@@ -217,7 +217,7 @@ Um tópico leva mais do que o texto. Tudo o que segue está na guia **Inserir**.
 
 ## Link e anexo
 
-- **Link** guarda um endereço web ou um arquivo. Um clique no símbolo de corrente atrás do texto (ou `Alt`-clique no tópico) o abre, assim como **Abrir link** no menu de contexto. Basta `www.exemplo.com.br`; o Mindfrei acrescenta `https://`. `⌘K` insere um link. Se um link levar a um programa em vez de a um documento, o Mindfrei pergunta antes de iniciá-lo.
+- **Link** guarda um endereço web ou um arquivo. Um clique no símbolo de corrente atrás do texto (ou `Alt`-clique no tópico) o abre, assim como **Abrir link** no menu de contexto. Ali também estão **Editar link**, **Copiar link** e **Remover link**; remover vale para todos os tópicos selecionados. Basta `www.exemplo.com.br`; o Mindfrei acrescenta `https://`. `⌘K` insere um link. Se um link levar a um programa em vez de a um documento, o Mindfrei pergunta antes de iniciá-lo.
 - **Link para tópico** (em Conteúdo › Mais) aponta para outro tópico do mapa: depois clique no tópico de destino. Um clique no link leva até lá.
 - **Links nos dois sentidos** (em Conteúdo › Mais) liga dois tópicos entre si.
 - **Voltar** (guia Dados, `Alt+←`) retorna ao ponto de partida após seguir um link. **Links para cá** lista todos os links e relações que apontam para o tópico selecionado.
@@ -492,7 +492,7 @@ A guia **Slides** transforma o mapa em apresentação.
 
 ## Visão dos slides
 
-**Visão dos slides** abre à esquerda o painel com uma miniatura de cada slide. Um clique mostra o tópico do slide, um clique duplo o renomeia e arrastar ordena os slides. Abaixo do slide selecionado você escolhe a profundidade, move-o, inicia a apresentação a partir dele ou o exclui.
+**Visão dos slides** abre à esquerda o painel com uma miniatura de cada slide. Um clique mostra o tópico do slide, um clique duplo o renomeia e arrastar ordena os slides. Abaixo do slide selecionado você escolhe a profundidade, move-o, inicia a apresentação a partir dele ou o exclui. Clique com o botão direito em um slide para renomeá-lo, movê-lo, apresentar a partir dele ou excluí-lo.
 
 ## Apresentar
 

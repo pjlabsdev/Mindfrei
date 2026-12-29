@@ -217,7 +217,7 @@ Un tema lleva más que su texto. Todo lo que sigue está en la pestaña **Insert
 
 ## Enlace y adjunto
 
-- **Enlace** guarda una dirección web o un archivo. Un clic en el símbolo de cadena detrás del texto (o `Alt`-clic en el tema) lo abre, igual que **Abrir enlace** en el menú contextual. Basta con `www.ejemplo.es`; Mindfrei añade `https://`. `⌘K` inserta un enlace. Si un enlace lleva a un programa en lugar de a un documento, Mindfrei pregunta antes de iniciarlo.
+- **Enlace** guarda una dirección web o un archivo. Un clic en el símbolo de cadena detrás del texto (o `Alt`-clic en el tema) lo abre, igual que **Abrir enlace** en el menú contextual. Allí están también **Editar enlace**, **Copiar enlace** y **Quitar enlace**; quitar vale para todos los temas seleccionados. Basta con `www.ejemplo.es`; Mindfrei añade `https://`. `⌘K` inserta un enlace. Si un enlace lleva a un programa en lugar de a un documento, Mindfrei pregunta antes de iniciarlo.
 - **Enlace a tema** (en Contenido › Más) apunta a otro tema del mapa: después haga clic en el tema de destino. Un clic en el enlace salta allí.
 - **Enlaces en ambos sentidos** (en Contenido › Más) conecta dos temas entre sí.
 - **Atrás** (pestaña Datos, `Alt+←`) regresa al punto de partida tras seguir un enlace. **Enlaces entrantes** enumera todos los enlaces y relaciones que apuntan al tema seleccionado.
@@ -492,7 +492,7 @@ La pestaña **Diapositivas** convierte el mapa en una presentación.
 
 ## Vista de diapositivas
 
-**Vista de diapositivas** abre a la izquierda el panel con una vista previa de cada diapositiva. Un clic muestra su tema, un doble clic le cambia el nombre y arrastrar ordena las diapositivas. Debajo de la diapositiva seleccionada puede elegir la profundidad, moverla, iniciar la presentación desde ella o eliminarla.
+**Vista de diapositivas** abre a la izquierda el panel con una vista previa de cada diapositiva. Un clic muestra su tema, un doble clic le cambia el nombre y arrastrar ordena las diapositivas. Debajo de la diapositiva seleccionada puede elegir la profundidad, moverla, iniciar la presentación desde ella o eliminarla. Al hacer clic derecho en una diapositiva aparece un menú para cambiarle el nombre, moverla, presentar desde ella o eliminarla.
 
 ## Presentar
 

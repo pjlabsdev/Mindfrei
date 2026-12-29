@@ -98,7 +98,7 @@ fn log(p: &mut Probe) {
 }
 
 /// Rechtsklick auf den Text `t` (leer: freie Stelle der Arbeitsfläche).
-fn right_click(p: &mut Probe, t: &str) {
+pub(super) fn right_click(p: &mut Probe, t: &str) {
     let (_, texts) = p.frames(vec![], 3);
     let at = if t.is_empty() { p.app.canvas_rect.unwrap().left_top() + vec2(30.0, 30.0) } else { texts.iter().rev().find(|(_, s)| s == t).unwrap_or_else(|| panic!("kein Text {t}")).0.center() };
     p.frame(vec![egui::Event::PointerMoved(at)]);
@@ -295,6 +295,12 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
         p.app.s.execute("slide.auto", json!({})).ok();
         p.app.slides.open = true;
         p.frames(vec![], 4);
+    }),
+    ("Rechtsklick Folie", |p| {
+        p.app.s.execute("slide.auto", json!({})).ok();
+        p.app.slides.open = true;
+        p.frames(vec![], 4);
+        right_click(p, "2");
     }),
     ("Präsentation", |p| {
         cmd(p, "view.present");

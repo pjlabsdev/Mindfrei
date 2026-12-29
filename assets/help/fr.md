@@ -217,7 +217,7 @@ Un sujet porte plus que son texte. Tout ce qui suit se trouve dans l’onglet **
 
 ## Lien et pièce jointe
 
-- **Lien** enregistre une adresse web ou un fichier. Un clic sur le symbole de chaîne derrière le texte (ou un `Alt`-clic sur le sujet) l’ouvre, tout comme **Ouvrir le lien** dans le menu contextuel. `www.exemple.fr` suffit, Mindfrei ajoute `https://`. `⌘K` insère un lien. Si un lien mène à un programme et non à un document, Mindfrei demande confirmation avant de le démarrer.
+- **Lien** enregistre une adresse web ou un fichier. Un clic sur le symbole de chaîne derrière le texte (ou un `Alt`-clic sur le sujet) l’ouvre, tout comme **Ouvrir le lien** dans le menu contextuel. S’y trouvent aussi **Modifier le lien**, **Copier le lien** et **Supprimer le lien** ; la suppression vaut pour tous les sujets sélectionnés. `www.exemple.fr` suffit, Mindfrei ajoute `https://`. `⌘K` insère un lien. Si un lien mène à un programme et non à un document, Mindfrei demande confirmation avant de le démarrer.
 - **Lien vers un sujet** (sous Contenu › Plus) pointe vers un autre sujet de la carte : cliquez ensuite sur le sujet cible. Un clic sur le lien y mène.
 - **Liens dans les deux sens** (sous Contenu › Plus) relie deux sujets entre eux.
 - **Retour** (onglet Données, `Alt+←`) ramène au point de départ après un lien. **Liens vers ce sujet** liste tous les liens et relations qui renvoient au sujet sélectionné.
@@ -492,7 +492,7 @@ L’onglet **Diapositives** transforme la carte en présentation.
 
 ## Vue des diapositives
 
-**Vue des diapositives** ouvre à gauche le volet avec un aperçu de chaque diapositive. Un clic affiche son sujet, un double-clic la renomme, glisser réorganise les diapositives. Sous la diapositive sélectionnée, vous choisissez sa profondeur, la déplacez, lancez la présentation à partir d’elle ou la supprimez.
+**Vue des diapositives** ouvre à gauche le volet avec un aperçu de chaque diapositive. Un clic affiche son sujet, un double-clic la renomme, glisser réorganise les diapositives. Sous la diapositive sélectionnée, vous choisissez sa profondeur, la déplacez, lancez la présentation à partir d’elle ou la supprimez. Un clic droit sur une diapositive ouvre un menu pour la renommer, la déplacer, présenter à partir d’elle ou la supprimer.
 
 ## Présenter
 

@@ -172,10 +172,7 @@ impl Mindfrei {
                     ui.close();
                 }
                 ui.separator();
-                if icon_item(ui, icons::Icon::Delete, "Löschen", true).clicked() {
-                    act.push(("node.delete", json!({"id": id})));
-                    ui.close();
-                }
+                self.delete_entry(ui);
             });
         }
         home

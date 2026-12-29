@@ -118,6 +118,8 @@ pub fn marked(id: &'static str) -> (Icon, Badge) {
         "node.shape.sticky" => (Icon::Note, TOPIC),
         "node.home" => (Icon::LayoutMind, Mini(Icon::Focus)),
         "node.openLink" => (Icon::Link, Right),
+        "node.linkRemove" => (Icon::Link, Cross),
+        "edit.copy.link" => (Icon::Link, Mini(Icon::Copy)),
         "node.linkPick" => (Icon::Link, TOPIC),
         "node.linkBoth" => (Icon::Link, Horizontal),
         "node.attachment" => (Icon::Open, Mini(Icon::Link)),
