@@ -21,6 +21,8 @@ pub(super) struct Book {
     looks: Vec<Look>,
     /// Zahlenformate aus Tabellen
     formats: Vec<String>,
+    /// eigene Schriften der Punkte
+    fonts: Vec<String>,
     names: Vec<String>,
     sheets: Vec<Sheet>,
 }
@@ -103,12 +105,17 @@ impl Book {
         index_of(&mut self.formats, code.to_string()) + 1
     }
 
+    /// Nummer einer Schrift für [`Style::font`].
+    pub fn font(&mut self, name: &str) -> usize {
+        index_of(&mut self.fonts, name.to_string()) + 1
+    }
+
     pub fn look(&mut self, l: Look) -> usize {
         index_of(&mut self.looks, l)
     }
 
     fn styles_xml(&self) -> String {
-        let mut fonts = vec![font(&Style::default())];
+        let mut fonts = vec![font(&Style::default(), "Calibri")];
         let mut fills = vec!["<fill><patternFill patternType=\"none\"/></fill>".to_string(), "<fill><patternFill patternType=\"gray125\"/></fill>".to_string()];
         let mut borders = vec![border(Border::None)];
         let mut nums: Vec<&str> = Vec::new();
@@ -116,7 +123,7 @@ impl Book {
         let plain = [Style::default()];
         let styles = if self.styles.is_empty() { &plain[..] } else { &self.styles[..] };
         for s in styles {
-            let f = index_of(&mut fonts, font(s));
+            let f = index_of(&mut fonts, font(s, s.font.checked_sub(1).map_or("Calibri", |i| &self.fonts[i])));
             let fill = s.fill.map_or(0, |c| index_of(&mut fills, format!("<fill><patternFill patternType=\"solid\"><fgColor rgb=\"{}\"/><bgColor indexed=\"64\"/></patternFill></fill>", argb(c))));
             let b = index_of(&mut borders, border(s.border));
             let num = match s.format.checked_sub(1).map_or(s.num, |i| &self.formats[i]) {
@@ -216,16 +223,23 @@ impl Book {
     }
 }
 
-fn font(s: &Style) -> String {
+fn font(s: &Style, name: &str) -> String {
     let color = s.color.or(s.link.then_some(Color32::from_rgb(0x05, 0x63, 0xC1)));
     format!(
-        "<font>{}{}{}{}<sz val=\"{}\"/>{}<name val=\"Calibri\"/><family val=\"2\"/></font>",
+        "<font>{}{}{}{}<sz val=\"{}\"/>{}<name val=\"{}\"/><family val=\"2\"/></font>",
         if s.bold { "<b/>" } else { "" },
         if s.italic { "<i/>" } else { "" },
         if s.strike { "<strike/>" } else { "" },
-        if s.link || s.underline { "<u/>" } else { "" },
+        if s.double {
+            "<u val=\"double\"/>"
+        } else if s.link || s.underline {
+            "<u/>"
+        } else {
+            ""
+        },
         if s.size == 0 { 11 } else { s.size },
-        color.map_or(String::new(), |c| format!("<color rgb=\"{}\"/>", argb(c)))
+        color.map_or(String::new(), |c| format!("<color rgb=\"{}\"/>", argb(c))),
+        xa(name)
     )
 }
 

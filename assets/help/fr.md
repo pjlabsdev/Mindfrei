@@ -629,7 +629,7 @@ Si le cloud a créé une copie en conflit, Mindfrei propose de la fusionner. Si 
 
 - **PDF :** PDF vectoriel au format de papier choisi, avec cartouche ; disposition, couleurs, polices et images sont conservées. Titres, niveaux et textes de remplacement restent lisibles pour les lecteurs d’écran.
 - **Images :** PNG (net, avec transparence), JPEG, SVG (agrandissable à volonté), WebP, TIFF, BMP, GIF, EPS et PostScript.
-- **Office :** Word (plan avec titres, notes et tâches), Excel (liste de tous les sujets, chaque tableau sur sa propre feuille, diagramme de Gantt dont les barres suivent les dates, ou tableau Kanban), PowerPoint (diapositive de titre, image de la carte, une diapositive par sujet principal ou vos propres diapositives). Le gras, l’italique, les lignes, les couleurs, la police et la taille donnés à un sujet se retrouvent aussi dans Word et PowerPoint.
+- **Office :** Word (plan avec titres, notes et tâches), Excel (liste de tous les sujets, chaque tableau sur sa propre feuille, diagramme de Gantt dont les barres suivent les dates, ou tableau Kanban), PowerPoint (diapositive de titre, image de la carte, une diapositive par sujet principal ou vos propres diapositives). Le gras, l’italique, les lignes, les couleurs, la police et la taille donnés à un sujet se retrouvent aussi dans Word, PowerPoint, Excel et sur la page HTML.
 - **Autres logiciels de cartes mentales :** XMind, MindManager, Freeplane/FreeMind, KityMinder.
 - **Autres :** page web (HTML, dépliable), Markdown, OPML, texte, JSON, calendrier (.ics), tâches (.csv), Evernote (.enex).
 - **Exporter la branche :** seulement les sujets sélectionnés avec leurs sous-sujets (étendue **Branche sélectionnée**).

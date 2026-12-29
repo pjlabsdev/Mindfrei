@@ -306,7 +306,7 @@ pub fn html_pages(maps: &[&Map]) -> String {
     );
     fn label(map: &Map, id: NodeId) -> String {
         let n = &map.nodes[id];
-        let t = escape(&n.text.replace('\n', " "));
+        let t = crate::office::letters::html(n, &escape(&n.text.replace('\n', " ")), |scale| format!("{scale}em"));
         let mut out = match n.link.as_deref().and_then(safe_link) {
             Some(l) => format!("<a href=\"{}\">{t}</a>", escape(l)),
             None => t,

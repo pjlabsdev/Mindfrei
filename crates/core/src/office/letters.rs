@@ -10,18 +10,18 @@ use ecolor::Color32;
 const PAPER: Color32 = Color32::WHITE;
 
 pub(crate) struct Letters {
-    bold: Option<bool>,
-    italic: bool,
-    underline: Option<Underline>,
-    strike: Option<Strike>,
-    caps: Option<Caps>,
+    pub(super) bold: Option<bool>,
+    pub(super) italic: bool,
+    pub(super) underline: Option<Underline>,
+    pub(super) strike: Option<Strike>,
+    pub(super) caps: Option<Caps>,
     /// zusätzlicher Abstand in Punkt
-    spacing: f32,
-    font: Option<String>,
-    color: Option<Color32>,
-    fill: Option<Color32>,
+    pub(super) spacing: f32,
+    pub(super) font: Option<String>,
+    pub(super) color: Option<Color32>,
+    pub(super) fill: Option<Color32>,
     /// Verhältnis zur üblichen Größe
-    pub scale: f32,
+    pub(super) scale: f32,
 }
 
 impl Letters {
@@ -49,15 +49,16 @@ impl Letters {
         }
     }
 
-    /// Farben, Schrift und Größe als CSS; `base`: übliche Größe in Punkt.
-    pub fn css(&self, base: f32) -> String {
-        let mut s = Vec::new();
+    /// Farben, Schrift und Größe als CSS; `size` schreibt die Größe aus dem Verhältnis zur üblichen.
+    fn css(&self, size: impl Fn(f32) -> String) -> String {
+        let mut s: Vec<String> = Vec::new();
+        s.extend((self.bold == Some(false)).then(|| "font-weight:normal".into()));
         s.extend(self.color.map(|c| format!("color:#{}", rgb(c))));
         s.extend(self.fill.map(|c| format!("background:#{}", rgb(c))));
-        // Anführungszeichen hat kein Schriftname, sie beendeten hier die Angabe
+        // ein Anführungszeichen im Namen beendete hier die Angabe
         s.extend(self.font.as_ref().map(|f| format!("font-family:'{}'", xa(&f.replace(['\'', ';'], "")))));
         if self.scale != 1.0 {
-            s.push(format!("font-size:{}pt", (base * self.scale * 10.0).round() / 10.0));
+            s.push(format!("font-size:{}", size(self.scale)));
         }
         s.join(";")
     }
@@ -168,6 +169,24 @@ impl Letters {
 /// Größe in 1/100 Punkt; PowerPoint kennt 1 bis 4000 Punkt.
 pub(super) fn slide_size(size: u32, scale: f32) -> u32 {
     ((size as f32 * scale / 10.0).round() as u32 * 10).clamp(100, 400_000)
+}
+
+/// `inner` (fertiges HTML) im Textformat des Punkts. `u`, `s` und die Angaben mit `text-` versteht Word.
+pub(crate) fn html(n: &Node, inner: &str, size: impl Fn(f32) -> String) -> String {
+    let look = Letters::of(n);
+    let span = |style: String| (format!("<span style=\"{style}\">"), "</span>");
+    let mark = |m: &'static str| (format!("<{m}>"), match m { "b" => "</b>", _ => "</i>" });
+    let mut around: Vec<(String, &str)> = Vec::new();
+    around.extend(Some(look.css(size)).filter(|c| !c.is_empty()).map(span));
+    around.extend((look.spacing != 0.0).then(|| span(format!("letter-spacing:{}pt", look.spacing))));
+    around.extend(look.caps.map(|c| span(if c == Caps::Small { "font-variant:small-caps" } else { "text-transform:uppercase" }.into())));
+    around.extend((look.bold == Some(true)).then(|| mark("b")));
+    around.extend(look.italic.then(|| mark("i")));
+    around.extend(look.underline.map(|u| (u.css().map_or("<u>".into(), |l| format!("<u style=\"text-decoration-style:{l}\">")), "</u>")));
+    around.extend(look.strike.map(|s| (if s == Strike::Double { "<s style=\"text-decoration-style:double;text-line-through:double\">" } else { "<s>" }.into(), "</s>")));
+    let open: String = around.iter().map(|a| a.0.as_str()).collect();
+    let close: String = around.iter().rev().map(|a| a.1).collect();
+    format!("{open}{inner}{close}")
 }
 
 fn rgb(c: Color32) -> String {

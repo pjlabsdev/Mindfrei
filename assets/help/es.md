@@ -629,7 +629,7 @@ Si la nube ha creado una copia en conflicto, Mindfrei ofrece combinarla. Si el *
 
 - **PDF:** PDF vectorial en el tamaño de papel elegido, con cajetín; se conservan disposición, colores, fuentes e imágenes. Los títulos, niveles y textos alternativos siguen siendo legibles para lectores de pantalla.
 - **Imágenes:** PNG (nítido, con transparencia), JPEG, SVG (ampliable sin límite), WebP, TIFF, BMP, GIF, EPS y PostScript.
-- **Office:** Word (esquema con títulos, notas y tareas), Excel (lista de todos los temas, cada tabla en su propia hoja, diagrama de Gantt con barras que siguen las fechas o tablero Kanban), PowerPoint (diapositiva de título, imagen del mapa, una diapositiva por tema principal o sus propias diapositivas). La negrita, la cursiva, las líneas, los colores, la fuente y el tamaño que haya dado a un tema aparecen también en Word y PowerPoint.
+- **Office:** Word (esquema con títulos, notas y tareas), Excel (lista de todos los temas, cada tabla en su propia hoja, diagrama de Gantt con barras que siguen las fechas o tablero Kanban), PowerPoint (diapositiva de título, imagen del mapa, una diapositiva por tema principal o sus propias diapositivas). La negrita, la cursiva, las líneas, los colores, la fuente y el tamaño que haya dado a un tema aparecen también en Word, PowerPoint, Excel y en la página HTML.
 - **Otros programas de mapas mentales:** XMind, MindManager, Freeplane/FreeMind, KityMinder.
 - **Más:** página web (HTML, desplegable), Markdown, OPML, texto, JSON, calendario (.ics), tareas (.csv), Evernote (.enex).
 - **Exportar rama:** solo los temas seleccionados con sus subtemas (alcance **Rama seleccionada**).

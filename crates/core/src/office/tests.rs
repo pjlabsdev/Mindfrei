@@ -255,3 +255,23 @@ fn word_and_powerpoint_carry_the_text_format() {
     let next = part(&bytes, "ppt/slides/slide3.xml");
     assert!(next.contains("Rot &amp; laut (2)") && next.contains(look), "{next}");
 }
+
+#[test]
+fn html_pages_carry_the_text_format() {
+    use crate::engine::Session;
+    use serde_json::json;
+    let mut m = Map::new("Mitte");
+    let a = m.add_child(m.root, "A & B");
+    m.nodes[a].link = Some("https://example.org".into());
+    m.nodes[a].set_attr(TASK_OWNER, Some("Ada"));
+    m.add_child(a, "Schlicht");
+    let mut s = Session::new(m);
+    s.execute("node.font", json!({"id": a, "family": "Lato", "bold": false, "italic": true, "underline": "wavy", "strike": "double", "caps": "small", "letterSpacing": 1.5, "scale": 2, "color": "#c00000"})).unwrap();
+    let html = crate::export::html(&s.map);
+    let look = "<a href=\"https://example.org\"><span style=\"font-weight:normal;color:#C00000;font-family:'Lato';font-size:2em\"><span style=\"letter-spacing:1.5pt\"><span style=\"font-variant:small-caps\"><i><u style=\"text-decoration-style:wavy\"><s style=\"text-decoration-style:double;text-line-through:double\">A &amp; B</s></u></i></span></span></span></a><span class=\"task\">";
+    assert!(html.contains(look), "{html}");
+    assert!(html.contains(">Schlicht</div>"), "{html}");
+    // beim Öffnen stört das Format nicht
+    let back = crate::more::from_html(&html, "Datei");
+    assert_eq!(back.nodes.iter().map(|n| n.text.as_str()).collect::<Vec<_>>(), ["Mitte", "A & B", "Schlicht"]);
+}

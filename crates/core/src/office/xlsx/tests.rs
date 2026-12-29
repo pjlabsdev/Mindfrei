@@ -320,3 +320,28 @@ fn every_table_gets_its_own_sheet() {
         assert!(part(&book, "xl/worksheets/sheet1.xml").contains("location=\"'Kosten'!A1\""));
     }
 }
+
+#[test]
+fn topics_keep_their_text_format() {
+    let mut m = Map::new("Mitte");
+    let a = m.add_child(m.root, "Rot");
+    let b = m.add_child(a, "Markiert");
+    m.add_child(a, "Schlicht");
+    let n = &mut m.nodes[a];
+    (n.not_bold, n.italic, n.font_scale, n.font, n.text_color) = (true, true, Some(1.5), Some("Lato".into()), Some("#c00000".into()));
+    crate::look::set_underline(n, Some(crate::look::Underline::Double));
+    m.nodes[b].background = Some("#1f3a93".into());
+    let book = workbook(&m, &select(View::Map)).unwrap();
+    let (sheet, styles) = (part(&book, "xl/worksheets/sheet1.xml"), part(&book, "xl/styles.xml"));
+    // Zellformat einer Zelle: Schrift und Füllung
+    let look = |at: &str| {
+        let i: usize = cell(&sheet, at).split(" s=\"").nth(1).unwrap().split('"').next().unwrap().parse().unwrap();
+        let xf = styles.split("<cellXfs").nth(1).unwrap().split("<xf ").nth(i + 1).unwrap().to_string();
+        let id = |k: &str| xf.split(&format!("{k}=\"")).nth(1).unwrap().split('"').next().unwrap().parse::<usize>().unwrap();
+        (styles.split("<font>").nth(id("fontId") + 1).unwrap().split("</font>").next().unwrap().to_string(), styles.split("<fill>").nth(id("fillId") + 1).unwrap().to_string())
+    };
+    assert_eq!(look("D3").0, r#"<i/><u val="double"/><sz val="17"/><color rgb="FFC00000"/><name val="Lato"/><family val="2"/>"#);
+    let (font, fill) = look("E4");
+    assert!(font.contains("FFFFFFFF") && fill.contains("FF1F3A93"), "{font} {fill}");
+    assert_eq!(look("E5").0, r#"<sz val="11"/><name val="Calibri"/><family val="2"/>"#);
+}
