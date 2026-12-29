@@ -60,6 +60,7 @@ impl Mindfrei {
             (shift_cmd, Key::Enter, "table.splitHere"),
             (OUTLINE, Key::ArrowUp, "table.rowUp"),
             (OUTLINE, Key::ArrowDown, "table.rowDown"),
+            (shift_cmd, Key::W, group::WORDS_ONLY),
             (cmd, Key::K, "node.link"),
             (shift_cmd, Key::E, "track.set"),
             (Modifiers::NONE, Key::F9, "table.recalc"),

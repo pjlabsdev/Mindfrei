@@ -268,6 +268,7 @@ pub fn marked(id: &'static str) -> (Icon, Badge) {
         "titleBlock.pages.all" => (Icon::Frame, Text("1–n")),
         "titleBlock.pages.first" => (Icon::Frame, Text("1")),
         "titleBlock.pages.last" => (Icon::Frame, Text("n")),
+        "node.underline.words" => (Icon::Underline, Text("W")),
         "titleBlock.auto" => (Icon::Fields, Text("A")),
         "titleBlock.fieldAdd" => (Icon::Fields, Plus),
         "titleBlock.fieldRemove" => (Icon::Fields, Cross),

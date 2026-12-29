@@ -6139,3 +6139,5 @@ In Tabellenzellen gibt es keinen eigenen Zeichenabstand	As células da tabela n�
 unbekannte Unterstreichung „{}“	sublinhado desconhecido “{}”
 `underline` muss true, false oder der Name einer Art sein	`underline` tem de ser true, false ou o nome de um estilo
 Zeichenabstand von -10 bis 100 Punkt	Espaçamento entre caracteres de -10 a 100 pontos
+Nur Wörter unterstreichen	Sublinhar só as palavras
+In Tabellenzellen gibt es nur die einfache Linie	As células de tabela só têm a linha simples

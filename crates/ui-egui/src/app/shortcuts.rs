@@ -306,6 +306,9 @@ impl Mindfrei {
         if consume(cmd, Key::I) {
             self.run("node.italic");
         }
+        if consume(shift_cmd, Key::W) {
+            self.run(group::WORDS_ONLY);
+        }
         if consume(cmd, Key::U) {
             self.run("node.underline");
         }

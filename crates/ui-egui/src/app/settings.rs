@@ -80,6 +80,7 @@ pub(crate) const SHORTCUT_GROUPS: &[(&str, &[(&str, &str)])] = &[
         "Text formatieren",
         &[
             ("⌘B / ⌘I / ⌘U", "Fett / Kursiv / Unterstrichen"),
+            ("⇧⌘W", "Nur Wörter unterstreichen"),
             ("⌘D / ⇧⌘F", "Fenster „Schriftart“"),
             ("⇧⌘> / ⇧⌘<", "Schrift größer / kleiner"),
             ("⌘] / ⌘[", "Schrift um 1 pt größer / kleiner"),

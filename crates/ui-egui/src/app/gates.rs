@@ -159,6 +159,7 @@ impl Mindfrei {
                 self.targets().iter().any(|&i| i != m.root && m.nodes[i].text.lines().filter(|l| !l.trim().is_empty()).count() > 1),
                 "Der Text hat nur eine Zeile. Zum Teilen mehrere Zeilen schreiben (Umschalt+Enter).",
             ),
+            group::WORDS_ONLY => gate(self.cell_cursor().is_none(), "In Tabellenzellen gibt es nur die einfache Linie"),
             "node.merge" => gate(!one, SEVERAL),
             "node.linkBoth" => gate(self.targets().len() == 2, TWO),
             "node.attach" => gate(self.targets().iter().any(|&i| m.nodes[i].free.is_some()), "Der Punkt ist kein freies Thema"),

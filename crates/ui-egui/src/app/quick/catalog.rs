@@ -111,7 +111,7 @@ pub fn tab_of(id: &str) -> Option<&'static str> {
         "edit.duplicate" | "edit.cut" | "edit.copy" | "edit.paste" | "edit.pasteSpecial" | "edit.undo" | "edit.redo" | "edit.repeat" | "edit.selectAll" => "Start",
         // steht in der Titelleiste
         "file.autosave" | "help.palette" => return None,
-        "node.sortChildren" | "node.sortChildren.desc" => "Start",
+        "node.sortChildren" | "node.sortChildren.desc" | "node.underline.words" => "Start",
         "node.attach" | "node.detach" => "Einfügen",
         "style.coloredLines" | "style.rainbow" => "Gestalten",
         "style.handDrawn" => "Layout",

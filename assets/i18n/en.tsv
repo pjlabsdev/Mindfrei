@@ -6139,3 +6139,5 @@ In Tabellenzellen gibt es keinen eigenen Zeichenabstand	Table cells have no char
 unbekannte Unterstreichung „{}“	unknown underline “{}”
 `underline` muss true, false oder der Name einer Art sein	`underline` must be true, false or the name of a style
 Zeichenabstand von -10 bis 100 Punkt	Character spacing from -10 to 100 points
+Nur Wörter unterstreichen	Underline words only
+In Tabellenzellen gibt es nur die einfache Linie	Table cells only have the single line

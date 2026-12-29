@@ -183,6 +183,7 @@ fn topic_options(l: &mut List) {
     for v in ["1.0", "1.15", "1.5", "2.0", "2.5", "3.0"] {
         l.add(format!("Zeilenabstand: {v}"), format!("format.lineSpacing.{v}"), Do::Sel("node.lineSpacing", json!({"value": v.parse::<f64>().unwrap_or(1.0)})));
     }
+    l.add("Nur Wörter unterstreichen", "node.underline.words", Do::Own);
     for (mode, label) in [("sentence", "Satzanfang groß."), ("lower", "kleinbuchstaben"), ("upper", "GROSSBUCHSTABEN"), ("title", "Ersten Buchstaben Groß"), ("toggle", "gROSS/kLEIN umkehren")] {
         l.add(label, format!("node.case.{mode}"), Do::Sel("node.changeCase", json!({"mode": mode})));
     }
