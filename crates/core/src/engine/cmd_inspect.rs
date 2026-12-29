@@ -120,10 +120,14 @@ fn font_json(n: &Node, depth: usize) -> Option<Json> {
         o.insert("scale".into(), json!(k));
         o.insert("size".into(), json!((k * crate::model::base_font_size(depth) * 10.0).round() / 10.0));
     }
-    for (k, v) in [("italic", n.italic), ("strike", n.strike)] {
-        if v {
-            o.insert(k.into(), json!(true));
-        }
+    if n.italic {
+        o.insert("italic".into(), json!(true));
+    }
+    if n.strike {
+        o.insert("strike".into(), crate::look::strike_json(crate::look::strike(n)));
+    }
+    if let Some(c) = crate::look::caps(n) {
+        o.insert("caps".into(), json!(c.id()));
     }
     if n.underline {
         o.insert("underline".into(), crate::look::underline_json(crate::look::underline(n)));

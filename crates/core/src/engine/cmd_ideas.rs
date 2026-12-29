@@ -56,7 +56,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             }
             Ok(json!({"changed": changed}))
         }),
-        cmd!("node.font", "Schrift", ["Format", "Schrift"], None, "{id|path|find?, family?: Schriftname|null (inspect.fonts), size?: 1–400 (Punkte, auch 11.5), scale?: Faktor (null = Standard), italic?: bool, bold?: bool, underline?: bool|words|single|double|thick|dotted|dashed|longDash|dotDash|dotDotDash|wavy, letterSpacing?: -10–100 (zusätzliche Punkte zwischen den Zeichen, null = normal), strike?: bool, align?: left|center|right|null, color?: \"#rrggbb\"|null}", always, |s, p| {
+        cmd!("node.font", "Schrift", ["Format", "Schrift"], None, "{id|path|find?, family?: Schriftname|null (inspect.fonts), size?: 1–400 (Punkte, auch 11.5), scale?: Faktor (null = Standard), italic?: bool, bold?: bool, underline?: bool|words|single|double|thick|dotted|dashed|longDash|dotDash|dotDotDash|wavy, letterSpacing?: -10–100 (zusätzliche Punkte zwischen den Zeichen, null = normal), strike?: bool|double, caps?: small|all|null (Kapitälchen, Großbuchstaben; der Text bleibt), align?: left|center|right|null, color?: \"#rrggbb\"|null}", always, |s, p| {
             let id = s.target(p)?;
             let depth = s.map.depth(id);
             let n = &mut s.map.nodes[id];
@@ -74,8 +74,11 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             if let Some(v) = p.get("letterSpacing") {
                 crate::look::set_letter_spacing(n, crate::look::letter_spacing_param(v)?);
             }
-            if let Some(v) = p.get("strike").and_then(Json::as_bool) {
-                n.strike = v;
+            if let Some(v) = p.get("strike") {
+                crate::look::set_strike(n, crate::look::strike_param(v)?);
+            }
+            if let Some(v) = p.get("caps") {
+                crate::look::set_caps(n, crate::look::caps_param(v)?);
             }
             if let Some(v) = p.get("align") {
                 n.align = match v.as_str() {
@@ -120,7 +123,8 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             n.italic = false;
             crate::look::set_underline(n, None);
             crate::look::set_letter_spacing(n, 0.0);
-            n.strike = false;
+            crate::look::set_strike(n, None);
+            crate::look::set_caps(n, None);
             n.font = None;
             n.font_scale = None;
             n.text_color = None;

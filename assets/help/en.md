@@ -299,7 +299,7 @@ A **callout** is a speech bubble on the topic for short remarks. Callouts get th
 
 **Home › Font › x²** and **x₂** raise or lower digits and the characters + − = ( ), for example for m² or H₂O. A second click undoes it. Both are also in the **Font** window.
 
-In the **Font** window (small arrow in the **Font** group), **Underline** offers words only, double, thick, dotted, dashed, wavy and more besides the single line. **Character spacing** moves the characters further apart (“Expanded”) or closer together (“Condensed”). Both also apply to export and print. Table cells only have the single line.
+In the **Font** window (small arrow in the **Font** group), **Underline** offers words only, double, thick, dotted, dashed, wavy and more besides the single line. **Character spacing** moves the characters further apart (“Expanded”) or closer together (“Condensed”). **Small caps** shows lowercase letters as small capitals, **All caps** shows every letter as a capital; the text itself stays the way you typed it. All of this also applies to export and print. Table cells only have the single line.
 
 # Connections and groups {#verbindungen}
 
@@ -325,7 +325,7 @@ Select a topic or a relationship. Round handles appear on the line; drag them to
 
 - Font and font size for the selected topics. Mindfrei ships 100 fonts (sans serif, serif, monospace, handwriting, headings), so maps look the same on every computer; below them are the fonts installed on your computer. The search box also finds “Calibri” or “Arial” and shows a free font with the same widths. You can type any number from 1 to 400 into the size box, including 11.5. The same box with its list is on the mini toolbar above the selected topic, in the **Font** window and in the **Properties** pane on the right. The five fonts you chose last are at the top of the list. The arrow keys move through the list and Enter applies the choice; the map shows the font beforehand. If the selected topics have different fonts or sizes, the box stays empty until you choose something for all of them.
 - `⇧⌘>` and `⇧⌘<` make the font one step bigger or smaller; `⌘]` and `⌘[` by 1 point.
-- Bold `⌘B`, italic `⌘I`, underline `⌘U`, underline words only `⇧⌘W`, strikethrough.
+- Bold `⌘B`, italic `⌘I`, underline `⌘U`, underline words only `⇧⌘W`, strikethrough; double strikethrough in the **Font** window.
 - Font color and highlight (fill color of the topic, also “No color”).
 - **Change case:** sentence case, lowercase, UPPERCASE, Capitalize Each Word, toggle case.
 - **Clear all formatting** (`⌃Space` for character formatting) resets the topic to the design.

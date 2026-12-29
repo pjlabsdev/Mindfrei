@@ -55,16 +55,16 @@ impl Mindfrei {
             let numbered = if map.style.numbering { map.number(id).map(|n| format!("{n}  {raw}")) } else { None };
             let text = numbered.as_deref().unwrap_or(raw);
             let font = draw::node_font_family(map, id);
-            let spacing = draw::node_spacing(map, id, d);
-            let _spaced = draw::Spaced::new(spacing);
+            let lettering = draw::node_lettering(map, id, d);
+            let _spaced = draw::Spaced::new(lettering);
             let node = map.nodes.shared(id).filter(|_| own).cloned();
             match memo {
-                Some(m) if m.text == text && m.font == font && m.size == fs.to_bits() && m.bold == bold && m.spacing == spacing && m.wrap == wrap.to_bits() => (m.node, m.depth, m.era) = (node, d, era),
+                Some(m) if m.text == text && m.font == font && m.size == fs.to_bits() && m.bold == bold && m.lettering == lettering && m.wrap == wrap.to_bits() => (m.node, m.depth, m.era) = (node, d, era),
                 _ => {
                     let widths = &self.widths;
                     let width = |s: &str| widths.width_in(painter, font, s, fs, bold);
                     let lines = Rc::new(draw::wrap_text(text, wrap, &width));
-                    *memo = Some(LineMemo { node, depth: d, era, text: text.to_string(), font, size: fs.to_bits(), bold, spacing, wrap: wrap.to_bits(), lines });
+                    *memo = Some(LineMemo { node, depth: d, era, text: text.to_string(), font, size: fs.to_bits(), bold, lettering, wrap: wrap.to_bits(), lines });
                 }
             }
             out.0[id] = memo.as_ref().map(|m| m.lines.clone());
@@ -242,8 +242,7 @@ pub(super) struct LineMemo {
     pub(super) font: Option<&'static str>,
     pub(super) size: u32,
     pub(super) bold: bool,
-    /// Zeichenabstand als Anteil der Schriftgröße
-    pub(super) spacing: f32,
+    pub(super) lettering: draw::Lettering,
     pub(super) wrap: u32,
     pub(super) lines: Rc<Vec<String>>,
 }

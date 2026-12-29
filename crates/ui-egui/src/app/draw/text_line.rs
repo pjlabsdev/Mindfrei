@@ -1,37 +1,90 @@
-//! Zeichenabstand beim Messen und Zeichnen, Linien unter dem Text.
+//! Zeichenabstand und Großbuchstaben beim Messen und Zeichnen, Linien unter dem Text.
 
 use super::*;
-use mindfrei_core::look::{letter_spacing, Underline};
+use mindfrei_core::look::{letter_spacing, Caps, Underline};
 
 thread_local! {
-    /// Zusätzlicher Abstand zwischen den Zeichen als Anteil der Schriftgröße, gilt so in jedem Zoom
-    static CUR_SPACING: std::cell::Cell<f32> = const { std::cell::Cell::new(0.0) };
+    static CURRENT: std::cell::Cell<Lettering> = const { std::cell::Cell::new(Lettering { spacing: 0.0, caps: None }) };
 }
 
-/// Solange der Wert lebt, wird Text mit diesem Zeichenabstand gemessen und gezeichnet.
-pub struct Spaced(f32);
+/// Wie die Zeichen eines Punkts gesetzt werden
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Lettering {
+    /// Zusätzlicher Abstand zwischen den Zeichen als Anteil der Schriftgröße, gilt so in jedem Zoom
+    pub spacing: f32,
+    pub caps: Option<Caps>,
+}
+
+/// Solange der Wert lebt, wird Text so gemessen und gezeichnet.
+pub struct Spaced(Lettering);
 
 impl Spaced {
-    pub fn new(share: f32) -> Spaced {
-        Spaced(CUR_SPACING.with(|c| c.replace(share)))
+    pub fn new(l: Lettering) -> Spaced {
+        Spaced(CURRENT.with(|c| c.replace(l)))
     }
 }
 
 impl Drop for Spaced {
     fn drop(&mut self) {
-        CUR_SPACING.with(|c| c.set(self.0));
+        CURRENT.with(|c| c.set(self.0));
     }
 }
 
-pub fn current_spacing() -> f32 {
-    CUR_SPACING.with(|c| c.get())
+pub fn current_lettering() -> Lettering {
+    CURRENT.with(|c| c.get())
 }
 
-/// Zeichenabstand eines Punkts als Anteil seiner Schriftgröße; so eng, dass sich Zeichen ganz
-/// überdecken, wird es nie.
-pub fn node_spacing(map: &Map, id: NodeId, depth: usize) -> f32 {
-    let pt = letter_spacing(&map.nodes[id]);
-    if pt == 0.0 { 0.0 } else { (pt / node_font(map, id, depth).max(1.0)).max(-0.25) }
+pub fn current_spacing() -> f32 {
+    current_lettering().spacing
+}
+
+/// Zeichenabstand und Großbuchstaben eines Punkts; so eng, dass sich Zeichen ganz überdecken, wird
+/// es nie.
+pub fn node_lettering(map: &Map, id: NodeId, depth: usize) -> Lettering {
+    let n = &map.nodes[id];
+    let pt = letter_spacing(n);
+    Lettering { spacing: if pt == 0.0 { 0.0 } else { (pt / node_font(map, id, depth).max(1.0)).max(-0.25) }, caps: mindfrei_core::look::caps(n) }
+}
+
+/// Derselbe Text in Kapitälchen oder Großbuchstaben, auf derselben Grundlinie. Die Zahl der Zeichen
+/// bleibt, Schreibmarke und Auswahl passen also weiter.
+pub fn with_caps(ctx: &egui::Context, job: egui::text::LayoutJob, caps: Option<Caps>) -> egui::text::LayoutJob {
+    let Some(caps) = caps else { return job };
+    let mut out = egui::text::LayoutJob { text: String::new(), sections: Vec::new(), ..job.clone() };
+    for s in &job.sections {
+        let text = &job.text[s.byte_range.start.0..s.byte_range.end.0];
+        if text.is_empty() {
+            out.append("", s.leading_space, s.format.clone());
+        }
+        for (i, (piece, small)) in caps.pieces(text).into_iter().enumerate() {
+            let mut format = s.format.clone();
+            if small {
+                format.font_id.size *= Caps::SMALL;
+                format.line_height = Some(small_line(ctx, &s.format.font_id));
+            }
+            out.append(&piece, if i == 0 { s.leading_space } else { 0.0 }, format);
+        }
+    }
+    out
+}
+
+/// Zeilenhöhe, mit der egui die kleineren Buchstaben neben großen auf deren Grundlinie stellt.
+fn small_line(ctx: &egui::Context, font: &egui::FontId) -> f32 {
+    let g = ctx.fonts_mut(|f| f.layout_no_wrap("x".into(), font.clone(), Color32::WHITE));
+    let Some(x) = g.rows.first().and_then(|r| r.glyphs.first()) else { return font.size };
+    (2.0 - Caps::SMALL) * x.font_height - 2.0 * (1.0 - Caps::SMALL) * x.font_ascent
+}
+
+/// Linie durch den Text von `x.0` bis `x.1`; `y`: Oberkante der Zeile.
+pub fn paint_strike(pen: &mut dyn Pen, s: mindfrei_core::look::Strike, x: (f32, f32), y: f32, size: f32, col: Color32) {
+    let th = (size / 14.0).max(0.8);
+    let y = y + size * 0.62;
+    let mut line = |y: f32, w: f32| pen.polyline(&[pos2(x.0, y), pos2(x.1, y)], w, col, false);
+    if s == mindfrei_core::look::Strike::Single || size < TEXT_BAR_BELOW {
+        return line(y, th);
+    }
+    line(y - th * 1.1, th * 0.8);
+    line(y + th * 1.1, th * 0.8);
 }
 
 /// Linie unter Text der Größe `size` (am Bildschirm) von `x.0` bis `x.1` auf der Höhe `y`.
@@ -121,12 +174,38 @@ mod tests {
         // der Abstand steht im Export und gilt nur, solange er gesetzt ist
         let mut pen = SvgPen { out: String::new(), images: &None_, size: None };
         {
-            let _spaced = Spaced::new(0.1);
+            let _spaced = Spaced::new(Lettering { spacing: 0.1, caps: None });
             pen.text(Pos2::ZERO, Align2::LEFT_TOP, "ab", 20.0, false, Color32::BLACK);
         }
         assert!(pen.out.contains("letter-spacing=\"2.00\"") && current_spacing() == 0.0, "{}", pen.out);
         let w = |s: &str| s.chars().count() as f32;
         assert_eq!(word_spans("ab  c d", &w), [(0.0, 2.0), (4.0, 5.0), (6.0, 7.0)]);
+    }
+
+    #[test]
+    fn caps_share_one_baseline_and_keep_every_letter() {
+        let ctx = egui::Context::default();
+        crate::app::install_fonts(&ctx, None);
+        ctx.run_ui(egui::RawInput::default(), |_| {}).textures_delta.clear();
+        let font = egui::FontId::new(40.0, family(false));
+        let set = |text: &str, caps| {
+            let format = egui::TextFormat { font_id: font.clone(), ..Default::default() };
+            let job = with_caps(&ctx, egui::text::LayoutJob::single_section(text.into(), format), caps);
+            ctx.fonts_mut(|f| f.layout_job(job))
+        };
+        let (plain, small, all) = (set("Straße ıx", None), set("Straße ıx", Some(Caps::Small)), set("Straße ıx", Some(Caps::All)));
+        assert!(small.size().x < all.size().x && plain.size().x < all.size().x);
+        assert!((small.size().y - plain.size().y).abs() < 1.0, "{} {}", small.size().y, plain.size().y);
+        assert_eq!((small.text(), all.text()), ("STRAßE IX", "STRAßE IX"));
+        let line = small.rows[0].glyphs[0].pos.y;
+        assert!(small.rows[0].glyphs.len() == 9 && small.rows[0].glyphs.iter().all(|g| (g.pos.y - line).abs() < 0.6), "{line} {:?}", small.rows[0].glyphs.iter().map(|g| g.pos.y).collect::<Vec<_>>());
+        // nur kleine Buchstaben: `paint_text` rückt sie um die fehlende Höhe nach unten
+        let low = set("abc", Some(Caps::Small));
+        assert!((low.rows[0].glyphs[0].pos.y + plain.size().y - low.size().y - plain.rows[0].glyphs[0].pos.y).abs() < 0.8);
+        let mut pen = SvgPen { out: String::new(), images: &NoImages, size: None };
+        let _caps = Spaced::new(Lettering { spacing: 0.0, caps: Some(Caps::Small) });
+        pen.text(Pos2::ZERO, Align2::LEFT_TOP, "A & b", 20.0, false, Color32::BLACK);
+        assert!(pen.out.contains(">A &amp; <tspan font-size=\"16.00\">B</tspan></text>"), "{}", pen.out);
     }
 
     /// Gemessen wird so breit, wie gezeichnet wird: Abstand zwischen den Zeichen, nicht dahinter.

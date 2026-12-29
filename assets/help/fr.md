@@ -299,7 +299,7 @@ Une **bulle** est une bulle de texte attachée au sujet pour de courtes remarque
 
 **Accueil › Police › x²** et **x₂** mettent en exposant ou en indice les chiffres et les caractères + − = ( ), par exemple pour m² ou H₂O. Un second clic l’annule. Les deux se trouvent aussi dans la fenêtre **Police**.
 
-Dans la fenêtre **Police** (petite flèche du groupe **Police**), **Soulignement** propose, en plus du trait simple, mots seulement, double, épais, pointillé, tirets, ondulé et d’autres. **Espacement des caractères** écarte les caractères (« Étendu ») ou les resserre (« Condensé »). Les deux valent aussi pour l’exportation et l’impression. Les cellules de tableau n’ont que le trait simple.
+Dans la fenêtre **Police** (petite flèche du groupe **Police**), **Soulignement** propose, en plus du trait simple, mots seulement, double, épais, pointillé, tirets, ondulé et d’autres. **Espacement des caractères** écarte les caractères (« Étendu ») ou les resserre (« Condensé »). **Petites majuscules** affiche les minuscules en petites capitales, **Majuscules** affiche toutes les lettres en capitales ; le texte lui-même reste tel que vous l’avez saisi. Tout cela vaut aussi pour l’exportation et l’impression. Les cellules de tableau n’ont que le trait simple.
 
 # Liaisons et groupes {#verbindungen}
 
@@ -325,7 +325,7 @@ Sélectionnez un sujet ou une relation. Des poignées rondes apparaissent sur la
 
 - Police et taille de police des sujets sélectionnés. Mindfrei fournit 100 polices (sans empattement, avec empattement, chasse fixe, manuscrite, titres), pour que les cartes aient le même aspect sur tous les ordinateurs ; les polices installées sur votre ordinateur figurent en dessous. Le champ de recherche trouve aussi « Calibri » ou « Arial » et propose une police libre de mêmes largeurs. Dans le champ de taille, saisissez n’importe quel nombre de 1 à 400, y compris 11,5. Le même champ avec sa liste se trouve dans la mini-barre au-dessus du sujet sélectionné, dans la fenêtre **Police** et dans le volet **Propriétés** à droite. Les cinq dernières polices choisies se trouvent en haut de la liste. Les touches fléchées parcourent la liste et Entrée valide le choix ; la carte montre déjà la police. Si les sujets sélectionnés ont des polices ou des tailles différentes, le champ reste vide jusqu’à ce que vous choisissiez une valeur pour tous.
 - `⇧⌘>` et `⇧⌘<` agrandissent ou réduisent la police d’un cran ; `⌘]` et `⌘[` d’un point.
-- Gras `⌘B`, italique `⌘I`, souligné `⌘U`, souligner les mots seulement `⇧⌘W`, barré.
+- Gras `⌘B`, italique `⌘I`, souligné `⌘U`, souligner les mots seulement `⇧⌘W`, barré ; barré double dans la fenêtre **Police**.
 - Couleur de police et surlignage (couleur de remplissage du sujet, aussi « Aucune couleur »).
 - **Modifier la casse :** majuscule en début de phrase, minuscules, MAJUSCULES, Première Lettre Des Mots En Majuscule, inverser.
 - **Effacer toute la mise en forme** (`⌃Espace` pour la mise en forme des caractères) ramène le sujet au design.

@@ -1,7 +1,7 @@
-//! Unterstreichungsart und Zeichenabstand eines Themas.
+//! Linien, Großbuchstaben und Zeichenabstand eines Themas.
 
 use crate::engine::Result;
-use crate::model::{Node, P_LETTER_SPACING, P_UNDERLINE};
+use crate::model::{Node, P_CAPS, P_LETTER_SPACING, P_STRIKE, P_UNDERLINE};
 use serde_json::{json, Value as Json};
 
 /// Arten wie im Fenster „Schriftart“ von Word.
@@ -85,6 +85,97 @@ pub fn underline_param(v: &Json) -> Result<Option<Underline>> {
     }
 }
 
+/// Linie durch den Text
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Strike {
+    Single,
+    Double,
+}
+
+/// `None`, wenn das Thema nicht durchgestrichen ist.
+pub fn strike(n: &Node) -> Option<Strike> {
+    n.strike.then(|| if n.prop(P_STRIKE) == Some("double") { Strike::Double } else { Strike::Single })
+}
+
+pub fn set_strike(n: &mut Node, s: Option<Strike>) {
+    n.strike = s.is_some();
+    n.set_prop(P_STRIKE, (s == Some(Strike::Double)).then_some("double"));
+}
+
+/// Angabe für Befehle: `true`, `false` oder `double`.
+pub fn strike_json(s: Option<Strike>) -> Json {
+    match s {
+        Some(Strike::Double) => json!("double"),
+        s => json!(s.is_some()),
+    }
+}
+
+pub fn strike_param(v: &Json) -> Result<Option<Strike>> {
+    match v {
+        Json::Null | Json::Bool(false) => Ok(None),
+        Json::Bool(true) => Ok(Some(Strike::Single)),
+        Json::String(s) if s == "single" => Ok(Some(Strike::Single)),
+        Json::String(s) if s == "double" => Ok(Some(Strike::Double)),
+        _ => Err("`strike` muss true, false, single oder double sein".into()),
+    }
+}
+
+/// Kleinbuchstaben als Großbuchstaben zeigen, ohne den Text zu ändern
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Caps {
+    /// Kapitälchen: Kleinbuchstaben werden zu kleineren Großbuchstaben
+    Small,
+    All,
+}
+
+impl Caps {
+    /// Größe der Kapitälchen im Verhältnis zur Schrift, wie in Word
+    pub const SMALL: f32 = 0.8;
+
+    pub fn id(self) -> &'static str {
+        match self {
+            Caps::Small => "small",
+            Caps::All => "all",
+        }
+    }
+
+    pub fn from_id(id: &str) -> Option<Caps> {
+        [Caps::Small, Caps::All].into_iter().find(|c| c.id() == id)
+    }
+
+    /// Gezeigter Text in Stücken; `true` = in kleinerer Schrift. Aus jedem Zeichen wird genau eines,
+    /// damit Schreibmarke und Auswahl stimmen: „ß“ bleibt deshalb wie in Word stehen.
+    pub fn pieces(self, text: &str) -> Vec<(String, bool)> {
+        let mut out: Vec<(String, bool)> = Vec::new();
+        for c in text.chars() {
+            let mut up = c.to_uppercase();
+            let shown = up.next().filter(|_| up.next().is_none()).unwrap_or(c);
+            let small = self == Caps::Small && c.is_lowercase();
+            match out.last_mut() {
+                Some(p) if p.1 == small => p.0.push(shown),
+                _ => out.push((shown.into(), small)),
+            }
+        }
+        out
+    }
+}
+
+pub fn caps(n: &Node) -> Option<Caps> {
+    n.prop(P_CAPS).and_then(Caps::from_id)
+}
+
+pub fn set_caps(n: &mut Node, c: Option<Caps>) {
+    n.set_prop(P_CAPS, c.map(Caps::id));
+}
+
+pub fn caps_param(v: &Json) -> Result<Option<Caps>> {
+    match v.as_str() {
+        None if v.is_null() => Ok(None),
+        Some("none") => Ok(None),
+        s => s.and_then(Caps::from_id).map(Some).ok_or_else(|| "`caps` muss small, all oder null sein".into()),
+    }
+}
+
 /// Zusätzlicher Abstand zwischen zwei Zeichen in Punkt
 pub const LETTER_SPACING: std::ops::RangeInclusive<f32> = -10.0..=100.0;
 
@@ -109,6 +200,41 @@ mod tests {
     use super::*;
     use crate::engine::Session;
     use crate::model::Map;
+
+    #[test]
+    fn caps_and_double_strike_survive_file_copy_and_clear() {
+        let mut m = Map::new("Mitte");
+        let [a, b] = ["Straße x", "B"].map(|t| m.add_child(m.root, t));
+        let mut s = Session::new(m);
+        let look = |n: &Node| (caps(n), strike(n));
+        for c in [Caps::Small, Caps::All] {
+            s.execute("node.font", json!({"id": a, "caps": c.id(), "strike": "double"})).unwrap();
+            let back = crate::mm::parse(&crate::mm::write(&s.map)).unwrap();
+            let n = &back.nodes[back.nodes[back.root].children[0]];
+            assert_eq!((look(n), n.text.as_str()), ((Some(c), Some(Strike::Double)), "Straße x"));
+        }
+        s.execute("format.copyFrom", json!({"id": b, "from": a})).unwrap();
+        assert_eq!(look(&s.map.nodes[b]), (Some(Caps::All), Some(Strike::Double)));
+        let html = crate::engine::outline_html(&[crate::engine::Clip::copy(crate::engine::subtree(&s.map, s.map.root))]).unwrap();
+        assert!(html.contains("<span style=\"text-transform:uppercase\"><s style=\"text-decoration-style:double;text-line-through:double\">Straße x</s></span>"), "{html}");
+        // die Schaltfläche „Durchgestrichen“ kennt nur ein und aus
+        s.execute("node.font", json!({"id": b, "strike": true, "caps": null})).unwrap();
+        assert_eq!(look(&s.map.nodes[b]), (None, Some(Strike::Single)));
+        assert!(s.map.nodes[b].prop(P_STRIKE).is_none());
+        s.execute("format.clear", json!({"id": a})).unwrap();
+        assert_eq!(look(&s.map.nodes[a]), (None, None));
+        for bad in [json!({"id": a, "caps": "groß"}), json!({"id": a, "caps": true}), json!({"id": a, "strike": "dreifach"})] {
+            assert!(s.execute("node.font", bad.clone()).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn caps_keep_one_letter_for_each() {
+        let own = |v: &[(&str, bool)]| v.iter().map(|(t, s)| (t.to_string(), *s)).collect::<Vec<_>>();
+        assert_eq!(Caps::Small.pieces("Große ıd 1a"), own(&[("G", false), ("ROßE", true), (" ", false), ("ID", true), (" 1", false), ("A", true)]));
+        assert_eq!(Caps::All.pieces("Große ŉ"), own(&[("GROßE ŉ", false)]));
+        assert!(Caps::All.pieces("").is_empty());
+    }
 
     #[test]
     fn underline_and_spacing_survive_file_copy_and_clear() {

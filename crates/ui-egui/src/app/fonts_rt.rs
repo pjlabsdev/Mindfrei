@@ -206,10 +206,11 @@ pub(super) fn scaled_galley(galley: Arc<egui::Galley>, k: f32) -> Arc<egui::Gall
     galley
 }
 
-/// `s` in einer Zeile mit dem Zeichenabstand des aktuellen Punkts, zum Messen.
+/// `s` in einer Zeile mit Zeichenabstand und Großbuchstaben des aktuellen Punkts, zum Messen.
 pub(super) fn spaced_galley(painter: &egui::Painter, s: &str, font: FontId) -> std::sync::Arc<egui::Galley> {
     let extra_letter_spacing = draw::current_spacing() * font.size;
-    painter.layout_job(egui::text::LayoutJob::single_section(s.to_string(), egui::TextFormat { font_id: font, color: Color32::WHITE, extra_letter_spacing, ..Default::default() }))
+    let job = egui::text::LayoutJob::single_section(s.to_string(), egui::TextFormat { font_id: font, color: Color32::WHITE, extra_letter_spacing, ..Default::default() });
+    painter.layout_job(draw::with_caps(painter.ctx(), job, draw::current_lettering().caps))
 }
 
 /// Breite von `s` in der Schrift des aktuellen Punkts.
@@ -225,8 +226,13 @@ pub(super) fn paint_text(painter: &egui::Painter, p: Pos2, anchor: Align2, s: &s
     let (fs, k) = raster_size(painter.ctx(), size);
     let faux = faux_bold(draw::current_font().unwrap_or(crate::fonts::DEFAULT), bold);
     let format = egui::TextFormat { font_id: FontId::new(fs, draw::family(bold)), color: c, italics: italic, extra_letter_spacing: draw::current_spacing() * fs, ..Default::default() };
-    let galley = painter.layout_job(egui::text::LayoutJob::single_section(s.to_string(), format));
-    let r = anchor.anchor_size(p, galley.size() * k);
+    let caps = draw::current_lettering().caps;
+    // nur kleine Großbuchstaben: die Zeile wäre niedriger, die Grundlinie bleibt aber, wo sie ist
+    let full = if caps.is_some() { painter.ctx().fonts_mut(|f| f.row_height(&format.font_id)) } else { 0.0 };
+    let galley = painter.layout_job(draw::with_caps(painter.ctx(), egui::text::LayoutJob::single_section(s.to_string(), format), caps));
+    let lower = (full - galley.size().y).max(0.0);
+    let mut r = anchor.anchor_size(p, (galley.size() + vec2(0.0, lower)) * k);
+    r.min.y += lower * k;
     for dx in [0.0, size * 0.035].into_iter().take(if faux { 2 } else { 1 }) {
         let mut shape = egui::epaint::TextShape::new(Pos2::ZERO, galley.clone(), c);
         if k > 1.0 {

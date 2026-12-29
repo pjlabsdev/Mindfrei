@@ -49,7 +49,7 @@ impl Mindfrei {
             }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if pane_toggle_icon(ui, false, Icon::ClearFormat).tip_icon(tr("Größe, Farbe, kursiv und unterstrichen wieder wie im Design")).clicked() {
-                    self.exec_sel_or("format.clearChar", "node.font", json!({"color": null, "scale": null, "italic": false, "underline": false, "letterSpacing": null}), gates::PLAIN);
+                    self.exec_sel_or("format.clearChar", "node.font", json!({"color": null, "scale": null, "italic": false, "underline": false, "letterSpacing": null, "caps": null}), gates::PLAIN);
                 }
             });
         });

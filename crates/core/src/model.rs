@@ -210,6 +210,10 @@ pub const P_SHAPE: &str = "MINDFREI_SHAPE";
 pub const P_LINE_SPACING: &str = "MINDFREI_LINE_SPACING";
 /// Art der Unterstreichung; nur, wenn sie keine einfache Linie ist
 pub const P_UNDERLINE: &str = "MINDFREI_UNDERLINE";
+/// Art des Durchstreichens; nur, wenn es keine einfache Linie ist
+pub const P_STRIKE: &str = "MINDFREI_STRIKE";
+/// Kapitälchen oder Großbuchstaben (`small`, `all`); der Text selbst bleibt, wie er ist
+pub const P_CAPS: &str = "MINDFREI_CAPS";
 /// Zeichenabstand in Punkt
 pub const P_LETTER_SPACING: &str = "MINDFREI_LETTER_SPACING";
 /// Erinnerung (JJJJ-MM-TT HH:MM)

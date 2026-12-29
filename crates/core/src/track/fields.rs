@@ -13,7 +13,7 @@ const CONTENT_PROPS: [(&str, &str); 5] = [
 ];
 
 /// Eigene Eigenschaften, die das Aussehen beschreiben, mit ihrem Namen
-const FORMAT_NAMES: [(&str, &str); 20] = [
+const FORMAT_NAMES: [(&str, &str); 22] = [
     (crate::model::P_WIDTH, "Größe"),
     (crate::model::P_HEIGHT, "Größe"),
     (crate::model::P_PADDING, "Innenabstand"),
@@ -26,6 +26,8 @@ const FORMAT_NAMES: [(&str, &str); 20] = [
     (crate::model::P_SHAPE, "Form"),
     (crate::model::P_LINE_SPACING, "Zeilenabstand"),
     (crate::model::P_UNDERLINE, "Unterstrichen"),
+    (crate::model::P_STRIKE, "Durchgestrichen"),
+    (crate::model::P_CAPS, "Großbuchstaben"),
     (crate::model::P_LETTER_SPACING, "Zeichenabstand"),
     ("MINDFREI_IMG_SCALE", "Bild"),
     ("MINDFREI_IMG_POS", "Bild"),

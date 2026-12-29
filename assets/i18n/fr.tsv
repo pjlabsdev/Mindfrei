@@ -6143,3 +6143,9 @@ Nur Wörter unterstreichen	Souligner les mots seulement
 In Tabellenzellen gibt es nur die einfache Linie	Les cellules de tableau n’ont que la ligne simple
 Formatierung aus anderen Programmen behalten	Conserver la mise en forme d’autres programmes
 Fett, Kursiv, Unterstreichung, Farbe, Schrift und Größe gelten für den Punkt, wenn die ganze Zeile so formatiert ist.	Gras, italique, soulignement, couleur, police et taille s’appliquent au sujet lorsque toute la ligne est mise en forme ainsi.
+Kapitälchen	Petites majuscules
+Großbuchstaben	Majuscules
+Doppelt durchgestrichen	Barré double
+In Tabellenzellen gibt es keine Kapitälchen und Großbuchstaben	Les cellules de tableau n’ont ni petites majuscules ni majuscules
+`strike` muss true, false, single oder double sein	`strike` doit être true, false, single ou double
+`caps` muss small, all oder null sein	`caps` doit être small, all ou null

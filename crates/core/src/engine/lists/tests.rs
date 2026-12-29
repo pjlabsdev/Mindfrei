@@ -108,18 +108,22 @@ fn formatting_from_word_is_kept() {
 <p class=MsoNormal>Nur ein <b>Wort</b> fett</p>\
 <p class=MsoNormal><u style='text-underline:double'><i>Doppelt</i></u></p>\
 <p class=MsoNormal><span style='font-size:18.0pt;font-family:\"Arial\",sans-serif;color:black'>Gro\u{df}</span></p>\
-<p class=MsoNormal><s><span style='background:yellow;mso-highlight:yellow'>Weg</span></s><o:p></o:p></p></body></html>";
-    let text = "Alles rot\r\nNur ein Wort fett\r\nDoppelt\r\nGroß\r\nWeg";
+<p class=MsoNormal><s><span style='background:yellow;mso-highlight:yellow'>Weg</span></s><o:p></o:p></p>\
+<p class=MsoNormal><span style='font-variant:small-caps'><s style='text-line-through:double'>Klein</s></span></p>\
+<p class=MsoNormal><span style='text-transform:uppercase'>Alle</span></p></body></html>";
+    let text = "Alles rot\r\nNur ein Wort fett\r\nDoppelt\r\nGroß\r\nWeg\r\nKlein\r\nAlle";
     let mut s = Session::new(Map::new("Plan"));
     s.execute("edit.paste", json!({"text": text, "html": html})).unwrap();
     let ids = s.map.nodes[s.map.root].children.clone();
-    assert_eq!(ids.len(), 5);
+    assert_eq!(ids.len(), 7);
     let n = |i: usize| &s.map.nodes[ids[i]];
     assert!(n(0).bold && n(0).text_color.as_deref() == Some("#ff0000"));
     assert!(!n(1).bold && n(1).text == "Nur ein Wort fett");
     assert!(n(2).italic && underline(n(2)) == Some(Underline::Double));
     assert_eq!((n(3).font_scale, n(3).font.as_deref(), n(3).text_color.as_deref()), (Some(1.5), Some("Arial"), None));
     assert!(n(4).strike && n(4).background.as_deref() == Some("#ffff00") && !n(4).bold);
+    use crate::look::{caps, strike, Caps, Strike};
+    assert_eq!([4, 5, 6].map(|i| (caps(n(i)), strike(n(i)))), [(None, Some(Strike::Single)), (Some(Caps::Small), Some(Strike::Double)), (Some(Caps::All), None)]);
 }
 
 #[test]

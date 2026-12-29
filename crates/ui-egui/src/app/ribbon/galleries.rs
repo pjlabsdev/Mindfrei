@@ -239,7 +239,7 @@ impl Shot {
             }
             let text = map.number(id).filter(|_| map.style.numbering).map_or_else(|| n.text.clone(), |nr| format!("{nr}  {}", n.text));
             let (font, size, bold) = (draw::node_font_family(&map, id), draw::node_font(&map, id, d), draw::is_bold(&map, id, d));
-            let _spaced = draw::Spaced::new(draw::node_spacing(&map, id, d));
+            let _spaced = draw::Spaced::new(draw::node_lettering(&map, id, d));
             lines.insert(id, draw::wrap_text(&text, draw::wrap_width(&map, id, d), &|s| app.widths.width_in(p, font, s, size, bold)));
         }
         Shot::with_lines(app, p, map, lines)

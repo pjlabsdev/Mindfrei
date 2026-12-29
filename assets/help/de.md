@@ -299,7 +299,7 @@ Ein **Callout** ist eine Sprechblase am Punkt für kurze Hinweise. Callouts beko
 
 **Start › Schriftart › x²** und **x₂** stellen Ziffern und die Zeichen + − = ( ) hoch oder tief, etwa für m² oder H₂O. Ein zweiter Klick hebt es wieder auf. Beides steht auch im Fenster **Schriftart**.
 
-Das Fenster **Schriftart** (kleiner Pfeil in der Gruppe **Schriftart**) bietet unter **Unterstreichung** neben der einfachen Linie auch „Nur Wörter“, doppelt, dick, gepunktet, gestrichelt, gewellt und mehr. Unter **Zeichenabstand** rücken die Zeichen weiter auseinander („Erweitert“) oder enger zusammen („Schmal“). Beides gilt auch in Export und Druck. In Tabellenzellen gibt es nur die einfache Linie.
+Das Fenster **Schriftart** (kleiner Pfeil in der Gruppe **Schriftart**) bietet unter **Unterstreichung** neben der einfachen Linie auch „Nur Wörter“, doppelt, dick, gepunktet, gestrichelt, gewellt und mehr. Unter **Zeichenabstand** rücken die Zeichen weiter auseinander („Erweitert“) oder enger zusammen („Schmal“). **Kapitälchen** zeigen Kleinbuchstaben als kleine Großbuchstaben, **Großbuchstaben** alle Buchstaben groß; der Text selbst bleibt dabei, wie Sie ihn geschrieben haben. Alles gilt auch in Export und Druck. In Tabellenzellen gibt es nur die einfache Linie.
 
 # Verbindungen und Gruppen {#verbindungen}
 
@@ -325,7 +325,7 @@ Wählen Sie einen Punkt oder eine Beziehung. Auf der Linie erscheinen runde Zieh
 
 - Schriftart und Schriftgröße für die ausgewählten Punkte. Mindfrei bringt 100 Schriften mit (serifenlos, mit Serifen, Schreibmaschine, Handschrift, Überschriften), so dass Maps auf jedem Rechner gleich aussehen; darunter stehen die Schriften, die auf Ihrem Computer installiert sind. Das Suchfeld findet auch „Calibri“ oder „Arial“ und zeigt dafür eine freie Schrift mit gleichen Breiten. In das Größenfeld können Sie jede Zahl von 1 bis 400 eintippen, auch 11,5. Dasselbe Feld mit Liste steht in der Minileiste über dem ausgewählten Punkt, im Fenster **Schriftart** und in den **Eigenschaften** rechts. Ganz oben in der Liste stehen die fünf zuletzt gewählten Schriften. Mit den Pfeiltasten gehen Sie durch die Liste, die Eingabetaste übernimmt; die Map zeigt die Schrift schon vorher. Haben die ausgewählten Punkte verschiedene Schriften oder Größen, bleibt das Feld leer, bis Sie etwas für alle wählen.
 - `⇧⌘>` und `⇧⌘<` machen die Schrift eine Stufe größer oder kleiner; `⌘]` und `⌘[` um 1 Punkt.
-- Fett `⌘B`, kursiv `⌘I`, unterstrichen `⌘U`, nur Wörter unterstrichen `⇧⌘W`, durchgestrichen.
+- Fett `⌘B`, kursiv `⌘I`, unterstrichen `⌘U`, nur Wörter unterstrichen `⇧⌘W`, durchgestrichen; doppelt durchgestrichen im Fenster **Schriftart**.
 - Schriftfarbe und Hervorhebung (Füllfarbe des Punkts, auch „Keine Farbe“).
 - **Groß-/Kleinschreibung ändern:** Satzanfang groß, kleinbuchstaben, GROSSBUCHSTABEN, Ersten Buchstaben Groß, umkehren.
 - **Alle Formatierungen löschen** (`⌃Leertaste` für Zeichenformat) setzt den Punkt auf das Design zurück.

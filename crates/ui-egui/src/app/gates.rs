@@ -33,6 +33,8 @@ const NO_TOPIC_COMMENT: &str = "Der Punkt hat keinen Kommentar";
 pub(super) const THREAD_CLOSED: &str = "Der Thread ist aufgelöst. Zuerst erneut öffnen.";
 pub(super) const NO_SCRIPT: &str = "In Tabellenzellen gibt es kein Hoch- und Tiefstellen";
 pub(super) const NO_SPACING: &str = "In Tabellenzellen gibt es keinen eigenen Zeichenabstand";
+pub(super) const NO_CAPS: &str = "In Tabellenzellen gibt es keine Kapitälchen und Großbuchstaben";
+pub(super) const ONE_LINE: &str = "In Tabellenzellen gibt es nur die einfache Linie";
 pub(super) const NOTHING_TO_SCRIPT: &str = "Im Text steht nichts, was sich hoch- oder tiefstellen lässt. Das geht mit Ziffern und + − = ( ).";
 const WHOLE_TOPIC: &str = "Das gilt für den ganzen Punkt, nicht für einzelne Zellen. Esc wählt den Punkt aus.";
 pub(super) const NO_NAME: &str = "Zuerst einen Namen eingeben";
@@ -159,7 +161,7 @@ impl Mindfrei {
                 self.targets().iter().any(|&i| i != m.root && m.nodes[i].text.lines().filter(|l| !l.trim().is_empty()).count() > 1),
                 "Der Text hat nur eine Zeile. Zum Teilen mehrere Zeilen schreiben (Umschalt+Enter).",
             ),
-            group::WORDS_ONLY => gate(self.cell_cursor().is_none(), "In Tabellenzellen gibt es nur die einfache Linie"),
+            group::WORDS_ONLY => gate(self.cell_cursor().is_none(), ONE_LINE),
             "node.merge" => gate(!one, SEVERAL),
             "node.linkBoth" => gate(self.targets().len() == 2, TWO),
             "node.attach" => gate(self.targets().iter().any(|&i| m.nodes[i].free.is_some()), "Der Punkt ist kein freies Thema"),

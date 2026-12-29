@@ -2,7 +2,7 @@
 //! Übernommen wird, was in einer Zeile durchgehend gilt, nicht ein einzelnes fettes Wort.
 
 use super::{value, Line};
-use crate::look::{set_underline, Underline};
+use crate::look::{set_caps, set_strike, set_underline, Caps, Strike, Underline};
 use crate::model::Node;
 
 /// Aussehen einer Stelle im Text; leer = wie der Grundtext.
@@ -10,7 +10,8 @@ use crate::model::Node;
 pub(crate) struct Look {
     bold: bool,
     italic: bool,
-    strike: bool,
+    strike: Option<Strike>,
+    caps: Option<Caps>,
     underline: Option<Underline>,
     color: Option<String>,
     fill: Option<String>,
@@ -23,7 +24,12 @@ impl Look {
     fn common(&mut self, o: &Look) {
         self.bold &= o.bold;
         self.italic &= o.italic;
-        self.strike &= o.strike;
+        if self.strike != o.strike {
+            self.strike = None;
+        }
+        if self.caps != o.caps {
+            self.caps = None;
+        }
         if self.underline != o.underline {
             self.underline = None;
         }
@@ -47,7 +53,7 @@ impl Look {
             "b" | "strong" => self.bold = true,
             "i" | "em" => self.italic = true,
             "u" | "ins" => self.underline = self.underline.or(Some(Underline::Single)),
-            "s" | "strike" | "del" => self.strike = true,
+            "s" | "strike" | "del" => self.strike = self.strike.or(Some(Strike::Single)),
             "mark" => self.fill = Some("#ffff00".into()),
             "font" => {
                 if let Some(c) = value(tag, "color") {
@@ -80,13 +86,19 @@ impl Look {
             "font-style" => self.italic = low.starts_with("italic") || low.starts_with("oblique"),
             "text-decoration" | "text-decoration-line" => {
                 if low.contains("line-through") {
-                    self.strike = true;
+                    self.strike = Some(if low.contains("double") { Strike::Double } else { Strike::Single });
                 }
                 if low.contains("underline") {
                     let kind = [("double", Underline::Double), ("dotted", Underline::Dotted), ("dashed", Underline::Dashed), ("wavy", Underline::Wavy)];
                     self.underline = Some(kind.iter().find(|k| low.contains(k.0)).map_or(Underline::Single, |k| k.1));
                 }
             }
+            "text-line-through" if low == "double" => self.strike = Some(Strike::Double),
+            "text-decoration-style" if low == "double" && self.strike.is_some() => self.strike = Some(Strike::Double),
+            "font-variant" | "font-variant-caps" if low.contains("small-caps") => self.caps = Some(Caps::Small),
+            "font-variant" | "font-variant-caps" if self.caps == Some(Caps::Small) => self.caps = None,
+            "text-transform" if low == "uppercase" => self.caps = Some(Caps::All),
+            "text-transform" if self.caps == Some(Caps::All) => self.caps = None,
             // so nennt Word seine Arten
             "text-underline" => {
                 self.underline = match low.split_whitespace().next().unwrap_or("") {
@@ -115,7 +127,12 @@ impl Look {
     pub(super) fn apply(&self, n: &mut Node, base: f32) {
         n.bold |= self.bold;
         n.italic |= self.italic;
-        n.strike |= self.strike;
+        if self.strike.is_some() {
+            set_strike(n, self.strike);
+        }
+        if self.caps.is_some() {
+            set_caps(n, self.caps);
+        }
         if self.underline.is_some() {
             set_underline(n, self.underline);
         }

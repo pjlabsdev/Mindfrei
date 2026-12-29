@@ -6143,3 +6143,9 @@ Nur Wörter unterstreichen	Sublinhar só as palavras
 In Tabellenzellen gibt es nur die einfache Linie	As células de tabela só têm a linha simples
 Formatierung aus anderen Programmen behalten	Manter a formatação de outros programas
 Fett, Kursiv, Unterstreichung, Farbe, Schrift und Größe gelten für den Punkt, wenn die ganze Zeile so formatiert ist.	Negrito, itálico, sublinhado, cor, fonte e tamanho valem para o tópico quando a linha inteira tem essa formatação.
+Kapitälchen	Versalete
+Großbuchstaben	Tudo em maiúsculas
+Doppelt durchgestrichen	Tachado duplo
+In Tabellenzellen gibt es keine Kapitälchen und Großbuchstaben	As células de tabela não têm versalete nem tudo em maiúsculas
+`strike` muss true, false, single oder double sein	`strike` tem de ser true, false, single ou double
+`caps` muss small, all oder null sein	`caps` tem de ser small, all ou null
