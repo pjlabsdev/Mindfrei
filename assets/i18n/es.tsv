@@ -6120,3 +6120,24 @@ Markierte Zellen	Celdas seleccionadas
 Link kopieren	Copiar enlace
 Link entfernen	Quitar enlace
 Kommentare löscht der Papierkorb an der Karte. Für den Punkt zuerst auf die Arbeitsfläche klicken	Los comentarios se eliminan con la papelera de la tarjeta. Para eliminar el tema, haga clic primero en el lienzo
+Unterstreichung|Nur Wörter	Solo palabras
+Unterstreichung|Doppelt	Doble
+Unterstreichung|Dick	Grueso
+Unterstreichung|Gepunktet	Punteado
+Unterstreichung|Gestrichelt	Discontinuo
+Unterstreichung|Lang gestrichelt	Guiones largos
+Unterstreichung|Punkt-Strich	Punto y guion
+Unterstreichung|Punkt-Punkt-Strich	Dos puntos y guion
+Unterstreichung|Gewellt	Ondulado
+Zeichenabstand	Espaciado entre caracteres
+Zeichenabstand|Normal	Normal
+Zeichenabstand|Erweitert	Expandido
+Zeichenabstand|Schmal	Comprimido
+Zeichenabstand|Um:	En:
+Abstand:	Espaciado:
+In Tabellenzellen gibt es keinen eigenen Zeichenabstand	Las celdas de tabla no tienen espaciado entre caracteres propio
+unbekannte Unterstreichung „{}“	subrayado desconocido «{}»
+`underline` muss true, false oder der Name einer Art sein	`underline` debe ser true, false o el nombre de un estilo
+Zeichenabstand von -10 bis 100 Punkt	Espaciado entre caracteres de -10 a 100 puntos
+Nur Wörter unterstreichen	Subrayar solo palabras
+In Tabellenzellen gibt es nur die einfache Linie	Las celdas de tabla solo admiten la línea simple

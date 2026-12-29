@@ -299,6 +299,8 @@ Um **balão** é um balão de fala junto ao tópico para observações curtas. B
 
 **Página Inicial › Fonte › x²** e **x₂** elevam ou rebaixam dígitos e os caracteres + − = ( ), por exemplo para m² ou H₂O. Um segundo clique desfaz. Ambos também estão na janela **Fonte**.
 
+Na janela **Fonte** (seta pequena no grupo **Fonte**), **Sublinhado** oferece, além da linha simples, apenas palavras, duplo, espesso, pontilhado, tracejado, ondulado e mais. **Espaçamento entre caracteres** afasta os caracteres (“Expandido”) ou aproxima-os (“Condensado”). Ambos valem também na exportação e na impressão. As células de tabela só têm a linha simples.
+
 # Ligações e grupos {#verbindungen}
 
 ## Relação
@@ -323,7 +325,7 @@ Selecione um tópico ou uma relação. Aparecem alças redondas na linha; arrast
 
 - Fonte e tamanho da fonte dos tópicos selecionados. O Mindfrei traz 100 fontes (sem serifa, com serifa, monoespaçada, manuscrita, títulos), para que os mapas tenham a mesma aparência em qualquer computador; abaixo delas aparecem as fontes instaladas no seu computador. O campo de pesquisa também encontra “Calibri” ou “Arial” e mostra uma fonte livre com as mesmas larguras. No campo de tamanho, digite qualquer número de 1 a 400, inclusive 11,5. O mesmo campo com a lista está na minibarra acima do tópico selecionado, na janela **Fonte** e no painel **Propriedades** à direita. No topo da lista estão as cinco fontes escolhidas por último. As teclas de seta percorrem a lista e Enter aplica a escolha; o mapa já mostra a fonte antes. Se os tópicos selecionados tiverem fontes ou tamanhos diferentes, o campo fica vazio até você escolher algo para todos.
 - `⇧⌘>` e `⇧⌘<` aumentam ou diminuem a fonte um passo; `⌘]` e `⌘[` em 1 ponto.
-- Negrito `⌘B`, itálico `⌘I`, sublinhado `⌘U`, tachado.
+- Negrito `⌘B`, itálico `⌘I`, sublinhado `⌘U`, sublinhar só as palavras `⇧⌘W`, tachado.
 - Cor da fonte e realce (cor de preenchimento do tópico, também “Sem cor”).
 - **Maiúsculas e minúsculas:** primeira letra da frase, minúsculas, MAIÚSCULAS, Primeira Letra De Cada Palavra, alternar.
 - **Limpar toda a formatação** (`⌃Espaço` para a formatação de caracteres) devolve o tópico ao design.

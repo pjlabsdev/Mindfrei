@@ -230,7 +230,7 @@ pub fn icon_of(id: &str) -> Icon {
         "node.fold" => Icon::Fold,
         "node.bold" => Icon::Bold,
         "node.italic" => Icon::Italic,
-        "node.underline" => Icon::Underline,
+        "node.underline" | "node.underline.words" => Icon::Underline,
         "node.strike" => Icon::Strike,
         "node.note" => Icon::Note,
         "node.link" | "node.linkPick" | "node.linkBoth" | "node.attachment" => Icon::Link,

@@ -1017,11 +1017,15 @@ impl Mindfrei {
                 let (fs, k) = fonts_rt::raster_size(ui.ctx(), draw::node_font(&self.s.map, e.id, p.depth) * z);
                 let font = draw::with_node_font(&self.s.map, e.id, || FontId::new(fs, family(draw::is_bold(&self.s.map, e.id, p.depth))));
                 // falsch geschriebene Wörter rot unterstreichen
-                let lay_font = font.clone();
+                let plain = egui::TextFormat { font_id: font.clone(), color: edit_fg, extra_letter_spacing: draw::node_spacing(&self.s.map, e.id, p.depth) * fs, ..Default::default() };
                 let mut layouter = move |ui: &egui::Ui, buf: &dyn egui::TextBuffer, wrap: f32| {
                     let job = match &live {
-                        Some((lang, ignore)) => spell_ui::underline_job(buf.as_str(), lay_font.clone(), edit_fg, lang, ignore, wrap / k),
-                        None => egui::text::LayoutJob::simple(buf.as_str().to_string(), lay_font.clone(), edit_fg, wrap / k),
+                        Some((lang, ignore)) => spell_ui::underline_format(buf.as_str(), plain.clone(), lang, ignore, wrap / k),
+                        None => {
+                            let mut job = egui::text::LayoutJob::single_section(buf.as_str().to_string(), plain.clone());
+                            job.wrap.max_width = wrap / k;
+                            job
+                        }
                     };
                     fonts_rt::scaled_galley(ui.fonts_mut(|f| f.layout_job(job)), k)
                 };

@@ -280,3 +280,73 @@ fn background_routing_ends_with_the_current_map() {
     crate::layout::reroute(&mut want, &a.s.map);
     assert!(want.arrow_paths == last.arrow_paths && want.curves == last.curves, "gleiche Linien wie ohne Hintergrund");
 }
+
+/// Jeder Befehl an einer großen Map (5 520 Punkte): Dauer samt dem Bild danach, die langsamsten zuerst.
+/// Messung, kein Prüfstein.
+#[test]
+#[ignore]
+fn slowest_commands() {
+    let mut m = Map::new("Große Map");
+    for i in 0..20 {
+        let a = m.add_child(m.root, &format!("Bereich {i}"));
+        for j in 0..25 {
+            let b = m.add_child(a, &format!("Thema {i}.{j}"));
+            for k in 0..10 {
+                m.add_child(b, &format!("Punkt {i}.{j}.{k} mit etwas Text"));
+            }
+        }
+    }
+    let one = m.nodes[m.nodes[m.root].children[3]].children[4];
+    let skip = |id: &str| super::smoke::SKIP.contains(&id) || ["file.", "window.", "node.icon.", "node.clipart.", "shape."].iter().any(|p| id.starts_with(p));
+    let mut all = Vec::new();
+    for (_, id) in chrome::COMMANDS.iter().filter(|(_, id)| !skip(id)) {
+        let mut app = super::headless::app(m.clone());
+        app.s.sel = one;
+        frame(&mut app);
+        frame(&mut app);
+        let t = std::time::Instant::now();
+        app.run(id);
+        let run = t.elapsed().as_secs_f32() * 1000.0;
+        frame(&mut app);
+        let first = t.elapsed().as_secs_f32() * 1000.0 - run;
+        frame(&mut app);
+        all.push((run, first, *id));
+    }
+    all.sort_by(|a, b| (b.0 + b.1).total_cmp(&(a.0 + a.1)));
+    println!("Mitte: {:.0} ms", all[all.len() / 2].0 + all[all.len() / 2].1);
+    for (run, first, id) in all.iter().take(60) {
+        println!("{id:<34} Befehl {run:7.1} ms, Bild danach {first:7.1} ms");
+    }
+}
+
+/// Vorschau beim Drucken und Exportieren einer großen Map: So lange steht die Oberfläche, bis das
+/// Blatt an den Hintergrund geht. Messung, kein Prüfstein.
+#[test]
+#[ignore]
+fn preview_times() {
+    let mut m = Map::new("Große Map");
+    for i in 0..20 {
+        let a = m.add_child(m.root, &format!("Bereich {i}"));
+        for j in 0..25 {
+            let b = m.add_child(a, &format!("Thema {i}.{j}"));
+            for k in 0..10 {
+                let c = m.add_child(b, &format!("Punkt {i}.{j}.{k} mit etwas Text"));
+                m.nodes[c].set_attr("Start", Some(&format!("2026-{:02}-{:02}", 1 + j % 12, 1 + k)));
+                m.nodes[c].set_attr("Ende", Some(&format!("2026-{:02}-{:02}", 1 + j % 12, 10 + k)));
+            }
+        }
+    }
+    for view in ["view.map", "view.outline", "view.gantt", "view.kanban", "view.brainstorm"] {
+        for page in ["file.printPage", "file.exportPage"] {
+            let mut app = super::headless::app(m.clone());
+            app.run(view);
+            frame(&mut app);
+            app.run(page);
+            for paged in [true, false] {
+                let t = std::time::Instant::now();
+                let n = app.export_selection().and_then(|s| app.drawn(&s, paged)).map(|v| v.len());
+                println!("{view:<16} {page:<16} {} {:7.1} ms, {n:?}", if paged { "Blätter" } else { "Bild   " }, t.elapsed().as_secs_f32() * 1000.0);
+            }
+        }
+    }
+}

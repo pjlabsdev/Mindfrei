@@ -208,6 +208,10 @@ pub const P_ATTACH: &str = "MINDFREI_ATTACH";
 pub const P_SHAPE: &str = "MINDFREI_SHAPE";
 /// Zeilenabstand (Faktor, 1 = normal)
 pub const P_LINE_SPACING: &str = "MINDFREI_LINE_SPACING";
+/// Art der Unterstreichung; nur, wenn sie keine einfache Linie ist
+pub const P_UNDERLINE: &str = "MINDFREI_UNDERLINE";
+/// Zeichenabstand in Punkt
+pub const P_LETTER_SPACING: &str = "MINDFREI_LETTER_SPACING";
 /// Erinnerung (JJJJ-MM-TT HH:MM)
 pub const P_REMIND: &str = "MINDFREI_REMIND";
 /// Hintergrundbild der Map (am zentralen Thema; data:-Adresse oder Pfad)

@@ -8,13 +8,14 @@ use super::*;
 const DELETING: [Key; 3] = [Key::U, Key::K, Key::W];
 
 /// Dieselben Tasten wie bei einem ausgewählten Punkt.
-const KEYS: [(Modifiers, Key, &str); 12] = {
+const KEYS: [(Modifiers, Key, &str); 13] = {
     let cmd = Modifiers::COMMAND;
     let shift_cmd = Modifiers { shift: true, ..Modifiers::COMMAND };
     [
         (cmd, Key::B, "node.bold"),
         (cmd, Key::I, "node.italic"),
         (cmd, Key::U, "node.underline"),
+        (shift_cmd, Key::W, group::WORDS_ONLY),
         (cmd, Key::K, "node.link"),
         (shift_cmd, Key::Period, "font.bigger"),
         (shift_cmd, Key::Comma, "font.smaller"),

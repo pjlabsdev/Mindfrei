@@ -1,6 +1,9 @@
 //! Linienform der Beziehungen, Zeilenabstand, handgezeichneter Stil, Hintergrundmuster und
 //! -bild der Map.
 
+mod text;
+pub use text::*;
+
 use crate::engine::{always, str_param, CommandSpec};
 use crate::model::{Arrow, P_BG_IMAGE, P_LINE_SPACING};
 use crate::more::ids_param;

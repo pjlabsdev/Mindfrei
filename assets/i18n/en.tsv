@@ -6120,3 +6120,24 @@ Markierte Zellen	Selected cells
 Link kopieren	Copy link
 Link entfernen	Remove link
 Kommentare löscht der Papierkorb an der Karte. Für den Punkt zuerst auf die Arbeitsfläche klicken	Delete comments with the trash can on the card. To delete the topic, click the canvas first
+Unterstreichung|Nur Wörter	Words only
+Unterstreichung|Doppelt	Double
+Unterstreichung|Dick	Thick
+Unterstreichung|Gepunktet	Dotted
+Unterstreichung|Gestrichelt	Dashed
+Unterstreichung|Lang gestrichelt	Long dashes
+Unterstreichung|Punkt-Strich	Dot dash
+Unterstreichung|Punkt-Punkt-Strich	Dot dot dash
+Unterstreichung|Gewellt	Wavy
+Zeichenabstand	Character spacing
+Zeichenabstand|Normal	Normal
+Zeichenabstand|Erweitert	Expanded
+Zeichenabstand|Schmal	Condensed
+Zeichenabstand|Um:	By:
+Abstand:	Spacing:
+In Tabellenzellen gibt es keinen eigenen Zeichenabstand	Table cells have no character spacing of their own
+unbekannte Unterstreichung „{}“	unknown underline “{}”
+`underline` muss true, false oder der Name einer Art sein	`underline` must be true, false or the name of a style
+Zeichenabstand von -10 bis 100 Punkt	Character spacing from -10 to 100 points
+Nur Wörter unterstreichen	Underline words only
+In Tabellenzellen gibt es nur die einfache Linie	Table cells only have the single line

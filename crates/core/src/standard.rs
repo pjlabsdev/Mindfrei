@@ -6,7 +6,7 @@
 //! überall gleich aus, und ältere Maps bleiben, wie sie sind.
 
 use crate::engine::{always, CommandSpec, Result, Session};
-use crate::model::{Map, MapStyle, Node, NodeId, P_BORDER, P_FILL, P_GLOW, P_LINE, P_LINE_SPACING, P_PADDING, P_SHADOW, P_SHADOW_LOOK, P_SHAPE};
+use crate::model::{Map, MapStyle, Node, NodeId, P_BORDER, P_FILL, P_GLOW, P_LETTER_SPACING, P_LINE, P_LINE_SPACING, P_PADDING, P_SHADOW, P_SHADOW_LOOK, P_SHAPE, P_UNDERLINE};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value as Json};
 use std::path::{Path, PathBuf};
@@ -17,7 +17,7 @@ use std::time::{Duration, Instant};
 pub const P_TOPIC: &str = "MINDFREI_TOPIC_DEFAULT";
 
 /// Eigenschaften, die zum Format eines Punkts gehören. Breite und Höhe fehlen: Sie hängen am Inhalt.
-const LOOK: [&str; 9] = [P_SHAPE, P_BORDER, P_FILL, P_LINE, P_SHADOW, P_SHADOW_LOOK, P_GLOW, P_PADDING, P_LINE_SPACING];
+const LOOK: [&str; 11] = [P_SHAPE, P_BORDER, P_FILL, P_LINE, P_SHADOW, P_SHADOW_LOOK, P_GLOW, P_PADDING, P_LINE_SPACING, P_UNDERLINE, P_LETTER_SPACING];
 
 static FILE: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
 /// Zuletzt gelesener Stand; das Menüband fragt in jedem Bild danach.

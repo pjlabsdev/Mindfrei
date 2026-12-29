@@ -6120,3 +6120,24 @@ Markierte Zellen	Cellules sélectionnées
 Link kopieren	Copier le lien
 Link entfernen	Supprimer le lien
 Kommentare löscht der Papierkorb an der Karte. Für den Punkt zuerst auf die Arbeitsfläche klicken	Les commentaires se suppriment avec la corbeille de la carte. Pour supprimer le sujet, cliquez d’abord sur le canevas
+Unterstreichung|Nur Wörter	Mots seulement
+Unterstreichung|Doppelt	Double
+Unterstreichung|Dick	Épais
+Unterstreichung|Gepunktet	Pointillé
+Unterstreichung|Gestrichelt	Tirets
+Unterstreichung|Lang gestrichelt	Tirets longs
+Unterstreichung|Punkt-Strich	Point-tiret
+Unterstreichung|Punkt-Punkt-Strich	Point-point-tiret
+Unterstreichung|Gewellt	Ondulé
+Zeichenabstand	Espacement des caractères
+Zeichenabstand|Normal	Normal
+Zeichenabstand|Erweitert	Étendu
+Zeichenabstand|Schmal	Condensé
+Zeichenabstand|Um:	De :
+Abstand:	Espacement :
+In Tabellenzellen gibt es keinen eigenen Zeichenabstand	Les cellules de tableau n’ont pas d’espacement des caractères propre
+unbekannte Unterstreichung „{}“	soulignement inconnu « {} »
+`underline` muss true, false oder der Name einer Art sein	`underline` doit être true, false ou le nom d’un style
+Zeichenabstand von -10 bis 100 Punkt	Espacement des caractères de -10 à 100 points
+Nur Wörter unterstreichen	Souligner les mots seulement
+In Tabellenzellen gibt es nur die einfache Linie	Les cellules de tableau n’ont que la ligne simple

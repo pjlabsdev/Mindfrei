@@ -206,10 +206,16 @@ pub(super) fn scaled_galley(galley: Arc<egui::Galley>, k: f32) -> Arc<egui::Gall
     galley
 }
 
+/// `s` in einer Zeile mit dem Zeichenabstand des aktuellen Punkts, zum Messen.
+pub(super) fn spaced_galley(painter: &egui::Painter, s: &str, font: FontId) -> std::sync::Arc<egui::Galley> {
+    let extra_letter_spacing = draw::current_spacing() * font.size;
+    painter.layout_job(egui::text::LayoutJob::single_section(s.to_string(), egui::TextFormat { font_id: font, color: Color32::WHITE, extra_letter_spacing, ..Default::default() }))
+}
+
 /// Breite von `s` in der Schrift des aktuellen Punkts.
 pub fn text_width(painter: &egui::Painter, s: &str, size: f32, bold: bool) -> f32 {
     let (fs, k) = raster_size(painter.ctx(), size);
-    painter.layout_no_wrap(s.to_string(), FontId::new(fs, draw::family(bold)), Color32::WHITE).size().x * k
+    spaced_galley(painter, s, FontId::new(fs, draw::family(bold))).size().x * k
 }
 
 /// Zeichnet Text in der Schrift des aktuellen Punkts, auch sehr groß, kursiv und fett ohne
@@ -218,7 +224,7 @@ pub fn text_width(painter: &egui::Painter, s: &str, size: f32, bold: bool) -> f3
 pub(super) fn paint_text(painter: &egui::Painter, p: Pos2, anchor: Align2, s: &str, size: f32, bold: bool, italic: bool, c: Color32) {
     let (fs, k) = raster_size(painter.ctx(), size);
     let faux = faux_bold(draw::current_font().unwrap_or(crate::fonts::DEFAULT), bold);
-    let format = egui::TextFormat { font_id: FontId::new(fs, draw::family(bold)), color: c, italics: italic, ..Default::default() };
+    let format = egui::TextFormat { font_id: FontId::new(fs, draw::family(bold)), color: c, italics: italic, extra_letter_spacing: draw::current_spacing() * fs, ..Default::default() };
     let galley = painter.layout_job(egui::text::LayoutJob::single_section(s.to_string(), format));
     let r = anchor.anchor_size(p, galley.size() * k);
     for dx in [0.0, size * 0.035].into_iter().take(if faux { 2 } else { 1 }) {

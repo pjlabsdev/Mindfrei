@@ -54,7 +54,8 @@ pub fn current(n: &Node) -> Option<&'static TopicStyle> {
 
 /// Setzt die Vorlage; alles, was sie nicht nennt, geht auf das Design der Map zurück.
 fn apply(n: &mut Node, s: &TopicStyle) {
-    (n.bold, n.not_bold, n.italic, n.underline, n.strike) = (s.bold, false, s.italic, false, s.strike);
+    (n.bold, n.not_bold, n.italic, n.strike) = (s.bold, false, s.italic, s.strike);
+    crate::look::set_underline(n, None);
     n.font_scale = s.scale;
     n.text_color = s.text.map(String::from);
     n.background = s.fill.map(String::from);

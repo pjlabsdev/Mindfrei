@@ -694,6 +694,12 @@ mod buttons;
 #[cfg(test)]
 mod effect_tests;
 #[cfg(test)]
+mod dialog_tests;
+#[cfg(test)]
+mod view_tests;
+#[cfg(test)]
+mod reopen_tests;
+#[cfg(test)]
 mod mouse_tests;
 #[cfg(test)]
 mod line_tests;

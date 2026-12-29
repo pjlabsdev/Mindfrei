@@ -31,6 +31,7 @@ mod node_effects;
 mod sketch;
 mod table;
 mod text_hits;
+mod text_line;
 mod pages;
 mod grid;
 mod images;
@@ -54,6 +55,7 @@ pub use watermark::watermark_on;
 pub use table::*;
 pub use text_hits::{char_at, place as text_place};
 pub use pages::*;
+pub use text_line::*;
 pub use grid::*;
 pub use images::*;
 pub use image_look::*;
@@ -170,8 +172,8 @@ pub fn family(bold: bool) -> egui::FontFamily {
 
 /// Gemessene Textbreiten der Map-Schriften. Beim Tippen in großen Maps wird jedes Bild neu
 /// angeordnet; ohne diesen Speicher ginge jede Zeile jedes Punkts erneut durch die Textsatz-Engine.
-/// Schrift, fett, Größe (Bits)
-type WidthKey = (Option<&'static str>, bool, u32);
+/// Schrift, fett, Größe und Zeichenabstand (Bits)
+type WidthKey = (Option<&'static str>, bool, u32, u32);
 
 #[derive(Default)]
 pub struct WidthCache {
@@ -193,13 +195,13 @@ impl WidthCache {
             self.ppp.set(ppp);
             all.clear();
         }
-        let known = all.entry((font, bold, size.to_bits())).or_default();
+        let known = all.entry((font, bold, size.to_bits(), current_spacing().to_bits())).or_default();
         if let Some(&w) = known.get(s) {
             return w;
         }
         let family = super::fonts_rt::family_of(font.unwrap_or(crate::fonts::DEFAULT), bold);
         let (fs, k) = super::fonts_rt::raster_size(painter.ctx(), size);
-        let w = painter.layout_no_wrap(s.to_string(), egui::FontId::new(fs, family), Color32::WHITE).size().x * k;
+        let w = super::fonts_rt::spaced_galley(painter, s, egui::FontId::new(fs, family)).size().x * k;
         if known.len() > 50_000 {
             known.clear();
         }

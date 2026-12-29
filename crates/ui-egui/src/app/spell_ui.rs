@@ -89,11 +89,6 @@ pub(super) fn forget() {
 }
 
 /// Textaufbau für ein Eingabefeld mit roter Linie unter falsch geschriebenen Wörtern.
-pub(super) fn underline_job(text: &str, font: FontId, color: Color32, lang: &str, ignore: &[String], wrap: f32) -> LayoutJob {
-    underline_format(text, TextFormat { font_id: font, color, ..Default::default() }, lang, ignore, wrap)
-}
-
-/// Wie `underline_job` für Text mit eigener Gestaltung.
 pub(super) fn underline_format(text: &str, plain: TextFormat, lang: &str, ignore: &[String], wrap: f32) -> LayoutJob {
     mindfrei_core::watch::step("Rechtschreibung", || underlined(text, plain, lang, ignore, wrap))
 }

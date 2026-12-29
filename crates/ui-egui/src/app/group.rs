@@ -8,6 +8,9 @@ use std::collections::HashSet;
 
 mod moves;
 
+/// Unterstreichen ohne die Leerzeichen, wie Strg+Umschalt+W in Word
+pub(super) const WORDS_ONLY: &str = "node.underline.words";
+
 /// Eigenschaften der Schrift, die `node.font` als Schalter kennt
 const FONT_FLAGS: [(&str, &str); 4] = [("node.bold", "bold"), ("node.italic", "italic"), ("node.underline", "underline"), ("node.strike", "strike")];
 
@@ -20,6 +23,10 @@ impl Mindfrei {
             return true;
         }
         match id {
+            WORDS_ONLY => {
+                let on = !self.is_on(id);
+                self.exec_sel("node.font", json!({"underline": if on { json!("words") } else { json!(false) }}));
+            }
             "align.left" | "align.center" | "align.right" => {
                 // wie in Word: noch einmal drücken stellt die übliche Ausrichtung wieder her
                 let to = &id["align.".len()..];
@@ -104,6 +111,7 @@ impl Mindfrei {
             "node.bold" => all(&|i, _| m.is_bold(i, m.depth(i))),
             "node.italic" => all(&|_, n| n.italic),
             "node.underline" => all(&|_, n| n.underline),
+            WORDS_ONLY => all(&|_, n| mindfrei_core::look::underline(n) == Some(mindfrei_core::look::Underline::Words)),
             "node.strike" => all(&|_, n| n.strike),
             "track.set" => m.tracking(),
             "node.lock" => all(&|_, n| n.locked()),

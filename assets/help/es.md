@@ -299,6 +299,8 @@ Un **globo** es un bocadillo junto al tema para notas breves. Los globos reciben
 
 **Inicio › Fuente › x²** y **x₂** suben o bajan dígitos y los caracteres + − = ( ), por ejemplo para m² o H₂O. Un segundo clic lo deshace. Ambos están también en la ventana **Fuente**.
 
+En la ventana **Fuente** (flecha pequeña del grupo **Fuente**), **Subrayado** ofrece, además de la línea sencilla, solo palabras, doble, grueso, punteado, discontinuo, ondulado y más. **Espaciado entre caracteres** separa los caracteres («Expandido») o los junta («Comprimido»). Ambos se aplican también al exportar e imprimir. En las celdas de tabla solo existe la línea sencilla.
+
 # Conexiones y grupos {#verbindungen}
 
 ## Relación
@@ -323,7 +325,7 @@ Seleccione un tema o una relación. En la línea aparecen tiradores redondos; ar
 
 - Fuente y tamaño de fuente de los temas seleccionados. Mindfrei incluye 100 fuentes (sin serifa, con serifa, monoespaciada, manuscrita, títulos), para que los mapas se vean igual en cualquier equipo; debajo aparecen las fuentes instaladas en su equipo. El cuadro de búsqueda también encuentra «Calibri» o «Arial» y muestra una fuente libre con los mismos anchos. En el cuadro de tamaño puede escribir cualquier número de 1 a 400, también 11,5. El mismo cuadro con su lista está en la minibarra sobre el tema seleccionado, en la ventana **Fuente** y en el panel **Propiedades** de la derecha. Al principio de la lista están las cinco fuentes elegidas más recientemente. Con las teclas de flecha se recorre la lista e Intro aplica la elección; el mapa muestra la fuente antes. Si los temas seleccionados tienen fuentes o tamaños distintos, el cuadro queda vacío hasta que elija algo para todos.
 - `⇧⌘>` y `⇧⌘<` agrandan o reducen la fuente un paso; `⌘]` y `⌘[` en 1 punto.
-- Negrita `⌘B`, cursiva `⌘I`, subrayado `⌘U`, tachado.
+- Negrita `⌘B`, cursiva `⌘I`, subrayado `⌘U`, subrayar solo palabras `⇧⌘W`, tachado.
 - Color de fuente y resaltado (color de relleno del tema, también «Sin color»).
 - **Cambiar mayúsculas y minúsculas:** tipo oración, minúsculas, MAYÚSCULAS, Primera Letra En Mayúscula, invertir.
 - **Borrar todo el formato** (`⌃Espacio` para el formato de caracteres) devuelve el tema al diseño.

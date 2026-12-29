@@ -36,6 +36,25 @@ fn bold_italic_and_underline_work_while_writing() {
     assert_eq!(p.app.s.map.nodes[id].text, "Mein Texte");
 }
 
+/// Strg+Umschalt+W wie in Word: nur Wörter unterstreichen, noch einmal nimmt es zurück; auch beim Schreiben.
+#[test]
+fn only_words_are_underlined_by_key() {
+    use mindfrei_core::look::{underline, Underline};
+    let (mut p, id) = writing();
+    let key = |p: &mut Probe| press_with(p, Key::W, Modifiers::SHIFT, None);
+    key(&mut p);
+    assert_eq!(p.app.edit.as_ref().map(|e| e.text.as_str()), Some("Mein Text"));
+    assert_eq!(underline(&p.app.s.map.nodes[id]), Some(Underline::Words));
+    p.app.commit_edit();
+    p.frames(vec![], 2);
+    key(&mut p);
+    assert_eq!(underline(&p.app.s.map.nodes[id]), None);
+    press(&mut p, Key::U);
+    assert_eq!(underline(&p.app.s.map.nodes[id]), Some(Underline::Single));
+    key(&mut p);
+    assert_eq!(underline(&p.app.s.map.nodes[id]), Some(Underline::Words));
+}
+
 /// Ein eben angelegter Punkt: Rückgängig nimmt erst die Schrift zurück, der Text bleibt.
 #[test]
 fn undoing_bold_keeps_the_text_of_a_new_topic() {

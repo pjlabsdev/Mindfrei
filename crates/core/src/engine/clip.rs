@@ -283,9 +283,20 @@ pub fn outline_html(clips: &[Clip]) -> Option<String> {
             out.push_str(&format!("<a href=\"{}\">", esc(l)));
         }
         let marks: Vec<&str> = [(n.bold, "b"), (n.italic, "i"), (n.underline, "u"), (n.strike, "s")].iter().filter(|m| m.0).map(|m| m.1).collect();
-        marks.iter().for_each(|m| out.push_str(&format!("<{m}>")));
+        let spacing = crate::look::letter_spacing(n);
+        if spacing != 0.0 {
+            out.push_str(&format!("<span style=\"letter-spacing:{spacing}pt\">"));
+        }
+        let line = crate::look::underline(n).and_then(crate::look::Underline::css);
+        marks.iter().for_each(|m| match line {
+            Some(l) if *m == "u" => out.push_str(&format!("<u style=\"text-decoration-style:{l}\">")),
+            _ => out.push_str(&format!("<{m}>")),
+        });
         out.push_str(&esc(n.text.trim_end()).replace('\n', "<br>"));
         marks.iter().rev().for_each(|m| out.push_str(&format!("</{m}>")));
+        if spacing != 0.0 {
+            out.push_str("</span>");
+        }
         if link.is_some() {
             out.push_str("</a>");
         }
