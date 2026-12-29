@@ -56,7 +56,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             }
             Ok(json!({"changed": changed}))
         }),
-        cmd!("node.font", "Schrift", ["Format", "Schrift"], None, "{id|path|find?, family?: Schriftname|null (inspect.fonts), size?: 1–400 (Punkte, auch 11.5), scale?: Faktor (null = Standard), italic?: bool, bold?: bool, underline?: bool, strike?: bool, align?: left|center|right|null, color?: \"#rrggbb\"|null}", always, |s, p| {
+        cmd!("node.font", "Schrift", ["Format", "Schrift"], None, "{id|path|find?, family?: Schriftname|null (inspect.fonts), size?: 1–400 (Punkte, auch 11.5), scale?: Faktor (null = Standard), italic?: bool, bold?: bool, underline?: bool|words|single|double|thick|dotted|dashed|longDash|dotDash|dotDotDash|wavy, letterSpacing?: -10–100 (zusätzliche Punkte zwischen den Zeichen, null = normal), strike?: bool, align?: left|center|right|null, color?: \"#rrggbb\"|null}", always, |s, p| {
             let id = s.target(p)?;
             let depth = s.map.depth(id);
             let n = &mut s.map.nodes[id];
@@ -68,8 +68,11 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 let f = pt / crate::model::base_font_size(depth);
                 n.font_scale = ((f - 1.0).abs() > 0.01).then_some(f);
             }
-            if let Some(v) = p.get("underline").and_then(Json::as_bool) {
-                n.underline = v;
+            if let Some(v) = p.get("underline") {
+                crate::look::set_underline(n, crate::look::underline_param(v)?);
+            }
+            if let Some(v) = p.get("letterSpacing") {
+                crate::look::set_letter_spacing(n, crate::look::letter_spacing_param(v)?);
             }
             if let Some(v) = p.get("strike").and_then(Json::as_bool) {
                 n.strike = v;
@@ -109,13 +112,14 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             s.map.nodes[id].text = t.clone();
             Ok(json!({"text": t}))
         }),
-        cmd!("format.clear", "Formatierung löschen", ["Format", "Schrift"], None, "{id|path|find?} – Schrift, Größe, Farbe, Markierung, Hervorhebung und Ausrichtung auf Standard", always, |s, p| {
+        cmd!("format.clear", "Formatierung löschen", ["Format", "Schrift"], None, "{id|path|find?} – Schrift, Größe, Farbe, Markierung, Hervorhebung, Zeichenabstand und Ausrichtung auf Standard", always, |s, p| {
             let id = s.target(p)?;
             let n = &mut s.map.nodes[id];
             n.bold = false;
             n.not_bold = false;
             n.italic = false;
-            n.underline = false;
+            crate::look::set_underline(n, None);
+            crate::look::set_letter_spacing(n, 0.0);
             n.strike = false;
             n.font = None;
             n.font_scale = None;
@@ -134,7 +138,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             };
             Ok(json!({}))
         }),
-        cmd!("format.copyFrom", "Format übertragen", ["Start", "Format"], None, "{id|path|find?: Ziel, from: id, palette?: [\"#rrggbb\"] (automatische Astfarben, Standard: Design der Map), fromAuto?/toAuto?: left|center (Ausrichtung ohne eigene Angabe)} – Schriftart, Größe (in Punkt), Fett, Kursiv, Unterstrichen, Durchgestrichen, Ausrichtung, Text-, Ast- und Markierungsfarbe; Inhalt und Symbole bleiben", always, |s, p| {
+        cmd!("format.copyFrom", "Format übertragen", ["Start", "Format"], None, "{id|path|find?: Ziel, from: id, palette?: [\"#rrggbb\"] (automatische Astfarben, Standard: Design der Map), fromAuto?/toAuto?: left|center (Ausrichtung ohne eigene Angabe)} – Schriftart, Größe (in Punkt), Fett, Kursiv, Unterstrichen, Durchgestrichen, Zeichenabstand, Ausrichtung, Text-, Ast- und Markierungsfarbe; Inhalt und Symbole bleiben", always, |s, p| {
             let id = s.target(p)?;
             let from = s.node_ref(p.get("from")).map_err(|e| format!("from: {e}"))?;
             let palette: Vec<String> = match p.get("palette").and_then(Json::as_array) {

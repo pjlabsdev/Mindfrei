@@ -68,8 +68,9 @@ impl Mindfrei {
         let depth = layout.get(id)?.depth;
         // die Schriftgröße kürzt sich heraus, nur das Verhältnis der Breiten zählt
         let font = draw::with_node_font(map, id, || FontId::new(draw::node_font(map, id, depth), family(draw::is_bold(map, id, depth))));
+        let _spaced = draw::Spaced::new(draw::node_spacing(map, id, depth));
         let within = |line: &str, part: f32| {
-            let g = ui.painter().layout_no_wrap(line.to_string(), font.clone(), Color32::WHITE);
+            let g = crate::app::fonts_rt::spaced_galley(ui.painter(), line, font.clone());
             let x = part * g.size().x;
             let ends = (0..=line.chars().count()).map(|i| g.pos_from_cursor(CCursor::new(i)).left());
             ends.skip(1).take_while(|&end| end <= x).count()

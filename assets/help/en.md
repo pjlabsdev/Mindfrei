@@ -299,6 +299,8 @@ A **callout** is a speech bubble on the topic for short remarks. Callouts get th
 
 **Home › Font › x²** and **x₂** raise or lower digits and the characters + − = ( ), for example for m² or H₂O. A second click undoes it. Both are also in the **Font** window.
 
+In the **Font** window (small arrow in the **Font** group), **Underline** offers words only, double, thick, dotted, dashed, wavy and more besides the single line. **Character spacing** moves the characters further apart (“Expanded”) or closer together (“Condensed”). Both also apply to export and print. Table cells only have the single line.
+
 # Connections and groups {#verbindungen}
 
 ## Relationship

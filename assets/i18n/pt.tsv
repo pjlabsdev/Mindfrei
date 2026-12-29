@@ -6120,3 +6120,22 @@ Markierte Zellen	Células selecionadas
 Link kopieren	Copiar link
 Link entfernen	Remover link
 Kommentare löscht der Papierkorb an der Karte. Für den Punkt zuerst auf die Arbeitsfläche klicken	Os comentários são excluídos com a lixeira do cartão. Para excluir o tópico, clique primeiro na área de trabalho
+Unterstreichung|Nur Wörter	Apenas palavras
+Unterstreichung|Doppelt	Duplo
+Unterstreichung|Dick	Espesso
+Unterstreichung|Gepunktet	Pontilhado
+Unterstreichung|Gestrichelt	Tracejado
+Unterstreichung|Lang gestrichelt	Traços longos
+Unterstreichung|Punkt-Strich	Ponto e traço
+Unterstreichung|Punkt-Punkt-Strich	Dois pontos e traço
+Unterstreichung|Gewellt	Ondulado
+Zeichenabstand	Espaçamento entre caracteres
+Zeichenabstand|Normal	Normal
+Zeichenabstand|Erweitert	Expandido
+Zeichenabstand|Schmal	Condensado
+Zeichenabstand|Um:	Em:
+Abstand:	Espaçamento:
+In Tabellenzellen gibt es keinen eigenen Zeichenabstand	As células da tabela não têm espaçamento entre caracteres próprio
+unbekannte Unterstreichung „{}“	sublinhado desconhecido “{}”
+`underline` muss true, false oder der Name einer Art sein	`underline` tem de ser true, false ou o nome de um estilo
+Zeichenabstand von -10 bis 100 Punkt	Espaçamento entre caracteres de -10 a 100 pontos

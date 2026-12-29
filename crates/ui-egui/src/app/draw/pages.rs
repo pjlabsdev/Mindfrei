@@ -51,7 +51,8 @@ pub fn wrap_text(text: &str, max: f32, width: &dyn Fn(&str) -> f32) -> Vec<Strin
         // Breite eines Zeilenanfangs aus Wortbreiten schätzen (die werden über alle Punkte
         // wiederverwendet); genau gemessen wird nur, wenn die Schätzung nahe an der Grenze liegt.
         // So fällt jede Entscheidung wie bei genauer Messung jedes Anfangs.
-        let space = width(" ");
+        // mit Zeichenabstand kommt er vor und hinter dem Leerzeichen dazu
+        let space = if current_spacing() == 0.0 { width(" ") } else { width("n n") - 2.0 * width("n") };
         let mut line = String::new();
         let mut est = 0.0f32;
         let mut words = 0usize;

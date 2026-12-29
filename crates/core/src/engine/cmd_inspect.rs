@@ -120,10 +120,17 @@ fn font_json(n: &Node, depth: usize) -> Option<Json> {
         o.insert("scale".into(), json!(k));
         o.insert("size".into(), json!((k * crate::model::base_font_size(depth) * 10.0).round() / 10.0));
     }
-    for (k, v) in [("italic", n.italic), ("underline", n.underline), ("strike", n.strike)] {
+    for (k, v) in [("italic", n.italic), ("strike", n.strike)] {
         if v {
             o.insert(k.into(), json!(true));
         }
+    }
+    if n.underline {
+        o.insert("underline".into(), crate::look::underline_json(crate::look::underline(n)));
+    }
+    let spacing = crate::look::letter_spacing(n);
+    if spacing != 0.0 {
+        o.insert("letterSpacing".into(), json!((f64::from(spacing) * 100.0).round() / 100.0));
     }
     for (k, v) in [("align", &n.align), ("color", &n.text_color)] {
         if let Some(v) = v {

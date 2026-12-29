@@ -32,6 +32,7 @@ pub(super) const NO_COMMENT: &str = "Die Map hat keine Kommentare.";
 const NO_TOPIC_COMMENT: &str = "Der Punkt hat keinen Kommentar";
 pub(super) const THREAD_CLOSED: &str = "Der Thread ist aufgelöst. Zuerst erneut öffnen.";
 pub(super) const NO_SCRIPT: &str = "In Tabellenzellen gibt es kein Hoch- und Tiefstellen";
+pub(super) const NO_SPACING: &str = "In Tabellenzellen gibt es keinen eigenen Zeichenabstand";
 pub(super) const NOTHING_TO_SCRIPT: &str = "Im Text steht nichts, was sich hoch- oder tiefstellen lässt. Das geht mit Ziffern und + − = ( ).";
 const WHOLE_TOPIC: &str = "Das gilt für den ganzen Punkt, nicht für einzelne Zellen. Esc wählt den Punkt aus.";
 pub(super) const NO_NAME: &str = "Zuerst einen Namen eingeben";

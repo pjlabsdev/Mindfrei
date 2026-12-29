@@ -299,6 +299,8 @@ Um **balão** é um balão de fala junto ao tópico para observações curtas. B
 
 **Página Inicial › Fonte › x²** e **x₂** elevam ou rebaixam dígitos e os caracteres + − = ( ), por exemplo para m² ou H₂O. Um segundo clique desfaz. Ambos também estão na janela **Fonte**.
 
+Na janela **Fonte** (seta pequena no grupo **Fonte**), **Sublinhado** oferece, além da linha simples, apenas palavras, duplo, espesso, pontilhado, tracejado, ondulado e mais. **Espaçamento entre caracteres** afasta os caracteres (“Expandido”) ou aproxima-os (“Condensado”). Ambos valem também na exportação e na impressão. As células de tabela só têm a linha simples.
+
 # Ligações e grupos {#verbindungen}
 
 ## Relação

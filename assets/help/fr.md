@@ -299,6 +299,8 @@ Une **bulle** est une bulle de texte attachée au sujet pour de courtes remarque
 
 **Accueil › Police › x²** et **x₂** mettent en exposant ou en indice les chiffres et les caractères + − = ( ), par exemple pour m² ou H₂O. Un second clic l’annule. Les deux se trouvent aussi dans la fenêtre **Police**.
 
+Dans la fenêtre **Police** (petite flèche du groupe **Police**), **Soulignement** propose, en plus du trait simple, mots seulement, double, épais, pointillé, tirets, ondulé et d’autres. **Espacement des caractères** écarte les caractères (« Étendu ») ou les resserre (« Condensé »). Les deux valent aussi pour l’exportation et l’impression. Les cellules de tableau n’ont que le trait simple.
+
 # Liaisons et groupes {#verbindungen}
 
 ## Relation

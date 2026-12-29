@@ -2,6 +2,24 @@
 
 use super::*;
 use crate::app::dialog::label_width;
+use mindfrei_core::look::{self, Underline};
+
+fn underline_name(u: Option<Underline>) -> &'static str {
+    let name = match u {
+        None => return trc("Zeile", "(ohne)"),
+        Some(Underline::Single) => return trc("Zeile", "Einfach"),
+        Some(Underline::Words) => "Nur Wörter",
+        Some(Underline::Double) => "Doppelt",
+        Some(Underline::Thick) => "Dick",
+        Some(Underline::Dotted) => "Gepunktet",
+        Some(Underline::Dashed) => "Gestrichelt",
+        Some(Underline::LongDash) => "Lang gestrichelt",
+        Some(Underline::DotDash) => "Punkt-Strich",
+        Some(Underline::DotDotDash) => "Punkt-Punkt-Strich",
+        Some(Underline::Wavy) => "Gewellt",
+    };
+    trc("Unterstreichung", name)
+}
 
 fn some(s: &str) -> Option<String> {
     Some(s.to_string())
@@ -66,12 +84,12 @@ impl TopicFormat {
                 }
             });
             below(ui, "Unterstreichung:", |ui| {
-                let name = |on: bool| trc("Zeile", if on { "Einfach" } else { "(ohne)" });
                 let open = self.is_mixed("underline");
-                syslook::combo("dlg_underline").width(130.0).selected_text(if open { "" } else { name(self.underline) }).show_ui(ui, |ui| {
-                    for on in [false, true] {
-                        if ui.selectable_label(!open && self.underline == on, name(on)).clicked() {
-                            self.underline = on;
+                let kinds: &[Underline] = if self.in_cell { &[Underline::Single] } else { &Underline::ALL };
+                syslook::combo("dlg_underline").width(150.0).selected_text(if open { "" } else { underline_name(self.underline) }).show_ui(ui, |ui| {
+                    for u in std::iter::once(None).chain(kinds.iter().copied().map(Some)) {
+                        if ui.selectable_label(!open && self.underline == u, underline_name(u)).clicked() {
+                            self.underline = u;
                             self.settle("underline");
                         }
                     }
@@ -101,8 +119,39 @@ impl TopicFormat {
                 }
             }
         });
+        section(ui, "Zeichenabstand");
+        ui.gated(if self.in_cell { Gate::closed(gates::NO_SPACING) } else { Gate::OPEN }, "Zeichenabstand", |ui| self.letters_row(ui));
         section(ui, "Vorschau");
         self.preview(ui);
+    }
+
+    /// „Normal“, „Erweitert“ oder „Schmal“ und um wie viel, wie in Word
+    fn letters_row(&mut self, ui: &mut Ui) {
+        syslook::field_row(ui, |ui| {
+            syslook::field_label(ui, label_width(ui, &["Abstand:"]), tr("Abstand:"));
+            let open = self.is_mixed("letterSpacing");
+            let sign = if self.letters == 0.0 { 0.0 } else { self.letters.signum() };
+            let kinds = [("Normal", 0.0), ("Erweitert", 1.0), ("Schmal", -1.0)];
+            let shown = kinds.iter().find(|k| k.1 == sign && !open).map_or("", |k| trc("Zeichenabstand", k.0));
+            syslook::combo("dlg_letters").width(110.0).selected_text(shown).show_ui(ui, |ui| {
+                for (name, s) in kinds {
+                    if ui.selectable_label(!open && s == sign, trc("Zeichenabstand", name)).clicked() {
+                        // ohne bisherigen Abstand beginnt es wie in Word mit einem Punkt
+                        let by = if open || sign == 0.0 { 1.0 } else { self.letters.abs() };
+                        self.letters = (s * by).max(*look::LETTER_SPACING.start());
+                        self.settle("letterSpacing");
+                    }
+                }
+            });
+            ui.add_space(8.0);
+            ui.label(trc("Zeichenabstand", "Um:"));
+            let mut by = if open { f32::NAN } else { self.letters.abs() };
+            let most = if sign < 0.0 { -*look::LETTER_SPACING.start() } else { *look::LETTER_SPACING.end() };
+            if syslook::spin(ui, &mut by, 0.0..=most, 0.1, 80.0, |d| d.max_decimals(2).suffix(" pt")).changed() && by.is_finite() {
+                self.letters = if sign < 0.0 && !open { -by } else { by };
+                self.settle("letterSpacing");
+            }
+        });
     }
 
     /// Schriftschnitt als Liste wie in Word: Standard, Kursiv, Fett, Fett Kursiv
@@ -144,7 +193,7 @@ impl TopicFormat {
         let line = |on: bool| if on { Stroke::new(1.2, color) } else { Stroke::NONE };
         let name = self.font.as_deref().unwrap_or(&self.map_font);
         let family = fonts_rt::family_of(crate::fonts::resolve(name).unwrap_or(crate::fonts::DEFAULT), self.bold);
-        let format = egui::TextFormat { font_id: FontId::new(self.size.min(48.0), family), color, italics: self.italic, underline: line(self.underline), strikethrough: line(self.strike), ..Default::default() };
+        let format = egui::TextFormat { font_id: FontId::new(self.size.min(48.0), family), color, italics: self.italic, extra_letter_spacing: self.letters.max(-0.25 * self.size) * self.size.min(48.0) / self.size.max(1.0), strikethrough: line(self.strike), ..Default::default() };
         let text = if self.sample.trim().is_empty() { tr("Beispieltext").to_string() } else { crate::more::script_text(&self.sample, self.script).unwrap_or_else(|| self.sample.clone()) };
         let mut job = egui::text::LayoutJob::single_section(text, format);
         job.wrap = egui::text::TextWrapping::truncate_at_width(r.width() - 16.0);
@@ -157,6 +206,15 @@ impl TopicFormat {
         if len > 8.0 {
             p.hline(r.left() + 2.0..=r.left() + len, y, ink);
             p.hline(r.right() - len..=r.right() - 2.0, y, ink);
+        }
+        if let (Some(u), Some(row)) = (self.underline, g.rows.first()) {
+            let text = row.text();
+            let x = |s: &str| at.left() + g.pos_from_cursor(egui::text::CCursor::new(s.chars().count())).left();
+            let spans = if u == Underline::Words { draw::word_spans(&text, &x) } else { vec![(at.left(), x(&text))] };
+            let size = self.size.min(48.0);
+            for (a, b) in spans {
+                draw::paint_underline(&mut draw::EguiPen { painter: &p }, u, (a.max(at.left()), b), y + size * 0.16, size, color);
+            }
         }
         p.galley(at.min, g, color);
     }

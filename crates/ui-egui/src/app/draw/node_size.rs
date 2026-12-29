@@ -162,7 +162,10 @@ pub(super) fn measure_inner(map: &Map, id: NodeId, depth: usize, lines: &[String
     let n = &map.nodes[id];
     let fs = node_font(map, id, depth);
     let bold = is_bold(map, id, depth);
-    let tw = lines.iter().map(|l| text_w(l, fs, bold)).fold(0.0f32, f32::max);
+    let tw = {
+        let _spaced = Spaced::new(node_spacing(map, id, depth));
+        lines.iter().map(|l| text_w(l, fs, bold)).fold(0.0f32, f32::max)
+    };
     let pad = node_pad(map, id, depth);
     let icons = icons_width(icons_of(map, id).len());
     let markers = markers_w(n);

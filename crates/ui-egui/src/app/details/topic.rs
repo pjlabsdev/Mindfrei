@@ -1,6 +1,7 @@
 //! Format eines Punkts als Entwurf und die Befehle, die den Unterschied herstellen.
 
 use super::*;
+use mindfrei_core::look::{self, Underline};
 use crate::model::{Map, P_HEIGHT, P_PADDING, P_WIDTH};
 
 #[derive(Clone, PartialEq, Debug)]
@@ -12,7 +13,10 @@ pub(in crate::app) struct TopicFormat {
     /// zentrales Thema und Hauptthemen sind immer fett
     pub always_bold: bool,
     pub italic: bool,
-    pub underline: bool,
+    pub underline: Option<Underline>,
+    /// Zeichenabstand in Punkt; in Tabellenzellen gibt es ihn nicht
+    pub letters: f32,
+    pub in_cell: bool,
     pub strike: bool,
     pub color: Option<String>,
     /// `super`, `sub` oder `normal`
@@ -43,13 +47,15 @@ impl TopicFormat {
             bold: n.bold || depth < 2,
             always_bold: depth < 2,
             italic: n.italic,
-            underline: n.underline,
+            underline: look::underline(n),
+            letters: look::letter_spacing(n),
+            in_cell: false,
             strike: n.strike,
             color: n.text_color.clone(),
             script: crate::more::script_mode(&n.text),
             no_script: (!crate::more::scriptable(&n.text)).then_some(gates::NOTHING_TO_SCRIPT),
             align: n.align.clone(),
-            spacing: mindfrei_core::look::line_spacing(n),
+            spacing: look::line_spacing(n),
             width: n.prop_f32(P_WIDTH),
             height: n.prop_f32(P_HEIGHT),
             padding: n.prop_f32(P_PADDING),
@@ -89,7 +95,8 @@ impl TopicFormat {
     pub fn use_cell(&mut self, n: &crate::model::Node, depth: usize) {
         self.size = (crate::model::base_font_size(depth) * n.font_scale.unwrap_or(1.0) * 10.0).round() / 10.0;
         (self.bold, self.always_bold, self.no_script) = (n.bold, false, Some(gates::NO_SCRIPT));
-        (self.italic, self.underline, self.strike) = (n.italic, n.underline, n.strike);
+        (self.italic, self.underline, self.strike) = (n.italic, n.underline.then_some(Underline::Single), n.strike);
+        (self.letters, self.in_cell) = (0.0, true);
         self.color = n.text_color.clone();
     }
 
@@ -114,7 +121,8 @@ impl TopicFormat {
             put(p, "size", &self.size, &old.size, chosen("size"));
             put(p, "bold", &self.bold, &old.bold, chosen("bold"));
             put(p, "italic", &self.italic, &old.italic, chosen("italic"));
-            put(p, "underline", &self.underline, &old.underline, chosen("underline"));
+            put(p, "underline", &look::underline_json(self.underline), &look::underline_json(old.underline), chosen("underline"));
+            put(p, "letterSpacing", &self.letters, &old.letters, chosen("letterSpacing"));
             put(p, "strike", &self.strike, &old.strike, chosen("strike"));
             put(p, "color", &self.color, &old.color, chosen("color"));
             put(p, "align", &self.align, &old.align, chosen("align"));

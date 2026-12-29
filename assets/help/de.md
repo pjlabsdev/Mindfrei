@@ -299,6 +299,8 @@ Ein **Callout** ist eine Sprechblase am Punkt für kurze Hinweise. Callouts beko
 
 **Start › Schriftart › x²** und **x₂** stellen Ziffern und die Zeichen + − = ( ) hoch oder tief, etwa für m² oder H₂O. Ein zweiter Klick hebt es wieder auf. Beides steht auch im Fenster **Schriftart**.
 
+Das Fenster **Schriftart** (kleiner Pfeil in der Gruppe **Schriftart**) bietet unter **Unterstreichung** neben der einfachen Linie auch „Nur Wörter“, doppelt, dick, gepunktet, gestrichelt, gewellt und mehr. Unter **Zeichenabstand** rücken die Zeichen weiter auseinander („Erweitert“) oder enger zusammen („Schmal“). Beides gilt auch in Export und Druck. In Tabellenzellen gibt es nur die einfache Linie.
+
 # Verbindungen und Gruppen {#verbindungen}
 
 ## Beziehung

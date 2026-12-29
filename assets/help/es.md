@@ -299,6 +299,8 @@ Un **globo** es un bocadillo junto al tema para notas breves. Los globos reciben
 
 **Inicio › Fuente › x²** y **x₂** suben o bajan dígitos y los caracteres + − = ( ), por ejemplo para m² o H₂O. Un segundo clic lo deshace. Ambos están también en la ventana **Fuente**.
 
+En la ventana **Fuente** (flecha pequeña del grupo **Fuente**), **Subrayado** ofrece, además de la línea sencilla, solo palabras, doble, grueso, punteado, discontinuo, ondulado y más. **Espaciado entre caracteres** separa los caracteres («Expandido») o los junta («Comprimido»). Ambos se aplican también al exportar e imprimir. En las celdas de tabla solo existe la línea sencilla.
+
 # Conexiones y grupos {#verbindungen}
 
 ## Relación
