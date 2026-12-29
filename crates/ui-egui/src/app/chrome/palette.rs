@@ -99,6 +99,8 @@ pub(super) const BASE: &[(&str, &str)] = &[
     ("Normblatt-Vorlagen verwalten", "view.sheetManager"),
     ("Felder des Schriftkopfs bearbeiten", "view.sheetFields"),
     ("Als Normblatt-Vorlage speichern", "view.sheetSave"),
+    ("Design importieren", "view.designImport"),
+    ("Design exportieren", "view.designExport"),
     ("Normblatt-Vorlage importieren", "view.sheetImport"),
     ("Normblatt-Vorlage exportieren", "view.sheetExport"),
     ("Rahmen: ohne", "paper.frame.none"),

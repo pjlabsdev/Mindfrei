@@ -260,6 +260,8 @@ pub fn marked(id: &'static str) -> (Icon, Badge) {
         "view.sheetManager" => (Icon::Frame, SET),
         "view.sheetSave" => (Icon::Frame, Mini(Icon::Save)),
         "view.sheetImport" => (Icon::Import, Mini(Icon::Frame)),
+        "view.designImport" => (Icon::Import, Mini(Icon::ThemeColors)),
+        "view.designExport" => (Icon::Export, Mini(Icon::ThemeColors)),
         "view.sheetExport" => (Icon::Export, Mini(Icon::Frame)),
         "titleBlock.toggle" => (Icon::Frame, Check),
         "titleBlock.close" => (Icon::Close, Mini(Icon::Frame)),

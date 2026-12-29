@@ -354,7 +354,14 @@ Every color choice ends with the color wheel or **More colors …**. There you c
 
 ## Saving your own designs
 
-If you like the styling of a map (design, colors, font, lines), open **Layout › All designs**, enter a name at the bottom and click **Save current design**. Under “Custom designs” a click applies it to any other map.
+If you like the styling of a map (design, colors, font, lines), open **Layout › All designs**, enter a name at the bottom and click **Save current design**. Under “Custom designs” a click applies it to any other map. The paper, grid, watermark and numbering of that map stay as they are.
+
+To pass designs on or use them on another computer, save them as files with the extension `.mfdesign`:
+
+- **Export:** **Export current design …** saves the styling of the open map. The small icon next to a custom design saves that one.
+- **Import:** **Import design …** adds a file to your custom designs and applies it right away. Several files at once only go to the gallery. You can also drag design files into the window, next to the topics.
+
+An embedded background picture is included. If the font is missing on the other computer, Mindfrei tells you.
 
 # Arrangement and lines {#gestalten}
 

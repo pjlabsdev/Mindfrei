@@ -2821,6 +2821,28 @@ umsteigen	fazer baldeação
 „Der wichtigste Satz“	“A frase mais importante”
 „Ein Satz zum Nachdenken“	“Uma frase para refletir”
 
+# Eigene Designs als Datei
+Das ist keine Designdatei von Mindfrei	Este não é um arquivo de design do Mindfrei
+Das Design stammt aus einer neueren Version von Mindfrei. Bitte zuerst Mindfrei aktualisieren.	O design vem de uma versão mais recente do Mindfrei. Atualize primeiro o Mindfrei.
+In der Designdatei fehlt die Gestaltung	O arquivo de design não contém nenhum estilo
+Name des Designs fehlt	Falta o nome do design
+Die Datei ist zu groß für ein Design	O arquivo é grande demais para um design
+eigenes Design „{}“ nicht gefunden	design próprio “{}” não encontrado
+das Design „{}“ gibt es schon	o design “{}” já existe
+Eigenes Design löschen	Excluir design próprio
+Design exportieren	Exportar design
+Design importieren	Importar design
+Design importieren …	Importar design …
+Aktuelles Design exportieren …	Exportar design atual …
+Mindfrei-Design	Design do Mindfrei
+Design exportiert: {}	Design exportado: {}
+Design „{}“ importiert und angewendet	Design “{}” importado e aplicado
+{} Designs importiert. Sie stehen unter Layout › Alle Designs.	{} designs importados. Eles estão em Layout › Todos os designs.
+Die Schrift „{}“ ist hier nicht installiert, Mindfrei zeigt eine ähnliche.	A fonte “{}” não está instalada aqui; o Mindfrei mostra uma semelhante.
+Dieses Design als Datei exportieren	Exportar este design como arquivo
+Dieses Design löschen	Excluir este design
+Design löschen	Excluir design
+Das Design „{}“ endgültig löschen?	Excluir definitivamente o design “{}”?
 # Dialogfenster wie in Office
 OK	OK
 Nicht speichern	Não salvar

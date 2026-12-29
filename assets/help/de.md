@@ -354,7 +354,14 @@ Jede Farbauswahl endet mit dem Farbrad bzw. **Weitere Farben …**. Dort stellen
 
 ## Eigene Designs speichern
 
-Gefällt Ihnen die Gestaltung einer Map (Design, Farben, Schrift, Linien), öffnen Sie **Layout › Alle Designs**, geben unten einen Namen ein und klicken **Aktuelles Design speichern**. Unter „Eigene Designs“ wendet ein Klick es auf jede andere Map an.
+Gefällt Ihnen die Gestaltung einer Map (Design, Farben, Schrift, Linien), öffnen Sie **Layout › Alle Designs**, geben unten einen Namen ein und klicken **Aktuelles Design speichern**. Unter „Eigene Designs“ wendet ein Klick es auf jede andere Map an. Papier, Raster, Wasserzeichen und Nummerierung der Map bleiben dabei, wie sie sind.
+
+Zum Weitergeben oder für einen anderen Rechner gibt es Designs auch als Datei mit der Endung `.mfdesign`:
+
+- **Exportieren:** **Aktuelles Design exportieren …** speichert die Gestaltung der offenen Map. Das kleine Symbol neben einem eigenen Design speichert dieses.
+- **Importieren:** **Design importieren …** nimmt eine Datei in die eigenen Designs auf und wendet sie gleich an. Mehrere Dateien auf einmal kommen nur in die Galerie. Sie können Designdateien auch in das Fenster ziehen, neben die Themen.
+
+Ein eingebettetes Hintergrundbild kommt mit. Fehlt auf dem anderen Rechner die Schrift, sagt Mindfrei das.
 
 # Anordnung und Linien {#gestalten}
 

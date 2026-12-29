@@ -4,7 +4,7 @@ use crate::app::syslook::SysUi as _;
 use super::*;
 
 /// Größe einer Karte in den Galerien „Alle Designs“ und „Farben“.
-pub(super) const GALLERY_CARD: Vec2 = vec2(124.0, 100.0);
+pub(in crate::app) const GALLERY_CARD: Vec2 = vec2(124.0, 100.0);
 
 /// Karten einer Galerie in Gruppen, `per` je Zeile, mit Überschriften – gemeinsamer Aufbau von
 /// „Alle Designs“, „Farben“ und „Anordnungen“.
@@ -43,38 +43,7 @@ pub(super) fn design_gallery(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let designs = crate::theme::designs();
     let cur = app.current_design();
     crate::app::syslook::menu_head(ui, crate::i18n::tr("Designvorlagen"));
-    // eigene Designs: gespeicherte Gestaltung der ganzen Map
-    crate::app::sheet_ui::office::band(ui, k, crate::i18n::tr("Eigene Designs"));
-    let mut apply = None;
-    let mut remove = None;
-    for (i, (name, st)) in app.designs.iter().enumerate() {
-        ui.horizontal(|ui| {
-            if ui.button(name).tip(crate::i18n::tr("Dieses Design auf die Map anwenden")).clicked() {
-                apply = Some(st.clone());
-            }
-            if ui.small_button("✕").tip_icon(crate::i18n::tr("Entfernen")).clicked() {
-                remove = Some(i);
-            }
-        });
-    }
-    if let Some(st) = apply {
-        app.exec("style.apply", serde_json::json!({"style": st}));
-    }
-    if let Some(i) = remove {
-        app.designs.remove(i);
-    }
-    ui.add_space(4.0);
-    crate::app::syslook::field_row(ui, |ui| {
-        ui.add_space(8.0);
-        crate::app::syslook::menu_fields(ui, |ui| ui.add(egui::TextEdit::singleline(&mut app.design_name).hint_text(crate::i18n::tr("Name")).desired_width(150.0)));
-        let name = app.design_name.trim().to_string();
-        if ui.button_if(gate(!name.is_empty(), "Zuerst einen Namen eingeben"), "Aktuelles Design speichern").clicked() {
-            let st = app.s.map.style.encode();
-            app.designs.retain(|d| d.0 != name);
-            app.designs.push((name, st));
-            app.design_name.clear();
-        }
-    });
+    crate::app::own_designs::section(app, ui, k);
     ui.separator();
     let groups: Vec<(&str, Vec<&crate::theme::Design>)> = ["Kreativ", "Business", "Projektmanagement", "Klassisch"].iter().map(|g| (*g, designs.iter().filter(|d| d.group == *g).collect())).collect();
     let all: Vec<&crate::theme::Design> = groups.iter().flat_map(|(_, v)| v.iter().copied()).collect();
@@ -302,17 +271,22 @@ impl Shot {
 
 /// Karte einer Galerie (Design oder Farben): Vorschau oben, Name darunter.
 pub(super) fn gallery_card(app: &Mindfrei, ui: &mut Ui, k: &Tok, name: &str, st: &crate::model::MapStyle, on: bool, size: Vec2) -> egui::Response {
+    gallery_card_of(ui, k, crate::i18n::tr(name), on, size, |p, r| style_thumb(app, p, r, st))
+}
+
+/// Wie [`gallery_card`] mit fertigem Namen und eigenem Bild.
+pub(in crate::app) fn gallery_card_of(ui: &mut Ui, k: &Tok, name: &str, on: bool, size: Vec2, picture: impl FnOnce(&egui::Painter, Rect)) -> egui::Response {
     let (rect, resp) = ui.allocate_exact_size(size, Sense::click());
-    keytips::register(ui.ctx(), crate::i18n::tr(name), rect);
+    keytips::register(ui.ctx(), name, rect);
     if ui.is_rect_visible(rect) {
         let p = ui.painter();
         if on || resp.hovered() {
             p.rect_filled(rect, 5.0, if on { k.pressed } else { k.hover });
         }
         let prev = Rect::from_min_size(rect.min + vec2(4.0, 4.0), vec2(rect.width() - 8.0, rect.height() - 26.0));
-        style_thumb(app, p, prev, st);
+        picture(p, prev);
         p.rect_stroke(prev, 4.0, Stroke::new(if on { 2.0 } else { 1.0 }, if on { k.accent } else { k.border }), StrokeKind::Outside);
-        crate::app::syslook::tile_label(p, pos2(rect.center().x, rect.bottom() - 11.0), rect.width() - 6.0, crate::i18n::tr(name), 12.0, k.text);
+        crate::app::syslook::tile_label(p, pos2(rect.center().x, rect.bottom() - 11.0), rect.width() - 6.0, name, 12.0, k.text);
     }
     resp
 }

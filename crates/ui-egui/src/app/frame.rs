@@ -406,7 +406,7 @@ impl Mindfrei {
             gantt_day_w: self.gantt.day_w,
             spell_check: self.spell_check,
             spell_lang: self.spell_lang.clone(),
-            designs: self.designs.clone(),
+            designs: self.old_designs.clone(),
             recent_colors: self.recent_colors.clone(),
             recent_fonts: ribbon::recent_fonts(),
             recent_icons: recent_icons::names(),

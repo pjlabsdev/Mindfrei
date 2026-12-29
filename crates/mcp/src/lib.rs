@@ -24,6 +24,7 @@ Werkzeuge gelten der gerade gewählten. Beziehungen, Gestaltung, Vorlagen und Sy
 inspect.style, inspect.templates, inspect.icons. Weitere Bereiche über execute_command: Aufgaben und Zeitplan (node.task, \
 task.*, inspect.tasks), Tabellen (table.*), Bilder (image.*), Seiten (page.*), Folien (slide.*), Papier, Rahmen und Schriftkopf \
 (style.paper, sheet.*, inspect.page), Raster (grid.*), eigener Standard für neue Maps und Punkte (style.setDefault, format.setDefault, inspect.defaults), \
+eigene Designs (style.save, inspect.ownDesigns, style.apply, style.delete; als Datei weitergeben mit style.export und style.import), \
 kopierte Zellen als Tabelle (edit.paste mit `text` und `as: \"table\"`), Kommentare mit Antworten (inspect.comments; schreiben und antworten \
 node.comment, ändern node.commentSet, auflösen node.commentResolve, löschen node.commentRemove und comment.clear), \
 Änderungen nachverfolgen wie in Word (track.set schaltet die Aufzeichnung und nennt den `author`, inspect.changes liest die offenen \

@@ -354,7 +354,14 @@ Cada selección de color termina con la rueda de color o **Más colores …**. A
 
 ## Guardar diseños propios
 
-Si le gusta el aspecto de un mapa (diseño, colores, fuente, líneas), abra **Disposición › Todos los diseños**, escriba un nombre abajo y haga clic en **Guardar diseño actual**. En «Diseños propios» un clic lo aplica a cualquier otro mapa.
+Si le gusta el aspecto de un mapa (diseño, colores, fuente, líneas), abra **Disposición › Todos los diseños**, escriba un nombre abajo y haga clic en **Guardar diseño actual**. En «Diseños propios» un clic lo aplica a cualquier otro mapa. El papel, la cuadrícula, la marca de agua y la numeración de ese mapa se conservan.
+
+Para compartir diseños o usarlos en otro equipo, guárdelos como archivos con la extensión `.mfdesign`:
+
+- **Exportar:** **Exportar diseño actual …** guarda el aspecto del mapa abierto. El icono pequeño junto a un diseño propio guarda ese diseño.
+- **Importar:** **Importar diseño …** añade un archivo a sus diseños propios y lo aplica enseguida. Varios archivos a la vez solo van a la galería. También puede arrastrar archivos de diseño a la ventana, junto a los temas.
+
+Una imagen de fondo incrustada se incluye. Si falta la fuente en el otro equipo, Mindfrei lo indica.
 
 # Disposición y líneas {#gestalten}
 

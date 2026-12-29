@@ -107,6 +107,7 @@ mod pdf_tags;
 #[cfg(not(target_arch = "wasm32"))]
 mod drag_out;
 mod output;
+mod own_designs;
 mod edit_menu;
 mod editing;
 mod exact;
@@ -580,8 +581,9 @@ pub struct Mindfrei {
     /// eigene Tastenkürzel und das Feld, in dem gerade eins aufgenommen wird
     custom_keys: Vec<(String, String)>,
     key_rec: tools::KeyRec,
-    /// eigene Designs und der Name für das nächste
-    pub(crate) designs: Vec<(String, String)>,
+    /// eigene Designs aus alten Einstellungen, die sich nicht als Datei ablegen ließen
+    old_designs: Vec<(String, String)>,
+    /// Name für das nächste eigene Design
     pub(crate) design_name: String,
     backstage: Option<backstage::Page>,
     autosave: bool,
