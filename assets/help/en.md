@@ -629,7 +629,7 @@ If the cloud created a conflicted copy, Mindfrei offers to merge it. If **AutoSa
 
 - **PDF:** vector PDF in the chosen paper size, with title block; layout, colors, fonts and images are kept. Headings, levels and alt texts stay readable for screen readers.
 - **Images:** PNG (sharp, with transparency), JPEG, SVG (scales to any size), WebP, TIFF, BMP, GIF, EPS and PostScript.
-- **Office:** Word (outline with headings, notes and tasks), Excel (list of all topics, every table on its own sheet, Gantt chart with bars that follow the dates, or Kanban board), PowerPoint (title slide, picture of the map, one slide per main branch or your own slides).
+- **Office:** Word (outline with headings, notes and tasks), Excel (list of all topics, every table on its own sheet, Gantt chart with bars that follow the dates, or Kanban board), PowerPoint (title slide, picture of the map, one slide per main branch or your own slides). Bold, italic, lines, colors, font and size that you gave a topic also appear in Word and PowerPoint.
 - **Other mind-map programs:** XMind, MindManager, Freeplane/FreeMind, KityMinder.
 - **More:** web page (HTML, collapsible), Markdown, OPML, text, JSON, calendar (.ics), tasks (.csv), Evernote (.enex).
 - **Export branch:** only the selected topics with their subtopics (scope **Selected branch**).

@@ -211,3 +211,47 @@ fn pptx_splits_long_tables_and_repeats_the_header() {
     assert_eq!(s.matches("vMerge=\"1\"").count(), 5);
     assert!(part(&f, "ppt/slides/slide2.xml").contains("Umsatz") && m.nodes[a].table.is_none());
 }
+
+/// Was am Punkt eingestellt ist, steht auch in Word und PowerPoint; ein schlichter Punkt folgt nur der Vorlage.
+#[test]
+fn word_and_powerpoint_carry_the_text_format() {
+    use crate::engine::Session;
+    use serde_json::json;
+    let mut m = Map::new("Mitte");
+    let a = m.add_child(m.root, "Rot & laut");
+    let b = m.add_child(a, "Weiß");
+    let c = m.add_child(a, "Schlicht");
+    let mut s = Session::new(m);
+    s.execute("node.font", json!({"id": a, "family": "Lato", "bold": false, "italic": true, "underline": "wavy", "strike": "double", "caps": "small", "letterSpacing": 1.5, "scale": 2, "color": "#c00000"})).unwrap();
+    s.map.nodes[a].set_attr(TASK_OWNER, Some("Ada"));
+    s.execute("node.font", json!({"id": b, "color": "#ffffff"})).unwrap();
+    let word = part(&docx(&s.map).unwrap(), "word/document.xml");
+    let look = r#"<w:r><w:rPr><w:rFonts w:ascii="Lato" w:hAnsi="Lato" w:cs="Lato"/><w:b w:val="0"/><w:i/><w:smallCaps/><w:dstrike/><w:color w:val="C00000"/><w:spacing w:val="30"/><w:sz w:val="64"/><w:u w:val="wave"/></w:rPr><w:t xml:space="preserve">Rot &amp; laut</w:t></w:r>"#;
+    assert!(word.contains(look), "{word}");
+    // die Aufgabe dahinter bleibt schlicht, Weiß auf Weiß gibt es nicht
+    assert!(word.contains(&format!("<w:r><w:t xml:space=\"preserve\">  ({TASK_OWNER}: Ada)</w:t></w:r>")), "{word}");
+    for t in ["Weiß", "Schlicht"] {
+        assert!(word.contains(&format!("<w:r><w:t xml:space=\"preserve\">{t}</w:t></w:r>")), "{word}");
+    }
+    let slide = part(&pptx(&s.map, None).unwrap(), "ppt/slides/slide2.xml");
+    let look = r#"<a:rPr lang="de-AT" sz="6400" b="0" i="1" u="wavy" strike="dblStrike" cap="small" spc="150" dirty="0"><a:solidFill><a:srgbClr val="C00000"/></a:solidFill><a:latin typeface="Lato"/><a:cs typeface="Lato"/></a:rPr>"#;
+    assert!(slide.contains(look), "{slide}");
+    // eine dunkle Füllung bekommt helle Schrift wie in der Map
+    s.execute("format.marker", json!({"id": c, "color": "#1f3a93"})).unwrap();
+    let word = part(&docx(&s.map).unwrap(), "word/document.xml");
+    assert!(word.contains(r#"<w:rPr><w:color w:val="FFFFFF"/><w:shd w:val="clear" w:color="auto" w:fill="1F3A93"/></w:rPr>"#), "{word}");
+    let slide = part(&pptx(&s.map, None).unwrap(), "ppt/slides/slide2.xml");
+    assert!(slide.contains(r#"<a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:highlight><a:srgbClr val="1F3A93"/></a:highlight>"#), "{slide}");
+    // das Aufzählungszeichen davor steht auf der weißen Folie und bleibt dunkel
+    assert_eq!(slide.matches(r#"<a:buClr><a:schemeClr val="tx1"/></a:buClr>"#).count(), 1, "{slide}");
+    // Fortsetzungen behalten das Format im Titel; etwas größere Schrift füllt eine Folie nicht vorzeitig
+    for i in 0..18 {
+        let id = s.map.add_child(a, &format!("Punkt {i}"));
+        s.map.nodes[id].font_scale = Some(1.25);
+    }
+    let bytes = pptx(&s.map, None).unwrap();
+    let slide = part(&bytes, "ppt/slides/slide2.xml");
+    assert!(slide.matches("<a:buChar").count() >= 10, "{slide}");
+    let next = part(&bytes, "ppt/slides/slide3.xml");
+    assert!(next.contains("Rot &amp; laut (2)") && next.contains(look), "{next}");
+}
