@@ -477,7 +477,7 @@ Recoja ideas rápidamente: escriba una idea en el cuadro **Nueva idea** y pulse 
 
 ## Kanban
 
-Los temas principales se convierten en columnas y sus subtemas en tarjetas. Arrastre tarjetas entre columnas para cambiar su estado. El hueco muestra dónde quedará la tarjeta; Esc cancela. **Filtrar tarjetas** muestra solo las tarjetas que coinciden, **Ordenar** las ordena. Las flechas van de tarjeta en tarjeta, `Enter` crea una nueva debajo, `F2` cambia el texto y `Supr` elimina. Un clic derecho en el encabezado de una columna permite cambiarle el nombre o moverla.
+Los temas principales se convierten en columnas y sus subtemas en tarjetas. Arrastre tarjetas entre columnas para cambiar su estado. El hueco muestra dónde quedará la tarjeta; Esc cancela. Las tarjetas marcadas con `⌘` o `Mayús` y clic se mueven juntas. **Filtrar tarjetas** muestra solo las tarjetas que coinciden, **Ordenar** las ordena. Las flechas van de tarjeta en tarjeta, `Enter` crea una nueva debajo, `F2` cambia el texto y `Supr` elimina. Un clic derecho en el encabezado de una columna permite cambiarle el nombre o moverla.
 
 # Diapositivas y presentación {#folien}
 

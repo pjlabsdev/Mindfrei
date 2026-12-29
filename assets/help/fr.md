@@ -477,7 +477,7 @@ Recueillez des idées rapidement : tapez une idée dans la zone **Nouvelle idée
 
 ## Kanban
 
-Les sujets principaux deviennent des colonnes, leurs sous-sujets des cartes. Faites glisser les cartes entre les colonnes pour changer leur état. L’espace vide montre où la carte sera déposée ; Échap annule. **Filtrer les cartes** n’affiche que les cartes correspondantes, **Trier** les ordonne. Les flèches passent d’une carte à l’autre, `Enter` en ajoute une en dessous, `F2` change le texte, `Suppr` supprime. Un clic droit sur l’en-tête d’une colonne permet de la renommer ou de la déplacer.
+Les sujets principaux deviennent des colonnes, leurs sous-sujets des cartes. Faites glisser les cartes entre les colonnes pour changer leur état. L’espace vide montre où la carte sera déposée ; Échap annule. Les cartes sélectionnées avec `⌘` ou `Maj` et un clic se déplacent ensemble. **Filtrer les cartes** n’affiche que les cartes correspondantes, **Trier** les ordonne. Les flèches passent d’une carte à l’autre, `Enter` en ajoute une en dessous, `F2` change le texte, `Suppr` supprime. Un clic droit sur l’en-tête d’une colonne permet de la renommer ou de la déplacer.
 
 # Diapositives et présentation {#folien}
 

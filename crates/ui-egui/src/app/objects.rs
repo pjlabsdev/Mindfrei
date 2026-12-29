@@ -45,6 +45,9 @@ pub struct Board {
     pub(super) origin: Pos2,
     /// gezogene Karte
     pub drag: Option<CardDrag>,
+    /// alle Karten, die mitkommen, in der Reihenfolge der Tafel: die gezogene und, wenn sie markiert
+    /// ist, die übrigen markierten
+    pub(super) carried: Vec<NodeId>,
     /// Karte im Bearbeiten: Punkt, Text, Fokus noch setzen
     pub edit: Option<(NodeId, String, bool)>,
     /// Eingabezeile im Brainstorming

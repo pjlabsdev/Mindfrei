@@ -477,7 +477,7 @@ Collect ideas quickly: type an idea into the **New idea** box and press `Enter`.
 
 ## Kanban
 
-Main branches become columns, their subtopics become cards. Drag cards between columns to change their status. The gap shows where the card will land; Esc cancels. **Filter cards** shows only matching cards, **Sort** orders them. The arrow keys move from card to card, `Enter` adds a new one below, `F2` changes the text, `Delete` removes the card. Right-click a column heading to rename or move the column.
+Main branches become columns, their subtopics become cards. Drag cards between columns to change their status. The gap shows where the card will land; Esc cancels. Cards marked with `⌘`-click or `Shift`-click move together. **Filter cards** shows only matching cards, **Sort** orders them. The arrow keys move from card to card, `Enter` adds a new one below, `F2` changes the text, `Delete` removes the card. Right-click a column heading to rename or move the column.
 
 # Slides and presentation {#folien}
 

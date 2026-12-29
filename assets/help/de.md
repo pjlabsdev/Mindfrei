@@ -477,7 +477,7 @@ Ideen schnell sammeln: Tippen Sie eine Idee in das Feld **Neue Idee** und drück
 
 ## Kanban
 
-Hauptäste werden Spalten, ihre Unterpunkte Karten. Ziehen Sie Karten zwischen den Spalten, um den Stand zu ändern. Die Lücke zeigt, wo die Karte landet; Esc bricht ab. **Karten filtern** zeigt nur passende Karten, **Sortieren** ordnet sie. Pfeiltasten gehen von Karte zu Karte, `Enter` legt eine neue darunter an, `F2` ändert den Text, `Entf` löscht. Ein Rechtsklick auf den Kopf einer Spalte benennt sie um oder verschiebt sie.
+Hauptäste werden Spalten, ihre Unterpunkte Karten. Ziehen Sie Karten zwischen den Spalten, um den Stand zu ändern. Die Lücke zeigt, wo die Karte landet; Esc bricht ab. Mehrere mit `⌘`- oder `Umschalt`-Klick markierte Karten wandern gemeinsam. **Karten filtern** zeigt nur passende Karten, **Sortieren** ordnet sie. Pfeiltasten gehen von Karte zu Karte, `Enter` legt eine neue darunter an, `F2` ändert den Text, `Entf` löscht. Ein Rechtsklick auf den Kopf einer Spalte benennt sie um oder verschiebt sie.
 
 # Folien und Präsentation {#folien}
 
