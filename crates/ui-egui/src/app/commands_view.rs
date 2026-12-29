@@ -35,19 +35,10 @@ impl Mindfrei {
                 self.gantt_view.glide = true;
                 self.set_view_zoom(1.0);
             }
-            "view.zoomIn" | "view.zoomOut" if self.view == View::Gantt => {
-                self.gantt_view.glide = true;
-                self.gantt_zoom(if id == "view.zoomIn" { 1.25 } else { 0.8 });
-            }
             link_back::ID => self.go_back(),
             returning::LAST_EDIT => self.go_to_last_edit(),
             "view.fit" => (self.fit_next, self.fit_grow) = (true, true),
-            "view.zoomIn" | "view.zoomOut" => {
-                let f = if id == "view.zoomIn" { 1.2 } else { 1.0 / 1.2 };
-                self.glide.want();
-                let r = self.zoom_range();
-                self.zoom_to((self.zoom * f).clamp(*r.start(), *r.end()));
-            }
+            "view.zoomIn" | "view.zoomOut" => self.step_view_zoom(id == "view.zoomIn"),
             "view.zoom100" => {
                 self.glide.want();
                 self.zoom_to(1.0);

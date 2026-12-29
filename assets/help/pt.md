@@ -125,7 +125,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 - `⌘A` seleciona tudo, `⇧⌘A` todos os tópicos do mesmo nível, `⌘⌥A` o nível seguinte, `⌥A` todos os tópicos do mesmo tipo.
 - `⇧` mais as setas estende a seleção tópico por tópico; um passo para trás retira o último. `⌘Home` vai para o tópico central e `⌘End` para o último tópico.
 - **Página Inicial › Selecionar** oferece ainda: selecionar ramo, inverter seleção, todos os tópicos livres, todos os tópicos com contorno, resumo, balão, nota e mais.
-- O que você fizer com vários tópicos selecionados (fonte, cor, excluir…) vale para todos ao mesmo tempo.
+- O que você fizer com vários tópicos selecionados (fonte, cor, excluir…) vale para todos ao mesmo tempo. Isso inclui datas, responsável, progresso e etiquetas em **Propriedades**: o que difere aparece como “vários”, e o que você digitar vale para todos. Texto, nota e link são de cada tópico. **Formatar tópico** e os menus de cor, linha, efeitos e tamanho mostram só o que todos têm em comum; o que difere fica vazio até você escolher algo.
 
 ## Mover e reposicionar
 
@@ -183,7 +183,7 @@ Com um leitor de tela (VoiceOver, Narrador do Windows, NVDA, Orca), ao se mover 
 - `⌘0` mostra 100 %, `⌘⌥0` (**Ajustar**) o mapa inteiro na janela.
 - **Page Up** e **Page Down** avançam uma tela. `F6` leva o teclado à próxima área da janela, como a faixa de opções ou a barra de status, e `⇧F6` volta. No Windows e no Linux, a roda do mouse sobre a faixa de opções troca de guia.
 - **Zoom** abre uma janela com níveis fixos, mapa inteiro, seleção ou valor próprio; um clique na porcentagem da barra de status também. **100 %** mostra o mapa no tamanho original, **Mostrar seleção** aplica zoom aos tópicos selecionados.
-- **Ampliar** e **Reduzir** na guia Exibir, o controle da barra de status ou `⌘` mais a roda do mouse.
+- **Ampliar** e **Reduzir** na guia Exibir, o controle da barra de status ou `⌘` mais a roda do mouse. Todos avançam de dez em dez: de 87 % para 90 % e depois para 100 %.
 - A **velocidade de rolagem** do mouse e do trackpad e **Mover com um dedo na tela sensível ao toque** são definidas nas configurações, na parte de edição. Com dois dedos você aplica zoom na tela sensível ao toque.
 - Nas configurações você define se o mapa é ajustado à janela ao abrir. Isso apenas reduz o zoom: mapas pequenos aparecem em 100 %, para que os tamanhos de fonte pareçam os mesmos de um editor de texto. `⌘⌥0` pode ampliar mapas pequenos além disso.
 
@@ -686,7 +686,7 @@ Abaixo da pré-visualização você amplia e reduz a folha, mostra a largura da 
 - **Clicar com o botão direito ao digitar** numa palavra sublinhada mostra sugestões. Um clique numa delas substitui a palavra. Abaixo estão **Ignorar todas**, **Adicionar ao dicionário** e a área de transferência.
 - O Mindfrei usa os dicionários instalados no sistema (Hunspell, por exemplo do LibreOffice). No Mac também funciona sem eles: o próprio sistema verifica, como no Mail e nas Notas. O dicionário é escolhido em **Revisão › Idioma**. Palavras que você adiciona vão para o seu dicionário pessoal.
 - **Sinônimos:** clicar com o botão direito numa palavra ao digitar mostra outras com o mesmo significado; um clique a substitui. **Revisão › Sinônimos** (`⇧F7`) mostra todas. Se faltar o dicionário de sinônimos do seu idioma, baixe-o ali; depois, o Mindfrei procura apenas no seu computador.
-- **Contar palavras** informa os tópicos, palavras e caracteres do mapa inteiro ou dos tópicos selecionados. **Ler em voz alta** (`⌃⌥Espaço`) lê com a voz do sistema: o mapa inteiro se o tópico central estiver selecionado; caso contrário, os tópicos selecionados com seus subtópicos. O que está recolhido não é lido, a seleção acompanha a leitura e `Esc` a interrompe. O idioma é o de **Revisão › Idioma**. No Linux é preciso o pacote speech-dispatcher ou espeak-ng. A velocidade de leitura é ajustada em **Velocidade de leitura**.
+- **Contar palavras** (`⇧⌘G`) informa os tópicos, palavras e caracteres do mapa inteiro ou dos tópicos selecionados. O texto marcado ao digitar e as células marcadas de uma tabela são contados à parte. **Ler em voz alta** (`⌃⌥Espaço`) lê com a voz do sistema: o mapa inteiro se o tópico central estiver selecionado; caso contrário, os tópicos selecionados com seus subtópicos. O que está recolhido não é lido, a seleção acompanha a leitura e `Esc` a interrompe. O idioma é o de **Revisão › Idioma**. No Linux é preciso o pacote speech-dispatcher ou espeak-ng. A velocidade de leitura é ajustada em **Velocidade de leitura**.
 - **Correção automática:** ao digitar, `(c)` vira ©, `-->` vira → e “DOis” vira “Dois”. Aspas retas viram as do idioma do seu dicionário: `"sol"` vira “sol”. `⌘Z` logo em seguida restaura o que você digitou. Ela pode ser desligada em **Arquivo › Configurações › Ortografia**. Ali você também adiciona abreviaturas próprias, como `att` para “Atenciosamente”, e grafias que nunca são corrigidas.
 - **Verificar a acessibilidade** (guia Revisão) lista à esquerda o que outros podem ler mal: imagens sem texto alternativo, cores claras demais, texto muito pequeno e tópicos vazios. A lista diminui conforme você corrige.
 

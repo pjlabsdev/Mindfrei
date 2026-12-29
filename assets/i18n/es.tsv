@@ -4511,7 +4511,7 @@ Seitenende	Final de página
 Mit Gesamtzahl (Seite 1 von 3)	Con el total (página 1 de 3)
 Schrift-\nkopf	Cajetín
 Wörterbuch für die Rechtschreibprüfung wählen	Elegir el diccionario para la revisión ortográfica
-Punkte, Wörter und Zeichen der Map oder der Auswahl zählen	Contar temas, palabras y caracteres del mapa o de la selección
+Punkte, Wörter und Zeichen der Map oder der Auswahl zählen (⇧⌘G)	Contar temas, palabras y caracteres del mapa o de la selección (⇧⌘G)
 Kommentar mit Name und Datum an den ausgewählten Punkt hängen	Añadir un comentario con nombre y fecha al tema seleccionado
 Kommentar löschen, alle des Punkts, alle aufgelösten oder alle der Map	Eliminar el comentario, todos los del tema, todos los resueltos o todos los del mapa
 Zum vorigen Kommentar	Ir al comentario anterior
@@ -6112,3 +6112,8 @@ Dieser Punkt ist hier noch nicht angekommen	Este tema aún no ha llegado aquí
 Die anderen sehen Ihre Änderungen erst, wenn Sie speichern. Klicken schaltet AutoSpeichern ein.	Los demás solo ven sus cambios cuando guarda. Haga clic para activar el autoguardado.
 Person in der Statusleiste	Persona en la barra de estado
 Abfragen beim System	Consultas al sistema
+verschieden	varios
+Gemeinsame Tags, mit Komma trennen	Etiquetas comunes, separadas por comas
+Gilt nur für „{}“	Solo para «{}»
+Markierter Text	Texto seleccionado
+Markierte Zellen	Celdas seleccionadas

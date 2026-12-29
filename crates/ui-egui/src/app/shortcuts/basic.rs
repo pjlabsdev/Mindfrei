@@ -112,6 +112,9 @@ impl Mindfrei {
                 self.run("format.script.sub");
             }
         }
+        if hit(ctx, shift_cmd, Key::G) {
+            self.run("words.count");
+        }
         if hit(ctx, Modifiers::COMMAND, Key::G) {
             self.run("find");
         }

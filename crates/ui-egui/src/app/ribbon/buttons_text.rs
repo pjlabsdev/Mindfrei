@@ -2,6 +2,7 @@
 //! Schnellzugriff stehen können.
 
 use super::*;
+use crate::app::shared_look::given;
 use super::tab_start::spacing_menu;
 
 pub(in crate::app) fn case_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
@@ -16,8 +17,8 @@ pub(in crate::app) fn case_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 }
 
 pub(in crate::app) fn highlight_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let n = app.format_node();
-    let hl = small_menu(ui, k, Icon::Highlight, "", "Hervorhebung bzw. Füllung (auch „Keine Farbe“)", n.background.is_some(), app.gate("menu.highlight"));
+    let n = app.shared_node();
+    let hl = small_menu(ui, k, Icon::Highlight, "", "Hervorhebung bzw. Füllung (auch „Keine Farbe“)", given(n.background.as_deref()), app.gate("menu.highlight"));
     crate::app::syslook::popup(&hl).show(|ui| {
         ui.horizontal(|ui| {
             ui.add_space(6.0);
@@ -28,8 +29,8 @@ pub(in crate::app) fn highlight_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok)
 }
 
 pub(in crate::app) fn text_color_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let n = app.format_node();
-    let tc = small_menu(ui, k, Icon::TextColor, "", "Schriftfarbe", n.text_color.is_some(), app.gate("menu.fontColor"));
+    let n = app.shared_node();
+    let tc = small_menu(ui, k, Icon::TextColor, "", "Schriftfarbe", given(n.text_color.as_deref()), app.gate("menu.fontColor"));
     crate::app::syslook::popup(&tc).show(|ui| {
         app.color_menu(ui, ColorTarget::Sel("node.font", "color"), n.text_color.as_deref(), MenuOpts { auto: Some("Automatisch"), none: false, ..Default::default() });
     });
@@ -211,8 +212,8 @@ pub(in crate::app) const SHAPES: [(&str, &str); 25] = [
 ];
 
 pub(in crate::app) fn shape_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let n = app.s.map.nodes[app.s.sel].clone();
-    let sh = small_menu(ui, k, Icon::ShapeRounded, "Form", "Eigene Form dieses Themas: Ellipse, Raute, Sechseck, Wolke, Zettel …", n.prop(crate::model::P_SHAPE).is_some(), app.gate("menu.shape"));
+    let n = app.shared_node();
+    let sh = small_menu(ui, k, Icon::ShapeRounded, "Form", "Eigene Form dieses Themas: Ellipse, Raute, Sechseck, Wolke, Zettel …", given(n.prop(crate::model::P_SHAPE)), app.gate("menu.shape"));
     let own = n.prop(crate::model::P_SHAPE).map(String::from);
     crate::app::syslook::popup(&sh).show(|ui| {
         // dreispaltig, damit die Liste ohne Rollen auf den Bildschirm passt
@@ -234,35 +235,34 @@ pub(in crate::app) fn shape_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 }
 
 pub(in crate::app) fn border_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let n = app.s.map.nodes[app.s.sel].clone();
+    let n = app.shared_node();
     let border = crate::more::kv(n.prop(crate::model::P_BORDER));
     let b = small_menu(ui, k, Icon::ShapeRect, "Formkontur", "Farbe, Stärke und Strichart der Linie um das Thema", !border.is_empty(), app.gate("menu.border"));
     crate::app::syslook::popup(&b).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| stroke_menu(app, ui, "node.border", &border, true));
 }
 
 pub(in crate::app) fn fill_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let n = app.s.map.nodes[app.s.sel].clone();
+    let n = app.shared_node();
     let fill = crate::more::kv(n.prop(crate::model::P_FILL));
     let f = small_menu(ui, k, Icon::Shading, "Fülleffekt", "Farbe, Farbverlauf und Muster des Themas", n.background.is_some() || !fill.is_empty(), app.gate("menu.fill"));
     crate::app::syslook::popup(&f).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| fill_menu(app, ui, &fill));
 }
 
 pub(in crate::app) fn topic_effects_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let n = &app.s.map.nodes[app.s.sel];
-    let on = app.is_on("node.shadow") || mindfrei_core::effects::Glow::of(n).is_some();
+    let on = app.is_on("node.shadow") || app.shared_glow().flatten().is_some();
     let b = small_menu(ui, k, Icon::Shadow, "Formeffekte", "Schatten und Leuchten des Themas", on, app.gate("menu.topicEffects"));
     crate::app::syslook::popup(&b).show(|ui| effects_menu(app, ui));
 }
 
 pub(in crate::app) fn topic_size_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let n = app.s.map.nodes[app.s.sel].clone();
+    let n = app.shared_node();
     let sized = n.prop(crate::model::P_WIDTH).is_some() || n.prop(crate::model::P_HEIGHT).is_some() || n.prop(crate::model::P_PADDING).is_some();
     let sz = small_menu(ui, k, Icon::TopicSize, "Größe", "Feste Textbreite, Mindesthöhe und Innenrand", sized, app.gate("menu.topicSize"));
     crate::app::syslook::popup(&sz).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| size_menu(app, ui, &n));
 }
 
 pub(in crate::app) fn branch_line_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let n = app.s.map.nodes[app.s.sel].clone();
+    let n = app.shared_node();
     let line = crate::more::kv(n.prop(crate::model::P_LINE));
     let l = small_menu(ui, k, Icon::LineCurve, "Astlinie", "Stärke, Strichart und Pfeil der Linie zu diesem Thema", !line.is_empty(), app.gate("menu.branchLine"));
     crate::app::syslook::popup(&l).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| stroke_menu(app, ui, "node.line", &line, false));
@@ -281,9 +281,8 @@ pub(in crate::app) fn copy_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 
 /// Farbe des Hauptasts; im Menüband stehen die Farben offen im Register Format.
 pub(in crate::app) fn branch_color_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let branch = app.s.map.branch_of(app.s.sel).unwrap_or(app.s.sel);
-    let cur = app.s.map.nodes[branch].color.clone();
-    let b = small_menu(ui, k, Icon::Marker, "Astfarbe", "Farbe des Hauptasts mit allen Unterpunkten", cur.is_some(), app.gate("menu.branchColor"));
+    let cur = app.shared_branch_color();
+    let b = small_menu(ui, k, Icon::Marker, "Astfarbe", "Farbe des Hauptasts mit allen Unterpunkten", given(cur.as_deref()), app.gate("menu.branchColor"));
     crate::app::syslook::popup(&b).show(|ui| app.color_menu(ui, ColorTarget::Sel("format.branchColor", "color"), cur.as_deref(), MenuOpts { auto: Some("Automatisch"), none: true, ..Default::default() }));
 }
 

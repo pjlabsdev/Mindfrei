@@ -106,6 +106,7 @@ pub(crate) const SHORTCUT_GROUPS: &[(&str, &[(&str, &str)])] = &[
             ("⇧F4", "Weitersuchen"),
             ("F7", "Rechtschreibung prüfen"),
             ("⇧F7", "Synonyme"),
+            ("⇧⌘G", "Wörter zählen"),
             ("⌃⌥Leertaste", "Laut vorlesen"),
         ],
     ),

@@ -4511,7 +4511,7 @@ Seitenende	Bas de page
 Mit Gesamtzahl (Seite 1 von 3)	Avec le total (page 1 sur 3)
 Schrift-\nkopf	Cartouche
 Wörterbuch für die Rechtschreibprüfung wählen	Choisir le dictionnaire du correcteur orthographique
-Punkte, Wörter und Zeichen der Map oder der Auswahl zählen	Compter les sujets, mots et caractères de la carte ou de la sélection
+Punkte, Wörter und Zeichen der Map oder der Auswahl zählen (⇧⌘G)	Compter les sujets, mots et caractères de la carte ou de la sélection (⇧⌘G)
 Kommentar mit Name und Datum an den ausgewählten Punkt hängen	Joindre un commentaire avec nom et date au sujet sélectionné
 Kommentar löschen, alle des Punkts, alle aufgelösten oder alle der Map	Supprimer le commentaire, tous ceux du sujet, tous les résolus ou tous ceux de la carte
 Zum vorigen Kommentar	Aller au commentaire précédent
@@ -6112,3 +6112,8 @@ Dieser Punkt ist hier noch nicht angekommen	Ce sujet n’est pas encore arrivé 
 Die anderen sehen Ihre Änderungen erst, wenn Sie speichern. Klicken schaltet AutoSpeichern ein.	Les autres ne voient vos modifications qu’après l’enregistrement. Cliquez pour activer l’enregistrement automatique.
 Person in der Statusleiste	Personne dans la barre d’état
 Abfragen beim System	Requêtes au système
+verschieden	variable
+Gemeinsame Tags, mit Komma trennen	Étiquettes communes, séparées par des virgules
+Gilt nur für „{}“	Uniquement pour « {} »
+Markierter Text	Texte sélectionné
+Markierte Zellen	Cellules sélectionnées

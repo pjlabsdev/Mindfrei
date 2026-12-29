@@ -35,6 +35,11 @@ pub(super) fn comment_key(ctx: &egui::Context) -> bool {
     ctx.input_mut(|i| exact::take(i, m, Key::M) || (MAC && exact::take(i, m, Key::A)))
 }
 
+/// Kennung des Eingabefelds am Punkt in der Mindmap.
+pub(super) fn topic_field() -> egui::Id {
+    egui::Id::unique("pj_topic_text")
+}
+
 impl Mindfrei {
     /// Während im Punkt geschrieben wird: Schrift ändern, ohne das Schreiben zu beenden; ⌘K
     /// übernimmt den Text und führt zum Link.

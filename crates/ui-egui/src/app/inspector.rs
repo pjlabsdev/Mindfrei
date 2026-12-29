@@ -14,6 +14,7 @@ mod plan;
 mod size;
 mod text;
 mod title_block;
+mod together;
 mod topic;
 
 #[cfg(test)]
@@ -21,6 +22,7 @@ pub(super) use parts::open_all;
 pub(super) use effects::{shadow_preset, GLOWS, SHADOWS};
 pub(super) use pages::Page;
 pub(super) use parts::land;
+pub(super) use together::SharedDraft;
 use parts::{caption, colors, line, number, pane_head, row, scroll, section, Sec, LABEL};
 
 impl Mindfrei {
@@ -70,7 +72,7 @@ impl Mindfrei {
             Page::Size => self.size_page(ui, id),
             Page::Picture => self.picture_page(ui, id),
             Page::Font => self.text_page(ui, id),
-            Page::TextBox => self.text_box_page(ui, id),
+            Page::TextBox => self.text_box_page(ui),
             Page::Content => {
                 self.arrow_section(ui);
                 self.content_section(ui, id);

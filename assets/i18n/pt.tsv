@@ -4511,7 +4511,7 @@ Seitenende	Fim da página
 Mit Gesamtzahl (Seite 1 von 3)	Com o total (página 1 de 3)
 Schrift-\nkopf	Carimbo
 Wörterbuch für die Rechtschreibprüfung wählen	Escolher o dicionário para a verificação ortográfica
-Punkte, Wörter und Zeichen der Map oder der Auswahl zählen	Contar tópicos, palavras e caracteres do mapa ou da seleção
+Punkte, Wörter und Zeichen der Map oder der Auswahl zählen (⇧⌘G)	Contar tópicos, palavras e caracteres do mapa ou da seleção (⇧⌘G)
 Kommentar mit Name und Datum an den ausgewählten Punkt hängen	Anexar um comentário com nome e data ao tópico selecionado
 Kommentar löschen, alle des Punkts, alle aufgelösten oder alle der Map	Excluir o comentário, todos os do tópico, todos os resolvidos ou todos os do mapa
 Zum vorigen Kommentar	Ir para o comentário anterior
@@ -6112,3 +6112,8 @@ Dieser Punkt ist hier noch nicht angekommen	Este tópico ainda não chegou aqui
 Die anderen sehen Ihre Änderungen erst, wenn Sie speichern. Klicken schaltet AutoSpeichern ein.	Os outros só veem suas alterações depois que você salva. Clique para ativar o salvamento automático.
 Person in der Statusleiste	Pessoa na barra de status
 Abfragen beim System	Consultas ao sistema
+verschieden	vários
+Gemeinsame Tags, mit Komma trennen	Etiquetas comuns, separadas por vírgulas
+Gilt nur für „{}“	Só para “{}”
+Markierter Text	Texto selecionado
+Markierte Zellen	Células selecionadas

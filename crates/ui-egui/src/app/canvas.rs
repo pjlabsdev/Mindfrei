@@ -1033,6 +1033,7 @@ impl Mindfrei {
                 let out = ui.put(
                     r,
                     egui::TextEdit::multiline(&mut e.text)
+                        .id(writing::topic_field())
                         .font(font)
                         .text_color(edit_fg)
                         .layouter(&mut layouter)

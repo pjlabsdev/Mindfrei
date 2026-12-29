@@ -8,6 +8,24 @@ use super::*;
 
 pub(super) type Setup = fn(&mut Probe);
 
+/// Formatbereich für zwei Punkte, deren Farben, Linien, Effekte und Größen sich unterscheiden.
+fn differs(p: &mut Probe, page: inspector::Page) {
+    let ids = [p.app.s.sel, p.app.s.map.root];
+    for (id, color, n) in [(ids[0], "#2f6db5", 2), (ids[1], "#c8453b", 5)] {
+        for (cmd, params) in [
+            ("node.fill", json!({"id": id, "color": color, "gradient": "vertical", "transparency": n * 10})),
+            ("node.border", json!({"id": id, "color": color, "width": n})),
+            ("node.shadow", json!({"id": id, "shadow": true, "color": color, "distance": n, "blur": 8})),
+            ("node.glow", json!({"id": id, "color": color, "size": n * 5})),
+            ("node.size", json!({"id": id, "width": n * 60, "padding": n * 4})),
+        ] {
+            p.app.exec(cmd, params);
+        }
+    }
+    p.app.multi.insert(ids[1]);
+    format_pane(p, page);
+}
+
 /// Fenster für zwei Punkte, die sich in allem unterscheiden.
 fn different(p: &mut Probe, id: &str) {
     let other = p.app.s.map.root;
@@ -286,6 +304,9 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
     ("Absatz", |p| cmd(p, "dialog.paragraph")),
     ("Schriftart, verschiedene Punkte", |p| different(p, "dialog.font")),
     ("Absatz, verschiedene Punkte", |p| different(p, "dialog.paragraph")),
+    ("Formatbereich Füllung, verschiedene Punkte", |p| differs(p, inspector::Page::Fill)),
+    ("Formatbereich Effekte, verschiedene Punkte", |p| differs(p, inspector::Page::Effects)),
+    ("Formatbereich Größe, verschiedene Punkte", |p| differs(p, inspector::Page::Size)),
     ("Formatbereich Füllung und Linie", |p| format_pane(p, inspector::Page::Fill)),
     ("Formatbereich Verlauf", |p| {
         let id = p.app.s.sel;

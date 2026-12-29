@@ -14,7 +14,7 @@ pub(super) fn tab_review(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 app.run("review.synonyms");
             }
             spell_language_button(app, ui, k);
-            if small(ui, k, Icon::WordCount, "Wörter zählen", "Punkte, Wörter und Zeichen der Map oder der Auswahl zählen", false, true).clicked() {
+            if small(ui, k, Icon::WordCount, "Wörter zählen", "Punkte, Wörter und Zeichen der Map oder der Auswahl zählen (⇧⌘G)", false, true).clicked() {
                 app.run("words.count");
             }
         });

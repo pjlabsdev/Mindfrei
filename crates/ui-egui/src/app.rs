@@ -55,6 +55,7 @@ mod colors_ui;
 mod spell_ui;
 mod review_ui;
 mod speech_ui;
+mod shared_look;
 mod side;
 mod sheet_insert;
 mod sheet_ui;
@@ -343,6 +344,8 @@ pub struct Mindfrei {
     replace: Option<(String, String)>,
     focus_task: bool,
     date_typing: Option<date_field::DateTyping>,
+    /// Eingabe für mehrere ausgewählte Punkte, noch nicht übernommen
+    shared_draft: Option<inspector::SharedDraft>,
     replace_case: bool,
     replace_word: bool,
     replace_pattern: bool,

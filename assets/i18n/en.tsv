@@ -4511,7 +4511,7 @@ Seitenende	Bottom of page
 Mit Gesamtzahl (Seite 1 von 3)	With total (page 1 of 3)
 Schrift-\nkopf	Title\nblock
 Wörterbuch für die Rechtschreibprüfung wählen	Choose the dictionary for the spelling check
-Punkte, Wörter und Zeichen der Map oder der Auswahl zählen	Count topics, words and characters of the map or the selection
+Punkte, Wörter und Zeichen der Map oder der Auswahl zählen (⇧⌘G)	Count topics, words and characters of the map or the selection (⇧⌘G)
 Kommentar mit Name und Datum an den ausgewählten Punkt hängen	Attach a comment with name and date to the selected topic
 Kommentar löschen, alle des Punkts, alle aufgelösten oder alle der Map	Delete the comment, all of the topic, all resolved ones or all in the map
 Zum vorigen Kommentar	Go to the previous comment
@@ -6112,3 +6112,8 @@ Dieser Punkt ist hier noch nicht angekommen	This topic has not arrived here yet
 Die anderen sehen Ihre Änderungen erst, wenn Sie speichern. Klicken schaltet AutoSpeichern ein.	Others see your changes only after you save. Click to turn on AutoSave.
 Person in der Statusleiste	Person in the status bar
 Abfragen beim System	System queries
+verschieden	varies
+Gemeinsame Tags, mit Komma trennen	Shared tags, separated by commas
+Gilt nur für „{}“	Only for “{}”
+Markierter Text	Selected text
+Markierte Zellen	Selected cells

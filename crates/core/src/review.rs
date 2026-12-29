@@ -29,6 +29,15 @@ pub struct Counts {
     pub chars_with_spaces: usize,
 }
 
+impl Counts {
+    /// Zählt `t` dazu.
+    pub fn add(&mut self, t: &str) {
+        self.words += t.split_whitespace().filter(|w| w.chars().any(char::is_alphanumeric)).count();
+        self.chars += t.chars().filter(|c| !c.is_whitespace()).count();
+        self.chars_with_spaces += t.chars().filter(|c| !matches!(c, '\n' | '\r')).count();
+    }
+}
+
 fn hit(id: NodeId, field: &str, text: &str, (a, b): (usize, usize)) -> Hit {
     let flat = |s: &str| s.replace(['\n', '\t', '\u{2028}'], " ");
     let from = text[..a].char_indices().rev().nth(AROUND - 1).map_or(0, |(i, _)| i);
@@ -82,11 +91,7 @@ impl Map {
         let marked = self.has_changes();
         let ids: Vec<NodeId> = ids.iter().copied().filter(|&i| self.nodes.get(i).is_some() && (!marked || stays(i))).collect();
         let mut c = Counts { topics: ids.len(), ..Default::default() };
-        let mut add = |t: &str| {
-            c.words += t.split_whitespace().filter(|w| w.chars().any(char::is_alphanumeric)).count();
-            c.chars += t.chars().filter(|c| !c.is_whitespace()).count();
-            c.chars_with_spaces += t.chars().filter(|c| !matches!(c, '\n' | '\r')).count();
-        };
+        let mut add = |t: &str| c.add(t);
         for n in ids.iter().map(|&id| &self.nodes[id]) {
             add(&n.text);
             for cell in n.table.iter().flat_map(|t| t.iter().flatten()) {

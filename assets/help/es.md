@@ -125,7 +125,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 - `⌘A` selecciona todo, `⇧⌘A` todos los temas del mismo nivel, `⌘⌥A` el nivel siguiente, `⌥A` todos los temas del mismo tipo.
 - `⇧` más las flechas amplía la selección tema por tema; un paso atrás quita el último. `⌘Inicio` va al tema central y `⌘Fin` al último tema.
 - **Inicio › Seleccionar** ofrece además: seleccionar rama, invertir selección, todos los temas libres, todos los temas con contorno, resumen, globo, nota y más.
-- Lo que haga con varios temas seleccionados (fuente, color, eliminar…) se aplica a todos a la vez.
+- Lo que haga con varios temas seleccionados (fuente, color, eliminar…) se aplica a todos a la vez. También las fechas, el responsable, el progreso y las etiquetas en **Propiedades**: lo que difiere aparece como «varios» y lo que escriba vale para todos. El texto, la nota y el enlace son propios de cada tema. **Dar formato al tema** y los menús de color, línea, efectos y tamaño muestran solo lo que todos comparten; lo que difiere queda vacío hasta que elija algo.
 
 ## Mover y volver a colgar
 
@@ -183,7 +183,7 @@ Con un lector de pantalla (VoiceOver, Narrador de Windows, NVDA, Orca), al mover
 - `⌘0` muestra el 100 %, `⌘⌥0` (**Ajustar**) todo el mapa en la ventana.
 - **Re Pág** y **Av Pág** avanzan una pantalla. `F6` lleva el teclado a la siguiente zona de la ventana, como la cinta de opciones o la barra de estado, y `⇧F6` vuelve. En Windows y Linux la rueda del ratón sobre la cinta cambia de pestaña.
 - **Zoom** abre una ventana con niveles fijos, todo el mapa, la selección o un valor propio; también un clic en el porcentaje de la barra de estado. **100 %** muestra el mapa a su tamaño original, **Mostrar selección** hace zoom sobre los temas seleccionados.
-- **Acercar** y **Alejar** en la pestaña Vista, el control de la barra de estado o `⌘` más la rueda del ratón.
+- **Acercar** y **Alejar** en la pestaña Vista, el control de la barra de estado o `⌘` más la rueda del ratón. Todos avanzan de diez en diez: del 87 % al 90 % y luego al 100 %.
 - La **velocidad de desplazamiento** del ratón y del panel táctil y **Desplazar con un dedo en la pantalla táctil** se ajustan en la configuración, en la sección de edición. Con dos dedos se hace zoom en la pantalla táctil.
 - En la configuración decide si un mapa se ajusta a la ventana al abrirlo. Así solo se reduce: los mapas pequeños aparecen al 100 %, para que los tamaños de letra se vean como en un procesador de textos. `⌘⌥0` puede ampliar los mapas pequeños más allá.
 
@@ -686,7 +686,7 @@ Debajo de la vista previa puede ampliar y reducir la hoja, mostrarla al ancho de
 - **Clic derecho al escribir** sobre una palabra subrayada muestra sugerencias. Un clic en una de ellas sustituye la palabra. Debajo están **Omitir todas**, **Agregar al diccionario** y el portapapeles.
 - Mindfrei usa los diccionarios instalados en el sistema (Hunspell, por ejemplo de LibreOffice). En Mac también funciona sin ellos: entonces revisa el propio sistema, como en Mail y Notas. El diccionario se elige en **Revisar › Idioma**. Las palabras que añade van a su diccionario personal.
 - **Sinónimos:** un clic derecho en una palabra al escribir muestra otras con el mismo significado; un clic la sustituye. **Revisar › Sinónimos** (`⇧F7`) las muestra todas. Si falta el diccionario de sinónimos de su idioma, descárguelo allí; después, Mindfrei solo busca en su equipo.
-- **Contar palabras** indica los temas, palabras y caracteres de todo el mapa o de los temas seleccionados. **Leer en voz alta** (`⌃⌥Espacio`) lee con la voz del sistema: todo el mapa si está seleccionado el tema central; si no, los temas seleccionados con sus subtemas. Lo contraído no se lee, la selección avanza con la lectura y `Esc` la detiene. El idioma es el de **Revisar › Idioma**. En Linux hace falta el paquete speech-dispatcher o espeak-ng. La velocidad de lectura se ajusta en **Velocidad de lectura**.
+- **Contar palabras** (`⇧⌘G`) indica los temas, palabras y caracteres de todo el mapa o de los temas seleccionados. El texto marcado al escribir y las celdas marcadas de una tabla se cuentan por separado. **Leer en voz alta** (`⌃⌥Espacio`) lee con la voz del sistema: todo el mapa si está seleccionado el tema central; si no, los temas seleccionados con sus subtemas. Lo contraído no se lee, la selección avanza con la lectura y `Esc` la detiene. El idioma es el de **Revisar › Idioma**. En Linux hace falta el paquete speech-dispatcher o espeak-ng. La velocidad de lectura se ajusta en **Velocidad de lectura**.
 - **Autocorrección:** al escribir, `(c)` se convierte en ©, `-->` en → y «DOs» en «Dos». Las comillas rectas pasan a ser las del idioma de su diccionario: `"sol"` se convierte en “sol”. `⌘Z` justo después restaura lo escrito. Se desactiva en **Archivo › Configuración › Ortografía**. Allí también se añaden abreviaturas propias, como `atte` para «Atentamente», y formas que nunca se corrigen.
 - **Comprobar la accesibilidad** (pestaña Revisar) muestra a la izquierda lo que otros pueden leer mal: imágenes sin texto alternativo, colores demasiado claros, texto muy pequeño y temas vacíos. La lista se acorta a medida que lo corrige.
 

@@ -24,6 +24,12 @@ impl Mindfrei {
     pub(super) fn content_section(&mut self, ui: &mut Ui, id: NodeId) {
         let sec = Sec { reveal: self.focus_note || self.focus_link, ..Sec::open() };
         section(ui, "Text und Notiz", sec, |ui| {
+            // Text, Notiz und Link hat jeder Punkt für sich
+            if self.targets().len() > 1 {
+                let name = self.s.map.nodes[id].text.lines().next().unwrap_or("").to_string();
+                ui.label(egui::RichText::new(crate::i18n::trf("Gilt nur für „{}“", &[&name])).size(12.0).weak());
+                ui.add_space(4.0);
+            }
             caption(ui, "Text");
             let mut text = self.s.map.nodes[id].text.clone();
             let r = ui.add(TextEdit::multiline(&mut text).desired_rows(2).desired_width(f32::INFINITY));

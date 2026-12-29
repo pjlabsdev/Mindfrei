@@ -11,7 +11,7 @@ use serde_json::Value as Json;
 
 mod align_tile;
 mod canvas;
-mod cells;
+pub(in crate::app) mod cells;
 mod dialogs;
 mod dialogs_text;
 mod draw_tool;

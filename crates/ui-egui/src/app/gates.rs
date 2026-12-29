@@ -192,7 +192,9 @@ impl Mindfrei {
             "find.next" | "find.prev" => gate(!self.search.trim().is_empty(), "Zuerst mit „Suchen“ einen Text eingeben").and(!self.hits.is_empty(), "Der gesuchte Text kommt in der Map nicht vor"),
             "comment.prev" | "comment.next" | "comment.deleteAll" => gate(m.nodes.iter().any(|n| n.alive && n.has_comments()), NO_COMMENT),
             "comment.deleteResolved" => gate(m.nodes.iter().any(|n| n.alive && n.has_comments()), NO_COMMENT).and(m.all_threads().iter().any(|t| t.resolved()), "Die Map hat keine aufgelösten Kommentare"),
-            "comment.delete" | "comment.deleteTopic" | "comment.resolve" => gate(n.has_comments(), NO_TOPIC_COMMENT),
+            // gilt allen ausgewählten, nicht nur dem zuletzt gewählten
+            "comment.deleteTopic" => gate(self.targets().iter().any(|&i| m.nodes[i].has_comments()), NO_TOPIC_COMMENT),
+            "comment.delete" | "comment.resolve" => gate(n.has_comments(), NO_TOPIC_COMMENT),
             "comment.reply" | "comment.edit" => gate(n.has_comments(), NO_TOPIC_COMMENT).and(self.current_thread().is_none_or(|t| !t.resolved()), THREAD_CLOSED),
             "track.accept" | "track.reject" | "track.next" | "track.prev" => gate(m.has_changes(), NO_CHANGE),
             "track.acceptAll" | "track.rejectAll" | "track.acceptAllStop" | "track.rejectAllStop" => gate(m.has_changes() || m.changes_elsewhere() > 0, NO_CHANGE),

@@ -316,7 +316,12 @@ impl<N: Numeric> Widget for Slider<'_, N> {
             };
             let x0 = rect.left() + thumb_r;
             let x1 = rect.right() - thumb_r;
-            let mut v = self.value.to_f64();
+            // NaN: verschiedene Werte; der Regler steht dann am Anfang bzw. bei 0
+            let was = match self.value.to_f64() {
+                v if v.is_nan() => 0.0f64.clamp(self.lo, self.hi),
+                v => v,
+            };
+            let mut v = was;
             if let Some(p) = resp.interact_pointer_pos() {
                 if resp.dragged() || resp.clicked() || resp.drag_started() {
                     v = self.value_at(((p.x - x0) / (x1 - x0).max(1.0)) as f64);
@@ -329,7 +334,8 @@ impl<N: Numeric> Widget for Slider<'_, N> {
                     v = (v + d * step).clamp(self.lo, self.hi);
                 }
             }
-            if v != self.value.to_f64() {
+            let picked = self.value.to_f64().is_nan() && (resp.clicked() || resp.dragged());
+            if v != was || picked {
                 *self.value = N::from_f64(v);
                 resp.mark_changed();
             }
@@ -382,7 +388,10 @@ impl<N: Numeric> Widget for Slider<'_, N> {
                     };
                     let moved = super::arrow_keys(ui, &mut *self.value, step, self.lo..=self.hi);
                     let (lo, hi, by, decimals, suffix) = (self.lo, self.hi, self.step, self.decimals, self.suffix.clone());
-                    let mut r = super::typed(ui, &mut *self.value, |v| {
+                    let mut r = if self.value.to_f64().is_nan() {
+                        super::spin::blank(ui, &mut *self.value, lo, |dv| dv.custom_parser(crate::i18n::parse_number).range(lo..=hi).clip_text(true))
+                    } else {
+                        super::typed(ui, &mut *self.value, |v| {
                         let mut dv = super::number_field(v).range(N::from_f64(lo)..=N::from_f64(hi)).suffix(suffix).clip_text(true);
                         if let Some(d) = decimals {
                             dv = dv.fixed_decimals(d);
@@ -391,7 +400,8 @@ impl<N: Numeric> Widget for Slider<'_, N> {
                             dv = dv.speed(by / 4.0);
                         }
                         dv
-                    });
+                        })
+                    };
                     if moved {
                         r.mark_changed();
                     }
