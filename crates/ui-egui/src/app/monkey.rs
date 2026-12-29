@@ -49,9 +49,17 @@ fn sample() -> Map {
 }
 
 /// Der Inhalt, wie er gespeichert würde. Ohne eigenen Schritt gehen Aufklappen (auch durch die Suche) und
-/// das Einschalten der Nachverfolgung.
+/// das Einschalten der Nachverfolgung. Speichern gibt jedem Punkt eine Kennung, die danach bleibt.
 fn plain(m: &Map) -> String {
-    crate::mm::write(m).replace(" FOLDED=\"true\"", "").replace(" MINDFREI_TRACK=\"true\"", "")
+    let mut m = m.clone();
+    for (i, n) in m.nodes.iter_mut().enumerate() {
+        // Beziehungen nennen ihr Ziel mit der Kennung
+        n.uid = format!("ID_{i}");
+    }
+    let text = crate::mm::write(&m).replace(" FOLDED=\"true\"", "").replace(" MINDFREI_TRACK=\"true\"", "");
+    let mut parts = text.split(" ID=\"ID_");
+    let first = parts.next().unwrap_or_default().to_string();
+    parts.fold(first, |all, p| all + p.split_once('"').map_or(p, |(_, rest)| rest))
 }
 
 /// Alles rückgängig ergibt den Anfang, alles wiederholt den jetzigen Stand.
