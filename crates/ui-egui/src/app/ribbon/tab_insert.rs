@@ -102,7 +102,8 @@ pub(super) fn tab_insert(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 pub(super) fn tab_format(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     group(ui, k, "Astfarbe", |ui| {
         let all = ui.gated(app.gate("format.branchColor"), "Astfarbe", |ui| {
-            let branch = app.s.map.branch_of(app.s.sel).unwrap_or(app.s.sel);
+            // Äste mit verschiedenen Farben: nichts ist hervorgehoben
+            let cur = app.shared_branch_color();
             let palette = app.branch_choices();
             ui.vertical(|ui| {
                 ui.spacing_mut().item_spacing = vec2(1.0, 3.0);
@@ -110,7 +111,7 @@ pub(super) fn tab_format(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                     ui.horizontal(|ui| {
                         for &c in row {
                             let hex = to_hex(c);
-                            let current = app.s.map.nodes[branch].color.as_deref().is_some_and(|s| s.eq_ignore_ascii_case(&hex));
+                            let current = cur.as_deref().is_some_and(|s| s.eq_ignore_ascii_case(&hex));
                             if swatch(ui, c, current, &hex).clicked() {
                                 app.exec_sel("format.branchColor", serde_json::json!({"color": hex}));
                             }
@@ -118,14 +119,14 @@ pub(super) fn tab_format(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                     });
                 }
                 ui.horizontal(|ui| {
-                    if swatch_none(ui, crate::theme::is_no_color(app.s.map.nodes[branch].color.as_deref()))
+                    if swatch_none(ui, crate::theme::is_no_color(cur.as_deref()))
                         .tip(crate::i18n::tr("Neutrale Linien, Hauptthema ohne Füllung"))
                         .clicked()
                     {
                         app.exec_sel("format.branchColor", serde_json::json!({"color": crate::theme::NO_COLOR}));
                     }
-                    app.branch_wheel(ui, branch);
-                    if small(ui, k, Icon::AutoColor, "Automatisch", "Farbe aus dem Thema verwenden", app.s.map.nodes[branch].color.is_none(), app.gate("format.branchColor")).clicked() {
+                    app.branch_wheel(ui, cur.as_deref());
+                    if small(ui, k, Icon::AutoColor, "Automatisch", "Farbe aus dem Thema verwenden", cur.is_none(), app.gate("format.branchColor")).clicked() {
                         app.exec_sel("format.branchColor", serde_json::json!({"color": null}));
                     }
                 });

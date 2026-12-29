@@ -56,8 +56,9 @@ impl Mindfrei {
     pub(super) fn run_content(&mut self, id: &str) -> bool {
         match id {
             "node.remindEdit" => {
-                let cur = self.s.map.nodes[self.s.sel].prop(crate::model::P_REMIND).map(String::from);
-                self.content.edit = Some(crate::i18n::date(&cur.unwrap_or_else(tomorrow_nine)));
+                // verschiedene Zeiten: Das Feld bleibt leer, damit „OK“ nicht ungesehen eine davon allen gibt
+                let cur = self.common(|a, i| a.s.map.nodes[i].prop(crate::model::P_REMIND).map(String::from));
+                self.content.edit = Some(cur.map(|t| crate::i18n::date(&t.unwrap_or_else(tomorrow_nine))).unwrap_or_default());
             }
             "tags.groupsEdit" => {
                 let g = mindfrei_core::content::tag_groups(&self.s.map);

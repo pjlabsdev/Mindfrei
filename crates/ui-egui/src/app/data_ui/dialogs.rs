@@ -11,7 +11,7 @@ use mindfrei_core::series;
 
 pub(super) enum Dlg {
     Sums(Vec<Sum>),
-    Value { ids: Vec<NodeId>, name: String, value: String },
+    Value { ids: Vec<NodeId>, name: String, value: Option<String> },
     Series { ids: Vec<NodeId>, count: usize },
     /// Name der neuen Ansicht oder der, die ihn bekommt
     ViewName { old: Option<String>, name: String, error: Option<String> },
@@ -56,12 +56,19 @@ impl Mindfrei {
     pub(super) fn open_value(&mut self) {
         self.commit_edit();
         let ids = self.targets();
-        let n = &self.s.map.nodes[self.s.sel];
         // der erste Name, der an diesem Punkt oder in der Map schon vorkommt
         let names = filter::choices(&self.s.map).numbers;
         let name = rollup::of(&self.s.map).into_iter().map(|s| s.name).chain(names.into_iter().map(|x| x.0)).find(|x| !x.is_empty()).unwrap_or_else(|| tr("Kosten").into());
-        let value = n.attr(&name).unwrap_or_default().to_string();
+        let value = self.shared_value(&ids, &name);
         self.data.dlg = Some(Dlg::Value { ids, name, value });
+    }
+
+    /// Der Wert der Punkte; `None`, wenn sie sich unterscheiden: Das Feld bleibt leer, und „OK“ lässt
+    /// ihnen ihre Werte, solange niemand etwas eingibt.
+    fn shared_value(&self, ids: &[NodeId], name: &str) -> Option<String> {
+        let mut all = ids.iter().map(|&i| self.s.map.nodes[i].attr(name).unwrap_or_default());
+        let first = all.next().unwrap_or_default();
+        all.all(|v| v == first).then(|| first.to_string())
     }
 
     pub(super) fn open_series(&mut self) {
@@ -168,7 +175,7 @@ impl Mindfrei {
         (!r.cancel).then_some(Dlg::Sums(v))
     }
 
-    fn value_window(&mut self, ctx: &egui::Context, ids: Vec<NodeId>, mut name: String, mut value: String) -> Option<Dlg> {
+    fn value_window(&mut self, ctx: &egui::Context, ids: Vec<NodeId>, mut name: String, mut value: Option<String>) -> Option<Dlg> {
         let names: Vec<String> = filter::choices(&self.s.map).numbers.into_iter().map(|n| n.0).collect();
         let title = if ids.len() > 1 { trf("Wert für {} Punkte", &[&ids.len()]) } else { tr("Wert eintragen").to_string() };
         let ready = gate(!name.trim().is_empty(), "Zuerst einen Namen eingeben, etwa „Kosten“");
@@ -190,22 +197,31 @@ impl Mindfrei {
                     });
                 }
                 if changed {
-                    if let Some(v) = self.s.map.nodes[self.s.sel].attr(name.trim()) {
-                        value = v.to_string();
+                    // ein neuer Name behält, was schon eingegeben ist
+                    let own = self.shared_value(&ids, name.trim());
+                    if own.as_deref() != Some("") {
+                        value = own;
                     }
                 }
             });
             syslook::field_row(ui, |ui| {
                 syslook::field_label(ui, w, tr("Wert:"));
-                let f = ui.add(TextEdit::singleline(&mut value).desired_width(170.0).char_limit(200));
+                let mut text = value.clone().unwrap_or_default();
+                let hint = if value.is_some() { "" } else { tr("verschieden") };
+                let f = ui.add(TextEdit::singleline(&mut text).hint_text(hint).desired_width(170.0).char_limit(200));
+                if f.changed() {
+                    value = Some(text);
+                }
                 dialog::first_field(ui, &f);
             });
             ui.add_space(4.0);
             dialog::hint(ui, tr("Leer entfernt den Wert. Als Summe am Ast erscheint er mit „Hochrechnen“."));
         });
         if r.is("OK") {
-            let v = Some(value.trim()).filter(|v| !v.is_empty());
-            self.exec_for(&ids, "node.attribute", json!({"name": name.trim(), "value": v}));
+            if let Some(value) = value {
+                let v = Some(value.trim()).filter(|v| !v.is_empty());
+                self.exec_for(&ids, "node.attribute", json!({"name": name.trim(), "value": v}));
+            }
             return None;
         }
         (!r.cancel).then_some(Dlg::Value { ids, name, value })

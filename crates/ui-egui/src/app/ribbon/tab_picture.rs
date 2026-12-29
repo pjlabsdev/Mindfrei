@@ -128,15 +128,15 @@ pub(super) fn slider(app: &mut Mindfrei, ui: &mut Ui, cmd: &str, label: &str, ke
     }
 }
 
-/// Höhe und Breite des Bilds
+/// Höhe und Breite des Bilds; bei mehreren Bildern gilt eine Zahl für alle.
 pub(super) fn size_fields(app: &mut Mindfrei, ui: &mut Ui) {
-    let (w, h) = draw::image_box(&app.s.map, app.s.sel, &app.images).unwrap_or((0.0, 0.0));
-    size_field(app, ui, "Höhe", h);
-    size_field(app, ui, "Breite", w);
+    let sizes: Vec<(NodeId, (f32, f32))> = app.meant("image.scale").into_iter().filter_map(|i| Some((i, draw::image_box(&app.s.map, i, &app.images)?))).collect();
+    size_field(app, ui, "Höhe", sizes.iter().map(|&(i, (_, h))| (i, h)).collect());
+    size_field(app, ui, "Breite", sizes.iter().map(|&(i, (w, _))| (i, w)).collect());
 }
 
 /// Höhe oder Breite in Zentimetern; das Seitenverhältnis bleibt immer erhalten.
-fn size_field(app: &mut Mindfrei, ui: &mut Ui, label: &str, pt: f32) {
+fn size_field(app: &mut Mindfrei, ui: &mut Ui, label: &str, sizes: Vec<(NodeId, f32)>) {
     let row = ui.allocate_ui_with_layout(vec2(0.0, SMALL_H), Layout::left_to_right(Align::Center), |ui| {
         ui.set_min_height(SMALL_H);
         // so hoch wie eine kleine Schaltfläche, sonst ragt die Spalte in den Gruppennamen
@@ -148,15 +148,29 @@ fn size_field(app: &mut Mindfrei, ui: &mut Ui, label: &str, pt: f32) {
             ui.set_min_width(44.0);
             ui.label(RichText::new(label).size(12.5));
         });
-        let mut cm = pt * CM;
-        // nur Größen anbieten, die `image.scale` auch annimmt
-        let full = cm / imaging::scale(&app.s.map.nodes[app.s.sel]);
-        let range = full * imaging::SCALE.start()..=full * imaging::SCALE.end();
+        // Größe in cm bei Maßstab 1
+        let full = |app: &Mindfrei, (i, pt): (NodeId, f32)| pt * CM / imaging::scale(&app.s.map.nodes[i]);
+        // nur Größen anbieten, die `image.scale` auch annimmt, und zwar bei jedem Bild
+        let (lo, hi) = sizes.iter().map(|&s| full(app, s)).fold((0.0f32, f32::MAX), |(lo, hi), f| (lo.max(f * imaging::SCALE.start()), hi.min(f * imaging::SCALE.end())));
+        let known = !sizes.is_empty() && sizes.iter().all(|s| s.1 > 0.0);
+        // verschieden große Bilder: Das Feld bleibt leer
+        let was = match sizes.first() {
+            Some(a) if sizes.iter().all(|b| (a.1 - b.1).abs() * CM < 0.02) => a.1 * CM,
+            Some(_) => f32::NAN,
+            None => 0.0,
+        };
+        let mut cm = was;
+        let range = if known { lo..=hi.max(lo) } else { 0.0..=0.0 };
         let field = |ui: &mut Ui| crate::app::syslook::spin(ui, &mut cm, range, 0.1, 72.0, |d| d.max_decimals(2).suffix(" cm").update_while_editing(false));
-        let r = ui.gated(gate(pt > 0.0, "Das Bild fehlt oder lässt sich nicht laden"), label, field).inner.tip(crate::i18n::tr("Größe eintippen oder mit der Maus ziehen; das Seitenverhältnis bleibt"));
-        if r.changed() && pt > 0.0 && (cm - pt * CM).abs() > 0.004 {
-            app.exec_picture(ui, "image.scale", json!({"by": cm / (pt * CM)}));
+        let r = ui.gated(gate(known, "Das Bild fehlt oder lässt sich nicht laden"), label, field).inner.tip(crate::i18n::tr("Größe eintippen oder mit der Maus ziehen; das Seitenverhältnis bleibt"));
+        if !r.changed() || !known || cm.is_nan() || (cm - was).abs() <= 0.004 {
+            return;
         }
+        if sizes.len() == 1 {
+            return app.exec_picture(ui, "image.scale", json!({"by": cm / was}));
+        }
+        let steps = sizes.iter().map(|&s| ("image.scale", json!({"id": s.0, "value": cm / full(app, s)}))).collect();
+        app.run_steps("image.scale", steps);
     });
     quick::named(ui, "menu.pictureSize", row.response.rect);
 }

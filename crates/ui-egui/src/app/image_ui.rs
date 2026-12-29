@@ -155,7 +155,7 @@ impl Mindfrei {
             }
         });
         crate::app::syslook::menu_head(ui, tr("Lage zum Text"));
-        let cur = mindfrei_core::imaging::position(&n);
+        let cur = ribbon::Picture::shared(self, mindfrei_core::imaging::position).unwrap_or(shared_look::MIXED);
         ui.horizontal(|ui| {
             for (at, label) in [("top", "Oben"), ("bottom", "Unten"), ("left", "Links"), ("right", "Rechts")] {
                 if ui.selectable_label(cur == at, crate::i18n::trc("Bildposition", label)).clicked() {

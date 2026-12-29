@@ -78,7 +78,7 @@ fn values_reach_every_selected_topic_and_the_status_line() {
     p.app.multi = [1, 2].into_iter().collect();
     p.app.run("node.valueEdit");
     if let Some(dialogs::Dlg::Value { value, .. }) = &mut p.app.data.dlg {
-        *value = "20".into();
+        *value = Some("20".into());
     }
     p.frames(vec![], 3);
     p.press("OK");
@@ -86,6 +86,23 @@ fn values_reach_every_selected_topic_and_the_status_line() {
     p.frames(vec![], 3);
     assert!(p.app.s.map.nodes[2].attr("Kosten") == Some("20"));
     assert!(p.shows("Summe Kosten: 40 €"));
+}
+
+/// Verschiedene Werte: Das Feld ist leer, und „OK“ macht sie nicht gleich.
+#[test]
+fn different_values_stay_until_one_is_typed() {
+    let mut p = probe();
+    p.app.exec("node.attribute", json!({"id": 1, "name": "Kosten", "value": "10"}));
+    p.app.exec("node.attribute", json!({"id": 2, "name": "Kosten", "value": "30"}));
+    p.app.s.sel = 1;
+    p.app.multi = [2].into();
+    p.app.run("node.valueEdit");
+    p.frames(vec![], 3);
+    assert!(matches!(&p.app.data.dlg, Some(dialogs::Dlg::Value { value: None, .. })));
+    assert!(p.shows("verschieden"));
+    p.press("OK");
+    assert!(p.app.data.dlg.is_none());
+    assert_eq!([1, 2].map(|i| p.app.s.map.nodes[i].attr("Kosten")), [Some("10"), Some("30")]);
 }
 
 #[test]
