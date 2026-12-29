@@ -2,7 +2,7 @@
 //! in dem Aufzählungszeichen und Nummern stehen, aber keine Einrückung.
 
 use crate::model::{Map, NodeId};
-use look::Look;
+pub(crate) use look::{add as add_look, Look};
 
 mod look;
 

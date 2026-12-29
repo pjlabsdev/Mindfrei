@@ -3,10 +3,12 @@
 
 use super::*;
 use crate::import::{parse_xml, El};
-use crate::table::{Table, MAX_COLS, MAX_ROWS};
+use crate::table::Table;
 use std::collections::HashMap;
 
+mod looks;
 mod notes;
+mod tables;
 
 type Zip<'a> = zip::ZipArchive<std::io::Cursor<&'a [u8]>>;
 
@@ -31,15 +33,23 @@ struct Style {
     based_on: String,
     outline: Option<usize>,
     list: Option<usize>,
+    /// Textformat (`w:rPr`)
+    look: Option<El>,
+    /// Zeichenvorlage zu einer Absatzvorlage
+    linked: bool,
 }
 
 enum Block {
-    Para { kind: Kind, text: String, link: Option<String>, pictures: Vec<String>, notes: Vec<String>, feet: Vec<String> },
+    Para { kind: Kind, text: String, link: Option<String>, pictures: Vec<String>, notes: Vec<String>, feet: Vec<String>, look: (crate::engine::Look, f32) },
     Table(Table),
 }
 
+#[derive(Default)]
 struct Doc {
     styles: HashMap<String, Style>,
+    /// Vorlage der Absätze, die keine nennen, und Schriftgröße ohne Angabe
+    normal: String,
+    size: f32,
     /// Beziehungen des Dokuments: Kennung → Ziel
     rels: HashMap<String, String>,
     /// Kommentare: Kennung → Wortlaut wie am Punkt
@@ -57,6 +67,7 @@ struct Found {
     notes: Vec<String>,
     /// Wortlaut der Fuß- und Endnoten
     feet: Vec<String>,
+    runs: Vec<looks::Run>,
 }
 
 fn part(z: &mut Zip, name: &str) -> Option<Vec<u8>> {
@@ -86,16 +97,24 @@ fn list_level(ppr: &El) -> Option<Option<usize>> {
 impl Doc {
     fn read(z: &mut Zip) -> Doc {
         let mut styles = HashMap::new();
-        for s in xml_part(z, "word/styles.xml").iter().flat_map(|r| &r.children).flat_map(|r| &r.children).filter(|s| s.local() == "style") {
+        let mut normal = String::new();
+        let sheet = xml_part(z, "word/styles.xml");
+        for s in sheet.iter().flat_map(|r| &r.children).flat_map(|r| &r.children).filter(|s| s.local() == "style") {
             let val = |k: &str| s.child(k).and_then(|e| e.attr("val")).unwrap_or("").to_string();
             let ppr = s.child("pPr");
+            let id = s.attr("styleId").unwrap_or("").to_string();
+            if s.attr("type") == Some("paragraph") && matches!(s.attr("default"), Some("1" | "true")) {
+                normal.clone_from(&id);
+            }
             styles.insert(
-                s.attr("styleId").unwrap_or("").to_string(),
+                id,
                 Style {
                     name: val("name").to_lowercase(),
                     based_on: val("basedOn"),
                     outline: number(ppr.and_then(|p| p.child("outlineLvl"))),
                     list: ppr.and_then(list_level).flatten(),
+                    look: s.child("rPr").cloned(),
+                    linked: s.child("link").is_some(),
                 },
             );
         }
@@ -105,7 +124,7 @@ impl Doc {
             .flat_map(|r| &r.children)
             .filter_map(|r| Some((r.attr("Id")?.to_string(), r.attr("Target")?.to_string())))
             .collect();
-        Doc { styles, rels, notes: notes::read(z), feet: notes::feet(z) }
+        Doc { styles, normal, size: looks::default_size(sheet.as_ref()), rels, notes: notes::read(z), feet: notes::feet(z) }
     }
 
     /// Rolle nach der Vorlage: eingebaute Vorlagen heißen in jeder Sprache von Word gleich („heading 1“).
@@ -185,7 +204,16 @@ impl Doc {
                     if name == "hyperlink" && found.link.is_none() {
                         found.link = c.attr("id").and_then(|id| self.rels.get(id)).cloned();
                     }
+                    let (from, runs) = (text.len(), found.runs.len());
                     crate::model::deep(|| self.inline(c, text, found));
+                    // ein Textfeld im Textstück hat eigene Stücke
+                    if name == "r" && text.len() > from && found.runs.len() == runs {
+                        let look = (!text[from..].trim().is_empty()).then(|| self.look(c));
+                        found.runs.push((text.len() - from, look));
+                    }
+                    if name == "hyperlink" {
+                        found.runs[runs..].iter_mut().filter_map(|r| r.1.as_mut()).for_each(crate::engine::Look::linked);
+                    }
                 }
             }
         }
@@ -201,7 +229,10 @@ impl Doc {
                     let kind = self.kind(c);
                     if kind != Kind::Toc && !(text.is_empty() && found.pictures.is_empty()) {
                         let notes = found.notes.iter().filter_map(|id| self.notes.get(id)).cloned().collect();
-                        out.push(Block::Para { kind, text, link: found.link, pictures: found.pictures, notes, feet: found.feet });
+                        // die Aufgabe, die der eigene Export dahinter schreibt, ist nicht formatiert
+                        let tail = split_task(&text).map_or(0, |t| text.len() - t.0.len());
+                        let look = self.shared(c, found.runs, tail);
+                        out.push(Block::Para { kind, look, text, link: found.link, pictures: found.pictures, notes, feet: found.feet });
                     }
                 }
                 "tbl" => out.extend(self.table(c).into_iter().map(Block::Table)),
@@ -210,55 +241,6 @@ impl Doc {
                 _ => crate::model::deep(|| self.blocks(c, out)),
             }
         }
-    }
-
-    /// Word-Tabelle mit verbundenen Zellen; sehr lange werden auf mehrere verteilt.
-    fn table(&self, t: &El) -> Vec<Table> {
-        let mut rows: Vec<Vec<String>> = Vec::new();
-        // (Zeile, Spalte, Spalten, setzt die Zelle darüber fort)
-        let mut spans: Vec<(usize, usize, usize, bool)> = Vec::new();
-        for (r, tr) in t.children.iter().filter(|c| c.local() == "tr").enumerate() {
-            let mut row = Vec::new();
-            for tc in tr.children.iter().filter(|c| c.local() == "tc") {
-                let pr = tc.child("tcPr");
-                let cols = number(pr.and_then(|p| p.child("gridSpan"))).unwrap_or(1).clamp(1, MAX_COLS);
-                let down = pr.and_then(|p| p.child("vMerge")).is_some_and(|v| v.attr("val") != Some("restart"));
-                if row.len() + cols > MAX_COLS {
-                    break;
-                }
-                let mut text = String::new();
-                let mut found = Found::default();
-                self.inline(tc, &mut text, &mut found);
-                for t in found.feet {
-                    text.push_str(&format!(" ({t})"));
-                }
-                spans.push((r, row.len(), cols, down));
-                row.push(text.trim().to_string());
-                row.resize(row.len() + cols - 1, String::new());
-            }
-            rows.push(row);
-        }
-        let cols = rows.iter().map(Vec::len).max().unwrap_or(0);
-        if cols == 0 {
-            return Vec::new();
-        }
-        for r in &mut rows {
-            r.resize(cols, String::new());
-        }
-        let height = |r: usize, c: usize| 1 + (r + 1..).take_while(|&k| spans.iter().any(|s| s.0 == k && s.1 == c && s.3)).count();
-        let merges: Vec<(usize, usize, usize, usize)> = spans.iter().filter(|s| !s.3).map(|&(r, c, n, _)| (r, c, height(r, c), n)).filter(|m| m.2 * m.3 > 1).collect();
-        rows.chunks(MAX_ROWS)
-            .enumerate()
-            .map(|(k, cells)| {
-                let mut t = Table { cells: cells.to_vec(), fmt: Default::default() };
-                let from = k * MAX_ROWS;
-                for &(r, c, h, w) in merges.iter().filter(|m| m.0 >= from && m.0 + m.2 <= from + cells.len()) {
-                    // eine unmögliche Verbindung in der Datei bleibt einfach geteilt
-                    t.merge(r - from, c, h, w).ok();
-                }
-                t
-            })
-            .collect()
     }
 }
 
@@ -308,7 +290,7 @@ pub fn from_docx(bytes: &[u8], title: &str) -> Result<Map> {
     let mut last = m.root;
     for b in blocks {
         match b {
-            Block::Para { kind, text, link, pictures, notes, feet } => {
+            Block::Para { kind, text, link, pictures, notes, feet, look: (look, base) } => {
                 let id = match kind {
                     _ if text.is_empty() => None,
                     Kind::Title | Kind::Heading(_) => {
@@ -356,6 +338,10 @@ pub fn from_docx(bytes: &[u8], title: &str) -> Result<Map> {
                             None => n.text = one,
                         }
                         n.link = link;
+                        look.apply(n, base);
+                        if look.light() {
+                            m.set_bold(id, false);
+                        }
                         last = id;
                     }
                     None if !text.is_empty() => {
