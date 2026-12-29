@@ -446,7 +446,7 @@ El dibujo habitual del mapa. Desde cualquier vista vuelve aquí con **Vista › 
 
 ## Esquema
 
-El mapa como lista con sangrías, como en un procesador de textos. `Tab` y `Mayús+Tab` cambian el nivel, `Enter` añade un tema nuevo. Iconos, tareas y etiquetas aparecen junto al texto. El esquema puede alternar entre estrecho y ancho. Ideal para recoger mucho texto rápidamente o revisar la estructura.
+El mapa como lista con sangrías, como en un procesador de textos. `Tab` y `Mayús+Tab` cambian el nivel, `Enter` añade un tema nuevo. Las filas se arrastran con el ratón, también varias seleccionadas: la línea muestra el nuevo lugar y, al soltar en medio de una fila, se crea un subtema. Debajo del último subtema el puntero decide el nivel, más a la izquierda es más alto. `Esc` cancela. Iconos, tareas y etiquetas aparecen junto al texto. El esquema puede alternar entre estrecho y ancho. Ideal para recoger mucho texto rápidamente o revisar la estructura.
 
 ## Gantt
 

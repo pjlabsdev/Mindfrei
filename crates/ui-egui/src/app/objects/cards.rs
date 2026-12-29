@@ -329,7 +329,7 @@ pub(super) fn one_line(p: &egui::Painter, text: String, font: FontId, color: Col
 }
 
 /// Zeiger nahe am Rand der Tafel: beim Ziehen langsam mitrollen.
-pub(super) fn scroll_at_edge(ui: &Ui, area: Rect, p: Pos2) {
+pub(in crate::app) fn scroll_at_edge(ui: &Ui, area: Rect, p: Pos2) {
     let step = |v: f32, lo: f32, hi: f32| ((lo + 32.0 - v).max(0.0) - (v - hi + 32.0).max(0.0)).clamp(-32.0, 32.0) * 0.3;
     let d = vec2(step(p.x, area.left(), area.right()), step(p.y, area.top(), area.bottom()));
     if d != egui::Vec2::ZERO {

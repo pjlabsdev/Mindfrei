@@ -193,7 +193,7 @@ fn every_ribbon_menu_as_picture() {
 #[ignore = "schreibt Bilder nach SHOTS"]
 fn motion_as_pictures() {
     type Act = fn(&mut Probe);
-    let list: [(&str, Act, Act); 14] = [
+    let list: [(&str, Act, Act); 15] = [
         ("Zuklappen", |_| {}, |p| p.app.toggle_fold(1)),
         ("Neues Thema", |_| {}, |p| { p.app.exec("node.addChild", json!({"parent": 1, "text": "Neu"})); }),
         ("Anordnung", |_| {}, |p| p.app.run("layout.org")),
@@ -207,6 +207,15 @@ fn motion_as_pictures() {
         ("Fenster zu", |p| p.app.run("dialog.zoom"), |p| p.app.details = None),
         ("Gantt", |p| p.app.run("view.gantt"), |p| p.app.gantt_toggle(2)),
         ("Gliederung", |p| p.app.run("view.outline"), |p| p.app.toggle_fold(1)),
+        ("Zeile ziehen", |p| p.app.run("view.outline"), |p| {
+            let (_, t) = p.frames(vec![], 1);
+            let at = |x: &str| t.iter().rfind(|r| r.1 == x).unwrap().0;
+            let (a, b) = (at("A1").center(), at("B1").center_top() - vec2(0.0, 2.0));
+            p.frame(vec![egui::Event::PointerMoved(a)]);
+            p.frame(vec![egui::Event::PointerButton { pos: a, button: egui::PointerButton::Primary, pressed: true, modifiers: Modifiers::NONE }]);
+            p.frame(vec![egui::Event::PointerMoved(a + vec2(0.0, 20.0))]);
+            p.frame(vec![egui::Event::PointerMoved(b)]);
+        }),
         ("Kanban", |p| p.app.run("view.kanban"), |p| { p.app.exec("kanban.move", json!({"id": 3, "column": 2, "index": 0})); }),
     ];
     let only = std::env::var("SURFACE").unwrap_or_default();

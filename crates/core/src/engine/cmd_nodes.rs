@@ -199,13 +199,25 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             s.sel = id;
             Ok(json!({"path": s.path_of(id)}))
         }),
-        cmd!("node.reparent", "Umhängen", [], None, "{id|path: Punkt, parent: id|path}", always, |s, p| {
+        cmd!("node.reparent", "Umhängen", [], None, "{id|path: Punkt, parent: id|path, index?: Platz unter dem Elternpunkt (0 = ganz oben; ohne: ans Ende)}", always, |s, p| {
             let id = s.target(p)?;
             let parent = s.node_ref(p.get("parent")).map_err(|e| format!("parent: {e}"))?;
-            if !s.map.reparent(id, parent) {
+            let index = p.get("index").filter(|v| !v.is_null()).map(|v| {
+                v.as_u64().and_then(|i| usize::try_from(i).ok()).ok_or("`index` muss eine ganze Zahl ab 0 sein")
+            }).transpose()?;
+            // nur anders gereiht: Ein freies Thema bleibt frei
+            let stays = index.is_some() && s.map.nodes[id].parent == Some(parent);
+            if !stays && !s.map.reparent(id, parent) {
                 return Err("dorthin kann der Punkt nicht".into());
             }
-            s.map.nodes[id].free = None;
+            if let Some(i) = index {
+                let kids = &mut s.map.nodes[parent].children;
+                kids.retain(|&c| c != id);
+                kids.insert(i.min(kids.len()), id);
+            }
+            if !stays {
+                s.map.nodes[id].free = None;
+            }
             Ok(json!({"path": s.path_of(id)}))
         }),
         cmd!("node.toggleFold", "Ein-/Ausklappen", ["Start", "Anordnen"], Some("Space"), "{id|path?}", foldable, |s, p| {

@@ -396,7 +396,8 @@ impl Mindfrei {
             self.run("node.fold");
         } else if plain(Key::Escape) {
             if self.dragging() {
-                // bricht nur das Ziehen ab (siehe `abort_drag`), die Auswahl bleibt
+                // bricht nur das Ziehen ab (auf der Map siehe `abort_drag`), die Auswahl bleibt
+                self.outline_drag = None;
             } else if egui::Popup::is_any_open(ctx) {
                 // Esc schließt erst das offene Menü, nicht gleich das Register dahinter. Die Taste ist
                 // hier schon verbraucht, das Menü sieht sie nicht mehr: also selbst schließen.

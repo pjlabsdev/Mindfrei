@@ -7,6 +7,7 @@ use super::*;
 use egui::{RichText, Ui};
 
 mod outline;
+pub(super) mod outline_drag;
 mod gantt;
 pub(super) mod presentation;
 pub use presentation::*;

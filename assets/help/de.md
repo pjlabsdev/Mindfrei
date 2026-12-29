@@ -446,7 +446,7 @@ Die gewohnte Zeichnung der Map. Hierhin kommen Sie aus jeder Ansicht mit **Ansic
 
 ## Gliederung
 
-Die Map als eingerückte Liste, wie in einem Textprogramm. `Tab` und `Umschalt+Tab` ändern die Ebene, `Enter` legt einen neuen Punkt an. Symbole, Aufgaben und Tags stehen neben dem Text. Die Breite der Gliederung lässt sich zwischen schmal und breit umschalten. Ideal, um viel Text schnell zu erfassen oder die Struktur zu prüfen.
+Die Map als eingerückte Liste, wie in einem Textprogramm. `Tab` und `Umschalt+Tab` ändern die Ebene, `Enter` legt einen neuen Punkt an. Zeilen lassen sich mit der Maus ziehen, auch mehrere markierte: Der Strich zeigt den neuen Platz, mitten auf einer Zeile wird daraus ein Unterpunkt. Unter dem letzten Unterpunkt bestimmt der Zeiger die Ebene, weiter links heißt höher. `Esc` bricht ab. Symbole, Aufgaben und Tags stehen neben dem Text. Die Breite der Gliederung lässt sich zwischen schmal und breit umschalten. Ideal, um viel Text schnell zu erfassen oder die Struktur zu prüfen.
 
 ## Gantt
 
