@@ -96,6 +96,15 @@ pub fn system() -> &'static [SystemFont] {
     ALL.get_or_init(scan)
 }
 
+/// Sucht die installierten Schriften schon beim Start im Hintergrund. Auf Rechnern mit vielen Schriften
+/// stockte sonst das erste Öffnen der Schriftliste oder einer Datei mit eigener Schrift.
+pub fn warm_up() {
+    #[cfg(not(target_arch = "wasm32"))]
+    std::thread::spawn(|| {
+        system();
+    });
+}
+
 pub fn find(name: &str) -> Option<&'static SystemFont> {
     let name = name.trim();
     system().iter().find(|f| f.name.eq_ignore_ascii_case(name))
