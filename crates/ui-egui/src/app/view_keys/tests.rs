@@ -225,3 +225,33 @@ fn a_cancelled_topic_leaves_the_slide_pictures_intact() {
     r.frame(vec![]);
     assert_eq!(r.a.s.map.nodes.len(), count - 1);
 }
+
+/// Eine neue Karte ohne Text verschwindet, und die Auswahl steht wieder auf der Karte davor: Wer
+/// gleich noch eine anlegt, bekommt sie in derselben Spalte, nicht als neue Spalte.
+#[test]
+fn an_empty_new_topic_leads_back_to_where_it_came_from() {
+    for view in [View::Kanban, View::Map, View::Outline] {
+        let mut r = Rig::new(view);
+        let (open, a, b) = (r.ids[0], r.ids[2], r.ids[3]);
+        r.a.pick_topic(a);
+        r.a.run("node.sibling");
+        r.frame(vec![]);
+        r.frame(vec![]);
+        r.press(Key::Escape);
+        assert_eq!((r.a.s.sel, r.a.s.map.nodes[open].children.clone()), (a, vec![a, b]), "{}", view as usize);
+    }
+    let mut r = Rig::new(View::Kanban);
+    let (open, a, b) = (r.ids[0], r.ids[2], r.ids[3]);
+    let columns = r.a.s.map.nodes[r.a.s.map.root].children.len();
+    r.a.pick_topic(a);
+    for _ in 0..2 {
+        r.a.run("node.sibling");
+        r.frame(vec![]);
+        r.frame(vec![]);
+    }
+    r.write("Neu");
+    r.press(Key::Enter);
+    let new = r.find("Neu").unwrap();
+    assert_eq!(r.a.s.map.nodes[open].children, [a, new, b]);
+    assert_eq!(r.a.s.map.nodes[r.a.s.map.root].children.len(), columns);
+}

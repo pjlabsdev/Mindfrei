@@ -312,6 +312,8 @@ pub struct Mindfrei {
     keytips: keytips::KeyTips,
     pending_copy: Option<String>,
     edit: Option<Edit>,
+    /// Eben angelegter Punkt und der, von dem aus er entstand: Wer nichts schreibt, landet wieder dort.
+    born: Option<(NodeId, NodeId)>,
     /// Zusammenfassung oder Callout, dessen Text gerade in der Map bearbeitet wird
     label_edit: Option<label_edit::LabelEdit>,
     pan: Vec2,

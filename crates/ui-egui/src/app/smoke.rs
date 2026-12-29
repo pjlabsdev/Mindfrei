@@ -1,6 +1,9 @@
 use super::headless::app;
 use super::*;
 
+/// Öffnen Fenster des Systems oder brauchen eine Datei.
+const SKIP: [&str; 16] = ["file.open", "file.save", "file.saveAs", "file.import", "file.print", "help.update", "node.imagePick", "image.saveAs", "node.attach", "file.embedImages", "file.merge", "file.mergePages", "file.mergeVersions", "file.importFolder", "style.bgImage", "review.compare"];
+
 fn full(app: &mut Mindfrei, w: f32) {
     let ctx = app.ctx.clone().expect("ctx");
     let raw = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(w, 800.0))), ..Default::default() };
@@ -56,7 +59,7 @@ fn word_style_commands() {
 
 #[test]
 fn every_command_every_view() {
-    let skip = ["file.open", "file.save", "file.saveAs", "file.import", "file.print", "help.update", "node.imagePick", "image.saveAs", "node.attach", "file.embedImages", "file.merge", "file.mergePages", "file.mergeVersions", "file.importFolder", "style.bgImage", "review.compare"];
+    let skip = SKIP;
     let ids: Vec<&str> = chrome::COMMANDS.iter().map(|(_, id)| *id).filter(|id| !skip.contains(id) && !id.starts_with("file.export")).collect();
     // Symbole, Cliparts, Farbschemata und Designs laufen alle über denselben Weg: davon reicht eine Auswahl
     let alike = |id: &str| ["node.icon.", "node.clipart.", "palette.", "design."].iter().any(|p| id.starts_with(p));
@@ -91,4 +94,48 @@ fn every_command_every_view() {
         parts.into_iter().flat_map(|p| p.join().unwrap()).collect()
     });
     assert!(failed.is_empty(), "Absturz bei: {failed:?}");
+}
+
+/// Wie in Word: Ein Befehl ist höchstens ein Schritt im Verlauf, und wer nichts ändert, steht dort nicht.
+/// „Änderungen nachverfolgen“ ist wie dort ein Schalter, kein Schritt.
+#[test]
+fn every_command_is_one_step_or_none() {
+    let alike = |id: &str| ["node.icon.", "node.clipart.", "palette.", "design.", "shape."].iter().any(|p| id.starts_with(p));
+    let other = |id: &str| SKIP.contains(&id) || ["file.", "window.", "edit.undo", "edit.redo", "track.set"].iter().any(|p| id.starts_with(p));
+    let ids: Vec<&str> = chrome::COMMANDS.iter().map(|(_, id)| *id).filter(|id| !other(id)).enumerate().filter(|(i, id)| !alike(id) || i.is_multiple_of(12)).map(|x| x.1).collect();
+    let check = |k: usize, id: &str| {
+        let mut bad = Vec::new();
+        for (sel, multi) in [(0, vec![]), (3, vec![5]), (1, vec![2, 4])] {
+            let mut app = app(sample());
+            full(&mut app, 1360.0);
+            app.s.sel = sel;
+            app.multi = multi.iter().copied().collect();
+            // die übrigen Ansichten reihum
+            if k % 5 > 0 && sel == 3 {
+                app.run(["view.outline", "view.gantt", "view.kanban", "view.brainstorm"][k % 5 - 1]);
+                full(&mut app, 1360.0);
+            }
+            // auch beim zweiten Mal: dann ist oft schon alles so, wie der Befehl es will
+            for round in 1..=2 {
+                let (was, steps) = (app.s.map.clone(), app.s.undo.len());
+                app.run(id);
+                full(&mut app, 1360.0);
+                let more = app.s.undo.len() as i64 - steps as i64;
+                let same = app.s.map == was;
+                if !(0..=1).contains(&more) || same == (more != 0) {
+                    bad.push(format!("{id} an {sel}+{multi:?}, {round}. Mal: {more} Schritte, {}", if same { "nichts geändert" } else { "geändert" }));
+                }
+            }
+        }
+        bad
+    };
+    let workers = std::thread::available_parallelism().map_or(2, |n| n.get());
+    let bad: Vec<String> = std::thread::scope(|s| {
+        let parts: Vec<_> = (0..workers).map(|w| s.spawn({
+            let (ids, check) = (&ids, &check);
+            move || ids.iter().enumerate().skip(w).step_by(workers).flat_map(|(k, id)| check(k, id)).collect::<Vec<_>>()
+        })).collect();
+        parts.into_iter().flat_map(|p| p.join().unwrap()).collect()
+    });
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
 }

@@ -242,6 +242,7 @@ impl Mindfrei {
             self.date_new_task(id, Some(from).filter(|&f| Some(f) != parent));
         }
         self.start_edit(id, true, None);
+        self.born = Some((id, from));
     }
 
     /// Schaltfläche „Neue Aufgabe“ im Register Gantt: nach der ausgewählten, unter einem Sammelbalken.
