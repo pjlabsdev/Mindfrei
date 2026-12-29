@@ -23,6 +23,8 @@ pub(super) const BASE: &[(&str, &str)] = &[
     ("Notiz bearbeiten", "node.note"),
     ("Link bearbeiten", "node.link"),
     ("Link öffnen", "node.openLink"),
+    ("Link kopieren", "edit.copy.link"),
+    ("Link entfernen", "node.linkRemove"),
     ("Kopieren", "edit.copy"),
     ("Ausschneiden", "edit.cut"),
     ("Einfügen", "edit.paste"),

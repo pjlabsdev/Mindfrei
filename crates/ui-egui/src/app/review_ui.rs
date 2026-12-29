@@ -55,6 +55,8 @@ pub struct Review {
     scroll: bool,
     /// Text eines Kommentars mit der Maus markiert: ⌘C kopiert ihn statt des Punkts
     marked: bool,
+    /// Zuletzt wurde in den Kommentarbereich geklickt: Entf gilt dann nicht dem Thema.
+    keys: bool,
     /// Karten im Bild, von denen eine Linie zu ihrem Punkt führt
     links: Vec<links::Link>,
     /// Punkt unter dem Zeiger: seine Karten sind mit hervorgehoben
@@ -162,6 +164,21 @@ impl Mindfrei {
         self.s.sel = id;
         self.deselected = None;
         self.center_on = Some(id);
+    }
+
+    /// Nach einem Klick auf einen Kommentar löscht Entf wie in Word nichts im Dokument: Das Thema mit
+    /// allen Unterpunkten verschwände, obwohl der Kommentar gemeint ist. Der Hinweis sagt, wie es geht.
+    pub(super) fn comment_keys(&mut self, ctx: &egui::Context) {
+        if !self.review.comments || !self.review.keys {
+            return;
+        }
+        let del = |k: Key| ctx.input_mut(|i| exact::take(i, Modifiers::NONE, k));
+        if del(Key::Delete) || del(Key::Backspace) {
+            self.refuse(Some("Löschen"), "Kommentare löscht der Papierkorb an der Karte. Für den Punkt zuerst auf die Arbeitsfläche klicken");
+        } else if ctx.input(|i| i.events.iter().any(|e| matches!(e, egui::Event::Key { key, pressed: true, .. } if !exact::is_modifier(*key)))) {
+            // andere Tasten gelten wie immer der Map, und mit ihnen auch wieder Entf
+            self.review.keys = false;
+        }
     }
 
     /// Beim Schreiben markierter Text oder mehrere markierte Zellen: Sie allein zählen dann wie in Word.

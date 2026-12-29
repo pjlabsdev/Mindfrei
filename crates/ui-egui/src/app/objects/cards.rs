@@ -144,8 +144,12 @@ impl Mindfrei {
         } else {
             if resp.drag_started_by(egui::PointerButton::Primary) && self.board.edit.is_none() {
                 if let Some(at) = ui.input(|i| i.pointer.press_origin()) {
+                    self.board.carried = self.carried_with(id);
                     self.board.drag = Some(CardDrag { id, grab: at - home.min, since: ui.input(|i| i.time), height: home.height(), to: self.card_home(id) });
-                    *select = Some(id);
+                    // eine von mehreren markierten Karten nimmt die übrigen mit
+                    if self.board.carried.len() < 2 {
+                        *select = Some(id);
+                    }
                 }
             }
             if resp.double_clicked() {
@@ -172,10 +176,7 @@ impl Mindfrei {
                     ui.close();
                 }
                 ui.separator();
-                if icon_item(ui, icons::Icon::Delete, "Löschen", true).clicked() {
-                    act.push(("node.delete", json!({"id": id})));
-                    ui.close();
-                }
+                self.delete_entry(ui);
             });
         }
         home
@@ -190,7 +191,7 @@ impl Mindfrei {
     /// Platz, an dem die Karte gerade liegt.
     pub(super) fn card_home(&self, id: NodeId) -> Option<CardSlot> {
         let col = self.s.map.nodes[id].parent?;
-        let next = self.s.map.nodes[col].children.iter().copied().skip_while(|&c| c != id).skip(1).find(|&c| self.card_shown(c));
+        let next = self.s.map.nodes[col].children.iter().copied().skip_while(|&c| c != id).skip(1).find(|&c| self.card_shown(c) && !self.board.carried.contains(&c));
         Some((col, next))
     }
 
@@ -221,20 +222,53 @@ impl Mindfrei {
         let layer = egui::LayerId::new(egui::Order::Tooltip, egui::Id::unique("board_drag"));
         let mut top = ui.new_child(egui::UiBuilder::new().layer_id(layer).max_rect(rect));
         top.set_clip_rect(ui.ctx().content_rect());
-        self.card(&mut top, k, t, drag.id, col, w, sticky, &mut Vec::new(), &mut None);
+        let r = self.card(&mut top, k, t, drag.id, col, w, sticky, &mut Vec::new(), &mut None);
+        let n = self.board.carried.len();
+        if n > 1 {
+            // Zahl der Karten, die mitkommen; auch sie gleiten von hier an ihren Platz
+            let home = (r.min - self.board.origin).to_pos2();
+            for &id in self.board.carried.iter().filter(|&&c| c != drag.id) {
+                self.board.slots.carry(id, home);
+            }
+            let c = r.right_top() + vec2(-4.0, 4.0);
+            top.painter().circle_filled(c, 11.0, k.accent);
+            top.painter().text(c, Align2::CENTER_CENTER, n.to_string(), FontId::proportional(12.0), Color32::WHITE);
+        }
         ui.ctx().set_cursor_icon(egui::CursorIcon::Grabbing);
     }
 
-    /// Gezogene Karte ablegen: nur wenn sie wirklich an einen anderen Platz kommt.
-    pub(super) fn card_drop(&self, drag: CardDrag) -> Option<(&'static str, serde_json::Value)> {
-        let (col, before) = drag.to?;
-        if self.card_home(drag.id) == drag.to {
-            return None;
+    /// Karten, die mit `id` gezogen werden: alle markierten, die zu sehen sind, oder nur sie.
+    fn carried_with(&self, id: NodeId) -> Vec<NodeId> {
+        let marked = self.targets();
+        if marked.len() < 2 || !marked.contains(&id) {
+            return vec![id];
         }
-        // Platz in der Zielspalte: ohne die Karte selbst zählen
-        let rest: Vec<NodeId> = self.s.map.nodes[col].children.iter().copied().filter(|&c| c != drag.id).collect();
-        let index = before.and_then(|b| rest.iter().position(|&c| c == b)).unwrap_or(rest.len());
-        Some(("kanban.move", json!({"id": drag.id, "column": col, "index": index})))
+        self.columns().into_iter().flat_map(|c| self.cards_shown(c)).filter(|c| marked.contains(c)).collect()
+    }
+
+    /// Gezogene Karten ablegen: nur wenn sie wirklich an einen anderen Platz kommen. Ein Schritt je
+    /// Karte, zusammen ein Schritt im Verlauf.
+    pub(super) fn card_drop(&mut self, drag: CardDrag) -> Vec<serde_json::Value> {
+        let carried = std::mem::take(&mut self.board.carried);
+        let Some((col, before)) = drag.to else { return Vec::new() };
+        let old = &self.s.map.nodes[col].children;
+        let mut now = old.clone();
+        let mut last: Option<NodeId> = None;
+        let mut steps = Vec::new();
+        for &id in &carried {
+            // Platz in der Zielspalte: ohne die Karte selbst zählen
+            now.retain(|&c| c != id);
+            let at = |x: NodeId| now.iter().position(|&c| c == x);
+            let index = match last {
+                Some(l) => at(l).map(|i| i + 1),
+                None => before.and_then(at),
+            }
+            .unwrap_or(now.len());
+            now.insert(index, id);
+            last = Some(id);
+            steps.push(json!({"id": id, "column": col, "index": index}));
+        }
+        if now == *old { Vec::new() } else { steps }
     }
 
     /// Rechtsklick auf den Kopf einer Spalte.

@@ -217,7 +217,7 @@ Un tema lleva más que su texto. Todo lo que sigue está en la pestaña **Insert
 
 ## Enlace y adjunto
 
-- **Enlace** guarda una dirección web o un archivo. Un clic en el símbolo de cadena detrás del texto (o `Alt`-clic en el tema) lo abre, igual que **Abrir enlace** en el menú contextual. Basta con `www.ejemplo.es`; Mindfrei añade `https://`. `⌘K` inserta un enlace. Si un enlace lleva a un programa en lugar de a un documento, Mindfrei pregunta antes de iniciarlo.
+- **Enlace** guarda una dirección web o un archivo. Un clic en el símbolo de cadena detrás del texto (o `Alt`-clic en el tema) lo abre, igual que **Abrir enlace** en el menú contextual. Allí están también **Editar enlace**, **Copiar enlace** y **Quitar enlace**; quitar vale para todos los temas seleccionados. Basta con `www.ejemplo.es`; Mindfrei añade `https://`. `⌘K` inserta un enlace. Si un enlace lleva a un programa en lugar de a un documento, Mindfrei pregunta antes de iniciarlo.
 - **Enlace a tema** (en Contenido › Más) apunta a otro tema del mapa: después haga clic en el tema de destino. Un clic en el enlace salta allí.
 - **Enlaces en ambos sentidos** (en Contenido › Más) conecta dos temas entre sí.
 - **Atrás** (pestaña Datos, `Alt+←`) regresa al punto de partida tras seguir un enlace. **Enlaces entrantes** enumera todos los enlaces y relaciones que apuntan al tema seleccionado.
@@ -477,7 +477,7 @@ Recoja ideas rápidamente: escriba una idea en el cuadro **Nueva idea** y pulse 
 
 ## Kanban
 
-Los temas principales se convierten en columnas y sus subtemas en tarjetas. Arrastre tarjetas entre columnas para cambiar su estado. El hueco muestra dónde quedará la tarjeta; Esc cancela. **Filtrar tarjetas** muestra solo las tarjetas que coinciden, **Ordenar** las ordena. Las flechas van de tarjeta en tarjeta, `Enter` crea una nueva debajo, `F2` cambia el texto y `Supr` elimina. Un clic derecho en el encabezado de una columna permite cambiarle el nombre o moverla.
+Los temas principales se convierten en columnas y sus subtemas en tarjetas. Arrastre tarjetas entre columnas para cambiar su estado. El hueco muestra dónde quedará la tarjeta; Esc cancela. Las tarjetas marcadas con `⌘` o `Mayús` y clic se mueven juntas. **Filtrar tarjetas** muestra solo las tarjetas que coinciden, **Ordenar** las ordena. Las flechas van de tarjeta en tarjeta, `Enter` crea una nueva debajo, `F2` cambia el texto y `Supr` elimina. Un clic derecho en el encabezado de una columna permite cambiarle el nombre o moverla.
 
 # Diapositivas y presentación {#folien}
 
@@ -492,7 +492,7 @@ La pestaña **Diapositivas** convierte el mapa en una presentación.
 
 ## Vista de diapositivas
 
-**Vista de diapositivas** abre a la izquierda el panel con una vista previa de cada diapositiva. Un clic muestra su tema, un doble clic le cambia el nombre y arrastrar ordena las diapositivas. Debajo de la diapositiva seleccionada puede elegir la profundidad, moverla, iniciar la presentación desde ella o eliminarla.
+**Vista de diapositivas** abre a la izquierda el panel con una vista previa de cada diapositiva. Un clic muestra su tema, un doble clic le cambia el nombre y arrastrar ordena las diapositivas. Debajo de la diapositiva seleccionada puede elegir la profundidad, moverla, iniciar la presentación desde ella o eliminarla. Al hacer clic derecho en una diapositiva aparece un menú para cambiarle el nombre, moverla, presentar desde ella o eliminarla. Tras hacer clic en una diapositiva, las teclas actúan sobre ella: las flechas, `RePág`/`AvPág`, `Inicio` y `Fin` cambian de diapositiva, `Supr` la elimina (el tema se conserva), `F2` le cambia el nombre y `⌘↑`/`⌘↓` la mueven.
 
 ## Presentar
 
@@ -560,7 +560,7 @@ El área **Archivo** (arriba a la izquierda) reúne todo lo relativo a archivos.
 
 ## Abrir e importar
 
-**Abrir** (`⌘O`) abre un archivo. **Archivo › Inicio** y **Archivo › Abrir** muestran los mapas mentales recientes; con un clic derecho se quita una entrada o se vacía la lista. Si un archivo de la lista ya no existe, una ventana lo indica y ofrece **Quitar de la lista**. La estrella junto a un archivo lo añade a la pestaña **Favoritos**, donde permanece aunque se vacíe la lista. En Mac también está en el menú **Archivo**, y con **⋯** se añade a la barra de acceso rápido. A la izquierda de cada archivo aparece una imagen pequeña del mapa mental, ampliada al pasar el puntero. Mindfrei lee directamente: Mindfrei abre cada archivo en el lugar y con el zoom en que lo dejó; se puede desactivar en **Configuración › General**.
+**Abrir** (`⌘O`) abre un archivo. **Archivo › Inicio** y **Archivo › Abrir** muestran los mapas mentales recientes; con un clic derecho se quita una entrada, se vacía la lista, se abre la ubicación del archivo o se copia la ruta. Si un archivo de la lista ya no existe, una ventana lo indica y ofrece **Quitar de la lista**. La estrella junto a un archivo lo añade a la pestaña **Favoritos**, donde permanece aunque se vacíe la lista. En Mac también está en el menú **Archivo**, y con **⋯** se añade a la barra de acceso rápido. A la izquierda de cada archivo aparece una imagen pequeña del mapa mental, ampliada al pasar el puntero. Mindfrei lee directamente: Mindfrei abre cada archivo en el lugar y con el zoom en que lo dejó; se puede desactivar en **Configuración › General**.
 
 - Freeplane y FreeMind (.mm), EdrawMind (.emmx), XMind (nuevo y antiguo), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km)
 - OPML, Markdown, texto, Word (.docx), HTML, JSON y marcadores de archivos PDF

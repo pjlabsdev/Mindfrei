@@ -217,7 +217,7 @@ Un sujet porte plus que son texte. Tout ce qui suit se trouve dans l’onglet **
 
 ## Lien et pièce jointe
 
-- **Lien** enregistre une adresse web ou un fichier. Un clic sur le symbole de chaîne derrière le texte (ou un `Alt`-clic sur le sujet) l’ouvre, tout comme **Ouvrir le lien** dans le menu contextuel. `www.exemple.fr` suffit, Mindfrei ajoute `https://`. `⌘K` insère un lien. Si un lien mène à un programme et non à un document, Mindfrei demande confirmation avant de le démarrer.
+- **Lien** enregistre une adresse web ou un fichier. Un clic sur le symbole de chaîne derrière le texte (ou un `Alt`-clic sur le sujet) l’ouvre, tout comme **Ouvrir le lien** dans le menu contextuel. S’y trouvent aussi **Modifier le lien**, **Copier le lien** et **Supprimer le lien** ; la suppression vaut pour tous les sujets sélectionnés. `www.exemple.fr` suffit, Mindfrei ajoute `https://`. `⌘K` insère un lien. Si un lien mène à un programme et non à un document, Mindfrei demande confirmation avant de le démarrer.
 - **Lien vers un sujet** (sous Contenu › Plus) pointe vers un autre sujet de la carte : cliquez ensuite sur le sujet cible. Un clic sur le lien y mène.
 - **Liens dans les deux sens** (sous Contenu › Plus) relie deux sujets entre eux.
 - **Retour** (onglet Données, `Alt+←`) ramène au point de départ après un lien. **Liens vers ce sujet** liste tous les liens et relations qui renvoient au sujet sélectionné.
@@ -477,7 +477,7 @@ Recueillez des idées rapidement : tapez une idée dans la zone **Nouvelle idée
 
 ## Kanban
 
-Les sujets principaux deviennent des colonnes, leurs sous-sujets des cartes. Faites glisser les cartes entre les colonnes pour changer leur état. L’espace vide montre où la carte sera déposée ; Échap annule. **Filtrer les cartes** n’affiche que les cartes correspondantes, **Trier** les ordonne. Les flèches passent d’une carte à l’autre, `Enter` en ajoute une en dessous, `F2` change le texte, `Suppr` supprime. Un clic droit sur l’en-tête d’une colonne permet de la renommer ou de la déplacer.
+Les sujets principaux deviennent des colonnes, leurs sous-sujets des cartes. Faites glisser les cartes entre les colonnes pour changer leur état. L’espace vide montre où la carte sera déposée ; Échap annule. Les cartes sélectionnées avec `⌘` ou `Maj` et un clic se déplacent ensemble. **Filtrer les cartes** n’affiche que les cartes correspondantes, **Trier** les ordonne. Les flèches passent d’une carte à l’autre, `Enter` en ajoute une en dessous, `F2` change le texte, `Suppr` supprime. Un clic droit sur l’en-tête d’une colonne permet de la renommer ou de la déplacer.
 
 # Diapositives et présentation {#folien}
 
@@ -492,7 +492,7 @@ L’onglet **Diapositives** transforme la carte en présentation.
 
 ## Vue des diapositives
 
-**Vue des diapositives** ouvre à gauche le volet avec un aperçu de chaque diapositive. Un clic affiche son sujet, un double-clic la renomme, glisser réorganise les diapositives. Sous la diapositive sélectionnée, vous choisissez sa profondeur, la déplacez, lancez la présentation à partir d’elle ou la supprimez.
+**Vue des diapositives** ouvre à gauche le volet avec un aperçu de chaque diapositive. Un clic affiche son sujet, un double-clic la renomme, glisser réorganise les diapositives. Sous la diapositive sélectionnée, vous choisissez sa profondeur, la déplacez, lancez la présentation à partir d’elle ou la supprimez. Un clic droit sur une diapositive ouvre un menu pour la renommer, la déplacer, présenter à partir d’elle ou la supprimer. Après un clic sur une diapositive, les touches s’appliquent à elle : les flèches, `Page préc.`/`Page suiv.`, `Début` et `Fin` passent d’une diapositive à l’autre, `Suppr` la supprime (le sujet reste), `F2` la renomme, `⌘↑`/`⌘↓` la déplacent.
 
 ## Présenter
 
@@ -560,7 +560,7 @@ L’espace **Fichier** (en haut à gauche) regroupe tout ce qui concerne les fic
 
 ## Ouvrir et importer
 
-**Ouvrir** (`⌘O`) ouvre un fichier. **Fichier › Accueil** et **Fichier › Ouvrir** affichent les cartes mentales récentes ; un clic droit retire une entrée ou vide la liste. Si un fichier de la liste n’existe plus, une fenêtre l’indique et propose **Retirer de la liste**. L’étoile à côté d’un fichier l’ajoute à l’onglet **Favoris**, où il reste même si la liste est vidée. Sur Mac, elle figure aussi dans le menu **Fichier**, et **⋯** l’ajoute à la barre d’outils Accès rapide. Une petite image de la carte mentale figure à gauche de chaque fichier, agrandie au survol. Mindfrei lit directement : Mindfrei ouvre chaque fichier à l’endroit et avec le zoom où vous l’avez quitté ; cela se désactive sous **Paramètres › Général**.
+**Ouvrir** (`⌘O`) ouvre un fichier. **Fichier › Accueil** et **Fichier › Ouvrir** affichent les cartes mentales récentes ; un clic droit retire une entrée, vide la liste, ouvre l’emplacement du fichier ou copie le chemin. Si un fichier de la liste n’existe plus, une fenêtre l’indique et propose **Retirer de la liste**. L’étoile à côté d’un fichier l’ajoute à l’onglet **Favoris**, où il reste même si la liste est vidée. Sur Mac, elle figure aussi dans le menu **Fichier**, et **⋯** l’ajoute à la barre d’outils Accès rapide. Une petite image de la carte mentale figure à gauche de chaque fichier, agrandie au survol. Mindfrei lit directement : Mindfrei ouvre chaque fichier à l’endroit et avec le zoom où vous l’avez quitté ; cela se désactive sous **Paramètres › Général**.
 
 - Freeplane et FreeMind (.mm), EdrawMind (.emmx), XMind (récent et ancien), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km)
 - OPML, Markdown, texte, Word (.docx), HTML, JSON et signets de fichiers PDF

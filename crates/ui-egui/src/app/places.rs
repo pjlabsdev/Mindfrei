@@ -108,13 +108,16 @@ impl Mindfrei {
 
     #[cfg(not(target_arch = "wasm32"))]
     pub(super) fn copy_file_path(&mut self) {
-        match &self.s.path {
-            Some(p) => {
-                self.pending_copy = Some(p.display().to_string());
-                self.status = "Pfad kopiert".into();
-            }
+        match self.s.path.clone() {
+            Some(p) => self.copy_path(&p.display().to_string()),
             None => self.refuse(gates::name_of("file.copyPath"), gates::NOT_SAVED),
         }
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(super) fn copy_path(&mut self, path: &str) {
+        self.pending_copy = Some(path.into());
+        self.status = "Pfad kopiert".into();
     }
 }
 

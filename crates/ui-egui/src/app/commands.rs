@@ -68,6 +68,11 @@ impl Mindfrei {
                 self.open_topic_pane();
                 self.focus_link = true;
             }
+            "node.linkRemove" => {
+                self.commit_edit();
+                let ids: Vec<NodeId> = self.targets().into_iter().filter(|&i| self.s.map.nodes[i].link.is_some()).collect();
+                self.exec_for(&ids, "node.set", json!({"link": ""}));
+            }
             "node.openLink" => {
                 if let Some(ctx) = self.ctx.clone() {
                     self.follow_link(&ctx, self.s.sel);

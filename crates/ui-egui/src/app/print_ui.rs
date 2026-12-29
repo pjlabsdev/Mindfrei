@@ -164,7 +164,8 @@ impl Mindfrei {
         };
         let job = Job {
             printer: to.name,
-            title: self.s.map.nodes[self.s.map.root].text.clone(),
+            // wie in Word steht der Dateiname in der Warteschlange
+            title: self.doc_name(),
             copies,
             sides: self.printing.sides,
             collate: self.printing.collate,

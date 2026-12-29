@@ -20,6 +20,8 @@ pub struct SlidePanel {
     pub focus_rename: bool,
     /// angeklickte Folie; gilt, solange ihr Thema ausgewählt ist
     picked: Option<usize>,
+    /// Zuletzt wurde in die Folienleiste geklickt: Die Tasten gelten den Folien, nicht den Themen.
+    keys: bool,
     /// zuletzt ins Bild gerollte Folie
     shown: Option<usize>,
     /// gezogene Folie
@@ -29,6 +31,9 @@ pub struct SlidePanel {
 
 /// Platz für die Nummer links neben dem Vorschaubild
 const SIDE: f32 = 24.0;
+
+const FIRST: &str = "Die Folie steht schon an erster Stelle";
+const LAST: &str = "Die Folie steht schon an letzter Stelle";
 
 /// Tiefen, die eine Folie zeigen kann (Wert, Beschriftung).
 const LEVELS: [(Option<u32>, &str); 5] = [(None, "Alle Ebenen"), (Some(0), "Nur das Thema"), (Some(1), "1 Ebene"), (Some(2), "2 Ebenen"), (Some(3), "3 Ebenen")];
@@ -62,9 +67,78 @@ impl Mindfrei {
         list.iter().map_while(|x| all.find(|(_, y)| x == y).map(|(i, _)| i)).collect()
     }
 
+    fn shown_slides(&self) -> Vec<slides::Shown> {
+        slides::shown(self.result_map().as_deref().unwrap_or(&self.s.map))
+    }
+
+    /// Tasten der Folienleiste wie in PowerPoint, solange zuletzt dort geklickt wurde: Pfeile und
+    /// Bild↑/↓ blättern, Entf löscht die Folie (nicht das Thema), F2 benennt um, Strg+Pfeil ordnet.
+    pub(super) fn slide_keys(&mut self, ctx: &egui::Context) {
+        if !self.slides.open || !self.slides.keys || self.slides.rename.is_some() || egui::Popup::is_any_open(ctx) {
+            return;
+        }
+        let list = self.shown_slides();
+        // eine andere Auswahl auf der Map nimmt der Leiste die Tasten
+        let Some(i) = self.slides.picked.filter(|&i| self.multi.is_empty() && list.get(i).is_some_and(|s| s.node == self.s.sel)) else {
+            self.slides.keys = false;
+            return;
+        };
+        let last = list.len() - 1;
+        let take = |m: Modifiers, k: Key| ctx.input_mut(|x| exact::take(x, m, k));
+        let any = |m: Modifiers, keys: &[Key]| keys.iter().any(|&k| take(m, k));
+        let (none, cmd) = (Modifiers::NONE, Modifiers::COMMAND);
+        let idx = self.slide_indices(&list);
+        let mut to = None;
+        if any(none, &[Key::ArrowUp, Key::ArrowLeft, Key::PageUp]) {
+            to = Some(i.saturating_sub(1));
+        } else if any(none, &[Key::ArrowDown, Key::ArrowRight, Key::PageDown]) {
+            to = Some((i + 1).min(last));
+        } else if take(none, Key::Home) {
+            to = Some(0);
+        } else if take(none, Key::End) {
+            to = Some(last);
+        } else if take(none, Key::F2) {
+            self.slides.rename = Some((i, list[i].title.clone()));
+            self.slides.focus_rename = true;
+        } else if any(none, &[Key::Delete, Key::Backspace]) {
+            if let Some(&own) = idx.get(i) {
+                self.exec("slide.remove", json!({"index": own}));
+            }
+            to = Some(i);
+        } else {
+            let all = cmd | Modifiers::SHIFT;
+            let target = if take(cmd, Key::ArrowUp) {
+                i.saturating_sub(1)
+            } else if take(cmd, Key::ArrowDown) {
+                (i + 1).min(last)
+            } else if take(all, Key::ArrowUp) {
+                0
+            } else if take(all, Key::ArrowDown) {
+                last
+            } else {
+                return;
+            };
+            if let (true, Some(from), Some(at)) = (target != i, idx.get(i), idx.get(target)) {
+                self.exec("slide.move", json!({"index": from, "to": at}));
+                to = Some(target);
+            }
+        }
+        // nach dem Löschen rückt die nächste Folie nach
+        if let Some(to) = to {
+            let list = self.shown_slides();
+            if let Some(s) = list.get(to.min(list.len().saturating_sub(1))) {
+                self.pick_shown(s.node);
+                self.slides.picked = Some(to.min(list.len() - 1));
+            }
+        }
+    }
+
     /// Folienleiste: Liste der Folien mit Werkzeugen.
     pub(super) fn slide_panel(&mut self, ui: &mut Ui, k: &Tok) {
-        let list = slides::shown(self.result_map().as_deref().unwrap_or(&self.s.map));
+        let list = self.shown_slides();
+        if ui.input(|i| i.pointer.any_pressed() && i.pointer.interact_pos().is_some_and(|p| !ui.max_rect().expand(12.0).contains(p))) {
+            self.slides.keys = false;
+        }
         let own = !slides::slides(&self.s.map).is_empty();
         let idx = self.slide_indices(&list);
         if syslook::pane_title(ui, "Folien", Some(list.len()), "Folienleiste schließen", |_, _| {}) {
@@ -98,7 +172,8 @@ impl Mindfrei {
                 let Some(&own_i) = idx.get(i) else { continue };
                 let on = sel_slide == Some(i);
                 let all = ui.scope(|ui| {
-                    self.slide_picture(ui, k, i, sl, on);
+                    let picture = self.slide_picture(ui, k, i, sl, on);
+                    picture.context_menu(|ui| self.slide_menu(ui, i, sl, &idx, &mut action, &mut present_at));
                     self.slide_title(ui, k, i, sl, own_i, &mut action);
                     if on {
                         self.slide_tools(ui, i, sl, &idx, &mut action, &mut present_at);
@@ -145,7 +220,7 @@ impl Mindfrei {
 
     /// Nummer und Vorschaubild einer Folie, wie in der Folienleiste von PowerPoint: Klick zeigt das
     /// Thema, Ziehen ordnet, Doppelklick benennt um.
-    fn slide_picture(&mut self, ui: &mut Ui, k: &Tok, i: usize, sl: &slides::Shown, on: bool) {
+    fn slide_picture(&mut self, ui: &mut Ui, k: &Tok, i: usize, sl: &slides::Shown, on: bool) -> egui::Response {
         let w = ui.available_width() - SIDE - 4.0;
         let (all, _) = ui.allocate_exact_size(vec2(ui.available_width(), (w * 9.0 / 16.0).round()), Sense::hover());
         let r = Rect::from_min_size(all.min + vec2(SIDE, 0.0), vec2(w, all.height()));
@@ -160,6 +235,7 @@ impl Mindfrei {
         if resp.clicked() || resp.secondary_clicked() {
             self.pick_shown(sl.node);
             self.slides.picked = Some(i);
+            self.slides.keys = true;
         }
         if resp.double_clicked() {
             self.slides.rename = Some((i, sl.title.clone()));
@@ -169,7 +245,39 @@ impl Mindfrei {
             self.slides.drag = Some(i);
         }
         if self.slides.drag.is_none() {
-            resp.tip_icon(crate::i18n::tr("Klick zeigt das Thema, Doppelklick benennt um, Ziehen ordnet die Folien"));
+            return resp.tip_icon(crate::i18n::tr("Klick zeigt das Thema, Doppelklick benennt um, Ziehen ordnet die Folien"));
+        }
+        resp
+    }
+
+    /// Rechtsklick auf eine Folie wie in PowerPoint; dasselbe wie die Werkzeuge darunter.
+    fn slide_menu(&mut self, ui: &mut Ui, i: usize, sl: &slides::Shown, idx: &[usize], action: &mut Option<(&str, Json)>, present_at: &mut Option<usize>) {
+        use syslook::icon_item;
+        syslook::menu_style(ui);
+        if icon_item(ui, Icon::Edit, "Umbenennen", true).clicked() {
+            self.slides.rename = Some((i, sl.title.clone()));
+            self.slides.focus_rename = true;
+            ui.close();
+        }
+        if icon_item(ui, Icon::Present, "Präsentation ab dieser Folie", true).clicked() {
+            *present_at = Some(i);
+            ui.close();
+        }
+        ui.separator();
+        if icon_item(ui, Icon::Up, "Folie nach vorn", gate(i > 0, FIRST)).clicked() {
+            self.slides.picked = Some(i - 1);
+            *action = Some(("slide.move", json!({"index": idx[i], "to": idx[i - 1]})));
+            ui.close();
+        }
+        if icon_item(ui, Icon::Down, "Folie nach hinten", gate(i + 1 < idx.len(), LAST)).clicked() {
+            self.slides.picked = Some(i + 1);
+            *action = Some(("slide.move", json!({"index": idx[i], "to": idx[i + 1]})));
+            ui.close();
+        }
+        ui.separator();
+        if icon_item(ui, Icon::Delete, "Folie löschen", true).clicked() {
+            *action = Some(("slide.remove", json!({"index": idx[i]})));
+            ui.close();
         }
     }
 
@@ -212,11 +320,11 @@ impl Mindfrei {
                     }
                 }).response.accessible_name(crate::i18n::tr("Ebenen"));
             });
-            if pane_button_if(ui, gate(i > 0, "Die Folie steht schon an erster Stelle"), Icon::Up, "", crate::i18n::tr("Folie nach vorn")).clicked() {
+            if pane_button_if(ui, gate(i > 0, FIRST), Icon::Up, "", crate::i18n::tr("Folie nach vorn")).clicked() {
                 self.slides.picked = Some(i - 1);
                 *action = Some(("slide.move", json!({"index": own_i, "to": idx[i - 1]})));
             }
-            if pane_button_if(ui, gate(i + 1 < idx.len(), "Die Folie steht schon an letzter Stelle"), Icon::Down, "", crate::i18n::tr("Folie nach hinten")).clicked() {
+            if pane_button_if(ui, gate(i + 1 < idx.len(), LAST), Icon::Down, "", crate::i18n::tr("Folie nach hinten")).clicked() {
                 self.slides.picked = Some(i + 1);
                 *action = Some(("slide.move", json!({"index": own_i, "to": idx[i + 1]})));
             }
@@ -295,5 +403,64 @@ mod tests {
         assert!(slides::slides(&a.s.map).is_empty());
         a.run("view.slides");
         assert!(!a.slides.open);
+    }
+
+    /// Rechtsklick auf das Vorschaubild: Menü wie in PowerPoint.
+    #[test]
+    fn a_slide_has_its_own_menu() {
+        let mut p = surfaces::start(|_| {});
+        p.app.run("slide.auto");
+        p.app.slides.open = true;
+        p.frames(vec![], 4);
+        let before: Vec<_> = slides::shown(&p.app.s.map).iter().map(|s| s.node).collect();
+        // vor den Einträgen steht Platz für das Symbol
+        let entry = |p: &mut buttons::Probe, t: &str| p.frames(vec![], 3).1.into_iter().rev().find(|(_, s)| s.trim() == t).unwrap_or_else(|| panic!("„{t}“ fehlt")).0.center();
+        surfaces::right_click(&mut p, "2");
+        for t in ["Umbenennen", "Präsentation ab dieser Folie", "Folie nach hinten"] {
+            entry(&mut p, t);
+        }
+        let at = entry(&mut p, "Folie nach vorn");
+        p.click(at);
+        p.frames(vec![], 3);
+        let after: Vec<_> = slides::shown(&p.app.s.map).iter().map(|s| s.node).collect();
+        assert_eq!((after[0], after[1]), (before[1], before[0]));
+        surfaces::right_click(&mut p, "1");
+        let at = entry(&mut p, "Folie löschen");
+        p.click(at);
+        p.frames(vec![], 3);
+        assert_eq!(slides::shown(&p.app.s.map).len(), before.len() - 1);
+    }
+
+    /// Tasten nach einem Klick in die Leiste gelten den Folien; Entf lässt das Thema stehen.
+    #[test]
+    fn keys_belong_to_the_slides_after_a_click() {
+        let mut p = surfaces::start(|_| {});
+        p.app.run("slide.auto");
+        p.app.slides.open = true;
+        p.frames(vec![], 4);
+        let nodes = |p: &buttons::Probe| slides::shown(&p.app.s.map).iter().map(|s| s.node).collect::<Vec<_>>();
+        let key = |p: &mut buttons::Probe, key: Key, modifiers: Modifiers| {
+            p.frames(vec![egui::Event::ModifiersChanged(modifiers), egui::Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers }], 2);
+            p.frames(vec![egui::Event::ModifiersChanged(Modifiers::NONE)], 2);
+        };
+        let (before, topics) = (nodes(&p), p.app.s.map.count());
+        assert_eq!(before.len(), 3);
+        let at = p.frames(vec![], 2).1.iter().find(|(r, t)| t == "1" && r.left() < 60.0).unwrap().0.center();
+        p.click(at);
+        assert_eq!(p.app.s.sel, before[0]);
+        key(&mut p, Key::ArrowDown, Modifiers::NONE);
+        assert_eq!(p.app.s.sel, before[1]);
+        key(&mut p, Key::ArrowDown, Modifiers::COMMAND);
+        assert_eq!((nodes(&p), p.app.s.sel), (vec![before[0], before[2], before[1]], before[1]));
+        key(&mut p, Key::Home, Modifiers::NONE);
+        key(&mut p, Key::ArrowDown, Modifiers::NONE);
+        key(&mut p, Key::Delete, Modifiers::NONE);
+        assert_eq!((nodes(&p), p.app.s.sel, p.app.s.map.count()), (vec![before[0], before[1]], before[1], topics), "die Folie geht, das Thema bleibt");
+        // Klick auf die Arbeitsfläche: Entf gilt wieder dem Thema
+        let c = p.app.canvas_rect.unwrap().left_bottom() + vec2(30.0, -30.0);
+        p.click(c);
+        p.app.pick_topic(before[1]);
+        key(&mut p, Key::Delete, Modifiers::NONE);
+        assert!(p.app.s.map.count() < topics);
     }
 }

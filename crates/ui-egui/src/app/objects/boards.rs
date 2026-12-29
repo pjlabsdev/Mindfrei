@@ -143,6 +143,9 @@ impl Mindfrei {
         if self.board.edit.as_ref().is_some_and(|e| !self.alive(e.0)) {
             self.board.edit = None;
         }
+        if self.board.drag.is_none() {
+            self.board.carried.clear();
+        }
         let result = self.result_map();
         let cols = self.columns();
         let mut act: Vec<(&'static str, serde_json::Value)> = Vec::new();
@@ -304,7 +307,7 @@ impl Mindfrei {
                             let mut shift = 0.0;
                             let filter = if brainstorm { String::new() } else { self.board.filter.trim().to_lowercase() };
                             for &id in &cards {
-                                if held.is_some_and(|d| d.id == id) || !filter.is_empty() && !card_matches(&self.s.map.nodes[id], &filter) {
+                                if held.is_some() && self.board.carried.contains(&id) || !filter.is_empty() && !card_matches(&self.s.map.nodes[id], &filter) {
                                     continue;
                                 }
                                 if let Some(d) = held {
@@ -372,7 +375,10 @@ impl Mindfrei {
                 if down {
                     self.card_lifted(ui, &k, &t, d, p, col_w, brainstorm);
                 } else if released {
-                    act.extend(self.card_drop(d));
+                    let steps = self.card_drop(d);
+                    if !steps.is_empty() {
+                        act.push(("@move", json!(steps)));
+                    }
                 }
             }
         });
@@ -385,6 +391,10 @@ impl Mindfrei {
         for (cmd, p) in act {
             match cmd {
                 "@keep" | "@cancel" => self.finish_card(cmd == "@keep"),
+                "@move" => {
+                    let steps = p.as_array().into_iter().flatten().map(|p| ("kanban.move", p.clone())).collect();
+                    self.run_steps("kanban.move", steps);
+                }
                 "@new-card" => self.add_and_edit("node.addChild", p),
                 _ => {
                     self.exec(cmd, p);

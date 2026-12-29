@@ -235,6 +235,9 @@ impl Mindfrei {
     }
 
     fn comments_list(&mut self, ui: &mut Ui, k: &Tok) {
+        if let Some(p) = ui.input(|i| i.pointer.interact_pos().filter(|_| i.pointer.any_pressed())) {
+            self.review.keys = ui.max_rect().expand(12.0).contains(p);
+        }
         let all = self.s.map.all_threads();
         let shown: Vec<&Thread> = all.iter().filter(|t| self.review.filter.shows(t)).collect();
         let closed = pane_title(ui, "Kommentare", Some(shown.len()), "Kommentare schließen", |ui, k| {

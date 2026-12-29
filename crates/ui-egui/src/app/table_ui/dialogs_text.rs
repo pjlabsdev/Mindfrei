@@ -44,6 +44,14 @@ fn separator_id(sep: usize, other: &str) -> String {
     }
 }
 
+/// Typ einer Spalte aus ihrem Inhalt (Index in [`KINDS`]), wie ihn Word vorschlägt.
+fn kind_of(t: &Table, c: usize, header: bool) -> usize {
+    let col: Vec<&str> = t.cells.iter().skip(usize::from(header)).map(|r| r[c].trim()).filter(|x| !x.is_empty()).collect();
+    let is = |f: &dyn Fn(&str) -> bool| !col.is_empty() && col.iter().all(|x| f(x));
+    let date = |x: &str| x.len() >= 6 && x.split(['.', '-', '/']).filter(|p| !p.is_empty()).count() == 3 && x.chars().all(|c| c.is_ascii_digit() || ".-/".contains(c));
+    if is(&date) { 2 } else if is(&|x| mindfrei_core::table::parse_number(x).is_some()) { 1 } else { 0 }
+}
+
 impl Mindfrei {
     pub(super) fn sort_dialog(&mut self, ctx: &egui::Context, mut s: Sort) -> Option<TableDlg> {
         let (id, _) = self.table_target()?;
@@ -61,6 +69,7 @@ impl Mindfrei {
                 ui.gated(gate(i == 0 || s.keys[i - 1].0.is_some(), "Zuerst darüber eine Spalte wählen"), "Anschließend nach", |ui| {
                     ui.horizontal(|ui| {
                         let (col, kind, desc) = &mut s.keys[i];
+                        let was = *col;
                         let shown = col.map_or(tr("(ohne)").to_string(), |c| name(c, s.header));
                         crate::app::syslook::combo(("pj_sort_col", i)).width(150.0).selected_text(shown).show_ui(ui, |ui| {
                             if i > 0 {
@@ -70,6 +79,9 @@ impl Mindfrei {
                                 ui.selectable_value(col, Some(c), name(c, s.header));
                             }
                         });
+                        if let Some(c) = col.filter(|_| *col != was) {
+                            *kind = kind_of(&t, c, s.header);
+                        }
                         ui.add_space(4.0);
                         ui.label(tr("Typ:"));
                         crate::app::syslook::combo(("pj_sort_kind", i)).width(80.0).selected_text(tr(KINDS[*kind].1)).show_ui(ui, |ui| {
@@ -88,8 +100,14 @@ impl Mindfrei {
             }
             section(ui, "Liste enthält");
             ui.horizontal(|ui| {
+                let was = s.header;
                 ui.sys_radio_value(&mut s.header, true, crate::i18n::trc("Sortieren", "Überschrift"));
                 ui.sys_radio_value(&mut s.header, false, tr("Keine Überschrift"));
+                if s.header != was {
+                    for (col, kind, _) in &mut s.keys {
+                        *kind = col.map_or(0, |c| kind_of(&t, c, s.header));
+                    }
+                }
             });
         });
         if r.is("OK") {
@@ -105,11 +123,7 @@ impl Mindfrei {
         let Some((id, a)) = self.table_target() else { return };
         let Some(t) = self.table_of(id) else { return };
         let header = t.fmt.options.header && t.rows() > 1;
-        let col: Vec<&str> = t.cells.iter().skip(usize::from(header)).map(|r| r[a.1].trim()).filter(|x| !x.is_empty()).collect();
-        let is = |f: &dyn Fn(&str) -> bool| !col.is_empty() && col.iter().all(|x| f(x));
-        let date = |x: &str| x.len() >= 6 && x.split(['.', '-', '/']).filter(|p| !p.is_empty()).count() == 3 && x.chars().all(|c| c.is_ascii_digit() || ".-/".contains(c));
-        let kind = if is(&date) { 2 } else if is(&|x| mindfrei_core::table::parse_number(x).is_some()) { 1 } else { 0 };
-        self.tbl.dlg = Some(TableDlg::Sort(Sort { keys: [(Some(a.1), kind, false), (None, 0, false), (None, 0, false)], header }));
+        self.tbl.dlg = Some(TableDlg::Sort(Sort { keys: [(Some(a.1), kind_of(&t, a.1, header), false), (None, 0, false), (None, 0, false)], header }));
     }
 
     pub(in crate::app) fn open_cell_formula(&mut self) {
@@ -228,5 +242,36 @@ fn guess_cols(text: &str, sep: usize, other: &str) -> usize {
     match separator(&separator_id(sep, other)) {
         Some(s) if s != "\n" => text.lines().map(|l| l.split(&s).count()).max().unwrap_or(1).clamp(1, MAX_COLS),
         _ => 1,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::app::surfaces;
+
+    /// Der Typ folgt der gewählten Spalte und der Überschrift: „9“ kommt vor „10“.
+    #[test]
+    fn the_type_follows_the_column_and_the_heading() {
+        let mut p = surfaces::start(|_| {});
+        let id = p.app.s.sel;
+        p.app.s.execute("node.table", json!({"id": id, "cells": [["Name", "Preis"], ["b", "10"], ["a", "9"]]})).unwrap();
+        p.app.select_cells(id, (0, 1), (0, 1));
+        p.frames(vec![], 3);
+        p.app.open_table_sort();
+        p.frames(vec![], 3);
+        let kind = |p: &crate::app::buttons::Probe| match &p.app.tbl.dlg {
+            Some(TableDlg::Sort(s)) => (s.header, s.keys[0].1),
+            _ => panic!("Fenster zu"),
+        };
+        if kind(&p).0 {
+            p.press("Keine Überschrift");
+        }
+        assert_eq!(kind(&p), (false, 0));
+        p.press("Überschrift");
+        assert_eq!(kind(&p), (true, 1));
+        p.press("OK");
+        let t = p.app.table_of(id).unwrap();
+        assert_eq!((t.cells[0][1].as_str(), t.cells[1][1].as_str(), t.cells[2][1].as_str()), ("Preis", "9", "10"));
     }
 }

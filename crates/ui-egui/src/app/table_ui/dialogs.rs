@@ -43,12 +43,29 @@ impl TableDlg {
 #[derive(Clone, PartialEq)]
 pub(in crate::app) struct Props {
     page: usize,
+    now: Values,
+    /// Stand beim Öffnen: OK ändert nur, was davon abweicht, egal auf welchem Reiter
+    start: Values,
+    /// gezeichnete Spaltenbreite und Zeilenhöhe: Vorgabe, wenn jemand das Kästchen einschaltet
+    drawn: (f32, f32),
+}
+
+/// Werte der Reiter. Breite, Höhe und Ausrichtung sind außen `None`, wenn sich die markierten
+/// Zellen unterscheiden: Das Fenster lässt sie offen, und OK lässt sie, wie sie sind.
+#[derive(Clone, PartialEq)]
+struct Values {
     align: Option<HAlign>,
     margin: Option<(f32, f32)>,
-    /// Breite der Spalten bzw. Höhe der Zeilen des Bereichs (`None` = automatisch)
-    width: Option<f32>,
-    height: Option<f32>,
-    valign: VAlign,
+    /// innen `None` = automatisch
+    width: Option<Option<f32>>,
+    height: Option<Option<f32>>,
+    valign: Option<VAlign>,
+}
+
+/// Der gemeinsame Wert; `None`, wenn sie sich unterscheiden.
+fn same<T: PartialEq>(mut all: impl Iterator<Item = T>) -> Option<T> {
+    let first = all.next()?;
+    all.all(|v| v == first).then_some(first)
 }
 
 /// Beschriftungen vor [`number`]: gleich breit, damit die Felder untereinander stehen.
@@ -64,15 +81,16 @@ pub(super) fn number(ui: &mut Ui, label: &str, v: &mut usize, max: usize) -> egu
     .inner
 }
 
-fn size_field(ui: &mut Ui, label: &str, v: &mut Option<f32>, range: (f32, f32), default: f32) {
+fn size_field(ui: &mut Ui, label: &str, v: &mut Option<Option<f32>>, range: (f32, f32), default: f32) {
     crate::app::syslook::field_row(ui, |ui| {
-        let mut on = v.is_some();
-        if ui.sys_checkbox(&mut on, tr(label)).changed() {
-            *v = on.then_some(default);
+        let mut on = v.flatten().is_some();
+        if ui.add(crate::app::syslook::Check::new(&mut on, tr(label)).mixed(v.is_none())).changed() {
+            *v = Some(on.then_some(default.clamp(range.0, range.1)));
         }
-        let mut x = v.unwrap_or(default);
+        // verschieden: leeres Feld
+        let mut x = v.map_or(f32::NAN, |v| v.unwrap_or(default));
         if ui.gated(gate(on, "Zuerst das Kästchen davor einschalten"), label, |ui| crate::app::syslook::cm_field(ui, &mut x, range.0..=range.1)).inner.changed() {
-            *v = Some(x);
+            *v = Some(Some(x));
         }
     });
 }
@@ -181,34 +199,42 @@ impl Mindfrei {
     pub(in crate::app) fn open_table_props(&mut self, page: usize) {
         let Some((id, a)) = self.table_target() else { return };
         let Some(t) = self.table_of(id) else { return };
-        let look = t.fmt.look(a.0, a.1, t.rows(), t.cols());
-        self.tbl.dlg = Some(TableDlg::Props(Props { page, align: t.fmt.align, margin: t.fmt.margins, width: t.fmt.width(a.1), height: t.fmt.height(a.0), valign: look.v }));
+        let start = Values {
+            align: t.fmt.align,
+            margin: t.fmt.margins,
+            width: same((a.1..=a.3).map(|c| t.fmt.width(c))),
+            height: same((a.0..=a.2).map(|r| t.fmt.height(r))),
+            valign: self.cell_common(|l| l.v),
+        };
+        let (w, h) = super::menu::drawn_sizes(id).unwrap_or_default();
+        let drawn = (w.get(a.1).copied().unwrap_or(100.0), h.get(a.0).copied().unwrap_or(24.0));
+        self.tbl.dlg = Some(TableDlg::Props(Props { page, now: start.clone(), start, drawn }));
     }
 
     fn props_dialog(&mut self, ctx: &egui::Context, mut p: Props) -> Option<TableDlg> {
-        let before = p.clone();
         let (id, a) = self.table_target()?;
         let r = Dialog::new(tr("Tabelleneigenschaften")).width(400.0).button("OK", Role::Default).button("Abbrechen", Role::Cancel).show(ctx, |ui| {
             let names = [tr("Tabelle"), tr("Zeile"), tr("Spalte"), tr("Zelle")];
-            let mut page = p.page;
+            let (mut page, drawn) = (p.page, p.drawn);
+            let v = &mut p.now;
             tabs(ui, &mut page, &[(0, names[0]), (1, names[1]), (2, names[2]), (3, names[3])], |ui, page| {
                 ui.set_min_height(170.0);
                 match page {
                     0 => {
                         heading(ui, "Ausrichtung im Thema");
                         ui.horizontal(|ui| {
-                            for (l, v) in [("Automatisch", None), ("Links", Some(HAlign::Left)), ("Zentriert", Some(HAlign::Center)), ("Rechts", Some(HAlign::Right))] {
-                                if super::align_tile::show(ui, p.align == v, v, tr(l)).clicked() {
-                                    p.align = v;
+                            for (l, at) in [("Automatisch", None), ("Links", Some(HAlign::Left)), ("Zentriert", Some(HAlign::Center)), ("Rechts", Some(HAlign::Right))] {
+                                if super::align_tile::show(ui, v.align == at, at, tr(l)).clicked() {
+                                    v.align = at;
                                 }
                             }
                         });
                         section(ui, "Standardmäßige Zellenbegrenzungen");
-                        let mut own = p.margin.is_some();
+                        let mut own = v.margin.is_some();
                         if ui.sys_checkbox(&mut own, tr("Eigene Abstände")).changed() {
-                            p.margin = own.then_some((7.0, 2.4));
+                            v.margin = own.then_some((7.0, 2.4));
                         }
-                        let mut m = p.margin.unwrap_or((7.0, 2.4));
+                        let mut m = v.margin.unwrap_or((7.0, 2.4));
                         ui.gated(gate(own, gates::UNDER), "Eigene Abstände", |ui| {
                             for (l, v) in [("Links und rechts:", &mut m.0), ("Oben und unten:", &mut m.1)] {
                                 crate::app::syslook::field_row(ui, |ui| {
@@ -218,22 +244,22 @@ impl Mindfrei {
                                 });
                             }
                         });
-                        p.margin = own.then_some(m);
+                        v.margin = own.then_some(m);
                     }
                     1 => {
                         let head = if a.0 == a.2 { crate::i18n::trf("Zeile {}", &[&(a.0 + 1)]) } else { crate::i18n::trf("Zeilen {} bis {}", &[&(a.0 + 1), &(a.2 + 1)]) };
                         ui.label(lead(ui, head));
-                        size_field(ui, "Mindesthöhe festlegen:", &mut p.height, HEIGHT_RANGE, 24.0);
+                        size_field(ui, "Mindesthöhe festlegen:", &mut v.height, HEIGHT_RANGE, drawn.1);
                     }
                     2 => {
                         let head = if a.1 == a.3 { crate::i18n::trf("Spalte {}", &[&(a.1 + 1)]) } else { crate::i18n::trf("Spalten {} bis {}", &[&(a.1 + 1), &(a.3 + 1)]) };
                         ui.label(lead(ui, head));
-                        size_field(ui, "Bevorzugte Breite:", &mut p.width, WIDTH_RANGE, 100.0);
+                        size_field(ui, "Bevorzugte Breite:", &mut v.width, WIDTH_RANGE, drawn.0);
                     }
                     _ => {
                         heading(ui, "Vertikale Ausrichtung");
-                        for (l, v) in [("Oben", VAlign::Top), ("Mitte", VAlign::Middle), ("Unten", VAlign::Bottom)] {
-                            ui.sys_radio_value(&mut p.valign, v, tr(l));
+                        for (l, at) in [("Oben", VAlign::Top), ("Mitte", VAlign::Middle), ("Unten", VAlign::Bottom)] {
+                            ui.sys_radio_value(&mut v.valign, Some(at), tr(l));
                         }
                     }
                 }
@@ -243,10 +269,11 @@ impl Mindfrei {
         if !r.is("OK") {
             return (!r.cancel).then_some(TableDlg::Props(p));
         }
+        let (now, start) = (p.now, p.start);
         let mut steps = Vec::new();
-        if (p.align, p.margin) != (before.align, before.margin) || p.page == 0 {
-            let mut x = json!({"id": id, "align": p.align.map(HAlign::id)});
-            match p.margin {
+        if (now.align, now.margin) != (start.align, start.margin) {
+            let mut x = json!({"id": id, "align": now.align.map(HAlign::id)});
+            match now.margin {
                 Some((h, v)) => {
                     x["marginX"] = json!(h);
                     x["marginY"] = json!(v);
@@ -255,16 +282,69 @@ impl Mindfrei {
             }
             steps.push(("table.layout", x));
         }
-        if p.height != before.height || p.page == 1 {
-            steps.push(("table.height", json!({"id": id, "row": a.0, "rows": a.2 - a.0 + 1, "height": p.height})));
+        if let Some(height) = now.height.filter(|_| now.height != start.height) {
+            steps.push(("table.height", json!({"id": id, "row": a.0, "rows": a.2 - a.0 + 1, "height": height})));
         }
-        if p.width != before.width || p.page == 2 {
-            steps.push(("table.width", json!({"id": id, "col": a.1, "cols": a.3 - a.1 + 1, "width": p.width})));
+        if let Some(width) = now.width.filter(|_| now.width != start.width) {
+            steps.push(("table.width", json!({"id": id, "col": a.1, "cols": a.3 - a.1 + 1, "width": width})));
         }
-        if p.valign != before.valign || p.page == 3 {
-            steps.push(("table.format", json!({"id": id, "row": a.0, "col": a.1, "rows": a.2 - a.0 + 1, "cols": a.3 - a.1 + 1, "valign": p.valign.id()})));
+        if let Some(valign) = now.valign.filter(|_| now.valign != start.valign) {
+            steps.push(("table.format", json!({"id": id, "row": a.0, "col": a.1, "rows": a.2 - a.0 + 1, "cols": a.3 - a.1 + 1, "valign": valign.id()})));
         }
         self.exec_steps(tr("Tabelleneigenschaften"), steps);
         None
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::app::{buttons::Probe, surfaces};
+
+    /// Drei Zeilen: 40, 60, automatisch; die ersten beiden sind markiert.
+    fn table() -> (Probe, NodeId) {
+        let mut p = surfaces::start(|_| {});
+        let id = p.app.s.sel;
+        p.app.s.execute("node.table", json!({"id": id, "cells": [["a", "b"], ["c", "d"], ["e", "f"]]})).unwrap();
+        for (row, h, v) in [(0, 40, "top"), (1, 60, "bottom")] {
+            p.app.s.execute("table.height", json!({"id": id, "row": row, "height": h})).unwrap();
+            p.app.s.execute("table.format", json!({"id": id, "row": row, "col": 0, "rows": 1, "cols": 2, "valign": v})).unwrap();
+        }
+        p.app.select_cells(id, (0, 0), (1, 1));
+        p.frames(vec![], 3);
+        (p, id)
+    }
+
+    fn heights(p: &Probe, id: NodeId) -> [Option<f32>; 3] {
+        let t = p.app.table_of(id).unwrap();
+        [0, 1, 2].map(|r| t.fmt.height(r))
+    }
+
+    /// „OK“ ohne Änderung lässt verschieden hohe Zeilen und verschieden ausgerichtete Zellen, wie sie sind.
+    #[test]
+    fn ok_keeps_what_differs() {
+        for page in 0..4 {
+            let (mut p, id) = table();
+            let steps = p.app.s.undo.len();
+            p.app.open_table_props(page);
+            p.frames(vec![], 3);
+            p.press("OK");
+            assert!(p.app.tbl.dlg.is_none());
+            assert_eq!((heights(&p, id), p.app.s.undo.len()), ([Some(40.0), Some(60.0), None], steps), "Reiter {page}");
+        }
+    }
+
+    /// Eine Änderung gilt auch, wenn danach ein anderer Reiter offen ist.
+    #[test]
+    fn a_change_survives_another_tab() {
+        let (mut p, id) = table();
+        let steps = p.app.s.undo.len();
+        p.app.open_table_props(3);
+        p.frames(vec![], 3);
+        p.press("Mitte");
+        p.press("Spalte");
+        p.press("OK");
+        assert_eq!(p.app.cell_common(|l| l.v), Some(VAlign::Middle));
+        assert_eq!((heights(&p, id), p.app.s.undo.len()), ([Some(40.0), Some(60.0), None], steps + 1));
     }
 }

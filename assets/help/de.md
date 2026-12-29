@@ -217,7 +217,7 @@ Ein Punkt trägt mehr als seinen Text. Alles Folgende finden Sie im Register **E
 
 ## Link und Anhang
 
-- **Link** hinterlegt eine Webadresse oder eine Datei. Ein Klick auf das Kettensymbol hinter dem Text (oder ein `Alt`-Klick auf den Punkt) öffnet sie, ebenso **Link öffnen** im Kontextmenü. `www.beispiel.de` genügt, `https://` ergänzt Mindfrei. `⌘K` fügt einen Link ein. Führt ein Link zu einem Programm statt zu einem Dokument, fragt Mindfrei vor dem Start nach.
+- **Link** hinterlegt eine Webadresse oder eine Datei. Ein Klick auf das Kettensymbol hinter dem Text (oder ein `Alt`-Klick auf den Punkt) öffnet sie, ebenso **Link öffnen** im Kontextmenü. Dort stehen auch **Link bearbeiten**, **Link kopieren** und **Link entfernen**; Entfernen gilt für alle ausgewählten Punkte. `www.beispiel.de` genügt, `https://` ergänzt Mindfrei. `⌘K` fügt einen Link ein. Führt ein Link zu einem Programm statt zu einem Dokument, fragt Mindfrei vor dem Start nach.
 - **Link zu Punkt** (unter Inhalt › Weitere) verweist auf einen anderen Punkt der Map: danach den Zielpunkt anklicken. Ein Klick auf den Link springt dorthin.
 - **Links in beide Richtungen** (unter Inhalt › Weitere) verbindet zwei Punkte gegenseitig.
 - **Zurück** (Register Daten, `Alt+←`) führt nach einem Link wieder an die Stelle, von der Sie kamen. **Verweise hierher** listet alle Links und Beziehungen auf, die auf den ausgewählten Punkt zeigen.
@@ -477,7 +477,7 @@ Ideen schnell sammeln: Tippen Sie eine Idee in das Feld **Neue Idee** und drück
 
 ## Kanban
 
-Hauptäste werden Spalten, ihre Unterpunkte Karten. Ziehen Sie Karten zwischen den Spalten, um den Stand zu ändern. Die Lücke zeigt, wo die Karte landet; Esc bricht ab. **Karten filtern** zeigt nur passende Karten, **Sortieren** ordnet sie. Pfeiltasten gehen von Karte zu Karte, `Enter` legt eine neue darunter an, `F2` ändert den Text, `Entf` löscht. Ein Rechtsklick auf den Kopf einer Spalte benennt sie um oder verschiebt sie.
+Hauptäste werden Spalten, ihre Unterpunkte Karten. Ziehen Sie Karten zwischen den Spalten, um den Stand zu ändern. Die Lücke zeigt, wo die Karte landet; Esc bricht ab. Mehrere mit `⌘`- oder `Umschalt`-Klick markierte Karten wandern gemeinsam. **Karten filtern** zeigt nur passende Karten, **Sortieren** ordnet sie. Pfeiltasten gehen von Karte zu Karte, `Enter` legt eine neue darunter an, `F2` ändert den Text, `Entf` löscht. Ein Rechtsklick auf den Kopf einer Spalte benennt sie um oder verschiebt sie.
 
 # Folien und Präsentation {#folien}
 
@@ -492,7 +492,7 @@ Mit dem Register **Folien** wird die Map zur Präsentation.
 
 ## Folienübersicht
 
-**Folienübersicht** öffnet links die Folienleiste mit einem Vorschaubild jeder Folie. Ein Klick zeigt das Thema der Folie, ein Doppelklick benennt sie um, Ziehen ordnet die Folien. Unter der ausgewählten Folie wählen Sie die Tiefe, schieben sie nach vorn oder hinten, starten die Präsentation ab hier oder löschen sie.
+**Folienübersicht** öffnet links die Folienleiste mit einem Vorschaubild jeder Folie. Ein Klick zeigt das Thema der Folie, ein Doppelklick benennt sie um, Ziehen ordnet die Folien. Unter der ausgewählten Folie wählen Sie die Tiefe, schieben sie nach vorn oder hinten, starten die Präsentation ab hier oder löschen sie. Ein Rechtsklick auf die Folie bietet Umbenennen, Verschieben, Präsentation ab hier und Löschen als Menü. Nach einem Klick auf eine Folie gelten die Tasten ihr: Pfeile, `Bild↑`/`Bild↓`, `Pos1` und `Ende` blättern, `Entf` löscht die Folie (das Thema bleibt), `F2` benennt sie um, `⌘↑`/`⌘↓` verschieben sie.
 
 ## Präsentieren
 
@@ -560,7 +560,7 @@ Der Bereich **Datei** (links oben) bündelt alles rund um Dateien. `Esc` kehrt z
 
 ## Öffnen und Importieren
 
-**Öffnen** (`⌘O`) öffnet eine Datei. **Datei › Start** und **Datei › Öffnen** zeigen die zuletzt geöffneten Mindmaps; ein Rechtsklick entfernt einen Eintrag oder leert die Liste. Gibt es eine Datei der Liste nicht mehr, sagt das ein Fenster und bietet **Aus Liste entfernen** an. Der Stern neben einer Datei legt sie im Reiter **Favoriten** ab; dort bleibt sie auch, wenn die Liste geleert wird. Auf dem Mac steht sie auch im Menü **Ablage**, und über **⋯** kommt sie in die Symbolleiste für den Schnellzugriff. Links neben jeder Datei steht ein kleines Bild der Mindmap, groß beim Darüberfahren. Mindfrei liest direkt: Mindfrei öffnet jede Datei an der Stelle und mit dem Zoom, wo Sie zuletzt waren; ausschalten lässt sich das unter **Einstellungen › Allgemein**.
+**Öffnen** (`⌘O`) öffnet eine Datei. **Datei › Start** und **Datei › Öffnen** zeigen die zuletzt geöffneten Mindmaps; ein Rechtsklick entfernt einen Eintrag oder leert die Liste, öffnet den Dateispeicherort oder kopiert den Pfad. Gibt es eine Datei der Liste nicht mehr, sagt das ein Fenster und bietet **Aus Liste entfernen** an. Der Stern neben einer Datei legt sie im Reiter **Favoriten** ab; dort bleibt sie auch, wenn die Liste geleert wird. Auf dem Mac steht sie auch im Menü **Ablage**, und über **⋯** kommt sie in die Symbolleiste für den Schnellzugriff. Links neben jeder Datei steht ein kleines Bild der Mindmap, groß beim Darüberfahren. Mindfrei liest direkt: Mindfrei öffnet jede Datei an der Stelle und mit dem Zoom, wo Sie zuletzt waren; ausschalten lässt sich das unter **Einstellungen › Allgemein**.
 
 - Freeplane und FreeMind (.mm), EdrawMind (.emmx), XMind (neu und alt), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km)
 - OPML, Markdown, Text, Word (.docx), HTML, JSON und Lesezeichen aus PDF-Dateien

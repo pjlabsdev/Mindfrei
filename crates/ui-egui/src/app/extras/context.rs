@@ -71,7 +71,7 @@ impl Mindfrei {
             ui.close();
         }
         ui.separator();
-        self.context_run(ui, Icon::Delete, "Löschen", "node.delete");
+        self.delete_entry(ui);
     }
 
     /// In die Mindmap wechseln und den Punkt dort in die Mitte holen.
@@ -120,8 +120,12 @@ impl Mindfrei {
                 self.context_run(ui, icon, label, id);
             }
         });
-        if self.s.map.nodes[self.s.sel].link.is_some() {
-            self.context_run_if(ui, Icon::Link, "Link öffnen", "node.openLink", one);
+        // wie bei einem Hyperlink in Word
+        if self.targets().iter().any(|&i| self.s.map.nodes[i].link.is_some()) {
+            self.context_run_if(ui, Icon::Edit, "Link bearbeiten", "node.link", one.clone());
+            self.context_run_if(ui, Icon::Link, "Link öffnen", "node.openLink", one.clone());
+            self.context_run_if(ui, Icon::Copy, "Link kopieren", "edit.copy.link", one);
+            self.context_run(ui, Icon::Delete, "Link entfernen", "node.linkRemove");
         }
         if self.s.map.nodes[self.s.sel].has_comments() {
             let closed = self.current_thread().is_some_and(|t| t.resolved());
@@ -132,7 +136,7 @@ impl Mindfrei {
                 self.context_run(ui, Icon::CommentDelete, "Kommentar löschen", "comment.delete");
             });
         }
-        if self.s.map.decided_at(self.s.sel).is_some() {
+        if self.targets().iter().any(|&i| self.s.map.decided_at(i).is_some()) {
             self.context_run(ui, Icon::ChangeAccept, "Änderung annehmen", "track.accept");
             self.context_run(ui, Icon::ChangeReject, "Änderung ablehnen", "track.reject");
         }
@@ -147,6 +151,11 @@ impl Mindfrei {
         ui.separator();
         self.context_place(ui);
         ui.separator();
+        self.delete_entry(ui);
+    }
+
+    /// „Löschen“ für alle markierten Punkte, bei mehreren mit ihrer Zahl.
+    pub(in crate::app) fn delete_entry(&mut self, ui: &mut Ui) {
         let n = self.targets().len();
         let label = if n > 1 { crate::i18n::trf("{} Punkte löschen", &[&n]) } else { crate::i18n::tr("Löschen").into() };
         if icon_item(ui, Icon::Delete, &label, self.gate("node.delete")).clicked() {
@@ -218,7 +227,7 @@ impl Mindfrei {
         }
         ui.separator();
         if icon_item(ui, Icon::ThemeColors, "Weitere Farben …", true).clicked() {
-            let cur = self.s.map.nodes[self.s.sel].background.clone();
+            let cur = self.shared_node().background;
             self.open_colors(colors_ui::ColorTarget::Sel("format.marker", "color"), cur.as_deref());
             ui.close();
         }
@@ -323,5 +332,30 @@ mod tests {
         app.s.map.nodes[a].image = Some(crate::app::headless::sample_picture().into());
         let picture = labels(&mut app);
         assert!(picture.iter().any(|l| l == "Bild ändern …") && picture.iter().any(|l| l == "Bild speichern …"));
+    }
+
+    /// Wie bei einem Hyperlink in Word: bearbeiten, öffnen, kopieren, entfernen. Entfernen gilt allen.
+    #[test]
+    fn links_have_their_entries() {
+        let mut m = Map::new("Mitte");
+        let (a, b, c) = (m.add_child(m.root, "A"), m.add_child(m.root, "B"), m.add_child(m.root, "C"));
+        for i in [a, b] {
+            m.nodes[i].link = Some("https://example.org".into());
+        }
+        let mut app = crate::app::headless::app(m);
+        app.s.sel = c;
+        assert!(!labels(&mut app).iter().any(|l| l == "Link öffnen"));
+        assert!(!app.gate("node.linkRemove").open());
+        app.s.sel = a;
+        let all = labels(&mut app);
+        let at = |t: &str| all.iter().position(|l| l == t).unwrap_or_else(|| panic!("„{t}“ fehlt"));
+        assert!(at("Link bearbeiten") < at("Link öffnen") && at("Link öffnen") < at("Link kopieren") && at("Link kopieren") < at("Link entfernen"));
+        app.run("edit.copy.link");
+        assert_eq!(app.last_copy, "https://example.org");
+        app.s.sel = c;
+        app.multi = [a, b, c].into_iter().collect();
+        let steps = app.s.undo.len();
+        app.run("node.linkRemove");
+        assert!([a, b].iter().all(|&i| app.s.map.nodes[i].link.is_none()) && app.s.undo.len() == steps + 1);
     }
 }

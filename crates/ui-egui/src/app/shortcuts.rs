@@ -148,9 +148,6 @@ impl Mindfrei {
         if consume(cmd, Key::S) {
             self.save(false);
         }
-        if let Some(t) = self.pending_copy.take() {
-            ctx.copy_text(t);
-        }
         self.poll_paste(ctx);
         self.field_keys(ctx);
         self.text_keys(ctx);
@@ -284,6 +281,8 @@ impl Mindfrei {
         if self.menu_keys(ctx) {
             return;
         }
+        self.slide_keys(ctx);
+        self.comment_keys(ctx);
         self.basic_keys(ctx);
         self.word_topic_keys(ctx);
         // nur Ansichten mit Texteditor dürfen Bearbeiten auslösen

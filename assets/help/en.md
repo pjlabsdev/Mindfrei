@@ -217,7 +217,7 @@ A topic carries more than its text. You find everything below on the **Insert** 
 
 ## Link and attachment
 
-- **Link** stores a web address or a file. Click the chain symbol behind the text (or `Alt`-click the topic) to open it, or choose **Open link** in the context menu. `www.example.com` is enough, Mindfrei adds `https://`. `⌘K` inserts a link. If a link leads to a program instead of a document, Mindfrei asks before starting it.
+- **Link** stores a web address or a file. Click the chain symbol behind the text (or `Alt`-click the topic) to open it, or choose **Open link** in the context menu. **Edit link**, **Copy link** and **Remove link** are there too; removing applies to all selected topics. `www.example.com` is enough, Mindfrei adds `https://`. `⌘K` inserts a link. If a link leads to a program instead of a document, Mindfrei asks before starting it.
 - **Link to topic** (under Content › More) points to another topic of the map: then click the target topic. Clicking the link jumps there.
 - **Two-way links** (under Content › More) connects two topics with each other.
 - **Back** (Data tab, `Alt+←`) returns to where you were after following a link. **Links to here** lists all links and relationships that point to the selected topic.
@@ -477,7 +477,7 @@ Collect ideas quickly: type an idea into the **New idea** box and press `Enter`.
 
 ## Kanban
 
-Main branches become columns, their subtopics become cards. Drag cards between columns to change their status. The gap shows where the card will land; Esc cancels. **Filter cards** shows only matching cards, **Sort** orders them. The arrow keys move from card to card, `Enter` adds a new one below, `F2` changes the text, `Delete` removes the card. Right-click a column heading to rename or move the column.
+Main branches become columns, their subtopics become cards. Drag cards between columns to change their status. The gap shows where the card will land; Esc cancels. Cards marked with `⌘`-click or `Shift`-click move together. **Filter cards** shows only matching cards, **Sort** orders them. The arrow keys move from card to card, `Enter` adds a new one below, `F2` changes the text, `Delete` removes the card. Right-click a column heading to rename or move the column.
 
 # Slides and presentation {#folien}
 
@@ -492,7 +492,7 @@ The **Slides** tab turns the map into a presentation.
 
 ## Slide overview
 
-**Slide overview** opens the slide panel on the left with a preview of every slide. A click shows the slide’s topic, a double-click renames it, dragging reorders the slides. Below the selected slide you choose its depth, move it forward or back, start the presentation from it or delete it.
+**Slide overview** opens the slide panel on the left with a preview of every slide. A click shows the slide’s topic, a double-click renames it, dragging reorders the slides. Below the selected slide you choose its depth, move it forward or back, start the presentation from it or delete it. Right-click a slide for a menu with rename, move, present from here and delete. After you click a slide, the keys apply to it: arrows, `Page Up`/`Page Down`, `Home` and `End` move between slides, `Delete` removes the slide (the topic stays), `F2` renames it, `⌘↑`/`⌘↓` move it.
 
 ## Presenting
 
@@ -560,7 +560,7 @@ The **File** area (top left) brings together everything about files. `Esc` retur
 
 ## Opening and importing
 
-**Open** (`⌘O`) opens a file. **File › Home** and **File › Open** show the recent mind maps; right-click to remove an entry or clear the list. If a file in the list no longer exists, a window tells you and offers **Remove from list**. The star next to a file adds it to the **Favorites** tab, where it stays even after you clear the list. On the Mac it is also in the **File** menu, and **⋯** adds it to the Quick Access Toolbar. A small image of the mind map appears to the left of each file, enlarged when you hover over it. Mindfrei reads directly: Mindfrei opens every file at the place and with the zoom where you left off; you can turn this off under **Settings › General**.
+**Open** (`⌘O`) opens a file. **File › Home** and **File › Open** show the recent mind maps; right-click to remove an entry, clear the list, open the file location or copy the path. If a file in the list no longer exists, a window tells you and offers **Remove from list**. The star next to a file adds it to the **Favorites** tab, where it stays even after you clear the list. On the Mac it is also in the **File** menu, and **⋯** adds it to the Quick Access Toolbar. A small image of the mind map appears to the left of each file, enlarged when you hover over it. Mindfrei reads directly: Mindfrei opens every file at the place and with the zoom where you left off; you can turn this off under **Settings › General**.
 
 - Freeplane and FreeMind (.mm), EdrawMind (.emmx), XMind (new and old), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km)
 - OPML, Markdown, text, Word (.docx), HTML, JSON and bookmarks from PDF files

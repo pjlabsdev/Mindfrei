@@ -45,7 +45,7 @@ impl Board3 {
     fn at(&mut self, text: &str) -> Pos2 {
         // weit rechts liegt der Eigenschaftenbereich, der denselben Text zeigen kann
         let all = self.frame(vec![]);
-        all.iter().find(|(p, s)| s == text && p.y > 150.0 && p.x < 1000.0).unwrap_or_else(|| panic!("{text} fehlt")).0
+        all.iter().find(|(p, s)| s.trim() == text && p.y > 150.0 && p.x < 1000.0).unwrap_or_else(|| panic!("{text} fehlt")).0
     }
 
     /// Karte greifen und in Schritten zum Ziel führen, ohne loszulassen.
@@ -172,4 +172,54 @@ fn undo_takes_back_the_name_just_typed() {
         assert_eq!((m.nodes[root].text.as_str(), m.nodes[root].children.len(), m.nodes[card].text.as_str()), ("Vorher", 2, "Karte eins"), "{what}");
         assert_eq!((b.a.s.undo.len(), b.a.s.redo.len()), (1, 1), "{what}");
     }
+}
+
+/// Rechtsklick auf eine von mehreren markierten Karten: „Löschen“ gilt allen, in einem Schritt.
+#[test]
+fn the_card_menu_deletes_every_marked_card() {
+    let mut b = Board3::new();
+    b.a.s.sel = b.cards[0];
+    b.a.multi.insert(b.cards[1]);
+    let at = b.at("Karte zwei") + vec2(4.0, 4.0);
+    let right = |pressed| egui::Event::PointerButton { pos: at, button: egui::PointerButton::Secondary, pressed, modifiers: Modifiers::NONE };
+    b.frame(vec![egui::Event::PointerMoved(at)]);
+    b.frame(vec![right(true)]);
+    b.frame(vec![right(false)]);
+    for _ in 0..3 {
+        b.frame(vec![]);
+    }
+    let entry = b.at("2 Punkte löschen") + vec2(4.0, 4.0);
+    b.frame(vec![egui::Event::PointerMoved(entry)]);
+    b.frame(vec![button(entry, true)]);
+    b.frame(vec![button(entry, false)]);
+    let map = &b.a.s.map;
+    assert_eq!(map.nodes[b.cols[0]].children, vec![b.cards[2]]);
+    assert_eq!(b.a.s.undo.len(), 1);
+}
+
+/// Eine von mehreren markierten Karten gezogen: alle kommen mit, in ihrer Reihenfolge, als ein Schritt.
+#[test]
+fn marked_cards_move_together() {
+    let mut b = Board3::new();
+    let [one, two, three] = b.cards;
+    b.a.s.sel = three;
+    b.a.multi.insert(one);
+    let (_, end) = b.lift("Karte drei", vec2(290.0, 60.0));
+    assert!(b.a.board.carried == [one, three] && b.a.board.drag.is_some());
+    assert!(!b.frame(vec![]).iter().any(|(p, t)| t == "Karte eins" && p.x < 1000.0), "die andere Karte ist mit aufgenommen");
+    b.at("2");
+    let undo = b.a.s.undo.len();
+    b.frame(vec![button(end, false)]);
+    assert_eq!((b.order(0), b.order(1)), (vec![two], vec![one, three]));
+    assert_eq!(b.a.s.undo.len(), undo + 1);
+    assert!(b.a.targets().len() == 2 && b.a.board.carried.is_empty(), "die Auswahl bleibt");
+    // an derselben Stelle losgelassen: nichts passiert
+    b.frame(vec![]);
+    let (_, end) = b.lift("Karte drei", vec2(8.0, 4.0));
+    b.frame(vec![button(end, false)]);
+    assert_eq!((b.order(1), b.a.s.undo.len()), (vec![one, three], undo + 1));
+    // eine nicht markierte Karte geht allein
+    let (_, end) = b.lift("Karte zwei", vec2(290.0, 400.0));
+    b.frame(vec![button(end, false)]);
+    assert_eq!((b.order(0), b.order(1), b.a.targets()), (vec![], vec![one, three, two], vec![two]));
 }

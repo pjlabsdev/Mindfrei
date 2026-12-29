@@ -490,3 +490,25 @@ fn comments_of_any_selected_topic_can_be_deleted() {
     app.run("comment.deleteTopic");
     assert!(!app.s.map.nodes[a].has_comments());
 }
+
+/// Klick auf einen Kommentar, dann Entf: Das Thema mit seinen Unterpunkten bleibt stehen.
+#[test]
+fn delete_after_a_click_on_a_comment_keeps_the_topic() {
+    let (mut app, a, _) = sample();
+    app.s.execute("node.comment", json!({"id": a, "text": "Preis prüfen"})).unwrap();
+    app.review.comments = true;
+    let count = app.s.map.count();
+    for back in [Key::Delete, Key::Backspace] {
+        let all = show(&mut app, 25);
+        click(&mut app, find(&all, "Preis prüfen"));
+        assert_eq!(app.s.sel, a);
+        key(&mut app, back, Modifiers::NONE);
+        assert!(app.s.map.count() == count && app.notice.is_some());
+    }
+    // zurück auf der Arbeitsfläche gilt Entf wieder dem Thema
+    let c = app.canvas_rect.unwrap().left_bottom() + vec2(40.0, -40.0);
+    click(&mut app, c);
+    app.pick_topic(a);
+    key(&mut app, Key::Delete, Modifiers::NONE);
+    assert_eq!(app.s.map.count(), count - 2);
+}

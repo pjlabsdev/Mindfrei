@@ -98,7 +98,7 @@ fn log(p: &mut Probe) {
 }
 
 /// Rechtsklick auf den Text `t` (leer: freie Stelle der Arbeitsfläche).
-fn right_click(p: &mut Probe, t: &str) {
+pub(super) fn right_click(p: &mut Probe, t: &str) {
     let (_, texts) = p.frames(vec![], 3);
     let at = if t.is_empty() { p.app.canvas_rect.unwrap().left_top() + vec2(30.0, 30.0) } else { texts.iter().rev().find(|(_, s)| s == t).unwrap_or_else(|| panic!("kein Text {t}")).0.center() };
     p.frame(vec![egui::Event::PointerMoved(at)]);
@@ -199,6 +199,13 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
         }
         page(p, backstage::Page::Open)
     }),
+    ("Rechtsklick geöffnete Datei", |p| {
+        for f in recent_examples() {
+            p.app.remember(std::path::Path::new(&f));
+        }
+        page(p, backstage::Page::Open);
+        right_click(p, "Urlaub.mm");
+    }),
     ("Datei Favoriten", |p| {
         for (i, f) in ["Urlaub.mm", "Projekt/Plan.mm", "Büro/Plan.mm"].into_iter().enumerate() {
             p.app.remember(&std::env::temp_dir().join(f));
@@ -295,6 +302,12 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
         p.app.s.execute("slide.auto", json!({})).ok();
         p.app.slides.open = true;
         p.frames(vec![], 4);
+    }),
+    ("Rechtsklick Folie", |p| {
+        p.app.s.execute("slide.auto", json!({})).ok();
+        p.app.slides.open = true;
+        p.frames(vec![], 4);
+        right_click(p, "2");
     }),
     ("Präsentation", |p| {
         cmd(p, "view.present");
@@ -404,6 +417,15 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
     ("Tabelleneigenschaften", |p| {
         table(p);
         p.app.open_table_props(0);
+        p.frames(vec![], 4);
+    }),
+    ("Tabelleneigenschaften, verschiedene Zellen", |p| {
+        table(p);
+        let id = p.app.s.sel;
+        p.app.exec("table.height", json!({"id": id, "row": 0, "height": 60.0}));
+        p.app.exec("table.format", json!({"id": id, "row": 0, "col": 0, "rows": 1, "cols": 1, "valign": "top"}));
+        p.app.select_cells(id, (0, 0), (1, 1));
+        p.app.open_table_props(1);
         p.frames(vec![], 4);
     }),
     ("Stapelexport", |p| cmd(p, "file.exportBatch")),

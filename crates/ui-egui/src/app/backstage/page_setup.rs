@@ -72,8 +72,13 @@ fn sheets(app: &mut Mindfrei, ui: &mut Ui) {
                 ui.selectable_value(&mut c.sheets, s, tr(name));
             }
         });
+        let field = egui::Id::unique("pj_sheet_list");
+        // wie in Word: wer „Bestimmte Blätter“ wählt, tippt gleich die Nummern
+        if !own && c.sheets == SheetChoice::Own {
+            ui.memory_mut(|m| m.request_focus(field));
+        }
         if own {
-            ui.add(egui::TextEdit::singleline(&mut c.sheet_list).hint_text("1-3, 5").desired_width(72.0)).tip(tr("Blattnummern und Bereiche, durch Kommas getrennt, z. B. 1-3, 5"));
+            ui.add(egui::TextEdit::singleline(&mut c.sheet_list).id(field).hint_text("1-3, 5").desired_width(72.0)).tip(tr("Blattnummern und Bereiche, durch Kommas getrennt, z. B. 1-3, 5"));
         }
     });
     ui.end_row();

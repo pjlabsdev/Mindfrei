@@ -98,13 +98,15 @@ pub(in crate::app) fn tab_table_layout(app: &mut Mindfrei, ui: &mut Ui, k: &Tok)
     }
     group(ui, k, "Ausrichtung", |ui| {
         let l = t.fmt.look(a.0, a.1, rows, cols);
+        // hervorgehoben nur, was alle markierten Zellen gemeinsam haben
+        let shared = app.cell_common(|l| (l.h, l.v));
         ui.vertical(|ui| {
             ui.spacing_mut().item_spacing = vec2(1.0, 0.0);
             for (y, (v, vn)) in [(VAlign::Top, "oben"), (VAlign::Middle, "mittig"), (VAlign::Bottom, "unten")].into_iter().enumerate() {
                 ui.horizontal(|ui| {
                     for (x, (h, hn)) in [(HAlign::Left, "links"), (HAlign::Center, "zentriert"), (HAlign::Right, "rechts")].into_iter().enumerate() {
                         let (r, resp) = ui.allocate_exact_size(vec2(22.0, 23.0), Sense::click());
-                        let on = (l.h, l.v) == (h, v);
+                        let on = shared == Some((h, v));
                         paint_fill(ui, r, 3.0, &resp, k, on, true);
                         icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(17.0, 17.0)), Icon::CellAlign(x as u8, y as u8), k.text, k.accent);
                         quick::named(ui, &format!("table.align.{}.{}", v.id(), h.id()), r);
@@ -144,9 +146,15 @@ pub(in crate::app) fn tab_table_layout(app: &mut Mindfrei, ui: &mut Ui, k: &Tok)
 fn cell_size_fields(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let Some((id, a)) = app.table_target() else { return };
     let (w, h) = drawn_sizes(id).unwrap_or_default();
+    // verschieden große Zeilen oder Spalten: leeres Feld wie in Word
+    let shared = |l: &[f32], from: usize, to: usize| {
+        let part = l.get(from..=to.min(l.len().saturating_sub(1)))?;
+        let first = *part.first()?;
+        Some(if part.iter().all(|v| (v - first).abs() < 0.5) { first } else { f32::NAN })
+    };
     for (icon, tip, now, range, is_row) in [
-        (Icon::RowsEven, "Zeilenhöhe", h.get(a.0).copied(), HEIGHT_RANGE, true),
-        (Icon::ColsEven, "Spaltenbreite", w.get(a.1).copied(), WIDTH_RANGE, false),
+        (Icon::RowsEven, "Zeilenhöhe", shared(&h, a.0, a.2), HEIGHT_RANGE, true),
+        (Icon::ColsEven, "Spaltenbreite", shared(&w, a.1, a.3), WIDTH_RANGE, false),
     ] {
         if let Some(v) = size_field(ui, k, icon, tip, now, range) {
             if is_row {
