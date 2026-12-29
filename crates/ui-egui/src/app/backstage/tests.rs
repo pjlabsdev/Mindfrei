@@ -110,3 +110,13 @@ fn a_listed_file_gives_its_path() {
     let open = p.app.s.path.clone().unwrap().display().to_string();
     assert!(copied(&p, &open));
 }
+
+/// Wie in Word: „Bestimmte Blätter“ gewählt, dann gleich die Nummern tippen.
+#[test]
+fn own_sheets_are_typed_at_once() {
+    let mut p = open(Page::Print);
+    p.press("Alle Blätter");
+    p.press("Bestimmte Blätter");
+    p.frames(vec![egui::Event::Text("2-3".into())], 2);
+    assert_eq!((p.app.export_choice.sheets, p.app.export_choice.sheet_list.as_str()), (crate::app::output::SheetChoice::Own, "2-3"));
+}

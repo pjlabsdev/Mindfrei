@@ -281,6 +281,7 @@ impl Mindfrei {
         if self.menu_keys(ctx) {
             return;
         }
+        self.slide_keys(ctx);
         self.basic_keys(ctx);
         self.word_topic_keys(ctx);
         // nur Ansichten mit Texteditor dürfen Bearbeiten auslösen

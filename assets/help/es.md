@@ -492,7 +492,7 @@ La pestaña **Diapositivas** convierte el mapa en una presentación.
 
 ## Vista de diapositivas
 
-**Vista de diapositivas** abre a la izquierda el panel con una vista previa de cada diapositiva. Un clic muestra su tema, un doble clic le cambia el nombre y arrastrar ordena las diapositivas. Debajo de la diapositiva seleccionada puede elegir la profundidad, moverla, iniciar la presentación desde ella o eliminarla. Al hacer clic derecho en una diapositiva aparece un menú para cambiarle el nombre, moverla, presentar desde ella o eliminarla.
+**Vista de diapositivas** abre a la izquierda el panel con una vista previa de cada diapositiva. Un clic muestra su tema, un doble clic le cambia el nombre y arrastrar ordena las diapositivas. Debajo de la diapositiva seleccionada puede elegir la profundidad, moverla, iniciar la presentación desde ella o eliminarla. Al hacer clic derecho en una diapositiva aparece un menú para cambiarle el nombre, moverla, presentar desde ella o eliminarla. Tras hacer clic en una diapositiva, las teclas actúan sobre ella: las flechas, `RePág`/`AvPág`, `Inicio` y `Fin` cambian de diapositiva, `Supr` la elimina (el tema se conserva), `F2` le cambia el nombre y `⌘↑`/`⌘↓` la mueven.
 
 ## Presentar
 

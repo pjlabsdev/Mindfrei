@@ -492,7 +492,7 @@ Mit dem Register **Folien** wird die Map zur Präsentation.
 
 ## Folienübersicht
 
-**Folienübersicht** öffnet links die Folienleiste mit einem Vorschaubild jeder Folie. Ein Klick zeigt das Thema der Folie, ein Doppelklick benennt sie um, Ziehen ordnet die Folien. Unter der ausgewählten Folie wählen Sie die Tiefe, schieben sie nach vorn oder hinten, starten die Präsentation ab hier oder löschen sie. Ein Rechtsklick auf die Folie bietet Umbenennen, Verschieben, Präsentation ab hier und Löschen als Menü.
+**Folienübersicht** öffnet links die Folienleiste mit einem Vorschaubild jeder Folie. Ein Klick zeigt das Thema der Folie, ein Doppelklick benennt sie um, Ziehen ordnet die Folien. Unter der ausgewählten Folie wählen Sie die Tiefe, schieben sie nach vorn oder hinten, starten die Präsentation ab hier oder löschen sie. Ein Rechtsklick auf die Folie bietet Umbenennen, Verschieben, Präsentation ab hier und Löschen als Menü. Nach einem Klick auf eine Folie gelten die Tasten ihr: Pfeile, `Bild↑`/`Bild↓`, `Pos1` und `Ende` blättern, `Entf` löscht die Folie (das Thema bleibt), `F2` benennt sie um, `⌘↑`/`⌘↓` verschieben sie.
 
 ## Präsentieren
 

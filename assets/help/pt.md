@@ -492,7 +492,7 @@ A guia **Slides** transforma o mapa em apresentação.
 
 ## Visão dos slides
 
-**Visão dos slides** abre à esquerda o painel com uma miniatura de cada slide. Um clique mostra o tópico do slide, um clique duplo o renomeia e arrastar ordena os slides. Abaixo do slide selecionado você escolhe a profundidade, move-o, inicia a apresentação a partir dele ou o exclui. Clique com o botão direito em um slide para renomeá-lo, movê-lo, apresentar a partir dele ou excluí-lo.
+**Visão dos slides** abre à esquerda o painel com uma miniatura de cada slide. Um clique mostra o tópico do slide, um clique duplo o renomeia e arrastar ordena os slides. Abaixo do slide selecionado você escolhe a profundidade, move-o, inicia a apresentação a partir dele ou o exclui. Clique com o botão direito em um slide para renomeá-lo, movê-lo, apresentar a partir dele ou excluí-lo. Depois de clicar em um slide, as teclas valem para ele: as setas, `Page Up`/`Page Down`, `Home` e `End` mudam de slide, `Delete` exclui o slide (o tópico permanece), `F2` o renomeia e `⌘↑`/`⌘↓` o movem.
 
 ## Apresentar
 

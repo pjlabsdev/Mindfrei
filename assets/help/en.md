@@ -492,7 +492,7 @@ The **Slides** tab turns the map into a presentation.
 
 ## Slide overview
 
-**Slide overview** opens the slide panel on the left with a preview of every slide. A click shows the slide’s topic, a double-click renames it, dragging reorders the slides. Below the selected slide you choose its depth, move it forward or back, start the presentation from it or delete it. Right-click a slide for a menu with rename, move, present from here and delete.
+**Slide overview** opens the slide panel on the left with a preview of every slide. A click shows the slide’s topic, a double-click renames it, dragging reorders the slides. Below the selected slide you choose its depth, move it forward or back, start the presentation from it or delete it. Right-click a slide for a menu with rename, move, present from here and delete. After you click a slide, the keys apply to it: arrows, `Page Up`/`Page Down`, `Home` and `End` move between slides, `Delete` removes the slide (the topic stays), `F2` renames it, `⌘↑`/`⌘↓` move it.
 
 ## Presenting
 

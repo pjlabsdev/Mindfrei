@@ -492,7 +492,7 @@ L’onglet **Diapositives** transforme la carte en présentation.
 
 ## Vue des diapositives
 
-**Vue des diapositives** ouvre à gauche le volet avec un aperçu de chaque diapositive. Un clic affiche son sujet, un double-clic la renomme, glisser réorganise les diapositives. Sous la diapositive sélectionnée, vous choisissez sa profondeur, la déplacez, lancez la présentation à partir d’elle ou la supprimez. Un clic droit sur une diapositive ouvre un menu pour la renommer, la déplacer, présenter à partir d’elle ou la supprimer.
+**Vue des diapositives** ouvre à gauche le volet avec un aperçu de chaque diapositive. Un clic affiche son sujet, un double-clic la renomme, glisser réorganise les diapositives. Sous la diapositive sélectionnée, vous choisissez sa profondeur, la déplacez, lancez la présentation à partir d’elle ou la supprimez. Un clic droit sur une diapositive ouvre un menu pour la renommer, la déplacer, présenter à partir d’elle ou la supprimer. Après un clic sur une diapositive, les touches s’appliquent à elle : les flèches, `Page préc.`/`Page suiv.`, `Début` et `Fin` passent d’une diapositive à l’autre, `Suppr` la supprime (le sujet reste), `F2` la renomme, `⌘↑`/`⌘↓` la déplacent.
 
 ## Présenter
 
