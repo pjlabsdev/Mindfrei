@@ -2056,6 +2056,14 @@ Kintsugi	Kintsugi
 Stickerei	Bordado
 Konstruktionsplan	Plano técnico
 Pixelwelt	Mundo píxel
+Erntezeit	Tiempo de cosecha
+Zitrusfrisch	Frescura cítrica
+Bistrotafel	Pizarra de bistró
+Gedeckter Tisch	Mesa puesta
+Hühnerhof	Gallinero
+Glücksschwein	Cerdito de la suerte
+Almwiese	Pradera alpina
+Bauernhof	Granja
 # Eigene Designvorlagen für Geschäftliches
 Geschäftsbericht	Informe anual
 Kennzahlen	Indicadores
@@ -2081,6 +2089,44 @@ Bauprojekt	Proyecto de construcción
 Energie und Umwelt	Energía y medioambiente
 Leitstand	Sala de control
 # Inhalt der Vorlagen unter „Neu“
+Unser Bauernhof	Nuestra granja
+Tiere, Futter und tägliche Arbeiten	Animales, pienso y tareas diarias
+Tiere, Mengen und Namen anpassen. Tägliche Arbeiten abhaken, für neue Tiere einen Hauptast anlegen.	Adapte animales, cantidades y nombres. Marque las tareas diarias y añada una rama principal para cada animal nuevo.
+Hühner	Gallinas
+Schweine	Cerdos
+Kühe	Vacas
+Schafe	Ovejas
+Enten	Patos
+Pferde	Caballos
+Legemehl, Körner und Kalk	Pienso de puesta, grano y calcio
+Tägliche Arbeiten	Tareas diarias
+Klappe am Morgen öffnen	Abrir la trampilla por la mañana
+Eier einsammeln	Recoger los huevos
+Klappe am Abend schließen	Cerrar la trampilla por la noche
+Eier und Verkauf	Huevos y venta
+Eier	Huevos
+Verkauft	Vendidos
+Woche	Semana
+Getreideschrot und Gemüse	Cereal molido y verduras
+Frisches Stroh einstreuen	Extender paja fresca
+Tränke prüfen	Revisar el bebedero
+Auslauf und Suhle	Corral y charca de barro
+Heu, Gras und Silage	Heno, hierba y ensilado
+Am Morgen melken	Ordeñar por la mañana
+Am Abend melken	Ordeñar por la tarde
+Milch an die Molkerei	Leche para la central lechera
+Klauen pflegen	Cuidar las pezuñas
+Weide und Heu	Pasto y heno
+Weidezaun kontrollieren	Revisar la cerca del pasto
+Schur im Frühjahr	Esquila en primavera
+Wolle und Käse	Lana y queso
+Körner und Grünfutter	Grano y forraje verde
+Badewasser wechseln	Cambiar el agua del baño
+Nachts in den Stall	Al corral por la noche
+Heu, Hafer und Möhren	Heno, avena y zanahorias
+Auf die Koppel bringen	Llevar al prado
+Box ausmisten	Limpiar el box
+Hufschmied alle acht Wochen	Herrador cada ocho semanas
 1. Beobachten	1. Observar
 11:00 Ideen sammeln	11:00 Reunir ideas
 12:30 Mittagspause	12:30 Pausa para comer

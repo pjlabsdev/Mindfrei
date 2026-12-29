@@ -399,11 +399,11 @@ Al cambiar a otra disposición se anulan las posiciones libres y las ramas curva
 
 ## Diseños
 
-La pestaña **Disposición** ofrece 92 temas de diseño, 27 de ellos en los grupos **Creativos** y **Negocios**: cada uno desarrolla una idea visual completa, como un plano de metro, una constelación, una placa de circuito, una vidriera o un tablón de corcho, o, para los negocios, un informe anual, indicadores, un organigrama o hitos, con fondo y líneas propios y una fuente a juego. Otros diez, en el grupo **Gestión de proyectos**, son deliberadamente sobrios, con pocos colores, líneas finas y casi siempre un fondo vacío, como desglose del trabajo, plan de fases, ingeniería de plantas o ingeniería mecánica. En **Color de página › Efectos de relleno** puede elegir otro patrón o ninguno; **Del diseño** recupera el original. Un diseño define las formas, líneas, colores y fuentes de todo el mapa. Pase el ratón sobre un diseño para verlo en vista previa; un clic lo aplica. **Todos los diseños** muestra la galería completa. **Establecer como predeterminada** usa el diseño de este mapa en todos los mapas nuevos en blanco; se restablece en **Configuración › Fuentes**.
+La pestaña **Disposición** ofrece 100 temas de diseño, 35 de ellos en los grupos **Creativos** y **Negocios**: cada uno desarrolla una idea visual completa, como un plano de metro, una constelación, una placa de circuito, una vidriera o un tablón de corcho, para alimentación y nutrición Tiempo de cosecha, Frescura cítrica, Pizarra de bistró o Mesa puesta, con animales Gallinero, Cerdito de la suerte, Pradera alpina o Granja, o, para los negocios, un informe anual, indicadores, un organigrama o hitos, con fondo y líneas propios y una fuente a juego. Otros diez, en el grupo **Gestión de proyectos**, son deliberadamente sobrios, con pocos colores, líneas finas y casi siempre un fondo vacío, como desglose del trabajo, plan de fases, ingeniería de plantas o ingeniería mecánica. En **Color de página › Efectos de relleno** puede elegir otro patrón o ninguno; **Del diseño** recupera el original. Un diseño define las formas, líneas, colores y fuentes de todo el mapa. Pase el ratón sobre un diseño para verlo en vista previa; un clic lo aplica. **Todos los diseños** muestra la galería completa. **Establecer como predeterminada** usa el diseño de este mapa en todos los mapas nuevos en blanco; se restablece en **Configuración › Fuentes**.
 
 ## Colores
 
-**Colores** cambia solo la combinación de colores (88 para elegir); formas y líneas se mantienen.
+**Colores** cambia solo la combinación de colores (96 para elegir); formas y líneas se mantienen.
 
 ## Texto de todo el mapa
 
@@ -563,7 +563,7 @@ El área **Archivo** (arriba a la izquierda) reúne todo lo relativo a archivos.
 
 ## Nuevo y plantillas
 
-**Nuevo** (`⌘N` para un mapa vacío) muestra 42 plantillas en siete grupos con vista previa: Básicas, Aprender, Reunión, Proyecto, Análisis, TI y Personal. Cada una trae su propia disposición, un diseño adecuado y contenido elaborado, por ejemplo fechas desde el próximo lunes, tablas o casillas para marcar. Una nota en el tema central explica cómo usarla.
+**Nuevo** (`⌘N` para un mapa vacío) muestra 43 plantillas en siete grupos con vista previa: Básicas, Aprender, Reunión, Proyecto, Análisis, TI y Personal. Cada una trae su propia disposición, un diseño adecuado y contenido elaborado, por ejemplo fechas desde el próximo lunes, tablas o casillas para marcar. Una nota en el tema central explica cómo usarla.
 
 **Información › Guardar como plantilla** guarda el mapa abierto con su contenido y aspecto como plantilla propia. Después aparece en **Nuevo**, en **Plantillas propias**; un clic derecho la elimina.
 
