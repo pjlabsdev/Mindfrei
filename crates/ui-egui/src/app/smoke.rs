@@ -2,16 +2,16 @@ use super::headless::app;
 use super::*;
 
 /// Öffnen Fenster des Systems oder brauchen eine Datei.
-const SKIP: [&str; 16] = ["file.open", "file.save", "file.saveAs", "file.import", "file.print", "help.update", "node.imagePick", "image.saveAs", "node.attach", "file.embedImages", "file.merge", "file.mergePages", "file.mergeVersions", "file.importFolder", "style.bgImage", "review.compare"];
+pub(super) const SKIP: [&str; 16] = ["file.open", "file.save", "file.saveAs", "file.import", "file.print", "help.update", "node.imagePick", "image.saveAs", "node.attach", "file.embedImages", "file.merge", "file.mergePages", "file.mergeVersions", "file.importFolder", "style.bgImage", "review.compare"];
 
-fn full(app: &mut Mindfrei, w: f32) {
+pub(super) fn full(app: &mut Mindfrei, w: f32) {
     let ctx = app.ctx.clone().expect("ctx");
     let raw = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(w, 800.0))), ..Default::default() };
     let mut out = ctx.run_ui(raw, |ui| app.frame_ui(ui));
     out.textures_delta.clear();
 }
 
-fn sample() -> Map {
+pub(super) fn sample() -> Map {
     let mut m = Map::new("Mitte");
     let a = m.add_child(m.root, "Ast A mit etwas längerem Text");
     let b = m.add_child(m.root, "Ast B");
@@ -234,6 +234,59 @@ fn a_macro_repeats_every_command() {
             } else if x != y {
                 let diff: Vec<_> = x.iter().filter(|n| !y.contains(n)).chain(y.iter().filter(|w| !x.contains(w))).map(|t| t.chars().take(300).collect::<String>()).take(3).collect();
                 bad.push(format!("{id} an {sel}+{multi:?}: anders {diff:?}"));
+            }
+        }
+        bad
+    };
+    let workers = std::thread::available_parallelism().map_or(2, |n| n.get());
+    let bad: Vec<String> = std::thread::scope(|s| {
+        let parts: Vec<_> = (0..workers).map(|w| s.spawn({
+            let (ids, check) = (&ids, &check);
+            move || ids.iter().skip(w).step_by(workers).flat_map(|id| check(id)).collect::<Vec<_>>()
+        })).collect();
+        parts.into_iter().flat_map(|p| p.join().unwrap()).collect()
+    });
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
+/// Was ein Befehl an zwei Themen einzeln ändert, ändert er auch, wenn beide ausgewählt sind.
+#[test]
+#[ignore = "langer Lauf über alle Befehle"]
+fn commands_reach_every_selected_topic() {
+    let alike = |id: &str| ["node.icon.", "node.clipart.", "palette.", "design.", "shape."].iter().any(|p| id.starts_with(p));
+    let other = |id: &str| SKIP.contains(&id) || ["file.", "window.", "edit.undo", "edit.redo", "track."].iter().any(|p| id.starts_with(p));
+    // ein neues Thema oder eine Tabelle gibt es nur einmal, „Zum Hauptast“ gilt für ein Thema, und bei
+    // gemischter Auswahl gehen Callout, Rahmen und Zusammenfassung wie in Word erst für alle an
+    let once = |id: &str| id.starts_with("table.quick.") || ["node.child", "node.parent", "node.copyInto", "node.makeMain", "node.callout", "node.boundary", "node.summary"].contains(&id);
+    let ids: Vec<&str> = chrome::COMMANDS.iter().map(|(_, id)| *id).filter(|id| !other(id) && !once(id)).enumerate().filter(|(i, id)| !alike(id) || i.is_multiple_of(12)).map(|x| x.1).collect();
+    let check = |id: &str| {
+        let own = |m: &Map, i: NodeId| {
+            // manche Befehle öffnen eine neue Map oder Seite
+            let n = m.nodes.get(i).map(|n| crate::model::Node { uid: String::new(), changes: Vec::new(), ..n.clone() });
+            format!("{n:?}")
+        };
+        // welche der beiden sich ändern
+        let run = |sel: NodeId, multi: &[NodeId], pair: [NodeId; 2]| {
+            let mut app = app(sample());
+            full(&mut app, 1360.0);
+            app.s.sel = sel;
+            app.multi = multi.iter().copied().collect();
+            let was = pair.map(|i| own(&app.s.map, i));
+            app.run(id);
+            full(&mut app, 1360.0);
+            app.commit_edit();
+            [0, 1].map(|k| own(&app.s.map, pair[k]) != was[k])
+        };
+        let mut bad = Vec::new();
+        for pair in [[3, 5], [1, 2]] {
+            let [a, b] = pair;
+            if run(a, &[], pair)[0] && run(b, &[], pair)[1] {
+                for (sel, more) in [(a, b), (b, a)] {
+                    let got = run(sel, &[more], pair);
+                    if got != [true, true] {
+                        bad.push(format!("{id} an {sel}+{more}: ändert {got:?} von {pair:?}"));
+                    }
+                }
             }
         }
         bad

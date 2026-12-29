@@ -288,3 +288,14 @@ fn picture_addresses_come_back_as_paths() {
     assert_eq!(picture_from_uri("file:bild.png".into()), "bild.png", "so schrieb Mindfrei es früher");
     assert_eq!(picture_from_uri("file:///C:/a%20b.png".into()), "C:/a b.png");
 }
+
+/// Eine Lage knapp unter null ist gerundet null, auch beim zweiten Speichern.
+#[test]
+fn a_place_near_zero_is_written_the_same_way_twice() {
+    let mut m = Map::new("Mitte");
+    let a = m.add_child(m.root, "A");
+    m.nodes[a].free = Some((253.0, -0.01));
+    let first = write(&m);
+    assert!(!first.contains("-0.0"), "{first}");
+    assert_eq!(write(&parse(&first).unwrap()), first);
+}

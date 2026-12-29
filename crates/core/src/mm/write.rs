@@ -64,10 +64,10 @@ pub(super) fn write_node(map: &Map, id: NodeId, depth: usize, s: &mut String) {
         // die Datei kennt für freie Themen nur eine Lage: eine zusätzliche Verschiebung gehört dazu
         let (dx, dy) = n.offset.unwrap_or_default();
         let (x, y) = (x + dx, y + dy);
-        s.push_str(&format!(" FREE=\"true\" HGAP_QUANTITY=\"{x:.1} pt\" VSHIFT_QUANTITY=\"{y:.1} pt\""));
+        s.push_str(&format!(" FREE=\"true\" HGAP_QUANTITY=\"{:.1} pt\" VSHIFT_QUANTITY=\"{:.1} pt\"", no_minus(x), no_minus(y)));
     }
     if let (None, Some((x, y))) = (n.free, n.offset) {
-        s.push_str(&format!(" HGAP_QUANTITY=\"{x:.1} pt\" VSHIFT_QUANTITY=\"{y:.1} pt\""));
+        s.push_str(&format!(" HGAP_QUANTITY=\"{:.1} pt\" VSHIFT_QUANTITY=\"{:.1} pt\"", no_minus(x), no_minus(y)));
     }
     if let Some(b) = n.bend {
         s.push_str(&format!(" MINDFREI_BEND=\"{}\"", encode_bend(b)));
@@ -223,4 +223,9 @@ pub(super) fn write_node(map: &Map, id: NodeId, depth: usize, s: &mut String) {
     }
     s.push_str(&ind);
     s.push_str("</node>\n");
+}
+
+/// Knapp unter null hieße gerundet „-0.0“ und nach dem nächsten Öffnen „0.0“: dieselbe Map, andere Datei.
+fn no_minus(v: f32) -> f32 {
+    if v.abs() < 0.05 { 0.0 } else { v }
 }
