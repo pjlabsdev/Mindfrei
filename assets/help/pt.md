@@ -629,7 +629,7 @@ Se a nuvem criou uma cópia em conflito, o Mindfrei oferece mesclá-la. Se o **S
 
 - **PDF:** PDF vetorial no tamanho de papel escolhido, com carimbo; layout, cores, fontes e imagens são mantidos. Títulos, níveis e textos alternativos continuam legíveis para leitores de tela.
 - **Imagens:** PNG (nítido, com transparência), JPEG, SVG (ampliável sem limite), WebP, TIFF, BMP, GIF, EPS e PostScript.
-- **Office:** Word (esquema com títulos, notas e tarefas), Excel (lista de todos os tópicos, cada tabela em sua própria planilha, gráfico de Gantt com barras que acompanham as datas ou quadro Kanban), PowerPoint (slide de título, imagem do mapa, um slide por tópico principal ou seus próprios slides).
+- **Office:** Word (esquema com títulos, notas e tarefas), Excel (lista de todos os tópicos, cada tabela em sua própria planilha, gráfico de Gantt com barras que acompanham as datas ou quadro Kanban), PowerPoint (slide de título, imagem do mapa, um slide por tópico principal ou seus próprios slides). Negrito, itálico, linhas, cores, fonte e tamanho que você deu a um tópico também aparecem no Word e no PowerPoint.
 - **Outros programas de mapas mentais:** XMind, MindManager, Freeplane/FreeMind, KityMinder.
 - **Mais:** página web (HTML, expansível), Markdown, OPML, texto, JSON, calendário (.ics), tarefas (.csv), Evernote (.enex).
 - **Exportar ramo:** apenas os tópicos selecionados com seus subtópicos (abrangência **Ramo selecionado**).

@@ -1,10 +1,14 @@
 //! Ausgabe als Word-Dokument.
 
 use super::*;
+use super::letters::Letters;
 use crate::links::LinkTarget;
 use std::collections::HashSet;
 
 mod comments;
+
+/// Schriftgrößen der Vorlagen in halben Punkt: Titel, Überschrift 1 bis 3, Liste
+const SIZES: [u32; 5] = [48, 32, 26, 23, 22];
 
 const REL: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
 
@@ -29,8 +33,9 @@ impl<'a> Writer<'a> {
         self.body.push_str(&format!("<w:p><w:pPr><w:pStyle w:val=\"{style}\"/></w:pPr>{}</w:p>", run(text)));
     }
 
-    /// Absatz eines Punkts, mit Textmarke für Links dorthin und seinen Kommentaren am Rand.
-    fn topic(&mut self, id: NodeId, ppr: &str, text: &str) {
+    /// Absatz eines Punkts, mit Textmarke für Links dorthin und seinen Kommentaren am Rand. `half`: Größe
+    /// der Vorlage in halben Punkt; `more` steht ohne das Format des Punkts dahinter.
+    fn topic(&mut self, id: NodeId, (ppr, half): (&str, u32), more: &str) {
         let n = &self.map.nodes[id];
         let (from, to) = comments::anchors(&mut self.comments, self.map.threads(id));
         self.body.push_str(&format!("<w:p><w:pPr>{ppr}</w:pPr>"));
@@ -38,7 +43,9 @@ impl<'a> Writer<'a> {
             self.marks += 1;
             self.body.push_str(&format!("<w:bookmarkStart w:id=\"{0}\" w:name=\"{1}\"/><w:bookmarkEnd w:id=\"{0}\"/>", self.marks, mark(self.page, &n.uid)));
         }
-        self.body.push_str(&format!("{from}{}{to}</w:p>", run(text)));
+        let more = if more.is_empty() { String::new() } else { run(more) };
+        let text = format!("<w:r>{}<w:t xml:space=\"preserve\">{}</w:t></w:r>", Letters::of(n).word(half), x(&one_line(&n.text)));
+        self.body.push_str(&format!("{from}{text}{more}{to}</w:p>"));
     }
 
     /// Der Link im Wortlaut, anklickbar; führt er zu einem anderen Punkt, steht dessen Text da.
@@ -87,17 +94,14 @@ impl<'a> Writer<'a> {
         let map = self.map;
         for &c in &map.nodes[id].children {
             let n = &map.nodes[c];
-            let mut text = one_line(&n.text);
             let task: Vec<String> = TASK_KEYS.iter().filter_map(|k| n.attr(k).map(|v| format!("{k}: {}", crate::export::readable(k, v)))).collect();
-            if !task.is_empty() {
-                text.push_str(&format!("  ({})", task.join(", ")));
-            }
+            let task = if task.is_empty() { String::new() } else { format!("  ({})", task.join(", ")) };
             let ppr = match d {
                 0..=2 => format!("<w:pStyle w:val=\"Heading{}\"/>", d + 1),
                 // Word kennt neun Ebenen je Liste
                 _ => format!("<w:pStyle w:val=\"ListBullet\"/><w:numPr><w:ilvl w:val=\"{}\"/><w:numId w:val=\"1\"/></w:numPr>", (d - 3).min(8)),
             };
-            self.topic(c, &ppr, &text);
+            self.topic(c, (&ppr, SIZES[(d + 1).min(4)]), &task);
             self.below(c);
             if let Some(f) = &n.formula {
                 self.para("Normal", &crate::formula::to_text(f));
@@ -132,7 +136,7 @@ pub fn docx_pages(maps: &[&Map]) -> R<Vec<u8>> {
         }
         (w.map, w.page) = (map, i + 1);
         w.targets = map.nodes.iter().filter(|n| n.alive).filter_map(|n| n.link.as_deref()?.trim().strip_prefix('#')).collect();
-        w.topic(map.root, "<w:pStyle w:val=\"Title\"/>", &one_line(&map.nodes[map.root].text));
+        w.topic(map.root, ("<w:pStyle w:val=\"Title\"/>", SIZES[0]), "");
         w.below(map.root);
         w.walk(map.root, 0);
     }
@@ -155,11 +159,11 @@ pub fn docx_pages(maps: &[&Map]) -> R<Vec<u8>> {
     let styles = format!(
         r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/><w:sz w:val="22"/><w:lang w:val="de-AT"/></w:rPr></w:rPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:pPr><w:spacing w:after="60"/></w:pPr></w:style>{}{}{}{}{}<w:style w:type="character" w:styleId="Hyperlink"><w:name w:val="Hyperlink"/><w:rPr><w:color w:val="0563C1"/><w:u w:val="single"/></w:rPr></w:style></w:styles>"#,
-        style("Title", "Title", 48, true, "00838A"),
-        style("Heading1", "heading 1", 32, true, "1F2A44"),
-        style("Heading2", "heading 2", 26, true, "1F2A44"),
-        style("Heading3", "heading 3", 23, true, "404040"),
-        style("ListBullet", "List Bullet", 22, false, "242424"),
+        style("Title", "Title", SIZES[0], true, "00838A"),
+        style("Heading1", "heading 1", SIZES[1], true, "1F2A44"),
+        style("Heading2", "heading 2", SIZES[2], true, "1F2A44"),
+        style("Heading3", "heading 3", SIZES[3], true, "404040"),
+        style("ListBullet", "List Bullet", SIZES[4], false, "242424"),
     );
     let mut z = Zip::new();
     let (notes, notes_rel) = if comments.is_empty() { ("", "") } else { (comments::TYPES, comments::RELS) };

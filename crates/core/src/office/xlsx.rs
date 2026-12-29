@@ -169,7 +169,7 @@ fn mix(a: Color32, b: Color32, f: f32) -> Color32 {
 }
 
 /// Schwarz oder Weiß, je nachdem, was auf `c` besser zu lesen ist.
-fn ink_on(c: Color32) -> Color32 {
+pub(super) fn ink_on(c: Color32) -> Color32 {
     let lum = 0.299 * f32::from(c.r()) + 0.587 * f32::from(c.g()) + 0.114 * f32::from(c.b());
     if lum < 150.0 { Color32::WHITE } else { Color32::BLACK }
 }

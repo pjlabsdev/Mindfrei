@@ -1,5 +1,6 @@
 //! Ausgabe als PowerPoint-Präsentation.
 
+use super::letters::{slide_size, Letters};
 use super::*;
 use std::collections::HashMap;
 
@@ -23,11 +24,13 @@ struct Para {
     /// Einrückungsebene, 0 = ohne Aufzählungszeichen
     level: u32,
     node: Option<NodeId>,
+    /// Format des Punkts
+    look: Option<Letters>,
 }
 
 impl Para {
     fn plain(text: &str, size: u32, bold: bool) -> Self {
-        Para { text: text.into(), size, bold, level: 0, node: None }
+        Para { text: text.into(), size, bold, level: 0, node: None, look: None }
     }
 }
 
@@ -39,6 +42,8 @@ struct Slide<'a> {
     /// Punkt, dessen Titel die Folie trägt; Fortsetzungen und Tabellen haben keinen
     head: Option<NodeId>,
     title: String,
+    /// Punkt, dessen Format der Titel hat, auch auf Fortsetzungen und bei Tabellen
+    format: Option<NodeId>,
     paras: Vec<Para>,
     /// Bild oder Tabelle
     object: String,
@@ -49,9 +54,15 @@ struct Slide<'a> {
 fn sp_text((id, name, ph): (u32, &str, &str), (x0, y0, w, h): (i64, i64, i64, i64), paras: &[Para], links: &HashMap<NodeId, String>) -> String {
     let mut p = String::new();
     for a in paras {
-        let bullet = if a.level > 0 { format!("<a:pPr marL=\"{}\" indent=\"-228600\"><a:buChar char=\"•\"/></a:pPr>", 228600 * i64::from(a.level) + 114300) } else { "<a:pPr><a:buNone/></a:pPr>".into() };
+        // sonst hätte das Aufzählungszeichen die Farbe, die nur auf der Füllung lesbar ist
+        let dot = if a.look.as_ref().is_some_and(Letters::filled) { "<a:buClr><a:schemeClr val=\"tx1\"/></a:buClr>" } else { "" };
+        let bullet = if a.level > 0 { format!("<a:pPr marL=\"{}\" indent=\"-228600\">{dot}<a:buChar char=\"•\"/></a:pPr>", 228600 * i64::from(a.level) + 114300) } else { "<a:pPr><a:buNone/></a:pPr>".into() };
         let link = a.node.and_then(|n| links.get(&n)).map_or("", String::as_str);
-        p.push_str(&format!("<a:p>{bullet}<a:r><a:rPr lang=\"de-AT\" sz=\"{}\" b=\"{}\" dirty=\"0\">{link}</a:rPr><a:t>{}</a:t></a:r></a:p>", a.size, u8::from(a.bold), x(&a.text)));
+        let look = match &a.look {
+            Some(l) => l.slide(a.size, a.bold, link),
+            None => format!("<a:rPr lang=\"de-AT\" sz=\"{}\" b=\"{}\" dirty=\"0\">{link}</a:rPr>", a.size, u8::from(a.bold)),
+        };
+        p.push_str(&format!("<a:p>{bullet}<a:r>{look}<a:t>{}</a:t></a:r></a:p>", x(&a.text)));
     }
     format!(
         r#"<p:sp><p:nvSpPr><p:cNvPr id="{id}" name="{name}"/><p:cNvSpPr/><p:nvPr>{ph}</p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x="{}" y="{}"/><a:ext cx="{}" cy="{}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr wrap="square" anchor="t"><a:normAutofit/></a:bodyPr><a:lstStyle/>{p}</p:txBody></p:sp>"#,
@@ -79,7 +90,7 @@ fn content_box(paras: &[Para], links: &HashMap<NodeId, String>) -> String {
 
 impl<'a> Slide<'a> {
     fn new((page, map): (usize, &'a Map), head: Option<NodeId>, title: String) -> Self {
-        Slide { map, page, head, title, paras: Vec::new(), object: String::new(), image: None }
+        Slide { map, page, head, title, format: head, paras: Vec::new(), object: String::new(), image: None }
     }
 
     /// Punkte in der Reihenfolge der Folie.
@@ -88,7 +99,7 @@ impl<'a> Slide<'a> {
     }
 
     fn xml(&self, links: &HashMap<NodeId, String>) -> String {
-        let title = |size| Para { node: self.head, ..Para::plain(&self.title, size, true) };
+        let title = |size| Para { node: self.head, look: self.format.map(|h| Letters::of(&self.map.nodes[h])), ..Para::plain(&self.title, size, true) };
         // die Titelfolie einer Seite trägt nur den Namen des zentralen Themas
         if self.head == Some(self.map.root) && self.paras.is_empty() {
             return slide_xml(&sp_text((2, "Titel", TITLE), (60, 200, 840, 140), &[title(4400)], links));
@@ -111,7 +122,7 @@ fn heading(title: &str, page: usize) -> String {
 fn table_slides<'a>(slides: &mut Vec<Slide<'a>>, at: (usize, &'a Map), id: NodeId) {
     let n = &at.1.nodes[id];
     for (i, object) in crate::table::Table::of(n).map(|t| table::frames(&t)).unwrap_or_default().into_iter().enumerate() {
-        slides.push(Slide { object, ..Slide::new(at, None, heading(&one_line(&n.text), i + 1)) });
+        slides.push(Slide { object, format: Some(id), ..Slide::new(at, None, heading(&one_line(&n.text), i + 1)) });
     }
 }
 
@@ -158,7 +169,7 @@ pub fn pptx_pages(pages: &[(&Map, Option<&[u8]>)]) -> R<Vec<u8>> {
         };
         for (b, title, max) in list {
             let mut part = 1;
-            let mut lines = 0;
+            let mut lines = 0.0;
             let mut slide = Slide::new(at, Some(b), title.clone());
             let mut tables = Vec::new();
             // Iterativ auch sehr tiefe Äste vollständig in Lesereihenfolge durchlaufen.
@@ -180,13 +191,17 @@ pub fn pptx_pages(pages: &[(&Map, Option<&[u8]>)]) -> R<Vec<u8>> {
                 // Ein einzelner langer Punkt bleibt zusammen (PowerPoint-Autofit).
                 let level = depth.min(5);
                 let columns = if level == 1 { 68 } else { 78 - 2 * level as usize };
-                let rows = text.chars().count().div_ceil(columns).max(1);
-                if !slide.paras.is_empty() && lines + rows > 13 {
+                let size = if depth == 1 { 2000 } else { 1700 };
+                let look = Letters::of(node);
+                // größere Schrift braucht mehr Platz, in der Breite und in der Höhe
+                let grown = slide_size(size, look.scale) as f32 / size as f32;
+                let rows = (text.chars().count() as f32 * grown / columns as f32).ceil().max(1.0) * grown;
+                if !slide.paras.is_empty() && lines + rows > 13.0 {
                     part += 1;
-                    lines = 0;
-                    slides.push(std::mem::replace(&mut slide, Slide::new(at, None, heading(&title, part))));
+                    lines = 0.0;
+                    slides.push(std::mem::replace(&mut slide, Slide { format: Some(b), ..Slide::new(at, None, heading(&title, part)) }));
                 }
-                slide.paras.push(Para { text, size: if depth == 1 { 2000 } else { 1700 }, bold: false, level, node: Some(id) });
+                slide.paras.push(Para { text, size, bold: false, level, node: Some(id), look: Some(look) });
                 lines += rows;
             }
             slides.push(slide);
