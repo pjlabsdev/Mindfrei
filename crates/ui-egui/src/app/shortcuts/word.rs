@@ -5,7 +5,7 @@
 use super::*;
 
 /// Zusatztasten der Gliederung: Alt+Umschalt, in Word für Mac ⌃⇧ (dort schreibt ⌥⇧ Sonderzeichen).
-const OUTLINE: Modifiers = if cfg!(target_os = "macos") { Modifiers { ctrl: true, shift: true, ..Modifiers::NONE } } else { Modifiers { alt: true, shift: true, ..Modifiers::NONE } };
+pub(in crate::app) const OUTLINE: Modifiers = if cfg!(target_os = "macos") { Modifiers { ctrl: true, shift: true, ..Modifiers::NONE } } else { Modifiers { alt: true, shift: true, ..Modifiers::NONE } };
 
 const DIGITS: [Key; 9] = [Key::Num1, Key::Num2, Key::Num3, Key::Num4, Key::Num5, Key::Num6, Key::Num7, Key::Num8, Key::Num9];
 
@@ -35,7 +35,7 @@ fn digit(ctx: &egui::Context, m: Modifiers, of: &[usize]) -> Option<usize> {
 }
 
 /// Nächste Schreibweise wie mit Umschalt+F3 in Word: klein, Anfang groß, GROSS, wieder klein.
-fn next_case(text: &str) -> &'static str {
+pub(in crate::app) fn next_case(text: &str) -> &'static str {
     let mut letters = text.chars().filter(|c| c.is_alphabetic());
     let upper = |c: char| c.is_uppercase();
     match letters.next() {
@@ -52,11 +52,14 @@ impl Mindfrei {
         if exact(ctx, cmd | Modifiers::SHIFT, Key::F12) || exact(ctx, cmd, Key::F2) {
             self.run("file.print");
         }
-        if exact(ctx, Modifiers::SHIFT, Key::F12) {
+        if exact(ctx, Modifiers::SHIFT, Key::F12) || exact(ctx, Modifiers::ALT | Modifiers::SHIFT, Key::F2) {
             self.save(false);
         }
-        if exact(ctx, cmd, Key::F12) {
+        if exact(ctx, cmd, Key::F12) || exact(ctx, cmd | Modifiers::ALT, Key::F2) {
             self.request(Pending::Open);
+        }
+        if exact(ctx, Modifiers::ALT, Key::F8) {
+            self.run("macro.manage");
         }
         for (m, id) in [(cmd, "window.next"), (cmd | Modifiers::SHIFT, "window.prev")] {
             if exact(ctx, m, Key::F6) {
@@ -141,7 +144,12 @@ impl Mindfrei {
         self.commit_edit();
         let ids = self.targets_in_order();
         let before = self.s.revision();
-        let Some(v) = self.exec("edit.repeat", json!({"ids": ids})) else { return };
+        let mut p = json!({"ids": ids});
+        // in einer Tabelle gilt er den Zellen, in denen man jetzt steht
+        if let Some((_, a)) = self.cell_range() {
+            p["cells"] = json!({"row": a.0, "col": a.1, "rows": a.2 - a.0 + 1, "cols": a.3 - a.1 + 1});
+        }
+        let Some(v) = self.exec("edit.repeat", p) else { return };
         if self.s.revision() == before {
             return self.no_change(gates::name_of("edit.repeat"), "Der letzte Schritt gilt hier schon");
         }

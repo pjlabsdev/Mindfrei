@@ -13,6 +13,7 @@ pub(super) fn print_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out
             // wie in Word: zuerst der Knopf, darunter die Einstellungen
             #[cfg(not(target_arch = "wasm32"))]
             {
+                app.printing.focus |= out.fresh;
                 if app.printer_block(ui, k) {
                     out.close = true;
                 }

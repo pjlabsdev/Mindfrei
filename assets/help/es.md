@@ -286,6 +286,7 @@ Un **globo** es un bocadillo junto al tema para notas breves. Los globos reciben
 - **Cambiar el tamaño:** arrastre las líneas entre filas o columnas. Un doble clic en la línea de una columna ajusta el ancho al contenido.
 - **Insertar y eliminar:** el ⊕ en el borde de la tabla, un clic derecho o la pestaña **Disposición de tabla**. Retroceso elimina las filas o columnas enteras seleccionadas, `Supr` solo vacía las celdas.
 - **Dar formato:** mientras haya una tabla seleccionada, la pestaña **Diseño de tabla** ofrece estilos, sombreado y bordes. Negrita, cursiva, subrayado, tamaño, color y alineación de la pestaña Inicio se aplican a las celdas seleccionadas.
+- **Mover filas:** `Alt+Mayús+↑` y `Alt+Mayús+↓` (Mac: `⌃⇧↑`, `⌃⇧↓`) mueven hacia arriba o hacia abajo la fila actual o las filas seleccionadas. `F4` repite el último paso en las celdas en las que está. `Mayús+Av Pág` selecciona hasta el final de la columna, `Alt+Mayús+Fin` hasta el final de la fila. Una palabra mal escrita en una celda aparece subrayada en rojo; el clic derecho o `Mayús+F10` muestra sugerencias.
 - **Calcular:** **Disposición de tabla › Fórmula**, por ejemplo `=SUM(ABOVE)` o `=B2*C2`. `F9` recalcula.
 
 > `Esc` sale de la tabla y vuelve a seleccionar el tema.
@@ -659,11 +660,11 @@ En PDF, al imprimir y en imágenes con **Como hoja completa con tamaño de papel
 - **Marco y cajetín:** plantilla, campos, posición y hojas, como en el mapa mental.
 - **Igual para todas las páginas del archivo:** si se desactiva, cada página del archivo conserva su propia configuración.
 
-Debajo de la vista previa puede ampliar y reducir la hoja, mostrarla al ancho de página o elegir **Ajustar a la ventana**. `⌘` y la rueda del ratón también cambian el zoom.
+Debajo de la vista previa puede ampliar y reducir la hoja, mostrarla al ancho de página o elegir **Ajustar a la ventana**. `⌘` y la rueda del ratón también cambian el zoom. Si hay varias hojas, pase de una a otra con la rueda del ratón, con `Re Pág` y `Av Pág`, o escriba el número de página.
 
 ## Imprimir
 
-**Archivo › Imprimir** (`⌘P`) muestra qué se imprime, además de tamaño de papel, orientación, margen, escala, fondo, cajetín y marco con vista previa. **Imprimir** envía las páginas directamente a la impresora elegida; al lado está el número de **Copias**. En **Trabajo de impresión** ajusta la impresión a doble cara, el intercalado, el color o blanco y negro y el papel en la impresora; **Propiedades de impresora** abre los ajustes del sistema. En **Tamaño de página** se elige si las páginas demasiado grandes se reducen, si todas se ajustan al papel o si se imprimen a tamaño real.
+**Archivo › Imprimir** (`⌘P`) muestra qué se imprime, además de tamaño de papel, orientación, margen, escala, fondo, cajetín y marco con vista previa. **Imprimir** envía las páginas directamente a la impresora elegida; al lado está el número de **Copias**. En **Trabajo de impresión** ajusta la impresión a doble cara, el intercalado, el color o blanco y negro y el papel en la impresora; **Propiedades de impresora** abre los ajustes del sistema. En **Tamaño de página** se elige si las páginas demasiado grandes se reducen, si todas se ajustan al papel o si se imprimen a tamaño real. Después de `⌘P` basta `Intro` para imprimir.
 
 **Abrir en el visor de PDF …** muestra las páginas en el programa del sistema, donde están todos los ajustes de la impresora. Lo mismo hace `⌘P` cuando la página de impresión ya está abierta.
 
@@ -680,9 +681,9 @@ Debajo de la vista previa puede ampliar y reducir la hoja, mostrarla al ancho de
 
 ## Ortografía
 
-- **Revisar › Ortografía** (`F7`) revisa todo el mapa y propone correcciones.
+- **Revisar › Ortografía** (`F7`) revisa todo el mapa y propone correcciones. En la ventana, corrija la palabra usted mismo o elija una sugerencia con `↑` y `↓`. **Cambiar** vale para este lugar, **Cambiar todas** para todo el mapa, incluidas las notas. **Omitir una vez** salta solo este lugar, **Omitir todas** la palabra en este archivo.
 - **Revisar al escribir** subraya en rojo las palabras mal escritas durante la edición. Se activa y desactiva en **Configuración › Ortografía**, también con la flecha pequeña del grupo.
-- **Clic derecho al escribir** sobre una palabra subrayada muestra sugerencias. Un clic en una de ellas sustituye la palabra. Debajo están **Ignorar**, **Agregar al diccionario** y el portapapeles.
+- **Clic derecho al escribir** sobre una palabra subrayada muestra sugerencias. Un clic en una de ellas sustituye la palabra. Debajo están **Omitir todas**, **Agregar al diccionario** y el portapapeles.
 - Mindfrei usa los diccionarios instalados en el sistema (Hunspell, por ejemplo de LibreOffice). En Mac también funciona sin ellos: entonces revisa el propio sistema, como en Mail y Notas. El diccionario se elige en **Revisar › Idioma**. Las palabras que añade van a su diccionario personal.
 - **Sinónimos:** un clic derecho en una palabra al escribir muestra otras con el mismo significado; un clic la sustituye. **Revisar › Sinónimos** (`⇧F7`) las muestra todas. Si falta el diccionario de sinónimos de su idioma, descárguelo allí; después, Mindfrei solo busca en su equipo.
 - **Contar palabras** indica los temas, palabras y caracteres de todo el mapa o de los temas seleccionados. **Leer en voz alta** (`⌃⌥Espacio`) lee con la voz del sistema: todo el mapa si está seleccionado el tema central; si no, los temas seleccionados con sus subtemas. Lo contraído no se lee, la selección avanza con la lectura y `Esc` la detiene. El idioma es el de **Revisar › Idioma**. En Linux hace falta el paquete speech-dispatcher o espeak-ng. La velocidad de lectura se ajusta en **Velocidad de lectura**.

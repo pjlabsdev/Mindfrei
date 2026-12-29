@@ -10,6 +10,14 @@ fn sample() -> (Session, NodeId) {
     (s, id)
 }
 
+fn session(cells: Json) -> (Session, NodeId) {
+    let mut s = Session::new(Map::new("Mitte"));
+    s.execute("node.addChild", json!({"text": "Zahlen"})).unwrap();
+    let id = s.sel;
+    s.execute("node.table", json!({"id": id, "cells": cells})).unwrap();
+    (s, id)
+}
+
 fn cells(s: &Session, id: NodeId) -> Vec<Vec<String>> {
     s.map.nodes[id].table.clone().unwrap()
 }
@@ -413,4 +421,41 @@ fn copied_cells_are_told_from_outlines() {
     for t in ["", "A", "A\nB", "A\n\tB\n\tC", "A\n\tB\n\t\tC", "\tA\n\tB", "A\tB\nC", "A\tB\n\nC\tD", "A\t\nB\t", "A\t\"offen"] {
         assert!(!is_cells(t), "{t:?}");
     }
+}
+
+/// Wie mit Umschalt+Alt+Pfeil in Word: Die Zeile nimmt Farbe, Verbindungen und Formeln mit.
+#[test]
+fn rows_move_with_their_look() {
+    let (mut s, id) = session(json!([["a", "1", ""], ["b", "2", ""], ["c", "3", ""], ["d", "4", ""]]));
+    s.execute("table.fill", json!({"id": id, "row": 0, "col": 0, "color": "#ffee00"})).unwrap();
+    s.execute("table.formula", json!({"id": id, "row": 0, "col": 2, "formula": "=B1*10"})).unwrap();
+    s.execute("table.merge", json!({"id": id, "row": 1, "col": 2, "rows": 2, "cols": 1})).unwrap();
+    // die beiden verbundenen Zeilen rücken gemeinsam auf
+    assert_eq!(s.execute("table.moveRows", json!({"id": id, "row": 0})).unwrap()["row"], 2);
+    assert_eq!(cells(&s, id).iter().map(|r| r[0].clone()).collect::<Vec<_>>(), ["b", "c", "a", "d"]);
+    let f = fmt_of(&s.map.nodes[id]);
+    assert_eq!((f.fill(2, 0), f.merges.clone()), (Some("#ffee00"), vec![Merge { row: 0, col: 2, rows: 2, cols: 1 }]));
+    assert_eq!(cells(&s, id)[2][2], "10");
+    s.execute("table.cell", json!({"id": id, "row": 2, "col": 1, "text": "7"})).unwrap();
+    s.execute("table.recalc", json!({"id": id})).unwrap();
+    assert_eq!(cells(&s, id)[2][2], "70", "die Formel rechnet mit ihrer Zeile");
+    // die zweite Zeile einer Verbindung nimmt die erste mit
+    assert_eq!(s.execute("table.moveRows", json!({"id": id, "row": 1})).unwrap()["row"], 2);
+    assert_eq!(cells(&s, id).iter().map(|r| r[0].clone()).collect::<Vec<_>>(), ["a", "b", "c", "d"]);
+    let steps = s.undo.len();
+    assert_eq!(s.execute("table.moveRows", json!({"id": id, "row": 0, "up": true})).unwrap()["row"], 0);
+    assert_eq!(s.undo.len(), steps, "am Rand geschieht nichts");
+    assert!(s.execute("table.moveRows", json!({"id": id, "row": 9})).is_err());
+}
+
+#[test]
+fn a_cell_format_is_repeated_at_other_cells() {
+    let (mut s, id) = session(json!([["a", "1"], ["b", "2"], ["c", "3"]]));
+    s.execute("table.fill", json!({"id": id, "row": 0, "col": 0, "rows": 1, "cols": 1, "color": "#ffee00"})).unwrap();
+    s.execute("edit.repeat", json!({"id": id, "cells": {"row": 1, "col": 0, "rows": 2, "cols": 2}})).unwrap();
+    let f = fmt_of(&s.map.nodes[id]);
+    assert!((1..3).all(|r| (0..2).all(|c| f.fill(r, c) == Some("#ffee00"))) && f.fill(0, 1).is_none());
+    s.execute("table.insert", json!({"id": id, "row": 0, "after": true})).unwrap();
+    s.execute("edit.repeat", json!({"id": id, "cells": {"row": 2, "col": 0, "rows": 2, "cols": 1}})).unwrap();
+    assert_eq!(cells(&s, id).iter().map(|r| r[0].clone()).collect::<Vec<_>>(), ["a", "", "b", "c", ""]);
 }

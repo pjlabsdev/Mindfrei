@@ -64,9 +64,9 @@ pub fn allowed(cmd: &str) -> bool {
 /// Befehle für die ganze Map oder mit eigenem Ziel: Sie hängen an keinem Thema.
 fn for_map(cmd: &str) -> bool {
     const PREFIXES: [&str; 11] = ["style.", "page.", "map.", "view.", "tags.", "layout.", "sheet.", "filter.", "rules.", "sums.", "source."];
-    const IDS: [&str; 23] = [
+    const IDS: [&str; 24] = [
         "arrow.add", "arrow.set", "arrow.remove", "arrow.style", "task.keepPlan", "task.dropPlan", "node.addFloating", "node.addMain", "node.sticky", "grid.set", "edit.replace",
-        "brainstorm.idea", "kanban.sort", "comment.clear", "track.set", "track.acceptAll", "track.rejectAll", "spell.ignore", "slide.auto", "slide.set", "slide.move", "slide.remove", "slide.clear",
+        "brainstorm.idea", "kanban.sort", "comment.clear", "track.set", "track.acceptAll", "track.rejectAll", "spell.ignore", "spell.replaceAll", "slide.auto", "slide.set", "slide.move", "slide.remove", "slide.clear",
     ];
     IDS.contains(&cmd) || PREFIXES.iter().any(|p| cmd.starts_with(p))
 }

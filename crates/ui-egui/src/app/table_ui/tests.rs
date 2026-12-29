@@ -332,3 +332,101 @@ fn cells_from_the_clipboard_keep_their_quotes() {
     assert_eq!(cells("5\"\t\"A\" und B\t"), [["5\"", "\"A\" und B", ""]]);
     assert_eq!(cells("a\n\nb"), [["a"], [""], ["b"]]);
 }
+
+/// Umschalt+Alt+Pfeil schiebt wie in Word die Zeile; was gerade geschrieben ist, geht mit.
+#[test]
+fn rows_move_by_key() {
+    let mut u = Ui::new(json!([["a", "1"], ["b", "2"], ["c", "3"]]));
+    let p = u.cell(0, 0);
+    u.click(p);
+    u.key(Key::End, Modifiers::NONE);
+    u.text("x");
+    u.key(Key::ArrowDown, crate::app::shortcuts::word::OUTLINE);
+    assert_eq!((u.table().cells[1][0].as_str(), u.at()), ("ax", ((1, 0), (1, 0), true)));
+    u.text("y");
+    u.app.leave_table();
+    assert_eq!(u.table().cells.iter().map(|r| r[0].clone()).collect::<Vec<_>>(), ["b", "axy", "c"]);
+}
+
+/// F4 wiederholt die Formatierung an der Zelle, in der man jetzt steht; Umschalt+F3 wechselt die Schreibweise.
+#[test]
+fn repeat_and_case_work_in_cells() {
+    let mut u = Ui::new(two());
+    let (a, b) = (u.cell(0, 0), u.cell(1, 1));
+    u.click(a);
+    u.key(Key::B, Modifiers::COMMAND);
+    let bold = |u: &Ui, r, c| u.table().fmt.look(r, c, 2, 2).bold;
+    let was = bold(&u, 1, 1);
+    u.click(b);
+    u.key(Key::F4, Modifiers::NONE);
+    assert_eq!(bold(&u, 1, 1), bold(&u, 0, 0));
+    assert!(was != bold(&u, 1, 1) || was == bold(&u, 0, 0));
+    u.click(a);
+    u.key(Key::F3, Modifiers::SHIFT);
+    assert_ne!(u.table().cells[0][0], "Brot");
+}
+
+/// ⌘K und der Kommentar gelten auch, während man in einer Zelle schreibt.
+#[test]
+fn link_key_works_in_a_cell() {
+    let mut u = Ui::new(two());
+    let a = u.cell(0, 0);
+    u.click(a);
+    u.key(Key::K, Modifiers::COMMAND);
+    u.frames(3);
+    let focus = u.ctx.memory(|m| m.focused());
+    assert!(focus.is_some_and(|f| f != super::cells::cell_field()), "die Marke steht im Feld für den Link");
+}
+
+/// Umschalt+F10 öffnet das Menü der Tabelle, beim Schreiben und mit markierten Zellen.
+#[test]
+fn the_menu_opens_by_key_in_a_cell() {
+    let mut u = Ui::new(two());
+    let a = u.cell(0, 0);
+    for marked in [false, true] {
+        u.click(a);
+        if marked {
+            u.app.run("table.selectRow");
+            u.frames(2);
+        }
+        u.key(Key::F10, Modifiers::SHIFT);
+        assert!(egui::Popup::is_any_open(&u.ctx), "markiert: {marked}");
+        u.key(Key::Escape, Modifiers::NONE);
+        u.frames(3);
+        assert!(!egui::Popup::is_any_open(&u.ctx));
+    }
+}
+
+/// Rechtsklick auf ein falsch geschriebenes Wort in einer Zelle zeigt Vorschläge wie im Text daneben.
+#[test]
+fn a_wrong_word_in_a_cell_gets_suggestions() {
+    mindfrei_core::spell::preload("xc", "SET UTF-8\nTRY aeiouHmnrstu\n", "3\nBrot\nMilch\nHaus\n");
+    let mut u = Ui::new(json!([["Hauz", "3"], ["Milch", "2"]]));
+    (u.app.spell_lang, u.app.spell_check) = (Some("xc".into()), true);
+    let a = u.cell(0, 0);
+    u.click(a);
+    u.key(Key::End, Modifiers::NONE);
+    u.key(Key::F10, Modifiers::SHIFT);
+    let word = u.app.tbl.menu_word.clone().expect("Vorschläge");
+    assert_eq!((word.1.as_str(), word.2.first().map(String::as_str)), ("Hauz", Some("Haus")));
+    // der erste Eintrag ist der Vorschlag
+    u.key(Key::ArrowDown, Modifiers::NONE);
+    u.key(Key::Enter, Modifiers::NONE);
+    u.text("!");
+    u.app.leave_table();
+    assert_eq!(u.table().cells[0][0], "Haus!");
+}
+
+/// Wie in Word: Umschalt+Alt+Ende markiert bis zum Ende der Zeile, Umschalt+Bild ab bis zum Ende der Spalte.
+#[test]
+fn rows_and_columns_are_marked_by_key() {
+    let mut u = Ui::new(json!([["a", "b", "c"], ["d", "e", "f"], ["g", "h", "i"]]));
+    let a = u.cell(0, 1);
+    u.click(a);
+    u.key(Key::End, Modifiers::ALT | Modifiers::SHIFT);
+    assert_eq!(u.app.cell_range().map(|r| r.1), Some((0, 1, 0, 2)));
+    u.key(Key::PageDown, Modifiers::SHIFT);
+    assert_eq!(u.app.cell_range().map(|r| r.1), Some((0, 1, 2, 2)));
+    u.key(Key::Home, Modifiers::ALT | Modifiers::SHIFT);
+    assert_eq!(u.app.cell_range().map(|r| r.1), Some((0, 0, 2, 1)));
+}

@@ -286,6 +286,7 @@ Ein **Callout** ist eine Sprechblase am Punkt für kurze Hinweise. Callouts beko
 - **Größe ändern:** Linien zwischen Zeilen oder Spalten ziehen. Ein Doppelklick auf eine Spaltenlinie passt die Breite an den Inhalt an.
 - **Einfügen und löschen:** das ⊕ am Rand der Tabelle, ein Rechtsklick oder das Register **Tabellenlayout**. Die Rücktaste löscht markierte ganze Zeilen oder Spalten, `Entf` leert nur die Zellen.
 - **Gestalten:** Solange eine Tabelle ausgewählt ist, gibt es das Register **Tabellenentwurf** mit Formatvorlagen, Schattierung und Rahmen. Fett, Kursiv, Unterstrichen, Schriftgröße, Farbe und Ausrichtung im Register Start gelten für die markierten Zellen.
+- **Zeilen verschieben:** `Alt+Umschalt+↑` und `Alt+Umschalt+↓` (Mac: `⌃⇧↑`, `⌃⇧↓`) schieben die Zeile, in der Sie stehen, oder die markierten Zeilen nach oben oder unten. `F4` wiederholt den letzten Schritt an den Zellen, in denen Sie stehen. `Umschalt+Bild↓` markiert bis zum Ende der Spalte, `Alt+Umschalt+Ende` bis zum Ende der Zeile. Ein falsch geschriebenes Wort in einer Zelle ist rot unterstrichen; Rechtsklick oder `Umschalt+F10` zeigt Vorschläge.
 - **Rechnen:** **Tabellenlayout › Formel**, zum Beispiel `=SUM(ABOVE)` oder `=B2*C2`. `F9` rechnet neu.
 
 > `Esc` verlässt die Tabelle und wählt wieder den Punkt aus.
@@ -659,11 +660,11 @@ Beim PDF, beim Drucken und bei Bildern mit **Als ganzes Blatt mit Papierformat, 
 - **Zeichnungsrahmen** und **Schriftkopf:** Vorlage, Felder, Lage und Blätter wie im Kapitel „Schriftkopf und Normblatt“.
 - **Für alle Seiten der Datei gleich:** Ausgeschaltet behält jede Seite der Datei ihre eigene Einrichtung.
 
-Unter der Vorschau vergrößern und verkleinern Sie das Blatt, zeigen es in Seitenbreite oder wählen **An das Fenster anpassen**. `⌘` und Mausrad zoomen ebenfalls.
+Unter der Vorschau vergrößern und verkleinern Sie das Blatt, zeigen es in Seitenbreite oder wählen **An das Fenster anpassen**. `⌘` und Mausrad zoomen ebenfalls. Bei mehreren Blättern blättern Sie mit dem Mausrad, mit `Bild↑` und `Bild↓` oder tippen die Seite ein.
 
 ## Drucken
 
-**Datei › Drucken** (`⌘P`) zeigt, was gedruckt wird, dazu Papierformat, Ausrichtung, Rand, Maßstab, Hintergrund, Schriftkopf und Rahmen mit einer Vorschau. **Drucken** sendet die Seiten direkt an den gewählten Drucker, daneben steht die Zahl der **Kopien**. Unter **Druckauftrag** stellen Sie beidseitigen Druck, die Reihenfolge der Kopien, Farb- oder Schwarzweißdruck und das Papier im Drucker ein; **Druckereigenschaften** öffnet die Einstellungen des Systems. Unter **Seitengröße** wählen Sie, ob zu große Seiten verkleinert, alle Seiten an das Papier angepasst oder in tatsächlicher Größe gedruckt werden.
+**Datei › Drucken** (`⌘P`) zeigt, was gedruckt wird, dazu Papierformat, Ausrichtung, Rand, Maßstab, Hintergrund, Schriftkopf und Rahmen mit einer Vorschau. **Drucken** sendet die Seiten direkt an den gewählten Drucker, daneben steht die Zahl der **Kopien**. Unter **Druckauftrag** stellen Sie beidseitigen Druck, die Reihenfolge der Kopien, Farb- oder Schwarzweißdruck und das Papier im Drucker ein; **Druckereigenschaften** öffnet die Einstellungen des Systems. Unter **Seitengröße** wählen Sie, ob zu große Seiten verkleinert, alle Seiten an das Papier angepasst oder in tatsächlicher Größe gedruckt werden. Nach `⌘P` genügt `Enter`, um zu drucken.
 
 **Im PDF-Programm öffnen …** zeigt die Seiten im Programm des Systems, in dem alle Einstellungen des Druckers bereitstehen. Dasselbe tut `⌘P`, wenn die Druckseite schon offen ist.
 
@@ -680,9 +681,9 @@ Unter der Vorschau vergrößern und verkleinern Sie das Blatt, zeigen es in Seit
 
 ## Rechtschreibung
 
-- **Überprüfen › Rechtschreibung** (`F7`) prüft die ganze Map und schlägt Korrekturen vor.
+- **Überprüfen › Rechtschreibung** (`F7`) prüft die ganze Map und schlägt Korrekturen vor. Im Fenster verbessern Sie das Wort selbst oder wählen mit `↑` und `↓` einen Vorschlag. **Ändern** gilt für diese Stelle, **Alle ändern** für die ganze Map samt Notizen. **Einmal ignorieren** übergeht nur diese Stelle, **Alle ignorieren** das Wort in dieser Datei.
 - **Beim Schreiben prüfen** unterstreicht falsch geschriebene Wörter beim Bearbeiten rot. Ein- und ausschalten lässt sich das unter **Einstellungen › Rechtschreibung**, auch über den kleinen Pfeil an der Gruppe.
-- **Rechtsklick beim Schreiben** auf ein unterstrichenes Wort zeigt Vorschläge. Ein Klick darauf ersetzt das Wort. Darunter stehen **Ignorieren**, **Zum Wörterbuch hinzufügen** und die Zwischenablage.
+- **Rechtsklick beim Schreiben** auf ein unterstrichenes Wort zeigt Vorschläge. Ein Klick darauf ersetzt das Wort. Darunter stehen **Alle ignorieren**, **Zum Wörterbuch hinzufügen** und die Zwischenablage.
 - Mindfrei nutzt die Wörterbücher, die auf dem System installiert sind (Hunspell, etwa von LibreOffice). Auf dem Mac geht es auch ohne: Dann prüft das System selbst, wie in Mail und Notizen. Welches Wörterbuch gilt, stellen Sie unter **Überprüfen › Sprache** ein. Wörter, die Sie hinzufügen, landen in Ihrem eigenen Wörterbuch.
 - **Synonyme:** Ein Rechtsklick beim Schreiben auf ein Wort zeigt andere Wörter mit derselben Bedeutung, ein Klick setzt eines ein. **Überprüfen › Synonyme** (`⇧F7`) zeigt alle. Fehlt der Wortschatz für Ihre Sprache, laden Sie ihn dort herunter; danach sucht Mindfrei nur auf Ihrem Rechner.
 - **Wörter zählen** nennt Punkte, Wörter und Zeichen der ganzen Map oder der ausgewählten Punkte. **Laut vorlesen** (`⌃⌥Leertaste`) liest mit der Stimme des Systems vor: beim zentralen Thema die ganze Map, sonst die ausgewählten Punkte mit ihren Unterpunkten. Eingeklapptes bleibt still, die Auswahl wandert mit, `Esc` beendet es. Die Sprache folgt **Überprüfen › Sprache**. Unter Linux braucht es das Paket speech-dispatcher oder espeak-ng. Wie schnell gelesen wird, stellen Sie unter **Lesetempo** ein.

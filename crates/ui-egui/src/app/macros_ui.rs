@@ -23,6 +23,11 @@ pub struct MacroUi {
 }
 
 impl MacroUi {
+    #[cfg(test)]
+    pub(super) fn is_open(&self) -> bool {
+        self.dlg.is_some()
+    }
+
     /// Fehler im offenen Makro-Fenster
     pub(super) fn error(&self) -> Option<&str> {
         match self.dlg.as_ref()? {

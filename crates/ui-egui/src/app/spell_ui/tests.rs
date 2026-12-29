@@ -74,3 +74,61 @@ fn suggestions_are_chosen_by_arrow_key_or_double_click() {
     p.frames(vec![], 3);
     assert_eq!(p.app.s.map.nodes[ids[2]].text, last);
 }
+
+/// Eine Schaltfläche des Fensters anklicken.
+fn click(p: &mut Probe, label: &str) {
+    let at = p.frames(vec![], 1).1.iter().rev().find(|t| t.1 == label).unwrap_or_else(|| panic!("„{label}“ fehlt")).0.center();
+    p.frame(vec![Event::PointerMoved(at)]);
+    for pressed in [true, false] {
+        p.frame(vec![Event::PointerButton { pos: at, button: PointerButton::Primary, pressed, modifiers: Modifiers::NONE }]);
+    }
+    p.frames(vec![], 3);
+}
+
+/// Das Feld ist gleich bereit; ein eigenes Wort wird danach nicht wieder beanstandet.
+#[test]
+fn the_right_word_can_be_typed() {
+    let (mut p, ids) = probe();
+    press(&mut p, Key::F7);
+    p.frames(vec![Event::Text("Hesse".into())], 2);
+    press(&mut p, Key::Enter);
+    assert_eq!(p.app.s.map.nodes[ids[1]].text, "Hesse");
+    assert_eq!(word(&p), Some("Hazt"));
+    assert!(!p.app.spell.found.as_ref().unwrap().iter().any(|f| f.word == "Hesse"));
+}
+
+#[test]
+fn once_and_all_differ() {
+    let (mut p, ids) = probe();
+    for (id, t) in ids.into_iter().zip(["Hauz Hauz", "Hauz", "hier Hauz"]) {
+        p.app.s.map.nodes[id].text = t.into();
+    }
+    press(&mut p, Key::F7);
+    let steps = p.app.s.undo.len();
+    click(&mut p, "Einmal ignorieren");
+    assert_eq!(p.app.spell.found.as_ref().unwrap().len(), 3);
+    assert_eq!((p.app.s.sel, p.app.s.undo.len()), (ids[2], steps), "ändert die Datei nicht");
+    p.frames(vec![Event::Text("Haus".into())], 2);
+    click(&mut p, "Alle ändern");
+    assert_eq!(ids.map(|id| p.app.s.map.nodes[id].text.clone()), ["Haus Haus", "Haus", "hier Haus"]);
+    assert_eq!(p.app.s.undo.len(), steps + 1);
+    assert!(word(&p).is_none());
+}
+
+/// Eine übergangene Stelle bleibt es auch, wenn davor dasselbe Wort verbessert wird.
+#[test]
+fn a_skipped_place_moves_up() {
+    let (mut p, ids) = probe();
+    for (id, t) in ids.into_iter().zip(["ab", "Hauz Hauz", "ab"]) {
+        p.app.s.map.nodes[id].text = t.into();
+    }
+    press(&mut p, Key::F7);
+    p.app.spell.skipped.push((ids[1], Place::Text, 1, "Hauz".into()));
+    p.frames(vec![Event::Text("Haus".into())], 2);
+    press(&mut p, Key::Enter);
+    assert_eq!(p.app.s.map.nodes[ids[1]].text, "Haus Hauz");
+    assert!(word(&p).is_none());
+    press(&mut p, Key::Enter);
+    press(&mut p, Key::F7);
+    assert_eq!(word(&p), Some("Hauz"), "beim nächsten Mal wieder");
+}

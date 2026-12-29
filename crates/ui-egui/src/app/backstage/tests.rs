@@ -1,0 +1,85 @@
+//! Der Datei-Bereich mit der Tastatur, wie in Word.
+
+use super::*;
+use crate::app::{buttons::Probe, surfaces::start};
+
+fn press(p: &mut Probe, key: Key) {
+    p.frames(vec![egui::Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE }], 3);
+}
+
+fn open(page: Page) -> Probe {
+    let mut p = start(|_| {});
+    p.app.backstage = Some(page);
+    p.frames(vec![], 6);
+    p
+}
+
+/// Strg+P, Enter: „Drucken“ hat den Fokus. Ohne Drucker führt das zum PDF.
+#[test]
+fn enter_prints_at_once() {
+    let mut p = open(Page::Print);
+    p.frames(vec![], 20);
+    crate::app::native::take_requests();
+    press(&mut p, Key::Enter);
+    assert!(!crate::app::native::take_requests().is_empty(), "Enter hat nicht gedruckt");
+}
+
+/// Beim Speichern ist der vorgeschlagene Name ausgewählt: Tippen ersetzt ihn.
+#[test]
+fn typing_replaces_the_suggested_name() {
+    let mut p = open(Page::SaveAs);
+    p.frames(vec![egui::Event::Text("Neuer Plan".into())], 2);
+    assert_eq!(p.app.save_page.name, "Neuer Plan");
+}
+
+/// Beschriftung in dem Element mit dem Fokus.
+fn focused(p: &mut Probe) -> Option<String> {
+    let texts = p.frames(vec![], 1).1;
+    let id = p.ctx.memory(|m| m.focused())?;
+    let r = p.ctx.viewport(|v| v.prev_pass.widgets.get(id).map(|w| w.rect))?;
+    texts.into_iter().find(|t| r.contains(t.0.center())).map(|t| t.1)
+}
+
+/// Mit Tabulator zu „Öffnen“ und Enter: Wer etwas angesteuert hat, behält es beim Seitenwechsel.
+#[test]
+fn a_page_opened_by_key_keeps_the_place() {
+    let mut p = open(Page::Home);
+    let mut way = Vec::new();
+    while way.last().map(String::as_str) != Some("Öffnen") {
+        press(&mut p, Key::Tab);
+        way.push(focused(&mut p).unwrap_or_default());
+        assert!(way.len() < 20 && p.app.backstage == Some(Page::Home), "{way:?} {:?}", p.app.backstage);
+    }
+    press(&mut p, Key::Enter);
+    assert_eq!((focused(&mut p).as_deref(), p.app.backstage), (Some("Öffnen"), Some(Page::Open)));
+    press_esc(p);
+}
+
+/// Esc schließt den Bereich in einem Schritt, auch wenn etwas angesteuert ist.
+fn press_esc(mut p: Probe) {
+    press(&mut p, Key::Escape);
+    assert!(p.app.backstage.is_none());
+}
+
+/// Mehrere Blätter: Bild ab, Strg+Ende und das Mausrad über dem Blatt blättern wie in Word.
+#[test]
+fn the_print_preview_turns_pages() {
+    let mut p = start(|p| {
+        p.app.s.map.style.page = Some(crate::page::PageSetup { scale_pct: 400.0, canvas: true, ..Default::default() }.encode());
+        p.frames(vec![], 3);
+    });
+    p.app.backstage = Some(Page::Print);
+    p.frames(vec![], 10);
+    let at = |p: &Probe| p.app.export_preview.view().split(' ').next().unwrap_or_default().parse::<usize>().unwrap_or(0);
+    assert_eq!(at(&p), 1);
+    press(&mut p, Key::PageDown);
+    assert_eq!(at(&p), 2);
+    press(&mut p, Key::PageUp);
+    press(&mut p, Key::PageUp);
+    assert_eq!(at(&p), 1);
+    let area = egui::pos2(p.size.x - 300.0, p.size.y / 2.0);
+    let wheel = egui::Event::MouseWheel { unit: egui::MouseWheelUnit::Line, delta: vec2(0.0, -1.0), phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Wheel, modifiers: Modifiers::NONE };
+    p.frames(vec![egui::Event::PointerMoved(area)], 2);
+    p.frames(vec![wheel], 30);
+    assert_eq!(at(&p), 2);
+}

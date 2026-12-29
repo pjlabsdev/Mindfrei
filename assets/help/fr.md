@@ -286,6 +286,7 @@ Une **bulle** est une bulle de texte attachée au sujet pour de courtes remarque
 - **Redimensionner :** faites glisser les lignes entre les rangées ou les colonnes. Un double-clic sur la ligne d’une colonne ajuste la largeur au contenu.
 - **Insérer et supprimer :** le ⊕ au bord du tableau, un clic droit ou l’onglet **Disposition du tableau**. Retour arrière supprime les lignes ou colonnes entières sélectionnées, `Suppr` vide seulement les cellules.
 - **Mettre en forme :** tant qu’un tableau est sélectionné, l’onglet **Création de tableau** propose styles, trame de fond et bordures. Gras, italique, souligné, taille, couleur et alignement de l’onglet Accueil s’appliquent aux cellules sélectionnées.
+- **Déplacer des lignes :** `Alt+Maj+↑` et `Alt+Maj+↓` (Mac : `⌃⇧↑`, `⌃⇧↓`) déplacent vers le haut ou le bas la ligne actuelle ou les lignes sélectionnées. `F4` répète la dernière étape sur les cellules où vous êtes. `Maj+Page suiv.` sélectionne jusqu’à la fin de la colonne, `Alt+Maj+Fin` jusqu’à la fin de la ligne. Un mot mal orthographié dans une cellule est souligné en rouge ; un clic droit ou `Maj+F10` affiche des suggestions.
 - **Calculer :** **Disposition du tableau › Formule**, par exemple `=SUM(ABOVE)` ou `=B2*C2`. `F9` recalcule.
 
 > `Esc` quitte le tableau et sélectionne à nouveau le sujet.
@@ -659,11 +660,11 @@ Pour le PDF, l’impression et les images avec **En feuille entière avec format
 - **Cadre et cartouche :** modèle, champs, position et feuilles, comme pour la carte mentale.
 - **Identique pour toutes les pages du fichier :** désactivé, chaque page du fichier garde sa propre mise en page.
 
-Sous l’aperçu, vous agrandissez et réduisez la feuille, l’affichez en largeur de page ou choisissez **Ajuster à la fenêtre**. `⌘` et la molette zooment aussi.
+Sous l’aperçu, vous agrandissez et réduisez la feuille, l’affichez en largeur de page ou choisissez **Ajuster à la fenêtre**. `⌘` et la molette zooment aussi. S’il y a plusieurs feuilles, passez de l’une à l’autre avec la molette, avec `Page préc.` et `Page suiv.`, ou saisissez le numéro de page.
 
 ## Imprimer
 
-**Fichier › Imprimer** (`⌘P`) montre ce qui sera imprimé, ainsi que format, orientation, marge, échelle, arrière-plan, cartouche et cadre avec un aperçu. **Imprimer** envoie les pages directement à l’imprimante choisie ; le nombre de **Copies** se trouve à côté. Sous **Tâche d’impression**, vous réglez le recto verso, l’assemblage, la couleur ou le noir et blanc et le papier dans l’imprimante ; **Propriétés de l’imprimante** ouvre les réglages du système. Sous **Taille des pages**, vous choisissez si les pages trop grandes sont réduites, si toutes sont ajustées au papier ou imprimées en taille réelle.
+**Fichier › Imprimer** (`⌘P`) montre ce qui sera imprimé, ainsi que format, orientation, marge, échelle, arrière-plan, cartouche et cadre avec un aperçu. **Imprimer** envoie les pages directement à l’imprimante choisie ; le nombre de **Copies** se trouve à côté. Sous **Tâche d’impression**, vous réglez le recto verso, l’assemblage, la couleur ou le noir et blanc et le papier dans l’imprimante ; **Propriétés de l’imprimante** ouvre les réglages du système. Sous **Taille des pages**, vous choisissez si les pages trop grandes sont réduites, si toutes sont ajustées au papier ou imprimées en taille réelle. Après `⌘P`, `Entrée` suffit pour imprimer.
 
 **Ouvrir dans le lecteur PDF …** montre les pages dans le programme du système, où tous les réglages de l’imprimante sont disponibles. `⌘P` fait de même quand la page d’impression est déjà ouverte.
 
@@ -680,9 +681,9 @@ Sous l’aperçu, vous agrandissez et réduisez la feuille, l’affichez en larg
 
 ## Orthographe
 
-- **Révision › Orthographe** (`F7`) vérifie toute la carte et propose des corrections.
+- **Révision › Orthographe** (`F7`) vérifie toute la carte et propose des corrections. Dans la fenêtre, corrigez le mot vous-même ou choisissez une suggestion avec `↑` et `↓`. **Modifier** s’applique à cet endroit, **Remplacer tout** à toute la carte, notes comprises. **Ignorer une fois** passe seulement cet endroit, **Ignorer tout** le mot dans ce fichier.
 - **Vérifier pendant la saisie** souligne en rouge les mots mal orthographiés pendant la saisie. On l’active ou la désactive sous **Paramètres › Orthographe**, aussi avec la petite flèche du groupe.
-- **Un clic droit pendant la saisie** sur un mot souligné affiche des suggestions. Un clic sur l’une d’elles remplace le mot. En dessous se trouvent **Ignorer**, **Ajouter au dictionnaire** et le presse-papiers.
+- **Un clic droit pendant la saisie** sur un mot souligné affiche des suggestions. Un clic sur l’une d’elles remplace le mot. En dessous se trouvent **Ignorer tout**, **Ajouter au dictionnaire** et le presse-papiers.
 - Mindfrei utilise les dictionnaires installés sur le système (Hunspell, par exemple de LibreOffice). Sur Mac, cela marche aussi sans eux : le système vérifie alors lui-même, comme dans Mail et Notes. Vous choisissez le dictionnaire sous **Révision › Langue**. Les mots que vous ajoutez vont dans votre dictionnaire personnel.
 - **Synonymes :** un clic droit sur un mot pendant la saisie montre d’autres mots de même sens ; un clic en choisit un. **Révision › Synonymes** (`⇧F7`) les montre tous. S’il manque le dictionnaire des synonymes de votre langue, téléchargez-le à cet endroit ; ensuite, Mindfrei cherche uniquement sur votre ordinateur.
 - **Compter les mots** indique les sujets, mots et caractères de toute la carte ou des sujets sélectionnés. **Lecture à voix haute** (`⌃⌥Espace`) lit avec la voix du système : toute la carte si le sujet central est sélectionné, sinon les sujets sélectionnés et leurs sous-sujets. Ce qui est réduit n’est pas lu, la sélection suit la lecture et `Échap` l’arrête. La langue est celle de **Révision › Langue**. Sous Linux, il faut le paquet speech-dispatcher ou espeak-ng. La vitesse de lecture se règle sous **Vitesse de lecture**.

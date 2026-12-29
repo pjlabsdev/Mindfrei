@@ -3219,7 +3219,13 @@ Nicht im Wörterbuch ({} gefunden):	Not in dictionary ({} found):
 Vorschläge:	Suggestions:
 keine Vorschläge	no suggestions
 Ändern	Change
-Ignorieren	Ignore
+Ändern in:	Change to:
+Alle ändern	Change all
+Einmal ignorieren	Ignore once
+Alle ignorieren	Ignore all
+Tippen Sie zuerst, wie das Wort richtig heißt	First type the correct spelling
+Wort überall ersetzen	Replace word everywhere
+das Wort kommt nicht vor	the word does not occur
 Bild bearbeiten	Edit picture
 Bildgröße	Picture size
 Bildposition	Picture position
@@ -3872,6 +3878,7 @@ PDF-Dokument	PDF document
 Nur die zuletzt gezeigte	Only the one shown last
 Zielordner für den Stapelexport	Target folder for the batch export
 {} von {}	{} of {}
+von {}	of {}
 bis	to
 Beginn	Start
 GIF-Bild	GIF image
@@ -5031,7 +5038,6 @@ Es ist nichts ausgewählt. Zuerst einen Punkt anklicken.	Nothing is selected. Cl
 Es ist noch kein Datum eingetragen	No date has been entered yet
 Es ist noch kein Schritt aufgezeichnet	No step has been recorded yet
 Freie Themen haben keine Reihenfolge, sie lassen sich mit der Maus verschieben	Floating topics have no order, move them with the mouse
-Für dieses Wort gibt es keinen Vorschlag	There is no suggestion for this word
 Gerade läuft eine Aufnahme. Zuerst die Aufnahme beenden.	A recording is running. Stop the recording first.
 Geteilt wird über der Zeile mit der Einfügemarke. Dafür eine Zelle ab der zweiten Zeile anklicken.	The table is split above the row with the cursor. Click a cell from the second row on.
 Größer geht es nicht	It cannot get any larger
@@ -5258,6 +5264,9 @@ Alle Ergebnisse stimmen schon	All results are already correct
 Eine Formel lässt sich nicht ausrechnen	One formula cannot be calculated
 {} Formeln lassen sich nicht ausrechnen	{} formulas cannot be calculated
 Vertauscht sieht die Tabelle genauso aus	The table looks the same when transposed
+Zeilen verschieben	Move rows
+Das ist schon die erste Zeile	This is already the first row
+Das ist schon die letzte Zeile	This is already the last row
 Die Linien sind schon wie in der Formatvorlage	The borders already match the style
 Die Spalten haben schon feste Breiten	The columns already have fixed widths
 Die Tabelle füllt das Fenster schon aus	The table already fills the window

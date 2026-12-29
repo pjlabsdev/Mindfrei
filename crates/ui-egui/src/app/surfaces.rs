@@ -157,6 +157,12 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
     ("Menü Vorlagen des Schriftkopfs", |p| title_menu(p, "Alle Vorlagen")),
     ("Menü Größe des Schriftkopfs", |p| title_menu(p, "Größe")),
     ("Datei Start", |p| page(p, backstage::Page::Home)),
+    ("Datei Start mit Tabulator", |p| {
+        page(p, backstage::Page::Home);
+        for _ in 0..4 {
+            p.frames(vec![egui::Event::Key { key: egui::Key::Tab, physical_key: None, pressed: true, repeat: false, modifiers: Default::default() }], 2);
+        }
+    }),
     ("Datei Neu", |p| page(p, backstage::Page::New)),
     ("Datei Öffnen", |p| page(p, backstage::Page::Open)),
     ("Datei Öffnen mit Liste", |p| {
@@ -422,6 +428,12 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
         p.frames(vec![], 3);
     }),
     ("Rechtschreibung", |p| cmd(p, "spell.dialog")),
+    ("Rechtschreibung mit Fehler", |p| {
+        mindfrei_core::spell::preload("xy", "SET UTF-8\nTRY aeiouHmnrstu\n", "5\nMitte\nAst\nHaus\nHase\nHaut\n");
+        p.app.spell_lang = Some("xy".into());
+        p.app.exec("node.edit", serde_json::json!({"id": p.app.s.sel, "newText": "Ast Hauz Ast"}));
+        cmd(p, "spell.dialog");
+    }),
     ("Synonyme", |p| cmd(p, "review.synonyms")),
     ("Synonyme mit Treffern", |p| {
         p.app.synonyms_sample();

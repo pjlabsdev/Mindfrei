@@ -285,6 +285,12 @@ fn target_fields(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, p: &mut SavePage, out
     });
     let edit = egui::TextEdit::singleline(&mut p.name).hint_text(tr("Dateinamen hier eingeben")).font(FontId::proportional(14.0)).margin(egui::Margin::symmetric(8, 6)).desired_width(w);
     let field = ui.add(edit);
+    if out.fresh {
+        // wie in Word gleich lostippen: der vorgeschlagene Name ist ausgewählt
+        field.request_focus();
+        let end = egui::text::CCursor::new(p.name.chars().count());
+        crate::app::edit_menu::select(ui.ctx(), field.id, egui::text::CCursorRange::two(egui::text::CCursor::default(), end));
+    }
     let enter = field.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter));
     let problem = name_problem(&p.name);
     let ready = gate(p.folder.is_some(), "Zuerst einen Ordner aus der Liste wählen").and(!p.name.trim().is_empty(), "Zuerst einen Dateinamen eingeben").and(problem.is_none(), problem.unwrap_or(""));

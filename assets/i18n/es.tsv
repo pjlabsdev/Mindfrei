@@ -3219,7 +3219,13 @@ Nicht im Wörterbuch ({} gefunden):	No está en el diccionario ({} encontradas):
 Vorschläge:	Sugerencias:
 keine Vorschläge	sin sugerencias
 Ändern	Cambiar
-Ignorieren	Ignorar
+Ändern in:	Cambiar por:
+Alle ändern	Cambiar todas
+Einmal ignorieren	Omitir una vez
+Alle ignorieren	Omitir todas
+Tippen Sie zuerst, wie das Wort richtig heißt	Escriba primero la forma correcta
+Wort überall ersetzen	Reemplazar palabra en todas partes
+das Wort kommt nicht vor	la palabra no aparece
 Bild bearbeiten	Editar imagen
 Bildgröße	Tamaño de imagen
 Bildposition	Posición de imagen
@@ -3831,6 +3837,7 @@ PDF-Dokument	Documento PDF
 Nur die zuletzt gezeigte	Solo la última mostrada
 Zielordner für den Stapelexport	Carpeta de destino de la exportación por lotes
 {} von {}	{} de {}
+von {}	de {}
 bis	hasta
 Beginn	Inicio
 GIF-Bild	Imagen GIF
@@ -5031,7 +5038,6 @@ Es ist nichts ausgewählt. Zuerst einen Punkt anklicken.	No hay nada seleccionad
 Es ist noch kein Datum eingetragen	Aún no se ha indicado ninguna fecha
 Es ist noch kein Schritt aufgezeichnet	Aún no se ha grabado ningún paso
 Freie Themen haben keine Reihenfolge, sie lassen sich mit der Maus verschieben	Los temas flotantes no tienen orden, se mueven con el ratón
-Für dieses Wort gibt es keinen Vorschlag	No hay sugerencias para esta palabra
 Gerade läuft eine Aufnahme. Zuerst die Aufnahme beenden.	Hay una grabación en curso. Detenga primero la grabación.
 Geteilt wird über der Zeile mit der Einfügemarke. Dafür eine Zelle ab der zweiten Zeile anklicken.	La tabla se divide encima de la fila del cursor. Haga clic en una celda a partir de la segunda fila.
 Größer geht es nicht	No puede ser más grande
@@ -5258,6 +5264,9 @@ Alle Ergebnisse stimmen schon	Todos los resultados ya son correctos
 Eine Formel lässt sich nicht ausrechnen	Una fórmula no se puede calcular
 {} Formeln lassen sich nicht ausrechnen	{} fórmulas no se pueden calcular
 Vertauscht sieht die Tabelle genauso aus	La tabla transpuesta es idéntica
+Zeilen verschieben	Mover filas
+Das ist schon die erste Zeile	Ya es la primera fila
+Das ist schon die letzte Zeile	Ya es la última fila
 Die Linien sind schon wie in der Formatvorlage	Las líneas ya son como en el estilo
 Die Spalten haben schon feste Breiten	Las columnas ya tienen anchos fijos
 Die Tabelle füllt das Fenster schon aus	La tabla ya ocupa toda la ventana

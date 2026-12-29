@@ -33,6 +33,8 @@ pub struct PrintUi {
     search: Option<Shared<Result<Vec<Printer>, String>>>,
     /// Schnelldruck, sobald die Drucker gefunden sind
     queued: bool,
+    /// Seite gerade geöffnet: „Drucken“ bekommt den Fokus, sobald Drucker da sind (Strg+P, Enter)
+    pub focus: bool,
     /// Auftrag unterwegs; das Ergebnis nennt den Drucker
     sending: Option<Shared<Result<String, String>>>,
 }
@@ -56,7 +58,7 @@ impl PrintUi {
 
     pub fn new(printer: Option<String>, sides: Sides, paper: Option<&str>, fit: Fit) -> Self {
         let paper = paper.and_then(|id| crate::page::PAPERS.iter().find(|p| p.id == id)).map(|p| p.id);
-        PrintUi { printer, sides, copies: 1, collate: true, grey: false, pdf: None, paper, fit, list: Vec::new(), listed: None, error: None, search: None, queued: false, sending: None }
+        PrintUi { printer, sides, copies: 1, collate: true, grey: false, pdf: None, paper, fit, list: Vec::new(), listed: None, error: None, search: None, queued: false, focus: false, sending: None }
     }
 
     /// Übernimmt die Druckeinstellungen eines anderen Fensters.
@@ -187,8 +189,16 @@ impl Mindfrei {
         let mut sent = false;
         ui.horizontal(|ui| {
             let ready = gate(!busy, "Der vorige Druckauftrag wird noch gesendet").and(to.is_some() || pdf.is_some(), "Die Drucker werden noch gesucht");
+            let open = ready.open();
             ui.gated(ready, "Drucken", |ui| {
-                if backstage::square_button(ui, k, Icon::Print, "Drucken", false).clicked() {
+                let button = backstage::square_button(ui, k, Icon::Print, "Drucken", false);
+                if self.printing.focus && open {
+                    self.printing.focus = false;
+                    if ui.memory(|m| m.focused().is_none()) {
+                        button.request_focus();
+                    }
+                }
+                if button.clicked() {
                     match pdf {
                         Some(PdfTo::Save) => self.export("pdf"),
                         Some(PdfTo::Open) => {

@@ -131,6 +131,26 @@ impl Mindfrei {
                     self.after_insert(id, (at, 0), (at + n - 1, cols - 1));
                 }
             }
+            "rowUp" | "rowDown" => {
+                let up = cmd == "rowUp";
+                self.flush_cell();
+                let written = self.tbl.cur.as_ref().and_then(|c| c.edit.as_ref()).map(|e| e.text.clone());
+                let Some(v) = self.exec("table.moveRows", json!({"id": id, "row": a.0, "rows": nr, "up": up})) else { return true };
+                let to = v["row"].as_u64().unwrap_or(0) as usize;
+                if to == a.0 {
+                    self.no_change(Some("Zeilen verschieben"), if up { "Das ist schon die erste Zeile" } else { "Das ist schon die letzte Zeile" });
+                } else if let Some(c) = &mut self.tbl.cur {
+                    // Einfügemarke und Markierung wandern mit
+                    for p in [&mut c.anchor, &mut c.head] {
+                        p.0 = (p.0 + to).saturating_sub(a.0);
+                    }
+                    // derselbe Text, also bleibt auch die Stelle darin
+                    if let (Some(e), Some(text)) = (&mut c.edit, written) {
+                        (e.text, e.caret) = (text, Caret::Keep);
+                    }
+                    self.sync_cell();
+                }
+            }
             "colLeft" | "colRight" => {
                 let right = cmd == "colRight";
                 let n = nc;
@@ -229,16 +249,73 @@ impl Mindfrei {
 
     /// Rechtsklickmenü einer Tabelle.
     pub(super) fn table_context(&mut self, resp: &egui::Response) {
-        resp.context_menu(|ui| {
+        // im Feld der Zelle liegt das Menü auf dem Feld, sonst auf der Tabelle
+        let writing = self.tbl.cur.as_ref().is_some_and(|c| c.edit.is_some());
+        let mut menu = egui::Popup::context_menu(resp);
+        if writing == (resp.id == super::cells::cell_field()) && std::mem::take(&mut self.tbl.menu_key) {
+            self.tbl.menu_at = self.cell_corner();
+            self.aim_word(&resp.ctx, writing);
+            menu = menu.open_memory(Some(egui::SetOpenCommand::Bool(true)));
+            // die Pfeiltasten gehören dem Menü, danach geht das Schreiben weiter
+            resp.ctx.memory_mut(|m| m.surrender_focus(super::cells::cell_field()));
+            crate::app::edit_menu::ignore_resting_pointer(&resp.ctx);
+        } else if resp.ctx.input(|i| i.pointer.button_pressed(egui::PointerButton::Secondary)) {
+            self.tbl.menu_at = None;
+            self.aim_word(&resp.ctx, writing && resp.id == super::cells::cell_field());
+        }
+        if let Some(at) = self.tbl.menu_at {
+            menu = menu.at_position(at);
+        }
+        menu.show(|ui| {
             crate::app::syslook::menu_style(ui);
             self.table_context_items(ui);
         });
+        if writing && self.tbl.menu_at.is_some() && !egui::Popup::is_any_open(&resp.ctx) {
+            self.tbl.menu_at = None;
+            if self.tbl.cur.as_ref().is_some_and(|c| c.edit.is_some()) && !self.review.dialog_open() {
+                resp.ctx.memory_mut(|m| m.request_focus(super::cells::cell_field()));
+            }
+        }
+    }
+
+    /// Merkt sich das falsch geschriebene Wort an der Schreibmarke für das Menü.
+    fn aim_word(&mut self, ctx: &egui::Context, writing: bool) {
+        self.tbl.menu_word = None;
+        let Some(text) = self.tbl.cur.as_ref().and_then(|c| c.edit.as_ref()).filter(|_| writing).map(|e| e.text.clone()) else { return };
+        let caret = egui::text_edit::TextEditState::load(ctx, super::cells::cell_field()).and_then(|s| s.cursor.char_range());
+        if let (Some(at), Some((lang, ignore))) = (caret, self.spell_live()) {
+            let byte = crate::app::edit_menu::byte_at(&text, at.primary.index.into());
+            self.tbl.menu_word = crate::app::spell_ui::wrong_word(&text, byte, &lang, &ignore);
+        }
+    }
+
+    /// Untere linke Ecke der Zelle, in der man steht, auf dem Bildschirm.
+    fn cell_corner(&self) -> Option<egui::Pos2> {
+        let (id, a) = self.cell_range()?;
+        let h = draw::table_hits().into_iter().find(|h| h.id == id)?;
+        Some(h.grid.cell_rect(h.origin, h.z, a.0, a.1).left_bottom() + egui::vec2(4.0, 2.0))
     }
 
     pub(in crate::app) fn table_context_items(&mut self, ui: &mut Ui) {
         let k = Tok::of(self.theme());
         let Some((id, a)) = self.table_target() else { return };
         let Some(t) = self.table_of(id) else { return };
+        if let Some((range, word, found)) = self.tbl.menu_word.clone() {
+            let (acted, with) = self.word_entries(ui, &word, &found);
+            if let (Some(with), Some(e)) = (with, self.tbl.cur.as_mut().and_then(|c| c.edit.as_mut())) {
+                if e.text.get(range.clone()) == Some(word.as_str()) {
+                    let end = egui::text::CCursor::new(e.text[..range.start].chars().count() + with.chars().count());
+                    e.text.replace_range(range, &with);
+                    crate::app::edit_menu::select(ui.ctx(), super::cells::cell_field(), egui::text::CCursorRange::one(end));
+                    self.show_live();
+                }
+            }
+            if acted {
+                // die Vorschläge bleiben bis zum Schließen stehen: rückten die Einträge darunter auf,
+                // träfe dieselbe Eingabetaste im selben Bild noch einen zweiten
+                return ui.close();
+            }
+        }
         let one = t.fmt.span(a.0, a.1) == Some((a.2 - a.0 + 1, a.3 - a.1 + 1));
         ui.set_min_width(210.0);
         let mut run = None;
@@ -284,7 +361,14 @@ impl Mindfrei {
         entry(ui, Icon::ColsEven, "Spalten gleichmäßig verteilen", "table.distributeCols");
         entry(ui, Icon::TextTurn, "Textrichtung", "table.turn");
         entry(ui, Icon::TableProps, "Tabelleneigenschaften …", "table.props");
+        ui.separator();
+        entry(ui, Icon::Link, "Link …", "node.link");
+        entry(ui, Icon::Comment, "Neuer Kommentar", "node.commentEdit");
         if let Some(c) = run {
+            if matches!(c, "node.link" | "node.commentEdit") {
+                // die Schreibmarke geht ins Feld nebenan, nicht zurück in die Zelle
+                self.tbl.menu_at = None;
+            }
             self.run(c);
         }
     }

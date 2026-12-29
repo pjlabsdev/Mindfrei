@@ -634,6 +634,7 @@ impl Mindfrei {
             let topic = layout.get(self.s.sel).map(|p| srect(&p.rect));
             self.menu_at = Some(self.menu_target(topic.filter(|r| area.intersects(*r)), area));
             menu = menu.open_memory(Some(egui::SetOpenCommand::Bool(true)));
+            edit_menu::ignore_resting_pointer(&resp.ctx);
         }
         if let Some(at) = self.menu_at {
             menu = menu.at_position(at);

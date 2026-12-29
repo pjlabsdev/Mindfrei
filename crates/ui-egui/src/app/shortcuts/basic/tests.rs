@@ -114,3 +114,10 @@ fn raised_and_lowered_text() {
     press(&mut p, cmd(Modifiers::SHIFT), Key::Minus);
     assert_ne!(p.app.s.map.nodes[one], raised);
 }
+
+#[test]
+fn macros_open_with_alt_f8() {
+    let (mut p, _) = sample();
+    press(&mut p, Modifiers::ALT, Key::F8);
+    assert!(p.app.macros.is_open());
+}

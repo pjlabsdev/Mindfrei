@@ -3219,7 +3219,13 @@ Nicht im Wörterbuch ({} gefunden):	Absent du dictionnaire ({} trouvés) :
 Vorschläge:	Suggestions :
 keine Vorschläge	aucune suggestion
 Ändern	Modifier
-Ignorieren	Ignorer
+Ändern in:	Remplacer par :
+Alle ändern	Remplacer tout
+Einmal ignorieren	Ignorer une fois
+Alle ignorieren	Ignorer tout
+Tippen Sie zuerst, wie das Wort richtig heißt	Saisissez d’abord la bonne orthographe
+Wort überall ersetzen	Remplacer le mot partout
+das Wort kommt nicht vor	le mot n’apparaît pas
 Bild bearbeiten	Modifier l'image
 Bildgröße	Taille de l'image
 Bildposition	Position de l'image
@@ -3831,6 +3837,7 @@ PDF-Dokument	Document PDF
 Nur die zuletzt gezeigte	Uniquement la dernière affichée
 Zielordner für den Stapelexport	Dossier cible de l’export par lot
 {} von {}	{} sur {}
+von {}	sur {}
 bis	au
 Beginn	Début
 GIF-Bild	Image GIF
@@ -5031,7 +5038,6 @@ Es ist nichts ausgewählt. Zuerst einen Punkt anklicken.	Rien n’est sélection
 Es ist noch kein Datum eingetragen	Aucune date n’est encore saisie
 Es ist noch kein Schritt aufgezeichnet	Aucune étape n’est encore enregistrée
 Freie Themen haben keine Reihenfolge, sie lassen sich mit der Maus verschieben	Les sujets flottants n’ont pas d’ordre, déplacez-les avec la souris
-Für dieses Wort gibt es keinen Vorschlag	Il n’y a pas de suggestion pour ce mot
 Gerade läuft eine Aufnahme. Zuerst die Aufnahme beenden.	Un enregistrement est en cours. Arrêtez d’abord l’enregistrement.
 Geteilt wird über der Zeile mit der Einfügemarke. Dafür eine Zelle ab der zweiten Zeile anklicken.	Le tableau est fractionné au-dessus de la ligne du curseur. Cliquez sur une cellule à partir de la deuxième ligne.
 Größer geht es nicht	Impossible d’agrandir davantage
@@ -5258,6 +5264,9 @@ Alle Ergebnisse stimmen schon	Tous les résultats sont déjà exacts
 Eine Formel lässt sich nicht ausrechnen	Une formule ne peut pas être calculée
 {} Formeln lassen sich nicht ausrechnen	{} formules ne peuvent pas être calculées
 Vertauscht sieht die Tabelle genauso aus	Transposé, le tableau est identique
+Zeilen verschieben	Déplacer les lignes
+Das ist schon die erste Zeile	C’est déjà la première ligne
+Das ist schon die letzte Zeile	C’est déjà la dernière ligne
 Die Linien sind schon wie in der Formatvorlage	Les bordures sont déjà celles du style
 Die Spalten haben schon feste Breiten	Les colonnes ont déjà des largeurs fixes
 Die Tabelle füllt das Fenster schon aus	Le tableau remplit déjà la fenêtre

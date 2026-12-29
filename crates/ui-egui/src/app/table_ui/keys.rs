@@ -1,6 +1,7 @@
 //! Tasten in Tabellen: wie in Word, solange die Einfügemarke oder eine Markierung darin steht.
 
 use super::cells::cell_field;
+use crate::app::shortcuts::word::{next_case, OUTLINE};
 use super::*;
 
 /// Befehle des Registers Start, die in einer Tabelle für die Zellen gelten.
@@ -33,8 +34,16 @@ impl Mindfrei {
         let consume = |m: Modifiers, k: Key| ctx.input_mut(|i| exact::take(i, m, k));
         let cmd = Modifiers::COMMAND;
         let shift_cmd = cmd | Modifiers::SHIFT;
-        if consume(shift_cmd, Key::Z) || consume(cmd, Key::Y) {
+        if consume(shift_cmd, Key::Z) {
             return self.redo();
+        }
+        // wie in Word: gibt es nichts wiederherzustellen, noch einmal der letzte Schritt
+        let again = consume(cmd, Key::Y);
+        if again && !(self.s.redo.is_empty() && self.s.last_step().is_some()) {
+            return self.redo();
+        }
+        if again || consume(Modifiers::NONE, Key::F4) {
+            return self.run("edit.repeat");
         }
         if consume(cmd, Key::Z) {
             return self.undo();
@@ -49,12 +58,29 @@ impl Mindfrei {
             (shift_cmd, Key::Period, "font.bigger"),
             (shift_cmd, Key::Comma, "font.smaller"),
             (shift_cmd, Key::Enter, "table.splitHere"),
+            (OUTLINE, Key::ArrowUp, "table.rowUp"),
+            (OUTLINE, Key::ArrowDown, "table.rowDown"),
+            (cmd, Key::K, "node.link"),
+            (shift_cmd, Key::E, "track.set"),
             (Modifiers::NONE, Key::F9, "table.recalc"),
             (Modifiers::CTRL, Key::Space, "format.clearChar"),
         ] {
             if consume(m, k) {
                 return self.run(id);
             }
+        }
+        // AltGr meldet Windows als Strg+Alt: AltGr+M schreibt auf deutschen Tastaturen ein µ
+        let types = ctx.input(|i| i.events.iter().any(|e| matches!(e, egui::Event::Text(_))));
+        if (cfg!(target_os = "macos") || !types) && crate::app::writing::comment_key(ctx) {
+            return self.run("node.commentEdit");
+        }
+        if ctx.input_mut(crate::app::edit_menu::menu_key) {
+            self.tbl.menu_key = true;
+            return;
+        }
+        if consume(Modifiers::SHIFT, Key::F3) {
+            let Some(text) = self.cells_text() else { return };
+            return self.run(&format!("node.case.{}", next_case(&text)));
         }
         let tab = consume(Modifiers::NONE, Key::Tab);
         if tab || consume(Modifiers::SHIFT, Key::Tab) {
@@ -76,10 +102,19 @@ impl Mindfrei {
         }
     }
 
-    /// Alt+Pos1/Ende/Bild: Anfang und Ende von Zeile und Spalte.
+    /// Alt+Pos1/Ende/Bild: Anfang und Ende von Zeile und Spalte; mit Umschalt bis dorthin markieren
+    /// (Bild auf und ab auch ohne Alt).
     fn jump_keys(&mut self, consume: &dyn Fn(Modifiers, Key) -> bool) -> bool {
         let Some((id, a)) = self.cell_range() else { return false };
         let Some(t) = self.table_of(id) else { return false };
+        let Some((anchor, head)) = self.tbl.cur.as_ref().map(|c| (c.anchor, c.head)) else { return false };
+        let shift_alt = Modifiers::ALT | Modifiers::SHIFT;
+        for (k, to) in [(Key::Home, (head.0, 0)), (Key::End, (head.0, t.cols() - 1)), (Key::PageUp, (0, head.1)), (Key::PageDown, (t.rows() - 1, head.1))] {
+            if consume(shift_alt, k) || (matches!(k, Key::PageUp | Key::PageDown) && consume(Modifiers::SHIFT, k)) {
+                self.select_cells(id, anchor, to);
+                return true;
+            }
+        }
         for (k, at) in [(Key::Home, (a.0, 0)), (Key::End, (a.0, t.cols() - 1)), (Key::PageUp, (0, a.1)), (Key::PageDown, (t.rows() - 1, a.1))] {
             if consume(Modifiers::ALT, k) {
                 self.enter_cell(id, at, Caret::All);

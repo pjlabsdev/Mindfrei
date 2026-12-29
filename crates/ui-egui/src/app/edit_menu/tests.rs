@@ -59,11 +59,11 @@ fn a_suggestion_replaces_the_word_and_writing_goes_on() {
 fn ignored_words_are_right_from_then_on() {
     let (mut p, id) = probe();
     right_click(&mut p, id, 0.5);
-    choose(&mut p, "Ignorieren");
+    choose(&mut p, "Alle ignorieren");
     assert_eq!(mindfrei_core::spell::ignored(&p.app.s.map), ["Hasu"]);
     assert_eq!(text(&p), "Mein Hasu hier");
     let menu = right_click(&mut p, id, 0.5);
-    assert!(!menu.iter().any(|t| t == "Haus" || t == "Ignorieren"), "{menu:?}");
+    assert!(!menu.iter().any(|t| t == "Haus" || t == "Alle ignorieren"), "{menu:?}");
 }
 
 #[test]
@@ -102,4 +102,23 @@ fn a_right_word_offers_its_synonyms() {
     }
     let menu = right_click(&mut p, id, 0.5);
     assert!(!menu.iter().any(|t| t == "Synonyme"), "bei einem falschen Wort stehen Vorschläge: {menu:?}");
+}
+
+/// Umschalt+F10 öffnet wie in Word das Menü mit den Vorschlägen für das Wort an der Schreibmarke.
+#[test]
+fn the_menu_opens_by_key_at_the_caret() {
+    let (mut p, id) = probe();
+    let key = |key, modifiers| Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers };
+    // die Schreibmarke steht am Ende; sechs Zeichen weiter links endet „Hasu“
+    for _ in 0..6 {
+        p.frames(vec![key(Key::ArrowLeft, Modifiers::NONE)], 1);
+    }
+    let menu: Vec<String> = p.frames(vec![key(Key::F10, Modifiers::SHIFT)], 5).1.into_iter().map(|t| t.1.trim().to_string()).collect();
+    assert!(p.app.edit_menu.is_open() && menu.iter().any(|t| t == "Haus"), "{menu:?}");
+    // mit den Pfeiltasten durch das Menü, danach geht das Schreiben hinter dem Wort weiter
+    p.frames(vec![key(Key::ArrowDown, Modifiers::NONE)], 2);
+    p.frames(vec![key(Key::Enter, Modifiers::NONE)], 4);
+    p.frames(vec![Event::Text("!".into())], 2);
+    assert_eq!(text(&p), "Mein Haus! hier");
+    assert!(p.app.edit.as_ref().is_some_and(|e| e.id == id));
 }
