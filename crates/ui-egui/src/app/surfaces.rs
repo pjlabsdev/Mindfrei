@@ -412,6 +412,15 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
         p.app.open_table_props(0);
         p.frames(vec![], 4);
     }),
+    ("Tabelleneigenschaften, verschiedene Zellen", |p| {
+        table(p);
+        let id = p.app.s.sel;
+        p.app.exec("table.height", json!({"id": id, "row": 0, "height": 60.0}));
+        p.app.exec("table.format", json!({"id": id, "row": 0, "col": 0, "rows": 1, "cols": 1, "valign": "top"}));
+        p.app.select_cells(id, (0, 0), (1, 1));
+        p.app.open_table_props(1);
+        p.frames(vec![], 4);
+    }),
     ("Stapelexport", |p| cmd(p, "file.exportBatch")),
     ("Mehrere Themen", |p| cmd(p, "edit.addMultiple")),
     ("Inhalte einfügen", |p| cmd(p, "edit.pasteSpecial")),
