@@ -3,7 +3,7 @@
 //! Bildschirm, SVG, PDF und PNG gleich aussehen.
 
 use super::*;
-use mindfrei_core::edraw::own::{Motif, Office, Plan};
+use mindfrei_core::edraw::own::{Animals, Food, Motif, Office, Plan};
 
 mod backdrop;
 mod scenery;
@@ -11,6 +11,8 @@ mod lines;
 mod nodes;
 mod office;
 mod plan;
+mod food;
+mod animals;
 
 /// Fläche eines Punkts, wie das Design sie vorgibt.
 pub(super) struct Plate {
@@ -61,6 +63,11 @@ impl Plate {
         if let Some((w, c)) = self.stroke {
             self.outline(pen, w, c);
         }
+    }
+
+    /// Punkt auf der Seite, an der die Linie von der Mitte ankommt, um `d` nach innen versetzt.
+    fn stem(&self, d: f32) -> Pos2 {
+        if self.left { self.r.right_center() - vec2(d, 0.0) } else { self.r.left_center() + vec2(d, 0.0) }
     }
 
     fn color(&self) -> Option<Color32> {
@@ -188,6 +195,25 @@ fn leaf(pen: &mut dyn Pen, a: Pos2, b: Pos2, w: f32, c: Color32) {
     let mut pts = bezier_points([a, a.lerp(m, 0.6) + n, m + n, b], 7);
     pts.extend(bezier_points([b, m - n, a.lerp(m, 0.6) - n, a], 7).into_iter().skip(1).take(6));
     pen.polygon(&pts, c);
+}
+
+/// Punkte aus eigenen Maßen (x längs `d`, y quer dazu, Einheit `s`) um `c`.
+fn put(c: Pos2, d: egui::Vec2, s: f32, pts: &[(f32, f32)]) -> Vec<Pos2> {
+    let d = d.normalized();
+    pts.iter().map(|(x, y)| c + (d * *x + normal(d) * *y) * s).collect()
+}
+
+fn ellipse(c: Pos2, d: egui::Vec2, a: f32, b: f32) -> Vec<Pos2> {
+    let (d, n) = (d.normalized() * a, normal(d.normalized()) * b);
+    (0..36).map(|k| k as f32 / 36.0 * std::f32::consts::TAU).map(|t| c + d * t.cos() + n * t.sin()).collect()
+}
+
+/// Großes Blatt mit glatter Kante.
+fn smooth_leaf(pen: &mut dyn Pen, a: Pos2, b: Pos2, w: f32, col: Color32) {
+    let n = normal((b - a).normalized()) * w * 1.35;
+    let mut v = bezier_points([a, a.lerp(b, 0.2) + n, a.lerp(b, 0.62) + n, b], 18);
+    v.extend(bezier_points([b, a.lerp(b, 0.62) - n, a.lerp(b, 0.2) - n, a], 18).into_iter().skip(1).take(17));
+    pen.polygon(&v, col);
 }
 
 /// Funkelnder Stern mit vier Zacken.

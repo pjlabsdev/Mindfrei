@@ -392,11 +392,11 @@ Beim Wechsel auf eine andere Anordnung werden freie Lagen und gebogene Äste auf
 
 ## Designs
 
-Das Register **Layout** bietet 92 Designvorlagen. 27 davon bilden die Gruppen **Kreativ** und **Business**: Sie bringen eine ganze Bildidee mit, etwa Liniennetz, Sternbild, Platine, Buntglas oder Pinnwand, für Geschäftliches etwa Geschäftsbericht, Kennzahlen, Organigramm oder Meilensteine, mit eigenem Hintergrund, eigenen Linien und passender Schrift. Zehn weitere in der Gruppe **Projektmanagement** sind bewusst sachlich gehalten, mit wenigen Farben, feinen Linien und meist leerem Hintergrund, etwa Projektstrukturplan, Phasenplan, Anlagenbau oder Maschinenbau. Ein anderes Muster oder gar keines wählen Sie unter **Seitenfarbe › Fülleffekte**; **Vom Design** holt das ursprüngliche zurück. Ein Design legt Formen, Linien, Farben und Schriften der ganzen Map fest. Fahren Sie mit der Maus über ein Design, um die Vorschau zu sehen; ein Klick wendet es an. **Alle Designs** zeigt die ganze Galerie. **Als Standard** übernimmt das Design dieser Map für alle leeren neuen Maps; zurücksetzen lässt es sich unter **Einstellungen › Schriften**.
+Das Register **Layout** bietet 100 Designvorlagen. 35 davon bilden die Gruppen **Kreativ** und **Business**: Sie bringen eine ganze Bildidee mit, etwa Liniennetz, Sternbild, Platine, Buntglas oder Pinnwand, für Lebensmittel und Ernährung Erntezeit, Zitrusfrisch, Bistrotafel oder Gedeckter Tisch, mit Tieren Hühnerhof, Glücksschwein, Almwiese oder Bauernhof, für Geschäftliches etwa Geschäftsbericht, Kennzahlen, Organigramm oder Meilensteine, mit eigenem Hintergrund, eigenen Linien und passender Schrift. Zehn weitere in der Gruppe **Projektmanagement** sind bewusst sachlich gehalten, mit wenigen Farben, feinen Linien und meist leerem Hintergrund, etwa Projektstrukturplan, Phasenplan, Anlagenbau oder Maschinenbau. Ein anderes Muster oder gar keines wählen Sie unter **Seitenfarbe › Fülleffekte**; **Vom Design** holt das ursprüngliche zurück. Ein Design legt Formen, Linien, Farben und Schriften der ganzen Map fest. Fahren Sie mit der Maus über ein Design, um die Vorschau zu sehen; ein Klick wendet es an. **Alle Designs** zeigt die ganze Galerie. **Als Standard** übernimmt das Design dieser Map für alle leeren neuen Maps; zurücksetzen lässt es sich unter **Einstellungen › Schriften**.
 
 ## Farben
 
-**Farben** wechselt nur das Farbschema (88 zur Auswahl), Formen und Linien bleiben.
+**Farben** wechselt nur das Farbschema (96 zur Auswahl), Formen und Linien bleiben.
 
 ## Text der ganzen Map
 
@@ -556,7 +556,7 @@ Der Bereich **Datei** (links oben) bündelt alles rund um Dateien. `Esc` kehrt z
 
 ## Neu und Vorlagen
 
-**Neu** (`⌘N` für eine leere Map) zeigt 42 Vorlagen in sieben Gruppen mit Vorschau, in den Gruppen Grundlagen, Lernen, Besprechung, Projekt, Analyse, IT und Persönlich. Jede bringt eigene Anordnung, passendes Design und ausgearbeiteten Inhalt mit, zum Beispiel Termine ab dem nächsten Montag, Tabellen oder Kästchen zum Abhaken. Eine Notiz am zentralen Thema erklärt, wie sie gedacht ist.
+**Neu** (`⌘N` für eine leere Map) zeigt 43 Vorlagen in sieben Gruppen mit Vorschau, in den Gruppen Grundlagen, Lernen, Besprechung, Projekt, Analyse, IT und Persönlich. Jede bringt eigene Anordnung, passendes Design und ausgearbeiteten Inhalt mit, zum Beispiel Termine ab dem nächsten Montag, Tabellen oder Kästchen zum Abhaken. Eine Notiz am zentralen Thema erklärt, wie sie gedacht ist.
 
 **Informationen › Als Vorlage speichern** legt die offene Mindmap mit Inhalt und Aussehen als eigene Vorlage ab. Sie steht danach unter **Neu** bei **Eigene Vorlagen**; ein Rechtsklick löscht sie.
 

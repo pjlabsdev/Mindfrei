@@ -392,11 +392,11 @@ Switching to another arrangement removes free positions and bent branches so tha
 
 ## Designs
 
-The **Layout** tab offers 92 design themes, 27 of them in the **Creative** and **Business** groups: each carries a complete visual idea, such as a transit map, a constellation, a circuit board, stained glass or a pinboard, or for business an annual report, key figures, an org chart or milestones, with its own background, lines and a matching font. Ten more in the **Project management** group are deliberately plain, with few colors, fine lines and mostly an empty background, such as work breakdown, phase plan, plant engineering or mechanical engineering. Choose another pattern or none under **Page color › Fill effects**; **From the design** brings the original back. A design sets the shapes, lines, colors and fonts of the whole map. Move the mouse over a design to preview it; a click applies it. **All designs** shows the whole gallery. **Set as default** uses the design of this map for all new blank maps; you can reset it under **Settings › Fonts**.
+The **Layout** tab offers 100 design themes, 35 of them in the **Creative** and **Business** groups: each carries a complete visual idea, such as a transit map, a constellation, a circuit board, stained glass or a pinboard, for food and nutrition Harvest time, Fresh citrus, Bistro board or Set table, with animals Henhouse, Lucky pig, Alpine pasture or Farmyard, or for business an annual report, key figures, an org chart or milestones, with its own background, lines and a matching font. Ten more in the **Project management** group are deliberately plain, with few colors, fine lines and mostly an empty background, such as work breakdown, phase plan, plant engineering or mechanical engineering. Choose another pattern or none under **Page color › Fill effects**; **From the design** brings the original back. A design sets the shapes, lines, colors and fonts of the whole map. Move the mouse over a design to preview it; a click applies it. **All designs** shows the whole gallery. **Set as default** uses the design of this map for all new blank maps; you can reset it under **Settings › Fonts**.
 
 ## Colors
 
-**Colors** changes only the color scheme (88 to choose from); shapes and lines stay.
+**Colors** changes only the color scheme (96 to choose from); shapes and lines stay.
 
 ## Text of the whole map
 
@@ -556,7 +556,7 @@ The **File** area (top left) brings together everything about files. `Esc` retur
 
 ## New and templates
 
-**New** (`⌘N` for an empty map) shows 42 templates in seven groups with previews: Basics, Learning, Meeting, Project, Analysis, IT and Personal. Each comes with its own layout, a matching design and worked-out content, for example dates from next Monday, tables or boxes to check off. A note on the central topic explains how it is meant to be used.
+**New** (`⌘N` for an empty map) shows 43 templates in seven groups with previews: Basics, Learning, Meeting, Project, Analysis, IT and Personal. Each comes with its own layout, a matching design and worked-out content, for example dates from next Monday, tables or boxes to check off. A note on the central topic explains how it is meant to be used.
 
 **Info › Save as template** keeps the open mind map with its content and look as your own template. It then appears under **New** in **Custom templates**; a right-click deletes it.
 

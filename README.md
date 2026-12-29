@@ -46,7 +46,7 @@ One map, many views: mind map, outline, Gantt, Kanban, brainstorming and present
   and Mindfrei merges both versions, including conflicted copies, instead of overwriting one
 - **Free positioning:** drag any topic with its branch, nudge with Ctrl+Alt+arrows, reset the
   position; double-click empty space for a floating topic; floating topics move out of the way
-- **92 design themes and 88 color schemes** (27 of them complete visual ideas, from a transit map or stained glass to an annual report, plus 10 restrained ones for project management), which look the same on screen, in print and in exports, in light and in dark mode, rainbow branches, numbering, backgrounds with
+- **100 design themes and 96 color schemes** (35 of them complete visual ideas, from a transit map or stained glass to an annual report, plus 10 restrained ones for project management), which look the same on screen, in print and in exports, in light and in dark mode, rainbow branches, numbering, backgrounds with
   patterns
 - **Grid:** dots, lines or crosses with adjustable spacing, major lines and color, snapping while
   dragging, optionally printed
@@ -67,7 +67,7 @@ One map, many views: mind map, outline, Gantt, Kanban, brainstorming and present
 - **Slides:** create slides from topics or automatically, reorder them in the slide panel;
   presentation (F5, from the current slide Shift+F5) with laser pointer, pen, highlighter and
   eraser, or branch by branch with a timer; PowerPoint export follows the slides
-- **42 templates** in 7 categories, each worked out with its own layout, design and content
+- **43 templates** in 7 categories, each worked out with its own layout, design and content
 - **Data:** filter by tag, icon, assignee or progress, rules that color topics automatically, totals of costs
   or hours on every branch, saved views, continued series, duplicate topics, sources and bibliography (also from Zotero)
 - **Review:** tracked changes to accept or reject, comments with replies, comparison of two maps, synonyms,

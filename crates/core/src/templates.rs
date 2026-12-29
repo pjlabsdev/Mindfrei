@@ -83,6 +83,7 @@ pub const TEMPLATES: &[Template] = &[
     it::RELEASE,
     personal::BUDGET,
     personal::MOVING,
+    personal::FARM,
 ];
 
 /// Die Vorlage `i` als fertige Map; Termine zählen ab dem nächsten Montag.

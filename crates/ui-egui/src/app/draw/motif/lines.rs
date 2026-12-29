@@ -73,6 +73,8 @@ impl Scene<'_> {
             Motif::Circuit | Motif::DeepSea | Motif::Contours => w * 1.6,
             Motif::Office(o) => office::mark(o, w),
             Motif::Plan(o) => plan::mark(o, z),
+            Motif::Food(o) => food::mark(o, z),
+            Motif::Animals(o) => animals::mark(o, z),
             _ => 0.0,
         };
         let cut;
@@ -208,6 +210,8 @@ impl Scene<'_> {
             }
             Motif::Office(o) => self.office_edge(pen, o, pts, w, col, small),
             Motif::Plan(o) => self.plan_edge(pen, o, pts, w, col, small),
+            Motif::Food(o) => self.food_edge(pen, o, pts, w, col, small),
+            Motif::Animals(o) => self.animal_edge(pen, o, pts, w, col, small),
             Motif::Pixel => {
                 let s = w.max(1.5);
                 for (p, _) in along(pts, s * 1.9) {

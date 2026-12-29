@@ -392,11 +392,11 @@ Ao mudar para outro layout, as posições livres e os ramos curvados são desfei
 
 ## Designs
 
-A guia **Layout** oferece 92 temas de design, 27 deles nos grupos **Criativos** e **Negócios**: cada um traz uma ideia visual completa, como um mapa do metrô, uma constelação, uma placa de circuito, um vitral ou um quadro de cortiça, ou, para negócios, um relatório anual, indicadores, um organograma ou marcos, com fundo e linhas próprios e uma fonte combinando. Outros dez, no grupo **Gestão de projetos**, são propositalmente sóbrios, com poucas cores, linhas finas e quase sempre fundo vazio, como estrutura analítica, plano de fases, engenharia de plantas ou engenharia mecânica. Escolha outro padrão ou nenhum em **Cor da página › Efeitos de preenchimento**; **Do design** traz o original de volta. Um design define formas, linhas, cores e fontes do mapa inteiro. Passe o mouse sobre um design para ver a prévia; um clique o aplica. **Todos os designs** mostra a galeria completa. **Definir como padrão** usa o design deste mapa em todos os novos mapas em branco; para redefinir, vá a **Configurações › Fontes**.
+A guia **Layout** oferece 100 temas de design, 35 deles nos grupos **Criativos** e **Negócios**: cada um traz uma ideia visual completa, como um mapa do metrô, uma constelação, uma placa de circuito, um vitral ou um quadro de cortiça, para alimentos e nutrição Época da colheita, Frescor cítrico, Lousa de bistrô ou Mesa posta, com animais Galinheiro, Porquinho da sorte, Pasto alpino ou Fazenda, ou, para negócios, um relatório anual, indicadores, um organograma ou marcos, com fundo e linhas próprios e uma fonte combinando. Outros dez, no grupo **Gestão de projetos**, são propositalmente sóbrios, com poucas cores, linhas finas e quase sempre fundo vazio, como estrutura analítica, plano de fases, engenharia de plantas ou engenharia mecânica. Escolha outro padrão ou nenhum em **Cor da página › Efeitos de preenchimento**; **Do design** traz o original de volta. Um design define formas, linhas, cores e fontes do mapa inteiro. Passe o mouse sobre um design para ver a prévia; um clique o aplica. **Todos os designs** mostra a galeria completa. **Definir como padrão** usa o design deste mapa em todos os novos mapas em branco; para redefinir, vá a **Configurações › Fontes**.
 
 ## Cores
 
-**Cores** troca apenas o esquema de cores (88 à escolha); formas e linhas permanecem.
+**Cores** troca apenas o esquema de cores (96 à escolha); formas e linhas permanecem.
 
 ## Texto do mapa inteiro
 
@@ -556,7 +556,7 @@ A área **Arquivo** (no canto superior esquerdo) reúne tudo sobre arquivos. `Es
 
 ## Novo e modelos
 
-**Novo** (`⌘N` para um mapa vazio) mostra 42 modelos em sete grupos com pré-visualização: Básicos, Aprender, Reunião, Projeto, Análise, TI e Pessoal. Cada um traz a sua própria disposição, um design adequado e conteúdo elaborado, por exemplo datas a partir da próxima segunda-feira, tabelas ou caixas para marcar. Uma nota no tópico central explica como usá-lo.
+**Novo** (`⌘N` para um mapa vazio) mostra 43 modelos em sete grupos com pré-visualização: Básicos, Aprender, Reunião, Projeto, Análise, TI e Pessoal. Cada um traz a sua própria disposição, um design adequado e conteúdo elaborado, por exemplo datas a partir da próxima segunda-feira, tabelas ou caixas para marcar. Uma nota no tópico central explica como usá-lo.
 
 **Informações › Salvar como modelo** guarda o mapa aberto com seu conteúdo e aparência como modelo próprio. Depois ele aparece em **Novo**, em **Modelos próprios**; um clique com o botão direito o exclui.
 

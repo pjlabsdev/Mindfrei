@@ -2056,6 +2056,14 @@ Kintsugi	Kintsugi
 Stickerei	Broderie
 Konstruktionsplan	Plan technique
 Pixelwelt	Monde pixel
+Erntezeit	Temps des récoltes
+Zitrusfrisch	Fraîcheur d’agrumes
+Bistrotafel	Ardoise de bistrot
+Gedeckter Tisch	Table dressée
+Hühnerhof	Basse-cour
+Glücksschwein	Cochon porte-bonheur
+Almwiese	Alpage
+Bauernhof	Ferme
 # Eigene Designvorlagen für Geschäftliches
 Geschäftsbericht	Rapport annuel
 Kennzahlen	Chiffres clés
@@ -2081,6 +2089,44 @@ Bauprojekt	Projet de construction
 Energie und Umwelt	Énergie, environnement
 Leitstand	Salle de contrôle
 # Inhalt der Vorlagen unter „Neu“
+Unser Bauernhof	Notre ferme
+Tiere, Futter und tägliche Arbeiten	Animaux, nourriture et travaux quotidiens
+Tiere, Mengen und Namen anpassen. Tägliche Arbeiten abhaken, für neue Tiere einen Hauptast anlegen.	Adaptez les animaux, les quantités et les noms. Cochez les travaux quotidiens et ajoutez une branche principale pour chaque nouvel animal.
+Hühner	Poules
+Schweine	Cochons
+Kühe	Vaches
+Schafe	Moutons
+Enten	Canards
+Pferde	Chevaux
+Legemehl, Körner und Kalk	Aliment pour pondeuses, grains et calcium
+Tägliche Arbeiten	Travaux quotidiens
+Klappe am Morgen öffnen	Ouvrir la trappe le matin
+Eier einsammeln	Ramasser les œufs
+Klappe am Abend schließen	Fermer la trappe le soir
+Eier und Verkauf	Œufs et vente
+Eier	Œufs
+Verkauft	Vendus
+Woche	Semaine
+Getreideschrot und Gemüse	Céréales broyées et légumes
+Frisches Stroh einstreuen	Étaler de la paille fraîche
+Tränke prüfen	Vérifier l’abreuvoir
+Auslauf und Suhle	Enclos extérieur et bain de boue
+Heu, Gras und Silage	Foin, herbe et ensilage
+Am Morgen melken	Traire le matin
+Am Abend melken	Traire le soir
+Milch an die Molkerei	Lait pour la laiterie
+Klauen pflegen	Parer les onglons
+Weide und Heu	Pâturage et foin
+Weidezaun kontrollieren	Contrôler la clôture
+Schur im Frühjahr	Tonte au printemps
+Wolle und Käse	Laine et fromage
+Körner und Grünfutter	Grains et verdure
+Badewasser wechseln	Changer l’eau du bain
+Nachts in den Stall	À l’abri la nuit
+Heu, Hafer und Möhren	Foin, avoine et carottes
+Auf die Koppel bringen	Mener au pré
+Box ausmisten	Curer le box
+Hufschmied alle acht Wochen	Maréchal-ferrant toutes les huit semaines
 1. Beobachten	1. Observer
 11:00 Ideen sammeln	11:00 Trouver des idées
 12:30 Mittagspause	12:30 Pause déjeuner

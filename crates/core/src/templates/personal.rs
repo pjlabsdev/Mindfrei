@@ -181,3 +181,47 @@ Danach {home}
   Namen an die Klingel {todo-open}
   Einweihung feiern {smiley-laugh}
 ");
+
+/// Die Äste stehen in der Reihenfolge der Tiere im Design „Bauernhof“.
+pub const FARM: Template = t("Bauernhof", "Tiere, Futter und tägliche Arbeiten", "Persönlich", L::Clockwise, "Bauernhof", "
+Unser Bauernhof
+> Tiere, Mengen und Namen anpassen. Tägliche Arbeiten abhaken, für neue Tiere einen Hauptast anlegen.
+Hühner
+  Legemehl, Körner und Kalk
+  Tägliche Arbeiten
+    Klappe am Morgen öffnen {todo-open}
+    Eier einsammeln {todo-open}
+    Klappe am Abend schließen {todo-open}
+  Eier und Verkauf
+  | Woche | Eier | Verkauft
+  | 1 | 84 | 60
+  | 2 | 91 | 72
+Schweine
+  Getreideschrot und Gemüse
+  Tägliche Arbeiten
+    Frisches Stroh einstreuen {todo-open}
+    Tränke prüfen {todo-open}
+  Auslauf und Suhle
+Kühe
+  Heu, Gras und Silage
+  Tägliche Arbeiten
+    Am Morgen melken {todo-open}
+    Am Abend melken {todo-open}
+  Milch an die Molkerei
+  Klauen pflegen
+Schafe
+  Weide und Heu
+  Weidezaun kontrollieren {todo-open}
+  Schur im Frühjahr
+  Wolle und Käse
+Enten
+  Körner und Grünfutter
+  Badewasser wechseln {todo-open}
+  Nachts in den Stall
+Pferde
+  Heu, Hafer und Möhren
+  Tägliche Arbeiten
+    Auf die Koppel bringen {todo-open}
+    Box ausmisten {todo-open}
+  Hufschmied alle acht Wochen
+");
