@@ -461,6 +461,8 @@ pub struct Mindfrei {
     flow: motion::flow::Flow,
     ring: motion::flow::RingFlow,
     outline_slots: motion::slots::Slots,
+    /// Zeilen der Gliederung, die gerade gezogen werden
+    outline_drag: Option<views::outline_drag::RowDrag>,
     open_fit: bool,
     applied_anim: Option<bool>,
     /// Sprachcode der Oberfläche; `None` = wie das System

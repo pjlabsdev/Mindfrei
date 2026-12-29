@@ -446,7 +446,7 @@ The familiar drawing of the map. You get back here from any view with **View ›
 
 ## Outline
 
-The map as an indented list, like in a word processor. `Tab` and `Shift+Tab` change the level, `Enter` adds a new topic. Symbols, tasks and tags appear next to the text. The outline can be switched between narrow and wide. Ideal for capturing a lot of text quickly or checking the structure.
+The map as an indented list, like in a word processor. `Tab` and `Shift+Tab` change the level, `Enter` adds a new topic. Drag rows with the mouse, including several selected ones: the line shows the new place, and dropping in the middle of a row makes a subtopic. Below the last subtopic the pointer picks the level, further left means higher. `Esc` cancels. Symbols, tasks and tags appear next to the text. The outline can be switched between narrow and wide. Ideal for capturing a lot of text quickly or checking the structure.
 
 ## Gantt
 

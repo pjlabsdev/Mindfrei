@@ -30,6 +30,8 @@ impl Mindfrei {
         let mut then_child = false;
         let narrow = self.outline_narrow;
         let mut toggle = false;
+        self.check_rows();
+        let mut shown: Vec<outline_drag::Row> = Vec::new();
         // schmal: Blatt Papier in der Mitte auf grauem Grund; breit: über die ganze Fläche
         egui::Frame::NONE.fill(if narrow { k.window } else { k.card }).show(ui, |ui| {
             ui.set_min_size(ui.available_size());
@@ -92,7 +94,11 @@ impl Mindfrei {
                         ui.allocate_space(vec2(wide, skipped - gap));
                         skipped = 0.0;
                     }
-                    let (row, resp) = ui.allocate_exact_size(vec2(wide, h), Sense::click());
+                    // mit dem Finger rollt Ziehen die Liste
+                    let touch = ui.input(|i| i.any_touches());
+                    let sense = if editing || touch || self.paper.is_some() { Sense::click() } else { Sense::click_and_drag() };
+                    let (row, resp) = ui.allocate_exact_size(vec2(wide, h), sense);
+                    shown.push((id, row));
                     if self.center_on == Some(id) {
                         ui.scroll_to_rect(row, None);
                         self.center_on = None;
@@ -105,7 +111,7 @@ impl Mindfrei {
                     let n = &map.nodes[id];
                     let parent = !n.children.is_empty();
                     let mut painter = ui.painter().clone();
-                    painter.multiply_opacity(seen.alpha * dim.as_ref().and_then(|d| d.get(&id)).copied().unwrap_or(1.0));
+                    painter.multiply_opacity(seen.alpha * if self.row_carried(id) { 0.45 } else { 1.0 } * dim.as_ref().and_then(|d| d.get(&id)).copied().unwrap_or(1.0));
                     let p = &painter;
                     if let Some(pv) = &mut self.paper {
                         pv.breaks.push(row.top());
@@ -233,6 +239,9 @@ impl Mindfrei {
                             self.show_pane_soon(ui.ctx());
                         }
                     }
+                    if resp.drag_started_by(egui::PointerButton::Primary) {
+                        self.grab_rows(id);
+                    }
                     if resp.double_clicked() {
                         self.start_edit(id, false, None);
                     }
@@ -240,6 +249,7 @@ impl Mindfrei {
                 if skipped > 0.0 {
                     ui.allocate_space(vec2(wide, skipped - gap));
                 }
+                self.move_rows(ui, &k, &shown);
                 ui.add_space(40.0);
                 });
                 });

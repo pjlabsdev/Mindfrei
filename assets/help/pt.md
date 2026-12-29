@@ -446,7 +446,7 @@ O desenho habitual do mapa. De qualquer modo de exibição você volta aqui com 
 
 ## Esquema
 
-O mapa como lista recuada, como em um editor de texto. `Tab` e `Shift+Tab` mudam o nível, `Enter` adiciona um tópico. Ícones, tarefas e etiquetas aparecem ao lado do texto. O esquema pode alternar entre estreito e largo. Ideal para registrar muito texto rapidamente ou revisar a estrutura.
+O mapa como lista recuada, como em um editor de texto. `Tab` e `Shift+Tab` mudam o nível, `Enter` adiciona um tópico. As linhas podem ser arrastadas com o mouse, inclusive várias selecionadas: o traço mostra o novo lugar e, no meio de uma linha, viram subtópicos. Abaixo do último subtópico, o ponteiro define o nível, mais à esquerda é mais alto. `Esc` cancela. Ícones, tarefas e etiquetas aparecem ao lado do texto. O esquema pode alternar entre estreito e largo. Ideal para registrar muito texto rapidamente ou revisar a estrutura.
 
 ## Gantt
 

@@ -246,6 +246,7 @@ impl Mindfrei {
             flow: Default::default(),
             ring: Default::default(),
             outline_slots: Default::default(),
+            outline_drag: None,
             open_fit: true,
             applied_anim: None,
             language,

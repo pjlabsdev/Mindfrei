@@ -288,6 +288,9 @@ impl Mindfrei {
 
     /// Ansicht gewechselt: angefangene Eingaben der vorigen gelten.
     pub(super) fn settle_view(&mut self) {
+        if self.view != View::Outline {
+            self.outline_drag = None;
+        }
         let board = matches!(self.view, View::Kanban | View::Brainstorm);
         if !board && self.board.edit.is_some() {
             self.finish_card(true);

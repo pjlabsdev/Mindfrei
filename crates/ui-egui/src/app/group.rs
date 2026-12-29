@@ -172,7 +172,7 @@ impl Mindfrei {
 
     /// Ausgewählte Punkte in der Reihenfolge der Map, ohne das zentrale Thema und ohne Punkte, die
     /// mit einem anderen ausgewählten ohnehin mitgehen.
-    fn top_targets(&self) -> Vec<NodeId> {
+    pub(super) fn top_targets(&self) -> Vec<NodeId> {
         let m = &self.s.map;
         let chosen: HashSet<NodeId> = self.targets().into_iter().collect();
         let mut out = Vec::new();
