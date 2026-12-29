@@ -83,3 +83,30 @@ fn the_print_preview_turns_pages() {
     p.frames(vec![wheel], 30);
     assert_eq!(at(&p), 2);
 }
+
+/// Rechtsklick auf eine Datei der Liste wie in Word: ihr Pfad kommt in die Zwischenablage, nicht der
+/// der offenen Datei.
+#[test]
+fn a_listed_file_gives_its_path() {
+    let mut p = surfaces::start(|_| {});
+    let file = std::env::temp_dir().join("Liste").join("Urlaub.mm");
+    p.app.remember(&file);
+    p.app.backstage = Some(Page::Open);
+    p.frames(vec![], 3);
+    surfaces::right_click(&mut p, "Urlaub.mm");
+    let texts = p.frames(vec![], 2).1;
+    assert!(texts.iter().any(|(_, t)| t.trim() == "Dateispeicherort öffnen"));
+    let at = texts.iter().rev().find(|(_, t)| t.trim() == "Pfad kopieren").unwrap().0.center();
+    p.outside.clear();
+    p.click(at);
+    p.frames(vec![], 2);
+    let copied = |p: &Probe, path: &str| p.outside.iter().any(|c| *c == format!("{:?}", egui::OutputCommand::CopyText(path.into())));
+    assert!(copied(&p, &p.app.recent[0]) && p.app.backstage == Some(Page::Open), "gleich, nicht erst nach dem Schließen");
+    // dasselbe unter „Informationen“ für die offene Datei
+    p.app.s.path = Some(std::env::temp_dir().join("Offen.mm"));
+    p.app.backstage = Some(Page::Info);
+    p.outside.clear();
+    p.press("Pfad kopieren");
+    let open = p.app.s.path.clone().unwrap().display().to_string();
+    assert!(copied(&p, &open));
+}

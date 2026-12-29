@@ -222,6 +222,10 @@ impl Mindfrei {
         }
         self.follow_speech(ctx);
         self.speech_esc(ctx);
+        // auch im Dateibereich: „Pfad kopieren“ wirkt sofort
+        if let Some(t) = self.pending_copy.take() {
+            ctx.copy_text(t);
+        }
         if !self.keytips.active() && self.palette.is_none() && self.present.is_none() && self.backstage.is_none() {
             self.shortcuts(ctx);
         } else if self.backstage.is_some() && self.palette.is_none() && ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::F1)) {

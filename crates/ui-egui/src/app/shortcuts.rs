@@ -148,9 +148,6 @@ impl Mindfrei {
         if consume(cmd, Key::S) {
             self.save(false);
         }
-        if let Some(t) = self.pending_copy.take() {
-            ctx.copy_text(t);
-        }
         self.poll_paste(ctx);
         self.field_keys(ctx);
         self.text_keys(ctx);

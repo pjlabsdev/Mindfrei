@@ -199,6 +199,13 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
         }
         page(p, backstage::Page::Open)
     }),
+    ("Rechtsklick geöffnete Datei", |p| {
+        for f in recent_examples() {
+            p.app.remember(std::path::Path::new(&f));
+        }
+        page(p, backstage::Page::Open);
+        right_click(p, "Urlaub.mm");
+    }),
     ("Datei Favoriten", |p| {
         for (i, f) in ["Urlaub.mm", "Projekt/Plan.mm", "Büro/Plan.mm"].into_iter().enumerate() {
             p.app.remember(&std::env::temp_dir().join(f));

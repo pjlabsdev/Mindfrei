@@ -153,13 +153,23 @@ fn file_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out, (i, w): (us
         if syslook::icon_item(ui, if fav { Icon::FavoriteOn } else { Icon::Favorite }, label, true).clicked() {
             app.toggle_favorite(path);
         }
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            ui.separator();
+            if syslook::icon_item(ui, Icon::Open, "Dateispeicherort öffnen", gate(exists, GONE)).clicked() {
+                app.show_in_folder(&pb);
+            }
+            if syslook::icon_item(ui, Icon::Copy, "Pfad kopieren", true).clicked() {
+                app.copy_path(path);
+            }
+        }
         if in_favorites {
             return;
         }
+        ui.separator();
         if syslook::icon_item(ui, Icon::Close, "Aus Liste entfernen", true).clicked() {
             app.forget_recent(path);
         }
-        ui.separator();
         if syslook::icon_item(ui, Icon::Delete, "Liste leeren", true).clicked() {
             app.clear_recent();
         }
