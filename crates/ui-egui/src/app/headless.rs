@@ -959,3 +959,32 @@ fn outline_scrolls_to_far_topics() {
     let last = texts(&mut a);
     assert!(last.iter().any(|t| t == "Zeile 390"), "nicht gerollt: {last:?}");
 }
+
+/// Die Gliederung zeigt das Textformat der Themen, am Bildschirm wie auf dem Papier.
+#[test]
+fn outline_shows_the_text_format() {
+    let mut m = Map::new("Mitte");
+    let (plain, a, b) = (m.add_child(m.root, "Schlicht"), m.add_child(m.root, "Zwei Worte"), m.add_child(m.root, &"Langer Text ".repeat(40)));
+    let mut app = app(m);
+    app.exec("node.font", json!({"id": a, "italic": true, "caps": "all", "letterSpacing": 2, "underline": "words", "strike": "double"}));
+    app.exec("node.font", json!({"id": b, "underline": true}));
+    app.s.sel = plain;
+    app.run("view.outline");
+    let ctx = app.ctx.clone().unwrap_or_default();
+    let raw = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1000.0, 700.0))), ..Default::default() };
+    let mut out = ctx.run_ui(raw, |ui| app.outline_view(ui));
+    out.textures_delta.clear();
+    let format = |text: &str| out.shapes.iter().find_map(|s| if let egui::Shape::Text(t) = &s.shape { (t.galley.text() == text).then(|| t.galley.job.sections[0].format.clone()) } else { None });
+    let (f, g) = (format("ZWEI WORTE").expect("Großbuchstaben"), format("Schlicht").expect("schlicht"));
+    assert!(f.italics && f.extra_letter_spacing > 0.0 && !g.italics && g.extra_letter_spacing == 0.0);
+    let sel = app.export_selection().unwrap();
+    let svg = app.drawn(&sel, false).unwrap().remove(0).0;
+    if let Some(to) = std::env::var_os("SHOTS") {
+        std::fs::write(std::path::Path::new(&to).join("gliederung.png"), render_png(&svg).unwrap()).unwrap();
+    }
+    let line = svg.lines().find(|l| l.contains(">ZWEI WORTE<")).expect("auf dem Papier");
+    assert!(line.contains("matrix(1 0 -0.25") && line.contains("letter-spacing"), "{line}");
+    // je Wort eine Linie, zwei Striche durch beide, dazu eine Linie je Zeile des langen Texts
+    let lines = svg.lines().filter(|l| l.starts_with("<polyline") || l.starts_with("<line") || l.starts_with("<path")).count();
+    assert!(lines >= 2 + 2 + 3, "{lines} Linien\n{svg}");
+}

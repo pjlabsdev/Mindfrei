@@ -448,7 +448,7 @@ Le dessin habituel de la carte. Vous y revenez depuis n’importe quelle vue ave
 
 ## Plan
 
-La carte sous forme de liste en retrait, comme dans un traitement de texte. `Tab` et `Maj+Tab` changent le niveau, `Enter` ajoute un sujet. Les lignes se déplacent à la souris, même à plusieurs : le trait montre la nouvelle place, et au milieu d’une ligne elles deviennent des sous-sujets. Sous le dernier sous-sujet, le pointeur choisit le niveau, plus à gauche signifie plus haut. `Esc` annule. Icônes, tâches et étiquettes figurent à côté du texte. Le plan peut basculer entre étroit et large. Idéal pour saisir beaucoup de texte rapidement ou vérifier la structure.
+La carte sous forme de liste en retrait, comme dans un traitement de texte. `Tab` et `Maj+Tab` changent le niveau, `Enter` ajoute un sujet. Les lignes se déplacent à la souris, même à plusieurs : le trait montre la nouvelle place, et au milieu d’une ligne elles deviennent des sous-sujets. Sous le dernier sous-sujet, le pointeur choisit le niveau, plus à gauche signifie plus haut. `Esc` annule. Icônes, tâches et étiquettes figurent à côté du texte. Gras, italique, lignes et majuscules apparaissent comme dans la carte mentale ; police, taille et couleur restent uniformes. Le plan peut basculer entre étroit et large. Idéal pour saisir beaucoup de texte rapidement ou vérifier la structure.
 
 ## Gantt
 
