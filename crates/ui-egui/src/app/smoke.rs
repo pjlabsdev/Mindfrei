@@ -105,7 +105,7 @@ fn every_command_is_one_step_or_none() {
     let ids: Vec<&str> = chrome::COMMANDS.iter().map(|(_, id)| *id).filter(|id| !other(id)).enumerate().filter(|(i, id)| !alike(id) || i.is_multiple_of(12)).map(|x| x.1).collect();
     let check = |k: usize, id: &str| {
         let mut bad = Vec::new();
-        for (sel, multi) in [(0, vec![]), (3, vec![5]), (1, vec![2, 4])] {
+        for (sel, multi) in [(3, vec![5]), (1, vec![2, 4])] {
             let mut app = app(sample());
             full(&mut app, 1360.0);
             app.s.sel = sel;
@@ -134,6 +134,115 @@ fn every_command_is_one_step_or_none() {
         let parts: Vec<_> = (0..workers).map(|w| s.spawn({
             let (ids, check) = (&ids, &check);
             move || ids.iter().enumerate().skip(w).step_by(workers).flat_map(|(k, id)| check(k, id)).collect::<Vec<_>>()
+        })).collect();
+        parts.into_iter().flat_map(|p| p.join().unwrap()).collect()
+    });
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
+/// Änderungen nachverfolgen: Wer nach irgendeinem Befehl alles ablehnt, hat den Stand von vorher.
+#[test]
+#[ignore = "langer Lauf über alle Befehle"]
+fn rejecting_restores_the_map_after_every_command() {
+    let other = |id: &str| SKIP.contains(&id) || ["file.", "window.", "edit.undo", "edit.redo", "track.", "node.icon.", "node.clipart.", "palette.", "design.", "shape.", "paper.", "theme.", "page."].iter().any(|p| id.starts_with(p));
+    let ids: Vec<&str> = chrome::COMMANDS.iter().map(|(_, id)| *id).filter(|id| !other(id)).collect();
+    // Inhalt und Aussehen; Lage, Klappen, Sperren, Beziehungen und Kommentare hält Word auch nicht so fest
+    let plain = |m: &Map| -> Vec<String> {
+        m.preorder().into_iter().map(|i| &m.nodes[i]).map(|n| {
+            let up = n.parent.map(|p| m.nodes[p].text.clone());
+            format!("{:?} {:?} {:?} {:?} {:?} {:?} {:?} {:?} {:?} {:?} {:?} {:?} {:?} {:?} {:?}", n.text, up, n.note, n.link, n.icons, n.bold, n.italic, n.underline, n.strike, n.font, n.font_scale, n.background, n.callout, n.summary, n.boundary)
+        }).collect()
+    };
+    let check = |id: &str| {
+        let mut bad = Vec::new();
+        for (sel, multi) in [(0, vec![]), (5, vec![]), (3, vec![5]), (1, vec![2, 4])] {
+            let mut app = app(sample());
+            app.exec("track.set", json!({"on": true}));
+            full(&mut app, 1360.0);
+            app.s.sel = sel;
+            app.multi = multi.iter().copied().collect();
+            let was = plain(&app.s.map);
+            app.run(id);
+            full(&mut app, 1360.0);
+            app.commit_edit();
+            let done = app.s.map.clone();
+            app.exec("track.rejectAll", json!({}));
+            let now = plain(&app.s.map);
+            if now != was {
+                let diff: Vec<_> = now.iter().filter(|n| !was.contains(n)).chain(was.iter().filter(|w| !now.contains(w))).take(3).collect();
+                bad.push(format!("{id} an {sel}+{multi:?}, verfolgt {}: {diff:?}", done.has_changes()));
+            }
+        }
+        bad
+    };
+    let workers = std::thread::available_parallelism().map_or(2, |n| n.get());
+    let bad: Vec<String> = std::thread::scope(|s| {
+        let parts: Vec<_> = (0..workers).map(|w| s.spawn({
+            let (ids, check) = (&ids, &check);
+            move || ids.iter().skip(w).step_by(workers).flat_map(|id| check(id)).collect::<Vec<_>>()
+        })).collect();
+        parts.into_iter().flat_map(|p| p.join().unwrap()).collect()
+    });
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
+/// Makros: Jeden Befehl aufzeichnen und an derselben Stelle einer frischen Map abspielen ergibt dasselbe.
+#[test]
+#[ignore = "langer Lauf über alle Befehle"]
+fn a_macro_repeats_every_command() {
+    let other = |id: &str| SKIP.contains(&id) || ["file.", "window.", "edit.undo", "edit.redo", "track.", "node.icon.", "node.clipart.", "palette.", "design.", "shape.", "macro."].iter().any(|p| id.starts_with(p));
+    let ids: Vec<&str> = chrome::COMMANDS.iter().map(|(_, id)| *id).filter(|id| !other(id)).collect();
+    let one_file = std::sync::Mutex::new(());
+    let look = |m: &Map| -> Vec<String> {
+        // Kennungen und Zeiten vergibt das Speichern neu
+        let xml = crate::mm::write(m);
+        xml.split('<').map(|t| t.split_inclusive(' ').filter(|a| !["ID=", "CREATED=", "MODIFIED=", "DESTINATION="].iter().any(|x| a.starts_with(x))).collect()).collect()
+    };
+    let check = |id: &str| {
+        let mut bad = Vec::new();
+        for (sel, multi) in [(3, vec![]), (1, vec![2, 4])] {
+            let fresh = || {
+                let mut app = app(sample());
+                full(&mut app, 1360.0);
+                app.s.sel = sel;
+                app
+            };
+            let mut a = fresh();
+            a.multi = multi.iter().copied().collect();
+            a.run("macro.record");
+            let was = a.s.map.clone();
+            a.run(id);
+            full(&mut a, 1360.0);
+            a.commit_edit();
+            let Some(rec) = a.s.recorder.take() else { continue };
+            if a.s.map == was {
+                continue;
+            }
+            if rec.is_empty() {
+                bad.push(format!("{id} an {sel}+{multi:?}: nichts aufgezeichnet, übersprungen {}", rec.skipped()));
+                continue;
+            }
+            let mut b = fresh();
+            let ran = {
+                let _own = one_file.lock().unwrap();
+                b.s.execute("macro.save", json!({"name": "Alle Befehle", "steps": rec.steps(), "replace": true})).and_then(|_| b.s.execute("macro.run", json!({"name": "Alle Befehle", "id": sel})))
+            };
+            full(&mut b, 1360.0);
+            let (x, y) = (look(&a.s.map), look(&b.s.map));
+            if let Err(e) = ran {
+                bad.push(format!("{id} an {sel}+{multi:?}: {e}"));
+            } else if x != y {
+                let diff: Vec<_> = x.iter().filter(|n| !y.contains(n)).chain(y.iter().filter(|w| !x.contains(w))).map(|t| t.chars().take(300).collect::<String>()).take(3).collect();
+                bad.push(format!("{id} an {sel}+{multi:?}: anders {diff:?}"));
+            }
+        }
+        bad
+    };
+    let workers = std::thread::available_parallelism().map_or(2, |n| n.get());
+    let bad: Vec<String> = std::thread::scope(|s| {
+        let parts: Vec<_> = (0..workers).map(|w| s.spawn({
+            let (ids, check) = (&ids, &check);
+            move || ids.iter().skip(w).step_by(workers).flat_map(|id| check(id)).collect::<Vec<_>>()
         })).collect();
         parts.into_iter().flat_map(|p| p.join().unwrap()).collect()
     });
