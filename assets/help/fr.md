@@ -564,7 +564,7 @@ L’espace **Fichier** (en haut à gauche) regroupe tout ce qui concerne les fic
 
 **Ouvrir** (`⌘O`) ouvre un fichier. **Fichier › Accueil** et **Fichier › Ouvrir** affichent les cartes mentales récentes ; un clic droit retire une entrée, vide la liste, ouvre l’emplacement du fichier ou copie le chemin. Si un fichier de la liste n’existe plus, une fenêtre l’indique et propose **Retirer de la liste**. L’étoile à côté d’un fichier l’ajoute à l’onglet **Favoris**, où il reste même si la liste est vidée. Sur Mac, elle figure aussi dans le menu **Fichier**, et **⋯** l’ajoute à la barre d’outils Accès rapide. Une petite image de la carte mentale figure à gauche de chaque fichier, agrandie au survol. Mindfrei lit directement : Mindfrei ouvre chaque fichier à l’endroit et avec le zoom où vous l’avez quitté ; cela se désactive sous **Paramètres › Général**.
 
-- Freeplane et FreeMind (.mm), EdrawMind (.emmx), XMind (récent et ancien), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km)
+- Freeplane et FreeMind (.mm), EdrawMind (.emmx), XMind (récent et ancien), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km). Avec XMind et MindManager, le gras, l’italique, les lignes, les couleurs, la police et la taille des sujets sont conservés.
 - OPML, Markdown, texte, Word (.docx), HTML, JSON et signets de fichiers PDF
 - arborescences de dossiers (**Informations › Importer une arborescence**)
 
@@ -630,7 +630,7 @@ Si le cloud a créé une copie en conflit, Mindfrei propose de la fusionner. Si 
 - **PDF :** PDF vectoriel au format de papier choisi, avec cartouche ; disposition, couleurs, polices et images sont conservées. Titres, niveaux et textes de remplacement restent lisibles pour les lecteurs d’écran.
 - **Images :** PNG (net, avec transparence), JPEG, SVG (agrandissable à volonté), WebP, TIFF, BMP, GIF, EPS et PostScript.
 - **Office :** Word (plan avec titres, notes et tâches), Excel (liste de tous les sujets, chaque tableau sur sa propre feuille, diagramme de Gantt dont les barres suivent les dates, ou tableau Kanban), PowerPoint (diapositive de titre, image de la carte, une diapositive par sujet principal ou vos propres diapositives). Le gras, l’italique, les lignes, les couleurs, la police et la taille donnés à un sujet se retrouvent aussi dans Word, PowerPoint, Excel et sur la page HTML.
-- **Autres logiciels de cartes mentales :** XMind, MindManager, Freeplane/FreeMind, KityMinder.
+- **Autres logiciels de cartes mentales :** XMind, MindManager, Freeplane/FreeMind, KityMinder. Avec XMind et MindManager, le gras, l’italique, les lignes, les couleurs, la police et la taille des sujets sont conservés.
 - **Autres :** page web (HTML, dépliable), Markdown, OPML, texte, JSON, calendrier (.ics), tâches (.csv), Evernote (.enex).
 - **Exporter la branche :** seulement les sujets sélectionnés avec leurs sous-sujets (étendue **Branche sélectionnée**).
 - **Export par lot :** plusieurs fichiers de carte d’un coup, format et contenu au choix.

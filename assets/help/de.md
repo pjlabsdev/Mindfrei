@@ -564,7 +564,7 @@ Der Bereich **Datei** (links oben) bündelt alles rund um Dateien. `Esc` kehrt z
 
 **Öffnen** (`⌘O`) öffnet eine Datei. **Datei › Start** und **Datei › Öffnen** zeigen die zuletzt geöffneten Mindmaps; ein Rechtsklick entfernt einen Eintrag oder leert die Liste, öffnet den Dateispeicherort oder kopiert den Pfad. Gibt es eine Datei der Liste nicht mehr, sagt das ein Fenster und bietet **Aus Liste entfernen** an. Der Stern neben einer Datei legt sie im Reiter **Favoriten** ab; dort bleibt sie auch, wenn die Liste geleert wird. Auf dem Mac steht sie auch im Menü **Ablage**, und über **⋯** kommt sie in die Symbolleiste für den Schnellzugriff. Links neben jeder Datei steht ein kleines Bild der Mindmap, groß beim Darüberfahren. Mindfrei liest direkt: Mindfrei öffnet jede Datei an der Stelle und mit dem Zoom, wo Sie zuletzt waren; ausschalten lässt sich das unter **Einstellungen › Allgemein**.
 
-- Freeplane und FreeMind (.mm), EdrawMind (.emmx), XMind (neu und alt), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km)
+- Freeplane und FreeMind (.mm), EdrawMind (.emmx), XMind (neu und alt), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km). Bei XMind und MindManager kommen Fett, Kursiv, Linien, Farben, Schriftart und Größe der Themen mit.
 - OPML, Markdown, Text, Word (.docx), HTML, JSON und Lesezeichen aus PDF-Dateien
 - Ordnerstrukturen (**Informationen › Ordnerstruktur importieren**)
 
@@ -630,7 +630,7 @@ Hat die Cloud eine Konfliktkopie angelegt, bietet Mindfrei an, sie zu übernehme
 - **PDF:** Vektor-PDF im eingestellten Papierformat, mit Schriftkopf; Layout, Farben, Schriften und Bilder bleiben erhalten. Überschriften, Ebenen und Alternativtexte bleiben für Vorleseprogramme lesbar.
 - **Bilder:** PNG (scharf, mit Transparenz), JPEG, SVG (beliebig vergrößerbar), WebP, TIFF, BMP, GIF, EPS und PostScript.
 - **Office:** Word (Gliederung mit Überschriften, Notizen und Aufgaben), Excel (Liste aller Punkte, jede Tabelle auf einem eigenen Blatt, Gantt-Diagramm mit Balken, die den Terminen folgen, oder Kanban-Tafel), PowerPoint (Titelfolie, Bild der Map, eine Folie je Hauptast bzw. Ihre Folien). Fett, kursiv, Linien, Farben, Schriftart und Größe, die Sie einem Punkt gegeben haben, stehen auch in Word, PowerPoint und Excel und auf der HTML-Seite.
-- **Andere Mindmap-Programme:** XMind, MindManager, Freeplane/FreeMind, KityMinder.
+- **Andere Mindmap-Programme:** XMind, MindManager, Freeplane/FreeMind, KityMinder. Bei XMind und MindManager kommen Fett, Kursiv, Linien, Farben, Schriftart und Größe der Themen mit.
 - **Weitere:** Webseite (HTML, aufklappbar), Markdown, OPML, Text, JSON, Kalender (.ics), Aufgaben (.csv), Evernote (.enex).
 - **Ast exportieren:** nur die ausgewählten Punkte mit ihren Unterpunkten (Umfang **Ausgewählter Ast**).
 - **Stapelexport:** mehrere Map-Dateien auf einmal, Format und Inhalt wählbar.

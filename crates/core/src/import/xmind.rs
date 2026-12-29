@@ -55,12 +55,13 @@ fn inner_links(m: &mut Map, ids: &std::collections::HashMap<String, usize>) {
 /// XMind: neues Format (content.json) und altes (content.xml).
 #[cfg(not(target_arch = "wasm32"))]
 pub fn xmind(bytes: &[u8]) -> Result<Map, String> {
-    let files = zip_read(bytes, &|n| n == "content.json" || n == "content.xml")?;
+    let files = zip_read(bytes, &|n| matches!(n, "content.json" | "content.xml" | "styles.xml"))?;
     let s = match files.iter().find(|(n, _)| n == "content.json") {
         Some((_, s)) => s.clone(),
         None => {
-            let (_, xml) = files.into_iter().next().ok_or("keine XMind-Inhalte gefunden")?;
-            return xmind_old(&xml, &|src| picture(bytes, src));
+            let of = |name: &str| files.iter().find(|f| f.0 == name).map(|f| f.1.as_str());
+            let styles = of("styles.xml").and_then(|s| parse_xml(s).ok());
+            return xmind_old(of("content.xml").ok_or("keine XMind-Inhalte gefunden")?, styles.as_ref(), &|src| picture(bytes, src));
         }
     };
     // XMind verschachtelt je Ebene vier JSON-Stufen: Tiefe vorab prüfen, dann ohne Grenze einlesen
@@ -97,7 +98,8 @@ pub fn xmind(bytes: &[u8]) -> Result<Map, String> {
     if sheets.is_empty() {
         return Err("leere XMind-Datei".into());
     }
-    fn walk(m: &mut Map, parent: usize, t: &serde_json::Value, ids: &mut std::collections::HashMap<String, usize>, bytes: &[u8]) {
+    fn walk(m: &mut Map, parent: usize, t: &serde_json::Value, ids: &mut std::collections::HashMap<String, usize>, (bytes, sizes): (&[u8], [f32; 3])) {
+        topic_look::xmind(m, parent, t, sizes);
         if let Some(i) = t["id"].as_str() {
             ids.insert(i.to_string(), parent);
         }
@@ -152,7 +154,7 @@ pub fn xmind(bytes: &[u8]) -> Result<Map, String> {
                         };
                         m.nodes[id].free = Some(at);
                     }
-                    crate::model::deep(|| walk(m, id, k, ids, bytes));
+                    crate::model::deep(|| walk(m, id, k, ids, (bytes, sizes)));
                 }
             }
         }
@@ -166,7 +168,7 @@ pub fn xmind(bytes: &[u8]) -> Result<Map, String> {
         let mut m = Map::new(root["title"].as_str().unwrap_or("XMind"));
         let mut ids = std::collections::HashMap::new();
         let r = m.root;
-        walk(&mut m, r, root, &mut ids, bytes);
+        walk(&mut m, r, root, &mut ids, (bytes, topic_look::xmind_sizes(sh)));
         inner_links(&mut m, &ids);
         for rel in sh["relationships"].as_array().into_iter().flatten() {
             if let (Some(a), Some(b)) = (rel["end1Id"].as_str().and_then(|x| ids.get(x)), rel["end2Id"].as_str().and_then(|x| ids.get(x))) {
@@ -242,11 +244,11 @@ pub(super) fn pj_icon(marker: &str) -> Option<&'static str> {
 
 #[cfg(test)]
 pub fn xmind_xml(xml: &str) -> Result<Map, String> {
-    xmind_old(xml, &|_| None)
+    xmind_old(xml, None, &|_| None)
 }
 
 /// `picture` liefert ein Bild aus dem Archiv, siehe [`picture`].
-fn xmind_old(xml: &str, picture: &dyn Fn(&str) -> Option<String>) -> Result<Map, String> {
+fn xmind_old(xml: &str, styles: Option<&El>, picture: &dyn Fn(&str) -> Option<String>) -> Result<Map, String> {
     let doc = parse_xml(xml)?;
     let mut all = Vec::new();
     doc.descendants(&mut all);
@@ -257,7 +259,23 @@ fn xmind_old(xml: &str, picture: &dyn Fn(&str) -> Option<String>) -> Result<Map,
     fn title(t: &El) -> String {
         t.child("title").map(|x| x.all_text()).unwrap_or_default()
     }
-    fn walk(t: &El, m: &mut Map, id: usize, ids: &mut std::collections::HashMap<String, usize>, picture: &dyn Fn(&str) -> Option<String>) {
+    // Vorlagen nach ihrer Kennung
+    let mut looks = std::collections::HashMap::new();
+    let mut inside = Vec::new();
+    if let Some(s) = styles {
+        s.descendants(&mut inside);
+    }
+    for s in inside.iter().filter(|s| s.local() == "style") {
+        if let Some((id, p)) = s.attr("id").zip(s.child("topic-properties")) {
+            looks.insert(id, p);
+        }
+    }
+    type Pictures<'a> = &'a dyn Fn(&str) -> Option<String>;
+    type Looks<'a> = std::collections::HashMap<&'a str, &'a El>;
+    fn walk(t: &El, m: &mut Map, id: usize, ids: &mut std::collections::HashMap<String, usize>, (picture, looks): (Pictures, &Looks)) {
+        if let Some(p) = t.attr("style-id").and_then(|s| looks.get(s)) {
+            topic_look::xmind_old(m, id, p);
+        }
         if let Some(i) = t.attr("id") {
             ids.insert(i.to_string(), id);
         }
@@ -302,7 +320,7 @@ fn xmind_old(xml: &str, picture: &dyn Fn(&str) -> Option<String>) -> Result<Map,
                         };
                         m.nodes[k].free = Some(at);
                     }
-                    crate::model::deep(|| walk(c, m, k, ids, picture));
+                    crate::model::deep(|| walk(c, m, k, ids, (picture, looks)));
                 }
             }
         }
@@ -317,7 +335,7 @@ fn xmind_old(xml: &str, picture: &dyn Fn(&str) -> Option<String>) -> Result<Map,
         let mut m = Map::new(&title(root));
         let r = m.root;
         let mut ids = std::collections::HashMap::new();
-        walk(root, &mut m, r, &mut ids, picture);
+        walk(root, &mut m, r, &mut ids, (picture, &looks));
         inner_links(&mut m, &ids);
         let mut inside = Vec::new();
         sh.descendants(&mut inside);

@@ -183,7 +183,7 @@ fn copied_topics_carry_colors_font_and_size() {
     m.nodes[c].background = Some("#1f3a93".into());
     m.nodes[d].text_color = Some("#ffffff".into());
     let html = crate::engine::outline_html(&[crate::engine::Clip::copy(m)]).unwrap();
-    assert!(html.contains("<span style=\"color:#C00000;font-family:'Lato';font-size:18pt\">B</span>"), "{html}");
+    assert!(html.contains("<span style=\"color:#C00000;font-family:'Lato',sans-serif;font-size:18pt\">B</span>"), "{html}");
     // auf dunkler Füllung ist die Schrift hell, Weiß auf Weiß gibt es nicht
     assert!(html.contains("<span style=\"color:#FFFFFF;background:#1F3A93\">C</span>") && html.contains("<li>D</li>"), "{html}");
     let back = grow(from_html(&html).unwrap()).remove(0);

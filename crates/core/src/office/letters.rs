@@ -56,7 +56,7 @@ impl Letters {
         s.extend(self.color.map(|c| format!("color:#{}", rgb(c))));
         s.extend(self.fill.map(|c| format!("background:#{}", rgb(c))));
         // ein Anführungszeichen im Namen beendete hier die Angabe
-        s.extend(self.font.as_ref().map(|f| format!("font-family:'{}'", xa(&f.replace(['\'', ';'], "")))));
+        s.extend(self.font.as_ref().map(|f| format!("font-family:'{}',sans-serif", xa(&f.replace(['\'', ';'], "")))));
         if self.scale != 1.0 {
             s.push(format!("font-size:{}", size(self.scale)));
         }
@@ -189,6 +189,6 @@ pub(crate) fn html(n: &Node, inner: &str, size: impl Fn(f32) -> String) -> Strin
     format!("{open}{inner}{close}")
 }
 
-fn rgb(c: Color32) -> String {
+pub(super) fn rgb(c: Color32) -> String {
     format!("{:02X}{:02X}{:02X}", c.r(), c.g(), c.b())
 }

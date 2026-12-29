@@ -268,7 +268,7 @@ fn html_pages_carry_the_text_format() {
     let mut s = Session::new(m);
     s.execute("node.font", json!({"id": a, "family": "Lato", "bold": false, "italic": true, "underline": "wavy", "strike": "double", "caps": "small", "letterSpacing": 1.5, "scale": 2, "color": "#c00000"})).unwrap();
     let html = crate::export::html(&s.map);
-    let look = "<a href=\"https://example.org\"><span style=\"font-weight:normal;color:#C00000;font-family:'Lato';font-size:2em\"><span style=\"letter-spacing:1.5pt\"><span style=\"font-variant:small-caps\"><i><u style=\"text-decoration-style:wavy\"><s style=\"text-decoration-style:double;text-line-through:double\">A &amp; B</s></u></i></span></span></span></a><span class=\"task\">";
+    let look = "<a href=\"https://example.org\"><span style=\"font-weight:normal;color:#C00000;font-family:'Lato',sans-serif;font-size:2em\"><span style=\"letter-spacing:1.5pt\"><span style=\"font-variant:small-caps\"><i><u style=\"text-decoration-style:wavy\"><s style=\"text-decoration-style:double;text-line-through:double\">A &amp; B</s></u></i></span></span></span></a><span class=\"task\">";
     assert!(html.contains(look), "{html}");
     assert!(html.contains(">Schlicht</div>"), "{html}");
     // beim Öffnen stört das Format nicht

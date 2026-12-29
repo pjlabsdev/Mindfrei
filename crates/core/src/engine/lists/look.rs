@@ -5,6 +5,7 @@ use super::{value, Line};
 use crate::look::{set_caps, set_letter_spacing, set_strike, set_underline, Caps, Strike, Underline};
 use crate::model::Node;
 
+mod topic;
 mod word;
 
 /// Aussehen einer Stelle im Text; leer = wie der Grundtext.

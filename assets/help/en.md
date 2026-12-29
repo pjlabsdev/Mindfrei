@@ -564,7 +564,7 @@ The **File** area (top left) brings together everything about files. `Esc` retur
 
 **Open** (`⌘O`) opens a file. **File › Home** and **File › Open** show the recent mind maps; right-click to remove an entry, clear the list, open the file location or copy the path. If a file in the list no longer exists, a window tells you and offers **Remove from list**. The star next to a file adds it to the **Favorites** tab, where it stays even after you clear the list. On the Mac it is also in the **File** menu, and **⋯** adds it to the Quick Access Toolbar. A small image of the mind map appears to the left of each file, enlarged when you hover over it. Mindfrei reads directly: Mindfrei opens every file at the place and with the zoom where you left off; you can turn this off under **Settings › General**.
 
-- Freeplane and FreeMind (.mm), EdrawMind (.emmx), XMind (new and old), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km)
+- Freeplane and FreeMind (.mm), EdrawMind (.emmx), XMind (new and old), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km). With XMind and MindManager, bold, italic, lines, colors, font and size of the topics come along.
 - OPML, Markdown, text, Word (.docx), HTML, JSON and bookmarks from PDF files
 - folder structures (**Info › Import folder structure**)
 
@@ -630,7 +630,7 @@ If the cloud created a conflicted copy, Mindfrei offers to merge it. If **AutoSa
 - **PDF:** vector PDF in the chosen paper size, with title block; layout, colors, fonts and images are kept. Headings, levels and alt texts stay readable for screen readers.
 - **Images:** PNG (sharp, with transparency), JPEG, SVG (scales to any size), WebP, TIFF, BMP, GIF, EPS and PostScript.
 - **Office:** Word (outline with headings, notes and tasks), Excel (list of all topics, every table on its own sheet, Gantt chart with bars that follow the dates, or Kanban board), PowerPoint (title slide, picture of the map, one slide per main branch or your own slides). Bold, italic, lines, colors, font and size that you gave a topic also appear in Word, PowerPoint, Excel and on the HTML page.
-- **Other mind-map programs:** XMind, MindManager, Freeplane/FreeMind, KityMinder.
+- **Other mind-map programs:** XMind, MindManager, Freeplane/FreeMind, KityMinder. With XMind and MindManager, bold, italic, lines, colors, font and size of the topics come along.
 - **More:** web page (HTML, collapsible), Markdown, OPML, text, JSON, calendar (.ics), tasks (.csv), Evernote (.enex).
 - **Export branch:** only the selected topics with their subtopics (scope **Selected branch**).
 - **Batch export:** several map files at once, with a choice of format and content.
