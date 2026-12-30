@@ -285,7 +285,7 @@ A **callout** is a speech bubble on the topic for short remarks. Callouts get th
 - **Selecting:** drag over cells. A click to the left of a row or above a column selects all of it, the handle at the top left selects the whole table.
 - **Resizing:** drag the lines between rows or columns. Double-click a column line to fit the width to the contents.
 - **Inserting and deleting:** the ⊕ at the edge of the table, a right-click or the **Table layout** tab. Backspace deletes selected entire rows or columns, `Delete` only clears the cells.
-- **Formatting:** while a table is selected, the **Table design** tab offers styles, shading and borders. Bold, italic, underline, font size, colour and alignment on the Home tab apply to the selected cells.
+- **Formatting:** while a table is selected, the **Table design** tab offers styles, shading and borders. Bold, italic, underline, font size, colour and alignment on the Home tab apply to the selected cells. Choosing the same entry in the **Border** menu again removes the line.
 - **Moving rows:** `Alt+Shift+↑` and `Alt+Shift+↓` (Mac: `⌃⇧↑`, `⌃⇧↓`) move the current row or the selected rows up or down. `F4` repeats the last step on the cells you are in. `Shift+Page Down` selects to the end of the column, `Alt+Shift+End` to the end of the row. A misspelled word in a cell is underlined in red; right-click it or press `Shift+F10` for suggestions.
 - **Calculating:** **Table layout › Formula**, for example `=SUM(ABOVE)` or `=B2*C2`. `F9` recalculates.
 

@@ -7,7 +7,7 @@ use super::insert_menu::item;
 use super::*;
 use crate::i18n::tr;
 use egui::{RichText, Ui};
-use mindfrei_core::table::{Line, FAMILIES, STYLE_COLORS};
+use mindfrei_core::table::{Edge, Line, Merge, FAMILIES, STYLE_COLORS};
 
 /// Größe einer Vorlage im Menüband
 const CARD: Vec2 = vec2(74.0, 58.0);
@@ -193,7 +193,32 @@ pub(in crate::app) fn width_box(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     });
 }
 
-/// Menü „Rahmen“: Reihenfolge wie in Word.
+impl Mindfrei {
+    fn shown_edges(&self, which: &str) -> Vec<Edge> {
+        let Some((id, a)) = self.table_target() else { return Vec::new() };
+        let area = Merge { row: a.0, col: a.1, rows: a.2 - a.0 + 1, cols: a.3 - a.1 + 1 };
+        self.table_of(id).map(|t| t.edges(area, which)).unwrap_or_default()
+    }
+
+    /// Sind die Linien `which` der markierten Zellen zu sehen („none“: keine einzige)?
+    pub(in crate::app) fn border_on(&self, which: &str) -> bool {
+        let all = self.shown_edges(which);
+        !all.is_empty() && all.iter().all(|e| (*e == Edge::None) == (which == "none"))
+    }
+
+    /// Rahmenlinien mit dem gewählten Stift setzen. Sehen sie schon so aus, nimmt derselbe Befehl sie
+    /// wie in Word wieder weg.
+    pub(in crate::app) fn set_border(&mut self, name: &str, which: &str) {
+        let pen = self.tbl.line.clone();
+        let same = Edge::Line(Line::new(pen.kind, pen.width, &pen.color));
+        let edges = self.shown_edges(which);
+        let off = which != "none" && !edges.is_empty() && edges.iter().all(|e| *e == same);
+        let line = if off { "none" } else { pen.kind.id() };
+        self.cells_or(name, "table.border", json!({"which": which, "line": line, "width": pen.width, "color": pen.color}), "Die Zellen haben schon diese Linien");
+    }
+}
+
+/// Menü „Rahmen“: Reihenfolge wie in Word, hervorgehoben ist, was die markierten Zellen haben.
 pub(super) fn border_menu(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     for (i, (label, which)) in [
         ("Rahmenlinie unten", "bottom"),
@@ -214,7 +239,7 @@ pub(super) fn border_menu(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             ui.separator();
         }
         let id = format!("table.border.{which}");
-        let r = ui.add_gated(app.gate(&id), label, egui::Button::new(format!("       {}", tr(label))).min_size(vec2(230.0, 0.0)));
+        let r = ui.add_gated(app.gate(&id), label, egui::Button::selectable(app.border_on(which), format!("       {}", tr(label))).min_size(vec2(230.0, 0.0)));
         border_icon(ui.painter(), Rect::from_center_size(pos2(r.rect.left() + 16.0, r.rect.center().y), vec2(14.0, 14.0)), which, k.text);
         if r.clicked() {
             app.run(&id);
@@ -233,7 +258,7 @@ pub(super) fn border_menu(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         app.run("table.draw");
         ui.close();
     }
-    if item(ui, k, Icon::TableGrid, "Gitternetzlinien anzeigen", true).clicked() {
+    if crate::app::syslook::icon_choice(ui, Icon::TableGrid, "Gitternetzlinien anzeigen", app.tbl.gridlines, true).clicked() {
         app.run("table.gridlines");
         ui.close();
     }

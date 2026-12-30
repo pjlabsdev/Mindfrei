@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::app::syslook::SysUi as _;
-use crate::i18n::{tr, trf};
+use crate::i18n::{count, tr, trf};
 
 /// Dokument und Stand, zu denen die gezählten Wörter gehören
 pub(super) type Seen = ((u32, (u64, u64)), usize);
@@ -43,17 +43,17 @@ impl Mindfrei {
         let s = self.beh.status;
         let mut out = Vec::new();
         if s.hits && !self.review.found.is_empty() {
-            out.push((trf("Treffer: {}", &[&self.review.found.len()]), None));
+            out.push((trf("Treffer: {}", &[&count(self.review.found.len())]), None));
         }
         if self.s.read_only {
             out.push((tr("Schreibgeschützt").into(), Some(Click::Run("file.unlock"))));
         }
         if let Some(n) = self.filter_hits().filter(|_| s.filter) {
-            out.push((trf("Gefiltert: {} von {}", &[&n, &self.s.map.count()]), Some(Click::Run("view.filter"))));
+            out.push((trf("Gefiltert: {} von {}", &[&count(n), &count(self.s.map.count())]), Some(Click::Run("view.filter"))));
         }
         if s.selection && !self.multi.is_empty() {
             let ids = self.targets();
-            out.push((trf("Ausgewählt: {}", &[&ids.len()]), Some(Click::Copy(ids.len().to_string()))));
+            out.push((trf("Ausgewählt: {}", &[&count(ids.len())]), Some(Click::Copy(ids.len().to_string()))));
             for (name, sum, n, unit) in mindfrei_core::rollup::of_selection(&self.s.map, &ids).into_iter().filter(|x| x.2 > 0) {
                 let value = if unit.is_empty() { mindfrei_core::rollup::shown(sum) } else { format!("{} {unit}", mindfrei_core::rollup::shown(sum)) };
                 let name = if name.is_empty() { tr("Summe").to_string() } else { trf("Summe {}", &[&name]) };
@@ -70,14 +70,14 @@ impl Mindfrei {
                 out.push((trf("Ebene: {}", &[&self.s.map.depth(id)]), None));
             }
             if s.children {
-                out.push((trf("Unterpunkte: {}", &[&self.s.map.nodes[id].children.len()]), None));
+                out.push((trf("Unterpunkte: {}", &[&count(self.s.map.nodes[id].children.len())]), None));
             }
         }
         if s.topics {
-            out.push((trf("Punkte: {}", &[&self.s.map.count()]), None));
+            out.push((trf("Punkte: {}", &[&count(self.s.map.count())]), None));
         }
         if s.words {
-            out.push((trf("Wörter: {}", &[&self.word_total()]), None));
+            out.push((trf("Wörter: {}", &[&count(self.word_total())]), None));
         }
         out
     }

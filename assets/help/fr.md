@@ -285,7 +285,7 @@ Une **bulle** est une bulle de texte attachée au sujet pour de courtes remarque
 - **Sélectionner :** faites glisser sur les cellules. Un clic à gauche d’une ligne ou au-dessus d’une colonne la sélectionne en entier, la poignée en haut à gauche tout le tableau.
 - **Redimensionner :** faites glisser les lignes entre les rangées ou les colonnes. Un double-clic sur la ligne d’une colonne ajuste la largeur au contenu.
 - **Insérer et supprimer :** le ⊕ au bord du tableau, un clic droit ou l’onglet **Disposition du tableau**. Retour arrière supprime les lignes ou colonnes entières sélectionnées, `Suppr` vide seulement les cellules.
-- **Mettre en forme :** tant qu’un tableau est sélectionné, l’onglet **Création de tableau** propose styles, trame de fond et bordures. Gras, italique, souligné, taille, couleur et alignement de l’onglet Accueil s’appliquent aux cellules sélectionnées.
+- **Mettre en forme :** tant qu’un tableau est sélectionné, l’onglet **Création de tableau** propose styles, trame de fond et bordures. Gras, italique, souligné, taille, couleur et alignement de l’onglet Accueil s’appliquent aux cellules sélectionnées. Choisir de nouveau la même entrée du menu **Bordure** retire la ligne.
 - **Déplacer des lignes :** `Alt+Maj+↑` et `Alt+Maj+↓` (Mac : `⌃⇧↑`, `⌃⇧↓`) déplacent vers le haut ou le bas la ligne actuelle ou les lignes sélectionnées. `F4` répète la dernière étape sur les cellules où vous êtes. `Maj+Page suiv.` sélectionne jusqu’à la fin de la colonne, `Alt+Maj+Fin` jusqu’à la fin de la ligne. Un mot mal orthographié dans une cellule est souligné en rouge ; un clic droit ou `Maj+F10` affiche des suggestions.
 - **Calculer :** **Disposition du tableau › Formule**, par exemple `=SUM(ABOVE)` ou `=B2*C2`. `F9` recalcule.
 

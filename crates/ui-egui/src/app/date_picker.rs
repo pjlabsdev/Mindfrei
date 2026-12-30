@@ -116,7 +116,7 @@ impl DatePicker<'_> {
                 let iso = day_iso(day);
                 let free = min.is_none_or(|a| day >= a) && max.is_none_or(|b| day <= b) && crate::model::normalize_date(&iso).is_some();
                 let r = ui.interact(cell, ui.scope_id().with(("pj_day", row, col)), if free { Sense::CLICK } else { Sense::hover() });
-                r.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, free, chosen == Some(day), &iso));
+                r.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, free, chosen == Some(day), crate::i18n::date(&iso)));
                 let p = ui.painter();
                 let on = chosen == Some(day);
                 p.rect_filled(cell, 4.0, if on { k.accent } else { button_fill(ui, &r, &k, false, free) });
@@ -159,7 +159,7 @@ impl DatePicker<'_> {
         ui.add_space(4.0);
         ui.horizontal(|ui| {
             let free = min.is_none_or(|a| today >= a) && max.is_none_or(|b| today <= b);
-            if ui.button_if(gate(free, "Der heutige Tag passt nicht zum anderen Datum"), "Heute").tip(trf("Heute: {}", &[&day_iso(today)])).clicked() {
+            if ui.button_if(gate(free, "Der heutige Tag passt nicht zum anderen Datum"), "Heute").tip(trf("Heute: {}", &[&crate::i18n::date(&day_iso(today))])).clicked() {
                 picked = Some(Picked::Day(day_iso(today)));
             }
             if self.clear {

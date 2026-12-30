@@ -285,7 +285,7 @@ Um **balão** é um balão de fala junto ao tópico para observações curtas. B
 - **Selecionar:** arraste sobre as células. Um clique à esquerda de uma linha ou acima de uma coluna a seleciona inteira; a alça no canto superior esquerdo, a tabela toda.
 - **Redimensionar:** arraste as linhas entre linhas ou colunas. Um clique duplo na linha de uma coluna ajusta a largura ao conteúdo.
 - **Inserir e excluir:** o ⊕ na borda da tabela, um clique com o botão direito ou a guia **Layout da tabela**. Backspace exclui as linhas ou colunas inteiras selecionadas, `Delete` apenas esvazia as células.
-- **Formatar:** enquanto uma tabela está selecionada, a guia **Design da tabela** oferece estilos, sombreamento e bordas. Negrito, itálico, sublinhado, tamanho, cor e alinhamento da guia Início valem para as células selecionadas.
+- **Formatar:** enquanto uma tabela está selecionada, a guia **Design da tabela** oferece estilos, sombreamento e bordas. Negrito, itálico, sublinhado, tamanho, cor e alinhamento da guia Início valem para as células selecionadas. Escolher de novo a mesma entrada do menu **Borda** remove a linha.
 - **Mover linhas:** `Alt+Shift+↑` e `Alt+Shift+↓` (Mac: `⌃⇧↑`, `⌃⇧↓`) movem para cima ou para baixo a linha atual ou as linhas selecionadas. `F4` repete o último passo nas células em que você está. `Shift+Page Down` seleciona até o fim da coluna, `Alt+Shift+End` até o fim da linha. Uma palavra com erro em uma célula aparece sublinhada em vermelho; o clique direito ou `Shift+F10` mostra sugestões.
 - **Calcular:** **Layout da tabela › Fórmula**, por exemplo `=SUM(ABOVE)` ou `=B2*C2`. `F9` recalcula.
 

@@ -28,16 +28,6 @@ fn clip(s: &str) -> String {
     }
 }
 
-/// Wert eines Felds zum Lesen; `None`, wenn er dafür nicht taugt (Bilder, Tabellen).
-fn readable(v: &serde_json::Value) -> Option<String> {
-    match v {
-        serde_json::Value::Null => Some(String::new()),
-        serde_json::Value::String(s) if !s.starts_with("data:") && s.len() < 400 => Some(s.clone()),
-        serde_json::Value::Bool(_) | serde_json::Value::Number(_) => Some(v.to_string()),
-        _ => None,
-    }
-}
-
 impl Mindfrei {
     pub(in crate::app) fn changes_panel(&mut self, root: &mut Ui) {
         let k = Tok::of(self.theme());
@@ -193,7 +183,7 @@ impl Mindfrei {
                 more.push(names.join(", "));
             }
             Kind::Content => more.extend(c.old.iter().filter_map(|(f, was)| {
-                let (was, now) = (readable(was)?, readable(&n.tracked_value(f))?);
+                let (was, now) = (self.readable(f, was)?, self.readable(f, &n.tracked_value(f))?);
                 let show = |s: &str| if s.trim().is_empty() { "–".to_string() } else { trf("„{}“", &[&pane::first_line(s)]) };
                 Some(format!("{} → {}", show(&was), show(&now)))
             })),
