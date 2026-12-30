@@ -186,7 +186,6 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
             }
             if nav_item(ui, &k, Icon::Import, "Importieren", false).clicked() {
                 app.request(Pending::Import);
-                out.close = true;
             }
             if nav_item(ui, &k, Icon::Close, "Schließen", false).clicked() {
                 #[cfg(not(target_arch = "wasm32"))]
@@ -220,19 +219,18 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
                 match page {
                     Page::Home => {
                         section(ui, &k, "Neu");
-                        templates(app, ui, &k, &t, &mut out, 3);
+                        templates(app, ui, &k, &t, 3);
                         ui.add_space(26.0);
-                        recent(app, ui, &k, &mut out);
+                        recent(app, ui, &k);
                     }
-                    Page::New => templates(app, ui, &k, &t, &mut out, TEMPLATES.len()),
+                    Page::New => templates(app, ui, &k, &t, TEMPLATES.len()),
                     Page::Open => {
                         #[cfg(not(target_arch = "wasm32"))]
                         if tile_row(ui, &k, Icon::Open, "Durchsuchen …", "Eine .mm-Datei von Freeplane, FreeMind oder Mindfrei öffnen").clicked() {
                             app.request(Pending::Open);
-                            out.close = true;
                         }
                         ui.add_space(20.0);
-                        recent(app, ui, &k, &mut out);
+                        recent(app, ui, &k);
                     }
                     Page::Info => info(app, ui, &k, &mut out),
                     Page::SaveAs => save_as::save_as_page(app, ui, &k, &mut out),

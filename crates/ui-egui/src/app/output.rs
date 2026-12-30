@@ -299,18 +299,26 @@ impl Mindfrei {
 
     /// Drucken: PDF mit der Seiteneinrichtung erzeugen und im Standardprogramm öffnen.
     #[cfg(not(target_arch = "wasm32"))]
-    pub(super) fn print(&mut self) {
+    /// `false`: nichts geöffnet, ein Hinweis sagt, warum.
+    pub(super) fn print(&mut self) -> bool {
         match self.print_pdf() {
             Ok(pdf) => {
                 let name = sanitize(&self.s.map.nodes[self.s.map.root].text);
                 let path = match write_free(&std::env::temp_dir(), &format!("{name}-Druck"), &pdf) {
                     Ok(p) => p,
-                    Err(e) => return self.failed(&format!("Drucken fehlgeschlagen: {e}")),
+                    Err(e) => {
+                        self.failed(&format!("Drucken fehlgeschlagen: {e}"));
+                        return false;
+                    }
                 };
                 self.status = "Druckvorschau geöffnet – dort drucken".into();
                 self.open_outside(&path);
+                true
             }
-            Err(e) => self.failed(&format!("Drucken fehlgeschlagen: {e}")),
+            Err(e) => {
+                self.failed(&format!("Drucken fehlgeschlagen: {e}"));
+                false
+            }
         }
     }
 

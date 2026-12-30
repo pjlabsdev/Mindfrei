@@ -151,16 +151,22 @@ impl Mindfrei {
     }
 
     /// Die Auswahl an den gewählten Drucker senden.
-    fn print_now(&mut self, copies: u16) {
+    /// `false`: nichts gesendet, ein Hinweis sagt, warum.
+    fn print_now(&mut self, copies: u16) -> bool {
         let Some(to) = self.printing.current().cloned() else {
-            return self.refuse(Some("Drucken"), "Kein Drucker gefunden");
+            self.refuse(Some("Drucken"), "Kein Drucker gefunden");
+            return false;
         };
         if self.printing.sending.is_some() {
-            return self.refuse(Some("Drucken"), "Der letzte Druckauftrag wird noch gesendet");
+            self.refuse(Some("Drucken"), "Der letzte Druckauftrag wird noch gesendet");
+            return false;
         }
         let pdf = match self.print_pdf() {
             Ok(p) => p,
-            Err(e) => return self.failed(&format!("Drucken fehlgeschlagen: {}", tr_dyn(&e))),
+            Err(e) => {
+                self.failed(&format!("Drucken fehlgeschlagen: {}", tr_dyn(&e)));
+                return false;
+            }
         };
         let job = Job {
             printer: to.name,
@@ -176,6 +182,7 @@ impl Mindfrei {
         self.status = "Druckauftrag wird gesendet …".into();
         let ctx = self.ctx.clone().unwrap_or_default();
         self.printing.sending = Some(PrintUi::spawn(&ctx, move || printer::submit(&pdf, &job).map(|()| to.label)));
+        true
     }
 
     /// Oberster Teil der Druckseite wie in Word: Knopf „Drucken“ mit Kopien, Drucker und
@@ -203,14 +210,14 @@ impl Mindfrei {
                     match pdf {
                         Some(PdfTo::Save) => self.export("pdf"),
                         Some(PdfTo::Open) => {
-                            self.print();
-                            sent = true;
+                            sent = self.print();
                         }
                         None => {
                             // die Zahl der Kopien gilt nur für diesen Auftrag
-                            let copies = std::mem::replace(&mut self.printing.copies, 1);
-                            self.print_now(copies);
-                            sent = true;
+                            sent = self.print_now(self.printing.copies);
+                            if sent {
+                                self.printing.copies = 1;
+                            }
                         }
                     }
                 }
@@ -357,6 +364,22 @@ mod tests {
         a.run("file.quickPrint");
         assert!(a.printing.sending.is_none() && a.status == "Drucken: Kein Drucker gefunden", "{}", a.status);
         assert!(a.notice.is_some());
+    }
+
+    /// Geht der Druck nicht, bleiben die Druckseite und die Zahl der Kopien stehen.
+    #[test]
+    fn a_failed_print_keeps_the_page_and_the_copies() {
+        let mut p = surfaces::start(|_| {});
+        p.app.backstage = Some(backstage::Page::Print);
+        p.app.printing = PrintUi { copies: 3, ..PrintUi::sample() };
+        p.app.export_choice.sheets = output::SheetChoice::Own;
+        p.app.export_choice.sheet_list = "99".into();
+        p.frames(vec![], 4);
+        let at = p.frames(vec![], 1).1.iter().rev().find(|(r, t)| t == "Drucken" && r.left() > 196.0 && r.top() > 90.0).unwrap().0.center();
+        p.click(at);
+        p.frames(vec![], 2);
+        assert!(p.app.printing.sending.is_none() && p.app.notice.is_some(), "{}", p.app.status);
+        assert_eq!((p.app.backstage, p.app.printing.copies), (Some(backstage::Page::Print), 3));
     }
 
     /// Die Suche endet, während die Druckseite offen ist: Der Drucker steht im nächsten Bild da.
