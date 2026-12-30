@@ -300,7 +300,8 @@ pub fn html_pages(maps: &[&Map]) -> String {
         .collect();
     let head = escape(&crate::props::DocProps::title_of(map));
     let mut s = format!(
-        "<!DOCTYPE html>\n<html lang=\"de\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>{head}</title>\n{meta}\n<style>\nbody{{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;max-width:860px;margin:40px auto;padding:0 20px;color:#242424;line-height:1.5}}\nh1{{color:#00838a}}details{{margin:2px 0 2px 18px}}summary{{cursor:pointer}}\n.leaf{{margin:2px 0 2px 32px}}.note{{color:#616161;font-size:.92em;margin:2px 0 4px 32px;white-space:pre-wrap}}\n.tag{{background:#ddf4f3;border-radius:8px;padding:0 7px;font-size:.8em;margin-left:6px}}.task{{color:#616161;font-size:.85em;margin-left:8px}}\n</style></head><body>\n<h1{root_anchor}>{root_label}</h1>\n",
+        "<!DOCTYPE html>\n<html lang=\"{lang}\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>{head}</title>\n{meta}\n<style>\nbody{{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;max-width:860px;margin:40px auto;padding:0 20px;color:#242424;line-height:1.5}}\nh1{{color:#00838a}}details{{margin:2px 0 2px 18px}}summary{{cursor:pointer}}\n.leaf{{margin:2px 0 2px 32px}}.note{{color:#616161;font-size:.92em;margin:2px 0 4px 32px;white-space:pre-wrap}}\n.tag{{background:#ddf4f3;border-radius:8px;padding:0 7px;font-size:.8em;margin-left:6px}}.task{{color:#616161;font-size:.85em;margin-left:8px}}\n</style></head><body>\n<h1{root_anchor}>{root_label}</h1>\n",
+        lang = crate::office::language(),
         root_label = label(map, map.root),
         root_anchor = if map.nodes[map.root].uid.is_empty() { String::new() } else { format!(" id=\"{}\"", escape(&map.nodes[map.root].uid)) }
     );

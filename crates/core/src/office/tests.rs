@@ -215,6 +215,7 @@ fn pptx_splits_long_tables_and_repeats_the_header() {
 /// Was am Punkt eingestellt ist, steht auch in Word und PowerPoint; ein schlichter Punkt folgt nur der Vorlage.
 #[test]
 fn word_and_powerpoint_carry_the_text_format() {
+    set_language("de_AT");
     use crate::engine::Session;
     use serde_json::json;
     let mut m = Map::new("Mitte");
@@ -274,4 +275,55 @@ fn html_pages_carry_the_text_format() {
     // beim Öffnen stört das Format nicht
     let back = crate::more::from_html(&html, "Datei");
     assert_eq!(back.nodes.iter().map(|n| n.text.as_str()).collect::<Vec<_>>(), ["Mitte", "A & B", "Schlicht"]);
+}
+
+/// Ohne Angabe öffnet Word das Dokument im Kompatibilitätsmodus.
+#[test]
+fn docx_opens_without_compatibility_mode() {
+    let f = docx_pages(&[&Map::new("Plan")]).unwrap();
+    assert!(part(&f, "word/settings.xml").contains(r#"w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15""#));
+    assert!(part(&f, "[Content_Types].xml").contains("/word/settings.xml"));
+    assert!(part(&f, "word/_rels/document.xml.rels").contains("Target=\"settings.xml\""));
+}
+
+/// Word, PowerPoint und Browser prüfen und lesen den Text in der Sprache der Prüfung.
+#[test]
+fn exports_carry_the_chosen_language() {
+    let mut m = Map::new("Plan");
+    let a = m.add_child(m.root, "Topic");
+    m.nodes[a].note = "Note".into();
+    set_language("en_GB.UTF-8");
+    let (doc, slides, page) = (docx_pages(&[&m]).unwrap(), pptx(&m, None).unwrap(), crate::export::html(&m));
+    set_language("");
+    assert!(part(&doc, "word/styles.xml").contains(r#"<w:lang w:val="en-GB"/>"#));
+    for name in ["ppt/slides/slide1.xml", "ppt/notesMasters/notesMaster1.xml"] {
+        let xml = part(&slides, name);
+        assert!(xml.contains("lang=\"en-GB\"") && !xml.contains("lang=\"de"), "{name}");
+    }
+    assert!(page.contains("<html lang=\"en-GB\">"));
+}
+
+/// Notizen und Links unter einem Listenpunkt stehen unter dessen Text, nicht am linken Rand.
+#[test]
+fn docx_indents_what_belongs_to_a_list_item() {
+    let mut m = Map::new("Plan");
+    let mut at = m.root;
+    for i in 0..5 {
+        at = m.add_child(at, &format!("E{i}"));
+        m.nodes[at].note = format!("N{i}");
+    }
+    m.nodes[at].link = Some("https://example.org".into());
+    crate::table::Table::new(1, 1).store(&mut m.nodes[at]);
+    let last = m.add_child(m.root, "Schluss");
+    m.nodes[last].note = "Ende".into();
+    let xml = part(&docx_pages(&[&m]).unwrap(), "word/document.xml");
+    let before = |t: &str| {
+        let head = xml.split(t).next().unwrap();
+        head[head.rfind("<w:pPr>").unwrap()..].to_string()
+    };
+    assert!(!before(">N2<").contains("w:ind") && !before(">Ende<").contains("w:ind"));
+    assert!(before(">N3<").contains("<w:ind w:left=\"720\"/>"));
+    assert!(before(">N4<").contains("<w:ind w:left=\"1440\"/>"));
+    assert!(xml.contains("<w:tblInd w:w=\"1440\" w:type=\"dxa\"/>"));
+    assert!(before(">https://example.org<").contains("<w:ind w:left=\"1440\"/>"));
 }

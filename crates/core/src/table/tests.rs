@@ -358,7 +358,7 @@ fn quick_tables_and_exports() {
     for (id, _) in QUICK {
         let t = Table::quick(id, "2026-12").unwrap();
         assert!(t.cells.iter().all(|r| r.len() == t.cols()), "{id}");
-        let (h, d) = (t.html(), t.docx());
+        let (h, d) = (t.html(), t.docx(0));
         assert_eq!(h.matches("<tr").count(), t.rows());
         for tag in ["w:tbl", "w:tr", "w:tc", "w:p", "w:r", "w:tcPr", "w:tcBorders"] {
             let open = d.matches(&format!("<{tag}>")).count();
