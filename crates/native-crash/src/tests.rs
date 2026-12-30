@@ -1,7 +1,29 @@
 //! Each test here runs itself again in a process of its own, which crashes on purpose, and reads the log that it leaves.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::{Command, ExitStatus, Output};
+
+/// Ein eigener Ordner je Test. Ohne `tempfile`: Das änderte auf dem Mac Bausteine der ganzen App, und jeder Test nur
+/// der Oberfläche übersetzte sie neu.
+struct Folder(PathBuf);
+
+impl Folder {
+    fn new(test: &str) -> Self {
+        let dir = std::env::temp_dir().join(format!("mindfrei-native-crash-{test}-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).expect("a folder");
+        Self(dir)
+    }
+
+    fn path(&self) -> &Path {
+        &self.0
+    }
+}
+
+impl Drop for Folder {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
 
 /// Ein Name mit Leerzeichen und Umlaut, wie ihn die App nutzen darf.
 const FILE: &str = "Absturz für Tests.txt";
@@ -28,7 +50,7 @@ fn crash_output(test: &str, body: fn(&Path)) -> (Output, String) {
         println!("{test} did not crash");
         std::process::exit(0);
     }
-    let folder = tempfile::tempdir().expect("a folder");
+    let folder = Folder::new(test);
     let dir = folder.path().join("logs");
     let module = module_path!().split_once("::").map_or(module_path!(), |(_, path)| path);
     let out = Command::new(std::env::current_exe().expect("this test binary"))
@@ -537,7 +559,7 @@ fn a_module_that_another_thread_unloads_stays_until_its_line_is_written() {
 
 #[test]
 fn invalid_names_and_a_file_as_the_folder_are_errors() {
-    let folder = tempfile::tempdir().expect("a folder");
+    let folder = Folder::new("invalid_names");
     let long = install("CrashTest", &"1".repeat(300), folder.path()).expect_err("the version is too long");
     assert_eq!(long.kind(), std::io::ErrorKind::InvalidInput);
     let app = install("Crash\nTest", "1", folder.path()).expect_err("the app name contains a line break");
