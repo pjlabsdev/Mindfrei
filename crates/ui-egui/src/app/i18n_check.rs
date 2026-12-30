@@ -244,6 +244,9 @@ impl Check {
         c.app.missing = Some("Plan.mm".into());
         c.frames("Datei nicht gefunden");
         c.app.missing = None;
+        c.app.clearing = true;
+        c.frames("Liste leeren");
+        c.app.clearing = false;
         // Bedienungshilfe: Fenster, Inhaltsverzeichnis und Suche geprüft; der Hilfetext selbst kommt
         // aus assets/help/<code>.md (vollständig laut Test every_language_has_the_whole_manual)
         c.app.run("help.manual");

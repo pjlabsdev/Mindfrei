@@ -311,6 +311,7 @@ impl Mindfrei {
             manual: Default::default(),
             show_about: false,
             missing: None,
+            clearing: false,
             synonyms: Default::default(),
             personal_dlg: None,
             data: Default::default(),

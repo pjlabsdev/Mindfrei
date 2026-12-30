@@ -389,6 +389,11 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
         p.app.missing = Some(path);
         p.frames(vec![], 4);
     }),
+    ("Liste leeren", |p| {
+        p.app.recent = vec!["/x/Plan.mm".to_string()];
+        p.app.ask_clear_recent();
+        p.frames(vec![], 4);
+    }),
     ("Hilfe", |p| cmd(p, "help.manual")),
     ("Hilfe Artikel", |p| {
         cmd(p, "help.manual");

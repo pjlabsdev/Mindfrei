@@ -548,6 +548,8 @@ pub struct Mindfrei {
     show_about: bool,
     /// Datei aus einer Liste, die es nicht mehr gibt: das Fenster dazu ist offen
     missing: Option<String>,
+    /// „Liste leeren“ fragt gerade nach
+    clearing: bool,
     synonyms: synonyms_ui::Synonyms,
     personal_dlg: Option<personal_ui::PersonalDlg>,
     /// Register Daten: Filter, Regeln, Summen, Ansichten, Quellen und ihre Fenster

@@ -64,8 +64,6 @@ pub(super) fn recent(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out) {
         let shot = None;
         file_row(app, ui, k, out, (i, w), (path, shot), favorites);
     }
-    // hier, weil es Esc vor dem Dateibereich bekommen muss
-    app.missing_window(ui.ctx());
 }
 
 /// Beginn der Texte einer Zeile: hinter dem Dateisymbol oder dem Vorschaubild.
@@ -171,7 +169,7 @@ fn file_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out, (i, w): (us
             app.forget_recent(path);
         }
         if syslook::icon_item(ui, Icon::Delete, "Liste leeren", true).clicked() {
-            app.clear_recent();
+            app.ask_clear_recent();
         }
     });
 }

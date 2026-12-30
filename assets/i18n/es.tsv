@@ -6217,3 +6217,5 @@ In Tabellenzellen gibt es keine Kapitälchen und Großbuchstaben	Las celdas de t
 `strike` muss true, false, single oder double sein	`strike` debe ser true, false, single o double
 `caps` muss small, all oder null sein	`caps` debe ser small, all o null
 Beziehung formatieren …	Dar formato a la relación …
+Möchten Sie alle Einträge aus der Liste entfernen?	¿Desea quitar todas las entradas de la lista?
+Die Dateien selbst und Ihre Favoriten bleiben erhalten.	Los archivos y sus favoritos se conservan.
