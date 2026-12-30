@@ -24,7 +24,7 @@ const RIGHT: egui::Vec2 = egui::Vec2::new(1.0, 0.0);
 const DOWN: egui::Vec2 = egui::Vec2::new(0.0, 1.0);
 
 /// Zwei Augen mit Glanzpunkt, `x` seitlich der Mitte.
-pub(super) fn eyes(pen: &mut dyn Pen, c: Pos2, x: f32, r: f32) {
+pub(in super::super) fn eyes(pen: &mut dyn Pen, c: Pos2, x: f32, r: f32) {
     for s in [-1.0, 1.0] {
         let q = c + vec2(x * s, 0.0);
         pen.circle(q, r * 1.25, Color32::from_white_alpha(210), None);

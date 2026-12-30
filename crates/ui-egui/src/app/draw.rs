@@ -45,6 +45,7 @@ pub use node_size::*;
 pub use icon_paint::*;
 use industry::*;
 pub use scene::*;
+pub(in crate::app) use motif::draw_thing;
 pub use stems::{line_use, own_line, LineUse};
 pub use node_inner::ring;
 pub use changes::{author_color, bar_color, marked_job, marked_text, CHANGE_MARK};

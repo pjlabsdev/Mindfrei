@@ -92,6 +92,7 @@ pub static SVGS: &[(&str, &str)] = &[
     ("multilevel", include_str!("../../../../assets/ui-icons/multilevel.svg")),
     ("navPane", include_str!("../../../../assets/ui-icons/navPane.svg")),
     ("newComment", include_str!("../../../../assets/ui-icons/newComment.svg")),
+    ("motif", include_str!("../../../../assets/ui-icons/motif.svg")),
     ("nextComment", include_str!("../../../../assets/ui-icons/nextComment.svg")),
     ("numbering", include_str!("../../../../assets/ui-icons/numbering.svg")),
     ("object", include_str!("../../../../assets/ui-icons/object.svg")),

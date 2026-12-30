@@ -20,6 +20,8 @@ mod shrink_tests;
 mod buttons_map;
 mod buttons_picture;
 mod buttons_text;
+mod motif_menu;
+pub(in crate::app) use motif_menu::{motif_button, motif_library};
 mod tabs;
 mod tab_start;
 mod tab_insert;

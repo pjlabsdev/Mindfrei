@@ -76,8 +76,7 @@ impl Scene<'_> {
         }
         self.pill(pen, p);
         let r = p.r.height().min(46.0 * self.z) * 0.62;
-        let kind = self.nearest(p.fill, 6);
-        world_thing(&mut Ink { pen, c: p.stem(-r * 0.4), r }, o, kind);
+        self.badge(pen, Motif::World(o), p, r, 0.4);
     }
 
     pub(super) fn world_backdrop(&self, pen: &mut dyn Pen, o: World, area: Rect) {
@@ -106,7 +105,7 @@ impl Scene<'_> {
 }
 
 /// Zeichen Nr. `k` eines Designs.
-fn world_thing(i: &mut Ink, o: World, k: usize) {
+pub(super) fn world_thing(i: &mut Ink, o: World, k: usize) {
     match o {
         World::Skiing => sport_things::skiing(i, k),
         World::Bodybuilding => sport_things::bodybuilding(i, k),

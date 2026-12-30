@@ -161,6 +161,7 @@ pub(super) fn tab_format(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         });
         column(ui, |ui| {
             icons_button(app, ui, k, "Weitere");
+            motif_button(app, ui, k);
             if small(ui, k, Icon::Delete, "Entfernen", "Alle Symbole des Punkts entfernen", false, app.gate("node.clearIcons")).clicked() {
                 app.run("node.clearIcons");
             }

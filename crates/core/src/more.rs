@@ -3,7 +3,7 @@
 //! Sie stehen wie alle Befehle in der Registry ([`crate::engine::command_specs`]).
 
 use crate::engine::{always, cmd, color_param, graft, not_root, parse_outline, str_param, subtree, CommandSpec, Result, Session};
-use crate::model::{Map, NodeId, P_ATTACH, P_BORDER, P_FILL, P_HEIGHT, P_LINE, P_LOCKED, P_MILESTONE, P_PADDING, P_SHADOW, P_SHAPE, P_WIDTH, TAGS};
+use crate::model::{Map, NodeId, P_ATTACH, P_BORDER, P_FILL, P_HEIGHT, P_LINE, P_LOCKED, P_MILESTONE, P_MOTIF, P_PADDING, P_SHADOW, P_SHAPE, P_WIDTH, TAGS};
 use serde_json::{json, Value as Json};
 
 mod add_files;

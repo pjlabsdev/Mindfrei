@@ -38,7 +38,7 @@ impl Scene<'_> {
         let kind = design_kind(lk.shape);
         let outline: Option<Vec<Pos2>> = kind.and_then(|k| shape_outline(k, r));
         if let Some(m) = self.motif() {
-            let plate = super::motif::Plate { r, ring: outline.unwrap_or_else(|| ring_of(r, radius)), convex: kind.is_none_or(convex), radius, fill, stroke, shape: lk.shape, depth: p.depth, left: p.dir == Dir::Left };
+            let plate = super::motif::Plate { r, ring: outline.unwrap_or_else(|| ring_of(r, radius)), convex: kind.is_none_or(convex), radius, fill, stroke, shape: lk.shape, depth: p.depth, left: p.dir == Dir::Left, pick: mindfrei_core::edraw::things::pick(map, p.id) };
             self.motif_node(pen, m, &plate);
             let own = paint(lk.text).map(|c| c.to_opaque()).unwrap_or(self.theme.text);
             // andere Farbschemata und eigene Füllungen: Schrift, die sich nicht abhebt, wechselt
@@ -139,7 +139,7 @@ impl Scene<'_> {
     pub fn extent(&self) -> Rect {
         let mut b = Rect::NOTHING;
         for p in &self.layout.placed {
-            b = b.union(self.motif_reach(self.r(&p.rect), if p.id == self.map.root { 0 } else { p.depth }));
+            b = b.union(self.motif_reach(self.r(&p.rect), p.id, if p.id == self.map.root { 0 } else { p.depth }));
             if let Some(c) = self.callout_rect(p) {
                 b = b.union(c);
             }

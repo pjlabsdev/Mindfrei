@@ -72,8 +72,8 @@ fn needs_topic(id: &str) -> bool {
         "comment.delete", "comment.deleteTopic", "select.sameLevel", "select.nextLevel", "select.sameType", "select.branch", "select.invert",
         "menu.copy", "menu.lineSpacing", "menu.arrange", "line.reset",
     ];
-    const MENUS: [&str; 15] = [
-        "menu.font", "menu.fontSize", "menu.case", "menu.highlight", "menu.fontColor", "menu.topicStyles", "menu.contents", "menu.icons", "menu.shape",
+    const MENUS: [&str; 16] = [
+        "menu.font", "menu.fontSize", "menu.case", "menu.highlight", "menu.fontColor", "menu.topicStyles", "menu.contents", "menu.icons", "menu.shape", "menu.motif",
         "menu.border", "menu.fill", "menu.topicEffects", "menu.topicSize", "menu.branchLine", "menu.branchColor",
     ];
     !FREE.contains(&id)
@@ -148,6 +148,8 @@ impl Mindfrei {
             "node.makeMain" => gate(one, ONE_ONLY)
                 .and(sel != m.root, "Das zentrale Thema kann kein Hauptast werden")
                 .and(self.s.can(id), "Der Punkt ist schon ein Hauptast"),
+            "menu.motif" => gate(mindfrei_core::edraw::things::shown(m), "Dieses Design zeigt keine Bilder an den Punkten. Zuerst unter Layout ein Design mit Bildern wählen, zum Beispiel „Bauernhof“.")
+                .and(!centre, "Das zentrale Thema trägt das große Bild des Designs"),
             "node.fold" => gate(!centre, "Das zentrale Thema lässt sich nicht einklappen").and(self.foldable().next().is_some(), NO_KIDS),
             "select.nextLevel" => gate(self.targets().iter().any(|&i| !m.nodes[i].children.is_empty()), NO_KIDS),
             "page.close" => gate(self.page_tools || self.ribbon_tab == ribbon::PP_TAB, "Das Register „Papierformat“ ist gerade nicht offen"),

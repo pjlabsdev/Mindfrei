@@ -213,6 +213,33 @@ pub(super) fn specs() -> Vec<CommandSpec> {
         s.map.nodes[id].set_prop(P_SHAPE, v);
         Ok(json!({"shape": v}))
     }),
+    cmd!("node.motif", "Motiv", ["Format", "Thema"], None, "{id|path|find?, motif: Kennung oder Name aus inspect.motifs | none (ohne Bild) | null (wie das Design)} – kleines Bild am Punkt, z. B. beim Design Bauernhof die Kuh; sichtbar mit den Designs, die Bilder an den Punkten haben", not_root, |s, p| {
+        use crate::edraw::things::{find, shown, NONE};
+        let id = s.target(p)?;
+        let v = match p.get("motif") {
+            Some(Json::Null) | None => None,
+            Some(v) => match v.as_str().ok_or("`motif` muss Text sein")? {
+                NONE => Some(NONE),
+                k => Some(find(k).ok_or_else(|| format!("unbekanntes Motiv „{k}“ (siehe inspect.motifs)"))?.key),
+            },
+        };
+        s.map.nodes[id].set_prop(P_MOTIF, v);
+        Ok(json!({"motif": v, "shown": shown(&s.map)}))
+    }),
+    cmd!(query "inspect.motifs", "Motive auflisten", [], None, "{design?: Name oder Nummer (sonst das der Map), all?: bool (alle Motive), query?: Suchwort} – Bilder für node.motif", always, |s, p| {
+        use crate::edraw::things::{all, of_design};
+        let design = match p.get("design").filter(|d| !d.is_null()) {
+            Some(d) => {
+                let q = d.as_str().map_or_else(|| d.to_string(), String::from);
+                Some(crate::edraw::design_named(&q).ok_or_else(|| format!("unbekanntes Design „{q}“"))?.id)
+            }
+            None => s.map.style.design,
+        };
+        let q = str_param(p, "query").unwrap_or("").to_lowercase();
+        let whole = p.get("all").and_then(Json::as_bool).unwrap_or(false);
+        let list: Vec<_> = if whole { all().iter().collect() } else { design.map_or(&[][..], of_design).to_vec() };
+        Ok(json!(list.into_iter().filter(|t| t.key.contains(&q) || t.name.to_lowercase().contains(&q)).map(|t| json!({"motif": t.key, "name": t.name})).collect::<Vec<_>>()))
+    }),
     // ----- Tags -----
     cmd!(query "inspect.tags", "Tags auflisten", [], None, "{} – alle Tags der Map mit Anzahl", always, |s, _| {
         let mut v: Vec<(String, usize)> = Vec::new();

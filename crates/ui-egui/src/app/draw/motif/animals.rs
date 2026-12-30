@@ -5,7 +5,8 @@ use super::*;
 use std::f32::consts::{PI, TAU};
 
 mod backdrop;
-mod heads;
+pub(super) mod heads;
+
 use heads::*;
 
 const BEAK: Color32 = Color32::from_rgb(0xf0, 0x94, 0x2a);
@@ -54,6 +55,17 @@ fn flower(pen: &mut dyn Pen, c: Pos2, r: f32, n: usize, petal: Color32, heart: C
         leaf(pen, c, c + vec2(t.cos(), t.sin()) * r, r * 0.27, petal);
     }
     pen.circle(c, r * 0.28, heart, None);
+}
+
+/// Zeichen Nr. `k` eines Designs mit Tieren.
+pub(super) fn animal_thing(i: &mut Ink, o: Animals, k: usize, tint: Color32) {
+    let kind = match o {
+        Animals::Henhouse => Head::Chick,
+        Animals::Pigs => Head::Pig,
+        Animals::Cows => return bell(i.pen, i.c, i.r * 0.92),
+        Animals::Farm => Head::ALL[k % 6],
+    };
+    head(i.pen, kind, i.c, i.r, tint);
 }
 
 impl Scene<'_> {
@@ -118,20 +130,14 @@ impl Scene<'_> {
                 let (z, r) = (self.z, p.r);
                 let h = r.height().min(46.0 * z);
                 let out = if p.left { 1.0 } else { -1.0 };
-                let kind = match o {
-                    Animals::Henhouse => Head::Chick,
-                    Animals::Pigs => Head::Pig,
-                    _ => Head::ALL[self.nearest(p.fill, 6)],
-                };
-                if let (Some(f), Head::Pig) = (p.fill, kind) {
+                if let (Some(f), Animals::Pigs) = (p.fill, o) {
                     // Ringelschwanz am anderen Ende
                     let q = pos2(if p.left { r.left() } else { r.right() } + out * r.height() * 0.22, r.top() + r.height() * 0.14);
                     let tail: Vec<Pos2> = (0..=26).map(|k| k as f32 / 26.0).map(|t| q + vec2(-out * (t * 9.0 + 3.4 * (t * 10.0).sin()), -t * 6.0 - 3.4 * (1.0 - (t * 10.0).cos())) * z).collect();
                     pen.polyline(&tail, 2.3 * z, mix(f, Color32::from_rgb(0xc0, 0x50, 0x68), 0.4), false);
                 }
                 self.pill(pen, p);
-                let k = h * 0.6;
-                head(pen, kind, p.stem(-k * 0.32), k, p.fill.unwrap_or(self.theme.background));
+                self.badge(pen, Motif::Animals(o), p, h * 0.6, 0.32);
             }
         }
     }
@@ -285,8 +291,7 @@ impl Scene<'_> {
         }
         p.stroke(pen);
         // die Astfarbe trägt der Riemen, der die Glocke hält
-        let k = h * 0.5;
-        bell(pen, p.stem(-k * 0.35), k);
+        self.badge(pen, Motif::Animals(Animals::Cows), p, h * 0.54, 0.35);
     }
 
     /// Rote Scheune mit Dach und Heuluke.

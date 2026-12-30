@@ -3,6 +3,7 @@
 //! Bildschirm, SVG, PDF und PNG gleich aussehen.
 
 use super::*;
+use mindfrei_core::edraw::things::Pick;
 use mindfrei_core::edraw::own::{Animals, Food, Motif, Office, Plan, Season, Snack};
 use std::f32::consts::{PI, TAU};
 
@@ -16,6 +17,8 @@ mod food;
 mod animals;
 mod snacks;
 mod seasons;
+mod things;
+pub(in crate::app) use things::draw_thing;
 mod ideas;
 mod ink;
 mod worlds;
@@ -34,6 +37,8 @@ pub(super) struct Plate {
     pub depth: usize,
     /// liegt links vom Elternpunkt
     pub left: bool,
+    /// Motiv am Punkt
+    pub pick: Pick,
 }
 
 impl Plate {
@@ -137,9 +142,13 @@ impl Scene<'_> {
 
     /// Fläche, die das Bild eines Punkts braucht: Deckel, Stiel oder Sockel der Mitte und die Zeichen
     /// der Hauptäste ragen über den Punkt hinaus.
-    pub(super) fn motif_reach(&self, r: Rect, depth: usize) -> Rect {
+    pub(super) fn motif_reach(&self, r: Rect, id: NodeId, depth: usize) -> Rect {
+        if depth > 1 {
+            let own = mindfrei_core::edraw::things::pick(self.map, id).thing.is_some();
+            return if own { r.expand2(vec2(r.height().min(46.0 * self.z) * 1.2, 6.0 * self.z)) } else { r };
+        }
         if depth > 0 {
-            let marked = depth == 1 && matches!(self.motif(), Some(Motif::Snack(_) | Motif::Season(_) | Motif::Idea(_) | Motif::World(_)));
+            let marked = depth == 1 && matches!(self.motif(), Some(Motif::Food(_) | Motif::Animals(_) | Motif::Snack(_) | Motif::Season(_) | Motif::Idea(_) | Motif::World(_)));
             return if marked { r.expand2(vec2(24.0, 8.0) * self.z) } else { r };
         }
         let (w, h, z) = (r.width(), r.height(), self.z);

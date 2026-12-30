@@ -206,6 +206,8 @@ pub const P_LINE: &str = "MINDFREI_LINE";
 pub const P_FILL: &str = "MINDFREI_FILL";
 pub const P_ATTACH: &str = "MINDFREI_ATTACH";
 pub const P_SHAPE: &str = "MINDFREI_SHAPE";
+/// Motiv am Punkt (siehe [`crate::edraw::things`]), „none“ = ohne Bild
+pub const P_MOTIF: &str = "MINDFREI_MOTIF";
 /// Zeilenabstand (Faktor, 1 = normal)
 pub const P_LINE_SPACING: &str = "MINDFREI_LINE_SPACING";
 /// Art der Unterstreichung; nur, wenn sie keine einfache Linie ist

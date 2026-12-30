@@ -30,7 +30,7 @@ pub(super) fn drop(pen: &mut dyn Pen, c: Pos2, d: egui::Vec2, r: f32, col: Color
 }
 
 /// Zitrusscheibe mit `n` Spalten, Farbe des Fruchtfleischs `col`.
-pub(super) fn slice(pen: &mut dyn Pen, c: Pos2, r: f32, col: Color32, n: usize, turn: f32) {
+pub(in super::super) fn slice(pen: &mut dyn Pen, c: Pos2, r: f32, col: Color32, n: usize, turn: f32) {
     let pith = mix(col, Color32::WHITE, 0.86);
     pen.circle(c, r, mix(col, Color32::BLACK, 0.12), None);
     pen.circle(c, r * 0.89, pith, None);

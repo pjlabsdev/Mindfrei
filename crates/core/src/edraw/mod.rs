@@ -9,6 +9,7 @@
 mod data;
 pub mod mode;
 pub mod own;
+pub mod things;
 
 use crate::model::{LineStyle, Shape};
 use crate::theme::Theme;

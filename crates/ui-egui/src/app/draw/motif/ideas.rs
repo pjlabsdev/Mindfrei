@@ -320,27 +320,7 @@ impl Scene<'_> {
         }
         self.pill(pen, p);
         let r = p.r.height().min(46.0 * self.z) * 0.62;
-        let kind = self.nearest(p.fill, 6);
-        let i = &mut Ink { pen, c: p.stem(-r * 0.4), r };
-        match o {
-            Idea::Easter => feast_things::easter(i, kind),
-            Idea::Christmas => feast_things::christmas(i, kind),
-            Idea::Wedding => feast_things::wedding(i, kind),
-            Idea::Party => feast_things::party(i, kind),
-            Idea::Concert => show_things::concert(i, kind),
-            Idea::Festival => show_things::festival(i, kind),
-            Idea::Hiking => outing_things::hiking(i, kind),
-            Idea::Mountains => outing_things::mountains(i, kind),
-            Idea::Travel => outing_things::travel(i, kind),
-            Idea::Seaside => outing_things::seaside(i, kind),
-            Idea::Sunrise => outing_things::sunrise(i, kind),
-            Idea::Sunset => outing_things::sunset(i, kind),
-            Idea::Church => place_things::church(i, kind),
-            Idea::Mosque => place_things::mosque(i, kind),
-            Idea::City => place_things::city(i, kind),
-            Idea::Countryside => place_things::countryside(i, kind),
-            Idea::River => place_things::river(i, kind),
-        }
+        self.badge(pen, Motif::Idea(o), p, r, 0.4);
     }
 
     /// Halbe Höhe des Inhalts der Mitte auf dem Bildschirm; Bilder lassen diesen Streifen frei.
@@ -348,5 +328,28 @@ impl Scene<'_> {
         let id = self.map.root;
         let (_, high) = super::super::with_node_font(self.map, id, || super::super::node_size::content_size(self.map, id, 0, &(self.lines)(id), self.text_w, self.images));
         high * self.z / 2.0
+    }
+}
+
+/// Zeichen Nr. `kind` eines Designs.
+pub(super) fn idea_thing(i: &mut Ink, o: Idea, kind: usize) {
+    match o {
+        Idea::Easter => feast_things::easter(i, kind),
+        Idea::Christmas => feast_things::christmas(i, kind),
+        Idea::Wedding => feast_things::wedding(i, kind),
+        Idea::Party => feast_things::party(i, kind),
+        Idea::Concert => show_things::concert(i, kind),
+        Idea::Festival => show_things::festival(i, kind),
+        Idea::Hiking => outing_things::hiking(i, kind),
+        Idea::Mountains => outing_things::mountains(i, kind),
+        Idea::Travel => outing_things::travel(i, kind),
+        Idea::Seaside => outing_things::seaside(i, kind),
+        Idea::Sunrise => outing_things::sunrise(i, kind),
+        Idea::Sunset => outing_things::sunset(i, kind),
+        Idea::Church => place_things::church(i, kind),
+        Idea::Mosque => place_things::mosque(i, kind),
+        Idea::City => place_things::city(i, kind),
+        Idea::Countryside => place_things::countryside(i, kind),
+        Idea::River => place_things::river(i, kind),
     }
 }

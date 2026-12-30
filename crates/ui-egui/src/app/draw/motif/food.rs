@@ -4,7 +4,7 @@
 use super::*;
 
 mod backdrop;
-mod things;
+pub(super) mod things;
 mod vegetables;
 use things::*;
 
@@ -91,10 +91,7 @@ impl Scene<'_> {
                 let (z, r) = (self.z, p.r);
                 let y = r.top() + r.height() * 0.17;
                 pen.polyline(&[pos2(r.left() + r.height() * 0.9, y), pos2(r.right() - r.height() * 0.55, y)], 1.5 * z, mix(f, Color32::WHITE, 0.55), false);
-                // Scheibe zur Mitte hin
-                let k = (r.height() * 0.56).min(22.0 * z);
-                let c = p.stem(-k * 0.35);
-                slice(pen, c, k, f, 9, 0.35);
+                self.badge(pen, Motif::Food(o), p, r.height().min(40.0 * z) * 0.6, 0.35);
             }
             Food::Chalkboard => self.sign(pen, p),
             Food::Table if root => self.plate_setting(pen, p),
