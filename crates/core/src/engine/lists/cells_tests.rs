@@ -88,3 +88,16 @@ fn a_cut_off_clipboard_does_no_harm() {
     }
     is_list("a", Some("<ul><li>a<ä"));
 }
+
+#[test]
+fn borders_come_along() {
+    use crate::table::{Edge, LineKind};
+    let t = html_table("<style>td{border:none}.a{border-bottom:1.5pt solid #c00000}</style><table><tr><td class=a>a</td><td class=a>b</td></tr><tr><td>1</td><td>2</td></tr></table>").unwrap();
+    assert!(matches!(t.fmt.edge_h(1, 1, 2, 2), Edge::Line(l) if (l.kind, l.width, l.color.as_str()) == (LineKind::Solid, 1.5, "#c00000")));
+    assert!(matches!(t.fmt.edge_v(0, 1, 2, 2), Edge::None));
+    // ohne eine einzige Linie, und mit dem gewöhnlichen Gitter aus Word, gilt das Design
+    for style in ["border:none", "border:solid windowtext 1.0pt"] {
+        let t = html_table(&format!("<table><tr><td style='{style}'>a</td><td style='{style}'>b</td></tr></table>")).unwrap();
+        assert!(t.fmt.lines_h.is_empty() && t.fmt.lines_v.is_empty(), "{style}");
+    }
+}

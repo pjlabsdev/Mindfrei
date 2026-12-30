@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::engine::Look;
-use crate::table::{CellFmt, HAlign, Options, VAlign, MAX_COLS, MAX_ROWS};
+use crate::table::{CellFmt, Edges, HAlign, Options, VAlign, MAX_COLS, MAX_ROWS};
 
 /// Eine Zelle, wie sie in der Datei steht.
 struct Cell<'a> {
@@ -44,6 +44,14 @@ fn halign(v: &str) -> Option<HAlign> {
     }
 }
 
+/// Wofür ein Teil der Vorlage gilt: die Tabelle, eine Zeile (auch ein Band) oder eine Spalte.
+#[derive(Clone, Copy, PartialEq)]
+pub(super) enum Reach {
+    All,
+    Row,
+    Col,
+}
+
 /// Vorlage der Tabelle und welche ihrer Teile gelten.
 struct Dress<'a> {
     /// die Vorlage und die, auf denen sie aufbaut, die unterste zuerst
@@ -75,33 +83,37 @@ impl<'a> Dress<'a> {
         self.on[k] && look.heavy()
     }
 
-    /// Was die Vorlage einer Zelle gibt; `end`: ihre letzte Spalte.
-    fn cell(&self, (r, c): (usize, usize), end: usize, rows: usize, cols: usize) -> Dressed {
+    /// Was von der Vorlage für eine Zelle gilt, das Unterste zuerst; `end`: ihre letzte Spalte.
+    fn layers(&self, (r, c): (usize, usize), end: usize, rows: usize, cols: usize) -> Vec<(&'a El, Reach)> {
         let at = [r == 0, r + 1 == rows, c == 0, end + 1 == cols].iter().zip(self.on).map(|(a, on)| *a && on).collect::<Vec<_>>();
-        let mut d = Dressed::default();
-        let mut put = |e: &El| {
-            if let Some(r) = e.child("rPr") {
-                d.look.word(r);
-            }
-            d.ground = fill(e.child("tcPr")).or(d.ground.take());
-            d.align = side(e.child("pPr")).or(d.align);
-        };
-        self.styles.iter().for_each(|s| put(s));
+        let mut out: Vec<(&El, Reach)> = self.styles.iter().map(|s| (*s, Reach::All)).collect();
         // ganz unten die Bänder der Spalten, ganz oben die erste und die letzte Zeile
         let second = |i: usize, head: bool| (i + usize::from(!head)).is_multiple_of(2);
         if self.bands.1 && !at.contains(&true) {
-            self.part(if second(c, self.on[2]) { "band2Vert" } else { "band1Vert" }).for_each(&mut put);
+            out.extend(self.part(if second(c, self.on[2]) { "band2Vert" } else { "band1Vert" }).map(|e| (e, Reach::Col)));
         }
         if self.bands.0 && !at[0] && !at[1] {
-            self.part(if second(r, self.on[0]) { "band2Horz" } else { "band1Horz" }).for_each(&mut put);
+            out.extend(self.part(if second(r, self.on[0]) { "band2Horz" } else { "band1Horz" }).map(|e| (e, Reach::Row)));
         }
         for k in [3, 2, 1, 0] {
             if at[k] {
-                self.part(PARTS[k].0).for_each(&mut put);
+                out.extend(self.part(PARTS[k].0).map(|e| (e, if k < 2 { Reach::Row } else { Reach::Col })));
             }
         }
-        d
+        out
     }
+}
+
+fn dressed(layers: &[(&El, Reach)]) -> Dressed {
+    let mut d = Dressed::default();
+    for (e, _) in layers {
+        if let Some(r) = e.child("rPr") {
+            d.look.word(r);
+        }
+        d.ground = fill(e.child("tcPr")).or(d.ground.take());
+        d.align = side(e.child("pPr")).or(d.align);
+    }
+    d
 }
 
 impl Doc {
@@ -174,10 +186,17 @@ impl Doc {
 
         let dress = Dress::new(self, t);
         let (all, base) = (rows.len(), self.base(&self.normal));
+        let mut lines = Edges::default();
         let dressed: Vec<Dressed> = found_cells
             .iter()
             .map(|c| {
-                let mut d = dress.cell((c.row, c.col), c.col + c.cols - 1, all, cols);
+                let layers = dress.layers((c.row, c.col), c.col + c.cols - 1, all, cols);
+                let ends = [c.row == 0, c.row + 1 == all, c.col == 0, c.col + c.cols == cols];
+                lines.cell((c.row, c.col), (1, c.cols), false, &edges::given(&layers, t.child("tblPr"), ends));
+                if let Some(own) = edges::own(c.tc.child("tcPr")) {
+                    lines.cell((c.row, c.col), (1, c.cols), true, &own);
+                }
+                let mut d = dressed(&layers);
                 rows[c.row][c.col] = self.cell(c.tc, &mut d);
                 d
             })
@@ -200,6 +219,7 @@ impl Doc {
                 for (c, d) in found_cells.iter().zip(&dressed).filter(|(c, _)| !c.down && here.contains(&c.row)) {
                     c.put(&mut t, c.row - from, d, base);
                 }
+                lines.put(&mut t, from, 0.5, true);
                 t
             })
             .collect()

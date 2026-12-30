@@ -6,6 +6,7 @@ use crate::import::{parse_xml, El};
 use crate::table::Table;
 use std::collections::HashMap;
 
+mod edges;
 mod looks;
 mod notes;
 mod tables;

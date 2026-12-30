@@ -2,7 +2,7 @@
 
 use super::look::{ground, size, Open};
 use super::*;
-use crate::table::{HAlign, Table, MAX_COLS, MAX_ROWS};
+use crate::table::{Edges, HAlign, Sides, Table, MAX_COLS, MAX_ROWS};
 
 struct Cell {
     row: usize,
@@ -13,6 +13,7 @@ struct Cell {
     look: Option<Look>,
     fill: Option<String>,
     align: Option<HAlign>,
+    lines: Sides,
 }
 
 /// Regeln aus `<style>`: Excel schreibt das Format jeder Zelle in eine Klasse.
@@ -158,7 +159,7 @@ fn cells(html: &str, rules: &Rules) -> Option<Vec<Cell>> {
                 let head = if name == "th" { "font-weight:bold;" } else { "" };
                 open.tag(&name, &format!("{name} style=\"{head}{style}\""));
                 let align = align(&style, tag).or((name == "th").then_some(HAlign::Center));
-                out.push(Cell { row, col, span, text: String::new(), look: None, fill: fill(&style, tag).or(line_fill.clone()), align });
+                out.push(Cell { row, col, span, text: String::new(), look: None, fill: fill(&style, tag).or(line_fill.clone()), align, lines: super::borders::sides(&style) });
                 inside = true;
                 col += span.1;
             }
@@ -188,7 +189,9 @@ pub fn html_table(html: &str) -> Option<Table> {
 
     let mut top = cells.iter().filter(|c| c.row == 0).filter_map(|c| c.look.as_ref()).peekable();
     t.fmt.options.header = top.peek().is_some() && top.all(Look::heavy);
+    let mut lines = Edges::default();
     for c in &mut cells {
+        lines.cell((c.row, c.col), c.span, true, &c.lines);
         t.cells[c.row][c.col] = crate::model::clean_text(c.text.trim()).to_string();
         let (h, w) = (c.span.0.min(rows - c.row), c.span.1);
         if h * w > 1 {
@@ -205,6 +208,8 @@ pub fn html_table(html: &str) -> Option<Table> {
             t.fmt.fills.push((c.row, c.col, g));
         }
     }
+    // Excel sagt auch bei gewöhnlichen Zellen, dass sie keine Linien haben
+    lines.put(&mut t, 0, 1.0, false);
     Some(t)
 }
 
