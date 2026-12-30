@@ -6,7 +6,10 @@ use crate::app::{icons::Icon, syslook::icon_item};
 use mindfrei_core::engine::Part;
 use std::sync::Arc;
 
+mod files;
 mod rich;
+#[cfg(test)]
+pub(super) use files::{set_copied, Keys};
 #[cfg(test)]
 pub(super) use rich::{last_html, set_html};
 
@@ -21,6 +24,9 @@ pub(super) struct ClipState {
     pub(super) image: Option<[usize; 2]>,
     /// HTML zum fremden Text, der gerade eingefügt wird: Darin stehen die Ebenen einer Liste
     pub(super) html: Option<String>,
+    keys: files::Keys,
+    /// Einfügen gedrückt, aber es kam weder Text noch Bild
+    swallowed: bool,
 }
 
 /// Angeforderter Inhalt der System-Zwischenablage.
@@ -154,6 +160,7 @@ impl Mindfrei {
 
     /// Antwort auf [`Self::request_paste`] abholen; bleibt sie aus, gilt die eigene Zwischenablage.
     pub(super) fn poll_paste(&mut self, ctx: &egui::Context) {
+        self.clip.swallowed = self.clip.keys.swallowed(ctx);
         let Some(mut w) = self.clip.wait.take() else { return };
         let got = take_paste(ctx);
         if got.is_none() && w.frames < WAIT_FRAMES {
@@ -193,6 +200,10 @@ impl Mindfrei {
         }
         if let Some(p) = take_paste(ctx) {
             self.paste(Some(p), None);
+        } else if std::mem::take(&mut self.clip.swallowed) {
+            if let Some(files) = files::pictures(None) {
+                self.paste_pictures(&files);
+            }
         }
     }
 
@@ -210,6 +221,15 @@ impl Mindfrei {
             return;
         }
         self.commit_edit();
+        let text = match &p {
+            Some(Pasted::Text(t)) => Some(t.as_str()),
+            _ => None,
+        };
+        if how != Some("text") && !matches!(p, Some(Pasted::Image(_))) {
+            if let Some(files) = files::pictures(text) {
+                return self.paste_pictures(&files);
+            }
+        }
         let own = self.s.clipboard.is_some()
             && match &p {
                 None => true,
@@ -281,13 +301,12 @@ impl Mindfrei {
         let _ = img;
     }
 
-    /// Eingebettetes Bild an den ausgewählten Punkt hängen, wie in den Einstellungen gewählt.
-    #[cfg(not(target_arch = "wasm32"))]
+    /// Bild (eingebettet oder als Datei) an den ausgewählten Punkt hängen, wie in den Einstellungen gewählt.
     pub(super) fn insert_image(&mut self, made: Result<String, String>) {
         match made {
-            Ok(uri) => {
+            Ok(file) => {
                 let child = self.beh.paste_image == behaviour::PasteImage::Child;
-                if self.exec("edit.pasteImage", json!({"file": uri, "child": child})).is_some() {
+                if self.exec("edit.pasteImage", json!({"file": file, "child": child})).is_some() {
                     self.status = "Bild eingefügt".into();
                     self.center_on = Some(self.s.sel);
                 }

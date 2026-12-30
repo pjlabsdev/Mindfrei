@@ -253,3 +253,111 @@ fn tables_from_other_programs_keep_their_look() {
     assert!(plain.cells == t.cells && plain.fmt.is_empty());
     clipboard_ui::set_html(None);
 }
+
+/// Drei Bilddateien und ein PDF in einem eigenen Ordner.
+fn copied_files(name: &str) -> (PathBuf, Vec<PathBuf>, PathBuf) {
+    let dir = std::env::temp_dir().join(format!("mindfrei-kopiert-{name}-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    // „Übersicht“ mit zwei Zeichen für das Ü, wie in Pfaden auf dem Mac
+    let files: Vec<PathBuf> = ["U\u{308}bersicht 1.png", "b.PNG", "c.png"].iter().map(|n| dir.join(n)).collect();
+    for (n, f) in files.iter().enumerate() {
+        image::RgbImage::from_pixel(4, 3, image::Rgb([n as u8 * 80, 0, 0])).save(f).unwrap();
+    }
+    let pdf = dir.join("Bericht.pdf");
+    std::fs::write(&pdf, "x").unwrap();
+    (dir, files, pdf)
+}
+
+#[test]
+fn copied_picture_files_become_pictures() {
+    use super::clipboard_ui::set_copied;
+    let (dir, files, pdf) = copied_files("bilder");
+    let (mut a, id) = sample();
+    let paste = |a: &mut Mindfrei, t: &str| drop(keys(a, egui::Event::Paste(t.into())));
+    // Finder: eine Datei, daneben ihr Name als Text
+    set_copied(Some(files[..1].to_vec()));
+    paste(&mut a, "Übersicht 1.png");
+    assert!(a.s.map.nodes[id].image.as_deref().is_some_and(|i| i.starts_with("data:image/")), "Bild im gewählten Thema");
+    // mehrere: Der Mac nennt nur die erste
+    set_copied(Some(files.clone()));
+    a.s.sel = a.s.map.root;
+    let children = |a: &Mindfrei| a.s.map.nodes[a.s.map.root].children.clone();
+    let (before, undo) = (children(&a).len(), a.s.undo.len());
+    paste(&mut a, "Übersicht 1");
+    let new = children(&a).split_off(before);
+    assert!(new.len() == 3 && new.iter().all(|&c| a.s.map.nodes[c].image.is_some()));
+    assert_eq!(a.s.undo.len(), undo + 1);
+    // Menüband, wenn das System gar keinen Text hat (Explorer): vor dem selbst Kopierten
+    a.s.sel = id;
+    a.run("edit.copy");
+    a.s.sel = a.s.map.root;
+    a.run("edit.paste");
+    for _ in 0..6 {
+        frame(&mut a, vec![], Modifiers::NONE);
+    }
+    assert_eq!(children(&a).len(), before + 6);
+    // anderer Text, „Nur Text“ und andere Dateien: wie bisher Text
+    super::clipboard_ui::set_html(None);
+    let last = |a: &Mindfrei| a.s.map.nodes[last_child(a)].clone();
+    a.s.sel = a.s.map.root;
+    paste(&mut a, "Eine Bildunterschrift");
+    assert!(last(&a).text == "Eine Bildunterschrift" && last(&a).image.is_none());
+    a.s.sel = a.s.map.root;
+    a.run("edit.paste.text");
+    paste(&mut a, "c.png");
+    assert!(last(&a).text == "c.png" && last(&a).image.is_none());
+    set_copied(Some(vec![files[2].clone(), pdf]));
+    a.s.sel = a.s.map.root;
+    paste(&mut a, "c.png");
+    assert!(last(&a).text == "c.png" && last(&a).image.is_none());
+    // Wayland: nur der Text mit den Adressen
+    set_copied(None);
+    let uri = |f: &PathBuf| format!("file://{}", f.display());
+    if cfg!(unix) {
+        let before = children(&a).len();
+        a.s.sel = a.s.map.root;
+        paste(&mut a, &format!("{}\n{}", uri(&files[0]), files[1].display()));
+        assert!(children(&a).len() == before + 2 && last(&a).image.is_some());
+    }
+    a.s.sel = a.s.map.root;
+    paste(&mut a, "/gibt/es/nicht.png");
+    assert!(last(&a).text == "/gibt/es/nicht.png" && last(&a).image.is_none());
+    set_copied(Some(Vec::new()));
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+/// Im Explorer kopierte Dateien: egui verschluckt Strg+V, nur das Loslassen kommt an.
+#[test]
+fn ctrl_v_without_an_answer_still_finds_copied_pictures() {
+    use super::clipboard_ui::set_copied;
+    let (dir, files, _) = copied_files("explorer");
+    let (mut a, _) = sample();
+    let v = |pressed| egui::Event::Key { key: Key::V, physical_key: None, pressed, repeat: false, modifiers: Modifiers::NONE };
+    let count = |a: &Mindfrei| a.s.map.nodes[a.s.map.root].children.len();
+    let before = count(&a);
+    a.s.sel = a.s.map.root;
+    // nichts kopiert
+    keys(&mut a, v(false));
+    assert_eq!(count(&a), before);
+    set_copied(Some(files));
+    keys(&mut a, v(false));
+    assert_eq!(count(&a), before + 3);
+    // beantwortetes Einfügen und die Taste ohne Strg zählen nicht
+    a.s.sel = a.s.map.root;
+    keys(&mut a, egui::Event::Paste("Text".into()));
+    keys(&mut a, v(false));
+    assert_eq!(count(&a), before + 4);
+    a.s.sel = a.s.map.root;
+    let mut heard = super::clipboard_ui::Keys::default();
+    let ctx = egui::Context::default();
+    let focus = egui::Event::WindowFocused(true);
+    // gleich nach dem Wechsel ins Fenster zählt es nicht, später schon
+    for (time, events, want) in [(1.0, vec![v(true)], false), (1.1, vec![v(false)], false), (2.0, vec![focus], false), (2.1, vec![v(false)], false), (3.0, vec![v(false)], true)] {
+        let mut got = false;
+        let mut out = ctx.run_ui(egui::RawInput { time: Some(time), events, ..Default::default() }, |ui| got = heard.swallowed(ui.ctx()));
+        out.textures_delta.clear();
+        assert_eq!(got, want);
+    }
+    set_copied(Some(Vec::new()));
+    std::fs::remove_dir_all(dir).unwrap();
+}

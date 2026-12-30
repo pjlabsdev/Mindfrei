@@ -119,6 +119,10 @@ Symbole und Vorlagen sind im Code eigens gestaltet.
 Übernommene Ideen und Code-Muster: Menüband, Titelleiste, KeyTips, Farbpalette, Befehls-Engine und
 Update-Ablauf nach [GridCraft](https://github.com/storytold/gridcraft) und
 [craft-libs](https://github.com/storytold/craft-libs) (MIT OR Apache-2.0).
+`crates/native-crash` (Absturzbericht bei Fehlern in Treibern und Systembibliotheken) ist fast unverändert
+`craft-native-crash` aus craft-libs. Das Einfügen kopierter Bilddateien folgt
+[WordCraft](https://github.com/storytold/wordcraft), die sichtbare Zwischendatei beim Speichern
+`craft-cloud-local` aus craft-libs (alle MIT OR Apache-2.0).
 
 Die 74 Cliparts (`media::CLIPARTS`, gezeichnet in `crates/ui-egui/src/app/draw.rs`), die Vorlagen
 (`crates/core/src/templates.rs`), Füllmuster und Symbole und der Formelsatz

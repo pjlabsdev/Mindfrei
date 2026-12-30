@@ -17,6 +17,7 @@ getrandom.workspace = true
 log = { version = "0.4", features = ["std"] }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+mindfrei-native-crash.workspace = true
 rfd.workspace = true
 # Kopieren mit Text und HTML zugleich (egui kann nur Text; ist über egui ohnehin dabei)
 arboard = { version = "3.7", default-features = false }
