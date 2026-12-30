@@ -287,7 +287,7 @@ Ein **Callout** ist eine Sprechblase am Punkt für kurze Hinweise. Callouts beko
 - **Einfügen und löschen:** das ⊕ am Rand der Tabelle, ein Rechtsklick oder das Register **Tabellenlayout**. Die Rücktaste löscht markierte ganze Zeilen oder Spalten, `Entf` leert nur die Zellen.
 - **Gestalten:** Solange eine Tabelle ausgewählt ist, gibt es das Register **Tabellenentwurf** mit Formatvorlagen, Schattierung und Rahmen. Fett, Kursiv, Unterstrichen, Schriftgröße, Farbe und Ausrichtung im Register Start gelten für die markierten Zellen. Derselbe Eintrag im Menü **Rahmen** nimmt eine Linie auch wieder weg.
 - **Zeilen verschieben:** `Alt+Umschalt+↑` und `Alt+Umschalt+↓` (Mac: `⌃⇧↑`, `⌃⇧↓`) schieben die Zeile, in der Sie stehen, oder die markierten Zeilen nach oben oder unten. `F4` wiederholt den letzten Schritt an den Zellen, in denen Sie stehen. `Umschalt+Bild↓` markiert bis zum Ende der Spalte, `Alt+Umschalt+Ende` bis zum Ende der Zeile. Ein falsch geschriebenes Wort in einer Zelle ist rot unterstrichen; Rechtsklick oder `Umschalt+F10` zeigt Vorschläge.
-- **Rechnen:** **Tabellenlayout › Formel**, zum Beispiel `=SUM(ABOVE)` oder `=B2*C2`. `F9` rechnet neu.
+- **Rechnen:** **Tabellenlayout › Formel**, zum Beispiel `=SUM(ABOVE)` oder `=B2*C2`. `F9` rechnet neu. Bedingungen gehen wie in Word: `=IF(B2>100;5;0)` setzt 5 ein, wenn in B2 mehr als 100 steht, und `=WENN(…)` tut dasselbe.
 
 > `Esc` verlässt die Tabelle und wählt wieder den Punkt aus.
 

@@ -30,7 +30,7 @@ pub use cell::*;
 pub use convert::*;
 pub(crate) use edges::{Edges, Sides};
 pub use fmt::*;
-pub use formula::{cell_name, eval as eval_formula, FUNCTIONS as FORMULA_FUNCTIONS};
+pub use formula::{cell_name, eval as eval_formula, sample as formula_sample, FUNCTIONS as FORMULA_FUNCTIONS};
 pub use numbers::*;
 pub use styles::*;
 

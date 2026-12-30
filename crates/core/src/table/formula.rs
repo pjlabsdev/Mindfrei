@@ -5,9 +5,37 @@
 
 use super::*;
 
-/// Funktionen: Kennung, deutscher Name
-pub const FUNCTIONS: [(&str, &str); 9] =
-    [("SUM", "SUMME"), ("AVERAGE", "MITTELWERT"), ("COUNT", "ANZAHL"), ("MAX", "MAX"), ("MIN", "MIN"), ("PRODUCT", "PRODUKT"), ("ROUND", "RUNDEN"), ("ABS", "ABS"), ("INT", "GANZZAHL")];
+/// Funktionen: Kennung, deutscher Name. Die ersten fünf versteht auch Excel über einen Bereich.
+pub const FUNCTIONS: [(&str, &str); 15] = [
+    ("SUM", "SUMME"),
+    ("AVERAGE", "MITTELWERT"),
+    ("COUNT", "ANZAHL"),
+    ("MAX", "MAX"),
+    ("MIN", "MIN"),
+    ("PRODUCT", "PRODUKT"),
+    ("ROUND", "RUNDEN"),
+    ("ABS", "ABS"),
+    ("INT", "GANZZAHL"),
+    ("IF", "WENN"),
+    ("AND", "UND"),
+    ("OR", "ODER"),
+    ("NOT", "NICHT"),
+    ("MOD", "REST"),
+    ("SIGN", "VORZEICHEN"),
+];
+
+/// Was das Formelfenster für eine Funktion einsetzt: ein Beispiel, das zeigt, was in die Klammer gehört.
+pub fn sample(f: &str) -> String {
+    let inside = match f {
+        "IF" => "A1>0;1;0",
+        "AND" | "OR" => "A1>0;B1>0",
+        "NOT" => "A1>0",
+        "MOD" => "A1;2",
+        "SIGN" => "A1",
+        _ => "ABOVE",
+    };
+    format!("{f}({inside})")
+}
 
 /// Name einer Zelle (A1).
 pub fn cell_name(r: usize, c: usize) -> String {
@@ -40,16 +68,27 @@ struct Parser<'a> {
     depth: usize,
     /// deutsche Schreibweise in den gelesenen Zellen
     de: bool,
+    /// Kommas trennen nur Angaben, auch zwischen zwei Ziffern
+    commas: bool,
 }
 
 /// Formel in der Zelle `at` ausrechnen. Zweiter Wert: deutsche Schreibweise der Zahlen.
+/// Geht sie mit Dezimalkomma nicht auf, trennen die Kommas Angaben wie im englischen Word: `=IF(A1>5,10,0)`.
 pub fn eval(t: &Table, at: (usize, usize), formula: &str) -> Result<(f64, bool)> {
+    let first = read(t, at, formula, false);
+    if first.is_ok() || !formula.contains(',') || formula.contains(';') {
+        return first;
+    }
+    read(t, at, formula, true).or(first)
+}
+
+fn read(t: &Table, at: (usize, usize), formula: &str, commas: bool) -> Result<(f64, bool)> {
     let src = formula.trim().trim_start_matches('=').to_uppercase();
     if src.trim().is_empty() {
         return Err("die Formel ist leer".into());
     }
-    let mut p = Parser { src: src.chars().collect(), i: 0, t, at, depth: 0, de: false };
-    let v = p.sum()?;
+    let mut p = Parser { src: src.chars().collect(), i: 0, t, at, depth: 0, de: false, commas };
+    let v = p.compared()?;
     p.space();
     if p.i < p.src.len() {
         return Err(format!("die Formel ist ab „{}“ nicht verständlich", p.src[p.i..].iter().collect::<String>()));
@@ -57,7 +96,7 @@ pub fn eval(t: &Table, at: (usize, usize), formula: &str) -> Result<(f64, bool)>
     if !v.is_finite() {
         return Err("die Formel teilt durch null oder wird zu groß".into());
     }
-    let de = p.de || formula.chars().zip(formula.chars().skip(1)).any(|(a, b)| a == ',' && b.is_ascii_digit());
+    let de = p.de || !commas && formula.chars().zip(formula.chars().skip(1)).any(|(a, b)| a == ',' && b.is_ascii_digit());
     Ok((v, de))
 }
 
@@ -73,6 +112,28 @@ impl Parser<'_> {
         let hit = self.src.get(self.i) == Some(&c);
         self.i += usize::from(hit);
         hit
+    }
+
+    /// Vergleich wie in Word: 1, wenn er stimmt, sonst 0. Ohne Vergleichszeichen der Wert selbst.
+    fn compared(&mut self) -> Result<f64> {
+        let a = self.sum()?;
+        let op = ["<=", ">=", "<>", "=", "<", ">"].into_iter().find(|op| {
+            self.space();
+            op.chars().enumerate().all(|(k, c)| self.src.get(self.i + k) == Some(&c))
+        });
+        let Some(op) = op else { return Ok(a) };
+        self.i += op.len();
+        let b = self.sum()?;
+        // 0,1 + 0,2 ist 0,3, auch wenn der Rechner es knapp verfehlt
+        let same = a == b || (a - b).abs() <= 1e-14 * a.abs().max(b.abs());
+        Ok(f64::from(match op {
+            "=" => same,
+            "<>" => !same,
+            "<=" => a < b || same,
+            ">=" => a > b || same,
+            "<" => a < b && !same,
+            _ => a > b && !same,
+        }))
     }
 
     fn sum(&mut self) -> Result<f64> {
@@ -141,7 +202,7 @@ impl Parser<'_> {
 
     fn atom(&mut self) -> Result<f64> {
         if self.eat('(') {
-            let v = self.sum()?;
+            let v = self.compared()?;
             return if self.eat(')') { Ok(v) } else { Err("in der Formel fehlt eine schließende Klammer".into()) };
         }
         self.space();
@@ -153,7 +214,10 @@ impl Parser<'_> {
             return Err("in der Formel fehlt ein Wert".into());
         }
         if let Some((f, _)) = FUNCTIONS.iter().find(|(a, b)| *a == w || *b == w) {
-            return self.call(f);
+            return if matches!(*f, "IF" | "AND" | "OR" | "NOT" | "MOD" | "SIGN") { self.decide(f) } else { self.call(f) };
+        }
+        if let "TRUE" | "WAHR" | "FALSE" | "FALSCH" = w.as_str() {
+            return Ok(f64::from(matches!(w.as_str(), "TRUE" | "WAHR")));
         }
         match parse_cell(&w) {
             Some((r, c)) => {
@@ -170,7 +234,7 @@ impl Parser<'_> {
             let digit_next = self.src.get(self.i + 1).is_some_and(|c| c.is_ascii_digit());
             if c.is_ascii_digit() {
                 s.push(c);
-            } else if matches!(c, ',' | '.') && digit_next && !s.contains('.') {
+            } else if (c == '.' || c == ',' && !self.commas) && digit_next && !s.contains('.') {
                 s.push('.');
             } else {
                 break;
@@ -212,6 +276,39 @@ impl Parser<'_> {
             "ABS" => first()?.abs(),
             "INT" => first()?.floor(),
             _ => round_to(first()?, v.get(1).copied().unwrap_or(0.0).clamp(-9.0, 9.0) as i32),
+        })
+    }
+
+    /// Funktionen mit fester Zahl von Angaben; jede ist ein eigener Ausdruck, leere Zellen zählen als 0.
+    fn decide(&mut self, f: &str) -> Result<f64> {
+        if !self.eat('(') {
+            return Err(format!("nach {f} fehlt die Klammer"));
+        }
+        let mut v = vec![self.compared()?];
+        while !self.eat(')') {
+            if !(self.eat(';') || self.eat(',')) {
+                return Err("in der Formel fehlt eine schließende Klammer".into());
+            }
+            v.push(self.compared()?);
+        }
+        let need = match f {
+            "IF" => 3,
+            "MOD" => 2,
+            "NOT" | "SIGN" => 1,
+            _ => v.len(),
+        };
+        if v.len() != need {
+            return Err(format!("{f} braucht andere Angaben, zum Beispiel {}", sample(f)));
+        }
+        let yes = |x: &f64| *x != 0.0;
+        Ok(match f {
+            "IF" => v[if yes(&v[0]) { 1 } else { 2 }],
+            "AND" => f64::from(v.iter().all(yes)),
+            "OR" => f64::from(v.iter().any(yes)),
+            "NOT" => f64::from(!yes(&v[0])),
+            "SIGN" => if yes(&v[0]) { v[0].signum() } else { 0.0 },
+            // wie in Excel hat der Rest das Vorzeichen des Teilers
+            _ => v[0] - v[1] * (v[0] / v[1]).floor(),
         })
     }
 
@@ -262,7 +359,7 @@ impl Parser<'_> {
             }
         }
         self.i = start;
-        out.push(self.sum()?);
+        out.push(self.compared()?);
         Ok(())
     }
 }
