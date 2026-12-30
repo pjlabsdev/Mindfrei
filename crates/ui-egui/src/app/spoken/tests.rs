@@ -52,6 +52,10 @@ fn the_selected_topic_and_notices_are_spoken() {
     p.app.s.map.nodes[id].note = "x".into();
     let first = status(&mut p);
     assert!(first.starts_with(&p.app.s.map.nodes[id].text) && first.contains("Ebene 1") && first.contains("Notiz"), "{first}");
+    let n = &mut p.app.s.map.nodes[id];
+    (n.callout, n.formula) = (Some("Achtung\nhier".into()), Some("a^2".into()));
+    let more = status(&mut p);
+    assert!(more.contains("Callout: Achtung hier") && more.contains("Formel"), "{more}");
 }
 
 #[test]

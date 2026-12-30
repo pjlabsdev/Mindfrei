@@ -115,7 +115,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             s.map.nodes[id].text = t.clone();
             Ok(json!({"text": t}))
         }),
-        cmd!("format.clear", "Formatierung löschen", ["Format", "Schrift"], None, "{id|path|find?} – Schrift, Größe, Farbe, Markierung, Hervorhebung, Zeichenabstand und Ausrichtung auf Standard", always, |s, p| {
+        cmd!("format.clear", "Formatierung löschen", ["Format", "Schrift"], None, "{id|path|find?} – Schrift, Größe, Farbe, Markierung, Hervorhebung, Zeichenabstand, Zeilenabstand und Ausrichtung auf Standard", always, |s, p| {
             let id = s.target(p)?;
             let n = &mut s.map.nodes[id];
             n.bold = false;
@@ -130,6 +130,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             n.text_color = None;
             n.background = None;
             n.align = None;
+            n.set_prop(crate::model::P_LINE_SPACING, None);
             Ok(json!({}))
         }),
         cmd!("node.callout", "Callout", ["Einfügen", "Callout"], None, "{id|path|find?, text?: string|null} – ohne text umschalten", always, |s, p| {
@@ -142,7 +143,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             };
             Ok(json!({}))
         }),
-        cmd!("format.copyFrom", "Format übertragen", ["Start", "Format"], None, "{id|path|find?: Ziel, from: id, palette?: [\"#rrggbb\"] (automatische Astfarben, Standard: Design der Map), fromAuto?/toAuto?: left|center (Ausrichtung ohne eigene Angabe)} – Schriftart, Größe (in Punkt), Fett, Kursiv, Unterstrichen, Durchgestrichen, Zeichenabstand, Ausrichtung, Text-, Ast- und Markierungsfarbe; Inhalt und Symbole bleiben", always, |s, p| {
+        cmd!("format.copyFrom", "Format übertragen", ["Start", "Format"], None, "{id|path|find?: Ziel, from: id, palette?: [\"#rrggbb\"] (automatische Astfarben, Standard: Design der Map), fromAuto?/toAuto?: left|center (Ausrichtung ohne eigene Angabe)} – Schriftart, Größe (in Punkt), Fett, Kursiv, Unterstrichen, Durchgestrichen, Zeichenabstand, Ausrichtung, Zeilenabstand, Text-, Ast- und Markierungsfarbe, Rahmen, Füllung, Astlinie, Schatten, Leuchten und Innenrand; Inhalt, Form und Symbole bleiben", always, |s, p| {
             let id = s.target(p)?;
             let from = s.node_ref(p.get("from")).map_err(|e| format!("from: {e}"))?;
             let palette: Vec<String> = match p.get("palette").and_then(Json::as_array) {

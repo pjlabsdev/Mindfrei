@@ -63,7 +63,7 @@ pub struct Condition {
     pub owners: Vec<String>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub states: Vec<State>,
-    /// Text oder Notiz enthält dies
+    /// Text oder Notiz enthält dies, auch eine Zelle, der Callout oder die Zusammenfassung
     #[serde(skip_serializing_if = "String::is_empty")]
     pub text: String,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -129,7 +129,7 @@ impl Condition {
         let icons = || self.icons.is_empty() || n.icons.iter().any(|i| self.icons.contains(i));
         let owners = || self.owners.is_empty() || n.attr(TASK_OWNER).is_some_and(|o| people(o).any(|p| self.owners.iter().any(|w| same(p, w))));
         let states = || self.states.is_empty() || self.states.iter().any(|&s| in_state(n, s, today));
-        let text = || self.text.trim().is_empty() || [&n.text, &n.note].iter().any(|t| crate::matching::contains(t, self.text.trim()));
+        let text = || self.text.trim().is_empty() || n.texts().any(|t| crate::matching::contains(t, self.text.trim()));
         let numbers = || {
             self.number.as_ref().is_none_or(|t| {
                 number(n, &t.name).is_some_and(|v| match t.op.as_str() {
@@ -182,6 +182,10 @@ mod tests {
         assert!(c(json!({"tags": ["wichtig", "x"]})) && !c(json!({"tags": ["x"]})));
         assert!(c(json!({"owners": ["alex"], "icons": ["flag"]})) && !c(json!({"owners": ["alex"], "icons": ["help"]})));
         assert!(c(json!({"number": {"name": "kosten", "op": ">", "value": 1000}})) && !c(json!({"number": {"name": "Kosten", "op": "<=", "value": 1000}})));
+        m.nodes[0].table = Some(vec![vec!["Rohr".into(), "5".into()]]);
+        (m.nodes[0].callout, m.nodes[0].summary) = (Some("Achtung".into()), Some("Fazit".into()));
+        let c = |j: serde_json::Value| Condition::from_params(&j).unwrap().holds(&m.nodes[0], 0);
+        assert!(["rohr", "achtung", "fazit"].iter().all(|t| c(json!({"text": t}))) && !c(json!({"text": "Ventil"})));
         assert!(!c(json!({})), "ohne Angabe trifft nichts zu");
         assert!(Condition::from_params(&json!({"tag": "x"})).is_err() && Condition::from_params(&json!({"icons": ["gibtsnicht"]})).is_err());
     }

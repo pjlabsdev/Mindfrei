@@ -258,11 +258,12 @@ fn differences(a: &Node, b: &Node) -> Vec<&'static str> {
         ("Formel", a.formula != b.formula),
         ("Tabelle", a.table != b.table),
         ("Callout", a.callout != b.callout),
+        ("Zusammenfassung", a.summary != b.summary),
         ("Tags", a.attr(TAGS) != b.attr(TAGS)),
         ("Aufgabe", TASK_KEYS.iter().any(|k| a.attr(k) != b.attr(k))),
         ("Kommentare", attrs(a, &|k| k == COMMENT) != attrs(b, &|k| k == COMMENT)),
         ("Attribute", attrs(a, &|k| !known(k)) != attrs(b, &|k| !known(k))),
-        ("Format", look(a) != look(b) || bold(a) != bold(b) || a.boundary != b.boundary || a.summary != b.summary || props(a) != props(b)),
+        ("Format", look(a) != look(b) || bold(a) != bold(b) || a.boundary != b.boundary || props(a) != props(b)),
     ];
     checks.into_iter().filter(|c| c.1).map(|c| c.0).collect()
 }
@@ -338,6 +339,9 @@ mod tests {
         let c = compare(&old, &s.map);
         assert_eq!(brief(&c), [(Kind::Moved, "Kosten", 0), (Kind::Changed, "Bauen", 0)]);
         assert_eq!((c[0].before.as_deref(), c[1].fields.as_slice()), (None, &["Beziehungen"][..]));
+        s.map = old.clone();
+        s.map.nodes[1].summary = Some("Fazit".into());
+        assert_eq!(compare(&old, &s.map)[0].fields, ["Zusammenfassung"]);
     }
 
     #[test]

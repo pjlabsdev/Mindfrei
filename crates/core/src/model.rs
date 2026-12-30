@@ -182,6 +182,12 @@ impl Node {
         self.prop(P_LOCKED) == Some("true")
     }
 
+    /// Alles Geschriebene am Punkt selbst: Text, Zellen, Callout, Zusammenfassung und Notiz.
+    pub fn texts(&self) -> impl Iterator<Item = &str> {
+        let labels = [&self.callout, &self.summary].into_iter().flatten();
+        [&self.text].into_iter().chain(self.table.iter().flatten().flatten()).chain(labels).chain([&self.note]).map(String::as_str)
+    }
+
     pub fn tags(&self) -> Vec<String> {
         self.attr(TAGS).map(|t| t.split(',').map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect()).unwrap_or_default()
     }

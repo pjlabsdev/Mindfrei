@@ -63,11 +63,12 @@ pub fn stop() {
     DONE.notify_all();
 }
 
-/// Der vorgelesene Text eines Punkts: sein Text, bei Tabellen dazu die Zellen Zeile für Zeile.
+/// Der vorgelesene Text eines Punkts: sein Text, bei Tabellen dazu die Zellen Zeile für Zeile, dann Callout und Zusammenfassung.
 pub fn text_of(map: &Map, id: NodeId) -> String {
     let Some(n) = map.nodes.get(id).filter(|n| n.alive) else { return String::new() };
     let rows = n.table.iter().flatten().map(|r| r.iter().map(|c| c.trim()).filter(|c| !c.is_empty()).collect::<Vec<_>>().join(", "));
-    let parts: Vec<String> = std::iter::once(n.text.trim().to_string()).chain(rows).filter(|t| !t.is_empty()).collect();
+    let labels = [&n.callout, &n.summary].into_iter().flatten().map(|t| t.trim().to_string());
+    let parts: Vec<String> = std::iter::once(n.text.trim().to_string()).chain(rows).chain(labels).filter(|t| !t.is_empty()).collect();
     parts.join(". ").chars().map(|c| if c.is_control() { ' ' } else { c }).collect()
 }
 

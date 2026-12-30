@@ -203,7 +203,16 @@ impl Mindfrei {
         if !n.children.is_empty() {
             parts.push(crate::i18n::trf("Unterpunkte: {}", &[&n.children.len().to_string()]));
         }
-        for (on, what) in [(n.folded && !n.children.is_empty(), "eingeklappt"), (!n.note.is_empty(), "Notiz"), (n.link.is_some(), "Link"), (n.has_comments(), "Kommentar"), (n.table.is_some(), "Tabelle")] {
+        // Callout, Zusammenfassung und Bildbeschreibung sind Text, den sonst nur sieht, wer hinschaut
+        let alt = mindfrei_core::imaging::alt(n);
+        for (what, text) in [("Bild", n.image.as_ref().map(|_| alt)), ("Callout", n.callout.as_deref()), ("Zusammenfassung", n.summary.as_deref())] {
+            match text.map(str::trim) {
+                Some("") => parts.push(crate::i18n::tr(what).to_string()),
+                Some(t) => parts.push(format!("{}: {}", crate::i18n::tr(what), t.replace('\n', " "))),
+                None => {}
+            }
+        }
+        for (on, what) in [(n.formula.is_some(), "Formel"), (n.folded && !n.children.is_empty(), "eingeklappt"), (!n.note.is_empty(), "Notiz"), (n.link.is_some(), "Link"), (n.has_comments(), "Kommentar"), (n.table.is_some(), "Tabelle")] {
             if on {
                 parts.push(crate::i18n::tr(what).to_string());
             }

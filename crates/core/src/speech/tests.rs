@@ -11,6 +11,7 @@ fn map() -> Map {
     m.nodes[b].folded = true;
     let t = m.add_child(m.root, "Preise");
     m.nodes[t].table = Some(vec![vec!["Apfel".into(), "2".into()], vec!["".into(), "Birne".into()]]);
+    m.nodes[t].callout = Some("Stand Mai".into());
     m.add_child(m.root, "…");
     m
 }
@@ -19,7 +20,7 @@ fn map() -> Map {
 fn it_reads_what_is_shown_in_order() {
     let m = map();
     let texts = |from: &[NodeId]| passages(&m, from).into_iter().map(|p| p.1).collect::<Vec<_>>();
-    assert_eq!(texts(&[m.root]), ["Mitte", "Eins zwei", "Eins A", "Zu", "Preise. Apfel, 2. Birne"]);
+    assert_eq!(texts(&[m.root]), ["Mitte", "Eins zwei", "Eins A", "Zu", "Preise. Apfel, 2. Birne. Stand Mai"]);
     assert_eq!(texts(&[1, 2]), ["Eins zwei", "Eins A"], "ein Unterpunkt nicht doppelt");
     let mut s = Session::new(m);
     assert_eq!(s.execute("speech.passages", json!({"id": 1})).unwrap()["count"], 2);

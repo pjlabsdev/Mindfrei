@@ -10,7 +10,7 @@ pub const LOCKED: &str = "das Thema ist gesperrt (Überprüfen › Schützen heb
 /// der Quelle sichtbar ist (eigene oder die des Hauptasts).
 /// `auto`: Ausrichtung ohne eigene Angabe an Quelle und Ziel ("left" | "center"); sie hängt an der
 /// Anordnung und kommt deshalb von der Oberfläche.
-pub(super) fn copy_format(map: &mut Map, from: NodeId, to: NodeId, palette: &[String], auto: [Option<&str>; 2]) {
+pub(crate) fn copy_format(map: &mut Map, from: NodeId, to: NodeId, palette: &[String], auto: [Option<&str>; 2]) {
     if from == to {
         return;
     }
@@ -30,6 +30,8 @@ pub(super) fn copy_format(map: &mut Map, from: NodeId, to: NodeId, palette: &[St
     // sichtbar fett: Hauptthemen sind es von sich aus
     let bold_src = map.is_bold(from, fd);
     let (underline, strike, caps, spacing) = (crate::look::underline(src), crate::look::strike(src), crate::look::caps(src), crate::look::letter_spacing(src));
+    // Rahmen, Füllung, Effekte, Innenrand und Zeilenabstand; die Astlinie hat nur, wer einen Ast hat
+    let props: Vec<(&str, Option<String>)> = crate::standard::PAINTED.iter().filter(|&&k| k != crate::model::P_LINE || fd >= 1 && td >= 1).map(|&k| (k, src.prop(k).map(String::from))).collect();
     let (font, bold, italic, text_color, background) =
         (src.font.clone(), bold_src, src.italic, src.text_color.clone(), src.background.clone());
     // automatische Farbe eines Hauptasts aus der Farbreihe des Designs
@@ -63,6 +65,9 @@ pub(super) fn copy_format(map: &mut Map, from: NodeId, to: NodeId, palette: &[St
     n.align = align;
     n.text_color = text_color;
     n.background = background;
+    for (k, v) in props {
+        n.set_prop(k, v.as_deref());
+    }
     if let Some(c) = color {
         n.color = c;
     }
