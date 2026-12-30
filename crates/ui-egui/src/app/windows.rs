@@ -18,6 +18,8 @@ use std::sync::{Mutex, PoisonError};
 mod pair;
 mod quit;
 mod rest;
+#[cfg(windows)]
+mod session_end;
 mod share;
 mod start;
 mod switch;
@@ -30,6 +32,8 @@ mod look_tests;
 mod twin_tests;
 pub(super) use pair::paired;
 pub(super) use quit::{keep_all, leave_all};
+#[cfg(any(target_os = "macos", windows, test))]
+pub(super) use quit::system_quits;
 #[cfg(target_os = "macos")]
 pub(super) use rest::reopen;
 pub(super) use rest::{looked, resting};
@@ -442,6 +446,8 @@ pub struct Windows;
 impl Windows {
     pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
         let app = Mindfrei::new(cc);
+        #[cfg(windows)]
+        session_end::listen(cc);
         desk(|d| {
             // von einem ersten Versuch mit einer anderen Grafikschnittstelle
             d.slots.clear();

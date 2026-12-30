@@ -215,6 +215,44 @@ fn quitting_asks_every_window_and_keeps_all_on_cancel() {
     assert!(sim.exited);
 }
 
+#[test]
+fn the_system_ends_the_program_only_after_asking() {
+    let mut sim = three();
+    let (ctx, all) = (sim.ctx.clone(), open_ones());
+    assert!(system_quits(&ctx), "nichts zu speichern: Abmelden wartet nicht");
+
+    dirty(all[1]);
+    assert!(!system_quits(&ctx), "Beenden aus dem Dock, Abmelden, Ausschalten");
+    assert!(with(all[1], |a| a.backup_written), "wer trotzdem ausschaltet, verliert nichts");
+    sim.run();
+    assert!(with(all[1], |a| a.confirm) && !system_quits(&ctx), "noch einmal verlangt: Die Frage steht noch");
+    with(all[1], |a| a.resolve_confirmation(Decision::Cancel));
+    sim.run();
+    assert!(!sim.exited && open_ones() == all && with(all[1], |a| a.s.dirty));
+
+    assert!(!system_quits(&ctx));
+    sim.run();
+    with(all[1], |a| {
+        a.resolve_confirmation(Decision::Discard);
+        sim.events.entry(id_of_app(a)).or_default().push(ViewportEvent::Close);
+    });
+    sim.run();
+    assert!(sim.exited, "danach endet das Programm von selbst");
+}
+
+#[test]
+fn the_system_waits_while_a_window_is_busy() {
+    let sim = three();
+    let app = desk(|d| d.slots[1].app.take());
+    assert!(!system_quits(&sim.ctx), "etwa bei offenem Dateifenster");
+    desk(|d| {
+        assert!(d.quit == quit::Quit::No);
+        d.slots[1].app = app;
+    });
+    let ctx = sim.ctx.clone();
+    desk(|_| assert!(!system_quits(&ctx)));
+}
+
 fn id_of_app(a: &Mindfrei) -> ViewportId {
     if a.window == 0 {
         ViewportId::ROOT

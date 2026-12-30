@@ -183,6 +183,13 @@ impl Mindfrei {
         }
     }
 
+    /// Sicherungskopie sofort statt erst nach der eingestellten Zeit.
+    #[cfg(any(target_os = "macos", windows, test))]
+    pub(in crate::app) fn backup_now(&mut self, ctx: &egui::Context) {
+        self.last_backup = f64::NEG_INFINITY;
+        self.backup_tick(ctx);
+    }
+
     /// Vor dem Neustart nach einem Update: Änderungen ohne Rückfrage sichern. Hat die Mindmap
     /// eine Datei, wird sie dort gespeichert; sonst landet sie als Sicherung ohne Lebenszeichen
     /// im Wiederherstellungsordner, und die neue Version bietet sie beim Start an.
