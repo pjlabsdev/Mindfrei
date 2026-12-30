@@ -72,6 +72,8 @@ struct Found {
     /// Wortlaut der Fuß- und Endnoten
     feet: Vec<String>,
     runs: Vec<looks::Run>,
+    /// in einer Tabellenzelle: was ihre Vorlagen vorgeben
+    under: Option<crate::engine::Look>,
 }
 
 fn part(z: &mut Zip, name: &str) -> Option<Vec<u8>> {
@@ -195,35 +197,39 @@ impl Doc {
     /// Text, erster Link, Bilder und Kommentare eines Absatzes; gelöschter Text und Feldanweisungen zählen nicht.
     fn inline(&self, e: &El, text: &mut String, found: &mut Found) {
         for c in &e.children {
-            match c.local() {
-                "t" => text.push_str(&c.all_text()),
-                "tab" | "ptab" => text.push(' '),
-                "br" if c.attr("type").is_some_and(|t| t != "textWrapping") => {}
-                "br" | "cr" => text.push('\n'),
-                "noBreakHyphen" => text.push('\u{2011}'),
-                "pPr" | "rPr" | "sectPr" | "tcPr" | "del" | "moveFrom" | "delText" | "instrText" | "Fallback" => {}
-                "blip" => found.pictures.extend(c.attr("embed").and_then(|id| self.rels.get(id)).cloned()),
-                "commentReference" => found.notes.extend(c.attr("id").map(String::from)),
-                kind @ ("footnoteReference" | "endnoteReference") => {
-                    found.feet.extend(c.attr("id").and_then(|id| self.feet.get(&format!("{}{id}", &kind[..3]))).cloned());
+            self.piece(c, text, found);
+        }
+    }
+
+    fn piece(&self, c: &El, text: &mut String, found: &mut Found) {
+        match c.local() {
+            "t" => text.push_str(&c.all_text()),
+            "tab" | "ptab" => text.push(' '),
+            "br" if c.attr("type").is_some_and(|t| t != "textWrapping") => {}
+            "br" | "cr" => text.push('\n'),
+            "noBreakHyphen" => text.push('\u{2011}'),
+            "pPr" | "rPr" | "sectPr" | "tcPr" | "del" | "moveFrom" | "delText" | "instrText" | "Fallback" => {}
+            "blip" => found.pictures.extend(c.attr("embed").and_then(|id| self.rels.get(id)).cloned()),
+            "commentReference" => found.notes.extend(c.attr("id").map(String::from)),
+            kind @ ("footnoteReference" | "endnoteReference") => {
+                found.feet.extend(c.attr("id").and_then(|id| self.feet.get(&format!("{}{id}", &kind[..3]))).cloned());
+            }
+            name => {
+                if name == "p" && !text.is_empty() {
+                    text.push('\n');
                 }
-                name => {
-                    if name == "p" && !text.is_empty() {
-                        text.push('\n');
-                    }
-                    if name == "hyperlink" && found.link.is_none() {
-                        found.link = c.attr("id").and_then(|id| self.rels.get(id)).cloned();
-                    }
-                    let (from, runs) = (text.len(), found.runs.len());
-                    crate::model::deep(|| self.inline(c, text, found));
-                    // ein Textfeld im Textstück hat eigene Stücke
-                    if name == "r" && text.len() > from && found.runs.len() == runs {
-                        let look = (!text[from..].trim().is_empty()).then(|| self.look(c));
-                        found.runs.push((text.len() - from, look));
-                    }
-                    if name == "hyperlink" {
-                        found.runs[runs..].iter_mut().filter_map(|r| r.1.as_mut()).for_each(crate::engine::Look::linked);
-                    }
+                if name == "hyperlink" && found.link.is_none() {
+                    found.link = c.attr("id").and_then(|id| self.rels.get(id)).cloned();
+                }
+                let (from, runs) = (text.len(), found.runs.len());
+                crate::model::deep(|| self.inline(c, text, found));
+                // ein Textfeld im Textstück hat eigene Stücke
+                if name == "r" && text.len() > from && found.runs.len() == runs {
+                    let look = (!text[from..].trim().is_empty()).then(|| self.look(found.under.clone().unwrap_or_default(), c));
+                    found.runs.push((text.len() - from, look));
+                }
+                if name == "hyperlink" {
+                    found.runs[runs..].iter_mut().filter_map(|r| r.1.as_mut()).for_each(crate::engine::Look::linked);
                 }
             }
         }

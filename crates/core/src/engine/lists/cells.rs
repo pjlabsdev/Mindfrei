@@ -196,7 +196,7 @@ fn table(html: &str) -> Option<Table> {
         }
         let usual = t.fmt.look(c.row, c.col, rows, cols);
         let look = c.look.take().unwrap_or_default();
-        let mut f = look.cell(&Look::default(), base, usual.bold && !c.text.trim().is_empty());
+        let mut f = look.cell(base, usual.bold && !c.text.trim().is_empty());
         f.h = Some(c.align.unwrap_or_default()).filter(|a| *a != usual.h);
         if !f.is_empty() {
             t.fmt.cells.insert((c.row, c.col), f);

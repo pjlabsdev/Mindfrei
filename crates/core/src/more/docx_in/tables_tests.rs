@@ -101,3 +101,32 @@ fn paragraph_styles_count_in_cells() {
     let m = from_docx(&docx(&rows, &STYLES.replace(r#" w:default="1""#, ""), ""), "Datei").unwrap();
     assert!(m.nodes.iter().find_map(Table::of).unwrap().fmt.options.header);
 }
+
+/// Reihenfolge wie in Word: Tabellenvorlage, Absatzvorlage, eigene Angaben; ein Aus gilt auch.
+#[test]
+fn styles_lie_on_top_of_each_other() {
+    let more = r#"<w:style w:type="paragraph" w:styleId="Laut"><w:name w:val="Laut"/><w:basedOn w:val="Standard"/><w:rPr><w:i/><w:strike/><w:u w:val="single"/></w:rPr></w:style>
+      <w:style w:type="table" w:styleId="Spalten"><w:name w:val="Spalten"/>
+      <w:tblStylePr w:type="firstRow"><w:pPr><w:jc w:val="center"/></w:pPr><w:rPr><w:i/></w:rPr></w:tblStylePr>
+      <w:tblStylePr w:type="band1Vert"><w:pPr><w:jc w:val="right"/></w:pPr><w:tcPr><w:shd w:val="clear" w:fill="DDEEFF"/></w:tcPr></w:tblStylePr></w:style>"#;
+    let laut = r#"<w:pStyle w:val="Laut"/>"#;
+    let two = |a: &str, b: &str| format!("<w:tc><w:p><w:pPr>{a}</w:pPr><w:r><w:t>eins</w:t></w:r></w:p><w:p><w:pPr>{b}</w:pPr><w:r><w:t>zwei</w:t></w:r></w:p></w:tc>");
+    let rows = [
+        [c("", "", "", "Kopf"), c("", r#"<w:jc w:val="left"/>"#, r#"<w:i w:val="0"/>"#, "aus"), c("", "", "", "x")],
+        [c("", laut, "", "laut"), c("", laut, r#"<w:i w:val="0"/><w:strike w:val="0"/><w:u w:val="none"/>"#, "leise"), c("", "", "", "x")],
+        [two(laut, laut), two(laut, ""), two("", r#"<w:jc w:val="center"/>"#)],
+    ];
+    let body: String = rows.iter().map(|r| format!("<w:tr>{}</w:tr>", r.concat())).collect();
+    let body = format!(r#"<w:tbl><w:tblPr><w:tblStyle w:val="Spalten"/><w:tblLook w:val="0220"/></w:tblPr>{body}</w:tbl>"#);
+    let m = from_docx(&docx(&body, &format!("{STYLES}{more}"), ""), "Datei").unwrap();
+    let t = m.nodes.iter().find_map(Table::of).unwrap();
+    let l = |r, c| t.fmt.look(r, c, 3, 3);
+    assert_eq!((l(0, 0).italic, l(0, 0).h, l(0, 0).fill), (true, HAlign::Center, None));
+    assert_eq!((l(0, 1).italic, l(0, 1).h), (false, HAlign::Left));
+    assert_eq!((l(1, 0).italic, l(1, 0).strike, l(1, 0).underline, l(1, 0).h), (true, true, true, HAlign::Right));
+    assert_eq!((l(1, 1).italic, l(1, 1).strike, l(1, 1).underline, l(1, 1).h), (false, false, false, HAlign::Left));
+    assert_eq!([0, 1, 2].map(|c| t.fmt.fill(1, c)), [Some("#ddeeff"), None, Some("#ddeeff")]);
+    // nur was in allen Absätzen gilt
+    assert_eq!(t.cells[2][1], "eins\nzwei");
+    assert_eq!((l(2, 0).italic, l(2, 1).italic, l(2, 2).h), (true, false, HAlign::Left));
+}

@@ -4,17 +4,16 @@ use super::*;
 use crate::table::CellFmt;
 
 impl Look {
-    /// Als Format einer Zelle; `under`: was die Tabellenvorlage dort vorgibt, `base`: Größe des Grundtexts,
-    /// `bold`: ob die Zelle schon von sich aus fett ist (Kopfzeile).
-    pub(crate) fn cell(&self, under: &Look, base: f32, bold: bool) -> CellFmt {
-        let heavy = self.bold || (under.bold && !self.light);
+    /// Als Format einer Zelle; `base`: Größe des Grundtexts, `bold`: ob die Zelle schon von sich aus fett ist
+    /// (Kopfzeile).
+    pub(crate) fn cell(&self, base: f32, bold: bool) -> CellFmt {
         CellFmt {
-            bold: (heavy != bold).then_some(heavy),
-            italic: (self.italic || under.italic).then_some(true),
+            bold: (self.bold != bold).then_some(self.bold),
+            italic: self.italic.then_some(true),
             underline: self.underline.is_some().then_some(true),
             strike: self.strike.is_some().then_some(true),
-            color: self.color.clone().or(under.color.clone()),
-            size: self.pt.or(under.pt).filter(|p| (p - base).abs() > 0.01),
+            color: self.color.clone(),
+            size: self.pt.filter(|p| (p - base).abs() > 0.01),
             ..Default::default()
         }
     }

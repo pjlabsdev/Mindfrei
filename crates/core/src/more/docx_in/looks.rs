@@ -28,9 +28,8 @@ impl Doc {
         std::iter::successors(self.styles.get(id), |s| self.styles.get(&s.based_on)).take(12).collect()
     }
 
-    /// Aussehen eines Textstücks mit seiner Zeichenvorlage.
-    pub(super) fn look(&self, run: &El) -> Look {
-        let mut look = Look::default();
+    /// Aussehen eines Textstücks mit seiner Zeichenvorlage; `look`: was darunter liegt.
+    pub(super) fn look(&self, mut look: Look, run: &El) -> Look {
         let Some(pr) = run.child("rPr") else { return look };
         for s in val(pr, "rStyle").map(|id| self.chain(id)).unwrap_or_default().iter().rev() {
             // „Überschrift 1 Zchn“ ist die Absatzvorlage in anderer Gestalt
