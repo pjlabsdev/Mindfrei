@@ -154,7 +154,7 @@ pub(super) fn relax(poly: &[P], start: Lead, end: Lead, walls: &[Rect], lines: &
     let bend = ((soft / step) as f64).powi(2);
     let near = grow(bounds_of(poly.iter().copied()), 60.0);
     // zwischen zwei Punkten darf die Strecke die Ecke eines Rechtecks höchstens streifen
-    let walls: Vec<(Rect, Rect)> = walls.iter().copied().filter(|r| r.x < near.right() && r.right() > near.x && r.y < near.bottom() && r.bottom() > near.y).map(|r| (r, grow(r, -4.0))).collect();
+    let walls: Vec<(Rect, Rect)> = walls.iter().copied().filter(|r| r.x < near.right() && r.right() > near.x && r.y < near.bottom() && r.bottom() > near.y).map(|r| (r, grow(r, -1.5))).collect();
     let mut around = vec![Around { zone: Rect { x: f32::INFINITY, y: 0.0, w: 0.0, h: 0.0 }, walls: Vec::new() }; n + 1];
     let crossed = |a: P, b: P| {
         let mut n = 0;

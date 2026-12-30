@@ -22,17 +22,19 @@ pub(crate) struct End {
     pub gap: f32,
     /// runder Punkt: nur nahe der Seitenmitte ansetzen, sonst hinge die Linie in der Luft
     pub round: bool,
+    /// Halbmesser der Ecken: außerhalb des geraden Stücks rückt der Ansatz mit der Rundung nach innen
+    pub corner: f32,
 }
 
 /// Mögliche Anschlussstelle.
-struct Slot {
-    at: P,
-    side: usize,
-    cost: f32,
+pub(super) struct Slot {
+    pub(super) at: P,
+    pub(super) side: usize,
+    pub(super) cost: f32,
 }
 
 /// Bis zu drei Stellen je Seite, die beste jeder Seite zuerst.
-fn slots(e: &End, toward: P, others: &[Rect]) -> Vec<Slot> {
+pub(super) fn slots(e: &End, toward: P, others: &[Rect]) -> Vec<Slot> {
     let c = e.rect.center();
     let mut out = Vec::new();
     for (side, n) in NORMALS.into_iter().enumerate() {
@@ -45,7 +47,12 @@ fn slots(e: &End, toward: P, others: &[Rect]) -> Vec<Slot> {
             let reach = if e.round { e.rect.h * 0.1 } else { (e.rect.h * 0.5 - 5.0).max(0.0) };
             (8.0, reach, 0.0)
         };
-        let place = |o: f32| if flat { (c.0 + o, c.1 + n.1 * (e.rect.h / 2.0 + e.gap)) } else { (c.0 + n.0 * (e.rect.w / 2.0 + e.gap), c.1 + o) };
+        let straight = (if flat { e.rect.w } else { e.rect.h }) / 2.0 - e.corner;
+        let place = |o: f32| {
+            let past = (o.abs() - straight).clamp(0.0, e.corner);
+            let inset = e.corner - (e.corner * e.corner - past * past).sqrt();
+            if flat { (c.0 + o, c.1 + n.1 * (e.rect.h / 2.0 - inset + e.gap)) } else { (c.0 + n.0 * (e.rect.w / 2.0 - inset + e.gap), c.1 + o) }
+        };
         // wie viele Linien setzen an dieser Seite näher als `gap` an?
         let taken = |p: P| e.used.iter().filter(|u| (if flat { u.0 - p.0 } else { u.1 - p.1 }).abs() < gap * 0.9 && (if flat { u.1 - p.1 } else { u.0 - p.0 }).abs() < 8.0).count();
         let mut here: Vec<Slot> = (-6..=6)
@@ -56,7 +63,7 @@ fn slots(e: &End, toward: P, others: &[Rect]) -> Vec<Slot> {
                 // vor der Seite muss Platz für das gerade Stück sein
                 let stub = add(at, mul(n, LEAD_OUT + 4.0));
                 let shut = others.iter().any(|r| crate::route::seg_hits(at, stub, grow(*r, 1.0)));
-                Slot { at, side, cost: (o - want).abs() * 0.7 + taken(at) as f32 * 70.0 + if shut { 2500.0 } else { 0.0 } + if e.busy[side] { BUSY } else { 0.0 } }
+                Slot { at, side, cost: (o - want).abs() * 0.7 + taken(at) as f32 * 220.0 + if shut { 2500.0 } else { 0.0 } + if e.busy[side] { BUSY } else { 0.0 } }
             })
             .collect();
         here.sort_by(|a, b| a.cost.total_cmp(&b.cost));
@@ -68,7 +75,7 @@ fn slots(e: &End, toward: P, others: &[Rect]) -> Vec<Slot> {
 
 /// Bogen zwischen zwei Anschlüssen: senkrecht heraus und senkrecht hinein.
 fn arc(s: P, n0: P, e: P, n1: P, wide: f32) -> Curve {
-    let k = (len(sub(e, s)) * wide).clamp(24.0, 220.0);
+    let k = (len(sub(e, s)) * wide).clamp(14.0, 220.0);
     [s, add(s, mul(n0, k)), add(e, mul(n1, k)), e]
 }
 
@@ -100,7 +107,7 @@ pub(crate) fn connect(scene: &Scene, from: &End, to: &End, simple: bool) -> Opti
     for &i in &best_of(&sa) {
         for &j in &best_of(&sb) {
             let (a, b) = (&sa[i], &sb[j]);
-            for wide in [0.3, 0.42, 0.58] {
+            for wide in [0.2, 0.3, 0.42, 0.58, 0.8] {
                 let c = arc(a.at, NORMALS[a.side], b.at, NORMALS[b.side], wide);
                 arcs.push((a.cost + b.cost + shape(&dense(&[c])), a.cost + b.cost, c));
             }
@@ -152,6 +159,15 @@ pub(crate) fn connect(scene: &Scene, from: &End, to: &End, simple: bool) -> Opti
     best.map(|b| b.2)
 }
 
+/// Note eines fertigen Wegs in dieser Umgebung, zum Vergleich zweier Wege derselben Beziehung.
+pub(crate) fn score(scene: &Scene, from: &End, to: &End, path: &[Curve]) -> f32 {
+    let others: Vec<Rect> = scene.rects.iter().copied().filter(|r| !same(*r, from.rect) && !same(*r, to.rect)).collect();
+    let index = LineIndex::new(scene.lines);
+    let taken = |end: &End, p: P| end.used.iter().filter(|u| len(sub(**u, p)) < 7.0).count() as f32 * 220.0;
+    let ends = path.first().zip(path.last()).map_or(0.0, |(a, b)| taken(from, a[0]) + taken(to, b[3]));
+    rate(path, &others, scene.frames, [from.rect, to.rect], &index).total + ends
+}
+
 /// Glatte Fassungen eines gefundenen Wegs, von weiten zu engeren Bögen (erst auf Abruf berechnet).
 fn bands<'a>(poly: &'a [P], (d0, l0): (P, f32), (d1, l1): (P, f32), walls: &'a [Rect], index: &'a LineIndex) -> impl Iterator<Item = Path> + 'a {
     let total: f32 = poly.windows(2).map(|w| len(sub(w[1], w[0]))).sum();
@@ -190,6 +206,6 @@ fn halves(c: &Curve) -> [Curve; 2] {
     [[c[0], ab, abc, m], [m, bcd, cd, c[3]]]
 }
 
-fn same(a: Rect, b: Rect) -> bool {
+pub(super) fn same(a: Rect, b: Rect) -> bool {
     (a.x - b.x).abs() < 0.01 && (a.y - b.y).abs() < 0.01 && (a.w - b.w).abs() < 0.01 && (a.h - b.h).abs() < 0.01
 }

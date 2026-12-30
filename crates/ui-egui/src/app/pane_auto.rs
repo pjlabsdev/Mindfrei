@@ -131,7 +131,8 @@ impl Mindfrei {
         };
         if let Some(i) = self.picked_arrow() {
             let a = &self.s.map.arrows[i];
-            let mid = on_screen(a.from)?.center().lerp(on_screen(a.to)?.center(), 0.5);
+            let (from, to) = mindfrei_core::route::arrow_ends(layout, &self.s.map, a)?;
+            let mid = on_screen(from)?.center().lerp(on_screen(to)?.center(), 0.5);
             return Some(Rect::from_center_size(mid, vec2(80.0, 40.0)));
         }
         if self.no_topic() { None } else { on_screen(self.s.sel) }

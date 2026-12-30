@@ -307,7 +307,7 @@ Dans la fenêtre **Police** (petite flèche du groupe **Police**), **Soulignemen
 
 ## Relation
 
-**Insertion › Relation** trace une flèche du sujet sélectionné vers un autre : cliquez ensuite sur le sujet cible. Les relations relient des sujets à travers les branches. Une relation peut porter une étiquette déplaçable. Un clic sur la ligne la sélectionne ; vous changez alors sa couleur, son tracé et ses pointes de flèche, ou la supprimez avec `Suppr`. Si une ligne masque du texte, placez-la derrière les sujets avec **Format de la ligne › Mettre à l'arrière-plan** ou par un clic droit sur la ligne ; **Mettre au premier plan** la ramène devant.
+**Insertion › Relation** trace une flèche du sujet sélectionné vers un autre : cliquez ensuite sur le sujet cible. Les relations relient des sujets à travers les branches. Une relation peut porter une étiquette déplaçable. Un clic sur la ligne la sélectionne ; vous changez alors sa couleur, son tracé et ses pointes de flèche, ou la supprimez avec `Suppr`. Si une ligne masque du texte, placez-la derrière les sujets avec **Format de la ligne › Mettre à l'arrière-plan** ou par un clic droit sur la ligne ; **Mettre au premier plan** la ramène devant. Si une extrémité est repliée, la ligne mène au sujet parent visible ; elle ne peut pas y être courbée. Le libellé cherche de lui-même un endroit libre sur la ligne ; une fois déplacé, il y reste. Les relations droites et coudées évitent les sujets d’elles-mêmes.
 
 ## Courber les lignes
 

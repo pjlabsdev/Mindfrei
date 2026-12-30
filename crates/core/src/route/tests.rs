@@ -309,7 +309,7 @@ fn border() {
 /// Einfacher Bogen zwischen zwei Punkten ohne Hindernisse.
 fn default_arrow(a: Rect, b: Rect, busy_a: [bool; 4], busy_b: [bool; 4]) -> Curve {
     use crate::router::{connect, End, Scene};
-    let end = |rect, busy, gap| End { rect, busy, used: Vec::new(), gap, round: false };
+    let end = |rect, busy, gap| End { rect, busy, used: Vec::new(), gap, round: false, corner: 0.0 };
     connect(&Scene { rects: &[], frames: &[], lines: &[] }, &end(a, busy_a, 0.0), &end(b, busy_b, 4.0), true).unwrap()[0]
 }
 
@@ -379,4 +379,60 @@ fn large_maps_start_with_simple_arcs() {
     }
     crate::layout::reroute(&mut quick, &m);
     assert!((0..m.arrows.len()).all(|i| arrow_path(&quick, i) == arrow_path(&full, i)));
+}
+
+/// Ist ein Ende eingeklappt, endet die Linie am sichtbaren Oberthema.
+#[test]
+fn folded_ends_move_to_the_visible_parent() {
+    let mut m = Map::new("R");
+    let a = m.add_child(m.root, "Planung");
+    let a1 = m.add_child(a, "Ziele");
+    let a2 = m.add_child(a, "Budget");
+    let b = m.add_child(m.root, "Umsetzung");
+    let arrow = |from, to| crate::model::Arrow { from, to, label: String::new(), color: None, bend: Some([(40.0, -60.0), (-40.0, -60.0)]), look: None };
+    m.arrows.push(arrow(b, a1));
+    // beide Enden im selben eingeklappten Zweig: nichts zu zeigen
+    m.arrows.push(arrow(a1, a2));
+    let measure = |_: NodeId, _d: usize| (90.0, 26.0);
+    let compute = |m: &Map| crate::layout::compute(m, crate::model::LayoutKind::Mindmap, &measure);
+    let open = compute(&m);
+    assert_eq!(arrow_ends(&open, &m, &m.arrows[0]), Some((b, a1)));
+    m.nodes[a].folded = true;
+    let l = compute(&m);
+    assert_eq!(arrow_ends(&l, &m, &m.arrows[0]), Some((b, a)));
+    assert_eq!(arrow_ends(&l, &m, &m.arrows[1]), None);
+    assert!(arrow_path(&l, 1).is_none());
+    let end = arrow_path(&l, 0).expect("Weg").last().unwrap()[3];
+    let r = l.get(a).unwrap().rect;
+    let near = end.0 > r.x - 8.0 && end.0 < r.right() + 8.0 && end.1 > r.y - 8.0 && end.1 < r.bottom() + 8.0;
+    assert!(near, "{end:?}");
+}
+
+/// Gerade und gewinkelte Beziehungen laufen um Punkte herum statt hindurch.
+#[test]
+fn straight_and_elbow_relations_avoid_topics() {
+    use crate::look::{ArrowLook, LineShape};
+    let mut m = Map::new("Projekt");
+    let a = m.add_child(m.root, "Planung");
+    let a1 = m.add_child(a, "Ziele festlegen");
+    m.add_child(a, "Budget klären");
+    let b = m.add_child(m.root, "Umsetzung");
+    m.add_child(b, "Tests");
+    let b2 = m.add_child(b, "Rückmeldung einholen");
+    let widths: Vec<f32> = m.nodes.iter().map(|n| crate::layout::estimate_text_width(&n.text) + 16.0).collect();
+    let measure = |id: NodeId, _d: usize| (widths[id], 26.0);
+    for shape in [LineShape::Straight, LineShape::Elbow] {
+        let look = ArrowLook { shape, ..Default::default() }.encode();
+        m.arrows = vec![crate::model::Arrow { from: b2, to: a1, label: String::new(), color: None, bend: None, look: Some(look) }];
+        let l = crate::layout::compute(&m, crate::model::LayoutKind::Mindmap, &measure);
+        let path = arrow_path(&l, 0).expect("Weg");
+        for p in l.placed.iter().filter(|p| p.id != a1 && p.id != b2) {
+            assert!(!path.iter().any(|c| sample(c, 200).iter().any(|&(x, y)| p.rect.contains(x, y))), "{shape:?} läuft durch „{}“", m.nodes[p.id].text);
+        }
+        for c in path {
+            let square = (c[0].0 - c[3].0).abs() < 0.01 || (c[0].1 - c[3].1).abs() < 0.01;
+            assert!(shape == LineShape::Straight || square, "{c:?}");
+        }
+        assert!(shape == LineShape::Elbow || path.len() == 1);
+    }
 }

@@ -7,6 +7,11 @@ impl Scene<'_> {
     /// Ziehpunkte zum Biegen: an der Linie des ausgewählten Punkts bzw. der ausgewählten Beziehung.
     pub fn handle_curve(&self) -> Option<(BendTarget, [Pos2; 4])> {
         if let Some(i) = self.sel_arrow {
+            // am Oberthema eines eingeklappten Endes gibt es nichts zu biegen
+            let a = self.map.arrows.get(i)?;
+            if mindfrei_core::route::arrow_ends(self.layout, self.map, a) != Some((a.from, a.to)) {
+                return None;
+            }
             return self.arrow_curve(i).map(|c| (BendTarget::Arrow(i), c));
         }
         let id = self.selected?;
@@ -35,11 +40,12 @@ impl Scene<'_> {
         let (Some(&first), Some(&end)) = (pts.first(), pts.last()) else { return Vec::new() };
         let lk = ArrowLook::of(&self.map.arrows[i]);
         let mut out = vec![(ArrowPart::From, first), (ArrowPart::To, end)];
-        if !self.map.arrows[i].label.is_empty() {
-            out.push((ArrowPart::Label, polyline_at(&pts, lk.label_at)));
+        if let Some(r) = self.arrow_label(i, &pts) {
+            out.push((ArrowPart::Label, r.center()));
         }
-        if lk.shape == LineShape::Elbow && pts.len() == 4 {
-            let c = pos2(pts[1].x, (pts[1].y + pts[2].y) / 2.0);
+        let corners = self.arrow_path(i).map(|p| elbow_corners(&p)).unwrap_or_default();
+        if lk.shape == LineShape::Elbow && elbow_offset(&corners).is_some() {
+            let c = pos2(corners[1].x, (corners[1].y + corners[2].y) / 2.0);
             // liegt die Beschriftung darauf, steht der Griff darunter
             let below = self.arrow_label(i, &pts).filter(|r| !clear_of(*r, c)).map(|r| pos2(c.x, r.bottom() + 16.0));
             out.push((ArrowPart::Mid, below.unwrap_or(c)));

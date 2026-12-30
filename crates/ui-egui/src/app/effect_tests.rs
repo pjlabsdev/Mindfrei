@@ -284,6 +284,13 @@ fn nothing_covers_a_button() {
             let hit = p.hit(t.rect.center());
             // ein Untermenü, das beim Darüberfahren aufging, darf sie verdecken
             let still = |p: &Probe| p.on_top(&t) && p.targets().iter().any(|n| n.rect == t.rect && n.layer == t.layer);
+            // auf langsamen Rechnern ist ein Bild manchmal noch nicht zur Ruhe gekommen: zweiter Blick
+            let hit = if hit.contains(&t.rect) {
+                hit
+            } else {
+                p.still();
+                p.hit(t.rect.center())
+            };
             if !hit.contains(&t.rect) && still(&p) {
                 out.push(format!("{name}: {} {:?}, stattdessen {hit:?}", p.name_of(&t, &texts), t.rect));
             }

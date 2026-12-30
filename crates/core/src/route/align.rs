@@ -86,7 +86,7 @@ impl Memo {
             let lines = self.edges[i].base.map(|c| vec![c]);
             fresh.extend([lines.as_ref(), self.edges[i].path.as_deref()].into_iter().flatten().filter_map(path_box).map(|r| grow(r, 1.0)));
         }
-        let (mut arrow_in, mut first, mut arrows) = (self.arrow_in.clone(), self.first.clone(), self.arrows.clone());
+        let (mut arrow_in, mut rounds, mut arrows) = (self.arrow_in.clone(), self.rounds.clone(), self.arrows.clone());
         if form.arrows != self.form.arrows {
             // Genau: Die Beziehungen hängen voneinander ab, alle neu. Schnell: jede behält ihren Weg.
             let mut left: HashMap<(NodeId, NodeId), Vec<usize>> = HashMap::new();
@@ -94,11 +94,18 @@ impl Memo {
                 self.form.arrows.iter().enumerate().rev().for_each(|(i, a)| left.entry(*a).or_default().push(i));
             }
             let from: Vec<Option<usize>> = form.arrows.iter().map(|a| left.get_mut(a).and_then(Vec::pop)).collect();
+            // Weggefallene Beziehungen: Wer ihnen ausgewichen ist, muss neu geführt werden
+            let mut taken = vec![false; self.form.arrows.len()];
+            from.iter().flatten().for_each(|&i| taken[i] = true);
+            for (i, _) in taken.iter().enumerate().filter(|(_, t)| !**t) {
+                let old = self.rounds.iter().map(|r| r.get(i)).chain([self.arrows.get(i)]).flatten().flatten();
+                fresh.extend(old.filter_map(path_box).map(|r| grow(r, 1.0)));
+            }
             arrow_in = from.iter().map(|i| i.and_then(|i| self.arrow_in[i])).collect();
-            first = from.iter().map(|i| i.and_then(|i| self.first[i].clone())).collect();
+            rounds = self.rounds.iter().map(|r| from.iter().map(|i| i.and_then(|i| r[i].clone())).collect()).collect();
             arrows = std::sync::Arc::new(from.iter().map(|i| i.and_then(|i| self.arrows[i].clone())).collect());
         }
-        let memo = Memo { key: self.key, sig, form, rects, frames: self.frames.clone(), edges, extras: self.extras.clone(), arrow_in, first, arrows, curves: self.curves.clone(), provisional: self.provisional };
+        let memo = Memo { key: self.key, sig, form, rects, frames: self.frames.clone(), edges, extras: self.extras.clone(), arrow_in, rounds, arrows, curves: self.curves.clone(), provisional: self.provisional };
         Some(Start { memo: Cow::Owned(memo), fresh })
     }
 }

@@ -14,7 +14,42 @@ pub(super) fn fit(pts: &[P], t0: P, t1: P) -> Path {
     if pts.len() >= 2 {
         piece(&pts, t0, t1, &mut out);
     }
+    even_bends(&mut out);
     out
+}
+
+/// Stärkster Eingriff in eine Hebellänge (Anteil), damit die Kurve nah am Band bleibt.
+const STRETCH: (f32, f32) = (0.6, 1.6);
+
+/// Gleicht an jeder Nahtstelle die Krümmung beider Seiten an: nur die Hebellängen ändern sich, die
+/// Richtungen bleiben. So gehen die Bögen ohne sichtbare „Ecke“ ineinander über.
+fn even_bends(path: &mut Path) {
+    for _ in 0..2 {
+        for i in 1..path.len() {
+            let (l, r) = (path[i - 1], path[i]);
+            let seam = r[0];
+            // Höhe des zweiten Ziehpunkts über der Tangente und Hebellänge auf jeder Seite
+            let side = |near: P, far: P| {
+                let t = sub(near, seam);
+                let a = len(t);
+                let u = unit(t);
+                let v = sub(far, near);
+                (a, u.0 * v.1 - u.1 * v.0, u)
+            };
+            let (a0, h0, u0) = side(l[2], l[1]);
+            let (a1, h1, u1) = side(r[1], r[2]);
+            // Die linke Seite läuft rückwärts: ihre Krümmung hat das umgekehrte Vorzeichen.
+            let k0 = -2.0 / 3.0 * h0 / (a0 * a0).max(1e-3);
+            let k1 = 2.0 / 3.0 * h1 / (a1 * a1).max(1e-3);
+            if a0 < 0.5 || a1 < 0.5 || k0 * k1 <= 0.0 {
+                continue;
+            }
+            let k = (k0 * k1).sqrt() * k0.signum();
+            let want = |h: f32, a: f32| (2.0 / 3.0 * h.abs() / k.abs()).sqrt().clamp(a * STRETCH.0, a * STRETCH.1);
+            path[i - 1][2] = add(seam, mul(u0, want(h0, a0)));
+            path[i][1] = add(seam, mul(u1, want(h1, a1)));
+        }
+    }
 }
 
 fn piece(pts: &[P], t0: P, t1: P, out: &mut Path) {
