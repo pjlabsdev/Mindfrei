@@ -363,6 +363,8 @@ pub struct Mindfrei {
     focus_tags: bool,
     /// Beschriftung der ausgewählten Beziehung in der Seitenleiste ansteuern
     focus_relation: bool,
+    /// der letzte einfache Klick auf die Map ging ins Leere
+    click_free: bool,
     present_fit: bool,
     /// Präsentation „Ast für Ast“ statt Folien
     present_traverse: bool,

@@ -23,7 +23,7 @@ fn shot(app: &mut Mindfrei, p: &egui::Painter, i: usize) -> Arc<Shot> {
     s
 }
 
-pub(super) fn templates(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, _t: &Theme, out: &mut Out, n: usize) {
+pub(super) fn templates(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, _t: &Theme, n: usize) {
     use crate::templates::CATEGORIES;
     // Kategorien als Reiter, nur auf der Seite „Neu“ (dort werden alle gezeigt)
     let all = n >= TEMPLATES.len();
@@ -41,18 +41,18 @@ pub(super) fn templates(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, _t: &Theme, ou
     }
     if !all {
         // Startseite: die ersten paar
-        return cards(app, ui, k, out, 0..n);
+        return cards(app, ui, k, 0..n);
     }
     #[cfg(not(target_arch = "wasm32"))]
     if app.tpl_cat == CATEGORIES.len() + 1 {
-        return own_cards(app, ui, k, out);
+        return own_cards(app, ui, k);
     }
     // die eigenen zuerst, wenn es welche gibt
     #[cfg(not(target_arch = "wasm32"))]
     if app.tpl_cat == 0 && !mindfrei_core::templates::own::list().is_empty() {
         ui.label(RichText::new(crate::i18n::tr(OWN[0])).size(15.0).strong().color(k.text));
         ui.add_space(8.0);
-        own_cards(app, ui, k, out);
+        own_cards(app, ui, k);
         ui.add_space(22.0);
     }
     // „Alle“ zeigt die Gruppen untereinander, jede mit Überschrift
@@ -64,12 +64,12 @@ pub(super) fn templates(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, _t: &Theme, ou
             ui.label(RichText::new(crate::i18n::tr(cat)).size(15.0).strong().color(k.text));
             ui.add_space(8.0);
         }
-        cards(app, ui, k, out, (0..TEMPLATES.len()).filter(|&i| TEMPLATES[i].category == cat));
+        cards(app, ui, k, (0..TEMPLATES.len()).filter(|&i| TEMPLATES[i].category == cat));
     }
 }
 
 /// Karten der Vorlagen `which`: Vorschau, darunter der Name.
-fn cards(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out, which: impl Iterator<Item = usize>) {
+fn cards(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, which: impl Iterator<Item = usize>) {
     ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing = vec2(16.0, 16.0);
         for i in which {
@@ -77,7 +77,6 @@ fn cards(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out, which: impl It
             let r = card(ui, k, crate::i18n::tr(tp.name), crate::i18n::tr(tp.desc), |ui, thumb| shot(app, ui.painter(), i).paint(app, ui.painter(), thumb, false));
             if r.is_some_and(|r| r.clicked()) {
                 app.request(Pending::Template(i));
-                out.close = true;
             }
         }
     });
@@ -113,7 +112,7 @@ fn card(ui: &mut Ui, k: &Tok, name: &str, desc: &str, picture: impl FnOnce(&mut 
 
 /// Eigene Vorlagen; ohne eine steht da, wie man sie anlegt.
 #[cfg(not(target_arch = "wasm32"))]
-fn own_cards(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out) {
+fn own_cards(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     use crate::app::recent::previews;
     let list = mindfrei_core::templates::own::list();
     if list.is_empty() {
@@ -139,7 +138,6 @@ fn own_cards(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out) {
             });
             if r.clicked() {
                 app.request(Pending::Own(t.name.clone()));
-                out.close = true;
             }
         }
     });
