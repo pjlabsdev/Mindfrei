@@ -204,7 +204,7 @@ pub(super) fn route_memo(layout: &Layout, map: &Map, prev: Option<&Start>, key: 
     let prev = prev.filter(|_| quick || changed.len() <= MAX_CHANGES);
     let routed = route_arrows(layout, map, &edges, prev, &mut changed, quick);
     let curves = std::sync::Arc::new(edges.iter().map(|e| e.path.clone()).collect());
-    Memo { key, sig, form: Form::of(layout, map), rects, frames: layout.frames.clone(), extras, edges, arrow_in: routed.inputs, first: routed.first, arrows: std::sync::Arc::new(routed.paths), curves, provisional: provisional || routed.interim }
+    Memo { key, sig, form: Form::of(layout, map), rects, frames: layout.frames.clone(), extras, edges, arrow_in: routed.inputs, rounds: routed.rounds, arrows: std::sync::Arc::new(routed.paths), curves, provisional: provisional || routed.interim }
 }
 
 /// Punkte und Linienstücke rund um einen Bereich für die Engine.

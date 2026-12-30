@@ -201,7 +201,7 @@ pub(super) struct Memo {
     /// Ende-Rechtecke und Biegung je Beziehung
     pub(super) arrow_in: Vec<ArrowIn>,
     /// Wege der Beziehungen nach dem ersten Durchgang
-    pub(super) first: Vec<Option<Path>>,
+    pub(super) rounds: Vec<Vec<Option<Path>>>,
     pub(super) arrows: Paths,
     /// Wege aller Äste (wie `edges[..].path`)
     pub(super) curves: Curves,

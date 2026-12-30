@@ -159,6 +159,15 @@ pub(crate) fn connect(scene: &Scene, from: &End, to: &End, simple: bool) -> Opti
     best.map(|b| b.2)
 }
 
+/// Note eines fertigen Wegs in dieser Umgebung, zum Vergleich zweier Wege derselben Beziehung.
+pub(crate) fn score(scene: &Scene, from: &End, to: &End, path: &[Curve]) -> f32 {
+    let others: Vec<Rect> = scene.rects.iter().copied().filter(|r| !same(*r, from.rect) && !same(*r, to.rect)).collect();
+    let index = LineIndex::new(scene.lines);
+    let taken = |end: &End, p: P| end.used.iter().filter(|u| len(sub(**u, p)) < 7.0).count() as f32 * 220.0;
+    let ends = path.first().zip(path.last()).map_or(0.0, |(a, b)| taken(from, a[0]) + taken(to, b[3]));
+    rate(path, &others, scene.frames, [from.rect, to.rect], &index).total + ends
+}
+
 /// Glatte Fassungen eines gefundenen Wegs, von weiten zu engeren Bögen (erst auf Abruf berechnet).
 fn bands<'a>(poly: &'a [P], (d0, l0): (P, f32), (d1, l1): (P, f32), walls: &'a [Rect], index: &'a LineIndex) -> impl Iterator<Item = Path> + 'a {
     let total: f32 = poly.windows(2).map(|w| len(sub(w[1], w[0]))).sum();

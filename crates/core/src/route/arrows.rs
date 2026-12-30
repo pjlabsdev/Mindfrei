@@ -1,7 +1,7 @@
 //! Beziehungspfeile: Anschlüsse, Bögen und Griffe.
 
 use super::*;
-use crate::router::{connect, sketch, End, Scene};
+use crate::router::{connect, score, sketch, End, Scene};
 
 /// Weg vorläufig mit seinen Enden mitziehen: jeder Ziehpunkt bewegt sich wie die Stelle auf dem
 /// alten Rechteck, an der der Weg beginnt bzw. endet – dazwischen anteilig nach der Weglänge.
@@ -109,7 +109,7 @@ pub(super) fn trace(path: &Path) -> Vec<P> {
 
 /// Weg einer Beziehung um Punkte, Äste und die übrigen Beziehungen (`others`, je Linienzug)
 /// herum. `simple`: nur der beste einfache Bogen, ohne Wegsuche.
-pub(super) fn route_arrow(layout: &Layout, map: &Map, drawn: &[Drawn], others: &[Option<Vec<P>>], i: usize, simple: bool) -> Option<Path> {
+pub(super) fn route_arrow(layout: &Layout, map: &Map, drawn: &[Drawn], others: &[Option<Vec<P>>], i: usize, simple: bool, keep: Option<&Path>) -> Option<Path> {
     let (ia, ib) = arrow_ends(layout, map, &map.arrows[i])?;
     let (pa, pb) = (layout.get(ia)?, layout.get(ib)?);
     let area = arrow_area(pa.rect, pb.rect, None);
@@ -141,7 +141,13 @@ pub(super) fn route_arrow(layout: &Layout, map: &Map, drawn: &[Drawn], others: &
     let round = matches!(layout.kind, crate::model::LayoutKind::Bubble);
     let from = End { rect: pa.rect, busy: busy_sides(layout, map, ia), used: used_a, gap: 0.0, round, corner: corner(map, pa) };
     let to = End { rect: pb.rect, busy: busy_sides(layout, map, ib), used: used_b, gap: 4.0, round, corner: corner(map, pb) };
-    connect(&Scene { rects: &rects, frames: &frames, lines: &lines }, &from, &to, simple)
+    let scene = Scene { rects: &rects, frames: &frames, lines: &lines };
+    let found = connect(&scene, &from, &to, simple);
+    // ein weiterer Durchgang nimmt den neuen Weg nur, wenn er besser ist als der alte
+    match (keep, found) {
+        (Some(old), Some(new)) => Some(if score(&scene, &from, &to, old) <= score(&scene, &from, &to, &new) { old.clone() } else { new }),
+        (_, found) => found,
+    }
 }
 
 /// Eckenhalbmesser eines Punkts: Kapseln sind an den Seiten halbrund. Designs zeichnen ihre

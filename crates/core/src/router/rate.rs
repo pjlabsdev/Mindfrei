@@ -151,9 +151,9 @@ pub(super) fn rate_below(path: &[Curve], rects: &[Rect], frames: &[Rect], own: [
     for w in pts.windows(2) {
         let d = sub(w[1], w[0]);
         let m = mul(add(w[0], w[1]), 0.5);
-        let beside = lines.any_near(m, m, 6.0, |p, q| {
+        let beside = lines.any_near(m, m, 8.0, |p, q| {
             let v = sub(q, p);
-            seg_dist(m, p, q) < 6.0 && dot(d, v).abs() > 0.88 * len(d) * len(v)
+            seg_dist(m, p, q) < 8.0 && dot(d, v).abs() > 0.88 * len(d) * len(v)
         });
         if beside {
             bad += 6.0 * len(d);
