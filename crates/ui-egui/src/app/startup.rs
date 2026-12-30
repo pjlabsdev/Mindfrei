@@ -196,6 +196,7 @@ impl Mindfrei {
             replace_find_only: false,
             focus_tags: false,
             focus_relation: false,
+            click_free: false,
             present_fit: false,
             present_traverse: false,
             present_t0: 0.0,
