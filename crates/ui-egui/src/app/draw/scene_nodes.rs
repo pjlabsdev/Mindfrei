@@ -139,7 +139,7 @@ impl Scene<'_> {
     pub fn extent(&self) -> Rect {
         let mut b = Rect::NOTHING;
         for p in &self.layout.placed {
-            b = b.union(self.r(&p.rect));
+            b = b.union(self.motif_reach(self.r(&p.rect), if p.id == self.map.root { 0 } else { p.depth }));
             if let Some(c) = self.callout_rect(p) {
                 b = b.union(c);
             }

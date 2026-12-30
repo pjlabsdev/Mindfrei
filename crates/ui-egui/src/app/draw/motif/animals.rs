@@ -129,24 +129,11 @@ impl Scene<'_> {
                     let tail: Vec<Pos2> = (0..=26).map(|k| k as f32 / 26.0).map(|t| q + vec2(-out * (t * 9.0 + 3.4 * (t * 10.0).sin()), -t * 6.0 - 3.4 * (1.0 - (t * 10.0).cos())) * z).collect();
                     pen.polyline(&tail, 2.3 * z, mix(f, Color32::from_rgb(0xc0, 0x50, 0x68), 0.4), false);
                 }
-                p.fill(pen);
-                p.stroke(pen);
-                if let Some(f) = p.fill {
-                    let y = r.top() + r.height() * 0.16;
-                    let (a, b) = if p.left { (0.5, 0.95) } else { (0.95, 0.5) };
-                    pen.polyline(&[pos2(r.left() + r.height() * a, y), pos2(r.right() - r.height() * b, y)], 1.6 * z, mix(f, Color32::WHITE, 0.55), false);
-                }
+                self.pill(pen, p);
                 let k = h * 0.6;
                 head(pen, kind, p.stem(-k * 0.32), k, p.fill.unwrap_or(self.theme.background));
             }
         }
-    }
-
-    /// Platz der Farbe unter den ersten `n` Astfarben (ab 0): So behält jeder Ast sein Tier.
-    fn nearest(&self, f: Option<Color32>, n: usize) -> usize {
-        let Some(f) = f else { return 0 };
-        let d = |a: u8, b: u8| (a as i32 - b as i32).pow(2);
-        (0..n).min_by_key(|k| Some(self.hue(k + 1)).map(|c| d(c.r(), f.r()) + d(c.g(), f.g()) + d(c.b(), f.b()))).unwrap_or(0)
     }
 
     /// Henne, die im Stroh auf ihren Eiern sitzt.
@@ -207,7 +194,7 @@ impl Scene<'_> {
         }
     }
 
-    /// Schweinegesicht: Augen über, Rüssel unter dem Text.
+    /// Schweinegesicht: Augen und Rüssel über, Mund unter dem Text.
     fn pig_face(&self, pen: &mut dyn Pen, p: &Plate) {
         let r = p.r;
         let (c, k) = (r.center(), r.width().min(r.height()) / 2.0);
@@ -220,17 +207,22 @@ impl Scene<'_> {
         }
         pen.circle(c, k, f, None);
         for s in [-1.0, 1.0] {
-            pen.circle(c + vec2(s * 0.68, 0.36) * k, k * 0.13, mix(f, dark, 0.45), None);
+            pen.circle(c + vec2(s * 0.68, 0.3) * k, k * 0.13, mix(f, dark, 0.45), None);
         }
-        eyes(pen, c - vec2(0.0, 0.46 * k), k * 0.36, k * 0.075);
-        let q = c + vec2(0.0, 0.56 * k);
-        pen.polygon(&ellipse(q, vec2(1.0, 0.0), k * 0.32, k * 0.215), dark);
-        pen.polygon(&ellipse(q - vec2(0.0, 0.02 * k), vec2(1.0, 0.0), k * 0.285, k * 0.18), mix(f, dark, 0.5));
+        // Augen und Rüssel sitzen dicht über dem Text, der Mund dicht darunter; hohe Texte schieben sie auseinander
+        let half = self.root_half() / k;
+        let q = c - vec2(0.0, (half + 0.2).clamp(0.3, 0.6) * k);
+        let lip = (half + 0.2).clamp(0.38, 0.54);
+        eyes(pen, q - vec2(0.0, 0.23 * k), k * 0.235, k * 0.075);
+        pen.polygon(&ellipse(q, vec2(1.0, 0.0), k * 0.26, k * 0.155), dark);
+        pen.polygon(&ellipse(q - vec2(0.0, 0.02 * k), vec2(1.0, 0.0), k * 0.226, k * 0.123), mix(f, dark, 0.5));
         for s in [-1.0, 1.0] {
-            pen.polygon(&ellipse(q + vec2(s * 0.11, -0.02) * k, vec2(0.0, 1.0), k * 0.075, k * 0.042), mix(dark, Color32::BLACK, 0.45));
+            pen.polygon(&ellipse(q + vec2(s * 0.11, -0.02) * k, vec2(0.0, 1.0), k * 0.07, k * 0.04), mix(dark, Color32::BLACK, 0.45));
         }
+        let m = |x: f32, y: f32| c + vec2(x, y) * k;
+        pen.polyline(&bezier_points([m(-0.24, lip), m(-0.12, lip + 0.17), m(0.12, lip + 0.17), m(0.24, lip)], 14), k * 0.03, mix(dark, Color32::BLACK, 0.3), false);
         // vierblättriges Kleeblatt hinter dem Ohr
-        clover(pen, c + vec2(-0.5, -0.9) * k, k * 0.2, 0.4, Color32::from_rgb(0x5f, 0xa0, 0x3c));
+        clover(pen, c + vec2(-0.76, -0.94) * k, k * 0.19, 0.4, Color32::from_rgb(0x5f, 0xa0, 0x3c));
         p.stroke(pen);
     }
 

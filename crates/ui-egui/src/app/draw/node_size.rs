@@ -160,13 +160,25 @@ pub fn measure(map: &Map, id: NodeId, depth: usize, lines: &[String], text_w: &d
 
 pub(super) fn measure_inner(map: &Map, id: NodeId, depth: usize, lines: &[String], text_w: &dyn Fn(&str, f32, bool) -> f32, images: &dyn Images) -> (f32, f32) {
     let n = &map.nodes[id];
+    let pad = node_pad(map, id, depth);
+    let (w, h) = content_size(map, id, depth, lines, text_w, images);
+    let w = w + 2.0 * pad.x;
+    let h = h + 2.0 * pad.y;
+    // eigene Breite/Mindesthöhe; Formen wie Raute und Ellipse brauchen Platz um den Text
+    let w = n.prop_f32(crate::model::P_WIDTH).map_or(w, |fw| w.max(fw));
+    let h = n.prop_f32(crate::model::P_HEIGHT).map_or(h, |fh| h.max(fh));
+    shape_outer(frame_shape(map, id, depth), w, h)
+}
+
+/// Größe des Inhalts eines Punkts ohne Innenabstand und Form: Text, Zeichen, Bild, Formel, Tabelle.
+pub(super) fn content_size(map: &Map, id: NodeId, depth: usize, lines: &[String], text_w: &dyn Fn(&str, f32, bool) -> f32, images: &dyn Images) -> (f32, f32) {
+    let n = &map.nodes[id];
     let fs = node_font(map, id, depth);
     let bold = is_bold(map, id, depth);
     let tw = {
         let _spaced = Spaced::new(node_lettering(map, id, depth));
         lines.iter().map(|l| text_w(l, fs, bold)).fold(0.0f32, f32::max)
     };
-    let pad = node_pad(map, id, depth);
     let icons = icons_width(icons_of(map, id).len());
     let markers = markers_w(n);
     let r2 = row2_width(map, id, text_w);
@@ -188,16 +200,10 @@ pub(super) fn measure_inner(map: &Map, id: NodeId, depth: usize, lines: &[String
         + img.map(|i| i.1 + 6.0).unwrap_or(0.0)
         + fb.as_ref().map(|b| b.asc + b.desc + 6.0).unwrap_or(0.0)
         + tb.map(|t| t.1 + 6.0).unwrap_or(0.0);
-    let (w, h) = match side_img {
+    match side_img {
         Some((iw, ih)) => (w + iw + 8.0, h.max(ih)),
         None => (w, h),
-    };
-    let w = w + 2.0 * pad.x;
-    let h = h + 2.0 * pad.y;
-    // eigene Breite/Mindesthöhe; Formen wie Raute und Ellipse brauchen Platz um den Text
-    let w = n.prop_f32(crate::model::P_WIDTH).map_or(w, |fw| w.max(fw));
-    let h = n.prop_f32(crate::model::P_HEIGHT).map_or(h, |fh| h.max(fh));
-    shape_outer(frame_shape(map, id, depth), w, h)
+    }
 }
 
 /// Umrissform für Größe und Textfläche: eigene Form, sonst die Form der Designvorlage.

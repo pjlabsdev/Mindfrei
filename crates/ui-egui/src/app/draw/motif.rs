@@ -3,7 +3,7 @@
 //! Bildschirm, SVG, PDF und PNG gleich aussehen.
 
 use super::*;
-use mindfrei_core::edraw::own::{Animals, Food, Motif, Office, Plan};
+use mindfrei_core::edraw::own::{Animals, Food, Motif, Office, Plan, Season, Snack};
 
 mod backdrop;
 mod scenery;
@@ -13,6 +13,9 @@ mod office;
 mod plan;
 mod food;
 mod animals;
+mod snacks;
+mod seasons;
+mod ideas;
 
 /// Fläche eines Punkts, wie das Design sie vorgibt.
 pub(super) struct Plate {
@@ -128,6 +131,50 @@ impl Scene<'_> {
         mindfrei_core::edraw::own::motif(self.map.style.design?)
     }
 
+    /// Fläche, die das Bild eines Punkts braucht: Deckel, Stiel oder Sockel der Mitte und die Zeichen
+    /// der Hauptäste ragen über den Punkt hinaus.
+    pub(super) fn motif_reach(&self, r: Rect, depth: usize) -> Rect {
+        if depth > 0 {
+            let marked = depth == 1 && matches!(self.motif(), Some(Motif::Snack(_) | Motif::Season(_) | Motif::Idea(_)));
+            return if marked { r.expand2(vec2(24.0, 8.0) * self.z) } else { r };
+        }
+        let (w, h, z) = (r.width(), r.height(), self.z);
+        let (left, up, right, down) = match self.motif() {
+            Some(Motif::Snack(Snack::Burger)) => (12.0 * z, 19.0 * z + snacks::lid(w, z), 12.0 * z, 26.0 * z),
+            Some(Motif::Snack(Snack::Egg)) => {
+                let d = 1.45 * snacks::spread(w, z);
+                (d, d, d, d)
+            }
+            Some(Motif::Snack(_)) => (w * 0.07, h * 0.07, w * 0.07, h * 0.08),
+            Some(Motif::Season(Season::Spring)) => (w * 0.05, h * 0.05, w * 0.05, h * 0.05),
+            Some(Motif::Season(Season::Summer)) => (w * 0.09, h * 0.09, w * 0.09, h * 0.09),
+            Some(Motif::Season(Season::Autumn)) => (0.0, w * 0.36, 0.0, w * 0.14),
+            Some(Motif::Season(Season::Winter)) => (0.0, 0.0, 0.0, h * 0.1),
+            Some(Motif::Idea(o)) => ideas::reach(o, w, h, z),
+            _ => return r,
+        };
+        Rect::from_min_max(r.min - vec2(left, up), r.max + vec2(right, down))
+    }
+
+    /// Platz der Farbe unter den ersten `n` Astfarben (ab 0): So behält jeder Ast sein Zeichen.
+    fn nearest(&self, f: Option<Color32>, n: usize) -> usize {
+        let Some(f) = f else { return 0 };
+        let d = |a: u8, b: u8| (a as i32 - b as i32).pow(2);
+        (0..n).min_by_key(|k| Some(self.hue(k + 1)).map(|c| d(c.r(), f.r()) + d(c.g(), f.g()) + d(c.b(), f.b()))).unwrap_or(0)
+    }
+
+    /// Schild in der Farbe des Asts mit einem Lichtstreifen; der Streifen lässt das Zeichen frei.
+    fn pill(&self, pen: &mut dyn Pen, p: &Plate) {
+        let r = p.r;
+        p.fill(pen);
+        p.stroke(pen);
+        if let Some(f) = p.fill {
+            let y = r.top() + r.height() * 0.16;
+            let (a, b) = if p.left { (0.5, 0.95) } else { (0.95, 0.5) };
+            pen.polyline(&[pos2(r.left() + r.height() * a, y), pos2(r.right() - r.height() * b, y)], 1.6 * self.z, mix(f, Color32::WHITE, 0.55), false);
+        }
+    }
+
     /// Zellen von `step` Welteinheiten über der Fläche, am Weltursprung verankert. Weit
     /// herausgezoomt werden sie größer, damit nie mehr als `max` gezeichnet werden.
     fn cells(&self, area: Rect, step: f32, max: f32) -> (f32, Vec<Cell>) {
@@ -214,6 +261,29 @@ fn smooth_leaf(pen: &mut dyn Pen, a: Pos2, b: Pos2, w: f32, col: Color32) {
     let mut v = bezier_points([a, a.lerp(b, 0.2) + n, a.lerp(b, 0.62) + n, b], 18);
     v.extend(bezier_points([b, a.lerp(b, 0.62) - n, a.lerp(b, 0.2) - n, a], 18).into_iter().skip(1).take(17));
     pen.polygon(&v, col);
+}
+
+/// Linie, die in Wellen der Länge `len` um den Weg pendelt; an den Enden läuft sie glatt aus.
+fn wave(pts: &[Pos2], amp: f32, len: f32, phase: f32) -> Vec<Pos2> {
+    let at = along(pts, len / 12.0);
+    let n = at.len().saturating_sub(1).max(1) as f32;
+    at.iter()
+        .enumerate()
+        .map(|(k, (p, d))| {
+            let ends = (k as f32 / n * std::f32::consts::PI).sin().max(0.0).powf(0.4);
+            *p + normal(*d) * (k as f32 / 12.0 * std::f32::consts::TAU + phase).sin() * amp * ends
+        })
+        .collect()
+}
+
+/// Punkte aus eigenen Maßen (Einheit `r`) um `c`, nicht gedreht.
+fn around(c: Pos2, r: f32, pts: &[(f32, f32)]) -> Vec<Pos2> {
+    pts.iter().map(|(x, y)| c + vec2(*x, *y) * r).collect()
+}
+
+/// Richtung zum Winkel `t` (Bogenmaß).
+fn dir(t: f32) -> egui::Vec2 {
+    vec2(t.cos(), t.sin())
 }
 
 /// Funkelnder Stern mit vier Zacken.
