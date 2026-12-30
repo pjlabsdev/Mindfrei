@@ -79,7 +79,7 @@ pub(super) fn frond(pen: &mut dyn Pen, a: Pos2, d: egui::Vec2, col: Color32) {
 }
 
 /// Kreidestrich: leicht zittrig, mit Staub und feinen Lücken.
-pub(super) fn chalk(pen: &mut dyn Pen, pts: &[Pos2], w: f32, col: Color32, z: f32, seed: u32) {
+pub(in super::super) fn chalk(pen: &mut dyn Pen, pts: &[Pos2], w: f32, col: Color32, z: f32, seed: u32) {
     let h = Seed(seed);
     let at = along(pts, 3.2 * z);
     let n = at.len();

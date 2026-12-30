@@ -28,7 +28,7 @@ fn shape(i: &mut Ink, o: &Op, flip: bool, tint: Color32) {
     let col = o.color.map_or(tint, h);
     let m = if flip { -1.0 } else { 1.0 };
     let v: Vec<f32> = o.v.iter().map(|x| x / 100.0).collect();
-    let pts = |v: &[f32]| -> Vec<(f32, f32)> { v.chunks_exact(2).map(|p| (p[0] * m, p[1])).collect() };
+    let pts = |v: &[f32]| -> Vec<(f32, f32)> { v.as_chunks::<2>().0.iter().map(|p| (p[0] * m, p[1])).collect() };
     match (o.kind, v.as_slice()) {
         (b'o', [x, y, r]) => i.dot(col, x * m, *y, *r),
         (b'o', [x, y, a, b]) => i.oval(col, x * m, *y, *a, *b),
@@ -95,7 +95,7 @@ pub(super) fn own_picture(i: &mut Ink, m: Motif, k: usize, tint: Color32, out: f
 
 /// Haben die Hauptäste dieses Designs von sich aus ein Bild?
 fn marked(m: Motif) -> bool {
-    matches!(m, Motif::Food(_) | Motif::Animals(_) | Motif::Snack(_) | Motif::Season(_) | Motif::Idea(_) | Motif::World(_))
+    matches!(m, Motif::Food(_) | Motif::Animals(_) | Motif::Snack(_) | Motif::Season(_) | Motif::Idea(_) | Motif::World(_) | Motif::School(_))
 }
 
 /// Linienzug ohne sein letztes Stück der Länge `d`.

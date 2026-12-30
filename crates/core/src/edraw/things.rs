@@ -38,7 +38,7 @@ pub struct Thing {
 
 const FILES: &[&str] = &[
     include_str!("../../../../assets/motifs/farm.txt"),
-    include_str!("../../../../assets/motifs/drawn.txt"),
+    include_str!("../../../../assets/motifs/drawn.txt"), include_str!("../../../../assets/motifs/school.txt"),
     include_str!("../../../../assets/motifs/tech.txt"),
     include_str!("../../../../assets/motifs/sport.txt"),
     include_str!("../../../../assets/motifs/places.txt"),

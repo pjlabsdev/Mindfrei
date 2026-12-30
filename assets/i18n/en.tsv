@@ -2107,6 +2107,17 @@ Azoren	Azores
 Pyramiden	Pyramids
 China	China
 Japan	Japan
+Unterrichtsplanung	Lesson planning
+Klassenbuch	Class register
+Korrektur	Marking
+Schultafel	Blackboard
+Lehrerzimmer	Staff room
+Schulfächer	School subjects
+Schulheft	Exercise book
+Mathematik	Mathematics
+Naturwissenschaften	Natural sciences
+Schulanfang	First day of school
+Schule	School
 # Motive an den Punkten der eigenen Designs
 Motiv	Motif
 Bild am Punkt wählen, zum Beispiel ein anderes Tier beim Design „Bauernhof“	Choose the picture on the topic, for example another animal in the “Farmyard” design
@@ -2785,6 +2796,72 @@ Motiv|Japanische Burg	Japanese castle
 Motiv|Papierlaterne	Paper lantern
 Motiv|Ninja	Ninja
 Motiv|Mochi	Mochi
+Motiv|Schultafel	Blackboard
+Motiv|Kreide	Chalk
+Motiv|Tafelschwamm	Board sponge
+Motiv|Schulhaus	School building
+Motiv|Schulranzen	School satchel
+Motiv|Schultüte	School cone
+Motiv|Bleistift	Pencil
+Motiv|Füller	Fountain pen
+Motiv|Buntstifte	Colored pencils
+Motiv|Spitzer	Sharpener
+Motiv|Radiergummi	Eraser
+Motiv|Lineal	Ruler
+Motiv|Geodreieck	Set square
+Motiv|Zirkel	Drawing compass
+Motiv|Winkelmesser	Protractor
+Motiv|Schulheft	Exercise book
+Motiv|Aufgeschlagenes Buch	Open book
+Motiv|Bücherstapel	Stack of books
+Motiv|Aktenordner	Ring binder
+Motiv|Klassenbuch	Class register
+Motiv|Stundenplan	Timetable
+Motiv|Zeugnis	Report card
+Motiv|Beste Note	Top grade
+Motiv|Korrekturstift	Correction pen
+Motiv|Klemmbrett	Clipboard
+Motiv|Lehrerpult	Teacher’s desk
+Motiv|Schulbank	School desk
+Motiv|Lehrkraft	Teacher
+Motiv|Schülerin	Schoolgirl
+Motiv|Schüler	Schoolboy
+Motiv|Schulglocke	School bell
+Motiv|Wanduhr	Wall clock
+Motiv|Pausenbrot	Packed lunch
+Motiv|Mikroskop	Microscope
+Motiv|Reagenzgläser	Test tubes
+Motiv|Erlenmeyerkolben	Conical flask
+Motiv|Bunsenbrenner	Bunsen burner
+Motiv|Magnet	Magnet
+Motiv|Atom	Atom
+Motiv|DNA-Strang	DNA strand
+Motiv|Taschenrechner	Calculator
+Motiv|Malpalette	Paint palette
+Motiv|Malpinsel	Paintbrush
+Motiv|Schere	Scissors
+Motiv|Klebestift	Glue stick
+Motiv|Buchstabenwürfel	Letter blocks
+Motiv|Fremdsprachen	Foreign languages
+Motiv|Haftnotizen	Sticky notes
+Motiv|Doktorhut	Graduation cap
+Motiv|Urkunde	Certificate
+Motiv|Gehirn	Brain
+Motiv|Puzzle	Puzzle
+Motiv|Fragezeichen	Question mark
+Motiv|Beamer	Projector
+Motiv|Flipchart	Flip chart
+Motiv|Meldung im Unterricht	Raised hand
+Motiv|Textmarker	Highlighter
+Motiv|Büroklammern	Paper clips
+Motiv|Hefter	Stapler
+Motiv|Schulspinde	School lockers
+Motiv|Pausenhof	Playground
+Motiv|Schulbus	School bus
+Motiv|Klassengemeinschaft	Class group
+Motiv|Bruchrechnen	Fractions
+Motiv|Rechenzeichen	Math signs
+Motiv|Bibliothek	Library
 Motiv|Skibrille	Ski goggles
 Motiv|Snowboard	Snowboard
 Motiv|Sessellift	Chairlift

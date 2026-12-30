@@ -28,6 +28,7 @@ impl Scene<'_> {
             Motif::Season(o) => self.season_backdrop(pen, o, area),
             Motif::Idea(o) => self.idea_backdrop(pen, o, area),
             Motif::World(o) => self.world_backdrop(pen, o, area),
+            Motif::School(o) => self.school_backdrop(pen, o, area),
         }
     }
 
