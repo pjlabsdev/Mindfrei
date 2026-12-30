@@ -39,7 +39,7 @@ pub type Path = Vec<Curve>;
 /// Abstand der Linie zu Punkten (Weltkoordinaten).
 const CLEAR: f32 = 7.0;
 /// Größte Rastergröße je Achse; größere Bereiche bekommen gröbere Zellen.
-const MAX_CELLS: usize = 140;
+const MAX_CELLS: usize = 240;
 /// Kleinste Zelle.
 const CELL: f32 = 9.0;
 /// Aufschläge je Längeneinheit: durch einen Punkt, durch eine fremde Umrandung, dicht an einem
