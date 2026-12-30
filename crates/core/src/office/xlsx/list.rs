@@ -59,6 +59,7 @@ pub(super) fn sheet(book: &mut Book, map: &Map, plan: Option<&Plan>, tables: &Ha
 /// Link des Punkts; Adressen im Netz lassen sich in Excel anklicken.
 pub(super) fn put_link(s: &mut Sheet, book: &mut Book, r: usize, c: usize, n: &Node, style: &Style) {
     let link = n.link.as_deref().unwrap_or("");
-    s.text(book, r, c, link, &Style { link: sheet::web_link(link).is_some(), ..*style });
+    let web = crate::links::address(link).is_some_and(|u| sheet::web_link(&u).is_some());
+    s.text(book, r, c, link, &Style { link: web, ..*style });
     s.link(r, c, link);
 }

@@ -99,6 +99,7 @@ pub(crate) fn web_link(l: &str) -> Option<String> {
     let host = low.strip_prefix("https://").or_else(|| low.strip_prefix("http://")).map(|r| r.split(['/', '?', '#']).next().unwrap_or(""));
     let ok = match host {
         Some(h) => h.starts_with(|c: char| c.is_ascii_alphanumeric()) && h.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | ':')) && h.matches(':').count() <= 1 && h.split_once(':').is_none_or(|(_, p)| p.parse::<u16>().is_ok()),
+        None if low.starts_with("tel:") => low.len() > 4 && low[4..].chars().all(|c| c.is_ascii_digit() || matches!(c, '+' | '-' | '.' | '(' | ')' | ' ')),
         None => low.strip_prefix("mailto:").is_some_and(|m| m.split('@').count() == 2 && !m.starts_with('@') && !m.ends_with('@')),
     };
     if !ok || l.matches('#').count() > 1 {
@@ -221,7 +222,7 @@ impl Sheet {
 
     pub fn link(&mut self, r: usize, c: usize, url: &str) {
         if self.links.len() < MAX_LINKS {
-            if let Some(u) = web_link(url) {
+            if let Some(u) = crate::links::address(url).and_then(|u| web_link(&u)) {
                 self.links.push((Self::at(r, c), u));
             }
         }

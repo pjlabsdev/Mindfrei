@@ -131,8 +131,17 @@ pub fn numbered_path(path: &std::path::Path, i: usize, total: usize) -> std::pat
 /// Nur ungefährliche Link-Schemata nach außen geben (kein javascript: o. Ä.).
 pub fn safe_link(l: &str) -> Option<&str> {
     let low = l.trim().to_ascii_lowercase();
-    let ok = ["http://", "https://", "mailto:", "file:", "#", "./", "../", "/"].iter().any(|p| low.starts_with(p)) || !low.contains(':');
+    let ok = ["http://", "https://", "mailto:", "tel:", "file:", "#", "./", "../", "/"].iter().any(|p| low.starts_with(p)) || !low.contains(':');
     ok.then_some(l.trim())
+}
+
+/// Der Link so, wie ein anderes Programm ihn öffnen kann: „www.beispiel.de“ wäre dort eine Datei neben dem
+/// Dokument und „name@beispiel.de“ auch.
+pub fn href(l: &str) -> Option<String> {
+    match crate::links::address(l) {
+        Some(u) => safe_link(&u).map(String::from),
+        None => safe_link(l).map(String::from),
+    }
 }
 
 pub(crate) fn md_escape(t: &str) -> String {
@@ -170,7 +179,7 @@ pub fn markdown(map: &Map) -> String {
     let root = &map.nodes[map.root];
     fn label(n: &crate::model::Node) -> String {
         let text = md_escape(&n.text.replace('\n', " "));
-        match n.link.as_deref().and_then(safe_link) {
+        match n.link.as_deref().and_then(href) {
             Some(l) if l.contains([' ', '(', ')']) => format!("[{text}](<{l}>)"),
             Some(l) => format!("[{text}]({l})"),
             None => text,
@@ -236,8 +245,8 @@ pub fn opml_pages(maps: &[&Map]) -> String {
         if !n.note.is_empty() {
             s.push_str(&format!(" _note=\"{}\"", escape(&n.note)));
         }
-        if let Some(l) = n.link.as_deref().and_then(safe_link) {
-            s.push_str(&format!(" url=\"{}\"", escape(l)));
+        if let Some(l) = n.link.as_deref().and_then(href) {
+            s.push_str(&format!(" url=\"{}\"", escape(&l)));
         }
         if n.attr(crate::model::TASK_PROGRESS) == Some("100") {
             s.push_str(" _complete=\"true\"");
@@ -309,8 +318,8 @@ pub fn html_pages(maps: &[&Map]) -> String {
     fn label(map: &Map, id: NodeId) -> String {
         let n = &map.nodes[id];
         let t = crate::office::letters::html(n, &escape(&n.text.replace('\n', " ")), |scale| format!("{scale}em"));
-        let mut out = match n.link.as_deref().and_then(safe_link) {
-            Some(l) => format!("<a href=\"{}\">{t}</a>", escape(l)),
+        let mut out = match n.link.as_deref().and_then(href) {
+            Some(l) => format!("<a href=\"{}\">{t}</a>", escape(&l)),
             None => t,
         };
         for tg in n.tags() {
