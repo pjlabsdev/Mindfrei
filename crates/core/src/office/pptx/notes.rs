@@ -14,21 +14,21 @@ fn frames(text: &str) -> String {
     )
 }
 
-/// Notizenseite einer Folie: Notiz und Beschriftungen ihres Punkts, danach die der Stichpunkte mit deren Namen davor.
+/// Notizenseite einer Folie: Notiz, Beschriftungen, Aufgabe und Formel ihres Punkts, danach die der Stichpunkte mit deren Namen davor.
 pub(super) fn xml(s: &Slide) -> Option<String> {
     let lang = language();
     let mut text = String::new();
     for id in s.topics() {
         let n = &s.map.nodes[id];
-        let labels: Vec<String> = crate::export::labels(n).map(|(k, t)| format!("{}: {t}", crate::export::named(k))).collect();
-        if n.note.trim().is_empty() && labels.is_empty() {
+        let more = crate::export::told(n, true);
+        if n.note.trim().is_empty() && more.is_empty() {
             continue;
         }
         let mut run = |t: &str, bold: bool| text.push_str(&format!("<a:p><a:r><a:rPr lang=\"{lang}\"{}/><a:t>{}</a:t></a:r></a:p>", if bold { " b=\"1\"" } else { "" }, x(t)));
         if s.head != Some(id) {
             run(&one_line(&n.text), true);
         }
-        n.note.trim().lines().chain(labels.iter().flat_map(|l| l.lines())).for_each(|l| run(l, false));
+        n.note.trim().lines().chain(more.iter().flat_map(|l| l.lines())).for_each(|l| run(l, false));
     }
     (!text.is_empty()).then(|| format!("{HEAD}\n<p:notes {NS}>{}<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:notes>", frames(&text)))
 }

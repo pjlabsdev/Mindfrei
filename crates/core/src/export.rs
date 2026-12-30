@@ -9,7 +9,7 @@ mod selection;
 mod targets;
 mod view;
 pub use gantt::{GanttLook, GanttScale, GanttSummary};
-pub(crate) use details::{below, labels, named, ATTACHMENT, CALLOUT, SUMMARY};
+pub(crate) use details::{below, named, told, ATTACHMENT, CALLOUT, FORMULA, SUMMARY};
 pub use details::{details, has_details, readable, rest};
 mod sheets;
 pub use sheets::{grid as sheet_grid, SheetPick, PER_SHEET};
@@ -175,6 +175,21 @@ pub fn markdown(map: &Map) -> String {
             s.push_str(&format!("{pad}> {}{end}\n", l.trim_end()));
         }
     }
+    /// Formel und Tabelle unter dem Punkt
+    fn objects(n: &crate::model::Node, pad: &str, s: &mut String) {
+        if let Some(f) = &n.formula {
+            s.push_str(&format!("{pad}${}$\n", f.replace('$', "\\$")));
+        }
+        if let Some(t) = &n.table {
+            let cell = |c: &String| md_cell(c);
+            for (i, row) in t.iter().enumerate() {
+                s.push_str(&format!("{pad}| {} |\n", row.iter().map(cell).collect::<Vec<_>>().join(" | ")));
+                if i == 0 {
+                    s.push_str(&format!("{pad}|{}\n", " --- |".repeat(row.len())));
+                }
+            }
+        }
+    }
     let root = &map.nodes[map.root];
     fn label(n: &crate::model::Node) -> String {
         let text = md_escape(&n.text.replace('\n', " "));
@@ -187,6 +202,7 @@ pub fn markdown(map: &Map) -> String {
     let mut s = format!("# {}\n\n", label(root));
     let before = s.len();
     quoted(root, "", &mut s);
+    objects(root, "", &mut s);
     if s.len() > before {
         s.push('\n');
     }
@@ -202,18 +218,7 @@ pub fn markdown(map: &Map) -> String {
             }
             let pad = if level == 0 { String::new() } else { "  ".repeat(level) };
             quoted(n, &pad, s);
-            if let Some(f) = &n.formula {
-                s.push_str(&format!("{pad}${}$\n", f.replace('$', "\\$")));
-            }
-            if let Some(t) = &n.table {
-                let cell = |c: &String| md_cell(c);
-                for (i, row) in t.iter().enumerate() {
-                    s.push_str(&format!("{pad}| {} |\n", row.iter().map(cell).collect::<Vec<_>>().join(" | ")));
-                    if i == 0 {
-                        s.push_str(&format!("{pad}|{}\n", " --- |".repeat(row.len())));
-                    }
-                }
-            }
+            objects(n, &pad, s);
             if level == 0 && (n.formula.is_some() || n.table.is_some()) {
                 s.push('\n');
             }
@@ -388,6 +393,19 @@ mod tests {
 
 #[cfg(test)]
 mod md_roundtrip {
+    #[test]
+    fn the_central_topic_keeps_its_formula_and_table() {
+        let mut m = crate::model::Map::new("Plan");
+        m.add_child(m.root, "Ast");
+        m.nodes[0].note = "Notiz".into();
+        m.nodes[0].formula = Some("a^2".into());
+        m.nodes[0].table = Some(vec![vec!["Lkw".into(), "2".into()], vec!["Pkw".into(), "3".into()]]);
+        let back = crate::import::markdown(&super::markdown(&m), "x");
+        let (n, was) = (&back.nodes[back.root], &m.nodes[0]);
+        assert_eq!((&n.text, &n.note, &n.formula, &n.table), (&was.text, &was.note, &was.formula, &was.table));
+        assert_eq!(back.nodes[n.children[0]].text, "Ast");
+    }
+
     /// Notiz und Angaben stehen beim Anzeigen Zeile für Zeile und kommen unverändert zurück.
     #[test]
     fn lines_below_a_topic_stay_apart() {

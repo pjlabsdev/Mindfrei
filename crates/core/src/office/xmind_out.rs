@@ -1,8 +1,7 @@
 //! Ausgabe im XMind-Format und Symbolzuordnung.
 
 use super::*;
-use crate::carry::FORMULA;
-use crate::export::{CALLOUT, SUMMARY};
+use crate::export::{CALLOUT, FORMULA, SUMMARY};
 use crate::model::{TAGS, TASK_END as END, TASK_OWNER as OWNER, TASK_PROGRESS as PROGRESS, TASK_START as START};
 
 // ---------- XMind ----------

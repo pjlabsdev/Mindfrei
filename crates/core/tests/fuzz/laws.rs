@@ -231,6 +231,72 @@ fn a_second_trip_changes_nothing() {
     assert!(wrong.is_empty(), "{} Funde", wrong.len());
 }
 
+/// Callout, Kommentar, Tabelle und alles andere am Punkt übersteht schon die erste Reise durch ein Austauschformat.
+#[test]
+fn the_first_trip_loses_nothing() {
+    use mindfrei_core::{export, import};
+    let odd = [
+        "Achtung: Lieferzeit", "Zeile 1\nZeile 2", "a\n\nb", "  vorn", "hinten  ", "a | b", "a\\b", "C:\\neu", "Weitere Angaben:", "Weitere Angaben:\nx: y", "Tabelle: 3", "Kosten:", "x & \"y\" 'z'", "1 < 2 > 0", "ä€😀", "\nleer davor", "leer danach\n", "a\tb", "- Strich",
+    ];
+    let dir = std::env::temp_dir().join(format!("mindfrei-fuzz-erste-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let mut wrong = BTreeMap::<String, String>::new();
+    let from = setting("FUZZ_SEED", 1);
+    for seed in from..from + setting("FUZZ_COUNT", 12) {
+        let mut r = R(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1);
+        let mut s = sample();
+        for id in s.map.preorder() {
+            let mut t = || r.of(&odd).to_string();
+            let (one, two, three) = (t(), t(), t());
+            let n = &mut s.map.nodes[id];
+            match r.u(9) {
+                0 => n.callout = Some(one),
+                1 => n.summary = Some(one),
+                2 => n.formula = Some("\\frac{a}{b} + x^2".into()),
+                3 => n.table = Some(vec![vec![one, two], vec![three, String::new()]]),
+                4 => n.attributes.push((COMMENT.into(), format!("Kim (2027-01-02): {one}"))),
+                5 => n.attributes.push(("Kosten".into(), one)),
+                6 => n.set_attr("Fortschritt", Some(&r.u(101).to_string())),
+                // eine Notiz, die genau so aussieht wie die Liste, ist von ihr nicht zu unterscheiden
+                _ if one.starts_with("Weitere") => {}
+                7 => (n.note, n.callout) = (one, Some(two)),
+                _ => n.note = one,
+            }
+        }
+        for ext in ["opml", "xmind", "mmap", "km", "json"] {
+            let path = dir.join(format!("Mitte.{ext}"));
+            let back = export::document(&s.map, ext, export::Scope::Current, None).and_then(|b| {
+                std::fs::write(&path, b).unwrap();
+                import::import_file(&path)
+            });
+            let kept = |m: &Map| {
+                let line = |id: usize| {
+                    let n = &m.nodes[id];
+                    let mut a = n.attributes.clone();
+                    a.sort();
+                    // Leerraum am Rand einer Beschriftung ist nicht zu sehen
+                    let label = |t: &Option<String>| t.as_deref().map(|t| t.trim().to_string());
+                    format!("{} {:?} {:?} {:?} {:?} {:?} {a:?}", n.text, n.note, label(&n.callout), label(&n.summary), n.formula, n.table)
+                };
+                m.preorder().into_iter().map(line).collect::<Vec<_>>()
+            };
+            let told = match back {
+                Err(e) => format!("einlesen: {e}"),
+                Ok(m) if kept(&m) != kept(&s.map) => first_difference(&kept(&s.map), &kept(&m)),
+                Ok(_) => continue,
+            };
+            if wrong.keys().filter(|k| k.starts_with(ext)).count() < 6 {
+                wrong.entry(format!("{ext}: {told}")).or_insert(format!("Startwert {seed}"));
+            }
+        }
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+    for (what, how) in &wrong {
+        println!("FUND {what}\n     {how}");
+    }
+    assert!(wrong.is_empty(), "{} Funde", wrong.len());
+}
+
 /// Zwei Fenster derselben Mindmap: Nach jedem Schritt im einen zeigt das andere dasselbe, auch nach Rückgängig.
 #[test]
 fn two_windows_show_the_same() {
