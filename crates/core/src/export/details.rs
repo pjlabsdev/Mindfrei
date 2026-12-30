@@ -19,6 +19,8 @@ pub fn has_details(n: &Node) -> bool {
 }
 
 const ATTACHMENT: &str = "Anhang";
+const CALLOUT: &str = "Callout";
+const SUMMARY: &str = "Zusammenfassung";
 
 /// Kommentare, Anhänge und eigene Attribute als (Bezeichnung, Inhalt); mit `tasks` auch Aufgabe und Tags.
 pub fn rest(n: &Node, tasks: bool) -> Vec<(String, String)> {
@@ -37,9 +39,20 @@ pub fn rest(n: &Node, tasks: bool) -> Vec<(String, String)> {
     v
 }
 
-/// Bezeichnung aus [`rest`] in der Sprache der Oberfläche; Namen eigener Attribute bleiben, wie sie sind.
+/// Beschriftungen, die auf der Map neben dem Punkt stehen, als (Bezeichnung, Text). In einem Dokument
+/// ohne Zeichnung wären sie sonst verloren.
+pub(crate) fn labels(n: &Node) -> impl Iterator<Item = (String, String)> + '_ {
+    [(CALLOUT, &n.callout), (SUMMARY, &n.summary)].into_iter().filter_map(|(k, t)| Some((k.to_string(), t.as_deref().map(str::trim).filter(|t| !t.is_empty())?.to_string())))
+}
+
+/// Alles, was in einem Dokument unter Notiz und Link des Punkts steht, samt [`labels`].
+pub(crate) fn below(n: &Node, tasks: bool) -> Vec<(String, String)> {
+    labels(n).chain(rest(n, tasks)).collect()
+}
+
+/// Bezeichnung aus [`below`] in der Sprache der Oberfläche; Namen eigener Attribute bleiben, wie sie sind.
 pub(crate) fn named(k: String) -> String {
-    if k == COMMENT || k == ATTACHMENT { crate::office::word(&k) } else { k }
+    if [COMMENT, ATTACHMENT, CALLOUT, SUMMARY].contains(&k.as_str()) { crate::office::word(&k) } else { k }
 }
 
 /// Alles im Wortlaut, beginnend mit Notiz und Link.

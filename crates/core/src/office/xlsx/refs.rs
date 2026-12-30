@@ -58,17 +58,9 @@ pub(super) struct Relations {
 
 impl Relations {
     pub fn new(map: &Map, rows: HashMap<NodeId, usize>) -> Self {
-        let mut of: HashMap<NodeId, Vec<(NodeId, String)>> = HashMap::new();
-        for a in map.arrows.iter().filter(|a| map.nodes[a.from].alive && map.nodes[a.to].alive) {
-            let label = a.label.trim();
-            for (at, other, sign) in [(a.from, a.to, '→'), (a.to, a.from, '←')] {
-                if rows.contains_key(&at) {
-                    let name = one_line(&map.nodes[other].text);
-                    let more = if label.is_empty() { String::new() } else { format!(" ({})", one_line(label)) };
-                    of.entry(at).or_default().push((other, format!("{sign} {name}{more}")));
-                }
-            }
-        }
+        let mut of = relations(map);
+        of.retain(|id, _| rows.contains_key(id));
+        let of = of.into_iter().map(|(id, l)| (id, l.into_iter().map(|(other, sign, text)| (other, format!("{sign} {text}"))).collect())).collect();
         Self { of, rows }
     }
 

@@ -277,7 +277,7 @@ La position des sujets, le repli, les relations, les commentaires et le design d
 
 ## Bulle
 
-Une **bulle** est une bulle de texte attachée au sujet pour de courtes remarques. Les bulles ont leur propre place dans la disposition et ne recouvrent jamais d’autres sujets.
+Une **bulle** est une bulle de texte attachée au sujet pour de courtes remarques. Les bulles ont leur propre place dans la disposition et ne recouvrent jamais d’autres sujets. Dans Word, Excel, HTML et Markdown, le texte figure sous le sujet, dans PowerPoint dans les commentaires du présentateur ; il en va de même pour le libellé d’un résumé.
 
 ## Tableau
 
@@ -295,7 +295,7 @@ Une **bulle** est une bulle de texte attachée au sujet pour de courtes remarque
 
 ## Formule
 
-**Formule** compose une formule mathématique en notation TeX, avec aperçu. Exemples : `\frac{a}{b}` pour une fraction, `x^2` pour une puissance, `\sqrt{2}` pour une racine, `\sum_{i=1}^{n}` pour une somme.
+**Formule** compose une formule mathématique en notation TeX, avec aperçu. Exemples : `\frac{a}{b}` pour une fraction, `x^2` pour une puissance, `\sqrt{2}` pour une racine, `\sum_{i=1}^{n}` pour une somme. Dans Word, elle apparaît comme une équation modifiable ; les équations des documents Word reviennent de la même façon.
 
 ## Exposant et indice
 
@@ -307,7 +307,7 @@ Dans la fenêtre **Police** (petite flèche du groupe **Police**), **Soulignemen
 
 ## Relation
 
-**Insertion › Relation** trace une flèche du sujet sélectionné vers un autre : cliquez ensuite sur le sujet cible. Les relations relient des sujets à travers les branches. Une relation peut porter une étiquette déplaçable. Un clic sur la ligne la sélectionne ; vous changez alors sa couleur, son tracé et ses pointes de flèche, ou la supprimez avec `Suppr`. Si une ligne masque du texte, placez-la derrière les sujets avec **Format de la ligne › Mettre à l'arrière-plan** ou par un clic droit sur la ligne ; **Mettre au premier plan** la ramène devant. Si une extrémité est repliée, la ligne mène au sujet parent visible ; elle ne peut pas y être courbée. Le libellé cherche de lui-même un endroit libre sur la ligne ; une fois déplacé, il y reste. Les relations droites et coudées évitent les sujets d’elles-mêmes. Un double-clic sur la ligne ouvre à droite son étiquette pour la modifier.
+**Insertion › Relation** trace une flèche du sujet sélectionné vers un autre : cliquez ensuite sur le sujet cible. Les relations relient des sujets à travers les branches. Une relation peut porter une étiquette déplaçable. Un clic sur la ligne la sélectionne ; vous changez alors sa couleur, son tracé et ses pointes de flèche, ou la supprimez avec `Suppr`. Si une ligne masque du texte, placez-la derrière les sujets avec **Format de la ligne › Mettre à l'arrière-plan** ou par un clic droit sur la ligne ; **Mettre au premier plan** la ramène devant. Si une extrémité est repliée, la ligne mène au sujet parent visible ; elle ne peut pas y être courbée. Le libellé cherche de lui-même un endroit libre sur la ligne ; une fois déplacé, il y reste. Les relations droites et coudées évitent les sujets d’elles-mêmes. Un double-clic sur la ligne ouvre à droite son étiquette pour la modifier. Dans Word et Excel, les relations figurent au sujet dont elles partent et mènent à l’autre d’un clic.
 
 ## Courber les lignes
 

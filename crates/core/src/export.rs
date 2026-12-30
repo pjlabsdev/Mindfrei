@@ -9,7 +9,7 @@ mod selection;
 mod targets;
 mod view;
 pub use gantt::{GanttLook, GanttScale, GanttSummary};
-pub(crate) use details::named;
+pub(crate) use details::{below, labels, named};
 pub use details::{details, has_details, readable, rest};
 mod sheets;
 pub use sheets::{grid as sheet_grid, SheetPick, PER_SHEET};
@@ -167,13 +167,12 @@ pub(crate) fn md_cell(t: &str) -> String {
 pub fn markdown(map: &Map) -> String {
     /// Notiz und alles, was in Markdown keinen eigenen Platz hat, als Zitat unter dem Punkt.
     fn quoted(n: &crate::model::Node, pad: &str, s: &mut String) {
-        for l in n.note.lines() {
-            s.push_str(&format!("{pad}> {l}\n"));
-        }
-        for (k, v) in rest(n, true) {
-            for l in format!("{k}: {v}").lines() {
-                s.push_str(&format!("{pad}> {l}\n"));
-            }
+        let more = below(n, true).into_iter().map(|(k, v)| format!("{k}: {v}")).collect::<Vec<_>>();
+        let mut lines = n.note.lines().chain(more.iter().flat_map(|l| l.lines())).peekable();
+        while let Some(l) = lines.next() {
+            // zwei Leerzeichen halten den Umbruch, sonst liefen die Zeilen beim Anzeigen in eine
+            let end = if !l.trim().is_empty() && lines.peek().is_some_and(|l| !l.trim().is_empty()) { "  " } else { "" };
+            s.push_str(&format!("{pad}> {}{end}\n", l.trim_end()));
         }
     }
     let root = &map.nodes[map.root];
@@ -287,9 +286,9 @@ fn objects_html(n: &crate::model::Node) -> String {
     s
 }
 
-/// Kommentare, Anhänge und eigene Attribute eines Punkts als HTML.
+/// Beschriftungen, Kommentare, Anhänge und eigene Attribute eines Punkts als HTML.
 fn rest_html(n: &crate::model::Node) -> String {
-    rest(n, false).into_iter().map(|(k, v)| format!("<div class=\"note\"><b>{}:</b> {}</div>", escape(&named(k)), escape(&v))).collect()
+    below(n, false).into_iter().map(|(k, v)| format!("<div class=\"note\"><b>{}:</b> {}</div>", escape(&named(k)), escape(&v))).collect()
 }
 
 pub fn html(map: &Map) -> String {
@@ -387,6 +386,20 @@ mod tests {
 
 #[cfg(test)]
 mod md_roundtrip {
+    /// Notiz und Angaben stehen beim Anzeigen Zeile für Zeile und kommen unverändert zurück.
+    #[test]
+    fn lines_below_a_topic_stay_apart() {
+        let mut m = crate::model::Map::new("R");
+        let a = m.add_child(0, "A");
+        m.nodes[a].note = "eins\nzwei\n\ndrei".into();
+        m.nodes[a].set_attr(crate::model::TASK_OWNER, Some("Kim"));
+        let md = super::markdown(&m);
+        assert!(md.contains("> eins  \n> zwei\n> \n> drei  \n> Verantwortlich: Kim\n"), "{md}");
+        let back = crate::import::markdown(&md, "x");
+        let n = &back.nodes[back.nodes[back.root].children[0]];
+        assert_eq!((n.note.as_str(), n.attr(crate::model::TASK_OWNER)), ("eins\nzwei\n\ndrei", Some("Kim")));
+    }
+
     #[test]
     fn hash_and_root_survive() {
         let mut m = crate::model::Map::new("*Wurzel* a\\b");

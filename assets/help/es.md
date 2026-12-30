@@ -277,7 +277,7 @@ No se registran la posición de los temas, el plegado, las relaciones, los comen
 
 ## Globo
 
-Un **globo** es un bocadillo junto al tema para notas breves. Los globos reciben su propio espacio en la disposición y nunca tapan otros temas.
+Un **globo** es un bocadillo junto al tema para notas breves. Los globos reciben su propio espacio en la disposición y nunca tapan otros temas. En Word, Excel, HTML y Markdown el texto aparece debajo del tema, en PowerPoint en las notas del orador; lo mismo vale para la etiqueta de un resumen.
 
 ## Tabla
 
@@ -295,7 +295,7 @@ Un **globo** es un bocadillo junto al tema para notas breves. Los globos reciben
 
 ## Fórmula
 
-**Fórmula** escribe una fórmula matemática en notación TeX, con vista previa. Ejemplos: `\frac{a}{b}` para una fracción, `x^2` para una potencia, `\sqrt{2}` para una raíz, `\sum_{i=1}^{n}` para una suma.
+**Fórmula** escribe una fórmula matemática en notación TeX, con vista previa. Ejemplos: `\frac{a}{b}` para una fracción, `x^2` para una potencia, `\sqrt{2}` para una raíz, `\sum_{i=1}^{n}` para una suma. En Word aparece como ecuación que se puede seguir editando; las ecuaciones de documentos de Word vuelven igual.
 
 ## Superíndice y subíndice
 
@@ -307,7 +307,7 @@ En la ventana **Fuente** (flecha pequeña del grupo **Fuente**), **Subrayado** o
 
 ## Relación
 
-**Insertar › Relación** dibuja una flecha del tema seleccionado a otro: después haga clic en el tema de destino. Las relaciones conectan temas a través de las ramas. Una relación puede llevar una etiqueta que puede mover. Un clic en la línea la selecciona; luego cambia su color, tipo de trazo y puntas de flecha o la elimina con `Supr`. Si una línea tapa texto, colóquela detrás de los temas con **Formato de línea › Enviar al fondo** o con un clic derecho en la línea; **Traer al frente** la recupera. Si un extremo está contraído, la línea llega al tema superior visible; allí no se puede curvar. La etiqueta busca sola un tramo libre de la línea; si la mueve, se queda allí. Las relaciones rectas y en ángulo esquivan los temas por sí solas. Un doble clic en la línea abre a la derecha su etiqueta para escribir.
+**Insertar › Relación** dibuja una flecha del tema seleccionado a otro: después haga clic en el tema de destino. Las relaciones conectan temas a través de las ramas. Una relación puede llevar una etiqueta que puede mover. Un clic en la línea la selecciona; luego cambia su color, tipo de trazo y puntas de flecha o la elimina con `Supr`. Si una línea tapa texto, colóquela detrás de los temas con **Formato de línea › Enviar al fondo** o con un clic derecho en la línea; **Traer al frente** la recupera. Si un extremo está contraído, la línea llega al tema superior visible; allí no se puede curvar. La etiqueta busca sola un tramo libre de la línea; si la mueve, se queda allí. Las relaciones rectas y en ángulo esquivan los temas por sí solas. Un doble clic en la línea abre a la derecha su etiqueta para escribir. En Word y Excel, las relaciones figuran en el tema del que parten y llevan al otro con un clic.
 
 ## Curvar líneas
 

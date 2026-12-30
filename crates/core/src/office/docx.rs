@@ -6,6 +6,7 @@ use crate::links::LinkTarget;
 use std::collections::HashSet;
 
 mod comments;
+mod math;
 
 /// Schriftgrößen der Vorlagen in halben Punkt: Titel, Überschrift 1 bis 3, Liste
 const SIZES: [u32; 5] = [48, 32, 26, 23, 22];
@@ -32,6 +33,8 @@ struct Writer<'a> {
     /// Zahl der Textmarken
     marks: usize,
     comments: Vec<(crate::comments::Comment, Option<usize>)>,
+    /// Beziehungen je Punkt, von dem sie ausgehen
+    relations: Relations,
 }
 
 impl<'a> Writer<'a> {
@@ -73,11 +76,11 @@ impl<'a> Writer<'a> {
             }
             _ => return self.para("Normal", l),
         };
-        let run = format!("<w:r><w:rPr><w:rStyle w:val=\"Hyperlink\"/></w:rPr><w:t xml:space=\"preserve\">{}</w:t></w:r>", x(&text));
+        let run = link_run(&text);
         self.body.push_str(&format!("<w:p><w:pPr><w:pStyle w:val=\"Normal\"/>{}</w:pPr><w:hyperlink {at}>{run}</w:hyperlink></w:p>", self.indent()));
     }
 
-    /// Notiz, Link, Anhänge und Bild unter dem Punkt.
+    /// Notiz, Link, Anhänge, Beziehungen, Bild, Formel und Tabelle unter dem Punkt.
     fn below(&mut self, id: NodeId) {
         let n = &self.map.nodes[id];
         for l in n.note.lines().filter(|l| !l.trim().is_empty()) {
@@ -89,16 +92,40 @@ impl<'a> Writer<'a> {
         let tags = n.tags();
         let tags = (!tags.is_empty()).then(|| (word(crate::model::TAGS), tags.join(", ")));
         // Kommentare stehen am Rand
-        let rest = crate::export::rest(n, false).into_iter().filter(|(k, _)| k != crate::model::COMMENT);
+        let rest = crate::export::below(n, false).into_iter().filter(|(k, _)| k != crate::model::COMMENT);
         for (k, v) in tags.into_iter().chain(rest.map(|(k, v)| (crate::export::named(k), v))) {
             for l in format!("{k}: {v}").lines() {
                 self.para("Normal", l);
             }
         }
+        self.relations(id);
         if let Some(p) = Picture::of(n) {
             self.pics.push(p);
             let xml = self.pics[self.pics.len() - 1].xml(self.pics.len(), self.under, &self.indent());
             self.body.push_str(&xml);
+        }
+        if let Some(f) = &n.formula {
+            match math::paragraph(f) {
+                Some(m) => self.body.push_str(&format!("<w:p><w:pPr><w:pStyle w:val=\"Normal\"/>{}</w:pPr>{m}</w:p>", self.indent())),
+                None => self.para("Normal", &crate::formula::to_text(f)),
+            }
+        }
+        if let Some(t) = crate::table::Table::of(n) {
+            self.body.push_str(&t.docx(self.under));
+            self.para("Normal", "");
+        }
+    }
+
+    /// Beziehungen, die vom Punkt ausgehen; ein Klick springt zum anderen Punkt.
+    fn relations(&mut self, id: NodeId) {
+        for (other, sign, text) in self.relations.remove(&id).unwrap_or_default() {
+            if sign != '→' {
+                continue;
+            }
+            let uid = &self.map.nodes[other].uid;
+            let text = format!("{sign} {text}");
+            let to = if uid.is_empty() { run(&text) } else { format!("<w:hyperlink w:anchor=\"{}\">{}</w:hyperlink>", mark(self.page, uid), link_run(&text)) };
+            self.body.push_str(&format!("<w:p><w:pPr><w:pStyle w:val=\"Normal\"/>{}</w:pPr>{}{to}</w:p>", self.indent(), run(&format!("{}: ", word("Beziehung")))));
         }
     }
 
@@ -117,13 +144,6 @@ impl<'a> Writer<'a> {
             // Word kennt neun Ebenen je Liste; der Text steht je Ebene einen halben Zoll weiter rechts
             self.under = if d > 2 { ((d - 3).min(8) + 1) * 720 } else { 0 };
             self.below(c);
-            if let Some(f) = &n.formula {
-                self.para("Normal", &crate::formula::to_text(f));
-            }
-            if let Some(t) = crate::table::Table::of(n) {
-                self.body.push_str(&t.docx(self.under));
-                self.para("Normal", "");
-            }
             crate::model::deep(|| self.walk(c, d + 1));
         }
     }
@@ -131,6 +151,11 @@ impl<'a> Writer<'a> {
 
 fn run(text: &str) -> String {
     format!("<w:r><w:t xml:space=\"preserve\">{}</w:t></w:r>", x(text))
+}
+
+/// Textstück, das wie ein Link aussieht.
+fn link_run(text: &str) -> String {
+    format!("<w:r><w:rPr><w:rStyle w:val=\"Hyperlink\"/></w:rPr><w:t xml:space=\"preserve\">{}</w:t></w:r>", x(text))
 }
 
 /// Name der Textmarke eines Punkts: höchstens 40 Buchstaben, Ziffern und Unterstriche, wie Word es verlangt.
@@ -143,13 +168,15 @@ fn mark(page: usize, uid: &str) -> String {
 pub fn docx_pages(maps: &[&Map]) -> R<Vec<u8>> {
     let empty = Map::new("");
     let first = maps.first().copied().unwrap_or(&empty);
-    let mut w = Writer { map: first, page: 0, targets: HashSet::new(), body: String::new(), under: 0, pics: Vec::new(), links: Vec::new(), marks: 0, comments: Vec::new() };
+    let mut w = Writer { map: first, page: 0, targets: HashSet::new(), body: String::new(), under: 0, pics: Vec::new(), links: Vec::new(), marks: 0, comments: Vec::new(), relations: Relations::new() };
     for (i, &map) in maps.iter().enumerate() {
         if i > 0 {
             w.body.push_str("<w:p><w:r><w:br w:type=\"page\"/></w:r></w:p>");
         }
         (w.map, w.page) = (map, i + 1);
         w.targets = map.nodes.iter().filter(|n| n.alive).filter_map(|n| n.link.as_deref()?.trim().strip_prefix('#')).collect();
+        w.relations = relations(map);
+        w.targets.extend(map.arrows.iter().filter_map(|a| map.nodes.get(a.to)).map(|n| n.uid.as_str()).filter(|u| !u.is_empty()));
         w.topic(map.root, ("<w:pStyle w:val=\"Title\"/>", SIZES[0]), "");
         w.under = 0;
         w.below(map.root);
@@ -158,7 +185,7 @@ pub fn docx_pages(maps: &[&Map]) -> R<Vec<u8>> {
     let Writer { body, pics, links, comments, .. } = w;
     let doc = format!(
         r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="{REL}"><w:body>{body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1417" w:right="1417" w:bottom="1134" w:left="1417" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>"#
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="{REL}" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"><w:body>{body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1417" w:right="1417" w:bottom="1134" w:left="1417" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>"#
     );
     let style = |id: &str, name: &str, size: u32, bold: bool, color: &str| {
         // Überschriften stehen nie allein am Ende einer Seite und tragen ihre Ebene (Navigationsbereich, Inhaltsverzeichnis)

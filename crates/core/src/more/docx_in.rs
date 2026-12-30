@@ -8,6 +8,7 @@ use std::collections::HashMap;
 
 mod edges;
 mod looks;
+mod math;
 mod notes;
 mod tables;
 
@@ -45,7 +46,7 @@ struct Style {
 }
 
 enum Block {
-    Para { kind: Kind, text: String, link: Option<String>, pictures: Vec<String>, notes: Vec<String>, feet: Vec<String>, look: (crate::engine::Look, f32) },
+    Para { kind: Kind, text: String, link: Option<String>, pictures: Vec<String>, notes: Vec<String>, feet: Vec<String>, look: (crate::engine::Look, f32), formula: Option<String> },
     Table(Table),
 }
 
@@ -73,6 +74,8 @@ struct Found {
     /// Wortlaut der Fuß- und Endnoten
     feet: Vec<String>,
     runs: Vec<looks::Run>,
+    /// Formel und ihr Text
+    formula: Option<(String, String)>,
     /// in einer Tabellenzelle: was ihre Vorlagen vorgeben
     under: Option<crate::engine::Look>,
 }
@@ -210,6 +213,12 @@ impl Doc {
             "br" | "cr" => text.push('\n'),
             "noBreakHyphen" => text.push('\u{2011}'),
             "pPr" | "rPr" | "sectPr" | "tcPr" | "del" | "moveFrom" | "delText" | "instrText" | "Fallback" => {}
+            "oMath" => {
+                let (tex, shown) = math::read(c);
+                text.push_str(&shown);
+                found.runs.push((shown.len(), None));
+                found.formula = tex.map(|t| (t, shown));
+            }
             "blip" => found.pictures.extend(c.attr("embed").and_then(|id| self.rels.get(id)).cloned()),
             "commentReference" => found.notes.extend(c.attr("id").map(String::from)),
             kind @ ("footnoteReference" | "endnoteReference") => {
@@ -249,7 +258,9 @@ impl Doc {
                         // die Aufgabe, die der eigene Export dahinter schreibt, ist nicht formatiert
                         let tail = split_task(&text).map_or(0, |t| text.len() - t.0.len());
                         let look = self.shared(c, found.runs, tail);
-                        out.push(Block::Para { kind, look, text, link: found.link, pictures: found.pictures, notes, feet: found.feet });
+                        // steht sie allein im Absatz, bleibt sie eine Formel
+                        let formula = found.formula.filter(|(_, t)| t.trim() == text).map(|f| f.0);
+                        out.push(Block::Para { kind, look, text, formula, link: found.link, pictures: found.pictures, notes, feet: found.feet });
                     }
                 }
                 "tbl" => out.extend(self.table(c).into_iter().map(Block::Table)),
@@ -307,7 +318,7 @@ pub fn from_docx(bytes: &[u8], title: &str) -> Result<Map> {
     let mut last = m.root;
     for b in blocks {
         match b {
-            Block::Para { kind, text, link, pictures, notes, feet, look: (look, base) } => {
+            Block::Para { kind, text, link, pictures, notes, feet, formula, look: (look, base) } => {
                 let id = match kind {
                     _ if text.is_empty() => None,
                     Kind::Title | Kind::Heading(_) => {
@@ -361,6 +372,7 @@ pub fn from_docx(bytes: &[u8], title: &str) -> Result<Map> {
                         }
                         last = id;
                     }
+                    None if formula.is_some() && m.nodes[last].formula.is_none() => m.nodes[last].formula = formula,
                     None if !text.is_empty() => {
                         // der eigene Export schreibt den Link als eigene Zeile: sie ist keine Notiz. Als Ziel sind
                         // Umlaute und Leerzeichen darin umschrieben, der Text zeigt ihn, wie er war

@@ -71,6 +71,21 @@ fn xa(s: &str) -> String {
     escape(&crate::model::clean_text(s))
 }
 
+/// Beziehungen je Punkt: der andere Punkt, „→“ (geht aus) oder „←“ (kommt an) und dessen Name mit der Beschriftung.
+type Relations = std::collections::HashMap<NodeId, Vec<(NodeId, char, String)>>;
+
+fn relations(map: &Map) -> Relations {
+    let mut of = Relations::new();
+    for a in map.arrows.iter().filter(|a| map.nodes[a.from].alive && map.nodes[a.to].alive) {
+        let label = a.label.trim();
+        let more = if label.is_empty() { String::new() } else { format!(" ({})", one_line(label)) };
+        for (at, other, sign) in [(a.from, a.to, '→'), (a.to, a.from, '←')] {
+            of.entry(at).or_default().push((other, sign, format!("{}{more}", one_line(&map.nodes[other].text))));
+        }
+    }
+    of
+}
+
 fn one_line(s: &str) -> String {
     s.replace('\n', " ")
 }
