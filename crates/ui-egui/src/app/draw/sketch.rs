@@ -22,7 +22,7 @@ pub fn elbow_corners(path: &[[Pos2; 4]]) -> Vec<Pos2> {
 /// Versatz des senkrechten Mittelstücks gegenüber der Mitte zwischen den Enden, falls es eines gibt.
 pub fn elbow_offset(corners: &[Pos2]) -> Option<f32> {
     let [a, p, q, b] = corners else { return None };
-    ((p.x - q.x).abs() < 0.5).then(|| p.x - (a.x + b.x) / 2.0)
+    ((p.x - q.x).abs() < 0.5).then_some(p.x - (a.x + b.x) / 2.0)
 }
 
 /// Lage eines Punkts als Anteil der Länge eines Linienzugs (0 = Anfang, 1 = Ende).
