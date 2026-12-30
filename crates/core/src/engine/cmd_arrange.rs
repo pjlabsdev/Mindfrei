@@ -206,7 +206,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             }
             Ok(json!({}))
         }),
-        cmd!("edit.replace", "Ersetzen", ["Start", "Suchen"], Some("Cmd+H"), "{find: string, replace: string, all?: bool, matchCase?: bool (ohne übernimmt ein klein geschriebener Ersatz die Schreibweise der Fundstelle: Haus → Hof, HAUS → HOF), wholeWord?: bool (nur ganze Wörter), regex?: bool (find ist ein regulärer Ausdruck, $1 in replace setzt die erste Klammer ein, \\n einen Zeilenumbruch), notes?: bool} – gesperrte Themen bleiben unverändert (locked: ihre Kennungen)", always, |s, p| {
+        cmd!("edit.replace", "Ersetzen", ["Start", "Suchen"], Some("Cmd+H"), "{find: string, replace: string, all?: bool, matchCase?: bool (ohne übernimmt ein klein geschriebener Ersatz die Schreibweise der Fundstelle: Haus → Hof, HAUS → HOF), wholeWord?: bool (nur ganze Wörter), regex?: bool (find ist ein regulärer Ausdruck, $1 in replace setzt die erste Klammer ein, \\n einen Zeilenumbruch), notes?: bool (auch in Notizen)} – ändert Text, Tabelle, Callout, Zusammenfassung und die Beschriftung der Beziehungen; gesperrte Themen bleiben unverändert (locked: ihre Kennungen)", always, |s, p| {
             let find = str_param(p, "find").filter(|f| !f.is_empty()).ok_or("`find` fehlt")?.to_string();
             let rep = str_param(p, "replace").unwrap_or("").to_string();
             let all = p.get("all").and_then(Json::as_bool).unwrap_or(true);
@@ -220,24 +220,22 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             let mut locked = Vec::new();
             let ids = if all { s.map.preorder() } else { vec![s.sel] };
             for id in ids {
-                let n = &s.map.nodes[id];
-                let text = replace_in(&n.text);
-                let note = if notes { replace_in(&n.note) } else { None };
-                if text.is_none() && note.is_none() {
+                if !s.map.written(id, notes).into_iter().any(|t| replace_in(t).is_some()) {
                     continue;
                 }
-                if n.locked() {
+                if s.map.nodes[id].locked() {
                     locked.push(id);
                     continue;
                 }
-                let n = &mut s.map.nodes[id];
-                if let Some((t, k)) = text {
-                    n.text = t;
-                    count += k;
-                }
-                if let Some((t, k)) = note {
-                    n.note = t;
-                    count += k;
+                for t in s.map.written_mut(id, notes) {
+                    if let Some((new, k)) = replace_in(t) {
+                        *t = new;
+                        count += k;
+                        // einzeln ersetzt wird nur die erste Fundstelle
+                        if !all {
+                            break;
+                        }
+                    }
                 }
             }
             if count == 0 {

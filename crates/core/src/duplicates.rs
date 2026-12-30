@@ -1,7 +1,7 @@
 //! Doppelte Punkte finden und zusammenführen, und nachsehen, was auf einen Punkt verweist.
 
 use crate::engine::{always, cmd, CommandSpec, Result, Session, LOCKED};
-use crate::model::{Map, Node, NodeId, COMMENT, P_AFTER, TAGS};
+use crate::model::{Map, Node, NodeId, COMMENT, P_AFTER, P_ATTACH, TAGS};
 use serde_json::{json, Value as Json};
 use std::collections::HashMap;
 
@@ -49,13 +49,25 @@ fn points_to(n: &Node, uid: &str) -> bool {
     n.link.as_deref().and_then(|l| l.trim().strip_prefix('#')) == Some(uid)
 }
 
+/// Was zu einem Bild gehört: Größe, Lage, Korrekturen, Rahmen und Alternativtext.
+const PICTURE: [&str; 5] = [
+    crate::imaging::P_IMG_SCALE,
+    crate::imaging::P_IMG_POS,
+    crate::imaging::P_IMG_FX,
+    crate::imaging::P_IMG_FRAME,
+    crate::imaging::P_IMG_ALT,
+];
+
 /// Führt `other` in `keep` zusammen: Unterpunkte, Tags, Symbole, Notiz, Kommentare, Angaben,
-/// Beziehungen und Links wandern mit, der Text bleibt einmal stehen.
+/// Beziehungen und Links wandern mit, der Text bleibt einmal stehen. Haben beide ein Bild, eine
+/// Tabelle, eine Formel, einen Link oder Anhänge, bekommt `keep` das zweite als Unterpunkt.
 pub(crate) fn join(m: &mut Map, keep: NodeId, other: NodeId) {
     let from = m.nodes[other].clone();
     for c in from.children.clone() {
         m.reparent(c, keep);
     }
+    // was der gebliebene Punkt nur einmal tragen kann, kommt sonst in einen Unterpunkt mit dem alten Text
+    let mut left = Node::new(from.text.clone());
     {
         let to = &mut m.nodes[keep];
         let mut tags = to.tags();
@@ -81,14 +93,42 @@ pub(crate) fn join(m: &mut Map, keep: NodeId, other: NodeId) {
             }
         }
         macro_rules! fill {
-            ($($f:ident),*) => { $(if to.$f.is_none() { to.$f = from.$f.clone(); })* };
+            ($($f:ident with $props:expr),*) => { $(if from.$f.is_some() && from.$f != to.$f {
+                let at = if to.$f.is_none() { &mut *to } else { &mut left };
+                at.$f = from.$f.clone();
+                // Zuschnitt des Bilds, Rahmen und Rechenformeln der Tabelle
+                for k in $props {
+                    at.set_prop(k, from.prop(k));
+                }
+            })* };
         }
-        fill!(link, image, formula, table, callout);
+        fill!(link with [""; 0], image with PICTURE, formula with [""; 0], table with [crate::table::P_TABLE_FMT]);
+        for (mine, other, fmt) in [(&mut to.callout, &from.callout, crate::textfmt::P_CALLOUT_FMT), (&mut to.summary, &from.summary, crate::textfmt::P_SUMMARY_FMT)] {
+            match (mine.as_mut(), other) {
+                (Some(a), Some(b)) if !a.contains(b.trim()) => a.push_str(&format!("\n{b}")),
+                (None, Some(b)) => {
+                    *mine = Some(b.clone());
+                    if let Some(v) = from.prop(fmt) {
+                        to.extra_attrs.push((fmt.into(), v.into()));
+                    }
+                }
+                _ => {}
+            }
+        }
         for (k, v) in &from.extra_attrs {
-            if to.prop(k).is_none() && [crate::model::P_ATTACH, crate::model::P_REMIND, P_AFTER, crate::sources::P_CITE].contains(&k.as_str()) {
+            if to.prop(k).is_none() && [P_ATTACH, crate::model::P_REMIND, P_AFTER, crate::sources::P_CITE].contains(&k.as_str()) {
                 to.set_prop(k, Some(v));
             }
         }
+        if from.prop(P_ATTACH) != to.prop(P_ATTACH) {
+            left.set_prop(P_ATTACH, from.prop(P_ATTACH));
+        }
+    }
+    if left != Node::new(from.text.clone()) {
+        let id = m.add_child(keep, "");
+        let own = &mut m.nodes[id];
+        (own.text, own.link, own.image, own.formula, own.table) = (left.text, left.link, left.image, left.formula, left.table);
+        own.extra_attrs.append(&mut left.extra_attrs);
     }
     for a in m.arrows.iter_mut() {
         for end in [&mut a.from, &mut a.to] {
@@ -283,6 +323,35 @@ mod tests {
         assert_eq!((s.map.arrows.len(), s.map.arrows[0].to), (1, a));
         s.execute("edit.undo", json!({})).unwrap();
         assert_eq!(find(&s.map, false).len(), 2);
+    }
+
+    /// Beide tragen etwas, das ein Punkt nur einmal haben kann: Das zweite wird ein Unterpunkt.
+    #[test]
+    fn nothing_is_lost_when_both_carry_the_same_kind() {
+        let mut s = Session::new(Map::new("M"));
+        for t in ["A", "B"] {
+            s.execute("node.addMain", json!({"text": t})).unwrap();
+        }
+        let ids = s.map.nodes[0].children.clone();
+        s.execute("table.create", json!({"id": ids[1], "rows": 2, "cols": 2})).unwrap();
+        s.map.nodes[ids[1]].set_prop(crate::table::P_TABLE_FMT, Some("c 1 0 b=1"));
+        s.map.nodes[ids[1]].summary = Some("Fazit".into());
+        for (id, x) in [(ids[0], "1"), (ids[1], "2")] {
+            let n = &mut s.map.nodes[id];
+            n.callout = Some(format!("Ruf {x}"));
+            n.link = Some(format!("https://beispiel.de/{x}"));
+        }
+        let mut twice = s.map.clone();
+        s.execute("node.merge", json!({"ids": ids})).unwrap();
+        let n = &s.map.nodes[ids[0]];
+        assert_eq!((n.callout.as_deref(), n.summary.as_deref(), n.link.as_deref()), (Some("Ruf 1\nRuf 2"), Some("Fazit"), Some("https://beispiel.de/1")));
+        assert!(n.table.is_some() && n.prop(crate::table::P_TABLE_FMT) == Some("c 1 0 b=1"));
+        let extra = &s.map.nodes[n.children[0]];
+        assert_eq!((n.children.len(), extra.text.as_str(), extra.link.as_deref()), (1, "B", Some("https://beispiel.de/2")));
+        // tragen beide dasselbe, gibt es keinen Unterpunkt
+        twice.nodes[ids[1]].link = twice.nodes[ids[0]].link.clone();
+        join(&mut twice, ids[0], ids[1]);
+        assert!(twice.nodes[ids[0]].children.is_empty());
     }
 
     #[test]

@@ -109,6 +109,28 @@ fn cells_are_checked_and_changed() {
     assert_eq!(s.map.nodes[id].table.clone().unwrap(), [["Test", "ein Test"], ["Test", "3"]]);
 }
 
+/// Auch Callout, Zusammenfassung und die Beschriftung einer Beziehung stehen auf der Map.
+#[test]
+fn labels_are_checked_and_changed() {
+    preload("zy", "SET UTF-8\nTRY et\n", "3\nMitte\nTest\nein\n");
+    let mut s = crate::engine::Session::new(Map::new("Mitte"));
+    let id = s.map.add_child(s.map.root, "Test");
+    s.map.nodes[id].callout = Some("ein Tset".into());
+    s.map.nodes[id].summary = Some("Tset".into());
+    s.map.arrows.push(crate::model::Arrow { from: id, to: 0, label: "Tset".into(), color: None, bend: None, look: None });
+    let found = s.execute("spell.check", json!({"lang": "zy"})).unwrap()["words"].clone();
+    let list = found.as_array().unwrap();
+    assert_eq!(list.iter().map(|f| f["field"].as_str().unwrap()).collect::<Vec<_>>(), ["callout", "summary", "arrow"]);
+    for f in list {
+        let mut p = f.clone();
+        p["with"] = json!("Test");
+        s.execute("spell.replace", p).unwrap();
+    }
+    assert_eq!(s.map.written(id, false), ["Test", "ein Test", "Test", "Test"]);
+    s.map.nodes[id].callout = Some("Tset".into());
+    assert_eq!(s.execute("spell.replaceAll", json!({"word": "Tset", "with": "Test"})).unwrap()["replaced"], 1);
+}
+
 #[test]
 fn dictionaries_have_readable_names() {
     for (code, name) in [

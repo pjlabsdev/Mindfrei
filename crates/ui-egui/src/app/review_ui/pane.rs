@@ -19,6 +19,8 @@ fn field_name(field: &str) -> Option<String> {
         "cell" => tr("Tabelle").into(),
         "comment" => tr("Kommentar").into(),
         "callout" => tr("Callout").into(),
+        "summary" => tr("Zusammenfassung").into(),
+        "arrow" => tr("Beziehung").into(),
         other => tr_dyn(other),
     })
 }

@@ -6,12 +6,16 @@ use mindfrei_core::spell;
 use std::cell::RefCell;
 use std::collections::HashMap;
 
-/// Wo ein Wort steht: im Punkt, in seiner Notiz oder in einer Zelle seiner Tabelle.
+/// Wo ein Wort steht: im Punkt, in seiner Notiz, in einer Zelle seiner Tabelle oder in einer Beschriftung.
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
 enum Place {
     Text,
     Note,
     Cell(usize, usize),
+    Callout,
+    Summary,
+    /// Beschriftung einer Beziehung, mit ihrer Nummer
+    Arrow(usize),
 }
 
 /// Eine Fundstelle aus `spell::check_map`.
@@ -183,6 +187,9 @@ impl Mindfrei {
                 let place = match j["field"].as_str()? {
                     "cell" => Place::Cell(n("row")?, n("col")?),
                     "note" => Place::Note,
+                    "callout" => Place::Callout,
+                    "summary" => Place::Summary,
+                    "arrow" => Place::Arrow(n("index")?),
                     _ => Place::Text,
                 };
                 let (id, word) = (n("id")?, j["word"].as_str()?.to_string());
@@ -267,6 +274,9 @@ impl Mindfrei {
                             Place::Text => n.text.as_str(),
                             Place::Note => n.note.as_str(),
                             Place::Cell(r, c) => n.table.as_ref().and_then(|t| t.get(r)?.get(c)).map_or("", String::as_str),
+                            Place::Callout => n.callout.as_deref().unwrap_or_default(),
+                            Place::Summary => n.summary.as_deref().unwrap_or_default(),
+                            Place::Arrow(i) => self.s.map.arrows.get(i).map_or("", |a| a.label.as_str()),
                         };
                         let side = |ui: &mut egui::Ui, act: &mut Option<Act>, list: &[(&'static str, Act)]| {
                             ui.vertical(|ui| {
@@ -338,6 +348,9 @@ impl Mindfrei {
                     Place::Text => {}
                     Place::Note => p["field"] = json!("note"),
                     Place::Cell(r, c) => (p["field"], p["row"], p["col"]) = (json!("cell"), json!(r), json!(c)),
+                    Place::Callout => p["field"] = json!("callout"),
+                    Place::Summary => p["field"] = json!("summary"),
+                    Place::Arrow(i) => (p["field"], p["index"]) = (json!("arrow"), json!(i)),
                 }
                 self.exec("spell.replace", p).is_some()
             }

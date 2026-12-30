@@ -12,7 +12,7 @@ const AROUND: usize = 28;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Hit {
     pub id: NodeId,
-    /// `text`, `note`, `comment`, `callout`, `cell` oder der Name der Angabe (z. B. „Tags“)
+    /// `text`, `note`, `comment`, `callout`, `cell`, `summary`, `arrow` (Beschriftung einer Beziehung) oder der Name der Angabe (z. B. „Tags“)
     pub field: String,
     pub before: String,
     pub found: String,
@@ -46,8 +46,19 @@ fn hit(id: NodeId, field: &str, text: &str, (a, b): (usize, usize)) -> Hit {
     Hit { id, field: field.into(), before: format!("{dots_a}{}", flat(&text[from..a])), found: flat(&text[a..b]), after: format!("{}{dots_b}", flat(&text[b..to])) }
 }
 
+/// Zellen, deren Inhalt eine Formel ausrechnet; Ersetzen lässt sie stehen.
+fn computed(n: &crate::model::Node) -> std::collections::HashSet<(usize, usize)> {
+    let t = crate::table::Table::of(n);
+    t.iter().flat_map(|t| t.fmt.cells.iter()).filter(|(_, f)| f.formula.is_some()).map(|(at, _)| *at).collect()
+}
+
+fn cells(t: &[Vec<String>]) -> impl Iterator<Item = ((usize, usize), &String)> {
+    t.iter().enumerate().flat_map(|(r, row)| row.iter().enumerate().map(move |(c, s)| ((r, c), s)))
+}
+
 impl Map {
-    /// Alle Fundstellen in Text, Tabelle, Notiz, Callout, Kommentaren und Angaben, in Leserichtung.
+    /// Alle Fundstellen in Text, Tabelle, Notiz, Callout, Zusammenfassung, Kommentaren und Angaben, in Leserichtung.
+    /// Die Beschriftung einer Beziehung gehört zu dem Punkt, von dem sie ausgeht.
     pub fn search(&self, query: &str) -> Vec<Hit> {
         self.search_with(query, Matching::default())
     }
@@ -67,6 +78,10 @@ impl Map {
             }
             add("note", &n.note);
             add("callout", n.callout.as_deref().unwrap_or_default());
+            add("summary", n.summary.as_deref().unwrap_or_default());
+            for a in self.arrows.iter().filter(|a| a.from == id) {
+                add("arrow", &a.label);
+            }
             for (key, value) in &n.attributes {
                 add(if key == COMMENT { "comment" } else { key }, value);
             }
@@ -74,7 +89,28 @@ impl Map {
         out
     }
 
-    /// Wörter und Zeichen der Punkte in `ids`; `extra` zählt Notizen, Callouts und Kommentare mit.
+    /// Alles, was „Ersetzen“ an einem Punkt ändert: was auf der Map steht, mit `notes` auch die Notiz.
+    pub fn written(&self, id: NodeId, notes: bool) -> Vec<&str> {
+        let n = &self.nodes[id];
+        let done = computed(n);
+        let cells = n.table.iter().flat_map(|t| cells(t)).filter(move |(at, _)| !done.contains(at)).map(|(_, c)| c.as_str());
+        let labels = [&n.callout, &n.summary].into_iter().flatten().map(String::as_str);
+        let arrows = self.arrows.iter().filter(|a| a.from == id).map(|a| a.label.as_str());
+        [n.text.as_str()].into_iter().chain(cells).chain(labels).chain(arrows).chain(notes.then_some(n.note.as_str())).collect()
+    }
+
+    /// Wie [`Map::written`], zum Ändern.
+    pub(crate) fn written_mut(&mut self, id: NodeId, notes: bool) -> Vec<&mut String> {
+        let n = &mut self.nodes[id];
+        let done = computed(n);
+        let cells = n.table.iter_mut().flat_map(|t| t.iter_mut().enumerate().flat_map(|(r, row)| row.iter_mut().enumerate().map(move |(c, s)| ((r, c), s))));
+        let cells = cells.filter(move |(at, _)| !done.contains(at)).map(|(_, c)| c);
+        let labels = [&mut n.callout, &mut n.summary].into_iter().flatten();
+        let arrows = self.arrows.iter_mut().filter(|a| a.from == id).map(|a| &mut a.label);
+        [&mut n.text].into_iter().chain(cells).chain(labels).chain(arrows).chain(notes.then_some(&mut n.note)).collect()
+    }
+
+    /// Wörter und Zeichen der Punkte in `ids`; `extra` zählt Notizen, Callouts, Zusammenfassungen und Kommentare mit.
     /// Als gelöscht Markiertes zählt wie in Word nicht.
     pub fn count_words(&self, ids: &[NodeId], extra: bool) -> Counts {
         // `false`: der Punkt oder einer darüber ist als gelöscht markiert
@@ -100,6 +136,7 @@ impl Map {
             if extra {
                 add(&n.note);
                 add(n.callout.as_deref().unwrap_or_default());
+                add(n.summary.as_deref().unwrap_or_default());
                 for c in n.comments() {
                     add(&c.text);
                 }
@@ -124,7 +161,7 @@ fn subtree(s: &Session, p: &Json) -> Result<Vec<NodeId>> {
 
 pub fn specs() -> Vec<CommandSpec> {
     vec![
-        cmd!(query "inspect.matches", "Fundstellen", ["Start", "Suchen"], None, "{query: string, limit?: number (200), matchCase?: bool, wholeWord?: bool, regex?: bool (query ist ein regulärer Ausdruck)} – alle Fundstellen in Text, Tabelle (cell), Notiz (note), Callout, Kommentaren (comment) und Angaben wie Tags; sonst Groß- und Kleinschreibung egal, \" und ' finden auch typografische Anführungszeichen und Apostrophe; liefert {count, hits: [{id, path, field, before, found, after}]}", always, |s, p| {
+        cmd!(query "inspect.matches", "Fundstellen", ["Start", "Suchen"], None, "{query: string, limit?: number (200), matchCase?: bool, wholeWord?: bool, regex?: bool (query ist ein regulärer Ausdruck)} – alle Fundstellen in Text, Tabelle (cell), Notiz (note), Callout, Zusammenfassung (summary), Beschriftung der Beziehungen (arrow), Kommentaren (comment) und Angaben wie Tags; sonst Groß- und Kleinschreibung egal, \" und ' finden auch typografische Anführungszeichen und Apostrophe; liefert {count, hits: [{id, path, field, before, found, after}]}", always, |s, p| {
             let q = str_param(p, "query").filter(|q| !q.is_empty()).ok_or("`query` fehlt")?;
             let limit = p.get("limit").and_then(Json::as_u64).unwrap_or(200) as usize;
             let on = |key: &str| p.get(key).and_then(Json::as_bool).unwrap_or(false);

@@ -415,7 +415,7 @@ pub fn wrong(sp: &Speller, ignore: &[String], w: &str) -> bool {
     !sp.check(&crate::model::composed(&w.replace(SOFT_HYPHEN, "")))
 }
 
-/// Fundstelle: Punkt, Feld (text/note), Wort und Vorschläge.
+/// Fundstelle: Punkt, Feld (text/note/callout/summary/cell/arrow), Wort und Vorschläge.
 pub fn check_map(map: &Map, sp: &Speller, notes: bool, suggestions: usize) -> Vec<Json> {
     crate::watch::task("Rechtschreibung prüfen", || findings(map, sp, notes, suggestions), |_| None)
 }
@@ -429,10 +429,19 @@ fn findings(map: &Map, sp: &Speller, notes: bool, suggestions: usize) -> Vec<Jso
         if notes {
             fields.push(("note", n.note.as_str()));
         }
+        fields.extend(n.callout.as_deref().map(|t| ("callout", t)));
+        fields.extend(n.summary.as_deref().map(|t| ("summary", t)));
         for (field, t) in fields {
             for (at, w) in words(t) {
                 if wrong(sp, &ignore, w) {
                     out.push(json!({"id": id, "field": field, "at": at, "word": w, "suggestions": sp.suggest(w, suggestions)}));
+                }
+            }
+        }
+        for (i, a) in map.arrows.iter().enumerate().filter(|(_, a)| a.from == id) {
+            for (at, w) in words(&a.label) {
+                if wrong(sp, &ignore, w) {
+                    out.push(json!({"id": id, "field": "arrow", "index": i, "at": at, "word": w, "suggestions": sp.suggest(w, suggestions)}));
                 }
             }
         }
@@ -487,7 +496,7 @@ pub fn specs() -> Vec<CommandSpec> {
             label: "Rechtschreibung prüfen",
             menu: &["Überprüfen", "Rechtschreibung"],
             shortcut: None,
-            params: "{lang?: string (z. B. de, de_AT, en_US; sonst Sprache der Umgebung), notes?: bool, suggestions?: number (Vorschläge je Wort, 5)} – liefert {lang, words: [{id, field: text|note|cell, row?, col?, at, word, suggestions}]}",
+            params: "{lang?: string (z. B. de, de_AT, en_US; sonst Sprache der Umgebung), notes?: bool, suggestions?: number (Vorschläge je Wort, 5)} – liefert {lang, words: [{id, field: text|note|callout|summary|cell|arrow, row?, col?, index? (Beziehung), at, word, suggestions}]}",
             enabled: always,
             undoable: false,
             run: |s, p| {
@@ -504,7 +513,7 @@ pub fn specs() -> Vec<CommandSpec> {
             label: "Wort ersetzen",
             menu: &["Überprüfen", "Rechtschreibung"],
             shortcut: None,
-            params: "{id?: Punkt, field?: text|note|cell, row?, col? (Zelle bei cell), at: number (Byte-Lage), word: string, with: string}",
+            params: "{id?: Punkt, field?: text|note|callout|summary|cell|arrow, row?, col? (Zelle bei cell), index? (Beziehung bei arrow), at: number (Byte-Lage), word: string, with: string}",
             enabled: always,
             undoable: true,
             run: |s, p| {
@@ -515,7 +524,6 @@ pub fn specs() -> Vec<CommandSpec> {
                 if s.map.nodes[id].locked() {
                     return Err(crate::engine::LOCKED.into());
                 }
-                let n = &mut s.map.nodes[id];
                 let put = |t: &mut String| {
                     if t.get(at..at.saturating_add(word.len())) != Some(word) {
                         return Err("das Wort steht dort nicht mehr".to_string());
@@ -523,9 +531,17 @@ pub fn specs() -> Vec<CommandSpec> {
                     t.replace_range(at..at + word.len(), with);
                     Ok(json!({}))
                 };
+                let place = |key: &str| p.get(key).and_then(Json::as_u64).map(|n| n as usize);
+                const GONE: &str = "das Wort steht dort nicht mehr";
+                if str_param(p, "field") == Some("arrow") {
+                    let a = place("index").and_then(|i| s.map.arrows.get_mut(i)).filter(|a| a.from == id);
+                    return put(&mut a.ok_or(GONE)?.label);
+                }
+                let n = &mut s.map.nodes[id];
                 match str_param(p, "field") {
+                    Some("callout") => put(n.callout.as_mut().ok_or(GONE)?),
+                    Some("summary") => put(n.summary.as_mut().ok_or(GONE)?),
                     Some("cell") => {
-                        let place = |key: &str| p.get(key).and_then(Json::as_u64).map(|n| n as usize);
                         let mut t = crate::table::Table::of(n).ok_or("der Punkt hat keine Tabelle")?;
                         let cell = place("row").zip(place("col")).and_then(|(r, c)| t.cells.get_mut(r)?.get_mut(c));
                         put(cell.ok_or("das Wort steht dort nicht mehr")?)?;
@@ -542,7 +558,7 @@ pub fn specs() -> Vec<CommandSpec> {
             label: "Wort überall ersetzen",
             menu: &["Überprüfen", "Rechtschreibung"],
             shortcut: None,
-            params: "{word: string, with: string} – ersetzt das Wort in allen Punkten, Notizen und Tabellen; liefert {replaced, topics, locked}: ersetzte Stellen, geänderte Punkte und übergangene gesperrte",
+            params: "{word: string, with: string} – ersetzt das Wort in allen Punkten, Notizen, Tabellen und Beschriftungen; liefert {replaced, topics, locked}: ersetzte Stellen, geänderte Punkte und übergangene gesperrte",
             enabled: always,
             undoable: true,
             run: |s, p| {
@@ -551,7 +567,6 @@ pub fn specs() -> Vec<CommandSpec> {
                 let (mut replaced, mut topics, mut locked) = (0, 0, 0);
                 for id in s.map.preorder() {
                     let shut = s.map.nodes[id].locked();
-                    let n = &mut s.map.nodes[id];
                     let mut hits = 0;
                     let mut change = |t: &mut String| {
                         let at: Vec<usize> = words(t).into_iter().filter(|(_, w)| *w == word).map(|(at, _)| at).collect();
@@ -559,17 +574,8 @@ pub fn specs() -> Vec<CommandSpec> {
                         for at in at.iter().rev().filter(|_| !shut) {
                             t.replace_range(*at..at + word.len(), with);
                         }
-                        !at.is_empty() && !shut
                     };
-                    change(&mut n.text);
-                    change(&mut n.note);
-                    if let Some(mut t) = crate::table::Table::of(n) {
-                        let own: Vec<(usize, usize)> = own_cells(&t).map(|(r, c, _)| (r, c)).collect();
-                        // jede Zelle, nicht nur bis zur ersten geänderten
-                        if own.into_iter().filter(|&(r, c)| change(&mut t.cells[r][c])).count() > 0 {
-                            t.store(n);
-                        }
-                    }
+                    s.map.written_mut(id, true).into_iter().for_each(&mut change);
                     match (hits, shut) {
                         (0, _) => {}
                         (_, true) => locked += 1,
