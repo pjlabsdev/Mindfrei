@@ -2118,6 +2118,55 @@ Weitere Motive	Más motivos
 Dieses Design zeigt keine Bilder an den Punkten. Zuerst unter Layout ein Design mit Bildern wählen, zum Beispiel „Bauernhof“.	Este diseño no muestra imágenes en los temas. Elija primero en Disposición un diseño con imágenes, por ejemplo «Granja».
 Das zentrale Thema trägt das große Bild des Designs	El tema central lleva la imagen grande del diseño
 Motive auflisten	Mostrar los motivos
+Motiv|Eichhörnchen	Ardilla
+Motiv|Wildschwein	Jabalí
+Motiv|Wolf	Lobo
+Motiv|Braunbär	Oso pardo
+Motiv|Dachs	Tejón
+Motiv|Feldhase	Liebre
+Motiv|Specht	Pájaro carpintero
+Motiv|Vogelnest	Nido
+Motiv|Schnecke	Caracol
+Motiv|Marienkäfer	Mariquita
+Motiv|Hirschkäfer	Ciervo volante
+Motiv|Spinne	Araña
+Motiv|Ameise	Hormiga
+Motiv|Zitronenfalter	Mariposa limonera
+Motiv|Biber	Castor
+Motiv|Otter	Nutria
+Motiv|Reiher	Garza
+Motiv|Schwan	Cisne
+Motiv|Eisvogel	Martín pescador
+Motiv|Forelle	Trucha
+Motiv|Flusskrebs	Cangrejo de río
+Motiv|Schildkröte	Tortuga
+Motiv|Krokodil	Cocodrilo
+Motiv|Schlange	Serpiente
+Motiv|Elefant	Elefante
+Motiv|Gorilla	Gorila
+Motiv|Faultier	Perezoso
+Motiv|Leopard	Leopardo
+Motiv|Chamäleon	Camaleón
+Motiv|Löwe	León
+Motiv|Giraffe	Jirafa
+Motiv|Zebra	Cebra
+Motiv|Nashorn	Rinoceronte
+Motiv|Nilpferd	Hipopótamo
+Motiv|Piranha	Piraña
+Motiv|Gecko	Geco
+Motiv|Delfin	Delfín
+Motiv|Clownfisch	Pez payaso
+Motiv|Qualle	Medusa
+Motiv|Krake	Pulpo
+Motiv|Seepferdchen	Caballito de mar
+Motiv|Hai	Tiburón
+Motiv|Pinguin	Pingüino
+Motiv|Eisbär	Oso polar
+Motiv|Robbe	Foca
+Motiv|Rotkehlchen	Petirrojo
+Motiv|Rentier	Reno
+Motiv|Rabe	Cuervo
+Motiv|Kolibri	Colibrí
 Motiv|Henne	Gallina
 Motiv|Schwein	Cerdo
 Motiv|Kuh	Vaca
@@ -2174,6 +2223,671 @@ Motiv|Laterne	Farol
 Motiv|Hundehütte	Caseta de perro
 Motiv|Wollknäuel	Ovillo de lana
 Motiv|Feder	Pluma
+Motiv|Tomate	Tomate
+Motiv|Paprika	Pimiento
+Motiv|Brokkoli	Brócoli
+Motiv|Aubergine	Berenjena
+Motiv|Radieschen	Rábano
+Motiv|Rote Bete	Remolacha
+Motiv|Knoblauch	Ajo
+Motiv|Zwiebel	Cebolla
+Motiv|Erbsen	Guisantes
+Motiv|Avocado	Aguacate
+Motiv|Chili	Guindilla
+Motiv|Champignon	Champiñón
+Motiv|Spargel	Espárragos
+Motiv|Banane	Plátano
+Motiv|Erdbeere	Fresa
+Motiv|Kirschen	Cerezas
+Motiv|Weintraube	Uvas
+Motiv|Birne	Pera
+Motiv|Orange	Naranja
+Motiv|Zitrone	Limón
+Motiv|Limette	Lima
+Motiv|Kiwi	Kiwi
+Motiv|Heidelbeeren	Arándanos
+Motiv|Himbeere	Frambuesa
+Motiv|Pfirsich	Melocotón
+Motiv|Pflaume	Ciruela
+Motiv|Feige	Higo
+Motiv|Granatapfel	Granada
+Motiv|Pommes	Patatas fritas
+Motiv|Ketchup	Kétchup
+Motiv|Senf	Mostaza
+Motiv|Speck	Beicon
+Motiv|Limonade	Refresco
+Motiv|Milchshake	Batido
+Motiv|Hotdog	Perrito caliente
+Motiv|Steak	Filete
+Motiv|Hähnchenkeule	Muslo de pollo
+Motiv|Wurst	Salchicha
+Motiv|Garnele	Gamba
+Motiv|Spaghetti	Espaguetis
+Motiv|Suppe	Sopa
+Motiv|Salat	Ensalada
+Motiv|Donut	Rosquilla
+Motiv|Croissant	Cruasán
+Motiv|Breze	Pretzel
+Motiv|Tortenstück	Porción de tarta
+Motiv|Keks	Galleta
+Motiv|Schokolade	Tableta de chocolate
+Motiv|Toast	Tostada
+Motiv|Pfannkuchen	Tortitas
+Motiv|Spiegelei	Huevo frito
+Motiv|Wein	Vino
+Motiv|Wasserglas	Vaso de agua
+Motiv|Orangensaft	Zumo de naranja
+Motiv|Tee	Té
+Motiv|Kaffeemühle	Molinillo de café
+Motiv|Salz und Pfeffer	Sal y pimienta
+Motiv|Schneebesen	Batidor
+Motiv|Kochtopf	Olla
+Motiv|Bratpfanne	Sartén
+Motiv|Küchenmesser	Cuchillo de cocina
+Motiv|Kochmütze	Gorro de cocinero
+Motiv|Olivenöl	Aceite de oliva
+Motiv|Nudelholz	Rodillo
+Motiv|Käsekuchen	Tarta de queso
+Motiv|Sonne	Sol
+Motiv|Regenbogen	Arcoíris
+Motiv|Regenwolke	Nube de lluvia
+Motiv|Regenschirm	Paraguas
+Motiv|Gewitter	Tormenta
+Motiv|Wassertropfen	Gota de agua
+Motiv|Tautropfen	Gota de rocío
+Motiv|Keimling	Brote
+Motiv|Farn	Helecho
+Motiv|Tannenzapfen	Piña de abeto
+Motiv|Haselnuss	Avellana
+Motiv|Walnuss	Nuez
+Motiv|Buchenblatt	Hoja de haya
+Motiv|Baumstumpf	Tocón
+Motiv|Holzstapel	Pila de leña
+Motiv|Axt	Hacha
+Motiv|Lagerfeuer	Hoguera
+Motiv|Pfifferling	Rebozuelo
+Motiv|Schneeglöckchen	Campanilla de invierno
+Motiv|Maiglöckchen	Lirio de los valles
+Motiv|Schwertlilie	Lirio azul
+Motiv|Weiße Lilie	Azucena
+Motiv|Stiefmütterchen	Pensamiento
+Motiv|Glockenblume	Campánula
+Motiv|Pfingstrose	Peonía
+Motiv|Nelke	Clavel
+Motiv|Dahlie	Dalia
+Motiv|Pusteblume	Diente de león
+Motiv|Löwenzahn	Diente de león amarillo
+Motiv|Buschwindröschen	Anémona del bosque
+Motiv|Magnolie	Magnolia
+Motiv|Geranie	Geranio
+Motiv|Ringelblume	Caléndula
+Motiv|Fingerhut	Dedalera
+Motiv|Kaktus	Cactus
+Motiv|Blumentopf	Maceta
+Motiv|Monstera	Costilla de Adán
+Motiv|Mango	Mango
+Motiv|Papaya	Papaya
+Motiv|Kakaobohne	Mazorca de cacao
+Motiv|Strelitzie	Ave del paraíso
+Motiv|Venusfliegenfalle	Venus atrapamoscas
+Motiv|Wasserfall	Cascada
+Motiv|Tropenhelm	Salacot
+Motiv|Kompass	Brújula
+Motiv|Fernglas	Prismáticos
+Motiv|Picknickkorb	Cesta de pícnic
+Motiv|Angel	Caña de pescar
+Motiv|Ruderboot	Barca de remos
+Motiv|Wassermühle	Molino de agua
+Motiv|Trauerweide	Sauce llorón
+Motiv|Kieselsteine	Guijarros
+Motiv|Drachen	Cometa
+Motiv|Rechen	Rastrillo
+Motiv|Schal	Bufanda
+Motiv|Strickpullover	Jersey de punto
+Motiv|Schlittschuh	Patín de hielo
+Motiv|Schlitten	Trineo
+Motiv|Iglu	Iglú
+Motiv|Vogelhaus	Casita para pájaros
+Motiv|Stechpalme	Acebo
+Motiv|Eiszapfen	Carámbanos
+Motiv|Schneekugel	Bola de nieve
+Motiv|Schneeschaufel	Pala de nieve
+Motiv|Kamin	Chimenea
+Motiv|Hängematte	Hamaca
+Motiv|Sonnenbrille	Gafas de sol
+Motiv|Strohhut	Sombrero de paja
+Motiv|Flipflops	Chanclas
+Motiv|Sandburg	Castillo de arena
+Motiv|Liegestuhl	Tumbona
+Motiv|Taucherbrille	Gafas de buceo
+Motiv|Grill	Barbacoa
+Motiv|Thermometer	Termómetro
+Motiv|Eiswürfel	Cubitos de hielo
+Motiv|Schatztruhe	Cofre del tesoro
+Motiv|Fledermaus	Murciélago
+Motiv|Zitrusscheibe	Rodaja de cítrico
+Motiv|Tomatenscheibe	Rodaja de tomate
+Motiv|Gurkenscheibe	Rodaja de pepino
+Motiv|Käsescheibe	Loncha de queso
+Motiv|Zwiebelringe	Aros de cebolla
+Motiv|Salatblatt	Hoja de lechuga
+Motiv|Burger	Hamburguesa
+Motiv|Pizza Salami	Pizza de salami
+Motiv|Pizza Basilikum	Pizza de albahaca
+Motiv|Pizza Pilze	Pizza de champiñones
+Motiv|Pizza Mais	Pizza de maíz
+Motiv|Pizza Zwiebel	Pizza de cebolla
+Motiv|Pizza Oliven	Pizza de aceitunas
+Motiv|Eigelb	Yema de huevo
+Motiv|Melonenstück	Trozo de sandía
+Motiv|Rote Tulpe	Tulipán rojo
+Motiv|Narzisse	Narciso
+Motiv|Krokus	Azafrán
+Motiv|Gänseblümchen	Margarita
+Motiv|Vergissmeinnicht	Nomeolvides
+Motiv|Primel	Prímula
+Motiv|Wasserball	Pelota de playa
+Motiv|Eis am Stiel	Polo
+Motiv|Eistüte	Cucurucho
+Motiv|Seestern	Estrella de mar
+Motiv|Sonnenschirm	Sombrilla
+Motiv|Muschel	Concha
+Motiv|Ahornblatt	Hoja de arce
+Motiv|Eichel	Bellota
+Motiv|Fliegenpilz	Amanita
+Motiv|Kastanie	Castaña
+Motiv|Apfel	Manzana
+Motiv|Schneemann	Muñeco de nieve
+Motiv|Fäustling	Manopla
+Motiv|Verschneite Tanne	Abeto nevado
+Motiv|Schneeflocke	Copo de nieve
+Motiv|Kakao	Cacao caliente
+Motiv|Bommelmütze	Gorro con pompón
+Motiv|Osterhase	Conejo de Pascua
+Motiv|Geschlüpftes Küken	Pollito recién nacido
+Motiv|Osterei	Huevo de Pascua
+Motiv|Junge Karotte	Zanahoria tierna
+Motiv|Osterlamm	Cordero de Pascua
+Motiv|Osterkorb	Cesta de Pascua
+Motiv|Christbaum	Árbol de Navidad
+Motiv|Geschenk	Regalo
+Motiv|Weihnachtsstern	Estrella de Navidad
+Motiv|Adventskerze	Vela de Adviento
+Motiv|Lebkuchenmann	Galleta de jengibre
+Motiv|Nikolausmütze	Gorro de Papá Noel
+Motiv|Eheringe	Alianzas
+Motiv|Blumenstrauß	Ramo de flores
+Motiv|Hochzeitstorte	Tarta nupcial
+Motiv|Sektgläser	Copas de champán
+Motiv|Taube	Paloma
+Motiv|Einladung	Invitación
+Motiv|Luftballon	Globo
+Motiv|Partyhut	Gorro de fiesta
+Motiv|Discokugel	Bola de discoteca
+Motiv|Cocktail	Cóctel
+Motiv|Grünes Geschenk	Regalo verde
+Motiv|Muffin mit Kerze	Magdalena con vela
+Motiv|Bühnenmikrofon	Micrófono de escenario
+Motiv|Gitarre	Guitarra
+Motiv|Noten	Notas musicales
+Motiv|Kopfhörer	Auriculares
+Motiv|Lautsprecher	Altavoz
+Motiv|Trommel	Tambor
+Motiv|Feuerwerk	Fuegos artificiales
+Motiv|Schloss	Castillo
+Motiv|Riesenrad	Noria
+Motiv|Zauberpilz	Seta mágica
+Motiv|Festzelt	Carpa
+Motiv|Grüne Laterne	Farol verde
+Motiv|Wanderschuh	Bota de montaña
+Motiv|Tannenwald	Bosque de abetos
+Motiv|Wanderkarte	Mapa de senderos
+Motiv|Trinkflasche	Cantimplora
+Motiv|Zelt	Tienda de campaña
+Motiv|Rucksack	Mochila
+Motiv|Berggipfel	Cumbre
+Motiv|Seilbahn	Teleférico
+Motiv|Bergsonne	Sol de montaña
+Motiv|Edelweiß	Edelweiss
+Motiv|Berghütte	Refugio
+Motiv|Tourenski	Esquís de travesía
+Motiv|Koffer	Maleta
+Motiv|Flugzeug	Avión
+Motiv|Fotoapparat	Cámara de fotos
+Motiv|Heißluftballon	Globo aerostático
+Motiv|Reisepass	Pasaporte
+Motiv|Zug	Tren
+Motiv|Segelboot	Velero
+Motiv|Leuchtturm	Faro
+Motiv|Wal	Ballena
+Motiv|Anker	Ancla
+Motiv|Krabbe	Cangrejo
+Motiv|Palmeninsel	Isla con palmera
+Motiv|Aufgehende Sonne	Sol naciente
+Motiv|Kaffeetasse	Taza de café
+Motiv|Wolke mit Sonne	Nube con sol
+Motiv|Seerose	Nenúfar
+Motiv|Wecker	Despertador
+Motiv|Singvogel	Pájaro cantor
+Motiv|Palme im Abendrot	Palmera al atardecer
+Motiv|Longdrink	Combinado
+Motiv|Abendlaterne	Farol nocturno
+Motiv|Mond und Sterne	Luna y estrellas
+Motiv|Flamingo	Flamenco
+Motiv|Surfbrett	Tabla de surf
+Motiv|Dorfkirche	Iglesia de pueblo
+Motiv|Kerze	Vela
+Motiv|Glocke	Campana
+Motiv|Bibel	Biblia
+Motiv|Kirchenfenster	Vidriera
+Motiv|Moschee mit Minaretten	Mezquita con minaretes
+Motiv|Halbmond	Media luna
+Motiv|Orientalische Laterne	Farol oriental
+Motiv|Gebetsteppich	Alfombra de oración
+Motiv|Dattelpalme	Palmera datilera
+Motiv|Koran	Corán
+Motiv|Hochhäuser	Rascacielos
+Motiv|Bus	Autobús
+Motiv|Ampel	Semáforo
+Motiv|Taxi	Taxi
+Motiv|Stadtpark	Parque urbano
+Motiv|Kaffeehaus	Cafetería
+Motiv|Roter Traktor	Tractor rojo
+Motiv|Windmühle	Molino
+Motiv|Bauernhaus	Casa de campo
+Motiv|Sonnenblume im Feld	Girasol del campo
+Motiv|Milchkanne im Gras	Lechera en la hierba
+Motiv|Getreidegarbe	Gavilla
+Motiv|Fisch	Pez
+Motiv|Kanu	Canoa
+Motiv|Entlein	Patito
+Motiv|Libelle	Libélula
+Motiv|Rohrkolben	Espadaña
+Motiv|Steinbrücke	Puente de piedra
+Motiv|Gekreuzte Ski	Esquís cruzados
+Motiv|Gondelbahn	Telecabina
+Motiv|Skihelm	Casco de esquí
+Motiv|Skischuh	Bota de esquí
+Motiv|Slalomtore	Puertas de eslalon
+Motiv|Heiße Schokolade	Chocolate a la taza
+Motiv|Kurzhantel	Mancuerna
+Motiv|Bizeps	Bíceps
+Motiv|Hantelscheibe	Disco de pesas
+Motiv|Eiweißshake	Batido de proteínas
+Motiv|Springseil	Comba
+Motiv|Personenwaage	Báscula
+Motiv|Laufschuh	Zapatilla de correr
+Motiv|Medaille	Medalla
+Motiv|Pulsuhr	Pulsómetro
+Motiv|Sportflasche	Botella deportiva
+Motiv|Startnummer	Dorsal
+Motiv|Zielflagge	Bandera de meta
+Motiv|Tennisball	Pelota de tenis
+Motiv|Tennisschläger	Raqueta de tenis
+Motiv|Tennisplatz	Pista de tenis
+Motiv|Pokal	Trofeo
+Motiv|Schirmmütze	Gorra
+Motiv|Tennisschuh	Zapatilla de tenis
+Motiv|Trikot	Camiseta deportiva
+Motiv|Fußball	Balón de fútbol
+Motiv|Gelbe und Rote Karte	Tarjetas amarilla y roja
+Motiv|Fußballtor	Portería
+Motiv|Fußballschuh	Bota de fútbol
+Motiv|Trillerpfeife	Silbato
+Motiv|Schwimmbrille	Gafas de natación
+Motiv|Fahrrad	Bicicleta
+Motiv|Trailschuh	Zapatilla de trail
+Motiv|Fahrradhelm	Casco de bicicleta
+Motiv|Stoppuhr	Cronómetro
+Motiv|Mikrofon	Micrófono
+Motiv|Notenblatt	Partitura
+Motiv|Violinschlüssel	Clave de sol
+Motiv|Metronom	Metrónomo
+Motiv|Singender Mund	Boca cantando
+Motiv|Kopfhörer mit Noten	Auriculares con notas
+Motiv|Tänzerin	Bailarina
+Motiv|Spanischer Fächer	Abanico español
+Motiv|Ballettschuhe	Zapatillas de ballet
+Motiv|Tanzschuh	Zapato de baile
+Motiv|Rumbakugeln	Maracas
+Motiv|Laptop	Portátil
+Motiv|Prozessor	Procesador
+Motiv|Ordner	Carpeta
+Motiv|Computermaus	Ratón de ordenador
+Motiv|Roboter	Robot
+Motiv|Datenwolke	Nube de datos
+Motiv|Popcorn	Palomitas
+Motiv|Stern	Estrella
+Motiv|3D-Brille	Gafas 3D
+Motiv|Regiestuhl	Silla de director
+Motiv|Filmkamera	Cámara de cine
+Motiv|Filmrolle	Rollo de película
+Motiv|Theatermasken	Máscaras de teatro
+Motiv|Scheinwerfer	Foco
+Motiv|Eintrittskarte	Entrada
+Motiv|Rote Rose	Rosa roja
+Motiv|Opernglas	Prismáticos de teatro
+Motiv|Krone	Corona
+Motiv|Eichenblatt	Hoja de roble
+Motiv|Tanne	Abeto
+Motiv|Birke	Abedul
+Motiv|Reh	Corzo
+Motiv|Eule	Búho
+Motiv|Palme	Palmera
+Motiv|Kokosnuss	Coco
+Motiv|Ananas	Piña
+Motiv|Hibiskus	Hibisco
+Motiv|Papagei	Loro
+Motiv|Kokosdrink	Bebida de coco
+Motiv|Frosch	Rana
+Motiv|Tukan	Tucán
+Motiv|Orchidee	Orquídea
+Motiv|Schmetterling	Mariposa
+Motiv|Affe	Mono
+Motiv|Tiger	Tigre
+Motiv|Mohnblume	Amapola
+Motiv|Rose	Rosa
+Motiv|Tulpenstrauß	Ramo de tulipanes
+Motiv|Kornblume	Aciano
+Motiv|Lavendel	Lavanda
+Motiv|Gerbera	Gerbera
+Motiv|Hortensie	Hortensia
+Motiv|Walflosse	Cola de ballena
+Motiv|Vulkan Pico	Volcán Pico
+Motiv|Inselleuchtturm	Faro de la isla
+Motiv|Azorenkuh	Vaca de las Azores
+Motiv|Pyramiden von Gizeh	Pirámides de Guiza
+Motiv|Kamel	Camello
+Motiv|Pharao	Faraón
+Motiv|Anch-Kreuz	Anj
+Motiv|Oase	Oasis
+Motiv|Auge des Horus	Ojo de Horus
+Motiv|Pagode	Pagoda
+Motiv|Panda	Panda
+Motiv|Goldfisch	Pez dorado
+Motiv|Bambus	Bambú
+Motiv|Chinesischer Fächer	Abanico chino
+Motiv|Teekanne	Tetera
+Motiv|Torii	Torii
+Motiv|Fuji	Monte Fuji
+Motiv|Kirschblüte	Flor de cerezo
+Motiv|Sushi	Sushi
+Motiv|Matcha	Matcha
+Motiv|Winkekatze	Gato de la suerte
+Motiv|Zuckerstange	Bastón de caramelo
+Motiv|Weihnachtsstrumpf	Calcetín navideño
+Motiv|Adventskranz	Corona de Adviento
+Motiv|Christbaumkugel	Bola de Navidad
+Motiv|Nussknacker	Cascanueces
+Motiv|Engel	Ángel
+Motiv|Nikolaus	Papá Noel
+Motiv|Lichterkette	Guirnalda de luces
+Motiv|Glühwein	Vino caliente
+Motiv|Krippe	Belén
+Motiv|Schokohase	Conejo de chocolate
+Motiv|Osterzopf	Pan trenzado
+Motiv|Herz	Corazón
+Motiv|Brautkleid	Vestido de novia
+Motiv|Bräutigamsanzug	Traje de novio
+Motiv|Hochzeitsauto	Coche de novios
+Motiv|Ringschachtel	Caja del anillo
+Motiv|Liebesschloss	Candado del amor
+Motiv|Zylinder	Sombrero de copa
+Motiv|Festessen	Banquete
+Motiv|Wimpelkette	Banderines
+Motiv|Konfettikanone	Cañón de confeti
+Motiv|Geburtstagstorte	Tarta de cumpleaños
+Motiv|Karnevalsmaske	Máscara de carnaval
+Motiv|Piñata	Piñata
+Motiv|Würfel	Dados
+Motiv|Spielcontroller	Mando de juego
+Motiv|Luftrüssel	Matasuegras
+Motiv|Geige	Violín
+Motiv|Klavier	Piano
+Motiv|Trompete	Trompeta
+Motiv|Saxofon	Saxofón
+Motiv|Akkordeon	Acordeón
+Motiv|Harfe	Arpa
+Motiv|Blockflöte	Flauta dulce
+Motiv|E-Gitarre	Guitarra eléctrica
+Motiv|Schlagzeug	Batería
+Motiv|Schallplatte	Disco de vinilo
+Motiv|Musikkassette	Casete
+Motiv|Tamburin	Pandereta
+Motiv|Xylophon	Xilófono
+Motiv|Triangel	Triángulo musical
+Motiv|Konzertbühne	Escenario
+Motiv|Keyboard	Teclado musical
+Motiv|Kastagnetten	Castañuelas
+Motiv|Kassettenrekorder	Radiocasete
+Motiv|Ballettkleid	Vestido de ballet
+Motiv|Drache	Dragón
+Motiv|Einhorn	Unicornio
+Motiv|Fee	Hada
+Motiv|Zauberhut	Sombrero de mago
+Motiv|Zauberstab	Varita mágica
+Motiv|Karussell	Carrusel
+Motiv|Kristall	Cristal
+Motiv|Zaubertrank	Poción mágica
+Motiv|Goldener Schlüssel	Llave dorada
+Motiv|Froschkönig	Príncipe rana
+Motiv|DJ-Pult	Mesa de DJ
+Motiv|Wegweiser	Poste indicador
+Motiv|Wanderstöcke	Bastones de senderismo
+Motiv|Steinbock	Íbice
+Motiv|Murmeltier	Marmota
+Motiv|Adler	Águila
+Motiv|Karabiner	Mosquetón
+Motiv|Gipfelkreuz	Cruz de cumbre
+Motiv|Bergsee	Lago de montaña
+Motiv|Eispickel	Piolet
+Motiv|Kletterseil	Cuerda de escalada
+Motiv|Verbandskasten	Botiquín
+Motiv|Auto	Coche
+Motiv|Wohnmobil	Autocaravana
+Motiv|Kreuzfahrtschiff	Crucero
+Motiv|Motorrad	Motocicleta
+Motiv|Globus	Globo terráqueo
+Motiv|Hotelbett	Cama de hotel
+Motiv|Geldbörse	Cartera
+Motiv|Postkarte	Postal
+Motiv|Hubschrauber	Helicóptero
+Motiv|Eiffelturm	Torre Eiffel
+Motiv|Möwe	Gaviota
+Motiv|Große Welle	Gran ola
+Motiv|Fernrohr	Telescopio
+Motiv|Glühwürmchen	Luciérnaga
+Motiv|Parkbank	Banco del parque
+Motiv|Zeitung	Periódico
+Motiv|Zahnbürste	Cepillo de dientes
+Motiv|Fenster am Morgen	Ventana al amanecer
+Motiv|Yoga	Yoga
+Motiv|Dusche	Ducha
+Motiv|Rosenkranz	Rosario
+Motiv|Kelch	Cáliz
+Motiv|Kirchenorgel	Órgano
+Motiv|Holzkreuz	Cruz de madera
+Motiv|Fischsymbol	Símbolo del pez
+Motiv|Betende Hände	Manos rezando
+Motiv|Taufbecken	Pila bautismal
+Motiv|Olivenzweig	Rama de olivo
+Motiv|Gebetskette	Tasbih
+Motiv|Teeglas	Vaso de té
+Motiv|Datteln	Dátiles
+Motiv|Minarett	Minarete
+Motiv|Kaaba	Kaaba
+Motiv|Oud	Laúd árabe
+Motiv|Tinte und Feder	Tinta y pluma
+Motiv|Räuchergefäß	Incensario
+Motiv|Brunnen	Fuente
+Motiv|Baklava	Baklava
+Motiv|Öllampe	Lámpara de aceite
+Motiv|Gewürze	Especias
+Motiv|Verzierter Bogen	Arco decorado
+Motiv|Straßenbahn	Tranvía
+Motiv|Straßenlaterne	Farola
+Motiv|Museum	Museo
+Motiv|Einkaufstaschen	Bolsas de compras
+Motiv|Motorroller	Vespa
+Motiv|Hydrant	Boca de incendios
+Motiv|Baukran	Grúa
+Motiv|Hängebrücke	Puente colgante
+Motiv|Krankenhaus	Hospital
+Motiv|Briefkasten	Buzón
+Motiv|Polizeiauto	Coche de policía
+Motiv|Feuerwehrauto	Camión de bomberos
+Motiv|Verkehrsschild	Señal de tráfico
+Motiv|Skateboard	Monopatín
+Motiv|Azulejo-Fliese	Azulejo
+Motiv|Heiße Quelle	Aguas termales
+Motiv|Sphinx	Esfinge
+Motiv|Skarabäus	Escarabajo sagrado
+Motiv|Obelisk	Obelisco
+Motiv|Papyrus	Papiro
+Motiv|Bastet-Katze	Gato Bastet
+Motiv|Nil-Segelboot	Faluca del Nilo
+Motiv|Mumie	Momia
+Motiv|Amphore	Ánfora
+Motiv|Falke	Halcón
+Motiv|Wüstendünen	Dunas
+Motiv|Tempel	Templo
+Motiv|Chinesische Mauer	Gran Muralla
+Motiv|Chinesischer Drache	Dragón chino
+Motiv|Rote Laterne	Farolillo rojo
+Motiv|Glücksmünze	Moneda de la suerte
+Motiv|Teigtaschen	Empanadillas chinas
+Motiv|Nudelsuppe	Sopa de fideos
+Motiv|Stäbchen mit Reis	Arroz y palillos
+Motiv|Yin und Yang	Yin y yang
+Motiv|Knallkörper	Petardos
+Motiv|Porzellanvase	Jarrón de porcelana
+Motiv|Mahjong	Mahjong
+Motiv|Roter Umschlag	Sobre rojo
+Motiv|Dschunke	Junco
+Motiv|Abakus	Ábaco
+Motiv|Kalligrafiepinsel	Pincel de caligrafía
+Motiv|Gong	Gong
+Motiv|Kranich	Grulla
+Motiv|Bonsai	Bonsái
+Motiv|Kimono	Kimono
+Motiv|Samuraischwert	Katana
+Motiv|Origami-Kranich	Grulla de origami
+Motiv|Onigiri	Onigiri
+Motiv|Hochgeschwindigkeitszug	Tren bala
+Motiv|Daruma	Daruma
+Motiv|Koi-Fahnen	Koinobori
+Motiv|Holzsandalen	Geta
+Motiv|Kokeshi-Puppe	Muñeca kokeshi
+Motiv|Papierschirm	Sombrilla de papel
+Motiv|Sake	Sake
+Motiv|Bento-Box	Caja bento
+Motiv|Japanische Burg	Castillo japonés
+Motiv|Papierlaterne	Farol de papel
+Motiv|Ninja	Ninja
+Motiv|Mochi	Mochi
+Motiv|Skibrille	Gafas de esquí
+Motiv|Snowboard	Tabla de snowboard
+Motiv|Sessellift	Telesilla
+Motiv|Pistenraupe	Pisapistas
+Motiv|Schneekanone	Cañón de nieve
+Motiv|Curlingstein	Piedra de curling
+Motiv|Eishockey	Hockey sobre hielo
+Motiv|Zielscheibe	Diana
+Motiv|Winterstiefel	Botas de invierno
+Motiv|Langhantel	Barra de pesas
+Motiv|Kugelhantel	Pesa rusa
+Motiv|Hantelbank	Banco de pesas
+Motiv|Klimmzugstange	Barra de dominadas
+Motiv|Laufband	Cinta de correr
+Motiv|Gymnastikmatte	Esterilla
+Motiv|Fitnessband	Banda elástica
+Motiv|Boxhandschuh	Guante de boxeo
+Motiv|Handtuch	Toalla
+Motiv|Energieriegel	Barrita energética
+Motiv|Schweißband	Muñequera
+Motiv|Sporthose	Pantalón corto
+Motiv|Sportsocken	Calcetines deportivos
+Motiv|Siegerpodest	Podio
+Motiv|Hürde	Valla de atletismo
+Motiv|Staffelstab	Testigo de relevos
+Motiv|Speer	Jabalina
+Motiv|Laufbahn	Pista de atletismo
+Motiv|Federball	Volante
+Motiv|Tischtennis	Tenis de mesa
+Motiv|Schiedsrichterstuhl	Silla del árbitro
+Motiv|Sporttasche	Bolsa de deporte
+Motiv|Anzeigetafel	Marcador
+Motiv|Eckfahne	Banderín de córner
+Motiv|Torwarthandschuhe	Guantes de portero
+Motiv|Stadion	Estadio
+Motiv|Fanschal	Bufanda de hincha
+Motiv|Taktiktafel	Pizarra táctica
+Motiv|Basketball	Baloncesto
+Motiv|Volleyball	Voleibol
+Motiv|Football-Ei	Balón de fútbol americano
+Motiv|Golf	Golf
+Motiv|Badekappe	Gorro de natación
+Motiv|Rettungsring	Salvavidas
+Motiv|Schwimmer	Nadador
+Motiv|Doppelpaddel	Remo doble
+Motiv|Trainingsplan	Plan de entrenamiento
+Motiv|Bildschirm	Pantalla
+Motiv|Tastatur	Teclado
+Motiv|Smartphone	Móvil
+Motiv|Tablet	Tableta
+Motiv|USB-Stick	Memoria USB
+Motiv|WLAN-Router	Rúter wifi
+Motiv|Drucker	Impresora
+Motiv|Server	Servidor
+Motiv|Webcam	Cámara web
+Motiv|Festplatte	Disco duro
+Motiv|Diskette	Disquete
+Motiv|Akku	Batería recargable
+Motiv|Programmfehler	Error de programa
+Motiv|Schloss mit Schlüsselloch	Candado
+Motiv|E-Mail	Correo electrónico
+Motiv|Chat	Chat
+Motiv|Lupe	Lupa
+Motiv|Zahnrad	Engranaje
+Motiv|Programmcode	Código fuente
+Motiv|WLAN	Wifi
+Motiv|Balkendiagramm	Gráfico de barras
+Motiv|VR-Brille	Gafas de realidad virtual
+Motiv|Joystick	Palanca de mando
+Motiv|Stecker	Enchufe
+Motiv|Glühbirne	Bombilla
+Motiv|Schutzschild	Escudo
+Motiv|Drohne	Dron
+Motiv|Satellit	Satélite
+Motiv|Papierkorb	Papelera
+Motiv|Smartwatch	Reloj inteligente
+Motiv|Filmklappe	Claqueta
+Motiv|Megafon	Megáfono
+Motiv|Filmpreis	Premio de cine
+Motiv|Fernseher	Televisor
+Motiv|Fernbedienung	Mando a distancia
+Motiv|Drehbuch	Guion
+Motiv|Filmstreifen	Tira de película
+Motiv|Limousine	Limusina
+Motiv|Roter Teppich	Alfombra roja
+Motiv|Ufo	Ovni
+Motiv|Dinosaurier	Dinosaurio
+Motiv|Cowboyhut	Sombrero vaquero
+Motiv|Piratenflagge	Bandera pirata
+Motiv|Gespenst	Fantasma
+Motiv|Rakete	Cohete
+Motiv|Theatervorhang	Telón
+Motiv|Marionette	Marioneta
+Motiv|Schreibfeder	Pluma de ave
+Motiv|Totenkopf	Calavera
+Motiv|Schminkspiegel	Espejo de maquillaje
+Motiv|Schminke	Maquillaje
+Motiv|Applaus	Aplauso
+Motiv|Dolch	Daga
+Motiv|Thron	Trono
+Motiv|Kostüm	Vestuario
+Motiv|Tonangel	Jirafa de sonido
+Motiv|Tanzpaar	Pareja de baile
 # Eigene Designvorlagen für Geschäftliches
 Geschäftsbericht	Informe anual
 Kennzahlen	Indicadores

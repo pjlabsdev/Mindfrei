@@ -237,6 +237,8 @@ Un tema lleva más que su texto. Todo lo que sigue está en la pestaña **Insert
 
 **Formato › Iconos** muestra directamente los iconos más usados. **Más**, allí mismo, e **Insertar › Iconos** abren la biblioteca de iconos con más de 150 iconos: prioridad, progreso, flechas, semáforos, valoraciones, banderas, industria, seguridad laboral y más, con cuadro de búsqueda. En escalas como prioridad, progreso, semáforo o valoración, un tema lleva solo un icono; otro de la misma escala lo sustituye (por ejemplo prioridad 1 por prioridad 2). Un clic en un icono que el tema ya tiene lo quita. **Quitar** elimina todos los iconos del tema. Arriba del todo están los iconos usados por última vez. Si varios temas tienen casillas, pase por encima con el botón del ratón pulsado para marcarlas todas.
 
+**Imágenes en los temas:** Los diseños con imágenes (Granja, Fútbol, Japón y muchos más) muestran un motivo distinto delante de cada rama principal. Elija cuál en **Formato › Iconos › Motivo** o con un clic derecho en **Motivo**: los primeros motivos combinan con el diseño (al menos 30 por diseño) y debajo está toda la biblioteca con más de 770 motivos y un buscador. Funciona en todos los niveles, también con varios temas seleccionados a la vez. **Del diseño** devuelve la elección al diseño, **Sin imagen** quita la imagen.
+
 ## Etiquetas
 
 Las **etiquetas** son palabras clave del tema. Aparecen debajo del texto y ayudan a buscar y seleccionar; se pueden ordenar en grupos. Con la búsqueda de comandos selecciona todos los temas con una etiqueta concreta.

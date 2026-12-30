@@ -36,7 +36,17 @@ pub struct Thing {
     pub ops: Vec<Op>,
 }
 
-const FILES: &[&str] = &[include_str!("../../../../assets/motifs/farm.txt")];
+const FILES: &[&str] = &[
+    include_str!("../../../../assets/motifs/farm.txt"),
+    include_str!("../../../../assets/motifs/drawn.txt"),
+    include_str!("../../../../assets/motifs/tech.txt"),
+    include_str!("../../../../assets/motifs/sport.txt"),
+    include_str!("../../../../assets/motifs/places.txt"),
+    include_str!("../../../../assets/motifs/party.txt"),
+    include_str!("../../../../assets/motifs/nature.txt"),
+    include_str!("../../../../assets/motifs/animals.txt"),
+    include_str!("../../../../assets/motifs/food.txt"),
+];
 /// Je Zeile die Nummer eines Designs und seine Motive; die ersten bekommen die Hauptäste.
 const LISTS: &str = include_str!("../../../../assets/motifs/designs.txt");
 
@@ -46,7 +56,7 @@ fn color(s: &str) -> Option<Option<u32>> {
     }
     let v = u32::from_str_radix(s, 16).ok()?;
     match s.len() {
-        3 => Some(Some(((v >> 8 & 15) * 17) << 16 | ((v >> 4 & 15) * 17) << 8 | (v & 15) * 17)),
+        3 => Some(Some(((((v >> 8) & 15) << 16) | (((v >> 4) & 15) << 8) | (v & 15)) * 17)),
         6 => Some(Some(v)),
         _ => None,
     }

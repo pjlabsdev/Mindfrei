@@ -237,6 +237,8 @@ Ein Punkt trägt mehr als seinen Text. Alles Folgende finden Sie im Register **E
 
 Im Register **Format › Symbole** stehen die häufigsten Symbole direkt. **Weitere** dort und **Einfügen › Symbole** öffnen die Symbolbibliothek mit über 150 Symbolen: Priorität, Fortschritt, Pfeile, Ampeln, Bewertungen, Flaggen, Industrie, Arbeitsschutz und mehr, mit Suchfeld. In Skalen wie Priorität, Fortschritt, Ampel oder Bewertung trägt ein Punkt nur ein Symbol; ein weiteres aus derselben Skala ersetzt es (zum Beispiel Priorität 1 durch Priorität 2). Ein Klick auf ein Symbol, das der Punkt schon hat, nimmt es wieder weg. **Entfernen** nimmt alle Symbole vom Punkt. Ganz oben stehen die zuletzt benutzten Symbole. Sind Kästchen an mehreren Punkten, hakt ein Strich mit gedrückter Maustaste alle ab, über die er führt.
 
+**Bilder an den Punkten:** Die Designs mit Bildern (Bauernhof, Fußball, Japan und viele mehr) zeigen vor jedem Hauptast ein anderes Motiv. Welches es ist, wählen Sie unter **Format › Symbole › Motiv** oder mit einem Rechtsklick unter **Motiv**: Die ersten Motive passen zum Design (mindestens 30 je Design), darunter steht die ganze Bibliothek mit über 770 Motiven, mit Suchfeld. Das geht auf jeder Ebene, auch für mehrere ausgewählte Punkte zugleich. **Vom Design** überlässt die Wahl wieder dem Design, **Ohne Bild** lässt das Bild weg.
+
 ## Tags
 
 **Tags** sind Schlagwörter am Punkt. Sie erscheinen unter dem Text und helfen beim Suchen und Auswählen; Tags lassen sich in Gruppen ordnen. Über die Befehlssuche wählen Sie alle Punkte mit einem bestimmten Tag aus.

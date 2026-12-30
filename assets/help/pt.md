@@ -237,6 +237,8 @@ Um tópico leva mais do que o texto. Tudo o que segue está na guia **Inserir**.
 
 **Formatar › Ícones** mostra diretamente os ícones mais usados. **Mais** e **Inserir › Ícones** abrem a biblioteca com mais de 150 ícones: prioridade, progresso, setas, semáforos, avaliações, bandeiras, indústria, segurança do trabalho e mais, com caixa de pesquisa. Em escalas como prioridade, progresso, semáforo ou avaliação, um tópico leva só um ícone; outro da mesma escala o substitui (por exemplo prioridade 1 por prioridade 2). Um clique em um ícone que o tópico já tem o remove. **Remover** tira todos os ícones do tópico. No topo ficam os ícones usados por último. Se vários tópicos tiverem caixas, passe por elas com o botão do mouse pressionado para marcar todas.
 
+**Imagens nos tópicos:** Os designs com imagens (Fazenda, Futebol, Japão e muitos outros) mostram um motivo diferente diante de cada ramo principal. Escolha qual em **Formatar › Ícones › Motivo** ou com um clique direito em **Motivo**: os primeiros motivos combinam com o design (pelo menos 30 por design) e abaixo está toda a biblioteca com mais de 770 motivos e um campo de busca. Funciona em todos os níveis, também com vários tópicos selecionados. **Do design** devolve a escolha ao design, **Sem imagem** remove a imagem.
+
 ## Etiquetas
 
 **Etiquetas** são palavras-chave do tópico. Aparecem abaixo do texto e ajudam a pesquisar e selecionar; podem ser organizadas em grupos. Com a pesquisa de comandos você seleciona todos os tópicos com determinada etiqueta.

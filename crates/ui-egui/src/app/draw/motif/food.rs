@@ -82,9 +82,10 @@ impl Scene<'_> {
         let root = p.depth == 0;
         match o {
             Food::Harvest if root => self.basket(pen, p),
-            Food::Harvest => self.vegetable(pen, p),
+            // die sechs Gemüse des Farbschemas sind selbst das Bild, alles andere sitzt vor dem Schild
+            Food::Harvest if self.crop_only(p) => self.vegetable(pen, p),
             Food::Citrus if root => self.big_slice(pen, p),
-            Food::Citrus => {
+            Food::Citrus | Food::Harvest => {
                 p.fill(pen);
                 p.stroke(pen);
                 let Some(f) = p.fill else { return };
@@ -93,14 +94,32 @@ impl Scene<'_> {
                 pen.polyline(&[pos2(r.left() + r.height() * 0.9, y), pos2(r.right() - r.height() * 0.55, y)], 1.5 * z, mix(f, Color32::WHITE, 0.55), false);
                 self.badge(pen, Motif::Food(o), p, r.height().min(40.0 * z) * 0.6, 0.35);
             }
-            Food::Chalkboard => self.sign(pen, p),
+            Food::Chalkboard => {
+                self.sign(pen, p);
+                self.food_badge(pen, o, p);
+            }
             Food::Table if root => self.plate_setting(pen, p),
             Food::Table if p.depth >= 2 && !p.board() => {
                 p.area(pen, &p.moved(vec2(0.8, 1.8) * self.z, 0.0), Color32::from_black_alpha(26));
                 p.fill(pen);
                 p.stroke(pen);
             }
-            Food::Table => self.cutting_board(pen, p),
+            Food::Table => {
+                self.cutting_board(pen, p);
+                self.food_badge(pen, o, p);
+            }
+        }
+    }
+
+    /// Zeigt dieser Punkt der „Erntezeit“ kein eigenes Bild?
+    fn crop_only(&self, p: &Plate) -> bool {
+        let first = mindfrei_core::edraw::things::of_design(1038);
+        p.pick.thing.is_none_or(|t| !p.pick.own && first.iter().take(6).any(|f| f.key == t.key))
+    }
+
+    fn food_badge(&self, pen: &mut dyn Pen, o: Food, p: &Plate) {
+        if p.depth == 1 {
+            self.badge(pen, Motif::Food(o), p, p.r.height().min(40.0 * self.z) * 0.6, 0.55);
         }
     }
 
