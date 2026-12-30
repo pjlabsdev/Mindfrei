@@ -91,6 +91,11 @@ impl Mindfrei {
         // auf einem Thema wird auch eine Mindmap zum Anhang
         let (maps, files): (Vec<_>, Vec<_>) = files.into_iter().partition(|p| target.is_none() && is_map(p));
         let id = target.unwrap_or(self.s.sel);
+        // ein Design neben einem Thema gilt der Map
+        let (looks, files): (Vec<_>, Vec<_>) = files.into_iter().partition(|p| target.is_none() && p.extension().is_some_and(|e| e.eq_ignore_ascii_case(mindfrei_core::designs::EXT)));
+        if !looks.is_empty() {
+            self.import_designs(&looks);
+        }
         match files.as_slice() {
             [] => {}
             [one] => self.attach(id, one),

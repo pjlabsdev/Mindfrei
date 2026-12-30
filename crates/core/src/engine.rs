@@ -224,6 +224,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
             .chain(crate::sheet::specs())
             .chain(crate::grid::specs())
             .chain(crate::standard::specs())
+            .chain(crate::designs::specs())
             .chain(crate::autocorrect::own::specs())
             .chain(crate::charcode::specs())
             .chain(crate::compare::specs())

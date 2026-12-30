@@ -2867,6 +2867,28 @@ umsteigen	change trains
 „Der wichtigste Satz“	“The most important sentence”
 „Ein Satz zum Nachdenken“	“A sentence to think about”
 
+# Eigene Designs als Datei
+Das ist keine Designdatei von Mindfrei	This is not a Mindfrei design file
+Das Design stammt aus einer neueren Version von Mindfrei. Bitte zuerst Mindfrei aktualisieren.	The design comes from a newer version of Mindfrei. Please update Mindfrei first.
+In der Designdatei fehlt die Gestaltung	The design file contains no styling
+Name des Designs fehlt	The design has no name
+Die Datei ist zu groß für ein Design	The file is too large for a design
+eigenes Design „{}“ nicht gefunden	custom design “{}” not found
+das Design „{}“ gibt es schon	the design “{}” already exists
+Eigenes Design löschen	Delete custom design
+Design exportieren	Export design
+Design importieren	Import design
+Design importieren …	Import design …
+Aktuelles Design exportieren …	Export current design …
+Mindfrei-Design	Mindfrei design
+Design exportiert: {}	Design exported: {}
+Design „{}“ importiert und angewendet	Design “{}” imported and applied
+{} Designs importiert. Sie stehen unter Layout › Alle Designs.	{} designs imported. You will find them under Layout › All designs.
+Die Schrift „{}“ ist hier nicht installiert, Mindfrei zeigt eine ähnliche.	The font “{}” is not installed here, Mindfrei shows a similar one.
+Dieses Design als Datei exportieren	Export this design as a file
+Dieses Design löschen	Delete this design
+Design löschen	Delete design
+Das Design „{}“ endgültig löschen?	Permanently delete the design “{}”?
 # Dialogfenster wie in Office
 OK	OK
 Nicht speichern	Don't Save

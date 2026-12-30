@@ -2867,6 +2867,28 @@ umsteigen	hacer transbordo
 „Der wichtigste Satz“	«La frase más importante»
 „Ein Satz zum Nachdenken“	«Una frase para pensar»
 
+# Eigene Designs als Datei
+Das ist keine Designdatei von Mindfrei	Este no es un archivo de diseño de Mindfrei
+Das Design stammt aus einer neueren Version von Mindfrei. Bitte zuerst Mindfrei aktualisieren.	El diseño procede de una versión más reciente de Mindfrei. Actualice primero Mindfrei.
+In der Designdatei fehlt die Gestaltung	El archivo de diseño no contiene ningún estilo
+Name des Designs fehlt	Falta el nombre del diseño
+Die Datei ist zu groß für ein Design	El archivo es demasiado grande para un diseño
+eigenes Design „{}“ nicht gefunden	diseño propio «{}» no encontrado
+das Design „{}“ gibt es schon	el diseño «{}» ya existe
+Eigenes Design löschen	Eliminar diseño propio
+Design exportieren	Exportar diseño
+Design importieren	Importar diseño
+Design importieren …	Importar diseño …
+Aktuelles Design exportieren …	Exportar diseño actual …
+Mindfrei-Design	Diseño de Mindfrei
+Design exportiert: {}	Diseño exportado: {}
+Design „{}“ importiert und angewendet	Diseño «{}» importado y aplicado
+{} Designs importiert. Sie stehen unter Layout › Alle Designs.	{} diseños importados. Están en Disposición › Todos los diseños.
+Die Schrift „{}“ ist hier nicht installiert, Mindfrei zeigt eine ähnliche.	La fuente «{}» no está instalada aquí; Mindfrei muestra una similar.
+Dieses Design als Datei exportieren	Exportar este diseño como archivo
+Dieses Design löschen	Eliminar este diseño
+Design löschen	Eliminar diseño
+Das Design „{}“ endgültig löschen?	¿Eliminar definitivamente el diseño «{}»?
 # Dialogfenster wie in Office
 OK	Aceptar
 Nicht speichern	No guardar

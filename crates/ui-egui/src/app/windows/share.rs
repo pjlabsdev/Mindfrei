@@ -59,7 +59,7 @@ impl Mindfrei {
         self.printing.choose(printer, print_sides, print_paper.as_deref(), print_fit);
         ribbon::set_recent_fonts(recent_fonts);
         recent_icons::set(&recent_icons);
-        (self.custom_keys, self.designs, self.recent_colors, self.quick) = (custom_keys, designs, recent_colors, quick);
+        (self.custom_keys, self.old_designs, self.recent_colors, self.quick) = (custom_keys, designs, recent_colors, quick);
         (self.spell_check, self.spell_lang, self.outline_narrow) = (spell_check, spell_lang, outline_narrow);
         self.gantt = GanttShow {
             today: gantt_today, year: gantt_year, weeks: gantt_weeks, week_label: gantt_week_label, critical: gantt_critical, baseline: gantt_baseline, overdue: gantt_overdue, summary: gantt_summary,

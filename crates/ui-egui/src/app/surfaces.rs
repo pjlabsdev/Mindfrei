@@ -363,6 +363,14 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
     ("Zeitachse der Gantt-Ansicht", |p| cmd(p, "dialog.gantt")),
     ("Balken der Gantt-Ansicht", |p| cmd(p, "dialog.ganttBars")),
     ("Weitere Befehle", |p| cmd(p, "quick.customize")),
+    ("Alle Designs", |p| {
+        p.app.ribbon_tab = 2;
+        for (name, design) in [("Atlas", "Höhenlinien"), ("Nova", "Sternbild")] {
+            p.app.exec("style.design", json!({"name": design}));
+            p.app.exec("style.save", json!({"name": name, "overwrite": true}));
+        }
+        p.press(crate::i18n::tr("Alle Designs"));
+    }),
     ("Farben", |p| {
         p.app.open_colors(colors_ui::ColorTarget::Sel("node.fill", "color"), Some("#336699"));
         p.frames(vec![], 4);
@@ -557,6 +565,7 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
     ("Dokumenteigenschaften", |p| cmd(p, "file.properties")),
     ("Kennwort zum Ändern", |p| cmd(p, "file.protectChanges")),
     ("Als Vorlage speichern", |p| cmd(p, "template.save")),
+    ("Design löschen", |p| p.app.ask_to_drop_design("Unser Stil")),
     ("Bild zuschneiden", |p| {
         p.app.s.map.nodes[3].image = Some(headless::sample_picture().into());
         cmd(p, "image.cropEdit")

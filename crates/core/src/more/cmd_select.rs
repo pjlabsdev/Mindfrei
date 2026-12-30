@@ -4,7 +4,10 @@ use super::*;
 
 pub(super) fn specs() -> Vec<CommandSpec> {
     vec![
-    cmd!("style.apply", "Eigenes Design übernehmen", ["Design", "Design"], None, "{style: Gestaltung wie in der Datei (layout=…;shape=…;line=…;theme=…)} – ein gespeichertes eigenes Design auf die Map anwenden", always, |s, p| {
+    cmd!("style.apply", "Eigenes Design übernehmen", ["Design", "Design"], None, "{name: eigenes Design (inspect.ownDesigns) | style: Gestaltung wie in der Datei (layout=…;shape=…;line=…;theme=…)} – ein gespeichertes eigenes Design auf die Map anwenden; mit name bleiben Papier, Raster, Wasserzeichen und Nummerierung", always, |s, p| {
+        if let Some(name) = str_param(p, "name") {
+            return crate::designs::apply_named(s, name);
+        }
         let st = str_param(p, "style").ok_or("`style` fehlt")?;
         if !st.contains('=') {
             return Err("`style`: Einträge wie layout=mindmap;shape=rounded".into());

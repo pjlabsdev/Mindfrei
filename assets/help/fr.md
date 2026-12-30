@@ -354,7 +354,14 @@ Chaque choix de couleur se termine par la roue chromatique ou **Plus de couleurs
 
 ## Enregistrer vos propres designs
 
-Si l’apparence d’une carte vous plaît (design, couleurs, police, lignes), ouvrez **Mise en page › Tous les designs**, saisissez un nom en bas et cliquez sur **Enregistrer le design actuel**. Sous « Designs personnalisés », un clic l’applique à n’importe quelle autre carte.
+Si l’apparence d’une carte vous plaît (design, couleurs, police, lignes), ouvrez **Mise en page › Tous les designs**, saisissez un nom en bas et cliquez sur **Enregistrer le design actuel**. Sous « Designs personnalisés », un clic l’applique à n’importe quelle autre carte. Le papier, la grille, le filigrane et la numérotation de cette carte restent inchangés.
+
+Pour transmettre des designs ou les utiliser sur un autre ordinateur, enregistrez-les dans des fichiers portant l’extension `.mfdesign` :
+
+- **Exporter :** **Exporter le design actuel …** enregistre l’apparence de la carte ouverte. La petite icône à côté d’un design personnalisé enregistre celui-ci.
+- **Importer :** **Importer un design …** ajoute un fichier à vos designs personnalisés et l’applique aussitôt. Plusieurs fichiers à la fois vont seulement dans la galerie. Vous pouvez aussi faire glisser des fichiers de design dans la fenêtre, à côté des thèmes.
+
+Une image d’arrière-plan incorporée est incluse. Si la police manque sur l’autre ordinateur, Mindfrei le signale.
 
 # Disposition et lignes {#gestalten}
 

@@ -18,6 +18,7 @@ pub(super) enum Dlg {
     Views { renamed: Option<String> },
     Template { name: String, error: Option<String> },
     DropTemplate(String),
+    DropDesign(String),
     Properties(Box<DocProps>),
     Guard { pw: String, again: String },
     Unlock { pw: String, error: Option<String> },
@@ -97,6 +98,7 @@ impl Mindfrei {
             Dlg::Views { renamed } => self.views_window(ctx, renamed),
             Dlg::Template { name, error } => self.template_window(ctx, name, error),
             Dlg::DropTemplate(n) => self.drop_template_window(ctx, n),
+            Dlg::DropDesign(n) => self.drop_design_window(ctx, n),
             Dlg::Properties(p) => self.properties_window(ctx, p),
             Dlg::Guard { pw, again } => self.guard_window(ctx, pw, again),
             Dlg::Unlock { pw, error } => self.unlock_window(ctx, pw, error),
@@ -367,6 +369,22 @@ impl Mindfrei {
             return None;
         }
         (!r.cancel).then_some(Dlg::DropTemplate(name))
+    }
+
+    pub(in crate::app) fn ask_to_drop_design(&mut self, name: &str) {
+        self.data.dlg = Some(Dlg::DropDesign(name.into()));
+    }
+
+    fn drop_design_window(&mut self, ctx: &egui::Context, name: String) -> Option<Dlg> {
+        let r = Dialog::new(tr("Design löschen")).id("design_weg").width(360.0).button("Löschen", Role::Default).button("Abbrechen", Role::Cancel).show(ctx, |ui| {
+            let t = dialog::lead(ui, trf("Das Design „{}“ endgültig löschen?", &[&name]));
+            ui.label(t);
+        });
+        if r.is("Löschen") {
+            self.exec("style.delete", json!({"name": name}));
+            return None;
+        }
+        (!r.cancel).then_some(Dlg::DropDesign(name))
     }
 
     fn properties_window(&mut self, ctx: &egui::Context, mut p: Box<DocProps>) -> Option<Dlg> {

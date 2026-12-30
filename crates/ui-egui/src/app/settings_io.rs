@@ -7,6 +7,7 @@
 
 use super::*;
 use crate::app::syslook::SysUi as _;
+use mindfrei_core::designs::{self, OwnDesign};
 use mindfrei_core::{colors, sheet};
 use serde_json::Value;
 
@@ -30,6 +31,7 @@ pub(super) struct Incoming {
     default_sheet: Option<String>,
     colors: Vec<colors::SavedColor>,
     standard: Option<mindfrei_core::standard::Standard>,
+    designs: Vec<OwnDesign>,
     take: [bool; 4],
 }
 
@@ -89,8 +91,14 @@ pub(super) fn read(path: &std::path::Path) -> Result<Incoming, String> {
     if v["format"] != FORMAT {
         return Err(wrong());
     }
-    let settings = v["settings"].as_object().cloned().ok_or_else(wrong)?;
+    let mut settings = v["settings"].as_object().cloned().ok_or_else(wrong)?;
     let list = |k: &str| v[k].as_array().cloned().unwrap_or_default();
+    let mut designs: Vec<_> = list("ownDesigns").iter().filter_map(|d| OwnDesign::from_json(d).ok()).collect();
+    // Dateien bis 0.7.2 haben sie nur in den Einstellungen
+    let old: Vec<(String, String)> = settings.remove("designs").and_then(|d| serde_json::from_value(d).ok()).unwrap_or_default();
+    if v["ownDesigns"].is_null() {
+        designs.extend(old.iter().map(|(n, st)| OwnDesign::new(n, &crate::model::MapStyle::decode(st), None)));
+    }
     Ok(Incoming {
         name: path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(),
         settings,
@@ -100,6 +108,7 @@ pub(super) fn read(path: &std::path::Path) -> Result<Incoming, String> {
         default_sheet: v["defaultSheet"].as_str().map(String::from),
         colors: list("colors").into_iter().filter_map(|c| serde_json::from_value(c).ok()).collect(),
         standard: serde_json::from_value(v["mapDefault"].clone()).ok(),
+        designs,
         take: [true; 4],
     })
 }
@@ -122,8 +131,11 @@ impl Mindfrei {
     /// Alle Einstellungen als JSON, ohne das, was nur diesen Rechner betrifft.
     pub(super) fn settings_json(&self) -> Value {
         let mut s = serde_json::to_value(self.current_settings()).unwrap_or_default();
+        let own_designs = designs::list();
         if let Some(o) = s.as_object_mut() {
             o.retain(|k, _| !LOCAL.contains(&k.as_str()));
+            // an derselben Stelle wie früher, damit ältere Fassungen sie auch lesen
+            o.insert("designs".into(), json!(own_designs.iter().map(|d| (&d.name, d.style.encode())).collect::<Vec<_>>()));
         }
         let dir = sheet::library_dir();
         let own = dir.as_deref().map(sheet::user_templates).unwrap_or_default();
@@ -138,6 +150,7 @@ impl Mindfrei {
             "autocorrect": *mindfrei_core::autocorrect::own::load(),
             "sheetTemplates": own.iter().map(|t| t.to_json()).collect::<Vec<_>>(),
             "defaultSheet": default,
+            "ownDesigns": own_designs.iter().map(|d| d.to_json()).collect::<Vec<_>>(),
             "mapDefault": mindfrei_core::standard::load(),
             "colors": colors::file().and_then(|f| colors::load(&f).ok()).unwrap_or_default(),
         })
@@ -219,6 +232,9 @@ impl Mindfrei {
         }
         if inc.take[0] {
             let (s, skipped) = merge(&self.current_settings(), &inc.settings);
+            if let Some(dir) = designs::dir() {
+                errors.extend(inc.designs.iter().filter_map(|d| designs::save(&dir, d, true).err()));
+            }
             // das Raster für neue Maps liegt beim Kern, damit es auch für MCP gilt
             if s.behaviour.grid != self.beh.grid {
                 if let Some(f) = mindfrei_core::grid::standard::file() {

@@ -26,7 +26,9 @@ fn every_setting_survives_export_and_import() {
     let ctx = a.ctx.clone().unwrap();
     let src = Mindfrei::with_settings(&ctx, set);
     let file = src.settings_json();
-    let exported = file["settings"].as_object().unwrap().clone();
+    let mut exported = file["settings"].as_object().unwrap().clone();
+    // eigene Designs sind Dateien (own_designs/tests.rs)
+    exported.remove("designs");
 
     let mut b = app(Map::new("Offen"));
     b.pan = vec2(11.0, 7.0);

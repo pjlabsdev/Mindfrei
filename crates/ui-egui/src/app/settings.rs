@@ -272,7 +272,8 @@ pub(super) struct Settings {
     /// eigene Tastenkürzel: (Tasten wie „Cmd+Shift+K“, Befehl)
     #[serde(default)]
     pub(super) custom_keys: Vec<(String, String)>,
-    /// eigene Designs: (Name, Gestaltung wie in der Datei)
+    /// eigene Designs bis 0.7.2: (Name, Gestaltung wie in der Datei). Jetzt sind es Dateien; hier stehen
+    /// sie nur noch in einer gesicherten Einstellungsdatei.
     #[serde(default)]
     pub(super) designs: Vec<(String, String)>,
     /// zuletzt im Fenster „Farben“ gewählte Farben (`#rrggbb`)

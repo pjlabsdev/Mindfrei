@@ -10,6 +10,7 @@ pub mod comments;
 pub mod compare;
 pub mod condition;
 pub mod crypt;
+pub mod designs;
 pub mod disk;
 pub mod duplicates;
 pub mod edraw;

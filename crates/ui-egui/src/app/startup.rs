@@ -21,6 +21,9 @@ impl Mindfrei {
             if std::env::var_os("MINDFREI_STANDARD").is_none() {
                 mindfrei_core::standard::set_file(dir.join("Standard.json"));
             }
+            if std::env::var_os("MINDFREI_DESIGNS").is_none() {
+                mindfrei_core::designs::set_dir(dir.join("Designs"));
+            }
             if std::env::var_os("MINDFREI_AUTOKORREKTUR").is_none() {
                 mindfrei_core::autocorrect::own::set_file(dir.join("AutoKorrektur.json"));
             }
@@ -31,7 +34,10 @@ impl Mindfrei {
             .and_then(|s| eframe::get_value(s, eframe::APP_KEY))
             .unwrap_or_default();
         #[cfg(not(target_arch = "wasm32"))]
-        page_tools::sync_default_grid(&mut settings.behaviour.grid);
+        {
+            page_tools::sync_default_grid(&mut settings.behaviour.grid);
+            settings.designs = Self::move_designs(std::mem::take(&mut settings.designs));
+        }
         let start = settings.behaviour.start;
         let last_file = settings.last_file.clone().filter(|_| start == behaviour::StartWith::LastFile);
         clicks::install(&cc.egui_ctx);
@@ -95,6 +101,7 @@ impl Mindfrei {
             mindfrei_core::macros::set_file(own("makros"));
             mindfrei_core::grid::standard::set_file(own("raster"));
             mindfrei_core::standard::set_file(own("standard"));
+            mindfrei_core::designs::set_dir(own("designs").with_extension(""));
             mindfrei_core::autocorrect::own::set_file(own("autokorrektur"));
         }
         // früher nur Deutsch (Standard) oder Englisch: Englisch bleibt, sonst gilt die Systemsprache
@@ -129,7 +136,7 @@ impl Mindfrei {
             content: Default::default(),
             custom_keys: settings.custom_keys.clone(),
             key_rec: Default::default(),
-            designs: settings.designs.clone(),
+            old_designs: settings.designs.clone(),
             design_name: String::new(),
             painter_from: None,
             painter_sticky: false,

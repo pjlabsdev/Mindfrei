@@ -2867,6 +2867,28 @@ umsteigen	changer de train
 „Der wichtigste Satz“	« La phrase la plus importante »
 „Ein Satz zum Nachdenken“	« Une phrase à méditer »
 
+# Eigene Designs als Datei
+Das ist keine Designdatei von Mindfrei	Ce n’est pas un fichier de design de Mindfrei
+Das Design stammt aus einer neueren Version von Mindfrei. Bitte zuerst Mindfrei aktualisieren.	Le design provient d’une version plus récente de Mindfrei. Mettez d’abord Mindfrei à jour.
+In der Designdatei fehlt die Gestaltung	Le fichier de design ne contient aucune mise en forme
+Name des Designs fehlt	Le nom du design manque
+Die Datei ist zu groß für ein Design	Le fichier est trop volumineux pour un design
+eigenes Design „{}“ nicht gefunden	design personnalisé « {} » introuvable
+das Design „{}“ gibt es schon	le design « {} » existe déjà
+Eigenes Design löschen	Supprimer un design personnalisé
+Design exportieren	Exporter le design
+Design importieren	Importer un design
+Design importieren …	Importer un design …
+Aktuelles Design exportieren …	Exporter le design actuel …
+Mindfrei-Design	Design Mindfrei
+Design exportiert: {}	Design exporté : {}
+Design „{}“ importiert und angewendet	Design « {} » importé et appliqué
+{} Designs importiert. Sie stehen unter Layout › Alle Designs.	{} designs importés. Vous les trouverez sous Mise en page › Tous les designs.
+Die Schrift „{}“ ist hier nicht installiert, Mindfrei zeigt eine ähnliche.	La police « {} » n’est pas installée ici, Mindfrei en affiche une semblable.
+Dieses Design als Datei exportieren	Exporter ce design dans un fichier
+Dieses Design löschen	Supprimer ce design
+Design löschen	Supprimer le design
+Das Design „{}“ endgültig löschen?	Supprimer définitivement le design « {} » ?
 # Dialogfenster wie in Office
 OK	OK
 Nicht speichern	Ne pas enregistrer

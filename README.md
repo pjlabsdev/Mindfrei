@@ -61,7 +61,7 @@ One map, many views: mind map, outline, Gantt, Kanban, brainstorming and present
   table, one topic or text
 - **Look of each topic:** shapes (ellipse, diamond, hexagon, cloud, note …), border, fill with
   gradient, pattern, transparency or hand-drawn style, shadow, glow, fixed text width, minimum height, padding, branch
-  line with width, dash and arrow; save your own designs
+  line with width, dash and arrow; save your own designs and share them as files
 - **Tables in topics:** insert and delete rows and columns, merge and split cells, swap rows and
   columns, calculate (sum, average, count, max, min), cell color, column width
 - **Slides:** create slides from topics or automatically, reorder them in the slide panel;

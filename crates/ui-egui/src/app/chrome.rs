@@ -191,7 +191,7 @@ fn left_space(width: f32, ins: Insets, d: Density, share_w: f32) -> f32 {
     (width - ins.left - ins.right - right_width(d, share_w) - title).max(0.0)
 }
 
-fn icon_button(ui: &mut Ui, k: &Tok, icon: Icon, color: Color32, tip: &str, size: Vec2) -> egui::Response {
+pub(super) fn icon_button(ui: &mut Ui, k: &Tok, icon: Icon, color: Color32, tip: &str, size: Vec2) -> egui::Response {
     let (r, resp) = ui.allocate_exact_size(size, Sense::click());
     super::ribbon::paint_fill(ui, r, 4.0, &resp, k, false, true);
     let s = (size.x.min(size.y) - 10.0).clamp(10.0, ICON);
