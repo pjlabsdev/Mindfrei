@@ -43,7 +43,7 @@ pub(super) fn add(z: &mut Zip, n: usize, xml: &str) -> R<()> {
 
 /// Vorlage aller Notizenseiten; sie braucht ihre eigene Farbtabelle.
 pub(super) fn master(z: &mut Zip) -> R<()> {
-    let frames = frames(&format!("<a:p><a:r><a:rPr lang=\"{}\"/><a:t>Notizen</a:t></a:r></a:p>", language()));
+    let frames = frames(&format!("<a:p><a:r><a:rPr lang=\"{}\"/><a:t>{}</a:t></a:r></a:p>", language(), x(&word("Notizen"))));
     z.add("ppt/notesMasters/notesMaster1.xml", format!(r#"{HEAD}
 <p:notesMaster {NS}>{frames}<p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/><p:notesStyle><a:lvl1pPr><a:defRPr sz="1200"><a:solidFill><a:schemeClr val="tx1"/></a:solidFill><a:latin typeface="+mn-lt"/></a:defRPr></a:lvl1pPr></p:notesStyle></p:notesMaster>"#).as_bytes())?;
     z.add("ppt/notesMasters/_rels/notesMaster1.xml.rels", format!(r#"{HEAD}

@@ -234,7 +234,7 @@ impl Sheet {
         }
     }
 
-    /// Hinweis zu einer Zelle; Titel höchstens 32, Text höchstens 255 Zeichen.
+    /// Hinweis zu einer Zelle; Excel nimmt im Titel 32 und im Text 255 Zeichen.
     pub fn hint(&mut self, r: usize, c: usize, title: &'static str, text: &'static str) {
         let at = Self::at(r, c);
         match self.hints.iter_mut().find(|(k, _)| *k == (title, text)) {
@@ -352,8 +352,9 @@ impl Sheet {
         s.push_str(&self.formats);
         if !self.hints.is_empty() {
             s.push_str(&format!("<dataValidations count=\"{}\">", self.hints.len()));
+            let cut = |t: &str, n: usize| xa(&word(t).chars().take(n).collect::<String>());
             for ((title, text), at) in &self.hints {
-                s.push_str(&format!("<dataValidation allowBlank=\"1\" showInputMessage=\"1\" promptTitle=\"{}\" prompt=\"{}\" sqref=\"{}\"/>", xa(title), xa(text), at.join(" ")));
+                s.push_str(&format!("<dataValidation allowBlank=\"1\" showInputMessage=\"1\" promptTitle=\"{}\" prompt=\"{}\" sqref=\"{}\"/>", cut(title, 32), cut(text, 255), at.join(" ")));
             }
             s.push_str("</dataValidations>");
         }

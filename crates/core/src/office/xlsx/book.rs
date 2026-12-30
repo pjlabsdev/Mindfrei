@@ -46,7 +46,7 @@ pub(super) fn sheet_name(title: &str, used: &[String]) -> String {
     };
     let mut base = cut(clean.trim_matches(|c: char| c == '\'' || c.is_whitespace()), 31);
     if base.is_empty() {
-        base = "Seite".into();
+        base = word("Seite");
     }
     if base.eq_ignore_ascii_case("history") {
         base.push('_');

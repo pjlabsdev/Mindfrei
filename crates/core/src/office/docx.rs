@@ -87,8 +87,10 @@ impl<'a> Writer<'a> {
             self.link(l);
         }
         let tags = n.tags();
-        let tags = (!tags.is_empty()).then(|| (crate::model::TAGS.to_string(), tags.join(", ")));
-        for (k, v) in tags.into_iter().chain(crate::export::rest(n, false)).filter(|(k, _)| k != crate::model::COMMENT) {
+        let tags = (!tags.is_empty()).then(|| (word(crate::model::TAGS), tags.join(", ")));
+        // Kommentare stehen am Rand
+        let rest = crate::export::rest(n, false).into_iter().filter(|(k, _)| k != crate::model::COMMENT);
+        for (k, v) in tags.into_iter().chain(rest.map(|(k, v)| (crate::export::named(k), v))) {
             for l in format!("{k}: {v}").lines() {
                 self.para("Normal", l);
             }
@@ -104,7 +106,7 @@ impl<'a> Writer<'a> {
         let map = self.map;
         for &c in &map.nodes[id].children {
             let n = &map.nodes[c];
-            let task: Vec<String> = TASK_KEYS.iter().filter_map(|k| n.attr(k).map(|v| format!("{k}: {}", crate::export::readable(k, v)))).collect();
+            let task: Vec<String> = TASK_KEYS.iter().filter_map(|k| n.attr(k).map(|v| format!("{}: {}", word(k), crate::export::readable(k, v)))).collect();
             let task = if task.is_empty() { String::new() } else { format!("  ({})", task.join(", ")) };
             let ppr = match d {
                 0..=2 => format!("<w:pStyle w:val=\"Heading{}\"/>", d + 1),

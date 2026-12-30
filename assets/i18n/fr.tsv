@@ -6248,3 +6248,25 @@ Diese Woche	Cette semaine
 Älter	Plus anciennes
 Mindmaps suchen	Rechercher des cartes mentales
 Keine Mindmap in der Liste passt dazu.	Aucune carte mentale de la liste ne correspond.
+Weiteres	Autres
+Karte	Carte
+Karten	Cartes
+Unterpunkte	Sous-sujets
+Zeitachse ab	Chronologie à partir du
+Arbeitstage	Jours ouvrés
+Frühestens ab	Pas avant le
+Dauer (AT)	Durée (jours)
+Frei ab	Libre à partir du
+Plan Start	Début prévu
+Plan Ende	Fin prévue
+Verzug (AT)	Retard (jours)
+AT	j
+Balken von	Barre du
+Balken bis	Barre au
+Verknüpft	Liée
+Erstellt mit Mindfrei	Créé avec Mindfrei
+Folgt dem frühesten Termin. Ein anderes Datum hier verschiebt die ganze Zeitachse.	Suit la première date. Une autre date ici décale toute la chronologie.
+Nur zur Anzeige. Verknüpfungen legen Sie in Mindfrei an.	Pour information. Les liaisons se créent dans Mindfrei.
+Hier verschieben Sie die Aufgabe. Endet ein Vorgänger später, rückt sie von selbst nach.	Déplacez la tâche ici. Si un prédécesseur finit plus tard, elle se décale d’elle-même.
+Folgt den Vorgängern. Zum Verschieben „Frühestens ab“ oder „Dauer“ ändern; ein Datum hier löst die Verknüpfung.	Suit les prédécesseurs. Pour la déplacer, modifiez « Pas avant le » ou « Durée » ; une date ici rompt la liaison.
+Arbeitstage von Montag bis Freitag; das Ende rechnet Excel daraus.	Jours ouvrés du lundi au vendredi ; Excel en calcule la fin.

@@ -6248,3 +6248,25 @@ Diese Woche	Esta semana
 Älter	Mais antigos
 Mindmaps suchen	Pesquisar mapas mentais
 Keine Mindmap in der Liste passt dazu.	Nenhum mapa mental da lista corresponde.
+Weiteres	Mais
+Karte	Cartão
+Karten	Cartões
+Unterpunkte	Subtópicos
+Zeitachse ab	Linha do tempo desde
+Arbeitstage	Dias úteis
+Frühestens ab	Não antes de
+Dauer (AT)	Duração (dias)
+Frei ab	Livre desde
+Plan Start	Início previsto
+Plan Ende	Término previsto
+Verzug (AT)	Atraso (dias)
+AT	d
+Balken von	Barra de
+Balken bis	Barra até
+Verknüpft	Vinculada
+Erstellt mit Mindfrei	Criado com o Mindfrei
+Folgt dem frühesten Termin. Ein anderes Datum hier verschiebt die ganze Zeitachse.	Segue a data mais antiga. Outra data aqui desloca toda a linha do tempo.
+Nur zur Anzeige. Verknüpfungen legen Sie in Mindfrei an.	Somente para exibição. Crie vínculos no Mindfrei.
+Hier verschieben Sie die Aufgabe. Endet ein Vorgänger später, rückt sie von selbst nach.	Mova a tarefa aqui. Se uma predecessora terminar mais tarde, ela se ajusta sozinha.
+Folgt den Vorgängern. Zum Verschieben „Frühestens ab“ oder „Dauer“ ändern; ein Datum hier löst die Verknüpfung.	Segue as predecessoras. Para movê-la, altere “Não antes de” ou “Duração”; uma data aqui desfaz o vínculo.
+Arbeitstage von Montag bis Freitag; das Ende rechnet Excel daraus.	Dias úteis de segunda a sexta; o Excel calcula o término a partir deles.

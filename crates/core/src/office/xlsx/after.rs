@@ -48,7 +48,7 @@ impl After {
             .filter(|l| l.to == r.id)
             .map(|l| {
                 let name = map.number(l.from).unwrap_or_else(|| one_line(&map.nodes[l.from].text));
-                if l.lag > 0 { format!("{name} +{} AT", l.lag) } else { name }
+                if l.lag > 0 { format!("{name} +{} {}", l.lag, word("AT")) } else { name }
             })
             .collect();
         s.text(book, at, c, &names.join("; "), &Style::default());

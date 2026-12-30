@@ -1,6 +1,8 @@
-//! Sprache, mit der Word, PowerPoint und der Browser die Texte einer Ausgabe prüfen und vorlesen.
+//! Sprache einer Ausgabe: worin Word, PowerPoint und der Browser die Texte prüfen und vorlesen, und
+//! wie die Bezeichnungen darin heißen, die Mindfrei selbst schreibt.
 
 use std::cell::RefCell;
+use std::sync::OnceLock;
 
 thread_local! {
     /// Sprache der Rechtschreibprüfung in der laufenden App; auf der Kommandozeile leer.
@@ -40,6 +42,49 @@ fn tag(lang: &str) -> Option<String> {
         _ => None,
     };
     Some(land.or_else(usual).map_or(base.clone(), |l| format!("{base}-{l}")))
+}
+
+/// Übersetzung der Bezeichnungen (`word`) und Schreibweise eines Datums JJJJ-MM-TT (`date`).
+pub struct Words {
+    pub word: fn(&str) -> String,
+    pub date: fn(&str) -> String,
+}
+
+static WORDS: OnceLock<Words> = OnceLock::new();
+
+/// Der Kern kennt keine Übersetzungen; die Oberfläche meldet ihre wie den Zeichenkern an. Ohne sie bleibt es bei Deutsch.
+pub fn set_words(w: Words) {
+    let _ = WORDS.set(w);
+}
+
+/// Bezeichnung in der Sprache der Oberfläche.
+pub(crate) fn word(s: &str) -> String {
+    WORDS.get().map_or_else(|| s.to_string(), |w| (w.word)(s))
+}
+
+/// JJJJ-MM-TT, wie es die Sprache der Oberfläche schreibt.
+pub(crate) fn date(iso: &str) -> String {
+    if let Some(w) = WORDS.get() {
+        return (w.date)(iso);
+    }
+    let p: Vec<&str> = iso.split('-').collect();
+    if let [y, m, d] = p[..] { format!("{d}.{m}.{y}") } else { iso.to_string() }
+}
+
+/// Bezeichnungen, die der Import im eigenen Export wiederfindet, auf Deutsch, Englisch, Spanisch, Französisch und Portugiesisch.
+pub const NAMES: [[&str; 5]; 7] = [
+    ["Start", "Start", "Inicio", "Début", "Início"],
+    ["Ende", "End", "Fin", "Fin", "Término"],
+    ["Verantwortlich", "Owner", "Responsable", "Responsable", "Responsável"],
+    ["Fortschritt", "Progress", "Progreso", "Avancement", "Progresso"],
+    ["Tags", "Tags", "Etiquetas", "Étiquettes", "Etiquetas"],
+    ["Kommentar", "Comment", "Comentario", "Commentaire", "Comentário"],
+    ["Erstellt mit Mindfrei", "Created with Mindfrei", "Creado con Mindfrei", "Créé avec Mindfrei", "Criado com o Mindfrei"],
+];
+
+/// Der deutsche Name, unter dem Mindfrei die Angabe führt; `None`, wenn es keine der [`NAMES`] ist.
+pub(crate) fn known(name: &str) -> Option<&'static str> {
+    NAMES.iter().find(|n| n.contains(&name)).map(|n| n[0])
 }
 
 #[cfg(test)]

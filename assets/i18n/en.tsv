@@ -6248,3 +6248,25 @@ Diese Woche	This week
 Älter	Older
 Mindmaps suchen	Search mind maps
 Keine Mindmap in der Liste passt dazu.	No mind map in the list matches.
+Weiteres	More
+Karte	Card
+Karten	Cards
+Unterpunkte	Subtopics
+Zeitachse ab	Timeline from
+Arbeitstage	Workdays
+Frühestens ab	Not before
+Dauer (AT)	Duration (days)
+Frei ab	Free from
+Plan Start	Planned start
+Plan Ende	Planned end
+Verzug (AT)	Delay (days)
+AT	d
+Balken von	Bar from
+Balken bis	Bar to
+Verknüpft	Linked
+Erstellt mit Mindfrei	Created with Mindfrei
+Folgt dem frühesten Termin. Ein anderes Datum hier verschiebt die ganze Zeitachse.	Follows the earliest date. Another date here moves the whole timeline.
+Nur zur Anzeige. Verknüpfungen legen Sie in Mindfrei an.	For display only. Create links in Mindfrei.
+Hier verschieben Sie die Aufgabe. Endet ein Vorgänger später, rückt sie von selbst nach.	Move the task here. If a predecessor ends later, the task moves along by itself.
+Folgt den Vorgängern. Zum Verschieben „Frühestens ab“ oder „Dauer“ ändern; ein Datum hier löst die Verknüpfung.	Follows the predecessors. To move it, change “Not before” or “Duration”; a date here breaks the link.
+Arbeitstage von Montag bis Freitag; das Ende rechnet Excel daraus.	Workdays from Monday to Friday; Excel calculates the end from them.

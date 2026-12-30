@@ -9,6 +9,7 @@ mod selection;
 mod targets;
 mod view;
 pub use gantt::{GanttLook, GanttScale, GanttSummary};
+pub(crate) use details::named;
 pub use details::{details, has_details, readable, rest};
 mod sheets;
 pub use sheets::{grid as sheet_grid, SheetPick, PER_SHEET};
@@ -279,7 +280,7 @@ fn objects_html(n: &crate::model::Node) -> String {
 
 /// Kommentare, Anhänge und eigene Attribute eines Punkts als HTML.
 fn rest_html(n: &crate::model::Node) -> String {
-    rest(n, false).iter().map(|(k, v)| format!("<div class=\"note\"><b>{}:</b> {}</div>", escape(k), escape(v))).collect()
+    rest(n, false).into_iter().map(|(k, v)| format!("<div class=\"note\"><b>{}:</b> {}</div>", escape(&named(k)), escape(&v))).collect()
 }
 
 pub fn html(map: &Map) -> String {
@@ -287,7 +288,7 @@ pub fn html(map: &Map) -> String {
 }
 
 /// Fußzeile der HTML-Seite.
-pub(crate) const HTML_FOOT: &str = "Erstellt mit Mindfrei";
+const HTML_FOOT: &str = "Erstellt mit Mindfrei";
 
 /// HTML-Seite mit allen angegebenen Mindmap-Seiten untereinander.
 pub fn html_pages(maps: &[&Map]) -> String {
@@ -315,7 +316,7 @@ pub fn html_pages(maps: &[&Map]) -> String {
         for tg in n.tags() {
             out.push_str(&format!("<span class=\"tag\">{}</span>", escape(&tg)));
         }
-        let task: Vec<String> = crate::model::TASK_KEYS.iter().filter_map(|k| n.attr(k).map(|v| format!("{k}: {}", escape(&readable(k, v))))).collect();
+        let task: Vec<String> = crate::model::TASK_KEYS.iter().filter_map(|k| n.attr(k).map(|v| format!("{}: {}", escape(&crate::office::word(k)), escape(&readable(k, v))))).collect();
         if !task.is_empty() {
             out.push_str(&format!("<span class=\"task\">{}</span>", task.join(" · ")));
         }
@@ -351,7 +352,7 @@ pub fn html_pages(maps: &[&Map]) -> String {
         s.push_str(&objects_html(root));
         walk(map, map.root, &mut s);
     }
-    s.push_str(&format!("<p style=\"color:#b0b0b0;font-size:.8em;margin-top:40px\">{HTML_FOOT}</p>\n</body></html>\n"));
+    s.push_str(&format!("<p style=\"color:#b0b0b0;font-size:.8em;margin-top:40px\">{}</p>\n</body></html>\n", escape(&crate::office::word(HTML_FOOT))));
     s
 }
 
