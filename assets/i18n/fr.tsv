@@ -2913,6 +2913,27 @@ Dieses Design als Datei exportieren	Exporter ce design dans un fichier
 Dieses Design löschen	Supprimer ce design
 Design löschen	Supprimer le design
 Das Design „{}“ endgültig löschen?	Supprimer définitivement le design « {} » ?
+# Designgruppen
+Tiere	Animaux
+Feste	Fêtes
+Reisen und Orte	Voyages et lieux
+Designgruppen	Groupes de designs
+Designgruppen einstellen	Configurer les groupes de designs
+Gruppen wählen	Choisir les groupes
+Wählen, welche Designgruppen hier stehen	Choisir les groupes de designs affichés ici
+Alle aufklappen	Tout déplier
+Alle zuklappen	Tout replier
+Alle Designgruppen aufklappen	Déplier tous les groupes de designs
+Alle Designgruppen zuklappen	Replier tous les groupes de designs
+Alle Gruppen sind schon aufgeklappt	Tous les groupes sont déjà dépliés
+Alle Gruppen sind schon zugeklappt	Tous les groupes sont déjà repliés
+Alle Designgruppen sind ausgeblendet.	Tous les groupes de designs sont masqués.
+Alle Gruppen werden schon angezeigt	Tous les groupes sont déjà affichés
+Alle Designgruppen wieder zeigen	Afficher à nouveau tous les groupes de designs
+Diese Gruppen von Designvorlagen zeigt Layout › Alle Designs. Ausgeblendete Designs bleiben an Ihren Mindmaps erhalten.	Mise en page › Tous les designs affiche ces groupes. Les designs masqués restent appliqués à vos cartes mentales.
+Designgruppe „{}“ nicht gefunden	Groupe de designs « {} » introuvable
+„Eigene Designs“ lässt sich nur zuklappen, nicht ausblenden	« Designs personnalisés » peut seulement être replié, pas masqué
+
 # Dialogfenster wie in Office
 OK	OK
 Nicht speichern	Ne pas enregistrer

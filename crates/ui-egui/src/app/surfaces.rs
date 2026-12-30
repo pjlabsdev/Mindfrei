@@ -377,6 +377,11 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
         }
         p.press(crate::i18n::tr("Alle Designs"));
     }),
+    ("Designgruppen", |p| {
+        p.app.ribbon_tab = 2;
+        p.press(crate::i18n::tr("Alle Designs"));
+        p.press(crate::i18n::tr("Gruppen wählen"));
+    }),
     ("Farben", |p| {
         p.app.open_colors(colors_ui::ColorTarget::Sel("node.fill", "color"), Some("#336699"));
         p.frames(vec![], 4);

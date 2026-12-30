@@ -98,11 +98,22 @@ pub fn motif(id: u16) -> Option<Motif> {
     entry(id).map(|e| e.0)
 }
 
-/// Gruppe eines eigenen Designs in der Galerie.
+/// Gruppen der Galerie in ihrer Reihenfolge; „Klassisch“ sind die übrigen Vorlagen.
+pub const GROUPS: [&str; 9] = ["Kreativ", "Essen", "Tiere", "Natur", "Feste", "Reisen und Orte", "Business", "Projektmanagement", "Klassisch"];
+
+/// Gruppe eines eigenen Designs in der Galerie, eine aus [`GROUPS`].
 pub fn group(id: u16) -> Option<&'static str> {
     motif(id).map(|m| match m {
         Motif::Office(_) => "Business",
         Motif::Plan(_) => "Projektmanagement",
+        Motif::Food(_) | Motif::Snack(_) => "Essen",
+        Motif::Animals(_) => "Tiere",
+        Motif::Season(_) => "Natur",
+        Motif::Idea(i) => match i {
+            Idea::Easter | Idea::Christmas | Idea::Wedding | Idea::Party | Idea::Concert | Idea::Festival => "Feste",
+            Idea::Hiking | Idea::Mountains | Idea::Seaside | Idea::Sunrise | Idea::Sunset | Idea::Countryside | Idea::River => "Natur",
+            Idea::Travel | Idea::Church | Idea::Mosque | Idea::City => "Reisen und Orte",
+        },
         _ => "Kreativ",
     })
 }
