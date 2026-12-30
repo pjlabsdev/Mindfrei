@@ -94,9 +94,13 @@ impl Mindfrei {
 
 /// Abschnitt „Eigene Designs“ der Galerie.
 pub(super) fn section(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    office::band(ui, k, tr("Eigene Designs"));
-    ui.add_space(3.0);
     let list = designs::list();
+    let chosen = mindfrei_core::design_groups::load();
+    let open = ribbon::design_groups::head(app, ui, k, &chosen, mindfrei_core::design_groups::OWN, list.len());
+    ui.add_space(3.0);
+    if !open {
+        return;
+    }
     let now = OwnDesign::of("", &app.s.map);
     let mut act = None;
     let rows = list.len().div_ceil(PER_ROW).min(3) as f32;

@@ -2913,6 +2913,27 @@ Dieses Design als Datei exportieren	Exportar este design como arquivo
 Dieses Design löschen	Excluir este design
 Design löschen	Excluir design
 Das Design „{}“ endgültig löschen?	Excluir definitivamente o design “{}”?
+# Designgruppen
+Tiere	Animais
+Feste	Festas
+Reisen und Orte	Viagens e lugares
+Designgruppen	Grupos de designs
+Designgruppen einstellen	Configurar grupos de designs
+Gruppen wählen	Escolher grupos
+Wählen, welche Designgruppen hier stehen	Escolher quais grupos de designs aparecem aqui
+Alle aufklappen	Expandir tudo
+Alle zuklappen	Recolher tudo
+Alle Designgruppen aufklappen	Expandir todos os grupos de designs
+Alle Designgruppen zuklappen	Recolher todos os grupos de designs
+Alle Gruppen sind schon aufgeklappt	Todos os grupos já estão expandidos
+Alle Gruppen sind schon zugeklappt	Todos os grupos já estão recolhidos
+Alle Designgruppen sind ausgeblendet.	Todos os grupos de designs estão ocultos.
+Alle Gruppen werden schon angezeigt	Todos os grupos já estão visíveis
+Alle Designgruppen wieder zeigen	Mostrar novamente todos os grupos de designs
+Diese Gruppen von Designvorlagen zeigt Layout › Alle Designs. Ausgeblendete Designs bleiben an Ihren Mindmaps erhalten.	Layout › Todos os designs mostra estes grupos. Os designs ocultos continuam aplicados aos seus mapas mentais.
+Designgruppe „{}“ nicht gefunden	Grupo de designs “{}” não encontrado
+„Eigene Designs“ lässt sich nur zuklappen, nicht ausblenden	“Designs próprios” só pode ser recolhido, não ocultado
+
 # Dialogfenster wie in Office
 OK	OK
 Nicht speichern	Não salvar
