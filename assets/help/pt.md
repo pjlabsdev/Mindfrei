@@ -575,7 +575,7 @@ A área **Arquivo** (no canto superior esquerdo) reúne tudo sobre arquivos. `Es
 - OPML, Markdown, texto, Word (.docx), HTML, JSON e marcadores de arquivos PDF
 - estruturas de pastas (**Informações › Importar estrutura de pastas**)
 
-Ao abrir um arquivo do Word, títulos e listas viram tópicos e parágrafos normais viram a nota do tópico acima. Tabelas, imagens e links são mantidos. Se um parágrafo inteiro estiver em negrito, itálico, sublinhado, colorido ou com outra fonte ou tamanho, o tópico também fica assim; palavras isoladas e os estilos do Word não contam.
+Ao abrir um arquivo do Word, títulos e listas viram tópicos e parágrafos normais viram a nota do tópico acima. Tabelas, imagens e links são mantidos. Se um parágrafo inteiro estiver em negrito, itálico, sublinhado, colorido ou com outra fonte ou tamanho, o tópico também fica assim; palavras isoladas e os estilos do Word não contam. As tabelas mantêm a formatação de fonte, o sombreamento e o alinhamento das células, inclusive as cores do estilo de tabela; bordas próprias e larguras de coluna não são mantidas.
 
 Você também pode arrastar arquivos para a janela.
 

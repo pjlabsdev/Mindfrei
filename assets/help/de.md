@@ -575,7 +575,7 @@ Der Bereich **Datei** (links oben) bündelt alles rund um Dateien. `Esc` kehrt z
 - OPML, Markdown, Text, Word (.docx), HTML, JSON und Lesezeichen aus PDF-Dateien
 - Ordnerstrukturen (**Informationen › Ordnerstruktur importieren**)
 
-Beim Öffnen einer Word-Datei werden Überschriften und Listen zu Punkten, normale Absätze zur Notiz des Punkts darüber. Tabellen, Bilder und Links kommen mit. Ist ein Absatz durchgehend fett, kursiv, unterstrichen, farbig oder in anderer Schriftart oder Größe, sieht der Punkt auch so aus; einzelne Wörter und die Formatvorlagen von Word zählen dabei nicht.
+Beim Öffnen einer Word-Datei werden Überschriften und Listen zu Punkten, normale Absätze zur Notiz des Punkts darüber. Tabellen, Bilder und Links kommen mit. Ist ein Absatz durchgehend fett, kursiv, unterstrichen, farbig oder in anderer Schriftart oder Größe, sieht der Punkt auch so aus; einzelne Wörter und die Formatvorlagen von Word zählen dabei nicht. Tabellen behalten Schriftformat, Füllung und Ausrichtung ihrer Zellen, auch die Farben der Tabellenvorlage; eigene Rahmenlinien und Spaltenbreiten kommen nicht mit.
 
 Sie können Dateien auch auf das Fenster ziehen.
 

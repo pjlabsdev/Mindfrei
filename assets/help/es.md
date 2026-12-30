@@ -575,7 +575,7 @@ El área **Archivo** (arriba a la izquierda) reúne todo lo relativo a archivos.
 - OPML, Markdown, texto, Word (.docx), HTML, JSON y marcadores de archivos PDF
 - estructuras de carpetas (**Información › Importar estructura de carpetas**)
 
-Al abrir un archivo de Word, los títulos y las listas se convierten en temas y los párrafos normales en la nota del tema anterior. Se conservan tablas, imágenes y enlaces. Si un párrafo entero está en negrita, cursiva, subrayado, en color o con otra fuente o tamaño, el tema también se ve así; no cuentan las palabras sueltas ni los estilos de Word.
+Al abrir un archivo de Word, los títulos y las listas se convierten en temas y los párrafos normales en la nota del tema anterior. Se conservan tablas, imágenes y enlaces. Si un párrafo entero está en negrita, cursiva, subrayado, en color o con otra fuente o tamaño, el tema también se ve así; no cuentan las palabras sueltas ni los estilos de Word. Las tablas conservan el formato de fuente, el sombreado y la alineación de sus celdas, también los colores del estilo de tabla; los bordes propios y los anchos de columna no se conservan.
 
 También puede arrastrar archivos a la ventana.
 

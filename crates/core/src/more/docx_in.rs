@@ -35,8 +35,12 @@ struct Style {
     list: Option<usize>,
     /// Textformat (`w:rPr`)
     look: Option<El>,
+    /// Ausrichtung der Absätze (`w:jc`)
+    align: Option<String>,
     /// Zeichenvorlage zu einer Absatzvorlage
     linked: bool,
+    /// Tabellenvorlage mit ihren Teilen
+    table: Option<El>,
 }
 
 enum Block {
@@ -114,7 +118,9 @@ impl Doc {
                     outline: number(ppr.and_then(|p| p.child("outlineLvl"))),
                     list: ppr.and_then(list_level).flatten(),
                     look: s.child("rPr").cloned(),
+                    align: ppr.and_then(|p| p.child("jc")).and_then(|j| j.attr("val")).map(String::from),
                     linked: s.child("link").is_some(),
+                    table: (s.attr("type") == Some("table")).then(|| s.clone()),
                 },
             );
         }

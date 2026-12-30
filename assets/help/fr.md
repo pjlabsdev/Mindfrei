@@ -575,7 +575,7 @@ L’espace **Fichier** (en haut à gauche) regroupe tout ce qui concerne les fic
 - OPML, Markdown, texte, Word (.docx), HTML, JSON et signets de fichiers PDF
 - arborescences de dossiers (**Informations › Importer une arborescence**)
 
-À l’ouverture d’un fichier Word, les titres et les listes deviennent des sujets, les paragraphes normaux la note du sujet au-dessus. Les tableaux, images et liens sont conservés. Si un paragraphe entier est en gras, en italique, souligné, en couleur ou dans une autre police ou taille, le sujet a le même aspect ; les mots isolés et les styles de Word ne comptent pas.
+À l’ouverture d’un fichier Word, les titres et les listes deviennent des sujets, les paragraphes normaux la note du sujet au-dessus. Les tableaux, images et liens sont conservés. Si un paragraphe entier est en gras, en italique, souligné, en couleur ou dans une autre police ou taille, le sujet a le même aspect ; les mots isolés et les styles de Word ne comptent pas. Les tableaux gardent la mise en forme du texte, la trame de fond et l’alignement de leurs cellules, y compris les couleurs du style de tableau ; les bordures personnalisées et les largeurs de colonne ne sont pas reprises.
 
 Vous pouvez aussi faire glisser des fichiers sur la fenêtre.
 
