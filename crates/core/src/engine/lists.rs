@@ -4,6 +4,7 @@
 use crate::model::{Map, NodeId};
 pub(crate) use look::{add as add_look, Look};
 
+mod borders;
 pub(super) mod cells;
 mod look;
 
