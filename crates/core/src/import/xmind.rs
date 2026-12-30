@@ -177,7 +177,9 @@ pub fn xmind(bytes: &[u8]) -> Result<Map, String> {
         }
         pages.push((sh["title"].as_str().unwrap_or("").to_string(), m));
     }
-    Ok(sheets_as_pages(pages))
+    let mut m = sheets_as_pages(pages);
+    crate::carry::unpack(&mut m);
+    Ok(m)
 }
 
 /// Jedes Blatt wird eine Seite. Den Namen eines einzigen Blatts („Map 1“) vergibt XMind selbst.

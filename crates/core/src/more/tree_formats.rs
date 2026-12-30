@@ -1,10 +1,22 @@
 //! Austauschformate: JSON-Baum, km, Ordner und HTML.
 
 use super::*;
+use crate::model::{TAGS, TASK_PROGRESS};
+
+type Ids = std::collections::HashMap<NodeId, String>;
+
+/// Kennungen der Punkte, auf die eine Beziehung oder ein Link zeigt; alle anderen brauchen keine.
+fn targets(map: &Map) -> Ids {
+    let alive = |id: NodeId| map.nodes.get(id).is_some_and(|n| n.alive);
+    let linked: std::collections::HashSet<&str> = map.nodes.iter().filter(|n| n.alive).filter_map(|n| n.link.as_deref()?.strip_prefix('#')).collect();
+    let ends = map.arrows.iter().filter(|a| alive(a.from) && alive(a.to)).flat_map(|a| [a.from, a.to]);
+    let goals = (0..map.nodes.len()).filter(|&id| alive(id) && linked.contains(map.nodes[id].uid.as_str()));
+    ends.chain(goals).map(|id| (id, if map.nodes[id].uid.is_empty() { format!("n{id}") } else { map.nodes[id].uid.clone() })).collect()
+}
 
 /// Map als JSON-Baum (eigenes, lesbares Austauschformat).
 pub fn json_tree(map: &Map) -> Json {
-    fn node(map: &Map, id: NodeId) -> Json {
+    fn node(map: &Map, id: NodeId, ids: &Ids) -> Json {
         let n = &map.nodes[id];
         let mut o = serde_json::Map::new();
         o.insert("text".into(), json!(n.text));
@@ -29,16 +41,49 @@ pub fn json_tree(map: &Map) -> Json {
         if let Some(c) = &n.color {
             o.insert("color".into(), json!(c));
         }
+        for (key, value) in [("background", &n.background), ("callout", &n.callout), ("summary", &n.summary), ("boundary", &n.boundary), ("formula", &n.formula)] {
+            if let Some(v) = value {
+                o.insert(key.into(), json!(v));
+            }
+        }
+        if let Some(t) = &n.table {
+            o.insert("table".into(), json!(t));
+        }
+        if let Some(i) = &n.image {
+            o.insert("image".into(), json!(&**i));
+        }
+        if let Some(id) = ids.get(&id) {
+            o.insert("id".into(), json!(id));
+        }
         if n.folded {
             o.insert("folded".into(), json!(true));
         }
-        let kids: Vec<Json> = n.children.iter().map(|&c| crate::model::deep(|| node(map, c))).collect();
+        let kids: Vec<Json> = n.children.iter().map(|&c| crate::model::deep(|| node(map, c, ids))).collect();
         if !kids.is_empty() {
             o.insert("children".into(), Json::Array(kids));
         }
         Json::Object(o)
     }
-    json!({"format": "mindfrei-json", "version": 1, "root": node(map, map.root)})
+    let ids = targets(map);
+    let mut page = json!({"format": "mindfrei-json", "version": 1, "root": node(map, map.root, &ids)});
+    let relations: Vec<Json> = map
+        .arrows
+        .iter()
+        .filter_map(|a| {
+            let mut r = json!({"from": ids.get(&a.from)?, "to": ids.get(&a.to)?});
+            if !a.label.is_empty() {
+                r["label"] = json!(a.label);
+            }
+            if let Some(c) = &a.color {
+                r["color"] = json!(c);
+            }
+            Some(r)
+        })
+        .collect();
+    if !relations.is_empty() {
+        page["relations"] = json!(relations);
+    }
+    page
 }
 
 /// JSON-Datei: der Baum der einzigen Seite oder alle Seiten mit ihren Namen.
@@ -75,6 +120,13 @@ pub fn from_json_tree(v: &Json) -> Result<Map> {
     from_one_page(v)
 }
 
+/// Tabelle mit gleich vielen Zellen in jeder Zeile; ohne Zellen keine.
+fn even(mut t: Vec<Vec<String>>) -> Option<Vec<Vec<String>>> {
+    let width = t.iter().map(Vec::len).max().filter(|w| *w > 0)?;
+    t.iter_mut().for_each(|r| r.resize(width, String::new()));
+    Some(t)
+}
+
 fn from_one_page(v: &Json) -> Result<Map> {
     let root = v.get("root").ok_or("kein `root` im JSON")?;
     let mut m = Map::new(&plain(&root["text"]));
@@ -90,6 +142,13 @@ fn from_one_page(v: &Json) -> Result<Map> {
             n.attributes = o.iter().map(|(k, x)| (k.clone(), plain(x))).collect();
         }
         n.attributes.extend(v["comments"].as_array().into_iter().flatten().filter_map(|c| Some((crate::model::COMMENT.to_string(), c.as_str()?.to_string()))));
+        let words = |key: &str| v[key].as_str().filter(|t| !t.trim().is_empty()).map(String::from);
+        (n.callout, n.summary, n.formula) = (words("callout"), words("summary"), words("formula"));
+        n.background = v["background"].as_str().and_then(crate::theme::valid_color);
+        n.boundary = v["boundary"].as_str().and_then(crate::theme::valid_color);
+        n.image = words("image").map(Into::into);
+        n.uid = plain(&v["id"]);
+        n.table = v["table"].as_array().map(|rows| rows.iter().map(|r| r.as_array().into_iter().flatten().map(plain).collect()).collect()).and_then(even);
         n.color = v["color"].as_str().and_then(crate::theme::valid_color);
         for c in v["children"].as_array().into_iter().flatten() {
             let k = m.add_child(id, &plain(&c["text"]));
@@ -100,7 +159,18 @@ fn from_one_page(v: &Json) -> Result<Map> {
     }
     let r = m.root;
     fill(&mut m, r, root);
+    let at: std::collections::HashMap<String, NodeId> = m.nodes.iter().enumerate().filter(|(_, n)| !n.uid.is_empty()).map(|(id, n)| (n.uid.clone(), id)).collect();
+    for r in v["relations"].as_array().into_iter().flatten() {
+        if let (Some(&from), Some(&to)) = (at.get(&plain(&r["from"])), at.get(&plain(&r["to"]))) {
+            m.arrows.push(crate::model::Arrow { from, to, label: plain(&r["label"]), color: r["color"].as_str().and_then(crate::theme::valid_color), bend: None, look: None });
+        }
+    }
     Ok(m)
+}
+
+/// Fortschritt in Prozent aus der Anzahl der Achtel
+fn eighths(n: f64) -> f64 {
+    (n * 12.5).round()
 }
 
 /// Map im Format der Mindmap-Webanwendung „kityminder“ (.km, JSON).
@@ -109,8 +179,12 @@ pub fn km(map: &Map) -> String {
         let n = &map.nodes[id];
         let mut data = serde_json::Map::new();
         data.insert("text".into(), json!(n.text));
-        if !n.note.is_empty() {
-            data.insert("note".into(), json!(n.note));
+        let progress = n.attr(TASK_PROGRESS).and_then(|p| p.trim_end_matches('%').trim().parse::<f64>().ok()).map(|p| p.clamp(0.0, 100.0));
+        // Fortschritt gibt es nur in Achteln: Alles dazwischen steht genau in der Notiz
+        let exact = progress.is_some_and(|p| eighths((p / 12.5).round()) == p);
+        let note = crate::carry::note(n, if exact { &[TAGS, TASK_PROGRESS] } else { &[TAGS] });
+        if !note.is_empty() {
+            data.insert("note".into(), json!(note));
         }
         if let Some(l) = &n.link {
             data.insert("hyperlink".into(), json!(l));
@@ -122,8 +196,8 @@ pub fn km(map: &Map) -> String {
         if let Some(p) = n.icons.iter().find_map(|i| i.strip_prefix("full-")?.parse::<u8>().ok()) {
             data.insert("priority".into(), json!(p));
         }
-        if let Some(p) = n.attr(crate::model::TASK_PROGRESS).and_then(|p| p.trim_end_matches('%').trim().parse::<f64>().ok()) {
-            data.insert("progress".into(), json!((p.clamp(0.0, 100.0) / 12.5).round() as u8 + 1));
+        if let Some(p) = progress {
+            data.insert("progress".into(), json!((p / 12.5).round() as u8 + 1));
         }
         let tags = n.tags();
         if !tags.is_empty() {
@@ -159,7 +233,7 @@ pub fn from_km(v: &Json) -> Result<Map> {
             n.icons.push(format!("full-{pr}"));
         }
         if let Some(p) = d["progress"].as_u64().filter(|p| (1..=9).contains(p)) {
-            n.set_attr(crate::model::TASK_PROGRESS, Some(&((p - 1) as f32 * 12.5).round().to_string()));
+            n.set_attr(crate::model::TASK_PROGRESS, Some(&eighths((p - 1) as f64).to_string()));
         }
         let tags: Vec<&str> = d["resource"].as_array().into_iter().flatten().filter_map(Json::as_str).filter(|t| !t.trim().is_empty()).collect();
         if !tags.is_empty() {
@@ -174,6 +248,7 @@ pub fn from_km(v: &Json) -> Result<Map> {
     }
     let r = m.root;
     fill(&mut m, r, root);
+    crate::carry::unpack(&mut m);
     Ok(m)
 }
 

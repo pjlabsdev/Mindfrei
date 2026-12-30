@@ -139,11 +139,12 @@ pub fn mmap(map: &Map) -> R<Vec<u8>> {
         if let Some(l) = &n.link {
             out.push_str(&format!("<ap:Hyperlink Url=\"{}\"/>", x(l)));
         }
-        if !n.note.is_empty() {
+        let note = crate::carry::note(n, &crate::model::TASK_KEYS);
+        if !note.is_empty() {
             out.push_str(&format!(
                 "<ap:NotesGroup><ap:NotesXhtmlData PreviewPlainText=\"{}\"><xhtml:html xmlns:xhtml=\"http://www.w3.org/1999/xhtml\"><xhtml:p>{}</xhtml:p></xhtml:html></ap:NotesXhtmlData></ap:NotesGroup>",
-                xa(&n.note),
-                x(&n.note)
+                xa(&note),
+                x(&note)
             ));
         }
         let (free, attached): (Vec<NodeId>, Vec<NodeId>) = n.children.iter().partition(|&&c| map.nodes[c].free.is_some());

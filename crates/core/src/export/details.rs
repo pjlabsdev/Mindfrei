@@ -18,9 +18,9 @@ pub fn has_details(n: &Node) -> bool {
     !n.note.trim().is_empty() || n.link.is_some() || !rest(n, false).is_empty()
 }
 
-const ATTACHMENT: &str = "Anhang";
-const CALLOUT: &str = "Callout";
-const SUMMARY: &str = "Zusammenfassung";
+pub(crate) const ATTACHMENT: &str = "Anhang";
+pub(crate) const CALLOUT: &str = "Callout";
+pub(crate) const SUMMARY: &str = "Zusammenfassung";
 
 /// Kommentare, Anhänge und eigene Attribute als (Bezeichnung, Inhalt); mit `tasks` auch Aufgabe und Tags.
 pub fn rest(n: &Node, tasks: bool) -> Vec<(String, String)> {
