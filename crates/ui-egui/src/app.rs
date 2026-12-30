@@ -497,6 +497,8 @@ pub struct Mindfrei {
     favorites: Vec<String>,
     /// auf den Seiten Start und Öffnen den Reiter „Favoriten“ zeigen
     show_favorites: bool,
+    /// Suchfeld über den zuletzt geöffneten Mindmaps
+    recent_find: String,
     pending: Pending,
     confirm: bool,
     /// Fehler, der in der offenen Rückfrage angezeigt wird (z. B. Speichern fehlgeschlagen)
@@ -548,6 +550,8 @@ pub struct Mindfrei {
     show_about: bool,
     /// Datei aus einer Liste, die es nicht mehr gibt: das Fenster dazu ist offen
     missing: Option<String>,
+    /// „Liste leeren“ fragt gerade nach
+    clearing: bool,
     synonyms: synonyms_ui::Synonyms,
     personal_dlg: Option<personal_ui::PersonalDlg>,
     /// Register Daten: Filter, Regeln, Summen, Ansichten, Quellen und ihre Fenster

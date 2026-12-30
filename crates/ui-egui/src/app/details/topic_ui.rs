@@ -171,7 +171,7 @@ impl TopicFormat {
         let items: Vec<_> = STYLES.into_iter().filter(|s| s.1.0 || !self.always_bold).collect();
         let mut cur = (self.bold || self.always_bold, self.italic);
         let open = self.is_mixed("bold") || self.is_mixed("italic");
-        let shown = items.iter().find(|s| s.1 == cur).map_or("–", |s| crate::i18n::trc("Schriftschnitt", s.0));
+        let shown = items.iter().find(|s| s.1 == cur).map_or("", |s| crate::i18n::trc("Schriftschnitt", s.0));
         let mut picked = false;
         let r = syslook::combo("dlg_font_style").width(130.0).selected_text(if open { "" } else { shown }).show_ui(ui, |ui| {
             for (l, v) in items {
@@ -238,7 +238,7 @@ impl TopicFormat {
         heading(ui, "Allgemein");
         syslook::field_row(ui, |ui| {
             syslook::field_label(ui, w, tr("Ausrichtung:"));
-            // verschieden ausgerichtet: „–“, bis jemand wählt
+            // verschieden ausgerichtet: leer wie in Word, bis jemand wählt
             let mut to = if self.is_mixed("align") { some("") } else { self.align.clone() };
             choice(ui, "dlg_align", &mut to, &[("Automatisch", None), ("Linksbündig", some("left")), ("Zentriert", some("center")), ("Rechtsbündig", some("right"))]);
             if to != some("") {
@@ -271,9 +271,9 @@ impl TopicFormat {
         const STEPS: [(&str, f32); 3] = [("Einfach", 1.0), ("1,5 Zeilen", 1.5), ("Doppelt", 2.0)];
         let open = self.is_mixed("value");
         let is = |s: f32| !open && (self.spacing - s).abs() < 0.01;
-        let shown = if open { "–" } else { STEPS.iter().find(|s| is(s.1)).map_or("Mehrfach", |s| s.0) };
+        let shown = if open { "" } else { STEPS.iter().find(|s| is(s.1)).map_or("Mehrfach", |s| s.0) };
         let mut to = None;
-        syslook::combo("dlg_spacing").width(110.0).selected_text(trc("Zeile", shown)).show_ui(ui, |ui| {
+        syslook::combo("dlg_spacing").width(110.0).selected_text(if open { "" } else { trc("Zeile", shown) }).show_ui(ui, |ui| {
             for (l, v) in STEPS {
                 if ui.selectable_label(is(v), trc("Zeile", l)).clicked() {
                     to = Some(v);

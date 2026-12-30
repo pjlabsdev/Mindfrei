@@ -127,7 +127,7 @@ impl Mindfrei {
 
     /// Ein Dialog oder eine Rückfrage ist offen: die Map dahinter nicht verändern.
     pub(super) fn modal_open(&self) -> bool {
-        self.password_dlg.is_some() || self.confirm || self.show_help || self.show_about || self.missing.is_some() || self.risky.is_some() || self.replace.is_some() || self.recovery.is_some() || self.formula_edit.is_some() || self.tbl.dlg.is_some() || self.tb_edit.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.synonyms.dialog_open() || self.personal_dlg.is_some() || self.data.dialog_open() || self.review.dialog_open() || self.img_crop.is_some() || self.crash_report.is_some() || self.sheet_dlg.is_some() || self.color_dlg.is_some() || self.quick_dlg.is_some() || self.details.is_some() || self.settings_import_open() || self.asks_before_quitting()
+        self.password_dlg.is_some() || self.confirm || self.show_help || self.show_about || self.missing.is_some() || self.clearing || self.risky.is_some() || self.replace.is_some() || self.recovery.is_some() || self.formula_edit.is_some() || self.tbl.dlg.is_some() || self.tb_edit.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.synonyms.dialog_open() || self.personal_dlg.is_some() || self.data.dialog_open() || self.review.dialog_open() || self.img_crop.is_some() || self.crash_report.is_some() || self.sheet_dlg.is_some() || self.color_dlg.is_some() || self.quick_dlg.is_some() || self.details.is_some() || self.settings_import_open() || self.asks_before_quitting()
     }
 
     pub(super) fn shortcuts(&mut self, ctx: &egui::Context) {
@@ -240,7 +240,9 @@ impl Mindfrei {
         // „Schriftart“ wie in Word, auch wenn gerade ein Feld den Tastaturfokus hat; vor ⌘F prüfen,
         // denn egui übersieht beim Vergleich eine zusätzliche Umschalttaste
         for (m, k) in [(cmd, Key::D), (shift_cmd, Key::F)] {
-            if ctx.input_mut(|i| exact::take(i, m, k)) && self.edit.is_none() {
+            if ctx.input_mut(|i| exact::take(i, m, k)) {
+                // beim Schreiben gilt das Fenster dem Punkt, sein Text ist dann übernommen
+                self.commit_edit();
                 self.run("dialog.font");
             }
         }

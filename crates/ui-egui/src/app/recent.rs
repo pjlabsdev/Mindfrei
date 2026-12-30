@@ -58,6 +58,29 @@ impl Mindfrei {
         self.prune_recent_times();
     }
 
+    /// „Liste leeren“: Die Einträge kommen nicht wieder, deshalb wie in Word erst fragen.
+    pub(super) fn ask_clear_recent(&mut self) {
+        self.clearing = !self.recent.is_empty();
+    }
+
+    /// Fenster zu den zuletzt geöffneten Mindmaps.
+    pub(super) fn recent_windows(&mut self, ctx: &egui::Context) {
+        use dialog::{Dialog, Role};
+        self.missing_window(ctx);
+        if !self.clearing {
+            return;
+        }
+        let r = Dialog::new(crate::i18n::tr("Liste leeren")).id("liste_leeren").width(380.0).button("Liste leeren", Role::Default).button("Abbrechen", Role::Cancel).show(ctx, |ui| {
+            ui.label(crate::app::dialog::lead(ui, crate::i18n::tr("Möchten Sie alle Einträge aus der Liste entfernen?")));
+            ui.add_space(2.0);
+            dialog::hint(ui, crate::i18n::tr("Die Dateien selbst und Ihre Favoriten bleiben erhalten."));
+        });
+        if r.is("Liste leeren") {
+            self.clear_recent();
+        }
+        self.clearing = !(r.cancel || r.pressed.is_some());
+    }
+
     /// Dateien, die gezeigt werden dürfen: neueste zuerst, leer bei ausgeschalteter Liste.
     pub(super) fn recent_files(&self) -> &[String] {
         if self.beh.recent_on { &self.recent } else { &[] }
@@ -78,7 +101,7 @@ impl Mindfrei {
 
     /// Fenster wie in Word, wenn es eine Datei der Liste nicht mehr gibt; auf Wunsch verschwindet ihr
     /// Eintrag.
-    pub(super) fn missing_window(&mut self, ctx: &egui::Context) {
+    fn missing_window(&mut self, ctx: &egui::Context) {
         use dialog::{Dialog, Role};
         let Some(path) = self.missing.clone() else { return };
         let r = Dialog::new(crate::i18n::tr("Datei nicht gefunden")).width(420.0).button("Aus Liste entfernen", Role::Plain).button("OK", Role::Default).show(ctx, |ui| {
@@ -113,7 +136,7 @@ impl Mindfrei {
         });
         ui.separator();
         if ui.button(crate::i18n::tr("Liste leeren")).clicked() {
-            self.clear_recent();
+            self.ask_clear_recent();
         }
         if let Some(i) = open {
             self.open_recent(i);
@@ -132,6 +155,29 @@ pub(super) fn opened_at(secs: i64, now: chrono::NaiveDateTime) -> String {
         1 => crate::i18n::trf("Gestern, {}", &[&time]),
         _ => crate::i18n::date(&t.format("%Y-%m-%d").to_string()),
     }
+}
+
+/// Überschrift, unter der eine Datei in der Liste steht, wie in Word.
+#[cfg(not(target_arch = "wasm32"))]
+pub(super) fn day_group(secs: Option<i64>, now: chrono::NaiveDateTime) -> &'static str {
+    use chrono::{Datelike as _, TimeZone as _};
+    let Some(day) = secs.and_then(|s| chrono::Local.timestamp_opt(s, 0).single()).map(|t| t.date_naive()) else { return "Älter" };
+    match (now.date() - day).num_days() {
+        ..=0 => "Heute",
+        1 => "Gestern",
+        _ if now.date().iso_week() == day.iso_week() => "Diese Woche",
+        _ => "Älter",
+    }
+}
+
+/// Dateien, in deren Name oder Ordner jedes Wort von `find` vorkommt.
+pub(super) fn matching(files: Vec<String>, find: &str) -> Vec<String> {
+    let words: Vec<String> = find.split_whitespace().map(str::to_lowercase).collect();
+    let fits = |f: &String| {
+        let f = f.to_lowercase();
+        words.iter().all(|w| f.contains(w))
+    };
+    files.into_iter().filter(fits).collect()
 }
 
 /// Dateinamen für Menüs; gleiche Namen bekommen ihren Ordner dazu.

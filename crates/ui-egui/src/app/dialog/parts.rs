@@ -87,11 +87,31 @@ pub fn tabs<T: Copy + PartialEq>(ui: &mut Ui, cur: &mut T, items: &[(T, &str)], 
         let fill = if k.dark { Color32::from_gray(0x3A) } else { Color32::from_gray(0xE2) };
         ui.painter().rect_filled(track, 6.0, fill);
     }
+    let id = |name: &str| ui.scope_id().with(("karte", name));
+    let at = items.iter().position(|i| i.0 == *cur);
+    let mut step = keys::tab_step(ui);
+    // steht man auf der Registerkarte, wechseln auch die Pfeile
+    if at.is_some_and(|at| ui.memory(|m| m.has_focus(id(items[at].1)))) {
+        let (back, on) = ui.input_mut(|i| (i.consume_key(Modifiers::NONE, Key::ArrowLeft), i.consume_key(Modifiers::NONE, Key::ArrowRight)));
+        let arrow = isize::from(on) - isize::from(back);
+        let end = at.unwrap() as isize + arrow;
+        if (0..items.len() as isize).contains(&end) && arrow != 0 {
+            step = arrow;
+            ui.memory_mut(|m| m.request_focus(id(items[end as usize].1)));
+        }
+    }
+    if let (Some(at), true) = (at, step != 0) {
+        *cur = items[(at as isize + step).rem_euclid(items.len() as isize) as usize].0;
+    }
     let mut chosen = Rect::NOTHING;
     for ((item, g), w) in items.iter().zip(names).zip(widths) {
         let r = Rect::from_min_size(pos2(x, bar.top()), vec2(w, h));
         x += w;
-        let resp = ui.interact(r, ui.scope_id().with(("karte", item.1)), Sense::click());
+        let resp = ui.interact(r, id(item.1), Sense::click());
+        if resp.has_focus() {
+            let arrows = egui::EventFilter { horizontal_arrows: true, ..Default::default() };
+            ui.memory_mut(|m| m.set_focus_lock_filter(resp.id, arrows));
+        }
         let on = *cur == item.0;
         resp.widget_info(|| egui::WidgetInfo::selected(egui::accesskit::Role::Tab, true, on, item.1));
         let p = ui.painter();

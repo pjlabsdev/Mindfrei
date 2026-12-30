@@ -112,6 +112,8 @@ pub(in crate::app) struct TableUi {
     pub(super) menu_at: Option<Pos2>,
     /// falsch geschriebenes Wort, für das das Rechtsklickmenü offen ist, mit Vorschlägen
     pub(super) menu_word: Option<(std::ops::Range<usize>, String, Vec<String>)>,
+    /// richtig geschriebenes Wort an der Schreibmarke mit Synonymen
+    pub(super) menu_near: Option<super::synonyms_ui::Near>,
     pub(super) drag: Option<Drag>,
     pub dlg: Option<TableDlg>,
     /// fehlende Rahmenlinien gestrichelt zeigen (Gitternetzlinien anzeigen)
@@ -136,6 +138,7 @@ impl Default for TableUi {
             menu_key: false,
             menu_at: None,
             menu_word: None,
+            menu_near: None,
             drag: None,
             dlg: None,
             gridlines: true,

@@ -60,6 +60,73 @@ fn recent_files_show_when_they_were_opened() {
     assert!(a.recent.is_empty() && a.recent_times.is_empty());
 }
 
+/// Wie in Word: „Liste leeren“ fragt nach, auch im Datei-Bereich; Esc behält Liste und Bereich.
+#[test]
+fn clearing_the_list_asks_first() {
+    let mut p = surfaces::start(|_| {});
+    p.app.recent = vec!["/x/Plan.mm".into()];
+    p.app.backstage = Some(backstage::Page::Open);
+    p.frames(vec![], 4);
+    for (answer, left) in [("Abbrechen", 1), ("Esc", 1), ("Liste leeren", 0)] {
+        p.app.ask_clear_recent();
+        p.frames(vec![], 4);
+        assert!(p.shows("Möchten Sie alle Einträge aus der Liste entfernen?") && p.app.recent.len() == 1);
+        if answer == "Esc" {
+            p.frames(vec![egui::Event::Key { key: Key::Escape, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE }], 3);
+        } else {
+            let at = p.frames(vec![], 1).1.iter().rev().find(|t| t.1 == answer).unwrap().0.center();
+            p.click(at);
+        }
+        assert_eq!((p.app.recent.len(), p.app.clearing, p.app.backstage), (left, false, Some(backstage::Page::Open)), "{answer}");
+    }
+    p.app.ask_clear_recent();
+    assert!(!p.app.clearing, "nichts zu leeren");
+}
+
+#[test]
+fn the_list_is_grouped_by_day() {
+    use chrono::TimeZone as _;
+    // Donnerstag
+    let now = chrono::Local.with_ymd_and_hms(2026, 12, 24, 9, 0, 0).unwrap();
+    let on = |days: i64| day_group(Some((now - chrono::Duration::days(days)).timestamp()), now.naive_local());
+    assert_eq!([0, 1, 2, 3, 4, 40].map(on), ["Heute", "Gestern", "Diese Woche", "Diese Woche", "Älter", "Älter"]);
+    assert_eq!((on(-1), day_group(None, now.naive_local())), ("Heute", "Älter"));
+    // am Montag ist der Sonntag gestern, der Samstag schon vorige Woche
+    let monday = chrono::Local.with_ymd_and_hms(2026, 12, 21, 9, 0, 0).unwrap();
+    let on = |days: i64| day_group(Some((monday - chrono::Duration::days(days)).timestamp()), monday.naive_local());
+    assert_eq!([1, 2].map(on), ["Gestern", "Älter"]);
+}
+
+/// Tippen im Suchfeld lässt nur passende Dateien stehen; Esc leert erst das Feld.
+#[test]
+fn the_list_can_be_searched() {
+    let files = || vec!["/x/Büro/Plan.mm".to_string(), "/x/Urlaub.mm".to_string()];
+    assert_eq!(matching(files(), "  "), files());
+    assert_eq!(matching(files(), "plan BÜRO"), files()[..1]);
+    assert!(matching(files(), "plan urlaub").is_empty());
+
+    let mut p = surfaces::start(|p| {
+        for f in ["Bericht.mm", "Urlaub.mm"] {
+            p.app.remember(&std::env::temp_dir().join("Suche").join(f));
+        }
+        p.app.backstage = Some(backstage::Page::Open);
+        p.frames(vec![], 4);
+    });
+    assert!(p.shows("Heute") && p.shows("Bericht.mm") && p.shows("Urlaub.mm"));
+    p.press("Mindmaps suchen");
+    p.frames(vec![egui::Event::Text("urlaub".into())], 3);
+    assert!(p.shows("Urlaub.mm") && !p.shows("Bericht.mm") && !p.shows("Heute"));
+    p.frames(vec![egui::Event::Text("xyz".into())], 3);
+    assert!(p.shows("Keine Mindmap in der Liste passt dazu."));
+    let esc = || egui::Event::Key { key: Key::Escape, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE };
+    p.frames(vec![esc()], 3);
+    assert!(p.app.recent_find.is_empty() && p.shows("Bericht.mm") && p.app.backstage.is_some());
+    for _ in 0..2 {
+        p.frames(vec![esc()], 3);
+    }
+    assert!(p.app.backstage.is_none());
+}
+
 #[test]
 fn favorites_stay_when_the_list_goes() {
     let mut a = app(Map::new("Mitte"));

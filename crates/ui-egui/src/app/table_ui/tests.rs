@@ -502,3 +502,18 @@ fn the_same_border_twice_takes_it_away() {
     u.app.run("table.border.none");
     assert!(u.app.border_on("none") && !u.app.border_on("insideH"));
 }
+
+/// Ein richtig geschriebenes Wort in einer Zelle bekommt im Rechtsklickmenü seine Synonyme.
+#[test]
+fn a_right_word_in_a_cell_offers_synonyms() {
+    let mut u = Ui::new(two());
+    let a = u.cell(0, 0);
+    u.click(a);
+    u.key(Key::F10, Modifiers::SHIFT);
+    assert_eq!(u.app.tbl.menu_near.as_ref().map(|n| n.word.as_str()), Some("Brot"));
+    u.key(Key::Escape, Modifiers::NONE);
+    u.app.run("table.selectRow");
+    u.frames(2);
+    u.key(Key::F10, Modifiers::SHIFT);
+    assert!(u.app.tbl.menu_near.is_none(), "markierte Zellen haben keine Schreibmarke");
+}

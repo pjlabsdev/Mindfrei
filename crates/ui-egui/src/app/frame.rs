@@ -278,6 +278,7 @@ impl Mindfrei {
             let area = root.available_rect_before_wrap();
             // Kennwort-Fenster zuerst: es nimmt Esc, bevor die Backstage-Ansicht schließt
             self.password_dialog(ctx);
+            self.recent_windows(ctx);
             self.color_window(ctx);
             // „Felder …“ und „Vorlagen verwalten“ unter „Seite einrichten“
             self.sheet_window(ctx);

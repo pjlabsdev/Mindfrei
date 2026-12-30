@@ -105,7 +105,7 @@ pub(super) fn display(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     );
     Row::new("Bisherige Einträge:").show(ui, k, |ui| {
         if ui.button_if(gate(!app.recent.is_empty(), "Die Liste ist schon leer"), "Liste leeren").clicked() {
-            app.clear_recent();
+            app.ask_clear_recent();
         }
     });
 }

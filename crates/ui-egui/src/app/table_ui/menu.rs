@@ -275,12 +275,27 @@ impl Mindfrei {
 
     /// Merkt sich das falsch geschriebene Wort an der Schreibmarke für das Menü.
     fn aim_word(&mut self, ctx: &egui::Context, writing: bool) {
-        self.tbl.menu_word = None;
+        (self.tbl.menu_word, self.tbl.menu_near) = (None, None);
         let Some(text) = self.tbl.cur.as_ref().and_then(|c| c.edit.as_ref()).filter(|_| writing).map(|e| e.text.clone()) else { return };
         let caret = egui::text_edit::TextEditState::load(ctx, super::cells::cell_field()).and_then(|s| s.cursor.char_range());
-        if let (Some(at), Some((lang, ignore))) = (caret, self.spell_live()) {
-            let byte = crate::app::edit_menu::byte_at(&text, at.primary.index.into());
+        let Some(at) = caret else { return };
+        let byte = crate::app::edit_menu::byte_at(&text, at.primary.index.into());
+        if let Some((lang, ignore)) = self.spell_live() {
             self.tbl.menu_word = crate::app::spell_ui::wrong_word(&text, byte, &lang, &ignore);
+        }
+        if self.tbl.menu_word.is_none() {
+            self.tbl.menu_near = self.near_word(&text, byte);
+        }
+    }
+
+    /// Ersetzt `word` an der Stelle `range` der Zelle, in der man schreibt; die Schreibmarke steht dahinter.
+    fn put_word(&mut self, ctx: &egui::Context, range: std::ops::Range<usize>, word: &str, with: &str) {
+        let Some(e) = self.tbl.cur.as_mut().and_then(|c| c.edit.as_mut()) else { return };
+        if e.text.get(range.clone()) == Some(word) {
+            let end = egui::text::CCursor::new(e.text[..range.start].chars().count() + with.chars().count());
+            e.text.replace_range(range, with);
+            crate::app::edit_menu::select(ctx, super::cells::cell_field(), egui::text::CCursorRange::one(end));
+            self.show_live();
         }
     }
 
@@ -297,19 +312,21 @@ impl Mindfrei {
         let Some(t) = self.table_of(id) else { return };
         if let Some((range, word, found)) = self.tbl.menu_word.clone() {
             let (acted, with) = self.word_entries(ui, &word, &found);
-            if let (Some(with), Some(e)) = (with, self.tbl.cur.as_mut().and_then(|c| c.edit.as_mut())) {
-                if e.text.get(range.clone()) == Some(word.as_str()) {
-                    let end = egui::text::CCursor::new(e.text[..range.start].chars().count() + with.chars().count());
-                    e.text.replace_range(range, &with);
-                    crate::app::edit_menu::select(ui.ctx(), super::cells::cell_field(), egui::text::CCursorRange::one(end));
-                    self.show_live();
-                }
+            if let Some(with) = with {
+                self.put_word(ui.ctx(), range, &word, &with);
             }
             if acted {
                 // die Vorschläge bleiben bis zum Schließen stehen: rückten die Einträge darunter auf,
                 // träfe dieselbe Eingabetaste im selben Bild noch einen zweiten
                 return ui.close();
             }
+        }
+        if let Some(near) = self.tbl.menu_near.clone() {
+            if let Some((range, with)) = self.synonym_menu(ui, &near) {
+                self.put_word(ui.ctx(), range, &near.word, &with);
+                return ui.close();
+            }
+            ui.separator();
         }
         let one = t.fmt.span(a.0, a.1) == Some((a.2 - a.0 + 1, a.3 - a.1 + 1));
         ui.set_min_width(210.0);

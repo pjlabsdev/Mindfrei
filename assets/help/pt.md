@@ -569,7 +569,7 @@ A área **Arquivo** (no canto superior esquerdo) reúne tudo sobre arquivos. `Es
 
 ## Abrir e importar
 
-**Abrir** (`⌘O`) abre um arquivo. **Arquivo › Página Inicial** e **Arquivo › Abrir** mostram os mapas mentais recentes; um clique direito remove uma entrada, limpa a lista, abre o local do arquivo ou copia o caminho. Se um arquivo da lista não existir mais, uma janela avisa e oferece **Remover da lista**. A estrela ao lado de um arquivo o adiciona à guia **Favoritos**, onde ele permanece mesmo com a lista limpa. No Mac ela também está no menu **Arquivo**, e **⋯** a adiciona à barra de acesso rápido. À esquerda de cada arquivo aparece uma pequena imagem do mapa mental, ampliada ao passar o ponteiro. O Mindfrei lê diretamente: O Mindfrei abre cada arquivo no ponto e com o zoom em que você parou; isso pode ser desligado em **Configurações › Geral**.
+**Abrir** (`⌘O`) abre um arquivo. **Arquivo › Página Inicial** e **Arquivo › Abrir** mostram os mapas mentais recentes; um clique direito remove uma entrada, limpa a lista, abre o local do arquivo ou copia o caminho. Se um arquivo da lista não existir mais, uma janela avisa e oferece **Remover da lista**. A estrela ao lado de um arquivo o adiciona à guia **Favoritos**, onde ele permanece mesmo com a lista limpa. No Mac ela também está no menu **Arquivo**, e **⋯** a adiciona à barra de acesso rápido. À esquerda de cada arquivo aparece uma pequena imagem do mapa mental, ampliada ao passar o ponteiro. O Mindfrei lê diretamente: O Mindfrei abre cada arquivo no ponto e com o zoom em que você parou; isso pode ser desligado em **Configurações › Geral**. Uma caixa de pesquisa acima da lista mostra só os arquivos cujo nome ou pasta corresponde. As entradas são agrupadas em **Hoje**, **Ontem**, **Esta semana** e **Mais antigos**.
 
 - Freeplane e FreeMind (.mm), EdrawMind (.emmx), XMind (novo e antigo), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km). Com o XMind e o MindManager, negrito, itálico, linhas, cores, fonte e tamanho dos tópicos vêm junto.
 - OPML, Markdown, texto, Word (.docx), HTML, JSON e marcadores de arquivos PDF
@@ -759,6 +759,12 @@ As **Regras** colorem sozinhas os tópicos correspondentes, por exemplo tarefas 
 Aqui estão todos os atalhos de teclado. No Mac vale `⌘` (Command); no Windows e no Linux, Ctrl.
 
 {{tastenkuerzel}}
+
+## Nas caixas de diálogo
+
+- `Tab` vai para o próximo campo, a `barra de espaço` marca ou desmarca uma caixa e abre uma lista, as teclas de seta escolhem dentro de um grupo.
+- `Enter` confirma com o botão colorido, geralmente **OK**. Se você estiver em outro botão, a tecla vale para ele. `Esc` cancela.
+- `⌃Tab` e `⌃⇧Tab` trocam de guia.
 
 ## Atalhos próprios
 
