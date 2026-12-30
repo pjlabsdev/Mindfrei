@@ -4,24 +4,16 @@
 
 use super::*;
 use mindfrei_core::edraw::own::Idea;
-use std::f32::consts::{PI, TAU};
 
 mod backdrop;
-mod feast_things;
+pub(super) mod feast_things;
 mod feasts;
 mod ground;
-mod ink;
-mod outing_things;
+pub(super) mod outing_things;
 mod outings;
 mod place_things;
 mod places;
 mod show_things;
-use ink::Ink;
-
-/// Farbe aus 0xRRGGBB
-const fn h(rgb: u32) -> Color32 {
-    Color32::from_rgb((rgb >> 16) as u8, (rgb >> 8) as u8, rgb as u8)
-}
 
 /// Platz für das Zeichen am Linienende vor einem Text.
 pub(super) fn mark(o: Idea, z: f32) -> f32 {
@@ -357,13 +349,4 @@ impl Scene<'_> {
         let (_, high) = super::super::with_node_font(self.map, id, || super::super::node_size::content_size(self.map, id, 0, &(self.lines)(id), self.text_w, self.images));
         high * self.z / 2.0
     }
-}
-
-/// Fläche des Kreises unterhalb von `y`; die Oberkante wellt sich um `amp`.
-fn below(i: &mut Ink, col: Color32, k: f32, y: f32, amp: f32, turns: f32) {
-    let from = (y / k).clamp(-0.98, 0.98).asin();
-    let edge = (k * k - y * y).max(0.0).sqrt();
-    let mut v: Vec<(f32, f32)> = (0..=40).map(|n| from + (PI - 2.0 * from) * n as f32 / 40.0).map(|t| (k * t.cos(), k * t.sin())).collect();
-    v.extend((1..36).map(|n| n as f32 / 36.0).map(|t| (-edge + 2.0 * edge * t, y - amp * (t * turns * TAU).sin() * (t * PI).sin())));
-    i.poly(col, &v);
 }

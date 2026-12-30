@@ -11,6 +11,7 @@ mod ideas;
 mod project;
 mod seasons;
 mod snacks;
+mod worlds;
 pub use animals::Animals;
 pub use business::Office;
 pub use food::Food;
@@ -18,6 +19,7 @@ pub use ideas::Idea;
 pub use project::Plan;
 pub use seasons::Season;
 pub use snacks::Snack;
+pub use worlds::World;
 
 /// Bildidee eines eigenen Designs.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -66,6 +68,8 @@ pub enum Motif {
     Season(Season),
     /// eines der Designs für Feste, Ausflüge und Orte
     Idea(Idea),
+    /// eines der Designs für Sport, Bühne, Natur und Länder
+    World(World),
 }
 
 /// Erste Nummer der eigenen Designs; darunter liegen die übrigen Vorlagen.
@@ -90,7 +94,7 @@ const NAMED: [(Motif, &str); 15] = [
 ];
 
 fn entry(id: u16) -> Option<&'static (Motif, &'static str)> {
-    NAMED.iter().chain(&business::NAMED).chain(&project::NAMED).chain(&food::NAMED).chain(&animals::NAMED).chain(&snacks::NAMED).chain(&seasons::NAMED).chain(&ideas::NAMED).nth(id.checked_sub(FIRST)? as usize)
+    NAMED.iter().chain(&business::NAMED).chain(&project::NAMED).chain(&food::NAMED).chain(&animals::NAMED).chain(&snacks::NAMED).chain(&seasons::NAMED).chain(&ideas::NAMED).chain(&worlds::NAMED).nth(id.checked_sub(FIRST)? as usize)
 }
 
 /// Bildidee eines Designs; None bei den übrigen Vorlagen.
@@ -114,11 +118,11 @@ pub fn backdrop(id: u16) -> bool {
 
 /// Alle eigenen Designs: erst die kreativen, dann die für Geschäftliches und Projekte.
 pub(super) fn designs() -> impl Iterator<Item = &'static D> {
-    DESIGNS.iter().chain(&business::DESIGNS).chain(&project::DESIGNS).chain(&food::DESIGNS).chain(&animals::DESIGNS).chain(&snacks::DESIGNS).chain(&seasons::DESIGNS).chain(&ideas::DESIGNS)
+    DESIGNS.iter().chain(&business::DESIGNS).chain(&project::DESIGNS).chain(&food::DESIGNS).chain(&animals::DESIGNS).chain(&snacks::DESIGNS).chain(&seasons::DESIGNS).chain(&ideas::DESIGNS).chain(&worlds::DESIGNS)
 }
 
 pub(super) fn palettes() -> impl Iterator<Item = &'static Pal> {
-    PALETTES.iter().chain(&business::PALETTES).chain(&project::PALETTES).chain(&food::PALETTES).chain(&animals::PALETTES).chain(&snacks::PALETTES).chain(&seasons::PALETTES).chain(&ideas::PALETTES)
+    PALETTES.iter().chain(&business::PALETTES).chain(&project::PALETTES).chain(&food::PALETTES).chain(&animals::PALETTES).chain(&snacks::PALETTES).chain(&seasons::PALETTES).chain(&ideas::PALETTES).chain(&worlds::PALETTES)
 }
 
 /// Schrift, die ein eigenes Design mitbringt.

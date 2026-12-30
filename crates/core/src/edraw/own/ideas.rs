@@ -62,7 +62,7 @@ pub(super) const NAMED: [(Motif, &str); 17] = [
 ];
 
 /// Mitte in der Form `shape` mit eigener Füllung, Hauptäste als Schilder in der Astfarbe.
-const fn look(shape: u8, root: P, root_text: P, main_text: P, text: P, faint: P) -> [L; 5] {
+pub(super) const fn look(shape: u8, root: P, root_text: P, main_text: P, text: P, faint: P) -> [L; 5] {
     [l(shape, root, P::NONE, 0.0, 0.0, root_text), l(11, A, P::NONE, 0.0, 0.0, main_text), plain(text), plain(faint), l(11, A, P::NONE, 0.0, 0.0, main_text)]
 }
 

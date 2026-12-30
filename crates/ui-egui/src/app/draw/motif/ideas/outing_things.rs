@@ -3,7 +3,7 @@
 use super::show_things::lantern;
 use super::*;
 
-pub(super) fn hiking(i: &mut Ink, k: usize) {
+pub(in super::super) fn hiking(i: &mut Ink, k: usize) {
     let (brown, green, cream) = (h(0x8a5428), h(0x4f8a45), h(0xfff6df));
     match k {
         // Wanderschuh
@@ -68,7 +68,7 @@ pub(super) fn hiking(i: &mut Ink, k: usize) {
 }
 
 /// Schlichte Tanne mit Fuß bei `c`, Höhe `k`.
-pub(super) fn pine(pen: &mut dyn Pen, c: Pos2, k: f32, col: Color32) {
+pub(in super::super) fn pine(pen: &mut dyn Pen, c: Pos2, k: f32, col: Color32) {
     pen.polyline(&[c, c - vec2(0.0, k * 0.2)], k * 0.08, mix(col, h(0x6b4526), 0.7), false);
     for (y, w) in [(0.12, 0.3), (0.36, 0.24), (0.6, 0.17)] {
         pen.polygon(&around(c, k, &[(-w, -y), (w, -y), (0.0, -y - 0.4)]), col);
@@ -76,7 +76,7 @@ pub(super) fn pine(pen: &mut dyn Pen, c: Pos2, k: f32, col: Color32) {
 }
 
 /// Gipfel mit Schnee; Spitze bei (x, y), halbe Breite `w`, Höhe `k`.
-pub(super) fn peak(i: &mut Ink, x: f32, y: f32, w: f32, k: f32, rock: Color32) {
+pub(in super::super) fn peak(i: &mut Ink, x: f32, y: f32, w: f32, k: f32, rock: Color32) {
     let snow = h(0xffffff);
     i.poly(rock, &[(x, y), (x + w, y + k), (x - w, y + k)]);
     i.poly(mix(rock, Color32::BLACK, 0.16), &[(x, y), (x + w, y + k), (x + w * 0.12, y + k), (x - w * 0.06, y + k * 0.5)]);
@@ -84,7 +84,7 @@ pub(super) fn peak(i: &mut Ink, x: f32, y: f32, w: f32, k: f32, rock: Color32) {
     i.poly(snow, &[(x, y), (x + w * s, y + k * s), (x + w * 0.2, y + k * s * 0.8), (x + w * 0.06, y + k * s * 1.25), (x - w * 0.1, y + k * s * 0.85), (x - w * 0.22, y + k * s * 1.12), (x - w * s, y + k * s)]);
 }
 
-pub(super) fn mountains(i: &mut Ink, k: usize) {
+pub(in super::super) fn mountains(i: &mut Ink, k: usize) {
     let (rock, wood, red) = (h(0x5b7c96), h(0x8d5a34), h(0xd8483f));
     match k {
         0 => {
@@ -148,7 +148,7 @@ pub(super) fn mountains(i: &mut Ink, k: usize) {
     }
 }
 
-pub(super) fn plane(i: &mut Ink, x: f32, y: f32, k: f32, deg: f32, col: Color32) {
+pub(in super::super) fn plane(i: &mut Ink, x: f32, y: f32, k: f32, deg: f32, col: Color32) {
     let (c, r) = (i.at(x, y), i.r * k);
     let d = dir(deg.to_radians());
     let part = |v: &[(f32, f32)]| put(c, d, r, v);
@@ -160,7 +160,7 @@ pub(super) fn plane(i: &mut Ink, x: f32, y: f32, k: f32, deg: f32, col: Color32)
     i.pen.fill_shape(&round_corners(&part(&[(1.14, 0.0), (0.8, 0.17), (-0.96, 0.12), (-0.96, -0.12), (0.8, -0.17)]), r * 0.12), col);
 }
 
-pub(super) fn travel(i: &mut Ink, k: usize) {
+pub(in super::super) fn travel(i: &mut Ink, k: usize) {
     let (red, blue, ink) = (h(0xd2603a), h(0x2f86ab), h(0x3a3026));
     match k {
         // Koffer
@@ -222,7 +222,7 @@ pub(super) fn travel(i: &mut Ink, k: usize) {
     }
 }
 
-pub(super) fn seaside(i: &mut Ink, k: usize) {
+pub(in super::super) fn seaside(i: &mut Ink, k: usize) {
     let (navy, red, white) = (h(0x1c4a68), h(0xe0503f), h(0xfffdf7));
     let sea = h(0x3a9cc4);
     match k {
@@ -289,7 +289,7 @@ pub(super) fn seaside(i: &mut Ink, k: usize) {
 }
 
 /// Halbe Sonne über dem Horizont.
-pub(super) fn half_sun(i: &mut Ink, x: f32, y: f32, k: f32, sun: Color32, ray: Color32) {
+pub(in super::super) fn half_sun(i: &mut Ink, x: f32, y: f32, k: f32, sun: Color32, ray: Color32) {
     for n in 0..9 {
         let d = dir(PI + n as f32 / 8.0 * PI);
         i.line(ray, k * 0.13, &[(x + d.x * k * 0.8, y + d.y * k * 0.8), (x + d.x * k * 1.14, y + d.y * k * 1.14)]);
@@ -297,7 +297,7 @@ pub(super) fn half_sun(i: &mut Ink, x: f32, y: f32, k: f32, sun: Color32, ray: C
     i.cap(sun, x, y, k * 0.64, (180.0, 360.0));
 }
 
-pub(super) fn sunrise(i: &mut Ink, k: usize) {
+pub(in super::super) fn sunrise(i: &mut Ink, k: usize) {
     let (sun, glow, brown) = (h(0xffb52e), h(0xf07f4a), h(0x5a3322));
     match k {
         0 => {
@@ -358,7 +358,7 @@ pub(super) fn sunrise(i: &mut Ink, k: usize) {
     }
 }
 
-pub(super) fn sunset(i: &mut Ink, k: usize) {
+pub(in super::super) fn sunset(i: &mut Ink, k: usize) {
     let (night, sun, rose) = (h(0x3a1440), h(0xffb52e), h(0xf2556f));
     match k {
         // Palme vor der Sonne

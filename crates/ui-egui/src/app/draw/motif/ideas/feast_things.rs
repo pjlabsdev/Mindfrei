@@ -2,7 +2,7 @@
 
 use super::*;
 
-pub(super) fn easter(i: &mut Ink, k: usize) {
+pub(in super::super) fn easter(i: &mut Ink, k: usize) {
     let coat = h(0xf7efe6);
     match k {
         // Hase
@@ -87,7 +87,7 @@ pub(super) fn easter(i: &mut Ink, k: usize) {
 }
 
 /// Bemaltes Ei: Grundfarbe, Zickzack, Punkte.
-pub(super) fn egg(i: &mut Ink, x: f32, y: f32, k: f32, col: [Color32; 3]) {
+pub(in super::super) fn egg(i: &mut Ink, x: f32, y: f32, k: f32, col: [Color32; 3]) {
     let mut e = i.sub(x, y, k);
     e.blob(col[0], (0.0, -1.1), &[[(0.5, -1.1), (0.84, -0.3), (0.84, 0.2)], [(0.84, 0.72), (0.46, 1.0), (0.0, 1.0)], [(-0.46, 1.0), (-0.84, 0.72), (-0.84, 0.2)], [(-0.84, -0.3), (-0.5, -1.1), (0.0, -1.1)]]);
     e.line(col[1], 0.17, &[(-0.76, 0.02), (-0.5, -0.24), (-0.25, 0.02), (0.0, -0.24), (0.25, 0.02), (0.5, -0.24), (0.76, 0.02)]);
@@ -97,7 +97,7 @@ pub(super) fn egg(i: &mut Ink, x: f32, y: f32, k: f32, col: [Color32; 3]) {
     e.line(col[2], 0.1, &[(-0.4, -0.62), (0.4, -0.62)]);
 }
 
-pub(super) fn christmas(i: &mut Ink, k: usize) {
+pub(in super::super) fn christmas(i: &mut Ink, k: usize) {
     let (red, gold, snow) = (h(0xc62f39), h(0xf0bd48), h(0xfffdf8));
     match k {
         // Christbaum
@@ -154,7 +154,7 @@ pub(super) fn christmas(i: &mut Ink, k: usize) {
     }
 }
 
-pub(super) fn wedding(i: &mut Ink, k: usize) {
+pub(in super::super) fn wedding(i: &mut Ink, k: usize) {
     let (gold, rose, white) = (h(0xd3a64a), h(0xe0879a), h(0xfffdfa));
     match k {
         0 => rings(i, 0.0, 0.1, 1.0),
@@ -211,7 +211,7 @@ pub(super) fn wedding(i: &mut Ink, k: usize) {
 }
 
 /// Zwei verschlungene Ringe.
-pub(super) fn rings(i: &mut Ink, x: f32, y: f32, k: f32) {
+pub(in super::super) fn rings(i: &mut Ink, x: f32, y: f32, k: f32) {
     let mut e = i.sub(x, y, k);
     let (gold, shine) = (h(0xcf9f3e), h(0xf7dc98));
     e.ring(gold, 0.2, -0.36, 0.12, 0.6);
@@ -224,7 +224,7 @@ pub(super) fn rings(i: &mut Ink, x: f32, y: f32, k: f32) {
 }
 
 /// Gefüllte Rose.
-pub(super) fn rose_at(i: &mut Ink, x: f32, y: f32, k: f32, col: Color32) {
+pub(in super::super) fn rose_at(i: &mut Ink, x: f32, y: f32, k: f32, col: Color32) {
     let mut e = i.sub(x, y, k);
     let dark = mix(col, h(0xb05468), 0.32);
     for n in 0..5 {
@@ -237,7 +237,7 @@ pub(super) fn rose_at(i: &mut Ink, x: f32, y: f32, k: f32, col: Color32) {
     e.arc(dark, 0.1, 0.04, 0.02, 0.12, (200.0, 420.0));
 }
 
-pub(super) fn party(i: &mut Ink, k: usize) {
+pub(in super::super) fn party(i: &mut Ink, k: usize) {
     let (pink, blue, gold, violet) = (h(0xf0438a), h(0x2fb6da), h(0xffc62e), h(0x7a5cf0));
     match k {
         0 => {
