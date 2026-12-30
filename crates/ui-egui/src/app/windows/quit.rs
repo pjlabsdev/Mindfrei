@@ -63,7 +63,37 @@ pub(super) fn postpone(ctx: &egui::Context) {
     }
 }
 
+/// Das System will das Programm beenden: „Beenden“ im Dock, Abmelden, Ausschalten. `false`: Erst fragt ein Fenster
+/// nach seinen Änderungen, danach endet das Programm von selbst.
+#[cfg(any(target_os = "macos", windows, test))]
+pub(in crate::app) fn system_quits(ctx: &egui::Context) -> bool {
+    // Mitten in einem Bild, etwa solange ein Dateifenster des Systems offen ist, lässt sich nicht fragen
+    DESK.with(|d| d.try_borrow_mut().is_ok_and(|mut d| d.system_quits(ctx)))
+}
+
 impl Desk {
+    #[cfg(any(target_os = "macos", windows, test))]
+    fn system_quits(&mut self, ctx: &egui::Context) -> bool {
+        match self.quit {
+            Quit::Now | Quit::Looking => return true,
+            Quit::Asked(id, _) => {
+                raise(ctx, id);
+                return false;
+            }
+            Quit::No | Quit::Wanted => {}
+        }
+        if self.slots.iter().any(|s| s.app.is_none()) {
+            return false;
+        }
+        let Some(id) = self.unsaved(ctx) else { return true };
+        // wer trotz der Frage ausschaltet, bekommt beim nächsten Start den jetzigen Stand angeboten
+        for a in self.slots.iter_mut().filter_map(|s| s.app.as_mut()) {
+            a.backup_now(ctx);
+        }
+        self.ask(ctx, id);
+        false
+    }
+
     fn go(&mut self, ctx: &egui::Context) {
         self.quit = Quit::Now;
         for a in self.slots.iter_mut().filter_map(|s| s.app.as_mut()) {
@@ -105,26 +135,28 @@ impl Desk {
         }
     }
 
-    fn ask_next(&mut self, ctx: &egui::Context) {
-        let mut open = None;
-        for i in 0..self.slots.len() {
+    /// Das erste Fenster, das sich nicht ohne Rückfrage schließen ließe.
+    fn unsaved(&mut self, ctx: &egui::Context) -> Option<ViewportId> {
+        (0..self.slots.len()).find_map(|i| {
             let id = self.slots[i].id;
             let leaves = self.twin_leaves(i) || self.slots[i].app.as_mut().is_none_or(|a| a.may_leave());
             self.twins(ctx, id);
-            if !leaves {
-                open = Some(id);
-                break;
-            }
+            (!leaves).then_some(id)
+        })
+    }
+
+    fn ask(&mut self, ctx: &egui::Context, id: ViewportId) {
+        raise(ctx, id);
+        // ein Fenster, das gerade erst aufgeht, kommt nach seinem ersten Bild an die Reihe
+        self.quit = if known(id) { Quit::Asked(id, false) } else { Quit::Wanted };
+        if known(id) {
+            ctx.send_viewport_cmd_to(id, ViewportCommand::Close);
         }
-        match open {
-            Some(id) => {
-                raise(ctx, id);
-                // ein Fenster, das gerade erst aufgeht, kommt nach seinem ersten Bild an die Reihe
-                self.quit = if known(id) { Quit::Asked(id, false) } else { Quit::Wanted };
-                if known(id) {
-                    ctx.send_viewport_cmd_to(id, ViewportCommand::Close);
-                }
-            }
+    }
+
+    fn ask_next(&mut self, ctx: &egui::Context) {
+        match self.unsaved(ctx) {
+            Some(id) => self.ask(ctx, id),
             None if self.look_first(ctx, When::Quit) => {}
             None => self.go(ctx),
         }

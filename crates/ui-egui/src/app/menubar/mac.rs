@@ -87,7 +87,7 @@ pub fn install(ctx: &egui::Context) {
     BAR.with(|b| {
         if b.get().is_none() {
             let _ = b.set(build());
-            super::dock::install();
+            super::dock::install(ctx);
             // jede Auswahl weckt die App, sonst wirkt sie erst bei der nächsten Mausbewegung
             let wake = ctx.clone();
             MenuEvent::set_event_handler(Some(std::sync::Arc::new(move |e: MenuEvent| {

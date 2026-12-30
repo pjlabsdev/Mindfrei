@@ -504,8 +504,62 @@ def frage_tasten():
     a.ende()
 
 
+def system_beendet(lauf):
+    """Was das Dock und das Abmelden unter macOS und das Herunterfahren unter Windows von der App verlangen."""
+    if MAC:
+        from AppKit import NSRunningApplication
+
+        NSRunningApplication.runningApplicationWithProcessIdentifier_(lauf.pid).terminate()
+        return
+    import ctypes
+    from ctypes import wintypes
+
+    user, fenster = ctypes.windll.user32, []
+
+    @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+    def merken(w, _):
+        pid = wintypes.DWORD()
+        user.GetWindowThreadProcessId(w, ctypes.byref(pid))
+        if pid.value == lauf.pid:
+            fenster.append(w)
+        return True
+
+    user.EnumWindows(merken, 0)
+    antworten = []
+    for w in fenster:
+        darf = ctypes.c_size_t(1)
+        # WM_QUERYENDSESSION, höchstens fünf Sekunden warten
+        user.SendMessageTimeoutW(wintypes.HWND(w), 0x11, 0, 0, 2, 5000, ctypes.byref(darf))
+        antworten.append(darf.value)
+    print("       Antworten der Fenster:", antworten, flush=True)
+    if all(antworten):
+        lauf.kill()
+
+
+def system_fragen():
+    if not (MAC or WINDOWS):
+        return
+    a = App("system")
+    schreiben("weg")
+    taste("esc")
+    system_beendet(a.lauf)
+    time.sleep(3)
+    bild((ZIEL / "tasten-system-offen.png").resolve())
+    laeuft = a.lauf.poll() is None
+    if laeuft:
+        taste("cmd+d" if MAC else "n")
+        time.sleep(3)
+    pruefen("Beendet das System die App, fragt sie erst nach", (laeuft, a.lauf.poll() is None), (True, False))
+    a.ende()
+    a = App("system-leer")
+    system_beendet(a.lauf)
+    time.sleep(3)
+    pruefen("Ohne Änderungen endet sie sofort", a.lauf.poll() is None, False)
+    a.ende()
+
+
 ZIEL.mkdir(parents=True, exist_ok=True)
-for teil in (schreib_tasten, ablage_tasten, sprach_tasten, format_tasten, ordnung_tasten, schnell_tasten, maus_klicks, frage_tasten):
+for teil in (schreib_tasten, ablage_tasten, sprach_tasten, format_tasten, ordnung_tasten, schnell_tasten, maus_klicks, frage_tasten, system_fragen):
     if sys.argv[3:] and teil.__name__ not in sys.argv[3:]:
         continue
     print("==", teil.__name__, flush=True)
