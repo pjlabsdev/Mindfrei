@@ -9,12 +9,12 @@ pub use decode::{decode, decode_xml};
 
 /// Nebendatei im Zielordner. Exklusiv angelegt: Parallele Speichervorgänge dürfen weder dieselbe
 /// Zwischendatei beschreiben noch fremde Dateien löschen.
-fn stage(target: &Path) -> Result<(PathBuf, std::fs::File)> {
+fn stage(target: &Path, start: &str) -> Result<(PathBuf, std::fs::File)> {
     static NEXT: AtomicUsize = AtomicUsize::new(0);
     let mut last = ErrorKind::AlreadyExists.into();
     for _ in 0..64 {
         let seq = NEXT.fetch_add(1, Ordering::Relaxed);
-        let tmp = target.with_file_name(format!(".mindfrei-{}-{seq}.tmp", std::process::id()));
+        let tmp = target.with_file_name(format!("{start}mindfrei-{}-{seq}.tmp", std::process::id()));
         match std::fs::File::create_new(&tmp) {
             Ok(file) => return Ok((tmp, file)),
             Err(e) if e.kind() == ErrorKind::AlreadyExists => last = e,
@@ -24,6 +24,40 @@ fn stage(target: &Path) -> Result<(PathBuf, std::fs::File)> {
     Err(last)
 }
 
+/// Wie [`stage`], am Ende ohne das Merkmal „versteckt“. Manche Netzlaufwerke setzen es bei jedem Namen mit
+/// Punkt am Anfang, und beim Umbenennen bliebe es am Dokument: Dort heißt die Nebendatei `~mindfrei-…`.
+fn stage_visible(target: &Path, hidden: &dyn Fn(&Path) -> bool) -> Result<(PathBuf, std::fs::File)> {
+    let (tmp, file) = stage(target, ".")?;
+    // ein Dokument, das jemand selbst versteckt hat, darf es bleiben
+    if !hidden(&tmp) || hidden(target) {
+        return Ok((tmp, file));
+    }
+    drop(file);
+    let _ = std::fs::remove_file(&tmp);
+    stage(target, "~")
+}
+
+/// Trägt die Datei das Merkmal „versteckt“? Unter Linux gibt es keines, dort zählt nur der Name.
+fn marked_hidden(path: &Path) -> bool {
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::MetadataExt;
+        const FILE_ATTRIBUTE_HIDDEN: u32 = 0x2;
+        std::fs::metadata(path).is_ok_and(|m| m.file_attributes() & FILE_ATTRIBUTE_HIDDEN != 0)
+    }
+    #[cfg(target_os = "macos")]
+    {
+        use std::os::macos::fs::MetadataExt;
+        const UF_HIDDEN: u32 = 0x8000;
+        std::fs::metadata(path).is_ok_and(|m| m.st_flags() & UF_HIDDEN != 0)
+    }
+    #[cfg(not(any(windows, target_os = "macos")))]
+    {
+        let _ = path;
+        false
+    }
+}
+
 /// Ersetzt die Datei ganz oder gar nicht: Ist der Datenträger voll oder bricht das Schreiben ab, bleibt
 /// die alte Fassung stehen. Eine Verknüpfung bleibt eine Verknüpfung, geschrieben wird die Datei dahinter.
 ///
@@ -31,7 +65,7 @@ fn stage(target: &Path) -> Result<(PathBuf, std::fs::File)> {
 /// beiseitegelegt; geht auch das nicht, wird die Datei selbst überschrieben, mit einer Sicherung der
 /// alten Fassung auf diesem Rechner und einer Kontrolle des Geschriebenen.
 pub fn replace(path: &Path, bytes: &[u8]) -> Result<()> {
-    replace_by(path, bytes, &Ways { rename: &|a, b| std::fs::rename(a, b), write: &write_into, keep: crate::sheet::data_base().map(|d| d.join("Sicherungen")) })
+    replace_by(path, bytes, &Ways { rename: &|a, b| std::fs::rename(a, b), write: &write_into, keep: crate::sheet::data_base().map(|d| d.join("Sicherungen")), hidden: &marked_hidden })
 }
 
 /// Zugriffe, die ein Netzlaufwerk verweigern kann; Tests setzen hier eigene ein.
@@ -40,6 +74,7 @@ struct Ways<'a> {
     write: &'a dyn Fn(&Path, &[u8]) -> Result<()>,
     /// Ordner für die Sicherung, solange die Datei selbst überschrieben wird
     keep: Option<PathBuf>,
+    hidden: &'a dyn Fn(&Path) -> bool,
 }
 
 fn replace_by(path: &Path, bytes: &[u8], ways: &Ways) -> Result<()> {
@@ -47,7 +82,7 @@ fn replace_by(path: &Path, bytes: &[u8], ways: &Ways) -> Result<()> {
     let old = std::fs::metadata(&target).ok().filter(std::fs::Metadata::is_file);
     // eine schreibgeschützte Datei soll auf keinem Umweg überschrieben werden
     let detour = old.as_ref().is_some_and(|m| !m.permissions().readonly());
-    let refused = match staged(&target, bytes, old.as_ref()) {
+    let refused = match staged(&target, bytes, old.as_ref(), ways.hidden) {
         Ok(tmp) => {
             let mut r = (ways.rename)(&tmp, &target);
             // Virenscanner und Netzlaufwerke halten Dateien oft nur für einen Moment fest
@@ -77,8 +112,8 @@ fn replace_by(path: &Path, bytes: &[u8], ways: &Ways) -> Result<()> {
 }
 
 /// Fertige Zwischendatei neben dem Ziel, mit dessen Zugriffsrechten.
-fn staged(target: &Path, bytes: &[u8], old: Option<&std::fs::Metadata>) -> Result<PathBuf> {
-    let (tmp, mut file) = stage(target)?;
+fn staged(target: &Path, bytes: &[u8], old: Option<&std::fs::Metadata>, hidden: &dyn Fn(&Path) -> bool) -> Result<PathBuf> {
+    let (tmp, mut file) = stage_visible(target, hidden)?;
     let written = file.write_all(bytes).and_then(|()| flush(&file));
     drop(file);
     if let Some(m) = old {
@@ -133,7 +168,7 @@ fn write_in_place(target: &Path, bytes: &[u8], ways: &Ways) -> Option<Result<()>
     let old = std::fs::read(target).ok()?;
     let dir = ways.keep.as_ref()?;
     std::fs::create_dir_all(dir).ok()?;
-    let (copy, mut file) = stage(&dir.join("x")).ok()?;
+    let (copy, mut file) = stage(&dir.join("x"), ".").ok()?;
     let saved = file.write_all(&old).and_then(|()| flush(&file));
     drop(file);
     let write = |b: &[u8]| (ways.write)(target, b).is_ok() && std::fs::read(target).is_ok_and(|now| now == b);
@@ -266,16 +301,16 @@ mod tests {
 
         // nur das Überschreiben beim Umbenennen
         let no_replace = |a: &Path, b: &Path| if b.exists() { no(ErrorKind::PermissionDenied) } else { std::fs::rename(a, b) };
-        replace_by(&f, b"zwei", &Ways { rename: &no_replace, write: &|_, _| panic!("nicht nötig"), keep: keep.clone() }).unwrap();
+        replace_by(&f, b"zwei", &Ways { rename: &no_replace, write: &|_, _| panic!("nicht nötig"), keep: keep.clone(), hidden: &marked_hidden }).unwrap();
         assert!(is(b"zwei") && files() == 1);
 
         // jedes Umbenennen: direkt, mit Sicherung, die danach wieder weg ist
         let never = |_: &Path, _: &Path| no(ErrorKind::PermissionDenied);
-        replace_by(&f, b"drei", &Ways { rename: &never, write: &write_into, keep: keep.clone() }).unwrap();
+        replace_by(&f, b"drei", &Ways { rename: &never, write: &write_into, keep: keep.clone(), hidden: &marked_hidden }).unwrap();
         assert!(is(b"drei") && files() == 1 && copies() == 0);
 
         // ohne Sicherung wird nicht überschrieben
-        assert!(replace_by(&f, b"vier", &Ways { rename: &never, write: &write_into, keep: None }).is_err());
+        assert!(replace_by(&f, b"vier", &Ways { rename: &never, write: &write_into, keep: None, hidden: &marked_hidden }).is_err());
         assert!(is(b"drei"));
 
         // das Schreiben bricht einmal mittendrin ab: Die alte Fassung kommt zurück
@@ -284,12 +319,12 @@ mod tests {
             tries.set(tries.get() + 1);
             if tries.get() > 1 { write_into(p, b) } else { std::fs::write(p, &b[..1]).and(no(ErrorKind::ConnectionReset)) }
         };
-        assert!(replace_by(&f, b"vier", &Ways { rename: &never, write: &breaks, keep: keep.clone() }).is_err());
+        assert!(replace_by(&f, b"vier", &Ways { rename: &never, write: &breaks, keep: keep.clone(), hidden: &marked_hidden }).is_err());
         assert!(is(b"drei") && copies() == 0 && files() == 1);
 
         // die Verbindung bleibt weg: Die Meldung nennt die Sicherung
         let gone = |p: &Path, _: &[u8]| std::fs::write(p, "x").and(no(ErrorKind::ConnectionReset));
-        let e = replace_by(&f, b"vier", &Ways { rename: &never, write: &gone, keep: keep.clone() }).unwrap_err().to_string();
+        let e = replace_by(&f, b"vier", &Ways { rename: &never, write: &gone, keep: keep.clone(), hidden: &marked_hidden }).unwrap_err().to_string();
         let copy = PathBuf::from(e.split_once("liegt hier: ").unwrap().1);
         assert!(std::fs::read(&copy).unwrap() == b"drei" && copy.extension().unwrap() == "mm");
 
@@ -300,13 +335,40 @@ mod tests {
             once.set(once.get() + 1);
             if matches!(once.get(), 4 | 6) { std::fs::rename(a, b) } else { no(ErrorKind::PermissionDenied) }
         };
-        assert!(replace_by(&f, b"vier", &Ways { rename: &half, write: &write_into, keep: None }).is_err());
+        assert!(replace_by(&f, b"vier", &Ways { rename: &half, write: &write_into, keep: None, hidden: &marked_hidden }).is_err());
         assert!(is(b"drei") && files() == 1);
 
         // volle Platte ist kein Grund für einen Umweg
         let full = |_: &Path, _: &Path| no(ErrorKind::StorageFull);
-        assert!(replace_by(&f, b"vier", &Ways { rename: &full, write: &write_into, keep }).is_err());
+        assert!(replace_by(&f, b"vier", &Ways { rename: &full, write: &write_into, keep, hidden: &marked_hidden }).is_err());
         assert!(is(b"drei") && files() == 1);
+        std::fs::remove_dir_all(&d).unwrap();
+    }
+
+    /// Ein Netzlaufwerk, das jede Datei mit Punkt am Anfang als versteckt markiert.
+    #[test]
+    fn a_share_that_hides_dotfiles_does_not_hide_the_document() {
+        let d = std::env::temp_dir().join(format!("mindfrei-versteckt-{}", std::process::id()));
+        std::fs::create_dir_all(&d).unwrap();
+        let f = d.join("Plan.mm");
+        let from = std::cell::RefCell::new(String::new());
+        let rename = |a: &Path, b: &Path| {
+            *from.borrow_mut() = a.file_name().unwrap().to_string_lossy().into_owned();
+            std::fs::rename(a, b)
+        };
+        let dot = |p: &Path| p.file_name().is_some_and(|n| n.to_string_lossy().starts_with('.'));
+        let save = |hidden: &dyn Fn(&Path) -> bool| replace_by(&f, b"neu", &Ways { rename: &rename, write: &|_, _| panic!("nicht nötig"), keep: None, hidden }).unwrap();
+        // neu angelegt und überschrieben
+        for _ in 0..2 {
+            save(&dot);
+            assert!(from.borrow().starts_with("~mindfrei-"), "{}", from.borrow());
+        }
+        // von Hand versteckt: bleibt so
+        save(&|_| true);
+        assert!(from.borrow().starts_with(".mindfrei-"));
+        save(&marked_hidden);
+        assert!(from.borrow().starts_with(".mindfrei-"));
+        assert_eq!(std::fs::read_dir(&d).unwrap().count(), 1, "keine Nebendatei bleibt liegen");
         std::fs::remove_dir_all(&d).unwrap();
     }
 

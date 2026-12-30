@@ -149,7 +149,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 - **Paste special** (Home › Paste) asks how to paste: as an outline, as a table, as a single topic or as plain text. `⇧⌥⌘V` pastes just the text right away.
 - **Copy as** and **Paste as** (right-click the topic, or Home › Clipboard, arrow beside the button): copy only the text, only the topic without subtopics, or a single item such as note, link, image or table. When pasting, keep everything, use the destination formatting, insert only the text or leave out the subtopics. You set what `⌘C` and `⌘V` do in the settings.
 - After pasting, a small button appears at the new topic. Use it to change your mind, for example to “Text only”. You can turn it off under **Settings › Edit**.
-- `⌘V` pastes images from the clipboard, such as a screenshot, into the selected topic. If it already has an image, a new subtopic is created.
+- `⌘V` pastes images from the clipboard, such as a screenshot, into the selected topic. If it already has an image, a new subtopic is created. Image files copied in Finder, Explorer or a file manager are pasted as images too; with several files, each gets its own subtopic.
 - `⇧⌘D` duplicates the topic with its branch.
 - `⌘D` or `⇧⌘F` opens the **Font** window, as in Word. On Windows and Linux `Ctrl+M` moves the topic one level down and `Ctrl+Shift+M` one level up; on the Mac `⌘M` minimizes the window to the Dock.
 - **Format painter** (Home › Clipboard, `⇧⌘C` and `⇧⌘V`): pick up the format of one topic and apply it to others. Double-click the brush to keep it active for several targets. **Set as default format** (right-click the topic) gives this format to all new topics, in this map and in new maps.

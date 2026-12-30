@@ -1,0 +1,21 @@
+[package]
+name = "mindfrei-native-crash"
+description = "Mindfrei: Absturzbericht auch bei Abstürzen in Grafiktreibern und Systembibliotheken"
+version.workspace = true
+# wie das Vorbild craft-native-crash
+edition = "2024"
+license.workspace = true
+repository.workspace = true
+
+[target.'cfg(any(target_os = "linux", target_os = "macos", target_os = "freebsd"))'.dependencies]
+libc = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_Storage_FileSystem", "Win32_System_Diagnostics_Debug", "Win32_System_IO", "Win32_System_Kernel", "Win32_System_LibraryLoader", "Win32_System_SystemInformation", "Win32_System_Threading"] }
+
+[dev-dependencies]
+tempfile = "3"
+
+# Signale und die Ausnahmen von Windows gibt es nur über unsichere Aufrufe: erlaubt nur in unix.rs und windows.rs
+[lints.rust]
+unsafe_code = "deny"

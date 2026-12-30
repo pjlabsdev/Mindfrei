@@ -13,6 +13,7 @@ repository = "https://github.com/pjlabsdev/Mindfrei"
 # intern
 mindfrei-core = { path = "crates/core" }
 mindfrei-mcp = { path = "crates/mcp" }
+mindfrei-native-crash = { path = "crates/native-crash" }
 mindfrei-ui-egui = { path = "crates/ui-egui" }
 # extern
 eframe = { version = "0.38", default-features = false, features = ["accesskit", "clipboard", "default_fonts", "glow", "links", "persistence", "system_fonts"] }

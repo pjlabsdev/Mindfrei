@@ -35,7 +35,7 @@ fn put(text: &str, html: &str) -> Result<(), String> {
 }
 
 #[cfg(all(not(test), not(target_arch = "wasm32")))]
-fn board<T>(f: impl FnOnce(&mut arboard::Clipboard) -> Result<T, arboard::Error>) -> Result<T, String> {
+pub(super) fn board<T>(f: impl FnOnce(&mut arboard::Clipboard) -> Result<T, arboard::Error>) -> Result<T, String> {
     use std::cell::RefCell;
     thread_local! {
         // unter Linux gehört der Inhalt dem Programm: Er bleibt nur, solange es die Zwischenablage offen hält

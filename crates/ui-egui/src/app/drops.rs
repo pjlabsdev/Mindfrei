@@ -99,17 +99,7 @@ impl Mindfrei {
         match files.as_slice() {
             [] => {}
             [one] => self.attach(id, one),
-            _ => {
-                let names: Vec<_> = files.iter().map(|p| p.to_string_lossy()).collect();
-                if let Some(v) = self.exec("node.addFiles", json!({"id": id, "files": names})) {
-                    self.center_on = Some(self.s.sel);
-                    self.status = crate::i18n::trf("{} Dateien hinzugefügt", &[&v["ids"].as_array().map_or(0, Vec::len)]);
-                    let failed: Vec<&str> = v["failed"].as_array().into_iter().flatten().filter_map(|f| f.as_str()).collect();
-                    if !failed.is_empty() {
-                        self.failed(&crate::i18n::trf("Diese Bilder ließen sich nicht lesen: {}", &[&failed.join(", ")]));
-                    }
-                }
-            }
+            _ => self.add_files(id, &files),
         }
         #[cfg(not(target_arch = "wasm32"))]
         if !maps.is_empty() {
@@ -117,6 +107,18 @@ impl Mindfrei {
         }
         #[cfg(target_arch = "wasm32")]
         let _ = maps;
+    }
+
+    /// Mehrere Dateien: je ein Unterpunkt von `id`.
+    pub(super) fn add_files(&mut self, id: NodeId, files: &[PathBuf]) {
+        let names: Vec<_> = files.iter().map(|p| p.to_string_lossy()).collect();
+        let Some(v) = self.exec("node.addFiles", json!({"id": id, "files": names})) else { return };
+        self.center_on = Some(self.s.sel);
+        self.status = crate::i18n::trf("{} Dateien hinzugefügt", &[&v["ids"].as_array().map_or(0, Vec::len)]);
+        let failed: Vec<&str> = v["failed"].as_array().into_iter().flatten().filter_map(|f| f.as_str()).collect();
+        if !failed.is_empty() {
+            self.failed(&crate::i18n::trf("Diese Bilder ließen sich nicht lesen: {}", &[&failed.join(", ")]));
+        }
     }
 
     /// Eine Datei: das Bild des Themas oder ein Link darauf, der Text bleibt.
