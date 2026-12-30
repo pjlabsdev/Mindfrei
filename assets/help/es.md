@@ -114,7 +114,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 - Con un tema seleccionado, empiece a escribir para sustituir su texto. `F2` o un doble clic edita el texto existente; el doble clic selecciona además la palabra bajo el puntero.
 - `Mayús+Enter` durante la edición empieza una línea nueva dentro del tema.
 - `Enter` o `Esc` termina la escritura y conserva el texto. `⌘Z` lo deshace.
-- Al escribir, `⌘↑` y `⌘↓` saltan al inicio del párrafo y al siguiente. En Windows y Linux, como en Word: `Ctrl` con las flechas salta palabra por palabra, `Ctrl+Alt+R` escribe ®, `Ctrl+Alt+T` ™, `Ctrl+Alt+.` … y `Ctrl+Mayús+Espacio` un espacio de no separación.
+- Al escribir, `⌘↑` y `⌘↓` saltan al inicio del párrafo y al siguiente. En Windows y Linux, como en Word: `Ctrl` con las flechas salta palabra por palabra, `Ctrl+Alt+R` escribe ®, `Ctrl+Alt+T` ™, `Ctrl+Alt+.` … y `Ctrl+Mayús+Espacio` un espacio de no separación. `⇧⌘-` escribe un guion de no separación, en el que la línea no se parte. Un clic con `⌘` en el texto selecciona toda la frase. `⇧F3` cambia las mayúsculas y minúsculas de la palabra o de la selección.
 - `⌥X` (en Mac `⌃X`) convierte el número de un carácter, como `20AC`, en su carácter, aquí €, y un carácter en su número.
 - Al escribir, `⌘B` (negrita), `⌘I` (cursiva) y `⌘U` (subrayado) cambian todo el tema sin terminar la edición. `⌘K` conserva el texto y lleva al enlace.
 
@@ -324,7 +324,7 @@ Seleccione un tema o una relación. En la línea aparecen tiradores redondos; ar
 ## Fuente (pestaña Inicio)
 
 - Fuente y tamaño de fuente de los temas seleccionados. Mindfrei incluye 100 fuentes (sin serifa, con serifa, monoespaciada, manuscrita, títulos), para que los mapas se vean igual en cualquier equipo; debajo aparecen las fuentes instaladas en su equipo. El cuadro de búsqueda también encuentra «Calibri» o «Arial» y muestra una fuente libre con los mismos anchos. En el cuadro de tamaño puede escribir cualquier número de 1 a 400, también 11,5. El mismo cuadro con su lista está en la minibarra sobre el tema seleccionado, en la ventana **Fuente** y en el panel **Propiedades** de la derecha. Al principio de la lista están las cinco fuentes elegidas más recientemente. Con las teclas de flecha se recorre la lista e Intro aplica la elección; el mapa muestra la fuente antes. Si los temas seleccionados tienen fuentes o tamaños distintos, el cuadro queda vacío hasta que elija algo para todos.
-- `⇧⌘>` y `⇧⌘<` agrandan o reducen la fuente un paso; `⌘]` y `⌘[` en 1 punto.
+- `⇧⌘>` y `⇧⌘<` agrandan o reducen la fuente un paso; `⌘9` y `⌘8` en 1 punto, igual que `⌘]` y `⌘[`.
 - Negrita `⌘B`, cursiva `⌘I`, subrayado `⌘U`, subrayar solo palabras `⇧⌘W`, tachado; doble tachado en la ventana **Fuente**.
 - Color de fuente y resaltado (color de relleno del tema, también «Sin color»).
 - **Cambiar mayúsculas y minúsculas:** tipo oración, minúsculas, MAYÚSCULAS, Primera Letra En Mayúscula, invertir.
@@ -636,7 +636,7 @@ Si la nube ha creado una copia en conflicto, Mindfrei ofrece combinarla. Si el *
 
 - **PDF:** PDF vectorial en el tamaño de papel elegido, con cajetín; se conservan disposición, colores, fuentes e imágenes. Los títulos, niveles y textos alternativos siguen siendo legibles para lectores de pantalla.
 - **Imágenes:** PNG (nítido, con transparencia), JPEG, SVG (ampliable sin límite), WebP, TIFF, BMP, GIF, EPS y PostScript.
-- **Office:** Word (esquema con títulos, notas y tareas), Excel (lista de todos los temas, cada tabla en su propia hoja, diagrama de Gantt con barras que siguen las fechas o tablero Kanban), PowerPoint (diapositiva de título, imagen del mapa, una diapositiva por tema principal o sus propias diapositivas). La negrita, la cursiva, las líneas, los colores, la fuente y el tamaño que haya dado a un tema aparecen también en Word, PowerPoint, Excel y en la página HTML.
+- **Office:** Word (esquema con títulos, notas y tareas), Excel (lista de todos los temas, cada tabla en su propia hoja, diagrama de Gantt con barras que siguen las fechas o tablero Kanban), PowerPoint (diapositiva de título, imagen del mapa, una diapositiva por tema principal o sus propias diapositivas). La negrita, la cursiva, las líneas, los colores, la fuente y el tamaño que haya dado a un tema aparecen también en Word, PowerPoint, Excel y en la página HTML. Las etiquetas que añade Mindfrei (por ejemplo «Responsable») aparecen en Word, Excel y HTML en el idioma de la interfaz; el texto se revisa en el idioma del corrector ortográfico.
 - **Otros programas de mapas mentales:** XMind, MindManager, Freeplane/FreeMind, KityMinder. Con XMind y MindManager se conservan la negrita, la cursiva, las líneas, los colores, la fuente y el tamaño de los temas.
 - **Más:** página web (HTML, desplegable), Markdown, OPML, texto, JSON, calendario (.ics), tareas (.csv), Evernote (.enex).
 - **Exportar rama:** solo los temas seleccionados con sus subtemas (alcance **Rama seleccionada**).
@@ -686,7 +686,7 @@ Debajo de la vista previa puede ampliar y reducir la hoja, mostrarla al ancho de
 ## Buscar y reemplazar
 
 - `⌘F` pone el cursor en el cuadro de búsqueda a la derecha de la cinta. Las coincidencias se resaltan mientras escribe; `Enter` salta a la siguiente. La lista de la izquierda muestra todas las coincidencias, también las de notas, tablas y comentarios; un clic lleva hasta ellas. Las comillas rectas, `'` y los espacios encuentran también su forma tipográfica: `"sol"` encuentra también «sol».
-- `⌘H` abre **Buscar y reemplazar**. La ventana sigue abierta mientras trabaja en el mapa. **Buscar siguiente** muestra la siguiente coincidencia; **Reemplazar** cambia el tema seleccionado y continúa. **Solo palabras completas** encuentra «sol», pero no «solar». `⇧F4` busca la siguiente coincidencia sin la ventana. Con **Usar patrones de búsqueda (expresiones regulares)**, `\d+` encuentra cualquier número y `$1` en el reemplazo inserta lo que encontró el primer paréntesis. La pestaña **Buscar** de la misma ventana solo busca, como en Word.
+- `⌘H` abre **Buscar y reemplazar**. La ventana sigue abierta mientras trabaja en el mapa. **Buscar siguiente** muestra la siguiente coincidencia; **Reemplazar** cambia el tema seleccionado y continúa. **Solo palabras completas** encuentra «sol», pero no «solar». Sin **Coincidir mayúsculas y minúsculas**, un reemplazo escrito en minúsculas sigue al texto encontrado: al reemplazar «casa» por «patio», «Casa» pasa a «Patio» y «CASA» a «PATIO». `⇧F4` busca la siguiente coincidencia sin la ventana. Con **Usar patrones de búsqueda (expresiones regulares)**, `\d+` encuentra cualquier número y `$1` en el reemplazo inserta lo que encontró el primer paréntesis. La pestaña **Buscar** de la misma ventana solo busca, como en Word.
 
 ## Ortografía
 

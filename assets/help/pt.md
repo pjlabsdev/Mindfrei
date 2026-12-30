@@ -114,7 +114,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 - Com um tópico selecionado, basta digitar para substituir o texto. `F2` ou um clique duplo edita o texto existente; o clique duplo também seleciona a palavra sob o ponteiro.
 - `Shift+Enter` durante a edição inicia uma nova linha dentro do tópico.
 - `Enter` ou `Esc` encerra a digitação e mantém o texto. `⌘Z` o desfaz.
-- Ao digitar, `⌘↑` e `⌘↓` saltam para o início do parágrafo e para o próximo. No Windows e no Linux, como no Word: `Ctrl` com as setas salta palavra por palavra, `Ctrl+Alt+R` escreve ®, `Ctrl+Alt+T` ™, `Ctrl+Alt+.` … e `Ctrl+Shift+Espaço` um espaço não separável.
+- Ao digitar, `⌘↑` e `⌘↓` saltam para o início do parágrafo e para o próximo. No Windows e no Linux, como no Word: `Ctrl` com as setas salta palavra por palavra, `Ctrl+Alt+R` escreve ®, `Ctrl+Alt+T` ™, `Ctrl+Alt+.` … e `Ctrl+Shift+Espaço` um espaço não separável. `⇧⌘-` escreve um hífen não separável, em que a linha não quebra. Um clique com `⌘` no texto seleciona a frase inteira. `⇧F3` alterna maiúsculas e minúsculas da palavra ou da seleção.
 - `⌥X` (no Mac `⌃X`) transforma o número de um caractere, como `20AC`, no caractere, aqui €, e um caractere no seu número.
 - Ao escrever, `⌘B` (negrito), `⌘I` (itálico) e `⌘U` (sublinhado) alteram o tópico inteiro sem terminar a edição. `⌘K` mantém o texto e leva ao link.
 
@@ -324,7 +324,7 @@ Selecione um tópico ou uma relação. Aparecem alças redondas na linha; arrast
 ## Fonte (guia Página Inicial)
 
 - Fonte e tamanho da fonte dos tópicos selecionados. O Mindfrei traz 100 fontes (sem serifa, com serifa, monoespaçada, manuscrita, títulos), para que os mapas tenham a mesma aparência em qualquer computador; abaixo delas aparecem as fontes instaladas no seu computador. O campo de pesquisa também encontra “Calibri” ou “Arial” e mostra uma fonte livre com as mesmas larguras. No campo de tamanho, digite qualquer número de 1 a 400, inclusive 11,5. O mesmo campo com a lista está na minibarra acima do tópico selecionado, na janela **Fonte** e no painel **Propriedades** à direita. No topo da lista estão as cinco fontes escolhidas por último. As teclas de seta percorrem a lista e Enter aplica a escolha; o mapa já mostra a fonte antes. Se os tópicos selecionados tiverem fontes ou tamanhos diferentes, o campo fica vazio até você escolher algo para todos.
-- `⇧⌘>` e `⇧⌘<` aumentam ou diminuem a fonte um passo; `⌘]` e `⌘[` em 1 ponto.
+- `⇧⌘>` e `⇧⌘<` aumentam ou diminuem a fonte um passo; `⌘9` e `⌘8` em 1 ponto, assim como `⌘]` e `⌘[`.
 - Negrito `⌘B`, itálico `⌘I`, sublinhado `⌘U`, sublinhar só as palavras `⇧⌘W`, tachado; tachado duplo na janela **Fonte**.
 - Cor da fonte e realce (cor de preenchimento do tópico, também “Sem cor”).
 - **Maiúsculas e minúsculas:** primeira letra da frase, minúsculas, MAIÚSCULAS, Primeira Letra De Cada Palavra, alternar.
@@ -636,7 +636,7 @@ Se a nuvem criou uma cópia em conflito, o Mindfrei oferece mesclá-la. Se o **S
 
 - **PDF:** PDF vetorial no tamanho de papel escolhido, com carimbo; layout, cores, fontes e imagens são mantidos. Títulos, níveis e textos alternativos continuam legíveis para leitores de tela.
 - **Imagens:** PNG (nítido, com transparência), JPEG, SVG (ampliável sem limite), WebP, TIFF, BMP, GIF, EPS e PostScript.
-- **Office:** Word (esquema com títulos, notas e tarefas), Excel (lista de todos os tópicos, cada tabela em sua própria planilha, gráfico de Gantt com barras que acompanham as datas ou quadro Kanban), PowerPoint (slide de título, imagem do mapa, um slide por tópico principal ou seus próprios slides). Negrito, itálico, linhas, cores, fonte e tamanho que você deu a um tópico também aparecem no Word, no PowerPoint, no Excel e na página HTML.
+- **Office:** Word (esquema com títulos, notas e tarefas), Excel (lista de todos os tópicos, cada tabela em sua própria planilha, gráfico de Gantt com barras que acompanham as datas ou quadro Kanban), PowerPoint (slide de título, imagem do mapa, um slide por tópico principal ou seus próprios slides). Negrito, itálico, linhas, cores, fonte e tamanho que você deu a um tópico também aparecem no Word, no PowerPoint, no Excel e na página HTML. Os rótulos que o Mindfrei acrescenta (por exemplo “Responsável”) aparecem no Word, no Excel e em HTML no idioma da interface; o texto é revisado no idioma do corretor ortográfico.
 - **Outros programas de mapas mentais:** XMind, MindManager, Freeplane/FreeMind, KityMinder. Com o XMind e o MindManager, negrito, itálico, linhas, cores, fonte e tamanho dos tópicos vêm junto.
 - **Mais:** página web (HTML, expansível), Markdown, OPML, texto, JSON, calendário (.ics), tarefas (.csv), Evernote (.enex).
 - **Exportar ramo:** apenas os tópicos selecionados com seus subtópicos (abrangência **Ramo selecionado**).
@@ -686,7 +686,7 @@ Abaixo da pré-visualização você amplia e reduz a folha, mostra a largura da 
 ## Localizar e substituir
 
 - `⌘F` coloca o cursor na caixa de pesquisa à direita da faixa de opções. As ocorrências são destacadas enquanto você digita; `Enter` vai para a próxima. A lista à esquerda mostra todas as ocorrências, também as de notas, tabelas e comentários; um clique leva até elas. Aspas retas, `'` e espaços encontram também a forma tipográfica: `"sol"` encontra também “sol”.
-- `⌘H` abre **Localizar e substituir**. A janela continua aberta enquanto você trabalha no mapa. **Localizar seguinte** mostra o próximo resultado; **Substituir** altera o tópico selecionado e continua. **Localizar apenas palavras inteiras** encontra “sol”, mas não “solar”. `⇧F4` vai para o próximo resultado sem a janela. Com **Usar padrões de pesquisa (expressões regulares)**, `\d+` encontra qualquer número e `$1` na substituição insere o que o primeiro parêntese encontrou. A guia **Localizar** da mesma janela só procura, como no Word.
+- `⌘H` abre **Localizar e substituir**. A janela continua aberta enquanto você trabalha no mapa. **Localizar seguinte** mostra o próximo resultado; **Substituir** altera o tópico selecionado e continua. **Localizar apenas palavras inteiras** encontra “sol”, mas não “solar”. Sem **Diferenciar maiúsculas e minúsculas**, uma substituição digitada em minúsculas segue o texto encontrado: ao substituir “casa” por “pátio”, “Casa” vira “Pátio” e “CASA” vira “PÁTIO”. `⇧F4` vai para o próximo resultado sem a janela. Com **Usar padrões de pesquisa (expressões regulares)**, `\d+` encontra qualquer número e `$1` na substituição insere o que o primeiro parêntese encontrou. A guia **Localizar** da mesma janela só procura, como no Word.
 
 ## Ortografia
 

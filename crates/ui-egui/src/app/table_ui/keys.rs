@@ -1,7 +1,7 @@
 //! Tasten in Tabellen: wie in Word, solange die Einfügemarke oder eine Markierung darin steht.
 
 use super::cells::cell_field;
-use crate::app::shortcuts::word::{next_case, OUTLINE};
+use crate::app::shortcuts::word::{next_case, one_point, OUTLINE};
 use super::*;
 
 /// Befehle des Registers Start, die in einer Tabelle für die Zellen gelten.
@@ -52,6 +52,9 @@ impl Mindfrei {
             if consume(cmd, k) {
                 return self.run(id);
             }
+        }
+        if let Some(id) = one_point(ctx) {
+            return self.run(id);
         }
         for (m, k, id) in [
             (cmd, Key::OpenBracket, "font.smallerPt"),

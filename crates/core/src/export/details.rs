@@ -8,10 +8,7 @@ pub fn readable(key: &str, value: &str) -> String {
     let v = value.trim();
     match key {
         TASK_PROGRESS => format!("{} %", v.trim_end_matches('%').trim_end()),
-        TASK_START | TASK_END => match normalize_date(v) {
-            Some(iso) => format!("{}.{}.{}", &iso[8..10], &iso[5..7], &iso[..4]),
-            None => v.to_string(),
-        },
+        TASK_START | TASK_END => normalize_date(v).map_or_else(|| v.to_string(), |iso| crate::office::date(&iso)),
         _ => v.to_string(),
     }
 }
@@ -20,6 +17,8 @@ pub fn readable(key: &str, value: &str) -> String {
 pub fn has_details(n: &Node) -> bool {
     !n.note.trim().is_empty() || n.link.is_some() || !rest(n, false).is_empty()
 }
+
+const ATTACHMENT: &str = "Anhang";
 
 /// Kommentare, Anhänge und eigene Attribute als (Bezeichnung, Inhalt); mit `tasks` auch Aufgabe und Tags.
 pub fn rest(n: &Node, tasks: bool) -> Vec<(String, String)> {
@@ -32,10 +31,15 @@ pub fn rest(n: &Node, tasks: bool) -> Vec<(String, String)> {
         }
     }
     v.extend(n.attributes.iter().filter(|(k, _)| k == COMMENT).cloned());
-    v.extend(crate::more::attachments(n).into_iter().map(|(name, _)| ("Anhang".to_string(), name)));
+    v.extend(crate::more::attachments(n).into_iter().map(|(name, _)| (ATTACHMENT.to_string(), name)));
     v.extend(n.attributes.iter().filter(|(k, _)| k != COMMENT && k != TAGS && !TASK_KEYS.contains(&k.as_str())).cloned());
     v.retain(|(_, t)| !t.trim().is_empty());
     v
+}
+
+/// Bezeichnung aus [`rest`] in der Sprache der Oberfläche; Namen eigener Attribute bleiben, wie sie sind.
+pub(crate) fn named(k: String) -> String {
+    if k == COMMENT || k == ATTACHMENT { crate::office::word(&k) } else { k }
 }
 
 /// Alles im Wortlaut, beginnend mit Notiz und Link.

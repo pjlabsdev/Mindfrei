@@ -15,10 +15,10 @@ pub(super) fn sheet(book: &mut Book, map: &Map, plan: Option<&Plan>, tables: &Ha
     let ids = map.preorder();
     let depths: Vec<usize> = ids.iter().map(|&i| map.depth(i)).collect();
     let levels = depths.iter().copied().max().unwrap_or(0).min(MAX_LEVELS);
-    let mut head: Vec<String> = vec!["Ebene".into(), "Nr.".into()];
-    head.extend((0..=levels).map(|d| if d == 0 { "Zentrales Thema".into() } else { format!("Ebene {d}") }));
+    let mut head: Vec<String> = vec![word("Ebene"), word("Nr.")];
+    head.extend((0..=levels).map(|d| if d == 0 { word("Zentrales Thema") } else { format!("{} {d}", word("Ebene")) }));
     let base = head.len();
-    head.extend(["Notiz", "Link", TASK_START, TASK_END, TASK_OWNER, TASK_PROGRESS, "Tags", "Weiteres"].map(String::from));
+    head.extend(["Notiz", "Link", TASK_START, TASK_END, TASK_OWNER, TASK_PROGRESS, "Tags", "Weiteres"].map(word));
     let relations = Relations::new(map, ids.iter().enumerate().map(|(i, &id)| (id, i + 2)).collect());
     for (c, h) in head.iter().enumerate() {
         s.text(book, 1, c, h, &HEAD);
@@ -59,6 +59,7 @@ pub(super) fn sheet(book: &mut Book, map: &Map, plan: Option<&Plan>, tables: &Ha
 /// Link des Punkts; Adressen im Netz lassen sich in Excel anklicken.
 pub(super) fn put_link(s: &mut Sheet, book: &mut Book, r: usize, c: usize, n: &Node, style: &Style) {
     let link = n.link.as_deref().unwrap_or("");
-    s.text(book, r, c, link, &Style { link: sheet::web_link(link).is_some(), ..*style });
+    let web = crate::links::address(link).is_some_and(|u| sheet::web_link(&u).is_some());
+    s.text(book, r, c, link, &Style { link: web, ..*style });
     s.link(r, c, link);
 }

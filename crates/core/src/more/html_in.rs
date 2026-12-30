@@ -109,7 +109,7 @@ pub fn from_html(html: &str, title: &str) -> Map {
             let t = text.split_whitespace().collect::<Vec<_>>().join(" ");
             let t = decode_entities(t.trim_matches(['|', ' ']));
             // die Fußzeile des eigenen Exports gehört zu keinem Punkt
-            if !t.trim().is_empty() && t != crate::export::HTML_FOOT {
+            if !t.trim().is_empty() && !crate::office::NAMES[6].contains(&t.as_str()) {
                 out.push_str(&format!("{NOTE}{t}\n"));
             }
         }
@@ -133,7 +133,11 @@ pub fn from_html(html: &str, title: &str) -> Map {
                         let x = decode_entities(&x.split_whitespace().collect::<Vec<_>>().join(" "));
                         match x.strip_prefix(EXTRA_TAG) {
                             Some(tag) => tags.push(tag.to_string()),
-                            None => x.split(" · ").for_each(|l| out.push_str(&format!("{NOTE}{l}\n"))),
+                            None => x.split(" · ").for_each(|l| {
+                                // Bezeichnungen stehen im Export in der Sprache der Oberfläche
+                                let own = l.split_once(": ").and_then(|(k, v)| Some(format!("{}: {v}", crate::office::known(k)?)));
+                                out.push_str(&format!("{NOTE}{}\n", own.as_deref().unwrap_or(l)));
+                            }),
                         }
                     }
                     if !tags.is_empty() {
@@ -219,6 +223,14 @@ pub fn from_html(html: &str, title: &str) -> Map {
             } else if tag.contains("class=\"note\"") {
                 flush(&mut out, &mut prefix, &mut text);
                 prefix = Some(NOTE.into());
+                // „<b>Comment:</b> …“ aus dem eigenen Export
+                if let Some((k, _)) = html[end..].strip_prefix("<b>").and_then(|t| t.split_once(":</b>")) {
+                    if let Some(own) = crate::office::known(k) {
+                        text.push_str(&format!("{own}:"));
+                        i = end + "<b>:</b>".len() + k.len();
+                        continue;
+                    }
+                }
             } else if name == "span" && (tag.contains("\"tag\"") || tag.contains("\"task\"")) {
                 // in einem Punkt eine eigene Angabe, sonst nur ein Wort
                 if prefix.as_deref().is_some_and(|p| p != NOTE) && !closing {

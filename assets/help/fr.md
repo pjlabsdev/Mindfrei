@@ -114,7 +114,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 - Sujet sélectionné, commencez à taper pour remplacer son texte. `F2` ou un double-clic modifie le texte existant ; le double-clic sélectionne aussi le mot sous le pointeur.
 - `Maj+Enter` pendant la saisie commence une nouvelle ligne dans le sujet.
 - `Enter` ou `Esc` termine la saisie et garde le texte. `⌘Z` l’annule.
-- Pendant la saisie, `⌘↑` et `⌘↓` vont au début du paragraphe et au suivant. Sous Windows et Linux comme dans Word : `Ctrl` avec les flèches avance mot par mot, `Ctrl+Alt+R` écrit ®, `Ctrl+Alt+T` ™, `Ctrl+Alt+.` … et `Ctrl+Maj+Espace` une espace insécable.
+- Pendant la saisie, `⌘↑` et `⌘↓` vont au début du paragraphe et au suivant. Sous Windows et Linux comme dans Word : `Ctrl` avec les flèches avance mot par mot, `Ctrl+Alt+R` écrit ®, `Ctrl+Alt+T` ™, `Ctrl+Alt+.` … et `Ctrl+Maj+Espace` une espace insécable. `⇧⌘-` écrit un trait d’union insécable, où la ligne ne se coupe pas. Un clic avec `⌘` dans le texte sélectionne toute la phrase. `⇧F3` modifie la casse du mot ou de la sélection.
 - `⌥X` (sur Mac `⌃X`) transforme le numéro d’un caractère, comme `20AC`, en caractère, ici €, et un caractère en son numéro.
 - Pendant la saisie, `⌘B` (gras), `⌘I` (italique) et `⌘U` (souligné) modifient tout le sujet sans terminer la saisie. `⌘K` conserve le texte et mène au lien.
 
@@ -324,7 +324,7 @@ Sélectionnez un sujet ou une relation. Des poignées rondes apparaissent sur la
 ## Police (onglet Accueil)
 
 - Police et taille de police des sujets sélectionnés. Mindfrei fournit 100 polices (sans empattement, avec empattement, chasse fixe, manuscrite, titres), pour que les cartes aient le même aspect sur tous les ordinateurs ; les polices installées sur votre ordinateur figurent en dessous. Le champ de recherche trouve aussi « Calibri » ou « Arial » et propose une police libre de mêmes largeurs. Dans le champ de taille, saisissez n’importe quel nombre de 1 à 400, y compris 11,5. Le même champ avec sa liste se trouve dans la mini-barre au-dessus du sujet sélectionné, dans la fenêtre **Police** et dans le volet **Propriétés** à droite. Les cinq dernières polices choisies se trouvent en haut de la liste. Les touches fléchées parcourent la liste et Entrée valide le choix ; la carte montre déjà la police. Si les sujets sélectionnés ont des polices ou des tailles différentes, le champ reste vide jusqu’à ce que vous choisissiez une valeur pour tous.
-- `⇧⌘>` et `⇧⌘<` agrandissent ou réduisent la police d’un cran ; `⌘]` et `⌘[` d’un point.
+- `⇧⌘>` et `⇧⌘<` agrandissent ou réduisent la police d’un cran ; `⌘9` et `⌘8` d’un point, tout comme `⌘]` et `⌘[`.
 - Gras `⌘B`, italique `⌘I`, souligné `⌘U`, souligner les mots seulement `⇧⌘W`, barré ; barré double dans la fenêtre **Police**.
 - Couleur de police et surlignage (couleur de remplissage du sujet, aussi « Aucune couleur »).
 - **Modifier la casse :** majuscule en début de phrase, minuscules, MAJUSCULES, Première Lettre Des Mots En Majuscule, inverser.
@@ -636,7 +636,7 @@ Si le cloud a créé une copie en conflit, Mindfrei propose de la fusionner. Si 
 
 - **PDF :** PDF vectoriel au format de papier choisi, avec cartouche ; disposition, couleurs, polices et images sont conservées. Titres, niveaux et textes de remplacement restent lisibles pour les lecteurs d’écran.
 - **Images :** PNG (net, avec transparence), JPEG, SVG (agrandissable à volonté), WebP, TIFF, BMP, GIF, EPS et PostScript.
-- **Office :** Word (plan avec titres, notes et tâches), Excel (liste de tous les sujets, chaque tableau sur sa propre feuille, diagramme de Gantt dont les barres suivent les dates, ou tableau Kanban), PowerPoint (diapositive de titre, image de la carte, une diapositive par sujet principal ou vos propres diapositives). Le gras, l’italique, les lignes, les couleurs, la police et la taille donnés à un sujet se retrouvent aussi dans Word, PowerPoint, Excel et sur la page HTML.
+- **Office :** Word (plan avec titres, notes et tâches), Excel (liste de tous les sujets, chaque tableau sur sa propre feuille, diagramme de Gantt dont les barres suivent les dates, ou tableau Kanban), PowerPoint (diapositive de titre, image de la carte, une diapositive par sujet principal ou vos propres diapositives). Le gras, l’italique, les lignes, les couleurs, la police et la taille donnés à un sujet se retrouvent aussi dans Word, PowerPoint, Excel et sur la page HTML. Les libellés que Mindfrei ajoute lui-même (par exemple « Responsable ») apparaissent dans Word, Excel et HTML dans la langue de l’interface ; le texte est vérifié dans la langue du correcteur orthographique.
 - **Autres logiciels de cartes mentales :** XMind, MindManager, Freeplane/FreeMind, KityMinder. Avec XMind et MindManager, le gras, l’italique, les lignes, les couleurs, la police et la taille des sujets sont conservés.
 - **Autres :** page web (HTML, dépliable), Markdown, OPML, texte, JSON, calendrier (.ics), tâches (.csv), Evernote (.enex).
 - **Exporter la branche :** seulement les sujets sélectionnés avec leurs sous-sujets (étendue **Branche sélectionnée**).
@@ -686,7 +686,7 @@ Sous l’aperçu, vous agrandissez et réduisez la feuille, l’affichez en larg
 ## Rechercher et remplacer
 
 - `⌘F` place le curseur dans la zone de recherche à droite du ruban. Les résultats sont surlignés pendant la saisie ; `Enter` passe au suivant. La liste à gauche montre toutes les occurrences, y compris dans les notes, les tableaux et les commentaires ; un clic vous y conduit. Les guillemets droits, `'` et les espaces trouvent aussi leur forme typographique : `"port"` trouve aussi « port ».
-- `⌘H` ouvre **Rechercher et remplacer**. La fenêtre reste ouverte pendant que vous travaillez sur la carte. **Rechercher le suivant** affiche le résultat suivant, **Remplacer** modifie le sujet sélectionné et continue. **Mot entier** trouve « port », mais pas « porte ». `⇧F4` passe au résultat suivant sans la fenêtre. Avec **Utiliser des motifs de recherche (expressions régulières)**, `\d+` trouve n’importe quel nombre et `$1` dans le remplacement insère ce que la première parenthèse a trouvé. L’onglet **Rechercher** de la même fenêtre se contente de chercher, comme dans Word.
+- `⌘H` ouvre **Rechercher et remplacer**. La fenêtre reste ouverte pendant que vous travaillez sur la carte. **Rechercher le suivant** affiche le résultat suivant, **Remplacer** modifie le sujet sélectionné et continue. **Mot entier** trouve « port », mais pas « porte ». Sans **Respecter la casse**, un remplacement saisi en minuscules suit le texte trouvé : en remplaçant « maison » par « cour », « Maison » devient « Cour » et « MAISON » devient « COUR ». `⇧F4` passe au résultat suivant sans la fenêtre. Avec **Utiliser des motifs de recherche (expressions régulières)**, `\d+` trouve n’importe quel nombre et `$1` dans le remplacement insère ce que la première parenthèse a trouvé. L’onglet **Rechercher** de la même fenêtre se contente de chercher, comme dans Word.
 
 ## Orthographe
 

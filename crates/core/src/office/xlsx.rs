@@ -28,7 +28,7 @@ mod tests;
 
 /// Excel: eine Zeile je Punkt – Ebene, Nummer, Text eingerückt in Spalten, Notiz, Link, Aufgabe, Tags.
 pub fn xlsx(map: &Map) -> R<Vec<u8>> {
-    xlsx_pages(&[("Mindmap".to_string(), map)])
+    xlsx_pages(&[(word("Mindmap"), map)])
 }
 
 /// Excel mit einem Arbeitsblatt je Seite.
@@ -91,7 +91,7 @@ fn workbook_on(map: &Map, sel: &Selection, today: i64) -> R<Vec<u8>> {
         };
         let (part, scope) = one.apply(&map, true)?;
         let pages = crate::export::pages(&part, scope);
-        let name = |base: &str, title: &str| if pages.len() > 1 { format!("{base} – {title}") } else { base.to_string() };
+        let name = |base: &str, title: &str| if pages.len() > 1 { format!("{} – {title}", word(base)) } else { word(base) };
         for (i, (title, page)) in pages.iter().enumerate() {
             let plan = plans.iter().find(|p| p.title == *title);
             match kind {
@@ -120,7 +120,7 @@ fn workbook_on(map: &Map, sel: &Selection, today: i64) -> R<Vec<u8>> {
                 _ => {
                     listed = true;
                     let at = if list_first { i } else { book.len() };
-                    book.insert(at, if pages.len() > 1 { title } else { "Mindmap" }, Sheet::default());
+                    book.insert(at, &if pages.len() > 1 { title.clone() } else { word("Mindmap") }, Sheet::default());
                     let tables = table::sheets(&mut book, page);
                     let sheet = list::sheet(&mut book, page, plan, &tables)?;
                     book.set(at, sheet);
@@ -209,7 +209,7 @@ fn put_progress(s: &mut Sheet, book: &mut Book, r: usize, c: usize, n: &Node, st
 
 /// Kommentare, Anhänge und eigene Attribute in einer Zelle.
 fn rest(n: &Node) -> String {
-    crate::export::rest(n, false).iter().map(|(k, v)| format!("{k}: {v}")).collect::<Vec<_>>().join("\n")
+    crate::export::rest(n, false).into_iter().map(|(k, v)| format!("{}: {v}", crate::export::named(k))).collect::<Vec<_>>().join("\n")
 }
 
 /// Zahlenformate: die Datumsformate zeigt jedes Excel in seiner Sprache an.

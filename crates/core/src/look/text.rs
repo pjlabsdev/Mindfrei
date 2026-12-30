@@ -148,8 +148,7 @@ impl Caps {
     pub fn pieces(self, text: &str) -> Vec<(String, bool)> {
         let mut out: Vec<(String, bool)> = Vec::new();
         for c in text.chars() {
-            let mut up = c.to_uppercase();
-            let shown = up.next().filter(|_| up.next().is_none()).unwrap_or(c);
+            let shown = crate::engine::capital(c);
             let small = self == Caps::Small && c.is_lowercase();
             match out.last_mut() {
                 Some(p) if p.1 == small => p.0.push(shown),

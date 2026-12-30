@@ -70,8 +70,8 @@ impl Table {
         s
     }
 
-    /// Word-Tabelle (`w:tbl`) mit verbundenen Zellen, Schattierung, Rahmen und Ausrichtung.
-    pub fn docx(&self) -> String {
+    /// Word-Tabelle (`w:tbl`) mit verbundenen Zellen, Schattierung, Rahmen und Ausrichtung. `indent`: Einzug in Zwanzigstel Punkt.
+    pub fn docx(&self, indent: usize) -> String {
         let (rows, cols) = (self.rows(), self.cols());
         // Pixel in Zwanzigstel Punkt
         let twips = |px: f32| (px * 15.0).round() as i32;
@@ -88,9 +88,12 @@ impl Table {
         if let Some(a) = self.fmt.align {
             s.push_str(&format!("<w:jc w:val=\"{}\"/>", a.id()));
         }
+        if indent > 0 {
+            s.push_str(&format!("<w:tblInd w:w=\"{indent}\" w:type=\"dxa\"/>"));
+        }
         s.push_str(&format!("<w:tblCellMar><w:top w:w=\"{0}\" w:type=\"dxa\"/><w:left w:w=\"{1}\" w:type=\"dxa\"/><w:bottom w:w=\"{0}\" w:type=\"dxa\"/><w:right w:w=\"{1}\" w:type=\"dxa\"/></w:tblCellMar></w:tblPr><w:tblGrid>", twips(py), twips(px)));
         for c in 0..cols {
-            s.push_str(&format!("<w:gridCol w:w=\"{}\"/>", twips(self.fmt.width(c).unwrap_or(600.0 / cols as f32))));
+            s.push_str(&format!("<w:gridCol w:w=\"{}\"/>", twips(self.fmt.width(c).unwrap_or((600.0 - indent as f32 / 15.0).max(60.0) / cols as f32))));
         }
         s.push_str("</w:tblGrid>");
         for r in 0..rows {

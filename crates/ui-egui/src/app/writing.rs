@@ -58,6 +58,9 @@ impl Mindfrei {
                 self.run_while_writing(id);
             }
         }
+        if let Some(id) = shortcuts::word::one_point(ctx) {
+            self.run_while_writing(id);
+        }
         // AltGr meldet Windows als Strg+Alt: AltGr+M schreibt auf deutschen Tastaturen ein µ
         let types = ctx.input(|i| i.events.iter().any(|e| matches!(e, egui::Event::Text(_))));
         if (MAC || !types) && comment_key(ctx) {

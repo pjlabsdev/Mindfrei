@@ -114,7 +114,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 - Tippen Sie bei ausgewähltem Punkt einfach los, um den Text zu ersetzen. `F2` oder ein Doppelklick bearbeitet den vorhandenen Text; der Doppelklick wählt dabei das Wort unter dem Zeiger aus.
 - `Umschalt+Enter` beim Bearbeiten beginnt eine neue Zeile im Punkt.
 - `Enter` oder `Esc` beendet das Schreiben, der Text bleibt. `⌘Z` nimmt ihn zurück.
-- `⌘↑` und `⌘↓` springen beim Schreiben zum Anfang des Absatzes und zum nächsten. Unter Windows und Linux wie in Word: `Strg` mit den Pfeiltasten springt Wort für Wort, `Strg+Alt+R` schreibt ®, `Strg+Alt+T` ™, `Strg+Alt+.` … und `Strg+Umschalt+Leertaste` ein geschütztes Leerzeichen.
+- `⌘↑` und `⌘↓` springen beim Schreiben zum Anfang des Absatzes und zum nächsten. Unter Windows und Linux wie in Word: `Strg` mit den Pfeiltasten springt Wort für Wort, `Strg+Alt+R` schreibt ®, `Strg+Alt+T` ™, `Strg+Alt+.` … und `Strg+Umschalt+Leertaste` ein geschütztes Leerzeichen. `⇧⌘-` schreibt einen geschützten Bindestrich, an dem die Zeile nicht umbricht. Ein `⌘`-Klick in den Text wählt den ganzen Satz. `⇧F3` ändert die Groß- und Kleinschreibung des Worts oder der Auswahl.
 - Eine Zeichennummer wie `20AC` wird mit `⌥X` (auf dem Mac `⌃X`) zu ihrem Zeichen, hier €, und ein Zeichen zu seiner Nummer.
 - Beim Schreiben ändern `⌘B` (fett), `⌘I` (kursiv) und `⌘U` (unterstrichen) den ganzen Punkt, ohne das Schreiben zu beenden. `⌘K` übernimmt den Text und führt zum Link.
 
@@ -324,7 +324,7 @@ Wählen Sie einen Punkt oder eine Beziehung. Auf der Linie erscheinen runde Zieh
 ## Schrift (Register Start)
 
 - Schriftart und Schriftgröße für die ausgewählten Punkte. Mindfrei bringt 100 Schriften mit (serifenlos, mit Serifen, Schreibmaschine, Handschrift, Überschriften), so dass Maps auf jedem Rechner gleich aussehen; darunter stehen die Schriften, die auf Ihrem Computer installiert sind. Das Suchfeld findet auch „Calibri“ oder „Arial“ und zeigt dafür eine freie Schrift mit gleichen Breiten. In das Größenfeld können Sie jede Zahl von 1 bis 400 eintippen, auch 11,5. Dasselbe Feld mit Liste steht in der Minileiste über dem ausgewählten Punkt, im Fenster **Schriftart** und in den **Eigenschaften** rechts. Ganz oben in der Liste stehen die fünf zuletzt gewählten Schriften. Mit den Pfeiltasten gehen Sie durch die Liste, die Eingabetaste übernimmt; die Map zeigt die Schrift schon vorher. Haben die ausgewählten Punkte verschiedene Schriften oder Größen, bleibt das Feld leer, bis Sie etwas für alle wählen.
-- `⇧⌘>` und `⇧⌘<` machen die Schrift eine Stufe größer oder kleiner; `⌘]` und `⌘[` um 1 Punkt.
+- `⇧⌘>` und `⇧⌘<` machen die Schrift eine Stufe größer oder kleiner; `⌘9` und `⌘8` um 1 Punkt, ebenso `⌘]` und `⌘[`.
 - Fett `⌘B`, kursiv `⌘I`, unterstrichen `⌘U`, nur Wörter unterstrichen `⇧⌘W`, durchgestrichen; doppelt durchgestrichen im Fenster **Schriftart**.
 - Schriftfarbe und Hervorhebung (Füllfarbe des Punkts, auch „Keine Farbe“).
 - **Groß-/Kleinschreibung ändern:** Satzanfang groß, kleinbuchstaben, GROSSBUCHSTABEN, Ersten Buchstaben Groß, umkehren.
@@ -636,7 +636,7 @@ Hat die Cloud eine Konfliktkopie angelegt, bietet Mindfrei an, sie zu übernehme
 
 - **PDF:** Vektor-PDF im eingestellten Papierformat, mit Schriftkopf; Layout, Farben, Schriften und Bilder bleiben erhalten. Überschriften, Ebenen und Alternativtexte bleiben für Vorleseprogramme lesbar.
 - **Bilder:** PNG (scharf, mit Transparenz), JPEG, SVG (beliebig vergrößerbar), WebP, TIFF, BMP, GIF, EPS und PostScript.
-- **Office:** Word (Gliederung mit Überschriften, Notizen und Aufgaben), Excel (Liste aller Punkte, jede Tabelle auf einem eigenen Blatt, Gantt-Diagramm mit Balken, die den Terminen folgen, oder Kanban-Tafel), PowerPoint (Titelfolie, Bild der Map, eine Folie je Hauptast bzw. Ihre Folien). Fett, kursiv, Linien, Farben, Schriftart und Größe, die Sie einem Punkt gegeben haben, stehen auch in Word, PowerPoint und Excel und auf der HTML-Seite.
+- **Office:** Word (Gliederung mit Überschriften, Notizen und Aufgaben), Excel (Liste aller Punkte, jede Tabelle auf einem eigenen Blatt, Gantt-Diagramm mit Balken, die den Terminen folgen, oder Kanban-Tafel), PowerPoint (Titelfolie, Bild der Map, eine Folie je Hauptast bzw. Ihre Folien). Fett, kursiv, Linien, Farben, Schriftart und Größe, die Sie einem Punkt gegeben haben, stehen auch in Word, PowerPoint und Excel und auf der HTML-Seite. Bezeichnungen, die Mindfrei selbst dazuschreibt (zum Beispiel „Verantwortlich“), stehen in Word, Excel und HTML in der Sprache der Oberfläche; Word und PowerPoint prüfen den Text in der Sprache der Rechtschreibprüfung.
 - **Andere Mindmap-Programme:** XMind, MindManager, Freeplane/FreeMind, KityMinder. Bei XMind und MindManager kommen Fett, Kursiv, Linien, Farben, Schriftart und Größe der Themen mit.
 - **Weitere:** Webseite (HTML, aufklappbar), Markdown, OPML, Text, JSON, Kalender (.ics), Aufgaben (.csv), Evernote (.enex).
 - **Ast exportieren:** nur die ausgewählten Punkte mit ihren Unterpunkten (Umfang **Ausgewählter Ast**).
@@ -686,7 +686,7 @@ Unter der Vorschau vergrößern und verkleinern Sie das Blatt, zeigen es in Seit
 ## Suchen und Ersetzen
 
 - `⌘F` setzt den Cursor in das Suchfeld rechts im Menüband. Schon beim Tippen werden die Treffer markiert; `Enter` springt zum nächsten. Links steht die Liste aller Fundstellen, auch aus Notizen, Tabellen und Kommentaren; ein Klick geht dorthin. Gerade Anführungszeichen, `'` und Leerzeichen finden auch ihre typografische Form, `"so"` also auch „so“.
-- `⌘H` öffnet **Suchen und Ersetzen**. Das Fenster bleibt offen, während Sie in der Map arbeiten. **Weitersuchen** zeigt den nächsten Treffer, **Ersetzen** ändert den ausgewählten Punkt und geht weiter. **Nur ganzes Wort suchen** findet „Rad“, aber nicht „Radweg“. `⇧F4` sucht ohne Fenster weiter. Mit **Suchmuster verwenden (reguläre Ausdrücke)** findet `\d+` jede Zahl, und `$1` im Ersatz setzt ein, was die erste Klammer gefunden hat. Die Registerkarte **Suchen** im selben Fenster sucht nur, wie in Word.
+- `⌘H` öffnet **Suchen und Ersetzen**. Das Fenster bleibt offen, während Sie in der Map arbeiten. **Weitersuchen** zeigt den nächsten Treffer, **Ersetzen** ändert den ausgewählten Punkt und geht weiter. **Nur ganzes Wort suchen** findet „Rad“, aber nicht „Radweg“. Ohne **Groß-/Kleinschreibung beachten** folgt ein klein geschriebener Ersatz der Fundstelle: Wer „haus“ durch „hof“ ersetzt, bekommt aus „Haus“ „Hof“ und aus „HAUS“ „HOF“. `⇧F4` sucht ohne Fenster weiter. Mit **Suchmuster verwenden (reguläre Ausdrücke)** findet `\d+` jede Zahl, und `$1` im Ersatz setzt ein, was die erste Klammer gefunden hat. Die Registerkarte **Suchen** im selben Fenster sucht nur, wie in Word.
 
 ## Rechtschreibung
 

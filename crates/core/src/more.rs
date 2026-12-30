@@ -131,8 +131,8 @@ fn selection(s: &mut Session, ids: Vec<NodeId>) -> Result<Json> {
 const SHORT: [&str; 22] = ["dr", "prof", "mag", "ing", "nr", "st", "ca", "mio", "mrd", "bzw", "inkl", "exkl", "evtl", "ggf", "vgl", "max", "min", "tel", "str", "mr", "mrs", "vs"];
 
 /// Text in Sätze teilen. Punkte in Zahlen, Daten, Adressen und Abkürzungen („3.5“, „30. Dezember“,
-/// „z. B.“) beenden keinen.
-fn sentences(t: &str) -> Vec<String> {
+/// „z. B.“) beenden keinen. Aneinandergereiht ergeben die Teile wieder den Text.
+pub fn sentences(t: &str) -> Vec<String> {
     let c: Vec<char> = t.chars().collect();
     let (mut out, mut from) = (Vec::new(), 0);
     for i in 0..c.len() {

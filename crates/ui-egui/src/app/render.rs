@@ -189,6 +189,10 @@ pub(super) fn render_png_at(svg: &str, scale: f32) -> Result<Vec<u8>, String> {
 pub fn register_renderer() {
     engine::set_renderer(render_headless);
     engine::set_measurer(page_tools::measure_headless);
+    mindfrei_core::office::set_words(mindfrei_core::office::Words {
+        word: |s| crate::i18n::trc("Aufgabe", s).to_string(),
+        date: crate::i18n::date,
+    });
 }
 
 #[cfg(not(target_arch = "wasm32"))]

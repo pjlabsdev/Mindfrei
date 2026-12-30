@@ -98,6 +98,7 @@ fn frame(t: &Table, list: &[usize], widths: &[f32], heights: &[f32], size: f32) 
     let mut s = format!("<a:tbl><a:tblPr{}/><a:tblGrid>", if t.fmt.options.header { " firstRow=\"1\"" } else { "" });
     widths.iter().for_each(|w| s.push_str(&format!("<a:gridCol w=\"{}\"/>", emu(*w))));
     s.push_str("</a:tblGrid>");
+    let lang = language();
     for &r in list {
         s.push_str(&format!("<a:tr h=\"{}\">", emu(heights[r])));
         for c in 0..cols {
@@ -124,9 +125,9 @@ fn frame(t: &Table, list: &[usize], widths: &[f32], heights: &[f32], size: f32) 
             for p in text.split('\n') {
                 s.push_str(&format!("<a:p><a:pPr algn=\"{algn}\"/>"));
                 if p.is_empty() {
-                    s.push_str(&format!("<a:endParaRPr lang=\"de-AT\"{run}/></a:p>"));
+                    s.push_str(&format!("<a:endParaRPr lang=\"{lang}\"{run}/></a:p>"));
                 } else {
-                    s.push_str(&format!("<a:r><a:rPr lang=\"de-AT\"{run} dirty=\"0\">{color}</a:rPr><a:t>{}</a:t></a:r></a:p>", x(p)));
+                    s.push_str(&format!("<a:r><a:rPr lang=\"{lang}\"{run} dirty=\"0\">{color}</a:rPr><a:t>{}</a:t></a:r></a:p>", x(p)));
                 }
             }
             let anchor = match l.v {

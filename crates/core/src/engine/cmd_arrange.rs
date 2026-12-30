@@ -206,7 +206,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             }
             Ok(json!({}))
         }),
-        cmd!("edit.replace", "Ersetzen", ["Start", "Suchen"], Some("Cmd+H"), "{find: string, replace: string, all?: bool, matchCase?: bool, wholeWord?: bool (nur ganze Wörter), regex?: bool (find ist ein regulärer Ausdruck, $1 in replace setzt die erste Klammer ein, \\n einen Zeilenumbruch), notes?: bool} – gesperrte Themen bleiben unverändert (locked: ihre Kennungen)", always, |s, p| {
+        cmd!("edit.replace", "Ersetzen", ["Start", "Suchen"], Some("Cmd+H"), "{find: string, replace: string, all?: bool, matchCase?: bool (ohne übernimmt ein klein geschriebener Ersatz die Schreibweise der Fundstelle: Haus → Hof, HAUS → HOF), wholeWord?: bool (nur ganze Wörter), regex?: bool (find ist ein regulärer Ausdruck, $1 in replace setzt die erste Klammer ein, \\n einen Zeilenumbruch), notes?: bool} – gesperrte Themen bleiben unverändert (locked: ihre Kennungen)", always, |s, p| {
             let find = str_param(p, "find").filter(|f| !f.is_empty()).ok_or("`find` fehlt")?.to_string();
             let rep = str_param(p, "replace").unwrap_or("").to_string();
             let all = p.get("all").and_then(Json::as_bool).unwrap_or(true);

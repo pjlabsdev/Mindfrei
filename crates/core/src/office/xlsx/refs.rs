@@ -79,7 +79,7 @@ impl Relations {
     /// Köpfe der Spalten ab `c`.
     pub fn head(&self, s: &mut Sheet, book: &mut Book, c: usize) {
         for i in 0..self.columns() {
-            s.text(book, 1, c + i, &if i == 0 { "Beziehung".to_string() } else { format!("Beziehung {}", i + 1) }, &list::HEAD);
+            s.text(book, 1, c + i, &if i == 0 { word("Beziehung") } else { format!("{} {}", word("Beziehung"), i + 1) }, &list::HEAD);
             s.width(c + i, c + i, 32.0);
         }
     }
