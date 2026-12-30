@@ -89,15 +89,25 @@ impl Mindfrei {
             return true;
         }
         if let Some(t) = v["text"].as_str() {
-            self.last_copy = t.to_string();
-            if let Some(ctx) = &self.ctx {
-                if rich::copy(ctx, t, v["html"].as_str()) && crate::devlog::on() {
-                    // egui weiß davon nichts, das Protokoll sieht sonst nur dessen Aufträge
-                    devmode::note_copied(self, t);
-                }
-            }
+            self.put_out(t, v["html"].as_str());
         }
         true
+    }
+
+    /// Text in die Zwischenablage des Systems, dazu dasselbe als HTML.
+    pub(super) fn put_out(&mut self, t: &str, html: Option<&str>) {
+        self.last_copy = t.to_string();
+        if let Some(ctx) = &self.ctx {
+            if rich::copy(ctx, t, html) && crate::devlog::on() {
+                // egui weiß davon nichts, das Protokoll sieht sonst nur dessen Aufträge
+                devmode::note_copied(self, t);
+            }
+        }
+    }
+
+    /// HTML zum Text eines anderen Programms, wenn dessen Aussehen mitkommen soll.
+    pub(super) fn foreign_html(&self) -> Option<String> {
+        rich::read().filter(|_| self.beh.paste_format)
     }
 
     /// Bildpunkte eines eingebetteten oder verknüpften Bilds (Cliparts und Webadressen: keine).
@@ -195,7 +205,7 @@ impl Mindfrei {
             if t.is_empty() {
                 self.refuse(gates::name_of("edit.paste"), EMPTY);
             } else {
-                self.paste_cells(&t);
+                self.paste_cells(&t, how == Some("text"));
             }
             return;
         }

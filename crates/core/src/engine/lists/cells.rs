@@ -172,7 +172,7 @@ fn cells(html: &str, rules: &Rules) -> Option<Vec<Cell>> {
 }
 
 /// Die Tabelle, aus der `html` besteht, mit dem Format ihrer Zellen; `None`, wenn noch anderes dabei ist.
-fn table(html: &str) -> Option<Table> {
+pub fn html_table(html: &str) -> Option<Table> {
     let rules = Rules::read(html);
     let mut cells = cells(html, &rules)?;
     let rows = cells.iter().map(|c| c.row).max()? + 1;
@@ -211,7 +211,7 @@ fn table(html: &str) -> Option<Table> {
 /// Tabelle aus eingefügtem Text. `html`: derselbe Inhalt als HTML, falls die Zwischenablage ihn hat; `format`:
 /// ob das Aussehen der Zellen mitkommt.
 pub fn pasted_table(text: &str, html: Option<&str>, format: bool) -> crate::engine::Result<Table> {
-    if let Some(mut t) = html.and_then(table) {
+    if let Some(mut t) = html.and_then(html_table) {
         if !format {
             t.fmt = crate::table::TableFmt { merges: t.fmt.merges, ..Default::default() };
         }
@@ -223,7 +223,7 @@ pub fn pasted_table(text: &str, html: Option<&str>, format: bool) -> crate::engi
 /// Ob eingefügter Text Zellen einer Tabelle sind. Mehrere Absätze in einer Zelle sieht man nur im HTML, eine
 /// Liste mit Zeichen und Tabulator ist keine Tabelle.
 pub fn is_table(text: &str, html: Option<&str>) -> bool {
-    html.and_then(table).is_some_and(|t| t.rows() * t.cols() > 1) || (crate::table::is_cells(text) && !is_list(text, html))
+    html.and_then(html_table).is_some_and(|t| t.rows() * t.cols() > 1) || (crate::table::is_cells(text) && !is_list(text, html))
 }
 
 #[cfg(test)]

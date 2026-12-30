@@ -152,7 +152,7 @@ impl Mindfrei {
             }
         });
         if let Some(t) = cells {
-            self.paste_cells(&t);
+            self.paste_cells(&t, false);
         }
     }
 
@@ -191,7 +191,7 @@ impl Mindfrei {
         match clip {
             Some(egui::Event::Copy) => self.run("edit.copy"),
             Some(egui::Event::Cut) => self.run("edit.cut"),
-            Some(egui::Event::Paste(t)) => self.paste_cells(&t),
+            Some(egui::Event::Paste(t)) => self.paste_cells(&t, false),
             // Lostippen ersetzt den Inhalt der ersten Zelle
             Some(egui::Event::Text(t)) if !t.is_empty() => {
                 self.enter_cell(id, (a.0, a.1), Caret::End);
@@ -202,10 +202,6 @@ impl Mindfrei {
                 self.explain_locked(id);
             }
             _ => {}
-        }
-        // was egui::Context::copy_text braucht, erledigt `pending_copy` im nächsten Bild
-        if let Some(t) = self.pending_copy.take() {
-            ctx.copy_text(t);
         }
     }
 }

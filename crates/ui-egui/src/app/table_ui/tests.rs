@@ -183,6 +183,37 @@ fn drag_marks_cells_and_keys_act_on_them() {
 }
 
 #[test]
+fn copied_cells_keep_their_look() {
+    let mut u = Ui::new(json!([["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"]]));
+    u.app.exec("table.format", json!({"id": u.id, "row": 1, "col": 0, "italic": true}));
+    u.app.exec("table.fill", json!({"id": u.id, "row": 1, "col": 1, "color": "#ffff00"}));
+    u.app.select_cells(u.id, (1, 0), (1, 1));
+    u.frame(vec![Event::Copy], Modifiers::NONE);
+    u.frames(2);
+    assert_eq!(u.copied, "4\t5");
+    let html = super::super::clipboard_ui::last_html().unwrap();
+    assert!(html.contains("font-style:italic") && html.contains("#ffff00") && !html.contains(">6<"), "{html}");
+    u.app.select_cells(u.id, (2, 1), (2, 1));
+    u.frame(vec![Event::Paste("4\t5\r\n".into())], Modifiers::NONE);
+    u.frames(2);
+    let t = u.table();
+    assert_eq!(t.cells[2], ["7", "4", "5"]);
+    assert!(t.fmt.look(2, 1, 3, 3).italic && t.fmt.fill(2, 2) == Some("#ffff00"));
+
+    // aus einem anderen Programm; „Nur Text“ lässt das Format der Zellen am Ziel
+    super::super::clipboard_ui::set_html(Some("<table><tr><td style=\"text-decoration:underline\">x</td><td>y</td></tr></table>"));
+    u.app.select_cells(u.id, (0, 0), (0, 0));
+    u.frame(vec![Event::Paste("x\ty".into())], Modifiers::NONE);
+    u.frames(2);
+    assert!(u.table().fmt.look(0, 0, 3, 3).underline);
+    u.app.select_cells(u.id, (1, 0), (1, 0));
+    u.app.paste_cells("x\ty", true);
+    let look = u.table().fmt.look(1, 0, 3, 3);
+    assert!(look.italic && !look.underline);
+    super::super::clipboard_ui::set_html(None);
+}
+
+#[test]
 fn dragging_a_line_sets_the_width_in_one_step() {
     let mut u = Ui::new(json!([["Vollkornbrot", "Preis in Euro"], ["Milch", "2"]]));
     let before = drawn(&u);

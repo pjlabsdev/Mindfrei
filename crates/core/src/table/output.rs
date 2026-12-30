@@ -5,6 +5,11 @@ use crate::mm::escape;
 
 impl Table {
     pub fn html(&self) -> String {
+        self.html_of(Merge { row: 0, col: 0, rows: self.rows(), cols: self.cols() })
+    }
+
+    /// Nur diese Zellen, so wie sie in der ganzen Tabelle aussehen.
+    pub fn html_of(&self, a: Merge) -> String {
         let (rows, cols) = (self.rows(), self.cols());
         let (px, py) = self.fmt.padding();
         let css = |side: &str, e: Edge| match e {
@@ -13,12 +18,12 @@ impl Table {
             Edge::Line(l) => format!(";border-{side}:{:.2}px {} {}", if l.kind == LineKind::Double { l.width.max(3.0) } else { l.width * 4.0 / 3.0 }, l.kind.id(), l.color),
         };
         let mut s = String::from("<table class=\"leaf\" style=\"border-collapse:collapse\">");
-        for (r, row) in self.cells.iter().enumerate() {
+        for (r, row) in self.cells.iter().enumerate().skip(a.row).take(a.rows) {
             match self.fmt.height(r) {
                 Some(h) => s.push_str(&format!("<tr style=\"height:{h}px\">")),
                 None => s.push_str("<tr>"),
             }
-            for (c, text) in row.iter().enumerate() {
+            for (c, text) in row.iter().enumerate().skip(a.col).take(a.cols) {
                 // verdeckte Zellen verbundener Bereiche fallen weg
                 let Some((rs, cs)) = self.fmt.span(r, c) else { continue };
                 let l = self.fmt.look(r, c, rows, cols);

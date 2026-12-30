@@ -22,7 +22,7 @@ pub(crate) use lists::{add_look, Look};
 mod helpers;
 pub use clip::*;
 pub use clipboard::*;
-pub use lists::cells::{is_table, pasted_table};
+pub use lists::cells::{html_table, is_table, pasted_table};
 pub use lists::is_list;
 pub use helpers::*;
 pub use history::History;

@@ -21,6 +21,7 @@ mod formula;
 mod numbers;
 mod ops;
 mod output;
+mod part;
 mod refs;
 mod structure;
 mod styles;
