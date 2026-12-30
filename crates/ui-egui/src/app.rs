@@ -497,6 +497,8 @@ pub struct Mindfrei {
     favorites: Vec<String>,
     /// auf den Seiten Start und Öffnen den Reiter „Favoriten“ zeigen
     show_favorites: bool,
+    /// Suchfeld über den zuletzt geöffneten Mindmaps
+    recent_find: String,
     pending: Pending,
     confirm: bool,
     /// Fehler, der in der offenen Rückfrage angezeigt wird (z. B. Speichern fehlgeschlagen)

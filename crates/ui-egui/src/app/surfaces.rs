@@ -199,6 +199,12 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
         }
         page(p, backstage::Page::Open)
     }),
+    ("Datei Öffnen, nichts gefunden", |p| {
+        p.app.remember(std::path::Path::new("/x/Plan.mm"));
+        page(p, backstage::Page::Open);
+        p.app.recent_find = "xyz".into();
+        p.frames(vec![], 3);
+    }),
     ("Rechtsklick geöffnete Datei", |p| {
         for f in recent_examples() {
             p.app.remember(std::path::Path::new(&f));

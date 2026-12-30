@@ -157,6 +157,29 @@ pub(super) fn opened_at(secs: i64, now: chrono::NaiveDateTime) -> String {
     }
 }
 
+/// Überschrift, unter der eine Datei in der Liste steht, wie in Word.
+#[cfg(not(target_arch = "wasm32"))]
+pub(super) fn day_group(secs: Option<i64>, now: chrono::NaiveDateTime) -> &'static str {
+    use chrono::{Datelike as _, TimeZone as _};
+    let Some(day) = secs.and_then(|s| chrono::Local.timestamp_opt(s, 0).single()).map(|t| t.date_naive()) else { return "Älter" };
+    match (now.date() - day).num_days() {
+        ..=0 => "Heute",
+        1 => "Gestern",
+        _ if now.date().iso_week() == day.iso_week() => "Diese Woche",
+        _ => "Älter",
+    }
+}
+
+/// Dateien, in deren Name oder Ordner jedes Wort von `find` vorkommt.
+pub(super) fn matching(files: Vec<String>, find: &str) -> Vec<String> {
+    let words: Vec<String> = find.split_whitespace().map(str::to_lowercase).collect();
+    let fits = |f: &String| {
+        let f = f.to_lowercase();
+        words.iter().all(|w| f.contains(w))
+    };
+    files.into_iter().filter(fits).collect()
+}
+
 /// Dateinamen für Menüs; gleiche Namen bekommen ihren Ordner dazu.
 pub(super) fn labels(files: &[String]) -> Vec<String> {
     let name = |p: &str| std::path::Path::new(p).file_name().map_or_else(|| p.to_string(), |n| n.to_string_lossy().into_owned());

@@ -277,6 +277,7 @@ impl Mindfrei {
             recent_times: settings.recent_times,
             favorites: settings.favorites,
             show_favorites: false,
+            recent_find: String::new(),
             recent: settings.recent.into_iter().take(settings.behaviour.recent_max).collect(),
             pending: Pending::None,
             confirm: false,
