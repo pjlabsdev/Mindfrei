@@ -146,6 +146,7 @@ pub(super) fn group_icon(tab: usize, name: &str) -> Option<Icon> {
         "Seite einrichten" => Icon::Margins,
         "Hilfslinien" => Icon::Borders,
         "Pfeile" => Icon::LineStraight,
+        "Führung" => Icon::LineElbow,
         "Darstellung" => Icon::GridDots,
         "Ausrichten" => Icon::SnapGrid,
         "Neue Maps" => Icon::New,

@@ -152,3 +152,38 @@ fn line_tab_follows_the_selected_relation() {
     p.app.run("arrow.front");
     assert_eq!(p.app.s.undo.len(), undo);
 }
+
+/// Ein Wegpunkt wird gesetzt, mit der Maus verschoben und wieder entfernt.
+#[test]
+fn a_waypoint_is_added_dragged_and_removed() {
+    let mut p = probe("");
+    p.app.run("arrow.waypoint");
+    p.frames(vec![], 3);
+    let before = p.app.waypoints(0);
+    assert_eq!(before.len(), 1);
+    let (at, undo) = (screen(&p, before[0]), p.app.s.undo.len());
+    drag(&mut p, at, vec2(30.0, 60.0));
+    let after = p.app.waypoints(0);
+    assert_eq!(p.app.s.undo.len(), undo + 1);
+    assert!((after[0].1 - before[0].1 - 60.0 / p.app.zoom).abs() < 2.0, "{before:?} {after:?}");
+    assert_eq!(p.app.waypoint_near(0, after[0], 5.0), Some(0));
+    p.app.run("arrow.resetBend");
+    p.frames(vec![], 2);
+    assert!(p.app.waypoints(0).is_empty() && !p.app.command_enabled("arrow.waypointClear"));
+}
+
+/// Führt ein Wegpunkt mitten durch ein Thema, weist der Bereich darauf hin; Liniensprünge zeichnen.
+#[test]
+fn a_hand_drawn_line_through_a_topic_is_told() {
+    let mut p = probe("");
+    assert!(!p.app.line_through_topic(0));
+    let a = p.app.s.map.arrows[0].clone();
+    let root = layout(&p).get(p.app.s.map.root).unwrap().rect.center();
+    p.app.add_waypoint(0, Some(root));
+    p.frames(vec![], 3);
+    assert!(a.from != p.app.s.map.root && a.to != p.app.s.map.root);
+    assert!(p.app.line_through_topic(0));
+    p.app.run("arrow.jump.arc");
+    p.frames(vec![], 2);
+    assert_eq!(ArrowLook::of(&p.app.s.map.arrows[0]).jump.id(), "arc");
+}

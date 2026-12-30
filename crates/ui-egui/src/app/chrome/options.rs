@@ -208,10 +208,15 @@ fn relation_options(l: &mut List) {
     for (label, d) in ribbon::LINE_DASHES {
         l.add(format!("Strichart der Beziehung: {label}"), format!("arrow.dash.{}", d.id()), Do::Relation(json!({"dash": d.id()})));
     }
+    for (label, id) in ribbon::LINE_JUMPS {
+        l.add(format!("Liniensprung der Beziehung: {label}"), format!("arrow.jump.{id}"), Do::Relation(json!({"jump": id})));
+    }
     for (label, id) in [
         ("Beziehung: Pfeilspitze am Anfang", "arrow.tip.start"),
         ("Beziehung: Pfeilspitze am Ende", "arrow.tip.end"),
         ("Beziehung: Linienform zurücksetzen", "arrow.resetBend"),
+        ("Beziehung: Wegpunkt hinzufügen", "arrow.waypoint"),
+        ("Beziehung: Wegpunkte entfernen", "arrow.waypointClear"),
         ("Beziehung umkehren", "arrow.reverse"),
         ("Beziehung löschen", "arrow.delete"),
     ] {

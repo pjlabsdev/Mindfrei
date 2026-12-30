@@ -16,6 +16,7 @@ use std::path::PathBuf;
 use views::GanttShow;
 
 mod auto_fix;
+mod waypoints;
 mod backstage;
 mod chrome;
 mod clicks;

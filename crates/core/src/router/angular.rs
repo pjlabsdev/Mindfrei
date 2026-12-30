@@ -47,6 +47,46 @@ pub(crate) fn stepped(path: &[Curve], mid: f32) -> Option<Path> {
     Some(path_of(&[a, (m, a.1), (m, b.1), b]))
 }
 
+/// Richtung von `a` mit der Länge 1 (ohne Länge: null).
+fn norm(a: P) -> P {
+    mul(a, 1.0 / len(a).max(1e-3))
+}
+
+/// Weg durch die Punkte `pts`. `na` und `nb` sind die Außenrichtungen der beiden Ansatzseiten.
+/// Gebogen: eine glatte Kurve durch alle Punkte; gewinkelt: nur waagrecht und senkrecht.
+pub(crate) fn through(pts: &[P], na: P, nb: P, shape: crate::look::LineShape) -> Path {
+    use crate::look::LineShape;
+    match shape {
+        LineShape::Straight => path_of(pts),
+        LineShape::Elbow => {
+            // am Anfang quer zur Ansatzseite hinaus, danach abwechselnd
+            let mut flat = na.0 != 0.0;
+            let mut out = vec![pts[0]];
+            for (k, w) in pts.windows(2).enumerate() {
+                if k + 2 == pts.len() {
+                    // ins Ende senkrecht zu dessen Seite
+                    flat = nb.0 == 0.0;
+                }
+                out.push(if flat { (w[1].0, w[0].1) } else { (w[0].0, w[1].1) });
+                out.push(w[1]);
+                flat = !flat;
+            }
+            path_of(&out)
+        }
+        LineShape::Curve => {
+            let n = pts.len();
+            let reach = |a: P, b: P| len(sub(b, a)) / 3.0;
+            // Richtung je Punkt: an den Enden quer zur Seite, dazwischen von Nachbar zu Nachbar
+            let dir = |k: usize| match k {
+                0 => na,
+                k if k + 1 == n => mul(nb, -1.0),
+                k => norm(sub(pts[k + 1], pts[k - 1])),
+            };
+            (0..n - 1).map(|k| [pts[k], add(pts[k], mul(dir(k), reach(pts[k], pts[k + 1]))), sub(pts[k + 1], mul(dir(k + 1), reach(pts[k], pts[k + 1]))), pts[k + 1]]).collect()
+        }
+    }
+}
+
 /// Gerade Beziehung: die Ansatzstellen so, dass sie frei und kurz läuft.
 pub(crate) fn straight(scene: &Scene, from: &End, to: &End) -> Option<Path> {
     let judge = Judge::new(scene, from, to);

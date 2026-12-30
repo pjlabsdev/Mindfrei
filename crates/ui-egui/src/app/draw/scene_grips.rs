@@ -9,7 +9,8 @@ impl Scene<'_> {
         if let Some(i) = self.sel_arrow {
             // am Oberthema eines eingeklappten Endes gibt es nichts zu biegen
             let a = self.map.arrows.get(i)?;
-            if mindfrei_core::route::arrow_ends(self.layout, self.map, a) != Some((a.from, a.to)) {
+            // mit Wegpunkten biegt man an diesen
+            if mindfrei_core::route::arrow_ends(self.layout, self.map, a) != Some((a.from, a.to)) || !ArrowLook::of(a).via.is_empty() {
                 return None;
             }
             return self.arrow_curve(i).map(|c| (BendTarget::Arrow(i), c));
@@ -44,7 +45,12 @@ impl Scene<'_> {
             out.push((ArrowPart::Label, r.center()));
         }
         let corners = self.arrow_path(i).map(|p| elbow_corners(&p)).unwrap_or_default();
-        if lk.shape == LineShape::Elbow && elbow_offset(&corners).is_some() {
+        if !lk.via.is_empty() {
+            let a = &self.map.arrows[i];
+            if let Some(o) = mindfrei_core::route::via_origin(self.layout, self.map, i).filter(|_| mindfrei_core::route::arrow_ends(self.layout, self.map, a) == Some((a.from, a.to))) {
+                out.extend(lk.via.points().iter().enumerate().map(|(k, p)| (ArrowPart::Via(k as u8), self.s(o.0 + p.0, o.1 + p.1))));
+            }
+        } else if lk.shape == LineShape::Elbow && elbow_offset(&corners).is_some() {
             let c = pos2(corners[1].x, (corners[1].y + corners[2].y) / 2.0);
             // liegt die Beschriftung darauf, steht der Griff darunter
             let below = self.arrow_label(i, &pts).filter(|r| !clear_of(*r, c)).map(|r| pos2(c.x, r.bottom() + 16.0));
@@ -59,6 +65,7 @@ impl Scene<'_> {
             match part {
                 ArrowPart::From | ArrowPart::To => pen.rect(Rect::from_center_size(p, vec2(9.0, 9.0)), 1.5, self.theme.background, Some((1.8, col))),
                 ArrowPart::Label => pen.circle(p + vec2(0.0, -14.0 * self.z), 3.5, col, None),
+                ArrowPart::Via(_) => pen.circle(p, 5.0, self.theme.background, Some((1.8, col))),
                 ArrowPart::Mid => pen.rect(Rect::from_center_size(p, vec2(7.0, 14.0)), 3.0, self.theme.background, Some((1.8, col))),
             }
         }

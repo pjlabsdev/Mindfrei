@@ -7176,3 +7176,27 @@ Satz auswählen	Sélectionner la phrase
 ⇧⌘− beim Bearbeiten	⇧⌘− pendant la saisie
 ⇧⌘Leertaste / ⇧⌘− beim Bearbeiten	⇧⌘Espace / ⇧⌘− pendant la saisie
 {} braucht andere Angaben, zum Beispiel {}	{} attend d’autres arguments, par exemple {}
+Führung	Tracé
+Ansatz	Attache
+Sprung	Saut
+Wegpunkt	Point de passage
+Lücke	Coupure
+Ansatz Anfang	Côté de départ
+Ansatz Ende	Côté d’arrivée
+Liniensprung	Saut de ligne
+Liniensprung der Beziehung: {}	Saut de ligne de la relation : {}
+Einen Punkt setzen, durch den die Linie laufen soll; man zieht ihn mit der Maus	Placer un point par lequel la ligne doit passer ; on le déplace avec la souris
+Seite, an der die Linie am Anfang und am Ende ansetzt	Côté où la ligne s’attache au début et à la fin
+Seite, an der die Linie ansetzt	Côté où la ligne s’attache
+Wie die Linie über eine andere Beziehung hinweggeht, die sie kreuzt	Comment la ligne passe par-dessus une autre relation qu’elle croise
+Diese von Hand geführte Linie läuft durch ein Thema.	Cette ligne tracée à la main traverse un sujet.
+Wegpunkt hier hinzufügen	Ajouter un point de passage ici
+Wegpunkt entfernen	Supprimer le point de passage
+Wegpunkt hinzufügen	Ajouter un point de passage
+Beziehung: Wegpunkt hinzufügen	Relation : ajouter un point de passage
+Beziehung: Wegpunkte entfernen	Relation : supprimer les points de passage
+Mehr als acht Wegpunkte gehen nicht	Huit points de passage au maximum
+Die Linie hat keine Wegpunkte	La ligne n’a pas de points de passage
+{}: auto, left, right, top oder bottom, nicht „{}“	{} : auto, left, right, top ou bottom, pas « {} »
+Ansatz der Beziehung	Attache de la relation
+Liniensprung der Beziehung	Saut de ligne de la relation

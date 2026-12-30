@@ -24,6 +24,8 @@ pub(crate) struct End {
     pub round: bool,
     /// Halbmesser der Ecken: außerhalb des geraden Stücks rückt der Ansatz mit der Rundung nach innen
     pub corner: f32,
+    /// von Hand festgelegte Seite
+    pub fixed: Option<usize>,
 }
 
 /// Mögliche Anschlussstelle.
@@ -37,7 +39,7 @@ pub(super) struct Slot {
 pub(super) fn slots(e: &End, toward: P, others: &[Rect]) -> Vec<Slot> {
     let c = e.rect.center();
     let mut out = Vec::new();
-    for (side, n) in NORMALS.into_iter().enumerate() {
+    for (side, n) in NORMALS.into_iter().enumerate().filter(|(s, _)| e.fixed.is_none_or(|f| f == *s)) {
         let flat = n.0 == 0.0;
         // Abstand der Stellen, größter Versatz zur Mitte und Wunschstelle
         let (gap, reach, want) = if flat {

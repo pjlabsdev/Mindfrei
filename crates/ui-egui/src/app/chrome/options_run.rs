@@ -70,7 +70,16 @@ impl Mindfrei {
         match what {
             "tip.start" => drop(self.exec("arrow.style", json!({"index": i, "start": !lk.start}))),
             "tip.end" => drop(self.exec("arrow.style", json!({"index": i, "end": !lk.end}))),
-            "resetBend" => drop(self.exec("arrow.set", json!({"index": i, "bend": null}))),
+            "resetBend" => {
+                if self.s.map.arrows[i].bend.is_some() {
+                    self.exec("arrow.set", json!({"index": i, "bend": null}));
+                }
+                if !lk.via.is_empty() {
+                    self.exec("arrow.style", json!({"index": i, "via": null}));
+                }
+            }
+            "waypoint" => self.add_waypoint(i, None),
+            "waypointClear" => drop(self.exec("arrow.style", json!({"index": i, "via": null}))),
             "reverse" => self.reverse_arrow(i),
             _ => self.remove_arrow(i),
         }
