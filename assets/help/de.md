@@ -114,7 +114,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 - Tippen Sie bei ausgewähltem Punkt einfach los, um den Text zu ersetzen. `F2` oder ein Doppelklick bearbeitet den vorhandenen Text; der Doppelklick wählt dabei das Wort unter dem Zeiger aus.
 - `Umschalt+Enter` beim Bearbeiten beginnt eine neue Zeile im Punkt.
 - `Enter` oder `Esc` beendet das Schreiben, der Text bleibt. `⌘Z` nimmt ihn zurück.
-- `⌘↑` und `⌘↓` springen beim Schreiben zum Anfang des Absatzes und zum nächsten. Unter Windows und Linux wie in Word: `Strg` mit den Pfeiltasten springt Wort für Wort, `Strg+Alt+R` schreibt ®, `Strg+Alt+T` ™, `Strg+Alt+.` … und `Strg+Umschalt+Leertaste` ein geschütztes Leerzeichen. `⇧⌘-` schreibt einen geschützten Bindestrich, an dem die Zeile nicht umbricht.
+- `⌘↑` und `⌘↓` springen beim Schreiben zum Anfang des Absatzes und zum nächsten. Unter Windows und Linux wie in Word: `Strg` mit den Pfeiltasten springt Wort für Wort, `Strg+Alt+R` schreibt ®, `Strg+Alt+T` ™, `Strg+Alt+.` … und `Strg+Umschalt+Leertaste` ein geschütztes Leerzeichen. `⇧⌘-` schreibt einen geschützten Bindestrich, an dem die Zeile nicht umbricht. Ein `⌘`-Klick in den Text wählt den ganzen Satz.
 - Eine Zeichennummer wie `20AC` wird mit `⌥X` (auf dem Mac `⌃X`) zu ihrem Zeichen, hier €, und ein Zeichen zu seiner Nummer.
 - Beim Schreiben ändern `⌘B` (fett), `⌘I` (kursiv) und `⌘U` (unterstrichen) den ganzen Punkt, ohne das Schreiben zu beenden. `⌘K` übernimmt den Text und führt zum Link.
 

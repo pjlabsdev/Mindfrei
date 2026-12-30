@@ -103,6 +103,28 @@ fn one_point_more_or_less_while_writing() {
     assert_eq!(text(&p), "Text");
 }
 
+#[test]
+fn a_click_with_ctrl_picks_the_sentence() {
+    let t = "Eins zwei. Drei vier! Fünf";
+    assert_eq!([0, 5, 11, 15, 22, 26].map(|at| sentence_at(t, at)), [0..11, 0..11, 11..22, 11..22, 22..26, 22..26]);
+    assert_eq!(sentence_at("", 0), 0..0);
+    // gleiche Sätze hintereinander
+    assert_eq!(sentence_at("Ja. Ja. Ja.", 5), 4..8);
+
+    let mut p = writing("Eins zwei. Drei vier");
+    let field = crate::app::writing::topic_field();
+    let r = p.ctx.read_response(field).unwrap().rect;
+    let at = pos2(r.left() + 30.0, r.center().y);
+    let m = Modifiers { ctrl: !MAC, mac_cmd: MAC, ..Modifiers::COMMAND };
+    p.frames(vec![egui::Event::ModifiersChanged(m), egui::Event::PointerMoved(at)], 1);
+    for pressed in [true, false] {
+        p.frames(vec![egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed, modifiers: m }], 1);
+    }
+    p.frames(vec![egui::Event::ModifiersChanged(Modifiers::NONE)], 2);
+    p.frames(vec![egui::Event::Text("X".into())], 2);
+    assert_eq!(text(&p), "XDrei vier");
+}
+
 /// Strg+Umschalt+Plus stellt hoch und vergrößert nicht die Ansicht.
 #[test]
 fn raised_digits_while_writing() {

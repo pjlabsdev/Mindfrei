@@ -114,7 +114,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 - With a topic selected, just start typing to replace its text. `F2` or a double-click edits the existing text; the double-click also selects the word under the pointer.
 - `Shift+Enter` while editing starts a new line inside the topic.
 - `Enter` or `Esc` finishes typing and keeps the text. `⌘Z` takes it back.
-- While typing, `⌘↑` and `⌘↓` jump to the start of the paragraph and to the next one. On Windows and Linux as in Word: `Ctrl` with the arrow keys jumps word by word, `Ctrl+Alt+R` types ®, `Ctrl+Alt+T` ™, `Ctrl+Alt+.` … and `Ctrl+Shift+Space` a non-breaking space. `⇧⌘-` types a non-breaking hyphen, where the line does not wrap.
+- While typing, `⌘↑` and `⌘↓` jump to the start of the paragraph and to the next one. On Windows and Linux as in Word: `Ctrl` with the arrow keys jumps word by word, `Ctrl+Alt+R` types ®, `Ctrl+Alt+T` ™, `Ctrl+Alt+.` … and `Ctrl+Shift+Space` a non-breaking space. `⇧⌘-` types a non-breaking hyphen, where the line does not wrap. A `⌘`-click in the text selects the whole sentence.
 - `⌥X` (`⌃X` on a Mac) turns a character number such as `20AC` into its character, here €, and a character into its number.
 - While typing, `⌘B` (bold), `⌘I` (italic) and `⌘U` (underline) change the whole topic without ending the edit. `⌘K` keeps the text and takes you to the link.
 

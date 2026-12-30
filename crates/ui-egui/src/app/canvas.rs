@@ -1060,6 +1060,7 @@ impl Mindfrei {
                     state.store(ui.ctx(), out.id);
                     e.focus = false;
                 }
+                shortcuts::pick_sentence(ui, &out, &e.text);
                 if enter || tab {
                     finish = Some(true);
                     then_child = tab;

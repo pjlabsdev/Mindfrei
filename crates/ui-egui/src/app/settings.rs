@@ -14,14 +14,15 @@ pub(crate) const SHORTCUT_GROUPS: &[(&str, &[(&str, &str)])] = &[
             ("⌘⌥Enter", "Mehrere Themen"),
             ("F2, Doppelklick, lostippen", "Text bearbeiten"),
             ("Umschalt+Enter beim Bearbeiten", "neue Zeile im Text"),
+            ("⌘-Klick beim Bearbeiten", "Satz auswählen"),
             #[cfg(not(target_os = "macos"))]
             ("⌥X", "Zeichencode in Zeichen umwandeln (20AC wird €)"),
             #[cfg(target_os = "macos")]
             ("⌃X", "Zeichencode in Zeichen umwandeln (20AC wird €)"),
             #[cfg(target_os = "macos")]
-            ("⇧⌘−", "Geschützter Bindestrich"),
+            ("⇧⌘− beim Bearbeiten", "Geschützter Bindestrich"),
             #[cfg(not(target_os = "macos"))]
-            ("⇧⌘Leertaste / ⇧⌘−", "Geschütztes Leerzeichen / geschützter Bindestrich"),
+            ("⇧⌘Leertaste / ⇧⌘− beim Bearbeiten", "Geschütztes Leerzeichen / geschützter Bindestrich"),
             ("Esc", "Bearbeiten beenden"),
             ("⇧⌘D", "Duplizieren"),
             ("Entf", "Punkt löschen"),

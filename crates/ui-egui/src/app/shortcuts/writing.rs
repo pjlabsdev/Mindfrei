@@ -58,6 +58,36 @@ fn paragraph_down(text: &[char], at: usize) -> usize {
     text.iter().skip(at).position(|&c| c == '\n').map_or(text.len(), |i| at + i + 1)
 }
 
+/// Der Satz an der Stelle `at` samt dem Leerraum dahinter.
+fn sentence_at(text: &str, at: usize) -> std::ops::Range<usize> {
+    let (mut start, mut end) = (0, 0);
+    for s in crate::more::sentences(text) {
+        // der Leerraum davor gehört zum vorigen Satz
+        let next = end + s.chars().take_while(|c| c.is_whitespace()).count();
+        end += s.chars().count();
+        if next > at && next < end {
+            return start..next;
+        }
+        if next < end {
+            start = next;
+        }
+    }
+    start..end
+}
+
+/// Klick mit Strg (Mac: ⌘) in das Textfeld `r` wählt wie in Word den ganzen Satz.
+pub(in crate::app) fn pick_sentence(ui: &egui::Ui, r: &egui::Response, text: &str) {
+    if !r.clicked() || r.double_clicked() || !ui.input(|i| i.modifiers.command_only()) {
+        return;
+    }
+    let Some(mut state) = TextEditState::load(ui.ctx(), r.id) else { return };
+    let Some(at) = state.cursor.char_range().map(|c| usize::from(c.primary.index)) else { return };
+    let s = sentence_at(text, at);
+    state.cursor.set_char_range(Some(CCursorRange::two(CCursor::new(s.start), CCursor::new(s.end))));
+    state.store(ui.ctx(), r.id);
+    ui.ctx().request_repaint();
+}
+
 /// Sonderzeichen auf Strg+Alt; auf dem Mac liegen sie auf der Wahltaste und kommen vom System.
 const SIGNS: [(Key, &str); 3] = [(Key::R, "®"), (Key::T, "™"), (Key::Period, "…")];
 
