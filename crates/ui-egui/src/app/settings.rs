@@ -18,6 +18,10 @@ pub(crate) const SHORTCUT_GROUPS: &[(&str, &[(&str, &str)])] = &[
             ("⌥X", "Zeichencode in Zeichen umwandeln (20AC wird €)"),
             #[cfg(target_os = "macos")]
             ("⌃X", "Zeichencode in Zeichen umwandeln (20AC wird €)"),
+            #[cfg(target_os = "macos")]
+            ("⇧⌘−", "Geschützter Bindestrich"),
+            #[cfg(not(target_os = "macos"))]
+            ("⇧⌘Leertaste / ⇧⌘−", "Geschütztes Leerzeichen / geschützter Bindestrich"),
             ("Esc", "Bearbeiten beenden"),
             ("⇧⌘D", "Duplizieren"),
             ("Entf", "Punkt löschen"),
@@ -83,7 +87,7 @@ pub(crate) const SHORTCUT_GROUPS: &[(&str, &[(&str, &str)])] = &[
             ("⇧⌘W", "Nur Wörter unterstreichen"),
             ("⌘D / ⇧⌘F", "Fenster „Schriftart“"),
             ("⇧⌘> / ⇧⌘<", "Schrift größer / kleiner"),
-            ("⌘] / ⌘[", "Schrift um 1 pt größer / kleiner"),
+            ("⌘9 / ⌘8, ⌘] / ⌘[", "Schrift um 1 pt größer / kleiner"),
             ("⌘L / ⌘E / ⌘R", "Linksbündig / Zentriert / Rechtsbündig"),
             ("⇧F3", "Groß-/Kleinschreibung ändern"),
             ("⌘1 / ⌘5 / ⌘2", "Zeilenabstand 1 / 1,5 / 2"),

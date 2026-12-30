@@ -114,7 +114,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 - Sujet sélectionné, commencez à taper pour remplacer son texte. `F2` ou un double-clic modifie le texte existant ; le double-clic sélectionne aussi le mot sous le pointeur.
 - `Maj+Enter` pendant la saisie commence une nouvelle ligne dans le sujet.
 - `Enter` ou `Esc` termine la saisie et garde le texte. `⌘Z` l’annule.
-- Pendant la saisie, `⌘↑` et `⌘↓` vont au début du paragraphe et au suivant. Sous Windows et Linux comme dans Word : `Ctrl` avec les flèches avance mot par mot, `Ctrl+Alt+R` écrit ®, `Ctrl+Alt+T` ™, `Ctrl+Alt+.` … et `Ctrl+Maj+Espace` une espace insécable.
+- Pendant la saisie, `⌘↑` et `⌘↓` vont au début du paragraphe et au suivant. Sous Windows et Linux comme dans Word : `Ctrl` avec les flèches avance mot par mot, `Ctrl+Alt+R` écrit ®, `Ctrl+Alt+T` ™, `Ctrl+Alt+.` … et `Ctrl+Maj+Espace` une espace insécable. `⇧⌘-` écrit un trait d’union insécable, où la ligne ne se coupe pas.
 - `⌥X` (sur Mac `⌃X`) transforme le numéro d’un caractère, comme `20AC`, en caractère, ici €, et un caractère en son numéro.
 - Pendant la saisie, `⌘B` (gras), `⌘I` (italique) et `⌘U` (souligné) modifient tout le sujet sans terminer la saisie. `⌘K` conserve le texte et mène au lien.
 
@@ -324,7 +324,7 @@ Sélectionnez un sujet ou une relation. Des poignées rondes apparaissent sur la
 ## Police (onglet Accueil)
 
 - Police et taille de police des sujets sélectionnés. Mindfrei fournit 100 polices (sans empattement, avec empattement, chasse fixe, manuscrite, titres), pour que les cartes aient le même aspect sur tous les ordinateurs ; les polices installées sur votre ordinateur figurent en dessous. Le champ de recherche trouve aussi « Calibri » ou « Arial » et propose une police libre de mêmes largeurs. Dans le champ de taille, saisissez n’importe quel nombre de 1 à 400, y compris 11,5. Le même champ avec sa liste se trouve dans la mini-barre au-dessus du sujet sélectionné, dans la fenêtre **Police** et dans le volet **Propriétés** à droite. Les cinq dernières polices choisies se trouvent en haut de la liste. Les touches fléchées parcourent la liste et Entrée valide le choix ; la carte montre déjà la police. Si les sujets sélectionnés ont des polices ou des tailles différentes, le champ reste vide jusqu’à ce que vous choisissiez une valeur pour tous.
-- `⇧⌘>` et `⇧⌘<` agrandissent ou réduisent la police d’un cran ; `⌘]` et `⌘[` d’un point.
+- `⇧⌘>` et `⇧⌘<` agrandissent ou réduisent la police d’un cran ; `⌘9` et `⌘8` d’un point, tout comme `⌘]` et `⌘[`.
 - Gras `⌘B`, italique `⌘I`, souligné `⌘U`, souligner les mots seulement `⇧⌘W`, barré ; barré double dans la fenêtre **Police**.
 - Couleur de police et surlignage (couleur de remplissage du sujet, aussi « Aucune couleur »).
 - **Modifier la casse :** majuscule en début de phrase, minuscules, MAJUSCULES, Première Lettre Des Mots En Majuscule, inverser.

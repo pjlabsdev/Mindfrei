@@ -6270,3 +6270,5 @@ Nur zur Anzeige. Verknüpfungen legen Sie in Mindfrei an.	For display only. Crea
 Hier verschieben Sie die Aufgabe. Endet ein Vorgänger später, rückt sie von selbst nach.	Move the task here. If a predecessor ends later, the task moves along by itself.
 Folgt den Vorgängern. Zum Verschieben „Frühestens ab“ oder „Dauer“ ändern; ein Datum hier löst die Verknüpfung.	Follows the predecessors. To move it, change “Not before” or “Duration”; a date here breaks the link.
 Arbeitstage von Montag bis Freitag; das Ende rechnet Excel daraus.	Workdays from Monday to Friday; Excel calculates the end from them.
+Geschützter Bindestrich	Non-breaking hyphen
+Geschütztes Leerzeichen / geschützter Bindestrich	Non-breaking space / non-breaking hyphen

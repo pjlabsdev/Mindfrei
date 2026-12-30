@@ -114,7 +114,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 - Com um tópico selecionado, basta digitar para substituir o texto. `F2` ou um clique duplo edita o texto existente; o clique duplo também seleciona a palavra sob o ponteiro.
 - `Shift+Enter` durante a edição inicia uma nova linha dentro do tópico.
 - `Enter` ou `Esc` encerra a digitação e mantém o texto. `⌘Z` o desfaz.
-- Ao digitar, `⌘↑` e `⌘↓` saltam para o início do parágrafo e para o próximo. No Windows e no Linux, como no Word: `Ctrl` com as setas salta palavra por palavra, `Ctrl+Alt+R` escreve ®, `Ctrl+Alt+T` ™, `Ctrl+Alt+.` … e `Ctrl+Shift+Espaço` um espaço não separável.
+- Ao digitar, `⌘↑` e `⌘↓` saltam para o início do parágrafo e para o próximo. No Windows e no Linux, como no Word: `Ctrl` com as setas salta palavra por palavra, `Ctrl+Alt+R` escreve ®, `Ctrl+Alt+T` ™, `Ctrl+Alt+.` … e `Ctrl+Shift+Espaço` um espaço não separável. `⇧⌘-` escreve um hífen não separável, em que a linha não quebra.
 - `⌥X` (no Mac `⌃X`) transforma o número de um caractere, como `20AC`, no caractere, aqui €, e um caractere no seu número.
 - Ao escrever, `⌘B` (negrito), `⌘I` (itálico) e `⌘U` (sublinhado) alteram o tópico inteiro sem terminar a edição. `⌘K` mantém o texto e leva ao link.
 
@@ -324,7 +324,7 @@ Selecione um tópico ou uma relação. Aparecem alças redondas na linha; arrast
 ## Fonte (guia Página Inicial)
 
 - Fonte e tamanho da fonte dos tópicos selecionados. O Mindfrei traz 100 fontes (sem serifa, com serifa, monoespaçada, manuscrita, títulos), para que os mapas tenham a mesma aparência em qualquer computador; abaixo delas aparecem as fontes instaladas no seu computador. O campo de pesquisa também encontra “Calibri” ou “Arial” e mostra uma fonte livre com as mesmas larguras. No campo de tamanho, digite qualquer número de 1 a 400, inclusive 11,5. O mesmo campo com a lista está na minibarra acima do tópico selecionado, na janela **Fonte** e no painel **Propriedades** à direita. No topo da lista estão as cinco fontes escolhidas por último. As teclas de seta percorrem a lista e Enter aplica a escolha; o mapa já mostra a fonte antes. Se os tópicos selecionados tiverem fontes ou tamanhos diferentes, o campo fica vazio até você escolher algo para todos.
-- `⇧⌘>` e `⇧⌘<` aumentam ou diminuem a fonte um passo; `⌘]` e `⌘[` em 1 ponto.
+- `⇧⌘>` e `⇧⌘<` aumentam ou diminuem a fonte um passo; `⌘9` e `⌘8` em 1 ponto, assim como `⌘]` e `⌘[`.
 - Negrito `⌘B`, itálico `⌘I`, sublinhado `⌘U`, sublinhar só as palavras `⇧⌘W`, tachado; tachado duplo na janela **Fonte**.
 - Cor da fonte e realce (cor de preenchimento do tópico, também “Sem cor”).
 - **Maiúsculas e minúsculas:** primeira letra da frase, minúsculas, MAIÚSCULAS, Primeira Letra De Cada Palavra, alternar.

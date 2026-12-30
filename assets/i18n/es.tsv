@@ -6270,3 +6270,5 @@ Nur zur Anzeige. Verknüpfungen legen Sie in Mindfrei an.	Solo informativo. Los 
 Hier verschieben Sie die Aufgabe. Endet ein Vorgänger später, rückt sie von selbst nach.	Aquí se desplaza la tarea. Si una predecesora termina más tarde, la tarea se ajusta sola.
 Folgt den Vorgängern. Zum Verschieben „Frühestens ab“ oder „Dauer“ ändern; ein Datum hier löst die Verknüpfung.	Sigue a las predecesoras. Para desplazarla, cambie «No antes de» o «Duración»; una fecha aquí rompe el vínculo.
 Arbeitstage von Montag bis Freitag; das Ende rechnet Excel daraus.	Días laborables de lunes a viernes; Excel calcula el fin a partir de ellos.
+Geschützter Bindestrich	Guion de no separación
+Geschütztes Leerzeichen / geschützter Bindestrich	Espacio de no separación / guion de no separación

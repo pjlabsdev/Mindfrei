@@ -114,7 +114,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 - With a topic selected, just start typing to replace its text. `F2` or a double-click edits the existing text; the double-click also selects the word under the pointer.
 - `Shift+Enter` while editing starts a new line inside the topic.
 - `Enter` or `Esc` finishes typing and keeps the text. `⌘Z` takes it back.
-- While typing, `⌘↑` and `⌘↓` jump to the start of the paragraph and to the next one. On Windows and Linux as in Word: `Ctrl` with the arrow keys jumps word by word, `Ctrl+Alt+R` types ®, `Ctrl+Alt+T` ™, `Ctrl+Alt+.` … and `Ctrl+Shift+Space` a non-breaking space.
+- While typing, `⌘↑` and `⌘↓` jump to the start of the paragraph and to the next one. On Windows and Linux as in Word: `Ctrl` with the arrow keys jumps word by word, `Ctrl+Alt+R` types ®, `Ctrl+Alt+T` ™, `Ctrl+Alt+.` … and `Ctrl+Shift+Space` a non-breaking space. `⇧⌘-` types a non-breaking hyphen, where the line does not wrap.
 - `⌥X` (`⌃X` on a Mac) turns a character number such as `20AC` into its character, here €, and a character into its number.
 - While typing, `⌘B` (bold), `⌘I` (italic) and `⌘U` (underline) change the whole topic without ending the edit. `⌘K` keeps the text and takes you to the link.
 
@@ -324,7 +324,7 @@ Select a topic or a relationship. Round handles appear on the line; drag them to
 ## Font (Home tab)
 
 - Font and font size for the selected topics. Mindfrei ships 100 fonts (sans serif, serif, monospace, handwriting, headings), so maps look the same on every computer; below them are the fonts installed on your computer. The search box also finds “Calibri” or “Arial” and shows a free font with the same widths. You can type any number from 1 to 400 into the size box, including 11.5. The same box with its list is on the mini toolbar above the selected topic, in the **Font** window and in the **Properties** pane on the right. The five fonts you chose last are at the top of the list. The arrow keys move through the list and Enter applies the choice; the map shows the font beforehand. If the selected topics have different fonts or sizes, the box stays empty until you choose something for all of them.
-- `⇧⌘>` and `⇧⌘<` make the font one step bigger or smaller; `⌘]` and `⌘[` by 1 point.
+- `⇧⌘>` and `⇧⌘<` make the font one step bigger or smaller; `⌘9` and `⌘8` by 1 point, as do `⌘]` and `⌘[`.
 - Bold `⌘B`, italic `⌘I`, underline `⌘U`, underline words only `⇧⌘W`, strikethrough; double strikethrough in the **Font** window.
 - Font color and highlight (fill color of the topic, also “No color”).
 - **Change case:** sentence case, lowercase, UPPERCASE, Capitalize Each Word, toggle case.

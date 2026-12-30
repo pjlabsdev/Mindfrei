@@ -122,6 +122,11 @@ impl Mindfrei {
                     go = Some((paragraph_down(&text, at), extend));
                 }
             }
+            // geschützter Bindestrich
+            if exact::take(i, cmd | Modifiers::SHIFT, Key::Minus) {
+                i.events.retain(|e| !matches!(e, egui::Event::Text(_)));
+                i.events.push(egui::Event::Text("\u{2011}".into()));
+            }
             if MAC {
                 return;
             }
@@ -147,12 +152,38 @@ impl Mindfrei {
             self.swap_code(ctx, id, range);
             return;
         }
+        // auf deutschen Tastaturen liegt „+“ dort, wo sonst „]“ ist
+        let raise = |i: &mut egui::InputState| [Key::Plus, Key::Equals, Key::CloseBracket].into_iter().any(|k| exact::take(i, Modifiers::COMMAND | Modifiers::SHIFT, k));
+        if self.edit.is_some() && ctx.input_mut(raise) {
+            self.raise_text(ctx, id, range);
+            return;
+        }
         if let Some((to, extend)) = go {
             let to = CCursor::new(to);
             let range = if extend { CCursorRange { primary: to, ..range } } else { CCursorRange::one(to) };
             state.cursor.set_char_range(Some(range));
             state.store(ctx, id);
             ctx.request_repaint();
+        }
+    }
+
+    /// Ziffern der Auswahl hochstellen, noch einmal hebt es auf; ohne Auswahl wie bei Fett im ganzen Punkt.
+    fn raise_text(&mut self, ctx: &egui::Context, field: egui::Id, range: CCursorRange) {
+        use crate::more::{script_mode, script_text};
+        let Some(e) = &self.edit else { return };
+        let sel = range.as_sorted_char_range();
+        let (from, to) = if range.is_empty() { (0, usize::MAX) } else { (sel.start.into(), sel.end.into()) };
+        let chars: Vec<char> = e.text.chars().collect();
+        let to = to.min(chars.len());
+        let part: String = chars[from..to].iter().collect();
+        let mode = if script_mode(&part) == "super" { "normal" } else { "super" };
+        let Some(new) = script_text(&part, mode).filter(|n| *n != part) else { return };
+        let text = chars[..from].iter().collect::<String>() + &new + &chars[to..].iter().collect::<String>();
+        self.put_whole(ctx, field, text, range.primary.index.into());
+        // ein Zeichen bleibt ein Zeichen: dieselbe Auswahl gilt weiter
+        if let Some(mut state) = TextEditState::load(ctx, field) {
+            state.cursor.set_char_range(Some(range));
+            state.store(ctx, field);
         }
     }
 

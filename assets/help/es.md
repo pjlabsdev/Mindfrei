@@ -114,7 +114,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 - Con un tema seleccionado, empiece a escribir para sustituir su texto. `F2` o un doble clic edita el texto existente; el doble clic selecciona además la palabra bajo el puntero.
 - `Mayús+Enter` durante la edición empieza una línea nueva dentro del tema.
 - `Enter` o `Esc` termina la escritura y conserva el texto. `⌘Z` lo deshace.
-- Al escribir, `⌘↑` y `⌘↓` saltan al inicio del párrafo y al siguiente. En Windows y Linux, como en Word: `Ctrl` con las flechas salta palabra por palabra, `Ctrl+Alt+R` escribe ®, `Ctrl+Alt+T` ™, `Ctrl+Alt+.` … y `Ctrl+Mayús+Espacio` un espacio de no separación.
+- Al escribir, `⌘↑` y `⌘↓` saltan al inicio del párrafo y al siguiente. En Windows y Linux, como en Word: `Ctrl` con las flechas salta palabra por palabra, `Ctrl+Alt+R` escribe ®, `Ctrl+Alt+T` ™, `Ctrl+Alt+.` … y `Ctrl+Mayús+Espacio` un espacio de no separación. `⇧⌘-` escribe un guion de no separación, en el que la línea no se parte.
 - `⌥X` (en Mac `⌃X`) convierte el número de un carácter, como `20AC`, en su carácter, aquí €, y un carácter en su número.
 - Al escribir, `⌘B` (negrita), `⌘I` (cursiva) y `⌘U` (subrayado) cambian todo el tema sin terminar la edición. `⌘K` conserva el texto y lleva al enlace.
 
@@ -324,7 +324,7 @@ Seleccione un tema o una relación. En la línea aparecen tiradores redondos; ar
 ## Fuente (pestaña Inicio)
 
 - Fuente y tamaño de fuente de los temas seleccionados. Mindfrei incluye 100 fuentes (sin serifa, con serifa, monoespaciada, manuscrita, títulos), para que los mapas se vean igual en cualquier equipo; debajo aparecen las fuentes instaladas en su equipo. El cuadro de búsqueda también encuentra «Calibri» o «Arial» y muestra una fuente libre con los mismos anchos. En el cuadro de tamaño puede escribir cualquier número de 1 a 400, también 11,5. El mismo cuadro con su lista está en la minibarra sobre el tema seleccionado, en la ventana **Fuente** y en el panel **Propiedades** de la derecha. Al principio de la lista están las cinco fuentes elegidas más recientemente. Con las teclas de flecha se recorre la lista e Intro aplica la elección; el mapa muestra la fuente antes. Si los temas seleccionados tienen fuentes o tamaños distintos, el cuadro queda vacío hasta que elija algo para todos.
-- `⇧⌘>` y `⇧⌘<` agrandan o reducen la fuente un paso; `⌘]` y `⌘[` en 1 punto.
+- `⇧⌘>` y `⇧⌘<` agrandan o reducen la fuente un paso; `⌘9` y `⌘8` en 1 punto, igual que `⌘]` y `⌘[`.
 - Negrita `⌘B`, cursiva `⌘I`, subrayado `⌘U`, subrayar solo palabras `⇧⌘W`, tachado; doble tachado en la ventana **Fuente**.
 - Color de fuente y resaltado (color de relleno del tema, también «Sin color»).
 - **Cambiar mayúsculas y minúsculas:** tipo oración, minúsculas, MAYÚSCULAS, Primera Letra En Mayúscula, invertir.

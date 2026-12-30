@@ -114,7 +114,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 - Tippen Sie bei ausgewähltem Punkt einfach los, um den Text zu ersetzen. `F2` oder ein Doppelklick bearbeitet den vorhandenen Text; der Doppelklick wählt dabei das Wort unter dem Zeiger aus.
 - `Umschalt+Enter` beim Bearbeiten beginnt eine neue Zeile im Punkt.
 - `Enter` oder `Esc` beendet das Schreiben, der Text bleibt. `⌘Z` nimmt ihn zurück.
-- `⌘↑` und `⌘↓` springen beim Schreiben zum Anfang des Absatzes und zum nächsten. Unter Windows und Linux wie in Word: `Strg` mit den Pfeiltasten springt Wort für Wort, `Strg+Alt+R` schreibt ®, `Strg+Alt+T` ™, `Strg+Alt+.` … und `Strg+Umschalt+Leertaste` ein geschütztes Leerzeichen.
+- `⌘↑` und `⌘↓` springen beim Schreiben zum Anfang des Absatzes und zum nächsten. Unter Windows und Linux wie in Word: `Strg` mit den Pfeiltasten springt Wort für Wort, `Strg+Alt+R` schreibt ®, `Strg+Alt+T` ™, `Strg+Alt+.` … und `Strg+Umschalt+Leertaste` ein geschütztes Leerzeichen. `⇧⌘-` schreibt einen geschützten Bindestrich, an dem die Zeile nicht umbricht.
 - Eine Zeichennummer wie `20AC` wird mit `⌥X` (auf dem Mac `⌃X`) zu ihrem Zeichen, hier €, und ein Zeichen zu seiner Nummer.
 - Beim Schreiben ändern `⌘B` (fett), `⌘I` (kursiv) und `⌘U` (unterstrichen) den ganzen Punkt, ohne das Schreiben zu beenden. `⌘K` übernimmt den Text und führt zum Link.
 
@@ -324,7 +324,7 @@ Wählen Sie einen Punkt oder eine Beziehung. Auf der Linie erscheinen runde Zieh
 ## Schrift (Register Start)
 
 - Schriftart und Schriftgröße für die ausgewählten Punkte. Mindfrei bringt 100 Schriften mit (serifenlos, mit Serifen, Schreibmaschine, Handschrift, Überschriften), so dass Maps auf jedem Rechner gleich aussehen; darunter stehen die Schriften, die auf Ihrem Computer installiert sind. Das Suchfeld findet auch „Calibri“ oder „Arial“ und zeigt dafür eine freie Schrift mit gleichen Breiten. In das Größenfeld können Sie jede Zahl von 1 bis 400 eintippen, auch 11,5. Dasselbe Feld mit Liste steht in der Minileiste über dem ausgewählten Punkt, im Fenster **Schriftart** und in den **Eigenschaften** rechts. Ganz oben in der Liste stehen die fünf zuletzt gewählten Schriften. Mit den Pfeiltasten gehen Sie durch die Liste, die Eingabetaste übernimmt; die Map zeigt die Schrift schon vorher. Haben die ausgewählten Punkte verschiedene Schriften oder Größen, bleibt das Feld leer, bis Sie etwas für alle wählen.
-- `⇧⌘>` und `⇧⌘<` machen die Schrift eine Stufe größer oder kleiner; `⌘]` und `⌘[` um 1 Punkt.
+- `⇧⌘>` und `⇧⌘<` machen die Schrift eine Stufe größer oder kleiner; `⌘9` und `⌘8` um 1 Punkt, ebenso `⌘]` und `⌘[`.
 - Fett `⌘B`, kursiv `⌘I`, unterstrichen `⌘U`, nur Wörter unterstrichen `⇧⌘W`, durchgestrichen; doppelt durchgestrichen im Fenster **Schriftart**.
 - Schriftfarbe und Hervorhebung (Füllfarbe des Punkts, auch „Keine Farbe“).
 - **Groß-/Kleinschreibung ändern:** Satzanfang groß, kleinbuchstaben, GROSSBUCHSTABEN, Ersten Buchstaben Groß, umkehren.

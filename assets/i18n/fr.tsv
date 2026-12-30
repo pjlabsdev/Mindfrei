@@ -6270,3 +6270,5 @@ Nur zur Anzeige. Verknüpfungen legen Sie in Mindfrei an.	Pour information. Les 
 Hier verschieben Sie die Aufgabe. Endet ein Vorgänger später, rückt sie von selbst nach.	Déplacez la tâche ici. Si un prédécesseur finit plus tard, elle se décale d’elle-même.
 Folgt den Vorgängern. Zum Verschieben „Frühestens ab“ oder „Dauer“ ändern; ein Datum hier löst die Verknüpfung.	Suit les prédécesseurs. Pour la déplacer, modifiez « Pas avant le » ou « Durée » ; une date ici rompt la liaison.
 Arbeitstage von Montag bis Freitag; das Ende rechnet Excel daraus.	Jours ouvrés du lundi au vendredi ; Excel en calcule la fin.
+Geschützter Bindestrich	Trait d’union insécable
+Geschütztes Leerzeichen / geschützter Bindestrich	Espace insécable / trait d’union insécable

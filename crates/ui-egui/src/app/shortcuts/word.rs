@@ -34,6 +34,12 @@ fn digit(ctx: &egui::Context, m: Modifiers, of: &[usize]) -> Option<usize> {
     })
 }
 
+/// Schrift um einen Punkt: Strg+9 größer, Strg+8 kleiner. So heißt es in Word, wo „]“ und „[“ wie auf
+/// deutschen Tastaturen nur mit AltGr zu erreichen sind.
+pub(in crate::app) fn one_point(ctx: &egui::Context) -> Option<&'static str> {
+    digit(ctx, Modifiers::COMMAND, &[8, 9]).map(|n| if n == 9 { "font.biggerPt" } else { "font.smallerPt" })
+}
+
 /// Nächste Schreibweise wie mit Umschalt+F3 in Word: klein, Anfang groß, GROSS, wieder klein.
 pub(in crate::app) fn next_case(text: &str) -> &'static str {
     let mut letters = text.chars().filter(|c| c.is_alphabetic());
@@ -81,6 +87,9 @@ impl Mindfrei {
         }
         if let Some(n) = digit(ctx, cmd | Modifiers::ALT, &[1, 2]) {
             self.exec_sel("format.style", json!({"style": if n == 1 { "title" } else { "heading" }}));
+        }
+        if let Some(id) = one_point(ctx) {
+            self.run(id);
         }
         if let Some(n) = digit(ctx, cmd, &[1, 2, 5]) {
             self.exec_sel("node.lineSpacing", json!({"value": match n { 1 => 1.0, 2 => 2.0, _ => 1.5 }}));

@@ -73,6 +73,52 @@ fn signs_come_from_the_keys_of_word() {
     assert_eq!(text(&p), "Mind®…\u{a0}");
 }
 
+/// Strg+Umschalt+Bindestrich schreibt den geschützten Bindestrich und verkleinert nicht die Ansicht.
+#[test]
+fn the_hyphen_that_never_breaks() {
+    let mut p = writing("E");
+    let zoom = p.app.zoom;
+    press(&mut p, Modifiers::SHIFT, Key::Minus);
+    p.frames(vec![egui::Event::Text("Mail".into())], 2);
+    assert_eq!(text(&p), "E\u{2011}Mail");
+    assert_eq!(p.app.zoom, zoom);
+    // jede Schrift zeigt ihn, notfalls aus einer anderen
+    for bold in [false, true] {
+        let font = FontId::new(14.0, family(bold));
+        assert!(p.ctx.fonts_mut(|f| f.has_glyph(&font, '\u{2011}')));
+    }
+}
+
+#[test]
+fn one_point_more_or_less_while_writing() {
+    let mut p = writing("Text");
+    let id = p.app.edit.as_ref().unwrap().id;
+    let size = |p: &Probe| p.app.s.map.nodes[id].font_scale.unwrap_or(1.0);
+    let was = size(&p);
+    press(&mut p, Modifiers::NONE, Key::Num9);
+    let bigger = size(&p);
+    press(&mut p, Modifiers::NONE, Key::Num8);
+    press(&mut p, Modifiers::NONE, Key::Num8);
+    assert!(bigger > was && size(&p) < was, "{was} {bigger} {}", size(&p));
+    assert_eq!(text(&p), "Text");
+}
+
+/// Strg+Umschalt+Plus stellt hoch und vergrößert nicht die Ansicht.
+#[test]
+fn raised_digits_while_writing() {
+    let mut p = writing("a2 b2");
+    let zoom = p.app.zoom;
+    press(&mut p, Modifiers::SHIFT, Key::Plus);
+    assert_eq!(text(&p), "a² b²");
+    press(&mut p, Modifiers::SHIFT, Key::Plus);
+    assert_eq!(text(&p), "a2 b2");
+    // nur die Auswahl
+    p.frames(vec![egui::Event::Key { key: Key::ArrowLeft, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::SHIFT }], 2);
+    press(&mut p, Modifiers::SHIFT, Key::Plus);
+    assert_eq!(text(&p), "a2 b²");
+    assert_eq!(p.app.zoom, zoom);
+}
+
 #[test]
 fn other_fields_know_their_text_too() {
     let mut p = start(|_| {});
