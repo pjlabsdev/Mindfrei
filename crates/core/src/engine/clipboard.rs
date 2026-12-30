@@ -278,7 +278,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             s.clipboard = Some(Clipboard { clips, cross, part: None });
             Ok(v)
         }),
-        cmd!("edit.paste", "Einfügen", ["Start", "Zwischenablage"], Some("Cmd+V"), "{id|path?: Ziel, as?: all|target|text|topic (all: alles behalten, target: Aussehen vom Ziel, text: nur Text, topic: ohne Unterpunkte)} – kopierte Themen; oder {text: Gliederung, as?: \"outline\"|\"one\"|\"table\" (one: ganzer Text als ein Punkt, table: kopierte Zellen als Tabelle), links?: bool (Webadressen und E-Mail-Adressen werden Links, Standard true), html?: derselbe Inhalt als HTML, seine Listen und Überschriften geben die Ebenen vor, format?: bool (Fett, Farbe, Schrift und Größe aus dem HTML, wenn die ganze Zeile so ist, Standard true)}", always, |s, p| {
+        cmd!("edit.paste", "Einfügen", ["Start", "Zwischenablage"], Some("Cmd+V"), "{id|path?: Ziel, as?: all|target|text|topic (all: alles behalten, target: Aussehen vom Ziel, text: nur Text, topic: ohne Unterpunkte)} – kopierte Themen; oder {text: Gliederung, as?: \"outline\"|\"one\"|\"table\" (one: ganzer Text als ein Punkt, table: kopierte Zellen als Tabelle), links?: bool (Webadressen und E-Mail-Adressen werden Links, Standard true), html?: derselbe Inhalt als HTML, seine Listen und Überschriften geben die Ebenen vor, format?: bool (Fett, Farbe, Schrift und Größe aus dem HTML, wenn die ganze Zeile oder Zelle so ist, bei Tabellen auch Füllung, Ausrichtung und verbundene Zellen, Standard true)}", always, |s, p| {
             let parent = s.target(p)?;
             let how = str_param(p, "as");
             let Some(t) = str_param(p, "text") else {
@@ -301,7 +301,8 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             let mut subs: Vec<Map> = match how {
                 Some("table") => {
                     let mut m = Map::new("");
-                    m.nodes[0].table = Some(crate::model::parse_table(&crate::model::clean_text(t))?);
+                    let format = p.get("format").and_then(Json::as_bool).unwrap_or(true);
+                    lists::cells::pasted_table(t, str_param(p, "html"), format)?.store(&mut m.nodes[0]);
                     vec![m]
                 }
                 Some("one") if t.trim().is_empty() => Vec::new(),

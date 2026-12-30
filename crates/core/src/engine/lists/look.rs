@@ -161,11 +161,21 @@ impl Look {
     }
 }
 
+/// Farbe einer Fläche als `#rrggbb`, auch Schwarz, Weiß und Grau.
+pub(super) fn ground(v: &str) -> Option<String> {
+    rgb(v).map(|[r, g, b]| format!("#{r:02x}{g:02x}{b:02x}"))
+}
+
 /// Farbe als `#rrggbb`. Schwarz, Weiß und Grau sind fast immer die Grundfarbe eines Dokuments oder einer
 /// Webseite: Dann bleibt die Farbe des Designs, die auch auf dunklem Papier lesbar ist.
 fn color(v: &str) -> Option<String> {
+    let [r, g, b] = rgb(v)?;
+    if r.max(g).max(b) - r.min(g).min(b) > 16 { ground(v) } else { None }
+}
+
+fn rgb(v: &str) -> Option<[u8; 3]> {
     let v = v.trim().to_ascii_lowercase();
-    let [r, g, b] = if let Some(rest) = v.strip_prefix("rgb") {
+    Some(if let Some(rest) = v.strip_prefix("rgb") {
         let parts: Vec<f32> = rest.trim_start_matches('a').trim_start_matches('(').split(|c: char| c == ',' || c == '/' || c == ')' || c.is_whitespace()).filter_map(|p| p.parse().ok()).collect();
         if parts.get(3) == Some(&0.0) {
             return None;
@@ -192,10 +202,13 @@ fn color(v: &str) -> Option<String> {
             "maroon" => [128, 0, 0],
             "olive" => [128, 128, 0],
             "orange" => [255, 165, 0],
+            "white" => [255; 3],
+            "black" => [0; 3],
+            "gray" | "grey" => [128; 3],
+            "silver" => [192; 3],
             _ => return None,
         }
-    };
-    (r.max(g).max(b) - r.min(g).min(b) > 16).then(|| format!("#{r:02x}{g:02x}{b:02x}"))
+    })
 }
 
 /// Erste Schrift der Aufzählung, wenn es sie hier gibt.
@@ -204,7 +217,7 @@ fn font(v: &str) -> Option<&'static str> {
 }
 
 /// Größe in Punkt; andere Einheiten hängen vom Umfeld ab.
-fn size(v: &str) -> Option<f32> {
+pub(super) fn size(v: &str) -> Option<f32> {
     let n = |unit: &str| v.strip_suffix(unit).and_then(|n| n.trim().parse::<f32>().ok());
     n("pt").or_else(|| n("px").map(|p| p * 0.75)).filter(|p| p.is_finite() && (1.0..=400.0).contains(p))
 }

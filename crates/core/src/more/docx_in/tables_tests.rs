@@ -96,4 +96,8 @@ fn paragraph_styles_count_in_cells() {
     assert_eq!((l(0, 0).bold, l(0, 0).h, l(0, 0).size), (true, HAlign::Center, Some(14.0)));
     assert_eq!((l(1, 0).bold, l(1, 0).h), (false, HAlign::Center));
     assert!(!t.fmt.cells.contains_key(&(1, 1)));
+    // LibreOffice sagt nicht immer, welche Vorlage der Standard ist
+    let rows = format!("<w:tbl><w:tr>{}</w:tr></w:tbl>", c("", kopf, "", "a"));
+    let m = from_docx(&docx(&rows, &STYLES.replace(r#" w:default="1""#, ""), ""), "Datei").unwrap();
+    assert!(m.nodes.iter().find_map(Table::of).unwrap().fmt.options.header);
 }

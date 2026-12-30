@@ -82,7 +82,7 @@ impl Mindfrei {
     }
 
     fn paste_choices(&self) -> Vec<(&'static str, Icon, &'static str)> {
-        self.pasted.as_ref().map(|d| choices(&d.what, matches!(&d.what, What::Text(t, _) if mindfrei_core::table::is_cells(t)))).unwrap_or_default()
+        self.pasted.as_ref().map(|d| choices(&d.what, matches!(&d.what, What::Text(t, html) if mindfrei_core::table::is_cells(t) || mindfrei_core::engine::is_table(t, html.as_deref())))).unwrap_or_default()
     }
 
     /// Der Knopf rechts unter dem Punkt `node`.

@@ -108,6 +108,7 @@ impl Doc {
         let mut found_cells: Vec<Cell> = Vec::new();
         let mut repeats = false;
         let nothing = El::default();
+        let normal = self.styles.get(&self.normal);
         for (r, tr) in t.children.iter().filter(|c| c.local() == "tr").enumerate() {
             let mut row = Vec::new();
             repeats |= r == 0 && tr.child("trPr").is_some_and(|p| p.child("tblHeader").is_some_and(|h| !matches!(h.attr("val"), Some("0" | "false"))));
@@ -126,7 +127,7 @@ impl Doc {
                 }
                 let p = tc.child("p").unwrap_or(&nothing);
                 let style = p.child("pPr").and_then(|p| p.child("pStyle")).and_then(|s| s.attr("val")).unwrap_or("");
-                let styles = self.chain(style).into_iter().rev().filter(|s| !std::ptr::eq(*s, self.styles.get(&self.normal).unwrap_or(s))).collect();
+                let styles = self.chain(style).into_iter().rev().filter(|s| !normal.is_some_and(|n| std::ptr::eq(*s, n))).collect();
                 let look = self.shared(p, found.runs, 0).0;
                 found_cells.push(Cell { row: r, col: row.len(), cols, down, pr, look, styles, align: self.align(tc) });
                 row.push(text.trim().to_string());
@@ -183,6 +184,10 @@ impl Cell<'_> {
     fn put(&self, t: &mut Table, r: usize, (under, ground): (&Look, Option<String>), base: f32) {
         let usual = t.fmt.look(r, self.col, t.rows(), t.cols());
         let mut f: CellFmt = self.look.cell(under, base, usual.bold);
+        if t.cells[r][self.col].is_empty() {
+            // was man später hineinschreibt, sieht aus wie der Rest der Zeile
+            f.bold = None;
+        }
         f.h = self.align.filter(|a| *a != usual.h);
         let of = |name: &str| self.pr.and_then(|p| p.child(name)).and_then(|v| v.attr("val"));
         f.v = match of("vAlign") {

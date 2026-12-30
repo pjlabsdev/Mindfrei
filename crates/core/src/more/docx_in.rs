@@ -124,6 +124,10 @@ impl Doc {
                 },
             );
         }
+        // LibreOffice kennzeichnet sie nicht immer
+        if normal.is_empty() {
+            normal = styles.iter().find(|s: &(&String, &Style)| s.1.name == "normal").map(|s| s.0.clone()).unwrap_or_default();
+        }
         let rels = xml_part(z, "word/_rels/document.xml.rels")
             .iter()
             .flat_map(|r| &r.children)

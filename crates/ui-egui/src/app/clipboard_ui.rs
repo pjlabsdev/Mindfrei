@@ -228,7 +228,7 @@ impl Mindfrei {
 
     /// Ob fremder Text Zellen einer Tabelle sind; eine Liste mit Zeichen und Tabulator ist keine.
     pub(super) fn pasted_cells(&self, t: &str) -> bool {
-        mindfrei_core::table::is_cells(t) && !mindfrei_core::engine::is_list(t, self.clip.html.as_deref())
+        mindfrei_core::engine::is_table(t, self.clip.html.as_deref())
     }
 
     /// Fremder Text, wie in den Einstellungen gewählt; `plain`: „Nur Text“, ohne Links und Tabelle.

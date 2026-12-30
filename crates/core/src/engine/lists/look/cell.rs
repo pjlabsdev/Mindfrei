@@ -24,6 +24,11 @@ impl Look {
         self.fill.as_deref()
     }
 
+    /// Größe in Punkt
+    pub(crate) fn points(&self) -> Option<f32> {
+        self.pt
+    }
+
     pub(crate) fn heavy(&self) -> bool {
         self.bold
     }
