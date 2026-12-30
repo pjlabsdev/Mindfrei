@@ -144,7 +144,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 
 ## Copiar, pegar, duplicar
 
-- `⌘C`, `⌘X` y `⌘V` copian, cortan y pegan, siempre con todos los subtemas. Los temas copiados van también al portapapeles como texto con sangría, para pegarlos en otros programas. Los procesadores de texto como Word los convierten en una lista con viñetas y niveles. A la inversa, las listas de Word, LibreOffice o el navegador conservan sus niveles al pegarlas. La negrita, la cursiva, el subrayado, el color, la fuente y el tamaño se conservan cuando toda la línea tiene ese formato; se puede desactivar en las opciones.
+- `⌘C`, `⌘X` y `⌘V` copian, cortan y pegan, siempre con todos los subtemas. Los temas copiados van también al portapapeles como texto con sangría, para pegarlos en otros programas. Los procesadores de texto como Word los convierten en una lista con viñetas y niveles y conservan el formato de texto de los temas. A la inversa, las listas de Word, LibreOffice o el navegador conservan sus niveles al pegarlas. La negrita, la cursiva, el subrayado, el color, la fuente y el tamaño se conservan cuando toda la línea tiene ese formato; se puede desactivar en las opciones.
 - El texto de otros programas se convierte en esquema al pegarlo: cada línea un tema, la sangría crea subtemas. En la configuración puede elegir en su lugar «Como un tema» o «Preguntar cada vez». Las celdas copiadas de Excel se convierten en una tabla en un tema nuevo. Una dirección web pegada se convierte directamente en enlace.
 - **Pegado especial** (Inicio › Pegar) pregunta cómo pegar: como esquema, como tabla, como un solo tema o como texto sin formato. `⇧⌥⌘V` pega directamente solo el texto.
 - **Copiar como** y **Pegar como** (clic derecho en el tema o Inicio › Portapapeles, flecha junto al botón): copie solo el texto, solo el tema sin subtemas o un único contenido como nota, enlace, imagen o tabla. Al pegar puede conservar todo, usar el formato de destino, insertar solo el texto u omitir los subtemas. En la configuración se ajusta lo que hacen `⌘C` y `⌘V`.
@@ -571,7 +571,7 @@ El área **Archivo** (arriba a la izquierda) reúne todo lo relativo a archivos.
 
 **Abrir** (`⌘O`) abre un archivo. **Archivo › Inicio** y **Archivo › Abrir** muestran los mapas mentales recientes; con un clic derecho se quita una entrada, se vacía la lista, se abre la ubicación del archivo o se copia la ruta. Si un archivo de la lista ya no existe, una ventana lo indica y ofrece **Quitar de la lista**. La estrella junto a un archivo lo añade a la pestaña **Favoritos**, donde permanece aunque se vacíe la lista. En Mac también está en el menú **Archivo**, y con **⋯** se añade a la barra de acceso rápido. A la izquierda de cada archivo aparece una imagen pequeña del mapa mental, ampliada al pasar el puntero. Mindfrei lee directamente: Mindfrei abre cada archivo en el lugar y con el zoom en que lo dejó; se puede desactivar en **Configuración › General**.
 
-- Freeplane y FreeMind (.mm), EdrawMind (.emmx), XMind (nuevo y antiguo), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km)
+- Freeplane y FreeMind (.mm), EdrawMind (.emmx), XMind (nuevo y antiguo), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km). Con XMind y MindManager se conservan la negrita, la cursiva, las líneas, los colores, la fuente y el tamaño de los temas.
 - OPML, Markdown, texto, Word (.docx), HTML, JSON y marcadores de archivos PDF
 - estructuras de carpetas (**Información › Importar estructura de carpetas**)
 
@@ -636,8 +636,8 @@ Si la nube ha creado una copia en conflicto, Mindfrei ofrece combinarla. Si el *
 
 - **PDF:** PDF vectorial en el tamaño de papel elegido, con cajetín; se conservan disposición, colores, fuentes e imágenes. Los títulos, niveles y textos alternativos siguen siendo legibles para lectores de pantalla.
 - **Imágenes:** PNG (nítido, con transparencia), JPEG, SVG (ampliable sin límite), WebP, TIFF, BMP, GIF, EPS y PostScript.
-- **Office:** Word (esquema con títulos, notas y tareas), Excel (lista de todos los temas, cada tabla en su propia hoja, diagrama de Gantt con barras que siguen las fechas o tablero Kanban), PowerPoint (diapositiva de título, imagen del mapa, una diapositiva por tema principal o sus propias diapositivas). La negrita, la cursiva, las líneas, los colores, la fuente y el tamaño que haya dado a un tema aparecen también en Word y PowerPoint.
-- **Otros programas de mapas mentales:** XMind, MindManager, Freeplane/FreeMind, KityMinder.
+- **Office:** Word (esquema con títulos, notas y tareas), Excel (lista de todos los temas, cada tabla en su propia hoja, diagrama de Gantt con barras que siguen las fechas o tablero Kanban), PowerPoint (diapositiva de título, imagen del mapa, una diapositiva por tema principal o sus propias diapositivas). La negrita, la cursiva, las líneas, los colores, la fuente y el tamaño que haya dado a un tema aparecen también en Word, PowerPoint, Excel y en la página HTML.
+- **Otros programas de mapas mentales:** XMind, MindManager, Freeplane/FreeMind, KityMinder. Con XMind y MindManager se conservan la negrita, la cursiva, las líneas, los colores, la fuente y el tamaño de los temas.
 - **Más:** página web (HTML, desplegable), Markdown, OPML, texto, JSON, calendario (.ics), tareas (.csv), Evernote (.enex).
 - **Exportar rama:** solo los temas seleccionados con sus subtemas (alcance **Rama seleccionada**).
 - **Exportación por lotes:** varios archivos de mapa a la vez, con formato y contenido a elegir.

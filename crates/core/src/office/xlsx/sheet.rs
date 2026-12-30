@@ -60,11 +60,14 @@ pub(super) struct Style {
     pub turn: u8,
     /// Zahlenformat aus [`Book::format`], ab 1; geht vor `num`
     pub format: usize,
+    pub double: bool,
+    /// Schrift aus [`Book::font`], ab 1; 0 = Calibri
+    pub font: usize,
 }
 
 impl Style {
     /// Alles wie in Excel üblich, auch in Konstanten.
-    pub const PLAIN: Style = Style { bold: false, size: 0, color: None, fill: None, border: Border::None, num: "", align: "", wrap: false, indent: 0, link: false, italic: false, underline: false, strike: false, valign: "", turn: 0, format: 0 };
+    pub const PLAIN: Style = Style { bold: false, size: 0, color: None, fill: None, border: Border::None, num: "", align: "", wrap: false, indent: 0, link: false, italic: false, underline: false, strike: false, valign: "", turn: 0, format: 0, double: false, font: 0 };
 }
 
 /// Text für eine Zelle: in XML erlaubt, kurz genug und ohne Zeichenfolgen, die Excel umdeutet.

@@ -51,6 +51,9 @@ pub(super) fn xmind_sheet(map: &Map, title: &str, k: usize) -> serde_json::Value
         *counter += 1;
         let n = &map.nodes[id];
         let mut t = serde_json::json!({"id": format!("mindfrei-{id}"), "class": "topic", "title": n.text});
+        if let Some(style) = maps::xmind(map, id) {
+            t["style"] = style;
+        }
         // Symbole als Marker (Priorität/Fortschritt nach XMind-Namen, sonst eigener Name)
         let markers: Vec<serde_json::Value> = n.icons.iter().map(|i| serde_json::json!({"markerId": xmind_marker(i)})).collect();
         if !markers.is_empty() {

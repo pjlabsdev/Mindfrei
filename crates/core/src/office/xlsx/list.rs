@@ -38,7 +38,8 @@ pub(super) fn sheet(book: &mut Book, map: &Map, plan: Option<&Plan>, tables: &Ha
             s.text(book, r, 1, &no, &top);
         }
         let table = tables.get(&id);
-        s.text(book, r, 2 + d.min(levels), &one_line(&n.text), &Style { bold: d <= 1, link: table.is_some(), ..top });
+        let style = Letters::of(n).cell(book, Style { bold: d <= 1, link: table.is_some(), ..top });
+        s.text(book, r, 2 + d.min(levels), &one_line(&n.text), &style);
         if let Some(t) = table {
             s.jump(r, 2 + d.min(levels), format!("{}!A1", book::quoted(t)));
         }

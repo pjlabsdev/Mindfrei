@@ -9,7 +9,8 @@ use std::io::Write;
 use zip::write::SimpleFileOptions;
 
 mod docx;
-mod letters;
+pub(crate) mod letters;
+mod maps;
 mod pptx;
 mod xlsx;
 mod xmind_out;
@@ -86,7 +87,7 @@ pub fn mmap(map: &Map) -> R<Vec<u8>> {
     }
     fn topic(map: &Map, id: NodeId, out: &mut String) {
         let n = &map.nodes[id];
-        out.push_str(&format!("<ap:Topic OId=\"{}\"><ap:Text PlainText=\"{}\"/>", oid(id), xa(&n.text)));
+        out.push_str(&format!("<ap:Topic OId=\"{}\">{}", oid(id), maps::manager(map, id)));
         if let Some((fx, fy)) = n.free {
             out.push_str(&format!("<ap:Offset CX=\"{:.1}\" CY=\"{:.1}\"/>", fx / 2.835, fy / 2.835));
         }

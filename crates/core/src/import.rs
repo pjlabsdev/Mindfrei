@@ -15,6 +15,8 @@ mod xml;
 mod emmx;
 mod emmx_xml;
 mod other_apps;
+mod topic_look;
+pub(crate) use topic_look::{MANAGER_SIZES, XMIND_SIZES};
 pub use markdown::*;
 pub use opml::*;
 pub use xmind::*;
@@ -104,5 +106,7 @@ fn json_value(s: &str) -> Result<serde_json::Value, String> {
 mod tests;
 #[cfg(test)]
 mod archive_tests;
+#[cfg(test)]
+mod look_tests;
 #[cfg(test)]
 mod own_formats_tests;

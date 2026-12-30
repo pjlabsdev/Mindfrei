@@ -128,7 +128,9 @@ fn row(book: &mut Book, s: &mut Sheet, map: &Map, r: &Row, cols: &Columns, (at, 
     let (a, b) = (r.start.or(r.end).unwrap_or(0), r.end.or(r.start).unwrap_or(0));
     let ser = |d: i64| Some(serial(d) as f64);
     s.text(book, at, NO, &map.number(r.id).unwrap_or_default(), &Style::default());
-    s.text(book, at, NAME, &one_line(&n.text), &Style { bold: r.summary || depth <= 1, indent: depth.saturating_sub(1).min(12) as u8, ..Default::default() });
+    // die Zeilen sind so hoch wie die Balken: die Größe bleibt
+    let style = Style { size: 0, ..Letters::of(n).cell(book, Style { bold: r.summary || depth <= 1, indent: depth.saturating_sub(1).min(12) as u8, ..Default::default() }) };
+    s.text(book, at, NAME, &one_line(&n.text), &style);
     if let Some(l) = &n.link {
         s.link(at, NAME, l);
     }

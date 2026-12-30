@@ -98,7 +98,8 @@ pub(super) fn cards(book: &mut Book, map: &Map, plan: Option<&Plan>) -> R<Sheet>
             r += 1;
             let n = &map.nodes[id];
             s.text(book, r, 0, &one_line(&map.nodes[col].text), &top);
-            s.text(book, r, 1, n.text.trim(), &Style { bold: true, ..top });
+            let style = Letters::of(n).cell(book, Style { bold: true, ..top });
+            s.text(book, r, 1, n.text.trim(), &style);
             let percent = Style { num: PERCENT, align: "left", ..top };
             put_task(&mut s, book, (r, [2, 3, 5]), n, plan.and_then(|p| p.row(map, id)), (&date, &percent));
             s.text(book, r, 4, n.attr(TASK_OWNER).unwrap_or(""), &top);

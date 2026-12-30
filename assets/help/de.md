@@ -144,7 +144,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 
 ## Kopieren, Einfügen, Duplizieren
 
-- `⌘C`, `⌘X` und `⌘V` kopieren, schneiden aus und fügen ein, jeweils mit allen Unterpunkten. Kopierte Punkte kommen auch als eingerückter Text in die Zwischenablage, so dass Sie sie in andere Programme einfügen können. Textverarbeitungen wie Word machen daraus eine echte Aufzählung mit Ebenen. Umgekehrt behalten Listen aus Word, LibreOffice oder dem Browser beim Einfügen ihre Ebenen. Fett, Kursiv, Unterstreichung, Farbe, Schrift und Größe kommen mit, wenn eine ganze Zeile so formatiert ist; das lässt sich in den Einstellungen ausschalten.
+- `⌘C`, `⌘X` und `⌘V` kopieren, schneiden aus und fügen ein, jeweils mit allen Unterpunkten. Kopierte Punkte kommen auch als eingerückter Text in die Zwischenablage, so dass Sie sie in andere Programme einfügen können. Textverarbeitungen wie Word machen daraus eine echte Aufzählung mit Ebenen und behalten das Textformat der Punkte. Umgekehrt behalten Listen aus Word, LibreOffice oder dem Browser beim Einfügen ihre Ebenen. Fett, Kursiv, Unterstreichung, Farbe, Schrift und Größe kommen mit, wenn eine ganze Zeile so formatiert ist; das lässt sich in den Einstellungen ausschalten.
 - Text aus anderen Programmen wird beim Einfügen zur Gliederung: Jede Zeile ein Punkt, Einrückungen ergeben Unterpunkte. In den Einstellungen wählen Sie stattdessen „Als ein Punkt“ oder „Jedes Mal fragen“. Kopierte Zellen aus Excel werden eine Tabelle in einem neuen Punkt. Eine eingefügte Webadresse wird gleich ein Link.
 - **Inhalte einfügen** (Start › Einfügen) fragt, wie eingefügt wird: als Gliederung, als Tabelle, als ein einziger Punkt oder als reiner Text. `⇧⌥⌘V` fügt gleich nur den Text ein.
 - **Kopieren als** und **Einfügen als** (Rechtsklick auf den Punkt oder Start › Zwischenablage, Pfeil neben dem Knopf): Kopieren Sie nur den Text, nur das Thema ohne Unterpunkte oder einen einzelnen Inhalt wie Notiz, Link, Bild oder Tabelle. Beim Einfügen behalten Sie alles bei, übernehmen das Format des Ziels, setzen nur den Text ein oder lassen die Unterpunkte weg. Was `⌘C` und `⌘V` tun, stellen Sie in den Einstellungen ein.
@@ -571,7 +571,7 @@ Der Bereich **Datei** (links oben) bündelt alles rund um Dateien. `Esc` kehrt z
 
 **Öffnen** (`⌘O`) öffnet eine Datei. **Datei › Start** und **Datei › Öffnen** zeigen die zuletzt geöffneten Mindmaps; ein Rechtsklick entfernt einen Eintrag oder leert die Liste, öffnet den Dateispeicherort oder kopiert den Pfad. Gibt es eine Datei der Liste nicht mehr, sagt das ein Fenster und bietet **Aus Liste entfernen** an. Der Stern neben einer Datei legt sie im Reiter **Favoriten** ab; dort bleibt sie auch, wenn die Liste geleert wird. Auf dem Mac steht sie auch im Menü **Ablage**, und über **⋯** kommt sie in die Symbolleiste für den Schnellzugriff. Links neben jeder Datei steht ein kleines Bild der Mindmap, groß beim Darüberfahren. Mindfrei liest direkt: Mindfrei öffnet jede Datei an der Stelle und mit dem Zoom, wo Sie zuletzt waren; ausschalten lässt sich das unter **Einstellungen › Allgemein**.
 
-- Freeplane und FreeMind (.mm), EdrawMind (.emmx), XMind (neu und alt), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km)
+- Freeplane und FreeMind (.mm), EdrawMind (.emmx), XMind (neu und alt), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km). Bei XMind und MindManager kommen Fett, Kursiv, Linien, Farben, Schriftart und Größe der Themen mit.
 - OPML, Markdown, Text, Word (.docx), HTML, JSON und Lesezeichen aus PDF-Dateien
 - Ordnerstrukturen (**Informationen › Ordnerstruktur importieren**)
 
@@ -636,8 +636,8 @@ Hat die Cloud eine Konfliktkopie angelegt, bietet Mindfrei an, sie zu übernehme
 
 - **PDF:** Vektor-PDF im eingestellten Papierformat, mit Schriftkopf; Layout, Farben, Schriften und Bilder bleiben erhalten. Überschriften, Ebenen und Alternativtexte bleiben für Vorleseprogramme lesbar.
 - **Bilder:** PNG (scharf, mit Transparenz), JPEG, SVG (beliebig vergrößerbar), WebP, TIFF, BMP, GIF, EPS und PostScript.
-- **Office:** Word (Gliederung mit Überschriften, Notizen und Aufgaben), Excel (Liste aller Punkte, jede Tabelle auf einem eigenen Blatt, Gantt-Diagramm mit Balken, die den Terminen folgen, oder Kanban-Tafel), PowerPoint (Titelfolie, Bild der Map, eine Folie je Hauptast bzw. Ihre Folien). Fett, kursiv, Linien, Farben, Schriftart und Größe, die Sie einem Punkt gegeben haben, stehen auch in Word und PowerPoint.
-- **Andere Mindmap-Programme:** XMind, MindManager, Freeplane/FreeMind, KityMinder.
+- **Office:** Word (Gliederung mit Überschriften, Notizen und Aufgaben), Excel (Liste aller Punkte, jede Tabelle auf einem eigenen Blatt, Gantt-Diagramm mit Balken, die den Terminen folgen, oder Kanban-Tafel), PowerPoint (Titelfolie, Bild der Map, eine Folie je Hauptast bzw. Ihre Folien). Fett, kursiv, Linien, Farben, Schriftart und Größe, die Sie einem Punkt gegeben haben, stehen auch in Word, PowerPoint und Excel und auf der HTML-Seite.
+- **Andere Mindmap-Programme:** XMind, MindManager, Freeplane/FreeMind, KityMinder. Bei XMind und MindManager kommen Fett, Kursiv, Linien, Farben, Schriftart und Größe der Themen mit.
 - **Weitere:** Webseite (HTML, aufklappbar), Markdown, OPML, Text, JSON, Kalender (.ics), Aufgaben (.csv), Evernote (.enex).
 - **Ast exportieren:** nur die ausgewählten Punkte mit ihren Unterpunkten (Umfang **Ausgewählter Ast**).
 - **Stapelexport:** mehrere Map-Dateien auf einmal, Format und Inhalt wählbar.

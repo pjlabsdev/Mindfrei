@@ -144,7 +144,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 
 ## Copy, paste, duplicate
 
-- `⌘C`, `⌘X` and `⌘V` copy, cut and paste, always with all subtopics. Copied topics also go to the clipboard as indented text, so you can paste them into other programs. Word processors such as Word turn it into a real bulleted list with levels. The other way round, lists from Word, LibreOffice or the browser keep their levels when pasted. Bold, italic, underline, color, font and size come along when a whole line is formatted that way; you can turn this off in the options.
+- `⌘C`, `⌘X` and `⌘V` copy, cut and paste, always with all subtopics. Copied topics also go to the clipboard as indented text, so you can paste them into other programs. Word processors such as Word turn it into a real bulleted list with levels and keep the text format of the topics. The other way round, lists from Word, LibreOffice or the browser keep their levels when pasted. Bold, italic, underline, color, font and size come along when a whole line is formatted that way; you can turn this off in the options.
 - Text from other programs becomes an outline when pasted: every line a topic, indentation makes subtopics. In the options you can choose “As one topic” or “Ask every time” instead. Cells copied from Excel become a table in a new topic. A pasted web address becomes a link right away.
 - **Paste special** (Home › Paste) asks how to paste: as an outline, as a table, as a single topic or as plain text. `⇧⌥⌘V` pastes just the text right away.
 - **Copy as** and **Paste as** (right-click the topic, or Home › Clipboard, arrow beside the button): copy only the text, only the topic without subtopics, or a single item such as note, link, image or table. When pasting, keep everything, use the destination formatting, insert only the text or leave out the subtopics. You set what `⌘C` and `⌘V` do in the settings.
@@ -571,7 +571,7 @@ The **File** area (top left) brings together everything about files. `Esc` retur
 
 **Open** (`⌘O`) opens a file. **File › Home** and **File › Open** show the recent mind maps; right-click to remove an entry, clear the list, open the file location or copy the path. If a file in the list no longer exists, a window tells you and offers **Remove from list**. The star next to a file adds it to the **Favorites** tab, where it stays even after you clear the list. On the Mac it is also in the **File** menu, and **⋯** adds it to the Quick Access Toolbar. A small image of the mind map appears to the left of each file, enlarged when you hover over it. Mindfrei reads directly: Mindfrei opens every file at the place and with the zoom where you left off; you can turn this off under **Settings › General**.
 
-- Freeplane and FreeMind (.mm), EdrawMind (.emmx), XMind (new and old), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km)
+- Freeplane and FreeMind (.mm), EdrawMind (.emmx), XMind (new and old), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km). With XMind and MindManager, bold, italic, lines, colors, font and size of the topics come along.
 - OPML, Markdown, text, Word (.docx), HTML, JSON and bookmarks from PDF files
 - folder structures (**Info › Import folder structure**)
 
@@ -636,8 +636,8 @@ If the cloud created a conflicted copy, Mindfrei offers to merge it. If **AutoSa
 
 - **PDF:** vector PDF in the chosen paper size, with title block; layout, colors, fonts and images are kept. Headings, levels and alt texts stay readable for screen readers.
 - **Images:** PNG (sharp, with transparency), JPEG, SVG (scales to any size), WebP, TIFF, BMP, GIF, EPS and PostScript.
-- **Office:** Word (outline with headings, notes and tasks), Excel (list of all topics, every table on its own sheet, Gantt chart with bars that follow the dates, or Kanban board), PowerPoint (title slide, picture of the map, one slide per main branch or your own slides). Bold, italic, lines, colors, font and size that you gave a topic also appear in Word and PowerPoint.
-- **Other mind-map programs:** XMind, MindManager, Freeplane/FreeMind, KityMinder.
+- **Office:** Word (outline with headings, notes and tasks), Excel (list of all topics, every table on its own sheet, Gantt chart with bars that follow the dates, or Kanban board), PowerPoint (title slide, picture of the map, one slide per main branch or your own slides). Bold, italic, lines, colors, font and size that you gave a topic also appear in Word, PowerPoint, Excel and on the HTML page.
+- **Other mind-map programs:** XMind, MindManager, Freeplane/FreeMind, KityMinder. With XMind and MindManager, bold, italic, lines, colors, font and size of the topics come along.
 - **More:** web page (HTML, collapsible), Markdown, OPML, text, JSON, calendar (.ics), tasks (.csv), Evernote (.enex).
 - **Export branch:** only the selected topics with their subtopics (scope **Selected branch**).
 - **Batch export:** several map files at once, with a choice of format and content.

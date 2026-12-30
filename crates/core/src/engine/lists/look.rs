@@ -5,6 +5,7 @@ use super::{value, Line};
 use crate::look::{set_caps, set_letter_spacing, set_strike, set_underline, Caps, Strike, Underline};
 use crate::model::Node;
 
+mod topic;
 mod word;
 
 /// Aussehen einer Stelle im Text; leer = wie der Grundtext.
@@ -264,7 +265,7 @@ pub(super) fn base(lines: &mut [Line], html: &str) -> f32 {
     let most_pt = looks().filter_map(|l| l.pt).find(|p| looks().filter(|l| l.pt == Some(*p)).count() > half.max(1));
     let most_font = looks().filter_map(|l| l.font).find(|f| looks().filter(|l| l.font == Some(*f)).count() > half.max(1));
     let font = most_font.or(normal_font);
-    let pt = most_pt.or(normal_pt).unwrap_or(12.0);
+    let pt = most_pt.or(normal_pt).unwrap_or(super::BASE_PT);
     for l in lines.iter_mut().filter_map(|l| l.look.as_mut()) {
         if !known || l.font == font {
             l.font = None;

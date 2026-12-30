@@ -144,7 +144,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 
 ## Copier, coller, dupliquer
 
-- `⌘C`, `⌘X` et `⌘V` copient, coupent et collent, toujours avec tous les sous-sujets. Les sujets copiés vont aussi dans le presse-papiers sous forme de texte en retrait, pour les coller dans d’autres programmes. Les traitements de texte comme Word en font une vraie liste à puces à plusieurs niveaux. Inversement, les listes de Word, de LibreOffice ou du navigateur gardent leurs niveaux au collage. Le gras, l’italique, le soulignement, la couleur, la police et la taille sont repris lorsque toute la ligne est mise en forme ainsi ; cela se désactive dans les options.
+- `⌘C`, `⌘X` et `⌘V` copient, coupent et collent, toujours avec tous les sous-sujets. Les sujets copiés vont aussi dans le presse-papiers sous forme de texte en retrait, pour les coller dans d’autres programmes. Les traitements de texte comme Word en font une vraie liste à puces à plusieurs niveaux et gardent la mise en forme du texte des sujets. Inversement, les listes de Word, de LibreOffice ou du navigateur gardent leurs niveaux au collage. Le gras, l’italique, le soulignement, la couleur, la police et la taille sont repris lorsque toute la ligne est mise en forme ainsi ; cela se désactive dans les options.
 - Le texte venant d’autres programmes devient un plan au collage : chaque ligne un sujet, le retrait crée des sous-sujets. Dans les paramètres, vous pouvez choisir à la place « Comme un seul sujet » ou « Demander à chaque fois ». Les cellules copiées d’Excel deviennent un tableau dans un nouveau sujet. Une adresse web collée devient aussitôt un lien.
 - **Collage spécial** (Accueil › Coller) demande comment coller : en plan, en tableau, en un seul sujet ou en texte brut. `⇧⌥⌘V` colle directement le texte seul.
 - **Copier comme** et **Coller comme** (clic droit sur le sujet ou Accueil › Presse-papiers, flèche à côté du bouton) : copiez uniquement le texte, uniquement le sujet sans sous-sujets ou un seul contenu comme note, lien, image ou tableau. Au collage, conservez tout, prenez la mise en forme de destination, insérez uniquement le texte ou omettez les sous-sujets. L’effet de `⌘C` et `⌘V` se règle dans les paramètres.
@@ -571,7 +571,7 @@ L’espace **Fichier** (en haut à gauche) regroupe tout ce qui concerne les fic
 
 **Ouvrir** (`⌘O`) ouvre un fichier. **Fichier › Accueil** et **Fichier › Ouvrir** affichent les cartes mentales récentes ; un clic droit retire une entrée, vide la liste, ouvre l’emplacement du fichier ou copie le chemin. Si un fichier de la liste n’existe plus, une fenêtre l’indique et propose **Retirer de la liste**. L’étoile à côté d’un fichier l’ajoute à l’onglet **Favoris**, où il reste même si la liste est vidée. Sur Mac, elle figure aussi dans le menu **Fichier**, et **⋯** l’ajoute à la barre d’outils Accès rapide. Une petite image de la carte mentale figure à gauche de chaque fichier, agrandie au survol. Mindfrei lit directement : Mindfrei ouvre chaque fichier à l’endroit et avec le zoom où vous l’avez quitté ; cela se désactive sous **Paramètres › Général**.
 
-- Freeplane et FreeMind (.mm), EdrawMind (.emmx), XMind (récent et ancien), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km)
+- Freeplane et FreeMind (.mm), EdrawMind (.emmx), XMind (récent et ancien), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km). Avec XMind et MindManager, le gras, l’italique, les lignes, les couleurs, la police et la taille des sujets sont conservés.
 - OPML, Markdown, texte, Word (.docx), HTML, JSON et signets de fichiers PDF
 - arborescences de dossiers (**Informations › Importer une arborescence**)
 
@@ -636,8 +636,8 @@ Si le cloud a créé une copie en conflit, Mindfrei propose de la fusionner. Si 
 
 - **PDF :** PDF vectoriel au format de papier choisi, avec cartouche ; disposition, couleurs, polices et images sont conservées. Titres, niveaux et textes de remplacement restent lisibles pour les lecteurs d’écran.
 - **Images :** PNG (net, avec transparence), JPEG, SVG (agrandissable à volonté), WebP, TIFF, BMP, GIF, EPS et PostScript.
-- **Office :** Word (plan avec titres, notes et tâches), Excel (liste de tous les sujets, chaque tableau sur sa propre feuille, diagramme de Gantt dont les barres suivent les dates, ou tableau Kanban), PowerPoint (diapositive de titre, image de la carte, une diapositive par sujet principal ou vos propres diapositives). Le gras, l’italique, les lignes, les couleurs, la police et la taille donnés à un sujet se retrouvent aussi dans Word et PowerPoint.
-- **Autres logiciels de cartes mentales :** XMind, MindManager, Freeplane/FreeMind, KityMinder.
+- **Office :** Word (plan avec titres, notes et tâches), Excel (liste de tous les sujets, chaque tableau sur sa propre feuille, diagramme de Gantt dont les barres suivent les dates, ou tableau Kanban), PowerPoint (diapositive de titre, image de la carte, une diapositive par sujet principal ou vos propres diapositives). Le gras, l’italique, les lignes, les couleurs, la police et la taille donnés à un sujet se retrouvent aussi dans Word, PowerPoint, Excel et sur la page HTML.
+- **Autres logiciels de cartes mentales :** XMind, MindManager, Freeplane/FreeMind, KityMinder. Avec XMind et MindManager, le gras, l’italique, les lignes, les couleurs, la police et la taille des sujets sont conservés.
 - **Autres :** page web (HTML, dépliable), Markdown, OPML, texte, JSON, calendrier (.ics), tâches (.csv), Evernote (.enex).
 - **Exporter la branche :** seulement les sujets sélectionnés avec leurs sous-sujets (étendue **Branche sélectionnée**).
 - **Export par lot :** plusieurs fichiers de carte d’un coup, format et contenu au choix.

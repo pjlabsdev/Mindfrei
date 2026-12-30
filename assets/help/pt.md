@@ -144,7 +144,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 
 ## Copiar, colar, duplicar
 
-- `⌘C`, `⌘X` e `⌘V` copiam, recortam e colam, sempre com todos os subtópicos. Tópicos copiados também vão para a área de transferência como texto recuado, para colar em outros programas. Processadores de texto como o Word os transformam em uma lista com marcadores e níveis. No sentido inverso, listas do Word, do LibreOffice ou do navegador mantêm seus níveis ao colar. Negrito, itálico, sublinhado, cor, fonte e tamanho vêm junto quando a linha inteira tem essa formatação; isso pode ser desativado nas opções.
+- `⌘C`, `⌘X` e `⌘V` copiam, recortam e colam, sempre com todos os subtópicos. Tópicos copiados também vão para a área de transferência como texto recuado, para colar em outros programas. Processadores de texto como o Word os transformam em uma lista com marcadores e níveis e mantêm o formato de texto dos tópicos. No sentido inverso, listas do Word, do LibreOffice ou do navegador mantêm seus níveis ao colar. Negrito, itálico, sublinhado, cor, fonte e tamanho vêm junto quando a linha inteira tem essa formatação; isso pode ser desativado nas opções.
 - Texto de outros programas vira esquema ao ser colado: cada linha um tópico, o recuo cria subtópicos. Nas configurações você pode escolher em vez disso “Como um tópico” ou “Perguntar sempre”. Células copiadas do Excel viram uma tabela em um novo tópico. Um endereço da web colado vira link na hora.
 - **Colar especial** (Página Inicial › Colar) pergunta como colar: como esquema, como tabela, como um único tópico ou como texto simples. `⇧⌥⌘V` cola diretamente só o texto.
 - **Copiar como** e **Colar como** (clique direito no tópico ou Página Inicial › Área de transferência, seta ao lado do botão): copie somente o texto, somente o tópico sem subtópicos ou um único conteúdo como nota, link, imagem ou tabela. Ao colar, mantenha tudo, use a formatação de destino, insira somente o texto ou omita os subtópicos. O que `⌘C` e `⌘V` fazem é definido nas configurações.
@@ -571,7 +571,7 @@ A área **Arquivo** (no canto superior esquerdo) reúne tudo sobre arquivos. `Es
 
 **Abrir** (`⌘O`) abre um arquivo. **Arquivo › Página Inicial** e **Arquivo › Abrir** mostram os mapas mentais recentes; um clique direito remove uma entrada, limpa a lista, abre o local do arquivo ou copia o caminho. Se um arquivo da lista não existir mais, uma janela avisa e oferece **Remover da lista**. A estrela ao lado de um arquivo o adiciona à guia **Favoritos**, onde ele permanece mesmo com a lista limpa. No Mac ela também está no menu **Arquivo**, e **⋯** a adiciona à barra de acesso rápido. À esquerda de cada arquivo aparece uma pequena imagem do mapa mental, ampliada ao passar o ponteiro. O Mindfrei lê diretamente: O Mindfrei abre cada arquivo no ponto e com o zoom em que você parou; isso pode ser desligado em **Configurações › Geral**.
 
-- Freeplane e FreeMind (.mm), EdrawMind (.emmx), XMind (novo e antigo), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km)
+- Freeplane e FreeMind (.mm), EdrawMind (.emmx), XMind (novo e antigo), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km). Com o XMind e o MindManager, negrito, itálico, linhas, cores, fonte e tamanho dos tópicos vêm junto.
 - OPML, Markdown, texto, Word (.docx), HTML, JSON e marcadores de arquivos PDF
 - estruturas de pastas (**Informações › Importar estrutura de pastas**)
 
@@ -636,8 +636,8 @@ Se a nuvem criou uma cópia em conflito, o Mindfrei oferece mesclá-la. Se o **S
 
 - **PDF:** PDF vetorial no tamanho de papel escolhido, com carimbo; layout, cores, fontes e imagens são mantidos. Títulos, níveis e textos alternativos continuam legíveis para leitores de tela.
 - **Imagens:** PNG (nítido, com transparência), JPEG, SVG (ampliável sem limite), WebP, TIFF, BMP, GIF, EPS e PostScript.
-- **Office:** Word (esquema com títulos, notas e tarefas), Excel (lista de todos os tópicos, cada tabela em sua própria planilha, gráfico de Gantt com barras que acompanham as datas ou quadro Kanban), PowerPoint (slide de título, imagem do mapa, um slide por tópico principal ou seus próprios slides). Negrito, itálico, linhas, cores, fonte e tamanho que você deu a um tópico também aparecem no Word e no PowerPoint.
-- **Outros programas de mapas mentais:** XMind, MindManager, Freeplane/FreeMind, KityMinder.
+- **Office:** Word (esquema com títulos, notas e tarefas), Excel (lista de todos os tópicos, cada tabela em sua própria planilha, gráfico de Gantt com barras que acompanham as datas ou quadro Kanban), PowerPoint (slide de título, imagem do mapa, um slide por tópico principal ou seus próprios slides). Negrito, itálico, linhas, cores, fonte e tamanho que você deu a um tópico também aparecem no Word, no PowerPoint, no Excel e na página HTML.
+- **Outros programas de mapas mentais:** XMind, MindManager, Freeplane/FreeMind, KityMinder. Com o XMind e o MindManager, negrito, itálico, linhas, cores, fonte e tamanho dos tópicos vêm junto.
 - **Mais:** página web (HTML, expansível), Markdown, OPML, texto, JSON, calendário (.ics), tarefas (.csv), Evernote (.enex).
 - **Exportar ramo:** apenas os tópicos selecionados com seus subtópicos (abrangência **Ramo selecionado**).
 - **Exportação em lote:** vários arquivos de mapa de uma vez, com formato e conteúdo à escolha.

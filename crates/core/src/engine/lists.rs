@@ -8,6 +8,8 @@ mod look;
 
 /// Tiefere Ebenen gibt es in keiner Textverarbeitung, nur in kaputten Dateien.
 const DEEPEST: usize = 100;
+/// Größe des Grundtexts in Punkt, wenn nichts anderes bekannt ist
+pub(super) const BASE_PT: f32 = 12.0;
 
 /// Eine Zeile der Gliederung; was weiter eingerückt ist als die Zeile darüber, gehört unter sie.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -23,7 +25,7 @@ pub(super) struct Line {
 
 /// Teilbäume aus eingerückten Zeilen.
 pub(super) fn grow(lines: impl IntoIterator<Item = Line>) -> Vec<Map> {
-    grow_from(lines, 12.0)
+    grow_from(lines, BASE_PT)
 }
 
 /// `base`: Größe des Grundtexts in Punkt.
