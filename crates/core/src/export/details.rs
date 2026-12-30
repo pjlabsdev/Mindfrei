@@ -20,6 +20,7 @@ pub fn has_details(n: &Node) -> bool {
 
 pub(crate) const ATTACHMENT: &str = "Anhang";
 pub(crate) const CALLOUT: &str = "Callout";
+pub(crate) const FORMULA: &str = "Formel";
 pub(crate) const SUMMARY: &str = "Zusammenfassung";
 
 /// Kommentare, Anhänge und eigene Attribute als (Bezeichnung, Inhalt); mit `tasks` auch Aufgabe und Tags.
@@ -53,6 +54,18 @@ pub(crate) fn below(n: &Node, tasks: bool) -> Vec<(String, String)> {
 /// Bezeichnung aus [`below`] in der Sprache der Oberfläche; Namen eigener Attribute bleiben, wie sie sind.
 pub(crate) fn named(k: String) -> String {
     if [COMMENT, ATTACHMENT, CALLOUT, SUMMARY].contains(&k.as_str()) { crate::office::word(&k) } else { k }
+}
+
+/// [`below`] samt Formel als fertige Zeilen, für Formate ohne eigene Formeln.
+/// `tasks`: Aufgabe und Tags auch, dafür ohne Kommentare, weil sie dort eigene Kommentare sind.
+pub(crate) fn told(n: &Node, tasks: bool) -> Vec<String> {
+    let formula = n.formula.as_deref().filter(|f| !f.trim().is_empty()).map(|f| (FORMULA.to_string(), crate::formula::to_text(f)));
+    let line = |(k, v): (String, String)| {
+        let v = readable(&k, &v);
+        let own = k == FORMULA || k == TAGS || TASK_KEYS.contains(&k.as_str());
+        format!("{}: {v}", if own { crate::office::word(&k) } else { named(k) })
+    };
+    below(n, tasks).into_iter().filter(|(k, _)| !tasks || k != COMMENT).chain(formula).map(line).collect()
 }
 
 /// Alles im Wortlaut, beginnend mit Notiz und Link.

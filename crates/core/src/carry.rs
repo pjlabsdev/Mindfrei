@@ -3,11 +3,10 @@
 
 use std::borrow::Cow;
 
-use crate::export::{below, ATTACHMENT, CALLOUT, SUMMARY};
+use crate::export::{below, ATTACHMENT, CALLOUT, FORMULA, SUMMARY};
 use crate::model::{Node, TAGS, TASK_KEYS};
 
 const HEAD: &str = "Weitere Angaben:";
-pub(crate) const FORMULA: &str = "Formel";
 pub(crate) const TABLE: &str = "Tabelle";
 
 /// Notiz des Punkts samt allem, was das Format nicht selbst speichert; `knows` nennt, was es selbst speichert.
@@ -38,8 +37,10 @@ pub(crate) fn unpack(map: &mut crate::model::Map) {
 }
 
 fn take(n: &mut Node) {
-    let Some(at) = n.note.rfind(HEAD).filter(|&at| at == 0 || n.note[..at].ends_with('\n')) else { return };
-    let Some(list) = n.note[at + HEAD.len()..].strip_prefix('\n').map(str::to_string) else { return };
+    // die letzte Zeile, in der nur die Überschrift steht; in einem Kommentar oder einer Zelle zählt sie nicht
+    let alone = |&(at, _): &(usize, &str)| (at == 0 || n.note[..at].ends_with('\n')) && n.note[at + HEAD.len()..].starts_with('\n');
+    let Some((at, _)) = n.note.rmatch_indices(HEAD).find(alone) else { return };
+    let list = n.note[at + HEAD.len() + 1..].to_string();
     let mut entries: Vec<(String, String)> = Vec::new();
     let mut lines = list.split('\n');
     for line in lines.by_ref() {
@@ -56,7 +57,8 @@ fn take(n: &mut Node) {
             }
         }
     }
-    let mut note = n.note[..at].trim_end_matches('\n').to_string();
+    let before = &n.note[..at];
+    let mut note = before.strip_suffix("\n\n").unwrap_or(before.trim_end_matches('\n')).to_string();
     let mut keep = |line: &str| {
         if !note.is_empty() {
             note.push('\n');
@@ -105,7 +107,13 @@ fn cells(s: &str) -> Vec<Vec<String>> {
                 c => cell.push(c),
             }
         }
-        out.iter().map(|c| c.trim_matches(' ').to_string()).collect::<Vec<_>>()
+        // je ein Leerzeichen gehört zum Trennstrich, alle weiteren zum Text
+        let last = out.len() - 1;
+        let bare = |(i, c): (usize, &String)| {
+            let c = if i > 0 { c.strip_prefix(' ').unwrap_or(c) } else { c };
+            if i < last { c.strip_suffix(' ').unwrap_or(c) } else { c }.to_string()
+        };
+        out.iter().enumerate().map(bare).collect::<Vec<_>>()
     };
     let mut t: Vec<Vec<String>> = s.trim_start_matches('\n').split('\n').map(row).collect();
     // gleich viele Zellen in jeder Zeile, auch wenn jemand die Notiz geändert hat

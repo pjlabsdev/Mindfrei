@@ -419,3 +419,29 @@ fn word_keeps_what_hangs_on_the_central_topic() {
     let xml = part(&docx(&m).unwrap(), "word/document.xml");
     assert!(xml.contains("Zelle") && xml.contains("<m:sSup>"));
 }
+
+/// Aufgabe und Formel des zentralen Themas und der übrigen Themen stehen in jedem Office-Dokument.
+#[test]
+fn tasks_and_formulas_reach_every_office_file() {
+    let (mut m, _, u, _) = talk();
+    for (id, who) in [(m.root, "Kim"), (u, "Alex")] {
+        m.nodes[id].formula = Some("a+b".into());
+        m.nodes[id].set_attr(crate::model::TASK_OWNER, Some(who));
+        m.nodes[id].set_attr(crate::model::TASK_END, Some("2027-01-05"));
+    }
+    let word = docx(&m).unwrap();
+    let text = part(&word, "word/document.xml");
+    let back = crate::more::from_docx(&word, "x").unwrap();
+    let slides = pptx(&m, None).unwrap();
+    let excel = part(&xlsx(&m).unwrap(), "xl/worksheets/sheet1.xml");
+    for (i, who) in [(1, "Kim"), (2, "Alex")] {
+        assert!(text.contains(&format!("Verantwortlich: {who}")));
+        let n = back.nodes.iter().find(|n| n.attr(crate::model::TASK_OWNER) == Some(who)).unwrap();
+        assert_eq!((n.attr(crate::model::TASK_END), n.text.contains('(')), (Some("2027-01-05"), false));
+        let notes = part(&slides, &format!("ppt/notesSlides/notesSlide{i}.xml"));
+        for t in ["Verantwortlich: ", who, "Ende: 05.01.2027", "Formel: a+b"] {
+            assert!(notes.replace(" + ", "+").contains(t), "PowerPoint {i}: {t}: {notes}");
+        }
+    }
+    assert_eq!(excel.replace(" + ", "+").matches("Formel: a+b").count(), 2);
+}

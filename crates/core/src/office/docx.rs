@@ -37,6 +37,12 @@ struct Writer<'a> {
     relations: Relations,
 }
 
+/// Aufgabe hinter dem Text eines Punkts: „  (Start: 05.01.2026, Fortschritt: 40 %)“
+fn task(n: &crate::model::Node) -> String {
+    let all: Vec<String> = TASK_KEYS.iter().filter_map(|k| n.attr(k).map(|v| format!("{}: {}", word(k), crate::export::readable(k, v)))).collect();
+    if all.is_empty() { String::new() } else { format!("  ({})", all.join(", ")) }
+}
+
 impl<'a> Writer<'a> {
     fn para(&mut self, style: &str, text: &str) {
         self.body.push_str(&format!("<w:p><w:pPr><w:pStyle w:val=\"{style}\"/>{}</w:pPr>{}</w:p>", self.indent(), run(text)));
@@ -132,15 +138,12 @@ impl<'a> Writer<'a> {
     fn walk(&mut self, id: NodeId, d: usize) {
         let map = self.map;
         for &c in &map.nodes[id].children {
-            let n = &map.nodes[c];
-            let task: Vec<String> = TASK_KEYS.iter().filter_map(|k| n.attr(k).map(|v| format!("{}: {}", word(k), crate::export::readable(k, v)))).collect();
-            let task = if task.is_empty() { String::new() } else { format!("  ({})", task.join(", ")) };
             let ppr = match d {
                 0..=2 => format!("<w:pStyle w:val=\"Heading{}\"/>", d + 1),
                 // Word kennt neun Ebenen je Liste
                 _ => format!("<w:pStyle w:val=\"ListBullet\"/><w:numPr><w:ilvl w:val=\"{}\"/><w:numId w:val=\"1\"/></w:numPr>", (d - 3).min(8)),
             };
-            self.topic(c, (&ppr, SIZES[(d + 1).min(4)]), &task);
+            self.topic(c, (&ppr, SIZES[(d + 1).min(4)]), &task(&map.nodes[c]));
             // Word kennt neun Ebenen je Liste; der Text steht je Ebene einen halben Zoll weiter rechts
             self.under = if d > 2 { ((d - 3).min(8) + 1) * 720 } else { 0 };
             self.below(c);
@@ -177,7 +180,7 @@ pub fn docx_pages(maps: &[&Map]) -> R<Vec<u8>> {
         w.targets = map.nodes.iter().filter(|n| n.alive).filter_map(|n| n.link.as_deref()?.trim().strip_prefix('#')).collect();
         w.relations = relations(map);
         w.targets.extend(map.arrows.iter().filter_map(|a| map.nodes.get(a.to)).map(|n| n.uid.as_str()).filter(|u| !u.is_empty()));
-        w.topic(map.root, ("<w:pStyle w:val=\"Title\"/>", SIZES[0]), "");
+        w.topic(map.root, ("<w:pStyle w:val=\"Title\"/>", SIZES[0]), &task(&map.nodes[map.root]));
         w.under = 0;
         w.below(map.root);
         w.walk(map.root, 0);
