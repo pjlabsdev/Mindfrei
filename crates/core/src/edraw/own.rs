@@ -106,11 +106,29 @@ pub fn motif(id: u16) -> Option<Motif> {
     entry(id).map(|e| e.0)
 }
 
-/// Gruppe eines eigenen Designs in der Galerie.
+/// Gruppen der Galerie in ihrer Reihenfolge; „Klassisch“ sind die übrigen Vorlagen.
+pub const GROUPS: [&str; 12] = ["Kreativ", "Essen", "Tiere", "Natur", "Feste", "Reisen und Orte", "Sport", "Bühne und Technik", "Schule", "Business", "Projektmanagement", "Klassisch"];
+
+/// Gruppe eines eigenen Designs in der Galerie, eine aus [`GROUPS`].
 pub fn group(id: u16) -> Option<&'static str> {
     motif(id).map(|m| match m {
         Motif::Office(_) => "Business",
         Motif::Plan(_) => "Projektmanagement",
+        Motif::Food(_) | Motif::Snack(_) => "Essen",
+        Motif::Animals(_) => "Tiere",
+        Motif::Season(_) => "Natur",
+        Motif::Idea(i) => match i {
+            Idea::Easter | Idea::Christmas | Idea::Wedding | Idea::Party | Idea::Concert | Idea::Festival => "Feste",
+            Idea::Hiking | Idea::Mountains | Idea::Seaside | Idea::Sunrise | Idea::Sunset | Idea::Countryside | Idea::River => "Natur",
+            Idea::Travel | Idea::Church | Idea::Mosque | Idea::City => "Reisen und Orte",
+        },
+        Motif::World(w) => match w {
+            World::Skiing | World::Bodybuilding | World::Running | World::Tennis | World::Football | World::Triathlon => "Sport",
+            World::Singing | World::Dancing | World::Computer | World::Movie | World::Theater => "Bühne und Technik",
+            World::Forest | World::Palms | World::Jungle | World::Flowers => "Natur",
+            World::Azores | World::Pyramids | World::China | World::Japan => "Reisen und Orte",
+        },
+        Motif::School(_) => "Schule",
         _ => "Kreativ",
     })
 }

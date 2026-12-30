@@ -4,6 +4,7 @@
 
 use super::super::ribbon::Tok;
 use super::super::icons::{self, Icon};
+use super::super::motion;
 use super::super::syslook::{button_name, explain, Gate};
 use egui::{pos2, vec2, Align2, Color32, FontId, Rect, Response, Sense, Shape, Stroke, StrokeKind, Ui, Vec2};
 
@@ -25,6 +26,22 @@ pub fn band(ui: &mut Ui, k: &Tok, text: &str) {
     let fill = if k.dark { Color32::from_gray(58) } else { Color32::from_gray(238) };
     ui.painter().rect_filled(r, 0.0, fill);
     ui.painter().text(pos2(r.left() + 8.0, r.center().y), Align2::LEFT_CENTER, text, FontId::proportional(12.0), k.text);
+}
+
+/// Wie [`band`], mit Winkel und Anzahl: Ein Klick klappt den Abschnitt darunter auf oder zu.
+pub fn fold_band(ui: &mut Ui, k: &Tok, text: &str, count: usize, open: bool) -> Response {
+    let (r, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 24.0), Sense::click());
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::DisclosureTriangle, true, open, text));
+    let fill = if k.dark { Color32::from_gray(58) } else { Color32::from_gray(238) };
+    let p = ui.painter();
+    p.rect_filled(r, 0.0, if resp.hovered() || resp.has_focus() { k.hover } else { fill });
+    // zugeklappt zeigt der Winkel nach rechts, aufgeklappt nach unten
+    let turn = egui::emath::Rot2::from_angle((motion::flag(ui.ctx(), resp.id.with("pj_open"), open, motion::QUICK) - 1.0) * std::f32::consts::FRAC_PI_2);
+    let c = pos2(r.left() + 13.0, r.center().y);
+    p.add(Shape::line([vec2(-3.5, -1.75), vec2(0.0, 1.75), vec2(3.5, -1.75)].map(|v| c + turn * v).to_vec(), Stroke::new(1.2, k.dim)));
+    let name = p.text(pos2(r.left() + 24.0, r.center().y), Align2::LEFT_CENTER, text, FontId::proportional(12.0), k.text);
+    p.text(pos2(name.right() + 8.0, r.center().y), Align2::LEFT_CENTER, count.to_string(), FontId::proportional(12.0), k.dim);
+    resp
 }
 
 /// Menüzeile: links Häkchen oder Symbol, dann Text, rechts optional ein grauer Zusatz. So breit wie

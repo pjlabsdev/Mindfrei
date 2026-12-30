@@ -290,7 +290,7 @@ impl Mindfrei {
             }
         });
         icon_sub(ui, Some(Icon::Design), "Design", |ui| {
-            for d in crate::theme::designs() {
+            for d in mindfrei_core::design_groups::visible() {
                 if ui.button(crate::i18n::tr(d.name)).clicked() {
                     self.exec("style.design", json!({"name": d.name}));
                     ui.close();

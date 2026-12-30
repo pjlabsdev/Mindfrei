@@ -2117,6 +2117,7 @@ Schulheft	Exercise book
 Mathematik	Mathematics
 Naturwissenschaften	Natural sciences
 Schulanfang	First day of school
+Bühne und Technik	Stage and tech
 Schule	School
 # Motive an den Punkten der eigenen Designs
 Motiv	Motif
@@ -3790,6 +3791,27 @@ Dieses Design als Datei exportieren	Export this design as a file
 Dieses Design löschen	Delete this design
 Design löschen	Delete design
 Das Design „{}“ endgültig löschen?	Permanently delete the design “{}”?
+# Designgruppen
+Tiere	Animals
+Feste	Celebrations
+Reisen und Orte	Travel and places
+Designgruppen	Design groups
+Designgruppen einstellen	Set up design groups
+Gruppen wählen	Choose groups
+Wählen, welche Designgruppen hier stehen	Choose which design groups appear here
+Alle aufklappen	Expand all
+Alle zuklappen	Collapse all
+Alle Designgruppen aufklappen	Expand all design groups
+Alle Designgruppen zuklappen	Collapse all design groups
+Alle Gruppen sind schon aufgeklappt	All groups are already expanded
+Alle Gruppen sind schon zugeklappt	All groups are already collapsed
+Alle Designgruppen sind ausgeblendet.	All design groups are hidden.
+Alle Gruppen werden schon angezeigt	All groups are already shown
+Alle Designgruppen wieder zeigen	Show all design groups again
+Diese Gruppen von Designvorlagen zeigt Layout › Alle Designs. Ausgeblendete Designs bleiben an Ihren Mindmaps erhalten.	Layout › All designs shows these groups of design themes. Hidden designs stay on your mind maps.
+Designgruppe „{}“ nicht gefunden	Design group “{}” not found
+„Eigene Designs“ lässt sich nur zuklappen, nicht ausblenden	“Custom designs” can only be collapsed, not hidden
+
 # Dialogfenster wie in Office
 OK	OK
 Nicht speichern	Don't Save

@@ -96,11 +96,15 @@ pub(super) fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             colors_button(app, ui, k, true);
             return;
         }
-        // die ersten drei direkt, alle in der Galerie (Platz für die Gruppe Seite)
-        let mut shown: Vec<_> = designs.iter().take(3).collect();
+        // die ersten drei der gezeigten Gruppen direkt, alle in der Galerie (Platz für die Gruppe Seite)
+        let chosen = mindfrei_core::design_groups::load();
+        let mut shown: Vec<_> = designs.iter().filter(|d| chosen.shown(d.group)).take(3).collect();
         // das geltende Design ist immer zu sehen, auch wenn es sonst erst in der Galerie steht
         if let Some(d) = designs.iter().find(|d| cur.as_deref() == Some(d.name)).filter(|d| !shown.iter().any(|s| s.name == d.name)) {
-            shown[0] = d;
+            match shown.first_mut() {
+                Some(first) => *first = d,
+                None => shown.push(d),
+            }
         }
         for d in shown {
             let r = design_card(app, ui, k, d, cur.as_deref() == Some(d.name), vec2(72.0, BIG_H));

@@ -2117,6 +2117,7 @@ Schulheft	Cuaderno
 Mathematik	Matemáticas
 Naturwissenschaften	Ciencias naturales
 Schulanfang	Primer día de clase
+Bühne und Technik	Escena y técnica
 Schule	Escuela
 # Motive an den Punkten der eigenen Designs
 Motiv	Motivo
@@ -3790,6 +3791,27 @@ Dieses Design als Datei exportieren	Exportar este diseño como archivo
 Dieses Design löschen	Eliminar este diseño
 Design löschen	Eliminar diseño
 Das Design „{}“ endgültig löschen?	¿Eliminar definitivamente el diseño «{}»?
+# Designgruppen
+Tiere	Animales
+Feste	Fiestas
+Reisen und Orte	Viajes y lugares
+Designgruppen	Grupos de diseños
+Designgruppen einstellen	Configurar grupos de diseños
+Gruppen wählen	Elegir grupos
+Wählen, welche Designgruppen hier stehen	Elegir qué grupos de diseños aparecen aquí
+Alle aufklappen	Expandir todo
+Alle zuklappen	Contraer todo
+Alle Designgruppen aufklappen	Expandir todos los grupos de diseños
+Alle Designgruppen zuklappen	Contraer todos los grupos de diseños
+Alle Gruppen sind schon aufgeklappt	Todos los grupos ya están expandidos
+Alle Gruppen sind schon zugeklappt	Todos los grupos ya están contraídos
+Alle Designgruppen sind ausgeblendet.	Todos los grupos de diseños están ocultos.
+Alle Gruppen werden schon angezeigt	Ya se muestran todos los grupos
+Alle Designgruppen wieder zeigen	Volver a mostrar todos los grupos de diseños
+Diese Gruppen von Designvorlagen zeigt Layout › Alle Designs. Ausgeblendete Designs bleiben an Ihren Mindmaps erhalten.	Disposición › Todos los diseños muestra estos grupos. Los diseños ocultos se conservan en sus mapas mentales.
+Designgruppe „{}“ nicht gefunden	No se encontró el grupo de diseños «{}»
+„Eigene Designs“ lässt sich nur zuklappen, nicht ausblenden	«Diseños propios» solo se puede contraer, no ocultar
+
 # Dialogfenster wie in Office
 OK	Aceptar
 Nicht speichern	No guardar

@@ -7,6 +7,7 @@
 
 use super::*;
 use crate::app::syslook::SysUi as _;
+use mindfrei_core::design_groups;
 use mindfrei_core::designs::{self, OwnDesign};
 use mindfrei_core::{colors, sheet};
 use serde_json::Value;
@@ -32,6 +33,7 @@ pub(super) struct Incoming {
     colors: Vec<colors::SavedColor>,
     standard: Option<mindfrei_core::standard::Standard>,
     designs: Vec<OwnDesign>,
+    design_groups: Option<design_groups::Choice>,
     take: [bool; 4],
 }
 
@@ -109,6 +111,7 @@ pub(super) fn read(path: &std::path::Path) -> Result<Incoming, String> {
         colors: list("colors").into_iter().filter_map(|c| serde_json::from_value(c).ok()).collect(),
         standard: serde_json::from_value(v["mapDefault"].clone()).ok(),
         designs,
+        design_groups: serde_json::from_value(v["designGroups"].clone()).ok(),
         take: [true; 4],
     })
 }
@@ -151,6 +154,7 @@ impl Mindfrei {
             "sheetTemplates": own.iter().map(|t| t.to_json()).collect::<Vec<_>>(),
             "defaultSheet": default,
             "ownDesigns": own_designs.iter().map(|d| d.to_json()).collect::<Vec<_>>(),
+            "designGroups": design_groups::load(),
             "mapDefault": mindfrei_core::standard::load(),
             "colors": colors::file().and_then(|f| colors::load(&f).ok()).unwrap_or_default(),
         })
@@ -240,6 +244,9 @@ impl Mindfrei {
                 if let Some(f) = mindfrei_core::grid::standard::file() {
                     errors.extend(mindfrei_core::grid::standard::store(&f, s.behaviour.grid.as_deref()).err());
                 }
+            }
+            if let Some(c) = &inc.design_groups {
+                errors.extend(design_groups::store(c).err());
             }
             if let Some(d) = &inc.standard {
                 errors.extend(mindfrei_core::standard::store(d).err());

@@ -87,6 +87,11 @@ pub(super) fn display(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     );
     check(ui, k, &mut app.minimap, "Übersichtskarte unten rechts zeigen", None);
 
+    band(ui, k, "Designgruppen");
+    hint(ui, k, "Diese Gruppen von Designvorlagen zeigt Layout › Alle Designs. Ausgeblendete Designs bleiben an Ihren Mindmaps erhalten.");
+    ui.add_space(4.0);
+    crate::app::ribbon::design_groups::settings(app, ui);
+
     band(ui, k, "Zuletzt geöffnete Mindmaps");
     check(
         ui,
