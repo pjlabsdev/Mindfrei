@@ -22,6 +22,7 @@ mod stems;
 mod scene_panels;
 mod scene_nodes;
 mod scene_grips;
+mod label_spot;
 mod motif;
 mod watermark;
 mod node_inner;

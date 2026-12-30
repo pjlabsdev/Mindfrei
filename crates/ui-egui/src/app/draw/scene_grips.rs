@@ -40,8 +40,8 @@ impl Scene<'_> {
         let (Some(&first), Some(&end)) = (pts.first(), pts.last()) else { return Vec::new() };
         let lk = ArrowLook::of(&self.map.arrows[i]);
         let mut out = vec![(ArrowPart::From, first), (ArrowPart::To, end)];
-        if !self.map.arrows[i].label.is_empty() {
-            out.push((ArrowPart::Label, polyline_at(&pts, lk.label_at)));
+        if let Some(r) = self.arrow_label(i, &pts) {
+            out.push((ArrowPart::Label, r.center()));
         }
         if lk.shape == LineShape::Elbow && pts.len() == 4 {
             let c = pos2(pts[1].x, (pts[1].y + pts[2].y) / 2.0);

@@ -305,7 +305,7 @@ Das Fenster **Schriftart** (kleiner Pfeil in der Gruppe **Schriftart**) bietet u
 
 ## Beziehung
 
-**Einfügen › Beziehung** zeichnet einen Pfeil vom ausgewählten Punkt zu einem anderen: danach den Zielpunkt anklicken. Beziehungen verbinden Punkte quer über die Äste. Eine Beziehung kann eine Beschriftung tragen, die Sie verschieben können. Ein Klick auf die Linie wählt sie aus; dann ändern Sie Farbe, Strichart und Pfeilspitzen oder löschen sie mit `Entf`. Verdeckt eine Linie Text, legen Sie sie mit **Linienformat › In den Hintergrund** oder per Rechtsklick auf die Linie hinter die Themen; **In den Vordergrund** holt sie zurück. Ist ein Ende eingeklappt, führt die Linie zum sichtbaren Oberthema; biegen lässt sie sich dort nicht.
+**Einfügen › Beziehung** zeichnet einen Pfeil vom ausgewählten Punkt zu einem anderen: danach den Zielpunkt anklicken. Beziehungen verbinden Punkte quer über die Äste. Eine Beziehung kann eine Beschriftung tragen, die Sie verschieben können. Ein Klick auf die Linie wählt sie aus; dann ändern Sie Farbe, Strichart und Pfeilspitzen oder löschen sie mit `Entf`. Verdeckt eine Linie Text, legen Sie sie mit **Linienformat › In den Hintergrund** oder per Rechtsklick auf die Linie hinter die Themen; **In den Vordergrund** holt sie zurück. Ist ein Ende eingeklappt, führt die Linie zum sichtbaren Oberthema; biegen lässt sie sich dort nicht. Die Beschriftung sucht sich von selbst eine freie Stelle der Linie; verschieben Sie sie, bleibt sie dort.
 
 ## Linien biegen
 

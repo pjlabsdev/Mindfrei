@@ -305,7 +305,7 @@ Na janela **Fonte** (seta pequena no grupo **Fonte**), **Sublinhado** oferece, a
 
 ## Relação
 
-**Inserir › Relação** desenha uma seta do tópico selecionado para outro: depois clique no tópico de destino. Relações ligam tópicos através dos ramos. Uma relação pode ter um rótulo que você pode mover. Um clique na linha a seleciona; então você muda a cor, o tipo de traço e as pontas de seta ou a exclui com `Delete`. Se uma linha cobrir texto, coloque-a atrás dos tópicos com **Formato da linha › Enviar para trás** ou com um clique direito na linha; **Trazer para a frente** a traz de volta. Se uma ponta estiver recolhida, a linha vai até o tópico superior visível; ali ela não pode ser curvada.
+**Inserir › Relação** desenha uma seta do tópico selecionado para outro: depois clique no tópico de destino. Relações ligam tópicos através dos ramos. Uma relação pode ter um rótulo que você pode mover. Um clique na linha a seleciona; então você muda a cor, o tipo de traço e as pontas de seta ou a exclui com `Delete`. Se uma linha cobrir texto, coloque-a atrás dos tópicos com **Formato da linha › Enviar para trás** ou com um clique direito na linha; **Trazer para a frente** a traz de volta. Se uma ponta estiver recolhida, a linha vai até o tópico superior visível; ali ela não pode ser curvada. A legenda procura sozinha um trecho livre da linha; depois de movida, ela fica ali.
 
 ## Curvar linhas
 

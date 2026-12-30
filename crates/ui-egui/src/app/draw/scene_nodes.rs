@@ -181,10 +181,11 @@ impl Scene<'_> {
                 }
                 // Beschriftung an ihrer Stelle auf dem Weg
                 if !self.map.arrows[i].label.is_empty() {
-                    let mid = polyline_at(&pts, lk.label_at);
                     let size = lk.text.pt(textfmt::ARROW_PT);
                     let w = (self.text_w)(&self.map.arrows[i].label, size, lk.text.bold) + 16.0;
-                    b = b.union(Rect::from_center_size(mid, vec2(w, size + 12.0) * self.z));
+                    if let Some(r) = self.arrow_label(i, &pts) {
+                        b = b.union(Rect::from_center_size(r.center(), vec2(w, size + 12.0) * self.z));
+                    }
                 }
             }
         }
@@ -308,7 +309,8 @@ impl Scene<'_> {
         let lk = mindfrei_core::look::ArrowLook::of(a);
         let size = lk.text.pt(textfmt::ARROW_PT);
         let w = (self.text_w)(&a.label, size, lk.text.bold) + 12.0;
-        Some(Rect::from_center_size(polyline_at(pts, lk.label_at), vec2(w, size + 8.0) * self.z))
+        let size = vec2(w, size + 8.0) * self.z;
+        Some(Rect::from_center_size(self.label_center(i, pts, size), size))
     }
 
     /// Welche Beziehung liegt unter dem Zeiger?

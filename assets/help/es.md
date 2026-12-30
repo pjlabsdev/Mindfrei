@@ -305,7 +305,7 @@ En la ventana **Fuente** (flecha pequeña del grupo **Fuente**), **Subrayado** o
 
 ## Relación
 
-**Insertar › Relación** dibuja una flecha del tema seleccionado a otro: después haga clic en el tema de destino. Las relaciones conectan temas a través de las ramas. Una relación puede llevar una etiqueta que puede mover. Un clic en la línea la selecciona; luego cambia su color, tipo de trazo y puntas de flecha o la elimina con `Supr`. Si una línea tapa texto, colóquela detrás de los temas con **Formato de línea › Enviar al fondo** o con un clic derecho en la línea; **Traer al frente** la recupera. Si un extremo está contraído, la línea llega al tema superior visible; allí no se puede curvar.
+**Insertar › Relación** dibuja una flecha del tema seleccionado a otro: después haga clic en el tema de destino. Las relaciones conectan temas a través de las ramas. Una relación puede llevar una etiqueta que puede mover. Un clic en la línea la selecciona; luego cambia su color, tipo de trazo y puntas de flecha o la elimina con `Supr`. Si una línea tapa texto, colóquela detrás de los temas con **Formato de línea › Enviar al fondo** o con un clic derecho en la línea; **Traer al frente** la recupera. Si un extremo está contraído, la línea llega al tema superior visible; allí no se puede curvar. La etiqueta busca sola un tramo libre de la línea; si la mueve, se queda allí.
 
 ## Curvar líneas
 
