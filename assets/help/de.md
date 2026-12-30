@@ -295,7 +295,7 @@ Ein **Callout** ist eine Sprechblase am Punkt für kurze Hinweise. Callouts beko
 
 ## Formel
 
-**Formel** setzt eine mathematische Formel in TeX-Schreibweise, mit Vorschau. Beispiele: `\frac{a}{b}` für einen Bruch, `x^2` für eine Hochzahl, `\sqrt{2}` für eine Wurzel, `\sum_{i=1}^{n}` für eine Summe.
+**Formel** setzt eine mathematische Formel in TeX-Schreibweise, mit Vorschau. Beispiele: `\frac{a}{b}` für einen Bruch, `x^2` für eine Hochzahl, `\sqrt{2}` für eine Wurzel, `\sum_{i=1}^{n}` für eine Summe. In Word steht sie als Formel, die sich dort weiter bearbeiten lässt; Formeln aus Word-Dokumenten kommen ebenso zurück.
 
 ## Hoch- und tiefgestellt
 
@@ -307,7 +307,7 @@ Das Fenster **Schriftart** (kleiner Pfeil in der Gruppe **Schriftart**) bietet u
 
 ## Beziehung
 
-**Einfügen › Beziehung** zeichnet einen Pfeil vom ausgewählten Punkt zu einem anderen: danach den Zielpunkt anklicken. Beziehungen verbinden Punkte quer über die Äste. Eine Beziehung kann eine Beschriftung tragen, die Sie verschieben können. Ein Klick auf die Linie wählt sie aus; dann ändern Sie Farbe, Strichart und Pfeilspitzen oder löschen sie mit `Entf`. Verdeckt eine Linie Text, legen Sie sie mit **Linienformat › In den Hintergrund** oder per Rechtsklick auf die Linie hinter die Themen; **In den Vordergrund** holt sie zurück. Ist ein Ende eingeklappt, führt die Linie zum sichtbaren Oberthema; biegen lässt sie sich dort nicht. Die Beschriftung sucht sich von selbst eine freie Stelle der Linie; verschieben Sie sie, bleibt sie dort. Gerade und gewinkelte Beziehungen weichen Punkten von selbst aus. Ein Doppelklick auf die Linie öffnet rechts ihre Beschriftung zum Schreiben.
+**Einfügen › Beziehung** zeichnet einen Pfeil vom ausgewählten Punkt zu einem anderen: danach den Zielpunkt anklicken. Beziehungen verbinden Punkte quer über die Äste. Eine Beziehung kann eine Beschriftung tragen, die Sie verschieben können. Ein Klick auf die Linie wählt sie aus; dann ändern Sie Farbe, Strichart und Pfeilspitzen oder löschen sie mit `Entf`. Verdeckt eine Linie Text, legen Sie sie mit **Linienformat › In den Hintergrund** oder per Rechtsklick auf die Linie hinter die Themen; **In den Vordergrund** holt sie zurück. Ist ein Ende eingeklappt, führt die Linie zum sichtbaren Oberthema; biegen lässt sie sich dort nicht. Die Beschriftung sucht sich von selbst eine freie Stelle der Linie; verschieben Sie sie, bleibt sie dort. Gerade und gewinkelte Beziehungen weichen Punkten von selbst aus. Ein Doppelklick auf die Linie öffnet rechts ihre Beschriftung zum Schreiben. In Word und Excel stehen Beziehungen beim Punkt, von dem sie ausgehen, und führen per Klick zum anderen.
 
 ## Linien biegen
 

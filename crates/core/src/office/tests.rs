@@ -363,3 +363,59 @@ fn pptx_shows_every_level_and_no_empty_slide_before_a_table() {
     let last = part(&f, "ppt/slides/slide3.xml");
     assert!(last.contains("<a:t>Risiken</a:t>") && last.contains("<a:t>Zelle</a:t>") && !has(&f, "ppt/slides/slide4.xml"));
 }
+
+#[test]
+fn word_gets_real_formulas_and_mindfrei_reads_them_back() {
+    for tex in [
+        "\\frac{a+b}{2}", "x_{i}^{2}", "\\sqrt{x^2+y^2}", "\\sqrt[3]{x}", "\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}", "\\int_0^\\infty e^{-x} dx", "(a+b)^2",
+        "\\text{Umsatz pro Jahr} \\cdot 1,19", "\\lim_{x \\to 0} \\sin x", "[0,1)", "\\{a,b\\}", "50\\,\\%", "\\alpha \\le \\beta", "a < b", "\\prod_{k} k + 1", "\\sum",
+    ] {
+        let (mut m, a, u, _) = talk();
+        m.nodes[a].formula = Some(tex.into());
+        m.nodes[u].note = "danach".into();
+        let f = docx(&m).unwrap();
+        let xml = part(&f, "word/document.xml");
+        assert!(xml.contains("<m:oMath>") && !xml.contains("<m:e></m:e>"), "{tex}");
+        let back = crate::more::from_docx(&f, "x").unwrap();
+        let n = back.nodes.iter().find(|n| n.text == "Ziele").unwrap();
+        let again = n.formula.as_deref().unwrap_or_else(|| panic!("{tex}: {:?}", n.note));
+        let plain = |t: &str| crate::formula::to_text(t).replace([' ', '(', ')'], "");
+        assert_eq!((plain(again), n.note.as_str()), (plain(tex), ""), "{tex}");
+    }
+    // nach „dx“ geht es hinter dem Integral weiter
+    let (mut m, a, ..) = talk();
+    m.nodes[a].formula = Some("\\int_0^1 x dx + 5".into());
+    assert!(part(&docx(&m).unwrap(), "word/document.xml").split_once("</m:nary>").unwrap().1.contains(">+</m:t>"));
+    // was Mindfrei nicht lesen kann, bleibt Text
+    let mut m = Map::new("M");
+    m.nodes[0].formula = Some("\\nichtda".into());
+    assert!(part(&docx(&m).unwrap(), "word/document.xml").contains(">\\nichtda</w:t>"));
+    // tiefe Klammern und Summen
+    for deep in ["(".repeat(900) + "x" + &")".repeat(900), "\\sum ".repeat(300)] {
+        m.nodes[0].formula = Some(deep);
+        assert!(crate::more::from_docx(&docx(&m).unwrap(), "x").is_ok());
+    }
+}
+
+#[test]
+fn word_names_the_relations_of_a_topic() {
+    let (mut m, a, _, b) = talk();
+    m.ensure_uid(b);
+    m.arrows.push(crate::model::Arrow { from: a, to: b, label: "führt & zu".into(), color: None, bend: None, look: None });
+    let xml = part(&docx(&m).unwrap(), "word/document.xml");
+    assert!(xml.contains("Beziehung: ") && xml.contains("→ Risiken (führt &amp; zu)") && !xml.contains('←'));
+    let name = xml.split("w:hyperlink w:anchor=\"").nth(1).unwrap().split('"').next().unwrap();
+    assert!(xml.contains(&format!("w:name=\"{name}\"")));
+}
+
+/// Tabelle und Formel des zentralen Themas.
+#[test]
+fn word_keeps_what_hangs_on_the_central_topic() {
+    let mut m = Map::new("Mitte");
+    let mut t = crate::table::Table::new(2, 2);
+    t.cells[0][0] = "Zelle".into();
+    t.store(&mut m.nodes[0]);
+    m.nodes[0].formula = Some("x^2".into());
+    let xml = part(&docx(&m).unwrap(), "word/document.xml");
+    assert!(xml.contains("Zelle") && xml.contains("<m:sSup>"));
+}
