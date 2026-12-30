@@ -20,6 +20,13 @@ impl Mindfrei {
         Updates::set(&self.updates.state, if new { UpdState::Available(Box::new(release())) } else { UpdState::UpToDate });
     }
 
+    /// Fenster mit einer neuen Version und diesem Text dazu.
+    pub(in crate::app) fn offer_update(&mut self, notes: &str) {
+        let page = "https://github.com/pjlabsdev/Mindfrei/releases/tag/v99.0.0".into();
+        Updates::set(&self.updates.state, UpdState::Available(Box::new(crate::update::Release { notes: notes.into(), page, ..release() })));
+        (self.updates.show, self.updates.quiet) = (true, false);
+    }
+
     pub(in crate::app) fn looks_for_updates(&self) -> bool {
         matches!(self.updates.get(), UpdState::Checking)
     }
@@ -122,3 +129,21 @@ fn a_find_waits_until_nobody_writes_and_is_told_once() {
     a.report(&ctx, "99.0.1");
     assert!(a.updates.show, "eine noch neuere");
 }
+
+/// Im Fenster steht der ganze Text ab dem Anfang, ohne die Zeichen des Markdowns.
+#[test]
+fn the_window_shows_formatted_notes_from_the_top() {
+    let mut p = super::super::buttons::Probe::new(0);
+    p.app.offer_update(NOTES);
+    let (_, texts) = p.frames(vec![], 4);
+    let has = |t: &str| texts.iter().any(|(_, x)| x == t);
+    assert!(has("Highlights") && has("Font") && has("#252"), "{texts:?}");
+    assert!(!texts.iter().any(|(_, t)| t.contains("**") || t.contains("## ")), "{texts:?}");
+    // das Rechteck beginnt am Zeilenanfang, der Link steht an seinem Ende
+    let at = texts.iter().find(|(_, t)| t == "#252").unwrap().0.right_center() - egui::vec2(8.0, 0.0);
+    p.click(at);
+    assert!(p.outside.iter().any(|o| o.contains("/pull/252")), "{:?}", p.outside);
+}
+
+/// Text wie in einem echten Release.
+pub(in crate::app) const NOTES: &str = include_str!("notes/sample.md");
