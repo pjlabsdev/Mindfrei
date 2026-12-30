@@ -120,3 +120,36 @@ fn own_sheets_are_typed_at_once() {
     p.frames(vec![egui::Event::Text("2-3".into())], 2);
     assert_eq!((p.app.export_choice.sheets, p.app.export_choice.sheet_list.as_str()), (crate::app::output::SheetChoice::Own, "2-3"));
 }
+
+/// Der Bereich weicht erst, wenn eine Mindmap da ist: nicht nach „Abbrechen“ im Dateifenster und nicht nach
+/// „Abbrechen“ auf die Frage nach dem Speichern.
+#[test]
+fn cancelling_keeps_the_file_area_open() {
+    use crate::app::native;
+    let dir = std::env::temp_dir().join(format!("mindfrei-abbrechen-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let file = dir.join("Urlaub.mm");
+    Session::new(Map::new("Urlaub")).save_to(file.clone()).unwrap();
+    let mut p = open(Page::Open);
+    native::answer(None, false);
+    native::take_requests();
+    p.press("Durchsuchen …");
+    assert_eq!((native::take_requests().len(), p.app.backstage), (1, Some(Page::Open)));
+    p.press("Importieren");
+    assert_eq!((native::take_requests().len(), p.app.backstage), (1, Some(Page::Open)));
+    // ungespeichert: erst die Frage, „Abbrechen“ führt zurück auf die Seite
+    p.app.s.dirty = true;
+    native::answer(Some(vec![file.clone()]), false);
+    p.press("Durchsuchen …");
+    assert!(p.app.confirm && p.app.backstage == Some(Page::Open));
+    p.app.resolve_confirmation(Decision::Cancel);
+    p.frames(vec![], 2);
+    assert_eq!(p.app.backstage, Some(Page::Open));
+    // geöffnet: die Mindmap ist zu sehen
+    p.press("Durchsuchen …");
+    p.app.resolve_confirmation(Decision::Discard);
+    p.frames(vec![], 2);
+    assert_eq!((p.app.s.path.as_ref(), p.app.backstage), (Some(&file), None));
+    native::answer(None, false);
+    std::fs::remove_dir_all(dir).unwrap();
+}

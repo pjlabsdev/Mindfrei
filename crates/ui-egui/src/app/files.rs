@@ -44,6 +44,8 @@ impl Mindfrei {
     pub(super) fn after_document_change(&mut self) {
         self.disk_conflict = false;
         self.conflict_copies.clear();
+        // erst jetzt weicht der Bereich „Datei“: Nach „Abbrechen“ im Dateifenster bleibt er wie in Word offen
+        self.backstage = None;
         self.fresh = Default::default();
         self.news = Default::default();
         self.autosave_pause_until = 0.0;

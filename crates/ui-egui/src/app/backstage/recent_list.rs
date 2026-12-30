@@ -12,7 +12,7 @@ const SHOT_BIG: Vec2 = vec2(320.0, 200.0);
 /// Fläche des Sterns zwischen Name und Zeitpunkt
 const STAR: f32 = 28.0;
 
-pub(super) fn recent(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out) {
+pub(super) fn recent(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     // ausgeschaltete Liste: Favoriten hat jemand selbst gewählt, sie bleiben
     let favorites = !app.beh.recent_on || app.show_favorites;
     if !app.beh.recent_on {
@@ -81,7 +81,7 @@ pub(super) fn recent(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out) {
         let shot = if app.beh.recent_previews && ui.is_rect_visible(row) { app.recent_shot(ui.painter(), path, &mut may_arrange) } else { None };
         #[cfg(target_arch = "wasm32")]
         let shot = None;
-        file_row(app, ui, k, out, (i, w), (path, shot), favorites);
+        file_row(app, ui, k, (i, w), (path, shot), favorites);
     }
 }
 
@@ -113,7 +113,7 @@ fn paint_shot(app: &Mindfrei, p: &egui::Painter, r: Rect, k: &Tok, shot: &crate:
 
 const GONE: &str = "Die Datei liegt nicht mehr an dieser Stelle";
 
-fn file_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out, (i, w): (usize, f32), (path, shot): (&str, Option<std::sync::Arc<crate::app::ribbon::Shot>>), in_favorites: bool) {
+fn file_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, (i, w): (usize, f32), (path, shot): (&str, Option<std::sync::Arc<crate::app::ribbon::Shot>>), in_favorites: bool) {
     let pb = PathBuf::from(path);
     let name = pb.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or(path.to_string());
     let dir = pb.parent().map(|d| d.display().to_string()).unwrap_or_default();
@@ -172,7 +172,6 @@ fn file_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out, (i, w): (us
     let exists = if resp.clicked() { pb.exists() } else { exists };
     if resp.clicked() && exists {
         app.request(Pending::OpenPath(path.to_string()));
-        out.close = true;
     } else if resp.clicked() {
         app.missing = Some(path.to_string());
     }
@@ -180,7 +179,6 @@ fn file_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out, (i, w): (us
         syslook::menu_style(ui);
         if syslook::icon_item(ui, Icon::Open, "Öffnen", gate(exists, GONE)).clicked() {
             app.request(Pending::OpenPath(path.to_string()));
-            out.close = true;
         }
         if syslook::icon_item(ui, if fav { Icon::FavoriteOn } else { Icon::Favorite }, label, true).clicked() {
             app.toggle_favorite(path);

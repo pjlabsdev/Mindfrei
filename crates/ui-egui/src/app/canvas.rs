@@ -546,6 +546,13 @@ impl Mindfrei {
             });
         }
 
+        // Ein Doppelklick gilt nur dann der leeren Fläche, wenn schon sein erster Klick dorthin ging: Das
+        // Klappzeichen etwa rückt nach dem ersten Klick weg
+        let on_fold = pointer.and_then(fold_hit).is_some();
+        if resp.clicked() && !resp.double_clicked() {
+            let free = |p: Pos2| hit_node(p).is_none() && !on_fold && change_hit(p).is_none();
+            self.click_free = tb_click.is_none() && over_handle.is_none() && self.link_from.is_none() && label_under.is_none() && arrow_under.is_none() && pointer.is_some_and(free);
+        }
         if tb_click.is_none() && resp.clicked() && over_handle.is_none() {
             if let Some(pos) = pointer {
                 if let Some(from) = self.link_from.take() {
@@ -680,7 +687,10 @@ impl Mindfrei {
                 }
             } else if label_under.is_some() {
                 // das Textfeld ist seit dem ersten Klick offen
-            } else if let Some(pos) = pointer {
+            } else if !on_fold && arrow_under.is_some_and(|i| self.picked_arrow() == Some(i)) {
+                // wie bei einer Form in Word: ihre Einstellungen, die Schreibmarke steht in der Beschriftung
+                self.run("arrow.format");
+            } else if let Some(pos) = pointer.filter(|_| self.click_free) {
                 // Doppelklick ins Leere: freies Thema, Einpassen oder nichts (Datei › Optionen)
                 let (x, y) = to_world(pos);
                 let rp = layout.anchor;

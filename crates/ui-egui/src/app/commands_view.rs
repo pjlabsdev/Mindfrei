@@ -91,7 +91,7 @@ impl Mindfrei {
             #[cfg(not(target_arch = "wasm32"))]
             "file.export.html" => self.export("html"),
             #[cfg(not(target_arch = "wasm32"))]
-            "file.print" if self.backstage == Some(backstage::Page::Print) => self.print(),
+            "file.print" if self.backstage == Some(backstage::Page::Print) => drop(self.print()),
             #[cfg(not(target_arch = "wasm32"))]
             "file.quickPrint" => self.quick_print(),
             // Tastenkürzel und Menü zeigen wie in Word zuerst Auswahl und Vorschau

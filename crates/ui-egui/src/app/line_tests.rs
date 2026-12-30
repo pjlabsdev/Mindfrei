@@ -152,3 +152,52 @@ fn line_tab_follows_the_selected_relation() {
     p.app.run("arrow.front");
     assert_eq!(p.app.s.undo.len(), undo);
 }
+
+fn double_click(p: &mut Probe, at: Pos2) {
+    p.step = 0.05;
+    p.frame(vec![egui::Event::PointerMoved(at)]);
+    for pressed in [true, false, true, false] {
+        p.frame(vec![button(at, pressed, egui::PointerButton::Primary)]);
+    }
+    p.frames(vec![], 4);
+}
+
+/// Nur ein Doppelklick ins Leere legt ein freies Thema an, nicht der auf eine Linie oder ein Klappzeichen.
+#[test]
+fn double_click_on_a_line_or_fold_mark_adds_no_topic() {
+    let mut p = probe("hängt ab");
+    let count = p.app.s.map.count();
+    let pts: Vec<Pos2> = route::arrow_path(&layout(&p), 0).unwrap().iter().flat_map(|c| route::sample(c, 24)).map(|w| screen(&p, w)).collect();
+    p.app.sel_arrow = None;
+    p.app.show_panel = false;
+    double_click(&mut p, draw::polyline_at(&pts, 0.8));
+    assert_eq!(p.app.s.map.count(), count, "Linie");
+    assert!(p.app.sel_arrow == Some(0) && p.app.show_panel && p.app.pane_page == inspector::Page::Content);
+    p.frame(vec![egui::Event::Text("!".into())]);
+    assert_eq!(p.app.s.map.arrows[0].label, "hängt ab!");
+
+    let mut p = probe("");
+    p.app.sel_arrow = None;
+    p.frames(vec![], 2);
+    let l = layout(&p);
+    let (id, mark) = l.placed.iter().filter(|q| q.id != l.root && !p.app.s.map.nodes[q.id].children.is_empty()).map(|q| {
+        let r = Rect::from_min_max(screen(&p, (q.rect.x, q.rect.y)), screen(&p, (q.rect.x + q.rect.w, q.rect.y + q.rect.h)));
+        (q.id, draw::fold_button_pos(q, r, &p.app.s.map.style))
+    }).next().unwrap();
+    p.step = 0.05;
+    p.frame(vec![egui::Event::PointerMoved(mark)]);
+    p.frame(vec![button(mark, true, egui::PointerButton::Primary)]);
+    p.frame(vec![button(mark, false, egui::PointerButton::Primary)]);
+    assert!(p.app.s.map.nodes[id].folded, "das Klappzeichen ist getroffen");
+    p.frame(vec![button(mark, true, egui::PointerButton::Primary)]);
+    p.frame(vec![button(mark, false, egui::PointerButton::Primary)]);
+    p.frames(vec![], 4);
+    assert_eq!(p.app.s.map.count(), count, "Klappzeichen");
+
+    // ins Leere geht es weiter
+    let free = p.app.canvas_rect.unwrap().left_top() + vec2(40.0, 40.0);
+    p.step = 0.25;
+    p.frames(vec![], 30);
+    double_click(&mut p, free);
+    assert_eq!(p.app.s.map.count(), count + 1);
+}
