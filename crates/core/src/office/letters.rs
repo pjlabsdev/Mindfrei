@@ -162,7 +162,7 @@ impl Letters {
         if let Some(f) = &self.font {
             inner.push_str(&format!("<a:latin typeface=\"{0}\"/><a:cs typeface=\"{0}\"/>", xa(f)));
         }
-        format!("<a:rPr lang=\"de-AT\"{a} dirty=\"0\">{inner}{link}</a:rPr>")
+        format!("<a:rPr lang=\"{}\"{a} dirty=\"0\">{inner}{link}</a:rPr>", super::language())
     }
 }
 

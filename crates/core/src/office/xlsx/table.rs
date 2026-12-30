@@ -11,7 +11,7 @@ pub(super) fn sheets(book: &mut Book, map: &Map) -> HashMap<NodeId, String> {
         let Some(t) = Table::of(&map.nodes[id]).filter(|t| t.rows() > 0 && t.cols() > 0) else { continue };
         let s = sheet(book, &t);
         let title = one_line(&map.nodes[id].text);
-        out.insert(id, book.add(if title.trim().is_empty() { "Tabelle" } else { &title }, s));
+        out.insert(id, book.add(&if title.trim().is_empty() { word("Tabelle") } else { title }, s));
     }
     out
 }

@@ -176,18 +176,22 @@ pub(super) fn header(book: &mut Book, s: &mut Sheet, cols: &Columns, axis: &Axis
         r += 1;
     }
     if month {
-        let names = MONTHS.map(|m| format!("\"{m}\"")).join(",");
+        let names = MONTHS.map(word);
+        let list = names.each_ref().map(|m| format!("\"{m}\"")).join(",");
+        // drei Buchstaben, außer zwei Monate sähen dann gleich aus (Juin und Juillet)
+        let cut = |m: &str, n: usize| m.chars().take(n).collect::<String>();
+        let letters = if (0..12).all(|i| (0..i).all(|k| cut(&names[i], 3) != cut(&names[k], 3))) { 3 } else { 4 };
         let small = Style { size: if scale == Scale::Weeks { 9 } else { 0 }, ..band };
         line(r, &small, &|a, b| {
             let m = |i: usize| civil(days[i] + tail);
             let x = format!("{}{plus}", cell(b));
             let short = b - a < 2;
-            let name = MONTHS[(m(b).1 - 1).min(11)];
-            let mut f = format!("CHOOSE(MONTH({x}),{names})");
+            let name = &names[(m(b).1 - 1).min(11)];
+            let mut f = format!("CHOOSE(MONTH({x}),{list})");
             let mut now = name.to_string();
             if short {
-                f = format!("LEFT({f},3)");
-                now = name.chars().take(3).collect();
+                f = format!("LEFT({f},{letters})");
+                now = cut(name, letters);
             }
             if !year {
                 f = if short { format!("{f}&\" \"&RIGHT(YEAR({x}),2)") } else { format!("{f}&\" \"&YEAR({x})") };
@@ -199,9 +203,10 @@ pub(super) fn header(book: &mut Book, s: &mut Sheet, cols: &Columns, axis: &Axis
     }
     let small = Style { bold: false, size: 9, align: "center", ..list::HEAD };
     if weeks {
+        let week = word("KW {}").replacen("{}", "", 1);
         line(r, &small, &|a, b| {
-            let word = if b - a >= 2 || scale == Scale::Weeks { "KW " } else { "" };
-            (format!("\"{word}\"&WEEKNUM({},21)", cell(a)), format!("{word}{}", iso_week(days[a])))
+            let week = if b - a >= 2 || scale == Scale::Weeks { week.as_str() } else { "" };
+            (format!("\"{week}\"&WEEKNUM({},21)", cell(a)), format!("{week}{}", iso_week(days[a])))
         });
     }
     let format = match scale {
@@ -224,10 +229,10 @@ fn fields(book: &mut Book, s: &mut Sheet, cols: &Columns, axis: &Axis, (a, b): (
     let label = Style { align: "right", color: Some(Color32::from_rgb(0x61, 0x61, 0x61)), ..Default::default() };
     let date = Style { num: DATE, align: "center", bold: true, ..Default::default() };
     if let Some(t) = axis.today {
-        s.text(book, 2, START, "Heute", &label);
+        s.text(book, 2, START, &word("Heute"), &label);
         s.formula(book, 2, END, ("TODAY()", Some(serial(t) as f64)), &Style { color: Some(TODAY), ..date });
     }
-    s.text(book, 3, START, "Zeitachse ab", &label);
+    s.text(book, 3, START, &word("Zeitachse ab"), &label);
     match axis.first {
         Some(first) => {
             let from = col_name(cols.from);
@@ -252,7 +257,7 @@ fn names(book: &mut Book, s: &mut Sheet, cols: &Columns, axis: &Axis, head: usiz
     let mut names = vec![(NO, "Nr."), (NAME, "Aufgabe"), (START, TASK_START), (END, TASK_END), (DAYS, "Arbeitstage"), (OWNER, TASK_OWNER), (DONE, TASK_PROGRESS)];
     if let Some(c) = cols.after {
         s.width(c, c + 1, 14.0);
-        s.width(c + 2, c + 2, 11.0);
+        s.width(c + 2, c + 2, 14.0);
         names.extend([(c, "Vorgänger"), (c + 1, "Frühestens ab"), (c + 2, "Dauer (AT)"), (cols.free(), "Frei ab")]);
     }
     if let Some(c) = cols.plan {
@@ -268,6 +273,6 @@ fn names(book: &mut Book, s: &mut Sheet, cols: &Columns, axis: &Axis, head: usiz
     };
     s.width(cols.time, cols.time + axis.days.len() - 1, w);
     for (c, name) in names {
-        s.text(book, head, c, name, &list::HEAD);
+        s.text(book, head, c, &word(name), &list::HEAD);
     }
 }

@@ -5,6 +5,7 @@ use super::*;
 mod basic;
 pub(super) mod word;
 mod writing;
+pub(super) use writing::pick_sentence;
 
 impl Mindfrei {
     pub(super) fn request(&mut self, p: Pending) {

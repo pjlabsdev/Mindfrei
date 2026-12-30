@@ -55,6 +55,14 @@ pub fn resolve(l: &str, base: Option<&Path>) -> Option<LinkTarget> {
     Some(LinkTarget::File(path))
 }
 
+/// Die ganze Adresse eines Links ins Netz, an eine E-Mail-Adresse oder Telefonnummer, mit Schema.
+pub fn address(l: &str) -> Option<String> {
+    match resolve(l, None)? {
+        LinkTarget::Url(u) => Some(u),
+        _ => None,
+    }
+}
+
 fn file_path(l: &str, base: Option<&Path>) -> PathBuf {
     if let (Some(rest), Some(home)) = (l.strip_prefix("~/"), std::env::var_os("HOME")) {
         return Path::new(&home).join(rest);
@@ -216,6 +224,33 @@ mod tests {
         assert_eq!(url("info@pjlabs.dev").as_deref(), Some("mailto:info@pjlabs.dev"));
         assert_eq!(url("mailto:info@pjlabs.dev").as_deref(), Some("mailto:info@pjlabs.dev"));
         assert_eq!(resolve("  ", None), None);
+    }
+
+    /// Was in der Map ohne Schema angeklickt werden kann, geht auch aus einer exportierten Datei.
+    #[test]
+    fn exported_links_carry_their_scheme() {
+        use crate::export::href;
+        for (l, want) in [
+            ("www.beispiel.de/a", "https://www.beispiel.de/a"),
+            ("name@beispiel.de", "mailto:name@beispiel.de"),
+            ("tel:+43 1 234", "tel:+43 1 234"),
+            ("https://a.de/", "https://a.de/"),
+            ("Bericht.pdf", "Bericht.pdf"),
+            ("#abc", "#abc"),
+        ] {
+            assert_eq!(href(l).as_deref(), Some(want), "{l}");
+        }
+        assert!(href("javascript:alert(1)").is_none() && href("javascript://a.de/%0aalert(1)").is_none());
+        let mut m = Map::new("M");
+        for l in ["www.beispiel.de", "name@beispiel.de", "tel:+431234"] {
+            let id = m.add_child(m.root, "T");
+            m.nodes[id].link = Some(l.into());
+        }
+        for text in [crate::export::html(&m), crate::export::markdown(&m), crate::export::opml(&m)] {
+            for want in ["https://www.beispiel.de", "mailto:name@beispiel.de", "tel:+431234"] {
+                assert!(text.contains(want), "{want}: {text}");
+            }
+        }
     }
 
     #[test]

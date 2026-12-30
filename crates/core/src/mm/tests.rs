@@ -54,6 +54,7 @@ fn extreme_font_sizes_survive_saving() {
     let run = |from: f32, d: i64| (1..=5).map(|n| crate::model::font_step(from, d * n)).collect::<Vec<_>>();
     assert_eq!(run(48.0, 1), [72.0, 80.0, 90.0, 100.0, 110.0]);
     assert_eq!(run(100.0, -1), [90.0, 80.0, 72.0, 48.0, 36.0]);
+    assert_eq!(run(5.0, 1), [6.0, 7.0, 8.0, 9.0, 10.0]);
     assert_eq!(run(9.0, -1), [8.0, 7.0, 6.0, 5.0, 4.0]);
     assert_eq!((crate::model::font_step(396.0, 1), crate::model::font_step(400.0, 1), crate::model::font_step(1.0, -1)), (400.0, 400.0, 1.0));
 }

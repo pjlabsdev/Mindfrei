@@ -371,7 +371,7 @@ impl Reader {
                 }
             }
             "a" if !shut && self.now.text.trim().is_empty() => {
-                self.now.link = value(tag, "href").map(crate::more::decode_entities).filter(|l| ["http://", "https://", "mailto:"].iter().any(|p| starts(l, p)));
+                self.now.link = value(tag, "href").map(crate::more::decode_entities).filter(|l| ["http://", "https://", "mailto:", "tel:"].iter().any(|p| starts(l, p)));
             }
             _ => {}
         }

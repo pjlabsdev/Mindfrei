@@ -4,7 +4,10 @@ use super::*;
 fn change_case_modes() {
     assert_eq!(change_case("hallo WELT. noch was", "sentence").as_deref(), Some("Hallo welt. Noch was"));
     assert_eq!(change_case("hallo welt", "title").as_deref(), Some("Hallo Welt"));
-    assert_eq!(change_case("Straße", "upper").as_deref(), Some("STRASSE"));
+    assert_eq!(change_case("Straße", "upper").as_deref(), Some("STRAßE"));
+    assert_eq!(change_case("STRAßE", "lower").as_deref(), Some("straße"));
+    assert_eq!(change_case("maß 3.5 mm, siehe mindfrei.de. (ja!) nein", "sentence").as_deref(), Some("Maß 3.5 mm, siehe mindfrei.de. (Ja!) Nein"));
+    assert_eq!(change_case("rohr 3.5mm auf mindfrei.de", "title").as_deref(), Some("Rohr 3.5mm Auf Mindfrei.de"));
     assert_eq!(change_case("AbC", "toggle").as_deref(), Some("aBc"));
     assert_eq!(change_case("ÄÖÜ", "lower").as_deref(), Some("äöü"));
     assert!(change_case("x", "quer").is_none());

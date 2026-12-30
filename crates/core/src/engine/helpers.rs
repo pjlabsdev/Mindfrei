@@ -263,20 +263,21 @@ pub(super) fn set_text(s: &mut Session, id: NodeId, p: &Json) {
     }
 }
 
-/// Ersetzt `find` durch `rep` – ohne Groß-/Kleinschreibung über eine Zeichen-Zuordnung,
-/// damit Zeichen, die sich beim Kleinschreiben in der Länge ändern (İ, ẞ, K), nichts zerschneiden.
 /// Groß-/Kleinschreibung wie in Textverarbeitungen: Satzanfang groß, klein, GROSS, Wortanfänge groß, umkehren.
+/// „ß“ bleibt wie in Word stehen: Aus „STRASSE“ fände der Weg zurück nicht mehr zu „Straße“. Ein Punkt
+/// beendet den Satz nur mit Leerraum dahinter, sonst würde aus „3.5 mm“ „3.5 Mm“.
 pub fn change_case(t: &str, mode: &str) -> Option<String> {
     Some(match mode {
         "lower" => t.to_lowercase(),
-        "upper" => t.to_uppercase(),
-        "toggle" => t.chars().flat_map(|c| if c.is_lowercase() { c.to_uppercase().collect::<Vec<_>>() } else { c.to_lowercase().collect() }).collect(),
+        "upper" => t.chars().map(capital).collect(),
+        "toggle" => t.chars().flat_map(|c| if c.is_lowercase() { vec![capital(c)] } else { c.to_lowercase().collect() }).collect(),
         "title" | "sentence" => {
             let mut out = String::with_capacity(t.len());
             let mut start = true;
+            let mut ended = false;
             for c in t.chars() {
                 if start && c.is_alphabetic() {
-                    out.extend(c.to_uppercase());
+                    out.push(capital(c));
                     start = false;
                 } else {
                     if c.is_alphabetic() {
@@ -284,15 +285,23 @@ pub fn change_case(t: &str, mode: &str) -> Option<String> {
                     } else {
                         out.push(c);
                     }
-                    if mode == "title" && c.is_whitespace() || matches!(c, '.' | '!' | '?' | '\n') {
-                        start = true;
-                    }
+                    // hinter einer Ziffer hat das Wort schon begonnen: „3.5mm“
+                    start &= !c.is_numeric();
+                    start |= c == '\n' || c.is_whitespace() && (ended || mode == "title");
                 }
+                // Klammer und Anführungszeichen hinter dem Punkt gehören noch zum Satz
+                ended = matches!(c, '.' | '!' | '?') || ended && matches!(c, ')' | ']' | '"' | '“' | '”' | '«' | '»' | '’');
             }
             out
         }
         _ => return None,
     })
+}
+
+/// Großbuchstabe zu `c`; ein Zeichen ohne eigenen („ß“) bleibt, wie es ist.
+pub fn capital(c: char) -> char {
+    let mut up = c.to_uppercase();
+    up.next().filter(|_| up.next().is_none()).unwrap_or(c)
 }
 
 /// Heutiges Datum dieses Rechners als TT.MM.JJJJ.

@@ -76,6 +76,21 @@ pub fn contains(text: &str, query: &str) -> bool {
     query.is_empty() || !ranges(text, query, Matching::default()).is_empty()
 }
 
+/// Der Ersatz in der Schreibweise der Fundstelle, wie in Word ohne „Groß-/Kleinschreibung beachten“: Wer
+/// „haus“ durch „gebäude“ ersetzt, bekommt aus „Haus“ „Gebäude“ und aus „HAUS“ „GEBÄUDE“. Eigene
+/// Großbuchstaben im Ersatz gelten, und genau so gefunden wie getippt bleibt auch der Ersatz wie getippt.
+fn in_case_of(found: &str, find: &str, with: &str) -> Option<String> {
+    use crate::engine::capital;
+    let first = found.chars().next()?;
+    if found == find || !first.is_uppercase() || with.chars().any(char::is_uppercase) {
+        return None;
+    }
+    let mut cased = found.chars().filter(|&c| c.is_uppercase() || capital(c) != c);
+    let all = cased.clone().nth(1).is_some() && cased.all(char::is_uppercase);
+    let mut out = with.chars();
+    Some(if all { out.map(capital).collect() } else { out.next().map(capital).into_iter().chain(out).collect() })
+}
+
 /// Ersetzt alle oder nur die erste Fundstelle; `None`, wenn es keine gibt.
 pub fn replace(text: &str, find: &str, with: &str, all: bool, how: Matching) -> Option<(String, usize)> {
     if how.pattern {
@@ -89,7 +104,8 @@ pub fn replace(text: &str, find: &str, with: &str, all: bool, how: Matching) -> 
     let mut pos = 0;
     for &(start, end) in &hits {
         out.push_str(&text[pos..start]);
-        out.push_str(with);
+        let cased = (!how.case).then(|| in_case_of(&text[start..end], find, with)).flatten();
+        out.push_str(cased.as_deref().unwrap_or(with));
         pos = end;
     }
     out.push_str(&text[pos..]);
@@ -136,6 +152,21 @@ mod tests {
         assert_eq!(found("a\u{ad}b", "\u{ad}"), ["\u{ad}"]);
         assert!(found("abc", "").is_empty());
         assert!(contains("abc", "") && contains("ABC", "b") && !contains("abc", "x"));
+    }
+
+    /// Ohne „Groß-/Kleinschreibung beachten“ übernimmt der Ersatz die Schreibweise der Fundstelle.
+    #[test]
+    fn the_replacement_takes_the_case_of_what_it_replaces() {
+        let any = Matching::default();
+        let put = |text: &str, find: &str, with: &str, how| replace(text, find, with, true, how).unwrap().0;
+        assert_eq!(put("Haus, HAUS, haus", "haus", "gebäude", any), "Gebäude, GEBÄUDE, gebäude");
+        assert_eq!(put("Haus, HAUS, haus", "haus", "PV-Anlage", any), "PV-Anlage, PV-Anlage, PV-Anlage");
+        assert_eq!(put("Haus HAUS", "Haus", "gebäude", any), "gebäude GEBÄUDE", "wie getippt gefunden, wie getippt ersetzt");
+        assert_eq!(put("MAß Maß", "maß", "straße", any), "STRAßE Straße");
+        assert_eq!(put("A1 a1", "a1", "b2", any), "B2 b2");
+        assert_eq!(put("Haus", "haus", "", any), "");
+        assert_eq!(put("Haus haus", "haus", "hof", Matching { case: true, ..any }), "Haus hof");
+        assert_eq!(put("Haus", "haus", "hof", Matching { pattern: true, ..any }), "hof");
     }
 
     #[test]

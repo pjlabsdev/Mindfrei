@@ -5,9 +5,10 @@ use crate::app::syslook::SysUi as _;
 use super::{windows, Mindfrei};
 use std::sync::{Arc, Mutex};
 
+mod notes;
 mod when;
 #[cfg(test)]
-mod tests;
+pub(super) mod tests;
 pub(super) use when::When;
 
 #[derive(Clone, Debug, Default)]
@@ -152,7 +153,8 @@ impl Mindfrei {
             UpdState::Failed(_) => Some("Erneut versuchen"),
             _ => None,
         };
-        let mut d = Dialog::new(crate::i18n::tr("Updates")).width(400.0);
+        let has_notes = matches!(&state, UpdState::Available(rel) if !rel.notes.trim().is_empty());
+        let mut d = Dialog::new(crate::i18n::tr("Updates")).width(if has_notes { 580.0 } else { 400.0 });
         if let Some(m) = main {
             d = d.button(m, Role::Default);
         }
@@ -175,9 +177,7 @@ impl Mindfrei {
                 UpdState::Available(rel) => {
                     ui.label(crate::app::dialog::lead(ui, crate::i18n::trf("Version {} ist verfügbar.", &[&rel.version])));
                     if !rel.notes.trim().is_empty() {
-                        egui::ScrollArea::vertical().max_height(180.0).show(ui, |ui| {
-                            ui.label(rel.notes.trim());
-                        });
+                        notes::show(ui, &rel.notes);
                     }
                     if by_system {
                         ui.label(crate::i18n::tr(crate::update::SYSTEM_HINT));
