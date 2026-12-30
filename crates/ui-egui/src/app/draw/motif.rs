@@ -15,6 +15,7 @@ mod food;
 mod animals;
 mod snacks;
 mod seasons;
+mod ideas;
 
 /// Fläche eines Punkts, wie das Design sie vorgibt.
 pub(super) struct Plate {
@@ -134,7 +135,7 @@ impl Scene<'_> {
     /// der Hauptäste ragen über den Punkt hinaus.
     pub(super) fn motif_reach(&self, r: Rect, depth: usize) -> Rect {
         if depth > 0 {
-            let marked = depth == 1 && matches!(self.motif(), Some(Motif::Snack(_) | Motif::Season(_)));
+            let marked = depth == 1 && matches!(self.motif(), Some(Motif::Snack(_) | Motif::Season(_) | Motif::Idea(_)));
             return if marked { r.expand2(vec2(24.0, 8.0) * self.z) } else { r };
         }
         let (w, h, z) = (r.width(), r.height(), self.z);
@@ -149,6 +150,7 @@ impl Scene<'_> {
             Some(Motif::Season(Season::Summer)) => (w * 0.09, h * 0.09, w * 0.09, h * 0.09),
             Some(Motif::Season(Season::Autumn)) => (0.0, w * 0.36, 0.0, w * 0.14),
             Some(Motif::Season(Season::Winter)) => (0.0, 0.0, 0.0, h * 0.1),
+            Some(Motif::Idea(o)) => ideas::reach(o, w, h, z),
             _ => return r,
         };
         Rect::from_min_max(r.min - vec2(left, up), r.max + vec2(right, down))

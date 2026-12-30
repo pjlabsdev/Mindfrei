@@ -210,9 +210,7 @@ impl Scene<'_> {
             pen.circle(c + vec2(s * 0.68, 0.3) * k, k * 0.13, mix(f, dark, 0.45), None);
         }
         // Augen und Rüssel sitzen dicht über dem Text, der Mund dicht darunter; hohe Texte schieben sie auseinander
-        let id = self.map.root;
-        let (_, high) = super::super::with_node_font(self.map, id, || super::super::node_size::content_size(self.map, id, 0, &(self.lines)(id), self.text_w, self.images));
-        let half = high * self.z / 2.0 / k;
+        let half = self.root_half() / k;
         let q = c - vec2(0.0, (half + 0.2).clamp(0.3, 0.6) * k);
         let lip = (half + 0.2).clamp(0.38, 0.54);
         eyes(pen, q - vec2(0.0, 0.23 * k), k * 0.235, k * 0.075);

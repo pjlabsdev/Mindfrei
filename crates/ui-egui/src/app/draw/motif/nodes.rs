@@ -20,6 +20,9 @@ impl Scene<'_> {
         if let (Motif::Snack(o), false) = (m, p.is_text()) {
             return self.snack_node(pen, o, p);
         }
+        if let (Motif::Idea(o), false) = (m, p.is_text()) {
+            return self.idea_node(pen, o, p);
+        }
         if let (Motif::Season(o), false) = (m, p.is_text()) {
             return self.season_node(pen, o, p);
         }
@@ -162,7 +165,7 @@ impl Scene<'_> {
             Motif::Pinboard => self.note(pen, p),
             Motif::Pixel => self.pixel_node(pen, p),
             // oben erledigt
-            Motif::Office(_) | Motif::Plan(_) | Motif::Food(_) | Motif::Animals(_) | Motif::Snack(_) | Motif::Season(_) => {}
+            Motif::Office(_) | Motif::Plan(_) | Motif::Food(_) | Motif::Animals(_) | Motif::Snack(_) | Motif::Season(_) | Motif::Idea(_) => {}
         }
     }
 

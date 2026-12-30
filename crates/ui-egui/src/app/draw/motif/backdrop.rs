@@ -26,6 +26,7 @@ impl Scene<'_> {
             Motif::Animals(o) => self.animal_backdrop(pen, o, area),
             Motif::Snack(o) => self.snack_backdrop(pen, o, area),
             Motif::Season(o) => self.season_backdrop(pen, o, area),
+            Motif::Idea(o) => self.idea_backdrop(pen, o, area),
         }
     }
 
