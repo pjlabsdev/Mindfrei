@@ -26,9 +26,9 @@ impl Scene<'_> {
                 // Kette
                 for (n, (p, d)) in along(pts, 9.0 * z).iter().enumerate() {
                     if n % 2 == 0 {
-                        closed(pen, &ellipse(*p, *d, 6.6 * z, 3.9 * z), 2.3 * z, h(0xaab1bc));
+                        closed(pen, &ellipse(*p, *d, 6.6 * z, 3.9 * z), w * 0.5, mix(col, Color32::WHITE, 0.25));
                     } else {
-                        pen.polyline(&[*p - *d * 6.0 * z, *p + *d * 6.0 * z], 2.8 * z, h(0x7d8593), false);
+                        pen.polyline(&[*p - *d * 6.0 * z, *p + *d * 6.0 * z], w * 0.6, mix(col, Color32::BLACK, 0.12), false);
                     }
                 }
             }
@@ -56,7 +56,7 @@ impl Scene<'_> {
             World::Singing => {
                 // Notenlinien, die sanft schwingen
                 let v = along(&wave(pts, 3.4 * z, 90.0 * z, 0.0), 6.0 * z);
-                let lines: Vec<_> = (-2..=2).map(|n| (n as f32 * 3.6 * z, 0.9 * z, col)).collect();
+                let lines: Vec<_> = (-2..=2).map(|n| (n as f32 * 3.6 * z, w * 0.3, col)).collect();
                 tracks(pen, &v, &lines);
                 for (n, (p, d)) in v.iter().enumerate().filter(|(k, _)| k % 4 == 2) {
                     let q = *p + normal(*d) * [3.6, -1.8, 1.8, -3.6][n / 4 % 4] * z;
