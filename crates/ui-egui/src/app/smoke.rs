@@ -111,7 +111,7 @@ fn every_command_is_one_step_or_none() {
             app.s.sel = sel;
             app.multi = multi.iter().copied().collect();
             // die übrigen Ansichten reihum
-            if k % 5 > 0 && sel == 3 {
+            if !k.is_multiple_of(5) && sel == 3 {
                 app.run(["view.outline", "view.gantt", "view.kanban", "view.brainstorm"][k % 5 - 1]);
                 full(&mut app, 1360.0);
             }
