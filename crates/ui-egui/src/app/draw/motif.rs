@@ -3,7 +3,9 @@
 //! Bildschirm, SVG, PDF und PNG gleich aussehen.
 
 use super::*;
+use mindfrei_core::edraw::things::Pick;
 use mindfrei_core::edraw::own::{Animals, Food, Motif, Office, Plan, Season, Snack};
+use std::f32::consts::{PI, TAU};
 
 mod backdrop;
 mod scenery;
@@ -15,7 +17,13 @@ mod food;
 mod animals;
 mod snacks;
 mod seasons;
+mod things;
+pub(in crate::app) use things::draw_thing;
 mod ideas;
+mod ink;
+mod worlds;
+mod school;
+use ink::{Ink, below, h};
 
 /// Fläche eines Punkts, wie das Design sie vorgibt.
 pub(super) struct Plate {
@@ -30,6 +38,8 @@ pub(super) struct Plate {
     pub depth: usize,
     /// liegt links vom Elternpunkt
     pub left: bool,
+    /// Motiv am Punkt
+    pub pick: Pick,
 }
 
 impl Plate {
@@ -133,9 +143,13 @@ impl Scene<'_> {
 
     /// Fläche, die das Bild eines Punkts braucht: Deckel, Stiel oder Sockel der Mitte und die Zeichen
     /// der Hauptäste ragen über den Punkt hinaus.
-    pub(super) fn motif_reach(&self, r: Rect, depth: usize) -> Rect {
+    pub(super) fn motif_reach(&self, r: Rect, id: NodeId, depth: usize) -> Rect {
+        if depth > 1 {
+            let own = mindfrei_core::edraw::things::pick(self.map, id).thing.is_some();
+            return if own { r.expand2(vec2(r.height().min(46.0 * self.z) * 1.2, 6.0 * self.z)) } else { r };
+        }
         if depth > 0 {
-            let marked = depth == 1 && matches!(self.motif(), Some(Motif::Snack(_) | Motif::Season(_) | Motif::Idea(_)));
+            let marked = depth == 1 && matches!(self.motif(), Some(Motif::Food(_) | Motif::Animals(_) | Motif::Snack(_) | Motif::Season(_) | Motif::Idea(_) | Motif::World(_) | Motif::School(_)));
             return if marked { r.expand2(vec2(24.0, 8.0) * self.z) } else { r };
         }
         let (w, h, z) = (r.width(), r.height(), self.z);
@@ -151,6 +165,8 @@ impl Scene<'_> {
             Some(Motif::Season(Season::Autumn)) => (0.0, w * 0.36, 0.0, w * 0.14),
             Some(Motif::Season(Season::Winter)) => (0.0, 0.0, 0.0, h * 0.1),
             Some(Motif::Idea(o)) => ideas::reach(o, w, h, z),
+            Some(Motif::World(o)) => worlds::reach(o, w, h, z),
+            Some(Motif::School(o)) => school::reach(o, w, h, z),
             _ => return r,
         };
         Rect::from_min_max(r.min - vec2(left, up), r.max + vec2(right, down))
@@ -251,8 +267,10 @@ fn put(c: Pos2, d: egui::Vec2, s: f32, pts: &[(f32, f32)]) -> Vec<Pos2> {
 }
 
 fn ellipse(c: Pos2, d: egui::Vec2, a: f32, b: f32) -> Vec<Pos2> {
+    // große Flächen brauchen mehr Ecken, sonst sieht man sie
+    let steps = (a.max(b) * 0.7).clamp(36.0, 120.0) as usize;
     let (d, n) = (d.normalized() * a, normal(d.normalized()) * b);
-    (0..36).map(|k| k as f32 / 36.0 * std::f32::consts::TAU).map(|t| c + d * t.cos() + n * t.sin()).collect()
+    (0..steps).map(|k| k as f32 / steps as f32 * TAU).map(|t| c + d * t.cos() + n * t.sin()).collect()
 }
 
 /// Großes Blatt mit glatter Kante.

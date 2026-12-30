@@ -9,15 +9,19 @@ mod business;
 mod food;
 mod ideas;
 mod project;
+mod school;
 mod seasons;
 mod snacks;
+mod worlds;
 pub use animals::Animals;
 pub use business::Office;
 pub use food::Food;
 pub use ideas::Idea;
 pub use project::Plan;
+pub use school::School;
 pub use seasons::Season;
 pub use snacks::Snack;
+pub use worlds::World;
 
 /// Bildidee eines eigenen Designs.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -66,6 +70,10 @@ pub enum Motif {
     Season(Season),
     /// eines der Designs für Feste, Ausflüge und Orte
     Idea(Idea),
+    /// eines der Designs für Sport, Bühne, Natur und Länder
+    World(World),
+    /// eines der Designs für Lehrkräfte, Schülerinnen und Schüler
+    School(School),
 }
 
 /// Erste Nummer der eigenen Designs; darunter liegen die übrigen Vorlagen.
@@ -90,7 +98,7 @@ const NAMED: [(Motif, &str); 15] = [
 ];
 
 fn entry(id: u16) -> Option<&'static (Motif, &'static str)> {
-    NAMED.iter().chain(&business::NAMED).chain(&project::NAMED).chain(&food::NAMED).chain(&animals::NAMED).chain(&snacks::NAMED).chain(&seasons::NAMED).chain(&ideas::NAMED).nth(id.checked_sub(FIRST)? as usize)
+    NAMED.iter().chain(&business::NAMED).chain(&project::NAMED).chain(&food::NAMED).chain(&animals::NAMED).chain(&snacks::NAMED).chain(&seasons::NAMED).chain(&ideas::NAMED).chain(&worlds::NAMED).chain(&school::NAMED).nth(id.checked_sub(FIRST)? as usize)
 }
 
 /// Bildidee eines Designs; None bei den übrigen Vorlagen.
@@ -99,7 +107,7 @@ pub fn motif(id: u16) -> Option<Motif> {
 }
 
 /// Gruppen der Galerie in ihrer Reihenfolge; „Klassisch“ sind die übrigen Vorlagen.
-pub const GROUPS: [&str; 9] = ["Kreativ", "Essen", "Tiere", "Natur", "Feste", "Reisen und Orte", "Business", "Projektmanagement", "Klassisch"];
+pub const GROUPS: [&str; 12] = ["Kreativ", "Essen", "Tiere", "Natur", "Feste", "Reisen und Orte", "Sport", "Bühne und Technik", "Schule", "Business", "Projektmanagement", "Klassisch"];
 
 /// Gruppe eines eigenen Designs in der Galerie, eine aus [`GROUPS`].
 pub fn group(id: u16) -> Option<&'static str> {
@@ -114,6 +122,13 @@ pub fn group(id: u16) -> Option<&'static str> {
             Idea::Hiking | Idea::Mountains | Idea::Seaside | Idea::Sunrise | Idea::Sunset | Idea::Countryside | Idea::River => "Natur",
             Idea::Travel | Idea::Church | Idea::Mosque | Idea::City => "Reisen und Orte",
         },
+        Motif::World(w) => match w {
+            World::Skiing | World::Bodybuilding | World::Running | World::Tennis | World::Football | World::Triathlon => "Sport",
+            World::Singing | World::Dancing | World::Computer | World::Movie | World::Theater => "Bühne und Technik",
+            World::Forest | World::Palms | World::Jungle | World::Flowers => "Natur",
+            World::Azores | World::Pyramids | World::China | World::Japan => "Reisen und Orte",
+        },
+        Motif::School(_) => "Schule",
         _ => "Kreativ",
     })
 }
@@ -125,11 +140,11 @@ pub fn backdrop(id: u16) -> bool {
 
 /// Alle eigenen Designs: erst die kreativen, dann die für Geschäftliches und Projekte.
 pub(super) fn designs() -> impl Iterator<Item = &'static D> {
-    DESIGNS.iter().chain(&business::DESIGNS).chain(&project::DESIGNS).chain(&food::DESIGNS).chain(&animals::DESIGNS).chain(&snacks::DESIGNS).chain(&seasons::DESIGNS).chain(&ideas::DESIGNS)
+    DESIGNS.iter().chain(&business::DESIGNS).chain(&project::DESIGNS).chain(&food::DESIGNS).chain(&animals::DESIGNS).chain(&snacks::DESIGNS).chain(&seasons::DESIGNS).chain(&ideas::DESIGNS).chain(&worlds::DESIGNS).chain(&school::DESIGNS)
 }
 
 pub(super) fn palettes() -> impl Iterator<Item = &'static Pal> {
-    PALETTES.iter().chain(&business::PALETTES).chain(&project::PALETTES).chain(&food::PALETTES).chain(&animals::PALETTES).chain(&snacks::PALETTES).chain(&seasons::PALETTES).chain(&ideas::PALETTES)
+    PALETTES.iter().chain(&business::PALETTES).chain(&project::PALETTES).chain(&food::PALETTES).chain(&animals::PALETTES).chain(&snacks::PALETTES).chain(&seasons::PALETTES).chain(&ideas::PALETTES).chain(&worlds::PALETTES).chain(&school::PALETTES)
 }
 
 /// Schrift, die ein eigenes Design mitbringt.

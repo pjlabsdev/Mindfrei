@@ -140,6 +140,7 @@ fn menu_button(tab: usize, plain: &str, icon: Icon) -> Option<&'static str> {
         (ribbon::TB_TAB, _) if icon == Paper && plain != "Alle Vorlagen" => "menu.sheetPages",
         (ribbon::TB_TAB, "Größe") => "menu.sheetSize",
         (ribbon::PT_TAB, "Form") => "menu.shape",
+        (ribbon::PT_TAB, "Motiv") => "menu.motif",
         (ribbon::PT_TAB, "Formkontur") => "menu.border",
         (ribbon::PT_TAB, "Fülleffekt") => "menu.fill",
         (ribbon::PT_TAB, "Formeffekte") => "menu.topicEffects",

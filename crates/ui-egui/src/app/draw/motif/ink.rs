@@ -8,6 +8,11 @@ pub(super) struct Ink<'a> {
     pub r: f32,
 }
 
+/// Farbe aus 0xRRGGBB
+pub(super) const fn h(rgb: u32) -> Color32 {
+    Color32::from_rgb((rgb >> 16) as u8, (rgb >> 8) as u8, rgb as u8)
+}
+
 type P2 = (f32, f32);
 
 impl Ink<'_> {
@@ -227,4 +232,13 @@ impl Ink<'_> {
         self.dot(tire, x, y, k);
         self.dot(hub, x, y, k * 0.48);
     }
+}
+
+/// Fläche des Kreises unterhalb von `y`; die Oberkante wellt sich um `amp`.
+pub(super) fn below(i: &mut Ink, col: Color32, k: f32, y: f32, amp: f32, turns: f32) {
+    let from = (y / k).clamp(-0.98, 0.98).asin();
+    let edge = (k * k - y * y).max(0.0).sqrt();
+    let mut v: Vec<(f32, f32)> = (0..=40).map(|n| from + (PI - 2.0 * from) * n as f32 / 40.0).map(|t| (k * t.cos(), k * t.sin())).collect();
+    v.extend((1..36).map(|n| n as f32 / 36.0).map(|t| (-edge + 2.0 * edge * t, y - amp * (t * turns * TAU).sin() * (t * PI).sin())));
+    i.poly(col, &v);
 }

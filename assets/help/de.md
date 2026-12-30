@@ -237,6 +237,8 @@ Ein Punkt trägt mehr als seinen Text. Alles Folgende finden Sie im Register **E
 
 Im Register **Format › Symbole** stehen die häufigsten Symbole direkt. **Weitere** dort und **Einfügen › Symbole** öffnen die Symbolbibliothek mit über 150 Symbolen: Priorität, Fortschritt, Pfeile, Ampeln, Bewertungen, Flaggen, Industrie, Arbeitsschutz und mehr, mit Suchfeld. In Skalen wie Priorität, Fortschritt, Ampel oder Bewertung trägt ein Punkt nur ein Symbol; ein weiteres aus derselben Skala ersetzt es (zum Beispiel Priorität 1 durch Priorität 2). Ein Klick auf ein Symbol, das der Punkt schon hat, nimmt es wieder weg. **Entfernen** nimmt alle Symbole vom Punkt. Ganz oben stehen die zuletzt benutzten Symbole. Sind Kästchen an mehreren Punkten, hakt ein Strich mit gedrückter Maustaste alle ab, über die er führt.
 
+**Bilder an den Punkten:** Die Designs mit Bildern (Bauernhof, Fußball, Japan und viele mehr) zeigen vor jedem Hauptast ein anderes Motiv. Welches es ist, wählen Sie unter **Format › Symbole › Motiv** oder mit einem Rechtsklick unter **Motiv**: Die ersten Motive passen zum Design (mindestens 30 je Design), darunter steht die ganze Bibliothek mit über 830 Motiven, mit Suchfeld. Das geht auf jeder Ebene, auch für mehrere ausgewählte Punkte zugleich. **Wie das Design** überlässt die Wahl wieder dem Design, **Ohne Bild** lässt das Bild weg.
+
 ## Tags
 
 **Tags** sind Schlagwörter am Punkt. Sie erscheinen unter dem Text und helfen beim Suchen und Auswählen; Tags lassen sich in Gruppen ordnen. Über die Befehlssuche wählen Sie alle Punkte mit einem bestimmten Tag aus.
@@ -399,7 +401,7 @@ Beim Wechsel auf eine andere Anordnung werden freie Lagen und gebogene Äste auf
 
 ## Designs
 
-Das Register **Layout** bietet 125 Designvorlagen. 60 davon in den Gruppen **Kreativ**, **Essen**, **Tiere**, **Natur**, **Feste**, **Reisen und Orte** und **Business** bringen eine ganze Bildidee mit, etwa Liniennetz, Sternbild, Platine, Buntglas oder Pinnwand, für Lebensmittel und Ernährung Erntezeit, Zitrusfrisch, Bistrotafel oder Gedeckter Tisch, mit Tieren Hühnerhof, Glücksschwein, Almwiese oder Bauernhof, als Gericht Burger, Pizza, Spiegelei oder Wassermelone, für die Jahreszeiten Frühling, Sommer, Herbst oder Winter, für Feste, Ausflüge und Orte etwa Ostern, Weihnachten, Hochzeit, Konzert, Wandern, Strand und Meer, Sonnenuntergang, Kirche, Moschee oder Stadt, für Geschäftliches etwa Geschäftsbericht, Kennzahlen, Organigramm oder Meilensteine, mit eigenem Hintergrund, eigenen Linien und passender Schrift. Zehn weitere in der Gruppe **Projektmanagement** sind bewusst sachlich gehalten, mit wenigen Farben, feinen Linien und meist leerem Hintergrund, etwa Projektstrukturplan, Phasenplan, Anlagenbau oder Maschinenbau. Ein anderes Muster oder gar keines wählen Sie unter **Seitenfarbe › Fülleffekte**; **Vom Design** holt das ursprüngliche zurück. Ein Design legt Formen, Linien, Farben und Schriften der ganzen Map fest. Fahren Sie mit der Maus über ein Design, um die Vorschau zu sehen; ein Klick wendet es an. **Alle Designs** zeigt die ganze Galerie. **Als Standard** übernimmt das Design dieser Map für alle leeren neuen Maps; zurücksetzen lässt es sich unter **Einstellungen › Schriften**.
+Das Register **Layout** bietet 155 Designvorlagen. 90 davon in den Gruppen **Kreativ**, **Essen**, **Tiere**, **Natur**, **Feste**, **Reisen und Orte**, **Sport**, **Bühne und Technik**, **Schule** und **Business** bringen eine ganze Bildidee mit, etwa Liniennetz, Sternbild, Platine, Buntglas oder Pinnwand, für Lebensmittel und Ernährung Erntezeit, Zitrusfrisch, Bistrotafel oder Gedeckter Tisch, mit Tieren Hühnerhof, Glücksschwein, Almwiese oder Bauernhof, als Gericht Burger, Pizza, Spiegelei oder Wassermelone, für die Jahreszeiten Frühling, Sommer, Herbst oder Winter, für Feste, Ausflüge und Orte etwa Ostern, Weihnachten, Hochzeit, Konzert, Wandern, Strand und Meer, Sonnenuntergang, Kirche, Moschee oder Stadt, für Sport, Bühne, Natur und Länder etwa Skifahren, Fußball, Singen, Theater, Mischwald, Palmen, Azoren oder Japan, für die Schule etwa Unterrichtsplanung, Schultafel, Schulfächer oder Lernen, für Geschäftliches etwa Geschäftsbericht, Kennzahlen, Organigramm oder Meilensteine, mit eigenem Hintergrund, eigenen Linien und passender Schrift. Zehn weitere in der Gruppe **Projektmanagement** sind bewusst sachlich gehalten, mit wenigen Farben, feinen Linien und meist leerem Hintergrund, etwa Projektstrukturplan, Phasenplan, Anlagenbau oder Maschinenbau. Ein anderes Muster oder gar keines wählen Sie unter **Seitenfarbe › Fülleffekte**; **Vom Design** holt das ursprüngliche zurück. Ein Design legt Formen, Linien, Farben und Schriften der ganzen Map fest. Fahren Sie mit der Maus über ein Design, um die Vorschau zu sehen; ein Klick wendet es an. **Alle Designs** zeigt die ganze Galerie. **Als Standard** übernimmt das Design dieser Map für alle leeren neuen Maps; zurücksetzen lässt es sich unter **Einstellungen › Schriften**.
 
 ## Designgruppen
 
@@ -407,7 +409,7 @@ In **Alle Designs** klappt ein Klick auf die Überschrift eine Gruppe auf oder z
 
 ## Farben
 
-**Farben** wechselt nur das Farbschema (121 zur Auswahl), Formen und Linien bleiben.
+**Farben** wechselt nur das Farbschema (151 zur Auswahl), Formen und Linien bleiben.
 
 ## Text der ganzen Map
 

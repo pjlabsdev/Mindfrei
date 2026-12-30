@@ -6,6 +6,7 @@ use crate::condition::same;
 use crate::engine::{always, cmd, str_param, CommandSpec, Result};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value as Json};
+use std::cell::RefCell;
 use std::path::PathBuf;
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
@@ -56,6 +57,18 @@ static FILE: OnceLock<PathBuf> = OnceLock::new();
 static SEEN: Mutex<Option<(Option<Instant>, Choice)>> = Mutex::new(None);
 const FRESH: Duration = Duration::from_secs(1);
 
+thread_local! {
+    static ALONE: RefCell<Option<Choice>> = const { RefCell::new(None) };
+}
+
+/// Ab jetzt gilt die Wahl nur in diesem Thread und ohne Datei: Tests, die nebeneinander laufen,
+/// klappen einander sonst die Gruppen zu.
+pub fn keep_to_this_thread() {
+    ALONE.with_borrow_mut(|c| {
+        c.get_or_insert_default();
+    });
+}
+
 /// Datei festlegen; sie gilt vor `MINDFREI_DESIGNGRUPPEN`, damit Tests nie die des Benutzers anfassen.
 pub fn set_file(p: PathBuf) {
     let _ = FILE.set(p);
@@ -79,6 +92,9 @@ fn read() -> Option<Choice> {
 
 /// Die geltende Wahl; höchstens eine Sekunde alt, wenn ein anderes Programm sie ändert.
 pub fn load() -> Choice {
+    if let Some(c) = ALONE.with_borrow(Clone::clone) {
+        return c;
+    }
     let mut seen = SEEN.lock().unwrap_or_else(|e| e.into_inner());
     match seen.as_ref() {
         Some((at, c)) if at.is_none_or(|at| at.elapsed() < FRESH) => c.clone(),
@@ -92,6 +108,10 @@ pub fn load() -> Choice {
 
 /// Speichert die Wahl. Sie gilt auch dann bis auf Weiteres, wenn sich die Datei nicht schreiben lässt.
 pub fn store(c: &Choice) -> Result<()> {
+    if ALONE.with_borrow(Option::is_some) {
+        ALONE.set(Some(c.clone()));
+        return Ok(());
+    }
     *SEEN.lock().unwrap_or_else(|e| e.into_inner()) = Some((now(), c.clone()));
     let Some(f) = file() else { return Ok(()) };
     if let Some(d) = f.parent() {

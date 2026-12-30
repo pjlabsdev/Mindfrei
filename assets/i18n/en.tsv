@@ -2088,6 +2088,884 @@ Moschee	Mosque
 Stadt	City
 Auf dem Land	Countryside
 Am Fluss	Riverside
+Skifahren	Skiing
+Bodybuilding	Bodybuilding
+Laufen	Running
+Tennis	Tennis
+Fußball	Football
+Dreikampf	Triathlon
+Singen	Singing
+Tanzen	Dancing
+Computer	Computer
+Film	Film
+Theater	Theater
+Mischwald	Mixed forest
+Palmen	Palm trees
+Urwald	Jungle
+Blumen	Flowers
+Azoren	Azores
+Pyramiden	Pyramids
+China	China
+Japan	Japan
+Unterrichtsplanung	Lesson planning
+Klassenbuch	Class register
+Korrektur	Marking
+Schultafel	Blackboard
+Lehrerzimmer	Staff room
+Schulfächer	School subjects
+Schulheft	Exercise book
+Mathematik	Mathematics
+Naturwissenschaften	Natural sciences
+Schulanfang	First day of school
+Bühne und Technik	Stage and tech
+Schule	School
+# Motive an den Punkten der eigenen Designs
+Motiv	Motif
+Bild am Punkt wählen, zum Beispiel ein anderes Tier beim Design „Bauernhof“	Choose the picture on the topic, for example another animal in the “Farmyard” design
+Motiv suchen …	Search motif …
+Kein Motiv gefunden	No motif found
+Ohne Bild	No picture
+Passend zum Design	Matching the design
+Weitere Motive	More motifs
+Dieses Design zeigt keine Bilder an den Punkten. Zuerst unter Layout ein Design mit Bildern wählen, zum Beispiel „Bauernhof“.	This design shows no pictures on the topics. First choose a design with pictures under Layout, for example “Farmyard”.
+Das zentrale Thema trägt das große Bild des Designs	The central topic carries the large picture of the design
+Motive auflisten	List motifs
+Motiv|Eichhörnchen	Squirrel
+Motiv|Wildschwein	Wild boar
+Motiv|Wolf	Wolf
+Motiv|Braunbär	Brown bear
+Motiv|Dachs	Badger
+Motiv|Feldhase	Hare
+Motiv|Specht	Woodpecker
+Motiv|Vogelnest	Bird’s nest
+Motiv|Schnecke	Snail
+Motiv|Marienkäfer	Ladybug
+Motiv|Hirschkäfer	Stag beetle
+Motiv|Spinne	Spider
+Motiv|Ameise	Ant
+Motiv|Zitronenfalter	Brimstone butterfly
+Motiv|Biber	Beaver
+Motiv|Otter	Otter
+Motiv|Reiher	Heron
+Motiv|Schwan	Swan
+Motiv|Eisvogel	Kingfisher
+Motiv|Forelle	Trout
+Motiv|Flusskrebs	Crayfish
+Motiv|Schildkröte	Turtle
+Motiv|Krokodil	Crocodile
+Motiv|Schlange	Snake
+Motiv|Elefant	Elephant
+Motiv|Gorilla	Gorilla
+Motiv|Faultier	Sloth
+Motiv|Leopard	Leopard
+Motiv|Chamäleon	Chameleon
+Motiv|Löwe	Lion
+Motiv|Giraffe	Giraffe
+Motiv|Zebra	Zebra
+Motiv|Nashorn	Rhino
+Motiv|Nilpferd	Hippo
+Motiv|Piranha	Piranha
+Motiv|Gecko	Gecko
+Motiv|Delfin	Dolphin
+Motiv|Clownfisch	Clownfish
+Motiv|Qualle	Jellyfish
+Motiv|Krake	Octopus
+Motiv|Seepferdchen	Seahorse
+Motiv|Hai	Shark
+Motiv|Pinguin	Penguin
+Motiv|Eisbär	Polar bear
+Motiv|Robbe	Seal
+Motiv|Rotkehlchen	Robin
+Motiv|Rentier	Reindeer
+Motiv|Rabe	Raven
+Motiv|Kolibri	Hummingbird
+Motiv|Henne	Hen
+Motiv|Schwein	Pig
+Motiv|Kuh	Cow
+Motiv|Schaf	Sheep
+Motiv|Ente	Duck
+Motiv|Pferd	Horse
+Motiv|Küken	Chick
+Motiv|Kuhglocke	Cowbell
+Motiv|Kleeblatt	Clover
+Motiv|Ziege	Goat
+Motiv|Esel	Donkey
+Motiv|Katze	Cat
+Motiv|Hund	Dog
+Motiv|Hahn	Rooster
+Motiv|Gans	Goose
+Motiv|Truthahn	Turkey
+Motiv|Kaninchen	Rabbit
+Motiv|Lamm	Lamb
+Motiv|Kalb	Calf
+Motiv|Maus	Mouse
+Motiv|Biene	Bee
+Motiv|Fuchs	Fox
+Motiv|Igel	Hedgehog
+Motiv|Schwalbe	Swallow
+Motiv|Traktor	Tractor
+Motiv|Scheune	Barn
+Motiv|Windrad	Wind pump
+Motiv|Silo	Silo
+Motiv|Strohballen	Straw bale
+Motiv|Milchkanne	Milk can
+Motiv|Milchflasche	Milk bottle
+Motiv|Ei	Egg
+Motiv|Eierkorb	Egg basket
+Motiv|Eimer	Bucket
+Motiv|Mistgabel	Pitchfork
+Motiv|Weizen	Wheat
+Motiv|Mais	Corn
+Motiv|Sonnenblume	Sunflower
+Motiv|Karotte	Carrot
+Motiv|Kürbis	Pumpkin
+Motiv|Kartoffel	Potato
+Motiv|Käse	Cheese
+Motiv|Brot	Bread
+Motiv|Honig	Honey
+Motiv|Hufeisen	Horseshoe
+Motiv|Schubkarre	Wheelbarrow
+Motiv|Vogelscheuche	Scarecrow
+Motiv|Gummistiefel	Rubber boots
+Motiv|Wagenrad	Wagon wheel
+Motiv|Zaun	Fence
+Motiv|Gießkanne	Watering can
+Motiv|Wetterhahn	Weathercock
+Motiv|Laterne	Lantern
+Motiv|Hundehütte	Kennel
+Motiv|Wollknäuel	Ball of yarn
+Motiv|Feder	Feather
+Motiv|Tomate	Tomato
+Motiv|Paprika	Bell pepper
+Motiv|Brokkoli	Broccoli
+Motiv|Aubergine	Eggplant
+Motiv|Radieschen	Radish
+Motiv|Rote Bete	Beetroot
+Motiv|Knoblauch	Garlic
+Motiv|Zwiebel	Onion
+Motiv|Erbsen	Peas
+Motiv|Avocado	Avocado
+Motiv|Chili	Chili
+Motiv|Champignon	Button mushroom
+Motiv|Spargel	Asparagus
+Motiv|Banane	Banana
+Motiv|Erdbeere	Strawberry
+Motiv|Kirschen	Cherries
+Motiv|Weintraube	Grapes
+Motiv|Birne	Pear
+Motiv|Orange	Orange
+Motiv|Zitrone	Lemon
+Motiv|Limette	Lime
+Motiv|Kiwi	Kiwi
+Motiv|Heidelbeeren	Blueberries
+Motiv|Himbeere	Raspberry
+Motiv|Pfirsich	Peach
+Motiv|Pflaume	Plum
+Motiv|Feige	Fig
+Motiv|Granatapfel	Pomegranate
+Motiv|Pommes	Fries
+Motiv|Ketchup	Ketchup
+Motiv|Senf	Mustard
+Motiv|Speck	Bacon
+Motiv|Limonade	Soft drink
+Motiv|Milchshake	Milkshake
+Motiv|Hotdog	Hot dog
+Motiv|Steak	Steak
+Motiv|Hähnchenkeule	Chicken leg
+Motiv|Wurst	Sausage
+Motiv|Garnele	Shrimp
+Motiv|Spaghetti	Spaghetti
+Motiv|Suppe	Soup
+Motiv|Salat	Salad
+Motiv|Donut	Doughnut
+Motiv|Croissant	Croissant
+Motiv|Breze	Pretzel
+Motiv|Tortenstück	Slice of cake
+Motiv|Keks	Cookie
+Motiv|Schokolade	Chocolate
+Motiv|Toast	Toast
+Motiv|Pfannkuchen	Pancakes
+Motiv|Spiegelei	Fried egg
+Motiv|Wein	Wine
+Motiv|Wasserglas	Glass of water
+Motiv|Orangensaft	Orange juice
+Motiv|Tee	Tea
+Motiv|Kaffeemühle	Coffee grinder
+Motiv|Salz und Pfeffer	Salt and pepper
+Motiv|Schneebesen	Whisk
+Motiv|Kochtopf	Cooking pot
+Motiv|Bratpfanne	Frying pan
+Motiv|Küchenmesser	Kitchen knife
+Motiv|Kochmütze	Chef’s hat
+Motiv|Olivenöl	Olive oil
+Motiv|Nudelholz	Rolling pin
+Motiv|Käsekuchen	Cheesecake
+Motiv|Sonne	Sun
+Motiv|Regenbogen	Rainbow
+Motiv|Regenwolke	Rain cloud
+Motiv|Regenschirm	Umbrella
+Motiv|Gewitter	Thunderstorm
+Motiv|Wassertropfen	Water drop
+Motiv|Tautropfen	Dewdrop
+Motiv|Keimling	Seedling
+Motiv|Farn	Fern
+Motiv|Tannenzapfen	Pine cone
+Motiv|Haselnuss	Hazelnut
+Motiv|Walnuss	Walnut
+Motiv|Buchenblatt	Beech leaf
+Motiv|Baumstumpf	Tree stump
+Motiv|Holzstapel	Log pile
+Motiv|Axt	Axe
+Motiv|Lagerfeuer	Campfire
+Motiv|Pfifferling	Chanterelle
+Motiv|Schneeglöckchen	Snowdrop
+Motiv|Maiglöckchen	Lily of the valley
+Motiv|Schwertlilie	Iris
+Motiv|Weiße Lilie	White lily
+Motiv|Stiefmütterchen	Pansy
+Motiv|Glockenblume	Bellflower
+Motiv|Pfingstrose	Peony
+Motiv|Nelke	Carnation
+Motiv|Dahlie	Dahlia
+Motiv|Pusteblume	Dandelion clock
+Motiv|Löwenzahn	Yellow dandelion
+Motiv|Buschwindröschen	Wood anemone
+Motiv|Magnolie	Magnolia
+Motiv|Geranie	Geranium
+Motiv|Ringelblume	Marigold
+Motiv|Fingerhut	Foxglove
+Motiv|Kaktus	Cactus
+Motiv|Blumentopf	Flower pot
+Motiv|Monstera	Monstera
+Motiv|Mango	Mango
+Motiv|Papaya	Papaya
+Motiv|Kakaobohne	Cocoa pod
+Motiv|Strelitzie	Bird of paradise
+Motiv|Venusfliegenfalle	Venus flytrap
+Motiv|Wasserfall	Waterfall
+Motiv|Tropenhelm	Pith helmet
+Motiv|Kompass	Compass
+Motiv|Fernglas	Binoculars
+Motiv|Picknickkorb	Picnic basket
+Motiv|Angel	Fishing rod
+Motiv|Ruderboot	Rowing boat
+Motiv|Wassermühle	Watermill
+Motiv|Trauerweide	Weeping willow
+Motiv|Kieselsteine	Pebbles
+Motiv|Drachen	Kite
+Motiv|Rechen	Rake
+Motiv|Schal	Scarf
+Motiv|Strickpullover	Sweater
+Motiv|Schlittschuh	Ice skate
+Motiv|Schlitten	Sled
+Motiv|Iglu	Igloo
+Motiv|Vogelhaus	Bird house
+Motiv|Stechpalme	Holly
+Motiv|Eiszapfen	Icicles
+Motiv|Schneekugel	Snow globe
+Motiv|Schneeschaufel	Snow shovel
+Motiv|Kamin	Fireplace
+Motiv|Hängematte	Hammock
+Motiv|Sonnenbrille	Sunglasses
+Motiv|Strohhut	Straw hat
+Motiv|Flipflops	Flip-flops
+Motiv|Sandburg	Sandcastle
+Motiv|Liegestuhl	Deck chair
+Motiv|Taucherbrille	Diving mask
+Motiv|Grill	Barbecue
+Motiv|Thermometer	Thermometer
+Motiv|Eiswürfel	Ice cubes
+Motiv|Schatztruhe	Treasure chest
+Motiv|Fledermaus	Bat
+Motiv|Zitrusscheibe	Citrus slice
+Motiv|Tomatenscheibe	Tomato slice
+Motiv|Gurkenscheibe	Cucumber slice
+Motiv|Käsescheibe	Cheese slice
+Motiv|Zwiebelringe	Onion rings
+Motiv|Salatblatt	Lettuce leaf
+Motiv|Burger	Burger
+Motiv|Pizza Salami	Salami pizza
+Motiv|Pizza Basilikum	Basil pizza
+Motiv|Pizza Pilze	Mushroom pizza
+Motiv|Pizza Mais	Corn pizza
+Motiv|Pizza Zwiebel	Onion pizza
+Motiv|Pizza Oliven	Olive pizza
+Motiv|Eigelb	Egg yolk
+Motiv|Melonenstück	Melon wedge
+Motiv|Rote Tulpe	Red tulip
+Motiv|Narzisse	Daffodil
+Motiv|Krokus	Crocus
+Motiv|Gänseblümchen	Daisy
+Motiv|Vergissmeinnicht	Forget-me-not
+Motiv|Primel	Primrose
+Motiv|Wasserball	Beach ball
+Motiv|Eis am Stiel	Ice lolly
+Motiv|Eistüte	Ice cream cone
+Motiv|Seestern	Starfish
+Motiv|Sonnenschirm	Parasol
+Motiv|Muschel	Shell
+Motiv|Ahornblatt	Maple leaf
+Motiv|Eichel	Acorn
+Motiv|Fliegenpilz	Fly agaric
+Motiv|Kastanie	Chestnut
+Motiv|Apfel	Apple
+Motiv|Schneemann	Snowman
+Motiv|Fäustling	Mitten
+Motiv|Verschneite Tanne	Snowy fir
+Motiv|Schneeflocke	Snowflake
+Motiv|Kakao	Hot cocoa
+Motiv|Bommelmütze	Bobble hat
+Motiv|Osterhase	Easter bunny
+Motiv|Geschlüpftes Küken	Hatched chick
+Motiv|Osterei	Easter egg
+Motiv|Junge Karotte	Young carrot
+Motiv|Osterlamm	Easter lamb
+Motiv|Osterkorb	Easter basket
+Motiv|Christbaum	Christmas tree
+Motiv|Geschenk	Gift
+Motiv|Weihnachtsstern	Christmas star
+Motiv|Adventskerze	Advent candle
+Motiv|Lebkuchenmann	Gingerbread man
+Motiv|Nikolausmütze	Santa hat
+Motiv|Eheringe	Wedding rings
+Motiv|Blumenstrauß	Bouquet
+Motiv|Hochzeitstorte	Wedding cake
+Motiv|Sektgläser	Champagne glasses
+Motiv|Taube	Dove
+Motiv|Einladung	Invitation
+Motiv|Luftballon	Balloon
+Motiv|Partyhut	Party hat
+Motiv|Discokugel	Disco ball
+Motiv|Cocktail	Cocktail
+Motiv|Grünes Geschenk	Green gift
+Motiv|Muffin mit Kerze	Cupcake with candle
+Motiv|Bühnenmikrofon	Stage microphone
+Motiv|Gitarre	Guitar
+Motiv|Noten	Music notes
+Motiv|Kopfhörer	Headphones
+Motiv|Lautsprecher	Speaker
+Motiv|Trommel	Drum
+Motiv|Feuerwerk	Fireworks
+Motiv|Schloss	Castle
+Motiv|Riesenrad	Ferris wheel
+Motiv|Zauberpilz	Magic mushroom
+Motiv|Festzelt	Festival tent
+Motiv|Grüne Laterne	Green lantern
+Motiv|Wanderschuh	Hiking boot
+Motiv|Tannenwald	Fir forest
+Motiv|Wanderkarte	Hiking map
+Motiv|Trinkflasche	Water bottle
+Motiv|Zelt	Tent
+Motiv|Rucksack	Backpack
+Motiv|Berggipfel	Mountain peak
+Motiv|Seilbahn	Cable car
+Motiv|Bergsonne	Mountain sunrise
+Motiv|Edelweiß	Edelweiss
+Motiv|Berghütte	Mountain hut
+Motiv|Tourenski	Touring skis
+Motiv|Koffer	Suitcase
+Motiv|Flugzeug	Plane
+Motiv|Fotoapparat	Camera
+Motiv|Heißluftballon	Hot-air balloon
+Motiv|Reisepass	Passport
+Motiv|Zug	Train
+Motiv|Segelboot	Sailboat
+Motiv|Leuchtturm	Lighthouse
+Motiv|Wal	Whale
+Motiv|Anker	Anchor
+Motiv|Krabbe	Crab
+Motiv|Palmeninsel	Palm island
+Motiv|Aufgehende Sonne	Rising sun
+Motiv|Kaffeetasse	Cup of coffee
+Motiv|Wolke mit Sonne	Cloud with sun
+Motiv|Seerose	Water lily
+Motiv|Wecker	Alarm clock
+Motiv|Singvogel	Songbird
+Motiv|Palme im Abendrot	Palm at sunset
+Motiv|Longdrink	Long drink
+Motiv|Abendlaterne	Evening lantern
+Motiv|Mond und Sterne	Moon and stars
+Motiv|Flamingo	Flamingo
+Motiv|Surfbrett	Surfboard
+Motiv|Dorfkirche	Village church
+Motiv|Kerze	Candle
+Motiv|Glocke	Bell
+Motiv|Bibel	Bible
+Motiv|Kirchenfenster	Church window
+Motiv|Moschee mit Minaretten	Mosque with minarets
+Motiv|Halbmond	Crescent moon
+Motiv|Orientalische Laterne	Oriental lantern
+Motiv|Gebetsteppich	Prayer rug
+Motiv|Dattelpalme	Date palm
+Motiv|Koran	Quran
+Motiv|Hochhäuser	High-rises
+Motiv|Bus	Bus
+Motiv|Ampel	Traffic light
+Motiv|Taxi	Taxi
+Motiv|Stadtpark	City park
+Motiv|Kaffeehaus	Café
+Motiv|Roter Traktor	Red tractor
+Motiv|Windmühle	Windmill
+Motiv|Bauernhaus	Farmhouse
+Motiv|Sonnenblume im Feld	Sunflower in the field
+Motiv|Milchkanne im Gras	Milk can in the grass
+Motiv|Getreidegarbe	Sheaf of grain
+Motiv|Fisch	Fish
+Motiv|Kanu	Canoe
+Motiv|Entlein	Duckling
+Motiv|Libelle	Dragonfly
+Motiv|Rohrkolben	Cattail
+Motiv|Steinbrücke	Stone bridge
+Motiv|Gekreuzte Ski	Crossed skis
+Motiv|Gondelbahn	Gondola lift
+Motiv|Skihelm	Ski helmet
+Motiv|Skischuh	Ski boot
+Motiv|Slalomtore	Slalom gates
+Motiv|Heiße Schokolade	Hot chocolate
+Motiv|Kurzhantel	Dumbbell
+Motiv|Bizeps	Biceps
+Motiv|Hantelscheibe	Weight plate
+Motiv|Eiweißshake	Protein shake
+Motiv|Springseil	Jump rope
+Motiv|Personenwaage	Bathroom scale
+Motiv|Laufschuh	Running shoe
+Motiv|Medaille	Medal
+Motiv|Pulsuhr	Heart rate watch
+Motiv|Sportflasche	Sports bottle
+Motiv|Startnummer	Race number
+Motiv|Zielflagge	Finish flag
+Motiv|Tennisball	Tennis ball
+Motiv|Tennisschläger	Tennis racket
+Motiv|Tennisplatz	Tennis court
+Motiv|Pokal	Trophy
+Motiv|Schirmmütze	Cap
+Motiv|Tennisschuh	Tennis shoe
+Motiv|Trikot	Jersey
+Motiv|Fußball	Football
+Motiv|Gelbe und Rote Karte	Yellow and red card
+Motiv|Fußballtor	Football goal
+Motiv|Fußballschuh	Football boot
+Motiv|Trillerpfeife	Whistle
+Motiv|Schwimmbrille	Swimming goggles
+Motiv|Fahrrad	Bicycle
+Motiv|Trailschuh	Trail shoe
+Motiv|Fahrradhelm	Bike helmet
+Motiv|Stoppuhr	Stopwatch
+Motiv|Mikrofon	Microphone
+Motiv|Notenblatt	Sheet music
+Motiv|Violinschlüssel	Treble clef
+Motiv|Metronom	Metronome
+Motiv|Singender Mund	Singing mouth
+Motiv|Kopfhörer mit Noten	Headphones with notes
+Motiv|Tänzerin	Dancer
+Motiv|Spanischer Fächer	Spanish fan
+Motiv|Ballettschuhe	Ballet shoes
+Motiv|Tanzschuh	Dance shoe
+Motiv|Rumbakugeln	Maracas
+Motiv|Laptop	Laptop
+Motiv|Prozessor	Processor
+Motiv|Ordner	Folder
+Motiv|Computermaus	Computer mouse
+Motiv|Roboter	Robot
+Motiv|Datenwolke	Data cloud
+Motiv|Popcorn	Popcorn
+Motiv|Stern	Star
+Motiv|3D-Brille	3D glasses
+Motiv|Regiestuhl	Director’s chair
+Motiv|Filmkamera	Film camera
+Motiv|Filmrolle	Film reel
+Motiv|Theatermasken	Theater masks
+Motiv|Scheinwerfer	Spotlight
+Motiv|Eintrittskarte	Ticket
+Motiv|Rote Rose	Red rose
+Motiv|Opernglas	Opera glasses
+Motiv|Krone	Crown
+Motiv|Eichenblatt	Oak leaf
+Motiv|Tanne	Fir tree
+Motiv|Birke	Birch
+Motiv|Reh	Deer
+Motiv|Eule	Owl
+Motiv|Palme	Palm tree
+Motiv|Kokosnuss	Coconut
+Motiv|Ananas	Pineapple
+Motiv|Hibiskus	Hibiscus
+Motiv|Papagei	Parrot
+Motiv|Kokosdrink	Coconut drink
+Motiv|Frosch	Frog
+Motiv|Tukan	Toucan
+Motiv|Orchidee	Orchid
+Motiv|Schmetterling	Butterfly
+Motiv|Affe	Monkey
+Motiv|Tiger	Tiger
+Motiv|Mohnblume	Poppy
+Motiv|Rose	Rose
+Motiv|Tulpenstrauß	Bunch of tulips
+Motiv|Kornblume	Cornflower
+Motiv|Lavendel	Lavender
+Motiv|Gerbera	Gerbera
+Motiv|Hortensie	Hydrangea
+Motiv|Walflosse	Whale tail
+Motiv|Vulkan Pico	Pico volcano
+Motiv|Inselleuchtturm	Island lighthouse
+Motiv|Azorenkuh	Azores cow
+Motiv|Pyramiden von Gizeh	Pyramids of Giza
+Motiv|Kamel	Camel
+Motiv|Pharao	Pharaoh
+Motiv|Anch-Kreuz	Ankh
+Motiv|Oase	Oasis
+Motiv|Auge des Horus	Eye of Horus
+Motiv|Pagode	Pagoda
+Motiv|Panda	Panda
+Motiv|Goldfisch	Goldfish
+Motiv|Bambus	Bamboo
+Motiv|Chinesischer Fächer	Chinese fan
+Motiv|Teekanne	Teapot
+Motiv|Torii	Torii
+Motiv|Fuji	Mount Fuji
+Motiv|Kirschblüte	Cherry blossom
+Motiv|Sushi	Sushi
+Motiv|Matcha	Matcha
+Motiv|Winkekatze	Lucky cat
+Motiv|Zuckerstange	Candy cane
+Motiv|Weihnachtsstrumpf	Christmas stocking
+Motiv|Adventskranz	Advent wreath
+Motiv|Christbaumkugel	Christmas bauble
+Motiv|Nussknacker	Nutcracker
+Motiv|Engel	Angel
+Motiv|Nikolaus	Santa Claus
+Motiv|Lichterkette	Fairy lights
+Motiv|Glühwein	Mulled wine
+Motiv|Krippe	Nativity scene
+Motiv|Schokohase	Chocolate bunny
+Motiv|Osterzopf	Braided bread
+Motiv|Herz	Heart
+Motiv|Brautkleid	Wedding dress
+Motiv|Bräutigamsanzug	Groom’s suit
+Motiv|Hochzeitsauto	Wedding car
+Motiv|Ringschachtel	Ring box
+Motiv|Liebesschloss	Love lock
+Motiv|Zylinder	Top hat
+Motiv|Festessen	Banquet
+Motiv|Wimpelkette	Bunting
+Motiv|Konfettikanone	Confetti popper
+Motiv|Geburtstagstorte	Birthday cake
+Motiv|Karnevalsmaske	Carnival mask
+Motiv|Piñata	Piñata
+Motiv|Würfel	Dice
+Motiv|Spielcontroller	Game controller
+Motiv|Luftrüssel	Party horn
+Motiv|Geige	Violin
+Motiv|Klavier	Piano
+Motiv|Trompete	Trumpet
+Motiv|Saxofon	Saxophone
+Motiv|Akkordeon	Accordion
+Motiv|Harfe	Harp
+Motiv|Blockflöte	Recorder
+Motiv|E-Gitarre	Electric guitar
+Motiv|Schlagzeug	Drum kit
+Motiv|Schallplatte	Vinyl record
+Motiv|Musikkassette	Cassette tape
+Motiv|Tamburin	Tambourine
+Motiv|Xylophon	Xylophone
+Motiv|Triangel	Triangle
+Motiv|Konzertbühne	Concert stage
+Motiv|Keyboard	Synthesizer
+Motiv|Kastagnetten	Castanets
+Motiv|Kassettenrekorder	Boombox
+Motiv|Ballettkleid	Ballet dress
+Motiv|Drache	Dragon
+Motiv|Einhorn	Unicorn
+Motiv|Fee	Fairy
+Motiv|Zauberhut	Wizard hat
+Motiv|Zauberstab	Magic wand
+Motiv|Karussell	Carousel
+Motiv|Kristall	Crystal
+Motiv|Zaubertrank	Magic potion
+Motiv|Goldener Schlüssel	Golden key
+Motiv|Froschkönig	Frog prince
+Motiv|DJ-Pult	DJ deck
+Motiv|Wegweiser	Signpost
+Motiv|Wanderstöcke	Hiking poles
+Motiv|Steinbock	Ibex
+Motiv|Murmeltier	Marmot
+Motiv|Adler	Eagle
+Motiv|Karabiner	Carabiner
+Motiv|Gipfelkreuz	Summit cross
+Motiv|Bergsee	Mountain lake
+Motiv|Eispickel	Ice axe
+Motiv|Kletterseil	Climbing rope
+Motiv|Verbandskasten	First-aid kit
+Motiv|Auto	Car
+Motiv|Wohnmobil	Camper van
+Motiv|Kreuzfahrtschiff	Cruise ship
+Motiv|Motorrad	Motorcycle
+Motiv|Globus	Globe
+Motiv|Hotelbett	Hotel bed
+Motiv|Geldbörse	Wallet
+Motiv|Postkarte	Postcard
+Motiv|Hubschrauber	Helicopter
+Motiv|Eiffelturm	Eiffel Tower
+Motiv|Möwe	Seagull
+Motiv|Große Welle	Great wave
+Motiv|Fernrohr	Telescope
+Motiv|Glühwürmchen	Firefly
+Motiv|Parkbank	Park bench
+Motiv|Zeitung	Newspaper
+Motiv|Zahnbürste	Toothbrush
+Motiv|Fenster am Morgen	Morning window
+Motiv|Yoga	Yoga
+Motiv|Dusche	Shower
+Motiv|Rosenkranz	Rosary
+Motiv|Kelch	Chalice
+Motiv|Kirchenorgel	Church organ
+Motiv|Holzkreuz	Wooden cross
+Motiv|Fischsymbol	Fish symbol
+Motiv|Betende Hände	Praying hands
+Motiv|Taufbecken	Baptismal font
+Motiv|Olivenzweig	Olive branch
+Motiv|Gebetskette	Prayer beads
+Motiv|Teeglas	Glass of tea
+Motiv|Datteln	Dates
+Motiv|Minarett	Minaret
+Motiv|Kaaba	Kaaba
+Motiv|Oud	Oud
+Motiv|Tinte und Feder	Ink and pen
+Motiv|Räuchergefäß	Incense burner
+Motiv|Brunnen	Fountain
+Motiv|Baklava	Baklava
+Motiv|Öllampe	Oil lamp
+Motiv|Gewürze	Spices
+Motiv|Verzierter Bogen	Ornate arch
+Motiv|Straßenbahn	Tram
+Motiv|Straßenlaterne	Street lamp
+Motiv|Museum	Museum
+Motiv|Einkaufstaschen	Shopping bags
+Motiv|Motorroller	Scooter
+Motiv|Hydrant	Fire hydrant
+Motiv|Baukran	Construction crane
+Motiv|Hängebrücke	Suspension bridge
+Motiv|Krankenhaus	Hospital
+Motiv|Briefkasten	Mailbox
+Motiv|Polizeiauto	Police car
+Motiv|Feuerwehrauto	Fire truck
+Motiv|Verkehrsschild	Road sign
+Motiv|Skateboard	Skateboard
+Motiv|Azulejo-Fliese	Azulejo tile
+Motiv|Heiße Quelle	Hot spring
+Motiv|Sphinx	Sphinx
+Motiv|Skarabäus	Scarab
+Motiv|Obelisk	Obelisk
+Motiv|Papyrus	Papyrus
+Motiv|Bastet-Katze	Bastet cat
+Motiv|Nil-Segelboot	Nile felucca
+Motiv|Mumie	Mummy
+Motiv|Amphore	Amphora
+Motiv|Falke	Falcon
+Motiv|Wüstendünen	Desert dunes
+Motiv|Tempel	Temple
+Motiv|Chinesische Mauer	Great Wall
+Motiv|Chinesischer Drache	Chinese dragon
+Motiv|Rote Laterne	Red lantern
+Motiv|Glücksmünze	Lucky coin
+Motiv|Teigtaschen	Dumplings
+Motiv|Nudelsuppe	Noodle bowl
+Motiv|Stäbchen mit Reis	Rice and chopsticks
+Motiv|Yin und Yang	Yin and yang
+Motiv|Knallkörper	Firecrackers
+Motiv|Porzellanvase	Porcelain vase
+Motiv|Mahjong	Mahjong
+Motiv|Roter Umschlag	Red envelope
+Motiv|Dschunke	Junk boat
+Motiv|Abakus	Abacus
+Motiv|Kalligrafiepinsel	Calligraphy brush
+Motiv|Gong	Gong
+Motiv|Kranich	Crane
+Motiv|Bonsai	Bonsai
+Motiv|Kimono	Kimono
+Motiv|Samuraischwert	Samurai sword
+Motiv|Origami-Kranich	Origami crane
+Motiv|Onigiri	Rice ball
+Motiv|Hochgeschwindigkeitszug	Bullet train
+Motiv|Daruma	Daruma
+Motiv|Koi-Fahnen	Carp streamers
+Motiv|Holzsandalen	Wooden sandals
+Motiv|Kokeshi-Puppe	Kokeshi doll
+Motiv|Papierschirm	Paper umbrella
+Motiv|Sake	Sake
+Motiv|Bento-Box	Bento box
+Motiv|Japanische Burg	Japanese castle
+Motiv|Papierlaterne	Paper lantern
+Motiv|Ninja	Ninja
+Motiv|Mochi	Mochi
+Motiv|Schultafel	Blackboard
+Motiv|Kreide	Chalk
+Motiv|Tafelschwamm	Board sponge
+Motiv|Schulhaus	School building
+Motiv|Schulranzen	School satchel
+Motiv|Schultüte	School cone
+Motiv|Bleistift	Pencil
+Motiv|Füller	Fountain pen
+Motiv|Buntstifte	Colored pencils
+Motiv|Spitzer	Sharpener
+Motiv|Radiergummi	Eraser
+Motiv|Lineal	Ruler
+Motiv|Geodreieck	Set square
+Motiv|Zirkel	Drawing compass
+Motiv|Winkelmesser	Protractor
+Motiv|Schulheft	Exercise book
+Motiv|Aufgeschlagenes Buch	Open book
+Motiv|Bücherstapel	Stack of books
+Motiv|Aktenordner	Ring binder
+Motiv|Klassenbuch	Class register
+Motiv|Stundenplan	Timetable
+Motiv|Zeugnis	Report card
+Motiv|Beste Note	Top grade
+Motiv|Korrekturstift	Correction pen
+Motiv|Klemmbrett	Clipboard
+Motiv|Lehrerpult	Teacher’s desk
+Motiv|Schulbank	School desk
+Motiv|Lehrkraft	Teacher
+Motiv|Schülerin	Schoolgirl
+Motiv|Schüler	Schoolboy
+Motiv|Schulglocke	School bell
+Motiv|Wanduhr	Wall clock
+Motiv|Pausenbrot	Packed lunch
+Motiv|Mikroskop	Microscope
+Motiv|Reagenzgläser	Test tubes
+Motiv|Erlenmeyerkolben	Conical flask
+Motiv|Bunsenbrenner	Bunsen burner
+Motiv|Magnet	Magnet
+Motiv|Atom	Atom
+Motiv|DNA-Strang	DNA strand
+Motiv|Taschenrechner	Calculator
+Motiv|Malpalette	Paint palette
+Motiv|Malpinsel	Paintbrush
+Motiv|Schere	Scissors
+Motiv|Klebestift	Glue stick
+Motiv|Buchstabenwürfel	Letter blocks
+Motiv|Fremdsprachen	Foreign languages
+Motiv|Haftnotizen	Sticky notes
+Motiv|Doktorhut	Graduation cap
+Motiv|Urkunde	Certificate
+Motiv|Gehirn	Brain
+Motiv|Puzzle	Puzzle
+Motiv|Fragezeichen	Question mark
+Motiv|Beamer	Projector
+Motiv|Flipchart	Flip chart
+Motiv|Meldung im Unterricht	Raised hand
+Motiv|Textmarker	Highlighter
+Motiv|Büroklammern	Paper clips
+Motiv|Hefter	Stapler
+Motiv|Schulspinde	School lockers
+Motiv|Pausenhof	Playground
+Motiv|Schulbus	School bus
+Motiv|Klassengemeinschaft	Class group
+Motiv|Bruchrechnen	Fractions
+Motiv|Rechenzeichen	Math signs
+Motiv|Bibliothek	Library
+Motiv|Skibrille	Ski goggles
+Motiv|Snowboard	Snowboard
+Motiv|Sessellift	Chairlift
+Motiv|Pistenraupe	Snow groomer
+Motiv|Schneekanone	Snow cannon
+Motiv|Curlingstein	Curling stone
+Motiv|Eishockey	Ice hockey
+Motiv|Zielscheibe	Target
+Motiv|Winterstiefel	Winter boots
+Motiv|Langhantel	Barbell
+Motiv|Kugelhantel	Kettlebell
+Motiv|Hantelbank	Weight bench
+Motiv|Klimmzugstange	Pull-up bar
+Motiv|Laufband	Treadmill
+Motiv|Gymnastikmatte	Exercise mat
+Motiv|Fitnessband	Resistance band
+Motiv|Boxhandschuh	Boxing glove
+Motiv|Handtuch	Towel
+Motiv|Energieriegel	Energy bar
+Motiv|Schweißband	Sweatband
+Motiv|Sporthose	Sports shorts
+Motiv|Sportsocken	Sports socks
+Motiv|Siegerpodest	Winners’ podium
+Motiv|Hürde	Hurdle
+Motiv|Staffelstab	Relay baton
+Motiv|Speer	Javelin
+Motiv|Laufbahn	Running track
+Motiv|Federball	Shuttlecock
+Motiv|Tischtennis	Table tennis
+Motiv|Schiedsrichterstuhl	Umpire’s chair
+Motiv|Sporttasche	Sports bag
+Motiv|Anzeigetafel	Scoreboard
+Motiv|Eckfahne	Corner flag
+Motiv|Torwarthandschuhe	Goalkeeper gloves
+Motiv|Stadion	Stadium
+Motiv|Fanschal	Fan scarf
+Motiv|Taktiktafel	Tactics board
+Motiv|Basketball	Basketball
+Motiv|Volleyball	Volleyball
+Motiv|Football-Ei	American football
+Motiv|Golf	Golf
+Motiv|Badekappe	Swimming cap
+Motiv|Rettungsring	Lifebuoy
+Motiv|Schwimmer	Swimmer
+Motiv|Doppelpaddel	Double paddle
+Motiv|Trainingsplan	Training plan
+Motiv|Bildschirm	Monitor
+Motiv|Tastatur	Computer keyboard
+Motiv|Smartphone	Smartphone
+Motiv|Tablet	Tablet
+Motiv|USB-Stick	USB stick
+Motiv|WLAN-Router	Wi-Fi router
+Motiv|Drucker	Printer
+Motiv|Server	Server
+Motiv|Webcam	Webcam
+Motiv|Festplatte	Hard drive
+Motiv|Diskette	Floppy disk
+Motiv|Akku	Battery
+Motiv|Programmfehler	Software bug
+Motiv|Schloss mit Schlüsselloch	Padlock
+Motiv|E-Mail	Email
+Motiv|Chat	Chat
+Motiv|Lupe	Magnifying glass
+Motiv|Zahnrad	Gear
+Motiv|Programmcode	Source code
+Motiv|WLAN	Wi-Fi
+Motiv|Balkendiagramm	Bar chart
+Motiv|VR-Brille	VR headset
+Motiv|Joystick	Joystick
+Motiv|Stecker	Plug
+Motiv|Glühbirne	Light bulb
+Motiv|Schutzschild	Shield
+Motiv|Drohne	Drone
+Motiv|Satellit	Satellite
+Motiv|Papierkorb	Recycle bin
+Motiv|Smartwatch	Smartwatch
+Motiv|Filmklappe	Clapperboard
+Motiv|Megafon	Megaphone
+Motiv|Filmpreis	Film award
+Motiv|Fernseher	Television
+Motiv|Fernbedienung	Remote control
+Motiv|Drehbuch	Screenplay
+Motiv|Filmstreifen	Film strip
+Motiv|Limousine	Limousine
+Motiv|Roter Teppich	Red carpet
+Motiv|Ufo	UFO
+Motiv|Dinosaurier	Dinosaur
+Motiv|Cowboyhut	Cowboy hat
+Motiv|Piratenflagge	Pirate flag
+Motiv|Gespenst	Ghost
+Motiv|Rakete	Rocket
+Motiv|Theatervorhang	Theater curtain
+Motiv|Marionette	Marionette
+Motiv|Schreibfeder	Quill
+Motiv|Totenkopf	Skull
+Motiv|Schminkspiegel	Make-up mirror
+Motiv|Schminke	Make-up
+Motiv|Applaus	Applause
+Motiv|Dolch	Dagger
+Motiv|Thron	Throne
+Motiv|Kostüm	Costume
+Motiv|Tonangel	Boom microphone
+Motiv|Tanzpaar	Dancing couple
 # Eigene Designvorlagen für Geschäftliches
 Geschäftsbericht	Annual report
 Kennzahlen	Key figures

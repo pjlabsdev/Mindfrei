@@ -30,7 +30,7 @@ pub(super) fn drop(pen: &mut dyn Pen, c: Pos2, d: egui::Vec2, r: f32, col: Color
 }
 
 /// Zitrusscheibe mit `n` Spalten, Farbe des Fruchtfleischs `col`.
-pub(super) fn slice(pen: &mut dyn Pen, c: Pos2, r: f32, col: Color32, n: usize, turn: f32) {
+pub(in super::super) fn slice(pen: &mut dyn Pen, c: Pos2, r: f32, col: Color32, n: usize, turn: f32) {
     let pith = mix(col, Color32::WHITE, 0.86);
     pen.circle(c, r, mix(col, Color32::BLACK, 0.12), None);
     pen.circle(c, r * 0.89, pith, None);
@@ -79,7 +79,7 @@ pub(super) fn frond(pen: &mut dyn Pen, a: Pos2, d: egui::Vec2, col: Color32) {
 }
 
 /// Kreidestrich: leicht zittrig, mit Staub und feinen Lücken.
-pub(super) fn chalk(pen: &mut dyn Pen, pts: &[Pos2], w: f32, col: Color32, z: f32, seed: u32) {
+pub(in super::super) fn chalk(pen: &mut dyn Pen, pts: &[Pos2], w: f32, col: Color32, z: f32, seed: u32) {
     let h = Seed(seed);
     let at = along(pts, 3.2 * z);
     let n = at.len();

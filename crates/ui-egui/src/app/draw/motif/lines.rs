@@ -78,6 +78,8 @@ impl Scene<'_> {
             Motif::Snack(o) => snacks::mark(o, z),
             Motif::Season(o) => seasons::mark(o, z),
             Motif::Idea(o) => ideas::mark(o, z),
+            Motif::World(o) => worlds::mark(o, z),
+            Motif::School(_) => 4.6 * z,
             _ => 0.0,
         };
         let cut;
@@ -218,6 +220,8 @@ impl Scene<'_> {
             Motif::Snack(o) => self.snack_edge(pen, o, pts, w, col, small),
             Motif::Season(o) => self.season_edge(pen, o, pts, w, col, small),
             Motif::Idea(o) => self.idea_edge(pen, o, pts, w, col, small),
+            Motif::World(o) => self.world_edge(pen, o, pts, w, col, small),
+            Motif::School(o) => self.school_edge(pen, o, pts, w, col, small),
             Motif::Pixel => {
                 let s = w.max(1.5);
                 for (p, _) in along(pts, s * 1.9) {

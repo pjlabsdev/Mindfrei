@@ -37,6 +37,17 @@ pub(super) fn spread(w: f32, z: f32) -> f32 {
     (w * 0.18).clamp(20.0 * z, 46.0 * z)
 }
 
+/// Zeichen Nr. `k` eines Gerichts.
+pub(super) fn snack_thing(i: &mut Ink, o: Snack, k: usize, tint: Color32, out: f32) {
+    let (c, r) = (i.c, i.r);
+    match o {
+        Snack::Burger => ingredient(i.pen, k, c, r),
+        Snack::Pizza => pizza_slice(i.pen, k, c, vec2(out, 0.0), r * 1.14),
+        Snack::Egg => yolk_ball(i.pen, c, vec2(r * 0.68, r * 0.68), tint),
+        Snack::Melon => melon_wedge(i.pen, c - vec2(0.0, r * 0.42), r, mix(tint, Color32::from_rgb(0xe8, 0x3c, 0x50), 0.35)),
+    }
+}
+
 impl Scene<'_> {
     pub(super) fn snack_edge(&self, pen: &mut dyn Pen, o: Snack, pts: &[Pos2], w: f32, col: Color32, small: bool) {
         let Some(&b) = pts.last() else { return };
@@ -105,7 +116,6 @@ impl Scene<'_> {
     pub(super) fn snack_node(&self, pen: &mut dyn Pen, o: Snack, p: &Plate) {
         let z = self.z;
         let h = p.r.height().min(46.0 * z);
-        let kind = self.nearest(p.fill, 6);
         match (o, p.depth == 0) {
             (Snack::Burger, true) => self.burger(pen, p),
             (Snack::Pizza, true) => self.pizza(pen, p),
@@ -113,14 +123,11 @@ impl Scene<'_> {
             (Snack::Melon, true) => self.melon(pen, p),
             (Snack::Burger, _) => {
                 self.pill(pen, p);
-                let k = h * 0.58;
-                ingredient(pen, kind, p.stem(-k * 0.36), k);
+                self.badge(pen, Motif::Snack(o), p, h * 0.6, 0.38);
             }
             (Snack::Pizza, _) => {
                 self.pill(pen, p);
-                let k = h * 0.72;
-                let out = vec2(if p.left { 1.0 } else { -1.0 }, 0.0);
-                pizza_slice(pen, kind, p.stem(-k * 0.34), out, k);
+                self.badge(pen, Motif::Snack(o), p, h * 0.62, 0.4);
             }
             (Snack::Egg, _) => {
                 let white = p.fill.unwrap_or(Color32::WHITE);
@@ -143,13 +150,18 @@ impl Scene<'_> {
                         .collect()
                 };
                 pen.fill_shape(&blob(2.0).iter().map(|q| *q + vec2(1.0, 3.0) * z).collect::<Vec<_>>(), Color32::from_black_alpha(26));
-                pen.fill_shape(&blob(2.2), white);
+                let rim = blob(2.2);
+                pen.fill_shape(&rim, white);
+                // zarter Rand in der Farbe des Asts, damit sie auch ohne Dotter zu sehen ist
+                if let Some((w, c)) = p.stroke {
+                    closed(pen, &rim, w, c.gamma_multiply(0.75));
+                }
                 let yolk = p.stroke.map_or(CHEDDAR, |s| s.1);
                 let k = h * 0.56;
                 let q = p.stem(-k * 0.1);
                 let around: Vec<Pos2> = (0..40).map(|i| i as f32 / 40.0 * TAU).map(|t| q + dir(t) * k * (1.02 + 0.07 * (t * 5.0 + turn).sin())).collect();
                 pen.fill_shape(&around, white);
-                yolk_ball(pen, q, vec2(k * 0.62, k * 0.62), yolk);
+                self.badge(pen, Motif::Snack(o), &Plate { fill: Some(yolk), pick: p.pick, ring: Vec::new(), ..*p }, k * 0.92, 0.11);
             }
             (Snack::Melon, _) => {
                 let Some(f) = p.fill else { return p.stroke(pen) };
@@ -163,8 +175,7 @@ impl Scene<'_> {
                     let s = if p.left { 1.0 } else { -1.0 };
                     melon_seed(pen, pos2(far - s * x * h, p.r.center().y + y * h), vec2(s, y * 2.0), 3.0 * z, SEED);
                 }
-                let k = h * 0.66;
-                melon_wedge(pen, p.stem(-k * 0.42) - vec2(0.0, k * 0.42), k, mix(f, Color32::from_rgb(0xe8, 0x3c, 0x50), 0.35));
+                self.badge(pen, Motif::Snack(o), p, h * 0.62, 0.42);
             }
         }
     }

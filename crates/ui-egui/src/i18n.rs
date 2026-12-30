@@ -413,6 +413,15 @@ mod tests {
     }
 
     #[test]
+    fn motifs_translated() {
+        let mut missing = Vec::new();
+        for l in languages().iter().filter(|l| l.code != "de") {
+            missing.extend(mindfrei_core::edraw::things::all().iter().filter(|t| !l.texts.contains_key(format!("Motiv|{}", t.name).as_str())).map(|t| format!("{}: {}", l.code, t.name)));
+        }
+        assert!(missing.is_empty(), "{missing:#?}");
+    }
+
+    #[test]
     fn catalogs_complete() {
         let en = english().expect("en");
         let mut problems = Vec::new();

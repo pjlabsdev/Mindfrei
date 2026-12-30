@@ -3,7 +3,7 @@
 //! hervorgehoben, und eine Wahl gilt für alle.
 
 use super::*;
-use crate::model::{P_BORDER, P_FILL, P_HEIGHT, P_LINE, P_PADDING, P_SHAPE, P_WIDTH};
+use crate::model::{P_BORDER, P_FILL, P_HEIGHT, P_LINE, P_MOTIF, P_PADDING, P_SHAPE, P_WIDTH};
 use crate::more::{kv, kv_get};
 use mindfrei_core::effects::{Glow, Shadow};
 
@@ -47,7 +47,7 @@ impl Mindfrei {
         }
         n.text_color = shared(self.common(|a, i| a.s.map.nodes[i].text_color.clone()));
         n.background = shared(self.common(|a, i| a.s.map.nodes[i].background.clone()));
-        for p in [P_SHAPE, P_WIDTH, P_HEIGHT, P_PADDING] {
+        for p in [P_SHAPE, P_MOTIF, P_WIDTH, P_HEIGHT, P_PADDING] {
             let v = shared(self.common(|a, i| a.s.map.nodes[i].prop(p).map(String::from)));
             n.set_prop(p, v.as_deref());
         }

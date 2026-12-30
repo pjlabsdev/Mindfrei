@@ -26,6 +26,16 @@ pub(super) fn mark(o: Season, z: f32) -> f32 {
     }
 }
 
+/// Zeichen Nr. `k` einer Jahreszeit.
+pub(super) fn season_thing(i: &mut Ink, o: Season, k: usize) {
+    match o {
+        Season::Spring => spring_flower(i.pen, k, i.c, i.r),
+        Season::Summer => beach_thing(i.pen, k, i.c, i.r),
+        Season::Autumn => forest_find(i.pen, k, i.c, i.r),
+        Season::Winter => winter_thing(i.pen, k, i.c, i.r),
+    }
+}
+
 impl Scene<'_> {
     pub(super) fn season_edge(&self, pen: &mut dyn Pen, o: Season, pts: &[Pos2], w: f32, col: Color32, small: bool) {
         let Some(&b) = pts.last() else { return };
@@ -116,18 +126,10 @@ impl Scene<'_> {
         }
         self.pill(pen, p);
         let h = p.r.height().min(46.0 * z);
-        let kind = self.nearest(p.fill, 6);
-        let k = h * 0.62;
-        let q = p.stem(-k * 0.4);
-        match o {
-            Season::Spring => spring_flower(pen, kind, q, k),
-            Season::Summer => beach_thing(pen, kind, q, k),
-            Season::Autumn => forest_find(pen, kind, q, k),
-            Season::Winter => {
-                snow_cap(pen, p, z);
-                winter_thing(pen, kind, q, k);
-            }
+        if o == Season::Winter {
+            snow_cap(pen, p, z);
         }
+        self.badge(pen, Motif::Season(o), p, h * 0.62, 0.4);
     }
 
     /// Große Kirschblüte, der Text steht im hellen Herz.

@@ -204,6 +204,8 @@ pub enum Icon {
     Formula,
     Table,
     Clipart,
+    /// Bild am Punkt eines Designs
+    Motif,
     Brainstorm,
     Kanban,
     Embed,
@@ -508,6 +510,7 @@ pub(super) fn svg_name(icon: Icon) -> Option<&'static str> {
         Icon::Formula => "equation",
         Icon::Table => "table",
         Icon::Clipart => "icons",
+        Icon::Motif => "motif",
         Icon::Brainstorm => "brainstorm",
         Icon::Kanban => "columns",
         Icon::Embed => "onlinePicture",

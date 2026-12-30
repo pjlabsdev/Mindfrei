@@ -112,7 +112,7 @@ impl Scene<'_> {
             if let Some(pts) = self.layout.link(p.id) {
                 let pts: Vec<Pos2> = pts.iter().map(|&(x, y)| self.s(x, y)).collect();
                 if let Some(m) = motif {
-                    self.motif_edge(pen, m, &pts, w, col, p.depth);
+                    self.motif_line(pen, m, &pts, w, col, p);
                     if let [.., a, b] = pts.as_slice() {
                         head(pen, *a, *b);
                     }
@@ -140,7 +140,7 @@ impl Scene<'_> {
             match p.dir {
                 Dir::List | Dir::ListUp if motif.is_some() => {
                     if let Some(m) = motif {
-                        self.motif_edge(pen, m, &[a, pos2(a.x, b.y), b], w, col, p.depth);
+                        self.motif_line(pen, m, &[a, pos2(a.x, b.y), b], w, col, p);
                     }
                     head(pen, pos2(a.x, b.y), b);
                 }
@@ -163,7 +163,7 @@ impl Scene<'_> {
                         let detour = bent || path.as_ref().is_some_and(|v| v.len() > 1);
                         let path = path.filter(|v| v.len() > 1).unwrap_or_else(|| vec![curve]);
                         let pts = self.motif_points(m, a, b, &path, vertical, detour);
-                        self.motif_edge(pen, m, &pts, w, col, p.depth);
+                        self.motif_line(pen, m, &pts, w, col, p);
                         if let [.., a, b] = pts.as_slice() {
                             head(pen, *a, *b);
                         }

@@ -5,6 +5,11 @@ use super::*;
 impl Scene<'_> {
     /// Fläche und Rand eines Punkts nach der Bildidee; der Text folgt danach.
     pub(in super::super) fn motif_node(&self, pen: &mut dyn Pen, m: Motif, p: &Plate) {
+        self.motif_plate(pen, m, p);
+        self.small_badge(pen, m, p);
+    }
+
+    fn motif_plate(&self, pen: &mut dyn Pen, m: Motif, p: &Plate) {
         if let Motif::Office(o) = m {
             return self.office_node(pen, o, p);
         }
@@ -22,6 +27,12 @@ impl Scene<'_> {
         }
         if let (Motif::Idea(o), false) = (m, p.is_text()) {
             return self.idea_node(pen, o, p);
+        }
+        if let (Motif::School(o), false) = (m, p.is_text()) {
+            return self.school_node(pen, o, p);
+        }
+        if let (Motif::World(o), false) = (m, p.is_text()) {
+            return self.world_node(pen, o, p);
         }
         if let (Motif::Season(o), false) = (m, p.is_text()) {
             return self.season_node(pen, o, p);
@@ -165,7 +176,7 @@ impl Scene<'_> {
             Motif::Pinboard => self.note(pen, p),
             Motif::Pixel => self.pixel_node(pen, p),
             // oben erledigt
-            Motif::Office(_) | Motif::Plan(_) | Motif::Food(_) | Motif::Animals(_) | Motif::Snack(_) | Motif::Season(_) | Motif::Idea(_) => {}
+            Motif::Office(_) | Motif::Plan(_) | Motif::Food(_) | Motif::Animals(_) | Motif::Snack(_) | Motif::Season(_) | Motif::Idea(_) | Motif::World(_) | Motif::School(_) => {}
         }
     }
 

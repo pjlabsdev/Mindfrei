@@ -7,10 +7,9 @@ fn first(group: &str) -> &'static str {
     crate::theme::designs().into_iter().find(|d| d.group == group).unwrap().name
 }
 
-/// Alles in einem Test: Die Wahl gilt für alle Tests dieses Programms.
+/// Die Wahl gilt nur in diesem Test, siehe `keep_to_this_thread`.
 #[test]
 fn groups_fold_and_hide_in_the_gallery_and_in_the_settings() {
-    design_groups::store(&Choice::default()).unwrap();
     let mut p = Probe::new(2);
     p.press("Alle Designs");
     let (head, second) = (first("Kreativ"), "Essen");
@@ -50,4 +49,18 @@ fn groups_fold_and_hide_in_the_gallery_and_in_the_settings() {
     assert_eq!(saved["designGroups"]["hidden"], serde_json::json!(["Feste"]), "steht in der Einstellungsdatei");
     p.app.reset_settings();
     assert_eq!(design_groups::load(), Choice::default());
+}
+
+/// Zwei Tests nebeneinander sehen nicht, was der andere zuklappt.
+#[test]
+fn a_test_keeps_its_choice_to_itself() {
+    let _app = Probe::new(2);
+    let mut c = design_groups::load();
+    c.unfold("Kreativ", false);
+    design_groups::store(&c).unwrap();
+    let other = std::thread::spawn(|| {
+        let _app = Probe::new(2);
+        design_groups::load().open("Kreativ")
+    });
+    assert!(other.join().unwrap() && !design_groups::load().open("Kreativ"));
 }

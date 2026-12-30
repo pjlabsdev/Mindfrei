@@ -237,6 +237,8 @@ A topic carries more than its text. You find everything below on the **Insert** 
 
 **Format › Icons** shows the most common symbols directly. **More** there and **Insert › Icons** open the symbol library with more than 150 symbols: priority, progress, arrows, traffic lights, ratings, flags, industry, workplace safety and more, with a search box. In scales such as priority, progress, traffic light or rating, a topic carries only one symbol; another one from the same scale replaces it (for example priority 1 with priority 2). Clicking a symbol the topic already has removes it again. **Remove** takes all symbols off the topic. The icons you used last are at the very top. If several topics have checkboxes, drag across them with the mouse button held down to tick them all.
 
+**Pictures on topics:** The designs with pictures (Farmyard, Football, Japan and many more) show a different motif in front of every main branch. Choose which one under **Format › Icons › Motif** or with a right-click under **Motif**: the first motifs match the design (at least 30 per design), followed by the whole library of more than 830 motifs with a search box. This works on every level, also for several selected topics at once. **As in the design** leaves the choice to the design again, **No picture** removes the picture.
+
 ## Tags
 
 **Tags** are keywords on the topic. They appear below the text and help with searching and selecting; tags can be organized in groups. Use the command search to select all topics with a certain tag.
@@ -399,7 +401,7 @@ Switching to another arrangement removes free positions and bent branches so tha
 
 ## Designs
 
-The **Layout** tab offers 125 design themes, 60 of them in the **Creative**, **Food**, **Animals**, **Nature**, **Celebrations**, **Travel and places** and **Business** groups: each carries a complete visual idea, such as a transit map, a constellation, a circuit board, stained glass or a pinboard, for food and nutrition Harvest time, Fresh citrus, Bistro board or Set table, with animals Henhouse, Lucky pig, Alpine pasture or Farmyard, as a dish Burger, Pizza, Fried egg or Watermelon, for the seasons Spring, Summer, Autumn or Winter, for celebrations, trips and places such as Easter, Christmas, Wedding, Concert, Hiking, Beach and sea, Sunset, Church, Mosque or City, or for business an annual report, key figures, an org chart or milestones, with its own background, lines and a matching font. Ten more in the **Project management** group are deliberately plain, with few colors, fine lines and mostly an empty background, such as work breakdown, phase plan, plant engineering or mechanical engineering. Choose another pattern or none under **Page color › Fill effects**; **From the design** brings the original back. A design sets the shapes, lines, colors and fonts of the whole map. Move the mouse over a design to preview it; a click applies it. **All designs** shows the whole gallery. **Set as default** uses the design of this map for all new blank maps; you can reset it under **Settings › Fonts**.
+The **Layout** tab offers 155 design themes, 90 of them in the **Creative**, **Food**, **Animals**, **Nature**, **Celebrations**, **Travel and places**, **Sport**, **Stage and tech**, **School** and **Business** groups: each carries a complete visual idea, such as a transit map, a constellation, a circuit board, stained glass or a pinboard, for food and nutrition Harvest time, Fresh citrus, Bistro board or Set table, with animals Henhouse, Lucky pig, Alpine pasture or Farmyard, as a dish Burger, Pizza, Fried egg or Watermelon, for the seasons Spring, Summer, Autumn or Winter, for celebrations, trips and places such as Easter, Christmas, Wedding, Concert, Hiking, Beach and sea, Sunset, Church, Mosque or City, for sports, stage, nature and countries such as Skiing, Football, Singing, Theater, Mixed forest, Palm trees, Azores or Japan, for school such as Lesson planning, Blackboard, School subjects or Learning, or for business an annual report, key figures, an org chart or milestones, with its own background, lines and a matching font. Ten more in the **Project management** group are deliberately plain, with few colors, fine lines and mostly an empty background, such as work breakdown, phase plan, plant engineering or mechanical engineering. Choose another pattern or none under **Page color › Fill effects**; **From the design** brings the original back. A design sets the shapes, lines, colors and fonts of the whole map. Move the mouse over a design to preview it; a click applies it. **All designs** shows the whole gallery. **Set as default** uses the design of this map for all new blank maps; you can reset it under **Settings › Fonts**.
 
 ## Design groups
 
@@ -407,7 +409,7 @@ In **All designs**, click a heading to expand or collapse its group; the number 
 
 ## Colors
 
-**Colors** changes only the color scheme (121 to choose from); shapes and lines stay.
+**Colors** changes only the color scheme (151 to choose from); shapes and lines stay.
 
 ## Text of the whole map
 

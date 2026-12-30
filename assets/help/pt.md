@@ -237,6 +237,8 @@ Um tópico leva mais do que o texto. Tudo o que segue está na guia **Inserir**.
 
 **Formatar › Ícones** mostra diretamente os ícones mais usados. **Mais** e **Inserir › Ícones** abrem a biblioteca com mais de 150 ícones: prioridade, progresso, setas, semáforos, avaliações, bandeiras, indústria, segurança do trabalho e mais, com caixa de pesquisa. Em escalas como prioridade, progresso, semáforo ou avaliação, um tópico leva só um ícone; outro da mesma escala o substitui (por exemplo prioridade 1 por prioridade 2). Um clique em um ícone que o tópico já tem o remove. **Remover** tira todos os ícones do tópico. No topo ficam os ícones usados por último. Se vários tópicos tiverem caixas, passe por elas com o botão do mouse pressionado para marcar todas.
 
+**Imagens nos tópicos:** Os designs com imagens (Fazenda, Futebol, Japão e muitos outros) mostram um motivo diferente diante de cada ramo principal. Escolha qual em **Formatar › Ícones › Motivo** ou com um clique direito em **Motivo**: os primeiros motivos combinam com o design (pelo menos 30 por design) e abaixo está toda a biblioteca com mais de 830 motivos e um campo de busca. Funciona em todos os níveis, também com vários tópicos selecionados. **Como o design** devolve a escolha ao design, **Sem imagem** remove a imagem.
+
 ## Etiquetas
 
 **Etiquetas** são palavras-chave do tópico. Aparecem abaixo do texto e ajudam a pesquisar e selecionar; podem ser organizadas em grupos. Com a pesquisa de comandos você seleciona todos os tópicos com determinada etiqueta.
@@ -399,7 +401,7 @@ Ao mudar para outro layout, as posições livres e os ramos curvados são desfei
 
 ## Designs
 
-A guia **Layout** oferece 125 temas de design, 60 deles nos grupos **Criativos**, **Comida**, **Animais**, **Natureza**, **Festas**, **Viagens e lugares** e **Negócios**: cada um traz uma ideia visual completa, como um mapa do metrô, uma constelação, uma placa de circuito, um vitral ou um quadro de cortiça, para alimentos e nutrição Época da colheita, Frescor cítrico, Lousa de bistrô ou Mesa posta, com animais Galinheiro, Porquinho da sorte, Pasto alpino ou Fazenda, como prato Burger, Pizza, Ovo frito ou Melancia, para as estações Primavera, Verão, Outono ou Inverno, para festas, passeios e lugares Páscoa, Natal, Casamento, Concerto, Caminhada, Praia e mar, Pôr do sol, Igreja, Mesquita ou Cidade, ou, para negócios, um relatório anual, indicadores, um organograma ou marcos, com fundo e linhas próprios e uma fonte combinando. Outros dez, no grupo **Gestão de projetos**, são propositalmente sóbrios, com poucas cores, linhas finas e quase sempre fundo vazio, como estrutura analítica, plano de fases, engenharia de plantas ou engenharia mecânica. Escolha outro padrão ou nenhum em **Cor da página › Efeitos de preenchimento**; **Do design** traz o original de volta. Um design define formas, linhas, cores e fontes do mapa inteiro. Passe o mouse sobre um design para ver a prévia; um clique o aplica. **Todos os designs** mostra a galeria completa. **Definir como padrão** usa o design deste mapa em todos os novos mapas em branco; para redefinir, vá a **Configurações › Fontes**.
+A guia **Layout** oferece 155 temas de design, 90 deles nos grupos **Criativos**, **Comida**, **Animais**, **Natureza**, **Festas**, **Viagens e lugares**, **Esporte**, **Palco e tecnologia**, **Escola** e **Negócios**: cada um traz uma ideia visual completa, como um mapa do metrô, uma constelação, uma placa de circuito, um vitral ou um quadro de cortiça, para alimentos e nutrição Época da colheita, Frescor cítrico, Lousa de bistrô ou Mesa posta, com animais Galinheiro, Porquinho da sorte, Pasto alpino ou Fazenda, como prato Burger, Pizza, Ovo frito ou Melancia, para as estações Primavera, Verão, Outono ou Inverno, para festas, passeios e lugares Páscoa, Natal, Casamento, Concerto, Caminhada, Praia e mar, Pôr do sol, Igreja, Mesquita ou Cidade, para esporte, palco, natureza e países Esqui, Futebol, Canto, Teatro, Floresta mista, Palmeiras, Açores ou Japão, para a escola Plano de aula, Lousa, Matérias escolares ou Aprender, ou, para negócios, um relatório anual, indicadores, um organograma ou marcos, com fundo e linhas próprios e uma fonte combinando. Outros dez, no grupo **Gestão de projetos**, são propositalmente sóbrios, com poucas cores, linhas finas e quase sempre fundo vazio, como estrutura analítica, plano de fases, engenharia de plantas ou engenharia mecânica. Escolha outro padrão ou nenhum em **Cor da página › Efeitos de preenchimento**; **Do design** traz o original de volta. Um design define formas, linhas, cores e fontes do mapa inteiro. Passe o mouse sobre um design para ver a prévia; um clique o aplica. **Todos os designs** mostra a galeria completa. **Definir como padrão** usa o design deste mapa em todos os novos mapas em branco; para redefinir, vá a **Configurações › Fontes**.
 
 ## Grupos de designs
 
@@ -407,7 +409,7 @@ Em **Todos os designs**, um clique em um título expande ou recolhe o grupo; o n
 
 ## Cores
 
-**Cores** troca apenas o esquema de cores (121 à escolha); formas e linhas permanecem.
+**Cores** troca apenas o esquema de cores (151 à escolha); formas e linhas permanecem.
 
 ## Texto do mapa inteiro
 

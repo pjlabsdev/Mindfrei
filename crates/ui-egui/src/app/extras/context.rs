@@ -144,6 +144,10 @@ impl Mindfrei {
         self.context_run(ui, Icon::TextColor, "Schriftart …", "dialog.font");
         self.context_run(ui, Icon::LineSpacing, "Absatz …", "dialog.paragraph");
         icon_sub(ui, Some(Icon::Smiley), "Symbol", |ui| self.context_symbols(ui));
+        if self.gate("menu.motif").open() {
+            let k = Tok::of(self.theme());
+            icon_sub(ui, Some(Icon::Motif), "Motiv", |ui| ribbon::motif_library(self, ui, &k));
+        }
         icon_sub(ui, Some(Icon::Highlight), "Markierung", |ui| self.context_markers(ui));
         self.context_run(ui, Icon::Brush, "Format übertragen", "format.painter");
         self.context_run(ui, Icon::Save, "Als Standardformat festlegen", "format.default");
