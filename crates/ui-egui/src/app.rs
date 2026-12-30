@@ -414,6 +414,8 @@ pub struct Mindfrei {
     drag_part: Option<(usize, draw::ArrowPart, Option<String>, Pos2)>,
     /// Zeiger beim Umhängen einer Beziehung (für die Vorschau)
     drag_part_pos: Option<Pos2>,
+    /// Versatz des Mittelstücks einer gewinkelten Beziehung beim Anfassen.
+    drag_mid: f32,
     /// gewählte Kategorie der Vorlagengalerie (0 = alle)
     pub(crate) tpl_cat: usize,
     /// angeordnete Vorschaubilder der Vorlagen je Sprache und Nummer

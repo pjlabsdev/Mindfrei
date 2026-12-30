@@ -305,7 +305,7 @@ In the **Font** window (small arrow in the **Font** group), **Underline** offers
 
 ## Relationship
 
-**Insert › Relationship** draws an arrow from the selected topic to another one: then click the target topic. Relationships connect topics across branches. A relationship can carry a label that you can move. A click on the line selects it; then you change its color, dash style and arrowheads or delete it with `Delete`. If a line covers text, place it behind the topics with **Line Format › Send to back** or by right-clicking the line; **Bring to front** brings it back. If one end is collapsed, the line leads to the visible parent topic; it cannot be bent there. The label finds a free spot on the line by itself; once you move it, it stays there.
+**Insert › Relationship** draws an arrow from the selected topic to another one: then click the target topic. Relationships connect topics across branches. A relationship can carry a label that you can move. A click on the line selects it; then you change its color, dash style and arrowheads or delete it with `Delete`. If a line covers text, place it behind the topics with **Line Format › Send to back** or by right-clicking the line; **Bring to front** brings it back. If one end is collapsed, the line leads to the visible parent topic; it cannot be bent there. The label finds a free spot on the line by itself; once you move it, it stays there. Straight and angled relationships keep clear of topics by themselves.
 
 ## Bending lines
 

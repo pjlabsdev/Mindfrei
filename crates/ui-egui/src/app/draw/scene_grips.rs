@@ -43,8 +43,9 @@ impl Scene<'_> {
         if let Some(r) = self.arrow_label(i, &pts) {
             out.push((ArrowPart::Label, r.center()));
         }
-        if lk.shape == LineShape::Elbow && pts.len() == 4 {
-            let c = pos2(pts[1].x, (pts[1].y + pts[2].y) / 2.0);
+        let corners = self.arrow_path(i).map(|p| elbow_corners(&p)).unwrap_or_default();
+        if lk.shape == LineShape::Elbow && elbow_offset(&corners).is_some() {
+            let c = pos2(corners[1].x, (corners[1].y + corners[2].y) / 2.0);
             // liegt die Beschriftung darauf, steht der Griff darunter
             let below = self.arrow_label(i, &pts).filter(|r| !clear_of(*r, c)).map(|r| pos2(c.x, r.bottom() + 16.0));
             out.push((ArrowPart::Mid, below.unwrap_or(c)));

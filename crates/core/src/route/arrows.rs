@@ -1,7 +1,8 @@
 //! Beziehungspfeile: Anschlüsse, Bögen und Griffe.
 
 use super::*;
-use crate::router::{connect, score, sketch, End, Scene};
+use crate::look::{ArrowLook, LineShape};
+use crate::router::{connect, elbow, score, sketch, stepped, straight, End, Scene};
 
 /// Weg vorläufig mit seinen Enden mitziehen: jeder Ziehpunkt bewegt sich wie die Stelle auf dem
 /// alten Rechteck, an der der Weg beginnt bzw. endet – dazwischen anteilig nach der Weglänge.
@@ -110,7 +111,8 @@ pub(super) fn trace(path: &Path) -> Vec<P> {
 /// Weg einer Beziehung um Punkte, Äste und die übrigen Beziehungen (`others`, je Linienzug)
 /// herum. `simple`: nur der beste einfache Bogen, ohne Wegsuche.
 pub(super) fn route_arrow(layout: &Layout, map: &Map, drawn: &[Drawn], others: &[Option<Vec<P>>], i: usize, simple: bool, keep: Option<&Path>) -> Option<Path> {
-    let (ia, ib) = arrow_ends(layout, map, &map.arrows[i])?;
+    let a = &map.arrows[i];
+    let (ia, ib) = arrow_ends(layout, map, a)?;
     let (pa, pb) = (layout.get(ia)?, layout.get(ib)?);
     let area = arrow_area(pa.rect, pb.rect, None);
     let mut rects: Vec<Rect> = layout.placed.iter().flat_map(|p| [Some(p.rect), p.callout]).flatten().chain(layout.summaries.iter().map(|s| s.label)).filter(|r| overlaps(*r, area)).collect();
@@ -142,6 +144,13 @@ pub(super) fn route_arrow(layout: &Layout, map: &Map, drawn: &[Drawn], others: &
     let from = End { rect: pa.rect, busy: busy_sides(layout, map, ia), used: used_a, gap: 0.0, round, corner: corner(map, pa) };
     let to = End { rect: pb.rect, busy: busy_sides(layout, map, ib), used: used_b, gap: 4.0, round, corner: corner(map, pb) };
     let scene = Scene { rects: &rects, frames: &frames, lines: &lines };
+    let look = ArrowLook::of(a);
+    // von Hand gebogene Beziehungen bleiben, wie sie waren
+    match look.shape {
+        LineShape::Straight if a.bend.is_none() => return straight(&scene, &from, &to),
+        LineShape::Elbow if a.bend.is_none() => return elbow(&scene, &from, &to, look.mid),
+        _ => {}
+    }
     let found = connect(&scene, &from, &to, simple);
     // ein weiterer Durchgang nimmt den neuen Weg nur, wenn er besser ist als der alte
     match (keep, found) {
@@ -174,7 +183,7 @@ pub(super) fn sketch_arrow(layout: &Layout, map: &Map, i: usize) -> Option<Path>
         let p = layout.get(id)?;
         Some(End { rect: p.rect, busy: busy_sides(layout, map, id), used: Vec::new(), gap, round, corner: corner(map, p) })
     };
-    sketch(&end(ia, 0.0)?, &end(ib, 4.0)?)
+    shaped(&map.arrows[i], sketch(&end(ia, 0.0)?, &end(ib, 4.0)?)?)
 }
 
 /// Weg einer Beziehung (Weltkoordinaten), wie ihn die Anordnung berechnet hat.
@@ -263,10 +272,20 @@ pub(super) fn side_toward(r: Rect, p: P) -> P {
 }
 
 /// Von Hand gebogene Beziehung.
-pub(super) fn bent_arrow(layout: &Layout, map: &Map, i: usize) -> Option<Curve> {
+pub(super) fn bent_arrow(layout: &Layout, map: &Map, i: usize) -> Option<Path> {
     let a = map.arrows.get(i)?;
     let (ca, cb, bend) = (layout.get(a.from)?.rect.center(), layout.get(a.to)?.rect.center(), a.bend?);
-    with_controls(layout, map, i, (ca.0 + bend[0].0, ca.1 + bend[0].1), (cb.0 + bend[1].0, cb.1 + bend[1].1))
+    let curve = with_controls(layout, map, i, (ca.0 + bend[0].0, ca.1 + bend[0].1), (cb.0 + bend[1].0, cb.1 + bend[1].1))?;
+    shaped(a, vec![curve])
+}
+
+/// Ein fertiger Bogen in der Form der Beziehung: gewinkelte werden zu Stufen.
+fn shaped(a: &crate::model::Arrow, path: Path) -> Option<Path> {
+    let look = ArrowLook::of(a);
+    match look.shape {
+        LineShape::Elbow => stepped(&path, look.mid),
+        _ => Some(path),
+    }
 }
 
 /// Beziehung mit gegebenen Ziehpunkten: Endpunkte auf der Seite, zu der der Ziehpunkt zeigt – in

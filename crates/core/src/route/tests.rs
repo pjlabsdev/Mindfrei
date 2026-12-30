@@ -407,3 +407,32 @@ fn folded_ends_move_to_the_visible_parent() {
     let near = end.0 > r.x - 8.0 && end.0 < r.right() + 8.0 && end.1 > r.y - 8.0 && end.1 < r.bottom() + 8.0;
     assert!(near, "{end:?}");
 }
+
+/// Gerade und gewinkelte Beziehungen laufen um Punkte herum statt hindurch.
+#[test]
+fn straight_and_elbow_relations_avoid_topics() {
+    use crate::look::{ArrowLook, LineShape};
+    let mut m = Map::new("Projekt");
+    let a = m.add_child(m.root, "Planung");
+    let a1 = m.add_child(a, "Ziele festlegen");
+    m.add_child(a, "Budget klären");
+    let b = m.add_child(m.root, "Umsetzung");
+    m.add_child(b, "Tests");
+    let b2 = m.add_child(b, "Rückmeldung einholen");
+    let widths: Vec<f32> = m.nodes.iter().map(|n| crate::layout::estimate_text_width(&n.text) + 16.0).collect();
+    let measure = |id: NodeId, _d: usize| (widths[id], 26.0);
+    for shape in [LineShape::Straight, LineShape::Elbow] {
+        let look = ArrowLook { shape, ..Default::default() }.encode();
+        m.arrows = vec![crate::model::Arrow { from: b2, to: a1, label: String::new(), color: None, bend: None, look: Some(look) }];
+        let l = crate::layout::compute(&m, crate::model::LayoutKind::Mindmap, &measure);
+        let path = arrow_path(&l, 0).expect("Weg");
+        for p in l.placed.iter().filter(|p| p.id != a1 && p.id != b2) {
+            assert!(!path.iter().any(|c| sample(c, 200).iter().any(|&(x, y)| p.rect.contains(x, y))), "{shape:?} läuft durch „{}“", m.nodes[p.id].text);
+        }
+        for c in path {
+            let square = (c[0].0 - c[3].0).abs() < 0.01 || (c[0].1 - c[3].1).abs() < 0.01;
+            assert!(shape == LineShape::Straight || square, "{c:?}");
+        }
+        assert!(shape == LineShape::Elbow || path.len() == 1);
+    }
+}

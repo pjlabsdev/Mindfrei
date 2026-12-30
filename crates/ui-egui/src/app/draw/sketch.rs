@@ -8,13 +8,21 @@ pub fn arrow_points(path: &[[Pos2; 4]], look: &mindfrei_core::look::ArrowLook, z
     let (first, end) = (f[0], l[3]);
     match look.shape {
         mindfrei_core::look::LineShape::Straight => vec![first, end],
-        mindfrei_core::look::LineShape::Elbow => {
-            let mx = (first.x + end.x) / 2.0 + look.mid * z;
-            vec![first, pos2(mx, first.y), pos2(mx, end.y), end]
-        }
+        mindfrei_core::look::LineShape::Elbow => round_corners(&elbow_corners(path), 8.0 * z),
         // mehrteilig als ein Linienzug, damit die Strichelung durchläuft
         mindfrei_core::look::LineShape::Curve => path.iter().enumerate().flat_map(|(k, c)| bezier_points(*c, 24).into_iter().skip(usize::from(k > 0))).collect(),
     }
+}
+
+/// Ecken einer gewinkelten Beziehung: Anfang, Knicke und Ende.
+pub fn elbow_corners(path: &[[Pos2; 4]]) -> Vec<Pos2> {
+    path.first().map(|c| c[0]).into_iter().chain(path.iter().map(|c| c[3])).collect()
+}
+
+/// Versatz des senkrechten Mittelstücks gegenüber der Mitte zwischen den Enden, falls es eines gibt.
+pub fn elbow_offset(corners: &[Pos2]) -> Option<f32> {
+    let [a, p, q, b] = corners else { return None };
+    ((p.x - q.x).abs() < 0.5).then(|| p.x - (a.x + b.x) / 2.0)
 }
 
 /// Lage eines Punkts als Anteil der Länge eines Linienzugs (0 = Anfang, 1 = Ende).

@@ -153,6 +153,7 @@ pub(super) fn route_keys(layout: &Layout, map: &Map) -> (u64, u64) {
     for a in &map.arrows {
         (a.from, a.to).hash(&mut s);
         a.bend.map(|b| [b[0].0, b[0].1, b[1].0, b[1].1].map(f32::to_bits)).hash(&mut k);
+        a.look.hash(&mut k);
     }
     let sig = s.finish();
     sig.hash(&mut k);

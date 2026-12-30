@@ -206,6 +206,6 @@ fn halves(c: &Curve) -> [Curve; 2] {
     [[c[0], ab, abc, m], [m, bcd, cd, c[3]]]
 }
 
-fn same(a: Rect, b: Rect) -> bool {
+pub(super) fn same(a: Rect, b: Rect) -> bool {
     (a.x - b.x).abs() < 0.01 && (a.y - b.y).abs() < 0.01 && (a.w - b.w).abs() < 0.01 && (a.h - b.h).abs() < 0.01
 }

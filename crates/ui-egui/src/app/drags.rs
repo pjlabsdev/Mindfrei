@@ -78,6 +78,9 @@ impl Mindfrei {
         if resp.drag_started() && primary && self.link_from.is_none() {
             if let (Some(part), Some(look)) = (press, self.s.map.arrows.get(i).map(|a| a.look.clone())) {
                 self.commit_edit();
+                let path = self.last_layout.as_ref().and_then(|l| mindfrei_core::route::arrow_path(l, i));
+                let corners: Vec<Pos2> = path.map(|p| p.first().map(|c| c[0]).into_iter().chain(p.iter().map(|c| c[3])).map(|(x, y)| egui::pos2(x, y)).collect()).unwrap_or_default();
+                self.drag_mid = draw::elbow_offset(&corners).unwrap_or(0.0);
                 self.drag_part = Some((i, part, look, pos));
             }
         }
@@ -94,7 +97,8 @@ impl Mindfrei {
                         lk.label_at = draw::polyline_fraction(p, pos).clamp(0.02, 0.98);
                     }
                 }
-                draw::ArrowPart::Mid => lk.mid += (pos.x - start.x) / z.max(0.01),
+                // ausgehend von der Lage, die das Mittelstück beim Anfassen hatte
+                draw::ArrowPart::Mid => lk.mid = self.drag_mid + (pos.x - start.x) / z.max(0.01),
                 draw::ArrowPart::From | draw::ArrowPart::To => {}
             }
             if matches!(part, draw::ArrowPart::Label | draw::ArrowPart::Mid) {

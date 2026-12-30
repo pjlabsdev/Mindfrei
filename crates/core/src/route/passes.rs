@@ -2,7 +2,9 @@
 
 use super::*;
 
-pub(super) type ArrowIn = Option<(Rect, Rect, Option<Bend>)>;
+/// Enden, Biegung von Hand und Form (mit Versatz des Mittelstücks) einer Beziehung.
+pub(super) type ArrowIn = Option<(Rect, Rect, Option<Bend>, Shaped)>;
+pub(super) type Shaped = (crate::look::LineShape, f32);
 
 /// Geführte Beziehungen, je Eintrag wie `map.arrows`.
 pub(super) struct Arrows {
@@ -36,7 +38,8 @@ pub(super) fn route_arrows(layout: &Layout, map: &Map, edges: &[EdgeMemo], prev:
         .iter()
         .map(|a| {
             let (from, to) = arrow_ends(layout, map, a)?;
-            Some((layout.get(from)?.rect, layout.get(to)?.rect, a.bend.filter(|_| (from, to) == (a.from, a.to))))
+            let look = crate::look::ArrowLook::of(a);
+            Some((layout.get(from)?.rect, layout.get(to)?.rect, a.bend.filter(|_| (from, to) == (a.from, a.to)), (look.shape, look.mid)))
         })
         .collect();
     let sketchy = map.arrows.len() * layout.placed.len() > SKETCH_FROM;
@@ -57,9 +60,9 @@ pub(super) fn route_arrows(layout: &Layout, map: &Map, edges: &[EdgeMemo], prev:
         let mut now: Vec<Option<Path>> = Vec::with_capacity(n);
         for i in 0..n {
             let own = rounds.last().map(|r| &r[i]);
-            let path = inputs[i].and_then(|(ra, rb, bend)| {
+            let path = inputs[i].and_then(|(ra, rb, bend, form)| {
                 if bend.is_some() {
-                    return bent_arrow(layout, map, i).map(|c| vec![c]);
+                    return bent_arrow(layout, map, i);
                 }
                 // Alten Weg übernehmen, wenn alles, was in ihn einging, gleich geblieben ist
                 if let (Some(pm), Some(old)) = (prev, same_round) {
@@ -68,9 +71,9 @@ pub(super) fn route_arrows(layout: &Layout, map: &Map, edges: &[EdgeMemo], prev:
                         (Some(a), Some(b)) => a == Some(b),
                         _ => true,
                     };
-                    if let (true, Some(Some((oa, ob, None))), Some(Some(old))) = (kept, pm.arrow_in.get(i), old.get(i)) {
+                    if let (true, Some(Some((oa, ob, None, was_form))), Some(Some(old))) = (kept, pm.arrow_in.get(i), old.get(i)) {
                         let areas = [Some(old), own.and_then(Option::as_ref)];
-                        if same_rect(*oa, ra) && same_rect(*ob, rb) && !areas.iter().any(|o| changed.hits(arrow_area(ra, rb, *o))) {
+                        if same_rect(*oa, ra) && same_rect(*ob, rb) && *was_form == form && !areas.iter().any(|o| changed.hits(arrow_area(ra, rb, *o))) {
                             return Some(old.clone());
                         }
                     }
@@ -119,13 +122,14 @@ fn quick_arrows<'a>(layout: &Layout, map: &Map, inputs: Vec<ArrowIn>, prev: Opti
     let mut paths: Vec<Option<Path>> = Vec::with_capacity(n);
     let mut interim = false;
     for i in 0..n {
-        let path = inputs[i].and_then(|(ra, rb, bend)| {
+        let path = inputs[i].and_then(|(ra, rb, bend, form)| {
             if bend.is_some() {
-                return bent_arrow(layout, map, i).map(|c| vec![c]);
+                return bent_arrow(layout, map, i);
             }
             let before = prev.and_then(|pm| {
-                let (oa, ob, obend) = (*pm.arrow_in.get(i)?)?;
-                Some((pm, oa, ob, obend, pm.arrows.get(i)?.as_ref()?))
+                let (oa, ob, obend, was_form) = (*pm.arrow_in.get(i)?)?;
+                // eine andere Form lässt sich nicht mitziehen
+                (was_form == form).then_some((pm, oa, ob, obend, pm.arrows.get(i)?.as_ref()?))
             });
             if let Some((pm, oa, ob, None, old)) = before {
                 let touched = pm.rounds.iter().filter_map(|r| r.get(i)).any(|o| changed.hits(arrow_area(ra, rb, o.as_ref())));

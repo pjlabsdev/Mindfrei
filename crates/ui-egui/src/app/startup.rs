@@ -231,6 +231,7 @@ impl Mindfrei {
             drag_bend: None,
             drag_part: None,
             drag_part_pos: None,
+            drag_mid: 0.0,
             tpl_cat: 0,
             tpl_shots: Default::default(),
             #[cfg(not(target_arch = "wasm32"))]
