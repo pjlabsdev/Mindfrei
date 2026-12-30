@@ -760,6 +760,12 @@ Aqui estão todos os atalhos de teclado. No Mac vale `⌘` (Command); no Windows
 
 {{tastenkuerzel}}
 
+## Nas caixas de diálogo
+
+- `Tab` vai para o próximo campo, a `barra de espaço` marca ou desmarca uma caixa e abre uma lista, as teclas de seta escolhem dentro de um grupo.
+- `Enter` confirma com o botão colorido, geralmente **OK**. Se você estiver em outro botão, a tecla vale para ele. `Esc` cancela.
+- `⌃Tab` e `⌃⇧Tab` trocam de guia.
+
 ## Atalhos próprios
 
 Em **Ajuda › Atalhos de teclado** (ou nas configurações, em “Atalhos de teclado”) você pode dar a qualquer comando um atalho próprio: escolha o comando, clique em **Gravar teclas** e pressione a combinação desejada. Atalhos próprios têm prioridade sobre os integrados.

@@ -8,6 +8,7 @@
 //! ohne sie abzudunkeln, und lassen sich an jeder freien Stelle verschieben.
 
 mod frame;
+mod keys;
 mod parts;
 #[cfg(test)]
 mod tests;
@@ -155,6 +156,9 @@ impl Dialog {
         // vor dem Fenster (wie in Office)
         let list = egui::Popup::is_any_open(ctx);
         let mut close = self.modal && !self.passive && !list && ctx.input(|i| i.key_pressed(Key::Escape) && i.modifiers.is_none());
+        let front = self.modal || top_dialog(ctx) == Some(egui::LayerId::new(Order::Foreground, self.id));
+        let has_default = self.enter && front && !self.passive && !list && self.buttons.iter().any(|b| b.role == Role::Default);
+        let enter = if has_default { keys::take_enter(ctx) } else { keys::Enter::Open };
         let resp = win.show(ctx, |ui| {
             // lange Übersetzungen: das Fenster wächst, die Schaltflächen schieben sich nicht übereinander
             let width = self.width.max(footer_width(ui, &self.buttons));
@@ -176,6 +180,7 @@ impl Dialog {
                 ui.add_space(14.0);
             }
         });
+        keys::note_focus(ctx);
         if let Some(r) = resp.as_ref().filter(|_| self.modal) {
             keep_focus(ctx, self.id, r.response.layer_id);
         }
@@ -201,7 +206,12 @@ impl Dialog {
         if (on_top || used) && ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape)) {
             close |= !list;
         }
-        if on_top && self.enter && pressed.is_none() && ctx.input(|i| i.key_pressed(Key::Enter) && i.modifiers.is_none()) {
+        let ok = match enter {
+            keys::Enter::Open => ctx.input(|i| i.key_pressed(Key::Enter) && i.modifiers.is_none()),
+            keys::Enter::Window => true,
+            keys::Enter::Button => false,
+        };
+        if on_top && self.enter && pressed.is_none() && ok {
             match self.buttons.iter().find(|b| b.role == Role::Default) {
                 Some(b) if b.gate.open() => {
                     ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Enter));

@@ -760,6 +760,12 @@ Voici tous les raccourcis clavier. Sur Mac, `⌘` (Commande) s’applique ; sous
 
 {{tastenkuerzel}}
 
+## Dans les boîtes de dialogue
+
+- `Tab` passe au champ suivant, la `barre d’espace` coche ou décoche une case et ouvre une liste, les touches fléchées choisissent dans un groupe.
+- `Enter` valide avec le bouton coloré, en général **OK**. Si vous êtes sur un autre bouton, la touche vaut pour celui-ci. `Esc` annule.
+- `⌃Tab` et `⌃⇧Tab` changent d’onglet.
+
 ## Vos propres raccourcis
 
 Sous **Aide › Raccourcis clavier** (ou dans les paramètres, rubrique « Raccourcis clavier »), vous pouvez donner à chaque commande votre propre raccourci : choisissez la commande, cliquez sur **Enregistrer les touches** et appuyez sur la combinaison voulue. Vos raccourcis priment sur ceux intégrés.

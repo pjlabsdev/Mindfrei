@@ -760,6 +760,12 @@ Hier stehen alle Tastenkürzel. Auf dem Mac gilt `⌘` (Befehlstaste), unter Win
 
 {{tastenkuerzel}}
 
+## In Fenstern
+
+- `Tab` geht zum nächsten Feld, die `Leertaste` schaltet ein Kästchen um und öffnet eine Liste, die Pfeiltasten wählen in einer Gruppe.
+- `Enter` schließt mit der farbigen Schaltfläche ab, meist **OK**. Steht man auf einer anderen Schaltfläche, gilt die Taste dieser. `Esc` bricht ab.
+- `⌃Tab` und `⌃⇧Tab` wechseln die Registerkarte.
+
 ## Eigene Tastenkürzel
 
 Unter **Hilfe › Tastenkürzel** (oder in den Einstellungen unter „Tastenkürzel“) können Sie jedem Befehl ein eigenes Kürzel geben: Befehl wählen, **Tasten aufnehmen** klicken und die gewünschte Kombination drücken. Eigene Kürzel gelten vor den eingebauten.

@@ -760,6 +760,12 @@ Here are all keyboard shortcuts. On the Mac `⌘` (Command) applies, on Windows 
 
 {{tastenkuerzel}}
 
+## In dialog boxes
+
+- `Tab` goes to the next field, the `space bar` switches a check box and opens a list, the arrow keys choose within a group.
+- `Enter` confirms with the colored button, usually **OK**. If you are on another button, the key applies to that one. `Esc` cancels.
+- `⌃Tab` and `⌃⇧Tab` switch the tab.
+
 ## Your own shortcuts
 
 Under **Help › Keyboard shortcuts** (or in the settings under “Keyboard shortcuts”) you can give every command a shortcut of your own: choose the command, click **Record keys** and press the combination you want. Your own shortcuts take precedence over the built-in ones.

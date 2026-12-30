@@ -760,6 +760,12 @@ Aquí están todos los atajos de teclado. En el Mac vale `⌘` (Comando); en Win
 
 {{tastenkuerzel}}
 
+## En los cuadros de diálogo
+
+- `Tab` pasa al campo siguiente, la `barra espaciadora` activa o desactiva una casilla y abre una lista, las teclas de flecha eligen dentro de un grupo.
+- `Enter` confirma con el botón de color, normalmente **Aceptar**. Si está en otro botón, la tecla vale para ese. `Esc` cancela.
+- `⌃Tab` y `⌃⇧Tab` cambian de pestaña.
+
 ## Atajos propios
 
 En **Ayuda › Atajos de teclado** (o en la configuración, en «Atajos de teclado») puede dar a cualquier comando un atajo propio: elija el comando, haga clic en **Grabar teclas** y pulse la combinación deseada. Los atajos propios tienen prioridad sobre los integrados.
