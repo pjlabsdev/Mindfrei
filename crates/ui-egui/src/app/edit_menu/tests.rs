@@ -122,3 +122,20 @@ fn the_menu_opens_by_key_at_the_caret() {
     assert_eq!(text(&p), "Mein Haus! hier");
     assert!(p.app.edit.as_ref().is_some_and(|e| e.id == id));
 }
+
+/// Wie in Word steht im Menü beim Schreiben auch „Schriftart …“; ⌘D öffnet dasselbe Fenster.
+#[test]
+fn the_font_window_opens_while_writing() {
+    for by_key in [false, true] {
+        let (mut p, id) = probe();
+        p.frames(vec![Event::Text("neu".into())], 2);
+        if by_key {
+            p.frames(vec![Event::Key { key: Key::D, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::COMMAND }], 3);
+        } else {
+            right_click(&mut p, id, 0.1);
+            choose(&mut p, "Schriftart …");
+        }
+        assert!(p.shows("Schriftschnitt") || p.shows("Schriftschnitt:"), "Taste: {by_key}");
+        assert!(p.app.s.map.nodes[id].text.contains("neu"), "der Text ist übernommen");
+    }
+}

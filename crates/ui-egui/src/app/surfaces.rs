@@ -199,6 +199,12 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
         }
         page(p, backstage::Page::Open)
     }),
+    ("Datei Öffnen, nichts gefunden", |p| {
+        p.app.remember(std::path::Path::new("/x/Plan.mm"));
+        page(p, backstage::Page::Open);
+        p.app.recent_find = "xyz".into();
+        p.frames(vec![], 3);
+    }),
     ("Rechtsklick geöffnete Datei", |p| {
         for f in recent_examples() {
             p.app.remember(std::path::Path::new(&f));
@@ -387,6 +393,11 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
         let path = "/x/Plan.mm".to_string();
         p.app.recent = vec![path.clone()];
         p.app.missing = Some(path);
+        p.frames(vec![], 4);
+    }),
+    ("Liste leeren", |p| {
+        p.app.recent = vec!["/x/Plan.mm".to_string()];
+        p.app.ask_clear_recent();
         p.frames(vec![], 4);
     }),
     ("Hilfe", |p| cmd(p, "help.manual")),

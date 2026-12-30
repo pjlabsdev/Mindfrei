@@ -243,11 +243,12 @@ impl Mindfrei {
         let mut act = None;
         let better = cur.as_ref().is_some_and(|f| !with.trim().is_empty() && with.trim() != f.word);
         let can_change = || found_one().and(better, "Tippen Sie zuerst, wie das Wort richtig heißt");
-        let r = Dialog::new(tr("Rechtschreibung"))
-            .width(480.0)
-            .button_if("Ändern", if has { Role::Default } else { Role::Plain }, can_change())
-            .button_if("Alle ändern", Role::Plain, can_change())
-            // nichts (mehr) zu tun: Dann schließt auch die Eingabetaste
+        let mut d = Dialog::new(tr("Rechtschreibung")).width(480.0);
+        if has {
+            d = d.button_if("Ändern", Role::Default, can_change()).button_if("Alle ändern", Role::Plain, can_change());
+        }
+        let r = d
+            // nichts (mehr) zu tun: Dann bleibt nur diese, und auch die Eingabetaste schließt
             .button("Schließen", if has { Role::Cancel } else { Role::Default })
             .show(ctx, |ui| {
                 // ohne Wörterbuch steht hier schon der ganze Satz, warum

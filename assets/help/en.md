@@ -569,7 +569,7 @@ The **File** area (top left) brings together everything about files. `Esc` retur
 
 ## Opening and importing
 
-**Open** (`⌘O`) opens a file. **File › Home** and **File › Open** show the recent mind maps; right-click to remove an entry, clear the list, open the file location or copy the path. If a file in the list no longer exists, a window tells you and offers **Remove from list**. The star next to a file adds it to the **Favorites** tab, where it stays even after you clear the list. On the Mac it is also in the **File** menu, and **⋯** adds it to the Quick Access Toolbar. A small image of the mind map appears to the left of each file, enlarged when you hover over it. Mindfrei reads directly: Mindfrei opens every file at the place and with the zoom where you left off; you can turn this off under **Settings › General**.
+**Open** (`⌘O`) opens a file. **File › Home** and **File › Open** show the recent mind maps; right-click to remove an entry, clear the list, open the file location or copy the path. If a file in the list no longer exists, a window tells you and offers **Remove from list**. The star next to a file adds it to the **Favorites** tab, where it stays even after you clear the list. On the Mac it is also in the **File** menu, and **⋯** adds it to the Quick Access Toolbar. A small image of the mind map appears to the left of each file, enlarged when you hover over it. Mindfrei reads directly: Mindfrei opens every file at the place and with the zoom where you left off; you can turn this off under **Settings › General**. A search box above the list shows only the files whose name or folder matches. The entries are grouped into **Today**, **Yesterday**, **This week** and **Older**.
 
 - Freeplane and FreeMind (.mm), EdrawMind (.emmx), XMind (new and old), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km). With XMind and MindManager, bold, italic, lines, colors, font and size of the topics come along.
 - OPML, Markdown, text, Word (.docx), HTML, JSON and bookmarks from PDF files
@@ -759,6 +759,12 @@ The **Data** tab helps with large mind maps: finding, adding up, organizing and 
 Here are all keyboard shortcuts. On the Mac `⌘` (Command) applies, on Windows and Linux Ctrl.
 
 {{tastenkuerzel}}
+
+## In dialog boxes
+
+- `Tab` goes to the next field, the `space bar` switches a check box and opens a list, the arrow keys choose within a group.
+- `Enter` confirms with the colored button, usually **OK**. If you are on another button, the key applies to that one. `Esc` cancels.
+- `⌃Tab` and `⌃⇧Tab` switch the tab.
 
 ## Your own shortcuts
 

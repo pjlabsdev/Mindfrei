@@ -134,7 +134,11 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
     let list = egui::Popup::is_any_open(root.ctx());
     let k = Tok::of(app.theme());
     let t = app.theme().clone();
-    let mut out = Out { fresh: just_opened(root.ctx(), page) && !ui_has_focus(root), ..Default::default() };
+    let opened = just_opened(root.ctx(), page);
+    if opened {
+        app.recent_find.clear();
+    }
+    let mut out = Out { fresh: opened && !ui_has_focus(root), ..Default::default() };
     if page != Page::Export {
         app.exported = None;
     }

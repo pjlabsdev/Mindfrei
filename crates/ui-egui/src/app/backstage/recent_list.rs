@@ -37,8 +37,13 @@ pub(super) fn recent(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out) {
         ui.label(RichText::new(crate::i18n::tr(t)).color(k.dim));
         return;
     }
-    // Tabelle wie im Startfenster von Word: Name mit Ordner, Stern, rechts der Zeitpunkt
     let w = ui.available_width().min(CONTENT_W);
+    let files = search(app, ui, files, w);
+    if files.is_empty() {
+        ui.label(RichText::new(crate::i18n::tr("Keine Mindmap in der Liste passt dazu.")).color(k.dim));
+        return;
+    }
+    // Tabelle wie im Startfenster von Word: Name mit Ordner, Stern, rechts der Zeitpunkt
     let (h, _) = ui.allocate_exact_size(vec2(w, 26.0), Sense::hover());
     for (x, t) in [(indent(app), "Name"), (w - WHEN_W, "Zuletzt geöffnet")] {
         ui.painter().text(pos2(h.left() + x, h.center().y), Align2::LEFT_CENTER, crate::i18n::tr(t), FontId::proportional(12.0), k.dim);
@@ -55,7 +60,21 @@ pub(super) fn recent(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out) {
     }
     #[cfg(not(target_arch = "wasm32"))]
     let mut may_arrange = true;
+    // Favoriten und Treffer stehen ohne Überschriften da
+    #[cfg(not(target_arch = "wasm32"))]
+    let (now, by_day) = (chrono::Local::now().naive_local(), !favorites && app.recent_find.trim().is_empty());
+    #[cfg(not(target_arch = "wasm32"))]
+    let mut day = "";
     for (i, path) in files.iter().enumerate() {
+        #[cfg(not(target_arch = "wasm32"))]
+        if by_day {
+            let of = crate::app::recent::day_group(app.recent_times.get(path).copied(), now);
+            if of != day {
+                day = of;
+                let (r, _) = ui.allocate_exact_size(vec2(w, if i == 0 { 26.0 } else { 34.0 }), Sense::hover());
+                ui.painter().text(pos2(r.left() + 10.0, r.bottom() - 13.0), Align2::LEFT_CENTER, crate::i18n::tr(of), FontId::new(12.5, draw::ui_bold()), k.text);
+            }
+        }
         // nur für Zeilen, die zu sehen sind
         let row = Rect::from_min_size(ui.cursor().min, vec2(w, 46.0));
         #[cfg(not(target_arch = "wasm32"))]
@@ -64,8 +83,21 @@ pub(super) fn recent(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out) {
         let shot = None;
         file_row(app, ui, k, out, (i, w), (path, shot), favorites);
     }
-    // hier, weil es Esc vor dem Dateibereich bekommen muss
-    app.missing_window(ui.ctx());
+}
+
+/// Suchfeld über der Liste wie in Word; gibt die Dateien zurück, die dazu passen.
+fn search(app: &mut Mindfrei, ui: &mut Ui, files: Vec<String>, w: f32) -> Vec<String> {
+    let id = egui::Id::unique("pj_recent_find");
+    let name = crate::i18n::tr("Mindmaps suchen");
+    let r = ui.add(egui::TextEdit::singleline(&mut app.recent_find).id(id).hint_text(name).desired_width(w.min(320.0)).char_limit(200));
+    // Esc leert zuerst das Feld und schließt den Bereich erst beim nächsten Mal
+    if r.lost_focus() && !app.recent_find.is_empty() && ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape)) {
+        app.recent_find.clear();
+        r.request_focus();
+    }
+    r.accessible_name(name);
+    ui.add_space(8.0);
+    crate::app::recent::matching(files, &app.recent_find)
 }
 
 /// Beginn der Texte einer Zeile: hinter dem Dateisymbol oder dem Vorschaubild.
@@ -171,7 +203,7 @@ fn file_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, out: &mut Out, (i, w): (us
             app.forget_recent(path);
         }
         if syslook::icon_item(ui, Icon::Delete, "Liste leeren", true).clicked() {
-            app.clear_recent();
+            app.ask_clear_recent();
         }
     });
 }

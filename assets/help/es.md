@@ -569,7 +569,7 @@ El área **Archivo** (arriba a la izquierda) reúne todo lo relativo a archivos.
 
 ## Abrir e importar
 
-**Abrir** (`⌘O`) abre un archivo. **Archivo › Inicio** y **Archivo › Abrir** muestran los mapas mentales recientes; con un clic derecho se quita una entrada, se vacía la lista, se abre la ubicación del archivo o se copia la ruta. Si un archivo de la lista ya no existe, una ventana lo indica y ofrece **Quitar de la lista**. La estrella junto a un archivo lo añade a la pestaña **Favoritos**, donde permanece aunque se vacíe la lista. En Mac también está en el menú **Archivo**, y con **⋯** se añade a la barra de acceso rápido. A la izquierda de cada archivo aparece una imagen pequeña del mapa mental, ampliada al pasar el puntero. Mindfrei lee directamente: Mindfrei abre cada archivo en el lugar y con el zoom en que lo dejó; se puede desactivar en **Configuración › General**.
+**Abrir** (`⌘O`) abre un archivo. **Archivo › Inicio** y **Archivo › Abrir** muestran los mapas mentales recientes; con un clic derecho se quita una entrada, se vacía la lista, se abre la ubicación del archivo o se copia la ruta. Si un archivo de la lista ya no existe, una ventana lo indica y ofrece **Quitar de la lista**. La estrella junto a un archivo lo añade a la pestaña **Favoritos**, donde permanece aunque se vacíe la lista. En Mac también está en el menú **Archivo**, y con **⋯** se añade a la barra de acceso rápido. A la izquierda de cada archivo aparece una imagen pequeña del mapa mental, ampliada al pasar el puntero. Mindfrei lee directamente: Mindfrei abre cada archivo en el lugar y con el zoom en que lo dejó; se puede desactivar en **Configuración › General**. Un cuadro de búsqueda sobre la lista muestra solo los archivos cuyo nombre o carpeta coincide. Las entradas se agrupan en **Hoy**, **Ayer**, **Esta semana** y **Anteriores**.
 
 - Freeplane y FreeMind (.mm), EdrawMind (.emmx), XMind (nuevo y antiguo), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km). Con XMind y MindManager se conservan la negrita, la cursiva, las líneas, los colores, la fuente y el tamaño de los temas.
 - OPML, Markdown, texto, Word (.docx), HTML, JSON y marcadores de archivos PDF
@@ -759,6 +759,12 @@ Las **Reglas** colorean solas los temas que coinciden, por ejemplo las tareas at
 Aquí están todos los atajos de teclado. En el Mac vale `⌘` (Comando); en Windows y Linux, Ctrl.
 
 {{tastenkuerzel}}
+
+## En los cuadros de diálogo
+
+- `Tab` pasa al campo siguiente, la `barra espaciadora` activa o desactiva una casilla y abre una lista, las teclas de flecha eligen dentro de un grupo.
+- `Enter` confirma con el botón de color, normalmente **Aceptar**. Si está en otro botón, la tecla vale para ese. `Esc` cancela.
+- `⌃Tab` y `⌃⇧Tab` cambian de pestaña.
 
 ## Atajos propios
 

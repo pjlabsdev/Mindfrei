@@ -6240,3 +6240,11 @@ Doppelt durchgestrichen	Double strikethrough
 In Tabellenzellen gibt es keine Kapitälchen und Großbuchstaben	Table cells have no small caps or all caps
 `strike` muss true, false, single oder double sein	`strike` must be true, false, single or double
 `caps` muss small, all oder null sein	`caps` must be small, all or null
+Beziehung formatieren …	Format Relationship …
+Möchten Sie alle Einträge aus der Liste entfernen?	Do you want to remove all entries from the list?
+Die Dateien selbst und Ihre Favoriten bleiben erhalten.	The files themselves and your favorites are kept.
+Gestern	Yesterday
+Diese Woche	This week
+Älter	Older
+Mindmaps suchen	Search mind maps
+Keine Mindmap in der Liste passt dazu.	No mind map in the list matches.

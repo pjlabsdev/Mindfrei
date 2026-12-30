@@ -235,7 +235,7 @@ impl Mindfrei {
 
 /// Auswahlliste mit übersetzten Einträgen (Text, Wert), mit Vorrang für die Bedeutung bei Füllungen (Punkte = Muster, nicht Themen).
 fn choice<T: PartialEq + Clone>(ui: &mut Ui, id: &str, cur: &mut T, items: &[(&str, T)]) {
-    let shown = items.iter().find(|i| i.1 == *cur).map_or("–", |i| trc("Füllung", i.0));
+    let shown = items.iter().find(|i| i.1 == *cur).map_or("", |i| trc("Füllung", i.0));
     syslook::combo(id).width(150.0).selected_text(shown).show_ui(ui, |ui| {
         for (l, v) in items {
             ui.selectable_value(cur, v.clone(), trc("Füllung", l));

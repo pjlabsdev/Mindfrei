@@ -569,7 +569,7 @@ Der Bereich **Datei** (links oben) bündelt alles rund um Dateien. `Esc` kehrt z
 
 ## Öffnen und Importieren
 
-**Öffnen** (`⌘O`) öffnet eine Datei. **Datei › Start** und **Datei › Öffnen** zeigen die zuletzt geöffneten Mindmaps; ein Rechtsklick entfernt einen Eintrag oder leert die Liste, öffnet den Dateispeicherort oder kopiert den Pfad. Gibt es eine Datei der Liste nicht mehr, sagt das ein Fenster und bietet **Aus Liste entfernen** an. Der Stern neben einer Datei legt sie im Reiter **Favoriten** ab; dort bleibt sie auch, wenn die Liste geleert wird. Auf dem Mac steht sie auch im Menü **Ablage**, und über **⋯** kommt sie in die Symbolleiste für den Schnellzugriff. Links neben jeder Datei steht ein kleines Bild der Mindmap, groß beim Darüberfahren. Mindfrei liest direkt: Mindfrei öffnet jede Datei an der Stelle und mit dem Zoom, wo Sie zuletzt waren; ausschalten lässt sich das unter **Einstellungen › Allgemein**.
+**Öffnen** (`⌘O`) öffnet eine Datei. **Datei › Start** und **Datei › Öffnen** zeigen die zuletzt geöffneten Mindmaps; ein Rechtsklick entfernt einen Eintrag oder leert die Liste, öffnet den Dateispeicherort oder kopiert den Pfad. Gibt es eine Datei der Liste nicht mehr, sagt das ein Fenster und bietet **Aus Liste entfernen** an. Der Stern neben einer Datei legt sie im Reiter **Favoriten** ab; dort bleibt sie auch, wenn die Liste geleert wird. Auf dem Mac steht sie auch im Menü **Ablage**, und über **⋯** kommt sie in die Symbolleiste für den Schnellzugriff. Links neben jeder Datei steht ein kleines Bild der Mindmap, groß beim Darüberfahren. Mindfrei liest direkt: Mindfrei öffnet jede Datei an der Stelle und mit dem Zoom, wo Sie zuletzt waren; ausschalten lässt sich das unter **Einstellungen › Allgemein**. Über der Liste steht ein Suchfeld: Es zeigt nur die Dateien, deren Name oder Ordner dazu passt. Die Einträge sind nach **Heute**, **Gestern**, **Diese Woche** und **Älter** geordnet.
 
 - Freeplane und FreeMind (.mm), EdrawMind (.emmx), XMind (neu und alt), MindManager, iThoughts, SimpleMind, MindNode, MindMup, KityMinder (.km). Bei XMind und MindManager kommen Fett, Kursiv, Linien, Farben, Schriftart und Größe der Themen mit.
 - OPML, Markdown, Text, Word (.docx), HTML, JSON und Lesezeichen aus PDF-Dateien
@@ -759,6 +759,12 @@ Das Register **Daten** hilft bei großen Mindmaps: finden, zusammenzählen, ordn
 Hier stehen alle Tastenkürzel. Auf dem Mac gilt `⌘` (Befehlstaste), unter Windows und Linux Strg.
 
 {{tastenkuerzel}}
+
+## In Fenstern
+
+- `Tab` geht zum nächsten Feld, die `Leertaste` schaltet ein Kästchen um und öffnet eine Liste, die Pfeiltasten wählen in einer Gruppe.
+- `Enter` schließt mit der farbigen Schaltfläche ab, meist **OK**. Steht man auf einer anderen Schaltfläche, gilt die Taste dieser. `Esc` bricht ab.
+- `⌃Tab` und `⌃⇧Tab` wechseln die Registerkarte.
 
 ## Eigene Tastenkürzel
 

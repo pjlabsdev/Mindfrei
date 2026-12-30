@@ -20,7 +20,7 @@ const IN_MENU: usize = 8;
 #[derive(Clone)]
 pub(super) struct Near {
     range: Range<usize>,
-    word: String,
+    pub(super) word: String,
     list: Option<Vec<Synonym>>,
 }
 

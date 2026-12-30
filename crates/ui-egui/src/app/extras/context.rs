@@ -250,6 +250,8 @@ impl Mindfrei {
             self.remove_arrow(i);
             ui.close();
         }
+        ui.separator();
+        self.context_run(ui, Icon::FormatPane, "Beziehung formatieren …", "arrow.format");
     }
 
     pub(in crate::app) fn context_menu_canvas(&mut self, ui: &mut Ui, world: (f32, f32)) {
