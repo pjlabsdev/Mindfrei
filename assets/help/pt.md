@@ -277,7 +277,7 @@ Não são registrados a posição dos tópicos, recolher e expandir, as relaçõ
 
 ## Balão
 
-Um **balão** é um balão de fala junto ao tópico para observações curtas. Balões ganham espaço próprio no layout e nunca cobrem outros tópicos.
+Um **balão** é um balão de fala junto ao tópico para observações curtas. Balões ganham espaço próprio no layout e nunca cobrem outros tópicos. No Word, Excel, HTML e Markdown, o texto aparece abaixo do tópico, no PowerPoint nas anotações do orador; o mesmo vale para o rótulo de um resumo.
 
 ## Tabela
 
@@ -295,7 +295,7 @@ Um **balão** é um balão de fala junto ao tópico para observações curtas. B
 
 ## Fórmula
 
-**Fórmula** escreve uma fórmula matemática em notação TeX, com pré-visualização. Exemplos: `\frac{a}{b}` para uma fração, `x^2` para uma potência, `\sqrt{2}` para uma raiz, `\sum_{i=1}^{n}` para uma soma.
+**Fórmula** escreve uma fórmula matemática em notação TeX, com pré-visualização. Exemplos: `\frac{a}{b}` para uma fração, `x^2` para uma potência, `\sqrt{2}` para uma raiz, `\sum_{i=1}^{n}` para uma soma. No Word ela aparece como equação que pode continuar sendo editada; equações de documentos do Word voltam da mesma forma.
 
 ## Sobrescrito e subscrito
 
@@ -307,7 +307,7 @@ Na janela **Fonte** (seta pequena no grupo **Fonte**), **Sublinhado** oferece, a
 
 ## Relação
 
-**Inserir › Relação** desenha uma seta do tópico selecionado para outro: depois clique no tópico de destino. Relações ligam tópicos através dos ramos. Uma relação pode ter um rótulo que você pode mover. Um clique na linha a seleciona; então você muda a cor, o tipo de traço e as pontas de seta ou a exclui com `Delete`. Se uma linha cobrir texto, coloque-a atrás dos tópicos com **Formato da linha › Enviar para trás** ou com um clique direito na linha; **Trazer para a frente** a traz de volta. Se uma ponta estiver recolhida, a linha vai até o tópico superior visível; ali ela não pode ser curvada. A legenda procura sozinha um trecho livre da linha; depois de movida, ela fica ali. As relações retas e em ângulo desviam sozinhas dos tópicos. Um clique duplo na linha abre à direita o seu rótulo para edição. Em **Formato de linha › Traçado** define o lado onde a linha se liga, escolhe um salto nos cruzamentos (arco ou intervalo) e coloca pontos de passagem que arrasta com o rato; com o botão direito na linha adiciona ou remove pontos.
+**Inserir › Relação** desenha uma seta do tópico selecionado para outro: depois clique no tópico de destino. Relações ligam tópicos através dos ramos. Uma relação pode ter um rótulo que você pode mover. Um clique na linha a seleciona; então você muda a cor, o tipo de traço e as pontas de seta ou a exclui com `Delete`. Se uma linha cobrir texto, coloque-a atrás dos tópicos com **Formato da linha › Enviar para trás** ou com um clique direito na linha; **Trazer para a frente** a traz de volta. Se uma ponta estiver recolhida, a linha vai até o tópico superior visível; ali ela não pode ser curvada. A legenda procura sozinha um trecho livre da linha; depois de movida, ela fica ali. As relações retas e em ângulo desviam sozinhas dos tópicos. Um clique duplo na linha abre à direita o seu rótulo para edição.  **Formato de linha › Traçado** define o lado onde a linha se liga, escolhe um salto nos cruzamentos (arco ou intervalo) e coloca pontos de passagem que arrasta com o rato; com o botão direito na linha adiciona ou remove pontos. No Word e no Excel, as relações aparecem no tópico de onde partem e levam ao outro com um clique.
 
 ## Curvar linhas
 

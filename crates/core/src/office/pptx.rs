@@ -161,11 +161,11 @@ pub fn pptx_pages(pages: &[(&Map, Option<&[u8]>)]) -> R<Vec<u8>> {
         // jeweils mit Fortsetzungsfolien, wenn die Stichpunkte nicht auf eine Folie passen
         let own = !crate::slides::slides(map).is_empty();
         let list: Vec<(NodeId, String, u32)> = if own {
-            crate::slides::shown(map).into_iter().map(|s| (s.node, s.title, s.levels.map_or(4, |l| l.min(4)))).collect()
+            crate::slides::shown(map).into_iter().map(|s| (s.node, s.title, s.levels.unwrap_or(u32::MAX))).collect()
         } else {
             let mut branches = map.attached_children(map.root);
             branches.extend(map.nodes[map.root].children.iter().copied().filter(|&c| map.nodes[c].free.is_some()));
-            branches.into_iter().map(|b| (b, one_line(&map.nodes[b].text), 4)).collect()
+            branches.into_iter().map(|b| (b, one_line(&map.nodes[b].text), u32::MAX)).collect()
         };
         for (b, title, max) in list {
             let mut part = 1;
@@ -189,7 +189,7 @@ pub fn pptx_pages(pages: &[(&Map, Option<&[u8]>)]) -> R<Vec<u8>> {
                 let text = one_line(&node.text);
                 // 400 pt Texthöhe, mit Reserve für Umbruch und Absatzabstände.
                 // Ein einzelner langer Punkt bleibt zusammen (PowerPoint-Autofit).
-                let level = depth.min(5);
+                let level = depth.min(8);
                 let columns = if level == 1 { 68 } else { 78 - 2 * level as usize };
                 let size = if depth == 1 { 2000 } else { 1700 };
                 let look = Letters::of(node);
@@ -204,9 +204,15 @@ pub fn pptx_pages(pages: &[(&Map, Option<&[u8]>)]) -> R<Vec<u8>> {
                 slide.paras.push(Para { text, size, bold: false, level, node: Some(id), look: Some(look) });
                 lines += rows;
             }
+            // hat die Folie nur ihren Titel, steht die Tabelle des Punkts gleich darauf
+            let bare = slide.paras.is_empty();
+            let at_slide = slides.len();
             slides.push(slide);
             for id in tables {
                 table_slides(&mut slides, at, id);
+                if bare && id == b && slides.len() > at_slide + 1 {
+                    slides[at_slide].object = slides.remove(at_slide + 1).object;
+                }
             }
         }
     }
