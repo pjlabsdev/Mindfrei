@@ -114,7 +114,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 - Com um tópico selecionado, basta digitar para substituir o texto. `F2` ou um clique duplo edita o texto existente; o clique duplo também seleciona a palavra sob o ponteiro.
 - `Shift+Enter` durante a edição inicia uma nova linha dentro do tópico.
 - `Enter` ou `Esc` encerra a digitação e mantém o texto. `⌘Z` o desfaz.
-- Ao digitar, `⌘↑` e `⌘↓` saltam para o início do parágrafo e para o próximo. No Windows e no Linux, como no Word: `Ctrl` com as setas salta palavra por palavra, `Ctrl+Alt+R` escreve ®, `Ctrl+Alt+T` ™, `Ctrl+Alt+.` … e `Ctrl+Shift+Espaço` um espaço não separável. `⇧⌘-` escreve um hífen não separável, em que a linha não quebra. Um clique com `⌘` no texto seleciona a frase inteira.
+- Ao digitar, `⌘↑` e `⌘↓` saltam para o início do parágrafo e para o próximo. No Windows e no Linux, como no Word: `Ctrl` com as setas salta palavra por palavra, `Ctrl+Alt+R` escreve ®, `Ctrl+Alt+T` ™, `Ctrl+Alt+.` … e `Ctrl+Shift+Espaço` um espaço não separável. `⇧⌘-` escreve um hífen não separável, em que a linha não quebra. Um clique com `⌘` no texto seleciona a frase inteira. `⇧F3` alterna maiúsculas e minúsculas da palavra ou da seleção.
 - `⌥X` (no Mac `⌃X`) transforma o número de um caractere, como `20AC`, no caractere, aqui €, e um caractere no seu número.
 - Ao escrever, `⌘B` (negrito), `⌘I` (itálico) e `⌘U` (sublinhado) alteram o tópico inteiro sem terminar a edição. `⌘K` mantém o texto e leva ao link.
 

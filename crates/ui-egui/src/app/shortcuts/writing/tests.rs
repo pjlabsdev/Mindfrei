@@ -141,6 +141,25 @@ fn raised_digits_while_writing() {
     assert_eq!(p.app.zoom, zoom);
 }
 
+/// Umschalt+F3 ändert beim Schreiben das Wort an der Schreibmarke oder die Auswahl.
+#[test]
+fn case_changes_while_writing() {
+    let mut p = writing("die straße");
+    let key = |p: &mut _, key, modifiers| Probe::frames(p, vec![egui::Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers }], 2);
+    for want in ["die Straße", "die STRAßE", "die straße"] {
+        key(&mut p, Key::F3, Modifiers::SHIFT);
+        assert_eq!(text(&p), want);
+    }
+    // die Auswahl bleibt für den nächsten Druck
+    key(&mut p, Key::Home, Modifiers::SHIFT);
+    for want in ["Die Straße", "DIE STRAßE"] {
+        key(&mut p, Key::F3, Modifiers::SHIFT);
+        assert_eq!(text(&p), want);
+    }
+    p.frames(vec![egui::Event::Text("x".into())], 2);
+    assert_eq!(text(&p), "x");
+}
+
 #[test]
 fn other_fields_know_their_text_too() {
     let mut p = start(|_| {});

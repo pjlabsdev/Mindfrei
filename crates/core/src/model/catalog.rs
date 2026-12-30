@@ -154,7 +154,9 @@ pub fn base_font_size(depth: usize) -> f32 {
 pub fn font_step(cur: f32, delta: i64) -> f32 {
     let mut v = cur;
     for _ in 0..delta.unsigned_abs().min(20) {
-        v = if delta > 0 {
+        v = if delta > 0 && v < 7.75 {
+            (v + 0.25).floor() + 1.0
+        } else if delta > 0 {
             FONT_SIZES.iter().copied().find(|&x| x > v + 0.25).unwrap_or_else(|| (((v + 0.25) / 10.0).floor() * 10.0 + 10.0).min(FONT_PT_MAX).max(v))
         } else if v > 80.25 {
             ((v - 0.25) / 10.0).floor() * 10.0

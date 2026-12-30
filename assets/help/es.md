@@ -114,7 +114,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 - Con un tema seleccionado, empiece a escribir para sustituir su texto. `F2` o un doble clic edita el texto existente; el doble clic selecciona además la palabra bajo el puntero.
 - `Mayús+Enter` durante la edición empieza una línea nueva dentro del tema.
 - `Enter` o `Esc` termina la escritura y conserva el texto. `⌘Z` lo deshace.
-- Al escribir, `⌘↑` y `⌘↓` saltan al inicio del párrafo y al siguiente. En Windows y Linux, como en Word: `Ctrl` con las flechas salta palabra por palabra, `Ctrl+Alt+R` escribe ®, `Ctrl+Alt+T` ™, `Ctrl+Alt+.` … y `Ctrl+Mayús+Espacio` un espacio de no separación. `⇧⌘-` escribe un guion de no separación, en el que la línea no se parte. Un clic con `⌘` en el texto selecciona toda la frase.
+- Al escribir, `⌘↑` y `⌘↓` saltan al inicio del párrafo y al siguiente. En Windows y Linux, como en Word: `Ctrl` con las flechas salta palabra por palabra, `Ctrl+Alt+R` escribe ®, `Ctrl+Alt+T` ™, `Ctrl+Alt+.` … y `Ctrl+Mayús+Espacio` un espacio de no separación. `⇧⌘-` escribe un guion de no separación, en el que la línea no se parte. Un clic con `⌘` en el texto selecciona toda la frase. `⇧F3` cambia las mayúsculas y minúsculas de la palabra o de la selección.
 - `⌥X` (en Mac `⌃X`) convierte el número de un carácter, como `20AC`, en su carácter, aquí €, y un carácter en su número.
 - Al escribir, `⌘B` (negrita), `⌘I` (cursiva) y `⌘U` (subrayado) cambian todo el tema sin terminar la edición. `⌘K` conserva el texto y lleva al enlace.
 

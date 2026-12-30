@@ -42,11 +42,12 @@ pub(in crate::app) fn one_point(ctx: &egui::Context) -> Option<&'static str> {
 
 /// Nächste Schreibweise wie mit Umschalt+F3 in Word: klein, Anfang groß, GROSS, wieder klein.
 pub(in crate::app) fn next_case(text: &str) -> &'static str {
-    let mut letters = text.chars().filter(|c| c.is_alphabetic());
+    // „ß“ bleibt in GROSSBUCHSTABEN stehen und sagt nichts über die Schreibweise
+    let mut letters = text.chars().filter(|&c| c.is_uppercase() || c.is_alphabetic() && crate::engine::capital(c) != c);
     let upper = |c: char| c.is_uppercase();
     match letters.next() {
         Some(first) if !upper(first) => "title",
-        Some(_) if text.chars().filter(|c| c.is_alphabetic()).count() > 1 && letters.all(upper) => "lower",
+        Some(_) if letters.clone().next().is_some() && letters.all(upper) => "lower",
         _ => "upper",
     }
 }

@@ -114,7 +114,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 - Sujet sélectionné, commencez à taper pour remplacer son texte. `F2` ou un double-clic modifie le texte existant ; le double-clic sélectionne aussi le mot sous le pointeur.
 - `Maj+Enter` pendant la saisie commence une nouvelle ligne dans le sujet.
 - `Enter` ou `Esc` termine la saisie et garde le texte. `⌘Z` l’annule.
-- Pendant la saisie, `⌘↑` et `⌘↓` vont au début du paragraphe et au suivant. Sous Windows et Linux comme dans Word : `Ctrl` avec les flèches avance mot par mot, `Ctrl+Alt+R` écrit ®, `Ctrl+Alt+T` ™, `Ctrl+Alt+.` … et `Ctrl+Maj+Espace` une espace insécable. `⇧⌘-` écrit un trait d’union insécable, où la ligne ne se coupe pas. Un clic avec `⌘` dans le texte sélectionne toute la phrase.
+- Pendant la saisie, `⌘↑` et `⌘↓` vont au début du paragraphe et au suivant. Sous Windows et Linux comme dans Word : `Ctrl` avec les flèches avance mot par mot, `Ctrl+Alt+R` écrit ®, `Ctrl+Alt+T` ™, `Ctrl+Alt+.` … et `Ctrl+Maj+Espace` une espace insécable. `⇧⌘-` écrit un trait d’union insécable, où la ligne ne se coupe pas. Un clic avec `⌘` dans le texte sélectionne toute la phrase. `⇧F3` modifie la casse du mot ou de la sélection.
 - `⌥X` (sur Mac `⌃X`) transforme le numéro d’un caractère, comme `20AC`, en caractère, ici €, et un caractère en son numéro.
 - Pendant la saisie, `⌘B` (gras), `⌘I` (italique) et `⌘U` (souligné) modifient tout le sujet sans terminer la saisie. `⌘K` conserve le texte et mène au lien.
 

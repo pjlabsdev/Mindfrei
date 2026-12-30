@@ -188,6 +188,10 @@ impl Mindfrei {
             self.raise_text(ctx, id, range);
             return;
         }
+        if self.edit.is_some() && ctx.input_mut(|i| exact::take(i, Modifiers::SHIFT, Key::F3)) {
+            self.turn_case(ctx, id, range);
+            return;
+        }
         if let Some((to, extend)) = go {
             let to = CCursor::new(to);
             let range = if extend { CCursorRange { primary: to, ..range } } else { CCursorRange::one(to) };
@@ -213,6 +217,30 @@ impl Mindfrei {
         // ein Zeichen bleibt ein Zeichen: dieselbe Auswahl gilt weiter
         if let Some(mut state) = TextEditState::load(ctx, field) {
             state.cursor.set_char_range(Some(range));
+            state.store(ctx, field);
+        }
+    }
+
+    /// Umschalt+F3 beim Schreiben: Schreibweise der Auswahl, sonst des Worts an der Schreibmarke.
+    fn turn_case(&mut self, ctx: &egui::Context, field: egui::Id, range: CCursorRange) {
+        let Some(e) = &self.edit else { return };
+        let chars: Vec<char> = e.text.chars().collect();
+        let at = usize::from(range.primary.index).min(chars.len());
+        let sel = range.as_sorted_char_range();
+        let part = if range.is_empty() {
+            // am Ende des Worts gehört die Schreibmarke noch dazu
+            Some(word_at(&chars, at)).filter(|w| !w.is_empty() && kind(chars[at]) == 1).unwrap_or_else(|| word_at(&chars, at.saturating_sub(1)))
+        } else {
+            usize::from(sel.start).min(chars.len())..usize::from(sel.end).min(chars.len())
+        };
+        let old: String = chars[part.clone()].iter().collect();
+        let Some(new) = crate::engine::change_case(&old, word::next_case(&old)).filter(|n| *n != old) else { return };
+        let text = chars[..part.start].iter().collect::<String>() + &new + &chars[part.end..].iter().collect::<String>();
+        self.put_whole(ctx, field, text, at);
+        // die Auswahl bleibt, für den nächsten Druck
+        let end = part.start + new.chars().count();
+        if let Some(mut state) = TextEditState::load(ctx, field).filter(|_| !range.is_empty()) {
+            state.cursor.set_char_range(Some(CCursorRange::two(CCursor::new(part.start), CCursor::new(end))));
             state.store(ctx, field);
         }
     }
