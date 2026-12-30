@@ -16,7 +16,7 @@ impl Mindfrei {
         let tags = n.tags();
         let icons = draw::icons_of(&self.s.map, id);
         let mut h = g.size().y + 18.0;
-        let meta = !sticky && (owner.is_some() || end.is_some() || !n.children.is_empty() || !n.note.is_empty() || n.formula.is_some() || n.table.is_some() || n.image.is_some());
+        let meta = !sticky && (owner.is_some() || end.is_some() || !n.children.is_empty() || !carried(&n).is_empty());
         if !icons.is_empty() {
             h += 20.0;
         }
@@ -114,18 +114,7 @@ impl Mindfrei {
                 1 => parts.push(crate::i18n::tr("1 Unterpunkt").to_string()),
                 m => parts.push(crate::i18n::trf("{} Unterpunkte", &[&m])),
             }
-            if !n.note.is_empty() {
-                parts.push(crate::i18n::tr("Notiz").to_string());
-            }
-            if n.formula.is_some() {
-                parts.push(crate::i18n::tr("Formel").to_string());
-            }
-            if n.table.is_some() {
-                parts.push(crate::i18n::tr("Tabelle").to_string());
-            }
-            if n.image.is_some() {
-                parts.push(crate::i18n::tr("Bild").to_string());
-            }
+            parts.extend(carried(&n));
             one_line(p, parts.join(" · "), FontId::proportional(11.5), k.dim, pos2(r.left() + 10.0, y + 7.0), inner);
             y += 18.0;
         }
@@ -341,6 +330,15 @@ pub(in crate::app) fn scroll_at_edge(ui: &Ui, area: Rect, p: Pos2) {
 pub(super) fn lerp_color(a: Color32, b: Color32, t: f32) -> Color32 {
     let m = |x: u8, y: u8| (x as f32 + (y as f32 - x as f32) * t).round() as u8;
     Color32::from_rgb(m(a.r(), b.r()), m(a.g(), b.g()), m(a.b(), b.b()))
+}
+
+/// Was ein Punkt außer seinem Text trägt, für Ansichten, die es nur beim Namen nennen.
+pub(in crate::app) fn carried(n: &crate::model::Node) -> Vec<String> {
+    [(!n.note.is_empty(), "Notiz"), (n.formula.is_some(), "Formel"), (n.table.is_some(), "Tabelle"), (n.image.is_some(), "Bild"), (n.callout.is_some(), "Callout"), (n.summary.is_some(), "Zusammenfassung")]
+        .into_iter()
+        .filter(|c| c.0)
+        .map(|c| crate::i18n::tr(c.1).to_string())
+        .collect()
 }
 
 /// Karte passt zum Filter: Text, Tabelle, Callout, Notiz, Tags oder Attribute enthalten den Suchtext.

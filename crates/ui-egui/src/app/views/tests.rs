@@ -35,3 +35,15 @@ fn iso_calendar_weeks() {
     assert_eq!(w(2024, 12, 30), 1); // Montag der KW 1 von 2025
     assert_eq!(w(2020, 12, 31), 53);
 }
+
+/// Die Gliederung zeigt nur Text. Trägt ein Punkt mehr, steht es dahinter.
+#[test]
+fn the_outline_names_what_a_topic_carries() {
+    crate::i18n::set(Some("de"));
+    let mut m = Map::new("M");
+    let a = m.add_child(m.root, "A");
+    assert!(crate::app::objects::carried(&m.nodes[a]).is_empty());
+    let n = &mut m.nodes[a];
+    (n.table, n.formula, n.callout) = (Some(vec![vec!["x".into()]]), Some("a^2".into()), Some("Hinweis".into()));
+    assert_eq!(crate::app::objects::carried(n), ["Formel", "Tabelle", "Callout"]);
+}
