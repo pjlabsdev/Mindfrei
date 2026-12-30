@@ -1,6 +1,10 @@
 use super::super::buttons::Probe;
 use super::*;
 
+/// Die Galerie zeigt die Designs aller Tests: Legt ein zweiter gerade eines an, rücken die Karten
+/// unter dem Klick weg. Darum laufen diese Tests nacheinander.
+static ONE_AT_A_TIME: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
 /// Die Designs aller Tests liegen in einem Ordner: jeder Test nimmt eigene Namen und räumt auf.
 fn temp(name: &str) -> PathBuf {
     let d = std::env::temp_dir().join(format!("mindfrei-ui-designs-{name}-{}", std::process::id()));
@@ -18,6 +22,7 @@ fn drop_design(name: &str) {
 
 #[test]
 fn a_design_goes_out_and_comes_back_through_the_buttons() {
+    let _turn = ONE_AT_A_TIME.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let dir = temp("knoepfe");
     let mut p = Probe::new(2);
     p.app.exec("style.design", json!({"name": "Buntglas"}));
@@ -51,6 +56,7 @@ fn a_design_goes_out_and_comes_back_through_the_buttons() {
 
 #[test]
 fn several_or_broken_files_leave_the_map_alone() {
+    let _turn = ONE_AT_A_TIME.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let dir = temp("mehrere");
     let mut p = Probe::new(2);
     p.frames(vec![], 8);
