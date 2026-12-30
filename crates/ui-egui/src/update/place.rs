@@ -116,11 +116,11 @@ fn replace_exe(stage: &Path, exe: &Path) -> Result<PathBuf, String> {
         let old = target.with_extension("old");
         let _ = std::fs::remove_file(&old);
         if target.exists() {
-            std::fs::rename(&target, &old).map_err(|e| format!("{}: {e}", target.display()))?;
+            moved(&target, &old).map_err(|e| format!("{}: {e}", target.display()))?;
         }
         if let Err(e) = std::fs::rename(&new, &target).or_else(|_| std::fs::copy(&new, &target).map(|_| ())) {
-            let _ = std::fs::rename(&old, &target);
-            return Err(format!("{}: {e}", target.display()));
+            let lost = put_back(&old, &target).err().unwrap_or_default();
+            return Err(format!("{}: {e}{lost}", target.display()));
         }
     }
     Ok(dir.join(own))
@@ -156,7 +156,9 @@ fn run_msi(bytes: &[u8], exe: &Path) -> Result<PathBuf, String> {
     let pairs: Vec<(PathBuf, PathBuf)> = NAMES.iter().map(|n| dir.join(exe_name(n))).map(|t| (t.with_extension("old"), t)).collect();
     for (old, target) in &pairs {
         let _ = std::fs::remove_file(old);
-        let _ = std::fs::rename(target, old);
+        if target.exists() {
+            let _ = moved(target, old);
+        }
     }
     let log = std::env::temp_dir().join("mindfrei-update.log");
     let status = std::process::Command::new("msiexec")
@@ -171,15 +173,35 @@ fn run_msi(bytes: &[u8], exe: &Path) -> Result<PathBuf, String> {
     if ok {
         return Ok(exe.to_path_buf());
     }
-    for (old, target) in &pairs {
-        if !target.exists() {
-            let _ = std::fs::rename(old, target);
+    let lost: String = pairs.iter().filter_map(|(old, target)| put_back(old, target).err()).collect();
+    Err(match status {
+        Ok(s) => format!("Der Installer wurde nicht fertig (Code {}). Protokoll: {}{lost}", s.code().unwrap_or(-1), log.display()),
+        Err(e) => format!("msiexec: {e}{lost}"),
+    })
+}
+
+/// Datei umbenennen. Ein Virenscanner oder die Windows-Suche hält eine gerade bewegte Datei oft kurz
+/// fest; dann ein paar Sekunden lang weiter versuchen.
+pub(super) fn moved(from: &Path, to: &Path) -> std::io::Result<()> {
+    let mut tries = 0;
+    loop {
+        match std::fs::rename(from, to) {
+            Err(_) if tries < 50 && from.exists() => {
+                tries += 1;
+                std::thread::sleep(std::time::Duration::from_millis(100));
+            }
+            done => return done,
         }
     }
-    Err(match status {
-        Ok(s) => format!("Der Installer wurde nicht fertig (Code {}). Protokoll: {}", s.code().unwrap_or(-1), log.display()),
-        Err(e) => format!("msiexec: {e}"),
-    })
+}
+
+/// Die alte Fassung nach einem gescheiterten Update zurück an ihren Platz, notfalls als Kopie: Ohne sie
+/// wäre Mindfrei weg. Der Fehler ist ein Nachsatz für die Meldung.
+fn put_back(old: &Path, target: &Path) -> Result<(), String> {
+    if target.exists() || !old.exists() {
+        return Ok(());
+    }
+    moved(old, target).or_else(|_| std::fs::copy(old, target).map(|_| ())).map_err(|e| format!(" {}: {e}", target.display()))
 }
 
 /// Neue Version starten (die laufende beendet sich danach selbst).
