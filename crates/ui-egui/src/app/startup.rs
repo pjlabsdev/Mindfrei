@@ -105,7 +105,7 @@ impl Mindfrei {
             mindfrei_core::grid::standard::set_file(own("raster"));
             mindfrei_core::standard::set_file(own("standard"));
             mindfrei_core::designs::set_dir(own("designs").with_extension(""));
-            mindfrei_core::design_groups::set_file(own("designgruppen"));
+            mindfrei_core::design_groups::keep_to_this_thread();
             mindfrei_core::autocorrect::own::set_file(own("autokorrektur"));
         }
         // früher nur Deutsch (Standard) oder Englisch: Englisch bleibt, sonst gilt die Systemsprache
