@@ -1,6 +1,9 @@
 //! Ausgabe im XMind-Format und Symbolzuordnung.
 
 use super::*;
+use crate::carry::FORMULA;
+use crate::export::{CALLOUT, SUMMARY};
+use crate::model::{TAGS, TASK_END as END, TASK_OWNER as OWNER, TASK_PROGRESS as PROGRESS, TASK_START as START};
 
 // ---------- XMind ----------
 
@@ -88,8 +91,12 @@ pub(super) fn xmind_sheet(map: &Map, title: &str, k: usize) -> serde_json::Value
         if n.boundary.is_some() {
             t["boundaries"] = serde_json::json!([{"id": format!("mindfrei-boundary-{id}"), "range": "master"}]);
         }
-        if !n.note.is_empty() {
-            t["notes"] = serde_json::json!({"plain": {"content": n.note}});
+        // eine Zusammenfassung braucht bei XMind Unterpunkte
+        let spans = n.children.iter().any(|&c| map.nodes[c].free.is_none());
+        let own = [START, END, OWNER, PROGRESS, TAGS, CALLOUT, FORMULA, SUMMARY];
+        let note = crate::carry::note(n, if spans { &own } else { &own[..7] });
+        if !note.is_empty() {
+            t["notes"] = serde_json::json!({"plain": {"content": note}});
         }
         if let Some(l) = &n.link {
             // Link auf einen anderen Punkt derselben Mindmap

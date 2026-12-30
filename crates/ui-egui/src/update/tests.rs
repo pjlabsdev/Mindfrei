@@ -140,6 +140,38 @@ fn unzip_rejects_escape() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
+/// Hält ein anderes Programm die Datei kurz fest, klappt das Umbenennen einen Moment später.
+#[test]
+fn a_briefly_blocked_file_still_moves() {
+    let d = std::env::temp_dir().join(format!("mindfrei-gehalten-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).unwrap();
+    let (from, to) = (d.join("mindfrei.old"), d.join("ziel").join("mindfrei.exe"));
+    std::fs::write(&from, b"alt").unwrap();
+    #[cfg(windows)]
+    let held = {
+        use std::os::windows::fs::OpenOptionsExt;
+        std::fs::create_dir(d.join("ziel")).unwrap();
+        // nur Mitlesen erlaubt, wie bei einem Virenscanner
+        std::fs::OpenOptions::new().read(true).share_mode(1).open(&from).unwrap()
+    };
+    #[cfg(windows)]
+    assert!(std::fs::rename(&from, &to).is_err());
+    let free = std::thread::spawn({
+        let d = d.clone();
+        move || {
+            std::thread::sleep(std::time::Duration::from_millis(400));
+            #[cfg(windows)]
+            drop(held);
+            let _ = std::fs::create_dir(d.join("ziel"));
+        }
+    });
+    super::place::moved(&from, &to).unwrap();
+    free.join().unwrap();
+    assert!(!from.exists() && std::fs::read(&to).unwrap() == b"alt");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
 /// Echtes Update mit dem Windows-Installer, während Programme aus dem Ordner laufen
 /// (`packaging/windows/try-msi.ps1`).
 #[cfg(windows)]

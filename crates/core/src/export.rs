@@ -9,7 +9,7 @@ mod selection;
 mod targets;
 mod view;
 pub use gantt::{GanttLook, GanttScale, GanttSummary};
-pub(crate) use details::{below, labels, named};
+pub(crate) use details::{below, labels, named, ATTACHMENT, CALLOUT, SUMMARY};
 pub use details::{details, has_details, readable, rest};
 mod sheets;
 pub use sheets::{grid as sheet_grid, SheetPick, PER_SHEET};
@@ -241,13 +241,15 @@ pub fn opml_pages(maps: &[&Map]) -> String {
         let n = &map.nodes[id];
         s.push_str(&"  ".repeat(d + 1));
         s.push_str(&format!("<outline text=\"{}\"", escape(&n.text)));
-        if !n.note.is_empty() {
-            s.push_str(&format!(" _note=\"{}\"", escape(&n.note)));
+        let done = n.attr(crate::model::TASK_PROGRESS) == Some("100");
+        let note = crate::carry::note(n, if done { &[crate::model::TASK_PROGRESS] } else { &[] });
+        if !note.is_empty() {
+            s.push_str(&format!(" _note=\"{}\"", escape(&note)));
         }
         if let Some(l) = n.link.as_deref().and_then(href) {
             s.push_str(&format!(" url=\"{}\"", escape(&l)));
         }
-        if n.attr(crate::model::TASK_PROGRESS) == Some("100") {
+        if done {
             s.push_str(" _complete=\"true\"");
         }
         if n.children.is_empty() {

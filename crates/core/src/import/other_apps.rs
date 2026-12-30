@@ -101,6 +101,7 @@ pub fn mmap(bytes: &[u8]) -> Result<Map, String> {
             m.arrows.push(crate::model::Arrow { from: a, to: b, label, color: None, bend: None, look: None });
         }
     }
+    crate::carry::unpack(&mut m);
     Ok(m)
 }
 

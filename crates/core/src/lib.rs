@@ -3,6 +3,7 @@
 
 pub mod autocorrect;
 pub mod bewegung;
+mod carry;
 pub mod access;
 pub mod charcode;
 pub mod colors;

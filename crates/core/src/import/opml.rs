@@ -76,6 +76,7 @@ pub fn opml(xml: &str) -> Result<Map, String> {
         }
     }
     let mut m = map.ok_or("keine Gliederung gefunden")?;
+    crate::carry::unpack(&mut m);
     // nur ein oberster Punkt: der wird zum zentralen Thema
     let top = m.nodes[m.root].children.clone();
     if top.len() == 1 {
