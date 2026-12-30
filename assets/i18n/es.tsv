@@ -6216,3 +6216,4 @@ Doppelt durchgestrichen	Doble tachado
 In Tabellenzellen gibt es keine Kapitälchen und Großbuchstaben	Las celdas de tabla no tienen versalitas ni todo en mayúsculas
 `strike` muss true, false, single oder double sein	`strike` debe ser true, false, single o double
 `caps` muss small, all oder null sein	`caps` debe ser small, all o null
+Beziehung formatieren …	Dar formato a la relación …

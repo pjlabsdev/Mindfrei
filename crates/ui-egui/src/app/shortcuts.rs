@@ -240,7 +240,9 @@ impl Mindfrei {
         // „Schriftart“ wie in Word, auch wenn gerade ein Feld den Tastaturfokus hat; vor ⌘F prüfen,
         // denn egui übersieht beim Vergleich eine zusätzliche Umschalttaste
         for (m, k) in [(cmd, Key::D), (shift_cmd, Key::F)] {
-            if ctx.input_mut(|i| exact::take(i, m, k)) && self.edit.is_none() {
+            if ctx.input_mut(|i| exact::take(i, m, k)) {
+                // beim Schreiben gilt das Fenster dem Punkt, sein Text ist dann übernommen
+                self.commit_edit();
                 self.run("dialog.font");
             }
         }

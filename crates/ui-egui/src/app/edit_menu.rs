@@ -166,6 +166,14 @@ impl Mindfrei {
             acted = true;
         }
         ui.separator();
+        for (icon, label, id) in [(icons::Icon::TextColor, "Schriftart …", "dialog.font"), (icons::Icon::LineSpacing, "Absatz …", "dialog.paragraph")] {
+            if icon_item(ui, icon, label, self.gate(id)).clicked() {
+                self.commit_edit();
+                self.run(id);
+                acted = true;
+            }
+        }
+        ui.separator();
         if icon_item(ui, icons::Icon::Link, "Link …", true).clicked() {
             self.run_while_writing("node.link");
             acted = true;

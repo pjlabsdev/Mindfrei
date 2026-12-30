@@ -6216,3 +6216,4 @@ Doppelt durchgestrichen	Double strikethrough
 In Tabellenzellen gibt es keine Kapitälchen und Großbuchstaben	Table cells have no small caps or all caps
 `strike` muss true, false, single oder double sein	`strike` must be true, false, single or double
 `caps` muss small, all oder null sein	`caps` must be small, all or null
+Beziehung formatieren …	Format Relationship …
