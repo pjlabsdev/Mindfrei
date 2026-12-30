@@ -6,7 +6,7 @@ use super::dialogs::number;
 use super::*;
 use crate::i18n::tr;
 use egui::Ui;
-use mindfrei_core::table::{cell_name, separator, FORMULA_FUNCTIONS, MAX_COLS};
+use mindfrei_core::table::{cell_name, formula_sample, separator, FORMULA_FUNCTIONS, MAX_COLS};
 
 /// Eingaben im Dialog „Sortieren“: bis zu drei Schlüssel (Spalte, Typ, absteigend).
 #[derive(Clone)]
@@ -169,7 +169,7 @@ impl Mindfrei {
                                 if text.trim().is_empty() {
                                     text = "=".into();
                                 }
-                                text.push_str(&format!("{f}(ABOVE)"));
+                                text.push_str(&formula_sample(f));
                             }
                         }
                     });

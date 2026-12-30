@@ -106,7 +106,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             label: "Formel in Zelle",
             menu: &["Tabelle"],
             shortcut: None,
-            params: "{id|path|find?, row, col, formula: Text (=SUM(ABOVE), =A2*B2, =AVERAGE(B2:B5) …)|null (entfernen), number?: Zahlenformat (0; 0,00; #.##0,00; 0 %)}",
+            params: "{id|path|find?, row, col, formula: Text (=SUM(ABOVE), =A2*B2, =AVERAGE(B2:B5), =IF(B2>100;5;0) …)|null (entfernen), number?: Zahlenformat (0; 0,00; #.##0,00; 0 %)}",
             enabled: always,
             undoable: true,
             run: |s, p| {

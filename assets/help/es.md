@@ -287,7 +287,7 @@ Un **globo** es un bocadillo junto al tema para notas breves. Los globos reciben
 - **Insertar y eliminar:** el ⊕ en el borde de la tabla, un clic derecho o la pestaña **Disposición de tabla**. Retroceso elimina las filas o columnas enteras seleccionadas, `Supr` solo vacía las celdas.
 - **Dar formato:** mientras haya una tabla seleccionada, la pestaña **Diseño de tabla** ofrece estilos, sombreado y bordes. Negrita, cursiva, subrayado, tamaño, color y alineación de la pestaña Inicio se aplican a las celdas seleccionadas. Si vuelve a elegir la misma entrada del menú **Borde**, la línea desaparece.
 - **Mover filas:** `Alt+Mayús+↑` y `Alt+Mayús+↓` (Mac: `⌃⇧↑`, `⌃⇧↓`) mueven hacia arriba o hacia abajo la fila actual o las filas seleccionadas. `F4` repite el último paso en las celdas en las que está. `Mayús+Av Pág` selecciona hasta el final de la columna, `Alt+Mayús+Fin` hasta el final de la fila. Una palabra mal escrita en una celda aparece subrayada en rojo; el clic derecho o `Mayús+F10` muestra sugerencias.
-- **Calcular:** **Disposición de tabla › Fórmula**, por ejemplo `=SUM(ABOVE)` o `=B2*C2`. `F9` recalcula.
+- **Calcular:** **Disposición de tabla › Fórmula**, por ejemplo `=SUM(ABOVE)` o `=B2*C2`. `F9` recalcula. Las condiciones funcionan como en Word: `=IF(B2>100;5;0)` pone 5 si B2 es mayor que 100.
 
 > `Esc` sale de la tabla y vuelve a seleccionar el tema.
 

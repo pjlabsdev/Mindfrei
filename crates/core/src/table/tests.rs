@@ -459,3 +459,59 @@ fn a_cell_format_is_repeated_at_other_cells() {
     s.execute("edit.repeat", json!({"id": id, "cells": {"row": 2, "col": 0, "rows": 2, "cols": 1}})).unwrap();
     assert_eq!(cells(&s, id).iter().map(|r| r[0].clone()).collect::<Vec<_>>(), ["a", "", "b", "c", ""]);
 }
+
+/// Eine Fünf an der letzten Stelle geht nach oben, auch wenn der Rechner sie als 4,999… hält.
+#[test]
+fn halves_round_up_like_on_paper() {
+    for (v, places, want) in [(1.5 * 1.19, 2, 1.79), (2.675, 2, 2.68), (1.005, 2, 1.01), (-2.675, 2, -2.68), (2.5, 0, 3.0), (1250.0, -2, 1300.0), (0.1 + 0.2, 1, 0.3), (1.784, 2, 1.78), (1e300, 9, 1e300)] {
+        assert_eq!(round_to(v, places), want, "{v}");
+    }
+    assert_eq!((format_number(2.675, true), format_as(1.785, "0,00", true), format_as(2.5, "0", true)), ("2,68".into(), "1,79".into(), "3".into()));
+    let mut t = Table::from_text("Preis\t1,50\nMit Steuer\tx", "\t", None).unwrap();
+    assert_eq!(t.set_formula(1, 1, Some("=B1*1,19"), Some("#.##0,00 €")).unwrap(), "1,79 €");
+    assert_eq!(t.set_formula(1, 1, Some("=ROUND(B1*1,19;2)"), Some("0,000")).unwrap(), "1,790");
+}
+
+/// Vergleiche und Bedingungen wie in Word: 1 für wahr, 0 für falsch.
+#[test]
+fn formulas_decide_like_word() {
+    let mut t = Table::from_text("120\t0\n0,3\t-11", "\t", None).unwrap();
+    t.insert_row(2).unwrap();
+    let v = |f: &str| eval_formula(&t, (2, 1), f).map(|r| r.0);
+    for (f, want) in [
+        ("=IF(A1>100;5;0)", 5.0),
+        ("=if(a1<=100; 5; 0)", 0.0),
+        ("=WENN(SUMME(ABOVE)<0;A1*2;1)", 240.0),
+        // der andere Zweig teilt durch null und stört nicht
+        ("=IF(B1=0;0;A1/B1)", 0.0),
+        ("=IF(A1>5, 10, 0)", 10.0),
+        ("=IF(SUM(ABOVE)>=10,10,0)", 0.0),
+        ("=AND(A1>=120;B1=0;TRUE)", 1.0),
+        ("=AND(SUM(ABOVE)<10,SUM(LEFT)>=5)", 0.0),
+        ("=OR(1=1,1=5)", 1.0),
+        ("=NOT(1=1)", 0.0),
+        ("=NICHT(FALSCH)", 1.0),
+        ("=MOD(7;4)", 3.0),
+        ("=REST(-7;4)", 1.0),
+        ("=SIGN(B2)", -1.0),
+        ("=SIGN(B1)", 0.0),
+        ("=0,1+0,2=A2", 1.0),
+        ("=0,1+0,2<>A2", 0.0),
+        ("=A1<>120", 0.0),
+        ("=(A1>100)*3+1", 4.0),
+        ("=A3=0", 1.0),
+        ("=SUM(A1>1;2)", 3.0),
+    ] {
+        assert_eq!(v(f), Ok(want), "{f}");
+    }
+    for f in ["=IF(A1>5;1)", "=NOT(1;2)", "=MOD(1;0)", "=IF(", "=1<", "=AND()", "=A1><1", "=IF"] {
+        assert!(v(f).is_err(), "{f}");
+    }
+    for (f, _) in FORMULA_FUNCTIONS {
+        assert!(v(&formula_sample(f)).is_ok(), "{f}");
+    }
+    // Zeilen einfügen zieht die Zellen in Bedingungen mit
+    t.set_formula(0, 1, Some("=IF(A2>0;A1;0)"), None).unwrap();
+    t.insert_row(1).unwrap();
+    assert_eq!(t.fmt.cells[&(0, 1)].formula.as_deref(), Some("=IF(A3>0;A1;0)"));
+}
