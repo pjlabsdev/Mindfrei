@@ -134,6 +134,9 @@ impl Table {
                 s.push_str(&format!("<w:vAlign w:val=\"{}\"/></w:tcPr>", if l.v == VAlign::Middle { "center" } else { l.v.id() }));
                 let text = if r == m.row { self.cells[m.row][m.col].as_str() } else { "" };
                 let mut run = String::new();
+                if !l.bold && r == 0 && self.fmt.options.header {
+                    run.push_str("<w:b w:val=\"0\"/>");
+                }
                 for (on, tag) in [(l.bold, "<w:b/>"), (l.italic, "<w:i/>"), (l.strike, "<w:strike/>")] {
                     if on {
                         run.push_str(tag);

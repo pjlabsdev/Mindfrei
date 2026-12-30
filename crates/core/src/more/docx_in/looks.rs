@@ -24,13 +24,12 @@ pub(super) fn default_size(styles: Option<&El>) -> f32 {
 
 impl Doc {
     /// Vorlage und die, auf denen sie aufbaut; ein Kreis darf nicht hängen bleiben.
-    fn chain<'a>(&'a self, id: &str) -> Vec<&'a Style> {
+    pub(super) fn chain<'a>(&'a self, id: &str) -> Vec<&'a Style> {
         std::iter::successors(self.styles.get(id), |s| self.styles.get(&s.based_on)).take(12).collect()
     }
 
-    /// Aussehen eines Textstücks mit seiner Zeichenvorlage.
-    pub(super) fn look(&self, run: &El) -> Look {
-        let mut look = Look::default();
+    /// Aussehen eines Textstücks mit seiner Zeichenvorlage; `look`: was darunter liegt.
+    pub(super) fn look(&self, mut look: Look, run: &El) -> Look {
         let Some(pr) = run.child("rPr") else { return look };
         for s in val(pr, "rStyle").map(|id| self.chain(id)).unwrap_or_default().iter().rev() {
             // „Überschrift 1 Zchn“ ist die Absatzvorlage in anderer Gestalt
@@ -58,8 +57,12 @@ impl Doc {
             look.shade(ppr);
         }
         let style = ppr.and_then(|p| val(p, "pStyle")).unwrap_or(&self.normal);
-        let base = self.chain(style).iter().find_map(|s| size(s.look.as_ref())).unwrap_or(self.size);
-        (look, base)
+        (look, self.base(style))
+    }
+
+    /// Größe, die eine Absatzvorlage gibt
+    pub(super) fn base(&self, style: &str) -> f32 {
+        self.chain(style).iter().find_map(|s| size(s.look.as_ref())).unwrap_or(self.size)
     }
 }
 

@@ -230,3 +230,26 @@ fn text_from_other_programs_keeps_its_look() {
     assert!(!paste(&mut a).bold);
     clipboard_ui::set_html(None);
 }
+
+/// Eine Tabelle aus Word kommt mit dem Format ihrer Zellen, auch wenn eine Zelle mehrere Absätze hat.
+#[test]
+fn tables_from_other_programs_keep_their_look() {
+    use mindfrei_core::table::Table;
+    let mut a = app(Map::new("Mitte"));
+    let root = a.s.map.root;
+    let paste = |a: &mut Mindfrei| {
+        clipboard_ui::set_html(Some("<table><tr><td style='background:#ffc000'><p>a</p><p>b</p></td><td><p align=right>c</p></td></tr></table>"));
+        a.s.sel = root;
+        a.paste_text(Some("a\r\nb\tc".into()));
+        Table::of(&a.s.map.nodes[last_child(a)]).expect("Tabelle")
+    };
+    let t = paste(&mut a);
+    assert_eq!((t.cells[0].clone(), t.fmt.fill(0, 0)), (vec!["a\nb".into(), "c".into()], Some("#ffc000")));
+    a.paste_again("outline");
+    a.paste_again("table");
+    assert_eq!(Table::of(&a.s.map.nodes[last_child(&a)]).unwrap(), t);
+    a.beh.paste_format = false;
+    let plain = paste(&mut a);
+    assert!(plain.cells == t.cells && plain.fmt.is_empty());
+    clipboard_ui::set_html(None);
+}

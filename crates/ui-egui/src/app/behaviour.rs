@@ -387,7 +387,7 @@ impl Mindfrei {
     /// Fremden Text einfügen, `how` wie bei `edit.paste` (outline, one, table).
     pub(super) fn paste_foreign(&mut self, t: String, how: &str, links: bool) {
         // größer als eine Tabelle sein darf: dann lieber als Gliederung als gar nicht
-        let fits = how != "table" || crate::model::parse_table(&crate::model::clean_text(&t)).is_ok();
+        let fits = how != "table" || mindfrei_core::engine::pasted_table(&t, self.clip.html.as_deref(), false).is_ok();
         // „Nur Text“ ist eine Gliederung ohne Links
         let plain = how == "plain";
         let how = if fits && !plain { how } else { "outline" };
@@ -395,7 +395,7 @@ impl Mindfrei {
         let what = paste_button::What::Text(t.clone(), html.clone());
         let into = self.s.sel;
         let mut p = json!({"text": t, "as": how, "links": links});
-        if let Some(html) = html.filter(|_| how == "outline") {
+        if let Some(html) = html.filter(|_| how != "one") {
             p["html"] = html.into();
             p["format"] = self.beh.paste_format.into();
         }

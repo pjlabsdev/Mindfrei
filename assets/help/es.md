@@ -145,7 +145,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 ## Copiar, pegar, duplicar
 
 - `⌘C`, `⌘X` y `⌘V` copian, cortan y pegan, siempre con todos los subtemas. Los temas copiados van también al portapapeles como texto con sangría, para pegarlos en otros programas. Los procesadores de texto como Word los convierten en una lista con viñetas y niveles y conservan el formato de texto de los temas. A la inversa, las listas de Word, LibreOffice o el navegador conservan sus niveles al pegarlas. La negrita, la cursiva, el subrayado, el color, la fuente y el tamaño se conservan cuando toda la línea tiene ese formato; se puede desactivar en las opciones.
-- El texto de otros programas se convierte en esquema al pegarlo: cada línea un tema, la sangría crea subtemas. En la configuración puede elegir en su lugar «Como un tema» o «Preguntar cada vez». Las celdas copiadas de Excel se convierten en una tabla en un tema nuevo. Una dirección web pegada se convierte directamente en enlace.
+- El texto de otros programas se convierte en esquema al pegarlo: cada línea un tema, la sangría crea subtemas. En la configuración puede elegir en su lugar «Como un tema» o «Preguntar cada vez». Las celdas copiadas de Excel se convierten en una tabla en un tema nuevo. Las tablas de Word, Excel o el navegador conservan el formato de fuente, el sombreado, la alineación y las celdas combinadas. Una dirección web pegada se convierte directamente en enlace.
 - **Pegado especial** (Inicio › Pegar) pregunta cómo pegar: como esquema, como tabla, como un solo tema o como texto sin formato. `⇧⌥⌘V` pega directamente solo el texto.
 - **Copiar como** y **Pegar como** (clic derecho en el tema o Inicio › Portapapeles, flecha junto al botón): copie solo el texto, solo el tema sin subtemas o un único contenido como nota, enlace, imagen o tabla. Al pegar puede conservar todo, usar el formato de destino, insertar solo el texto u omitir los subtemas. En la configuración se ajusta lo que hacen `⌘C` y `⌘V`.
 - Después de pegar aparece un pequeño botón en el tema nuevo. Con él puede cambiar a posteriori, por ejemplo a «Solo texto». Se desactiva en la configuración, en la sección de edición.
@@ -575,7 +575,7 @@ El área **Archivo** (arriba a la izquierda) reúne todo lo relativo a archivos.
 - OPML, Markdown, texto, Word (.docx), HTML, JSON y marcadores de archivos PDF
 - estructuras de carpetas (**Información › Importar estructura de carpetas**)
 
-Al abrir un archivo de Word, los títulos y las listas se convierten en temas y los párrafos normales en la nota del tema anterior. Se conservan tablas, imágenes y enlaces. Si un párrafo entero está en negrita, cursiva, subrayado, en color o con otra fuente o tamaño, el tema también se ve así; no cuentan las palabras sueltas ni los estilos de Word.
+Al abrir un archivo de Word, los títulos y las listas se convierten en temas y los párrafos normales en la nota del tema anterior. Se conservan tablas, imágenes y enlaces. Si un párrafo entero está en negrita, cursiva, subrayado, en color o con otra fuente o tamaño, el tema también se ve así; no cuentan las palabras sueltas ni los estilos de Word. Las tablas conservan el formato de fuente, el sombreado y la alineación de sus celdas, también los colores del estilo de tabla; los bordes propios y los anchos de columna no se conservan.
 
 También puede arrastrar archivos a la ventana.
 

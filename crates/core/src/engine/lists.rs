@@ -4,6 +4,7 @@
 use crate::model::{Map, NodeId};
 pub(crate) use look::{add as add_look, Look};
 
+pub(super) mod cells;
 mod look;
 
 /// Tiefere Ebenen gibt es in keiner Textverarbeitung, nur in kaputten Dateien.
@@ -211,9 +212,8 @@ fn read(html: &str) -> Option<Reader> {
         } else if rest.starts_with("<!--") {
             rest = &rest[rest.find("-->").map_or(rest.len(), |i| i + 3)..];
         } else {
-            let end = tag_end(rest);
-            let tag = &rest[1..end.saturating_sub(1).max(1)];
-            rest = &rest[end..];
+            let (tag, after) = split_tag(rest);
+            rest = after;
             let name = tag.trim_start_matches('/').split(|c: char| c.is_whitespace() || c == '/').next().unwrap_or("").to_ascii_lowercase();
             if matches!(name.as_str(), "table" | "td") {
                 return None;
@@ -246,6 +246,12 @@ fn starts(t: &str, with: &str) -> bool {
     t.get(..with.len()).is_some_and(|h| h.eq_ignore_ascii_case(with))
 }
 
+/// Marke am Anfang von `t` ohne ihre Klammern und was danach kommt.
+fn split_tag(t: &str) -> (&str, &str) {
+    let (tag, rest) = t.split_at(tag_end(t));
+    (tag.strip_prefix('<').unwrap_or(tag).trim_end_matches('>'), rest)
+}
+
 /// Länge der Marke am Anfang von `t`; ein `>` in Anführungszeichen beendet sie nicht.
 fn tag_end(t: &str) -> usize {
     let mut quote = None;
@@ -262,7 +268,10 @@ fn tag_end(t: &str) -> usize {
 
 /// Wert einer Angabe wie `style="…"`; Word lässt die Anführungszeichen manchmal weg.
 fn value<'a>(tag: &'a str, name: &str) -> Option<&'a str> {
-    let at = tag.as_bytes().windows(name.len() + 1).position(|w| w[..name.len()].eq_ignore_ascii_case(name.as_bytes()) && w[name.len()] == b'=')?;
+    let b = tag.as_bytes();
+    // „align“ steckt auch in „valign“
+    let starts = |at: usize| at == 0 || matches!(b[at - 1], b' ' | b'\t' | b'\r' | b'\n' | b'"' | b'\'' | b'/');
+    let at = b.windows(name.len() + 1).enumerate().position(|(i, w)| w[..name.len()].eq_ignore_ascii_case(name.as_bytes()) && w[name.len()] == b'=' && starts(i))?;
     let v = &tag[at + name.len() + 1..];
     match v.chars().next()? {
         q @ ('"' | '\'') => v[1..].split(q).next(),

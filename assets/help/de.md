@@ -145,7 +145,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 ## Kopieren, Einfügen, Duplizieren
 
 - `⌘C`, `⌘X` und `⌘V` kopieren, schneiden aus und fügen ein, jeweils mit allen Unterpunkten. Kopierte Punkte kommen auch als eingerückter Text in die Zwischenablage, so dass Sie sie in andere Programme einfügen können. Textverarbeitungen wie Word machen daraus eine echte Aufzählung mit Ebenen und behalten das Textformat der Punkte. Umgekehrt behalten Listen aus Word, LibreOffice oder dem Browser beim Einfügen ihre Ebenen. Fett, Kursiv, Unterstreichung, Farbe, Schrift und Größe kommen mit, wenn eine ganze Zeile so formatiert ist; das lässt sich in den Einstellungen ausschalten.
-- Text aus anderen Programmen wird beim Einfügen zur Gliederung: Jede Zeile ein Punkt, Einrückungen ergeben Unterpunkte. In den Einstellungen wählen Sie stattdessen „Als ein Punkt“ oder „Jedes Mal fragen“. Kopierte Zellen aus Excel werden eine Tabelle in einem neuen Punkt. Eine eingefügte Webadresse wird gleich ein Link.
+- Text aus anderen Programmen wird beim Einfügen zur Gliederung: Jede Zeile ein Punkt, Einrückungen ergeben Unterpunkte. In den Einstellungen wählen Sie stattdessen „Als ein Punkt“ oder „Jedes Mal fragen“. Kopierte Zellen aus Excel werden eine Tabelle in einem neuen Punkt. Tabellen aus Word, Excel oder dem Browser bringen dabei Schriftformat, Füllung, Ausrichtung und verbundene Zellen mit. Eine eingefügte Webadresse wird gleich ein Link.
 - **Inhalte einfügen** (Start › Einfügen) fragt, wie eingefügt wird: als Gliederung, als Tabelle, als ein einziger Punkt oder als reiner Text. `⇧⌥⌘V` fügt gleich nur den Text ein.
 - **Kopieren als** und **Einfügen als** (Rechtsklick auf den Punkt oder Start › Zwischenablage, Pfeil neben dem Knopf): Kopieren Sie nur den Text, nur das Thema ohne Unterpunkte oder einen einzelnen Inhalt wie Notiz, Link, Bild oder Tabelle. Beim Einfügen behalten Sie alles bei, übernehmen das Format des Ziels, setzen nur den Text ein oder lassen die Unterpunkte weg. Was `⌘C` und `⌘V` tun, stellen Sie in den Einstellungen ein.
 - Nach dem Einfügen erscheint am neuen Punkt ein kleiner Knopf. Damit wechseln Sie nachträglich, zum Beispiel zu „Nur Text“. Ausschalten lässt er sich unter **Einstellungen › Bearbeiten**.
@@ -575,7 +575,7 @@ Der Bereich **Datei** (links oben) bündelt alles rund um Dateien. `Esc` kehrt z
 - OPML, Markdown, Text, Word (.docx), HTML, JSON und Lesezeichen aus PDF-Dateien
 - Ordnerstrukturen (**Informationen › Ordnerstruktur importieren**)
 
-Beim Öffnen einer Word-Datei werden Überschriften und Listen zu Punkten, normale Absätze zur Notiz des Punkts darüber. Tabellen, Bilder und Links kommen mit. Ist ein Absatz durchgehend fett, kursiv, unterstrichen, farbig oder in anderer Schriftart oder Größe, sieht der Punkt auch so aus; einzelne Wörter und die Formatvorlagen von Word zählen dabei nicht.
+Beim Öffnen einer Word-Datei werden Überschriften und Listen zu Punkten, normale Absätze zur Notiz des Punkts darüber. Tabellen, Bilder und Links kommen mit. Ist ein Absatz durchgehend fett, kursiv, unterstrichen, farbig oder in anderer Schriftart oder Größe, sieht der Punkt auch so aus; einzelne Wörter und die Formatvorlagen von Word zählen dabei nicht. Tabellen behalten Schriftformat, Füllung und Ausrichtung ihrer Zellen, auch die Farben der Tabellenvorlage; eigene Rahmenlinien und Spaltenbreiten kommen nicht mit.
 
 Sie können Dateien auch auf das Fenster ziehen.
 
