@@ -222,10 +222,10 @@ impl Scene<'_> {
         for s in [-1.0, 1.0] {
             pen.circle(c + vec2(s * 0.68, 0.36) * k, k * 0.13, mix(f, dark, 0.45), None);
         }
-        eyes(pen, c - vec2(0.0, 0.7 * k), k * 0.4, k * 0.075);
-        let q = c - vec2(0.0, 0.54 * k);
-        pen.polygon(&ellipse(q, vec2(1.0, 0.0), k * 0.27, k * 0.165), dark);
-        pen.polygon(&ellipse(q - vec2(0.0, 0.02 * k), vec2(1.0, 0.0), k * 0.235, k * 0.132), mix(f, dark, 0.5));
+        eyes(pen, c - vec2(0.0, 0.76 * k), k * 0.235, k * 0.075);
+        let q = c - vec2(0.0, 0.53 * k);
+        pen.polygon(&ellipse(q, vec2(1.0, 0.0), k * 0.26, k * 0.155), dark);
+        pen.polygon(&ellipse(q - vec2(0.0, 0.02 * k), vec2(1.0, 0.0), k * 0.226, k * 0.123), mix(f, dark, 0.5));
         for s in [-1.0, 1.0] {
             pen.polygon(&ellipse(q + vec2(s * 0.11, -0.02) * k, vec2(0.0, 1.0), k * 0.07, k * 0.04), mix(dark, Color32::BLACK, 0.45));
         }
