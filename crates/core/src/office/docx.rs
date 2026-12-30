@@ -89,7 +89,7 @@ impl<'a> Writer<'a> {
         let tags = n.tags();
         let tags = (!tags.is_empty()).then(|| (word(crate::model::TAGS), tags.join(", ")));
         // Kommentare stehen am Rand
-        let rest = crate::export::rest(n, false).into_iter().filter(|(k, _)| k != crate::model::COMMENT);
+        let rest = crate::export::below(n, false).into_iter().filter(|(k, _)| k != crate::model::COMMENT);
         for (k, v) in tags.into_iter().chain(rest.map(|(k, v)| (crate::export::named(k), v))) {
             for l in format!("{k}: {v}").lines() {
                 self.para("Normal", l);

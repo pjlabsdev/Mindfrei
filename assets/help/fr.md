@@ -277,7 +277,7 @@ La position des sujets, le repli, les relations, les commentaires et le design d
 
 ## Bulle
 
-Une **bulle** est une bulle de texte attachée au sujet pour de courtes remarques. Les bulles ont leur propre place dans la disposition et ne recouvrent jamais d’autres sujets.
+Une **bulle** est une bulle de texte attachée au sujet pour de courtes remarques. Les bulles ont leur propre place dans la disposition et ne recouvrent jamais d’autres sujets. Dans Word, Excel, HTML et Markdown, le texte figure sous le sujet, dans PowerPoint dans les commentaires du présentateur ; il en va de même pour le libellé d’un résumé.
 
 ## Tableau
 

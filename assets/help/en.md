@@ -277,7 +277,7 @@ The position of topics, folding, relationships, comments and the design of the w
 
 ## Callout
 
-A **callout** is a speech bubble on the topic for short remarks. Callouts get their own space in the layout and never cover other topics.
+A **callout** is a speech bubble on the topic for short remarks. Callouts get their own space in the layout and never cover other topics. In Word, Excel, HTML and Markdown the text appears below the topic, in PowerPoint in the speaker notes; the same goes for the label of a summary.
 
 ## Table
 

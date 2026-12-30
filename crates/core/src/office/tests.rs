@@ -327,3 +327,39 @@ fn docx_indents_what_belongs_to_a_list_item() {
     assert!(xml.contains("<w:tblInd w:w=\"1440\" w:type=\"dxa\"/>"));
     assert!(before(">https://example.org<").contains("<w:ind w:left=\"1440\"/>"));
 }
+
+/// Was auf der Map neben einem Punkt steht, geht in keinem Dokument verloren, das ihn beschreibt.
+#[test]
+fn callouts_and_summaries_reach_every_document() {
+    let (mut m, a, u, _) = talk();
+    m.nodes[a].summary = Some("Fazit & Ende".into());
+    m.nodes[u].callout = Some("Achtung".into());
+    let pages = pptx(&m, None).unwrap();
+    for (what, text) in [
+        ("Word", part(&docx(&m).unwrap(), "word/document.xml")),
+        ("PowerPoint", part(&pages, "ppt/notesSlides/notesSlide2.xml")),
+        ("Excel", part(&xlsx(&m).unwrap(), "xl/worksheets/sheet1.xml")),
+        ("HTML", crate::export::html(&m).replace("</b>", "")),
+        ("Markdown", crate::export::markdown(&m).replace('&', "&amp;")),
+    ] {
+        for t in ["Zusammenfassung: Fazit &amp; Ende", "Callout: Achtung"] {
+            assert!(text.contains(t), "{what}: {t}");
+        }
+    }
+}
+
+#[test]
+fn pptx_shows_every_level_and_no_empty_slide_before_a_table() {
+    let (mut m, _, u, b) = talk();
+    let mut cur = u;
+    for i in 0..9 {
+        cur = m.add_child(cur, &format!("Tiefe {i}"));
+    }
+    let mut t = crate::table::Table::new(2, 2);
+    t.cells[0][0] = "Zelle".into();
+    t.store(&mut m.nodes[b]);
+    let f = pptx(&m, None).unwrap();
+    assert!((0..9).all(|i| part(&f, "ppt/slides/slide2.xml").contains(&format!("<a:t>Tiefe {i}</a:t>"))));
+    let last = part(&f, "ppt/slides/slide3.xml");
+    assert!(last.contains("<a:t>Risiken</a:t>") && last.contains("<a:t>Zelle</a:t>") && !has(&f, "ppt/slides/slide4.xml"));
+}

@@ -207,9 +207,9 @@ fn put_progress(s: &mut Sheet, book: &mut Book, r: usize, c: usize, n: &Node, st
     }
 }
 
-/// Kommentare, Anhänge und eigene Attribute in einer Zelle.
+/// Beschriftungen, Kommentare, Anhänge und eigene Attribute in einer Zelle.
 fn rest(n: &Node) -> String {
-    crate::export::rest(n, false).into_iter().map(|(k, v)| format!("{}: {v}", crate::export::named(k))).collect::<Vec<_>>().join("\n")
+    crate::export::below(n, false).into_iter().map(|(k, v)| format!("{}: {v}", crate::export::named(k))).collect::<Vec<_>>().join("\n")
 }
 
 /// Zahlenformate: die Datumsformate zeigt jedes Excel in seiner Sprache an.

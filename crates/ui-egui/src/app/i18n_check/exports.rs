@@ -37,6 +37,8 @@ fn plan() -> Session {
         m.nodes[id].note = "Zeta".into();
         m.nodes[id].icons.push("full-1".into());
     }
+    m.nodes[a].summary = Some("Eta".into());
+    m.nodes[c].callout = Some("Theta".into());
     let mut s = Session::new(m);
     s.execute("task.link", serde_json::json!({"from": b, "to": c, "lag": 1})).unwrap();
     s.execute("task.keepPlan", serde_json::json!({})).unwrap();

@@ -23,7 +23,9 @@ pub(super) fn sheet(book: &mut Book, map: &Map, plan: Option<&Plan>, tables: &Ha
     for (c, h) in head.iter().enumerate() {
         s.text(book, 1, c, h, &HEAD);
     }
-    s.width(0, 1, 8.0);
+    s.width(0, 0, 8.0);
+    let longest = ids.iter().filter_map(|&i| map.number(i)).map(|n| n.len()).max().unwrap_or(0);
+    s.width(1, 1, (longest as f32 + 2.0).clamp(8.0, 40.0));
     s.width(2, base - 1, 28.0);
     for (k, w) in [44.0, 30.0, 12.0, 12.0, 20.0, 12.0, 20.0, 36.0].into_iter().enumerate() {
         s.width(base + k, base + k, w);
