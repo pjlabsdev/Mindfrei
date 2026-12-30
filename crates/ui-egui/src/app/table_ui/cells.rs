@@ -205,16 +205,6 @@ impl Mindfrei {
         Some(t.cells[a.0..=a.2].iter().map(|r| r[a.1..=a.3].iter().map(quote).collect::<Vec<_>>().join("\t")).collect::<Vec<_>>().join("\n"))
     }
 
-    /// Kopierte Zellen ab der linken oberen Zelle einfügen; die Tabelle wächst bei Bedarf.
-    pub(in crate::app) fn paste_cells(&mut self, text: &str) {
-        let Some((id, a)) = self.cell_range() else { return };
-        let cells = split_cells(text);
-        let size = (cells.len(), cells.iter().map(Vec::len).max().unwrap_or(0));
-        if size.1 > 0 && self.exec("table.paste", json!({"id": id, "row": a.0, "col": a.1, "cells": cells})).is_some() && size != (1, 1) {
-            self.select_cells(id, (a.0, a.1), (a.0 + size.0 - 1, a.1 + size.1 - 1));
-        }
-    }
-
     /// Rücktaste mit markierten Zellen: ganze Tabelle, Zeilen oder Spalten löschen, sonst nachfragen.
     pub(super) fn remove_cells(&mut self) {
         let Some((id, a)) = self.cell_range() else { return };

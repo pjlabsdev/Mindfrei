@@ -32,10 +32,9 @@ impl Mindfrei {
             "font.smallerPt" => self.cells_or(id, "table.fontStep", json!({"delta": -1, "points": true}), gates::SMALLEST),
             "format.clearChar" => self.cells_or(id, "table.format", json!({"clear": true}), gates::PLAIN),
             "edit.copy" | "edit.cut" => {
-                let Some(t) = self.cells_text() else { return true };
-                self.last_copy = t.clone();
-                self.pending_copy = Some(t);
-                self.s.clipboard = None;
+                if !self.copy_cells() {
+                    return true;
+                }
                 // geht das Leeren nicht (gesperrt), sagt der Hinweis es; kopiert ist trotzdem
                 if id == "edit.copy" || self.exec_cells("table.clear", json!({})).is_some() {
                     self.status = if id == "edit.cut" { "Ausgeschnitten" } else { "Kopiert" }.into();

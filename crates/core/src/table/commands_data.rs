@@ -12,6 +12,14 @@ fn rows_param(p: &Json) -> Result<Vec<Vec<String>>> {
     str_param(p, "text").map(|t| t.trim_end_matches(['\r', '\n']).lines().map(|l| l.split('\t').map(String::from).collect()).collect()).ok_or_else(|| "`cells` oder `text` fehlt".into())
 }
 
+/// Zellen zum Einfügen und, wenn es mitkommen soll, ihr Aussehen.
+fn pasted(p: &Json) -> Result<(Vec<Vec<String>>, Option<TableFmt>)> {
+    if let Some(t) = str_param(p, "html").and_then(crate::engine::html_table) {
+        return Ok((t.cells, (p["format"] != json!(false)).then_some(t.fmt)));
+    }
+    Ok((rows_param(p)?, str_param(p, "format").map(TableFmt::decode)))
+}
+
 pub(super) fn specs() -> Vec<CommandSpec> {
     vec![
         CommandSpec {
@@ -36,15 +44,18 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             label: "Zellen einfügen und füllen",
             menu: &["Tabelle"],
             shortcut: None,
-            params: "{id|path|find?, row, col, cells: [[Text]] | text: Zellen durch Tab, Zeilen durch Zeilenumbruch} – füllt ab dieser Zelle, die Tabelle wächst bei Bedarf",
+            params: "{id|path|find?, row, col, cells: [[Text]] | text: Zellen durch Tab, Zeilen durch Zeilenumbruch | html: Tabelle, format?: Aussehen der Zellen als Kurzform wie `tableFormat`, bei html: false = ohne} – füllt ab dieser Zelle, die Tabelle wächst bei Bedarf",
             enabled: always,
             undoable: true,
             run: |s, p| {
                 let (row, col) = (need(p, "row")?, need(p, "col")?);
-                let cells = rows_param(p)?;
+                let from = pasted(p)?;
                 with_table(s, p, |t| {
                     t.check_cell(row, col)?;
-                    t.paste(row, col, &cells)?;
+                    match &from {
+                        (cells, Some(fmt)) => t.paste_part(row, col, &Table { cells: cells.clone(), fmt: fmt.clone() })?,
+                        (cells, None) => t.paste(row, col, cells)?,
+                    }
                     Ok(json!({"rows": t.rows(), "cols": t.cols()}))
                 })
             },

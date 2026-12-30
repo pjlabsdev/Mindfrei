@@ -14,6 +14,7 @@ mod canvas;
 pub(in crate::app) mod cells;
 mod dialogs;
 mod dialogs_text;
+mod clip;
 mod draw_tool;
 mod editor;
 mod insert_menu;
