@@ -70,6 +70,57 @@ pub enum LineShape {
     Elbow,
 }
 
+/// Seiten eines Punkts, an denen eine Beziehung fest ansetzen kann: links, rechts, oben, unten.
+pub const SIDES: [&str; 4] = ["left", "right", "top", "bottom"];
+
+/// Liniensprung: Wie eine Beziehung über eine andere hinweggeht, die sie kreuzt.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+pub enum Jump {
+    #[default]
+    None,
+    Arc,
+    Gap,
+}
+
+impl Jump {
+    pub fn id(self) -> &'static str {
+        match self {
+            Jump::None => "none",
+            Jump::Arc => "arc",
+            Jump::Gap => "gap",
+        }
+    }
+    pub fn parse(s: &str) -> Option<Jump> {
+        [Jump::None, Jump::Arc, Jump::Gap].into_iter().find(|j| j.id() == s.trim())
+    }
+}
+
+/// Wegpunkte einer Beziehung, je gemessen von der Mitte zwischen ihren beiden Punkten.
+#[derive(Clone, Copy, Debug, PartialEq, Default)]
+pub struct Via {
+    len: u8,
+    at: [(f32, f32); Via::MAX],
+}
+
+impl Via {
+    pub const MAX: usize = 8;
+    /// Höchstens `MAX` endliche Punkte aus `points`.
+    pub fn new(points: impl IntoIterator<Item = (f32, f32)>) -> Via {
+        let mut v = Via::default();
+        for (x, y) in points.into_iter().filter(|p| p.0.is_finite() && p.1.is_finite()).take(Via::MAX) {
+            v.at[usize::from(v.len)] = (x.clamp(-1e6, 1e6), y.clamp(-1e6, 1e6));
+            v.len += 1;
+        }
+        v
+    }
+    pub fn points(&self) -> &[(f32, f32)] {
+        &self.at[..usize::from(self.len)]
+    }
+    pub fn is_empty(&self) -> bool {
+        self.len == 0
+    }
+}
+
 /// Aussehen einer Beziehungslinie.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ArrowLook {
@@ -86,11 +137,16 @@ pub struct ArrowLook {
     pub back: bool,
     /// Fett, kursiv, unterstrichen der Beschriftung
     pub text: crate::textfmt::TextFmt,
+    /// Feste Ansatzseite am Anfang und am Ende (Stelle in `SIDES`), sonst wählt die Führung
+    pub sides: [Option<u8>; 2],
+    /// Wegpunkte, durch die die Linie läuft
+    pub via: Via,
+    pub jump: Jump,
 }
 
 impl Default for ArrowLook {
     fn default() -> Self {
-        ArrowLook { shape: LineShape::Curve, dash: Dash::Dash, start: false, end: true, width: 1.6, label_at: 0.5, mid: 0.0, back: false, text: Default::default() }
+        ArrowLook { shape: LineShape::Curve, dash: Dash::Dash, start: false, end: true, width: 1.6, label_at: 0.5, mid: 0.0, back: false, text: Default::default(), sides: [None; 2], via: Via::default(), jump: Jump::None }
     }
 }
 
@@ -118,6 +174,10 @@ impl ArrowLook {
                 "mid" => l.mid = v.trim().parse::<f32>().ok().filter(|x| x.is_finite()).unwrap_or(0.0).clamp(-100_000.0, 100_000.0),
                 "back" => l.back = v.trim() == "true",
                 "text" => l.text = crate::textfmt::TextFmt::decode(v),
+                "fromSide" => l.sides[0] = side_of(v),
+                "toSide" => l.sides[1] = side_of(v),
+                "via" => l.via = Via::new(v.split('/').filter_map(|p| p.split_once(',')).filter_map(|(x, y)| Some((x.trim().parse().ok()?, y.trim().parse().ok()?)))),
+                "jump" => l.jump = Jump::parse(v).unwrap_or_default(),
                 _ => {}
             }
         }
@@ -142,8 +202,24 @@ impl ArrowLook {
         if self.text != Default::default() {
             out.push_str(&format!(";text={}", self.text.encode()));
         }
+        for (key, side) in ["fromSide", "toSide"].into_iter().zip(self.sides) {
+            if let Some(s) = side.and_then(|s| SIDES.get(usize::from(s))) {
+                out.push_str(&format!(";{key}={s}"));
+            }
+        }
+        if !self.via.is_empty() {
+            let points: Vec<String> = self.via.points().iter().map(|p| format!("{},{}", p.0, p.1)).collect();
+            out.push_str(&format!(";via={}", points.join("/")));
+        }
+        if self.jump != Jump::None {
+            out.push_str(&format!(";jump={}", self.jump.id()));
+        }
         out
     }
+}
+
+fn side_of(v: &str) -> Option<u8> {
+    SIDES.iter().position(|s| *s == v.trim()).map(|k| k as u8)
 }
 
 /// Aussehen aus den Freeplane-Attributen einer `arrowlink`; None, wenn alles Standard ist.
@@ -197,7 +273,7 @@ pub fn specs() -> Vec<CommandSpec> {
             label: "Beziehung gestalten",
             menu: &["Format", "Beziehung"],
             shortcut: None,
-            params: "{index?: number, indices?: [number] (sonst alle), shape?: curve|straight|elbow, dash?: solid|dash|dot, start?: bool (Pfeil am Anfang), end?: bool (Pfeil am Ende), width?: 0.5–8, labelAt?: 0–1 (Lage der Beschriftung entlang der Linie), mid?: number (Versatz des Mittelstücks einer gewinkelten Linie), back?: bool (hinter Themen und Text statt davor), reset?: bool (Aussehen und Farbe wie im Design; Ebene und Verlauf bleiben)}",
+            params: "{index?: number, indices?: [number] (sonst alle), shape?: curve|straight|elbow, dash?: solid|dash|dot, start?: bool (Pfeil am Anfang), end?: bool (Pfeil am Ende), width?: 0.5–8, labelAt?: 0–1 (Lage der Beschriftung entlang der Linie), mid?: number (Versatz des Mittelstücks einer gewinkelten Linie), back?: bool (hinter Themen und Text statt davor), fromSide?: auto|left|right|top|bottom (Ansatzseite am Anfang), toSide?: wie fromSide (am Ende), via?: [[x, y]]|null (bis 8 Wegpunkte, je gemessen von der Mitte zwischen beiden Punkten; hebt eine Biegung von Hand auf), jump?: none|arc|gap (Sprung über gekreuzte Beziehungen), reset?: bool (Aussehen und Farbe wie im Design; Ebene und Verlauf bleiben)}",
             enabled: always,
             undoable: true,
             run: |s, p| {
@@ -216,6 +292,27 @@ pub fn specs() -> Vec<CommandSpec> {
                     Some("straight") => Some(LineShape::Straight),
                     Some("elbow") => Some(LineShape::Elbow),
                     Some(x) => return Err(format!("shape: curve, straight oder elbow, nicht „{x}“")),
+                };
+                let mut sides = [None; 2];
+                for (k, key) in ["fromSide", "toSide"].into_iter().enumerate() {
+                    sides[k] = match str_param(p, key) {
+                        None => None,
+                        Some("auto") => Some(None),
+                        Some(x) => Some(Some(side_of(x).ok_or_else(|| format!("{key}: auto, left, right, top oder bottom, nicht „{x}“"))?)),
+                    };
+                }
+                let jump = str_param(p, "jump").map(|v| Jump::parse(v).ok_or("jump: none, arc oder gap")).transpose()?;
+                let via = match p.get("via") {
+                    None => None,
+                    Some(Json::Null) => Some(Via::default()),
+                    Some(v) => {
+                        let list = v.as_array().ok_or("via: Liste von [x, y]")?;
+                        let points: Vec<(f32, f32)> = list.iter().filter_map(|p| Some((p.get(0)?.as_f64()? as f32, p.get(1)?.as_f64()? as f32))).collect();
+                        if points.len() != list.len() || points.len() > Via::MAX {
+                            return Err(format!("via: höchstens {} Punkte [x, y]", Via::MAX));
+                        }
+                        Some(Via::new(points))
+                    }
                 };
                 let dash = str_param(p, "dash").map(|v| Dash::parse(v).ok_or("dash: solid, dash oder dot")).transpose()?;
                 for i in idx {
@@ -249,6 +346,20 @@ pub fn specs() -> Vec<CommandSpec> {
                     }
                     if let Some(w) = p.get("width").and_then(Json::as_f64) {
                         l.width = (w as f32).clamp(0.5, 8.0);
+                    }
+                    for k in 0..2 {
+                        if let Some(side) = sides[k] {
+                            l.sides[k] = side;
+                        }
+                    }
+                    if let Some(j) = jump {
+                        l.jump = j;
+                    }
+                    if let Some(v) = via {
+                        l.via = v;
+                        if !v.is_empty() {
+                            a.bend = None;
+                        }
                     }
                     a.look = (l != ArrowLook::default()).then(|| l.encode());
                 }

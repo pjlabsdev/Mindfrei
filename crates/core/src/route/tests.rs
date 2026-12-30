@@ -309,7 +309,7 @@ fn border() {
 /// Einfacher Bogen zwischen zwei Punkten ohne Hindernisse.
 fn default_arrow(a: Rect, b: Rect, busy_a: [bool; 4], busy_b: [bool; 4]) -> Curve {
     use crate::router::{connect, End, Scene};
-    let end = |rect, busy, gap| End { rect, busy, used: Vec::new(), gap, round: false, corner: 0.0 };
+    let end = |rect, busy, gap| End { rect, busy, used: Vec::new(), gap, round: false, corner: 0.0, fixed: None };
     connect(&Scene { rects: &[], frames: &[], lines: &[] }, &end(a, busy_a, 0.0), &end(b, busy_b, 4.0), true).unwrap()[0]
 }
 
@@ -435,4 +435,42 @@ fn straight_and_elbow_relations_avoid_topics() {
         }
         assert!(shape == LineShape::Elbow || path.len() == 1);
     }
+}
+
+/// Wegpunkte, feste Ansatzseiten und Liniensprung: per Befehl gesetzt, gespeichert und geführt.
+#[test]
+fn waypoints_and_fixed_sides_are_followed() {
+    use crate::engine::Session;
+    use crate::look::{ArrowLook, Jump};
+    let mut s = Session::new(Map::new("Projekt"));
+    let a = s.map.add_child(s.map.root, "Planung");
+    let b = s.map.add_child(s.map.root, "Umsetzung");
+    s.map.arrows = vec![crate::model::Arrow { from: a, to: b, label: String::new(), color: None, bend: Some([(10.0, 80.0), (10.0, 80.0)]), look: None }];
+    let measure = |_: NodeId, _: usize| (100.0, 26.0);
+    let layout = |m: &Map| crate::layout::compute(m, crate::model::LayoutKind::Mindmap, &measure);
+    for shape in ["curve", "straight", "elbow"] {
+        s.execute("arrow.style", serde_json::json!({"index": 0, "shape": shape, "via": [[0.0, 150.0], [60.0, 190.0]], "fromSide": "bottom", "toSide": "top", "jump": "arc"})).unwrap();
+        let look = ArrowLook::of(&s.map.arrows[0]);
+        assert_eq!((look.sides, look.jump, look.via.points().len()), ([Some(3), Some(2)], Jump::Arc, 2));
+        assert!(s.map.arrows[0].bend.is_none(), "Wegpunkte heben die Biegung auf");
+        assert_eq!(ArrowLook::decode(&look.encode()), look);
+        let l = layout(&s.map);
+        let path = arrow_path(&l, 0).unwrap();
+        let o = via_origin(&l, &s.map, 0).unwrap();
+        for p in [(o.0, o.1 + 150.0), (o.0 + 60.0, o.1 + 190.0)] {
+            assert!(path.iter().any(|c| sample(c, 100).iter().any(|q| (q.0 - p.0).abs() < 1.5 && (q.1 - p.1).abs() < 1.5)), "{shape}: {p:?} {path:?}");
+        }
+        let (from, to) = (l.get(a).unwrap().rect, l.get(b).unwrap().rect);
+        assert!((path[0][0].1 - from.bottom()).abs() < 1.0, "{shape}: unten hinaus");
+        assert!((path[path.len() - 1][3].1 - (to.y - 4.0)).abs() < 1.0, "{shape}: oben hinein");
+    }
+    // ohne Wegpunkte gilt die Seite auch für die Wegsuche
+    for shape in ["curve", "straight", "elbow"] {
+        s.execute("arrow.style", serde_json::json!({"index": 0, "shape": shape, "via": null, "fromSide": "top", "toSide": "auto"})).unwrap();
+        let l = layout(&s.map);
+        let from = l.get(a).unwrap().rect;
+        assert!((arrow_path(&l, 0).unwrap()[0][0].1 - from.y).abs() < 1.0, "{shape}");
+    }
+    assert!(s.execute("arrow.style", serde_json::json!({"fromSide": "vorn"})).is_err());
+    assert!(s.execute("arrow.style", serde_json::json!({"via": [[1.0]]})).is_err());
 }

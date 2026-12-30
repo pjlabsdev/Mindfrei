@@ -81,7 +81,9 @@ impl Mindfrei {
                 let path = self.last_layout.as_ref().and_then(|l| mindfrei_core::route::arrow_path(l, i));
                 let corners: Vec<Pos2> = path.map(|p| p.first().map(|c| c[0]).into_iter().chain(p.iter().map(|c| c[3])).map(|(x, y)| egui::pos2(x, y)).collect()).unwrap_or_default();
                 self.drag_mid = draw::elbow_offset(&corners).unwrap_or(0.0);
-                self.drag_part = Some((i, part, look, pos));
+                // Wegpunkte folgen vom ersten Bildpunkt an, nicht erst ab der Schwelle zum Ziehen
+                let from = resp.ctx.input(|inp| inp.pointer.press_origin()).filter(|_| matches!(part, draw::ArrowPart::Via(_))).unwrap_or(pos);
+                self.drag_part = Some((i, part, look, from));
             }
         }
         let Some((i, part, old, start)) = self.drag_part.clone() else { return };
@@ -99,9 +101,14 @@ impl Mindfrei {
                 }
                 // ausgehend von der Lage, die das Mittelstück beim Anfassen hatte
                 draw::ArrowPart::Mid => lk.mid = self.drag_mid + (pos.x - start.x) / z.max(0.01),
+                draw::ArrowPart::Via(k) => {
+                    let by = (pos - start) / z.max(0.01);
+                    let moved = lk.via.points().iter().enumerate().map(|(n, p)| if n == usize::from(k) { (p.0 + by.x, p.1 + by.y) } else { *p });
+                    lk.via = mindfrei_core::look::Via::new(moved);
+                }
                 draw::ArrowPart::From | draw::ArrowPart::To => {}
             }
-            if matches!(part, draw::ArrowPart::Label | draw::ArrowPart::Mid) {
+            if matches!(part, draw::ArrowPart::Label | draw::ArrowPart::Mid | draw::ArrowPart::Via(_)) {
                 self.s.map.arrows[i].look = Some(lk.encode());
             }
             self.drag_part_pos = Some(pos);
@@ -111,6 +118,13 @@ impl Mindfrei {
             self.drag_part_pos = None;
             let now = std::mem::replace(&mut self.s.map.arrows[i].look, old.clone());
             match part {
+                draw::ArrowPart::Via(_) => {
+                    if now != old {
+                        let lk = mindfrei_core::look::ArrowLook::decode(now.as_deref().unwrap_or(""));
+                        let via: Vec<[f32; 2]> = lk.via.points().iter().map(|p| [p.0, p.1]).collect();
+                        self.exec("arrow.style", json!({"index": i, "via": via}));
+                    }
+                }
                 draw::ArrowPart::Label | draw::ArrowPart::Mid => {
                     if now != old {
                         let lk = mindfrei_core::look::ArrowLook::decode(now.as_deref().unwrap_or(""));

@@ -350,6 +350,8 @@ pub enum ArrowPart {
     From,
     To,
     Mid,
+    /// Wegpunkt mit seiner Nummer
+    Via(u8),
 }
 
 /// Biegepunkt in der Mitte einer Linie.

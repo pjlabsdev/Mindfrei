@@ -280,9 +280,11 @@ impl Scene<'_> {
             if self.clip.is_some_and(|c| !c.expand(reach).intersects(Rect::from_points(&pts)) && label.is_none_or(|l| !c.intersects(l))) {
                 continue;
             }
-            match lk.dash {
-                mindfrei_core::look::Dash::Dash => pen.polyline(&pts, w, col, true),
-                d => dashed_polyline(pen, &pts, w, col, d.pattern(w)),
+            for piece in self.hops(i, &lk, &pts) {
+                match lk.dash {
+                    mindfrei_core::look::Dash::Dash => pen.polyline(&piece, w, col, true),
+                    d => dashed_polyline(pen, &piece, w, col, d.pattern(w)),
+                }
             }
             let s = (6.0 + 2.0 * lk.width) * z.sqrt();
             let n = pts.len();
@@ -301,6 +303,22 @@ impl Scene<'_> {
                 self.label_text(pen, r.center(), Align2::CENTER_CENTER, &a.label, size, lk.text, self.theme.text);
             }
         }
+    }
+
+    /// Linienzug der Beziehung `i`, mit Liniensprung in Stücken. Springen beide an einer Kreuzung,
+    /// springt die spätere.
+    fn hops(&self, i: usize, lk: &mindfrei_core::look::ArrowLook, pts: &[Pos2]) -> Vec<Vec<Pos2>> {
+        use mindfrei_core::look::{ArrowLook, Jump};
+        if lk.jump == Jump::None {
+            return vec![pts.to_vec()];
+        }
+        let around = Rect::from_points(pts);
+        let others: Vec<Vec<Pos2>> = self.map.arrows.iter().enumerate()
+            .filter(|&(j, a)| j != i && (j < i || ArrowLook::of(a).jump == Jump::None))
+            .filter_map(|(j, a)| Some(arrow_points(&self.arrow_path(j)?, &ArrowLook::of(a), self.z)))
+            .filter(|o| Rect::from_points(o).intersects(around))
+            .collect();
+        jumps::hop(pts, &others, 6.0 * self.z, lk.jump)
     }
 
     /// Kasten der Beschriftung einer Beziehung auf ihrem Linienzug `pts`.

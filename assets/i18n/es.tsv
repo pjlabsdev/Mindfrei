@@ -7176,3 +7176,27 @@ Satz auswählen	Seleccionar la frase
 ⇧⌘− beim Bearbeiten	⇧⌘− al editar
 ⇧⌘Leertaste / ⇧⌘− beim Bearbeiten	⇧⌘Espacio / ⇧⌘− al editar
 {} braucht andere Angaben, zum Beispiel {}	{} necesita otros argumentos, por ejemplo {}
+Führung	Trazado
+Ansatz	Anclaje
+Sprung	Salto
+Wegpunkt	Punto de paso
+Lücke	Hueco
+Ansatz Anfang	Lado inicial
+Ansatz Ende	Lado final
+Liniensprung	Salto de línea
+Liniensprung der Beziehung: {}	Salto de línea de la relación: {}
+Einen Punkt setzen, durch den die Linie laufen soll; man zieht ihn mit der Maus	Coloca un punto por el que pase la línea; se arrastra con el ratón
+Seite, an der die Linie am Anfang und am Ende ansetzt	Lado donde se ancla la línea al inicio y al final
+Seite, an der die Linie ansetzt	Lado donde se ancla la línea
+Wie die Linie über eine andere Beziehung hinweggeht, die sie kreuzt	Cómo pasa la línea por encima de otra relación que cruza
+Diese von Hand geführte Linie läuft durch ein Thema.	Esta línea trazada a mano atraviesa un tema.
+Wegpunkt hier hinzufügen	Añadir punto de paso aquí
+Wegpunkt entfernen	Quitar punto de paso
+Wegpunkt hinzufügen	Añadir punto de paso
+Beziehung: Wegpunkt hinzufügen	Relación: Añadir punto de paso
+Beziehung: Wegpunkte entfernen	Relación: Quitar puntos de paso
+Mehr als acht Wegpunkte gehen nicht	No se admiten más de ocho puntos de paso
+Die Linie hat keine Wegpunkte	La línea no tiene puntos de paso
+{}: auto, left, right, top oder bottom, nicht „{}“	{}: auto, left, right, top o bottom, no «{}»
+Ansatz der Beziehung	Anclaje de la relación
+Liniensprung der Beziehung	Salto de línea de la relación

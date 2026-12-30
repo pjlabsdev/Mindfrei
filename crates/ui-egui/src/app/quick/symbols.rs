@@ -35,7 +35,7 @@ fn menu_icon(id: &str) -> Option<Icon> {
         "topicEffects" => Icon::Shadow,
         "topicSize" | "fieldWidth" => Icon::TopicSize,
         "branchLine" | "line" => Icon::LineCurve,
-        "relationShape" | "relationWidth" => Icon::Relation,
+        "relationShape" | "relationWidth" | "relationSide" | "relationJump" => Icon::Relation,
         "relationColor" => Icon::PenColor,
         "designs" => Icon::Design,
         "colors" => Icon::ThemeColors,

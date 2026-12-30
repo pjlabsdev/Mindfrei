@@ -2,7 +2,7 @@
 
 use super::*;
 
-pub(super) fn bezier_points(p: [Pos2; 4], n: usize) -> Vec<Pos2> {
+pub fn bezier_points(p: [Pos2; 4], n: usize) -> Vec<Pos2> {
     (0..=n)
         .map(|i| {
             let t = i as f32 / n as f32;

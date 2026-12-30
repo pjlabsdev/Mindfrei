@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::look::{ArrowLook, LineShape};
-use crate::router::{connect, elbow, score, sketch, stepped, straight, End, Scene};
+use crate::router::{connect, elbow, score, sketch, stepped, straight, through, End, Scene, NORMALS};
 
 /// Weg vorläufig mit seinen Enden mitziehen: jeder Ziehpunkt bewegt sich wie die Stelle auf dem
 /// alten Rechteck, an der der Weg beginnt bzw. endet – dazwischen anteilig nach der Weglänge.
@@ -141,10 +141,11 @@ pub(super) fn route_arrow(layout: &Layout, map: &Map, drawn: &[Drawn], others: &
         }
     }
     let round = matches!(layout.kind, crate::model::LayoutKind::Bubble);
-    let from = End { rect: pa.rect, busy: busy_sides(layout, map, ia), used: used_a, gap: 0.0, round, corner: corner(map, pa) };
-    let to = End { rect: pb.rect, busy: busy_sides(layout, map, ib), used: used_b, gap: 4.0, round, corner: corner(map, pb) };
-    let scene = Scene { rects: &rects, frames: &frames, lines: &lines };
     let look = ArrowLook::of(a);
+    let side = |k: usize| look.sides[k].map(usize::from);
+    let from = End { fixed: side(0), rect: pa.rect, busy: busy_sides(layout, map, ia), used: used_a, gap: 0.0, round, corner: corner(map, pa) };
+    let to = End { fixed: side(1), rect: pb.rect, busy: busy_sides(layout, map, ib), used: used_b, gap: 4.0, round, corner: corner(map, pb) };
+    let scene = Scene { rects: &rects, frames: &frames, lines: &lines };
     // von Hand gebogene Beziehungen bleiben, wie sie waren
     match look.shape {
         LineShape::Straight if a.bend.is_none() => return straight(&scene, &from, &to),
@@ -179,11 +180,12 @@ fn corner(map: &Map, p: &crate::layout::Placed) -> f32 {
 pub(super) fn sketch_arrow(layout: &Layout, map: &Map, i: usize) -> Option<Path> {
     let (ia, ib) = arrow_ends(layout, map, &map.arrows[i])?;
     let round = matches!(layout.kind, crate::model::LayoutKind::Bubble);
-    let end = |id, gap| {
+    let sides = ArrowLook::of(&map.arrows[i]).sides;
+    let end = |id, gap, k: usize| {
         let p = layout.get(id)?;
-        Some(End { rect: p.rect, busy: busy_sides(layout, map, id), used: Vec::new(), gap, round, corner: corner(map, p) })
+        Some(End { fixed: sides[k].map(usize::from), rect: p.rect, busy: busy_sides(layout, map, id), used: Vec::new(), gap, round, corner: corner(map, p) })
     };
-    shaped(&map.arrows[i], sketch(&end(ia, 0.0)?, &end(ib, 4.0)?)?)
+    shaped(&map.arrows[i], sketch(&end(ia, 0.0, 0)?, &end(ib, 4.0, 1)?)?)
 }
 
 /// Weg einer Beziehung (Weltkoordinaten), wie ihn die Anordnung berechnet hat.
@@ -269,6 +271,37 @@ pub(super) fn side_toward(r: Rect, p: P) -> P {
     } else {
         (0.0, dy.signum())
     }
+}
+
+/// Von Hand geführte Beziehung: durch ihre Wegpunkte oder mit ihren Ziehpunkten gebogen.
+pub(super) fn hand_arrow(layout: &Layout, map: &Map, i: usize) -> Option<Path> {
+    let look = ArrowLook::of(map.arrows.get(i)?);
+    if look.via.is_empty() {
+        return bent_arrow(layout, map, i);
+    }
+    via_arrow(layout, map, i, &look)
+}
+
+/// Mitte zwischen den beiden Punkten einer Beziehung: Von dort aus zählen ihre Wegpunkte.
+pub fn via_origin(layout: &Layout, map: &Map, i: usize) -> Option<P> {
+    let (from, to) = arrow_ends(layout, map, map.arrows.get(i)?)?;
+    let (a, b) = (layout.get(from)?.rect.center(), layout.get(to)?.rect.center());
+    Some(((a.0 + b.0) / 2.0, (a.1 + b.1) / 2.0))
+}
+
+/// Weg durch die Wegpunkte, in der Form der Beziehung.
+fn via_arrow(layout: &Layout, map: &Map, i: usize, look: &ArrowLook) -> Option<Path> {
+    let (from, to) = arrow_ends(layout, map, &map.arrows[i])?;
+    let (ra, rb) = (layout.get(from)?.rect, layout.get(to)?.rect);
+    let origin = via_origin(layout, map, i)?;
+    let via: Vec<P> = look.via.points().iter().map(|p| (origin.0 + p.0, origin.1 + p.1)).collect();
+    let (first, last) = (*via.first()?, *via.last()?);
+    let side = |k: usize, r: Rect, toward: P| look.sides[k].map(usize::from).map_or_else(|| side_toward(r, toward), |s| NORMALS[s]);
+    let (na, nb) = (side(0, ra, first), side(1, rb, last));
+    let mut pts = vec![port(ra, na, first, 0.0)];
+    pts.extend(via);
+    pts.push(port(rb, nb, last, 4.0));
+    Some(through(&pts, na, nb, look.shape))
 }
 
 /// Von Hand gebogene Beziehung.

@@ -33,7 +33,8 @@ impl Mindfrei {
         match what {
             "front" => gate(ArrowLook::of(a).back, "Die Linie liegt schon im Vordergrund"),
             "back" => gate(!ArrowLook::of(a).back, "Die Linie liegt schon im Hintergrund"),
-            "resetBend" => gate(a.bend.is_some(), "Die Linie ist nicht von Hand gebogen"),
+            "resetBend" => gate(a.bend.is_some() || !ArrowLook::of(a).via.is_empty(), "Die Linie ist nicht von Hand gebogen"),
+            "waypointClear" => gate(!ArrowLook::of(a).via.is_empty(), "Die Linie hat keine Wegpunkte"),
             _ => Gate::OPEN,
         }
     }

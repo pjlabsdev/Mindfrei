@@ -244,6 +244,21 @@ impl Mindfrei {
             self.context_run(ui, icon, label, id);
         }
         ui.separator();
+        // Wegpunkt an der angeklickten Stelle, oder den angeklickten entfernen
+        match self.waypoint_near(i, self.ctx_world, 10.0) {
+            Some(n) => {
+                if icon_item(ui, Icon::Delete, "Wegpunkt entfernen", true).clicked() {
+                    self.remove_waypoint(i, n);
+                    ui.close();
+                }
+            }
+            None => {
+                if icon_item(ui, Icon::LineElbow, "Wegpunkt hier hinzufügen", true).clicked() {
+                    self.add_waypoint(i, Some(self.ctx_world));
+                    ui.close();
+                }
+            }
+        }
         self.context_run(ui, Icon::ResetLine, "Linienform zurücksetzen", "arrow.resetBend");
         if icon_item(ui, Icon::LineSwap, "Beziehung umkehren", true).clicked() {
             self.reverse_arrow(i);

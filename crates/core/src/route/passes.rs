@@ -4,7 +4,7 @@ use super::*;
 
 /// Enden, Biegung von Hand und Form (mit Versatz des Mittelstücks) einer Beziehung.
 pub(super) type ArrowIn = Option<(Rect, Rect, Option<Bend>, Shaped)>;
-pub(super) type Shaped = (crate::look::LineShape, f32);
+pub(super) type Shaped = (crate::look::LineShape, f32, [Option<u8>; 2], crate::look::Via);
 
 /// Geführte Beziehungen, je Eintrag wie `map.arrows`.
 pub(super) struct Arrows {
@@ -39,7 +39,8 @@ pub(super) fn route_arrows(layout: &Layout, map: &Map, edges: &[EdgeMemo], prev:
         .map(|a| {
             let (from, to) = arrow_ends(layout, map, a)?;
             let look = crate::look::ArrowLook::of(a);
-            Some((layout.get(from)?.rect, layout.get(to)?.rect, a.bend.filter(|_| (from, to) == (a.from, a.to)), (look.shape, look.mid)))
+            let own = (from, to) == (a.from, a.to);
+            Some((layout.get(from)?.rect, layout.get(to)?.rect, a.bend.filter(|_| own), (look.shape, look.mid, look.sides, look.via)))
         })
         .collect();
     let sketchy = map.arrows.len() * layout.placed.len() > SKETCH_FROM;
@@ -61,8 +62,8 @@ pub(super) fn route_arrows(layout: &Layout, map: &Map, edges: &[EdgeMemo], prev:
         for i in 0..n {
             let own = rounds.last().map(|r| &r[i]);
             let path = inputs[i].and_then(|(ra, rb, bend, form)| {
-                if bend.is_some() {
-                    return bent_arrow(layout, map, i);
+                if bend.is_some() || !form.3.is_empty() {
+                    return hand_arrow(layout, map, i);
                 }
                 // Alten Weg übernehmen, wenn alles, was in ihn einging, gleich geblieben ist
                 if let (Some(pm), Some(old)) = (prev, same_round) {
@@ -123,8 +124,8 @@ fn quick_arrows<'a>(layout: &Layout, map: &Map, inputs: Vec<ArrowIn>, prev: Opti
     let mut interim = false;
     for i in 0..n {
         let path = inputs[i].and_then(|(ra, rb, bend, form)| {
-            if bend.is_some() {
-                return bent_arrow(layout, map, i);
+            if bend.is_some() || !form.3.is_empty() {
+                return hand_arrow(layout, map, i);
             }
             let before = prev.and_then(|pm| {
                 let (oa, ob, obend, was_form) = (*pm.arrow_in.get(i)?)?;

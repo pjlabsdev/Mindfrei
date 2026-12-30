@@ -82,6 +82,24 @@ impl Mindfrei {
                 change = Some(json!({"dash": d}));
             }
         });
+        for (end, (head, key)) in [("Ansatz Anfang", "fromSide"), ("Ansatz Ende", "toSide")].into_iter().enumerate() {
+            row(ui, tr(head), |ui| {
+                let list = ribbon::LINE_SIDES.map(|(label, id)| (id, label));
+                let now = lk.sides[end].map_or("auto", |s| mindfrei_core::look::SIDES[usize::from(s)]);
+                if let Some(side) = choice(ui, key, now, &list, "Seite, an der die Linie ansetzt") {
+                    change = Some(json!({key: side}));
+                }
+            });
+        }
+        row(ui, tr("Liniensprung"), |ui| {
+            let list = ribbon::LINE_JUMPS.map(|(label, id)| (id, label));
+            if let Some(j) = choice(ui, "pj_arrow_jump", lk.jump.id(), &list, "Wie die Linie über eine andere Beziehung hinweggeht, die sie kreuzt") {
+                change = Some(json!({"jump": j}));
+            }
+        });
+        if self.line_through_topic(i) {
+            ui.label(tr("Diese von Hand geführte Linie läuft durch ein Thema."));
+        }
         row(ui, tr("Pfeile"), |ui| {
             for (key, name, on) in [("start", "Anfang", lk.start), ("end", "Ende", lk.end)] {
                 if pane_toggle(ui, on, tr(name)).tip(tr("Pfeilspitze ein- oder ausschalten")).clicked() {

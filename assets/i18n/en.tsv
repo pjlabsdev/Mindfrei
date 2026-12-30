@@ -7176,3 +7176,27 @@ Satz auswählen	Select the sentence
 ⇧⌘− beim Bearbeiten	⇧⌘− while editing
 ⇧⌘Leertaste / ⇧⌘− beim Bearbeiten	⇧⌘Space / ⇧⌘− while editing
 {} braucht andere Angaben, zum Beispiel {}	{} needs different arguments, for example {}
+Führung	Routing
+Ansatz	Attachment
+Sprung	Jump
+Wegpunkt	Waypoint
+Lücke	Gap
+Ansatz Anfang	Start side
+Ansatz Ende	End side
+Liniensprung	Line jump
+Liniensprung der Beziehung: {}	Line jump of the relationship: {}
+Einen Punkt setzen, durch den die Linie laufen soll; man zieht ihn mit der Maus	Set a point the line should pass through; drag it with the mouse
+Seite, an der die Linie am Anfang und am Ende ansetzt	Side where the line attaches at its start and end
+Seite, an der die Linie ansetzt	Side where the line attaches
+Wie die Linie über eine andere Beziehung hinweggeht, die sie kreuzt	How the line passes over another relationship it crosses
+Diese von Hand geführte Linie läuft durch ein Thema.	This hand-routed line runs through a topic.
+Wegpunkt hier hinzufügen	Add waypoint here
+Wegpunkt entfernen	Remove waypoint
+Wegpunkt hinzufügen	Add waypoint
+Beziehung: Wegpunkt hinzufügen	Relationship: Add waypoint
+Beziehung: Wegpunkte entfernen	Relationship: Remove waypoints
+Mehr als acht Wegpunkte gehen nicht	No more than eight waypoints
+Die Linie hat keine Wegpunkte	The line has no waypoints
+{}: auto, left, right, top oder bottom, nicht „{}“	{}: auto, left, right, top or bottom, not “{}”
+Ansatz der Beziehung	Attachment of the relationship
+Liniensprung der Beziehung	Line jump of the relationship

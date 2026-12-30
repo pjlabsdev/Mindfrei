@@ -5,7 +5,7 @@ fn r(x: f32, y: f32, w: f32, h: f32) -> Rect {
 }
 
 fn end(rect: Rect, gap: f32) -> End {
-    End { rect, busy: [false; 4], used: Vec::new(), gap, round: false, corner: 0.0 }
+    End { rect, busy: [false; 4], used: Vec::new(), gap, round: false, corner: 0.0, fixed: None }
 }
 
 fn join(scene: &Scene, from: Rect, to: Rect) -> Option<Path> {

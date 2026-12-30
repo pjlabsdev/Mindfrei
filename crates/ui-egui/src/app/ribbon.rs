@@ -48,7 +48,7 @@ pub(in crate::app) use shrink::*;
 pub(in crate::app) use buttons_map::*;
 pub(in crate::app) use buttons_picture::*;
 pub(in crate::app) use buttons_text::*;
-pub(in crate::app) use tab_line::{line_color_button, line_shape_button, line_width_button, LINE_DASHES, LINE_SHAPES, LINE_WIDTHS};
+pub(in crate::app) use tab_line::{line_color_button, line_jump_button, line_shape_button, line_side_button, line_width_button, LINE_DASHES, LINE_JUMPS, LINE_SHAPES, LINE_SIDES, LINE_WIDTHS};
 use tabs::*;
 use tab_start::*;
 pub use tab_insert::*;
