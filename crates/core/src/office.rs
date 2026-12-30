@@ -9,12 +9,15 @@ use std::io::Write;
 use zip::write::SimpleFileOptions;
 
 mod docx;
+mod language;
 pub(crate) mod letters;
 mod maps;
 mod pptx;
 mod xlsx;
 mod xmind_out;
 pub use docx::*;
+pub(crate) use language::{date, known, language, word};
+pub use language::{set_language, set_words, Words, NAMES};
 pub use pptx::*;
 pub use xlsx::*;
 pub(crate) use xlsx::web_link;

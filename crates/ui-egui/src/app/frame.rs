@@ -163,6 +163,8 @@ impl Mindfrei {
         icons::set_modes(dark, self.canvas_dark());
         #[cfg(not(target_arch = "wasm32"))]
         render::PAPER.set(Some(self.paper_mode()));
+        #[cfg(not(target_arch = "wasm32"))]
+        mindfrei_core::office::set_language(&self.spell_lang());
         // Akzentfarbe: bei Änderung der Einstellung und wenn das Fenster wieder nach vorne kommt
         // (die Farbe im System kann sich inzwischen geändert haben)
         let focused = ctx.input(|i| i.viewport().focused.unwrap_or(true));

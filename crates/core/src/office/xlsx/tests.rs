@@ -173,7 +173,8 @@ fn text_links_and_names_stay_valid() {
     assert_eq!(sheet::cell_text("a\u{1}\u{ffff}<b> _x0041_ _x"), "a&lt;b&gt; _x005F_x0041_ _x");
     assert_eq!(sheet::cell_text(&"😀".repeat(20_000)).encode_utf16().count(), 32_766);
     assert_eq!(sheet::web_link(" https://a.at/x y?q=ä#1 ").as_deref(), Some("https://a.at/x%20y?q=%C3%A4#1"));
-    for bad in ["http://[x", "http://", "https://a.at/#1#2", "mailto:", "javascript:1", "plan.pdf", "http://a:b:c/"] {
+    assert_eq!(sheet::web_link("tel:+43 1").as_deref(), Some("tel:+43%201"));
+    for bad in ["tel:", "tel:abc", "http://[x", "http://", "https://a.at/#1#2", "mailto:", "javascript:1", "plan.pdf", "http://a:b:c/"] {
         assert_eq!(sheet::web_link(bad), None, "{bad}");
     }
     let mut used = Vec::new();

@@ -19,6 +19,12 @@ fn case_cycles_like_word() {
     }
     assert_eq!(seen, ["Angebot Für Bau", "ANGEBOT FÜR BAU", "angebot für bau", "Angebot Für Bau"]);
     assert_eq!(next_case("12 %"), "upper");
+    // „ß“ übersteht die Runde
+    text = "Große Straße".into();
+    for _ in 0..3 {
+        text = crate::engine::change_case(&text, next_case(&text)).unwrap();
+    }
+    assert_eq!(text, "Große Straße".to_string());
 }
 
 #[test]

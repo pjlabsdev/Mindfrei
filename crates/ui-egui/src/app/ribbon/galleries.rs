@@ -8,7 +8,17 @@ pub(in crate::app) const GALLERY_CARD: Vec2 = vec2(124.0, 100.0);
 
 /// Karten einer Galerie in Gruppen, `per` je Zeile, mit Überschriften – gemeinsamer Aufbau von
 /// „Alle Designs“, „Farben“ und „Anordnungen“.
-pub(super) fn gallery_grid<T>(ui: &mut Ui, k: &Tok, id: &str, per: usize, groups: &[(&str, Vec<T>)], mut card: impl FnMut(&mut Ui, &T) -> bool) -> Option<usize> {
+pub(super) fn gallery_grid<T>(ui: &mut Ui, k: &Tok, id: &str, per: usize, groups: &[(&str, Vec<T>)], card: impl FnMut(&mut Ui, &T) -> bool) -> Option<usize> {
+    // Überschrift als graues Band wie in den Galerien von Word
+    let head = |ui: &mut Ui, g: &str, _: usize| {
+        crate::app::sheet_ui::office::band(ui, k, crate::i18n::tr(g));
+        true
+    };
+    folding_grid(ui, id, per, groups, head, card)
+}
+
+/// Wie [`gallery_grid`]; `head` zeichnet die Überschrift und sagt, ob die Gruppe aufgeklappt ist.
+fn folding_grid<T>(ui: &mut Ui, id: &str, per: usize, groups: &[(&str, Vec<T>)], mut head: impl FnMut(&mut Ui, &str, usize) -> bool, mut card: impl FnMut(&mut Ui, &T) -> bool) -> Option<usize> {
     let mut picked = None;
     let mut n = 0;
     // so hoch, wie unter dem Menüband Platz ist: erst dann rollen
@@ -18,10 +28,13 @@ pub(super) fn gallery_grid<T>(ui: &mut Ui, k: &Tok, id: &str, per: usize, groups
             if items.is_empty() {
                 continue;
             }
-            // Überschrift als graues Band wie in den Galerien von Word
             ui.add_space(3.0);
-            crate::app::sheet_ui::office::band(ui, k, crate::i18n::tr(g));
+            let open = head(ui, g, items.len());
             ui.add_space(3.0);
+            if !open {
+                n += items.len();
+                continue;
+            }
             egui::Grid::new((id, *g)).spacing(vec2(6.0, 6.0)).show(ui, |ui| {
                 for (i, it) in items.iter().enumerate() {
                     if card(ui, it) {
@@ -38,16 +51,21 @@ pub(super) fn gallery_grid<T>(ui: &mut Ui, k: &Tok, id: &str, per: usize, groups
     picked
 }
 
-/// „Alle Designs“: gespeicherte Designs, dann die Vorlagen (Kreativ, Business, Projektmanagement, Klassisch).
+/// „Alle Designs“: gespeicherte Designs, dann die Vorlagen in ihren Gruppen (siehe [`design_groups`]).
 pub(super) fn design_gallery(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let designs = crate::theme::designs();
     let cur = app.current_design();
     crate::app::syslook::menu_head(ui, crate::i18n::tr("Designvorlagen"));
     crate::app::own_designs::section(app, ui, k);
     ui.separator();
-    let groups: Vec<(&str, Vec<&crate::theme::Design>)> = ["Kreativ", "Business", "Projektmanagement", "Klassisch"].iter().map(|g| (*g, designs.iter().filter(|d| d.group == *g).collect())).collect();
+    let chosen = mindfrei_core::design_groups::load();
+    design_groups::bar(app, ui, k, &chosen);
+    let groups: Vec<(&str, Vec<&crate::theme::Design>)> = mindfrei_core::design_groups::GROUPS.iter().filter(|g| chosen.shown(g)).map(|g| (*g, designs.iter().filter(|d| d.group == *g).collect())).collect();
     let all: Vec<&crate::theme::Design> = groups.iter().flat_map(|(_, v)| v.iter().copied()).collect();
-    let picked = gallery_grid(ui, k, "designs", 5, &groups, |ui, d| {
+    let app = std::cell::RefCell::new(app);
+    let head = |ui: &mut Ui, g: &str, count: usize| design_groups::head(&mut app.borrow_mut(), ui, k, &chosen, g, count);
+    let picked = folding_grid(ui, "designs", 5, &groups, head, |ui, d| {
+        let app = &mut **app.borrow_mut();
         let r = design_card(app, ui, k, d, cur.as_deref() == Some(d.name), GALLERY_CARD);
         if r.hovered() {
             app.offer_map("style.design", serde_json::json!({"name": d.name}));
@@ -55,7 +73,7 @@ pub(super) fn design_gallery(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         r.clicked()
     });
     if let Some(i) = picked {
-        app.exec("style.design", serde_json::json!({"name": all[i].name}));
+        app.borrow_mut().exec("style.design", serde_json::json!({"name": all[i].name}));
         ui.close();
     }
 }

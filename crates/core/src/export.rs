@@ -9,6 +9,7 @@ mod selection;
 mod targets;
 mod view;
 pub use gantt::{GanttLook, GanttScale, GanttSummary};
+pub(crate) use details::named;
 pub use details::{details, has_details, readable, rest};
 mod sheets;
 pub use sheets::{grid as sheet_grid, SheetPick, PER_SHEET};
@@ -130,8 +131,17 @@ pub fn numbered_path(path: &std::path::Path, i: usize, total: usize) -> std::pat
 /// Nur ungefährliche Link-Schemata nach außen geben (kein javascript: o. Ä.).
 pub fn safe_link(l: &str) -> Option<&str> {
     let low = l.trim().to_ascii_lowercase();
-    let ok = ["http://", "https://", "mailto:", "file:", "#", "./", "../", "/"].iter().any(|p| low.starts_with(p)) || !low.contains(':');
+    let ok = ["http://", "https://", "mailto:", "tel:", "file:", "#", "./", "../", "/"].iter().any(|p| low.starts_with(p)) || !low.contains(':');
     ok.then_some(l.trim())
+}
+
+/// Der Link so, wie ein anderes Programm ihn öffnen kann: „www.beispiel.de“ wäre dort eine Datei neben dem
+/// Dokument und „name@beispiel.de“ auch.
+pub fn href(l: &str) -> Option<String> {
+    match crate::links::address(l) {
+        Some(u) => safe_link(&u).map(String::from),
+        None => safe_link(l).map(String::from),
+    }
 }
 
 pub(crate) fn md_escape(t: &str) -> String {
@@ -169,7 +179,7 @@ pub fn markdown(map: &Map) -> String {
     let root = &map.nodes[map.root];
     fn label(n: &crate::model::Node) -> String {
         let text = md_escape(&n.text.replace('\n', " "));
-        match n.link.as_deref().and_then(safe_link) {
+        match n.link.as_deref().and_then(href) {
             Some(l) if l.contains([' ', '(', ')']) => format!("[{text}](<{l}>)"),
             Some(l) => format!("[{text}]({l})"),
             None => text,
@@ -235,8 +245,8 @@ pub fn opml_pages(maps: &[&Map]) -> String {
         if !n.note.is_empty() {
             s.push_str(&format!(" _note=\"{}\"", escape(&n.note)));
         }
-        if let Some(l) = n.link.as_deref().and_then(safe_link) {
-            s.push_str(&format!(" url=\"{}\"", escape(l)));
+        if let Some(l) = n.link.as_deref().and_then(href) {
+            s.push_str(&format!(" url=\"{}\"", escape(&l)));
         }
         if n.attr(crate::model::TASK_PROGRESS) == Some("100") {
             s.push_str(" _complete=\"true\"");
@@ -279,7 +289,7 @@ fn objects_html(n: &crate::model::Node) -> String {
 
 /// Kommentare, Anhänge und eigene Attribute eines Punkts als HTML.
 fn rest_html(n: &crate::model::Node) -> String {
-    rest(n, false).iter().map(|(k, v)| format!("<div class=\"note\"><b>{}:</b> {}</div>", escape(k), escape(v))).collect()
+    rest(n, false).into_iter().map(|(k, v)| format!("<div class=\"note\"><b>{}:</b> {}</div>", escape(&named(k)), escape(&v))).collect()
 }
 
 pub fn html(map: &Map) -> String {
@@ -287,7 +297,7 @@ pub fn html(map: &Map) -> String {
 }
 
 /// Fußzeile der HTML-Seite.
-pub(crate) const HTML_FOOT: &str = "Erstellt mit Mindfrei";
+const HTML_FOOT: &str = "Erstellt mit Mindfrei";
 
 /// HTML-Seite mit allen angegebenen Mindmap-Seiten untereinander.
 pub fn html_pages(maps: &[&Map]) -> String {
@@ -300,21 +310,22 @@ pub fn html_pages(maps: &[&Map]) -> String {
         .collect();
     let head = escape(&crate::props::DocProps::title_of(map));
     let mut s = format!(
-        "<!DOCTYPE html>\n<html lang=\"de\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>{head}</title>\n{meta}\n<style>\nbody{{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;max-width:860px;margin:40px auto;padding:0 20px;color:#242424;line-height:1.5}}\nh1{{color:#00838a}}details{{margin:2px 0 2px 18px}}summary{{cursor:pointer}}\n.leaf{{margin:2px 0 2px 32px}}.note{{color:#616161;font-size:.92em;margin:2px 0 4px 32px;white-space:pre-wrap}}\n.tag{{background:#ddf4f3;border-radius:8px;padding:0 7px;font-size:.8em;margin-left:6px}}.task{{color:#616161;font-size:.85em;margin-left:8px}}\n</style></head><body>\n<h1{root_anchor}>{root_label}</h1>\n",
+        "<!DOCTYPE html>\n<html lang=\"{lang}\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>{head}</title>\n{meta}\n<style>\nbody{{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;max-width:860px;margin:40px auto;padding:0 20px;color:#242424;line-height:1.5}}\nh1{{color:#00838a}}details{{margin:2px 0 2px 18px}}summary{{cursor:pointer}}\n.leaf{{margin:2px 0 2px 32px}}.note{{color:#616161;font-size:.92em;margin:2px 0 4px 32px;white-space:pre-wrap}}\n.tag{{background:#ddf4f3;border-radius:8px;padding:0 7px;font-size:.8em;margin-left:6px}}.task{{color:#616161;font-size:.85em;margin-left:8px}}\n</style></head><body>\n<h1{root_anchor}>{root_label}</h1>\n",
+        lang = crate::office::language(),
         root_label = label(map, map.root),
         root_anchor = if map.nodes[map.root].uid.is_empty() { String::new() } else { format!(" id=\"{}\"", escape(&map.nodes[map.root].uid)) }
     );
     fn label(map: &Map, id: NodeId) -> String {
         let n = &map.nodes[id];
         let t = crate::office::letters::html(n, &escape(&n.text.replace('\n', " ")), |scale| format!("{scale}em"));
-        let mut out = match n.link.as_deref().and_then(safe_link) {
-            Some(l) => format!("<a href=\"{}\">{t}</a>", escape(l)),
+        let mut out = match n.link.as_deref().and_then(href) {
+            Some(l) => format!("<a href=\"{}\">{t}</a>", escape(&l)),
             None => t,
         };
         for tg in n.tags() {
             out.push_str(&format!("<span class=\"tag\">{}</span>", escape(&tg)));
         }
-        let task: Vec<String> = crate::model::TASK_KEYS.iter().filter_map(|k| n.attr(k).map(|v| format!("{k}: {}", escape(&readable(k, v))))).collect();
+        let task: Vec<String> = crate::model::TASK_KEYS.iter().filter_map(|k| n.attr(k).map(|v| format!("{}: {}", escape(&crate::office::word(k)), escape(&readable(k, v))))).collect();
         if !task.is_empty() {
             out.push_str(&format!("<span class=\"task\">{}</span>", task.join(" · ")));
         }
@@ -350,7 +361,7 @@ pub fn html_pages(maps: &[&Map]) -> String {
         s.push_str(&objects_html(root));
         walk(map, map.root, &mut s);
     }
-    s.push_str(&format!("<p style=\"color:#b0b0b0;font-size:.8em;margin-top:40px\">{HTML_FOOT}</p>\n</body></html>\n"));
+    s.push_str(&format!("<p style=\"color:#b0b0b0;font-size:.8em;margin-top:40px\">{}</p>\n</body></html>\n", escape(&crate::office::word(HTML_FOOT))));
     s
 }
 

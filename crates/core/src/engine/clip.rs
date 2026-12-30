@@ -278,8 +278,8 @@ pub fn outline_html(clips: &[Clip]) -> Option<String> {
         let n = &map.nodes[id];
         out.push_str("<li>");
         // nur Webadressen und E-Mail: andere Ziele gibt es im fremden Dokument nicht
-        let link = n.link.as_deref().filter(|l| ["http://", "https://", "mailto:"].iter().any(|p| l.starts_with(p)));
-        if let Some(l) = link {
+        let link = n.link.as_deref().and_then(crate::links::address).filter(|l| crate::export::safe_link(l).is_some());
+        if let Some(l) = &link {
             out.push_str(&format!("<a href=\"{}\">", esc(l)));
         }
         let text = esc(n.text.trim_end()).replace('\n', "<br>");

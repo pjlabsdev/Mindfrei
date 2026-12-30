@@ -12,6 +12,10 @@ const SIZES: [u32; 5] = [48, 32, 26, 23, 22];
 
 const REL: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
 
+/// Ohne die Angabe 15 öffnet Word das Dokument im Kompatibilitätsmodus.
+const SETTINGS: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:defaultTabStop w:val="708"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>"#;
+
 /// Sammelt den Text des Dokuments und alles, was daneben in eigenen Teilen der Datei steht.
 struct Writer<'a> {
     map: &'a Map,
@@ -20,6 +24,8 @@ struct Writer<'a> {
     /// Kennungen der Punkte, auf die ein Link der Seite führt
     targets: HashSet<&'a str>,
     body: String,
+    /// Einzug der Absätze unter einem Punkt: unter Listenpunkten so weit wie deren Text
+    under: usize,
     pics: Vec<Picture>,
     /// Adressen außerhalb des Dokuments
     links: Vec<String>,
@@ -30,7 +36,11 @@ struct Writer<'a> {
 
 impl<'a> Writer<'a> {
     fn para(&mut self, style: &str, text: &str) {
-        self.body.push_str(&format!("<w:p><w:pPr><w:pStyle w:val=\"{style}\"/></w:pPr>{}</w:p>", run(text)));
+        self.body.push_str(&format!("<w:p><w:pPr><w:pStyle w:val=\"{style}\"/>{}</w:pPr>{}</w:p>", self.indent(), run(text)));
+    }
+
+    fn indent(&self) -> String {
+        if self.under == 0 { String::new() } else { format!("<w:ind w:left=\"{}\"/>", self.under) }
     }
 
     /// Absatz eines Punkts, mit Textmarke für Links dorthin und seinen Kommentaren am Rand. `half`: Größe
@@ -64,7 +74,7 @@ impl<'a> Writer<'a> {
             _ => return self.para("Normal", l),
         };
         let run = format!("<w:r><w:rPr><w:rStyle w:val=\"Hyperlink\"/></w:rPr><w:t xml:space=\"preserve\">{}</w:t></w:r>", x(&text));
-        self.body.push_str(&format!("<w:p><w:pPr><w:pStyle w:val=\"Normal\"/></w:pPr><w:hyperlink {at}>{run}</w:hyperlink></w:p>"));
+        self.body.push_str(&format!("<w:p><w:pPr><w:pStyle w:val=\"Normal\"/>{}</w:pPr><w:hyperlink {at}>{run}</w:hyperlink></w:p>", self.indent()));
     }
 
     /// Notiz, Link, Anhänge und Bild unter dem Punkt.
@@ -77,15 +87,17 @@ impl<'a> Writer<'a> {
             self.link(l);
         }
         let tags = n.tags();
-        let tags = (!tags.is_empty()).then(|| (crate::model::TAGS.to_string(), tags.join(", ")));
-        for (k, v) in tags.into_iter().chain(crate::export::rest(n, false)).filter(|(k, _)| k != crate::model::COMMENT) {
+        let tags = (!tags.is_empty()).then(|| (word(crate::model::TAGS), tags.join(", ")));
+        // Kommentare stehen am Rand
+        let rest = crate::export::rest(n, false).into_iter().filter(|(k, _)| k != crate::model::COMMENT);
+        for (k, v) in tags.into_iter().chain(rest.map(|(k, v)| (crate::export::named(k), v))) {
             for l in format!("{k}: {v}").lines() {
                 self.para("Normal", l);
             }
         }
         if let Some(p) = Picture::of(n) {
             self.pics.push(p);
-            let xml = self.pics[self.pics.len() - 1].xml(self.pics.len());
+            let xml = self.pics[self.pics.len() - 1].xml(self.pics.len(), self.under, &self.indent());
             self.body.push_str(&xml);
         }
     }
@@ -94,7 +106,7 @@ impl<'a> Writer<'a> {
         let map = self.map;
         for &c in &map.nodes[id].children {
             let n = &map.nodes[c];
-            let task: Vec<String> = TASK_KEYS.iter().filter_map(|k| n.attr(k).map(|v| format!("{k}: {}", crate::export::readable(k, v)))).collect();
+            let task: Vec<String> = TASK_KEYS.iter().filter_map(|k| n.attr(k).map(|v| format!("{}: {}", word(k), crate::export::readable(k, v)))).collect();
             let task = if task.is_empty() { String::new() } else { format!("  ({})", task.join(", ")) };
             let ppr = match d {
                 0..=2 => format!("<w:pStyle w:val=\"Heading{}\"/>", d + 1),
@@ -102,12 +114,14 @@ impl<'a> Writer<'a> {
                 _ => format!("<w:pStyle w:val=\"ListBullet\"/><w:numPr><w:ilvl w:val=\"{}\"/><w:numId w:val=\"1\"/></w:numPr>", (d - 3).min(8)),
             };
             self.topic(c, (&ppr, SIZES[(d + 1).min(4)]), &task);
+            // Word kennt neun Ebenen je Liste; der Text steht je Ebene einen halben Zoll weiter rechts
+            self.under = if d > 2 { ((d - 3).min(8) + 1) * 720 } else { 0 };
             self.below(c);
             if let Some(f) = &n.formula {
                 self.para("Normal", &crate::formula::to_text(f));
             }
             if let Some(t) = crate::table::Table::of(n) {
-                self.body.push_str(&t.docx());
+                self.body.push_str(&t.docx(self.under));
                 self.para("Normal", "");
             }
             crate::model::deep(|| self.walk(c, d + 1));
@@ -129,7 +143,7 @@ fn mark(page: usize, uid: &str) -> String {
 pub fn docx_pages(maps: &[&Map]) -> R<Vec<u8>> {
     let empty = Map::new("");
     let first = maps.first().copied().unwrap_or(&empty);
-    let mut w = Writer { map: first, page: 0, targets: HashSet::new(), body: String::new(), pics: Vec::new(), links: Vec::new(), marks: 0, comments: Vec::new() };
+    let mut w = Writer { map: first, page: 0, targets: HashSet::new(), body: String::new(), under: 0, pics: Vec::new(), links: Vec::new(), marks: 0, comments: Vec::new() };
     for (i, &map) in maps.iter().enumerate() {
         if i > 0 {
             w.body.push_str("<w:p><w:r><w:br w:type=\"page\"/></w:r></w:p>");
@@ -137,6 +151,7 @@ pub fn docx_pages(maps: &[&Map]) -> R<Vec<u8>> {
         (w.map, w.page) = (map, i + 1);
         w.targets = map.nodes.iter().filter(|n| n.alive).filter_map(|n| n.link.as_deref()?.trim().strip_prefix('#')).collect();
         w.topic(map.root, ("<w:pStyle w:val=\"Title\"/>", SIZES[0]), "");
+        w.under = 0;
         w.below(map.root);
         w.walk(map.root, 0);
     }
@@ -158,22 +173,23 @@ pub fn docx_pages(maps: &[&Map]) -> R<Vec<u8>> {
     };
     let styles = format!(
         r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/><w:sz w:val="22"/><w:lang w:val="de-AT"/></w:rPr></w:rPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:pPr><w:spacing w:after="60"/></w:pPr></w:style>{}{}{}{}{}<w:style w:type="character" w:styleId="Hyperlink"><w:name w:val="Hyperlink"/><w:rPr><w:color w:val="0563C1"/><w:u w:val="single"/></w:rPr></w:style></w:styles>"#,
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/><w:sz w:val="22"/><w:lang w:val="{lang}"/></w:rPr></w:rPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:pPr><w:spacing w:after="60"/></w:pPr></w:style>{}{}{}{}{}<w:style w:type="character" w:styleId="Hyperlink"><w:name w:val="Hyperlink"/><w:rPr><w:color w:val="0563C1"/><w:u w:val="single"/></w:rPr></w:style></w:styles>"#,
         style("Title", "Title", SIZES[0], true, "00838A"),
         style("Heading1", "heading 1", SIZES[1], true, "1F2A44"),
         style("Heading2", "heading 2", SIZES[2], true, "1F2A44"),
         style("Heading3", "heading 3", SIZES[3], true, "404040"),
         style("ListBullet", "List Bullet", SIZES[4], false, "242424"),
+        lang = language(),
     );
     let mut z = Zip::new();
     let (notes, notes_rel) = if comments.is_empty() { ("", "") } else { (comments::TYPES, comments::RELS) };
     z.add("[Content_Types].xml", format!(r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/>{CORE_TYPE}{notes}</Types>"#).as_bytes())?;
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/>{CORE_TYPE}{notes}</Types>"#).as_bytes())?;
     z.add("_rels/.rels", format!(r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>{CORE_REL}</Relationships>"#).as_bytes())?;
     z.core(first)?;
     let mut rels = String::from(r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/>"#);
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/>"#);
     for (i, p) in pics.iter().enumerate() {
         let k = i + 1;
         rels.push_str(&format!("<Relationship Id=\"pic{k}\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/image\" Target=\"media/image{k}.{}\"/>", p.ext));
@@ -192,6 +208,7 @@ pub fn docx_pages(maps: &[&Map]) -> R<Vec<u8>> {
     z.add("word/document.xml", doc.as_bytes())?;
     z.add("word/styles.xml", styles.as_bytes())?;
     z.add("word/numbering.xml", bullets().as_bytes())?;
+    z.add("word/settings.xml", SETTINGS.as_bytes())?;
     z.finish()
 }
 
@@ -233,13 +250,13 @@ impl Picture {
         Some(Picture { bytes, ext, size, alt: crate::imaging::alt(n).to_string() })
     }
 
-    /// Absatz mit dem Bild, höchstens 450 × 340 pt groß.
-    fn xml(&self, k: usize) -> String {
+    /// Absatz mit dem Bild, höchstens 450 × 340 pt groß, samt dem Einzug `under` (Zwanzigstel Punkt).
+    fn xml(&self, k: usize, under: usize, indent: &str) -> String {
         let (w, h) = (f64::from(self.size.0.max(1)), f64::from(self.size.1.max(1)));
-        let s = (450.0 / w).min(340.0 / h).min(0.75) * 12700.0;
+        let s = ((450.0 - under as f64 / 20.0) / w).min(340.0 / h).min(0.75) * 12700.0;
         let (w, h) = ((w * s).max(1.0) as i64, (h * s).max(1.0) as i64);
         format!(
-            r#"<w:p><w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" distT="0" distB="0" distL="0" distR="0"><wp:extent cx="{w}" cy="{h}"/><wp:docPr id="{k}" name="Bild {k}" descr="{}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="{k}" name="Bild {k}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="pic{k}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="{w}" cy="{h}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>"#,
+            r#"<w:p><w:pPr>{indent}</w:pPr><w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" distT="0" distB="0" distL="0" distR="0"><wp:extent cx="{w}" cy="{h}"/><wp:docPr id="{k}" name="Bild {k}" descr="{}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="{k}" name="Bild {k}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="pic{k}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="{w}" cy="{h}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>"#,
             xa(&self.alt)
         )
     }

@@ -13,25 +13,19 @@ fn meta(n: &Node) -> String {
     let some = |k: &str| n.attr(k).map(str::trim).filter(|t| !t.is_empty());
     let mut v = Vec::new();
     v.extend(some(TASK_OWNER).map(String::from));
-    v.extend(some(TASK_END).map(|e| format!("bis {}", crate::model::normalize_date(e).map_or(e.to_string(), |d| german(&d)))));
+    v.extend(some(TASK_END).map(|e| word("bis {}").replacen("{}", &crate::model::normalize_date(e).map_or(e.to_string(), |d| crate::office::date(&d)), 1)));
     v.extend(progress(n).map(|p| format!("{:.0} %", p * 100.0)));
-    v.extend(priority(n).map(|p| format!("Priorität {p}")));
+    v.extend(priority(n).map(|p| format!("{} {p}", word("Priorität"))));
     match n.children.len() {
         0 => {}
-        1 => v.push("1 Unterpunkt".into()),
-        k => v.push(format!("{k} Unterpunkte")),
+        1 => v.push(word("1 Unterpunkt")),
+        k => v.push(word("{} Unterpunkte").replacen("{}", &k.to_string(), 1)),
     }
     if !n.note.trim().is_empty() {
-        v.push("Notiz".into());
+        v.push(word("Notiz"));
     }
     let tags = n.tags();
     [v.join(" · "), tags.iter().map(|t| format!("#{t}")).collect::<Vec<_>>().join(" ")].into_iter().filter(|t| !t.is_empty()).collect::<Vec<_>>().join("\n")
-}
-
-/// JJJJ-MM-TT als TT.MM.JJJJ.
-fn german(iso: &str) -> String {
-    let p: Vec<&str> = iso.split('-').collect();
-    if let [y, m, d] = p[..] { format!("{d}.{m}.{y}") } else { iso.to_string() }
 }
 
 pub(super) fn board(book: &mut Book, map: &Map) -> R<Sheet> {
@@ -47,6 +41,7 @@ pub(super) fn board(book: &mut Book, map: &Map) -> R<Sheet> {
     s.height(1, 26.0);
     s.height(2, 22.0);
     s.width(0, cols.len() - 1, 34.0);
+    let number = book.format(&format!("[=1]0\" {}\";0\" {}\"", word("Karte"), word("Karten")));
     let longest = cols.iter().map(|&c| map.nodes[c].children.len()).max().unwrap_or(0);
     // Platz für Karten, die in Excel dazukommen
     let last = FIRST + longest + 200;
@@ -56,7 +51,7 @@ pub(super) fn board(book: &mut Book, map: &Map) -> R<Sheet> {
         s.text(book, 2, c, &one_line(&map.nodes[col].text), &Style { bold: true, size: 12, color: Some(ink_on(color)), fill: Some(color), border: Border::Thin, ..Default::default() });
         let soft = mix(Color32::WHITE, color, 0.18);
         let count = format!("COUNTA({}:{})", Sheet::at(FIRST, c), Sheet::at(last, c));
-        s.formula(book, 3, c, (&count, Some(cards.len() as f64)), &Style { size: 9, color: Some(Color32::from_rgb(0x42, 0x42, 0x42)), fill: Some(soft), border: Border::Thin, num: "[=1]0\" Karte\";0\" Karten\"", align: "left", ..Default::default() });
+        s.formula(book, 3, c, (&count, Some(cards.len() as f64)), &Style { size: 9, color: Some(Color32::from_rgb(0x42, 0x42, 0x42)), fill: Some(soft), border: Border::Thin, format: number, align: "left", ..Default::default() });
         for (i, &id) in cards.iter().enumerate() {
             let n = &map.nodes[id];
             let r = FIRST + i;
@@ -84,7 +79,7 @@ pub(super) fn cards(book: &mut Book, map: &Map, plan: Option<&Plan>) -> R<Sheet>
     let mut s = Sheet { grid: true, freeze: (0, 1), titles: Some((1, 1)), ..Default::default() };
     let head = [("Spalte", 20.0), ("Karte", 40.0), (TASK_START, 12.0), (TASK_END, 12.0), (TASK_OWNER, 20.0), (TASK_PROGRESS, 12.0), ("Priorität", 10.0), ("Tags", 20.0), ("Unterpunkte", 40.0), ("Notiz", 44.0), ("Link", 30.0), ("Weiteres", 36.0)];
     for (c, (h, w)) in head.into_iter().enumerate() {
-        s.text(book, 1, c, h, &list::HEAD);
+        s.text(book, 1, c, &word(h), &list::HEAD);
         s.width(c, c, w);
     }
     let top = Style { wrap: true, ..Default::default() };

@@ -190,6 +190,7 @@ impl Mindfrei {
     #[cfg(not(target_arch = "wasm32"))]
     fn export_parts(&mut self, kind: &str, sel: &Selection) -> Result<Vec<Vec<u8>>, String> {
         let kind = if kind == "jpeg" { "jpg" } else { kind };
+        mindfrei_core::office::set_language(&self.spell_lang());
         if kind == "xlsx" {
             // Balken und Karten in den Farben, die gerade zu sehen sind
             let mut map = self.s.map.clone();

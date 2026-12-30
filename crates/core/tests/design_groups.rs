@@ -1,0 +1,34 @@
+//! Designgruppen über die Befehle, wie sie Kommandozeile und MCP ausführen.
+
+use mindfrei_core::design_groups;
+use mindfrei_core::engine::Session;
+use mindfrei_core::model::Map;
+use serde_json::{json, Value};
+
+#[test]
+fn groups_are_hidden_and_folded_by_command() {
+    let file = std::env::temp_dir().join(format!("mindfrei-designgruppen-{}", std::process::id())).join("Designgruppen.json");
+    std::env::set_var("MINDFREI_DESIGNGRUPPEN", &file);
+    std::env::set_var("MINDFREI_DESIGNS", file.with_file_name("Designs"));
+    let mut s = Session::new(Map::new("M"));
+    let of = |v: &Value, name: &str| v.as_array().unwrap().iter().find(|g| g["name"] == name).cloned().unwrap();
+    let first = s.execute("inspect.designGroups", json!({})).unwrap();
+    assert!(first.as_array().unwrap().iter().all(|g| g["shown"] == true && g["open"] == true));
+
+    let v = s.execute("style.designGroups", json!({"name": "klassisch", "shown": false, "open": false})).unwrap();
+    assert_eq!((&of(&v, "Klassisch")["shown"], &of(&v, "Klassisch")["open"]), (&json!(false), &json!(false)));
+    assert_eq!(of(&v, "Business")["shown"], true);
+    assert!(design_groups::visible().iter().all(|d| d.group != "Klassisch"));
+    // die Vorlagen selbst bleiben anwendbar, die Map ist unverändert
+    assert!(!s.dirty);
+    let hidden = mindfrei_core::theme::designs().into_iter().find(|d| d.group == "Klassisch").unwrap().name;
+    s.execute("style.design", json!({"name": hidden})).unwrap();
+    assert!(std::fs::read_to_string(&file).unwrap().contains("Klassisch"));
+
+    let v = s.execute("style.designGroups", json!({"shown": true, "open": true})).unwrap();
+    assert_eq!(v, first);
+    for bad in [json!({"name": "Gibt es nicht", "shown": true}), json!({"name": "Tiere"}), json!({"name": "Eigene Designs", "shown": false})] {
+        assert!(s.execute("style.designGroups", bad).is_err());
+    }
+    std::fs::remove_dir_all(file.parent().unwrap()).unwrap();
+}

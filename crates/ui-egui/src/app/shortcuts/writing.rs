@@ -58,6 +58,36 @@ fn paragraph_down(text: &[char], at: usize) -> usize {
     text.iter().skip(at).position(|&c| c == '\n').map_or(text.len(), |i| at + i + 1)
 }
 
+/// Der Satz an der Stelle `at` samt dem Leerraum dahinter.
+fn sentence_at(text: &str, at: usize) -> std::ops::Range<usize> {
+    let (mut start, mut end) = (0, 0);
+    for s in crate::more::sentences(text) {
+        // der Leerraum davor gehört zum vorigen Satz
+        let next = end + s.chars().take_while(|c| c.is_whitespace()).count();
+        end += s.chars().count();
+        if next > at && next < end {
+            return start..next;
+        }
+        if next < end {
+            start = next;
+        }
+    }
+    start..end
+}
+
+/// Klick mit Strg (Mac: ⌘) in das Textfeld `r` wählt wie in Word den ganzen Satz.
+pub(in crate::app) fn pick_sentence(ui: &egui::Ui, r: &egui::Response, text: &str) {
+    if !r.clicked() || r.double_clicked() || !ui.input(|i| i.modifiers.command_only()) {
+        return;
+    }
+    let Some(mut state) = TextEditState::load(ui.ctx(), r.id) else { return };
+    let Some(at) = state.cursor.char_range().map(|c| usize::from(c.primary.index)) else { return };
+    let s = sentence_at(text, at);
+    state.cursor.set_char_range(Some(CCursorRange::two(CCursor::new(s.start), CCursor::new(s.end))));
+    state.store(ui.ctx(), r.id);
+    ui.ctx().request_repaint();
+}
+
 /// Sonderzeichen auf Strg+Alt; auf dem Mac liegen sie auf der Wahltaste und kommen vom System.
 const SIGNS: [(Key, &str); 3] = [(Key::R, "®"), (Key::T, "™"), (Key::Period, "…")];
 
@@ -122,6 +152,11 @@ impl Mindfrei {
                     go = Some((paragraph_down(&text, at), extend));
                 }
             }
+            // geschützter Bindestrich
+            if exact::take(i, cmd | Modifiers::SHIFT, Key::Minus) {
+                i.events.retain(|e| !matches!(e, egui::Event::Text(_)));
+                i.events.push(egui::Event::Text("\u{2011}".into()));
+            }
             if MAC {
                 return;
             }
@@ -147,12 +182,66 @@ impl Mindfrei {
             self.swap_code(ctx, id, range);
             return;
         }
+        // auf deutschen Tastaturen liegt „+“ dort, wo sonst „]“ ist
+        let raise = |i: &mut egui::InputState| [Key::Plus, Key::Equals, Key::CloseBracket].into_iter().any(|k| exact::take(i, Modifiers::COMMAND | Modifiers::SHIFT, k));
+        if self.edit.is_some() && ctx.input_mut(raise) {
+            self.raise_text(ctx, id, range);
+            return;
+        }
+        if self.edit.is_some() && ctx.input_mut(|i| exact::take(i, Modifiers::SHIFT, Key::F3)) {
+            self.turn_case(ctx, id, range);
+            return;
+        }
         if let Some((to, extend)) = go {
             let to = CCursor::new(to);
             let range = if extend { CCursorRange { primary: to, ..range } } else { CCursorRange::one(to) };
             state.cursor.set_char_range(Some(range));
             state.store(ctx, id);
             ctx.request_repaint();
+        }
+    }
+
+    /// Ziffern der Auswahl hochstellen, noch einmal hebt es auf; ohne Auswahl wie bei Fett im ganzen Punkt.
+    fn raise_text(&mut self, ctx: &egui::Context, field: egui::Id, range: CCursorRange) {
+        use crate::more::{script_mode, script_text};
+        let Some(e) = &self.edit else { return };
+        let sel = range.as_sorted_char_range();
+        let (from, to) = if range.is_empty() { (0, usize::MAX) } else { (sel.start.into(), sel.end.into()) };
+        let chars: Vec<char> = e.text.chars().collect();
+        let to = to.min(chars.len());
+        let part: String = chars[from..to].iter().collect();
+        let mode = if script_mode(&part) == "super" { "normal" } else { "super" };
+        let Some(new) = script_text(&part, mode).filter(|n| *n != part) else { return };
+        let text = chars[..from].iter().collect::<String>() + &new + &chars[to..].iter().collect::<String>();
+        self.put_whole(ctx, field, text, range.primary.index.into());
+        // ein Zeichen bleibt ein Zeichen: dieselbe Auswahl gilt weiter
+        if let Some(mut state) = TextEditState::load(ctx, field) {
+            state.cursor.set_char_range(Some(range));
+            state.store(ctx, field);
+        }
+    }
+
+    /// Umschalt+F3 beim Schreiben: Schreibweise der Auswahl, sonst des Worts an der Schreibmarke.
+    fn turn_case(&mut self, ctx: &egui::Context, field: egui::Id, range: CCursorRange) {
+        let Some(e) = &self.edit else { return };
+        let chars: Vec<char> = e.text.chars().collect();
+        let at = usize::from(range.primary.index).min(chars.len());
+        let sel = range.as_sorted_char_range();
+        let part = if range.is_empty() {
+            // am Ende des Worts gehört die Schreibmarke noch dazu
+            Some(word_at(&chars, at)).filter(|w| !w.is_empty() && kind(chars[at]) == 1).unwrap_or_else(|| word_at(&chars, at.saturating_sub(1)))
+        } else {
+            usize::from(sel.start).min(chars.len())..usize::from(sel.end).min(chars.len())
+        };
+        let old: String = chars[part.clone()].iter().collect();
+        let Some(new) = crate::engine::change_case(&old, word::next_case(&old)).filter(|n| *n != old) else { return };
+        let text = chars[..part.start].iter().collect::<String>() + &new + &chars[part.end..].iter().collect::<String>();
+        self.put_whole(ctx, field, text, at);
+        // die Auswahl bleibt, für den nächsten Druck
+        let end = part.start + new.chars().count();
+        if let Some(mut state) = TextEditState::load(ctx, field).filter(|_| !range.is_empty()) {
+            state.cursor.set_char_range(Some(CCursorRange::two(CCursor::new(part.start), CCursor::new(end))));
+            state.store(ctx, field);
         }
     }
 

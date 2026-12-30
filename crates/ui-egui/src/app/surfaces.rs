@@ -377,6 +377,11 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
         }
         p.press(crate::i18n::tr("Alle Designs"));
     }),
+    ("Designgruppen", |p| {
+        p.app.ribbon_tab = 2;
+        p.press(crate::i18n::tr("Alle Designs"));
+        p.press(crate::i18n::tr("Gruppen wählen"));
+    }),
     ("Farben", |p| {
         p.app.open_colors(colors_ui::ColorTarget::Sel("node.fill", "color"), Some("#336699"));
         p.frames(vec![], 4);
@@ -387,6 +392,10 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
     }),
     ("Über", |p| {
         p.app.show_about = true;
+        p.frames(vec![], 4);
+    }),
+    ("Neue Version", |p| {
+        p.app.offer_update(updates::tests::NOTES);
         p.frames(vec![], 4);
     }),
     ("Datei nicht gefunden", |p| {

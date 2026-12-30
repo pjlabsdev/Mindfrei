@@ -99,6 +99,7 @@ pub(crate) fn web_link(l: &str) -> Option<String> {
     let host = low.strip_prefix("https://").or_else(|| low.strip_prefix("http://")).map(|r| r.split(['/', '?', '#']).next().unwrap_or(""));
     let ok = match host {
         Some(h) => h.starts_with(|c: char| c.is_ascii_alphanumeric()) && h.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | ':')) && h.matches(':').count() <= 1 && h.split_once(':').is_none_or(|(_, p)| p.parse::<u16>().is_ok()),
+        None if low.starts_with("tel:") => low.len() > 4 && low[4..].chars().all(|c| c.is_ascii_digit() || matches!(c, '+' | '-' | '.' | '(' | ')' | ' ')),
         None => low.strip_prefix("mailto:").is_some_and(|m| m.split('@').count() == 2 && !m.starts_with('@') && !m.ends_with('@')),
     };
     if !ok || l.matches('#').count() > 1 {
@@ -221,7 +222,7 @@ impl Sheet {
 
     pub fn link(&mut self, r: usize, c: usize, url: &str) {
         if self.links.len() < MAX_LINKS {
-            if let Some(u) = web_link(url) {
+            if let Some(u) = crate::links::address(url).and_then(|u| web_link(&u)) {
                 self.links.push((Self::at(r, c), u));
             }
         }
@@ -234,7 +235,7 @@ impl Sheet {
         }
     }
 
-    /// Hinweis zu einer Zelle; Titel höchstens 32, Text höchstens 255 Zeichen.
+    /// Hinweis zu einer Zelle; Excel nimmt im Titel 32 und im Text 255 Zeichen.
     pub fn hint(&mut self, r: usize, c: usize, title: &'static str, text: &'static str) {
         let at = Self::at(r, c);
         match self.hints.iter_mut().find(|(k, _)| *k == (title, text)) {
@@ -352,8 +353,9 @@ impl Sheet {
         s.push_str(&self.formats);
         if !self.hints.is_empty() {
             s.push_str(&format!("<dataValidations count=\"{}\">", self.hints.len()));
+            let cut = |t: &str, n: usize| xa(&word(t).chars().take(n).collect::<String>());
             for ((title, text), at) in &self.hints {
-                s.push_str(&format!("<dataValidation allowBlank=\"1\" showInputMessage=\"1\" promptTitle=\"{}\" prompt=\"{}\" sqref=\"{}\"/>", xa(title), xa(text), at.join(" ")));
+                s.push_str(&format!("<dataValidation allowBlank=\"1\" showInputMessage=\"1\" promptTitle=\"{}\" prompt=\"{}\" sqref=\"{}\"/>", cut(title, 32), cut(text, 255), at.join(" ")));
             }
             s.push_str("</dataValidations>");
         }

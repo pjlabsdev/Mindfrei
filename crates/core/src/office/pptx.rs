@@ -60,7 +60,7 @@ fn sp_text((id, name, ph): (u32, &str, &str), (x0, y0, w, h): (i64, i64, i64, i6
         let link = a.node.and_then(|n| links.get(&n)).map_or("", String::as_str);
         let look = match &a.look {
             Some(l) => l.slide(a.size, a.bold, link),
-            None => format!("<a:rPr lang=\"de-AT\" sz=\"{}\" b=\"{}\" dirty=\"0\">{link}</a:rPr>", a.size, u8::from(a.bold)),
+            None => format!("<a:rPr lang=\"{}\" sz=\"{}\" b=\"{}\" dirty=\"0\">{link}</a:rPr>", language(), a.size, u8::from(a.bold)),
         };
         p.push_str(&format!("<a:p>{bullet}<a:r>{look}<a:t>{}</a:t></a:r></a:p>", x(&a.text)));
     }

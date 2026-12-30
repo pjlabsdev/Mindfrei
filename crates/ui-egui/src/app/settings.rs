@@ -14,10 +14,15 @@ pub(crate) const SHORTCUT_GROUPS: &[(&str, &[(&str, &str)])] = &[
             ("⌘⌥Enter", "Mehrere Themen"),
             ("F2, Doppelklick, lostippen", "Text bearbeiten"),
             ("Umschalt+Enter beim Bearbeiten", "neue Zeile im Text"),
+            ("⌘-Klick beim Bearbeiten", "Satz auswählen"),
             #[cfg(not(target_os = "macos"))]
             ("⌥X", "Zeichencode in Zeichen umwandeln (20AC wird €)"),
             #[cfg(target_os = "macos")]
             ("⌃X", "Zeichencode in Zeichen umwandeln (20AC wird €)"),
+            #[cfg(target_os = "macos")]
+            ("⇧⌘− beim Bearbeiten", "Geschützter Bindestrich"),
+            #[cfg(not(target_os = "macos"))]
+            ("⇧⌘Leertaste / ⇧⌘− beim Bearbeiten", "Geschütztes Leerzeichen / geschützter Bindestrich"),
             ("Esc", "Bearbeiten beenden"),
             ("⇧⌘D", "Duplizieren"),
             ("Entf", "Punkt löschen"),
@@ -83,7 +88,7 @@ pub(crate) const SHORTCUT_GROUPS: &[(&str, &[(&str, &str)])] = &[
             ("⇧⌘W", "Nur Wörter unterstreichen"),
             ("⌘D / ⇧⌘F", "Fenster „Schriftart“"),
             ("⇧⌘> / ⇧⌘<", "Schrift größer / kleiner"),
-            ("⌘] / ⌘[", "Schrift um 1 pt größer / kleiner"),
+            ("⌘9 / ⌘8, ⌘] / ⌘[", "Schrift um 1 pt größer / kleiner"),
             ("⌘L / ⌘E / ⌘R", "Linksbündig / Zentriert / Rechtsbündig"),
             ("⇧F3", "Groß-/Kleinschreibung ändern"),
             ("⌘1 / ⌘5 / ⌘2", "Zeilenabstand 1 / 1,5 / 2"),
@@ -436,6 +441,9 @@ impl Mindfrei {
         self.spell_lang = d.spell_lang;
         self.gantt = GanttShow { today: d.gantt_today, year: d.gantt_year, weeks: d.gantt_weeks, week_label: d.gantt_week_label, critical: d.gantt_critical, baseline: d.gantt_baseline, overdue: d.gantt_overdue, summary: d.gantt_summary, day_w: d.gantt_day_w };
         self.show_panel = d.show_panel;
+        if let Err(e) = mindfrei_core::design_groups::store(&Default::default()) {
+            self.failed(&e);
+        }
         self.beh = d.behaviour;
         self.quick = d.quick;
         self.status = crate::i18n::tr("Einstellungen zurückgesetzt").into();

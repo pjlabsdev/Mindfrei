@@ -16,13 +16,14 @@ fn frames(text: &str) -> String {
 
 /// Notizenseite einer Folie: die Notiz ihres Punkts, danach die der Stichpunkte mit deren Namen davor.
 pub(super) fn xml(s: &Slide) -> Option<String> {
+    let lang = language();
     let mut text = String::new();
     for id in s.topics() {
         let n = &s.map.nodes[id];
         if n.note.trim().is_empty() {
             continue;
         }
-        let mut run = |t: &str, bold: bool| text.push_str(&format!("<a:p><a:r><a:rPr lang=\"de-AT\"{}/><a:t>{}</a:t></a:r></a:p>", if bold { " b=\"1\"" } else { "" }, x(t)));
+        let mut run = |t: &str, bold: bool| text.push_str(&format!("<a:p><a:r><a:rPr lang=\"{lang}\"{}/><a:t>{}</a:t></a:r></a:p>", if bold { " b=\"1\"" } else { "" }, x(t)));
         if s.head != Some(id) {
             run(&one_line(&n.text), true);
         }
@@ -42,7 +43,7 @@ pub(super) fn add(z: &mut Zip, n: usize, xml: &str) -> R<()> {
 
 /// Vorlage aller Notizenseiten; sie braucht ihre eigene Farbtabelle.
 pub(super) fn master(z: &mut Zip) -> R<()> {
-    let frames = frames("<a:p><a:r><a:rPr lang=\"de-AT\"/><a:t>Notizen</a:t></a:r></a:p>");
+    let frames = frames(&format!("<a:p><a:r><a:rPr lang=\"{}\"/><a:t>{}</a:t></a:r></a:p>", language(), x(&word("Notizen"))));
     z.add("ppt/notesMasters/notesMaster1.xml", format!(r#"{HEAD}
 <p:notesMaster {NS}>{frames}<p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/><p:notesStyle><a:lvl1pPr><a:defRPr sz="1200"><a:solidFill><a:schemeClr val="tx1"/></a:solidFill><a:latin typeface="+mn-lt"/></a:defRPr></a:lvl1pPr></p:notesStyle></p:notesMaster>"#).as_bytes())?;
     z.add("ppt/notesMasters/_rels/notesMaster1.xml.rels", format!(r#"{HEAD}

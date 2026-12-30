@@ -4,6 +4,7 @@
 use super::*;
 
 mod core_texts;
+mod exports;
 
 /// Häufige deutsche Wörter, die in englischen (und spanischen, portugiesischen, französischen)
 /// Oberflächentexten nicht vorkommen.

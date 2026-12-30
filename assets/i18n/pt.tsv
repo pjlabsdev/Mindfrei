@@ -2913,6 +2913,27 @@ Dieses Design als Datei exportieren	Exportar este design como arquivo
 Dieses Design löschen	Excluir este design
 Design löschen	Excluir design
 Das Design „{}“ endgültig löschen?	Excluir definitivamente o design “{}”?
+# Designgruppen
+Tiere	Animais
+Feste	Festas
+Reisen und Orte	Viagens e lugares
+Designgruppen	Grupos de designs
+Designgruppen einstellen	Configurar grupos de designs
+Gruppen wählen	Escolher grupos
+Wählen, welche Designgruppen hier stehen	Escolher quais grupos de designs aparecem aqui
+Alle aufklappen	Expandir tudo
+Alle zuklappen	Recolher tudo
+Alle Designgruppen aufklappen	Expandir todos os grupos de designs
+Alle Designgruppen zuklappen	Recolher todos os grupos de designs
+Alle Gruppen sind schon aufgeklappt	Todos os grupos já estão expandidos
+Alle Gruppen sind schon zugeklappt	Todos os grupos já estão recolhidos
+Alle Designgruppen sind ausgeblendet.	Todos os grupos de designs estão ocultos.
+Alle Gruppen werden schon angezeigt	Todos os grupos já estão visíveis
+Alle Designgruppen wieder zeigen	Mostrar novamente todos os grupos de designs
+Diese Gruppen von Designvorlagen zeigt Layout › Alle Designs. Ausgeblendete Designs bleiben an Ihren Mindmaps erhalten.	Layout › Todos os designs mostra estes grupos. Os designs ocultos continuam aplicados aos seus mapas mentais.
+Designgruppe „{}“ nicht gefunden	Grupo de designs “{}” não encontrado
+„Eigene Designs“ lässt sich nur zuklappen, nicht ausblenden	“Designs próprios” só pode ser recolhido, não ocultado
+
 # Dialogfenster wie in Office
 OK	OK
 Nicht speichern	Não salvar
@@ -6248,3 +6269,31 @@ Diese Woche	Esta semana
 Älter	Mais antigos
 Mindmaps suchen	Pesquisar mapas mentais
 Keine Mindmap in der Liste passt dazu.	Nenhum mapa mental da lista corresponde.
+Weiteres	Mais
+Karte	Cartão
+Karten	Cartões
+Unterpunkte	Subtópicos
+Zeitachse ab	Linha do tempo desde
+Arbeitstage	Dias úteis
+Frühestens ab	Não antes de
+Dauer (AT)	Duração (dias)
+Frei ab	Livre desde
+Plan Start	Início previsto
+Plan Ende	Término previsto
+Verzug (AT)	Atraso (dias)
+AT	d
+Balken von	Barra de
+Balken bis	Barra até
+Verknüpft	Vinculada
+Erstellt mit Mindfrei	Criado com o Mindfrei
+Folgt dem frühesten Termin. Ein anderes Datum hier verschiebt die ganze Zeitachse.	Segue a data mais antiga. Outra data aqui desloca toda a linha do tempo.
+Nur zur Anzeige. Verknüpfungen legen Sie in Mindfrei an.	Somente para exibição. Crie vínculos no Mindfrei.
+Hier verschieben Sie die Aufgabe. Endet ein Vorgänger später, rückt sie von selbst nach.	Mova a tarefa aqui. Se uma predecessora terminar mais tarde, ela se ajusta sozinha.
+Folgt den Vorgängern. Zum Verschieben „Frühestens ab“ oder „Dauer“ ändern; ein Datum hier löst die Verknüpfung.	Segue as predecessoras. Para movê-la, altere “Não antes de” ou “Duração”; uma data aqui desfaz o vínculo.
+Arbeitstage von Montag bis Freitag; das Ende rechnet Excel daraus.	Dias úteis de segunda a sexta; o Excel calcula o término a partir deles.
+Geschützter Bindestrich	Hífen não separável
+Geschütztes Leerzeichen / geschützter Bindestrich	Espaço não separável / hífen não separável
+⌘-Klick beim Bearbeiten	⌘-clique ao editar
+Satz auswählen	Selecionar a frase
+⇧⌘− beim Bearbeiten	⇧⌘− ao editar
+⇧⌘Leertaste / ⇧⌘− beim Bearbeiten	⇧⌘Espaço / ⇧⌘− ao editar

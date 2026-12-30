@@ -262,15 +262,15 @@ impl Doc {
 }
 
 /// Aufgabenangaben, die der eigene Export an die Zeile hängt: „Text  (Start: …, Ende: …)“.
-fn split_task(text: &str) -> Option<(&str, Vec<(&str, &str)>)> {
+fn split_task(text: &str) -> Option<(&str, Vec<(&'static str, &str)>)> {
     let (head, tail) = text.strip_suffix(')')?.rsplit_once("  (")?;
-    let parts = tail.split(", ").map(|p| p.split_once(": ").filter(|(k, _)| crate::model::TASK_KEYS.contains(k))).collect::<Option<Vec<_>>>()?;
+    let parts = tail.split(", ").map(|p| p.split_once(": ").and_then(|(k, v)| Some((crate::office::known(k).filter(|k| crate::model::TASK_KEYS.contains(k))?, v)))).collect::<Option<Vec<_>>>()?;
     Some((head, parts))
 }
 
 fn note(m: &mut Map, id: NodeId, t: &str) {
     // Tags schreibt der eigene Export als Absatz unter den Punkt
-    if let Some(tags) = t.strip_prefix("Tags: ").filter(|v| !v.contains('\n') && m.nodes[id].tags().is_empty()) {
+    if let Some(tags) = t.split_once(": ").filter(|(k, _)| crate::office::known(k) == Some(crate::model::TAGS)).map(|(_, v)| v).filter(|v| !v.contains('\n') && m.nodes[id].tags().is_empty()) {
         return m.nodes[id].set_attr(crate::model::TAGS, Some(tags.trim()));
     }
     let n = &mut m.nodes[id].note;

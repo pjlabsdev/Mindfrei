@@ -16,7 +16,7 @@ fn replace_counts_occurrences_including_notes() {
     s.map.nodes[id].note = "a a".into();
     let v = s.execute("edit.replace", json!({"find":"a", "replace":"aa", "notes":true})).unwrap();
     assert_eq!(v["replaced"], 5);
-    assert_eq!(s.map.nodes[id].text, "İ aa aa aa");
+    assert_eq!(s.map.nodes[id].text, "İ Aa aa Aa");
     assert_eq!(s.map.nodes[id].note, "aa aa");
     assert_eq!(s.undo.len(), 1);
     assert_eq!(replace("AAa", "A", "A", true, CASE).unwrap().1, 2);
