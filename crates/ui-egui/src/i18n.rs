@@ -154,6 +154,24 @@ pub fn number(v: f64, places: i32) -> String {
     localized(format!("{}", (v * f).round() / f))
 }
 
+/// Anzahl mit dem Tausenderzeichen der Sprache: 12.345, auf Englisch 12,345, auf Französisch 12 345.
+pub fn count(n: usize) -> String {
+    let mark = match current().code {
+        "en" => ',',
+        "fr" => '\u{a0}',
+        _ => '.',
+    };
+    let digits = n.to_string();
+    let mut out = String::new();
+    for (i, d) in digits.chars().enumerate() {
+        if i > 0 && (digits.len() - i) % 3 == 0 {
+            out.push(mark);
+        }
+        out.push(d);
+    }
+    out
+}
+
 /// Setzt in einer fertig geschriebenen Zahl das Dezimalkomma der Sprache.
 pub fn localized(t: String) -> String {
     if current().code == "en" { t } else { t.replace('.', ",") }

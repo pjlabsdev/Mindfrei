@@ -54,9 +54,14 @@ fn menu_icon(ui: &Ui, r: Rect, icon: Icon, enabled: bool) {
 
 /// Menüeintrag mit Symbol davor, wie in den Menüs von Word.
 pub fn icon_item(ui: &mut Ui, icon: Icon, label: &str, gate: impl Into<Gate>) -> Response {
+    icon_choice(ui, icon, label, false, gate)
+}
+
+/// Wie [`icon_item`], hervorgehoben, solange `on` gilt.
+pub fn icon_choice(ui: &mut Ui, icon: Icon, label: &str, on: bool, gate: impl Into<Gate>) -> Response {
     let gate = gate.into();
     let enabled = gate.open();
-    let r = ui.add_gated(gate, label, egui::Button::new(format!("{ICON_GAP}{}", crate::i18n::tr(label))));
+    let r = ui.add_gated(gate, label, egui::Button::selectable(on, format!("{ICON_GAP}{}", crate::i18n::tr(label))));
     menu_icon(ui, r.rect, icon, enabled);
     r
 }

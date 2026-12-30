@@ -124,8 +124,7 @@ impl Mindfrei {
                     self.quick_table(q);
                 } else if let Some(which) = id.strip_prefix("table.border.") {
                     if self.has_table(id) {
-                        let line = self.tbl.line.clone();
-                        self.cells_or(id, "table.border", json!({"which": which, "line": line.kind.id(), "width": line.width, "color": line.color}), "Die Zellen haben schon diese Linien");
+                        self.set_border(id, which);
                     }
                 } else if let Some(key) = id.strip_prefix("table.option.") {
                     if self.has_table(id) {

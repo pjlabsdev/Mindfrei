@@ -36,38 +36,51 @@ impl Table {
 
     /// Rahmenlinien eines Bereichs setzen (`Some`) oder auf die Vorlage zurücksetzen (`None`).
     pub fn border(&mut self, a: Merge, which: &str, line: Option<Line>) -> Result<()> {
-        let (top, bottom, left, right, ih, iv) = match which {
-            "all" | "none" => (true, true, true, true, true, true),
-            "outside" => (true, true, true, true, false, false),
-            "inside" => (false, false, false, false, true, true),
-            "top" => (true, false, false, false, false, false),
-            "bottom" => (false, true, false, false, false, false),
-            "left" => (false, false, true, false, false, false),
-            "right" => (false, false, false, true, false, false),
-            "insideH" => (false, false, false, false, true, false),
-            "insideV" => (false, false, false, false, false, true),
-            _ => return Err("which: all, none, outside, inside, top, bottom, left, right, insideH oder insideV".into()),
-        };
         let line = if which == "none" { Some(Line::none()) } else { line };
-        let mut put = |h: bool, at: (usize, usize)| {
+        for (h, at) in places(a, which)? {
             let m = if h { &mut self.fmt.lines_h } else { &mut self.fmt.lines_v };
             match &line {
                 Some(l) => m.insert(at, l.clone()),
                 None => m.remove(&at),
             };
-        };
-        for i in 0..=a.rows {
-            if if i == 0 { top } else if i == a.rows { bottom } else { ih } {
-                (a.col..a.col + a.cols).for_each(|c| put(true, (a.row + i, c)));
-            }
-        }
-        for i in 0..=a.cols {
-            if if i == 0 { left } else if i == a.cols { right } else { iv } {
-                (a.row..a.row + a.rows).for_each(|r| put(false, (r, a.col + i)));
-            }
         }
         Ok(())
     }
+
+    /// Wie die Linien aussehen, die [`Table::border`] mit `which` setzt, samt denen der Vorlage.
+    pub fn edges(&self, a: Merge, which: &str) -> Vec<Edge> {
+        let (rows, cols) = (self.rows(), self.cols());
+        let edge = |(h, (x, y)): (bool, (usize, usize))| if h { self.fmt.edge_h(x, y, rows, cols) } else { self.fmt.edge_v(x, y, rows, cols) };
+        places(a, which).unwrap_or_default().into_iter().map(edge).collect()
+    }
+}
+
+/// Die Linien `which` eines Bereichs: waagrecht (Linie, Spalte) oder senkrecht (Zeile, Linie).
+fn places(a: Merge, which: &str) -> Result<Vec<(bool, (usize, usize))>> {
+    let (top, bottom, left, right, ih, iv) = match which {
+        "all" | "none" => (true, true, true, true, true, true),
+        "outside" => (true, true, true, true, false, false),
+        "inside" => (false, false, false, false, true, true),
+        "top" => (true, false, false, false, false, false),
+        "bottom" => (false, true, false, false, false, false),
+        "left" => (false, false, true, false, false, false),
+        "right" => (false, false, false, true, false, false),
+        "insideH" => (false, false, false, false, true, false),
+        "insideV" => (false, false, false, false, false, true),
+        _ => return Err("which: all, none, outside, inside, top, bottom, left, right, insideH oder insideV".into()),
+    };
+    let mut out = Vec::new();
+    for i in 0..=a.rows {
+        if if i == 0 { top } else if i == a.rows { bottom } else { ih } {
+            out.extend((a.col..a.col + a.cols).map(|c| (true, (a.row + i, c))));
+        }
+    }
+    for i in 0..=a.cols {
+        if if i == 0 { left } else if i == a.cols { right } else { iv } {
+            out.extend((a.row..a.row + a.rows).map(|r| (false, (r, a.col + i))));
+        }
+    }
+    Ok(out)
 }
 
 pub(super) fn specs() -> Vec<CommandSpec> {

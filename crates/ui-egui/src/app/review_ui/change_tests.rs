@@ -228,3 +228,31 @@ fn saved_and_opened_again_everything_is_still_there() {
     let (old, new) = (a.s.map.changes(), m.changes());
     assert_eq!(old.iter().map(|e| (&e.change, e.below)).collect::<Vec<_>>(), new.iter().map(|e| (&e.change, e.below)).collect::<Vec<_>>());
 }
+
+#[test]
+fn changed_details_read_like_the_rest_of_the_window() {
+    let (mut a, x, y) = tracking();
+    a.s.map.nodes[y].uid = "ID_7".into();
+    let read = |a: &Mindfrei, field: &str, v: &str| a.readable(field, &json!(v)).unwrap();
+    assert_eq!(read(&a, "link", "#ID_7"), "Angebote zum Budget");
+    assert_eq!(read(&a, "link", "#"), "(fehlt)");
+    assert_eq!(read(&a, "link", "www.beispiel.de"), "www.beispiel.de");
+    assert_eq!(read(&a, "prop:MINDFREI_AFTER", "ID_7@2 weg"), "Angebote zum Budget, (fehlt)");
+    assert_eq!(read(&a, "prop:MINDFREI_REMIND", "2026-03-04 09:30"), "04.03.2026 09:30");
+    assert_eq!(read(&a, "prop:MINDFREI_CITE", r#"[{"key":"mueller2020","at":"12"}]"#), "mueller2020");
+    let file = format!("Plan.pdf:{}|Liste.csv:REVG", "QUJD".repeat(200));
+    assert_eq!(read(&a, "prop:MINDFREI_ATTACH", &file), "Plan.pdf, Liste.csv");
+    // in der Karte
+    let n = &mut a.s.map.nodes[x];
+    n.set_attr(crate::model::TASK_START, Some("2026-03-05"));
+    n.set_prop(crate::model::P_MILESTONE, Some("true"));
+    a.run("view.changes");
+    for t in ["– → „05.03.2026“", "„Nein“ → „Ja“"] {
+        assert!(shows(&mut a, t), "{t} fehlt");
+    }
+}
+
+#[test]
+fn large_counts_have_a_thousands_mark() {
+    assert_eq!([0, 999, 1000, 1234567].map(crate::i18n::count), ["0", "999", "1.000", "1.234.567"]);
+}

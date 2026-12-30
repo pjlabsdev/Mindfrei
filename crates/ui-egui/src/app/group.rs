@@ -105,6 +105,9 @@ impl Mindfrei {
                 _ => {}
             }
         }
+        if let Some(which) = id.strip_prefix("table.border.") {
+            return self.border_on(which);
+        }
         let m = &self.s.map;
         let all = |f: &dyn Fn(NodeId, &Node) -> bool| self.targets().into_iter().all(|i| f(i, &m.nodes[i]));
         match id {

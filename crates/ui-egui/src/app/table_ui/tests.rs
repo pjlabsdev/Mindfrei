@@ -478,3 +478,27 @@ fn marked_cells_answer_together() {
     u.app.run("node.italic");
     assert!(!u.app.cell_look().unwrap().italic, "dann alle aus");
 }
+
+/// Wie in Word: Derselbe Eintrag im Menü „Rahmen“ setzt die Linie und nimmt sie wieder weg.
+#[test]
+fn the_same_border_twice_takes_it_away() {
+    let mut u = Ui::new(two());
+    let (a, b) = (u.cell(0, 0), u.cell(1, 1));
+    u.drag(a, b);
+    assert!(u.app.border_on("all") && !u.app.border_on("none"), "das Gitter der Map ist zu sehen");
+    u.app.run("table.border.bottom");
+    let lines = |u: &Ui| u.table().fmt.lines_h.values().map(|l| (l.kind, l.width)).collect::<Vec<_>>();
+    assert_eq!(lines(&u), [(LineKind::Solid, 0.5); 2]);
+    // ein anderer Stift ersetzt die Linie, statt sie zu entfernen
+    u.app.tbl.line.width = 3.0;
+    u.app.run("table.border.bottom");
+    assert_eq!(lines(&u), [(LineKind::Solid, 3.0); 2]);
+    assert!(u.app.is_on("table.border.bottom"));
+    let steps = u.app.s.undo.len();
+    u.app.run("table.border.bottom");
+    assert_eq!(lines(&u), [(LineKind::None, 3.0); 2]);
+    assert!(!u.app.is_on("table.border.bottom") && !u.app.border_on("outside") && u.app.border_on("top"));
+    assert_eq!(u.app.s.undo.len(), steps + 1);
+    u.app.run("table.border.none");
+    assert!(u.app.border_on("none") && !u.app.border_on("insideH"));
+}
