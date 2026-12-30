@@ -211,10 +211,7 @@ impl Parser<'_> {
             "MIN" => first().map(|_| v.iter().copied().fold(f64::MAX, f64::min))?,
             "ABS" => first()?.abs(),
             "INT" => first()?.floor(),
-            _ => {
-                let k = 10f64.powi(v.get(1).copied().unwrap_or(0.0).clamp(-9.0, 9.0) as i32);
-                (first()? * k).round() / k
-            }
+            _ => round_to(first()?, v.get(1).copied().unwrap_or(0.0).clamp(-9.0, 9.0) as i32),
         })
     }
 

@@ -459,3 +459,15 @@ fn a_cell_format_is_repeated_at_other_cells() {
     s.execute("edit.repeat", json!({"id": id, "cells": {"row": 2, "col": 0, "rows": 2, "cols": 1}})).unwrap();
     assert_eq!(cells(&s, id).iter().map(|r| r[0].clone()).collect::<Vec<_>>(), ["a", "", "b", "c", ""]);
 }
+
+/// Eine Fünf an der letzten Stelle geht nach oben, auch wenn der Rechner sie als 4,999… hält.
+#[test]
+fn halves_round_up_like_on_paper() {
+    for (v, places, want) in [(1.5 * 1.19, 2, 1.79), (2.675, 2, 2.68), (1.005, 2, 1.01), (-2.675, 2, -2.68), (2.5, 0, 3.0), (1250.0, -2, 1300.0), (0.1 + 0.2, 1, 0.3), (1.784, 2, 1.78), (1e300, 9, 1e300)] {
+        assert_eq!(round_to(v, places), want, "{v}");
+    }
+    assert_eq!((format_number(2.675, true), format_as(1.785, "0,00", true), format_as(2.5, "0", true)), ("2,68".into(), "1,79".into(), "3".into()));
+    let mut t = Table::from_text("Preis\t1,50\nMit Steuer\tx", "\t", None).unwrap();
+    assert_eq!(t.set_formula(1, 1, Some("=B1*1,19"), Some("#.##0,00 €")).unwrap(), "1,79 €");
+    assert_eq!(t.set_formula(1, 1, Some("=ROUND(B1*1,19;2)"), Some("0,000")).unwrap(), "1,790");
+}

@@ -33,11 +33,22 @@ pub fn parse_number(s: &str) -> Option<(f64, bool)> {
     norm.parse::<f64>().ok().filter(|v| v.is_finite()).map(|v| (v, de))
 }
 
+/// Kaufmännisch auf `places` Stellen gerundet, wie Word und Excel es zeigen: 1,5 · 1,19 = 1,785 wird 1,79.
+/// Der Rechner hält 1,785 als 1,78499…; auf 15 Stellen gesehen ist die Fünf wieder da.
+pub fn round_to(v: f64, places: i32) -> f64 {
+    let k = 10f64.powi(places.abs());
+    let x = if places < 0 { v / k } else { v * k };
+    let near = format!("{x:.14e}").parse::<f64>().unwrap_or(x).round();
+    let r = if places < 0 { near * k } else { near / k };
+    // zu groß zum Verschieben: dann gibt es auch keine Nachkommastellen
+    if r.is_finite() { r } else { v }
+}
+
 /// Ergebnis lesbar: ganze Zahlen ohne Nachkommastellen, sonst höchstens zwei; deutsch mit
 /// Komma und Tausenderpunkt, wenn die Zellen so geschrieben waren.
 pub fn format_number(v: f64, de: bool) -> String {
     let neg = v < 0.0;
-    let r = (v.abs() * 100.0).round() / 100.0;
+    let r = round_to(v.abs(), 2);
     let int = r.trunc();
     let frac = ((r - r.trunc()) * 100.0).round() as u64;
     let digits = format!("{int:.0}");
@@ -67,7 +78,7 @@ pub fn format_as(v: f64, pattern: &str, de: bool) -> String {
     let (body, prefix, suffix) = (&p[start..=end], &p[..start], &p[end + 1..]);
     let decimals = body.rfind(',').map_or(0, |i| body.len() - i - 1).min(9);
     let grouped = body.contains('.');
-    let text = format!("{:.*}", decimals, v.abs());
+    let text = format!("{:.*}", decimals, round_to(v.abs(), decimals as i32));
     let (int, frac) = text.split_once('.').unwrap_or((&text, ""));
     let mut out = String::new();
     for (i, ch) in int.chars().enumerate() {
