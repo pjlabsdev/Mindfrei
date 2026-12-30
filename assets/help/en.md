@@ -512,7 +512,7 @@ The **Slides** tab turns the map into a presentation.
 ## Presenting
 
 - **From beginning** (`F5`) or **From current slide** (`Shift+F5`).
-- Next with `→`, `space bar`, `Enter` or Page Down, back with `←` or Page Up. `Esc` ends the show. `Home` and `End` jump to the first and last slide. `B` turns the screen black, `W` white; the next key brings the slide back. A black closing slide follows the last one.
+- Next with `→`, `space bar`, `Enter` or Page Down, back with `←` or Page Up. `Esc` ends the show. `Home` and `End` jump to the first and last slide. A slide number and `Enter` go to that slide, the mouse wheel turns the slides. `B` turns the screen black, `W` white; the next key brings the slide back. A black closing slide follows the last one.
 - Tools during the presentation: `L` laser pointer, `P` pen, `M` highlighter, `R` eraser, `0` no tool, `C` clears the drawings on the slide. The toolbar appears at the top when the mouse moves there.
 - **Branch by branch:** the map grows topic by topic in reading order, with a timer.
 

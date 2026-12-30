@@ -512,7 +512,7 @@ L’onglet **Diapositives** transforme la carte en présentation.
 ## Présenter
 
 - **À partir du début** (`F5`) ou **À partir de la diapositive actuelle** (`Maj+F5`).
-- Suivante avec `→`, `barre d’espace`, `Enter` ou Page suivante ; précédente avec `←` ou Page précédente. `Esc` termine. `Début` et `Fin` vont à la première et à la dernière diapositive. `B` rend l’écran noir, `W` blanc ; la touche suivante ramène la diapositive. Une diapositive de fin noire suit la dernière.
+- Suivante avec `→`, `barre d’espace`, `Enter` ou Page suivante ; précédente avec `←` ou Page précédente. `Esc` termine. `Début` et `Fin` vont à la première et à la dernière diapositive. Un numéro de diapositive et `Enter` mènent à cette diapositive ; la molette fait défiler les diapositives. `B` rend l’écran noir, `W` blanc ; la touche suivante ramène la diapositive. Une diapositive de fin noire suit la dernière.
 - Outils pendant la présentation : `L` pointeur laser, `P` stylo, `M` surligneur, `R` gomme, `0` aucun outil, `C` efface les dessins de la diapositive. La barre d’outils apparaît en haut quand la souris s’y rend.
 - **Branche par branche :** la carte grandit sujet par sujet dans l’ordre de lecture, avec un minuteur.
 

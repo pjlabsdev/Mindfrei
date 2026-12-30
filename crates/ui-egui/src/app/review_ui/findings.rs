@@ -335,6 +335,18 @@ mod tests {
         p.app.exec("node.font", json!({"id": id, "color": "#eeeeee"}));
         p.frames(vec![], 3);
         assert!(faint(&p));
+        // auch in einer Tabelle
+        p.app.exec("node.font", json!({"id": id, "color": "#222222"}));
+        p.frames(vec![], 3);
+        assert!(!faint(&p));
+        p.app.exec("node.table", json!({"id": id, "cells": [["blass"]]}));
+        p.frames(vec![], 3);
+        assert!(!faint(&p));
+        let mut f = mindfrei_core::table::TableFmt::default();
+        f.cells.insert((0, 0), mindfrei_core::table::CellFmt { color: Some("#fafafa".into()), ..Default::default() });
+        p.app.exec("node.table", json!({"id": id, "cells": [["blass"]], "format": f.encode()}));
+        p.frames(vec![], 3);
+        assert!(faint(&p));
         p.app.run("review.access");
         assert!(!p.app.findings_open());
     }

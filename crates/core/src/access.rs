@@ -54,6 +54,8 @@ impl Issue {
 /// Mindestens dieser Kontrast nach WCAG 2.1 (AA); für große Schrift genügt [`LARGE`].
 pub const NORMAL: f32 = 4.5;
 pub const LARGE: f32 = 3.0;
+/// Kleinere Schrift (in Punkt) gilt als schwer lesbar
+const SMALL: f32 = 9.0;
 
 /// Genügt der Kontrast? Groß ist Schrift ab 18 pt, fette ab 14 pt.
 pub fn readable(text: Color32, ground: Color32, pt: f32, bold: bool) -> bool {
@@ -76,7 +78,24 @@ pub fn check(m: &Map) -> Vec<(NodeId, Issue)> {
                 out.push((id, Issue::Contrast));
             }
         }
-        if n.font_scale.is_some_and(|f| f < 0.6) && !n.text.trim().is_empty() {
+        let pt = n.font_scale.map(|f| f * crate::model::base_font_size(m.depth(id)));
+        let mut small = pt.is_some_and(|pt| pt < SMALL) && !n.text.trim().is_empty();
+        let mut faint = false;
+        if let Some(t) = &n.table {
+            let fmt = crate::table::fmt_of(n);
+            for (r, row) in t.iter().enumerate() {
+                for (c, _) in row.iter().enumerate().filter(|(c, x)| !x.trim().is_empty() && fmt.span(r, *c).is_some()) {
+                    let l = fmt.look(r, c, t.len(), row.len());
+                    small |= l.size.is_some_and(|s| s < SMALL);
+                    let rgb = |c: [u8; 3]| Color32::from_rgb(c[0], c[1], c[2]);
+                    faint |= l.color.zip(l.fill).is_some_and(|(a, b)| !readable(rgb(a), rgb(b), l.size.unwrap_or(crate::table::CELL_SIZE), l.bold));
+                }
+            }
+        }
+        if faint && out.last() != Some(&(id, Issue::Contrast)) {
+            out.push((id, Issue::Contrast));
+        }
+        if small {
             out.push((id, Issue::Small));
         }
         let table = n.table.iter().flatten().flatten().any(|c| !c.trim().is_empty());
@@ -120,6 +139,15 @@ mod tests {
         for (id, issue) in [(picture, Issue::NoAlt), (faint, Issue::Contrast), (empty, Issue::Empty), (small, Issue::Small)] {
             assert!(got.contains(&(id, issue)), "{got:?}");
         }
+        // die Grenze gilt in Punkt, gleich auf welcher Ebene: 9,6 pt am Hauptast genügen
+        m.nodes[small].font_scale = Some(0.6);
+        assert!(!check(&m).contains(&(small, Issue::Small)));
+        m.nodes[clear].table = Some(vec![vec!["a".into(), "b".into()]]);
+        let mut f = crate::table::TableFmt { fills: vec![(0, 1, "#ffffff".into())], ..Default::default() };
+        f.cells.insert((0, 1), crate::table::CellFmt { color: Some("#eeeeee".into()), size: Some(6.0), ..Default::default() });
+        crate::table::set_fmt(&mut m.nodes[clear], f);
+        let cells = check(&m);
+        assert!(cells.contains(&(clear, Issue::Contrast)) && cells.contains(&(clear, Issue::Small)), "{cells:?}");
         assert!(got.len() == 4 && !got.iter().any(|g| g.0 == named || g.0 == clear));
     }
 

@@ -20,10 +20,28 @@ impl Mindfrei {
     /// `None`, wenn die Präsentation zu Ende ist.
     pub(super) fn present_step(&mut self, ctx: &egui::Context, resp: &egui::Response, step: usize, count: usize) -> Option<usize> {
         let hit = |keys: &[Key]| ctx.input_mut(|i| keys.iter().any(|&k| i.consume_key(Modifiers::NONE, k)));
+        // Zahl und Eingabetaste springen zu dieser Folie; eine einzelne 0 legt das Werkzeug weg
+        const DIGITS: [Key; 10] = [Key::Num0, Key::Num1, Key::Num2, Key::Num3, Key::Num4, Key::Num5, Key::Num6, Key::Num7, Key::Num8, Key::Num9];
+        for (d, &key) in DIGITS.iter().enumerate() {
+            if (d > 0 || self.ink.typed > 0) && hit(&[key]) {
+                self.ink.typed = (self.ink.typed * 10 + d).min(99_999);
+            }
+        }
+        let jump = Some(self.ink.typed).filter(|&n| n > 0 && hit(&[Key::Enter]));
+        // jede Raste des Mausrads blättert; Trackpads rollen stufenlos und würden Folien überspringen
+        let notches: f32 = ctx.input(|i| {
+            let line = |e: &egui::Event| match e {
+                egui::Event::MouseWheel { unit: egui::MouseWheelUnit::Line, delta, modifiers, .. } if modifiers.is_none() => delta.y,
+                _ => 0.0,
+            };
+            i.events.iter().map(line).sum()
+        });
         let mut next = hit(&[Key::ArrowRight, Key::ArrowDown, Key::Space, Key::PageDown, Key::Enter, Key::N]);
         let mut prev = hit(&[Key::ArrowLeft, Key::ArrowUp, Key::PageUp, Key::Backspace]);
         let (first, last, esc) = (hit(&[Key::Home]), hit(&[Key::End]), hit(&[Key::Escape]));
         let (black, white) = (hit(&[Key::B, Key::Period]), hit(&[Key::W, Key::Comma]));
+        next |= notches < 0.0;
+        prev |= notches > 0.0;
         let inking = self.ink.tool != InkTool::None;
         next |= resp.clicked() && (!inking || self.ink.cover != Cover::None);
         prev |= resp.secondary_clicked() && !inking;
@@ -47,7 +65,13 @@ impl Mindfrei {
             return None;
         }
         let mut now = step;
-        if first || last {
+        if jump.is_some() || next || prev || first || last || esc || black || white {
+            self.ink.typed = 0;
+        }
+        if let Some(n) = jump {
+            self.ink.cover = Cover::None;
+            now = (n - 1).min(end);
+        } else if first || last {
             self.ink.cover = Cover::None;
             now = if first { 0 } else { end };
         } else if black || white {

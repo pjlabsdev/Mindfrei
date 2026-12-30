@@ -213,6 +213,9 @@ impl Scene<'_> {
             };
             let o = pos2(tx0, y + 3.0 * z);
             paint_table(pen, &g, o, z, &ink, p.id, self.text_w);
+            if super::watching() {
+                g.saw_cells(p.id, &ink, base.unwrap_or(t.background));
+            }
             if self.ui {
                 TABLE_HITS.with(|x| x.borrow_mut().push(TableHit { id: p.id, origin: o, z, grid: g, text: ink.text, ground: ink.ground }));
             }

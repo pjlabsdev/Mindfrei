@@ -203,7 +203,20 @@ fn presentation_ends_on_a_closing_slide() {
     assert_eq!((r.a.ink.cover, r.a.present), (views::Cover::None, Some(2)));
     r.press(Key::Home);
     assert_eq!(r.a.present, Some(0));
-    r.press(Key::End);
+    // Zahl und Eingabetaste, das Mausrad
+    r.press(Key::Num2);
+    r.press(Key::Enter);
+    assert_eq!(r.a.present, Some(1));
+    let wheel = |y| vec![egui::Event::MouseWheel { unit: egui::MouseWheelUnit::Line, delta: vec2(0.0, y), phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Wheel, modifiers: Modifiers::NONE }];
+    r.frame(wheel(-1.0));
+    assert_eq!(r.a.present, Some(2));
+    r.frame(wheel(1.0));
+    r.press(Key::Enter);
+    assert_eq!(r.a.present, Some(2), "ohne Zahl blättert die Eingabetaste");
+    r.press(Key::Num1);
+    r.press(Key::Num0);
+    r.press(Key::Enter);
+    assert_eq!((r.a.present, r.a.ink.cover), (Some(2), views::Cover::None), "höchstens die letzte Folie");
     r.press(Key::Space);
     r.press(Key::Space);
     assert_eq!(r.a.present, None);

@@ -86,6 +86,10 @@ pub fn watch_colors<R>(f: impl FnOnce() -> R) -> (R, Vec<Seen>) {
     (r, WATCHED.take().unwrap_or_default())
 }
 
+fn watching() -> bool {
+    WATCHED.with_borrow(|w| w.is_some())
+}
+
 fn saw(s: Seen) {
     WATCHED.with_borrow_mut(|w| w.iter_mut().for_each(|w| w.push(s)));
 }

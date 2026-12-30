@@ -325,6 +325,8 @@ pub struct Ink {
     pub(in crate::app) tool: InkTool,
     /// schwarze, weiße oder letzte Fläche statt der Folie
     pub(in crate::app) cover: Cover,
+    /// eingetippte Foliennummer, 0 = keine
+    pub(super) typed: usize,
     pub(super) strokes: std::collections::HashMap<usize, Vec<Stroke2>>,
     pub(super) current: Vec<Pos2>,
     pub(super) trail: Vec<(Pos2, f64)>,

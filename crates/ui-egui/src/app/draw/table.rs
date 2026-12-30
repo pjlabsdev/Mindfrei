@@ -321,6 +321,21 @@ pub(super) struct TableInk {
     pub ground: Color32,
 }
 
+impl TableGrid {
+    /// Meldet die Farben aller beschriebenen Zellen; `under` ist die Farbe unter der Tabelle.
+    pub(super) fn saw_cells(&self, id: NodeId, ink: &TableInk, under: Color32) {
+        let (rows, cols) = (self.rows(), self.cols());
+        for (r, c) in (0..rows).flat_map(|r| (0..cols).map(move |c| (r, c))) {
+            if self.fmt.span(r, c).is_none() || self.lines[r][c].iter().all(|l| l.trim().is_empty()) {
+                continue;
+            }
+            let l = self.fmt.look(r, c, rows, cols);
+            let ground = l.fill.map_or(under.blend(ink.ground), rgb32);
+            super::saw(super::Seen { id, text: l.color.map_or(ink.text, rgb32), ground, pt: l.size.unwrap_or(mindfrei_core::table::CELL_SIZE), bold: l.bold });
+        }
+    }
+}
+
 /// Tabelle ab der Ecke `o` zeichnen.
 pub(super) fn paint_table(pen: &mut dyn Pen, g: &TableGrid, o: Pos2, z: f32, ink: &TableInk, id: NodeId, text_w: &dyn Fn(&str, f32, bool) -> f32) {
     let (rows, cols) = (g.rows(), g.cols());
