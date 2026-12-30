@@ -14,6 +14,7 @@ mod draft;
 mod findings;
 pub mod links;
 mod pane;
+mod values;
 pub(super) use findings::{more, row as list_row, MAX_ROWS};
 pub(super) use pane::{card, first_line};
 #[cfg(test)]
@@ -239,7 +240,7 @@ impl Mindfrei {
                     for &(name, n) in rows {
                         ui.horizontal(|ui| {
                             super::syslook::field_label(ui, w, tr(name));
-                            ui.label(n.to_string());
+                            ui.label(crate::i18n::count(n));
                         });
                     }
                 });
@@ -247,7 +248,7 @@ impl Mindfrei {
                 egui::Grid::new("pj_words").num_columns(2).spacing(vec2(24.0, 6.0)).show(ui, |ui| {
                     for &(name, n) in rows {
                         ui.label(tr(name));
-                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| ui.label(n.to_string()));
+                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| ui.label(crate::i18n::count(n)));
                         ui.end_row();
                     }
                 });

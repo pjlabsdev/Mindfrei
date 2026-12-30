@@ -82,6 +82,7 @@ fn own_tables_keep_their_look() {
                 old.color = new.color;
             }
             assert_eq!(new, old, "{style} {header} {r}/{c}");
+            assert_eq!([b.fmt.edge_h(r, c, 4, 3), b.fmt.edge_v(r, c, 4, 3)], [t.fmt.edge_h(r, c, 4, 3), t.fmt.edge_v(r, c, 4, 3)], "Linien {style} {r}/{c}");
         }
     }
 }
@@ -129,4 +130,38 @@ fn styles_lie_on_top_of_each_other() {
     // nur was in allen Absätzen gilt
     assert_eq!(t.cells[2][1], "eins\nzwei");
     assert_eq!((l(2, 0).italic, l(2, 1).italic, l(2, 2).h), (true, false, HAlign::Left));
+}
+
+#[test]
+fn borders_come_from_style_table_and_cell() {
+    use crate::table::{Edge, LineKind};
+    let more = r#"<w:style w:type="table" w:styleId="Linien"><w:name w:val="Linien"/>
+      <w:tblPr><w:tblBorders><w:top w:val="single" w:sz="12" w:color="156082"/><w:bottom w:val="single" w:sz="12" w:color="156082"/><w:insideH w:val="dotted" w:sz="8" w:color="AAAAAA"/></w:tblBorders></w:tblPr>
+      <w:tblStylePr w:type="firstRow"><w:tcPr><w:tcBorders><w:bottom w:val="double" w:sz="18" w:color="156082"/></w:tcBorders></w:tcPr></w:tblStylePr></w:style>"#;
+    let row = |a: &str| format!("<w:tr>{}{}</w:tr>", c(a, "", "", "a"), c("", "", "", "b"));
+    let own = r#"<w:tcBorders><w:left w:val="dashed" w:sz="4" w:color="FF0000"/><w:bottom w:val="nil"/></w:tcBorders>"#;
+    let read = |pr: &str, rows: String| {
+        let m = from_docx(&docx(&format!("<w:tbl><w:tblPr>{pr}</w:tblPr>{rows}</w:tbl>"), &format!("{STYLES}{more}"), ""), "Datei").unwrap();
+        m.nodes.iter().find_map(Table::of).unwrap()
+    };
+    let t = read(r#"<w:tblStyle w:val="Linien"/><w:tblLook w:val="0620"/>"#, [row(""), row(own), row("")].concat());
+    let h = |line, c| match t.fmt.edge_h(line, c, 3, 2) {
+        Edge::Line(l) => (l.kind, l.width, l.color),
+        e => panic!("{line}/{c}: {e:?}"),
+    };
+    assert_eq!(h(0, 0), (LineKind::Solid, 1.5, "#156082".into()));
+    assert_eq!(h(1, 1), (LineKind::Double, 2.25, "#156082".into()), "unter dem Kopf");
+    assert_eq!(h(2, 1), (LineKind::Dotted, 1.0, "#aaaaaa".into()));
+    assert!(matches!(t.fmt.edge_h(2, 0, 3, 2), Edge::None), "die Zelle selbst geht vor");
+    assert!(matches!(t.fmt.edge_v(0, 1, 3, 2), Edge::None), "die Vorlage hat keine senkrechten");
+    assert!(matches!(t.fmt.edge_v(1, 0, 3, 2), Edge::Line(l) if l.kind == LineKind::Dashed));
+
+    // das gewöhnliche Gitter bleibt bei den Linien des Designs, ausdrücklich ohne Rahmen ist ohne
+    let all = |v: &str| format!("<w:tblBorders>{}</w:tblBorders>", ["top", "left", "bottom", "right", "insideH", "insideV"].map(|n| format!("<w:{n} w:val=\"{v}\" w:sz=\"4\" w:color=\"auto\"/>")).concat());
+    let t = read(&all("single"), row(""));
+    assert!(t.fmt.lines_h.is_empty() && t.fmt.lines_v.is_empty());
+    let t = read(&all("nil"), row(""));
+    assert!(matches!((t.fmt.edge_h(0, 0, 1, 2), t.fmt.edge_v(0, 1, 1, 2)), (Edge::None, Edge::None)));
+    let t = read("", row(""));
+    assert!(t.fmt.lines_h.is_empty(), "nichts gesagt");
 }
