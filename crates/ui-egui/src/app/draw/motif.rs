@@ -267,8 +267,10 @@ fn put(c: Pos2, d: egui::Vec2, s: f32, pts: &[(f32, f32)]) -> Vec<Pos2> {
 }
 
 fn ellipse(c: Pos2, d: egui::Vec2, a: f32, b: f32) -> Vec<Pos2> {
+    // große Flächen brauchen mehr Ecken, sonst sieht man sie
+    let steps = (a.max(b) * 0.7).clamp(36.0, 120.0) as usize;
     let (d, n) = (d.normalized() * a, normal(d.normalized()) * b);
-    (0..36).map(|k| k as f32 / 36.0 * std::f32::consts::TAU).map(|t| c + d * t.cos() + n * t.sin()).collect()
+    (0..steps).map(|k| k as f32 / steps as f32 * TAU).map(|t| c + d * t.cos() + n * t.sin()).collect()
 }
 
 /// Großes Blatt mit glatter Kante.

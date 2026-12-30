@@ -29,6 +29,7 @@ fn menu_icon(id: &str) -> Option<Icon> {
         "branchColor" | "background" | "paperColor" => Icon::Marker,
         "icons" => Icon::Smiley,
         "shape" => Icon::ShapeRounded,
+        "motif" => Icon::Motif,
         "border" | "pictureFrame" => Icon::ShapeRect,
         "fill" | "shading" => Icon::Shading,
         "topicEffects" => Icon::Shadow,

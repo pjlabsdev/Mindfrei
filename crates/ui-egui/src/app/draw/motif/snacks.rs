@@ -150,7 +150,12 @@ impl Scene<'_> {
                         .collect()
                 };
                 pen.fill_shape(&blob(2.0).iter().map(|q| *q + vec2(1.0, 3.0) * z).collect::<Vec<_>>(), Color32::from_black_alpha(26));
-                pen.fill_shape(&blob(2.2), white);
+                let rim = blob(2.2);
+                pen.fill_shape(&rim, white);
+                // zarter Rand in der Farbe des Asts, damit sie auch ohne Dotter zu sehen ist
+                if let Some((w, c)) = p.stroke {
+                    closed(pen, &rim, w, c.gamma_multiply(0.75));
+                }
                 let yolk = p.stroke.map_or(CHEDDAR, |s| s.1);
                 let k = h * 0.56;
                 let q = p.stem(-k * 0.1);
