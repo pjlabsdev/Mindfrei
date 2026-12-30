@@ -43,6 +43,34 @@ pub(super) fn shape(pts: &[P]) -> f32 {
     sum
 }
 
+/// Aufschlag je Richtungswechsel über ein einfaches S hinaus und je Länge, die vom Ziel wegführt.
+const WIGGLE: f32 = 150.0;
+const AWAY: f32 = 0.6;
+
+/// Unruhe eines ganzen Wegs: Schlangenlinien und Rückwärtslaufen.
+pub(super) fn unrest(pts: &[P]) -> f32 {
+    let (Some(&first), Some(&last)) = (pts.first(), pts.last()) else { return 0.0 };
+    let chord = unit(sub(last, first));
+    let (mut away, mut run, mut sign, mut turns) = (0.0f32, 0.0f32, 0.0f32, 0usize);
+    for w in pts.windows(2) {
+        away += (-dot(sub(w[1], w[0]), chord)).max(0.0);
+    }
+    for w in pts.windows(3) {
+        let (u, v) = (sub(w[1], w[0]), sub(w[2], w[1]));
+        let a = (u.0 * v.1 - u.1 * v.0).atan2(dot(u, v));
+        if a * run < 0.0 {
+            run = 0.0;
+        }
+        run += a;
+        // erst ab etwa neun Grad zählt ein Bogen als Richtung
+        if run.abs() > 0.15 && run.signum() != sign {
+            sign = run.signum();
+            turns += 1;
+        }
+    }
+    turns.saturating_sub(2) as f32 * WIGGLE + away * AWAY
+}
+
 /// Punkte einer Linie in kurzen Abschnitten mit ihren Rahmen: ein Rechteck prüft nur die
 /// Abschnitte, die es berühren kann.
 struct Chunks<'a> {
@@ -81,7 +109,7 @@ pub(super) fn rate_below(path: &[Curve], rects: &[Rect], frames: &[Rect], own: [
     let pts = dense(path);
     let chunks = Chunks::new(&pts);
     let inside = |r: Rect| chunks.inside(r);
-    let form = shape(&pts);
+    let form = shape(&pts) + unrest(&pts);
     let mut bad = 0.0;
     for r in rects {
         // weiter weg als der größte Streifabstand: kostet nichts
@@ -96,7 +124,7 @@ pub(super) fn rate_below(path: &[Curve], rects: &[Rect], frames: &[Rect], own: [
             }
         } else {
             // streifen: je näher, desto schlechter
-            bad += [(3.0, 700.0), (5.0, 150.0)].iter().filter(|(d, _)| inside(grow(*r, *d)) > 0.0).map(|(_, cost)| cost).sum::<f32>();
+            bad += [(3.0, 700.0), (5.0, 500.0)].iter().filter(|(d, _)| inside(grow(*r, *d)) > 0.0).map(|(_, cost)| cost).sum::<f32>();
         }
     }
     for r in frames {

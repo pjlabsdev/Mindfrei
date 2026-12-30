@@ -7,6 +7,10 @@ use mindfrei_core::layout::{self, Dir, Layout, LayoutKind, Rect};
 use mindfrei_core::model::{Arrow, Map, NodeId};
 use mindfrei_core::route::{self, P};
 
+#[path = "route_quality/extra.rs"]
+mod extra;
+use extra::*;
+
 /// Kleiner, wiederholbarer Zufall.
 struct Rnd(u64);
 impl Rnd {
@@ -92,14 +96,14 @@ fn seg_dist(p: P, a: P, b: P) -> f32 {
 }
 
 /// Länge von `a`, die dicht an `b` entlangläuft (Kreuzungen zählen kaum).
-fn together(a: &[P], b: &[P]) -> f32 {
+fn together(a: &[P], b: &[P], near: f32) -> f32 {
     a.windows(2)
         .filter(|w| {
             let m = ((w[0].0 + w[1].0) / 2.0, (w[0].1 + w[1].1) / 2.0);
             b.windows(2).any(|v| {
                 let (du, dv) = ((w[1].0 - w[0].0, w[1].1 - w[0].1), (v[1].0 - v[0].0, v[1].1 - v[0].1));
                 let cos = (du.0 * dv.0 + du.1 * dv.1).abs() / (du.0.hypot(du.1) * dv.0.hypot(dv.1)).max(1e-6);
-                cos > 0.9 && seg_dist(m, v[0], v[1]) < 5.0
+                cos > 0.9 && seg_dist(m, v[0], v[1]) < near
             })
         })
         .map(|w| dist(w[0], w[1]))
@@ -161,6 +165,18 @@ struct Score {
     wiggle: usize,
     /// Weglänge gegenüber der direkten Strecke, Summe
     detour: f32,
+    /// wie `graze`, ohne Beziehungen, deren Ende verdeckt ist
+    graze_free: usize,
+    /// Kreuzung unter weniger als 30 Grad
+    acute: usize,
+    /// Nahtstelle, an der die Krümmung springt
+    kink: usize,
+    /// Länge, auf der Beziehungen näher als 6 gleich laufen
+    close: f32,
+    /// Beschriftung läge über einem Punkt oder auf einer anderen Beziehung
+    label: usize,
+    /// Beziehung springt, wenn ein Punkt um 5 rückt
+    jumps: usize,
 }
 
 impl Score {
@@ -179,6 +195,12 @@ impl Score {
         self.tight += o.tight;
         self.wiggle += o.wiggle;
         self.detour += o.detour;
+        self.graze_free += o.graze_free;
+        self.acute += o.acute;
+        self.kink += o.kink;
+        self.close += o.close;
+        self.label += o.label;
+        self.jumps += o.jumps;
     }
 }
 
@@ -218,15 +240,22 @@ fn judge(m: &Map, l: &Layout) -> Score {
         let hidden = boxes.iter().any(|b| [pf.rect, pt.rect].iter().any(|e| e.x < b.right() && b.x < e.right() && e.y < b.bottom() && b.y < e.bottom()));
         s.through += if hidden { 0 } else { hit };
         s.hidden += usize::from(hidden);
-        s.graze += boxes.iter().filter(|r| touches(pts, grow(**r, 4.0))).count() - hit;
+        let grazed = boxes.iter().filter(|r| touches(pts, grow(**r, 4.0))).count() - hit;
+        s.graze += grazed;
+        s.graze_free += if hidden { 0 } else { grazed };
+        s.kink += route::arrow_path(l, i).map_or(0, kinks);
+        s.label += usize::from(label_clash(pts, l, &paths, i));
         s.own += usize::from(touches(pts, grow(pf.rect, -1.0)) || touches(pts, grow(pt.rect, -1.0)));
         for (_, _, b) in &lines {
             s.arrow_branch += crossings(pts, b);
-            s.together += together(pts, b);
+            s.acute += acute(pts, b);
+            s.together += together(pts, b, 5.0);
         }
         for q in paths[i + 1..].iter().flatten() {
             s.arrow_arrow += crossings(pts, q);
-            s.together += together(pts, q);
+            s.acute += acute(pts, q);
+            s.close += together(pts, q, 6.0);
+            s.together += together(pts, q, 5.0);
             let ends = |v: &[P]| [v[0], v[v.len() - 1]];
             s.piled += ends(pts).iter().flat_map(|e| ends(q).map(|f| dist(*e, f))).filter(|d| *d < 5.0).count();
         }
@@ -325,6 +354,7 @@ fn arrows_stay_clear() {
     assert!(sum.arrows > 80);
     assert!(sum.hidden * 5 < sum.arrows, "{sum:#?}");
     assert_eq!((sum.through, sum.own), (0, 0), "{sum:#?}");
+    assert!(sum.graze_free * 20 < sum.arrows && sum.kink * 10 < sum.arrows, "{sum:#?}");
     assert!(sum.piled * 20 < sum.arrows && sum.together < sum.arrows as f32 * 12.0, "{sum:#?}");
 }
 
@@ -339,7 +369,8 @@ fn route_quality() {
         for seed in 0..12 {
             let m = scene(kind, seed);
             let l = arrange(&m, kind);
-            let s = judge(&m, &l);
+            let mut s = judge(&m, &l);
+            s.jumps = jumps(&m, kind, &l);
             if let Some(d) = &dir {
                 std::fs::write(format!("{d}/{kind:?}-{seed}.svg"), svg(&m, &l)).unwrap();
                 eprintln!("  {kind:?}-{seed}: {s:?}");

@@ -94,6 +94,13 @@ impl Memo {
                 self.form.arrows.iter().enumerate().rev().for_each(|(i, a)| left.entry(*a).or_default().push(i));
             }
             let from: Vec<Option<usize>> = form.arrows.iter().map(|a| left.get_mut(a).and_then(Vec::pop)).collect();
+            // Weggefallene Beziehungen: Wer ihnen ausgewichen ist, muss neu geführt werden
+            let mut taken = vec![false; self.form.arrows.len()];
+            from.iter().flatten().for_each(|&i| taken[i] = true);
+            for (i, _) in taken.iter().enumerate().filter(|(_, t)| !**t) {
+                let old = [self.first.get(i), self.arrows.get(i)].into_iter().flatten().flatten();
+                fresh.extend(old.filter_map(path_box).map(|r| grow(r, 1.0)));
+            }
             arrow_in = from.iter().map(|i| i.and_then(|i| self.arrow_in[i])).collect();
             first = from.iter().map(|i| i.and_then(|i| self.first[i].clone())).collect();
             arrows = std::sync::Arc::new(from.iter().map(|i| i.and_then(|i| self.arrows[i].clone())).collect());

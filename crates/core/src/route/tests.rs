@@ -309,7 +309,7 @@ fn border() {
 /// Einfacher Bogen zwischen zwei Punkten ohne Hindernisse.
 fn default_arrow(a: Rect, b: Rect, busy_a: [bool; 4], busy_b: [bool; 4]) -> Curve {
     use crate::router::{connect, End, Scene};
-    let end = |rect, busy, gap| End { rect, busy, used: Vec::new(), gap, round: false };
+    let end = |rect, busy, gap| End { rect, busy, used: Vec::new(), gap, round: false, corner: 0.0 };
     connect(&Scene { rects: &[], frames: &[], lines: &[] }, &end(a, busy_a, 0.0), &end(b, busy_b, 4.0), true).unwrap()[0]
 }
 

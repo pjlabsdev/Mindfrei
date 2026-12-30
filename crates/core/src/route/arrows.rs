@@ -124,16 +124,35 @@ pub(super) fn route_arrow(layout: &Layout, map: &Map, drawn: &[Drawn], others: &
         }
     }
     let round = matches!(layout.kind, crate::model::LayoutKind::Bubble);
-    let from = End { rect: pa.rect, busy: busy_sides(layout, map, a.from), used: used_a, gap: 0.0, round };
-    let to = End { rect: pb.rect, busy: busy_sides(layout, map, a.to), used: used_b, gap: 4.0, round };
+    let from = End { rect: pa.rect, busy: busy_sides(layout, map, a.from), used: used_a, gap: 0.0, round, corner: corner(map, pa) };
+    let to = End { rect: pb.rect, busy: busy_sides(layout, map, a.to), used: used_b, gap: 4.0, round, corner: corner(map, pb) };
     connect(&Scene { rects: &rects, frames: &frames, lines: &lines }, &from, &to, simple)
+}
+
+/// Eckenhalbmesser eines Punkts: Kapseln sind an den Seiten halbrund. Designs zeichnen ihre
+/// Formen selbst, dort bleibt es beim Rechteck.
+fn corner(map: &Map, p: &crate::layout::Placed) -> f32 {
+    let style = &map.style;
+    let shape = match p.depth {
+        0 => None,
+        1 => style.main_shape,
+        _ => Some(style.shape),
+    };
+    if style.design.is_none() && shape == Some(Shape::Capsule) {
+        p.rect.h.min(p.rect.w) / 2.0
+    } else {
+        0.0
+    }
 }
 
 /// Vorläufiger Weg einer Beziehung: ein Bogen, der nur seine beiden Punkte kennt.
 pub(super) fn sketch_arrow(layout: &Layout, map: &Map, i: usize) -> Option<Path> {
     let a = &map.arrows[i];
     let round = matches!(layout.kind, crate::model::LayoutKind::Bubble);
-    let end = |id, gap| Some(End { rect: layout.get(id)?.rect, busy: busy_sides(layout, map, id), used: Vec::new(), gap, round });
+    let end = |id, gap| {
+        let p = layout.get(id)?;
+        Some(End { rect: p.rect, busy: busy_sides(layout, map, id), used: Vec::new(), gap, round, corner: corner(map, p) })
+    };
     sketch(&end(a.from, 0.0)?, &end(a.to, 4.0)?)
 }
 

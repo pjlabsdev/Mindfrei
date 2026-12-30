@@ -5,7 +5,7 @@ fn r(x: f32, y: f32, w: f32, h: f32) -> Rect {
 }
 
 fn end(rect: Rect, gap: f32) -> End {
-    End { rect, busy: [false; 4], used: Vec::new(), gap, round: false }
+    End { rect, busy: [false; 4], used: Vec::new(), gap, round: false, corner: 0.0 }
 }
 
 fn join(scene: &Scene, from: Rect, to: Rect) -> Option<Path> {
@@ -93,4 +93,36 @@ fn enclosed_target_still_gets_a_path() {
     let p = join(&Scene { rects: &rects, frames: &[], lines: &[] }, from, to).expect("Weg");
     let pts: Vec<P> = p.iter().flat_map(|c| crate::route::sample(c, 40)).collect();
     assert_eq!(ring.iter().filter(|q| pts.iter().any(|&(x, y)| q.contains(x, y))).count(), 1, "{p:?}");
+}
+
+/// An einer Kapsel setzt die Linie auf der Rundung an, nicht daneben in der Luft.
+#[test]
+fn capsule_ends_stay_on_the_outline() {
+    let e = End { corner: 20.0, ..end(r(0.0, 0.0, 120.0, 40.0), 0.0) };
+    let right: Vec<P> = slots(&e, (400.0, 20.0), &[]).into_iter().filter(|s| s.side == 1).map(|s| s.at).collect();
+    assert!(right.iter().any(|p| (p.1 - 20.0).abs() > 1.0), "{right:?}");
+    for (x, y) in right {
+        let d = y - 20.0;
+        assert!((x - (100.0 + (400.0 - d * d).sqrt())).abs() < 0.01, "{x} {y}");
+    }
+}
+
+/// Nach dem Einpassen springt die Krümmung an den Nähten nicht.
+#[test]
+fn bends_are_even_at_the_seams() {
+    let pts: Vec<P> = (0..=40).map(|i| {
+        let t = i as f32 / 40.0;
+        (t * 300.0, 80.0 * (t * std::f32::consts::PI).sin() + 20.0 * (t * t * 6.0).sin())
+    }).collect();
+    let path = fit(&pts, unit(sub(pts[1], pts[0])), unit(sub(pts[39], pts[40])));
+    assert!(path.len() > 1, "{path:?}");
+    let bend = |c: [P; 4]| {
+        let (u, v) = (sub(c[1], c[0]), sub(c[2], c[1]));
+        2.0 / 3.0 * (u.0 * v.1 - u.1 * v.0) / len(u).powi(3)
+    };
+    for w in path.windows(2) {
+        let [a, b, c, d] = w[0];
+        let (l, r) = (-bend([d, c, b, a]), bend(w[1]));
+        assert!(l * r <= 0.0 || (l - r).abs() < 0.01, "{l} {r}");
+    }
 }
