@@ -40,6 +40,20 @@ fn foreign_frames<'a>(layout: &'a Layout, map: &'a Map, from: NodeId, to: NodeId
     layout.frames.iter().filter(move |f| !has(f.id, from) && !has(f.id, to)).flat_map(|f| f.tiles())
 }
 
+/// Punkte, an denen die Beziehung `a` in dieser Anordnung ansetzt: Ist ein Ende eingeklappt, sein
+/// nächstes sichtbares Oberthema. `None`, wenn nichts zu sehen ist oder beide Enden dort
+/// zusammenfallen.
+pub fn arrow_ends(layout: &Layout, map: &Map, a: &crate::model::Arrow) -> Option<(NodeId, NodeId)> {
+    let shown = |mut id: NodeId| {
+        while layout.get(id).is_none() {
+            id = map.nodes.get(id)?.parent?;
+        }
+        Some(id)
+    };
+    let (from, to) = (shown(a.from)?, shown(a.to)?);
+    (from != to).then_some((from, to))
+}
+
 /// Feste Linien der Zeichnung mit ihren beiden Punkten: geführte Äste, Listenwinkel, eigene
 /// Kanten der Anordnung und Zeitachsen (Gitter und Ringe nicht: die lassen sich nicht umgehen).
 pub(super) struct Drawn {
@@ -96,12 +110,12 @@ pub(super) fn trace(path: &Path) -> Vec<P> {
 /// Weg einer Beziehung um Punkte, Äste und die übrigen Beziehungen (`others`, je Linienzug)
 /// herum. `simple`: nur der beste einfache Bogen, ohne Wegsuche.
 pub(super) fn route_arrow(layout: &Layout, map: &Map, drawn: &[Drawn], others: &[Option<Vec<P>>], i: usize, simple: bool) -> Option<Path> {
-    let a = &map.arrows[i];
-    let (pa, pb) = (layout.get(a.from)?, layout.get(a.to)?);
+    let (ia, ib) = arrow_ends(layout, map, &map.arrows[i])?;
+    let (pa, pb) = (layout.get(ia)?, layout.get(ib)?);
     let area = arrow_area(pa.rect, pb.rect, None);
     let mut rects: Vec<Rect> = layout.placed.iter().flat_map(|p| [Some(p.rect), p.callout]).flatten().chain(layout.summaries.iter().map(|s| s.label)).filter(|r| overlaps(*r, area)).collect();
     rects.retain(|r| r.w > 0.0 && r.h > 0.0);
-    let frames: Vec<Rect> = foreign_frames(layout, map, a.from, a.to).filter(|r| overlaps(*r, area)).collect();
+    let frames: Vec<Rect> = foreign_frames(layout, map, ia, ib).filter(|r| overlaps(*r, area)).collect();
     let mut lines: Vec<(P, P)> = Vec::new();
     let near = |lines: &mut Vec<(P, P)>, pts: &[P]| lines.extend(pts.windows(2).map(|w| (w[0], w[1])).filter(|w| overlaps(seg_rect(w.0, w.1), area)));
     // Stellen, an denen an den beiden Punkten schon Linien ansetzen
@@ -109,7 +123,7 @@ pub(super) fn route_arrow(layout: &Layout, map: &Map, drawn: &[Drawn], others: &
     for d in drawn.iter().filter(|d| overlaps(d.bounds, area)) {
         near(&mut lines, &d.pts);
         if let (Some((par, child)), Some(&f), Some(&l)) = (d.ends, d.pts.first(), d.pts.last()) {
-            for (id, used) in [(a.from, &mut used_a), (a.to, &mut used_b)] {
+            for (id, used) in [(ia, &mut used_a), (ib, &mut used_b)] {
                 used.extend([(par, f), (child, l)].iter().filter(|e| e.0 == id).map(|e| e.1));
             }
         }
@@ -118,14 +132,15 @@ pub(super) fn route_arrow(layout: &Layout, map: &Map, drawn: &[Drawn], others: &
         let Some(pts) = pts else { continue };
         near(&mut lines, pts);
         if let (Some(&f), Some(&l)) = (pts.first(), pts.last()) {
-            for (id, used) in [(a.from, &mut used_a), (a.to, &mut used_b)] {
-                used.extend([(b.from, f), (b.to, l)].iter().filter(|e| e.0 == id).map(|e| e.1));
+            let Some((bf, bt)) = arrow_ends(layout, map, b) else { continue };
+            for (id, used) in [(ia, &mut used_a), (ib, &mut used_b)] {
+                used.extend([(bf, f), (bt, l)].iter().filter(|e| e.0 == id).map(|e| e.1));
             }
         }
     }
     let round = matches!(layout.kind, crate::model::LayoutKind::Bubble);
-    let from = End { rect: pa.rect, busy: busy_sides(layout, map, a.from), used: used_a, gap: 0.0, round, corner: corner(map, pa) };
-    let to = End { rect: pb.rect, busy: busy_sides(layout, map, a.to), used: used_b, gap: 4.0, round, corner: corner(map, pb) };
+    let from = End { rect: pa.rect, busy: busy_sides(layout, map, ia), used: used_a, gap: 0.0, round, corner: corner(map, pa) };
+    let to = End { rect: pb.rect, busy: busy_sides(layout, map, ib), used: used_b, gap: 4.0, round, corner: corner(map, pb) };
     connect(&Scene { rects: &rects, frames: &frames, lines: &lines }, &from, &to, simple)
 }
 
@@ -147,13 +162,13 @@ fn corner(map: &Map, p: &crate::layout::Placed) -> f32 {
 
 /// Vorläufiger Weg einer Beziehung: ein Bogen, der nur seine beiden Punkte kennt.
 pub(super) fn sketch_arrow(layout: &Layout, map: &Map, i: usize) -> Option<Path> {
-    let a = &map.arrows[i];
+    let (ia, ib) = arrow_ends(layout, map, &map.arrows[i])?;
     let round = matches!(layout.kind, crate::model::LayoutKind::Bubble);
     let end = |id, gap| {
         let p = layout.get(id)?;
         Some(End { rect: p.rect, busy: busy_sides(layout, map, id), used: Vec::new(), gap, round, corner: corner(map, p) })
     };
-    sketch(&end(a.from, 0.0)?, &end(a.to, 4.0)?)
+    sketch(&end(ia, 0.0)?, &end(ib, 4.0)?)
 }
 
 /// Weg einer Beziehung (Weltkoordinaten), wie ihn die Anordnung berechnet hat.

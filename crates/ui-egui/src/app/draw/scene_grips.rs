@@ -7,6 +7,11 @@ impl Scene<'_> {
     /// Ziehpunkte zum Biegen: an der Linie des ausgewählten Punkts bzw. der ausgewählten Beziehung.
     pub fn handle_curve(&self) -> Option<(BendTarget, [Pos2; 4])> {
         if let Some(i) = self.sel_arrow {
+            // am Oberthema eines eingeklappten Endes gibt es nichts zu biegen
+            let a = self.map.arrows.get(i)?;
+            if mindfrei_core::route::arrow_ends(self.layout, self.map, a) != Some((a.from, a.to)) {
+                return None;
+            }
             return self.arrow_curve(i).map(|c| (BendTarget::Arrow(i), c));
         }
         let id = self.selected?;

@@ -116,8 +116,10 @@ impl Mindfrei {
                 draw::ArrowPart::From | draw::ArrowPart::To => {
                     let key = if part == draw::ArrowPart::From { "from" } else { "to" };
                     let a = &self.s.map.arrows[i];
+                    let shown = self.last_layout.as_ref().and_then(|l| mindfrei_core::route::arrow_ends(l, &self.s.map, a));
                     match hit(pos) {
-                        Some(id) if id != a.from && id != a.to => {
+                        // auf dem Oberthema losgelassen, an dem die Linie schon hängt: nichts umhängen
+                        Some(id) if id != a.from && id != a.to && shown.is_none_or(|(f, t)| id != f && id != t) => {
                             self.exec("arrow.set", json!({"index": i, key: id}));
                             self.status = crate::i18n::tr("Beziehung umgehängt").into();
                         }

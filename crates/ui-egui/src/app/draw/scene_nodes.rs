@@ -258,11 +258,13 @@ impl Scene<'_> {
         let z = self.z;
         for (i, a) in self.map.arrows.iter().enumerate() {
             let lk = mindfrei_core::look::ArrowLook::of(a);
-            if lk.back != back || !self.show.part.has_arrow(a.from, a.to) {
+            // eingeklappte Enden: die Linie gilt dem sichtbaren Oberthema
+            let Some((from, to)) = mindfrei_core::route::arrow_ends(self.layout, self.map, a) else { continue };
+            if lk.back != back || !self.show.part.has_arrow(from, to) {
                 continue;
             }
             let Some(path) = self.arrow_path(i) else { continue };
-            pen.fade(self.show.seen(a.from).min(self.show.seen(a.to)));
+            pen.fade(self.show.seen(from).min(self.show.seen(to)));
             // ohne eigene Farbe: Farbe der Beziehung aus dem Design
             let rel = design_of(self.map).map(|(d, _)| d.relation);
             let col = a.color.as_deref().and_then(parse_hex).or_else(|| rel.and_then(|r| design_paint(self.map, self.map.root, r.line))).unwrap_or(mix(self.theme.muted, self.theme.text, 0.3));

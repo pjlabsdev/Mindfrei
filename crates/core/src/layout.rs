@@ -175,7 +175,8 @@ impl Layout {
         let arrows: Vec<_> = (0..map.arrows.len())
             .map(|i| {
                 let a = &map.arrows[i];
-                if keep(a.from) && keep(a.to) { self.arrow_paths.get(i).cloned().flatten() } else { None }
+                let shown = crate::route::arrow_ends(self, map, a).is_some_and(|(f, t)| keep(f) && keep(t));
+                if shown { self.arrow_paths.get(i).cloned().flatten() } else { None }
             })
             .collect();
         let summaries: Vec<SummaryBox> = self.summaries.iter().filter(|s| keep(s.id)).cloned().collect();

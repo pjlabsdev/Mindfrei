@@ -26,7 +26,15 @@ const SKETCH_FROM: usize = 20_000;
 /// Von Hand gebogene behalten ihre Form. Mit `prev` werden nur Beziehungen neu geführt, deren
 /// Enden, Biegung oder Umgebung (`changed`) sich geändert haben.
 pub(super) fn route_arrows(layout: &Layout, map: &Map, edges: &[EdgeMemo], prev: Option<&Memo>, changed: &mut Changed, quick: bool) -> Arrows {
-    let inputs: Vec<ArrowIn> = map.arrows.iter().map(|a| Some((layout.get(a.from)?.rect, layout.get(a.to)?.rect, a.bend))).collect();
+    // Die Biegung von Hand gilt nur zwischen den eigenen Punkten, nicht am Oberthema
+    let inputs: Vec<ArrowIn> = map
+        .arrows
+        .iter()
+        .map(|a| {
+            let (from, to) = arrow_ends(layout, map, a)?;
+            Some((layout.get(from)?.rect, layout.get(to)?.rect, a.bend.filter(|_| (from, to) == (a.from, a.to))))
+        })
+        .collect();
     let mut interim = false;
     let sketchy = map.arrows.len() * layout.placed.len() > SKETCH_FROM;
     // feste Linien erst sammeln, wenn eine Beziehung wirklich neu geführt wird
