@@ -145,3 +145,23 @@ fn excel_names_the_linked_topic() {
     let sheet = part(&file, "xl/worksheets/sheet1.xml");
     assert!(sheet.contains("!B5\""), "{sheet}");
 }
+
+#[test]
+fn a_command_links_to_another_page() {
+    use serde_json::json;
+    let mut m = both_ways();
+    let from = m.add_child(0, "Neu");
+    m.pages[0].map.add_child(0, "Fern");
+    let mut s = crate::engine::Session::new(m);
+    s.execute("node.linkTo", json!({"id": from, "target": "1", "page": 1})).unwrap();
+    let link = s.map.nodes[from].link.clone().unwrap();
+    let (page, id) = s.map.topic_by_uid(&link[1..]).unwrap();
+    assert_eq!((page, s.map.page(1).unwrap().nodes[id].text.as_str()), (1, "Fern"));
+    assert!(s.execute("node.linkTo", json!({"id": from, "target": "9", "page": 1})).is_err());
+    assert!(s.execute("node.linkTo", json!({"id": from, "target": "0", "page": 7})).is_err());
+    // der Zwilling auf einer kopierten Seite hat dieselbe Kennung
+    s.map.ensure_uid(from);
+    s.execute("page.add", json!({"copy": true})).unwrap();
+    s.execute("page.switch", json!({"index": 0})).unwrap();
+    assert!(s.execute("node.linkTo", json!({"id": 1, "target": from, "page": 1})).is_err());
+}

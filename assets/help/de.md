@@ -218,7 +218,7 @@ Ein Punkt trägt mehr als seinen Text. Alles Folgende finden Sie im Register **E
 ## Link und Anhang
 
 - **Link** hinterlegt eine Webadresse oder eine Datei. Ein Klick auf das Kettensymbol hinter dem Text (oder ein `Alt`-Klick auf den Punkt) öffnet sie, ebenso **Link öffnen** im Kontextmenü. Dort stehen auch **Link bearbeiten**, **Link kopieren** und **Link entfernen**; Entfernen gilt für alle ausgewählten Punkte. `www.beispiel.de` genügt, `https://` ergänzt Mindfrei. `⌘K` fügt einen Link ein. Führt ein Link zu einem Programm statt zu einem Dokument, fragt Mindfrei vor dem Start nach.
-- **Link zu Punkt** (unter Inhalt › Weitere) verweist auf einen anderen Punkt der Map: danach den Zielpunkt anklicken. Ein Klick auf den Link springt dorthin.
+- **Link zu Punkt** (unter Inhalt › Weitere) verweist auf einen anderen Punkt der Map: danach den Zielpunkt anklicken. Ein Klick auf den Link springt dorthin. Das Ziel darf auch auf einer anderen Seite liegen: dazwischen einfach die Seite wechseln.
 - **Links in beide Richtungen** (unter Inhalt › Weitere) verbindet zwei Punkte gegenseitig.
 - **Zurück** (Register Daten, `Alt+←`) führt nach einem Link wieder an die Stelle, von der Sie kamen. **Verweise hierher** listet alle Links und Beziehungen auf, die auf den ausgewählten Punkt zeigen.
 - **Anhang** (unter Inhalt › Weitere) legt eine Datei direkt in die Map-Datei, so dass sie überall mitkommt.

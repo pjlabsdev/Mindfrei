@@ -218,7 +218,7 @@ A topic carries more than its text. You find everything below on the **Insert** 
 ## Link and attachment
 
 - **Link** stores a web address or a file. Click the chain symbol behind the text (or `Alt`-click the topic) to open it, or choose **Open link** in the context menu. **Edit link**, **Copy link** and **Remove link** are there too; removing applies to all selected topics. `www.example.com` is enough, Mindfrei adds `https://`. `⌘K` inserts a link. If a link leads to a program instead of a document, Mindfrei asks before starting it.
-- **Link to topic** (under Content › More) points to another topic of the map: then click the target topic. Clicking the link jumps there.
+- **Link to topic** (under Content › More) points to another topic of the map: then click the target topic. Clicking the link jumps there. The target can also be on another page: just switch pages in between.
 - **Two-way links** (under Content › More) connects two topics with each other.
 - **Back** (Data tab, `Alt+←`) returns to where you were after following a link. **Links to here** lists all links and relationships that point to the selected topic.
 - **Attachment** (under Content › More) puts a file right into the map file, so it travels with the map.

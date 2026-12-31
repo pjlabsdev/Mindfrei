@@ -113,6 +113,31 @@ mod tests {
         assert_eq!(shown(&m, "https://example.org/#a"), "https://example.org/#a");
     }
 
+    /// „Link zu Punkt“ wartet, während man die Seite wechselt, und kehrt danach zum Punkt mit dem Link zurück.
+    #[test]
+    fn a_link_may_lead_to_another_page() {
+        let mut p = surfaces::start(|_| {});
+        let from = 3;
+        p.app.run_page("page.add", json!({"title": "Zweite"}));
+        let to = p.app.s.map.add_child(0, "Fern");
+        p.app.run_page("page.switch", json!({"index": 0}));
+        p.app.go_to(from);
+        p.app.run("node.linkPick");
+        p.app.run_page("page.switch", json!({"index": 1}));
+        p.frame(vec![]);
+        assert_eq!(p.app.link_pick, Some((0, from)));
+        let steps = p.app.s.undo.len();
+        assert!(p.app.pick_click(to));
+        assert_eq!((p.app.s.map.page_index, p.app.s.sel, p.app.link_pick), (0, from, None));
+        let l = p.app.s.map.nodes[from].link.clone().unwrap();
+        assert_eq!(shown(&p.app.s.map, &l), "→ Fern (Zweite)");
+        assert_eq!(p.app.s.undo.len(), steps + 1);
+        // andere Änderungen an den Seiten beenden die Wahl
+        p.app.run("node.linkPick");
+        p.app.run_page("page.add", json!({"title": "Dritte"}));
+        assert_eq!(p.app.link_pick, None);
+    }
+
     #[test]
     fn back_leads_to_where_the_link_was() {
         let mut p = surfaces::start(|_| {});

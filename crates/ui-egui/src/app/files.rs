@@ -111,8 +111,8 @@ impl Mindfrei {
         fix(&mut self.link_from);
         fix(&mut self.painter_from);
         fix(&mut self.format_clip);
-        fix(&mut self.link_pick);
         fix(&mut self.center_on);
+        self.link_pick = self.link_pick.filter(|&(page, id)| m.page(page).and_then(|p| p.nodes.get(id)).is_some_and(|n| n.alive));
         if self.drag_node.is_some_and(|id| !ok(id)) || self.drag_group.iter().any(|d| !ok(d.id)) {
             self.drag_group.clear();
             self.drag_node = None;
@@ -192,8 +192,12 @@ impl Mindfrei {
                 }
                 // gemerkte Punkte gehören zur Seite von vorher, hier trüge ein anderer dieselbe Nummer
                 if page_before != (self.s.map.page_index, self.s.map.page_count()) {
-                    (self.view_root, self.link_from, self.painter_from, self.format_clip, self.link_pick) = (None, None, None, None, None);
+                    (self.view_root, self.link_from, self.painter_from, self.format_clip) = (None, None, None, None);
                     self.gantt_view.closed.clear();
+                }
+                // das Ziel eines Links darf auf einer anderen Seite liegen; ändern sich die Seiten, stimmt die gemerkte nicht mehr
+                if !matches!(id, "page.switch" | "page.rename") && (id.starts_with("page.") || page_before != (self.s.map.page_index, self.s.map.page_count())) {
+                    self.link_pick = None;
                 }
                 // Rückgängig über einen Seitenwechsel: Auswahl und Fenster gehören zur alten Seite
                 if matches!(id, "edit.undo" | "edit.redo") && page_before != (self.s.map.page_index, self.s.map.page_count()) {

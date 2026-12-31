@@ -159,10 +159,30 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             copy_format(&mut s.map, from, id, &palette, auto);
             Ok(json!({}))
         }),
-        cmd!("node.linkTo", "Link zu Punkt", ["Einfügen", "Link"], None, "{id|path|find?: Quelle, target: id|path}", always, |s, p| {
+        cmd!("node.linkTo", "Link zu Punkt", ["Einfügen", "Link"], None, "{id|path|find?: Quelle, target: id|path, page?: Seite des Ziels (0-basiert, Standard: die offene)}", always, |s, p| {
             let id = s.target(p)?;
-            let t = s.node_ref(p.get("target")).map_err(|e| format!("target: {e}"))?;
-            let uid = s.map.ensure_uid(t);
+            let here = s.map.page_index.min(s.map.pages.len());
+            let page = match p.get("page") {
+                None | Some(Json::Null) => here,
+                Some(v) => v.as_u64().map(|j| j as usize).ok_or("`page`: Zahl ab 0 erwartet")?,
+            };
+            let uid = if page == here {
+                let t = s.node_ref(p.get("target")).map_err(|e| format!("target: {e}"))?;
+                s.map.ensure_uid(t)
+            } else {
+                let other = s.map.page_mut(page).ok_or_else(|| format!("Seite {page} gibt es nicht"))?;
+                let t = match p.get("target") {
+                    Some(Json::String(path)) => crate::engine::node_at(other, path)?,
+                    Some(v) => v.as_u64().map(|t| t as usize).filter(|&t| other.nodes.get(t).is_some_and(|n| n.alive)).ok_or("target: den Punkt gibt es auf dieser Seite nicht")?,
+                    None => return Err("`target` fehlt".into()),
+                };
+                // hat die eigene Seite dieselbe Kennung (kopierte Seite), führte der Link dorthin
+                let uid = other.ensure_uid(t);
+                if crate::slides::node_of(&s.map, &uid).is_some() {
+                    return Err("Der Punkt steht auf beiden Seiten: Ein Link führte zum Punkt dieser Seite".into());
+                }
+                uid
+            };
             s.map.nodes[id].link = Some(format!("#{uid}"));
             Ok(json!({"link": format!("#{uid}")}))
         }),

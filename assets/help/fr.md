@@ -218,7 +218,7 @@ Un sujet porte plus que son texte. Tout ce qui suit se trouve dans l’onglet **
 ## Lien et pièce jointe
 
 - **Lien** enregistre une adresse web ou un fichier. Un clic sur le symbole de chaîne derrière le texte (ou un `Alt`-clic sur le sujet) l’ouvre, tout comme **Ouvrir le lien** dans le menu contextuel. S’y trouvent aussi **Modifier le lien**, **Copier le lien** et **Supprimer le lien** ; la suppression vaut pour tous les sujets sélectionnés. `www.exemple.fr` suffit, Mindfrei ajoute `https://`. `⌘K` insère un lien. Si un lien mène à un programme et non à un document, Mindfrei demande confirmation avant de le démarrer.
-- **Lien vers un sujet** (sous Contenu › Plus) pointe vers un autre sujet de la carte : cliquez ensuite sur le sujet cible. Un clic sur le lien y mène.
+- **Lien vers un sujet** (sous Contenu › Plus) pointe vers un autre sujet de la carte : cliquez ensuite sur le sujet cible. Un clic sur le lien y mène. La cible peut aussi se trouver sur une autre page : changez simplement de page entre-temps.
 - **Liens dans les deux sens** (sous Contenu › Plus) relie deux sujets entre eux.
 - **Retour** (onglet Données, `Alt+←`) ramène au point de départ après un lien. **Liens vers ce sujet** liste tous les liens et relations qui renvoient au sujet sélectionné.
 - **Pièce jointe** (sous Contenu › Plus) place un fichier directement dans le fichier de la carte, pour qu’il voyage avec elle.

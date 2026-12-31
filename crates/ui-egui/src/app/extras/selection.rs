@@ -166,7 +166,15 @@ impl Mindfrei {
             }
             return true;
         }
-        if let Some(src) = self.link_pick.take() {
+        if let Some((page, src)) = self.link_pick.take() {
+            let here = self.s.map.page_index;
+            if page != here {
+                // zurück zum Punkt mit dem Link, dann steht er vor Augen
+                if self.go_to_page(page, src) && self.exec("node.linkTo", json!({"id": src, "target": id, "page": here})).is_some() {
+                    self.status = crate::i18n::tr("Link zum Punkt gesetzt – ein Klick auf das Link-Zeichen springt hin").into();
+                }
+                return true;
+            }
             if src == id {
                 self.refuse(gates::name_of("node.linkPick"), "Ein Punkt kann nicht auf sich selbst zeigen. Einen anderen Punkt anklicken.");
             } else if self.exec("node.linkTo", json!({"id": src, "target": id})).is_some() {

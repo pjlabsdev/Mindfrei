@@ -292,7 +292,8 @@ pub struct Mindfrei {
     painter_sticky: bool,
     /// „Format kopieren“ (⇧⌘C): Quelle für „Format einfügen“ (⇧⌘V)
     format_clip: Option<NodeId>,
-    link_pick: Option<NodeId>,
+    /// Seite und Punkt, dessen Link gerade ein Ziel sucht; bleibt beim Blättern
+    link_pick: Option<(usize, NodeId)>,
     zen: bool,
     minimap: bool,
     canvas_rect: Option<Rect>,

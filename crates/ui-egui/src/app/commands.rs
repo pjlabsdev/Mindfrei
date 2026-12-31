@@ -107,7 +107,7 @@ impl Mindfrei {
             }
             "node.linkPick" => {
                 self.start_on_map();
-                self.link_pick = if self.link_pick.is_some() { None } else { Some(self.s.sel) };
+                self.link_pick = if self.link_pick.is_some() { None } else { Some((self.s.map.page_index, self.s.sel)) };
             }
             "node.imagePick" => {
                 #[cfg(not(target_arch = "wasm32"))]

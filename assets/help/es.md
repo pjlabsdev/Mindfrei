@@ -218,7 +218,7 @@ Un tema lleva más que su texto. Todo lo que sigue está en la pestaña **Insert
 ## Enlace y adjunto
 
 - **Enlace** guarda una dirección web o un archivo. Un clic en el símbolo de cadena detrás del texto (o `Alt`-clic en el tema) lo abre, igual que **Abrir enlace** en el menú contextual. Allí están también **Editar enlace**, **Copiar enlace** y **Quitar enlace**; quitar vale para todos los temas seleccionados. Basta con `www.ejemplo.es`; Mindfrei añade `https://`. `⌘K` inserta un enlace. Si un enlace lleva a un programa en lugar de a un documento, Mindfrei pregunta antes de iniciarlo.
-- **Enlace a tema** (en Contenido › Más) apunta a otro tema del mapa: después haga clic en el tema de destino. Un clic en el enlace salta allí.
+- **Enlace a tema** (en Contenido › Más) apunta a otro tema del mapa: después haga clic en el tema de destino. Un clic en el enlace salta allí. El destino también puede estar en otra página: basta con cambiar de página entretanto.
 - **Enlaces en ambos sentidos** (en Contenido › Más) conecta dos temas entre sí.
 - **Atrás** (pestaña Datos, `Alt+←`) regresa al punto de partida tras seguir un enlace. **Enlaces entrantes** enumera todos los enlaces y relaciones que apuntan al tema seleccionado.
 - **Adjunto** (en Contenido › Más) guarda un archivo dentro del archivo del mapa, para que viaje con él.

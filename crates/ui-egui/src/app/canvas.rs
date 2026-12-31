@@ -449,8 +449,8 @@ impl Mindfrei {
         // Hinweise oben: Fokus, Beziehung ziehen
         let banner = if self.painter_from.is_some() {
             Some(crate::i18n::tr(if self.painter_sticky { "Format übertragen: Zielpunkte anklicken – Esc beendet" } else { "Format übertragen: Zielpunkt anklicken – Esc bricht ab" }).to_string())
-        } else if let Some(src) = self.link_pick {
-            Some(crate::i18n::trf("Link von „{}“: Zielpunkt anklicken – Esc bricht ab", &[&self.s.map.nodes[src].text.lines().next().unwrap_or("")]))
+        } else if let Some(src) = self.link_pick.and_then(|(page, id)| self.s.map.page(page)?.nodes.get(id)) {
+            Some(crate::i18n::trf("Link von „{}“: Zielpunkt anklicken – Esc bricht ab", &[&src.text.lines().next().unwrap_or("")]))
         } else if let Some(from) = self.link_from {
             Some(crate::i18n::trf("Beziehung von „{}“: Zielpunkt anklicken – Esc bricht ab", &[&self.s.map.nodes[from].text.lines().next().unwrap_or("")]))
         } else if let Some(t) = self.table_tool_banner() {
