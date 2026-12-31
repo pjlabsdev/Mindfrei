@@ -68,7 +68,7 @@ fn plan() -> (Mindfrei, [NodeId; 4]) {
 #[test]
 fn f4_and_redo_repeat_the_last_step() {
     let (mut app, [a, a1, a2, b]) = plan();
-    let ctrl = Modifiers { ctrl: true, ..Modifiers::COMMAND };
+    let ctrl = Modifiers { ctrl: !cfg!(target_os = "macos"), ..Modifiers::COMMAND };
     app.s.sel = a;
     press(&mut app, Key::I, None, ctrl);
     assert!(app.s.map.nodes[a].italic);
