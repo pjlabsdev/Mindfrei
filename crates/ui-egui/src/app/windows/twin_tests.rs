@@ -194,3 +194,55 @@ fn what_others_save_reaches_both_windows() {
     assert_eq!([0, b].map(|w| with(w, |a| a.news.unseen)), [1, 1]);
     std::fs::remove_file(f).unwrap();
 }
+
+/// Beide Fenster zeigen dieselbe Seite. Blättert das andere, gehört der angefangene Kommentar trotzdem zu
+/// seinem Punkt und nicht zu dem, der auf der neuen Seite dieselbe Nummer hat.
+#[test]
+fn a_started_comment_stays_with_its_topic_when_the_other_window_turns_the_page() {
+    let (sim, b) = two();
+    dirty(0);
+    with(0, |a| a.run_page("page.add", json!({"copy": true})));
+    with(0, |a| a.run_page("page.switch", json!({"index": 0})));
+    let id = with(0, |a| {
+        let id = a.s.map.nodes[a.s.map.root].children[0];
+        a.start_comment(id, "Halb fertig");
+        id
+    });
+    with(b, |a| a.run_page("page.switch", json!({"index": 1})));
+    with(0, |a| {
+        assert_eq!((a.s.map.page_index, a.new_comment_text(id).as_str()), (1, ""));
+        let there = a.s.map.page(0).unwrap().nodes[id].comments();
+        assert_eq!(there.last().map(|c| c.text.as_str()), Some("Halb fertig"));
+        assert!(a.s.map.nodes[id].comments().iter().all(|c| c.text != "Halb fertig"), "die Kopie bekommt ihn nicht");
+    });
+    drop(sim);
+}
+
+/// Blättern, Seiten anlegen, löschen und das Rückgängigmachen davon: Beide Fenster zeigen danach dieselbe
+/// Mindmap, auch solange sie noch keine Datei hat.
+#[test]
+fn turning_pages_keeps_both_windows_together() {
+    let (sim, b) = two();
+    type Step = fn(&mut Mindfrei);
+    let steps: [(&str, Step); 7] = [
+        ("anlegen", |a| a.run("page.add")),
+        ("schreiben", |a| {
+            a.exec("node.addMain", json!({"text": "auf Seite 2"}));
+        }),
+        ("Reiter", |a| a.run_page("page.switch", json!({"index": 0}))),
+        ("nächste Seite", |a| a.run("page.next")),
+        ("löschen", |a| a.run("page.delete")),
+        ("rückgängig", |a| a.run("edit.undo")),
+        ("wiederholen", |a| a.run("edit.redo")),
+    ];
+    for (i, (what, step)) in steps.into_iter().enumerate() {
+        // abwechselnd in jedem der beiden
+        with([0, b][i % 2], step);
+        let state = |w| with(w, |a| (a.s.map.page_index, a.s.map.page_count(), a.s.revision(), a.window_title()));
+        let (x, y) = (state(0), state(b));
+        assert_eq!((x.0, x.1, x.2), (y.0, y.1, y.2), "{what}");
+        assert_eq!(texts(0), texts(b), "{what}");
+        assert!(x.3.ends_with(":1") && y.3.ends_with(":2"), "{what}: {} und {}", x.3, y.3);
+    }
+    drop(sim);
+}

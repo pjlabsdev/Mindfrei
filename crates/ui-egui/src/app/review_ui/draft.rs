@@ -135,7 +135,17 @@ impl Mindfrei {
         }
     }
 
-    /// Vor dem Schließen und vor dem Wechsel der Seite: alles Angefangene abschicken.
+    /// Vor dem Wechsel der Seite: alles Angefangene abschicken, auch aus den anderen Fenstern dieser
+    /// Mindmap. Sie blättern mit, und dort stünde der Text sonst an einem anderen Punkt.
+    pub(in crate::app) fn post_page_drafts(&mut self) {
+        self.post_drafts();
+        for theirs in windows::drafts_of_twins(self) {
+            self.review.drafts = theirs;
+            self.post_drafts();
+        }
+    }
+
+    /// Vor dem Schließen: alles Angefangene abschicken.
     pub(in crate::app) fn post_drafts(&mut self) {
         self.review.tidy_drafts(&self.s.map);
         while let Some((id, slot)) = self.review.drafts.first().map(|d| (d.id, d.slot)) {
@@ -147,6 +157,11 @@ impl Mindfrei {
     pub(in crate::app) fn comment_author(&self) -> String {
         let name = self.author.trim();
         if name.is_empty() { crate::i18n::tr("Ich").into() } else { name.into() }
+    }
+
+    #[cfg(test)]
+    pub(in crate::app) fn start_comment(&mut self, id: NodeId, text: &str) {
+        self.review.set_draft(&self.s.map, id, Slot::New, text.into());
     }
 
     /// Angefangener neuer Kommentar an diesem Punkt.

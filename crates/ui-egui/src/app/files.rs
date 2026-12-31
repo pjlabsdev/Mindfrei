@@ -41,6 +41,14 @@ impl Mindfrei {
         }
     }
 
+    /// Eine andere Seite derselben Mindmap ist offen, oder es gibt eine mehr oder weniger. Mehrere
+    /// Fenster dieser Mindmap bleiben zusammen.
+    pub(super) fn after_page_change(&mut self) {
+        let before = self.document;
+        self.after_document_change();
+        self.stay_together(before);
+    }
+
     pub(super) fn after_document_change(&mut self) {
         self.disk_conflict = false;
         self.conflict_copies.clear();
@@ -230,7 +238,7 @@ impl Mindfrei {
                 if matches!(id, "edit.undo" | "edit.redo") && page_before != (self.s.map.page_index, self.s.map.page_count()) {
                     self.s.sel = self.s.map.root;
                     let view = self.view;
-                    self.after_document_change();
+                    self.after_page_change();
                     self.view = view;
                 }
                 self.sanitize_ids();

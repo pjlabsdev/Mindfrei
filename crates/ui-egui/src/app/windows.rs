@@ -38,7 +38,7 @@ pub(super) use quit::system_quits;
 pub(super) use rest::reopen;
 pub(super) use rest::{looked, resting};
 pub(super) use switch::{names, only_one};
-pub(super) use twin::{has_more, kept_by_another, Twin};
+pub(super) use twin::{drafts_of_twins, has_more, kept_by_another, Twin};
 
 /// So weit versetzt erscheint ein neues Fenster neben dem vorigen.
 const STEP: Vec2 = vec2(32.0, 32.0);
