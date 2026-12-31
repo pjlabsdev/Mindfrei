@@ -521,3 +521,64 @@ fn several_new_topics_are_seen_in_every_view() {
         }
     }
 }
+
+#[test]
+fn something_seen_stays_selected() {
+    let day = |r: &mut Rig, i: NodeId| {
+        r.a.s.map.nodes[i].set_attr(TASK_START, Some("2026-01-07"));
+        r.a.s.map.nodes[i].set_attr(TASK_END, Some("2026-01-08"));
+    };
+    for cmd in ["node.delete", "edit.cut"] {
+        // im Gantt-Diagramm folgt auf A nur B ohne Termin: ausgewählt ist die Zeile darüber
+        let mut r = Rig::new(View::Gantt);
+        r.a.pick_shown(r.ids[2]);
+        r.a.run(cmd);
+        assert!(r.a.topics_shown().contains(&r.a.s.sel), "{cmd}");
+        let mut r = Rig::new(View::Gantt);
+        let d = r.a.s.map.add_child(r.ids[0], "D");
+        day(&mut r, d);
+        r.a.pick_shown(r.ids[2]);
+        r.a.run(cmd);
+        assert_eq!(r.a.s.sel, d, "{cmd}: die nächste Aufgabe derselben Reihe");
+    }
+    for view in [View::Kanban, View::Brainstorm] {
+        // B rückt unter A und ist keine Karte mehr
+        let mut r = Rig::new(view);
+        r.a.pick_shown(r.ids[3]);
+        r.a.run("node.indent");
+        assert_eq!((r.a.s.map.nodes[r.ids[3]].parent, r.a.s.sel), (Some(r.ids[2]), r.ids[2]), "{}", view as u8);
+        assert!(r.a.view == view && r.a.multi.is_empty());
+    }
+    // gefilterte Tafel: nicht auf eine ausgeblendete Karte
+    let mut r = Rig::new(View::Kanban);
+    r.a.s.map.nodes[r.ids[2]].text = "Angebot".into();
+    r.a.board.filter = "Angebot".into();
+    r.a.pick_shown(r.ids[2]);
+    r.a.run("node.delete");
+    assert!(r.a.topics_shown().contains(&r.a.s.sel));
+}
+
+#[test]
+fn what_only_the_map_draws_opens_the_map() {
+    for view in [View::Outline, View::Gantt, View::Kanban, View::Brainstorm] {
+        for cmd in ["node.boundary", "node.summary", "node.callout"] {
+            let mut r = Rig::new(view);
+            r.a.pick_shown(r.ids[0]);
+            r.a.multi = [r.ids[1]].into();
+            r.a.run(cmd);
+            assert!(r.a.view == View::Map && r.a.s.sel == r.ids[0] && r.a.multi == [r.ids[1]].into(), "{cmd} {}", view as u8);
+            // Ausschalten braucht die Mindmap nicht
+            r.a.view = view;
+            r.a.run(cmd);
+            assert!(r.a.view == view, "{cmd} {}", view as u8);
+        }
+    }
+}
+
+#[test]
+fn showing_on_the_map_leaves_a_foreign_focus() {
+    let mut r = Rig::new(View::Kanban);
+    r.a.view_root = Some(r.ids[1]);
+    r.a.show_on_map(r.ids[2]);
+    assert!(r.a.view == View::Map && r.a.view_root.is_none() && r.a.s.sel == r.ids[2]);
+}

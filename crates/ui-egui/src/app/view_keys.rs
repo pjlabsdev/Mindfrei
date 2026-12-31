@@ -4,6 +4,8 @@
 use super::*;
 use crate::model::{TASK_END, TASK_START};
 
+mod stay;
+
 /// Dauer einer neuen Aufgabe in Arbeitstagen (ein einziger Tag wäre ein Meilenstein)
 const NEW_TASK_DAYS: i64 = 5;
 

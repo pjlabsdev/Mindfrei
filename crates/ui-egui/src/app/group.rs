@@ -37,12 +37,12 @@ impl Mindfrei {
                 let on = !self.is_on(id);
                 self.exec_sel(id, json!({ if id == "node.lock" { "locked" } else { "shadow" }: on }));
             }
-            "node.callout" => self.toggle_group(id, json!({}), |n| n.callout.is_some()),
-            "node.boundary" => self.toggle_group(id, json!({}), |n| n.boundary.is_some()),
-            "node.summary" => self.toggle_group(id, json!({}), |n| n.summary.is_some()),
+            "node.callout" => self.toggle_drawn(id, |n| n.callout.is_some()),
+            "node.boundary" => self.toggle_drawn(id, |n| n.boundary.is_some()),
+            "node.summary" => self.toggle_drawn(id, |n| n.summary.is_some()),
             "node.up" | "node.down" => self.move_group(id),
             "node.moveTop" | "node.moveBottom" => self.move_group_to_end(id),
-            "node.indent" | "node.outdent" => self.shift_group(id),
+            "node.indent" | "node.outdent" => self.staying_seen(|a| a.shift_group(id)),
             "node.fold" => self.fold_group(id),
             "node.sortChildren" | "node.sortChildren.desc" => {
                 let down = id.ends_with(".desc");
@@ -235,6 +235,19 @@ impl Mindfrei {
         let ids = self.meant(cmd);
         let off: Vec<NodeId> = ids.iter().copied().filter(|&i| !on(&self.s.map.nodes[i])).collect();
         self.exec_for(if off.is_empty() { &ids } else { &off }, cmd, params);
+    }
+
+    /// Schalter für etwas, was nur die Mindmap zeichnet: Wer es anderswo einschaltet, sieht es dort,
+    /// so wie Word für Formen aus der Gliederung ins Seitenlayout wechselt.
+    fn toggle_drawn(&mut self, cmd: &str, on: impl Fn(&Node) -> bool) {
+        let count = |a: &Self| a.targets().into_iter().filter(|&i| on(&a.s.map.nodes[i])).count();
+        let before = count(self);
+        self.toggle_group(cmd, json!({}), &on);
+        if count(self) > before && self.view != View::Map {
+            let multi = std::mem::take(&mut self.multi);
+            self.show_on_map(self.s.sel);
+            self.multi = multi;
+        }
     }
 
     /// Die Schritte des Befehls `id` als einer im Verlauf; die Auswahl bleibt, wie sie war.

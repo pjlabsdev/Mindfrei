@@ -116,11 +116,8 @@ impl Mindfrei {
 
     /// In die Mindmap wechseln und den Punkt dort in die Mitte holen.
     pub(in crate::app) fn show_on_map(&mut self, id: NodeId) {
-        self.pick_topic(id);
-        self.multi.clear();
-        self.reveal(id);
+        self.go_to(id);
         self.view = View::Map;
-        self.center_on = Some(id);
     }
 
     fn node_entries(&mut self, ui: &mut Ui) {

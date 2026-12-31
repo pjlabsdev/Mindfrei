@@ -33,7 +33,7 @@ impl Mindfrei {
                 }
             }
             "node.edit" => self.start_edit(self.s.sel, false, None),
-            "node.delete" => self.delete_selected(),
+            "node.delete" => self.staying_seen(Self::delete_selected),
             "node.makeMain" => {
                 self.commit_edit();
                 if self.exec(id, json!({})).is_some() {
@@ -57,7 +57,7 @@ impl Mindfrei {
                 self.center_on = Some(self.s.sel);
             }
             "edit.copy" => self.copy(None),
-            "edit.cut" => self.cut(),
+            "edit.cut" => self.staying_seen(Self::cut),
             "edit.paste" => self.request_paste(None),
             _ if id.starts_with("edit.copy.") => self.copy(id.strip_prefix("edit.copy.")),
             _ if id.starts_with("edit.paste.") => self.request_paste(id.strip_prefix("edit.paste.")),
