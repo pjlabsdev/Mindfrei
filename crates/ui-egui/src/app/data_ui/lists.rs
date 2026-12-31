@@ -40,7 +40,7 @@ impl Mindfrei {
         ui.add_space(4.0);
         let (mut pick, mut merge, mut delete) = (None, None, None);
         let alive = |id: &NodeId| self.s.map.nodes.get(*id).is_some_and(|n| n.alive);
-        egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+        egui::ScrollArea::vertical().auto_shrink([false, false]).follow(ui, |ui| {
             ui.spacing_mut().item_spacing.y = 2.0;
             for (i, g) in d.list.iter().take(MAX_ROWS).enumerate() {
                 let ids: Vec<NodeId> = g.iter().copied().filter(alive).collect();
@@ -102,7 +102,7 @@ impl Mindfrei {
             return closed;
         }
         let (mut pick, titles) = (None, self.s.map.page_titles());
-        egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+        egui::ScrollArea::vertical().auto_shrink([false, false]).follow(ui, |ui| {
             ui.spacing_mut().item_spacing.y = 2.0;
             for b in list.iter().take(MAX_ROWS) {
                 let page = self.s.map.page(b.page).unwrap_or(&self.s.map);

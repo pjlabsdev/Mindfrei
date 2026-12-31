@@ -104,7 +104,7 @@ pub(super) fn fonts(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 /// Alle mitgelieferten Schriften mit einem Beispielsatz, in einer umrandeten Liste.
 fn font_samples(ui: &mut Ui, k: &Tok) {
     egui::Frame::new().fill(k.input_bg).stroke(Stroke::new(1.0, k.input_border)).inner_margin(10.0).show(ui, |ui| {
-        egui::ScrollArea::vertical().max_height(320.0).auto_shrink([false, true]).show(ui, |ui| {
+        egui::ScrollArea::vertical().max_height(320.0).auto_shrink([false, true]).follow(ui, |ui| {
             let mut group = "";
             for (name, g, _, _) in crate::fonts::FONTS {
                 if *g != group {

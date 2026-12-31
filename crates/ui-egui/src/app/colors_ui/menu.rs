@@ -196,7 +196,7 @@ impl Mindfrei {
                 head(ui, "Eigene Farben");
                 let list: Vec<(String, String)> = own.into_iter().map(|c| (c.color.clone(), format!("{} ({})", c.name, c.color))).collect();
                 // viele eigene Farben: rollen statt das Menü aus dem Fenster wachsen zu lassen
-                egui::ScrollArea::vertical().id_salt("pj_own_colors").max_height(6.0 * (TILE + GAP)).show(ui, |ui| {
+                egui::ScrollArea::vertical().id_salt("pj_own_colors").max_height(6.0 * (TILE + GAP)).follow(ui, |ui| {
                     if let Some(c) = inset(ui, |ui| tiles(ui, &list, current)) {
                         pick = Some(Pick::Color(c));
                     }

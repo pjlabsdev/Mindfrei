@@ -58,7 +58,7 @@ impl Mindfrei {
         ui.add_space(6.0);
         let ch = filter::choices(&self.s.map);
         let day = crate::model::today_day();
-        egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+        egui::ScrollArea::vertical().auto_shrink([false, false]).follow(ui, |ui| {
             if let Some((None, mut draft)) = e.open.take_if(|o| o.0.is_none()) {
                 ui.label(RichText::new(tr("Neue Regel")).strong());
                 self.rule_editor(ui, k, "neu", &mut draft, &ch);
@@ -187,7 +187,7 @@ impl Mindfrei {
                     changed = true;
                     ui.close();
                 }
-                egui::ScrollArea::vertical().max_height(320.0).show(ui, |ui| {
+                egui::ScrollArea::vertical().max_height(320.0).follow(ui, |ui| {
                     for g in mindfrei_core::model::ICON_GROUPS {
                         syslook::menu_head(ui, tr(g.title));
                         syslook::menu_body(ui, |ui| {

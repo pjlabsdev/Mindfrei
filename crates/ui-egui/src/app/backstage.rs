@@ -117,18 +117,6 @@ fn just_opened(ctx: &egui::Context, page: Page) -> bool {
     })
 }
 
-/// Rahmen um das mit Tabulator oder Pfeiltasten angesteuerte Element: Zeilen, Kacheln und
-/// Vorschaubilder malen sich hier selbst und zeigten sonst nicht, was die Eingabetaste auslöst.
-fn focus_ring(root: &Ui, k: &Tok) {
-    let ctx = root.ctx();
-    let Some(id) = ctx.memory(|m| m.focused().filter(|_| m.focused_via().is_some_and(|d| d != egui::FocusDirection::None))) else { return };
-    if ctx.text_edit_focused() {
-        return;
-    }
-    let Some(r) = ctx.viewport(|v| v.this_pass.widgets.get(id).filter(|w| w.layer_id == root.layer_id()).map(|w| w.interact_rect)) else { return };
-    ctx.layer_painter(root.layer_id()).rect_stroke(r.shrink(1.0), 5.0, Stroke::new(2.0, k.text), StrokeKind::Inside);
-}
-
 pub fn show(app: &mut Mindfrei, root: &mut Ui) {
     let Some(page) = app.backstage else { return };
     let list = egui::Popup::is_any_open(root.ctx());
@@ -206,7 +194,7 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
         });
     egui::CentralPanel::default().frame(egui::Frame::NONE.fill(k.card)).show(root, |ui| {
         ui.multiply_opacity(come.min(turn));
-        egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+        egui::ScrollArea::vertical().auto_shrink([false, false]).follow(ui, |ui| {
             egui::Frame::NONE.inner_margin(egui::Margin { left: 44 + slide, right: 32 - slide, top: 26, bottom: 32 }).show(ui, |ui| {
                 // Drucken und Exportieren nutzen die ganze Breite für die Vorschau, Neu für die Vorlagen,
                 // Einstellungen teilen sie selbst auf
@@ -242,7 +230,6 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
         });
     });
 
-    focus_ring(root, &k);
     if !ui_has_focus(root) && root.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape)) {
         // eine offene Liste schließt zuerst, die Seite erst beim nächsten Mal
         out.close |= !list;

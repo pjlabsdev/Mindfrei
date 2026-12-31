@@ -93,7 +93,7 @@ impl Mindfrei {
             return;
         }
         let rect = handle(bar, crate::more::is_milestone(&self.s.map.nodes[id]));
-        let r = ui.interact(rect.intersect(p.clip_rect()), ui.scope_id().with(("gantt-handle", id)), Sense::drag()).on_hover_cursor(egui::CursorIcon::Crosshair);
+        let r = ui.interact(rect.intersect(p.clip_rect()), ui.scope_id().with(("gantt-handle", id)), Sense::DRAG).on_hover_cursor(egui::CursorIcon::Crosshair);
         if r.drag_started_by(egui::PointerButton::Primary) {
             self.gantt_links = GanttLinks { from: Some(id), by_click: false, sel: None };
         }

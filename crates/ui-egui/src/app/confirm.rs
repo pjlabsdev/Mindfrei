@@ -11,7 +11,7 @@ impl Mindfrei {
             let recording = self.key_rec.recording;
             // Eingabetaste gehört der Aufnahme eigener Tastenkürzel
             let r = Dialog::new(crate::i18n::tr("Tastenkürzel")).width(460.0).no_enter().button("Schließen", Role::Cancel).show(ctx, |ui| {
-                egui::ScrollArea::vertical().max_height(ctx.content_rect().height() * 0.6).show(ui, |ui| {
+                egui::ScrollArea::vertical().max_height(ctx.content_rect().height() * 0.6).follow(ui, |ui| {
                     egui::Grid::new("keys").num_columns(2).spacing(vec2(24.0, 6.0)).striped(true).show(ui, |ui| {
                         for (k, what) in settings::shortcuts() {
                             ui.label(egui::RichText::new(keys(k)).strong());

@@ -26,7 +26,7 @@ impl Mindfrei {
         ui.add_space(6.0);
         let mut c = filter::of(&self.s.map).unwrap_or_default();
         let ch = filter::choices(&self.s.map);
-        let changed = egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| condition::editor(ui, k, "filter", &mut c, &ch)).inner;
+        let changed = egui::ScrollArea::vertical().auto_shrink([false, false]).follow(ui, |ui| condition::editor(ui, k, "filter", &mut c, &ch)).inner;
         if changed {
             self.commit_edit();
             if c.is_empty() {

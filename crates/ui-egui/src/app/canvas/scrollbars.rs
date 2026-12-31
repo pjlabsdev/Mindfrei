@@ -85,7 +85,7 @@ impl Mindfrei {
                 Rect::from_min_max(pos2(area.right() - BAR, area.top()), pos2(area.right(), area.bottom() - corner))
             };
             let tl = if horizontal { track.width() } else { track.height() };
-            let resp = ui.interact(track, if horizontal { id_h } else { id_v }, Sense::click_and_drag());
+            let resp = ui.interact(track, if horizontal { id_h } else { id_v }, Sense::CLICK | Sense::DRAG);
             let (at, len) = axis.thumb(tl);
             let thumb = if horizontal {
                 Rect::from_min_size(pos2(track.left() + at, track.top()), vec2(len, BAR))

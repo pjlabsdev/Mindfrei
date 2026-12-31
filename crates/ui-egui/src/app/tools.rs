@@ -291,7 +291,7 @@ impl Mindfrei {
                     if list.is_empty() {
                         ui.label(RichText::new(crate::i18n::tr("Die Map hat noch keine Tags.")).weak());
                     }
-                    egui::ScrollArea::vertical().max_height(320.0).show(ui, |ui| {
+                    egui::ScrollArea::vertical().max_height(320.0).follow(ui, |ui| {
                         egui::Grid::new("tags").num_columns(4).spacing(vec2(8.0, 6.0)).show(ui, |ui| {
                             for (old, new, n) in list.iter_mut() {
                                 ui.label(format!("{old} ({n})"));
@@ -328,7 +328,7 @@ impl Mindfrei {
                     if list.is_empty() {
                         ui.label(RichText::new(crate::i18n::tr("Noch keine Versionen.")).weak());
                     }
-                    egui::ScrollArea::vertical().max_height(320.0).show(ui, |ui| {
+                    egui::ScrollArea::vertical().max_height(320.0).follow(ui, |ui| {
                         for v in list.iter() {
                             ui.horizontal(|ui| {
                                 ui.label(version_time(v));

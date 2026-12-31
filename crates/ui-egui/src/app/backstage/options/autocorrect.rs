@@ -51,7 +51,7 @@ fn list<'a>(ui: &mut Ui, k: &Tok, id: &str, rows: impl ExactSizeIterator<Item = 
     let width = ui.available_width().min(560.0);
     egui::Frame::new().fill(k.input_bg).stroke(Stroke::new(1.0, k.input_border)).inner_margin(8.0).show(ui, |ui| {
         ui.set_width(width - 18.0);
-        egui::ScrollArea::vertical().id_salt(id).max_height(170.0).auto_shrink([false, true]).show(ui, |ui| {
+        egui::ScrollArea::vertical().id_salt(id).max_height(170.0).auto_shrink([false, true]).follow(ui, |ui| {
             for (from, to) in rows {
                 ui.horizontal(|ui| {
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {

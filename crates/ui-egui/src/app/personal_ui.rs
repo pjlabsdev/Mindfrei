@@ -38,7 +38,7 @@ impl Mindfrei {
             }
             ui.label(tr("Das steckt in allen Seiten dieser Mindmap. Angekreuztes wird entfernt, „Rückgängig“ holt es zurück."));
             ui.add_space(8.0);
-            egui::ScrollArea::vertical().max_height(360.0).show(ui, |ui| {
+            egui::ScrollArea::vertical().max_height(360.0).follow(ui, |ui| {
                 for (f, on) in &mut d.found {
                     ui.sys_checkbox(on, format!("{} ({})", tr(f.name), f.count));
                     ui.horizontal(|ui| {

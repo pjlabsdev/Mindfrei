@@ -294,7 +294,7 @@ impl Mindfrei {
             }
             return;
         }
-        egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+        egui::ScrollArea::vertical().auto_shrink([false, false]).follow(ui, |ui| {
             self.cards(ui, |c, ui| {
                 ui.spacing_mut().item_spacing.y = 6.0;
                 for &id in &ids {
@@ -341,7 +341,7 @@ impl Mindfrei {
                 if closed {
                     self.review.balloon = None;
                 }
-                egui::ScrollArea::vertical().max_height((area.height() - 90.0).clamp(80.0, 420.0)).show(ui, |ui| {
+                egui::ScrollArea::vertical().max_height((area.height() - 90.0).clamp(80.0, 420.0)).follow(ui, |ui| {
                     self.cards(ui, |c, ui| {
                         ui.spacing_mut().item_spacing.y = 6.0;
                         topic_name(ui, c, id);

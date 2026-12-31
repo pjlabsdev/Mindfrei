@@ -1,6 +1,7 @@
 //! Hilfebereich rechts im Fenster wie in Word und Excel: Kopfzeile mit Schließen, Zurück und
 //! Startseite, Suchfeld, Startseite mit Themen, Artikel und Suchergebnisse.
 
+use crate::app::focus_shown::Follow as _;
 use crate::app::syslook::{self, gate, Gate};
 use super::article::{article, bold, text};
 use super::content::search;
@@ -93,7 +94,7 @@ fn pane(ui: &mut Ui, k: &Tok, m: &mut Manual) {
     let list = chapters();
     let query = m.query.trim().to_string();
     let mut go: Go = None;
-    area.show(ui, |ui| {
+    area.follow(ui, |ui| {
         egui::Frame::new().inner_margin(egui::Margin { left: 18, right: 18, top: 14, bottom: 18 }).show(ui, |ui| {
             ui.set_width(w - 36.0);
             if !query.is_empty() {

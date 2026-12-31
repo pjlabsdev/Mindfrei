@@ -37,7 +37,7 @@ impl Mindfrei {
             ui.set_min_size(ui.available_size());
             let full = ui.max_rect();
             let seg = Rect::from_min_size(pos2(full.right() - 170.0, full.top() + 8.0), vec2(150.0, 24.0));
-            egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+            egui::ScrollArea::vertical().auto_shrink([false, false]).follow(ui, |ui| {
                 self.take_page_scroll(ui);
                 let avail = ui.available_width();
                 let w = if narrow { avail.min(780.0) } else { avail };

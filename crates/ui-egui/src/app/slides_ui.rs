@@ -178,7 +178,7 @@ impl Mindfrei {
         // auf schmaler Leiste stehen die beiden Knöpfe am Ende untereinander
         let foot_key = egui::Id::unique("pj_slides_foot");
         let foot = ui.data(|d| d.get_temp::<f32>(foot_key)).unwrap_or(30.0);
-        egui::ScrollArea::vertical().auto_shrink([false, false]).max_height(ui.available_height() - foot - 10.0).show(ui, |ui| {
+        egui::ScrollArea::vertical().auto_shrink([false, false]).max_height(ui.available_height() - foot - 10.0).follow(ui, |ui| {
             for (i, sl) in list.iter().enumerate() {
                 let Some(&own_i) = idx.get(i) else { continue };
                 let on = sel_slide == Some(i);

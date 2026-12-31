@@ -163,7 +163,7 @@ pub(in crate::app) fn all_templates_menu(app: &mut Mindfrei, k: &Tok, b: &egui::
         ui.set_width(5.0 * 104.0 + 4.0 * 4.0 + 8.0);
         // in niedrigen Fenstern rollen die Vorlagen, die Befehle darunter bleiben zu sehen
         let room = (ui.ctx().content_rect().height() - 290.0).clamp(110.0, 470.0);
-        egui::ScrollArea::vertical().max_height(room).show(ui, |ui| {
+        egui::ScrollArea::vertical().max_height(room).follow(ui, |ui| {
             for (head, builtin) in [("Mitgeliefert", true), ("Eigene Vorlagen", false)] {
                 let list: Vec<_> = all.iter().filter(|t| t.builtin == builtin).collect();
                 if list.is_empty() {

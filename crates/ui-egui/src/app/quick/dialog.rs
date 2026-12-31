@@ -245,9 +245,11 @@ pub(in crate::app) fn list(ui: &mut Ui, k: &Tok, id: &str, h: f32, n: usize, mut
         ui.spacing_mut().item_spacing.y = 0.0;
         egui::ScrollArea::vertical().id_salt(id).max_height(h).min_scrolled_height(h).auto_shrink([false, false]).show_rows(ui, ROW, n, |ui, range| {
             let w = ui.available_width();
-            for i in range {
-                ui.push_id(i, |ui| add(ui, i, w));
-            }
+            crate::app::focus_shown::reveal(ui, |ui| {
+                for i in range {
+                    ui.push_id(i, |ui| add(ui, i, w));
+                }
+            });
         });
     });
     r.response.rect.top()

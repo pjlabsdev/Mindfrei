@@ -127,7 +127,7 @@ impl Mindfrei {
             return;
         }
         let mut open = None;
-        egui::ScrollArea::vertical().max_height(420.0).show(ui, |ui| {
+        egui::ScrollArea::vertical().max_height(420.0).follow(ui, |ui| {
             for (i, name) in names.iter().enumerate() {
                 if ui.button(name).tip(&self.recent[i]).clicked() {
                     open = Some(i);

@@ -123,7 +123,7 @@ impl Manager {
                 // Galerie
                 ui.vertical(|ui| {
                     ui.set_width(426.0);
-                    egui::ScrollArea::vertical().id_salt("pj_sheet_gallery").max_height(BODY_H).auto_shrink([false, false]).show(ui, |ui| {
+                    egui::ScrollArea::vertical().id_salt("pj_sheet_gallery").max_height(BODY_H).auto_shrink([false, false]).follow(ui, |ui| {
                         for (head, builtin) in [("Mitgeliefert", true), ("Eigene Vorlagen", false)] {
                             if (builtin && self.filter == Filter::User) || (!builtin && self.filter == Filter::Builtin) {
                                 continue;

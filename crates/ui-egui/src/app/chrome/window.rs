@@ -186,7 +186,7 @@ pub fn status_bar(app: &mut Mindfrei, root: &mut Ui) {
                     .id_salt("pj_page_tabs")
                     .max_width((ui.available_width() - right).max(70.0))
                     .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
-                    .show(ui, |ui| app.page_tabs(ui, &k));
+                    .follow(ui, |ui| app.page_tabs(ui, &k));
                 let room = ui.available_width() - right - 14.0;
                 if !app.status.is_empty() && room > 60.0 {
                     ui.add_space(14.0);

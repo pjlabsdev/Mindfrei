@@ -89,6 +89,7 @@ impl Mindfrei {
         // zuletzt: Der Hinweis liegt über allem und kennt jeden Klick dieses Bildes
         self.notice_ui(&ctx, area);
         self.spoken_ui(&ctx);
+        focus_shown::ring(&ctx, &ribbon::Tok::of(self.theme()));
         self.stills.check(&ctx);
         let coming = self.edit.as_ref().is_some_and(|e| e.focus) || self.label_edit.as_ref().is_some_and(|e| e.focus);
         in_turn::between_fields(&ctx, coming || before && !self.writing_in_map());

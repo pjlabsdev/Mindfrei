@@ -1,5 +1,6 @@
 //! Zeichnet Release Notes so, wie GitHub sie zeigt: Überschriften mit Linie darunter, Punkte, Links.
 
+use crate::app::focus_shown::Follow as _;
 use super::inline::{spans, Span};
 use super::{parse, Block, Mark};
 use crate::app::ribbon::Tok;
@@ -16,7 +17,7 @@ pub(in crate::app::updates) fn show(ui: &mut Ui, src: &str) {
     let room = (ui.ctx().content_rect().height() - 360.0).clamp(120.0, 400.0);
     ui.add_space(4.0);
     egui::Frame::new().fill(k.card).stroke(Stroke::new(1.0, k.border)).corner_radius(6).inner_margin(Margin { left: 16, right: 4, top: 4, bottom: 4 }).show(ui, |ui| {
-        egui::ScrollArea::vertical().max_height(room).auto_shrink([false, true]).show(ui, |ui| {
+        egui::ScrollArea::vertical().max_height(room).auto_shrink([false, true]).follow(ui, |ui| {
             // rechts Platz für die Bildlaufleiste
             egui::Frame::new().inner_margin(Margin { left: 0, right: 14, top: 8, bottom: 10 }).show(ui, |ui| text(ui, &k, src));
         });

@@ -270,7 +270,7 @@ impl Mindfrei {
             let mut to: Option<CardSlot> = None;
             let held = self.board.drag;
             let gap = held.and_then(|d| d.to.or_else(|| self.card_home(d.id)));
-            egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {
+            egui::ScrollArea::both().auto_shrink([false, false]).follow(ui, |ui| {
                 self.take_page_scroll(ui);
                 let area = ui.clip_rect();
                 self.board.origin = ui.min_rect().min;

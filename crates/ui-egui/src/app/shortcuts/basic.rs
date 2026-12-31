@@ -184,7 +184,7 @@ impl Mindfrei {
                 return;
             }
             if let Some((_, id)) = first[r as usize] {
-                ctx.memory_mut(|m| m.request_focus(id));
+                focus_shown::jump(ctx, id);
                 return;
             }
         }

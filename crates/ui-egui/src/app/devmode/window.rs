@@ -165,11 +165,13 @@ impl Mindfrei {
             egui::Frame::new().fill(k.card).stroke(Stroke::new(1.0, k.border)).corner_radius(4).inner_margin(6).show(ui, |ui| {
                 ui.set_width(ui.available_width());
                 egui::ScrollArea::both().id_salt("pj_log").max_height(h).min_scrolled_height(h).auto_shrink(false).stick_to_bottom(true).show_rows(ui, height, win.shown.len(), |ui, rows| {
-                    for e in win.shown.get(rows).unwrap_or_default() {
-                        if row(ui, &k, e, height) {
-                            win.search = e.action.map_or(String::new(), |n| format!("#{n}"));
+                    focus_shown::reveal(ui, |ui| {
+                        for e in win.shown.get(rows).unwrap_or_default() {
+                            if row(ui, &k, e, height) {
+                                win.search = e.action.map_or(String::new(), |n| format!("#{n}"));
+                            }
                         }
-                    }
+                    });
                 });
             });
             ui.add_space(6.0);

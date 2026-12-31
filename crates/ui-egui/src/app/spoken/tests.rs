@@ -49,10 +49,9 @@ fn everything_to_click_has_a_name() {
         let widgets: HashMap<TreeId, egui::WidgetRect> = p.ctx.viewport(|v| v.prev_pass.widgets.layers().flat_map(|(_, w)| w.iter()).map(|w| (w.id.accesskit_id(), *w)).collect());
         for (id, n) in &tree.nodes {
             let Some(w) = widgets.get(id).filter(|w| w.enabled && w.sense.senses_click() && w.sense.is_focusable() && screen.contains(w.rect.center())) else { continue };
-            // die Fläche, die hinter einem Fenster alles sperrt, und die Streifen am Rand einer Tabelle
+            // die Fläche, die hinter einem Fenster alles sperrt
             let behind = w.layer_id.order != egui::Order::Background && w.rect.contains_rect(screen);
-            let edge = draw::table_hits().iter().map(|h| egui::Id::unique(("pj_table_out", h.id))).any(|e| [e.with("corner"), e.with(false), e.with(true)].contains(&w.id));
-            if !behind && !edge && [n.label(), n.value(), n.placeholder()].iter().flatten().all(|t| t.trim().is_empty()) {
+            if !behind && [n.label(), n.value(), n.placeholder()].iter().flatten().all(|t| t.trim().is_empty()) {
                 failed.lock().unwrap().push(format!("{name}: {:?} {:?}", n.role(), w.rect));
             }
         }

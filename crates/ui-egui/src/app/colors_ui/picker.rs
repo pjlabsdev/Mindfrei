@@ -229,7 +229,7 @@ impl ColorDlg {
         if list.is_empty() {
             crate::app::dialog::hint(ui, tr("Noch keine. Farbe einstellen, benennen und speichern: Sie steht dann in jeder Farbauswahl."));
         } else {
-            egui::ScrollArea::vertical().id_salt("pj_color_own").max_height(84.0).auto_shrink([false, true]).show(ui, |ui| {
+            egui::ScrollArea::vertical().id_salt("pj_color_own").max_height(84.0).auto_shrink([false, true]).follow(ui, |ui| {
                 ui.horizontal_wrapped(|ui| {
                     ui.spacing_mut().item_spacing = vec2(4.0, 4.0);
                     for c in &list {
