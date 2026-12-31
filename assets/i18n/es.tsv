@@ -7213,3 +7213,6 @@ allPages zählt die ganze Datei und geht nicht zusammen mit id oder path	allPage
 Auf dieser Seite gibt es keine Kommentare, nur auf anderen	En esta página no hay comentarios, solo en otras
 Der Punkt steht auf beiden Seiten: Ein Link führte zum Punkt dieser Seite	El tema está en ambas páginas: un enlace llevaría al tema de esta página
 {}: den Punkt gibt es auf dieser Seite nicht	{}: el tema no existe en esa página
+Die ausgewählten Punkte stehen schon von Z bis A	Los temas seleccionados ya están ordenados de la Z a la A
+Die ausgewählten Punkte stehen schon in alphabetischer Reihenfolge	Los temas seleccionados ya están en orden alfabético
+ids: nur Unterpunkte dieses Themas	ids: solo subtemas de este tema

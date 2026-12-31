@@ -7213,3 +7213,6 @@ allPages zählt die ganze Datei und geht nicht zusammen mit id oder path	allPage
 Auf dieser Seite gibt es keine Kommentare, nur auf anderen	Il n’y a pas de commentaires sur cette page, seulement sur d’autres
 Der Punkt steht auf beiden Seiten: Ein Link führte zum Punkt dieser Seite	Le sujet figure sur les deux pages : un lien mènerait au sujet de cette page
 {}: den Punkt gibt es auf dieser Seite nicht	{} : ce sujet n’existe pas sur cette page
+Die ausgewählten Punkte stehen schon von Z bis A	Les sujets sélectionnés sont déjà classés de Z à A
+Die ausgewählten Punkte stehen schon in alphabetischer Reihenfolge	Les sujets sélectionnés sont déjà dans l’ordre alphabétique
+ids: nur Unterpunkte dieses Themas	ids : uniquement des sous-sujets de ce sujet

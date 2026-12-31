@@ -164,7 +164,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 ## Weitere Werkzeuge für Punkte
 
 - **Einfügen › Weitere** enthält Mehrere Themen, Klebezettel sowie Lösen und Anhängen. **Einfügen › Inhalt › Weitere** enthält Link zu Punkt, Links in beide Richtungen, Anhang, Erinnerung und Tags verwalten. Inhalte einfügen steht unter **Start › Einfügen** (Pfeil neben dem Symbol).
-- Über die Befehlssuche finden Sie außerdem: **Thema teilen** (an Zeilenumbrüchen), **Themen zusammenführen**, **Freie Themen ausrichten** und verteilen, **Sortieren A–Z** für die Unterpunkte und **Ebenen zeigen**, um die Map bis zu einer bestimmten Tiefe aufzuklappen. Sortiert wird, wie man zählt: 2 steht vor 10 und Ä bei A.
+- Über die Befehlssuche finden Sie außerdem: **Thema teilen** (an Zeilenumbrüchen), **Themen zusammenführen**, **Freie Themen ausrichten** und verteilen, **Sortieren A–Z** für die Unterpunkte und **Ebenen zeigen**, um die Map bis zu einer bestimmten Tiefe aufzuklappen. Sortiert wird, wie man zählt: 2 steht vor 10 und Ä bei A. Sind mehrere Punkte nebeneinander ausgewählt, die selbst nichts zu sortieren haben, ordnet der Befehl diese Punkte.
 
 # Navigieren, Zoom und Anzeige {#ansicht}
 

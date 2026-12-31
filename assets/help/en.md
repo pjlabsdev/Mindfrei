@@ -164,7 +164,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 ## More tools for topics
 
 - **Insert › More** contains multiple topics, sticky notes and detach/attach. **Insert › Content › More** contains link to topic, two-way links, attachment, reminder and manage tags. Paste special is under **Home › Paste** (arrow next to the icon).
-- In the command search you also find: **Split topic** (at line breaks), **Merge topics**, **Align floating topics** and distribute them, **Sort A–Z** for the subtopics and **Show levels** to expand the map down to a certain depth. Sorting follows normal counting: 2 comes before 10, and Ä is sorted with A.
+- In the command search you also find: **Split topic** (at line breaks), **Merge topics**, **Align floating topics** and distribute them, **Sort A–Z** for the subtopics and **Show levels** to expand the map down to a certain depth. Sorting follows normal counting: 2 comes before 10, and Ä is sorted with A. If several sibling topics are selected that have nothing to sort themselves, the command sorts these topics.
 
 # Navigation, zoom and display {#ansicht}
 
