@@ -85,3 +85,48 @@ fn the_command_names_the_page_of_the_target() {
     s.execute("page.switch", serde_json::json!({"index": 1})).unwrap();
     assert_eq!(go(&mut s)["page"], 0);
 }
+
+/// Markdown bekommt Sprungziele nur dort, wo ein Link hinführt, und liest sie wieder ein.
+#[test]
+fn markdown_links_lead_to_a_goal() {
+    let m = both_ways();
+    let text = String::from_utf8(crate::export::document(&m, "md", Scope::All, None).unwrap()).unwrap();
+    assert_eq!(text.matches("<a id=\"").count(), 2, "{text}");
+    let back = crate::import::markdown(&text, "x");
+    let named = |t: &str| back.nodes.iter().find(|n| n.text == t).unwrap();
+    assert_eq!(named("Hin").link, Some(format!("#{}", named("Her").uid)), "{text}");
+    assert_eq!(named("Her").link, Some(format!("#{}", named("Hin").uid)), "{text}");
+    // allein führt der Link nirgendwohin
+    let alone = crate::export::markdown(&m);
+    assert!(alone.contains("## Hin\n") && !alone.contains("<a"), "{alone}");
+    // eine Notiz nennt den Punkt beim Namen
+    let note = String::from_utf8(crate::export::document(&m, "enex", Scope::All, None).unwrap()).unwrap();
+    assert!(note.contains("Hin<br/>→ Her") && !note.contains("#ID_"), "{note}");
+}
+
+/// Ein Termin behält seine Kennung, ob seine Seite allein oder mit allen exportiert wird.
+#[test]
+fn an_appointment_is_the_same_alone_and_with_all_pages() {
+    let mut s = crate::engine::Session::new(both_ways());
+    s.execute("page.switch", serde_json::json!({"index": 1})).unwrap();
+    s.execute("node.task", serde_json::json!({"path": "0", "end": "2026-12-31"})).unwrap();
+    let uid = |scope| {
+        let cal = String::from_utf8(crate::export::document(&s.map, "ics", scope, None).unwrap()).unwrap();
+        cal.lines().find(|l| l.starts_with("UID:")).map(String::from).unwrap()
+    };
+    assert_eq!(uid(Scope::Current), uid(Scope::All));
+}
+
+/// OPML, km und MindManager kennen keine Kennungen: Dort steht kein Link, der ins Leere führt.
+#[test]
+fn formats_without_goals_write_no_dead_links() {
+    let mut m = both_ways();
+    let other = m.add_child(0, "Netz");
+    m.nodes[other].link = Some("https://example.org".into());
+    for f in ["opml", "km"] {
+        let text = String::from_utf8(crate::export::document(&m, f, Scope::Current, None).unwrap()).unwrap();
+        assert!(text.contains("https://example.org") && !text.contains("#ID_"), "{f}: {text}");
+    }
+    let xml = part(&crate::office::mmap(&m).unwrap(), "Document.xml");
+    assert!(xml.contains("https://example.org") && !xml.contains("#ID_"), "{xml}");
+}

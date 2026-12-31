@@ -26,6 +26,18 @@ pub fn topic_on(pages: &[&Map], own: usize, uid: &str) -> Option<(usize, NodeId)
     on(own).or_else(|| (0..pages.len()).find_map(on))
 }
 
+/// Link des Punkts, wenn er aus der Map hinausführt: Manche Formate kennen keine Kennungen von Punkten,
+/// dort ginge ein Link auf einen anderen Punkt ins Leere.
+pub fn outside(n: &crate::model::Node) -> Option<&str> {
+    n.link.as_deref().filter(|l| !l.trim_start().starts_with('#'))
+}
+
+/// Seite und Punkt aller Ziele, zu denen ein Link dieser Seiten führt.
+pub fn goals(pages: &[&Map]) -> std::collections::HashSet<(usize, NodeId)> {
+    let links = pages.iter().enumerate().flat_map(|(i, m)| m.nodes.iter().filter(|n| n.alive).filter_map(move |n| Some((i, n.link.as_deref()?.trim().strip_prefix('#')?))));
+    links.filter_map(|(i, uid)| topic_on(pages, i, uid)).collect()
+}
+
 /// Endungen, die nach Datei aussehen und keine Adresse im Netz sind („Bericht.pdf“).
 const FILE_EXT: &[&str] = &[
     "mm", "xmind", "opml", "md", "txt", "rtf", "pdf", "doc", "docx", "odt", "xls", "xlsx", "ods", "csv", "ppt", "pptx", "odp", "png", "jpg", "jpeg", "gif", "bmp", "svg", "webp", "tif", "tiff", "heic",

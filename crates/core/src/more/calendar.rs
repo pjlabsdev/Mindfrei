@@ -4,13 +4,13 @@ use super::*;
 
 /// Aufgaben mit Beginn oder Ende und Erinnerungen aller Seiten in einem Kalender: Outlook liest nur den ersten
 /// einer Datei.
-pub fn ics(maps: &[&Map]) -> String {
+pub fn ics(maps: &[&Map], first: usize) -> String {
     let stamp = now();
     let mut out = String::new();
     for l in ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Mindfrei//DE"] {
         line(&mut out, l);
     }
-    for (page, map) in maps.iter().enumerate() {
+    for (page, map) in (first..).zip(maps) {
         for id in map.preorder() {
             task(&mut out, map, id, page, &stamp);
         }

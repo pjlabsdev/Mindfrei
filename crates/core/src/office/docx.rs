@@ -170,10 +170,8 @@ fn mark(page: usize, uid: &str) -> String {
 
 /// Punkte aller Seiten, die eine Textmarke brauchen.
 fn targets(maps: &[&Map]) -> HashSet<(usize, NodeId)> {
-    let mut out = HashSet::new();
+    let mut out = crate::links::goals(maps);
     for (i, map) in maps.iter().enumerate() {
-        let links = map.nodes.iter().filter(|n| n.alive).filter_map(|n| n.link.as_deref()?.trim().strip_prefix('#'));
-        out.extend(links.filter_map(|uid| crate::links::topic_on(maps, i, uid)));
         out.extend(map.arrows.iter().filter(|a| map.nodes.get(a.to).is_some_and(|n| !n.uid.is_empty())).map(|a| (i, a.to)));
     }
     out
