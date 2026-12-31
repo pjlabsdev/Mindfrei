@@ -466,6 +466,10 @@ fn marked_text_and_cells_are_counted_on_their_own() {
         }
         assert_eq!(numbers(&mut app), ("Statistik (Markierter Text):".into(), None, some("1")), "Klick: {click_it}");
     }
+    // nach dem Fenster geht das Schreiben weiter, die Markierung steht noch
+    assert!(app.edit.is_some());
+    app.commit_edit();
+    frame(&mut app, vec![]);
     // ohne Markierung die ganze Map
     app.run("words.count");
     assert_eq!(numbers(&mut app), ("Statistik (Ganze Map):".into(), some("3"), some("6")));

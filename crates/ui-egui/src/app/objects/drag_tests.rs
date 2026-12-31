@@ -168,7 +168,9 @@ fn undo_takes_back_the_name_just_typed() {
         b.frame(vec![button(undo, false)]);
         b.frame(vec![]);
         let m = &b.a.s.map;
-        assert!(b.a.page_rename.is_none() && b.a.board.new_col.is_none() && b.a.board.edit.is_none(), "{what}");
+        assert!(b.a.page_rename.is_none() && b.a.board.new_col.is_none(), "{what}");
+        // auf der Karte geht das Schreiben mit dem alten Text weiter
+        assert_eq!(b.a.board.edit.as_ref().map(|e| e.1.as_str()), (what == 2).then_some("Karte eins"), "{what}");
         assert_eq!((m.nodes[root].text.as_str(), m.nodes[root].children.len(), m.nodes[card].text.as_str()), ("Vorher", 2, "Karte eins"), "{what}");
         assert_eq!((b.a.s.undo.len(), b.a.s.redo.len()), (1, 1), "{what}");
     }
@@ -244,4 +246,29 @@ fn the_column_menu_means_every_selected_column() {
     b.frame(vec![button(del, false)]);
     b.frame(vec![]);
     assert!(b.cols.iter().all(|&c| !b.a.s.map.nodes[c].alive));
+}
+
+/// Klick auf eine andere Karte mitten im Schreiben, links oder rechts: Danach ist sie ausgewählt.
+#[test]
+fn a_click_on_another_card_while_writing() {
+    for which in [egui::PointerButton::Primary, egui::PointerButton::Secondary] {
+        let mut b = Board3::new();
+        let cards: Vec<_> = b.a.s.map.nodes[b.cols[0]].children.clone();
+        let (first, second) = (cards[0], cards[1]);
+        b.a.pick_shown(first);
+        b.a.board.edit = Some((first, "neuer Text".into(), true));
+        for _ in 0..4 {
+            b.frame(vec![]);
+        }
+        let name = b.a.s.map.nodes[second].text.clone();
+        let spot = b.at(&name) + vec2(4.0, 6.0);
+        b.frame(vec![egui::Event::PointerMoved(spot)]);
+        for pressed in [true, false] {
+            b.frame(vec![egui::Event::PointerButton { pos: spot, button: which, pressed, modifiers: Modifiers::NONE }]);
+        }
+        for _ in 0..4 {
+            b.frame(vec![]);
+        }
+        assert_eq!((b.a.s.map.nodes[first].text.as_str(), b.a.s.sel), ("neuer Text", second), "{which:?}");
+    }
 }

@@ -366,12 +366,13 @@ impl Mindfrei {
     fn gantt_name_field(&mut self, ui: &mut Ui, r: Rect) -> Option<bool> {
         let take = |k: Key| ui.input_mut(|i| i.consume_key(Modifiers::NONE, k));
         let (enter, esc) = (take(Key::Enter), take(Key::Escape));
+        let paused = self.writing_paused();
         let e = self.edit.as_mut()?;
         let out = ui.put(r, egui::TextEdit::singleline(&mut e.text).font(FontId::proportional(13.0)).margin(egui::Margin::symmetric(4, 2)).desired_width(r.width()));
         if std::mem::take(&mut e.focus) {
             out.request_focus();
             self.center_on = Some(e.id);
-        } else if out.lost_focus() && !enter && !esc {
+        } else if out.lost_focus() && !paused && !enter && !esc {
             return Some(true);
         }
         if esc {

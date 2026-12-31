@@ -577,7 +577,7 @@ impl Mindfrei {
                 } else if let Some(id) = hit_node(pos) {
                     let (cmd, shift, alt) = ui.input(|i| (i.modifiers.command, i.modifiers.shift, i.modifiers.alt));
                     if self.edit.as_ref().map(|e| e.id) != Some(id) {
-                        self.commit_edit();
+                        self.commit_written();
                     }
                     self.sel_arrow = None;
                     self.mini_hidden_for = None;
@@ -621,6 +621,11 @@ impl Mindfrei {
                 let node = hit_node(pos).filter(|_| arrow_menu.is_none());
                 let arrow = arrow_menu.or(arrow_under).filter(|_| node.is_none());
                 self.ctx_on_arrow = arrow.is_some();
+                // zuerst übernehmen, was gerade geschrieben wird: Danach wäre sonst wieder dessen Punkt
+                // ausgewählt, und „Löschen“ im Menü träfe ihn statt den angeklickten
+                if self.edit.as_ref().is_some_and(|e| node != Some(e.id)) {
+                    self.commit_written();
+                }
                 if let Some(i) = arrow {
                     self.pick_arrow(i);
                 }
@@ -936,7 +941,7 @@ impl Mindfrei {
             self.drag_group.clear();
             self.drag_map = None;
         }
-        let dialog_open = self.password_dlg.is_some() || self.confirm || self.recovery.is_some() || self.replace.is_some() || self.show_help || self.show_about || self.missing.is_some() || self.clearing || self.risky.is_some() || self.palette.is_some() || self.formula_edit.is_some() || self.tbl.dlg.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.synonyms.dialog_open() || self.personal_dlg.is_some() || self.data.dialog_open() || self.review.dialog_open() || self.img_crop.is_some() || self.crash_report.is_some() || self.sheet_dlg.is_some() || self.color_dlg.is_some() || self.quick_dlg.is_some() || self.details.is_some();
+        let dialog_open = self.palette.is_some() || self.modal_open();
         if self.mini_hidden_for.is_some_and(|h| h != self.s.sel) {
             self.mini_hidden_for = None;
         }
@@ -1089,7 +1094,7 @@ impl Mindfrei {
         }
         if let Some(out) = field {
             // auch wer woanders hinklickt, ist fertig; das Menü im Feld gehört aber dazu
-            if !self.edit_menu(&out) && out.lost_focus() && finish.is_none() {
+            if !self.edit_menu(&out) && out.lost_focus() && finish.is_none() && !self.writing_paused() {
                 finish = Some(true);
             }
         }

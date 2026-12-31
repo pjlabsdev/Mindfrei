@@ -376,7 +376,9 @@ impl Mindfrei {
                 self.cancel_edit();
             }
         } else if keep && !text.is_empty() && text != self.s.map.nodes[id].text {
-            self.exec("node.edit", json!({"id": id, "newText": text}));
+            self.end_writing(id, |app| {
+                app.exec("node.edit", json!({"id": id, "newText": text}));
+            });
         }
     }
 

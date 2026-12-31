@@ -32,7 +32,7 @@ impl Mindfrei {
 
     /// Auswahl aufheben. Befehle für die ganze Map gehen weiter; was einen Punkt braucht, sagt es.
     pub(super) fn deselect(&mut self) {
-        self.commit_edit();
+        self.commit_written();
         self.sel_arrow = None;
         self.multi.clear();
         self.s.sel = self.s.map.root;
@@ -228,6 +228,25 @@ impl Mindfrei {
         }
     }
 
+    /// Wie `commit_edit`, für einen Klick daneben: Ein eben angelegter Punkt ohne Text verschwindet
+    /// gleich danach mit seinem Feld, statt leer stehen zu bleiben.
+    pub(super) fn commit_written(&mut self) {
+        if !self.edit.as_ref().is_some_and(|e| e.created && e.text.trim().is_empty()) {
+            self.commit_edit();
+        }
+    }
+
+    /// Das Schreiben an `id` beenden. Ist inzwischen ein anderer Punkt ausgewählt, etwa der eben
+    /// angeklickte, bleibt er es; sonst träfe „Löschen“ den falschen.
+    pub(super) fn end_writing(&mut self, id: NodeId, end: impl FnOnce(&mut Self)) {
+        let chosen = (self.s.sel != id).then(|| (self.s.sel, self.multi.clone(), self.deselected));
+        end(self);
+        if let Some((sel, multi, deselected)) = chosen.filter(|c| self.alive(c.0)) {
+            (self.s.sel, self.multi, self.deselected) = (sel, multi, deselected);
+            self.sanitize_ids();
+        }
+    }
+
     pub(super) fn commit_edit(&mut self) {
         self.flush_cell();
         self.commit_label_edit();
@@ -248,7 +267,9 @@ impl Mindfrei {
             self.s.rec_append("node.edit", e.id, json!({"newText": new}));
             self.run_search();
         } else {
-            self.exec("node.edit", json!({"id": e.id, "newText": new}));
+            self.end_writing(e.id, |app| {
+                app.exec("node.edit", json!({"id": e.id, "newText": new}));
+            });
         }
     }
 
@@ -259,29 +280,34 @@ impl Mindfrei {
             return self.commit_edit();
         }
         if let Some(e) = self.edit.take() {
-            let n = &self.s.map.nodes[e.id];
-            if e.created && n.text.is_empty() {
-                // eben angelegt und nichts eingegeben: den Schritt „Anlegen“ ganz zurücknehmen
-                let was_new = self.s.undo.last().is_some_and(|(_, m)| m.nodes.len() <= e.id || !m.nodes[e.id].alive);
-                // zurück zum Punkt, von dem aus angelegt wurde
-                let from = self.born.take().filter(|b| b.0 == e.id).map(|b| b.1).filter(|&i| self.alive(i));
-                let back_to = from.or(n.children.first().copied()).or(n.parent).unwrap_or(self.s.map.root);
-                if was_new {
-                    if let Some((_, m)) = self.s.undo.pop() {
-                        self.s.map = m;
-                        self.s.sel = back_to;
-                        // die Map ist wieder wie vor dem Anlegen, also auch nicht mehr geändert als vorher
-                        self.s.dirty = self.s.dirty_before;
-                        self.s.rec_undone();
-                    }
-                } else if n.children.is_empty() {
-                    if let Some(next) = self.s.map.remove(e.id) {
-                        self.s.sel = next;
-                    }
+            self.end_writing(e.id, |app| app.drop_new(&e));
+        }
+    }
+
+    /// Eben angelegt und nichts eingegeben: den Punkt wieder wegnehmen.
+    fn drop_new(&mut self, e: &Edit) {
+        let n = &self.s.map.nodes[e.id];
+        if e.created && n.text.is_empty() {
+            // eben angelegt und nichts eingegeben: den Schritt „Anlegen“ ganz zurücknehmen
+            let was_new = self.s.undo.last().is_some_and(|(_, m)| m.nodes.len() <= e.id || !m.nodes[e.id].alive);
+            // zurück zum Punkt, von dem aus angelegt wurde
+            let from = self.born.take().filter(|b| b.0 == e.id).map(|b| b.1).filter(|&i| self.alive(i));
+            let back_to = from.or(n.children.first().copied()).or(n.parent).unwrap_or(self.s.map.root);
+            if was_new {
+                if let Some((_, m)) = self.s.undo.pop() {
+                    self.s.map = m;
+                    self.s.sel = back_to;
+                    // die Map ist wieder wie vor dem Anlegen, also auch nicht mehr geändert als vorher
+                    self.s.dirty = self.s.dirty_before;
+                    self.s.rec_undone();
                 }
-                self.s.fix_selection();
-                self.sanitize_ids();
+            } else if n.children.is_empty() {
+                if let Some(next) = self.s.map.remove(e.id) {
+                    self.s.sel = next;
+                }
             }
+            self.s.fix_selection();
+            self.sanitize_ids();
         }
     }
 

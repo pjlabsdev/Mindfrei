@@ -138,6 +138,7 @@ impl Mindfrei {
         self.flush_left_date(ctx);
         self.flush_closed_band(ctx);
         self.leave_fields(ctx);
+        self.pause_writing(ctx);
         self.menubar_run(ctx);
         #[cfg(not(target_arch = "wasm32"))]
         self.take_opened_files(ctx);
@@ -336,6 +337,7 @@ impl Mindfrei {
             .response
             .rect;
         self.dialogs(ctx);
+        self.resume_writing(ctx);
         dialog::leaving(ctx);
         chrome::window_frame(self, ctx);
         // AutoSave: speichert, sobald eine Änderung abgeschlossen ist

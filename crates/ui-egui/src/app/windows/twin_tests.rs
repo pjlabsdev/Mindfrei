@@ -325,6 +325,11 @@ fn a_file_open_in_another_window_is_not_replaced() {
         assert!(!a.save_file(f.clone(), true, 0) && a.s.dirty && a.s.path.is_none());
         assert!(a.status.contains("anderen Fenster offen"), "{}", a.status);
     });
+    // auch nicht als Kopie über den Export
+    with(c, |a| {
+        assert!(!a.write_export("mm", &f, &[b"Kopie".to_vec()]));
+        assert!(a.status.contains("anderen Fenster offen"), "{}", a.status);
+    });
     assert_eq!(std::fs::read(&f).unwrap(), before);
     // dort geschlossen, geht es
     for w in [0, b] {

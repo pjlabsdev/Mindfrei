@@ -17,7 +17,7 @@ mod fields;
 pub(super) use cards::{card_matches, carried, scroll_at_edge};
 use cards::*;
 use fields::*;
-pub(super) use fields::bars_end;
+pub(super) use fields::{bars_bottom, bars_end};
 #[cfg(test)]
 mod drag_tests;
 

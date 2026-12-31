@@ -517,3 +517,22 @@ fn a_right_word_in_a_cell_offers_synonyms() {
     u.key(Key::F10, Modifiers::SHIFT);
     assert!(u.app.tbl.menu_near.is_none(), "markierte Zellen haben keine Schreibmarke");
 }
+
+/// Rechtsklick auf einen anderen Punkt mitten in einer Zelle: Der Zellentext bleibt, das Menü gilt
+/// dem angeklickten Punkt.
+#[test]
+fn a_right_click_on_another_topic_leaves_the_cell() {
+    let mut u = Ui::new(two());
+    let cell = u.cell(0, 0);
+    u.click(cell);
+    u.text("neu");
+    let root = u.app.s.map.root;
+    let r = u.app.last_layout.as_ref().unwrap().get(root).unwrap().rect.center();
+    let spot = u.app.canvas_rect.unwrap().center() + u.app.pan + vec2(r.0, r.1) * u.app.zoom;
+    u.move_to(spot);
+    u.button(spot, PointerButton::Secondary, true);
+    u.button(spot, PointerButton::Secondary, false);
+    u.frames(4);
+    assert!(u.app.cell_cursor().is_none() && u.app.s.sel == root && egui::Popup::is_any_open(&u.ctx));
+    assert!(serde_json::to_string(&u.app.s.map.nodes[u.id].table).unwrap_or_default().contains("neu"));
+}

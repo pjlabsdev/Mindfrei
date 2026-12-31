@@ -341,6 +341,7 @@ impl Mindfrei {
             page_scroll: 0.0,
             field_text: None,
             edit_sel: None,
+            write_again: None,
             backstage: None,
             autosave: settings.autosave,
             palette: None,

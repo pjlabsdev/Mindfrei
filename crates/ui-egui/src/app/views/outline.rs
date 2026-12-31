@@ -161,12 +161,13 @@ impl Mindfrei {
                         let enter = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Enter));
                         let tab = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Tab));
                         let esc = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape));
+                        let paused = self.writing_paused();
                         if let Some(e) = &mut self.edit {
                             let out = ui.put(r, egui::TextEdit::singleline(&mut e.text).font(FontId::new(fs, family(bold))).desired_width(r.width()));
                             if e.focus {
                                 out.request_focus();
                                 e.focus = false;
-                            } else if out.lost_focus() && !enter && !tab && !esc {
+                            } else if out.lost_focus() && !paused && !enter && !tab && !esc {
                                 finish = Some(true);
                             }
                         }
@@ -232,7 +233,7 @@ impl Mindfrei {
                         pv.spots.push((id, r));
                     }
                     if resp.secondary_clicked() && !editing {
-                        self.commit_edit();
+                        self.commit_written();
                         self.select_for_menu(id);
                     }
                     self.menu_of_topic(&resp, id, |app, ui| app.context_menu_node(ui));
@@ -242,7 +243,7 @@ impl Mindfrei {
                             continue;
                         }
                         if !editing {
-                            self.commit_edit();
+                            self.commit_written();
                             self.select_row(id, &rows, ui.input(|i| i.modifiers));
                             self.show_pane_soon(ui.ctx());
                         }
