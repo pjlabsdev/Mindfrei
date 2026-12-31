@@ -157,7 +157,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 ## Eliminar, deshacer, bloquear
 
 - `Supr` elimina el tema con todos sus subtemas.
-- `⌘Z` deshace, `⇧⌘Z` rehace. El historial abarca todos los pasos desde que se abrió el mapa. El número máximo de pasos (200 de forma predeterminada) se define en la configuración, en «Editar».
+- `⌘Z` deshace, `⇧⌘Z` rehace. Ambos llevan al lugar que cambia y lo seleccionan. El historial abarca todos los pasos desde que se abrió el mapa. El número máximo de pasos (200 de forma predeterminada) se define en la configuración, en «Editar».
 - `F4` repite el último paso en el tema seleccionado, por ejemplo un color o un subtema nuevo. `⌘Y` hace lo mismo cuando no hay nada que rehacer.
 - **Revisar › Proteger › Bloquear tema** protege un tema contra la edición, el movimiento y la eliminación.
 

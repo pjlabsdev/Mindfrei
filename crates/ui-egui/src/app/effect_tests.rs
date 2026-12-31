@@ -360,3 +360,68 @@ fn restoring_the_same_version_says_so() {
     assert!(!p.shows("Wiederherstellen"));
     let _ = std::fs::remove_dir_all(dir);
 }
+
+/// Rückgängig und Wiederholen führen wie in Word an die Stelle, an der sich etwas ändert.
+#[test]
+fn undo_leads_to_the_change() {
+    for (cmd, back, again) in [
+        ("node.bold", "Unterpunkt 3", "Unterpunkt 3"),
+        ("node.case.upper", "Unterpunkt 3", "UNTERPUNKT 3"),
+        ("node.delete", "Unterpunkt 3", "Ast 39"),
+        ("node.outdent", "Unterpunkt 3", "Unterpunkt 3"),
+        ("node.up", "Ast 39", "Ast 39"),
+        ("edit.duplicate", "Ast 39", "Unterpunkt 3"),
+    ] {
+        for view in [View::Map, View::Outline] {
+            let mut p = Probe::new(0);
+            far_away(&mut p);
+            p.app.view = view;
+            p.still();
+            let main = p.app.s.map.nodes[p.app.s.sel].parent.unwrap();
+            p.app.run(cmd);
+            p.still();
+            for (step, want) in [("edit.undo", back), ("edit.redo", again)] {
+                p.app.pick_topic(p.app.s.map.root);
+                p.app.multi.clear();
+                (p.app.zoom, p.app.pan) = (1.0, Vec2::ZERO);
+                p.still();
+                p.app.run(step);
+                p.still();
+                let sel = p.app.s.sel;
+                let n = &p.app.s.map.nodes[sel];
+                assert_eq!(n.text, want, "{cmd} {step}");
+                assert!(sel == main || n.parent == Some(main) || cmd == "node.outdent", "{cmd} {step}: der richtige Ast");
+                assert_eq!(p.app.targets().len(), 1);
+                if view == View::Map {
+                    assert!(p.app.canvas_rect.unwrap().contains_rect(on_screen(&p, sel).unwrap()), "{cmd} {step}: im Bild");
+                }
+            }
+        }
+    }
+}
+
+/// Wer an der geänderten Stelle steht, behält seine Auswahl; mehrere Punkte kommen gemeinsam zurück.
+#[test]
+fn undo_keeps_or_restores_the_selection() {
+    let mut p = Probe::undrawn(0);
+    far_away(&mut p);
+    let all = p.app.s.map.nodes[p.app.s.map.root].children.clone();
+    choose(&mut p, &[all[2], all[4]]);
+    p.app.run("node.italic");
+    p.app.run("edit.undo");
+    assert_eq!(p.app.targets(), [all[2], all[4]]);
+    choose(&mut p, &[all[4], all[2]]);
+    p.app.run("node.delete");
+    choose(&mut p, &[all[9]]);
+    p.app.run("edit.undo");
+    let mut got = p.app.targets();
+    got.sort();
+    assert_eq!(got, [all[2], all[4]], "die Äste, nicht ihre Unterpunkte");
+    // was die ganze Map betrifft, lässt die Auswahl stehen
+    choose(&mut p, &[all[9]]);
+    for id in ["design.Modern", "view.collapseAll"] {
+        p.app.run(id);
+        p.app.run("edit.undo");
+    }
+    assert_eq!(p.app.targets(), [all[9]]);
+}

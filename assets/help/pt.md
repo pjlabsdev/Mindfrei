@@ -157,7 +157,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 ## Excluir, desfazer, bloquear
 
 - `Delete` exclui o tópico com todos os subtópicos.
-- `⌘Z` desfaz, `⇧⌘Z` refaz. O histórico abrange todas as etapas desde a abertura do mapa. O número máximo de etapas (200 por padrão) é definido nas configurações, em “Editar”.
+- `⌘Z` desfaz, `⇧⌘Z` refaz. Ambos levam ao local alterado e o selecionam. O histórico abrange todas as etapas desde a abertura do mapa. O número máximo de etapas (200 por padrão) é definido nas configurações, em “Editar”.
 - `F4` repete o último passo no tópico selecionado, por exemplo uma cor ou um novo subtópico. `⌘Y` faz o mesmo quando não há nada para refazer.
 - **Revisão › Proteger › Bloquear tópico** protege um tópico contra edição, movimentação e exclusão.
 

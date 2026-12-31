@@ -142,8 +142,7 @@ impl Mindfrei {
             self.run(if folded { "view.expandAll" } else { "view.collapseAll" });
         }
         if let Some(level) = digit(ctx, OUTLINE, &[1, 2, 3, 4, 5, 6, 7, 8, 9]) {
-            self.exec("view.showLevel", json!({"level": level}));
-            self.fit_next = true;
+            self.fold_by("view.showLevel", json!({"level": level}));
         }
     }
 

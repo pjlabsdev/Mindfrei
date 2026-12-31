@@ -157,7 +157,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 ## Löschen, Rückgängig, Sperren
 
 - `Entf` löscht den Punkt mit allen Unterpunkten.
-- `⌘Z` macht rückgängig, `⇧⌘Z` stellt wieder her. Der Verlauf reicht über alle Schritte seit dem Öffnen. Wie viele Schritte es höchstens sind (Standard 200), legen Sie in den Einstellungen unter „Bearbeiten“ fest.
+- `⌘Z` macht rückgängig, `⇧⌘Z` stellt wieder her. Beides führt an die Stelle, an der sich etwas ändert, und wählt sie aus. Der Verlauf reicht über alle Schritte seit dem Öffnen. Wie viele Schritte es höchstens sind (Standard 200), legen Sie in den Einstellungen unter „Bearbeiten“ fest.
 - `F4` wiederholt den letzten Schritt am ausgewählten Punkt, zum Beispiel eine Farbe oder einen neuen Unterpunkt. `⌘Y` tut dasselbe, wenn es nichts wiederherzustellen gibt.
 - **Überprüfen › Schützen › Punkt sperren** schützt einen Punkt vor Bearbeiten, Verschieben und Löschen.
 

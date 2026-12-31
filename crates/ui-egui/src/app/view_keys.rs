@@ -23,6 +23,9 @@ fn workday(mut day: i64, n: i64) -> i64 {
     }
 }
 
+/// Grund, wenn „Auswählen“ in dieser Ansicht nichts trifft
+pub(super) const NOTHING_SEEN: &str = "Hier ist nichts zu sehen, was sich auswählen lässt";
+
 impl Mindfrei {
     /// Zeilen der Gantt-Ansicht (ohne laufendes Ziehen).
     /// Menüband, Tasten und Diagramm fragen in jedem Bild danach: Gerechnet wird nur nach einer Änderung.
@@ -142,15 +145,21 @@ impl Mindfrei {
         }
     }
 
-    /// „Alles auswählen“ in Gantt, Kanban und Brainstorming: nur, was man dort sieht. Filtert die
-    /// Tafel, bleiben die Spalten draußen, denn mit ihnen träfe Löschen auch die ausgeblendeten
-    /// Karten. `false`: Hier ist nichts zu sehen.
-    pub(super) fn select_shown(&mut self) -> bool {
+    /// Was sich in Gantt, Kanban und Brainstorming gemeinsam auswählen lässt: nur, was man dort sieht.
+    /// Filtert die Tafel, bleiben die Spalten draußen, denn mit ihnen träfe Löschen auch die
+    /// ausgeblendeten Karten.
+    pub(super) fn selectable(&self) -> Vec<NodeId> {
         let mut all = self.topics_shown();
         if self.view == View::Kanban && !self.board.filter.trim().is_empty() {
             let cols = self.columns();
             all.retain(|i| !cols.contains(i));
         }
+        all
+    }
+
+    /// „Alles auswählen“ in diesen Ansichten. `false`: Hier ist nichts zu sehen.
+    pub(super) fn select_shown(&mut self) -> bool {
+        let all = self.selectable();
         let Some(&first) = all.first() else { return false };
         if !all.contains(&self.s.sel) {
             self.s.sel = first;
