@@ -305,3 +305,31 @@ fn both_windows_agree_after_any_command() {
     }
     assert!(bad.is_empty(), "Startwerte mit Fehler: {bad:?}");
 }
+
+/// Wie in Word: Eine Datei, die ein anderes Fenster offen hat, wird nicht unter ihm ersetzt. Das zweite Fenster
+/// derselben Mindmap darf weiter in sie speichern.
+#[test]
+fn a_file_open_in_another_window_is_not_replaced() {
+    let (mut sim, b) = two();
+    let f = std::env::temp_dir().join(format!("mindfrei-offen-{}.mm", std::process::id()));
+    dirty(0);
+    assert!(with(0, |a| a.save_file(f.clone(), true, 0)));
+    dirty(b);
+    assert!(with(b, |a| a.save_file(f.clone(), true, 0)), "dieselbe Mindmap");
+    with(0, |a| a.run("window.new"));
+    sim.run();
+    let c = *open_ones().iter().find(|w| ![0, b].contains(w)).expect("drittes Fenster");
+    dirty(c);
+    let before = std::fs::read(&f).unwrap();
+    with(c, |a| {
+        assert!(!a.save_file(f.clone(), true, 0) && a.s.dirty && a.s.path.is_none());
+        assert!(a.status.contains("anderen Fenster offen"), "{}", a.status);
+    });
+    assert_eq!(std::fs::read(&f).unwrap(), before);
+    // dort geschlossen, geht es
+    for w in [0, b] {
+        with(w, |a| a.s.path = None);
+    }
+    assert!(with(c, |a| a.save_file(f.clone(), true, 0)));
+    std::fs::remove_file(f).unwrap();
+}
