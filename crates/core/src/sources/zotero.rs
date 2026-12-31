@@ -36,13 +36,14 @@ pub(super) fn ask(port: u16, query: &str, limit: usize) -> Result<Vec<Source>, S
 
 fn get(port: u16, path: &str) -> Result<String, String> {
     let to = SocketAddr::from((Ipv4Addr::LOCALHOST, port));
-    let mut s = TcpStream::connect_timeout(&to, Duration::from_secs(2)).map_err(|_| NOT_THERE)?;
+    // auf einem ausgelasteten Rechner dauert selbst das; läuft Zotero nicht, lehnt das System von selbst ab
+    let mut s = TcpStream::connect_timeout(&to, Duration::from_secs(8)).map_err(|_| NOT_THERE)?;
     let limit = Some(Duration::from_secs(20));
     s.set_read_timeout(limit).and_then(|_| s.set_write_timeout(limit)).map_err(|e| e.to_string())?;
     // HTTP/1.0: Die Antwort kommt am Stück und endet mit der Verbindung
-    write!(s, "GET {path} HTTP/1.0\r\nHost: localhost:{port}\r\nZotero-API-Version: 3\r\nConnection: close\r\n\r\n").map_err(|_| NOT_THERE)?;
-    let mut all = Vec::new();
-    s.take(MAX_ANSWER).read_to_end(&mut all).map_err(|_| NOT_THERE)?;
+    let request = format!("GET {path} HTTP/1.0\r\nHost: localhost:{port}\r\nZotero-API-Version: 3\r\nConnection: close\r\n\r\n");
+    s.write_all(request.as_bytes()).map_err(|_| NOT_THERE)?;
+    let all = received(s);
     let end = all.windows(4).position(|w| w == b"\r\n\r\n").ok_or(NOT_THERE)?;
     let head = String::from_utf8_lossy(&all[..end]).to_ascii_lowercase();
     match head.split_whitespace().nth(1) {
@@ -54,6 +55,14 @@ fn get(port: u16, path: &str) -> Result<String, String> {
     let body = &all[end + 4..];
     let body = if head.contains("transfer-encoding: chunked") { unchunk(body) } else { body.to_vec() };
     String::from_utf8(body).map_err(|_| "Die Antwort von Zotero ist unlesbar".into())
+}
+
+/// Alles bis zum Ende der Verbindung. Windows meldet ihr Schließen manchmal als Abbruch: Was bis dahin
+/// ankam, gilt trotzdem. Eine halbe Antwort fällt danach beim Lesen auf.
+pub(super) fn received(from: impl Read) -> Vec<u8> {
+    let mut all = Vec::new();
+    let _ = from.take(MAX_ANSWER).read_to_end(&mut all);
+    all
 }
 
 fn unchunk(mut b: &[u8]) -> Vec<u8> {
