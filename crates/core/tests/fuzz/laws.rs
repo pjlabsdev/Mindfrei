@@ -390,3 +390,51 @@ fn opposite_steps_cancel_out() {
     assert!(ran.len() == 7, "{ran:?}");
     assert_eq!(wrong, 0, "{wrong} Funde");
 }
+
+/// Eine Änderung nach der anderen entschieden, in beliebiger Reihenfolge, ergibt dasselbe wie alle auf einmal.
+#[test]
+fn deciding_one_by_one_is_like_deciding_all() {
+    let (from, count) = (setting("FUZZ_SEED", 1), setting("FUZZ_COUNT", 40));
+    let specs = all_specs();
+    let (mut wrong, mut ran) = (0, 0);
+    for seed in from..from + count {
+        let mut r = R(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1);
+        for _ in 0..10 {
+            let mut s = commands::settled(seed);
+            s.execute("track.set", json!({"on": true})).unwrap();
+            let mut did = Vec::new();
+            for _ in 0..1 + r.u(5) {
+                s.author = r.of(&["Kim", "Lee"]).into();
+                let (id, p) = any_step(&mut r, &specs, &s);
+                if !["file.", "page.", "edit.", "macro.", "track.", "node.lock"].iter().any(|x| id.starts_with(x)) && s.execute(id, p.clone()).is_ok() {
+                    did.push(format!("{id} {p:.120}"));
+                }
+            }
+            if !s.map.has_changes() || s.map.changes().iter().any(|e| s.map.nodes[e.id].locked()) {
+                continue;
+            }
+            ran += 1;
+            for (cmd, v) in [("track.accept", Verdict::Accept), ("track.reject", Verdict::Reject)] {
+                let mut t = s.clone();
+                let mut order = Vec::new();
+                while t.map.has_changes() && order.len() < 500 {
+                    let e = r.of(&t.map.changes());
+                    order.push(format!("{} {:?}", e.id, e.change.kind));
+                    if let Err(e) = t.execute(cmd, json!({"id": e.id, "index": e.index})) {
+                        order.push(e);
+                        break;
+                    }
+                }
+                let (all, each) = (content(&s.map.settled(v), false), content(&t.map, false));
+                if all != each || t.map.has_changes() {
+                    wrong += 1;
+                    if wrong <= 12 {
+                        println!("FUND {cmd}, Startwert {seed}: {}\n     {}\n     {}", did.join("; "), order.join(", ").chars().take(400).collect::<String>(), first_difference(&all, &each));
+                    }
+                }
+            }
+        }
+    }
+    assert!(ran > 0);
+    assert_eq!(wrong, 0, "{wrong} Funde");
+}

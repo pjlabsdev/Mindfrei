@@ -373,3 +373,42 @@ fn what_changes_nothing_counts_as_no_step() {
     s.execute("edit.undo", json!({})).unwrap();
     assert!(!s.map.marked_deleted(a));
 }
+
+#[test]
+fn moves_go_home_in_any_order() {
+    let mut s = Session::new(Map::new("Plan"));
+    for t in ["A", "B", "C", "D"] {
+        s.execute("node.addChild", json!({"path": "", "text": t})).unwrap();
+    }
+    let kids = s.map.nodes[s.map.root].children.clone();
+    let row = |s: &Session| s.map.nodes[s.map.root].children.iter().map(|&c| s.map.nodes[c].text.clone()).collect::<String>();
+    s.execute("track.set", json!({"on": true})).unwrap();
+    // B, C und D ziehen unter A, in einem Zug und nacheinander
+    for together in [true, false] {
+        let mut t = s.clone();
+        if together {
+            t.execute("node.reparent", json!({"ids": [kids[1], kids[2], kids[3]], "parent": kids[0]})).ok();
+        }
+        for &k in &kids[1..] {
+            if t.map.nodes[k].parent != Some(kids[0]) {
+                t.execute("node.reparent", json!({"id": k, "parent": kids[0]})).unwrap();
+            }
+        }
+        assert_eq!(row(&t), "A");
+        for order in [[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]] {
+            let mut t = t.clone();
+            for i in order {
+                t.execute("track.reject", json!({"id": kids[i]})).unwrap();
+            }
+            assert_eq!(row(&t), "ABCD", "{order:?}");
+        }
+        // C darf bleiben, wo es jetzt ist
+        for order in [[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]] {
+            let mut t = t.clone();
+            for i in order {
+                t.execute(if i == 2 { "track.accept" } else { "track.reject" }, json!({"id": kids[i]})).unwrap();
+            }
+            assert_eq!(row(&t), "ABD", "{order:?}");
+        }
+    }
+}
