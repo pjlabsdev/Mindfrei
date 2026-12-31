@@ -152,7 +152,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 - Bilder aus der Zwischenablage, etwa ein Bildschirmfoto, fügt `⌘V` in das gewählte Thema ein. Hat es schon ein Bild, entsteht ein neuer Unterpunkt. Bilddateien, die Sie im Finder, im Explorer oder im Dateimanager kopiert haben, fügt `⌘V` ebenfalls als Bilder ein; bei mehreren bekommt jedes einen eigenen Unterpunkt.
 - `⇧⌘D` dupliziert den Punkt mit seinem Ast.
 - `⌘D` oder `⇧⌘F` öffnet das Fenster **Schriftart**, wie in Word. Unter Windows und Linux rückt `Strg+M` den Punkt eine Ebene tiefer, `Strg+Umschalt+M` eine höher; auf dem Mac legt `⌘M` das Fenster im Dock ab.
-- **Format übertragen** (Start › Zwischenablage, `⇧⌘C` und `⇧⌘V`): Format eines Punkts aufnehmen und auf andere übertragen. Ein Doppelklick auf den Pinsel hält ihn für mehrere Ziele aktiv. **Als Standardformat festlegen** (Rechtsklick auf den Punkt) gibt allen neuen Punkten dieses Format, in dieser Map und in neuen Maps.
+- **Format übertragen** (Start › Zwischenablage, `⇧⌘C` und `⇧⌘V`): Format eines Punkts aufnehmen und auf andere übertragen. Ein Doppelklick auf den Pinsel hält ihn für mehrere Ziele aktiv. Beides geht auch auf eine andere Seite der Map. **Als Standardformat festlegen** (Rechtsklick auf den Punkt) gibt allen neuen Punkten dieses Format, in dieser Map und in neuen Maps.
 
 ## Löschen, Rückgängig, Sperren
 

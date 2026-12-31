@@ -152,7 +152,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 - `⌘V` cola imagens da área de transferência, como uma captura de tela, no tópico selecionado. Se ele já tiver uma imagem, é criado um novo subtópico. Arquivos de imagem copiados no Finder, no Explorador ou em um gerenciador de arquivos também são colados como imagens; se forem vários, cada um recebe seu próprio subtópico.
 - `⇧⌘D` duplica o tópico com seu ramo.
 - `⌘D` ou `⇧⌘F` abre a janela **Fonte**, como no Word. No Windows e no Linux, `Ctrl+M` desce o tópico um nível e `Ctrl+Shift+M` o sobe; no Mac, `⌘M` minimiza a janela no Dock.
-- **Pincel de formatação** (Página Inicial › Área de transferência, `⇧⌘C` e `⇧⌘V`): copia a formatação de um tópico e aplica a outros. Um clique duplo no pincel o mantém ativo para vários destinos. **Definir como formatação padrão** (clique com o botão direito no tópico) dá esta formatação a todos os novos tópicos, neste mapa e em novos mapas.
+- **Pincel de formatação** (Página Inicial › Área de transferência, `⇧⌘C` e `⇧⌘V`): copia a formatação de um tópico e aplica a outros. Um clique duplo no pincel o mantém ativo para vários destinos. Ambos também funcionam entre as páginas do mapa. **Definir como formatação padrão** (clique com o botão direito no tópico) dá esta formatação a todos os novos tópicos, neste mapa e em novos mapas.
 
 ## Excluir, desfazer, bloquear
 

@@ -152,7 +152,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 - `⌘V` colle les images du presse-papiers, par exemple une capture d’écran, dans le sujet sélectionné. S’il a déjà une image, un nouveau sous-sujet est créé. Les fichiers image copiés dans le Finder, l’Explorateur ou un gestionnaire de fichiers sont aussi collés comme images ; s’il y en a plusieurs, chacun reçoit son propre sous-sujet.
 - `⇧⌘D` duplique le sujet avec sa branche.
 - `⌘D` ou `⇧⌘F` ouvre la fenêtre **Police**, comme dans Word. Sous Windows et Linux, `Ctrl+M` descend le sujet d’un niveau et `Ctrl+Maj+M` le remonte ; sur Mac, `⌘M` réduit la fenêtre dans le Dock.
-- **Reproduire la mise en forme** (Accueil › Presse-papiers, `⇧⌘C` et `⇧⌘V`) : prendre la mise en forme d’un sujet et l’appliquer à d’autres. Un double-clic sur le pinceau le garde actif pour plusieurs cibles. **Définir comme mise en forme par défaut** (clic droit sur le sujet) donne cette mise en forme à tous les nouveaux sujets, dans cette carte et dans les nouvelles.
+- **Reproduire la mise en forme** (Accueil › Presse-papiers, `⇧⌘C` et `⇧⌘V`) : prendre la mise en forme d’un sujet et l’appliquer à d’autres. Un double-clic sur le pinceau le garde actif pour plusieurs cibles. Les deux fonctionnent aussi d’une page de la carte à l’autre. **Définir comme mise en forme par défaut** (clic droit sur le sujet) donne cette mise en forme à tous les nouveaux sujets, dans cette carte et dans les nouvelles.
 
 ## Supprimer, annuler, verrouiller
 

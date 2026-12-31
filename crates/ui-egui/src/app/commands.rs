@@ -132,7 +132,7 @@ impl Mindfrei {
             }
             "format.clearChar" => self.exec_sel_or(id, "format.clear", json!({}), gates::PLAIN),
             "format.copy" => {
-                self.format_clip = Some(self.s.sel);
+                self.format_clip = Some(self.format_of(self.s.sel));
                 self.status = "Format kopiert – Format einfügen (⇧⌘V) überträgt es auf die Auswahl".into();
             }
             "format.paste" => match self.format_clip {
@@ -145,12 +145,12 @@ impl Mindfrei {
                 self.exec_or(id, "node.fontStep", json!({"all": true, "delta": delta}), end);
             }
             "format.painter" => {
-                self.painter_from = if self.painter_from.is_some() { None } else { Some(self.s.sel) };
+                self.painter_from = if self.painter_from.is_some() { None } else { Some(self.format_of(self.s.sel)) };
                 self.painter_sticky = false;
                 self.view = View::Map;
             }
             "format.painterMulti" => {
-                self.painter_from = Some(self.s.sel);
+                self.painter_from = Some(self.format_of(self.s.sel));
                 self.painter_sticky = true;
                 self.view = View::Map;
             }

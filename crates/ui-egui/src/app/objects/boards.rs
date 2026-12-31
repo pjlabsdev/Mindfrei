@@ -110,9 +110,10 @@ impl Mindfrei {
         }
         let before = self.s.map.page_index;
         if self.exec(cmd, p).is_some() && (cmd != "page.rename") && (cmd != "page.move" || before != self.s.map.page_index) {
-            let (view, pick) = (self.view, self.link_pick);
+            let (view, held) = (self.view, (self.link_pick, self.painter_from, self.painter_sticky, self.format_clip));
             self.after_document_change();
-            (self.view, self.link_pick) = (view, pick);
+            self.view = view;
+            (self.link_pick, self.painter_from, self.painter_sticky, self.format_clip) = held;
             self.board = Board::default();
         }
     }

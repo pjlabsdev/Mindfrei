@@ -138,6 +138,38 @@ mod tests {
         assert_eq!(p.app.link_pick, None);
     }
 
+    /// Pinsel und kopiertes Format reichen wie in Word über die Seite hinaus.
+    #[test]
+    fn a_format_reaches_other_pages() {
+        let mut p = surfaces::start(|_| {});
+        let from = 3;
+        p.app.exec("node.set", json!({"id": from, "background": "#ffcc00"}));
+        p.app.exec("node.font", json!({"id": from, "italic": true}));
+        p.app.go_to(from);
+        p.app.run("format.copy");
+        p.app.run("format.painterMulti");
+        p.app.run_page("page.add", json!({"title": "Zweite"}));
+        assert!(p.app.format_clip.is_none() && p.app.painter_from.is_none(), "eine neue Seite verschiebt die Nummern");
+        let to = [p.app.s.map.add_child(0, "Eins"), p.app.s.map.add_child(0, "Zwei"), p.app.s.map.add_child(0, "Drei")];
+        p.app.run_page("page.switch", json!({"index": 0}));
+        p.app.go_to(from);
+        p.app.run("format.copy");
+        p.app.run("format.painterMulti");
+        p.app.run_page("page.switch", json!({"index": 1}));
+        p.frame(vec![]);
+        assert!(p.app.pick_click(to[0]) && p.app.pick_click(to[1]));
+        p.app.painter_from = None;
+        p.app.go_to(to[2]);
+        p.app.run("format.paste");
+        for id in to {
+            let n = &p.app.s.map.nodes[id];
+            assert_eq!((n.background.as_deref(), n.italic), (Some("#ffcc00"), true), "{}", n.text);
+        }
+        // zurück auf der ersten Seite gilt derselbe Punkt wieder als Quelle
+        p.app.run_page("page.switch", json!({"index": 0}));
+        assert_eq!(p.app.format_clip.map(|f| (f.page, f.id)), Some((0, from)));
+    }
+
     #[test]
     fn back_leads_to_where_the_link_was() {
         let mut p = surfaces::start(|_| {});

@@ -6,7 +6,7 @@ use super::*;
 use egui::{RichText, Ui};
 
 mod context;
-mod selection;
+pub(in crate::app) mod selection;
 mod recovery;
 mod mini_bar;
 

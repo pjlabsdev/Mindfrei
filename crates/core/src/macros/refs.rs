@@ -74,8 +74,21 @@ pub(super) fn to_ways(map: &Map, cmd: &str, focus: NodeId, o: &mut Params) {
             *v = json!({"at": Way::between(map, focus, n)});
         }
     };
-    for key in topic_params(cmd) {
-        o.get_mut(*key).into_iter().for_each(way);
+    // auf einer anderen Seite führt kein Weg dorthin: der Pfad ab ihrem zentralen Thema
+    let other = matches!(cmd, "format.copyFrom" | "node.linkTo").then(|| o.get("page").and_then(number)).flatten();
+    if other == Some(map.page_index) {
+        o.remove("page");
+    }
+    if let Some(m) = other.filter(|&j| j != map.page_index).and_then(|j| map.page(j)) {
+        for v in topic_params(cmd).iter().filter_map(|key| o.get_mut(*key).cloned().map(|v| (*key, v))).collect::<Vec<_>>() {
+            if let Some(n) = number(&v.1).filter(|&n| m.nodes.get(n).is_some_and(|n| n.alive)) {
+                o.insert(v.0.into(), json!(m.path_of(n)));
+            }
+        }
+    } else {
+        for key in topic_params(cmd) {
+            o.get_mut(*key).into_iter().for_each(way);
+        }
     }
     list(o, "ids").for_each(way);
     if let Some(v) = column_param(cmd).and_then(|key| o.get_mut(key)) {

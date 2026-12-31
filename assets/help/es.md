@@ -152,7 +152,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 - `⌘V` pega imágenes del portapapeles, por ejemplo una captura de pantalla, en el tema seleccionado. Si ya tiene una imagen, se crea un nuevo subtema. Los archivos de imagen copiados en el Finder, el Explorador o un gestor de archivos también se pegan como imágenes; si son varios, cada uno recibe su propio subtema.
 - `⇧⌘D` duplica el tema con su rama.
 - `⌘D` o `⇧⌘F` abre la ventana **Fuente**, como en Word. En Windows y Linux, `Ctrl+M` baja el tema un nivel y `Ctrl+Mayús+M` lo sube; en el Mac, `⌘M` minimiza la ventana en el Dock.
-- **Copiar formato** (Inicio › Portapapeles, `⇧⌘C` y `⇧⌘V`): toma el formato de un tema y lo aplica a otros. Un doble clic en el pincel lo mantiene activo para varios destinos. **Establecer como formato predeterminado** (clic derecho en el tema) da este formato a todos los temas nuevos, en este mapa y en los mapas nuevos.
+- **Copiar formato** (Inicio › Portapapeles, `⇧⌘C` y `⇧⌘V`): toma el formato de un tema y lo aplica a otros. Un doble clic en el pincel lo mantiene activo para varios destinos. Ambos funcionan también entre las páginas del mapa. **Establecer como formato predeterminado** (clic derecho en el tema) da este formato a todos los temas nuevos, en este mapa y en los mapas nuevos.
 
 ## Eliminar, deshacer, bloquear
 

@@ -428,6 +428,27 @@ impl Session {
         }
     }
 
+    /// Punkt, den `key` auf der Seite `page` nennt (Nummer oder Pfad). `None`: keine oder die offene Seite.
+    pub(crate) fn other_page_ref(&self, p: &Json, key: &str) -> Result<Option<(usize, NodeId)>> {
+        let page = match p.get("page") {
+            None | Some(Json::Null) => return Ok(None),
+            Some(v) => v.as_u64().map(|j| j as usize).ok_or("`page`: Zahl ab 0 erwartet")?,
+        };
+        if page == self.map.page_index.min(self.map.pages.len()) {
+            return Ok(None);
+        }
+        let other = self.map.page(page).ok_or_else(|| format!("Seite {page} gibt es nicht"))?;
+        let id = match p.get(key) {
+            Some(Json::String(path)) => node_at(other, path)?,
+            Some(v) => {
+                let id = v.as_u64().map(|t| t as usize).filter(|&t| other.nodes.get(t).is_some_and(|n| n.alive));
+                id.ok_or_else(|| format!("{key}: den Punkt gibt es auf dieser Seite nicht"))?
+            }
+            None => return Err(format!("`{key}` fehlt")),
+        };
+        Ok(Some((page, id)))
+    }
+
     pub fn target(&self, p: &Json) -> Result<NodeId> {
         let id_num = match p.get("id") {
             // negative oder gebrochene Zahlen sind ein Fehler, nicht „die Auswahl“

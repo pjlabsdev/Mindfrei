@@ -7212,3 +7212,4 @@ der gesuchte Text kommt auf keiner Seite vor	o texto procurado não aparece em n
 allPages zählt die ganze Datei und geht nicht zusammen mit id oder path	allPages conta o arquivo inteiro e não pode ser combinado com id ou path
 Auf dieser Seite gibt es keine Kommentare, nur auf anderen	Nesta página não há comentários, só em outras
 Der Punkt steht auf beiden Seiten: Ein Link führte zum Punkt dieser Seite	O tópico está nas duas páginas: um link levaria ao tópico desta página
+{}: den Punkt gibt es auf dieser Seite nicht	{}: o tópico não existe nessa página

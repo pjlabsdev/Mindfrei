@@ -288,10 +288,10 @@ pub struct Mindfrei {
     /// Ergebnis des letzten Exports oder Imports der Einstellungen, für die Einstellungsseite
     settings_note: String,
     images: draw::ImageCache,
-    painter_from: Option<NodeId>,
+    painter_from: Option<extras::selection::FormatOf>,
     painter_sticky: bool,
     /// „Format kopieren“ (⇧⌘C): Quelle für „Format einfügen“ (⇧⌘V)
-    format_clip: Option<NodeId>,
+    format_clip: Option<extras::selection::FormatOf>,
     /// Seite und Punkt, dessen Link gerade ein Ziel sucht; bleibt beim Blättern
     link_pick: Option<(usize, NodeId)>,
     zen: bool,
