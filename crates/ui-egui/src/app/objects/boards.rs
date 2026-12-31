@@ -111,7 +111,13 @@ impl Mindfrei {
         let before = self.s.map.page_index;
         if self.exec(cmd, p).is_some() && (cmd != "page.rename") && (cmd != "page.move" || before != self.s.map.page_index) {
             let (view, held) = (self.view, (self.link_pick, self.painter_from, self.painter_sticky, self.format_clip));
+            let (pages, document) = (std::mem::take(&mut self.returning.pages), self.document);
             self.after_document_change();
+            self.returning.pages = pages;
+            self.restore_page();
+            if cmd == "page.switch" {
+                self.same_document(document);
+            }
             self.view = view;
             (self.link_pick, self.painter_from, self.painter_sticky, self.format_clip) = held;
             self.board = Board::default();

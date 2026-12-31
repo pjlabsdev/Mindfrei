@@ -162,6 +162,9 @@ impl Mindfrei {
         let node = params.get("id").and_then(serde_json::Value::as_u64).map_or(self.s.sel, |i| i as usize);
         let before = self.s.revision();
         let page_before = (self.s.map.page_index, self.s.map.page_count());
+        if id.starts_with("page.") {
+            self.note_page();
+        }
         let sel = self.s.sel;
         let own = self.names_selected(&params);
         let format = spoken::Format::of(self);

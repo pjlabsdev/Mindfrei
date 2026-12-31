@@ -522,7 +522,7 @@ A guia **Slides** transforma o mapa em apresentação.
 
 # Páginas {#seiten}
 
-Um arquivo de mapa pode conter várias **páginas**, cada uma com seu próprio mapa, como as planilhas de uma pasta de trabalho. As guias das páginas ficam embaixo, na barra de status.
+Um arquivo de mapa pode conter várias **páginas**, cada uma com seu próprio mapa, como as planilhas de uma pasta de trabalho. As guias das páginas ficam embaixo, na barra de status. Ao trocar de página, cada uma fica como você a deixou: zoom, posição e tópico selecionado.
 
 - Um clique em uma guia mostra a página, um clique duplo a renomeia.
 - O sinal de mais adiciona uma nova página.

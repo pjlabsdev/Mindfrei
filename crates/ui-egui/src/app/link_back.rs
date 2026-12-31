@@ -43,6 +43,13 @@ impl Mindfrei {
         self.places.0.push(p);
     }
 
+    /// Nach dem Blättern gelten die gemerkten Stellen weiter, die Mindmap ist dieselbe.
+    pub(super) fn same_document(&mut self, before: u32) {
+        for p in self.places.0.iter_mut().filter(|p| p.document == before) {
+            p.document = self.document;
+        }
+    }
+
     pub(super) fn can_go_back(&self) -> bool {
         self.places.0.iter().any(|p| p.document == self.document)
     }
@@ -136,6 +143,19 @@ mod tests {
         p.app.run("node.linkPick");
         p.app.run_page("page.add", json!({"title": "Dritte"}));
         assert_eq!(p.app.link_pick, None);
+    }
+
+    /// Wer nach einem Link blättert, kommt trotzdem zurück.
+    #[test]
+    fn back_survives_turning_pages() {
+        let mut p = surfaces::start(|_| {});
+        p.app.run_page("page.add", json!({"title": "Zweite"}));
+        p.app.run_page("page.switch", json!({"index": 0}));
+        p.app.go_to(3);
+        p.app.leave_for_link();
+        p.app.run_page("page.switch", json!({"index": 1}));
+        p.app.go_back();
+        assert_eq!((p.app.s.map.page_index, p.app.s.sel), (0, 3));
     }
 
     /// Pinsel und kopiertes Format reichen wie in Word über die Seite hinaus.

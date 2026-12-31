@@ -522,7 +522,7 @@ Mit dem Register **Folien** wird die Map zur Präsentation.
 
 # Seiten {#seiten}
 
-Eine Map-Datei kann mehrere **Seiten** enthalten, jede mit eigener Map, ähnlich den Blättern einer Tabellenkalkulation. Die Reiter der Seiten stehen unten in der Statusleiste.
+Eine Map-Datei kann mehrere **Seiten** enthalten, jede mit eigener Map, ähnlich den Blättern einer Tabellenkalkulation. Die Reiter der Seiten stehen unten in der Statusleiste. Beim Blättern bleibt jede Seite so stehen, wie Sie sie verlassen haben: Zoom, Ausschnitt und ausgewählter Punkt.
 
 - Klick auf einen Reiter zeigt die Seite, Doppelklick benennt sie um.
 - Das Plus legt eine neue Seite an.

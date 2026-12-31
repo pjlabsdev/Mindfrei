@@ -522,7 +522,7 @@ L’onglet **Diapositives** transforme la carte en présentation.
 
 # Pages {#seiten}
 
-Un fichier de carte peut contenir plusieurs **pages**, chacune avec sa propre carte, comme les feuilles d’un tableur. Les onglets des pages se trouvent en bas, dans la barre d’état.
+Un fichier de carte peut contenir plusieurs **pages**, chacune avec sa propre carte, comme les feuilles d’un tableur. Les onglets des pages se trouvent en bas, dans la barre d’état. Quand vous changez de page, chacune reste telle que vous l’avez quittée : zoom, position et sujet sélectionné.
 
 - Un clic sur un onglet affiche la page, un double-clic la renomme.
 - Le plus ajoute une nouvelle page.

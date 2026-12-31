@@ -522,7 +522,7 @@ La pestaña **Diapositivas** convierte el mapa en una presentación.
 
 # Páginas {#seiten}
 
-Un archivo de mapa puede contener varias **páginas**, cada una con su propio mapa, como las hojas de una hoja de cálculo. Las pestañas de página están abajo, en la barra de estado.
+Un archivo de mapa puede contener varias **páginas**, cada una con su propio mapa, como las hojas de una hoja de cálculo. Las pestañas de página están abajo, en la barra de estado. Al cambiar de página, cada una queda como la dejó: zoom, posición y tema seleccionado.
 
 - Un clic en una pestaña muestra la página, un doble clic le cambia el nombre.
 - El signo más añade una página nueva.

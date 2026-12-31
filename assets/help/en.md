@@ -522,7 +522,7 @@ The **Slides** tab turns the map into a presentation.
 
 # Pages {#seiten}
 
-A map file can contain several **pages**, each with its own map, similar to the sheets of a spreadsheet. The page tabs sit at the bottom in the status bar.
+A map file can contain several **pages**, each with its own map, similar to the sheets of a spreadsheet. The page tabs sit at the bottom in the status bar. When you switch pages, each one stays as you left it: zoom, position and selected topic.
 
 - Click a tab to show the page, double-click to rename it.
 - The plus adds a new page.
