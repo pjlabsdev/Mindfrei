@@ -120,7 +120,9 @@ impl Mindfrei {
         }
         self.multi.retain(|&id| ok(id));
         self.hits.retain(|&id| ok(id));
-        self.review.found.retain(|h| ok(h.id));
+        let here = m.page_index;
+        self.review.found.retain(|h| h.page != here || ok(h.id));
+        self.review.stops.retain(|&(page, id)| page != here || ok(id));
         if self.edit.as_ref().is_some_and(|e| !ok(e.id)) {
             self.edit = None;
             self.label_edit = None;

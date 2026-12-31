@@ -180,13 +180,8 @@ impl Mindfrei {
             self.review.findings = Some(f);
         }
         if let Some((page, id)) = pick {
-            if page != self.s.map.page_index {
-                self.exec("page.switch", json!({"index": page}));
-            }
             // inzwischen gelöscht: dann bleibt die Auswahl, wo sie ist
-            if self.s.map.nodes.get(id).is_some_and(|n| n.alive) {
-                self.go_to(id);
-            }
+            self.go_to_page(page, id);
         }
     }
 

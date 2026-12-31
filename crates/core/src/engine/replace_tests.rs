@@ -106,3 +106,53 @@ fn whole_words_only() {
     let v = s.execute("edit.replace", json!({"find": "rad", "replace": "Bus", "wholeWord": true})).unwrap();
     assert_eq!((v["replaced"].as_u64(), s.map.nodes[s.map.root].text.as_str()), (Some(1), "Bus Radweg"));
 }
+
+/// Drei Seiten; offen ist die zweite.
+fn three_pages() -> Session {
+    let mut s = Session::new(Map::new("Rad eins"));
+    for title in ["Zweite", "Dritte"] {
+        s.execute("page.add", json!({"title": title})).unwrap();
+        s.map.nodes[0].text = format!("Rad {title} Rad");
+    }
+    s.execute("node.lock", json!({"id": 0, "locked": true})).unwrap();
+    s.execute("page.switch", json!({"index": 1})).unwrap();
+    s.undo.clear();
+    s
+}
+
+#[test]
+fn all_pages_are_searched_counted_and_changed_in_one_step() {
+    let mut s = three_pages();
+    let v = s.execute("inspect.matches", json!({"query": "rad"})).unwrap();
+    assert_eq!((&v["count"], &v["hits"][0]["page"]), (&json!(2), &json!(1)), "ohne Angabe nur die offene Seite");
+    let v = s.execute("inspect.matches", json!({"query": "rad", "allPages": true})).unwrap();
+    assert_eq!(v["hits"].as_array().unwrap().iter().map(|h| h["page"].as_u64().unwrap()).collect::<Vec<_>>(), [0, 1, 1, 2, 2]);
+    assert_eq!(s.execute("inspect.words", json!({})).unwrap()["words"], 3);
+    assert_eq!(s.execute("inspect.words", json!({"allPages": true})).unwrap()["words"], 8);
+    assert!(s.execute("inspect.words", json!({"allPages": true, "id": 0})).is_err());
+
+    let before = s.map.clone();
+    let v = s.execute("edit.replace", json!({"find": "Rad", "replace": "Boot", "allPages": true})).unwrap();
+    assert_eq!((&v["replaced"], &v["locked"]), (&json!(3), &json!([])));
+    assert_eq!(v["pages"], json!([{"page": 0, "replaced": 1, "locked": []}, {"page": 1, "replaced": 2, "locked": []}, {"page": 2, "replaced": 0, "locked": [0]}]));
+    let text = |s: &Session, j: usize| s.map.page(j).unwrap().nodes[0].text.clone();
+    assert_eq!([text(&s, 0), text(&s, 1), text(&s, 2)], ["Boot eins", "Boot Zweite Boot", "Rad Dritte Rad"]);
+    assert_eq!((s.undo.len(), s.map.page_index), (1, 1));
+    s.execute("edit.undo", json!({})).unwrap();
+    assert_eq!(s.map, before);
+    // nur auf einer gesperrten anderen Seite: der Grund stimmt
+    let e = s.execute("edit.replace", json!({"find": "Dritte", "replace": "x", "allPages": true})).unwrap_err();
+    assert!(e.contains(LOCKED), "{e}");
+    let e = s.execute("edit.replace", json!({"find": "Zebra", "replace": "x", "allPages": true})).unwrap_err();
+    assert!(e.contains("auf keiner Seite"), "{e}");
+
+    let v = s.execute("spell.replaceAll", json!({"word": "Rad", "with": "Zug", "allPages": true})).unwrap();
+    assert_eq!(v, json!({"replaced": 3, "topics": 2, "locked": 1}));
+    assert_eq!(text(&s, 0), "Zug eins");
+    // ignoriert gilt für die Datei, gleich von welcher Seite aus
+    s.execute("spell.ignore", json!({"word": "Zug"})).unwrap();
+    s.execute("page.switch", json!({"index": 0})).unwrap();
+    assert_eq!(crate::spell::ignored(&s.map), ["Zug"]);
+    s.execute("spell.ignore", json!({"word": "Zug", "remove": true})).unwrap();
+    assert!(crate::spell::ignored(&s.map).is_empty());
+}

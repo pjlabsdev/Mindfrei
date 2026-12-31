@@ -201,7 +201,7 @@ impl Mindfrei {
             "view.selection" => gate(self.view == View::Map, MAP_ONLY),
             _ if zoom::ZOOM.contains(&id) => gate(self.view_zoom().is_some(), "Diese Ansicht hat keinen Zoom. Er wirkt in den Ansichten Mindmap und Gantt."),
             "view.focus" => gate(self.view_root.is_some() || sel != m.root, "Das zentrale Thema zeigt schon die ganze Map. Für den Fokus einen anderen Punkt auswählen."),
-            "find.next" | "find.prev" => gate(!self.search.trim().is_empty(), "Zuerst mit „Suchen“ einen Text eingeben").and(!self.hits.is_empty(), "Der gesuchte Text kommt in der Map nicht vor"),
+            "find.next" | "find.prev" => gate(!self.search.trim().is_empty(), "Zuerst mit „Suchen“ einen Text eingeben").and(!self.review.stops.is_empty(), "Der gesuchte Text kommt in der Map nicht vor"),
             "comment.prev" | "comment.next" | "comment.deleteAll" => gate(m.nodes.iter().any(|n| n.alive && n.has_comments()), NO_COMMENT),
             "comment.deleteResolved" => gate(m.nodes.iter().any(|n| n.alive && n.has_comments()), NO_COMMENT).and(m.all_threads().iter().any(|t| t.resolved()), "Die Map hat keine aufgelösten Kommentare"),
             // gilt allen ausgewählten, nicht nur dem zuletzt gewählten

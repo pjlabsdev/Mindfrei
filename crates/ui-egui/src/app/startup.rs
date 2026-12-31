@@ -193,6 +193,7 @@ impl Mindfrei {
             last_find: String::new(),
             extended: Vec::new(),
             replace_notes: false,
+            every_page: true,
             replace_find_only: false,
             focus_tags: false,
             focus_relation: false,

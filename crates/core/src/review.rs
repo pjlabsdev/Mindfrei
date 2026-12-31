@@ -12,6 +12,8 @@ const AROUND: usize = 28;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Hit {
     pub id: NodeId,
+    /// Seite, auf der der Punkt steht (0-basiert)
+    pub page: usize,
     /// `text`, `note`, `comment`, `callout`, `cell`, `summary`, `arrow` (Beschriftung einer Beziehung) oder der Name der Angabe (z. B. „Tags“)
     pub field: String,
     pub before: String,
@@ -43,7 +45,7 @@ fn hit(id: NodeId, field: &str, text: &str, (a, b): (usize, usize)) -> Hit {
     let from = text[..a].char_indices().rev().nth(AROUND - 1).map_or(0, |(i, _)| i);
     let to = text[b..].char_indices().nth(AROUND).map_or(text.len(), |(i, _)| b + i);
     let (dots_a, dots_b) = (if from > 0 { "…" } else { "" }, if to < text.len() { "…" } else { "" });
-    Hit { id, field: field.into(), before: format!("{dots_a}{}", flat(&text[from..a])), found: flat(&text[a..b]), after: format!("{}{dots_b}", flat(&text[b..to])) }
+    Hit { id, page: 0, field: field.into(), before: format!("{dots_a}{}", flat(&text[from..a])), found: flat(&text[a..b]), after: format!("{}{dots_b}", flat(&text[b..to])) }
 }
 
 /// Zellen, deren Inhalt eine Formel ausrechnet; Ersetzen lässt sie stehen.
@@ -87,6 +89,24 @@ impl Map {
             }
         }
         out
+    }
+
+    /// Wie [`Map::search_with`], mit `all` auf allen Seiten der Datei in ihrer Reihenfolge.
+    pub fn search_pages(&self, query: &str, how: Matching, all: bool) -> Vec<Hit> {
+        let on = |j| self.page(j).map_or_else(Vec::new, |m| m.search_with(query, how));
+        self.page_range(all).flat_map(|j| on(j).into_iter().map(move |h| Hit { page: j, ..h })).collect()
+    }
+
+    /// Wie [`Map::count_words`], für alle Punkte aller Seiten.
+    pub fn count_all_pages(&self, extra: bool) -> Counts {
+        let mut sum = Counts::default();
+        for c in self.page_range(true).filter_map(|j| self.page(j)).map(|m| m.count_words(&m.preorder(), extra)) {
+            sum.topics += c.topics;
+            sum.words += c.words;
+            sum.chars += c.chars;
+            sum.chars_with_spaces += c.chars_with_spaces;
+        }
+        sum
     }
 
     /// Alles, was „Ersetzen“ an einem Punkt ändert: was auf der Map steht, mit `notes` auch die Notiz.
@@ -161,18 +181,23 @@ fn subtree(s: &Session, p: &Json) -> Result<Vec<NodeId>> {
 
 pub fn specs() -> Vec<CommandSpec> {
     vec![
-        cmd!(query "inspect.matches", "Fundstellen", ["Start", "Suchen"], None, "{query: string, limit?: number (200), matchCase?: bool, wholeWord?: bool, regex?: bool (query ist ein regulärer Ausdruck)} – alle Fundstellen in Text, Tabelle (cell), Notiz (note), Callout, Zusammenfassung (summary), Beschriftung der Beziehungen (arrow), Kommentaren (comment) und Angaben wie Tags; sonst Groß- und Kleinschreibung egal, \" und ' finden auch typografische Anführungszeichen und Apostrophe; liefert {count, hits: [{id, path, field, before, found, after}]}", always, |s, p| {
+        cmd!(query "inspect.matches", "Fundstellen", ["Start", "Suchen"], None, "{query: string, limit?: number (200), matchCase?: bool, wholeWord?: bool, regex?: bool (query ist ein regulärer Ausdruck), allPages?: bool (alle Seiten der Datei statt nur der offenen)} – alle Fundstellen in Text, Tabelle (cell), Notiz (note), Callout, Zusammenfassung (summary), Beschriftung der Beziehungen (arrow), Kommentaren (comment) und Angaben wie Tags; sonst Groß- und Kleinschreibung egal, \" und ' finden auch typografische Anführungszeichen und Apostrophe; liefert {count, hits: [{id, page (0-basiert, für page.switch), path, field, before, found, after}]}", always, |s, p| {
             let q = str_param(p, "query").filter(|q| !q.is_empty()).ok_or("`query` fehlt")?;
             let limit = p.get("limit").and_then(Json::as_u64).unwrap_or(200) as usize;
             let on = |key: &str| p.get(key).and_then(Json::as_bool).unwrap_or(false);
             let how = Matching { case: on("matchCase"), word: on("wholeWord"), pattern: on("regex") };
             crate::matching::check(q, how)?;
-            let hits = s.map.search_with(q, how);
-            let list: Vec<Json> = hits.iter().take(limit).map(|h| json!({"id": h.id, "path": s.path_of(h.id), "field": h.field, "before": h.before, "found": h.found, "after": h.after})).collect();
+            let hits = s.map.search_pages(q, how, on("allPages"));
+            let list: Vec<Json> = hits.iter().take(limit).map(|h| json!({"id": h.id, "page": h.page, "path": s.map.page(h.page).map_or_else(String::new, |m| m.path_of(h.id)), "field": h.field, "before": h.before, "found": h.found, "after": h.after})).collect();
             Ok(json!({"count": hits.len(), "hits": list}))
         }),
-        cmd!(query "inspect.words", "Wörter zählen", ["Überprüfen", "Rechtschreibung"], None, "{id|path?: Teilbaum, notes?: bool (auch Notizen, Callouts und Kommentare)} – {topics, words, chars, charsWithSpaces}", always, |s, p| {
-            let c = s.map.count_words(&subtree(s, p)?, p.get("notes").and_then(Json::as_bool).unwrap_or(false));
+        cmd!(query "inspect.words", "Wörter zählen", ["Überprüfen", "Rechtschreibung"], None, "{id|path?: Teilbaum, notes?: bool (auch Notizen, Callouts und Kommentare), allPages?: bool (alle Seiten der Datei; nicht zusammen mit id oder path)} – {topics, words, chars, charsWithSpaces}", always, |s, p| {
+            let on = |key: &str| p.get(key).and_then(Json::as_bool).unwrap_or(false);
+            let part = p.get("id").is_some() || p.get("path").is_some();
+            if part && on("allPages") {
+                return Err("allPages zählt die ganze Datei und geht nicht zusammen mit id oder path".into());
+            }
+            let c = if on("allPages") { s.map.count_all_pages(on("notes")) } else { s.map.count_words(&subtree(s, p)?, on("notes")) };
             Ok(json!({"topics": c.topics, "words": c.words, "chars": c.chars, "charsWithSpaces": c.chars_with_spaces}))
         }),
     ]

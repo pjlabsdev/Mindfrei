@@ -7205,3 +7205,8 @@ Version {} ist erschienen, aber hier noch nicht installierbar.	La versión {} ya
 Das Paket für dieses System wird noch hochgeladen. Meist ist es eine Stunde nach der Veröffentlichung da.	El paquete para este sistema aún se está subiendo. Suele estar disponible una hora después de la publicación.
 Hier ist nichts zu sehen, was sich auswählen lässt	Aquí no hay nada que se pueda seleccionar
 Äste klappen nur in den Ansichten Mindmap und Gliederung ein und aus	Las ramas solo se contraen y se expanden en las vistas Mapa mental y Esquema
+Diese Seite	Esta página
+{} ersetzt, davon {} auf anderen Seiten	{} reemplazados, {} de ellos en otras páginas
+Der gesuchte Text kommt auf keiner Seite vor	El texto buscado no aparece en ninguna página
+der gesuchte Text kommt auf keiner Seite vor	el texto buscado no aparece en ninguna página
+allPages zählt die ganze Datei und geht nicht zusammen mit id oder path	allPages cuenta todo el archivo y no se puede combinar con id o path

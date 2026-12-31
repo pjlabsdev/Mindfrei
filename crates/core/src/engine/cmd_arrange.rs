@@ -206,7 +206,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             }
             Ok(json!({}))
         }),
-        cmd!("edit.replace", "Ersetzen", ["Start", "Suchen"], Some("Cmd+H"), "{find: string, replace: string, all?: bool, matchCase?: bool (ohne übernimmt ein klein geschriebener Ersatz die Schreibweise der Fundstelle: Haus → Hof, HAUS → HOF), wholeWord?: bool (nur ganze Wörter), regex?: bool (find ist ein regulärer Ausdruck, $1 in replace setzt die erste Klammer ein, \\n einen Zeilenumbruch), notes?: bool (auch in Notizen)} – ändert Text, Tabelle, Callout, Zusammenfassung und die Beschriftung der Beziehungen; gesperrte Themen bleiben unverändert (locked: ihre Kennungen)", always, |s, p| {
+        cmd!("edit.replace", "Ersetzen", ["Start", "Suchen"], Some("Cmd+H"), "{find: string, replace: string, all?: bool, matchCase?: bool (ohne übernimmt ein klein geschriebener Ersatz die Schreibweise der Fundstelle: Haus → Hof, HAUS → HOF), wholeWord?: bool (nur ganze Wörter), regex?: bool (find ist ein regulärer Ausdruck, $1 in replace setzt die erste Klammer ein, \\n einen Zeilenumbruch), notes?: bool (auch in Notizen), allPages?: bool (mit all: alle Seiten der Datei statt nur der offenen)} – ändert Text, Tabelle, Callout, Zusammenfassung und die Beschriftung der Beziehungen; gesperrte Themen bleiben unverändert (locked: ihre Kennungen auf der offenen Seite); mit allPages dazu pages: [{page (0-basiert), replaced, locked}]", always, |s, p| {
             let find = str_param(p, "find").filter(|f| !f.is_empty()).ok_or("`find` fehlt")?.to_string();
             let rep = str_param(p, "replace").unwrap_or("").to_string();
             let all = p.get("all").and_then(Json::as_bool).unwrap_or(true);
@@ -215,38 +215,51 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             crate::matching::check(&find, how)?;
             let notes = on("notes");
             let replace_in = |t: &str| replace(t, &find, &rep, all, how);
+            let everywhere = all && on("allPages");
             let mut count = 0;
-            // gesperrte Treffer bleiben unverändert und werden gemeldet
-            let mut locked = Vec::new();
-            let ids = if all { s.map.preorder() } else { vec![s.sel] };
-            for id in ids {
-                if !s.map.written(id, notes).into_iter().any(|t| replace_in(t).is_some()) {
-                    continue;
-                }
-                if s.map.nodes[id].locked() {
-                    locked.push(id);
-                    continue;
-                }
-                for t in s.map.written_mut(id, notes) {
-                    if let Some((new, k)) = replace_in(t) {
-                        *t = new;
-                        count += k;
-                        // einzeln ersetzt wird nur die erste Fundstelle
-                        if !all {
-                            break;
+            // gesperrte Treffer bleiben unverändert und werden gemeldet; je Seite, was dort geschah
+            let (mut locked, mut pages) = (Vec::new(), Vec::new());
+            let (here, sel) = (s.map.page_range(false).start, s.sel);
+            for j in s.map.page_range(everywhere) {
+                let Some(m) = s.map.page_mut(j) else { continue };
+                let (mut done, mut shut) = (0, Vec::new());
+                for id in if all { m.preorder() } else { vec![sel] } {
+                    if !m.written(id, notes).into_iter().any(|t| replace_in(t).is_some()) {
+                        continue;
+                    }
+                    if m.nodes[id].locked() {
+                        shut.push(id);
+                        continue;
+                    }
+                    for t in m.written_mut(id, notes) {
+                        if let Some((new, k)) = replace_in(t) {
+                            *t = new;
+                            done += k;
+                            // einzeln ersetzt wird nur die erste Fundstelle
+                            if !all {
+                                break;
+                            }
                         }
                     }
                 }
+                count += done;
+                if done > 0 || !shut.is_empty() {
+                    pages.push(json!({"page": j, "replaced": done, "locked": shut}));
+                }
+                if j == here {
+                    locked = shut;
+                }
             }
             if count == 0 {
-                return Err(match (locked.is_empty(), all) {
-                    (false, _) => LOCKED,
-                    (true, true) => "der gesuchte Text kommt in der Map nicht vor",
-                    (true, false) => "der gesuchte Text steht nicht im ausgewählten Punkt",
+                return Err(match (pages.is_empty(), all, everywhere) {
+                    (false, ..) => LOCKED,
+                    (true, true, true) => "der gesuchte Text kommt auf keiner Seite vor",
+                    (true, true, false) => "der gesuchte Text kommt in der Map nicht vor",
+                    (true, false, _) => "der gesuchte Text steht nicht im ausgewählten Punkt",
                 }
                 .into());
             }
-            Ok(json!({"replaced": count, "locked": locked}))
+            Ok(if everywhere { json!({"replaced": count, "locked": locked, "pages": pages}) } else { json!({"replaced": count, "locked": locked}) })
         }),
         CommandSpec {
             id: "file.import",

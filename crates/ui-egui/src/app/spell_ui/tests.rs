@@ -123,7 +123,7 @@ fn a_skipped_place_moves_up() {
         p.app.s.map.nodes[id].text = t.into();
     }
     press(&mut p, Key::F7);
-    p.app.spell.skipped.push((ids[1], Place::Text, 1, "Hauz".into()));
+    p.app.spell.skipped.push(((0, ids[1]), Place::Text, 1, "Hauz".into()));
     p.frames(vec![Event::Text("Haus".into())], 2);
     press(&mut p, Key::Enter);
     assert_eq!(p.app.s.map.nodes[ids[1]].text, "Haus Hauz");
@@ -131,4 +131,27 @@ fn a_skipped_place_moves_up() {
     press(&mut p, Key::Enter);
     press(&mut p, Key::F7);
     assert_eq!(word(&p), Some("Hauz"), "beim nächsten Mal wieder");
+}
+
+/// Die Prüfung geht über alle Seiten, ab der offenen, und wechselt mit.
+#[test]
+fn all_pages_are_checked() {
+    let (mut p, ids) = probe();
+    p.app.exec("page.add", json!({"title": "ab"}));
+    p.app.exec("node.addChild", json!({"id": 0, "text": "Hauz"}));
+    p.app.exec("node.addChild", json!({"id": 0, "text": "hier Hatu"}));
+    p.app.s.undo.clear();
+    p.frames(vec![], 3);
+    press(&mut p, Key::F7);
+    assert_eq!((word(&p), p.app.spell.found.as_ref().unwrap().len()), (Some("Hatu"), 5));
+    click(&mut p, "Einmal ignorieren");
+    assert_eq!((word(&p), p.app.s.map.page_index, p.app.s.sel), (Some("Hauz"), 0, ids[0]));
+    p.frames(vec![Event::Text("Haus".into())], 2);
+    click(&mut p, "Alle ändern");
+    assert_eq!(p.app.s.map.page(1).unwrap().nodes[1].text, "Haus", "auch auf der anderen Seite");
+    assert_eq!(p.app.s.undo.len(), 1);
+    // ohne das Kästchen bleibt es bei der offenen Seite
+    click(&mut p, "Alle Seiten");
+    assert!(!p.app.every_page && p.app.spell.found.as_ref().unwrap().iter().all(|f| f.page == 0));
+    assert_eq!(p.app.spell.found.as_ref().unwrap().len(), 2);
 }

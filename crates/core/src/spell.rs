@@ -397,8 +397,18 @@ fn split_keep(t: &str, sep: impl Fn(char) -> bool) -> Vec<(usize, &str)> {
     v
 }
 
-/// Wörter, die die Datei selbst ignoriert.
+/// Wörter, die die Datei selbst ignoriert, gleich auf welcher Seite sie dazukamen.
 pub fn ignored(map: &Map) -> Vec<String> {
+    let mut all = own_ignored(map);
+    for w in map.pages.iter().flat_map(|p| own_ignored(&p.map)) {
+        if !all.contains(&w) {
+            all.push(w);
+        }
+    }
+    all
+}
+
+fn own_ignored(map: &Map) -> Vec<String> {
     map.nodes[map.root].prop(P_IGNORE).map(|s| s.split_whitespace().map(String::from).collect()).unwrap_or_default()
 }
 
@@ -415,13 +425,23 @@ pub fn wrong(sp: &Speller, ignore: &[String], w: &str) -> bool {
     !sp.check(&crate::model::composed(&w.replace(SOFT_HYPHEN, "")))
 }
 
-/// Fundstelle: Punkt, Feld (text/note/callout/summary/cell/arrow), Wort und Vorschläge.
-pub fn check_map(map: &Map, sp: &Speller, notes: bool, suggestions: usize) -> Vec<Json> {
-    crate::watch::task("Rechtschreibung prüfen", || findings(map, sp, notes, suggestions), |_| None)
+/// Wie [`check_map`], mit `all` auf allen Seiten der Datei; jede Fundstelle nennt ihre Seite (`page`).
+pub fn check_pages(map: &Map, sp: &Speller, notes: bool, suggestions: usize, all: bool) -> Vec<Json> {
+    let ignore = ignored(map);
+    let on = |j| {
+        let mut list = map.page(j).map_or_else(Vec::new, |m| findings(m, sp, &ignore, notes, suggestions));
+        list.iter_mut().for_each(|f| f["page"] = json!(j));
+        list
+    };
+    crate::watch::task("Rechtschreibung prüfen", || map.page_range(all).flat_map(on).collect(), |_| None)
 }
 
-fn findings(map: &Map, sp: &Speller, notes: bool, suggestions: usize) -> Vec<Json> {
-    let ignore = ignored(map);
+/// Fundstelle: Punkt, Feld (text/note/callout/summary/cell/arrow), Wort und Vorschläge.
+pub fn check_map(map: &Map, sp: &Speller, notes: bool, suggestions: usize) -> Vec<Json> {
+    crate::watch::task("Rechtschreibung prüfen", || findings(map, sp, &ignored(map), notes, suggestions), |_| None)
+}
+
+fn findings(map: &Map, sp: &Speller, ignore: &[String], notes: bool, suggestions: usize) -> Vec<Json> {
     let mut out = Vec::new();
     for id in map.preorder() {
         let n = &map.nodes[id];
@@ -433,14 +453,14 @@ fn findings(map: &Map, sp: &Speller, notes: bool, suggestions: usize) -> Vec<Jso
         fields.extend(n.summary.as_deref().map(|t| ("summary", t)));
         for (field, t) in fields {
             for (at, w) in words(t) {
-                if wrong(sp, &ignore, w) {
+                if wrong(sp, ignore, w) {
                     out.push(json!({"id": id, "field": field, "at": at, "word": w, "suggestions": sp.suggest(w, suggestions)}));
                 }
             }
         }
         for (i, a) in map.arrows.iter().enumerate().filter(|(_, a)| a.from == id) {
             for (at, w) in words(&a.label) {
-                if wrong(sp, &ignore, w) {
+                if wrong(sp, ignore, w) {
                     out.push(json!({"id": id, "field": "arrow", "index": i, "at": at, "word": w, "suggestions": sp.suggest(w, suggestions)}));
                 }
             }
@@ -448,7 +468,7 @@ fn findings(map: &Map, sp: &Speller, notes: bool, suggestions: usize) -> Vec<Jso
         let Some(t) = crate::table::Table::of(n) else { continue };
         for (row, col, text) in own_cells(&t) {
             for (at, w) in words(text) {
-                if wrong(sp, &ignore, w) {
+                if wrong(sp, ignore, w) {
                     out.push(json!({"id": id, "field": "cell", "row": row, "col": col, "at": at, "word": w, "suggestions": sp.suggest(w, suggestions)}));
                 }
             }
@@ -496,7 +516,7 @@ pub fn specs() -> Vec<CommandSpec> {
             label: "Rechtschreibung prüfen",
             menu: &["Überprüfen", "Rechtschreibung"],
             shortcut: None,
-            params: "{lang?: string (z. B. de, de_AT, en_US; sonst Sprache der Umgebung), notes?: bool, suggestions?: number (Vorschläge je Wort, 5)} – liefert {lang, words: [{id, field: text|note|callout|summary|cell|arrow, row?, col?, index? (Beziehung), at, word, suggestions}]}",
+            params: "{lang?: string (z. B. de, de_AT, en_US; sonst Sprache der Umgebung), notes?: bool, suggestions?: number (Vorschläge je Wort, 5), allPages?: bool (alle Seiten der Datei statt nur der offenen)} – liefert {lang, words: [{id, page (0-basiert; zum Ersetzen zuerst page.switch), field: text|note|callout|summary|cell|arrow, row?, col?, index? (Beziehung), at, word, suggestions}]}",
             enabled: always,
             undoable: false,
             run: |s, p| {
@@ -505,7 +525,7 @@ pub fn specs() -> Vec<CommandSpec> {
                 let notes = p.get("notes").and_then(Json::as_bool).unwrap_or(false);
                 let n = p.get("suggestions").and_then(Json::as_u64).unwrap_or(5).min(20) as usize;
                 let sp = sp.borrow();
-                Ok(json!({"lang": sp.lang, "words": check_map(&s.map, &sp, notes, n)}))
+                Ok(json!({"lang": sp.lang, "words": check_pages(&s.map, &sp, notes, n, p.get("allPages").and_then(Json::as_bool).unwrap_or(false))}))
             },
         },
         CommandSpec {
@@ -558,15 +578,21 @@ pub fn specs() -> Vec<CommandSpec> {
             label: "Wort überall ersetzen",
             menu: &["Überprüfen", "Rechtschreibung"],
             shortcut: None,
-            params: "{word: string, with: string} – ersetzt das Wort in allen Punkten, Notizen, Tabellen und Beschriftungen; liefert {replaced, topics, locked}: ersetzte Stellen, geänderte Punkte und übergangene gesperrte",
+            params: "{word: string, with: string, allPages?: bool (alle Seiten der Datei statt nur der offenen)} – ersetzt das Wort in allen Punkten, Notizen, Tabellen und Beschriftungen; liefert {replaced, topics, locked}: ersetzte Stellen, geänderte Punkte und übergangene gesperrte",
             enabled: always,
             undoable: true,
             run: |s, p| {
                 let word = str_param(p, "word").map(str::trim).filter(|w| !w.is_empty()).ok_or("`word` fehlt")?;
                 let with = str_param(p, "with").ok_or("`with` fehlt")?;
                 let (mut replaced, mut topics, mut locked) = (0, 0, 0);
-                for id in s.map.preorder() {
-                    let shut = s.map.nodes[id].locked();
+                let everywhere = p.get("allPages").and_then(Json::as_bool).unwrap_or(false);
+                let places: Vec<(usize, NodeId)> = s.map.page_range(everywhere).filter_map(|j| Some((j, s.map.page(j)?.preorder()))).flat_map(|(j, ids)| ids.into_iter().map(move |id| (j, id))).collect();
+                for (j, id) in places {
+                    if !s.map.page(j).is_some_and(|m| m.written(id, true).iter().any(|t| t.contains(word))) {
+                        continue;
+                    }
+                    let Some(m) = s.map.page_mut(j) else { continue };
+                    let shut = m.nodes[id].locked();
                     let mut hits = 0;
                     let mut change = |t: &mut String| {
                         let at: Vec<usize> = words(t).into_iter().filter(|(_, w)| *w == word).map(|(at, _)| at).collect();
@@ -575,7 +601,7 @@ pub fn specs() -> Vec<CommandSpec> {
                             t.replace_range(*at..at + word.len(), with);
                         }
                     };
-                    s.map.written_mut(id, true).into_iter().for_each(&mut change);
+                    m.written_mut(id, true).into_iter().for_each(&mut change);
                     match (hits, shut) {
                         (0, _) => {}
                         (_, true) => locked += 1,
@@ -599,15 +625,22 @@ pub fn specs() -> Vec<CommandSpec> {
             undoable: true,
             run: |s, p| {
                 let w = str_param(p, "word").map(str::trim).filter(|w| !w.is_empty() && !w.contains(char::is_whitespace)).ok_or("ein einzelnes Wort angeben")?;
-                let mut list = ignored(&s.map);
-                list.retain(|x| x != w);
-                if !p.get("remove").and_then(Json::as_bool).unwrap_or(false) {
-                    list.push(w.to_string());
+                let remove = p.get("remove").and_then(Json::as_bool).unwrap_or(false);
+                let here = s.map.page_range(false).start;
+                // steht es auf einer anderen Seite schon in der Liste, bleibt es beim Aufheben sonst ignoriert
+                for j in s.map.page_range(true) {
+                    let Some(m) = s.map.page_mut(j) else { continue };
+                    let mut list = own_ignored(m);
+                    if list.iter().any(|x| x == w) || (j == here && !remove) {
+                        list.retain(|x| x != w);
+                        if j == here && !remove {
+                            list.push(w.to_string());
+                        }
+                        let (root, v) = (m.root, list.join(" "));
+                        m.nodes[root].set_prop(P_IGNORE, Some(v.as_str()).filter(|v| !v.is_empty()));
+                    }
                 }
-                let root = s.map.root;
-                let v = list.join(" ");
-                s.map.nodes[root].set_prop(P_IGNORE, Some(v.as_str()).filter(|v| !v.is_empty()));
-                Ok(json!({"ignored": list}))
+                Ok(json!({"ignored": ignored(&s.map)}))
             },
         },
         CommandSpec {
