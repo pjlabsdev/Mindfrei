@@ -13,7 +13,7 @@ pub fn title_bar(app: &mut Mindfrei, root: &mut Ui) {
         .frame(egui::Frame::NONE.fill(k.window))
         .show(root, |ui| {
             let rect = ui.max_rect();
-            let bg = ui.interact(rect, ui.scope_id().with("drag_title"), Sense::click_and_drag());
+            let bg = ui.interact(rect, ui.scope_id().with("drag_title"), Sense::CLICK | Sense::DRAG);
             app.dev.title = Some((bg.id, rect));
             if bg.drag_started() {
                 ui.ctx().send_viewport_cmd(egui::ViewportCommand::StartDrag);

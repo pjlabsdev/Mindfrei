@@ -86,6 +86,7 @@ fn cards(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, which: impl Iterator<Item = u
 fn card(ui: &mut Ui, k: &Tok, name: &str, desc: &str, picture: impl FnOnce(&mut Ui, Rect)) -> Option<egui::Response> {
     const THUMB: Vec2 = vec2(216.0, 135.0);
     let (r, resp) = ui.allocate_exact_size(THUMB + vec2(0.0, 40.0), Sense::click());
+    let resp = resp.accessible_name(name);
     if !ui.is_rect_visible(r) {
         return None;
     }

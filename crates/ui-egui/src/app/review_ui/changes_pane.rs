@@ -133,7 +133,7 @@ impl Mindfrei {
                 ui.add(Label::new(job).wrap().selectable(false));
             });
         });
-        let resp = r.response.means(|| trf("Änderung an Punkt {}", &[&e.id]));
+        let resp = r.response.accessible_name(format!("{}: {}", trf("Änderung an Punkt {}", &[&e.id]), self.change_job(k, e).text)).means(|| trf("Änderung an Punkt {}", &[&e.id]));
         if resp.clicked() && act.is_none() {
             *act = Some(Act::Pick(e.id, e.index));
         }

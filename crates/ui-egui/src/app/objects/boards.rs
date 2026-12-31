@@ -69,6 +69,10 @@ impl Mindfrei {
             crate::app::key_menu::show(&resp, false, |ui| {
                 use crate::app::{icons::Icon, syslook::icon_item};
                 crate::app::syslook::menu_style(ui);
+                if !on {
+                    // mit der Menütaste geöffnet: auch dann zeigt sich die Seite, um die es geht
+                    action = Some(("page.switch", json!({"index": i})));
+                }
                 if icon_item(ui, Icon::Edit, "Umbenennen", true).clicked() {
                     self.page_rename = Some((i, title.clone()));
                     ui.close();

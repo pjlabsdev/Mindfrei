@@ -11,7 +11,7 @@ mod errors;
 mod keyboard;
 mod names;
 mod pace;
-mod painted;
+pub(in crate::app) mod painted;
 mod press;
 mod state;
 mod system;

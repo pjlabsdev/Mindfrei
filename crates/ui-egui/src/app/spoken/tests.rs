@@ -34,6 +34,46 @@ fn every_field_of_the_side_pane_has_a_name() {
     }
 }
 
+/// Auch selbst gezeichnete Schaltflächen, Kacheln, Karten und Zeilen haben einen Namen, in jedem Fenster.
+#[test]
+fn everything_to_click_has_a_name() {
+    let failed: std::sync::Mutex<Vec<String>> = Default::default();
+    let list: Vec<_> = surfaces::SURFACES.iter().collect();
+    shots::each(&list, |(name, setup)| {
+        let mut p = surfaces::start(*setup);
+        p.still();
+        p.ctx.enable_accesskit();
+        p.frames(vec![], 3);
+        let tree = p.tree.take().unwrap();
+        let screen = p.ctx.content_rect();
+        let widgets: HashMap<TreeId, egui::WidgetRect> = p.ctx.viewport(|v| v.prev_pass.widgets.layers().flat_map(|(_, w)| w.iter()).map(|w| (w.id.accesskit_id(), *w)).collect());
+        for (id, n) in &tree.nodes {
+            let Some(w) = widgets.get(id).filter(|w| w.enabled && w.sense.senses_click() && w.sense.is_focusable() && screen.contains(w.rect.center())) else { continue };
+            // die Fläche, die hinter einem Fenster alles sperrt, und die Streifen am Rand einer Tabelle
+            let behind = w.layer_id.order != egui::Order::Background && w.rect.contains_rect(screen);
+            let edge = draw::table_hits().iter().map(|h| egui::Id::unique(("pj_table_out", h.id))).any(|e| [e.with("corner"), e.with(false), e.with(true)].contains(&w.id));
+            if !behind && !edge && [n.label(), n.value(), n.placeholder()].iter().flatten().all(|t| t.trim().is_empty()) {
+                failed.lock().unwrap().push(format!("{name}: {:?} {:?}", n.role(), w.rect));
+            }
+        }
+    });
+    let failed = failed.into_inner().unwrap();
+    assert!(failed.is_empty(), "{}", failed.join("\n"));
+}
+
+/// Register heißen nach ihrem Text, nicht nach ihrem Infotext, und das offene ist als gewählt gemeldet.
+#[test]
+fn ribbon_tabs_say_which_one_is_open() {
+    let mut p = probe();
+    p.app.ribbon_tab = 1;
+    p.frames(vec![], 3);
+    let t = p.tree.take().unwrap();
+    let tabs: Vec<(&str, bool)> = t.nodes.iter().filter(|(_, n)| n.role() == Role::Tab).filter_map(|(_, n)| Some((n.label()?, n.is_selected()?))).collect();
+    assert!(tabs.contains(&("Start", false)) && tabs.contains(&("Einfügen", true)), "{tabs:?}");
+    assert_eq!(tabs.iter().filter(|t| ["Start", "Einfügen", "Ansicht", "Überprüfen"].contains(&t.0) && t.1).count(), 1);
+    assert!(t.nodes.iter().any(|(_, n)| n.role() == Role::Button && n.label() == Some("Datei")));
+}
+
 #[test]
 fn the_selected_topic_and_notices_are_spoken() {
     let mut p = probe();

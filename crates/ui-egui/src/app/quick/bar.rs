@@ -218,6 +218,7 @@ fn recent_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, index: usize, label: 
     }
     syslook::chevron(ui.painter(), pos2(r.right() - 10.0, r.center().y), color);
     let resp = syslook::explain(resp, gate, Some(name_of(id)), &name_of(id), label.is_none());
+    let resp = resp.accessible_name(name_of(id));
     if gate.open() {
         syslook::popup(&resp).show(|ui| app.recent_menu(ui));
     }

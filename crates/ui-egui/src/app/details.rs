@@ -262,6 +262,11 @@ fn color_list(app: &mut Mindfrei, ui: &mut Ui, cur: &mut Option<String>, auto: &
         }
     }
     syslook::chevron(p, pos2(r.right() - 12.0, r.center().y), k.text);
+    // „Schriftfarbe“ kommt für Vorleseprogramme von der Beschriftung darüber
+    ui.ctx().accesskit_node_builder(resp.id, |n| {
+        n.set_role(egui::accesskit::Role::ComboBox);
+        n.set_label(if mixed { "" } else { cur.as_deref().unwrap_or(tr(auto)) });
+    });
     let mut picked = false;
     syslook::popup(&resp).show(|ui| {
         match app.color_grid(ui, cur.as_deref(), colors_ui::MenuOpts { auto: Some(auto), ..Default::default() }) {

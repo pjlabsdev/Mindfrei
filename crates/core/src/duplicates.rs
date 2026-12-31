@@ -169,6 +169,7 @@ fn merge(s: &mut Session, group: &[NodeId]) -> Result<usize> {
             n += 1;
         }
     }
+    crate::plan::settle(&mut s.map, keep);
     if n == 0 {
         return Err("die Punkte liegen untereinander und lassen sich so nicht zusammenführen".into());
     }

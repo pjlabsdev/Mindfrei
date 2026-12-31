@@ -137,10 +137,11 @@ pub fn set_hint_shown(ctx: &Context, on: bool) {
 /// übersetzt), `icon`: Symbol ohne Beschriftung.
 pub fn explain(r: Response, g: &Gate, what: Option<String>, tip: &str, icon: bool) -> Response {
     refuse_click(&r, what, g);
+    let t = g.tip(tip);
     if !g.open() && r.ctx.data(|d| d.get_temp(slot().with("steht"))).unwrap_or(false) {
+        super::tips::describe(&r, &t);
         return r;
     }
-    let t = g.tip(tip);
     if icon { r.tip_icon(t) } else { r.tip(t) }
 }
 

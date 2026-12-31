@@ -502,3 +502,55 @@ fn two_computers_end_up_the_same() {
     }
     assert!(wrong.is_empty(), "{} Funde", wrong.len());
 }
+
+/// Wer von einer Aufgabe abhängt, beginnt nach jedem Befehl noch nach ihrem Ende.
+#[test]
+fn followers_never_start_too_early() {
+    use mindfrei_core::plan;
+    let (from, count) = (setting("FUZZ_SEED", 1), setting("FUZZ_COUNT", 40));
+    let specs = all_specs();
+    let early = |m: &Map| -> Vec<String> {
+        let dates = |i: usize| { let (s, e) = plan::dates_of(&m.nodes[i]); (s.or(e), e.or(s)) };
+        let bad = plan::links(m).into_iter().filter(|l| {
+            let (Some(end), Some(start)) = (dates(l.from).1, dates(l.to).0) else { return false };
+            // Tag 0 war ein Donnerstag
+            let gap = (end + 1..start).filter(|d| (d + 3).rem_euclid(7) < 5).take(l.lag as usize).count();
+            start <= end || gap < l.lag as usize
+        });
+        bad.map(|l| format!("{} -> {} ({}): {:?} {:?}", l.from, l.to, l.lag, plan::dates_of(&m.nodes[l.from]), plan::dates_of(&m.nodes[l.to]))).collect()
+    };
+    let mut wrong = BTreeMap::<String, String>::new();
+    let mut moved = 0;
+    for seed in from..from + count {
+        let mut r = R(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1);
+        let mut start = commands::settled(seed);
+        let dated: Vec<usize> = start.map.preorder().into_iter().filter(|&n| start.map.nodes[n].attr("Start").is_some()).collect();
+        for _ in 0..6 {
+            let _ = start.execute("task.link", json!({"from": r.of(&dated), "to": r.of(&dated), "lag": r.u(3)}));
+        }
+        assert!(early(&start.map).is_empty(), "Startwert {seed}: {:?}", early(&start.map));
+        for _ in 0..80 {
+            let mut s = start.clone();
+            let (id, p) = if r.u(3) == 0 {
+                let day = format!("2026-0{}-{:02}", 1 + r.u(9), 1 + r.u(28));
+                let key = r.of(&["start", "end", "Start", "Ende", "duration"]);
+                (r.of(&["node.task", "node.attribute"]), json!({"id": r.of(&dated), key: day, "name": r.of(&["Start", "Ende"]), "value": day}))
+            } else {
+                any_step(&mut r, &specs, &s)
+            };
+            if s.execute(id, p.clone()).is_err() || s.map == start.map {
+                continue;
+            }
+            moved += u32::from(dated.iter().any(|&i| s.map.nodes.get(i).is_some_and(|n| n.alive) && plan::dates_of(&s.map.nodes[i]) != plan::dates_of(&start.map.nodes[i])));
+            let bad = early(&s.map);
+            if !bad.is_empty() {
+                wrong.entry(id.to_string()).or_insert_with(|| format!("Startwert {seed}: {p:.200}\n     {}", bad.join("; ")));
+            }
+        }
+    }
+    for (what, how) in &wrong {
+        println!("FUND {what}\n     {how}");
+    }
+    assert!(moved > 10, "nur {moved} Termine geändert");
+    assert!(wrong.is_empty(), "{} Funde", wrong.len());
+}

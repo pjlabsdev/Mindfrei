@@ -133,3 +133,18 @@ fn zotero_answers_or_says_what_is_missing() {
     assert_eq!(zotero::ask(port, "", 5), Ok(vec![]));
     t.join().unwrap();
 }
+
+/// Bricht die Verbindung nach der Antwort ab, statt sich zu schließen, ist die Antwort trotzdem da.
+#[test]
+fn an_answer_counts_even_if_the_connection_breaks_off() {
+    struct Breaks(&'static [u8]);
+    impl std::io::Read for Breaks {
+        fn read(&mut self, to: &mut [u8]) -> std::io::Result<usize> {
+            match self.0.read(to)? {
+                0 => Err(std::io::ErrorKind::ConnectionReset.into()),
+                n => Ok(n),
+            }
+        }
+    }
+    assert_eq!(zotero::received(Breaks(b"HTTP/1.0 200 OK")), b"HTTP/1.0 200 OK");
+}

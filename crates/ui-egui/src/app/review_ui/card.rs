@@ -69,6 +69,7 @@ impl Cards<'_> {
             });
         })
         .response
+        .accessible_name(trf("Kommentar an Punkt {}", &[&id]))
         .means(|| trf("Kommentar an Punkt {}", &[&id]))
     }
 

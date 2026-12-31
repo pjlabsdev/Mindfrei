@@ -268,7 +268,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             s.map.nodes[id].set_attr(TAGS, Some(&tags));
             Ok(json!({"tags": s.map.nodes[id].tags()}))
         }),
-        cmd!("node.attribute", "Attribut", [], None, "{id|path|find?, name: string, value?: string}", always, |s, p| {
+        cmd!("node.attribute", "Attribut", [], None, "{id|path|find?, name: string, value?: string} – bei „Start“ und „Ende“ rücken verknüpfte Nachfolger wie mit node.task nach (`moved`)", always, |s, p| {
             let id = s.target(p)?;
             let given = str_param(p, "name").ok_or("`name` fehlt")?;
             // ohne Steuerzeichen und Leerraum am Rand, außer eine fremde Datei hat genau diesen Namen
@@ -278,7 +278,13 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 return Err("`name` fehlt".into());
             }
             s.map.nodes[id].set_attr(name, str_param(p, "value"));
-            Ok(json!({}))
+            // ein Termin wirkt wie mit node.task eingetragen
+            let moved = match name {
+                TASK_START => crate::plan::push(&mut s.map, id, crate::plan::Change::Start),
+                TASK_END => crate::plan::push(&mut s.map, id, crate::plan::Change::End),
+                _ => return Ok(json!({})),
+            };
+            Ok(json!({"moved": moved}))
         }),
     ]
 }
