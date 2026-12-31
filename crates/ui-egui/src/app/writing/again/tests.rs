@@ -256,3 +256,27 @@ fn keys_that_must_not_cost_text() {
         }
     }
 }
+
+/// Auf einer Karte gelten die Tasten beim Schreiben wie auf der Map, und der Druck zeigt den neuen Text.
+#[test]
+fn a_card_knows_the_keys_of_a_topic() {
+    let ctrl = Modifiers { ctrl: !cfg!(target_os = "macos"), ..Modifiers::COMMAND };
+    let mut p = Probe::new(0);
+    p.app.view = View::Kanban;
+    p.frames(vec![], 6);
+    let m = &p.app.s.map;
+    let id = m.preorder().into_iter().find(|&i| m.depth(i) == 2).unwrap();
+    p.app.s.map.nodes[id].text = "Mein Text".into();
+    p.app.pick_topic(id);
+    p.app.board.edit = Some((id, "Mein Text".into(), true));
+    p.frames(vec![], 4);
+    typed(&mut p, "er");
+    let bold = p.app.s.map.is_bold(id, 2);
+    stroke(&mut p, Key::B, ctrl);
+    stroke(&mut p, Key::F3, Modifiers::SHIFT);
+    assert_ne!(p.app.s.map.is_bold(id, 2), bold);
+    assert_eq!(typed(&mut p, "y").as_deref(), Some("Mein TEXTERy"));
+    stroke(&mut p, Key::P, ctrl);
+    assert!(p.app.backstage.is_some() && p.app.board.edit.is_none());
+    assert_eq!(p.app.s.map.nodes[id].text, "Mein TEXTERy");
+}

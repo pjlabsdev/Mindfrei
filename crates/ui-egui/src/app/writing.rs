@@ -55,6 +55,19 @@ pub(super) fn put_caret(ctx: &egui::Context, id: egui::Id, sel: Option<std::ops:
 }
 
 impl Mindfrei {
+    /// Wer auf einer Karte schreibt, hat dieselben Tasten wie im Punkt auf der Map: Für `f` gilt ihr Text
+    /// als der des Punkts, danach gehört er wieder der Karte.
+    pub(super) fn on_card(&mut self, f: impl FnOnce(&mut Self)) {
+        let board = |v| matches!(v, View::Kanban | View::Brainstorm);
+        let Some((id, text, focus)) = self.board.edit.take_if(|_| self.edit.is_none() && board(self.view)) else { return f(self) };
+        let created = self.s.map.nodes.get(id).is_some_and(|n| n.text.is_empty());
+        self.edit = Some(Edit { id, text, focus, created });
+        f(self);
+        if let Some(e) = self.edit.take_if(|e| e.id == id && board(self.view)) {
+            self.board.edit = Some((id, e.text, e.focus));
+        }
+    }
+
     /// Während im Punkt geschrieben wird: Schrift ändern, ohne das Schreiben zu beenden; ⌘K
     /// übernimmt den Text und führt zum Link.
     pub(super) fn writing_keys(&mut self, ctx: &egui::Context) {

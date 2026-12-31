@@ -186,12 +186,12 @@ impl Mindfrei {
         }
         self.poll_paste(ctx);
         self.field_keys(ctx);
-        self.text_keys(ctx);
+        self.on_card(|app| app.text_keys(ctx));
         if modal {
             return;
         }
         self.table_keys(ctx);
-        self.writing_keys(ctx);
+        self.on_card(|app| app.writing_keys(ctx));
         if !text_focus {
             self.title_block_keys(ctx);
         }

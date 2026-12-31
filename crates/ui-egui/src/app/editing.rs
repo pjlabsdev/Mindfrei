@@ -248,6 +248,10 @@ impl Mindfrei {
     }
 
     pub(super) fn commit_edit(&mut self) {
+        // auch der Text einer Karte: Druck und Export zeigten sonst noch den alten
+        if self.board.edit.is_some() {
+            self.finish_card(true);
+        }
         self.flush_cell();
         self.commit_label_edit();
         let Some(mut e) = self.edit.take() else { return };
