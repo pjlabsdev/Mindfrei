@@ -53,8 +53,13 @@ fn value(base: Option<&Json>, mine: &Json, theirs: &Json, newer: bool) -> Json {
         }
         _ => return if takes_theirs(b.as_ref(), &m, &t, newer) { t } else { m },
     };
-    let empty = all.as_array().is_some_and(Vec::is_empty) || all.as_object().is_some_and(serde_json::Map::is_empty);
-    if empty && (mine.is_null() || theirs.is_null()) { Json::Null } else { all }
+    let empty = |v: &Json| v.as_array().is_some_and(Vec::is_empty) || v.as_object().is_some_and(serde_json::Map::is_empty);
+    match empty(&all) && (mine.is_null() || theirs.is_null()) {
+        // „fehlt“ und „leer“ heißt dasselbe: Es bleibt die Schreibweise, sonst gälte die Datei als geändert
+        true if empty(mine) || empty(theirs) => if takes_theirs(base, mine, theirs, newer) { theirs.clone() } else { mine.clone() },
+        true => Json::Null,
+        false => all,
+    }
 }
 
 /// Woran ein Eintrag zu erkennen ist: Schlüssel der Quelle, sonst der Name, sonst seine Bedingung.
