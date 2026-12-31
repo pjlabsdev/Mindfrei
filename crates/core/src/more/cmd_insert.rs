@@ -41,6 +41,27 @@ fn rename_in_conditions(m: &mut Map, from: &str, to: &str) {
     }
 }
 
+/// Benennt das Tag an allen Punkten der Seite um; leer: entfernt es. Ergebnis: Zahl der Punkte.
+fn rename_on(m: &mut Map, from: &str, to: &str) -> usize {
+    let mut count = 0;
+    for i in m.preorder() {
+        let tags = m.nodes[i].tags();
+        if !tags.iter().any(|t| same(t, from)) {
+            continue;
+        }
+        count += 1;
+        let mut new: Vec<String> = Vec::new();
+        for t in tags {
+            let t = if same(&t, from) { to.to_string() } else { t };
+            if !t.is_empty() && !new.iter().any(|x| same(x, &t)) {
+                new.push(t);
+            }
+        }
+        m.nodes[i].set_attr(TAGS, Some(&new.join(", ")));
+    }
+    count
+}
+
 pub(super) fn specs() -> Vec<CommandSpec> {
     vec![
     // ----- Einfügen -----
@@ -248,10 +269,11 @@ pub(super) fn specs() -> Vec<CommandSpec> {
         Ok(json!(list.into_iter().filter(|t| t.key.contains(&q) || t.name.to_lowercase().contains(&q)).map(|t| json!({"motif": t.key, "name": t.name})).collect::<Vec<_>>()))
     }),
     // ----- Tags -----
-    cmd!(query "inspect.tags", "Tags auflisten", [], None, "{} – alle Tags der Map mit Anzahl", always, |s, _| {
+    cmd!(query "inspect.tags", "Tags auflisten", [], None, "{allPages?: bool (alle Seiten der Datei)} – alle Tags der Seite mit Anzahl", always, |s, p| {
         let mut v: Vec<(String, usize)> = Vec::new();
-        for i in s.map.preorder() {
-            for t in s.map.nodes[i].tags() {
+        let all = p.get("allPages").and_then(Json::as_bool).unwrap_or(false);
+        for m in s.map.page_range(all).filter_map(|j| s.map.page(j)) {
+            for t in m.preorder().into_iter().flat_map(|i| m.nodes[i].tags()) {
                 match v.iter_mut().find(|(a, _)| same(a, &t)) {
                     Some(e) => e.1 += 1,
                     None => v.push((t, 1)),
@@ -261,30 +283,21 @@ pub(super) fn specs() -> Vec<CommandSpec> {
         v.sort_by_cached_key(|a| crate::sorting::key(&a.0));
         Ok(json!(v.into_iter().map(|(t, n)| json!({"tag": t, "count": n})).collect::<Vec<_>>()))
     }),
-    cmd!("tags.rename", "Tag umbenennen", ["Einfügen", "Tags"], None, "{from: Tag, to: Tag (leer = löschen)} – in der ganzen Map", always, |s, p| {
+    cmd!("tags.rename", "Tag umbenennen", ["Einfügen", "Tags"], None, "{from: Tag, to: Tag (leer = löschen), allPages?: bool (alle Seiten der Datei)} – an allen Punkten der Seite, auch in Filter, Regeln und Ansichten", always, |s, p| {
         let from = str_param(p, "from").ok_or("`from` fehlt")?.trim().to_string();
         let to = str_param(p, "to").unwrap_or("").trim().to_string();
+        let pages = s.map.page_range(p.get("allPages").and_then(Json::as_bool).unwrap_or(false));
         let mut count = 0;
-        for i in s.map.preorder() {
-            let tags = s.map.nodes[i].tags();
-            if !tags.iter().any(|t| same(t, &from)) {
-                continue;
-            }
-            count += 1;
-            let mut new: Vec<String> = Vec::new();
-            for t in tags {
-                let t = if same(&t, &from) { to.clone() } else { t };
-                if !t.is_empty() && !new.iter().any(|x| same(x, &t)) {
-                    new.push(t);
-                }
-            }
-            s.map.nodes[i].set_attr(TAGS, Some(&new.join(", ")));
+        for m in pages.clone() {
+            count += s.map.page_mut(m).map_or(0, |m| rename_on(m, &from, &to));
         }
         if count == 0 {
             return Err(format!("kein Punkt mit dem Tag „{from}“"));
         }
-        if !to.is_empty() {
-            rename_in_conditions(&mut s.map, &from, &to);
+        for m in pages.filter(|_| !to.is_empty()) {
+            if let Some(m) = s.map.page_mut(m) {
+                rename_in_conditions(m, &from, &to);
+            }
         }
         Ok(json!({"changed": count}))
     }),

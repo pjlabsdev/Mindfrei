@@ -455,3 +455,24 @@ fn the_painter_takes_border_effects_and_line_spacing() {
     s.execute("format.clear", json!({"id": b})).unwrap();
     assert_eq!([P_BORDER, P_LINE_SPACING].map(|k| s.map.nodes[b].prop(k)), [Some("2 #ff0000"), None]);
 }
+
+#[test]
+fn a_tag_is_renamed_on_all_pages() {
+    let mut s = Session::new(Map::new("Mitte"));
+    for page in 0..2 {
+        if page > 0 {
+            s.execute("page.add", json!({"title": "Zwei"})).unwrap();
+        }
+        s.execute("node.addChild", json!({"id": 0, "text": "Punkt"})).unwrap();
+        s.execute("node.tags", json!({"id": 1, "tags": ["rot"]})).unwrap();
+    }
+    let count = |s: &mut Session, all: bool| s.execute("inspect.tags", json!({"allPages": all})).unwrap()[0]["count"].as_u64();
+    assert_eq!((count(&mut s, false), count(&mut s, true)), (Some(1), Some(2)));
+    let before = s.map.clone();
+    assert_eq!(s.execute("tags.rename", json!({"from": "rot", "to": "blau", "allPages": true})).unwrap()["changed"], 2);
+    assert!(s.map.page_range(true).all(|j| s.map.page(j).unwrap().nodes[1].tags() == ["blau"]));
+    s.execute("edit.undo", json!({})).unwrap();
+    assert!(s.map == before);
+    s.execute("tags.rename", json!({"from": "rot", "to": ""})).unwrap();
+    assert_eq!((s.map.nodes[1].tags().len(), s.map.page(0).unwrap().nodes[1].tags().len()), (0, 1));
+}

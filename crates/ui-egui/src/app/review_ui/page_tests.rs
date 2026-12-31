@@ -226,3 +226,18 @@ fn the_lists_name_other_pages_and_lead_there() {
         p.app.run(cmd);
     }
 }
+
+#[test]
+fn the_tag_window_covers_all_pages_or_this_one() {
+    let mut p = probe();
+    p.app.exec("page.switch", json!({"index": 0}));
+    p.app.exec("node.tags", json!({"id": 1, "tags": ["rot"]}));
+    p.app.exec("page.switch", json!({"index": 1}));
+    p.app.run("tags.manage");
+    assert!(texts(&mut p).contains(&"rot (1)".to_string()));
+    p.press("Alle Seiten");
+    assert!(!texts(&mut p).contains(&"rot (1)".to_string()));
+    p.press("Alle Seiten");
+    p.press("Entfernen");
+    assert!(p.app.s.map.page(0).unwrap().nodes[1].tags().is_empty());
+}
