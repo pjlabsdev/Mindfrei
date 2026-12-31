@@ -288,11 +288,12 @@ pub struct Mindfrei {
     /// Ergebnis des letzten Exports oder Imports der Einstellungen, für die Einstellungsseite
     settings_note: String,
     images: draw::ImageCache,
-    painter_from: Option<NodeId>,
+    painter_from: Option<extras::selection::FormatOf>,
     painter_sticky: bool,
     /// „Format kopieren“ (⇧⌘C): Quelle für „Format einfügen“ (⇧⌘V)
-    format_clip: Option<NodeId>,
-    link_pick: Option<NodeId>,
+    format_clip: Option<extras::selection::FormatOf>,
+    /// Seite und Punkt, dessen Link gerade ein Ziel sucht; bleibt beim Blättern
+    link_pick: Option<(usize, NodeId)>,
     zen: bool,
     minimap: bool,
     canvas_rect: Option<Rect>,
@@ -633,6 +634,8 @@ pub struct Mindfrei {
     tbl: table_ui::TableUi,
     /// Folienleiste (Folienmodus)
     slides: slides_ui::SlidePanel,
+    /// Seite, deren Reiter gerade gezogen wird
+    page_drag: Option<usize>,
     page_rename: Option<(usize, String)>,
     board: objects::Board,
     obj_focus: bool,

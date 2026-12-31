@@ -154,7 +154,7 @@ fn gantt_keys_add_name_and_fold_tasks() {
 fn another_page_starts_unfolded() {
     let mut r = Rig::new(View::Gantt);
     r.a.gantt_toggle(r.ids[0]);
-    (r.a.view_root, r.a.format_clip) = (Some(r.ids[0]), Some(r.ids[0]));
+    (r.a.view_root, r.a.format_clip) = (Some(r.ids[0]), Some(r.a.format_of(r.ids[0])));
     r.a.exec("page.add", json!({"copy": true, "source": 0}));
     assert!(r.a.gantt_view.closed.is_empty() && r.a.view_root.is_none() && r.a.format_clip.is_none());
     r.a.gantt_toggle(r.ids[0]);

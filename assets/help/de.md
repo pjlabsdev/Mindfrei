@@ -152,7 +152,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 - Bilder aus der Zwischenablage, etwa ein Bildschirmfoto, fügt `⌘V` in das gewählte Thema ein. Hat es schon ein Bild, entsteht ein neuer Unterpunkt. Bilddateien, die Sie im Finder, im Explorer oder im Dateimanager kopiert haben, fügt `⌘V` ebenfalls als Bilder ein; bei mehreren bekommt jedes einen eigenen Unterpunkt.
 - `⇧⌘D` dupliziert den Punkt mit seinem Ast.
 - `⌘D` oder `⇧⌘F` öffnet das Fenster **Schriftart**, wie in Word. Unter Windows und Linux rückt `Strg+M` den Punkt eine Ebene tiefer, `Strg+Umschalt+M` eine höher; auf dem Mac legt `⌘M` das Fenster im Dock ab.
-- **Format übertragen** (Start › Zwischenablage, `⇧⌘C` und `⇧⌘V`): Format eines Punkts aufnehmen und auf andere übertragen. Ein Doppelklick auf den Pinsel hält ihn für mehrere Ziele aktiv. **Als Standardformat festlegen** (Rechtsklick auf den Punkt) gibt allen neuen Punkten dieses Format, in dieser Map und in neuen Maps.
+- **Format übertragen** (Start › Zwischenablage, `⇧⌘C` und `⇧⌘V`): Format eines Punkts aufnehmen und auf andere übertragen. Ein Doppelklick auf den Pinsel hält ihn für mehrere Ziele aktiv. Beides geht auch auf eine andere Seite der Map. **Als Standardformat festlegen** (Rechtsklick auf den Punkt) gibt allen neuen Punkten dieses Format, in dieser Map und in neuen Maps.
 
 ## Löschen, Rückgängig, Sperren
 
@@ -218,7 +218,7 @@ Ein Punkt trägt mehr als seinen Text. Alles Folgende finden Sie im Register **E
 ## Link und Anhang
 
 - **Link** hinterlegt eine Webadresse oder eine Datei. Ein Klick auf das Kettensymbol hinter dem Text (oder ein `Alt`-Klick auf den Punkt) öffnet sie, ebenso **Link öffnen** im Kontextmenü. Dort stehen auch **Link bearbeiten**, **Link kopieren** und **Link entfernen**; Entfernen gilt für alle ausgewählten Punkte. `www.beispiel.de` genügt, `https://` ergänzt Mindfrei. `⌘K` fügt einen Link ein. Führt ein Link zu einem Programm statt zu einem Dokument, fragt Mindfrei vor dem Start nach.
-- **Link zu Punkt** (unter Inhalt › Weitere) verweist auf einen anderen Punkt der Map: danach den Zielpunkt anklicken. Ein Klick auf den Link springt dorthin.
+- **Link zu Punkt** (unter Inhalt › Weitere) verweist auf einen anderen Punkt der Map: danach den Zielpunkt anklicken. Ein Klick auf den Link springt dorthin. Das Ziel darf auch auf einer anderen Seite liegen: dazwischen einfach die Seite wechseln.
 - **Links in beide Richtungen** (unter Inhalt › Weitere) verbindet zwei Punkte gegenseitig.
 - **Zurück** (Register Daten, `Alt+←`) führt nach einem Link wieder an die Stelle, von der Sie kamen. **Verweise hierher** listet alle Links und Beziehungen auf, die auf den ausgewählten Punkt zeigen.
 - **Anhang** (unter Inhalt › Weitere) legt eine Datei direkt in die Map-Datei, so dass sie überall mitkommt.
@@ -522,9 +522,9 @@ Mit dem Register **Folien** wird die Map zur Präsentation.
 
 # Seiten {#seiten}
 
-Eine Map-Datei kann mehrere **Seiten** enthalten, jede mit eigener Map, ähnlich den Blättern einer Tabellenkalkulation. Die Reiter der Seiten stehen unten in der Statusleiste.
+Eine Map-Datei kann mehrere **Seiten** enthalten, jede mit eigener Map, ähnlich den Blättern einer Tabellenkalkulation. Die Reiter der Seiten stehen unten in der Statusleiste. Beim Blättern bleibt jede Seite so stehen, wie Sie sie verlassen haben: Zoom, Ausschnitt und ausgewählter Punkt.
 
-- Klick auf einen Reiter zeigt die Seite, Doppelklick benennt sie um.
+- Klick auf einen Reiter zeigt die Seite, Doppelklick benennt sie um. Mit der Maus gezogen wandert der Reiter an eine andere Stelle.
 - Das Plus legt eine neue Seite an.
 - Rechtsklick bietet: umbenennen, Seite kopieren, nach links oder rechts verschieben, Seite löschen.
 - Beim Export und beim Drucken wählen Sie unter **Seiten** die **aktuelle**, **alle** oder einzelne Seiten. Bilder und SVG ergeben eine Datei je Seite; PDF, Word, Excel, PowerPoint, XMind und Textformate fassen die Seiten in einer Datei zusammen.

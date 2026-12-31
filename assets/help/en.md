@@ -152,7 +152,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 - `⌘V` pastes images from the clipboard, such as a screenshot, into the selected topic. If it already has an image, a new subtopic is created. Image files copied in Finder, Explorer or a file manager are pasted as images too; with several files, each gets its own subtopic.
 - `⇧⌘D` duplicates the topic with its branch.
 - `⌘D` or `⇧⌘F` opens the **Font** window, as in Word. On Windows and Linux `Ctrl+M` moves the topic one level down and `Ctrl+Shift+M` one level up; on the Mac `⌘M` minimizes the window to the Dock.
-- **Format painter** (Home › Clipboard, `⇧⌘C` and `⇧⌘V`): pick up the format of one topic and apply it to others. Double-click the brush to keep it active for several targets. **Set as default format** (right-click the topic) gives this format to all new topics, in this map and in new maps.
+- **Format painter** (Home › Clipboard, `⇧⌘C` and `⇧⌘V`): pick up the format of one topic and apply it to others. Double-click the brush to keep it active for several targets. Both also work across the pages of the map. **Set as default format** (right-click the topic) gives this format to all new topics, in this map and in new maps.
 
 ## Delete, undo, lock
 
@@ -218,7 +218,7 @@ A topic carries more than its text. You find everything below on the **Insert** 
 ## Link and attachment
 
 - **Link** stores a web address or a file. Click the chain symbol behind the text (or `Alt`-click the topic) to open it, or choose **Open link** in the context menu. **Edit link**, **Copy link** and **Remove link** are there too; removing applies to all selected topics. `www.example.com` is enough, Mindfrei adds `https://`. `⌘K` inserts a link. If a link leads to a program instead of a document, Mindfrei asks before starting it.
-- **Link to topic** (under Content › More) points to another topic of the map: then click the target topic. Clicking the link jumps there.
+- **Link to topic** (under Content › More) points to another topic of the map: then click the target topic. Clicking the link jumps there. The target can also be on another page: just switch pages in between.
 - **Two-way links** (under Content › More) connects two topics with each other.
 - **Back** (Data tab, `Alt+←`) returns to where you were after following a link. **Links to here** lists all links and relationships that point to the selected topic.
 - **Attachment** (under Content › More) puts a file right into the map file, so it travels with the map.
@@ -522,9 +522,9 @@ The **Slides** tab turns the map into a presentation.
 
 # Pages {#seiten}
 
-A map file can contain several **pages**, each with its own map, similar to the sheets of a spreadsheet. The page tabs sit at the bottom in the status bar.
+A map file can contain several **pages**, each with its own map, similar to the sheets of a spreadsheet. The page tabs sit at the bottom in the status bar. When you switch pages, each one stays as you left it: zoom, position and selected topic.
 
-- Click a tab to show the page, double-click to rename it.
+- Click a tab to show the page, double-click to rename it. Drag a tab with the mouse to move the page.
 - The plus adds a new page.
 - A right-click offers: rename, copy page, move left or right, delete page.
 - When exporting and printing you choose the **current** page, **all** or single pages under **Pages**. Images and SVG give one file per page; PDF, Word, Excel, PowerPoint, XMind and text formats put the pages into one file.

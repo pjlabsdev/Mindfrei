@@ -469,3 +469,27 @@ fn a_macro_can_switch_tracking() {
         assert_eq!(t.map.changes().len(), 1, "vorher: {before}");
     }
 }
+
+/// Was auf einer anderen Seite liegt, nennt das Makro mit seinem Pfad dort, nicht mit einem Punkt der offenen Seite.
+#[test]
+fn a_macro_reaches_other_pages() {
+    let (mut s, [a, ..]) = session();
+    run(&mut s, "page.add", json!({"title": "Zweite"}));
+    let far = s.map.add_child(0, "Fern");
+    run(&mut s, "node.set", json!({"id": far, "background": "#ffcc00"}));
+    run(&mut s, "page.switch", json!({"index": 0}));
+    s.sel = a;
+    run(&mut s, "macro.record", json!({}));
+    run(&mut s, "format.copyFrom", json!({"id": a, "from": far, "page": 1}));
+    run(&mut s, "node.linkTo", json!({"id": a, "target": far, "page": 1}));
+    assert_eq!(run(&mut s, "macro.stop", json!({"name": "Fern"}))["skipped"], 0);
+    let link = s.map.nodes[a].link.clone();
+    assert!(link.is_some());
+    run(&mut s, "edit.undo", json!({}));
+    run(&mut s, "edit.undo", json!({}));
+    assert_eq!((&s.map.nodes[a].link, &s.map.nodes[a].background), (&None, &None));
+    s.sel = a;
+    run(&mut s, "macro.run", json!({"name": "Fern"}));
+    assert_eq!(s.map.nodes[a].background.as_deref(), Some("#ffcc00"));
+    assert_eq!(s.map.topic_by_uid(&s.map.nodes[a].link.as_ref().unwrap()[1..]), Some((1, far)));
+}

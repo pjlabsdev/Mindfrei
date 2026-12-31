@@ -152,7 +152,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 - `⌘V` colle les images du presse-papiers, par exemple une capture d’écran, dans le sujet sélectionné. S’il a déjà une image, un nouveau sous-sujet est créé. Les fichiers image copiés dans le Finder, l’Explorateur ou un gestionnaire de fichiers sont aussi collés comme images ; s’il y en a plusieurs, chacun reçoit son propre sous-sujet.
 - `⇧⌘D` duplique le sujet avec sa branche.
 - `⌘D` ou `⇧⌘F` ouvre la fenêtre **Police**, comme dans Word. Sous Windows et Linux, `Ctrl+M` descend le sujet d’un niveau et `Ctrl+Maj+M` le remonte ; sur Mac, `⌘M` réduit la fenêtre dans le Dock.
-- **Reproduire la mise en forme** (Accueil › Presse-papiers, `⇧⌘C` et `⇧⌘V`) : prendre la mise en forme d’un sujet et l’appliquer à d’autres. Un double-clic sur le pinceau le garde actif pour plusieurs cibles. **Définir comme mise en forme par défaut** (clic droit sur le sujet) donne cette mise en forme à tous les nouveaux sujets, dans cette carte et dans les nouvelles.
+- **Reproduire la mise en forme** (Accueil › Presse-papiers, `⇧⌘C` et `⇧⌘V`) : prendre la mise en forme d’un sujet et l’appliquer à d’autres. Un double-clic sur le pinceau le garde actif pour plusieurs cibles. Les deux fonctionnent aussi d’une page de la carte à l’autre. **Définir comme mise en forme par défaut** (clic droit sur le sujet) donne cette mise en forme à tous les nouveaux sujets, dans cette carte et dans les nouvelles.
 
 ## Supprimer, annuler, verrouiller
 
@@ -218,7 +218,7 @@ Un sujet porte plus que son texte. Tout ce qui suit se trouve dans l’onglet **
 ## Lien et pièce jointe
 
 - **Lien** enregistre une adresse web ou un fichier. Un clic sur le symbole de chaîne derrière le texte (ou un `Alt`-clic sur le sujet) l’ouvre, tout comme **Ouvrir le lien** dans le menu contextuel. S’y trouvent aussi **Modifier le lien**, **Copier le lien** et **Supprimer le lien** ; la suppression vaut pour tous les sujets sélectionnés. `www.exemple.fr` suffit, Mindfrei ajoute `https://`. `⌘K` insère un lien. Si un lien mène à un programme et non à un document, Mindfrei demande confirmation avant de le démarrer.
-- **Lien vers un sujet** (sous Contenu › Plus) pointe vers un autre sujet de la carte : cliquez ensuite sur le sujet cible. Un clic sur le lien y mène.
+- **Lien vers un sujet** (sous Contenu › Plus) pointe vers un autre sujet de la carte : cliquez ensuite sur le sujet cible. Un clic sur le lien y mène. La cible peut aussi se trouver sur une autre page : changez simplement de page entre-temps.
 - **Liens dans les deux sens** (sous Contenu › Plus) relie deux sujets entre eux.
 - **Retour** (onglet Données, `Alt+←`) ramène au point de départ après un lien. **Liens vers ce sujet** liste tous les liens et relations qui renvoient au sujet sélectionné.
 - **Pièce jointe** (sous Contenu › Plus) place un fichier directement dans le fichier de la carte, pour qu’il voyage avec elle.
@@ -522,9 +522,9 @@ L’onglet **Diapositives** transforme la carte en présentation.
 
 # Pages {#seiten}
 
-Un fichier de carte peut contenir plusieurs **pages**, chacune avec sa propre carte, comme les feuilles d’un tableur. Les onglets des pages se trouvent en bas, dans la barre d’état.
+Un fichier de carte peut contenir plusieurs **pages**, chacune avec sa propre carte, comme les feuilles d’un tableur. Les onglets des pages se trouvent en bas, dans la barre d’état. Quand vous changez de page, chacune reste telle que vous l’avez quittée : zoom, position et sujet sélectionné.
 
-- Un clic sur un onglet affiche la page, un double-clic la renomme.
+- Un clic sur un onglet affiche la page, un double-clic la renomme. Faites glisser un onglet avec la souris pour déplacer la page.
 - Le plus ajoute une nouvelle page.
 - Un clic droit propose : renommer, copier la page, déplacer à gauche ou à droite, supprimer la page.
 - À l’export et à l’impression, vous choisissez sous **Pages** la page **actuelle**, **toutes** les pages ou des pages précises. Les images et le SVG donnent un fichier par page ; PDF, Word, Excel, PowerPoint, XMind et les formats texte réunissent les pages dans un fichier.

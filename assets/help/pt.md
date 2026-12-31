@@ -152,7 +152,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 - `⌘V` cola imagens da área de transferência, como uma captura de tela, no tópico selecionado. Se ele já tiver uma imagem, é criado um novo subtópico. Arquivos de imagem copiados no Finder, no Explorador ou em um gerenciador de arquivos também são colados como imagens; se forem vários, cada um recebe seu próprio subtópico.
 - `⇧⌘D` duplica o tópico com seu ramo.
 - `⌘D` ou `⇧⌘F` abre a janela **Fonte**, como no Word. No Windows e no Linux, `Ctrl+M` desce o tópico um nível e `Ctrl+Shift+M` o sobe; no Mac, `⌘M` minimiza a janela no Dock.
-- **Pincel de formatação** (Página Inicial › Área de transferência, `⇧⌘C` e `⇧⌘V`): copia a formatação de um tópico e aplica a outros. Um clique duplo no pincel o mantém ativo para vários destinos. **Definir como formatação padrão** (clique com o botão direito no tópico) dá esta formatação a todos os novos tópicos, neste mapa e em novos mapas.
+- **Pincel de formatação** (Página Inicial › Área de transferência, `⇧⌘C` e `⇧⌘V`): copia a formatação de um tópico e aplica a outros. Um clique duplo no pincel o mantém ativo para vários destinos. Ambos também funcionam entre as páginas do mapa. **Definir como formatação padrão** (clique com o botão direito no tópico) dá esta formatação a todos os novos tópicos, neste mapa e em novos mapas.
 
 ## Excluir, desfazer, bloquear
 
@@ -218,7 +218,7 @@ Um tópico leva mais do que o texto. Tudo o que segue está na guia **Inserir**.
 ## Link e anexo
 
 - **Link** guarda um endereço web ou um arquivo. Um clique no símbolo de corrente atrás do texto (ou `Alt`-clique no tópico) o abre, assim como **Abrir link** no menu de contexto. Ali também estão **Editar link**, **Copiar link** e **Remover link**; remover vale para todos os tópicos selecionados. Basta `www.exemplo.com.br`; o Mindfrei acrescenta `https://`. `⌘K` insere um link. Se um link levar a um programa em vez de a um documento, o Mindfrei pergunta antes de iniciá-lo.
-- **Link para tópico** (em Conteúdo › Mais) aponta para outro tópico do mapa: depois clique no tópico de destino. Um clique no link leva até lá.
+- **Link para tópico** (em Conteúdo › Mais) aponta para outro tópico do mapa: depois clique no tópico de destino. Um clique no link leva até lá. O destino também pode estar em outra página: basta trocar de página entretanto.
 - **Links nos dois sentidos** (em Conteúdo › Mais) liga dois tópicos entre si.
 - **Voltar** (guia Dados, `Alt+←`) retorna ao ponto de partida após seguir um link. **Links para cá** lista todos os links e relações que apontam para o tópico selecionado.
 - **Anexo** (em Conteúdo › Mais) coloca um arquivo dentro do arquivo do mapa, para que ele vá junto.
@@ -522,9 +522,9 @@ A guia **Slides** transforma o mapa em apresentação.
 
 # Páginas {#seiten}
 
-Um arquivo de mapa pode conter várias **páginas**, cada uma com seu próprio mapa, como as planilhas de uma pasta de trabalho. As guias das páginas ficam embaixo, na barra de status.
+Um arquivo de mapa pode conter várias **páginas**, cada uma com seu próprio mapa, como as planilhas de uma pasta de trabalho. As guias das páginas ficam embaixo, na barra de status. Ao trocar de página, cada uma fica como você a deixou: zoom, posição e tópico selecionado.
 
-- Um clique em uma guia mostra a página, um clique duplo a renomeia.
+- Um clique em uma guia mostra a página, um clique duplo a renomeia. Arraste uma guia com o mouse para mover a página.
 - O sinal de mais adiciona uma nova página.
 - Um clique com o botão direito oferece: renomear, copiar página, mover para a esquerda ou direita, excluir página.
 - Ao exportar e imprimir, você escolhe em **Páginas** a página **atual**, **todas** ou páginas avulsas. Imagens e SVG geram um arquivo por página; PDF, Word, Excel, PowerPoint, XMind e formatos de texto reúnem as páginas em um arquivo.

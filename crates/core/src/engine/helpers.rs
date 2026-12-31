@@ -11,65 +11,80 @@ pub const LOCKED: &str = "das Thema ist gesperrt (Überprüfen › Schützen heb
 /// `auto`: Ausrichtung ohne eigene Angabe an Quelle und Ziel ("left" | "center"); sie hängt an der
 /// Anordnung und kommt deshalb von der Oberfläche.
 pub(crate) fn copy_format(map: &mut Map, from: NodeId, to: NodeId, palette: &[String], auto: [Option<&str>; 2]) {
-    if from == to {
-        return;
+    if from != to {
+        Painted::of(map, from, palette).give(map, to, palette, auto);
     }
-    let (fd, td) = (map.depth(from), map.depth(to));
-    let src = &map.nodes[from];
-    let pt = crate::model::base_font_size(fd) * src.font_scale.unwrap_or(1.0);
-    // derselbe Bereich wie bei „Schrift“; im Bereich, den die Datei kennt, damit Speichern nichts ändert
-    let scale = (pt.clamp(crate::model::FONT_PT_MIN, crate::model::FONT_PT_MAX) / crate::model::base_font_size(td)).clamp(crate::model::FONT_SCALE_MIN, crate::model::FONT_SCALE_MAX);
-    // sichtbare Ausrichtung der Quelle; fest gesetzt nur, wo das Ziel sie nicht ohnehin hätte.
-    // Ohne Angabe der automatischen Ausrichtungen bleibt die gespeicherte Angabe unverändert.
-    let align = match (src.align.clone(), auto[0], auto[1]) {
-        (Some(a), _, Some(t)) if a == t => None,
-        (Some(a), _, _) => Some(a),
-        (None, Some(f), Some(t)) if f != t => Some(f.to_string()),
-        (None, _, _) => None,
-    };
-    // sichtbar fett: Hauptthemen sind es von sich aus
-    let bold_src = map.is_bold(from, fd);
-    let (underline, strike, caps, spacing) = (crate::look::underline(src), crate::look::strike(src), crate::look::caps(src), crate::look::letter_spacing(src));
-    // Rahmen, Füllung, Effekte, Innenrand und Zeilenabstand; die Astlinie hat nur, wer einen Ast hat
-    let props: Vec<(&str, Option<String>)> = crate::standard::PAINTED.iter().filter(|&&k| k != crate::model::P_LINE || fd >= 1 && td >= 1).map(|&k| (k, src.prop(k).map(String::from))).collect();
-    let (font, bold, italic, text_color, background) =
-        (src.font.clone(), bold_src, src.italic, src.text_color.clone(), src.background.clone());
-    // automatische Farbe eines Hauptasts aus der Farbreihe des Designs
-    let auto = |m: &Map, b: NodeId| -> Option<String> {
-        let idx = if m.style.rainbow { m.nodes[m.root].children.iter().position(|&c| c == b).unwrap_or(0) } else { 0 };
-        palette.get(idx % palette.len().max(1)).cloned()
-    };
-    // Farbe des Hauptasts: gespeichert oder automatisch
-    let branch = |m: &Map, id: NodeId| -> Option<String> {
-        let b = m.branch_of(id)?;
-        m.nodes[b].color.clone().or_else(|| auto(m, b))
-    };
-    let color = (fd >= 1 && td >= 1).then(|| {
-        // sichtbare Astfarbe der Quelle (eigene, sonst die ihres Hauptasts)
-        let want = map.nodes[from].color.clone().or_else(|| branch(map, from));
-        // was das Ziel ohne eigene Farbe zeigen würde
-        let inherited = if td >= 2 { branch(map, to) } else { auto(map, to) };
-        let same = want.as_deref().map(str::to_ascii_lowercase) == inherited.as_deref().map(str::to_ascii_lowercase);
-        if same { None } else { want }
-    });
-    let n = &mut map.nodes[to];
-    n.font = font;
-    n.font_scale = ((scale - 1.0).abs() > 1e-3).then_some(scale);
-    n.bold = bold;
-    n.not_bold = !bold && td <= 1;
-    n.italic = italic;
-    crate::look::set_underline(n, underline);
-    crate::look::set_letter_spacing(n, spacing);
-    crate::look::set_strike(n, strike);
-    crate::look::set_caps(n, caps);
-    n.align = align;
-    n.text_color = text_color;
-    n.background = background;
-    for (k, v) in props {
-        n.set_prop(k, v.as_deref());
+}
+
+/// Automatische Farbe eines Hauptasts aus der Farbreihe des Designs.
+fn auto_color(m: &Map, b: NodeId, palette: &[String]) -> Option<String> {
+    let idx = if m.style.rainbow { m.nodes[m.root].children.iter().position(|&c| c == b).unwrap_or(0) } else { 0 };
+    palette.get(idx % palette.len().max(1)).cloned()
+}
+
+/// Farbe des Hauptasts: gespeichert oder automatisch.
+fn branch_color(m: &Map, id: NodeId, palette: &[String]) -> Option<String> {
+    let b = m.branch_of(id)?;
+    m.nodes[b].color.clone().or_else(|| auto_color(m, b, palette))
+}
+
+/// Aussehen eines Punkts, wie es auf einen anderen übergeht, auch auf einer anderen Seite.
+pub(crate) struct Painted {
+    src: crate::model::Node,
+    depth: usize,
+    /// sichtbar fett: Hauptthemen sind es von sich aus
+    bold: bool,
+    /// sichtbare Astfarbe (eigene, sonst die des Hauptasts)
+    color: Option<String>,
+}
+
+impl Painted {
+    pub(crate) fn of(map: &Map, from: NodeId, palette: &[String]) -> Painted {
+        let (src, depth) = (map.nodes[from].clone(), map.depth(from));
+        let color = src.color.clone().or_else(|| branch_color(map, from, palette));
+        Painted { bold: map.is_bold(from, depth), src, depth, color }
     }
-    if let Some(c) = color {
-        n.color = c;
+
+    pub(crate) fn give(self, map: &mut Map, to: NodeId, palette: &[String], auto: [Option<&str>; 2]) {
+        let Painted { src, depth: fd, bold, color: want } = self;
+        let td = map.depth(to);
+        let pt = crate::model::base_font_size(fd) * src.font_scale.unwrap_or(1.0);
+        // derselbe Bereich wie bei „Schrift“; im Bereich, den die Datei kennt, damit Speichern nichts ändert
+        let scale = (pt.clamp(crate::model::FONT_PT_MIN, crate::model::FONT_PT_MAX) / crate::model::base_font_size(td)).clamp(crate::model::FONT_SCALE_MIN, crate::model::FONT_SCALE_MAX);
+        // sichtbare Ausrichtung der Quelle; fest gesetzt nur, wo das Ziel sie nicht ohnehin hätte.
+        // Ohne Angabe der automatischen Ausrichtungen bleibt die gespeicherte Angabe unverändert.
+        let align = match (src.align.clone(), auto[0], auto[1]) {
+            (Some(a), _, Some(t)) if a == t => None,
+            (Some(a), _, _) => Some(a),
+            (None, Some(f), Some(t)) if f != t => Some(f.to_string()),
+            (None, _, _) => None,
+        };
+        let color = (fd >= 1 && td >= 1).then(|| {
+            // was das Ziel ohne eigene Farbe zeigen würde
+            let inherited = if td >= 2 { branch_color(map, to, palette) } else { auto_color(map, to, palette) };
+            let same = want.as_deref().map(str::to_ascii_lowercase) == inherited.as_deref().map(str::to_ascii_lowercase);
+            if same { None } else { want }
+        });
+        let n = &mut map.nodes[to];
+        n.font = src.font.clone();
+        n.font_scale = ((scale - 1.0).abs() > 1e-3).then_some(scale);
+        n.bold = bold;
+        n.not_bold = !bold && td <= 1;
+        n.italic = src.italic;
+        crate::look::set_underline(n, crate::look::underline(&src));
+        crate::look::set_letter_spacing(n, crate::look::letter_spacing(&src));
+        crate::look::set_strike(n, crate::look::strike(&src));
+        crate::look::set_caps(n, crate::look::caps(&src));
+        n.align = align;
+        n.text_color = src.text_color.clone();
+        n.background = src.background.clone();
+        // Rahmen, Füllung, Effekte, Innenrand und Zeilenabstand; die Astlinie hat nur, wer einen Ast hat
+        for &k in crate::standard::PAINTED.iter().filter(|&&k| k != crate::model::P_LINE || fd >= 1 && td >= 1) {
+            n.set_prop(k, src.prop(k));
+        }
+        if let Some(c) = color {
+            n.color = c;
+        }
     }
 }
 

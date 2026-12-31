@@ -20,6 +20,8 @@ pub(super) struct FileView {
     /// Kennung des ausgewählten Punkts und der Stelle der letzten Bearbeitung
     sel: String,
     edit: String,
+    /// Seite, zu der Zoom und Ausschnitt gehören
+    page: usize,
     /// Zeitpunkt des Schließens (Sekunden)
     at: i64,
 }
@@ -42,6 +44,8 @@ pub(super) struct Returning {
     pub(super) views: FileViews,
     /// Ansicht der offenen Datei, noch nicht in `views`: Die Einstellungen sollen nicht mit jedem Bild andere sein
     now: Option<(String, FileView)>,
+    /// Ansicht und Punkt jeder verlassenen Seite nach ihrem Titel: Beim Blättern steht sie wieder so da
+    pub(super) pages: BTreeMap<String, (FileView, NodeId)>,
     /// beim nächsten Bild der Map herzustellen
     restore: Option<FileView>,
     /// Stand des Verlaufs, zu dem `edit` in `now` gehört
@@ -72,7 +76,7 @@ impl Mindfrei {
             _ => self.s.last_edits(1).first().map(|&i| uid(i)).unwrap_or_else(|| self.returning.views.get(&path).map(|v| v.edit.clone()).unwrap_or_default()),
         };
         self.returning.seen = Some(rev);
-        let v = FileView { zoom: self.zoom, pan: (self.pan.x, self.pan.y), sel: uid(self.s.sel), edit, at: 0 };
+        let v = FileView { zoom: self.zoom, pan: (self.pan.x, self.pan.y), sel: uid(self.s.sel), edit, page: self.s.map.page_index, at: 0 };
         self.returning.now = Some((path, v));
     }
 
@@ -103,12 +107,32 @@ impl Mindfrei {
         self.keep_view();
         self.returning.round = None;
         self.returning.restore = None;
+        self.returning.pages.clear();
         if !self.beh.keep_view {
             return;
         }
         let Some(path) = self.s.path.as_ref() else { return };
         let path = std::path::absolute(path).unwrap_or_else(|_| path.clone()).to_string_lossy().into_owned();
-        self.returning.restore = self.returning.views.get(&path).cloned();
+        self.returning.restore = self.returning.views.get(&path).filter(|v| v.page == self.s.map.page_index).cloned();
+    }
+
+    /// Vor einem Befehl für Seiten: Ansicht und Punkt der offenen Seite merken.
+    pub(super) fn note_page(&mut self) {
+        let titles = self.s.map.page_titles();
+        self.returning.pages.retain(|t, _| titles.contains(t));
+        if !self.fit_next && !self.shows_a_part() {
+            let v = FileView { zoom: self.zoom, pan: (self.pan.x, self.pan.y), ..Default::default() };
+            self.returning.pages.insert(self.s.map.title_of_page(), (v, self.s.sel));
+        }
+    }
+
+    /// Nach dem Blättern: Die Seite steht wieder so da wie beim Verlassen, wie ein Blatt in Excel.
+    pub(super) fn restore_page(&mut self) {
+        let known = self.returning.pages.get(&self.s.map.title_of_page()).cloned();
+        if let Some(sel) = known.as_ref().map(|k| k.1).filter(|i| self.visible_order().contains(i)) {
+            self.s.sel = sel;
+        }
+        self.returning.restore = known.map(|k| k.0);
     }
 
     /// Stellt die Ansicht vom letzten Mal her. `false`: es gibt keine, oder dort wäre nichts zu sehen.
@@ -214,6 +238,31 @@ mod tests {
         p.app.load(one);
         p.frames(vec![], 6);
         assert!(p.app.zoom <= 1.0);
+    }
+
+    #[test]
+    fn every_page_keeps_its_place() {
+        let path = saved("seiten.mm");
+        let mut p = surfaces::start(|_| {});
+        p.app.load(path);
+        p.frames(vec![], 6);
+        let turn = |p: &mut buttons::Probe, cmd: &str, v: serde_json::Value| {
+            p.app.run_page(cmd, v);
+            p.frames(vec![], 6);
+        };
+        (p.app.zoom, p.app.pan, p.app.s.sel) = (1.7, vec2(30.0, -20.0), 2);
+        turn(&mut p, "page.add", json!({"title": "Neu"}));
+        assert!(p.app.zoom <= 1.0 && p.app.s.sel == p.app.s.map.root, "eine neue Seite beginnt eingepasst: {}", p.app.zoom);
+        (p.app.zoom, p.app.pan) = (0.6, vec2(5.0, 6.0));
+        turn(&mut p, "page.switch", json!({"index": 0}));
+        assert!((p.app.zoom - 1.7).abs() < 0.001 && p.app.pan == vec2(30.0, -20.0) && p.app.s.sel == 2, "{} {:?}", p.app.zoom, p.app.pan);
+        turn(&mut p, "page.switch", json!({"index": 1}));
+        assert!((p.app.zoom - 0.6).abs() < 0.001 && p.app.pan == vec2(5.0, 6.0));
+        // eine gelöschte Seite gibt ihre Ansicht nicht an die nächste gleichen Namens weiter
+        turn(&mut p, "page.delete", json!({"index": 1}));
+        assert!((p.app.zoom - 1.7).abs() < 0.001);
+        turn(&mut p, "page.add", json!({"title": "Neu"}));
+        assert!(p.app.pan != vec2(5.0, 6.0));
     }
 
     #[test]

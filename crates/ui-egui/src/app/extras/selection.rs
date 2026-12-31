@@ -4,6 +4,15 @@ use super::*;
 
 const OWN_FORMAT: &str = "Von diesem Punkt stammt das Format. Einen anderen Punkt nehmen.";
 
+/// Quelle eines kopierten Formats; sie darf auf einer anderen Seite liegen als das Ziel.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(in crate::app) struct FormatOf {
+    pub(in crate::app) page: usize,
+    pub(in crate::app) id: NodeId,
+    /// Ausrichtung ohne eigene Angabe, solange der Punkt zu sehen war
+    align: &'static str,
+}
+
 impl Mindfrei {
     /// Ausgewählter Punkt plus Mehrfachauswahl, diese immer in derselben Reihenfolge.
     pub(in crate::app) fn targets(&self) -> Vec<NodeId> {
@@ -136,16 +145,30 @@ impl Mindfrei {
         if centered { "center" } else { "left" }
     }
 
+    /// Das Format von `id` auf der offenen Seite aufnehmen.
+    pub(in crate::app) fn format_of(&self, id: NodeId) -> FormatOf {
+        FormatOf { page: self.s.map.page_index, id, align: self.auto_align(id) }
+    }
+
     /// Angaben für `format.copyFrom`: Aussehen von `from` auf `id` übertragen.
-    fn format_from(&self, from: NodeId, id: NodeId) -> serde_json::Value {
+    fn format_from(&self, from: FormatOf, id: NodeId) -> serde_json::Value {
         // automatische Astfarben so, wie sie gerade zu sehen sind
-        let palette: Vec<String> = self.theme().branches.iter().map(|&c| crate::theme::to_hex(c)).collect();
-        json!({"id": id, "from": from, "palette": palette, "fromAuto": self.auto_align(from), "toAuto": self.auto_align(id)})
+        let colors = |t: &crate::theme::Theme| t.branches.iter().map(|&c| crate::theme::to_hex(c)).collect::<Vec<String>>();
+        let (here, palette) = (self.s.map.page_index, colors(self.theme()));
+        if from.page == here {
+            return json!({"id": id, "from": from.id, "palette": palette, "fromAuto": self.auto_align(from.id), "toAuto": self.auto_align(id)});
+        }
+        let there = self.s.map.page(from.page).map(|m| colors(self.theme_of(m)));
+        json!({"id": id, "from": from.id, "page": from.page, "palette": palette, "fromPalette": there, "fromAuto": from.align, "toAuto": self.auto_align(id)})
+    }
+
+    fn is_source(&self, from: FormatOf, id: NodeId) -> bool {
+        (from.page, from.id) == (self.s.map.page_index, id)
     }
 
     /// „Format einfügen“: das kopierte Aussehen auf alle ausgewählten Punkte, ein Schritt im Verlauf.
-    pub(in crate::app) fn paste_format(&mut self, from: NodeId) {
-        let ids: Vec<NodeId> = self.targets().into_iter().filter(|&i| i != from).collect();
+    pub(in crate::app) fn paste_format(&mut self, from: FormatOf) {
+        let ids: Vec<NodeId> = self.targets().into_iter().filter(|&i| !self.is_source(from, i)).collect();
         if ids.is_empty() {
             return self.no_change(gates::name_of("format.paste"), OWN_FORMAT);
         }
@@ -159,14 +182,22 @@ impl Mindfrei {
             if !self.painter_sticky {
                 self.painter_from = None;
             }
-            if from == id {
+            if self.is_source(from, id) {
                 self.no_change(gates::name_of("format.painter"), OWN_FORMAT);
             } else {
                 self.exec("format.copyFrom", self.format_from(from, id));
             }
             return true;
         }
-        if let Some(src) = self.link_pick.take() {
+        if let Some((page, src)) = self.link_pick.take() {
+            let here = self.s.map.page_index;
+            if page != here {
+                // zurück zum Punkt mit dem Link, dann steht er vor Augen
+                if self.go_to_page(page, src) && self.exec("node.linkTo", json!({"id": src, "target": id, "page": here})).is_some() {
+                    self.status = crate::i18n::tr("Link zum Punkt gesetzt – ein Klick auf das Link-Zeichen springt hin").into();
+                }
+                return true;
+            }
             if src == id {
                 self.refuse(gates::name_of("node.linkPick"), "Ein Punkt kann nicht auf sich selbst zeigen. Einen anderen Punkt anklicken.");
             } else if self.exec("node.linkTo", json!({"id": src, "target": id})).is_some() {

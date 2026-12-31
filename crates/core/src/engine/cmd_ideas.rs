@@ -143,26 +143,38 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             };
             Ok(json!({}))
         }),
-        cmd!("format.copyFrom", "Format übertragen", ["Start", "Format"], None, "{id|path|find?: Ziel, from: id, palette?: [\"#rrggbb\"] (automatische Astfarben, Standard: Design der Map), fromAuto?/toAuto?: left|center (Ausrichtung ohne eigene Angabe)} – Schriftart, Größe (in Punkt), Fett, Kursiv, Unterstrichen, Durchgestrichen, Zeichenabstand, Ausrichtung, Zeilenabstand, Text-, Ast- und Markierungsfarbe, Rahmen, Füllung, Astlinie, Schatten, Leuchten und Innenrand; Inhalt, Form und Symbole bleiben", always, |s, p| {
+        cmd!("format.copyFrom", "Format übertragen", ["Start", "Format"], None, "{id|path|find?: Ziel, from: id, page?: Seite der Quelle (0-basiert, Standard: die offene; from dort auch als Pfad), palette?: [\"#rrggbb\"] (automatische Astfarben, Standard: Design der Map), fromPalette? (dasselbe für die andere Seite), fromAuto?/toAuto?: left|center (Ausrichtung ohne eigene Angabe)} – Schriftart, Größe (in Punkt), Fett, Kursiv, Unterstrichen, Durchgestrichen, Zeichenabstand, Ausrichtung, Zeilenabstand, Text-, Ast- und Markierungsfarbe, Rahmen, Füllung, Astlinie, Schatten, Leuchten und Innenrand; Inhalt, Form und Symbole bleiben", always, |s, p| {
             let id = s.target(p)?;
-            let from = s.node_ref(p.get("from")).map_err(|e| format!("from: {e}"))?;
-            let palette: Vec<String> = match p.get("palette").and_then(Json::as_array) {
-                Some(a) => a.iter().filter_map(|v| v.as_str().and_then(crate::theme::valid_color)).collect(),
-                None => {
-                    let all = crate::theme::themes();
-                    let name = s.map.style.theme.clone();
-                    let t = all.iter().find(|t| name.as_deref() == Some(t.name)).or(all.first());
-                    t.map(|t| t.branches.iter().map(|&c| crate::theme::to_hex(c)).collect()).unwrap_or_default()
-                }
+            let named = |m: &Map| -> Vec<String> {
+                let all = crate::theme::themes();
+                let t = all.iter().find(|t| m.style.theme.as_deref() == Some(t.name)).or(all.first());
+                t.map(|t| t.branches.iter().map(|&c| crate::theme::to_hex(c)).collect()).unwrap_or_default()
             };
+            let colors = |key: &str| p.get(key).and_then(Json::as_array).map(|a| a.iter().filter_map(|v| v.as_str().and_then(crate::theme::valid_color)).collect::<Vec<_>>());
+            let palette = colors("palette").unwrap_or_else(|| named(&s.map));
             let auto = [str_param(p, "fromAuto"), str_param(p, "toAuto")];
-            copy_format(&mut s.map, from, id, &palette, auto);
+            if let Some((page, from)) = s.other_page_ref(p, "from")? {
+                let look = s.map.page(page).map(|m| Painted::of(m, from, &colors("fromPalette").unwrap_or_else(|| named(m)))).ok_or_else(|| format!("Seite {page} gibt es nicht"))?;
+                look.give(&mut s.map, id, &palette, auto);
+            } else {
+                let from = s.node_ref(p.get("from")).map_err(|e| format!("from: {e}"))?;
+                copy_format(&mut s.map, from, id, &palette, auto);
+            }
             Ok(json!({}))
         }),
-        cmd!("node.linkTo", "Link zu Punkt", ["Einfügen", "Link"], None, "{id|path|find?: Quelle, target: id|path}", always, |s, p| {
+        cmd!("node.linkTo", "Link zu Punkt", ["Einfügen", "Link"], None, "{id|path|find?: Quelle, target: id|path, page?: Seite des Ziels (0-basiert, Standard: die offene)}", always, |s, p| {
             let id = s.target(p)?;
-            let t = s.node_ref(p.get("target")).map_err(|e| format!("target: {e}"))?;
-            let uid = s.map.ensure_uid(t);
+            let uid = if let Some((page, t)) = s.other_page_ref(p, "target")? {
+                // hat die eigene Seite dieselbe Kennung (kopierte Seite), führte der Link dorthin
+                let uid = s.map.page_mut(page).ok_or_else(|| format!("Seite {page} gibt es nicht"))?.ensure_uid(t);
+                if crate::slides::node_of(&s.map, &uid).is_some() {
+                    return Err("Der Punkt steht auf beiden Seiten: Ein Link führte zum Punkt dieser Seite".into());
+                }
+                uid
+            } else {
+                let t = s.node_ref(p.get("target")).map_err(|e| format!("target: {e}"))?;
+                s.map.ensure_uid(t)
+            };
             s.map.nodes[id].link = Some(format!("#{uid}"));
             Ok(json!({"link": format!("#{uid}")}))
         }),

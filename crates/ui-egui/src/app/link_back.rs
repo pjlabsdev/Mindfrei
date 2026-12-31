@@ -43,6 +43,13 @@ impl Mindfrei {
         self.places.0.push(p);
     }
 
+    /// Nach dem Blättern gelten die gemerkten Stellen weiter, die Mindmap ist dieselbe.
+    pub(super) fn same_document(&mut self, before: u32) {
+        for p in self.places.0.iter_mut().filter(|p| p.document == before) {
+            p.document = self.document;
+        }
+    }
+
     pub(super) fn can_go_back(&self) -> bool {
         self.places.0.iter().any(|p| p.document == self.document)
     }
@@ -111,6 +118,76 @@ mod tests {
         assert_eq!(shown(&m, &format!("#{far}")), "→ Fern (Zweite)");
         assert_eq!(shown(&m, "#fort"), "→ (fehlt)");
         assert_eq!(shown(&m, "https://example.org/#a"), "https://example.org/#a");
+    }
+
+    /// „Link zu Punkt“ wartet, während man die Seite wechselt, und kehrt danach zum Punkt mit dem Link zurück.
+    #[test]
+    fn a_link_may_lead_to_another_page() {
+        let mut p = surfaces::start(|_| {});
+        let from = 3;
+        p.app.run_page("page.add", json!({"title": "Zweite"}));
+        let to = p.app.s.map.add_child(0, "Fern");
+        p.app.run_page("page.switch", json!({"index": 0}));
+        p.app.go_to(from);
+        p.app.run("node.linkPick");
+        p.app.run_page("page.switch", json!({"index": 1}));
+        p.frame(vec![]);
+        assert_eq!(p.app.link_pick, Some((0, from)));
+        let steps = p.app.s.undo.len();
+        assert!(p.app.pick_click(to));
+        assert_eq!((p.app.s.map.page_index, p.app.s.sel, p.app.link_pick), (0, from, None));
+        let l = p.app.s.map.nodes[from].link.clone().unwrap();
+        assert_eq!(shown(&p.app.s.map, &l), "→ Fern (Zweite)");
+        assert_eq!(p.app.s.undo.len(), steps + 1);
+        // andere Änderungen an den Seiten beenden die Wahl
+        p.app.run("node.linkPick");
+        p.app.run_page("page.add", json!({"title": "Dritte"}));
+        assert_eq!(p.app.link_pick, None);
+    }
+
+    /// Wer nach einem Link blättert, kommt trotzdem zurück.
+    #[test]
+    fn back_survives_turning_pages() {
+        let mut p = surfaces::start(|_| {});
+        p.app.run_page("page.add", json!({"title": "Zweite"}));
+        p.app.run_page("page.switch", json!({"index": 0}));
+        p.app.go_to(3);
+        p.app.leave_for_link();
+        p.app.run_page("page.switch", json!({"index": 1}));
+        p.app.go_back();
+        assert_eq!((p.app.s.map.page_index, p.app.s.sel), (0, 3));
+    }
+
+    /// Pinsel und kopiertes Format reichen wie in Word über die Seite hinaus.
+    #[test]
+    fn a_format_reaches_other_pages() {
+        let mut p = surfaces::start(|_| {});
+        let from = 3;
+        p.app.exec("node.set", json!({"id": from, "background": "#ffcc00"}));
+        p.app.exec("node.font", json!({"id": from, "italic": true}));
+        p.app.go_to(from);
+        p.app.run("format.copy");
+        p.app.run("format.painterMulti");
+        p.app.run_page("page.add", json!({"title": "Zweite"}));
+        assert!(p.app.format_clip.is_none() && p.app.painter_from.is_none(), "eine neue Seite verschiebt die Nummern");
+        let to = [p.app.s.map.add_child(0, "Eins"), p.app.s.map.add_child(0, "Zwei"), p.app.s.map.add_child(0, "Drei")];
+        p.app.run_page("page.switch", json!({"index": 0}));
+        p.app.go_to(from);
+        p.app.run("format.copy");
+        p.app.run("format.painterMulti");
+        p.app.run_page("page.switch", json!({"index": 1}));
+        p.frame(vec![]);
+        assert!(p.app.pick_click(to[0]) && p.app.pick_click(to[1]));
+        p.app.painter_from = None;
+        p.app.go_to(to[2]);
+        p.app.run("format.paste");
+        for id in to {
+            let n = &p.app.s.map.nodes[id];
+            assert_eq!((n.background.as_deref(), n.italic), (Some("#ffcc00"), true), "{}", n.text);
+        }
+        // zurück auf der ersten Seite gilt derselbe Punkt wieder als Quelle
+        p.app.run_page("page.switch", json!({"index": 0}));
+        assert_eq!(p.app.format_clip.map(|f| (f.page, f.id)), Some((0, from)));
     }
 
     #[test]

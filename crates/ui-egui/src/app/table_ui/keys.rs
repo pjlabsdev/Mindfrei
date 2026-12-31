@@ -39,7 +39,7 @@ impl Mindfrei {
         }
         // wie in Word: gibt es nichts wiederherzustellen, noch einmal der letzte Schritt
         let again = consume(cmd, Key::Y);
-        if again && !(self.s.redo.is_empty() && self.s.last_step().is_some()) {
+        if again && !(self.s.redo.is_empty() && self.s.repeats()) {
             return self.redo();
         }
         if again || consume(Modifiers::NONE, Key::F4) {

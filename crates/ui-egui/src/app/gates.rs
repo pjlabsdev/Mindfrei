@@ -143,7 +143,7 @@ impl Mindfrei {
             "view.miniBarFold" => gate(self.mini_toolbar, MINI_OFF),
             "view.miniBarHome" => gate(self.mini_toolbar, MINI_OFF).and(self.beh.mini.place.is_some(), MINI_HOME),
             "edit.undo" => gate(!self.s.undo.is_empty(), "Es gibt nichts rückgängig zu machen"),
-            "edit.repeat" => gate(self.s.last_step().is_some(), "Es gibt noch keinen Schritt, der sich wiederholen lässt"),
+            "edit.repeat" => gate(self.s.repeats(), "Es gibt noch keinen Schritt, der sich wiederholen lässt"),
             "edit.redo" => gate(!self.s.redo.is_empty(), "Es gibt nichts zu wiederholen"),
             "edit.cut" => gate(!centre || self.cell_cursor().is_some(), "Das zentrale Thema lässt sich nicht ausschneiden"),
             "node.delete" => gate(!centre || relation, "Das zentrale Thema lässt sich nicht löschen"),

@@ -263,6 +263,7 @@ impl Mindfrei {
             ring: Default::default(),
             outline_slots: Default::default(),
             outline_drag: None,
+            page_drag: None,
             open_fit: true,
             applied_anim: None,
             language,
@@ -384,7 +385,12 @@ impl Mindfrei {
 
     /// Farbthema der Map: das Design der Datei, sonst passend zur Arbeitsfläche (hell/dunkel).
     pub(super) fn theme(&self) -> &Theme {
-        if let Some(n) = &self.s.map.style.theme {
+        self.theme_of(&self.s.map)
+    }
+
+    /// Farbthema einer beliebigen Seite.
+    pub(super) fn theme_of(&self, map: &crate::model::Map) -> &Theme {
+        if let Some(n) = &map.style.theme {
             if let Some(t) = self.themes.iter().find(|t| t.name == *n) {
                 return t;
             }

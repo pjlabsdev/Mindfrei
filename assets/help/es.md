@@ -152,7 +152,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 - `⌘V` pega imágenes del portapapeles, por ejemplo una captura de pantalla, en el tema seleccionado. Si ya tiene una imagen, se crea un nuevo subtema. Los archivos de imagen copiados en el Finder, el Explorador o un gestor de archivos también se pegan como imágenes; si son varios, cada uno recibe su propio subtema.
 - `⇧⌘D` duplica el tema con su rama.
 - `⌘D` o `⇧⌘F` abre la ventana **Fuente**, como en Word. En Windows y Linux, `Ctrl+M` baja el tema un nivel y `Ctrl+Mayús+M` lo sube; en el Mac, `⌘M` minimiza la ventana en el Dock.
-- **Copiar formato** (Inicio › Portapapeles, `⇧⌘C` y `⇧⌘V`): toma el formato de un tema y lo aplica a otros. Un doble clic en el pincel lo mantiene activo para varios destinos. **Establecer como formato predeterminado** (clic derecho en el tema) da este formato a todos los temas nuevos, en este mapa y en los mapas nuevos.
+- **Copiar formato** (Inicio › Portapapeles, `⇧⌘C` y `⇧⌘V`): toma el formato de un tema y lo aplica a otros. Un doble clic en el pincel lo mantiene activo para varios destinos. Ambos funcionan también entre las páginas del mapa. **Establecer como formato predeterminado** (clic derecho en el tema) da este formato a todos los temas nuevos, en este mapa y en los mapas nuevos.
 
 ## Eliminar, deshacer, bloquear
 
@@ -218,7 +218,7 @@ Un tema lleva más que su texto. Todo lo que sigue está en la pestaña **Insert
 ## Enlace y adjunto
 
 - **Enlace** guarda una dirección web o un archivo. Un clic en el símbolo de cadena detrás del texto (o `Alt`-clic en el tema) lo abre, igual que **Abrir enlace** en el menú contextual. Allí están también **Editar enlace**, **Copiar enlace** y **Quitar enlace**; quitar vale para todos los temas seleccionados. Basta con `www.ejemplo.es`; Mindfrei añade `https://`. `⌘K` inserta un enlace. Si un enlace lleva a un programa en lugar de a un documento, Mindfrei pregunta antes de iniciarlo.
-- **Enlace a tema** (en Contenido › Más) apunta a otro tema del mapa: después haga clic en el tema de destino. Un clic en el enlace salta allí.
+- **Enlace a tema** (en Contenido › Más) apunta a otro tema del mapa: después haga clic en el tema de destino. Un clic en el enlace salta allí. El destino también puede estar en otra página: basta con cambiar de página entretanto.
 - **Enlaces en ambos sentidos** (en Contenido › Más) conecta dos temas entre sí.
 - **Atrás** (pestaña Datos, `Alt+←`) regresa al punto de partida tras seguir un enlace. **Enlaces entrantes** enumera todos los enlaces y relaciones que apuntan al tema seleccionado.
 - **Adjunto** (en Contenido › Más) guarda un archivo dentro del archivo del mapa, para que viaje con él.
@@ -522,9 +522,9 @@ La pestaña **Diapositivas** convierte el mapa en una presentación.
 
 # Páginas {#seiten}
 
-Un archivo de mapa puede contener varias **páginas**, cada una con su propio mapa, como las hojas de una hoja de cálculo. Las pestañas de página están abajo, en la barra de estado.
+Un archivo de mapa puede contener varias **páginas**, cada una con su propio mapa, como las hojas de una hoja de cálculo. Las pestañas de página están abajo, en la barra de estado. Al cambiar de página, cada una queda como la dejó: zoom, posición y tema seleccionado.
 
-- Un clic en una pestaña muestra la página, un doble clic le cambia el nombre.
+- Un clic en una pestaña muestra la página, un doble clic le cambia el nombre. Arrastre una pestaña con el ratón para mover la página.
 - El signo más añade una página nueva.
 - Un clic derecho ofrece: cambiar nombre, copiar página, mover a la izquierda o a la derecha, eliminar página.
 - Al exportar e imprimir elige en **Páginas** la página **actual**, **todas** o páginas sueltas. Las imágenes y SVG dan un archivo por página; PDF, Word, Excel, PowerPoint, XMind y los formatos de texto reúnen las páginas en un archivo.

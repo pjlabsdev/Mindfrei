@@ -27,6 +27,36 @@ fn column_param(cmd: &str) -> Option<&'static str> {
     }
 }
 
+/// Befehle, deren anderes Thema auf der Seite `page` liegen darf.
+pub(super) fn reaches_pages(cmd: &str) -> bool {
+    matches!(cmd, "format.copyFrom" | "node.linkTo")
+}
+
+/// Nennt der Schritt außer seinem Ziel noch ein Thema oder eine Beziehung?
+pub(super) fn names_topic(step: &Step) -> bool {
+    let Some(o) = step.params.as_object() else { return false };
+    let names = topic_params(&step.cmd).iter().copied().chain(column_param(&step.cmd)).any(|k| o.get(k).is_some_and(|v| !v.is_null()));
+    names || names_arrows(&step.cmd, o)
+}
+
+/// Der Schritt von Seite `page` für eine andere Seite: Was dort ein Thema nennt, meint weiter das alte.
+/// `None`, wenn der Befehl keine andere Seite kennt.
+pub(super) fn for_other_page(step: &Step, page: usize) -> Option<Step> {
+    let names = names_topic(step);
+    let mut step = step.clone();
+    if let Some(o) = step.params.as_object_mut() {
+        if names {
+            if !reaches_pages(&step.cmd) {
+                return None;
+            }
+            if o.get("page").is_none_or(Json::is_null) {
+                o.insert("page".into(), json!(page));
+            }
+        }
+    }
+    Some(step)
+}
+
 /// Nennen `index` und `indices` Beziehungen der Map?
 fn names_arrows(cmd: &str, o: &Params) -> bool {
     cmd.starts_with("arrow.") || cmd == "text.format" && o.get("part").and_then(Json::as_str) == Some("arrow")
@@ -74,8 +104,21 @@ pub(super) fn to_ways(map: &Map, cmd: &str, focus: NodeId, o: &mut Params) {
             *v = json!({"at": Way::between(map, focus, n)});
         }
     };
-    for key in topic_params(cmd) {
-        o.get_mut(*key).into_iter().for_each(way);
+    // auf einer anderen Seite führt kein Weg dorthin: der Pfad ab ihrem zentralen Thema
+    let other = reaches_pages(cmd).then(|| o.get("page").and_then(number)).flatten();
+    if other == Some(map.page_index) {
+        o.remove("page");
+    }
+    if let Some(m) = other.filter(|&j| j != map.page_index).and_then(|j| map.page(j)) {
+        for v in topic_params(cmd).iter().filter_map(|key| o.get_mut(*key).cloned().map(|v| (*key, v))).collect::<Vec<_>>() {
+            if let Some(n) = number(&v.1).filter(|&n| m.nodes.get(n).is_some_and(|n| n.alive)) {
+                o.insert(v.0.into(), json!(m.path_of(n)));
+            }
+        }
+    } else {
+        for key in topic_params(cmd) {
+            o.get_mut(*key).into_iter().for_each(way);
+        }
     }
     list(o, "ids").for_each(way);
     if let Some(v) = column_param(cmd).and_then(|key| o.get_mut(key)) {
