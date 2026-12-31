@@ -167,7 +167,7 @@ impl Mindfrei {
             }
             if consume(cmd, Key::Y) {
                 // wie in Word: gibt es nichts wiederherzustellen, noch einmal der letzte Schritt
-                if self.s.redo.is_empty() && self.s.last_step().is_some() {
+                if self.s.redo.is_empty() && self.s.repeats() {
                     self.run("edit.repeat");
                 } else {
                     self.redo();

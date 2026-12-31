@@ -69,7 +69,28 @@ fn what_fails_leaves_everything_as_it_was() {
     let before = s.map.clone();
     assert!(s.execute("edit.repeat", json!({"ids": [b, c]})).is_err());
     assert_eq!(s.map, before);
-    // auf einer anderen Seite gelten die Nummern nicht
-    run(&mut s, "page.add", json!({}));
-    assert!(s.execute("edit.repeat", json!({})).is_err());
+}
+
+/// F4 gilt überall in der Datei; ein genanntes Thema bleibt das auf seiner Seite.
+#[test]
+fn a_step_repeats_on_another_page() {
+    let (mut s, [a, b, _]) = plan();
+    run(&mut s, "page.add", json!({"title": "Zweite"}));
+    let far = s.map.add_child(0, "Fern");
+    run(&mut s, "page.switch", json!({"index": 0}));
+    run(&mut s, "node.font", json!({"id": a, "italic": true}));
+    run(&mut s, "page.switch", json!({"index": 1}));
+    run(&mut s, "edit.repeat", json!({"id": far}));
+    assert!(s.map.nodes[far].italic);
+    run(&mut s, "page.switch", json!({"index": 0}));
+    run(&mut s, "node.set", json!({"id": a, "background": "#ffcc00"}));
+    run(&mut s, "format.copyFrom", json!({"id": b, "from": a}));
+    run(&mut s, "page.switch", json!({"index": 1}));
+    run(&mut s, "edit.repeat", json!({"id": far}));
+    assert_eq!(s.map.nodes[far].background.as_deref(), Some("#ffcc00"));
+    // ein neues Elternthema gibt es dort nicht
+    run(&mut s, "page.switch", json!({"index": 0}));
+    run(&mut s, "node.reparent", json!({"id": b, "parent": a}));
+    run(&mut s, "page.switch", json!({"index": 1}));
+    assert!(s.execute("edit.repeat", json!({"id": far})).is_err());
 }

@@ -59,8 +59,18 @@ fn step(cmd: &str, params: &Json) -> Option<Step> {
 
 impl Session {
     /// Der Schritt, den `edit.repeat` wiederholt.
-    pub fn last_step(&self) -> Option<&Last> {
-        self.last.as_ref().filter(|l| l.page == self.map.page_index)
+    fn last_step(&self) -> Option<Last> {
+        let last = self.last.as_ref()?;
+        if last.page == self.map.page_index {
+            return Some(last.clone());
+        }
+        let steps = last.steps.iter().map(|s| refs::for_other_page(s, last.page)).collect::<Option<Vec<_>>>()?;
+        Some(Last { steps, made: None, page: self.map.page_index })
+    }
+
+    /// Gibt es einen Schritt, der sich hier wiederholen lässt? In jedem Bild gefragt, daher ohne Kopie.
+    pub fn repeats(&self) -> bool {
+        self.last.as_ref().is_some_and(|l| l.page == self.map.page_index || l.steps.iter().all(|s| refs::reaches_pages(&s.cmd) || !refs::names_topic(s)))
     }
 
     /// Führt `run` als einen Schritt aus und merkt ihn sich, wenn er gelang. Was er selbst aufruft,
@@ -82,8 +92,13 @@ impl Session {
         let nodes = self.map.nodes.len();
         let skip = names.iter().any(|n| crate::track::is_no_edit(n));
         self.noting = true;
+        let pages = (self.map.page_index, self.map.page_count());
         let out = self.tracked_step(skip, run);
         self.noting = false;
+        // neue, gelöschte oder verschobene Seiten: Ein genanntes Thema läge jetzt woanders
+        if out.is_ok() && names.iter().any(|n| matches!(*n, "page.add" | "page.delete" | "page.move")) || pages.1 != self.map.page_count() {
+            self.last = self.last.take().filter(|l| l.steps.iter().all(|s| !refs::names_topic(s)));
+        }
         if out.is_ok() && ids.len() > 1 && found.len() > 1 {
             // jedes Thema bekam etwas anderes: Daraus wird für ein weiteres nichts Sinnvolles
             self.last = None;
@@ -96,7 +111,8 @@ impl Session {
     /// Text oder Wert, den die Oberfläche ohne Befehl eingetragen hat.
     pub(super) fn note_typed(&mut self, cmd: &str, id: NodeId, params: &Json) {
         let Some(new) = step(cmd, params).filter(|_| !self.noting) else { return };
-        match self.last.as_mut().filter(|l| l.made == Some(id)) {
+        let page = self.map.page_index;
+        match self.last.as_mut().filter(|l| l.made == Some(id) && l.page == page) {
             Some(l) => {
                 l.steps.retain(|s| s.cmd != new.cmd);
                 l.steps.push(new);
@@ -111,7 +127,7 @@ pub(super) fn spec() -> CommandSpec {
         if s.recorder.is_some() {
             return Err("Während der Aufnahme eines Makros lässt sich kein Schritt wiederholen".into());
         }
-        let last = s.last_step().cloned().ok_or(NOTHING)?;
+        let last = s.last_step().ok_or(NOTHING)?;
         let starts = match p.get("ids").and_then(Json::as_array) {
             Some(list) => list.iter().map(|v| s.node_ref(Some(v))).collect::<Result<Vec<_>>>()?,
             None => vec![s.target(p)?],
@@ -143,7 +159,7 @@ pub(super) fn spec() -> CommandSpec {
 const NOTHING: &str = "Es gibt noch keinen Schritt, der sich wiederholen lässt";
 
 fn can_repeat(s: &Session, _: NodeId) -> Result<()> {
-    if s.last_step().is_some() { Ok(()) } else { Err(NOTHING.into()) }
+    if s.repeats() { Ok(()) } else { Err(NOTHING.into()) }
 }
 
 #[cfg(test)]
