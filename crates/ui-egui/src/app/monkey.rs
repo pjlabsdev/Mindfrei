@@ -48,10 +48,40 @@ fn sample() -> Map {
     m
 }
 
+/// Drei Seiten, offen ist die erste: Dieselben Nummern meinen auf jeder andere Punkte.
+fn paged() -> Session {
+    let mut s = Session::new(sample());
+    s.execute("page.add", json!({"title": "Kopie"})).unwrap();
+    let mut second = sample();
+    std::mem::swap(&mut second.pages, &mut s.map.pages);
+    second.page_index = s.map.page_index;
+    second.nodes[1].text = "Nur hier".into();
+    s.map = second;
+    s.execute("page.add", json!({"title": "Klein"})).unwrap();
+    for t in ["eins", "zwei"] {
+        s.execute("node.addChild", json!({"id": 0, "text": t})).unwrap();
+    }
+    s.execute("page.switch", json!({"index": 0})).unwrap();
+    let to = s.map.page_mut(1).unwrap().ensure_uid(1);
+    s.map.nodes[2].link = Some(format!("#{to}"));
+    Session::new(s.map)
+}
+
 /// Der Inhalt, wie er gespeichert würde. Ohne eigenen Schritt gehen Aufklappen (auch durch die Suche) und
 /// das Einschalten der Nachverfolgung. Speichern gibt jedem Punkt eine Kennung, die danach bleibt.
 fn plain(m: &Map) -> String {
     let mut m = m.clone();
+    if !m.pages.is_empty() {
+        // welche Seite offen ist, gehört zu keinem Schritt
+        let mut s = Session::new(m);
+        s.execute("page.switch", json!({"index": 0})).unwrap();
+        m = s.map;
+        for p in &mut m.pages {
+            for (i, n) in p.map.nodes.iter_mut().enumerate() {
+                n.uid = format!("ID_{i}");
+            }
+        }
+    }
     for (i, n) in m.nodes.iter_mut().enumerate() {
         // Beziehungen nennen ihr Ziel mit der Kennung
         n.uid = format!("ID_{i}");
@@ -153,9 +183,10 @@ fn run(seed: u64, steps: usize) {
     app.beh.dev.on = seed.is_multiple_of(2);
     // in zwei von drei Läufen werden Änderungen nachverfolgt, wechselnd angezeigt
     let start = || {
-        let mut m = sample();
-        m.set_tracking(!seed.is_multiple_of(3));
-        Session::new(m)
+        // jeder zweite Lauf mit mehreren Seiten
+        let mut s = if seed % 4 < 2 { paged() } else { Session::new(sample()) };
+        s.map.set_tracking(!seed.is_multiple_of(3));
+        s
     };
     app.s = start();
     let (mut first, mut pushed) = (plain(&app.s.map), 0);
@@ -178,6 +209,9 @@ fn run(seed: u64, steps: usize) {
                 (first, pushed) = (plain(&app.s.map), 0);
             }
             app.run(r.of(VIEWS));
+            if r.next(2) == 0 && app.s.map.page_count() > 1 {
+                app.run(r.of(&["page.next", "page.prev"]));
+            }
             // die Bereiche daneben zeigen auf Punkte, die der nächste Schritt vielleicht wegnimmt
             for _ in 0..r.next(3) {
                 app.run(r.of(PANES));
