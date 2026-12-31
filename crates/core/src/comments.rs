@@ -201,13 +201,16 @@ pub fn specs() -> Vec<CommandSpec> {
             }
             Ok(json!({"removed": gone}))
         }),
-        cmd!(query "inspect.comments", "Kommentare auflisten", ["Überprüfen", "Kommentare"], None, "{resolved?: bool (nur aufgelöste bzw. nur offene Threads)} – alle Kommentare der Seite mit Punkt (id, path), index (für node.commentSet, node.commentResolve, node.commentRemove und replyTo), thread (index des ersten Kommentars im Thread), reply (Antwort), resolved, author, date und text", always, |s, p| {
+        cmd!(query "inspect.comments", "Kommentare auflisten", ["Überprüfen", "Kommentare"], None, "{resolved?: bool (nur aufgelöste bzw. nur offene Threads), allPages?: bool (alle Seiten der Datei)} – alle Kommentare der offenen Seite mit page (0-basiert), Punkt (id, path), index (für node.commentSet, node.commentResolve, node.commentRemove und replyTo), thread (index des ersten Kommentars im Thread), reply (Antwort), resolved, author, date und text", always, |s, p| {
             let only = p.get("resolved").and_then(Json::as_bool);
             let mut out = Vec::new();
-            for t in s.map.all_threads().iter().filter(|t| only.is_none_or(|r| r == t.resolved())) {
-                let path = s.path_of(t.id);
-                for (i, c) in t.entries.iter().enumerate() {
-                    out.push(json!({"id": t.id, "path": path, "index": t.index + i, "thread": t.index, "reply": c.reply, "resolved": t.resolved(), "author": c.author, "date": c.date, "text": c.text}));
+            let all = p.get("allPages").and_then(Json::as_bool).unwrap_or(false);
+            for (page, m) in s.map.page_range(all).filter_map(|j| Some((j, s.map.page(j)?))) {
+                for t in m.all_threads().iter().filter(|t| only.is_none_or(|r| r == t.resolved())) {
+                    let path = m.path_of(t.id);
+                    for (i, c) in t.entries.iter().enumerate() {
+                        out.push(json!({"page": page, "id": t.id, "path": path, "index": t.index + i, "thread": t.index, "reply": c.reply, "resolved": t.resolved(), "author": c.author, "date": c.date, "text": c.text}));
+                    }
                 }
             }
             Ok(json!(out))

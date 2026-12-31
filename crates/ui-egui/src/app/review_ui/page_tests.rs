@@ -121,3 +121,46 @@ fn words_are_counted_on_all_pages_or_on_this_one() {
     assert_eq!(number(&mut p).0, "Statistik (Ganze Map):");
     assert!(!texts(&mut p).iter().any(|t| t == "Alle Seiten"));
 }
+
+/// Kommentare auf der ersten und dritten Seite, offen ist die leere zweite.
+#[test]
+fn next_comment_continues_on_other_pages() {
+    let mut p = probe();
+    for (page, text) in [(0, "eins"), (2, "drei"), (2, "vier")] {
+        p.app.exec("page.switch", json!({"index": page}));
+        p.app.exec("node.comment", json!({"id": if text == "vier" { 2 } else { 1 }, "text": text}));
+    }
+    p.app.exec("page.switch", json!({"index": 1}));
+    assert!(p.app.gate("comment.next").open());
+    assert_eq!(p.app.gate("comment.deleteAll").reason(), Some("Auf dieser Seite gibt es keine Kommentare, nur auf anderen"));
+    let mut way = Vec::new();
+    for id in ["comment.next", "comment.next", "comment.next", "comment.next", "comment.prev", "comment.prev", "comment.prev"] {
+        p.app.run(id);
+        way.push((p.app.s.map.page_index, p.app.s.sel));
+        assert_eq!(p.app.review.comment, Some((p.app.s.sel, 0)));
+    }
+    assert_eq!(way, [(2, 1), (2, 2), (0, 1), (2, 1), (0, 1), (2, 2), (2, 1)]);
+}
+
+/// Annehmen führt durch alle Seiten, bis keine Änderung mehr offen ist.
+#[test]
+fn accepting_changes_goes_through_all_pages() {
+    let mut p = probe();
+    p.app.exec("track.set", json!({"on": true}));
+    for page in [0, 2] {
+        p.app.exec("page.switch", json!({"index": page}));
+        p.app.exec("node.addChild", json!({"id": 0, "text": "neu"}));
+    }
+    p.app.exec("page.switch", json!({"index": 1}));
+    p.app.multi.clear();
+    let here = |p: &Probe| (p.app.s.map.page_index, p.app.s.map.nodes[p.app.s.sel].text.clone());
+    p.app.run("track.next");
+    assert_eq!(here(&p), (2, "neu".into()));
+    p.app.run("track.next");
+    assert_eq!(here(&p), (0, "neu".into()));
+    p.app.run("track.accept");
+    assert_eq!(here(&p), (2, "neu".into()));
+    p.app.run("track.accept");
+    assert_eq!(p.app.status, "Keine offenen Änderungen mehr");
+    assert!(!p.app.gate("track.next").open());
+}

@@ -185,6 +185,12 @@ impl Mindfrei {
         there
     }
 
+    /// Die nächste (oder vorige) andere Seite, auf der es `has` gibt; nach der letzten geht es vorn weiter.
+    pub(super) fn page_with(&self, forward: bool, has: impl Fn(&Map) -> bool) -> Option<usize> {
+        let (here, n) = (self.s.map.page_index, self.s.map.page_count());
+        (1..n).map(|d| (here + if forward { d } else { n - d }) % n).find(|&j| self.s.map.page(j).is_some_and(&has))
+    }
+
     /// Kästchen „Alle Seiten“; eine Datei mit nur einer Seite braucht es nicht. `true`: umgeschaltet.
     pub(super) fn every_page_box(&mut self, ui: &mut egui::Ui) -> bool {
         use super::syslook::SysUi as _;

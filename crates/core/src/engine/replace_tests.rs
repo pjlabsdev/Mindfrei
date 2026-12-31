@@ -156,3 +156,24 @@ fn all_pages_are_searched_counted_and_changed_in_one_step() {
     s.execute("spell.ignore", json!({"word": "Zug", "remove": true})).unwrap();
     assert!(crate::spell::ignored(&s.map).is_empty());
 }
+
+/// Mit „Änderungen nachverfolgen“ steht auch auf den anderen Seiten, was ersetzt wurde.
+#[test]
+fn replacing_on_other_pages_is_tracked() {
+    let mut s = three_pages();
+    s.author = "Kim".into();
+    s.execute("track.set", json!({"on": true})).unwrap();
+    s.execute("edit.replace", json!({"find": "Rad", "replace": "Boot", "allPages": true})).unwrap();
+    let marks: Vec<usize> = s.map.page_range(true).map(|j| s.map.page(j).unwrap().changes().len()).collect();
+    assert_eq!((marks, s.map.changes_elsewhere()), (vec![1, 1, 0], 1));
+    s.execute("track.rejectAll", json!({})).unwrap();
+    assert_eq!(s.map.page(0).unwrap().nodes[0].text, "Rad eins");
+    assert_eq!(s.map.page(1).unwrap().nodes[0].text, "Rad Zweite Rad");
+    // die offene Seite ist unberührt, eine andere nicht
+    s.execute("edit.replace", json!({"find": "eins", "replace": "zwei", "allPages": true})).unwrap();
+    assert_eq!((s.map.has_changes(), s.map.changes_elsewhere()), (false, 1));
+    s.execute("node.comment", json!({"id": 0, "text": "hier"})).unwrap();
+    s.execute("page.switch", json!({"index": 0})).unwrap();
+    assert_eq!(s.execute("inspect.comments", json!({})).unwrap(), json!([]));
+    assert_eq!(s.execute("inspect.comments", json!({"allPages": true})).unwrap()[0]["page"], 1);
+}

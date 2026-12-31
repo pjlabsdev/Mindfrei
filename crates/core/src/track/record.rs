@@ -36,7 +36,15 @@ impl Session {
         let Some(old) = self.tracked.take().filter(|t| self.same_document(t)) else { return self.tracked = Some(self.map.clone()) };
         if old != self.map {
             let author = self.track_name();
-            record(&old, &mut self.map, &Stamp { author, date: crate::comments::now() }, self.sel);
+            let by = Stamp { author, date: crate::comments::now() };
+            record(&old, &mut self.map, &by, self.sel);
+            // „Alle Seiten“: Ersetzen ändert auch, was nicht zu sehen ist
+            for (was, now) in old.pages.iter().zip(&mut self.map.pages).map(|(a, b)| (&a.map, &mut b.map)) {
+                if was.root == now.root && was.nodes.len() <= now.nodes.len() && was != now {
+                    let root = now.root;
+                    record(was, now, &by, root);
+                }
+            }
             return self.tracked = Some(self.map.clone());
         }
         self.tracked = Some(old);
