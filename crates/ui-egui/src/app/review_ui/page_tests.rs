@@ -182,6 +182,29 @@ fn turning_the_page_refreshes_what_was_counted() {
     assert_eq!(at(&p), (1, "vier Wörter stehen hier".to_string()));
 }
 
+/// Ein Sprung auf eine andere Seite lässt nichts Angefangenes und keine Auswahl der alten liegen.
+#[test]
+fn a_jump_leaves_nothing_behind() {
+    let mut p = probe();
+    p.app.exec("page.switch", json!({"index": 0}));
+    let uid = p.app.s.map.ensure_uid(1);
+    p.app.exec("page.switch", json!({"index": 1}));
+    let write = |p: &mut Probe, id: usize| {
+        p.app.s.sel = id;
+        p.app.run("node.commentEdit");
+        p.app.review.set_draft(&p.app.s.map, id, draft::Slot::New, "halb fertig".into());
+        p.app.multi.insert(2);
+    };
+    let comments = |p: &Probe, page: usize| p.app.s.map.page(page).unwrap().all_threads().len();
+    write(&mut p, 1);
+    assert!(p.app.jump_to_uid(&uid) && p.app.multi.is_empty());
+    assert_eq!((at(&p).0, comments(&p, 0), comments(&p, 1)), (0, 0, 1));
+    write(&mut p, 1);
+    p.app.go_back();
+    assert!(p.app.multi.is_empty());
+    assert_eq!((at(&p).0, comments(&p, 0), comments(&p, 1)), (1, 1, 1));
+}
+
 #[test]
 fn the_lists_name_other_pages_and_lead_there() {
     let mut p = probe();

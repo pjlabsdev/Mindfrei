@@ -165,24 +165,30 @@ impl Mindfrei {
     /// Punkt auf einer beliebigen Seite der Datei zeigen. `false`: Eine offene Eingabe hält die Seite
     /// fest, oder es gibt ihn nicht mehr.
     pub(super) fn go_to_page(&mut self, page: usize, id: NodeId) -> bool {
-        if page != self.s.map.page_index {
-            // offene Eingaben gehören zur bisherigen Seite
-            if !self.commit_document_edits() {
-                return false;
-            }
-            self.post_drafts();
-            if self.exec("page.switch", json!({"index": page})).is_none() {
-                return false;
-            }
-            self.board = Default::default();
-            self.tbl.cur = None;
-            (self.review.balloon, self.review.comment, self.review.change) = (None, None, None);
-        }
-        let there = self.alive(id);
+        let there = self.turn_to(page) && self.alive(id);
         if there {
             self.go_to(id);
         }
         there
+    }
+
+    /// Blättert für einen Sprung zu dieser Seite. `false`: Es gibt sie nicht, oder ein Fenster mit
+    /// angefangenen Eingaben ist noch offen.
+    pub(super) fn turn_to(&mut self, page: usize) -> bool {
+        if page == self.s.map.page_index {
+            return true;
+        }
+        // offene Eingaben gehören zur bisherigen Seite
+        if !self.commit_document_edits() {
+            return false;
+        }
+        self.post_drafts();
+        if self.exec("page.switch", json!({"index": page})).is_none() {
+            return false;
+        }
+        self.board = Default::default();
+        self.tbl.cur = None;
+        true
     }
 
     /// Was `found` auf den anderen Seiten findet: Seite, erster Punkt und Anzahl, ab der nächsten Seite.

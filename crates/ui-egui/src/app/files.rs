@@ -197,6 +197,9 @@ impl Mindfrei {
                 // gemerkte Punkte gehören zur Seite von vorher, hier trüge ein anderer dieselbe Nummer
                 if page_before != (self.s.map.page_index, self.s.map.page_count()) {
                     self.view_root = None;
+                    self.multi.clear();
+                    (self.sel_arrow, self.deselected, self.center_on, self.mini_hidden_for) = (None, None, None, None);
+                    (self.review.balloon, self.review.comment, self.review.change) = (None, None, None);
                     if self.link_from.take().is_some() {
                         self.tell(notice::Kind::Blocked, gates::name_of("arrow.start"), "Eine Beziehung verbindet nur Punkte derselben Seite. Auf eine andere Seite führt „Link zu Punkt“.");
                     }
