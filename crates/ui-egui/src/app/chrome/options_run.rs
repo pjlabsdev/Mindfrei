@@ -16,6 +16,10 @@ impl Mindfrei {
                 self.commit_edit();
                 self.exec(cmd, p.clone());
             }
+            Do::Fit(cmd, p) if *cmd == "view.showLevel" => {
+                self.commit_edit();
+                self.fold_by(cmd, p.clone());
+            }
             Do::Fit(cmd, p) => {
                 self.commit_edit();
                 self.exec(cmd, p.clone());

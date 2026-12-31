@@ -312,7 +312,17 @@ impl Mindfrei {
 
     pub(super) fn set_fold_all(&mut self, folded: bool) {
         self.commit_edit();
-        self.exec(if folded { "view.collapseAll" } else { "view.expandAll" }, json!({}));
+        self.fold_by(if folded { "view.collapseAll" } else { "view.expandAll" }, json!({}));
+    }
+
+    /// Ein Befehl, der viele Äste ein- oder ausklappt. Was danach verschwunden ist, bleibt nicht
+    /// ausgewählt, sonst löschte die nächste Taste es ungesehen.
+    pub(super) fn fold_by(&mut self, cmd: &str, params: serde_json::Value) {
+        let was = (self.s.sel, self.multi.clone());
+        if self.exec(cmd, params).is_some() {
+            (self.s.sel, self.multi) = was;
+            self.leave_folded();
+        }
         self.fit_next = true;
     }
 

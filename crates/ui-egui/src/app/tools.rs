@@ -75,7 +75,16 @@ impl Mindfrei {
         let was = (self.s.sel, self.multi.clone());
         let ids = self.exec(cmd, params).map(|v| ids_of(&v)).unwrap_or_default();
         (self.s.sel, self.multi) = was;
-        self.select_all(id, &ids);
+        if matches!(self.view, View::Map | View::Outline) || ids.is_empty() {
+            return self.select_all(id, &ids);
+        }
+        // Gantt und Tafel zeigen nicht alles: nichts ungesehen auswählen, was die nächste Taste löscht
+        let shown = self.selectable();
+        let seen: Vec<NodeId> = ids.into_iter().filter(|i| shown.contains(i)).collect();
+        if seen.is_empty() {
+            return self.no_change(gates::name_of(id), view_keys::NOTHING_SEEN);
+        }
+        self.select_all(id, &seen);
     }
 
     /// Diese Punkte auswählen und zeigen.

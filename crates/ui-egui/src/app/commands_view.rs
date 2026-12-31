@@ -188,7 +188,7 @@ impl Mindfrei {
             }
             "edit.selectAll" if !matches!(self.view, View::Map | View::Outline) => {
                 if !self.select_shown() {
-                    self.no_change(gates::name_of(id), "Hier ist nichts zu sehen, was sich auswählen lässt");
+                    self.no_change(gates::name_of(id), view_keys::NOTHING_SEEN);
                 }
             }
             "edit.selectAll" => {

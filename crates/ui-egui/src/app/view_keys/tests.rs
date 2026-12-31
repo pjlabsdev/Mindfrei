@@ -406,3 +406,35 @@ fn select_all_takes_only_what_the_view_shows() {
     assert_eq!(r.a.targets().len(), rows);
     assert!(!chosen(&r.a).contains('B'), "ohne Termin nicht im Diagramm: {}", chosen(&r.a));
 }
+
+#[test]
+fn inverting_and_home_leave_unseen_topics_alone() {
+    for view in [View::Gantt, View::Kanban, View::Brainstorm] {
+        let mut r = Rig::new(view);
+        r.a.pick_shown(r.ids[2]);
+        r.a.run("select.invert");
+        let shown = r.a.topics_shown();
+        let got = r.a.targets();
+        assert_eq!(got.len(), shown.len() - 1, "{}", view as u8);
+        assert!(got.iter().all(|i| shown.contains(i)));
+        r.a.run("node.home");
+        assert_eq!(r.a.targets(), [shown[0]], "auch als Befehl");
+    }
+}
+
+#[test]
+fn folding_everything_leaves_nothing_hidden_selected() {
+    for view in [View::Map, View::Outline, View::Kanban] {
+        for id in ["view.collapseAll", "view.level.1"] {
+            let mut r = Rig::new(view);
+            let [open, _, a, b, _, _] = r.ids[..] else { unreachable!() };
+            r.a.pick_shown(a);
+            r.a.multi.insert(b);
+            r.a.run(id);
+            let mut got = r.a.targets();
+            got.sort();
+            // die Karten der Tafel bleiben sichtbar, in der Mindmap geht die Auswahl auf den Ast über
+            assert_eq!(got, if view == View::Kanban { vec![a, b] } else { vec![open] }, "{} {id}", view as u8);
+        }
+    }
+}

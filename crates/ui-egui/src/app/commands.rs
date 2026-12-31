@@ -42,6 +42,11 @@ impl Mindfrei {
                     self.center_on = Some(self.s.sel);
                 }
             }
+            // dort steht das zentrale Thema nicht, siehe `go_to_edge`
+            "node.home" if !matches!(self.view, View::Map | View::Outline) => {
+                self.commit_edit();
+                self.go_to_edge(false);
+            }
             "node.home" => {
                 // zurück zum zentralen Thema (im Fokus: zum Fokuspunkt)
                 self.commit_edit();

@@ -128,7 +128,11 @@ impl Mindfrei {
 
     /// Ausgewählte Punkte, die jetzt in einem eingeklappten stecken, sieht man nicht mehr: Die
     /// Auswahl geht auf den eingeklappten über.
-    fn leave_folded(&mut self) {
+    pub(in crate::app) fn leave_folded(&mut self) {
+        // Gantt und Tafel zeigen Punkte auch, wenn ihr Ast in der Mindmap eingeklappt ist
+        if !matches!(self.view, View::Map | View::Outline) {
+            return;
+        }
         let m = &self.s.map;
         let shown = |mut i: NodeId| {
             let mut at = i;
