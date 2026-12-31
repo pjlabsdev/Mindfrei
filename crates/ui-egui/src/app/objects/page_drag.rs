@@ -89,4 +89,36 @@ mod tests {
         drag(&mut p, three, three + vec2(200.0, -300.0), false);
         assert_eq!(titles(&p), "Drei Zwei Eins");
     }
+
+    /// Die Menütaste an einem anderen Reiter zeigt dessen Seite wie der Rechtsklick; „Nach links“ meint sie.
+    #[test]
+    fn the_menu_key_on_another_tab_shows_its_page() {
+        let key = |key| egui::Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE };
+        let mut p = surfaces::start(|_| {});
+        for t in ["Zwei", "Drei"] {
+            p.app.run_page("page.add", json!({"title": t}));
+        }
+        p.app.run_page("page.rename", json!({"title": "Eins", "index": 0}));
+        p.app.run_page("page.switch", json!({"index": 0}));
+        let at = tab(&mut p, "Drei");
+        let ctx = p.app.ctx.clone().unwrap();
+        let here = |ctx: &egui::Context| ctx.memory(|m| m.focused()).and_then(|id| ctx.viewport(|v| v.prev_pass.widgets.get(id).map(|w| w.rect))).is_some_and(|r| r.width() < 120.0 && r.contains(at));
+        for _ in 0..400 {
+            if here(&ctx) {
+                break;
+            }
+            p.frame(vec![key(Key::Tab)]);
+            p.frame(vec![]);
+        }
+        assert!(here(&ctx), "der Reiter ist mit Tab zu erreichen");
+        p.frame(vec![key(Key::Menu)]);
+        let (_, texts) = p.frames(vec![], 4);
+        assert_eq!(p.app.s.map.page_index, 2);
+        let entry = texts.iter().find(|t| t.1.trim() == "Nach links").expect("das Menü ist offen").0.center();
+        for pressed in [true, false] {
+            p.frame(vec![egui::Event::PointerMoved(entry), egui::Event::PointerButton { pos: entry, button: egui::PointerButton::Primary, pressed, modifiers: Modifiers::NONE }]);
+        }
+        p.frames(vec![], 3);
+        assert_eq!((p.app.s.map.page_titles().join(" ").as_str(), p.app.s.map.page_index), ("Eins Drei Zwei", 1));
+    }
 }

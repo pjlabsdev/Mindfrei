@@ -117,7 +117,7 @@ fn clear_of_pointer(r: &egui::Response) -> f32 {
 
 /// Infotext als Beschreibung für Vorleseprogramme, bei Symbolen ohne Namen auch als Name; wie
 /// `Response::on_hover_text`.
-fn describe(r: &egui::Response, text: &str) {
+pub(super) fn describe(r: &egui::Response, text: &str) {
     if !r.ctx.has_accesskit_node(r.id) {
         return;
     }

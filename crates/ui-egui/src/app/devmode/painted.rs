@@ -9,7 +9,7 @@ pub(super) type Text = (egui::LayerId, Rect, Arc<egui::Galley>);
 
 /// Alle sichtbaren Texte mit Ebene und Lage, in der Reihenfolge, in der sie gezeichnet wurden.
 #[derive(Default, Clone)]
-pub(super) struct Painted(Vec<Text>);
+pub(in crate::app) struct Painted(Vec<Text>);
 
 fn each_text(s: &egui::Shape, f: &mut impl FnMut(Rect, &Arc<egui::Galley>)) {
     match s {
@@ -22,7 +22,7 @@ fn each_text(s: &egui::Shape, f: &mut impl FnMut(Rect, &Arc<egui::Galley>)) {
 impl Painted {
     /// Am Ende eines Bilds aufrufen: Danach gibt egui das Gezeichnete an die Grafikkarte ab. `without`:
     /// das Fenster mit dem Protokoll, in dem jede neue Zeile etwas ändert.
-    pub(super) fn now(ctx: &egui::Context, without: Option<egui::LayerId>) -> Self {
+    pub(in crate::app) fn now(ctx: &egui::Context, without: Option<egui::LayerId>) -> Self {
         let layers: Vec<egui::LayerId> = ctx.memory(|m| m.layer_ids().filter(|l| l.order != egui::Order::Tooltip && Some(*l) != without).collect());
         let mut out = Vec::new();
         ctx.graphics(|g| {
@@ -86,7 +86,7 @@ impl Painted {
     }
 
     /// Texte auf einem Bedienelement; ein langer darf darüber hinausragen.
-    pub(super) fn on(&self, w: &egui::WidgetRect) -> Vec<String> {
+    pub(in crate::app) fn on(&self, w: &egui::WidgetRect) -> Vec<String> {
         let area = w.rect.expand(2.0);
         let there = |r: &Rect| area.y_range().contains(r.top()) && area.y_range().contains(r.bottom()) && shared(*r, area) > r.width() / 2.0;
         let mut out: Vec<String> = Vec::new();

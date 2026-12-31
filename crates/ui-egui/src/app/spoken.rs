@@ -19,6 +19,12 @@ impl egui::Plugin for Names {
         "Namen für Vorleseprogramme"
     }
 
+    fn on_end_pass(&mut self, ui: &mut egui::Ui) {
+        if listening(ui.ctx()) {
+            name_drawn(ui.ctx());
+        }
+    }
+
     /// Ohne Vorleseprogramm gibt es keinen Baum, dann kostet das nichts.
     fn output_hook(&mut self, _: &egui::Context, out: &mut egui::FullOutput) {
         if let Some(tree) = &mut out.platform_output.accesskit_update {
@@ -26,6 +32,44 @@ impl egui::Plugin for Names {
         }
     }
 }
+
+/// Selbst gezeichnete Schaltflächen, Karten und Zeilen haben für egui nur eine Fläche. Sie heißen nach
+/// dem Text, der auf ihnen steht, und nicht nach ihrem Infotext.
+fn name_drawn(ctx: &egui::Context) {
+    let read = devmode::painted::Painted::now(ctx, None);
+    let screen = ctx.content_rect();
+    let all: Vec<egui::WidgetRect> = ctx.viewport(|v| v.this_pass.widgets.layers().flat_map(|(_, w)| w.iter()).filter(|w| w.sense.senses_click() && w.sense.is_focusable()).copied().collect());
+    for w in all {
+        if !ctx.has_accesskit_node(w.id) {
+            continue;
+        }
+        let huge = w.rect.width() > screen.width() * 0.5 && w.rect.height() > screen.height() * 0.5;
+        let text = if !huge {
+            read.on(&w).join(" ").replace("-\n", "").replace('\n', " ").chars().take(MOST).collect()
+        } else if w.layer_id.order == egui::Order::Background {
+            crate::i18n::tr("Arbeitsfläche").to_string()
+        } else {
+            String::new()
+        };
+        ctx.accesskit_node_builder(w.id, |n| {
+            if n.role() != Role::Unknown {
+                return;
+            }
+            // „F“ für „Fett“ sagt weniger als der Infotext
+            let named = n.label().is_some_and(|l| !l.is_empty());
+            let by_tip = named && n.label() == n.description();
+            if text.chars().any(char::is_alphanumeric) && (!named || by_tip && is_name(&text)) {
+                n.set_label(text);
+            }
+            if !huge {
+                n.set_role(Role::Button);
+            }
+        });
+    }
+}
+
+/// So viele Zeichen eines Texts gehören höchstens zum Namen.
+const MOST: usize = 200;
 
 /// Felder, die von sich aus nur ihren Wert nennen.
 fn is_field(r: Role) -> bool {

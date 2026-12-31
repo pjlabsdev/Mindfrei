@@ -84,7 +84,7 @@ impl Mindfrei {
                 ui.push_id(i, |ui| {
                     ui.horizontal(|ui| {
                         let mut on = !r.off;
-                        if ui.sys_checkbox(&mut on, "").means(|| trf("Regel „{}“", &[&name_of(r)])).changed() {
+                        if ui.sys_checkbox(&mut on, "").accessible_name(name_of(r)).means(|| trf("Regel „{}“", &[&name_of(r)])).changed() {
                             let mut v = all.clone();
                             v[i].off = !on;
                             change = Some(v);

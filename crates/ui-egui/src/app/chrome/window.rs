@@ -142,8 +142,9 @@ pub fn status_bar(app: &mut Mindfrei, root: &mut Ui) {
             let text = |ui: &mut Ui, s: String| {
                 ui.add(egui::Label::new(RichText::new(s).size(12.5).color(k.dim)).selectable(false));
             };
-            // unter allem anderen: Ein Rechtsklick auf eine freie Stelle öffnet das Menü
-            let bar = ui.interact(ui.max_rect(), egui::Id::unique("pj_status_bar"), Sense::click());
+            // unter allem anderen: Ein Rechtsklick auf eine freie Stelle öffnet das Menü.
+            // Kein Halt für den Tabulator, dort wäre nichts zu sehen und nichts zu tun
+            let bar = ui.interact(ui.max_rect(), egui::Id::unique("pj_status_bar"), Sense::CLICK);
             app.status_menu(&bar);
             let shown = app.beh.status;
             ui.horizontal_centered(|ui| {

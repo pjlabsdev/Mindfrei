@@ -190,6 +190,11 @@ fn tab_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, t: &Tab) -> Rect {
         Some(tip) => resp.tip(crate::i18n::tr(tip)),
         None => resp,
     };
+    ui.ctx().accesskit_node_builder(resp.id, |n| {
+        n.set_role(egui::accesskit::Role::Tab);
+        n.set_label(t.name);
+        n.set_selected(active);
+    });
     // Doppelklick schaltet das Menüband um, gemessen am Stand vor dem ersten der beiden Klicks
     let before = egui::Id::unique("pj_tab_collapsed_before");
     if resp.double_clicked() {
