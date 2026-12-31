@@ -133,6 +133,51 @@ impl Mindfrei {
         }
     }
 
+    /// Was die Ansicht zeigt, der Reihe nach: Zeilen, oder Spalten mit ihren Karten.
+    pub(super) fn topics_shown(&self) -> Vec<NodeId> {
+        match self.view {
+            View::Map | View::Outline => self.visible_order(),
+            View::Gantt => self.gantt_rows().iter().map(|r| r.id).collect(),
+            View::Kanban | View::Brainstorm => self.columns().into_iter().flat_map(|c| std::iter::once(c).chain(self.cards_shown(c))).collect(),
+        }
+    }
+
+    /// „Alles auswählen“ in Gantt, Kanban und Brainstorming: nur, was man dort sieht. Filtert die
+    /// Tafel, bleiben die Spalten draußen, denn mit ihnen träfe Löschen auch die ausgeblendeten
+    /// Karten. `false`: Hier ist nichts zu sehen.
+    pub(super) fn select_shown(&mut self) -> bool {
+        let mut all = self.topics_shown();
+        if self.view == View::Kanban && !self.board.filter.trim().is_empty() {
+            let cols = self.columns();
+            all.retain(|i| !cols.contains(i));
+        }
+        let Some(&first) = all.first() else { return false };
+        if !all.contains(&self.s.sel) {
+            self.s.sel = first;
+        }
+        self.multi = all.into_iter().filter(|&i| i != self.s.sel).collect();
+        (self.sel_arrow, self.deselected) = (None, None);
+        self.say_selected();
+        true
+    }
+
+    /// Pos1 und Strg+Ende: zum ersten oder letzten Punkt, den die Ansicht zeigt. Das zentrale Thema
+    /// steht weder auf der Tafel noch ohne Termine im Gantt-Diagramm; dort ist es die erste Spalte
+    /// oder Zeile.
+    pub(super) fn go_to_edge(&mut self, last: bool) {
+        let to = match self.view {
+            View::Map | View::Outline if !last => return self.run("node.home"),
+            View::Map | View::Outline => self.visible_order().last().copied(),
+            _ => {
+                let all = self.topics_shown();
+                if last { all.last() } else { all.first() }.copied()
+            }
+        };
+        if let Some(id) = to {
+            self.pick_shown(id);
+        }
+    }
+
     /// Auswählen und ins Bild rollen.
     pub(super) fn pick_shown(&mut self, id: NodeId) {
         self.pick_topic(id);

@@ -13,6 +13,11 @@ impl Mindfrei {
         path.map(|p| p.iter().flat_map(|c| draw::bezier_points(c.map(|(x, y)| egui::pos2(x, y)), 24)).collect()).unwrap_or_default()
     }
 
+    /// Mitte der Linie von Beziehung `i` in Weltkoordinaten.
+    pub(super) fn line_middle(&self, i: usize) -> Option<Pos2> {
+        Some(self.world_line(i)).filter(|l| l.len() > 1).map(|l| draw::polyline_at(&l, 0.5))
+    }
+
     /// Wegpunkte der Beziehung `i` in Weltkoordinaten.
     pub(super) fn waypoints(&self, i: usize) -> Vec<(f32, f32)> {
         let Some(origin) = self.last_layout.as_ref().and_then(|l| route::via_origin(l, &self.s.map, i)) else { return Vec::new() };

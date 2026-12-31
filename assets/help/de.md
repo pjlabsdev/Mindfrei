@@ -86,7 +86,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 - Die Map liegt auf einer Arbeitsfläche, die Sie mit der rechten Maustaste, mit gedrückter Leertaste oder mit den Scrollbalken verschieben.
 - `⌘` plus Mausrad zoomt, auf dem Trackpad auch das Zusammenziehen mit zwei Fingern.
 - Ziehen im Leeren zieht einen Auswahlrahmen auf (in den Einstellungen umstellbar auf Verschieben der Fläche).
-- Ein Rechtsklick auf einen Punkt oder ins Leere öffnet ein Kontextmenü mit den passenden Befehlen. Beim Punkt stehen Ausschneiden, Kopieren und Einfügen oben, darunter Text, **Hinzufügen** (Link, Kommentar, Notiz …), **Schriftart …** und **Absatz …**; hat er ein Bild, auch **Bild ändern …** und **Bild speichern …**. Auf dem Mac geht es auch mit gedrückter Ctrl-Taste und einem Klick.
+- Ein Rechtsklick auf einen Punkt oder ins Leere öffnet ein Kontextmenü mit den passenden Befehlen. Beim Punkt stehen Ausschneiden, Kopieren und Einfügen oben, darunter Text, **Hinzufügen** (Link, Kommentar, Notiz …), **Schriftart …** und **Absatz …**; hat er ein Bild, auch **Bild ändern …** und **Bild speichern …**. Auf dem Mac geht es auch mit gedrückter Ctrl-Taste und einem Klick. Mit der Tastatur öffnen es die Menütaste oder `Umschalt+F10` an der Auswahl, auch in Gliederung, Gantt, Brainstorming und Kanban; danach gehen `↑` und `↓` durch die Einträge.
 - Über dem ausgewählten Punkt erscheint eine kleine Formatleiste mit Schrift, Größe, Fett und Farbe. An den Punkten an ihrem linken Rand ziehen Sie sie an einen festen Platz, ein Doppelklick darauf holt sie zurück an den Punkt. Der Knopf rechts klappt sie auf einen Kreis ein, ein Klick auf den Kreis klappt sie wieder auf. Ein- und ausschalten lässt sie sich unter **Ansicht › Formatleiste**, mit einem Rechtsklick auf die leere Arbeitsfläche (**Formatleiste ein/aus**) oder in den Einstellungen unter **Allgemein**.
 
 ## Statusleiste und Seitenleiste
@@ -171,7 +171,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 ## Mit der Tastatur bewegen
 
 - Die Pfeiltasten springen zum Nachbarn in der jeweiligen Richtung.
-- `Pos1` springt zum zentralen Thema.
+- `Pos1` springt zum zentralen Thema. Im Gantt-Diagramm, im Kanban und im Brainstorming springt die Taste zur ersten Zeile oder Spalte.
 - `⌘⌥Z` springt zur letzten Bearbeitung zurück, noch einmal gedrückt zu den Stellen davor.
 - Die `Leertaste` klappt den Ast des ausgewählten Punkts ein oder aus. Eingeklappte Punkte zeigen ein kleines Plus mit der Zahl der versteckten Punkte.
 - **Ansicht › Alles einklappen** und **Alles ausklappen** wirken auf die ganze Map, **Ast einklappen** daneben nur auf den ausgewählten Punkt.
@@ -277,7 +277,7 @@ Nicht festgehalten werden die Lage von Punkten, Ein- und Ausklappen, Beziehungen
 
 ## Callout
 
-Ein **Callout** ist eine Sprechblase am Punkt für kurze Hinweise. Callouts bekommen eigenen Platz in der Anordnung und verdecken keine anderen Punkte. In Word, Excel, HTML und Markdown steht der Text unter dem Punkt, in PowerPoint in den Vortragsnotizen; das gilt auch für die Beschriftung einer Zusammenfassung.
+Ein **Callout** ist eine Sprechblase am Punkt für kurze Hinweise. Callouts bekommen eigenen Platz in der Anordnung und verdecken keine anderen Punkte. In Word, Excel, HTML und Markdown steht der Text unter dem Punkt, in PowerPoint in den Vortragsnotizen; das gilt auch für die Beschriftung einer Zusammenfassung. Beziehungen stehen dort ebenso: unter dem Punkt, von dem sie ausgehen, mit Ziel und Beschriftung.
 
 ## Tabelle
 
@@ -839,7 +839,7 @@ Der Assistent arbeitet an der gespeicherten Datei, nicht im offenen Fenster. Hat
 
 ## Updates
 
-**Hilfe › Nach Updates** sucht auf GitHub nach einer neuen Version und installiert sie. Mindfrei sucht außerdem bei jedem Start von selbst und meldet sich nur, wenn es eine neue Version gibt.
+**Hilfe › Nach Updates** sucht auf GitHub nach einer neuen Version und installiert sie. Mindfrei sucht außerdem bei jedem Start von selbst und meldet sich nur, wenn es eine neue Version gibt. Direkt nach einer Veröffentlichung kann das Paket für Ihr System noch fehlen. Mindfrei wartet dann und bietet die Version an, sobald das Paket da ist.
 
 Unter **Datei › Einstellungen › Updates** legen Sie fest, wann Mindfrei von selbst sucht:
 

@@ -398,6 +398,10 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
         p.app.offer_update(updates::tests::NOTES);
         p.frames(vec![], 4);
     }),
+    ("Neue Version ohne Paket", |p| {
+        p.app.announce_update();
+        p.frames(vec![], 4);
+    }),
     ("Datei nicht gefunden", |p| {
         let path = "/x/Plan.mm".to_string();
         p.app.recent = vec![path.clone()];

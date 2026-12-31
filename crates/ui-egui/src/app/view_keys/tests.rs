@@ -6,6 +6,7 @@ use crate::app::headless::app;
 struct Rig {
     a: Mindfrei,
     t: f64,
+    h: f32,
     ids: Vec<NodeId>,
 }
 
@@ -29,7 +30,7 @@ impl Rig {
         a_.mini_toolbar = false;
         a_.show_panel = false;
         a_.view = view;
-        let mut r = Rig { a: a_, t: 0.0, ids: vec![open, done, a, b, c, b1] };
+        let mut r = Rig { a: a_, t: 0.0, h: 900.0, ids: vec![open, done, a, b, c, b1] };
         r.frame(vec![]);
         r.frame(vec![]);
         r
@@ -38,7 +39,7 @@ impl Rig {
     fn frame(&mut self, events: Vec<egui::Event>) {
         self.t += 0.1;
         let ctx = self.a.ctx.clone().unwrap();
-        let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1500.0, 900.0))), time: Some(self.t), events, ..Default::default() };
+        let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1500.0, self.h))), time: Some(self.t), events, ..Default::default() };
         let a = &mut self.a;
         let mut out = ctx.run_ui(input, |ui| a.frame_ui(ui));
         out.textures_delta.clear();
@@ -267,4 +268,141 @@ fn an_empty_new_topic_leads_back_to_where_it_came_from() {
     let new = r.find("Neu").unwrap();
     assert_eq!(r.a.s.map.nodes[open].children, [a, new, b]);
     assert_eq!(r.a.s.map.nodes[r.a.s.map.root].children.len(), columns);
+}
+
+/// Menütaste und Umschalt+F10 öffnen das Menü wie in Word an der Auswahl, auch wenn sie außerhalb
+/// des Bildes liegt; Esc schließt es, und die Auswahl bleibt.
+#[test]
+fn the_menu_opens_by_key_in_every_view() {
+    // je nach Höhe fallen beim Rollen andere Zeilen weg; das Menü bleibt trotzdem offen
+    for (k, m, h) in [(Key::Menu, Modifiers::NONE, 900.0), (Key::F10, Modifiers::SHIFT, 1200.0), (Key::Menu, Modifiers::NONE, 500.0)] {
+        for (name, view) in [("Gliederung", View::Outline), ("Gantt", View::Gantt), ("Kanban", View::Kanban), ("Brainstorming", View::Brainstorm)] {
+            let mut r = Rig::new(view);
+            r.h = h;
+            let open = r.ids[0];
+            for i in 0..60 {
+                let id = r.a.s.map.add_child(open, &format!("K{i}"));
+                r.a.s.map.nodes[id].set_attr(TASK_START, Some("2026-01-05"));
+                r.a.s.map.nodes[id].set_attr(TASK_END, Some("2026-01-09"));
+            }
+            r.frame(vec![]);
+            let mut picks = vec![r.ids[0], r.ids[4]];
+            picks.extend(r.find("K55"));
+            for id in picks {
+                r.a.s.sel = id;
+                r.frame(vec![key(k, m)]);
+                r.press(Key::ArrowDown);
+                let ctx = r.a.ctx.clone().unwrap();
+                assert!(egui::Popup::is_any_open(&ctx), "{name} {k:?} {id}");
+                assert_eq!(r.a.s.sel, id, "{name}: die Pfeiltaste gehört dem Menü");
+                assert!(ctx.memory(|m| m.focused()).is_some(), "{name}");
+                r.press(Key::Escape);
+                assert!(!egui::Popup::is_any_open(&ctx), "{name}");
+                assert_eq!(r.a.s.sel, id);
+            }
+        }
+    }
+}
+
+#[test]
+fn home_and_end_stay_on_what_the_view_shows() {
+    let (cmd, home, end) = (Modifiers::COMMAND, Key::Home, Key::End);
+    for view in [View::Gantt, View::Kanban, View::Brainstorm] {
+        let mut r = Rig::new(view);
+        let [open, _, _, b, c, _] = r.ids[..] else { unreachable!() };
+        let first = if view == View::Gantt { r.a.gantt_rows()[0].id } else { open };
+        let last = if view == View::Gantt { r.a.gantt_rows().last().unwrap().id } else { c };
+        for (m, k, want) in [(cmd, end, last), (cmd, home, first), (cmd, end, last), (Modifiers::NONE, home, first)] {
+            r.a.pick_shown(b);
+            r.frame(vec![key(k, m)]);
+            r.frame(vec![]);
+            assert_eq!(r.a.s.sel, want, "{} {k:?}", view as u8);
+        }
+    }
+    let mut r = Rig::new(View::Outline);
+    r.frame(vec![key(end, cmd)]);
+    assert_eq!(r.a.s.sel, r.ids[4]);
+    r.frame(vec![key(home, cmd)]);
+    assert_eq!(r.a.s.sel, r.a.s.map.root);
+}
+
+#[test]
+fn moving_freely_by_key_needs_the_map() {
+    for view in [View::Outline, View::Gantt, View::Kanban, View::Brainstorm, View::Map] {
+        let mut r = Rig::new(view);
+        r.a.pick_shown(r.ids[2]);
+        let before = r.a.s.map.nodes[r.ids[2]].clone();
+        r.frame(vec![key(Key::ArrowRight, Modifiers::COMMAND | Modifiers::ALT)]);
+        r.frame(vec![]);
+        assert_eq!(r.a.s.map.nodes[r.ids[2]] != before, view == View::Map, "{}", view as u8);
+    }
+}
+
+#[test]
+fn moving_up_passes_tasks_the_view_leaves_out() {
+    let mut m = Map::new("Mitte");
+    let ids: Vec<NodeId> = ["A", "ohne", "B", "C"].iter().map(|t| m.add_child(m.root, t)).collect();
+    for i in [0, 2, 3] {
+        m.nodes[ids[i]].set_attr(TASK_START, Some("2026-01-05"));
+        m.nodes[ids[i]].set_attr(TASK_END, Some("2026-01-09"));
+    }
+    let start = |multi: bool| {
+        let mut a = app(m.clone());
+        a.view = View::Gantt;
+        a.pick_shown(ids[2]);
+        if multi {
+            a.multi.insert(ids[3]);
+        }
+        a
+    };
+    let texts = |a: &Mindfrei| a.s.map.nodes[a.s.map.root].children.iter().map(|&c| a.s.map.nodes[c].text.clone()).collect::<Vec<_>>().join(" ");
+    let mut a = start(false);
+    a.run("node.up");
+    assert_eq!(texts(&a), "B A ohne C");
+    a.run("node.up");
+    assert_eq!(texts(&a), "B A ohne C", "weiter oben geht es nicht");
+    a.run("node.down");
+    a.run("node.down");
+    assert_eq!(texts(&a), "A ohne C B");
+    a.undo();
+    a.undo();
+    a.undo();
+    assert_eq!(texts(&a), "A ohne B C", "je Taste ein Schritt");
+    let mut a = start(true);
+    a.run("node.up");
+    assert_eq!(texts(&a), "B C A ohne");
+    let mut a = start(true);
+    a.run("node.indent");
+    assert_eq!(a.s.map.nodes[ids[0]].children, [ids[2], ids[3]], "unter dem Nachbarn, den man sieht");
+}
+
+#[test]
+fn select_all_takes_only_what_the_view_shows() {
+    let chosen = |a: &Mindfrei| {
+        let mut v: Vec<String> = a.targets().iter().map(|&i| a.s.map.nodes[i].text.clone()).collect();
+        v.sort();
+        v.join(" ")
+    };
+    let mut r = Rig::new(View::Kanban);
+    r.a.run("edit.selectAll");
+    assert_eq!(chosen(&r.a), "A B C Fertig Offen");
+    let card = r.ids[2];
+    r.a.s.map.nodes[card].text = "Angebot".into();
+    // gefiltert: Löschen trifft nur die Karten, die man sieht
+    r.a.board.filter = "Angebot".into();
+    r.a.run("edit.selectAll");
+    assert_eq!(chosen(&r.a), "Angebot");
+    r.a.run("node.delete");
+    assert!(r.find("Angebot").is_none());
+    assert!(["Offen", "B", "B1", "Fertig", "C"].iter().all(|t| r.find(t).is_some()));
+    r.a.board.filter = "gibt es nicht".into();
+    let before = chosen(&r.a);
+    r.a.run("edit.selectAll");
+    assert_eq!(chosen(&r.a), before);
+
+    let mut r = Rig::new(View::Gantt);
+    r.a.run("edit.selectAll");
+    let rows = r.a.gantt_rows().len();
+    assert_eq!(r.a.targets().len(), rows);
+    assert!(!chosen(&r.a).contains('B'), "ohne Termin nicht im Diagramm: {}", chosen(&r.a));
 }

@@ -86,7 +86,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 - The map lies on a canvas that you move with the right mouse button, by holding the space bar or with the scroll bars.
 - `⌘` plus the mouse wheel zooms; on a trackpad you can also pinch with two fingers.
 - Dragging on empty space draws a selection box (you can switch this to moving the canvas in the settings).
-- Right-clicking a topic or empty space opens a context menu with the matching commands. For a topic, cut, copy and paste come first, followed by text, **Add** (link, comment, note …), **Font …** and **Paragraph …**; if it has a picture, also **Change picture …** and **Save picture …**. On a Mac, holding Ctrl while clicking does the same.
+- Right-clicking a topic or empty space opens a context menu with the matching commands. For a topic, cut, copy and paste come first, followed by text, **Add** (link, comment, note …), **Font …** and **Paragraph …**; if it has a picture, also **Change picture …** and **Save picture …**. On a Mac, holding Ctrl while clicking does the same. On the keyboard, the Menu key or `Shift+F10` opens it at the selection, also in Outline, Gantt, Brainstorming and Kanban; `↑` and `↓` then move through the entries.
 - A mini toolbar with font, size, bold and color appears above the selected topic. Drag it by the dots at its left edge to a fixed place; double-click the dots to bring it back to the topic. The button on the right collapses it to a circle, and a click on the circle expands it again. Turn it on or off under **View › Mini toolbar**, by right-clicking the empty canvas (**Mini toolbar on/off**) or in the settings under **General**.
 
 ## Status bar and side panel
@@ -171,7 +171,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 ## Moving with the keyboard
 
 - The arrow keys jump to the neighbor in that direction.
-- `Home` jumps to the central topic.
+- `Home` jumps to the central topic. In Gantt, Kanban and Brainstorming it jumps to the first row or column.
 - `⌘⌥Z` jumps back to your last edit; press it again for the places before that.
 - The `space bar` collapses or expands the branch of the selected topic. Collapsed topics show a small plus with the number of hidden topics.
 - **View › Collapse all** and **Expand all** work on the whole map; **Collapse branch** next to them affects only the selected topic.
@@ -277,7 +277,7 @@ The position of topics, folding, relationships, comments and the design of the w
 
 ## Callout
 
-A **callout** is a speech bubble on the topic for short remarks. Callouts get their own space in the layout and never cover other topics. In Word, Excel, HTML and Markdown the text appears below the topic, in PowerPoint in the speaker notes; the same goes for the label of a summary.
+A **callout** is a speech bubble on the topic for short remarks. Callouts get their own space in the layout and never cover other topics. In Word, Excel, HTML and Markdown the text appears below the topic, in PowerPoint in the speaker notes; the same goes for the label of a summary. Relationships are listed there as well: below the topic they start from, with their target and label.
 
 ## Table
 
@@ -839,7 +839,7 @@ The assistant works on the saved file, not in the open window. If it or another 
 
 ## Updates
 
-**Help › Check for updates** looks for a new version on GitHub and installs it. Mindfrei also checks by itself at every start and only speaks up when there is a new version.
+**Help › Check for updates** looks for a new version on GitHub and installs it. Mindfrei also checks by itself at every start and only speaks up when there is a new version. Right after a release, the package for your system may still be missing. Mindfrei then waits and offers the version as soon as the package is there.
 
 Under **File › Settings › Updates** you choose when Mindfrei checks by itself:
 

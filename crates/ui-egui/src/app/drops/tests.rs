@@ -46,9 +46,11 @@ fn one_file_belongs_to_the_topic_below_it() {
     p.app.take_files(vec![files[0].clone()], Some(at));
     assert!(p.app.s.map.nodes[id].image.is_some());
     // zweimal dieselbe Datei nimmt das Zeichen für den Anhang nicht wieder weg
+    let undo = p.app.s.undo.len();
     for _ in 0..2 {
         p.app.take_files(vec![dir.join("Plan.pdf")], Some(at));
     }
+    assert_eq!(p.app.s.undo.len(), undo + 1, "Link und Zeichen sind ein Schritt");
     let n = &p.app.s.map.nodes[id];
     assert!(n.link.as_deref().unwrap().ends_with("Plan.pdf") && n.icons.iter().filter(|i| *i == "attach").count() == 1);
     // in einer anderen Ansicht liegt unter dem Zeiger kein Thema der Mindmap

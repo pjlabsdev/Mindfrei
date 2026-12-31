@@ -16,32 +16,54 @@ impl Mindfrei {
         }
     }
 
-    /// Punkte, die sich in ihrer Reihe noch bewegen lassen: Wer am Rand steht, bleibt, ebenso
+    /// Nachbarn, die diese Ansicht nicht zeigt: Aufgaben ohne Termin im Gantt-Diagramm, gefilterte
+    /// Karten im Kanban. Ist `id` selbst nicht zu sehen, zählen alle.
+    fn hidden_beside(&self, id: NodeId, row: &[NodeId]) -> HashSet<NodeId> {
+        let shown: HashSet<NodeId> = match (self.view, self.s.map.nodes[id].parent) {
+            (View::Gantt, _) => self.gantt_rows().iter().map(|r| r.id).collect(),
+            (View::Kanban, Some(p)) if self.board_place(id).is_some_and(|b| b.1 == Some(id)) => self.cards_shown(p).into_iter().collect(),
+            _ => return HashSet::new(),
+        };
+        if !shown.contains(&id) {
+            return HashSet::new();
+        }
+        row.iter().copied().filter(|c| !shown.contains(c)).collect()
+    }
+
+    /// Punkte, die sich in ihrer Reihe noch bewegen lassen, und um wie viele Plätze, bis man es
+    /// sieht: Nachbarn, die die Ansicht nicht zeigt, zählen mit. Wer am Rand steht, bleibt, ebenso
     /// ausgewählte direkt dahinter. So behält ein Block seine Reihenfolge.
-    fn movable(&self, forward: bool) -> Vec<NodeId> {
+    fn movable(&self, forward: bool) -> Vec<(NodeId, usize)> {
         let mut ids = self.top_targets();
         if forward {
             ids.reverse();
         }
-        let mut stuck = HashSet::new();
-        ids.retain(|&i| {
-            let row = self.row(i);
-            let pos = row.iter().position(|&c| c == i);
-            let next = pos.and_then(|p| if forward { row.get(p + 1) } else { p.checked_sub(1).and_then(|p| row.get(p)) });
-            let free = next.is_some_and(|n| !stuck.contains(n));
-            if !free {
-                stuck.insert(i);
+        let chosen: HashSet<NodeId> = ids.iter().copied().collect();
+        let places = |i: NodeId| {
+            let mut row = self.row(i);
+            if forward {
+                row.reverse();
             }
-            free
-        });
-        ids
+            let hidden = self.hidden_beside(i, &row);
+            let pos = row.iter().position(|&c| c == i)?;
+            let ahead = row[..pos].iter().rev().filter(|c| !chosen.contains(c));
+            let mut n = 0;
+            for c in ahead {
+                n += 1;
+                if !hidden.contains(c) {
+                    return Some((i, n));
+                }
+            }
+            None
+        };
+        ids.into_iter().filter_map(places).collect()
     }
 
     /// Ein Platz nach oben oder unten.
     pub(in crate::app) fn move_group(&mut self, id: &str) {
         let down = id == "node.down";
         let cmd = if down { "node.moveDown" } else { "node.moveUp" };
-        let steps: Vec<_> = self.movable(down).into_iter().map(|i| (cmd, self.in_view(i))).collect();
+        let steps: Vec<_> = self.movable(down).into_iter().flat_map(|(i, n)| std::iter::repeat_n((cmd, self.in_view(i)), n)).collect();
         if steps.is_empty() {
             self.refuse(gates::name_of(id), if down { AT_THE_END } else { AT_THE_TOP });
         } else if self.run_steps(id, steps).is_some() {
@@ -71,7 +93,8 @@ impl Mindfrei {
     /// Eine Ebene tiefer oder höher.
     pub(in crate::app) fn shift_group(&mut self, id: &str) {
         let deeper = id == "node.indent";
-        let mut ids = if deeper { self.movable(false) } else { self.top_targets().into_iter().filter(|&i| self.s.map.depth(i) > 1).collect() };
+        // (Punkt, Plätze bis zum Nachbarn davor)
+        let mut ids: Vec<(NodeId, usize)> = if deeper { self.movable(false) } else { self.top_targets().into_iter().filter(|&i| self.s.map.depth(i) > 1).map(|i| (i, 1)).collect() };
         if ids.is_empty() {
             self.refuse(gates::name_of(id), if deeper { gates::NO_PREV } else { gates::TOP_LEVEL });
             return;
@@ -80,7 +103,12 @@ impl Mindfrei {
             // jeder landet direkt hinter seinem Elternpunkt: von hinten, dann bleibt die Reihenfolge
             ids.reverse();
         }
-        let steps = ids.into_iter().map(|i| (id, if deeper { self.in_view(i) } else { json!({"id": i}) })).collect();
+        let steps = ids.into_iter().flat_map(|(i, n)| {
+            let p = if deeper { self.in_view(i) } else { json!({"id": i}) };
+            // an Nachbarn vorbei, die man hier nicht sieht: nicht unter einen von ihnen hängen
+            std::iter::repeat_n(("node.moveUp", p.clone()), n - 1).chain([(id, p)])
+        });
+        let steps = steps.collect();
         if self.run_steps(id, steps).is_some() {
             self.center_on = Some(self.s.sel);
         }
@@ -166,6 +194,10 @@ impl Mindfrei {
 
     /// Ausgewählte Punkte frei verschieben (Tasten); Unterpunkte gehen mit.
     pub(in crate::app) fn nudge(&mut self, dx: f64, dy: f64) {
+        // die übrigen Ansichten zeigen die freie Lage nicht: nichts ungesehen verschieben
+        if self.view != View::Map {
+            return self.refuse(Some("Verschieben"), gates::MAP_ONLY);
+        }
         let mut ids = self.top_targets();
         if ids.is_empty() {
             ids.push(self.s.sel);

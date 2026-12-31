@@ -139,7 +139,8 @@ impl Mindfrei {
         Some(left(self.last_update_check, now(), gap).max(tried).max(settle))
     }
 
-    /// Eine Antwort von GitHub zählt als Suche, ein Fehler nicht.
+    /// Eine Antwort von GitHub zählt als Suche, ein Fehler nicht. Fehlt nur noch das Paket, auch nicht:
+    /// Dann soll die nächste Gelegenheit gleich wieder nachsehen.
     pub(super) fn note_answer(&mut self) {
         if !self.updates.counted && matches!(self.updates.get(), UpdState::UpToDate | UpdState::Available(_)) {
             self.updates.counted = true;
@@ -173,7 +174,7 @@ impl Mindfrei {
         match (self.updates.bye, self.updates.get()) {
             (Bye::No, _) => false,
             (Bye::Done, _) => true,
-            (Bye::Looking(_), UpdState::UpToDate | UpdState::Failed(_)) => true,
+            (Bye::Looking(_), UpdState::UpToDate | UpdState::Soon(_) | UpdState::Failed(_)) => true,
             (Bye::Looking(since), UpdState::Checking) => since.elapsed().as_secs() > PATIENCE + 2,
             // die neue Version startet beim nächsten Mal
             (Bye::Asking, UpdState::Installed(_)) => true,

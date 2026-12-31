@@ -118,12 +118,10 @@ impl Mindfrei {
         }
         // Anfang und Ende der Map wie Anfang und Ende des Dokuments
         if exact(ctx, Modifiers::COMMAND, Key::Home) {
-            self.run("node.home");
+            self.go_to_edge(false);
         }
         if exact(ctx, Modifiers::COMMAND, Key::End) {
-            if let Some(&last) = self.visible_order().last() {
-                self.pick_shown(last);
-            }
+            self.go_to_edge(true);
         }
         if exact(ctx, Modifiers::SHIFT, Key::F3) {
             let mode = next_case(&self.s.map.nodes[self.s.sel].text);

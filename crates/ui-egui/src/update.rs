@@ -124,6 +124,12 @@ pub fn pick_asset<'a>(assets: &'a [Asset], inst: &Install) -> Option<&'a Asset> 
     assets.iter().find(|a| a.name == want)
 }
 
+/// Ist die Version schon veröffentlicht, ihr Paket für diese Installation aber noch nicht hochgeladen? Das
+/// Bauen dauert nach der Veröffentlichung bis zu einer Stunde.
+pub fn still_building(rel: &Release, inst: Option<&Install>) -> bool {
+    inst.is_some_and(|i| package_suffix(i).is_some() && pick_asset(&rel.assets, i).is_none())
+}
+
 fn token() -> Option<String> {
     std::env::var("MINDFREI_GITHUB_TOKEN").ok().filter(|t| !t.trim().is_empty())
 }

@@ -27,6 +27,12 @@ impl Mindfrei {
         (self.updates.show, self.updates.quiet) = (true, false);
     }
 
+    /// Eine veröffentlichte Version, deren Paket noch fehlt.
+    pub(in crate::app) fn announce_update(&mut self) {
+        Updates::set(&self.updates.state, UpdState::Soon(Box::new(crate::update::Release { page: "https://github.com/pjlabsdev/Mindfrei/releases".into(), ..release() })));
+        (self.updates.show, self.updates.quiet) = (true, false);
+    }
+
     pub(in crate::app) fn looks_for_updates(&self) -> bool {
         matches!(self.updates.get(), UpdState::Checking)
     }
@@ -77,6 +83,24 @@ fn often_limits_start_close_and_quit() {
     }
     // eine falsch gehende Uhr sperrt die Suche nicht für immer
     assert!(app(|s| (s.behaviour.updates.often, s.last_update_check) = (Often::Month, now() + 900 * DAY)).wants_look(When::Start));
+}
+
+/// Direkt nach der Veröffentlichung fehlt das Paket noch: still gesucht meldet sich nichts, das Beenden
+/// wartet nicht, und die nächste Gelegenheit sieht gleich wieder nach.
+#[test]
+fn a_version_without_its_package_is_not_offered() {
+    let mut a = app(|_| {});
+    let ctx = egui::Context::default();
+    a.updates.look(true, When::Start, || {});
+    Updates::set(&a.updates.state, UpdState::Soon(Box::new(release())));
+    let mut out = ctx.run_ui(egui::RawInput::default(), |ui| a.update_window(ui.ctx()));
+    out.textures_delta.clear();
+    assert!(!a.updates.show);
+    assert_eq!(a.last_update_check, 0);
+    assert!(!a.updates.busy());
+    a.updates.look_before_quitting(false, || {});
+    Updates::set(&a.updates.state, UpdState::Soon(Box::new(release())));
+    assert!(a.done_before_quitting());
 }
 
 #[test]

@@ -60,7 +60,8 @@ impl Mindfrei {
                 // wie in Excel: der Rechtsklick zeigt die Seite, auf die sich das Menü bezieht
                 action = Some(("page.switch", json!({"index": i})));
             }
-            resp.tip(crate::i18n::tr("Klick: Seite zeigen · Doppelklick: umbenennen · Rechtsklick: mehr")).context_menu(|ui| {
+            let resp = resp.tip(crate::i18n::tr("Klick: Seite zeigen · Doppelklick: umbenennen · Rechtsklick: mehr"));
+            crate::app::key_menu::show(&resp, false, |ui| {
                 use crate::app::{icons::Icon, syslook::icon_item};
                 crate::app::syslook::menu_style(ui);
                 if icon_item(ui, Icon::Edit, "Umbenennen", true).clicked() {
@@ -288,10 +289,7 @@ impl Mindfrei {
                             if hresp.secondary_clicked() {
                                 self.select_for_menu(c);
                             }
-                            hresp.context_menu(|ui| {
-                                crate::app::syslook::menu_style(ui);
-                                self.column_menu(ui, c, brainstorm, &mut act);
-                            });
+                            self.menu_of_topic(&hresp, c, |app, ui| app.column_menu(ui, c, brainstorm, &mut act));
                             if hresp.clicked() {
                                 select = Some(c);
                             }

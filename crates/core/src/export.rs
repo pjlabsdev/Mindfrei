@@ -166,8 +166,10 @@ pub(crate) fn md_cell(t: &str) -> String {
 
 pub fn markdown(map: &Map) -> String {
     /// Notiz und alles, was in Markdown keinen eigenen Platz hat, als Zitat unter dem Punkt.
-    fn quoted(n: &crate::model::Node, pad: &str, s: &mut String) {
-        let more = below(n, true).into_iter().map(|(k, v)| format!("{k}: {v}")).collect::<Vec<_>>();
+    fn quoted(map: &Map, id: NodeId, to: &crate::office::Leaving, pad: &str, s: &mut String) {
+        let n = &map.nodes[id];
+        let to = to.get(&id).into_iter().flatten().map(|(_, t)| ("Beziehung".to_string(), t.clone()));
+        let more = below(n, true).into_iter().chain(to).map(|(k, v)| format!("{k}: {v}")).collect::<Vec<_>>();
         let mut lines = n.note.lines().chain(more.iter().flat_map(|l| l.lines())).peekable();
         while let Some(l) = lines.next() {
             // zwei Leerzeichen halten den Umbruch, sonst liefen die Zeilen beim Anzeigen in eine
@@ -201,12 +203,13 @@ pub fn markdown(map: &Map) -> String {
     }
     let mut s = format!("# {}\n\n", label(root));
     let before = s.len();
-    quoted(root, "", &mut s);
+    let to = crate::office::leaving(map);
+    quoted(map, map.root, &to, "", &mut s);
     objects(root, "", &mut s);
     if s.len() > before {
         s.push('\n');
     }
-    fn walk(map: &Map, id: NodeId, level: usize, s: &mut String) {
+    fn walk(map: &Map, id: NodeId, to: &crate::office::Leaving, level: usize, s: &mut String) {
         for &c in &map.nodes[id].children {
             let n = &map.nodes[c];
             let text = label(n);
@@ -217,18 +220,18 @@ pub fn markdown(map: &Map) -> String {
                 s.push_str(&format!("- {text}\n"));
             }
             let pad = if level == 0 { String::new() } else { "  ".repeat(level) };
-            quoted(n, &pad, s);
+            quoted(map, c, to, &pad, s);
             objects(n, &pad, s);
             if level == 0 && (n.formula.is_some() || n.table.is_some()) {
                 s.push('\n');
             }
-            crate::model::deep(|| walk(map, c, level + 1, s));
+            crate::model::deep(|| walk(map, c, to, level + 1, s));
             if level == 0 {
                 s.push('\n');
             }
         }
     }
-    walk(map, map.root, 0, &mut s);
+    walk(map, map.root, &to, 0, &mut s);
     s
 }
 
@@ -293,9 +296,16 @@ fn objects_html(n: &crate::model::Node) -> String {
     s
 }
 
-/// Beschriftungen, Kommentare, Anhänge und eigene Attribute eines Punkts als HTML.
-fn rest_html(n: &crate::model::Node) -> String {
-    below(n, false).into_iter().map(|(k, v)| format!("<div class=\"note\"><b>{}:</b> {}</div>", escape(&named(k)), escape(&v))).collect()
+/// Beschriftungen, Kommentare, Anhänge, eigene Attribute und Beziehungen eines Punkts als HTML. Ein Klick
+/// auf eine Beziehung springt zum anderen Punkt.
+fn rest_html(map: &Map, id: NodeId, to: &crate::office::Leaving) -> String {
+    let line = |k: &str, v: String| format!("<div class=\"note\"><b>{}:</b> {v}</div>", escape(k));
+    let rest = below(&map.nodes[id], false).into_iter().map(|(k, v)| line(&named(k), escape(&v)));
+    let to = to.get(&id).into_iter().flatten().map(|(other, t)| {
+        let (uid, t) = (&map.nodes[*other].uid, escape(t));
+        line(&crate::office::word("Beziehung"), if uid.is_empty() { t } else { format!("<a href=\"#{}\">{t}</a>", escape(uid)) })
+    });
+    rest.chain(to).collect()
 }
 
 pub fn html(map: &Map) -> String {
@@ -337,11 +347,11 @@ pub fn html_pages(maps: &[&Map]) -> String {
         }
         out
     }
-    fn walk(map: &Map, id: NodeId, s: &mut String) {
+    fn walk(map: &Map, id: NodeId, to: &crate::office::Leaving, s: &mut String) {
         for &c in &map.nodes[id].children {
             let n = &map.nodes[c];
             let mut note = if n.note.is_empty() { String::new() } else { format!("<div class=\"note\">{}</div>", escape(&n.note)) };
-            note.push_str(&rest_html(n));
+            note.push_str(&rest_html(map, c, to));
             note.push_str(&objects_html(n));
             // Sprungziel für Themenlinks (#ID_…)
             let anchor = if n.uid.is_empty() { String::new() } else { format!(" id=\"{}\"", escape(&n.uid)) };
@@ -349,7 +359,7 @@ pub fn html_pages(maps: &[&Map]) -> String {
                 s.push_str(&format!("<div class=\"leaf\"{anchor}>{}</div>{note}\n", label(map, c)));
             } else {
                 s.push_str(&format!("<details open{anchor}><summary>{}</summary>{note}\n", label(map, c)));
-                crate::model::deep(|| walk(map, c, s));
+                crate::model::deep(|| walk(map, c, to, s));
                 s.push_str("</details>\n");
             }
         }
@@ -363,9 +373,10 @@ pub fn html_pages(maps: &[&Map]) -> String {
         if !root.note.is_empty() {
             s.push_str(&format!("<p class=\"note\">{}</p>\n", escape(&root.note)));
         }
-        s.push_str(&rest_html(root));
+        let to = crate::office::leaving(map);
+        s.push_str(&rest_html(map, map.root, &to));
         s.push_str(&objects_html(root));
-        walk(map, map.root, &mut s);
+        walk(map, map.root, &to, &mut s);
     }
     s.push_str(&format!("<p style=\"color:#b0b0b0;font-size:.8em;margin-top:40px\">{}</p>\n</body></html>\n", escape(&crate::office::word(HTML_FOOT))));
     s
