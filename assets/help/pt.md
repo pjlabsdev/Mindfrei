@@ -524,7 +524,7 @@ A guia **Slides** transforma o mapa em apresentação.
 
 Um arquivo de mapa pode conter várias **páginas**, cada uma com seu próprio mapa, como as planilhas de uma pasta de trabalho. As guias das páginas ficam embaixo, na barra de status. Ao trocar de página, cada uma fica como você a deixou: zoom, posição e tópico selecionado.
 
-- Um clique em uma guia mostra a página, um clique duplo a renomeia.
+- Um clique em uma guia mostra a página, um clique duplo a renomeia. Arraste uma guia com o mouse para mover a página.
 - O sinal de mais adiciona uma nova página.
 - Um clique com o botão direito oferece: renomear, copiar página, mover para a esquerda ou direita, excluir página.
 - Ao exportar e imprimir, você escolhe em **Páginas** a página **atual**, **todas** ou páginas avulsas. Imagens e SVG geram um arquivo por página; PDF, Word, Excel, PowerPoint, XMind e formatos de texto reúnem as páginas em um arquivo.

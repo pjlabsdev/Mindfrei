@@ -634,6 +634,8 @@ pub struct Mindfrei {
     tbl: table_ui::TableUi,
     /// Folienleiste (Folienmodus)
     slides: slides_ui::SlidePanel,
+    /// Seite, deren Reiter gerade gezogen wird
+    page_drag: Option<usize>,
     page_rename: Option<(usize, String)>,
     board: objects::Board,
     obj_focus: bool,

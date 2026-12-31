@@ -141,6 +141,10 @@ impl Mindfrei {
         self.key_rec.recording &= self.show_help;
         // Rückfragen, Hilfe und „Ersetzen“ offen: die Map dahinter nicht verändern
         let modal = self.modal_open();
+        // Esc bricht zuerst das Ziehen eines Seitenreiters ab
+        if self.page_drag.is_some() && consume(Modifiers::NONE, Key::Escape) {
+            self.page_drag = None;
+        }
 
         // Speichern geht immer
         if consume(shift_cmd, Key::S) {

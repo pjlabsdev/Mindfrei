@@ -524,7 +524,7 @@ L’onglet **Diapositives** transforme la carte en présentation.
 
 Un fichier de carte peut contenir plusieurs **pages**, chacune avec sa propre carte, comme les feuilles d’un tableur. Les onglets des pages se trouvent en bas, dans la barre d’état. Quand vous changez de page, chacune reste telle que vous l’avez quittée : zoom, position et sujet sélectionné.
 
-- Un clic sur un onglet affiche la page, un double-clic la renomme.
+- Un clic sur un onglet affiche la page, un double-clic la renomme. Faites glisser un onglet avec la souris pour déplacer la page.
 - Le plus ajoute une nouvelle page.
 - Un clic droit propose : renommer, copier la page, déplacer à gauche ou à droite, supprimer la page.
 - À l’export et à l’impression, vous choisissez sous **Pages** la page **actuelle**, **toutes** les pages ou des pages précises. Les images et le SVG donnent un fichier par page ; PDF, Word, Excel, PowerPoint, XMind et les formats texte réunissent les pages dans un fichier.

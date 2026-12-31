@@ -15,11 +15,12 @@ fn keep_focus(r: &egui::Response) -> bool {
 impl Mindfrei {
     // ---------- Seiten ----------
 
-    /// Seitenreiter in der Statusleiste: Klick wechselt, Doppelklick benennt um, Rechtsklick für mehr.
+    /// Seitenreiter in der Statusleiste: Klick wechselt, Ziehen verschiebt, Doppelklick benennt um, Rechtsklick für mehr.
     pub(in crate::app) fn page_tabs(&mut self, ui: &mut Ui, k: &Tok) {
         let titles = self.s.map.page_titles();
         let cur = self.s.map.page_index;
         let mut action: Option<(&str, serde_json::Value)> = None;
+        let mut tabs = Vec::new();
         for (i, title) in titles.iter().enumerate() {
             if let Some((ri, name)) = &mut self.page_rename {
                 if *ri == i {
@@ -37,7 +38,8 @@ impl Mindfrei {
             }
             let on = i == cur;
             let g = ui.painter().layout_no_wrap(crate::i18n::tr_dyn(title), FontId::proportional(12.5), if on { k.text } else { k.dim });
-            let (r, resp) = ui.allocate_exact_size(vec2(g.size().x + 18.0, 20.0), Sense::click());
+            let (r, resp) = ui.allocate_exact_size(vec2(g.size().x + 18.0, 20.0), Sense::click_and_drag());
+            tabs.push(r);
             let resp = resp.means(|| crate::i18n::trf("Seite {}", &[&(i + 1)]));
             if on {
                 // nach dem Wechsel und nach neuer Breite in Sicht holen, wenn nicht alle Reiter Platz haben
@@ -54,13 +56,16 @@ impl Mindfrei {
                 ui.painter().rect_filled(r, 4.0, k.hover);
             }
             ui.painter().galley(pos2(r.left() + 9.0, r.center().y - g.size().y / 2.0), g, k.text);
+            if self.grab_page(i, &resp) {
+                action = Some(("page.switch", json!({"index": i})));
+            }
             if resp.double_clicked() {
                 self.page_rename = Some((i, title.clone()));
             } else if (resp.clicked() || resp.secondary_clicked()) && !on {
                 // wie in Excel: der Rechtsklick zeigt die Seite, auf die sich das Menü bezieht
                 action = Some(("page.switch", json!({"index": i})));
             }
-            let resp = resp.tip(crate::i18n::tr("Klick: Seite zeigen · Doppelklick: umbenennen · Rechtsklick: mehr"));
+            let resp = resp.tip(crate::i18n::tr("Klick: Seite zeigen · Ziehen: verschieben · Doppelklick: umbenennen · Rechtsklick: mehr"));
             crate::app::key_menu::show(&resp, false, |ui| {
                 use crate::app::{icons::Icon, syslook::icon_item};
                 crate::app::syslook::menu_style(ui);
@@ -86,6 +91,9 @@ impl Mindfrei {
                     ui.close();
                 }
             });
+        }
+        if let Some(to) = self.drop_page(ui, &tabs, k.accent) {
+            action = Some(("page.move", json!({"to": to})));
         }
         let (r, resp) = ui.allocate_exact_size(vec2(20.0, 20.0), Sense::click());
         if resp.hovered() {

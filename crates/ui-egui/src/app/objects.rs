@@ -11,6 +11,7 @@ use serde_json::Value as Json;
 
 mod formula_win;
 mod boards;
+mod page_drag;
 mod cards;
 mod fields;
 pub(super) use cards::{card_matches, carried, scroll_at_edge};

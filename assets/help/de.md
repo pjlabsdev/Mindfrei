@@ -524,7 +524,7 @@ Mit dem Register **Folien** wird die Map zur Präsentation.
 
 Eine Map-Datei kann mehrere **Seiten** enthalten, jede mit eigener Map, ähnlich den Blättern einer Tabellenkalkulation. Die Reiter der Seiten stehen unten in der Statusleiste. Beim Blättern bleibt jede Seite so stehen, wie Sie sie verlassen haben: Zoom, Ausschnitt und ausgewählter Punkt.
 
-- Klick auf einen Reiter zeigt die Seite, Doppelklick benennt sie um.
+- Klick auf einen Reiter zeigt die Seite, Doppelklick benennt sie um. Mit der Maus gezogen wandert der Reiter an eine andere Stelle.
 - Das Plus legt eine neue Seite an.
 - Rechtsklick bietet: umbenennen, Seite kopieren, nach links oder rechts verschieben, Seite löschen.
 - Beim Export und beim Drucken wählen Sie unter **Seiten** die **aktuelle**, **alle** oder einzelne Seiten. Bilder und SVG ergeben eine Datei je Seite; PDF, Word, Excel, PowerPoint, XMind und Textformate fassen die Seiten in einer Datei zusammen.

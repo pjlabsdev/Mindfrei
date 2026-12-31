@@ -524,7 +524,7 @@ The **Slides** tab turns the map into a presentation.
 
 A map file can contain several **pages**, each with its own map, similar to the sheets of a spreadsheet. The page tabs sit at the bottom in the status bar. When you switch pages, each one stays as you left it: zoom, position and selected topic.
 
-- Click a tab to show the page, double-click to rename it.
+- Click a tab to show the page, double-click to rename it. Drag a tab with the mouse to move the page.
 - The plus adds a new page.
 - A right-click offers: rename, copy page, move left or right, delete page.
 - When exporting and printing you choose the **current** page, **all** or single pages under **Pages**. Images and SVG give one file per page; PDF, Word, Excel, PowerPoint, XMind and text formats put the pages into one file.

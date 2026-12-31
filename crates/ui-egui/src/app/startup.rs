@@ -263,6 +263,7 @@ impl Mindfrei {
             ring: Default::default(),
             outline_slots: Default::default(),
             outline_drag: None,
+            page_drag: None,
             open_fit: true,
             applied_anim: None,
             language,
