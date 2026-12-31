@@ -238,6 +238,7 @@ pub fn failed(path: &Path, e: &std::io::Error) -> String {
         ErrorKind::PermissionDenied => Err(format!("{p}: Mindfrei hat hier keine Zugriffsrechte")),
         ErrorKind::ReadOnlyFilesystem => Err(format!("{p}: Der Datenträger ist schreibgeschützt")),
         ErrorKind::NotFound => Err(format!("{p}: Die Datei oder ihren Ordner gibt es nicht")),
+        ErrorKind::InvalidData => Err(format!("{p}: Das ist keine lesbare Textdatei")),
         _ => Err(format!("{p}: {e}")),
     };
     why.unwrap_err()

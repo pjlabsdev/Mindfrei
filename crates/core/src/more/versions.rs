@@ -47,7 +47,7 @@ pub fn backup(path: &std::path::Path, keep: usize) -> Result<std::path::PathBuf>
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) fn backup_at(path: &std::path::Path, keep: usize, stamp: &str) -> Result<std::path::PathBuf> {
     let dir = versions_dir(path);
-    std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+    std::fs::create_dir_all(&dir).map_err(|e| crate::disk::failed(&dir, &e))?;
     let target = copy_into(path, &dir, stamp)?;
     let mut list = list_versions(path);
     while list.len() > keep.max(1) {
@@ -65,7 +65,7 @@ pub(crate) fn backup_of(file: &std::path::Path, dir: &std::path::Path) -> Result
 
 #[cfg(not(target_arch = "wasm32"))]
 fn copy_into(path: &std::path::Path, dir: &std::path::Path, stamp: &str) -> Result<std::path::PathBuf> {
-    let mut src = std::fs::File::open(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let mut src = std::fs::File::open(path).map_err(|e| crate::disk::failed(path, &e))?;
     let mut created = None;
     for n in 1..=9999u32 {
         let target = dir.join(format!("{stamp}-{n:03}.mm"));
@@ -75,7 +75,7 @@ fn copy_into(path: &std::path::Path, dir: &std::path::Path, stamp: &str) -> Resu
                 break;
             }
             Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
-            Err(e) => return Err(format!("{}: {e}", target.display())),
+            Err(e) => return Err(crate::disk::failed(&target, &e)),
         }
     }
     let (target, mut f) = created.ok_or_else(|| format!("{}: kein freier Name", dir.display()))?;

@@ -120,3 +120,51 @@ fn a_new_format_is_spoken_until_another_topic_is_chosen() {
     p.app.pick_topic(kids[1]);
     assert!(p.app.spoken().starts_with(&p.app.s.map.nodes[kids[1]].text));
 }
+
+/// Wer in ein Feld schreibt, bleibt darin, auch wenn dadurch eine Meldung erscheint oder verschwindet
+/// und alles andere rückt. Felder ohne eigene Kennung verlören dabei die Tastatur. Alle Flächen: `SURFACE=alle`.
+#[test]
+fn typing_never_leaves_the_field() {
+    use egui::{Event, Key, Modifiers};
+    let failed: std::sync::Mutex<Vec<String>> = Default::default();
+    let only = std::env::var("SURFACE").unwrap_or_default();
+    let few = ["Seitenleiste Punkt", "Datei Speichern unter", "Tabelle in Text"];
+    let list: Vec<_> = surfaces::SURFACES.iter().filter(|(n, _)| if only.is_empty() { few.contains(n) } else { only == "alle" || n.contains(&only) }).collect();
+    assert!(!list.is_empty());
+    shots::each(&list, |(name, setup)| {
+        let start = || {
+            let mut p = surfaces::start(*setup);
+            p.still();
+            p.ctx.enable_accesskit();
+            p.frames(vec![], 3);
+            p
+        };
+        let mut p = start();
+        let screen = p.ctx.content_rect();
+        let tree = p.tree.take().unwrap();
+        let ids: HashMap<TreeId, egui::WidgetRect> = p.ctx.viewport(|v| v.prev_pass.widgets.layers().flat_map(|(_, w)| w.iter()).map(|w| (w.id.accesskit_id(), *w)).collect());
+        let all: Vec<egui::WidgetRect> = tree.nodes.iter().filter(|(_, n)| matches!(n.role(), Role::TextInput | Role::MultilineTextInput | Role::SpinButton)).filter_map(|(id, _)| ids.get(id).copied()).filter(|w| w.enabled && w.interact_rect.is_positive() && screen.contains(w.interact_rect.center())).collect();
+        for (i, w) in all.iter().enumerate() {
+            if i > 0 {
+                p = start();
+            }
+            p.click(w.interact_rect.center());
+            p.frames(vec![], 3);
+            let Some(field) = p.ctx.memory(|m| m.focused()) else { continue };
+            let key = |key| Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE };
+            for (what, e) in [("Entf", key(Key::Delete)), ("Rück", key(Key::Backspace)), ("x", Event::Text("x".into())), ("/", Event::Text("/".into())), ("Rück 2", key(Key::Backspace)), ("Rück 3", key(Key::Backspace)), ("9", Event::Text("9".into())), ("99999", Event::Text("99999".into()))] {
+                if what == "Entf" {
+                    p.frame(vec![Event::Key { key: Key::A, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers { ctrl: !cfg!(target_os = "macos"), ..Modifiers::COMMAND } }]);
+                }
+                p.frames(vec![e], 2);
+                let now = p.ctx.memory(|m| m.focused());
+                if now != Some(field) {
+                    failed.lock().unwrap().push(format!("{name}: Feld {i} {:?} nach {what}: {now:?}", w.rect));
+                    break;
+                }
+            }
+        }
+    });
+    let failed = failed.into_inner().unwrap();
+    assert!(failed.is_empty(), "{}", failed.join("\n"));
+}

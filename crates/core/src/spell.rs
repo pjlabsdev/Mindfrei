@@ -345,7 +345,7 @@ pub fn learn(word: &str) -> Result<(), String> {
             if let Some(dir) = p.parent() {
                 let _ = std::fs::create_dir_all(dir);
             }
-            std::fs::write(p, words.join("\n") + "\n").map_err(|e| format!("eigenes Wörterbuch: {e}"))?;
+            std::fs::write(p, words.join("\n") + "\n").map_err(|e| crate::disk::failed(p, &e))?;
         }
     }
     CACHE.with(|c| {

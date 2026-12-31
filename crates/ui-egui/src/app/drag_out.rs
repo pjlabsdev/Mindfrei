@@ -44,9 +44,9 @@ impl Mindfrei {
         let dir = std::env::temp_dir().join(format!("{FOLDER}-{}", std::process::id()));
         // was vom letzten Mal dort liegt, ist längst abgelegt
         let _ = std::fs::remove_dir_all(&dir);
-        std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+        std::fs::create_dir_all(&dir).map_err(|e| mindfrei_core::disk::failed(&dir, &e))?;
         let file = dir.join(format!("{name}.png"));
-        std::fs::write(&file, png).map_err(|e| e.to_string())?;
+        std::fs::write(&file, png).map_err(|e| mindfrei_core::disk::failed(&file, &e))?;
         Ok(file)
     }
 

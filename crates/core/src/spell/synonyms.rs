@@ -72,10 +72,10 @@ fn load(p: &Path) -> Result<Arc<String>, String> {
     if let Some(t) = read.get(p) {
         return Ok(t.clone());
     }
-    if std::fs::metadata(p).map_err(|e| e.to_string())?.len() > MAX_BYTES {
+    if std::fs::metadata(p).map_err(|e| crate::disk::failed(p, &e))?.len() > MAX_BYTES {
         return Err("Der Wortschatz ist zu groß".into());
     }
-    let bytes = crate::disk::read(p).map_err(|e| e.to_string())?;
+    let bytes = crate::disk::read(p).map_err(|e| crate::disk::failed(p, &e))?;
     let text = Arc::new(String::from_utf8(bytes).unwrap_or_else(|e| e.into_bytes().iter().map(|&b| char::from(b)).collect()));
     read.insert(p.to_path_buf(), text.clone());
     Ok(text)

@@ -36,8 +36,9 @@ impl Source {
     pub(super) fn fetch(&self) -> Result<(), String> {
         let dir = synonyms::own_dir().ok_or("Es gibt keinen Ordner für eigene Daten")?;
         let bytes = crate::update::fetch_known(&format!("{BASE}{}", self.path), self.size, self.sha256)?;
-        std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-        mindfrei_core::disk::replace(&dir.join(format!("th_{}.dat", self.lang)), &bytes).map_err(|e| e.to_string())
+        std::fs::create_dir_all(&dir).map_err(|e| mindfrei_core::disk::failed(&dir, &e))?;
+        let file = dir.join(format!("th_{}.dat", self.lang));
+        mindfrei_core::disk::replace(&file, &bytes).map_err(|e| mindfrei_core::disk::failed(&file, &e))
     }
 }
 

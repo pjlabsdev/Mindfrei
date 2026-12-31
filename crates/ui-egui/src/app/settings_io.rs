@@ -80,11 +80,11 @@ pub(super) fn is_settings(text: &str) -> bool {
 
 /// Liest eine Einstellungsdatei.
 pub(super) fn read(path: &std::path::Path) -> Result<Incoming, String> {
-    let size = std::fs::metadata(path).map_err(|e| e.to_string())?.len();
+    let size = std::fs::metadata(path).map_err(|e| mindfrei_core::disk::failed(path, &e))?.len();
     if size > MAX_FILE {
         return Err("Die Datei ist zu groß für eine Einstellungsdatei".into());
     }
-    let text = mindfrei_core::disk::read_text(path).map_err(|e| e.to_string())?;
+    let text = mindfrei_core::disk::read_text(path).map_err(|e| mindfrei_core::disk::failed(path, &e))?;
     let wrong = || "Das ist keine Einstellungsdatei von Mindfrei".to_string();
     if quick::import_text(&text).is_some() {
         return Err("Diese Datei enthält nur Symbolleiste und Tastenkürzel. Importieren Sie sie unter Datei › Einstellungen › Symbolleiste für den Schnellzugriff.".into());
@@ -167,7 +167,7 @@ impl Mindfrei {
         let text = serde_json::to_string_pretty(&self.settings_json()).unwrap_or_default() + "\n";
         match std::fs::write(&p, text) {
             Ok(()) => self.note(crate::i18n::trf("Einstellungen exportiert: {}", &[&p.display()])),
-            Err(e) => self.note_failed(format!("{}: {e}", p.display())),
+            Err(e) => self.note_failed(mindfrei_core::disk::failed(&p, &e)),
         }
     }
 

@@ -102,7 +102,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
         {
             let file = versions_dir(&path).join(name);
             // Sicherungen geschützter Maps sind verschlüsselt wie die Datei selbst
-            let data = crate::disk::read(&file).map_err(|e| format!("{}: {e}", file.display()))?;
+            let data = crate::disk::read(&file).map_err(|e| crate::disk::failed(&file, &e))?;
             let m = Session::from_bytes(&data, s.password.as_deref())?.map;
             // steht in beiden dasselbe, gibt es nichts wiederherzustellen
             if crate::mm::write(&m) != crate::mm::write(&s.map) {
@@ -123,7 +123,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
         let dir = str_param(p, "dir").ok_or("`dir` fehlt")?;
         #[cfg(not(target_arch = "wasm32"))]
         {
-            std::fs::create_dir_all(dir).map_err(|e| format!("{dir}: {e}"))?;
+            std::fs::create_dir_all(dir).map_err(|e| crate::disk::failed(std::path::Path::new(dir), &e))?;
             let fmt = crate::engine::norm_format(&fmt);
             if p.get("branches").is_some() {
                 return Err("`branches` geht im Stapel nicht: die Punkte sind in jeder Datei andere".into());

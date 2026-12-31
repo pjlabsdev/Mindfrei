@@ -214,7 +214,7 @@ pub fn mup(json: &str) -> Result<Map, String> {
 /// MindNode-Paket (Ordner mit contents.xml als Plist) bzw. die contents.xml direkt.
 pub fn mindnode(path: &std::path::Path) -> Result<Map, String> {
     let file = if path.is_dir() { path.join("contents.xml") } else { path.to_path_buf() };
-    let bytes = crate::disk::read(&file).map_err(|e| format!("{}: {e}", file.display()))?;
+    let bytes = crate::disk::read(&file).map_err(|e| crate::disk::failed(&file, &e))?;
     if bytes.starts_with(b"PK") {
         return Err("Dieses MindNode-Format (ab 2026) ist nicht offen beschrieben – bitte in MindNode als OPML oder FreeMind exportieren.".into());
     }

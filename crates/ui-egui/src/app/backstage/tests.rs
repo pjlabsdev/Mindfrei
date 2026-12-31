@@ -180,3 +180,32 @@ fn a_listed_file_has_its_menu_on_the_keyboard() {
     assert!(!egui::Popup::is_any_open(&p.ctx) && p.app.backstage == Some(Page::Open));
     assert_eq!(p.ctx.memory(|m| m.focused()), row);
 }
+
+/// „Neuer Ordner“ unter Speichern unter: Esc bricht nur die Eingabe ab. Was nicht geht, steht in der
+/// Sprache der Oberfläche da, und der neue Ordner ist danach gleich gewählt.
+#[test]
+fn a_new_folder_is_made_or_called_off() {
+    let dir = std::env::temp_dir().join(format!("mindfrei-ordner-{}", std::process::id()));
+    std::fs::create_dir_all(dir.join("Alt")).unwrap();
+    let mut p = start(|_| {});
+    p.app.s.path = Some(dir.join("Plan.mm"));
+    p.app.backstage = Some(Page::SaveAs);
+    p.frames(vec![], 6);
+    assert_eq!(p.app.save_page.folder.as_ref(), Some(&dir));
+    p.press("Neuer Ordner");
+    p.frames(vec![], 2);
+    press(&mut p, Key::Escape);
+    p.frames(vec![], 2);
+    assert_eq!(p.app.backstage, Some(Page::SaveAs), "Esc hat den ganzen Bereich geschlossen");
+    p.press("Neuer Ordner");
+    p.frames(vec![], 2);
+    p.frames(vec![egui::Event::Text("Alt".into())], 2);
+    press(&mut p, Key::Enter);
+    let said = p.app.save_page.error().unwrap_or_default().to_string();
+    assert!(said.contains("gibt es hier schon"), "{said}");
+    p.frames(vec![egui::Event::Text("er".into())], 2);
+    press(&mut p, Key::Enter);
+    p.frames(vec![], 2);
+    assert_eq!((p.app.save_page.folder.as_ref(), p.app.save_page.error()), (Some(&dir.join("Alter")), None));
+    std::fs::remove_dir_all(dir).unwrap();
+}

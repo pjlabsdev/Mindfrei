@@ -49,10 +49,10 @@ pub fn submit(pdf: &[u8], job: &Job, media: &Media) -> Result<(), String> {
     // Windows liest das PDF aus einer Datei; ihr Name erscheint in der Warteschlange. Mit dem
     // Programmnamen davor kann er keiner der reservierten sein (CON, PRN …)
     let dir = std::env::temp_dir().join(format!("mindfrei-druck-{}-{}", std::process::id(), stamp()));
-    std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+    std::fs::create_dir_all(&dir).map_err(|e| mindfrei_core::disk::failed(&dir, &e))?;
     let name: String = job.title.chars().map(|c| if "<>:\"/\\|?*.".contains(c) { '_' } else { c }).collect();
     let path = dir.join(format!("Mindfrei - {name}.pdf"));
-    let sent = std::fs::write(&path, pdf).map_err(|e| format!("{}: {e}", path.display())).and_then(|()| apart(|| send(&path, job, media)));
+    let sent = std::fs::write(&path, pdf).map_err(|e| mindfrei_core::disk::failed(&path, &e)).and_then(|()| apart(|| send(&path, job, media)));
     let _ = std::fs::remove_dir_all(&dir);
     sent
 }

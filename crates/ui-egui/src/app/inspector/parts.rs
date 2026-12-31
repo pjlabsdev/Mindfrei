@@ -112,7 +112,14 @@ fn key(title: &str) -> egui::Id {
 pub(super) fn section(ui: &mut Ui, title: &str, sec: Sec, add: impl FnOnce(&mut Ui)) {
     let k = Tok::palette(ui.visuals().dark_mode);
     let key = key(title);
-    let mut open = ui.data_mut(|d| d.get_persisted::<bool>(key)).unwrap_or(sec.open);
+    // wer darin schreibt, behält den Abschnitt offen, auch wenn das Feld gerade leer ist
+    let within = key.with("pj_within");
+    let writing = || {
+        let id = ui.memory(|m| m.focused())?;
+        let field = ui.ctx().viewport(|v| v.prev_pass.widgets.get(id).filter(|w| w.layer_id == ui.layer_id()).map(|w| w.rect))?;
+        ui.data(|d| d.get_temp::<egui::Rect>(within)).filter(|r| r.contains(field.center()))
+    };
+    let mut open = ui.data_mut(|d| d.get_persisted::<bool>(key)).unwrap_or_else(|| sec.open || writing().is_some());
     if sec.reveal && !open {
         open = true;
         ui.data_mut(|d| d.insert_persisted(key, true));
@@ -143,10 +150,14 @@ pub(super) fn section(ui: &mut Ui, title: &str, sec: Sec, add: impl FnOnce(&mut 
     // der Inhalt klappt auf und zu, was darunter steht, rückt mit
     let mut body = egui::collapsing_header::CollapsingState::load_with_default_open(ui.ctx(), key.with("pj_body"), open);
     body.set_open(open);
-    body.show_body_unindented(ui, |ui| {
+    let shown = body.show_body_unindented(ui, |ui| {
         // eigene Kennungen: „Strichart“ gibt es in mehreren Abschnitten
         ui.push_id(title, add);
         ui.add_space(8.0);
+    });
+    ui.data_mut(|d| match shown {
+        Some(r) => _ = d.insert_temp(within, r.response.rect),
+        None => d.remove::<egui::Rect>(within),
     });
 }
 

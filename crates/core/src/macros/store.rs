@@ -68,12 +68,12 @@ pub fn load(file: &Path) -> Result<Vec<Macro>> {
     let meta = match std::fs::metadata(file) {
         Ok(m) => m,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
-        Err(e) => return Err(format!("{}: {e}", file.display())),
+        Err(e) => return Err(crate::disk::failed(file, &e)),
     };
     if meta.len() > MAX_FILE {
         return Err(format!("{}: Datei zu groß", file.display()));
     }
-    let text = crate::disk::read_text(file).map_err(|e| format!("{}: {e}", file.display()))?;
+    let text = crate::disk::read_text(file).map_err(|e| crate::disk::failed(file, &e))?;
     serde_json::from_str(&text).map_err(|e| format!("{}: kein gültiges JSON ({e})", file.display()))
 }
 
