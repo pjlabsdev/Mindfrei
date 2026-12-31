@@ -25,13 +25,18 @@ pub(in crate::app) fn bars_end(ui: &Ui) {
     ui.ctx().data_mut(|d| d.insert_temp(bars_id(), y));
 }
 
+/// Unterkante von Titelleiste und Menüband im letzten Bild.
+pub(in crate::app) fn bars_bottom(ctx: &egui::Context) -> f32 {
+    ctx.data(|d| d.get_temp::<f32>(bars_id())).unwrap_or_default()
+}
+
 impl Mindfrei {
     /// Ein Klick ins Menüband oder in die Titelleiste übernimmt den Text vor dem Befehl, der dort
     /// angeklickt ist. Das Menüband wird vor den Feldern gezeichnet: Sonst nähme „Rückgängig“ den
     /// Schritt davor zurück, und der neue Name verdrängte danach „Wiederholen“.
     pub(in crate::app) fn leave_fields(&mut self, ctx: &egui::Context) {
         let Some(at) = ctx.input(|i| if i.pointer.any_click() { i.pointer.interact_pos() } else { None }) else { return };
-        let bars = ctx.data(|d| d.get_temp::<f32>(bars_id())).unwrap_or_default();
+        let bars = bars_bottom(ctx);
         // Klicks neben den Feldern auf derselben Höhe oder darunter behandeln die Flächen selbst
         let above = |id| ctx.read_response(id).is_some_and(|r| at.y < bars.min(r.rect.top()));
         if self.page_rename.is_some() && above(rename_field()) {

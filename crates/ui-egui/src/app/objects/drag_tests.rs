@@ -168,7 +168,9 @@ fn undo_takes_back_the_name_just_typed() {
         b.frame(vec![button(undo, false)]);
         b.frame(vec![]);
         let m = &b.a.s.map;
-        assert!(b.a.page_rename.is_none() && b.a.board.new_col.is_none() && b.a.board.edit.is_none(), "{what}");
+        assert!(b.a.page_rename.is_none() && b.a.board.new_col.is_none(), "{what}");
+        // auf der Karte geht das Schreiben mit dem alten Text weiter
+        assert_eq!(b.a.board.edit.as_ref().map(|e| e.1.as_str()), (what == 2).then_some("Karte eins"), "{what}");
         assert_eq!((m.nodes[root].text.as_str(), m.nodes[root].children.len(), m.nodes[card].text.as_str()), ("Vorher", 2, "Karte eins"), "{what}");
         assert_eq!((b.a.s.undo.len(), b.a.s.redo.len()), (1, 1), "{what}");
     }

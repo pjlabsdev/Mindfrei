@@ -1094,7 +1094,7 @@ impl Mindfrei {
         }
         if let Some(out) = field {
             // auch wer woanders hinklickt, ist fertig; das Menü im Feld gehört aber dazu
-            if !self.edit_menu(&out) && out.lost_focus() && finish.is_none() {
+            if !self.edit_menu(&out) && out.lost_focus() && finish.is_none() && !self.writing_paused() {
                 finish = Some(true);
             }
         }

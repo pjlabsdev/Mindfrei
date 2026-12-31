@@ -592,6 +592,8 @@ pub struct Mindfrei {
     risky: Option<risky::RiskyLink>,
     /// beim Beginn des Schreibens auswählen (Doppelklick auf ein Wort)
     edit_sel: Option<std::ops::Range<usize>>,
+    /// Hier geht das Schreiben nach einem Klick ins Menüband weiter
+    write_again: Option<writing::again::Again>,
     /// Feld, in dem geschrieben wird, und sein Text im letzten Bild
     field_text: Option<(egui::Id, String)>,
     /// eigene Tastenkürzel und das Feld, in dem gerade eins aufgenommen wird

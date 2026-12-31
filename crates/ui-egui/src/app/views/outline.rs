@@ -161,12 +161,13 @@ impl Mindfrei {
                         let enter = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Enter));
                         let tab = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Tab));
                         let esc = ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape));
+                        let paused = self.writing_paused();
                         if let Some(e) = &mut self.edit {
                             let out = ui.put(r, egui::TextEdit::singleline(&mut e.text).font(FontId::new(fs, family(bold))).desired_width(r.width()));
                             if e.focus {
                                 out.request_focus();
                                 e.focus = false;
-                            } else if out.lost_focus() && !enter && !tab && !esc {
+                            } else if out.lost_focus() && !paused && !enter && !tab && !esc {
                                 finish = Some(true);
                             }
                         }
