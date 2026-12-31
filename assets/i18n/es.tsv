@@ -6073,7 +6073,7 @@ Zuerst „Blatt auf der Arbeitsfläche zeigen“ einschalten	Active primero «Mo
 Zuerst „Blatt fixieren“ einschalten	Active primero «Fijar la hoja»
 Zuerst „Feste Spaltenbreite“ wählen	Elija primero «Ancho de columna fijo»
 nichts zu exportieren	no hay nada que exportar
-{} Bilder ließen sich nicht einbetten: {}	No se pudieron incrustar {} imágenes: {}
+{} Bilder ließen sich nicht einbetten	No se pudieron incrustar {} imágenes
 Über dem zentralen Thema gibt es keine weitere Ebene	No hay ningún nivel por encima del tema central
 1 Punkt ausgewählt	1 tema seleccionado
 1 Punkt geändert	1 tema modificado
@@ -6944,7 +6944,7 @@ Abgerufen am:	Consultado el:
 Tagungsband:	Actas:
 Einrichtung:	Institución:
 Literaturangaben	Referencias
-{} Quellen übernommen, {} waren schon da	{} fuentes importadas, {} ya existían
+{} Quellen übernommen	{} fuentes importadas
 Quellen schließen	Cerrar fuentes
 Aus Zotero …	De Zotero …
 Aus einer Datei …	De un archivo …
@@ -7219,3 +7219,13 @@ ids: nur Unterpunkte dieses Themas	ids: solo subtemas de este tema
 Eine Beziehung verbindet nur Punkte derselben Seite. Auf eine andere Seite führt „Link zu Punkt“.	Una relación solo conecta temas de la misma página. «Enlace a tema» lleva a otra página.
 Zur nächsten Seite damit	Ir a la siguiente página que las tenga
 Auf dieser Seite gibt es keine Probleme.	En esta página no hay problemas.
+1 Bild ließ sich nicht einbetten	No se pudo incrustar 1 imagen
+1 Bild eingebettet	1 imagen incrustada
+1 Angabe entfernt	1 dato quitado
+1 Datei hinzugefügt	1 archivo añadido
+1 Punkt angefügt	1 tema añadido
+1 Punkt zusammengeführt	1 tema combinado
+mit 1 Unterpunkt	con 1 subtema
+1 Quelle übernommen	1 fuente importada
+1 war schon da	1 ya existía
+{} waren schon da	{} ya existían

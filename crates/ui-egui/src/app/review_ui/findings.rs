@@ -62,7 +62,7 @@ fn detail(c: &Change) -> String {
         out.push(fields.join(", "));
     }
     if c.below > 0 {
-        out.push(trf("mit {} Unterpunkten", &[&c.below]));
+        out.push(crate::i18n::trn(c.below, "mit 1 Unterpunkt", "mit {} Unterpunkten"));
     }
     out.join(" · ")
 }

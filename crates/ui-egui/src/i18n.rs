@@ -284,6 +284,11 @@ pub fn fill(t: &str, args: &[&dyn Display]) -> String {
     out
 }
 
+/// Text für eine Anzahl: `one` bei genau einem, sonst `many` mit der Zahl darin.
+pub fn trn(n: usize, one: &str, many: &str) -> String {
+    if n == 1 { tr(one).into() } else { trf(many, &[&n]) }
+}
+
 /// Übersetzt einen Text mit Platzhaltern und setzt die Werte ein.
 pub fn trf(t: &str, args: &[&dyn Display]) -> String {
     fill(tr(t), args)

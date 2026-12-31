@@ -145,3 +145,21 @@ fn literals_are_read() {
     assert_eq!(literal(" \"„{“ ohne „}“\".into()").as_deref(), Some("„{“ ohne „}“"));
     assert_eq!(messages("x.map_err(|e| format!(\"a: {e}\")); return Err(\"b\".into())"), ["b", "a: {}"]);
 }
+
+/// Einzahl und Mehrzahl: beide Fassungen sind übersetzt.
+#[test]
+fn counted_texts_are_translated() {
+    let mut files = Vec::new();
+    sources(Path::new(env!("CARGO_MANIFEST_DIR")).join("src/app"), &mut files);
+    let mut all = BTreeMap::new();
+    for (place, text) in files {
+        for (i, m) in text.match_indices("trn(") {
+            let line = text[i + m.len()..].lines().next().unwrap_or_default();
+            // „ids“ und Ähnliches steht für die Zahl selbst
+            let texts = line.match_indices('"').filter_map(|(i, _)| literal(&line[i..])).filter(|t| t.starts_with("1 ") || t.starts_with("mit 1 ") || t.contains("{}"));
+            all.extend(texts.map(|t| (t, place.clone())));
+        }
+    }
+    assert!(all.len() > 15, "nur {} Texte gefunden", all.len());
+    assert_translated(&all);
+}

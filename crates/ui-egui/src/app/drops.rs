@@ -127,7 +127,7 @@ impl Mindfrei {
         // Unterpunkte einer Karte oder Aufgabe stehen dort nicht für sich: Sie selbst bleibt ausgewählt
         let hidden = !matches!(self.view, View::Map | View::Outline) && !self.topics_shown().contains(&self.s.sel);
         self.pick_shown(if hidden { id } else { self.s.sel });
-        self.status = crate::i18n::trf("{} Dateien hinzugefügt", &[&v["ids"].as_array().map_or(0, Vec::len)]);
+        self.status = crate::i18n::trn(v["ids"].as_array().map_or(0, Vec::len), "1 Datei hinzugefügt", "{} Dateien hinzugefügt");
         let failed: Vec<&str> = v["failed"].as_array().into_iter().flatten().filter_map(|f| f.as_str()).collect();
         if !failed.is_empty() {
             self.failed(&crate::i18n::trf("Diese Bilder ließen sich nicht lesen: {}", &[&failed.join(", ")]));

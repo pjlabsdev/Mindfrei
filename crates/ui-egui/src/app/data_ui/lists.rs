@@ -34,7 +34,7 @@ impl Mindfrei {
         if pane_button_if(ui, true, None, tr("Alle zusammenführen"), tr("Der erste Punkt jeder Gruppe bleibt und bekommt Unterpunkte, Tags, Notizen und Links der anderen")).clicked() {
             self.commit_edit();
             if let Some(r) = self.exec("node.mergeDuplicates", json!({"siblings": d.siblings})) {
-                self.status = trf("{} Punkte zusammengeführt", &[&r["merged"]]);
+                self.status = crate::i18n::trn(r["merged"].as_u64().unwrap_or(0) as usize, "1 Punkt zusammengeführt", "{} Punkte zusammengeführt");
             }
         }
         ui.add_space(4.0);
@@ -51,7 +51,7 @@ impl Mindfrei {
                     for &id in &ids {
                         let above = self.s.map.nodes[id].parent.map(|p| first_line(&self.s.map.nodes[p].text)).unwrap_or_default();
                         let kids = self.s.map.nodes[id].children.len();
-                        let below = if kids > 0 { trf("mit {} Unterpunkten", &[&kids]) } else { String::new() };
+                        let below = if kids > 0 { crate::i18n::trn(kids, "mit 1 Unterpunkt", "mit {} Unterpunkten") } else { String::new() };
                         let on = id == self.s.sel && !self.no_topic();
                         if card(ui, k, on, list_row(k, None, &trf("unter „{}“", &[&above]), &below)).clicked() {
                             pick = Some(id);

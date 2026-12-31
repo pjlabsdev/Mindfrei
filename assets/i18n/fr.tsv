@@ -6073,7 +6073,7 @@ Zuerst „Blatt auf der Arbeitsfläche zeigen“ einschalten	Activez d’abord �
 Zuerst „Blatt fixieren“ einschalten	Activez d’abord « Fixer la feuille »
 Zuerst „Feste Spaltenbreite“ wählen	Choisissez d’abord « Largeur de colonne fixe »
 nichts zu exportieren	rien à exporter
-{} Bilder ließen sich nicht einbetten: {}	{} images n’ont pas pu être incorporées : {}
+{} Bilder ließen sich nicht einbetten	{} images n’ont pas pu être incorporées
 Über dem zentralen Thema gibt es keine weitere Ebene	Il n’y a pas de niveau au-dessus du sujet central
 1 Punkt ausgewählt	1 sujet sélectionné
 1 Punkt geändert	1 sujet modifié
@@ -6944,7 +6944,7 @@ Abgerufen am:	Consulté le :
 Tagungsband:	Actes :
 Einrichtung:	Établissement :
 Literaturangaben	Références
-{} Quellen übernommen, {} waren schon da	{} sources importées, {} existaient déjà
+{} Quellen übernommen	{} sources importées
 Quellen schließen	Fermer les sources
 Aus Zotero …	Depuis Zotero …
 Aus einer Datei …	Depuis un fichier …
@@ -7219,3 +7219,13 @@ ids: nur Unterpunkte dieses Themas	ids : uniquement des sous-sujets de ce sujet
 Eine Beziehung verbindet nur Punkte derselben Seite. Auf eine andere Seite führt „Link zu Punkt“.	Une relation ne relie que des sujets de la même page. « Lien vers un sujet » mène à une autre page.
 Zur nächsten Seite damit	Aller à la page suivante concernée
 Auf dieser Seite gibt es keine Probleme.	Aucun problème sur cette page.
+1 Bild ließ sich nicht einbetten	1 image n’a pas pu être incorporée
+1 Bild eingebettet	1 image incorporée
+1 Angabe entfernt	1 information supprimée
+1 Datei hinzugefügt	1 fichier ajouté
+1 Punkt angefügt	1 sujet ajouté
+1 Punkt zusammengeführt	1 sujet fusionné
+mit 1 Unterpunkt	avec 1 sous-sujet
+1 Quelle übernommen	1 source importée
+1 war schon da	1 existait déjà
+{} waren schon da	{} existaient déjà
