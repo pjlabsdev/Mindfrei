@@ -36,6 +36,11 @@ fn content(m: &Map, all: bool) -> Vec<String> {
             line.push_str(&format!("{attrs:?}"));
             if all {
                 let mut own = n.extra_attrs.clone();
+                // ebenso wartet die Kopie einer Aufgabe auf die Kopie ihres Vorgängers
+                for (_, v) in own.iter_mut().filter(|a| a.0 == mindfrei_core::model::P_AFTER) {
+                    let parts = v.split("ID_").map(|t| t.trim_start_matches(|c: char| c.is_ascii_digit()).to_string());
+                    *v = parts.collect::<Vec<_>>().join("ID");
+                }
                 own.sort();
                 line.push_str(&format!("{own:?} {:?} {:?}", n.boundary, n.free.is_some()));
             }
