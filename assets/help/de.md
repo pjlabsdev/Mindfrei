@@ -512,7 +512,7 @@ Mit dem Register **Folien** wird die Map zur Präsentation.
 ## Präsentieren
 
 - **Von Beginn an** (`F5`) oder **Ab aktueller Folie** (`Umschalt+F5`).
-- Weiter mit `→`, `Leertaste`, `Enter` oder Bild-ab, zurück mit `←` oder Bild-auf. `Esc` beendet. `Pos1` und `Ende` springen zur ersten und letzten Folie. `B` macht den Bildschirm schwarz, `W` weiß; die nächste Taste holt die Folie zurück. Nach der letzten Folie kommt eine schwarze Schlussfolie.
+- Weiter mit `→`, `Leertaste`, `Enter` oder Bild-ab, zurück mit `←` oder Bild-auf. `Esc` beendet. `Pos1` und `Ende` springen zur ersten und letzten Folie. Eine Foliennummer und `Enter` springen zu dieser Folie, das Mausrad blättert. `B` macht den Bildschirm schwarz, `W` weiß; die nächste Taste holt die Folie zurück. Nach der letzten Folie kommt eine schwarze Schlussfolie.
 - Werkzeuge während der Präsentation: `L` Laserpointer, `P` Stift, `M` Marker, `R` Radierer, `0` ohne Werkzeug, `C` leert die Zeichnungen der Folie. Die Werkzeugleiste erscheint oben, wenn die Maus dorthin fährt.
 - **Ast für Ast:** Die Map wächst Punkt für Punkt in Leserichtung, mit Zeitnehmer.
 

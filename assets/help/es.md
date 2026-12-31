@@ -512,7 +512,7 @@ La pestaña **Diapositivas** convierte el mapa en una presentación.
 ## Presentar
 
 - **Desde el principio** (`F5`) o **Desde la diapositiva actual** (`Mayús+F5`).
-- Avance con `→`, `barra espaciadora`, `Enter` o Av Pág; retroceda con `←` o Re Pág. `Esc` termina. `Inicio` y `Fin` saltan a la primera y a la última diapositiva. `B` pone la pantalla en negro y `W` en blanco; la siguiente tecla recupera la diapositiva. Tras la última aparece una diapositiva final negra.
+- Avance con `→`, `barra espaciadora`, `Enter` o Av Pág; retroceda con `←` o Re Pág. `Esc` termina. `Inicio` y `Fin` saltan a la primera y a la última diapositiva. Un número de diapositiva y `Enter` llevan a esa diapositiva; la rueda del ratón pasa las diapositivas. `B` pone la pantalla en negro y `W` en blanco; la siguiente tecla recupera la diapositiva. Tras la última aparece una diapositiva final negra.
 - Herramientas durante la presentación: `L` puntero láser, `P` lápiz, `M` marcador, `R` borrador, `0` sin herramienta, `C` borra los dibujos de la diapositiva. La barra de herramientas aparece arriba cuando el ratón va allí.
 - **Rama por rama:** el mapa crece tema a tema en el orden de lectura, con temporizador.
 

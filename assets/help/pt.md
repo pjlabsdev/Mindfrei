@@ -512,7 +512,7 @@ A guia **Slides** transforma o mapa em apresentação.
 ## Apresentar
 
 - **Do começo** (`F5`) ou **Do slide atual** (`Shift+F5`).
-- Avance com `→`, `barra de espaço`, `Enter` ou Page Down; volte com `←` ou Page Up. `Esc` encerra. `Home` e `End` vão ao primeiro e ao último slide. `B` deixa a tela preta e `W` branca; a próxima tecla traz o slide de volta. Depois do último vem um slide final preto.
+- Avance com `→`, `barra de espaço`, `Enter` ou Page Down; volte com `←` ou Page Up. `Esc` encerra. `Home` e `End` vão ao primeiro e ao último slide. O número de um slide e `Enter` levam a esse slide; a roda do mouse passa os slides. `B` deixa a tela preta e `W` branca; a próxima tecla traz o slide de volta. Depois do último vem um slide final preto.
 - Ferramentas durante a apresentação: `L` apontador laser, `P` caneta, `M` marca-texto, `R` borracha, `0` sem ferramenta, `C` apaga os desenhos do slide. A barra de ferramentas aparece no alto quando o mouse vai até lá.
 - **Ramo a ramo:** o mapa cresce tópico a tópico na ordem de leitura, com cronômetro.
 
