@@ -133,6 +133,27 @@ impl Mindfrei {
         }
     }
 
+    /// Pos1 und Strg+Ende: zum ersten oder letzten Punkt, den die Ansicht zeigt. Das zentrale Thema
+    /// steht weder auf der Tafel noch ohne Termine im Gantt-Diagramm; dort ist es die erste Spalte
+    /// oder Zeile.
+    pub(super) fn go_to_edge(&mut self, last: bool) {
+        let to = match self.view {
+            View::Map | View::Outline if !last => return self.run("node.home"),
+            View::Map | View::Outline => self.visible_order().last().copied(),
+            View::Gantt => {
+                let rows = self.gantt_rows();
+                if last { rows.last() } else { rows.first() }.map(|r| r.id)
+            }
+            View::Kanban | View::Brainstorm => {
+                let cols = self.columns();
+                if last { cols.last().map(|&c| self.cards_shown(c).last().copied().unwrap_or(c)) } else { cols.first().copied() }
+            }
+        };
+        if let Some(id) = to {
+            self.pick_shown(id);
+        }
+    }
+
     /// Auswählen und ins Bild rollen.
     pub(super) fn pick_shown(&mut self, id: NodeId) {
         self.pick_topic(id);

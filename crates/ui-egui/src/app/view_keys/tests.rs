@@ -300,3 +300,75 @@ fn the_menu_opens_by_key_in_every_view() {
         }
     }
 }
+
+#[test]
+fn home_and_end_stay_on_what_the_view_shows() {
+    let (cmd, home, end) = (Modifiers::COMMAND, Key::Home, Key::End);
+    for view in [View::Gantt, View::Kanban, View::Brainstorm] {
+        let mut r = Rig::new(view);
+        let [open, _, _, b, c, _] = r.ids[..] else { unreachable!() };
+        let first = if view == View::Gantt { r.a.gantt_rows()[0].id } else { open };
+        let last = if view == View::Gantt { r.a.gantt_rows().last().unwrap().id } else { c };
+        for (m, k, want) in [(cmd, end, last), (cmd, home, first), (cmd, end, last), (Modifiers::NONE, home, first)] {
+            r.a.pick_shown(b);
+            r.frame(vec![key(k, m)]);
+            r.frame(vec![]);
+            assert_eq!(r.a.s.sel, want, "{} {k:?}", view as u8);
+        }
+    }
+    let mut r = Rig::new(View::Outline);
+    r.frame(vec![key(end, cmd)]);
+    assert_eq!(r.a.s.sel, r.ids[4]);
+    r.frame(vec![key(home, cmd)]);
+    assert_eq!(r.a.s.sel, r.a.s.map.root);
+}
+
+#[test]
+fn moving_freely_by_key_needs_the_map() {
+    for view in [View::Outline, View::Gantt, View::Kanban, View::Brainstorm, View::Map] {
+        let mut r = Rig::new(view);
+        r.a.pick_shown(r.ids[2]);
+        let before = r.a.s.map.nodes[r.ids[2]].clone();
+        r.frame(vec![key(Key::ArrowRight, Modifiers::COMMAND | Modifiers::ALT)]);
+        r.frame(vec![]);
+        assert_eq!(r.a.s.map.nodes[r.ids[2]] != before, view == View::Map, "{}", view as u8);
+    }
+}
+
+#[test]
+fn moving_up_passes_tasks_the_view_leaves_out() {
+    let mut m = Map::new("Mitte");
+    let ids: Vec<NodeId> = ["A", "ohne", "B", "C"].iter().map(|t| m.add_child(m.root, t)).collect();
+    for i in [0, 2, 3] {
+        m.nodes[ids[i]].set_attr(TASK_START, Some("2026-01-05"));
+        m.nodes[ids[i]].set_attr(TASK_END, Some("2026-01-09"));
+    }
+    let start = |multi: bool| {
+        let mut a = app(m.clone());
+        a.view = View::Gantt;
+        a.pick_shown(ids[2]);
+        if multi {
+            a.multi.insert(ids[3]);
+        }
+        a
+    };
+    let texts = |a: &Mindfrei| a.s.map.nodes[a.s.map.root].children.iter().map(|&c| a.s.map.nodes[c].text.clone()).collect::<Vec<_>>().join(" ");
+    let mut a = start(false);
+    a.run("node.up");
+    assert_eq!(texts(&a), "B A ohne C");
+    a.run("node.up");
+    assert_eq!(texts(&a), "B A ohne C", "weiter oben geht es nicht");
+    a.run("node.down");
+    a.run("node.down");
+    assert_eq!(texts(&a), "A ohne C B");
+    a.undo();
+    a.undo();
+    a.undo();
+    assert_eq!(texts(&a), "A ohne B C", "je Taste ein Schritt");
+    let mut a = start(true);
+    a.run("node.up");
+    assert_eq!(texts(&a), "B C A ohne");
+    let mut a = start(true);
+    a.run("node.indent");
+    assert_eq!(a.s.map.nodes[ids[0]].children, [ids[2], ids[3]], "unter dem Nachbarn, den man sieht");
+}

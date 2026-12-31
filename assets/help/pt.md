@@ -171,7 +171,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 ## Mover-se pelo teclado
 
 - As setas levam ao vizinho naquela direção.
-- `Home` leva ao tópico central.
+- `Home` leva ao tópico central. Em Gantt, Kanban e Brainstorming, leva à primeira linha ou coluna.
 - `⌘⌥Z` volta à última edição; pressionado de novo, aos lugares anteriores.
 - A `barra de espaço` recolhe ou expande o ramo do tópico selecionado. Tópicos recolhidos mostram um pequeno sinal de mais com o número de tópicos ocultos.
 - **Exibir › Recolher tudo** e **Expandir tudo** valem para o mapa inteiro; **Recolher ramo**, ao lado, só para o tópico selecionado.

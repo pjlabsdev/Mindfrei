@@ -171,7 +171,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 ## Moving with the keyboard
 
 - The arrow keys jump to the neighbor in that direction.
-- `Home` jumps to the central topic.
+- `Home` jumps to the central topic. In Gantt, Kanban and Brainstorming it jumps to the first row or column.
 - `⌘⌥Z` jumps back to your last edit; press it again for the places before that.
 - The `space bar` collapses or expands the branch of the selected topic. Collapsed topics show a small plus with the number of hidden topics.
 - **View › Collapse all** and **Expand all** work on the whole map; **Collapse branch** next to them affects only the selected topic.

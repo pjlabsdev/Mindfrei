@@ -171,7 +171,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 ## Se déplacer au clavier
 
 - Les flèches mènent au voisin dans cette direction.
-- `Début` mène au sujet central.
+- `Début` mène au sujet central. Dans Gantt, Brainstorming et Kanban, cette touche mène à la première ligne ou colonne.
 - `⌘⌥Z` revient à la dernière modification ; appuyez de nouveau pour les endroits précédents.
 - La `barre d’espace` replie ou déplie la branche du sujet sélectionné. Les sujets repliés affichent un petit plus avec le nombre de sujets masqués.
 - **Affichage › Tout replier** et **Tout déplier** agissent sur toute la carte ; **Replier la branche**, à côté, seulement sur le sujet sélectionné.

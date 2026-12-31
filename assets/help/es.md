@@ -171,7 +171,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 ## Moverse con el teclado
 
 - Las flechas saltan al vecino en esa dirección.
-- `Inicio` salta al tema central.
+- `Inicio` salta al tema central. En Gantt, Kanban y Lluvia de ideas salta a la primera fila o columna.
 - `⌘⌥Z` vuelve a la última edición; al pulsarlo otra vez, a los lugares anteriores.
 - La `barra espaciadora` contrae o expande la rama del tema seleccionado. Los temas contraídos muestran un pequeño signo más con el número de temas ocultos.
 - **Vista › Contraer todo** y **Expandir todo** actúan sobre todo el mapa; **Contraer rama**, al lado, solo sobre el tema seleccionado.

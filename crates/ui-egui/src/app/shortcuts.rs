@@ -372,7 +372,7 @@ impl Mindfrei {
             self.run("node.outdent");
         }
         if plain(Key::Home) {
-            self.run("node.home");
+            self.go_to_edge(false);
         }
         if consume(cmd, Key::ArrowDown) {
             self.run("node.down");

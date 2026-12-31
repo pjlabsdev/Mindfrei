@@ -171,7 +171,7 @@ Drücken und loslassen Sie `Alt` (oder `F10`). Über den Registern erscheinen Bu
 ## Mit der Tastatur bewegen
 
 - Die Pfeiltasten springen zum Nachbarn in der jeweiligen Richtung.
-- `Pos1` springt zum zentralen Thema.
+- `Pos1` springt zum zentralen Thema. Im Gantt-Diagramm, im Kanban und im Brainstorming springt die Taste zur ersten Zeile oder Spalte.
 - `⌘⌥Z` springt zur letzten Bearbeitung zurück, noch einmal gedrückt zu den Stellen davor.
 - Die `Leertaste` klappt den Ast des ausgewählten Punkts ein oder aus. Eingeklappte Punkte zeigen ein kleines Plus mit der Zahl der versteckten Punkte.
 - **Ansicht › Alles einklappen** und **Alles ausklappen** wirken auf die ganze Map, **Ast einklappen** daneben nur auf den ausgewählten Punkt.
