@@ -232,7 +232,7 @@ impl Mindfrei {
                         pv.spots.push((id, r));
                     }
                     if resp.secondary_clicked() && !editing {
-                        self.commit_edit();
+                        self.commit_written();
                         self.select_for_menu(id);
                     }
                     self.menu_of_topic(&resp, id, |app, ui| app.context_menu_node(ui));
@@ -242,7 +242,7 @@ impl Mindfrei {
                             continue;
                         }
                         if !editing {
-                            self.commit_edit();
+                            self.commit_written();
                             self.select_row(id, &rows, ui.input(|i| i.modifiers));
                             self.show_pane_soon(ui.ctx());
                         }

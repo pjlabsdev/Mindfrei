@@ -245,3 +245,28 @@ fn the_column_menu_means_every_selected_column() {
     b.frame(vec![]);
     assert!(b.cols.iter().all(|&c| !b.a.s.map.nodes[c].alive));
 }
+
+/// Klick auf eine andere Karte mitten im Schreiben, links oder rechts: Danach ist sie ausgewählt.
+#[test]
+fn a_click_on_another_card_while_writing() {
+    for which in [egui::PointerButton::Primary, egui::PointerButton::Secondary] {
+        let mut b = Board3::new();
+        let cards: Vec<_> = b.a.s.map.nodes[b.cols[0]].children.clone();
+        let (first, second) = (cards[0], cards[1]);
+        b.a.pick_shown(first);
+        b.a.board.edit = Some((first, "neuer Text".into(), true));
+        for _ in 0..4 {
+            b.frame(vec![]);
+        }
+        let name = b.a.s.map.nodes[second].text.clone();
+        let spot = b.at(&name) + vec2(4.0, 6.0);
+        b.frame(vec![egui::Event::PointerMoved(spot)]);
+        for pressed in [true, false] {
+            b.frame(vec![egui::Event::PointerButton { pos: spot, button: which, pressed, modifiers: Modifiers::NONE }]);
+        }
+        for _ in 0..4 {
+            b.frame(vec![]);
+        }
+        assert_eq!((b.a.s.map.nodes[first].text.as_str(), b.a.s.sel), ("neuer Text", second), "{which:?}");
+    }
+}

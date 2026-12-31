@@ -303,3 +303,112 @@ fn dragging_works_on_a_sliver_of_canvas() {
         p.app.scroll_at_edge(&ctx, Rect::from_min_size(from, vec2(w, h)));
     }
 }
+
+fn right(p: &mut Probe, pos: Pos2) {
+    p.frame(vec![Event::PointerMoved(pos)]);
+    for pressed in [true, false] {
+        p.frame(vec![Event::PointerButton { pos, button: PointerButton::Secondary, pressed, modifiers: Modifiers::NONE }]);
+    }
+    p.frames(vec![], 4);
+}
+
+/// Mitten im Schreiben an einen anderen Punkt, ins Leere oder auf eine Beziehung mit rechts: Der
+/// Text gehört dem alten Punkt, das Menü dem angeklickten.
+#[test]
+fn a_right_click_elsewhere_ends_writing_first() {
+    let mut p = probe();
+    let (a1, b) = (id(&p, "A1"), id(&p, "Ast B"));
+    for (n, spot) in [at(&p, b), empty(&p)].into_iter().enumerate() {
+        p.app.s.sel = a1;
+        p.app.start_edit(a1, false, None);
+        p.frames(vec![], 3);
+        p.frame(vec![Event::Text(format!("neu{n}"))]);
+        let spot = if n == 0 { at(&p, b) } else { spot };
+        right(&mut p, spot);
+        assert!(p.app.edit.is_none() && p.app.s.map.nodes[a1].text.contains(&format!("neu{n}")));
+        assert!(egui::Popup::is_any_open(&p.ctx));
+        if n == 0 {
+            assert_eq!(p.app.s.sel, b);
+        }
+        p.frames(vec![key(Key::Escape, Modifiers::NONE)], 4);
+        assert!(!egui::Popup::is_any_open(&p.ctx));
+    }
+}
+
+/// Ein Rechtsklick mitten im Ziehen oder im Auswahlrahmen lässt nichts Halbes zurück.
+#[test]
+fn a_right_click_while_dragging_leaves_nothing_behind() {
+    let mut p = probe();
+    let a1 = id(&p, "A1");
+    let from = at(&p, a1);
+    pull(&mut p, from, from + vec2(60.0, 40.0));
+    right(&mut p, from + vec2(60.0, 40.0));
+    release(&mut p, from + vec2(60.0, 40.0));
+    assert!(p.app.drag_node.is_none() && p.app.drag_group.is_empty());
+    p.frames(vec![key(Key::Escape, Modifiers::NONE)], 4);
+    let e = empty(&p);
+    pull(&mut p, e, e + vec2(80.0, 60.0));
+    right(&mut p, e + vec2(80.0, 60.0));
+    release(&mut p, e + vec2(80.0, 60.0));
+    assert!(p.app.marquee.is_none());
+}
+
+/// Ein eben angelegter Punkt ohne Text verschwindet, gleich mit welcher Taste man wohin klickt.
+#[test]
+fn an_empty_new_topic_goes_when_clicking_elsewhere() {
+    for (left, topic) in [(true, true), (false, true), (true, false), (false, false)] {
+        let mut p = probe();
+        let (a1, b) = (id(&p, "A1"), id(&p, "Ast B"));
+        p.app.s.sel = a1;
+        let count = p.app.s.map.count();
+        p.app.run("node.child");
+        p.frames(vec![], 6);
+        assert!(p.app.edit.is_some() && p.app.s.map.count() == count + 1);
+        let spot = if topic { at(&p, b) } else { empty(&p) };
+        if left {
+            click(&mut p, spot, Modifiers::NONE);
+        } else {
+            right(&mut p, spot);
+        }
+        assert!(p.app.edit.is_none() && p.app.s.map.count() == count, "links {left}, Punkt {topic}");
+        if topic {
+            assert_eq!(p.app.s.sel, b);
+        } else if left {
+            assert!(chosen(&p).is_empty());
+        }
+    }
+}
+
+/// Dasselbe in Gliederung und Gantt: Der angeklickte Punkt ist danach ausgewählt, der neue ohne Text
+/// weg und Geschriebenes übernommen.
+#[test]
+fn a_click_on_another_row_while_writing() {
+    for view in [View::Outline, View::Gantt] {
+        for (left, text) in [(true, ""), (false, ""), (true, "neu"), (false, "neu")] {
+            let mut p = probe();
+            let (a1, b) = (id(&p, "A1"), id(&p, "Ast B"));
+            for (i, n) in [a1, b].into_iter().enumerate() {
+                p.app.exec("node.task", json!({"id": n, "start": format!("2026-03-0{}", i + 2), "end": "2026-03-20"}));
+            }
+            p.app.view = view;
+            p.app.s.sel = a1;
+            p.frames(vec![], 6);
+            let count = p.app.s.map.count();
+            p.app.run("node.sibling");
+            p.frames(vec![], 6);
+            assert!(p.app.edit.is_some());
+            if !text.is_empty() {
+                p.frame(vec![Event::Text(text.into())]);
+            }
+            let row = p.app.dropped.spots.iter().find(|s| s.0 == b).expect("Zeile").1;
+            let spot = pos2(row.left() + 60.0, row.center().y);
+            if left {
+                click(&mut p, spot, Modifiers::NONE);
+            } else {
+                right(&mut p, spot);
+            }
+            let written = p.app.s.map.nodes.iter().any(|n| n.alive && n.text == "neu");
+            assert_eq!((p.app.edit.is_some(), p.app.s.sel, p.app.s.map.count(), written), (false, b, count + text.len().min(1), !text.is_empty()), "Gliederung {}, links {left} {text}", view == View::Outline);
+        }
+    }
+}
