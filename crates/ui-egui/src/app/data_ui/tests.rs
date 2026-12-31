@@ -40,6 +40,54 @@ fn a_saved_view_comes_back() {
 }
 
 #[test]
+fn a_saved_focus_comes_back_from_anywhere() {
+    let mut p = probe();
+    p.frames(vec![], 3);
+    let root = p.app.s.map.root;
+    let (a, b) = (p.app.s.map.nodes[root].children[0], p.app.s.map.nodes[root].children[1]);
+    p.app.s.sel = a;
+    p.app.run("view.focus");
+    p.frames(vec![], 3);
+    p.app.run("view.save");
+    p.frames(vec![], 3);
+    p.press("OK");
+    let name = mindfrei_core::views::of(&p.app.s.map)[0].name.clone();
+    for sel in [root, b] {
+        p.app.view_root = None;
+        p.app.s.sel = sel;
+        p.frames(vec![], 3);
+        p.app.show_view(&name);
+        p.frames(vec![], 3);
+        assert_eq!((p.app.view_root, p.app.s.sel), (Some(a), a));
+    }
+}
+
+#[test]
+fn after_the_focus_the_map_looks_as_before() {
+    let mut p = probe();
+    p.frames(vec![], 3);
+    let a = p.app.s.map.nodes[p.app.s.map.root].children[0];
+    p.app.s.sel = a;
+    p.app.center_on = Some(a);
+    p.frames(vec![], 30);
+    p.app.zoom *= 0.9;
+    p.frames(vec![], 3);
+    let was = (p.app.zoom, p.app.pan);
+    for way in 0..2 {
+        p.app.run("view.focus");
+        p.frames(vec![], 30);
+        assert!(p.app.view_root == Some(a) && (p.app.zoom, p.app.pan) != was);
+        if way == 0 {
+            p.app.run("view.focus");
+        } else {
+            p.app.end_focus();
+        }
+        p.frames(vec![], 30);
+        assert!(p.app.view_root.is_none() && (p.app.zoom - was.0).abs() < 1e-3 && (p.app.pan - was.1).length() < 1.0, "{was:?} {} {:?}", p.app.zoom, p.app.pan);
+    }
+}
+
+#[test]
 fn a_row_goes_on_from_the_dialog() {
     let mut p = probe();
     let root = p.app.s.map.root;

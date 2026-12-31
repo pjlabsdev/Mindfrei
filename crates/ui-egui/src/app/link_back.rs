@@ -60,10 +60,14 @@ impl Mindfrei {
             if p.document != self.document {
                 continue;
             }
-            self.commit_edit();
-            if p.page != self.s.map.page_index && self.exec("page.switch", json!({"index": p.page})).is_none() {
+            if p.page < self.s.map.page_count() && !self.turn_to(p.page) {
+                self.places.0.push(p);
+                return;
+            }
+            if p.page != self.s.map.page_index {
                 continue;
             }
+            self.commit_edit();
             let alive = |i: NodeId| self.s.map.nodes.get(i).is_some_and(|n| n.alive);
             if !alive(p.sel) {
                 continue;
@@ -91,8 +95,9 @@ impl Mindfrei {
         let page = if find(&self.s.map).is_some() { here } else if let Some(i) = self.s.map.pages.iter().position(|p| find(&p.map).is_some()) { other(i) } else { return false };
         self.commit_edit();
         self.leave_for_link();
-        if page != here {
-            self.exec("page.switch", json!({"index": page}));
+        if !self.turn_to(page) {
+            self.places.0.pop();
+            return true;
         }
         let Some(t) = find(&self.s.map) else { return false };
         self.go_to(t);

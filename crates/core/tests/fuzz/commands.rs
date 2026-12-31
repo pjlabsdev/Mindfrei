@@ -6,23 +6,27 @@ use mindfrei_core::mm;
 use serde_json::Value;
 use std::collections::BTreeMap;
 
-/// Namen und Auswahlwerte aus der Beschreibung der Parameter: `dir: up|down` → („dir“, [up, down]).
+/// Namen und Auswahlwerte aus der Beschreibung der Parameter: `dir: up|down` → („dir“, [up, down]),
+/// bei freiwilligen mit einem Fragezeichen am Ende des Namens.
 fn named(params: &str) -> Vec<(String, Vec<String>)> {
     let word = |c: char| c.is_alphanumeric() || c == '_';
     let mut found = Vec::new();
     for (i, _) in params.match_indices(':') {
+        let free = if params[..i].ends_with('?') { "?" } else { "" };
         let before = params[..i].trim_end_matches('?');
         let start = before.rfind(|c: char| !word(c) && c != '|').map_or(0, |p| p + before[p..].chars().next().unwrap().len_utf8());
         let after = params[i + 1..].trim_start();
         let end = after.find(|c: char| !word(c) && !matches!(c, '|' | '-' | '.' | '#')).unwrap_or(after.len());
         let choices: Vec<String> = after[..end].split('|').filter(|c| !c.is_empty()).map(String::from).collect();
         for name in before[start..].split('|').filter(|n| !n.is_empty()) {
-            found.push((name.to_string(), choices.clone()));
+            found.push((format!("{name}{free}"), choices.clone()));
         }
     }
     for name in ["id", "row", "col", "ids", "index", "to"] {
         if params.contains(name) {
-            found.push((name.into(), Vec::new()));
+            // Zeile und Spalte brauchen die meisten Tabellenbefehle, den Rest nennt die Beschreibung nur nebenbei
+            let free = if matches!(name, "row" | "col") { "" } else { "?" };
+            found.push((format!("{name}{free}"), Vec::new()));
         }
     }
     found
@@ -48,6 +52,12 @@ fn value(r: &mut R, name: &str, choices: &[String], s: &Session, deep: usize) ->
     match name {
         "id" | "parent" | "from" | "to" | "target" if r.u(8) > 0 => return json!(r.of(&points)),
         "icon" if r.u(4) > 0 => return json!(r.of(&["yes", "full-1", "full-2", "flag", "25%", "bookmark"])),
+        "key" if r.u(5) > 0 => {
+            let keys: Vec<String> = mindfrei_core::sources::bibliography(&s.map, true).into_iter().map(|q| q.0).collect();
+            if !keys.is_empty() {
+                return json!(r.of(&keys));
+            }
+        }
         "tag" | "tags" if r.u(4) > 0 => return json!(r.of(&["wichtig", "neu", "a,b"])),
         "ids" if r.u(6) > 0 => return json!((0..r.u(5)).map(|_| r.of(&points)).collect::<Vec<_>>()),
         "row" | "col" | "rows" | "cols" | "index" if r.u(5) > 0 => return json!(r.u(5)),
@@ -160,14 +170,60 @@ pub(super) fn all_specs() -> Vec<Spec> {
     command_specs().iter().filter(|c| !touches_disk(c.id, c.params)).map(|c| (c.id, named(c.params))).collect()
 }
 
+/// Sinnvolle Angaben für Befehle, die mit zufälligen fast nie etwas tun.
+fn sensible(r: &mut R, id: &str, s: &Session) -> Option<Value> {
+    let root = &s.map.nodes[s.map.root].children;
+    let dated: Vec<usize> = s.map.preorder().into_iter().filter(|&n| s.map.nodes[n].attr("Start").is_some()).collect();
+    let after: Vec<usize> = s.map.preorder().into_iter().filter(|&n| s.map.nodes[n].prop(mindfrei_core::model::P_AFTER).is_some()).collect();
+    let n = r.u(3);
+    let mut p = match id {
+        "table.sort" => json!({"keys": [{"col": n, "type": r.of(&["text", "number", "date"]), "desc": r.u(2) == 0}, {"col": r.u(3)}], "header": r.u(2) == 0}),
+        "table.calc" => json!({"fn": r.of(&["sum", "avg", "count", "max", "min"]), r.of(&["row", "col"]): n, "write": r.u(4) > 0}),
+        "table.format" => json!({"row": n, "col": r.u(3), "bold": r.u(2) == 0, "color": "#ff8800", "align": r.of(&["left", "center", "right"])}),
+        "table.merge" | "table.splitCells" | "table.split" | "table.insertCells" | "table.deleteCells" => json!({"row": n, "col": r.u(3), "rows": 1 + r.u(2), "cols": 1 + r.u(3), "shift": r.of(&["right", "down", "left", "up"])}),
+        "table.cell" => json!({"row": n, "col": r.u(3), "text": r.of(&["12", "3,5", "2026-01-05", "Äpfel", "zehn", ""])}),
+        "table.formula" => json!({"row": n, "col": r.u(3), "formula": r.of(&["=SUM(ABOVE)", "=A1*B2", "=AVERAGE(A1:B3)", "=IF(A1>2;1;0)", "=A1/0", "=SUM(LEFT)"])}),
+        "image.transform" => json!({"rotate": r.of(&[0, 90, 180, 270]), "flipH": r.u(2) == 0, "crop": [0.1, 0.2, 0.5, 0.6]}),
+        "filter.set" => json!({r.of(&["tags", "icons", "owners"]): ["neu"], "text": r.of(&["", "Punkt"])}),
+        "source.set" => json!({"key": value(r, "key", &[], s, 0), "source": {"title": "Neu", "authors": ["Beispiel, Bea"]}}),
+        "source.remove" => json!({"key": value(r, "key", &[], s, 0)}),
+        "style.design" => json!({"name": r.of(mindfrei_core::edraw::designs()).name}),
+        "task.link" if !dated.is_empty() => json!({"from": r.of(&dated), "to": r.of(&dated), "lag": n}),
+        "task.unlink" if !after.is_empty() => json!({"to": r.of(&after)}),
+        "node.alignFree" => json!({"ids": root.iter().filter(|&&i| s.map.nodes[i].free.is_some()).collect::<Vec<_>>(), "mode": r.of(&["left", "center", "right", "top", "middle", "bottom", "distributeH", "distributeV"])}),
+        "image.adjust" => json!({"brightness": r.of(&[-1, 0, 20, 100]), "contrast": r.of(&[-50, 0, 50])}),
+        "image.frame" => json!({"width": n, "color": "#ff8800", "radius": r.of(&[0, 8, 400])}),
+        "tags.rename" => json!({"from": r.of(&["neu", "wichtig"]), "to": r.of(&["neu", "wichtig", "", "Drei"])}),
+        "node.split" if !root.is_empty() => json!({"id": r.of(root), "by": r.of(&["lines", "sentences", " "])}),
+        "view.apply" | "view.remove" => json!({"name": "neu"}),
+        _ => return None,
+    };
+    if ["table.", "image."].iter().any(|x| id.starts_with(x)) {
+        let at = point(r, id, s);
+        p["id"] = json!(at);
+        if id.starts_with("image.") {
+            p["ids"] = json!([at]);
+        }
+    }
+    Some(p)
+}
+
 /// Ein zufälliger Befehl mit zufälligen Werten.
 pub(super) fn any_step(r: &mut R, specs: &[Spec], s: &Session) -> (&'static str, Value) {
     let (id, names) = &specs[r.u(specs.len())];
+    if r.u(2) == 0 {
+        if let Some(p) = sensible(r, id, s) {
+            return (id, p);
+        }
+    }
     let mut p = serde_json::Map::new();
     for (name, choices) in names {
-        if r.u(3) > 0 || name == "id" {
-            let v = if name == "id" && r.u(8) > 0 { json!(point(r, id, s)) } else { value(r, name, choices, s, 0) };
-            p.insert(name.clone(), v);
+        // was der Befehl braucht, fehlt nur selten
+        let name = name.trim_end_matches('?').to_string();
+        let must = names.iter().any(|n| n.0 == name) && !p.contains_key(&name);
+        if r.u(if must { 12 } else { 3 }) > 0 || name == "id" {
+            let v = if name == "id" && r.u(8) > 0 { json!(point(r, id, s)) } else { value(r, &name, choices, s, 0) };
+            p.insert(name, v);
         }
     }
     (id, Value::Object(p))

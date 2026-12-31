@@ -165,7 +165,7 @@ impl Mindfrei {
         if id.starts_with("page.") {
             self.note_page();
         }
-        let sel = self.s.sel;
+        let (sel, empty) = (self.s.sel, self.nothing_selected());
         let own = self.names_selected(&params);
         let format = spoken::Format::of(self);
         let ends = |app: &Self| app.sel_arrow.and_then(|i| app.s.map.arrows.get(i)).map(|a| (a.from, a.to, app.s.map.arrows.len()));
@@ -197,6 +197,11 @@ impl Mindfrei {
                 // gemerkte Punkte gehören zur Seite von vorher, hier trüge ein anderer dieselbe Nummer
                 if page_before != (self.s.map.page_index, self.s.map.page_count()) {
                     self.view_root = None;
+                    self.multi.clear();
+                    (self.sel_arrow, self.center_on, self.mini_hidden_for) = (None, None, None);
+                    // eine leere Auswahl bleibt leer
+                    self.deselected = empty.then_some(self.s.sel);
+                    (self.review.balloon, self.review.comment, self.review.change) = (None, None, None);
                     if self.link_from.take().is_some() {
                         self.tell(notice::Kind::Blocked, gates::name_of("arrow.start"), "Eine Beziehung verbindet nur Punkte derselben Seite. Auf eine andere Seite führt „Link zu Punkt“.");
                     }

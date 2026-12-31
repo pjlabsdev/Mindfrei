@@ -165,24 +165,37 @@ impl Mindfrei {
     /// Punkt auf einer beliebigen Seite der Datei zeigen. `false`: Eine offene Eingabe hält die Seite
     /// fest, oder es gibt ihn nicht mehr.
     pub(super) fn go_to_page(&mut self, page: usize, id: NodeId) -> bool {
-        if page != self.s.map.page_index {
-            // offene Eingaben gehören zur bisherigen Seite
-            if !self.commit_document_edits() {
-                return false;
-            }
-            self.post_drafts();
-            if self.exec("page.switch", json!({"index": page})).is_none() {
-                return false;
-            }
-            self.board = Default::default();
-            self.tbl.cur = None;
-            (self.review.balloon, self.review.comment, self.review.change) = (None, None, None);
-        }
-        let there = self.alive(id);
+        let there = self.turn_to(page) && self.alive(id);
         if there {
             self.go_to(id);
         }
         there
+    }
+
+    /// Blättert für einen Sprung zu dieser Seite. `false`: Es gibt sie nicht, oder ein Fenster mit
+    /// angefangenen Eingaben ist noch offen.
+    pub(super) fn turn_to(&mut self, page: usize) -> bool {
+        if page == self.s.map.page_index {
+            return true;
+        }
+        // offene Eingaben gehören zur bisherigen Seite
+        if !self.commit_document_edits() {
+            return false;
+        }
+        self.post_drafts();
+        if self.exec("page.switch", json!({"index": page})).is_none() {
+            return false;
+        }
+        self.board = Default::default();
+        self.tbl.cur = None;
+        true
+    }
+
+    /// Was `found` auf den anderen Seiten findet: Seite, erster Punkt und Anzahl, ab der nächsten Seite.
+    fn on_other_pages(&self, found: impl Fn(&Map) -> Vec<NodeId>) -> Vec<(usize, NodeId, usize)> {
+        let (here, n) = (self.s.map.page_index, self.s.map.page_count());
+        let on = |j: usize| self.s.map.page(j).map(&found).and_then(|v| Some((j, *v.first()?, v.len())));
+        (1..n).filter_map(|d| on((here + d) % n)).collect()
     }
 
     /// Die nächste (oder vorige) andere Seite, auf der es `has` gibt; nach der letzten geht es vorn weiter.

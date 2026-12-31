@@ -26,7 +26,6 @@ impl Mindfrei {
     }
 
     /// Ist gar nichts ausgewählt, auch keine Beziehung?
-    #[cfg(test)]
     pub(super) fn nothing_selected(&self) -> bool {
         self.no_topic() && self.sel_arrow.is_none()
     }

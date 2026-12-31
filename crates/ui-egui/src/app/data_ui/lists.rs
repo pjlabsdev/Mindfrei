@@ -12,12 +12,12 @@ use mindfrei_core::duplicates::{self, Backlink};
 pub(in crate::app) struct Duplicates {
     siblings: bool,
     list: Vec<Vec<NodeId>>,
-    seen: Option<(u32, (u64, u64), usize, bool)>,
+    seen: Option<(returning::Stand, bool)>,
 }
 
 impl Mindfrei {
     pub(super) fn duplicates_pane(&mut self, ui: &mut Ui, k: &Tok, d: &mut Duplicates) -> bool {
-        let now = Some((self.document, self.s.revision(), self.s.map.page_index, d.siblings));
+        let now = Some((self.stand(), d.siblings));
         if d.seen != now && self.edit.is_none() && !self.dragging() {
             d.list = duplicates::find(&self.s.map, d.siblings);
             d.seen = now;

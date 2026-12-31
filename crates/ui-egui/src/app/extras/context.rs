@@ -217,8 +217,7 @@ impl Mindfrei {
         let is_root = self.s.sel == self.s.map.root;
         let one = gate(self.multi.is_empty(), ONE_ONLY).and(!is_root, "Das zentrale Thema zeigt schon die ganze Map");
         if icon_item(ui, Icon::Focus, "Fokus auf diesen Teilbaum", one).clicked() {
-            self.view_root = Some(self.s.sel);
-            self.fit_next = true;
+            self.focus_on(self.s.sel);
             ui.close();
         }
         self.context_run(ui, Icon::MainBranch, "Zum Hauptast machen", "node.makeMain");

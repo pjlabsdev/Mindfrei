@@ -10,6 +10,9 @@ const KEPT: usize = 200;
 const STOPS: usize = 3;
 pub(super) const LAST_EDIT: &str = "view.lastEdit";
 
+/// Dokument, Stand und Seite, für die etwas Berechnetes gilt: Blättern allein ändert den Stand nicht.
+pub(super) type Stand = (u32, (u64, u64), usize);
+
 /// Wie eine Datei zuletzt aussah.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -48,10 +51,12 @@ pub(super) struct Returning {
     pub(super) pages: BTreeMap<String, (FileView, NodeId)>,
     /// beim nächsten Bild der Map herzustellen
     restore: Option<FileView>,
+    /// Zoom und Ausschnitt vor dem Fokus auf einen Teilbaum
+    pub(super) before_focus: Option<(f32, Vec2)>,
     /// Stand des Verlaufs, zu dem `edit` in `now` gehört
     seen: Option<(u32, (u64, u64))>,
     /// Stellen dieser Runde und die nächste davon
-    round: Option<((u64, u64), Vec<NodeId>, usize)>,
+    round: Option<(Stand, Vec<NodeId>, usize)>,
 }
 
 impl Returning {
@@ -61,6 +66,10 @@ impl Returning {
 }
 
 impl Mindfrei {
+    pub(super) fn stand(&self) -> Stand {
+        (self.document, self.s.revision(), self.s.map.page_index)
+    }
+
     /// Merkt sich die Ansicht der offenen Datei; in jedem Bild der Mindmap.
     pub(super) fn note_view(&mut self) {
         if self.fit_next || !self.beh.keep_view || !self.beh.recent_on || self.shows_a_part() {
@@ -83,6 +92,28 @@ impl Mindfrei {
     /// Steht die Ansicht im Fokus auf einem Teil oder läuft die Präsentation? Dann gilt der Stand davor.
     fn shows_a_part(&self) -> bool {
         self.view_root.is_some() || self.present.is_some()
+    }
+
+    /// Zeigt nur diesen Teilbaum.
+    pub(super) fn focus_on(&mut self, id: NodeId) {
+        if self.view_root.is_none() {
+            self.returning.before_focus = (!self.fit_next).then_some((self.zoom, self.pan));
+        }
+        self.view_root = Some(id);
+        self.fit_next = true;
+    }
+
+    /// Wieder die ganze Map, mit Zoom und Ausschnitt von vorher; dort ist auch der ausgewählte Punkt zu sehen.
+    pub(super) fn end_focus(&mut self) {
+        self.view_root = None;
+        match self.returning.before_focus.take() {
+            Some((zoom, pan)) => {
+                self.glide.want();
+                (self.zoom, self.pan, self.fit_next) = (zoom, pan, false);
+                self.center_on = Some(self.s.sel);
+            }
+            None => self.fit_next = true,
+        }
     }
 
     /// Übernimmt die gemerkte Ansicht in die Einstellungen: vor dem Wechsel der Datei und beim Sichern.
@@ -108,6 +139,7 @@ impl Mindfrei {
         self.returning.round = None;
         self.returning.restore = None;
         self.returning.pages.clear();
+        self.returning.before_focus = None;
         if !self.beh.keep_view {
             return;
         }
@@ -168,11 +200,21 @@ impl Mindfrei {
     /// zurück an den Anfang der Runde. Direkt nach dem Öffnen gilt die Stelle vom letzten Mal.
     pub(super) fn go_to_last_edit(&mut self) {
         self.commit_edit();
-        let rev = self.s.revision();
+        let rev = self.stand();
+        let (page, places) = self.s.last_places(STOPS);
+        if page != self.s.map.page_index {
+            // zuletzt auf einer anderen Seite: erst dorthin, wie in Word im ganzen Dokument
+            if let Some(&to) = places.first() {
+                if self.go_to_page(page, to) {
+                    self.say_last_edit(to);
+                }
+                return;
+            }
+        }
         let (list, at) = match self.returning.round.take() {
             Some((r, list, at)) if r == rev && list.get(at.wrapping_sub(1) % list.len().max(1)) == Some(&self.s.sel) => (list, at),
             _ => {
-                let mut list = self.s.last_edits(STOPS);
+                let mut list = places;
                 if list.is_empty() {
                     let edit = self.returning.now.as_ref().map(|n| n.1.edit.clone()).unwrap_or_default();
                     list.extend(self.by_uid(&edit));
@@ -186,10 +228,14 @@ impl Mindfrei {
             return self.refuse(gates::name_of(LAST_EDIT), "In dieser Map wurde noch nichts geändert");
         };
         self.go_to(to);
-        let text = self.s.map.nodes[to].text.lines().next().unwrap_or_default().to_string();
-        self.status = crate::i18n::trf("Zuletzt bearbeitet: {}", &[&text]);
+        self.say_last_edit(to);
         let next = (at + 1) % list.len();
         self.returning.round = Some((rev, list, next));
+    }
+
+    fn say_last_edit(&mut self, id: NodeId) {
+        let text = self.s.map.nodes[id].text.lines().next().unwrap_or_default().to_string();
+        self.status = crate::i18n::trf("Zuletzt bearbeitet: {}", &[&text]);
     }
 }
 

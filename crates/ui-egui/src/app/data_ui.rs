@@ -193,9 +193,12 @@ impl Mindfrei {
             None => self.fit_next = true,
         }
         self.s.fix_selection();
-        let sel = self.s.sel;
         self.multi.clear();
-        self.reveal_not(sel);
+        self.reveal_not(self.s.sel);
+        // außerhalb des Fokus ausgewählt wäre er gleich wieder zu Ende
+        if let Some(r) = self.view_root.filter(|&r| r != self.s.sel && !self.s.map.is_ancestor(r, self.s.sel)) {
+            self.s.sel = r;
+        }
         self.status = trf("Ansicht „{}“", &[&name]);
     }
 

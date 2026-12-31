@@ -26,7 +26,7 @@ pub(super) struct Done {
     how: String,
     /// Punkt, in den eingefügt wurde
     into: NodeId,
-    at: (u32, (u64, u64)),
+    at: returning::Stand,
 }
 
 /// Arten mit Symbol und Name.
@@ -51,16 +51,16 @@ fn choices(what: &What, cells: bool) -> Vec<(&'static str, Icon, &'static str)> 
 impl Mindfrei {
     /// Nach dem Einfügen merken, womit es sich ändern lässt.
     pub(super) fn note_paste(&mut self, what: What, how: &str, into: NodeId) {
-        self.pasted = Some(Done { what, how: how.into(), into, at: (self.document, self.s.revision()) });
+        self.pasted = Some(Done { what, how: how.into(), into, at: self.stand() });
     }
 
     pub(super) fn can_change_paste(&self) -> bool {
-        self.pasted.as_ref().is_some_and(|d| d.at == (self.document, self.s.revision()))
+        self.pasted.as_ref().is_some_and(|d| d.at == self.stand())
     }
 
     /// Das letzte Einfügen zurücknehmen und in anderer Art wiederholen: Im Verlauf bleibt ein Schritt.
     pub(super) fn paste_again(&mut self, how: &str) {
-        let Some(d) = self.pasted.take().filter(|d| d.at == (self.document, self.s.revision())) else { return self.refuse(gates::name_of(ID), NOTHING) };
+        let Some(d) = self.pasted.take().filter(|d| d.at == self.stand()) else { return self.refuse(gates::name_of(ID), NOTHING) };
         if d.how == how {
             self.pasted = Some(d);
             return;

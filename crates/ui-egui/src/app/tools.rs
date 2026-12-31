@@ -173,7 +173,7 @@ impl Mindfrei {
                 self.request_paste_text();
             }
             "tags.manage" => {
-                let list = self.s.execute("inspect.tags", json!({})).unwrap_or_default();
+                let list = self.s.execute("inspect.tags", json!({"allPages": self.every_page})).unwrap_or_default();
                 let tags = list.as_array().map(|a| a.iter().map(|t| (t["tag"].as_str().unwrap_or("").to_string(), t["tag"].as_str().unwrap_or("").to_string(), t["count"].as_u64().unwrap_or(0) as usize)).collect()).unwrap_or_default();
                 self.tools.dlg = Some(Dlg::Tags(tags));
             }
@@ -284,8 +284,10 @@ impl Mindfrei {
                 }
             }
             Dlg::Tags(list) => {
-                let mut apply: Option<(String, String)> = None;
-                let r = Dialog::new(crate::i18n::tr("Tags verwalten")).width(420.0).button_if("Alle Themen mit Tags auswählen", Role::Aside, gate(!list.is_empty(), "Die Map hat noch keine Tags.")).button("Schließen", Role::Cancel).show(ctx, |ui| {
+                let (mut apply, mut again): (Option<(String, String)>, bool) = (None, false);
+                let tagged: Vec<NodeId> = self.s.map.preorder().into_iter().filter(|&i| !self.s.map.nodes[i].tags().is_empty()).collect();
+                let r = Dialog::new(crate::i18n::tr("Tags verwalten")).width(420.0).button_if("Alle Themen mit Tags auswählen", Role::Aside, gate(!tagged.is_empty(), "Die Map hat noch keine Tags.")).button("Schließen", Role::Cancel).show(ctx, |ui| {
+                    again = self.every_page_box(ui);
                     if list.is_empty() {
                         ui.label(RichText::new(crate::i18n::tr("Die Map hat noch keine Tags.")).weak());
                     }
@@ -309,15 +311,14 @@ impl Mindfrei {
                 open = !r.cancel;
                 done = r.is("Alle Themen mit Tags auswählen");
                 if let Some((from, to)) = apply {
-                    if self.exec("tags.rename", json!({"from": from, "to": to})).is_some() {
-                        self.tools.dlg = None;
-                        self.run_tool("tags.manage");
-                        return;
-                    }
+                    again |= self.exec("tags.rename", json!({"from": from, "to": to, "allPages": self.every_page})).is_some();
+                }
+                if again {
+                    self.run_tool("tags.manage");
+                    return;
                 }
                 if done {
-                    let ids: Vec<NodeId> = self.s.map.preorder().into_iter().filter(|&i| !self.s.map.nodes[i].tags().is_empty()).collect();
-                    self.select_all("tags.manage", &ids);
+                    self.select_all("tags.manage", &tagged);
                 }
             }
             Dlg::Versions(list) => {
