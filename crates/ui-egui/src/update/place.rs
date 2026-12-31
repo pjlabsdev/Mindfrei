@@ -71,7 +71,7 @@ fn staged(bytes: &[u8], target: &Path, put: impl FnOnce(&Path) -> Result<PathBuf
     let base = target.parent().ok_or("Installationsort nicht gefunden")?;
     let stage = base.join(format!(".mindfrei-update-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&stage);
-    std::fs::create_dir_all(&stage).map_err(|e| format!("{}: {e}", stage.display()))?;
+    std::fs::create_dir_all(&stage).map_err(|e| mindfrei_core::disk::failed(&stage, &e))?;
     let result = unzip(bytes, &stage).and_then(|()| put(&stage));
     let _ = std::fs::remove_dir_all(&stage);
     result
@@ -152,7 +152,7 @@ pub(super) fn replace_file(bytes: &[u8], file: &Path) -> Result<PathBuf, String>
 fn run_msi(bytes: &[u8], exe: &Path) -> Result<PathBuf, String> {
     let dir = exe.parent().ok_or("Installationsort nicht gefunden")?;
     let msi = std::env::temp_dir().join(format!("mindfrei-update-{}.msi", std::process::id()));
-    std::fs::write(&msi, bytes).map_err(|e| format!("{}: {e}", msi.display()))?;
+    std::fs::write(&msi, bytes).map_err(|e| mindfrei_core::disk::failed(&msi, &e))?;
     let pairs: Vec<(PathBuf, PathBuf)> = NAMES.iter().map(|n| dir.join(exe_name(n))).map(|t| (t.with_extension("old"), t)).collect();
     for (old, target) in &pairs {
         let _ = std::fs::remove_file(old);

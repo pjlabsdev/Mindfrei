@@ -194,7 +194,14 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
         });
     egui::CentralPanel::default().frame(egui::Frame::NONE.fill(k.card)).show(root, |ui| {
         ui.multiply_opacity(come.min(turn));
-        egui::ScrollArea::vertical().auto_shrink([false, false]).follow(ui, |ui| {
+        let mut area = egui::ScrollArea::vertical().auto_shrink([false, false]);
+        // jede Seite und jede Kategorie der Einstellungen beginnt oben
+        let (id, here) = (egui::Id::unique("pj_backstage_top"), (page, app.opt_cat));
+        if opened || ui.data(|d| d.get_temp(id)) != Some(here) {
+            ui.data_mut(|d| d.insert_temp(id, here));
+            area = area.vertical_scroll_offset(0.0);
+        }
+        area.follow(ui, |ui| {
             egui::Frame::NONE.inner_margin(egui::Margin { left: 44 + slide, right: 32 - slide, top: 26, bottom: 32 }).show(ui, |ui| {
                 // Drucken und Exportieren nutzen die ganze Breite für die Vorschau, Neu für die Vorlagen,
                 // Einstellungen teilen sie selbst auf

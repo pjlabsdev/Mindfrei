@@ -172,7 +172,7 @@ impl Mindfrei {
             sel_arrow: None,
             hover: None,
             ui: false,
-            show: draw::Show { part: draw::Part::Without(&just), ..Default::default() },
+            show: draw::Show { part: draw::Part::Without(&just), slide: Some(area), ..Default::default() },
         };
         scene.draw(&mut draw::EguiImagePen { painter: &painter, images: &self.images });
         let mut soft = painter.clone();
@@ -272,7 +272,7 @@ impl Mindfrei {
             sel_arrow: None,
             hover: None,
             ui: false,
-            show: Default::default(),
+            show: draw::Show { slide: Some(area), ..Default::default() },
         }
         .draw(&mut draw::EguiImagePen { painter: &soft, images: &self.images });
         for (n, f) in saved_fold {

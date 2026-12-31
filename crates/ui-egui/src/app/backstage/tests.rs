@@ -180,3 +180,93 @@ fn a_listed_file_has_its_menu_on_the_keyboard() {
     assert!(!egui::Popup::is_any_open(&p.ctx) && p.app.backstage == Some(Page::Open));
     assert_eq!(p.ctx.memory(|m| m.focused()), row);
 }
+
+/// „Neuer Ordner“ unter Speichern unter: Esc bricht nur die Eingabe ab. Was nicht geht, steht in der
+/// Sprache der Oberfläche da, und der neue Ordner ist danach gleich gewählt.
+#[test]
+fn a_new_folder_is_made_or_called_off() {
+    let dir = std::env::temp_dir().join(format!("mindfrei-ordner-{}", std::process::id()));
+    std::fs::create_dir_all(dir.join("Alt")).unwrap();
+    let mut p = start(|_| {});
+    p.app.s.path = Some(dir.join("Plan.mm"));
+    p.app.backstage = Some(Page::SaveAs);
+    p.frames(vec![], 6);
+    assert_eq!(p.app.save_page.folder.as_ref(), Some(&dir));
+    p.press("Neuer Ordner");
+    p.frames(vec![], 2);
+    press(&mut p, Key::Escape);
+    p.frames(vec![], 2);
+    assert_eq!(p.app.backstage, Some(Page::SaveAs), "Esc hat den ganzen Bereich geschlossen");
+    p.press("Neuer Ordner");
+    p.frames(vec![], 2);
+    p.frames(vec![egui::Event::Text("Alt".into())], 2);
+    press(&mut p, Key::Enter);
+    let said = p.app.save_page.error().unwrap_or_default().to_string();
+    assert!(said.contains("gibt es hier schon"), "{said}");
+    p.frames(vec![egui::Event::Text("er".into())], 2);
+    press(&mut p, Key::Enter);
+    p.frames(vec![], 2);
+    assert_eq!((p.app.save_page.folder.as_ref(), p.app.save_page.error()), (Some(&dir.join("Alter")), None));
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+/// Jede Seite und jede Kategorie der Einstellungen beginnt oben, auch wenn die vorige gerollt war.
+#[test]
+fn every_page_starts_at_the_top() {
+    let mut p = open(Page::New);
+    p.size.y = 500.0;
+    p.frames(vec![], 3);
+    let wheel = |p: &mut Probe| {
+        p.frames(vec![egui::Event::PointerMoved(pos2(p.size.x - 300.0, 300.0))], 2);
+        p.frames(vec![egui::Event::MouseWheel { unit: egui::MouseWheelUnit::Line, delta: vec2(0.0, -10.0), phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Wheel, modifiers: Modifiers::NONE }], 30);
+    };
+    let top = |p: &mut Probe, text: &str| p.frames(vec![], 30).1.into_iter().filter(|t| t.1 == text && t.0.left() > NAV_W).map(|t| t.0.top()).next();
+    let start = top(&mut p, "Neu").unwrap();
+    wheel(&mut p);
+    assert!(top(&mut p, "Neu").is_none_or(|y| y < start - 50.0), "nicht gerollt");
+    p.app.backstage = Some(Page::Options);
+    p.app.opt_cat = OptCat::Editing;
+    assert_eq!(top(&mut p, "Einstellungen"), Some(start));
+    wheel(&mut p);
+    assert!(top(&mut p, "Einstellungen").is_none_or(|y| y < start - 50.0), "nicht gerollt");
+    p.app.opt_cat = OptCat::Shortcuts;
+    assert_eq!(top(&mut p, "Einstellungen"), Some(start));
+    // die Kategorien bleiben stehen
+    p.size.y = 680.0;
+    p.app.opt_cat = OptCat::Editing;
+    let list = |p: &mut Probe| p.frames(vec![], 30).1.into_iter().filter(|t| t.1 == "Rechtschreibung" && t.0.left() < 500.0).map(|t| t.0.top()).next();
+    let before = list(&mut p).unwrap();
+    wheel(&mut p);
+    assert!(top(&mut p, "Einstellungen").is_none_or(|y| y < start - 50.0), "nicht gerollt");
+    let after = list(&mut p).unwrap();
+    assert!(after > 100.0 && after <= before, "{before} {after}");
+    // am Ende der Seite ist Schluss: die Liste schiebt es nicht weiter hinaus
+    let low = |p: &mut Probe| p.frames(vec![], 30).1.into_iter().filter(|t| t.0.left() > 500.0).map(|t| t.0.top()).fold(f32::INFINITY, f32::min);
+    for _ in 0..10 {
+        wheel(&mut p);
+    }
+    let end = low(&mut p);
+    wheel(&mut p);
+    assert_eq!(low(&mut p), end);
+}
+
+/// Eine Datei, deren Name Umlaute als zwei Zeichen schreibt: Speichern trifft sie selbst und legt keine
+/// zweite daneben, die gleich aussieht.
+#[test]
+fn saving_finds_a_name_from_the_mac() {
+    let dir = std::env::temp_dir().join(format!("mindfrei-umlaut-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let file = dir.join("Bu\u{308}ro.mm");
+    Session::new(Map::new("Büro")).save_to(file.clone()).unwrap();
+    let mut p = start(|_| {});
+    p.app.s = Session::open(&file).unwrap();
+    p.app.exec("node.addChild", serde_json::json!({"id": 0, "text": "neu"}));
+    p.app.backstage = Some(Page::SaveAs);
+    p.frames(vec![], 6);
+    assert_eq!((p.app.save_page.name.as_str(), p.app.title_text().as_str()), ("Büro", "Büro.mm"));
+    press(&mut p, Key::Enter);
+    p.frames(vec![], 2);
+    assert_eq!((p.app.backstage, p.app.s.dirty, p.app.s.path.as_ref()), (None, false, Some(&file)));
+    assert_eq!(std::fs::read_dir(&dir).unwrap().filter(|e| e.as_ref().is_ok_and(|e| e.path().extension().is_some_and(|x| x == "mm"))).count(), 1);
+    std::fs::remove_dir_all(dir).unwrap();
+}

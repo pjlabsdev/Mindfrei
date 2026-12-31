@@ -270,7 +270,7 @@ impl Mindfrei {
 
 pub(in crate::app) fn more(ui: &mut Ui, k: &Tok, n: usize) {
     if n > MAX_ROWS {
-        ui.label(RichText::new(trf("{} weitere Einträge", &[&(n - MAX_ROWS)])).color(k.dim));
+        ui.label(RichText::new(crate::i18n::trn(n - MAX_ROWS, "1 weiterer Eintrag", "{} weitere Einträge")).color(k.dim));
     }
 }
 

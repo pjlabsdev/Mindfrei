@@ -546,7 +546,7 @@ impl Mindfrei {
         self.s.path
             .as_ref()
             .and_then(|p| p.file_name())
-            .map(|n| n.to_string_lossy().to_string())
+            .map(|n| mindfrei_core::model::composed(&n.to_string_lossy()).into_owned())
             .unwrap_or_else(|| format!("{}.mm", sanitize(&self.s.map.nodes[self.s.map.root].text)))
     }
 }

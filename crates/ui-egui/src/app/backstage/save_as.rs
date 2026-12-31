@@ -79,7 +79,7 @@ impl SavePage {
 /// Ordner und Dateien, Ordner zuerst; Verstecktes bleibt weg.
 fn read(dir: &Path) -> Listing {
     let mut v: Vec<Entry> = std::fs::read_dir(dir)
-        .map_err(|e| e.to_string())?
+        .map_err(|e| mindfrei_core::disk::failed(dir, &e))?
         .flatten()
         .filter_map(|e| {
             let name = e.file_name().to_string_lossy().into_owned();
@@ -254,7 +254,12 @@ fn write(app: &mut Mindfrei, p: &mut SavePage, kind: &'static str, path: PathBuf
 fn save_here(app: &mut Mindfrei, p: &mut SavePage, out: &mut Out) {
     let Some(dir) = p.folder.clone() else { return };
     let kind = p.kind.unwrap_or("mm");
-    let path = target(&dir, &p.name, kind);
+    let mut path = target(&dir, &p.name, kind);
+    // Umlaute als ein oder zwei Zeichen: Die Datei der Liste ist gemeint, nicht eine zweite daneben
+    let same = |a: &str| path.file_name().is_some_and(|n| mindfrei_core::model::composed(a) == mindfrei_core::model::composed(&n.to_string_lossy()));
+    if let Some(e) = p.list.iter().flatten().flatten().find(|e| !e.dir && same(&e.name)) {
+        path = dir.join(&e.name);
+    }
     if kind == "mm" && app.s.path.as_ref() == Some(&path) {
         // dieselbe Datei: wie Speichern, samt der Frage nach fremden Änderungen
         if app.save(false) {
@@ -340,10 +345,12 @@ fn target_fields(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, p: &mut SavePage, out
 fn new_folder(ui: &mut Ui, k: &Tok, p: &mut SavePage) {
     let (Some(name), Some(dir)) = (p.new_folder.as_mut(), p.folder.clone()) else { return };
     let (mut make, mut cancel) = (false, false);
+    // eigene Kennung: eine Meldung darüber darf das Feld nicht zu einem anderen machen
+    let field = egui::Id::unique("pj_new_folder");
     syslook::field_row(ui, |ui| {
         icons::paint(ui.painter(), Rect::from_min_size(ui.cursor().min + vec2(4.0, 2.0), vec2(22.0, 22.0)), Icon::FolderNew, k.text, k.accent);
         ui.add_space(34.0);
-        let r = ui.add(egui::TextEdit::singleline(name).hint_text(tr("Name des neuen Ordners")).desired_width(240.0));
+        let r = ui.add(egui::TextEdit::singleline(name).id(field).hint_text(tr("Name des neuen Ordners")).desired_width(240.0));
         if name.is_empty() && !r.has_focus() && !r.lost_focus() {
             r.request_focus();
         }
@@ -354,14 +361,19 @@ fn new_folder(ui: &mut Ui, k: &Tok, p: &mut SavePage) {
         if enter && !make {
             syslook::refuse_key(ui.ctx(), "Neuer Ordner", &ok);
         }
-        cancel = ui.button(tr("Abbrechen")).clicked() || (r.lost_focus() && ui.input(|i| i.key_pressed(Key::Escape)));
+        // Esc gilt nur der Eingabe; verbraucht, sonst schlösse es den ganzen Datei-Bereich
+        cancel = ui.button(tr("Abbrechen")).clicked() || (r.lost_focus() && ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape)));
     });
     ui.add_space(4.0);
     if make {
         let to = dir.join(name.trim());
         match std::fs::create_dir(&to) {
             Ok(()) => p.open(ui.ctx(), Some(to)),
-            Err(e) => p.error = Some(e.to_string()),
+            Err(e) => {
+                p.error = Some(if e.kind() == std::io::ErrorKind::AlreadyExists { trf("„{}“ gibt es hier schon", &[&name.trim()]) } else { crate::i18n::tr_dyn(&mindfrei_core::disk::failed(&to, &e)).to_string() });
+                // gleich weiterschreiben, um den Namen zu ändern
+                ui.memory_mut(|m| m.request_focus(field));
+            }
         }
     } else if cancel {
         p.new_folder = None;
@@ -408,7 +420,7 @@ fn folder_list(ui: &mut Ui, k: &Tok, p: &mut SavePage) {
             ui.label(RichText::new(tr("Noch keine Ordner verwendet.")).color(k.dim));
         }
         for dir in p.recent.clone() {
-            let name = dir.file_name().map_or_else(|| dir.display().to_string(), |n| n.to_string_lossy().into_owned());
+            let name = dir.file_name().map_or_else(|| dir.display().to_string(), |n| mindfrei_core::model::composed(&n.to_string_lossy()).into_owned());
             let parent = dir.parent().map(|d| d.display().to_string()).unwrap_or_default();
             if row(ui, k, &name, &parent, "", None) {
                 p.open(ui.ctx(), Some(dir));
@@ -429,7 +441,7 @@ fn folder_list(ui: &mut Ui, k: &Tok, p: &mut SavePage) {
             return;
         }
         Some(Err(e)) => {
-            ui.label(RichText::new(trf("Der Ordner lässt sich nicht lesen: {}", &[e])).color(k.dim));
+            ui.label(RichText::new(trf("Der Ordner lässt sich nicht lesen: {}", &[&crate::i18n::tr_dyn(e)])).color(k.dim));
             return;
         }
         Some(Ok(l)) => l,
@@ -437,21 +449,27 @@ fn folder_list(ui: &mut Ui, k: &Tok, p: &mut SavePage) {
     // Ordner und nur Dateien vom gewählten Typ, wie im Dateifenster
     let kind = p.kind.unwrap_or("mm");
     let is_kind = |n: &str| Path::new(n).extension().is_some_and(|e| e.eq_ignore_ascii_case(kind));
-    let shown: Vec<Entry> = list.iter().filter(|e| e.dir || is_kind(&e.name)).take(MAX_ENTRIES).cloned().collect();
+    let mut shown: Vec<Entry> = list.iter().filter(|e| e.dir || is_kind(&e.name)).cloned().collect();
+    let more = shown.len().saturating_sub(MAX_ENTRIES);
+    shown.truncate(MAX_ENTRIES);
     if shown.is_empty() {
         ui.label(RichText::new(tr("Hier gibt es keine Ordner und keine Dateien dieses Typs.")).color(k.dim));
     }
     let now = chrono::Local::now().naive_local();
     for e in shown {
         let when = e.changed.map(|t| crate::app::recent::opened_at(t, now)).unwrap_or_default();
-        if row(ui, k, &e.name, "", &when, (!e.dir).then_some(kind)) {
+        if row(ui, k, &mindfrei_core::model::composed(&e.name), "", &when, (!e.dir).then_some(kind)) {
             if e.dir {
                 p.open(ui.ctx(), p.folder.as_ref().map(|f| f.join(&e.name)));
             } else {
                 // der Name der Datei; vor dem Ersetzen wird gefragt
-                p.name = Path::new(&e.name).file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
+                p.name = Path::new(&e.name).file_stem().map(|s| mindfrei_core::model::composed(&s.to_string_lossy()).into_owned()).unwrap_or_default();
             }
         }
+    }
+    if more > 0 {
+        ui.add_space(6.0);
+        ui.label(RichText::new(crate::i18n::trn(more, "1 weiterer Eintrag", "{} weitere Einträge")).color(k.dim));
     }
 }
 

@@ -113,6 +113,9 @@ impl OptCat {
     }
 }
 
+/// So hoch ist die Liste der Kategorien ungefähr.
+const LIST_H: f32 = 470.0;
+
 /// Einstellungen: links die Kategorien, rechts die Seite. Alles wirkt sofort und bleibt gespeichert.
 pub(super) fn options_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     // im schmalen Fenster stehen die Kategorien als Liste über der Seite
@@ -131,6 +134,10 @@ pub(super) fn options_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             grey_choice(ui, k);
             ui.spacing_mut().button_padding = vec2(10.0, 7.0);
             ui.spacing_mut().item_spacing.y = 2.0;
+            // wie in Word bleiben die Kategorien stehen, wenn die Seite rollt; in ganz niedrigen Fenstern rollen sie mit
+            if ui.clip_rect().height() > LIST_H + 90.0 {
+                ui.add_space((ui.clip_rect().top() + 26.0 - ui.cursor().top()).max(0.0));
+            }
             for c in OptCat::ALL {
                 if c.starts_group() {
                     ui.add_space(5.0);

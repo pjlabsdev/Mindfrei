@@ -301,11 +301,11 @@ fn read_attachment(s: &Session, file: &str) -> Result<(String, Vec<u8>)> {
         (true, Some(dir)) if dir.join(path).exists() => dir.join(path),
         _ => path.to_path_buf(),
     };
-    let meta = std::fs::metadata(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let meta = std::fs::metadata(&path).map_err(|e| crate::disk::failed(&path, &e))?;
     if meta.len() > MAX_ATTACH as u64 {
         return Err(format!("Anhänge bis {} MB", MAX_ATTACH / 1_000_000));
     }
-    let bytes = crate::disk::read(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let bytes = crate::disk::read(&path).map_err(|e| crate::disk::failed(&path, &e))?;
     let name = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| "Anhang".into());
     Ok((name, bytes))
 }

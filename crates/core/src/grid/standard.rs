@@ -41,9 +41,9 @@ pub fn load(file: &Path) -> Option<String> {
 
 pub fn store(file: &Path, grid: Option<&str>) -> Result<()> {
     if let Some(d) = file.parent() {
-        std::fs::create_dir_all(d).map_err(|e| format!("{}: {e}", d.display()))?;
+        std::fs::create_dir_all(d).map_err(|e| crate::disk::failed(d, &e))?;
     }
-    std::fs::write(file, grid.unwrap_or("")).map_err(|e| format!("{}: {e}", file.display()))
+    std::fs::write(file, grid.unwrap_or("")).map_err(|e| crate::disk::failed(file, &e))
 }
 
 /// Setzt einen gespeicherten Standard in die Map ein.

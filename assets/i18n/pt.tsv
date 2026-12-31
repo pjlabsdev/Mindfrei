@@ -6181,7 +6181,6 @@ der verlinkte Punkt ist nicht mehr in der Map	o tópico vinculado não está mai
 die Map hat noch keinen Schriftkopf	o mapa ainda não tem carimbo
 die Map ist noch nicht gespeichert	o mapa ainda não foi salvo
 drehen nur um 90, 180 oder 270 Grad, nicht {}	girar somente 90, 180 ou 270 graus, não {}
-eigenes Wörterbuch: {}	dicionário próprio: {}
 ein einzelnes Wort angeben	informe uma única palavra
 geht hier nicht	não é possível aqui
 höchstens {} Folien	no máximo {} slides
@@ -7230,3 +7229,6 @@ mit 1 Unterpunkt	com 1 subtópico
 1 war schon da	1 já existia
 {} waren schon da	{} já existiam
 Diese Datei ist in einem anderen Fenster offen. Bitte einen anderen Namen wählen oder sie dort zuerst schließen.	Este arquivo está aberto em outra janela. Escolha outro nome ou feche-o lá primeiro.
+„{}“ gibt es hier schon	“{}” já existe aqui
+1 weiterer Eintrag	Mais 1 entrada
+{}: Das ist keine lesbare Textdatei	{}: Não é um arquivo de texto legível

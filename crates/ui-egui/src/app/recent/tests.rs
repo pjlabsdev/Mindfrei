@@ -104,6 +104,10 @@ fn the_list_can_be_searched() {
     assert_eq!(matching(files(), "  "), files());
     assert_eq!(matching(files(), "plan BÜRO"), files()[..1]);
     assert!(matching(files(), "plan urlaub").is_empty());
+    // „ü“ als „u“ mit zwei Punkten, so schreibt es der Mac manchmal in Dateinamen
+    let mac = vec!["/tmp/Bu\u{308}ro/U\u{308}bersicht.mm".to_string()];
+    assert_eq!(matching(mac.clone(), "büro übersicht"), mac);
+    assert_eq!(labels(&mac), ["Übersicht.mm"]);
 
     let mut p = surfaces::start(|p| {
         for f in ["Bericht.mm", "Urlaub.mm"] {

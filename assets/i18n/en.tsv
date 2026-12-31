@@ -6181,7 +6181,6 @@ der verlinkte Punkt ist nicht mehr in der Map	the linked topic is no longer in t
 die Map hat noch keinen Schriftkopf	the map has no title block yet
 die Map ist noch nicht gespeichert	the map has not been saved yet
 drehen nur um 90, 180 oder 270 Grad, nicht {}	rotate only by 90, 180 or 270 degrees, not {}
-eigenes Wörterbuch: {}	custom dictionary: {}
 ein einzelnes Wort angeben	enter a single word
 geht hier nicht	not possible here
 höchstens {} Folien	at most {} slides
@@ -7230,3 +7229,6 @@ mit 1 Unterpunkt	with 1 subtopic
 1 war schon da	1 already existed
 {} waren schon da	{} already existed
 Diese Datei ist in einem anderen Fenster offen. Bitte einen anderen Namen wählen oder sie dort zuerst schließen.	This file is open in another window. Please choose a different name or close it there first.
+„{}“ gibt es hier schon	“{}” already exists here
+1 weiterer Eintrag	1 more entry
+{}: Das ist keine lesbare Textdatei	{}: This isn't a readable text file

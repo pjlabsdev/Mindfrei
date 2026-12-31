@@ -222,7 +222,7 @@ impl Editor {
         let keys = self.keys.as_deref().unwrap_or(keys_now);
         self.msg = match std::fs::write(&p, export_text(&self.draft, keys)) {
             Ok(()) => format!("{} {}", tr("Exportiert:"), p.file_name().unwrap_or_default().to_string_lossy()),
-            Err(e) => e.to_string(),
+            Err(e) => crate::i18n::tr_dyn(&mindfrei_core::disk::failed(&p, &e)),
         };
     }
 }

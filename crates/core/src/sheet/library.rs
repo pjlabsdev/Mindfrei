@@ -46,11 +46,11 @@ pub fn data_base() -> Option<PathBuf> {
 
 /// Liest eine Vorlagendatei.
 pub fn read_file(path: &Path) -> Result<SheetTemplate, String> {
-    let meta = std::fs::metadata(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let meta = std::fs::metadata(path).map_err(|e| crate::disk::failed(path, &e))?;
     if meta.len() > MAX_FILE {
         return Err(format!("{}: Datei zu groß für eine Vorlage", path.display()));
     }
-    let text = crate::disk::read_text(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let text = crate::disk::read_text(path).map_err(|e| crate::disk::failed(path, &e))?;
     let v: Json = serde_json::from_str(&text).map_err(|e| format!("{}: kein gültiges JSON ({e})", path.display()))?;
     SheetTemplate::from_json(&v).map_err(|e| format!("{}: {e}", path.display()))
 }
@@ -58,7 +58,7 @@ pub fn read_file(path: &Path) -> Result<SheetTemplate, String> {
 /// Schreibt eine Vorlage als Datei (lesbar eingerückt).
 pub fn write_file(t: &SheetTemplate, path: &Path) -> Result<(), String> {
     let text = serde_json::to_string_pretty(&t.to_json()).map_err(|e| e.to_string())?;
-    std::fs::write(path, text + "\n").map_err(|e| format!("{}: {e}", path.display()))
+    std::fs::write(path, text + "\n").map_err(|e| crate::disk::failed(path, &e))
 }
 
 /// Eigene Vorlagen im Ordner, nach Namen sortiert; unlesbare Dateien werden übergangen.
@@ -137,7 +137,7 @@ pub fn save_template(dir: &Path, t: &SheetTemplate, overwrite: bool) -> Result<S
     if builtin().iter().any(|b| same(&b.name, t.name.trim())) {
         return Err(format!("„{}“ heißt schon eine mitgelieferte Vorlage", t.name.trim()));
     }
-    std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+    std::fs::create_dir_all(dir).map_err(|e| crate::disk::failed(dir, &e))?;
     let existing = user_templates(dir).into_iter().find(|u| same(&u.name, t.name.trim()));
     let path = match existing {
         Some(u) if overwrite => user_path(dir, &u.id)?,
@@ -165,7 +165,7 @@ pub fn delete_template(dir: &Path, id: &str) -> Result<(), String> {
     let p = user_path(dir, id)?;
     // vorher prüfen: default_template kennt nur vorhandene Vorlagen
     let was_default = default_template(dir).as_deref() == Some(id);
-    std::fs::remove_file(&p).map_err(|e| format!("{}: {e}", p.display()))?;
+    std::fs::remove_file(&p).map_err(|e| crate::disk::failed(&p, &e))?;
     if was_default {
         set_default_template(dir, None)?;
     }
@@ -202,8 +202,8 @@ pub fn set_default_template(dir: &Path, id: Option<&str>) -> Result<(), String> 
         },
         Some(id) => {
             let t = find_template(Some(dir), id).ok_or_else(|| format!("Vorlage „{id}“ nicht gefunden"))?;
-            std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
-            std::fs::write(&f, &t.id).map_err(|e| format!("{}: {e}", f.display()))
+            std::fs::create_dir_all(dir).map_err(|e| crate::disk::failed(dir, &e))?;
+            std::fs::write(&f, &t.id).map_err(|e| crate::disk::failed(&f, &e))
         }
     }
 }

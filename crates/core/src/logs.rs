@@ -119,7 +119,7 @@ pub fn read(dir: &Path, p: &Json) -> Result<Json> {
     let since = text("since");
     let limit = number("limit").unwrap_or(200).clamp(1, 5000) as usize;
     let around = number("context").unwrap_or(0).min(50) as usize;
-    let bytes = crate::disk::read(path).map_err(|e| e.to_string())?;
+    let bytes = crate::disk::read(path).map_err(|e| crate::disk::failed(path, &e))?;
     let all = String::from_utf8_lossy(&bytes);
     let lines: Vec<Line> = all.lines().filter_map(parse).collect();
     let fits = |l: &Line| {

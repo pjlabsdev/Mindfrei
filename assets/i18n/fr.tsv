@@ -6181,7 +6181,6 @@ der verlinkte Punkt ist nicht mehr in der Map	le sujet lié n’est plus dans la
 die Map hat noch keinen Schriftkopf	la carte n’a pas encore de cartouche
 die Map ist noch nicht gespeichert	la carte n’est pas encore enregistrée
 drehen nur um 90, 180 oder 270 Grad, nicht {}	rotation de 90, 180 ou 270 degrés seulement, pas {}
-eigenes Wörterbuch: {}	dictionnaire personnel : {}
 ein einzelnes Wort angeben	saisissez un seul mot
 geht hier nicht	impossible ici
 höchstens {} Folien	{} diapositives au maximum
@@ -7230,3 +7229,6 @@ mit 1 Unterpunkt	avec 1 sous-sujet
 1 war schon da	1 existait déjà
 {} waren schon da	{} existaient déjà
 Diese Datei ist in einem anderen Fenster offen. Bitte einen anderen Namen wählen oder sie dort zuerst schließen.	Ce fichier est ouvert dans une autre fenêtre. Choisissez un autre nom ou fermez-le d’abord là-bas.
+„{}“ gibt es hier schon	« {} » existe déjà ici
+1 weiterer Eintrag	1 autre entrée
+{}: Das ist keine lesbare Textdatei	{} : Ce n'est pas un fichier texte lisible
