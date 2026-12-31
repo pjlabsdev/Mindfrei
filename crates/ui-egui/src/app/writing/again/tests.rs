@@ -121,3 +121,47 @@ fn a_card_is_written_on_too() {
         assert_eq!(typed(&mut p, "b"), Some(format!("{first}b")));
     }
 }
+
+/// Führt der Befehl in ein eigenes Feld, schreibt man dort und nicht über den Text des Punkts.
+#[test]
+fn commands_with_a_field_take_the_keyboard() {
+    for view in [View::Map, View::Outline] {
+        for name in ["Notiz", "Link", "Tags", "Kommentar"] {
+            let (mut p, id) = writing(view);
+            press(&mut p, "Einfügen");
+            typed(&mut p, "er");
+            let written = p.app.edit.as_ref().unwrap().text.clone();
+            press(&mut p, name);
+            assert_eq!(typed(&mut p, "x"), None, "{name}");
+            assert!(p.ctx.memory(|m| m.focused()).is_some(), "{name}");
+            assert_eq!(p.app.s.map.nodes[id].text, written, "{name}");
+        }
+    }
+}
+
+/// Ein neuer Punkt aus dem Menüband nimmt das nächste Zeichen an, in jeder Ansicht.
+#[test]
+fn a_new_topic_from_the_ribbon_takes_the_next_letter() {
+    for view in [View::Map, View::Outline] {
+        for name in ["Unterpunkt", "Nachbarpunkt", "Thema davor", "Hauptast", "Freies Thema"] {
+            let (mut p, id) = writing(view);
+            press(&mut p, "Einfügen");
+            press(&mut p, name);
+            assert_eq!(typed(&mut p, "x").as_deref(), Some("x"), "{name}");
+            assert!(p.app.s.sel != id && p.app.s.map.nodes[id].text == "Mein Text", "{name}");
+        }
+    }
+}
+
+/// Wechselt die Ansicht zwischen Map und Gliederung, auch durch „Callout“, schreibt man dort weiter.
+#[test]
+fn writing_goes_on_in_the_other_view() {
+    for (view, tab, name) in [(View::Outline, "Einfügen", "Callout"), (View::Outline, "Einfügen", "Umrandung"), (View::Map, "Ansicht", "Gliederung"), (View::Outline, "Ansicht", "Mindmap")] {
+        let (mut p, _) = writing(view);
+        press(&mut p, tab);
+        press(&mut p, name);
+        assert!(p.app.view != view, "{name}");
+        let t = typed(&mut p, "y");
+        assert!(t.as_ref().is_some_and(|t| t.replace('y', "") == "Mein Text"), "{name}: {t:?} {:?}", p.app.s.sel);
+    }
+}

@@ -61,13 +61,18 @@ impl Mindfrei {
         if egui::Popup::is_any_open(ctx) || self.modal_open() || ctx.input(|i| i.pointer.any_down()) {
             return;
         }
-        let elsewhere = self.document != a.document || self.view != a.view || self.backstage.is_some() || self.palette.is_some() || self.present.is_some();
+        // „Callout“ in der Gliederung zeigt die Map: auch dort geht es weiter, wie in Word nach einem
+        // Wechsel der Ansicht
+        let texts = |v| matches!(v, View::Map | View::Outline);
+        let elsewhere = self.document != a.document || self.view != a.view && !(texts(self.view) && texts(a.view)) || self.backstage.is_some() || self.palette.is_some() || self.present.is_some();
         let other = self.s.sel != a.id || !self.multi.is_empty() || self.deselected.is_some() || self.sel_arrow.is_some() || self.edit.as_ref().is_some_and(|e| e.id != a.id);
         let picking = self.painter_from.is_some() || self.link_from.is_some() || self.link_pick.is_some() || self.tb_tools || self.tbl.cur.is_some() || self.label_edit.is_some();
         let bars = objects::bars_bottom(ctx);
         let focus = ctx.memory(|m| m.focused()).filter(|&f| Some(f) != a.field);
         // der Befehl führte in ein Feld neben der Map, etwa zur Notiz
-        let led_away = focus.is_some_and(|f| ctx.read_response(f).is_none_or(|r| r.rect.top() >= bars));
+        // nicht `read_response`: Das nähme dem Feld beim Klick daneben die Tastatur gleich wieder ab
+        let at = |f| ctx.viewport(|v| v.this_pass.widgets.get(f).or(v.prev_pass.widgets.get(f)).map(|w| w.rect));
+        let led_away = focus.is_some_and(|f| at(f).is_none_or(|r| r.top() >= bars));
         if elsewhere || other || picking || led_away || !self.alive(a.id) || self.s.map.nodes[a.id].locked() {
             return self.stop_writing();
         }
@@ -82,7 +87,7 @@ impl Mindfrei {
             return ctx.request_repaint();
         }
         let end = text.chars().count();
-        self.edit_sel = (a.view == View::Map).then(|| a.sel.start.min(end)..a.sel.end.min(end));
+        self.edit_sel = (a.view == View::Map && self.view == View::Map).then(|| a.sel.start.min(end)..a.sel.end.min(end));
         self.edit = Some(Edit { id: a.id, created: text.trim().is_empty(), text, focus: true });
         ctx.request_repaint();
     }
