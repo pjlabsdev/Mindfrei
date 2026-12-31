@@ -1,0 +1,87 @@
+//! Links auf Punkte anderer Seiten in Dateien, die alle Seiten tragen.
+
+use crate::export::{pages, Scope};
+use crate::model::{Map, Page};
+
+fn part(bytes: &[u8], name: &str) -> String {
+    let mut z = zip::ZipArchive::new(std::io::Cursor::new(bytes)).unwrap();
+    let mut s = String::new();
+    std::io::Read::read_to_string(&mut z.by_name(name).unwrap(), &mut s).unwrap();
+    s
+}
+
+/// Zwei Seiten, deren Punkte „Hin“ und „Her“ aufeinander zeigen.
+fn both_ways() -> Map {
+    let (mut m, mut other) = (Map::new("Eins"), Map::new("Zwei"));
+    let (a, b) = (m.add_child(0, "Hin"), other.add_child(0, "Her"));
+    let (to_a, to_b) = (m.ensure_uid(a), other.ensure_uid(b));
+    m.nodes[a].link = Some(format!("#{to_b}"));
+    other.nodes[b].link = Some(format!("#{to_a}"));
+    m.pages.push(Page { title: "Zweite".into(), map: other });
+    m
+}
+
+/// Text des Punkts, zu dem der Link des ersten Hauptasts der Seite führt, und dessen Seite.
+fn goal(m: &Map, page: usize) -> Option<(usize, String)> {
+    let all = crate::compare::pages(m);
+    let own = all[page];
+    let link = own.nodes[own.nodes[own.root].children[0]].link.as_deref()?.strip_prefix('#')?;
+    let (to, id) = super::topic_on(&all, page, link)?;
+    Some((to, all[to].nodes[id].text.clone()))
+}
+
+#[test]
+fn word_and_powerpoint_jump_to_another_page() {
+    let m = both_ways();
+    let maps = crate::compare::pages(&m);
+    let xml = part(&crate::office::docx_pages(&maps).unwrap(), "word/document.xml");
+    let anchors: Vec<&str> = xml.split("w:anchor=\"").skip(1).filter_map(|p| p.split('"').next()).collect();
+    assert_eq!(anchors.len(), 2, "{xml}");
+    assert!(anchors[0].starts_with("p2_") && anchors[1].starts_with("p1_"), "{anchors:?}");
+    assert!(anchors.iter().all(|a| xml.contains(&format!("w:name=\"{a}\""))), "{xml}");
+    let slides = crate::office::pptx_pages(&maps.iter().map(|m| (*m, None)).collect::<Vec<_>>()).unwrap();
+    let z = zip::ZipArchive::new(std::io::Cursor::new(&slides[..])).unwrap();
+    let names: Vec<String> = z.file_names().flatten().map(|n| n.into_owned()).filter(|n| n.contains("slides/_rels/")).collect();
+    let jumps = names.iter().filter(|n| part(&slides, n).contains("Target=\"slide")).count();
+    assert!(jumps >= 2, "{names:?}");
+}
+
+#[test]
+fn xmind_and_json_bring_the_links_back() {
+    let m = both_ways();
+    let list = pages(&m, Scope::All);
+    let xmind = crate::import::xmind(&crate::office::xmind_pages(&list).unwrap()).unwrap();
+    let json = crate::more::from_json_tree(&serde_json::from_str(&crate::more::json_pages(&list)).unwrap()).unwrap();
+    for (name, back) in [("xmind", xmind), ("json", json)] {
+        assert_eq!(goal(&back, 0), Some((1, "Her".into())), "{name}");
+        assert_eq!(goal(&back, 1), Some((0, "Hin".into())), "{name}");
+    }
+}
+
+/// Auf einer kopierten Seite führt der Link zum Punkt der Kopie, wie in Mindfrei selbst.
+#[test]
+fn html_of_a_copied_page_jumps_within_the_copy() {
+    let mut m = Map::new("Plan");
+    let (a, b) = (m.add_child(0, "A"), m.add_child(0, "B"));
+    let uid = m.ensure_uid(b);
+    m.nodes[a].link = Some(format!("#{uid}"));
+    let copy = m.clone();
+    m.pages.push(Page { title: "Kopie".into(), map: copy });
+    let html = crate::export::html_pages(&crate::compare::pages(&m));
+    for name in [uid.clone(), format!("{uid}-2")] {
+        assert_eq!(html.matches(&format!("href=\"#{name}\"")).count(), 1, "{html}");
+        assert_eq!(html.matches(&format!("id=\"{name}\"")).count(), 1, "{html}");
+    }
+    // ohne die andere Seite bleibt der Text ohne Link, der ins Leere ginge
+    let alone = crate::export::html(&both_ways());
+    assert!(alone.contains("Hin") && !alone.contains("href=\"#"), "{alone}");
+}
+
+#[test]
+fn the_command_names_the_page_of_the_target() {
+    let mut s = crate::engine::Session::new(both_ways());
+    let go = |s: &mut crate::engine::Session| s.execute("node.openLink", serde_json::json!({"path": "0"})).unwrap();
+    assert_eq!(go(&mut s), serde_json::json!({"kind": "topic", "target": 1, "page": 1, "path": "0"}));
+    s.execute("page.switch", serde_json::json!({"index": 1})).unwrap();
+    assert_eq!(go(&mut s)["page"], 0);
+}

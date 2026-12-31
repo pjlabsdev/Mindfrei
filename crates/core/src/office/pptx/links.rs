@@ -1,4 +1,4 @@
-//! Links der Punkte: ins Netz oder zur Folie eines anderen Punkts derselben Seite.
+//! Links der Punkte: ins Netz oder zur Folie eines anderen Punkts.
 
 use super::*;
 use crate::links::LinkTarget;
@@ -31,14 +31,14 @@ pub(super) struct Rels {
 impl Rels {
     /// Eine Adresse, die PowerPoint nicht annähme, und ein Ziel ohne Folie bekommen keinen Link:
     /// Eine Beziehung ins Leere macht die ganze Datei unlesbar.
-    pub fn new(slide: &Slide, targets: &HashMap<(usize, NodeId), usize>) -> Self {
+    pub fn new(slide: &Slide, pages: &[&Map], targets: &HashMap<(usize, NodeId), usize>) -> Self {
         let mut out = Rels::default();
         for id in slide.topics() {
             let Some(l) = slide.map.nodes[id].link.as_deref().filter(|_| !out.runs.contains_key(&id)) else { continue };
             let k = out.runs.len() + 1;
             let (rel, action) = match crate::links::resolve(l, None) {
                 Some(LinkTarget::Topic(uid)) => {
-                    let Some(n) = crate::slides::node_of(slide.map, &uid).and_then(|t| targets.get(&(slide.page, t))) else { continue };
+                    let Some(n) = crate::links::topic_on(pages, slide.page, &uid).and_then(|t| targets.get(&t)) else { continue };
                     (format!("Type=\"{REL}/slide\" Target=\"slide{n}.xml\""), " action=\"ppaction://hlinksldjump\"")
                 }
                 Some(LinkTarget::Url(u)) => {

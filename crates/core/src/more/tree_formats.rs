@@ -6,16 +6,23 @@ use crate::model::{TAGS, TASK_PROGRESS};
 type Ids = std::collections::HashMap<NodeId, String>;
 
 /// Kennungen der Punkte, auf die eine Beziehung oder ein Link zeigt; alle anderen brauchen keine.
-fn targets(map: &Map) -> Ids {
+fn targets(pages: &[&Map], page: usize) -> Ids {
+    let map = pages[page];
     let alive = |id: NodeId| map.nodes.get(id).is_some_and(|n| n.alive);
-    let linked: std::collections::HashSet<&str> = map.nodes.iter().filter(|n| n.alive).filter_map(|n| n.link.as_deref()?.strip_prefix('#')).collect();
     let ends = map.arrows.iter().filter(|a| alive(a.from) && alive(a.to)).flat_map(|a| [a.from, a.to]);
-    let goals = (0..map.nodes.len()).filter(|&id| alive(id) && linked.contains(map.nodes[id].uid.as_str()));
+    // Links kommen auch von anderen Seiten
+    let links = pages.iter().enumerate().flat_map(|(i, m)| m.nodes.iter().filter(|n| n.alive).filter_map(move |n| Some((i, n.link.as_deref()?.trim().strip_prefix('#')?))));
+    let goals = links.filter_map(|(i, uid)| crate::links::topic_on(pages, i, uid)).filter(|t| t.0 == page).map(|t| t.1);
     ends.chain(goals).map(|id| (id, if map.nodes[id].uid.is_empty() { format!("n{id}") } else { map.nodes[id].uid.clone() })).collect()
 }
 
 /// Map als JSON-Baum (eigenes, lesbares Austauschformat).
 pub fn json_tree(map: &Map) -> Json {
+    json_page(&[map], 0)
+}
+
+fn json_page(pages: &[&Map], page: usize) -> Json {
+    let map = pages[page];
     fn node(map: &Map, id: NodeId, ids: &Ids) -> Json {
         let n = &map.nodes[id];
         let mut o = serde_json::Map::new();
@@ -64,7 +71,7 @@ pub fn json_tree(map: &Map) -> Json {
         }
         Json::Object(o)
     }
-    let ids = targets(map);
+    let ids = targets(pages, page);
     let mut page = json!({"format": "mindfrei-json", "version": 1, "root": node(map, map.root, &ids)});
     let relations: Vec<Json> = map
         .arrows
@@ -91,8 +98,9 @@ pub fn json_pages(pages: &[(String, &Map)]) -> String {
     let v = match pages {
         [(_, map)] => json_tree(map),
         _ => {
-            let all = pages.iter().map(|(title, map)| {
-                let mut page = json_tree(map);
+            let maps: Vec<&Map> = pages.iter().map(|p| p.1).collect();
+            let all = pages.iter().enumerate().map(|(i, (title, _))| {
+                let mut page = json_page(&maps, i);
                 page["title"] = json!(title);
                 page
             });

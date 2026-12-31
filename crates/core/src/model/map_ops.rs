@@ -38,6 +38,11 @@ impl Map {
         }
     }
 
+    /// Seite und Punkt mit dieser Kennung, zuerst auf der offenen Seite, sonst auf einer anderen.
+    pub fn topic_by_uid(&self, uid: &str) -> Option<(usize, NodeId)> {
+        crate::links::topic_on(&crate::compare::pages(self), self.page_index.min(self.pages.len()), uid)
+    }
+
     /// Wie [`Map::page`], zum Ändern.
     pub fn page_mut(&mut self, j: usize) -> Option<&mut Map> {
         match j.cmp(&self.page_index.min(self.pages.len())) {

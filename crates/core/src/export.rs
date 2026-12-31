@@ -298,14 +298,28 @@ fn objects_html(n: &crate::model::Node) -> String {
 
 /// Beschriftungen, Kommentare, Anhänge, eigene Attribute und Beziehungen eines Punkts als HTML. Ein Klick
 /// auf eine Beziehung springt zum anderen Punkt.
-fn rest_html(map: &Map, id: NodeId, to: &crate::office::Leaving) -> String {
+fn rest_html((maps, page): (&[&Map], usize), id: NodeId, to: &crate::office::Leaving) -> String {
+    let map = maps[page];
     let line = |k: &str, v: String| format!("<div class=\"note\"><b>{}:</b> {v}</div>", escape(k));
     let rest = below(&map.nodes[id], false).into_iter().map(|(k, v)| line(&named(k), escape(&v)));
     let to = to.get(&id).into_iter().flatten().map(|(other, t)| {
         let (uid, t) = (&map.nodes[*other].uid, escape(t));
-        line(&crate::office::word("Beziehung"), if uid.is_empty() { t } else { format!("<a href=\"#{}\">{t}</a>", escape(uid)) })
+        line(&crate::office::word("Beziehung"), if uid.is_empty() { t } else { format!("<a href=\"#{}\">{t}</a>", escape(&anchor(maps, page, uid))) })
     });
     rest.chain(to).collect()
+}
+
+/// Name eines Sprungziels. Auf einer kopierten Seite kommt dieselbe Kennung noch einmal vor und braucht
+/// einen eigenen Namen, sonst springt der Browser zur ersten.
+fn anchor(maps: &[&Map], page: usize, uid: &str) -> String {
+    let again = maps[..page].iter().any(|m| crate::slides::node_of(m, uid).is_some());
+    if again { format!("{uid}-{}", page + 1) } else { uid.to_string() }
+}
+
+/// `id="…"` eines Punkts, zu dem ein Link führen kann.
+fn anchor_attr(maps: &[&Map], page: usize, id: NodeId) -> String {
+    let uid = &maps[page].nodes[id].uid;
+    if uid.is_empty() { String::new() } else { format!(" id=\"{}\"", escape(&anchor(maps, page, uid))) }
 }
 
 pub fn html(map: &Map) -> String {
@@ -328,14 +342,21 @@ pub fn html_pages(maps: &[&Map]) -> String {
     let mut s = format!(
         "<!DOCTYPE html>\n<html lang=\"{lang}\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>{head}</title>\n{meta}\n<style>\nbody{{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;max-width:860px;margin:40px auto;padding:0 20px;color:#242424;line-height:1.5}}\nh1{{color:#00838a}}details{{margin:2px 0 2px 18px}}summary{{cursor:pointer}}\n.leaf{{margin:2px 0 2px 32px}}.note{{color:#616161;font-size:.92em;margin:2px 0 4px 32px;white-space:pre-wrap}}\n.tag{{background:#ddf4f3;border-radius:8px;padding:0 7px;font-size:.8em;margin-left:6px}}.task{{color:#616161;font-size:.85em;margin-left:8px}}\n</style></head><body>\n<h1{root_anchor}>{root_label}</h1>\n",
         lang = crate::office::language(),
-        root_label = label(map, map.root),
-        root_anchor = if map.nodes[map.root].uid.is_empty() { String::new() } else { format!(" id=\"{}\"", escape(&map.nodes[map.root].uid)) }
+        root_label = label((maps, 0), map.root),
+        root_anchor = anchor_attr(maps, 0, map.root)
     );
-    fn label(map: &Map, id: NodeId) -> String {
-        let n = &map.nodes[id];
+    fn label((maps, page): (&[&Map], usize), id: NodeId) -> String {
+        let n = &maps[page].nodes[id];
         let t = crate::office::letters::html(n, &escape(&n.text.replace('\n', " ")), |scale| format!("{scale}em"));
         let mut out = match n.link.as_deref().and_then(href) {
-            Some(l) => format!("<a href=\"{}\">{t}</a>", escape(&l)),
+            Some(l) => match l.strip_prefix('#') {
+                Some(uid) => match crate::links::topic_on(maps, page, uid) {
+                    Some((to, _)) => format!("<a href=\"#{}\">{t}</a>", escape(&anchor(maps, to, uid))),
+                    // das Ziel gibt es nicht mehr oder seine Seite ist nicht dabei
+                    None => t,
+                },
+                None => format!("<a href=\"{}\">{t}</a>", escape(&l)),
+            },
             None => t,
         };
         for tg in n.tags() {
@@ -347,36 +368,37 @@ pub fn html_pages(maps: &[&Map]) -> String {
         }
         out
     }
-    fn walk(map: &Map, id: NodeId, to: &crate::office::Leaving, s: &mut String) {
+    fn walk((maps, page): (&[&Map], usize), id: NodeId, to: &crate::office::Leaving, s: &mut String) {
+        let map = maps[page];
         for &c in &map.nodes[id].children {
             let n = &map.nodes[c];
             let mut note = if n.note.is_empty() { String::new() } else { format!("<div class=\"note\">{}</div>", escape(&n.note)) };
-            note.push_str(&rest_html(map, c, to));
+            note.push_str(&rest_html((maps, page), c, to));
             note.push_str(&objects_html(n));
             // Sprungziel für Themenlinks (#ID_…)
-            let anchor = if n.uid.is_empty() { String::new() } else { format!(" id=\"{}\"", escape(&n.uid)) };
+            let anchor = anchor_attr(maps, page, c);
             if n.children.is_empty() {
-                s.push_str(&format!("<div class=\"leaf\"{anchor}>{}</div>{note}\n", label(map, c)));
+                s.push_str(&format!("<div class=\"leaf\"{anchor}>{}</div>{note}\n", label((maps, page), c)));
             } else {
-                s.push_str(&format!("<details open{anchor}><summary>{}</summary>{note}\n", label(map, c)));
-                crate::model::deep(|| walk(map, c, to, s));
+                s.push_str(&format!("<details open{anchor}><summary>{}</summary>{note}\n", label((maps, page), c)));
+                crate::model::deep(|| walk((maps, page), c, to, s));
                 s.push_str("</details>\n");
             }
         }
     }
     for (i, map) in maps.iter().enumerate() {
         if i > 0 {
-            let anchor = if map.nodes[map.root].uid.is_empty() { String::new() } else { format!(" id=\"{}\"", escape(&map.nodes[map.root].uid)) };
-            s.push_str(&format!("<h1{anchor}>{}</h1>\n", label(map, map.root)));
+            let anchor = anchor_attr(maps, i, map.root);
+            s.push_str(&format!("<h1{anchor}>{}</h1>\n", label((maps, i), map.root)));
         }
         let root = &map.nodes[map.root];
         if !root.note.is_empty() {
             s.push_str(&format!("<p class=\"note\">{}</p>\n", escape(&root.note)));
         }
         let to = crate::office::leaving(map);
-        s.push_str(&rest_html(map, map.root, &to));
+        s.push_str(&rest_html((maps, i), map.root, &to));
         s.push_str(&objects_html(root));
-        walk(map, map.root, &to, &mut s);
+        walk((maps, i), map.root, &to, &mut s);
     }
     s.push_str(&format!("<p style=\"color:#b0b0b0;font-size:.8em;margin-top:40px\">{}</p>\n</body></html>\n", escape(&crate::office::word(HTML_FOOT))));
     s

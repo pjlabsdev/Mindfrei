@@ -98,7 +98,11 @@ impl Mindfrei {
         if self.link_pick.is_some() {
             ui.small(tr("Ziel anklicken …"));
         } else if let Some(uid) = self.s.map.nodes[id].link.as_deref().and_then(|l| l.strip_prefix('#')) {
-            let name = self.s.map.nodes.iter().find(|x| x.alive && x.uid == uid).map(|x| x.text.lines().next().unwrap_or("").to_string());
+            // auf einer anderen Seite steht deren Name dahinter
+            let name = self.s.map.topic_by_uid(uid).and_then(|(page, t)| {
+                let name = self.s.map.page(page)?.nodes[t].text.lines().next().unwrap_or("").to_string();
+                Some(if page == self.s.map.page_index { name } else { format!("{name} ({})", self.s.map.page_titles().get(page)?) })
+            });
             ui.small(format!("→ {}", name.unwrap_or_else(|| tr("(fehlt)").into())));
         }
     }

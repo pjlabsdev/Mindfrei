@@ -22,7 +22,7 @@ impl Mindfrei {
         };
         let map = &self.s.map;
         // was es nicht mehr gibt, hat auch keinen Namen mehr
-        let topic = |uid: &str| map.nodes.iter().find(|n| n.alive && !uid.is_empty() && n.uid == uid).map_or_else(|| tr("(fehlt)").to_string(), |n| pane::first_line(&n.text));
+        let topic = |uid: &str| map.topic_by_uid(uid).and_then(|(page, id)| Some(pane::first_line(&map.page(page)?.nodes[id].text))).unwrap_or_else(|| tr("(fehlt)").to_string());
         let list = |names: Vec<String>| Some(names.join(", "));
         match field.strip_prefix("prop:") {
             Some(P_ATTACH) => list(s.split('|').filter_map(|e| e.split_once(':')).map(|e| e.0.to_string()).collect()),

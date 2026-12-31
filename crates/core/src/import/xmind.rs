@@ -43,11 +43,17 @@ fn picture(bytes: &[u8], src: &str) -> Option<String> {
     crate::media::embed_bytes(&zip_bytes(bytes, src.strip_prefix("xap:")?)?).ok()
 }
 
-/// Links auf andere Themen (`xmind:#Kennung`) zeigen danach auf deren Punkt.
-fn inner_links(m: &mut Map, ids: &std::collections::HashMap<String, usize>) {
-    for i in 0..m.nodes.len() {
-        if let Some(&to) = m.nodes[i].link.as_deref().and_then(|l| l.strip_prefix("xmind:#")).and_then(|l| ids.get(l)) {
-            m.nodes[i].link = Some(format!("#{}", m.ensure_uid(to)));
+/// Links auf andere Themen (`xmind:#Kennung`) zeigen danach auf deren Punkt, auch auf einem anderen Blatt.
+/// `ids`: Kennungen je Blatt
+fn inner_links(pages: &mut [(String, Map)], ids: &[std::collections::HashMap<String, usize>]) {
+    for p in 0..pages.len() {
+        for i in 0..pages[p].1.nodes.len() {
+            let Some(l) = pages[p].1.nodes[i].link.as_deref().and_then(|l| l.strip_prefix("xmind:#")) else { continue };
+            let on = |q: usize| Some((q, *ids[q].get(l)?));
+            if let Some((q, to)) = on(p).or_else(|| (0..ids.len()).find_map(on)) {
+                let uid = pages[q].1.ensure_uid(to);
+                pages[p].1.nodes[i].link = Some(format!("#{uid}"));
+            }
         }
     }
 }
@@ -162,21 +168,22 @@ pub fn xmind(bytes: &[u8]) -> Result<Map, String> {
             m.nodes[parent].folded = true;
         }
     }
-    let mut pages = Vec::new();
+    let (mut pages, mut all_ids) = (Vec::new(), Vec::new());
     for sh in sheets {
         let root = &sh["rootTopic"];
         let mut m = Map::new(root["title"].as_str().unwrap_or("XMind"));
         let mut ids = std::collections::HashMap::new();
         let r = m.root;
         walk(&mut m, r, root, &mut ids, (bytes, topic_look::xmind_sizes(sh)));
-        inner_links(&mut m, &ids);
         for rel in sh["relationships"].as_array().into_iter().flatten() {
             if let (Some(a), Some(b)) = (rel["end1Id"].as_str().and_then(|x| ids.get(x)), rel["end2Id"].as_str().and_then(|x| ids.get(x))) {
                 m.arrows.push(crate::model::Arrow { from: *a, to: *b, label: rel["title"].as_str().unwrap_or("").to_string(), color: None, bend: None, look: None });
             }
         }
         pages.push((sh["title"].as_str().unwrap_or("").to_string(), m));
+        all_ids.push(ids);
     }
+    inner_links(&mut pages, &all_ids);
     let mut m = sheets_as_pages(pages);
     crate::carry::unpack(&mut m);
     Ok(m)
@@ -331,14 +338,13 @@ fn xmind_old(xml: &str, styles: Option<&El>, picture: &dyn Fn(&str) -> Option<St
             m.nodes[id].folded = true;
         }
     }
-    let mut pages = Vec::new();
+    let (mut pages, mut all_ids) = (Vec::new(), Vec::new());
     for sh in sheets {
         let Some(root) = sh.child("topic") else { continue };
         let mut m = Map::new(&title(root));
         let r = m.root;
         let mut ids = std::collections::HashMap::new();
         walk(root, &mut m, r, &mut ids, (picture, &looks));
-        inner_links(&mut m, &ids);
         let mut inside = Vec::new();
         sh.descendants(&mut inside);
         for rel in inside.iter().filter(|e| e.local() == "relationship") {
@@ -348,9 +354,11 @@ fn xmind_old(xml: &str, styles: Option<&El>, picture: &dyn Fn(&str) -> Option<St
             }
         }
         pages.push((title(sh), m));
+        all_ids.push(ids);
     }
     if pages.is_empty() {
         return Err("kein Hauptthema".into());
     }
+    inner_links(&mut pages, &all_ids);
     Ok(sheets_as_pages(pages))
 }
