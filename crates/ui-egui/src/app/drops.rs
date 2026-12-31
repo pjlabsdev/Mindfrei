@@ -126,8 +126,15 @@ impl Mindfrei {
         let file = path.to_string_lossy();
         if mindfrei_core::more::is_image(path) {
             self.exec("node.image", json!({"id": id, "file": file}));
-        } else if self.exec("node.set", json!({"id": id, "link": file})).is_some() && !self.s.map.nodes[id].icons.iter().any(|i| i == "attach") {
-            self.exec("node.icon", json!({"id": id, "icon": "attach"}));
+        } else {
+            // Link und Klammersymbol sind eine Handlung: „Rückgängig“ nimmt beides zugleich zurück
+            let mut steps = vec![("node.set", json!({"id": id, "link": file}))];
+            if !self.s.map.nodes[id].icons.iter().any(|i| i == "attach") {
+                steps.push(("node.icon", json!({"id": id, "icon": "attach"})));
+            }
+            if let Err(e) = self.s.execute_batch("Datei anhängen", &[], &steps) {
+                self.failed(&e);
+            }
         }
         self.pick_topic(id);
     }

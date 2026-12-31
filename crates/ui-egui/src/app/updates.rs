@@ -11,6 +11,9 @@ mod when;
 pub(super) mod tests;
 pub(super) use when::When;
 
+/// Überschrift, solange das Paket fehlt.
+const SOON: &str = "Version {} ist erschienen, aber hier noch nicht installierbar.";
+
 #[derive(Clone, Debug, Default)]
 pub enum UpdState {
     #[default]
@@ -18,6 +21,8 @@ pub enum UpdState {
     Checking,
     UpToDate,
     Available(Box<crate::update::Release>),
+    /// veröffentlicht, aber das Paket für dieses System fehlt noch
+    Soon(Box<crate::update::Release>),
     Downloading(u64, u64),
     Installed(std::path::PathBuf),
     Failed(String),
@@ -80,13 +85,16 @@ impl Updates {
         let start = std::time::Instant::now();
         crate::devlog::background(crate::i18n::tr("Suche nach Updates beginnt"));
         std::thread::spawn(move || {
+            let place = crate::update::this_install();
             let r = match crate::update::check_within(secs) {
+                Ok(Some(rel)) if crate::update::still_building(&rel, place.as_ref()) => UpdState::Soon(Box::new(rel)),
                 Ok(Some(rel)) => UpdState::Available(Box::new(rel)),
                 Ok(None) => UpdState::UpToDate,
                 Err(e) => UpdState::Failed(e),
             };
             let found = match &r {
                 UpdState::Available(rel) => crate::i18n::trf("Version {} ist verfügbar.", &[&rel.version]),
+                UpdState::Soon(rel) => crate::i18n::trf(SOON, &[&rel.version]),
                 UpdState::Failed(e) => crate::i18n::tr_dyn(e).to_string(),
                 _ => crate::i18n::tr("Mindfrei ist auf dem neuesten Stand.").to_string(),
             };
@@ -150,7 +158,7 @@ impl Mindfrei {
             UpdState::Available(_) if by_system => None,
             UpdState::Available(_) => Some("Jetzt aktualisieren"),
             UpdState::Installed(_) => Some("Jetzt neu starten"),
-            UpdState::Failed(_) => Some("Erneut versuchen"),
+            UpdState::Failed(_) | UpdState::Soon(_) => Some("Erneut versuchen"),
             _ => None,
         };
         let has_notes = matches!(&state, UpdState::Available(rel) if !rel.notes.trim().is_empty());
@@ -182,6 +190,13 @@ impl Mindfrei {
                     if by_system {
                         ui.label(crate::i18n::tr(crate::update::SYSTEM_HINT));
                     }
+                    if !rel.page.is_empty() {
+                        ui.hyperlink_to(crate::i18n::tr("Release-Seite"), &rel.page);
+                    }
+                }
+                UpdState::Soon(rel) => {
+                    ui.label(crate::app::dialog::lead(ui, crate::i18n::trf(SOON, &[&rel.version])));
+                    ui.label(crate::i18n::tr("Das Paket für dieses System wird noch hochgeladen. Meist ist es eine Stunde nach der Veröffentlichung da."));
                     if !rel.page.is_empty() {
                         ui.hyperlink_to(crate::i18n::tr("Release-Seite"), &rel.page);
                     }

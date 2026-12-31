@@ -86,7 +86,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 - The map lies on a canvas that you move with the right mouse button, by holding the space bar or with the scroll bars.
 - `⌘` plus the mouse wheel zooms; on a trackpad you can also pinch with two fingers.
 - Dragging on empty space draws a selection box (you can switch this to moving the canvas in the settings).
-- Right-clicking a topic or empty space opens a context menu with the matching commands. For a topic, cut, copy and paste come first, followed by text, **Add** (link, comment, note …), **Font …** and **Paragraph …**; if it has a picture, also **Change picture …** and **Save picture …**. On a Mac, holding Ctrl while clicking does the same.
+- Right-clicking a topic or empty space opens a context menu with the matching commands. For a topic, cut, copy and paste come first, followed by text, **Add** (link, comment, note …), **Font …** and **Paragraph …**; if it has a picture, also **Change picture …** and **Save picture …**. On a Mac, holding Ctrl while clicking does the same. On the keyboard, the Menu key or `Shift+F10` opens it at the selection, also in Outline, Gantt, Brainstorming and Kanban; `↑` and `↓` then move through the entries.
 - A mini toolbar with font, size, bold and color appears above the selected topic. Drag it by the dots at its left edge to a fixed place; double-click the dots to bring it back to the topic. The button on the right collapses it to a circle, and a click on the circle expands it again. Turn it on or off under **View › Mini toolbar**, by right-clicking the empty canvas (**Mini toolbar on/off**) or in the settings under **General**.
 
 ## Status bar and side panel
@@ -839,7 +839,7 @@ The assistant works on the saved file, not in the open window. If it or another 
 
 ## Updates
 
-**Help › Check for updates** looks for a new version on GitHub and installs it. Mindfrei also checks by itself at every start and only speaks up when there is a new version.
+**Help › Check for updates** looks for a new version on GitHub and installs it. Mindfrei also checks by itself at every start and only speaks up when there is a new version. Right after a release, the package for your system may still be missing. Mindfrei then waits and offers the version as soon as the package is there.
 
 Under **File › Settings › Updates** you choose when Mindfrei checks by itself:
 

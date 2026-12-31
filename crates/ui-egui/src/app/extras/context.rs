@@ -14,19 +14,57 @@ impl Mindfrei {
             // durch die Einträge führt egui selbst: ↑ ↓ mit Umlauf, → ins Untermenü, ← zurück
             return !ctx.input(|i| i.key_pressed(Key::Escape));
         }
-        if self.view == View::Map && ctx.input_mut(edit_menu::menu_key) {
-            self.menu_key = true;
+        let views = [View::Map, View::Outline, View::Gantt, View::Kanban, View::Brainstorm];
+        // steht man in einer Liste oder auf einer Folie, öffnet sich deren Menü
+        let other = key_menu::has_own_menu(ctx) || self.slide_chosen();
+        self.menu_key = views.contains(&self.view) && !other && ctx.input_mut(edit_menu::menu_key);
+        if self.menu_key && self.view != View::Map {
+            // liegt der Punkt gerade außerhalb des Bildes, holt die Ansicht ihn herein
+            self.center_on = Some(self.s.sel);
         }
         false
     }
 
-    /// Wofür das mit der Tastatur geöffnete Menü gilt und wo es steht: am Punkt (`topic`), an der
-    /// Beziehung oder auf der Arbeitsfläche.
-    pub(in crate::app) fn menu_target(&mut self, topic: Option<Rect>, area: Rect) -> Pos2 {
+    /// Menü an der Zeile, Karte oder Spalte von Punkt `id`: per Rechtsklick am Zeiger, per Menütaste
+    /// unter dem Text wie in Word.
+    pub(in crate::app) fn menu_of_topic(&mut self, resp: &egui::Response, id: NodeId, entries: impl FnOnce(&mut Self, &mut Ui)) {
+        if resp.secondary_clicked() {
+            self.menu_at = None;
+        }
+        let mut menu = egui::Popup::context_menu(resp);
+        if self.s.sel == id {
+            if std::mem::take(&mut self.menu_key) {
+                self.menu_at = Some(resp.rect.left_bottom());
+                menu = menu.open_memory(Some(egui::SetOpenCommand::Bool(true)));
+                edit_menu::ignore_resting_pointer(&resp.ctx);
+            }
+            if self.menu_at.is_some() {
+                // die Ansicht rollt womöglich noch: das Menü bleibt an seinem Punkt
+                menu = menu.at_position(resp.rect.left_bottom() + vec2(24.0, 2.0));
+            }
+        }
+        let shown = menu.show(|ui| {
+            crate::app::syslook::menu_style(ui);
+            entries(self, ui);
+        });
+        if shown.is_none() && self.s.sel == id {
+            self.menu_at = None;
+        }
+    }
+
+    /// Muss die Ansicht Punkt `id` zeichnen, auch wenn er außerhalb des Bildes liegt? Dorthin rollt sie
+    /// gerade, oder sein Menü ist mit der Tastatur geöffnet und ginge sonst wieder zu.
+    pub(in crate::app) fn must_draw(&self, id: NodeId) -> bool {
+        self.center_on == Some(id) || ((self.menu_key || self.menu_at.is_some()) && self.s.sel == id)
+    }
+
+    /// Wofür das mit der Tastatur geöffnete Menü gilt und wo es steht: am Punkt (`topic`), in der Mitte
+    /// der Beziehung (`line`) oder auf der Arbeitsfläche.
+    pub(in crate::app) fn menu_target(&mut self, topic: Option<Rect>, line: Option<Pos2>, area: Rect) -> Pos2 {
         self.ctx_on_arrow = self.picked_arrow().is_some();
         self.ctx_on_node = !self.ctx_on_arrow && !self.no_topic();
-        self.ctx_world = (0.0, 0.0);
-        topic.filter(|_| self.ctx_on_node).map_or(area.center(), |r| r.left_bottom() + vec2(8.0, 2.0))
+        let topic = topic.filter(|_| self.ctx_on_node).map(|r| r.left_bottom() + vec2(8.0, 2.0));
+        topic.or(line.filter(|_| self.ctx_on_arrow)).unwrap_or(area.center())
     }
 
     /// Eintrag, der einen Befehl ausführt; geht er gerade nicht, steht der Grund im Infotext.

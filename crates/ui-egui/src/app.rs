@@ -110,6 +110,7 @@ mod drag_out;
 mod output;
 mod own_designs;
 mod edit_menu;
+mod key_menu;
 mod editing;
 mod exact;
 mod feel;

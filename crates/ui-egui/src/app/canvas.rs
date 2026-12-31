@@ -639,7 +639,11 @@ impl Mindfrei {
         let mut menu = egui::Popup::context_menu(&resp);
         if std::mem::take(&mut self.menu_key) {
             let topic = layout.get(self.s.sel).map(|p| srect(&p.rect));
-            self.menu_at = Some(self.menu_target(topic.filter(|r| area.intersects(*r)), area));
+            let line = self.picked_arrow().and_then(|i| self.line_middle(i)).map(|m| origin + m.to_vec2() * z);
+            let at = self.menu_target(topic.filter(|r| area.intersects(*r)), line, area);
+            // „Freies Thema hier“ und „Wegpunkt hier hinzufügen“ meinen die Stelle, an der das Menü steht
+            self.ctx_world = to_world(at);
+            self.menu_at = Some(at);
             menu = menu.open_memory(Some(egui::SetOpenCommand::Bool(true)));
             edit_menu::ignore_resting_pointer(&resp.ctx);
         }

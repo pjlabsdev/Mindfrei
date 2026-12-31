@@ -144,7 +144,7 @@ impl Mindfrei {
             for s in hits.iter().take(MAX_ROWS) {
                 let on = mine.contains(&s.key);
                 let r = card(ui, k, on, list_row(k, on.then(|| (tr("Zitiert"), k.accent)), &s.title, &who(s)));
-                r.context_menu(|ui| {
+                crate::app::key_menu::show(&r, false, |ui| {
                     if ui.button(tr("Bearbeiten …")).clicked() {
                         edit = Some(s.key.clone());
                         ui.close();

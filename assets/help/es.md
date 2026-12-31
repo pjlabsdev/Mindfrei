@@ -86,7 +86,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 - El mapa está sobre un lienzo que se desplaza con el botón derecho del ratón, manteniendo pulsada la barra espaciadora o con las barras de desplazamiento.
 - `⌘` más la rueda del ratón hace zoom; en el trackpad también puede pellizcar con dos dedos.
 - Arrastrar en un espacio vacío dibuja un rectángulo de selección (en la configuración puede cambiarlo para que desplace el lienzo).
-- Un clic derecho sobre un tema o en un espacio vacío abre un menú contextual con los comandos adecuados. En un tema, cortar, copiar y pegar van primero; después, el texto, **Añadir** (enlace, comentario, nota …), **Fuente …** y **Párrafo …**; si tiene una imagen, también **Cambiar imagen …** y **Guardar imagen …**. En Mac también sirve un clic con la tecla Ctrl pulsada.
+- Un clic derecho sobre un tema o en un espacio vacío abre un menú contextual con los comandos adecuados. En un tema, cortar, copiar y pegar van primero; después, el texto, **Añadir** (enlace, comentario, nota …), **Fuente …** y **Párrafo …**; si tiene una imagen, también **Cambiar imagen …** y **Guardar imagen …**. En Mac también sirve un clic con la tecla Ctrl pulsada. Con el teclado lo abren la tecla Menú o `Mayús+F10` en la selección, también en Esquema, Gantt, Lluvia de ideas y Kanban; después `↑` y `↓` recorren las entradas.
 - Sobre el tema seleccionado aparece una minibarra de formato con fuente, tamaño, negrita y color. Arrástrela por los puntos de su borde izquierdo a un lugar fijo; un doble clic en ellos la devuelve al tema. El botón de la derecha la contrae en un círculo y un clic en el círculo la despliega de nuevo. Se activa o desactiva en **Vista › Minibarra de formato**, con un clic derecho en el lienzo vacío (**Mostrar/ocultar la minibarra de formato**) o en la configuración, en **General**.
 
 ## Barra de estado y panel lateral
@@ -839,7 +839,7 @@ El asistente trabaja con el archivo guardado, no en la ventana abierta. Si él u
 
 ## Actualizaciones
 
-**Ayuda › Buscar actualizaciones** busca una versión nueva en GitHub y la instala. Además, Mindfrei busca por sí mismo cada vez que se inicia y solo avisa si hay una versión nueva.
+**Ayuda › Buscar actualizaciones** busca una versión nueva en GitHub y la instala. Además, Mindfrei busca por sí mismo cada vez que se inicia y solo avisa si hay una versión nueva. Justo después de una publicación puede faltar aún el paquete para su sistema. Entonces Mindfrei espera y ofrece la versión en cuanto esté el paquete.
 
 En **Archivo › Configuración › Actualizaciones** elige cuándo busca Mindfrei por sí mismo:
 

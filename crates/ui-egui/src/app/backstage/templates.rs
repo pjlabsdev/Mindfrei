@@ -130,7 +130,7 @@ fn own_cards(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                 None => drop(ui.painter().rect_filled(thumb, 8.0, k.hover)),
             });
             let Some(r) = r else { continue };
-            r.context_menu(|ui| {
+            crate::app::key_menu::show(&r, false, |ui| {
                 if ui.button(crate::i18n::tr("Vorlage löschen …")).clicked() {
                     app.ask_to_drop_template(&t.name);
                     ui.close();

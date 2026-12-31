@@ -175,7 +175,7 @@ fn file_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, (i, w): (usize, f32), (pat
     } else if resp.clicked() {
         app.missing = Some(path.to_string());
     }
-    egui::Popup::context_menu(&resp).show(|ui| {
+    crate::app::key_menu::show(&resp, false, |ui| {
         syslook::menu_style(ui);
         if syslook::icon_item(ui, Icon::Open, "Öffnen", gate(exists, GONE)).clicked() {
             app.request(Pending::OpenPath(path.to_string()));

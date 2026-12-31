@@ -175,6 +175,29 @@ fn the_menu_of_the_topic_opens_with_the_keyboard() {
     }
 }
 
+/// „Hier“ im Menü der Tastatur ist die Stelle, an der das Menü steht: bei einer Beziehung die Mitte
+/// ihrer Linie, sonst die Mitte der Arbeitsfläche.
+#[test]
+fn here_means_the_place_of_the_keyboard_menu() {
+    let (mut p, a) = writing();
+    p.app.commit_edit();
+    let b = p.app.s.map.add_child(p.app.s.map.root, "Ziel");
+    p.app.exec("arrow.add", serde_json::json!({"from": a, "to": b})).unwrap();
+    p.frames(vec![], 6);
+    p.app.pick_arrow(0);
+    p.frames(vec![], 2);
+    plain(&mut p, Key::F10, Modifiers::SHIFT);
+    assert!(p.app.ctx_on_arrow && egui::Popup::is_any_open(&p.ctx));
+    let (at, mid) = (p.app.ctx_world, p.app.line_middle(0).unwrap());
+    assert!((at.0 - mid.x).hypot(at.1 - mid.y) < 1.0, "{at:?} {mid:?}");
+    plain(&mut p, Key::Escape, Modifiers::NONE);
+    p.app.deselect();
+    p.frames(vec![], 2);
+    plain(&mut p, Key::F10, Modifiers::SHIFT);
+    assert!(!p.app.ctx_on_node && !p.app.ctx_on_arrow);
+    assert_ne!(p.app.ctx_world, (0.0, 0.0));
+}
+
 /// Wo die Tastatur in einem Menü steht: Ebene, Fläche und der Text darauf.
 fn at_item(p: &mut Probe) -> (egui::LayerId, Rect, String) {
     let id = p.ctx.memory(|m| m.focused()).expect("kein Eintrag gewählt");

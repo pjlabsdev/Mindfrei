@@ -86,7 +86,7 @@ Pressione e solte `Alt` (ou `F10`). Letras aparecem sobre as guias. Uma letra ab
 - O mapa fica sobre uma área de trabalho que você move com o botão direito do mouse, segurando a barra de espaço ou com as barras de rolagem.
 - `⌘` mais a roda do mouse aplica zoom; no trackpad você também pode pinçar com dois dedos.
 - Arrastar em um espaço vazio desenha um retângulo de seleção (nas configurações você pode trocar para mover a área de trabalho).
-- Um clique com o botão direito em um tópico ou no vazio abre um menu de contexto com os comandos adequados. Em um tópico, recortar, copiar e colar vêm primeiro; depois, o texto, **Adicionar** (link, comentário, nota …), **Fonte …** e **Parágrafo …**; se tiver uma imagem, também **Alterar imagem …** e **Salvar imagem …**. No Mac, um clique com a tecla Ctrl pressionada faz o mesmo.
+- Um clique com o botão direito em um tópico ou no vazio abre um menu de contexto com os comandos adequados. Em um tópico, recortar, copiar e colar vêm primeiro; depois, o texto, **Adicionar** (link, comentário, nota …), **Fonte …** e **Parágrafo …**; se tiver uma imagem, também **Alterar imagem …** e **Salvar imagem …**. No Mac, um clique com a tecla Ctrl pressionada faz o mesmo. No teclado, a tecla Menu ou `Shift+F10` abre-o na seleção, também em Esquema, Gantt, Brainstorming e Kanban; depois `↑` e `↓` percorrem as entradas.
 - Sobre o tópico selecionado aparece uma minibarra de formatação com fonte, tamanho, negrito e cor. Arraste-a pelos pontos na borda esquerda para um lugar fixo; um clique duplo neles a leva de volta ao tópico. O botão à direita a recolhe em um círculo, e um clique no círculo a expande de novo. Ative ou desative em **Exibir › Minibarra de formatação**, com um clique direito na área de trabalho vazia (**Mostrar/ocultar a minibarra de formatação**) ou nas configurações, em **Geral**.
 
 ## Barra de status e painel lateral
@@ -839,7 +839,7 @@ O assistente trabalha no arquivo salvo, não na janela aberta. Se ele ou outro p
 
 ## Atualizações
 
-**Ajuda › Verificar atualizações** procura uma nova versão no GitHub e a instala. O Mindfrei também procura sozinho a cada início e só avisa quando há uma nova versão.
+**Ajuda › Verificar atualizações** procura uma nova versão no GitHub e a instala. O Mindfrei também procura sozinho a cada início e só avisa quando há uma nova versão. Logo após uma publicação, o pacote para o seu sistema ainda pode faltar. O Mindfrei então espera e oferece a versão assim que o pacote estiver disponível.
 
 Em **Arquivo › Configurações › Atualizações** você define quando o Mindfrei procura sozinho:
 

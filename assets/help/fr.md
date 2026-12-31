@@ -86,7 +86,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 - La carte repose sur un canevas que vous déplacez avec le bouton droit de la souris, en maintenant la barre d’espace ou avec les barres de défilement.
 - `⌘` plus la molette zoome ; sur un trackpad, vous pouvez aussi pincer avec deux doigts.
 - Faire glisser dans le vide trace un rectangle de sélection (réglable dans les paramètres pour déplacer le canevas à la place).
-- Un clic droit sur un sujet ou dans le vide ouvre un menu contextuel avec les commandes adaptées. Pour un sujet, couper, copier et coller viennent en premier, puis le texte, **Ajouter** (lien, commentaire, note …), **Police …** et **Paragraphe …** ; s’il contient une image, aussi **Changer l'image …** et **Enregistrer l’image …**. Sur Mac, un clic avec la touche Ctrl enfoncée fait de même.
+- Un clic droit sur un sujet ou dans le vide ouvre un menu contextuel avec les commandes adaptées. Pour un sujet, couper, copier et coller viennent en premier, puis le texte, **Ajouter** (lien, commentaire, note …), **Police …** et **Paragraphe …** ; s’il contient une image, aussi **Changer l'image …** et **Enregistrer l’image …**. Sur Mac, un clic avec la touche Ctrl enfoncée fait de même. Au clavier, la touche Menu ou `Maj+F10` l’ouvre sur la sélection, aussi dans Plan, Gantt, Brainstorming et Kanban ; `↑` et `↓` parcourent ensuite les entrées.
 - Une mini barre de mise en forme avec police, taille, gras et couleur apparaît au-dessus du sujet sélectionné. Faites-la glisser par les points de son bord gauche vers un emplacement fixe ; un double-clic sur ces points la ramène au sujet. Le bouton de droite la réduit en cercle, un clic sur le cercle la déploie de nouveau. Activez-la ou désactivez-la sous **Affichage › Mini barre de mise en forme**, par un clic droit sur le canevas vide (**Afficher/masquer la mini barre de mise en forme**) ou dans les paramètres, sous **Général**.
 
 ## Barre d’état et panneau latéral
@@ -839,7 +839,7 @@ L’assistant travaille sur le fichier enregistré, pas dans la fenêtre ouverte
 
 ## Mises à jour
 
-**Aide › Mises à jour** recherche une nouvelle version sur GitHub et l’installe. Mindfrei recherche aussi de lui-même à chaque démarrage et ne se manifeste que s’il existe une nouvelle version.
+**Aide › Mises à jour** recherche une nouvelle version sur GitHub et l’installe. Mindfrei recherche aussi de lui-même à chaque démarrage et ne se manifeste que s’il existe une nouvelle version. Juste après une publication, le paquet pour votre système peut encore manquer. Mindfrei attend alors et propose la version dès que le paquet est là.
 
 Sous **Fichier › Paramètres › Mises à jour**, vous choisissez quand Mindfrei recherche de lui-même :
 

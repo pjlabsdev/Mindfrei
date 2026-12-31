@@ -268,3 +268,35 @@ fn an_empty_new_topic_leads_back_to_where_it_came_from() {
     assert_eq!(r.a.s.map.nodes[open].children, [a, new, b]);
     assert_eq!(r.a.s.map.nodes[r.a.s.map.root].children.len(), columns);
 }
+
+/// Menütaste und Umschalt+F10 öffnen das Menü wie in Word an der Auswahl, auch wenn sie außerhalb
+/// des Bildes liegt; Esc schließt es, und die Auswahl bleibt.
+#[test]
+fn the_menu_opens_by_key_in_every_view() {
+    for (k, m) in [(Key::Menu, Modifiers::NONE), (Key::F10, Modifiers::SHIFT)] {
+        for (name, view) in [("Gliederung", View::Outline), ("Gantt", View::Gantt), ("Kanban", View::Kanban), ("Brainstorming", View::Brainstorm)] {
+            let mut r = Rig::new(view);
+            let open = r.ids[0];
+            for i in 0..60 {
+                let id = r.a.s.map.add_child(open, &format!("K{i}"));
+                r.a.s.map.nodes[id].set_attr(TASK_START, Some("2026-01-05"));
+                r.a.s.map.nodes[id].set_attr(TASK_END, Some("2026-01-09"));
+            }
+            r.frame(vec![]);
+            let mut picks = vec![r.ids[0], r.ids[4]];
+            picks.extend(r.find("K55"));
+            for id in picks {
+                r.a.s.sel = id;
+                r.frame(vec![key(k, m)]);
+                r.press(Key::ArrowDown);
+                let ctx = r.a.ctx.clone().unwrap();
+                assert!(egui::Popup::is_any_open(&ctx), "{name} {k:?} {id}");
+                assert_eq!(r.a.s.sel, id, "{name}: die Pfeiltaste gehört dem Menü");
+                assert!(ctx.memory(|m| m.focused()).is_some(), "{name}");
+                r.press(Key::Escape);
+                assert!(!egui::Popup::is_any_open(&ctx), "{name}");
+                assert_eq!(r.a.s.sel, id);
+            }
+        }
+    }
+}

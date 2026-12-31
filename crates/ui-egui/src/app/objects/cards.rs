@@ -149,23 +149,22 @@ impl Mindfrei {
             if resp.secondary_clicked() {
                 self.select_for_menu(id);
             }
-            resp.context_menu(|ui| {
+            self.menu_of_topic(&resp, id, |app, ui| {
                 use crate::app::syslook::icon_item;
-                crate::app::syslook::menu_style(ui);
-                self.context_run(ui, icons::Icon::Cut, "Ausschneiden", "edit.cut");
-                self.context_run(ui, icons::Icon::Copy, "Kopieren", "edit.copy");
-                self.context_run(ui, icons::Icon::Paste, "Einfügen", "edit.paste");
+                app.context_run(ui, icons::Icon::Cut, "Ausschneiden", "edit.cut");
+                app.context_run(ui, icons::Icon::Copy, "Kopieren", "edit.copy");
+                app.context_run(ui, icons::Icon::Paste, "Einfügen", "edit.paste");
                 ui.separator();
                 if icon_item(ui, icons::Icon::Edit, "Bearbeiten", true).clicked() {
-                    self.board.edit = Some((id, n.text.clone(), true));
+                    app.board.edit = Some((id, n.text.clone(), true));
                     ui.close();
                 }
                 if icon_item(ui, icons::Icon::LayoutMind, "Auf der Map zeigen", true).clicked() {
-                    self.show_on_map(id);
+                    app.show_on_map(id);
                     ui.close();
                 }
                 ui.separator();
-                self.delete_entry(ui);
+                app.delete_entry(ui);
             });
         }
         home

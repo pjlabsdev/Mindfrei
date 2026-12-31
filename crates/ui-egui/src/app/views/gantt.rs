@@ -220,7 +220,7 @@ impl Mindfrei {
                 let row = Rect::from_min_size(pos2(seen.left(), y), vec2(seen.width(), ROW_H));
                 // außerhalb des Fensters gibt es nichts zu bedienen; Vorleseprogramme kennen alle Zeilen
                 let away = !clip.y_range().expand(ROW_H).contains(row.center().y) && !clip.y_range().expand(ROW_H).contains(places.bars[&r.id].center().y);
-                if away && !every_row && self.center_on != Some(r.id) {
+                if away && !every_row && !self.must_draw(r.id) {
                     row_resp.push(None);
                     continue;
                 }
@@ -237,10 +237,7 @@ impl Mindfrei {
                     ui.scroll_to_rect(Rect::from_min_max(pos2(x, y - head), pos2(x, y + ROW_H)), None);
                     self.center_on = None;
                 }
-                resp.context_menu(|ui| {
-                    crate::app::syslook::menu_style(ui);
-                    self.context_menu_task(ui, r.id, r.summary);
-                });
+                self.menu_of_topic(&resp, r.id, |app, ui| app.context_menu_task(ui, r.id, r.summary));
                 row_resp.push(Some(resp));
             }
             let today = today_days();

@@ -51,6 +51,17 @@ fn asset_fits_the_install() {
     assert_eq!(name(Install::System), None);
 }
 
+/// Solange das eigene Paket fehlt, ist die Version noch nicht zu haben; Systempakete warten auf nichts.
+#[test]
+fn a_release_is_ready_with_its_package() {
+    let mut r = Release { version: "9.0".into(), tag: "v9.0".into(), notes: String::new(), page: String::new(), assets: vec![asset("mindfrei-linux-x86_64.deb")] };
+    let app = Install::AppImage("a".into());
+    assert!(still_building(&r, Some(&app)));
+    assert!(!still_building(&r, Some(&Install::System)) && !still_building(&r, None));
+    r.assets.push(asset("mindfrei-linux-x86_64.AppImage"));
+    assert!(!still_building(&r, Some(&app)));
+}
+
 #[test]
 fn linux_install_by_place() {
     let p = |s: &str| Some(PathBuf::from(s));

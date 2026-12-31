@@ -71,6 +71,17 @@ impl Mindfrei {
         slides::shown(self.result_map().as_deref().unwrap_or(&self.s.map))
     }
 
+    /// Steht die Tastatur gerade auf einer Folie der Leiste?
+    pub(super) fn slide_chosen(&self) -> bool {
+        self.slides.keys && self.slide_has_keys(&self.shown_slides())
+    }
+
+    /// Gelten die Tasten der gewählten Folie und nicht der Map?
+    fn slide_has_keys(&self, list: &[slides::Shown]) -> bool {
+        let picked = self.slides.picked.and_then(|i| list.get(i));
+        self.slides.open && self.slides.keys && self.multi.is_empty() && picked.is_some_and(|s| s.node == self.s.sel)
+    }
+
     /// Tasten der Folienleiste wie in PowerPoint, solange zuletzt dort geklickt wurde: Pfeile und
     /// Bild↑/↓ blättern, Entf löscht die Folie (nicht das Thema), F2 benennt um, Strg+Pfeil ordnet.
     pub(super) fn slide_keys(&mut self, ctx: &egui::Context) {
@@ -79,7 +90,7 @@ impl Mindfrei {
         }
         let list = self.shown_slides();
         // eine andere Auswahl auf der Map nimmt der Leiste die Tasten
-        let Some(i) = self.slides.picked.filter(|&i| self.multi.is_empty() && list.get(i).is_some_and(|s| s.node == self.s.sel)) else {
+        let Some(i) = self.slides.picked.filter(|_| self.slide_has_keys(&list)) else {
             self.slides.keys = false;
             return;
         };
@@ -173,7 +184,7 @@ impl Mindfrei {
                 let on = sel_slide == Some(i);
                 let all = ui.scope(|ui| {
                     let picture = self.slide_picture(ui, k, i, sl, on);
-                    picture.context_menu(|ui| self.slide_menu(ui, i, sl, &idx, &mut action, &mut present_at));
+                    key_menu::show(&picture, on && self.slide_has_keys(&list), |ui| self.slide_menu(ui, i, sl, &idx, &mut action, &mut present_at));
                     self.slide_title(ui, k, i, sl, own_i, &mut action);
                     if on {
                         self.slide_tools(ui, i, sl, &idx, &mut action, &mut present_at);
@@ -462,5 +473,32 @@ mod tests {
         p.app.pick_topic(before[1]);
         key(&mut p, Key::Delete, Modifiers::NONE);
         assert!(p.app.s.map.count() < topics);
+    }
+
+    /// Die Menütaste öffnet das Menü der gewählten Folie und nicht das des Themas auf der Map; danach
+    /// blättern die Pfeile wieder in der Leiste.
+    #[test]
+    fn the_menu_key_opens_the_menu_of_the_slide() {
+        let mut p = surfaces::start(|p| {
+            p.app.slides.open = true;
+            p.frames(vec![], 20);
+        });
+        let key = |p: &mut crate::app::buttons::Probe, key: Key| {
+            p.frames(vec![egui::Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE }], 3);
+        };
+        let id = egui::Id::unique(("pj_slide", 1usize));
+        let at = p.ctx.viewport(|v| v.prev_pass.widgets.get(id).map(|w| w.rect)).expect("zweite Folie ist zu sehen").center();
+        p.click(at);
+        assert_eq!(p.app.slides.picked, Some(1));
+        assert!(p.app.slide_chosen());
+        key(&mut p, Key::Menu);
+        let has = |p: &mut crate::app::buttons::Probe, t: &str| p.frames(vec![], 1).1.iter().any(|x| x.1.trim() == t);
+        assert!(has(&mut p, "Präsentation ab dieser Folie") && !has(&mut p, "Text bearbeiten"));
+        key(&mut p, Key::ArrowDown);
+        assert_eq!(p.app.slides.picked, Some(1));
+        key(&mut p, Key::Escape);
+        assert!(!egui::Popup::is_any_open(&p.ctx));
+        key(&mut p, Key::ArrowUp);
+        assert_eq!(p.app.slides.picked, Some(0));
     }
 }

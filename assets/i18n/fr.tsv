@@ -7200,3 +7200,6 @@ Die Linie hat keine Wegpunkte	La ligne n’a pas de points de passage
 {}: auto, left, right, top oder bottom, nicht „{}“	{} : auto, left, right, top ou bottom, pas « {} »
 Ansatz der Beziehung	Attache de la relation
 Liniensprung der Beziehung	Saut de ligne de la relation
+Datei anhängen	Joindre un fichier
+Version {} ist erschienen, aber hier noch nicht installierbar.	La version {} est publiée, mais ne peut pas encore être installée ici.
+Das Paket für dieses System wird noch hochgeladen. Meist ist es eine Stunde nach der Veröffentlichung da.	Le paquet pour ce système est encore en cours d’envoi. Il est généralement disponible une heure après la publication.

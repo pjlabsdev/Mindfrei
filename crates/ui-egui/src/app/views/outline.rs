@@ -86,7 +86,7 @@ impl Mindfrei {
                     // auf- und zuklappen, umhängen: die Zeile gleitet an ihren Platz
                     let seen = self.outline_slots.place(ui.ctx(), id, (at - origin).to_pos2());
                     let away = !ui.is_rect_visible(Rect::from_min_size(at + seen.shift, vec2(wide, h)));
-                    if away && !editing && !every_row && self.center_on != Some(id) {
+                    if away && !editing && !every_row && !self.must_draw(id) {
                         skipped += h + gap;
                         continue;
                     }
@@ -104,7 +104,7 @@ impl Mindfrei {
                         self.center_on = None;
                     }
                     let row = row.translate(seen.shift);
-                    if away && !editing && self.paper.is_none() {
+                    if away && !editing && self.paper.is_none() && !self.must_draw(id) {
                         continue;
                     }
                     let map = derived.as_deref().unwrap_or(&self.s.map);
@@ -231,10 +231,7 @@ impl Mindfrei {
                         self.commit_edit();
                         self.select_for_menu(id);
                     }
-                    resp.context_menu(|ui| {
-                        crate::app::syslook::menu_style(ui);
-                        self.context_menu_node(ui);
-                    });
+                    self.menu_of_topic(&resp, id, |app, ui| app.context_menu_node(ui));
                     if resp.clicked() {
                         if on_tri {
                             self.toggle_fold(id);

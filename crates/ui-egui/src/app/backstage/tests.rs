@@ -153,3 +153,30 @@ fn cancelling_keeps_the_file_area_open() {
     native::answer(None, false);
     std::fs::remove_dir_all(dir).unwrap();
 }
+
+/// Menütaste auf einer Datei der Liste: Das Menü steht an der Zeile, Esc schließt nur das Menü, und
+/// man steht danach wieder auf der Datei.
+#[test]
+fn a_listed_file_has_its_menu_on_the_keyboard() {
+    let mut p = surfaces::start(|_| {});
+    p.app.remember(&std::env::temp_dir().join("Liste").join("Urlaub.mm"));
+    p.app.backstage = Some(Page::Open);
+    p.frames(vec![], 3);
+    // „MM“ steht im Dateisymbol am Anfang der Zeile
+    let mut way = Vec::new();
+    while way.last().map(String::as_str) != Some("MM") {
+        press(&mut p, Key::Tab);
+        way.push(focused(&mut p).unwrap_or_default());
+        assert!(way.len() < 60, "Datei nicht erreicht: {way:?}");
+    }
+    let row = p.ctx.memory(|m| m.focused());
+    press(&mut p, Key::Menu);
+    let texts = p.frames(vec![], 2).1;
+    assert!(texts.iter().any(|(_, t)| t.trim() == "Pfad kopieren"));
+    press(&mut p, Key::ArrowDown);
+    assert!(p.ctx.memory(|m| m.focused()).is_some_and(|f| Some(f) != row));
+    press(&mut p, Key::Escape);
+    p.frames(vec![], 2);
+    assert!(!egui::Popup::is_any_open(&p.ctx) && p.app.backstage == Some(Page::Open));
+    assert_eq!(p.ctx.memory(|m| m.focused()), row);
+}
