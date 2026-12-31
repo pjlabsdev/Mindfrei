@@ -412,3 +412,25 @@ fn a_click_on_another_row_while_writing() {
         }
     }
 }
+
+/// Eine Beschriftung (Callout) wird geschrieben und ein anderer Punkt angeklickt: Er bleibt ausgewählt.
+#[test]
+fn a_click_on_another_topic_while_writing_a_callout() {
+    for left in [true, false] {
+        let mut p = probe();
+        let (a1, b) = (id(&p, "A1"), id(&p, "Ast B"));
+        p.app.exec("node.callout", json!({"id": a1, "text": "alt"}));
+        p.frames(vec![], 4);
+        p.app.start_label_edit(a1, label_edit::LabelKind::Callout);
+        p.frames(vec![], 3);
+        p.frame(vec![Event::Text("neu".into())]);
+        let spot = at(&p, b);
+        if left {
+            click(&mut p, spot, Modifiers::NONE);
+        } else {
+            right(&mut p, spot);
+        }
+        assert_eq!((p.app.label_edit.is_none(), p.app.s.sel), (true, b), "links {left}");
+        assert!(p.app.s.map.nodes[a1].callout.as_deref().is_some_and(|t| t.contains("neu")));
+    }
+}
