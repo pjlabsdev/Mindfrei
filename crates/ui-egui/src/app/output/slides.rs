@@ -67,6 +67,7 @@ impl Mindfrei {
             let shift = -area.min.to_vec2();
             area = area.translate(shift);
             scene.origin = Pos2::ZERO + shift;
+            scene.show.slide = Some(area);
             let mut pen = draw::SvgPen { out: String::new(), images: &self.images, size: Some(area.size().into()) };
             scene.draw(&mut pen);
             let mut svg = pen.out;

@@ -73,7 +73,7 @@ impl Mindfrei {
                 sel_arrow: None,
                 hover: None,
                 ui: false,
-                show: Default::default(),
+                show: draw::Show { slide: Some(r), ..Default::default() },
             }
             .draw(&mut draw::EguiImagePen { painter: &painter, images: &self.images });
         } else {

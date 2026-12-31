@@ -7,6 +7,8 @@ use mindfrei_core::watermark::{Lie, WatermarkLook};
 
 /// Schriftgröße, mit der Breiten gemessen werden und die beim Wiederholen gilt
 const UNIT: f32 = 40.0;
+/// So breit gilt eine Folie für die Schriftgröße in pt: A4 quer
+const SLIDE_PT: f32 = 842.0;
 /// Mehr Blätter bekommen kein eigenes Wasserzeichen (sehr weit gezogene Maps)
 const MAX_SHEETS: usize = 400;
 
@@ -60,6 +62,9 @@ impl Scene<'_> {
         let st = &self.map.style;
         let Some(text) = st.watermark.as_deref() else { return };
         let look = &st.watermark_look;
+        if let Some(slide) = self.show.slide {
+            return watermark_on(pen, self.text_w, slide, slide.width() / SLIDE_PT, text, look, self.theme);
+        }
         if look.lie == Lie::Tiled {
             // läuft über alle Blätter durch
             let area = self.r(&self.layout.bounds).expand(40.0 * self.z);

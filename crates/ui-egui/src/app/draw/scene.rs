@@ -40,6 +40,8 @@ pub struct Show<'a> {
     pub no_ring: Option<NodeId>,
     /// Hintergrund (Bild, Verlauf, Muster) ist schon gezeichnet, siehe `Scene::ground`
     pub no_ground: bool,
+    /// Folie, auf der die Map steht: Das Wasserzeichen richtet sich nach ihr statt nach den Blättern
+    pub slide: Option<Rect>,
     /// so stehen nachverfolgte Änderungen da; ohne Angabe sind sie nicht zu sehen
     pub markup: Option<mindfrei_core::track::Markup>,
     /// Punkte, die der Filter zurücktreten lässt, und wie deutlich sie bleiben

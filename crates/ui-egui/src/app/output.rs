@@ -9,6 +9,8 @@ mod shapes;
 mod sheets;
 #[cfg(not(target_arch = "wasm32"))]
 mod slides;
+#[cfg(all(test, not(target_arch = "wasm32")))]
+mod laws;
 mod details;
 mod views;
 mod choice;
