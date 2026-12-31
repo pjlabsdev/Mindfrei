@@ -164,3 +164,42 @@ fn accepting_changes_goes_through_all_pages() {
     assert_eq!(p.app.status, "Keine offenen Änderungen mehr");
     assert!(!p.app.gate("track.next").open());
 }
+
+/// Blättern ändert den Stand nicht: Was für die vorige Seite galt, darf nicht stehen bleiben.
+#[test]
+fn turning_the_page_refreshes_what_was_counted() {
+    let mut p = probe();
+    p.app.every_page = false;
+    p.app.exec("node.addChild", json!({"id": 0, "text": "vier Wörter stehen hier"}));
+    p.app.note_paste(paste_button::What::Own, "own", 1);
+    let words = |p: &mut Probe| p.app.word_total();
+    let (one, paste) = (words(&mut p), p.app.can_change_paste());
+    p.app.exec("page.switch", json!({"index": 0}));
+    assert!(paste && !p.app.can_change_paste());
+    assert_ne!(words(&mut p), one);
+    // und die letzte Bearbeitung ist auch von hier zu finden
+    p.app.run("view.lastEdit");
+    assert_eq!(at(&p), (1, "vier Wörter stehen hier".to_string()));
+}
+
+#[test]
+fn the_lists_name_other_pages_and_lead_there() {
+    let mut p = probe();
+    p.app.exec("track.set", json!({"on": true}));
+    p.app.exec("page.switch", json!({"index": 0}));
+    p.app.exec("node.comment", json!({"id": 1, "text": "Prüfen", "author": "Anna"}));
+    p.app.exec("node.edit", json!({"id": 1, "newText": "Rohr neu"}));
+    p.app.exec("node.addChild", json!({"id": 0, "text": ""}));
+    for (cmd, topic) in [("view.comments", "Rohr neu"), ("view.changes", "Rohr neu"), ("review.access", "")] {
+        p.app.exec("page.switch", json!({"index": 2}));
+        p.app.run(cmd);
+        let all = texts(&mut p);
+        let line = all.iter().find(|t| t.starts_with("Auf anderen Seiten")).unwrap_or_else(|| panic!("{cmd}: {all:?}")).clone();
+        assert!(!all.iter().any(|t| t.starts_with("Keine Probleme")), "{all:?}");
+        p.press(&line);
+        assert_eq!(at(&p), (0, topic.to_string()), "{cmd}");
+        let left: Vec<String> = texts(&mut p).into_iter().filter(|t| t.starts_with("Auf anderen Seiten")).collect();
+        assert!(left.is_empty(), "{cmd}: {left:?}");
+        p.app.run(cmd);
+    }
+}

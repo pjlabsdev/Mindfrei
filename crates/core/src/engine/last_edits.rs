@@ -29,8 +29,17 @@ fn place<'a>(changed: impl Iterator<Item = (NodeId, &'a Node)>, len: usize, grow
 }
 
 impl History {
-    /// Punkte der jüngsten Schritte, neuester zuerst, jeder einmal und höchstens `max`.
-    fn places(&self, now: &Map, max: usize) -> Vec<NodeId> {
+    /// Seite des jüngsten Schritts und ihre Punkte der jüngsten Schritte, neuester zuerst, jeder
+    /// einmal und höchstens `max`.
+    fn places(&self, map: &Map, max: usize) -> (usize, Vec<NodeId>) {
+        let here = map.page_index;
+        let Some((_, top)) = self.last() else { return (here, Vec::new()) };
+        // kamen seither Seiten dazu oder weg, zählen sie anders als damals
+        let page = if top.page_titles() == map.page_titles() { top.page_index } else { here };
+        (page, map.page(page).map(|now| self.places_on(page, now, max)).unwrap_or_default())
+    }
+
+    fn places_on(&self, here: usize, now: &Map, max: usize) -> Vec<NodeId> {
         let mut out: Vec<NodeId> = Vec::new();
         let mut put = |p: Option<NodeId>| {
             if let Some(p) = p.filter(|p| !out.contains(p)) {
@@ -39,7 +48,7 @@ impl History {
             out.len() < max
         };
         let Some((_, top)) = self.last() else { return out };
-        if top.page_index == now.page_index {
+        if top.page_index == here {
             let changed = top.nodes.iter().enumerate().filter(|(i, n)| !top.nodes.shared_with(&now.nodes, *i) && now.nodes.get(*i) != Some(n));
             if !put(place(changed, top.nodes.len(), now.nodes.len(), now)) {
                 return out;
@@ -48,7 +57,7 @@ impl History {
         let mut grown = top.nodes.len();
         for (len, page, nodes) in self.steps_back() {
             // Nummern gelten nur auf ihrer Seite
-            if page != now.page_index {
+            if page != here {
                 break;
             }
             if !put(place(nodes, len, grown, now)) {
@@ -61,9 +70,15 @@ impl History {
 }
 
 impl Session {
-    /// Wo zuletzt etwas geändert wurde, neueste Stelle zuerst, höchstens `max`.
-    pub fn last_edits(&self, max: usize) -> Vec<NodeId> {
+    /// Wo zuletzt etwas geändert wurde: Seite und Punkte, neueste Stelle zuerst, höchstens `max`.
+    pub fn last_places(&self, max: usize) -> (usize, Vec<NodeId>) {
         self.undo.places(&self.map, max)
+    }
+
+    /// Wie [`Self::last_places`], solange es die offene Seite ist.
+    pub fn last_edits(&self, max: usize) -> Vec<NodeId> {
+        let (page, list) = self.last_places(max);
+        if page == self.map.page_index { list } else { Vec::new() }
     }
 }
 
@@ -88,5 +103,13 @@ mod tests {
         // die Gestaltung der Map gehört zu keinem Punkt
         s.execute("style.set", json!({"rainbow": true})).unwrap();
         assert_eq!(s.last_edits(1), [0]);
+        // auch von einer anderen Seite aus
+        s.execute("page.add", json!({"title": "Zwei"})).unwrap();
+        s.execute("node.addChild", json!({"id": 0, "text": "dort"})).unwrap();
+        assert_eq!(s.last_places(3), (1, vec![1]));
+        s.execute("page.switch", json!({"index": 0})).unwrap();
+        assert!(s.last_places(3) == (1, vec![1]) && s.last_edits(3).is_empty());
+        let v = s.execute("inspect.lastEdits", json!({})).unwrap();
+        assert_eq!((v[0]["page"].as_u64(), v[0]["text"].as_str()), (Some(1), Some("dort")));
     }
 }

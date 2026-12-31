@@ -185,6 +185,13 @@ impl Mindfrei {
         there
     }
 
+    /// Was `found` auf den anderen Seiten findet: Seite, erster Punkt und Anzahl, ab der nächsten Seite.
+    fn on_other_pages(&self, found: impl Fn(&Map) -> Vec<NodeId>) -> Vec<(usize, NodeId, usize)> {
+        let (here, n) = (self.s.map.page_index, self.s.map.page_count());
+        let on = |j: usize| self.s.map.page(j).map(&found).and_then(|v| Some((j, *v.first()?, v.len())));
+        (1..n).filter_map(|d| on((here + d) % n)).collect()
+    }
+
     /// Die nächste (oder vorige) andere Seite, auf der es `has` gibt; nach der letzten geht es vorn weiter.
     pub(super) fn page_with(&self, forward: bool, has: impl Fn(&Map) -> bool) -> Option<usize> {
         let (here, n) = (self.s.map.page_index, self.s.map.page_count());

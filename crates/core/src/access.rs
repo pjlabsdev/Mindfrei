@@ -107,8 +107,10 @@ pub fn check(m: &Map) -> Vec<(NodeId, Issue)> {
 }
 
 pub fn specs() -> Vec<CommandSpec> {
-    vec![cmd!(query "inspect.accessibility", "Barrierefreiheit prüfen", ["Überprüfen", "Barrierefreiheit"], None, "{} – Funde dieser Seite: {issues: [{kind: noAlt|contrast|small|empty, name, id, text}]}; Farben nur, wo Schrift- und Füllfarbe am Punkt gesetzt sind. Alternativtext setzt image.look {alt}", always, |s, _| {
-        Ok(json!({"issues": check(&s.map).into_iter().map(|(id, i)| json!({"kind": i.id(), "name": i.name(), "id": id, "text": s.map.nodes[id].text})).collect::<Vec<_>>()}))
+    vec![cmd!(query "inspect.accessibility", "Barrierefreiheit prüfen", ["Überprüfen", "Barrierefreiheit"], None, "{allPages?: bool (alle Seiten der Datei)} – Funde dieser Seite: {issues: [{kind: noAlt|contrast|small|empty, name, page (0-basiert), id, text}]}; Farben nur, wo Schrift- und Füllfarbe am Punkt gesetzt sind. Alternativtext setzt image.look {alt}", always, |s, p| {
+        let all = p.get("allPages").and_then(serde_json::Value::as_bool).unwrap_or(false);
+        let on = |(page, m): (usize, &Map)| check(m).into_iter().map(|(id, i)| json!({"kind": i.id(), "name": i.name(), "page": page, "id": id, "text": m.nodes[id].text})).collect::<Vec<_>>();
+        Ok(json!({"issues": s.map.page_range(all).filter_map(|j| Some((j, s.map.page(j)?))).flat_map(on).collect::<Vec<_>>()}))
     })]
 }
 

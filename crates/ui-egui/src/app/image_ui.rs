@@ -58,7 +58,7 @@ impl Mindfrei {
         let now = ui.input(|i| i.time);
         // Befehl, Parameter und Punkt gehören zusammen: ein anderer Regler beginnt einen neuen Schritt
         let name = params.as_object().and_then(|o| o.keys().next().cloned()).unwrap_or_default();
-        let key = |app: &Self| format!("{cmd}/{name}/{}/{:?}", app.s.sel, app.s.revision());
+        let key = |app: &Self| format!("{cmd}/{name}/{}/{:?}", app.s.sel, app.stand());
         let going = self.img_live.as_ref().is_some_and(|(k, t)| *k == key(self) && now - t < 1.0);
         self.s.quiet = going;
         self.exec_sel(cmd, params);

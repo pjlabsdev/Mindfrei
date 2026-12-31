@@ -3,13 +3,22 @@
 use super::*;
 use crate::app::icons::Icon;
 use crate::app::ribbon::{small, Tok};
-use crate::app::syslook::pane_title;
+use crate::app::syslook::{pane_title, Tips as _};
 use crate::i18n::{tr, tr_dyn, trf};
 use egui::text::{LayoutJob, TextFormat};
 use egui::{RichText, Sense, Ui};
 
 /// So viele Fundstellen zeigt die Liste; mehr kostet nur Zeit und hilft beim Suchen nicht.
 const MAX_ROWS: usize = 300;
+
+/// „Auf anderen Seiten: 3“ über einer Liste, die nur die offene Seite zeigt; ein Klick führt hin.
+pub(super) fn elsewhere(ui: &mut Ui, found: &[(usize, NodeId, usize)]) -> Option<(usize, NodeId)> {
+    let &(page, id, _) = found.first()?;
+    let n: usize = found.iter().map(|f| f.2).sum();
+    let hit = ui.link(trf("Auf anderen Seiten: {}", &[&n])).tip(tr("Zur nächsten Seite damit")).clicked();
+    ui.add_space(4.0);
+    hit.then_some((page, id))
+}
 
 /// Woher eine Fundstelle stammt, wenn nicht aus dem Text des Punkts.
 fn field_name(field: &str) -> Option<String> {

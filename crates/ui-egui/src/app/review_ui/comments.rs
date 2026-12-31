@@ -272,6 +272,12 @@ impl Mindfrei {
             self.review.comments = false;
         }
         ui.add_space(6.0);
+        let filter = self.review.filter;
+        let others = self.on_other_pages(|m| m.all_threads().iter().filter(|t| filter.shows(t)).map(|t| t.id).collect());
+        if let Some((page, id)) = pane::elsewhere(ui, &others) {
+            self.go_to_page(page, id);
+            return;
+        }
         // Karten in Leserichtung, angefangene Kommentare hinter denen ihres Punkts
         let ids: Vec<NodeId> = self.s.map.preorder().into_iter().filter(|&i| shown.iter().any(|t| t.id == i) || self.review.draft(i, Slot::New).is_some()).collect();
         if ids.is_empty() {

@@ -45,10 +45,12 @@ impl Mindfrei {
             self.review.changes = false;
         }
         ui.add_space(6.0);
-        let elsewhere = self.s.map.changes_elsewhere();
-        if elsewhere > 0 {
-            ui.label(RichText::new(trf("Auf anderen Seiten: {}", &[&elsewhere])).color(k.dim));
-            ui.add_space(4.0);
+        let others = self.on_other_pages(|m| m.changes().iter().map(|e| e.id).collect());
+        if let Some((page, id)) = pane::elsewhere(ui, &others) {
+            if self.go_to_page(page, id) {
+                self.show_change(id, 0);
+            }
+            return;
         }
         if list.is_empty() {
             ui.label(RichText::new(tr(if self.s.map.tracking() { "Noch keine Änderungen. Ab jetzt steht hier jede Änderung an einem Punkt." } else { "Es gibt keine offenen Änderungen." })).color(k.dim));

@@ -12,12 +12,11 @@ use mindfrei_core::access::{self, Issue};
 use mindfrei_core::compare::{compare, Change, Kind};
 use mindfrei_core::model::Map;
 
-/// Dokument und Stand, für die eine Liste gilt.
-type Stand = (u32, (u64, u64));
+use returning::Stand;
 
 pub enum Findings {
     Compare { name: String, old: Box<Map>, list: Vec<Change>, seen: Option<Stand> },
-    Access { list: Vec<(NodeId, Issue)>, seen: Option<Stand> },
+    Access { list: Vec<(NodeId, Issue)>, others: Vec<(usize, NodeId, usize)>, seen: Option<Stand> },
     /// Änderungen anderer; die Liste steht in `Mindfrei::news`
     Others,
 }
@@ -72,7 +71,7 @@ impl Mindfrei {
     pub(super) fn open_access(&mut self) {
         self.commit_edit();
         let open = self.access_open();
-        self.review.findings = (!open).then_some(Findings::Access { list: vec![], seen: None });
+        self.review.findings = (!open).then_some(Findings::Access { list: vec![], others: vec![], seen: None });
         self.show_findings();
     }
 
@@ -123,7 +122,7 @@ impl Mindfrei {
 
     /// Nach einer Änderung neu prüfen, aber nicht mitten im Schreiben oder Ziehen.
     fn refresh_findings(&mut self) {
-        let now = (self.document, self.s.revision());
+        let now = self.stand();
         let Some(mut f) = self.review.findings.take() else { return };
         let busy = self.edit.is_some() || self.dragging();
         match &mut f {
@@ -133,8 +132,9 @@ impl Mindfrei {
                 *list = compare(old, &self.s.map);
                 *seen = Some(now);
             }
-            Findings::Access { list, seen } if *seen != Some(now) && (!busy || seen.is_none()) => {
+            Findings::Access { list, others, seen } if *seen != Some(now) && (!busy || seen.is_none()) => {
                 *list = self.access_issues();
+                *others = self.on_other_pages(|m| access::check(m).into_iter().map(|i| i.0).collect());
                 *seen = Some(now);
             }
             _ => {}
@@ -170,12 +170,11 @@ impl Mindfrei {
         };
         let closed = pane_title(ui, title, (n > 0).then_some(n), close, |_, _| {});
         ui.add_space(6.0);
-        let mut pick = None;
-        match &f {
-            Findings::Compare { name, list, .. } => pick = self.compare_rows(ui, k, name, list),
-            Findings::Access { list, .. } => pick = self.access_rows(ui, k, list).or(pick),
-            Findings::Others => pick = self.others_rows(ui, k),
-        }
+        let pick = match &f {
+            Findings::Compare { name, list, .. } => self.compare_rows(ui, k, name, list),
+            Findings::Access { list, others, .. } => pane::elsewhere(ui, others).or(self.access_rows(ui, k, list, others.is_empty())),
+            Findings::Others => self.others_rows(ui, k),
+        };
         if !closed {
             self.review.findings = Some(f);
         }
@@ -240,9 +239,10 @@ impl Mindfrei {
         pick
     }
 
-    fn access_rows(&mut self, ui: &mut Ui, k: &Tok, list: &[(NodeId, Issue)]) -> Option<(usize, NodeId)> {
+    fn access_rows(&mut self, ui: &mut Ui, k: &Tok, list: &[(NodeId, Issue)], whole: bool) -> Option<(usize, NodeId)> {
         if list.is_empty() {
-            ui.label(RichText::new(tr("Keine Probleme gefunden. Die Mindmap ist gut lesbar, auch mit einem Vorleseprogramm.")).color(k.dim));
+            let good = if whole { "Keine Probleme gefunden. Die Mindmap ist gut lesbar, auch mit einem Vorleseprogramm." } else { "Auf dieser Seite gibt es keine Probleme." };
+            ui.label(RichText::new(tr(good)).color(k.dim));
             return None;
         }
         let page = self.s.map.page_index;
