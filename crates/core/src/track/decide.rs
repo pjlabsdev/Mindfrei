@@ -1,5 +1,6 @@
 //! Änderungen annehmen und ablehnen.
 
+use super::record::turn_of;
 use super::*;
 use crate::model::Side;
 
@@ -41,7 +42,13 @@ impl Map {
                 }
             }
             (_, Verdict::Accept) | (Kind::Delete, Verdict::Reject) => {
-                self.nodes[id].changes.remove(index);
+                let c = self.nodes[id].changes.remove(index);
+                if kind == Kind::Move {
+                    // wer hinter ihm stand, steht jetzt hinter dem, der davor war
+                    let own = self.nodes[id].uid.clone();
+                    let before = self.last_before(&c);
+                    self.follow(&c, Some(&own), &before, |t| t < turn_of(&c));
+                }
             }
         }
         Ok(())
@@ -53,7 +60,7 @@ impl Map {
         loop {
             let mut list: Vec<Entry> = self.changes().into_iter().filter(|e| which(self, e)).collect();
             // Verschobenes zuerst zurück: Sonst stünde es noch in einem Ast, der gleich wegfällt
-            list.sort_by_key(|e| (e.change.kind != Kind::Move, std::cmp::Reverse(record::turn_of(&e.change))));
+            list.sort_by_key(|e| (e.change.kind != Kind::Move, std::cmp::Reverse(turn_of(&e.change))));
             let before = done;
             for e in &list {
                 let n = &self.nodes[e.id];
@@ -122,9 +129,22 @@ impl Map {
                 return Err(NO_WAY_BACK.into());
             }
         }
-        let after = by_uid(self, "after").filter(|&a| a != id && self.nodes[a].parent == Some(parent));
+        // steht der davor selbst noch woanders, zählt der, hinter dem er stand
+        let mut anchor = c.old.get("after").cloned();
+        // wer hinter einem von ihnen auszog, als der hier und die dazwischen schon fort waren, stand hinter diesem
+        let mut last = turn_of(&c);
+        let mut behind = vec![(anchor.clone(), last)];
+        // eine beschädigte Datei kann im Kreis verweisen
+        for _ in 0..self.nodes.len() {
+            let own = anchor.as_ref().and_then(Json::as_str).and_then(|u| self.nodes.iter().find(|n| n.alive && n.uid == u));
+            let Some(m) = own.and_then(|n| n.mark(Kind::Move)).filter(|m| m.old.get("parent") == c.old.get("parent")) else { break };
+            anchor = m.old.get("after").cloned();
+            last = last.max(turn_of(m));
+            behind.push((anchor.clone(), last));
+        }
+        let after = anchor.as_ref().and_then(Json::as_str).and_then(|u| (0..self.nodes.len()).find(|&i| self.nodes[i].alive && self.nodes[i].uid == u)).filter(|&a| a != id && self.nodes[a].parent == Some(parent));
         let row: Vec<NodeId> = self.nodes[parent].children.iter().copied().filter(|&x| x != id).collect();
-        let at = match c.old.get("after") {
+        let at = match &anchor {
             // das Geschwister davor gibt es nicht mehr: an die frühere Stelle
             Some(_) if after.is_none() => c.old.get("index").and_then(Json::as_u64).map_or(row.len(), |i| i as usize),
             _ => after.and_then(|a| row.iter().position(|&x| x == a)).map_or(0, |i| i + 1),
@@ -137,6 +157,39 @@ impl Map {
         n.offset = serde_json::from_value(read("offset")).unwrap_or_default();
         n.bend = None;
         n.changes.retain(|c| c.kind != Kind::Move);
+        let own = Some(Json::from(self.ensure_uid(id)));
+        for (from, last) in behind {
+            self.follow(&c, from.as_ref().and_then(Json::as_str), &own, |t| t > last);
+        }
         Ok(())
+    }
+
+    /// Der Punkt, der einmal gleich vor dem mit `c` verschobenen stand, auch wenn er früher auszog.
+    fn last_before(&mut self, c: &Change) -> Option<Json> {
+        let mut at = c.old.get("after").cloned();
+        for _ in 0..self.nodes.len() {
+            let gone = self.nodes.iter().enumerate().filter(|(_, n)| n.alive).filter_map(|(i, n)| Some((i, n.mark(Kind::Move)?)));
+            let behind = gone.filter(|(_, m)| turn_of(m) < turn_of(c) && m.old.get("parent") == c.old.get("parent") && m.old.get("after") == at.as_ref());
+            let Some((i, _)) = behind.max_by_key(|(_, m)| turn_of(m)) else { break };
+            at = Some(self.ensure_uid(i).into());
+        }
+        at
+    }
+
+    /// Verschobene aus derselben Reihe wie `c`, deren alter Platz hinter `from` war, stehen künftig
+    /// hinter `to`. `when`: nur Umzüge, für deren Reihenfolge das gilt.
+    fn follow(&mut self, c: &Change, from: Option<&str>, to: &Option<Json>, when: impl Fn(u64) -> bool) {
+        let meant = |m: &Change| m.kind == Kind::Move && when(turn_of(m)) && m.old.get("parent") == c.old.get("parent") && m.old.get("after").and_then(Json::as_str) == from;
+        for id in 0..self.nodes.len() {
+            if !self.nodes[id].alive || !self.nodes[id].changes.iter().any(meant) {
+                continue;
+            }
+            for m in self.nodes[id].changes.iter_mut().filter(|m| meant(m)) {
+                match to {
+                    Some(to) => m.old.insert("after".into(), to.clone()),
+                    None => m.old.remove("after"),
+                };
+            }
+        }
     }
 }

@@ -390,3 +390,115 @@ fn opposite_steps_cancel_out() {
     assert!(ran.len() == 7, "{ran:?}");
     assert_eq!(wrong, 0, "{wrong} Funde");
 }
+
+/// Eine Änderung nach der anderen entschieden, in beliebiger Reihenfolge, ergibt dasselbe wie alle auf einmal.
+#[test]
+fn deciding_one_by_one_is_like_deciding_all() {
+    let (from, count) = (setting("FUZZ_SEED", 1), setting("FUZZ_COUNT", 40));
+    let specs = all_specs();
+    let (mut wrong, mut ran) = (0, 0);
+    for seed in from..from + count {
+        let mut r = R(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1);
+        for _ in 0..10 {
+            let mut s = commands::settled(seed);
+            s.execute("track.set", json!({"on": true})).unwrap();
+            let mut did = Vec::new();
+            for _ in 0..1 + r.u(5) {
+                s.author = r.of(&["Kim", "Lee"]).into();
+                let (id, p) = any_step(&mut r, &specs, &s);
+                if !["file.", "page.", "edit.", "macro.", "track.", "node.lock"].iter().any(|x| id.starts_with(x)) && s.execute(id, p.clone()).is_ok() {
+                    did.push(format!("{id} {p:.120}"));
+                }
+            }
+            if !s.map.has_changes() || s.map.changes().iter().any(|e| s.map.nodes[e.id].locked()) {
+                continue;
+            }
+            ran += 1;
+            for (cmd, v) in [("track.accept", Verdict::Accept), ("track.reject", Verdict::Reject)] {
+                let mut t = s.clone();
+                let mut order = Vec::new();
+                while t.map.has_changes() && order.len() < 500 {
+                    let e = r.of(&t.map.changes());
+                    order.push(format!("{} {:?}", e.id, e.change.kind));
+                    if let Err(e) = t.execute(cmd, json!({"id": e.id, "index": e.index})) {
+                        order.push(e);
+                        break;
+                    }
+                }
+                let (all, each) = (content(&s.map.settled(v), false), content(&t.map, false));
+                if all != each || t.map.has_changes() {
+                    wrong += 1;
+                    if wrong <= 12 {
+                        println!("FUND {cmd}, Startwert {seed}: {}\n     {}\n     {}", did.join("; "), order.join(", ").chars().take(400).collect::<String>(), first_difference(&all, &each));
+                    }
+                }
+            }
+        }
+    }
+    assert!(ran > 0);
+    assert_eq!(wrong, 0, "{wrong} Funde");
+}
+
+/// Zwei Rechner ändern dieselbe Datei mit beliebigen Befehlen: Zusammengeführt zeigen beide dasselbe,
+/// und wer nichts geändert hat, bekommt genau die Fassung des anderen.
+#[test]
+fn two_computers_end_up_the_same() {
+    let (from, count) = (setting("FUZZ_SEED", 1), setting("FUZZ_COUNT", 12));
+    let specs = all_specs();
+    let dir = std::env::temp_dir().join(format!("mindfrei-fuzz-zwei-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let (one, two) = (dir.join("Plan.mm"), dir.join("Plan-LAPTOP.mm"));
+    let whole = |m: &Map| {
+        // gerundet, wie es in der Datei steht
+        let m = &mindfrei_core::mm::parse(&mindfrei_core::mm::write(m)).unwrap();
+        let mut v = content(m, true);
+        v.push(format!("{:?}", m.style));
+        for p in &m.pages {
+            v.push(p.title.clone());
+            v.extend(content(&p.map, true));
+            v.push(format!("{:?}", p.map.style));
+        }
+        v
+    };
+    let mut wrong = BTreeMap::<String, String>::new();
+    for seed in from..from + count {
+        let mut r = R(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1);
+        for _ in 0..8 {
+            let _ = (std::fs::remove_file(&one), std::fs::remove_file(&two));
+            commands::settled(seed).save_to(one.clone()).unwrap();
+            let idle = Session::open(&one).unwrap();
+            let (mut a, mut b) = (idle.clone(), idle.clone());
+            (a.author, b.author) = ("Kim".into(), "Lee".into());
+            let mut did = Vec::new();
+            for s in [&mut a, &mut b] {
+                for _ in 0..1 + r.u(2) {
+                    let (id, p) = any_step(&mut r, &specs, s);
+                    if !["file.", "page.", "edit.", "macro."].iter().any(|x| id.starts_with(x)) && s.execute(id, p.clone()).is_ok() {
+                        did.push((id, format!("{} {id} {p:.160}", s.author)));
+                    }
+                }
+            }
+            a.save_to(one.clone()).unwrap();
+            b.save_to(two.clone()).unwrap();
+            let mut c = idle.clone();
+            c.merge_file(&two).unwrap();
+            let name = did.iter().map(|d| d.0).collect::<Vec<_>>().join(" + ");
+            let how = || format!("Startwert {seed}: {}", did.iter().map(|d| d.1.as_str()).collect::<Vec<_>>().join("; "));
+            let mut note = |what: &str, x: &Map, y: &Map| {
+                let (x, y) = (whole(x), whole(y));
+                if x != y {
+                    wrong.entry(format!("{what}: {name}")).or_insert_with(|| format!("{}\n     {}", how(), first_difference(&x, &y)));
+                }
+            };
+            note("nur übernommen", &b.map, &c.map);
+            a.merge_file(&two).unwrap();
+            b.merge_file(&one).unwrap();
+            note("zusammengeführt", &a.map, &b.map);
+        }
+    }
+    let _ = std::fs::remove_dir_all(dir);
+    for (what, how) in wrong.iter().take(15) {
+        println!("FUND {what}\n     {how}");
+    }
+    assert!(wrong.is_empty(), "{} Funde", wrong.len());
+}
