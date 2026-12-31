@@ -247,10 +247,11 @@ impl Map {
         let Some(pos) = row.iter().position(|&c| c == id) else { return };
         let next = if forward { row.get(pos + 1) } else { pos.checked_sub(1).and_then(|p| row.get(p)) };
         let (Some(&next), Some(parent)) = (next, self.nodes[id].parent) else { return };
+        // die beiden tauschen: Was dazwischen auf der anderen Seite steht, behält in der Gliederung seinen Platz
         let kids = &mut self.nodes[parent].children;
-        kids.retain(|&c| c != id);
-        let at = kids.iter().position(|&c| c == next).map_or(kids.len(), |i| i + usize::from(forward));
-        kids.insert(at, id);
+        if let (Some(a), Some(b)) = (kids.iter().position(|&c| c == id), kids.iter().position(|&c| c == next)) {
+            kids.swap(a, b);
+        }
     }
 
     /// Hängt einen Knoten an einen neuen Elternknoten (Drag & Drop).

@@ -335,3 +335,58 @@ fn two_windows_show_the_same() {
         }
     }
 }
+
+/// Schritt und Gegenschritt ergeben den Anfang.
+#[test]
+fn opposite_steps_cancel_out() {
+    let (from, count) = (setting("FUZZ_SEED", 1), setting("FUZZ_COUNT", 40));
+    let specs = all_specs();
+    let mut wrong = 0;
+    let mut ran: BTreeMap<&str, u32> = BTreeMap::new();
+    for seed in from..from + count {
+        let mut r = R(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1);
+        let mut s = commands::settled(seed);
+        for _ in 0..r.u(6) {
+            let (id, p) = any_step(&mut r, &specs, &s);
+            if !["file.", "page.", "edit.", "macro."].iter().any(|x| id.starts_with(x)) {
+                let _ = s.execute(id, p);
+            }
+        }
+        for id in s.map.preorder() {
+            let d = r.u(60) as f64 - 30.0;
+            for (cmd, there, back) in [
+                ("node.moveUp", json!({"id": id}), ("node.moveDown", json!({"id": id}))),
+                ("node.moveDown", json!({"id": id}), ("node.moveUp", json!({"id": id}))),
+                ("node.moveUp", json!({"id": id, "list": true}), ("node.moveDown", json!({"id": id, "list": true}))),
+                ("node.toggleFold", json!({"id": id}), ("node.toggleFold", json!({"id": id}))),
+                ("node.fontStep", json!({"id": id, "delta": 1, "points": true}), ("node.fontStep", json!({"id": id, "delta": -1, "points": true}))),
+                ("node.move", json!({"id": id, "dx": d, "dy": 7}), ("node.move", json!({"id": id, "dx": -d, "dy": -7}))),
+                ("image.transform", json!({"ids": [id], "flipH": true}), ("image.transform", json!({"ids": [id], "flipH": true}))),
+                ("task.milestone", json!({"id": id}), ("task.milestone", json!({"id": id}))),
+            ] {
+                // eine krumme Größe rundet der erste Schritt auf ganze Punkt
+                if cmd == "node.fontStep" && s.map.nodes[id].font_scale.is_some() {
+                    continue;
+                }
+                let mut t = s.clone();
+                t.map.set_tracking(false);
+                let start = t.map.clone();
+                if t.execute(cmd, there.clone()).is_err() || t.map == start {
+                    continue;
+                }
+                *ran.entry(cmd).or_default() += 1;
+                let out = t.execute(back.0, back.1);
+                let (a, b) = (content(&start, true), content(&t.map, true));
+                if out.is_err() || a != b {
+                    wrong += 1;
+                    if wrong <= 12 {
+                        println!("FUND {cmd}, Startwert {seed}: {there} {:?}\n     {}", out.err(), first_difference(&a, &b));
+                    }
+                }
+            }
+        }
+    }
+    // sonst prüft der Test nichts
+    assert!(ran.len() == 7, "{ran:?}");
+    assert_eq!(wrong, 0, "{wrong} Funde");
+}

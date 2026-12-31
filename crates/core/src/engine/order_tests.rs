@@ -22,15 +22,15 @@ fn texts(s: &Session, of: NodeId) -> String {
 fn a_main_branch_moves_within_its_side() {
     let (mut s, [a, b, _, c, d]) = session();
     s.execute("node.moveUp", json!({"id": c})).unwrap();
-    assert_eq!(texts(&s, s.map.root), "C A B frei D");
+    assert_eq!(texts(&s, s.map.root), "C B frei A D");
     s.execute("node.moveDown", json!({"id": c})).unwrap();
-    assert_eq!(texts(&s, s.map.root), "A C B frei D");
+    assert_eq!(texts(&s, s.map.root), "A B frei C D", "wieder wie am Anfang");
     s.execute("node.moveUp", json!({"id": d})).unwrap();
-    assert_eq!(texts(&s, s.map.root), "A C D B frei");
+    assert_eq!(texts(&s, s.map.root), "A D frei C B");
     // am Ende der Reihe bleibt alles, wie es ist
     s.execute("node.moveDown", json!({"id": b})).unwrap();
     s.execute("node.moveUp", json!({"id": a})).unwrap();
-    assert_eq!(texts(&s, s.map.root), "A C D B frei");
+    assert_eq!(texts(&s, s.map.root), "A D frei C B");
 }
 
 #[test]
