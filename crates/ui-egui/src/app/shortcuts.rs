@@ -7,6 +7,11 @@ pub(super) mod word;
 mod writing;
 pub(super) use writing::pick_sentence;
 
+/// Tasten, bei denen eine zusätzliche Zusatztaste ein anderes Kürzel ergibt.
+fn strict(k: Key) -> bool {
+    (Key::A..=Key::Z).contains(&k) || matches!(k, Key::ArrowUp | Key::ArrowDown | Key::ArrowLeft | Key::ArrowRight | Key::Enter)
+}
+
 impl Mindfrei {
     pub(super) fn request(&mut self, p: Pending) {
         // eine offene Rückfrage nicht durch eine zweite ersetzen
@@ -134,7 +139,9 @@ impl Mindfrei {
     pub(super) fn shortcuts(&mut self, ctx: &egui::Context) {
         let cmd = Modifiers::COMMAND;
         let shift_cmd = Modifiers::COMMAND | Modifiers::SHIFT;
-        let consume = |m: Modifiers, k: Key| ctx.input_mut(|i| i.consume_key(m, k));
+        // Bei Buchstaben, Pfeilen und Eingabe zählen die Zusatztasten genau: Strg+Umschalt+P ist nicht
+        // Strg+P. Bei Zeichen wie „+“ gehört Umschalt auf manchen Tastaturen dazu.
+        let consume = |m: Modifiers, k: Key| ctx.input_mut(|i| if strict(k) { exact::take(i, m, k) } else { i.consume_key(m, k) });
 
         let text_focus = ctx.memory(|m| m.focused().is_some());
         // im Datei-Bereich begonnene Aufnahme eines Tastenkürzels endet mit dessen Verlassen
@@ -242,9 +249,8 @@ impl Mindfrei {
         if consume(cmd | Modifiers::ALT, Key::F) {
             self.run("view.focus");
         }
-        // „Schriftart“ wie in Word, auch wenn gerade ein Feld den Tastaturfokus hat; vor ⌘F prüfen,
-        // denn egui übersieht beim Vergleich eine zusätzliche Umschalttaste
-        for (m, k) in [(cmd, Key::D), (shift_cmd, Key::F)] {
+        // „Schriftart“ wie in Word, auch wenn gerade ein Feld den Tastaturfokus hat
+        for (m, k) in [(cmd, Key::D), (shift_cmd, Key::F), (shift_cmd, Key::P)] {
             if ctx.input_mut(|i| exact::take(i, m, k)) {
                 // beim Schreiben gilt das Fenster dem Punkt, sein Text ist dann übernommen
                 self.commit_edit();

@@ -112,7 +112,8 @@ impl Mindfrei {
         self.word_format_keys(ctx);
         self.word_repeat_keys(ctx);
         for k in [Key::ArrowUp, Key::ArrowDown, Key::ArrowLeft, Key::ArrowRight] {
-            if exact(ctx, Modifiers::SHIFT, k) {
+            // mit Strg dazu wächst sie in Word um einen Absatz, und das ist hier ein Punkt
+            if exact(ctx, Modifiers::SHIFT, k) || exact(ctx, Modifiers::SHIFT | Modifiers::COMMAND, k) {
                 self.extend_selection(k);
             }
         }

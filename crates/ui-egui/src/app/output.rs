@@ -275,6 +275,11 @@ impl Mindfrei {
                 }
             },
         };
+        // wie bei „Speichern unter“: Was ein anderes Fenster offen hat, bleibt unberührt
+        if targets.iter().any(|t| windows::taken_elsewhere(self, t)) {
+            self.failed("Diese Datei ist in einem anderen Fenster offen. Bitte einen anderen Namen wählen oder sie dort zuerst schließen.");
+            return false;
+        }
         if let Err(e) = export::write(&targets, parts, mode) {
             self.failed(&format!("Export fehlgeschlagen: {e}"));
             return false;

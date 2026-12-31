@@ -145,3 +145,24 @@ fn styles_spacing_and_the_ends_of_the_map() {
     press(&mut app, Key::F4, None, Modifiers::SHIFT);
     assert_eq!(app.s.sel, a);
 }
+
+/// Eine Zusatztaste mehr ist ein anderes Kürzel: Strg+Umschalt+P öffnet „Schriftart“ statt zu drucken,
+/// Strg+Umschalt+Pfeil wählt aus statt zu verschieben.
+#[test]
+fn an_extra_modifier_is_another_shortcut() {
+    let both = Modifiers::COMMAND | Modifiers::SHIFT;
+    let (mut app, [_, a1, a2, _]) = plan();
+    press(&mut app, Key::F20, None, Modifiers::NONE);
+    app.s.sel = a1;
+    let before = app.s.revision();
+    for k in [Key::ArrowDown, Key::ArrowUp, Key::ArrowDown] {
+        press(&mut app, k, None, both);
+    }
+    assert!(app.s.sel == a1 && app.multi.contains(&a2), "{:?}", app.multi);
+    for k in [Key::L, Key::K, Key::R, Key::U, Key::O, Key::H, Key::I, Key::Enter] {
+        press(&mut app, k, Some(k), both);
+    }
+    assert!(app.s.revision() == before && !app.modal_open() && app.edit.is_none(), "{}", app.status);
+    press(&mut app, Key::P, Some(Key::P), both);
+    assert!(app.modal_open() && !app.show_help);
+}
