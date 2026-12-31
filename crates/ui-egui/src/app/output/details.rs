@@ -58,6 +58,7 @@ impl Mindfrei {
                 // Namen eigener Attribute bleiben, wie sie sind
                 let known = ["Notiz", "Link", "Aufgabe", "Tags", "Kommentar", "Anhang"].contains(&label.as_str());
                 let link = label == "Link";
+                let text = if link { link_back::shown(map, &text) } else { text };
                 let g = p.layout(if known { tr_dyn(&label) } else { label }, FontId::proportional(12.5), dim, LABEL_WIDTH - 10.0);
                 let label_h = g.size().y;
                 p.galley(pos2(at.x, y), g, dim);

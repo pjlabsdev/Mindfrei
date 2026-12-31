@@ -46,7 +46,7 @@ pub(super) fn sheet(book: &mut Book, map: &Map, plan: Option<&Plan>, tables: &Ha
             s.jump(r, 2 + d.min(levels), format!("{}!A1", book::quoted(t)));
         }
         s.text(book, r, base, &n.note, &top);
-        put_link(&mut s, book, r, base + 1, n, &top);
+        put_link(&mut s, book, (r, base + 1), (map, n, &relations.rows), &top);
         let percent = Style { num: PERCENT, align: "left", ..top };
         put_task(&mut s, book, (r, [base + 2, base + 3, base + 5]), n, plan.and_then(|p| p.row(map, id)), (&date, &percent));
         s.text(book, r, base + 4, n.attr(TASK_OWNER).unwrap_or(""), &top);
@@ -58,9 +58,21 @@ pub(super) fn sheet(book: &mut Book, map: &Map, plan: Option<&Plan>, tables: &Ha
     Ok(s)
 }
 
-/// Link des Punkts; Adressen im Netz lassen sich in Excel anklicken.
-pub(super) fn put_link(s: &mut Sheet, book: &mut Book, r: usize, c: usize, n: &Node, style: &Style) {
+/// Link des Punkts; Adressen im Netz lassen sich in Excel anklicken. Führt er zu einem anderen Punkt,
+/// steht dessen Text da, und ein Klick springt in seine Zeile (`rows`).
+pub(super) fn put_link(s: &mut Sheet, book: &mut Book, (r, c): (usize, usize), (map, n, rows): (&Map, &Node, &HashMap<NodeId, usize>), style: &Style) {
     let link = n.link.as_deref().unwrap_or("");
+    if let Some(uid) = link.trim().strip_prefix('#') {
+        let row = crate::slides::node_of(map, uid).and_then(|t| Some((t, *rows.get(&t)?)));
+        let name = row.map(|(t, _)| one_line(&map.nodes[t].text)).or_else(|| book.topics.get(uid).cloned());
+        if let Some(name) = name {
+            s.text(book, r, c, &format!("→ {name}"), &Style { link: row.is_some(), ..*style });
+        }
+        if let Some((_, to)) = row {
+            s.jump(r, c, Sheet::at(to, 1));
+        }
+        return;
+    }
     let web = crate::links::address(link).is_some_and(|u| sheet::web_link(&u).is_some());
     s.text(book, r, c, link, &Style { link: web, ..*style });
     s.link(r, c, link);

@@ -199,7 +199,7 @@ impl Mindfrei {
                             end = end.max(r.right());
                         }
                         if let Some(l) = &n.link {
-                            let lr = p.text(pos2(mx, cy), Align2::LEFT_CENTER, l, FontId::proportional(11.0), t.link);
+                            let lr = p.text(pos2(mx, cy), Align2::LEFT_CENTER, link_back::shown(&self.s.map, l), FontId::proportional(11.0), t.link);
                             end = end.max(lr.right());
                             let lr = lr.intersect(row);
                             // Klick auf die Adresse öffnet den Link

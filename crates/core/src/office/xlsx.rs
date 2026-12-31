@@ -34,7 +34,7 @@ pub fn xlsx(map: &Map) -> R<Vec<u8>> {
 /// Excel mit einem Arbeitsblatt je Seite.
 pub fn xlsx_pages(pages: &[(String, &Map)]) -> R<Vec<u8>> {
     let Some((_, first)) = pages.first() else { return Err("keine Seite".into()) };
-    let mut book = Book::default();
+    let mut book = Book::of(pages.iter().map(|p| p.1));
     // erst alle Seiten, dann die Tabellen: So behalten die Seiten ihre Namen
     for (title, _) in pages {
         book.add(title, Sheet::default());
@@ -70,7 +70,7 @@ fn workbook_on(map: &Map, sel: &Selection, today: i64) -> R<Vec<u8>> {
         keep_colors(&mut p.map);
     }
     let all = sel.view == View::All;
-    let mut book = Book::default();
+    let mut book = Book::of(crate::compare::pages(&map));
     let mut listed = false;
     let mut singles = sel.singles();
     // beide Tafeln zeigen dieselben Spalten und Karten: bei „Alles“ genügt eine

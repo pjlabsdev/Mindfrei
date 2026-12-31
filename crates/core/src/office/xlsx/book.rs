@@ -25,6 +25,8 @@ pub(super) struct Book {
     fonts: Vec<String>,
     names: Vec<String>,
     sheets: Vec<Sheet>,
+    /// Text jedes Punkts aller Seiten nach seiner Kennung, für Links dorthin
+    pub topics: std::collections::HashMap<String, String>,
 }
 
 /// Nummer eines Eintrags, der höchstens einmal in der Liste steht.
@@ -67,6 +69,15 @@ pub(super) fn quoted(name: &str) -> String {
 }
 
 impl Book {
+    /// Mappe für diese Seiten.
+    pub fn of<'a>(pages: impl IntoIterator<Item = &'a Map>) -> Self {
+        let mut topics = std::collections::HashMap::new();
+        for n in pages.into_iter().flat_map(|m| &m.nodes).filter(|n| n.alive && !n.uid.is_empty()) {
+            topics.entry(n.uid.clone()).or_insert_with(|| one_line(&n.text));
+        }
+        Book { topics, ..Default::default() }
+    }
+
     pub fn len(&self) -> usize {
         self.sheets.len()
     }

@@ -53,7 +53,7 @@ pub(super) struct Relations {
     /// anderer Punkt und Text dazu
     of: HashMap<NodeId, Vec<(NodeId, String)>>,
     /// Zeile je Punkt der Liste
-    rows: HashMap<NodeId, usize>,
+    pub rows: HashMap<NodeId, usize>,
 }
 
 impl Relations {

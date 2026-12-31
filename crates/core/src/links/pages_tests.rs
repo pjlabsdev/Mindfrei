@@ -130,3 +130,18 @@ fn formats_without_goals_write_no_dead_links() {
     let xml = part(&crate::office::mmap(&m).unwrap(), "Document.xml");
     assert!(xml.contains("https://example.org") && !xml.contains("#ID_"), "{xml}");
 }
+
+/// Excel nennt den verlinkten Punkt beim Namen; auf demselben Blatt springt ein Klick in seine Zeile.
+#[test]
+fn excel_names_the_linked_topic() {
+    let mut m = both_ways();
+    let (from, to) = (m.add_child(0, "Von"), m.add_child(0, "Nach"));
+    let uid = m.ensure_uid(to);
+    m.nodes[from].link = Some(format!("#{uid}"));
+    let maps = pages(&m, Scope::All);
+    let file = crate::office::xlsx_pages(&maps).unwrap();
+    let all: String = zip::ZipArchive::new(std::io::Cursor::new(&file[..])).unwrap().file_names().flatten().map(|n| part(&file, &n)).collect();
+    assert!(all.contains("→ Her") && all.contains("→ Hin") && all.contains("→ Nach") && !all.contains("#ID_"), "{all}");
+    let sheet = part(&file, "xl/worksheets/sheet1.xml");
+    assert!(sheet.contains("!B5\""), "{sheet}");
+}
