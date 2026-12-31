@@ -20,7 +20,7 @@ pub(crate) use language::{date, known, language, word};
 pub use language::{set_language, set_words, Words, NAMES};
 pub use pptx::*;
 pub use xlsx::*;
-pub(crate) use xlsx::web_link;
+pub use xlsx::web_link;
 pub use xmind_out::*;
 
 type R<T> = Result<T, String>;

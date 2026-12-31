@@ -21,7 +21,7 @@ mod sheet;
 mod table;
 use book::Book;
 use refs::{put_task, Plan, Relations};
-pub(crate) use sheet::web_link;
+pub use sheet::web_link;
 use sheet::{col_name, Border, Sheet, Style};
 #[cfg(test)]
 mod tests;

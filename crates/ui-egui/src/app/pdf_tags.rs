@@ -3,13 +3,17 @@
 //!
 //! Das PDF entsteht aus einem SVG und kennt keine Punkte mehr. Beim Zeichnen steht deshalb vor
 //! jedem Punkt eine winzige Fläche, deren Farbe seine Nummer trägt; [`apply`] ersetzt sie im
-//! fertigen PDF durch die Marke.
+//! fertigen PDF durch die Marke. Die Flächen am Anfang und am Ende liegen auf den Ecken des
+//! Punkts: Daran erkennt [`links`], wo im PDF ein Link anzuklicken ist und wohin er springt.
 
 use crate::model::{Map, NodeId};
 use lopdf::content::{Content, Operation};
 use lopdf::{dictionary, text_string, Dictionary, Document, Object, ObjectId, Stream};
+use egui::Rect;
 use std::cell::RefCell;
 use std::collections::{BTreeMap, HashMap};
+
+mod links;
 
 /// Was eine Nummer bedeutet. Sortiert nach Seite und Platz in der Gliederung.
 #[derive(Clone, Debug, PartialEq)]
@@ -18,6 +22,9 @@ pub(super) struct Tag {
     order: (usize, usize, u8),
     role: &'static str,
     alt: Option<String>,
+    /// Kennung des Punkts und sein Link; nur am Text des Punkts
+    uid: String,
+    link: Option<String>,
 }
 
 #[derive(Default)]
@@ -28,6 +35,8 @@ struct Collector {
     place: HashMap<NodeId, (usize, usize)>,
     /// offener Punkt: Bilder unterbrechen ihn
     open: Option<usize>,
+    /// Platz des offenen Punkts
+    area: Option<Rect>,
 }
 
 thread_local! {
@@ -36,10 +45,12 @@ thread_local! {
 
 /// Mehr Nummern passen nicht in die Farbe.
 const MAX: usize = 0xFFFF;
-/// Rotwert der Fläche am Anfang und am Ende
+/// So weit draußen ginge die winzige Fläche beim Rechnen verloren
+const FAR: f32 = 50_000.0;
 /// Element der Gliederung je Stelle in der Reihenfolge: Objekt, Tag und seine Inhalte
 type Elements = BTreeMap<(usize, usize, u8), (ObjectId, usize, Vec<Object>)>;
 
+/// Rotwert der Fläche am Anfang und am Ende
 const BEGIN: u8 = 1;
 const END: u8 = 2;
 /// Kantenlänge der Fläche
@@ -62,8 +73,9 @@ pub(super) fn page(map: &Map) {
     });
 }
 
-fn mark(red: u8, n: usize) -> String {
-    format!("<path d=\"M0 0h{SIZE}v{SIZE}h-{SIZE}z\" fill=\"#{red:02x}{n:04x}\"/>\n")
+fn mark(red: u8, n: usize, area: Option<Rect>) -> String {
+    let at = area.map(|a| if red == BEGIN { a.min } else { a.max }).filter(|p| p.x.abs().max(p.y.abs()) < FAR).unwrap_or_default();
+    format!("<path d=\"M{} {}h{SIZE}v{SIZE}h-{SIZE}z\" fill=\"#{red:02x}{n:04x}\"/>\n", at.x, at.y)
 }
 
 fn begin(c: &mut Collector, tag: Tag) -> Option<String> {
@@ -75,23 +87,31 @@ fn begin(c: &mut Collector, tag: Tag) -> Option<String> {
         return None;
     }
     c.open = Some(n);
-    Some(mark(BEGIN, n))
+    Some(mark(BEGIN, n, c.area))
 }
 
-/// Text vor dem Punkt; leer, wenn nicht gesammelt wird. `callout`: die Sprechblase des Punkts.
-pub(super) fn node(id: NodeId, callout: bool) -> String {
+/// Text vor dem Punkt an der Stelle `area`; leer, wenn nicht gesammelt wird. `callout`: die Sprechblase des Punkts.
+pub(super) fn node(map: &Map, id: NodeId, area: Rect, callout: bool) -> String {
     COLLECTOR.with_borrow_mut(|c| {
         let c = c.as_mut()?;
         let (at, depth) = *c.place.get(&id)?;
         let role = if callout { "P" } else { ROLES.get(depth).copied().unwrap_or("P") };
-        begin(c, Tag { order: (c.page, at, if callout { 2 } else { 0 }), role, alt: None })
+        c.area = Some(area);
+        let n = &map.nodes[id];
+        let (uid, link) = if callout { Default::default() } else { (n.uid.clone(), n.link.as_deref().and_then(links::target)) };
+        begin(c, Tag { order: (c.page, at, if callout { 2 } else { 0 }), role, alt: None, uid, link })
     })
     .unwrap_or_default()
 }
 
 /// Text nach dem Punkt.
 pub(super) fn end() -> String {
-    COLLECTOR.with_borrow_mut(|c| c.as_mut()?.open.take()).map(|n| mark(END, n)).unwrap_or_default()
+    COLLECTOR
+        .with_borrow_mut(|c| {
+            let c = c.as_mut()?;
+            Some(mark(END, c.open.take()?, c.area))
+        })
+        .unwrap_or_default()
 }
 
 /// Bild im offenen Punkt: beendet dessen Marke, danach setzt [`resume`] sie fort.
@@ -100,7 +120,7 @@ pub(super) fn figure(alt: &str) -> (String, Option<usize>) {
     COLLECTOR.with_borrow_mut(|c| {
         let Some((c, n)) = c.as_mut().zip(text_number(&text)) else { return (String::new(), None) };
         let (page, at, _) = c.tags[n].order;
-        let start = begin(c, Tag { order: (page, at, 1), role: "Figure", alt: Some(alt.to_string()) }).unwrap_or_default();
+        let start = begin(c, Tag { order: (page, at, 1), role: "Figure", alt: Some(alt.to_string()), uid: String::new(), link: None }).unwrap_or_default();
         (format!("{text}{start}"), Some(n))
     })
 }
@@ -110,7 +130,7 @@ pub(super) fn resume(n: Option<usize>) -> String {
     COLLECTOR.with_borrow_mut(|c| {
         let Some((c, n)) = c.as_mut().zip(n) else { return done.clone() };
         c.open = Some(n);
-        format!("{done}{}", mark(BEGIN, n))
+        format!("{done}{}", mark(BEGIN, n, c.area))
     })
 }
 
@@ -199,11 +219,12 @@ fn first_pages(doc: &Document) -> HashMap<ObjectId, ObjectId> {
     out
 }
 
-/// Baut die Gliederung ins Dokument. Ohne Marken bleibt es, wie es ist.
+/// Baut die Gliederung und die Links ins Dokument. Ohne Marken bleibt es, wie es ist.
 pub(super) fn apply(doc: &mut Document, tags: &[Tag], lang: &str) -> lopdf::Result<()> {
     if tags.is_empty() {
         return Ok(());
     }
+    links::add(doc, tags)?;
     let pages = first_pages(doc);
     let own_page: Vec<ObjectId> = doc.get_pages().into_values().collect();
     // je Strom: Nummer im Verzeichnis, Seite, Marken
