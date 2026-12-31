@@ -158,6 +158,21 @@ mod tests {
         assert_eq!((p.app.s.map.page_index, p.app.s.sel), (0, 3));
     }
 
+    /// Eine begonnene Beziehung endet beim Blättern nicht stumm.
+    #[test]
+    fn a_relation_says_why_it_ends() {
+        let mut p = surfaces::start(|_| {});
+        p.app.run_page("page.add", json!({"title": "Zweite"}));
+        p.app.run_page("page.switch", json!({"index": 0}));
+        p.app.go_to(3);
+        p.app.run("arrow.start");
+        assert!(p.app.link_from.is_some());
+        p.app.notice = None;
+        p.app.run_page("page.switch", json!({"index": 1}));
+        assert!(p.app.link_from.is_none());
+        assert!(p.app.notice.as_ref().is_some_and(|n| n.why.contains("derselben Seite")));
+    }
+
     /// Pinsel und kopiertes Format reichen wie in Word über die Seite hinaus.
     #[test]
     fn a_format_reaches_other_pages() {
