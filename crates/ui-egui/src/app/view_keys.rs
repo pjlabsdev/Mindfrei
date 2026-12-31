@@ -282,6 +282,34 @@ impl Mindfrei {
         self.s.rec_append("node.task", id, json!({"start": start, "end": end}));
     }
 
+    /// Mit `cmd` Punkte einfügen, so dass man sie sieht: Auf der Tafel und im Gantt-Diagramm kommt es hinter die
+    /// ausgewählte Karte oder Aufgabe, unter ihr wäre es verborgen. Aufgaben ohne Termin bekommen einen.
+    pub(super) fn insert_into_view(&mut self, cmd: &str, mut p: serde_json::Value) -> Option<serde_json::Value> {
+        let sel = self.s.sel;
+        let behind = match self.view {
+            View::Map | View::Outline => false,
+            View::Gantt => self.gantt_rows().iter().any(|r| r.id == sel && !r.summary),
+            View::Kanban | View::Brainstorm => self.board_place(sel).is_some_and(|b| b.1 == Some(sel)),
+        };
+        if behind {
+            p["behind"] = true.into();
+        }
+        let first = self.s.map.nodes.len();
+        let done = self.exec(cmd, p)?;
+        if self.view == View::Gantt {
+            let fresh: Vec<NodeId> = (first..self.s.map.nodes.len()).filter(|&i| self.alive(i) && self.s.map.nodes[i].parent.is_some_and(|p| p < first)).collect();
+            let mut after = behind.then_some(sel);
+            for id in fresh {
+                self.s.map.nodes[id].parent.map(|p| self.gantt_view.closed.remove(&p));
+                if !self.gantt_rows().iter().any(|r| r.id == id) {
+                    self.date_new_task(id, after);
+                }
+                after = Some(id);
+            }
+        }
+        Some(done)
+    }
+
     /// Punkt mit `cmd` anlegen und gleich beschriften.
     pub(super) fn add_and_edit(&mut self, cmd: &str, p: serde_json::Value) {
         self.commit_edit();

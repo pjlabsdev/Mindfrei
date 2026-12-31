@@ -15,6 +15,8 @@ const WAIT: f64 = 0.3;
 pub(super) struct Dropped {
     files: Vec<PathBuf>,
     since: f64,
+    /// Zeilen und Karten der Gliederung, des Gantt-Diagramms und der Tafel im letzten Bild
+    pub(super) spots: Vec<(NodeId, Rect)>,
 }
 
 /// Stelle des Zeigers in diesem Fenster. Beim Ziehen aus einem anderen Programm meldet das Fenster
@@ -60,6 +62,12 @@ fn is_map(p: &std::path::Path) -> bool {
 
 impl Mindfrei {
     pub(super) fn handle_drops(&mut self, ctx: &egui::Context) {
+        self.collect_drops(ctx);
+        // die Ansicht trägt gleich ihre neuen ein
+        self.dropped.spots.clear();
+    }
+
+    fn collect_drops(&mut self, ctx: &egui::Context) {
         #[cfg(target_os = "linux")]
         if let Some((files, at)) = wayland::take(ctx) {
             self.take_files(files, Some(at));
@@ -83,7 +91,10 @@ impl Mindfrei {
 
     /// Nimmt Dateien an, die bei `at` losgelassen wurden: das Thema dort, sonst das ausgewählte.
     pub(super) fn take_files(&mut self, files: Vec<PathBuf>, at: Option<Pos2>) {
-        let target = at.filter(|_| self.view == View::Map).and_then(|p| {
+        let target = at.and_then(|p| {
+            if self.view != View::Map {
+                return self.dropped.spots.iter().rev().find(|s| s.1.contains(p)).map(|s| s.0);
+            }
             let area = self.canvas_rect.filter(|a| a.contains(p))?;
             let w = (p - (area.center() + self.pan)) / self.zoom;
             self.last_layout.as_ref()?.hit(w.x, w.y)
@@ -113,7 +124,9 @@ impl Mindfrei {
     pub(super) fn add_files(&mut self, id: NodeId, files: &[PathBuf]) {
         let names: Vec<_> = files.iter().map(|p| p.to_string_lossy()).collect();
         let Some(v) = self.exec("node.addFiles", json!({"id": id, "files": names})) else { return };
-        self.center_on = Some(self.s.sel);
+        // Unterpunkte einer Karte oder Aufgabe stehen dort nicht für sich: Sie selbst bleibt ausgewählt
+        let hidden = !matches!(self.view, View::Map | View::Outline) && !self.topics_shown().contains(&self.s.sel);
+        self.pick_shown(if hidden { id } else { self.s.sel });
         self.status = crate::i18n::trf("{} Dateien hinzugefügt", &[&v["ids"].as_array().map_or(0, Vec::len)]);
         let failed: Vec<&str> = v["failed"].as_array().into_iter().flatten().filter_map(|f| f.as_str()).collect();
         if !failed.is_empty() {

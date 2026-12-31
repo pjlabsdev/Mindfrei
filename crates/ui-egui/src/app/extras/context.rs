@@ -28,6 +28,7 @@ impl Mindfrei {
     /// Menü an der Zeile, Karte oder Spalte von Punkt `id`: per Rechtsklick am Zeiger, per Menütaste
     /// unter dem Text wie in Word.
     pub(in crate::app) fn menu_of_topic(&mut self, resp: &egui::Response, id: NodeId, entries: impl FnOnce(&mut Self, &mut Ui)) {
+        self.dropped.spots.push((id, resp.interact_rect));
         if resp.secondary_clicked() {
             self.menu_at = None;
         }

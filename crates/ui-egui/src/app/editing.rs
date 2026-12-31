@@ -373,10 +373,7 @@ impl Mindfrei {
     fn show_hit(&mut self, i: usize) {
         let id = self.hits[i];
         self.hit_pos = i + 1;
-        self.reveal(id);
-        self.multi.clear();
-        self.pick_topic(id);
-        self.center_on = Some(id);
+        self.go_to(id);
     }
 
     /// Pfeiltasten: in der Map räumlich zum nächsten Punkt in dieser Richtung, in der Gliederung zeilenweise.

@@ -438,3 +438,86 @@ fn folding_everything_leaves_nothing_hidden_selected() {
         }
     }
 }
+
+#[test]
+fn jumping_to_a_topic_always_shows_it() {
+    for view in [View::Map, View::Outline, View::Gantt, View::Kanban, View::Brainstorm] {
+        for how in ["suchen", "ersetzen", "Bearbeitung", "Link"] {
+            let mut r = Rig::new(view);
+            let [_, done, a, _, _, b1] = r.ids[..] else { unreachable!() };
+            r.a.exec("node.set", json!({"id": b1, "note": "neu"}));
+            r.a.pick_shown(done);
+            if view == View::Map || view == View::Outline {
+                // im Fokus auf einen anderen Ast
+                r.a.view_root = Some(done);
+            }
+            match how {
+                "suchen" => {
+                    r.a.search = "B1".into();
+                    r.a.run_search();
+                    r.a.run("find.next");
+                }
+                "ersetzen" => r.a.go_to_text("B1"),
+                "Link" => {
+                    r.a.s.map.nodes[b1].uid = "ziel".into();
+                    assert!(r.a.jump_to_uid("ziel"));
+                }
+                _ => r.a.run("view.lastEdit"),
+            }
+            r.frame(vec![]);
+            assert_eq!(r.a.s.sel, b1, "{how} {}", view as u8);
+            assert!(r.a.topics_shown().contains(&b1), "{how} {}: zu sehen", view as u8);
+            assert!(r.a.view == if view == View::Outline { View::Outline } else { View::Map });
+            // was die Ansicht zeigt, bleibt in ihr
+            r.a.view = view;
+            r.a.go_to(a);
+            assert!(r.a.view == view);
+        }
+    }
+}
+
+#[test]
+fn pasted_topics_are_seen_in_every_view() {
+    for view in [View::Outline, View::Gantt, View::Kanban, View::Brainstorm] {
+        for how in ["outline", "one", "table", "eigene"] {
+            let mut r = Rig::new(view);
+            let [open, _, a, b, _, _] = r.ids[..] else { unreachable!() };
+            r.a.pick_shown(a);
+            let n = r.a.s.map.nodes.len();
+            let steps = r.a.s.undo.len();
+            if how == "eigene" {
+                r.a.exec("edit.copy", json!({"id": b}));
+                r.a.paste_text(None);
+            } else {
+                r.a.paste_foreign("eins\tx\nzwei\ty".into(), how, true);
+            }
+            r.frame(vec![]);
+            let at = format!("{how} {}", view as u8);
+            assert_eq!(r.a.s.undo.len(), steps + 1, "{at}: ein Schritt");
+            let shown = r.a.topics_shown();
+            assert!(r.a.s.sel >= n && shown.contains(&r.a.s.sel), "{at}: ausgewählt und zu sehen");
+            if view != View::Outline {
+                let kids = &r.a.s.map.nodes[open].children;
+                assert!(kids[0] == a && kids[1] >= n, "{at}: hinter A");
+                assert!(kids.iter().all(|k| *k < n || shown.contains(k)), "{at}");
+            }
+            r.a.undo();
+            assert_eq!(r.a.s.map.nodes[open].children, [a, b], "{at}");
+        }
+    }
+}
+
+#[test]
+fn several_new_topics_are_seen_in_every_view() {
+    for view in [View::Outline, View::Gantt, View::Kanban, View::Brainstorm] {
+        for (cmd, how) in [("edit.addMultiple", ""), ("edit.pasteSpecial", "lines"), ("edit.pasteSpecial", "plain")] {
+            let mut r = Rig::new(view);
+            r.a.pick_shown(r.ids[2]);
+            r.a.insert_into_view(cmd, json!({"text": "eins\nzwei", "as": how})).unwrap();
+            assert!(r.a.topics_shown().contains(&r.a.s.sel), "{cmd} {how} {}", view as u8);
+            if how != "plain" {
+                assert!(["eins", "zwei"].iter().all(|t| r.a.topics_shown().contains(&r.find(t).unwrap())), "{cmd} {how} {}", view as u8);
+            }
+        }
+    }
+}

@@ -67,10 +67,41 @@ fn the_place_counts_even_when_it_arrives_later() {
     p.frames(vec![], 8);
     let (id, at) = branch(&p);
     let (dir, files) = pictures("spaeter");
-    p.app.dropped = Dropped { files: vec![files[0].clone()], since: p.ctx.input(|i| i.time) };
+    p.app.dropped = Dropped { files: vec![files[0].clone()], since: p.ctx.input(|i| i.time), ..Default::default() };
     p.frame(vec![]);
     assert!(p.app.s.map.nodes.iter().all(|n| n.image.is_none()), "wartet auf den Zeiger");
     p.frame(vec![egui::Event::PointerMoved(at)]);
     assert!(p.app.s.map.nodes[id].image.is_some());
     std::fs::remove_dir_all(dir).unwrap();
+}
+
+/// Auch in den anderen Ansichten zählt, worüber losgelassen wird, nicht was ausgewählt ist.
+#[test]
+fn files_land_on_the_row_or_card_below() {
+    let (_, files) = pictures("ansichten");
+    for view in [View::Outline, View::Gantt, View::Kanban, View::Brainstorm] {
+        let mut p = Probe::new(0);
+        let mut m = Map::new("Mitte");
+        let col = m.add_child(m.root, "Offen");
+        let ids: Vec<NodeId> = (0..3).map(|i| m.add_child(col, &format!("K{i}"))).collect();
+        for &i in &ids {
+            m.nodes[i].set_attr(crate::model::TASK_START, Some("2026-01-05"));
+            m.nodes[i].set_attr(crate::model::TASK_END, Some("2026-01-09"));
+        }
+        p.app.s = Session::new(m);
+        p.app.view = view;
+        p.still();
+        p.app.pick_topic(ids[0]);
+        p.still();
+        let spot = p.app.dropped.spots.iter().find(|s| s.0 == ids[1]).expect("die Zeile ist zu sehen").1;
+        p.app.take_files(vec![files[0].clone()], Some(spot.center()));
+        let v = view as u8;
+        assert!(p.app.s.map.nodes[ids[1]].image.is_some() && p.app.s.map.nodes[ids[0]].image.is_none(), "{v}");
+        assert_eq!(p.app.s.sel, ids[1], "{v}");
+        p.still();
+        let spot = p.app.dropped.spots.iter().find(|s| s.0 == ids[2]).unwrap().1;
+        p.app.take_files(files.clone(), Some(spot.center()));
+        assert_eq!(p.app.s.map.nodes[ids[2]].children.len(), files.len(), "{v}");
+        assert!(p.app.topics_shown().contains(&p.app.s.sel), "{v}: ausgewählt ist, was man sieht");
+    }
 }
