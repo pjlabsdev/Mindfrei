@@ -399,7 +399,7 @@ impl Mindfrei {
             p["html"] = html.into();
             p["format"] = self.beh.paste_format.into();
         }
-        if let Some(v) = self.exec("edit.paste", p) {
+        if let Some(v) = self.insert_into_view("edit.paste", p) {
             self.status = match (how, fits) {
                 ("table", _) => crate::i18n::tr("Tabelle eingefügt").into(),
                 (_, true) => format!("{} eingefügt", v["inserted"]),

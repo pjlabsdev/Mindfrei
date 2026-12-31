@@ -1,6 +1,7 @@
 //! Befehle für Einfügen, Format und Tags.
 
 use super::*;
+use crate::engine::Spot;
 use crate::condition::same;
 
 /// Filter, Regeln, Ansichten und Tag-Gruppen meinen nach dem Umbenennen dasselbe Tag wie vorher.
@@ -43,8 +44,8 @@ fn rename_in_conditions(m: &mut Map, from: &str, to: &str) {
 pub(super) fn specs() -> Vec<CommandSpec> {
     vec![
     // ----- Einfügen -----
-    cmd!("edit.addMultiple", "Mehrere Themen", ["Einfügen", "Thema"], Some("Cmd+Alt+Enter"), "{id|path|find?: Elternpunkt, text: Zeilen (Einrückung = Ebene)} – jede Zeile ein Unterpunkt", always, |s, p| {
-        let parent = s.target(p)?;
+    cmd!("edit.addMultiple", "Mehrere Themen", ["Einfügen", "Thema"], Some("Cmd+Alt+Enter"), "{id|path|find?: Elternpunkt, behind?: bool (hinter diesen Punkt statt darunter), text: Zeilen (Einrückung = Ebene)} – jede Zeile ein Unterpunkt", always, |s, p| {
+        let spot = Spot::of(&s.map, s.target(p)?, p);
         let text = str_param(p, "text").ok_or("`text` fehlt")?;
         let subs = parse_outline(text);
         if subs.is_empty() {
@@ -52,9 +53,9 @@ pub(super) fn specs() -> Vec<CommandSpec> {
         }
         let mut ids = Vec::new();
         for m in &subs {
-            ids.push(graft(&mut s.map, parent, m, None));
+            ids.push(graft(&mut s.map, spot.parent, m, None));
         }
-        s.map.nodes[parent].folded = false;
+        spot.settle(&mut s.map);
         s.sel = ids[0];
         Ok(json!({"ids": ids}))
     }),
@@ -63,7 +64,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
         "Inhalte einfügen",
         ["Start", "Zwischenablage"],
         Some("Cmd+Alt+V"),
-        "{id|path|find?: Ziel, text: string, as: outline|single|lines|table|plain} – Gliederung, ein Thema, je Zeile ein Thema, Tabelle im Punkt oder nur Text in den Punkt",
+        "{id|path|find?: Ziel, behind?: bool (hinter das Ziel statt darunter), text: string, as: outline|single|lines|table|plain} – Gliederung, ein Thema, je Zeile ein Thema, Tabelle im Punkt oder nur Text in den Punkt",
         always,
         |s, p| {
             let target = s.target(p)?;
@@ -75,14 +76,16 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             if mode == "plain" && s.map.nodes[target].locked() {
                 return Err(crate::engine::LOCKED.into());
             }
+            let spot = Spot::of(&s.map, target, p);
+            let into = spot.parent;
             let ids: Vec<NodeId> = match mode {
-                "outline" => parse_outline(&text).iter().map(|m| graft(&mut s.map, target, m, None)).collect(),
-                "single" => vec![s.map.add_child(target, text.trim())],
+                "outline" => parse_outline(&text).iter().map(|m| graft(&mut s.map, into, m, None)).collect(),
+                "single" => vec![s.map.add_child(into, text.trim())],
                 "lines" => text
                     .lines()
                     .map(str::trim)
                     .filter(|l| !l.is_empty())
-                    .map(|l| s.map.add_child(target, l))
+                    .map(|l| s.map.add_child(into, l))
                     .collect::<Vec<_>>(),
                 "plain" => {
                     let n = &mut s.map.nodes[target];
@@ -94,7 +97,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 }
                 "table" => {
                     let t = parse_table(&text).ok_or("kein Tabellentext (Spalten durch Tabulator, Semikolon oder Komma)")?;
-                    let id = s.map.add_child(target, "");
+                    let id = s.map.add_child(into, "");
                     s.map.nodes[id].table = Some(t);
                     vec![id]
                 }
@@ -103,7 +106,11 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             if ids.is_empty() {
                 return Err("nichts zum Einfügen".into());
             }
-            s.map.nodes[target].folded = false;
+            if mode == "plain" {
+                s.map.nodes[target].folded = false;
+            } else {
+                spot.settle(&mut s.map);
+            }
             s.sel = ids[ids.len() - 1];
             Ok(json!({"ids": ids}))
         }

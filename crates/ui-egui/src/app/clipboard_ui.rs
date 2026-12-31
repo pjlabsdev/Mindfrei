@@ -249,7 +249,7 @@ impl Mindfrei {
 
     pub(super) fn paste_own(&mut self, how: &str) {
         let into = self.s.sel;
-        if let Some(v) = self.exec("edit.paste", json!({"as": how})) {
+        if let Some(v) = self.insert_into_view("edit.paste", json!({"as": how})) {
             self.status = format!("{} eingefügt", v["inserted"]);
             self.center_on = Some(self.s.sel);
             self.note_paste(paste_button::What::Own, how, into);
@@ -308,7 +308,7 @@ impl Mindfrei {
                 let child = self.beh.paste_image == behaviour::PasteImage::Child;
                 if self.exec("edit.pasteImage", json!({"file": file, "child": child})).is_some() {
                     self.status = "Bild eingefügt".into();
-                    self.center_on = Some(self.s.sel);
+                    self.go_to(self.s.sel);
                 }
             }
             Err(e) => self.failed(&e),

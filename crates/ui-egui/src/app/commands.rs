@@ -33,7 +33,7 @@ impl Mindfrei {
                 }
             }
             "node.edit" => self.start_edit(self.s.sel, false, None),
-            "node.delete" => self.delete_selected(),
+            "node.delete" => self.staying_seen(Self::delete_selected),
             "node.makeMain" => {
                 self.commit_edit();
                 if self.exec(id, json!({})).is_some() {
@@ -57,7 +57,7 @@ impl Mindfrei {
                 self.center_on = Some(self.s.sel);
             }
             "edit.copy" => self.copy(None),
-            "edit.cut" => self.cut(),
+            "edit.cut" => self.staying_seen(Self::cut),
             "edit.paste" => self.request_paste(None),
             _ if id.starts_with("edit.copy.") => self.copy(id.strip_prefix("edit.copy.")),
             _ if id.starts_with("edit.paste.") => self.request_paste(id.strip_prefix("edit.paste.")),
@@ -93,7 +93,7 @@ impl Mindfrei {
             }
             "arrow.start" => {
                 self.commit_edit();
-                self.view = View::Map;
+                self.start_on_map();
                 self.link_from = if self.link_from.is_some() { None } else { Some(self.s.sel) };
             }
             "arrow.front" | "arrow.back" => self.layer_arrow(id),
@@ -102,7 +102,7 @@ impl Mindfrei {
                 self.focus_relation = true;
             }
             "node.linkPick" => {
-                self.view = View::Map;
+                self.start_on_map();
                 self.link_pick = if self.link_pick.is_some() { None } else { Some(self.s.sel) };
             }
             "node.imagePick" => {

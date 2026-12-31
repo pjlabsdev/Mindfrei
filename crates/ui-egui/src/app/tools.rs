@@ -75,6 +75,11 @@ impl Mindfrei {
         let was = (self.s.sel, self.multi.clone());
         let ids = self.exec(cmd, params).map(|v| ids_of(&v)).unwrap_or_default();
         (self.s.sel, self.multi) = was;
+        self.select_seen(id, ids);
+    }
+
+    /// Von diesen Punkten auswählen, was die Ansicht zeigt.
+    pub(super) fn select_seen(&mut self, id: &str, ids: Vec<NodeId>) {
         if matches!(self.view, View::Map | View::Outline) || ids.is_empty() {
             return self.select_all(id, &ids);
         }
@@ -198,6 +203,7 @@ impl Mindfrei {
                 if let Some(p) = native::FileDlg::new().pick_folder() {
                     self.commit_edit();
                     if self.exec("file.importFolder", json!({"path": p.to_string_lossy(), "as": "branch"})).is_some() {
+                        self.go_to(self.s.sel);
                         self.fit_next = true;
                     }
                 }
@@ -252,7 +258,7 @@ impl Mindfrei {
                 if r.is("Einfügen") {
                     self.commit_edit();
                     // geht es nicht, bleibt der getippte Text stehen
-                    done = self.exec("edit.addMultiple", json!({"text": text.as_str()})).is_some();
+                    done = self.insert_into_view("edit.addMultiple", json!({"text": text.as_str()})).is_some();
                     self.fit_next |= done;
                 }
             }
@@ -271,7 +277,7 @@ impl Mindfrei {
                 open = !r.cancel;
                 if r.is("OK") {
                     self.commit_edit();
-                    done = self.exec("edit.pasteSpecial", json!({"text": text.as_str(), "as": *mode})).is_some();
+                    done = self.insert_into_view("edit.pasteSpecial", json!({"text": text.as_str(), "as": *mode})).is_some();
                     if done {
                         self.center_on = Some(self.s.sel);
                     }

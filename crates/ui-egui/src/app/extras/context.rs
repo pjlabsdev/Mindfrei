@@ -28,6 +28,7 @@ impl Mindfrei {
     /// Menü an der Zeile, Karte oder Spalte von Punkt `id`: per Rechtsklick am Zeiger, per Menütaste
     /// unter dem Text wie in Word.
     pub(in crate::app) fn menu_of_topic(&mut self, resp: &egui::Response, id: NodeId, entries: impl FnOnce(&mut Self, &mut Ui)) {
+        self.dropped.spots.push((id, resp.interact_rect));
         if resp.secondary_clicked() {
             self.menu_at = None;
         }
@@ -115,11 +116,15 @@ impl Mindfrei {
 
     /// In die Mindmap wechseln und den Punkt dort in die Mitte holen.
     pub(in crate::app) fn show_on_map(&mut self, id: NodeId) {
-        self.pick_topic(id);
-        self.multi.clear();
-        self.reveal(id);
+        self.go_to(id);
         self.view = View::Map;
-        self.center_on = Some(id);
+    }
+
+    /// Beziehung oder Link von hier aus ziehen: das geht in der Mindmap, und der Anfang ist zu sehen.
+    pub(in crate::app) fn start_on_map(&mut self) {
+        if self.view != View::Map {
+            self.show_on_map(self.s.sel);
+        }
     }
 
     fn node_entries(&mut self, ui: &mut Ui) {

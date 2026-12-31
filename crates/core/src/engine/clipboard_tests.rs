@@ -175,3 +175,49 @@ fn a_single_content_keeps_its_look() {
     let n = &s.map.nodes[b];
     assert_eq!((n.prop(crate::imaging::P_IMG_FRAME), n.prop(crate::imaging::P_IMG_FX), n.prop(crate::textfmt::P_CALLOUT_FMT)), (Some("round"), None, Some("b")));
 }
+
+/// `behind` stellt Eingefügtes in seiner Reihenfolge direkt hinter das Ziel, ein einzelner Inhalt
+/// geht trotzdem hinein.
+#[test]
+fn pasting_behind_a_topic() {
+    let mut s = Session::new(Map::new("Mitte"));
+    let ids: Vec<NodeId> = ["A", "B", "C"].iter().map(|t| s.map.add_child(0, t)).collect();
+    let row = |s: &Session| s.map.nodes[0].children.iter().map(|&c| s.map.nodes[c].text.clone()).collect::<Vec<_>>().join(" ");
+    s.execute("edit.paste", json!({"id": ids[0], "behind": true, "text": "x\n  y\nz"})).unwrap();
+    assert_eq!(row(&s), "A x z B C");
+    s.execute("edit.copy", json!({"ids": [ids[0], ids[2]]})).unwrap();
+    s.execute("edit.paste", json!({"id": ids[1], "behind": true})).unwrap();
+    assert_eq!(row(&s), "A x z B A C C");
+    s.execute("edit.paste", json!({"id": 0, "behind": true, "text": "Ende"})).unwrap();
+    assert_eq!(row(&s), "A x z B A C C Ende", "neben dem zentralen Thema ist kein Platz");
+    s.map.nodes[ids[0]].note = "Notiz".into();
+    s.execute("edit.copy", json!({"id": ids[0], "what": "note"})).unwrap();
+    s.execute("edit.paste", json!({"id": ids[1], "behind": true})).unwrap();
+    assert_eq!(s.map.nodes[ids[1]].note, "Notiz");
+    for (cmd, how) in [("edit.addMultiple", ""), ("edit.pasteSpecial", "outline"), ("edit.pasteSpecial", "lines"), ("edit.pasteSpecial", "single"), ("edit.pasteSpecial", "table")] {
+        let was = s.map.nodes[0].children.len();
+        let text = if how == "table" { "eins\tzwei" } else { "neu" };
+        s.execute(cmd, json!({"id": ids[1], "behind": true, "text": text, "as": how})).unwrap();
+        let kids = &s.map.nodes[0].children;
+        assert!(kids.len() == was + 1 && kids[kids.iter().position(|&k| k == ids[1]).unwrap() + 1] == s.sel, "{cmd} {how}");
+    }
+}
+
+/// Die Kopie eines freien Themas liegt neben dem Original, hinter einem Punkt steht sie in der Reihe.
+#[test]
+fn copies_of_a_free_topic_do_not_cover_it() {
+    let mut s = Session::new(Map::new("M"));
+    let a = s.map.add_child(s.map.root, "A");
+    let f = s.map.add_child(s.map.root, "F");
+    s.map.nodes[f].free = Some((300.0, 200.0));
+    s.execute("edit.copy", json!({"id": f})).unwrap();
+    let root = s.map.root;
+    let mut seen = vec![s.map.nodes[f].free];
+    for _ in 0..2 {
+        let id = s.execute("edit.paste", json!({"id": root})).unwrap()["id"].as_u64().unwrap() as usize;
+        assert!(s.map.nodes[id].free.is_some() && !seen.contains(&s.map.nodes[id].free));
+        seen.push(s.map.nodes[id].free);
+    }
+    let id = s.execute("edit.paste", json!({"id": a, "behind": true})).unwrap()["id"].as_u64().unwrap() as usize;
+    assert_eq!((s.map.nodes[id].free, s.map.nodes[root].children[1]), (None, id));
+}

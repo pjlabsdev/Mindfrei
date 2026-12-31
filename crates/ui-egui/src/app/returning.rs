@@ -161,15 +161,7 @@ impl Mindfrei {
         let Some(&to) = list.get(at % list.len().max(1)) else {
             return self.refuse(gates::name_of(LAST_EDIT), "In dieser Map wurde noch nichts geändert");
         };
-        if self.view_root.is_some_and(|r| r != to && !self.s.map.is_ancestor(r, to)) {
-            self.view_root = None;
-        }
-        self.multi.clear();
-        self.sel_arrow = None;
-        self.deselected = None;
-        self.reveal(to);
-        self.s.sel = to;
-        self.center_on = Some(to);
+        self.go_to(to);
         let text = self.s.map.nodes[to].text.lines().next().unwrap_or_default().to_string();
         self.status = crate::i18n::trf("Zuletzt bearbeitet: {}", &[&text]);
         let next = (at + 1) % list.len();

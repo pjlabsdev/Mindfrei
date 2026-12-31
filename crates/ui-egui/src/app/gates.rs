@@ -11,6 +11,7 @@ pub(super) use objects::linked;
 
 /// Gründe, die an mehreren Stellen vorkommen
 pub(super) const MAP_ONLY: &str = "Das geht nur in der Ansicht Mindmap";
+const FOLDS: &str = "Äste klappen nur in den Ansichten Mindmap und Gliederung ein und aus";
 pub(super) const NO_TOPIC: &str = "Es ist nichts ausgewählt. Zuerst einen Punkt anklicken.";
 const ONLY_RELATION: &str = "Ausgewählt ist eine Beziehung. Zuerst einen Punkt anklicken.";
 pub(super) const NO_RELATION: &str = "Zuerst eine Beziehung auswählen";
@@ -118,6 +119,9 @@ impl Mindfrei {
         }
         if self.view != View::Map && map_only(id) {
             return Gate::closed(MAP_ONLY);
+        }
+        if !matches!(self.view, View::Map | View::Outline) && (matches!(id, "node.fold" | "view.collapseAll" | "view.expandAll") || id.starts_with("view.level.")) {
+            return Gate::closed(FOLDS);
         }
         let m = &self.s.map;
         let sel = self.s.sel;

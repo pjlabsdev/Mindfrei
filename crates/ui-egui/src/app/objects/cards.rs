@@ -166,6 +166,10 @@ impl Mindfrei {
                 ui.separator();
                 app.delete_entry(ui);
             });
+            // Dateien landen auf der Karte, wo man sie sieht, auch solange sie noch gleitet
+            if let Some(spot) = self.dropped.spots.last_mut() {
+                spot.1 = spot.1.translate(r.min - home.min);
+            }
         }
         home
     }

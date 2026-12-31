@@ -218,10 +218,7 @@ impl Mindfrei {
         self.spell.found = Some(found);
         if let Some(f) = self.spell.found.as_ref().and_then(|f| f.first()) {
             let id = f.id;
-            self.reveal(id);
-            self.pick_topic(id);
-            self.deselected = None;
-            self.center_on = Some(id);
+            self.go_to(id);
         }
     }
 

@@ -101,19 +101,14 @@ impl Mindfrei {
     }
 
     /// Nächsten Punkt mit `find` auswählen und zeigen, nach dem letzten wieder von vorn.
-    fn go_to_text(&mut self, find: &str) {
+    pub(super) fn go_to_text(&mut self, find: &str) {
         self.commit_edit();
         let all = self.s.map.preorder();
         // ohne ausgewählten Punkt beginnt die Suche beim ersten
         let from = if self.no_topic() { 0 } else { all.iter().position(|&i| i == self.s.sel).map_or(0, |i| i + 1) };
         let next = all.iter().cycle().skip(from).take(all.len()).copied().find(|&i| self.holds_text(i, find));
         match next {
-            Some(id) => {
-                self.reveal(id);
-                self.multi.clear();
-                self.pick_topic(id);
-                self.center_on = Some(id);
-            }
+            Some(id) => self.go_to(id),
             None => self.refuse(Some("Weitersuchen"), "Der gesuchte Text kommt in der Map nicht vor"),
         }
     }

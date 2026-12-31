@@ -246,6 +246,7 @@ impl Mindfrei {
             gantt: GanttShow { today: settings.gantt_today, year: settings.gantt_year, weeks: settings.gantt_weeks, week_label: settings.gantt_week_label, critical: settings.gantt_critical, baseline: settings.gantt_baseline, overdue: settings.gantt_overdue, summary: settings.gantt_summary, day_w: settings.gantt_day_w },
             gantt_drag: None,
             gantt_links: Default::default(),
+            last_view: (View::Map, 0),
             gantt_view: Default::default(),
             crash_report: None,
             img_crop: None,

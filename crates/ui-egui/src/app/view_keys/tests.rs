@@ -438,3 +438,253 @@ fn folding_everything_leaves_nothing_hidden_selected() {
         }
     }
 }
+
+#[test]
+fn jumping_to_a_topic_always_shows_it() {
+    for view in [View::Map, View::Outline, View::Gantt, View::Kanban, View::Brainstorm] {
+        for how in ["suchen", "ersetzen", "Bearbeitung", "Link"] {
+            let mut r = Rig::new(view);
+            let [_, done, a, _, _, b1] = r.ids[..] else { unreachable!() };
+            r.a.exec("node.set", json!({"id": b1, "note": "neu"}));
+            r.a.pick_shown(done);
+            if view == View::Map || view == View::Outline {
+                // im Fokus auf einen anderen Ast
+                r.a.view_root = Some(done);
+            }
+            match how {
+                "suchen" => {
+                    r.a.search = "B1".into();
+                    r.a.run_search();
+                    r.a.run("find.next");
+                }
+                "ersetzen" => r.a.go_to_text("B1"),
+                "Link" => {
+                    r.a.s.map.nodes[b1].uid = "ziel".into();
+                    assert!(r.a.jump_to_uid("ziel"));
+                }
+                _ => r.a.run("view.lastEdit"),
+            }
+            r.frame(vec![]);
+            assert_eq!(r.a.s.sel, b1, "{how} {}", view as u8);
+            assert!(r.a.topics_shown().contains(&b1), "{how} {}: zu sehen", view as u8);
+            assert!(r.a.view == if view == View::Outline { View::Outline } else { View::Map });
+            // was die Ansicht zeigt, bleibt in ihr
+            r.a.view = view;
+            r.a.go_to(a);
+            assert!(r.a.view == view);
+        }
+    }
+}
+
+#[test]
+fn pasted_topics_are_seen_in_every_view() {
+    for view in [View::Outline, View::Gantt, View::Kanban, View::Brainstorm] {
+        for how in ["outline", "one", "table", "eigene"] {
+            let mut r = Rig::new(view);
+            let [open, _, a, b, _, _] = r.ids[..] else { unreachable!() };
+            r.a.pick_shown(a);
+            let n = r.a.s.map.nodes.len();
+            let steps = r.a.s.undo.len();
+            if how == "eigene" {
+                r.a.exec("edit.copy", json!({"id": b}));
+                r.a.paste_text(None);
+            } else {
+                r.a.paste_foreign("eins\tx\nzwei\ty".into(), how, true);
+            }
+            r.frame(vec![]);
+            let at = format!("{how} {}", view as u8);
+            assert_eq!(r.a.s.undo.len(), steps + 1, "{at}: ein Schritt");
+            let shown = r.a.topics_shown();
+            assert!(r.a.s.sel >= n && shown.contains(&r.a.s.sel), "{at}: ausgewählt und zu sehen");
+            if view != View::Outline {
+                let kids = &r.a.s.map.nodes[open].children;
+                assert!(kids[0] == a && kids[1] >= n, "{at}: hinter A");
+                assert!(kids.iter().all(|k| *k < n || shown.contains(k)), "{at}");
+            }
+            r.a.undo();
+            assert_eq!(r.a.s.map.nodes[open].children, [a, b], "{at}");
+        }
+    }
+}
+
+#[test]
+fn several_new_topics_are_seen_in_every_view() {
+    for view in [View::Outline, View::Gantt, View::Kanban, View::Brainstorm] {
+        for (cmd, how) in [("edit.addMultiple", ""), ("edit.pasteSpecial", "lines"), ("edit.pasteSpecial", "plain")] {
+            let mut r = Rig::new(view);
+            r.a.pick_shown(r.ids[2]);
+            r.a.insert_into_view(cmd, json!({"text": "eins\nzwei", "as": how})).unwrap();
+            assert!(r.a.topics_shown().contains(&r.a.s.sel), "{cmd} {how} {}", view as u8);
+            if how != "plain" {
+                assert!(["eins", "zwei"].iter().all(|t| r.a.topics_shown().contains(&r.find(t).unwrap())), "{cmd} {how} {}", view as u8);
+            }
+        }
+    }
+}
+
+#[test]
+fn something_seen_stays_selected() {
+    let day = |r: &mut Rig, i: NodeId| {
+        r.a.s.map.nodes[i].set_attr(TASK_START, Some("2026-01-07"));
+        r.a.s.map.nodes[i].set_attr(TASK_END, Some("2026-01-08"));
+    };
+    for cmd in ["node.delete", "edit.cut"] {
+        // im Gantt-Diagramm folgt auf A nur B ohne Termin: ausgewählt ist die Zeile darüber
+        let mut r = Rig::new(View::Gantt);
+        r.a.pick_shown(r.ids[2]);
+        r.a.run(cmd);
+        assert!(r.a.topics_shown().contains(&r.a.s.sel), "{cmd}");
+        let mut r = Rig::new(View::Gantt);
+        let d = r.a.s.map.add_child(r.ids[0], "D");
+        day(&mut r, d);
+        r.a.pick_shown(r.ids[2]);
+        r.a.run(cmd);
+        assert_eq!(r.a.s.sel, d, "{cmd}: die nächste Aufgabe derselben Reihe");
+    }
+    for view in [View::Kanban, View::Brainstorm] {
+        // B rückt unter A und ist keine Karte mehr
+        let mut r = Rig::new(view);
+        r.a.pick_shown(r.ids[3]);
+        r.a.run("node.indent");
+        assert_eq!((r.a.s.map.nodes[r.ids[3]].parent, r.a.s.sel), (Some(r.ids[2]), r.ids[2]), "{}", view as u8);
+        assert!(r.a.view == view && r.a.multi.is_empty());
+    }
+    // gefilterte Tafel: nicht auf eine ausgeblendete Karte
+    let mut r = Rig::new(View::Kanban);
+    r.a.s.map.nodes[r.ids[2]].text = "Angebot".into();
+    r.a.board.filter = "Angebot".into();
+    r.a.pick_shown(r.ids[2]);
+    r.a.run("node.delete");
+    assert!(r.a.topics_shown().contains(&r.a.s.sel));
+}
+
+#[test]
+fn what_only_the_map_draws_opens_the_map() {
+    for view in [View::Outline, View::Gantt, View::Kanban, View::Brainstorm] {
+        for cmd in ["node.boundary", "node.summary", "node.callout"] {
+            let mut r = Rig::new(view);
+            r.a.pick_shown(r.ids[0]);
+            r.a.multi = [r.ids[1]].into();
+            r.a.run(cmd);
+            assert!(r.a.view == View::Map && r.a.s.sel == r.ids[0] && r.a.multi == [r.ids[1]].into(), "{cmd} {}", view as u8);
+            // Ausschalten braucht die Mindmap nicht
+            r.a.view = view;
+            r.a.run(cmd);
+            assert!(r.a.view == view, "{cmd} {}", view as u8);
+        }
+    }
+}
+
+#[test]
+fn showing_on_the_map_leaves_a_foreign_focus() {
+    let mut r = Rig::new(View::Kanban);
+    r.a.view_root = Some(r.ids[1]);
+    r.a.show_on_map(r.ids[2]);
+    assert!(r.a.view == View::Map && r.a.view_root.is_none() && r.a.s.sel == r.ids[2]);
+}
+
+#[test]
+fn back_on_the_map_the_selection_is_seen() {
+    for from in [View::Kanban, View::Gantt, View::Brainstorm] {
+        for to in [View::Map, View::Outline] {
+            // die Karte steckt dort in einem eingeklappten Ast
+            let mut r = Rig::new(from);
+            r.a.s.map.nodes[r.ids[0]].folded = true;
+            r.a.pick_shown(r.ids[2]);
+            r.frame(vec![]);
+            r.a.view = to;
+            r.frame(vec![]);
+            assert_eq!(r.a.s.sel, r.ids[0]);
+            assert!(r.a.s.map.nodes[r.ids[0]].folded, "der Ast bleibt eingeklappt");
+            // oder außerhalb des Fokus
+            let mut r = Rig::new(from);
+            r.a.view_root = Some(r.ids[1]);
+            r.a.pick_shown(r.ids[2]);
+            r.frame(vec![]);
+            r.a.view = to;
+            r.frame(vec![]);
+            assert!(r.a.view_root.is_none() && r.a.topics_shown().contains(&r.a.s.sel));
+        }
+        // eine Beziehung beginnt an der Karte selbst, dafür klappt der Ast auf
+        let mut r = Rig::new(from);
+        r.a.s.map.nodes[r.ids[0]].folded = true;
+        r.a.pick_shown(r.ids[2]);
+        r.frame(vec![]);
+        r.a.run("arrow.start");
+        r.frame(vec![]);
+        assert_eq!((r.a.link_from, r.a.s.sel), (Some(r.ids[2]), r.ids[2]));
+        assert!(r.a.topics_shown().contains(&r.ids[2]));
+    }
+}
+
+#[test]
+fn folding_rests_where_nothing_folds() {
+    for view in [View::Gantt, View::Kanban, View::Brainstorm] {
+        let mut r = Rig::new(view);
+        r.a.pick_shown(r.ids[0]);
+        for cmd in ["node.fold", "view.collapseAll", "view.expandAll", "view.level.1"] {
+            assert!(!r.a.gate(cmd).open(), "{cmd}");
+            r.a.run(cmd);
+        }
+        assert!(r.a.s.map.nodes.iter().all(|n| !n.folded));
+    }
+}
+
+#[test]
+fn filter_voice_and_sources_choose_what_is_seen() {
+    for view in [View::Gantt, View::Kanban] {
+        let mut r = Rig::new(view);
+        r.a.pick_shown(r.ids[2]);
+        // vorgelesen wird auch, was nicht auf der Tafel steht: die Karte, die es enthält, ist ausgewählt
+        assert_eq!(r.a.seen_at(r.ids[5]), Some(if view == View::Kanban { r.ids[3] } else { r.ids[0] }));
+        r.a.select_seen("filter.select", vec![r.ids[5], r.ids[4]]);
+        assert_eq!((r.a.s.sel, r.a.multi.len()), (r.ids[4], 0), "{}", view as u8);
+    }
+    // das neue Quellenverzeichnis hat keinen Termin: Die Mindmap zeigt es
+    let mut r = Rig::new(View::Gantt);
+    r.a.pick_shown(r.ids[2]);
+    let key = r.a.exec("source.add", json!({"title": "Buch", "authors": ["Autor, Ada"], "year": "2020"})).unwrap()["key"].clone();
+    r.a.exec("node.cite", json!({"key": key})).unwrap();
+    let before = r.a.s.sel;
+    r.a.run("source.bibliography");
+    assert!(r.a.s.sel != before && r.a.topics_shown().contains(&r.a.s.sel));
+}
+
+#[test]
+fn a_comment_is_written_where_it_can_be_seen() {
+    let mut r = Rig::new(View::Map);
+    r.a.pick_shown(r.ids[2]);
+    r.a.exec("node.comment", json!({"text": "Bitte prüfen"})).unwrap();
+    r.a.comment_mark(r.ids[2]);
+    r.frame(vec![]);
+    assert!(r.a.review.balloon.is_some() && !r.a.review.comments);
+    // die Sprechblase gibt es nur in der Mindmap: auf der Tafel öffnet sich der Bereich
+    r.a.view = View::Kanban;
+    r.frame(vec![]);
+    r.a.run("node.commentEdit");
+    assert!(r.a.review.comments && r.a.review.balloon.is_none());
+}
+
+#[test]
+fn new_cards_are_seen_on_a_filtered_board() {
+    let start = || {
+        let mut r = Rig::new(View::Kanban);
+        r.a.s.map.nodes[r.ids[2]].text = "Angebot".into();
+        r.a.board.filter = "Angebot".into();
+        r.a.pick_shown(r.ids[2]);
+        r
+    };
+    let mut r = start();
+    r.a.insert_into_view("edit.paste", json!({"text": "Neu"})).unwrap();
+    assert!(r.a.topics_shown().contains(&r.a.s.sel) && r.a.board.filter.is_empty());
+    let mut r = start();
+    r.a.run("node.sibling");
+    r.frame(vec![]);
+    r.write("Neu");
+    r.press(Key::Enter);
+    assert!(r.a.topics_shown().contains(&r.find("Neu").unwrap()));
+    // passt das Neue zum Filter, bleibt er
+    let mut r = start();
+    r.a.insert_into_view("edit.paste", json!({"text": "Angebot 2"})).unwrap();
+    assert_eq!(r.a.board.filter, "Angebot");
+}

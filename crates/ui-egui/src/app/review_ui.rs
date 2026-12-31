@@ -159,12 +159,20 @@ impl Mindfrei {
     /// Punkt zeigen, auswählen und in die Mitte holen.
     pub(super) fn go_to(&mut self, id: NodeId) {
         self.commit_edit();
+        // liegt das Ziel außerhalb des Fokus, endet er, sonst bliebe es unsichtbar
+        if self.view_root.is_some_and(|r| r != id && !self.s.map.is_ancestor(r, id)) {
+            self.view_root = None;
+        }
         self.reveal(id);
         self.multi.clear();
         self.sel_arrow = None;
         self.s.sel = id;
         self.deselected = None;
         self.center_on = Some(id);
+        // Gantt und Tafel zeigen nicht jeden Punkt, die Mindmap schon
+        if !matches!(self.view, View::Map | View::Outline) && !self.topics_shown().contains(&id) {
+            self.view = View::Map;
+        }
     }
 
     /// Nach einem Klick auf einen Kommentar löscht Entf wie in Word nichts im Dokument: Das Thema mit

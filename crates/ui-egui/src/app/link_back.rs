@@ -77,16 +77,7 @@ impl Mindfrei {
             self.exec("page.switch", json!({"index": page}));
         }
         let Some(t) = find(&self.s.map) else { return false };
-        // liegt das Ziel außerhalb des Fokus, den Fokus beenden – sonst bliebe es unsichtbar
-        if self.view_root.is_some_and(|r| r != t && !self.s.map.is_ancestor(r, t)) {
-            self.view_root = None;
-        }
-        self.multi.clear();
-        self.sel_arrow = None;
-        self.deselected = None;
-        self.reveal(t);
-        self.s.sel = t;
-        self.center_on = Some(t);
+        self.go_to(t);
         true
     }
 }

@@ -229,6 +229,54 @@ fn paste_board(map: &mut Map, parent: NodeId, board: &Clipboard, how: PasteAs) -
     last
 }
 
+/// Versatz der Kopie eines freien Themas
+const COPY_STEP: f32 = 28.0;
+
+/// Wohin neue Punkte kommen: unter das Ziel oder mit `behind: true` direkt dahinter.
+pub(crate) struct Spot {
+    pub parent: NodeId,
+    after: Option<NodeId>,
+    /// so viele Unterpunkte hatte `parent` vorher
+    had: usize,
+}
+
+impl Spot {
+    pub(crate) fn of(map: &Map, target: NodeId, p: &Json) -> Spot {
+        let behind = p.get("behind").and_then(Json::as_bool) == Some(true);
+        // neben dem zentralen Thema ist kein Platz
+        let up = map.nodes[target].parent.filter(|_| behind);
+        let parent = up.unwrap_or(target);
+        Spot { parent, after: up.map(|_| target), had: map.nodes[parent].children.len() }
+    }
+
+    /// Nach dem Anhängen: aufklappen und an den Platz stellen.
+    pub(crate) fn settle(&self, map: &mut Map) {
+        let n = &mut map.nodes[self.parent];
+        n.folded = false;
+        let new = n.children.split_off(self.had.min(n.children.len()));
+        let Some(after) = self.after else {
+            // die Kopie eines freien Themas läge sonst genau auf dem Original
+            for id in new {
+                let taken: Vec<_> = map.nodes[self.parent].children.iter().filter_map(|&c| map.nodes[c].free).collect();
+                // mehr Schritte als belegte Plätze braucht es nie
+                for _ in &taken {
+                    if let Some((x, y)) = map.nodes[id].free.filter(|at| taken.contains(at)) {
+                        map.nodes[id].free = Some((x + COPY_STEP, y + COPY_STEP));
+                    }
+                }
+                map.nodes[self.parent].children.push(id);
+            }
+            return;
+        };
+        let at = n.children.iter().position(|&c| c == after).map_or(n.children.len(), |i| i + 1);
+        n.children.splice(at..at, new.iter().copied());
+        // hinter dem Ziel stehen sie in der Reihe, nicht frei auf der Fläche
+        for id in new {
+            map.nodes[id].free = None;
+        }
+    }
+}
+
 pub(super) fn specs() -> Vec<CommandSpec> {
     vec![
         cmd!(query "edit.copy", "Kopieren", ["Start", "Zwischenablage"], Some("Cmd+C"), "{id|path?, ids?: [id|path] (mehrere Themen), what?: all|topic|text|note|link|image|table|formula|icons|tags|task|comments|callout} – all: mit Unterpunkten (Standard), topic: ohne Unterpunkte, text: nur die Texte, sonst nur dieser Inhalt des Themas; html?: true gibt die Gliederung zusätzlich als verschachtelte Liste in HTML zurück", always, |s, p| {
@@ -278,23 +326,26 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             s.clipboard = Some(Clipboard { clips, cross, part: None });
             Ok(v)
         }),
-        cmd!("edit.paste", "Einfügen", ["Start", "Zwischenablage"], Some("Cmd+V"), "{id|path?: Ziel, as?: all|target|text|topic (all: alles behalten, target: Aussehen vom Ziel, text: nur Text, topic: ohne Unterpunkte)} – kopierte Themen; oder {text: Gliederung, as?: \"outline\"|\"one\"|\"table\" (one: ganzer Text als ein Punkt, table: kopierte Zellen als Tabelle), links?: bool (Webadressen und E-Mail-Adressen werden Links, Standard true), html?: derselbe Inhalt als HTML, seine Listen und Überschriften geben die Ebenen vor, format?: bool (Fett, Farbe, Schrift und Größe aus dem HTML, wenn die ganze Zeile oder Zelle so ist, bei Tabellen auch Füllung, Ausrichtung und verbundene Zellen, Standard true)}", always, |s, p| {
-            let parent = s.target(p)?;
+        cmd!("edit.paste", "Einfügen", ["Start", "Zwischenablage"], Some("Cmd+V"), "{id|path?: Ziel, behind?: bool (hinter das Ziel statt darunter), as?: all|target|text|topic (all: alles behalten, target: Aussehen vom Ziel, text: nur Text, topic: ohne Unterpunkte)} – kopierte Themen; oder {text: Gliederung, as?: \"outline\"|\"one\"|\"table\" (one: ganzer Text als ein Punkt, table: kopierte Zellen als Tabelle), links?: bool (Webadressen und E-Mail-Adressen werden Links, Standard true), html?: derselbe Inhalt als HTML, seine Listen und Überschriften geben die Ebenen vor, format?: bool (Fett, Farbe, Schrift und Größe aus dem HTML, wenn die ganze Zeile oder Zelle so ist, bei Tabellen auch Füllung, Ausrichtung und verbundene Zellen, Standard true)}", always, |s, p| {
+            let target = s.target(p)?;
+            let spot = Spot::of(&s.map, target, p);
+            let parent = spot.parent;
             let how = str_param(p, "as");
             let Some(t) = str_param(p, "text") else {
                 let how = PasteAs::parse(how.unwrap_or("all"))?;
                 let board = s.clipboard.clone().filter(|b| !b.clips.is_empty()).ok_or("nichts zum Einfügen")?;
                 if let Some(part) = board.part {
-                    if s.map.nodes[parent].locked() {
+                    // ein einzelner Inhalt (Notiz, Bild …) gehört immer in das Ziel selbst
+                    if s.map.nodes[target].locked() {
                         return Err(LOCKED.into());
                     }
                     let src = &board.clips[0].map;
-                    part.apply(&src.nodes[src.root], &mut s.map.nodes[parent]);
-                    s.sel = parent;
-                    return Ok(json!({"inserted": 1, "id": parent, "part": Part::ALL.iter().find(|x| x.0 == part).map(|x| x.1)}));
+                    part.apply(&src.nodes[src.root], &mut s.map.nodes[target]);
+                    s.sel = target;
+                    return Ok(json!({"inserted": 1, "id": target, "part": Part::ALL.iter().find(|x| x.0 == part).map(|x| x.1)}));
                 }
                 let last = paste_board(&mut s.map, parent, &board, how);
-                s.map.nodes[parent].folded = false;
+                spot.settle(&mut s.map);
                 s.sel = last;
                 return Ok(json!({"inserted": board.clips.len(), "id": last}));
             };
@@ -321,7 +372,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             for sub in &subs {
                 last = graft(&mut s.map, parent, sub, None);
             }
-            s.map.nodes[parent].folded = false;
+            spot.settle(&mut s.map);
             s.sel = last;
             Ok(json!({"inserted": subs.len(), "id": last}))
         }),
