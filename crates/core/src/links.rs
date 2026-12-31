@@ -6,6 +6,9 @@ use std::path::{Path, PathBuf};
 mod danger;
 pub use danger::{is_command_url, is_program};
 
+#[cfg(test)]
+mod pages_tests;
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum LinkTarget {
     /// Punkt der Map mit dieser Kennung (`#id`)
@@ -14,6 +17,25 @@ pub enum LinkTarget {
     Url(String),
     /// Datei oder Ordner, für das System
     File(PathBuf),
+}
+
+/// Seite und Punkt mit der Kennung `uid`: zuerst auf der Seite `own`, sonst auf der ersten, die sie hat.
+/// Auf einer kopierten Seite gibt es dieselbe Kennung noch einmal, dort ist der eigene Punkt gemeint.
+pub fn topic_on(pages: &[&Map], own: usize, uid: &str) -> Option<(usize, NodeId)> {
+    let on = |p: usize| Some((p, crate::slides::node_of(pages.get(p)?, uid)?));
+    on(own).or_else(|| (0..pages.len()).find_map(on))
+}
+
+/// Link des Punkts, wenn er aus der Map hinausführt: Manche Formate kennen keine Kennungen von Punkten,
+/// dort ginge ein Link auf einen anderen Punkt ins Leere.
+pub fn outside(n: &crate::model::Node) -> Option<&str> {
+    n.link.as_deref().filter(|l| !l.trim_start().starts_with('#'))
+}
+
+/// Seite und Punkt aller Ziele, zu denen ein Link dieser Seiten führt.
+pub fn goals(pages: &[&Map]) -> std::collections::HashSet<(usize, NodeId)> {
+    let links = pages.iter().enumerate().flat_map(|(i, m)| m.nodes.iter().filter(|n| n.alive).filter_map(move |n| Some((i, n.link.as_deref()?.trim().strip_prefix('#')?))));
+    links.filter_map(|(i, uid)| topic_on(pages, i, uid)).collect()
 }
 
 /// Endungen, die nach Datei aussehen und keine Adresse im Netz sind („Bericht.pdf“).

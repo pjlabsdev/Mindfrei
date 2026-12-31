@@ -8,6 +8,17 @@ pub(super) const ID: &str = "view.back";
 const KEPT: usize = 50;
 pub(super) const NOWHERE: &str = "Hier ist noch kein Link gefolgt worden";
 
+/// So steht der Link `l` da: die Adresse, oder der Name des Punkts, zu dem er führt, auf einer anderen
+/// Seite mit deren Namen.
+pub(super) fn shown(map: &Map, l: &str) -> String {
+    let Some(uid) = l.trim().strip_prefix('#') else { return l.to_string() };
+    let name = map.topic_by_uid(uid).and_then(|(page, t)| {
+        let name = map.page(page)?.nodes[t].text.lines().next().unwrap_or("").to_string();
+        Some(if page == map.page_index { name } else { format!("{name} ({})", map.page_titles().get(page)?) })
+    });
+    format!("→ {}", name.unwrap_or_else(|| crate::i18n::tr("(fehlt)").into()))
+}
+
 /// Stelle vor einem Sprung.
 struct Place {
     document: u32,
@@ -85,6 +96,22 @@ impl Mindfrei {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Wo ein Link im Wortlaut steht, steht der Name des Ziels statt seiner Kennung.
+    #[test]
+    fn a_link_shows_the_name_of_its_goal() {
+        let mut m = Map::new("Mitte");
+        let to = m.add_child(0, "Ziel\nzweite Zeile");
+        let here = m.ensure_uid(to);
+        let mut other = Map::new("Zwei");
+        let far = other.add_child(0, "Fern");
+        let far = other.ensure_uid(far);
+        m.pages.push(mindfrei_core::model::Page { title: "Zweite".into(), map: other });
+        assert_eq!(shown(&m, &format!("#{here}")), "→ Ziel");
+        assert_eq!(shown(&m, &format!("#{far}")), "→ Fern (Zweite)");
+        assert_eq!(shown(&m, "#fort"), "→ (fehlt)");
+        assert_eq!(shown(&m, "https://example.org/#a"), "https://example.org/#a");
+    }
 
     #[test]
     fn back_leads_to_where_the_link_was() {

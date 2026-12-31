@@ -19,8 +19,9 @@ pub fn xmind_pages(pages: &[(String, &Map)]) -> R<Vec<u8>> {
 
 pub(super) fn xmind_inner(pages: &[(String, &Map)]) -> R<Vec<u8>> {
     let mut sheets = Vec::new();
-    for (k, (title, map)) in pages.iter().enumerate() {
-        sheets.push(xmind_sheet(map, title, k));
+    let maps: Vec<&Map> = pages.iter().map(|p| p.1).collect();
+    for (k, (title, _)) in pages.iter().enumerate() {
+        sheets.push(xmind_sheet(&maps, title, k));
     }
     let content = serde_json::Value::Array(sheets);
     let mut z = Zip::new();
@@ -44,12 +45,20 @@ fn picture_name(key: &str) -> Option<String> {
     Some(format!("resources/{:016x}.{}", crate::merge::hash(&[key.as_bytes()]), if ext == "jpeg" { "jpg" } else { ext }))
 }
 
+/// Vorsatz der Kennungen auf dem Blatt `k`.
+fn prefix(k: usize) -> String {
+    if k == 0 { String::new() } else { format!("p{k}-") }
+}
+
 /// Ein XMind-Blatt; `k` macht die Kennungen über alle Blätter eindeutig.
-pub(super) fn xmind_sheet(map: &Map, title: &str, k: usize) -> serde_json::Value {
+pub(super) fn xmind_sheet(maps: &[&Map], title: &str, k: usize) -> serde_json::Value {
+    let map = maps[k];
     let mut counter = 0u32;
-    let pre = if k == 0 { String::new() } else { format!("p{k}-") };
+    let pre = prefix(k);
+    let maps = (maps, k);
     let tid = |id: NodeId| format!("mindfrei-{pre}{id}");
-    fn topic(map: &Map, id: NodeId, counter: &mut u32) -> serde_json::Value {
+    fn topic((maps, k): (&[&Map], usize), id: NodeId, counter: &mut u32) -> serde_json::Value {
+        let map = maps[k];
         *counter += 1;
         let n = &map.nodes[id];
         let mut t = serde_json::json!({"id": format!("mindfrei-{id}"), "class": "topic", "title": n.text});
@@ -98,9 +107,9 @@ pub(super) fn xmind_sheet(map: &Map, title: &str, k: usize) -> serde_json::Value
             t["notes"] = serde_json::json!({"plain": {"content": note}});
         }
         if let Some(l) = &n.link {
-            // Link auf einen anderen Punkt derselben Mindmap
-            let inner = l.strip_prefix('#').and_then(|uid| map.nodes.iter().position(|n| n.alive && n.uid == uid));
-            t["href"] = inner.map_or_else(|| serde_json::json!(l), |to| serde_json::json!(format!("xmind:#mindfrei-{to}")));
+            // Link auf einen anderen Punkt, auch auf einem anderen Blatt
+            let inner = l.strip_prefix('#').and_then(|uid| crate::links::topic_on(maps, k, uid));
+            t["href"] = inner.map_or_else(|| serde_json::json!(l), |(page, to)| serde_json::json!(format!("xmind:#mindfrei-{}{to}", prefix(page))));
         }
         if let Some(name) = n.image.as_deref().and_then(picture_name) {
             t["image"] = serde_json::json!({"src": format!("xap:{name}")});
@@ -116,8 +125,8 @@ pub(super) fn xmind_sheet(map: &Map, title: &str, k: usize) -> serde_json::Value
         if !tags.is_empty() {
             t["labels"] = serde_json::json!(tags);
         }
-        let attached: Vec<_> = n.children.iter().filter(|&&c| map.nodes[c].free.is_none()).map(|&c| crate::model::deep(|| topic(map, c, counter))).collect();
-        let detached: Vec<_> = n.children.iter().filter(|&&c| map.nodes[c].free.is_some()).map(|&c| crate::model::deep(|| topic(map, c, counter))).collect();
+        let attached: Vec<_> = n.children.iter().filter(|&&c| map.nodes[c].free.is_none()).map(|&c| crate::model::deep(|| topic((maps, k), c, counter))).collect();
+        let detached: Vec<_> = n.children.iter().filter(|&&c| map.nodes[c].free.is_some()).map(|&c| crate::model::deep(|| topic((maps, k), c, counter))).collect();
         if let Some(sm) = n.summary.as_deref().filter(|_| !attached.is_empty()) {
             let sid = format!("mindfrei-summary-{id}");
             t["summaries"] = serde_json::json!([{"id": format!("mindfrei-sum-{id}"), "range": format!("(0,{})", attached.len() - 1), "topicId": sid}]);
@@ -137,7 +146,7 @@ pub(super) fn xmind_sheet(map: &Map, title: &str, k: usize) -> serde_json::Value
         }
         t
     }
-    let mut root = topic(map, map.root, &mut counter);
+    let mut root = topic(maps, map.root, &mut counter);
     if k > 0 {
         prefix_ids(&mut root, &pre);
     }
@@ -175,9 +184,6 @@ pub(super) fn prefix_ids(v: &mut serde_json::Value, pre: &str) {
                     if let Some(s) = o.get(key).and_then(|x| x.as_str()).and_then(|s| s.strip_prefix("mindfrei-")).map(|r| format!("mindfrei-{pre}{r}")) {
                         o.insert(key.into(), serde_json::json!(s));
                     }
-                }
-                if let Some(to) = o.get("href").and_then(|x| x.as_str()).and_then(|s| s.strip_prefix("xmind:#mindfrei-")).map(|r| format!("xmind:#mindfrei-{pre}{r}")) {
-                    o.insert("href".into(), serde_json::json!(to));
                 }
                 stack.extend(o.values_mut());
             }

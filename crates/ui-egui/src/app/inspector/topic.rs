@@ -97,9 +97,8 @@ impl Mindfrei {
         });
         if self.link_pick.is_some() {
             ui.small(tr("Ziel anklicken …"));
-        } else if let Some(uid) = self.s.map.nodes[id].link.as_deref().and_then(|l| l.strip_prefix('#')) {
-            let name = self.s.map.nodes.iter().find(|x| x.alive && x.uid == uid).map(|x| x.text.lines().next().unwrap_or("").to_string());
-            ui.small(format!("→ {}", name.unwrap_or_else(|| tr("(fehlt)").into())));
+        } else if let Some(l) = self.s.map.nodes[id].link.as_deref().filter(|l| l.starts_with('#')) {
+            ui.small(link_back::shown(&self.s.map, l));
         }
     }
 

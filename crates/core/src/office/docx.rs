@@ -22,8 +22,9 @@ struct Writer<'a> {
     map: &'a Map,
     /// Nummer der Seite: Kennungen von Punkten gelten nur je Seite
     page: usize,
-    /// Kennungen der Punkte, auf die ein Link der Seite führt
-    targets: HashSet<&'a str>,
+    pages: &'a [&'a Map],
+    /// Seite und Punkt, auf die ein Link oder eine Beziehung führt
+    targets: HashSet<(usize, NodeId)>,
     body: String,
     /// Einzug der Absätze unter einem Punkt: unter Listenpunkten so weit wie deren Text
     under: usize,
@@ -58,7 +59,7 @@ impl<'a> Writer<'a> {
         let n = &self.map.nodes[id];
         let (from, to) = comments::anchors(&mut self.comments, self.map.threads(id));
         self.body.push_str(&format!("<w:p><w:pPr>{ppr}</w:pPr>"));
-        if self.targets.contains(n.uid.as_str()) {
+        if self.targets.contains(&(self.page, id)) {
             self.marks += 1;
             self.body.push_str(&format!("<w:bookmarkStart w:id=\"{0}\" w:name=\"{1}\"/><w:bookmarkEnd w:id=\"{0}\"/>", self.marks, mark(self.page, &n.uid)));
         }
@@ -71,8 +72,8 @@ impl<'a> Writer<'a> {
     /// Eine Adresse, die Word nicht annähme, bleibt einfacher Text.
     fn link(&mut self, l: &str) {
         let (at, text) = match crate::links::resolve(l, None) {
-            Some(LinkTarget::Topic(uid)) => match self.map.nodes.iter().find(|n| n.alive && !uid.is_empty() && n.uid == uid) {
-                Some(n) => (format!("w:anchor=\"{}\"", mark(self.page, &uid)), one_line(&n.text)),
+            Some(LinkTarget::Topic(uid)) => match crate::links::topic_on(self.pages, self.page, &uid) {
+                Some((page, id)) => (format!("w:anchor=\"{}\"", mark(page, &uid)), one_line(&self.pages[page].nodes[id].text)),
                 // das Ziel gibt es nicht mehr oder es steht nicht in diesem Dokument
                 None => return,
             },
@@ -164,22 +165,29 @@ fn link_run(text: &str) -> String {
 /// Name der Textmarke eines Punkts: höchstens 40 Buchstaben, Ziffern und Unterstriche, wie Word es verlangt.
 fn mark(page: usize, uid: &str) -> String {
     let name: String = uid.chars().map(|c| if c.is_ascii_alphanumeric() { c } else { '_' }).collect();
-    format!("p{page}_{}", &name[..name.len().min(30)])
+    format!("p{}_{}", page + 1, &name[..name.len().min(30)])
+}
+
+/// Punkte aller Seiten, die eine Textmarke brauchen.
+fn targets(maps: &[&Map]) -> HashSet<(usize, NodeId)> {
+    let mut out = crate::links::goals(maps);
+    for (i, map) in maps.iter().enumerate() {
+        out.extend(map.arrows.iter().filter(|a| map.nodes.get(a.to).is_some_and(|n| !n.uid.is_empty())).map(|a| (i, a.to)));
+    }
+    out
 }
 
 /// Word mit mehreren Seiten: jede Seite beginnt auf einer neuen Druckseite mit ihrem Titel.
 pub fn docx_pages(maps: &[&Map]) -> R<Vec<u8>> {
     let empty = Map::new("");
     let first = maps.first().copied().unwrap_or(&empty);
-    let mut w = Writer { map: first, page: 0, targets: HashSet::new(), body: String::new(), under: 0, pics: Vec::new(), links: Vec::new(), marks: 0, comments: Vec::new(), relations: Relations::new() };
+    let mut w = Writer { map: first, page: 0, pages: maps, targets: targets(maps), body: String::new(), under: 0, pics: Vec::new(), links: Vec::new(), marks: 0, comments: Vec::new(), relations: Relations::new() };
     for (i, &map) in maps.iter().enumerate() {
         if i > 0 {
             w.body.push_str("<w:p><w:r><w:br w:type=\"page\"/></w:r></w:p>");
         }
-        (w.map, w.page) = (map, i + 1);
-        w.targets = map.nodes.iter().filter(|n| n.alive).filter_map(|n| n.link.as_deref()?.trim().strip_prefix('#')).collect();
+        (w.map, w.page) = (map, i);
         w.relations = relations(map);
-        w.targets.extend(map.arrows.iter().filter_map(|a| map.nodes.get(a.to)).map(|n| n.uid.as_str()).filter(|u| !u.is_empty()));
         w.topic(map.root, ("<w:pStyle w:val=\"Title\"/>", SIZES[0]), &task(&map.nodes[map.root]));
         w.under = 0;
         w.below(map.root);

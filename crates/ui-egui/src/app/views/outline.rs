@@ -199,7 +199,7 @@ impl Mindfrei {
                             end = end.max(r.right());
                         }
                         if let Some(l) = &n.link {
-                            let lr = p.text(pos2(mx, cy), Align2::LEFT_CENTER, l, FontId::proportional(11.0), t.link);
+                            let lr = p.text(pos2(mx, cy), Align2::LEFT_CENTER, link_back::shown(&self.s.map, l), FontId::proportional(11.0), t.link);
                             end = end.max(lr.right());
                             let lr = lr.intersect(row);
                             // Klick auf die Adresse öffnet den Link
@@ -229,6 +229,7 @@ impl Mindfrei {
                     if let Some(pv) = &mut self.paper {
                         let r = Rect::from_min_max(pos2(row.left() + 14.0, row.top()), pos2(end + 6.0, row.bottom()));
                         pv.area = Some(pv.area.map_or(r, |a| a.union(r)));
+                        pv.spots.push((id, r));
                     }
                     if resp.secondary_clicked() && !editing {
                         self.commit_edit();

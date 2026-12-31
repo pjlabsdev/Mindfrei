@@ -995,7 +995,7 @@ impl Mindfrei {
                             tip.push_str("\n\n");
                         }
                         let how = if self.beh.link_mark_opens { "(Klick auf das Link-Zeichen oder Alt-Klick öffnet den Link)" } else { "(Alt-Klick öffnet den Link)" };
-                        tip.push_str(&format!("{l}\n{}", crate::i18n::tr(how)));
+                        tip.push_str(&format!("{}\n{}", link_back::shown(&self.s.map, l), crate::i18n::tr(how)));
                     }
                     resp.clone().on_hover_text_at_pointer(tip);
                 }

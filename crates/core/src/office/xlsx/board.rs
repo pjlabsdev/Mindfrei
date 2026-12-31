@@ -104,7 +104,7 @@ pub(super) fn cards(book: &mut Book, map: &Map, plan: Option<&Plan>) -> R<Sheet>
             s.text(book, r, 7, &n.tags().join(", "), &top);
             s.text(book, r, 8, &below(map, id), &top);
             s.text(book, r, 9, &n.note, &top);
-            list::put_link(&mut s, book, r, 10, n, &top);
+            list::put_link(&mut s, book, (r, 10), (map, n, &relations.rows), &top);
             s.text(book, r, 11, &rest(n), &top);
             relations.put(&mut s, book, (r, head.len()), id, &top);
         }

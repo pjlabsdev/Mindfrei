@@ -126,8 +126,9 @@ fn tasks(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 
 fn properties(app: &Mindfrei, ui: &mut Ui, k: &Tok) {
     let m = &app.s.map;
-    let ids = m.preorder();
-    let count = |f: &dyn Fn(&crate::model::Node) -> bool| ids.iter().filter(|&&i| f(&m.nodes[i])).count().to_string();
+    // die Datei als Ganzes, also alle Seiten
+    let pages: Vec<(&crate::model::Map, Vec<NodeId>)> = m.page_range(true).filter_map(|j| m.page(j)).map(|p| (p, p.preorder())).collect();
+    let count = |f: &dyn Fn(&crate::model::Node) -> bool| pages.iter().map(|(p, ids)| ids.iter().filter(|&&i| f(&p.nodes[i])).count()).sum::<usize>().to_string();
     let meta = app.s.path.as_ref().and_then(|p| std::fs::metadata(p).ok());
     let doc = mindfrei_core::props::DocProps::of(m);
     let mut rows = vec![("Titel", mindfrei_core::props::DocProps::title_of(m))];
@@ -143,10 +144,10 @@ fn properties(app: &Mindfrei, ui: &mut Ui, k: &Tok) {
         ("Zustand", tr(save_state(app.s.path.is_some(), app.s.dirty)).to_string()),
         ("Schutz", tr(if app.s.password.is_some() { "mit Kennwort verschlüsselt" } else if app.s.read_only { "schreibgeschützt geöffnet" } else if mindfrei_core::props::is_guarded(m) { "Kennwort zum Ändern" } else { "kein Kennwort" }).to_string()),
         ("Seiten", m.page_count().to_string()),
-        ("Punkte", ids.len().to_string()),
-        ("Hauptäste", m.nodes[m.root].children.len().to_string()),
-        ("Tiefste Ebene", ids.iter().map(|&i| m.depth(i)).max().unwrap_or(0).to_string()),
-        ("Wörter", m.count_words(&ids, true).words.to_string()),
+        ("Punkte", count(&|_| true)),
+        ("Hauptäste", pages.iter().map(|(p, _)| p.nodes[p.root].children.len()).sum::<usize>().to_string()),
+        ("Tiefste Ebene", pages.iter().map(|(p, _)| p.max_depth()).max().unwrap_or(0).to_string()),
+        ("Wörter", m.count_all_pages(true).words.to_string()),
         ("Notizen", count(&|n| !n.note.is_empty())),
         ("Links", count(&|n| n.link.is_some())),
         ("Markierte Punkte", count(&|n| n.background.is_some() && !crate::theme::is_no_color(n.background.as_deref()))),
@@ -167,6 +168,21 @@ mod tests {
         assert_eq!(save_state(false, false), "keine Änderungen");
         assert_eq!(save_state(true, false), "gespeichert");
         assert_eq!((save_state(false, true), save_state(true, true)), ("ungespeicherte Änderungen", "ungespeicherte Änderungen"));
+    }
+
+    /// Die Zahlen gelten der Datei, nicht nur der offenen Seite.
+    #[test]
+    fn figures_cover_all_pages() {
+        let mut p = crate::app::buttons::Probe::new(0);
+        p.app.s = Session::new(Map::new("Mitte"));
+        for title in ["Keller", "Dach"] {
+            p.app.exec("page.add", json!({"title": title}));
+            p.app.exec("node.addChild", json!({"id": 0, "text": "zwei Wörter"}));
+        }
+        p.app.backstage = Some(super::super::Page::Info);
+        let all: Vec<String> = p.frames(vec![], 6).1.into_iter().map(|t| t.1).collect();
+        let at = |name: &str| all.iter().rposition(|t| t == name).map(|i| all[i + 1].clone()).unwrap_or_default();
+        assert_eq!(["Seiten", "Punkte", "Hauptäste", "Tiefste Ebene", "Wörter"].map(at), ["3", "5", "2", "1", "7"]);
     }
 
     #[test]

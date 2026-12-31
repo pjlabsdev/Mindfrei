@@ -126,6 +126,12 @@ fn wiki(t: &str) -> String {
     out + rest
 }
 
+/// Sprungziel `<a id="…"></a>` vor dem Text, auf das ein Link im Dokument zeigt, und der Rest.
+fn goal(raw: &str) -> (String, &str) {
+    let found = raw.trim_start().strip_prefix("<a id=\"").and_then(|r| r.split_once("\"></a>")).filter(|(id, _)| !id.is_empty() && !id.contains(['"', '<', '>']));
+    found.map_or_else(|| (String::new(), raw), |(id, rest)| (id.to_string(), rest))
+}
+
 /// Text eines Markdown-Punkts: Fett, Kursiv, Durchgestrichen und Link übernehmen, wenn sie für
 /// den ganzen Punkt gelten.
 pub(super) fn md_inline(raw: &str) -> (String, bool, bool, bool, Option<String>) {
@@ -274,8 +280,10 @@ pub fn markdown(text: &str, title: &str) -> Map {
         n.push_str(l);
     };
     let apply = |m: &mut Map, id: crate::model::NodeId, raw: &str| {
+        let (uid, raw) = goal(raw);
         let (t, b, i, st, link) = md_inline(raw);
         let n = &mut m.nodes[id];
+        n.uid = uid;
         n.text = t;
         n.bold = b;
         n.italic = i;

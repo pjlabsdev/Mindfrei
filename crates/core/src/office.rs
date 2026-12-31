@@ -20,7 +20,7 @@ pub(crate) use language::{date, known, language, word};
 pub use language::{set_language, set_words, Words, NAMES};
 pub use pptx::*;
 pub use xlsx::*;
-pub(crate) use xlsx::web_link;
+pub use xlsx::web_link;
 pub use xmind_out::*;
 
 type R<T> = Result<T, String>;
@@ -144,7 +144,7 @@ pub fn mmap(map: &Map) -> R<Vec<u8>> {
             }
             out.push_str("</ap:Icons></ap:IconsGroup>");
         }
-        if let Some(l) = &n.link {
+        if let Some(l) = crate::links::outside(n) {
             out.push_str(&format!("<ap:Hyperlink Url=\"{}\"/>", x(l)));
         }
         let note = crate::carry::note(n, &crate::model::TASK_KEYS);

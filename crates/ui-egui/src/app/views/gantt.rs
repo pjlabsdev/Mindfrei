@@ -354,7 +354,11 @@ impl Mindfrei {
         let mut job = egui::text::LayoutJob::simple_singleline(name, FontId::new(13.0, family(r.summary || draw::is_bold(&self.s.map, r.id, self.s.map.depth(r.id)))), color);
         job.wrap = egui::text::TextWrapping::truncate_at_width(name_w - if self.paper.is_some() { 60.0 } else { 50.0 } - indent);
         let g = p.layout_job(job);
-        p.galley(pos2(x, y - g.size().y / 2.0), g, color);
+        let at = pos2(x, y - g.size().y / 2.0);
+        if let Some(pv) = &mut self.paper {
+            pv.spots.push((r.id, Rect::from_min_size(at, g.size())));
+        }
+        p.galley(at, g, color);
         None
     }
 

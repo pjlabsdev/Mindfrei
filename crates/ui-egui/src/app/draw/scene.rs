@@ -307,7 +307,7 @@ impl Scene<'_> {
         for p in self.layout.placed.iter().filter(|p| part.has(p.id)) {
             if self.map.nodes[p.id].callout.is_some() {
                 #[cfg(not(target_arch = "wasm32"))]
-                pen.raw(&crate::app::pdf_tags::node(p.id, true));
+                pen.raw(&crate::app::pdf_tags::node(self.map, p.id, self.callout_rect(p).unwrap_or(Rect::NOTHING), true));
                 pen.fade(self.show.seen(p.id));
                 self.callout(pen, p);
                 #[cfg(not(target_arch = "wasm32"))]

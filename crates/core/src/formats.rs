@@ -12,14 +12,25 @@ fn lines(s: &str) -> String {
 }
 
 /// Alles, was am Punkt hängt: Notiz, Link, Formel, Tabelle, Aufgabe, Kommentare …
-fn details(map: &Map, id: NodeId, to: &crate::office::Leaving, out: &mut String) {
+fn details((maps, page): (&[&Map], usize), id: NodeId, to: &crate::office::Leaving, out: &mut String) {
+    let map = maps[page];
     let n = &map.nodes[id];
     if !n.note.is_empty() {
         out.push_str(&format!("<br/><i>{}</i>", lines(&n.note)));
     }
     if let Some(l) = n.link.as_deref().and_then(crate::export::href) {
-        let l = crate::mm::escape(&l);
-        out.push_str(&format!("<br/><a href=\"{l}\">{l}</a>"));
+        match l.strip_prefix('#') {
+            // Notizen kennen keine Sprungziele: Der Name des Punkts sagt, was gemeint ist
+            Some(uid) => {
+                if let Some((p, t)) = crate::links::topic_on(maps, page, uid) {
+                    out.push_str(&format!("<br/>→ {}", lines(&maps[p].nodes[t].text)));
+                }
+            }
+            None => {
+                let l = crate::mm::escape(&l);
+                out.push_str(&format!("<br/><a href=\"{l}\">{l}</a>"));
+            }
+        }
     }
     if let Some(f) = &n.formula {
         out.push_str(&format!("<br/>{}", lines(&crate::formula::to_text(f))));
@@ -39,7 +50,8 @@ fn details(map: &Map, id: NodeId, to: &crate::office::Leaving, out: &mut String)
 
 /// Mehrere Seiten: je Seite eine Notiz in derselben Exportdatei.
 pub fn to_enex_pages(maps: &[&Map]) -> String {
-    fn list(map: &Map, id: NodeId, to: &crate::office::Leaving, out: &mut String) {
+    fn list((maps, page): (&[&Map], usize), id: NodeId, to: &crate::office::Leaving, out: &mut String) {
+        let map = maps[page];
         let kids = &map.nodes[id].children;
         if kids.is_empty() {
             return;
@@ -48,19 +60,19 @@ pub fn to_enex_pages(maps: &[&Map]) -> String {
         for &c in kids {
             out.push_str("<li>");
             out.push_str(&lines(&map.nodes[c].text));
-            details(map, c, to, out);
-            crate::model::deep(|| list(map, c, to, out));
+            details((maps, page), c, to, out);
+            crate::model::deep(|| list((maps, page), c, to, out));
             out.push_str("</li>");
         }
         out.push_str("</ul>");
     }
     let mut notes = String::new();
-    for map in maps {
+    for (page, map) in maps.iter().enumerate() {
         let title = &map.nodes[map.root].text;
         let mut body = String::new();
         let to = crate::office::leaving(map);
-        details(map, map.root, &to, &mut body);
-        list(map, map.root, &to, &mut body);
+        details((maps, page), map.root, &to, &mut body);
+        list((maps, page), map.root, &to, &mut body);
         let content = format!(
             "<?xml version=\"1.0\" encoding=\"UTF-8\"?><!DOCTYPE en-note SYSTEM \"http://xml.evernote.com/pub/enml2.dtd\"><en-note><h1>{}</h1>{body}</en-note>",
             crate::mm::escape(title)

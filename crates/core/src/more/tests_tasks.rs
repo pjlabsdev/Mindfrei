@@ -100,14 +100,14 @@ fn pages_share_one_calendar_and_one_table() {
         s.map
     };
     let (a, b, other) = (page("Plan"), page("Plan"), page("Anderer"));
-    let cal = ics(&[&a, &b]);
+    let cal = ics(&[&a, &b], 0);
     assert_eq!(cal.matches("BEGIN:VCALENDAR").count(), 1);
     assert_eq!(cal.matches("DTSTAMP:").count(), 2);
     assert!(cal.lines().all(|l| l.len() <= 75), "{cal}");
     let uids = |c: &str| c.replace("\r\n ", "").lines().filter(|l| l.starts_with("UID:")).map(String::from).collect::<Vec<_>>();
-    let (own, foreign) = (uids(&cal), uids(&ics(&[&other])));
+    let (own, foreign) = (uids(&cal), uids(&ics(&[&other], 0)));
     assert!(own[0] != own[1] && !own.contains(&foreign[0]));
-    assert_eq!(uids(&ics(&[&a])), own[..1], "beim nächsten Export dieselbe Kennung");
+    assert_eq!(uids(&ics(&[&a], 0)), own[..1], "beim nächsten Export dieselbe Kennung");
     let csv = tasks_csv(&[&a, &b]);
     assert_eq!((csv.matches('\u{feff}').count(), csv.matches("Thema;").count(), csv.lines().count()), (1, 1, 3));
 }
@@ -117,7 +117,7 @@ fn pages_share_one_calendar_and_one_table() {
 fn a_task_with_only_a_start_is_an_appointment() {
     let mut m = Map::new("Plan");
     m.nodes[m.root].set_attr(crate::model::TASK_START, Some("2026-12-31"));
-    let cal = ics(&[&m]);
+    let cal = ics(&[&m], 0);
     assert!(cal.contains("DTSTART;VALUE=DATE:20261231\r\n") && cal.contains("DTEND;VALUE=DATE:20270101\r\n"), "{cal}");
 }
 
@@ -127,7 +127,7 @@ fn swapped_dates_still_make_an_appointment() {
     let mut m = Map::new("Plan");
     m.nodes[m.root].set_attr(crate::model::TASK_START, Some("2026-12-31"));
     m.nodes[m.root].set_attr(crate::model::TASK_END, Some("2026-12-28"));
-    let cal = ics(&[&m]);
+    let cal = ics(&[&m], 0);
     assert!(cal.contains("DTSTART;VALUE=DATE:20261228\r\n") && cal.contains("DTEND;VALUE=DATE:20270101\r\n"), "{cal}");
 }
 

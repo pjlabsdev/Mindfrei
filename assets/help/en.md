@@ -640,7 +640,7 @@ If the cloud created a conflicted copy, Mindfrei offers to merge it. If **AutoSa
 
 **File › Export** saves the map in other formats:
 
-- **PDF:** vector PDF in the chosen paper size, with title block; layout, colors, fonts and images are kept. Headings, levels and alt texts stay readable for screen readers.
+- **PDF:** vector PDF in the chosen paper size, with title block; layout, colors, fonts and images are kept. Headings, levels and alt texts stay readable for screen readers. Links stay clickable: they open the address or jump to the linked topic.
 - **Images:** PNG (sharp, with transparency), JPEG, SVG (scales to any size), WebP, TIFF, BMP, GIF, EPS and PostScript.
 - **Office:** Word (outline with headings, notes and tasks), Excel (list of all topics, every table on its own sheet, Gantt chart with bars that follow the dates, or Kanban board), PowerPoint (title slide, picture of the map, one slide per main branch or your own slides). Bold, italic, lines, colors, font and size that you gave a topic also appear in Word, PowerPoint, Excel and on the HTML page. Labels that Mindfrei adds itself (for example “Owner”) appear in Word, Excel and HTML in the language of the interface; the text is proofed in the language of the spell checker.
 - **Other mind-map programs:** XMind, MindManager, Freeplane/FreeMind, KityMinder. With XMind and MindManager, bold, italic, lines, colors, font and size of the topics come along. Anything a format does not support, such as callouts, comments or tables, is placed in the note under “Weitere Angaben:”. When you open the file in Mindfrei, it goes back where it belongs.
