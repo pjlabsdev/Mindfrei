@@ -57,7 +57,7 @@ fn damage_inside(r: &mut R, zipped: &[u8]) -> Option<Vec<u8>> {
 fn damaged_files_do_not_crash() {
     let dir = std::env::temp_dir().join(format!("mindfrei-fuzz-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let mut s = sample();
+    let mut s = commands::settled(0);
     let mut files = Vec::new();
     for ext in ["mm", "opml", "md", "txt", "html", "docx", "xmind", "mmap", "json", "km"] {
         let path = dir.join(format!("heil.{ext}"));
@@ -152,7 +152,7 @@ fn odd_maps_export_to_valid_files() {
     let from = setting("FUZZ_SEED", 1);
     for seed in from..from + setting("FUZZ_COUNT", 12) {
         let mut r = R(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1);
-        let mut s = sample();
+        let mut s = commands::settled(seed);
         s.execute("page.add", json!({"title": r.of(&odd), "copy": true})).unwrap();
         for id in s.map.preorder() {
             for _ in 0..r.u(4) {

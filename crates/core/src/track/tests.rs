@@ -357,3 +357,19 @@ fn random_edits_can_always_be_undone_by_rejecting() {
         assert!(!accepted.has_changes() && accepted.preorder().iter().all(|&i| accepted.nodes[i].alive));
     }
 }
+
+/// Schon Gelöschtes zusammenzuführen ist kein Schritt: Der Stand gilt weiter als derselbe.
+#[test]
+fn what_changes_nothing_counts_as_no_step() {
+    let mut m = Map::new("Mitte");
+    let (a, b) = (m.add_child(0, "A"), m.add_child(0, "B"));
+    let mut s = Session::new(m);
+    s.execute("track.set", json!({"on": true})).unwrap();
+    s.execute("node.delete", json!({"id": b})).unwrap();
+    s.execute("node.delete", json!({"id": a})).unwrap();
+    let (before, map) = (s.revision(), s.map.clone());
+    s.execute("node.mergeDuplicates", json!({"ids": [a, b]})).unwrap();
+    assert!(s.revision() == before && s.map == map);
+    s.execute("edit.undo", json!({})).unwrap();
+    assert!(!s.map.marked_deleted(a));
+}

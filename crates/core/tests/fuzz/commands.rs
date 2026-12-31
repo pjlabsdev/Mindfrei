@@ -36,6 +36,7 @@ fn point(r: &mut R, id: &str, s: &Session) -> usize {
         match id.split('.').next() {
             Some("table") => n.table.is_some(),
             Some("image") => n.image.is_some(),
+            Some("track") => !n.changes.is_empty(),
             _ => id.starts_with("node.comment") && n.has_comments(),
         }
     }).collect();
@@ -99,6 +100,54 @@ fn touches_disk(id: &str, params: &str) -> bool {
     store.iter().any(|p| id.starts_with(p)) || ["xport", "mport", "save", "ompress"].iter().any(|w| id.contains(w)) || params.contains("atei")
 }
 
+/// Darf der Befehl mehr als die offene Seite ändern? Quellen gelten wie in Word dem ganzen Dokument.
+fn other_pages(id: &str, p: &Value) -> bool {
+    ["page.", "edit.", "source."].iter().any(|x| id.starts_with(x)) || p.get("allPages").and_then(Value::as_bool) == Some(true) || p.get("page").is_some() || matches!(id, "track.acceptAll" | "track.rejectAll")
+}
+
+/// Wie `sample`, dazu eine zweite Seite mit eigenem Inhalt und in jedem zweiten Lauf, was viele Befehle
+/// erst voraussetzen: Quellen, eine gespeicherte Ansicht, Regeln, Summen, freie Themen, offene Änderungen.
+fn paged(seed: u64) -> Session {
+    let mut s = sample();
+    if seed % 2 == 0 {
+        let a = s.map.nodes[s.map.root].children.clone();
+        let free: Vec<Value> = ["Frei 1", "Frei 2", "Frei 3"].iter().map(|t| s.execute("node.addChild", json!({"id": 0, "text": t})).unwrap()["id"].clone()).collect();
+        for (i, id) in free.iter().enumerate() {
+            s.execute("node.float", json!({"id": id, "x": 40.0 * i as f64, "y": 300.0})).unwrap();
+        }
+        for (id, p) in [
+            ("source.add", json!({"title": "Buch", "authors": ["Muster, Max"], "year": "2020"})),
+            ("filter.set", json!({"tags": ["neu"]})),
+            ("view.save", json!({"name": "neu"})),
+            ("rules.add", json!({"name": "neu", "when": {"tags": ["neu"]}, "look": {"fill": "#ffcc00"}})),
+            ("sums.set", json!({"sums": [{"name": "", "how": "sum"}]})),
+            ("node.set", json!({"id": a[3], "text": "Erste Zeile\nZweite Zeile\nMiete 800 €"})),
+            ("node.boundary", json!({"id": a[0]})),
+            ("node.summary", json!({"id": a[1], "text": "Kurz"})),
+            ("track.set", json!({"on": true})),
+            ("node.set", json!({"id": a[2], "text": "geändert"})),
+            ("node.addChild", json!({"id": a[2], "text": "eingefügt"})),
+            ("node.font", json!({"id": a[0], "bold": true, "italic": true})),
+            ("node.delete", json!({"id": s.map.nodes[a[1]].children[0]})),
+            ("node.reparent", json!({"id": s.map.nodes[a[1]].children[1], "parent": a[3]})),
+        ] {
+            s.execute(id, p).unwrap_or_else(|e| panic!("{id}: {e}"));
+        }
+    }
+    s.execute("page.add", json!({"copy": true, "title": "Zweite"})).unwrap();
+    s.execute("page.switch", json!({"index": 0})).unwrap();
+    s
+}
+
+/// Wie `paged`, aber ohne offene Änderungen: Ausgaben lassen Gelöschtes weg, auch wenn es noch vermerkt ist.
+pub(super) fn settled(seed: u64) -> Session {
+    let mut s = paged(seed);
+    let _ = s.execute("track.acceptAll", json!({}));
+    s.execute("track.set", json!({"on": false})).unwrap();
+    s.dirty = false;
+    s
+}
+
 /// Schreibt eine kleine Liste auf den Datenträger: Wie lange das dauert, liegt am Rechner.
 fn keeps_a_list(id: &str) -> bool {
     matches!(id, "autocorrect.add" | "autocorrect.remove")
@@ -136,7 +185,7 @@ fn commands_survive_their_own_parameters() {
     let from = setting("FUZZ_SEED", 1);
     for seed in from..from + setting("FUZZ_COUNT", 12) {
         let mut r = R(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1);
-        let mut s = sample();
+        let mut s = paged(seed);
         for step in 0..250 {
             let (id, p) = any_step(&mut r, &specs, &s);
             let short = |p: &Value| p.to_string().chars().take(400).collect::<String>();
@@ -167,6 +216,15 @@ fn commands_survive_their_own_parameters() {
             if s.revision() == undo && s.map == before {
                 continue;
             }
+            // was einem Punkt oder der Map gilt, bleibt auf der offenen Seite
+            let place = |m: &mindfrei_core::model::Map| (m.page_index, m.pages.len());
+            if place(&before) == place(&s.map) && !other_pages(id, &p) {
+                for (old, new) in before.pages.iter().zip(&s.map.pages) {
+                    if old.map != new.map {
+                        note("ändert eine andere Seite".into());
+                    }
+                }
+            }
             // Rückgängig führt genau zurück, Wiederholen genau wieder hin
             if s.revision() != undo && !id.starts_with("edit.") {
                 let after = s.map.clone();
@@ -184,12 +242,12 @@ fn commands_survive_their_own_parameters() {
                     if again != text {
                         let at = again.lines().zip(text.lines()).find(|(a, b)| a != b);
                         note(format!("nach dem Speichern anders: {:.300} | {:.300}", at.map_or("", |l| l.1), at.map_or("", |l| l.0)));
-                        s = sample();
+                        s = paged(seed);
                     }
                 }
             }
             if step % 40 == 39 || s.map.nodes.len() > 400 {
-                s = sample();
+                s = paged(seed);
             }
         }
     }
