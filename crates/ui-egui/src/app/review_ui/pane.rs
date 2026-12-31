@@ -75,6 +75,11 @@ impl Mindfrei {
             self.review.results_closed = true;
         }
         ui.add_space(6.0);
+        if self.every_page_box(ui) {
+            // die Liste ist schon neu, die Zahl darüber erst im nächsten Bild
+            ui.ctx().request_repaint();
+        }
+        let n = if self.review.found.is_empty() { 0 } else { n.max(1) };
         if n == 0 {
             ui.label(RichText::new(tr("Keine Treffer. Gesucht wird in Texten, Tabellen, Notizen, Callouts, Kommentaren und Tags.")).color(k.dim));
             return;
@@ -82,8 +87,17 @@ impl Mindfrei {
         let mut pick = None;
         egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
             ui.spacing_mut().item_spacing.y = 2.0;
+            let (here, pages) = (self.s.map.page_index, self.s.map.page_count());
+            let titles = if pages > 1 && self.every_page { self.s.map.page_titles() } else { Vec::new() };
+            let mut above = None;
             for h in self.review.found.iter().take(MAX_ROWS) {
-                let Some(node) = self.s.map.nodes.get(h.id).filter(|n| n.alive) else { continue };
+                let Some((map, node)) = self.s.map.page(h.page).and_then(|m| Some((m, m.nodes.get(h.id).filter(|n| n.alive)?))) else { continue };
+                // über den Treffern jeder Seite steht ihr Name
+                if let Some(title) = titles.get(h.page).filter(|_| above != Some(h.page)) {
+                    ui.add_space(if above.is_some() { 8.0 } else { 0.0 });
+                    ui.label(RichText::new(tr_dyn(title)).size(12.0).strong().color(k.dim));
+                    above = Some(h.page);
+                }
                 let plain = TextFormat { font_id: FontId::proportional(13.0), color: k.text, ..Default::default() };
                 let mark = TextFormat { font_id: FontId::new(13.0, draw::ui_bold()), color: k.accent, ..Default::default() };
                 let dim = TextFormat { font_id: FontId::proportional(11.5), color: k.dim, ..Default::default() };
@@ -94,22 +108,22 @@ impl Mindfrei {
                 // darunter, wo es steht: im Text der Elternpunkt, sonst der Punkt selbst
                 let place = match field_name(&h.field) {
                     Some(name) => Some(format!("{name} · {}", first_line(&node.text))),
-                    None => node.parent.map(|p| first_line(&self.s.map.nodes[p].text)),
+                    None => node.parent.map(|p| first_line(&map.nodes[p].text)),
                 };
                 if let Some(p) = place {
                     job.append(&format!("\n{p}"), 0.0, dim);
                 }
-                if card(ui, k, h.id == self.s.sel && !self.no_topic(), job).means(|| trf("Treffer an Punkt {}", &[&h.id])).clicked() {
-                    pick = Some(h.id);
+                if card(ui, k, (h.page, h.id) == (here, self.s.sel) && !self.no_topic(), job).means(|| trf("Treffer an Punkt {}", &[&h.id])).clicked() {
+                    pick = Some((h.page, h.id));
                 }
             }
             if n > MAX_ROWS {
                 ui.label(RichText::new(trf("{} weitere Treffer", &[&(n - MAX_ROWS)])).color(k.dim));
             }
         });
-        if let Some(id) = pick {
-            self.hit_pos = self.hits.iter().position(|&h| h == id).map_or(0, |p| p + 1);
-            self.go_to(id);
+        if let Some(to) = pick {
+            self.hit_pos = self.review.stops.iter().position(|&s| s == to).map_or(0, |p| p + 1);
+            self.go_to_page(to.0, to.1);
         }
     }
 }

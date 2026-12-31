@@ -223,3 +223,25 @@ fn marked_cards_move_together() {
     b.frame(vec![button(end, false)]);
     assert_eq!((b.order(0), b.order(1), b.a.targets()), (vec![], vec![one, three, two], vec![two]));
 }
+
+/// Das Menü einer Spalte gilt wie das einer Karte der ganzen Auswahl und beginnt mit der Zwischenablage.
+#[test]
+fn the_column_menu_means_every_selected_column() {
+    let mut b = Board3::new();
+    b.a.pick_shown(b.cols[0]);
+    b.a.multi = [b.cols[1]].into();
+    let head = b.at("Fertig") + vec2(4.0, 6.0);
+    b.frame(vec![egui::Event::PointerMoved(head)]);
+    for pressed in [true, false] {
+        b.frame(vec![egui::Event::PointerButton { pos: head, button: egui::PointerButton::Secondary, pressed, modifiers: Modifiers::NONE }]);
+    }
+    for t in ["Ausschneiden", "Kopieren", "Einfügen"] {
+        b.at(t);
+    }
+    let del = b.at("2 Punkte löschen") + vec2(4.0, 6.0);
+    b.frame(vec![egui::Event::PointerMoved(del)]);
+    b.frame(vec![button(del, true)]);
+    b.frame(vec![button(del, false)]);
+    b.frame(vec![]);
+    assert!(b.cols.iter().all(|&c| !b.a.s.map.nodes[c].alive));
+}

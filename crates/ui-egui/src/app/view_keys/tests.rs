@@ -688,3 +688,13 @@ fn new_cards_are_seen_on_a_filtered_board() {
     r.a.insert_into_view("edit.paste", json!({"text": "Angebot 2"})).unwrap();
     assert_eq!(r.a.board.filter, "Angebot");
 }
+
+#[test]
+fn switches_of_the_gantt_chart_show_it() {
+    for cmd in ["view.ganttToday", "view.ganttYear", "view.ganttWeeks", "view.ganttWeekLabel", "view.ganttCritical", "view.ganttOverdue", "view.ganttSummary"] {
+        let mut r = Rig::new(View::Map);
+        let on = r.a.command_on(cmd);
+        r.a.run(cmd);
+        assert!(r.a.view == View::Gantt && r.a.command_on(cmd) != on, "{cmd}");
+    }
+}

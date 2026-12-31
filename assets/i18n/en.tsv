@@ -7205,3 +7205,9 @@ Version {} ist erschienen, aber hier noch nicht installierbar.	Version {} has be
 Das Paket für dieses System wird noch hochgeladen. Meist ist es eine Stunde nach der Veröffentlichung da.	The package for this system is still being uploaded. It is usually there an hour after the release.
 Hier ist nichts zu sehen, was sich auswählen lässt	There is nothing here that can be selected
 Äste klappen nur in den Ansichten Mindmap und Gliederung ein und aus	Branches only collapse and expand in the Mind map and Outline views
+Diese Seite	This page
+{} ersetzt, davon {} auf anderen Seiten	{} replaced, {} of them on other pages
+Der gesuchte Text kommt auf keiner Seite vor	The text you are looking for does not occur on any page
+der gesuchte Text kommt auf keiner Seite vor	the text you are looking for does not occur on any page
+allPages zählt die ganze Datei und geht nicht zusammen mit id oder path	allPages counts the whole file and cannot be combined with id or path
+Auf dieser Seite gibt es keine Kommentare, nur auf anderen	There are no comments on this page, only on others

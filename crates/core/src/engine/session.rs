@@ -457,14 +457,7 @@ impl Session {
     }
 
     pub fn path_of(&self, id: NodeId) -> String {
-        let mut parts = Vec::new();
-        let mut cur = id;
-        while let Some(p) = self.map.nodes[cur].parent {
-            parts.push(self.map.nodes[p].children.iter().position(|&c| c == cur).unwrap_or(0).to_string());
-            cur = p;
-        }
-        parts.reverse();
-        parts.join("/")
+        self.map.path_of(id)
     }
 
     /// Speichert ohne die Arena umzubauen – alle gemerkten ids bleiben gültig.

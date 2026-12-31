@@ -266,6 +266,11 @@ impl Mindfrei {
     /// Rechtsklick auf den Kopf einer Spalte.
     pub(super) fn column_menu(&mut self, ui: &mut Ui, col: NodeId, brainstorm: bool, act: &mut Vec<(&'static str, serde_json::Value)>) {
         use crate::app::{icons::Icon, syslook::icon_item};
+        // wie an einer Karte zuerst die Zwischenablage
+        self.context_run(ui, Icon::Cut, "Ausschneiden", "edit.cut");
+        self.context_run(ui, Icon::Copy, "Kopieren", "edit.copy");
+        self.context_run(ui, Icon::Paste, "Einfügen", "edit.paste");
+        ui.separator();
         if icon_item(ui, Icon::Edit, "Umbenennen", true).clicked() {
             self.board.edit = Some((col, self.s.map.nodes[col].text.clone(), true));
             ui.close();
@@ -288,10 +293,7 @@ impl Mindfrei {
             ui.close();
         }
         ui.separator();
-        if icon_item(ui, Icon::Delete, "Löschen", true).clicked() {
-            act.push(("node.delete", json!({"id": col})));
-            ui.close();
-        }
+        self.delete_entry(ui);
     }
 
     /// Textfeld über einer Karte oder einem Spaltenkopf.

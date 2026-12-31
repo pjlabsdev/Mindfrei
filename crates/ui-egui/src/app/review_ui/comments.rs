@@ -106,34 +106,48 @@ impl Mindfrei {
 
     /// Nächster oder voriger Thread in Leserichtung, am Ende wieder von vorn.
     pub(super) fn step_comment(&mut self, forward: bool) {
+        // zeigt die Auswahl auf keiner Seite etwas, gilt sie nicht mehr
         let filter = self.review.filter;
-        let mut all = self.s.map.all_threads();
-        if all.iter().any(|t| filter.shows(t)) {
-            all.retain(|t| filter.shows(t));
-        } else {
+        let holds = |m: &Map, f: Filter| m.all_threads().iter().any(|t| f.shows(t));
+        if !holds(&self.s.map, filter) && self.page_with(true, |m| holds(m, filter)).is_none() {
             self.review.filter = Filter::All;
         }
-        let list: Vec<(NodeId, usize)> = all.iter().map(|t| (t.id, t.index)).collect();
-        if list.is_empty() {
+        let filter = self.review.filter;
+        let shown = |m: &Map| -> Vec<(NodeId, usize)> { m.all_threads().iter().filter(|t| filter.shows(t)).map(|t| (t.id, t.index)).collect() };
+        let list = shown(&self.s.map);
+        let other = self.page_with(forward, |m| holds(m, filter));
+        if list.is_empty() && other.is_none() {
             return self.refuse(gates::name_of(if forward { "comment.next" } else { "comment.prev" }), gates::NO_COMMENT);
         }
         let n = list.len();
         let at = match self.picked_thread().and_then(|c| list.iter().position(|x| *x == c)) {
-            Some(i) if forward => (i + 1) % n,
-            Some(i) => (i + n - 1) % n,
+            Some(i) if forward => Some(i + 1).filter(|&i| i < n),
+            Some(i) => i.checked_sub(1),
             None => {
                 // vom ausgewählten Punkt aus weiter
                 let order = self.s.map.preorder();
                 let rank = |id: NodeId| order.iter().position(|&x| x == id).unwrap_or(0);
                 let here = rank(self.s.sel);
                 if forward {
-                    list.iter().position(|c| rank(c.0) >= here).unwrap_or(0)
+                    list.iter().position(|c| rank(c.0) >= here)
                 } else {
-                    list.iter().rposition(|c| rank(c.0) < here).unwrap_or(n - 1)
+                    list.iter().rposition(|c| rank(c.0) < here)
                 }
             }
         };
-        self.open_thread(list[at].0, list[at].1);
+        // hinter dem letzten Kommentar der Seite geht es wie in Word im ganzen Dokument weiter
+        if let (None, Some(page)) = (at, other) {
+            let list = self.s.map.page(page).map(shown).unwrap_or_default();
+            let to = if forward { list.first() } else { list.last() };
+            if let Some(&(id, index)) = to {
+                if self.go_to_page(page, id) {
+                    self.open_thread(id, index);
+                }
+            }
+            return;
+        }
+        let (id, index) = list[at.unwrap_or(if forward { 0 } else { n - 1 })];
+        self.open_thread(id, index);
     }
 
     /// Thread im Kommentarbereich zeigen und seinen Punkt auswählen.
@@ -262,7 +276,7 @@ impl Mindfrei {
         let ids: Vec<NodeId> = self.s.map.preorder().into_iter().filter(|&i| shown.iter().any(|t| t.id == i) || self.review.draft(i, Slot::New).is_some()).collect();
         if ids.is_empty() {
             let why = match self.review.filter {
-                _ if all.is_empty() => "Die Map hat keine Kommentare.",
+                _ if all.is_empty() => self.why_no_comment(),
                 Filter::Resolved => "Es gibt keine aufgelösten Kommentare.",
                 _ => "Es gibt keine offenen Kommentare.",
             };

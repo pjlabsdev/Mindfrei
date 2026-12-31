@@ -58,6 +58,11 @@ const CENTRE_SIBLING: &str = "Das zentrale Thema hat keine Nachbarpunkte. „Unt
 const NO_BRANCH: &str = "Das zentrale Thema hat keine Astlinie";
 const CENTRE_STAYS: &str = "Das zentrale Thema steht immer in der Mitte und hat keine Reihenfolge";
 
+/// Steht auf dieser Seite ein Kommentar?
+fn commented(m: &crate::model::Map) -> bool {
+    m.nodes.iter().any(|n| n.alive && n.has_comments())
+}
+
 /// Arbeitet der Befehl am ausgewählten Punkt? Dann braucht er einen.
 fn needs_topic(id: &str) -> bool {
     // legen selbst etwas an, gelten der ganzen Map oder suchen sich ihr Ziel
@@ -201,15 +206,15 @@ impl Mindfrei {
             "view.selection" => gate(self.view == View::Map, MAP_ONLY),
             _ if zoom::ZOOM.contains(&id) => gate(self.view_zoom().is_some(), "Diese Ansicht hat keinen Zoom. Er wirkt in den Ansichten Mindmap und Gantt."),
             "view.focus" => gate(self.view_root.is_some() || sel != m.root, "Das zentrale Thema zeigt schon die ganze Map. Für den Fokus einen anderen Punkt auswählen."),
-            "find.next" | "find.prev" => gate(!self.search.trim().is_empty(), "Zuerst mit „Suchen“ einen Text eingeben").and(!self.hits.is_empty(), "Der gesuchte Text kommt in der Map nicht vor"),
-            "comment.prev" | "comment.next" | "comment.deleteAll" => gate(m.nodes.iter().any(|n| n.alive && n.has_comments()), NO_COMMENT),
-            "comment.deleteResolved" => gate(m.nodes.iter().any(|n| n.alive && n.has_comments()), NO_COMMENT).and(m.all_threads().iter().any(|t| t.resolved()), "Die Map hat keine aufgelösten Kommentare"),
+            "find.next" | "find.prev" => gate(!self.search.trim().is_empty(), "Zuerst mit „Suchen“ einen Text eingeben").and(!self.review.stops.is_empty(), "Der gesuchte Text kommt in der Map nicht vor"),
+            "comment.prev" | "comment.next" => gate(m.page_range(true).any(|j| m.page(j).is_some_and(commented)), NO_COMMENT),
+            "comment.deleteAll" => gate(commented(m), self.why_no_comment()),
+            "comment.deleteResolved" => gate(commented(m), self.why_no_comment()).and(m.all_threads().iter().any(|t| t.resolved()), "Die Map hat keine aufgelösten Kommentare"),
             // gilt allen ausgewählten, nicht nur dem zuletzt gewählten
             "comment.deleteTopic" => gate(self.targets().iter().any(|&i| m.nodes[i].has_comments()), NO_TOPIC_COMMENT),
             "comment.delete" | "comment.resolve" => gate(n.has_comments(), NO_TOPIC_COMMENT),
             "comment.reply" | "comment.edit" => gate(n.has_comments(), NO_TOPIC_COMMENT).and(self.current_thread().is_none_or(|t| !t.resolved()), THREAD_CLOSED),
-            "track.accept" | "track.reject" | "track.next" | "track.prev" => gate(m.has_changes(), NO_CHANGE),
-            "track.acceptAll" | "track.rejectAll" | "track.acceptAllStop" | "track.rejectAllStop" => gate(m.has_changes() || m.changes_elsewhere() > 0, NO_CHANGE),
+            "track.accept" | "track.reject" | "track.next" | "track.prev" | "track.acceptAll" | "track.rejectAll" | "track.acceptAllStop" | "track.rejectAllStop" => gate(m.has_changes() || m.changes_elsewhere() > 0, NO_CHANGE),
             _ if id.starts_with("track.markup.") => gate(matches!(self.view, View::Map | View::Outline), MARKUP_VIEWS),
             "grid.align" => gate(!self.no_topic(), NO_TOPIC).and(self.targets().iter().any(|&i| i != m.root), "Das zentrale Thema bestimmt das Raster, ausrichten lassen sich nur die übrigen Punkte"),
             "grid.default" => gate(!self.grid_is_default(), "Neue Maps bekommen dieses Raster schon"),
@@ -232,6 +237,11 @@ impl Mindfrei {
             "task.milestone" => gate(!centre, "Das zentrale Thema kann kein Meilenstein sein"),
             _ => Gate::OPEN,
         }
+    }
+
+    /// Gelöscht wird nur auf der offenen Seite.
+    pub(super) fn why_no_comment(&self) -> &'static str {
+        if self.page_with(true, commented).is_some() { "Auf dieser Seite gibt es keine Kommentare, nur auf anderen" } else { NO_COMMENT }
     }
 
     /// Was ist statt eines Punkts ausgewählt?

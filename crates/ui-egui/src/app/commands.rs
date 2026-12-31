@@ -18,6 +18,10 @@ impl Mindfrei {
         if self.run_option(id) || self.table_run(id) || self.run_group(id) {
             return;
         }
+        // Was nur das Gantt-Diagramm zeigt, schaltet man nicht ungesehen um
+        if matches!(id, "view.ganttToday" | "view.ganttYear" | "view.ganttWeeks" | "view.ganttWeekLabel" | "view.ganttCritical" | "view.ganttBaseline" | "view.ganttOverdue" | "view.ganttSummary") {
+            self.view = View::Gantt;
+        }
         match id {
             "node.child" => self.add_child(),
             "node.sibling" => self.add_sibling(),

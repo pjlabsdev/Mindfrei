@@ -177,22 +177,36 @@ impl Mindfrei {
         self.commit_edit();
         let list = self.s.map.changes();
         let n = list.len();
-        if n == 0 {
-            return;
-        }
         let at = match self.picked_change(&list) {
-            Some(i) if forward => (i + 1) % n,
-            Some(i) => (i + n - 1) % n,
+            Some(i) if forward => Some(i + 1).filter(|&i| i < n),
+            Some(i) => i.checked_sub(1),
             None => {
                 // vom ausgewählten Punkt aus weiter
                 let order = self.s.map.preorder();
                 let place = |id: NodeId| order.iter().position(|&x| x == id);
                 let here = place(self.s.sel);
                 let after = list.iter().position(|e| place(e.id) > here);
-                if forward { after.unwrap_or(0) } else { after.unwrap_or(n).checked_sub(1).unwrap_or(n - 1) }
+                if forward { after } else { after.unwrap_or(n).checked_sub(1) }
             }
         };
-        self.show_change(list[at].id, list[at].index);
+        if at.is_none() && self.change_on_other_page(forward) {
+            return;
+        }
+        if let Some(e) = list.get(at.unwrap_or(if forward { 0 } else { n.saturating_sub(1) })) {
+            self.show_change(e.id, e.index);
+        }
+    }
+
+    /// Wie in Word geht es im ganzen Dokument weiter: zur ersten (oder letzten) Änderung der nächsten
+    /// Seite, die eine hat. `false`: Es gibt keine andere.
+    fn change_on_other_page(&mut self, forward: bool) -> bool {
+        let Some(page) = self.page_with(forward, |m| m.has_changes()) else { return false };
+        let list = self.s.map.page(page).map(|m| m.changes()).unwrap_or_default();
+        let Some(e) = (if forward { list.first() } else { list.last() }) else { return false };
+        if self.go_to_page(page, e.id) {
+            self.show_change(e.id, e.index);
+        }
+        true
     }
 
     /// Entscheidet die gewählte Änderung oder alle an den ausgewählten Punkten und geht zur nächsten.
@@ -227,10 +241,16 @@ impl Mindfrei {
     fn after_decision(&mut self, at: usize, go_on: bool) {
         self.review.change = None;
         let list = self.s.map.changes();
+        if go_on && at >= list.len() && self.change_on_other_page(true) {
+            return;
+        }
         match list.get(at).or(list.first()) {
             Some(e) if go_on => self.show_change(e.id, e.index),
             Some(_) => {}
-            None => self.status = "Keine offenen Änderungen mehr".into(),
+            None => {
+                let n = self.s.map.changes_elsewhere();
+                self.status = if n > 0 { trf("Auf anderen Seiten: {}", &[&n]) } else { "Keine offenen Änderungen mehr".into() };
+            }
         }
     }
 

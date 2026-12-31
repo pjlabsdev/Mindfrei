@@ -29,6 +29,30 @@ impl Map {
         v
     }
 
+    /// Seite `j` (0-basiert, in Dateireihenfolge), auch die gerade offene.
+    pub fn page(&self, j: usize) -> Option<&Map> {
+        match j.cmp(&self.page_index.min(self.pages.len())) {
+            std::cmp::Ordering::Equal => Some(self),
+            std::cmp::Ordering::Less => self.pages.get(j).map(|p| &p.map),
+            std::cmp::Ordering::Greater => self.pages.get(j - 1).map(|p| &p.map),
+        }
+    }
+
+    /// Wie [`Map::page`], zum Ändern.
+    pub fn page_mut(&mut self, j: usize) -> Option<&mut Map> {
+        match j.cmp(&self.page_index.min(self.pages.len())) {
+            std::cmp::Ordering::Equal => Some(self),
+            std::cmp::Ordering::Less => self.pages.get_mut(j).map(|p| &mut p.map),
+            std::cmp::Ordering::Greater => self.pages.get_mut(j - 1).map(|p| &mut p.map),
+        }
+    }
+
+    /// Nummern der Seiten, für die etwas gilt: mit `all` alle in ihrer Reihenfolge, sonst nur die offene.
+    pub fn page_range(&self, all: bool) -> std::ops::Range<usize> {
+        let at = self.page_index.min(self.pages.len());
+        if all { 0..self.page_count() } else { at..at + 1 }
+    }
+
     /// Wechselt zur Seite `j` (0-basiert, in Dateireihenfolge).
     pub fn switch_page(&mut self, j: usize) -> Result<(), String> {
         let n = self.page_count();
@@ -50,6 +74,18 @@ impl Map {
         self.pages = pages;
         self.page_index = j;
         Ok(())
+    }
+
+    /// Lage eines Punkts als Pfad („2/1“ = 3. Hauptast, dessen 2. Unterpunkt).
+    pub fn path_of(&self, id: NodeId) -> String {
+        let mut parts = Vec::new();
+        let mut cur = id;
+        while let Some(p) = self.nodes[cur].parent {
+            parts.push(self.nodes[p].children.iter().position(|&c| c == cur).unwrap_or(0).to_string());
+            cur = p;
+        }
+        parts.reverse();
+        parts.join("/")
     }
 
     pub fn node(&self, id: NodeId) -> &Node {

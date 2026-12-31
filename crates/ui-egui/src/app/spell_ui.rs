@@ -21,6 +21,8 @@ enum Place {
 /// Eine Fundstelle aus `spell::check_map`.
 #[derive(Clone)]
 struct Finding {
+    /// Seite der Datei, ab 0
+    page: usize,
     id: NodeId,
     place: Place,
     at: usize,
@@ -39,8 +41,8 @@ pub struct Spell {
     with: String,
     /// das Feld dafür ist noch neu und bekommt die Schreibmarke
     fresh: bool,
-    /// einmal ignorierte Stellen (Punkt, Ort, Vorkommen, Wort), bis das Fenster zugeht
-    skipped: Vec<(NodeId, Place, usize, String)>,
+    /// einmal ignorierte Stellen (Seite und Punkt, Ort, Vorkommen, Wort), bis das Fenster zugeht
+    skipped: Vec<((usize, NodeId), Place, usize, String)>,
     /// selbst getippte Wörter: Sie werden bis zum Schließen nicht gleich wieder beanstandet
     typed: Vec<String>,
     /// verwendetes Wörterbuch bzw. Fehlermeldung
@@ -55,7 +57,7 @@ impl Spell {
     }
 
     fn skips(&self, f: &Finding) -> bool {
-        self.typed.contains(&f.word) || self.skipped.iter().any(|(id, place, nth, w)| (*id, *place, *nth) == (f.id, f.place, f.nth) && *w == f.word)
+        self.typed.contains(&f.word) || self.skipped.iter().any(|(at, place, nth, w)| (*at, *place, *nth) == ((f.page, f.id), f.place, f.nth) && *w == f.word)
     }
 }
 
@@ -178,8 +180,8 @@ impl Mindfrei {
         let sp = sp.borrow();
         self.spell.unchecked = false;
         self.spell.lang = spell::lang_name(&sp.lang);
-        let list = spell::check_map(&self.s.map, &sp, true, 6);
-        let mut seen: HashMap<(NodeId, Place, String), usize> = HashMap::new();
+        let list = spell::check_pages(&self.s.map, &sp, true, 6, self.every_page);
+        let mut seen: HashMap<(usize, NodeId, Place, String), usize> = HashMap::new();
         let mut found: Vec<Finding> = list
             .iter()
             .filter_map(|j| {
@@ -192,10 +194,11 @@ impl Mindfrei {
                     "arrow" => Place::Arrow(n("index")?),
                     _ => Place::Text,
                 };
-                let (id, word) = (n("id")?, j["word"].as_str()?.to_string());
-                let next = seen.entry((id, place, word.clone())).or_default();
+                let (page, id, word) = (n("page")?, n("id")?, j["word"].as_str()?.to_string());
+                let next = seen.entry((page, id, place, word.clone())).or_default();
                 *next += 1;
                 Some(Finding {
+                    page,
                     id,
                     place,
                     at: j["at"].as_u64()? as usize,
@@ -206,10 +209,14 @@ impl Mindfrei {
             })
             .filter(|f| !self.spell.skips(f))
             .collect();
-        if !self.no_topic() {
+        let page = self.s.map.page_index;
+        if self.no_topic() {
+            let first = found.partition_point(|f| f.page < page);
+            found.rotate_left(first);
+        } else {
             let rank: HashMap<NodeId, usize> = self.s.map.preorder().into_iter().enumerate().map(|(i, id)| (id, i)).collect();
             let here = rank.get(&self.s.sel).copied().unwrap_or(0);
-            let first = found.partition_point(|f| rank.get(&f.id).copied().unwrap_or(0) < here);
+            let first = found.partition_point(|f| f.page < page || (f.page == page && rank.get(&f.id).copied().unwrap_or(0) < here));
             found.rotate_left(first);
         }
         // ohne Vorschlag steht das Wort selbst da und lässt sich verbessern
@@ -217,8 +224,8 @@ impl Mindfrei {
         self.spell.fresh = true;
         self.spell.found = Some(found);
         if let Some(f) = self.spell.found.as_ref().and_then(|f| f.first()) {
-            let id = f.id;
-            self.go_to(id);
+            let (page, id) = (f.page, f.id);
+            self.go_to_page(page, id);
         }
     }
 
@@ -244,7 +251,7 @@ impl Mindfrei {
             }
         }
         let fresh = std::mem::take(&mut self.spell.fresh);
-        let mut act = None;
+        let (mut act, mut rescan) = (None, false);
         let better = cur.as_ref().is_some_and(|f| !with.trim().is_empty() && with.trim() != f.word);
         let can_change = || found_one().and(better, "Tippen Sie zuerst, wie das Wort richtig heißt");
         let mut d = Dialog::new(tr("Rechtschreibung")).width(480.0);
@@ -266,15 +273,15 @@ impl Mindfrei {
                         ui.label(tr("Keine Rechtschreibfehler gefunden."));
                     }
                     Some(f) => {
-                        let n = &self.s.map.nodes[f.id];
-                        let ctx_text = match f.place {
+                        let map = self.s.map.page(f.page).unwrap_or(&self.s.map);
+                        let ctx_text = map.nodes.get(f.id).map_or("", |n| match f.place {
                             Place::Text => n.text.as_str(),
                             Place::Note => n.note.as_str(),
                             Place::Cell(r, c) => n.table.as_ref().and_then(|t| t.get(r)?.get(c)).map_or("", String::as_str),
                             Place::Callout => n.callout.as_deref().unwrap_or_default(),
                             Place::Summary => n.summary.as_deref().unwrap_or_default(),
-                            Place::Arrow(i) => self.s.map.arrows.get(i).map_or("", |a| a.label.as_str()),
-                        };
+                            Place::Arrow(i) => map.arrows.get(i).map_or("", |a| a.label.as_str()),
+                        });
                         let side = |ui: &mut egui::Ui, act: &mut Option<Act>, list: &[(&'static str, Act)]| {
                             ui.vertical(|ui| {
                                 for (label, a) in list {
@@ -319,6 +326,9 @@ impl Mindfrei {
                         });
                     }
                 }
+                if !unchecked {
+                    rescan = self.every_page_box(ui);
+                }
             });
         let act = match () {
             _ if r.is("Ändern") => Some(Act::Change),
@@ -332,11 +342,17 @@ impl Mindfrei {
         }
         if let (Some(f), Some(act)) = (cur, act) {
             self.spell_act(&f, act);
+        } else if rescan {
+            self.spell_scan();
         }
     }
 
     /// Führt eine Schaltfläche des Fensters aus und sucht die nächste Stelle.
     fn spell_act(&mut self, f: &Finding, act: Act) {
+        // geändert wird auf der Seite, auf der das Wort steht
+        if act == Act::Change && !self.go_to_page(f.page, f.id) {
+            return self.spell_scan();
+        }
         let with = self.spell.with.trim().to_string();
         let done = match act {
             Act::Change => {
@@ -352,7 +368,7 @@ impl Mindfrei {
                 self.exec("spell.replace", p).is_some()
             }
             Act::ChangeAll => {
-                let out = self.exec("spell.replaceAll", json!({"word": f.word, "with": with}));
+                let out = self.exec("spell.replaceAll", json!({"word": f.word, "with": with, "allPages": self.every_page}));
                 let count = |key: &str| out.as_ref().and_then(|o| o[key].as_u64()).unwrap_or(0) as usize;
                 if count("locked") > 0 {
                     self.left_out("Alle ändern", count("locked"), count("locked") + count("topics"), gates::LOCKED);
@@ -360,7 +376,7 @@ impl Mindfrei {
                 out.is_some()
             }
             Act::Skip => {
-                self.spell.skipped.push((f.id, f.place, f.nth, f.word.clone()));
+                self.spell.skipped.push(((f.page, f.id), f.place, f.nth, f.word.clone()));
                 false
             }
             Act::Ignore => {
@@ -376,7 +392,7 @@ impl Mindfrei {
         if done {
             // die übrigen Vorkommen rücken auf
             for s in &mut self.spell.skipped {
-                if (s.0, s.1, &s.3) == (f.id, f.place, &f.word) && s.2 > f.nth {
+                if (s.0, s.1, &s.3) == ((f.page, f.id), f.place, &f.word) && s.2 > f.nth {
                     s.2 -= 1;
                 }
             }
@@ -393,7 +409,7 @@ const LEFT: f32 = 320.0;
 const SIDE: f32 = 130.0;
 
 /// Was im Fenster mit dem gefundenen Wort geschieht.
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq)]
 enum Act {
     Change,
     ChangeAll,

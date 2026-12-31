@@ -52,6 +52,7 @@ impl Mindfrei {
                 ui.sys_checkbox(&mut self.replace_case, tr("Groß-/Kleinschreibung beachten"));
                 ui.sys_checkbox(&mut self.replace_word, tr("Nur ganzes Wort suchen"));
                 ui.sys_checkbox(&mut self.replace_notes, tr("Auch in Notizen"));
+                self.every_page_box(ui);
                 ui.sys_checkbox(&mut self.replace_pattern, tr("Suchmuster verwenden (reguläre Ausdrücke)"));
                 if let Some(why) = &wrong {
                     super::dialog::hint(ui, &crate::i18n::tr_dyn(why));
@@ -86,7 +87,7 @@ impl Mindfrei {
 
     /// Umschalt+F4 wie in Word: die letzte Suche ohne Fenster wiederholen.
     pub(super) fn find_again(&mut self) {
-        if !self.hits.is_empty() {
+        if !self.review.stops.is_empty() {
             self.next_hit();
         } else if self.last_find.is_empty() {
             self.refuse(Some("Weitersuchen"), NO_FIND);
@@ -96,20 +97,28 @@ impl Mindfrei {
     }
 
     /// Kommt `find` in diesem Punkt vor, so wie das Fenster „Suchen und Ersetzen“ sucht?
-    fn holds_text(&self, id: NodeId, find: &str) -> bool {
-        self.s.map.written(id, self.replace_notes).into_iter().any(|t| !mindfrei_core::matching::ranges(t, find, self.matching()).is_empty())
+    fn holds_text(&self, page: usize, id: NodeId, find: &str) -> bool {
+        self.s.map.page(page).is_some_and(|m| m.written(id, self.replace_notes).into_iter().any(|t| !mindfrei_core::matching::ranges(t, find, self.matching()).is_empty()))
+    }
+
+    /// Alle Punkte, die das Fenster „Suchen und Ersetzen“ durchsucht, mit ihrer Seite.
+    fn searched_places(&self) -> Vec<(usize, NodeId)> {
+        let on = |j| self.s.map.page(j).map_or_else(Vec::new, |m| m.preorder());
+        self.s.map.page_range(self.every_page).flat_map(|j| on(j).into_iter().map(move |id| (j, id))).collect()
     }
 
     /// Nächsten Punkt mit `find` auswählen und zeigen, nach dem letzten wieder von vorn.
     pub(super) fn go_to_text(&mut self, find: &str) {
         self.commit_edit();
-        let all = self.s.map.preorder();
-        // ohne ausgewählten Punkt beginnt die Suche beim ersten
-        let from = if self.no_topic() { 0 } else { all.iter().position(|&i| i == self.s.sel).map_or(0, |i| i + 1) };
-        let next = all.iter().cycle().skip(from).take(all.len()).copied().find(|&i| self.holds_text(i, find));
+        let (all, here) = (self.searched_places(), self.s.map.page_index);
+        // ohne ausgewählten Punkt beginnt die Suche beim ersten der offenen Seite
+        let from = if self.no_topic() { all.iter().position(|p| p.0 == here) } else { all.iter().position(|&p| p == (here, self.s.sel)).map(|i| i + 1) };
+        let next = all.iter().cycle().skip(from.unwrap_or(0)).take(all.len()).copied().find(|&(page, id)| self.holds_text(page, id, find));
         match next {
-            Some(id) => self.go_to(id),
-            None => self.refuse(Some("Weitersuchen"), "Der gesuchte Text kommt in der Map nicht vor"),
+            Some((page, id)) => {
+                self.go_to_page(page, id);
+            }
+            None => self.refuse(Some("Weitersuchen"), if self.s.map.page_count() > 1 && self.every_page { "Der gesuchte Text kommt auf keiner Seite vor" } else { "Der gesuchte Text kommt in der Map nicht vor" }),
         }
     }
 
@@ -117,24 +126,30 @@ impl Mindfrei {
     /// keine, geht der erste Klick nur zur nächsten.
     fn replace_here(&mut self, find: &str, rep: &str) {
         self.commit_edit();
-        let here = !self.no_topic() && self.holds_text(self.s.sel, find);
+        let here = !self.no_topic() && self.holds_text(self.s.map.page_index, self.s.sel, find);
         if here && !self.replace_text(find, rep, false) {
             return;
         }
         let again = !self.replace_pattern && !mindfrei_core::matching::ranges(rep, find, self.matching()).is_empty();
         // im selben Punkt weitere Fundstellen: dort bleiben
-        if here && !again && self.holds_text(self.s.sel, find) {
+        if here && !again && self.holds_text(self.s.map.page_index, self.s.sel, find) {
             return;
         }
-        if !here || self.s.map.preorder().into_iter().any(|i| i != self.s.sel && self.holds_text(i, find)) {
+        if !here || self.searched_places().into_iter().any(|(page, i)| (page, i) != (self.s.map.page_index, self.s.sel) && self.holds_text(page, i, find)) {
             self.go_to_text(find);
         }
     }
 
     /// Ersetzen über den Befehl; `true`, wenn er ging.
     fn replace_text(&mut self, find: &str, rep: &str, all: bool) -> bool {
-        let Some(v) = self.exec("edit.replace", json!({"find": find, "replace": rep, "all": all, "matchCase": self.replace_case, "wholeWord": self.replace_word, "regex": self.replace_pattern, "notes": self.replace_notes})) else { return false };
-        match v["locked"].as_array().map_or(0, Vec::len) {
+        let Some(v) = self.exec("edit.replace", json!({"find": find, "replace": rep, "all": all, "matchCase": self.replace_case, "wholeWord": self.replace_word, "regex": self.replace_pattern, "notes": self.replace_notes, "allPages": all && self.every_page && self.s.map.page_count() > 1})) else { return false };
+        // auf jeder Seite: ersetzt und gesperrt
+        let shut = |v: &serde_json::Value| v["locked"].as_array().map_or(0, Vec::len);
+        let pages = v["pages"].as_array().map_or(&[][..], Vec::as_slice);
+        let elsewhere: u64 = pages.iter().filter(|p| p["page"].as_u64() != Some(self.s.map.page_index as u64)).filter_map(|p| p["replaced"].as_u64()).sum();
+        match if pages.is_empty() { shut(&v) } else { pages.iter().map(shut).sum() } {
+            // was sich auf anderen Seiten geändert hat, ist sonst nicht zu sehen
+            0 if elsewhere > 0 => self.status = crate::i18n::trf("{} ersetzt, davon {} auf anderen Seiten", &[&v["replaced"], &elsewhere]),
             0 => self.status = format!("{} ersetzt", v["replaced"]),
             n => self.tell(notice::Kind::Partly, Some("Alle ersetzen"), &crate::i18n::trf("{} ersetzt, {} gesperrte Themen ausgelassen", &[&v["replaced"], &n])),
         }

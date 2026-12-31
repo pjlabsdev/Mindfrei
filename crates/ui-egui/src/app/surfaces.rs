@@ -506,6 +506,26 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
         p.app.run_search();
         p.frames(vec![], 4);
     }),
+    ("Treffer auf allen Seiten", |p| {
+        two_pages(p);
+        p.app.search = "A".into();
+        p.app.run_search();
+        p.frames(vec![], 4);
+    }),
+    ("Suchen und Ersetzen auf allen Seiten", |p| {
+        two_pages(p);
+        cmd(p, "find.replace")
+    }),
+    ("Wörter zählen auf allen Seiten", |p| {
+        two_pages(p);
+        cmd(p, "words.count")
+    }),
+    ("Rechtschreibung auf allen Seiten", |p| {
+        two_pages(p);
+        p.app.spell_lang = Some("xy".into());
+        mindfrei_core::spell::preload("xy", "SET UTF-8\n", "2\nMitte\nAst\n");
+        cmd(p, "spell.dialog")
+    }),
     ("Makros verwalten", |p| {
         p.app.exec("macro.record", json!({}));
         p.app.exec("node.addChild", json!({"text": "Neu"}));
@@ -660,6 +680,13 @@ fn threads(p: &mut Probe) {
 }
 
 /// Von jeder Art eine nachverfolgte Änderung, von zwei Personen.
+/// Eine zweite Seite hinter der ersten; offen bleibt die erste.
+fn two_pages(p: &mut Probe) {
+    p.app.exec("page.add", json!({"title": "Anhang"}));
+    p.app.exec("node.addChild", json!({"id": 0, "text": "Ablauf"}));
+    p.app.exec("page.switch", json!({"index": 0}));
+}
+
 fn tracked(p: &mut Probe) {
     p.app.s.execute("track.set", json!({"on": true})).unwrap();
     p.app.author = "Kim Berger".into();

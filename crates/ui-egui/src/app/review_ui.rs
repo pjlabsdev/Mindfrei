@@ -23,6 +23,8 @@ mod change_tests;
 mod link_tests;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod page_tests;
 
 /// Welche Threads der Kommentarbereich zeigt.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
@@ -37,6 +39,10 @@ pub enum Filter {
 pub struct Review {
     /// Fundstellen der laufenden Suche
     pub found: Vec<Hit>,
+    /// Punkte mit Fundstellen in ihrer Reihenfolge, jeder mit seiner Seite
+    pub stops: Vec<(usize, NodeId)>,
+    /// Stelle in `stops`, an der eine neue Suche beginnt: der erste Treffer ab der offenen Seite
+    pub first: usize,
     /// wonach `found` sucht; leer nach dem Wechsel des Dokuments
     pub searched: String,
     /// Ergebnisse geschlossen: bleiben zu bis zur nächsten Suche
@@ -156,6 +162,45 @@ impl Mindfrei {
         true
     }
 
+    /// Punkt auf einer beliebigen Seite der Datei zeigen. `false`: Eine offene Eingabe hält die Seite
+    /// fest, oder es gibt ihn nicht mehr.
+    pub(super) fn go_to_page(&mut self, page: usize, id: NodeId) -> bool {
+        if page != self.s.map.page_index {
+            // offene Eingaben gehören zur bisherigen Seite
+            if !self.commit_document_edits() {
+                return false;
+            }
+            self.post_drafts();
+            if self.exec("page.switch", json!({"index": page})).is_none() {
+                return false;
+            }
+            self.board = Default::default();
+            self.tbl.cur = None;
+            (self.review.balloon, self.review.comment, self.review.change) = (None, None, None);
+        }
+        let there = self.alive(id);
+        if there {
+            self.go_to(id);
+        }
+        there
+    }
+
+    /// Die nächste (oder vorige) andere Seite, auf der es `has` gibt; nach der letzten geht es vorn weiter.
+    pub(super) fn page_with(&self, forward: bool, has: impl Fn(&Map) -> bool) -> Option<usize> {
+        let (here, n) = (self.s.map.page_index, self.s.map.page_count());
+        (1..n).map(|d| (here + if forward { d } else { n - d }) % n).find(|&j| self.s.map.page(j).is_some_and(&has))
+    }
+
+    /// Kästchen „Alle Seiten“; eine Datei mit nur einer Seite braucht es nicht. `true`: umgeschaltet.
+    pub(super) fn every_page_box(&mut self, ui: &mut egui::Ui) -> bool {
+        use super::syslook::SysUi as _;
+        let switched = self.s.map.page_count() > 1 && ui.sys_checkbox(&mut self.every_page, crate::i18n::tr("Alle Seiten")).changed();
+        if switched {
+            self.run_search();
+        }
+        switched
+    }
+
     /// Punkt zeigen, auswählen und in die Mitte holen.
     pub(super) fn go_to(&mut self, id: NodeId) {
         self.commit_edit();
@@ -230,7 +275,9 @@ impl Mindfrei {
                 texts.iter().for_each(|t| c.add(t));
                 (*what, c)
             }
-            None => (if some { "Ausgewählte Punkte" } else { "Ganze Map" }, self.s.map.count_words(&ids, self.review.count_notes)),
+            None if some => ("Ausgewählte Punkte", self.s.map.count_words(&ids, self.review.count_notes)),
+            None if self.s.map.page_count() > 1 && self.every_page => ("Alle Seiten", self.s.map.count_all_pages(self.review.count_notes)),
+            None => (if self.s.map.page_count() > 1 { "Diese Seite" } else { "Ganze Map" }, self.s.map.count_words(&ids, self.review.count_notes)),
         };
         // wie in Word schließen Eingabetaste und Esc das Fenster
         let r = Dialog::new(tr("Wörter zählen")).width(300.0).button("Schließen", Role::Default).show(ctx, |ui| {
@@ -264,6 +311,9 @@ impl Mindfrei {
             if part.is_none() {
                 ui.add_space(6.0);
                 ui.sys_checkbox(&mut self.review.count_notes, tr("Notizen, Callouts und Kommentare mitzählen"));
+                if !some {
+                    self.every_page_box(ui);
+                }
             }
         });
         if r.cancel || r.pressed.is_some() {

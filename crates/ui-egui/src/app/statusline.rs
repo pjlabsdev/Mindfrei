@@ -5,7 +5,7 @@ use crate::app::syslook::SysUi as _;
 use crate::i18n::{count, tr, trf};
 
 /// Dokument und Stand, zu denen die gezählten Wörter gehören
-pub(super) type Seen = ((u32, (u64, u64)), usize);
+pub(super) type Seen = ((u32, (u64, u64), bool), usize);
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -103,13 +103,13 @@ impl Mindfrei {
         }
     }
 
-    /// Wörter der ganzen Map; gezählt wird nur nach einer Änderung.
+    /// Wörter wie im Fenster „Wörter zählen“; gezählt wird nur nach einer Änderung.
     fn word_total(&mut self) -> usize {
-        let now = (self.document, self.s.revision());
+        let now = (self.document, self.s.revision(), self.every_page);
         if let Some((_, n)) = self.words_seen.filter(|w| w.0 == now) {
             return n;
         }
-        let n = self.s.map.count_words(&self.s.map.preorder(), false).words;
+        let n = if self.every_page { self.s.map.count_all_pages(false) } else { self.s.map.count_words(&self.s.map.preorder(), false) }.words;
         self.words_seen = Some((now, n));
         n
     }

@@ -337,18 +337,23 @@ impl Mindfrei {
     pub(super) fn run_search(&mut self) {
         // dieselbe Suche nach einem Befehl: Der nächste Treffer bleibt der nächste
         let old = if self.review.searched == self.search { self.hit_pos } else { 0 };
-        let shown = old.checked_sub(1).and_then(|i| self.hits.get(i)).copied();
+        let shown = old.checked_sub(1).and_then(|i| self.review.stops.get(i)).copied();
         self.review.searched.clone_from(&self.search);
-        self.review.found = self.s.map.search(&self.search);
-        self.hits = self.review.found.iter().map(|h| h.id).collect();
-        self.hits.dedup();
+        self.review.found = self.s.map.search_pages(&self.search, Default::default(), self.every_page);
+        self.review.stops = self.review.found.iter().map(|h| (h.page, h.id)).collect();
+        self.review.stops.dedup();
+        let (stops, here) = (&self.review.stops, self.s.map.page_index);
+        // auf der Zeichnung stehen nur die der offenen Seite
+        self.hits = stops.iter().filter(|s| s.0 == here).map(|s| s.1).collect();
+        self.review.first = stops.iter().position(|s| s.0 >= here).unwrap_or(0);
         // ist der gezeigte keiner mehr, rückt der nächste an seine Stelle
-        self.hit_pos = shown.map_or(0, |id| self.hits.iter().position(|&h| h == id).map_or(old - 1, |i| i + 1).min(self.hits.len()));
+        self.hit_pos = shown.map_or(0, |id| stops.iter().position(|&h| h == id).map_or(old - 1, |i| i + 1).min(stops.len()));
     }
 
     pub(super) fn next_hit(&mut self) {
         if self.has_hits("Nächster Treffer") {
-            self.show_hit(self.hit_pos % self.hits.len());
+            let next = if self.hit_pos == 0 { self.review.first } else { self.hit_pos };
+            self.show_hit(next % self.review.stops.len());
         }
     }
 
@@ -362,18 +367,19 @@ impl Mindfrei {
     }
 
     pub(super) fn prev_hit(&mut self) {
-        let n = self.hits.len();
+        let n = self.review.stops.len();
         if self.has_hits("Voriger Treffer") {
             // vor dem ersten Treffer geht es am Ende weiter
-            self.show_hit((self.hit_pos.max(1) + n * 2 - 2) % n);
+            let shown = if self.hit_pos == 0 { self.review.first } else { self.hit_pos - 1 };
+            self.show_hit((shown + n - 1) % n);
         }
     }
 
     /// Treffer Nummer `i` zeigen; `hit_pos` ist danach der nächste.
     fn show_hit(&mut self, i: usize) {
-        let id = self.hits[i];
+        let (page, id) = self.review.stops[i];
         self.hit_pos = i + 1;
-        self.go_to(id);
+        self.go_to_page(page, id);
     }
 
     /// Pfeiltasten: in der Map räumlich zum nächsten Punkt in dieser Richtung, in der Gliederung zeilenweise.

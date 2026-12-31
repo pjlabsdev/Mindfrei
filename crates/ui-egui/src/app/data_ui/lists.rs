@@ -105,7 +105,7 @@ impl Mindfrei {
         egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
             ui.spacing_mut().item_spacing.y = 2.0;
             for b in list.iter().take(MAX_ROWS) {
-                let page = self.page_at(b.page);
+                let page = self.s.map.page(b.page).unwrap_or(&self.s.map);
                 let text = page.nodes.get(b.id).map(|n| first_line(&n.text)).unwrap_or_default();
                 let mut below = Vec::new();
                 if !b.label.is_empty() {
@@ -122,18 +122,8 @@ impl Mindfrei {
         });
         if let Some((page, id)) = pick {
             self.leave_for_link();
-            if page != self.s.map.page_index {
-                self.exec("page.switch", json!({"index": page}));
-            }
-            self.go_to(id);
+            self.go_to_page(page, id);
         }
         closed
-    }
-
-    /// Eine Seite der Datei, auch die gerade offene.
-    fn page_at(&self, i: usize) -> &Map {
-        let (m, at) = (&self.s.map, self.s.map.page_index);
-        let other = if i < at { m.pages.get(i) } else { m.pages.get(i.wrapping_sub(1)) };
-        if i == at { m } else { other.map_or(m, |p| &p.map) }
     }
 }

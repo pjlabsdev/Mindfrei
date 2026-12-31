@@ -360,6 +360,8 @@ pub struct Mindfrei {
     /// zuletzt gesuchter Text, für Umschalt+F4
     last_find: String,
     replace_notes: bool,
+    /// Suchen, Ersetzen, Wörter zählen und Rechtschreibung gelten für alle Seiten der Datei
+    every_page: bool,
     /// Fenster „Suchen und Ersetzen“: Registerkarte „Suchen“
     replace_find_only: bool,
     focus_tags: bool,
