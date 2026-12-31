@@ -10,7 +10,7 @@ pub(super) use card::paint_face;
 mod changes;
 mod changes_pane;
 mod comments;
-mod draft;
+pub(in crate::app) mod draft;
 mod findings;
 pub mod links;
 mod pane;
@@ -55,7 +55,7 @@ pub struct Review {
     /// gewählter Kommentar: Punkt und Nummer an diesem Punkt
     pub comment: Option<(NodeId, usize)>,
     /// angefangene Kommentare, Antworten und Änderungen
-    drafts: Vec<draft::Draft>,
+    pub(super) drafts: Vec<draft::Draft>,
     /// Feld, das als Nächstes die Schreibmarke bekommt
     focus: Option<(NodeId, draft::Slot)>,
     /// den gewählten Kommentar ins Bild rollen
@@ -182,7 +182,7 @@ impl Mindfrei {
         if !self.commit_document_edits() {
             return false;
         }
-        self.post_drafts();
+        self.post_page_drafts();
         if self.exec("page.switch", json!({"index": page})).is_none() {
             return false;
         }

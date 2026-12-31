@@ -360,6 +360,7 @@ impl Mindfrei {
             routing_wait: measure::ROUTING_WAIT,
             sizes: Default::default(),
             formula_edit: None,
+            windows_for: (0, 0),
             tbl: Default::default(),
             slides: Default::default(),
             page_rename: None,

@@ -84,7 +84,7 @@ fn up_and_down_follow_what_is_shown() {
     let (mut app, main, _) = sample();
     choose(&mut app, &main[2..3]);
     app.run("node.up");
-    assert_eq!(texts(&app, 0), "C A B D");
+    assert_eq!(texts(&app, 0), "C B A D", "A und C tauschen, B links behält seinen Platz");
     app.run("node.up");
     assert_eq!(hint(&app), "„Nach oben verschieben“ geht gerade nicht | Der Punkt steht schon an erster Stelle.");
     let (mut app, main, _) = sample();

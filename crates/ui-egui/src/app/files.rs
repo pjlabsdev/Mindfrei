@@ -41,6 +41,14 @@ impl Mindfrei {
         }
     }
 
+    /// Eine andere Seite derselben Mindmap ist offen, oder es gibt eine mehr oder weniger. Mehrere
+    /// Fenster dieser Mindmap bleiben zusammen.
+    pub(super) fn after_page_change(&mut self) {
+        let before = self.document;
+        self.after_document_change();
+        self.stay_together(before);
+    }
+
     pub(super) fn after_document_change(&mut self) {
         self.disk_conflict = false;
         self.conflict_copies.clear();
@@ -98,8 +106,22 @@ impl Mindfrei {
         self.run_search();
     }
 
+    /// Eine andere Seite ist offen, geblättert etwa im zweiten Fenster oder per MCP: Fenster für
+    /// Punkte der bisherigen träfen dort andere Punkte mit derselben Kennung.
+    fn close_topic_windows(&mut self) {
+        let now = (self.document, self.s.map.page_index);
+        if std::mem::replace(&mut self.windows_for, now) == now {
+            return;
+        }
+        (self.formula_edit, self.details, self.img_crop, self.color_dlg) = (None, None, None, None);
+        (self.tbl.cur, self.tbl.drag, self.tbl.dlg, self.tbl.preview) = (None, None, None, None);
+        self.data.leave_page();
+        self.synonyms.forget();
+    }
+
     /// Alle gemerkten Punkt-Kennungen prüfen (nach Rückgängig, Befehlen, Laden).
     pub(crate) fn sanitize_ids(&mut self) {
+        self.close_topic_windows();
         let m = &self.s.map;
         let ok = |id: NodeId| id < m.nodes.len() && m.nodes[id].alive;
         let fix = |o: &mut Option<NodeId>| {
@@ -119,6 +141,7 @@ impl Mindfrei {
             self.drag_node = None;
             self.drag_pos = None;
         }
+        self.data.forget_topics(ok);
         self.multi.retain(|&id| ok(id));
         self.hits.retain(|&id| ok(id));
         let here = m.page_index;
@@ -215,7 +238,7 @@ impl Mindfrei {
                 if matches!(id, "edit.undo" | "edit.redo") && page_before != (self.s.map.page_index, self.s.map.page_count()) {
                     self.s.sel = self.s.map.root;
                     let view = self.view;
-                    self.after_document_change();
+                    self.after_page_change();
                     self.view = view;
                 }
                 self.sanitize_ids();

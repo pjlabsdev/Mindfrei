@@ -45,6 +45,11 @@ impl Synonyms {
         self.window.is_some()
     }
 
+    /// Das Wort steht auf einer anderen Seite.
+    pub(super) fn forget(&mut self) {
+        self.window = None;
+    }
+
     fn loading(&self) -> bool {
         #[cfg(not(target_arch = "wasm32"))]
         return self.loading.is_some();

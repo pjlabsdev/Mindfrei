@@ -4,6 +4,7 @@
 mod commands;
 mod files;
 mod laws;
+mod tables;
 
 use mindfrei_core::engine::Session;
 use serde_json::json;

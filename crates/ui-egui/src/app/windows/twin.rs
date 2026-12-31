@@ -31,9 +31,23 @@ pub(in crate::app) fn kept_by_another(own: Option<Twin>, window: u64) -> bool {
     own.is_some_and(|t| desk(|d| d.slots.iter().filter_map(|s| s.app.as_ref()).any(|a| a.window < window && a.belongs_to(t.group))))
 }
 
+/// Nimmt den anderen Fenstern dieser Mindmap ihre angefangenen Kommentare ab.
+pub(in crate::app) fn drafts_of_twins(app: &Mindfrei) -> Vec<Vec<review_ui::draft::Draft>> {
+    let Some(group) = app.group() else { return Vec::new() };
+    let apps = |d: &mut Desk| d.slots.iter_mut().filter_map(|s| s.app.as_mut()).filter(|a| a.window != app.window && a.belongs_to(group)).map(|a| std::mem::take(&mut a.review.drafts)).collect();
+    desk(apps)
+}
+
 impl Mindfrei {
     fn belongs_to(&self, group: u64) -> bool {
         self.twin.is_some_and(|t| t.group == group && t.document == self.document)
+    }
+
+    /// `document` zählt auch beim Blättern weiter; bis hierher war es `before`.
+    pub(in crate::app) fn stay_together(&mut self, before: u32) {
+        if let Some(t) = self.twin.as_mut().filter(|t| t.document == before) {
+            t.document = self.document;
+        }
     }
 
     pub(super) fn group(&self) -> Option<u64> {
@@ -63,13 +77,16 @@ impl Mindfrei {
     }
 
     /// Übernimmt den Stand eines anderen Fensters derselben Mindmap. `false`: Er ist schon derselbe.
-    fn take_twin(&mut self, new: &Session, recovery_file: &Option<PathBuf>) -> bool {
-        let page = self.s.map.page_index;
+    pub(in crate::app) fn take_twin(&mut self, new: &Session, recovery_file: &Option<PathBuf>) -> bool {
+        let page = |s: &Session| (s.map.page_index, s.map.page_count());
+        let before = page(&self.s);
         self.recovery_file.clone_from(recovery_file);
         if !self.s.follow(new) {
             return false;
         }
-        if self.s.map.page_index != page {
+        if page(&self.s) != before {
+            // auch wenn die Nummer der Seite gleich bleibt, etwa nach dem Löschen der ersten
+            self.windows_for.1 = usize::MAX;
             self.s.sel = new.sel;
             self.multi.clear();
             (self.view_root, self.last_layout, self.edit, self.label_edit) = (None, None, None, None);
