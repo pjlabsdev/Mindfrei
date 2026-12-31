@@ -301,6 +301,7 @@ impl Mindfrei {
             #[cfg(not(target_arch = "wasm32"))]
             mail: Default::default(),
             panel_snapshot: false,
+            pull_from: None,
             last_layout: None,
             ribbon_tab: 0,
             ribbon_collapsed: settings.ribbon_collapsed,

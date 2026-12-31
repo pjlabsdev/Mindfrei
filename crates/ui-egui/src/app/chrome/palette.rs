@@ -458,7 +458,8 @@ pub fn palette(app: &mut Mindfrei, ctx: &egui::Context) {
                 let r = ui.add(egui::TextEdit::singleline(&mut query).hint_text(crate::i18n::tr("Befehl suchen …")).desired_width(f32::INFINITY).margin(vec2(8.0, 6.0)));
                 if r.lost_focus() && !ui.input(|i| i.key_pressed(Key::Enter)) {
                     close = true;
-                } else {
+                } else if !r.has_focus() {
+                    // nur einmal: Jede neue Anforderung gäbe die Pfeiltasten wieder frei, sie sprängen dann aus dem Feld
                     r.request_focus();
                 }
                 // Pfeiltasten wandern durch die Liste, eine neue Eingabe beginnt wieder oben

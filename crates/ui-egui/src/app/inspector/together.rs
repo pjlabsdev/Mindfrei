@@ -92,6 +92,11 @@ impl Mindfrei {
         have
     }
 
+    /// Gezogener Fortschritt für mehrere Punkte, der noch nicht gilt: verwerfen. `true`: Es gab ihn.
+    pub(in crate::app) fn drop_pulled(&mut self) -> bool {
+        self.shared_draft.take_if(|d| matches!(d.what, Shared::Progress)).is_some()
+    }
+
     /// Eingabe für mehrere Punkte übernehmen.
     pub(in crate::app) fn flush_shared(&mut self) {
         let Some(d) = self.shared_draft.take() else { return };

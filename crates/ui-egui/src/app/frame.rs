@@ -219,6 +219,7 @@ impl Mindfrei {
         } else {
             self.keytips.clear();
         }
+        self.pull_back(ctx);
         // Esc schließt zuerst die Hilfe, wenn ihr Suchfeld den Fokus hat oder die Maus über ihr liegt
         if self.manual.open && self.manual.on_top && ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape))
         {
