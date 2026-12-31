@@ -12,7 +12,8 @@ fn lines(s: &str) -> String {
 }
 
 /// Alles, was am Punkt hängt: Notiz, Link, Formel, Tabelle, Aufgabe, Kommentare …
-fn details(n: &crate::model::Node, out: &mut String) {
+fn details(map: &Map, id: NodeId, to: &crate::office::Leaving, out: &mut String) {
+    let n = &map.nodes[id];
     if !n.note.is_empty() {
         out.push_str(&format!("<br/><i>{}</i>", lines(&n.note)));
     }
@@ -26,6 +27,9 @@ fn details(n: &crate::model::Node, out: &mut String) {
     for (k, v) in crate::export::below(n, true) {
         out.push_str(&format!("<br/>{}: {}", crate::mm::escape(&crate::export::named(k)), lines(&v)));
     }
+    for (_, t) in to.get(&id).into_iter().flatten() {
+        out.push_str(&format!("<br/>{}: {}", crate::mm::escape(&crate::office::word("Beziehung")), lines(t)));
+    }
     if let Some(t) = &n.table {
         let cell = |c: &String| format!("<td>{}</td>", lines(c));
         let rows: String = t.iter().map(|r| format!("<tr>{}</tr>", r.iter().map(cell).collect::<String>())).collect();
@@ -35,7 +39,7 @@ fn details(n: &crate::model::Node, out: &mut String) {
 
 /// Mehrere Seiten: je Seite eine Notiz in derselben Exportdatei.
 pub fn to_enex_pages(maps: &[&Map]) -> String {
-    fn list(map: &Map, id: NodeId, out: &mut String) {
+    fn list(map: &Map, id: NodeId, to: &crate::office::Leaving, out: &mut String) {
         let kids = &map.nodes[id].children;
         if kids.is_empty() {
             return;
@@ -44,8 +48,8 @@ pub fn to_enex_pages(maps: &[&Map]) -> String {
         for &c in kids {
             out.push_str("<li>");
             out.push_str(&lines(&map.nodes[c].text));
-            details(&map.nodes[c], out);
-            crate::model::deep(|| list(map, c, out));
+            details(map, c, to, out);
+            crate::model::deep(|| list(map, c, to, out));
             out.push_str("</li>");
         }
         out.push_str("</ul>");
@@ -54,8 +58,9 @@ pub fn to_enex_pages(maps: &[&Map]) -> String {
     for map in maps {
         let title = &map.nodes[map.root].text;
         let mut body = String::new();
-        details(&map.nodes[map.root], &mut body);
-        list(map, map.root, &mut body);
+        let to = crate::office::leaving(map);
+        details(map, map.root, &to, &mut body);
+        list(map, map.root, &to, &mut body);
         let content = format!(
             "<?xml version=\"1.0\" encoding=\"UTF-8\"?><!DOCTYPE en-note SYSTEM \"http://xml.evernote.com/pub/enml2.dtd\"><en-note><h1>{}</h1>{body}</en-note>",
             crate::mm::escape(title)

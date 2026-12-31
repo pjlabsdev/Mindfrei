@@ -86,6 +86,14 @@ fn relations(map: &Map) -> Relations {
     of
 }
 
+/// Beziehungen, die von einem Punkt ausgehen, als „→ Ziel (Beschriftung)“: für Dokumente ohne Linien.
+pub(crate) type Leaving = std::collections::HashMap<NodeId, Vec<(NodeId, String)>>;
+
+pub(crate) fn leaving(map: &Map) -> Leaving {
+    let out = |l: Vec<(NodeId, char, String)>| l.into_iter().filter(|r| r.1 == '→').map(|(to, sign, t)| (to, format!("{sign} {t}"))).collect::<Vec<_>>();
+    relations(map).into_iter().map(|(id, l)| (id, out(l))).filter(|r| !r.1.is_empty()).collect()
+}
+
 fn one_line(s: &str) -> String {
     s.replace('\n', " ")
 }

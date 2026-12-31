@@ -277,7 +277,7 @@ Não são registrados a posição dos tópicos, recolher e expandir, as relaçõ
 
 ## Balão
 
-Um **balão** é um balão de fala junto ao tópico para observações curtas. Balões ganham espaço próprio no layout e nunca cobrem outros tópicos. No Word, Excel, HTML e Markdown, o texto aparece abaixo do tópico, no PowerPoint nas anotações do orador; o mesmo vale para o rótulo de um resumo.
+Um **balão** é um balão de fala junto ao tópico para observações curtas. Balões ganham espaço próprio no layout e nunca cobrem outros tópicos. No Word, Excel, HTML e Markdown, o texto aparece abaixo do tópico, no PowerPoint nas anotações do orador; o mesmo vale para o rótulo de um resumo. As relações também aparecem ali: abaixo do tópico de onde partem, com o destino e o rótulo.
 
 ## Tabela
 

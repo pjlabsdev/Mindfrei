@@ -277,7 +277,7 @@ No se registran la posición de los temas, el plegado, las relaciones, los comen
 
 ## Globo
 
-Un **globo** es un bocadillo junto al tema para notas breves. Los globos reciben su propio espacio en la disposición y nunca tapan otros temas. En Word, Excel, HTML y Markdown el texto aparece debajo del tema, en PowerPoint en las notas del orador; lo mismo vale para la etiqueta de un resumen.
+Un **globo** es un bocadillo junto al tema para notas breves. Los globos reciben su propio espacio en la disposición y nunca tapan otros temas. En Word, Excel, HTML y Markdown el texto aparece debajo del tema, en PowerPoint en las notas del orador; lo mismo vale para la etiqueta de un resumen. Las relaciones también aparecen ahí: debajo del tema del que parten, con su destino y su etiqueta.
 
 ## Tabla
 

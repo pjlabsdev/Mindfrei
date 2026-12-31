@@ -14,13 +14,14 @@ fn frames(text: &str) -> String {
     )
 }
 
-/// Notizenseite einer Folie: Notiz, Beschriftungen, Aufgabe und Formel ihres Punkts, danach die der Stichpunkte mit deren Namen davor.
-pub(super) fn xml(s: &Slide) -> Option<String> {
+/// Notizenseite einer Folie: Notiz, Beschriftungen, Aufgabe, Formel und Beziehungen (`to`) ihres Punkts, danach die der Stichpunkte mit deren Namen davor.
+pub(super) fn xml(s: &Slide, to: &Leaving) -> Option<String> {
     let lang = language();
     let mut text = String::new();
     for id in s.topics() {
         let n = &s.map.nodes[id];
-        let more = crate::export::told(n, true);
+        let mut more = crate::export::told(n, true);
+        more.extend(to.get(&id).into_iter().flatten().map(|(_, t)| format!("{}: {t}", word("Beziehung"))));
         if n.note.trim().is_empty() && more.is_empty() {
             continue;
         }

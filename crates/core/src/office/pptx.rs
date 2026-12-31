@@ -222,8 +222,9 @@ pub fn pptx_pages(pages: &[(&Map, Option<&[u8]>)]) -> R<Vec<u8>> {
     let mut z = Zip::new();
     let mut ct = String::from(r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/><Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/><Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/><Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>"#);
+    let to: Vec<Leaving> = pages.iter().map(|p| leaving(p.0)).collect();
     // je Folie: Beziehungen, Notizen und Kommentare
-    let parts: Vec<(links::Rels, Option<String>, Option<String>)> = slides.iter().map(|s| (links::Rels::new(s, &targets), notes::xml(s), talk.slide(s))).collect();
+    let parts: Vec<(links::Rels, Option<String>, Option<String>)> = slides.iter().map(|s| (links::Rels::new(s, &targets), notes::xml(s, &to[s.page]), talk.slide(s))).collect();
     for i in 1..=slides.len() {
         ct.push_str(&format!("<Override PartName=\"/ppt/slides/slide{i}.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.presentationml.slide+xml\"/>"));
     }

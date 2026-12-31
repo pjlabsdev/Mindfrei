@@ -277,7 +277,7 @@ Nicht festgehalten werden die Lage von Punkten, Ein- und Ausklappen, Beziehungen
 
 ## Callout
 
-Ein **Callout** ist eine Sprechblase am Punkt für kurze Hinweise. Callouts bekommen eigenen Platz in der Anordnung und verdecken keine anderen Punkte. In Word, Excel, HTML und Markdown steht der Text unter dem Punkt, in PowerPoint in den Vortragsnotizen; das gilt auch für die Beschriftung einer Zusammenfassung.
+Ein **Callout** ist eine Sprechblase am Punkt für kurze Hinweise. Callouts bekommen eigenen Platz in der Anordnung und verdecken keine anderen Punkte. In Word, Excel, HTML und Markdown steht der Text unter dem Punkt, in PowerPoint in den Vortragsnotizen; das gilt auch für die Beschriftung einer Zusammenfassung. Beziehungen stehen dort ebenso: unter dem Punkt, von dem sie ausgehen, mit Ziel und Beschriftung.
 
 ## Tabelle
 
