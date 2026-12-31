@@ -186,6 +186,11 @@ impl Mindfrei {
             "node.before" | "node.parent" => {
                 self.add_and_edit(if id == "node.before" { "node.addBefore" } else { "node.addParent" }, json!({}));
             }
+            "edit.selectAll" if !matches!(self.view, View::Map | View::Outline) => {
+                if !self.select_shown() {
+                    self.no_change(gates::name_of(id), "Hier ist nichts zu sehen, was sich auswählen lässt");
+                }
+            }
             "edit.selectAll" => {
                 // alle sichtbaren Punkte (im Fokus nur den Teilbaum)
                 let root = self.view_root.unwrap_or(self.s.map.root);

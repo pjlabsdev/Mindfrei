@@ -31,7 +31,8 @@ impl Mindfrei {
         if resp.secondary_clicked() {
             self.menu_at = None;
         }
-        let mut menu = egui::Popup::context_menu(resp);
+        // nicht an der Zeile, deren Kennung sich beim Rollen ändern kann
+        let mut menu = egui::Popup::context_menu(resp).id(egui::Id::unique(("punkt-menue", id)));
         if self.s.sel == id {
             if std::mem::take(&mut self.menu_key) {
                 self.menu_at = Some(resp.rect.left_bottom());

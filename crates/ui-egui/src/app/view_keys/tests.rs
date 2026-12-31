@@ -6,6 +6,7 @@ use crate::app::headless::app;
 struct Rig {
     a: Mindfrei,
     t: f64,
+    h: f32,
     ids: Vec<NodeId>,
 }
 
@@ -29,7 +30,7 @@ impl Rig {
         a_.mini_toolbar = false;
         a_.show_panel = false;
         a_.view = view;
-        let mut r = Rig { a: a_, t: 0.0, ids: vec![open, done, a, b, c, b1] };
+        let mut r = Rig { a: a_, t: 0.0, h: 900.0, ids: vec![open, done, a, b, c, b1] };
         r.frame(vec![]);
         r.frame(vec![]);
         r
@@ -38,7 +39,7 @@ impl Rig {
     fn frame(&mut self, events: Vec<egui::Event>) {
         self.t += 0.1;
         let ctx = self.a.ctx.clone().unwrap();
-        let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1500.0, 900.0))), time: Some(self.t), events, ..Default::default() };
+        let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1500.0, self.h))), time: Some(self.t), events, ..Default::default() };
         let a = &mut self.a;
         let mut out = ctx.run_ui(input, |ui| a.frame_ui(ui));
         out.textures_delta.clear();
@@ -273,9 +274,11 @@ fn an_empty_new_topic_leads_back_to_where_it_came_from() {
 /// des Bildes liegt; Esc schließt es, und die Auswahl bleibt.
 #[test]
 fn the_menu_opens_by_key_in_every_view() {
-    for (k, m) in [(Key::Menu, Modifiers::NONE), (Key::F10, Modifiers::SHIFT)] {
+    // je nach Höhe fallen beim Rollen andere Zeilen weg; das Menü bleibt trotzdem offen
+    for (k, m, h) in [(Key::Menu, Modifiers::NONE, 900.0), (Key::F10, Modifiers::SHIFT, 1200.0), (Key::Menu, Modifiers::NONE, 500.0)] {
         for (name, view) in [("Gliederung", View::Outline), ("Gantt", View::Gantt), ("Kanban", View::Kanban), ("Brainstorming", View::Brainstorm)] {
             let mut r = Rig::new(view);
+            r.h = h;
             let open = r.ids[0];
             for i in 0..60 {
                 let id = r.a.s.map.add_child(open, &format!("K{i}"));
@@ -371,4 +374,35 @@ fn moving_up_passes_tasks_the_view_leaves_out() {
     let mut a = start(true);
     a.run("node.indent");
     assert_eq!(a.s.map.nodes[ids[0]].children, [ids[2], ids[3]], "unter dem Nachbarn, den man sieht");
+}
+
+#[test]
+fn select_all_takes_only_what_the_view_shows() {
+    let chosen = |a: &Mindfrei| {
+        let mut v: Vec<String> = a.targets().iter().map(|&i| a.s.map.nodes[i].text.clone()).collect();
+        v.sort();
+        v.join(" ")
+    };
+    let mut r = Rig::new(View::Kanban);
+    r.a.run("edit.selectAll");
+    assert_eq!(chosen(&r.a), "A B C Fertig Offen");
+    let card = r.ids[2];
+    r.a.s.map.nodes[card].text = "Angebot".into();
+    // gefiltert: Löschen trifft nur die Karten, die man sieht
+    r.a.board.filter = "Angebot".into();
+    r.a.run("edit.selectAll");
+    assert_eq!(chosen(&r.a), "Angebot");
+    r.a.run("node.delete");
+    assert!(r.find("Angebot").is_none());
+    assert!(["Offen", "B", "B1", "Fertig", "C"].iter().all(|t| r.find(t).is_some()));
+    r.a.board.filter = "gibt es nicht".into();
+    let before = chosen(&r.a);
+    r.a.run("edit.selectAll");
+    assert_eq!(chosen(&r.a), before);
+
+    let mut r = Rig::new(View::Gantt);
+    r.a.run("edit.selectAll");
+    let rows = r.a.gantt_rows().len();
+    assert_eq!(r.a.targets().len(), rows);
+    assert!(!chosen(&r.a).contains('B'), "ohne Termin nicht im Diagramm: {}", chosen(&r.a));
 }

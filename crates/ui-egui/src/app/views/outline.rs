@@ -97,7 +97,10 @@ impl Mindfrei {
                     // mit dem Finger rollt Ziehen die Liste
                     let touch = ui.input(|i| i.any_touches());
                     let sense = if editing || touch || self.paper.is_some() { Sense::click() } else { Sense::click_and_drag() };
-                    let (row, resp) = ui.allocate_exact_size(vec2(wide, h), sense);
+                    // die Kennung hängt am Punkt: Beim Rollen fallen Zeilen davor weg, und mit einer
+                    // fortlaufenden verlöre die Zeile ihr offenes Menü oder einen begonnenen Klick
+                    let row = ui.allocate_space(vec2(wide, h)).1;
+                    let resp = ui.interact(row, ui.scope_id().with(("zeile", id)), sense);
                     shown.push((id, row));
                     if self.center_on == Some(id) {
                         ui.scroll_to_rect(row, None);
