@@ -67,6 +67,7 @@ mod slides_ui;
 mod views;
 #[cfg(not(target_arch = "wasm32"))]
 mod updates;
+mod undo_view;
 mod progress;
 mod accent;
 mod syslook;

@@ -157,7 +157,7 @@ Press and release `Alt` (or `F10`). Letters appear above the tabs. A letter open
 ## Delete, undo, lock
 
 - `Delete` removes the topic with all its subtopics.
-- `⌘Z` undoes, `⇧⌘Z` redoes. The history covers every step since the map was opened. The maximum number of steps (200 by default) is set in the options under “Edit”.
+- `⌘Z` undoes, `⇧⌘Z` redoes. Both take you to the place that changes and select it. The history covers every step since the map was opened. The maximum number of steps (200 by default) is set in the options under “Edit”.
 - `F4` repeats the last step on the selected topic, for example a color or a new subtopic. `⌘Y` does the same when there is nothing to redo.
 - **Review › Protect › Lock topic** protects a topic against editing, moving and deleting.
 

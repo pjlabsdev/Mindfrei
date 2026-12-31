@@ -157,7 +157,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 ## Supprimer, annuler, verrouiller
 
 - `Suppr` supprime le sujet avec tous ses sous-sujets.
-- `⌘Z` annule, `⇧⌘Z` rétablit. L’historique couvre toutes les étapes depuis l’ouverture de la carte. Le nombre maximal d’étapes (200 par défaut) se règle dans les paramètres, sous « Modifier ».
+- `⌘Z` annule, `⇧⌘Z` rétablit. Les deux mènent à l’endroit modifié et le sélectionnent. L’historique couvre toutes les étapes depuis l’ouverture de la carte. Le nombre maximal d’étapes (200 par défaut) se règle dans les paramètres, sous « Modifier ».
 - `F4` répète la dernière action sur le sujet sélectionné, par exemple une couleur ou un nouveau sous-sujet. `⌘Y` fait de même quand il n’y a rien à rétablir.
 - **Révision › Protéger › Verrouiller le sujet** protège un sujet contre la modification, le déplacement et la suppression.
 

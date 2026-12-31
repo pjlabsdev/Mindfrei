@@ -7,14 +7,14 @@ impl Mindfrei {
 
     pub(super) fn undo(&mut self) {
         self.commit_edit();
-        if self.exec("edit.undo", json!({})).is_some() {
+        if self.step_history("edit.undo", json!({})) {
             self.status = "Rückgängig".into();
         }
     }
 
     pub(super) fn redo(&mut self) {
         self.commit_edit();
-        if self.exec("edit.redo", json!({})).is_some() {
+        if self.step_history("edit.redo", json!({})) {
             self.status = "Wiederholt".into();
         }
     }
