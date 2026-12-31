@@ -212,7 +212,7 @@ impl Mindfrei {
         if let Some((l, v)) = ps.title_block.fields.get(field) {
             self.commit_edit();
             self.tb_sel = Some(field);
-            self.tb_edit = Some(TbEdit { field, label: crate::i18n::tr_dyn(l).to_string(), value: v.clone(), focus: true });
+            self.tb_edit = Some(TbEdit { field, label: crate::i18n::tr_dyn(l).to_string(), value: v.clone(), focus: true, typed: false });
         }
     }
 
@@ -248,6 +248,10 @@ impl Mindfrei {
     }
 
     pub(super) fn commit_edit(&mut self) {
+        // auch der Text einer Karte: Druck und Export zeigten sonst noch den alten
+        if self.board.edit.is_some() {
+            self.finish_card(true);
+        }
         self.flush_cell();
         self.commit_label_edit();
         let Some(mut e) = self.edit.take() else { return };

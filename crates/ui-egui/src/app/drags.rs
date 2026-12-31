@@ -172,7 +172,8 @@ impl Mindfrei {
                     // ganzen Inhalt markieren: Tippen ersetzt ihn, wie beim Springen mit Tab üblich
                     out.response.request_focus();
                     let n = e.value.chars().count();
-                    out.state.cursor.set_char_range(Some(egui::text::CCursorRange::two(egui::text::CCursor::new(0), egui::text::CCursor::new(n))));
+                    let from = if e.typed { n } else { 0 };
+                    out.state.cursor.set_char_range(Some(egui::text::CCursorRange::two(egui::text::CCursor::new(from), egui::text::CCursor::new(n))));
                     out.state.store(ui.ctx(), out.response.id);
                     e.focus = false;
                 }

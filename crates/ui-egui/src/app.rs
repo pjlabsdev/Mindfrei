@@ -224,6 +224,8 @@ struct TbEdit {
     label: String,
     value: String,
     focus: bool,
+    /// begann mit einem getippten Zeichen: Die Schreibmarke steht dahinter
+    typed: bool,
 }
 
 /// Blätter um die Map, wenn ein Papierformat für die Arbeitsfläche gewählt ist (Weltkoordinaten).

@@ -371,6 +371,7 @@ impl Mindfrei {
         let out = ui.put(r, egui::TextEdit::singleline(&mut e.text).font(FontId::proportional(13.0)).margin(egui::Margin::symmetric(4, 2)).desired_width(r.width()));
         if std::mem::take(&mut e.focus) {
             out.request_focus();
+            writing::put_caret(ui.ctx(), out.id, self.edit_sel.take(), &e.text);
             self.center_on = Some(e.id);
         } else if out.lost_focus() && !paused && !enter && !esc {
             return Some(true);

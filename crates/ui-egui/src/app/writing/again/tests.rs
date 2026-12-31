@@ -68,7 +68,7 @@ fn writing_ends_with_a_click_beside_or_a_deleted_topic() {
     p.app.pick_topic(id);
     p.app.start_edit(id, false, None);
     p.frames(vec![], 4);
-    p.app.write_again = Some(Again { id, sel: 0..0, document: p.app.document, view: p.app.view, field: None });
+    p.app.write_again = Some(Again { id, sel: 0..0, document: p.app.document, view: p.app.view, field: None, label: None });
     p.app.commit_edit();
     p.app.run("node.delete");
     p.frames(vec![], 4);
@@ -164,4 +164,119 @@ fn writing_goes_on_in_the_other_view() {
         let t = typed(&mut p, "y");
         assert!(t.as_ref().is_some_and(|t| t.replace('y', "") == "Mein Text"), "{name}: {t:?} {:?}", p.app.s.sel);
     }
+}
+
+/// Callout mit „Blase“, daran wird geschrieben: „Neu“.
+fn in_a_callout() -> (Probe, NodeId) {
+    let mut p = Probe::new(0);
+    let id = p.app.s.map.add_child(p.app.s.map.root, "Mein Text");
+    p.app.s.sel = id;
+    p.app.exec("node.callout", json!({"id": id, "text": "Blase"}));
+    p.app.start_label_edit(id, LabelKind::Callout);
+    p.frames(vec![], 6);
+    p.frames(vec![Event::Text("Neu".into())], 3);
+    (p, id)
+}
+
+fn callout_text(p: &mut Probe, text: &str) -> Option<String> {
+    p.frames(vec![Event::Text(text.into())], 3);
+    p.app.label_edit.as_ref().map(|e| e.text.clone())
+}
+
+/// Wie in einem Textfeld von Word: „Fett“ gilt dem Text der Beschriftung, danach schreibt man weiter.
+#[test]
+fn the_font_of_a_label_and_writing_on() {
+    let (mut p, id) = in_a_callout();
+    let look = |p: &Probe| mindfrei_core::textfmt::callout(&p.app.s.map.nodes[id]);
+    let topic = p.app.s.map.is_bold(id, p.app.s.map.depth(id));
+    press(&mut p, "F");
+    assert!(look(&p).bold && p.app.is_on("node.bold"));
+    assert_eq!(p.app.s.map.is_bold(id, p.app.s.map.depth(id)), topic, "der Punkt bleibt, wie er war");
+    assert_eq!(callout_text(&mut p, "er").as_deref(), Some("Neuer"));
+    press(&mut p, "Einfügen");
+    assert_eq!(callout_text(&mut p, "!").as_deref(), Some("Neuer!"));
+    // Tasten: das Schreiben läuft weiter
+    let ctrl = Modifiers { ctrl: !cfg!(target_os = "macos"), ..Modifiers::COMMAND };
+    let key = |key, modifiers| Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers };
+    let was = p.app.shown_size();
+    p.frames(vec![key(Key::I, ctrl), key(Key::Period, ctrl | Modifiers::SHIFT)], 2);
+    assert!(look(&p).italic && p.app.shown_size() > was);
+    assert_eq!(callout_text(&mut p, "?").as_deref(), Some("Neuer!?"));
+    assert_eq!(p.app.s.map.nodes[id].text, "Mein Text");
+}
+
+#[test]
+fn a_removed_label_ends_writing() {
+    let (mut p, id) = in_a_callout();
+    press(&mut p, "Einfügen");
+    press(&mut p, "Callout");
+    assert!(p.app.s.map.nodes[id].callout.is_none() && p.app.label_edit.is_none() && p.app.write_again.is_none());
+    let (mut p, id) = in_a_callout();
+    press(&mut p, "Einfügen");
+    press(&mut p, "Notiz");
+    assert_eq!(callout_text(&mut p, "x"), None);
+    assert_eq!((p.app.s.map.nodes[id].text.as_str(), p.app.s.map.nodes[id].callout.as_deref()), ("Mein Text", Some("Neu")));
+}
+
+fn stroke(p: &mut Probe, key: Key, modifiers: Modifiers) {
+    p.frames(vec![Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers }], 4);
+}
+
+/// Strg+S unterbricht das Schreiben nicht, die Schreibmarke bleibt, wo sie ist.
+#[test]
+fn saving_by_key_does_not_end_writing() {
+    let ctrl = Modifiers { ctrl: !cfg!(target_os = "macos"), ..Modifiers::COMMAND };
+    let dir = std::env::temp_dir().join(format!("pj-weiter-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    for (n, view) in [View::Map, View::Outline].into_iter().enumerate() {
+        let (mut p, id) = writing(view);
+        p.app.s.path = Some(dir.join(format!("plan{n}.mm")));
+        typed(&mut p, "er");
+        stroke(&mut p, Key::ArrowLeft, Modifiers::NONE);
+        stroke(&mut p, Key::S, ctrl);
+        assert!(!p.app.s.dirty, "gespeichert");
+        let saved = p.app.s.map.nodes[id].text.clone();
+        let after = typed(&mut p, "y").unwrap();
+        assert_eq!(after.replace('y', ""), saved);
+        assert!(after.contains("eyr"), "{after}");
+    }
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Wechselt das Feld seinen Platz, behält es die Tastatur; Strg+Umschalt+H löscht kein Zeichen.
+#[test]
+fn keys_that_must_not_cost_text() {
+    let ctrl = Modifiers { ctrl: !cfg!(target_os = "macos"), ..Modifiers::COMMAND };
+    for view in [View::Map, View::Outline] {
+        for (key, m) in [(Key::F11, Modifiers::NONE), (Key::H, ctrl | Modifiers::SHIFT), (Key::F, ctrl | Modifiers::ALT)] {
+            let (mut p, _) = writing(view);
+            stroke(&mut p, key, m);
+            let t = typed(&mut p, "y");
+            assert!(t.as_ref().is_some_and(|t| t.replace('y', "") == "Mein Text" && t.contains('y')), "{key:?}: {t:?}");
+        }
+    }
+}
+
+/// Auf einer Karte gelten die Tasten beim Schreiben wie auf der Map, und der Druck zeigt den neuen Text.
+#[test]
+fn a_card_knows_the_keys_of_a_topic() {
+    let ctrl = Modifiers { ctrl: !cfg!(target_os = "macos"), ..Modifiers::COMMAND };
+    let mut p = Probe::new(0);
+    p.app.view = View::Kanban;
+    p.frames(vec![], 6);
+    let m = &p.app.s.map;
+    let id = m.preorder().into_iter().find(|&i| m.depth(i) == 2).unwrap();
+    p.app.s.map.nodes[id].text = "Mein Text".into();
+    p.app.pick_topic(id);
+    p.app.board.edit = Some((id, "Mein Text".into(), true));
+    p.frames(vec![], 4);
+    typed(&mut p, "er");
+    let bold = p.app.s.map.is_bold(id, 2);
+    stroke(&mut p, Key::B, ctrl);
+    stroke(&mut p, Key::F3, Modifiers::SHIFT);
+    assert_ne!(p.app.s.map.is_bold(id, 2), bold);
+    assert_eq!(typed(&mut p, "y").as_deref(), Some("Mein TEXTERy"));
+    stroke(&mut p, Key::P, ctrl);
+    assert!(p.app.backstage.is_some() && p.app.board.edit.is_none());
+    assert_eq!(p.app.s.map.nodes[id].text, "Mein TEXTERy");
 }

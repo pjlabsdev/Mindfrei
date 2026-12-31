@@ -265,6 +265,7 @@ impl Mindfrei {
             });
             // Rückfragen und Fenster auch hier zeigen, sonst blockieren sie unsichtbar die Tasten
             self.dialogs(ctx);
+            self.resume_writing(ctx);
             dialog::leaving(ctx);
             if ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape)) && self.edit.is_none() {
                 self.run("view.zen");

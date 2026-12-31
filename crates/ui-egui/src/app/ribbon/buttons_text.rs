@@ -320,8 +320,10 @@ pub(in crate::app) fn node_size_field(app: &mut Mindfrei, ui: &mut Ui, salt: &st
     let r = ui.gated(app.gate("menu.fontSize"), "Schriftgröße", |ui| crate::app::syslook::size_box(ui, salt, pt, crate::app::syslook::Take::Keys));
     quick::named(ui, "menu.fontSize", r.response.rect);
     if let Some(v) = r.inner {
-        app.exec_sel("node.font", serde_json::json!({"size": v}));
-    } else if let Some(v) = crate::app::syslook::size_over() {
+        if !app.set_label_size(v) {
+            app.exec_sel("node.font", serde_json::json!({"size": v}));
+        }
+    } else if let Some(v) = crate::app::syslook::size_over().filter(|_| app.written_label().is_none()) {
         app.offer_sel("node.font", serde_json::json!({"size": v}));
     }
 }

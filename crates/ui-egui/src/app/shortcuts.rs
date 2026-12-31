@@ -3,6 +3,7 @@
 use super::*;
 
 mod basic;
+mod title_block;
 pub(super) mod word;
 mod writing;
 pub(super) use writing::pick_sentence;
@@ -10,6 +11,21 @@ pub(super) use writing::pick_sentence;
 /// Tasten, bei denen eine zusätzliche Zusatztaste ein anderes Kürzel ergibt.
 fn strict(k: Key) -> bool {
     (Key::A..=Key::Z).contains(&k) || matches!(k, Key::ArrowUp | Key::ArrowDown | Key::ArrowLeft | Key::ArrowRight | Key::Enter)
+}
+
+/// Das getippte Zeichen, mit dem man ohne Eingabefeld gleich losschreibt.
+fn typed(ctx: &egui::Context) -> Option<String> {
+    ctx.input_mut(|i| {
+        let mut t = None;
+        i.events.retain(|e| match e {
+            egui::Event::Text(s) if t.is_none() && !s.trim().is_empty() && (cfg!(target_os = "macos") || !(i.modifiers.alt && !i.modifiers.ctrl)) => {
+                t = Some(s.clone());
+                false
+            }
+            _ => true,
+        });
+        t
+    })
 }
 
 impl Mindfrei {
@@ -133,7 +149,13 @@ impl Mindfrei {
 
     /// Ein Dialog oder eine Rückfrage ist offen: die Map dahinter nicht verändern.
     pub(super) fn modal_open(&self) -> bool {
-        self.password_dlg.is_some() || self.confirm || self.show_help || self.show_about || self.missing.is_some() || self.clearing || self.risky.is_some() || self.replace.is_some() || self.recovery.is_some() || self.formula_edit.is_some() || self.tbl.dlg.is_some() || self.tb_edit.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.synonyms.dialog_open() || self.personal_dlg.is_some() || self.data.dialog_open() || self.review.dialog_open() || self.img_crop.is_some() || self.crash_report.is_some() || self.sheet_dlg.is_some() || self.color_dlg.is_some() || self.quick_dlg.is_some() || self.details.is_some() || self.settings_import_open() || self.asks_before_quitting()
+        self.password_dlg.is_some() || self.confirm || self.show_help || self.show_about || self.missing.is_some() || self.clearing || self.risky.is_some() || self.replace.is_some() || self.recovery.is_some() || self.formula_edit.is_some() || self.tbl.dlg.is_some() || self.tb_edit.is_some() || self.tools.open() || self.content.dialog_open() || self.spell.dialog_open() || self.synonyms.dialog_open() || self.personal_dlg.is_some() || self.data.dialog_open() || self.review.dialog_open() || self.img_crop.is_some() || self.crash_report.is_some() || self.sheet_dlg.is_some() || self.color_dlg.is_some() || self.quick_dlg.is_some() || self.macros.is_open() || self.details.is_some() || self.settings_import_open() || self.asks_before_quitting()
+    }
+
+    /// Wie [`Self::modal_open`], dazu alles, was sonst als Fenster davor steht: die Suche nach Updates,
+    /// eine auf der Platte geänderte Datei, die Frage beim Einfügen.
+    pub(super) fn window_in_front(&self, ctx: &egui::Context) -> bool {
+        self.modal_open() || ctx.memory(|m| m.top_modal_layer().is_some())
     }
 
     pub(super) fn shortcuts(&mut self, ctx: &egui::Context) {
@@ -147,7 +169,7 @@ impl Mindfrei {
         // im Datei-Bereich begonnene Aufnahme eines Tastenkürzels endet mit dessen Verlassen
         self.key_rec.recording &= self.show_help;
         // Rückfragen, Hilfe und „Ersetzen“ offen: die Map dahinter nicht verändern
-        let modal = self.modal_open();
+        let modal = self.window_in_front(ctx);
         // Esc bricht zuerst das Ziehen eines Seitenreiters ab
         if self.page_drag.is_some() && consume(Modifiers::NONE, Key::Escape) {
             self.page_drag = None;
@@ -158,16 +180,21 @@ impl Mindfrei {
             self.save(true);
         }
         if consume(cmd, Key::S) {
+            // wie in Word: Speichern unterbricht das Schreiben nicht
+            self.hold_writing(ctx);
             self.save(false);
         }
         self.poll_paste(ctx);
         self.field_keys(ctx);
-        self.text_keys(ctx);
+        self.on_card(|app| app.text_keys(ctx));
         if modal {
             return;
         }
         self.table_keys(ctx);
-        self.writing_keys(ctx);
+        self.on_card(|app| app.writing_keys(ctx));
+        if !text_focus {
+            self.title_block_keys(ctx);
+        }
         // in einem Textfeld gehört Rückgängig dem Feld, nicht der Map
         if self.edit.is_none() && !text_focus {
             if consume(shift_cmd, Key::Z) {
@@ -268,6 +295,7 @@ impl Mindfrei {
         }
         // wie in Word, auch auf dem Mac mit Ctrl
         if consume(Modifiers::CTRL | Modifiers::ALT, Key::Space) {
+            self.hold_writing(ctx);
             self.run("speech.toggle");
         }
         if consume(Modifiers::SHIFT, Key::F7) {
@@ -438,18 +466,7 @@ impl Mindfrei {
             }
         } else {
             // Direkt lostippen ersetzt den Text des gewählten Knotens
-            let typed = ctx.input_mut(|i| {
-                let mut t = None;
-                i.events.retain(|e| match e {
-                    egui::Event::Text(s) if t.is_none() && !s.trim().is_empty() && (cfg!(target_os = "macos") || !(i.modifiers.alt && !i.modifiers.ctrl)) => {
-                        t = Some(s.clone());
-                        false
-                    }
-                    _ => true,
-                });
-                t
-            });
-            if let Some(t) = typed {
+            if let Some(t) = typed(ctx) {
                 // Verlaufsschritt entsteht erst beim Übernehmen, Esc verwirft ohne Spuren
                 self.start_edit(self.s.sel, false, Some(t));
             }

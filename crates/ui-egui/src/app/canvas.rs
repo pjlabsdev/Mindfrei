@@ -1072,13 +1072,7 @@ impl Mindfrei {
                 .accessible_name(crate::i18n::tr("Text"));
                 if e.focus {
                     out.request_focus();
-                    // egui merkt sich die Schreibmarke des Felds; sie stünde noch dort, wo sie im
-                    // zuvor bearbeiteten Punkt war, und „Neu“ käme als „euN“ an
-                    let mut state = egui::text_edit::TextEditState::load(ui.ctx(), out.id).unwrap_or_default();
-                    let end = e.text.chars().count();
-                    let sel = self.edit_sel.take().unwrap_or(end..end);
-                    state.cursor.set_char_range(Some(egui::text::CCursorRange::two(egui::text::CCursor::new(sel.start), egui::text::CCursor::new(sel.end))));
-                    state.store(ui.ctx(), out.id);
+                    writing::put_caret(ui.ctx(), out.id, self.edit_sel.take(), &e.text);
                     e.focus = false;
                 }
                 shortcuts::pick_sentence(ui, &out, &e.text);

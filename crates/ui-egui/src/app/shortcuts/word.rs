@@ -60,6 +60,7 @@ impl Mindfrei {
             self.run("file.print");
         }
         if exact(ctx, Modifiers::SHIFT, Key::F12) || exact(ctx, Modifiers::ALT | Modifiers::SHIFT, Key::F2) {
+            self.hold_writing(ctx);
             self.save(false);
         }
         if exact(ctx, cmd, Key::F12) || exact(ctx, cmd | Modifiers::ALT, Key::F2) {

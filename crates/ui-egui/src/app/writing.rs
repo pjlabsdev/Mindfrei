@@ -5,12 +5,12 @@ use super::*;
 pub(super) mod again;
 
 /// Tasten, mit denen egui in Textfeldern Text löscht (Strg+U: alles bis zum Zeilenanfang, Strg+K: bis
-/// zum Zeilenende, Strg+W: ein Wort). In Word heißen sie Unterstrichen, Link und Schließen. Auf dem Mac
-/// gehört Ctrl+Taste dem System und bleibt.
-const DELETING: [Key; 3] = [Key::U, Key::K, Key::W];
+/// zum Zeilenende, Strg+W: ein Wort, Strg+H: ein Zeichen, auch mit Umschalt). In Word heißen sie Unterstrichen, Link,
+/// Schließen und Ersetzen. Auf dem Mac gehört Ctrl+Taste dem System und bleibt.
+const DELETING: [Key; 4] = [Key::U, Key::K, Key::W, Key::H];
 
 /// Dieselben Tasten wie bei einem ausgewählten Punkt.
-const KEYS: [(Modifiers, Key, &str); 13] = {
+pub(super) const KEYS: [(Modifiers, Key, &str); 13] = {
     let cmd = Modifiers::COMMAND;
     let shift_cmd = Modifiers { shift: true, ..Modifiers::COMMAND };
     [
@@ -43,10 +43,37 @@ pub(super) fn topic_field() -> egui::Id {
     egui::Id::unique("pj_topic_text")
 }
 
+/// Setzt die Schreibmarke im Feld `id`: auf `sel`, sonst ans Ende von `text`. egui merkte sich sonst die
+/// Stelle aus dem zuvor bearbeiteten Punkt.
+pub(super) fn put_caret(ctx: &egui::Context, id: egui::Id, sel: Option<std::ops::Range<usize>>, text: &str) {
+    let end = text.chars().count();
+    let at = |i: usize| egui::text::CCursor::new(i.min(end));
+    let sel = sel.unwrap_or(end..end);
+    let mut state = egui::text_edit::TextEditState::load(ctx, id).unwrap_or_default();
+    state.cursor.set_char_range(Some(egui::text::CCursorRange::two(at(sel.start), at(sel.end))));
+    state.store(ctx, id);
+}
+
 impl Mindfrei {
+    /// Wer auf einer Karte schreibt, hat dieselben Tasten wie im Punkt auf der Map: Für `f` gilt ihr Text
+    /// als der des Punkts, danach gehört er wieder der Karte.
+    pub(super) fn on_card(&mut self, f: impl FnOnce(&mut Self)) {
+        let board = |v| matches!(v, View::Kanban | View::Brainstorm);
+        let Some((id, text, focus)) = self.board.edit.take_if(|_| self.edit.is_none() && board(self.view)) else { return f(self) };
+        let created = self.s.map.nodes.get(id).is_some_and(|n| n.text.is_empty());
+        self.edit = Some(Edit { id, text, focus, created });
+        f(self);
+        if let Some(e) = self.edit.take_if(|e| e.id == id && board(self.view)) {
+            self.board.edit = Some((id, e.text, e.focus));
+        }
+    }
+
     /// Während im Punkt geschrieben wird: Schrift ändern, ohne das Schreiben zu beenden; ⌘K
     /// übernimmt den Text und führt zum Link.
     pub(super) fn writing_keys(&mut self, ctx: &egui::Context) {
+        if self.label_edit.is_some() {
+            return self.label_keys(ctx);
+        }
         if self.edit.is_none() {
             return;
         }
