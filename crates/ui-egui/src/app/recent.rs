@@ -170,11 +170,12 @@ pub(super) fn day_group(secs: Option<i64>, now: chrono::NaiveDateTime) -> &'stat
     }
 }
 
-/// Dateien, in deren Name oder Ordner jedes Wort von `find` vorkommt.
+/// Dateien, in deren Name oder Ordner jedes Wort von `find` vorkommt. Der Mac schreibt Umlaute in
+/// Namen manchmal als zwei Zeichen, das zählt gleich.
 pub(super) fn matching(files: Vec<String>, find: &str) -> Vec<String> {
-    let words: Vec<String> = find.split_whitespace().map(str::to_lowercase).collect();
+    let words: Vec<String> = mindfrei_core::model::composed(find).split_whitespace().map(str::to_lowercase).collect();
     let fits = |f: &String| {
-        let f = f.to_lowercase();
+        let f = mindfrei_core::model::composed(f).to_lowercase();
         words.iter().all(|w| f.contains(w))
     };
     files.into_iter().filter(fits).collect()
@@ -182,7 +183,7 @@ pub(super) fn matching(files: Vec<String>, find: &str) -> Vec<String> {
 
 /// Dateinamen für Menüs; gleiche Namen bekommen ihren Ordner dazu.
 pub(super) fn labels(files: &[String]) -> Vec<String> {
-    let name = |p: &str| std::path::Path::new(p).file_name().map_or_else(|| p.to_string(), |n| n.to_string_lossy().into_owned());
+    let name = |p: &str| std::path::Path::new(p).file_name().map_or_else(|| p.to_string(), |n| mindfrei_core::model::composed(&n.to_string_lossy()).into_owned());
     let names: Vec<String> = files.iter().map(|p| name(p)).collect();
     files
         .iter()

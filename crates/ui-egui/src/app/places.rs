@@ -89,7 +89,7 @@ fn places_in(home: &Path, xdg: &str) -> Vec<Place> {
 impl Mindfrei {
     /// Vorgeschlagener Dateiname ohne Endung: wie die Datei heißt, sonst das zentrale Thema.
     pub(super) fn doc_name(&self) -> String {
-        let file = self.s.path.as_ref().and_then(|p| p.file_stem()).map(|n| n.to_string_lossy().into_owned());
+        let file = self.s.path.as_ref().and_then(|p| p.file_stem()).map(|n| mindfrei_core::model::composed(&n.to_string_lossy()).into_owned());
         file.filter(|n| !n.is_empty()).unwrap_or_else(|| sanitize(&self.s.map.nodes[self.s.map.root].text))
     }
 

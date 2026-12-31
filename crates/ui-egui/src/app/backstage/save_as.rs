@@ -254,7 +254,12 @@ fn write(app: &mut Mindfrei, p: &mut SavePage, kind: &'static str, path: PathBuf
 fn save_here(app: &mut Mindfrei, p: &mut SavePage, out: &mut Out) {
     let Some(dir) = p.folder.clone() else { return };
     let kind = p.kind.unwrap_or("mm");
-    let path = target(&dir, &p.name, kind);
+    let mut path = target(&dir, &p.name, kind);
+    // Umlaute als ein oder zwei Zeichen: Die Datei der Liste ist gemeint, nicht eine zweite daneben
+    let same = |a: &str| path.file_name().is_some_and(|n| mindfrei_core::model::composed(a) == mindfrei_core::model::composed(&n.to_string_lossy()));
+    if let Some(e) = p.list.iter().flatten().flatten().find(|e| !e.dir && same(&e.name)) {
+        path = dir.join(&e.name);
+    }
     if kind == "mm" && app.s.path.as_ref() == Some(&path) {
         // dieselbe Datei: wie Speichern, samt der Frage nach fremden Änderungen
         if app.save(false) {
@@ -415,7 +420,7 @@ fn folder_list(ui: &mut Ui, k: &Tok, p: &mut SavePage) {
             ui.label(RichText::new(tr("Noch keine Ordner verwendet.")).color(k.dim));
         }
         for dir in p.recent.clone() {
-            let name = dir.file_name().map_or_else(|| dir.display().to_string(), |n| n.to_string_lossy().into_owned());
+            let name = dir.file_name().map_or_else(|| dir.display().to_string(), |n| mindfrei_core::model::composed(&n.to_string_lossy()).into_owned());
             let parent = dir.parent().map(|d| d.display().to_string()).unwrap_or_default();
             if row(ui, k, &name, &parent, "", None) {
                 p.open(ui.ctx(), Some(dir));
@@ -453,12 +458,12 @@ fn folder_list(ui: &mut Ui, k: &Tok, p: &mut SavePage) {
     let now = chrono::Local::now().naive_local();
     for e in shown {
         let when = e.changed.map(|t| crate::app::recent::opened_at(t, now)).unwrap_or_default();
-        if row(ui, k, &e.name, "", &when, (!e.dir).then_some(kind)) {
+        if row(ui, k, &mindfrei_core::model::composed(&e.name), "", &when, (!e.dir).then_some(kind)) {
             if e.dir {
                 p.open(ui.ctx(), p.folder.as_ref().map(|f| f.join(&e.name)));
             } else {
                 // der Name der Datei; vor dem Ersetzen wird gefragt
-                p.name = Path::new(&e.name).file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
+                p.name = Path::new(&e.name).file_stem().map(|s| mindfrei_core::model::composed(&s.to_string_lossy()).into_owned()).unwrap_or_default();
             }
         }
     }

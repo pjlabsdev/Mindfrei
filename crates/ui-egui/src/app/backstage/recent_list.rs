@@ -115,8 +115,9 @@ const GONE: &str = "Die Datei liegt nicht mehr an dieser Stelle";
 
 fn file_row(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, (i, w): (usize, f32), (path, shot): (&str, Option<std::sync::Arc<crate::app::ribbon::Shot>>), in_favorites: bool) {
     let pb = PathBuf::from(path);
-    let name = pb.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or(path.to_string());
-    let dir = pb.parent().map(|d| d.display().to_string()).unwrap_or_default();
+    let shown = |t: &str| mindfrei_core::model::composed(t).into_owned();
+    let name = shown(&pb.file_name().map_or(path.into(), |n| n.to_string_lossy()));
+    let dir = pb.parent().map(|d| shown(&d.display().to_string())).unwrap_or_default();
     #[cfg(not(target_arch = "wasm32"))]
     let (exists, when) = (crate::app::recent::there::there(path), app.recent_times.get(path).map(|t| crate::app::recent::opened_at(*t, chrono::Local::now().naive_local())).unwrap_or_default());
     #[cfg(target_arch = "wasm32")]
