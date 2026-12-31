@@ -48,7 +48,7 @@ pub(super) fn show(resp: &Response, chosen: bool, entries: impl FnOnce(&mut Ui))
     if menu.show(entries).is_none() && by_key {
         now.open = None;
         if !chosen && ctx.memory(|m| m.focused().is_none()) {
-            resp.request_focus();
+            super::focus_shown::jump(ctx, resp.id);
         }
     }
     if (now.here, now.open) != (old.here, old.open) {

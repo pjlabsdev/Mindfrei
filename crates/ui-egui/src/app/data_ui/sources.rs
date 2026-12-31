@@ -149,7 +149,7 @@ impl Mindfrei {
             ui.label(RichText::new(tr("Keine Quelle passt zur Suche.")).color(k.dim));
         }
         let (mut cite, mut edit, mut remove, mut at) = (None, None, None, None);
-        egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+        egui::ScrollArea::vertical().auto_shrink([false, false]).follow(ui, |ui| {
             ui.spacing_mut().item_spacing.y = 2.0;
             for s in hits.iter().take(MAX_ROWS) {
                 let on = mine.contains(&s.key);
@@ -306,7 +306,7 @@ impl Mindfrei {
             } else if z.list.is_empty() {
                 ui.label(tr("Zotero hat dazu nichts gefunden."));
             }
-            egui::ScrollArea::vertical().max_height(300.0).auto_shrink([false, true]).show(ui, |ui| {
+            egui::ScrollArea::vertical().max_height(300.0).auto_shrink([false, true]).follow(ui, |ui| {
                 for (s, on) in &mut z.list {
                     ui.sys_checkbox(on, &s.title);
                     ui.horizontal(|ui| {

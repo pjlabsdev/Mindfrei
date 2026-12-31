@@ -73,6 +73,9 @@ fn f6_visits_every_region_and_comes_back() {
         let work = p.app.dev.center.unwrap();
         let at = p.ctx.memory(|m| m.focused()).and_then(|id| p.ctx.viewport(|v| v.prev_pass.widgets.get(id).map(|w| region(w.interact_rect, work))));
         seen.push(at.unwrap_or(Region::Work));
+        // wie nach dem Tabulator ist zu sehen, wo man steht
+        let ring = p.shapes.iter().any(|s| matches!(&s.shape, egui::Shape::Rect(r) if r.stroke.width == 2.0 && r.fill == Color32::TRANSPARENT && r.corner_radius == 5.into()));
+        assert_eq!(ring, at.is_some() && !p.ctx.text_edit_focused(), "{seen:?}");
         if seen.last() == Some(&Region::Work) {
             break;
         }

@@ -26,7 +26,7 @@ pub(super) fn paper_list(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, ps: &crate::p
     if menu_row(ui, k, Lead::None, crate::i18n::tr("Unbegrenzt (ohne Blatt)"), "", !ps.canvas, true).clicked() {
         pick = Some("none");
     }
-    egui::ScrollArea::vertical().max_height(420.0).show(ui, |ui| {
+    egui::ScrollArea::vertical().max_height(420.0).follow(ui, |ui| {
         for (title, f) in [("DIN A", (|id: &str| id.starts_with('A') && id.len() == 2) as fn(&str) -> bool), ("DIN B", |id: &str| id.starts_with('B') && id.len() == 2), ("US und ANSI", |id: &str| id.len() > 2)] {
             band(ui, k, crate::i18n::tr(title));
             for p in PAPERS.iter().filter(|p| f(p.id)) {

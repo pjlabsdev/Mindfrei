@@ -90,7 +90,7 @@ impl Mindfrei {
             if !rect.is_positive() && self.gantt_drag.is_none_or(|d| d.id != id) {
                 continue;
             }
-            let r = ui.interact(rect, ui.scope_id().with(("gantt-bar", id, part)), Sense::click_and_drag()).means(|| {
+            let r = ui.interact(rect, ui.scope_id().with(("gantt-bar", id, part)), Sense::CLICK | Sense::DRAG).means(|| {
                 let what = match part {
                     Part::Move => "Balken von Punkt {}",
                     Part::Start => "Anfang des Balkens von Punkt {}",

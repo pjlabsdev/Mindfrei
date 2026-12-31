@@ -241,7 +241,7 @@ impl Mindfrei {
             return;
         }
         ui.separator();
-        egui::ScrollArea::vertical().max_height(360.0).show(ui, |ui| {
+        egui::ScrollArea::vertical().max_height(360.0).follow(ui, |ui| {
             for v in &all {
                 if menu_row(ui, k, Lead::None, &v.name, "", false, true).clicked() {
                     self.show_view(&v.name);

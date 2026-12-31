@@ -215,7 +215,7 @@ pub fn icon_library(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         crate::app::syslook::menu_body(ui, |ui| ui.label(RichText::new(crate::i18n::tr("Kein Symbol gefunden")).color(k.dim)));
         return;
     }
-    egui::ScrollArea::vertical().max_height(520.0).show(ui, |ui| {
+    egui::ScrollArea::vertical().max_height(520.0).follow(ui, |ui| {
         crate::app::syslook::menu_body(ui, |ui| {
             let recent = if q.is_empty() { crate::app::recent_icons::list() } else { Vec::new() };
             if !recent.is_empty() {

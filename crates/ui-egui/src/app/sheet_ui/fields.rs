@@ -100,7 +100,7 @@ impl FieldsDlg {
                     ui.set_width(COLS.iter().map(|c| c.1).sum());
                     table_header(ui, &k, &COLS.map(|(t, w)| (tr(t), w)));
                     // volle Breite: sonst liegt der Rollbalken über den Kästchen der letzten Spalte
-                    egui::ScrollArea::vertical().id_salt("pj_tb_fields").max_height(250.0).auto_shrink([false, true]).show(ui, |ui| {
+                    egui::ScrollArea::vertical().id_salt("pj_tb_fields").max_height(250.0).auto_shrink([false, true]).follow(ui, |ui| {
                         let left = ui.max_rect().left();
                         // jede Zelle beginnt unter ihrer Überschrift
                         let cell = |ui: &mut Ui, col: usize| ui.add_space(left + COLS[..col].iter().map(|c| c.1).sum::<f32>() + 8.0 - ui.cursor().left());

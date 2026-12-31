@@ -105,7 +105,7 @@ pub(super) fn section(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let mut act = None;
     let rows = list.len().div_ceil(PER_ROW).min(3) as f32;
     if !list.is_empty() {
-        egui::ScrollArea::vertical().id_salt("own_designs").max_height(rows * (GALLERY_CARD.y + 6.0)).show(ui, |ui| {
+        egui::ScrollArea::vertical().id_salt("own_designs").max_height(rows * (GALLERY_CARD.y + 6.0)).follow(ui, |ui| {
             ui.spacing_mut().item_spacing.y = 6.0;
             for row in list.chunks(PER_ROW) {
                 ui.horizontal_top(|ui| {

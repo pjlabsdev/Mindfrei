@@ -14,6 +14,7 @@ mod parts;
 mod tests;
 
 pub use parts::*;
+use crate::app::focus_shown::Follow as _;
 use frame::*;
 
 use super::ribbon::Tok;
@@ -385,7 +386,7 @@ fn fit(ui: &mut Ui, id: Id, width: f32, room: Vec2, body: impl FnOnce(&mut Ui)) 
         .size()
     };
     let now = if over[0] || over[1] {
-        egui::ScrollArea::new(over).max_width(room.x).max_height(room.y).show(ui, draw).inner
+        egui::ScrollArea::new(over).max_width(room.x).max_height(room.y).follow(ui, draw).inner
     } else {
         draw(ui)
     };

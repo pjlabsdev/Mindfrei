@@ -50,7 +50,7 @@ pub(in crate::app) fn motif_library(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         crate::app::syslook::menu_body(ui, |ui| ui.label(RichText::new(crate::i18n::tr("Kein Motiv gefunden")).color(k.dim)));
         return;
     }
-    egui::ScrollArea::vertical().max_height(430.0).show(ui, |ui| {
+    egui::ScrollArea::vertical().max_height(430.0).follow(ui, |ui| {
         crate::app::syslook::menu_body(ui, |ui| {
             for (title, list) in [("Passend zum Design", mine), ("Weitere Motive", rest)] {
                 if list.is_empty() {

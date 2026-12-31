@@ -67,7 +67,7 @@ impl Mindfrei {
         let from = picked.map_or(0, |p| p.saturating_sub(MOST - 1));
         let mut act = None;
         let scroll = std::mem::take(&mut self.review.scroll_change);
-        egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+        egui::ScrollArea::vertical().auto_shrink([false, false]).follow(ui, |ui| {
             ui.spacing_mut().item_spacing.y = 6.0;
             if from > 0 {
                 ui.label(RichText::new(trf("{} weitere Änderungen", &[&from])).color(k.dim));

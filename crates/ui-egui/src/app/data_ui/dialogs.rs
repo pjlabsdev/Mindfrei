@@ -239,7 +239,7 @@ impl Mindfrei {
             ui.add_space(6.0);
             ui.label(tr("Es kommen dazu:"));
             let texts = series::preview(&self.s, &ids, count).map(|t| t.1).unwrap_or_default();
-            egui::ScrollArea::vertical().max_height(180.0).auto_shrink([false, true]).show(ui, |ui| {
+            egui::ScrollArea::vertical().max_height(180.0).auto_shrink([false, true]).follow(ui, |ui| {
                 for t in &texts {
                     ui.label(RichText::new(t).strong());
                 }
@@ -297,7 +297,7 @@ impl Mindfrei {
             if all.is_empty() {
                 ui.label(tr("Es ist noch keine Ansicht gespeichert."));
             }
-            egui::ScrollArea::vertical().max_height(320.0).show(ui, |ui| {
+            egui::ScrollArea::vertical().max_height(320.0).follow(ui, |ui| {
                 for v in &all {
                     ui.horizontal(|ui| {
                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {

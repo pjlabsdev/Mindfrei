@@ -51,7 +51,7 @@ impl Rig {
     /// Fläche eines Griffs aus dem letzten Bild.
     fn zone(&self, part: Part) -> Rect {
         let ctx = self.a.ctx.clone().unwrap();
-        let want = egui::Sense::click_and_drag();
+        let want = egui::Sense::CLICK | egui::Sense::DRAG;
         // nur das Diagramm: Felder daneben können je nach Schrift des Systems gleich hoch sein
         let chart = Rect::from_min_max(pos2(0.0, 200.0), pos2(1300.0, 860.0));
         let bar = ctx.viewport(|v| {

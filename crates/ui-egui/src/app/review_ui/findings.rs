@@ -194,7 +194,7 @@ impl Mindfrei {
             return None;
         }
         let mut pick = None;
-        egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+        egui::ScrollArea::vertical().auto_shrink([false, false]).follow(ui, |ui| {
             ui.spacing_mut().item_spacing.y = 2.0;
             for s in &self.news.list {
                 ui.add_space(6.0);
@@ -231,7 +231,7 @@ impl Mindfrei {
             return None;
         }
         let mut pick = None;
-        egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+        egui::ScrollArea::vertical().auto_shrink([false, false]).follow(ui, |ui| {
             ui.spacing_mut().item_spacing.y = 2.0;
             pick = self.change_rows(ui, k, list);
             more(ui, k, list.len());
@@ -247,7 +247,7 @@ impl Mindfrei {
         }
         let page = self.s.map.page_index;
         let (mut pick, mut last) = (None, None);
-        egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+        egui::ScrollArea::vertical().auto_shrink([false, false]).follow(ui, |ui| {
             ui.spacing_mut().item_spacing.y = 2.0;
             for &(id, issue) in list.iter().take(MAX_ROWS) {
                 if last.replace(issue) != Some(issue) {

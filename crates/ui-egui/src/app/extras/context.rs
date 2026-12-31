@@ -86,7 +86,7 @@ impl Mindfrei {
     /// Menü eines Punkts; in niedrigen Fenstern rollt es, statt unten abgeschnitten zu sein.
     pub(in crate::app) fn context_menu_node(&mut self, ui: &mut Ui) {
         let h = (ui.ctx().content_rect().height() - 24.0).max(120.0);
-        egui::ScrollArea::vertical().max_height(h).min_scrolled_height(h).show(ui, |ui| self.node_entries(ui));
+        egui::ScrollArea::vertical().max_height(h).min_scrolled_height(h).follow(ui, |ui| self.node_entries(ui));
     }
 
     /// Menü einer Zeile im Gantt-Diagramm, wie bei Vorgängen in MS Project.

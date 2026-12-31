@@ -149,7 +149,7 @@ impl Mindfrei {
                 Err(_) => self.offer_download(ui),
                 Ok(found) if found.is_empty() => dialog::hint(ui, tr("Keine Synonyme gefunden")),
                 Ok(found) => {
-                    egui::ScrollArea::vertical().max_height(280.0).auto_shrink([false, false]).show(ui, |ui| {
+                    egui::ScrollArea::vertical().max_height(280.0).auto_shrink([false, false]).follow(ui, |ui| {
                         for (i, meaning) in found.iter().enumerate() {
                             if i > 0 {
                                 ui.separator();

@@ -94,7 +94,7 @@ impl Mindfrei {
             return;
         }
         let mut pick = None;
-        egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+        egui::ScrollArea::vertical().auto_shrink([false, false]).follow(ui, |ui| {
             ui.spacing_mut().item_spacing.y = 2.0;
             let (here, pages) = (self.s.map.page_index, self.s.map.page_count());
             let titles = if pages > 1 && self.every_page { self.s.map.page_titles() } else { Vec::new() };

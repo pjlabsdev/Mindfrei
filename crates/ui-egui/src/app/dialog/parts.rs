@@ -97,7 +97,7 @@ pub fn tabs<T: Copy + PartialEq>(ui: &mut Ui, cur: &mut T, items: &[(T, &str)], 
         let end = at.unwrap() as isize + arrow;
         if (0..items.len() as isize).contains(&end) && arrow != 0 {
             step = arrow;
-            ui.memory_mut(|m| m.request_focus(id(items[end as usize].1)));
+            crate::app::focus_shown::jump(ui.ctx(), id(items[end as usize].1));
         }
     }
     if let (Some(at), true) = (at, step != 0) {
@@ -125,9 +125,6 @@ pub fn tabs<T: Copy + PartialEq>(ui: &mut Ui, cur: &mut T, items: &[(T, &str)], 
         } else {
             let r = Rect::from_min_max(r.min + vec2(0.0, 3.0), r.max);
             p.rect(r, 0.0, if resp.hovered() { k.hover } else { Color32::TRANSPARENT }, line, StrokeKind::Inside);
-        }
-        if resp.has_focus() {
-            p.rect_stroke(r.shrink(2.0), 3.0, Stroke::new(1.0, k.accent), StrokeKind::Inside);
         }
         let color = if on || !pills { k.text } else { k.text.gamma_multiply(0.85) };
         p.galley_with_override_text_color(r.center() - g.size() / 2.0, g, color);

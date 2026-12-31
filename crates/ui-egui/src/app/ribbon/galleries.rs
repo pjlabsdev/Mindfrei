@@ -23,7 +23,7 @@ fn folding_grid<T>(ui: &mut Ui, id: &str, per: usize, groups: &[(&str, Vec<T>)],
     let mut n = 0;
     // so hoch, wie unter dem Menüband Platz ist: erst dann rollen
     let room = (ui.ctx().content_rect().bottom() - ui.cursor().top() - 16.0).clamp(80.0, 720.0);
-    egui::ScrollArea::vertical().id_salt(id).max_height(room).min_scrolled_height(room).show(ui, |ui| {
+    egui::ScrollArea::vertical().id_salt(id).max_height(room).min_scrolled_height(room).follow(ui, |ui| {
         for (g, items) in groups {
             if items.is_empty() {
                 continue;

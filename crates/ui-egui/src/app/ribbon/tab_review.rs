@@ -113,7 +113,7 @@ pub(super) fn language_menu(app: &mut Mindfrei, ui: &mut Ui) {
     }
     let mut dicts: Vec<(String, String)> = mindfrei_core::spell::available().into_iter().map(|d| (lang_name(&d.lang), d.lang)).collect();
     dicts.sort();
-    egui::ScrollArea::vertical().max_height(420.0).show(ui, |ui| {
+    egui::ScrollArea::vertical().max_height(420.0).follow(ui, |ui| {
         for (name, lang) in dicts {
             if office::menu_row(ui, &k, Lead::None, &name, "", app.spell_lang.as_deref() == Some(lang.as_str()), true).clicked() {
                 app.spell_lang = Some(lang);

@@ -184,7 +184,7 @@ impl Mindfrei {
         let ok = m[0] + m[2] < 0.95 && m[1] + m[3] < 0.95;
         let r = Dialog::new(tr("Bild zuschneiden")).width(380.0).button_if("OK", Role::Default, gate(ok, "Vom Bild muss etwas übrig bleiben")).button("Abbrechen", Role::Cancel).show(ctx, |ui| {
             let s = (340.0 / iw.max(1.0)).min(240.0 / ih.max(1.0));
-            let (rect, drag) = ui.allocate_exact_size(vec2(iw * s, ih * s), Sense::drag());
+            let (rect, drag) = ui.allocate_exact_size(vec2(iw * s, ih * s), Sense::DRAG);
             drag_crop(ui, &drag, rect, &mut m);
             let p = ui.painter();
             if let Some(t) = tex {

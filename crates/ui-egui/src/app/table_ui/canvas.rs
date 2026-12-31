@@ -245,7 +245,7 @@ impl Mindfrei {
             if !rect.is_positive() {
                 continue;
             }
-            let resp = ui.interact(rect, id.with(col), Sense::click_and_drag());
+            let resp = ui.interact(rect, id.with(col), Sense::CLICK | Sense::DRAG);
             let lines = if col { &h.grid.xs } else { &h.grid.ys };
             let at = |p: Pos2| if col { (p.x - b.left()) / h.z } else { (p.y - b.top()) / h.z };
             let place = |i: usize| if col { pos2(b.left() + lines[i] * h.z, b.top() - PLUS) } else { pos2(b.left() - PLUS, b.top() + lines[i] * h.z) };
@@ -296,7 +296,7 @@ impl Mindfrei {
             }
         }
         let corner = Rect::from_center_size(b.right_bottom() + vec2(5.0, 5.0), vec2(13.0, 13.0));
-        let resp = ui.interact(corner, id.with("corner"), Sense::drag());
+        let resp = ui.interact(corner, id.with("corner"), Sense::DRAG);
         if resp.hovered() {
             ui.ctx().set_cursor_icon(egui::CursorIcon::ResizeNwSe);
         }

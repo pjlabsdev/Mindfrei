@@ -31,7 +31,7 @@ pub(super) fn pane_head(ui: &mut Ui, title: &str, more: impl FnOnce(&mut Ui)) ->
 /// Rollbarer Inhalt unter dem Kopf; der Rollbalken liegt im Rand, nicht über den Knöpfen am rechten Ende.
 pub(super) fn scroll(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
     let edge = egui::Margin { right: EDGE as i8, ..Default::default() };
-    egui::ScrollArea::vertical().auto_shrink([false, false]).content_margin(edge).show(ui, add);
+    egui::ScrollArea::vertical().auto_shrink([false, false]).content_margin(edge).follow(ui, add);
 }
 
 /// Feld, in das ein Befehl führt: `focus` setzt die Schreibmarke hinein und rollt es ins Bild, `below`

@@ -36,7 +36,7 @@ impl Mindfrei {
         if !hit.is_positive() && dragging.is_none() {
             return;
         }
-        let resp = ui.interact(hit, ui.scope_id().with(("gantt-progress", r.id)), Sense::drag()).on_hover_and_drag_cursor(egui::CursorIcon::ResizeHorizontal);
+        let resp = ui.interact(hit, ui.scope_id().with(("gantt-progress", r.id)), Sense::DRAG).on_hover_and_drag_cursor(egui::CursorIcon::ResizeHorizontal);
         if hovered || dragging.is_some() {
             let pts = vec![tip, tip + vec2(5.0, 7.0), tip + vec2(-5.0, 7.0)];
             p.add(egui::Shape::convex_polygon(pts, if resp.hovered() || dragging.is_some() { k.accent } else { k.card }, Stroke::new(1.2, k.accent)));
