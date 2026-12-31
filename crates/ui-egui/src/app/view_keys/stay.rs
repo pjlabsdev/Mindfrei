@@ -1,5 +1,5 @@
 //! Löschen und Einrücken in Ansichten, die nicht jeden Punkt zeigen: Danach ist etwas ausgewählt,
-//! was man sieht.
+//! was man sieht. Ebenso beim Wechsel zurück in die Mindmap.
 
 use super::*;
 
@@ -35,6 +35,29 @@ impl Mindfrei {
             let multi = std::mem::take(&mut self.multi);
             self.pick_shown(id);
             self.multi = multi.into_iter().filter(|&i| i != id).collect();
+        }
+    }
+
+    /// Zurück in Mindmap oder Gliederung: Gantt und Tafel zeigen auch, was dort eingeklappt ist oder
+    /// außerhalb des Fokus liegt. Ausgewählt bliebe es ungesehen, und Entf träfe es.
+    pub(in crate::app) fn arrive(&mut self) {
+        let (was, on_map) = self.last_view;
+        self.last_view.0 = self.view;
+        if was != self.view && matches!(self.view, View::Map | View::Outline) && self.alive(self.s.sel) {
+            if self.view_root.is_some_and(|r| r != self.s.sel && !self.s.map.is_ancestor(r, self.s.sel)) {
+                self.view_root = None;
+            }
+            match self.edit.as_ref().map(|e| e.id) {
+                Some(id) if self.alive(id) => self.reveal(id),
+                _ => self.leave_folded(),
+            }
+            // hat sich nichts geändert, bleibt der Ausschnitt der Mindmap, wie er war
+            if !self.fit_next && (self.view == View::Outline || self.s.sel != on_map) {
+                self.center_on = Some(self.s.sel);
+            }
+        }
+        if self.view == View::Map {
+            self.last_view.1 = self.s.sel;
         }
     }
 }

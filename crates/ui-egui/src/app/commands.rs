@@ -93,7 +93,7 @@ impl Mindfrei {
             }
             "arrow.start" => {
                 self.commit_edit();
-                self.view = View::Map;
+                self.start_on_map();
                 self.link_from = if self.link_from.is_some() { None } else { Some(self.s.sel) };
             }
             "arrow.front" | "arrow.back" => self.layer_arrow(id),
@@ -102,7 +102,7 @@ impl Mindfrei {
                 self.focus_relation = true;
             }
             "node.linkPick" => {
-                self.view = View::Map;
+                self.start_on_map();
                 self.link_pick = if self.link_pick.is_some() { None } else { Some(self.s.sel) };
             }
             "node.imagePick" => {

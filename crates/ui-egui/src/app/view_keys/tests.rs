@@ -582,3 +582,50 @@ fn showing_on_the_map_leaves_a_foreign_focus() {
     r.a.show_on_map(r.ids[2]);
     assert!(r.a.view == View::Map && r.a.view_root.is_none() && r.a.s.sel == r.ids[2]);
 }
+
+#[test]
+fn back_on_the_map_the_selection_is_seen() {
+    for from in [View::Kanban, View::Gantt, View::Brainstorm] {
+        for to in [View::Map, View::Outline] {
+            // die Karte steckt dort in einem eingeklappten Ast
+            let mut r = Rig::new(from);
+            r.a.s.map.nodes[r.ids[0]].folded = true;
+            r.a.pick_shown(r.ids[2]);
+            r.frame(vec![]);
+            r.a.view = to;
+            r.frame(vec![]);
+            assert_eq!(r.a.s.sel, r.ids[0]);
+            assert!(r.a.s.map.nodes[r.ids[0]].folded, "der Ast bleibt eingeklappt");
+            // oder außerhalb des Fokus
+            let mut r = Rig::new(from);
+            r.a.view_root = Some(r.ids[1]);
+            r.a.pick_shown(r.ids[2]);
+            r.frame(vec![]);
+            r.a.view = to;
+            r.frame(vec![]);
+            assert!(r.a.view_root.is_none() && r.a.topics_shown().contains(&r.a.s.sel));
+        }
+        // eine Beziehung beginnt an der Karte selbst, dafür klappt der Ast auf
+        let mut r = Rig::new(from);
+        r.a.s.map.nodes[r.ids[0]].folded = true;
+        r.a.pick_shown(r.ids[2]);
+        r.frame(vec![]);
+        r.a.run("arrow.start");
+        r.frame(vec![]);
+        assert_eq!((r.a.link_from, r.a.s.sel), (Some(r.ids[2]), r.ids[2]));
+        assert!(r.a.topics_shown().contains(&r.ids[2]));
+    }
+}
+
+#[test]
+fn folding_rests_where_nothing_folds() {
+    for view in [View::Gantt, View::Kanban, View::Brainstorm] {
+        let mut r = Rig::new(view);
+        r.a.pick_shown(r.ids[0]);
+        for cmd in ["node.fold", "view.collapseAll", "view.expandAll", "view.level.1"] {
+            assert!(!r.a.gate(cmd).open(), "{cmd}");
+            r.a.run(cmd);
+        }
+        assert!(r.a.s.map.nodes.iter().all(|n| !n.folded));
+    }
+}

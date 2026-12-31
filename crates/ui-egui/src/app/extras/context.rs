@@ -120,6 +120,13 @@ impl Mindfrei {
         self.view = View::Map;
     }
 
+    /// Beziehung oder Link von hier aus ziehen: das geht in der Mindmap, und der Anfang ist zu sehen.
+    pub(in crate::app) fn start_on_map(&mut self) {
+        if self.view != View::Map {
+            self.show_on_map(self.s.sel);
+        }
+    }
+
     fn node_entries(&mut self, ui: &mut Ui) {
         let one = gate(self.multi.is_empty(), ONE_ONLY);
         self.context_run(ui, Icon::Cut, "Ausschneiden", "edit.cut");

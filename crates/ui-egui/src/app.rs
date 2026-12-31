@@ -446,6 +446,8 @@ pub struct Mindfrei {
     /// Gantt: Abhängigkeiten anlegen und auswählen
     gantt_links: views::GanttLinks,
     /// Gantt: zugeklappte Punkte, Rollen, gezeigte Skala
+    /// Ansicht des letzten Bildes und was ausgewählt war, als die Mindmap zuletzt zu sehen war
+    last_view: (View, NodeId),
     gantt_view: views::GanttView,
     /// Bericht vom letzten Absturz (Datei, Text), bis der Hinweis bestätigt ist
     crash_report: Option<(PathBuf, String)>,

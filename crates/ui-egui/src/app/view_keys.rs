@@ -382,6 +382,7 @@ impl Mindfrei {
         if board && self.edit.is_some() {
             self.commit_edit();
         }
+        self.arrive();
     }
 }
 
