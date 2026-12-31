@@ -90,6 +90,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             // Notiz, Tags, Kommentare, Bild, Beziehungen und Links wandern mit
             crate::duplicates::join(&mut s.map, first, o);
         }
+        crate::plan::settle(&mut s.map, first);
         s.sel = first;
         Ok(json!({"id": first}))
     }),

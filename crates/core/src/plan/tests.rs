@@ -157,3 +157,19 @@ fn a_mistyped_year_does_not_stall_the_plan() {
     assert_eq!((left[&0], left[&1]), (0, workdays_after(day("2027-01-08").unwrap(), day("2199-12-31").unwrap())));
     assert!(left[&1] > 40_000 && began.elapsed().as_secs() < 2);
 }
+
+#[test]
+fn merged_and_typed_dates_keep_the_order() {
+    let (mut s, t) = plan(&[("A", "2026-03-02", "2026-03-03"), ("B", "2026-03-04", "2026-03-05"), ("C", "2026-03-06", "2026-03-09")]);
+    s.execute("task.link", json!({"from": t[0], "to": t[1]})).unwrap();
+    s.execute("task.link", json!({"from": t[1], "to": t[2]})).unwrap();
+    let start = s.clone();
+    // als Attribut eingetragen rückt der Rest ebenso nach
+    s.execute("node.attribute", json!({"id": t[0], "name": "Ende", "value": "2026-03-04"})).unwrap();
+    assert_eq!((dates(&s, t[1]), dates(&s, t[2])), (d("2026-03-05", "2026-03-06"), d("2026-03-09", "2026-03-10")));
+    // A und C in einem: B wartet weiter auf A, aber A nicht auf B
+    let mut s = start;
+    s.execute("node.mergeDuplicates", json!({"ids": [t[0], t[2]]})).unwrap();
+    let left = links(&s.map);
+    assert_eq!(left, [Link { from: t[0], to: t[1], lag: 0 }]);
+}

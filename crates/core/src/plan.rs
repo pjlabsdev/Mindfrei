@@ -265,6 +265,20 @@ pub(crate) fn push(map: &mut Map, id: NodeId, change: Change) -> Vec<NodeId> {
     list.into_iter().map(|(i, _)| i).collect()
 }
 
+/// Ein zusammengeführter Punkt hat die Vorgänger und Nachfolger beider: Hinge er damit von sich selbst
+/// ab, fallen diese Vorgänger weg. Danach rücken er und seine Nachfolger nach.
+pub(crate) fn settle(map: &mut Map, id: NodeId) {
+    let all = links(map);
+    let circle: HashSet<String> = all.iter().filter(|l| l.to == id && reaches(&all, id, l.from)).map(|l| map.nodes[l.from].uid.clone()).collect();
+    let own = map.nodes[id].uid.clone();
+    let old = entries(&map.nodes[id]);
+    let list: Vec<(String, u32)> = old.iter().filter(|(u, _)| *u != own && !circle.contains(*u)).map(|(u, l)| (u.to_string(), *l)).collect();
+    if list.len() < old.len() {
+        write_entries(&mut map.nodes[id], &list);
+    }
+    push(map, id, Change::Move);
+}
+
 /// Puffer je Aufgabe in Arbeitstagen: so weit lässt sie sich verschieben, ohne das Ende des
 /// ganzen Plans zu verschieben. 0 = kritisch. `tasks` sind die Aufgaben mit ihren Daten.
 pub fn slack(tasks: &[(NodeId, Dates)], links: &[Link]) -> HashMap<NodeId, i64> {
