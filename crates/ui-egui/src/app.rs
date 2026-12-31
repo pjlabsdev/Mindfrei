@@ -630,6 +630,8 @@ pub struct Mindfrei {
     /// (beim Tippen ändern sich nur die Zeilen des bearbeiteten Punkts)
     sizes: std::cell::RefCell<Vec<Option<SizeMemo>>>,
     formula_edit: Option<(NodeId, String)>,
+    /// Mindmap und Seite, zu denen die offenen Fenster für einzelne Punkte gehören
+    windows_for: (u32, usize),
     /// Tabellenbearbeitung auf der Arbeitsfläche
     tbl: table_ui::TableUi,
     /// Folienleiste (Folienmodus)

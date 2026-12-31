@@ -63,7 +63,7 @@ impl Mindfrei {
     }
 
     /// Übernimmt den Stand eines anderen Fensters derselben Mindmap. `false`: Er ist schon derselbe.
-    fn take_twin(&mut self, new: &Session, recovery_file: &Option<PathBuf>) -> bool {
+    pub(in crate::app) fn take_twin(&mut self, new: &Session, recovery_file: &Option<PathBuf>) -> bool {
         let page = self.s.map.page_index;
         self.recovery_file.clone_from(recovery_file);
         if !self.s.follow(new) {

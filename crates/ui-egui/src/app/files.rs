@@ -98,8 +98,22 @@ impl Mindfrei {
         self.run_search();
     }
 
+    /// Eine andere Seite ist offen, geblättert etwa im zweiten Fenster oder per MCP: Fenster für
+    /// Punkte der bisherigen träfen dort andere Punkte mit derselben Kennung.
+    fn close_topic_windows(&mut self) {
+        let now = (self.document, self.s.map.page_index);
+        if std::mem::replace(&mut self.windows_for, now) == now {
+            return;
+        }
+        (self.formula_edit, self.details, self.img_crop, self.color_dlg) = (None, None, None, None);
+        (self.tbl.cur, self.tbl.drag, self.tbl.dlg, self.tbl.preview) = (None, None, None, None);
+        self.data.leave_page();
+        self.synonyms.forget();
+    }
+
     /// Alle gemerkten Punkt-Kennungen prüfen (nach Rückgängig, Befehlen, Laden).
     pub(crate) fn sanitize_ids(&mut self) {
+        self.close_topic_windows();
         let m = &self.s.map;
         let ok = |id: NodeId| id < m.nodes.len() && m.nodes[id].alive;
         let fix = |o: &mut Option<NodeId>| {
@@ -119,6 +133,7 @@ impl Mindfrei {
             self.drag_node = None;
             self.drag_pos = None;
         }
+        self.data.forget_topics(ok);
         self.multi.retain(|&id| ok(id));
         self.hits.retain(|&id| ok(id));
         let here = m.page_index;

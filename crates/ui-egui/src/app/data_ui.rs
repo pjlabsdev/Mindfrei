@@ -49,6 +49,22 @@ impl Data {
         self.dlg.is_some()
     }
 
+    /// Punkte, die es nicht mehr gibt, fallen aus dem offenen Fenster; ohne einen geht es zu.
+    pub(super) fn forget_topics(&mut self, there: impl Fn(NodeId) -> bool) {
+        if let Some(dialogs::Dlg::Value { ids, .. } | dialogs::Dlg::Series { ids, .. }) = &mut self.dlg {
+            ids.retain(|&id| there(id));
+            if ids.is_empty() {
+                self.dlg = None;
+            }
+        }
+    }
+
+    /// Geblättert: Diese Fenster zeigen Angaben der bisherigen Seite.
+    pub(super) fn leave_page(&mut self) {
+        use dialogs::Dlg::{Series, Sums, Value};
+        self.dlg.take_if(|d| matches!(d, Value { .. } | Series { .. } | Sums(_)));
+    }
+
     /// Eine andere Mindmap oder Seite ist offen: Entwürfe und Fenster gehörten zur alten.
     pub(super) fn forget(&mut self) {
         self.dlg = None;

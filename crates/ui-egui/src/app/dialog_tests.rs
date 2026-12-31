@@ -101,3 +101,47 @@ fn odd_values_survive_ok() {
     }
     assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
+
+/// Während ein Fenster offen ist, ändert sich die Mindmap in einem zweiten Fenster: Es stürzt nicht
+/// ab, weder beim Zeichnen noch bei „OK“. Ergebnis: wo „OK“ danach noch etwas geändert hat.
+fn meanwhile(change: fn(&mut mindfrei_core::engine::Session)) -> Vec<&'static str> {
+    let mut acted = Vec::new();
+    for (name, setup) in surfaces::SURFACES {
+        let run = std::panic::catch_unwind(|| {
+            let mut p = surfaces::start(*setup);
+            let mut other = p.app.s.clone();
+            change(&mut other);
+            p.app.take_twin(&other, &None);
+            p.frames(vec![], 3);
+            let before = p.app.s.map.clone();
+            if p.shows("OK") {
+                p.press("OK");
+            }
+            p.frames(vec![], 2);
+            p.app.s.map != before
+        });
+        match run {
+            Err(_) => panic!("{name}: Absturz"),
+            Ok(true) => acted.push(*name),
+            Ok(false) => {}
+        }
+    }
+    acted
+}
+
+#[test]
+fn topics_may_vanish_behind_an_open_window() {
+    meanwhile(|s| {
+        s.map = Map::new("Klein");
+        s.sel = s.map.root;
+    });
+}
+
+/// Auf der anderen Seite steht unter derselben Kennung ein anderer Punkt.
+#[test]
+fn no_window_acts_on_another_page() {
+    let acted = meanwhile(|s| {
+        s.execute("page.add", json!({"title": "Andere"})).unwrap();
+    });
+    assert_eq!(acted, ["Ansicht speichern"], "gilt der Seite, die man sieht");
+}
