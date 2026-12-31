@@ -23,11 +23,7 @@ impl Mindfrei {
         if shown.contains(&self.s.sel) {
             return;
         }
-        let holder = if self.alive(was) {
-            std::iter::successors(self.s.map.nodes[was].parent, |&p| self.s.map.nodes[p].parent).find(|p| shown.contains(p))
-        } else {
-            None
-        };
+        let holder = self.seen_at(was);
         let left = |i: &&NodeId| shown.contains(i);
         let next = || order[at + 1..].iter().filter(left).find(|&&i| self.s.map.nodes[i].parent == row);
         let to = holder.or_else(|| next().or_else(|| order[..at].iter().rfind(left)).or(shown.first()).copied());
@@ -36,6 +32,13 @@ impl Mindfrei {
             self.pick_shown(id);
             self.multi = multi.into_iter().filter(|&i| i != id).collect();
         }
+    }
+
+    /// `id`, wenn die Ansicht ihn zeigt, sonst der nächste sichtbare darüber.
+    pub(in crate::app) fn seen_at(&self, id: NodeId) -> Option<NodeId> {
+        let shown = self.topics_shown();
+        let start = Some(id).filter(|&i| i < self.s.map.nodes.len() && self.alive(i));
+        std::iter::successors(start, |&p| self.s.map.nodes[p].parent).find(|p| shown.contains(p))
     }
 
     /// Zurück in Mindmap oder Gliederung: Gantt und Tafel zeigen auch, was dort eingeklappt ist oder

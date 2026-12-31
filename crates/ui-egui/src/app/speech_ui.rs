@@ -91,10 +91,11 @@ impl Mindfrei {
                 self.refuse(Some(NAME), crate::i18n::tr_dyn(&e).as_ref());
             }
             State::Reading(id) if last != Some(id) => {
-                let followed = last.is_none_or(|l| l == self.s.sel && self.multi.is_empty());
-                let there = self.s.map.nodes.get(id).is_some_and(|n| n.alive);
+                // was die Ansicht nicht zeigt, liest sich an dem sichtbaren Punkt, der es enthält
+                let followed = last.is_none_or(|l| self.multi.is_empty() && self.seen_at(l).is_none_or(|l| l == self.s.sel));
+                let there = self.seen_at(id);
                 // ein Vorleseprogramm spräche bei jeder neuen Auswahl dazwischen
-                if followed && there && self.edit.is_none() && !spoken::listening(ctx) {
+                if let Some(id) = there.filter(|_| followed && self.edit.is_none() && !spoken::listening(ctx)) {
                     self.multi.clear();
                     (self.sel_arrow, self.deselected) = (None, None);
                     self.s.sel = id;

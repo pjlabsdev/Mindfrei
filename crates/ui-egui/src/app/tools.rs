@@ -75,6 +75,11 @@ impl Mindfrei {
         let was = (self.s.sel, self.multi.clone());
         let ids = self.exec(cmd, params).map(|v| ids_of(&v)).unwrap_or_default();
         (self.s.sel, self.multi) = was;
+        self.select_seen(id, ids);
+    }
+
+    /// Von diesen Punkten auswählen, was die Ansicht zeigt.
+    pub(super) fn select_seen(&mut self, id: &str, ids: Vec<NodeId>) {
         if matches!(self.view, View::Map | View::Outline) || ids.is_empty() {
             return self.select_all(id, &ids);
         }

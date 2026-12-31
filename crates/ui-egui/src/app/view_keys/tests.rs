@@ -629,3 +629,38 @@ fn folding_rests_where_nothing_folds() {
         assert!(r.a.s.map.nodes.iter().all(|n| !n.folded));
     }
 }
+
+#[test]
+fn filter_voice_and_sources_choose_what_is_seen() {
+    for view in [View::Gantt, View::Kanban] {
+        let mut r = Rig::new(view);
+        r.a.pick_shown(r.ids[2]);
+        // vorgelesen wird auch, was nicht auf der Tafel steht: die Karte, die es enthält, ist ausgewählt
+        assert_eq!(r.a.seen_at(r.ids[5]), Some(if view == View::Kanban { r.ids[3] } else { r.ids[0] }));
+        r.a.select_seen("filter.select", vec![r.ids[5], r.ids[4]]);
+        assert_eq!((r.a.s.sel, r.a.multi.len()), (r.ids[4], 0), "{}", view as u8);
+    }
+    // das neue Quellenverzeichnis hat keinen Termin: Die Mindmap zeigt es
+    let mut r = Rig::new(View::Gantt);
+    r.a.pick_shown(r.ids[2]);
+    let key = r.a.exec("source.add", json!({"title": "Buch", "authors": ["Autor, Ada"], "year": "2020"})).unwrap()["key"].clone();
+    r.a.exec("node.cite", json!({"key": key})).unwrap();
+    let before = r.a.s.sel;
+    r.a.run("source.bibliography");
+    assert!(r.a.s.sel != before && r.a.topics_shown().contains(&r.a.s.sel));
+}
+
+#[test]
+fn a_comment_is_written_where_it_can_be_seen() {
+    let mut r = Rig::new(View::Map);
+    r.a.pick_shown(r.ids[2]);
+    r.a.exec("node.comment", json!({"text": "Bitte prüfen"})).unwrap();
+    r.a.comment_mark(r.ids[2]);
+    r.frame(vec![]);
+    assert!(r.a.review.balloon.is_some() && !r.a.review.comments);
+    // die Sprechblase gibt es nur in der Mindmap: auf der Tafel öffnet sich der Bereich
+    r.a.view = View::Kanban;
+    r.frame(vec![]);
+    r.a.run("node.commentEdit");
+    assert!(r.a.review.comments && r.a.review.balloon.is_none());
+}

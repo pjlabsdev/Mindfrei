@@ -138,7 +138,7 @@ impl Mindfrei {
         if let Some(to) = to {
             let list = self.shown_slides();
             if let Some(s) = list.get(to.min(list.len().saturating_sub(1))) {
-                self.pick_shown(s.node);
+                self.go_to(s.node);
                 self.slides.picked = Some(to.min(list.len() - 1));
             }
         }
@@ -244,7 +244,7 @@ impl Mindfrei {
         let line = if on { Stroke::new(2.0, k.accent) } else { Stroke::new(1.0, if resp.hovered() { k.accent } else { k.border }) };
         ui.painter().rect_stroke(r, 2.0, line, StrokeKind::Outside);
         if resp.clicked() || resp.secondary_clicked() {
-            self.pick_shown(sl.node);
+            self.go_to(sl.node);
             self.slides.picked = Some(i);
             self.slides.keys = true;
         }
@@ -440,6 +440,19 @@ mod tests {
         p.click(at);
         p.frames(vec![], 3);
         assert_eq!(slides::shown(&p.app.s.map).len(), before.len() - 1);
+    }
+
+    /// Die Übersichtsfolie zeigt das zentrale Thema, das nicht auf der Tafel steht.
+    #[test]
+    fn a_slide_shows_its_topic() {
+        let mut p = surfaces::start(|_| {});
+        p.app.run("slide.auto");
+        p.app.slides.open = true;
+        p.app.view = View::Kanban;
+        p.frames(vec![], 4);
+        let at = p.frames(vec![], 2).1.iter().find(|(r, t)| t == "1" && r.left() < 60.0).unwrap().0.center();
+        p.click(at);
+        assert!(p.app.s.sel == p.app.s.map.root && p.app.view == View::Map);
     }
 
     /// Tasten nach einem Klick in die Leiste gelten den Folien; Entf lässt das Thema stehen.

@@ -110,11 +110,12 @@ impl Mindfrei {
         let caret = self.ctx.as_ref().and_then(|c| {
             let field = c.memory(|m| m.focused())?;
             let at = egui::text_edit::TextEditState::load(c, field)?.cursor.char_range()?.primary.index;
-            let text = &self.edit.as_ref()?.text;
+            let text = self.edit.as_ref().map(|e| &e.text).or(self.board.edit.as_ref().map(|e| &e.1))?;
             let byte = text.char_indices().nth(at.into()).map_or(text.len(), |(i, _)| i);
             word_at(text, byte).map(|w| w.1.to_string())
         });
         self.commit_edit();
+        self.finish_card(true);
         let id = self.s.sel;
         let word = word.or(caret).or_else(|| (!self.no_topic()).then(|| spell::words(&self.s.map.nodes[id].text).first().map(|w| w.1.to_string())).flatten());
         self.synonyms.window = Some(Window { id, word: word.unwrap_or_default(), looked: None, found: Ok(vec![]), pick: None });

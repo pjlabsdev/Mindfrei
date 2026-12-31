@@ -125,8 +125,8 @@ impl Mindfrei {
             "source.zotero" => self.open_zotero(),
             "source.bibliography" => {
                 self.commit_edit();
-                if let Some(v) = self.exec(id, json!({})) {
-                    self.center_on = v["id"].as_u64().map(|i| i as usize);
+                if let Some(at) = self.exec(id, json!({})).and_then(|v| v["id"].as_u64()) {
+                    self.go_to(at as usize);
                 }
             }
             "file.properties" => drop(self.open_data_dialog("properties")),
@@ -155,15 +155,10 @@ impl Mindfrei {
         let Some(when) = filter::of(&self.s.map) else { return };
         self.commit_edit();
         let hits = filter::matches(&self.s.map, &when, crate::model::today_day());
-        let Some(&first) = hits.first() else { return self.refuse(None, "Der Filter passt auf keinen Punkt") };
-        for &id in &hits {
-            self.reveal(id);
+        if hits.is_empty() {
+            return self.refuse(None, "Der Filter passt auf keinen Punkt");
         }
-        self.sel_arrow = None;
-        self.deselected = None;
-        self.s.sel = first;
-        self.multi = if hits.len() > 1 { hits.into_iter().collect() } else { Default::default() };
-        self.center_on = Some(first);
+        self.select_seen("filter.select", hits);
     }
 
     pub(super) fn data_pane(&mut self, ui: &mut egui::Ui, k: &ribbon::Tok) {

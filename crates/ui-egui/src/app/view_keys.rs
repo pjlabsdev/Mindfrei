@@ -382,6 +382,10 @@ impl Mindfrei {
         if board && self.edit.is_some() {
             self.commit_edit();
         }
+        // die Sprechblase mit den Kommentaren hängt an der Zeichnung; ungesehen nähme sie neue Kommentare auf
+        if self.view != View::Map {
+            self.review.balloon = None;
+        }
         self.arrive();
     }
 }
