@@ -664,3 +664,27 @@ fn a_comment_is_written_where_it_can_be_seen() {
     r.a.run("node.commentEdit");
     assert!(r.a.review.comments && r.a.review.balloon.is_none());
 }
+
+#[test]
+fn new_cards_are_seen_on_a_filtered_board() {
+    let start = || {
+        let mut r = Rig::new(View::Kanban);
+        r.a.s.map.nodes[r.ids[2]].text = "Angebot".into();
+        r.a.board.filter = "Angebot".into();
+        r.a.pick_shown(r.ids[2]);
+        r
+    };
+    let mut r = start();
+    r.a.insert_into_view("edit.paste", json!({"text": "Neu"})).unwrap();
+    assert!(r.a.topics_shown().contains(&r.a.s.sel) && r.a.board.filter.is_empty());
+    let mut r = start();
+    r.a.run("node.sibling");
+    r.frame(vec![]);
+    r.write("Neu");
+    r.press(Key::Enter);
+    assert!(r.a.topics_shown().contains(&r.find("Neu").unwrap()));
+    // passt das Neue zum Filter, bleibt er
+    let mut r = start();
+    r.a.insert_into_view("edit.paste", json!({"text": "Angebot 2"})).unwrap();
+    assert_eq!(r.a.board.filter, "Angebot");
+}

@@ -202,3 +202,22 @@ fn pasting_behind_a_topic() {
         assert!(kids.len() == was + 1 && kids[kids.iter().position(|&k| k == ids[1]).unwrap() + 1] == s.sel, "{cmd} {how}");
     }
 }
+
+/// Die Kopie eines freien Themas liegt neben dem Original, hinter einem Punkt steht sie in der Reihe.
+#[test]
+fn copies_of_a_free_topic_do_not_cover_it() {
+    let mut s = Session::new(Map::new("M"));
+    let a = s.map.add_child(s.map.root, "A");
+    let f = s.map.add_child(s.map.root, "F");
+    s.map.nodes[f].free = Some((300.0, 200.0));
+    s.execute("edit.copy", json!({"id": f})).unwrap();
+    let root = s.map.root;
+    let mut seen = vec![s.map.nodes[f].free];
+    for _ in 0..2 {
+        let id = s.execute("edit.paste", json!({"id": root})).unwrap()["id"].as_u64().unwrap() as usize;
+        assert!(s.map.nodes[id].free.is_some() && !seen.contains(&s.map.nodes[id].free));
+        seen.push(s.map.nodes[id].free);
+    }
+    let id = s.execute("edit.paste", json!({"id": a, "behind": true})).unwrap()["id"].as_u64().unwrap() as usize;
+    assert_eq!((s.map.nodes[id].free, s.map.nodes[root].children[1]), (None, id));
+}

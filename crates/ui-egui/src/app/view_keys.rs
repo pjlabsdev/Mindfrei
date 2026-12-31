@@ -250,6 +250,7 @@ impl Mindfrei {
         match self.view {
             View::Map | View::Outline => false,
             View::Kanban | View::Brainstorm if self.on_board(id) => {
+                self.unfilter_for(id);
                 self.board.edit = Some((id, text.to_string(), true));
                 self.pick_shown(id);
                 true
@@ -309,7 +310,16 @@ impl Mindfrei {
                 after = Some(id);
             }
         }
+        self.unfilter_for(self.s.sel);
         Some(done)
+    }
+
+    /// Blendet der Filter der Tafel den neuen oder zu ändernden Punkt aus, endet er: Sonst schriebe
+    /// man ungesehen, und Eingefügtes schiene zu fehlen.
+    fn unfilter_for(&mut self, id: NodeId) {
+        if self.view == View::Kanban && self.on_board(id) && !self.topics_shown().contains(&id) {
+            self.board.filter.clear();
+        }
     }
 
     /// Punkt mit `cmd` anlegen und gleich beschriften.

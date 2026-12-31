@@ -229,6 +229,9 @@ fn paste_board(map: &mut Map, parent: NodeId, board: &Clipboard, how: PasteAs) -
     last
 }
 
+/// Versatz der Kopie eines freien Themas
+const COPY_STEP: f32 = 28.0;
+
 /// Wohin neue Punkte kommen: unter das Ziel oder mit `behind: true` direkt dahinter.
 pub(crate) struct Spot {
     pub parent: NodeId,
@@ -250,10 +253,27 @@ impl Spot {
     pub(crate) fn settle(&self, map: &mut Map) {
         let n = &mut map.nodes[self.parent];
         n.folded = false;
-        let Some(after) = self.after else { return };
         let new = n.children.split_off(self.had.min(n.children.len()));
+        let Some(after) = self.after else {
+            // die Kopie eines freien Themas läge sonst genau auf dem Original
+            for id in new {
+                let taken: Vec<_> = map.nodes[self.parent].children.iter().filter_map(|&c| map.nodes[c].free).collect();
+                // mehr Schritte als belegte Plätze braucht es nie
+                for _ in &taken {
+                    if let Some((x, y)) = map.nodes[id].free.filter(|at| taken.contains(at)) {
+                        map.nodes[id].free = Some((x + COPY_STEP, y + COPY_STEP));
+                    }
+                }
+                map.nodes[self.parent].children.push(id);
+            }
+            return;
+        };
         let at = n.children.iter().position(|&c| c == after).map_or(n.children.len(), |i| i + 1);
-        n.children.splice(at..at, new);
+        n.children.splice(at..at, new.iter().copied());
+        // hinter dem Ziel stehen sie in der Reihe, nicht frei auf der Fläche
+        for id in new {
+            map.nodes[id].free = None;
+        }
     }
 }
 
