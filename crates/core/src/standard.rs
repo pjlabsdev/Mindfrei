@@ -19,6 +19,9 @@ pub const P_TOPIC: &str = "MINDFREI_TOPIC_DEFAULT";
 /// Eigenschaften, die zum Format eines Punkts gehören. Breite und Höhe fehlen: Sie hängen am Inhalt.
 const LOOK: [&str; 13] = [P_SHAPE, P_BORDER, P_FILL, P_LINE, P_SHADOW, P_SHADOW_LOOK, P_GLOW, P_PADDING, P_LINE_SPACING, P_UNDERLINE, P_STRIKE, P_CAPS, P_LETTER_SPACING];
 
+/// Was „Format übertragen“ davon neben Schrift und Farben mitnimmt. Die Form bleibt wie in Word die eigene.
+pub(crate) const PAINTED: [&str; 8] = [P_BORDER, P_FILL, P_LINE, P_SHADOW, P_SHADOW_LOOK, P_GLOW, P_PADDING, P_LINE_SPACING];
+
 static FILE: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
 /// Zuletzt gelesener Stand; das Menüband fragt in jedem Bild danach.
 static SEEN: Mutex<Option<(Instant, Standard)>> = Mutex::new(None);

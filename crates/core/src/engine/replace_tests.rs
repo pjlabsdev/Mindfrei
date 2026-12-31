@@ -22,6 +22,29 @@ fn replace_counts_occurrences_including_notes() {
     assert_eq!(replace("AAa", "A", "A", true, CASE).unwrap().1, 2);
 }
 
+/// Wie in Word ändert „Ersetzen“ auch Tabellen und Beschriftungen, einzeln immer nur die erste Fundstelle.
+#[test]
+fn replace_reaches_everything_that_stands_on_the_map() {
+    let mut m = Map::new("Mitte");
+    let (a, b) = (m.add_child(m.root, "Rad"), m.add_child(m.root, "Ziel"));
+    let n = &mut m.nodes[a];
+    n.table = Some(vec![vec!["Rad".into(), "Lenker".into()]]);
+    n.callout = Some("Rad fehlt".into());
+    n.summary = Some("ein Rad".into());
+    n.note = "Rad".into();
+    m.arrows.push(crate::model::Arrow { from: a, to: b, label: "zum Rad".into(), color: None, bend: None, look: None });
+    let mut s = Session::new(m);
+    assert_eq!(s.map.search("Rad").iter().map(|h| h.field.as_str()).collect::<Vec<_>>(), ["text", "cell", "note", "callout", "summary", "arrow"]);
+    s.sel = a;
+    let v = s.execute("edit.replace", json!({"find": "Rad", "replace": "Reifen", "all": false, "notes": true})).unwrap();
+    assert_eq!((&v["replaced"], s.map.nodes[a].text.as_str(), s.map.nodes[a].note.as_str()), (&json!(1), "Reifen", "Rad"));
+    let v = s.execute("edit.replace", json!({"find": "Rad", "replace": "Reifen"})).unwrap();
+    assert_eq!(v["replaced"], 4);
+    assert_eq!(s.map.written(a, true), ["Reifen", "Reifen", "Lenker", "Reifen fehlt", "ein Reifen", "zum Reifen", "Rad"]);
+    s.execute("edit.undo", json!({})).unwrap();
+    assert_eq!(s.map.nodes[a].callout.as_deref(), Some("Rad fehlt"));
+}
+
 #[test]
 fn table_paste_preserves_quotes_and_rolls_back_invalid_input() {
     let mut s = Session::new(Map::new("T"));

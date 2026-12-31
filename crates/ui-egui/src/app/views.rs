@@ -97,9 +97,7 @@ impl Mindfrei {
 
     /// Kommt `find` in diesem Punkt vor, so wie das Fenster „Suchen und Ersetzen“ sucht?
     fn holds_text(&self, id: NodeId, find: &str) -> bool {
-        let n = &self.s.map.nodes[id];
-        let has = |t: &str| !mindfrei_core::matching::ranges(t, find, self.matching()).is_empty();
-        has(&n.text) || (self.replace_notes && has(&n.note))
+        self.s.map.written(id, self.replace_notes).into_iter().any(|t| !mindfrei_core::matching::ranges(t, find, self.matching()).is_empty())
     }
 
     /// Nächsten Punkt mit `find` auswählen und zeigen, nach dem letzten wieder von vorn.

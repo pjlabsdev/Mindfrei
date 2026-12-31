@@ -179,7 +179,7 @@ impl Mindfrei {
                         let plain = marked.is_none();
                         let g = long.or_else(|| marked.map(|j| p.layout_job(j))).unwrap_or_else(|| p.layout_job(topic_job(ui.ctx(), map, id, d, fs, color)));
                         let w = g.size().x;
-                        // Notiz und Link stehen hinter dem letzten Wort
+                        // Notiz, Tabelle, Bild und Link stehen hinter dem letzten Wort
                         let (first, last) = (g.rows.first().map_or(0.0, |r| r.height()), g.rows.last().map_or(w, |r| r.rect().right()));
                         let at = pos2(x, cy - first / 2.0);
                         if plain {
@@ -189,10 +189,11 @@ impl Mindfrei {
                         let cy = cy + more;
                         let mut mx = x + last + 10.0;
                         end = x + w;
-                        if !n.note.is_empty() {
-                            p.text(pos2(mx, cy), Align2::LEFT_CENTER, crate::i18n::tr("Notiz"), FontId::proportional(11.0), k.dim);
-                            mx += 40.0;
-                            end = end.max(mx);
+                        let kinds = super::objects::carried(n);
+                        if !kinds.is_empty() {
+                            let r = p.text(pos2(mx, cy), Align2::LEFT_CENTER, kinds.join(" · "), FontId::proportional(11.0), k.dim);
+                            mx = r.right() + 12.0;
+                            end = end.max(r.right());
                         }
                         if let Some(l) = &n.link {
                             let lr = p.text(pos2(mx, cy), Align2::LEFT_CENTER, l, FontId::proportional(11.0), t.link);

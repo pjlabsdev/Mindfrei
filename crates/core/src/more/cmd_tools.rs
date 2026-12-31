@@ -49,6 +49,8 @@ pub(super) fn specs() -> Vec<CommandSpec> {
         for t in &parts[1..] {
             let n = s.map.add_sibling(last, t).ok_or("kein Elternpunkt")?;
             s.map.nodes[n].side = s.map.nodes[id].side;
+            // wie ein geteilter Absatz in Word: jedes Stück sieht aus wie vorher
+            crate::engine::copy_format(&mut s.map, id, n, &[], [None; 2]);
             ids.push(n);
             last = n;
         }

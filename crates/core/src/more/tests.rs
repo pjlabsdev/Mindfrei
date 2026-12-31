@@ -35,7 +35,12 @@ fn move_split_merge_lock() {
     s.execute("node.moveTop", json!({"find": "A"})).unwrap();
     assert_eq!(s.map.nodes[s.map.nodes[0].children[0]].text, "A");
     s.execute("node.edit", json!({"find": "A1", "newText": "x\ny\nz"})).unwrap();
+    let id = s.resolve_path("0/0").unwrap();
+    (s.map.nodes[id].bold, s.map.nodes[id].text_color) = (true, Some("#ff0000".into()));
+    s.map.nodes[id].set_prop(crate::model::P_LINE_SPACING, Some("1.5"));
     let r = s.execute("node.split", json!({"find": "x\ny\nz"})).unwrap();
+    let last = &s.map.nodes[r["ids"][2].as_u64().unwrap() as usize];
+    assert!(last.bold && last.text_color.as_deref() == Some("#ff0000") && last.prop(crate::model::P_LINE_SPACING) == Some("1.5"));
     assert_eq!(r["ids"].as_array().unwrap().len(), 3);
     let ids: Vec<u64> = r["ids"].as_array().unwrap().iter().map(|v| v.as_u64().unwrap()).collect();
     s.execute("node.merge", json!({"ids": ids, "sep": " "})).unwrap();
@@ -432,4 +437,21 @@ fn tags_with_umlauts_ignore_case() {
     let list = s.execute("inspect.tags", json!({})).unwrap();
     assert_eq!((list.as_array().unwrap().len(), list[0]["count"].as_u64()), (1, Some(2)));
     assert_eq!(s.execute("tags.rename", json!({"from": "ÜBERFÄLLIG", "to": "Eilig"})).unwrap()["changed"], 2);
+}
+
+/// Der Pinsel nimmt wie in Word auch Rahmen, Effekte und Zeilenabstand mit; die Form bleibt.
+#[test]
+fn the_painter_takes_border_effects_and_line_spacing() {
+    use crate::model::{P_BORDER, P_LINE_SPACING, P_SHADOW, P_SHAPE};
+    let mut s = sample();
+    let (a, b) = (s.resolve_path("0").unwrap(), s.resolve_path("1").unwrap());
+    for (k, v) in [(P_BORDER, "2 #ff0000"), (P_LINE_SPACING, "1.5"), (P_SHAPE, "ellipse")] {
+        s.map.nodes[a].set_prop(k, Some(v));
+    }
+    s.map.nodes[b].set_prop(P_SHADOW, Some("true"));
+    s.execute("format.copyFrom", json!({"id": b, "from": a})).unwrap();
+    let n = &s.map.nodes[b];
+    assert_eq!([P_BORDER, P_LINE_SPACING, P_SHAPE, P_SHADOW].map(|k| n.prop(k)), [Some("2 #ff0000"), Some("1.5"), None, None]);
+    s.execute("format.clear", json!({"id": b})).unwrap();
+    assert_eq!([P_BORDER, P_LINE_SPACING].map(|k| s.map.nodes[b].prop(k)), [Some("2 #ff0000"), None]);
 }

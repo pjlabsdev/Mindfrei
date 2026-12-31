@@ -13,7 +13,7 @@ mod formula_win;
 mod boards;
 mod cards;
 mod fields;
-pub(super) use cards::{card_matches, scroll_at_edge};
+pub(super) use cards::{card_matches, carried, scroll_at_edge};
 use cards::*;
 use fields::*;
 pub(super) use fields::bars_end;
