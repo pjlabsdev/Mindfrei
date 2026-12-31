@@ -4,6 +4,8 @@
 use super::*;
 use mindfrei_core::textfmt::{self, TextFmt};
 
+mod format;
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(super) enum LabelKind {
     Summary,
@@ -15,6 +17,13 @@ pub(super) struct LabelEdit {
     pub(super) kind: LabelKind,
     pub(super) text: String,
     pub(super) focus: bool,
+    /// Schreibmarke für den Anfang; sonst ist der ganze Text markiert
+    pub(super) caret: Option<std::ops::Range<usize>>,
+}
+
+/// Kennung des Eingabefelds über der Beschriftung.
+pub(super) fn label_field() -> egui::Id {
+    egui::Id::unique("pj_label_edit")
 }
 
 /// Beschriftung unter einer Stelle der Map (Weltkoordinaten).
@@ -40,7 +49,7 @@ impl Mindfrei {
         self.sel_arrow = None;
         self.deselected = None;
         self.s.sel = id;
-        self.label_edit = Some(LabelEdit { id, kind, text, focus: true });
+        self.label_edit = Some(LabelEdit { id, kind, text, focus: true, caret: None });
     }
 
     /// Übernimmt den Text als einen Schritt im Verlauf. Ein leeres Feld lässt den alten Text
@@ -86,7 +95,7 @@ impl Mindfrei {
         let out = ui.put(
             r,
             egui::TextEdit::multiline(&mut e.text)
-                .id(egui::Id::unique("pj_label_edit"))
+                .id(label_field())
                 .font(FontId::new((size * z).clamp(11.0, 60.0), family(fmt.bold)))
                 .text_color(fg)
                 .desired_rows(1)
@@ -98,8 +107,9 @@ impl Mindfrei {
             out.request_focus();
             // wie in Office: der Platzhaltertext ist markiert und wird beim Tippen ersetzt
             let mut state = egui::TextEdit::load_state(ui.ctx(), out.id).unwrap_or_default();
-            let end = egui::text::CCursor::new(e.text.chars().count());
-            state.cursor.set_char_range(Some(egui::text::CCursorRange::two(egui::text::CCursor::new(0), end)));
+            let end = e.text.chars().count();
+            let sel = e.caret.take().map_or(0..end, |c| c.start.min(end)..c.end.min(end));
+            state.cursor.set_char_range(Some(egui::text::CCursorRange::two(egui::text::CCursor::new(sel.start), egui::text::CCursor::new(sel.end))));
             state.store(ui.ctx(), out.id);
         } else if esc && e.text.trim().is_empty() {
             self.label_edit = None;

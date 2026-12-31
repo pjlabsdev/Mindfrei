@@ -2,6 +2,7 @@
 //! die Schreibmarke wieder dort, wo sie war. Sonst ersetzte das nächste Zeichen den ganzen Text.
 
 use super::*;
+use crate::app::label_edit::{label_field, LabelKind};
 use egui::text_edit::TextEditState;
 
 /// Ein Punkt, an dem gleich weitergeschrieben wird.
@@ -14,6 +15,16 @@ pub(in crate::app) struct Again {
     view: View,
     /// das Eingabefeld; nach dem Übernehmen gibt es das nicht mehr, egui führt es aber noch
     field: Option<egui::Id>,
+    /// geschrieben wird an der Beschriftung des Punkts
+    label: Option<LabelKind>,
+}
+
+/// Ausgewählter Text im Feld `id`, sonst die Schreibmarke am Ende.
+fn marked(ctx: &egui::Context, id: egui::Id, end: usize) -> std::ops::Range<usize> {
+    TextEditState::load(ctx, id).and_then(|s| s.cursor.char_range()).map_or(end..end, |r| {
+        let (a, b) = (usize::from(r.primary.index), usize::from(r.secondary.index));
+        a.min(b)..a.max(b)
+    })
 }
 
 impl Mindfrei {
@@ -29,17 +40,23 @@ impl Mindfrei {
         let field = ctx.memory(|m| m.focused());
         // eine Karte: ihr Feld merkt sich die Schreibmarke selbst
         if let Some((id, ..)) = &self.board.edit {
-            self.write_again = Some(Again { id: *id, sel: 0..0, document: self.document, view: self.view, field });
+            self.write_again = Some(Again { id: *id, sel: 0..0, document: self.document, view: self.view, field, label: None });
+            return;
+        }
+        if let Some(e) = &self.label_edit {
+            let sel = marked(ctx, label_field(), e.text.chars().count());
+            self.write_again = Some(Again { id: e.id, sel, document: self.document, view: self.view, field, label: Some(e.kind) });
             return;
         }
         let Some(e) = &self.edit else { return };
         let end = e.text.chars().count();
-        let state = TextEditState::load(ctx, topic_field()).filter(|_| self.view == View::Map);
-        let sel = state.and_then(|s| s.cursor.char_range()).map_or(end..end, |r| {
-            let (a, b) = (usize::from(r.primary.index), usize::from(r.secondary.index));
-            a.min(b)..a.max(b)
-        });
-        self.write_again = Some(Again { id: e.id, sel, document: self.document, view: self.view, field });
+        let sel = if self.view == View::Map { marked(ctx, topic_field(), end) } else { end..end };
+        self.write_again = Some(Again { id: e.id, sel, document: self.document, view: self.view, field, label: None });
+    }
+
+    /// Die Beschriftung, an der nach dem Befehl weitergeschrieben wird.
+    pub(in crate::app) fn paused_label(&self) -> Option<(NodeId, LabelKind)> {
+        self.write_again.as_ref().and_then(|a| Some((a.id, a.label?)))
     }
 
     /// Verliert das Feld gerade nur wegen des Menübands den Fokus? Dann bleibt ein eben angelegter Punkt
@@ -66,7 +83,7 @@ impl Mindfrei {
         let texts = |v| matches!(v, View::Map | View::Outline);
         let elsewhere = self.document != a.document || self.view != a.view && !(texts(self.view) && texts(a.view)) || self.backstage.is_some() || self.palette.is_some() || self.present.is_some();
         let other = self.s.sel != a.id || !self.multi.is_empty() || self.deselected.is_some() || self.sel_arrow.is_some() || self.edit.as_ref().is_some_and(|e| e.id != a.id);
-        let picking = self.painter_from.is_some() || self.link_from.is_some() || self.link_pick.is_some() || self.tb_tools || self.tbl.cur.is_some() || self.label_edit.is_some();
+        let picking = self.painter_from.is_some() || self.link_from.is_some() || self.link_pick.is_some() || self.tb_tools || self.tbl.cur.is_some() || self.label_edit.is_some() && a.label.is_none();
         let bars = objects::bars_bottom(ctx);
         let focus = ctx.memory(|m| m.focused()).filter(|&f| Some(f) != a.field);
         // der Befehl führte in ein Feld neben der Map, etwa zur Notiz
@@ -81,6 +98,15 @@ impl Mindfrei {
             return;
         }
         self.write_again = None;
+        if let Some(kind) = a.label {
+            if self.view == View::Map {
+                self.start_label_edit(a.id, kind);
+            }
+            if let Some(e) = &mut self.label_edit {
+                e.caret = Some(a.sel);
+            }
+            return ctx.request_repaint();
+        }
         let text = self.edit.take().map_or_else(|| self.s.map.nodes[a.id].text.clone(), |e| e.text);
         if matches!(a.view, View::Kanban | View::Brainstorm) {
             self.board.edit = Some((a.id, text, true));

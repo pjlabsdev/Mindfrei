@@ -10,7 +10,7 @@ pub(super) mod again;
 const DELETING: [Key; 3] = [Key::U, Key::K, Key::W];
 
 /// Dieselben Tasten wie bei einem ausgewählten Punkt.
-const KEYS: [(Modifiers, Key, &str); 13] = {
+pub(super) const KEYS: [(Modifiers, Key, &str); 13] = {
     let cmd = Modifiers::COMMAND;
     let shift_cmd = Modifiers { shift: true, ..Modifiers::COMMAND };
     [
@@ -47,6 +47,9 @@ impl Mindfrei {
     /// Während im Punkt geschrieben wird: Schrift ändern, ohne das Schreiben zu beenden; ⌘K
     /// übernimmt den Text und führt zum Link.
     pub(super) fn writing_keys(&mut self, ctx: &egui::Context) {
+        if self.label_edit.is_some() {
+            return self.label_keys(ctx);
+        }
         if self.edit.is_none() {
             return;
         }

@@ -212,7 +212,7 @@ impl Mindfrei {
         if let Some((l, v)) = ps.title_block.fields.get(field) {
             self.commit_edit();
             self.tb_sel = Some(field);
-            self.tb_edit = Some(TbEdit { field, label: crate::i18n::tr_dyn(l).to_string(), value: v.clone(), focus: true });
+            self.tb_edit = Some(TbEdit { field, label: crate::i18n::tr_dyn(l).to_string(), value: v.clone(), focus: true, typed: false });
         }
     }
 

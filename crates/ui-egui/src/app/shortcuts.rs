@@ -3,6 +3,7 @@
 use super::*;
 
 mod basic;
+mod title_block;
 pub(super) mod word;
 mod writing;
 pub(super) use writing::pick_sentence;
@@ -10,6 +11,21 @@ pub(super) use writing::pick_sentence;
 /// Tasten, bei denen eine zusätzliche Zusatztaste ein anderes Kürzel ergibt.
 fn strict(k: Key) -> bool {
     (Key::A..=Key::Z).contains(&k) || matches!(k, Key::ArrowUp | Key::ArrowDown | Key::ArrowLeft | Key::ArrowRight | Key::Enter)
+}
+
+/// Das getippte Zeichen, mit dem man ohne Eingabefeld gleich losschreibt.
+fn typed(ctx: &egui::Context) -> Option<String> {
+    ctx.input_mut(|i| {
+        let mut t = None;
+        i.events.retain(|e| match e {
+            egui::Event::Text(s) if t.is_none() && !s.trim().is_empty() && (cfg!(target_os = "macos") || !(i.modifiers.alt && !i.modifiers.ctrl)) => {
+                t = Some(s.clone());
+                false
+            }
+            _ => true,
+        });
+        t
+    })
 }
 
 impl Mindfrei {
@@ -168,6 +184,9 @@ impl Mindfrei {
         }
         self.table_keys(ctx);
         self.writing_keys(ctx);
+        if !text_focus {
+            self.title_block_keys(ctx);
+        }
         // in einem Textfeld gehört Rückgängig dem Feld, nicht der Map
         if self.edit.is_none() && !text_focus {
             if consume(shift_cmd, Key::Z) {
@@ -438,18 +457,7 @@ impl Mindfrei {
             }
         } else {
             // Direkt lostippen ersetzt den Text des gewählten Knotens
-            let typed = ctx.input_mut(|i| {
-                let mut t = None;
-                i.events.retain(|e| match e {
-                    egui::Event::Text(s) if t.is_none() && !s.trim().is_empty() && (cfg!(target_os = "macos") || !(i.modifiers.alt && !i.modifiers.ctrl)) => {
-                        t = Some(s.clone());
-                        false
-                    }
-                    _ => true,
-                });
-                t
-            });
-            if let Some(t) = typed {
+            if let Some(t) = typed(ctx) {
                 // Verlaufsschritt entsteht erst beim Übernehmen, Esc verwirft ohne Spuren
                 self.start_edit(self.s.sel, false, Some(t));
             }

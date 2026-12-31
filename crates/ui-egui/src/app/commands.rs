@@ -15,7 +15,7 @@ impl Mindfrei {
         if self.backstage.is_some() && !backstage::stays_for(id) {
             self.backstage = None;
         }
-        if self.run_option(id) || self.table_run(id) || self.run_group(id) {
+        if self.run_on_label(id) || self.run_option(id) || self.table_run(id) || self.run_group(id) {
             return;
         }
         // Was nur das Gantt-Diagramm zeigt, schaltet man nicht ungesehen um

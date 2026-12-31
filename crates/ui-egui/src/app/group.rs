@@ -100,6 +100,9 @@ impl Mindfrei {
         if self.no_topic() {
             return false;
         }
+        if let Some(on) = self.label_is_on(id) {
+            return on;
+        }
         let align = id.strip_prefix("align.");
         if self.cell_cursor().is_some() {
             let cells = |f: &dyn Fn(&mindfrei_core::table::Look) -> bool| self.cell_common(|l| f(l)) == Some(true);
@@ -157,6 +160,9 @@ impl Mindfrei {
     /// Schriftgröße (pt) der Auswahl für Größenfelder; NaN bei verschiedenen: Das Feld bleibt
     /// dann leer, wie in Word.
     pub(super) fn shown_size(&self) -> f32 {
+        if let Some(pt) = self.label_size() {
+            return pt;
+        }
         let tenth = |v: f32| (v * 10.0).round() / 10.0;
         let size = if self.cell_cursor().is_some() {
             self.cell_common(|l| tenth(l.size.unwrap_or(mindfrei_core::table::CELL_SIZE)))
