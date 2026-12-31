@@ -229,6 +229,7 @@ impl Mindfrei {
                     if let Some(pv) = &mut self.paper {
                         let r = Rect::from_min_max(pos2(row.left() + 14.0, row.top()), pos2(end + 6.0, row.bottom()));
                         pv.area = Some(pv.area.map_or(r, |a| a.union(r)));
+                        pv.spots.push((id, r));
                     }
                     if resp.secondary_clicked() && !editing {
                         self.commit_edit();

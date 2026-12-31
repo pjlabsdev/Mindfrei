@@ -83,3 +83,36 @@ fn links_follow_the_sheets() {
         std::fs::write(format!("{dir}/b.pdf"), app.export_pages("pdf", &two).unwrap().remove(0)).unwrap();
     }
 }
+
+/// Auch Ansichten, die aus einzelnen Formen entstehen, behalten ihre Links; die Marken selbst verschwinden.
+#[test]
+fn every_view_keeps_its_links() {
+    use mindfrei_core::export::View;
+    let mut app = linked();
+    let day = |app: &mut Mindfrei| {
+        for id in app.s.map.preorder() {
+            app.s.map.nodes[id].note = "Notiz".into();
+            app.s.map.nodes[id].set_attr("Start", Some("2027-01-05"));
+            app.s.map.nodes[id].set_attr("Ende", Some("2027-01-07"));
+        }
+    };
+    day(&mut app);
+    app.s.map.switch_page(1).unwrap();
+    day(&mut app);
+    app.s.map.switch_page(0).unwrap();
+    for view in [View::Outline, View::Gantt, View::Kanban, View::Brainstorm, View::Details, View::Slides] {
+        let sel = Selection { scope: mindfrei_core::export::Scope::All, view, ..Default::default() };
+        let pdf = app.export_pages("pdf", &sel).unwrap().remove(0);
+        if let Ok(dir) = std::env::var("PDF_OUT") {
+            std::fs::write(format!("{dir}/{view:?}.pdf"), &pdf).unwrap();
+        }
+        let got = links(&pdf);
+        assert!(got.iter().any(|l| l.2.starts_with("https://")), "{view:?}: {got:?}");
+        assert!(got.iter().any(|l| l.2.parse::<u32>().is_ok_and(|p| p > l.0)), "{view:?}: {got:?}");
+        let doc = Document::load_mem(&pdf).unwrap();
+        for s in doc.objects.values().filter_map(|o| o.as_stream().ok()) {
+            let Ok(c) = Content::decode(&s.decompressed_content().unwrap_or_default()) else { continue };
+            assert!((0..c.operations.len()).all(|i| read_mark(&c.operations[i..]).is_none()), "{view:?}");
+        }
+    }
+}

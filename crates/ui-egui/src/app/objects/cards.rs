@@ -124,6 +124,9 @@ impl Mindfrei {
             p.rect_filled(Rect::from_min_size(bar.min, vec2(inner * (pr / 100.0).clamp(0.0, 1.0), 4.0)), 2.0, if pr >= 100.0 { Color32::from_rgb(60, 170, 90) } else { k.accent });
         }
         let _ = t;
+        if let Some(pv) = &mut self.paper {
+            pv.spots.push((id, r));
+        }
         if self.center_on == Some(id) && self.paper.is_none() {
             ui.scroll_to_rect(home.expand(12.0), None);
             self.center_on = None;

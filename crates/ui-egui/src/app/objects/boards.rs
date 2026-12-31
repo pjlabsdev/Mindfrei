@@ -283,6 +283,9 @@ impl Mindfrei {
                                 }
                                 ui.painter().rect_filled(Rect::from_min_size(hr.min, vec2(4.0, hr.height())), 2.0, col);
                                 let title = self.s.map.nodes[c].text.replace('\n', " ");
+                                if let Some(pv) = &mut self.paper {
+                                    pv.spots.push((c, hr));
+                                }
                                 one_line(ui.painter(), title, FontId::new(15.0, draw::ui_bold()), k.text, pos2(hr.left() + 12.0, hr.center().y), col_w - 44.0);
                                 ui.painter().text(pos2(hr.right() - 4.0, hr.center().y), Align2::RIGHT_CENTER, cards.len().to_string(), FontId::proportional(12.5), k.dim);
                             }

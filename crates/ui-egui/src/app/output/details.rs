@@ -19,7 +19,7 @@ impl Mindfrei {
         let p = ui.painter().clone();
         let map = &self.s.map;
         let mut y = at.y;
-        let mut breaks = vec![y];
+        let (mut breaks, mut spots) = (vec![y], Vec::new());
         let title = map.nodes[map.root].text.replace('\n', " ");
         let g = p.layout(format!("{title} – {}", tr("Notizen und Details")), FontId::new(20.0, bold.clone()), ink, width);
         y += g.size().y + 14.0;
@@ -47,6 +47,9 @@ impl Mindfrei {
             }
             let g = p.layout(n.text.replace('\n', " "), FontId::new(15.0, bold.clone()), ink, width);
             let h = g.size().y;
+            if n.link.is_none() {
+                spots.push((id, Rect::from_min_size(pos2(at.x, y), g.size())));
+            }
             p.galley(pos2(at.x, y), g, ink);
             y += h + 5.0;
             for (k, (label, text)) in export::details(n).into_iter().enumerate() {
@@ -54,6 +57,7 @@ impl Mindfrei {
                 let text = if label == "Aufgabe" { text.split(" · ").map(crate::i18n::date).collect::<Vec<_>>().join(" · ") } else { text };
                 // Namen eigener Attribute bleiben, wie sie sind
                 let known = ["Notiz", "Link", "Aufgabe", "Tags", "Kommentar", "Anhang"].contains(&label.as_str());
+                let link = label == "Link";
                 let g = p.layout(if known { tr_dyn(&label) } else { label }, FontId::proportional(12.5), dim, LABEL_WIDTH - 10.0);
                 let label_h = g.size().y;
                 p.galley(pos2(at.x, y), g, dim);
@@ -61,6 +65,9 @@ impl Mindfrei {
                 // die erste Zeile bleibt bei der Überschrift
                 breaks.extend(g.rows.iter().enumerate().filter(|(i, _)| k + i > 0).map(|(_, r)| y + r.pos.y));
                 let h = g.size().y.max(label_h);
+                if link {
+                    spots.push((id, Rect::from_min_size(pos2(at.x + LABEL_WIDTH, y), g.size())));
+                }
                 p.galley(pos2(at.x + LABEL_WIDTH, y), g, ink);
                 y += h + 5.0;
             }
@@ -71,6 +78,7 @@ impl Mindfrei {
         if let Some(pv) = &mut self.paper {
             pv.area = Some(Rect::from_min_max(at, pos2(at.x + width, y)));
             pv.breaks = breaks;
+            pv.spots = spots;
         }
     }
 }

@@ -18,6 +18,8 @@ pub(crate) struct PaperView {
     pub head: Option<f32>,
     /// Rückmeldung: Oberkanten der Zeilen; nur dort wird umgebrochen
     pub breaks: Vec<f32>,
+    /// Rückmeldung: wo im PDF der Link eines Punkts anzuklicken ist und wohin ein Link auf ihn springt
+    pub spots: Vec<(NodeId, Rect)>,
 }
 
 thread_local! {
@@ -32,6 +34,8 @@ pub(crate) fn on_paper() -> bool {
 /// Gezeichnete Ansicht: SVG-Stücke mit ihrer Fläche.
 pub(super) struct Captured {
     shapes: Vec<(Rect, String)>,
+    /// Stellen für Links
+    spots: Vec<(Rect, String)>,
     area: Rect,
     /// Höhe des Kopfs ab Oberkante
     head: f32,
@@ -43,7 +47,7 @@ pub(super) struct Captured {
 impl Captured {
     /// Eine Folie, schon als SVG gezeichnet.
     pub(super) fn slide(area: Rect, svg: String) -> Captured {
-        Captured { shapes: vec![(area, svg)], area, head: 0.0, breaks: Vec::new(), fill: true }
+        Captured { shapes: vec![(area, svg)], spots: Vec::new(), area, head: 0.0, breaks: Vec::new(), fill: true }
     }
 }
 
@@ -120,7 +124,9 @@ impl Mindfrei {
             shapes::push(&c.shape, &mut shapes);
         }
         shapes.retain(|(r, _)| r.intersects(area));
-        Captured { shapes, area, head: done.head.map_or(0.0, |y| y - area.top()), breaks: done.breaks, fill: false }
+        pdf_tags::page(&self.s.map);
+        let spots = done.spots.iter().map(|&(id, r)| (r, pdf_tags::spot(&self.s.map, id, r))).filter(|s| !s.1.is_empty()).collect();
+        Captured { shapes, spots, area, head: done.head.map_or(0.0, |y| y - area.top()), breaks: done.breaks, fill: false }
     }
 
     /// Hat die aktuelle Seite etwas für diese Ansicht?
@@ -259,7 +265,10 @@ impl Mindfrei {
 /// Waagrechter Streifen `y0..y1` der Ansicht, links oben bei `at`, mit Maßstab `z`.
 fn band(c: &Captured, id: usize, y0: f32, y1: f32, at: Pos2, z: f32) -> String {
     let r = Rect::from_min_max(pos2(c.area.left(), y0), pos2(c.area.right(), y1));
-    let body: String = c.shapes.iter().filter(|(b, _)| b.bottom() >= y0 && b.top() <= y1).map(|x| x.1.as_str()).collect();
+    let body: String = c.shapes.iter().filter(|(b, _)| b.bottom() >= y0 && b.top() <= y1).map(|x| x.1.as_str())
+        // eine Stelle gehört nur zu dem Streifen, der ihre Zeile zeigt
+        .chain(c.spots.iter().filter(|(b, _)| (y0..y1).contains(&b.center().y)).map(|x| x.1.as_str()))
+        .collect();
     format!(
         "<clipPath id=\"b{id}\"><rect x=\"{:.2}\" y=\"{:.2}\" width=\"{:.2}\" height=\"{:.2}\"/></clipPath>\n<g transform=\"translate({:.3} {:.3}) scale({z:.5})\"><g clip-path=\"url(#b{id})\">\n{body}</g></g>\n",
         r.left(),

@@ -55,6 +55,8 @@ const BEGIN: u8 = 1;
 const END: u8 = 2;
 /// Kantenlänge der Fläche
 const SIZE: f32 = 0.02;
+/// Stelle ohne Platz in der Gliederung
+const NO_ROLE: &str = "";
 const ROLES: [&str; 6] = ["H1", "H2", "H3", "H4", "H5", "H6"];
 
 /// Führt `f` aus und sammelt dabei die Marken aller gezeichneten Punkte.
@@ -102,6 +104,22 @@ pub(super) fn node(map: &Map, id: NodeId, area: Rect, callout: bool) -> String {
         begin(c, Tag { order: (c.page, at, if callout { 2 } else { 0 }), role, alt: None, uid, link })
     })
     .unwrap_or_default()
+}
+
+/// Nur die Stelle eines Punkts, für Links: Ansichten aus einzelnen Formen haben keine Gliederung.
+pub(super) fn spot(map: &Map, id: NodeId, area: Rect) -> String {
+    let n = &map.nodes[id];
+    if n.uid.is_empty() && n.link.is_none() {
+        return String::new();
+    }
+    COLLECTOR
+        .with_borrow_mut(|c| {
+            let c = c.as_mut()?;
+            c.area = Some(area);
+            let order = (c.page, c.place.get(&id)?.0, 0);
+            begin(c, Tag { order, role: NO_ROLE, alt: None, uid: n.uid.clone(), link: n.link.as_deref().and_then(links::target) })
+        })
+        .map_or_else(String::new, |start| start + &end())
 }
 
 /// Text nach dem Punkt.
@@ -168,13 +186,15 @@ fn read_mark(ops: &[Operation]) -> Option<(usize, bool, usize)> {
     None
 }
 
-/// Ersetzt die Flächen durch Marken; liefert die Nummern in der Reihenfolge der MCID.
-fn rewrite(ops: Vec<Operation>, tags: &[Tag]) -> (Vec<Operation>, Vec<usize>) {
+/// Ersetzt die Flächen durch Marken; liefert die Nummern in der Reihenfolge der MCID. `None`: keine Flächen.
+fn rewrite(ops: Vec<Operation>, tags: &[Tag]) -> Option<(Vec<Operation>, Vec<usize>)> {
+    let before = ops.len();
     let (mut out, mut used) = (Vec::with_capacity(ops.len()), Vec::new());
     let mut open = false;
     let mut i = 0;
     while i < ops.len() {
         match read_mark(&ops[i..]).filter(|m| m.2 < tags.len()) {
+            Some((len, _, n)) if tags[n].role == NO_ROLE => i += len,
             Some((len, begin, n)) => {
                 if std::mem::replace(&mut open, begin) {
                     out.push(Operation::new("EMC", vec![]));
@@ -194,7 +214,7 @@ fn rewrite(ops: Vec<Operation>, tags: &[Tag]) -> (Vec<Operation>, Vec<usize>) {
     if open {
         out.push(Operation::new("EMC", vec![]));
     }
-    (out, used)
+    (!used.is_empty() || out.len() < before).then_some((out, used))
 }
 
 /// Seite, auf der ein eingebettetes Bild zuerst steht.
@@ -238,17 +258,16 @@ pub(super) fn apply(doc: &mut Document, tags: &[Tag], lang: &str) -> lopdf::Resu
         }
         let plain = s.decompressed_content().unwrap_or_else(|_| s.content.clone());
         let Ok(content) = Content::decode(&plain) else { continue };
-        let (operations, used) = rewrite(content.operations, tags);
-        if used.is_empty() {
-            continue;
-        }
+        let Some((operations, used)) = rewrite(content.operations, tags) else { continue };
         let mut dict = s.dict.clone();
         for key in [&b"Filter"[..], b"DecodeParms", b"Length"] {
             dict.remove(key);
         }
         let is_page = own_page.contains(&page) && doc.get_page_contents(page).contains(&id);
         let n = streams.len() as i64;
-        if is_page {
+        if used.is_empty() {
+            // nur Stellen von Links
+        } else if is_page {
             doc.get_object_mut(page)?.as_dict_mut()?.set("StructParents", n);
         } else {
             dict.set("StructParents", n);
@@ -257,7 +276,13 @@ pub(super) fn apply(doc: &mut Document, tags: &[Tag], lang: &str) -> lopdf::Resu
         // unverkleinert ist es auch gültig
         let _ = s.compress();
         doc.set_object(id, s);
-        streams.push((id, page, used));
+        if !used.is_empty() {
+            streams.push((id, page, used));
+        }
+    }
+    if streams.is_empty() {
+        doc.catalog_mut()?.set("Lang", text_string(&lang.replace('_', "-")));
+        return Ok(());
     }
     let (root, document) = (doc.new_object_id(), doc.new_object_id());
     let mut elements: Elements = BTreeMap::new();
