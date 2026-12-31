@@ -46,6 +46,13 @@ impl Mindfrei {
             "node.fold" => self.fold_group(id),
             "node.sortChildren" | "node.sortChildren.desc" => {
                 let down = id.ends_with(".desc");
+                if let Some((parent, ids)) = self.chosen_row() {
+                    let step = ("node.sortChildren", json!({"id": parent, "ids": ids, "desc": down}));
+                    if self.run_steps("node.sortChildren", vec![step]) == Some(false) {
+                        self.no_change(gates::name_of(id), if down { "Die ausgewählten Punkte stehen schon von Z bis A" } else { "Die ausgewählten Punkte stehen schon in alphabetischer Reihenfolge" });
+                    }
+                    return true;
+                }
                 let with = |i| if down { json!({"id": i, "desc": true}) } else { json!({"id": i}) };
                 let steps = self.meant(id).into_iter().map(|i| ("node.sortChildren", with(i))).collect();
                 if self.run_steps("node.sortChildren", steps) == Some(false) {
@@ -196,6 +203,16 @@ impl Mindfrei {
             }
         }
         out
+    }
+
+    /// Mehrere ausgewählte Punkte nebeneinander, von denen keiner selbst etwas zu sortieren hat: Dann gilt
+    /// das Sortieren ihnen, wie ausgewählten Absätzen in Word.
+    pub(super) fn chosen_row(&self) -> Option<(NodeId, Vec<NodeId>)> {
+        let ids = self.targets();
+        let nodes = &self.s.map.nodes;
+        let parent = nodes[ids[0]].parent?;
+        let row = ids.len() > 1 && ids.iter().all(|&i| nodes[i].parent == Some(parent) && nodes[i].children.len() < 2);
+        row.then_some((parent, ids))
     }
 
     /// Ausgewählte Punkte, mit denen der Befehl etwas anfangen kann: Sind auch andere dabei

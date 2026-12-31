@@ -181,9 +181,19 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             };
             Ok(json!({"style": st.encode()}))
         }),
-        cmd!("node.sortChildren", "Sortieren A–Z", ["Start", "Anordnen"], None, "{id|path|find?, desc?: bool (Z–A)} – Unterpunkte alphabetisch ordnen: Zahlen nach ihrem Wert, Umlaute beim Grundbuchstaben", always, |s, p| {
+        cmd!("node.sortChildren", "Sortieren A–Z", ["Start", "Anordnen"], None, "{id|path|find?, desc?: bool (Z–A), ids?: [id|path] (nur diese Unterpunkte, an ihren Stellen)} – Unterpunkte alphabetisch ordnen: Zahlen nach ihrem Wert, Umlaute beim Grundbuchstaben", always, |s, p| {
             let id = s.target(p)?;
-            s.map.sort_children(id, p.get("desc").and_then(Json::as_bool).unwrap_or(false));
+            let desc = p.get("desc").and_then(Json::as_bool).unwrap_or(false);
+            match p.get("ids").and_then(Json::as_array) {
+                Some(list) => {
+                    let only = list.iter().map(|v| s.node_ref(Some(v))).collect::<Result<Vec<_>>>()?;
+                    if only.iter().any(|&i| s.map.nodes[i].parent != Some(id)) {
+                        return Err("ids: nur Unterpunkte dieses Themas".into());
+                    }
+                    s.map.sort_some(id, &only, desc);
+                }
+                None => s.map.sort_children(id, desc),
+            }
             Ok(json!({}))
         }),
         cmd!("layout.direction", "Äste ausrichten", ["Gestalten", "Anordnung"], None, "{dir: both|right|left|vertical|down|up} – Äste links/rechts bzw. oben/unten ausrichten; Fischgräte: left = Kopf rechts, right = Kopf links, down = Kopf oben, up = Kopf unten. Eine andere Anordnung hebt freie Lagen und gebogene Äste auf", always, |s, p| {

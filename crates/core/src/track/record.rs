@@ -112,7 +112,7 @@ impl Session {
     /// nicht in den Verlauf.
     fn drop_empty_step(&mut self, before: (u64, u64)) {
         if self.revision().0 == before.0 + 1 && self.undo.last().is_some_and(|(_, m)| *m == self.map) {
-            self.undo.pop();
+            self.undo.unpush();
         }
     }
 }

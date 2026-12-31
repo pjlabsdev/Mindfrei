@@ -65,7 +65,7 @@ fn every_way_sees_the_same_change() {
     for seed in from..from + setting("FUZZ_COUNT", 12) {
         let mut r = R(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1);
         for _ in 0..40 {
-            let start = sample();
+            let start = commands::settled(seed);
             let mut plain = start.clone();
             let (id, p) = any_step(&mut r, &specs, &start);
             // eine Beziehung heißt nach ihrer Nummer, ein Objekt an ihrer Stelle gibt es nicht
@@ -183,7 +183,7 @@ fn a_second_trip_changes_nothing() {
     let from = setting("FUZZ_SEED", 1);
     for seed in from..from + setting("FUZZ_COUNT", 12) {
         let mut r = R(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1);
-        let mut s = sample();
+        let mut s = commands::settled(seed);
         for id in s.map.preorder() {
             for _ in 0..r.u(3) {
                 let t = r.of(&odd).to_string();
@@ -244,7 +244,7 @@ fn the_first_trip_loses_nothing() {
     let from = setting("FUZZ_SEED", 1);
     for seed in from..from + setting("FUZZ_COUNT", 12) {
         let mut r = R(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1);
-        let mut s = sample();
+        let mut s = commands::settled(seed);
         for id in s.map.preorder() {
             let mut t = || r.of(&odd).to_string();
             let (one, two, three) = (t(), t(), t());
@@ -304,7 +304,7 @@ fn two_windows_show_the_same() {
     let from = setting("FUZZ_SEED", 1);
     for seed in from..from + setting("FUZZ_COUNT", 12) {
         let mut r = R(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1);
-        let mut w = [sample(), Session::default()];
+        let mut w = [commands::settled(seed), Session::default()];
         w[1] = w[0].clone();
         for step in 0..40 {
             let k = r.u(2);

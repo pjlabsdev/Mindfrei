@@ -236,6 +236,24 @@ fn sorting_says_when_there_is_nothing_to_do() {
     assert_eq!(hint(&app), "");
 }
 
+/// Ausgewählte Punkte nebeneinander sortieren sich an ihren Stellen, wie Absätze in Word.
+#[test]
+fn chosen_topics_sort_among_themselves() {
+    let (mut app, main, sub) = sample();
+    choose(&mut app, &[sub[0], sub[1], sub[3]]);
+    app.run("node.sortChildren.desc");
+    assert_eq!(texts(&app, main[0]), "a4 a2 a3 a1");
+    assert_eq!((app.s.sel, app.multi.len()), (sub[0], 2), "die Auswahl bleibt");
+    app.run("node.sortChildren.desc");
+    assert!(hint(&app).contains("stehen schon von Z bis A"), "{}", hint(&app));
+    app.run("edit.undo");
+    assert_eq!(texts(&app, main[0]), "a1 a2 a3 a4");
+    // unter verschiedenen Themen gibt es keine gemeinsame Reihenfolge
+    choose(&mut app, &[sub[0], main[1]]);
+    app.run("node.sortChildren");
+    assert!(hint(&app).contains("keine Unterpunkte"), "{}", hint(&app));
+}
+
 /// Die Tasten verschieben alle ausgewählten Punkte, Unterpunkte nur einmal.
 #[test]
 fn keys_nudge_the_whole_selection() {

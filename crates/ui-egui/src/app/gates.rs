@@ -166,7 +166,7 @@ impl Mindfrei {
             "node.openLink" => gate(n.link.is_some(), NO_LINK),
             "edit.copy.link" => gate(one, ONE_ONLY).and(n.link.is_some(), NO_LINK),
             "node.linkRemove" => gate(self.targets().iter().any(|&i| m.nodes[i].link.is_some()), NO_LINK),
-            "node.sortChildren" | "node.sortChildren.desc" => gate(self.targets().iter().any(|&i| m.nodes[i].children.len() > 1), "Der Punkt hat keine Unterpunkte, die sich sortieren lassen"),
+            "node.sortChildren" | "node.sortChildren.desc" => gate(self.targets().iter().any(|&i| m.nodes[i].children.len() > 1) || self.chosen_row().is_some(), "Der Punkt hat keine Unterpunkte, die sich sortieren lassen"),
             "node.summary" => gate(self.targets().iter().any(|&i| !m.nodes[i].children.is_empty() || m.nodes[i].summary.is_some()), "Der Punkt hat keine Unterpunkte, die sich zusammenfassen lassen"),
             "node.split" => gate(!centre, "Das zentrale Thema lässt sich nicht teilen").and(
                 self.targets().iter().any(|&i| i != m.root && m.nodes[i].text.lines().filter(|l| !l.trim().is_empty()).count() > 1),

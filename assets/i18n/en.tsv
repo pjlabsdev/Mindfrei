@@ -7213,3 +7213,7 @@ allPages zählt die ganze Datei und geht nicht zusammen mit id oder path	allPage
 Auf dieser Seite gibt es keine Kommentare, nur auf anderen	There are no comments on this page, only on others
 Der Punkt steht auf beiden Seiten: Ein Link führte zum Punkt dieser Seite	The topic is on both pages: a link would lead to the topic on this page
 {}: den Punkt gibt es auf dieser Seite nicht	{}: this topic does not exist on that page
+Die ausgewählten Punkte stehen schon von Z bis A	The selected topics are already sorted from Z to A
+Die ausgewählten Punkte stehen schon in alphabetischer Reihenfolge	The selected topics are already in alphabetical order
+ids: nur Unterpunkte dieses Themas	ids: only subtopics of this topic
+Eine Beziehung verbindet nur Punkte derselben Seite. Auf eine andere Seite führt „Link zu Punkt“.	A relationship only connects topics on the same page. “Link to topic” leads to another page.

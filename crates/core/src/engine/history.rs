@@ -94,6 +94,13 @@ impl History {
         Some(step)
     }
 
+    /// Nimmt den neuesten Schritt zurück, als hätte es ihn nie gegeben: Er hat nichts geändert.
+    pub(crate) fn unpush(&mut self) {
+        if self.pop().is_some() {
+            self.pushed -= 1;
+        }
+    }
+
     /// Der neueste Schritt.
     pub fn last(&self) -> Option<&(String, Map)> {
         self.top.as_ref()

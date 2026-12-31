@@ -393,6 +393,14 @@ impl Map {
         self.nodes[id].children = ch;
     }
 
+    /// Wie `sort_children`, aber nur die Unterpunkte `only`, an den Stellen, die sie zusammen einnehmen.
+    pub fn sort_some(&mut self, id: NodeId, only: &[NodeId], desc: bool) {
+        let old = self.nodes[id].children.clone();
+        self.sort_children(id, desc);
+        let mut sorted = std::mem::take(&mut self.nodes[id].children).into_iter().filter(|c| only.contains(c));
+        self.nodes[id].children = old.into_iter().map(|c| if only.contains(&c) { sorted.next().unwrap_or(c) } else { c }).collect();
+    }
+
     /// Verteilt die Hauptäste gleichmäßig auf beide Seiten.
     pub fn balance(&mut self) {
         for (c, side) in self.even_sides() {

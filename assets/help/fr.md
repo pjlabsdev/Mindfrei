@@ -164,7 +164,7 @@ Appuyez sur `Alt` puis relâchez (ou `F10`). Des lettres apparaissent au-dessus 
 ## Autres outils pour les sujets
 
 - **Insertion › Plus** contient plusieurs sujets, pense-bêtes et détacher/rattacher. **Insertion › Contenu › Plus** contient lien vers un sujet, liens dans les deux sens, pièce jointe, rappel et gestion des étiquettes. Le collage spécial se trouve sous **Accueil › Coller** (flèche à côté de l’icône).
-- Dans la recherche de commandes, vous trouvez aussi : **Diviser le sujet** (aux sauts de ligne), **Fusionner les sujets**, **Aligner les sujets libres** et les répartir, **Trier A–Z** pour les sous-sujets et **Afficher les niveaux** pour déplier la carte jusqu’à une certaine profondeur. Le tri suit l’ordre naturel : 2 vient avant 10 et É est classé avec E.
+- Dans la recherche de commandes, vous trouvez aussi : **Diviser le sujet** (aux sauts de ligne), **Fusionner les sujets**, **Aligner les sujets libres** et les répartir, **Trier A–Z** pour les sous-sujets et **Afficher les niveaux** pour déplier la carte jusqu’à une certaine profondeur. Le tri suit l’ordre naturel : 2 vient avant 10 et É est classé avec E. Si plusieurs sujets de même niveau sont sélectionnés et n’ont eux-mêmes rien à trier, la commande trie ces sujets.
 
 # Navigation, zoom et affichage {#ansicht}
 

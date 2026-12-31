@@ -164,7 +164,7 @@ Pulse y suelte `Alt` (o `F10`). Aparecen letras sobre las pestañas. Una letra a
 ## Más herramientas para temas
 
 - **Insertar › Más** contiene varios temas, notas adhesivas y separar/adjuntar. **Insertar › Contenido › Más** contiene enlace a tema, enlaces en ambos sentidos, adjunto, recordatorio y administrar etiquetas. El pegado especial está en **Inicio › Pegar** (flecha junto al icono).
-- En la búsqueda de comandos encontrará además: **Dividir tema** (en los saltos de línea), **Combinar temas**, **Alinear temas libres** y distribuirlos, **Ordenar A–Z** para los subtemas y **Mostrar niveles** para expandir el mapa hasta cierta profundidad. Se ordena como se cuenta: el 2 va antes del 10 y la Á junto a la A.
+- En la búsqueda de comandos encontrará además: **Dividir tema** (en los saltos de línea), **Combinar temas**, **Alinear temas libres** y distribuirlos, **Ordenar A–Z** para los subtemas y **Mostrar niveles** para expandir el mapa hasta cierta profundidad. Se ordena como se cuenta: el 2 va antes del 10 y la Á junto a la A. Si hay varios temas hermanos seleccionados que no tienen nada que ordenar, el comando ordena esos temas.
 
 # Navegación, zoom y visualización {#ansicht}
 

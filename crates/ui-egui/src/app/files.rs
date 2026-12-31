@@ -196,7 +196,10 @@ impl Mindfrei {
                 }
                 // gemerkte Punkte gehören zur Seite von vorher, hier trüge ein anderer dieselbe Nummer
                 if page_before != (self.s.map.page_index, self.s.map.page_count()) {
-                    (self.view_root, self.link_from) = (None, None);
+                    self.view_root = None;
+                    if self.link_from.take().is_some() {
+                        self.tell(notice::Kind::Blocked, gates::name_of("arrow.start"), "Eine Beziehung verbindet nur Punkte derselben Seite. Auf eine andere Seite führt „Link zu Punkt“.");
+                    }
                     self.gantt_view.closed.clear();
                 }
                 // Link und kopiertes Format reichen auf andere Seiten; ändern sich die Seiten, stimmt die gemerkte nicht mehr
