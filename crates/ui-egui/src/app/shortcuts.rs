@@ -424,8 +424,8 @@ impl Mindfrei {
             } else if !self.multi.is_empty() {
                 self.multi.clear();
             } else if self.sel_arrow.take().is_some() {
-            } else if self.view_root.take().is_some() {
-                self.fit_next = true;
+            } else if self.view_root.is_some() {
+                self.end_focus();
             } else {
                 self.mini_hidden_for = Some(self.s.sel);
                 self.end_search();

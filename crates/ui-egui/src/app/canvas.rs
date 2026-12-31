@@ -51,6 +51,8 @@ impl Mindfrei {
                 self.view_root = None;
                 self.fit_next = true;
             }
+        } else {
+            self.returning.before_focus = None;
         }
         let root = self.view_root.unwrap_or(self.s.map.root);
         let (mut lines, mut layout) = self.cached_layout(&painter, root);

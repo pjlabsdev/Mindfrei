@@ -243,9 +243,12 @@ impl Mindfrei {
                 }
             }
             "view.focus" => {
-                self.view_root = if self.view_root.is_some() || self.s.sel == self.s.map.root { None } else { Some(self.s.sel) };
                 self.view = View::Map;
-                self.fit_next = true;
+                if self.view_root.is_some() {
+                    self.end_focus();
+                } else if self.s.sel != self.s.map.root {
+                    self.focus_on(self.s.sel);
+                }
             }
             "find.replace" => {
                 if self.replace.is_none() {

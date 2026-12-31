@@ -48,6 +48,8 @@ pub(super) struct Returning {
     pub(super) pages: BTreeMap<String, (FileView, NodeId)>,
     /// beim nächsten Bild der Map herzustellen
     restore: Option<FileView>,
+    /// Zoom und Ausschnitt vor dem Fokus auf einen Teilbaum
+    pub(super) before_focus: Option<(f32, Vec2)>,
     /// Stand des Verlaufs, zu dem `edit` in `now` gehört
     seen: Option<(u32, (u64, u64))>,
     /// Stellen dieser Runde und die nächste davon
@@ -85,6 +87,28 @@ impl Mindfrei {
         self.view_root.is_some() || self.present.is_some()
     }
 
+    /// Zeigt nur diesen Teilbaum.
+    pub(super) fn focus_on(&mut self, id: NodeId) {
+        if self.view_root.is_none() {
+            self.returning.before_focus = (!self.fit_next).then_some((self.zoom, self.pan));
+        }
+        self.view_root = Some(id);
+        self.fit_next = true;
+    }
+
+    /// Wieder die ganze Map, mit Zoom und Ausschnitt von vorher; dort ist auch der ausgewählte Punkt zu sehen.
+    pub(super) fn end_focus(&mut self) {
+        self.view_root = None;
+        match self.returning.before_focus.take() {
+            Some((zoom, pan)) => {
+                self.glide.want();
+                (self.zoom, self.pan, self.fit_next) = (zoom, pan, false);
+                self.center_on = Some(self.s.sel);
+            }
+            None => self.fit_next = true,
+        }
+    }
+
     /// Übernimmt die gemerkte Ansicht in die Einstellungen: vor dem Wechsel der Datei und beim Sichern.
     pub(super) fn keep_view(&mut self) {
         let Some((path, mut v)) = self.returning.now.take() else { return };
@@ -108,6 +132,7 @@ impl Mindfrei {
         self.returning.round = None;
         self.returning.restore = None;
         self.returning.pages.clear();
+        self.returning.before_focus = None;
         if !self.beh.keep_view {
             return;
         }
