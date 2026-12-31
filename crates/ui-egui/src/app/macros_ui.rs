@@ -23,7 +23,6 @@ pub struct MacroUi {
 }
 
 impl MacroUi {
-    #[cfg(test)]
     pub(super) fn is_open(&self) -> bool {
         self.dlg.is_some()
     }

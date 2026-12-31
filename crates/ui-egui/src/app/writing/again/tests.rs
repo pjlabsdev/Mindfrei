@@ -217,3 +217,42 @@ fn a_removed_label_ends_writing() {
     assert_eq!(callout_text(&mut p, "x"), None);
     assert_eq!((p.app.s.map.nodes[id].text.as_str(), p.app.s.map.nodes[id].callout.as_deref()), ("Mein Text", Some("Neu")));
 }
+
+fn stroke(p: &mut Probe, key: Key, modifiers: Modifiers) {
+    p.frames(vec![Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers }], 4);
+}
+
+/// Strg+S unterbricht das Schreiben nicht, die Schreibmarke bleibt, wo sie ist.
+#[test]
+fn saving_by_key_does_not_end_writing() {
+    let ctrl = Modifiers { ctrl: !cfg!(target_os = "macos"), ..Modifiers::COMMAND };
+    let dir = std::env::temp_dir().join(format!("pj-weiter-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    for (n, view) in [View::Map, View::Outline].into_iter().enumerate() {
+        let (mut p, id) = writing(view);
+        p.app.s.path = Some(dir.join(format!("plan{n}.mm")));
+        typed(&mut p, "er");
+        stroke(&mut p, Key::ArrowLeft, Modifiers::NONE);
+        stroke(&mut p, Key::S, ctrl);
+        assert!(!p.app.s.dirty, "gespeichert");
+        let saved = p.app.s.map.nodes[id].text.clone();
+        let after = typed(&mut p, "y").unwrap();
+        assert_eq!(after.replace('y', ""), saved);
+        assert!(after.contains("eyr"), "{after}");
+    }
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Wechselt das Feld seinen Platz, behält es die Tastatur; Strg+Umschalt+H löscht kein Zeichen.
+#[test]
+fn keys_that_must_not_cost_text() {
+    let ctrl = Modifiers { ctrl: !cfg!(target_os = "macos"), ..Modifiers::COMMAND };
+    for view in [View::Map, View::Outline] {
+        for (key, m) in [(Key::F11, Modifiers::NONE), (Key::H, ctrl | Modifiers::SHIFT), (Key::F, ctrl | Modifiers::ALT)] {
+            let (mut p, _) = writing(view);
+            stroke(&mut p, key, m);
+            let t = typed(&mut p, "y");
+            assert!(t.as_ref().is_some_and(|t| t.replace('y', "") == "Mein Text" && t.contains('y')), "{key:?}: {t:?}");
+        }
+    }
+}

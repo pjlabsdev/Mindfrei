@@ -145,3 +145,29 @@ fn no_window_acts_on_another_page() {
     });
     assert_eq!(acted, ["Ansicht speichern"], "gilt der Seite, die man sieht");
 }
+
+/// Hinter einem Fenster bleibt die Mindmap, wie sie ist: Tippen und „Entf“ gelten nur dem Fenster.
+#[test]
+fn keys_never_reach_the_map_behind_a_window() {
+    let mut wrong = Vec::new();
+    for (name, setup) in surfaces::SURFACES {
+        let mut p = surfaces::start(*setup);
+        p.frames(vec![], 3);
+        if p.ctx.memory(|m| m.top_modal_layer()).is_none() || p.app.present.is_some() {
+            continue;
+        }
+        if let Some(f) = p.ctx.memory(|m| m.focused()) {
+            p.ctx.memory_mut(|m| m.surrender_focus(f));
+        }
+        let texts = |p: &Probe| p.app.s.map.preorder().into_iter().map(|i| p.app.s.map.nodes[i].text.clone()).collect::<Vec<_>>();
+        let before = texts(&p);
+        p.frames(vec![egui::Event::Text("ü".into())], 3);
+        let edits = p.app.edit.is_some();
+        p.app.edit = None;
+        p.frames(vec![egui::Event::Key { key: Key::Delete, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE }], 3);
+        if edits || texts(&p) != before {
+            wrong.push((*name, edits, p.app.modal_open()));
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}

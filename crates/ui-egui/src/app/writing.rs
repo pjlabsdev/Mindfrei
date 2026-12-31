@@ -5,9 +5,9 @@ use super::*;
 pub(super) mod again;
 
 /// Tasten, mit denen egui in Textfeldern Text löscht (Strg+U: alles bis zum Zeilenanfang, Strg+K: bis
-/// zum Zeilenende, Strg+W: ein Wort). In Word heißen sie Unterstrichen, Link und Schließen. Auf dem Mac
-/// gehört Ctrl+Taste dem System und bleibt.
-const DELETING: [Key; 3] = [Key::U, Key::K, Key::W];
+/// zum Zeilenende, Strg+W: ein Wort, Strg+H: ein Zeichen, auch mit Umschalt). In Word heißen sie Unterstrichen, Link,
+/// Schließen und Ersetzen. Auf dem Mac gehört Ctrl+Taste dem System und bleibt.
+const DELETING: [Key; 4] = [Key::U, Key::K, Key::W, Key::H];
 
 /// Dieselben Tasten wie bei einem ausgewählten Punkt.
 pub(super) const KEYS: [(Modifiers, Key, &str); 13] = {
@@ -41,6 +41,17 @@ pub(super) fn comment_key(ctx: &egui::Context) -> bool {
 /// Kennung des Eingabefelds am Punkt in der Mindmap.
 pub(super) fn topic_field() -> egui::Id {
     egui::Id::unique("pj_topic_text")
+}
+
+/// Setzt die Schreibmarke im Feld `id`: auf `sel`, sonst ans Ende von `text`. egui merkte sich sonst die
+/// Stelle aus dem zuvor bearbeiteten Punkt.
+pub(super) fn put_caret(ctx: &egui::Context, id: egui::Id, sel: Option<std::ops::Range<usize>>, text: &str) {
+    let end = text.chars().count();
+    let at = |i: usize| egui::text::CCursor::new(i.min(end));
+    let sel = sel.unwrap_or(end..end);
+    let mut state = egui::text_edit::TextEditState::load(ctx, id).unwrap_or_default();
+    state.cursor.set_char_range(Some(egui::text::CCursorRange::two(at(sel.start), at(sel.end))));
+    state.store(ctx, id);
 }
 
 impl Mindfrei {

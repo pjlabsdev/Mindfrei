@@ -166,6 +166,7 @@ impl Mindfrei {
                             let out = ui.put(r, egui::TextEdit::singleline(&mut e.text).font(FontId::new(fs, family(bold))).desired_width(r.width()));
                             if e.focus {
                                 out.request_focus();
+                                writing::put_caret(ui.ctx(), out.id, self.edit_sel.take(), &e.text);
                                 e.focus = false;
                             } else if out.lost_focus() && !paused && !enter && !tab && !esc {
                                 finish = Some(true);

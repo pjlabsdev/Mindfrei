@@ -2,7 +2,7 @@
 //! die Schreibmarke wieder dort, wo sie war. Sonst ersetzte das nächste Zeichen den ganzen Text.
 
 use super::*;
-use crate::app::label_edit::{label_field, LabelKind};
+use crate::app::label_edit::LabelKind;
 use egui::text_edit::TextEditState;
 
 /// Ein Punkt, an dem gleich weitergeschrieben wird.
@@ -33,10 +33,15 @@ impl Mindfrei {
         let bars = objects::bars_bottom(ctx);
         // beim Loslassen kommt schon der Befehl, der das Schreiben beendet
         let pressed = ctx.input(|i| if i.pointer.any_pressed() { i.pointer.interact_pos() } else { None });
-        let Some(at) = pressed.filter(|_| !egui::Popup::is_any_open(ctx) && !self.modal_open()) else { return };
+        let Some(at) = pressed.filter(|_| !egui::Popup::is_any_open(ctx) && !self.window_in_front(ctx)) else { return };
         if at.y >= bars {
             return self.stop_writing();
         }
+        self.hold_writing(ctx);
+    }
+
+    /// Merkt sich, wo gerade geschrieben wird: Nach dem Befehl, der gleich kommt, geht es dort weiter.
+    pub(in crate::app) fn hold_writing(&mut self, ctx: &egui::Context) {
         let field = ctx.memory(|m| m.focused());
         // eine Karte: ihr Feld merkt sich die Schreibmarke selbst
         if let Some((id, ..)) = &self.board.edit {
@@ -44,13 +49,13 @@ impl Mindfrei {
             return;
         }
         if let Some(e) = &self.label_edit {
-            let sel = marked(ctx, label_field(), e.text.chars().count());
+            let sel = field.map_or(0..0, |f| marked(ctx, f, e.text.chars().count()));
             self.write_again = Some(Again { id: e.id, sel, document: self.document, view: self.view, field, label: Some(e.kind) });
             return;
         }
         let Some(e) = &self.edit else { return };
         let end = e.text.chars().count();
-        let sel = if self.view == View::Map { marked(ctx, topic_field(), end) } else { end..end };
+        let sel = field.map_or(end..end, |f| marked(ctx, f, end));
         self.write_again = Some(Again { id: e.id, sel, document: self.document, view: self.view, field, label: None });
     }
 
@@ -74,7 +79,15 @@ impl Mindfrei {
 
     /// Ende des Bildes: weiterschreiben, sobald Menü, Feld oder Fenster des Befehls zu sind.
     pub(in crate::app) fn resume_writing(&mut self, ctx: &egui::Context) {
-        let Some(a) = self.write_again.clone() else { return };
+        let Some(a) = self.write_again.clone() else {
+            // Zen-Modus, Fokus: Das Feld steht jetzt woanders und verlor dabei die Tastatur
+            let idle = ctx.memory(|m| m.focused().is_none()) && !egui::Popup::is_any_open(ctx) && !self.window_in_front(ctx);
+            if let Some(e) = self.edit.as_mut().filter(|e| idle && !e.focus) {
+                e.focus = true;
+                ctx.request_repaint();
+            }
+            return;
+        };
         if egui::Popup::is_any_open(ctx) || self.modal_open() || ctx.input(|i| i.pointer.any_down()) {
             return;
         }
@@ -113,7 +126,7 @@ impl Mindfrei {
             return ctx.request_repaint();
         }
         let end = text.chars().count();
-        self.edit_sel = (a.view == View::Map && self.view == View::Map).then(|| a.sel.start.min(end)..a.sel.end.min(end));
+        self.edit_sel = Some(a.sel.start.min(end)..a.sel.end.min(end));
         self.edit = Some(Edit { id: a.id, created: text.trim().is_empty(), text, focus: true });
         ctx.request_repaint();
     }
