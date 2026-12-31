@@ -165,3 +165,25 @@ fn a_command_links_to_another_page() {
     s.execute("page.switch", json!({"index": 0})).unwrap();
     assert!(s.execute("node.linkTo", json!({"id": 1, "target": from, "page": 1})).is_err());
 }
+
+/// Ausgeschnitten und auf einer anderen Seite eingefügt führt der Link weiter hin; noch einmal eingefügt ist es eine Kopie.
+#[test]
+fn a_link_follows_a_topic_to_its_new_page() {
+    use serde_json::json;
+    let mut m = Map::new("Mitte");
+    let (from, goal) = (m.add_child(0, "Quelle"), m.add_child(0, "Ziel"));
+    let mut s = crate::engine::Session::new(m);
+    s.execute("node.linkTo", json!({"id": from, "target": goal})).unwrap();
+    let uid = s.map.nodes[from].link.clone().unwrap()[1..].to_string();
+    s.execute("page.add", json!({"title": "Zwei"})).unwrap();
+    s.execute("page.add", json!({"title": "Drei"})).unwrap();
+    s.execute("page.switch", json!({"index": 0})).unwrap();
+    s.execute("edit.cut", json!({"id": goal})).unwrap();
+    s.execute("page.switch", json!({"index": 1})).unwrap();
+    s.execute("edit.paste", json!({"id": 0})).unwrap();
+    assert_eq!(s.map.topic_by_uid(&uid).map(|t| t.0), Some(1));
+    s.execute("page.switch", json!({"index": 2})).unwrap();
+    s.execute("edit.paste", json!({"id": 0})).unwrap();
+    assert!(crate::slides::node_of(&s.map, &uid).is_none(), "die zweite Kopie trägt eine eigene Kennung");
+    assert_eq!(s.map.topic_by_uid(&uid).map(|t| t.0), Some(1));
+}

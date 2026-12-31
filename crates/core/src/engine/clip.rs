@@ -124,7 +124,9 @@ pub(super) fn paste_clip_ids(map: &mut Map, parent: NodeId, clip: &Clip, index: 
     let root_uid = &clip.map.nodes[clip.map.root].uid;
     // nur noch als gelöscht markiert ist beim Nachverfolgen auch weg
     let alive = |map: &Map, uid: &str| (0..map.nodes.len()).find(|&i| map.nodes[i].alive && map.nodes[i].uid == uid && !map.marked_deleted(i));
-    let moving = clip.cut && !root_uid.is_empty() && alive(map, root_uid).is_none();
+    // steht er schon auf einer anderen Seite, wird es auch hier eine Kopie: Links führten sonst zu zweien
+    let elsewhere = || map.pages.iter().any(|p| alive(&p.map, root_uid).is_some());
+    let moving = clip.cut && !root_uid.is_empty() && alive(map, root_uid).is_none() && !elsewhere();
     let ids = graft_ids(map, parent, &clip.map, index, moving);
     if moving {
         for o in &clip.outer {
