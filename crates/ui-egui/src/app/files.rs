@@ -370,6 +370,12 @@ impl Mindfrei {
         if path.extension().is_none() {
             path.set_extension("mm");
         }
+        // wie in Word: Zwei Fenster mit verschiedenem Inhalt schrieben sonst abwechselnd in dieselbe Datei
+        #[cfg(not(target_arch = "wasm32"))]
+        if windows::taken_elsewhere(self, &path) {
+            self.not_saved("Diese Datei ist in einem anderen Fenster offen. Bitte einen anderen Namen wählen oder sie dort zuerst schließen.".into());
+            return false;
+        }
         // steht als Verfasser der Fassung in der Datei
         self.s.author = self.comment_author();
         let saved = if replace { self.s.save_over(path.clone()) } else { self.s.save_to(path.clone()) };

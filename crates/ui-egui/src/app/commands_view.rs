@@ -140,8 +140,8 @@ impl Mindfrei {
                     let failed = v["failed"].as_array().cloned().unwrap_or_default();
                     match failed.first().and_then(|e| e.as_str()) {
                         Some(e) if done == 0 => self.failed(e),
-                        Some(e) => self.tell(notice::Kind::Partly, gates::name_of(id), &crate::i18n::trf("{} Bilder ließen sich nicht einbetten: {}", &[&failed.len(), &crate::i18n::tr_dyn(e)])),
-                        None => self.status = format!("{done} Bilder eingebettet"),
+                        Some(e) => self.tell(notice::Kind::Partly, gates::name_of(id), &format!("{}: {}", crate::i18n::trn(failed.len(), "1 Bild ließ sich nicht einbetten", "{} Bilder ließen sich nicht einbetten"), crate::i18n::tr_dyn(e))),
+                        None => self.status = crate::i18n::trn(done, "1 Bild eingebettet", "{} Bilder eingebettet"),
                     }
                 }
             }

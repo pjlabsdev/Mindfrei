@@ -246,3 +246,90 @@ fn turning_pages_keeps_both_windows_together() {
     }
     drop(sim);
 }
+
+/// Zufällige Befehle, mal in diesem, mal in jenem Fenster: Nach jedem Bild zeigen beide denselben Stand,
+/// und keines merkt sich einen Punkt, den es nicht gibt. Weitere Läufe mit TWIN_SEED und TWIN_COUNT.
+#[test]
+fn both_windows_agree_after_any_command() {
+    let env = |k: &str, d: u64| std::env::var(k).ok().and_then(|v| v.parse().ok()).unwrap_or(d);
+    let other = |id: &str| crate::app::smoke::SKIP.contains(&id) || ["file.", "window.", "app.", "help."].iter().any(|p| id.starts_with(p));
+    let ids: Vec<&str> = chrome::COMMANDS.iter().map(|(_, id)| *id).filter(|id| !other(id)).collect();
+    let pages = ["page.next", "page.prev", "page.add", "page.delete", "edit.undo", "edit.redo", "node.edit", "node.addChild", "node.commentEdit"];
+    let first = env("TWIN_SEED", 1);
+    let run = |seed: u64| {
+        let (mut sim, b) = two();
+        with(0, |a| {
+            a.s.map = crate::app::smoke::sample();
+            a.exec("node.addMain", json!({"text": "Anfang"}));
+        });
+        let mut x = seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1;
+        let mut next = |n: usize| {
+            x ^= x << 13;
+            x ^= x >> 7;
+            x ^= x << 17;
+            (x >> 11) as usize % n
+        };
+        let mut said = Vec::new();
+        for step in 0..120 {
+            let w = [0, b][next(2)];
+            let id = if next(4) == 0 { pages[next(pages.len())] } else { ids[next(ids.len())] };
+            said.push((w, id));
+            set_front(id_of(w));
+            sim.pass(id_of(w));
+            let at = next(50);
+            with(w, |a| {
+                let all = a.s.map.preorder();
+                a.s.sel = all[at % all.len()];
+                a.run(id);
+                // etwas Angefangenes bleibt im Feld stehen
+                if let Some(e) = a.edit.as_mut() {
+                    e.text.push_str(" weiter");
+                }
+            });
+            sim.pass(id_of(w));
+            sim.pass(id_of(if w == 0 { b } else { 0 }));
+            let state = |w| with(w, |a| (a.s.map.clone(), a.s.revision(), a.s.dirty, a.window_title(), a.alive(a.s.sel), a.multi.iter().all(|&i| a.alive(i))));
+            let (p, q) = (state(0), state(b));
+            let last = &said[said.len().saturating_sub(6)..];
+            assert!(p.0 == q.0 && (p.1, p.2) == (q.1, q.2), "{seed}, Schritt {step}: verschiedener Stand {:?} {:?} nach {last:?}", (p.1, p.2), (q.1, q.2));
+            assert!(p.3.ends_with(":1") && q.3.ends_with(":2"), "{seed}, Schritt {step}: {} und {} nach {last:?}", p.3, q.3);
+            assert!(p.4 && p.5 && q.4 && q.5, "{seed}, Schritt {step}: Auswahl ins Leere nach {last:?}");
+        }
+    };
+    let mut bad = Vec::new();
+    for seed in first..first + env("TWIN_COUNT", 2) {
+        // jeder Lauf in seinem Thread: Die Liste der Fenster gehört dem Thread
+        if std::thread::scope(|s| s.spawn(|| run(seed)).join()).is_err() {
+            bad.push(seed);
+        }
+    }
+    assert!(bad.is_empty(), "Startwerte mit Fehler: {bad:?}");
+}
+
+/// Wie in Word: Eine Datei, die ein anderes Fenster offen hat, wird nicht unter ihm ersetzt. Das zweite Fenster
+/// derselben Mindmap darf weiter in sie speichern.
+#[test]
+fn a_file_open_in_another_window_is_not_replaced() {
+    let (mut sim, b) = two();
+    let f = std::env::temp_dir().join(format!("mindfrei-offen-{}.mm", std::process::id()));
+    dirty(0);
+    assert!(with(0, |a| a.save_file(f.clone(), true, 0)));
+    dirty(b);
+    assert!(with(b, |a| a.save_file(f.clone(), true, 0)), "dieselbe Mindmap");
+    with(0, |a| a.run("window.new"));
+    sim.run();
+    let c = *open_ones().iter().find(|w| ![0, b].contains(w)).expect("drittes Fenster");
+    dirty(c);
+    let before = std::fs::read(&f).unwrap();
+    with(c, |a| {
+        assert!(!a.save_file(f.clone(), true, 0) && a.s.dirty && a.s.path.is_none());
+        assert!(a.status.contains("anderen Fenster offen"), "{}", a.status);
+    });
+    assert_eq!(std::fs::read(&f).unwrap(), before);
+    // dort geschlossen, geht es
+    for w in [0, b] {
+        with(w, |a| a.s.path = None);
+    }
+    assert!(with(c, |a| a.save_file(f.clone(), true, 0)));
+    std::fs::remove_file(f).unwrap();
+}

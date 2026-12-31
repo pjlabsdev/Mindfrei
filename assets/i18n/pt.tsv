@@ -6073,7 +6073,7 @@ Zuerst „Blatt auf der Arbeitsfläche zeigen“ einschalten	Ative primeiro “M
 Zuerst „Blatt fixieren“ einschalten	Ative primeiro “Fixar a folha”
 Zuerst „Feste Spaltenbreite“ wählen	Escolha primeiro “Largura de coluna fixa”
 nichts zu exportieren	nada para exportar
-{} Bilder ließen sich nicht einbetten: {}	{} imagens não puderam ser incorporadas: {}
+{} Bilder ließen sich nicht einbetten	{} imagens não puderam ser incorporadas
 Über dem zentralen Thema gibt es keine weitere Ebene	Não há nenhum nível acima do tópico central
 1 Punkt ausgewählt	1 tópico selecionado
 1 Punkt geändert	1 tópico alterado
@@ -6944,7 +6944,7 @@ Abgerufen am:	Acessado em:
 Tagungsband:	Anais:
 Einrichtung:	Instituição:
 Literaturangaben	Referências
-{} Quellen übernommen, {} waren schon da	{} fontes importadas, {} já existiam
+{} Quellen übernommen	{} fontes importadas
 Quellen schließen	Fechar fontes
 Aus Zotero …	Do Zotero …
 Aus einer Datei …	De um arquivo …
@@ -7219,3 +7219,14 @@ ids: nur Unterpunkte dieses Themas	ids: apenas subtópicos deste tópico
 Eine Beziehung verbindet nur Punkte derselben Seite. Auf eine andere Seite führt „Link zu Punkt“.	Uma relação só conecta tópicos da mesma página. “Link para tópico” leva a outra página.
 Zur nächsten Seite damit	Ir para a próxima página que os tenha
 Auf dieser Seite gibt es keine Probleme.	Não há problemas nesta página.
+1 Bild ließ sich nicht einbetten	1 imagem não pôde ser incorporada
+1 Bild eingebettet	1 imagem incorporada
+1 Angabe entfernt	1 dado removido
+1 Datei hinzugefügt	1 arquivo adicionado
+1 Punkt angefügt	1 tópico adicionado
+1 Punkt zusammengeführt	1 tópico mesclado
+mit 1 Unterpunkt	com 1 subtópico
+1 Quelle übernommen	1 fonte importada
+1 war schon da	1 já existia
+{} waren schon da	{} já existiam
+Diese Datei ist in einem anderen Fenster offen. Bitte einen anderen Namen wählen oder sie dort zuerst schließen.	Este arquivo está aberto em outra janela. Escolha outro nome ou feche-o lá primeiro.

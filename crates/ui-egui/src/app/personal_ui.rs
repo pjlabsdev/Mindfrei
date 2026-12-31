@@ -3,7 +3,7 @@
 use super::dialog::{Dialog, Role};
 use super::syslook::SysUi as _;
 use super::*;
-use crate::i18n::{tr, trf};
+use crate::i18n::tr;
 use mindfrei_core::personal::{self, Found};
 
 pub(super) const ID: &str = "file.inspect";
@@ -53,7 +53,7 @@ impl Mindfrei {
         if r.is("Entfernen") {
             let kinds: Vec<&str> = d.found.iter().filter(|f| f.1).map(|f| f.0.kind).collect();
             if let Some(v) = self.exec("file.removePersonal", json!({"kinds": kinds})) {
-                self.status = trf("{} Angaben entfernt", &[&v["removed"]]);
+                self.status = crate::i18n::trn(v["removed"].as_u64().unwrap_or(0) as usize, "1 Angabe entfernt", "{} Angaben entfernt");
             }
         } else if !r.cancel && r.pressed.is_none() {
             self.personal_dlg = Some(d);

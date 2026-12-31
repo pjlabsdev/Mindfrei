@@ -249,7 +249,7 @@ impl Mindfrei {
             if let Some(v) = self.exec("edit.series", json!({"ids": ids, "count": count})) {
                 self.multi.clear();
                 self.center_on = Some(self.s.sel);
-                self.status = trf("{} Punkte angefügt", &[&v["ids"].as_array().map_or(0, Vec::len)]);
+                self.status = crate::i18n::trn(v["ids"].as_array().map_or(0, Vec::len), "1 Punkt angefügt", "{} Punkte angefügt");
             }
             return None;
         }

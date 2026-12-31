@@ -103,7 +103,13 @@ thread_local! {
 }
 
 /// Das Fenster, das zuletzt vorne war. Auch von anderen Threads gelesen.
+#[cfg(not(test))]
 static FRONT: Mutex<ViewportId> = Mutex::new(ViewportId::ROOT);
+#[cfg(test)]
+thread_local! {
+    // Tests laufen nebeneinander, jeder mit seinen Fenstern
+    static FRONT: std::cell::Cell<ViewportId> = const { std::cell::Cell::new(ViewportId::ROOT) };
+}
 /// Alle Fenster außer dem ersten, die egui kennt. Für eine unbekannte Kennung legte es ein leeres Fenster an.
 static OPEN: Mutex<Vec<ViewportId>> = Mutex::new(Vec::new());
 
@@ -112,11 +118,19 @@ fn desk<R>(f: impl FnOnce(&mut Desk) -> R) -> R {
 }
 
 pub(super) fn front() -> ViewportId {
+    #[cfg(test)]
+    return FRONT.get();
+    #[cfg(not(test))]
     *FRONT.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
 fn set_front(id: ViewportId) {
-    *FRONT.lock().unwrap_or_else(PoisonError::into_inner) = id;
+    #[cfg(test)]
+    FRONT.set(id);
+    #[cfg(not(test))]
+    {
+        *FRONT.lock().unwrap_or_else(PoisonError::into_inner) = id;
+    }
 }
 
 /// Gibt es Fenster? In Tests ohne Fenster und im Export nicht.
@@ -209,6 +223,13 @@ pub(super) fn show_open(ctx: &egui::Context, path: &std::path::Path) -> bool {
         raise(ctx, id);
     }
     id.is_some()
+}
+
+/// Gehört die Datei einer anderen Mindmap, die gerade offen ist? Ein zweites Fenster derselben zählt nicht.
+pub(super) fn taken_elsewhere(app: &Mindfrei, path: &std::path::Path) -> bool {
+    let is = |a: &Mindfrei| a.s.path.as_deref().is_some_and(|p| same_file(p, path));
+    let (own, group) = (is(app), app.group());
+    !own && desk(|d| d.slots.iter().filter_map(|s| s.app.as_deref()).any(|a| (group.is_none() || a.group() != group) && is(a)))
 }
 
 /// Etwas in allen anderen Fenstern tun.

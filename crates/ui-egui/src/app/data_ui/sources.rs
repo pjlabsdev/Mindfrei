@@ -76,6 +76,16 @@ fn fits(s: &Source, q: &str) -> bool {
     q.to_lowercase().split_whitespace().all(|w| all.contains(w))
 }
 
+/// „3 Quellen übernommen, 2 waren schon da“
+fn imported(v: &serde_json::Value) -> String {
+    let n = |k: &str| v[k].as_u64().unwrap_or(0) as usize;
+    let added = crate::i18n::trn(n("added"), "1 Quelle übernommen", "{} Quellen übernommen");
+    match n("known") {
+        0 => added,
+        known => format!("{added}, {}", crate::i18n::trn(known, "1 war schon da", "{} waren schon da")),
+    }
+}
+
 impl Mindfrei {
     pub(super) fn open_source(&mut self, key: Option<String>) {
         self.commit_edit();
@@ -94,7 +104,7 @@ impl Mindfrei {
         #[cfg(not(target_arch = "wasm32"))]
         if let Some(f) = native::FileDlg::new().add_filter(tr("Literaturangaben"), &core::FORMATS).pick_file() {
             if let Some(v) = self.exec("source.import", json!({"path": f})) {
-                self.status = trf("{} Quellen übernommen, {} waren schon da", &[&v["added"], &v["known"]]);
+                self.status = imported(&v);
             }
         }
     }
@@ -310,7 +320,7 @@ impl Mindfrei {
             // ein Einlesen ist ein einziger Schritt, auch bei vielen Quellen
             let list: Vec<&Source> = z.list.iter().filter(|s| s.1).map(|s| &s.0).collect();
             if let Some(v) = self.exec("source.import", json!({"sources": list})) {
-                self.status = trf("{} Quellen übernommen, {} waren schon da", &[&v["added"], &v["known"]]);
+                self.status = imported(&v);
             }
             return None;
         }

@@ -6073,7 +6073,7 @@ Zuerst „Blatt auf der Arbeitsfläche zeigen“ einschalten	Turn on “Show the
 Zuerst „Blatt fixieren“ einschalten	Turn on “Fix the sheet in place” first
 Zuerst „Feste Spaltenbreite“ wählen	Choose “Fixed column width” first
 nichts zu exportieren	nothing to export
-{} Bilder ließen sich nicht einbetten: {}	{} pictures could not be embedded: {}
+{} Bilder ließen sich nicht einbetten	{} pictures could not be embedded
 Über dem zentralen Thema gibt es keine weitere Ebene	There is no level above the central topic
 1 Punkt ausgewählt	1 topic selected
 1 Punkt geändert	1 topic changed
@@ -6944,7 +6944,7 @@ Abgerufen am:	Accessed on:
 Tagungsband:	Proceedings:
 Einrichtung:	Institution:
 Literaturangaben	References
-{} Quellen übernommen, {} waren schon da	{} sources imported, {} already existed
+{} Quellen übernommen	{} sources imported
 Quellen schließen	Close sources
 Aus Zotero …	From Zotero …
 Aus einer Datei …	From a file …
@@ -7219,3 +7219,14 @@ ids: nur Unterpunkte dieses Themas	ids: only subtopics of this topic
 Eine Beziehung verbindet nur Punkte derselben Seite. Auf eine andere Seite führt „Link zu Punkt“.	A relationship only connects topics on the same page. “Link to topic” leads to another page.
 Zur nächsten Seite damit	Go to the next page that has some
 Auf dieser Seite gibt es keine Probleme.	There are no problems on this page.
+1 Bild ließ sich nicht einbetten	1 picture could not be embedded
+1 Bild eingebettet	1 image embedded
+1 Angabe entfernt	1 item removed
+1 Datei hinzugefügt	1 file added
+1 Punkt angefügt	1 topic added
+1 Punkt zusammengeführt	1 topic merged
+mit 1 Unterpunkt	with 1 subtopic
+1 Quelle übernommen	1 source imported
+1 war schon da	1 already existed
+{} waren schon da	{} already existed
+Diese Datei ist in einem anderen Fenster offen. Bitte einen anderen Namen wählen oder sie dort zuerst schließen.	This file is open in another window. Please choose a different name or close it there first.
