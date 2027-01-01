@@ -62,6 +62,11 @@ impl Line {
         if self.settled.as_ref() == Some(map) { self.stand.clone() } else { self.stand.next(&stand::session_name(), author) }
     }
 
+    /// Ist `map` die Fassung, die zuletzt gespeichert oder geöffnet wurde?
+    pub fn is_saved(&self, map: &Map) -> bool {
+        self.settled.as_ref() == Some(map)
+    }
+
     /// Kennungen, die schon in einer Datei stehen; `None` nach dem Zusammenführen: alle zählen.
     fn in_use(&self) -> Option<HashSet<&str>> {
         let maps = self.known.iter().flat_map(|k| std::iter::once(&k.1).chain(k.1.pages.iter().map(|p| &p.map)));
@@ -204,7 +209,11 @@ impl Session {
         let unsaved = self.line.settled.as_ref() != Some(&self.map);
         if stand.within(&self.line.stand) {
             // darin steht nichts, was hier nicht schon berücksichtigt ist
-            self.dirty |= on_disk && !self.line.stand.within(&stand);
+            let older = on_disk && !self.line.stand.within(&stand);
+            self.dirty |= older;
+            if older {
+                self.on_disk = None;
+            }
             return Ok(Report::default());
         }
         let forward = !unsaved && self.line.stand.within(&stand);
@@ -234,6 +243,9 @@ impl Session {
             h.forget_before(self.line.forgotten);
         }
         self.dirty = !(forward && on_disk);
+        if self.dirty {
+            self.on_disk = None;
+        }
         self.dirty_before = true;
         self.track_from_here();
         self.fix_selection();
@@ -267,12 +279,30 @@ impl Map {
     /// Übernimmt Kennungen, die Punkte erst nach diesem Stand bekommen haben: Es sind dieselben Punkte.
     /// Was noch in keiner Datei steht, bleibt weg, damit Rückgängig genau zurückführt.
     fn adopt_uids(&mut self, later: &Map, line: &Line) {
-        if self.page_index != later.page_index || self.pages.len() != later.pages.len() {
-            return;
+        // der Schritt kann Seiten angelegt, gelöscht, verschoben oder benannt haben: zuerst die Seite mit
+        // demselben Namen und zentralen Thema, dann mit demselben Thema, sonst die an derselben Stelle
+        let all = super::sheets(later);
+        let topic = |m: &Map| (m.root, m.nodes[m.root].text.clone());
+        let mine: Vec<_> = super::sheets(self).into_iter().map(|(title, page)| (title.to_string(), topic(page))).collect();
+        let mut pairs: Vec<Option<usize>> = vec![None; mine.len()];
+        for pass in 0..3 {
+            for i in 0..mine.len() {
+                if pairs[i].is_none() {
+                    pairs[i] = (0..all.len()).find(|j| {
+                        !pairs.contains(&Some(*j))
+                            && match pass {
+                                0 => mine[i].0 == all[*j].0 && mine[i].1 == topic(all[*j].1),
+                                1 => mine[i].1 == topic(all[*j].1),
+                                _ => i == *j && mine.len() == all.len(),
+                            }
+                    });
+                }
+            }
         }
-        self.adopt_page(later, line);
-        for (p, l) in self.pages.iter_mut().zip(&later.pages) {
-            p.map.adopt_page(&l.map, line);
+        for (i, pair) in pairs.into_iter().enumerate() {
+            if let (Some(j), Some(page)) = (pair, self.page_mut(i)) {
+                page.adopt_page(all[j].1, line);
+            }
         }
     }
 

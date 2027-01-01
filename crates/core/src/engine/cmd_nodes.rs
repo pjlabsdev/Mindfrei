@@ -267,7 +267,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 s.redo.push((label, cur));
                 s.rec_undo();
             }
-            s.dirty = true;
+            s.dirty = !s.as_saved();
             s.fix_selection();
             Ok(json!({}))
         }),
@@ -280,7 +280,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 s.undo.push((label, cur));
                 s.rec_redo();
             }
-            s.dirty = true;
+            s.dirty = !s.as_saved();
             s.fix_selection();
             Ok(json!({}))
         }),

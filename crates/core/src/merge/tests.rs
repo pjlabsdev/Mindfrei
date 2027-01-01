@@ -296,6 +296,27 @@ fn undo_leaves_the_others_work() {
     assert_eq!(outline(&a.map), outline(&b.map));
 }
 
+/// Ein zurückgenommener eigener Schritt an den Seiten ließ still verschwinden, was andere dort schrieben.
+#[test]
+fn undoing_a_page_keeps_the_others_work_on_it() {
+    let d = Dir::new("seite-zurueck");
+    let f = d.0.join("plan.mm");
+    let mut a = Session::new(Map::new("Plan"));
+    a.execute("page.add", json!({"title": "Zwei"})).unwrap();
+    a.save_to(f.clone()).unwrap();
+    let mut b = Session::open(&f).unwrap();
+    for page in 0..2 {
+        b.execute("page.switch", json!({"index": page})).unwrap();
+        b.execute("node.addMain", json!({"text": format!("von B {page}")})).unwrap();
+    }
+    b.execute("file.save", json!({})).unwrap();
+    a.take_over(&std::fs::read(&f).unwrap()).unwrap();
+    let all = |m: &Map| (0..m.page_count()).filter_map(|i| m.page(i)).map(|p| p.preorder().iter().map(|&i| p.nodes[i].text.clone()).collect::<Vec<_>>().join(" ")).collect::<Vec<_>>();
+    assert_eq!(all(&a.map), ["Plan von B 0", "Zwei von B 1"]);
+    a.execute("edit.undo", json!({})).unwrap();
+    assert_eq!(all(&a.map), ["Plan von B 0", "Zwei von B 1"]);
+}
+
 /// Beide speichern, bevor die Cloud abgeglichen hat. Der eine findet eine Konfliktkopie, der andere die
 /// fremde Datei an seiner Stelle: Beide kommen zum selben Ergebnis, und danach ist Ruhe.
 #[test]

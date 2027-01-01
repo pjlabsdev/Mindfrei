@@ -6,7 +6,7 @@ impl Session {
     pub fn new(mut map: Map) -> Self {
         map.page_index = map.page_index.min(map.pages.len());
         let sel = map.root;
-        Session { map, path: None, came_from: None, homes: Vec::new(), dirty: false, dirty_before: false, sel, undo: History::default(), redo: History::default(), clipboard: None, ui_requests: Vec::new(), quiet: false, bundled: false, password: None, read_only: false, shed_guard: None, new_document: false, unchanged: None, disk: None, line: Default::default(), recorder: None, last: None, noting: false, author: String::new(), tracked: None, switched: false }
+        Session { map, path: None, came_from: None, homes: Vec::new(), dirty: false, on_disk: None, dirty_before: false, sel, undo: History::default(), redo: History::default(), clipboard: None, ui_requests: Vec::new(), quiet: false, bundled: false, password: None, read_only: false, shed_guard: None, new_document: false, unchanged: None, disk: None, line: Default::default(), recorder: None, last: None, noting: false, author: String::new(), tracked: None, switched: false }
     }
 
     pub fn open(path: impl Into<PathBuf>) -> Result<Self> {
@@ -36,6 +36,7 @@ impl Session {
         let mut s = crate::watch::task("Mindmap aufbauen", || Self::from_bytes(&data, password), |_| None)?;
         s.disk = Some((path.clone(), fingerprint(&data)));
         s.path = Some(path);
+        s.on_disk = Some(s.password.clone());
         Ok(s)
     }
 
@@ -104,7 +105,7 @@ impl Session {
     /// derselbe.
     pub fn follow(&mut self, o: &Session) -> bool {
         let same_steps = self.revision() == o.revision();
-        let same_file = self.path == o.path && self.dirty == o.dirty && self.password == o.password && self.read_only == o.read_only && self.disk == o.disk && self.recorder.is_some() == o.recorder.is_some() && self.line.same(&o.line);
+        let same_file = self.path == o.path && self.dirty == o.dirty && self.password == o.password && self.read_only == o.read_only && self.disk == o.disk && self.on_disk == o.on_disk && self.recorder.is_some() == o.recorder.is_some() && self.line.same(&o.line);
         if same_steps && same_file && self.map == o.map {
             return false;
         }
@@ -112,7 +113,7 @@ impl Session {
         if same_steps {
             // mitten im Ziehen: Der Verlauf ist noch derselbe
             self.map = o.map.clone();
-            (self.path, self.password, self.disk, self.recorder) = (o.path.clone(), o.password.clone(), o.disk.clone(), o.recorder.clone());
+            (self.path, self.password, self.disk, self.on_disk, self.recorder) = (o.path.clone(), o.password.clone(), o.disk.clone(), o.on_disk.clone(), o.recorder.clone());
             (self.dirty, self.dirty_before, self.read_only, self.line) = (o.dirty, o.dirty_before, o.read_only, o.line.clone());
             self.shed_guard.clone_from(&o.shed_guard);
         } else {
@@ -561,9 +562,16 @@ impl Session {
         self.path = Some(path);
         self.homes.extend(left);
         self.dirty = false;
+        self.on_disk = Some(self.password.clone());
         // von jetzt an weicht jede Änderung, auch das Zurücknehmen, von der Datei ab
         self.dirty_before = true;
         Ok(())
+    }
+
+    /// Steht genau diese Map schon so in der Datei? Dann hat Rückgängig oder Wiederholen sie zum
+    /// gespeicherten Stand zurückgeführt, und es gibt nichts zu speichern.
+    pub(super) fn as_saved(&self) -> bool {
+        self.path.is_some() && self.on_disk.as_ref() == Some(&self.password) && self.line.is_saved(&self.map)
     }
 
     /// Schreibt die Datei und gibt zurück, welche Fassung mit welchem Inhalt jetzt darin steht.

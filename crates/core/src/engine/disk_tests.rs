@@ -218,3 +218,42 @@ fn names_from_a_mac_are_ordinary_text() {
     assert!(crate::merge::says_conflict(&own, &copy, None));
     let _ = std::fs::remove_dir_all(d);
 }
+
+/// Wie in Word: Führt Rückgängig oder Wiederholen zum gespeicherten Stand zurück, ist nichts mehr zu speichern.
+#[test]
+fn back_at_the_saved_state_nothing_is_unsaved() {
+    let dir = std::env::temp_dir().join(format!("mindfrei-stand-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir(&dir).unwrap();
+    let f = dir.join("plan.mm");
+    let mut s = Session::new(Map::new("Plan"));
+    let add = |s: &mut Session, t: &str| s.execute("node.addMain", json!({"text": t})).unwrap();
+    add(&mut s, "eins");
+    s.save_to(f.clone()).unwrap();
+    for (id, dirty) in [("edit.undo", true), ("edit.redo", false)] {
+        s.execute(id, json!({})).unwrap();
+        assert_eq!(s.dirty, dirty, "{id}");
+    }
+    add(&mut s, "zwei");
+    add(&mut s, "drei");
+    s.execute("edit.undo", json!({})).unwrap();
+    assert!(s.dirty);
+    s.execute("edit.undo", json!({})).unwrap();
+    assert!(!s.dirty);
+    // auch nach dem Öffnen
+    let mut s = Session::open(&f).unwrap();
+    add(&mut s, "vier");
+    s.execute("edit.undo", json!({})).unwrap();
+    assert!(!s.dirty);
+    // ein neues Kennwort steht noch nicht in der Datei
+    add(&mut s, "fünf");
+    s.execute("file.protect", json!({"password": "abc"})).unwrap();
+    s.execute("edit.undo", json!({})).unwrap();
+    assert!(s.dirty);
+    // ohne Datei gibt es keinen gespeicherten Stand
+    let mut s = Session::new(Map::new("Neu"));
+    add(&mut s, "eins");
+    s.execute("edit.undo", json!({})).unwrap();
+    assert!(s.dirty);
+    std::fs::remove_dir_all(dir).unwrap();
+}

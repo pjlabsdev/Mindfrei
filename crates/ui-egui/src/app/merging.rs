@@ -9,6 +9,8 @@ mod icloud;
 mod news;
 mod people;
 mod watch;
+#[cfg(test)]
+mod life_tests;
 pub(super) use news::News;
 pub(super) use watch::{Fresh, Watch};
 
