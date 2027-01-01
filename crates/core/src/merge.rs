@@ -180,4 +180,6 @@ fn merged(live: &Map, base: Option<&Map>, theirs: &Map, how: &How, numbers: Opti
 #[cfg(test)]
 mod cloud_tests;
 #[cfg(test)]
+mod undo_tests;
+#[cfg(test)]
 mod tests;

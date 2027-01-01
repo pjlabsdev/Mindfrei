@@ -275,32 +275,53 @@ impl Session {
     }
 }
 
+/// Wie gut zwei Stände einer Seite zusammenpassen, das Wichtigste zuerst.
+#[derive(PartialEq, Eq, PartialOrd, Ord)]
+struct Alike {
+    /// dieselbe Kennung des zentralen Themas
+    sure: bool,
+    topic: bool,
+    title: bool,
+    /// Punkte mit derselben Kennung oder, solange einer noch keine hat, mit demselben Text
+    shared: usize,
+    place: bool,
+}
+
+impl Alike {
+    fn of(a: &Map, b: &Map, title: bool, place: bool) -> Option<Self> {
+        let (ka, kb) = (super::key(a), super::key(b));
+        if a.root != b.root || !ka.is_empty() && !kb.is_empty() && ka != kb {
+            return None;
+        }
+        let same = |x: &crate::model::Node, y: &crate::model::Node| if x.uid.is_empty() || y.uid.is_empty() { x.text == y.text } else { x.uid == y.uid };
+        let shared = a.nodes.iter().zip(b.nodes.iter()).enumerate().filter(|(i, (x, y))| *i != a.root && x.alive && y.alive && same(x, y)).count();
+        let how = Alike { sure: !ka.is_empty() && ka == kb, topic: a.nodes[a.root].text == b.nodes[b.root].text, title, shared, place };
+        (how.sure || how.topic || title || shared > 0 || place).then_some(how)
+    }
+}
+
 impl Map {
     /// Übernimmt Kennungen, die Punkte erst nach diesem Stand bekommen haben: Es sind dieselben Punkte.
     /// Was noch in keiner Datei steht, bleibt weg, damit Rückgängig genau zurückführt.
     fn adopt_uids(&mut self, later: &Map, line: &Line) {
-        // der Schritt kann Seiten angelegt, gelöscht, verschoben oder benannt haben: zuerst die Seite mit
-        // demselben Namen und zentralen Thema, dann mit demselben Thema, mit demselben Namen, sonst die an
-        // derselben Stelle. Die Zahl der Seiten hilft wenig: Auf einer zurückgenommenen Seite können andere
-        // gearbeitet haben, dann bleibt sie
+        // der Schritt kann Seiten angelegt, gelöscht, verschoben oder benannt haben, und andere können ihnen
+        // seitdem Namen und Thema gegeben oder auf einer zurückgenommenen gearbeitet haben: Zusammen gehören
+        // die Seiten, die am meisten gemeinsam haben
         let all = super::sheets(later);
         let titles = (self.page_titles(), later.page_titles());
-        let topic = |m: &Map| (m.root, m.nodes[m.root].text.clone());
-        let mine: Vec<_> = super::sheets(self).into_iter().map(|(_, page)| topic(page)).collect();
+        let mine = super::sheets(self);
+        let mut alike: Vec<(Alike, usize, usize)> = Vec::new();
+        for (i, (_, a)) in mine.iter().enumerate() {
+            for (j, (_, b)) in all.iter().enumerate() {
+                let place = i == j && mine.len() == all.len();
+                alike.extend(Alike::of(a, b, titles.0[i] == titles.1[j], place).map(|how| (how, i, j)));
+            }
+        }
+        alike.sort_by(|a, b| b.0.cmp(&a.0).then((a.1, a.2).cmp(&(b.1, b.2))));
         let mut pairs: Vec<Option<usize>> = vec![None; mine.len()];
-        for pass in 0..4 {
-            for i in 0..mine.len() {
-                if pairs[i].is_none() {
-                    pairs[i] = (0..all.len()).find(|j| {
-                        !pairs.contains(&Some(*j))
-                            && match pass {
-                                0 => titles.0[i] == titles.1[*j] && mine[i] == topic(all[*j].1),
-                                1 => mine[i] == topic(all[*j].1),
-                                2 => titles.0[i] == titles.1[*j] && mine[i].0 == all[*j].1.root,
-                                _ => i == *j && mine.len() == all.len(),
-                            }
-                    });
-                }
+        for (_, i, j) in alike {
+            if pairs[i].is_none() && !pairs.contains(&Some(j)) {
+                pairs[i] = Some(j);
             }
         }
         for (i, pair) in pairs.into_iter().enumerate() {
