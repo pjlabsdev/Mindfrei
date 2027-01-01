@@ -543,6 +543,8 @@ pub struct Mindfrei {
     ribbon_collapsed: bool,
     /// Kontext-Register „Schriftkopf“ sichtbar (wie Kopf- und Fußzeilentools in Office)
     tb_tools: bool,
+    /// worauf die Auswahl stand, solange die Schriftkopf-Werkzeuge offen sind (siehe `title_block_tick`)
+    tb_from: Option<editing::TbFrom>,
     /// Kontext-Register „Papierformat“ sichtbar
     page_tools: bool,
     /// Kontext-Register „Raster“ offen
