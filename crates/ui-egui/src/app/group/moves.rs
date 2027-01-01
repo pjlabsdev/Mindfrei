@@ -202,6 +202,9 @@ impl Mindfrei {
         if self.view != View::Map {
             return self.refuse(Some("Verschieben"), gates::MAP_ONLY);
         }
+        if self.no_topic() {
+            return self.refuse(Some("Verschieben"), self.why_no_topic());
+        }
         let mut ids = self.top_targets();
         if ids.is_empty() {
             ids.push(self.s.sel);

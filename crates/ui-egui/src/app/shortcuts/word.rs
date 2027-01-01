@@ -84,17 +84,27 @@ impl Mindfrei {
     /// Formatvorlagen und Zeilenabstand: Strg+Umschalt+N, Strg+Alt+1 und 2, Strg+1, 2 und 5.
     fn word_format_keys(&mut self, ctx: &egui::Context) {
         let cmd = Modifiers::COMMAND;
-        if exact(ctx, cmd | Modifiers::SHIFT, Key::N) {
+        if exact(ctx, cmd | Modifiers::SHIFT, Key::N) && self.allowed("format.style.standard") {
             self.exec_sel("format.style", json!({"style": "standard"}));
         }
         if let Some(n) = digit(ctx, cmd | Modifiers::ALT, &[1, 2]) {
-            self.exec_sel("format.style", json!({"style": if n == 1 { "title" } else { "heading" }}));
+            let style = if n == 1 { "title" } else { "heading" };
+            if self.allowed(&format!("format.style.{style}")) {
+                self.exec_sel("format.style", json!({"style": style}));
+            }
         }
         if let Some(id) = one_point(ctx) {
             self.run(id);
         }
         if let Some(n) = digit(ctx, cmd, &[1, 2, 5]) {
-            self.exec_sel("node.lineSpacing", json!({"value": match n { 1 => 1.0, 2 => 2.0, _ => 1.5 }}));
+            let (value, id) = match n {
+                1 => (1.0, "format.lineSpacing.1.0"),
+                2 => (2.0, "format.lineSpacing.2.0"),
+                _ => (1.5, "format.lineSpacing.1.5"),
+            };
+            if self.allowed(id) {
+                self.exec_sel("node.lineSpacing", json!({"value": value}));
+            }
         }
     }
 
