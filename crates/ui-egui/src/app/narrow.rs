@@ -25,15 +25,16 @@ fn clickable(p: &Probe) -> Vec<(Rect, Rect)> {
 }
 
 /// Text, der am rechten Rand seiner Fläche ohne „…“ abgeschnitten ist.
-fn cut_off(p: &Probe) -> Vec<String> {
-    fn walk(s: &egui::Shape, clip: Rect, out: &mut Vec<String>) {
+/// Dazu die Fläche, die ihn abschneidet.
+fn cut_off(p: &Probe) -> Vec<(String, Rect)> {
+    fn walk(s: &egui::Shape, clip: Rect, out: &mut Vec<(String, Rect)>) {
         match s {
             egui::Shape::Vec(v) => v.iter().for_each(|s| walk(s, clip, out)),
             egui::Shape::Text(t) => {
                 let (r, text) = (t.visual_bounding_rect(), t.galley.text());
                 let seen = r.intersect(clip);
                 if !text.trim().is_empty() && seen.width() > 3.0 && seen.height() > 6.0 && r.right() > clip.right() + 2.0 {
-                    out.push(format!("{text:?} {r:?} in {clip:?}"));
+                    out.push((format!("{text:?} {r:?} in {clip:?}"), clip));
                 }
             }
             _ => {}
@@ -68,7 +69,53 @@ fn nothing_sticks_out_of_narrow_windows() {
             }
             // das Protokoll rollt seitwärts
             if *name != "Protokoll" {
-                bad.extend(cut_off(&p).into_iter().map(|t| format!("{lang} {name} {size:?}: abgeschnitten {t}")));
+                bad.extend(cut_off(&p).into_iter().map(|(t, _)| format!("{lang} {name} {size:?}: abgeschnitten {t}")));
+            }
+        }
+        bad
+    });
+    assert!(bad.is_empty(), "{} ragen hinaus:\n{}", bad.len(), bad.join("\n"));
+}
+
+/// Sehr lange Texte, Namen, Links und viele Tags machen nichts breiter als seine Fläche.
+#[test]
+fn long_texts_stay_inside() {
+    use crate::model::{TAGS, TASK_OWNER};
+    let long = "Dreidimensionale Werkstattzeichnung mit ausführlicher Beschreibung und allen Angaben zum Liefertermin ".repeat(2);
+    let tags = (0..30).map(|i| format!("marke{i}")).chain([long.clone()]).collect::<Vec<_>>().join(", ");
+    let list: Vec<_> = surfaces::SURFACES.iter().filter(|(n, _)| !SIDEWAYS[..2].contains(n) && !n.starts_with("Rechtsklick") && !n.starts_with("Menü")).collect();
+    let bad = super::buttons::each(&list, |&(name, setup)| {
+        let mut p = surfaces::start(*setup);
+        // die Karte am Punkt rückt egui erst nach dem Anmelden ihrer Fläche ins Bild
+        if p.app.edit.is_some() || *name == "Kommentare am Punkt" {
+            return vec![];
+        }
+        let map = &mut p.app.s.map;
+        for n in &mut map.nodes {
+            n.text = format!("{} {long}", n.text);
+            n.link.get_or_insert_with(|| format!("https://example.org/{}", "pfad/".repeat(40)));
+            n.attributes.retain(|(k, _)| k != TAGS);
+            n.attributes.push((TAGS.into(), tags.clone()));
+            n.attributes.iter_mut().filter(|(k, _)| k == TASK_OWNER).for_each(|(_, v)| *v = long.clone());
+            n.callout = n.callout.take().map(|_| long.clone());
+        }
+        map.arrows.iter_mut().for_each(|a| a.label = long.clone());
+        map.page_title = long.clone();
+        p.app.s.checkpoint("lang");
+        let mut bad = Vec::new();
+        for size in [SIZES[0], SIZES[1], vec2(1500.0, 950.0)] {
+            // zwei lange Seitenreiter rollen in der schmalen Leiste
+            if size == SIZES[0] && (SIDEWAYS.contains(name) || name.ends_with("auf allen Seiten")) {
+                continue;
+            }
+            p.size = size;
+            p.frames(vec![], 4);
+            bad.extend(clickable(&p).into_iter().filter(|(r, seen)| r.right() > seen.right().min(size.x) + 1.0).map(|(r, _)| format!("{name} {size:?}: {r:?}")));
+            if *name != "Protokoll" {
+                // in Eingabefeldern rollt der Text
+                let fields: Vec<Rect> = clickable(&p).into_iter().map(|(r, _)| r).filter(|r| r.height() < 34.0).collect();
+                let field = |clip: Rect| fields.iter().any(|r| r.expand(1.0).contains_rect(clip));
+                bad.extend(cut_off(&p).into_iter().filter(|(_, clip)| !field(*clip)).map(|(t, _)| format!("{name} {size:?}: abgeschnitten {t}")));
             }
         }
         bad

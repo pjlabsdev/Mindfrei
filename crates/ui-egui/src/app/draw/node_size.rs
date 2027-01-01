@@ -140,17 +140,59 @@ pub fn short_date(s: &str) -> String {
     parse_date(s).map(|(_, m, d)| format!("{d:02}.{m:02}.")).unwrap_or_else(|| s.to_string())
 }
 
-/// Breite der zweiten Zeile (Tags und Aufgabe).
-pub(super) fn row2_width(map: &Map, id: NodeId, text_w: &dyn Fn(&str, f32, bool) -> f32) -> f32 {
+/// Was unter dem Text steht: ein Tag oder die Zeile zur Aufgabe, mit seiner Breite.
+pub(super) enum Under {
+    Tag(String, f32),
+    Info(String, f32),
+}
+
+impl Under {
+    pub(super) fn width(&self) -> f32 {
+        match self {
+            Under::Tag(_, w) | Under::Info(_, w) => *w,
+        }
+    }
+}
+
+/// Breite, ab der Tags in eine weitere Zeile rücken; ein Punkt mit eigener Breite behält sie.
+const UNDER_W: f32 = 320.0;
+
+/// Tags und Aufgabe unter dem Text, auf Zeilen verteilt.
+pub(super) fn rows_under(map: &Map, id: NodeId, depth: usize, text_w: &dyn Fn(&str, f32, bool) -> f32) -> Vec<Vec<Under>> {
     let n = &map.nodes[id];
-    let mut w = 0.0;
-    for t in n.tags() {
-        w += text_w(&t, 11.0, false) + 14.0;
+    let limit = if n.prop(crate::model::P_WIDTH).is_some() { wrap_width(map, id, depth) } else { UNDER_W };
+    let tags = n.tags().into_iter().map(|mut t| {
+        let mut w = text_w(&t, 11.0, false) + 14.0;
+        // ein Tag, der allein schon zu lang ist, endet mit „…“
+        if w > limit && t.chars().count() > 12 {
+            let keep = ((t.chars().count() as f32 * limit / w) as usize).max(12);
+            t = t.chars().take(keep - 1).collect::<String>().trim_end().to_string() + "…";
+            w = text_w(&t, 11.0, false) + 14.0;
+        }
+        Under::Tag(t, w)
+    });
+    let info = info_line(map, id).map(|t| {
+        let w = text_w(&t, 11.5, false) + 4.0;
+        Under::Info(t, w)
+    });
+    let (mut rows, mut used) = (Vec::<Vec<Under>>::new(), 0.0);
+    for it in tags.chain(info) {
+        match rows.last_mut().filter(|_| used + it.width() <= limit) {
+            Some(row) => {
+                used += it.width();
+                row.push(it);
+            }
+            None => {
+                used = it.width();
+                rows.push(vec![it]);
+            }
+        }
     }
-    if let Some(tl) = info_line(map, id) {
-        w += text_w(&tl, 11.5, false) + 4.0;
-    }
-    w
+    rows
+}
+
+pub(super) fn row_width(row: &[Under]) -> f32 {
+    row.iter().map(Under::width).sum()
 }
 
 /// Größe eines Punkts. `lines` sind die umbrochenen Zeilen des angezeigten Texts.
@@ -181,7 +223,7 @@ pub(super) fn content_size(map: &Map, id: NodeId, depth: usize, lines: &[String]
     };
     let icons = icons_width(icons_of(map, id).len());
     let markers = markers_w(n);
-    let r2 = row2_width(map, id, text_w);
+    let under = rows_under(map, id, depth, text_w);
     let img = image_box(map, id, images);
     let fb = formula_box(map, id, depth, text_w);
     let tb = TableGrid::of(map, id, text_w).map(|g| g.size());
@@ -189,14 +231,14 @@ pub(super) fn content_size(map: &Map, id: NodeId, depth: usize, lines: &[String]
     let side_img = img.filter(|_| matches!(mindfrei_core::imaging::position(n), "left" | "right"));
     let img = if side_img.is_some() { None } else { img };
     let w = (icons + tw + markers)
-        .max(r2)
+        .max(under.iter().map(|r| row_width(r)).fold(0.0, f32::max))
         .max(img.map(|i| i.0).unwrap_or(0.0))
         .max(fb.as_ref().map(|b| b.w).unwrap_or(0.0))
         .max(tb.map(|t| t.0).unwrap_or(0.0))
         .max(if depth == 0 { 80.0 } else { 24.0 });
     let text_h = if n.text.trim().is_empty() && (fb.is_some() || tb.is_some() || img.is_some() || side_img.is_some()) { 0.0 } else { lines.len().max(1) as f32 * fs * 1.3 * mindfrei_core::look::line_spacing(n) };
     let h = text_h
-        + if r2 > 0.0 { ROW2 } else { 0.0 }
+        + under.len() as f32 * ROW2
         + img.map(|i| i.1 + 6.0).unwrap_or(0.0)
         + fb.as_ref().map(|b| b.asc + b.desc + 6.0).unwrap_or(0.0)
         + tb.map(|t| t.1 + 6.0).unwrap_or(0.0);
@@ -370,4 +412,26 @@ pub struct MiddleGrip {
 pub enum BendTarget {
     Node(NodeId),
     Arrow(usize),
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Viele Tags machen einen Punkt höher, nicht beliebig breit; eine eigene Breite gilt auch für sie.
+    #[test]
+    fn many_tags_take_more_rows() {
+        let mut map = Map::new("Mitte");
+        let id = map.root;
+        let w = |s: &str, size: f32, _: bool| s.chars().count() as f32 * size * 0.5;
+        map.nodes[id].attributes.push((crate::model::TAGS.into(), "eins, zwei".into()));
+        assert_eq!(rows_under(&map, id, 0, &w).len(), 1);
+        let tags = (0..20).map(|i| format!("marke{i}")).collect::<Vec<_>>().join(", ");
+        map.nodes[id].attributes[0].1 = tags;
+        let rows = rows_under(&map, id, 0, &w);
+        assert!(rows.len() > 1 && rows.iter().all(|r| row_width(r) <= UNDER_W));
+        assert_eq!(rows.iter().map(Vec::len).sum::<usize>(), 20);
+        map.nodes[id].set_prop(crate::model::P_WIDTH, Some("200"));
+        assert!(rows_under(&map, id, 0, &w).iter().all(|r| row_width(r) <= 200.0));
+    }
 }

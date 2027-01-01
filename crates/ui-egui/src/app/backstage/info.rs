@@ -33,10 +33,23 @@ pub(in crate::app) fn when(t: std::io::Result<std::time::SystemTime>) -> Option<
 
 fn group(ui: &mut Ui, k: &Tok, title: &str, rows: &[(&str, String)]) {
     section(ui, k, title);
+    // lange Titel und Stichwörter brechen um
+    let room = (ui.available_width() - 130.0).max(120.0);
     egui::Grid::new(("pj_info", title)).num_columns(2).spacing(vec2(20.0, 8.0)).min_col_width(110.0).show(ui, |ui| {
         for (a, b) in rows {
-            ui.label(RichText::new(crate::i18n::trc("Info", a)).color(k.dim));
-            ui.label(RichText::new(b).color(k.text));
+            let name = RichText::new(crate::i18n::trc("Info", a)).color(k.dim);
+            let value = RichText::new(b).color(k.text);
+            if ui.painter().layout_no_wrap(b.clone(), egui::TextStyle::Body.resolve(ui.style()), k.text).size().x <= room {
+                ui.label(name);
+                ui.label(value);
+            } else {
+                // oben bündig mit der ersten Zeile
+                ui.vertical(|ui| ui.label(name));
+                ui.vertical(|ui| {
+                    ui.set_max_width(room);
+                    ui.add(egui::Label::new(value).wrap());
+                });
+            }
             ui.end_row();
         }
     });

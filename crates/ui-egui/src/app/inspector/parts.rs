@@ -59,7 +59,7 @@ pub(in crate::app) fn land(ui: &Ui, r: &egui::Response, focus: bool, below: f32)
 }
 
 /// Einzeiliger Text, der bei Platzmangel mit „…“ endet.
-pub(super) fn line(ui: &Ui, text: &str, font: FontId, color: Color32, width: f32) -> std::sync::Arc<egui::Galley> {
+pub(in crate::app) fn line(ui: &Ui, text: &str, font: FontId, color: Color32, width: f32) -> std::sync::Arc<egui::Galley> {
     let mut job = egui::text::LayoutJob::simple_singleline(text.to_string(), font, color);
     job.wrap = egui::text::TextWrapping::truncate_at_width(width.max(0.0));
     ui.painter().layout_job(job)

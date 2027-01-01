@@ -80,7 +80,12 @@ impl Mindfrei {
                         None => long_text(ui, map, id, (d, fs, color), room),
                     };
                     let more = long.as_ref().map_or(0.0, |g| g.size().y - g.rows.first().map_or(0.0, |r| r.height()));
-                    let h = (fs * 1.55 + more + if detail { 16.0 } else { 0.0 }).round_ui();
+                    let behind = outline_tail::Behind::new(ui, map, id, room, &k, t.link, || {
+                        let g = long.clone().unwrap_or_else(|| ui.painter().layout_job(marked.clone().unwrap_or_else(|| topic_job(ui.ctx(), map, id, d, fs, color))));
+                        g.rows.last().map_or(0.0, |r| r.rect().right())
+                    });
+                    let under = detail.then(|| outline_tail::details(ui, map, id, room, k.dim));
+                    let h = (fs * 1.55 + more + behind.below() + under.as_ref().map_or(0.0, |g| 16.0 * g.rows.len() as f32)).round_ui();
                     let editing = self.edit.as_ref().is_some_and(|e| e.id == id);
                     let at = pos2(origin.x, ui.cursor().top() + skipped);
                     // auf- und zuklappen, umhängen: die Zeile gleitet an ihren Platz
@@ -191,18 +196,12 @@ impl Mindfrei {
                             text_lines(p, n, &g, at, fs, color);
                         }
                         p.galley(at, g, color);
-                        let cy = cy + more;
-                        let mut mx = x + last + 10.0;
                         end = x + w;
-                        let kinds = super::objects::carried(n);
-                        if !kinds.is_empty() {
-                            let r = p.text(pos2(mx, cy), Align2::LEFT_CENTER, kinds.join(" · "), FontId::proportional(11.0), k.dim);
-                            mx = r.right() + 12.0;
+                        let at = if behind.below() > 0.0 { pos2(x, row.top() + fs * 1.45 + more + 8.0) } else { pos2(x + last + 10.0, cy + more) };
+                        if let Some(r) = behind.paint(p, at) {
                             end = end.max(r.right());
                         }
-                        if let Some(l) = &n.link {
-                            let lr = p.text(pos2(mx, cy), Align2::LEFT_CENTER, link_back::shown(&self.s.map, l), FontId::proportional(11.0), t.link);
-                            end = end.max(lr.right());
+                        if let Some(lr) = behind.link_at(at) {
                             let lr = lr.intersect(row);
                             // Klick auf die Adresse öffnet den Link
                             if resp.hover_pos().is_some_and(|q| lr.contains(q)) {
@@ -220,13 +219,10 @@ impl Mindfrei {
                             }
                         }
                     }
-                    if detail {
-                        let map = derived.as_deref().unwrap_or(&self.s.map);
-                        let mut parts = map.nodes[id].tags().into_iter().map(|tg| format!("#{tg}")).collect::<Vec<_>>();
-                        if let Some(tl) = draw::info_line(map, id) {
-                            parts.push(tl);
-                        }
-                        end = end.max(p.text(pos2(x, row.top() + fs * 1.45 + more), Align2::LEFT_TOP, parts.join("   "), FontId::proportional(11.5), k.dim).right());
+                    if let Some(g) = under {
+                        let at = pos2(x, row.top() + fs * 1.45 + more + behind.below());
+                        end = end.max(at.x + g.size().x);
+                        p.galley(at, g, k.dim);
                     }
                     if let Some(pv) = &mut self.paper {
                         let r = Rect::from_min_max(pos2(row.left() + 14.0, row.top()), pos2(end + 6.0, row.bottom()));

@@ -173,8 +173,9 @@ impl Ctx<'_> {
     pub(super) fn callout_size(&self, id: NodeId) -> Option<(f32, f32)> {
         let t = self.map.nodes[id].callout.as_deref()?;
         let k = textfmt::callout(&self.map.nodes[id]).pt(textfmt::CALLOUT_PT) / textfmt::CALLOUT_PT;
-        let w = t.lines().map(|l| (self.text_w)(l) * k).fold(40.0f32, f32::max) + 20.0;
-        Some((w, t.lines().count().max(1) as f32 * CALLOUT_LINE * k + 12.0))
+        let lines = textfmt::label_lines(t);
+        let w = lines.iter().map(|l| (self.text_w)(l) * k).fold(40.0f32, f32::max) + 20.0;
+        Some((w, lines.len() as f32 * CALLOUT_LINE * k + 12.0))
     }
 
     /// Sprechblase eines Punkts in einem Block, der in Richtung `dir` wächst. `kids` ist der Platz
@@ -206,9 +207,10 @@ impl Ctx<'_> {
 
     pub(super) fn summary_size(&self, id: NodeId) -> Option<(f32, f32)> {
         let s = self.map.nodes[id].summary.as_ref()?;
-        let chars = s.lines().map(|l| l.chars().count()).max().unwrap_or(1) as f32;
+        let lines = textfmt::label_lines(s);
+        let chars = lines.iter().map(|l| l.chars().count()).max().unwrap_or(1) as f32;
         let k = textfmt::summary(&self.map.nodes[id]).pt(textfmt::SUMMARY_PT) / textfmt::SUMMARY_PT;
-        Some((chars * 7.5 * k + 24.0, s.lines().count().max(1) as f32 * SUMMARY_LINE * k + 10.0))
+        Some((chars * 7.5 * k + 24.0, lines.len() as f32 * SUMMARY_LINE * k + 10.0))
     }
 
     /// Teilbaum, der in Richtung `dir` wächst (Right, Left, Down, Up, List, ListUp).

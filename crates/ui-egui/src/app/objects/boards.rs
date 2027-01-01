@@ -2,6 +2,9 @@
 
 use super::*;
 
+/// So breit wird der Name auf einem Seitenreiter höchstens.
+const LONGEST_TAB: f32 = 200.0;
+
 /// Hält ein eben gezeigtes Feld im Fokus. `true`: Enter oder ein Klick daneben hat es verlassen.
 /// Erst fragen, dann anfordern: Mit neuem Fokus gälte es nie als verlassen.
 fn keep_focus(r: &egui::Response) -> bool {
@@ -21,6 +24,8 @@ impl Mindfrei {
         let cur = self.s.map.page_index;
         let mut action: Option<(&str, serde_json::Value)> = None;
         let mut tabs = Vec::new();
+        // in einem schmalen Fenster bleibt neben dem Reiter noch Platz für „+“
+        let longest = LONGEST_TAB.min(ui.clip_rect().width() - 70.0).max(60.0);
         for (i, title) in titles.iter().enumerate() {
             if let Some((ri, name)) = &mut self.page_rename {
                 if *ri == i {
@@ -37,7 +42,10 @@ impl Mindfrei {
                 }
             }
             let on = i == cur;
-            let g = ui.painter().layout_no_wrap(crate::i18n::tr_dyn(title), FontId::proportional(12.5), if on { k.text } else { k.dim });
+            // ein langer Name endet mit „…“, sonst schiebt er die anderen Reiter aus dem Fenster
+            let name = crate::i18n::tr_dyn(title);
+            let g = crate::app::inspector::line(ui, &name, FontId::proportional(12.5), if on { k.text } else { k.dim }, longest);
+            let cut = g.elided;
             let (r, resp) = ui.allocate_exact_size(vec2(g.size().x + 18.0, 20.0), Sense::click_and_drag());
             tabs.push(r);
             let resp = resp.means(|| crate::i18n::trf("Seite {}", &[&(i + 1)]));
@@ -65,7 +73,8 @@ impl Mindfrei {
                 // wie in Excel: der Rechtsklick zeigt die Seite, auf die sich das Menü bezieht
                 action = Some(("page.switch", json!({"index": i})));
             }
-            let resp = resp.tip(crate::i18n::tr("Klick: Seite zeigen · Ziehen: verschieben · Doppelklick: umbenennen · Rechtsklick: mehr"));
+            let how = crate::i18n::tr("Klick: Seite zeigen · Ziehen: verschieben · Doppelklick: umbenennen · Rechtsklick: mehr");
+            let resp = if cut { resp.tip(format!("{name}\n{how}")) } else { resp.tip(how) };
             crate::app::key_menu::show(&resp, false, |ui| {
                 use crate::app::{icons::Icon, syslook::icon_item};
                 crate::app::syslook::menu_style(ui);

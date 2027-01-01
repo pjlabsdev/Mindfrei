@@ -187,3 +187,64 @@ mod tests {
         assert_eq!((s.map.nodes[a].prop(P_SUMMARY_FMT), s.map.nodes[b].prop(P_CALLOUT_FMT)), (None, None));
     }
 }
+
+/// So viele Zeichen stehen höchstens in einer Zeile einer Beschriftung; breite (Chinesisch, Japanisch) zählen doppelt.
+const LINE_CHARS: usize = 40;
+
+/// Zeilen einer Beschriftung (Sprechblase, Zusammenfassung, Beziehung): eigene Umbrüche bleiben, lange
+/// Zeilen brechen an Wörtern um. Nach Zeichen gezählt, damit Anordnung und Zeichnung dieselben Zeilen haben.
+pub fn label_lines(text: &str) -> Vec<String> {
+    let size = |c: char| if c >= '\u{1100}' { 2 } else { 1 };
+    let mut out = Vec::new();
+    for line in text.lines() {
+        if line.chars().map(size).sum::<usize>() <= LINE_CHARS {
+            out.push(line.to_string());
+            continue;
+        }
+        // `cut`: wo das letzte Wort dieser Zeile endet, `next`: wo das nächste beginnt
+        let (mut start, mut used, mut cut) = (0, 0, None::<(usize, usize)>);
+        for (i, c) in line.char_indices() {
+            if c == ' ' && i > start {
+                cut = Some((i, i + 1));
+            } else if used + size(c) > LINE_CHARS && i > start && !sticks(c) {
+                let (end, next) = cut.take().unwrap_or((i, i));
+                out.push(line[start..end].trim_end().to_string());
+                start = next;
+                used = line[start..i].chars().map(size).sum();
+            }
+            used += size(c);
+        }
+        out.push(line[start..].trim_end().to_string());
+    }
+    if out.is_empty() {
+        out.push(String::new());
+    }
+    out
+}
+
+/// Gehört zum Zeichen davor und kommt nie an den Anfang einer Zeile.
+fn sticks(c: char) -> bool {
+    matches!(c, '\u{300}'..='\u{36F}' | '\u{200D}' | '\u{FE0E}' | '\u{FE0F}' | '\u{20E3}' | '\u{1F3FB}'..='\u{1F3FF}')
+}
+
+#[cfg(test)]
+mod line_tests {
+    use super::label_lines;
+
+    #[test]
+    fn long_labels_break_at_words() {
+        assert_eq!(label_lines("kurz"), ["kurz"]);
+        assert_eq!(label_lines(""), [""]);
+        assert_eq!(label_lines("eins\n\nzwei"), ["eins", "", "zwei"]);
+        let text = "Dreidimensionale Werkstattzeichnung mit ausführlicher Beschreibung und allen Angaben";
+        let lines = label_lines(text);
+        assert!(lines.len() == 3 && lines.iter().all(|l| l.chars().count() <= 40), "{lines:?}");
+        assert_eq!(lines.join(" "), text);
+        // ohne Leerzeichen: nichts geht verloren
+        let word = "Donaudampfschifffahrt".repeat(5);
+        assert_eq!(label_lines(&word).concat(), word);
+        let wide = "日本語".repeat(20);
+        let lines = label_lines(&wide);
+        assert!(lines.iter().all(|l| l.chars().count() <= 20) && lines.concat() == wide, "{lines:?}");
+    }
+}

@@ -391,8 +391,8 @@ impl Scene<'_> {
             let f = textfmt::summary(&self.map.nodes[sm.id]);
             let size = f.pt(textfmt::SUMMARY_PT);
             let mut y = r.top() + 5.0 * z;
-            for l in text.lines() {
-                self.label_text(pen, pos2(r.center().x, y), Align2::CENTER_TOP, l, size, f, tcol);
+            for l in textfmt::label_lines(&text) {
+                self.label_text(pen, pos2(r.center().x, y), Align2::CENTER_TOP, &l, size, f, tcol);
                 y += crate::layout::SUMMARY_LINE * z * size / textfmt::SUMMARY_PT;
             }
         }

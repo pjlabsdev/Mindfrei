@@ -89,10 +89,13 @@ impl Mindfrei {
         y += text_rect.height() + 4.0;
         if !tags.is_empty() && !sticky {
             let mut x = r.left() + 10.0;
-            for tag in &tags {
+            for (i, tag) in tags.iter().enumerate() {
                 let tg = p.layout_no_wrap(tag.clone(), FontId::proportional(11.5), k.text);
                 let tr = Rect::from_min_size(pos2(x, y), tg.size() + vec2(10.0, 4.0));
-                if tr.right() > r.right() - 8.0 {
+                // Platz für „+3“ hinter dem letzten, der noch passt
+                let more = if i + 1 < tags.len() { 26.0 } else { 0.0 };
+                if tr.right() + more > r.right() - 8.0 {
+                    one_line(p, if i == 0 { tags.join(", ") } else { format!("+{}", tags.len() - i) }, FontId::proportional(11.5), k.dim, pos2(x, y + 9.0), r.right() - 8.0 - x);
                     break;
                 }
                 p.rect_filled(tr, 8.0, k.accent_soft);
