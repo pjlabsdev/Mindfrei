@@ -51,13 +51,13 @@ impl Mindfrei {
 
     /// Hält im Verlauf fest, was ausgewählt ist: in jedem Bild und vor jedem Befehl.
     pub(super) fn note_picked(&mut self) {
-        let picked = (!self.nothing_selected()).then(|| Picked {
+        let picked = Picked {
             page: self.s.map.page_index,
-            topics: if self.sel_arrow.is_some() { Vec::new() } else { self.targets() },
+            topics: if self.sel_arrow.is_some() || self.no_topic() { Vec::new() } else { self.targets() },
             arrow: self.sel_arrow,
             cells: self.cell_cursor().map(|c| (c.id, c.anchor, c.head)),
-        });
-        self.s.undo.picked = picked;
+        };
+        self.s.undo.picked = Some(picked);
     }
 
     /// Wählt wieder aus, was vor dem Schritt ausgewählt war. `false`: Der Schritt geschah anderswo,
@@ -73,6 +73,11 @@ impl Mindfrei {
             let Some(from) = m.arrows.get(i).map(|a| a.from).filter(|_| d.changed.is_empty()) else { return false };
             self.pick_arrow(i);
             self.center_on = moved.then_some(from);
+            return true;
+        }
+        // nach einem neuen Thema auf der leeren Fläche war gar nichts ausgewählt
+        if back.topics.is_empty() && d.changed.is_empty() && self.view == View::Map {
+            self.deselect();
             return true;
         }
         let there = back.topics.iter().all(|&i| m.nodes.get(i).is_some_and(|n| n.alive));

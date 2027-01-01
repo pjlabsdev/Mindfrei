@@ -485,6 +485,18 @@ fn undo_picks_what_was_picked_before() {
             p.still();
         }
     }
+    // ein Thema auf der leeren Fläche: danach ist wieder nichts ausgewählt
+    let mut p = Probe::new(0);
+    p.app.deselect();
+    p.still();
+    p.app.run("node.floating");
+    p.still();
+    p.app.commit_edit();
+    while !p.app.s.undo.is_empty() {
+        p.app.run("edit.undo");
+    }
+    p.still();
+    assert!(p.app.nothing_selected());
     // was anderswo geschah (etwa über MCP), zeigt die Ansicht weiter dort
     let mut p = Probe::new(0);
     far_away(&mut p);
