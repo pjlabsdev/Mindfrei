@@ -71,7 +71,15 @@ pub(super) fn push(shape: &Shape, out: &mut Vec<(Rect, String)>) {
                 stroke_of(&r.stroke)
             )
         }
-        Shape::Text(t) => text(t),
+        // je Zeile, damit ein Seitenwechsel im Text jede Zeile nur auf ihr Blatt bringt
+        Shape::Text(t) if t.angle == 0.0 => {
+            out.extend(text(t).into_iter().filter(|(r, _)| r.is_finite()));
+            return;
+        }
+        Shape::Text(t) => {
+            let rows: String = text(t).into_iter().map(|(_, s)| s).collect();
+            if rows.is_empty() { rows } else { format!("<g transform=\"rotate({:.2} {:.2} {:.2})\">{rows}</g>\n", t.angle.to_degrees(), t.pos.x, t.pos.y) }
+        }
         Shape::Mesh(m) => mesh(m),
         Shape::QuadraticBezier(b) => {
             let [a, c, d] = b.points;
@@ -113,14 +121,15 @@ fn mesh(m: &Mesh) -> String {
     s
 }
 
-/// Gesetzter Text: je Zeile und Abschnitt ein Element an der Grundlinie.
-fn text(t: &TextShape) -> String {
+/// Gesetzter Text: je Zeile ihre Fläche und je Abschnitt ein Element an der Grundlinie.
+fn text(t: &TextShape) -> Vec<(Rect, String)> {
     let job = &t.galley.job;
-    let mut s = String::new();
+    let mut rows = Vec::new();
     // die Zeichen der Zeilen folgen dem Text des Auftrags, nur „…“ beim Kürzen kommt dazu
     let mut rest = job.text.char_indices().peekable();
     let mut section = 0usize;
     for row in &t.galley.rows {
+        let mut s = String::new();
         let mut run: Option<(usize, Pos2, String)> = None;
         for g in &row.glyphs {
             if let Some(&(at, c)) = rest.peek() {
@@ -141,11 +150,12 @@ fn text(t: &TextShape) -> String {
         if row.ends_with_newline {
             rest.next();
         }
+        if !s.is_empty() {
+            // etwas niedriger: benachbarte Zeilen berühren sich sonst
+            rows.push((row.rect().translate(t.pos.to_vec2()).shrink2(vec2(0.0, 0.5)), s));
+        }
     }
-    if t.angle != 0.0 && !s.is_empty() {
-        s = format!("<g transform=\"rotate({:.2} {:.2} {:.2})\">{s}</g>\n", t.angle.to_degrees(), t.pos.x, t.pos.y);
-    }
-    s
+    rows
 }
 
 fn flush(t: &TextShape, run: Option<(usize, Pos2, String)>, out: &mut String) {

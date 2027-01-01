@@ -738,6 +738,8 @@ mod view_tests;
 #[cfg(test)]
 mod reopen_tests;
 #[cfg(test)]
+mod gesture_tests;
+#[cfg(test)]
 mod mouse_tests;
 #[cfg(test)]
 mod line_tests;

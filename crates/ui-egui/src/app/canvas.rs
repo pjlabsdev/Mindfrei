@@ -753,9 +753,9 @@ impl Mindfrei {
         if resp.dragged() {
             if let Some(d) = self.drag_map.as_mut() {
                 *d += resp.drag_delta() / z;
-                self.drag_pos = pointer;
+                self.drag_pos = pointer.or(self.drag_pos);
             } else if let Some(id) = self.drag_node.filter(|&id| id != self.s.map.root || self.drag_moving) {
-                self.drag_pos = pointer;
+                self.drag_pos = pointer.or(self.drag_pos);
                 let keys = ui.input(|i| i.modifiers);
                 let copies = self.drag_copies(keys);
                 if copies {
@@ -932,7 +932,11 @@ impl Mindfrei {
             }
         }
         if !resp.dragged() && !resp.drag_stopped() && self.drag_pos.is_none() {
-            self.drag_node = None;
+            // der Zeiger hat das Fenster verlassen und kam ohne Loslassen zurück: Die neue Lage gilt
+            if self.drag_node.take().is_some() && self.drag_moving && self.drag_map.is_none() {
+                self.drop_moved();
+            }
+            self.drag_moving = false;
             self.drag_group.clear();
             self.drag_map = None;
         }
