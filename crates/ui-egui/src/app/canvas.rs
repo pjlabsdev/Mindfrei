@@ -301,14 +301,14 @@ impl Mindfrei {
                         let top = paper.left_top() + vec2(c as f32 * pw, r as f32 * ph);
                         draw::paint_frame(&painter, &sh.setup, sh.sheets.page, top, k, t.text);
                         if draw::HEADER_PT * k >= 4.0 {
-                            let font = FontId::new(draw::HEADER_PT * k, draw::family(false));
-                            for (text, x, y, anchor) in draw::head_foot(&sh.setup, sh.sheets.page, &vars) {
+                            for (text, x, y, anchor, size) in draw::head_foot(&sh.setup, sh.sheets.page, &vars) {
+                                let font = FontId::new(size * k, draw::family(false));
                                 let al = match anchor {
                                     "start" => Align2::LEFT_BOTTOM,
                                     "middle" => Align2::CENTER_BOTTOM,
                                     _ => Align2::RIGHT_BOTTOM,
                                 };
-                                painter.text(top + vec2(x, y + draw::HEADER_PT * 0.22) * k, al, text, font.clone(), t.text.gamma_multiply(0.7));
+                                painter.text(top + vec2(x, y + size * 0.22) * k, al, text, font, t.text.gamma_multiply(0.7));
                             }
                         }
                         if sh.setup.title_block.on_page(n, sh.sheets.count()) {
