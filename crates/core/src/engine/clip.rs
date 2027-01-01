@@ -248,11 +248,12 @@ pub fn parse_outline(text: &str) -> Vec<Map> {
         let mut indent = expanded.len() - expanded.trim_start().len();
         let mut t = expanded.trim_start();
         let mut boxed = lists::checkbox(t).filter(|_| t.starts_with(['☐', '☑', '☒']));
-        if let Some(h) = t.strip_prefix('#') {
-            let level = 1 + h.chars().take_while(|&c| c == '#').count();
+        let level = t.chars().take_while(|&c| c == '#').count();
+        // ohne Leerraum dahinter gehört das Zeichen zum Wort: #Stichwort, #ff8800
+        if let Some(h) = t.get(level..).filter(|h| level > 0 && h.starts_with(char::is_whitespace)) {
             indent = (level - 1) * 1000;
             heading_base = Some(indent);
-            t = h.trim_start_matches('#').trim_start();
+            t = h.trim_start();
         } else {
             if let Some(r) = t.strip_prefix("- ").or_else(|| t.strip_prefix("* ")).or_else(|| t.strip_prefix("• ")) {
                 t = r;

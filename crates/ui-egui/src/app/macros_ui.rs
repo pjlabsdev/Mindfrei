@@ -146,7 +146,7 @@ impl Mindfrei {
         let Some(n) = self.s.recorder.as_ref().map(|r| r.len()) else { return };
         ui.add_space(14.0);
         let text = if n == 1 { tr("● Aufnahme: 1 Schritt").to_string() } else { trf("● Aufnahme: {} Schritte", &[&n]) };
-        if ui.add(egui::Label::new(RichText::new(text).size(12.5).color(k.accent)).selectable(false).sense(egui::Sense::click())).tip(tr("Makro-Aufnahme beenden")).clicked() {
+        if ui.add(egui::Label::new(RichText::new(text).size(12.5).color(k.link())).selectable(false).sense(egui::Sense::click())).tip(tr("Makro-Aufnahme beenden")).clicked() {
             self.run("macro.record");
         }
     }

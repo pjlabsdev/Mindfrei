@@ -287,7 +287,7 @@ fn details(ui: &mut Ui, k: &ribbon::Tok, t: Option<&SheetTemplate>, ps: &crate::
         });
     };
     if is_def {
-        mark(ui, "★", "Standard für neue Maps", k.accent);
+        mark(ui, "★", "Standard für neue Maps", k.link());
     }
     if t.matches(ps) {
         let green = if k.dark { Color32::from_rgb(0x6C, 0xCB, 0x5F) } else { Color32::from_rgb(0x10, 0x7C, 0x10) };
@@ -335,6 +335,6 @@ fn details(ui: &mut Ui, k: &ribbon::Tok, t: Option<&SheetTemplate>, ps: &crate::
     });
     if let Some(m) = msg {
         ui.add_space(8.0);
-        ui.label(RichText::new(m).size(12.0).color(k.accent));
+        ui.label(RichText::new(m).size(12.0).color(k.link()));
     }
 }

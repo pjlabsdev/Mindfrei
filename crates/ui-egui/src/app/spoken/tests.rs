@@ -355,3 +355,57 @@ fn escape_brings_the_slider_back() {
         assert!(seen > 0, "{name}: kein Regler");
     }
 }
+
+/// Im Fenster etwas anklicken und es mit Esc schließen lässt die Mindmap, wie sie war. Ohne Vorgabe nur
+/// jedes siebte Bedienelement, alle mit `SURFACE=alle`.
+#[test]
+fn cancel_leaves_everything() {
+    use egui::{Event, Key, Modifiers, PointerButton};
+    let failed: std::sync::Mutex<Vec<String>> = Default::default();
+    let only = std::env::var("SURFACE").unwrap_or_default();
+    // „Ersetzen“ und „Ändern“ wirken hier sofort, das Fenster bleibt offen
+    let at_once = ["Suchen und Ersetzen", "Rechtschreibung"];
+    let list: Vec<_> = surfaces::SURFACES.iter().filter(|(n, _)| !at_once.iter().any(|a| n.starts_with(a)) && (["", "alle"].contains(&only.as_str()) || n.contains(&only))).collect();
+    shots::each(&list, |(name, setup)| {
+        let start = || {
+            let mut p = surfaces::start(*setup);
+            p.still();
+            p.frames(vec![], 2);
+            p
+        };
+        let p = start();
+        if !p.app.modal_open() {
+            return;
+        }
+        let screen = p.ctx.content_rect();
+        let all: Vec<(egui::LayerId, egui::WidgetRect)> = p.ctx.viewport(|v| v.prev_pass.widgets.layers().flat_map(|(l, w)| w.iter().map(move |w| (*l, *w))).collect());
+        for (layer, w) in all.iter().filter(|(l, w)| l.order != egui::Order::Background && w.enabled && w.sense.senses_click() && w.interact_rect.is_positive() && screen.contains(w.interact_rect.center()) && w.rect.width() < 700.0).step_by(if only.is_empty() { 7 } else { 1 }) {
+            let at = w.interact_rect.center();
+            let mut p = start();
+            if p.ctx.layer_id_at(at) != Some(*layer) {
+                continue;
+            }
+            let before = (p.app.s.map.clone(), p.app.s.undo.len(), p.app.view);
+            let button = |pressed| Event::PointerButton { pos: at, button: PointerButton::Primary, pressed, modifiers: Modifiers::NONE };
+            for e in [Event::PointerMoved(at), button(true), button(false)] {
+                p.frames(vec![e], 2);
+            }
+            p.frames(vec![], 2);
+            // ging es dabei zu, war es ein Knopf, der übernimmt
+            if !p.app.modal_open() {
+                continue;
+            }
+            let mut n = 0;
+            while p.app.modal_open() && n < 6 {
+                p.frames(vec![Event::Key { key: Key::Escape, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE }], 3);
+                n += 1;
+            }
+            let after = (p.app.s.map.clone(), p.app.s.undo.len(), p.app.view);
+            if n == 6 || after != before {
+                failed.lock().unwrap().push(format!("{name}: {:?} {n}× Esc, Map {} Schritte {}→{}", w.rect, after.0 != before.0, before.1, after.1));
+            }
+        }
+    });
+    let failed = failed.into_inner().unwrap();
+    assert!(failed.is_empty(), "{}", failed.join("\n"));
+}

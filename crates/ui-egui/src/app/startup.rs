@@ -509,7 +509,8 @@ impl Mindfrei {
         v.override_text_color = Some(k.text);
         v.selection.bg_fill = k.accent_soft;
         v.selection.stroke = Stroke::new(1.0, k.accent);
-        v.hyperlink_color = k.accent;
+        v.hyperlink_color = k.link();
+        v.weak_text_color = Some(k.dim);
         // Fehler und Hinweise wie in Office: auf hellem wie dunklem Grund gut lesbar
         (v.error_fg_color, v.warn_fg_color) = if k.dark {
             (Color32::from_rgb(0xFF, 0x99, 0xA4), Color32::from_rgb(0xFC, 0xE1, 0x00))

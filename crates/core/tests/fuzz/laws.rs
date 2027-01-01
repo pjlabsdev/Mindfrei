@@ -554,3 +554,100 @@ fn followers_never_start_too_early() {
     assert!(moved > 10, "nur {moved} Termine geändert");
     assert!(wrong.is_empty(), "{} Funde", wrong.len());
 }
+
+/// Der Punkt mit allem darunter, in Leserichtung.
+fn branch(m: &Map, id: usize) -> Vec<usize> {
+    let depth = m.depth(id);
+    let mut rest = m.preorder().into_iter().skip_while(|&i| i != id);
+    let first = rest.next();
+    first.into_iter().chain(rest.take_while(|&i| m.depth(i) > depth)).collect()
+}
+
+/// Tiefe und Text jedes Punkts ab `id`, ein Leerraum je Lücke.
+fn outline(m: &Map, id: usize) -> Vec<(usize, String)> {
+    let base = m.depth(id);
+    branch(m, id).into_iter().map(|i| (m.depth(i) - base, m.nodes[i].text.split_whitespace().collect::<Vec<_>>().join(" "))).collect()
+}
+
+/// Kopieren und Einfügen, Ausschneiden und Einfügen, Duplizieren und der Umweg über ein anderes Programm:
+/// Das Eingefügte gleicht dem Kopierten, und sonst ändert sich nichts.
+#[test]
+fn the_clipboard_loses_nothing() {
+    let (from, count) = (setting("FUZZ_SEED", 1), setting("FUZZ_COUNT", 40));
+    let specs = all_specs();
+    let mut wrong = 0;
+    let mut ran: BTreeMap<&str, u32> = BTreeMap::new();
+    for seed in from..from + count {
+        let mut r = R(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1);
+        let mut s = commands::settled(seed);
+        for _ in 0..r.u(8) {
+            let (id, p) = any_step(&mut r, &specs, &s);
+            if !["file.", "page.", "edit.", "macro."].iter().any(|x| id.starts_with(x)) {
+                let _ = s.execute(id, p);
+            }
+        }
+        s.map.set_tracking(false);
+        // was in Gliederungen und HTML eine Bedeutung haben könnte
+        for id in s.map.preorder().into_iter().skip(1) {
+            if r.u(4) == 0 {
+                s.map.nodes[id].text = r.of(&["#ff8800", "#Stichwort", "1. Januar", "2.5 kg", "- minus", "-5 °C", "* Stern", "> 5", "a & b < c > d", "&amp;", "C# lernen", "Zeile 1\nZeile 2", "a) Punkt", "[x] fertig", "**nicht fett**", "Ende #", "http://example.org/a_b_c"]).to_string();
+            }
+        }
+        let place = |m: &Map, id: usize| m.preorder().iter().position(|&i| i == id).unwrap();
+        for id in s.map.preorder().into_iter().skip(1) {
+            let size = branch(&s.map, id).len();
+            let whole = content(&s.map, false);
+            let at = place(&s.map, id);
+            let own = whole[at..at + size].to_vec();
+            let mut tell = |what: &'static str, a: &[String], b: &[String]| {
+                *ran.entry(what).or_default() += 1;
+                if a != b {
+                    wrong += 1;
+                    if wrong <= 12 {
+                        println!("FUND {what}, Startwert {seed}, Punkt {id}\n     {}", first_difference(a, b));
+                    }
+                }
+            };
+            for (what, cmds) in [("kopieren", vec![("edit.copy", json!({"id": id})), ("edit.paste", json!({"id": id, "behind": true}))]), ("duplizieren", vec![("edit.duplicate", json!({"id": id}))])] {
+                let mut t = s.clone();
+                if cmds.into_iter().any(|(c, p)| t.execute(c, p).is_err()) {
+                    continue;
+                }
+                let mut now = content(&t.map, false);
+                let new = place(&t.map, t.sel);
+                let copy: Vec<String> = now.drain(new..new + size.min(now.len() - new)).collect();
+                tell(what, &own, &copy);
+                tell("Rest der Mindmap", &whole, &now);
+            }
+            let kids = &s.map.nodes[s.map.nodes[id].parent.unwrap()].children;
+            if let Some(before) = kids.iter().position(|&k| k == id).filter(|&i| i > 0).map(|i| kids[i - 1]) {
+                let mut t = s.clone();
+                if t.execute("edit.cut", json!({"id": id})).is_ok() && t.execute("edit.paste", json!({"id": before, "behind": true})).is_ok() {
+                    tell("ausschneiden", &whole, &content(&t.map, false));
+                }
+            }
+            let mut t = s.clone();
+            let Ok(v) = t.execute("edit.copy", json!({"id": id, "html": true})) else { continue };
+            // ein Punkt ohne Text (nur Bild) hat in einer Gliederung keine Zeile
+            if outline(&s.map, id).iter().any(|l| l.1.is_empty()) {
+                continue;
+            }
+            let lines = |v: Vec<(usize, String)>| v.into_iter().map(|(d, t)| format!("{d} {t}")).collect::<Vec<_>>();
+            let shown = lines(outline(&s.map, id));
+            for (what, p) in [("über Text", json!({"id": t.map.root, "text": v["text"]})), ("über HTML", json!({"id": t.map.root, "text": v["text"], "html": v["html"]}))] {
+                // im bloßen Text sind solche Anfänge gewollte Aufzählungen
+                let marked = |l: &String| [" - ", " * ", " 1. ", " a) ", " **", " [x]"].iter().any(|m| l[1..].starts_with(m) || l[2.min(l.len())..].starts_with(m));
+                if (what == "über Text" || size == 1) && shown.iter().any(marked) {
+                    continue;
+                }
+                let mut t = t.clone();
+                if t.execute("edit.paste", p).is_ok() {
+                    tell(what, &shown, &lines(outline(&t.map, t.sel)));
+                }
+            }
+        }
+    }
+    println!("{ran:?}");
+    assert!(ran.len() == 6, "{ran:?}");
+    assert_eq!(wrong, 0, "{wrong} Funde");
+}

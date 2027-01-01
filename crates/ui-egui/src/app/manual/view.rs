@@ -272,7 +272,8 @@ fn prev_next(ui: &mut Ui, k: &Tok, ci: usize, go: &mut Go) {
             let (align, x) = if right { (egui::Align2::RIGHT_TOP, rect.right() - 12.0) } else { (egui::Align2::LEFT_TOP, rect.left() + 12.0) };
             ui.painter().text(egui::pos2(x, rect.top() + 9.0), align, caption, egui::FontId::proportional(12.0), k.dim);
             let gx = if right { rect.right() - 12.0 - title.size().x } else { rect.left() + 12.0 };
-            ui.painter().galley(egui::pos2(gx, rect.top() + 28.0), title, k.accent);
+            ui.painter().galley(egui::pos2(gx, rect.top() + 28.0), title, k.link());
+            let r = r.accessible_name(format!("{}: {}", tr(label), c.title));
             if r.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
                 *go = Some((c.id.clone(), None));
             }

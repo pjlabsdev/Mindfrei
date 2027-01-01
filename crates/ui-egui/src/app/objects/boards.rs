@@ -238,7 +238,7 @@ impl Mindfrei {
                     match self.board.timer_end {
                         Some(end) if end > now => {
                             let left = (end - now).ceil() as u64;
-                            ui.label(RichText::new(format!("{}:{:02}", left / 60, left % 60)).size(16.0).color(k.accent).monospace());
+                            ui.label(RichText::new(format!("{}:{:02}", left / 60, left % 60)).size(16.0).color(k.link()).monospace());
                             if crate::app::syslook::pane_button(ui, None, crate::i18n::tr("Stopp")).tip(crate::i18n::tr("Timer anhalten")).clicked() {
                                 self.board.timer_end = None;
                             }

@@ -153,7 +153,7 @@ impl Mindfrei {
             ui.spacing_mut().item_spacing.y = 2.0;
             for s in hits.iter().take(MAX_ROWS) {
                 let on = mine.contains(&s.key);
-                let r = card(ui, k, on, list_row(k, on.then(|| (tr("Zitiert"), k.accent)), &s.title, &who(s)));
+                let r = card(ui, k, on, list_row(k, on.then(|| (tr("Zitiert"), k.link())), &s.title, &who(s)));
                 crate::app::key_menu::show(&r, false, |ui| {
                     if ui.button(tr("Bearbeiten …")).clicked() {
                         edit = Some(s.key.clone());
