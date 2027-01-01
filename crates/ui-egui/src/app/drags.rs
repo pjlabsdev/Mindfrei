@@ -71,6 +71,29 @@ impl Mindfrei {
         self.drag_part_pos = None;
     }
 
+    /// Dasselbe für Regler und Zahlenfelder, die beim Ziehen gleich wirken: Esc holt den Wert von vorher zurück.
+    pub(super) fn pull_back(&mut self, ctx: &egui::Context) {
+        if ctx.dragged_id().is_some() {
+            self.pull_from.get_or_insert((self.s.revision().0, self.s.dirty));
+            return;
+        }
+        let Some((steps, dirty)) = self.pull_from.take() else { return };
+        if self.dragging() || !ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
+            return;
+        }
+        let pulled = self.drop_pulled();
+        let made = self.s.revision().0.saturating_sub(steps);
+        if made > 0 || pulled {
+            ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape));
+        }
+        if made > 0 && self.s.execute("edit.undo", serde_json::json!({ "steps": made })).is_ok() {
+            self.s.redo.clear();
+            self.s.dirty = dirty;
+            self.panel_snapshot = false;
+            self.img_live = None;
+        }
+    }
+
     /// Griff einer ausgewählten Beziehung ziehen: Beschriftung entlang der Linie, Mittelstück
     /// einer gewinkelten Linie seitlich, Anfang oder Ende auf einen anderen Punkt (umhängen).
     #[allow(clippy::too_many_arguments)]

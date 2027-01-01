@@ -268,6 +268,23 @@ fn windows_from_the_file_area_are_seen() {
     let _ = std::fs::remove_file(file);
 }
 
+/// Befehlssuche nur mit Tasten: Pfeile wandern durch Liste und Text, Eingabe führt aus.
+#[test]
+fn the_command_search_works_with_arrows() {
+    let press = |p: &mut Probe, key, modifiers| _ = p.frames(vec![egui::Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers }], 3);
+    let mut p = Probe::new(0);
+    press(&mut p, Key::Q, Modifiers::ALT);
+    p.frames(vec![egui::Event::Text("ansicht".into())], 3);
+    for key in [Key::ArrowDown, Key::ArrowDown, Key::ArrowUp, Key::ArrowLeft, Key::ArrowRight] {
+        press(&mut p, key, Modifiers::NONE);
+        assert_eq!(p.app.palette.as_deref(), Some("ansicht"), "{key:?} schließt die Suche");
+    }
+    let sel = p.ctx.data(|d| d.get_temp::<usize>(egui::Id::unique("pj_palette_sel")));
+    assert_eq!(sel, Some(1));
+    press(&mut p, Key::Enter, Modifiers::NONE);
+    assert!(p.app.palette.is_none());
+}
+
 /// Nichts liegt über einer Schaltfläche, kein Rollbalken und kein Nachbar: Ein Klick auf ihre
 /// Mitte trifft sie.
 #[test]

@@ -536,6 +536,8 @@ pub struct Mindfrei {
     #[cfg(not(target_arch = "wasm32"))]
     mail: mail::Mail,
     panel_snapshot: bool,
+    /// Stand beim Anfassen eines Reglers: Verlauf und ob schon etwas ungespeichert war
+    pull_from: Option<(u64, bool)>,
     last_layout: Option<Rc<Layout>>,
     ribbon_tab: usize,
     ribbon_collapsed: bool,

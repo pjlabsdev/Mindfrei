@@ -168,3 +168,190 @@ fn typing_never_leaves_the_field() {
     let failed = failed.into_inner().unwrap();
     assert!(failed.is_empty(), "{}", failed.join("\n"));
 }
+
+/// Tasten in einem Feld gelten dem Feld: Sie löschen, verschieben und formatieren nichts auf der
+/// Arbeitsfläche und wählen dort nichts anderes aus. Alle Flächen: `SURFACE=alle`.
+#[test]
+fn keys_in_a_field_stay_there() {
+    use egui::{Event, Key, Modifiers};
+    let failed: std::sync::Mutex<Vec<String>> = Default::default();
+    let only = std::env::var("SURFACE").unwrap_or_default();
+    let few = ["Seitenleiste Punkt", "Datei Speichern unter", "Tabelle in Text"];
+    let list: Vec<_> = surfaces::SURFACES.iter().filter(|(n, _)| if only.is_empty() { few.contains(n) } else { only == "alle" || n.contains(&only) }).collect();
+    let cmd = Modifiers { ctrl: !cfg!(target_os = "macos"), ..Modifiers::COMMAND };
+    let mut keys: Vec<(Modifiers, Key)> = Vec::new();
+    for k in [Key::Delete, Key::Backspace, Key::ArrowUp, Key::ArrowDown, Key::ArrowLeft, Key::ArrowRight, Key::Home, Key::End, Key::PageUp, Key::PageDown] {
+        for m in [Modifiers::NONE, Modifiers::SHIFT, cmd, cmd | Modifiers::SHIFT, Modifiers::ALT, Modifiers::ALT | Modifiers::SHIFT] {
+            keys.push((m, k));
+        }
+    }
+    for k in [Key::B, Key::I, Key::U, Key::E, Key::L, Key::R, Key::M, Key::A, Key::Num1, Key::Num0, Key::Space, Key::Z, Key::Y, Key::Plus, Key::Minus, Key::T, Key::Q] {
+        keys.push((cmd, k));
+        keys.push((cmd | Modifiers::SHIFT, k));
+    }
+    // dasselbe Feld steht in vielen Flächen: einmal reicht
+    let seen: std::sync::Mutex<std::collections::HashSet<String>> = Default::default();
+    shots::each(&list, |(name, setup)| {
+        let start = || {
+            let mut p = surfaces::start(*setup);
+            p.still();
+            p.ctx.enable_accesskit();
+            p.frames(vec![], 3);
+            p
+        };
+        let mut p = start();
+        let screen = p.ctx.content_rect();
+        let tree = p.tree.take().unwrap();
+        let ids: HashMap<TreeId, egui::WidgetRect> = p.ctx.viewport(|v| v.prev_pass.widgets.layers().flat_map(|(_, w)| w.iter()).map(|w| (w.id.accesskit_id(), *w)).collect());
+        let all: Vec<egui::WidgetRect> = tree.nodes.iter().filter(|(_, n)| matches!(n.role(), Role::TextInput | Role::MultilineTextInput | Role::SpinButton)).filter_map(|(id, _)| ids.get(id).copied()).filter(|w| w.enabled && w.interact_rect.is_positive() && screen.contains(w.interact_rect.center())).collect();
+        for (i, w) in all.iter().enumerate() {
+            if !seen.lock().unwrap().insert(format!("{:?}", w.rect)) {
+                continue;
+            }
+            p = start();
+            p.click(w.interact_rect.center());
+            p.frames(vec![], 3);
+            let Some(field) = p.ctx.memory(|m| m.focused()) else { continue };
+            let state = |p: &Probe| {
+                let m = &p.app.s.map;
+                let look: Vec<_> = m.preorder().into_iter().map(|i| (i, m.nodes[i].parent, m.nodes[i].children.clone(), m.nodes[i].bold, m.nodes[i].italic, m.nodes[i].font_scale, m.nodes[i].folded)).collect();
+                (look, p.app.s.sel, p.app.multi.len(), p.app.backstage, p.app.ribbon_tab, m.page_index, p.app.view)
+            };
+            for &(m, k) in &keys {
+                let before = state(&p);
+                p.frames(vec![Event::Key { key: k, physical_key: None, pressed: true, repeat: false, modifiers: m }], 2);
+                let now = p.ctx.memory(|m| m.focused());
+                let after = state(&p);
+                // wie in Word: Fett und Kursiv beim Schreiben am Punkt, Strg+Bild auf und ab wechselt den Reiter
+                let meant = p.app.edit.is_some() && matches!(k, Key::B | Key::I | Key::U) || p.app.modal_open() && m.command && matches!(k, Key::PageUp | Key::PageDown);
+                if after != before || now != Some(field) {
+                    let what = if after.0 != before.0 { "Punkte" } else if after != before { "Auswahl" } else { "Fokus" };
+                    if !meant {
+                        failed.lock().unwrap().push(format!("{name}: Feld {i} {:?} nach {m:?} {k:?}: {what}", w.rect));
+                    }
+                    p = start();
+                    p.click(w.interact_rect.center());
+                    p.frames(vec![], 3);
+                }
+            }
+        }
+    });
+    let failed = failed.into_inner().unwrap();
+    assert!(failed.is_empty(), "{}", failed.join("\n"));
+}
+
+/// Rechtsklick, Mausrad und eine Taste, die daneben losgelassen wird, ändern nirgends etwas; Ziehen, das
+/// mit Esc endet, auch nicht. Alle Flächen: `SURFACE=alle`.
+#[test]
+fn only_a_real_click_changes_something() {
+    use egui::{Event, Modifiers, PointerButton};
+    let failed: std::sync::Mutex<Vec<String>> = Default::default();
+    let only = std::env::var("SURFACE").unwrap_or_default();
+    let few = ["Seitenleiste mehrere", "Kanban"];
+    let list: Vec<_> = surfaces::SURFACES.iter().filter(|(n, _)| if only.is_empty() { few.contains(n) } else { only == "alle" || n.contains(&only) }).collect();
+    let seen: std::sync::Mutex<std::collections::HashSet<String>> = Default::default();
+    shots::each(&list, |(name, setup)| {
+        let start = || {
+            let mut p = surfaces::start(*setup);
+            p.still();
+            p.frames(vec![], 2);
+            p
+        };
+        let mut p = start();
+        let screen = p.ctx.content_rect();
+        let all: Vec<egui::WidgetRect> = p.ctx.viewport(|v| v.prev_pass.widgets.layers().flat_map(|(_, w)| w.iter()).copied().collect());
+        // ohne Vorgabe nur jedes vierte: Alle zusammen dauern Minuten
+        let every = if only.is_empty() { 4 } else { 1 };
+        for w in all.iter().filter(|w| w.enabled && (w.sense.senses_click() || w.sense.senses_drag()) && w.interact_rect.is_positive() && w.rect.width() < 700.0 && screen.contains(w.interact_rect.center())).step_by(every) {
+            if !seen.lock().unwrap().insert(format!("{:?}{}", w.rect, p.app.view as u8)) {
+                continue;
+            }
+            let at = w.interact_rect.center();
+            let button = |button, pressed, pos| Event::PointerButton { pos, button, pressed, modifiers: Modifiers::NONE };
+            let wheel = |y| Event::MouseWheel { unit: egui::MouseWheelUnit::Line, delta: egui::vec2(0.0, y), phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Wheel, modifiers: Modifiers::NONE };
+            let away = egui::pos2(3.0, screen.bottom() - 3.0);
+            let key = |key| Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE };
+            let ways: [(&str, Vec<Event>); 4] = [
+                ("Rechtsklick", vec![button(PointerButton::Secondary, true, at), button(PointerButton::Secondary, false, at)]),
+                ("Mausrad", vec![wheel(-1.0), wheel(1.0), wheel(1.0)]),
+                ("daneben losgelassen", vec![button(PointerButton::Primary, true, at), Event::PointerMoved(away), button(PointerButton::Primary, false, away)]),
+                ("mit Esc abgebrochen", vec![button(PointerButton::Primary, true, at), Event::PointerMoved(at + egui::vec2(9.0, 9.0)), Event::PointerMoved(at + egui::vec2(60.0, 45.0)), key(egui::Key::Escape), button(PointerButton::Primary, false, at + egui::vec2(60.0, 45.0))]),
+            ];
+            for (what, events) in ways {
+                // Griffe zum Ziehen wirken so; nur sie lassen sich abbrechen
+                if w.sense.senses_drag() == (what == "daneben losgelassen") && what != "Rechtsklick" && what != "Mausrad" {
+                    continue;
+                }
+                let state = |p: &Probe| ((p.app.s.map.clone(), p.app.s.undo.len(), p.app.s.dirty), p.app.view, p.app.backstage, p.app.beh.clone(), p.app.export_choice.clone());
+                p.frames(vec![Event::PointerMoved(at)], 2);
+                let before = state(&p);
+                for e in events {
+                    p.frames(vec![e], 2);
+                }
+                p.frames(vec![], 3);
+                let after = state(&p);
+                // Esc schließt den Datei-Bereich auch mitten im Markieren; der Seitenreiter springt wie ein Blatt in
+                // Excel schon beim Drücken und beim Rechtsklick, der Kreis der Formatleiste ist ein Griff
+                let meant = match what {
+                    "mit Esc abgebrochen" => before.2.is_some() || *name == "Treffer auf allen Seiten",
+                    "Rechtsklick" => *name == "Treffer auf allen Seiten",
+                    _ => *name == "Formatleiste als Kreis",
+                };
+                if after != before && !meant {
+                    let part = [after.0 != before.0, after.1 != before.1, after.2 != before.2, after.3 != before.3, after.4 != before.4];
+                    failed.lock().unwrap().push(format!("{name}: {:?} {what} {part:?}", w.rect));
+                }
+                if after != before || what == "Rechtsklick" || what == "mit Esc abgebrochen" {
+                    p = start();
+                }
+            }
+        }
+    });
+    let failed = failed.into_inner().unwrap();
+    assert!(failed.is_empty(), "{}", failed.join("\n"));
+}
+
+/// Regler ziehen und Esc: Der alte Wert ist wieder da, kein Schritt im Verlauf, und Loslassen ändert nichts mehr.
+#[test]
+fn escape_brings_the_slider_back() {
+    use egui::{Event, Key, Modifiers, PointerButton};
+    for name in ["Seitenleiste voll", "Seitenleiste mehrere", "Formatbereich Effekte"] {
+        let setup = surfaces::SURFACES.iter().find(|s| s.0 == name).unwrap().1;
+        let start = || {
+            let mut p = surfaces::start(setup);
+            p.still();
+            p.frames(vec![], 2);
+            p
+        };
+        let p = start();
+        let screen = p.ctx.content_rect();
+        let all: Vec<egui::WidgetRect> = p.ctx.viewport(|v| v.prev_pass.widgets.layers().flat_map(|(_, w)| w.iter()).copied().collect());
+        let mut seen = 0;
+        // die Schrift jedes Systems macht die Regler anders breit; welche Fläche einer ist, zeigt das Ziehen
+        for w in all.iter().filter(|w| w.enabled && w.sense == egui::Sense::click_and_drag() && screen.contains_rect(w.rect) && w.rect.left() > screen.right() - 330.0 && w.rect.height() == 22.0 && w.rect.width() > 60.0) {
+            let mut p = start();
+            let (from, to) = (w.rect.center(), w.rect.right_center() - egui::vec2(14.0, 0.0));
+            let (map, steps, dirty) = (p.app.s.map.clone(), p.app.s.undo.len(), p.app.s.dirty);
+            let button = |pressed, pos| Event::PointerButton { pos, button: PointerButton::Primary, pressed, modifiers: Modifiers::NONE };
+            let pull = |p: &mut Probe| {
+                for e in [Event::PointerMoved(from), button(true, from), Event::PointerMoved(from + egui::vec2(10.0, 0.0)), Event::PointerMoved(to)] {
+                    p.frames(vec![e], 2);
+                }
+            };
+            pull(&mut p);
+            if p.app.s.map == map && p.app.shared_draft.is_none() {
+                continue;
+            }
+            seen += 1;
+            p.frames(vec![Event::Key { key: Key::Escape, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE }], 2);
+            p.frames(vec![button(false, to)], 3);
+            assert!(p.app.s.map == map, "{name}: geändert");
+            assert_eq!((p.app.s.undo.len(), p.app.s.dirty), (steps, dirty), "{name}");
+            // ohne Esc gilt der Wert
+            pull(&mut p);
+            p.frames(vec![button(false, to)], 3);
+            assert_eq!(p.app.s.undo.len(), steps + 1, "{name}: ein Schritt");
+        }
+        assert!(seen > 0, "{name}: kein Regler");
+    }
+}
