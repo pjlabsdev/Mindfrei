@@ -746,3 +746,43 @@ fn the_clipboard_loses_nothing() {
     assert!(ran.len() == 6, "{ran:?}");
     assert_eq!(wrong, 0, "{wrong} Funde");
 }
+
+/// Keine zwei Punkte der Datei tragen nach beliebigen Befehlen dieselbe Kennung, auch nicht auf zwei Seiten.
+#[test]
+fn no_two_topics_share_an_identifier() {
+    let (from, count) = (setting("FUZZ_SEED", 1), setting("FUZZ_COUNT", 12));
+    let specs = all_specs();
+    let twice = |m: &Map| {
+        let mut seen = std::collections::HashSet::new();
+        (0..m.page_count()).filter_map(|i| m.page(i)).flat_map(|p| p.preorder().into_iter().filter(|&i| !p.marked_deleted(i)).map(|i| p.nodes[i].uid.clone()).collect::<Vec<_>>()).find(|u| !u.is_empty() && !seen.insert(u.clone()))
+    };
+    let mut wrong = BTreeMap::<String, String>::new();
+    for seed in from..from + count {
+        let mut r = R(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1);
+        let mut s = commands::settled(seed);
+        s.map.name_nodes();
+        let mut did: Vec<(&str, String)> = Vec::new();
+        for _ in 0..300 {
+            let (id, p) = match r.u(12) {
+                0 => ("page.add", json!({"copy": r.u(2) == 0})),
+                1 => ("page.switch", json!({"delta": 1})),
+                2 => (r.of(&["edit.undo", "edit.redo"]), json!({})),
+                3 => (r.of(&["edit.copy", "edit.cut", "edit.paste", "edit.duplicate", "node.duplicate"]), json!({"id": s.map.preorder()[r.u(s.map.preorder().len())]})),
+                _ => any_step(&mut r, &specs, &s),
+            };
+            if id.starts_with("file.") || id.starts_with("macro.") || s.execute(id, p.clone()).is_err() {
+                continue;
+            }
+            did.push((id, format!("{id} {p:.120}")));
+            if let Some(u) = twice(&s.map) {
+                let last: Vec<&str> = did.iter().rev().take(12).map(|d| d.1.as_str()).collect();
+                wrong.entry(id.to_string()).or_insert_with(|| format!("Startwert {seed}, {u}: {}", last.join(" <= ")));
+                break;
+            }
+        }
+    }
+    for (what, how) in wrong.iter().take(20) {
+        println!("FUND {what}\n     {how}");
+    }
+    assert!(wrong.is_empty(), "{} Funde", wrong.len());
+}

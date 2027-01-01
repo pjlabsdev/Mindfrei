@@ -180,7 +180,9 @@ pub(super) fn graft_ids(map: &mut Map, parent: NodeId, sub: &Map, index: Option<
     if keep_uids {
         for (sid, &nid) in ids.iter().enumerate() {
             let uid = &sub.nodes[sid].uid;
-            if nid != usize::MAX && !uid.is_empty() && !(0..map.nodes.len()).any(|i| map.nodes[i].alive && map.nodes[i].uid == *uid && !map.marked_deleted(i)) {
+            let has = |m: &Map| (0..m.nodes.len()).any(|i| m.nodes[i].alive && m.nodes[i].uid == *uid && !m.marked_deleted(i));
+            // ein Unterpunkt kann inzwischen auf einer anderen Seite wieder stehen
+            if nid != usize::MAX && !uid.is_empty() && !has(map) && !map.pages.iter().any(|p| has(&p.map)) {
                 map.nodes[nid].uid = uid.clone();
             }
         }
