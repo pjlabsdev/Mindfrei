@@ -63,6 +63,8 @@ impl Mindfrei {
             "node.attach" => {
                 let steps = self.meant(id).into_iter().map(|i| (id, json!({"id": i}))).collect();
                 self.run_steps(id, steps);
+                // er steht jetzt woanders, oft außerhalb des Bildes
+                self.center_on = Some(self.s.sel);
             }
             "node.detach" => {
                 // mehrere stehen gestaffelt, sonst lägen sie übereinander
@@ -71,6 +73,7 @@ impl Mindfrei {
                 let at = |i: usize| (280.0 + 40.0 * i as f64, -240.0 - 60.0 * i as f64);
                 let steps = ids.into_iter().enumerate().map(|(i, n)| ("node.float", json!({"id": n, "x": at(i).0, "y": at(i).1}))).collect();
                 self.run_steps(id, steps);
+                self.center_on = Some(self.s.sel);
             }
             "task.milestone" => {
                 let on = !self.is_on(id);
@@ -81,7 +84,10 @@ impl Mindfrei {
                 let steps = self.targets().into_iter().filter(linked).map(|i| (id, json!({"to": i}))).collect();
                 self.run_steps(id, steps);
             }
-            "node.resetPosition" => self.reset_place(false),
+            "node.resetPosition" => {
+                self.reset_place(false);
+                self.center_on = Some(self.s.sel);
+            }
             "line.reset" => self.reset_lines(false),
             _ => match id.strip_prefix("node.icon.") {
                 Some(name) => {

@@ -442,3 +442,31 @@ fn undo_keeps_or_restores_the_selection() {
     }
     assert_eq!(p.app.targets(), [all[9]]);
 }
+
+/// Andere Anordnung, andere Abstände, losgelöst: Der ausgewählte Punkt bleibt auch in einer großen Map im
+/// Bild, und wenn es geht, an seiner Stelle und so groß wie zuvor.
+#[test]
+fn the_chosen_topic_stays_in_view() {
+    let mut bad = Vec::new();
+    for id in ["style.spacing.0.7", "style.spacing.1.4", "layout.org", "layout.kind.radial", "direction.left", "paper.none", "node.detach", "layout.balance"] {
+        for (branch, leaf) in [(39, 3), (0, 0), (20, 1)] {
+            let mut p = Probe::new(0);
+            far_away(&mut p);
+            let m = &p.app.s.map;
+            let at = m.nodes[m.nodes[m.root].children[branch]].children[leaf];
+            p.still();
+            p.app.go_to(at);
+            p.still();
+            let (was, zoom) = (on_screen(&p, at).unwrap(), p.app.zoom);
+            assert!(p.app.canvas_rect.unwrap().contains_rect(was), "{id}: vorher im Bild");
+            p.app.run(id);
+            p.still();
+            let now = on_screen(&p, at).unwrap();
+            let held = !id.starts_with("style.spacing") || now.center().distance(was.center()) < 2.0 && p.app.zoom == zoom;
+            if !p.app.canvas_rect.unwrap().contains_rect(now) || !held {
+                bad.push((id, branch, was, now));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{bad:?}");
+}

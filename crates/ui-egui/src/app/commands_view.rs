@@ -236,6 +236,10 @@ impl Mindfrei {
                         if self.exec(other, json!({})).is_some() && c.undoable && self.s.revision() == before {
                             self.no_change(gates::name_of(other), "Hier gibt es gerade nichts zu ändern");
                         }
+                        // die Hauptäste wechseln die Seite, der ausgewählte Punkt oft mit
+                        if other == "layout.balance" {
+                            self.center_on = Some(self.s.sel);
+                        }
                     } else {
                         // ein Befehl, den keine Stelle kennt: lieber melden als stumm nichts tun
                         self.refuse(None, &format!("Unbekannter Befehl: {other}"));
