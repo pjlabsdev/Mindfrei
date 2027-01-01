@@ -638,3 +638,27 @@ fn no_key_changes_a_topic_when_none_is_chosen() {
     });
     assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
+
+/// Verschwindet ein Kontext-Register, liegt wieder das Register vorn, aus dem man kam.
+#[test]
+fn a_context_tab_leads_back_to_the_tab_before() {
+    for from in [0, 1, ribbon::DATA_TAB] {
+        for (name, open, close) in [
+            ("Papierformat", (|p: &mut Probe| p.app.open_page_tools()) as fn(&mut Probe), (|p: &mut Probe| p.app.close_page_tools()) as fn(&mut Probe)),
+            ("Raster", |p| p.app.open_grid_tools(), |p| p.app.close_grid_tools()),
+            ("Schriftkopf", |p| p.app.open_title_block(None), |p| p.app.close_title_block()),
+            ("Gantt", |p| p.app.run("view.gantt"), |p| p.app.run("view.map")),
+            ("Format", |p| p.app.ribbon_tab = ribbon::PT_TAB, |p| p.app.deselect()),
+        ] {
+            let mut p = Probe::undrawn(0);
+            p.app.ribbon_tab = from;
+            p.frames(vec![], 3);
+            open(&mut p);
+            p.frames(vec![], 3);
+            assert!(p.app.ribbon_tab >= ribbon::TABS.len(), "{name} geht auf");
+            close(&mut p);
+            p.frames(vec![], 3);
+            assert_eq!(p.app.ribbon_tab, from, "{name}");
+        }
+    }
+}

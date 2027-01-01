@@ -8,6 +8,9 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
     keytips::clear_rects(root.ctx());
     quick::clear_notes(root.ctx());
     follow_view(app, root.ctx());
+    if app.ribbon_tab < TABS.len() {
+        app.core_tab = app.ribbon_tab;
+    }
     let k = Tok::of(app.theme());
     // Wie in Word: Titelleiste, Register und ein Rand rundum ums Menüband in einer Farbe;
     // unter der Karte bleibt derselbe Streifen wie links und rechts (RIM).
@@ -38,17 +41,17 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
             ui.scope_builder(egui::UiBuilder::new().max_rect(inner), |ui| {
                 if (app.ribbon_tab == TB_TAB && !app.tb_tab_shown()) || (app.ribbon_tab == PT_TAB && !app.pt_tab_shown()) || (matches!(app.ribbon_tab, TD_TAB | TL_TAB) && !app.table_tabs_shown()) || (app.ribbon_tab == PP_TAB && !app.page_tools) {
                     // gewählte Beziehung statt eines Punkts: weiter bei ihrem Aussehen
-                    app.ribbon_tab = if app.ribbon_tab == PT_TAB && app.line_tab_shown() { LN_TAB } else { 2 };
+                    app.ribbon_tab = if app.ribbon_tab == PT_TAB && app.line_tab_shown() { LN_TAB } else { app.core_tab };
                 }
                 if app.ribbon_tab == GR_TAB && !app.grid_tab_shown() {
-                    app.ribbon_tab = VIEW_TAB;
+                    app.ribbon_tab = app.core_tab;
                 }
                 if app.ribbon_tab == LN_TAB && !app.line_tab_shown() {
-                    app.ribbon_tab = if app.pt_tab_shown() { PT_TAB } else { 2 };
+                    app.ribbon_tab = if app.pt_tab_shown() { PT_TAB } else { app.core_tab };
                 }
                 if app.ribbon_tab == IM_TAB && !app.im_tab_shown() {
                     // Punkt ohne Bild gewählt (oder Bild entfernt): weiter beim Aussehen des Punkts
-                    app.ribbon_tab = if app.pt_tab_shown() { PT_TAB } else { 2 };
+                    app.ribbon_tab = if app.pt_tab_shown() { PT_TAB } else { app.core_tab };
                 }
                 let tab = app.ribbon_tab;
                 // Inhalt des neuen Registers kommt weich herein

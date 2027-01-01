@@ -458,7 +458,7 @@ fn title_block_tools_edit_field() {
     let tb = crate::page::PageSetup::decode(app.s.map.style.page.as_deref().unwrap()).title_block;
     assert_eq!(tb.fields[1], ("Erstellt von".into(), "pj".into()));
     app.close_title_block();
-    assert!(!app.tb_tools && app.ribbon_tab == 2);
+    assert!(!app.tb_tools && app.ribbon_tab == 0);
     // danach ist das Register weg, bis man den Schriftkopf wieder anklickt
     assert!(!app.tb_tab_shown());
     app.open_title_block(None);
