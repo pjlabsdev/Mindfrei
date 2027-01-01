@@ -125,6 +125,9 @@ pub struct Session {
     /// Ordner, neben denen die Datei vor „Speichern unter“ lag: ältere Stände meinen Bilder und Links dort
     pub(crate) homes: Vec<PathBuf>,
     pub dirty: bool,
+    /// Die Datei enthält genau den Stand, den `line` als gespeichert kennt, geschützt mit diesem
+    /// Kennwort; `None`: Es gibt keine solche Datei.
+    pub(crate) on_disk: Option<Option<String>>,
     /// war die Map vor dem jüngsten Verlaufsschritt schon ungespeichert geändert?
     pub dirty_before: bool,
     pub sel: NodeId,

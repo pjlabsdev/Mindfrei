@@ -37,6 +37,8 @@ fn boxes(ui: &mut Ui, all: &[(String, usize)], on: &mut Vec<String>, name: impl 
     for (t, n) in all.iter().chain(&gone) {
         let mut is = on.iter().any(|o| o.eq_ignore_ascii_case(t));
         ui.horizontal(|ui| {
+            // ein langer Name bricht um, sonst macht er den Bereich breiter
+            ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Wrap);
             if ui.sys_checkbox(&mut is, format!("{} ({n})", name(t))).changed() {
                 on.retain(|o| !o.eq_ignore_ascii_case(t));
                 if is {

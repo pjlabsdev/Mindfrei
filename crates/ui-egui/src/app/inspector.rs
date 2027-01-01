@@ -23,7 +23,8 @@ pub(super) use effects::{shadow_preset, GLOWS, SHADOWS};
 pub(super) use pages::Page;
 pub(super) use parts::land;
 pub(super) use together::SharedDraft;
-use parts::{caption, colors, line, number, pane_head, row, scroll, section, Sec, LABEL};
+pub(super) use parts::line;
+use parts::{caption, colors, number, pane_head, row, scroll, section, Sec, LABEL};
 
 impl Mindfrei {
     pub(super) fn inspector(&mut self, ui: &mut egui::Ui) {

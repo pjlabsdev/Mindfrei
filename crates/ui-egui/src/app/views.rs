@@ -8,6 +8,7 @@ use egui::{RichText, Ui};
 
 mod outline;
 pub(super) mod outline_drag;
+mod outline_tail;
 mod gantt;
 pub(super) mod presentation;
 pub use presentation::*;

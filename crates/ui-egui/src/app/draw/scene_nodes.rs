@@ -127,6 +127,9 @@ impl Scene<'_> {
     }
 }
 
+/// Abstand der Zeilen in der Beschriftung einer Beziehung, in Schriftgrößen.
+const ARROW_LINE: f32 = 1.3;
+
 impl Scene<'_> {
     /// Lage der Sprechblase: auf der linken Seite nach links, sonst nach rechts oben.
     /// Sprechblase: Platz aus der Anordnung (dort freigehalten), in Bildschirmkoordinaten.
@@ -180,12 +183,8 @@ impl Scene<'_> {
                     b = b.union(Rect::from_center_size(q, vec2(12.0, 12.0) * self.z));
                 }
                 // Beschriftung an ihrer Stelle auf dem Weg
-                if !self.map.arrows[i].label.is_empty() {
-                    let size = lk.text.pt(textfmt::ARROW_PT);
-                    let w = (self.text_w)(&self.map.arrows[i].label, size, lk.text.bold) + 16.0;
-                    if let Some(r) = self.arrow_label(i, &pts) {
-                        b = b.union(Rect::from_center_size(r.center(), vec2(w, size + 12.0) * self.z));
-                    }
+                if let Some(r) = self.arrow_label(i, &pts) {
+                    b = b.union(r.expand(2.0 * self.z));
                 }
             }
         }
@@ -238,8 +237,8 @@ impl Scene<'_> {
         let f = textfmt::callout(&self.map.nodes[p.id]);
         let size = f.pt(textfmt::CALLOUT_PT);
         let mut y = b.top() + 6.0 * z;
-        for l in text.lines() {
-            self.label_text(pen, pos2(b.left() + 10.0 * z, y), Align2::LEFT_TOP, l, size, f, tcol);
+        for l in textfmt::label_lines(text) {
+            self.label_text(pen, pos2(b.left() + 10.0 * z, y), Align2::LEFT_TOP, &l, size, f, tcol);
             y += crate::layout::CALLOUT_LINE * z * size / textfmt::CALLOUT_PT;
         }
     }
@@ -300,7 +299,12 @@ impl Scene<'_> {
             if let Some(r) = label {
                 let size = lk.text.pt(textfmt::ARROW_PT);
                 pen.rect(r, 5.0 * z, self.theme.background, Some((1.0, col)));
-                self.label_text(pen, r.center(), Align2::CENTER_CENTER, &a.label, size, lk.text, self.theme.text);
+                let lines = textfmt::label_lines(&a.label);
+                let top = r.center().y - (lines.len() - 1) as f32 * ARROW_LINE * size * z / 2.0;
+                for (i, l) in lines.iter().enumerate() {
+                    let at = pos2(r.center().x, top + i as f32 * ARROW_LINE * size * z);
+                    self.label_text(pen, at, Align2::CENTER_CENTER, l, size, lk.text, self.theme.text);
+                }
             }
         }
     }
@@ -326,8 +330,9 @@ impl Scene<'_> {
         let a = self.map.arrows.get(i).filter(|a| !a.label.is_empty())?;
         let lk = mindfrei_core::look::ArrowLook::of(a);
         let size = lk.text.pt(textfmt::ARROW_PT);
-        let w = (self.text_w)(&a.label, size, lk.text.bold) + 12.0;
-        let size = vec2(w, size + 8.0) * self.z;
+        let lines = textfmt::label_lines(&a.label);
+        let w = lines.iter().map(|l| (self.text_w)(l, size, lk.text.bold)).fold(0.0, f32::max) + 12.0;
+        let size = vec2(w, size + (lines.len() - 1) as f32 * ARROW_LINE * size + 8.0) * self.z;
         Some(Rect::from_center_size(self.label_center(i, pts, size), size))
     }
 

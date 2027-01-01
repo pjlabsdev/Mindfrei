@@ -278,11 +278,9 @@ impl Scene<'_> {
             pen.circle(pos2(mx, my + 4.2 * k), 1.2 * k, mark_col, None);
         }
 
-        // Zweite Zeile: Tags und Aufgabe
-        let tags = n.tags();
-        let task = info_line(map, p.id);
-        if !tags.is_empty() || task.is_some() {
-            let w2 = row2_width(map, p.id, self.text_w) * z;
+        // darunter Tags und Aufgabe
+        for (i, row) in rows_under(map, p.id, d, self.text_w).into_iter().enumerate() {
+            let w2 = row_width(&row) * z;
             let mut x = if centered {
                 r.center().x - w2 / 2.0
             } else if p.dir == Dir::Left {
@@ -290,18 +288,19 @@ impl Scene<'_> {
             } else {
                 r.left() + pad.x
             };
-            let y2 = y + 2.0 * z;
+            let y2 = y + (2.0 + i as f32 * ROW2) * z;
             let sub = if d <= 1 || free { text_col.gamma_multiply(0.9) } else { t.muted };
-            for tg in tags {
-                let w = ((self.text_w)(&tg, 11.0, false) + 10.0) * z;
-                let pr = Rect::from_min_size(pos2(x, y2), vec2(w, 15.0 * z));
-                let fill = if d <= 1 || free { Color32::from_white_alpha(70) } else { mix(t.background, col, 0.22) };
-                pen.rect(pr, 7.5 * z, fill, None);
-                pen.text(pr.center(), Align2::CENTER_CENTER, &tg, 11.0 * z, false, if d <= 1 || free { text_col } else { t.text });
-                x += w + 4.0 * z;
-            }
-            if let Some(tl) = task {
-                pen.text(pos2(x, y2 + 1.0 * z), Align2::LEFT_TOP, &tl, 11.5 * z, false, sub);
+            for it in row {
+                match &it {
+                    Under::Tag(tg, w) => {
+                        let pr = Rect::from_min_size(pos2(x, y2), vec2((w - 4.0) * z, 15.0 * z));
+                        let fill = if d <= 1 || free { Color32::from_white_alpha(70) } else { mix(t.background, col, 0.22) };
+                        pen.rect(pr, 7.5 * z, fill, None);
+                        pen.text(pr.center(), Align2::CENTER_CENTER, tg, 11.0 * z, false, if d <= 1 || free { text_col } else { t.text });
+                    }
+                    Under::Info(tl, _) => pen.text(pos2(x, y2 + 1.0 * z), Align2::LEFT_TOP, tl, 11.5 * z, false, sub),
+                }
+                x += it.width() * z;
             }
         }
 
