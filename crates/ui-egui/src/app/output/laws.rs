@@ -45,6 +45,19 @@ fn outside(g: &resvg::usvg::Group, all: egui::Rect, out: &mut Vec<String>) {
     }
 }
 
+/// Sehr lange Texte, Namen und Links und viele Tags an einigen Punkten.
+fn stretch(m: &mut crate::model::Map, seed: u64) {
+    let long = "Dreidimensionale Werkstattzeichnung mit allen Angaben zum Liefertermin ".repeat(1 + seed as usize % 3);
+    for (i, n) in m.nodes.iter_mut().enumerate().filter(|(i, _)| (i + seed as usize) % 3 == 0) {
+        n.text = format!("{} {i} {long}", n.text);
+        n.link.get_or_insert_with(|| format!("https://example.org/{}", "pfad/".repeat(40)));
+        n.attributes.retain(|(k, _)| k != crate::model::TAGS);
+        n.attributes.push((crate::model::TAGS.into(), (0..30).map(|i| format!("marke{i}")).collect::<Vec<_>>().join(", ")));
+        n.attributes.iter_mut().filter(|(k, _)| k == crate::model::TASK_OWNER).for_each(|(_, v)| *v = long.clone());
+        n.callout = n.callout.take().map(|_| long.clone());
+    }
+}
+
 /// Ist der Punkt nicht in einem zugeklappten Ast?
 fn shown(m: &crate::model::Map, id: NodeId) -> bool {
     std::iter::successors(m.nodes[id].parent, |&i| m.nodes[i].parent).all(|i| !m.nodes[i].folded)
@@ -92,6 +105,12 @@ fn run(seed: u64) -> Vec<String> {
         said.push(id);
     }
     p.app.commit_edit();
+    if seed % 4 == 3 {
+        stretch(&mut p.app.s.map, seed);
+        p.app.s.checkpoint("lang");
+        p.frames(vec![], 2);
+        said.push("lange Texte");
+    }
     let mut bad = Vec::new();
     for _ in 0..4 {
         let any = |next: &mut dyn FnMut(usize) -> usize| next(3) == 0;
@@ -154,7 +173,9 @@ fn run(seed: u64) -> Vec<String> {
                     if whole.is_err() {
                         say(format!("Bild geht, Blatt nicht: {whole:?}"));
                     }
-                    if matches!(sel.view, Shown::Map | Shown::Outline | Shown::Gantt) {
+                    // in der Gantt-Ansicht enden sehr lange Namen mit „…“
+                    let cut = sel.view == Shown::Gantt && seed % 4 == 3;
+                    if !cut && matches!(sel.view, Shown::Map | Shown::Outline | Shown::Gantt) {
                         if let Ok((m, scope)) = sel.apply(&p.app.s.map, false) {
                             for j in m.page_range(scope == export::Scope::All) {
                                 let Some(page) = m.page(j) else { continue };
@@ -215,4 +236,21 @@ fn whatever_is_chosen_comes_out_whole() {
     });
     let bad = bad.into_inner().unwrap();
     assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
+/// Am Blattwechsel mitten im Text steht jede Zeile nur auf ihrem Blatt, sonst fände man sie im PDF doppelt.
+#[test]
+fn a_line_is_on_one_sheet_only() {
+    let mut p = surfaces::start(|_| {});
+    p.app.s.map.nodes[0].note = (0..200).map(|i| format!("Zeile{i}.")).collect::<Vec<_>>().join("\n");
+    p.app.s.checkpoint("lang");
+    p.app.backstage = Some(backstage::Page::Export);
+    p.app.export_choice.view = Some(Shown::Details);
+    let sel = p.app.export_selection().unwrap();
+    let sheets = p.app.drawn(&sel, true).unwrap();
+    assert!(sheets.len() > 2, "{}", sheets.len());
+    let text: String = sheets.iter().map(|s| words(&s.0)).collect();
+    for i in 0..200 {
+        assert_eq!(text.matches(&format!("Zeile{i}.")).count(), 1, "{i}");
+    }
 }
