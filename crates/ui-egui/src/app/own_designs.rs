@@ -6,6 +6,7 @@ use crate::app::icons::Icon;
 use crate::i18n::{tr, trf};
 use egui::Ui;
 use mindfrei_core::designs::{self, OwnDesign};
+use egui::Vec2;
 use ribbon::{gallery_card_of, map_thumb, sample_map, Tok, GALLERY_CARD};
 use sheet_ui::office::{self, Lead};
 
@@ -155,17 +156,23 @@ pub(super) fn section(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     }
 }
 
+/// Karte eines eigenen Designs, in der Galerie wie vorne im Menüband.
+pub(super) fn card(app: &Mindfrei, ui: &mut Ui, k: &Tok, d: &OwnDesign, on: bool, size: Vec2) -> egui::Response {
+    let r = gallery_card_of(ui, k, &d.name, on, size, |p, rect| {
+        let mut m = sample_map(&d.style);
+        let root = m.root;
+        m.nodes[root].set_prop(crate::model::P_BG_IMAGE, d.image.as_deref());
+        map_thumb(app, p, rect, &m);
+    });
+    r.tip(tr("Dieses Design auf die Map anwenden"))
+}
+
 fn tile(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, d: &OwnDesign, on: bool) -> Option<Do> {
     let mut act = None;
     ui.horizontal_top(|ui| {
         ui.spacing_mut().item_spacing = vec2(2.0, 2.0);
-        let r = gallery_card_of(ui, k, &d.name, on, GALLERY_CARD, |p, rect| {
-            let mut m = sample_map(&d.style);
-            let root = m.root;
-            m.nodes[root].set_prop(crate::model::P_BG_IMAGE, d.image.as_deref());
-            map_thumb(app, p, rect, &m);
-        })
-        .tip(tr("Dieses Design auf die Map anwenden"));
+        let r = card(app, ui, k, d, on, GALLERY_CARD);
+        ribbon::design_favorites::mark(app, ui, k, &r, &d.name, true);
         if r.hovered() {
             app.offer_map("style.apply", json!({"name": d.name}));
         }

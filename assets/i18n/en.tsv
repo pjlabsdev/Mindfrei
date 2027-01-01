@@ -3811,6 +3811,19 @@ Alle Designgruppen wieder zeigen	Show all design groups again
 Diese Gruppen von Designvorlagen zeigt Layout › Alle Designs. Ausgeblendete Designs bleiben an Ihren Mindmaps erhalten.	Layout › All designs shows these groups of design themes. Hidden designs stay on your mind maps.
 Designgruppe „{}“ nicht gefunden	Design group “{}” not found
 „Eigene Designs“ lässt sich nur zuklappen, nicht ausblenden	“Custom designs” can only be collapsed, not hidden
+Design-Favoriten	Favourite designs
+Design-Favorit festlegen	Set favourite design
+Im Menüband an 1. Stelle zeigen	Show 1st in the ribbon
+Im Menüband an 2. Stelle zeigen	Show 2nd in the ribbon
+Im Menüband an 3. Stelle zeigen	Show 3rd in the ribbon
+Aus den Favoriten entfernen	Remove from favourites
+Als Favorit vorne im Menüband zeigen	Show in the ribbon as a favourite
+Stern oder Rechtsklick: bis zu drei Favoriten stehen vorne im Menüband.	Star or right-click: up to three favourites are shown in the ribbon.
+„{}“ im Menüband zeigen an Stelle:	Show “{}” in the ribbon at position:
+Design „{}“ nicht gefunden	Design “{}” not found
+„{}“ ist kein Favorit	“{}” is not a favourite
+Alle drei Plätze sind belegt: `position` angeben	All three places are taken: specify `position`
+`position` ist 1, 2 oder 3	`position` is 1, 2 or 3
 
 # Dialogfenster wie in Office
 OK	OK

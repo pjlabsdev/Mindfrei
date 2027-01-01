@@ -56,6 +56,7 @@ pub(super) fn design_gallery(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let designs = crate::theme::designs();
     let cur = app.current_design();
     crate::app::syslook::menu_head(ui, crate::i18n::tr("Designvorlagen"));
+    design_favorites::bar(app, ui, k);
     crate::app::own_designs::section(app, ui, k);
     ui.separator();
     let chosen = mindfrei_core::design_groups::load();
@@ -70,6 +71,7 @@ pub(super) fn design_gallery(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         if r.hovered() {
             app.offer_map("style.design", serde_json::json!({"name": d.name}));
         }
+        design_favorites::mark(app, ui, k, &r, d.name, false);
         r.clicked()
     });
     if let Some(i) = picked {

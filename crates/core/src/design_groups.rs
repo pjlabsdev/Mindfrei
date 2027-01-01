@@ -11,6 +11,9 @@ use std::path::PathBuf;
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
+mod favorites;
+pub use favorites::{Favorite, PLACES};
+
 pub use crate::edraw::own::GROUPS;
 /// Abschnitt mit den gespeicherten Designs: lässt sich zuklappen, aber nicht ausblenden.
 pub const OWN: &str = "Eigene Designs";
@@ -24,6 +27,8 @@ pub struct Choice {
     pub hidden: Vec<String>,
     /// zugeklappte Gruppen
     pub closed: Vec<String>,
+    /// Favoriten vorne im Menüband, je Platz ein Name; leer = frei (siehe [`Favorite`])
+    pub favorites: Vec<String>,
 }
 
 fn put(list: &mut Vec<String>, name: &str, there: bool) {
@@ -134,7 +139,7 @@ fn listing(c: &Choice) -> Json {
 }
 
 pub(crate) fn specs() -> Vec<CommandSpec> {
-    vec![
+    let mut all = vec![
         cmd!(query "inspect.designGroups", "Designgruppen", [], None, "{} – Gruppen der Galerie „Alle Designs“: [{name, designs: Anzahl, shown: bool, open: bool}]", always, |_, _| Ok(listing(&load()))),
         cmd!(query "style.designGroups", "Designgruppen einstellen", [], None, "{name?: Gruppe (sonst alle), shown?: bool (in der Galerie zeigen), open?: bool (aufgeklappt)} – gilt für alle Maps und ändert keine; Ergebnis wie inspect.designGroups", always, |_, p| {
             let one = str_param(p, "name").map(|n| std::iter::once(&OWN).chain(&GROUPS).find(|g| same(g, n)).copied().ok_or_else(|| format!("Designgruppe „{}“ nicht gefunden", n.trim()))).transpose()?;
@@ -158,7 +163,9 @@ pub(crate) fn specs() -> Vec<CommandSpec> {
             store(&c)?;
             Ok(listing(&c))
         }),
-    ]
+    ];
+    all.extend(favorites::specs());
+    all
 }
 
 #[cfg(test)]

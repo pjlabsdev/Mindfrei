@@ -3811,6 +3811,19 @@ Alle Designgruppen wieder zeigen	Volver a mostrar todos los grupos de diseños
 Diese Gruppen von Designvorlagen zeigt Layout › Alle Designs. Ausgeblendete Designs bleiben an Ihren Mindmaps erhalten.	Disposición › Todos los diseños muestra estos grupos. Los diseños ocultos se conservan en sus mapas mentales.
 Designgruppe „{}“ nicht gefunden	No se encontró el grupo de diseños «{}»
 „Eigene Designs“ lässt sich nur zuklappen, nicht ausblenden	«Diseños propios» solo se puede contraer, no ocultar
+Design-Favoriten	Diseños favoritos
+Design-Favorit festlegen	Fijar diseño favorito
+Im Menüband an 1. Stelle zeigen	Mostrar en 1.er lugar en la cinta
+Im Menüband an 2. Stelle zeigen	Mostrar en 2.º lugar en la cinta
+Im Menüband an 3. Stelle zeigen	Mostrar en 3.er lugar en la cinta
+Aus den Favoriten entfernen	Quitar de favoritos
+Als Favorit vorne im Menüband zeigen	Mostrar en la cinta como favorito
+Stern oder Rechtsklick: bis zu drei Favoriten stehen vorne im Menüband.	Estrella o clic derecho: hasta tres favoritos aparecen en la cinta.
+„{}“ im Menüband zeigen an Stelle:	Mostrar «{}» en la cinta en el lugar:
+Design „{}“ nicht gefunden	No se encontró el diseño «{}»
+„{}“ ist kein Favorit	«{}» no es un favorito
+Alle drei Plätze sind belegt: `position` angeben	Los tres lugares están ocupados: indique `position`
+`position` ist 1, 2 oder 3	`position` es 1, 2 o 3
 
 # Dialogfenster wie in Office
 OK	Aceptar
