@@ -73,6 +73,10 @@ impl Mindfrei {
 
     /// Dasselbe für Regler und Zahlenfelder, die beim Ziehen gleich wirken: Esc holt den Wert von vorher zurück.
     pub(super) fn pull_back(&mut self, ctx: &egui::Context) {
+        // verschwindet die kleine Formatleiste beim Ziehen, weil man tippt, sieht sie das Loslassen nie
+        if self.mini_drag.is_some() && !ctx.input(|i| i.pointer.any_down() || i.pointer.any_released()) {
+            self.mini_drag = None;
+        }
         if ctx.dragged_id().is_some() {
             self.pull_from.get_or_insert((self.s.revision().0, self.s.dirty));
             return;

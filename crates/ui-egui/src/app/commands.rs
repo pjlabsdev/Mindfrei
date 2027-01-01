@@ -11,6 +11,11 @@ impl Mindfrei {
         if self.zen && self.leave_zen_for(id) {
             return;
         }
+        // mitten im Ziehen legt ein Befehl zuerst zurück, was am Zeiger hängt: In einer anderen Ansicht
+        // oder auf einer anderen Seite käme das Loslassen nie an
+        if self.dragging() && !id.starts_with("view.zoom") {
+            self.abort_drag();
+        }
         // hinter dem Bereich „Datei“ bliebe unsichtbar, was der Befehl tut
         if self.backstage.is_some() && !backstage::stays_for(id) {
             self.backstage = None;
