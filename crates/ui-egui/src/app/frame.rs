@@ -79,6 +79,7 @@ impl Mindfrei {
         clicks::tick(&ctx);
         let held = exact::settle(&ctx);
         let before = self.writing_in_map();
+        self.note_picked();
         let area = self.frame_body(root);
         self.auto_correct(&ctx);
         self.remember_field(&ctx);

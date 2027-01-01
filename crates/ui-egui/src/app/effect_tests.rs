@@ -389,8 +389,8 @@ fn undo_leads_to_the_change() {
         ("node.case.upper", "Unterpunkt 3", "UNTERPUNKT 3"),
         ("node.delete", "Unterpunkt 3", "Ast 39"),
         ("node.outdent", "Unterpunkt 3", "Unterpunkt 3"),
-        ("node.up", "Ast 39", "Ast 39"),
-        ("edit.duplicate", "Ast 39", "Unterpunkt 3"),
+        ("node.up", "Unterpunkt 3", "Ast 39"),
+        ("edit.duplicate", "Unterpunkt 3", "Unterpunkt 3"),
     ] {
         for view in [View::Map, View::Outline] {
             let mut p = Probe::new(0);
@@ -444,6 +444,55 @@ fn undo_keeps_or_restores_the_selection() {
         p.app.run("edit.undo");
     }
     assert_eq!(p.app.targets(), [all[9]]);
+}
+
+/// Nach dem Rückgängigmachen ist wie in Word wieder ausgewählt, was vorher ausgewählt war: der Punkt
+/// statt des Themas darüber, die Beziehung, die Zellen. Das gilt auch nach Wiederholen und noch einmal zurück.
+#[test]
+fn undo_picks_what_was_picked_before() {
+    let pick = |p: &Probe| {
+        let mut all = p.app.targets();
+        all.sort();
+        (all, p.app.picked_arrow(), p.app.cell_cursor().map(|c| (c.id, c.anchor, c.head)))
+    };
+    for cmd in ["node.sibling", "node.child", "node.before", "node.sticky", "node.floating", "edit.duplicate", "node.delete", "view.collapseAll", "arrow.delete", "arrow.reverse", "table.deleteCols", "table.colLeft", "table.mergeCells", "table.deleteTable"] {
+        let mut p = Probe::new(0);
+        far_away(&mut p);
+        let (at, main) = (p.app.s.sel, p.app.s.map.nodes[p.app.s.map.root].children[3]);
+        p.app.s.execute("arrow.add", json!({"from": at, "to": main})).unwrap();
+        if cmd.starts_with("table.") {
+            p.app.s.execute("node.table", json!({"id": at, "cells": [["a", "1", "x"], ["b", "2", "y"], ["c", "3", "z"]]})).unwrap();
+            p.app.select_cells(at, (1, 0), (1, 1));
+        } else if cmd.starts_with("arrow.") {
+            p.app.pick_arrow(0);
+        } else {
+            let next = p.app.s.map.nodes[p.app.s.map.nodes[at].parent.unwrap()].children[1];
+            let ids = [at, next];
+            choose(&mut p, if cmd == "node.delete" { &ids } else { &ids[..1] });
+        }
+        p.still();
+        let (was, steps) = (pick(&p), p.app.s.undo.len());
+        p.app.run(cmd);
+        p.still();
+        p.app.commit_edit();
+        for round in 1..=2 {
+            let n = p.app.s.undo.len() - steps;
+            assert!(n > 0, "{cmd}");
+            (0..n).for_each(|_| p.app.run("edit.undo"));
+            p.still();
+            assert_eq!(pick(&p), was, "{cmd}, zum {round}. Mal zurück");
+            (0..n).for_each(|_| p.app.run("edit.redo"));
+            p.still();
+        }
+    }
+    // was anderswo geschah (etwa über MCP), zeigt die Ansicht weiter dort
+    let mut p = Probe::new(0);
+    far_away(&mut p);
+    let main = p.app.s.map.nodes[p.app.s.map.root].children[3];
+    p.still();
+    p.app.exec("node.set", json!({"id": main, "background": "#ffcc00"}));
+    p.app.run("edit.undo");
+    assert_eq!(p.app.targets(), [main]);
 }
 
 /// Andere Anordnung, andere Abstände, losgelöst: Der ausgewählte Punkt bleibt auch in einer großen Map im
