@@ -544,6 +544,8 @@ pub struct Mindfrei {
     pull_from: Option<(u64, bool)>,
     last_layout: Option<Rc<Layout>>,
     ribbon_tab: usize,
+    /// das zuletzt offene Register, das immer da ist: Verschwindet ein Kontext-Register, geht es dort weiter
+    core_tab: usize,
     ribbon_collapsed: bool,
     /// Kontext-Register „Schriftkopf“ sichtbar (wie Kopf- und Fußzeilentools in Office)
     tb_tools: bool,

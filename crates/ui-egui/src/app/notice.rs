@@ -110,7 +110,7 @@ impl Mindfrei {
         // Tasten heißen auf jedem System anders
         let why = settings::keys_plain(&tr_dyn(why));
         self.status = match what {
-            Some(w) => format!("{}: {why}", tr_dyn(w)),
+            Some(w) => crate::i18n::with_colon(&tr_dyn(w), &why),
             None => why.clone(),
         };
         self.dev_told(kind, what, &why);

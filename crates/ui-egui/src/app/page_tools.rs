@@ -20,7 +20,7 @@ impl Mindfrei {
     pub(super) fn close_page_tools(&mut self) {
         self.page_tools = false;
         if self.ribbon_tab == ribbon::PP_TAB {
-            self.ribbon_tab = 2;
+            self.ribbon_tab = self.core_tab;
         }
     }
 
@@ -59,7 +59,7 @@ impl Mindfrei {
     pub(super) fn close_grid_tools(&mut self) {
         self.grid_tools = false;
         if self.ribbon_tab == ribbon::GR_TAB {
-            self.ribbon_tab = ribbon::VIEW_TAB;
+            self.ribbon_tab = self.core_tab;
         }
     }
 

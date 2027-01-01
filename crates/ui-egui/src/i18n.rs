@@ -330,10 +330,19 @@ fn lookup_dyn(l: &Lang, s: &str) -> Option<String> {
     best.map(|b| b.1)
 }
 
+/// „Name: Wert“ aus fertig übersetzten Teilen; im Französischen steht vor dem Doppelpunkt ein Leerzeichen.
+pub fn with_colon(name: &str, value: &str) -> String {
+    format!("{name}{}{value}", if current().code == "fr" { " : " } else { ": " })
+}
+
 fn translate_dyn(s: &str) -> String {
     let l = current();
     if l.code == "de" || s.is_empty() {
         return s.to_string();
+    }
+    // Schritt des Verlaufs für mehrere Punkte: „Punkt löschen (2×)“
+    if let Some((name, n)) = s.strip_suffix("×)").and_then(|r| r.rsplit_once(" (")).filter(|(_, n)| n.parse::<usize>().is_ok()) {
+        return format!("{} ({n}×)", translate_dyn(name));
     }
     if let Some(t) = lookup_dyn(l, s).or_else(|| english().and_then(|e| lookup_dyn(e, s))) {
         return t;
@@ -342,7 +351,7 @@ fn translate_dyn(s: &str) -> String {
     if let Some((a, b)) = s.split_once(": ") {
         let (ta, tb) = (translate_dyn(a), translate_dyn(b));
         if ta != a || tb != b {
-            return format!("{ta}: {tb}");
+            return with_colon(&ta, &tb);
         }
     }
     s.to_string()
@@ -383,6 +392,24 @@ mod tests {
             rest = &rest[i + 1..];
         }
         v
+    }
+
+    /// Verlauf, Seitennamen und Meldungen aus zwei Teilen folgen der Sprache ganz.
+    #[test]
+    fn composed_texts_are_translated_whole() {
+        crate::app::register_renderer();
+        let quality = mindfrei_core::page::TbPreset::find("quality").unwrap();
+        for (code, undo, page) in [("de", "Punkt löschen (2×)", "Seite 2"), ("en", "Delete topic (2×)", "Page 2"), ("fr", "supprimer le sujet (2×)", "Page 2")] {
+            set(Some(code));
+            assert!(tr_dyn("Punkt löschen (2×)").eq_ignore_ascii_case(undo), "{code}: {}", tr_dyn("Punkt löschen (2×)"));
+            let mut s = mindfrei_core::engine::Session::new(mindfrei_core::model::Map::new("Plan"));
+            s.execute("page.add", serde_json::json!({})).unwrap();
+            assert_eq!(s.map.title_of_page(), page, "{code}");
+            let refused = tr_dyn("Datei: Abbrechen");
+            assert_eq!(refused.contains(" : "), code == "fr", "{refused}");
+            assert_eq!(quality.fields_owned().iter().any(|f| f.1 == "Entwurf"), code == "de");
+        }
+        set(Some("de"));
     }
 
     #[test]

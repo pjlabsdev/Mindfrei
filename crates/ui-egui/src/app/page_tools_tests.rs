@@ -197,7 +197,7 @@ fn switching_the_grid_on_opens_its_tab() {
     assert!(a.tb_tools && !a.grid_tools);
     a.run("view.gridSettings");
     a.run("grid.close");
-    assert!(!a.tb_tools && !a.grid_tools && a.ribbon_tab == ribbon::VIEW_TAB);
+    assert!(!a.tb_tools && !a.grid_tools && a.ribbon_tab == 0);
 }
 
 #[test]

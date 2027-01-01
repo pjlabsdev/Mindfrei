@@ -99,8 +99,10 @@ fn log(p: &mut Probe) {
 
 /// Rechtsklick auf den Text `t` (leer: freie Stelle der Arbeitsfläche).
 pub(super) fn right_click(p: &mut Probe, t: &str) {
+    // ein Punkt der Map oder eine Beschriftung, die es in jeder Sprache gibt
+    let said = crate::i18n::tr_dyn(t);
     let (_, texts) = p.frames(vec![], 3);
-    let at = if t.is_empty() { p.app.canvas_rect.unwrap().left_top() + vec2(30.0, 30.0) } else { texts.iter().rev().find(|(_, s)| s == t).unwrap_or_else(|| panic!("kein Text {t}")).0.center() };
+    let at = if t.is_empty() { p.app.canvas_rect.unwrap().left_top() + vec2(30.0, 30.0) } else { texts.iter().rev().find(|(_, s)| s == t || *s == said).unwrap_or_else(|| panic!("kein Text {t}")).0.center() };
     p.frame(vec![egui::Event::PointerMoved(at)]);
     for pressed in [true, false] {
         p.frame(vec![egui::Event::PointerButton { pos: at, button: egui::PointerButton::Secondary, pressed, modifiers: Default::default() }]);

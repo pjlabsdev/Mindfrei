@@ -2,6 +2,11 @@
 
 use super::*;
 
+/// Name der Seite `i` (ab 0), solange sie keinen eigenen hat, in der Sprache der Oberfläche.
+pub(crate) fn unnamed_page(i: usize) -> String {
+    crate::office::word("Seite {}").replace("{}", &(i + 1).to_string())
+}
+
 impl Map {
     pub fn new(root_text: &str) -> Self {
         Self { nodes: vec![Node::new(root_text)].into(), root: 0, arrows: Vec::new(), style: MapStyle::default(), page_title: String::new(), pages: Vec::new(), page_index: 0 }
@@ -14,7 +19,7 @@ impl Map {
 
     /// Name der aktuellen Seite.
     pub fn title_of_page(&self) -> String {
-        if self.page_title.trim().is_empty() { format!("Seite {}", self.page_index.min(self.pages.len()) + 1) } else { self.page_title.clone() }
+        if self.page_title.trim().is_empty() { unnamed_page(self.page_index.min(self.pages.len())) } else { self.page_title.clone() }
     }
 
     /// Alle Seitennamen in Reihenfolge (die aktuelle an ihrer Stelle).
@@ -23,7 +28,7 @@ impl Map {
         v.insert(self.page_index.min(v.len()), self.title_of_page());
         for (i, t) in v.iter_mut().enumerate() {
             if t.trim().is_empty() {
-                *t = format!("Seite {}", i + 1);
+                *t = unnamed_page(i);
             }
         }
         v

@@ -287,7 +287,7 @@ impl Mindfrei {
                 None => name.to_string(),
             },
             Kind::Text => format!("{name} · {}", trf("vorher „{}“", &[&pane::first_line(c.old_text().unwrap_or_default())])),
-            Kind::Content => format!("{name}: {}", crate::i18n::tr_dyn(field_label(&c.field))),
+            Kind::Content => crate::i18n::with_colon(name, &crate::i18n::tr_dyn(field_label(&c.field))),
             Kind::Format => name.to_string(),
         }
     }

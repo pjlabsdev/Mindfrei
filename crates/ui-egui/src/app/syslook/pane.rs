@@ -91,7 +91,8 @@ pub fn pane_button(ui: &mut Ui, icon: impl Into<Option<Icon>>, text: &str) -> Re
 /// Wie [`pane_button`], ausgegraut, solange es nicht geht. `tip`: Infotext (schon übersetzt).
 pub fn pane_button_if(ui: &mut Ui, gate: impl Into<Gate>, icon: impl Into<Option<Icon>>, text: &str, tip: &str) -> Response {
     let gate = gate.into();
-    let r = ui.add_enabled_ui(gate.open(), |ui| pane_button(ui, icon, text)).inner;
+    // ohne eigenen Bereich: Nur so bricht sie in einer Zeile, die umbricht, auch selbst um
+    let r = ui.add_enabled(gate.open(), |ui: &mut Ui| pane_button(ui, icon, text));
     explain(r, &gate, button_name(text, tip), tip, text.is_empty())
 }
 

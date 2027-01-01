@@ -127,8 +127,10 @@ impl TbPreset {
     pub fn find(id: &str) -> Option<&'static TbPreset> {
         TITLE_BLOCK_PRESETS.iter().find(|p| p.id.eq_ignore_ascii_case(id))
     }
+    /// Die Bezeichnungen bleiben deutsch und werden beim Zeichnen übersetzt; ein Inhalt wie „Entwurf“
+    /// ist Text der Map und steht gleich in der Sprache der Oberfläche da.
     pub fn fields_owned(&self) -> Vec<(String, String)> {
-        self.fields.iter().map(|(l, v)| (l.to_string(), v.to_string())).collect()
+        self.fields.iter().map(|(l, v)| (l.to_string(), crate::office::word(v))).collect()
     }
     pub fn layout_owned(&self) -> Vec<TbSpan> {
         self.layout.to_vec()

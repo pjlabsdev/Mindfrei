@@ -210,7 +210,7 @@ impl Mindfrei {
         self.tb_tools = false;
         self.tb_sel = None;
         if self.ribbon_tab == ribbon::TB_TAB {
-            self.ribbon_tab = 2;
+            self.ribbon_tab = self.core_tab;
         }
     }
 

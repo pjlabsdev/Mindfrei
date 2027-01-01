@@ -55,16 +55,16 @@ pub(super) fn updates(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     const DURING: [(During, &str); 4] = [(During::Never, "Nicht suchen"), (During::Hour, "Jede Stunde"), (During::FourHours, "Alle 4 Stunden"), (During::Day, "Einmal täglich")];
     Row::new("Während der Arbeit:").info("Eine neue Version meldet Mindfrei erst, wenn Sie gerade nicht schreiben oder präsentieren.").select(ui, k, &mut look.during, &DURING);
     band(ui, k, "Version");
-    Row::new("Installierte Version:").show(ui, k, |ui| {
-        ui.label(mindfrei_core::build::VERSION);
-        #[cfg(not(target_arch = "wasm32"))]
-        {
-            ui.add_space(12.0);
-            if ui.button(tr("Jetzt nach Updates suchen")).clicked() {
-                app.run("help.update");
-            }
-        }
-    });
+    let version = |ui: &mut Ui| _ = ui.label(mindfrei_core::build::VERSION);
+    #[cfg(target_arch = "wasm32")]
+    Row::new("Installierte Version:").show(ui, k, version);
+    #[cfg(not(target_arch = "wasm32"))]
+    if rows::with_button(Row::new("Installierte Version:"), ui, k, "Jetzt nach Updates suchen", |ui| {
+        version(ui);
+        crate::app::syslook::Gate::OPEN
+    }) {
+        app.run("help.update");
+    }
     Row::new("Buildnummer:").info("Unterscheidet Programme mit derselben Version: Zeitpunkt des Quelltexts (Jahr, Monat, Tag, Uhrzeit in UTC) und sein Commit.").show(ui, k, |ui| {
         ui.label(mindfrei_core::build::number());
     });

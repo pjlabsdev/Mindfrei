@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 mod kinds;
 mod style;
 mod map_ops;
+pub(crate) use map_ops::unnamed_page;
 mod catalog;
 mod dates;
 mod nodes;

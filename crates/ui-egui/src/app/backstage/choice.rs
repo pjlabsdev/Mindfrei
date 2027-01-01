@@ -126,7 +126,7 @@ pub(super) fn content_choice(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, title: &s
                 ui.label(tr("Zeitachse"));
                 let mut t = c.timeline.unwrap_or(Timeline { today: app.gantt.today, year: app.gantt.year, weeks: app.gantt.weeks });
                 let before = t;
-                crate::app::syslook::field_row(ui, |ui| {
+                ui.horizontal_wrapped(|ui| {
                     ui.sys_checkbox(&mut t.today, tr("Heute-Linie"));
                     ui.sys_checkbox(&mut t.year, tr("Jahr"));
                     ui.sys_checkbox(&mut t.weeks, tr("Kalenderwochen"));

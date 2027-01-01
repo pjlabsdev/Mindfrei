@@ -430,7 +430,10 @@ fn folder_list(ui: &mut Ui, k: &Tok, p: &mut SavePage) {
     }
     let (h, _) = ui.allocate_exact_size(vec2(ui.available_width(), 26.0), Sense::hover());
     for (x, t) in [(42.0, "Name"), (h.width() - 122.0, "Änderungsdatum")] {
-        ui.painter().text(pos2(h.left() + x, h.center().y), Align2::LEFT_CENTER, tr(t), FontId::proportional(12.0), k.dim);
+        let g = ui.painter().layout_no_wrap(tr(t).into(), FontId::proportional(12.0), k.dim);
+        // ein langes Wort rückt nach links statt aus dem Bild
+        let x = x.min(h.width() - g.size().x - 4.0);
+        ui.painter().galley(pos2(h.left() + x, h.center().y - g.size().y / 2.0), g, k.dim);
     }
     ui.painter().line_segment([h.left_bottom(), h.right_bottom()], Stroke::new(1.0, k.border));
     ui.add_space(4.0);

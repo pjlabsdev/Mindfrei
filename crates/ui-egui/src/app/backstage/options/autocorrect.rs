@@ -1,8 +1,7 @@
 //! Eigene Einträge und Ausnahmen der AutoKorrektur auf der Seite „Rechtschreibung“.
 
-use super::rows::{hint, Row, FIELD_W};
+use super::rows::{hint, with_button, Row, FIELD_W};
 use super::*;
-use crate::app::syslook::Gated as _;
 use crate::i18n::tr;
 use mindfrei_core::autocorrect::own::{self, Own};
 
@@ -19,22 +18,25 @@ pub(super) fn entries(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let mut act = None;
     ui.add_space(6.0);
     let [from, to, except] = &mut app.auto_new;
-    Row::new("Eigenes Kürzel ersetzen:").info("Beim Schreiben wird das Kürzel durch den Text ersetzt, sobald danach ein Leerzeichen oder Satzzeichen kommt. „Mfg“ am Satzanfang wird auch groß ersetzt. Die Einträge gelten für alle Mindmaps.").show(ui, k, |ui| {
+    let row = Row::new("Eigenes Kürzel ersetzen:").info("Beim Schreiben wird das Kürzel durch den Text ersetzt, sobald danach ein Leerzeichen oder Satzzeichen kommt. „Mfg“ am Satzanfang wird auch groß ersetzt. Die Einträge gelten für alle Mindmaps.");
+    let add = with_button(row, ui, k, "Hinzufügen", |ui| {
         ui.add(egui::TextEdit::singleline(from).hint_text(tr("mfg")).desired_width(70.0));
         ui.label("→");
         ui.add(egui::TextEdit::singleline(to).hint_text(tr("Mit freundlichen Grüßen")).desired_width(FIELD_W - 100.0));
-        let ready = gate(!from.trim().is_empty() && !to.trim().is_empty(), "Zuerst Kürzel und Text eingeben");
-        if ui.button_if(ready, tr("Hinzufügen")).clicked() {
-            act = Some(Act::Add);
-        }
+        gate(!from.trim().is_empty() && !to.trim().is_empty(), "Zuerst Kürzel und Text eingeben")
     });
+    if add {
+        act = Some(Act::Add);
+    }
     list(ui, k, "auto_entries", own.entries.iter().map(|e| (e.from.as_str(), e.to.as_str())), &mut |from| act = Some(Act::Remove(from)));
-    Row::new("Nie korrigieren:").info("Diese Schreibweise bleibt beim Schreiben stehen, zum Beispiel „ZWei“ oder „(c)“.").show(ui, k, |ui| {
+    let row = Row::new("Nie korrigieren:").info("Diese Schreibweise bleibt beim Schreiben stehen, zum Beispiel „ZWei“ oder „(c)“.");
+    let add = with_button(row, ui, k, "Hinzufügen", |ui| {
         ui.add(egui::TextEdit::singleline(except).desired_width(FIELD_W - 10.0));
-        if ui.button_if(gate(!except.trim().is_empty(), "Zuerst die Schreibweise eingeben"), tr("Hinzufügen")).clicked() {
-            act = Some(Act::Except);
-        }
+        gate(!except.trim().is_empty(), "Zuerst die Schreibweise eingeben")
     });
+    if add {
+        act = Some(Act::Except);
+    }
     list(ui, k, "auto_exceptions", own.exceptions.iter().map(|e| (e.as_str(), "")), &mut |word| act = Some(Act::Allow(word)));
     if own.entries.is_empty() && own.exceptions.is_empty() {
         hint(ui, k, "Noch keine eigenen Einträge.");

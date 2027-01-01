@@ -317,21 +317,24 @@ fn nothing_covers_a_button() {
     assert!(bad.is_empty(), "{bad:#?}");
 }
 
-/// Im Menüband steht in keiner Sprache ein Text über dem anderen.
+/// Im Menüband steht in keiner Sprache und bei keiner Breite des Fensters ein Text über dem anderen.
 #[test]
 fn texts_in_the_ribbon_never_overlap() {
     let jobs: Vec<(usize, &str)> = all_tabs().flat_map(|t| crate::i18n::languages().iter().map(move |l| (t, l.code))).collect();
     let bad = each(&jobs, |&(tab, lang)| {
         let mut p = Probe::new(tab);
         crate::i18n::set(Some(lang));
-        let (_, texts) = p.frames(vec![], 5);
-        let texts: Vec<_> = texts.iter().filter(|(r, s)| (76.0..186.0).contains(&r.top()) && !s.trim().is_empty()).collect();
         let mut out = Vec::new();
-        for (i, (a, s)) in texts.iter().enumerate() {
-            for (b, t) in &texts[i + 1..] {
-                let both = a.intersect(*b);
-                if both.width() > 2.0 && both.height() > 4.0 {
-                    out.push(format!("{lang} {}: {s:?} und {t:?}", ribbon::tab_label(tab)));
+        for width in [p.size.x, 1366.0, 1024.0, 760.0] {
+            p.size.x = width;
+            let (_, texts) = p.frames(vec![], 5);
+            let texts: Vec<_> = texts.iter().filter(|(r, s)| (76.0..186.0).contains(&r.top()) && !s.trim().is_empty()).collect();
+            for (i, (a, s)) in texts.iter().enumerate() {
+                for (b, t) in &texts[i + 1..] {
+                    let both = a.intersect(*b);
+                    if both.width() > 2.0 && both.height() > 4.0 {
+                        out.push(format!("{lang} {width} {}: {s:?} {a:?} und {t:?} {b:?}", ribbon::tab_label(tab)));
+                    }
                 }
             }
         }
@@ -634,4 +637,28 @@ fn no_key_changes_a_topic_when_none_is_chosen() {
         bad
     });
     assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
+/// Verschwindet ein Kontext-Register, liegt wieder das Register vorn, aus dem man kam.
+#[test]
+fn a_context_tab_leads_back_to_the_tab_before() {
+    for from in [0, 1, ribbon::DATA_TAB] {
+        for (name, open, close) in [
+            ("Papierformat", (|p: &mut Probe| p.app.open_page_tools()) as fn(&mut Probe), (|p: &mut Probe| p.app.close_page_tools()) as fn(&mut Probe)),
+            ("Raster", |p| p.app.open_grid_tools(), |p| p.app.close_grid_tools()),
+            ("Schriftkopf", |p| p.app.open_title_block(None), |p| p.app.close_title_block()),
+            ("Gantt", |p| p.app.run("view.gantt"), |p| p.app.run("view.map")),
+            ("Format", |p| p.app.ribbon_tab = ribbon::PT_TAB, |p| p.app.deselect()),
+        ] {
+            let mut p = Probe::undrawn(0);
+            p.app.ribbon_tab = from;
+            p.frames(vec![], 3);
+            open(&mut p);
+            p.frames(vec![], 3);
+            assert!(p.app.ribbon_tab >= ribbon::TABS.len(), "{name} geht auf");
+            close(&mut p);
+            p.frames(vec![], 3);
+            assert_eq!(p.app.ribbon_tab, from, "{name}");
+        }
+    }
 }
