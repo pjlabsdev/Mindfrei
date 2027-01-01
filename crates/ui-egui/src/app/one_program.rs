@@ -32,6 +32,14 @@ struct Seat {
     address: PathBuf,
 }
 
+impl Drop for Seat {
+    /// Zuerst die Adresse: Ein gerade gestarteter Prozess kann die Sperre einen Augenblick mit halten, und
+    /// bis sie frei ist, soll der nächste Start warten statt den alten Platz anzusprechen.
+    fn drop(&mut self) {
+        let _ = std::fs::remove_file(&self.address);
+    }
+}
+
 static SEAT: Mutex<Option<Seat>> = Mutex::new(None);
 
 /// Dateien, mit denen das Programm gestartet wurde.
@@ -62,9 +70,7 @@ fn set_seat(seat: Option<Seat>) {
 
 /// Das Programm endet oder startet neu: Der nächste Start gilt nicht mehr ihm.
 pub(super) fn resign() {
-    if let Some(s) = SEAT.lock().unwrap_or_else(PoisonError::into_inner).take() {
-        let _ = std::fs::remove_file(s.address);
-    }
+    set_seat(None);
 }
 
 /// Der Neustart hat nicht geklappt, das Programm läuft doch weiter.
@@ -218,7 +224,12 @@ mod tests {
 
         // ein anderer Bildschirm ist ein anderes Programm, und nach dem Ende ist der Platz frei
         assert!(join(&dir, "b", &files, take).0.is_some());
+        let held = first.as_ref().unwrap()._lock.try_clone().unwrap();
         drop(first);
+        std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(200));
+            drop(held);
+        });
         assert!(join(&dir, "a", &files, take).0.is_some());
         std::fs::remove_dir_all(dir).unwrap();
     }
