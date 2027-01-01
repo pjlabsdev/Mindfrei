@@ -31,6 +31,7 @@ mod title_block;
 mod tab_page;
 mod tab_grid;
 mod tab_gantt;
+pub(in crate::app) mod design_favorites;
 pub(in crate::app) mod design_groups;
 mod galleries;
 mod layout_gallery;

@@ -32,3 +32,26 @@ fn groups_are_hidden_and_folded_by_command() {
     }
     std::fs::remove_dir_all(file.parent().unwrap()).unwrap();
 }
+
+#[test]
+fn favorites_are_set_by_command() {
+    let mut s = Session::new(Map::new("M"));
+    design_groups::keep_to_this_thread();
+    let names = |v: &Value| v.as_array().unwrap().iter().map(|p| p["name"].clone()).collect::<Vec<_>>();
+    let set = |s: &mut Session, p: Value| s.execute("style.designFavorite", p);
+    set(&mut s, json!({"name": "sternbild", "position": 2})).unwrap();
+    let v = set(&mut s, json!({"name": "Buntglas"})).unwrap();
+    assert_eq!(names(&v), [json!("Buntglas"), json!("Sternbild"), json!(null)]);
+    assert_eq!(s.execute("inspect.designFavorites", json!({})).unwrap(), v);
+    set(&mut s, json!({"name": "Platine"})).unwrap();
+    assert!(set(&mut s, json!({"name": "Pinnwand"})).is_err(), "alle Plätze belegt");
+    let v = set(&mut s, json!({"name": "Pinnwand", "position": 1})).unwrap();
+    assert_eq!(names(&v), [json!("Pinnwand"), json!("Sternbild"), json!("Platine")]);
+    let v = set(&mut s, json!({"name": "Sternbild", "on": false})).unwrap();
+    assert_eq!(names(&v), [json!("Pinnwand"), json!(null), json!("Platine")]);
+    for bad in [json!({}), json!({"name": "Gibt es nicht"}), json!({"name": "Pinnwand", "position": 4}), json!({"name": "Sternbild", "on": false}), json!({"name": "Pinnwand", "own": true})] {
+        assert!(set(&mut s, bad.clone()).is_err(), "{bad}");
+    }
+    assert!(!s.dirty);
+    assert_eq!(names(&set(&mut s, json!({"clear": true})).unwrap()), [json!(null), json!(null), json!(null)]);
+}

@@ -14,6 +14,8 @@ enum Act {
     Labels(bool),
     Hidden(bool),
     Collapse(bool),
+    /// Design auf einen Platz vorne im Menüband (`None`: kein Favorit mehr)
+    Favorite(mindfrei_core::design_groups::Favorite, Option<usize>),
 }
 
 enum Row {
@@ -68,6 +70,26 @@ pub(super) fn item_menu(app: &mut Mindfrei, ui: &mut Ui, index: usize) {
     menu(app, ui, &k, rows);
 }
 
+/// Karte eines eigenen Designs im Menüband, wie sie sich beim Rechtsklick meldet
+pub(super) const OWN_CARD: &str = "ownDesign.";
+
+/// Rechtsklick auf eine Designkarte: an welcher Stelle sie vorne im Menüband steht.
+fn favorite_rows(cmd: Option<&str>) -> Vec<Row> {
+    use mindfrei_core::design_groups::Favorite;
+    let Some(f) = cmd.and_then(|c| c.strip_prefix("design.").map(|n| (n, false)).or_else(|| c.strip_prefix(OWN_CARD).map(|n| (n, true)))).map(|(n, own)| Favorite { name: n.into(), own }) else { return Vec::new() };
+    let at = mindfrei_core::design_groups::load().place_of(&f);
+    let mut rows: Vec<Row> = ["Im Menüband an 1. Stelle zeigen", "Im Menüband an 2. Stelle zeigen", "Im Menüband an 3. Stelle zeigen"]
+        .into_iter()
+        .enumerate()
+        .map(|(i, t)| Row::Entry(crate::i18n::tr(t).into(), at == Some(i), Some(Act::Favorite(f.clone(), Some(i)))))
+        .collect();
+    if at.is_some() {
+        rows.push(entry("Aus den Favoriten entfernen", Act::Favorite(f.clone(), None)));
+    }
+    rows.push(Row::Sep);
+    rows
+}
+
 /// Zeichnet die Einträge wie ein Office-Menü (Spalte für Häkchen, ganze Zeile hebt sich hervor)
 /// und führt den gewählten aus.
 fn menu(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, rows: Vec<Row>) {
@@ -114,6 +136,9 @@ fn menu(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, rows: Vec<Row>) {
         Act::Labels(on) => q.labels = on,
         Act::Hidden(on) => q.hidden = on,
         Act::Collapse(on) => app.ribbon_collapsed = on,
+        Act::Favorite(f, place) => {
+            crate::app::ribbon::design_favorites::set(app, &f, place);
+        }
     }
 }
 
@@ -158,7 +183,10 @@ pub fn ribbon_context_menu(app: &mut Mindfrei, ctx: &egui::Context, area: Rect) 
         // nur wenn nichts über dem Menüband liegt (Dialog, geöffnetes Menü)
         if layer.is_none_or(|l| l.order == egui::Order::Background) {
             let notes: Vec<Note> = ctx.data(|d| d.get_temp(notes_id())).unwrap_or_default();
-            let cmd = notes.iter().rev().find(|n| n.0.order == egui::Order::Background && n.1.contains(pos)).and_then(|n| command_of(app.ribbon_tab, &n.2, n.3));
+            let cmd = notes.iter().rev().find(|n| n.0.order == egui::Order::Background && n.1.contains(pos)).and_then(|n| match n.2.strip_prefix('=') {
+                Some(own) if own.starts_with(OWN_CARD) => Some(own),
+                _ => command_of(app.ribbon_tab, &n.2, n.3),
+            });
             ctx.data_mut(|d| d.insert_temp(id, (pos, cmd.map(String::from))));
             egui::Popup::open_id(ctx, id);
         }
@@ -168,7 +196,11 @@ pub fn ribbon_context_menu(app: &mut Mindfrei, ctx: &egui::Context, area: Rect) 
         let k = Tok::palette(ui.visuals().dark_mode);
         let has = cmd.as_deref().is_some_and(|c| app.quick.has(c));
         let text = if has { "Aus Symbolleiste für den Schnellzugriff entfernen" } else { "Zu Symbolleiste für den Schnellzugriff hinzufügen" };
-        let mut rows = vec![Row::Entry(crate::i18n::tr(text).into(), false, cmd.map(Act::Toggle))];
+        let mut rows = favorite_rows(cmd.as_deref());
+        // eigene Designs haben keinen Befehl für die Symbolleiste
+        if !cmd.as_deref().is_some_and(|c| c.starts_with(OWN_CARD)) {
+            rows.push(Row::Entry(crate::i18n::tr(text).into(), false, cmd.map(Act::Toggle)));
+        }
         rows.extend(common_rows(app));
         menu(app, ui, &k, rows);
     });

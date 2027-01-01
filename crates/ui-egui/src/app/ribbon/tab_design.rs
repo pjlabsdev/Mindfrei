@@ -89,33 +89,13 @@ pub(super) fn tab_design(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 /// Aussehen der ganzen Map: Designvorlage, Text, Seite, Seitenhintergrund.
 pub(super) fn tab_style(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     group(ui, k, "Design", |ui| {
-        let designs = crate::theme::designs();
-        let cur = app.current_design();
         if icons_only(ui) {
             designs_button(app, ui, k, true);
             colors_button(app, ui, k, true);
             return;
         }
-        // die ersten drei der gezeigten Gruppen direkt, alle in der Galerie (Platz für die Gruppe Seite)
-        let chosen = mindfrei_core::design_groups::load();
-        let mut shown: Vec<_> = designs.iter().filter(|d| chosen.shown(d.group)).take(3).collect();
-        // das geltende Design ist immer zu sehen, auch wenn es sonst erst in der Galerie steht
-        if let Some(d) = designs.iter().find(|d| cur.as_deref() == Some(d.name)).filter(|d| !shown.iter().any(|s| s.name == d.name)) {
-            match shown.first_mut() {
-                Some(first) => *first = d,
-                None => shown.push(d),
-            }
-        }
-        for d in shown {
-            let r = design_card(app, ui, k, d, cur.as_deref() == Some(d.name), vec2(72.0, BIG_H));
-            quick::named(ui, &format!("design.{}", d.name), r.rect);
-            if r.hovered() {
-                app.offer_map("style.design", serde_json::json!({"name": d.name}));
-            }
-            if r.clicked() {
-                app.exec("style.design", serde_json::json!({"name": d.name}));
-            }
-        }
+        // drei direkt (Favoriten wählbar), alle in der Galerie (Platz für die Gruppe Seite)
+        design_favorites::ribbon_cards(app, ui, k);
         column(ui, |ui| {
             designs_button(app, ui, k, false);
             colors_button(app, ui, k, false);
