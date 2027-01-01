@@ -317,21 +317,24 @@ fn nothing_covers_a_button() {
     assert!(bad.is_empty(), "{bad:#?}");
 }
 
-/// Im Menüband steht in keiner Sprache ein Text über dem anderen.
+/// Im Menüband steht in keiner Sprache und bei keiner Breite des Fensters ein Text über dem anderen.
 #[test]
 fn texts_in_the_ribbon_never_overlap() {
     let jobs: Vec<(usize, &str)> = all_tabs().flat_map(|t| crate::i18n::languages().iter().map(move |l| (t, l.code))).collect();
     let bad = each(&jobs, |&(tab, lang)| {
         let mut p = Probe::new(tab);
         crate::i18n::set(Some(lang));
-        let (_, texts) = p.frames(vec![], 5);
-        let texts: Vec<_> = texts.iter().filter(|(r, s)| (76.0..186.0).contains(&r.top()) && !s.trim().is_empty()).collect();
         let mut out = Vec::new();
-        for (i, (a, s)) in texts.iter().enumerate() {
-            for (b, t) in &texts[i + 1..] {
-                let both = a.intersect(*b);
-                if both.width() > 2.0 && both.height() > 4.0 {
-                    out.push(format!("{lang} {}: {s:?} und {t:?}", ribbon::tab_label(tab)));
+        for width in [p.size.x, 1366.0, 1024.0, 760.0] {
+            p.size.x = width;
+            let (_, texts) = p.frames(vec![], 5);
+            let texts: Vec<_> = texts.iter().filter(|(r, s)| (76.0..186.0).contains(&r.top()) && !s.trim().is_empty()).collect();
+            for (i, (a, s)) in texts.iter().enumerate() {
+                for (b, t) in &texts[i + 1..] {
+                    let both = a.intersect(*b);
+                    if both.width() > 2.0 && both.height() > 4.0 {
+                        out.push(format!("{lang} {width} {}: {s:?} {a:?} und {t:?} {b:?}", ribbon::tab_label(tab)));
+                    }
                 }
             }
         }

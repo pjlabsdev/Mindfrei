@@ -87,7 +87,7 @@ impl Mindfrei {
                 self.s.rec_typed("node.set", id, json!({"link": link.trim()}));
             }
             // über denselben Weg wie in der Map: auch Punkte, Dateien und Adressen ohne https://
-            if has && pane_toggle_icon(ui, false, Icon::Share).tip_icon(format!("{}: {link}", tr("Link öffnen"))).clicked() {
+            if has && pane_toggle_icon(ui, false, Icon::Share).tip_icon(crate::i18n::with_colon(tr("Link öffnen"), &link)).clicked() {
                 let ctx = ui.ctx().clone();
                 self.follow_link(&ctx, id);
             }

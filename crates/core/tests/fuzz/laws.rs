@@ -635,8 +635,8 @@ fn the_clipboard_loses_nothing() {
             let lines = |v: Vec<(usize, String)>| v.into_iter().map(|(d, t)| format!("{d} {t}")).collect::<Vec<_>>();
             let shown = lines(outline(&s.map, id));
             for (what, p) in [("über Text", json!({"id": t.map.root, "text": v["text"]})), ("über HTML", json!({"id": t.map.root, "text": v["text"], "html": v["html"]}))] {
-                // im bloßen Text sind solche Anfänge gewollte Aufzählungen
-                let marked = |l: &String| [" - ", " * ", " 1. ", " a) ", " **", " [x]"].iter().any(|m| l[1..].starts_with(m) || l[2.min(l.len())..].starts_with(m));
+                // im bloßen Text sind solche Anfänge gewollte Aufzählungen und Überschriften
+                let marked = |l: &String| [" - ", " * ", " 1. ", " a) ", " **", " [x]", " # ", " ## "].iter().any(|m| l[1..].starts_with(m) || l[2.min(l.len())..].starts_with(m));
                 if (what == "über Text" || size == 1) && shown.iter().any(marked) {
                     continue;
                 }

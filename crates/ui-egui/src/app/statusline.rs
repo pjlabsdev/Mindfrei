@@ -57,7 +57,7 @@ impl Mindfrei {
             for (name, sum, n, unit) in mindfrei_core::rollup::of_selection(&self.s.map, &ids).into_iter().filter(|x| x.2 > 0) {
                 let value = if unit.is_empty() { mindfrei_core::rollup::shown(sum) } else { format!("{} {unit}", mindfrei_core::rollup::shown(sum)) };
                 let name = if name.is_empty() { tr("Summe").to_string() } else { trf("Summe {}", &[&name]) };
-                out.push((format!("{name}: {value}"), Some(Click::Copy(mindfrei_core::rollup::shown(sum)))));
+                out.push((crate::i18n::with_colon(&name, &value), Some(Click::Copy(mindfrei_core::rollup::shown(sum)))));
                 if n > 1 {
                     let avg = mindfrei_core::rollup::shown(sum / n as f64);
                     out.push((trf("Mittelwert: {}", &[&avg]), Some(Click::Copy(avg))));

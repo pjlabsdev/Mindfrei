@@ -159,11 +159,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             }
             let title = str_param(p, "title").map(str::trim).filter(|t| !t.is_empty()).map(String::from).unwrap_or_else(|| {
                 let titles = s.map.page_titles();
-                let mut i = n + 1;
-                while titles.contains(&format!("Seite {i}")) {
-                    i += 1;
-                }
-                format!("Seite {i}")
+                (n..).map(crate::model::unnamed_page).find(|t| !titles.contains(t)).unwrap_or_default()
             });
             let mut m = Map::new(&title);
             m.style = s.map.style.clone();
