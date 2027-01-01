@@ -537,7 +537,7 @@ Für technische Unterlagen kann jedes Blatt einen **Schriftkopf** (Zeichnungssch
 
 **Einfügen › Kopf- und Fußzeile › Schriftkopf** blendet ihn ein. Zum Bearbeiten doppelklicken Sie auf den Schriftkopf; dann erscheint das Register **Schriftkopf**. `Esc` oder ein Klick neben den Schriftkopf führt zurück zur Map.
 
-Hat die Arbeitsfläche noch kein Blatt und passt die Map nicht auf eines, wird sie auf ein Blatt verkleinert. Mehrere Blätter in Originalgröße bekommen Sie unter **Layout › Papier › Maßstab**, wenn Sie **Auf ein Blatt verkleinern** ausschalten. Bei der Arbeit zeigt nur die Mindmap das Blatt, nicht Gantt, Gliederung oder Kanban.
+Hat die Arbeitsfläche noch kein Blatt und passt die Map nicht auf eines, wird sie auf ein Blatt verkleinert. Mehrere Blätter in Originalgröße bekommen Sie unter **Layout › Papier › Maßstab**, wenn Sie **Auf eine Seite einpassen** ausschalten. Bei der Arbeit zeigt nur die Mindmap das Blatt, nicht Gantt, Gliederung oder Kanban.
 
 ## Felder
 
@@ -601,7 +601,7 @@ Jede Mindmap hat ihr eigenes Fenster: **Neu** und **Öffnen** lassen die bisheri
 
 - `⌘S` speichert, `⇧⌘S` (oder **Speichern unter**) speichert unter neuem Namen oder in einem anderen Format.
 - **Datei › Speichern unter** zeigt links die Orte (zuletzt verwendete Ordner, Dokumente, Schreibtisch, Cloud-Ordner), rechts Dateiname, Dateityp und den Inhalt des Ordners. **Neuer Ordner** legt einen Ordner an, **Durchsuchen …** öffnet das Dateifenster des Systems. Mit einem anderen Dateityp als Mindmap entsteht eine Kopie, geöffnet bleibt die Mindmap.
-- Neue Mindmaps speichert Mindfrei unter **Dokumente**. Einen anderen Ordner wählen Sie unter **Einstellungen › Speichern und Wiederherstellung**.
+- Neue Mindmaps speichert Mindfrei unter **Dokumente**. Einen anderen Ordner wählen Sie unter **Einstellungen › Speichern**.
 - Mindfrei speichert sicher: erst in eine Zwischendatei, dann wird ersetzt. Ein Absturz beim Speichern zerstört die Datei nicht. Lässt ein Netzlaufwerk das Ersetzen nicht zu, schreibt Mindfrei direkt in die Datei und hält die alte Fassung so lange auf Ihrem Rechner bereit.
 - Mit **AutoSpeichern** in der Titelleiste wird jede Änderung sofort gespeichert. Wurde die Datei inzwischen verschoben, umbenannt oder gelöscht, fragt Mindfrei, statt sie am alten Ort neu anzulegen.
 - Die **Absturzsicherung** legt alle paar Sekunden eine Sicherung an (Zeitabstand in den Einstellungen). Nach einem Absturz bietet Mindfrei beim nächsten Start an, die Arbeit wiederherzustellen.

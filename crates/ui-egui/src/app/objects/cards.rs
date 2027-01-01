@@ -131,6 +131,7 @@ impl Mindfrei {
             ui.scroll_to_rect(home.expand(12.0), None);
             self.center_on = None;
         }
+        self.hold_card(ui, id, home);
         if editing {
             self.card_editor(ui, Rect::from_min_size(pos2(r.left() + 6.0, r.top() + 6.0), vec2(w - 12.0, r.height() - 12.0)), act);
         } else {

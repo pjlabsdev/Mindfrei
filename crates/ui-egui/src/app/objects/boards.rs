@@ -146,6 +146,24 @@ impl Mindfrei {
         self.board_view(ui, false);
     }
 
+    /// Öffnet sich daneben ein Bereich, wird die Tafel schmaler: Die ausgewählte Karte rückt mit ins Bild,
+    /// wenn sie vorher zu sehen war.
+    pub(super) fn hold_card(&mut self, ui: &Ui, id: NodeId, at: Rect) {
+        if id != self.s.sel || self.paper.is_some() || self.no_topic() {
+            return;
+        }
+        let window = ui.clip_rect();
+        let seen = window.expand(1.0).contains_rect(at);
+        if window.width() < self.board.window && self.board.held {
+            if !seen {
+                ui.scroll_to_rect(at.expand(12.0), None);
+            }
+        } else {
+            self.board.held = seen;
+        }
+        self.board.window = window.width();
+    }
+
     pub(super) fn board_view(&mut self, ui: &mut Ui, brainstorm: bool) {
         let t = self.theme().clone();
         let k = Tok::of(&t);
@@ -292,6 +310,7 @@ impl Mindfrei {
                                 ui.scroll_to_rect(hr.expand(20.0), None);
                                 self.center_on = None;
                             }
+                            self.hold_card(ui, c, hr);
                             let editing_head = self.board.edit.as_ref().is_some_and(|e| e.0 == c);
                             if !editing_head {
                                 // ausgewählte Spalte getönt, wie eine Zeile der Gliederung

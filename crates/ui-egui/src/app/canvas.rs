@@ -129,7 +129,7 @@ impl Mindfrei {
             } else if fit >= 0.35 || whole {
                 self.zoom = fit.min(max);
                 self.pan = -b.center().to_vec2() * self.zoom;
-            } else {
+            } else if opened || !self.keep_place(area, &layout) {
                 // Große Map: lesbar bleiben und das zentrale Thema zeigen
                 self.zoom = 0.75;
                 let (cx, cy) = layout.get(root).map(|p| p.rect.center()).unwrap_or((0.0, 0.0));

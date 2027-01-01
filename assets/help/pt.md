@@ -307,7 +307,7 @@ Na janela **Fonte** (seta pequena no grupo **Fonte**), **Sublinhado** oferece, a
 
 ## Relação
 
-**Inserir › Relação** desenha uma seta do tópico selecionado para outro: depois clique no tópico de destino. Relações ligam tópicos através dos ramos. Uma relação pode ter um rótulo que você pode mover. Um clique na linha a seleciona; então você muda a cor, o tipo de traço e as pontas de seta ou a exclui com `Delete`. Se uma linha cobrir texto, coloque-a atrás dos tópicos com **Formato da linha › Enviar para trás** ou com um clique direito na linha; **Trazer para a frente** a traz de volta. Se uma ponta estiver recolhida, a linha vai até o tópico superior visível; ali ela não pode ser curvada. A legenda procura sozinha um trecho livre da linha; depois de movida, ela fica ali. As relações retas e em ângulo desviam sozinhas dos tópicos. Um clique duplo na linha abre à direita o seu rótulo para edição. Em **Formato de linha › Traçado** define o lado onde a linha se liga, escolhe um salto nos cruzamentos (arco ou intervalo) e coloca pontos de passagem que arrasta com o rato; com o botão direito na linha adiciona ou remove pontos. No Word e no Excel, as relações aparecem no tópico de onde partem e levam ao outro com um clique.
+**Inserir › Relação** desenha uma seta do tópico selecionado para outro: depois clique no tópico de destino. Relações ligam tópicos através dos ramos. Uma relação pode ter um rótulo que você pode mover. Um clique na linha a seleciona; então você muda a cor, o tipo de traço e as pontas de seta ou a exclui com `Delete`. Se uma linha cobrir texto, coloque-a atrás dos tópicos com **Formato da linha › Enviar para trás** ou com um clique direito na linha; **Trazer para a frente** a traz de volta. Se uma ponta estiver recolhida, a linha vai até o tópico superior visível; ali ela não pode ser curvada. A legenda procura sozinha um trecho livre da linha; depois de movida, ela fica ali. As relações retas e em ângulo desviam sozinhas dos tópicos. Um clique duplo na linha abre à direita o seu rótulo para edição. Em **Formato da linha › Traçado** define o lado onde a linha se liga, escolhe um salto nos cruzamentos (arco ou intervalo) e coloca pontos de passagem que arrasta com o rato; com o botão direito na linha adiciona ou remove pontos. No Word e no Excel, as relações aparecem no tópico de onde partem e levam ao outro com um clique.
 
 ## Curvar linhas
 
@@ -449,7 +449,7 @@ A seta pequena no canto inferior direito do grupo **Mostrar** (guia **Exibir**) 
 - **Espaçamento** e **Linhas principais:** largura da grade em milímetros e quais linhas são mais fortes. A grade mantém exatamente esse espaçamento em qualquer nível de zoom; ao afastar muito a visualização, linhas e pontos densos demais somem aos poucos.
 - **Cor** e **Opacidade:** conforme o papel ou cor própria. Se quiser, a grade também aparece na impressão, no PDF e em imagens.
 - **Alinhar à grade:** tópicos movidos livremente encaixam ao arrastar. Ctrl ou ⌘ ao arrastar suspende.
-- **Alinhar agora:** coloca os tópicos selecionados ou o mapa inteiro na grade. O botão de padrão usa esta grade em todos os novos mapas; o de redefinir restaura os valores originais.
+- **Alinhar agora:** coloca os tópicos selecionados ou o mapa inteiro na grade. **Definir como padrão** usa esta grade em todos os novos mapas; **Redefinir** restaura os valores originais.
 
 # Modos de exibição: esquema, Gantt, brainstorming, Kanban {#ansichten}
 
@@ -537,7 +537,7 @@ Para documentação técnica, cada folha pode ter um **carimbo** e uma **moldura
 
 **Inserir › Cabeçalho e rodapé › Carimbo** o exibe. Para editá-lo, clique duas vezes no carimbo; aparece a guia **Carimbo**. `Esc` ou um clique ao lado do carimbo volta ao mapa.
 
-Se a área de trabalho ainda não tem folha e o mapa não cabe em uma, ele é reduzido para uma única folha. Para várias folhas em tamanho original, desative **Reduzir a uma folha** no menu de escala da guia do papel. Durante o trabalho, só o mapa mental mostra a folha, não Gantt, a estrutura nem Kanban.
+Se a área de trabalho ainda não tem folha e o mapa não cabe em uma, ele é reduzido para uma única folha. Para várias folhas em tamanho original, desative **Ajustar a uma página** no menu de escala da guia do papel. Durante o trabalho, só o mapa mental mostra a folha, não Gantt, a estrutura nem Kanban.
 
 ## Campos
 
@@ -601,7 +601,7 @@ Cada mapa tem sua própria janela: **Novo** e **Abrir** mantêm o atual aberto. 
 
 - `⌘S` salva, `⇧⌘S` (ou **Salvar como**) salva com outro nome ou em outro formato.
 - **Arquivo › Salvar como** mostra à esquerda os locais (pastas recentes, Documentos, Área de Trabalho, pastas na nuvem) e à direita o nome, o tipo de arquivo e o conteúdo da pasta. **Nova pasta** cria uma pasta, **Procurar …** abre a caixa de arquivos do sistema. Um tipo diferente de mapa mental cria uma cópia; o mapa mental continua aberto.
-- O Mindfrei salva novos mapas mentais em **Documentos**. Você pode escolher outra pasta nas configurações, na página de salvamento e recuperação.
+- O Mindfrei salva novos mapas mentais em **Documentos**. Você pode escolher outra pasta em **Configurações › Salvar**.
 - O Mindfrei salva com segurança: primeiro em um arquivo temporário, que depois substitui o anterior. Uma falha durante o salvamento nunca destrói o arquivo. Se uma unidade de rede não permitir a substituição, o Mindfrei grava diretamente no arquivo e guarda enquanto isso a versão antiga no seu computador.
 - Com o **Salvamento automático** na barra de título, cada alteração é salva imediatamente. Se o arquivo foi movido, renomeado ou excluído nesse meio-tempo, o Mindfrei pergunta em vez de recriá-lo no lugar antigo.
 - A **cópia de recuperação** é criada a cada poucos segundos (o intervalo fica nas configurações). Após uma falha, o Mindfrei oferece restaurar o trabalho na próxima inicialização.

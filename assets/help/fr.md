@@ -307,7 +307,7 @@ Dans la fenêtre **Police** (petite flèche du groupe **Police**), **Soulignemen
 
 ## Relation
 
-**Insertion › Relation** trace une flèche du sujet sélectionné vers un autre : cliquez ensuite sur le sujet cible. Les relations relient des sujets à travers les branches. Une relation peut porter une étiquette déplaçable. Un clic sur la ligne la sélectionne ; vous changez alors sa couleur, son tracé et ses pointes de flèche, ou la supprimez avec `Suppr`. Si une ligne masque du texte, placez-la derrière les sujets avec **Format de la ligne › Mettre à l'arrière-plan** ou par un clic droit sur la ligne ; **Mettre au premier plan** la ramène devant. Si une extrémité est repliée, la ligne mène au sujet parent visible ; elle ne peut pas y être courbée. Le libellé cherche de lui-même un endroit libre sur la ligne ; une fois déplacé, il y reste. Les relations droites et coudées évitent les sujets d’elles-mêmes. Un double-clic sur la ligne ouvre à droite son étiquette pour la modifier. Avec **Format de ligne › Tracé**, vous fixez le côté d’attache de la ligne, choisissez un saut aux croisements (arc ou coupure) et placez des points de passage que vous déplacez avec la souris ; un clic droit sur la ligne permet d’en ajouter ou d’en supprimer. Dans Word et Excel, les relations figurent au sujet dont elles partent et mènent à l’autre d’un clic.
+**Insertion › Relation** trace une flèche du sujet sélectionné vers un autre : cliquez ensuite sur le sujet cible. Les relations relient des sujets à travers les branches. Une relation peut porter une étiquette déplaçable. Un clic sur la ligne la sélectionne ; vous changez alors sa couleur, son tracé et ses pointes de flèche, ou la supprimez avec `Suppr`. Si une ligne masque du texte, placez-la derrière les sujets avec **Format de la ligne › Mettre à l'arrière-plan** ou par un clic droit sur la ligne ; **Mettre au premier plan** la ramène devant. Si une extrémité est repliée, la ligne mène au sujet parent visible ; elle ne peut pas y être courbée. Le libellé cherche de lui-même un endroit libre sur la ligne ; une fois déplacé, il y reste. Les relations droites et coudées évitent les sujets d’elles-mêmes. Un double-clic sur la ligne ouvre à droite son étiquette pour la modifier. Avec **Format de la ligne › Tracé**, vous fixez le côté d’attache de la ligne, choisissez un saut aux croisements (arc ou coupure) et placez des points de passage que vous déplacez avec la souris ; un clic droit sur la ligne permet d’en ajouter ou d’en supprimer. Dans Word et Excel, les relations figurent au sujet dont elles partent et mènent à l’autre d’un clic.
 
 ## Courber les lignes
 
@@ -449,7 +449,7 @@ La petite flèche en bas à droite du groupe **Afficher** (onglet **Affichage**)
 - **Espacement** et **Lignes principales :** pas de la grille en millimètres et lignes plus marquées. La grille garde exactement ce pas à tous les niveaux de zoom ; en zoom arrière très poussé, les lignes et points trop serrés s’estompent.
 - **Couleur** et **Opacité :** assortie au papier ou personnalisée. Au choix, la grille apparaît aussi à l’impression, en PDF et dans les images.
 - **Aligner sur la grille :** les sujets déplacés librement s’alignent pendant le déplacement. Ctrl ou ⌘ le suspend.
-- **Aligner maintenant :** place les sujets sélectionnés ou toute la carte sur la grille. Le bouton de valeur par défaut applique cette grille à toutes les nouvelles cartes ; celui de réinitialisation rétablit les valeurs d’origine.
+- **Aligner maintenant :** place les sujets sélectionnés ou toute la carte sur la grille. **Définir par défaut** applique cette grille à toutes les nouvelles cartes ; **Réinitialiser** rétablit les valeurs d’origine.
 
 # Vues : plan, Gantt, brainstorming, Kanban {#ansichten}
 
@@ -537,7 +537,7 @@ Pour la documentation technique, chaque feuille peut porter un **cartouche** et 
 
 **Insertion › En-tête et pied de page › Cartouche** l’affiche. Pour le modifier, double-cliquez sur le cartouche ; l’onglet **Cartouche** apparaît. `Esc` ou un clic à côté du cartouche ramène à la carte.
 
-Si l’espace de travail n’a pas encore de feuille et que la carte ne tient pas sur une seule, elle est réduite à une feuille. Pour plusieurs feuilles en taille réelle, désactivez **Réduire à une feuille** dans le menu d’échelle de l’onglet du papier. Pendant le travail, seule la carte mentale affiche la feuille, pas Gantt, le plan ni Kanban.
+Si l’espace de travail n’a pas encore de feuille et que la carte ne tient pas sur une seule, elle est réduite à une feuille. Pour plusieurs feuilles en taille réelle, désactivez **Ajuster à une page** dans le menu d’échelle de l’onglet du papier. Pendant le travail, seule la carte mentale affiche la feuille, pas Gantt, le plan ni Kanban.
 
 ## Champs
 
@@ -601,7 +601,7 @@ Chaque carte a sa propre fenêtre : **Nouveau** et **Ouvrir** laissent la carte 
 
 - `⌘S` enregistre, `⇧⌘S` (ou **Enregistrer sous**) enregistre sous un autre nom ou dans un autre format.
 - **Fichier › Enregistrer sous** montre à gauche les emplacements (dossiers récents, Documents, Bureau, dossiers cloud) et à droite le nom, le type de fichier et le contenu du dossier. **Nouveau dossier** crée un dossier, **Parcourir …** ouvre la boîte de dialogue de fichiers du système. Un autre type de fichier que la carte mentale crée une copie ; la carte mentale reste ouverte.
-- Mindfrei enregistre les nouvelles cartes mentales dans **Documents**. Vous pouvez choisir un autre dossier dans les paramètres, à la page consacrée à l’enregistrement et à la récupération.
+- Mindfrei enregistre les nouvelles cartes mentales dans **Documents**. Vous pouvez choisir un autre dossier sous **Paramètres › Enregistrer**.
 - Mindfrei enregistre en toute sécurité : d’abord dans un fichier temporaire, qui remplace ensuite l’ancien. Un plantage pendant l’enregistrement ne détruit jamais le fichier. Si un lecteur réseau n’autorise pas le remplacement, Mindfrei écrit directement dans le fichier et garde entre-temps l’ancienne version sur votre ordinateur.
 - Avec **Enregistrement auto** dans la barre de titre, chaque modification est enregistrée immédiatement. Si le fichier a été déplacé, renommé ou supprimé entre-temps, Mindfrei pose la question au lieu de le recréer à l’ancien emplacement.
 - La **sauvegarde de secours** est créée toutes les quelques secondes (intervalle dans les paramètres). Après un plantage, Mindfrei propose de restaurer votre travail au prochain démarrage.

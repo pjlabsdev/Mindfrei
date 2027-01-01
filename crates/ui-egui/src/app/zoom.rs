@@ -50,6 +50,24 @@ impl Mindfrei {
         }
     }
 
+    /// Die Map passt nicht lesbar ins Fenster, und ihre Anordnung ist neu: Der ausgewählte Punkt bleibt wie
+    /// die Schreibmarke in Word, wo er war, oder kommt ins Bild. `false`: Er ist nicht zu sehen.
+    pub(super) fn keep_place(&mut self, area: Rect, layout: &Layout) -> bool {
+        let Some(now) = (!self.no_topic()).then(|| layout.get(self.s.sel)).flatten() else { return false };
+        let spot = |p: &mindfrei_core::layout::Placed| {
+            let (x, y) = p.rect.center();
+            vec2(x, y)
+        };
+        let was = self.last_layout.as_ref().and_then(|l| l.get(self.s.sel)).map(|p| spot(p) * self.zoom + self.pan);
+        let seen = was.filter(|&at| area.shrink(60.0).contains(area.center() + at));
+        // so klein ist nichts zu lesen
+        if self.zoom < 0.35 {
+            self.zoom = 0.75;
+        }
+        self.pan = seen.unwrap_or_default() - spot(now) * self.zoom;
+        true
+    }
+
     /// Kleinster und größter Zoom der gezeigten Ansicht.
     pub(super) fn zoom_range(&self) -> std::ops::RangeInclusive<f32> {
         if self.view == View::Gantt {

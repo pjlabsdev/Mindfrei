@@ -449,7 +449,7 @@ La flecha pequeña de la parte inferior derecha del grupo **Mostrar** (pestaña 
 - **Separación** y **Líneas principales:** ancho de la cuadrícula en milímetros y qué líneas se destacan. La cuadrícula mantiene exactamente esta separación en cualquier nivel de zoom; al alejar mucho la vista, las líneas y los puntos demasiado densos se atenúan hasta desaparecer.
 - **Color** y **Opacidad:** según el papel o color propio. Si lo desea, la cuadrícula aparece también al imprimir, en PDF e imágenes.
 - **Ajustar a la cuadrícula:** los temas movidos libremente se ajustan al arrastrar. Ctrl o ⌘ al arrastrar lo suspende.
-- **Alinear ahora:** coloca los temas seleccionados o todo el mapa en la cuadrícula. El botón de valor predeterminado usa esta cuadrícula en todos los mapas nuevos; el de restablecer recupera los valores originales.
+- **Alinear ahora:** coloca los temas seleccionados o todo el mapa en la cuadrícula. **Establecer como predeterminada** usa esta cuadrícula en todos los mapas nuevos; **Restablecer** recupera los valores originales.
 
 # Vistas: esquema, Gantt, lluvia de ideas, Kanban {#ansichten}
 
@@ -537,7 +537,7 @@ Para documentación técnica, cada hoja puede llevar un **cajetín** y un **marc
 
 **Insertar › Encabezado y pie de página › Cajetín** lo muestra. Para editarlo, haga doble clic en el cajetín; aparece la pestaña **Cajetín**. `Esc` o un clic junto al cajetín le devuelve al mapa.
 
-Si el área de trabajo aún no tiene hoja y el mapa no cabe en una, se reduce a una sola hoja. Para obtener varias hojas en tamaño original, desactive **Reducir a una hoja** en el menú de escala de la pestaña del papel. Al trabajar, solo el mapa mental muestra la hoja, no Gantt, el esquema ni Kanban.
+Si el área de trabajo aún no tiene hoja y el mapa no cabe en una, se reduce a una sola hoja. Para obtener varias hojas en tamaño original, desactive **Ajustar a una página** en el menú de escala de la pestaña del papel. Al trabajar, solo el mapa mental muestra la hoja, no Gantt, el esquema ni Kanban.
 
 ## Campos
 
@@ -601,7 +601,7 @@ Cada mapa tiene su propia ventana: **Nuevo** y **Abrir** dejan abierto el actual
 
 - `⌘S` guarda, `⇧⌘S` (o **Guardar como**) guarda con otro nombre o en otro formato.
 - **Archivo › Guardar como** muestra a la izquierda las ubicaciones (carpetas recientes, Documentos, Escritorio, carpetas en la nube) y a la derecha el nombre, el tipo de archivo y el contenido de la carpeta. **Nueva carpeta** crea una carpeta, **Examinar …** abre el cuadro de archivos del sistema. Con un tipo distinto de mapa mental se crea una copia; el mapa mental sigue abierto.
-- Mindfrei guarda los mapas mentales nuevos en **Documentos**. Puede elegir otra carpeta en **Configuración**, en la página de guardado y recuperación.
+- Mindfrei guarda los mapas mentales nuevos en **Documentos**. Puede elegir otra carpeta en **Configuración › Guardar**.
 - Mindfrei guarda de forma segura: primero en un archivo temporal que luego sustituye al anterior. Un fallo al guardar nunca destruye el archivo. Si una unidad de red no permite sustituirlo, Mindfrei escribe directamente en el archivo y conserva mientras tanto la versión anterior en su equipo.
 - Con **Autoguardado** en la barra de título cada cambio se guarda de inmediato. Si el archivo se ha movido, renombrado o eliminado mientras tanto, Mindfrei pregunta en lugar de crearlo de nuevo en el sitio anterior.
 - La **copia de recuperación** se crea cada pocos segundos (el intervalo está en la configuración). Tras un fallo, Mindfrei ofrece recuperar el trabajo en el siguiente inicio.

@@ -409,3 +409,20 @@ fn cancel_leaves_everything() {
     let failed = failed.into_inner().unwrap();
     assert!(failed.is_empty(), "{}", failed.join("\n"));
 }
+
+/// Große Schaltflächen trennen ihr Wort. Vorgelesen wird es ganz, in jedem Register.
+#[test]
+fn split_words_are_spoken_whole() {
+    let mut seen = 0;
+    for tab in crate::app::buttons::all_tabs() {
+        let mut p = crate::app::buttons::Probe::new(tab);
+        p.still();
+        p.ctx.enable_accesskit();
+        p.frames(vec![], 2);
+        for n in p.tree.iter().flat_map(|t| t.nodes.iter().filter_map(|n| n.1.label())) {
+            seen += 1;
+            assert!(!n.replace("- und ", "").contains("- "), "Register {tab}: „{n}“");
+        }
+    }
+    assert!(seen > 500, "nur {seen} Namen");
+}

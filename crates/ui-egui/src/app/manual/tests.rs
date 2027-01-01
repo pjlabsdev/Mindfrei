@@ -105,7 +105,6 @@ fn window_shows_chapters_search_and_jumps() {
     assert_eq!(app.manual.chapter, "ansichten");
 }
 
-
 #[test]
 fn f1_in_file_area_and_escape_closes_the_manual_first() {
     let ctx = egui::Context::default();
@@ -133,4 +132,57 @@ fn search_finds_entries_of_the_shortcut_table() {
     let list = super::content::parse(super::content::source("de"));
     let hits = search(&list, "Gleiche Ebene auswählen");
     assert!(hits.iter().any(|h| list[h.chapter].id == "tasten"));
+}
+
+/// Alle Wege wie „Ansicht › Makros“ aus einer Hilfe.
+fn ways(code: &str) -> Vec<Vec<String>> {
+    let bold = source(code).lines().flat_map(|l| l.split("**").skip(1).step_by(2));
+    bold.filter(|b| b.contains(" › ") && b.chars().count() < 90).map(|b| b.split(" › ").map(plain).collect()).collect()
+}
+
+/// Eine Beschriftung ohne Trennstelle, Zeilenwechsel, Punkte und Doppelpunkt am Ende.
+fn plain(s: &str) -> String {
+    s.replace("-\n", "").replace('\n', " ").trim_end_matches(|c: char| "…:".contains(c) || c.is_whitespace()).trim().to_string()
+}
+
+/// Jeder Weg, den die Hilfe nennt, heißt dort wie in der Oberfläche, in jeder Sprache.
+#[test]
+fn ways_in_the_manual_are_named_as_in_the_window() {
+    let mut wrong = vec![];
+    for l in crate::i18n::languages() {
+        // die Schlüssel sind die deutschen Texte
+        let names: std::collections::HashSet<String> = if l.code == "de" { include_str!("../../../../../assets/i18n/en.tsv").lines().filter_map(|l| l.split('\t').next()).map(|k| plain(&k.replace("\\n", "\n"))).collect() } else { l.values().iter().map(|v| plain(v)).collect() };
+        for way in ways(l.code) {
+            // x² steht so auf der Schaltfläche, in jeder Sprache
+            wrong.extend(way.iter().filter(|p| *p != "x²" && !names.contains(*p)).map(|p| format!("{}: „{p}“ in {way:?}", l.code)));
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+/// Was die Hilfe in einem Register nennt, steht dort auch.
+#[test]
+fn ways_in_the_manual_lead_to_something() {
+    let ways = ways("de");
+    let (mut seen, mut missing) = (0, vec![]);
+    for tab in crate::app::buttons::all_tabs() {
+        let here: Vec<_> = ways.iter().filter(|w| w[0] == crate::app::ribbon::tab_label(tab)).collect();
+        if here.is_empty() {
+            continue;
+        }
+        let mut p = crate::app::buttons::Probe::new(tab);
+        p.still();
+        p.ctx.enable_accesskit();
+        let (_, texts) = p.frames(vec![], 2);
+        let tree = p.tree.iter().flat_map(|t| t.nodes.iter().filter_map(|n| n.1.label().map(String::from)));
+        let shown: Vec<String> = texts.iter().map(|t| plain(&t.1)).chain(tree.map(|t| plain(&t))).collect();
+        for w in here {
+            seen += 1;
+            if !shown.iter().any(|s| s.contains(&w[1])) {
+                missing.push(w);
+            }
+        }
+    }
+    assert!(seen > 30, "nur {seen} Wege geprüft");
+    assert!(missing.is_empty(), "nicht im Register: {missing:?}");
 }
