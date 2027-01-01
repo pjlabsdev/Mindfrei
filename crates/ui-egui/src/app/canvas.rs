@@ -631,12 +631,7 @@ impl Mindfrei {
                 }
                 match node {
                     Some(id) => {
-                        if id != self.s.sel && !self.multi.contains(&id) {
-                            self.multi.clear();
-                            self.s.sel = id;
-                        }
-                        self.deselected = None;
-                        self.sel_arrow = None;
+                        self.select_for_menu(id);
                         self.ctx_on_node = true;
                     }
                     None => self.ctx_on_node = false,

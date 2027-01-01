@@ -571,3 +571,26 @@ fn a_command_leads_out_of_the_title_block() {
         assert!(p.app.tb_tools, "{id}");
     }
 }
+
+/// Rechtsklick auf einen von mehreren markierten Punkten: Alle bleiben markiert, und was nur einen Punkt
+/// betrifft (Notiz, Kommentar, Link), gilt dem angeklickten.
+#[test]
+fn a_right_click_keeps_the_marks_and_means_the_clicked_topic() {
+    for view in ["view.map", "view.outline", "view.gantt", "view.kanban", "view.brainstorm"] {
+        let mut p = Probe::new(0);
+        for i in [3, 4] {
+            p.app.s.map.nodes[i].set_attr("Start", Some("2026-01-05"));
+            p.app.s.map.nodes[i].set_attr("Ende", Some("2026-01-15"));
+        }
+        p.app.run(view);
+        choose(&mut p, &[3, 4, 5]);
+        p.still();
+        crate::app::surfaces::right_click(&mut p, "A2");
+        assert!(egui::Popup::is_any_open(&p.ctx), "{view}: Menü");
+        assert_eq!((p.app.s.sel, p.app.targets()), (4, vec![4, 3, 5]), "{view}");
+        // auf einem anderen Punkt gilt nur er
+        p.frames(vec![key(Key::Escape)], 4);
+        crate::app::surfaces::right_click(&mut p, "Ast B");
+        assert_eq!(p.app.targets(), [2], "{view}");
+    }
+}
