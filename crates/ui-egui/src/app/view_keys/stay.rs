@@ -58,6 +58,9 @@ impl Mindfrei {
             if !self.fit_next && (self.view == View::Outline || self.s.sel != on_map) {
                 self.center_on = Some(self.s.sel);
             }
+        } else if was != self.view && !self.fit_next && !self.no_topic() && self.topics_shown().contains(&self.s.sel) {
+            // Gantt und Tafel rollen wie die Gliederung zum ausgewählten Punkt
+            self.center_on = Some(self.s.sel);
         }
         if self.view == View::Map {
             self.last_view.1 = self.s.sel;

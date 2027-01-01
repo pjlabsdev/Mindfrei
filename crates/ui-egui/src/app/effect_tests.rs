@@ -489,3 +489,54 @@ fn the_chosen_card_stays_in_view_beside_a_pane() {
         assert!(p.app.board.held, "{view} neben {pane}");
     }
 }
+
+/// Wer die Ansicht wechselt, sieht dort den ausgewählten Punkt und nicht den Anfang.
+#[test]
+fn another_view_opens_at_the_chosen_topic() {
+    for view in ["view.gantt", "view.kanban", "view.brainstorm"] {
+        for from in ["view.map", "view.outline"] {
+            let mut p = Probe::new(0);
+            far_away(&mut p);
+            let m = &mut p.app.s.map;
+            for i in m.preorder() {
+                m.nodes[i].set_attr("Start", Some("2026-01-05"));
+                m.nodes[i].set_attr("Ende", Some("2026-01-09"));
+            }
+            let at = m.nodes[m.nodes[m.root].children[25]].children[1];
+            m.nodes[at].text = "Quarzuhr".into();
+            p.app.run(from);
+            p.still();
+            p.app.go_to(at);
+            p.still();
+            p.app.run(view);
+            p.still();
+            let seen = match view {
+                // links neben dem Plan stehen die Namen
+                "view.gantt" => p.frames(vec![], 1).1.iter().any(|(r, t)| t == "Quarzuhr" && r.left() < 300.0 && r.top() > 150.0 && r.bottom() < p.size.y),
+                _ => p.app.board.held,
+            };
+            assert!(seen, "{from}, dann {view}");
+        }
+    }
+}
+
+/// Weggeblättert und zurück: In jeder Ansicht ist derselbe Punkt ausgewählt wie vorher.
+#[test]
+fn a_page_keeps_its_chosen_topic_in_every_view() {
+    for view in ["view.map", "view.outline", "view.gantt", "view.kanban", "view.brainstorm"] {
+        let mut p = Probe::new(0);
+        p.app.exec("page.add", json!({"copy": true}));
+        p.app.exec("page.switch", json!({"index": 0}));
+        p.app.run(view);
+        p.still();
+        // im Gantt-Plan steht nur, was einen Termin hat
+        p.app.go_to(5);
+        p.still();
+        for id in ["page.next", "page.prev"] {
+            p.app.run(id);
+            p.still();
+        }
+        assert_eq!((p.app.s.map.page_index, p.app.s.sel), (0, 5), "{view}");
+        assert!(p.app.center_on.is_none(), "{view}: der Punkt ist zu sehen");
+    }
+}

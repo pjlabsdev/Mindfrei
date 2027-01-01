@@ -126,11 +126,11 @@ impl Mindfrei {
             let (pages, document) = (std::mem::take(&mut self.returning.pages), self.document);
             self.after_page_change();
             self.returning.pages = pages;
+            self.view = view;
             self.restore_page();
             if cmd == "page.switch" {
                 self.same_document(document);
             }
-            self.view = view;
             (self.link_pick, self.painter_from, self.painter_sticky, self.format_clip) = held;
             self.board = Board::default();
         }
