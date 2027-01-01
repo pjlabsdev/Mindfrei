@@ -11,35 +11,68 @@ const SIZES: [Vec2; 2] = [vec2(760.0, 500.0), vec2(1024.0, 650.0)];
 /// Flächen, die breiter sind und seitwärts rollen
 const SIDEWAYS: [&str; 5] = ["Kanban", "Brainstorming", "Gantt", "Felder des Schriftkopfs", "Normblätter"];
 
-/// Anklickbares mit seiner Fläche und dem Teil davon, der zu sehen ist.
+/// Anklickbares, auch gerade gesperrtes, mit seiner Fläche und dem Teil davon, der zu sehen ist.
 fn clickable(p: &Probe) -> Vec<(Rect, Rect)> {
     // im Datei-Bereich liegt die Arbeitsfläche nicht darunter
     let canvas = p.app.canvas_rect.filter(|_| p.app.backstage.is_none()).unwrap_or(Rect::NOTHING);
     p.ctx.viewport(|v| {
         let all = v.prev_pass.widgets.layers().flat_map(|(layer, ws)| ws.iter().map(move |w| (layer, w)));
-        all.filter(|(_, w)| w.enabled && w.visible && w.sense.senses_click() && w.rect.width() < 600.0)
+        all.filter(|(_, w)| w.visible && w.sense.senses_click() && w.rect.width() < 600.0)
             .filter(|(l, w)| l.order != egui::Order::Background || !canvas.contains(w.rect.left_center()))
             .map(|(_, w)| (w.rect, w.interact_rect))
             .collect()
     })
 }
 
-#[test]
-fn nothing_sticks_out_of_narrow_windows() {
-    let mut bad = Vec::new();
-    // Menüs stehen schon, wenn das Fenster hier schrumpft; ihre Lage bestimmt egui
-    for (name, setup) in surfaces::SURFACES.iter().filter(|(n, _)| !SIDEWAYS.contains(n) && !n.starts_with("Rechtsklick") && !n.starts_with("Menü")) {
-        let mut p = surfaces::start(*setup);
-        for size in SIZES {
-            p.size = size;
-            p.frames(vec![], 4);
-            for (r, seen) in clickable(&p) {
-                if r.right() > seen.right().min(size.x) + 1.0 || r.left() < -1.0 {
-                    bad.push(format!("{name} {size:?}: {r:?}"));
+/// Text, der am rechten Rand seiner Fläche ohne „…“ abgeschnitten ist.
+fn cut_off(p: &Probe) -> Vec<String> {
+    fn walk(s: &egui::Shape, clip: Rect, out: &mut Vec<String>) {
+        match s {
+            egui::Shape::Vec(v) => v.iter().for_each(|s| walk(s, clip, out)),
+            egui::Shape::Text(t) => {
+                let (r, text) = (t.visual_bounding_rect(), t.galley.text());
+                let seen = r.intersect(clip);
+                if !text.trim().is_empty() && seen.width() > 3.0 && seen.height() > 6.0 && r.right() > clip.right() + 2.0 {
+                    out.push(format!("{text:?} {r:?} in {clip:?}"));
                 }
             }
+            _ => {}
         }
     }
+    let canvas = p.app.canvas_rect.filter(|_| p.app.backstage.is_none()).unwrap_or(Rect::NOTHING);
+    let mut out = Vec::new();
+    for s in p.shapes.iter().filter(|s| !canvas.expand(1.0).contains_rect(s.clip_rect)) {
+        walk(&s.shape, s.clip_rect.intersect(Rect::from_min_size(Pos2::ZERO, p.size)), &mut out);
+    }
+    out
+}
+
+/// In jeder Sprache: Die Wörter sind verschieden lang.
+#[test]
+fn nothing_sticks_out_of_narrow_windows() {
+    // Menüs stehen schon, wenn das Fenster hier schrumpft; ihre Lage bestimmt egui
+    let list = surfaces::SURFACES.iter().filter(|(n, _)| !SIDEWAYS.contains(n) && !n.starts_with("Rechtsklick") && !n.starts_with("Menü"));
+    let jobs: Vec<_> = list.flat_map(|s| crate::i18n::languages().iter().map(move |l| (s, l.code))).collect();
+    let bad = super::buttons::each(&jobs, |&((name, setup), lang)| {
+        let mut bad = Vec::new();
+        let mut p = surfaces::start(*setup);
+        crate::i18n::set(Some(lang));
+        for size in SIZES {
+            p.size = size;
+            let (_, texts) = p.frames(vec![], 4);
+            for (r, seen) in clickable(&p) {
+                if r.right() > seen.right().min(size.x) + 1.0 || r.left() < -1.0 {
+                    let text: Vec<_> = texts.iter().filter(|(t, _)| r.intersects(*t)).map(|(_, t)| t).collect();
+                    bad.push(format!("{lang} {name} {size:?}: {r:?} {text:?}"));
+                }
+            }
+            // das Protokoll rollt seitwärts
+            if *name != "Protokoll" {
+                bad.extend(cut_off(&p).into_iter().map(|t| format!("{lang} {name} {size:?}: abgeschnitten {t}")));
+            }
+        }
+        bad
+    });
     assert!(bad.is_empty(), "{} ragen hinaus:\n{}", bad.len(), bad.join("\n"));
 }
 
@@ -61,15 +94,16 @@ fn the_file_page_shows_every_entry_in_a_low_window() {
 #[test]
 fn title_block_gallery_fits_small_windows() {
     let Some((_, setup)) = surfaces::SURFACES.iter().find(|s| s.0 == "Menü Vorlagen des Schriftkopfs") else { panic!("Fläche fehlt") };
-    for size in SIZES {
+    for (size, lang) in SIZES.into_iter().flat_map(|s| crate::i18n::languages().iter().map(move |l| (s, l.code))) {
         let mut p = Probe::new(0);
+        crate::i18n::set(Some(lang));
         p.size = size;
         p.frames(vec![], 3);
         setup(&mut p);
         let (_, texts) = p.frames(vec![], 3);
-        for t in ["Kompakt", "Aktuelles Normblatt exportieren …"] {
+        for t in ["Kompakt", "Aktuelles Normblatt exportieren …"].map(crate::i18n::tr_dyn) {
             let r = texts.iter().find(|x| x.1 == t).unwrap_or_else(|| panic!("{t} fehlt bei {size:?}")).0;
-            assert!(Rect::from_min_size(Pos2::ZERO, size).contains_rect(r), "{t}: {r:?} bei {size:?}");
+            assert!(Rect::from_min_size(Pos2::ZERO, size).contains_rect(r), "{lang} {t}: {r:?} bei {size:?}");
         }
     }
 }

@@ -329,7 +329,7 @@ fn details(ui: &mut Ui, k: &ribbon::Tok, t: Option<&SheetTemplate>, ps: &crate::
     egui::Grid::new("pj_sheet_props").num_columns(2).spacing(vec2(10.0, 5.0)).show(ui, |ui| {
         for (l, v) in rows {
             ui.label(RichText::new(tr(l)).size(12.0).color(k.dim));
-            ui.label(RichText::new(v).size(12.0).color(k.text));
+            ui.add(egui::Label::new(RichText::new(v).size(12.0).color(k.text)).wrap());
             ui.end_row();
         }
     });

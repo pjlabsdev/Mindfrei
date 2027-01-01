@@ -106,7 +106,7 @@ impl Mindfrei {
                     let cur = spans.get(i).copied().unwrap_or_default();
                     row(ui, tr("Breite"), |ui| {
                         let name = SPANS.iter().find(|s| s.0 == cur.span).map_or_else(|| format!("{}/12", cur.span), |s| tr(s.1).to_string());
-                        crate::app::syslook::combo("pj_tb_insp_span").selected_text(name).show_ui(ui, |ui| {
+                        crate::app::syslook::combo("pj_tb_insp_span").truncate().selected_text(name).show_ui(ui, |ui| {
                             for (s, label) in SPANS {
                                 if ui.selectable_label(cur.span == s, tr(label)).clicked() && cur.span != s {
                                     self.exec("style.paper", json!({"titleBlock": {"set": {"index": i, "span": s}}}));
@@ -174,7 +174,7 @@ impl Mindfrei {
         section(ui, "Position", Sec::open(), |ui| {
             row(ui, tr("Ecke"), |ui| {
                 let cname = Corner::ALL.iter().find(|c| c.0 == tb.corner).map_or("", |c| c.2);
-                crate::app::syslook::combo("pj_tb_insp_corner").selected_text(tr(cname)).show_ui(ui, |ui| {
+                crate::app::syslook::combo("pj_tb_insp_corner").truncate().selected_text(tr(cname)).show_ui(ui, |ui| {
                     for (c, id, name) in Corner::ALL {
                         if ui.selectable_label(tb.corner == c, tr(name)).clicked() && tb.corner != c {
                             self.exec("style.paper", json!({"titleBlock": {"corner": id}}));
@@ -184,7 +184,7 @@ impl Mindfrei {
             });
             row(ui, tr("Blätter"), |ui| {
                 let pname = TbPages::ALL.iter().find(|c| c.0 == tb.pages).map_or("", |c| c.2);
-                crate::app::syslook::combo("pj_tb_insp_pages").selected_text(tr(pname)).show_ui(ui, |ui| {
+                crate::app::syslook::combo("pj_tb_insp_pages").truncate().selected_text(tr(pname)).show_ui(ui, |ui| {
                     for (pg, id, name) in TbPages::ALL {
                         if ui.selectable_label(tb.pages == pg, tr(name)).clicked() && tb.pages != pg {
                             self.exec("style.paper", json!({"titleBlock": {"pages": id}}));
@@ -208,7 +208,7 @@ impl Mindfrei {
         // Zeichnungsrahmen
         section(ui, "Zeichnungsrahmen", Sec::open(), |ui| {
             row(ui, tr("Art"), |ui| {
-                crate::app::syslook::combo("pj_tb_insp_frame").selected_text(tr(ps.frame.kind.name())).show_ui(ui, |ui| {
+                crate::app::syslook::combo("pj_tb_insp_frame").truncate().selected_text(tr(ps.frame.kind.name())).show_ui(ui, |ui| {
                     for (kind, id, name) in FrameKind::ALL {
                         if ui.selectable_label(ps.frame.kind == kind, tr(name)).clicked() && (ps.frame.kind != kind || !ps.canvas) {
                             self.exec_sheet("style.paper", json!({"frame": id}));

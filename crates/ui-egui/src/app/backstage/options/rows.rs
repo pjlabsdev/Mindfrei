@@ -26,6 +26,28 @@ pub(in crate::app::backstage) fn band(ui: &mut Ui, k: &Tok, title: &str) {
     ui.add_space(4.0);
 }
 
+/// Felder einer Zeile mit einer Schaltfläche dahinter; im schmalen Fenster steht sie darunter.
+/// `true` beim Klick.
+pub(in crate::app::backstage) fn with_button(row: Row, ui: &mut Ui, k: &Tok, label: &str, fields: impl FnOnce(&mut Ui) -> syslook::Gate) -> bool {
+    use syslook::Gated as _;
+    let text = ui.painter().layout_no_wrap(crate::i18n::tr(label).to_string(), egui::TextStyle::Button.resolve(ui.style()), k.text).size().x;
+    let need = LABEL_W + FIELD_W + 32.0 + text + 2.0 * ui.spacing().button_padding.x + INFO_W;
+    if ui.available_width() >= need {
+        return row.show(ui, k, |ui| {
+            let ready = fields(ui);
+            ui.button_if(ready, label).clicked()
+        });
+    }
+    let left = label_width(ui) + 8.0;
+    let ready = row.show(ui, k, fields);
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 0.0;
+        ui.add_space(left);
+        ui.button_if(ready, label).clicked()
+    })
+    .inner
+}
+
 /// Kurze, immer sichtbare Erklärung; Tastenkürzel in der Schreibweise des Systems.
 pub(in crate::app::backstage) fn hint(ui: &mut Ui, k: &Tok, t: &str) {
     ui.vertical(|ui| {
