@@ -201,7 +201,7 @@ impl ColorDlg {
             ui.add_space(6.0);
             crate::app::syslook::field_row(ui, |ui| {
                 ui.label(tr("Hex"));
-                let r = ui.add(egui::TextEdit::singleline(&mut self.hex).desired_width(72.0).char_limit(7));
+                let r = ui.add(egui::TextEdit::singleline(&mut self.hex).desired_width(92.0).char_limit(7));
                 if r.changed() {
                     let typed = self.hex.clone();
                     self.set_hex(&typed);
