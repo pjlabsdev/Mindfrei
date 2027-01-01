@@ -211,14 +211,15 @@ impl Mindfrei {
         }
     }
 
-    /// Rechtsklick: Auf einem ausgewählten Punkt bleibt die ganze Auswahl, sonst gilt nur er.
+    /// Rechtsklick: Auf einem ausgewählten Punkt bleibt die ganze Auswahl, sonst gilt nur er. Was nur
+    /// einen Punkt betrifft (Notiz, Kommentar, Link), gilt immer dem angeklickten.
     pub(super) fn select_for_menu(&mut self, id: NodeId) {
-        if id != self.s.sel && !self.multi.contains(&id) {
+        if self.multi.remove(&id) {
+            self.multi.insert(self.s.sel);
+        } else if id != self.s.sel {
             self.multi.clear();
         }
-        if !self.multi.contains(&id) {
-            self.pick_topic(id);
-        }
+        self.pick_topic(id);
     }
 
     /// Tasten für Text und Aufgaben in Gantt, Kanban und Brainstorming.

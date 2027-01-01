@@ -2,6 +2,14 @@
 
 use super::*;
 
+/// Seite, ausgewählter Punkt und ob gerade in ihm oder einer Zelle geschrieben wird.
+pub(super) struct TbFrom {
+    page: (u32, usize),
+    sel: NodeId,
+    writing: bool,
+    cell: bool,
+}
+
 impl Mindfrei {
     // ---------- Bearbeiten ----------
 
@@ -204,6 +212,20 @@ impl Mindfrei {
         if self.ribbon_tab == ribbon::TB_TAB {
             self.ribbon_tab = 2;
         }
+    }
+
+    /// Ein Befehl führt von den Schriftkopf-Werkzeugen zu einem Punkt oder in eine Tabelle: Dann gilt deren
+    /// Register und Seitenleiste, wie nach einem Klick darauf.
+    pub(super) fn title_block_tick(&mut self) {
+        let now = self.tb_tools.then(|| TbFrom { page: (self.document, self.s.map.page_index), sel: self.s.sel, writing: self.edit.is_some(), cell: self.cell_cursor().is_some() });
+        if let (Some(was), Some(now)) = (&self.tb_from, &now) {
+            if was.page == now.page && (was.sel != now.sel || now.writing && !was.writing || now.cell && !was.cell) {
+                self.close_title_block();
+                self.tb_from = None;
+                return;
+            }
+        }
+        self.tb_from = now;
     }
 
     pub(super) fn start_tb_edit(&mut self, field: usize) {

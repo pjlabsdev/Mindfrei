@@ -540,3 +540,57 @@ fn a_page_keeps_its_chosen_topic_in_every_view() {
         assert!(p.app.center_on.is_none(), "{view}: der Punkt ist zu sehen");
     }
 }
+
+/// Führt ein Befehl vom Schriftkopf zu einem Punkt oder in eine Tabelle, schließen sich die Werkzeuge des
+/// Schriftkopfs wie nach einem Klick dorthin. Was an der Auswahl nichts ändert, lässt sie offen.
+#[test]
+fn a_command_leads_out_of_the_title_block() {
+    use crate::app::ribbon::{TB_TAB, TD_TAB};
+    let open = || {
+        let mut p = Probe::new(0);
+        p.app.go_to(3);
+        p.still();
+        p.app.open_title_block(None);
+        p.still();
+        assert!(p.app.tb_tools && p.app.ribbon_tab == TB_TAB);
+        p
+    };
+    for id in ["node.child", "node.sibling", "node.edit", "edit.duplicate", "node.home", "table.quick.list"] {
+        let mut p = open();
+        p.app.run(id);
+        p.still();
+        assert!(!p.app.tb_tools && p.app.ribbon_tab != TB_TAB, "{id}");
+        if id == "table.quick.list" {
+            assert!(p.app.ribbon_tab == TD_TAB && p.app.cell_cursor().is_some(), "{id}: Tabellenwerkzeuge");
+        }
+    }
+    for id in ["view.zoomIn", "node.bold", "page.add", "edit.undo"] {
+        let mut p = open();
+        p.app.run(id);
+        p.still();
+        assert!(p.app.tb_tools, "{id}");
+    }
+}
+
+/// Rechtsklick auf einen von mehreren markierten Punkten: Alle bleiben markiert, und was nur einen Punkt
+/// betrifft (Notiz, Kommentar, Link), gilt dem angeklickten.
+#[test]
+fn a_right_click_keeps_the_marks_and_means_the_clicked_topic() {
+    for view in ["view.map", "view.outline", "view.gantt", "view.kanban", "view.brainstorm"] {
+        let mut p = Probe::new(0);
+        for i in [3, 4] {
+            p.app.s.map.nodes[i].set_attr("Start", Some("2026-01-05"));
+            p.app.s.map.nodes[i].set_attr("Ende", Some("2026-01-15"));
+        }
+        p.app.run(view);
+        choose(&mut p, &[3, 4, 5]);
+        p.still();
+        crate::app::surfaces::right_click(&mut p, "A2");
+        assert!(egui::Popup::is_any_open(&p.ctx), "{view}: Menü");
+        assert_eq!((p.app.s.sel, p.app.targets()), (4, vec![4, 3, 5]), "{view}");
+        // auf einem anderen Punkt gilt nur er
+        p.frames(vec![key(Key::Escape)], 4);
+        crate::app::surfaces::right_click(&mut p, "Ast B");
+        assert_eq!(p.app.targets(), [2], "{view}");
+    }
+}
