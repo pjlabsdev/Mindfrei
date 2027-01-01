@@ -171,3 +171,74 @@ fn keys_never_reach_the_map_behind_a_window() {
     }
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
+
+/// Was man einstellt und mit „OK“ bestätigt, steht beim nächsten Öffnen genauso da: Ein zweites „OK“
+/// ändert nichts mehr. Zufällige Klicks und Zahlen; mehr davon mit `DLG_COUNT` und `DLG_SEED`.
+#[test]
+fn what_was_set_is_shown_again() {
+    use crate::app::ribbon::{IM_TAB, TD_TAB};
+    let var = |name: &str, or: u64| std::env::var(name).ok().and_then(|v| v.parse().ok()).unwrap_or(or);
+    let windows = [
+        (0, "dialog.fillEffects"), (0, "dialog.font"), (0, "dialog.gantt"), (0, "dialog.ganttBars"), (0, "dialog.mapLook"), (0, "dialog.paragraph"), (0, "dialog.watermark"), (0, "dialog.topic"),
+        (0, "dialog.sums"), (0, "node.formulaEdit"), (0, "node.remindEdit"), (0, "node.valueEdit"), (0, "view.sheetFields"), (TD_TAB, "table.margins"), (TD_TAB, "table.props"), (IM_TAB, "image.cropEdit"),
+    ];
+    let first = var("DLG_SEED", 1);
+    let jobs: Vec<(usize, &str, u64)> = (first..first + var("DLG_COUNT", 3)).flat_map(|s| windows.iter().map(move |&(tab, id)| (tab, id, s))).collect();
+    let key = |key, modifiers| egui::Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers };
+    let runs = std::sync::atomic::AtomicUsize::new(0);
+    let bad = super::buttons::each(&jobs, |&(tab, id, seed)| {
+        let mut p = Probe::new(tab);
+        let mut r = id.bytes().fold(seed, |r, b| r.wrapping_mul(31).wrapping_add(b.into()));
+        let mut next = |n: usize| {
+            r = r.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+            (r >> 33) as usize % n
+        };
+        let open = |p: &mut Probe| {
+            p.app.run(id);
+            p.frames(vec![], 3);
+            p.app.modal_open() && p.shows("OK")
+        };
+        open(&mut p);
+        let mut did = String::new();
+        for _ in 0..2 + next(5) {
+            let texts = p.frames(vec![], 1).1;
+            let all: Vec<_> = p.targets().into_iter().filter(|t| t.layer.order != egui::Order::Background && p.on_top(t)).collect();
+            if all.is_empty() {
+                break;
+            }
+            let at = all[next(all.len())].rect;
+            let name = texts.iter().filter(|(r, _)| at.expand(1.0).contains_rect(*r)).map(|(_, s)| s.as_str()).collect::<Vec<_>>().join(" ");
+            if ["OK", "Abbrechen"].contains(&name.as_str()) {
+                continue;
+            }
+            did += &format!(" › {name} {:?}", at.center());
+            p.click(at.center());
+            p.frames(vec![], 2);
+            if p.ctx.text_edit_focused() && next(2) == 0 {
+                let n = ["7", "12", "3,5", "150", "0", "-4"][next(6)];
+                p.frame(vec![key(Key::A, Modifiers { ctrl: !cfg!(target_os = "macos"), ..Modifiers::COMMAND })]);
+                p.frames(vec![egui::Event::Text(n.into())], 2);
+                did += &format!(" = {n}");
+            }
+        }
+        for _ in 0..2 {
+            if egui::Popup::is_any_open(&p.ctx) {
+                p.frames(vec![key(Key::Escape, Modifiers::NONE)], 3);
+            }
+        }
+        if !p.app.modal_open() || !p.shows("OK") {
+            return vec![];
+        }
+        p.press("OK");
+        // eine Eingabe, die nicht geht, lässt das Fenster offen
+        if p.app.modal_open() || !open(&mut p) {
+            return vec![];
+        }
+        runs.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let before = (p.app.s.map.clone(), p.app.s.undo.len());
+        p.press("OK");
+        if (&p.app.s.map, p.app.s.undo.len()) == (&before.0, before.1) { vec![] } else { vec![format!("{id} (Startwert {seed}){did}")] }
+    });
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+    assert!(runs.into_inner() > jobs.len() / 2, "zu wenige Fenster kamen bis zum zweiten „OK“");
+}
