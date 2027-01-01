@@ -594,3 +594,44 @@ fn a_right_click_keeps_the_marks_and_means_the_clicked_topic() {
         assert_eq!(p.app.targets(), [2], "{view}");
     }
 }
+
+/// Ist nichts oder nur eine Beziehung ausgewählt, ändert keine Taste einen Punkt. Jede Taste mit jeder
+/// Zusatztaste; was zum Auf- und Zuklappen der ganzen Map gehört, darf wirken.
+#[test]
+fn no_key_changes_a_topic_when_none_is_chosen() {
+    let cmd = Modifiers { ctrl: !cfg!(target_os = "macos"), ..Modifiers::COMMAND };
+    let plain = |m: &Map| m.nodes.iter().map(|n| crate::model::Node { folded: false, ..n.clone() }).collect::<Vec<_>>();
+    let all = [Modifiers::NONE, Modifiers::SHIFT, Modifiers::ALT, cmd, cmd | Modifiers::SHIFT, cmd | Modifiers::ALT, Modifiers::SHIFT | Modifiers::ALT, cmd | Modifiers::SHIFT | Modifiers::ALT];
+    let jobs: Vec<(Modifiers, bool)> = all.into_iter().flat_map(|m| [(m, false), (m, true)]).collect();
+    let bad = each(&jobs, |&(modifiers, relation)| {
+        let mut bad = Vec::new();
+        let mut kept: Option<Probe> = None;
+        // F13 bis F35 hat kaum eine Tastatur
+        for &k in Key::ALL.iter().filter(|k| !matches!(k.name().strip_prefix('F').and_then(|n| n.parse().ok()), Some(13..=35))) {
+            let mut p = kept.take().unwrap_or_else(|| {
+                let mut p = Probe::undrawn(0);
+                p.frames(vec![], 3);
+                p.app.deselect();
+                if relation {
+                    p.app.pick_arrow(0);
+                }
+                p.frames(vec![], 2);
+                p
+            });
+            let (before, steps, status) = (plain(&p.app.s.map), p.app.s.undo.len(), p.app.status.clone());
+            p.frames(vec![egui::Event::Key { key: k, physical_key: None, pressed: true, repeat: false, modifiers }], 2);
+            p.frames(vec![egui::Event::Key { key: k, physical_key: None, pressed: false, repeat: false, modifiers }], 1);
+            native::take_requests();
+            // eine neue Mindmap ist ein anderes Dokument
+            if p.app.s.undo.len() > steps && plain(&p.app.s.map) != before {
+                bad.push(format!("{modifiers:?} {k:?}, Beziehung {relation}: {:?}", p.app.s.undo.last().map(|u| &u.0)));
+            }
+            let same = p.app.s.undo.len() == steps && p.app.status == status && p.app.no_topic() && p.app.picked_arrow().is_some() == relation && p.app.view == View::Map;
+            if same && !p.app.modal_open() && p.app.backstage.is_none() && p.app.notice.is_none() && !egui::Popup::is_any_open(&p.ctx) {
+                kept = Some(p);
+            }
+        }
+        bad
+    });
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
