@@ -45,7 +45,7 @@ fn name_drawn(ctx: &egui::Context) {
         }
         let huge = w.rect.width() > screen.width() * 0.5 && w.rect.height() > screen.height() * 0.5;
         let text = if !huge {
-            read.on(&w).join(" ").replace("-\n", "").replace('\n', " ").chars().take(MOST).collect()
+            in_one_line(&read.on(&w)).chars().take(MOST).collect()
         } else if w.layer_id.order == egui::Order::Background {
             crate::i18n::tr("Arbeitsfläche").to_string()
         } else {
@@ -66,6 +66,12 @@ fn name_drawn(ctx: &egui::Context) {
             }
         });
     }
+}
+
+/// Die Zeilen einer Beschriftung hintereinander. Große Schaltflächen trennen ihr Wort und zeichnen jede
+/// Zeile für sich: „Tasten-“ und „kürzel“.
+fn in_one_line(rows: &[String]) -> String {
+    rows.join("\n").replace("-\n", "").replace('\n', " ")
 }
 
 /// So viele Zeichen eines Texts gehören höchstens zum Namen.

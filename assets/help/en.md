@@ -307,7 +307,7 @@ In the **Font** window (small arrow in the **Font** group), **Underline** offers
 
 ## Relationship
 
-**Insert › Relationship** draws an arrow from the selected topic to another one: then click the target topic. Relationships connect topics across branches. A relationship can carry a label that you can move. A click on the line selects it; then you change its color, dash style and arrowheads or delete it with `Delete`. If a line covers text, place it behind the topics with **Line Format › Send to back** or by right-clicking the line; **Bring to front** brings it back. If one end is collapsed, the line leads to the visible parent topic; it cannot be bent there. The label finds a free spot on the line by itself; once you move it, it stays there. Straight and angled relationships keep clear of topics by themselves. Double-click the line to edit its label in the pane on the right. With **Line format › Routing** you fix the side where the line attaches, choose a jump for crossings (arc or gap) and set waypoints that you drag with the mouse; right-click the line to add or remove waypoints. In Word and Excel, relationships are listed at the topic they start from and lead to the other one with a click.
+**Insert › Relationship** draws an arrow from the selected topic to another one: then click the target topic. Relationships connect topics across branches. A relationship can carry a label that you can move. A click on the line selects it; then you change its color, dash style and arrowheads or delete it with `Delete`. If a line covers text, place it behind the topics with **Line Format › Send to back** or by right-clicking the line; **Bring to front** brings it back. If one end is collapsed, the line leads to the visible parent topic; it cannot be bent there. The label finds a free spot on the line by itself; once you move it, it stays there. Straight and angled relationships keep clear of topics by themselves. Double-click the line to edit its label in the pane on the right. With **Line Format › Routing** you fix the side where the line attaches, choose a jump for crossings (arc or gap) and set waypoints that you drag with the mouse; right-click the line to add or remove waypoints. In Word and Excel, relationships are listed at the topic they start from and lead to the other one with a click.
 
 ## Bending lines
 
@@ -537,7 +537,7 @@ For technical documents, every sheet can carry a **title block** and a **drawing
 
 **Insert › Header & Footer › Title block** shows it. To edit it, double-click the title block; the **Title block** tab appears. `Esc` or a click next to the title block takes you back to the map.
 
-If the canvas has no sheet yet and the map does not fit on one, it is scaled down to a single sheet. For several sheets at original size, turn off **Shrink to one sheet** in the scale menu of the paper tab. While you work, only the mind map shows the sheet, not Gantt, outline or Kanban.
+If the canvas has no sheet yet and the map does not fit on one, it is scaled down to a single sheet. For several sheets at original size, turn off **Fit to one page** in the scale menu of the paper tab. While you work, only the mind map shows the sheet, not Gantt, outline or Kanban.
 
 ## Fields
 
@@ -601,7 +601,7 @@ Every mind map has its own window: **New** and **Open** keep the current one ope
 
 - `⌘S` saves, `⇧⌘S` (or **Save As**) saves under a new name or in another format.
 - **File › Save as** shows the locations on the left (recent folders, Documents, Desktop, cloud folders) and the file name, file type and contents of the folder on the right. **New folder** creates a folder, **Browse …** opens the system's file dialog. Any file type other than mind map creates a copy; the mind map stays open.
-- Mindfrei saves new mind maps in **Documents**. You can choose another folder under **Settings › Saving and recovery**.
+- Mindfrei saves new mind maps in **Documents**. You can choose another folder under **Settings › Save**.
 - Mindfrei saves safely: first into a temporary file, which then replaces the old one. A crash while saving never destroys the file. If a network drive does not allow replacing, Mindfrei writes directly into the file and keeps the old version on your computer in the meantime.
 - With **AutoSave** in the title bar every change is saved immediately. If the file has since been moved, renamed or deleted, Mindfrei asks instead of creating it again in the old place.
 - **Crash recovery** keeps a backup every few seconds (the interval is in the settings). After a crash, Mindfrei offers to restore your work the next time it starts.
