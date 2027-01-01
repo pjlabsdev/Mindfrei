@@ -47,8 +47,9 @@ pub(super) struct Returning {
     pub(super) views: FileViews,
     /// Ansicht der offenen Datei, noch nicht in `views`: Die Einstellungen sollen nicht mit jedem Bild andere sein
     now: Option<(String, FileView)>,
-    /// Ansicht und Punkt jeder verlassenen Seite nach ihrem Titel: Beim Blättern steht sie wieder so da
-    pub(super) pages: BTreeMap<String, (FileView, NodeId)>,
+    /// Ansicht der Mindmap (fehlt, wenn sie dort noch nicht zu sehen war) und Punkt jeder verlassenen
+    /// Seite nach ihrem Titel: Beim Blättern steht sie wieder so da
+    pub(super) pages: BTreeMap<String, (Option<FileView>, NodeId)>,
     /// beim nächsten Bild der Map herzustellen
     restore: Option<FileView>,
     /// Zoom und Ausschnitt vor dem Fokus auf einen Teilbaum
@@ -152,8 +153,9 @@ impl Mindfrei {
     pub(super) fn note_page(&mut self) {
         let titles = self.s.map.page_titles();
         self.returning.pages.retain(|t, _| titles.contains(t));
-        if !self.fit_next && !self.shows_a_part() {
-            let v = FileView { zoom: self.zoom, pan: (self.pan.x, self.pan.y), ..Default::default() };
+        if !self.shows_a_part() {
+            // in Gantt, Tafel und Gliederung wartet das Einpassen auf die Mindmap
+            let v = (!self.fit_next).then(|| FileView { zoom: self.zoom, pan: (self.pan.x, self.pan.y), ..Default::default() });
             self.returning.pages.insert(self.s.map.title_of_page(), (v, self.s.sel));
         }
     }
@@ -163,8 +165,12 @@ impl Mindfrei {
         let known = self.returning.pages.get(&self.s.map.title_of_page()).cloned();
         if let Some(sel) = known.as_ref().map(|k| k.1).filter(|i| self.visible_order().contains(i)) {
             self.s.sel = sel;
+            // die Mindmap stellt ihren Ausschnitt selbst her, die übrigen Ansichten rollen zum Punkt
+            if self.view == View::Outline || self.view != View::Map && self.topics_shown().contains(&sel) {
+                self.center_on = Some(sel);
+            }
         }
-        self.returning.restore = known.map(|k| k.0);
+        self.returning.restore = known.and_then(|k| k.0);
     }
 
     /// Stellt die Ansicht vom letzten Mal her. `false`: es gibt keine, oder dort wäre nichts zu sehen.
