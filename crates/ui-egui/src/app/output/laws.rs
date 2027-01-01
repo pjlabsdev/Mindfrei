@@ -55,6 +55,17 @@ fn stretch(m: &mut crate::model::Map, seed: u64) {
         n.attributes.push((crate::model::TAGS.into(), (0..30).map(|i| format!("marke{i}")).collect::<Vec<_>>().join(", ")));
         n.attributes.iter_mut().filter(|(k, _)| k == crate::model::TASK_OWNER).for_each(|(_, v)| *v = long.clone());
         n.callout = n.callout.take().map(|_| long.clone());
+        n.summary = n.summary.take().or((i % 2 == 0).then(String::new)).map(|_| long.clone());
+        n.boundary = n.boundary.take().or((i % 2 == 1).then(String::new)).map(|_| long.clone());
+        match i % 5 {
+            0 => n.formula = Some(format!("\\frac{{{}}}{{2}}", "a+b+".repeat(30))),
+            1 => n.table = Some(vec![vec![long.clone(), "x".into(), long.clone()], vec![long.clone()]]),
+            2 => n.icons = crate::model::icons().take(14).map(String::from).collect(),
+            _ => {}
+        }
+    }
+    for a in &mut m.arrows {
+        a.label = long.clone();
     }
 }
 
