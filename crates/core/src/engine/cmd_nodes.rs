@@ -264,6 +264,8 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 let Some((label, m)) = s.undo.pop() else { break };
                 let m = s.caught_up(m, s.undo.popped_merges);
                 let cur = std::mem::replace(&mut s.map, m);
+                // dieselbe Auswahl, falls der Schritt wiederholt und noch einmal zurückgenommen wird
+                s.redo.picked = s.undo.popped_picked.clone();
                 s.redo.push((label, cur));
                 s.rec_undo();
             }
@@ -277,7 +279,9 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 let Some((label, m)) = s.redo.pop() else { break };
                 let m = s.caught_up(m, s.redo.popped_merges);
                 let cur = std::mem::replace(&mut s.map, m);
+                let now = std::mem::replace(&mut s.undo.picked, s.redo.popped_picked.take());
                 s.undo.push((label, cur));
+                s.undo.picked = now;
                 s.rec_redo();
             }
             s.dirty = !s.as_saved();

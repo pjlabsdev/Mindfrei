@@ -198,7 +198,8 @@ mod tests {
         p.app.run_page("page.switch", json!({"index": 1}));
         p.frame(vec![]);
         assert!(p.app.pick_click(to[0]) && p.app.pick_click(to[1]));
-        p.app.painter_from = None;
+        p.app.run("format.painterMulti");
+        assert!(p.app.painter_from.is_none(), "ein zweiter Klick legt den Pinsel wie in Word weg");
         p.app.go_to(to[2]);
         p.app.run("format.paste");
         for id in to {

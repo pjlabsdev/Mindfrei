@@ -229,7 +229,22 @@ fn what_was_set_is_shown_again() {
         if !p.app.modal_open() || !p.shows("OK") {
             return vec![];
         }
+        let start = (p.app.s.map.clone(), p.app.s.undo.len());
         p.press("OK");
+        // alles aus einem Fenster ist ein Schritt, und der nimmt es ganz zurück
+        let steps = p.app.s.undo.len().saturating_sub(start.1);
+        if steps > 0 {
+            let map = p.app.s.map.clone();
+            p.app.run("edit.undo");
+            if steps > 1 || p.app.s.map != start.0 {
+                return vec![format!("{id} (Startwert {seed}): {steps} Schritte{did}")];
+            }
+            p.app.run("edit.redo");
+            if p.app.s.map != map {
+                return vec![format!("{id} (Startwert {seed}): Wiederholen ergibt anderes{did}")];
+            }
+            p.frames(vec![], 2);
+        }
         // eine Eingabe, die nicht geht, lässt das Fenster offen
         if p.app.modal_open() || !open(&mut p) {
             return vec![];

@@ -3,6 +3,7 @@
 
 use super::*;
 use crate::model::Node;
+use mindfrei_core::engine::Picked;
 
 /// Was ein Schritt an der Seite geändert hat.
 #[derive(Default)]
@@ -43,11 +44,59 @@ impl Mindfrei {
         if self.exec(cmd, params).is_none() {
             return false;
         }
-        self.show_step(&old);
+        let back = self.s.undo.popped_picked.take().filter(|_| cmd == "edit.undo" && self.s.undo.popped_merges == self.s.undo.merges);
+        self.show_step(&old, back);
         true
     }
 
-    fn show_step(&mut self, old: &Map) {
+    /// Hält im Verlauf fest, was ausgewählt ist: in jedem Bild und vor jedem Befehl.
+    pub(super) fn note_picked(&mut self) {
+        let picked = (!self.nothing_selected()).then(|| Picked {
+            page: self.s.map.page_index,
+            topics: if self.sel_arrow.is_some() { Vec::new() } else { self.targets() },
+            arrow: self.sel_arrow,
+            cells: self.cell_cursor().map(|c| (c.id, c.anchor, c.head)),
+        });
+        self.s.undo.picked = picked;
+    }
+
+    /// Wählt wieder aus, was vor dem Schritt ausgewählt war. `false`: Der Schritt geschah anderswo,
+    /// etwa über MCP; dann zeigt die Ansicht, was sich geändert hat.
+    fn pick_again(&mut self, back: Picked, d: &Diff, old: &Map) -> bool {
+        let m = &self.s.map;
+        let moved = !d.changed.is_empty() || !d.around.is_empty() || m.arrows != old.arrows;
+        let folds = || m.nodes.iter().zip(old.nodes.iter()).any(|(a, b)| a.folded != b.folded);
+        if back.page != m.page_index || !moved && !folds() {
+            return false;
+        }
+        if let Some(i) = back.arrow {
+            let Some(from) = m.arrows.get(i).map(|a| a.from).filter(|_| d.changed.is_empty()) else { return false };
+            self.pick_arrow(i);
+            self.center_on = moved.then_some(from);
+            return true;
+        }
+        let there = back.topics.iter().all(|&i| m.nodes.get(i).is_some_and(|n| n.alive));
+        let meant = d.changed.is_empty() || back.topics.iter().any(|i| d.changed.contains(i));
+        let Some(&first) = back.topics.first().filter(|_| there && meant) else { return false };
+        if !matches!(self.view, View::Map | View::Outline) && !self.topics_shown().contains(&first) {
+            return false;
+        }
+        match back.cells.filter(|(id, _, to)| self.table_of(*id).is_some_and(|t| to.0 < t.rows() && to.1 < t.cols())) {
+            // wer noch in der Zelle schreibt, tut es weiter
+            Some(c) if self.cell_cursor().is_some_and(|now| (now.id, now.anchor, now.head) == c) => {}
+            Some((id, from, to)) => self.select_cells(id, from, to),
+            None => {
+                self.pick_topic(first);
+                self.multi = back.topics.into_iter().skip(1).collect();
+            }
+        }
+        if moved {
+            self.center_on = Some(first);
+        }
+        true
+    }
+
+    fn show_step(&mut self, old: &Map, back: Option<Picked>) {
         // andere Seite oder andere Map: dort gibt es nichts zu vergleichen
         if (old.page_index, old.root) != (self.s.map.page_index, self.s.map.root) {
             return;
@@ -57,6 +106,10 @@ impl Mindfrei {
             let shown = self.topics_shown();
             d.changed.retain(|i| shown.contains(i));
             d.around.retain(|i| shown.contains(i));
+        }
+        if back.is_some_and(|b| self.pick_again(b, &d, old)) {
+            self.leave_folded();
+            return;
         }
         let sel = self.s.sel;
         if d.changed.is_empty() {

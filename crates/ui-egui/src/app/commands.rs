@@ -16,6 +16,7 @@ impl Mindfrei {
         if self.dragging() && !id.starts_with("view.zoom") {
             self.abort_drag();
         }
+        self.note_picked();
         // hinter dem Bereich „Datei“ bliebe unsichtbar, was der Befehl tut
         if self.backstage.is_some() && !backstage::stays_for(id) {
             self.backstage = None;
@@ -155,7 +156,8 @@ impl Mindfrei {
                 self.view = View::Map;
             }
             "format.painterMulti" => {
-                self.painter_from = Some(self.format_of(self.s.sel));
+                let off = self.painter_from.is_some() && self.painter_sticky;
+                self.painter_from = (!off).then(|| self.format_of(self.s.sel));
                 self.painter_sticky = true;
                 self.view = View::Map;
             }

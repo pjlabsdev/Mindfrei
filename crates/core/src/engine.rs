@@ -25,7 +25,7 @@ pub use clipboard::*;
 pub use lists::cells::{html_table, is_table, pasted_table};
 pub use lists::is_list;
 pub use helpers::*;
-pub use history::History;
+pub use history::{History, Picked};
 pub(crate) use session::{fingerprint, node_at, same_file};
 /// Ergebnis eines Befehls auf einer Kopie der Map, siehe [`Session::trial`].
 pub fn trial(map: &Map, sel: NodeId, ids: &[NodeId], id: &str, params: &Json) -> Option<Map> {

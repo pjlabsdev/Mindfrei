@@ -40,20 +40,40 @@ impl Delta {
     }
 }
 
+/// Zeile und Spalte
+pub type Cell = (usize, usize);
+
+/// Was beim Ändern ausgewählt war. Wie in Word ist es nach dem Rückgängigmachen wieder ausgewählt.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Picked {
+    pub page: usize,
+    /// der zuerst gewählte Punkt vorn
+    pub topics: Vec<NodeId>,
+    /// eine Beziehung statt der Punkte
+    pub arrow: Option<usize>,
+    /// Zellen einer Tabelle: Punkt, Anfang und Ende der Markierung
+    pub cells: Option<(NodeId, Cell, Cell)>,
+}
+
 /// Stapel von Ständen mit Namen des Schritts, neuester zuletzt.
 #[derive(Clone, Debug, Default)]
 pub struct History {
     top: Option<(String, Map)>,
     /// so viele fremde Fassungen steckten in `top`, als es entstand
     top_merges: usize,
+    top_picked: Option<Picked>,
     /// ältere Schritte, jeder auf den nächsten in der Liste (der letzte auf `top`) bezogen
-    older: std::collections::VecDeque<(String, Delta, usize)>,
+    older: std::collections::VecDeque<(String, Delta, usize, Option<Picked>)>,
     /// je hinzugekommener Schritte, auch der längst wieder entfernten
     pushed: u64,
     /// so viele fremde Fassungen stecken in der jetzigen Map ([`crate::merge`])
     pub merges: usize,
     /// so viele steckten im zuletzt herausgenommenen Schritt
     pub popped_merges: usize,
+    /// die jetzige Auswahl; die Oberfläche hält sie aktuell
+    pub picked: Option<Picked>,
+    /// die Auswahl des zuletzt herausgenommenen Schritts
+    pub popped_picked: Option<Picked>,
 }
 
 impl History {
@@ -78,17 +98,19 @@ impl History {
     pub fn push(&mut self, step: (String, Map)) {
         self.pushed += 1;
         if let Some((label, map)) = self.top.take() {
-            self.older.push_back((label, Delta::new(map, &step.1), self.top_merges));
+            self.older.push_back((label, Delta::new(map, &step.1), self.top_merges, self.top_picked.take()));
         }
         self.top = Some(step);
         self.top_merges = self.merges;
+        self.top_picked = self.picked.clone();
     }
 
     pub fn pop(&mut self) -> Option<(String, Map)> {
         let step = self.top.take()?;
         self.popped_merges = self.top_merges;
-        self.top = self.older.pop_back().map(|(label, d, merges)| {
-            self.top_merges = merges;
+        self.popped_picked = self.top_picked.take();
+        self.top = self.older.pop_back().map(|(label, d, merges, picked)| {
+            (self.top_merges, self.top_picked) = (merges, picked);
             (label, d.restore(&step.1))
         });
         Some(step)
@@ -114,7 +136,7 @@ impl History {
     /// Ältere Schritte, neuester zuerst: Zahl der Punkte davor, ihre Seite und die geänderten Punkte
     /// mit ihrem Stand davor.
     pub(super) fn steps_back(&self) -> impl Iterator<Item = (usize, usize, impl Iterator<Item = (NodeId, &Node)>)> {
-        self.older.iter().rev().map(|(_, d, _)| (d.len, d.rest.page_index, d.nodes.iter().map(|(i, n)| (*i, &**n))))
+        self.older.iter().rev().map(|(_, d, ..)| (d.len, d.rest.page_index, d.nodes.iter().map(|(i, n)| (*i, &**n))))
     }
 
     /// Behält die neuesten `max` Schritte.
@@ -137,6 +159,6 @@ impl History {
     /// Zahl der Punkte, die der Verlauf zusätzlich zum neuesten Stand im Speicher hält.
     #[cfg(test)]
     pub(super) fn stored_nodes(&self) -> usize {
-        self.older.iter().map(|(_, d, _)| d.nodes.len() + d.pages.iter().flatten().map(|p| p.map.nodes.len()).sum::<usize>()).sum()
+        self.older.iter().map(|(_, d, ..)| d.nodes.len() + d.pages.iter().flatten().map(|p| p.map.nodes.len()).sum::<usize>()).sum()
     }
 }

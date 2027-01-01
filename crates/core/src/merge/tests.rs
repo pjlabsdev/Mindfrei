@@ -317,6 +317,27 @@ fn undoing_a_page_keeps_the_others_work_on_it() {
     assert_eq!(all(&a.map), ["Plan von B 0", "Zwei von B 1"]);
 }
 
+/// Dasselbe, wenn davor noch das zentrale Thema anders hieß: Die Seite davor heißt dann nur noch gleich.
+#[test]
+fn undoing_a_renamed_topic_keeps_the_others_page() {
+    let d = Dir::new("thema-zurueck");
+    let f = d.0.join("plan.mm");
+    let mut a = Session::new(Map::new("Plan"));
+    a.execute("node.edit", json!({"id": a.map.root, "newText": "Plan neu"})).unwrap();
+    a.execute("page.add", json!({"title": "Zwei"})).unwrap();
+    a.save_to(f.clone()).unwrap();
+    let mut b = Session::open(&f).unwrap();
+    b.execute("page.switch", json!({"index": 1})).unwrap();
+    b.execute("node.addMain", json!({"text": "von B"})).unwrap();
+    b.execute("file.save", json!({})).unwrap();
+    a.take_over(&std::fs::read(&f).unwrap()).unwrap();
+    while !a.undo.is_empty() {
+        a.execute("edit.undo", json!({})).unwrap();
+        assert!((0..a.map.page_count()).filter_map(|i| a.map.page(i)).any(|p| p.preorder().iter().any(|&i| p.nodes[i].text == "von B")), "{} Schritte übrig", a.undo.len());
+    }
+    assert_eq!(a.map.page(0).unwrap().nodes[a.map.root].text, "Plan");
+}
+
 /// Beide speichern, bevor die Cloud abgeglichen hat. Der eine findet eine Konfliktkopie, der andere die
 /// fremde Datei an seiner Stelle: Beide kommen zum selben Ergebnis, und danach ist Ruhe.
 #[test]
