@@ -19,6 +19,15 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                     let at = o.page_index.min(all.len());
                     all.insert(at, o);
                     let n = all.len();
+                    // dieselbe Mindmap noch einmal, etwa eine Kopie der Datei: Ihre Seiten sind eigene
+                    let here = crate::compare::pages(&s.map);
+                    let twice = all.iter().any(|m| {
+                        let uid = &m.nodes[m.root].uid;
+                        !uid.is_empty() && here.iter().any(|h| h.nodes[h.root].uid == *uid)
+                    });
+                    if twice {
+                        crate::merge::make_all_own(&mut all);
+                    }
                     for (k, mut m) in all.into_iter().enumerate() {
                         m.pages.clear();
                         m.page_title.clear();

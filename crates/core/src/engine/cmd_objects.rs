@@ -167,6 +167,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
                 m.root = s.map.root;
                 m.nodes.clone_from(&s.map.nodes);
                 m.arrows.clone_from(&s.map.arrows);
+                crate::merge::make_own(&mut m);
             } else {
                 m.style.layout = LayoutKind::Mindmap;
             }

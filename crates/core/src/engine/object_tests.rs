@@ -344,3 +344,54 @@ fn brainstorm_and_kanban() {
     assert!(s.execute("kanban.move", json!({"id": spaeter, "column": "Ideen"})).is_err());
     assert!(s.execute("brainstorm.idea", json!({"text": "  "})).is_err());
 }
+
+/// Die Kopie einer Seite ist eine eigene: Was auf ihr Thema verweist, führt auf der Kopie zur Kopie.
+#[test]
+fn a_copied_page_points_at_itself() {
+    let mut s = Session::new(Map::new("Plan"));
+    let id = s.execute("node.addChild", json!({"id": 0, "text": "Punkt"})).unwrap()["id"].as_u64().unwrap() as usize;
+    s.map.name_nodes();
+    let old = s.map.nodes[0].uid.clone();
+    s.execute("slide.auto", json!({})).unwrap();
+    s.map.nodes[id].link = Some(format!("#{old}"));
+    s.execute("page.add", json!({"copy": true})).unwrap();
+    let new = s.map.nodes[s.map.root].uid.clone();
+    assert!(!new.is_empty() && new != old);
+    assert_eq!(s.map.nodes[id].link, Some(format!("#{new}")));
+    // ein Link vom Original auf einen Punkt der Kopie führt zur Kopie
+    s.execute("page.switch", json!({"index": 0})).unwrap();
+    s.execute("node.linkTo", json!({"id": 0, "target": id, "page": 1})).unwrap();
+    let uid = s.map.nodes[0].link.clone().unwrap();
+    assert_eq!(crate::links::topic_on(&crate::compare::pages(&s.map), 0, uid.trim_start_matches('#')), Some((1, id)));
+    s.execute("page.switch", json!({"index": 1})).unwrap();
+    assert_eq!(crate::slides::slides(&s.map)[0].node, new);
+    let first = s.map.page(0).unwrap();
+    assert_eq!((first.nodes[0].uid.as_str(), first.nodes[id].link.clone()), (old.as_str(), Some(format!("#{old}"))));
+}
+
+/// Die eigene Datei noch einmal als Seiten eingefügt: Die neuen Seiten haben eigene Kennungen, und Links
+/// zwischen ihnen bleiben unter ihnen.
+#[test]
+fn the_same_file_added_as_pages_gets_its_own_topics() {
+    let dir = std::env::temp_dir().join(format!("mindfrei-seiten-doppelt-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let file = dir.join("plan.mm");
+    let mut s = Session::new(Map::new("Plan"));
+    s.execute("page.add", json!({"title": "Zwei"})).unwrap();
+    let id = s.execute("node.addChild", json!({"id": 0, "text": "Ziel"})).unwrap()["id"].as_u64().unwrap() as usize;
+    s.execute("page.switch", json!({"index": 0})).unwrap();
+    let from = s.execute("node.addChild", json!({"id": 0, "text": "Von"})).unwrap()["id"].clone();
+    s.execute("node.linkTo", json!({"id": from, "target": id, "page": 1})).unwrap();
+    s.save_to(file.clone()).unwrap();
+    s.execute("file.merge", json!({"path": file.to_str().unwrap(), "as": "pages"})).unwrap();
+    let pages = crate::compare::pages(&s.map);
+    let mut uids: Vec<&str> = pages.iter().flat_map(|p| p.preorder().into_iter().map(|i| p.nodes[i].uid.as_str())).filter(|u| !u.is_empty()).collect();
+    let all = uids.len();
+    uids.sort();
+    uids.dedup();
+    assert_eq!(uids.len(), all);
+    let from = from.as_u64().unwrap() as usize;
+    let link = pages[2].nodes[from].link.clone().unwrap();
+    assert_eq!(crate::links::topic_on(&pages, 2, link.trim_start_matches('#')), Some((3, id)));
+    std::fs::remove_dir_all(dir).ok();
+}

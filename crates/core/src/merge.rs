@@ -13,10 +13,13 @@ mod fields;
 mod list;
 mod named;
 mod nearby;
+mod pages;
 mod place;
 mod session;
 mod stand;
 mod tree;
+
+pub(crate) use pages::{in_common, make_all_own, make_own};
 pub use commands::specs;
 pub use nearby::{says_conflict, shared_place, siblings, Person, Sign, Spot, SIGN_LASTS};
 pub(crate) use session::Line;
@@ -85,8 +88,8 @@ fn as_saved(map: &Map) -> Result<Map, String> {
 }
 
 /// Seiten in der Reihenfolge der Datei, jede mit ihrem Namen.
-fn sheets(map: &Map) -> Vec<(&str, &Map)> {
-    let mut v: Vec<(&str, &Map)> = map.pages.iter().map(|p| (p.title.as_str(), &p.map)).collect();
+fn sheets(map: &Map) -> pages::Sheets<'_> {
+    let mut v: pages::Sheets = map.pages.iter().map(|p| (p.title.as_str(), &p.map)).collect();
     v.insert(map.page_index.min(v.len()), (map.page_title.as_str(), map));
     v
 }
@@ -117,20 +120,23 @@ fn merged(live: &Map, base: Option<&Map>, theirs: &Map, how: &How, numbers: Opti
     let mine = as_saved(live)?;
     let base = base.map(as_saved).transpose()?;
     let (m, t, b, l) = (sheets(&mine), sheets(theirs), base.as_ref().map(sheets), sheets(live));
-    let find = |v: &[(&str, &Map)], k: &str| v.iter().position(|s| key(s.1) == k);
-    if !m.iter().any(|s| find(&t, key(s.1)).is_some()) {
+    if !m.iter().any(|s| t.iter().any(|o| key(s.1) == key(o.1))) {
         return Err(UNRELATED.into());
     }
+    let b_names = b.as_ref().map(|b| pages::names(&[], b));
+    let first = b.as_ref().zip(b_names.as_deref());
+    let t_names = pages::names(&first.into_iter().collect::<Vec<_>>(), &t);
+    let m_names = pages::names(&first.into_iter().chain([(&t, &t_names[..])]).collect::<Vec<_>>(), &m);
+    let find = |names: &[String], k: &str| names.iter().position(|n| n == k);
     let mut report = Report::default();
-    let old = |k: &str| b.as_ref().and_then(|b| find(b, k).map(|i| b[i]));
+    let old = |k: &str| first.and_then(|(b, names)| find(names, k).map(|i| b[i]));
     // eine gelöschte Seite bleibt, wenn die andere Seite daran gearbeitet hat
-    let drops = |s: &Map| old(key(s)).is_some_and(|(_, o)| tree::same_page(o, s));
+    let drops = |k: &str, s: &Map| old(k).is_some_and(|(_, o)| tree::same_page(o, s));
     let mut keep: HashSet<&str> = HashSet::new();
-    for (own, side, other) in [(true, &m, &t), (false, &t, &m)] {
-        for s in side {
-            let k = key(s.1);
+    for (own, side, other) in [(true, (&m, &m_names), &t_names), (false, (&t, &t_names), &m_names)] {
+        for (s, k) in side.0.iter().zip(side.1) {
             let gone = find(other, k).is_none();
-            if gone && drops(s.1) {
+            if gone && drops(k, s.1) {
                 report.removed += if own { s.1.count() } else { 0 };
                 continue;
             }
@@ -139,18 +145,23 @@ fn merged(live: &Map, base: Option<&Map>, theirs: &Map, how: &How, numbers: Opti
             keep.insert(k);
         }
     }
-    let row = |v: &[(&str, &Map)]| v.iter().map(|s| key(s.1).to_string()).filter(|k| keep.contains(k.as_str())).collect::<Vec<_>>();
-    let base_row = b.as_ref().map(|b| row(b));
-    let order = list::order(base_row.as_deref(), &row(&m), &row(&t), how.mine_newer, how.mine_first);
-    let hints = numbers.map(sheets);
+    let row = |names: &[String]| names.iter().filter(|k| keep.contains(k.as_str())).cloned().collect::<Vec<_>>();
+    let base_row = b_names.as_deref().map(row);
+    let order = list::order(base_row.as_deref(), &row(&m_names), &row(&t_names), how.mine_newer, how.mine_first);
+    let hints = numbers.map(|n| {
+        let h = sheets(n);
+        let names = pages::names(&[(&m, &m_names), (&t, &t_names)], &h);
+        (h, names)
+    });
+    let here = &m_names[live.page_index.min(m.len() - 1)];
     let mut out = Vec::new();
     for k in &order {
-        let hint = hints.as_ref().and_then(|h| find(h, k).map(|i| h[i].1));
-        out.push(match (find(&m, k), find(&t, k)) {
+        let hint = hints.as_ref().and_then(|(h, names)| find(names, k).map(|i| h[i].1));
+        out.push(match (find(&m_names, k), find(&t_names, k)) {
             (Some(i), Some(j)) => {
                 let o = old(k);
                 let title = if takes_theirs(o.as_ref().map(|o| &o.0), &m[i].0, &t[j].0, how.mine_newer) { t[j].0 } else { l[i].0 };
-                let current = key(live) == k;
+                let current = here == k;
                 let page = tree::merge_page(l[i].1, m[i].1, o.map(|o| o.1), t[j].1, how, hint, &mut report, current);
                 (title.to_string(), page)
             }
@@ -160,18 +171,18 @@ fn merged(live: &Map, base: Option<&Map>, theirs: &Map, how: &How, numbers: Opti
         });
     }
     // die Seite vor Augen bleibt vor Augen, außer es gibt sie nicht mehr
-    let at = out.iter().position(|(_, p)| key(p) == key(live)).unwrap_or(0);
+    let at = find(&order, here);
     for (_, p) in &mut out {
         p.pages.clear();
         p.page_title.clear();
         p.page_index = 0;
     }
-    let (title, mut map) = out.remove(at);
-    if key(&map) != key(live) {
+    let (title, mut map) = out.remove(at.unwrap_or(0));
+    if at.is_none() {
         report.nodes.clear();
     }
     map.page_title = title;
-    map.page_index = at;
+    map.page_index = at.unwrap_or(0);
     map.pages = out.into_iter().map(|(title, map)| Page { title, map }).collect();
     map.check_depth()?;
     Ok((map, report))

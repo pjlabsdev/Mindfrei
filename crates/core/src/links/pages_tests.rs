@@ -159,10 +159,14 @@ fn a_command_links_to_another_page() {
     assert_eq!((page, s.map.page(1).unwrap().nodes[id].text.as_str()), (1, "Fern"));
     assert!(s.execute("node.linkTo", json!({"id": from, "target": "9", "page": 1})).is_err());
     assert!(s.execute("node.linkTo", json!({"id": from, "target": "0", "page": 7})).is_err());
-    // der Zwilling auf einer kopierten Seite hat dieselbe Kennung
-    s.map.ensure_uid(from);
+    // zum Zwilling auf einer kopierten Seite geht es auch
+    let uid = s.map.ensure_uid(from);
     s.execute("page.add", json!({"copy": true})).unwrap();
     s.execute("page.switch", json!({"index": 0})).unwrap();
+    s.execute("node.linkTo", json!({"id": 1, "target": from, "page": 1})).unwrap();
+    assert_eq!(s.map.topic_by_uid(&s.map.nodes[1].link.clone().unwrap()[1..]), Some((1, from)));
+    // in älteren Dateien trägt er dieselbe Kennung: Der Link führte zum Punkt der eigenen Seite
+    s.map.page_mut(1).unwrap().nodes[from].uid = uid;
     assert!(s.execute("node.linkTo", json!({"id": 1, "target": from, "page": 1})).is_err());
 }
 

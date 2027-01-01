@@ -503,6 +503,101 @@ fn two_computers_end_up_the_same() {
     assert!(wrong.is_empty(), "{} Funde", wrong.len());
 }
 
+/// Einer ändert etwas, übernimmt die Fassung des anderen und nimmt seine Schritte zurück: Dann steht genau
+/// die Fassung des anderen da, und Wiederholen führt zum gemeinsamen Stand zurück.
+#[test]
+fn undo_after_a_merge_leaves_the_others_work() {
+    let (from, count) = (setting("FUZZ_SEED", 1), setting("FUZZ_COUNT", 12));
+    let specs = all_specs();
+    let dir = std::env::temp_dir().join(format!("mindfrei-fuzz-danach-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let one = dir.join("Plan.mm");
+    let whole = |m: &Map| {
+        let m = &mindfrei_core::mm::parse(&mindfrei_core::mm::write(m)).unwrap();
+        // jeder bleibt auf seiner Seite: nach der Reihenfolge vergleichen, nicht nach der offenen
+        let mut v = m.page_titles();
+        for p in (0..m.page_count()).filter_map(|i| m.page(i)) {
+            v.extend(content(p, true));
+            v.push(format!("{:?}", p.style));
+        }
+        v
+    };
+    let mut wrong = BTreeMap::<String, String>::new();
+    let mut ran = 0;
+    for seed in from..from + count {
+        let mut r = R(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1);
+        for _ in 0..8 {
+            let _ = std::fs::remove_file(&one);
+            let mut start = commands::settled(seed);
+            start.execute("track.set", json!({"on": r.u(4) == 0})).unwrap();
+            if r.u(3) == 0 {
+                // bis 0.8.0 trug eine kopierte Seite dieselbe Kennung wie ihre Vorlage
+                start.execute("page.add", json!({"copy": true, "title": r.of(&["Kopie", "Seite 1"])})).unwrap();
+                if r.u(2) == 0 {
+                    start.map.nodes[start.map.root].uid = start.map.page(0).unwrap().nodes[0].uid.clone();
+                }
+            }
+            start.save_to(one.clone()).unwrap();
+            let idle = Session::open(&one).unwrap();
+            let (mut a, mut b) = (idle.clone(), idle.clone());
+            (a.author, b.author) = ("Kim".into(), "Lee".into());
+            let mut did = Vec::new();
+            for s in [&mut a, &mut b] {
+                let want = 1 + r.u(3);
+                // die meisten zufälligen Befehle gehen an ihrer Stelle nicht oder ändern nichts
+                for _ in 0..60 {
+                    if s.undo.len() >= want {
+                        break;
+                    }
+                    let (id, p) = any_step(&mut r, &specs, s);
+                    if !["file.", "edit.", "macro."].iter().any(|x| id.starts_with(x)) && s.execute(id, p.clone()).is_ok() {
+                        did.push((id, format!("{} {id} {p:.160}", s.author)));
+                    }
+                }
+            }
+            b.execute("file.save", json!({})).unwrap();
+            let steps = a.undo.len();
+            if steps == 0 || a.take_over(&std::fs::read(&one).unwrap()).is_err() {
+                continue;
+            }
+            let both = a.map.clone();
+            ran += usize::from(whole(&both) != whole(&b.map) && whole(&b.map) != whole(&idle.map));
+            let name = did.iter().map(|d| d.0).collect::<Vec<_>>().join(" + ");
+            let how = || format!("Startwert {seed}: {}", did.iter().map(|d| d.1.as_str()).collect::<Vec<_>>().join("; "));
+            let mut note = |what: &str, x: &Map, y: &Map| {
+                let (x, y) = (whole(x), whole(y));
+                if x != y {
+                    wrong.entry(format!("{what}: {name}")).or_insert_with(|| format!("{}\n     {}", how(), first_difference(&x, &y)));
+                }
+            };
+            for _ in 0..steps {
+                a.execute("edit.undo", json!({})).unwrap();
+            }
+            note("zurück", &b.map, &a.map);
+            for _ in 0..steps {
+                a.execute("edit.redo", json!({})).unwrap();
+            }
+            note("wiederholt", &both, &a.map);
+            // gespeichert und vom anderen übernommen sehen beide dasselbe
+            a.execute("file.save", json!({})).unwrap();
+            b.take_over(&std::fs::read(&one).unwrap()).unwrap();
+            note("bei beiden", &both, &b.map);
+            let mut idle = idle;
+            idle.take_over(&std::fs::read(&one).unwrap()).unwrap();
+            note("beim Dritten", &both, &idle.map);
+            if b.dirty || idle.dirty {
+                wrong.entry(format!("nur übernommen, trotzdem zu speichern: {name}")).or_insert_with(how);
+            }
+        }
+    }
+    let _ = std::fs::remove_dir_all(dir);
+    for (what, how) in wrong.iter().take(15) {
+        println!("FUND {what}\n     {how}");
+    }
+    assert!(ran as u64 > count * 4, "zu selten haben beide etwas geändert: {ran}");
+    assert!(wrong.is_empty(), "{} Funde", wrong.len());
+}
+
 /// Wer von einer Aufgabe abhängt, beginnt nach jedem Befehl noch nach ihrem Ende.
 #[test]
 fn followers_never_start_too_early() {

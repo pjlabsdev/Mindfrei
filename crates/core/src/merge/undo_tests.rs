@@ -11,18 +11,23 @@ fn texts(m: &Map) -> Vec<String> {
     (0..m.page_count()).filter_map(|i| m.page(i)).flat_map(|p| p.preorder().into_iter().map(|i| p.nodes[i].text.clone()).collect::<Vec<_>>()).collect()
 }
 
-/// Marken der anderen Person („B12.“) mit ihrer Anzahl
+/// Marken einer Person („B12.“) und wie oft sie höchstens auf einer Seite stehen: Kopierte Seiten haben
+/// dieselben noch einmal.
 fn marks(s: &Session, of: char) -> Vec<(String, usize)> {
-    let mut all: Vec<String> = texts(&s.map).iter().flat_map(|t| t.split(' ').filter(|w| w.starts_with(of) && w.ends_with('.')).map(String::from).collect::<Vec<_>>()).collect();
-    all.sort();
-    let mut out: Vec<(String, usize)> = Vec::new();
-    for w in all {
-        match out.last_mut() {
-            Some((last, n)) if *last == w => *n += 1,
-            _ => out.push((w, 1)),
+    let mut most = std::collections::BTreeMap::<String, usize>::new();
+    for page in (0..s.map.page_count()).filter_map(|i| s.map.page(i)) {
+        let mut here = std::collections::BTreeMap::<String, usize>::new();
+        for i in page.preorder() {
+            for w in page.nodes[i].text.split(' ').filter(|w| w.starts_with(of) && w.ends_with('.')) {
+                *here.entry(w.to_string()).or_default() += 1;
+            }
+        }
+        for (w, n) in here {
+            let m = most.entry(w).or_default();
+            *m = n.max(*m);
         }
     }
-    out
+    most.into_iter().collect()
 }
 
 fn under(m: &Map, id: NodeId) -> Vec<&str> {
@@ -74,6 +79,7 @@ fn undo_never_takes_what_others_wrote() {
                 7 => ("page.add", json!({"title": format!("Seite {me}{step}")})),
                 8 => ("page.switch", json!({"index": pick(s.map.page_count())})),
                 9 => ("page.rename", json!({"title": format!("Name {me}{step}")})),
+                13 if s.map.page_count() < 5 => ("page.add", json!({"copy": true, "title": format!("Kopie {me}{step}")})),
                 10 | 11 => ("edit.undo", json!({})),
                 12 => ("edit.redo", json!({})),
                 _ => {
@@ -92,8 +98,17 @@ fn undo_never_takes_what_others_wrote() {
                     ("", json!({}))
                 }
             };
+            let words = |s: &Session| {
+                let mut n = std::collections::BTreeMap::<String, usize>::new();
+                texts(&s.map).iter().flat_map(|t| t.split(' ')).filter(|w| w.starts_with(me) && w.ends_with('.')).for_each(|w| *n.entry(w.into()).or_default() += 1);
+                n
+            };
+            let had = words(s);
             if !cmd.is_empty() {
                 let ok = s.execute(cmd, p.clone()).is_ok();
+                // auf einer kopierten Seite kann es noch stehen, bis jemand die Kopie zurücknimmt
+                let has = words(s);
+                dropped.extend(had.into_iter().filter(|(w, n)| has.get(w).is_none_or(|m| m < n)).map(|(w, _)| w));
                 said.push(format!("{me} {cmd} {p} {ok}: {:?}", texts(&s.map)));
             }
             let (after, left) = (marks(s, other), marks(s, me));
