@@ -343,7 +343,7 @@ impl Mindfrei {
             return;
         }
         ui.add_space(14.0);
-        let text = egui::RichText::new(tr("● Protokoll")).size(12.5).color(k.accent);
+        let text = egui::RichText::new(tr("● Protokoll")).size(12.5).color(k.link());
         if ui.add(egui::Label::new(text).selectable(false).sense(Sense::click())).tip(tr("Der Entwicklermodus schreibt mit. Klicken zeigt das Protokoll.")).clicked() {
             self.run("dev.log");
         }

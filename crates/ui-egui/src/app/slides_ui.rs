@@ -236,7 +236,7 @@ impl Mindfrei {
         let (all, _) = ui.allocate_exact_size(vec2(ui.available_width(), (w * 9.0 / 16.0).round()), Sense::hover());
         let r = Rect::from_min_size(all.min + vec2(SIDE, 0.0), vec2(w, all.height()));
         let resp = ui.interact(all, egui::Id::unique(("pj_slide", i)), Sense::click_and_drag()).means(|| crate::i18n::trf("Folie {}", &[&(i + 1)]));
-        ui.painter().text(pos2(all.left() + SIDE - 7.0, all.top() + 1.0), Align2::RIGHT_TOP, (i + 1).to_string(), FontId::proportional(12.0), if on { k.accent } else { k.dim });
+        ui.painter().text(pos2(all.left() + SIDE - 7.0, all.top() + 1.0), Align2::RIGHT_TOP, (i + 1).to_string(), FontId::proportional(12.0), if on { k.link() } else { k.dim });
         if ui.is_rect_visible(r) {
             let painter = ui.painter().clone();
             self.with_result(|app| app.slide_thumb(&painter, r, sl));

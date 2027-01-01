@@ -114,7 +114,7 @@ impl Mindfrei {
                 if b.page != self.s.map.page_index {
                     below.push(trf("Seite „{}“", &[titles.get(b.page).unwrap_or(&String::new())]));
                 }
-                if card(ui, k, false, list_row(k, Some((tr(b.kind.name()), k.accent)), &text, &below.join(" · "))).clicked() {
+                if card(ui, k, false, list_row(k, Some((tr(b.kind.name()), k.link())), &text, &below.join(" · "))).clicked() {
                     pick = Some((b.page, b.id));
                 }
             }

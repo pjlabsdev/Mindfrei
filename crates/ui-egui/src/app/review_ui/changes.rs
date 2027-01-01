@@ -312,7 +312,7 @@ impl Mindfrei {
         if !self.s.map.tracking() {
             return;
         }
-        let text = egui::RichText::new(tr("Änderungen werden nachverfolgt")).size(12.5).color(k.accent);
+        let text = egui::RichText::new(tr("Änderungen werden nachverfolgt")).size(12.5).color(k.link());
         if ui.add(egui::Label::new(text).selectable(false).sense(Sense::click())).tip(tr("Nachverfolgung ausschalten")).clicked() {
             self.run("track.set");
         }

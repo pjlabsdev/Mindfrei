@@ -351,6 +351,9 @@ fn outline_roundtrip() {
     let subs = parse_outline("Ziele\n  Umsatz\n  Kunden\n    neu\nRisiken\n");
     assert_eq!(subs.len(), 2);
     assert_eq!(subs[0].count(), 4);
+    // ohne Leerraum gehört das Zeichen zum Wort
+    let tags: Vec<String> = parse_outline("#ff8800\n#Stichwort hier\n#").iter().map(|m| m.nodes[m.root].text.clone()).collect();
+    assert_eq!(tags, ["#ff8800", "#Stichwort hier", "#"]);
     let md = parse_outline("# Titel\n## A\n- a1\n## B\n");
     assert_eq!(md.len(), 1);
     assert_eq!(md[0].count(), 4);

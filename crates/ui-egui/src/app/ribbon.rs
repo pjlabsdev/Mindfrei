@@ -189,6 +189,11 @@ impl Tok {
         // auf Papier immer hell
         Self::palette(!super::output::on_paper() && ui_dark())
     }
+    /// Akzentfarbe als Schrift, etwa für Links: auf Fenster und Karte gut zu lesen, auch wenn das System eine
+    /// blasse Farbe vorgibt.
+    pub fn link(&self) -> Color32 {
+        super::views::presentation::legible(self.accent, if self.dark { self.card } else { self.window })
+    }
     pub fn palette(dark: bool) -> Self {
         let p = |l: u32, d: u32| {
             let v = if dark { d } else { l };

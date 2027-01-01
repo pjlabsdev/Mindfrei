@@ -27,10 +27,10 @@ pub(super) fn article(ui: &mut Ui, k: &Tok, c: &Chapter, scroll_to: Option<&str>
             ui.label(RichText::new(tr("In diesem Artikel")).family(bold()).size(13.0).color(k.dim));
             ui.add_space(4.0);
             for s in &sections {
-                let r = ui.add(egui::Label::new(RichText::new(*s).size(13.5).color(k.accent)).sense(Sense::click()));
+                let r = ui.add(egui::Label::new(RichText::new(*s).size(13.5).color(k.link())).sense(Sense::click()));
                 let r = r.on_hover_cursor(egui::CursorIcon::PointingHand);
                 if r.hovered() {
-                    ui.painter().hline(r.rect.x_range(), r.rect.bottom(), Stroke::new(1.0, k.accent));
+                    ui.painter().hline(r.rect.x_range(), r.rect.bottom(), Stroke::new(1.0, k.link()));
                 }
                 if r.clicked() {
                     jump = Some(s.to_string());
@@ -93,7 +93,7 @@ pub(super) fn article(ui: &mut Ui, k: &Tok, c: &Chapter, scroll_to: Option<&str>
                     ui.horizontal(|ui| {
                         let (i, _) = ui.allocate_exact_size(vec2(16.0, 16.0), Sense::hover());
                         crate::app::icons::paint(ui.painter(), i, crate::app::icons::Icon::Info, k.accent, k.accent);
-                        ui.label(RichText::new(tr("Tipp")).family(bold()).size(13.5).color(k.accent));
+                        ui.label(RichText::new(tr("Tipp")).family(bold()).size(13.5).color(k.link()));
                     });
                     ui.add_space(2.0);
                     ui.label(text(ui, t, k, BODY_SIZE - 0.5, k.text, "", w - 28.0));
