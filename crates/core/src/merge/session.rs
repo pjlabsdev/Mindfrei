@@ -280,19 +280,23 @@ impl Map {
     /// Was noch in keiner Datei steht, bleibt weg, damit Rückgängig genau zurückführt.
     fn adopt_uids(&mut self, later: &Map, line: &Line) {
         // der Schritt kann Seiten angelegt, gelöscht, verschoben oder benannt haben: zuerst die Seite mit
-        // demselben Namen und zentralen Thema, dann mit demselben Thema, sonst die an derselben Stelle
+        // demselben Namen und zentralen Thema, dann mit demselben Thema, mit demselben Namen, sonst die an
+        // derselben Stelle. Die Zahl der Seiten hilft wenig: Auf einer zurückgenommenen Seite können andere
+        // gearbeitet haben, dann bleibt sie
         let all = super::sheets(later);
+        let titles = (self.page_titles(), later.page_titles());
         let topic = |m: &Map| (m.root, m.nodes[m.root].text.clone());
-        let mine: Vec<_> = super::sheets(self).into_iter().map(|(title, page)| (title.to_string(), topic(page))).collect();
+        let mine: Vec<_> = super::sheets(self).into_iter().map(|(_, page)| topic(page)).collect();
         let mut pairs: Vec<Option<usize>> = vec![None; mine.len()];
-        for pass in 0..3 {
+        for pass in 0..4 {
             for i in 0..mine.len() {
                 if pairs[i].is_none() {
                     pairs[i] = (0..all.len()).find(|j| {
                         !pairs.contains(&Some(*j))
                             && match pass {
-                                0 => mine[i].0 == all[*j].0 && mine[i].1 == topic(all[*j].1),
-                                1 => mine[i].1 == topic(all[*j].1),
+                                0 => titles.0[i] == titles.1[*j] && mine[i] == topic(all[*j].1),
+                                1 => mine[i] == topic(all[*j].1),
+                                2 => titles.0[i] == titles.1[*j] && mine[i].0 == all[*j].1.root,
                                 _ => i == *j && mine.len() == all.len(),
                             }
                     });
