@@ -72,6 +72,64 @@ fn home() -> Option<&'static str> {
     HOME.get_or_init(|| std::env::var("HOME").or_else(|_| std::env::var("USERPROFILE")).ok().filter(|h| h.len() > 3)).as_deref()
 }
 
+/// Benutzerordner (auch fremde) als `~`, den Benutzernamen in anderen Pfaden als `…`; Zeilen bleiben.
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) fn anonymous(s: &str) -> String {
+    let mut s = match home() {
+        Some(h) => s.replace(&h.replace('\\', "\\\\"), "~").replace(h, "~"),
+        None => s.to_string(),
+    };
+    for (root, sep) in [("/Users/", '/'), ("/home/", '/'), (":\\Users\\", '\\'), (":\\\\Users\\\\", '\\'), (":/Users/", '/')] {
+        let mut from = 0;
+        while let Some(at) = s[from..].find(root).map(|i| i + from) {
+            let name = at + root.len();
+            let end = s[name..].find([sep, '/', '"', '\'', '\n', '“', '”', '«', '»']).map_or(s.len(), |i| i + name);
+            // der Laufwerksbuchstabe gehört dazu
+            let start = if root.starts_with(':') { s[..at].char_indices().next_back().map_or(at, |(i, _)| i) } else { at };
+            s.replace_range(start..end, "~");
+            from = start + 1;
+        }
+    }
+    static USER: std::sync::OnceLock<Option<String>> = std::sync::OnceLock::new();
+    let user = USER.get_or_init(|| std::env::var("USER").or_else(|_| std::env::var("USERNAME")).ok().filter(|u| u.chars().count() > 2));
+    if let Some(u) = user {
+        for sep in ['/', '\\'] {
+            s = s.replace(&format!("{sep}{u}{sep}"), &format!("{sep}…{sep}"));
+        }
+    }
+    s
+}
+
+/// Eine Meldung ohne Ordner und Dateinamen: Von jedem vollen Pfad bleibt nur die Endung.
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) fn without_paths(s: &str) -> String {
+    let s = anonymous(s);
+    let mut out = String::with_capacity(s.len());
+    let mut rest = s.as_str();
+    let mut before = ' ';
+    while let Some(c) = rest.chars().next() {
+        let drive = c.is_ascii_alphabetic() && rest[1..].starts_with([':']) && rest[2..].starts_with(['/', '\\']);
+        let starts = rest.starts_with("~/") || rest.starts_with("~\\") || rest.starts_with("\\\\") || drive || (c == '/' && rest[1..].starts_with(char::is_alphanumeric));
+        if starts && !before.is_alphanumeric() && !matches!(before, '/' | '.' | ':' | '~') {
+            let quote = rest.find(['"', '\n', '“', '”', '«', '»', '\'']).unwrap_or(rest.len());
+            let end = [": ", " (", ", "].iter().filter_map(|e| rest[..quote].find(e)).min().unwrap_or(quote);
+            let path = &rest[..end];
+            out += "<...>";
+            if let Some((_, ext)) = path.rsplit_once('.').filter(|(_, e)| (1..=5).contains(&e.len()) && e.chars().all(|c| c.is_ascii_alphanumeric())) {
+                out.push('.');
+                out.push_str(ext);
+            }
+            rest = &rest[end..];
+            before = ' ';
+            continue;
+        }
+        out.push(c);
+        before = c;
+        rest = &rest[c.len_utf8()..];
+    }
+    out
+}
+
 /// Eine Zeile, wie sie in die Datei darf.
 pub(crate) fn scrub(s: &str) -> String {
     let s = cut(s, MAX_LINE);
@@ -92,4 +150,30 @@ pub(crate) fn scrub(s: &str) -> String {
         }
     }
     out
+}
+
+#[cfg(all(test, not(target_arch = "wasm32")))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_report_names_no_user() {
+        let s = "0: x\n at /Users/ada lovelace/Code/a.rs:3\n at /home/bo/b.rs C:\\Users\\Ada L\\c.rs \"D:\\\\Users\\\\Ada\\\\d\" /Users/ada";
+        assert_eq!(anonymous(s), "0: x\n at ~/Code/a.rs:3\n at ~/b.rs ~\\c.rs \"~\\\\d\" ~");
+        if let Some(h) = home() {
+            assert_eq!(anonymous(&format!("in {h}/Plan.mm\n")), "in ~/Plan.mm\n");
+        }
+    }
+
+    #[test]
+    fn a_message_keeps_only_the_kind_of_a_file() {
+        for (from, to) in [
+            ("open \"/Users/ada/Kunde Meier/Plan.mm\": denied", "open \"<...>.mm\": denied"),
+            ("/Volumes/Büro/Kunde Meier/Plan.mm: weg", "<...>.mm: weg"),
+            ("„C:\\Daten\\Ä.mm“ und \\\\server\\x", "„<...>.mm“ und <...>"),
+            ("index 3 / 4, a/b, crates/ui/x.rs, https://a.de/b, ä", "index 3 / 4, a/b, crates/ui/x.rs, https://a.de/b, ä"),
+        ] {
+            assert_eq!(without_paths(from), to);
+        }
+    }
 }

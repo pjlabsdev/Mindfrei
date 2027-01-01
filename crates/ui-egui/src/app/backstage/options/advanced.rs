@@ -77,6 +77,9 @@ pub(super) fn updates(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 pub(super) fn shortcuts(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     band(ui, k, "Eigene Tastenkürzel");
     hint(ui, k, "Tasten aufnehmen, Befehl wählen, „Hinzufügen“ klicken.");
+    if find::collecting(ui) {
+        return;
+    }
     app.custom_keys_ui(ui);
     for (group, keys) in crate::app::settings::SHORTCUT_GROUPS {
         band(ui, k, group);
@@ -121,10 +124,10 @@ pub(super) fn advanced(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         band(ui, k, "Einstellungen übertragen");
         hint(ui, k, "Sichert alle Einstellungen in einer Datei, auch eigene Tastenkürzel, Designs, Farben, Wörter und Normblatt-Vorlagen. Zuletzt verwendete Dateien sind nicht enthalten.");
         ui.horizontal_wrapped(|ui| {
-            if ui.button(tr("Einstellungen exportieren …")).clicked() {
+            if rows::button(ui, "Einstellungen exportieren …").clicked() {
                 app.export_settings();
             }
-            if ui.button(tr("Einstellungen importieren …")).clicked() {
+            if rows::button(ui, "Einstellungen importieren …").clicked() {
                 app.pick_settings();
             }
         });
@@ -134,7 +137,7 @@ pub(super) fn advanced(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     }
     band(ui, k, "Einstellungen zurücksetzen");
     hint(ui, k, "Erhalten bleiben Ihre Mindmaps, die zuletzt geöffneten Dateien, Ihr Name für Kommentare und eigene Tastenkürzel.");
-    if ui.button(tr("Alle Einstellungen auf Standard")).clicked() {
+    if rows::button(ui, "Alle Einstellungen auf Standard").clicked() {
         app.reset_settings();
     }
 }

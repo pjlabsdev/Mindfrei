@@ -98,7 +98,9 @@ pub(super) fn fonts(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     }
 
     band(ui, k, "Mitgelieferte Schriften ansehen");
-    font_samples(ui, k);
+    if !find::collecting(ui) {
+        font_samples(ui, k);
+    }
 }
 
 /// Alle mitgelieferten Schriften mit einem Beispielsatz, in einer umrandeten Liste.

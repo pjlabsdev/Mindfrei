@@ -1,7 +1,7 @@
 //! Einstellungen der Gantt-Ansicht: Zeitachse, Balken der Aufgaben und Sammelbalken. Dieselben Felder stehen auf der Seite
 //! „Gantt“ und im Fenster, das die kleinen Pfeile im Register Gantt öffnen.
 
-use super::options::rows::{band, hint};
+use super::options::{find, rows::{band, hint}};
 use super::*;
 use crate::app::syslook::{field_label, field_row, SysUi as _};
 use crate::app::views::SummaryShape;
@@ -27,8 +27,15 @@ pub(super) fn opt_gantt(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     hint(ui, k, "Gilt auch für Druck und Export. Ein Doppelklick auf die Zeitachse der Gantt-Ansicht öffnet dieselben Einstellungen.");
 }
 
+/// Kästchen, das auch die Suche der Einstellungen kennt.
+fn tick(ui: &mut Ui, on: &mut bool, text: &str) {
+    let r = ui.sys_checkbox(on, tr(text));
+    find::at_row(ui, text, None, r.rect);
+}
+
 /// Zeile unter einem Kästchen: eingerückte Beschriftung, das Feld beginnt nach `label_w`.
 fn indented(ui: &mut Ui, label_w: f32, label: &str, add: impl FnOnce(&mut Ui)) {
+    let top = ui.cursor().top();
     field_row(ui, |ui| {
         let gap = std::mem::take(&mut ui.spacing_mut().item_spacing.x);
         ui.add_space(INDENT);
@@ -39,33 +46,35 @@ fn indented(ui: &mut Ui, label_w: f32, label: &str, add: impl FnOnce(&mut Ui)) {
         ui.spacing_mut().item_spacing.x = gap;
         add(ui);
     });
+    let all = ui.min_rect();
+    find::at_row(ui, label, None, Rect::from_min_max(pos2(all.left(), top), all.max));
 }
 
 /// Welche Zeilen und Linien die Zeitachse zeigt.
 pub(in crate::app) fn axis_fields(app: &mut Mindfrei, ui: &mut Ui, label_w: f32) {
     let g = &mut app.gantt;
-    ui.sys_checkbox(&mut g.year, tr("Jahr über den Monaten zeigen"));
-    ui.sys_checkbox(&mut g.weeks, tr("Kalenderwochen zeigen"));
+    tick(ui, &mut g.year, "Jahr über den Monaten zeigen");
+    tick(ui, &mut g.weeks, "Kalenderwochen zeigen");
     ui.gated(gate(g.weeks, gates::UNDER), "Beschriftung", |ui| {
         indented(ui, label_w, "Beschriftung:", |ui| {
             ui.sys_radio_value(&mut g.week_label, true, trf("KW {}", &[&52]));
             ui.sys_radio_value(&mut g.week_label, false, "52");
         });
     });
-    ui.sys_checkbox(&mut g.today, tr("Linie beim heutigen Tag zeigen"));
+    tick(ui, &mut g.today, "Linie beim heutigen Tag zeigen");
 }
 
 /// Was die Balken der Aufgaben zeigen.
 pub(in crate::app) fn plan_fields(app: &mut Mindfrei, ui: &mut Ui) {
-    ui.sys_checkbox(&mut app.gantt.critical, tr("Kritischen Pfad hervorheben"));
-    ui.sys_checkbox(&mut app.gantt.baseline, tr("Basisplan zeigen"));
-    ui.sys_checkbox(&mut app.gantt.overdue, tr("Überfälliges rot zeigen"));
+    tick(ui, &mut app.gantt.critical, "Kritischen Pfad hervorheben");
+    tick(ui, &mut app.gantt.baseline, "Basisplan zeigen");
+    tick(ui, &mut app.gantt.overdue, "Überfälliges rot zeigen");
 }
 
 /// Ob und wie Sammelbalken erscheinen.
 pub(in crate::app) fn summary_fields(app: &mut Mindfrei, ui: &mut Ui, label_w: f32) {
     let s = &mut app.gantt.summary;
-    ui.sys_checkbox(&mut s.show, tr("Sammelbalken über zusammengehörigen Aufgaben zeigen"));
+    tick(ui, &mut s.show, "Sammelbalken über zusammengehörigen Aufgaben zeigen");
     ui.gated(gate(s.show, gates::UNDER), "Sammelbalken", |ui| {
         let shapes = [(SummaryShape::Line, "Feine Linie"), (SummaryShape::Slim, "Schmaler Balken"), (SummaryShape::Bold, "Kräftig mit Spitzen")];
         indented(ui, label_w, "Form:", |ui| {
@@ -82,7 +91,7 @@ pub(in crate::app) fn summary_fields(app: &mut Mindfrei, ui: &mut Ui, label_w: f
         });
         ui.horizontal(|ui| {
             ui.add_space(INDENT);
-            ui.sys_checkbox(&mut s.progress, tr("Fortschritt im Sammelbalken zeigen"));
+            tick(ui, &mut s.progress, "Fortschritt im Sammelbalken zeigen");
         });
     });
 }

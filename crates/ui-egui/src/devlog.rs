@@ -31,6 +31,8 @@ pub(crate) use file::{clear_old, folder_size};
 pub(crate) use machine::memory;
 pub(crate) use mask::{hidden, params, scrub};
 #[cfg(not(target_arch = "wasm32"))]
+pub(crate) use mask::{anonymous, without_paths};
+#[cfg(not(target_arch = "wasm32"))]
 pub(crate) use pulse::busy;
 #[cfg(test)]
 pub(crate) use times::timed;

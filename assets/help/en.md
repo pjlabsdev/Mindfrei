@@ -742,7 +742,7 @@ The **Data** tab helps with large mind maps: finding, adding up, organizing and 
 
 # Settings {#einstellungen}
 
-**File › Settings** is divided into sections. Changes apply right away.
+**File › Settings** is divided into sections. Changes apply right away. The **Search settings** field above the list finds every setting, also by related words such as “backup” or “dark mode”; clicking a result shows its row.
 
 - **General:** your name for comments; light, dark or system appearance; canvas; accent color; what appears at startup (the last opened file, the start page or a blank map); mini toolbar (on or off, toolbar or circle, position), animations and tooltips, separately for buttons with a label and for icons, plus the delay in seconds. If the system reduces motion, animations stay off here too. Under **Notices** you choose whether Mindfrei shows the reason when a function is not available, and how long the notice stays. When the pointer hovers over a font, a color or a design, the map already shows it; **Show live preview on the map** turns this off.
 - **Display:** zoom when opening (fit to window or 100 %), side panel and overview map. Under **Recent mind maps** you turn the list on or off, set its length (1 to 50) and clear it. **Show preview images** turns off the small images next to it. Under **Design groups** you choose which groups **All designs** shows.
@@ -750,7 +750,7 @@ The **Data** tab helps with large mind maps: finding, adding up, organizing and 
 - **Spelling:** checking as you type, the dictionary and AutoCorrect.
 - **Gantt:** what the timeline shows (year, calendar weeks with or without “W”, line at today’s date) and whether and how summary bars appear (shape, color, progress), plus baseline and overdue tasks.
 - **Fonts:** interface font (ribbon, menus and dialogs) and default font for new maps, with samples. Also whether new maps start with your own design and new topics with your own format.
-- **Save:** AutoSave and the crash recovery interval.
+- **Save:** AutoSave and the crash recovery interval. Mindfrei backs up the settings themselves too: if their file is damaged, the next start uses the values from the last backup.
 - **Language:** interface language (German, English, Spanish, Portuguese, French or as the system).
 - **Quick Access Toolbar:** commands, position and labels of the toolbar.
 - **Keyboard shortcuts:** your own shortcuts for every command, followed by all shortcuts by topic.

@@ -514,6 +514,7 @@ impl eframe::App for Windows {
     }
 
     fn save(&mut self, storage: &mut dyn eframe::Storage) {
+        settings_file::keep();
         let front = front();
         desk(|d| {
             // jedes Fenster kennt die Ansicht seiner Datei, gesichert werden alle

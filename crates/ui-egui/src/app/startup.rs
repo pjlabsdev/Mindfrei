@@ -60,6 +60,7 @@ impl Mindfrei {
         #[cfg(not(target_arch = "wasm32"))]
         {
             app.crash_report = extras::take_crash_report();
+            app.tell_settings(settings_file::take_found());
         }
         #[cfg(not(target_arch = "wasm32"))]
         let arg = {
@@ -257,6 +258,7 @@ impl Mindfrei {
             mini_drag: None,
             deselected: None,
             opt_cat: Default::default(),
+            opt_find: Default::default(),
             document: 0,
             glide: Default::default(),
             flow: Default::default(),

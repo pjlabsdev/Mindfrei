@@ -39,6 +39,7 @@ pub(crate) use pages::with_ext;
 #[cfg(not(target_arch = "wasm32"))]
 pub(in crate::app) use pages::{section, square_button};
 pub use options::*;
+pub(in crate::app) use options::find::Find as OptFind;
 
 pub(super) const NAV_W: f32 = 196.0;
 const CONTENT_W: f32 = 780.0;
@@ -125,6 +126,7 @@ pub fn show(app: &mut Mindfrei, root: &mut Ui) {
     let opened = just_opened(root.ctx(), page);
     if opened {
         app.recent_find.clear();
+        app.opt_find.query.clear();
     }
     let mut out = Out { fresh: opened && !ui_has_focus(root), ..Default::default() };
     if page != Page::Export {
