@@ -395,3 +395,39 @@ fn the_same_file_added_as_pages_gets_its_own_topics() {
     assert_eq!(crate::links::topic_on(&pages, 2, link.trim_start_matches('#')), Some((3, id)));
     std::fs::remove_dir_all(dir).ok();
 }
+
+/// Derselbe Punkt auf zwei neuen Seiten eingefügt ergibt zwei Kennungen, auch solange die Seiten selbst noch keine
+/// tragen.
+#[test]
+fn the_same_paste_on_two_new_pages_gets_two_identifiers() {
+    let mut s = Session::new(Map::new("Plan"));
+    let id = s.execute("node.addChild", json!({"id": 0, "text": "Punkt"})).unwrap()["id"].clone();
+    s.execute("edit.copy", json!({"id": id})).unwrap();
+    let uids: Vec<String> = (0..2)
+        .map(|_| {
+            s.execute("page.add", json!({"title": "Neu"})).unwrap();
+            let new = s.execute("edit.paste", json!({"id": 0})).unwrap()["id"].as_u64().unwrap() as usize;
+            s.map.ensure_uid(new)
+        })
+        .collect();
+    assert_ne!(uids[0], uids[1]);
+}
+
+/// Verschieben durch Ausschneiden: Steht ein Unterpunkt inzwischen auf einer anderen Seite wieder, wird er hier eine
+/// Kopie.
+#[test]
+fn a_moved_branch_leaves_a_topic_that_lives_on_another_page_alone() {
+    let mut s = Session::new(Map::new("Plan"));
+    let top = s.execute("node.addChild", json!({"id": 0, "text": "Ast"})).unwrap()["id"].as_u64().unwrap() as usize;
+    let sub = s.execute("node.addChild", json!({"id": top, "text": "Blatt"})).unwrap()["id"].as_u64().unwrap() as usize;
+    let (a, b) = (s.map.ensure_uid(top), s.map.ensure_uid(sub));
+    s.execute("page.add", json!({"title": "Zwei"})).unwrap();
+    let other = s.execute("node.addChild", json!({"id": 0, "text": "Blatt"})).unwrap()["id"].as_u64().unwrap() as usize;
+    s.map.nodes[other].uid = b.clone();
+    s.execute("page.switch", json!({"index": 0})).unwrap();
+    s.execute("edit.cut", json!({"id": top})).unwrap();
+    let new = s.execute("edit.paste", json!({"id": 0})).unwrap()["id"].as_u64().unwrap() as usize;
+    assert_eq!(s.map.nodes[new].uid, a);
+    let leaf = s.map.nodes[new].children[0];
+    assert_ne!(s.map.ensure_uid(leaf), b);
+}

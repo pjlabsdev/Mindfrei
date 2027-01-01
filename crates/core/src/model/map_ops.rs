@@ -353,7 +353,9 @@ impl Map {
     pub fn ensure_uid(&mut self, id: NodeId) -> String {
         if self.nodes[id].uid.is_empty() {
             let salt = run_salt();
-            let uid = (0..).map(|n| self.uid_for(id, salt, n)).find(|c| !self.nodes.iter().any(|x| x.uid == *c));
+            // auch keine, die ein Punkt einer anderen Seite trägt: Dieselben Punkte auf zwei neuen Seiten ergäben sie
+            let taken = |c: &String| self.nodes.iter().chain(self.pages.iter().flat_map(|p| p.map.nodes.iter())).any(|x| x.uid == *c);
+            let uid = (0..).map(|n| self.uid_for(id, salt, n)).find(|c| !taken(c));
             self.nodes[id].uid = uid.unwrap_or_default();
         }
         self.nodes[id].uid.clone()
@@ -373,18 +375,26 @@ impl Map {
 
     /// Wie [`Map::name_nodes`], mit vorgegebener Zahl: Dieselbe Datei ergibt überall dieselben Kennungen.
     pub(crate) fn fill_uids(&mut self, salt: u64) {
+        let all = std::iter::once(&self.nodes).chain(self.pages.iter().map(|p| &p.map.nodes));
+        let mut taken = all.flat_map(|n| n.iter()).map(|n| n.uid.clone()).collect();
+        self.fill_uids_among(salt, &mut taken);
+    }
+
+    /// `taken`: Kennungen aller Seiten, keine davon wird neu vergeben.
+    fn fill_uids_among(&mut self, salt: u64, taken: &mut std::collections::HashSet<String>) {
         let mut used: std::collections::HashSet<String> = std::collections::HashSet::new();
         // auch entfernte Punkte tragen ihre Kennung weiter, Rückgängig holt sie zurück
         let gone: std::collections::HashSet<String> = self.nodes.iter().filter(|n| !n.alive).map(|n| n.uid.clone()).collect();
         for id in self.preorder() {
             if self.nodes[id].uid.is_empty() || used.contains(&self.nodes[id].uid) {
-                let uid = (0..).map(|n| self.uid_for(id, salt, n)).find(|c| !used.contains(c) && !gone.contains(c));
+                let uid = (0..).map(|n| self.uid_for(id, salt, n)).find(|c| !used.contains(c) && !gone.contains(c) && !taken.contains(c));
                 self.nodes[id].uid = uid.unwrap_or_default();
+                taken.insert(self.nodes[id].uid.clone());
             }
             used.insert(self.nodes[id].uid.clone());
         }
         for (i, p) in self.pages.iter_mut().enumerate() {
-            p.map.fill_uids(salt.wrapping_add(i as u64 + 1));
+            p.map.fill_uids_among(salt.wrapping_add(i as u64 + 1), taken);
         }
     }
 
