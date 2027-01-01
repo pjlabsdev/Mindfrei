@@ -470,3 +470,22 @@ fn the_chosen_topic_stays_in_view() {
     }
     assert!(bad.is_empty(), "{bad:?}");
 }
+
+/// Ein Bereich öffnet sich neben der Tafel: Die ausgewählte Karte am Rand rückt mit ins Bild.
+#[test]
+fn the_chosen_card_stays_in_view_beside_a_pane() {
+    for (view, pane) in [("view.brainstorm", "view.filter"), ("view.brainstorm", "view.slides"), ("view.kanban", "view.slides")] {
+        let mut p = Probe::new(0);
+        far_away(&mut p);
+        let m = &p.app.s.map;
+        let at = m.nodes[m.nodes[m.root].children[30]].children[1];
+        p.app.run(view);
+        p.still();
+        p.app.go_to(at);
+        p.still();
+        assert!(p.app.board.held, "{view}: vorher im Bild");
+        p.app.run(pane);
+        p.still();
+        assert!(p.app.board.held, "{view} neben {pane}");
+    }
+}

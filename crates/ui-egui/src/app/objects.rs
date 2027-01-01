@@ -44,6 +44,9 @@ pub struct Board {
     /// Karten unterwegs an ihren neuen Platz und der Anfang der gerollten Fläche
     pub(super) slots: crate::app::motion::slots::Slots,
     pub(super) origin: Pos2,
+    /// Breite des sichtbaren Ausschnitts im letzten Bild und ob die ausgewählte Karte ganz darin lag
+    pub(super) window: f32,
+    pub(in crate::app) held: bool,
     /// gezogene Karte
     pub drag: Option<CardDrag>,
     /// alle Karten, die mitkommen, in der Reihenfolge der Tafel: die gezogene und, wenn sie markiert
