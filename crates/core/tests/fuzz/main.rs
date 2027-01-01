@@ -5,6 +5,7 @@ mod commands;
 mod files;
 mod laws;
 mod paste;
+mod replace;
 mod tables;
 
 use mindfrei_core::engine::Session;
