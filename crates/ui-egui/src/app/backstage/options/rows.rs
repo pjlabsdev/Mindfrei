@@ -23,6 +23,7 @@ pub(in crate::app::backstage) fn band(ui: &mut Ui, k: &Tok, title: &str) {
     let (r, _) = ui.allocate_exact_size(vec2(ui.available_width(), 28.0), Sense::hover());
     ui.painter().rect_filled(r, 4.0, k.window);
     ui.painter().text(pos2(r.left() + 10.0, r.center().y), Align2::LEFT_CENTER, crate::i18n::tr(title), FontId::new(13.5, draw::ui_bold()), k.text);
+    find::at_band(ui, title, r);
     ui.add_space(4.0);
 }
 
@@ -50,14 +51,22 @@ fn info(ui: &mut Ui, k: &Tok, t: &str) {
 
 /// Kästchen mit Text und auf Wunsch einem ⓘ dahinter.
 pub(in crate::app::backstage) fn check(ui: &mut Ui, k: &Tok, on: &mut bool, text: &str, about: Option<&str>) -> egui::Response {
-    ui.horizontal(|ui| {
+    let row = ui.horizontal(|ui| {
         let r = ui.sys_checkbox(on, crate::i18n::tr(text));
         if let Some(t) = about {
             info(ui, k, t);
         }
         r
-    })
-    .inner
+    });
+    find::at_row(ui, text, about, row.response.rect);
+    row.inner
+}
+
+/// Schaltfläche, die selbst eine Einstellung ist und deshalb in der Suche steht.
+pub(in crate::app::backstage) fn button(ui: &mut Ui, text: &str) -> egui::Response {
+    let r = ui.button(crate::i18n::tr(text));
+    find::at_row(ui, text, None, r.rect);
+    r
 }
 
 /// Eine Zeile: Beschriftung links, Feld rechts in der gemeinsamen Spalte.
@@ -87,7 +96,8 @@ impl<'a> Row<'a> {
         let h = syslook::field_height(ui);
         let label_w = label_width(ui);
         let indent = if self.under.is_some() { INDENT } else { 0.0 };
-        ui.horizontal(|ui| {
+        let (label, about) = (self.label, self.about);
+        let row = ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 8.0;
             let r = ui
                 .gated(gate(self.under.unwrap_or(true), gates::UNDER), self.label, |ui| {
@@ -103,8 +113,9 @@ impl<'a> Row<'a> {
                 info(ui, k, t);
             }
             r
-        })
-        .inner
+        });
+        find::at_row(ui, label, about, row.response.rect);
+        row.inner
     }
 
     /// Zeile mit einem Auswahlfeld aus festen Möglichkeiten.

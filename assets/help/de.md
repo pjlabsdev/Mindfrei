@@ -742,7 +742,7 @@ Das Register **Daten** hilft bei großen Mindmaps: finden, zusammenzählen, ordn
 
 # Einstellungen {#einstellungen}
 
-**Datei › Einstellungen** ist in Bereiche geteilt. Änderungen gelten sofort.
+**Datei › Einstellungen** ist in Bereiche geteilt. Änderungen gelten sofort. Das Feld **Einstellung suchen** über der Liste findet jede Einstellung, auch über verwandte Wörter wie „Backup“ oder „Dunkelmodus“; ein Klick auf einen Treffer zeigt ihre Zeile.
 
 - **Allgemein:** Ihr Name für Kommentare; Darstellung hell, dunkel oder wie das System; Arbeitsfläche; Akzentfarbe; was beim Start erscheint (die zuletzt geöffnete Datei, die Startseite oder eine leere Map); kleine Formatleiste (an oder aus, Leiste oder Kreis, Platz), Animationen und Infotexte, getrennt für Schaltflächen mit Beschriftung und für Symbole, dazu die Wartezeit in Sekunden. Reduziert das System Bewegungen, bleiben auch hier die Animationen aus. Unter **Hinweise** wählen Sie, ob Mindfrei den Grund einblendet, wenn eine Funktion gerade nicht geht, und wie lange der Hinweis stehen bleibt. Schwebt der Zeiger über einer Schrift, einer Farbe oder einem Design, zeigt die Map das schon; mit **Livevorschau an der Map zeigen** schalten Sie das ab.
 - **Anzeige:** Zoom beim Öffnen (an Fenster anpassen oder 100 %), Seitenleiste und Übersichtskarte. Unter **Zuletzt geöffnete Mindmaps** schalten Sie die Liste ein oder aus, legen ihre Länge fest (1 bis 50) und leeren sie. **Vorschaubilder zeigen** schaltet die kleinen Bilder daneben ab. Unter **Designgruppen** wählen Sie, welche Gruppen **Alle Designs** zeigt.
@@ -750,7 +750,7 @@ Das Register **Daten** hilft bei großen Mindmaps: finden, zusammenzählen, ordn
 - **Rechtschreibung:** Prüfung beim Schreiben, Wörterbuch und AutoKorrektur.
 - **Gantt:** was die Zeitachse zeigt (Jahr, Kalenderwochen mit oder ohne „KW“, Linie beim heutigen Tag) und ob und wie Sammelbalken erscheinen (Form, Farbe, Fortschritt), dazu Basisplan und Überfälliges.
 - **Schriften:** Schrift der Oberfläche (Menüband, Menüs und Dialoge) und Standardschrift neuer Maps, mit Schriftbeispielen. Dazu, ob neue Maps mit eigenem Design und neue Punkte mit eigenem Format beginnen.
-- **Speichern:** AutoSpeichern und Zeitabstand der Absturzsicherung.
+- **Speichern:** AutoSpeichern und Zeitabstand der Absturzsicherung. Die Einstellungen selbst sichert Mindfrei ebenfalls: Ist ihre Datei beschädigt, gelten beim nächsten Start die Werte aus der letzten Sicherung.
 - **Sprache:** Sprache der Oberfläche (Deutsch, Englisch, Spanisch, Portugiesisch, Französisch oder wie das System).
 - **Symbolleiste für den Schnellzugriff:** Befehle, Lage und Beschriftung der Symbolleiste.
 - **Tastenkürzel:** eigene Tastenkürzel für jeden Befehl, darunter alle Kürzel nach Themen.

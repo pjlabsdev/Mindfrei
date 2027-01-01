@@ -141,6 +141,8 @@ mod one_program;
 #[cfg(not(target_arch = "wasm32"))]
 mod open_files;
 #[cfg(not(target_arch = "wasm32"))]
+pub(crate) mod settings_file;
+#[cfg(not(target_arch = "wasm32"))]
 mod windows;
 #[cfg(not(target_arch = "wasm32"))]
 pub use one_program::handed_over;
@@ -471,6 +473,8 @@ pub struct Mindfrei {
     /// Klick ins Leere: nichts ist ausgewählt, solange die Auswahl auf diesem Punkt steht
     deselected: Option<NodeId>,
     opt_cat: backstage::OptCat,
+    /// Suche in den Einstellungen
+    opt_find: backstage::OptFind,
     /// zählt jede geöffnete Map und gewechselte Seite
     document: u32,
     /// Ausschnitt und Punkte der Map unterwegs an ihren neuen Platz

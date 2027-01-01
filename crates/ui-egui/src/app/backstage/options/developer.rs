@@ -29,7 +29,7 @@ pub(super) fn developer(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     hint(ui, k, "Das Protokoll bleibt auf diesem Rechner, bis Sie es selbst per E-Mail senden.");
 
     band(ui, k, "Protokoll");
-    if ui.button(tr("Protokoll anzeigen")).clicked() {
+    if rows::button(ui, "Protokoll anzeigen").clicked() {
         app.run("dev.log");
     }
     #[cfg(not(target_arch = "wasm32"))]

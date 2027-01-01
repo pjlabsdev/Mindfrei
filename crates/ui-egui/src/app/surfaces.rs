@@ -274,6 +274,12 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
     ("Einstellungen 10", |p| options(p, 10)),
     ("Einstellungen 11", |p| options(p, 11)),
     ("Einstellungen 12", |p| options(p, 12)),
+    ("Einstellungen Suche", |p| {
+        options(p, 0);
+        p.ctx.memory_mut(|m| m.request_focus(egui::Id::unique("pj_opt_find_field")));
+        p.frames(vec![], 2);
+        p.frames(vec![egui::Event::Text("an".into())], 4);
+    }),
     ("Einstellungen Entwickler an", |p| {
         p.app.beh.dev.on = true;
         options(p, 12)

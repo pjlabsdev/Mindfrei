@@ -7232,3 +7232,24 @@ Diese Datei ist in einem anderen Fenster offen. Bitte einen anderen Namen wähle
 „{}“ gibt es hier schon	«{}» ya existe aquí
 1 weiterer Eintrag	1 entrada más
 {}: Das ist keine lesbare Textdatei	{}: No es un archivo de texto legible
+Einstellung suchen …	Buscar en la configuración…
+Keine Einstellung zu „{}“ gefunden.	No se encontró ninguna opción para «{}».
+Einstellungen wiederhergestellt	Configuración restaurada
+Die Datei mit den Einstellungen war beschädigt. Es gelten die Werte aus der letzten Sicherung.	El archivo de configuración estaba dañado. Se usan los valores de la última copia de seguridad.
+Die Datei mit den Einstellungen war beschädigt, und es gab keine Sicherung. Es gelten die Standardwerte.	El archivo de configuración estaba dañado y no había copia de seguridad. Se usan los valores predeterminados.
+Benutzername, Autor, Verfasser	nombre de usuario, autor, redactor
+Dunkelmodus, Nachtmodus, Farbschema	modo oscuro, modo nocturno, esquema de colores
+Farbschema, Hervorhebung	esquema de colores, resaltado
+Startbildschirm, letzte Sitzung	pantalla de inicio, última sesión
+Bewegung, Effekte, Übergänge	movimiento, efectos, transiciones
+QuickInfo, Sprechblase, Hilfe	información en pantalla, globo, ayuda
+Eigenschaften, Aufgabenbereich, Inspektor	propiedades, panel de tareas, inspector
+Navigator, Minimap	navegador, minimapa
+Mausrad, rollen, blättern	rueda del ratón, desplazar, pasar
+Tippfehler, Wellenlinie	errata, línea ondulada
+Schriftart, Font	tipo de letra, fuente
+automatisch sichern	guardar automáticamente
+Backup, AutoWiederherstellen, Kopie	copia de seguridad, autorrecuperación, copia
+Übersetzung, Language	traducción, language
+Aktualisierung, neue Version	actualización, nueva versión
+Werkseinstellungen, Reset	valores de fábrica, reset

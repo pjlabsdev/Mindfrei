@@ -742,7 +742,7 @@ As **Regras** colorem sozinhas os tópicos correspondentes, por exemplo tarefas 
 
 # Configurações {#einstellungen}
 
-**Arquivo › Configurações** é dividido em seções. As alterações valem na hora.
+**Arquivo › Configurações** é dividido em seções. As alterações valem na hora. O campo **Procurar uma configuração**, acima da lista, encontra cada configuração, também por palavras relacionadas como “backup” ou “modo escuro”; um clique em um resultado mostra sua linha.
 
 - **Geral:** seu nome para comentários; aparência clara, escura ou do sistema; área de trabalho; cor de destaque; o que aparece ao iniciar (o último arquivo aberto, a página inicial ou um mapa vazio); minibarra de formatação (ativada ou não, barra ou círculo, posição), animações e dicas de tela, separadamente para botões com texto e para ícones, além do tempo de espera em segundos. Se o sistema reduz os movimentos, as animações também ficam desativadas aqui. Em **Avisos** você escolhe se o Mindfrei mostra o motivo quando uma função não está disponível e por quanto tempo o aviso fica na tela. Quando o ponteiro passa sobre uma fonte, uma cor ou um design, o mapa já mostra isso; **Mostrar visualização dinâmica no mapa** desativa.
 - **Exibição:** zoom ao abrir (ajustar à janela ou 100 %), painel lateral e mapa geral. Em **Mapas mentais recentes** você ativa ou desativa a lista, define o tamanho (1 a 50) e a limpa. **Mostrar imagens de visualização** desativa as pequenas imagens ao lado. Em **Grupos de designs** você escolhe quais grupos **Todos os designs** mostra.
@@ -750,7 +750,7 @@ As **Regras** colorem sozinhas os tópicos correspondentes, por exemplo tarefas 
 - **Ortografia:** verificação ao digitar, dicionário e correção automática.
 - **Gantt:** o que a linha do tempo mostra (ano, semanas com ou sem “S”, linha no dia de hoje) e se e como as barras de resumo aparecem (forma, cor, progresso), além da linha de base e dos atrasos.
 - **Fontes:** fonte da interface (faixa de opções, menus e caixas de diálogo) e fonte padrão de novos mapas, com amostras. Além disso, se novos mapas começam com um design próprio e novos tópicos com uma formatação própria.
-- **Salvar:** salvamento automático e intervalo da cópia de recuperação.
+- **Salvar:** salvamento automático e intervalo da cópia de recuperação. O Mindfrei também faz backup das próprias configurações: se o arquivo delas estiver danificado, a próxima inicialização usa os valores do último backup.
 - **Idioma:** idioma da interface (alemão, inglês, espanhol, português, francês ou o do sistema).
 - **Barra de acesso rápido:** comandos, posição e textos da barra.
 - **Atalhos de teclado:** atalhos próprios para qualquer comando e, abaixo, todos os atalhos por tema.

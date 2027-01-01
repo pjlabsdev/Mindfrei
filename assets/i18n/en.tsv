@@ -7232,3 +7232,24 @@ Diese Datei ist in einem anderen Fenster offen. Bitte einen anderen Namen wähle
 „{}“ gibt es hier schon	“{}” already exists here
 1 weiterer Eintrag	1 more entry
 {}: Das ist keine lesbare Textdatei	{}: This isn't a readable text file
+Einstellung suchen …	Search settings…
+Keine Einstellung zu „{}“ gefunden.	No setting found for “{}”.
+Einstellungen wiederhergestellt	Settings restored
+Die Datei mit den Einstellungen war beschädigt. Es gelten die Werte aus der letzten Sicherung.	The settings file was damaged. The values from the last backup are in use.
+Die Datei mit den Einstellungen war beschädigt, und es gab keine Sicherung. Es gelten die Standardwerte.	The settings file was damaged and there was no backup. The default values are in use.
+Benutzername, Autor, Verfasser	user name, author, writer
+Dunkelmodus, Nachtmodus, Farbschema	dark mode, night mode, color scheme
+Farbschema, Hervorhebung	color scheme, highlight
+Startbildschirm, letzte Sitzung	start screen, last session
+Bewegung, Effekte, Übergänge	motion, effects, transitions
+QuickInfo, Sprechblase, Hilfe	tooltip, balloon, help
+Eigenschaften, Aufgabenbereich, Inspektor	properties, task pane, inspector
+Navigator, Minimap	navigator, minimap
+Mausrad, rollen, blättern	mouse wheel, scroll, page
+Tippfehler, Wellenlinie	typo, squiggle
+Schriftart, Font	typeface, font
+automatisch sichern	save automatically
+Backup, AutoWiederherstellen, Kopie	backup, AutoRecover, copy
+Übersetzung, Language	translation, locale
+Aktualisierung, neue Version	upgrade, new version
+Werkseinstellungen, Reset	factory settings, reset

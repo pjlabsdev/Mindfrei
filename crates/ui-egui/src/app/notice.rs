@@ -141,6 +141,19 @@ impl Mindfrei {
         }
     }
 
+    /// Die Einstellungsdatei war beim Start beschädigt: sagen, was jetzt gilt.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(super) fn tell_settings(&mut self, found: settings_file::Found) {
+        let (head, why) = match found {
+            settings_file::Found::Fine => return,
+            settings_file::Found::Restored => ("Einstellungen wiederhergestellt", "Die Datei mit den Einstellungen war beschädigt. Es gelten die Werte aus der letzten Sicherung."),
+            settings_file::Found::Lost => ("Einstellungen zurückgesetzt", "Die Datei mit den Einstellungen war beschädigt, und es gab keine Sicherung. Es gelten die Standardwerte."),
+        };
+        self.dev_told(Kind::Failed, Some(head), why);
+        self.status = tr(head).to_string();
+        self.notice = Some(Notice { kind: Kind::Failed, head: tr(head).to_string(), why: tr(why).to_string(), since: None, until: None, painted: false, again: f64::NEG_INFINITY, closing: None });
+    }
+
     /// So lange bleibt ein Hinweis stehen (Sekunden).
     fn hint_time(&self) -> f64 {
         if self.beh.hint_secs == 0 { f64::INFINITY } else { f64::from(self.beh.hint_secs) }

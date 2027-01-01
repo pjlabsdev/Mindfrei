@@ -35,12 +35,14 @@ sha2 = "0.11"
 sys-locale = "0.3"
 notify-rust = "4.19"
 eframe = { workspace = true, features = ["wayland", "x11"] }
+# Einstellungsdatei von eframe prüfen; bringt eframe ohnehin mit
+ron = "0.12"
 
 [target.'cfg(target_os = "linux")'.dependencies]
 # Dateien ins Fenster ziehen unter Wayland; alles davon bringt winit ohnehin mit
 raw-window-handle = "0.6"
 # Pipette über das Portal der Arbeitsumgebung; bringt notify-rust ohnehin mit
-zbus = { version = "6.7", default-features = false, features = ["default-rt", "proxy"] }
+zbus = { version = "6.12", default-features = false, features = ["default-rt", "proxy"] }
 rustix = { version = "1", features = ["event"] }
 wayland-client = { version = "0.31", features = ["system"] }
 

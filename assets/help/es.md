@@ -742,7 +742,7 @@ Las **Reglas** colorean solas los temas que coinciden, por ejemplo las tareas at
 
 # Configuración {#einstellungen}
 
-**Archivo › Configuración** se divide en secciones. Los cambios se aplican al instante.
+**Archivo › Configuración** se divide en secciones. Los cambios se aplican al instante. El campo **Buscar en la configuración**, encima de la lista, encuentra cualquier opción, también con palabras afines como «copia de seguridad» o «modo oscuro»; un clic en un resultado muestra su fila.
 
 - **General:** su nombre para los comentarios; aspecto claro, oscuro o del sistema; lienzo; color de énfasis; qué aparece al iniciar (el último archivo abierto, la página de inicio o un mapa vacío); minibarra de formato (activada o no, barra o círculo, posición), animaciones e información emergente, por separado para botones con texto y para iconos, además del tiempo de espera en segundos. Si el sistema reduce el movimiento, aquí tampoco hay animaciones. En **Avisos** se elige si Mindfrei muestra el motivo cuando una función no está disponible y cuánto tiempo permanece el aviso. Cuando el puntero pasa por una fuente, un color o un diseño, el mapa ya lo muestra; **Mostrar vista previa activa en el mapa** lo desactiva.
 - **Visualización:** zoom al abrir (ajustar a la ventana o 100 %), panel lateral y mapa general. En **Mapas mentales recientes** se activa o desactiva la lista, se fija su longitud (1 a 50) y se vacía. **Mostrar imágenes de vista previa** desactiva las imágenes pequeñas de al lado. En **Grupos de diseños** elige qué grupos muestra **Todos los diseños**.
@@ -750,7 +750,7 @@ Las **Reglas** colorean solas los temas que coinciden, por ejemplo las tareas at
 - **Ortografía:** revisión al escribir, diccionario y autocorrección.
 - **Gantt:** qué muestra la línea de tiempo (año, semanas con o sin «S», línea en el día de hoy) y si aparecen las barras de resumen y cómo (forma, color, progreso), además de la línea base y lo atrasado.
 - **Fuentes:** fuente de la interfaz (cinta, menús y diálogos) y fuente predeterminada de los mapas nuevos, con muestras. Además, si los mapas nuevos empiezan con un diseño propio y los temas nuevos con un formato propio.
-- **Guardar:** autoguardado e intervalo de la copia de recuperación.
+- **Guardar:** autoguardado e intervalo de la copia de recuperación. Mindfrei también guarda una copia de la propia configuración: si su archivo está dañado, el siguiente inicio usa los valores de la última copia.
 - **Idioma:** idioma de la interfaz (alemán, inglés, español, portugués, francés o el del sistema).
 - **Barra de acceso rápido:** comandos, posición y textos de la barra.
 - **Atajos de teclado:** atajos propios para cualquier comando y, debajo, todos los atajos por temas.

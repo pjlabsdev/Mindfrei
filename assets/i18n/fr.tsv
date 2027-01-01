@@ -7232,3 +7232,24 @@ Diese Datei ist in einem anderen Fenster offen. Bitte einen anderen Namen wähle
 „{}“ gibt es hier schon	« {} » existe déjà ici
 1 weiterer Eintrag	1 autre entrée
 {}: Das ist keine lesbare Textdatei	{} : Ce n'est pas un fichier texte lisible
+Einstellung suchen …	Rechercher un paramètre…
+Keine Einstellung zu „{}“ gefunden.	Aucun paramètre trouvé pour « {} ».
+Einstellungen wiederhergestellt	Paramètres restaurés
+Die Datei mit den Einstellungen war beschädigt. Es gelten die Werte aus der letzten Sicherung.	Le fichier des paramètres était endommagé. Les valeurs de la dernière sauvegarde sont utilisées.
+Die Datei mit den Einstellungen war beschädigt, und es gab keine Sicherung. Es gelten die Standardwerte.	Le fichier des paramètres était endommagé et il n’y avait pas de sauvegarde. Les valeurs par défaut sont utilisées.
+Benutzername, Autor, Verfasser	nom d’utilisateur, auteur, rédacteur
+Dunkelmodus, Nachtmodus, Farbschema	mode sombre, mode nuit, jeu de couleurs
+Farbschema, Hervorhebung	jeu de couleurs, mise en évidence
+Startbildschirm, letzte Sitzung	écran de démarrage, dernière session
+Bewegung, Effekte, Übergänge	mouvement, effets, transitions
+QuickInfo, Sprechblase, Hilfe	info-bulle, bulle, aide
+Eigenschaften, Aufgabenbereich, Inspektor	propriétés, volet Office, inspecteur
+Navigator, Minimap	navigateur, mini-carte
+Mausrad, rollen, blättern	molette, défiler, parcourir
+Tippfehler, Wellenlinie	faute de frappe, ligne ondulée
+Schriftart, Font	typographie, police
+automatisch sichern	enregistrer automatiquement
+Backup, AutoWiederherstellen, Kopie	sauvegarde, récupération automatique, copie
+Übersetzung, Language	traduction, language
+Aktualisierung, neue Version	mise à jour, nouvelle version
+Werkseinstellungen, Reset	réglages d’usine, reset

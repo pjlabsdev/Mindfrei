@@ -36,9 +36,11 @@ pub fn install_crash_log() {
     let prev = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |info| {
         let msg = info.payload().downcast_ref::<&str>().map(|s| s.to_string()).or_else(|| info.payload().downcast_ref::<String>().cloned()).unwrap_or_default();
+        // den Bericht gibt man weiter: weder Benutzername noch Ordner und Dateinamen
+        let msg = crate::devlog::without_paths(&msg);
         let at = info.location().map(|l| format!("{}:{}", l.file(), l.line())).unwrap_or_default();
         let when = chrono::Local::now().format("%Y-%m-%d %H:%M:%S");
-        let trace = std::backtrace::Backtrace::force_capture();
+        let trace = crate::devlog::anonymous(&std::backtrace::Backtrace::force_capture().to_string());
         // läuft das Protokoll, kommt der Absturz hinein und seine letzten Zeilen in den Bericht
         let trail = crate::devlog::panicked(&format!("{msg} · {at}\n{trace}")).map(|t| format!("\n--- {} ---\n{t}", crate::i18n::tr("Protokoll"))).unwrap_or_default();
         let text = format!(
@@ -68,7 +70,7 @@ fn take_crash_report_in(dir: &std::path::Path) -> Option<(PathBuf, String)> {
     let raw = String::from_utf8_lossy(&std::fs::read(dir.join(CRASH_FILE)).ok()?).into_owned();
     let seen = dir.join(CRASH_SEEN);
     std::fs::rename(dir.join(CRASH_FILE), &seen).ok()?;
-    let text = with_dates(&raw);
+    let text = crate::devlog::anonymous(&with_dates(&raw));
     if text != raw {
         let _ = std::fs::write(&seen, &text);
     }
@@ -127,13 +129,13 @@ mod tests {
         std::fs::create_dir_all(&dir).unwrap();
         assert!(take_crash_report_in(&dir).is_none());
         // ein Dateiname ohne gültiges UTF-8 darf den Bericht nicht unlesbar machen
-        let raw = b"=== Mindfrei 0.8.0 (linux x86_64) (unix 1790000000)\nnative crash: SIGSEGV (at 0x7f, main thread)\nin libGLX\xff.so+0x45\n\n";
+        let raw = b"=== Mindfrei 0.8.0 (linux x86_64) (unix 1790000000)\nnative crash: SIGSEGV (at 0x7f, main thread)\nin /home/ada/libGLX\xff.so+0x45\n\n";
         std::fs::write(dir.join(CRASH_FILE), raw).unwrap();
         let (seen, text) = take_crash_report_in(&dir).unwrap();
         let first = text.lines().next().unwrap();
         // je nach Zeitzone der 21. oder 22. September
         assert!(first.starts_with("=== Mindfrei 0.8.0 (linux x86_64), 2026-09-2"), "{first}");
-        assert!(text.contains("SIGSEGV") && text.contains("libGLX"));
+        assert!(text.contains("SIGSEGV") && text.contains("~/libGLX") && !text.contains("ada"));
         assert_eq!(std::fs::read_to_string(&seen).unwrap(), text);
         assert!(take_crash_report_in(&dir).is_none(), "nur einmal gemeldet");
         assert_eq!(with_dates("=== a (unix x)\n=== b\nStelle: c"), "=== a (unix x)\n=== b\nStelle: c");

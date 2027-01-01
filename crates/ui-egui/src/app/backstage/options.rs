@@ -9,6 +9,7 @@ mod advanced;
 mod autocorrect;
 mod developer;
 mod editing;
+pub(in crate::app) mod find;
 mod general;
 pub(super) mod rows;
 #[cfg(test)]
@@ -114,12 +115,19 @@ impl OptCat {
 }
 
 /// So hoch ist die Liste der Kategorien ungefähr.
-const LIST_H: f32 = 470.0;
+const LIST_H: f32 = 512.0;
 
 /// Einstellungen: links die Kategorien, rechts die Seite. Alles wirkt sofort und bleibt gespeichert.
 pub(super) fn options_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     // im schmalen Fenster stehen die Kategorien als Liste über der Seite
     if ui.available_width() < 640.0 {
+        let width = ui.available_width().min(300.0) - 16.0;
+        let found = find::search_field(app, ui, k, width);
+        ui.add_space(10.0);
+        if found {
+            find::results(app, ui, k);
+            return;
+        }
         crate::app::syslook::combo("pj_opt_cat").width(ui.available_width().min(300.0)).selected_text(crate::i18n::tr(app.opt_cat.label())).show_ui(ui, |ui| {
             for c in OptCat::ALL {
                 ui.selectable_value(&mut app.opt_cat, c, crate::i18n::tr(c.label()));
@@ -130,14 +138,17 @@ pub(super) fn options_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         return;
     }
     ui.horizontal_top(|ui| {
+        let mut found = false;
         ui.allocate_ui_with_layout(vec2(210.0, 400.0), egui::Layout::top_down_justified(egui::Align::Min), |ui| {
-            grey_choice(ui, k);
-            ui.spacing_mut().button_padding = vec2(10.0, 7.0);
-            ui.spacing_mut().item_spacing.y = 2.0;
             // wie in Word bleiben die Kategorien stehen, wenn die Seite rollt; in ganz niedrigen Fenstern rollen sie mit
             if ui.clip_rect().height() > LIST_H + 90.0 {
                 ui.add_space((ui.clip_rect().top() + 26.0 - ui.cursor().top()).max(0.0));
             }
+            found = find::search_field(app, ui, k, 194.0);
+            ui.add_space(10.0);
+            grey_choice(ui, k);
+            ui.spacing_mut().button_padding = vec2(10.0, 7.0);
+            ui.spacing_mut().item_spacing.y = 2.0;
             for c in OptCat::ALL {
                 if c.starts_group() {
                     ui.add_space(5.0);
@@ -145,15 +156,16 @@ pub(super) fn options_page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
                     ui.painter().hline(r.x_range().shrink(10.0), r.center().y, Stroke::new(1.0, k.separator));
                     ui.add_space(5.0);
                 }
-                if ui.selectable_label(app.opt_cat == c, RichText::new(crate::i18n::tr(c.label())).size(13.5)).clicked() {
+                if ui.selectable_label(app.opt_cat == c && !found, RichText::new(crate::i18n::tr(c.label())).size(13.5)).clicked() {
                     app.opt_cat = c;
+                    app.opt_find.query.clear();
                 }
             }
         });
         ui.add_space(6.0);
         ui.separator();
         ui.add_space(10.0);
-        ui.vertical(|ui| options_body(app, ui, k));
+        ui.vertical(|ui| if found { find::results(app, ui, k) } else { options_body(app, ui, k) });
     });
 }
 
@@ -169,6 +181,11 @@ fn options_body(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         ui.add_space(4.0);
         ui.add(egui::Label::new(RichText::new(crate::i18n::tr(cat.about())).size(15.0).color(k.text)).wrap());
     });
+    page(app, ui, k, cat);
+}
+
+/// Der Inhalt einer Seite unter ihrem Satz zum Zweck.
+fn page(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, cat: OptCat) {
     match cat {
         OptCat::General => general::general(app, ui, k),
         OptCat::Display => general::display(app, ui, k),
@@ -180,7 +197,9 @@ fn options_body(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         OptCat::Language => text::language(app, ui, k),
         OptCat::QuickAccess => {
             band(ui, k, "Symbolleiste anpassen");
-            app.quick_options(ui);
+            if !find::collecting(ui) {
+                app.quick_options(ui);
+            }
         }
         OptCat::Shortcuts => advanced::shortcuts(app, ui, k),
         OptCat::Updates => advanced::updates(app, ui, k),

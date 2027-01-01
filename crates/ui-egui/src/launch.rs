@@ -14,6 +14,7 @@ const VARIABLE: &str = "MINDFREI_GRAFIK";
 
 /// Startet die Oberfläche und kehrt zurück, wenn das Fenster zu ist.
 pub fn run(mut options: eframe::NativeOptions) -> eframe::Result {
+    crate::app::settings_file::guard(&options);
     options.renderer = eframe::Renderer::Glow;
     #[cfg(windows)]
     let result = with_fallback(options);

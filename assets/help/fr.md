@@ -742,7 +742,7 @@ Les **Règles** colorent d’elles-mêmes les sujets correspondants, par exemple
 
 # Paramètres {#einstellungen}
 
-**Fichier › Paramètres** est divisé en rubriques. Les changements s’appliquent immédiatement.
+**Fichier › Paramètres** est divisé en rubriques. Les changements s’appliquent immédiatement. Le champ **Rechercher un paramètre**, au-dessus de la liste, trouve chaque paramètre, aussi par des mots proches comme « sauvegarde » ou « mode sombre » ; un clic sur un résultat montre sa ligne.
 
 - **Général :** votre nom pour les commentaires ; apparence claire, sombre ou comme le système ; canevas ; couleur d’accentuation ; ce qui s’affiche au démarrage (le dernier fichier ouvert, la page de démarrage ou une carte vide) ; mini barre de mise en forme (activée ou non, barre ou cercle, position), animations et info-bulles, séparément pour les boutons avec libellé et pour les icônes, avec le délai en secondes. Si le système réduit les animations, elles restent désactivées ici aussi. Sous **Messages**, choisissez si Mindfrei affiche la raison lorsqu’une fonction n’est pas disponible et combien de temps le message reste affiché. Quand le pointeur survole une police, une couleur ou un design, la carte le montre déjà ; **Afficher l’aperçu instantané sur la carte** désactive cela.
 - **Affichage :** zoom à l’ouverture (ajuster à la fenêtre ou 100 %), panneau latéral et vue d’ensemble. Sous **Cartes mentales récentes**, activez ou désactivez la liste, fixez sa longueur (1 à 50) et videz-la. **Afficher les aperçus** désactive les petites images à côté. Sous **Groupes de designs**, vous choisissez les groupes affichés dans **Tous les designs**.
@@ -750,7 +750,7 @@ Les **Règles** colorent d’elles-mêmes les sujets correspondants, par exemple
 - **Orthographe :** vérification pendant la saisie, dictionnaire et correction automatique.
 - **Gantt :** ce que montre la frise chronologique (année, semaines avec ou sans « S », ligne à la date du jour) et si et comment apparaissent les barres récapitulatives (forme, couleur, avancement), ainsi que le plan de référence et les retards.
 - **Polices :** police de l’interface (ruban, menus et boîtes de dialogue) et police par défaut des nouvelles cartes, avec des exemples. Ainsi que le design personnalisé des nouvelles cartes et la mise en forme personnalisée des nouveaux sujets.
-- **Enregistrer :** enregistrement auto et intervalle de la sauvegarde de secours.
+- **Enregistrer :** enregistrement auto et intervalle de la sauvegarde de secours. Mindfrei sauvegarde aussi les paramètres eux-mêmes : si leur fichier est endommagé, le démarrage suivant reprend les valeurs de la dernière sauvegarde.
 - **Langue :** langue de l’interface (allemand, anglais, espagnol, portugais, français ou celle du système).
 - **Barre d’outils Accès rapide :** commandes, position et libellés de la barre.
 - **Raccourcis clavier :** vos propres raccourcis pour chaque commande, puis tous les raccourcis par thème.
