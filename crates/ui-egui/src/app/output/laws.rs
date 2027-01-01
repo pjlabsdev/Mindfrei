@@ -225,6 +225,26 @@ fn a_watermark_sits_on_its_slide() {
     }
 }
 
+/// Eine sehr lange Kopfzeile, allein oder neben anderen Teilen, bleibt auf dem Blatt.
+#[test]
+fn a_long_header_stays_on_the_sheet() {
+    let long = "Dreidimensionale Werkstattzeichnung mit allen Angaben zum Liefertermin ".repeat(3);
+    for parts in [["", &long, ""], [&long, "", "Seite {page}"], [&long, &long, &long]] {
+        let mut p = surfaces::start(|_| {});
+        let header = parts.map(String::from);
+        let setup = crate::page::PageSetup { paper: "A4".into(), footer: header.clone(), header, ..Default::default() };
+        p.app.exec("style.set", json!({"page": setup.encode()}));
+        p.app.backstage = Some(backstage::Page::Export);
+        let sel = p.app.export_selection().unwrap();
+        for (svg, sh) in &p.app.drawn(&sel, true).unwrap() {
+            assert!(words(svg).contains("Dreidimensionale"));
+            let mut out = Vec::new();
+            outside(render::svg_tree(svg).unwrap().root(), egui::Rect::from_min_size(egui::Pos2::ZERO, sh.unwrap().page.into()), &mut out);
+            assert!(out.is_empty(), "{parts:?}: {out:?}");
+        }
+    }
+}
+
 #[test]
 fn whatever_is_chosen_comes_out_whole() {
     let first = env("OUT_SEED", 1);

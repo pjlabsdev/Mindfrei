@@ -124,13 +124,27 @@ pub fn footer_baseline(page: &crate::page::PageSetup, sheet: (f32, f32)) -> f32 
     sheet.1 - bottom - (page.margins()[3] * crate::page::MM_TO_PT * 0.5 - HEADER_PT * 0.35).max(4.0)
 }
 
-/// Kopf- und Fußzeile eines Blatts: Text, x, Grundlinie (pt) und Ausrichtung, ohne leere Teile.
-pub fn head_foot(page: &crate::page::PageSetup, sheet: (f32, f32), vars: &crate::page::PageVars) -> Vec<(String, f32, f32, &'static str)> {
+/// Kopf- und Fußzeile eines Blatts: Text, x, Grundlinie (pt), Ausrichtung und Schriftgröße, ohne leere Teile.
+/// Was nicht aufs Blatt passt, wird kleiner und dann mit „…“ gekürzt.
+pub fn head_foot(page: &crate::page::PageSetup, sheet: (f32, f32), vars: &crate::page::PageVars) -> Vec<(String, f32, f32, &'static str, f32)> {
     let slots = header_slots(page, sheet.0);
     let (top, bottom) = (header_baseline(page), footer_baseline(page, sheet));
-    let head = slots.iter().enumerate().map(|(i, &(x, a))| (page.header_text(i, vars), x, top, a));
-    let foot = slots.iter().enumerate().map(|(i, &(x, a))| (page.footer_text(i, vars), x, bottom, a));
-    head.chain(foot).filter(|t| !t.0.trim().is_empty()).collect()
+    let room = slots[2].0 - slots[0].0;
+    let line = |y: f32, text: [String; 3]| {
+        let used = text.each_ref().map(|t| !t.trim().is_empty());
+        // allein hat ein Teil die ganze Zeile; die Mitte lässt beiden Seiten gleich viel
+        let width = match used {
+            [_, true, _] if used[0] || used[2] => room / 3.0 - 4.0,
+            [true, false, true] => room / 2.0 - 4.0,
+            _ => room,
+        };
+        text.into_iter().zip(slots).filter(|(t, _)| !t.trim().is_empty()).map(move |(t, (x, a))| {
+            let (t, size) = fit_text(&t, HEADER_PT, width, false);
+            (t, x, y, a, size)
+        })
+    };
+    let head = line(top, std::array::from_fn(|i| page.header_text(i, vars)));
+    head.chain(line(bottom, std::array::from_fn(|i| page.footer_text(i, vars)))).collect()
 }
 
 /// x-Position (pt) und Ausrichtung von links, Mitte, rechts.
@@ -363,9 +377,9 @@ pub fn svg_page(build: &dyn Fn((f32, f32), Pos2, f32) -> String, theme: &Theme, 
                 let n = r * sheets.cols + c + 1;
                 let v = vars(n);
                 svg_frame(&mut body, page, sheets.page, x0, y0, ink, font);
-                for (text, x, y, anchor) in head_foot(page, sheets.page, &v) {
+                for (text, x, y, anchor, size) in head_foot(page, sheets.page, &v) {
                     body.push_str(&format!(
-                        "<text x=\"{:.1}\" y=\"{:.1}\" font-family=\"{font}\" font-size=\"{HEADER_PT:.1}\" fill=\"{col}\" text-anchor=\"{anchor}\">{}</text>\n",
+                        "<text x=\"{:.1}\" y=\"{:.1}\" font-family=\"{font}\" font-size=\"{size:.1}\" fill=\"{col}\" text-anchor=\"{anchor}\">{}</text>\n",
                         x0 + x,
                         y0 + y,
                         esc(&text)
