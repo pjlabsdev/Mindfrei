@@ -20,7 +20,7 @@ pub enum LinkTarget {
 }
 
 /// Seite und Punkt mit der Kennung `uid`: zuerst auf der Seite `own`, sonst auf der ersten, die sie hat.
-/// Auf einer kopierten Seite gibt es dieselbe Kennung noch einmal, dort ist der eigene Punkt gemeint.
+/// Auf einer Seite, die bis 0.8.0 kopiert wurde, gibt es dieselbe Kennung noch einmal, dort ist der eigene Punkt gemeint.
 pub fn topic_on(pages: &[&Map], own: usize, uid: &str) -> Option<(usize, NodeId)> {
     let on = |p: usize| Some((p, crate::slides::node_of(pages.get(p)?, uid)?));
     on(own).or_else(|| (0..pages.len()).find_map(on))

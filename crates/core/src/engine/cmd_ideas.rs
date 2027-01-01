@@ -165,7 +165,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
         cmd!("node.linkTo", "Link zu Punkt", ["Einfügen", "Link"], None, "{id|path|find?: Quelle, target: id|path, page?: Seite des Ziels (0-basiert, Standard: die offene)}", always, |s, p| {
             let id = s.target(p)?;
             let uid = if let Some((page, t)) = s.other_page_ref(p, "target")? {
-                // hat die eigene Seite dieselbe Kennung (kopierte Seite), führte der Link dorthin
+                // hat die eigene Seite dieselbe Kennung (Kopie aus 0.8.0 oder früher), führte der Link dorthin
                 let uid = s.map.page_mut(page).ok_or_else(|| format!("Seite {page} gibt es nicht"))?.ensure_uid(t);
                 if crate::slides::node_of(&s.map, &uid).is_some() {
                     return Err("Der Punkt steht auf beiden Seiten: Ein Link führte zum Punkt dieser Seite".into());

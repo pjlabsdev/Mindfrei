@@ -107,7 +107,7 @@ fn round(a: &mut Session, b: &mut Session) -> Report {
     a.merge_from_disk().unwrap();
     sound(&a.map);
     assert!(!a.dirty, "nur übernommen, nichts zu speichern");
-    assert_eq!(outline(&a.map), outline(&b.map));
+    assert_eq!(pages(a), pages(b));
     r
 }
 
@@ -336,6 +336,55 @@ fn undoing_a_renamed_topic_keeps_the_others_page() {
         assert!((0..a.map.page_count()).filter_map(|i| a.map.page(i)).any(|p| p.preorder().iter().any(|&i| p.nodes[i].text == "von B")), "{} Schritte übrig", a.undo.len());
     }
     assert_eq!(a.map.page(0).unwrap().nodes[a.map.root].text, "Plan");
+}
+
+/// Titel und Inhalt jeder Seite.
+fn pages(s: &Session) -> Vec<String> {
+    let page = |(i, t): (usize, String)| s.map.page(i).map(|p| format!("{t}: {}", outline(p)));
+    s.map.page_titles().into_iter().enumerate().filter_map(page).collect()
+}
+
+/// Eine kopierte Seite ist eine eigene, auch in Dateien, in denen sie noch dieselbe Kennung trägt wie ihre
+/// Vorlage.
+#[test]
+fn a_copied_page_is_a_page_of_its_own() {
+    copied_page("seite-kopiert", false);
+    copied_page("seite-kopiert-alt", true);
+}
+
+fn copied_page(name: &str, old_file: bool) {
+    let d = Dir::new(name);
+    let (mut a, mut b) = pair(&d);
+    run(&mut a, "page.add", json!({"copy": true, "title": "Kopie"}));
+    if old_file {
+        a.map.nodes[a.map.root].uid = a.map.page(0).unwrap().nodes[0].uid.clone();
+    }
+    edit(&mut a, "Budget", "Budget der Kopie");
+    add(&mut b, "Termin", "Mai");
+    round(&mut a, &mut b);
+    assert_eq!(a.map.page_titles(), ["Seite 1", "Kopie"]);
+    let (first, copy) = (outline(a.map.page(0).unwrap()), outline(a.map.page(1).unwrap()));
+    assert!(first.contains("Mai") && !first.contains("der Kopie"), "{first}");
+    assert!(copy.contains("Budget der Kopie") && !copy.contains("Mai"), "{copy}");
+
+    // beide arbeiten auf der Kopie, einer nennt sie um, und jeder sieht weiter seine Seite
+    run(&mut b, "page.switch", json!({"index": 1}));
+    add(&mut b, "Termin", "Juni");
+    add(&mut a, "Werbung", "Radio");
+    run(&mut a, "page.rename", json!({"title": "Messe 2"}));
+    round(&mut a, &mut b);
+    assert_eq!((a.map.page_index, b.map.page_index), (1, 1));
+    assert_eq!(a.map.page_titles(), ["Seite 1", "Messe 2"]);
+    assert_eq!(outline(a.map.page(0).unwrap()), first);
+    let copy = outline(&a.map);
+    assert!(copy.contains("Juni") && copy.contains("Radio"), "{copy}");
+
+    // die Vorlage geht, die Kopie bleibt
+    run(&mut a, "page.delete", json!({"index": 0}));
+    add(&mut b, "Termin", "Juli");
+    round(&mut a, &mut b);
+    assert_eq!(a.map.page_titles(), ["Messe 2"]);
+    assert!(outline(&a.map).contains("Juli"));
 }
 
 /// Beide speichern, bevor die Cloud abgeglichen hat. Der eine findet eine Konfliktkopie, der andere die

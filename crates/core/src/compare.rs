@@ -75,11 +75,20 @@ pub fn compare(old: &Map, new: &Map) -> Vec<Change> {
 fn same_pages(a: &[&Map], b: &[&Map]) -> Vec<Option<usize>> {
     let mut out: Vec<Option<usize>> = vec![None; b.len()];
     let root = |m: &Map| m.nodes[m.root].clone();
-    for same in [same_uid as fn(&Node, &Node) -> bool, |x, y| !x.text.trim().is_empty() && same_text(x, y)] {
-        for (page, m) in b.iter().enumerate() {
-            if out[page].is_none() {
-                out[page] = (0..a.len()).find(|&i| !out.contains(&Some(i)) && same(&root(a[i]), &root(m)));
-            }
+    // bis 0.8.0 trug eine kopierte Seite dieselbe Kennung wie ihre Vorlage: Zusammen gehört, was am meisten gleich hat
+    let mut pairs: Vec<(usize, usize, usize)> = Vec::new();
+    for (page, m) in b.iter().enumerate() {
+        pairs.extend((0..a.len()).filter(|&i| same_uid(&root(a[i]), &root(m))).map(|i| (crate::merge::in_common(a[i], m), page, i)));
+    }
+    pairs.sort_by_key(|&(n, page, i)| (std::cmp::Reverse(n), page, i));
+    for (_, page, i) in pairs {
+        if out[page].is_none() && !out.contains(&Some(i)) {
+            out[page] = Some(i);
+        }
+    }
+    for (page, m) in b.iter().enumerate() {
+        if out[page].is_none() && !root(m).text.trim().is_empty() {
+            out[page] = (0..a.len()).find(|&i| !out.contains(&Some(i)) && same_text(&root(a[i]), &root(m)));
         }
     }
     for page in 0..b.len() {
@@ -362,6 +371,20 @@ mod tests {
         let c = compare(&one, &s.map);
         assert_eq!(c.iter().map(|c| (c.kind, c.page)).collect::<Vec<_>>(), [(Kind::Added, 0)]);
         assert_eq!(compare(&s.map, &one).iter().map(|c| c.kind).collect::<Vec<_>>(), [Kind::Removed]);
+    }
+
+    #[test]
+    fn a_copy_stays_when_its_original_goes() {
+        let mut s = sample();
+        s.map.name_nodes();
+        s.execute("page.add", json!({"copy": true, "title": "Kopie"})).unwrap();
+        let id = s.map.nodes[s.map.root].children[0];
+        s.execute("node.edit", json!({"id": id, "newText": "Ganz anders"})).unwrap();
+        let old = s.map.clone();
+        s.execute("page.move", json!({"to": 0})).unwrap();
+        assert!(compare(&old, &s.map).is_empty(), "{:?}", compare(&old, &s.map));
+        s.execute("page.delete", json!({"index": 1})).unwrap();
+        assert_eq!(compare(&old, &s.map).iter().map(|c| c.kind).collect::<Vec<_>>(), [Kind::Removed]);
     }
 
     #[test]
