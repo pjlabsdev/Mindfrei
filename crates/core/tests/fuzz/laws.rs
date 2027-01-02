@@ -867,3 +867,92 @@ fn turning_pages_changes_nothing() {
     }
     assert!(wrong.is_empty(), "{} Funde", wrong.len());
 }
+
+/// Auch über mehrere Seiten: Auf jeder Seite alles abgelehnt steht die Datei wie vor dem Nachverfolgen.
+#[test]
+fn rejecting_on_every_page_brings_back_the_old_file() {
+    let (from, count) = (setting("FUZZ_SEED", 1), setting("FUZZ_COUNT", 40));
+    let specs = all_specs();
+    let mut wrong = 0;
+    let all = |m: &Map| (0..m.page_count()).map(|i| { let mut m = m.clone(); m.switch_page(i).unwrap(); content(&m, false) }).collect::<Vec<_>>();
+    for seed in from..from + count {
+        let mut r = R(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1);
+        let mut s = commands::settled(seed);
+        s.execute("page.add", json!({"copy": true})).unwrap();
+        if r.u(2) == 0 { s.execute("page.add", json!({"copy": r.u(2) == 0})).unwrap(); }
+        let before = all(&s.map);
+        s.execute("track.set", json!({"on": true})).unwrap();
+        let mut did = Vec::new();
+        for _ in 0..2 + r.u(8) {
+            s.author = r.of(&["Kim", "Lee"]).into();
+            let (id, p) = match r.u(8) {
+                0 => ("page.switch", json!({"delta": 1})),
+                1 => ("edit.replace", json!({"find": r.of(&["a","e","Ast","1"]), "replace": r.of(&["x","", "ee"]), "all": true, "allPages": true, "notes": true})),
+                _ => any_step(&mut r, &specs, &s),
+            };
+            if !(id != "page.switch" && ["file.", "page.", "macro.", "track.", "node.lock", "edit.undo", "edit.redo"].iter().any(|x| id.starts_with(x))) && s.execute(id, p.clone()).is_ok() { did.push(format!("{id} {p:.100}")); }
+        }
+        let locked = (0..s.map.page_count()).any(|i| { let m = s.map.page(i).unwrap(); m.changes().iter().any(|e| m.nodes[e.id].locked()) });
+        if locked { continue; }
+        let mut err = None;
+        for i in 0..s.map.page_count() {
+            let _ = s.execute("page.switch", json!({"index": i}));
+            if s.map.has_changes() { if let Err(e) = s.execute("track.rejectAll", json!({})) { err = Some(e); } }
+        }
+        let after = all(&s.map);
+        if err.is_some() || before != after {
+            wrong += 1;
+            if wrong <= 6 {
+                let i = (0..before.len()).find(|&i| before[i] != after[i]);
+                println!("FUND Startwert {seed}: {} {err:?}\n     Seite {i:?} {:?}", did.join("; "), i.map(|i| first_difference(&before[i], &after[i])));
+            }
+        }
+    }
+    assert_eq!(wrong, 0, "{wrong} Funde");
+}
+
+/// Alles rückgängig führt an den Anfang, alles wiederholen wieder ans Ende, auch mit Blättern und Seiten.
+#[test]
+fn all_the_way_back_and_forth() {
+    let (from, count) = (setting("FUZZ_SEED", 1), setting("FUZZ_COUNT", 40));
+    let specs = all_specs();
+    let pages = |m: &Map| ((0..m.page_count()).map(|i| { let mut m = m.clone(); m.switch_page(i).unwrap(); content(&m, true) }).collect::<Vec<_>>(), m.page_titles());
+    let mut wrong = 0;
+    for seed in from..from + count {
+        let mut r = R(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1);
+        let mut s = commands::settled(seed);
+        s.map.name_nodes();
+        let (start, depth) = (pages(&s.map), s.undo.len());
+        let mut did = Vec::new();
+        let mut tracked = false;
+        for _ in 0..30 {
+            let (id, p) = match r.u(10) {
+                0 => ("page.add", json!({"copy": r.u(2) == 0})),
+                1 => ("page.switch", json!({"delta": 1})),
+                2 => ("track.set", json!({"on": r.u(2) == 0})),
+                _ => any_step(&mut r, &specs, &s),
+            };
+            if !["file.", "macro.", "edit.undo", "edit.redo"].iter().any(|x| id.starts_with(x)) && s.execute(id, p.clone()).is_ok() {
+                tracked |= id.starts_with("track.");
+                did.push(format!("{id} {p:.90}"));
+            }
+        }
+        let end = pages(&s.map);
+        let mut steps = 0;
+        while s.undo.len() > depth && s.execute("edit.undo", json!({})).is_ok() {
+            steps += 1;
+        }
+        let back = pages(&s.map);
+        for _ in 0..steps {
+            let _ = s.execute("edit.redo", json!({}));
+        }
+        // das Ein- und Ausschalten der Aufzeichnung nimmt Rückgängig nicht zurück
+        if (!tracked && back != start) || pages(&s.map) != end {
+            wrong += 1;
+            if wrong <= 6 {
+                println!("FUND Startwert {seed}: {}", did.join("; "));
+            }
+        }
+    }
+    assert_eq!(wrong, 0, "{wrong} Funde");
+}

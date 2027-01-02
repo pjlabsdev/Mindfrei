@@ -163,7 +163,16 @@ fn the_system_checks_and_suggests() {
     let mut sp = Speller { lang: en.clone(), engine: Engine::System(Default::default()) };
     assert!(sp.check("house"));
     assert!(!sp.check("hosue"));
-    assert!(sp.suggest("hosue", 6).iter().any(|s| s == "house"), "{:?}", sp.suggest("hosue", 6));
+    // der Rechtschreibdienst des Mac antwortet kurz nach dem Start manchmal noch leer
+    let mut found = sp.suggest("hosue", 6);
+    for _ in 0..50 {
+        if found.iter().any(|s| s == "house") {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(100));
+        found = sp.suggest("hosue", 6);
+    }
+    assert!(found.iter().any(|s| s == "house"), "{found:?}");
     assert!(!sp.check("Mindfreiii"));
     sp.add("Mindfreiii");
     assert!(sp.check("Mindfreiii"));
