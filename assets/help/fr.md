@@ -409,7 +409,7 @@ L’onglet **Mise en page** propose 155 thèmes de design, dont 90 dans les grou
 
 ## Groupes de designs
 
-Dans **Tous les designs**, un clic sur un titre déplie ou replie son groupe ; le nombre à côté indique combien de designs il contient. **Tout déplier** et **Tout replier** s’appliquent à tous les groupes. Sous **Choisir les groupes**, vous décidez quels groupes apparaissent ; le même choix se trouve sous **Fichier › Paramètres › Affichage**. Mindfrei mémorise les deux. Les cartes mentales avec un design masqué ne changent pas, et **Designs personnalisés** peut seulement être replié.
+Dans **Tous les designs**, un clic sur un titre déplie ou replie son groupe ; le nombre à côté indique combien de designs il contient. Le **plus** et le **moins** à côté de **Choisir les groupes** déplient ou replient tous les groupes. Sous **Choisir les groupes**, vous décidez quels groupes apparaissent ; le même choix se trouve sous **Fichier › Paramètres › Affichage**. Mindfrei mémorise les deux. Les cartes mentales avec un design masqué ne changent pas, et **Designs personnalisés** peut seulement être replié.
 
 ## Couleurs
 

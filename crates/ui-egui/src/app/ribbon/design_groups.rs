@@ -9,7 +9,7 @@ use mindfrei_core::design_groups::{self, Choice, GROUPS};
 use serde_json::json;
 
 /// Breite einer Spalte mit Kästchen
-const COLUMN: f32 = 180.0;
+const COLUMN: f32 = 148.0;
 
 /// Überschrift einer Gruppe; ein Klick klappt sie auf oder zu. Ergibt, ob sie aufgeklappt ist.
 pub(in crate::app) fn head(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, chosen: &Choice, group: &str, count: usize) -> bool {
@@ -20,7 +20,7 @@ pub(in crate::app) fn head(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, chosen: &Ch
     open
 }
 
-/// Zeile über den Gruppen: welche zu sehen sind, alle auf- oder zuklappen.
+/// Zeile über den Gruppen: welche zu sehen sind, alle auf- oder zuklappen (nur Symbole, die Galerie ist schmal).
 pub(super) fn bar(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, chosen: &Choice) {
     let id = ui.scope_id().with("pj_design_groups");
     let mut choosing = ui.data(|d| d.get_temp::<bool>(id)).unwrap_or(false);
@@ -31,10 +31,10 @@ pub(super) fn bar(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, chosen: &Choice) {
             ui.data_mut(|d| d.insert_temp(id, choosing));
         }
         let shown = || GROUPS.iter().filter(|g| chosen.shown(g));
-        if small(ui, k, Icon::ExpandAll, "Alle aufklappen", "Alle Designgruppen aufklappen", false, gate(shown().any(|g| !chosen.open(g)), "Alle Gruppen sind schon aufgeklappt")).clicked() {
+        if small(ui, k, Icon::ExpandAll, "", "Alle Designgruppen aufklappen", false, gate(shown().any(|g| !chosen.open(g)), "Alle Gruppen sind schon aufgeklappt")).clicked() {
             app.exec("style.designGroups", json!({"open": true}));
         }
-        if small(ui, k, Icon::CollapseAll, "Alle zuklappen", "Alle Designgruppen zuklappen", false, gate(shown().any(|g| chosen.open(g)), "Alle Gruppen sind schon zugeklappt")).clicked() {
+        if small(ui, k, Icon::CollapseAll, "", "Alle Designgruppen zuklappen", false, gate(shown().any(|g| chosen.open(g)), "Alle Gruppen sind schon zugeklappt")).clicked() {
             app.exec("style.designGroups", json!({"open": false}));
         }
     });

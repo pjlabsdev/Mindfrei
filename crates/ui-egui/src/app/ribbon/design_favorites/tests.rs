@@ -1,4 +1,4 @@
-use crate::app::buttons::Probe;
+use crate::app::{buttons::Probe, ribbon::galleries};
 use mindfrei_core::design_groups;
 use serde_json::json;
 
@@ -44,7 +44,7 @@ fn star_and_right_click_choose_favorites_in_the_gallery() {
     let label = |p: &mut Probe, name: &str| p.frames(vec![], 2).1.iter().filter(|(_, t)| t == name).map(|(r, _)| *r).max_by(|a, b| a.top().total_cmp(&b.top())).unwrap();
     let design = p.app.current_design();
     let at = label(&mut p, "Pinnwand").center();
-    let star = egui::pos2(at.x + 124.0 / 2.0 - 17.0, at.y + 11.0 - 100.0 + 17.0);
+    let star = star_of(at);
     p.click(star);
     assert_eq!(places(), [Some("Pinnwand".into()), None, None], "Stern");
     assert_eq!(p.app.current_design(), design, "der Stern wendet nichts an");
@@ -62,7 +62,7 @@ fn star_and_right_click_choose_favorites_in_the_gallery() {
         p.app.exec("style.designFavorite", json!({"name": name}));
     }
     let at = label(&mut p, "Herbarium").center();
-    p.click(egui::pos2(at.x + 124.0 / 2.0 - 17.0, at.y + 11.0 - 100.0 + 17.0));
+    p.click(star_of(at));
     p.press("1.");
     assert_eq!(places(), [Some("Herbarium".into()), Some("Buntglas".into()), Some("Pinnwand".into())]);
 }
@@ -76,6 +76,12 @@ fn right_click_in_the_ribbon_moves_a_card() {
     right_click(&mut p, at - egui::vec2(0.0, 30.0));
     p.press("Im Menüband an 2. Stelle zeigen");
     assert_eq!(places(), [None, Some("Sternbild".into()), None]);
+}
+
+/// Stern der Karte, unter deren Bild der Name bei `at` steht
+fn star_of(at: egui::Pos2) -> egui::Pos2 {
+    let card = galleries::GALLERY_CARD;
+    egui::pos2(at.x + card.x / 2.0 - 17.0, at.y + 11.0 - card.y + 17.0)
 }
 
 fn right_click(p: &mut Probe, at: egui::Pos2) {

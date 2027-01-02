@@ -22,7 +22,10 @@ fn groups_fold_and_hide_in_the_gallery_and_in_the_settings() {
     p.press("Kreativ");
     assert!(p.shows("Pinnwand"), "wieder auf");
 
-    p.press("Alle zuklappen");
+    // „Alle zuklappen“ ist das zweite Symbol neben „Gruppen wählen“
+    let bar = p.frames(vec![], 2).1.iter().find(|(_, t)| t == "Gruppen wählen").unwrap().0;
+    p.click(egui::pos2(bar.right() + 52.0, bar.center().y));
+    p.frames(vec![], 3);
     assert!(p.shows("Klassisch") && !p.shows(first(second)), "alle Überschriften passen auf eine Seite");
     // ein Design aus einer wieder geöffneten Gruppe: der Klick trifft die richtige Karte
     p.press("Tiere");
@@ -63,4 +66,18 @@ fn a_test_keeps_its_choice_to_itself() {
         design_groups::load().open("Kreativ")
     });
     assert!(other.join().unwrap() && !design_groups::load().open("Kreativ"));
+}
+
+/// Neben und unter den Galerien bleibt die Map zu sehen: Ein Design unter dem Zeiger zeigt sich dort schon.
+#[test]
+fn the_galleries_leave_room_for_the_map() {
+    for name in ["Alle Designs", "Farben"] {
+        let mut p = Probe::new(2);
+        p.app.ribbon_tab = 2;
+        p.press(name);
+        p.frames(vec![], 3);
+        let all = p.ctx.memory(|m| m.areas().visible_layer_ids().into_iter().filter(|l| l.order == egui::Order::Foreground).filter_map(|l| m.area_rect(l.id)).collect::<Vec<_>>());
+        let r = all.into_iter().max_by(|a, b| a.area().total_cmp(&b.area())).unwrap();
+        assert!(r.width() < 350.0 && r.height() < p.size.y * 0.7, "{name}: {r:?} von {:?}", p.size);
+    }
 }

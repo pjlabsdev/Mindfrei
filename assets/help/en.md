@@ -409,7 +409,7 @@ The **Layout** tab offers 155 design themes, 90 of them in the **Creative**, **F
 
 ## Design groups
 
-In **All designs**, click a heading to expand or collapse its group; the number next to it is the number of designs. **Expand all** and **Collapse all** apply to every group. Under **Choose groups** you decide which groups appear at all; the same choice is under **File › Settings › Display**. Mindfrei remembers both. Mind maps with a hidden design stay as they are, and **Custom designs** can only be collapsed.
+In **All designs**, click a heading to expand or collapse its group; the number next to it is the number of designs. The **plus** and **minus** next to **Choose groups** expand or collapse every group. Under **Choose groups** you decide which groups appear at all; the same choice is under **File › Settings › Display**. Mindfrei remembers both. Mind maps with a hidden design stay as they are, and **Custom designs** can only be collapsed.
 
 ## Colors
 
