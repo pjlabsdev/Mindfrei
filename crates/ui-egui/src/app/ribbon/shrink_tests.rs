@@ -143,3 +143,32 @@ fn arrows_scroll_when_nothing_else_helps() {
     p.press("Kopf- und");
     assert!(shows(&mut p, "Schriftkopf") || shows(&mut p, "Kopfzeile"));
 }
+
+/// Der kleine Pfeil einer Gruppe tut wie die Schaltflächen daneben: Geht das Fenster gerade nicht,
+/// sagt ein Klick warum, und es öffnet sich nichts.
+#[test]
+fn a_launcher_arrow_rests_with_its_window() {
+    let mut p = at(5, 1600.0);
+    let name = p.frames(vec![], 2).1.into_iter().find(|(_, t)| t == "Anzeigen").unwrap().0.center();
+    let arrow = (0..60)
+        .map(|i| pos2(name.x + 10.0 + 4.0 * i as f32, name.y))
+        .find_map(|at| p.hit(at).into_iter().find(|r| r.size() == vec2(15.0, 15.0)))
+        .expect("kein Pfeil neben „Anzeigen“");
+    p.app.view = View::Gantt;
+    p.frames(vec![], 3);
+    p.app.ribbon_tab = 5;
+    p.frames(vec![], 3);
+    p.click(arrow.center());
+    p.frames(vec![], 3);
+    assert!(!p.app.grid_tab_shown(), "nichts geöffnet");
+    let why = p.app.notice.as_ref().map(|n| n.why.clone());
+    assert_eq!(why, Some(format!("{}.", crate::app::gates::MAP_ONLY)));
+    p.app.view = View::Map;
+    p.app.notice = None;
+    p.frames(vec![], 3);
+    p.app.ribbon_tab = 5;
+    p.frames(vec![], 3);
+    p.click(arrow.center());
+    p.frames(vec![], 3);
+    assert!(p.app.grid_tab_shown(), "in der Mindmap öffnet der Pfeil das Raster");
+}

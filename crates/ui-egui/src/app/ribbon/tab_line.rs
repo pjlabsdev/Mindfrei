@@ -8,7 +8,7 @@ pub(super) fn tab_line(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let Some(i) = app.picked_arrow() else { return };
     let lk = ArrowLook::of(&app.s.map.arrows[i]);
 
-    let open = group_launch(ui, k, "Linie", ("arrow.format", "Beziehung formatieren: Beschriftung, Form, Strichart, Pfeile, Stärke und Farbe rechts im Bereich"), |ui| {
+    let open = group_launch(ui, k, "Linie", ("arrow.format", "Beziehung formatieren: Beschriftung, Form, Strichart, Pfeile, Stärke und Farbe rechts im Bereich", app.gate("arrow.format")), |ui| {
         column(ui, |ui| {
             line_shape_button(app, ui, k);
             line_color_button(app, ui, k);

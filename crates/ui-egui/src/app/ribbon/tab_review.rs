@@ -5,7 +5,7 @@ use crate::app::sheet_ui::office::{self, Lead};
 use mindfrei_core::spell::lang_name;
 
 pub(super) fn tab_review(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let open = group_launch(ui, k, "Rechtschreibung", ("spell.options", "Einstellungen der Rechtschreibung: Wörterbuch und AutoKorrektur"), |ui| {
+    let open = group_launch(ui, k, "Rechtschreibung", ("spell.options", "Einstellungen der Rechtschreibung: Wörterbuch und AutoKorrektur", app.gate("spell.options")), |ui| {
         if big(ui, k, Icon::Spelling, "Recht-\nschreibung", "Rechtschreibung der ganzen Map prüfen (F7)", false, true).clicked() {
             app.run("spell.dialog");
         }

@@ -32,7 +32,7 @@ pub(super) fn tab_picture(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             }
         });
     });
-    let open = group_launch(ui, k, "Anpassen", ("image.format", "Bild formatieren: Helligkeit, Kontrast, Sättigung und Transparenz rechts im Bereich"), |ui| {
+    let open = group_launch(ui, k, "Anpassen", ("image.format", "Bild formatieren: Helligkeit, Kontrast, Sättigung und Transparenz rechts im Bereich", app.gate("image.format")), |ui| {
         picture_adjust_button(app, ui, k);
         column(ui, |ui| {
             picture_color_button(app, ui, k);
