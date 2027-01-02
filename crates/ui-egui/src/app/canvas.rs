@@ -374,7 +374,7 @@ impl Mindfrei {
             sel_arrow: self.sel_arrow,
             hover: resp.hover_pos(),
             ui: true,
-            show: draw::Show { part: if flow.is_some() { draw::Part::Without(&self.flow.fresh) } else { draw::Part::All }, no_ring: ring.as_ref().map(|_| self.s.sel), no_ground: true, slide: None, markup: self.s.map.has_changes().then_some(markup), dim: dim.as_deref() },
+            show: draw::Show { paper: None, part: if flow.is_some() { draw::Part::Without(&self.flow.fresh) } else { draw::Part::All }, no_ring: ring.as_ref().map(|_| self.s.sel), no_ground: true, slide: None, markup: self.s.map.has_changes().then_some(markup), dim: dim.as_deref() },
         };
         // was sich seit dem letzten Bild nicht geändert hat, kommt fertig (unterwegs ändert sich alles)
         let key = (flow.is_none() && ring.is_none()).then(|| self.still_key(&layout, &lines, (area, area), &t, resp.hover_pos(), origin));

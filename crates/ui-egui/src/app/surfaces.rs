@@ -644,7 +644,10 @@ pub(super) const SURFACES: &[(&str, Setup)] = &[
 ];
 
 fn xml(p: &Probe) -> String {
-    crate::mm::write(&p.app.s.map)
+    // welche Seite offen ist, gehört nicht zum Inhalt: die Datei immer von der ersten Seite aus
+    let mut m = p.app.s.map.clone();
+    let _ = m.switch_page(0);
+    crate::mm::write(&m)
 }
 
 /// Dateien für die Liste der zuletzt geöffneten: drei Vorlagen, eine gibt es nicht mehr.

@@ -77,13 +77,18 @@ impl Scene<'_> {
 
     /// Blätter der Arbeitsfläche, ohne Blatt die Map selbst; dazu Bildpunkte je pt.
     fn watermark_sheets(&self) -> Vec<(Rect, f32)> {
-        let page = self.map.style.page.as_deref().map(crate::page::PageSetup::decode).filter(|p| p.canvas);
-        let Some(page) = page else { return vec![(self.r(&self.layout.bounds).expand(40.0 * self.z), self.z)] };
-        // dieselbe Fläche wie beim Setzen der Blätter: auch Bögen und Sprechblasen zählen
-        let e = self.extent();
-        let e = if e.is_positive() { e } else { self.r(&self.layout.bounds) };
-        let at = (e.min - self.origin) / self.z;
-        let s = page.sheets((at.x, at.y, e.width() / self.z, e.height() / self.z));
+        let s = match self.show.paper {
+            Some(s) => *s,
+            None => {
+                let page = self.map.style.page.as_deref().map(crate::page::PageSetup::decode).filter(|p| p.canvas);
+                let Some(page) = page else { return vec![(self.r(&self.layout.bounds).expand(40.0 * self.z), self.z)] };
+                // dieselbe Fläche wie beim Setzen der Blätter: auch Bögen und Sprechblasen zählen
+                let e = self.extent();
+                let e = if e.is_positive() { e } else { self.r(&self.layout.bounds) };
+                let at = (e.min - self.origin) / self.z;
+                page.sheets((at.x, at.y, e.width() / self.z, e.height() / self.z))
+            }
+        };
         let unit = self.z / s.scale;
         let size = vec2(s.page.0, s.page.1) * unit;
         let first = self.s(s.origin.0, s.origin.1);

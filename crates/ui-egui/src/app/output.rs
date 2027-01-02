@@ -435,29 +435,6 @@ impl Mindfrei {
             paper.background = Color32::WHITE;
             paper.text = Color32::from_gray(40);
         }
-        let build = |size: (f32, f32), origin: Pos2, z: f32| {
-            let scene = draw::Scene {
-                map,
-                layout: &layout,
-                theme: &theme,
-                lines: &lines_fn,
-                text_w: &tw,
-                z,
-                origin,
-                selected: None,
-                multi: &empty_set,
-                images: &self.images,
-                clip: None,
-                hits: &hits,
-                sel_arrow: None,
-                hover: None,
-                ui: false,
-                show: draw::Show { markup: Some(self.review.markup), ..Default::default() },
-            };
-            let mut pen = draw::SvgPen { out: String::new(), images: &self.images, size: Some(size) };
-            scene.svg(&mut pen, size, &paper);
-            pen.out
-        };
         // Rahmen aus allem, was gezeichnet wird – Beziehungsbögen und Sprechblasen ragen über die Punkte hinaus
         let mut framed = layout.clone();
         {
@@ -485,17 +462,41 @@ impl Mindfrei {
             }
         }
         let no_bg = crate::theme::is_no_color(self.s.map.style.background.as_deref());
-        if paged {
-            let page = self.s.map.style.page.as_deref().map(crate::page::PageSetup::decode).unwrap_or_default();
-            let b = framed.bounds;
-            let sheets = page.sheets((b.x, b.y, b.w, b.h));
-            if sheets.count() > MOST_SHEETS {
-                return Err(crate::i18n::trf("Die Mindmap reicht über {} Blätter. Bitte „Auf eine Seite einpassen“ nehmen, kleiner skalieren oder weit entfernte Themen näher holen.", &[&sheets.count()]));
+        let page = self.s.map.style.page.as_deref().map(crate::page::PageSetup::decode).unwrap_or_default();
+        let b = framed.bounds;
+        let sheets = paged.then(|| page.sheets((b.x, b.y, b.w, b.h)));
+        let build = |size: (f32, f32), origin: Pos2, z: f32| {
+            let scene = draw::Scene {
+                map,
+                layout: &layout,
+                theme: &theme,
+                lines: &lines_fn,
+                text_w: &tw,
+                z,
+                origin,
+                selected: None,
+                multi: &empty_set,
+                images: &self.images,
+                clip: None,
+                hits: &hits,
+                sel_arrow: None,
+                hover: None,
+                ui: false,
+                show: draw::Show { markup: Some(self.review.markup), paper: sheets.as_ref(), ..Default::default() },
+            };
+            let mut pen = draw::SvgPen { out: String::new(), images: &self.images, size: Some(size) };
+            scene.svg(&mut pen, size, &paper);
+            pen.out
+        };
+        match &sheets {
+            Some(sheets) => {
+                if sheets.count() > MOST_SHEETS {
+                    return Err(crate::i18n::trf("Die Mindmap reicht über {} Blätter. Bitte „Auf eine Seite einpassen“ nehmen, kleiner skalieren oder weit entfernte Themen näher holen.", &[&sheets.count()]));
+                }
+                let vars = |n: u32| self.page_vars(&page, sheets, n);
+                Ok((draw::svg_page(&build, &theme, &page, sheets, no_bg, &vars), Some(*sheets)))
             }
-            let vars = |n: u32| self.page_vars(&page, &sheets, n);
-            Ok((draw::svg_page(&build, &theme, &page, &sheets, no_bg, &vars), Some(sheets)))
-        } else {
-            Ok((draw::svg_document(&build, &framed, &theme, no_bg), None))
+            None => Ok((draw::svg_document(&build, &framed, &theme, no_bg), None)),
         }
     }
 }

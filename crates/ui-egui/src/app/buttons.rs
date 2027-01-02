@@ -516,6 +516,8 @@ const EXPECTED_NO_EFFECT: &[&str] = &[
     "Linienformat: Stärke › 1,6",
     "Linienformat: Stärke › Gestrichelt",
     "Linienformat: Zurücksetzen",
+    // beide Enden setzen schon von selbst an
+    "Linienformat: Ansatz › Automatisch",
     "Einfügen: Clipart › Zeichen",
     "Layout: Seiten- farbe › Wie das Design",
     "Papierformat: Seitenfarbe › Wie das Design",
