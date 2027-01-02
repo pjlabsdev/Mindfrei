@@ -824,3 +824,46 @@ fn no_two_topics_share_an_identifier() {
     }
     assert!(wrong.is_empty(), "{} Funde", wrong.len());
 }
+
+/// Blättern ändert nichts am Inhalt: Nach einmal durch alle Seiten steht die Datei wie vorher.
+#[test]
+fn turning_pages_changes_nothing() {
+    let (from, count) = (setting("FUZZ_SEED", 1), setting("FUZZ_COUNT", 12));
+    let specs = all_specs();
+    let mut wrong = BTreeMap::<String, String>::new();
+    for seed in from..from + count {
+        let mut r = R(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1);
+        let mut s = commands::settled(seed);
+        let mut did: Vec<String> = Vec::new();
+        // Blättern darf einer unbenannten Seite ihren gezeigten Namen fest geben
+        let content = |m: &Map| ((0..m.page_count()).filter_map(|i| m.page(i)).map(|p| (p.root, p.nodes.clone(), p.arrows.clone(), p.style.clone())).collect::<Vec<_>>(), m.page_titles(), m.page_index);
+        for _ in 0..120 {
+            let (id, p) = match r.u(10) {
+                0 => ("page.add", json!({"copy": r.u(2) == 0})),
+                1 => ("page.switch", json!({"delta": 1})),
+                2 => ("track.set", json!({"on": r.u(2) == 0})),
+                3 => (r.of(&["edit.copy", "edit.paste", "node.duplicate", "node.delete"]), json!({"id": s.map.preorder()[r.u(s.map.preorder().len())]})),
+                _ => any_step(&mut r, &specs, &s),
+            };
+            if id.starts_with("file.") || id.starts_with("macro.") || s.execute(id, p.clone()).is_err() {
+                continue;
+            }
+            did.push(format!("{id} {p:.100}"));
+            if r.u(8) == 0 && s.map.page_count() > 1 {
+                let before = s.map.clone();
+                for _ in 0..before.page_count() {
+                    let _ = s.execute("page.switch", json!({"delta": 1}));
+                }
+                if content(&s.map) != content(&before) {
+                    let last: Vec<&String> = did.iter().rev().take(8).collect();
+                    wrong.entry(id.to_string()).or_insert_with(|| format!("Startwert {seed}: {last:?}"));
+                    break;
+                }
+            }
+        }
+    }
+    for (what, how) in wrong.iter().take(20) {
+        println!("FUND {what}\n     {how}");
+    }
+    assert!(wrong.is_empty(), "{} Funde", wrong.len());
+}
