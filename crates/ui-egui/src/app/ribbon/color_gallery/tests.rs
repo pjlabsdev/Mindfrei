@@ -6,13 +6,17 @@ fn open() -> Probe {
     let mut p = Probe::new(2);
     p.app.ribbon_tab = 2;
     p.press("Farben");
+    assert!(p.shows("Design importieren …"));
+    // zu: Andere Tests legen gerade eigene Designs an, die Karten darunter rückten sonst unter dem Klick weg
+    p.app.exec("style.designGroups", json!({"name": groups_of::OWN, "open": false}));
+    p.frames(vec![], 3);
     p
 }
 
 #[test]
 fn groups_fold_and_a_click_changes_only_the_colors() {
     let mut p = open();
-    assert!(p.shows("Gruppen wählen") && p.shows("Design importieren …") && p.shows("Liniennetz"));
+    assert!(p.shows("Gruppen wählen") && p.shows("Liniennetz"));
     p.press("Kreativ");
     assert!(p.shows("Essen") && !p.shows("Pinnwand"), "zugeklappt, das Fenster bleibt offen");
     p.press("Kreativ");
