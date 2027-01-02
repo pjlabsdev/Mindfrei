@@ -313,7 +313,7 @@ impl Mindfrei {
         if self.dev.status != self.status {
             self.dev.status = self.status.clone();
             if !self.status.is_empty() {
-                devlog::add(Level::Info, Kind::Message, crate::i18n::tr_dyn(&self.status));
+                devlog::add(Level::Info, Kind::Message, devlog::message(&crate::i18n::tr_dyn(&self.status), self.beh.dev.content));
             }
         }
         let errors = self.shown_errors();

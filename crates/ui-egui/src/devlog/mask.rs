@@ -29,6 +29,30 @@ pub(crate) fn hidden(s: &str) -> String {
     trf("‹{} Zeichen›", &[&s.chars().count()])
 }
 
+/// Meldung der Statusleiste: Was in Anführungszeichen steht, ist meist ein eigener Name (Vorlage,
+/// Ansicht, kopierter Wert) und steht ohne „mit Texten“ nur als Länge im Protokoll.
+pub(crate) fn message(s: &str, content: bool) -> String {
+    if content {
+        return s.to_string();
+    }
+    let mut out = String::new();
+    let mut rest = s;
+    while let Some((i, open)) = rest.char_indices().find(|(_, c)| matches!(c, '„' | '“' | '«')) {
+        let close = match open {
+            '„' => '“',
+            '“' => '”',
+            _ => '»',
+        };
+        let from = i + open.len_utf8();
+        let Some(len) = rest[from..].rfind(close) else { break };
+        out.push_str(&rest[..from]);
+        out.push_str(&hidden(&rest[from..from + len]));
+        out.push(close);
+        rest = &rest[from + len + close.len_utf8()..];
+    }
+    out + rest
+}
+
 fn text(key: &str, s: &str, content: bool) -> String {
     if SECRET.contains(&key) {
         return "•••".into();
