@@ -4,50 +4,62 @@ use crate::app::syslook::SysUi as _;
 use super::*;
 
 /// Größe einer Karte in den Galerien „Alle Designs“ und „Farben“.
-pub(in crate::app) const GALLERY_CARD: Vec2 = vec2(124.0, 100.0);
+pub(in crate::app) const GALLERY_CARD: Vec2 = vec2(104.0, 86.0);
+/// Karten je Zeile dort: schmal, damit die Map mit der Vorschau daneben zu sehen bleibt
+const GALLERY_COLUMNS: usize = 3;
+/// Abstand zwischen den Karten
+const GALLERY_GAP: f32 = 6.0;
+/// Breite des Inhalts dieser beiden Galerien
+const GALLERY_W: f32 = GALLERY_COLUMNS as f32 * (GALLERY_CARD.x + GALLERY_GAP) - GALLERY_GAP;
 
-/// Karten einer Galerie in Gruppen, `per` je Zeile, mit Überschriften – gemeinsamer Aufbau von
-/// „Alle Designs“, „Farben“ und „Anordnungen“.
-pub(super) fn gallery_grid<T>(ui: &mut Ui, k: &Tok, id: &str, per: usize, groups: &[(&str, Vec<T>)], card: impl FnMut(&mut Ui, &T) -> bool) -> Option<usize> {
+/// Karten einer Galerie in Gruppen, `per` je Zeile, mit Überschriften, höchstens `room` hoch – gemeinsamer
+/// Aufbau von „Farben“ und „Anordnungen“.
+pub(super) fn gallery_grid<T>(ui: &mut Ui, k: &Tok, id: &str, (per, room): (usize, f32), groups: &[(&str, Vec<T>)], card: impl FnMut(&mut Ui, &T) -> bool) -> Option<usize> {
     // Überschrift als graues Band wie in den Galerien von Word
     let head = |ui: &mut Ui, g: &str, _: usize| {
         crate::app::sheet_ui::office::band(ui, k, crate::i18n::tr(g));
         true
     };
-    folding_grid(ui, id, per, groups, head, card)
+    egui::ScrollArea::vertical().id_salt(id).max_height(room).min_scrolled_height(room).follow(ui, |ui| folding_grid(ui, id, per, groups, head, card)).inner
 }
 
-/// Wie [`gallery_grid`]; `head` zeichnet die Überschrift und sagt, ob die Gruppe aufgeklappt ist.
+/// So hoch, wie unter dem Menüband Platz ist: erst dann rollen.
+pub(super) fn room_below(ui: &Ui) -> f32 {
+    (ui.ctx().content_rect().bottom() - ui.cursor().top() - 16.0).clamp(80.0, 720.0)
+}
+
+/// Höhe der Rollfläche in „Alle Designs“ und „Farben“: nur gut das halbe Fenster, die Map bleibt auch darunter zu sehen.
+fn preview_room(ui: &Ui) -> f32 {
+    room_below(ui).min((ui.ctx().content_rect().height() * 0.5).clamp(240.0, 460.0))
+}
+
+/// Gruppen ohne Rollfläche; `head` zeichnet die Überschrift und sagt, ob die Gruppe aufgeklappt ist.
 fn folding_grid<T>(ui: &mut Ui, id: &str, per: usize, groups: &[(&str, Vec<T>)], mut head: impl FnMut(&mut Ui, &str, usize) -> bool, mut card: impl FnMut(&mut Ui, &T) -> bool) -> Option<usize> {
     let mut picked = None;
     let mut n = 0;
-    // so hoch, wie unter dem Menüband Platz ist: erst dann rollen
-    let room = (ui.ctx().content_rect().bottom() - ui.cursor().top() - 16.0).clamp(80.0, 720.0);
-    egui::ScrollArea::vertical().id_salt(id).max_height(room).min_scrolled_height(room).follow(ui, |ui| {
-        for (g, items) in groups {
-            if items.is_empty() {
-                continue;
-            }
-            ui.add_space(3.0);
-            let open = head(ui, g, items.len());
-            ui.add_space(3.0);
-            if !open {
-                n += items.len();
-                continue;
-            }
-            egui::Grid::new((id, *g)).spacing(vec2(6.0, 6.0)).show(ui, |ui| {
-                for (i, it) in items.iter().enumerate() {
-                    if card(ui, it) {
-                        picked = Some(n);
-                    }
-                    n += 1;
-                    if (i + 1) % per == 0 {
-                        ui.end_row();
-                    }
-                }
-            });
+    for (g, items) in groups {
+        if items.is_empty() {
+            continue;
         }
-    });
+        ui.add_space(3.0);
+        let open = head(ui, g, items.len());
+        ui.add_space(3.0);
+        if !open {
+            n += items.len();
+            continue;
+        }
+        egui::Grid::new((id, *g)).spacing(Vec2::splat(GALLERY_GAP)).show(ui, |ui| {
+            for (i, it) in items.iter().enumerate() {
+                if card(ui, it) {
+                    picked = Some(n);
+                }
+                n += 1;
+                if (i + 1) % per == 0 {
+                    ui.end_row();
+                }
+            }
+        });
+    }
     picked
 }
 
@@ -55,17 +67,16 @@ fn folding_grid<T>(ui: &mut Ui, id: &str, per: usize, groups: &[(&str, Vec<T>)],
 pub(super) fn design_gallery(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let designs = crate::theme::designs();
     let cur = app.current_design();
+    ui.set_width(GALLERY_W);
     crate::app::syslook::menu_head(ui, crate::i18n::tr("Designvorlagen"));
     design_favorites::bar(app, ui, k);
-    crate::app::own_designs::section(app, ui, k);
-    ui.separator();
     let chosen = mindfrei_core::design_groups::load();
     design_groups::bar(app, ui, k, &chosen);
     let groups: Vec<(&str, Vec<&crate::theme::Design>)> = mindfrei_core::design_groups::GROUPS.iter().filter(|g| chosen.shown(g)).map(|g| (*g, designs.iter().filter(|d| d.group == *g).collect())).collect();
     let all: Vec<&crate::theme::Design> = groups.iter().flat_map(|(_, v)| v.iter().copied()).collect();
     let app = std::cell::RefCell::new(app);
     let head = |ui: &mut Ui, g: &str, count: usize| design_groups::head(&mut app.borrow_mut(), ui, k, &chosen, g, count);
-    let picked = folding_grid(ui, "designs", 5, &groups, head, |ui, d| {
+    let card = |ui: &mut Ui, d: &&crate::theme::Design| {
         let app = &mut **app.borrow_mut();
         let r = design_card(app, ui, k, d, cur.as_deref() == Some(d.name), GALLERY_CARD);
         if r.hovered() {
@@ -73,7 +84,13 @@ pub(super) fn design_gallery(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         }
         design_favorites::mark(app, ui, k, &r, d.name, false);
         r.clicked()
-    });
+    };
+    let room = preview_room(ui);
+    let list = egui::ScrollArea::vertical().id_salt("designs").max_height(room).min_scrolled_height(room);
+    let picked = list.follow(ui, |ui| {
+        crate::app::own_designs::section(&mut app.borrow_mut(), ui, k);
+        folding_grid(ui, "designs", GALLERY_COLUMNS, &groups, head, card)
+    }).inner;
     if let Some(i) = picked {
         app.borrow_mut().exec("style.design", serde_json::json!({"name": all[i].name}));
         ui.close();
@@ -86,9 +103,11 @@ pub(super) fn color_gallery(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     use mindfrei_core::edraw;
     let st = app.s.map.style.clone();
     let design = st.design.and_then(edraw::design);
+    ui.set_width(GALLERY_W);
     crate::app::syslook::menu_head(ui, crate::i18n::tr("Farben"));
     crate::app::syslook::menu_body(ui, |ui| {
         ui.label(RichText::new(crate::i18n::tr("Nur die Farben wechseln – Formen und Linien bleiben")).small().color(k.dim));
+        ui.add_space(4.0);
         let auto_label = if design.is_some() { "Farbschema des Designs" } else { "Automatisch (hell/dunkel wie die Arbeitsfläche)" };
         if ui.sys_radio(st.palette.is_none() && (design.is_some() || st.theme.is_none()), crate::i18n::tr(auto_label)).clicked() {
             if design.is_some() {
@@ -114,7 +133,8 @@ pub(super) fn color_gallery(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let groups = [("Farbschemata", pals), ("Farbthemen", themes)];
     let mut picked: Option<serde_json::Value> = None;
     let mut picked_theme: Option<&'static str> = None;
-    gallery_grid(ui, k, "colors", 5, &groups, |ui, it| match it {
+    let room = preview_room(ui);
+    gallery_grid(ui, k, "colors", (GALLERY_COLUMNS, room), &groups, |ui, it| match it {
         Item::Pal(p) => {
             let mut s2 = st.clone();
             s2.palette = Some(p.id);

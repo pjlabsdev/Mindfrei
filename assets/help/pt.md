@@ -409,7 +409,7 @@ A guia **Layout** oferece 155 temas de design, 90 deles nos grupos **Criativos**
 
 ## Grupos de designs
 
-Em **Todos os designs**, um clique em um título expande ou recolhe o grupo; o número ao lado indica quantos designs ele contém. **Expandir tudo** e **Recolher tudo** valem para todos os grupos. Em **Escolher grupos** você decide quais grupos aparecem; a mesma seleção está em **Arquivo › Configurações › Exibição**. O Mindfrei lembra as duas coisas. Mapas mentais com um design oculto permanecem como estão, e **Designs próprios** só pode ser recolhido.
+Em **Todos os designs**, um clique em um título expande ou recolhe o grupo; o número ao lado indica quantos designs ele contém. O **mais** e o **menos** ao lado de **Escolher grupos** expandem ou recolhem todos os grupos. Em **Escolher grupos** você decide quais grupos aparecem; a mesma seleção está em **Arquivo › Configurações › Exibição**. O Mindfrei lembra as duas coisas. Mapas mentais com um design oculto permanecem como estão, e **Designs próprios** só pode ser recolhido.
 
 ## Cores
 

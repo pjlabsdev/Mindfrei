@@ -14,7 +14,8 @@ pub(in crate::app) fn layouts_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     crate::app::syslook::popup(&gallery).show(|ui| {
         crate::app::syslook::menu_head(ui, crate::i18n::tr("Anordnungen"));
         let groups = layout_groups();
-        let picked = gallery_grid(ui, k, "layouts", 6, &groups, |ui, &kind| layout_card(ui, k, kind, cur == kind).clicked());
+        let room = galleries::room_below(ui);
+        let picked = gallery_grid(ui, k, "layouts", (6, room), &groups, |ui, &kind| layout_card(ui, k, kind, cur == kind).clicked());
         if let Some(&kind) = picked.and_then(|i| groups.iter().flat_map(|g| &g.1).nth(i)) {
             app.set_layout(kind);
             ui.close();

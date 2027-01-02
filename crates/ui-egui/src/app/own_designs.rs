@@ -11,7 +11,7 @@ use ribbon::{gallery_card_of, map_thumb, sample_map, Tok, GALLERY_CARD};
 use sheet_ui::office::{self, Lead};
 
 /// Karten je Zeile; neben jeder stehen zwei kleine Schaltflächen.
-const PER_ROW: usize = 4;
+const PER_ROW: usize = 2;
 
 enum Do {
     Apply(String),
@@ -104,25 +104,23 @@ pub(super) fn section(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     }
     let now = OwnDesign::of("", &app.s.map);
     let mut act = None;
-    let rows = list.len().div_ceil(PER_ROW).min(3) as f32;
-    if !list.is_empty() {
-        egui::ScrollArea::vertical().id_salt("own_designs").max_height(rows * (GALLERY_CARD.y + 6.0)).follow(ui, |ui| {
-            ui.spacing_mut().item_spacing.y = 6.0;
-            for row in list.chunks(PER_ROW) {
-                ui.horizontal_top(|ui| {
-                    ui.spacing_mut().item_spacing.x = 8.0;
-                    for d in row {
-                        let on = d.style == now.style && d.image == now.image;
-                        act = tile(app, ui, k, d, on).or(act.take());
-                    }
-                });
-            }
-        });
-    }
+    ui.scope(|ui| {
+        ui.spacing_mut().item_spacing.y = 6.0;
+        for row in list.chunks(PER_ROW) {
+            ui.horizontal_top(|ui| {
+                ui.spacing_mut().item_spacing.x = 8.0;
+                for d in row {
+                    let on = d.style == now.style && d.image == now.image;
+                    act = tile(app, ui, k, d, on).or(act.take());
+                }
+            });
+        }
+    });
     ui.add_space(4.0);
-    syslook::field_row(ui, |ui| {
+    // passt die Schaltfläche nicht daneben, steht sie darunter
+    ui.horizontal_wrapped(|ui| {
         ui.add_space(8.0);
-        syslook::menu_fields(ui, |ui| ui.add(egui::TextEdit::singleline(&mut app.design_name).hint_text(tr("Name")).desired_width(150.0)));
+        syslook::menu_fields(ui, |ui| ui.add(egui::TextEdit::singleline(&mut app.design_name).hint_text(tr("Name")).desired_width(110.0)));
         let name = app.design_name.trim().to_string();
         if ui.button_if(gate(!name.is_empty(), "Zuerst einen Namen eingeben"), "Aktuelles Design speichern").clicked() && app.exec("style.save", json!({"name": name, "overwrite": true})).is_some() {
             app.design_name.clear();

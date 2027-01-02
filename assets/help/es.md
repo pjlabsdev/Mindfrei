@@ -409,7 +409,7 @@ En **Disposición › Diseño** aparecen tres diseños, y usted elige cuáles: e
 
 ## Grupos de diseños
 
-En **Todos los diseños**, un clic en un encabezado expande o contrae su grupo; el número indica cuántos diseños contiene. **Expandir todo** y **Contraer todo** se aplican a todos los grupos. En **Elegir grupos** decide qué grupos aparecen; la misma selección está en **Archivo › Configuración › Visualización**. Mindfrei recuerda ambas cosas. Los mapas mentales con un diseño oculto no cambian, y **Diseños propios** solo se puede contraer.
+En **Todos los diseños**, un clic en un encabezado expande o contrae su grupo; el número indica cuántos diseños contiene. El **más** y el **menos** junto a **Elegir grupos** expanden o contraen todos los grupos. En **Elegir grupos** decide qué grupos aparecen; la misma selección está en **Archivo › Configuración › Visualización**. Mindfrei recuerda ambas cosas. Los mapas mentales con un diseño oculto no cambian, y **Diseños propios** solo se puede contraer.
 
 ## Colores
 

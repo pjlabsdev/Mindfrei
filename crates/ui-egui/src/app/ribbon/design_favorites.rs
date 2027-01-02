@@ -116,7 +116,9 @@ pub(super) fn bar(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let open = ui.data(|d| d.get_temp::<(String, bool, u64)>(asking()));
     // eine Frage, die beim Schließen der Galerie offen blieb, ist beim nächsten Öffnen weg
     let Some((name, own, _)) = open.filter(|(_, _, seen)| now.saturating_sub(*seen) <= 2) else {
-        syslook::menu_body(ui, |ui| ui.label(RichText::new(tr("Stern oder Rechtsklick: bis zu drei Favoriten stehen vorne im Menüband.")).small().color(k.dim)));
+        let hint = RichText::new(tr("Stern oder Rechtsklick: bis zu drei Favoriten stehen vorne im Menüband.")).small().color(k.dim);
+        // ohne Blocksatz, den das Menü sonst auf umbrochenen Text anwendet
+        syslook::menu_body(ui, |ui| ui.with_layout(Layout::top_down(Align::Min), |ui| ui.label(hint)));
         return;
     };
     let f = Favorite { name, own };
@@ -125,7 +127,7 @@ pub(super) fn bar(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let shown = if f.own { f.name.clone() } else { tr(&f.name).into() };
     syslook::menu_body(ui, |ui| ui.label(trf("„{}“ im Menüband zeigen an Stelle:", &[&shown])));
     let mut chosen = None;
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         ui.add_space(6.0);
         for (i, label) in ["1.", "2.", "3."].into_iter().enumerate() {
             if ui.add(egui::Button::new(label).selected(at == Some(i)).min_size(vec2(36.0, 24.0))).clicked() {

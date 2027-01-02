@@ -409,7 +409,7 @@ Vorne in **Layout › Design** stehen drei Designs. Welche das sind, bestimmen S
 
 ## Designgruppen
 
-In **Alle Designs** klappt ein Klick auf die Überschrift eine Gruppe auf oder zu; die Zahl daneben nennt die Anzahl der Designs. **Alle aufklappen** und **Alle zuklappen** gelten für alle Gruppen. Unter **Gruppen wählen** legen Sie fest, welche Gruppen überhaupt erscheinen, dieselbe Auswahl steht unter **Datei › Einstellungen › Anzeige**. Mindfrei merkt sich beides. Mindmaps mit einem ausgeblendeten Design bleiben, wie sie sind, und **Eigene Designs** lässt sich nur zuklappen.
+In **Alle Designs** klappt ein Klick auf die Überschrift eine Gruppe auf oder zu; die Zahl daneben nennt die Anzahl der Designs. **Plus** und **Minus** neben **Gruppen wählen** klappen alle Gruppen auf oder zu. Unter **Gruppen wählen** legen Sie fest, welche Gruppen überhaupt erscheinen, dieselbe Auswahl steht unter **Datei › Einstellungen › Anzeige**. Mindfrei merkt sich beides. Mindmaps mit einem ausgeblendeten Design bleiben, wie sie sind, und **Eigene Designs** lässt sich nur zuklappen.
 
 ## Farben
 
