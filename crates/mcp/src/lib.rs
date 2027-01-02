@@ -25,7 +25,7 @@ inspect.style, inspect.templates, inspect.icons. Weitere Bereiche über execute_
 task.*, inspect.tasks), Tabellen (table.*), Bilder (image.*), Seiten (page.*), Folien (slide.*), Papier, Rahmen und Schriftkopf \
 (style.paper, sheet.*, inspect.page), Raster (grid.*), eigener Standard für neue Maps und Punkte (style.setDefault, format.setDefault, inspect.defaults), \
 eigene Designs (style.save, inspect.ownDesigns, style.apply, style.delete; als Datei weitergeben mit style.export und style.import), \
-welche Gruppen von Designvorlagen die App zeigt oder zugeklappt hat (inspect.designGroups, style.designGroups), welche drei Designs als Favoriten vorne im Menüband stehen (inspect.designFavorites, style.designFavorite), \
+welche Gruppen von Designvorlagen die App zeigt oder zugeklappt hat (inspect.designGroups, style.designGroups), welche drei Designs als Favoriten vorne im Menüband stehen (inspect.designFavorites, style.designFavorite), welche Farbschemata im Fenster „Farben“ ganz oben stehen (inspect.colorFavorites, style.colorFavorite), \
 kopierte Zellen als Tabelle (edit.paste mit `text` und `as: \"table\"`), Kommentare mit Antworten (inspect.comments; schreiben und antworten \
 node.comment, ändern node.commentSet, auflösen node.commentResolve, löschen node.commentRemove und comment.clear), \
 Änderungen nachverfolgen wie in Word (track.set schaltet die Aufzeichnung und nennt den `author`, inspect.changes liest die offenen \

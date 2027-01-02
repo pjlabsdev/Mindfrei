@@ -69,7 +69,7 @@ pub(in crate::app) fn designs_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, l
 pub(in crate::app) fn colors_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, large: bool) {
     let button = if large { big_menu } else { small_menu };
     let colors = button(ui, k, Icon::ThemeColors, "Farben", "Nur die Farben wechseln – Formen und Linien bleiben", false, true);
-    crate::app::syslook::popup(&colors).show(|ui| color_gallery(app, ui, k));
+    crate::app::syslook::popup(&colors).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| color_gallery::color_gallery(app, ui, k));
 }
 
 pub(in crate::app) fn background_button(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {

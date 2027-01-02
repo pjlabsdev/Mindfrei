@@ -413,7 +413,7 @@ En **Todos los diseños**, un clic en un encabezado expande o contrae su grupo; 
 
 ## Colores
 
-**Colores** cambia solo la combinación de colores (151 para elegir); formas y líneas se mantienen.
+**Colores** cambia solo la combinación de colores (151 para elegir); formas y líneas se mantienen. La ventana tiene los mismos grupos que **Todos los diseños**. La **estrella** de una tarjeta coloca una combinación de colores arriba del todo, y en **Diseños propios** un clic aplica solo los colores de un diseño guardado.
 
 ## Texto de todo el mapa
 

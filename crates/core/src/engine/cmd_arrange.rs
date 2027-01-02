@@ -302,7 +302,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             Ok(json!(crate::theme::designs().iter().map(|d| json!({"name": d.name, "group": d.group, "id": d.edraw, "palette": crate::edraw::design(d.edraw).and_then(|e| crate::edraw::palette(e.palette)).map(|p| p.name), "rainbow": d.rainbow})).collect::<Vec<_>>()))
         }),
         cmd!(query "inspect.palettes", "Farbschemata", [], None, "{} – alle Farbschemata (für style.palette)", always, |_, _| {
-            Ok(json!(crate::edraw::palettes().iter().map(|p| json!({"name": p.name, "id": p.id, "colors": p.acc.iter().map(|c| format!("#{c:06x}")).collect::<Vec<_>>()})).collect::<Vec<_>>()))
+            Ok(json!(crate::edraw::palettes().iter().map(|p| json!({"name": p.name, "group": crate::design_groups::palette_group(p.id), "id": p.id, "colors": p.acc.iter().map(|c| format!("#{c:06x}")).collect::<Vec<_>>()})).collect::<Vec<_>>()))
         }),
         cmd!(query "node.openLink", "Link öffnen", [], None, "{id|path|find?} – Ziel des Links: {kind: topic|url|file, target, page? (0-basiert) und path? bei einem Punkt, exists?}; die App öffnet es, Kommandozeile und MCP geben es zurück", always, |s, p| {
             use crate::links::{resolve, LinkTarget};

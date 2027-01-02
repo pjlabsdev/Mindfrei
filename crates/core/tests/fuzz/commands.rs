@@ -106,7 +106,7 @@ fn value(r: &mut R, name: &str, choices: &[String], s: &Session, deep: usize) ->
 
 /// Nicht im Zufallstest: Befehle, die Dateien oder die Einstellungen dieses Rechners anfassen.
 fn touches_disk(id: &str, params: &str) -> bool {
-    let store = ["file.", "sheet.", "app.", "macro.", "spell.", "grid.setDefault", "style.setDefault", "style.delete", "style.designGroups", "style.designFavorite", "format.setDefault", "color.", "colors.", "font.install", "logs.", "speech.read"];
+    let store = ["file.", "sheet.", "app.", "macro.", "spell.", "grid.setDefault", "style.setDefault", "style.delete", "style.designGroups", "style.designFavorite", "style.colorFavorite", "format.setDefault", "color.", "colors.", "font.install", "logs.", "speech.read"];
     store.iter().any(|p| id.starts_with(p)) || ["xport", "mport", "save", "ompress"].iter().any(|w| id.contains(w)) || params.contains("atei")
 }
 

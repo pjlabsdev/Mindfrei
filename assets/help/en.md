@@ -413,7 +413,7 @@ In **All designs**, click a heading to expand or collapse its group; the number 
 
 ## Colors
 
-**Colors** changes only the color scheme (151 to choose from); shapes and lines stay.
+**Colors** changes only the color scheme (151 to choose from); shapes and lines stay. The window has the same groups as **All designs**. The **star** on a card puts a color scheme at the top, and under **Custom designs** a click applies only the colors of a saved design.
 
 ## Text of the whole map
 

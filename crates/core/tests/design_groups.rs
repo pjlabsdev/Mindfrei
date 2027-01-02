@@ -55,3 +55,23 @@ fn favorites_are_set_by_command() {
     assert!(!s.dirty);
     assert_eq!(names(&set(&mut s, json!({"clear": true})).unwrap()), [json!(null), json!(null), json!(null)]);
 }
+
+#[test]
+fn color_favorites_are_set_by_command() {
+    let mut s = Session::new(Map::new("M"));
+    design_groups::keep_to_this_thread();
+    s.execute("style.colorFavorite", json!({"name": "buntglas"})).unwrap();
+    s.execute("style.colorFavorite", json!({"name": "Platine"})).unwrap();
+    let v = s.execute("style.colorFavorite", json!({"name": "Buntglas"})).unwrap();
+    assert_eq!(v, json!(["Buntglas", "Platine"]), "behält seinen Platz");
+    assert_eq!(s.execute("inspect.colorFavorites", json!({})).unwrap(), v);
+    assert_eq!(s.execute("style.colorFavorite", json!({"name": "Buntglas", "on": false})).unwrap(), json!(["Platine"]));
+    assert!(s.execute("style.colorFavorite", json!({"name": "Gibt es nicht"})).is_err());
+    assert_eq!(s.execute("style.colorFavorite", json!({"clear": true})).unwrap(), json!([]));
+    assert!(!s.dirty);
+    // jede Gruppe der Galerie kommt auch bei den Farben vor
+    let all = s.execute("inspect.palettes", json!({})).unwrap();
+    for g in design_groups::GROUPS {
+        assert!(all.as_array().unwrap().iter().any(|p| p["group"] == g), "{g}");
+    }
+}

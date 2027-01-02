@@ -33,6 +33,7 @@ mod tab_grid;
 mod tab_gantt;
 pub(in crate::app) mod design_favorites;
 pub(in crate::app) mod design_groups;
+pub(in crate::app) mod color_gallery;
 mod galleries;
 mod layout_gallery;
 mod tab_view;
