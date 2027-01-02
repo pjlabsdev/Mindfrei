@@ -15,7 +15,7 @@ pub fn take_too_tall() -> Vec<String> {
 }
 
 /// Befehl hinter dem kleinen Pfeil und sein Infotext
-pub(in crate::app) type Launch<'a> = (&'a str, &'a str);
+pub(in crate::app) type Launch<'a> = (&'a str, &'a str, Gate);
 
 /// Eine Gruppe mit Namen am unteren Rand und Trennlinie rechts.
 pub(in crate::app) fn group(ui: &mut Ui, k: &Tok, name: &str, add: impl FnOnce(&mut Ui)) {
@@ -74,13 +74,13 @@ fn body(ui: &mut Ui, k: &Tok, key: &str, launch: Option<Launch>, add: impl FnOnc
     }
     ui.painter().text(pos2(r.center().x, label_y), Align2::CENTER_CENTER, name, font, k.dim);
     let arrow = Rect::from_center_size(pos2(r.right() - LAUNCH / 2.0 + 3.0, label_y), vec2(LAUNCH, LAUNCH));
-    if let Some((id, _)) = launch {
+    if let Some((id, ..)) = &launch {
         quick::named(ui, id, arrow);
         if let Some(label) = crate::app::chrome::label_of(id) {
             keytips::register(ui.ctx(), crate::i18n::tr(label), arrow);
         }
     }
-    let clicked = launch.is_some_and(|(_, tip)| launcher(ui, k, arrow, name, tip));
+    let clicked = launch.is_some_and(|(_, tip, gate)| launcher(ui, k, arrow, name, tip, &gate));
     if clicked {
         command_done();
     }
@@ -88,10 +88,15 @@ fn body(ui: &mut Ui, k: &Tok, key: &str, launch: Option<Launch>, add: impl FnOnc
 }
 
 /// Der kleine Pfeil: Winkel links oben, Pfeil nach rechts unten – wie in Word.
-fn launcher(ui: &Ui, k: &Tok, r: Rect, group: &str, tip: &str) -> bool {
+fn launcher(ui: &Ui, k: &Tok, r: Rect, group: &str, tip: &str, gate: &Gate) -> bool {
     let resp = ui.interact(r, ui.scope_id().with(("launcher", group)), Sense::click());
-    paint_fill(ui, r, 3.0, &resp, k, false, true);
-    let c = if resp.hovered() { k.text } else { k.dim };
+    paint_fill(ui, r, 3.0, &resp, k, false, gate.open());
+    // wie in Word: geht das Fenster gerade nicht, ist der Pfeil blass und sagt, warum
+    let c = match (gate.open(), resp.hovered()) {
+        (false, _) => k.dim.gamma_multiply(0.5),
+        (true, true) => k.text,
+        (true, false) => k.dim,
+    };
     let s = Stroke::new(1.0, c);
     let p = ui.painter();
     let o = r.center() - vec2(4.0, 4.0);
@@ -100,5 +105,6 @@ fn launcher(ui: &Ui, k: &Tok, r: Rect, group: &str, tip: &str) -> bool {
     p.line_segment([o + vec2(3.0, 3.0), o + vec2(8.0, 8.0)], s);
     p.line_segment([o + vec2(8.0, 4.0), o + vec2(8.0, 8.0)], s);
     p.line_segment([o + vec2(4.0, 8.0), o + vec2(8.0, 8.0)], s);
-    resp.on_hover_text(crate::i18n::tr(tip)).clicked()
+    let open = gate.open();
+    crate::app::syslook::explain(resp, gate, Some(group_name(group).to_string()), crate::i18n::tr(tip), true).clicked() && open
 }
