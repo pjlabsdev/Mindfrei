@@ -439,6 +439,44 @@ fn deciding_one_by_one_is_like_deciding_all() {
     assert_eq!(wrong, 0, "{wrong} Funde");
 }
 
+/// Wer alle Änderungen ablehnt, hat wieder, was vor dem Nachverfolgen da war.
+#[test]
+fn rejecting_everything_brings_back_the_old_map() {
+    let (from, count) = (setting("FUZZ_SEED", 1), setting("FUZZ_COUNT", 40));
+    let specs = all_specs();
+    let (mut wrong, mut ran) = (0, 0);
+    for seed in from..from + count {
+        let mut r = R(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1);
+        for _ in 0..10 {
+            let mut s = commands::settled(seed);
+            let before = content(&s.map, false);
+            s.execute("track.set", json!({"on": true})).unwrap();
+            let mut did = Vec::new();
+            for _ in 0..1 + r.u(5) {
+                s.author = r.of(&["Kim", "Lee"]).into();
+                let (id, p) = any_step(&mut r, &specs, &s);
+                if !["file.", "page.", "edit.", "macro.", "track.", "node.lock"].iter().any(|x| id.starts_with(x)) && s.execute(id, p.clone()).is_ok() {
+                    did.push(format!("{id} {p:.120}"));
+                }
+            }
+            if !s.map.has_changes() || s.map.changes().iter().any(|e| s.map.nodes[e.id].locked()) {
+                continue;
+            }
+            ran += 1;
+            let out = s.execute("track.rejectAll", json!({}));
+            let after = content(&s.map, false);
+            if out.is_err() || before != after {
+                wrong += 1;
+                if wrong <= 12 {
+                    println!("FUND Startwert {seed}: {} {:?}\n     {}", did.join("; "), out.err(), first_difference(&before, &after));
+                }
+            }
+        }
+    }
+    assert!(ran > 0);
+    assert_eq!(wrong, 0, "{wrong} Funde");
+}
+
 /// Zwei Rechner ändern dieselbe Datei mit beliebigen Befehlen: Zusammengeführt zeigen beide dasselbe,
 /// und wer nichts geändert hat, bekommt genau die Fassung des anderen.
 #[test]
