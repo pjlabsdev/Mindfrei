@@ -413,7 +413,7 @@ Em **Todos os designs**, um clique em um título expande ou recolhe o grupo; o n
 
 ## Cores
 
-**Cores** troca apenas o esquema de cores (151 à escolha); formas e linhas permanecem.
+**Cores** troca apenas o esquema de cores (151 à escolha); formas e linhas permanecem. A janela tem os mesmos grupos que **Todos os designs**. A **estrela** em um cartão coloca um esquema de cores no topo, e em **Designs próprios** um clique aplica apenas as cores de um design salvo.
 
 ## Texto do mapa inteiro
 

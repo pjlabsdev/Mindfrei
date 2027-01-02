@@ -1,4 +1,4 @@
-//! Gruppen der Designvorlagen: welche die Galerie „Alle Designs“ zeigt und welche dort zugeklappt sind.
+//! Gruppen der Designvorlagen: welche die Galerien „Alle Designs“ und „Farben“ zeigen und welche dort zugeklappt sind.
 //! Die Wahl liegt als `Designgruppen.json` im Datenordner, damit App, Kommandozeile und MCP-Server
 //! dieselbe haben (Befehle `inspect.designGroups` und `style.designGroups`).
 
@@ -11,6 +11,7 @@ use std::path::PathBuf;
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
+mod color_favorites;
 mod favorites;
 pub use favorites::{Favorite, PLACES};
 
@@ -29,6 +30,8 @@ pub struct Choice {
     pub closed: Vec<String>,
     /// Favoriten vorne im Menüband, je Platz ein Name; leer = frei (siehe [`Favorite`])
     pub favorites: Vec<String>,
+    /// Farbschemata, die in „Farben“ ganz oben stehen
+    pub colors: Vec<String>,
 }
 
 fn put(list: &mut Vec<String>, name: &str, there: bool) {
@@ -132,6 +135,21 @@ pub fn visible() -> Vec<crate::theme::Design> {
     crate::theme::designs().into_iter().filter(|d| c.shown(d.group)).collect()
 }
 
+/// Gruppe eines Farbschemas: die des ersten Designs, zu dem es gehört.
+pub fn palette_group(id: u16) -> &'static str {
+    static OF: OnceLock<std::collections::HashMap<u16, &'static str>> = OnceLock::new();
+    let all = OF.get_or_init(|| {
+        let mut m = std::collections::HashMap::new();
+        for d in crate::theme::designs() {
+            if let Some(e) = crate::edraw::design(d.edraw) {
+                m.entry(e.palette).or_insert(d.group);
+            }
+        }
+        m
+    });
+    all.get(&id).copied().unwrap_or(GROUPS[GROUPS.len() - 1])
+}
+
 fn listing(c: &Choice) -> Json {
     let all = crate::theme::designs();
     let row = |g: &str, n: usize| json!({"name": g, "designs": n, "shown": c.shown(g), "open": c.open(g)});
@@ -140,7 +158,7 @@ fn listing(c: &Choice) -> Json {
 
 pub(crate) fn specs() -> Vec<CommandSpec> {
     let mut all = vec![
-        cmd!(query "inspect.designGroups", "Designgruppen", [], None, "{} – Gruppen der Galerie „Alle Designs“: [{name, designs: Anzahl, shown: bool, open: bool}]", always, |_, _| Ok(listing(&load()))),
+        cmd!(query "inspect.designGroups", "Designgruppen", [], None, "{} – Gruppen der Galerien „Alle Designs“ und „Farben“: [{name, designs: Anzahl, shown: bool, open: bool}]", always, |_, _| Ok(listing(&load()))),
         cmd!(query "style.designGroups", "Designgruppen einstellen", [], None, "{name?: Gruppe (sonst alle), shown?: bool (in der Galerie zeigen), open?: bool (aufgeklappt)} – gilt für alle Maps und ändert keine; Ergebnis wie inspect.designGroups", always, |_, p| {
             let one = str_param(p, "name").map(|n| std::iter::once(&OWN).chain(&GROUPS).find(|g| same(g, n)).copied().ok_or_else(|| format!("Designgruppe „{}“ nicht gefunden", n.trim()))).transpose()?;
             let flag = |key: &str| p.get(key).and_then(Json::as_bool);
@@ -165,6 +183,7 @@ pub(crate) fn specs() -> Vec<CommandSpec> {
         }),
     ];
     all.extend(favorites::specs());
+    all.extend(color_favorites::specs());
     all
 }
 

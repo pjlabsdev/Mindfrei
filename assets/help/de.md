@@ -413,7 +413,7 @@ In **Alle Designs** klappt ein Klick auf die Überschrift eine Gruppe auf oder z
 
 ## Farben
 
-**Farben** wechselt nur das Farbschema (151 zur Auswahl), Formen und Linien bleiben.
+**Farben** wechselt nur das Farbschema (151 zur Auswahl), Formen und Linien bleiben. Das Fenster hat dieselben Gruppen wie **Alle Designs**. Der **Stern** auf einer Karte stellt ein Farbschema ganz nach oben, und unter **Eigene Designs** übernimmt ein Klick nur die Farben eines gespeicherten Designs.
 
 ## Text der ganzen Map
 

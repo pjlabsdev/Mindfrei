@@ -149,12 +149,8 @@ pub(super) fn bar(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     }
 }
 
-/// Stern einer Karte in „Alle Designs“; er steht bei Favoriten immer da, sonst unter dem Zeiger.
-/// Rechtsklick (oder der Stern, wenn alle Plätze belegt sind) fragt nach der Stelle.
-pub(in crate::app) fn mark(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, card: &egui::Response, name: &str, own: bool) {
-    let f = Favorite { name: name.into(), own };
-    let chosen = design_groups::load();
-    let on = chosen.place_of(&f).is_some();
+/// Zeichnet den Stern einer Karte; er steht bei Favoriten immer da, sonst unter dem Zeiger.
+pub(super) fn star(ui: &mut Ui, k: &Tok, card: &egui::Response, on: bool, tip: &str) -> egui::Response {
     let at = Rect::from_min_size(pos2(card.rect.right() - STAR - 6.0, card.rect.top() + 6.0), vec2(STAR, STAR));
     let star = ui.interact(at, card.id.with("favorite"), Sense::click());
     if ui.is_rect_visible(at) && (on || card.hovered() || star.hovered()) {
@@ -163,7 +159,16 @@ pub(in crate::app) fn mark(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, card: &egui
         let icon = if on { Icon::FavoriteOn } else { Icon::Favorite };
         icons::paint(p, at.shrink(3.0), icon, k.text, k.accent);
     }
-    let star = star.tip_icon(tr(if on { "Aus den Favoriten entfernen" } else { "Als Favorit vorne im Menüband zeigen" }));
+    star.tip_icon(tr(tip))
+}
+
+/// [`star`] einer Karte in „Alle Designs“.
+/// Rechtsklick (oder der Stern, wenn alle Plätze belegt sind) fragt nach der Stelle.
+pub(in crate::app) fn mark(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, card: &egui::Response, name: &str, own: bool) {
+    let f = Favorite { name: name.into(), own };
+    let chosen = design_groups::load();
+    let on = chosen.place_of(&f).is_some();
+    let star = star(ui, k, card, on, if on { "Aus den Favoriten entfernen" } else { "Als Favorit vorne im Menüband zeigen" });
     if card.secondary_clicked() || star.secondary_clicked() {
         ask(ui, Some(f));
     } else if star.clicked() {

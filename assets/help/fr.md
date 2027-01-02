@@ -413,7 +413,7 @@ Dans **Tous les designs**, un clic sur un titre déplie ou replie son groupe ; l
 
 ## Couleurs
 
-**Couleurs** change uniquement le jeu de couleurs (151 au choix) ; formes et lignes restent.
+**Couleurs** change uniquement le jeu de couleurs (151 au choix) ; formes et lignes restent. La fenêtre a les mêmes groupes que **Tous les designs**. L’**étoile** sur une carte place un jeu de couleurs tout en haut, et sous **Designs personnalisés**, un clic n’applique que les couleurs d’un design enregistré.
 
 ## Texte de toute la carte
 

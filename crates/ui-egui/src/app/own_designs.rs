@@ -7,14 +7,16 @@ use crate::i18n::{tr, trf};
 use egui::Ui;
 use mindfrei_core::designs::{self, OwnDesign};
 use egui::Vec2;
-use ribbon::{gallery_card_of, map_thumb, sample_map, Tok, GALLERY_CARD};
+use ribbon::{color_gallery::colors_of, gallery_card_of, map_thumb, sample_map, Tok, GALLERY_CARD};
 use sheet_ui::office::{self, Lead};
 
 /// Karten je Zeile; neben jeder stehen zwei kleine Schaltflächen.
 const PER_ROW: usize = 2;
 
+const APPLY: &str = "Dieses Design auf die Map anwenden";
+
 enum Do {
-    Apply(String),
+    Apply(&'static str, serde_json::Value),
     Export(String),
     Delete(String),
 }
@@ -93,9 +95,14 @@ impl Mindfrei {
     }
 }
 
-/// Abschnitt „Eigene Designs“ der Galerie.
-pub(super) fn section(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    let list = designs::list();
+/// Abschnitt „Eigene Designs“ der Galerien. `only_colors`: im Fenster „Farben“, dort übernimmt ein Klick nur
+/// ihre Farben; Designs ohne passende Farben fehlen.
+pub(super) fn section(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, only_colors: bool) {
+    let style = app.s.map.style.clone();
+    let mut list = designs::list().to_vec();
+    if only_colors {
+        list.retain(|d| colors_of(&style, d).is_some());
+    }
     let chosen = mindfrei_core::design_groups::load();
     let open = ribbon::design_groups::head(app, ui, k, &chosen, mindfrei_core::design_groups::OWN, list.len());
     ui.add_space(3.0);
@@ -110,8 +117,8 @@ pub(super) fn section(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
             ui.horizontal_top(|ui| {
                 ui.spacing_mut().item_spacing.x = 8.0;
                 for d in row {
-                    let on = d.style == now.style && d.image == now.image;
-                    act = tile(app, ui, k, d, on).or(act.take());
+                    let colors = if only_colors { colors_of(&style, d) } else { None };
+                    act = tile(app, ui, k, d, &now, colors).or(act.take());
                 }
             });
         }
@@ -138,8 +145,8 @@ pub(super) fn section(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
         }
     }
     match act {
-        Some(Do::Apply(n)) => {
-            app.exec("style.apply", json!({"name": n}));
+        Some(Do::Apply(cmd, arg)) => {
+            app.exec(cmd, arg);
             ui.close();
         }
         Some(Do::Export(n)) => {
@@ -156,26 +163,38 @@ pub(super) fn section(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
 
 /// Karte eines eigenen Designs, in der Galerie wie vorne im Menüband.
 pub(super) fn card(app: &Mindfrei, ui: &mut Ui, k: &Tok, d: &OwnDesign, on: bool, size: Vec2) -> egui::Response {
-    let r = gallery_card_of(ui, k, &d.name, on, size, |p, rect| {
+    card_with(app, ui, k, d, on, size).tip(tr(APPLY))
+}
+
+fn card_with(app: &Mindfrei, ui: &mut Ui, k: &Tok, d: &OwnDesign, on: bool, size: Vec2) -> egui::Response {
+    gallery_card_of(ui, k, &d.name, on, size, |p, rect| {
         let mut m = sample_map(&d.style);
         let root = m.root;
         m.nodes[root].set_prop(crate::model::P_BG_IMAGE, d.image.as_deref());
         map_thumb(app, p, rect, &m);
-    });
-    r.tip(tr("Dieses Design auf die Map anwenden"))
+    })
 }
 
-fn tile(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, d: &OwnDesign, on: bool) -> Option<Do> {
+/// `colors`: nur diese Farben übernehmen (siehe [`colors_of`]).
+fn tile(app: &mut Mindfrei, ui: &mut Ui, k: &Tok, d: &OwnDesign, now: &OwnDesign, colors: Option<(&'static str, serde_json::Value, crate::model::MapStyle)>) -> Option<Do> {
     let mut act = None;
+    let whole = colors.is_none();
+    let (cmd, arg, look) = match colors {
+        Some((cmd, arg, style)) => (cmd, arg, OwnDesign { name: d.name.clone(), style, image: None }),
+        None => ("style.apply", json!({"name": d.name}), d.clone()),
+    };
+    let on = look.style == now.style && (!whole || look.image == now.image);
     ui.horizontal_top(|ui| {
         ui.spacing_mut().item_spacing = vec2(2.0, 2.0);
-        let r = card(app, ui, k, d, on, GALLERY_CARD);
-        ribbon::design_favorites::mark(app, ui, k, &r, &d.name, true);
+        let r = card_with(app, ui, k, &look, on, GALLERY_CARD).tip(tr(if whole { APPLY } else { "Nur die Farben dieses Designs übernehmen" }));
+        if whole {
+            ribbon::design_favorites::mark(app, ui, k, &r, &d.name, true);
+        }
         if r.hovered() {
-            app.offer_map("style.apply", json!({"name": d.name}));
+            app.offer_map(cmd, arg.clone());
         }
         if r.clicked() {
-            act = Some(Do::Apply(d.name.clone()));
+            act = Some(Do::Apply(cmd, arg.clone()));
         }
         ui.vertical(|ui| {
             let mut small = |icon, tip| chrome::icon_button(ui, k, icon, k.text, tip, vec2(24.0, 24.0)).clicked();

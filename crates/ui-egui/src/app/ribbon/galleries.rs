@@ -1,19 +1,17 @@
 //! Design- und Farbgalerien.
 
-use crate::app::syslook::SysUi as _;
 use super::*;
 
 /// Größe einer Karte in den Galerien „Alle Designs“ und „Farben“.
 pub(in crate::app) const GALLERY_CARD: Vec2 = vec2(104.0, 86.0);
 /// Karten je Zeile dort: schmal, damit die Map mit der Vorschau daneben zu sehen bleibt
-const GALLERY_COLUMNS: usize = 3;
+pub(super) const GALLERY_COLUMNS: usize = 3;
 /// Abstand zwischen den Karten
 const GALLERY_GAP: f32 = 6.0;
 /// Breite des Inhalts dieser beiden Galerien
-const GALLERY_W: f32 = GALLERY_COLUMNS as f32 * (GALLERY_CARD.x + GALLERY_GAP) - GALLERY_GAP;
+pub(super) const GALLERY_W: f32 = GALLERY_COLUMNS as f32 * (GALLERY_CARD.x + GALLERY_GAP) - GALLERY_GAP;
 
-/// Karten einer Galerie in Gruppen, `per` je Zeile, mit Überschriften, höchstens `room` hoch – gemeinsamer
-/// Aufbau von „Farben“ und „Anordnungen“.
+/// Karten einer Galerie in Gruppen, `per` je Zeile, mit Überschriften, höchstens `room` hoch.
 pub(super) fn gallery_grid<T>(ui: &mut Ui, k: &Tok, id: &str, (per, room): (usize, f32), groups: &[(&str, Vec<T>)], card: impl FnMut(&mut Ui, &T) -> bool) -> Option<usize> {
     // Überschrift als graues Band wie in den Galerien von Word
     let head = |ui: &mut Ui, g: &str, _: usize| {
@@ -29,12 +27,12 @@ pub(super) fn room_below(ui: &Ui) -> f32 {
 }
 
 /// Höhe der Rollfläche in „Alle Designs“ und „Farben“: nur gut das halbe Fenster, die Map bleibt auch darunter zu sehen.
-fn preview_room(ui: &Ui) -> f32 {
+pub(super) fn preview_room(ui: &Ui) -> f32 {
     room_below(ui).min((ui.ctx().content_rect().height() * 0.5).clamp(240.0, 460.0))
 }
 
 /// Gruppen ohne Rollfläche; `head` zeichnet die Überschrift und sagt, ob die Gruppe aufgeklappt ist.
-fn folding_grid<T>(ui: &mut Ui, id: &str, per: usize, groups: &[(&str, Vec<T>)], mut head: impl FnMut(&mut Ui, &str, usize) -> bool, mut card: impl FnMut(&mut Ui, &T) -> bool) -> Option<usize> {
+pub(super) fn folding_grid<T>(ui: &mut Ui, id: &str, per: usize, groups: &[(&str, Vec<T>)], mut head: impl FnMut(&mut Ui, &str, usize) -> bool, mut card: impl FnMut(&mut Ui, &T) -> bool) -> Option<usize> {
     let mut picked = None;
     let mut n = 0;
     for (g, items) in groups {
@@ -88,86 +86,12 @@ pub(super) fn design_gallery(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
     let room = preview_room(ui);
     let list = egui::ScrollArea::vertical().id_salt("designs").max_height(room).min_scrolled_height(room);
     let picked = list.follow(ui, |ui| {
-        crate::app::own_designs::section(&mut app.borrow_mut(), ui, k);
+        crate::app::own_designs::section(&mut app.borrow_mut(), ui, k, false);
         folding_grid(ui, "designs", GALLERY_COLUMNS, &groups, head, card)
     }).inner;
     if let Some(i) = picked {
         app.borrow_mut().exec("style.design", serde_json::json!({"name": all[i].name}));
         ui.close();
-    }
-}
-
-/// „Farben“: genauso aufgebaut wie „Alle Designs“ – Karten mit Vorschau der Map in jedem
-/// Farbschema (Formen und Linien bleiben), dazu die Farbthemen von Mindfrei.
-pub(super) fn color_gallery(app: &mut Mindfrei, ui: &mut Ui, k: &Tok) {
-    use mindfrei_core::edraw;
-    let st = app.s.map.style.clone();
-    let design = st.design.and_then(edraw::design);
-    ui.set_width(GALLERY_W);
-    crate::app::syslook::menu_head(ui, crate::i18n::tr("Farben"));
-    crate::app::syslook::menu_body(ui, |ui| {
-        ui.label(RichText::new(crate::i18n::tr("Nur die Farben wechseln – Formen und Linien bleiben")).small().color(k.dim));
-        ui.add_space(4.0);
-        let auto_label = if design.is_some() { "Farbschema des Designs" } else { "Automatisch (hell/dunkel wie die Arbeitsfläche)" };
-        if ui.sys_radio(st.palette.is_none() && (design.is_some() || st.theme.is_none()), crate::i18n::tr(auto_label)).clicked() {
-            if design.is_some() {
-                app.exec("style.palette", serde_json::json!({"name": null}));
-            } else {
-                app.exec("style.set", serde_json::json!({"theme": null}));
-            }
-        }
-    });
-    ui.separator();
-    // Farbschemata wie in EdrawMind
-    enum Item {
-        Pal(&'static edraw::Pal),
-        Theme(&'static str),
-    }
-    let cur_pal = st.palette.or_else(|| design.map(|d| d.palette));
-    let pals: Vec<Item> = edraw::palettes().iter().map(Item::Pal).collect();
-    let themes: Vec<Item> = if design.is_none() {
-        app.themes.iter().filter(|t| !edraw::designs().iter().any(|d| d.name == t.name)).map(|t| Item::Theme(t.name)).collect()
-    } else {
-        Vec::new()
-    };
-    let groups = [("Farbschemata", pals), ("Farbthemen", themes)];
-    let mut picked: Option<serde_json::Value> = None;
-    let mut picked_theme: Option<&'static str> = None;
-    let room = preview_room(ui);
-    gallery_grid(ui, k, "colors", (GALLERY_COLUMNS, room), &groups, |ui, it| match it {
-        Item::Pal(p) => {
-            let mut s2 = st.clone();
-            s2.palette = Some(p.id);
-            let on = cur_pal == Some(p.id) && (design.is_some() || st.palette.is_some());
-            let r = gallery_card(app, ui, k, p.name, &s2, on, GALLERY_CARD).tip(crate::i18n::trf("Farbschema „{}“", &[&crate::i18n::tr(p.name)]));
-            if r.hovered() {
-                app.offer_map("style.palette", serde_json::json!({"name": p.name}));
-            }
-            if r.clicked() {
-                picked = Some(serde_json::json!({"name": p.name}));
-            }
-            r.clicked()
-        }
-        Item::Theme(n) => {
-            let mut s2 = st.clone();
-            s2.theme = Some(n.to_string());
-            s2.palette = None;
-            let on = st.palette.is_none() && st.theme.as_deref() == Some(n);
-            let r = gallery_card(app, ui, k, n, &s2, on, GALLERY_CARD).tip(crate::i18n::trf("Farbthema „{}“", &[&crate::i18n::tr(n)]));
-            if r.hovered() {
-                app.offer_map("style.set", serde_json::json!({"theme": n}));
-            }
-            if r.clicked() {
-                picked_theme = Some(n);
-            }
-            r.clicked()
-        }
-    });
-    if let Some(v) = picked {
-        app.exec("style.palette", v);
-    }
-    if let Some(n) = picked_theme {
-        app.exec("style.set", serde_json::json!({"theme": n}));
     }
 }
 
