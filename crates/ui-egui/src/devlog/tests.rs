@@ -94,6 +94,15 @@ fn text_cannot_forge_lines() {
 }
 
 #[test]
+fn own_names_in_messages_stay_out() {
+    assert_eq!(super::message("Vorlage „Geheim“ gespeichert", false), "Vorlage „‹6 Zeichen›“ gespeichert");
+    assert_eq!(super::message("“Geheim” copied", false), "“‹6 Zeichen›” copied");
+    assert_eq!(super::message("«Geheim» copié", false), "«‹6 Zeichen›» copié");
+    assert_eq!(super::message("Vorlage „Geheim“ gespeichert", true), "Vorlage „Geheim“ gespeichert");
+    assert_eq!(super::message("Neue Mindmap", false), "Neue Mindmap");
+}
+
+#[test]
 fn secrets_and_map_texts_stay_out() {
     let p = json!({"id": 3, "text": "Kündigung", "password": "sesam", "color": "#ff0000", "path": "/tmp/Plan A.mm", "fields": [{"wert": "Chef"}], "image": "data:image/png;base64,AAAA", "steps": [{"cmd": "file.protect", "password": "sesam"}]});
     let hidden = params(&p, false).to_string();

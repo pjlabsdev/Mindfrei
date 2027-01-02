@@ -54,7 +54,7 @@ pub(super) fn window(app: &mut Mindfrei, ctx: &egui::Context, name: &mut String,
                         return true;
                     }
                 }
-                app.status = crate::i18n::trf("Vorlage gespeichert: {}", &[&v["name"].as_str().unwrap_or_default()]);
+                app.status = crate::i18n::trf("Vorlage „{}“ gespeichert", &[&v["name"].as_str().unwrap_or_default()]);
                 keep = false;
             }
             Err(e) => *msg = Some(tr_dyn(&e)),

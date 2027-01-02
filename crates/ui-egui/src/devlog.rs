@@ -29,7 +29,7 @@ pub(crate) use bridge::install;
 pub(crate) use entry::{Entry, Kind, Level, Tally};
 pub(crate) use file::{clear_old, folder_size};
 pub(crate) use machine::memory;
-pub(crate) use mask::{hidden, params, scrub};
+pub(crate) use mask::{hidden, message, params, scrub};
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) use mask::{anonymous, without_paths};
 #[cfg(not(target_arch = "wasm32"))]

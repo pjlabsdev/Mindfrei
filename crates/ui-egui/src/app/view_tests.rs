@@ -36,24 +36,37 @@ fn commands_do_the_same_in_every_view() {
             let was = look(&app.s.map);
             app.run(id);
             full(&mut app, 1360.0);
+            // Neues bekommt Text: Eine leere Karte verschwindet wieder, sobald man sie verlässt
+            if let Some(e) = &mut app.board.edit {
+                e.1.push_str("neu");
+                app.finish_card(true);
+            } else if let Some(e) = &mut app.edit {
+                e.text.push_str("neu");
+            }
             app.commit_edit();
             let now = look(&app.s.map);
             let diff: Vec<String> = now.iter().filter(|x| !was.contains(x)).chain(was.iter().filter(|x| !now.contains(x))).cloned().collect();
-            (now, diff, app.notice.as_ref().map(|n| n.why.clone()), app.s.sel)
+            let shown: Vec<NodeId> = match app.view {
+                View::Gantt => app.gantt_rows().iter().map(|r| r.id).collect(),
+                View::Kanban | View::Brainstorm => (0..app.s.map.nodes.len()).filter(|&i| app.on_board(i)).collect(),
+                _ => (0..app.s.map.nodes.len()).collect(),
+            };
+            (now, diff, app.notice.as_ref().map(|n| n.why.clone()), (app.s.sel, shown))
         };
         let mut bad = Vec::new();
         for (sel, multi) in [(3, &[][..]), (1, &[2][..])] {
-            let (map, _, _, at) = run(None, sel, multi);
+            let (map, _, _, (at, _)) = run(None, sel, multi);
             for v in VIEWS {
                 // neue Vorgänge bekommen im Gantt gleich ein Datum
                 if v == "view.gantt" && ["node.before", "node.child", "node.sibling"].contains(&id) {
                     continue;
                 }
-                let (here, diff, why, sat) = run(Some(v), sel, multi);
+                let (here, diff, why, (sat, shown)) = run(Some(v), sel, multi);
                 if here != map && why.is_none() {
                     let diff: Vec<String> = diff.iter().take(2).map(|t| t.chars().take(160).collect()).collect();
                     bad.push(format!("{id} an {sel}+{multi:?} in {v}: anders, hier {diff:?}"));
-                } else if here == map && at != sat {
+                // was die Ansicht nicht zeigt, kann dort auch nicht ausgewählt sein
+                } else if here == map && at != sat && shown.contains(&at) {
                     bad.push(format!("{id} an {sel}+{multi:?} in {v}: danach {sat} statt {at} ausgewählt"));
                 }
             }

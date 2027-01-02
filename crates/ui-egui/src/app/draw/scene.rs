@@ -42,6 +42,8 @@ pub struct Show<'a> {
     pub no_ground: bool,
     /// Folie, auf der die Map steht: Das Wasserzeichen richtet sich nach ihr statt nach den Blättern
     pub slide: Option<Rect>,
+    /// Blätter der Ausgabe: Das Wasserzeichen steht auf jedem, auch wenn die Arbeitsfläche keines zeigt
+    pub paper: Option<&'a crate::page::Sheets>,
     /// so stehen nachverfolgte Änderungen da; ohne Angabe sind sie nicht zu sehen
     pub markup: Option<mindfrei_core::track::Markup>,
     /// Punkte, die der Filter zurücktreten lässt, und wie deutlich sie bleiben

@@ -236,6 +236,27 @@ fn a_watermark_sits_on_its_slide() {
     }
 }
 
+/// Ohne Blatt auf der Arbeitsfläche steht das Wasserzeichen trotzdem ganz auf dem Papier.
+#[test]
+fn a_watermark_stays_on_the_paper_without_a_sheet_on_screen() {
+    let mut p = surfaces::start(|_| {});
+    // etwa quadratische Map auf Querformat ohne Rand: nach ihren Maßen ragte es oben und unten hinaus
+    for i in 0..14 {
+        p.app.exec("node.addChild", json!({"id": 0, "text": format!("T{i}")}));
+    }
+    p.app.exec("style.set", json!({"watermark": "Muster"}));
+    let setup = crate::page::PageSetup { paper: "A4".into(), orientation: crate::page::Orientation::Landscape, fit_one: true, margin_mm: 0.0, ..Default::default() };
+    p.app.exec("style.set", json!({"page": setup.encode()}));
+    p.app.backstage = Some(backstage::Page::Export);
+    let sel = p.app.export_selection().unwrap();
+    for (svg, sh) in &p.app.drawn(&sel, true).unwrap() {
+        assert!(words(svg).contains("Muster"));
+        let mut out = Vec::new();
+        outside(render::svg_tree(svg).unwrap().root(), egui::Rect::from_min_size(egui::Pos2::ZERO, sh.unwrap().page.into()), &mut out);
+        assert!(out.is_empty(), "{out:?}");
+    }
+}
+
 /// Eine sehr lange Kopfzeile, allein oder neben anderen Teilen, bleibt auf dem Blatt.
 #[test]
 fn a_long_header_stays_on_the_sheet() {
