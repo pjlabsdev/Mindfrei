@@ -274,6 +274,24 @@ fn exports_show_the_result_and_the_file_keeps_the_marks() {
     assert!(s.execute("file.export", json!({"format": "md", "markup": "x"})).is_err());
 }
 
+/// Bei ausgeschalteter Aufzeichnung bleiben offene Änderungen stehen, auch nach Blättern und Seite löschen.
+#[test]
+fn turning_pages_keeps_open_changes() {
+    let (mut s, n) = session();
+    run(&mut s, "track.set", json!({"on": true}));
+    run(&mut s, "node.edit", json!({"id": n[5], "newText": "neu"}));
+    run(&mut s, "node.delete", json!({"id": n[4]}));
+    run(&mut s, "track.set", json!({"on": false}));
+    let open = kinds(&s);
+    assert!(!open.is_empty());
+    run(&mut s, "page.add", json!({}));
+    run(&mut s, "page.switch", json!({"index": 0}));
+    assert_eq!(kinds(&s), open, "nach dem Blättern");
+    run(&mut s, "page.switch", json!({"index": 1}));
+    run(&mut s, "page.delete", json!({}));
+    assert_eq!(kinds(&s), open, "nach Seite löschen");
+}
+
 #[test]
 fn all_pages_are_one_document() {
     let (mut s, [_, a, ..]) = session();
