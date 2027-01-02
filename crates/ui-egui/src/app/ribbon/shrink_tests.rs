@@ -149,7 +149,7 @@ fn arrows_scroll_when_nothing_else_helps() {
 #[test]
 fn a_launcher_arrow_rests_with_its_window() {
     let mut p = at(5, 1600.0);
-    let name = p.frames(vec![], 2).1.into_iter().find(|(_, t)| t == "Anzeigen").unwrap().0.center();
+    let name = p.frames(vec![], 2).1.into_iter().find(|(_, t)| t == crate::i18n::tr("Anzeigen")).unwrap().0.center();
     let arrow = (0..60)
         .map(|i| pos2(name.x + 10.0 + 4.0 * i as f32, name.y))
         .find_map(|at| p.hit(at).into_iter().find(|r| r.size() == vec2(15.0, 15.0)))

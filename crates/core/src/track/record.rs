@@ -78,6 +78,7 @@ impl Session {
         self.track();
         let (nodes, on, revision) = (self.map.nodes.len(), self.map.tracking(), self.revision());
         self.switched = false;
+        let pages = (self.map.page_index, self.map.page_count());
         let (author, path) = (self.author.clone(), self.path.clone());
         let out = run(self);
         if self.author.is_empty() {
@@ -97,7 +98,8 @@ impl Session {
             self.map.set_tracking(true);
             self.track();
             self.drop_empty_step(revision);
-        } else if !self.switched {
+        } else if !self.switched && pages == (self.map.page_index, self.map.page_count()) {
+            // Auf einer anderen Seite zählen die Nummern neu: Dort ist nichts eine Kopie.
             // Kopien von Punkten mit offenen Änderungen fangen neu an
             for id in nodes..self.map.nodes.len() {
                 if !self.map.nodes[id].changes.is_empty() {
